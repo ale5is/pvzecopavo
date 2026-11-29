@@ -3,86 +3,104 @@ using UnityEngine;
 
 public class PoolManager
 {
-	private static PoolManager instance;
+    private static PoolManager instance;
 
-	private GameObject poolObj;
+    private GameObject poolObj;
 
-	public Dictionary<GameObject, List<GameObject>> poolDataDic = new Dictionary<GameObject, List<GameObject>>();
+    public Dictionary<GameObject, List<GameObject>> poolDataDic = new Dictionary<GameObject, List<GameObject>>();
 
-	public static PoolManager Instance
-	{
-		get
-		{
-			if (instance == null)
-			{
-				instance = new PoolManager();
-			}
-			return instance;
-		}
-	}
+    public static PoolManager Instance
+    {
+        get
+        {
+            if (instance == null)
+                instance = new PoolManager();
 
-	public GameObject GetObj(GameObject prefab)
-	{
-		GameObject gameObject = null;
-		if (poolDataDic.ContainsKey(prefab) && poolDataDic[prefab].Count > 0)
-		{
-			gameObject = poolDataDic[prefab][0];
-			poolDataDic[prefab].RemoveAt(0);
-		}
-		else
-		{
-			gameObject = Object.Instantiate(prefab);
-			gameObject.name = prefab.name;
-		}
-		if (gameObject == null)
-		{
-			Debug.Log(prefab.name);
-		}
-		gameObject.SetActive(value: true);
-		gameObject.transform.SetParent(null);
-		return gameObject;
-	}
+            return instance;
+        }
+    }
 
-	public void PushObj(GameObject prefab, GameObject obj)
-	{
-		if (poolObj == null)
-		{
-			poolObj = new GameObject("PoolObj");
-		}
-		if (poolDataDic.ContainsKey(prefab))
-		{
-			if (!poolDataDic[prefab].Contains(obj))
-			{
-				poolDataDic[prefab].Add(obj);
-			}
-		}
-		else
-		{
-			poolDataDic.Add(prefab, new List<GameObject> { obj });
-		}
-		if (!poolObj.transform.Find(prefab.name))
-		{
-			new GameObject(prefab.name).transform.SetParent(poolObj.transform);
-		}
-		obj.SetActive(value: false);
-		obj.transform.SetParent(poolObj.transform.Find(prefab.name));
-	}
+    public GameObject GetObj(GameObject prefab)
+    {
+        if (prefab == null)
+        {
+            Debug.LogWarning("PoolManager.GetObj recibió un prefab nulo.");
+            return null;
+        }
 
-	public void ClearPool()
-	{
-		foreach (KeyValuePair<GameObject, List<GameObject>> item in poolDataDic)
-		{
-			foreach (GameObject item2 in item.Value)
-			{
-				Object.Destroy(item2);
-			}
-			item.Value.Clear();
-		}
-		poolDataDic.Clear();
-		if (poolObj != null)
-		{
-			Object.Destroy(poolObj);
-			poolObj = null;
-		}
-	}
+        GameObject gameObject = null;
+
+        if (poolDataDic.TryGetValue(prefab, out List<GameObject> pooledObjects))
+        {
+            while (pooledObjects.Count > 0 && gameObject == null)
+            {
+                gameObject = pooledObjects[0];
+                pooledObjects.RemoveAt(0);
+            }
+        }
+
+        if (gameObject == null)
+        {
+            gameObject = Object.Instantiate(prefab);
+            if (gameObject == null)
+                return null;
+
+            gameObject.name = prefab.name;
+        }
+
+        gameObject.SetActive(true);
+        gameObject.transform.SetParent(null);
+        return gameObject;
+    }
+
+    public void PushObj(GameObject prefab, GameObject obj)
+    {
+        if (prefab == null || obj == null)
+            return;
+
+        if (poolObj == null)
+            poolObj = new GameObject("PoolObj");
+
+        if (!poolDataDic.TryGetValue(prefab, out List<GameObject> pooledObjects))
+        {
+            pooledObjects = new List<GameObject>();
+            poolDataDic.Add(prefab, pooledObjects);
+        }
+
+        if (!pooledObjects.Contains(obj))
+            pooledObjects.Add(obj);
+
+        Transform container = poolObj.transform.Find(prefab.name);
+        if (container == null)
+        {
+            GameObject containerObject = new GameObject(prefab.name);
+            container = containerObject.transform;
+            container.SetParent(poolObj.transform, false);
+        }
+
+        obj.SetActive(false);
+        obj.transform.SetParent(container, false);
+    }
+
+    public void ClearPool()
+    {
+        foreach (KeyValuePair<GameObject, List<GameObject>> item in poolDataDic)
+        {
+            foreach (GameObject pooledObject in item.Value)
+            {
+                if (pooledObject != null)
+                    Object.Destroy(pooledObject);
+            }
+
+            item.Value.Clear();
+        }
+
+        poolDataDic.Clear();
+
+        if (poolObj != null)
+        {
+            Object.Destroy(poolObj);
+            poolObj = null;
+        }
+    }
 }
