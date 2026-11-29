@@ -145,16 +145,32 @@ public static class InputCompat
             return mouse.scroll.ReadValue().y / 120f;
         }
 
+        Gamepad gamepad = Gamepad.current;
+
         if (axisName == "Horizontal")
-            return GetKeyboardAxis(Key.LeftArrow, Key.RightArrow);
+        {
+            float keyboardValue = GetKeyboardAxis(Key.LeftArrow, Key.RightArrow, Key.A, Key.D);
+            if (keyboardValue != 0f || gamepad == null)
+                return keyboardValue;
+
+            float stickValue = gamepad.leftStick.ReadValue().x;
+            return Mathf.Abs(stickValue) > 0.1f ? stickValue : 0f;
+        }
 
         if (axisName == "Vertical")
-            return GetKeyboardAxis(Key.DownArrow, Key.UpArrow);
+        {
+            float keyboardValue = GetKeyboardAxis(Key.DownArrow, Key.UpArrow, Key.S, Key.W);
+            if (keyboardValue != 0f || gamepad == null)
+                return keyboardValue;
+
+            float stickValue = gamepad.leftStick.ReadValue().y;
+            return Mathf.Abs(stickValue) > 0.1f ? stickValue : 0f;
+        }
 
         return 0f;
     }
 
-    private static float GetKeyboardAxis(Key negative, Key positive)
+    private static float GetKeyboardAxis(Key negative, Key positive, Key alternateNegative, Key alternatePositive)
     {
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
@@ -162,13 +178,13 @@ public static class InputCompat
 
         float value = 0f;
 
-        if (keyboard[negative].isPressed)
+        if (keyboard[negative].isPressed || keyboard[alternateNegative].isPressed)
             value -= 1f;
 
-        if (keyboard[positive].isPressed)
+        if (keyboard[positive].isPressed || keyboard[alternatePositive].isPressed)
             value += 1f;
 
-        return value;
+        return Mathf.Clamp(value, -1f, 1f);
     }
 
     public static bool GetKey(KeyCode keyCode)
