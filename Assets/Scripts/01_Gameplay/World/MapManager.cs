@@ -191,16 +191,19 @@ public class MapManager : MonoBehaviour
 
 	public void LoadIZombieMap()
 	{
-		if (LV.Instance.StartPlants.Count == 0)
+		if (LV.Instance == null || LV.Instance.StartPlants == null || LV.Instance.StartPlants.Count == 0)
 		{
 			return;
 		}
-		for (int i = 0; i < mapList.Count; i++)
+		for (int i = 0; i < mapList.Count && i < LV.Instance.StartPlants.Count; i++)
 		{
+			if (mapList[i] == null || LV.Instance.StartPlants[i] == null)
+			{
+				continue;
+			}
 			int num = 0;
 			List<Grid> gridList = mapList[i].GridList;
-			List<List<PlantType>> list = LV.Instance.StartPlants[i];
-			if (list.Count > 0)
+			List<List<PlantType>> list = LV.Instance.StartPlants[i];			if (list.Count > 0)
 			{
 				num = list[0].Count - 1;
 			}
@@ -221,12 +224,16 @@ public class MapManager : MonoBehaviour
 
 	public void LoadVaseBreaker()
 	{
-		if (GameManager.Instance.isClient || LV.Instance.VaseBreakerVase.Count == 0)
+		if (GameManager.Instance == null || GameManager.Instance.isClient || LV.Instance == null || LV.Instance.VaseBreakerVase == null || LV.Instance.VaseBreakerVase.Count == 0)
 		{
 			return;
 		}
-		for (int i = 0; i < mapList.Count; i++)
+		for (int i = 0; i < mapList.Count && i < LV.Instance.VaseBreakerVase.Count; i++)
 		{
+			if (mapList[i] == null || LV.Instance.VaseBreakerVase[i] == null)
+			{
+				continue;
+			}
 			List<Vase> list = new List<Vase>();
 			List<Vase> list2 = new List<Vase>();
 			MapBase map = mapList[i];
@@ -292,18 +299,46 @@ public class MapManager : MonoBehaviour
 	}
 public void CreatePortal(int num, int type)
 	{
-		if (!GameManager.Instance.isClient)
+		if (GameManager.Instance == null || GameManager.Instance.isClient ||
+			GameManager.Instance.GameConf == null ||
+			GameManager.Instance.GameConf.PortalController == null ||
+			mapList.Count == 0 || mapList[0] == null)
 		{
-			PortalController component = Object.Instantiate(GameManager.Instance.GameConf.PortalController).GetComponent<PortalController>();
-			component.InitThis(num, type);
-			component.transform.SetParent(mapList[0].transform);
-			portalCs.Add(component);
+			return;
 		}
+
+		GameObject portalObject = Object.Instantiate(GameManager.Instance.GameConf.PortalController);
+		PortalController component = portalObject.GetComponent<PortalController>();
+		if (component == null)
+		{
+			Object.Destroy(portalObject);
+			Debug.LogError("El prefab PortalController no contiene el componente PortalController.");
+			return;
+		}
+
+		component.InitThis(num, type);
+		component.transform.SetParent(mapList[0].transform);
+		portalCs.Add(component);
 	}
 
 	public void ClientCreatePortal(PortalSpawn spawn)
 	{
-		PortalController component = Object.Instantiate(GameManager.Instance.GameConf.PortalController).GetComponent<PortalController>();
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null ||
+			GameManager.Instance.GameConf.PortalController == null ||
+			mapList.Count == 0 || mapList[0] == null)
+		{
+			return;
+		}
+
+		GameObject portalObject = Object.Instantiate(GameManager.Instance.GameConf.PortalController);
+		PortalController component = portalObject.GetComponent<PortalController>();
+		if (component == null)
+		{
+			Object.Destroy(portalObject);
+			Debug.LogError("El prefab PortalController no contiene el componente PortalController.");
+			return;
+		}
+
 		component.ClientInit(spawn);
 		component.transform.SetParent(mapList[0].transform);
 		portalCs.Add(component);
