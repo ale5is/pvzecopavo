@@ -203,7 +203,12 @@ public class MapManager : MonoBehaviour
 			}
 			int num = 0;
 			List<Grid> gridList = mapList[i].GridList;
-			List<List<PlantType>> list = LV.Instance.StartPlants[i];			if (list.Count > 0)
+			if (gridList == null)
+			{
+				continue;
+			}
+			List<List<PlantType>> list = LV.Instance.StartPlants[i];
+			if (list != null && list.Count > 0)
 			{
 				num = list[0].Count - 1;
 			}
@@ -294,10 +299,13 @@ public class MapManager : MonoBehaviour
 	{
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			mapList[i].StopAllCoroutines();
+			if (mapList[i] != null)
+			{
+				mapList[i].StopAllCoroutines();
+			}
 		}
 	}
-public void CreatePortal(int num, int type)
+	public void CreatePortal(int num, int type)
 	{
 		if (GameManager.Instance == null || GameManager.Instance.isClient ||
 			GameManager.Instance.GameConf == null ||
