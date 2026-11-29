@@ -1,0 +1,49 @@
+name: Build Android and Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Android APK
+            targetPlatform: Android
+            outputPath: build/Android
+            artifactName: PAVOPVZ-Android
+          - name: Windows x86_64
+            targetPlatform: StandaloneWindows64
+            outputPath: build/Windows
+            artifactName: PAVOPVZ-Windows-x86_64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 2022.3.62f3
+          targetPlatform: ${{ matrix.targetPlatform }}
+          buildsPath: ${{ matrix.outputPath }}
+          buildName: PAVOPVZ
+          allowDirtyBuild: true
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifactName }}
+          path: ${{ matrix.outputPath }}
+          if-no-files-found: error
+          retention-days: 14
