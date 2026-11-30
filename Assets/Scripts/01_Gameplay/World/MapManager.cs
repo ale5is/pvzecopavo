@@ -601,7 +601,7 @@ public void CreatePortal(int num, int type)
 		{
 			return 0f;
 		}
-		if (currMap.GridList == null) return null;
+		if (currMap.GridList == null) return 0f;
 		List<Grid> gridList = currMap.GridList;
 		for (int i = 0; i < gridList.Count; i++)
 		{
@@ -816,7 +816,7 @@ public void CreatePortal(int num, int type)
 		return candidates.Count > 0 ? candidates[Random.Range(0, candidates.Count)] : null;
 	}
 
-		public Grid GetRandomNoWaterGrid(int outLine)
+	public Grid GetRandomNoWaterGrid(int outLine)
 	{
 		List<Grid> candidates = new List<Grid>();
 		for (int i = 0; i < mapList.Count; i++)
@@ -832,7 +832,7 @@ public void CreatePortal(int num, int type)
 		return candidates.Count > 0 ? candidates[Random.Range(0, candidates.Count)] : null;
 	}
 
-		public PlantBase GetMinDisPlant(Vector2 worldPos, int line, bool getHypno)
+	public PlantBase GetMinDisPlant(Vector2 worldPos, int line, bool getHypno)
 	{
 		MapBase currMap = GetCurrMap(worldPos);
 		if (currMap == null)
@@ -974,7 +974,7 @@ public void CreatePortal(int num, int type)
 		{
 			return list;
 		}
-		if (currMap.GridList == null) return null;
+		if (currMap.GridList == null) return list;
 		List<Grid> gridList = currMap.GridList;
 		Vector2 vector = grid.Point - new Vector2Int(radius, radius);
 		int num = 2 * radius + 1;
@@ -1020,7 +1020,7 @@ public void CreatePortal(int num, int type)
 		{
 			return list;
 		}
-		if (currMap.GridList == null) return new List<Grid>();
+		if (currMap.GridList == null) return list;
 		List<Grid> gridList = currMap.GridList;
 		for (int i = 0; i < gridList.Count; i++)
 		{
@@ -1154,7 +1154,7 @@ public void CreatePortal(int num, int type)
 		{
 			return null;
 		}
-		if (currMap.GridList == null) return new List<PlantBase>();
+		if (currMap.GridList == null) return null;
 		List<Grid> gridList = currMap.GridList;
 		List<Grid> list = new List<Grid>();
 		for (int i = 0; i < gridList.Count; i++)
@@ -1180,7 +1180,7 @@ public void CreatePortal(int num, int type)
 		{
 			return -1;
 		}
-		if (currMap.GridList == null) return null;
+		if (currMap.GridList == null) return -1;
 		List<Grid> gridList = currMap.GridList;
 		List<int> list = new List<int>();
 		for (int i = 0; i < gridList.Count; i++)
