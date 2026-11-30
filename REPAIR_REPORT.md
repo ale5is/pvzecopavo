@@ -17,6 +17,7 @@ Working branch: `repair/full-project-audit`
 - Guard map-prefab resolution when `GameManager`/`GameConf` is unavailable; skip destroyed obstacle, puddle, and ice-road entries during cleanup and obstacle queries.
 - Validate ladder prefabs/components before creating them, preserve grid state when creation fails, and avoid network sends when the server singleton is unavailable.
 - Skip null vase entries during light updates and null water-grid entries during random water-grid selection.
+- Harden map-grid queries for empty/sparse grids: random-grid selection preserves the original random-map-then-random-grid behavior, while safely skipping maps/grids that cannot provide a valid result; guard light/heat/cover updates, nearest/farthest/adjacent grid lookups, plant queries, and empty water-grid choices.
 - Guard map reset and map initialization against null map/grid entries; skip missing maps, grids, zombie instances, and incomplete Vase Breaker rows/entries.
 - Resolve column lookups from the first valid grid instead of assuming the first list entry is populated; skip null selectors when building the grid HUD.
 - Guard map-light toggling when the light list or light component is incomplete.
