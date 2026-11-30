@@ -343,7 +343,7 @@ public abstract class PlantBase : MonoBehaviour
 		isHypno = false;
 		needHypnoPurple = false;
 		FrozenLevel = 0;
-		if (LV.Instance.CurrLVType == LVType.IZombie)
+		if (LV.Instance != null && LV.Instance.CurrLVType == LVType.IZombie)
 		{
 			SetPaper();
 		}
@@ -359,7 +359,7 @@ public abstract class PlantBase : MonoBehaviour
 				}
 			}
 		}
-		if (LV.Instance.LvSpStates.Contains(LVSpState.PlantReverse))
+		if (LV.Instance != null && LV.Instance.LvSpStates != null && LV.Instance.LvSpStates.Contains(LVSpState.PlantReverse))
 		{
 			GoBack();
 		}
@@ -565,7 +565,7 @@ public abstract class PlantBase : MonoBehaviour
 		{
 			SetColor(new Color(0.88f, 0.39f, 1f, a));
 		}
-		else if (LV.Instance.CurrLVType == LVType.IZombie)
+		else if (LV.Instance != null && LV.Instance.CurrLVType == LVType.IZombie)
 		{
 			SetColor(new Color(1f, 0.745f, 0.51f, a));
 		}
@@ -672,7 +672,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void WaitAnim()
 	{
-		if (LV.Instance.CurrLVType == LVType.IZombie)
+		if (LV.Instance != null && LV.Instance.CurrLVType == LVType.IZombie)
 		{
 			if (WaitAnimChange != null)
 			{
@@ -1381,11 +1381,11 @@ public abstract class PlantBase : MonoBehaviour
 		}
 		else if (canDizzy)
 		{
-			if (AudioManager.Instance != null && GameManager.Instance.AudioConf != null)
+			if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.dizzy, base.transform.position);
 			if (DizzyObject == null)
 			{
-				GameObject dizzyPrefab = GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Dizzy : null;
+				GameObject dizzyPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Dizzy : null;
 				if (dizzyPrefab == null)
 				{
 					Debug.LogWarning("[PlantBase] Dizzy effect prefab is not configured; skipping dizzy status.");
