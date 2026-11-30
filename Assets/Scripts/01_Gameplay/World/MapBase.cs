@@ -217,7 +217,7 @@ public abstract class MapBase : MonoBehaviour
 
     public void LightOpenClose()
     {
-        if (MapLights.Count == 0 || gobalLight == null)
+        if (MapLights == null || MapLights.Count == 0 || gobalLight == null || gobalLight.gobalLight == null)
         {
             return;
         }
