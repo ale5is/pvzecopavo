@@ -36,6 +36,46 @@ public class GameManager : MonoBehaviour
     private const string PlayerSaveFileName = "Player.config";
     private const string StatsSaveFileName = "SAAInfo.config";
 
+    private bool TryWriteSaveFile(string path, string contents, string context)
+    {
+        try
+        {
+            string directory = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+                Directory.CreateDirectory(directory);
+
+            string temporaryPath = path + ".tmp";
+            File.WriteAllText(temporaryPath, contents);
+
+            if (File.Exists(path))
+            {
+                string backupPath = path + ".bak";
+                try
+                {
+                    File.Replace(temporaryPath, path, backupPath);
+                    if (File.Exists(backupPath))
+                        File.Delete(backupPath);
+                }
+                catch (PlatformNotSupportedException)
+                {
+                    File.Delete(path);
+                    File.Move(temporaryPath, path);
+                }
+            }
+            else
+            {
+                File.Move(temporaryPath, path);
+            }
+
+            return true;
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError("[GameManager] " + context + " could not be saved to '" + path + "': " + exception.Message);
+            return false;
+        }
+    }
+
     public bool isServer =>
         isOnline &&
         Unity.Netcode.NetworkManager.Singleton != null &&
@@ -141,6 +181,11 @@ public class GameManager : MonoBehaviour
 
         AudioConf =
             Resources.Load<AudioConf>("AudioConf");
+
+        if (GameConf == null)
+            Debug.LogError("[GameManager] Resources/GameConf is missing. Gameplay prefab creation will be unavailable.");
+        if (AudioConf == null)
+            Debug.LogWarning("[GameManager] Resources/AudioConf is missing. Audio configuration will use component defaults.");
 
         IsStartupReady = false;
         StartupProgress = 0f;
@@ -712,13 +757,10 @@ public class GameManager : MonoBehaviour
                 PlayerSaveFileName
             );
 
-        File.WriteAllText(
+        TryWriteSaveFile(
             file,
-            Encrypt(
-                JsonUtility.ToJson(
-                    LocalPlayerSave
-                )
-            )
+            Encrypt(JsonUtility.ToJson(LocalPlayerSave)),
+            "Player save"
         );
     }
 
@@ -736,13 +778,10 @@ public class GameManager : MonoBehaviour
                 StatsSaveFileName
             );
 
-        File.WriteAllText(
+        TryWriteSaveFile(
             file,
-            Encrypt(
-                JsonUtility.ToJson(
-                    StatsAcvSave
-                )
-            )
+            Encrypt(JsonUtility.ToJson(StatsAcvSave)),
+            "Statistics and achievements save"
         );
     }
 
@@ -1019,13 +1058,10 @@ public class GameManager : MonoBehaviour
                 "Wsave" + series + ".config"
             );
 
-        File.WriteAllText(
+        TryWriteSaveFile(
             file,
-            Encrypt(
-                JsonUtility.ToJson(
-                    CurrLvSeries
-                )
-            )
+            Encrypt(JsonUtility.ToJson(CurrLvSeries)),
+            "Level progress save"
         );
     }
 
@@ -1111,9 +1147,10 @@ public class GameManager : MonoBehaviour
             isDisFrame = setPanel != null && setPanel.isDisFrame
         };
 
-        File.WriteAllText(
+        TryWriteSaveFile(
             Path.Combine(SavePath, FixedInfo.SettingInfoName),
-            JsonUtility.ToJson(setting)
+            JsonUtility.ToJson(setting),
+            "Settings"
         );
     }
 
