@@ -101,7 +101,7 @@ public class ZombieManager : MonoBehaviour
 		list.AddRange(GetAllHypZombies());
 		for (int i = 0; i < list.Count; i++)
 		{
-			if (list[i].OnlineId == onlineId)
+			if (list[i] != null && list[i].OnlineId == onlineId)
 			{
 				return list[i];
 			}
@@ -121,6 +121,8 @@ public class ZombieManager : MonoBehaviour
 
 	public ZombieType RottenGetZombieType()
 	{
+		if (RottenZombieType == null || RottenZombieType.Count == 0)
+			return ZombieType.NormalZombie;
 		return RottenZombieType[UnityEngine.Random.Range(0, RottenZombieType.Count)];
 	}
 
@@ -128,11 +130,11 @@ public class ZombieManager : MonoBehaviour
 	{
 		for (int i = 0; i < zombies.Count; i++)
 		{
-			zombies[i].ResetSpeedRate();
+			if (zombies[i] != null) zombies[i].ResetSpeedRate();
 		}
 		for (int j = 0; j < hypnoZombies.Count; j++)
 		{
-			hypnoZombies[j].ResetSpeedRate();
+			if (hypnoZombies[j] != null) hypnoZombies[j].ResetSpeedRate();
 		}
 	}
 
@@ -140,11 +142,11 @@ public class ZombieManager : MonoBehaviour
 	{
 		for (int i = 0; i < zombies.Count; i++)
 		{
-			zombies[i].GameOverFakeDeath();
+			if (zombies[i] != null) zombies[i].GameOverFakeDeath();
 		}
 		for (int j = 0; j < hypnoZombies.Count; j++)
 		{
-			hypnoZombies[j].GameOverFakeDeath();
+			if (hypnoZombies[j] != null) hypnoZombies[j].GameOverFakeDeath();
 		}
 	}
 
@@ -153,11 +155,19 @@ public class ZombieManager : MonoBehaviour
 		AllZombieDeadAction = null;
 		while (zombies.Count > 0)
 		{
-			zombies[0].DirectDead(canDropItem: false, 0f, synClient: true);
+			ZombieBase zombie = zombies[0];
+			if (zombie != null)
+				zombie.DirectDead(canDropItem: false, 0f, synClient: true);
+			else
+				zombies.RemoveAt(0);
 		}
 		while (hypnoZombies.Count > 0)
 		{
-			hypnoZombies[0].DirectDead(canDropItem: false, 0f, synClient: true);
+			ZombieBase zombie = hypnoZombies[0];
+			if (zombie != null)
+				zombie.DirectDead(canDropItem: false, 0f, synClient: true);
+			else
+				hypnoZombies.RemoveAt(0);
 		}
 		zombies.Clear();
 		hypnoZombies.Clear();
@@ -187,10 +197,12 @@ public class ZombieManager : MonoBehaviour
 	public int BigHurtAllZombie()
 	{
 		List<ZombieBase> list = new List<ZombieBase>(zombies);
-		int count = zombies.Count;
+		int count = 0;
 		for (int i = 0; i < list.Count; i++)
 		{
-			zombies[i].Hurt(1000000, Vector2.zero, isHard: false, HitSound: false);
+			if (list[i] == null) continue;
+			count++;
+			list[i].Hurt(1000000, Vector2.zero, isHard: false, HitSound: false);
 		}
 		return count;
 	}
@@ -201,10 +213,11 @@ public class ZombieManager : MonoBehaviour
 		int num = 0;
 		for (int i = 0; i < list.Count; i++)
 		{
-			if (MapManager.Instance.GetCurrMap(zombies[i].transform.position) == map)
+			if (list[i] != null && MapManager.Instance != null &&
+			    MapManager.Instance.GetCurrMap(list[i].transform.position) == map)
 			{
 				num++;
-				zombies[i].Hurt(1000000, Vector2.zero, isHard: false, HitSound: false);
+				list[i].Hurt(1000000, Vector2.zero, isHard: false, HitSound: false);
 			}
 		}
 		return num;
@@ -212,10 +225,19 @@ public class ZombieManager : MonoBehaviour
 
 	public void ShowZombie()
 	{
-		for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
+		if (MapManager.Instance == null || MapManager.Instance.mapList == null ||
+		    LV.Instance == null || LV.Instance.ZombieTypes == null)
+			return;
+
+		int mapCount = Mathf.Min(MapManager.Instance.mapList.Count, LV.Instance.ZombieTypes.Count);
+		for (int i = 0; i < mapCount; i++)
 		{
-			List<Vector2> showZombiePos = MapManager.Instance.mapList[i].GetShowZombiePos(LV.Instance.ZombieTypes[i].Count);
-			for (int j = 0; j < LV.Instance.ZombieTypes[i].Count; j++)
+			MapBase map = MapManager.Instance.mapList[i];
+			if (map == null || LV.Instance.ZombieTypes[i] == null) continue;
+			List<Vector2> showZombiePos = map.GetShowZombiePos(LV.Instance.ZombieTypes[i].Count);
+			if (showZombiePos == null) continue;
+			int zombieCount = Mathf.Min(LV.Instance.ZombieTypes[i].Count, showZombiePos.Count);
+			for (int j = 0; j < zombieCount; j++)
 			{
 				ZombieBase summonZombie = GetSummonZombie(LV.Instance.ZombieTypes[i][j], showZombiePos[j], needSpawnLimit: false);
 				if (summonZombie != null)
@@ -538,16 +560,17 @@ public class ZombieManager : MonoBehaviour
 
 	public ZombieBase UpdateZombie(ZombieType Type, Vector2 pos)
 	{
-		if (GameManager.Instance.isClient)
-		{
+		if (GameManager.Instance == null || GameManager.Instance.isClient ||
+		    MapManager.Instance == null)
 			return null;
-		}
-		ZombieBase newZombie = GetNewZombie(Type);
+
 		Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(pos);
+		if (gridByWorldPos == null)
+			return null;
+
+		ZombieBase newZombie = GetNewZombie(Type);
 		if (newZombie != null)
-		{
 			UpdateZombie(Type, newZombie, pos, gridByWorldPos.Point.y);
-		}
 		return newZombie;
 	}
 
@@ -569,6 +592,10 @@ public class ZombieManager : MonoBehaviour
 
 	public bool UpdateZombie(ZombieSpawn spawnInfo)
 	{
+		if (spawnInfo == null || spawnInfo.SpCode == null || spawnInfo.SpCode.Length < 4 ||
+		    GameManager.Instance == null || LV.Instance == null)
+			return false;
+
 		ZombieBase zombieBase = null;
 		if (LV.Instance.CurrLVType == LVType.PvP && !PvPSelector.Instance.IsSameTeam(spawnInfo.PlacePlayer))
 		{
@@ -629,12 +656,16 @@ public class ZombieManager : MonoBehaviour
 
 	public GameObject CreateOneZombie(GameObject prefab)
 	{
-		if (prefab == null)
+		if (prefab == null) return null;
+		GameObject zombieObject = PoolManager.Instance.GetObj(prefab);
+		ZombieBase component = zombieObject != null ? zombieObject.GetComponent<ZombieBase>() : null;
+		if (component == null)
 		{
+			if (zombieObject != null) UnityEngine.Object.Destroy(zombieObject);
+			Debug.LogError("[ZombieManager] Zombie prefab is missing ZombieBase: " + prefab.name);
 			return null;
 		}
 		_ = CurrOrderNum;
-		ZombieBase component = PoolManager.Instance.GetObj(prefab).GetComponent<ZombieBase>();
 		AddZombie(component);
 		component.transform.SetParent(base.transform);
 		return component.gameObject;
@@ -646,11 +677,18 @@ public class ZombieManager : MonoBehaviour
 		{
 			return null;
 		}
-		if (MapManager.Instance.GetCurrMap(vector).MapGridNum.y <= lineNum || lineNum < 0)
+		MapBase map = MapManager.Instance != null ? MapManager.Instance.GetCurrMap(vector) : null;
+		if (map == null || map.MapGridNum.y <= lineNum || lineNum < 0)
+			return null;
+
+		GameObject zombieObject = PoolManager.Instance.GetObj(prefab);
+		ZombieBase component = zombieObject != null ? zombieObject.GetComponent<ZombieBase>() : null;
+		if (component == null)
 		{
+			if (zombieObject != null) UnityEngine.Object.Destroy(zombieObject);
+			Debug.LogError("[ZombieManager] Zombie prefab is missing ZombieBase: " + prefab.name);
 			return null;
 		}
-		ZombieBase component = PoolManager.Instance.GetObj(prefab).GetComponent<ZombieBase>();
 		AddZombie(component);
 		component.transform.SetParent(base.transform);
 		component.Init(lineNum, CurrOrderNum, vector);
