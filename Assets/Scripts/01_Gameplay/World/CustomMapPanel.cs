@@ -42,31 +42,61 @@ public class CustomMapPanel : MonoBehaviour
 	}
 
 	private void LoadOption()
-	{
-		List<CustomMapSave> list = GameManager.Instance.LoadCustomMapFile();
-		for (int i = 0; i < list.Count; i++)
-		{
-			CustomSaveOption component = Object.Instantiate(OptionPrefab).GetComponent<CustomSaveOption>();
-			component.CreateInit(list[i]);
-			component.transform.SetParent(ListContent);
-			mapSaveOptions.Add(component);
-		}
-		if (mapSaveOptions.Count > 0)
-		{
-			mapSaveOptions[0].BtnEvent();
-		}
-		ListContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 180 * mapSaveOptions.Count);
-	}
+    {
+        if (GameManager.Instance == null || ListContent == null || OptionPrefab == null)
+        {
+            Debug.LogError("[CustomMapPanel] Cannot load custom maps: required UI or save service is missing.");
+            return;
+        }
+
+        List<CustomMapSave> saves = GameManager.Instance.LoadCustomMapFile();
+        if (saves == null) return;
+        if (mapSaveOptions == null) mapSaveOptions = new List<CustomSaveOption>();
+
+        for (int i = 0; i < saves.Count; i++)
+        {
+            if (saves[i] == null) continue;
+            GameObject optionObject = Object.Instantiate(OptionPrefab);
+            CustomSaveOption option = optionObject != null
+                ? optionObject.GetComponent<CustomSaveOption>()
+                : null;
+            if (option == null)
+            {
+                if (optionObject != null) Object.Destroy(optionObject);
+                Debug.LogError("[CustomMapPanel] Option prefab is missing CustomSaveOption.");
+                continue;
+            }
+
+            option.CreateInit(saves[i]);
+            option.transform.SetParent(ListContent, false);
+            mapSaveOptions.Add(option);
+        }
+
+        if (mapSaveOptions.Count > 0 && mapSaveOptions[0] != null)
+            mapSaveOptions[0].BtnEvent();
+
+        RectTransform contentRect = ListContent.GetComponent<RectTransform>();
+        if (contentRect != null)
+            contentRect.sizeDelta = new Vector2(0f, 180f * mapSaveOptions.Count);
+    }
 
 	private void ClearOption()
-	{
-		for (int i = 0; i < mapSaveOptions.Count; i++)
-		{
-			Object.Destroy(mapSaveOptions[i].gameObject);
-		}
-		mapSaveOptions.Clear();
-		ListContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 20f);
-	}
+    {
+        if (mapSaveOptions == null) mapSaveOptions = new List<CustomSaveOption>();
+        for (int i = 0; i < mapSaveOptions.Count; i++)
+        {
+            if (mapSaveOptions[i] != null)
+                Object.Destroy(mapSaveOptions[i].gameObject);
+        }
+        mapSaveOptions.Clear();
+
+        if (ListContent != null)
+        {
+            RectTransform contentRect = ListContent.GetComponent<RectTransform>();
+            if (contentRect != null)
+                contentRect.sizeDelta = new Vector2(0f, 20f);
+        }
+    }
 
 	public void CreateNewBtnEvent()
 	{
@@ -114,81 +144,151 @@ public class CustomMapPanel : MonoBehaviour
 	}
 
 	public void EditBtnEvent()
-	{
-		CloseBtn();
-		MapManager.Instance.CreateMap(new List<MapType> { MapType.CustomYard });
-		MapManager.Instance.mapList[0].CustomMapEditInit(VerticalNum, HorizontalNum, CurrMapSave);
-		CameraControl.Instance.SetPosition(new Vector2(-3.5f, 0f));
-		SkyManager.Instance.DirectSetTime(480);
-		CreatePanel.Instance.OpenCustomMode();
-	}
+    {
+        BtnSound();
+        if (CurrMapSave == null || MapManager.Instance == null ||
+            CameraControl.Instance == null || SkyManager.Instance == null ||
+            CreatePanel.Instance == null)
+            return;
+
+        CloseBtn();
+        MapManager.Instance.CreateMap(new List<MapType> { MapType.CustomYard });
+        if (MapManager.Instance.mapList == null || MapManager.Instance.mapList.Count == 0 ||
+            MapManager.Instance.mapList[0] == null)
+        {
+            Debug.LogError("[CustomMapPanel] Custom yard map could not be created.");
+            return;
+        }
+
+        MapManager.Instance.mapList[0].CustomMapEditInit(
+            VerticalNum, HorizontalNum, CurrMapSave);
+        CameraControl.Instance.SetPosition(new Vector2(-3.5f, 0f));
+        SkyManager.Instance.DirectSetTime(480);
+        CreatePanel.Instance.OpenCustomMode();
+    }
 
 	public void DeleteBtnEvent()
-	{
-		BtnSound();
-		UIManager.Instance.ConfirmPanel.InitEvent(() =>
-		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ButtonClick, base.transform.position, isAll: true);
-			DeleteConfirm();
-		}, "确定删除该地图？", CurrMapSave.MapName, "*删除后将不可恢复*");
-	}
+    {
+        BtnSound();
+        if (CurrMapSave == null || UIManager.Instance == null ||
+            UIManager.Instance.ConfirmPanel == null)
+            return;
+
+        UIManager.Instance.ConfirmPanel.InitEvent(() =>
+        {
+            if (AudioManager.Instance != null && GameManager.Instance != null &&
+                GameManager.Instance.AudioConf != null)
+                AudioManager.Instance.PlayEFAudio(
+                    GameManager.Instance.AudioConf.ButtonClick,
+                    transform.position,
+                    isAll: true);
+            DeleteConfirm();
+        }, "确定删除该地图？", CurrMapSave.MapName, "*删除后将不可恢复*");
+    }
 
 	public void DeleteConfirm()
-	{
-		if (File.Exists(CurrMapSave.SavePath))
-		{
-			File.Delete(CurrMapSave.SavePath);
-		}
-		ClearOption();
-		LoadOption();
-	}
+    {
+        if (CurrMapSave == null || string.IsNullOrEmpty(CurrMapSave.SavePath))
+            return;
+
+        try
+        {
+            if (File.Exists(CurrMapSave.SavePath))
+                File.Delete(CurrMapSave.SavePath);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError("[CustomMapPanel] Failed to delete custom map: " + exception.Message);
+            return;
+        }
+
+        CurrMapSave = null;
+        ClearOption();
+        LoadOption();
+    }
 
 	public void SaveCurrMap()
-	{
-		if (MapManager.Instance.mapList.Count > 0)
-		{
-			CurrMapSave.HorizontalNum = MapManager.Instance.mapList[0].MapGridNum.x;
-			CurrMapSave.VerticalNum = MapManager.Instance.mapList[0].MapGridNum.y;
-			List<Grid> gridList = MapManager.Instance.mapList[0].GridList;
-			for (int i = 0; i < gridList.Count; i++)
-			{
-				CurrMapSave.tileTypes.Add(gridList[i].customTile.GetTileType());
-			}
-			if (CurrMapSave.mapType == MapType.Nope)
-			{
-				CurrMapSave.mapType = MapType.CustomYard;
-			}
-		}
-		string value = GameManager.Encrypt(JsonUtility.ToJson(CurrMapSave));
-		StreamWriter streamWriter = new StreamWriter(CurrMapSave.SavePath);
-		streamWriter.Write(value);
-		streamWriter.Close();
-	}
+    {
+        if (CurrMapSave == null || MapManager.Instance == null ||
+            MapManager.Instance.mapList == null || MapManager.Instance.mapList.Count == 0 ||
+            MapManager.Instance.mapList[0] == null ||
+            string.IsNullOrEmpty(CurrMapSave.SavePath))
+            return;
+
+        MapBase map = MapManager.Instance.mapList[0];
+        CurrMapSave.HorizontalNum = map.MapGridNum.x;
+        CurrMapSave.VerticalNum = map.MapGridNum.y;
+
+        if (CurrMapSave.tileTypes == null)
+            CurrMapSave.tileTypes = new List<TileType>();
+        else
+            CurrMapSave.tileTypes.Clear();
+
+        if (map.GridList != null)
+        {
+            for (int i = 0; i < map.GridList.Count; i++)
+            {
+                Grid grid = map.GridList[i];
+                CurrMapSave.tileTypes.Add(
+                    grid != null && grid.customTile != null
+                        ? grid.customTile.GetTileType()
+                        : TileType.Grass);
+            }
+        }
+
+        if (CurrMapSave.mapType == MapType.Nope)
+            CurrMapSave.mapType = MapType.CustomYard;
+
+        try
+        {
+            string directory = Path.GetDirectoryName(CurrMapSave.SavePath);
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+                Directory.CreateDirectory(directory);
+
+            string encrypted = GameManager.Encrypt(JsonUtility.ToJson(CurrMapSave));
+            File.WriteAllText(CurrMapSave.SavePath, encrypted);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError("[CustomMapPanel] Failed to save custom map: " + exception.Message);
+        }
+    }
 
 	public void LoadSaveOption(CustomMapSave save)
-	{
-		MapNameText.text = save.MapName;
-		NotesText.text = save.MapBrief;
-		VerticalNum = Mathf.Clamp(save.VerticalNum, 5, 7);
-		HorizontalNum = Mathf.Clamp(save.HorizontalNum, 9, 11);
-		VerticalText.text = VerticalNum.ToString();
-		HorizontalText.text = HorizontalNum.ToString();
-		CurrMapSave = save;
-		for (int i = 0; i < mapSaveOptions.Count; i++)
-		{
-			mapSaveOptions[i].CancelLight();
-		}
-	}
+    {
+        if (save == null) return;
+
+        if (MapNameText != null) MapNameText.text = save.MapName;
+        if (NotesText != null) NotesText.text = save.MapBrief;
+        VerticalNum = Mathf.Clamp(save.VerticalNum, 5, 7);
+        HorizontalNum = Mathf.Clamp(save.HorizontalNum, 9, 11);
+        if (VerticalText != null) VerticalText.text = VerticalNum.ToString();
+        if (HorizontalText != null) HorizontalText.text = HorizontalNum.ToString();
+        CurrMapSave = save;
+
+        if (mapSaveOptions == null) return;
+        for (int i = 0; i < mapSaveOptions.Count; i++)
+        {
+            if (mapSaveOptions[i] != null)
+                mapSaveOptions[i].CancelLight();
+        }
+    }
 
 	private void BtnSound()
-	{
-		if (Random.Range(0, 2) == 1)
-		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Tap, base.transform.position, isAll: true);
-		}
-		else
-		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Tap2, base.transform.position, isAll: true);
-		}
-	}
+    {
+        if (Random.Range(0, 2) == 1)
+        {
+            if (AudioManager.Instance != null && GameManager.Instance != null &&
+                GameManager.Instance.AudioConf != null)
+                AudioManager.Instance.PlayEFAudio(
+                    GameManager.Instance.AudioConf.Tap, transform.position, isAll: true);
+        }
+        else
+        {
+            if (AudioManager.Instance != null && GameManager.Instance != null &&
+                GameManager.Instance.AudioConf != null)
+                AudioManager.Instance.PlayEFAudio(
+                    GameManager.Instance.AudioConf.Tap2, transform.position, isAll: true);
+        }
+    }
 }
