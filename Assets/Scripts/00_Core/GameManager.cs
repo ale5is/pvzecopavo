@@ -83,6 +83,21 @@ public class GameManager : MonoBehaviour
         }
         catch (System.Exception exception)
         {
+            try
+            {
+                string backupPath = path + ".bak";
+                if (!File.Exists(path) && File.Exists(backupPath))
+                    File.Move(backupPath, path);
+
+                string temporaryPath = path + ".tmp";
+                if (File.Exists(temporaryPath))
+                    File.Delete(temporaryPath);
+            }
+            catch (System.Exception recoveryException)
+            {
+                Debug.LogError("[GameManager] Save recovery also failed for '" + path + "': " + recoveryException.Message);
+            }
+
             Debug.LogError("[GameManager] " + context + " could not be saved to '" + path + "': " + exception.Message);
             return false;
         }
