@@ -142,7 +142,8 @@ public class CustomYard : MapBase
 				else if (SkyManager.Instance.HailScale > 0)
 				{
 					Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(vector);
-					if (Vector2.Distance(gridByWorldPos.Position, vector) > 0.8f || gridByWorldPos.CoverNum <= 0)
+					if (gridByWorldPos != null &&
+					    (Vector2.Distance(gridByWorldPos.Position, vector) > 0.8f || gridByWorldPos.CoverNum <= 0))
 					{
 						gameObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.HailParticle);
 					}
