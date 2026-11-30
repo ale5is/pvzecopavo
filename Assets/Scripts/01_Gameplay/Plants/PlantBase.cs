@@ -661,14 +661,25 @@ public abstract class PlantBase : MonoBehaviour
 
 	private IEnumerator sss()
 	{
+		if (animator == null)
+		{
+			yield break;
+		}
+
 		AnimatorClipInfo[] currentAnimatorClipInfo = animator.GetCurrentAnimatorClipInfo(0);
+		if (currentAnimatorClipInfo.Length == 0 || currentAnimatorClipInfo[0].clip == null)
+		{
+			yield break;
+		}
+
 		string lastAnim = currentAnimatorClipInfo[0].clip.name;
 		while (true)
 		{
 			if (Time.timeScale > 0f)
 			{
 				currentAnimatorClipInfo = animator.GetCurrentAnimatorClipInfo(0);
-				if (currentAnimatorClipInfo[0].clip.name != lastAnim || animator.IsInTransition(0))
+				if (animator.IsInTransition(0) ||
+					(currentAnimatorClipInfo.Length > 0 && currentAnimatorClipInfo[0].clip != null && currentAnimatorClipInfo[0].clip.name != lastAnim))
 				{
 					break;
 				}
@@ -703,8 +714,11 @@ public abstract class PlantBase : MonoBehaviour
 				string item = currentAnimatorClipInfo[0].clip.name;
 				if (animator.IsInTransition(0))
 				{
-					currentAnimatorClipInfo = animator.GetNextAnimatorClipInfo(0);
-					item = currentAnimatorClipInfo[0].clip.name;
+					AnimatorClipInfo[] nextAnimatorClipInfo = animator.GetNextAnimatorClipInfo(0);
+					if (nextAnimatorClipInfo.Length > 0 && nextAnimatorClipInfo[0].clip != null)
+					{
+						item = nextAnimatorClipInfo[0].clip.name;
+					}
 				}
 				if (!isStopAnim)
 				{
