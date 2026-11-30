@@ -1,0 +1,32 @@
+# Repair report — pvzecopavo
+
+Base branch: `main`
+Base commit: `f8492b85f86cf8606419d5f54b80739b93e51bc7`
+Working branch: `repair/full-project-audit`
+
+## Applied changes
+
+- Preserve the original Z scale when `PlantBase` flips or resets its horizontal facing. The previous two-component `Vector3` constructors implicitly set Z to zero.
+- Guard `PlantBase` animation coroutine reads when the Animator has no current/next clip.
+- Guard Vase Breaker and I, Zombie map loaders when the level data has fewer entries than the active maps.
+- Guard column-grid lookups when the map, grid list, or resolved grid is missing.
+- Skip custom-map tiles whose component or `CurrGrid` reference is missing.
+- Make grave-stone and crater cleanup tolerate missing runtime objects.
+- Restore the six FlashTools shader implementations from the upstream MIT-licensed project and add the shared `SwfBaseCG.cginc` include. Existing shader asset metadata was kept so current material references continue to point to the same shader GUIDs.
+- Add third-party attribution and the MIT notice for the restored FlashTools shader source.
+
+## Project inventory and spot checks
+
+The Assets tree contains 469 C# files, 416 animation clips, 155 Animator Controllers, 250 prefabs, 58 shaders, and 2 scenes. Fifteen representative Animator Controllers were inspected for state/motion structure; all sampled controllers had non-zero motion references. The GridSelector, CustomTile, and CustomYard prefabs and the Boot scene were checked for obvious null script references. The full level0 scene is very large and could not be parsed in full through the available GitHub file interface.
+
+Project settings identify Unity 2022.3.62f3 and URP 14.0.12. Both Boot and level0 are enabled in EditorBuildSettings.
+
+## Known items not marked as fixed
+
+- The restored FlashTools Grab variants still use the original Built-in Render Pipeline `GrabPass`. URP does not provide Built-in `GrabPass` behavior. The project's URP pipeline assets also have opaque texture disabled. Therefore background-dependent blend modes (Darken, Difference, Invert, Overlay, Hardlight) still require a URP-native capture implementation and must be visually tested before this branch is considered complete.
+- `LitBaseShader` currently multiplies mask and normal contributions through `lerp(..., 0.0)`, which makes those inputs ineffective. This was not changed because the intended artistic result and affected materials have not yet been established.
+- This is a static-source repair pass, not a completed Unity validation. No Unity Editor import, shader compilation, Android/PC build, or Play Mode test was run in this environment. The full set of 469 scripts, 155 controllers, and 250 prefabs has not yet been individually validated.
+
+## Validation status
+
+Do not merge until the project is opened in Unity 2022.3.62f3, all shader compilation errors are reviewed, and representative scenes/gameplay are tested under the project's URP quality profiles.
