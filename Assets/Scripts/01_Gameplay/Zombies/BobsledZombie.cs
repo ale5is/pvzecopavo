@@ -195,7 +195,7 @@ public class BobsledZombie : ZombieBase
 			component.Type = type;
 			component.Init(base.CurrLine, num, pos);
 			component.transform.SetParent(base.transform);
-			component.OnlineId = OnlineId - i - 1;
+			component.OnlineId = OnlineId - bobsleds.Count - 1;
 			component.SetPassenger(target, this);
 			bobsleds.Add(component);
 		}
