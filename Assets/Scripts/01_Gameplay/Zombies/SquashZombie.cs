@@ -171,7 +171,10 @@ public class SquashZombie : PlantZombie
 			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, base.transform.position);
 			}
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash).GetComponent<Splash>().CreateInit(base.transform.position + new Vector3(0f, -0.1f), base.CurrGrid.Point.y);
+			GameObject splashPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Splash : null;
+			Splash splash = GetPooledEffect<Splash>(splashPrefab, "squash water splash");
+			if (splash != null && base.CurrGrid != null)
+				splash.CreateInit(base.transform.position + new Vector3(0f, -0.1f), base.CurrGrid.Point.y);
 			DirectDead(canDropItem: false, 0f);
 		}
 		else
