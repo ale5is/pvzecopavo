@@ -77,6 +77,12 @@ public class MapManager : MonoBehaviour
 
 	public GameObject GetMapPrefab(MapType type)
 	{
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null)
+		{
+			Debug.LogError("[MapManager] Cannot resolve map prefab because GameManager or GameConf is missing.");
+			return null;
+		}
+
 		GameObject result = null;
 		switch (type)
 		{
@@ -113,12 +119,18 @@ public class MapManager : MonoBehaviour
 		List<Iceroad> list = new List<Iceroad>(iceroads);
 		for (int i = 0; i < list.Count; i++)
 		{
-			list[i].Dead();
+			if (list[i] != null)
+			{
+				list[i].Dead();
+			}
 		}
 		iceroads.Clear();
 		for (int j = 0; j < puddles.Count; j++)
 		{
-			puddles[j].Destroy();
+			if (puddles[j] != null)
+			{
+				puddles[j].Destroy();
+			}
 		}
 		puddles.Clear();
 		for (int k = 0; k < mapList.Count; k++)
@@ -146,7 +158,10 @@ public class MapManager : MonoBehaviour
 		List<Obstacle> list2 = new List<Obstacle>(obstacles);
 		for (int m = 0; m < list2.Count; m++)
 		{
-			list2[m].DestroyThis();
+			if (list2[m] != null)
+			{
+				list2[m].DestroyThis();
+			}
 		}
 		obstacles.Clear();
 	}
@@ -416,7 +431,7 @@ public void CreatePortal(int num, int type)
 		List<Obstacle> list = new List<Obstacle>();
 		for (int i = 0; i < obstacles.Count; i++)
 		{
-			if (obstacles[i].CurrMap == map)
+			if (obstacles[i] != null && obstacles[i].CurrMap == map)
 			{
 				list.Add(obstacles[i]);
 			}
@@ -429,7 +444,7 @@ public void CreatePortal(int num, int type)
 		List<Obstacle> list = new List<Obstacle>();
 		for (int i = 0; i < obstacles.Count; i++)
 		{
-			if (Vector2.Distance(pos, obstacles[i].transform.position) < dis)
+			if (obstacles[i] != null && Vector2.Distance(pos, obstacles[i].transform.position) < dis)
 			{
 				list.Add(obstacles[i]);
 			}
