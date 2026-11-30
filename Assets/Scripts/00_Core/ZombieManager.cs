@@ -267,25 +267,24 @@ public class ZombieManager : MonoBehaviour
 
 	public bool MapSPZombie(ZombieType Type, Vector2 spawnPos, MapBase map)
 	{
+		if (map == null || MapManager.Instance == null) return false;
 		ZombieBase summonZombie = GetSummonZombie(Type, spawnPos, needSpawnLimit: true);
-		if (summonZombie != null)
+		if (summonZombie == null) return false;
+
+		Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(map, spawnPos);
+		if (gridByWorldPos == null)
 		{
-			Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(map, spawnPos);
-			if (gridByWorldPos == null)
-			{
-				return false;
-			}
-			UpdateZombie(Type, summonZombie, spawnPos, gridByWorldPos.Point.y);
+			UnityEngine.Object.Destroy(summonZombie.gameObject);
+			return false;
 		}
-		return summonZombie != null;
+		return UpdateZombie(Type, summonZombie, spawnPos, gridByWorldPos.Point.y);
 	}
 
 	public ZombieBase OutGround(ZombieType Type, Vector3 pos, string placePlayer, bool needArm, bool isHyp, bool purple, bool synClient = false)
 	{
-		if (!synClient && GameManager.Instance.isClient)
-		{
+		if (GameManager.Instance == null || MapManager.Instance == null ||
+		    (!synClient && GameManager.Instance.isClient))
 			return null;
-		}
 		Grid grid = MapManager.Instance.GetGridByWorldPos(pos);
 		ZombieBase Azombie = null;
 		if (grid != null)
@@ -297,7 +296,20 @@ public class ZombieManager : MonoBehaviour
 			Azombie.PlacePlayer = placePlayer;
 			Azombie.transform.SetParent(base.transform);
 			Azombie.CreateInit(inGrid: false, grid, isRat: false, 1);
-			ZombieOutGround component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.ZombieOutGround).GetComponent<ZombieOutGround>();
+			if (GameManager.Instance.GameConf == null || GameManager.Instance.GameConf.ZombieOutGround == null)
+			{
+				UnityEngine.Object.Destroy(Azombie.gameObject);
+				return null;
+			}
+			GameObject outGroundObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.ZombieOutGround);
+			ZombieOutGround component = outGroundObject != null ? outGroundObject.GetComponent<ZombieOutGround>() : null;
+			if (component == null)
+			{
+				if (outGroundObject != null) UnityEngine.Object.Destroy(outGroundObject);
+				UnityEngine.Object.Destroy(Azombie.gameObject);
+				Debug.LogError("[ZombieManager] ZombieOutGround prefab is missing ZombieOutGround component.");
+				return null;
+			}
 			component.transform.position = new Vector3(pos.x, grid.Position.y);
 			AddZombie(Azombie);
 			if (isHyp)
@@ -320,7 +332,7 @@ public class ZombieManager : MonoBehaviour
 			{
 				Azombie.DirctInWater();
 				Azombie.OutInWaterEvent();
-				Azombie.WhiteWater.gameObject.SetActive(value: false);
+				if (Azombie.WhiteWater != null) Azombie.WhiteWater.gameObject.SetActive(false);
 			}
 			component.CreateInit(grid, Azombie, () =>
 			{
@@ -369,10 +381,9 @@ public class ZombieManager : MonoBehaviour
 
 	public ZombieBase OutBungiSky(ZombieType Type, Vector3 pos, string placePlayer, bool isHyp, bool purple, int onlineId = 0, bool synClient = false)
 	{
-		if (!synClient && GameManager.Instance.isClient)
-		{
+		if (GameManager.Instance == null || MapManager.Instance == null ||
+		    (!synClient && GameManager.Instance.isClient))
 			return null;
-		}
 		ZombieBase azombie = null;
 		if (MapManager.Instance.GetGridByWorldPos(pos) != null)
 		{
@@ -383,16 +394,19 @@ public class ZombieManager : MonoBehaviour
 
 	public ZombieBase OutBungiSky(ZombieType Type, ZombieBase Azombie, Vector3 pos, string placePlayer, bool isHyp, bool purple, int onlineId = 0, bool synClient = false)
 	{
-		if (!synClient && GameManager.Instance.isClient)
-		{
+		if (GameManager.Instance == null || MapManager.Instance == null ||
+		    (!synClient && GameManager.Instance.isClient))
 			return null;
-		}
 		if (Azombie != null)
 		{
 			Grid grid = MapManager.Instance.GetGridByWorldPos(pos);
+			if (grid == null)
+			{
+				UnityEngine.Object.Destroy(Azombie.gameObject);
+				return null;
+			}
 			Azombie.PlacePlayer = placePlayer;
 			Azombie.CreateInit(inGrid: false, grid, isRat: false, 1);
-			AddZombie(Azombie);
 			List<ZombieType> obj = new List<ZombieType>
 			{
 				ZombieType.Gargantuar,
@@ -402,7 +416,16 @@ public class ZombieManager : MonoBehaviour
 				ZombieType.GargantuarInjured,
 				ZombieType.RoadrollerZombie
 			};
-			BungiZombie component = GetSummonZombie(ZombieType.BungiZombie, grid.Position, needSpawnLimit: false).GetComponent<BungiZombie>();
+			ZombieBase bungiBase = GetSummonZombie(ZombieType.BungiZombie, grid.Position, needSpawnLimit: false);
+			BungiZombie component = bungiBase as BungiZombie;
+			if (component == null)
+			{
+				if (bungiBase != null) UnityEngine.Object.Destroy(bungiBase.gameObject);
+				UnityEngine.Object.Destroy(Azombie.gameObject);
+				Debug.LogError("[ZombieManager] BungiZombie prefab is missing BungiZombie component.");
+				return null;
+			}
+			AddZombie(Azombie);
 			if (obj.Contains(Type))
 			{
 				component.Type = BungiZombieType.Heavy;
@@ -418,7 +441,7 @@ public class ZombieManager : MonoBehaviour
 				component.OnlineId = onlineId - Azombie.OnlineIdNum;
 				Azombie.OnlineId = onlineId;
 			}
-			else if (GameManager.Instance.isServer)
+			else if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				component.OnlineId = OnlineNetworkServer.Instance.ItemId;
 			}
@@ -481,7 +504,8 @@ public class ZombieManager : MonoBehaviour
 
 	private void ServerSendZombie(ZombieBase zombie, ZombieType zombieType, Vector2 pos, int UpdateLine, int[] SPcode)
 	{
-		if (GameManager.Instance.isServer)
+		if (GameManager.Instance != null && GameManager.Instance.isServer &&
+		    OnlineNetworkServer.Instance != null)
 		{
 			ZombieSpawn zombieSpawn = new ZombieSpawn();
 			zombieSpawn.SpawnPos = pos;
