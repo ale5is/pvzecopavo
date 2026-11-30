@@ -676,8 +676,18 @@ public abstract class MapBase : MonoBehaviour
         List<CustomTile> result =
             new List<CustomTile>(8);
 
+        if (tiles == null)
+        {
+            return result;
+        }
+
         for (int i = 0; i < tiles.Count; i++)
         {
+            if (tiles[i] == null || tiles[i].CurrGrid == null)
+            {
+                continue;
+            }
+
             Vector2Int tilePoint =
                 tiles[i].CurrGrid.Point;
 
