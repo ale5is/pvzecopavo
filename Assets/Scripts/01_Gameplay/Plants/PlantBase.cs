@@ -887,7 +887,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	protected void ServerSendSyn(int code1, Vector2 pos, int code2 = 0, int code3 = 0, string AName = "")
 	{
-		if (GameManager.Instance.isServer)
+		if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 		{
 			SynItem synItem = new SynItem();
 			synItem.OnlineId = OnlineId;
@@ -908,7 +908,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public virtual void OnlineSynPlant(SynItem syn)
 	{
-		if (syn.SynCode[0] == 0 && GameManager.Instance.isClient)
+		if (syn != null && syn.SynCode != null && syn.SynCode.Length > 0 && syn.SynCode[0] == 0 && GameManager.Instance != null && GameManager.Instance.isClient)
 		{
 			if (syn.SynCode[1] == 0)
 			{
@@ -972,7 +972,7 @@ public abstract class PlantBase : MonoBehaviour
 			}
 			else if (syn.SynCode[1] == 12)
 			{
-				Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(syn.Twofloat);
+				Grid gridByWorldPos = MapManager.Instance != null ? MapManager.Instance.GetGridByWorldPos(syn.Twofloat) : null;
 				if (gridByWorldPos != null)
 				{
 					MoveToGrid(gridByWorldPos, synClient: true);
@@ -1067,7 +1067,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void Hypno(bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
 			if (CarryPlant != null)
 			{
@@ -1087,7 +1087,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void RatThis(bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
 			needHypnoPurple = false;
 			ResetColor();
@@ -1116,7 +1116,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void Frozen(Vector2 dirction, bool isAudio = true, int frozenLvl = 1)
 	{
-		if (GameManager.Instance.isClient)
+		if (GameManager.Instance != null && GameManager.Instance.isClient)
 		{
 			return;
 		}
@@ -1134,7 +1134,7 @@ public abstract class PlantBase : MonoBehaviour
 			{
 				return;
 			}
-			if (!isFrozen & isAudio)
+			if (!isFrozen & isAudio && AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
 			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Frozen, base.transform.position);
 			}
@@ -1146,7 +1146,7 @@ public abstract class PlantBase : MonoBehaviour
 			}
 			if (FrozenEvolution != PlantType.Nope && FrozenLevel > 6 && FrozenLevel < 10 && Random.Range(0, 2) > 0)
 			{
-				if (GameManager.Instance.isServer)
+				if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 				{
 					SynItem synItem = new SynItem();
 					synItem.OnlineId = OnlineId;
@@ -1202,7 +1202,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void Ice(bool isSyn = false)
 	{
-		if ((isSyn || !GameManager.Instance.isClient) && canIce)
+		if ((isSyn || GameManager.Instance == null || !GameManager.Instance.isClient) && canIce)
 		{
 			isIcetrap = true;
 			ResetAnimationSpeed();
@@ -1210,7 +1210,7 @@ public abstract class PlantBase : MonoBehaviour
 			FrozenLevel = 10;
 			Icetrap.enabled = true;
 			OnIceEvent();
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1278,12 +1278,12 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void MoveToGrid(Grid grid, bool synClient = false)
 	{
-		if ((synClient || !GameManager.Instance.isClient) && (GameManager.Instance.isClient || SeedBank.Instance.CheckPlant(this, grid, -2, PlacePlayer)))
+		if (grid != null && (synClient || GameManager.Instance == null || !GameManager.Instance.isClient) && ((GameManager.Instance != null && GameManager.Instance.isClient) || (SeedBank.Instance != null && SeedBank.Instance.CheckPlant(this, grid, -2, PlacePlayer))))
 		{
 			ClearGrid(isFlat: false);
 			PlaceOn(grid, SortingOrder % 200, PlaceEff: true);
-			SeedBank.Instance.SetGridInfo(this, grid, -2, PlacePlayer);
-			if (GameManager.Instance.isServer)
+			if (SeedBank.Instance != null) SeedBank.Instance.SetGridInfo(this, grid, -2, PlacePlayer);
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
