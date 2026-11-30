@@ -804,16 +804,23 @@ public void CreatePortal(int num, int type)
 
 	public Grid GetRandomGrid()
 	{
-		List<Grid> candidates = new List<Grid>();
+		List<MapBase> validMaps = new List<MapBase>();
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			if (mapList[i] == null || mapList[i].GridList == null) continue;
-			for (int j = 0; j < mapList[i].GridList.Count; j++)
+			if (mapList[i] != null && mapList[i].GridList != null && mapList[i].GridList.Count > 0)
 			{
-				if (mapList[i].GridList[j] != null) candidates.Add(mapList[i].GridList[j]);
+				validMaps.Add(mapList[i]);
 			}
 		}
-		return candidates.Count > 0 ? candidates[Random.Range(0, candidates.Count)] : null;
+		if (validMaps.Count == 0) return null;
+
+		MapBase selectedMap = validMaps[Random.Range(0, validMaps.Count)];
+		List<Grid> validGrids = new List<Grid>();
+		for (int i = 0; i < selectedMap.GridList.Count; i++)
+		{
+			if (selectedMap.GridList[i] != null) validGrids.Add(selectedMap.GridList[i]);
+		}
+		return validGrids.Count > 0 ? validGrids[Random.Range(0, validGrids.Count)] : null;
 	}
 
 	public Grid GetRandomNoWaterGrid(int outLine)
