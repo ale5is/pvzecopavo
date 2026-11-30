@@ -93,6 +93,7 @@ public class LVManager : MonoBehaviour
             if (LV.Instance != null &&
                 LV.Instance.Weights != null &&
                 LV.Instance.Weights.Count > 0 &&
+                LV.Instance.Weights[0] != null &&
                 value < LV.Instance.Weights[0].Count)
             {
                 AutoStartNextWave();
@@ -2507,24 +2508,18 @@ public class LVManager : MonoBehaviour
         while (IsRestTime);
     }
 
-    private int GetAutoTime(
-        List<int> waveWeights)
+    private int GetAutoTime(List<int> waveWeights)
     {
+        if (LV.Instance == null || waveWeights == null)
+            return 10;
+
         int totalWeight = 0;
-
         foreach (int weight in waveWeights)
-            totalWeight += weight;
+            totalWeight += Mathf.Max(0, weight);
 
-        totalWeight +=
-            totalWeight / 2 +
-            LV.Instance.NextWaveLossTime;
-
+        totalWeight += totalWeight / 2 + LV.Instance.NextWaveLossTime;
         return Mathf.Clamp(
-            Mathf.Max(
-                totalWeight,
-                50 +
-                LV.Instance.NextWaveLossTime
-            ),
+            Mathf.Max(totalWeight, 50 + LV.Instance.NextWaveLossTime),
             10,
             85
         );
@@ -2532,35 +2527,45 @@ public class LVManager : MonoBehaviour
 
     private void AllTime()
     {
-        int totalTime =
-            CurrSubLv == 0
-                ? (int)LV.Instance.SetupTime.y
-                : 0;
+        if (LV.Instance == null ||
+            LV.Instance.Weights == null ||
+            LV.Instance.Weights.Count == 0 ||
+            LV.Instance.Weights[0] == null ||
+            MapManager.Instance == null ||
+            MapManager.Instance.mapList == null)
+        {
+            LvTotalTime = 0;
+            return;
+        }
 
-        totalTime +=
-            LV.Instance.BigWaveNum.Count * 4;
+        int waveCount = LV.Instance.Weights[0].Count;
+        int mapCount = MapManager.Instance.mapList.Count;
+        if (LV.Instance.Weights.Count < mapCount)
+        {
+            Debug.LogError("LVManager: level weights do not contain an entry for every active map.");
+            LvTotalTime = 0;
+            return;
+        }
 
-        totalTime +=
-            LV.Instance.Weights[0].Count * 5;
+        for (int i = 0; i < mapCount; i++)
+        {
+            if (LV.Instance.Weights[i] == null || LV.Instance.Weights[i].Count < waveCount)
+            {
+                Debug.LogError("LVManager: a level weight row is null or shorter than the first row.");
+                LvTotalTime = 0;
+                return;
+            }
+        }
 
-        for (
-            int i = 0;
-            i < LV.Instance.Weights[0].Count;
-            i++
-        )
+        int totalTime = CurrSubLv == 0 ? (int)LV.Instance.SetupTime.y : 0;
+        totalTime += LV.Instance.BigWaveNum != null ? LV.Instance.BigWaveNum.Count * 4 : 0;
+        totalTime += waveCount * 5;
+
+        for (int i = 0; i < waveCount; i++)
         {
             List<int> weights = new List<int>();
-
-            for (
-                int j = 0;
-                j < MapManager.Instance.mapList.Count;
-                j++
-            )
-            {
-                weights.Add(
-                    LV.Instance.Weights[j][i]
-                );
-            }
+            for (int j = 0; j < mapCount; j++)
+                weights.Add(LV.Instance.Weights[j][i]);
 
             totalTime += GetAutoTime(weights);
         }
@@ -2592,40 +2597,40 @@ public class LVManager : MonoBehaviour
 
     public void SumWeight()
     {
-        if (LV.Instance.Weights.Count == 0)
+        if (LV.Instance == null ||
+            LV.Instance.Weights == null ||
+            LV.Instance.Weights.Count == 0 ||
+            LV.Instance.Weights[0] == null ||
+            LV.Instance.BigWaveNum == null)
         {
             AllWeight = 0;
             return;
         }
 
-        AllWeight = 0;
-
-        int bigWave = 0;
-
-        for (
-            int i = 0;
-            i < LV.Instance.Weights[0].Count;
-            i++
-        )
+        int waveCount = LV.Instance.Weights[0].Count;
+        for (int i = 0; i < LV.Instance.Weights.Count; i++)
         {
-            if (
-                bigWave < LV.Instance.BigWaveNum.Count &&
-                i == LV.Instance.BigWaveNum[bigWave]
-            )
+            if (LV.Instance.Weights[i] == null || LV.Instance.Weights[i].Count < waveCount)
+            {
+                Debug.LogError("LVManager: invalid level weight row; total weight was reset.");
+                AllWeight = 0;
+                return;
+            }
+        }
+
+        AllWeight = 0;
+        int bigWave = 0;
+        for (int i = 0; i < waveCount; i++)
+        {
+            if (bigWave < LV.Instance.BigWaveNum.Count &&
+                i == LV.Instance.BigWaveNum[bigWave])
             {
                 bigWave++;
                 continue;
             }
 
-            for (
-                int j = 0;
-                j < LV.Instance.Weights.Count;
-                j++
-            )
-            {
-                AllWeight +=
-                    LV.Instance.Weights[j][i];
-            }
+            for (int j = 0; j < LV.Instance.Weights.Count; j++)
+                AllWeight += Mathf.Max(0, LV.Instance.Weights[j][i]);
         }
     }
 
