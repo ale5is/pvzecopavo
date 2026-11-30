@@ -216,3 +216,15 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 
 ### Validation
 - Rechecked delimiter balance for `PlantBase.cs`, `SeedBank.cs`, `ZombieOutGround.cs` and `ZombieManager.cs`: all are balanced. This is static source validation, not a Unity or C# build.
+
+## Follow-up audit — FlashTools grab shaders under URP (2026-11-30)
+
+### Confirmed rendering defect and changes
+- Inspected the generated FlashTools material set. It contains many `SwfMaskedGrabShader_*` materials with active blend-mode keywords (Darken, Difference, Invert, Overlay and Hardlight), so the grab shaders are actively part of the project's material pipeline rather than unused legacy files.
+- Confirmed the project uses URP 14 and all six quality-tier pipeline assets had `m_RequireOpaqueTexture: 0`. The two FlashTools grab shaders still used ShaderLab `GrabPass` and sampled `_GrabTexture`, a Built-in Render Pipeline mechanism that URP does not provide.
+- Replaced `SwfMaskedGrab` and `SwfSimpleGrab` with URP HLSL passes using `DeclareOpaqueTexture.hlsl` / `SampleSceneColor`, proper URP pipeline and forward-pass tags, and equivalent Darken/Difference/Invert/Overlay/Hardlight blend calculations. The masked variant retains its stencil test and both retain material-driven BlendOp/Blend properties.
+- Enabled URP opaque texture in all six quality-tier pipeline assets so the new grab blend passes receive scene color at every quality level. Existing opaque downsampling settings were preserved.
+
+### Validation boundary
+- Verified both updated shaders contain no `GrabPass`, include the URP opaque-texture library, have balanced ShaderLab braces, and are tagged for URP. Verified all six pipeline assets now request opaque texture.
+- This is a source/asset configuration repair only. Shader compilation, visual blend comparison, GPU cost and platform rendering still need Unity Editor/player validation. URP opaque texture samples the opaque scene buffer; unlike Built-in GrabPass, it does not include previously drawn transparent layers, so overlapping transparent blend effects require visual comparison.
