@@ -1658,7 +1658,8 @@ public class ZombieManager : MonoBehaviour
 		else if (zombies.Remove(zombie))
 		{
 			CheckAllZombieDeadForLV(zombie);
-			LVManager.Instance.ZombieNumChange(zombies.Count);
+			if (LVManager.Instance != null)
+				LVManager.Instance.ZombieNumChange(zombies.Count);
 		}
 	}
 
@@ -1835,7 +1836,7 @@ public class ZombieManager : MonoBehaviour
 		List<ZombieBase> list = new List<ZombieBase>();
 		for (int i = 0; i < zombies.Count; i++)
 		{
- 			if (list[i] == null) continue;
+			if (zombies[i] == null) continue;
 			if (!needCapsule || zombies[i].collider2d.enabled)
 			{
 				MapBase currMap2 = MapManager.Instance.GetCurrMap(zombies[i].transform.position);
@@ -1847,6 +1848,7 @@ public class ZombieManager : MonoBehaviour
 		}
 		for (int j = 0; j < hypnoZombies.Count; j++)
 		{
+			if (hypnoZombies[j] == null) continue;
 			if (!needCapsule || hypnoZombies[j].collider2d.enabled)
 			{
 				MapBase currMap3 = MapManager.Instance.GetCurrMap(hypnoZombies[j].transform.position);
