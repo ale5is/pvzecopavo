@@ -977,30 +977,26 @@ public class GameManager : MonoBehaviour
                 if (save == null || save.LvId != LV.Instance.CurrLvId)
                     continue;
 
+                int passTime = LVManager.Instance != null
+                    ? LVManager.Instance.PassTime
+                    : 0;
+
                 if (LV.Instance.IsEasy)
                 {
-                    if ((save.PassTime <= 10 ||
-                         LVManager.Instance != null &&
-                         LVManager.Instance.PassTime < save.PassTime) &&
-                        LVManager.Instance != null &&
-                        LVManager.Instance.PassTime > 10)
+                    if (passTime > 10 &&
+                        (save.PassTime <= 10 || passTime < save.PassTime))
                     {
-                        save.PassTime =
-                            LVManager.Instance.PassTime;
+                        save.PassTime = passTime;
                     }
 
                     save.PassNum++;
                 }
                 else
                 {
-                    if ((save.HardPTime <= 10 ||
-                         LVManager.Instance != null &&
-                         LVManager.Instance.PassTime < save.HardPTime) &&
-                        LVManager.Instance != null &&
-                        LVManager.Instance.PassTime > 10)
+                    if (passTime > 10 &&
+                        (save.HardPTime <= 10 || passTime < save.HardPTime))
                     {
-                        save.HardPTime =
-                            LVManager.Instance.PassTime;
+                        save.HardPTime = passTime;
                     }
 
                     save.HardPNum++;
@@ -1037,6 +1033,9 @@ public class GameManager : MonoBehaviour
     {
         int type =
             (lvid % 10000) / 1000;
+
+        if (CurrLvSeries == null)
+            return null;
 
         if (type == 1)
             return CurrLvSeries.LvSavesMiniGame;
@@ -1140,14 +1139,21 @@ public class GameManager : MonoBehaviour
             if (!File.Exists(file))
                 continue;
 
-            if (MyTool.TryParseJson<CustomMapSave>(
-                Decrypt(
-                    File.ReadAllText(file)
-                ),
-                out var map))
+            try
             {
-                map.SavePath = file;
-                list.Add(map);
+                if (MyTool.TryParseJson<CustomMapSave>(
+                    Decrypt(File.ReadAllText(file)),
+                    out var map) && map != null)
+                {
+                    if (map.tileTypes == null)
+                        map.tileTypes = new List<TileType>();
+                    map.SavePath = file;
+                    list.Add(map);
+                }
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning("[GameManager] Skipping unreadable custom map '" + file + "': " + exception.Message);
             }
         }
 
@@ -1238,14 +1244,21 @@ public class GameManager : MonoBehaviour
             if (!File.Exists(file))
                 continue;
 
-            if (MyTool.TryParseJson<CustomLevelSave>(
-                Decrypt(
-                    File.ReadAllText(file)
-                ),
-                out var level))
+            try
             {
-                level.SavePath = file;
-                list.Add(level);
+                if (MyTool.TryParseJson<CustomLevelSave>(
+                    Decrypt(File.ReadAllText(file)),
+                    out var level) && level != null)
+                {
+                    if (level.mapTypes == null)
+                        level.mapTypes = new List<MapType>();
+                    level.SavePath = file;
+                    list.Add(level);
+                }
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning("[GameManager] Skipping unreadable custom level '" + file + "': " + exception.Message);
             }
         }
 
