@@ -190,7 +190,7 @@ public class LV : MonoBehaviour
 
 	public void LoadLV(int LVId, bool isEasy, bool onlyInfo, bool isRun)
 	{
-		if (LVManager.Instance.InGame)
+		if (LVManager.Instance != null && LVManager.Instance.InGame)
 		{
 			Debug.Log("错误加载地图" + onlyInfo);
 			return;
@@ -198,7 +198,7 @@ public class LV : MonoBehaviour
 		CurrLvId = LVId;
 		OnlyInfo = onlyInfo;
 		IsEasy = isEasy;
-		if (CurrLvId > 10000)
+		if (CurrLvId > 10000 && GameManager.Instance != null)
 		{
 			CurrLvInfo = GameManager.Instance.GetLvSave(CurrLvId);
 		}
@@ -228,12 +228,12 @@ public class LV : MonoBehaviour
 		}
 		if (LVId == 10001)
 		{
-			if (PlayerManager.Instance.IsDebug) { LVTest(); } else { LV10001(); }
+			if (PlayerManager.Instance != null && PlayerManager.Instance.IsDebug) { LVTest(); } else { LV10001(); }
 			return;
 		}
 		if (LVId == 10002)
 		{
-			if (PlayerManager.Instance.IsDebug) { LVTest2(); } else { LV10002(); }
+			if (PlayerManager.Instance != null && PlayerManager.Instance.IsDebug) { LVTest2(); } else { LV10002(); }
 			return;
 		}
 
@@ -252,10 +252,21 @@ public class LV : MonoBehaviour
 
 	private void RunLv()
 	{
-		if (CurrLVType == LVType.IZombie)
+		if (SkyManager.Instance == null || MapManager.Instance == null)
 		{
-			StartTime = 0;
+			Debug.LogError("[LV] Cannot run level because SkyManager or MapManager is missing.");
+			return;
 		}
+
+		if (LoadMapTypes == null || LoadMapTypes.Count == 0)
+		{
+			Debug.LogError("[LV] Cannot run level because it has no map types.");
+			return;
+		}
+
+		if (CurrLVType == LVType.IZombie)
+			StartTime = 0;
+
 		SkyManager.Instance.DirectSetTime(StartTime);
 		MapManager.Instance.CreateMap(LoadMapTypes);
 		if (LoadWeathers.Count > 0 && LoadWeathers[0].appearTime <= 0)
@@ -263,7 +274,8 @@ public class LV : MonoBehaviour
 			SkyManager.Instance.PlayWeather(LoadWeathers[0]);
 			MyTool.MoveFirstToLast(LoadWeathers);
 		}
-		SkyManager.Instance.timetable.UpdateWeatherReport(); 
+		if (SkyManager.Instance.timetable != null)
+			SkyManager.Instance.timetable.UpdateWeatherReport();
 		if (MapOverAction != null)
 		{
 			MapOverAction();
@@ -272,6 +284,29 @@ public class LV : MonoBehaviour
 
 	public void ClientLoadLv(LoadLVBag loadBag)
 	{
+		if (loadBag == null || loadBag.BoolTypes == null || loadBag.BoolTypes.Count < 4 ||
+		    loadBag.ZTypesSplit == null || loadBag.ZombieTypes == null)
+		{
+			Debug.LogError("[LV] Received an incomplete LoadLVBag.");
+			return;
+		}
+
+		int totalZombieEntries = 0;
+		for (int i = 0; i < loadBag.ZTypesSplit.Count; i++)
+		{
+			if (loadBag.ZTypesSplit[i] < 0)
+			{
+				Debug.LogError("[LV] LoadLVBag contains a negative zombie-list length.");
+				return;
+			}
+			totalZombieEntries += loadBag.ZTypesSplit[i];
+		}
+		if (totalZombieEntries != loadBag.ZombieTypes.Count)
+		{
+			Debug.LogError("[LV] LoadLVBag zombie split does not match the zombie list length.");
+			return;
+		}
+
 		ResetData();
 		CurrLvId = loadBag.LvId;
 		if (CurrLvId > 10000)
@@ -289,8 +324,8 @@ public class LV : MonoBehaviour
 		nightBgm = loadBag.nightBgm;
 		CurrBankType = loadBag.BankType;
 		CurrSeedBankType = loadBag.SeedBankType;
-		LoadMapTypes = loadBag.LoadMapTypes;
-		LvSpStates = loadBag.LvSpStates;
+		LoadMapTypes = loadBag.LoadMapTypes ?? new List<MapType>();
+		LvSpStates = loadBag.LvSpStates ?? new List<LVSpState>();
 		IsEasy = loadBag.BoolTypes[0];
 		EnableShovel = loadBag.BoolTypes[1];
 		EnablePlantGlove = loadBag.BoolTypes[2];
@@ -334,7 +369,8 @@ public class LV : MonoBehaviour
 		BootyEvent = null;
 		BootyPlant = PlantType.Nope;
 		BootySprite = BootySprite.MoneyBag;
-		AwardScence.Instance.LoadText("你获得了一个新的道具!", "???", "???");
+		if (AwardScence.Instance != null)
+			AwardScence.Instance.LoadText("你获得了一个新的道具!", "???", "???");
 		ProphaseLimitWave = 3;
 		ProphaseLimitZombie = new List<ZombieType>
 		{
