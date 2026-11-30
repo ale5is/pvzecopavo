@@ -226,7 +226,22 @@ public abstract class MapBase : MonoBehaviour
             !GetIsDay() ||
             gobalLight.gobalLight.intensity < 0.5f;
 
-        bool isOpen = MapLights[0].activeSelf;
+        GameObject firstValidLight = null;
+        for (int i = 0; i < MapLights.Count; i++)
+        {
+            if (MapLights[i] != null)
+            {
+                firstValidLight = MapLights[i];
+                break;
+            }
+        }
+
+        if (firstValidLight == null)
+        {
+            return;
+        }
+
+        bool isOpen = firstValidLight.activeSelf;
 
         if (shouldOpen != isOpen)
         {
@@ -310,6 +325,11 @@ public abstract class MapBase : MonoBehaviour
 
     public int GetRandomLine(int spCode)
     {
+        if (MapGridNum.y <= 0)
+        {
+            return -1;
+        }
+
         int num = 0;
         int attempts = 0;
 
@@ -327,6 +347,11 @@ public abstract class MapBase : MonoBehaviour
                 SpawnZombieLine.Shuffle();
             }
 
+            if (SpawnZombieLine.Count == 0)
+            {
+                return -1;
+            }
+
             num = SpawnZombieLine[0];
 
             if (
@@ -342,7 +367,10 @@ public abstract class MapBase : MonoBehaviour
         }
         while (attempts <= 15);
 
-        SpawnZombieLine.RemoveAt(0);
+        if (SpawnZombieLine.Count > 0)
+        {
+            SpawnZombieLine.RemoveAt(0);
+        }
 
         return num;
     }
