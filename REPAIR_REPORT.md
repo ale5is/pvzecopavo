@@ -138,3 +138,8 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 
 ### Limits
 - These are source-level safeguards only. Network synchronization, delayed coroutine completion, pooled object reuse, and visual effect behavior still need play-mode and multiplayer testing in Unity.
+
+### Additional death-cleanup hardening
+- Hardened `ZombieBase.Dead` against optional scene services disappearing during teardown: the death-panel notification, collider disable, coin-drop service, and zombie-manager removal are now guarded. Missing zombie-manager cleanup emits a warning instead of throwing before the object can be returned or destroyed.
+- The coin drop is skipped only when its level/item service is unavailable or the level is the IZombie mode; normal configured gameplay retains the existing coin-drop behavior.
+- No Unity runtime test has been performed, so scene teardown and multiplayer death synchronization still require play-mode validation.
