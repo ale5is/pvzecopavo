@@ -1461,6 +1461,48 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 	}
 
+	private T GetPooledEffect<T>(GameObject prefab, string effectName) where T : Component
+	{
+		if (prefab == null)
+		{
+			Debug.LogWarning("[ZombieBase] Cannot spawn " + effectName + ": prefab is not configured.");
+			return null;
+		}
+
+		GameObject pooledObject = PoolManager.Instance.GetObj(prefab);
+		if (pooledObject == null)
+		{
+			Debug.LogWarning("[ZombieBase] Pool could not provide " + effectName + ".");
+			return null;
+		}
+
+		T effect = pooledObject.GetComponent<T>();
+		if (effect == null)
+		{
+			Debug.LogError("[ZombieBase] Pooled object '" + pooledObject.name +
+			               "' is missing required component " + typeof(T).Name + " for " + effectName + ".");
+			Object.Destroy(pooledObject);
+			return null;
+		}
+
+		return effect;
+	}
+
+	private GameObject GetPooledEffectObject(GameObject prefab, string effectName)
+	{
+		if (prefab == null)
+		{
+			Debug.LogWarning("[ZombieBase] Cannot spawn " + effectName + ": prefab is not configured.");
+			return null;
+		}
+
+		GameObject pooledObject = PoolManager.Instance.GetObj(prefab);
+		if (pooledObject == null)
+			Debug.LogWarning("[ZombieBase] Pool could not provide " + effectName + ".");
+
+		return pooledObject;
+	}
+
 	private IEnumerator MoveInWater()
 	{
 		going = true;
@@ -1480,16 +1522,19 @@ public abstract class ZombieBase : MonoBehaviour
 		BaseTransform.localPosition = new Vector3(BaseTransform.localPosition.x, TargetBaseY - InWaterDepth);
 		InWater = true;
 		yield return new WaitForFixedUpdate();
-		Splash component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash).GetComponent<Splash>();
-		component.CreateInit(new Vector2(base.transform.position.x, CurrGrid.Position.y), CurrGrid.Point.y);
-		component.transform.localScale = SplashScale;
-		if (Random.Range(1, 3) == 1)
+		GameObject splashPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Splash : null;
+		Splash component = GetPooledEffect<Splash>(splashPrefab, "water splash");
+		if (component != null)
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, base.transform.position);
+			component.CreateInit(new Vector2(base.transform.position.x, CurrGrid.Position.y), CurrGrid.Point.y);
+			component.transform.localScale = SplashScale;
 		}
-		else
+		if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, base.transform.position);
+			if (Random.Range(1, 3) == 1)
+				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, base.transform.position);
+			else
+				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, base.transform.position);
 		}
 		going = false;
 	}
@@ -2220,7 +2265,9 @@ public abstract class ZombieBase : MonoBehaviour
 			icetrapCoroutine = StartCoroutine(DoFuncWait(() =>
 			{
 				UnIce();
-				PoolManager.Instance.GetObj(GameManager.Instance.GameConf.UnIceParticle).transform.position = base.transform.position;
+				GameObject particlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.UnIceParticle : null;
+				GameObject particle = GetPooledEffectObject(particlePrefab, "unfreeze particle");
+				if (particle != null) particle.transform.position = base.transform.position;
 			}, time));
 			FrozenLevel = 10;
 			if (!InWater)
@@ -2511,7 +2558,10 @@ public abstract class ZombieBase : MonoBehaviour
 
 	protected void DropEquip(SpriteRenderer renderer)
 	{
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.EquipDropEF).GetComponent<EquipDropEF>().CreateInit(Sorting.sortingOrder, CurrGrid, renderer, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
+		GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.EquipDropEF : null;
+		EquipDropEF effect = GetPooledEffect<EquipDropEF>(prefab, "equipment drop");
+		if (effect != null)
+			effect.CreateInit(Sorting.sortingOrder, CurrGrid, renderer, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
 	}
 
 	protected void DropArm()
@@ -2531,7 +2581,10 @@ public abstract class ZombieBase : MonoBehaviour
 			{
 				LowArmRenderer.material.SetInt("_OpenDisplay", 0);
 			}
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.ArmDropEF).GetComponent<ArmDropEF>().CreateInit(Sorting.sortingOrder, CurrGrid, MidArmRenderer, LowArmRenderer, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
+			GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.ArmDropEF : null;
+			ArmDropEF effect = GetPooledEffect<ArmDropEF>(prefab, "arm drop");
+			if (effect != null)
+				effect.CreateInit(Sorting.sortingOrder, CurrGrid, MidArmRenderer, LowArmRenderer, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
 		}
 	}
 
@@ -2541,8 +2594,12 @@ public abstract class ZombieBase : MonoBehaviour
 		{
 			if (NeedDropHead)
 			{
-				PoolManager.Instance.GetObj(GameManager.Instance.GameConf.HeadDropEF).GetComponent<HeadDropEF>().CreateInit(Sorting.sortingOrder, CurrGrid, HeadRenderer, headSprites, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
-				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropHead, base.transform.position);
+				GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.HeadDropEF : null;
+				HeadDropEF effect = GetPooledEffect<HeadDropEF>(prefab, "head drop");
+				if (effect != null)
+					effect.CreateInit(Sorting.sortingOrder, CurrGrid, HeadRenderer, headSprites, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
+				if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropHead, base.transform.position);
 			}
 			isDropHead = true;
 			for (int i = 0; i < headSprites.Count; i++)
