@@ -533,6 +533,11 @@ public class AudioManager : MonoBehaviour
             if (eFAudio == null)
             {
                 if (effectObject != null) Object.Destroy(effectObject);
+                if (EfAudioNum.ContainsKey(clip.name))
+                {
+                    EfAudioNum[clip.name]--;
+                    if (EfAudioNum[clip.name] <= 0) EfAudioNum.Remove(clip.name);
+                }
                 return null;
             }
 
