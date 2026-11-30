@@ -12,7 +12,11 @@ Working branch: `repair/full-project-audit`
 - Guard column-grid lookups when the map, grid list, or resolved grid is missing; skip null grid entries.
 - Skip custom-map tiles whose component or `CurrGrid` reference is missing.
 - Make grave-stone and crater creation/cleanup tolerate missing prefabs, components, maps, or runtime objects. A failed obstacle creation no longer marks the grid as occupied by a nonexistent object.
-- Guard portal creation when no active map exists, map lookup when a map entry has been destroyed, and mouse-to-grid lookup when no main camera exists.
+- Guard portal creation when no active map exists or its prefab/component is missing, map lookup when a map entry has been destroyed, and mouse-to-grid lookup when no main camera exists.
+- Guard scene-pointer release so a missing camera or disconnected pointer device does not leave a pressed scene object without `OnMouseUp`.
+- Guard map-prefab resolution when `GameManager`/`GameConf` is unavailable; skip destroyed obstacle, puddle, and ice-road entries during cleanup and obstacle queries.
+- Validate ladder prefabs/components before creating them, preserve grid state when creation fails, and avoid network sends when the server singleton is unavailable.
+- Skip null vase entries during light updates and null water-grid entries during random water-grid selection.
 - Guard map reset and map initialization against null map/grid entries; skip missing maps, grids, zombie instances, and incomplete Vase Breaker rows/entries.
 - Resolve column lookups from the first valid grid instead of assuming the first list entry is populated; skip null selectors when building the grid HUD.
 - Guard map-light toggling when the light list or light component is incomplete.
@@ -31,11 +35,11 @@ Project settings identify Unity 2022.3.62f3 and URP 14.0.12.
 ## Known items not marked as fixed
 
 - The restored FlashTools Grab variants still use the original Built-in Render Pipeline `GrabPass`. URP does not provide Built-in `GrabPass` behavior. The project's URP pipeline assets also have opaque texture disabled. Therefore background-dependent blend modes (Darken, Difference, Invert, Overlay, Hardlight) still require a URP-native capture implementation and must be visually tested before this branch is considered complete.
-- `LitBaseShader` currently multiplies mask and normal contributions through `lerp(..., 0.0)`, which makes those inputs ineffective. This was not changed because the intended artistic result and affected materials have not yet been established.
+- `LitBaseShader` mask and normal contributions were enabled by changing the hard-coded interpolation factors from zero to one. This is a source-level correction, but the resulting appearance still needs validation against the project's actual materials and sprite assets.
 - This is a static-source repair pass, not a completed Unity validation. No Unity Editor import, shader compilation, Android/PC build, or Play Mode test was run in this environment. The full set of 469 scripts, 155 controllers, and 250 prefabs has not yet been individually validated.
 
 ## Validation status
 
-The changed C# files were re-fetched from the branch and checked for balanced braces and expected guard changes. The six restored shader files were re-fetched and confirmed not to contain the generated placeholder exporter; the shared include and metadata are present. These checks are not a substitute for Unity compilation.
+The changed C# files were re-fetched from the branch and checked for balanced braces and expected guard changes, including `Grid`, `MapManager`, and `SceneInputCompat`. The six restored shader files were re-fetched and confirmed not to contain the generated placeholder exporter; the shared include and metadata are present. These checks are not a substitute for Unity compilation.
 
 Do not merge until the project is opened in Unity 2022.3.62f3, all shader compilation errors are reviewed, and representative scenes/gameplay are tested under the project's URP quality profiles.
