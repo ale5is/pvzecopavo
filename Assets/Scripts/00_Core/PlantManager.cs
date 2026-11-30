@@ -18,23 +18,35 @@ public class PlantManager : MonoBehaviour
 
 	private List<PlantType> ZombiePlantType = new List<PlantType> { PlantType.MoonTombStone };
 
-	private void Start()
+	private void Awake()
 	{
+		Instance = this;
+		InitializePlantTypes();
+	}
+
+	private void InitializePlantTypes()
+	{
+		if (AllType == null)
+			AllType = new List<PlantType>();
+		else
+			AllType.Clear();
+
 		foreach (PlantType value in Enum.GetValues(typeof(PlantType)))
-		{
 			AllType.Add(value);
-		}
+
 		AllType.Remove(PlantType.Nope);
 		AllType.Remove(PlantType.Hepatica);
-		for (int i = 0; i < ZombiePlantType.Count; i++)
+		if (ZombiePlantType != null)
 		{
-			AllType.Remove(ZombiePlantType[i]);
+			for (int i = 0; i < ZombiePlantType.Count; i++)
+				AllType.Remove(ZombiePlantType[i]);
 		}
 	}
 
 	public void LvReset()
 	{
-		RollNuts.Clear();
+		if (RollNuts != null) RollNuts.Clear();
+		if (plants == null) plants = new List<PlantBase>();
 		List<PlantBase> list = new List<PlantBase>(plants);
 		for (int i = 0; i < list.Count; i++)
 		{
@@ -81,7 +93,9 @@ public class PlantManager : MonoBehaviour
 
 	public PlantType GetRandomType()
 	{
-		if (AllType.Count == 0)
+		if (AllType == null || AllType.Count == 0)
+			InitializePlantTypes();
+		if (AllType == null || AllType.Count == 0)
 			return PlantType.Nope;
 		return AllType[UnityEngine.Random.Range(0, AllType.Count)];
 	}
@@ -112,13 +126,9 @@ public class PlantManager : MonoBehaviour
 		return num;
 	}
 
-	private void Awake()
-	{
-		Instance = this;
-	}
-
 	public PlantBase OnlineGetPlant(int onlineId)
 	{
+		if (plants == null) return null;
 		for (int i = 0; i < plants.Count; i++)
 		{
 			if (plants[i] != null && plants[i].OnlineId == onlineId)
