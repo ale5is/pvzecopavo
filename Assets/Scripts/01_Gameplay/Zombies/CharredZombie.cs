@@ -32,11 +32,22 @@ public abstract class CharredZombie : MonoBehaviour
 	{
 	}
 
+	private void ReturnToPool()
+	{
+		GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? Prefab : null;
+		if (prefab != null)
+		{
+			PoolManager.Instance.PushObj(prefab, base.gameObject);
+			return;
+		}
+		Debug.LogError("[CharredZombie] Its configured prefab is unavailable; destroying the finished effect.");
+		base.gameObject.SetActive(false);
+		Object.Destroy(base.gameObject);
+	}
+
 	private void Update()
 	{
-		if (animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1f)
-		{
-			PoolManager.Instance.PushObj(Prefab, base.gameObject);
-		}
+		if (animator != null && animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1f)
+			ReturnToPool();
 	}
 }
