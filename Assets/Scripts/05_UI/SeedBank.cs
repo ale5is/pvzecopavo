@@ -2331,74 +2331,62 @@ public class SeedBank : MonoBehaviour
 
     public void StartMove(SeedBankType type)
     {
-        if (LV.Instance.LvSpStates.Contains(
-                LVSpState.RainPlant))
+        if (LV.Instance == null || GameManager.Instance == null)
+            return;
+
+        if (LV.Instance.LvSpStates != null &&
+            LV.Instance.LvSpStates.Contains(LVSpState.RainPlant))
         {
             if (!GameManager.Instance.isClient)
                 StartCoroutine(RainCardSpawner());
-
             return;
         }
 
-        if (LV.Instance.CurrBankType ==
-            BankType.ConveryorBelt)
+        if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
         {
-            ConveyorBelt.Instance.StartMove();
+            if (ConveyorBelt.Instance != null)
+                ConveyorBelt.Instance.StartMove();
         }
         else
         {
             UpdateSeedBankType(type);
-
-            transform.localScale =
-                new Vector3(
-                    1.1f,
-                    1.1f
-                );
-
+            transform.localScale = new Vector3(1.1f, 1.1f);
             StartCoroutine(DoMove(5.1f));
         }
 
-        if (LV.Instance.CurrBankType ==
-            BankType.SlotMachine)
-        {
+        if (LV.Instance.CurrBankType == BankType.SlotMachine &&
+            SlotMachine.Instance != null)
             SlotMachine.Instance.StartMove();
-        }
     }
 
     public void StartMoveBack(bool fade)
     {
-        if (LV.Instance.CurrBankType ==
-            BankType.ConveryorBelt)
+        if (LV.Instance == null)
+            return;
+
+        if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
         {
-            ConveyorBelt.Instance.StartMoveBack(fade);
+            if (ConveyorBelt.Instance != null)
+                ConveyorBelt.Instance.StartMoveBack(fade);
         }
         else
         {
             StopAllCoroutines();
-
             if (fade)
-            {
                 StartCoroutine(DoMove(6.8f));
-            }
             else
             {
-                transform.localPosition =
-                    new Vector3(
-                        transform.localPosition.x,
-                        6.8f,
-                        transform.localPosition.z
-                    );
-
-                transform.localScale =
-                    Vector3.zero;
+                transform.localPosition = new Vector3(
+                    transform.localPosition.x,
+                    6.8f,
+                    transform.localPosition.z);
+                transform.localScale = Vector3.zero;
             }
         }
 
-        if (LV.Instance.CurrBankType ==
-            BankType.SlotMachine)
-        {
+        if (LV.Instance.CurrBankType == BankType.SlotMachine &&
+            SlotMachine.Instance != null)
             SlotMachine.Instance.StartMoveBack(fade);
-        }
     }
 
     private IEnumerator DoMove(float targetPosY)
