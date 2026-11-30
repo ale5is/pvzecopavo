@@ -269,7 +269,10 @@ public class CatapultZombie : ZombieBase
 		{
 			num2 = 300f;
 		}
-		Basketball component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Basketball).GetComponent<Basketball>();
+		GameObject basketballPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Basketball : null;
+		Basketball component = GetPooledEffect<Basketball>(basketballPrefab, "catapult basketball");
+		if (component == null)
+			return;
 		BasketGrid = MapManager.Instance.GetLastPlantGrid(base.transform.position, base.CurrLine, base.IsFacingLeft, isHypno);
 		if (BasketGrid != null)
 		{
