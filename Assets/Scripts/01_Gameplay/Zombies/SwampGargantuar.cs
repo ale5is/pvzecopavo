@@ -455,8 +455,28 @@ public class SwampGargantuar : ZombieBase
 		{
 			num = -1;
 		}
-		Crocodile component = ZombieManager.Instance.CreateOneZombie(GameManager.Instance.GameConf.Crocodile, base.CurrLine, base.transform.position + new Vector3(-2.26f * (float)num, 2.56f)).GetComponent<Crocodile>();
+		if (ZombieManager.Instance == null || GameManager.Instance == null || GameManager.Instance.GameConf == null || MapManager.Instance == null)
+			return;
+		GameObject crocodileObject = ZombieManager.Instance.CreateOneZombie(GameManager.Instance.GameConf.Crocodile, base.CurrLine, base.transform.position + new Vector3(-2.26f * (float)num, 2.56f));
+		Crocodile component = crocodileObject != null ? crocodileObject.GetComponent<Crocodile>() : null;
+		if (component == null)
+		{
+			if (crocodileObject != null)
+			{
+				ZombieBase baseComponent = crocodileObject.GetComponent<ZombieBase>();
+				if (baseComponent != null) ZombieManager.Instance.RemoveZombie(baseComponent);
+				Object.Destroy(crocodileObject);
+			}
+			Debug.LogWarning("[SwampGargantuar] Could not create the thrown crocodile; skipping this animation event.");
+			return;
+		}
 		Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(base.transform.position + new Vector3(-5.5f * (float)num, 0f), base.CurrLine);
+		if (gridByWorldPos == null)
+		{
+			ZombieManager.Instance.RemoveZombie(component);
+			Object.Destroy(component.gameObject);
+			return;
+		}
 		Vector2 goal = new Vector2(base.transform.position.x - 5.5f * (float)num, gridByWorldPos.Position.y);
 		if (isHypno)
 		{
