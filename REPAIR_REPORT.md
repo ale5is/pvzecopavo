@@ -66,3 +66,27 @@ Project settings identify Unity 2022.3.62f3 and URP 14.0.12.
 The changed C# files were re-fetched from the branch and checked for balanced braces and expected guard changes across the world, plant/zombie, item, UI, audio, save, and multiplayer systems, including the latest `GameManager`, `LV`, `LVManager`, `ZombieManager`, `PlantManager`, and `StatsManager` passes. The custom-map save path and tile-list serialization were checked against the model fields. These checks do not establish that every method or asset reference is valid at runtime. The six restored shader files were re-fetched and confirmed not to contain the generated placeholder exporter; the shared include and metadata are present. These checks are not a substitute for Unity compilation.
 
 Do not merge until the project is opened in Unity 2022.3.62f3, all shader compilation errors are reviewed, and representative scenes/gameplay are tested under the project's URP quality profiles.
+
+## Follow-up audit — LVManager and scene bootstrap (2026-11-30)
+
+### LVManager hardening added
+
+- Guarded level-start callbacks when the LV, zombie, seed-bank, audio, sky, or UI services have not initialized.
+- Made the normal and PvP game-over flows tolerate missing optional scene services and missing network server instances; audio and result-panel references are checked before use.
+- Guarded the Last Stand transition when its seed bank or button is unavailable.
+- Guarded the rest-wave button and wave-start audio callbacks so a missing optional UI/audio service does not interrupt the wave flow.
+- Kept the normal level data and wave progression logic unchanged; these edits only add dependency checks and safe fallbacks.
+
+### Additional static findings
+
+- Boot.unity is present and references level0 as the first scene through its loader component.
+- level0.unity is present in the repository tree, but the GitHub contents response did not return its serialized body in this pass; its complete scene object/reference graph is therefore still unverified.
+- No files are present under .github/workflows/; there is no repository Actions workflow available to provide automated Unity compilation or asset validation.
+- LVManager brace-balance check passes after the edits. This is only a structural text check, not a C# compiler result.
+
+### Remaining work
+
+- Continue checking every LVManager singleton access and all branches for incomplete runtime dependencies.
+- Inspect the complete level0 scene and compare every serialized script GUID, prefab GUID, and component fileID against the asset metadata.
+- Continue prefab and Animator Controller reference validation; the inventory counts do not mean every asset has been inspected.
+- Open with Unity 2022.3.62f3 and run import, C# compilation, shader compilation, Play Mode, and PC/Android builds before treating these repairs as verified.
