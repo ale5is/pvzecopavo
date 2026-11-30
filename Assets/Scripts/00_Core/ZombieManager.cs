@@ -1903,11 +1903,13 @@ public class ZombieManager : MonoBehaviour
 
 	public List<ZombieBase> GetAllZombies()
 	{
+		zombies.RemoveAll(zombie => zombie == null);
 		return zombies;
 	}
 
 	public List<ZombieBase> GetAllHypZombies()
 	{
+		hypnoZombies.RemoveAll(zombie => zombie == null);
 		return hypnoZombies;
 	}
 
@@ -1933,18 +1935,19 @@ public class ZombieManager : MonoBehaviour
 		{
 			for (int i = 0; i < zombies.Count; i++)
 			{
-				zombies[i].StartIdel();
+				if (zombies[i] != null) zombies[i].StartIdel();
 			}
 		}
 	}
 
 	private void CheckAllZombieDeadForLV(ZombieBase zombie)
 	{
-		if (GameManager.Instance.isClient || !LVManager.Instance.InGame)
-		{
+		if (GameManager.Instance == null || GameManager.Instance.isClient ||
+		    LVManager.Instance == null || !LVManager.Instance.InGame || LV.Instance == null)
 			return;
-		}
-		if (LV.Instance.CurrLVType == LVType.IZombie && zombies.Count == 0 && LvItemManager.Instance.GetIZbrainNum() > 0 && SeedBank.Instance.AllNoSunPlace())
+		if (LV.Instance.CurrLVType == LVType.IZombie && zombies.Count == 0 &&
+		    LvItemManager.Instance != null && LvItemManager.Instance.GetIZbrainNum() > 0 &&
+		    SeedBank.Instance != null && SeedBank.Instance.AllNoSunPlace())
 		{
 			LVManager.Instance.GameOver2();
 		}
@@ -1959,14 +1962,19 @@ public class ZombieManager : MonoBehaviour
 			{
 				LVManager.Instance.SettleLv(zombie.transform.position);
 			}
-			if (LV.Instance.CurrLVType == LVType.VaseBreaker && LvItemManager.Instance.GetVaseNum() == 0)
+			if (LV.Instance.CurrLVType == LVType.VaseBreaker &&
+			    LvItemManager.Instance != null && LvItemManager.Instance.GetVaseNum() == 0)
 			{
 				LVManager.Instance.SettleLv(zombie.transform.position);
 			}
 		}
-		for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
+		if (MapManager.Instance != null && MapManager.Instance.mapList != null)
 		{
-			MapManager.Instance.mapList[i].ZombieDeadEvent(zombie);
+			for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
+			{
+				if (MapManager.Instance.mapList[i] != null)
+					MapManager.Instance.mapList[i].ZombieDeadEvent(zombie);
+			}
 		}
 	}
 
