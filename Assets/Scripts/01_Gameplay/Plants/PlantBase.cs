@@ -1298,7 +1298,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void Butter(bool synClient = false)
 	{
-		if ((!synClient && GameManager.Instance.isClient) || !base.gameObject.activeInHierarchy)
+		if ((!synClient && GameManager.Instance != null && GameManager.Instance.isClient) || !base.gameObject.activeInHierarchy)
 		{
 			return;
 		}
@@ -1340,7 +1340,7 @@ public abstract class PlantBase : MonoBehaviour
 				butter.sortingOrder = Icetrap.sortingOrder;
 				butter.enabled = true;
 			}
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1370,7 +1370,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void Dizzy(int dizzyTime, bool isSyn = false)
 	{
-		if (GameManager.Instance == null || (!isSyn && GameManager.Instance.isClient))
+		if (!isSyn && GameManager.Instance != null && GameManager.Instance.isClient)
 			return;
 		if (ProtectPlant != null)
 		{
@@ -1416,7 +1416,7 @@ public abstract class PlantBase : MonoBehaviour
 				StopCoroutine(dizzyCoroutine);
 			}
 			dizzyCoroutine = StartCoroutine(DeDizzy());
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1926,11 +1926,11 @@ public abstract class PlantBase : MonoBehaviour
 		{
 			return false;
 		}
-		if (!LVManager.Instance.GameIsStart)
+		if (LVManager.Instance == null || !LVManager.Instance.GameIsStart)
 		{
 			return false;
 		}
-		if (LV.Instance.CurrLVType == LVType.IZombie)
+		if (LV.Instance == null || LV.Instance.CurrLVType == LVType.IZombie)
 		{
 			return false;
 		}
@@ -1959,7 +1959,7 @@ public abstract class PlantBase : MonoBehaviour
 		{
 			return true;
 		}
-		if (!LVManager.Instance.GameIsStart)
+		if (LVManager.Instance == null || !LVManager.Instance.GameIsStart)
 		{
 			return true;
 		}
@@ -1975,10 +1975,10 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void CustomHp(int chp, bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
 			Hp = chp;
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1993,11 +1993,11 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void CustomSpeed(float speed, bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
 			customSpeed = speed;
 			ResetSpeedRate();
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -2012,10 +2012,10 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void CustomAttack(float value, bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
 			customAttack = value;
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
