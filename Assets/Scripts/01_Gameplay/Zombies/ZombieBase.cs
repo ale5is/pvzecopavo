@@ -1877,9 +1877,10 @@ public abstract class ZombieBase : MonoBehaviour
 
 	public void CleanerDead(bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
-			if (GameManager.Instance.isServer && State != ZombieState.Dead && !synClient)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && State != ZombieState.Dead && !synClient &&
+			    OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1888,7 +1889,16 @@ public abstract class ZombieBase : MonoBehaviour
 				synItem.SynCode[1] = 3;
 				OnlineNetworkServer.Instance.SendSynBag(synItem);
 			}
-			Object.Instantiate(GameManager.Instance.GameConf.ImitaterParticle).transform.position = base.transform.position;
+			GameObject imitaterPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.ImitaterParticle : null;
+			if (imitaterPrefab != null)
+			{
+				GameObject imitaterEffect = Object.Instantiate(imitaterPrefab);
+				if (imitaterEffect != null) imitaterEffect.transform.position = base.transform.position;
+			}
+			else
+			{
+				Debug.LogWarning("[ZombieBase] Imitater particle prefab is unavailable; skipping the cleaner-death visual.");
+			}
 			Hp = 0;
 			Dead(canDropItem: true, 0f);
 		}
@@ -2517,20 +2527,39 @@ public abstract class ZombieBase : MonoBehaviour
 
 	public void Dizzy(int dizzyTime, bool isSyn = false)
 	{
+		if (GameManager.Instance == null)
+			return;
 		if ((isSyn || !GameManager.Instance.isClient) && State != ZombieState.Dead && !(HeadRenderer == null) && !IsCriticalState && !BanAllInmobilize && canDizzy && !isDropHead)
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.dizzy, base.transform.position);
+			if (AudioManager.Instance != null && GameManager.Instance.AudioConf != null)
+				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.dizzy, base.transform.position);
+			if (DizzyObject == null)
+			{
+				GameObject dizzyPrefab = GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Dizzy : null;
+				if (dizzyPrefab == null)
+				{
+					Debug.LogWarning("[ZombieBase] Dizzy effect prefab is not configured; skipping dizzy status.");
+					return;
+				}
+				DizzyObject = Object.Instantiate(dizzyPrefab);
+				if (DizzyObject == null)
+					return;
+				DizzyObject.transform.SetParent(base.transform);
+			}
+			SortingGroup dizzySorting = DizzyObject.GetComponent<SortingGroup>();
+			if (dizzySorting == null)
+			{
+				Debug.LogError("[ZombieBase] Dizzy effect prefab is missing SortingGroup.");
+				Object.Destroy(DizzyObject);
+				DizzyObject = null;
+				return;
+			}
 			isDizzy = true;
 			this.dizzyTime += dizzyTime;
 			ResetAnimationSpeed();
-			if (DizzyObject == null)
-			{
-				DizzyObject = Object.Instantiate(GameManager.Instance.GameConf.Dizzy);
-				DizzyObject.transform.SetParent(base.transform);
-			}
 			DizzyObject.SetActive(value: true);
 			DizzyObject.transform.position = HeadRenderer.transform.position + new Vector3(0f, 0.2f);
-			DizzyObject.GetComponent<SortingGroup>().sortingOrder = Sorting.sortingOrder + 1;
+			dizzySorting.sortingOrder = Sorting.sortingOrder + 1;
 			if (dizzyCoroutine != null)
 			{
 				StopCoroutine(dizzyCoroutine);
