@@ -220,8 +220,10 @@ public class PlayerManager : MonoBehaviour
 		{
 			money = 0;
 		}
-		Coinbank.Instance.UpdateCoinbankNum(money);
-		StoreScence.Instance.UpdateMoneyBank(money);
+		if (Coinbank.Instance != null)
+			Coinbank.Instance.UpdateCoinbankNum(money);
+		if (StoreScence.Instance != null)
+			StoreScence.Instance.UpdateMoneyBank(money);
 	}
 
 	public void ReadSave(int money2)
