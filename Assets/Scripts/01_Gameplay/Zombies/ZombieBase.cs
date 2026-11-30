@@ -967,11 +967,14 @@ public abstract class ZombieBase : MonoBehaviour
 			}
 			animPos = animator.transform.localPosition;
 		}
-		if (sprites[0].maskInteraction != SpriteMaskInteraction.VisibleOutsideMask)
+		if (sprites.Count > 0 && sprites[0] != null && sprites[0].maskInteraction != SpriteMaskInteraction.VisibleOutsideMask)
 		{
 			for (int i = 0; i < sprites.Count; i++)
 			{
-				sprites[i].maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
+				if (sprites[i] != null)
+				{
+					sprites[i].maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
+				}
 			}
 		}
 		isDropArm = false;
@@ -1099,8 +1102,11 @@ public abstract class ZombieBase : MonoBehaviour
 		if (DoorHpState.Count > 0)
 		{
 			DoorHp = DoorHpState[0];
-			DoorRenderer.sprite = DoorHpStateSprite[0];
-			DoorRenderer.enabled = true;
+			if (DoorRenderer != null)
+			{
+				DoorRenderer.sprite = DoorHpStateSprite.Count > 0 ? DoorHpStateSprite[0] : null;
+				DoorRenderer.enabled = DoorRenderer.sprite != null;
+			}
 		}
 		else if (DoorRenderer != null)
 		{
@@ -1110,8 +1116,11 @@ public abstract class ZombieBase : MonoBehaviour
 		if (ArmorHpState.Count > 0)
 		{
 			ArmorHp = ArmorHpState[0];
-			ArmorRenderer.sprite = ArmorHpStateSprite[0];
-			ArmorRenderer.enabled = true;
+			if (ArmorRenderer != null)
+			{
+				ArmorRenderer.sprite = ArmorHpStateSprite.Count > 0 ? ArmorHpStateSprite[0] : null;
+				ArmorRenderer.enabled = ArmorRenderer.sprite != null;
+			}
 		}
 		else if (ArmorRenderer != null)
 		{
