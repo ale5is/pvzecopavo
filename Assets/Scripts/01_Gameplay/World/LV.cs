@@ -2842,7 +2842,8 @@ public class LV : MonoBehaviour
 		ShowAwardText("你获得了一个新的道具!", "商店钥匙", "现在你可以访问疯狂戴夫的商店！");
 		BootyEvent = () =>
 		{
-			if (GameManager.Instance.LocalPlayerSave.StoreLvl < 1)
+			if (GameManager.Instance != null && GameManager.Instance.LocalPlayerSave != null &&
+			    GameManager.Instance.LocalPlayerSave.StoreLvl < 1)
 			{
 				GameManager.Instance.LocalPlayerSave.StoreLvl = 1;
 			}
