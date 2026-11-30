@@ -158,3 +158,22 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - `BootLoader` keeps its progress UI alive across the scene load, scales scene-load progress to 80%, then uses `GameManager.StartupProgress` for the remaining 20%, and checks its serialized UI references before updating them.
 - `GameManager.InitializeStartup` sets `IsStartupReady` on both the no-save and loaded-save paths. The boot sequence is therefore internally consistent at source level.
 - The full 4.59 MB `level0.unity` serialized scene graph has not yet been exhaustively parsed. This check does not claim all objects and references in that scene are valid.
+
+## Follow-up audit — specialized zombie variants and bobsled spawning (2026-11-30)
+
+### Confirmed unsafe paths and changes
+- Extended the checked typed pooled-effect helper in `ZombieBase` to protected scope so specialized zombie classes can reuse it.
+- Hardened `Gargantuar` water splash and charred-death effects, plus its animation-event imp throw. A missing imp prefab/component or invalid landing grid no longer causes an immediate null dereference; an incomplete spawned imp is removed from the manager and destroyed.
+- Hardened the charred-death effects in `DiggerZombie` and `SwampZombie`. Missing effect configuration/components no longer prevent the zombie's death path from completing.
+- Hardened `BobsledZombie` setup: it validates the sled prefab and `Sled` component, falls back to ordinary walking if the sled cannot be constructed, validates each passenger before configuration, cleans up invalid passenger instances, and sets the network passenger count/IDs from the passengers actually created.
+- Re-read the updated scripts and ran lexical delimiter checks (braces, brackets and parentheses, ignoring comments and string literals): all seven checked C# files were balanced. No direct `PoolManager.GetObj(...).GetComponent<T>()` chains remain in the audited zombie files.
+
+### Serialized effect prefab checks
+- Confirmed the `GameConf` GUID assignments for `Sled`, `Splash`, the three charred-zombie variants, and the unfreeze/arm/head/equipment effects resolve to matching prefab meta GUIDs.
+- The `Zombie_Sled` prefab has the `Sled` component and non-zero serialized `SledOut`/`SledInn` references.
+- The charred prefab script GUIDs match their intended concrete classes (`CharredNormal`, `CharredDigger`, `CharredGargantuar`); the charred animation roots contain Animator and SortingGroup components.
+- These checks validate serialized assignments and component presence in the inspected prefabs, not actual Unity import or runtime animation behavior.
+
+### Remaining risks
+- Bobsled passenger initialization and multiplayer synchronization have not been exercised in play mode. Partial passenger creation now keeps IDs/count consistent at source level, but network behavior still needs a live session test.
+- Several specialized zombie animation/audio callbacks still assume normal gameplay services exist; this pass targeted the unsafe pooled-effect and passenger-creation paths rather than applying blanket guards to every callback.
