@@ -688,7 +688,7 @@ public void CreatePortal(int num, int type)
 	public void LightGrid(Vector2 pos, Vector2Int Gridpos, int x, int y, bool isLight, bool noCorner, int lvl = 1)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null)
+		if (currMap == null || currMap.GridList == null)
 		{
 			return;
 		}
@@ -959,7 +959,7 @@ public void CreatePortal(int num, int type)
 		{
 			num2 = -1;
 		}
-		if (num + num2 < gridList.Count && num + num2 >= 0 && gridList[num + num2].Point.y == grid.Point.y)
+		if (num + num2 < gridList.Count && num + num2 >= 0 && gridList[num + num2] != null && gridList[num + num2].Point.y == grid.Point.y)
 		{
 			return gridList[num + num2];
 		}
@@ -969,6 +969,7 @@ public void CreatePortal(int num, int type)
 	public List<Grid> GetAroundGrid(Grid grid, int radius)
 	{
 		List<Grid> list = new List<Grid>();
+		if (grid == null) return list;
 		MapBase currMap = GetCurrMap(grid.Position);
 		if (currMap == null)
 		{
@@ -988,7 +989,7 @@ public void CreatePortal(int num, int type)
 		}
 		for (int k = 0; k < gridList.Count; k++)
 		{
-			if (list2.Contains(gridList[k].Point))
+			if (gridList[k] != null && list2.Contains(gridList[k].Point))
 			{
 				list.Add(gridList[k]);
 				list2.Remove(gridList[k].Point);
@@ -1000,7 +1001,9 @@ public void CreatePortal(int num, int type)
 	public List<Grid> GetLineAllGrid(Vector2 pos, int lineNum)
 	{
 		List<Grid> list = new List<Grid>();
-		List<Grid> gridList = GetCurrMap(pos).GridList;
+		MapBase map = GetCurrMap(pos);
+		if (map == null || map.GridList == null) return list;
+		List<Grid> gridList = map.GridList;
 		for (int i = 0; i < gridList.Count; i++)
 		{
 			if (gridList[i] == null) continue;
@@ -1104,6 +1107,7 @@ public void CreatePortal(int num, int type)
 			return null;
 		}
 		Grid farestGrid = GetFarestGrid(pos, getLeft: false, 0);
+		if (farestGrid == null) return null;
 		List<Grid> list = new List<Grid>();
 		List<Grid> columnGrids = GetColumnGrids(currMap, farestGrid.Position.x);
 		for (int i = 0; i < columnGrids.Count; i++)
@@ -1185,6 +1189,7 @@ public void CreatePortal(int num, int type)
 		List<int> list = new List<int>();
 		for (int i = 0; i < gridList.Count; i++)
 		{
+			if (gridList[i] == null) continue;
 			if (gridList[i].isWaterGrid)
 			{
 				if (moveOnIce && gridList[i].IsIce)
@@ -1226,7 +1231,7 @@ public void CreatePortal(int num, int type)
 		List<Grid> list = new List<Grid>();
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i].CurrPlantBase != null)
+			if (gridList[i] != null && gridList[i].CurrPlantBase != null)
 			{
 				list.Add(gridList[i]);
 			}
