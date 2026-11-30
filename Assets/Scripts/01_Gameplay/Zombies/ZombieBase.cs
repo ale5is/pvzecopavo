@@ -459,7 +459,7 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 		set
 		{
-			if (ZombieManager.Instance != null && (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible))
+			if (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible)
 			{
 				return;
 			}
@@ -498,7 +498,7 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 		set
 		{
-			if (ZombieManager.Instance != null && (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible))
+			if (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible)
 			{
 				return;
 			}
@@ -1690,7 +1690,7 @@ public abstract class ZombieBase : MonoBehaviour
 		{
 			attackValue = 0;
 		}
-		if ((ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible))
+		if (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible)
 		{
 			attackValue = 0;
 		}
@@ -1754,7 +1754,7 @@ public abstract class ZombieBase : MonoBehaviour
 			attackValue = (int)(1.5f * (float)attackValue);
 		}
 		attackValue = HandleBoomHurt(attackValue);
-		if ((ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible))
+		if (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible)
 		{
 			attackValue = 0;
 		}
@@ -1807,7 +1807,7 @@ public abstract class ZombieBase : MonoBehaviour
 			return;
 		}
 		NAttackValue = HandleHurt(NAttackValue, dirction);
-		if ((ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible))
+		if (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible)
 		{
 			NAttackValue = 0;
 		}
