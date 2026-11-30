@@ -143,3 +143,18 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - Hardened `ZombieBase.Dead` against optional scene services disappearing during teardown: the death-panel notification, collider disable, coin-drop service, and zombie-manager removal are now guarded. Missing zombie-manager cleanup emits a warning instead of throwing before the object can be returned or destroyed.
 - The coin drop is skipped only when its level/item service is unavailable or the level is the IZombie mode; normal configured gameplay retains the existing coin-drop behavior.
 - No Unity runtime test has been performed, so scene teardown and multiplayer death synchronization still require play-mode validation.
+
+## Follow-up audit — boot scene, build scene list and render-pipeline references (2026-11-30)
+
+### Confirmed checks
+- `ProjectSettings/EditorBuildSettings.asset` enables both `Assets/Scenes/Boot.unity` and `Assets/Scenes/level0.unity`; their serialized GUIDs match their respective scene meta files.
+- The Boot scene's serialized `BootLoader` component references the script GUID declared by `Assets/Scripts/00_Core/BootLoader/BootLoader.cs.meta`. Its `firstScene` value is exactly `level0`, which is present and enabled in Build Settings. Its progress slider and TMP text references are non-zero local scene fileIDs.
+- Parsed all 50 local document IDs in `Boot.unity` and checked local fileID references: no unresolved local fileID references were found.
+- The project version is Unity `2022.3.62f3`. The package manifest declares URP `14.0.12`.
+- Verified all six quality-tier custom render-pipeline references against the six pipeline asset meta GUIDs. The Graphics Settings default pipeline points to the Ultra pipeline asset, and the serialized quality tiers point to their matching Very Low, Low, Medium, High, Very High and Ultra assets.
+- The quality configuration currently selects tier index 5 (Ultra). This was recorded, not changed: silently lowering the default quality would alter intended visual quality and needs a deliberate platform/performance target.
+
+### Startup code review
+- `BootLoader` keeps its progress UI alive across the scene load, scales scene-load progress to 80%, then uses `GameManager.StartupProgress` for the remaining 20%, and checks its serialized UI references before updating them.
+- `GameManager.InitializeStartup` sets `IsStartupReady` on both the no-save and loaded-save paths. The boot sequence is therefore internally consistent at source level.
+- The full 4.59 MB `level0.unity` serialized scene graph has not yet been exhaustively parsed. This check does not claim all objects and references in that scene are valid.
