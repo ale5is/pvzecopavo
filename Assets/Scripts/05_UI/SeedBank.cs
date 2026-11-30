@@ -953,7 +953,7 @@ public class SeedBank : MonoBehaviour
         bool CanUnChoose,
         bool canAddSlot)
     {
-        if (LV.Instance.CurrLVType == LVType.PvP)
+        if (LV.Instance != null && LV.Instance.CurrLVType == LVType.PvP)
             return;
 
         UIPlantCardNC card = null;
@@ -998,10 +998,21 @@ public class SeedBank : MonoBehaviour
                     );
             }
 
-            PlantCard component =
-                Object.Instantiate(
-                    GameManager.Instance.GameConf.CardSlot
-                ).GetComponent<PlantCard>();
+            if (GameManager.Instance == null || GameManager.Instance.GameConf == null ||
+                GameManager.Instance.GameConf.CardSlot == null)
+            {
+                Debug.LogError("[SeedBank] Cannot add a card slot: CardSlot prefab is missing.");
+                return;
+            }
+
+            GameObject cardObject = Object.Instantiate(GameManager.Instance.GameConf.CardSlot);
+            PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null;
+            if (component == null)
+            {
+                if (cardObject != null) Object.Destroy(cardObject);
+                Debug.LogError("[SeedBank] CardSlot prefab is missing PlantCard.");
+                return;
+            }
 
             component.CardSlotInit();
             component.transform.SetParent(transform);
