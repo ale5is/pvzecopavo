@@ -476,7 +476,14 @@ public abstract class PlantBase : MonoBehaviour
 	{
 		currGrid = grid;
 		CurrMap = MapManager.Instance.GetCurrMap(grid.Position);
-		CurrMap.EntityTempt += Temperature;
+		if (CurrMap != null)
+		{
+			CurrMap.EntityTempt += Temperature;
+		}
+		else
+		{
+			Debug.LogError("[PlantBase] Cannot resolve the map for the grid where the plant is being placed.", this);
+		}
 		if (grid.CurrPlantBase != null)
 		{
 			base.transform.position = grid.Position + offSet + grid.CurrPlantBase.CarryOffset;
