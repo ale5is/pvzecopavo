@@ -807,9 +807,14 @@ public void CreatePortal(int num, int type)
 		List<MapBase> validMaps = new List<MapBase>();
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			if (mapList[i] != null && mapList[i].GridList != null && mapList[i].GridList.Count > 0)
+			if (mapList[i] == null || mapList[i].GridList == null) continue;
+			for (int j = 0; j < mapList[i].GridList.Count; j++)
 			{
-				validMaps.Add(mapList[i]);
+				if (mapList[i].GridList[j] != null)
+				{
+					validMaps.Add(mapList[i]);
+					break;
+				}
 			}
 		}
 		if (validMaps.Count == 0) return null;
