@@ -161,12 +161,16 @@ public class Grid
 				GraveStoneSpawn graveStoneSpawn = new GraveStoneSpawn();
 				graveStoneSpawn.MapPos = Position;
 				graveStoneSpawn.isHave = value;
-				graveStoneSpawn.Type = GraveStone.TypeId;
+				graveStoneSpawn.Type = GraveStone != null ? GraveStone.TypeId : 0;
 				OnlineNetworkServer.Instance.SpawnGraveStone(graveStoneSpawn);
 			}
 			if (haveGraveStone && !value)
 			{
-				Object.Destroy(GraveStone.gameObject);
+				if (GraveStone != null)
+				{
+					Object.Destroy(GraveStone.gameObject);
+				}
+				GraveStone = null;
 			}
 			haveGraveStone = value;
 		}
@@ -190,7 +194,11 @@ public class Grid
 			}
 			if (haveCrater && !value)
 			{
-				Object.Destroy(Crater);
+				if (Crater != null)
+				{
+					Object.Destroy(Crater);
+				}
+				Crater = null;
 			}
 			haveCrater = value;
 		}
