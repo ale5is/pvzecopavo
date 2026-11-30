@@ -177,3 +177,16 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 ### Remaining risks
 - Bobsled passenger initialization and multiplayer synchronization have not been exercised in play mode. Partial passenger creation now keeps IDs/count consistent at source level, but network behavior still needs a live session test.
 - Several specialized zombie animation/audio callbacks still assume normal gameplay services exist; this pass targeted the unsafe pooled-effect and passenger-creation paths rather than applying blanket guards to every callback.
+
+## Follow-up audit — plant zombie callbacks and optional water assets (2026-11-30)
+
+### Confirmed findings and changes
+- Reviewed `PlantZombie` initialization, attack/production gates, damage audio, water-entry visuals and death cleanup.
+- Guarded the plant-head Animator and its `PlantZombieAnimEvent` lookup so a missing optional animation-event component is diagnosed instead of causing an immediate null-reference exception.
+- Guarded the plant-head animation speed updates, level-start checks, and hit/door audio against missing scene services.
+- Hardened `OutInWaterEvent` for plant variants with an empty seaweed list (present in inspected `SnowpeaShooterZombie` and `TorchwoodZombie` prefabs), missing seaweed sprite assets, null list entries, or a missing white-water door. Normal populated lists retain their existing random selection and visibility behavior.
+- Guarded plant zombie death cleanup against null seaweed renderers.
+- Inspected serialized references in `PeaShooterZombie`, `SnowpeaShooterZombie`, `TorchwoodZombie`, and `Zombie_digger` prefabs. Their plant-head Animator references, water-door references, and digger-specific pickaxe/dirt/question-mark/light/mask references are populated in the serialized root components. This was a focused sample, not all plant variants.
+
+### Validation boundary
+- Source delimiters are checked after edits; prefab references are inspected as serialized YAML. Unity import, prefab deserialization, animation-event execution, and water gameplay remain untested in Play Mode.
