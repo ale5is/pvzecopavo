@@ -1760,7 +1760,7 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 		if (attackValue >= num && (ZombieManager.Instance == null || !ZombieManager.Instance.ZombieInvincible))
 		{
-			if (GameManager.Instance.isServer && GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1769,7 +1769,7 @@ public abstract class ZombieBase : MonoBehaviour
 				synItem.SynCode[1] = 1;
 				OnlineNetworkServer.Instance.SendSynBag(synItem);
 			}
-			if (!GameManager.Instance.isClient)
+			if (GameManager.Instance == null || !GameManager.Instance.isClient)
 			{
 				BoomDeadEvent();
 				if (InWater || num <= 0)
