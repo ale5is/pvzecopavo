@@ -179,9 +179,20 @@ public class SquashZombie : PlantZombie
 		}
 		else
 		{
-			GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SquashParticle);
-			obj.transform.position = base.transform.position + new Vector3(0f, -0.5f);
-			obj.GetComponent<SortingGroup>().sortingOrder = GetBulletSortOrder();
+			GameObject particlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.SquashParticle : null;
+			GameObject obj = GetPooledEffectObject(particlePrefab, "squash impact particle");
+			if (obj != null)
+			{
+				obj.transform.position = base.transform.position + new Vector3(0f, -0.5f);
+				SortingGroup sortingGroup = obj.GetComponent<SortingGroup>();
+				if (sortingGroup != null)
+					sortingGroup.sortingOrder = GetBulletSortOrder();
+				else
+				{
+					Debug.LogError("[SquashZombie] Squash particle is missing SortingGroup.");
+					Object.Destroy(obj);
+				}
+			}
 			yield return new WaitForSeconds(0.5f);
 			base.Hp = 0;
 		}
