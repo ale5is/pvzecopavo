@@ -437,12 +437,12 @@ public abstract class PlantBase : MonoBehaviour
 		ResetColor();
 		CDTimeScale = SpeedRate;
 		PlaceOn(grid, orderNum, PlaceEff);
-		if (GameManager.Instance.isClient)
+		if (GameManager.Instance != null && GameManager.Instance.isClient)
 		{
 			OnInitForCreate();
 		}
 		OnInitForPlace();
-		if (LV.Instance.CurrLVType != LVType.IZombie && LV.Instance.CurrLVType != LVType.VaseBreaker)
+		if (LV.Instance != null && SkyManager.Instance != null && LV.Instance.CurrLVType != LVType.IZombie && LV.Instance.CurrLVType != LVType.VaseBreaker)
 		{
 			if (isShroom)
 			{
@@ -455,7 +455,7 @@ public abstract class PlantBase : MonoBehaviour
 					GoAwake();
 				}
 			}
-			else if (!SkyManager.Instance.GetIsDay() && Random.Range(0, 8) > 6 && !LV.Instance.LvSpStates.Contains(LVSpState.RainPlant))
+			else if (!SkyManager.Instance.GetIsDay() && Random.Range(0, 8) > 6 && LV.Instance.LvSpStates != null && !LV.Instance.LvSpStates.Contains(LVSpState.RainPlant))
 			{
 				GoSleep();
 			}
@@ -463,7 +463,7 @@ public abstract class PlantBase : MonoBehaviour
 			{
 				GoAwake();
 			}
-			if (!isSleeping && LV.Instance.LvSpStates.Contains(LVSpState.SleepDay))
+			if (!isSleeping && LV.Instance.LvSpStates != null && LV.Instance.LvSpStates.Contains(LVSpState.SleepDay))
 			{
 				GoSleep();
 			}
@@ -1182,7 +1182,7 @@ public abstract class PlantBase : MonoBehaviour
 		{
 			return;
 		}
-		if (SkyManager.Instance.SnowScale > 0 && currGrid.HotNum == 0 && UnLvl <= 1)
+		if (SkyManager.Instance != null && currGrid != null && SkyManager.Instance.SnowScale > 0 && currGrid.HotNum == 0 && UnLvl <= 1)
 		{
 			FrozenLevel = FrozenLevel;
 			return;
@@ -1207,7 +1207,7 @@ public abstract class PlantBase : MonoBehaviour
 			ResetAnimationSpeed();
 			UnIceTimer();
 			FrozenLevel = 10;
-			Icetrap.enabled = true;
+			if (Icetrap != null) Icetrap.enabled = true;
 			OnIceEvent();
 			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
@@ -1223,7 +1223,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	private void UnIce()
 	{
-		if (SkyManager.Instance.SnowScale > 0 && currGrid.HotNum == 0)
+		if (SkyManager.Instance != null && currGrid != null && SkyManager.Instance.SnowScale > 0 && currGrid.HotNum == 0)
 		{
 			UnIceTimer();
 		}
@@ -1790,6 +1790,11 @@ public abstract class PlantBase : MonoBehaviour
 			Debug.LogWarning("[PlantBase] Cannot spawn " + effectName + ": prefab is not configured.");
 			return null;
 		}
+		if (PoolManager.Instance == null)
+		{
+			Debug.LogWarning("[PlantBase] Cannot spawn " + effectName + ": PoolManager is unavailable.");
+			return null;
+		}
 		GameObject effect = PoolManager.Instance.GetObj(prefab);
 		if (effect == null)
 			Debug.LogWarning("[PlantBase] Pool could not provide " + effectName + ".");
@@ -1798,7 +1803,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void GoAwake(bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
 			isSleeping = false;
 			if (ZZZ != null)
@@ -1812,7 +1817,7 @@ public abstract class PlantBase : MonoBehaviour
 			}
 			GoAwakeSpecial();
 			WeatherChangeEvent();
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1826,17 +1831,17 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void GoSleep(bool synClient = false)
 	{
-		if (!PlantManager.Instance.PlantDontSleep && (synClient || !GameManager.Instance.isClient))
+		if ((PlantManager.Instance == null || !PlantManager.Instance.PlantDontSleep) && (synClient || GameManager.Instance == null || !GameManager.Instance.isClient))
 		{
 			isSleeping = true;
-			ZZZ.gameObject.SetActive(value: true);
+			if (ZZZ != null) ZZZ.gameObject.SetActive(value: true);
 			SetEyeTex(2);
 			if (EyeREnderer != null)
 			{
 				EyeREnderer.material.SetTexture("_EyeTex", (eye2 == null) ? null : eye2.texture);
 			}
 			GoSleepSpecial();
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1885,7 +1890,7 @@ public abstract class PlantBase : MonoBehaviour
 		{
 			num++;
 		}
-		if (currGrid.CoverNum <= 0)
+		if (currGrid != null && currGrid.CoverNum <= 0 && SkyManager.Instance != null)
 		{
 			num += 0.2f * (float)SkyManager.Instance.HailScale;
 		}
