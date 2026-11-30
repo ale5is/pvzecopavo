@@ -1488,7 +1488,7 @@ public abstract class ZombieBase : MonoBehaviour
 		return effect;
 	}
 
-	private GameObject GetPooledEffectObject(GameObject prefab, string effectName)
+	protected GameObject GetPooledEffectObject(GameObject prefab, string effectName)
 	{
 		if (prefab == null)
 		{
