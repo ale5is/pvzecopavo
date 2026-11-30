@@ -26,10 +26,15 @@ public sealed class SceneInputCompat : MonoBehaviour
     private void Update()
     {
         // Antes se salia si no habia Mouse: en celular (solo Touchscreen) nunca se enviaba nada.
+        bool isTouch = InputCompat.IsTouchPointer;
+        bool down = InputCompat.GetMouseButtonDown(0);
+        bool up = InputCompat.GetMouseButtonUp(0);
+        bool held = InputCompat.GetMouseButton(0);
+
         if (Mouse.current == null && Touchscreen.current == null)
         {
             ClearHover();
-            pressedObject = null;
+            ReleasePressedObject();
             return;
         }
 
@@ -37,13 +42,10 @@ public sealed class SceneInputCompat : MonoBehaviour
         if (camera == null)
         {
             ClearHover();
+            if (up)
+                ReleasePressedObject();
             return;
         }
-
-        bool isTouch = InputCompat.IsTouchPointer;
-        bool down = InputCompat.GetMouseButtonDown(0);
-        bool up = InputCompat.GetMouseButtonUp(0);
-        bool held = InputCompat.GetMouseButton(0);
 
         // Con el dedo no existe "hover": sin contacto no hay objeto bajo el puntero.
         if (isTouch && !down && !held && !up)
@@ -69,8 +71,7 @@ public sealed class SceneInputCompat : MonoBehaviour
         {
             if (pressedObject != null)
             {
-                pressedObject.SendMessage("OnMouseUp", SendMessageOptions.DontRequireReceiver);
-                pressedObject = null;
+                ReleasePressedObject();
             }
 
             // Al levantar el dedo el puntero desaparece: se cierra el hover (OnMouseExit).
@@ -135,6 +136,16 @@ public sealed class SceneInputCompat : MonoBehaviour
 
         if (hoveredObject != null)
             hoveredObject.SendMessage("OnMouseEnter", SendMessageOptions.DontRequireReceiver);
+    }
+
+    private void ReleasePressedObject()
+    {
+        if (pressedObject == null)
+            return;
+
+        GameObject target = pressedObject;
+        pressedObject = null;
+        target.SendMessage("OnMouseUp", SendMessageOptions.DontRequireReceiver);
     }
 
     private void ClearHover()
