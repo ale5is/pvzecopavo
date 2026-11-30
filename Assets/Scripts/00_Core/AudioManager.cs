@@ -549,14 +549,18 @@ public class AudioManager : MonoBehaviour
             MapManager.Instance.GetCurrMap(Pos) ==
             CameraControl.Instance.CurrMap)
         {
-            eFAudio =
-                PoolManager.Instance
-                    .GetObj(
-                        GameManager.Instance
-                            .AudioConf
-                            .EFAudio
-                    )
-                    .GetComponent<EFAudio>();
+            GameObject effectObject = PoolManager.Instance.GetObj(GameManager.Instance.AudioConf.EFAudio);
+            eFAudio = effectObject != null ? effectObject.GetComponent<EFAudio>() : null;
+            if (eFAudio == null)
+            {
+                if (effectObject != null) Object.Destroy(effectObject);
+                if (EfAudioNum.ContainsKey(clip.name))
+                {
+                    EfAudioNum[clip.name]--;
+                    if (EfAudioNum[clip.name] <= 0) EfAudioNum.Remove(clip.name);
+                }
+                return null;
+            }
 
             eFAudio.Init(
                 clip,
