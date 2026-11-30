@@ -586,7 +586,20 @@ public void CreatePortal(int num, int type)
 		{
 			return list;
 		}
-		Grid gridByWorldPos = GetGridByWorldPos(map, new Vector2(x, map.GridList[0].Position.y));
+		Grid referenceGrid = null;
+		for (int i = 0; i < map.GridList.Count; i++)
+		{
+			if (map.GridList[i] != null)
+			{
+				referenceGrid = map.GridList[i];
+				break;
+			}
+		}
+		if (referenceGrid == null)
+		{
+			return list;
+		}
+		Grid gridByWorldPos = GetGridByWorldPos(map, new Vector2(x, referenceGrid.Position.y));
 		if (gridByWorldPos == null)
 		{
 			return list;
