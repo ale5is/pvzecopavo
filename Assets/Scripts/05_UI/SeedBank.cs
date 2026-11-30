@@ -1468,9 +1468,6 @@ public class SeedBank : MonoBehaviour
             PlayerManager.Instance == null)
             return false;
 
-        if (grid == null)
-            return false;
-
         if (NeedSun == -1)
         {
             UIPlantCardNC plantNc =
@@ -1870,11 +1867,9 @@ public class SeedBank : MonoBehaviour
                 NeedSun = card.NeedNum;
         }
 
-        if (LV.Instance.LvSpStates.Contains(
-                LVSpState.FreeDay))
-        {
+        if (LV.Instance.LvSpStates != null &&
+            LV.Instance.LvSpStates.Contains(LVSpState.FreeDay))
             NeedSun = 0;
-        }
 
         plant.InitForPlace(
             grid,
@@ -1915,8 +1910,8 @@ public class SeedBank : MonoBehaviour
             plant.OpenBlackAndWhite(true);
 
         if (LV.Instance.CurrLVType == LVType.PvP &&
-            !PvPSelector.Instance.IsSameTeam(
-                PlacePlayer))
+            PvPSelector.Instance != null &&
+            !PvPSelector.Instance.IsSameTeam(PlacePlayer))
         {
             plant.RatThis(true);
         }
@@ -1930,7 +1925,7 @@ public class SeedBank : MonoBehaviour
         int NeedSun,
         string PlacePlayer)
     {
-        if (plant == null || grid == null) return;
+        if (plant == null || grid == null || MapManager.Instance == null) return;
 
         if (plant.isHaveSpecialCheck)
         {
@@ -2281,6 +2276,7 @@ public class SeedBank : MonoBehaviour
 
         if (LV.Instance.CurrLVType == LVType.PvP)
         {
+            if (PvPSelector.Instance == null) return;
             if (PvPSelector.Instance.IsSameTeam(
                     PlacePlayer))
             {
