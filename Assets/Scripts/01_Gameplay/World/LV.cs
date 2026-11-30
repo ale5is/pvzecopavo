@@ -172,7 +172,7 @@ public class LV : MonoBehaviour
 	private void ShowAwardText(string title, string name, string description)
 	{
 		if (AwardScence.Instance != null)
-			ShowAwardText(title, name, description);
+			AwardScence.Instance.LoadText(title, name, description);
 	}
 
 	private void GiveTrophy()
