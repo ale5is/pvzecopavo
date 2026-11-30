@@ -53,13 +53,25 @@ public class GameManager : MonoBehaviour
                 try
                 {
                     File.Replace(temporaryPath, path, backupPath);
+                }
+                catch (System.Exception)
+                {
+                    if (!File.Exists(temporaryPath))
+                        throw;
+
+                    File.Copy(path, backupPath, true);
+                    File.Delete(path);
+                    File.Move(temporaryPath, path);
+                }
+
+                try
+                {
                     if (File.Exists(backupPath))
                         File.Delete(backupPath);
                 }
-                catch (PlatformNotSupportedException)
+                catch (System.Exception cleanupException)
                 {
-                    File.Delete(path);
-                    File.Move(temporaryPath, path);
+                    Debug.LogWarning("[GameManager] Could not remove save backup '" + backupPath + "': " + cleanupException.Message);
                 }
             }
             else
