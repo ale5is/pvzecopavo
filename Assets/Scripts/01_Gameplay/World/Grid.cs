@@ -368,7 +368,7 @@ public class Grid
 
 	public void CheckLadder()
 	{
-		if (!GameManager.Instance.isClient && (HaveLeftLadder || HaveRightLadder))
+		if (GameManager.Instance != null && !GameManager.Instance.isClient && (HaveLeftLadder || HaveRightLadder))
 		{
 			bool flag = true;
 			if (CurrPlantBase != null && (CurrPlantBase.MaxHp >= 1000f || (CurrPlantBase.ProtectPlant != null && CurrPlantBase.ProtectPlant.MaxHp >= 1000f) || (CurrPlantBase.CarryPlant != null && CurrPlantBase.CarryPlant.MaxHp >= 1000f)))
@@ -384,7 +384,7 @@ public class Grid
 
 	public void ClearLadder()
 	{
-		if (!GameManager.Instance.isClient)
+		if (GameManager.Instance != null && !GameManager.Instance.isClient)
 		{
 			HaveLeftLadder = false;
 			HaveRightLadder = false;
@@ -393,7 +393,7 @@ public class Grid
 
 	public void SetLadder(bool isLeft, bool isHave, bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || (GameManager.Instance != null && !GameManager.Instance.isClient))
 		{
 			if (isLeft)
 			{
@@ -424,6 +424,9 @@ public class Grid
 
 	public void ClientSynState(SynGrid syn)
 	{
+		if (syn == null || syn.SynCode == null || syn.SynCode.Length < 2)
+			return;
+
 		if (syn.SynCode[0] == 1)
 		{
 			if (snow != null)
@@ -437,7 +440,9 @@ public class Grid
 			{
 				return;
 			}
-			if (LV.Instance.CurrLVType == LVType.PvP && !PvPSelector.Instance.IsSameTeam(GameManager.Instance.HostName))
+			if (LV.Instance != null && LV.Instance.CurrLVType == LVType.PvP &&
+			    PvPSelector.Instance != null && GameManager.Instance != null &&
+			    !PvPSelector.Instance.IsSameTeam(GameManager.Instance.HostName))
 			{
 				if (syn.SynCode[1] == 1)
 				{
