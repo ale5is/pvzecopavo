@@ -230,17 +230,18 @@ public class SwampGargantuar : ZombieBase
 
 	private void CreateWaterSplah(Grid grid)
 	{
-		if (grid.isNoIceWater)
+		if (grid == null || !grid.isNoIceWater)
+			return;
+		GameObject splashPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Splash : null;
+		Splash splash = GetPooledEffect<Splash>(splashPrefab, "swamp gargantuar water splash");
+		if (splash != null)
+			splash.CreateInit(grid.Position, base.CurrGrid != null ? base.CurrGrid.Point.y : grid.Point.y);
+		if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
 		{
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash).GetComponent<Splash>().CreateInit(grid.Position, base.CurrGrid.Point.y);
 			if (Random.Range(1, 3) == 1)
-			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, base.transform.position);
-			}
 			else
-			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, base.transform.position);
-			}
 		}
 	}
 
