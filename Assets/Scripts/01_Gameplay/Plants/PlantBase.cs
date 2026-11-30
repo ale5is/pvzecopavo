@@ -484,7 +484,7 @@ public abstract class PlantBase : MonoBehaviour
 	private void PlaceOn(Grid grid, int orderNum, bool PlaceEff)
 	{
 		currGrid = grid;
-		CurrMap = MapManager.Instance.GetCurrMap(grid.Position);
+		CurrMap = MapManager.Instance != null ? MapManager.Instance.GetCurrMap(grid.Position) : null;
 		if (CurrMap != null)
 		{
 			CurrMap.EntityTempt += Temperature;
@@ -510,7 +510,7 @@ public abstract class PlantBase : MonoBehaviour
 			animatorSorting.sortingOrder = currGrid.Point.y * 200 + orderNum;
 		}
 		ProtectPlant = null;
-		if (PlaceEff)
+		if (PlaceEff && AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
 		{
 			if (grid.isWaterGrid && !grid.IsIce)
 			{
@@ -525,12 +525,9 @@ public abstract class PlantBase : MonoBehaviour
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Plant2, base.transform.position);
 			}
 		}
-		if (HaveShadow)
+		if (HaveShadow && Shadow != null)
 		{
-			if (Shadow != null)
-			{
-				Shadow.enabled = true;
-			}
+			Shadow.enabled = true;
 			Shadow.sortingOrder = animatorSorting.sortingOrder / 200 * 200 + FixedInfo.Shadow;
 			Shadow.maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
 			if (Shadow.sortingOrder > animatorSorting.sortingOrder)
