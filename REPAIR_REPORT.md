@@ -90,3 +90,17 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - Inspect the complete level0 scene and compare every serialized script GUID, prefab GUID, and component fileID against the asset metadata.
 - Continue prefab and Animator Controller reference validation; the inventory counts do not mean every asset has been inspected.
 - Open with Unity 2022.3.62f3 and run import, C# compilation, shader compilation, Play Mode, and PC/Android builds before treating these repairs as verified.
+
+## Follow-up audit — zombie spawning and pooled prefab safety (2026-11-30)
+
+### Confirmed findings and changes
+- Audited `ZombieManager.GetSummonZombie`, the zombie-type-to-prefab/component mappings, special spawn branches (water, ice, bungee, digger, gargantuar, swamp and plant-zombie variants), and the `PoolManager` acquisition/return paths.
+- Found that the spawn switch performed 87 direct `GetObj(...).GetComponent<T>()` chains. A failed instantiate or an invalid pooled instance could therefore cause a null-reference exception before the existing final null check.
+- Added a single typed acquisition helper, `GetPooledComponent<T>`, which checks the prefab/pool, checks the returned instance, verifies the required component, logs the exact zombie type and component on failure, and destroys malformed instances instead of leaving them active.
+- Replaced all 87 direct pooled-component chains with the checked helper. Added 46 guards around component configuration assignments so a failed acquisition exits the switch cleanly and reaches the existing null-safe return path.
+- Re-read the committed file after the change: no direct `PoolManager.Instance.GetObj(...).GetComponent<T>()` chains remain in `ZombieManager.cs`; brace balance is zero.
+
+### Remaining audit findings / limits
+- `ZombieBase.Init` still assumes its prefab hierarchy is complete (for example, child objects named `Animation`, `icetrap`, and `Shadow`, plus at least one child `SpriteRenderer`). These are serialized prefab-contract requirements and still need a prefab-by-prefab validation pass before changing runtime initialization behavior.
+- `ZombieBase.Dead` and several gameplay paths still rely on scene singletons and required prefab references being present. Those require call-site and scene-contract verification rather than blanket null checks that could silently leave zombies half-cleaned or desynchronized.
+- The current work is static source inspection and GitHub content validation only. No Unity Editor import, C# compilation, play-mode test, or player build has been run in this environment.
