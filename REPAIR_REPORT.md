@@ -252,3 +252,10 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - Door and armor initialization now tolerates missing state sprites/renderers rather than indexing beyond the sprite lists.
 - Zombie death fading returns the object to its pool when no sprite renderer exists. Brightness effects invoke their completion callback and exit cleanly when no usable sprite/material exists.
 - Validation was static source inspection and targeted replacement checks only. Unity import, C# compilation, prefab-reference validation, Play Mode, networking, and player builds remain unverified.
+
+
+### ZombieBase follow-up — door/armor damage transitions (2026-11-30)
+
+- Door and armor HP transitions now check the corresponding visual-state sprite list before indexing it, and safely disable the renderer when the sprite or renderer is missing.
+- Invincibility checks no longer dereference a missing `ZombieManager` during teardown/partial initialization. Server-side HP death handling also avoids dereferencing a missing `GameManager`.
+- Validation remains static; prefab data, runtime manager lifecycle, Unity compilation and gameplay behavior still require editor/device testing.
