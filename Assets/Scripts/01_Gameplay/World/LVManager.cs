@@ -1408,10 +1408,11 @@ public class LVManager : MonoBehaviour
 
     public void ZombieGameOver(Vector2 overPos)
     {
-        if (LvDontFail)
+        if (LvDontFail || GameManager.Instance == null)
             return;
 
-        if (GameManager.Instance.isServer)
+        if (GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null)
         {
             OnlineNetworkServer.Instance.GameOver(
                 new GameOver
@@ -1430,29 +1431,34 @@ public class LVManager : MonoBehaviour
 
         StopAllCoroutines();
 
-        CameraControl.Instance.GoOtherYard(
-            MapManager.Instance.mapList.IndexOf(
-                MapManager.Instance.GetCurrMap(overPos)
-            )
-        );
+        if (CameraControl.Instance != null &&
+            MapManager.Instance != null &&
+            MapManager.Instance.mapList != null)
+        {
+            CameraControl.Instance.GoOtherYard(
+                MapManager.Instance.mapList.IndexOf(
+                    MapManager.Instance.GetCurrMap(overPos)
+                )
+            );
+        }
 
-        Shovel.Instance.CancelShovel();
-        SkyManager.Instance.ResetAll();
-        MapManager.Instance.GameOverPause();
-        PlantManager.Instance.GameOverPause();
-        ZombieManager.Instance.GameOverPause();
-        AudioManager.Instance.StopBgAudio();
-        SeedBank.Instance.AllCancelPlace(true);
+        if (Shovel.Instance != null) Shovel.Instance.CancelShovel();
+        if (SkyManager.Instance != null) SkyManager.Instance.ResetAll();
+        if (MapManager.Instance != null) MapManager.Instance.GameOverPause();
+        if (PlantManager.Instance != null) PlantManager.Instance.GameOverPause();
+        if (ZombieManager.Instance != null) ZombieManager.Instance.GameOverPause();
+        if (AudioManager.Instance != null) AudioManager.Instance.StopBgAudio();
+        if (SeedBank.Instance != null) SeedBank.Instance.AllCancelPlace(true);
 
-        PlayEffect(
-            GameManager.Instance.AudioConf.GameOver
-        );
+        if (GameManager.Instance.AudioConf != null)
+        {
+            PlayEffect(GameManager.Instance.AudioConf.GameOver);
+            PlayEffect(GameManager.Instance.AudioConf.EatPlant1);
+        }
 
-        PlayEffect(
-            GameManager.Instance.AudioConf.EatPlant1
-        );
-
-        UIManager.Instance.OverPanel.Over();
+        if (UIManager.Instance != null &&
+            UIManager.Instance.OverPanel != null)
+            UIManager.Instance.OverPanel.Over();
     }
 
     public void GameOver2()
@@ -1462,17 +1468,17 @@ public class LVManager : MonoBehaviour
 
         StopAllCoroutines();
 
-        Shovel.Instance.CancelShovel();
-        SkyManager.Instance.ResetAll();
-        MapManager.Instance.GameOverPause();
-        PlantManager.Instance.GameOverPause();
-        ZombieManager.Instance.GameOverPause();
-        AudioManager.Instance.StopBgAudio();
-        SeedBank.Instance.AllCancelPlace(true);
+        if (Shovel.Instance != null) Shovel.Instance.CancelShovel();
+        if (SkyManager.Instance != null) SkyManager.Instance.ResetAll();
+        if (MapManager.Instance != null) MapManager.Instance.GameOverPause();
+        if (PlantManager.Instance != null) PlantManager.Instance.GameOverPause();
+        if (ZombieManager.Instance != null) ZombieManager.Instance.GameOverPause();
+        if (AudioManager.Instance != null) AudioManager.Instance.StopBgAudio();
+        if (SeedBank.Instance != null) SeedBank.Instance.AllCancelPlace(true);
 
-        PlayEffect(
-            GameManager.Instance.AudioConf.GameOver
-        );
+        if (GameManager.Instance != null &&
+            GameManager.Instance.AudioConf != null)
+            PlayEffect(GameManager.Instance.AudioConf.GameOver);
 
         OverPanelEvent();
     }
@@ -1481,10 +1487,13 @@ public class LVManager : MonoBehaviour
         Vector2 overPos,
         bool isRedFail)
     {
-        if (LvDontFail)
+        if (LvDontFail ||
+            GameManager.Instance == null ||
+            PvPSelector.Instance == null)
             return;
 
-        if (GameManager.Instance.isServer)
+        if (GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null)
         {
             OnlineNetworkServer.Instance.GameOver(
                 new GameOver
@@ -1497,21 +1506,27 @@ public class LVManager : MonoBehaviour
 
         StopAllCoroutines();
 
-        CameraControl.Instance.GoOtherYard(
-            MapManager.Instance.mapList.IndexOf(
-                MapManager.Instance.GetCurrMap(overPos)
-            )
-        );
+        if (CameraControl.Instance != null &&
+            MapManager.Instance != null &&
+            MapManager.Instance.mapList != null)
+        {
+            CameraControl.Instance.GoOtherYard(
+                MapManager.Instance.mapList.IndexOf(
+                    MapManager.Instance.GetCurrMap(overPos)
+                )
+            );
+        }
 
-        Shovel.Instance.CancelShovel();
-        SkyManager.Instance.ResetAll();
-        MapManager.Instance.GameOverPause();
-        PlantManager.Instance.GameOverPause();
-        ZombieManager.Instance.GameOverPause();
-        AudioManager.Instance.StopBgAudio();
-        SeedBank.Instance.AllCancelPlace(true);
+        if (Shovel.Instance != null) Shovel.Instance.CancelShovel();
+        if (SkyManager.Instance != null) SkyManager.Instance.ResetAll();
+        if (MapManager.Instance != null) MapManager.Instance.GameOverPause();
+        if (PlantManager.Instance != null) PlantManager.Instance.GameOverPause();
+        if (ZombieManager.Instance != null) ZombieManager.Instance.GameOverPause();
+        if (AudioManager.Instance != null) AudioManager.Instance.StopBgAudio();
+        if (SeedBank.Instance != null) SeedBank.Instance.AllCancelPlace(true);
 
-        if (PvPSelector.Instance.LocalIsRedTeam)
+        if (GameManager.Instance.AudioConf != null &&
+            PvPSelector.Instance.LocalIsRedTeam)
         {
             PlayEffect(
                 isRedFail
@@ -1528,24 +1543,29 @@ public class LVManager : MonoBehaviour
             );
         }
 
+        if (UIManager.Instance == null ||
+            UIManager.Instance.LogPanel == null)
+            return;
+
         UIManager.Instance.LogPanel.DisplayLog(
             isRedFail
                 ? "蓝方获得胜利！"
                 : "红方获得胜利！",
             () =>
             {
-                if (!GameManager.Instance.isClient)
+                if (GameManager.Instance != null &&
+                    !GameManager.Instance.isClient)
                     QuitBattleGame();
             }
         );
 
-        UIManager.Instance.LogPanel.ButtonText.text =
-            "返回主界面";
+        if (UIManager.Instance.LogPanel.ButtonText != null)
+            UIManager.Instance.LogPanel.ButtonText.text = "返回主界面";
 
-        if (GameManager.Instance.isClient)
+        if (GameManager.Instance.isClient &&
+            UIManager.Instance.LogPanel.Button != null)
         {
-            UIManager.Instance.LogPanel.Button.gameObject
-                .SetActive(false);
+            UIManager.Instance.LogPanel.Button.gameObject.SetActive(false);
         }
     }
 
@@ -1710,7 +1730,11 @@ public class LVManager : MonoBehaviour
 
     public void LVStartCameraBackAction()
     {
-        if (LV.Instance.CurrLVType == LVType.Normal)
+        if (LV.Instance == null)
+            return;
+
+        if (LV.Instance.CurrLVType == LVType.Normal &&
+            ZombieManager.Instance != null)
             ZombieManager.Instance.ClearAllZombie();
 
         if (
@@ -1721,7 +1745,7 @@ public class LVManager : MonoBehaviour
         {
             LVStartEFOver();
         }
-        else
+        else if (UIManager.Instance != null)
         {
             UIManager.Instance.ShowLVStartEF();
         }
@@ -1729,31 +1753,32 @@ public class LVManager : MonoBehaviour
 
     public void LVStartEFOver()
     {
+        if (LV.Instance == null ||
+            SeedBank.Instance == null)
+            return;
+
         startRunLV();
 
         SeedBank.Instance.isCanClick = true;
         CurrLVState = LVState.Fighting;
 
-        if (
-            LV.Instance.CurrLVType == LVType.IZombie ||
-            LV.Instance.CurrLVType == LVType.VaseBreaker
-        )
+        if (AudioManager.Instance != null)
         {
-            AudioManager.Instance.PlayBgAudio(
-                BgmType.Cerebrawl
-            );
-        }
-        else if (SkyManager.Instance.GetIsDay())
-        {
-            AudioManager.Instance.PlayBgAudio(
-                LV.Instance.DayBgm
-            );
-        }
-        else
-        {
-            AudioManager.Instance.PlayBgAudio(
-                LV.Instance.NightBgm
-            );
+            if (
+                LV.Instance.CurrLVType == LVType.IZombie ||
+                LV.Instance.CurrLVType == LVType.VaseBreaker
+            )
+            {
+                AudioManager.Instance.PlayBgAudio(BgmType.Cerebrawl);
+            }
+            else if (SkyManager.Instance != null && SkyManager.Instance.GetIsDay())
+            {
+                AudioManager.Instance.PlayBgAudio(LV.Instance.DayBgm);
+            }
+            else
+            {
+                AudioManager.Instance.PlayBgAudio(LV.Instance.NightBgm);
+            }
         }
 
         LV.Instance.StartAction?.Invoke();
@@ -1794,6 +1819,12 @@ public class LVManager : MonoBehaviour
 
     public void StartLastStand()
     {
+        if (GameManager.Instance == null ||
+            SeedBank.Instance == null ||
+            UIManager.Instance == null ||
+            UIManager.Instance.LastStandBtn == null)
+            return;
+
         RunLv();
 
         LastStandNoCd = false;
@@ -1803,7 +1834,8 @@ public class LVManager : MonoBehaviour
         UIManager.Instance.LastStandBtn.gameObject
             .SetActive(false);
 
-        if (GameManager.Instance.isServer)
+        if (GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null)
         {
             OnlineNetworkServer.Instance.BigWaveComing(
                 new WaveComing
@@ -1816,6 +1848,11 @@ public class LVManager : MonoBehaviour
 
     private void startRunLV()
     {
+        if (LV.Instance == null ||
+            GameManager.Instance == null ||
+            SeedBank.Instance == null)
+            return;
+
         if (LV.Instance.CurrLVType == LVType.PvP)
         {
             SkyManager.Instance.StartTime();
@@ -1858,6 +1895,14 @@ public class LVManager : MonoBehaviour
 
     private void RunLv()
     {
+        if (SkyManager.Instance == null ||
+            GameManager.Instance == null ||
+            LV.Instance == null)
+        {
+            Debug.LogError("LVManager: no se puede iniciar la oleada; faltan SkyManager, GameManager o LV.");
+            return;
+        }
+
         SkyManager.Instance.StartTime();
 
         if (GameManager.Instance.isClient)
