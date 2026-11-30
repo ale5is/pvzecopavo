@@ -283,7 +283,7 @@ public class LV : MonoBehaviour
 
 		SkyManager.Instance.DirectSetTime(StartTime);
 		MapManager.Instance.CreateMap(LoadMapTypes);
-		if (LoadWeathers != null && LoadWeathers.Count > 0 && LoadWeathers[0].appearTime <= 0)
+		if (LoadWeathers != null && LoadWeathers.Count > 0 && LoadWeathers[0] != null && LoadWeathers[0].appearTime <= 0)
 		{
 			SkyManager.Instance.PlayWeather(LoadWeathers[0]);
 			MyTool.MoveFirstToLast(LoadWeathers);
@@ -4968,16 +4968,20 @@ public class LV : MonoBehaviour
 		ShowAwardText("你获得了一个新的道具!", "玉米卷", "戴夫商店已出现新的货物");
 		FirstBootyEvent = () =>
 		{
-			Coinbank.Instance.ShowCoinbank();
-			PlayerManager.Instance.Money += 1000;
-			if (GameManager.Instance.LocalPlayerSave.StoreLvl < 2)
+			if (Coinbank.Instance != null)
+				Coinbank.Instance.ShowCoinbank();
+			if (PlayerManager.Instance != null)
+				PlayerManager.Instance.Money += 1000;
+			if (GameManager.Instance != null && GameManager.Instance.LocalPlayerSave != null &&
+			    GameManager.Instance.LocalPlayerSave.StoreLvl < 2)
 			{
 				GameManager.Instance.LocalPlayerSave.StoreLvl = 2;
 			}
 		};
 		BootyEvent = () =>
 		{
-			if (GameManager.Instance.LocalPlayerSave.StoreLvl < 2)
+			if (GameManager.Instance != null && GameManager.Instance.LocalPlayerSave != null &&
+			    GameManager.Instance.LocalPlayerSave.StoreLvl < 2)
 			{
 				GameManager.Instance.LocalPlayerSave.StoreLvl = 2;
 			}
@@ -11735,10 +11739,11 @@ public class LV : MonoBehaviour
 		};
 		if (!OnlyInfo)
 		{
-			ShowAwardText("你获得了一株新的植物!", PlantManager.Instance.GetPlantName(BootyPlant), "改变子弹方向或弹飞子弹，\n并提升子弹伤害");
+			ShowAwardText("你获得了一株新的植物!", PlantManager.Instance != null ? PlantManager.Instance.GetPlantName(BootyPlant) : BootyPlant.ToString(), "改变子弹方向或弹飞子弹，\n并提升子弹伤害");
 			FirstBootyEvent = () =>
 			{
-				PlayerManager.Instance.Money += 1500;
+				if (PlayerManager.Instance != null)
+					PlayerManager.Instance.Money += 1500;
 			};
 			dayBgm = BgmType.SwampDay;
 			nightBgm = BgmType.SwampNight;
