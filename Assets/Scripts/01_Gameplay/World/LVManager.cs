@@ -2735,15 +2735,20 @@ public class LVManager : MonoBehaviour
 
     public void SettleLv(Vector3 pos)
     {
-        if (
-            LV.Instance.SubLvs.Count <= CurrSubLv
-        )
+        if (LV.Instance == null)
+            return;
+
+        if (LV.Instance.SubLvs == null ||
+            LV.Instance.SubLvs.Count <= CurrSubLv)
         {
             SpawnBooty(pos);
             return;
         }
 
-        if (GameManager.Instance.isServer)
+        if (GameManager.Instance == null)
+            return;
+
+        if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
         {
             OnlineNetworkServer.Instance.BigWaveComing(
                 new WaveComing
@@ -2755,20 +2760,21 @@ public class LVManager : MonoBehaviour
 
         waitingGoNextWave = true;
 
-        PlayEffect(
-            GameManager.Instance.AudioConf.HugeWave
-        );
+        if (GameManager.Instance.AudioConf != null)
+            PlayEffect(GameManager.Instance.AudioConf.HugeWave);
 
-        AudioManager.Instance.FadeBgAndPlayNew(
-            BgmType.Nope,
-            faster: true
-        );
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.FadeBgAndPlayNew(
+                BgmType.Nope,
+                faster: true
+            );
+        }
 
-        BigTitle.Instance.DisPlayInfo(
-            "更多的僵尸要来了！",
-            4,
-            GoNextSubLv
-        );
+        if (BigTitle.Instance != null)
+            BigTitle.Instance.DisPlayInfo("更多的僵尸要来了！", 4, GoNextSubLv);
+        else
+            GoNextSubLv();
     }
 
     private void GoNextSubLv()
@@ -2836,10 +2842,13 @@ public class LVManager : MonoBehaviour
 
     public void SkipRest()
     {
-        if (LvTotalTime <= 5)
+        if (LvTotalTime <= 5 ||
+            FadeEffPanel.Instance == null ||
+            SkyManager.Instance == null ||
+            GameManager.Instance == null)
             return;
 
-        if (GameManager.Instance.isServer)
+        if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
         {
             OnlineNetworkServer.Instance.BigWaveComing(
                 new WaveComing
@@ -2852,12 +2861,12 @@ public class LVManager : MonoBehaviour
         FadeEffPanel.Instance.FadeOutIn(
             () =>
             {
-                SkyManager.Instance.DirectSetTime(
-                    SkyManager.Instance.Time +
-                    LvTotalTime -
-                    5
-                );
+                if (SkyManager.Instance == null)
+                    return;
 
+                SkyManager.Instance.DirectSetTime(
+                    SkyManager.Instance.Time + LvTotalTime - 5
+                );
                 LvTotalTime = 5;
             }
         );
