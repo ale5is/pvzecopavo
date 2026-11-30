@@ -287,3 +287,13 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - Frozen evolution now checks the network service and reports when SeedBank is unavailable instead of dereferencing it.
 - Normal production/attack conditions stop safely when level services are unavailable; plant placement tolerates missing map/audio services and optional shadow references.
 - Static delimiter scan passed for the complete 2,107-line PlantBase source. Unity compilation, prefab validation, Play Mode, network behavior and platform builds remain untested.
+
+
+### PlantBase follow-up — lifecycle and weather guards (2026-11-30)
+- Plant initialization now tolerates unavailable level/game services and an uninitialized special-state list when applying level-specific behavior.
+- Sleep/wake transitions no longer assume `GameManager`, `PlantManager`, the ZZZ indicator, or the network transport is present during teardown or offline initialization.
+- Pooled plant effects now report and skip spawning when `PoolManager` is unavailable.
+- Freeze/ice weather checks and damage modifiers now validate the weather manager and current grid; the ice-trap visual is optional.
+- Dizzy audio/effect setup now handles a missing game manager/configuration; level-type checks in plant initialization, color reset and animation waiting are guarded.
+- Static check of the complete 2,112-line `PlantBase.cs`: raw brace, parenthesis and bracket counts are balanced. This is not a C# parser or Unity compilation.
+- SplitPea/GloomShroom animation assets were not changed: repository code search did not return the `.anim`/controller assets, so changing animation curves without inspecting their serialized bindings would be unsafe. Their visual alignment still requires targeted asset inspection and Unity validation.
