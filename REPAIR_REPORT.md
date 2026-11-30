@@ -259,3 +259,12 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - Door and armor HP transitions now check the corresponding visual-state sprite list before indexing it, and safely disable the renderer when the sprite or renderer is missing.
 - Invincibility checks no longer dereference a missing `ZombieManager` during teardown/partial initialization. Server-side HP death handling also avoids dereferencing a missing `GameManager`.
 - Validation remains static; prefab data, runtime manager lifecycle, Unity compilation and gameplay behavior still require editor/device testing.
+
+
+### ZombieBase follow-up — manager lifecycle and damage handling (2026-11-30)
+
+- Guarded armor invincibility checks when `ZombieManager` is not available, matching the door/HP transition handling.
+- Hardened zombie state changes when `LVManager` or `GameManager` is not yet available; server synchronization is sent only when both the server manager and network server exist.
+- Made all invincibility reads in the damage paths tolerate a missing `ZombieManager` during teardown.
+- Corrected a duplicated `GameManager.Instance.isServer` condition in `BoomHurt` and guarded the associated network send; offline death handling now tolerates a missing `GameManager`.
+- Validation remains static source inspection only. Unity import/compilation, prefab references, Play Mode, multiplayer synchronization, and platform builds have not been run.
