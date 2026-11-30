@@ -13,7 +13,8 @@ Working branch: `repair/full-project-audit`
 - Skip custom-map tiles whose component or `CurrGrid` reference is missing.
 - Make grave-stone and crater creation/cleanup tolerate missing prefabs, components, maps, or runtime objects. A failed obstacle creation no longer marks the grid as occupied by a nonexistent object.
 - Guard portal creation when no active map exists, map lookup when a map entry has been destroyed, and mouse-to-grid lookup when no main camera exists.
-- Guard map reset and map initialization against null map/grid entries.
+- Guard map reset and map initialization against null map/grid entries; skip missing maps, grids, zombie instances, and incomplete Vase Breaker rows/entries.
+- Resolve column lookups from the first valid grid instead of assuming the first list entry is populated; skip null selectors when building the grid HUD.
 - Guard map-light toggling when the light list or light component is incomplete.
 - Guard zombie spawn-line selection when a map has no rows.
 - Restore the six FlashTools shader implementations from the upstream MIT-licensed project and add the shared `SwfBaseCG.cginc` include. Existing shader asset metadata was kept so current material references continue to point to the same shader GUIDs.
