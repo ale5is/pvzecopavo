@@ -1140,6 +1140,12 @@ public class LVManager : MonoBehaviour
 
     private void PlayChooseCardBgAudio()
     {
+        if (GameManager.Instance == null)
+        {
+            Debug.LogWarning("LVManager: no se puede reproducir el audio de selección sin GameManager.");
+            return;
+        }
+
         if (GameManager.Instance.isClient)
         {
             StartCoroutine(
@@ -1302,7 +1308,8 @@ public class LVManager : MonoBehaviour
         if (MapManager.Instance != null)
             MapManager.Instance.ResetScence();
 
-        PoolManager.Instance.ClearPool();
+        if (PoolManager.Instance != null)
+            PoolManager.Instance.ClearPool();
 
         if (Timetable.Instance != null)
             Timetable.Instance.LvReset();
@@ -1628,6 +1635,12 @@ public class LVManager : MonoBehaviour
 
     public void StartRunLv()
     {
+        if (SeedBank.Instance == null || LV.Instance == null)
+        {
+            Debug.LogError("LVManager: no se puede iniciar la animación de comienzo; falta SeedBank o LV.");
+            return;
+        }
+
         SeedBank.Instance.isCanClick = false;
 
         if (LV.Instance.CurrLVType == LVType.PvP)
@@ -1641,6 +1654,12 @@ public class LVManager : MonoBehaviour
         }
         else
         {
+            if (CameraControl.Instance == null)
+            {
+                Debug.LogError("LVManager: CameraControl.Instance es null; se cancela el movimiento de cámara inicial.");
+                return;
+            }
+
             CameraControl.Instance.MoveBackForLVStart(
                 LVStartCameraBackAction
             );
@@ -1649,6 +1668,12 @@ public class LVManager : MonoBehaviour
 
     public void LVStartCameraAction()
     {
+        if (SeedBank.Instance == null || LV.Instance == null)
+        {
+            Debug.LogError("LVManager: no se puede mostrar el banco inicial; falta SeedBank o LV.");
+            return;
+        }
+
         SeedBank.Instance.StartMove(
             LV.Instance.CurrSeedBankType
         );
@@ -1735,6 +1760,7 @@ public class LVManager : MonoBehaviour
             ZombieManager.Instance.ClearAllZombie();
 
         if (
+            LV.Instance.LvSpStates != null &&
             LV.Instance.LvSpStates.Contains(
                 LVSpState.LastStand
             )
@@ -1866,6 +1892,7 @@ public class LVManager : MonoBehaviour
         }
 
         if (
+            LV.Instance.LvSpStates != null &&
             LV.Instance.LvSpStates.Contains(
                 LVSpState.LastStand
             )
@@ -1983,8 +2010,13 @@ public class LVManager : MonoBehaviour
     {
         if (!levelReady ||
             MapManager.Instance == null ||
+            MapManager.Instance.mapList == null ||
             LV.Instance == null ||
-            ZombieManager.Instance == null)
+            LV.Instance.Weights == null ||
+            LV.Instance.Weights.Count == 0 ||
+            LV.Instance.Weights[0] == null ||
+            ZombieManager.Instance == null ||
+            NextWaveBtn.Instance == null)
         {
             return;
         }
@@ -1993,7 +2025,6 @@ public class LVManager : MonoBehaviour
             MapManager.Instance.mapList.Count * 2;
 
         if (
-            LV.Instance.Weights.Count > 0 &&
             CanHandNextWave &&
             ZombieManager.Instance.GetZombieNum() <= limit &&
             CurrLVWave <
