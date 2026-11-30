@@ -337,14 +337,24 @@ public class Grid
 					CurrPlantBase.ProtectPlant.Dead(isFlat: false, 0f, synClient: false, deadRattle: false);
 				}
 				CurrPlantBase.Dead(isFlat: false, 0f, synClient: false, deadRattle: false);
-				PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash).GetComponent<Splash>().CreateInit(Position, Point.y);
-				if (Random.Range(1, 3) == 1)
+				if (GameManager.Instance != null && GameManager.Instance.GameConf != null &&
+				    GameManager.Instance.GameConf.Splash != null && PoolManager.Instance != null)
 				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, Position);
+					GameObject splashObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash);
+					Splash splash = splashObject != null ? splashObject.GetComponent<Splash>() : null;
+					if (splash != null)
+						splash.CreateInit(Position, Point.y);
+					else if (splashObject != null)
+						Object.Destroy(splashObject);
 				}
-				else
+				if (AudioManager.Instance != null && GameManager.Instance != null &&
+				    GameManager.Instance.AudioConf != null)
 				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, Position);
+					AudioClip waterClip = Random.Range(1, 3) == 1
+						? GameManager.Instance.AudioConf.DropWater
+						: GameManager.Instance.AudioConf.ZombieEnteringWater;
+					if (waterClip != null)
+						AudioManager.Instance.PlayEFAudio(waterClip, Position);
 				}
 			}
 		}
