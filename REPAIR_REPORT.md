@@ -106,3 +106,5 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - The current work is static source inspection and GitHub content validation only. No Unity Editor import, C# compilation, play-mode test, or player build has been run in this environment.
 ### Spawn mapping consistency check
 - Compared the `GetZombiePrefab` and `GetZombieComponentType` switch expressions: all 83 zombie-type entries have a corresponding prefab mapping and component mapping; neither switch contains an unmatched entry. This confirms mapping coverage at source level, not the actual serialized component contents of every prefab.
+### Serialized GameConf assignment check
+- Parsed the serialized `Assets/Resources/GameConf.asset` and checked every distinct prefab field used by the 83 zombie-type mappings: all 51 referenced GameConf prefab fields are assigned non-zero object references with GUIDs. This verifies assignment presence in the asset text; it does not yet prove each GUID resolves to the intended prefab or that every prefab hierarchy satisfies `ZombieBase.Init`.
