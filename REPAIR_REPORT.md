@@ -40,6 +40,14 @@ Working branch: `repair/full-project-audit`
 - Harden player resource accounting and PvP synchronization when UI, team, or network services are missing; guard money and coin cleanup.
 - Harden vase, I-Zombie, coin, melt, hail, and other level-item creation and cleanup.
 - Harden sun collection, pooled sun creation, effect-audio playback, weather/wind audio transitions, and effect cleanup when objects or scene services are missing.
+- Make player-save, statistics, level-progress, settings, and custom-content writes go through a guarded temporary-file replacement path with backup recovery; log storage failures instead of allowing unhandled write exceptions.
+- Prevent custom-map/custom-level loaders from recursively retrying forever when the default content cannot be created; retry the read once and return an empty list with a logged error if storage remains unavailable.
+- Initialize level collections before reset, normalize null collections read from sub-level data, validate zombie split counts without integer overflow, and guard level-preview, PvP selector, reward UI, and optional player services.
+- Fix PvP starting-sun fallback so a failed numeric parse really uses 50 instead of overwriting the fallback with zero.
+- Initialize the random plant-type pool in `Awake` (and lazily if needed), avoiding calls before `Start` from receiving `PlantType.Nope`; make statistics access safe when `GameManager` is absent.
+- Guard zombie spawning when the pool, level manager, PvP selector, or required prefab component is unavailable; avoid unsafe PvP synchronization when team-selection state is missing.
+- Harden level settlement and reward spawning: validate the moneybag prefab and map placement, destroy failed reward instances, guard optional achievements/UI/network services, and avoid marking the reward as spawned until placement succeeds.
+- Guard sub-level transitions, rest-wave spawning, auto-next-wave callbacks, wave timing, and weight-table calculations against missing maps, empty zombie rows, and mismatched weight tables.
 
 ## Project inventory and spot checks
 
@@ -55,6 +63,6 @@ Project settings identify Unity 2022.3.62f3 and URP 14.0.12.
 
 ## Validation status
 
-The changed C# files were re-fetched from the branch and checked for balanced braces and expected guard changes across the world, plant/zombie, item, UI, audio, save, and multiplayer systems. The custom-map save path and tile-list serialization were checked against the model fields. These checks do not establish that every method or asset reference is valid at runtime. The six restored shader files were re-fetched and confirmed not to contain the generated placeholder exporter; the shared include and metadata are present. These checks are not a substitute for Unity compilation.
+The changed C# files were re-fetched from the branch and checked for balanced braces and expected guard changes across the world, plant/zombie, item, UI, audio, save, and multiplayer systems, including the latest `GameManager`, `LV`, `LVManager`, `ZombieManager`, `PlantManager`, and `StatsManager` passes. The custom-map save path and tile-list serialization were checked against the model fields. These checks do not establish that every method or asset reference is valid at runtime. The six restored shader files were re-fetched and confirmed not to contain the generated placeholder exporter; the shared include and metadata are present. These checks are not a substitute for Unity compilation.
 
 Do not merge until the project is opened in Unity 2022.3.62f3, all shader compilation errors are reviewed, and representative scenes/gameplay are tested under the project's URP quality profiles.
