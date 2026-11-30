@@ -38,22 +38,28 @@ public class PlantManager : MonoBehaviour
 		List<PlantBase> list = new List<PlantBase>(plants);
 		for (int i = 0; i < list.Count; i++)
 		{
-			UnityEngine.Object.Destroy(list[i].gameObject);
+			if (list[i] != null)
+				UnityEngine.Object.Destroy(list[i].gameObject);
 		}
 		plants.Clear();
 	}
 
 	public void PlantDeadRemove(PlantBase plant)
 	{
+		if (plant == null) return;
 		plants.Remove(plant);
-		PoolManager.Instance.PushObj(GetPlantByType(plant.GetPlantType()), plant.gameObject);
+		GameObject prefab = GetPlantByType(plant.GetPlantType());
+		if (PoolManager.Instance != null && prefab != null)
+			PoolManager.Instance.PushObj(prefab, plant.gameObject);
+		else
+			UnityEngine.Object.Destroy(plant.gameObject);
 	}
 
 	public void ResetAllSpeedRate()
 	{
 		for (int i = 0; i < plants.Count; i++)
 		{
-			plants[i].ResetSpeedRate();
+			if (plants[i] != null) plants[i].ResetSpeedRate();
 		}
 	}
 
@@ -61,7 +67,7 @@ public class PlantManager : MonoBehaviour
 	{
 		for (int i = 0; i < plants.Count; i++)
 		{
-			plants[i].WeatherChangeEvent();
+			if (plants[i] != null) plants[i].WeatherChangeEvent();
 		}
 	}
 
@@ -69,12 +75,14 @@ public class PlantManager : MonoBehaviour
 	{
 		for (int i = 0; i < plants.Count; i++)
 		{
-			plants[i].GameOverFakeDeath();
+			if (plants[i] != null) plants[i].GameOverFakeDeath();
 		}
 	}
 
 	public PlantType GetRandomType()
 	{
+		if (AllType.Count == 0)
+			return PlantType.Nope;
 		return AllType[UnityEngine.Random.Range(0, AllType.Count)];
 	}
 
@@ -83,7 +91,8 @@ public class PlantManager : MonoBehaviour
 		List<PlantBase> list = new List<PlantBase>(plants);
 		for (int i = 0; i < list.Count; i++)
 		{
-			list[i].Dead(isFlat: false, 0f, synClient: false, deadRattle: false);
+			if (list[i] != null)
+				list[i].Dead(isFlat: false, 0f, synClient: false, deadRattle: false);
 		}
 		plants.Clear();
 	}
@@ -94,7 +103,7 @@ public class PlantManager : MonoBehaviour
 		List<PlantBase> list = new List<PlantBase>(plants);
 		for (int i = 0; i < list.Count; i++)
 		{
-			if (MapManager.Instance.GetCurrMap(list[i].transform.position) == map)
+			if (list[i] != null && MapManager.Instance != null && MapManager.Instance.GetCurrMap(list[i].transform.position) == map)
 			{
 				num++;
 				list[i].Dead(isFlat: false, 0f, synClient: true, deadRattle: false);
@@ -112,7 +121,7 @@ public class PlantManager : MonoBehaviour
 	{
 		for (int i = 0; i < plants.Count; i++)
 		{
-			if (plants[i].OnlineId == onlineId)
+			if (plants[i] != null && plants[i].OnlineId == onlineId)
 			{
 				return plants[i];
 			}
@@ -127,27 +136,63 @@ public class PlantManager : MonoBehaviour
 
 	public PlantBase GetNewPlant(PlantType type)
 	{
-		if (type == PlantType.Nope)
+		if (type == PlantType.Nope || GameManager.Instance == null ||
+		    GameManager.Instance.GameConf == null || PoolManager.Instance == null)
+			return null;
+
+		GameObject prefab = GetPlantByType(type);
+		if (prefab == null)
 		{
+			Debug.LogError("[PlantManager] No prefab configured for plant type: " + type);
 			return null;
 		}
-		PlantBase component = PoolManager.Instance.GetObj(GetPlantByType(type)).GetComponent<PlantBase>();
+
+		GameObject plantObject = PoolManager.Instance.GetObj(prefab);
+		if (plantObject == null)
+			return null;
+
+		PlantBase component = plantObject.GetComponent<PlantBase>();
+		if (component == null)
+		{
+			Debug.LogError("[PlantManager] Plant prefab has no PlantBase component: " + prefab.name);
+			UnityEngine.Object.Destroy(plantObject);
+			return null;
+		}
+
 		if (type == PlantType.ExplodeNut || type == PlantType.HugeNut || type == PlantType.WallNut)
 		{
-			component.GetComponent<WallNut>().SetType(type);
+			WallNut wallNut = component.GetComponent<WallNut>();
+			if (wallNut == null)
+			{
+				Debug.LogError("[PlantManager] WallNut prefab is missing WallNut component: " + prefab.name);
+				UnityEngine.Object.Destroy(plantObject);
+				return null;
+			}
+			wallNut.SetType(type);
 		}
 		if (type == PlantType.Repeater || type == PlantType.RepeaterReverse)
 		{
-			component.GetComponent<Repeater>().SetType(type);
+			Repeater repeater = component.GetComponent<Repeater>();
+			if (repeater == null)
+			{
+				Debug.LogError("[PlantManager] Repeater prefab is missing Repeater component: " + prefab.name);
+				UnityEngine.Object.Destroy(plantObject);
+				return null;
+			}
+			repeater.SetType(type);
 		}
+
 		component.PlacePlayer = null;
-		component.transform.SetParent(base.transform);
+		component.transform.SetParent(transform);
 		component.SetPlantType(type);
 		return component;
 	}
 
 	private GameObject GetPlantByType(PlantType type)
 	{
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null)
+			return null;
+
 		return type switch
 		{
 			PlantType.SunFlower => GameManager.Instance.GameConf.SunFlower, 
@@ -218,17 +263,21 @@ public class PlantManager : MonoBehaviour
 
 	public void LoadLvStartPlant()
 	{
-		if (GameManager.Instance.isClient || LV.Instance.StartPlants.Count == 0)
-		{
+		if (GameManager.Instance == null || GameManager.Instance.isClient ||
+		    LV.Instance == null || LV.Instance.StartPlants == null ||
+		    LV.Instance.StartPlants.Count == 0 || MapManager.Instance == null ||
+		    MapManager.Instance.mapList == null || SeedBank.Instance == null)
 			return;
-		}
+
 		for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
 		{
 			MapBase map = MapManager.Instance.mapList[i];
+			if (map == null) continue;
 			if (LV.Instance.StartPlants.Count <= i)
 			{
 				break;
 			}
+			if (LV.Instance.StartPlants[i] == null) continue;
 			List<List<PlantType>> list = new List<List<PlantType>>(LV.Instance.StartPlants[i]);
 			if (LV.Instance.CurrLVType == LVType.IZombie)
 			{
@@ -236,6 +285,7 @@ public class PlantManager : MonoBehaviour
 			}
 			for (int j = 0; j < list.Count; j++)
 			{
+				if (list[j] == null) continue;
 				for (int k = 0; k < list[j].Count; k++)
 				{
 					Grid thisGrid = MapManager.Instance.GetThisGrid(map, k, j);
