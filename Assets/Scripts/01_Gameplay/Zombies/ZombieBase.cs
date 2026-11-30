@@ -399,24 +399,21 @@ public abstract class ZombieBase : MonoBehaviour
 			}
 			if (num != -1 && currHpState != num)
 			{
-				SpriteChangeEvent(E1HpStateSprite[num]);
-				EquipRenderer.sprite = E1HpStateSprite[num];
-				if (E1HpStateSprite[num] == null)
+				Sprite sprite = num < E1HpStateSprite.Count ? E1HpStateSprite[num] : null;
+				SpriteChangeEvent(sprite);
+				if (EquipRenderer != null)
 				{
-					EquipRenderer.enabled = false;
+					EquipRenderer.sprite = sprite;
+					EquipRenderer.enabled = sprite != null;
 				}
 				currHpState = num;
 			}
 			if (hp == (int)((float)MaxHP * BaseTransform.localScale.x * BaseTransform.localScale.x))
 			{
-				if (E1HpStateSprite.Count != 0)
+				if (EquipRenderer != null)
 				{
-					EquipRenderer.sprite = E1HpStateSprite[0];
-					EquipRenderer.enabled = true;
-				}
-				else if (EquipRenderer != null)
-				{
-					EquipRenderer.enabled = false;
+					EquipRenderer.sprite = E1HpStateSprite.Count > 0 ? E1HpStateSprite[0] : null;
+					EquipRenderer.enabled = EquipRenderer.sprite != null;
 				}
 			}
 			if (hp <= 0)
@@ -447,7 +444,10 @@ public abstract class ZombieBase : MonoBehaviour
 					Hp = 0;
 				}
 			}
-			CreatePanel.Instance.ChangeHp(null, this);
+			if (CreatePanel.Instance != null)
+			{
+				CreatePanel.Instance.ChangeHp(null, this);
+			}
 		}
 	}
 
