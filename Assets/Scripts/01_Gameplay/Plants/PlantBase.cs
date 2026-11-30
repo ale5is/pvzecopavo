@@ -1163,8 +1163,10 @@ public abstract class PlantBase : MonoBehaviour
 					frozenEffect.transform.position = base.transform.position + new Vector3(0f, 0.1f);
 				if (SeedBank.Instance != null)
 					SeedBank.Instance.ReplacePlant(this, FrozenEvolution);
+				else
+					Debug.LogWarning("[PlantBase] Cannot replace frozen plant because SeedBank is unavailable.", this);
 			}
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem2 = new SynItem();
 				synItem2.OnlineId = OnlineId;
