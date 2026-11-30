@@ -185,9 +185,13 @@ public class SlimeZombie : ZombieBase
 		}
 		else
 		{
-			GameObject obj2 = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SlimeSmallParticle);
-			obj2.transform.SetParent(base.transform.parent);
-			obj2.transform.position = base.transform.position;
+			GameObject smallParticlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.SlimeSmallParticle : null;
+			GameObject obj2 = GetPooledEffectObject(smallParticlePrefab, "small slime split particle");
+			if (obj2 != null)
+			{
+				obj2.transform.SetParent(base.transform.parent);
+				obj2.transform.position = base.transform.position;
+			}
 			if (Random.Range(1, 3) == 1)
 			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.slime1, base.transform.position);
