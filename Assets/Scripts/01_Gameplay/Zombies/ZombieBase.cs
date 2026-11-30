@@ -418,7 +418,7 @@ public abstract class ZombieBase : MonoBehaviour
 			}
 			if (hp <= 0)
 			{
-				if (!GameManager.Instance.isClient)
+				if (GameManager.Instance == null || !GameManager.Instance.isClient)
 				{
 					ReleaseAll();
 					if (DoorHp > 0)
@@ -459,7 +459,7 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 		set
 		{
-			if (ZombieManager.Instance.ZombieInvincible)
+			if (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible)
 			{
 				return;
 			}
@@ -478,11 +478,12 @@ public abstract class ZombieBase : MonoBehaviour
 			}
 			if (num != -1 && currDoorHpState != num)
 			{
-				SpriteChangeEvent(DoorHpStateSprite[num]);
-				DoorRenderer.sprite = DoorHpStateSprite[num];
-				if (DoorHpStateSprite[num] == null)
+				Sprite sprite = num < DoorHpStateSprite.Count ? DoorHpStateSprite[num] : null;
+				SpriteChangeEvent(sprite);
+				if (DoorRenderer != null)
 				{
-					DoorRenderer.enabled = false;
+					DoorRenderer.sprite = sprite;
+					DoorRenderer.enabled = sprite != null;
 				}
 				currDoorHpState = num;
 			}
@@ -512,11 +513,12 @@ public abstract class ZombieBase : MonoBehaviour
 			}
 			if (num != -1 && currArmorHpState != num)
 			{
-				SpriteChangeEvent(ArmorHpStateSprite[num]);
-				ArmorRenderer.sprite = ArmorHpStateSprite[num];
-				if (ArmorHpStateSprite[num] == null)
+				Sprite sprite = num < ArmorHpStateSprite.Count ? ArmorHpStateSprite[num] : null;
+				SpriteChangeEvent(sprite);
+				if (ArmorRenderer != null)
 				{
-					ArmorRenderer.enabled = false;
+					ArmorRenderer.sprite = sprite;
+					ArmorRenderer.enabled = sprite != null;
 				}
 				currArmorHpState = num;
 			}
