@@ -123,13 +123,24 @@ public class MapManager : MonoBehaviour
 		puddles.Clear();
 		for (int k = 0; k < mapList.Count; k++)
 		{
-			List<Grid> gridList = mapList[k].GridList;
-			for (int l = 0; l < gridList.Count; l++)
+			MapBase map = mapList[k];
+			if (map == null)
 			{
-				gridList[l].DesToryGrid();
+				continue;
 			}
-			mapList[k].StopAllCoroutines();
-			Object.Destroy(mapList[k].gameObject);
+			List<Grid> gridList = map.GridList;
+			if (gridList != null)
+			{
+				for (int l = 0; l < gridList.Count; l++)
+				{
+					if (gridList[l] != null)
+					{
+						gridList[l].DesToryGrid();
+					}
+				}
+			}
+			map.StopAllCoroutines();
+			Object.Destroy(map.gameObject);
 		}
 		mapList.Clear();
 		List<Obstacle> list2 = new List<Obstacle>(obstacles);
@@ -147,14 +158,27 @@ public class MapManager : MonoBehaviour
 			GameObject mapPrefab = GetMapPrefab(types[i]);
 			if (mapPrefab != null)
 			{
-				MapBase component = Object.Instantiate(mapPrefab).GetComponent<MapBase>();
+				GameObject mapObject = Object.Instantiate(mapPrefab);
+				MapBase component = mapObject != null ? mapObject.GetComponent<MapBase>() : null;
+				if (component == null)
+				{
+					Debug.LogError("[MapManager] A map prefab is missing its MapBase component: " + mapPrefab.name);
+					if (mapObject != null)
+					{
+						Object.Destroy(mapObject);
+					}
+					continue;
+				}
 				component.transform.position = new Vector3(0f, 30 * i);
 				mapList.Add(component);
 			}
 		}
 		for (int j = 0; j < mapList.Count; j++)
 		{
-			mapList[j].BaseInitMap();
+			if (mapList[j] != null)
+			{
+				mapList[j].BaseInitMap();
+			}
 		}
 	}
 
@@ -297,7 +321,10 @@ public class MapManager : MonoBehaviour
 	{
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			mapList[i].StopAllCoroutines();
+			if (mapList[i] != null)
+			{
+				mapList[i].StopAllCoroutines();
+			}
 		}
 	}
 public void CreatePortal(int num, int type)
@@ -430,7 +457,7 @@ public void CreatePortal(int num, int type)
 
 	public Grid GetGridByWorldPos(MapBase map, Vector2 worldPos)
 	{
-		if (map == null)
+		if (map == null || map.GridList == null)
 		{
 			return null;
 		}
@@ -460,7 +487,7 @@ public void CreatePortal(int num, int type)
 
 	public Grid GetGridByWorldPos(MapBase map, Vector2 worldPos, int line)
 	{
-		if (map == null)
+		if (map == null || map.GridList == null)
 		{
 			return null;
 		}
@@ -534,7 +561,7 @@ public void CreatePortal(int num, int type)
 
 	public Grid GetThisGrid(MapBase map, int x, int y)
 	{
-		if (map == null)
+		if (map == null || map.GridList == null)
 		{
 			return null;
 		}
