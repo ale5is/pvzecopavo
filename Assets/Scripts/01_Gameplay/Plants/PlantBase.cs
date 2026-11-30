@@ -318,10 +318,16 @@ public abstract class PlantBase : MonoBehaviour
 		isIcetrap = false;
 		if (HaveShadow)
 		{
+			if (Shadow != null)
+		{
 			Shadow.enabled = false;
 		}
+		}
 		ZZZ = base.transform.Find("ZZZ");
-		ZZZ.gameObject.SetActive(value: false);
+		if (ZZZ != null)
+		{
+			ZZZ.gameObject.SetActive(value: false);
+		}
 		isSleeping = false;
 		if (EyeREnderer != null)
 		{
@@ -537,7 +543,10 @@ public abstract class PlantBase : MonoBehaviour
 		}
 		else
 		{
+			if (Shadow != null)
+		{
 			Shadow.enabled = false;
+		}
 		}
 		Icetrap.sortingOrder = animatorSorting.sortingOrder + 1;
 	}
@@ -619,9 +628,15 @@ public abstract class PlantBase : MonoBehaviour
 
 	private void SetAllBrightness(float value)
 	{
-		for (int i = 0; i < renderers.Count; i++)
+		if (renderers != null)
 		{
-			renderers[i].material.SetFloat("_Brightness", value);
+			for (int i = 0; i < renderers.Count; i++)
+			{
+				if (renderers[i] != null && renderers[i].sharedMaterial != null)
+				{
+					renderers[i].material.SetFloat("_Brightness", value);
+				}
+			}
 		}
 		OwnerSetBrightness(value);
 	}
@@ -983,7 +998,7 @@ public abstract class PlantBase : MonoBehaviour
 				ProtectPlant.Hurt(hurtValue, dirction, zombie, isFlat);
 				return;
 			}
-			hurtValue = ((!PlantManager.Instance.PlantInvincible) ? HandleHurt(hurtValue, isFlat) : 0f);
+			hurtValue = ((PlantManager.Instance == null || !PlantManager.Instance.PlantInvincible) ? HandleHurt(hurtValue, isFlat) : 0f);
 			if (isDizzy)
 			{
 				hurtValue = (int)(1.5f * hurtValue);
@@ -993,7 +1008,10 @@ public abstract class PlantBase : MonoBehaviour
 			{
 				if (Hp <= 0f)
 				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.gulp, base.transform.position);
+					if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+					{
+						AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.gulp, base.transform.position);
+					}
 				}
 				else
 				{
@@ -1011,7 +1029,7 @@ public abstract class PlantBase : MonoBehaviour
 			}
 			return;
 		}
-		hurtValue = ((!PlantManager.Instance.PlantInvincible) ? HandleHurt(hurtValue, isFlat) : 0f);
+		hurtValue = ((PlantManager.Instance == null || !PlantManager.Instance.PlantInvincible) ? HandleHurt(hurtValue, isFlat) : 0f);
 		if (hurtValue > 0f)
 		{
 			if (ProtectPlant != null)
@@ -1075,7 +1093,7 @@ public abstract class PlantBase : MonoBehaviour
 	{
 		GoBack();
 		isHypno = !isHypno;
-		if (GameManager.Instance.isServer && !synClient)
+		if (GameManager.Instance != null && GameManager.Instance.isServer && !synClient && OnlineNetworkServer.Instance != null)
 		{
 			SynItem synItem = new SynItem();
 			synItem.OnlineId = OnlineId;
@@ -1431,20 +1449,26 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void Dead(bool isFlat = false, float waitTime = 0f, bool synClient = false, bool deadRattle = true)
 	{
-		if ((!synClient && GameManager.Instance.isClient) || !base.gameObject.activeSelf)
+		if ((!synClient && GameManager.Instance != null && GameManager.Instance.isClient) || !base.gameObject.activeSelf)
 		{
 			return;
 		}
 		ClearGrid(isFlat);
 		hp = 0f;
-		CreatePanel.Instance.PlantDeadEvent(this);
-		Shadow.enabled = false;
+		if (CreatePanel.Instance != null)
+		{
+			CreatePanel.Instance.PlantDeadEvent(this);
+		}
+		if (Shadow != null)
+		{
+			Shadow.enabled = false;
+		}
 		DeadEvent();
 		if (deadRattle)
 		{
 			DeadrattleEvent();
 		}
-		if (GameManager.Instance.isServer && !synClient)
+		if (GameManager.Instance != null && GameManager.Instance.isServer && !synClient && OnlineNetworkServer.Instance != null)
 		{
 			SynItem synItem = new SynItem();
 			synItem.OnlineId = OnlineId;
@@ -1462,7 +1486,7 @@ public abstract class PlantBase : MonoBehaviour
 			synItem.Twofloat.x = waitTime;
 			OnlineNetworkServer.Instance.SendSynBag(synItem);
 		}
-		if (isFlat && needFlatDead && !currGrid.isNoIceWater)
+		if (isFlat && needFlatDead && currGrid != null && !currGrid.isNoIceWater)
 		{
 			CreateFlatDead();
 		}
@@ -1534,16 +1558,25 @@ public abstract class PlantBase : MonoBehaviour
 
 	private void CreateFlatDead()
 	{
-		if (plantType == PlantType.Squash && PlacePlayer == GameManager.Instance.LocalPlayerSave.playerName)
+		if (plantType == PlantType.Squash && GameManager.Instance != null && GameManager.Instance.LocalPlayerSave != null && PlacePlayer == GameManager.Instance.LocalPlayerSave.playerName)
 		{
-			AcvmentManager.Instance.GetAchievement(Acvname.FlatSquash);
+			if (AcvmentManager.Instance != null)
+			{
+				AcvmentManager.Instance.GetAchievement(Acvname.FlatSquash);
+			}
 		}
-		ZZZ.gameObject.SetActive(value: false);
+		if (ZZZ != null)
+		{
+			ZZZ.gameObject.SetActive(value: false);
+		}
 		Vector3 vector = currGrid.Position;
 		base.transform.position = new Vector3(vector.x, vector.y - 0.2f);
 		base.transform.localScale = new Vector3(base.transform.localScale.x, 0.4f, base.transform.localScale.z);
 		SetAnimSpeed(0f);
-		Shadow.enabled = false;
+		if (Shadow != null)
+		{
+			Shadow.enabled = false;
+		}
 		HurtAudio();
 		StartCoroutine(WaitDead(1f));
 	}
@@ -1563,11 +1596,20 @@ public abstract class PlantBase : MonoBehaviour
 			CurrMap.EntityTempt -= Temperature;
 		}
 		CurrMap = null;
-		PlantManager.Instance.PlantDeadRemove(this);
+		if (PlantManager.Instance != null)
+		{
+			PlantManager.Instance.PlantDeadRemove(this);
+		}
 	}
 
 	protected IEnumerator BrightnessEffect(float targetBright, UnityAction fun)
 	{
+		if (renderers == null || renderers.Count == 0 || renderers[0] == null || renderers[0].sharedMaterial == null)
+		{
+			fun?.Invoke();
+			BrightCoroutine = null;
+			yield break;
+		}
 		float currBright = renderers[0].material.GetFloat("_Brightness");
 		while (currBright < targetBright)
 		{
@@ -1749,7 +1791,10 @@ public abstract class PlantBase : MonoBehaviour
 		if (synClient || !GameManager.Instance.isClient)
 		{
 			isSleeping = false;
+			if (ZZZ != null)
+		{
 			ZZZ.gameObject.SetActive(value: false);
+		}
 			SetEyeTex(0);
 			if (EyeREnderer != null)
 			{
@@ -1839,6 +1884,10 @@ public abstract class PlantBase : MonoBehaviour
 
 	protected virtual void HurtAudio()
 	{
+		if (AudioManager.Instance == null || GameManager.Instance == null || GameManager.Instance.AudioConf == null)
+		{
+			return;
+		}
 		MyTool.RandomOne(new List<UnityAction>
 		{
 			() =>
