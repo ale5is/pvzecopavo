@@ -392,7 +392,9 @@ public class CatapultZombie : ZombieBase
 	public override void SpecialAnimEvent4()
 	{
 		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.explosion, base.transform.position);
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CloudParticle).transform.position = base.transform.position;
+		GameObject cloudPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CloudParticle : null;
+		GameObject cloud = GetPooledEffectObject(cloudPrefab, "catapult cloud particle");
+		if (cloud != null) cloud.transform.position = base.transform.position;
 		DirectDead(canDropItem: true, 0.1f);
 	}
 }
