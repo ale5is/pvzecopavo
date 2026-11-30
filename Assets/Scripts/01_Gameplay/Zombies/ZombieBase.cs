@@ -1461,7 +1461,7 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 	}
 
-	private T GetPooledEffect<T>(GameObject prefab, string effectName) where T : Component
+	protected T GetPooledEffect<T>(GameObject prefab, string effectName) where T : Component
 	{
 		if (prefab == null)
 		{
