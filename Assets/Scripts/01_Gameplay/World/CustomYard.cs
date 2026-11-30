@@ -112,10 +112,10 @@ public class CustomYard : MapBase
 		{
 			yield return new WaitForSeconds(0.3f);
 			cloudi++;
-			if (!(CameraControl.Instance.CurrMap == this))
-			{
+			if (CameraControl.Instance == null || CameraControl.Instance.CurrMap != this ||
+			    SkyManager.Instance == null || GameManager.Instance == null ||
+			    GameManager.Instance.GameConf == null || PoolManager.Instance == null)
 				continue;
-			}
 			int num = SkyManager.Instance.RainScale;
 			if (num == 0)
 			{
@@ -162,9 +162,9 @@ public class CustomYard : MapBase
 		{
 			yield return new WaitForSeconds(8f);
 			if (!SkySunCondition())
-			{
 				break;
-			}
+			if (LVManager.Instance == null || SkyManager.Instance == null || SeedBank.Instance == null)
+				continue;
 			if (LVManager.Instance.GameIsStart && SkyManager.Instance.RainScale < 6 && SkyManager.Instance.SnowScale < 6 && SkyManager.Instance.HailScale < 3)
 			{
 				if (SkyManager.Instance.GetIsDay() && SeedBank.Instance.NeedSummonSun)
@@ -642,6 +642,7 @@ public class CustomYard : MapBase
 
 	private void SpMower()
 	{
+		if (mowers == null) mowers = new List<LawnMower>();
 		for (int i = 0; i < mowers.Count; i++)
 		{
 			if (mowers[i] != null && !mowers[i].IsRun)
