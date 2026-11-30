@@ -56,10 +56,23 @@ public class Zamboni : ZombieBase
 		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.zamboni, base.transform.position);
 		StartCoroutine(DoFuncWait(() =>
 		{
-			if (iceroad == null && !base.CurrGrid.isSlope && (!base.CurrGrid.isWaterGrid || base.CurrGrid.IsIce))
+			if (iceroad == null && base.CurrGrid != null && !base.CurrGrid.isSlope && (!base.CurrGrid.isWaterGrid || base.CurrGrid.IsIce))
 			{
-				iceroad = Object.Instantiate(GameManager.Instance.GameConf.Iceroad).GetComponent<Iceroad>();
-				iceroad.CreateInit(base.transform.position + new Vector3(0f, TargetBaseY + 0.1f), base.CurrLine, base.IsFacingLeft, base.BodyScale);
+				GameObject iceRoadPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Iceroad : null;
+				if (iceRoadPrefab == null)
+				{
+					Debug.LogWarning("[Zamboni] Ice road prefab is not configured; skipping the track visual.");
+					return;
+				}
+				GameObject iceRoadObject = Object.Instantiate(iceRoadPrefab);
+				iceroad = iceRoadObject != null ? iceRoadObject.GetComponent<Iceroad>() : null;
+				if (iceroad != null)
+					iceroad.CreateInit(base.transform.position + new Vector3(0f, TargetBaseY + 0.1f), base.CurrLine, base.IsFacingLeft, base.BodyScale);
+				else
+				{
+					if (iceRoadObject != null) Object.Destroy(iceRoadObject);
+					Debug.LogError("[Zamboni] Ice road prefab is missing Iceroad component.");
+				}
 			}
 		}, 0.2f));
 	}
