@@ -320,21 +320,22 @@ public class PlayerManager : MonoBehaviour
 
         if (!isLocalTeam) return;
 
+        bool useTeamPool = isPvP && bag.isBlTeam;
         if (bag.isSun)
         {
-            if (bag.isBlTeam) sunNumTeam = bag.sunNum;
+            if (useTeamPool) sunNumTeam = bag.sunNum;
             else sunNum = bag.sunNum;
 
             if (SeedBank.Instance != null)
-                SeedBank.Instance.UpdateSunNum((bag.isBlTeam ? sunNumTeam : sunNum).ToString());
+                SeedBank.Instance.UpdateSunNum((useTeamPool ? sunNumTeam : sunNum).ToString());
         }
         else
         {
-            if (bag.isBlTeam) moonNumTeam = bag.sunNum;
+            if (useTeamPool) moonNumTeam = bag.sunNum;
             else moonNum = bag.sunNum;
 
             if (SeedBank.Instance != null)
-                SeedBank.Instance.UpdateMoonNum((bag.isBlTeam ? moonNumTeam : moonNum).ToString());
+                SeedBank.Instance.UpdateMoonNum((useTeamPool ? moonNumTeam : moonNum).ToString());
         }
 
         SunNumUpdateAction?.Invoke();
