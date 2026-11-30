@@ -1140,13 +1140,7 @@ public class GameManager : MonoBehaviour
             new List<CustomMapSave>();
 
         string path =
-            Path.Combine(
-                Directory.GetParent(
-                    Application.dataPath
-                ).FullName,
-                "custom",
-                "maps"
-            );
+            GetCustomContentPath("maps");
 
         if (!Directory.Exists(path))
             Directory.CreateDirectory(path);
@@ -1185,13 +1179,7 @@ public class GameManager : MonoBehaviour
     public void CreateNewCustomMap()
     {
         string path =
-            Path.Combine(
-                Directory.GetParent(
-                    Application.dataPath
-                ).FullName,
-                "custom",
-                "maps"
-            );
+            GetCustomContentPath("maps");
 
         if (!Directory.Exists(path))
             Directory.CreateDirectory(path);
@@ -1250,13 +1238,7 @@ public class GameManager : MonoBehaviour
             new List<CustomLevelSave>();
 
         string path =
-            Path.Combine(
-                Directory.GetParent(
-                    Application.dataPath
-                ).FullName,
-                "custom",
-                "levels"
-            );
+            GetCustomContentPath("levels");
 
         if (!Directory.Exists(path))
             Directory.CreateDirectory(path);
@@ -1295,13 +1277,7 @@ public class GameManager : MonoBehaviour
     public void CreateNewCustomLv()
     {
         string path =
-            Path.Combine(
-                Directory.GetParent(
-                    Application.dataPath
-                ).FullName,
-                "custom",
-                "levels"
-            );
+            GetCustomContentPath("levels");
 
         if (!Directory.Exists(path))
             Directory.CreateDirectory(path);
