@@ -1654,13 +1654,14 @@ public class SkyManager : MonoBehaviour
 
     public void CollectAllSun()
     {
-        if (gameManager != null && !gameManager.isClient && sunList != null)
+        if (gameManager == null || gameManager.isClient || sunList == null)
+            return;
+
+        List<Sun> activeSuns = new List<Sun>(sunList);
+        for (int i = 0; i < activeSuns.Count; i++)
         {
-            for (int i = 0; i < sunList.Count; i++)
-            {
-                if (sunList[i] != null)
-                    sunList[i].CollectSun();
-            }
+            if (activeSuns[i] != null)
+                activeSuns[i].CollectSun();
         }
     }
 
