@@ -190,3 +190,17 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 
 ### Validation boundary
 - Source delimiters are checked after edits; prefab references are inspected as serialized YAML. Unity import, prefab deserialization, animation-event execution, and water gameplay remain untested in Play Mode.
+
+## Follow-up audit — plant effects, bungee targets and shared effect lifecycle (2026-11-30)
+
+### Confirmed findings and changes
+- Scanned all 64 C# scripts under `Assets/Scripts/01_Gameplay/Zombies` for direct pooled-object/component chains and spawn calls. Repaired the remaining unsafe pooled acquisitions in the zombie variants, including projectiles, charred effects, water splashes, particles, cages, diamonds and wheels. The audited zombie scripts now have no direct `PoolManager.GetObj(...).GetComponent<T>()` chains; checked helpers validate returned objects/components before use.
+- Hardened additional special spawns: bungee target instantiation, jalapeño explosion prefab/component, thrown imp/crocodile landing-grid handling, slime split children, bobsled sled/passenger construction, and zamboni ice-road creation.
+- Hardened `ZombieOutGround` lifecycle. It validates its target/grid and required serialized components, returns a success result from initialization, and the `ZombieManager` caller now removes/destroys the spawned zombie if the emergence effect cannot initialize.
+- In `PlantBase`, added checked pooled effect acquisition for entry, frozen-evolution and unfreeze particles. Guarded butter-overlay instantiation and dizzy-effect prefab/SortingGroup validation. Missing visual effects no longer abort the plant's gameplay/death path.
+- Reviewed `AudioManager.PlayEFAudio`: it already checks audio clip, manager/config, pool, map/camera context, and validates the pooled `EFAudio` component; no redundant change was needed.
+- Reviewed `PlantManager.GetNewPlant`: it already validates configured prefab, pooled object, `PlantBase`, and special plant component requirements.
+- Revalidated all 65 modified C# files with a lexical delimiter scanner that ignores comments and string literals: braces, brackets and parentheses are balanced in every file. The scan also found no remaining direct pooled `GetObj(...).GetComponent<T>()` chains in the modified C# files.
+
+### Validation boundary
+- The delimiter scan is not a C# compiler. No Unity import, Roslyn compilation, Editor build, player build, or multiplayer play-mode test has been run. Serialized prefab dependencies and animation events still require validation inside Unity.
