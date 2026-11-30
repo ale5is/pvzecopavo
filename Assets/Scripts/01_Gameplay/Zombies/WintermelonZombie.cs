@@ -82,7 +82,10 @@ public class WintermelonZombie : PlantZombie
 		}
 		if (zombieBase != null || plantBase != null)
 		{
-			Wintermelon component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Wintermelon).GetComponent<Wintermelon>();
+			GameObject projectilePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Wintermelon : null;
+		Wintermelon component = GetPooledEffect<Wintermelon>(projectilePrefab, "winter melon projectile");
+		if (component == null)
+			return;
 			component.transform.SetParent(null);
 			Vector3 position;
 			if (base.IsFacingLeft)
