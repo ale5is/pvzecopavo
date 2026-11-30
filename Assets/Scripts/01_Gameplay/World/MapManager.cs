@@ -191,11 +191,16 @@ public class MapManager : MonoBehaviour
 
 	public void LoadIZombieMap()
 	{
-		if (LV.Instance.StartPlants.Count == 0)
+		if (LV.Instance == null || LV.Instance.StartPlants == null || LV.Instance.StartPlants.Count == 0)
 		{
 			return;
 		}
-		for (int i = 0; i < mapList.Count; i++)
+		if (LV.Instance.StartPlants.Count < mapList.Count)
+		{
+			Debug.LogWarning("[MapManager] StartPlants has fewer entries than the active maps. Maps without start-plant data will be left unchanged.");
+		}
+		int mapCount = Mathf.Min(mapList.Count, LV.Instance.StartPlants.Count);
+		for (int i = 0; i < mapCount; i++)
 		{
 			int num = 0;
 			List<Grid> gridList = mapList[i].GridList;
@@ -221,11 +226,16 @@ public class MapManager : MonoBehaviour
 
 	public void LoadVaseBreaker()
 	{
-		if (GameManager.Instance.isClient || LV.Instance.VaseBreakerVase.Count == 0)
+		if (GameManager.Instance.isClient || LV.Instance == null || LV.Instance.VaseBreakerVase == null || LV.Instance.VaseBreakerVase.Count == 0)
 		{
 			return;
 		}
-		for (int i = 0; i < mapList.Count; i++)
+		if (LV.Instance.VaseBreakerVase.Count < mapList.Count)
+		{
+			Debug.LogWarning("[MapManager] VaseBreakerVase has fewer entries than the active maps. Maps without vase data will be skipped.");
+		}
+		int mapCount = Mathf.Min(mapList.Count, LV.Instance.VaseBreakerVase.Count);
+		for (int i = 0; i < mapCount; i++)
 		{
 			List<Vase> list = new List<Vase>();
 			List<Vase> list2 = new List<Vase>();
@@ -480,10 +490,18 @@ public void CreatePortal(int num, int type)
 	public List<Grid> GetColumnGrids(MapBase map, float x)
 	{
 		List<Grid> list = new List<Grid>();
+		if (map == null || map.GridList == null || map.GridList.Count == 0)
+		{
+			return list;
+		}
 		Grid gridByWorldPos = GetGridByWorldPos(map, new Vector2(x, map.GridList[0].Position.y));
+		if (gridByWorldPos == null)
+		{
+			return list;
+		}
 		for (int i = 0; i < map.GridList.Count; i++)
 		{
-			if (map.GridList[i].Point.x == gridByWorldPos.Point.x)
+			if (map.GridList[i] != null && map.GridList[i].Point.x == gridByWorldPos.Point.x)
 			{
 				list.Add(map.GridList[i]);
 			}
