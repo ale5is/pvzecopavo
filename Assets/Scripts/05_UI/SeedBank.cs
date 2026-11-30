@@ -658,12 +658,24 @@ public class SeedBank : MonoBehaviour
             }
         }
 
+        if (GameManager.Instance == null || GameManager.Instance.GameConf == null ||
+            GameManager.Instance.GameConf.CardSlot == null)
+        {
+            Debug.LogError("[SeedBank] Cannot create card slots: CardSlot prefab is missing.");
+            return;
+        }
+
+        CardNum = Mathf.Max(0, CardNum);
         for (int i = 0; i < CardNum; i++)
         {
-            PlantCard component =
-                Object.Instantiate(
-                    GameManager.Instance.GameConf.CardSlot
-                ).GetComponent<PlantCard>();
+            GameObject cardObject = Object.Instantiate(GameManager.Instance.GameConf.CardSlot);
+            PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null;
+            if (component == null)
+            {
+                if (cardObject != null) Object.Destroy(cardObject);
+                Debug.LogError("[SeedBank] CardSlot prefab is missing PlantCard.");
+                continue;
+            }
 
             component.CardSlotInit();
             component.transform.SetParent(transform);
@@ -1452,6 +1464,10 @@ public class SeedBank : MonoBehaviour
         int NeedSun,
         string PlacePlayer)
     {
+        if (plant == null || grid == null || LV.Instance == null ||
+            PlayerManager.Instance == null)
+            return false;
+
         if (grid == null)
             return false;
 
@@ -1468,8 +1484,8 @@ public class SeedBank : MonoBehaviour
             NeedSun = plantNc.NeedNum;
         }
 
-        if (LV.Instance.LvSpStates.Contains(
-                LVSpState.FreeDay))
+        if (LV.Instance.LvSpStates != null &&
+            LV.Instance.LvSpStates.Contains(LVSpState.FreeDay))
         {
             NeedSun = 0;
         }
@@ -1497,6 +1513,7 @@ public class SeedBank : MonoBehaviour
         {
             if (LV.Instance.CurrLVType == LVType.PvP)
             {
+                if (PvPSelector.Instance == null) return false;
                 if (grid.CurrGridType != TeamType.Normal)
                 {
                     bool flag =
@@ -1527,7 +1544,7 @@ public class SeedBank : MonoBehaviour
             }
 
             if (grid.IceRoadNum > 0 ||
-                grid.Vases.Count > 0 ||
+                (grid.Vases != null && grid.Vases.Count > 0) ||
                 grid.HaveCrater ||
                 grid.isOccupied ||
                 grid.isEmpty)
@@ -1763,12 +1780,17 @@ public class SeedBank : MonoBehaviour
         int SPcode,
         string PlacePlayer)
     {
+        if (plant == null || grid == null || PlantManager.Instance == null ||
+            PlayerManager.Instance == null || LV.Instance == null ||
+            GameManager.Instance == null)
+            return;
+
         if (grid == null)
             return;
 
         plant.PlacePlayer = PlacePlayer;
 
-        if (GameManager.Instance.isServer)
+        if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
         {
             PlantSpawn plantSpawn =
                 new PlantSpawn
@@ -1810,12 +1832,14 @@ public class SeedBank : MonoBehaviour
 
         if (SPcode == 2)
         {
-            Imitater component =
-                PlantManager.Instance
-                    .GetNewPlant(
-                        PlantType.Imitater
-                    )
-                    .GetComponent<Imitater>();
+            PlantBase imitaterBase = PlantManager.Instance.GetNewPlant(PlantType.Imitater);
+            Imitater component = imitaterBase != null ? imitaterBase.GetComponent<Imitater>() : null;
+            if (component == null)
+            {
+                if (imitaterBase != null) Object.Destroy(imitaterBase.gameObject);
+                Object.Destroy(plant.gameObject);
+                return;
+            }
 
             component.CopyPlantInfo(plant);
             component.PlacePlayer = PlacePlayer;
@@ -1830,7 +1854,10 @@ public class SeedBank : MonoBehaviour
             plant = component;
         }
 
-        PlantManager.Instance.plants.Add(plant);
+        if (PlantManager.Instance.plants == null)
+            PlantManager.Instance.plants = new List<PlantBase>();
+        if (!PlantManager.Instance.plants.Contains(plant))
+            PlantManager.Instance.plants.Add(plant);
 
         if (NeedSun == -1)
         {
@@ -1903,6 +1930,8 @@ public class SeedBank : MonoBehaviour
         int NeedSun,
         string PlacePlayer)
     {
+        if (plant == null || grid == null) return;
+
         if (plant.isHaveSpecialCheck)
         {
             plant.SpCheckInitPlace();
@@ -2150,6 +2179,9 @@ public class SeedBank : MonoBehaviour
         int NeedMoon,
         string PlacePlayer)
     {
+        if (grid == null || PlayerManager.Instance == null || LV.Instance == null)
+            return false;
+
         if (NeedMoon == -1)
         {
             UIPlantCardNC card =
@@ -2173,6 +2205,9 @@ public class SeedBank : MonoBehaviour
         {
             return false;
         }
+
+        if (LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance == null)
+            return false;
 
         if (LV.Instance.CurrLVType == LVType.PvP &&
             grid.CurrGridType != TeamType.Normal &&
@@ -2222,6 +2257,10 @@ public class SeedBank : MonoBehaviour
         string PlacePlayer,
         bool ratZombie)
     {
+        if (zombie == null || grid == null || ZombieManager.Instance == null ||
+            PlayerManager.Instance == null || LV.Instance == null)
+            return;
+
         if (NeedMoon == -1)
         {
             UIPlantCardNC card =
@@ -2233,12 +2272,12 @@ public class SeedBank : MonoBehaviour
 
         zombie.PlacePlayer = PlacePlayer;
 
-        ZombieManager.Instance.UpdateZombie(
-            type,
-            zombie,
-            grid.Position,
-            grid.Point.y
-        );
+        if (!ZombieManager.Instance.UpdateZombie(
+                type,
+                zombie,
+                grid.Position,
+                grid.Point.y))
+            return;
 
         if (LV.Instance.CurrLVType == LVType.PvP)
         {
@@ -2264,9 +2303,11 @@ public class SeedBank : MonoBehaviour
         PlantBase plant,
         PlantType type)
     {
+        if (plant == null || PlantManager.Instance == null) return;
         PlantBase newPlant =
             PlantManager.Instance.GetNewPlant(type);
 
+        if (newPlant == null) return;
         newPlant.PlacePlayer =
             plant.PlacePlayer;
 
