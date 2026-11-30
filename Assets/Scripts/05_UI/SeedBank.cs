@@ -325,19 +325,11 @@ public class SeedBank : MonoBehaviour
 
     public UIPlantCardNC GetPlantNc(PlantType type)
     {
-        if (SeedChooser.Instance == null)
-            return null;
-
-        UIPlantCardNC cardInfo =
-            SeedChooser.Instance.GetCardInfo(type);
-
-        if (cardInfo == null &&
-            ZombieChooser.Instance != null)
-        {
-            cardInfo =
-                ZombieChooser.Instance.GetCardInfo(type);
-        }
-
+        UIPlantCardNC cardInfo = null;
+        if (SeedChooser.Instance != null)
+            cardInfo = SeedChooser.Instance.GetCardInfo(type);
+        if (cardInfo == null && ZombieChooser.Instance != null)
+            cardInfo = ZombieChooser.Instance.GetCardInfo(type);
         return cardInfo;
     }
 
@@ -367,61 +359,36 @@ public class SeedBank : MonoBehaviour
 
     private IEnumerator RainCardSpawner()
     {
-        float pp =
-            12 -
-            MapManager.Instance.mapList.Count * 2;
+        if (MapManager.Instance == null || MapManager.Instance.mapList == null ||
+            LV.Instance == null || LV.Instance.GeneralCardPool == null ||
+            LV.Instance.GeneralCardPool.Count == 0 || SkyManager.Instance == null ||
+            LVManager.Instance == null)
+            yield break;
 
-        if (pp < 6f)
-            pp = 6f;
+        float pp = 12 - MapManager.Instance.mapList.Count * 2;
+        if (pp < 6f) pp = 6f;
 
         do
         {
-            List<CardType> cards =
-                new List<CardType>(
-                    LV.Instance.GeneralCardPool
-                );
+            List<CardType> cards = new List<CardType>(LV.Instance.GeneralCardPool);
+            if (cards.Count == 0) yield break;
 
             int num = cards.Count / 5;
-
             for (int i = 0; i < num; i++)
-            {
-                cards.Add(
-                    LV.Instance.GeneralCardPool[
-                        Random.Range(
-                            0,
-                            LV.Instance.GeneralCardPool.Count
-                        )
-                    ]
-                );
-            }
+                cards.Add(LV.Instance.GeneralCardPool[Random.Range(0, LV.Instance.GeneralCardPool.Count)]);
 
             cards.Shuffle();
-
             for (int j = 0; j < cards.Count; j++)
             {
-                float seconds =
-                    Random.Range(
-                        2f,
-                        pp -
-                        SkyManager.Instance.RainScale * 0.3f
-                    );
+                float maxDelay = Mathf.Max(2f, pp - SkyManager.Instance.RainScale * 0.3f);
+                yield return new WaitForSeconds(Random.Range(2f, maxDelay));
 
-                yield return new WaitForSeconds(seconds);
-
-                if (!LVManager.Instance.BootyIsAppeared)
+                if (!LVManager.Instance.BootyIsAppeared &&
+                    LV.Instance.GeneralCardPool.Count > 0)
                 {
-                    CardType cardType =
-                        LV.Instance.GeneralCardPool[
-                            Random.Range(
-                                0,
-                                LV.Instance.GeneralCardPool.Count
-                            )
-                        ];
-
-                    SpawnSkyCard(
-                        cardType.plantType,
-                        cardType.zombieType
-                    );
+                    CardType cardType = LV.Instance.GeneralCardPool[
+                        Random.Range(0, LV.Instance.GeneralCardPool.Count)];
+                    SpawnSkyCard(cardType.plantType, cardType.zombieType);
                 }
             }
         }
