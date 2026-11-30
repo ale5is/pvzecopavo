@@ -747,71 +747,89 @@ public class CustomYard : MapBase
 	}
 
 	public override void CustomMapEditInit(int vertical, int horizontal, CustomMapSave save)
-	{
-		mapGridNum = new Vector2Int(horizontal, vertical);
-		float num = 7.85f / (float)vertical;
-		float num2 = 14.62f / (float)horizontal;
-		Vector3 vector = base.transform.position + new Vector3(-7.65f + num2 / 2f, 3.15f - num / 2f);
-		for (int i = 0; i < vertical; i++)
-		{
-			for (int j = 0; j < horizontal; j++)
-			{
-				GridList.Add(new Grid(new Vector2Int(j, i), vector + new Vector3(num2 * (float)j, (0f - num) * (float)i, 0f)));
-			}
-		}
-		float y = 2.9f / (float)vertical;
-		float x = 6.2f / (float)horizontal;
-		for (int k = 0; k < GridList.Count; k++)
-		{
-			CustomTile component = Object.Instantiate(GameManager.Instance.GameConf.CustomTile).GetComponent<CustomTile>();
-			component.transform.position = GridList[k].Position;
-			component.transform.SetParent(TilesGroup);
-			component.transform.localScale = new Vector3(x, y);
-			tiles.Add(component);
-			if (GridList[k].Point.x < save.HorizontalNum && GridList[k].Point.y < save.VerticalNum)
-			{
-				int num3 = GridList[k].Point.x + GridList[k].Point.y * save.HorizontalNum;
-				if (save.tileTypes.Count > num3)
-				{
-					component.SetType(save.tileTypes[num3], GridList[k]);
-				}
-				else
-				{
-					component.SetType(TileType.Grass, GridList[k]);
-				}
-			}
-			else
-			{
-				component.SetType(TileType.Grass, GridList[k]);
-			}
-		}
-		if (save.HouseType > 0 && save.HouseType < HouseSprites.Count)
-		{
-			HouseREnder.sprite = HouseSprites[save.HouseType];
-		}
-		else
-		{
-			HouseREnder.sprite = HouseSprites[0];
-		}
-		if (save.FenceType > 0 && save.FenceType < FenceSprites.Count)
-		{
-			FenceREnder.sprite = FenceSprites[save.FenceType];
-			FenceShadowREnder.sprite = FenceShadowSprites[save.FenceType];
-		}
-		else
-		{
-			FenceREnder.sprite = FenceSprites[0];
-			FenceShadowREnder.sprite = FenceShadowSprites[0];
-		}
-		if (save.FenceBackType > 0 && save.FenceBackType < HouseSprites.Count)
-		{
-			FenceBackREnder.sprite = FenceBackSprites[save.FenceBackType];
-		}
-		else
-		{
-			FenceBackREnder.sprite = FenceBackSprites[0];
-		}
-	}
+    {
+        if (save == null || vertical <= 0 || horizontal <= 0 ||
+            GameManager.Instance == null || GameManager.Instance.GameConf == null ||
+            GameManager.Instance.GameConf.CustomTile == null || TilesGroup == null)
+        {
+            Debug.LogError("[CustomYard] Cannot initialize custom map: invalid dimensions, save or tile prefab.");
+            return;
+        }
+
+        if (GridList == null) GridList = new List<Grid>();
+        if (tiles == null) tiles = new List<CustomTile>();
+        GridList.Clear();
+        tiles.Clear();
+        if (save.tileTypes == null) save.tileTypes = new List<TileType>();
+
+        mapGridNum = new Vector2Int(horizontal, vertical);
+        float cellHeight = 7.85f / vertical;
+        float cellWidth = 14.62f / horizontal;
+        Vector3 origin = transform.position +
+            new Vector3(-7.65f + cellWidth / 2f, 3.15f - cellHeight / 2f);
+
+        for (int y = 0; y < vertical; y++)
+        {
+            for (int x = 0; x < horizontal; x++)
+            {
+                GridList.Add(new Grid(
+                    new Vector2Int(x, y),
+                    origin + new Vector3(cellWidth * x, -cellHeight * y, 0f)));
+            }
+        }
+
+        float tileHeight = 2.9f / vertical;
+        float tileWidth = 6.2f / horizontal;
+        for (int i = 0; i < GridList.Count; i++)
+        {
+            GameObject tileObject = Object.Instantiate(GameManager.Instance.GameConf.CustomTile);
+            CustomTile tile = tileObject != null ? tileObject.GetComponent<CustomTile>() : null;
+            if (tile == null)
+            {
+                if (tileObject != null) Object.Destroy(tileObject);
+                Debug.LogError("[CustomYard] CustomTile prefab is missing CustomTile component.");
+                continue;
+            }
+
+            tile.transform.position = GridList[i].Position;
+            tile.transform.SetParent(TilesGroup);
+            tile.transform.localScale = new Vector3(tileWidth, tileHeight);
+            tiles.Add(tile);
+
+            int tileIndex = GridList[i].Point.x + GridList[i].Point.y * save.HorizontalNum;
+            TileType tileType = TileType.Grass;
+            if (save.HorizontalNum > 0 && GridList[i].Point.x < save.HorizontalNum &&
+                GridList[i].Point.y < save.VerticalNum && tileIndex >= 0 &&
+                tileIndex < save.tileTypes.Count)
+                tileType = save.tileTypes[tileIndex];
+
+            tile.SetType(tileType, GridList[i]);
+        }
+
+        if (HouseREnder != null && HouseSprites != null && HouseSprites.Count > 0)
+        {
+            int index = save.HouseType > 0 && save.HouseType < HouseSprites.Count
+                ? save.HouseType : 0;
+            HouseREnder.sprite = HouseSprites[index];
+        }
+
+        if (FenceREnder != null && FenceSprites != null && FenceSprites.Count > 0)
+        {
+            int index = save.FenceType > 0 && save.FenceType < FenceSprites.Count
+                ? save.FenceType : 0;
+            FenceREnder.sprite = FenceSprites[index];
+            if (FenceShadowREnder != null && FenceShadowSprites != null &&
+                FenceShadowSprites.Count > index)
+                FenceShadowREnder.sprite = FenceShadowSprites[index];
+        }
+
+        if (FenceBackREnder != null && FenceBackSprites != null && FenceBackSprites.Count > 0)
+        {
+            int index = save.FenceBackType > 0 && save.FenceBackType < FenceBackSprites.Count
+                ? save.FenceBackType : 0;
+            FenceBackREnder.sprite = FenceBackSprites[index];
+        }
+    }
 
 	public override int ChangeDecoration(int decorType)
 	{
