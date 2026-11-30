@@ -389,7 +389,10 @@ public abstract class PlantBase : MonoBehaviour
 		InitForAll();
 		if (HaveShadow)
 		{
-			Shadow.enabled = true;
+			if (Shadow != null)
+			{
+				Shadow.enabled = true;
+			}
 		}
 		base.transform.position = pos;
 		currGrid = null;
@@ -524,7 +527,10 @@ public abstract class PlantBase : MonoBehaviour
 		}
 		if (HaveShadow)
 		{
-			Shadow.enabled = true;
+			if (Shadow != null)
+			{
+				Shadow.enabled = true;
+			}
 			Shadow.sortingOrder = animatorSorting.sortingOrder / 200 * 200 + FixedInfo.Shadow;
 			Shadow.maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
 			if (Shadow.sortingOrder > animatorSorting.sortingOrder)
@@ -1558,6 +1564,11 @@ public abstract class PlantBase : MonoBehaviour
 
 	private void CreateFlatDead()
 	{
+		if (currGrid == null)
+		{
+			StartCoroutine(WaitDead(1f));
+			return;
+		}
 		if (plantType == PlantType.Squash && GameManager.Instance != null && GameManager.Instance.LocalPlayerSave != null && PlacePlayer == GameManager.Instance.LocalPlayerSave.playerName)
 		{
 			if (AcvmentManager.Instance != null)
