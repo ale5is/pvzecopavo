@@ -302,6 +302,11 @@ public class MapManager : MonoBehaviour
 	}
 public void CreatePortal(int num, int type)
 	{
+		if (mapList.Count == 0 || mapList[0] == null)
+		{
+			Debug.LogWarning("[MapManager] Portal creation skipped because no active map exists.");
+			return;
+		}
 		if (!GameManager.Instance.isClient)
 		{
 			PortalController component = Object.Instantiate(GameManager.Instance.GameConf.PortalController).GetComponent<PortalController>();
@@ -313,6 +318,11 @@ public void CreatePortal(int num, int type)
 
 	public void ClientCreatePortal(PortalSpawn spawn)
 	{
+		if (mapList.Count == 0 || mapList[0] == null)
+		{
+			Debug.LogWarning("[MapManager] Client portal creation skipped because no active map exists.");
+			return;
+		}
 		PortalController component = Object.Instantiate(GameManager.Instance.GameConf.PortalController).GetComponent<PortalController>();
 		component.ClientInit(spawn);
 		component.transform.SetParent(mapList[0].transform);
@@ -362,6 +372,10 @@ public void CreatePortal(int num, int type)
 	{
 		for (int i = 0; i < mapList.Count; i++)
 		{
+			if (mapList[i] == null)
+			{
+				continue;
+			}
 			float num = mapList[i].transform.position.x - mapList[i].MapHalfLengthWidth.x;
 			float num2 = mapList[i].transform.position.y - mapList[i].MapHalfLengthWidth.y;
 			float num3 = mapList[i].transform.position.x + mapList[i].MapHalfLengthWidth.x;
@@ -380,6 +394,10 @@ public void CreatePortal(int num, int type)
 		MapBase result = null;
 		for (int i = 0; i < mapList.Count; i++)
 		{
+			if (mapList[i] == null)
+			{
+				continue;
+			}
 			float num2 = Vector2.Distance(mapList[i].transform.position, pos);
 			if (num2 < num)
 			{
@@ -392,7 +410,12 @@ public void CreatePortal(int num, int type)
 
 	public Grid GetGridPointByMouse()
 	{
-		return GetGridByWorldPos(Camera.main.ScreenToWorldPoint(InputCompat.mousePosition));
+		Camera mainCamera = Camera.main;
+		if (mainCamera == null)
+		{
+			return null;
+		}
+		return GetGridByWorldPos(mainCamera.ScreenToWorldPoint(InputCompat.mousePosition));
 	}
 
 	public Grid GetGridByWorldPos(Vector2 worldPos)
@@ -1093,17 +1116,49 @@ public void CreatePortal(int num, int type)
 
 	public GraveStone GraveStoneUp(Grid grid)
 	{
-		GraveStone graveStone = Object.Instantiate(GameManager.Instance.GameConf.GraveStone.GetComponent<GraveStone>());
+		if (grid == null || GameManager.Instance == null || GameManager.Instance.GameConf == null || GameManager.Instance.GameConf.GraveStone == null)
+		{
+			Debug.LogError("[MapManager] Grave stone prefab or target grid is missing.");
+			return null;
+		}
+		MapBase map = GetCurrMap(grid.Position);
+		GraveStone prefab = GameManager.Instance.GameConf.GraveStone.GetComponent<GraveStone>();
+		if (map == null || prefab == null)
+		{
+			Debug.LogError("[MapManager] Grave stone prefab component or owning map is missing.");
+			return null;
+		}
+		GraveStone graveStone = Object.Instantiate(prefab);
+		if (graveStone == null)
+		{
+			return null;
+		}
 		graveStone.CreateInit(grid);
-		graveStone.transform.SetParent(GetCurrMap(grid.Position).transform);
+		graveStone.transform.SetParent(map.transform);
 		return graveStone;
 	}
 
 	public GameObject CreateCrater(Grid grid)
 	{
+		if (grid == null || GameManager.Instance == null || GameManager.Instance.GameConf == null || GameManager.Instance.GameConf.Crater == null)
+		{
+			Debug.LogError("[MapManager] Crater prefab or target grid is missing.");
+			return null;
+		}
 		GameObject obj = Object.Instantiate(GameManager.Instance.GameConf.Crater);
+		if (obj == null)
+		{
+			return null;
+		}
+		Crater crater = obj.GetComponent<Crater>();
+		if (crater == null)
+		{
+			Debug.LogError("[MapManager] Crater prefab has no Crater component.");
+			Object.Destroy(obj);
+			return null;
+		}
 		obj.transform.position = grid.Position + new Vector2(0f, -0.3f);
-		obj.GetComponent<Crater>().CreateInit(grid.isWaterGrid, grid);
+		crater.CreateInit(grid.isWaterGrid, grid);
 		return obj;
 	}
 
