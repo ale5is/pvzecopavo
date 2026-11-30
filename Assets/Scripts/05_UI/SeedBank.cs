@@ -1779,7 +1779,7 @@ public class SeedBank : MonoBehaviour
     {
         if (plant == null || grid == null || PlantManager.Instance == null ||
             PlayerManager.Instance == null || LV.Instance == null ||
-            GameManager.Instance == null)
+            GameManager.Instance == null || MapManager.Instance == null)
             return;
 
         if (grid == null)
@@ -2253,7 +2253,8 @@ public class SeedBank : MonoBehaviour
         bool ratZombie)
     {
         if (zombie == null || grid == null || ZombieManager.Instance == null ||
-            PlayerManager.Instance == null || LV.Instance == null)
+            PlayerManager.Instance == null || LV.Instance == null ||
+            (LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance == null))
             return;
 
         if (NeedMoon == -1)
