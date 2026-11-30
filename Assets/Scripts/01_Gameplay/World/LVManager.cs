@@ -484,10 +484,39 @@ public class LVManager : MonoBehaviour
             }
 
             if (loadBag.BoolTypes == null ||
-                loadBag.BoolTypes.Count == 0)
+                loadBag.BoolTypes.Count < 4)
             {
                 Debug.LogError(
-                    "LVManager: LoadLVBag.BoolTypes está vacío."
+                    "LVManager: LoadLVBag.BoolTypes debe contener las cuatro opciones de nivel."
+                );
+                yield break;
+            }
+
+            if (loadBag.ZTypesSplit == null || loadBag.ZombieTypes == null)
+            {
+                Debug.LogError(
+                    "LVManager: LoadLVBag no contiene la distribución de zombis."
+                );
+                yield break;
+            }
+
+            int totalZombieEntries = 0;
+            for (int i = 0; i < loadBag.ZTypesSplit.Count; i++)
+            {
+                if (loadBag.ZTypesSplit[i] < 0)
+                {
+                    Debug.LogError(
+                        "LVManager: LoadLVBag contiene una longitud negativa de zombis."
+                    );
+                    yield break;
+                }
+                totalZombieEntries += loadBag.ZTypesSplit[i];
+            }
+
+            if (totalZombieEntries != loadBag.ZombieTypes.Count)
+            {
+                Debug.LogError(
+                    "LVManager: la distribución de zombis no coincide con los datos recibidos."
                 );
                 yield break;
             }
