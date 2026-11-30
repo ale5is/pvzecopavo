@@ -204,3 +204,15 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 
 ### Validation boundary
 - The delimiter scan is not a C# compiler. No Unity import, Roslyn compilation, Editor build, player build, or multiplayer play-mode test has been run. Serialized prefab dependencies and animation events still require validation inside Unity.
+
+## Follow-up audit — plant initialization visuals and dynamic seed-bank cards (2026-11-30)
+
+### Confirmed findings and changes
+- `PlantBase` previously dereferenced pooled water/dirt entry particles, frozen-evolution particles and unfreeze particles without checking configuration or pool results. These now use a checked pooled-effect helper and skip only the missing visual.
+- Hardened the butter overlay clone against a missing `Icetrap` renderer or missing plant-butter sprite source.
+- Hardened plant dizzy visual creation: it now checks the game/config, dizzy prefab and required SortingGroup before enabling the status; missing visuals no longer cause a null-reference exception.
+- `SeedBank.AddCard` was the remaining dynamic CardSlot path that instantiated and immediately dereferenced `PlantCard` without validating the prefab/component. It now validates the config, instantiated object and component, destroys malformed instances, and logs a clear error. Its PvP level check now tolerates an unavailable LV singleton.
+- Re-read `AudioManager.PlayEFAudio` and `PlantManager.GetNewPlant`: both already validate configuration, pool returns and required components, so no changes were needed there.
+
+### Validation
+- Rechecked delimiter balance for `PlantBase.cs`, `SeedBank.cs`, `ZombieOutGround.cs` and `ZombieManager.cs`: all are balanced. This is static source validation, not a Unity or C# build.
