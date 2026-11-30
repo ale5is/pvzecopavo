@@ -62,7 +62,14 @@ public class CharredZombie1 : MonoBehaviour
 	{
 		if (swfClip.currentFrame == swfClip.frameCount - 1)
 		{
-			PoolManager.Instance.PushObj(GameManager.Instance.GameConf.CharredZombie1, base.gameObject);
+			GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CharredZombie1 : null;
+			if (prefab != null)
+				PoolManager.Instance.PushObj(prefab, base.gameObject);
+			else
+			{
+				Debug.LogError("[CharredZombie1] Its configured prefab is unavailable; destroying the finished effect.");
+				Object.Destroy(base.gameObject);
+			}
 		}
 	}
 
