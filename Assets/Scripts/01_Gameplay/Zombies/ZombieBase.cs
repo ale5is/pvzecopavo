@@ -1913,6 +1913,24 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 	}
 
+	private void ReturnToPool()
+	{
+		GameObject prefab = null;
+		if (GameManager.Instance != null && GameManager.Instance.GameConf != null)
+			prefab = Prefab;
+
+		if (prefab != null)
+		{
+			PoolManager.Instance.PushObj(prefab, base.gameObject);
+			return;
+		}
+
+		Debug.LogError("[ZombieBase] Cannot return dead zombie '" + base.gameObject.name +
+		               "' to its pool because its configured prefab is unavailable. Destroying the instance.");
+		base.gameObject.SetActive(false);
+		Object.Destroy(base.gameObject);
+	}
+
 	private void Dead(bool canDropItem = true, float delay = 1f)
 	{
 		CreatePanel.Instance.ZombieDeadEvent(this);
@@ -1927,7 +1945,7 @@ public abstract class ZombieBase : MonoBehaviour
 		ZombieManager.Instance.RemoveZombie(this);
 		if (delay == 0f)
 		{
-			PoolManager.Instance.PushObj(Prefab, base.gameObject);
+			ReturnToPool();
 		}
 		else
 		{
@@ -1945,7 +1963,7 @@ public abstract class ZombieBase : MonoBehaviour
 			currAlpha -= 8f * Time.deltaTime;
 			SetAlpha(currAlpha);
 		}
-		PoolManager.Instance.PushObj(Prefab, base.gameObject);
+		ReturnToPool();
 	}
 
 	protected IEnumerator BrightnessEffect(float targetBright, UnityAction fun)
