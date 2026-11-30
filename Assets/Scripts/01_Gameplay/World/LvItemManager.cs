@@ -245,6 +245,8 @@ public class LvItemManager : MonoBehaviour
 
 	public void DropCoin(Vector2 pos, bool AlwaysDrop = false, bool notDiamond = false)
 	{
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null)
+			return;
 		if (LV.Instance != null && LV.Instance.CurrLVType == LVType.PvP)
 		{
 			return;
@@ -278,17 +280,20 @@ public class LvItemManager : MonoBehaviour
 
 	public void SummonDiamond(Vector2 pos)
 	{
-		InstantiateItem(GameManager.Instance.GameConf.Diamond, pos);
+		if (GameManager.Instance != null && GameManager.Instance.GameConf != null)
+			InstantiateItem(GameManager.Instance.GameConf.Diamond, pos);
 	}
 
 	public void SummonSilverCoin(Vector2 pos)
 	{
-		InstantiateItem(GameManager.Instance.GameConf.Silvercoin, pos);
+		if (GameManager.Instance != null && GameManager.Instance.GameConf != null)
+			InstantiateItem(GameManager.Instance.GameConf.Silvercoin, pos);
 	}
 
 	public void SummonGoldCoin(Vector2 pos)
 	{
-		InstantiateItem(GameManager.Instance.GameConf.Goldcoin, pos);
+		if (GameManager.Instance != null && GameManager.Instance.GameConf != null)
+			InstantiateItem(GameManager.Instance.GameConf.Goldcoin, pos);
 	}
 
 	private void InstantiateItem(GameObject prefab, Vector2 pos)
