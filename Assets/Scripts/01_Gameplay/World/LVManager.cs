@@ -1170,33 +1170,28 @@ public class LVManager : MonoBehaviour
     public void QuitBattleGame(
         bool StartScenceAnim = true)
     {
-        if (GameManager.Instance.isServer)
+        if (GameManager.Instance != null && GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null)
         {
             OnlineNetworkServer.Instance.LoadLv(
-                new LoadLVBag
-                {
-                    LoadType = 2
-                }
+                new LoadLVBag { LoadType = 2 }
             );
         }
 
         ResetScence();
 
-        LevelSelector.Instance.LoadLastLv();
-        PvPSelector.Instance.ResetPvPInfo();
-        CreatePanel.Instance.LvRest();
-
-        AudioManager.Instance.PlayBgAudio(
-            BgmType.Nor
-        );
-
-        CameraControl.Instance.SetPosition(
-            Vector2.down * 30f
-        );
-
-        StartSceneManager.Instance.LoadStartScence(
-            StartScenceAnim
-        );
+        if (LevelSelector.Instance != null)
+            LevelSelector.Instance.LoadLastLv();
+        if (PvPSelector.Instance != null)
+            PvPSelector.Instance.ResetPvPInfo();
+        if (CreatePanel.Instance != null)
+            CreatePanel.Instance.LvRest();
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayBgAudio(BgmType.Nor);
+        if (CameraControl.Instance != null)
+            CameraControl.Instance.SetPosition(Vector2.down * 30f);
+        if (StartSceneManager.Instance != null)
+            StartSceneManager.Instance.LoadStartScence(StartScenceAnim);
     }
 
     public void ReStartGame()
@@ -1208,18 +1203,17 @@ public class LVManager : MonoBehaviour
             );
         }
 
-        if (GameManager.Instance.isServer)
+        if (GameManager.Instance != null && GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null)
         {
             OnlineNetworkServer.Instance.LoadLv(
-                new LoadLVBag
-                {
-                    LoadType = 1
-                }
+                new LoadLVBag { LoadType = 1 }
             );
         }
 
         ResetScence();
-        LevelSelector.Instance.StartCurrGame();
+        if (LevelSelector.Instance != null)
+            LevelSelector.Instance.StartCurrGame();
     }
 
     private void StopLevelCoroutines()
@@ -1276,31 +1270,41 @@ public class LVManager : MonoBehaviour
         levelStarting = false;
         startLvSucceeded = false;
 
-        GobalLight.Instance.gobalLight.intensity = 1f;
+        if (GobalLight.Instance != null && GobalLight.Instance.gobalLight != null)
+            GobalLight.Instance.gobalLight.intensity = 1f;
 
-        AudioManager.Instance.ChangeMapReset();
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.ChangeMapReset();
+        if (SeedBank.Instance != null)
+            SeedBank.Instance.isCanClick = true;
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.StopLVStartEF();
+            if (UIManager.Instance.OverPanel != null)
+                UIManager.Instance.OverPanel.gameObject.SetActive(false);
+            if (UIManager.Instance.LogPanel != null)
+                UIManager.Instance.LogPanel.Close();
+            if (UIManager.Instance.BattleUI != null)
+                UIManager.Instance.BattleUI.SetActive(false);
+            if (UIManager.Instance.LastStandBtn != null)
+                UIManager.Instance.LastStandBtn.gameObject.SetActive(false);
+        }
 
-        SeedBank.Instance.isCanClick = true;
-
-        UIManager.Instance.StopLVStartEF();
-
-        UIManager.Instance.OverPanel.gameObject.SetActive(false);
-
-        PlantManager.Instance.LvReset();
-        ZombieManager.Instance.LvReset();
-        SkyManager.Instance.ResetAll();
-        MapManager.Instance.ResetScence();
+        if (PlantManager.Instance != null)
+            PlantManager.Instance.LvReset();
+        if (ZombieManager.Instance != null)
+            ZombieManager.Instance.LvReset();
+        if (SkyManager.Instance != null)
+            SkyManager.Instance.ResetAll();
+        if (MapManager.Instance != null)
+            MapManager.Instance.ResetScence();
 
         PoolManager.Instance.ClearPool();
 
-        UIManager.Instance.LogPanel.Close();
-
-        UIManager.Instance.BattleUI?.SetActive(false);
-
-        Timetable.Instance.LvReset();
-        EffectPanel.Instance.LvReset();
-
-        UIManager.Instance.LastStandBtn.gameObject.SetActive(false);
+        if (Timetable.Instance != null)
+            Timetable.Instance.LvReset();
+        if (EffectPanel.Instance != null)
+            EffectPanel.Instance.LvReset();
 
         for (
             int i = transform.childCount - 1;
@@ -1317,8 +1321,10 @@ public class LVManager : MonoBehaviour
 
         GameManager.Instance.SaveSAInfo();
 
-        LvItemManager.Instance.LvReset();
-        BigTitle.Instance.LvReset();
+        if (LvItemManager.Instance != null)
+            LvItemManager.Instance.LvReset();
+        if (BigTitle.Instance != null)
+            BigTitle.Instance.LvReset();
     }
 
     private void ResetLv()
@@ -1332,27 +1338,36 @@ public class LVManager : MonoBehaviour
         LvStartAction = null;
         CurrLVState = LVState.Start;
 
-        PlayerManager.Instance.ClearMoney();
-        CobCannonTarget.Instance.StopAim();
-        Shovel.Instance.CancelShovel();
+        if (PlayerManager.Instance != null)
+            PlayerManager.Instance.ClearMoney();
+        if (CobCannonTarget.Instance != null)
+            CobCannonTarget.Instance.StopAim();
+        if (Shovel.Instance != null)
+            Shovel.Instance.CancelShovel();
 
-        SeedBank.Instance.ClearCardSlot();
-        SeedBank.Instance.StartMoveBack(false);
+        if (SeedBank.Instance != null)
+        {
+            SeedBank.Instance.ClearCardSlot();
+            SeedBank.Instance.StartMoveBack(false);
+        }
 
         SetChoosers(
             false,
             false
         );
 
-        NextWaveBtn.Instance.CloseBtn();
-        SkipRestBtn.Instance.CloseBtn();
-
-        AcvmentManager.Instance.LVResetThis();
-
-        UIManager.Instance.SetPanel.LvReset();
-
-        SkyManager.Instance.StopTime();
-        PlayerManager.Instance.LvReset();
+        if (NextWaveBtn.Instance != null)
+            NextWaveBtn.Instance.CloseBtn();
+        if (SkipRestBtn.Instance != null)
+            SkipRestBtn.Instance.CloseBtn();
+        if (AcvmentManager.Instance != null)
+            AcvmentManager.Instance.LVResetThis();
+        if (UIManager.Instance != null && UIManager.Instance.SetPanel != null)
+            UIManager.Instance.SetPanel.LvReset();
+        if (SkyManager.Instance != null)
+            SkyManager.Instance.StopTime();
+        if (PlayerManager.Instance != null)
+            PlayerManager.Instance.LvReset();
     }
 
     private void SetChoosers(
