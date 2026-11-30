@@ -76,6 +76,9 @@ public class AudioManager : MonoBehaviour
 
     private AudioClip GetMusic(BgmType type)
     {
+        if (GameManager.Instance == null || GameManager.Instance.AudioConf == null)
+            return null;
+
         AudioClip result = null;
 
         switch (type)
@@ -170,6 +173,10 @@ public class AudioManager : MonoBehaviour
 
     public void SetRainVolume(bool isStart, bool needFade)
     {
+        if (SkyManager.Instance == null || GameManager.Instance == null ||
+            GameManager.Instance.AudioConf == null)
+            return;
+
         AudioClip newClip =
             SkyManager.Instance.RainScale <= 4
                 ? GameManager.Instance.AudioConf.Rain1
@@ -186,6 +193,10 @@ public class AudioManager : MonoBehaviour
 
     public void SetHailVolume(bool isStart, bool needFade)
     {
+        if (SkyManager.Instance == null || GameManager.Instance == null ||
+            GameManager.Instance.AudioConf == null)
+            return;
+
         AudioClip newClip =
             SkyManager.Instance.HailScale > 6
                 ? GameManager.Instance.AudioConf.BigHail
@@ -205,6 +216,8 @@ public class AudioManager : MonoBehaviour
     {
         if (currWeatherAudio == null)
             currWeatherAudio = weatherAudio;
+        if (currWeatherAudio == null)
+            return;
 
         if (WeatherCoroutine != null)
             StopCoroutine(WeatherCoroutine);
@@ -278,6 +291,9 @@ public class AudioManager : MonoBehaviour
     {
         if (currWindAudio == null)
             currWindAudio = windAudio;
+        if (currWindAudio == null || SkyManager.Instance == null ||
+            GameManager.Instance == null || GameManager.Instance.AudioConf == null)
+            return;
 
         if (WindCoroutine != null)
             StopCoroutine(WindCoroutine);
@@ -312,11 +328,16 @@ public class AudioManager : MonoBehaviour
                 return;
             }
 
-            windAudio.volume = 0f;
-            windAudio.enabled = false;
-
-            windAudio2.volume = 0f;
-            windAudio2.enabled = false;
+            if (windAudio != null)
+            {
+                windAudio.volume = 0f;
+                windAudio.enabled = false;
+            }
+            if (windAudio2 != null)
+            {
+                windAudio2.volume = 0f;
+                windAudio2.enabled = false;
+            }
         }
         else if (
             currWindAudio.enabled &&
@@ -330,6 +351,9 @@ public class AudioManager : MonoBehaviour
                 currWindAudio == windAudio
                     ? windAudio2
                     : windAudio;
+
+            if (nextAudio == null)
+                return;
 
             nextAudio.clip = audioClip;
 
@@ -354,6 +378,8 @@ public class AudioManager : MonoBehaviour
         AudioSource oldAudio,
         AudioSource nextAudio)
     {
+        if (oldAudio == null || nextAudio == null)
+            yield break;
         float fadeDuration = 2f;
         float timer = 0f;
 
@@ -416,6 +442,8 @@ public class AudioManager : MonoBehaviour
         bool isStart,
         AudioSource currSource)
     {
+        if (currSource == null)
+            yield break;
         if (isStart)
         {
             currSource.enabled = true;
@@ -445,6 +473,9 @@ public class AudioManager : MonoBehaviour
         List<AudioClip> clips,
         Vector2 pos)
     {
+        if (clips == null || clips.Count == 0)
+            return;
+
         List<UnityAction> list =
             new List<UnityAction>();
 
@@ -466,7 +497,12 @@ public class AudioManager : MonoBehaviour
         Vector2 Pos,
         bool isAll = false)
     {
-        if (clip == null)
+        if (clip == null || PoolManager.Instance == null ||
+            GameManager.Instance == null || GameManager.Instance.AudioConf == null ||
+            GameManager.Instance.AudioConf.EFAudio == null)
+            return null;
+
+        if (!isAll && (MapManager.Instance == null || CameraControl.Instance == null))
             return null;
 
         bool flag = false;
@@ -492,14 +528,13 @@ public class AudioManager : MonoBehaviour
 
         if (isAll)
         {
-            eFAudio =
-                PoolManager.Instance
-                    .GetObj(
-                        GameManager.Instance
-                            .AudioConf
-                            .EFAudio
-                    )
-                    .GetComponent<EFAudio>();
+            GameObject effectObject = PoolManager.Instance.GetObj(GameManager.Instance.AudioConf.EFAudio);
+            eFAudio = effectObject != null ? effectObject.GetComponent<EFAudio>() : null;
+            if (eFAudio == null)
+            {
+                if (effectObject != null) Object.Destroy(effectObject);
+                return null;
+            }
 
             eFAudio.Init(
                 clip,
@@ -549,7 +584,7 @@ public class AudioManager : MonoBehaviour
         EFAudio eFAudio,
         string name)
     {
-        if (CurrEFAudios.Contains(eFAudio))
+        if (eFAudio != null && CurrEFAudios.Contains(eFAudio))
             CurrEFAudios.Remove(eFAudio);
 
         if (EfAudioNum.ContainsKey(name))
@@ -563,6 +598,7 @@ public class AudioManager : MonoBehaviour
 
     public void ChangeMapReset()
     {
+        if (CurrEFAudios == null) return;
         for (int i = 0; i < CurrEFAudios.Count; i++)
         {
             if (CurrEFAudios[i] != null)
@@ -572,7 +608,8 @@ public class AudioManager : MonoBehaviour
 
     public void PlayBgAudio(BgmType type)
     {
-        if (audioSource == null)
+        if (audioSource == null || GameManager.Instance == null ||
+            GameManager.Instance.AudioConf == null)
             return;
 
         AudioClip music = GetMusic(type);
