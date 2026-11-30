@@ -1167,14 +1167,19 @@ public class GameManager : MonoBehaviour
         string path =
             GetCustomContentPath("maps");
 
-        if (!Directory.Exists(path))
-            Directory.CreateDirectory(path);
+        string[] files;
+        try
+        {
+            if (!Directory.Exists(path))
+                Directory.CreateDirectory(path);
 
-        string[] files =
-            Directory.GetFiles(
-                path,
-                "*.config"
-            );
+            files = Directory.GetFiles(path, "*.config");
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError("[GameManager] Could not enumerate custom maps in '" + path + "': " + exception.Message);
+            return list;
+        }
 
         foreach (string file in files)
         {
@@ -1260,14 +1265,10 @@ public class GameManager : MonoBehaviour
 
         map.MapName = name;
 
-        File.WriteAllText(
-            Path.Combine(
-                path,
-                name + ".config"
-            ),
-            Encrypt(
-                JsonUtility.ToJson(map)
-            )
+        TryWriteSaveFile(
+            Path.Combine(path, name + ".config"),
+            Encrypt(JsonUtility.ToJson(map)),
+            "Default custom map"
         );
     }
 
@@ -1284,14 +1285,19 @@ public class GameManager : MonoBehaviour
         string path =
             GetCustomContentPath("levels");
 
-        if (!Directory.Exists(path))
-            Directory.CreateDirectory(path);
+        string[] files;
+        try
+        {
+            if (!Directory.Exists(path))
+                Directory.CreateDirectory(path);
 
-        string[] files =
-            Directory.GetFiles(
-                path,
-                "*.config"
-            );
+            files = Directory.GetFiles(path, "*.config");
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError("[GameManager] Could not enumerate custom levels in '" + path + "': " + exception.Message);
+            return list;
+        }
 
         foreach (string file in files)
         {
@@ -1377,14 +1383,10 @@ public class GameManager : MonoBehaviour
 
         level.LvName = name;
 
-        File.WriteAllText(
-            Path.Combine(
-                path,
-                name + ".config"
-            ),
-            Encrypt(
-                JsonUtility.ToJson(level)
-            )
+        TryWriteSaveFile(
+            Path.Combine(path, name + ".config"),
+            Encrypt(JsonUtility.ToJson(level)),
+            "Default custom level"
         );
     }
 }
