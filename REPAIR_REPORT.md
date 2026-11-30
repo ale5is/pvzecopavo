@@ -26,6 +26,20 @@ Working branch: `repair/full-project-audit`
 - Enable the declared mask and normal texture contributions in `LitBaseShader`; the prior interpolation factors were both hard-coded to zero. The default white mask and neutral bump texture remain neutral.
 - Restore the six FlashTools shader implementations from the upstream MIT-licensed project and add the shared `SwfBaseCG.cginc` include. Existing shader asset metadata was kept so current material references continue to point to the same shader GUIDs.
 - Add third-party attribution and the MIT notice for the restored FlashTools shader source.
+- Make custom map and custom level storage use `Application.persistentDataPath` on mobile while preserving the previous project-relative PC storage location.
+- Fix level-save lookup so `GetLvSave(LVid)` selects the correct save collection from the requested ID rather than the currently active level; skip null save entries and handle empty series data.
+- Make custom-map loading skip corrupt files and initialize missing tile/map-type collections.
+- Fix custom-map editor save accumulation: clear the saved tile list before serializing the current grid, preserve grid order, and write files through a directory-safe path.
+- Validate custom-map dimensions, tile prefabs, sprite arrays, neighbor references, decoration assets, and editor UI actions; prevent invalid dimensions or missing components from crashing map editing.
+- Harden `PoolManager` against null prefabs, destroyed pooled objects, missing pool buckets, and invalid objects returned to the pool.
+- Harden plant creation and cleanup, including required subtype components, missing plant prefabs, level-start plant data, and null plant entries.
+- Validate all 83 zombie-type prefab/component mappings before pooled spawn; guard random-line and bungee/ground spawn paths, avoid null zombie registry entries, and fix mass-damage loops to iterate their snapshot instead of a live list that can shrink during damage.
+- Validate multiplayer level payloads before applying them: four required level flags, non-negative zombie split counts, and exact agreement between split totals and the received zombie list.
+- Reject malformed client/server message payloads at the dispatcher boundary; validate plant/zombie spawn placement and avoid leaving failed spawn objects active.
+- Harden SeedBank card creation, network card-spawn handling, random sky-card placement, card-slot prefab validation, and plant/zombie placement checks before charging resources.
+- Harden player resource accounting and PvP synchronization when UI, team, or network services are missing; guard money and coin cleanup.
+- Harden vase, I-Zombie, coin, melt, hail, and other level-item creation and cleanup.
+- Harden sun collection, pooled sun creation, effect-audio playback, weather/wind audio transitions, and effect cleanup when objects or scene services are missing.
 
 ## Project inventory and spot checks
 
@@ -41,6 +55,6 @@ Project settings identify Unity 2022.3.62f3 and URP 14.0.12.
 
 ## Validation status
 
-The changed C# files were re-fetched from the branch and checked for balanced braces and expected guard changes, including `Grid`, `MapManager`, and `SceneInputCompat`. The six restored shader files were re-fetched and confirmed not to contain the generated placeholder exporter; the shared include and metadata are present. These checks are not a substitute for Unity compilation.
+The changed C# files were re-fetched from the branch and checked for balanced braces and expected guard changes across the world, plant/zombie, item, UI, audio, save, and multiplayer systems. The custom-map save path and tile-list serialization were checked against the model fields. These checks do not establish that every method or asset reference is valid at runtime. The six restored shader files were re-fetched and confirmed not to contain the generated placeholder exporter; the shared include and metadata are present. These checks are not a substitute for Unity compilation.
 
 Do not merge until the project is opened in Unity 2022.3.62f3, all shader compilation errors are reviewed, and representative scenes/gameplay are tested under the project's URP quality profiles.
