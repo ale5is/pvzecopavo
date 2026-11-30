@@ -1792,6 +1792,7 @@ public class SkyManager : MonoBehaviour
             spawn.OnlineId;
 
         if (sunList == null) sunList = new List<Sun>();
+        if (sunList == null) sunList = new List<Sun>();
         sunList.Add(component);
     }
 
@@ -1871,6 +1872,7 @@ public class SkyManager : MonoBehaviour
             Debug.LogError(
                 "SkyManager: el prefab GameConf.Sun no tiene componente Sun."
             );
+            Object.Destroy(sunObject);
             return;
         }
 
@@ -1884,6 +1886,7 @@ public class SkyManager : MonoBehaviour
             type
         );
 
+        if (sunList == null) sunList = new List<Sun>();
         sunList.Add(component);
 
         if (gameManager.isServer)
@@ -1989,6 +1992,7 @@ public class SkyManager : MonoBehaviour
             Debug.LogError(
                 "SkyManager: el prefab GameConf.Sun no tiene componente Sun."
             );
+            Object.Destroy(sunObject);
             return;
         }
 
@@ -2003,6 +2007,7 @@ public class SkyManager : MonoBehaviour
             Player
         );
 
+        if (sunList == null) sunList = new List<Sun>();
         sunList.Add(component);
 
         if (gameManager.isServer)
