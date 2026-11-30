@@ -397,7 +397,7 @@ public class SeedBank : MonoBehaviour
 
     public void ClientSpawnCard(CardSpawn cardSpawn)
     {
-        if (cardSpawn == null) return;
+        if (cardSpawn == null || cardSpawn.cardType == null) return;
 
         PlantCard card = null;
         if (cardSpawn.spawnType == SpawnCardType.Drop)
@@ -2272,7 +2272,10 @@ public class SeedBank : MonoBehaviour
                 zombie,
                 grid.Position,
                 grid.Point.y))
+        {
+            Object.Destroy(zombie.gameObject);
             return;
+        }
 
         if (LV.Instance.CurrLVType == LVType.PvP)
         {
