@@ -42,7 +42,7 @@ public sealed class SceneInputCompat : MonoBehaviour
         if (camera == null)
         {
             ClearHover();
-            if (up)
+            if (up || (isTouch && !down && !held))
                 ReleasePressedObject();
             return;
         }
@@ -51,7 +51,7 @@ public sealed class SceneInputCompat : MonoBehaviour
         if (isTouch && !down && !held && !up)
         {
             ClearHover();
-            pressedObject = null;
+            ReleasePressedObject();
             return;
         }
 
