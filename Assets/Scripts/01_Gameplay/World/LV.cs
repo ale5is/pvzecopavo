@@ -300,9 +300,10 @@ public class LV : MonoBehaviour
 		int totalZombieEntries = 0;
 		for (int i = 0; i < loadBag.ZTypesSplit.Count; i++)
 		{
-			if (loadBag.ZTypesSplit[i] < 0)
+			if (loadBag.ZTypesSplit[i] < 0 ||
+			    loadBag.ZTypesSplit[i] > loadBag.ZombieTypes.Count - totalZombieEntries)
 			{
-				Debug.LogError("[LV] LoadLVBag contains a negative zombie-list length.");
+				Debug.LogError("[LV] LoadLVBag contains an invalid zombie-list length.");
 				return;
 			}
 			totalZombieEntries += loadBag.ZTypesSplit[i];
@@ -361,6 +362,7 @@ public class LV : MonoBehaviour
 		if (BigWaveNum == null) BigWaveNum = new List<int>();
 		if (ZombieTypes == null) ZombieTypes = new List<List<ZombieType>>();
 		if (TimeAction == null) TimeAction = new Dictionary<int, UnityAction>();
+		if (GeneralCardPool == null) GeneralCardPool = new List<CardType>();
 		if (LoadWeathers == null) LoadWeathers = new List<FutureWeather>();
 		if (WaterZombie == null) WaterZombie = new List<ZombieType>();
 		if (StartPlants == null) StartPlants = new List<List<List<PlantType>>>();
@@ -413,6 +415,7 @@ public class LV : MonoBehaviour
 		ZombieVaseNum = 0;
 		VaseBreakerVase.Clear();
 		FixedCard.Clear();
+		GeneralCardPool.Clear();
 		GraveZombie = new List<ZombieType>
 		{
 			ZombieType.NormalZombie,
@@ -445,17 +448,19 @@ public class LV : MonoBehaviour
 
 	public Sprite GetLvSprite()
 	{
-		Sprite result = NormalSprite.Instance.YardDay;
+		if (NormalSprite.Instance == null)
+			return null;
+
+		bool isDay = SkyManager.Instance == null || SkyManager.Instance.GetIsDay(StartTime);
 		switch (CurrLvId / 10000)
 		{
 		case 1:
-			result = ((!SkyManager.Instance.GetIsDay(StartTime)) ? NormalSprite.Instance.YardNight : NormalSprite.Instance.YardDay);
-			break;
+			return isDay ? NormalSprite.Instance.YardDay : NormalSprite.Instance.YardNight;
 		case 2:
-			result = ((!SkyManager.Instance.GetIsDay(StartTime)) ? NormalSprite.Instance.SwampNight : NormalSprite.Instance.SwampDay);
-			break;
+			return isDay ? NormalSprite.Instance.SwampDay : NormalSprite.Instance.SwampNight;
+		default:
+			return NormalSprite.Instance.YardDay;
 		}
-		return result;
 	}
 
 	public void SpSeedBankMove()
