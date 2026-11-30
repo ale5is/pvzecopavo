@@ -334,7 +334,7 @@ public class ZombieManager : MonoBehaviour
 				Azombie.OutInWaterEvent();
 				if (Azombie.WhiteWater != null) Azombie.WhiteWater.gameObject.SetActive(false);
 			}
-			component.CreateInit(grid, Azombie, () =>
+			if (!component.CreateInit(grid, Azombie, () =>
 			{
 				Azombie.SpawnPos = new Vector3(pos.x, grid.Position.y);
 				Azombie.Init(grid.Point.y, CurrOrderNum, new Vector3(pos.x, grid.Position.y), IsFirst: false);
@@ -359,7 +359,12 @@ public class ZombieManager : MonoBehaviour
 				{
 					Azombie.PurpleZombie();
 				}
-			}, needArm);
+			}, needArm))
+			{
+				RemoveZombie(Azombie);
+				UnityEngine.Object.Destroy(Azombie.gameObject);
+				return null;
+			}
 			component.transform.SetParent(base.transform);
 			int[] array = new int[4] { 1, 0, 0, 0 };
 			if (needArm)
