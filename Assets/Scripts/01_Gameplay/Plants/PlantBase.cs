@@ -527,14 +527,12 @@ public abstract class PlantBase : MonoBehaviour
 			}
 			if (PlaceEff)
 			{
-				if (grid.isNoIceWater)
-				{
-					PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SmallWaterParticle).transform.position = grid.Position + new Vector2(0f, -0.3f);
-				}
-				else
-				{
-					PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SmallDirtParticle).transform.position = grid.Position + new Vector2(0f, -0.3f);
-				}
+				GameObject particlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null
+					? (grid.isNoIceWater ? GameManager.Instance.GameConf.SmallWaterParticle : GameManager.Instance.GameConf.SmallDirtParticle)
+					: null;
+				GameObject particle = GetPooledPlantEffect(particlePrefab, grid.isNoIceWater ? "plant water-entry particle" : "plant dirt-entry particle");
+				if (particle != null)
+					particle.transform.position = grid.Position + new Vector2(0f, -0.3f);
 			}
 		}
 		else
@@ -924,8 +922,12 @@ public abstract class PlantBase : MonoBehaviour
 			}
 			else if (syn.SynCode[1] == 6)
 			{
-				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Frozen, base.transform.position);
-				PoolManager.Instance.GetObj(GameManager.Instance.GameConf.FrozenEvolutionParticle).transform.position = base.transform.position + new Vector3(0f, 0.1f);
+				if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Frozen, base.transform.position);
+				GameObject frozenPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.FrozenEvolutionParticle : null;
+				GameObject frozenEffect = GetPooledPlantEffect(frozenPrefab, "plant frozen-evolution particle");
+				if (frozenEffect != null)
+					frozenEffect.transform.position = base.transform.position + new Vector3(0f, 0.1f);
 			}
 			else if (syn.SynCode[1] == 7)
 			{
@@ -1129,9 +1131,14 @@ public abstract class PlantBase : MonoBehaviour
 					synItem.SynCode[1] = 6;
 					OnlineNetworkServer.Instance.SendSynBag(synItem);
 				}
-				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Frozen, base.transform.position);
-				PoolManager.Instance.GetObj(GameManager.Instance.GameConf.FrozenEvolutionParticle).transform.position = base.transform.position + new Vector3(0f, 0.1f);
-				SeedBank.Instance.ReplacePlant(this, FrozenEvolution);
+				if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Frozen, base.transform.position);
+				GameObject frozenPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.FrozenEvolutionParticle : null;
+				GameObject frozenEffect = GetPooledPlantEffect(frozenPrefab, "plant frozen-evolution particle");
+				if (frozenEffect != null)
+					frozenEffect.transform.position = base.transform.position + new Vector3(0f, 0.1f);
+				if (SeedBank.Instance != null)
+					SeedBank.Instance.ReplacePlant(this, FrozenEvolution);
 			}
 			if (GameManager.Instance.isServer)
 			{
@@ -1224,7 +1231,10 @@ public abstract class PlantBase : MonoBehaviour
 			icetrapCoroutine = StartCoroutine(DoFuncWait(() =>
 			{
 				UnIce();
-				PoolManager.Instance.GetObj(GameManager.Instance.GameConf.UnIceParticle).transform.position = base.transform.position;
+				GameObject unfreezePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.UnIceParticle : null;
+				GameObject unfreezeEffect = GetPooledPlantEffect(unfreezePrefab, "plant unfreeze particle");
+				if (unfreezeEffect != null)
+					unfreezeEffect.transform.position = base.transform.position;
 			}, time));
 		}
 	}
@@ -1285,12 +1295,21 @@ public abstract class PlantBase : MonoBehaviour
 				StopCoroutine(butterCoroutine);
 			}
 			butterCoroutine = StartCoroutine(DoFuncWait(UnButter, 4f));
-			if (butter == null)
+			if (butter == null && Icetrap != null && NormalSprite.Instance != null)
 			{
-				butter = Object.Instantiate(Icetrap.gameObject).GetComponent<SpriteRenderer>();
-				butter.sprite = NormalSprite.Instance.PlantButter;
-				butter.transform.SetParent(base.transform);
-				butter.transform.position = Icetrap.transform.position + new Vector3(0f, -0.14f);
+				GameObject butterObject = Object.Instantiate(Icetrap.gameObject);
+				butter = butterObject != null ? butterObject.GetComponent<SpriteRenderer>() : null;
+				if (butter != null)
+				{
+					butter.sprite = NormalSprite.Instance.PlantButter;
+					butter.transform.SetParent(base.transform);
+					butter.transform.position = Icetrap.transform.position + new Vector3(0f, -0.14f);
+				}
+				else if (butterObject != null)
+				{
+					Object.Destroy(butterObject);
+					Debug.LogError("[PlantBase] Icetrap visual is missing SpriteRenderer for butter overlay.");
+				}
 			}
 			if (butter != null)
 			{
@@ -1327,10 +1346,8 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void Dizzy(int dizzyTime, bool isSyn = false)
 	{
-		if (!isSyn && GameManager.Instance.isClient)
-		{
+		if (GameManager.Instance == null || (!isSyn && GameManager.Instance.isClient))
 			return;
-		}
 		if (ProtectPlant != null)
 		{
 			ProtectPlant.Dizzy(dizzyTime, isSyn);
@@ -1341,18 +1358,35 @@ public abstract class PlantBase : MonoBehaviour
 		}
 		else if (canDizzy)
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.dizzy, base.transform.position);
+			if (AudioManager.Instance != null && GameManager.Instance.AudioConf != null)
+				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.dizzy, base.transform.position);
+			if (DizzyObject == null)
+			{
+				GameObject dizzyPrefab = GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Dizzy : null;
+				if (dizzyPrefab == null)
+				{
+					Debug.LogWarning("[PlantBase] Dizzy effect prefab is not configured; skipping dizzy status.");
+					return;
+				}
+				DizzyObject = Object.Instantiate(dizzyPrefab);
+				if (DizzyObject == null)
+					return;
+				DizzyObject.transform.SetParent(base.transform);
+			}
+			SortingGroup dizzySorting = DizzyObject.GetComponent<SortingGroup>();
+			if (dizzySorting == null)
+			{
+				Debug.LogError("[PlantBase] Dizzy effect prefab is missing SortingGroup.");
+				Object.Destroy(DizzyObject);
+				DizzyObject = null;
+				return;
+			}
 			isDizzy = true;
 			this.dizzyTime += dizzyTime;
 			ResetAnimationSpeed();
-			if (DizzyObject == null)
-			{
-				DizzyObject = Object.Instantiate(GameManager.Instance.GameConf.Dizzy);
-				DizzyObject.transform.SetParent(base.transform);
-			}
 			DizzyObject.SetActive(value: true);
 			DizzyObject.transform.position = base.transform.position + new Vector3(0f, 0.4f);
-			DizzyObject.GetComponent<SortingGroup>().sortingOrder = SortingOrder + 1;
+			dizzySorting.sortingOrder = SortingOrder + 1;
 			if (dizzyCoroutine != null)
 			{
 				StopCoroutine(dizzyCoroutine);
@@ -1695,6 +1729,19 @@ public abstract class PlantBase : MonoBehaviour
 				isClosingEye = false;
 			}
 		}
+	}
+
+	private GameObject GetPooledPlantEffect(GameObject prefab, string effectName)
+	{
+		if (prefab == null)
+		{
+			Debug.LogWarning("[PlantBase] Cannot spawn " + effectName + ": prefab is not configured.");
+			return null;
+		}
+		GameObject effect = PoolManager.Instance.GetObj(prefab);
+		if (effect == null)
+			Debug.LogWarning("[PlantBase] Pool could not provide " + effectName + ".");
+		return effect;
 	}
 
 	public void GoAwake(bool synClient = false)
