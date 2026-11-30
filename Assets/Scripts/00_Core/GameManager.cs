@@ -1064,19 +1064,17 @@ public class GameManager : MonoBehaviour
                 File.ReadAllText(file),
                 out var setting))
             {
+                if (setting == null)
+                    return;
+
                 if (UIManager.Instance != null &&
                     UIManager.Instance.SetPanel != null)
                 {
-                    UIManager.Instance.SetPanel.SaveInit(
-                        setting
-                    );
+                    UIManager.Instance.SetPanel.SaveInit(setting);
                 }
 
-                lastSavePath =
-                    setting.lastLoadSavePath;
-
-                Screen.fullScreen =
-                    setting.isFullScreen;
+                lastSavePath = setting.lastLoadSavePath;
+                Screen.fullScreen = setting.isFullScreen;
             }
         }
         catch
@@ -1086,50 +1084,36 @@ public class GameManager : MonoBehaviour
 
     public void SaveSetting()
     {
+        if (string.IsNullOrEmpty(SavePath))
+            return;
+
         if (!Directory.Exists(SavePath))
-        {
             Directory.CreateDirectory(SavePath);
-        }
 
-        SettingSave setting =
-            new SettingSave
-            {
-                bgmVolume =
-                    AudioManager.Instance.BgmVolume,
+        var setPanel = UIManager.Instance != null
+            ? UIManager.Instance.SetPanel
+            : null;
 
-                soundVolume =
-                    AudioManager.Instance.SoundVolume,
-
-                lastLoadSavePath =
-                    lastSavePath,
-
-                isFullScreen =
-                    Screen.fullScreen,
-
-                isF1080P =
-                    UIManager.Instance.SetPanel.is1080P,
-
-                isRainFog =
-                    SkyManager.Instance.isRainFog,
-
-                isCardSelector =
-                    SeedBank.Instance.CardSelector,
-
-                FrameType =
-                    UIManager.Instance.SetPanel.FrameType,
-
-                isVsync =
-                    UIManager.Instance.SetPanel.isVsync,
-
-                isDisFrame =
-                    UIManager.Instance.SetPanel.isDisFrame
-            };
+        SettingSave setting = new SettingSave
+        {
+            bgmVolume = AudioManager.Instance != null
+                ? AudioManager.Instance.BgmVolume
+                : 1f,
+            soundVolume = AudioManager.Instance != null
+                ? AudioManager.Instance.SoundVolume
+                : 1f,
+            lastLoadSavePath = lastSavePath,
+            isFullScreen = Screen.fullScreen,
+            isF1080P = setPanel != null && setPanel.is1080P,
+            isRainFog = SkyManager.Instance != null && SkyManager.Instance.isRainFog,
+            isCardSelector = SeedBank.Instance != null && SeedBank.Instance.CardSelector,
+            FrameType = setPanel != null ? setPanel.FrameType : 0,
+            isVsync = setPanel != null && setPanel.isVsync,
+            isDisFrame = setPanel != null && setPanel.isDisFrame
+        };
 
         File.WriteAllText(
-            Path.Combine(
-                SavePath,
-                FixedInfo.SettingInfoName
-            ),
+            Path.Combine(SavePath, FixedInfo.SettingInfoName),
             JsonUtility.ToJson(setting)
         );
     }
