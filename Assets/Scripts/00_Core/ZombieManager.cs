@@ -1459,6 +1459,7 @@ public class ZombieManager : MonoBehaviour
 		float num = 0f;
 		for (int i = 0; i < list.Count; i++)
 		{
+ 			if (list[i] == null) continue;
 			MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
 			if (currMap != currMap2)
 			{
@@ -1489,6 +1490,7 @@ public class ZombieManager : MonoBehaviour
 		float num = 10000f;
 		for (int i = 0; i < list.Count; i++)
 		{
+ 			if (list[i] == null) continue;
 			MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
 			if (currMap != currMap2 || (needCapsule && !list[i].collider2d.enabled))
 			{
@@ -1522,6 +1524,7 @@ public class ZombieManager : MonoBehaviour
 		float num = 10000f;
 		for (int i = 0; i < list.Count; i++)
 		{
+ 			if (list[i] == null) continue;
 			MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
 			if (currMap != currMap2 || (!list[i].CanNoCollGet && !list[i].collider2d.enabled))
 			{
@@ -1555,6 +1558,7 @@ public class ZombieManager : MonoBehaviour
 		float num = 10000f;
 		for (int i = 0; i < list.Count; i++)
 		{
+ 			if (list[i] == null) continue;
 			MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
 			if (!(currMap != currMap2) && (!needCapsule || list[i].collider2d.enabled) && list[i].ContainLine(lineNum) && Vector2.Distance(pos, list[i].transform.position) < num && list[i].Hp > 0)
 			{
@@ -1572,6 +1576,7 @@ public class ZombieManager : MonoBehaviour
 		List<ZombieBase> list2 = new List<ZombieBase>();
 		for (int i = 0; i < list.Count; i++)
 		{
+ 			if (list[i] == null) continue;
 			MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
 			if (currMap != currMap2 || (needCapsule && !list[i].collider2d.enabled))
 			{
@@ -1602,6 +1607,7 @@ public class ZombieManager : MonoBehaviour
 		List<ZombieBase> list = new List<ZombieBase>();
 		for (int i = 0; i < zombies.Count; i++)
 		{
+ 			if (list[i] == null) continue;
 			if (!needCapsule || zombies[i].collider2d.enabled)
 			{
 				MapBase currMap2 = MapManager.Instance.GetCurrMap(zombies[i].transform.position);
@@ -1632,6 +1638,7 @@ public class ZombieManager : MonoBehaviour
 		List<ZombieBase> list2 = new List<ZombieBase>();
 		for (int i = 0; i < list.Count; i++)
 		{
+ 			if (list[i] == null) continue;
 			if (!needCapsule || list[i].collider2d.enabled)
 			{
 				MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
@@ -1651,6 +1658,7 @@ public class ZombieManager : MonoBehaviour
 		List<ZombieBase> list2 = new List<ZombieBase>();
 		for (int i = 0; i < list.Count; i++)
 		{
+ 			if (list[i] == null) continue;
 			if (!needCapsule || list[i].collider2d.enabled)
 			{
 				MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
@@ -1680,6 +1688,7 @@ public class ZombieManager : MonoBehaviour
 		MapBase currMap = MapManager.Instance.GetCurrMap(pos);
 		for (int i = 0; i < list.Count; i++)
 		{
+ 			if (list[i] == null) continue;
 			if ((!needCapsule || list[i].collider2d.enabled) && MapManager.Instance.GetCurrMap(list[i].transform.position) == currMap && list[i].Hp > 0)
 			{
 				list2.Add(list[i]);
