@@ -128,11 +128,15 @@ public class BungiZombie : ZombieBase
 			}
 			if (Type == BungiZombieType.Heavy)
 			{
-				ACage = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Cage).GetComponent<Cage>();
-				ACage.transform.position = base.transform.position;
-				ACage.transform.SetParent(animator.transform);
+				GameObject cagePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Cage : null;
+				ACage = GetPooledEffect<Cage>(cagePrefab, "bungee cage");
+				if (ACage != null)
+				{
+					ACage.transform.position = base.transform.position;
+					ACage.transform.SetParent(animator.transform);
+					ACage.SetSort(5);
+				}
 				animator.Play("hold");
-				ACage.SetSort(5);
 			}
 		}
 		else
