@@ -766,6 +766,11 @@ public class CustomYard : MapBase
 
         if (GridList == null) GridList = new List<Grid>();
         if (tiles == null) tiles = new List<CustomTile>();
+        for (int i = 0; i < tiles.Count; i++)
+        {
+            if (tiles[i] != null)
+                Object.Destroy(tiles[i].gameObject);
+        }
         GridList.Clear();
         tiles.Clear();
         if (save.tileTypes == null) save.tileTypes = new List<TileType>();
