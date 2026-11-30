@@ -697,7 +697,7 @@ public void CreatePortal(int num, int type)
 		int num2 = 2 * y + 1;
 		for (int i = 0; i < currMap.GridList.Count; i++)
 		{
-			if (currMap.GridList[i].Point.x >= vector2Int.x && currMap.GridList[i].Point.x < vector2Int.x + num && currMap.GridList[i].Point.y >= vector2Int.y && currMap.GridList[i].Point.y < vector2Int.y + num2 && (!noCorner || ((currMap.GridList[i].Point.x != vector2Int.x || currMap.GridList[i].Point.y != vector2Int.y) && (currMap.GridList[i].Point.x != vector2Int.x || currMap.GridList[i].Point.y != vector2Int.y + num2 - 1) && (currMap.GridList[i].Point.x != vector2Int.x + num - 1 || currMap.GridList[i].Point.y != vector2Int.y) && (currMap.GridList[i].Point.x != vector2Int.x + num - 1 || currMap.GridList[i].Point.y != vector2Int.y + num2 - 1))))
+			if (currMap.GridList[i] != null && currMap.GridList[i].Point.x >= vector2Int.x && currMap.GridList[i].Point.x < vector2Int.x + num && currMap.GridList[i].Point.y >= vector2Int.y && currMap.GridList[i].Point.y < vector2Int.y + num2 && (!noCorner || ((currMap.GridList[i].Point.x != vector2Int.x || currMap.GridList[i].Point.y != vector2Int.y) && (currMap.GridList[i].Point.x != vector2Int.x || currMap.GridList[i].Point.y != vector2Int.y + num2 - 1) && (currMap.GridList[i].Point.x != vector2Int.x + num - 1 || currMap.GridList[i].Point.y != vector2Int.y) && (currMap.GridList[i].Point.x != vector2Int.x + num - 1 || currMap.GridList[i].Point.y != vector2Int.y + num2 - 1))))
 			{
 				if (isLight)
 				{
@@ -714,7 +714,7 @@ public void CreatePortal(int num, int type)
 	public void WarmGrid(Vector2 pos, Vector2Int Gridpos, int x, int y, bool isAdd)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null)
+		if (currMap == null || currMap.GridList == null)
 		{
 			return;
 		}
@@ -740,7 +740,7 @@ public void CreatePortal(int num, int type)
 	public void CoverGrid(Vector2 pos, Vector2Int Gridpos, int x, int y, bool isCover, bool noCorner)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null)
+		if (currMap == null || currMap.GridList == null)
 		{
 			return;
 		}
