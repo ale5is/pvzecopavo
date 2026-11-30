@@ -58,18 +58,18 @@ public class LvItemManager : MonoBehaviour
 	public void LvReset()
 	{
 		MeltZSort = 0f;
-		AllVase.Clear();
-		IZbrains.Clear();
+		if (AllVase != null) AllVase.Clear();
+		if (IZbrains != null) IZbrains.Clear();
 	}
 
 	public int GetVaseNum()
 	{
-		return AllVase.Count;
+		return AllVase != null ? AllVase.Count : 0;
 	}
 
 	public int GetIZbrainNum()
 	{
-		return IZbrains.Count;
+		return IZbrains != null ? IZbrains.Count : 0;
 	}
 
 	public void InitIZBrains(List<IZombieBrain> brains)
@@ -109,6 +109,7 @@ public class LvItemManager : MonoBehaviour
 
 		component.CreateInit(grid, type);
 		component.transform.SetParent(transform);
+		if (AllVase == null) AllVase = new List<Vase>();
 		AllVase.Add(component);
 		if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 		{
@@ -166,13 +167,23 @@ public class LvItemManager : MonoBehaviour
 		{
 			int type = Random.Range(1, 3);
 			Vector3 vector = pos + new Vector3(Random.Range(-0.5f, 0.5f), 0f, GetMeltZ());
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Melt).GetComponent<Melt>().CreateInit(type, line, vector);
-			if (GameManager.Instance.isServer)
+			GameObject meltObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Melt);
+			Melt melt = meltObject != null ? meltObject.GetComponent<Melt>() : null;
+			if (melt != null)
+				melt.CreateInit(type, line, vector);
+			else
 			{
-				MeltSpawn meltSpawn = new MeltSpawn();
-				meltSpawn.Type = type;
-				meltSpawn.line = line;
-				meltSpawn.Pos = vector;
+				if (meltObject != null) Object.Destroy(meltObject);
+				return;
+			}
+			if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
+			{
+				MeltSpawn meltSpawn = new MeltSpawn
+				{
+					Type = type,
+					line = line,
+					Pos = vector
+				};
 				OnlineNetworkServer.Instance.SpawnMelt(meltSpawn);
 			}
 		}
@@ -195,13 +206,23 @@ public class LvItemManager : MonoBehaviour
 		    !GameManager.Instance.isClient)
 		{
 			int type = Random.Range(0, 3);
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.FallHail).GetComponent<FallHail>().CreateInit(grid, scale, type);
-			if (GameManager.Instance.isServer)
+			GameObject hailObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.FallHail);
+			FallHail hail = hailObject != null ? hailObject.GetComponent<FallHail>() : null;
+			if (hail != null)
+				hail.CreateInit(grid, scale, type);
+			else
 			{
-				FallHailSpawn fallHailSpawn = new FallHailSpawn();
-				fallHailSpawn.type = type;
-				fallHailSpawn.scale = scale;
-				fallHailSpawn.pos = grid.Position;
+				if (hailObject != null) Object.Destroy(hailObject);
+				return;
+			}
+			if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
+			{
+				FallHailSpawn fallHailSpawn = new FallHailSpawn
+				{
+					type = type,
+					scale = scale,
+					pos = grid.Position
+				};
 				OnlineNetworkServer.Instance.SpawnFallHail(fallHailSpawn);
 			}
 		}
