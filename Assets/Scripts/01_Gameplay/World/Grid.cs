@@ -146,7 +146,7 @@ public class Grid
 		{
 			if (!haveGraveStone & value)
 			{
-				GraveStone = MapManager.Instance.GraveStoneUp(this);
+				GraveStone = MapManager.Instance != null ? MapManager.Instance.GraveStoneUp(this) : null;
 				if (GraveStone == null)
 				{
 					Debug.LogError("[Grid] Grave stone could not be created; the grid state will remain unchanged.");
@@ -161,7 +161,7 @@ public class Grid
 					CurrPlantBase.Dead();
 				}
 			}
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				GraveStoneSpawn graveStoneSpawn = new GraveStoneSpawn();
 				graveStoneSpawn.MapPos = Position;
@@ -191,7 +191,7 @@ public class Grid
 		{
 			if (!haveCrater & value)
 			{
-				Crater = MapManager.Instance.CreateCrater(this);
+				Crater = MapManager.Instance != null ? MapManager.Instance.CreateCrater(this) : null;
 				if (Crater == null)
 				{
 					Debug.LogError("[Grid] Crater could not be created; the grid state will remain unchanged.");
@@ -224,15 +224,27 @@ public class Grid
 		{
 			if (!haveRightLadder & value)
 			{
-				Ladder component = Object.Instantiate(GameManager.Instance.GameConf.Ladder).GetComponent<Ladder>();
-				component.CreateInit(this, isLeft: false);
-				RightLadder = component.gameObject;
+				GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Ladder : null;
+				GameObject ladderObject = prefab != null ? Object.Instantiate(prefab) : null;
+				Ladder component = ladderObject != null ? ladderObject.GetComponent<Ladder>() : null;
+				if (component != null)
+				{
+					component.CreateInit(this, isLeft: false);
+					RightLadder = component.gameObject;
+				}
+				else
+				{
+					if (ladderObject != null) Object.Destroy(ladderObject);
+					Debug.LogError("[Grid] Right ladder prefab is missing or has no Ladder component.");
+					value = false;
+				}
 			}
 			if (haveRightLadder && !value)
 			{
-				Object.Destroy(RightLadder);
+				if (RightLadder != null) Object.Destroy(RightLadder);
+				RightLadder = null;
 			}
-			if (haveRightLadder != value && GameManager.Instance.isServer)
+			if (haveRightLadder != value && GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynGrid synGrid = new SynGrid();
 				synGrid.GridPos = Position;
@@ -255,15 +267,27 @@ public class Grid
 		{
 			if (!haveLeftLadder & value)
 			{
-				Ladder component = Object.Instantiate(GameManager.Instance.GameConf.Ladder).GetComponent<Ladder>();
-				component.CreateInit(this, isLeft: true);
-				LeftLadder = component.gameObject;
+				GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Ladder : null;
+				GameObject ladderObject = prefab != null ? Object.Instantiate(prefab) : null;
+				Ladder component = ladderObject != null ? ladderObject.GetComponent<Ladder>() : null;
+				if (component != null)
+				{
+					component.CreateInit(this, isLeft: true);
+					LeftLadder = component.gameObject;
+				}
+				else
+				{
+					if (ladderObject != null) Object.Destroy(ladderObject);
+					Debug.LogError("[Grid] Left ladder prefab is missing or has no Ladder component.");
+					value = false;
+				}
 			}
 			if (haveLeftLadder && !value)
 			{
-				Object.Destroy(LeftLadder);
+				if (LeftLadder != null) Object.Destroy(LeftLadder);
+				LeftLadder = null;
 			}
-			if (haveLeftLadder != value && GameManager.Instance.isServer)
+			if (haveLeftLadder != value && GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynGrid synGrid = new SynGrid();
 				synGrid.GridPos = Position;
@@ -285,9 +309,10 @@ public class Grid
 		set
 		{
 			lightNum = value;
+			if (Vases == null) return;
 			for (int i = 0; i < Vases.Count; i++)
 			{
-				Vases[i].CheckLight();
+				if (Vases[i] != null) Vases[i].CheckLight();
 			}
 		}
 	}
