@@ -17,6 +17,8 @@ Working branch: `repair/full-project-audit`
 - Resolve column lookups from the first valid grid instead of assuming the first list entry is populated; skip null selectors when building the grid HUD.
 - Guard map-light toggling when the light list or light component is incomplete.
 - Guard zombie spawn-line selection when a map has no rows.
+- Set PlayerSettings `activeInputHandler` to `2` (Both) because the Boot scene contains a legacy `StandaloneInputModule`, while gameplay scripts use the new Input System. The legacy Input Manager contains the required Horizontal, Vertical, Submit, Cancel, and Mouse ScrollWheel axes.
+- Enable the declared mask and normal texture contributions in `LitBaseShader`; the prior interpolation factors were both hard-coded to zero. The default white mask and neutral bump texture remain neutral.
 - Restore the six FlashTools shader implementations from the upstream MIT-licensed project and add the shared `SwfBaseCG.cginc` include. Existing shader asset metadata was kept so current material references continue to point to the same shader GUIDs.
 - Add third-party attribution and the MIT notice for the restored FlashTools shader source.
 
