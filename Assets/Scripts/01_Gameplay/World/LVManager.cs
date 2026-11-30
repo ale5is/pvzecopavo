@@ -1885,9 +1885,11 @@ public class LVManager : MonoBehaviour
                         isWaitSpawn = false;
                         AutoStartNextWave();
 
-                        PlayEffect(
-                            GameManager.Instance.AudioConf.Awooga
-                        );
+                        if (GameManager.Instance != null &&
+                            GameManager.Instance.AudioConf != null)
+                        {
+                            PlayEffect(GameManager.Instance.AudioConf.Awooga);
+                        }
                     },
                     time
                 )
@@ -1897,7 +1899,8 @@ public class LVManager : MonoBehaviour
         {
             IsRestTime = true;
 
-            SkipRestBtn.Instance.CanSkipWave();
+            if (SkipRestBtn.Instance != null)
+                SkipRestBtn.Instance.CanSkipWave();
 
             if (RestSpawnCoroutine != null)
                 StopCoroutine(
@@ -2066,7 +2069,8 @@ public class LVManager : MonoBehaviour
         if (num > 0)
             SkipRestBtn.Instance.CloseBtn();
         else if (LvTotalTime > 10)
-            SkipRestBtn.Instance.CanSkipWave();
+            if (SkipRestBtn.Instance != null)
+                SkipRestBtn.Instance.CanSkipWave();
     }
 
     public void SumWeight()
@@ -2379,9 +2383,11 @@ public class LVManager : MonoBehaviour
                 WaitTimeDo(
                     () =>
                     {
-                        PlayEffect(
-                            GameManager.Instance.AudioConf.Awooga
-                        );
+                        if (GameManager.Instance != null &&
+                            GameManager.Instance.AudioConf != null)
+                        {
+                            PlayEffect(GameManager.Instance.AudioConf.Awooga);
+                        }
 
                         if (FlagMeter.Instance != null)
                         {
