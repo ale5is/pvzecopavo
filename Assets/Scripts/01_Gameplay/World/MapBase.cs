@@ -646,6 +646,11 @@ public abstract class MapBase : MonoBehaviour
 
             for (int i = 0; i < grids.Count; i++)
             {
+                if (grids[i] == null)
+                {
+                    continue;
+                }
+
                 GridSelector selector =
                     Instantiate(gridSelectorPrefab);
 
