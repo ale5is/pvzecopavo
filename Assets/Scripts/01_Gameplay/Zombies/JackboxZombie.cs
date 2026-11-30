@@ -207,8 +207,12 @@ public class JackboxZombie : ZombieBase
 			}
 		}
 		CameraControl.Instance.ShakeCamera(base.transform.position);
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CarParticle).transform.position = base.transform.position;
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.JackboxCloudParticle).transform.position = base.transform.position;
+		GameObject carParticlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CarParticle : null;
+		GameObject carParticle = GetPooledEffectObject(carParticlePrefab, "jackbox car particle");
+		if (carParticle != null) carParticle.transform.position = base.transform.position;
+		GameObject cloudParticlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.JackboxCloudParticle : null;
+		GameObject cloudParticle = GetPooledEffectObject(cloudParticlePrefab, "jackbox cloud particle");
+		if (cloudParticle != null) cloudParticle.transform.position = base.transform.position;
 		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.explosion, base.transform.position);
 		DirectDead(canDropItem: false, 0.1f);
 	}
