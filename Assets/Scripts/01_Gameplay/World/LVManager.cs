@@ -771,6 +771,12 @@ public class LVManager : MonoBehaviour
             );
         }
 
+        if (SeedBank.Instance == null)
+        {
+            Debug.LogError("LVManager: SeedBank desapareció antes de crear los espacios de cartas.");
+            yield break;
+        }
+
         SeedBank.Instance.SpawnCardSlot();
 
         if (CurrSubLv == 0 ||
@@ -840,6 +846,7 @@ public class LVManager : MonoBehaviour
                     BankType.ConveryorBelt ||
                 LV.Instance.CurrBankType ==
                     BankType.SlotMachine ||
+                LV.Instance.LvSpStates != null &&
                 LV.Instance.LvSpStates.Contains(
                     LVSpState.RainPlant
                 )
@@ -1457,7 +1464,8 @@ public class LVManager : MonoBehaviour
         if (AudioManager.Instance != null) AudioManager.Instance.StopBgAudio();
         if (SeedBank.Instance != null) SeedBank.Instance.AllCancelPlace(true);
 
-        if (GameManager.Instance.AudioConf != null)
+        if (GameManager.Instance != null &&
+            GameManager.Instance.AudioConf != null)
         {
             PlayEffect(GameManager.Instance.AudioConf.GameOver);
             PlayEffect(GameManager.Instance.AudioConf.EatPlant1);
@@ -1704,6 +1712,15 @@ public class LVManager : MonoBehaviour
         List<CardType> cards,
         bool canAddSlot = true)
     {
+        if (GameManager.Instance == null || SeedBank.Instance == null)
+        {
+            Debug.LogWarning("LVManager: se omite la carga de cartas porque GameManager o SeedBank no está disponible.");
+            return;
+        }
+
+        if (cards == null)
+            cards = new List<CardType>();
+
         if (!GameManager.Instance.isOnline)
         {
             SeedBank.Instance.AddCards(
@@ -1717,10 +1734,16 @@ public class LVManager : MonoBehaviour
         if (!GameManager.Instance.isServer)
             return;
 
+        if (OnlineNetworkServer.Instance == null || SpectatorList.Instance == null)
+        {
+            Debug.LogError("LVManager: no se pueden distribuir las cartas; falta el servidor o la lista de espectadores.");
+            return;
+        }
+
         List<string> players =
             SpectatorList.Instance.GetNoSpectatorPlayerList();
 
-        if (players.Count == 0)
+        if (players == null || players.Count == 0)
             return;
 
         List<List<CardType>> splitCards =
