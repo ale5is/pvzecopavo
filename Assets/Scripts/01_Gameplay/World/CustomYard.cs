@@ -185,6 +185,9 @@ public class CustomYard : MapBase
 
 	protected override void TimeChange(int time)
 	{
+		if (SkyManager.Instance == null || MapManager.Instance == null || gridList == null)
+			return;
+
 		LightOpenClose();
 		if (time == 300)
 		{
@@ -448,10 +451,13 @@ public class CustomYard : MapBase
 
 	public override void SpawnMower()
 	{
+		if (GameManager.Instance == null || GameManager.Instance.isClient)
+			return;
+
 		if (!GameManager.Instance.isClient)
 		{
 			SpMower();
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynMap synMap = new SynMap();
 				synMap.SynCode[0] = 2;
@@ -628,7 +634,7 @@ public class CustomYard : MapBase
 
 	protected override void OwnerSynMap(SynMap Syn)
 	{
-		if (Syn.SynCode[0] == 2)
+		if (Syn != null && Syn.SynCode != null && Syn.SynCode.Length > 0 && Syn.SynCode[0] == 2)
 		{
 			SpMower();
 		}
