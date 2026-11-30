@@ -137,30 +137,36 @@ public class LV : MonoBehaviour
 
 	public void ReadSubLv(SubLv lv)
 	{
+		if (lv == null)
+		{
+			Debug.LogError("[LV] Cannot read a null sub-level definition.");
+			return;
+		}
+
 		BungiSpRate = lv.BungiSpRate;
-		LvSpStates = lv.LvSpStates;
+		LvSpStates = lv.LvSpStates ?? new List<LVSpState>();
 		CardNum = lv.CardNum;
 		StartCardCd = lv.StartCardCd;
 		BanMultyCardAdd = lv.BanMultyCardAdd;
 		BeltTimeAdd = lv.BeltTimeAdd;
 		CurrBankType = lv.CurrBankType;
 		CurrSeedBankType = lv.CurrSeedBankType;
-		GeneralCardPool = lv.GeneralCardPool;
-		FixedCard = lv.FixedCard;
-		BigWaveNum = lv.BigWaveNum;
-		Weights = lv.Weights;
-		ZombieTypes = lv.ZombieTypes;
-		GraveZombie = lv.GraveZombie;
+		GeneralCardPool = lv.GeneralCardPool ?? new List<CardType>();
+		FixedCard = lv.FixedCard ?? new List<CardType>();
+		BigWaveNum = lv.BigWaveNum ?? new List<ZombieType>();
+		Weights = lv.Weights ?? new List<List<int>>();
+		ZombieTypes = lv.ZombieTypes ?? new List<List<ZombieType>>();
+		GraveZombie = lv.GraveZombie ?? new List<ZombieType>();
 		WaterZombieNum = lv.WaterZombieNum;
-		WaterZombie = lv.WaterZombie;
-		BigWaveFixedZombie = lv.BigWaveFixedZombie;
+		WaterZombie = lv.WaterZombie ?? new List<ZombieType>();
+		BigWaveFixedZombie = lv.BigWaveFixedZombie ?? new List<ZombieType>();
 		StartAction = lv.StartAction;
 		BigWaveAction = lv.BigWaveAction;
-		TimeAction = lv.TimeAction;
-		StartPlants = lv.StartPlants;
+		TimeAction = lv.TimeAction ?? new Dictionary<int, UnityAction>();
+		StartPlants = lv.StartPlants ?? new List<List<List<PlantType>>>();
 		PlantVaseNum = lv.PlantVaseNum;
 		ZombieVaseNum = lv.ZombieVaseNum;
-		VaseBreakerVase = lv.VaseBreakerVase;
+		VaseBreakerVase = lv.VaseBreakerVase ?? new List<List<List<VaseType>>>();
 	}
 
 	private void GiveTrophy()
@@ -200,7 +206,7 @@ public class LV : MonoBehaviour
 		IsEasy = isEasy;
 		if (CurrLvId > 10000 && GameManager.Instance != null)
 		{
-			CurrLvInfo = GameManager.Instance.GetLvSave(CurrLvId);
+			CurrLvInfo = GameManager.Instance != null ? GameManager.Instance.GetLvSave(CurrLvId) : null;
 		}
 		else
 		{
@@ -269,7 +275,7 @@ public class LV : MonoBehaviour
 
 		SkyManager.Instance.DirectSetTime(StartTime);
 		MapManager.Instance.CreateMap(LoadMapTypes);
-		if (LoadWeathers.Count > 0 && LoadWeathers[0].appearTime <= 0)
+		if (LoadWeathers != null && LoadWeathers.Count > 0 && LoadWeathers[0].appearTime <= 0)
 		{
 			SkyManager.Instance.PlayWeather(LoadWeathers[0]);
 			MyTool.MoveFirstToLast(LoadWeathers);
@@ -284,7 +290,7 @@ public class LV : MonoBehaviour
 
 	public void ClientLoadLv(LoadLVBag loadBag)
 	{
-		if (loadBag == null || loadBag.BoolTypes == null || loadBag.BoolTypes.Count < 4 ||
+		if (loadBag == null || GameManager.Instance == null || loadBag.BoolTypes == null || loadBag.BoolTypes.Count < 4 ||
 		    loadBag.ZTypesSplit == null || loadBag.ZombieTypes == null)
 		{
 			Debug.LogError("[LV] Received an incomplete LoadLVBag.");
@@ -349,6 +355,17 @@ public class LV : MonoBehaviour
 
 	private void ResetData()
 	{
+		if (LoadMapTypes == null) LoadMapTypes = new List<MapType>();
+		if (LvSpStates == null) LvSpStates = new List<LVSpState>();
+		if (Weights == null) Weights = new List<List<int>>();
+		if (BigWaveNum == null) BigWaveNum = new List<int>();
+		if (ZombieTypes == null) ZombieTypes = new List<List<ZombieType>>();
+		if (TimeAction == null) TimeAction = new Dictionary<int, UnityAction>();
+		if (LoadWeathers == null) LoadWeathers = new List<FutureWeather>();
+		if (WaterZombie == null) WaterZombie = new List<ZombieType>();
+		if (StartPlants == null) StartPlants = new List<List<List<PlantType>>>();
+		if (VaseBreakerVase == null) VaseBreakerVase = new List<List<List<VaseType>>>();
+		if (FixedCard == null) FixedCard = new List<CardType>();
 		LoadMapTypes.Clear();
 		LvName = "关卡???";
 		BungiSpRate = 0f;
@@ -443,7 +460,8 @@ public class LV : MonoBehaviour
 
 	public void SpSeedBankMove()
 	{
-		SeedBank.Instance.StartMove(CurrSeedBankType);
+		if (SeedBank.Instance != null)
+			SeedBank.Instance.StartMove(CurrSeedBankType);
 	}
 
 	private void LVTest()
