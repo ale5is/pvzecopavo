@@ -1573,12 +1573,19 @@ public class SkyManager : MonoBehaviour
 
     public void ResetAll()
     {
-        while (sunList.Count > 0)
+        if (sunList == null)
+            sunList = new List<Sun>();
+
+        List<Sun> sunsToDestroy = new List<Sun>(sunList);
+        sunList.Clear();
+        for (int i = 0; i < sunsToDestroy.Count; i++)
         {
-            sunList[0].DestroySun();
+            if (sunsToDestroy[i] != null)
+                sunsToDestroy[i].DestroySun();
         }
 
-        NormalLightning.SetActive(false);
+        if (NormalLightning != null)
+            NormalLightning.SetActive(false);
 
         canLightning = true;
 
@@ -1596,12 +1603,14 @@ public class SkyManager : MonoBehaviour
         SnowChangeCoroutine = null;
         HailChangeCoroutine = null;
 
-        gobalLight.ResetAll();
+        if (gobalLight != null)
+            gobalLight.ResetAll();
     }
 
     public void RemoveSun(Sun sun)
     {
-        sunList.Remove(sun);
+        if (sunList != null && sun != null)
+            sunList.Remove(sun);
     }
 
     public Sun GetARandomSun(
@@ -1616,13 +1625,15 @@ public class SkyManager : MonoBehaviour
             i++)
         {
             Sun sun = sunList[i];
+            if (sun == null)
+                continue;
 
             if (!sun.CanGet)
             {
                 continue;
             }
 
-            if (mapManager.GetCurrMap(
+            if (mapManager == null || mapManager.GetCurrMap(
                     sun.transform.position) != map)
             {
                 continue;
@@ -1643,13 +1654,12 @@ public class SkyManager : MonoBehaviour
 
     public void CollectAllSun()
     {
-        if (!gameManager.isClient)
+        if (gameManager != null && !gameManager.isClient && sunList != null)
         {
-            for (int i = 0;
-                i < sunList.Count;
-                i++)
+            for (int i = 0; i < sunList.Count; i++)
             {
-                sunList[i].CollectSun();
+                if (sunList[i] != null)
+                    sunList[i].CollectSun();
             }
         }
     }
@@ -1657,11 +1667,14 @@ public class SkyManager : MonoBehaviour
     public void OnlineCollectSun(
         ClickedSun sun)
     {
+        if (sun == null || sunList == null)
+            return;
+
         for (int i = 0;
             i < sunList.Count;
             i++)
         {
-            if (sunList[i].OnlineSunId ==
+            if (sunList[i] != null && sunList[i].OnlineSunId ==
                 sun.OnlineSunId)
             {
                 sunList[i].OnlineSyn(sun);
@@ -1673,6 +1686,16 @@ public class SkyManager : MonoBehaviour
     public void ClientSpawnSun(
         SunSpawn spawn)
     {
+        if (spawn == null)
+            return;
+
+        if (!spawn.isSkySun &&
+            (spectatorList == null || lv == null || pvpSelector == null))
+        {
+            Debug.LogError("[SkyManager] Cannot spawn a plant sun without player and level services.");
+            return;
+        }
+
         if (PoolManager.Instance == null)
         {
             Debug.LogError(
@@ -1726,6 +1749,7 @@ public class SkyManager : MonoBehaviour
             Debug.LogError(
                 "SkyManager: el prefab GameConf.Sun no tiene componente Sun."
             );
+            Object.Destroy(sunObject);
             return;
         }
 
@@ -1743,30 +1767,6 @@ public class SkyManager : MonoBehaviour
         }
         else
         {
-            if (spectatorList == null)
-            {
-                Debug.LogError(
-                    "SkyManager: SpectatorList no est asignado."
-                );
-                return;
-            }
-
-            if (lv == null)
-            {
-                Debug.LogError(
-                    "SkyManager: LV no est asignado."
-                );
-                return;
-            }
-
-            if (pvpSelector == null)
-            {
-                Debug.LogError(
-                    "SkyManager: PvPSelector no est asignado."
-                );
-                return;
-            }
-
             if (!spectatorList.LocalIsSpectator &&
                 lv.CurrLVType == LVType.PvP &&
                 !pvpSelector.IsSameTeam(
@@ -1791,6 +1791,7 @@ public class SkyManager : MonoBehaviour
         component.OnlineSunId =
             spawn.OnlineId;
 
+        if (sunList == null) sunList = new List<Sun>();
         sunList.Add(component);
     }
 
