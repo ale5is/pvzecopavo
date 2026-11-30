@@ -551,6 +551,8 @@ public class OnlineNetworkClient : MonoBehaviour
         byte type2,
         string content)
     {
+        try
+        {
         if (type1 == 0)
         {
             ProcessConnection(
@@ -592,6 +594,11 @@ public class OnlineNetworkClient : MonoBehaviour
             ProcessCommand(
                 type2,
                 content);
+        }
+            }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[OnlineNetworkClient] Rejected malformed server message: " + exception.Message);
         }
     }
 
