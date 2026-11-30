@@ -168,11 +168,11 @@ public class RoadrollerZombie : ZombieBase
 		if (cloudParticle != null) cloudParticle.transform.position = base.transform.position;
 		if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
 			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.explosion, base.transform.position);
+		DirectDead(canDropItem: true, 0.1f);
 		GameObject wheelPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Steelwheel : null;
 		SteelWheel wheelEffect = GetPooledEffect<SteelWheel>(wheelPrefab, "roadroller steel wheel");
 		if (wheelEffect != null)
 			wheelEffect.CreateInit(Wheel, Wheel2, base.CurrLine, Sorting.sortingOrder);
-		DirectDead(canDropItem: true, 0.1f);
 	}
 
 	public override void SpecialAnimEvent1()
