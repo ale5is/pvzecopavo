@@ -282,7 +282,7 @@ public class ZombieManager : MonoBehaviour
 
 	public ZombieBase OutGround(ZombieType Type, Vector3 pos, string placePlayer, bool needArm, bool isHyp, bool purple, bool synClient = false)
 	{
-		if (GameManager.Instance == null || MapManager.Instance == null ||
+		if (GameManager.Instance == null || MapManager.Instance == null || PoolManager.Instance == null ||
 		    (!synClient && GameManager.Instance.isClient))
 			return null;
 		Grid grid = MapManager.Instance.GetGridByWorldPos(pos);
@@ -505,8 +505,13 @@ public class ZombieManager : MonoBehaviour
 	private void ServerSendZombie(ZombieBase zombie, ZombieType zombieType, Vector2 pos, int UpdateLine, int[] SPcode)
 	{
 		if (GameManager.Instance != null && GameManager.Instance.isServer &&
-		    OnlineNetworkServer.Instance != null)
+		    OnlineNetworkServer.Instance != null && zombie != null && SPcode != null && LV.Instance != null)
 		{
+			if (LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance == null)
+			{
+				Debug.LogError("[ZombieManager] PvP selector is missing; zombie spawn cannot be synchronized safely.");
+				return;
+			}
 			ZombieSpawn zombieSpawn = new ZombieSpawn();
 			zombieSpawn.SpawnPos = pos;
 			zombieSpawn.SpCode = SPcode;
@@ -632,6 +637,8 @@ public class ZombieManager : MonoBehaviour
 		if (spawnInfo == null || spawnInfo.SpCode == null || spawnInfo.SpCode.Length < 4 ||
 		    GameManager.Instance == null || LV.Instance == null)
 			return false;
+		if (LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance == null)
+			return false;
 
 		ZombieBase zombieBase = null;
 		if (LV.Instance.CurrLVType == LVType.PvP && !PvPSelector.Instance.IsSameTeam(spawnInfo.PlacePlayer))
@@ -693,7 +700,7 @@ public class ZombieManager : MonoBehaviour
 
 	public GameObject CreateOneZombie(GameObject prefab)
 	{
-		if (prefab == null) return null;
+		if (prefab == null || PoolManager.Instance == null) return null;
 		GameObject zombieObject = PoolManager.Instance.GetObj(prefab);
 		ZombieBase component = zombieObject != null ? zombieObject.GetComponent<ZombieBase>() : null;
 		if (component == null)
@@ -710,7 +717,7 @@ public class ZombieManager : MonoBehaviour
 
 	public GameObject CreateOneZombie(GameObject prefab, int lineNum, Vector2 vector)
 	{
-		if (prefab == null)
+		if (prefab == null || PoolManager.Instance == null)
 		{
 			return null;
 		}
@@ -1066,7 +1073,7 @@ public class ZombieManager : MonoBehaviour
 			break;
 		}
 		case ZombieType.BobsledZombieSled:
-			if (LVManager.Instance.CurrLVState == LVState.Fighting)
+			if (LVManager.Instance != null && LVManager.Instance.CurrLVState == LVState.Fighting)
 			{
 				Grid haveIceFirstGrid = MapManager.Instance.GetHaveIceFirstGrid(mapPos);
 				if (haveIceFirstGrid != null || !needSpawnLimit)
