@@ -661,22 +661,27 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (type1 == 1)
         {
-            ProcessGameMessage(
-                type2,
-                content,
-                player,
-                clientId);
-
+            try
+            {
+                ProcessGameMessage(type2, content, player, clientId);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[OnlineNetworkServer] Rejected malformed game message: " + exception.Message);
+            }
             return;
         }
 
         if (type1 == 2)
         {
-            HandleChatMessage(
-                type2,
-                content,
-                player,
-                clientId);
+            try
+            {
+                HandleChatMessage(type2, content, player, clientId);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[OnlineNetworkServer] Rejected malformed chat message: " + exception.Message);
+            }
         }
     }
 
@@ -751,7 +756,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (info == null)
         {
             SendFailConnectMsg(
-                "Información del jugador no válida.",
+                "InformaciÃ³n del jugador no vÃ¡lida.",
                 clientId);
 
             return false;
@@ -763,7 +768,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (gm == null)
         {
             SendFailConnectMsg(
-                "GameManager no está disponible.",
+                "GameManager no estÃ¡ disponible.",
                 clientId);
 
             return false;
@@ -772,8 +777,8 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (info.VersionCode != gm.VersionCode)
         {
             SendFailConnectMsg(
-                "Diferente a la versión del juego del servidor. " +
-                "Versión del juego del servidor :v" +
+                "Diferente a la versiÃ³n del juego del servidor. " +
+                "VersiÃ³n del juego del servidor :v" +
                 gm.VersionCode,
                 clientId);
 
@@ -785,7 +790,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             if (info.ReCntCode != reConnectCode)
             {
                 SendFailConnectMsg(
-                    "Código de reconexión incorrecto.",
+                    "CÃ³digo de reconexiÃ³n incorrecto.",
                     clientId);
 
                 return false;
@@ -807,7 +812,7 @@ public class OnlineNetworkServer : NetworkBehaviour
                 StringComparison.Ordinal))
         {
             SendFailConnectMsg(
-                "Contraseña incorrecta; no se pudo unir.",
+                "ContraseÃ±a incorrecta; no se pudo unir.",
                 clientId);
 
             return false;
@@ -825,7 +830,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (hostPlayer?.Name == info.Name)
         {
             SendFailConnectMsg(
-                "El nombre entra en conflicto con el de un jugador en línea; " +
+                "El nombre entra en conflicto con el de un jugador en lÃ­nea; " +
                 "no se pudo unir a la partida.",
                 clientId);
 
@@ -844,7 +849,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (gm.LocalPlayerSave == null)
         {
             SendFailConnectMsg(
-                "No se pudo cargar la información del jugador.",
+                "No se pudo cargar la informaciÃ³n del jugador.",
                 clientId);
 
             return false;
@@ -856,7 +861,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             SendFailConnectMsg(
                 info.CmdEnable
                     ? "Has habilitado los comandos, pero el servidor no; no puedes unirte"
-                    : "No has habilitado los comandos, pero el servidor sí; no puedes unirte",
+                    : "No has habilitado los comandos, pero el servidor sÃ­; no puedes unirte",
                 clientId);
 
             return false;
@@ -866,7 +871,7 @@ public class OnlineNetworkServer : NetworkBehaviour
                 p => p?.Name == info.Name))
         {
             SendFailConnectMsg(
-                "El nombre entra en conflicto con el de un jugador en línea; " +
+                "El nombre entra en conflicto con el de un jugador en lÃ­nea; " +
                 "no se pudo unir a la partida.",
                 clientId);
 
@@ -1156,9 +1161,14 @@ public class OnlineNetworkServer : NetworkBehaviour
             MapManager.Instance.GetGridByWorldPos(
                 spawn.GridPos);
 
-        if (plant == null ||
-            grid == null)
+        if (plant == null)
             return;
+
+        if (grid == null)
+        {
+            Destroy(plant.gameObject);
+            return;
+        }
 
         if (SeedBank.Instance.CheckPlant(
                 plant,
@@ -1176,11 +1186,13 @@ public class OnlineNetworkServer : NetworkBehaviour
                     null,
                     false);
 
-                needSun =
-                    SeedBank.Instance
-                        .GetPlantNc(
-                            plant.GetPlantType())
-                        .NeedNum;
+                var plantCard = SeedBank.Instance.GetPlantNc(plant.GetPlantType());
+                if (plantCard == null)
+                {
+                    Destroy(plant.gameObject);
+                    return;
+                }
+                needSun = plantCard.NeedNum;
             }
 
             SeedBank.Instance.PlantConfirm(
@@ -1251,9 +1263,14 @@ public class OnlineNetworkServer : NetworkBehaviour
             MapManager.Instance.GetGridByWorldPos(
                 spawn.GridPos);
 
-        if (zombie == null ||
-            grid == null)
+        if (zombie == null)
             return;
+
+        if (grid == null)
+        {
+            Destroy(zombie.gameObject);
+            return;
+        }
 
         if (SeedBank.Instance.CheckZombie(
                 spawn.Type,
@@ -1472,8 +1489,16 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (type != 1)
             return;
 
-        var chat =
-            JsonUtility.FromJson<PrivateChatMsg>(msg);
+        PrivateChatMsg chat = null;
+        try
+        {
+            chat = JsonUtility.FromJson<PrivateChatMsg>(msg);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[OnlineNetworkServer] Invalid private chat payload: " + exception.Message);
+            return;
+        }
 
         if (chat == null ||
             player == null)
@@ -1770,7 +1795,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             return;
 
         Debug.Log(
-            "[OnlineNetworkServer] NGO desconectó al cliente: " +
+            "[OnlineNetworkServer] NGO desconectÃ³ al cliente: " +
             clientId);
 
         RemovePlayerOnDisconnect(
@@ -2533,7 +2558,7 @@ public class OnlineNetworkServer : NetworkBehaviour
 
                     Debug.LogError(
                         pair.Value.Name +
-                        "Desconexión por tiempo de espera");
+                        "DesconexiÃ³n por tiempo de espera");
                 }
                 else
                 {
