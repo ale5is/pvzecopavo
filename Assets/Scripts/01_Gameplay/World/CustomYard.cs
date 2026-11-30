@@ -224,25 +224,35 @@ public class CustomYard : MapBase
 			puddleColor = new Color(1f - 0.3f * num3, 1f - 0.3f * num3, 0.7f + 0.3f * num3);
 			SnowScence.color = new Color(1f - 0.22f * num3, 1f - 0.22f * num3, 1f, SnowScence.color.a);
 		}
-		for (int i = 0; i < MapManager.Instance.puddles.Count; i++)
+		if (MapManager.Instance != null && MapManager.Instance.puddles != null)
 		{
-			if (MapManager.Instance.GetCurrMap(MapManager.Instance.puddles[i].transform.position) == this)
+			for (int i = 0; i < MapManager.Instance.puddles.Count; i++)
 			{
-				MapManager.Instance.puddles[i].spriteRenderer.color = new Color(puddleColor.r, puddleColor.g, puddleColor.b, MapManager.Instance.puddles[i].spriteRenderer.color.a);
+				Puddle puddle = MapManager.Instance.puddles[i];
+				if (puddle != null && puddle.spriteRenderer != null &&
+				    MapManager.Instance.GetCurrMap(puddle.transform.position) == this)
+				{
+					puddle.spriteRenderer.color = new Color(
+						puddleColor.r, puddleColor.g, puddleColor.b,
+						puddle.spriteRenderer.color.a);
+				}
 			}
 		}
 		for (int j = 0; j < tiles.Count; j++)
 		{
-			tiles[j].SetColor(new Color(puddleColor.r, puddleColor.g, puddleColor.b, 1f));
+			if (tiles[j] != null)
+				tiles[j].SetColor(new Color(puddleColor.r, puddleColor.g, puddleColor.b, 1f));
 		}
 		for (int k = 0; k < SnowsList.Count; k++)
 		{
+			if (SnowsList[k] == null) continue;
 			SnowsList[k].TimeChange();
 			SnowsList[k].ChangeColor(SnowScence.color);
 		}
 		for (int l = 0; l < ScenceItem.Count; l++)
 		{
-			ScenceItem[l].color = new Color(puddleColor.r, puddleColor.g, puddleColor.b, 1f);
+			if (ScenceItem[l] != null)
+				ScenceItem[l].color = new Color(puddleColor.r, puddleColor.g, puddleColor.b, 1f);
 		}
 		int hailScale = SkyManager.Instance.HailScale;
 		if (!HailSence1.enabled && hailScale > 0)
@@ -272,7 +282,8 @@ public class CustomYard : MapBase
 				StartCoroutine(HailDisplay(HailSence3, isOpen: false));
 			}
 		}
-		if (GameManager.Instance.isClient || !LVManager.Instance.GameIsStart)
+		if (GameManager.Instance == null || GameManager.Instance.isClient ||
+		    LVManager.Instance == null || !LVManager.Instance.GameIsStart)
 		{
 			return;
 		}
@@ -299,7 +310,7 @@ public class CustomYard : MapBase
 			List<Grid> list = new List<Grid>();
 			for (int m = 0; m < gridList.Count; m++)
 			{
-				if (gridList[m].Point.x >= GraveStoneLine && !gridList[m].HaveGraveStone)
+				if (gridList[m] != null && gridList[m].Point.x >= GraveStoneLine && !gridList[m].HaveGraveStone)
 				{
 					list.Add(gridList[m]);
 				}
@@ -310,13 +321,14 @@ public class CustomYard : MapBase
 				list[Random.Range(0, list.Count)].HaveGraveStone = true;
 			}
 		}
-		if (SkyManager.Instance.RainScale == 0 && SkyManager.Instance.HailScale == 0 && puddles.Count > 0 && Random.Range(0, 15) > 10)
+		if (MapManager.Instance.puddles != null &&
+		    SkyManager.Instance.RainScale == 0 && SkyManager.Instance.HailScale == 0 &&
+		    MapManager.Instance.puddles.Count > 0 && Random.Range(0, 15) > 10)
 		{
-			int index = Random.Range(0, puddles.Count);
-			if (MapManager.Instance.GetCurrMap(puddles[index].transform.position) == this)
-			{
-				puddles[index].StartDisappear();
-			}
+			int index = Random.Range(0, MapManager.Instance.puddles.Count);
+			Puddle puddle = MapManager.Instance.puddles[index];
+			if (puddle != null && MapManager.Instance.GetCurrMap(puddle.transform.position) == this)
+				puddle.StartDisappear();
 		}
 		if (SkyManager.Instance.RainScale <= 2)
 		{
@@ -331,8 +343,10 @@ public class CustomYard : MapBase
 		{
 			return;
 		}
+		if (gridList == null || gridList.Count == 0 || MapManager.Instance.puddles == null)
+			return;
 		int num5 = Random.Range(0, gridList.Count);
-		if (gridList[num5].isHavePuddle || puddles.Count >= 5)
+		if (gridList[num5] == null || gridList[num5].isHavePuddle || MapManager.Instance.puddles.Count >= 5)
 		{
 			return;
 		}
@@ -390,8 +404,12 @@ public class CustomYard : MapBase
 		{
 			return;
 		}
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null ||
+		    GameManager.Instance.GameConf.Puddle == null || MapManager.Instance == null)
+			return;
+
 		PuddleSpawn puddleSpawn = new PuddleSpawn();
-		if (GameManager.Instance.isServer)
+		if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 		{
 			puddleSpawn.OnlineId = OnlineNetworkServer.Instance.ItemId;
 			for (int n = 0; n < list2.Count; n++)
@@ -401,9 +419,17 @@ public class CustomYard : MapBase
 			puddleSpawn.InitPos = vector + new Vector2(0f, -0.3f);
 			OnlineNetworkServer.Instance.SpawnPuddle(puddleSpawn);
 		}
-		Puddle component = Object.Instantiate(GameManager.Instance.GameConf.Puddle).GetComponent<Puddle>();
+		GameObject puddleObject = Object.Instantiate(GameManager.Instance.GameConf.Puddle);
+		Puddle component = puddleObject != null ? puddleObject.GetComponent<Puddle>() : null;
+		if (component == null)
+		{
+			if (puddleObject != null) Object.Destroy(puddleObject);
+			Debug.LogError("[CustomYard] Puddle prefab is missing Puddle component.");
+			return;
+		}
 		component.CreateInit(list2, vector + new Vector2(0f, -0.3f), puddleSpawn.OnlineId);
 		component.transform.SetParent(base.transform);
+		if (MapManager.Instance.puddles == null) MapManager.Instance.puddles = new List<Puddle>();
 		MapManager.Instance.puddles.Add(component);
 	}
 
@@ -535,13 +561,22 @@ public class CustomYard : MapBase
 
 	private void SpawnSnow(bool Fade)
 	{
-		if (SnowsList.Count > 0)
-		{
+		if (SnowsList == null) SnowsList = new List<Snow>();
+		if (SnowsList.Count > 0 || gridList == null ||
+		    GameManager.Instance == null || GameManager.Instance.GameConf == null ||
+		    GameManager.Instance.GameConf.Snow == null)
 			return;
-		}
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			Snow component = Object.Instantiate(GameManager.Instance.GameConf.Snow).GetComponent<Snow>();
+			if (gridList[i] == null) continue;
+			GameObject snowObject = Object.Instantiate(GameManager.Instance.GameConf.Snow);
+			Snow component = snowObject != null ? snowObject.GetComponent<Snow>() : null;
+			if (component == null)
+			{
+				if (snowObject != null) Object.Destroy(snowObject);
+				Debug.LogError("[CustomYard] Snow prefab is missing Snow component.");
+				continue;
+			}
 			component.transform.position = gridList[i].Position;
 			component.CreateInit(gridList[i], Fade);
 			component.transform.SetParent(base.transform);
@@ -563,14 +598,15 @@ public class CustomYard : MapBase
 
 	public override void SpawnAllGraveStone()
 	{
-		if (GameManager.Instance.isClient || GraveStoneNum <= 0)
+		if (GameManager.Instance == null || GameManager.Instance.isClient ||
+		    gridList == null || GraveStoneNum <= 0)
 		{
 			return;
 		}
 		List<Grid> list = new List<Grid>();
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i].Point.x >= GraveStoneLine && !gridList[i].HaveGraveStone)
+			if (gridList[i] != null && gridList[i].Point.x >= GraveStoneLine && !gridList[i].HaveGraveStone)
 			{
 				list.Add(gridList[i]);
 			}
@@ -602,15 +638,27 @@ public class CustomYard : MapBase
 	{
 		for (int i = 0; i < mowers.Count; i++)
 		{
-			if (!mowers[i].IsRun)
+			if (mowers[i] != null && !mowers[i].IsRun)
 			{
 				mowers[i].DestroyMower();
 			}
 		}
+		if (MapManager.Instance == null || GameManager.Instance == null ||
+		    GameManager.Instance.GameConf == null || GameManager.Instance.GameConf.LawnMover == null ||
+		    PoolManager.Instance == null)
+			return;
 		for (int j = 0; j < MapGridNum.y; j++)
 		{
 			Grid farestGrid = MapManager.Instance.GetFarestGrid(base.transform.position, getLeft: true, j);
-			LawnMower component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.LawnMover).GetComponent<LawnMower>();
+			if (farestGrid == null) continue;
+			GameObject mowerObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.LawnMover);
+			LawnMower component = mowerObject != null ? mowerObject.GetComponent<LawnMower>() : null;
+			if (component == null)
+			{
+				if (mowerObject != null) Object.Destroy(mowerObject);
+				Debug.LogError("[CustomYard] LawnMover prefab is missing LawnMower component.");
+				continue;
+			}
 			component.Init(farestGrid, new Vector2(farestGrid.Position.x - 1.2f, farestGrid.Position.y - 0.2f));
 			component.transform.SetParent(base.transform);
 			component.OnlineID = j;
