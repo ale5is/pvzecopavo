@@ -268,3 +268,13 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - Made all invincibility reads in the damage paths tolerate a missing `ZombieManager` during teardown.
 - Corrected a duplicated `GameManager.Instance.isServer` condition in `BoomHurt` and guarded the associated network send; offline death handling now tolerates a missing `GameManager`.
 - Validation remains static source inspection only. Unity import/compilation, prefab references, Play Mode, multiplayer synchronization, and platform builds have not been run.
+
+
+### PlantBase follow-up — damage, death and visual effects (2026-11-30)
+
+- Plant damage no longer dereferences a missing `PlantManager` to read the invincibility flag; absent manager defaults to normal damage processing.
+- Death cleanup tolerates absent UI and network services, and avoids accessing a missing grid when selecting the flattened-death path.
+- Flattened death now safely handles absent grid, optional squash-achievement services, optional shadow/ZZZ objects, and a PlantManager that disappears before pool cleanup.
+- Plant hurt audio now checks that the audio manager, game manager, and audio configuration exist before playing sounds.
+- Brightness effects now exit cleanly when their renderer/material is missing, and bulk brightness updates skip null renderer/material entries.
+- Static delimiter scan passed. Unity import/compilation, prefab hierarchy validation, Play Mode, multiplayer and platform builds remain untested.
