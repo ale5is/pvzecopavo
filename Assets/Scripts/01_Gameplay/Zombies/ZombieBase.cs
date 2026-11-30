@@ -291,14 +291,14 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 		set
 		{
-			if (state == ZombieState.Dead || ((IsCriticalState || dontChangeState) && value != ZombieState.Dead && LVManager.Instance.GameIsStart) || (GameManager.Instance.isClient && value == ZombieState.Dead))
+			if (state == ZombieState.Dead || ((IsCriticalState || dontChangeState) && value != ZombieState.Dead && LVManager.Instance != null && LVManager.Instance.GameIsStart) || (GameManager.Instance != null && GameManager.Instance.isClient && value == ZombieState.Dead))
 			{
 				return;
 			}
 			if (value == ZombieState.Dead)
 			{
 				dontChangeState = false;
-				if (GameManager.Instance.isServer)
+				if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 				{
 					SynItem synItem = new SynItem();
 					synItem.OnlineId = OnlineId;
@@ -498,7 +498,7 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 		set
 		{
-			if (ZombieManager.Instance.ZombieInvincible)
+			if (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible)
 			{
 				return;
 			}
