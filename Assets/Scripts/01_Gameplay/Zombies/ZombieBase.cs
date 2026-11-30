@@ -1933,16 +1933,22 @@ public abstract class ZombieBase : MonoBehaviour
 
 	private void Dead(bool canDropItem = true, float delay = 1f)
 	{
-		CreatePanel.Instance.ZombieDeadEvent(this);
+		if (CreatePanel.Instance != null)
+			CreatePanel.Instance.ZombieDeadEvent(this);
 		hp = 0;
-		collider2d.enabled = false;
+		if (collider2d != null)
+			collider2d.enabled = false;
 		ZombieOnDead(canDropItem);
-		if (canDropItem && LV.Instance.CurrLVType != LVType.IZombie)
+		if (canDropItem && LV.Instance != null && LV.Instance.CurrLVType != LVType.IZombie &&
+		    LvItemManager.Instance != null)
 		{
 			LvItemManager.Instance.DropCoin(base.transform.position);
 		}
 		StopAllCoroutines();
-		ZombieManager.Instance.RemoveZombie(this);
+		if (ZombieManager.Instance != null)
+			ZombieManager.Instance.RemoveZombie(this);
+		else
+			Debug.LogWarning("[ZombieBase] ZombieManager is unavailable while cleaning up a dead zombie.");
 		if (delay == 0f)
 		{
 			ReturnToPool();
