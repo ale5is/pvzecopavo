@@ -323,7 +323,15 @@ public class GameManager : MonoBehaviour
 
         if (!Directory.Exists(SavePath))
         {
-            Directory.CreateDirectory(SavePath);
+            try
+            {
+                Directory.CreateDirectory(SavePath);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError("[GameManager] Could not create save directory '" + SavePath + "': " + exception.Message);
+                return false;
+            }
             return false;
         }
 
@@ -758,11 +766,6 @@ public class GameManager : MonoBehaviour
         if (string.IsNullOrEmpty(lastSavePath))
             return;
 
-        if (!Directory.Exists(lastSavePath))
-        {
-            Directory.CreateDirectory(lastSavePath);
-        }
-
         string file =
             Path.Combine(
                 lastSavePath,
@@ -1133,9 +1136,6 @@ public class GameManager : MonoBehaviour
     {
         if (string.IsNullOrEmpty(SavePath))
             return;
-
-        if (!Directory.Exists(SavePath))
-            Directory.CreateDirectory(SavePath);
 
         var setPanel = UIManager.Instance != null
             ? UIManager.Instance.SetPanel
