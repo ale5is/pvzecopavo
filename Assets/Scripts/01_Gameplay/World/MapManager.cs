@@ -186,7 +186,10 @@ public class MapManager : MonoBehaviour
 	{
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			mapList[i].SpawnMower();
+			if (mapList[i] != null)
+			{
+				mapList[i].SpawnMower();
+			}
 		}
 	}
 
@@ -199,12 +202,22 @@ public class MapManager : MonoBehaviour
 		List<IZombieBrain> list = new List<IZombieBrain>();
 		for (int i = 0; i < mapList.Count; i++)
 		{
+			if (mapList[i] == null || mapList[i].GridList == null)
+			{
+				continue;
+			}
 			for (int j = 0; j < mapList[i].GridList.Count; j++)
 			{
-				if (mapList[i].GridList[j].Point.x == 0)
+				Grid grid = mapList[i].GridList[j];
+				if (grid != null && grid.Point.x == 0)
 				{
-					IZombieBrain component = ZombieManager.Instance.GetNewZombie(ZombieType.IZombieBrain).GetComponent<IZombieBrain>();
-					ZombieManager.Instance.UpdateZombie(ZombieType.IZombieBrain, component, mapList[i].GridList[j].Position - new Vector2(1f, 0f), mapList[i].GridList[j].Point.y);
+					GameObject zombieObject = ZombieManager.Instance.GetNewZombie(ZombieType.IZombieBrain);
+					IZombieBrain component = zombieObject != null ? zombieObject.GetComponent<IZombieBrain>() : null;
+					if (component == null)
+					{
+						continue;
+					}
+					ZombieManager.Instance.UpdateZombie(ZombieType.IZombieBrain, component, grid.Position - new Vector2(1f, 0f), grid.Point.y);
 					component.RatThis();
 					list.Add(component);
 				}
@@ -226,15 +239,24 @@ public class MapManager : MonoBehaviour
 		int mapCount = Mathf.Min(mapList.Count, LV.Instance.StartPlants.Count);
 		for (int i = 0; i < mapCount; i++)
 		{
-			int num = 0;
-			List<Grid> gridList = mapList[i].GridList;
+			MapBase map = mapList[i];
 			List<List<PlantType>> list = LV.Instance.StartPlants[i];
-			if (list.Count > 0)
+			if (map == null || map.GridList == null || list == null)
+			{
+				continue;
+			}
+			int num = 0;
+			List<Grid> gridList = map.GridList;
+			if (list.Count > 0 && list[0] != null)
 			{
 				num = list[0].Count - 1;
 			}
 			for (int j = 0; j < gridList.Count; j++)
 			{
+				if (gridList[j] == null)
+				{
+					continue;
+				}
 				if (gridList[j].Point.x <= num)
 				{
 					gridList[j].CanPlaceZombie = false;
@@ -244,7 +266,7 @@ public class MapManager : MonoBehaviour
 					gridList[j].CanPlaceZombie = true;
 				}
 			}
-			mapList[i].SetStripe(num);
+			map.SetStripe(num);
 		}
 	}
 
@@ -264,22 +286,42 @@ public class MapManager : MonoBehaviour
 			List<Vase> list = new List<Vase>();
 			List<Vase> list2 = new List<Vase>();
 			MapBase map = mapList[i];
-			List<List<VaseType>> list3 = new List<List<VaseType>>(LV.Instance.VaseBreakerVase[i]);
+			List<List<VaseType>> sourceVases = LV.Instance.VaseBreakerVase[i];
+			if (map == null || map.GridList == null || sourceVases == null)
+			{
+				continue;
+			}
+			List<List<VaseType>> list3 = new List<List<VaseType>>(sourceVases);
 			list3.Shuffle();
 			for (int j = 0; j < list3.Count; j++)
 			{
+				if (list3[j] == null)
+				{
+					continue;
+				}
 				List<int> list4 = new List<int>();
 				for (int k = 0; k < list3[j].Count; k++)
 				{
-					list4.Add(list3[j][k].PlaceX);
+					if (list3[j][k] != null)
+					{
+						list4.Add(list3[j][k].PlaceX);
+					}
 				}
 				list4.Shuffle();
 				for (int l = 0; l < list3[j].Count; l++)
 				{
+					if (list3[j][l] == null || l >= list4.Count)
+					{
+						continue;
+					}
 					Grid thisGrid = GetThisGrid(map, list4[l], j);
 					if (thisGrid != null)
 					{
 						Vase item = LvItemManager.Instance.CreateVase(thisGrid, list3[j][l]);
+						if (item == null)
+						{
+							continue;
+						}
 						if (list3[j][l].plantType != PlantType.Nope)
 						{
 							list.Add(item);
