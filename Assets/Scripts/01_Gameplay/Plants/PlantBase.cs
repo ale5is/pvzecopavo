@@ -261,7 +261,8 @@ public abstract class PlantBase : MonoBehaviour
 			if (isFacingLeft != value)
 			{
 				isFacingLeft = value;
-				base.transform.localScale = new Vector3(0f - base.transform.localScale.x, base.transform.localScale.y);
+				Vector3 currentScale = base.transform.localScale;
+				base.transform.localScale = new Vector3(0f - currentScale.x, currentScale.y, currentScale.z);
 				ChangeFacingEvent();
 			}
 		}
@@ -331,7 +332,8 @@ public abstract class PlantBase : MonoBehaviour
 		SpeedRate = 1f;
 		BaseAnimSpeed = 1f;
 		isFacingLeft = false;
-		base.transform.localScale = new Vector3(Mathf.Abs(base.transform.localScale.x), base.transform.localScale.y);
+		Vector3 currentScale = base.transform.localScale;
+		base.transform.localScale = new Vector3(Mathf.Abs(currentScale.x), currentScale.y, currentScale.z);
 		isHypno = false;
 		needHypnoPurple = false;
 		FrozenLevel = 0;
