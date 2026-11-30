@@ -197,7 +197,10 @@ public class DiggerZombie : ZombieBase
 	{
 		if (!isDigging)
 		{
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CharredZombieDigger).GetComponent<CharredZombie>().CreateInit(base.transform.position, new Vector3(0f, TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale, (!pickaxe.enabled) ? 1 : 0);
+			GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CharredZombieDigger : null;
+			CharredZombie effect = GetPooledEffect<CharredZombie>(prefab, "charred digger zombie");
+			if (effect != null)
+				effect.CreateInit(base.transform.position, new Vector3(0f, TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale, (!pickaxe.enabled) ? 1 : 0);
 		}
 		DirectDead(canDropItem: true, 0f, synClient: true);
 	}
