@@ -147,7 +147,12 @@ public class Grid
 			if (!haveGraveStone & value)
 			{
 				GraveStone = MapManager.Instance.GraveStoneUp(this);
-				if (CurrPlantBase != null)
+				if (GraveStone == null)
+				{
+					Debug.LogError("[Grid] Grave stone could not be created; the grid state will remain unchanged.");
+					value = false;
+				}
+				else if (CurrPlantBase != null)
 				{
 					if (CurrPlantBase.ProtectPlant != null)
 					{
@@ -187,7 +192,12 @@ public class Grid
 			if (!haveCrater & value)
 			{
 				Crater = MapManager.Instance.CreateCrater(this);
-				if (CurrPlantBase != null)
+				if (Crater == null)
+				{
+					Debug.LogError("[Grid] Crater could not be created; the grid state will remain unchanged.");
+					value = false;
+				}
+				else if (CurrPlantBase != null)
 				{
 					CurrPlantBase.Dead();
 				}
@@ -416,13 +426,21 @@ public class Grid
 
 	public void DesToryGrid()
 	{
-		if (HaveCrater)
+		if (HaveCrater && Crater != null)
 		{
-			Crater.GetComponent<Crater>().DestoryThis();
+			Crater component = Crater.GetComponent<Crater>();
+			if (component != null)
+			{
+				component.DestoryThis();
+			}
+			else
+			{
+				Object.Destroy(Crater);
+			}
 		}
-		if (HaveGraveStone)
+		if (HaveGraveStone && GraveStone != null)
 		{
-			GraveStone.GetComponent<GraveStone>().DestoryThis();
+			GraveStone.DestoryThis();
 		}
 		if (HaveRightLadder)
 		{
