@@ -415,10 +415,12 @@ public class LVManager : MonoBehaviour
 
         if (GameManager.Instance == null ||
             LV.Instance == null ||
-            SpectatorList.Instance == null)
+            SpectatorList.Instance == null ||
+            MapManager.Instance == null ||
+            CameraControl.Instance == null)
         {
             Debug.LogError(
-                "LVManager: faltan GameManager, LV o SpectatorList."
+                "LVManager: faltan GameManager, LV, SpectatorList, MapManager o CameraControl."
             );
             yield break;
         }
@@ -492,7 +494,8 @@ public class LVManager : MonoBehaviour
                 yield break;
             }
 
-            if (loadBag.ZTypesSplit == null || loadBag.ZombieTypes == null)
+            if (loadBag.LoadMapTypes == null || loadBag.LoadMapTypes.Count == 0 ||
+                loadBag.ZTypesSplit == null || loadBag.ZombieTypes == null)
             {
                 Debug.LogError(
                     "LVManager: LoadLVBag no contiene la distribución de zombis."
@@ -1319,7 +1322,8 @@ public class LVManager : MonoBehaviour
 
         StopLevelCoroutines();
 
-        GameManager.Instance.SaveSAInfo();
+        if (GameManager.Instance != null)
+            GameManager.Instance.SaveSAInfo();
 
         if (LvItemManager.Instance != null)
             LvItemManager.Instance.LvReset();
