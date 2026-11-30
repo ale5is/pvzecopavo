@@ -235,7 +235,12 @@ public class SlimeZombie : ZombieBase
 			if (list.Count > j)
 			{
 				Vector2 vector = new Vector2(Random.Range(0.1f, 0.5f) * (float)num2, 0f);
-				ZombieManager.Instance.UpdateZombie(ZombieType.SlimeZombie, list[j].Position + vector).GetComponent<SlimeZombie>().SetChild(SplitLvl);
+				ZombieBase childBase = ZombieManager.Instance != null
+					? ZombieManager.Instance.UpdateZombie(ZombieType.SlimeZombie, list[j].Position + vector)
+					: null;
+				SlimeZombie child = childBase as SlimeZombie;
+				if (child != null)
+					child.SetChild(SplitLvl);
 			}
 		}
 	}
