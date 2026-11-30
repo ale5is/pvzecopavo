@@ -71,11 +71,30 @@ public class GameManager : MonoBehaviour
             DirectoryInfo directory =
                 Directory.GetParent(Application.dataPath);
 
-            return Path.Combine(
-                directory.FullName,
-                "saves"
-            );
+            string root = directory != null
+                ? directory.FullName
+                : Application.persistentDataPath;
+
+            return Path.Combine(root, "saves");
         }
+    }
+
+    private string GetCustomContentPath(string category)
+    {
+        string root;
+        if (IsMobilePlatform)
+        {
+            root = Application.persistentDataPath;
+        }
+        else
+        {
+            DirectoryInfo directory = Directory.GetParent(Application.dataPath);
+            root = directory != null
+                ? directory.FullName
+                : Application.persistentDataPath;
+        }
+
+        return Path.Combine(root, "custom", category);
     }
 
     public static string Encrypt(string data)
@@ -507,12 +526,19 @@ public class GameManager : MonoBehaviour
                 new List<bool>();
         }
 
-        if (LocalPlayerSave.MoreOptions.Count == 0)
+        while (LocalPlayerSave.MoreOptions.Count < 10)
         {
-            for (int i = 0; i < 10; i++)
-            {
-                LocalPlayerSave.MoreOptions.Add(false);
-            }
+            LocalPlayerSave.MoreOptions.Add(false);
+        }
+
+        if (LocalPlayerSave.LastSelectedCard == null)
+        {
+            LocalPlayerSave.LastSelectedCard = new List<CardType>();
+        }
+
+        if (LocalPlayerSave.SpItems == null)
+        {
+            LocalPlayerSave.SpItems = new List<SpItem>();
         }
 
         if (LocalPlayerSave.QuickChat == null)
@@ -607,9 +633,9 @@ public class GameManager : MonoBehaviour
             );
 
             LocalPlayerSave.LastSelectedCard =
-                new List<CardType>(
-                    SeedBank.Instance.LastSelectCard
-                );
+                SeedBank.Instance.LastSelectCard != null
+                    ? new List<CardType>(SeedBank.Instance.LastSelectCard)
+                    : new List<CardType>();
         }
         else
         {
@@ -726,6 +752,9 @@ public class GameManager : MonoBehaviour
         if (LocalPlayerSave == null)
             return;
 
+        if (LocalPlayerSave.UnlockedPlants == null)
+            LocalPlayerSave.UnlockedPlants = new List<PlantType>();
+
         if (plantType == PlantType.Nope ||
             plantType == PlantType.MoonTombStone ||
             plantType == PlantType.RepeaterReverse ||
@@ -754,28 +783,45 @@ public class GameManager : MonoBehaviour
 
     public LvSave GetLvSave(int LVid)
     {
-        if (CurrLvSeries == null ||
-            CurrLvSeries.LvSaves == null ||
-            CurrLvSeries.LvSaves.Count == 0)
-        {
+        if (CurrLvSeries == null)
             return null;
+
+        int series = LVid / 10000;
+        int currentSeries = 0;
+        bool hasCurrentSeries = false;
+
+        List<List<LvSave>> allSaveLists = new List<List<LvSave>>
+        {
+            CurrLvSeries.LvSaves,
+            CurrLvSeries.LvSavesMiniGame,
+            CurrLvSeries.LvSavesPuzzle
+        };
+
+        for (int i = 0; i < allSaveLists.Count && !hasCurrentSeries; i++)
+        {
+            List<LvSave> saves = allSaveLists[i];
+            if (saves == null) continue;
+
+            for (int j = 0; j < saves.Count; j++)
+            {
+                if (saves[j] == null) continue;
+                currentSeries = saves[j].LvId / 10000;
+                hasCurrentSeries = true;
+                break;
+            }
         }
 
-        int series =
-            LVid / 10000;
-
-        int currentSeries =
-            CurrLvSeries.LvSaves[0].LvId / 10000;
-
-        if (series != currentSeries)
-        {
+        if (!hasCurrentSeries || series != currentSeries)
             LoadLvInfo(series);
-        }
 
-        foreach (LvSave save in
-                 GetLvSaves(LV.Instance.CurrLvId))
+        List<LvSave> targetSaves = GetLvSaves(LVid);
+        if (targetSaves == null)
+            return null;
+
+        for (int i = 0; i < targetSaves.Count; i++)
         {
-            if (save.LvId == LVid)
+            LvSave save = targetSaves[i];
+            if (save != null && save.LvId == LVid)
                 return save;
         }
 
@@ -821,7 +867,7 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        if (!loaded)
+        if (!loaded || CurrLvSeries == null)
         {
             CurrLvSeries = new LvSeries();
         }
@@ -907,7 +953,8 @@ public class GameManager : MonoBehaviour
     public void SaveLvInfo(bool saveCurrLv)
     {
         if (CurrLvSeries == null ||
-            LV.Instance == null)
+            LV.Instance == null ||
+            string.IsNullOrEmpty(lastSavePath))
         {
             return;
         }
@@ -927,14 +974,15 @@ public class GameManager : MonoBehaviour
         {
             foreach (LvSave save in saves)
             {
-                if (save.LvId != LV.Instance.CurrLvId)
+                if (save == null || save.LvId != LV.Instance.CurrLvId)
                     continue;
 
                 if (LV.Instance.IsEasy)
                 {
                     if ((save.PassTime <= 10 ||
-                         LVManager.Instance.PassTime <
-                         save.PassTime) &&
+                         LVManager.Instance != null &&
+                         LVManager.Instance.PassTime < save.PassTime) &&
+                        LVManager.Instance != null &&
                         LVManager.Instance.PassTime > 10)
                     {
                         save.PassTime =
@@ -946,8 +994,9 @@ public class GameManager : MonoBehaviour
                 else
                 {
                     if ((save.HardPTime <= 10 ||
-                         LVManager.Instance.PassTime <
-                         save.HardPTime) &&
+                         LVManager.Instance != null &&
+                         LVManager.Instance.PassTime < save.HardPTime) &&
+                        LVManager.Instance != null &&
                         LVManager.Instance.PassTime > 10)
                     {
                         save.HardPTime =
@@ -961,8 +1010,12 @@ public class GameManager : MonoBehaviour
             }
         }
 
+        int firstValidIndex = saves.FindIndex(save => save != null);
+        if (firstValidIndex < 0)
+            return;
+
         int series =
-            saves[0].LvId / 10000;
+            saves[firstValidIndex].LvId / 10000;
 
         string file =
             Path.Combine(
