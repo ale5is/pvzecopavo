@@ -743,8 +743,212 @@ public class ZombieManager : MonoBehaviour
 		return GetSummonZombie(Type, mapPos, needSpawnLimit, ref updateLine);
 	}
 
+	private GameObject GetZombiePrefab(ZombieType type)
+	{
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null)
+			return null;
+
+		return type switch
+		{
+\t\t\tZombieType.PvPTarget => GameManager.Instance.GameConf.PvPTarget,
+\t\t\tZombieType.IZombieBrain => GameManager.Instance.GameConf.IZombieBrain,
+\t\t\tZombieType.NormalZombie => GameManager.Instance.GameConf.Zombie,
+\t\t\tZombieType.FlagZombie => GameManager.Instance.GameConf.Zombie,
+\t\t\tZombieType.FlagBucketZombie => GameManager.Instance.GameConf.Zombie,
+\t\t\tZombieType.TubeZombie => GameManager.Instance.GameConf.Zombie,
+\t\t\tZombieType.TubeConeZombie => GameManager.Instance.GameConf.Zombie,
+\t\t\tZombieType.TubeBucketZombie => GameManager.Instance.GameConf.Zombie,
+\t\t\tZombieType.TubeDoorZombie => GameManager.Instance.GameConf.Zombie,
+\t\t\tZombieType.TubeDoorConeZombie => GameManager.Instance.GameConf.Zombie,
+\t\t\tZombieType.TubeDoorBucketZombie => GameManager.Instance.GameConf.Zombie,
+\t\t\tZombieType.BobsledZombie => GameManager.Instance.GameConf.BobsledZombie,
+\t\t\tZombieType.BobsledZombieHelmet => GameManager.Instance.GameConf.BobsledZombie,
+\t\t\tZombieType.BobsledZombieSled => GameManager.Instance.GameConf.BobsledZombie,
+\t\t\tZombieType.BobsledZombieHelmetSled => GameManager.Instance.GameConf.BobsledZombie,
+\t\t\tZombieType.ImpZpmbie => GameManager.Instance.GameConf.ImpZombie,
+\t\t\tZombieType.ConeZombie => GameManager.Instance.GameConf.Zombie,
+\t\t\tZombieType.Polevaulter => GameManager.Instance.GameConf.Polevaulter,
+\t\t\tZombieType.PaperZombie => GameManager.Instance.GameConf.PaperZombie,
+\t\t\tZombieType.DiggerZombie => GameManager.Instance.GameConf.DiggerZombie,
+\t\t\tZombieType.BalloonZombie => GameManager.Instance.GameConf.BalloonZombie,
+\t\t\tZombieType.JacksonZombie => GameManager.Instance.GameConf.JacksonZombie,
+\t\t\tZombieType.DancerZombie => GameManager.Instance.GameConf.DancerZombie,
+\t\t\tZombieType.SnorkleZombie => GameManager.Instance.GameConf.SnorkleZombie,
+\t\t\tZombieType.SnorkleZombieHelmet => GameManager.Instance.GameConf.SnorkleZombie,
+\t\t\tZombieType.LadderZombie => GameManager.Instance.GameConf.LadderZombie,
+\t\t\tZombieType.DolphinriderZombie => GameManager.Instance.GameConf.DolphinriderZombie,
+\t\t\tZombieType.BucketZombie => GameManager.Instance.GameConf.Zombie,
+\t\t\tZombieType.DoorZombie => GameManager.Instance.GameConf.Zombie,
+\t\t\tZombieType.Yeti => GameManager.Instance.GameConf.Yeti,
+\t\t\tZombieType.JackboxZombie => GameManager.Instance.GameConf.JackboxZombie,
+\t\t\tZombieType.PogoZombie => GameManager.Instance.GameConf.PogoZombie,
+\t\t\tZombieType.DoorAndCone => GameManager.Instance.GameConf.Zombie,
+\t\t\tZombieType.FootballZombie => GameManager.Instance.GameConf.Zombie_Football,
+\t\t\tZombieType.Zomboni => GameManager.Instance.GameConf.ZamboniZombie,
+\t\t\tZombieType.BungiZombie => GameManager.Instance.GameConf.BungiZombie,
+\t\t\tZombieType.HeavyBungiZombie => GameManager.Instance.GameConf.BungiZombie,
+\t\t\tZombieType.GargantuarInjured => GameManager.Instance.GameConf.Gargantuar,
+\t\t\tZombieType.CatapultZombie => GameManager.Instance.GameConf.CatapultZombie,
+\t\t\tZombieType.RockCatapultZombie => GameManager.Instance.GameConf.CatapultZombie,
+\t\t\tZombieType.RoadrollerZombie => GameManager.Instance.GameConf.RoadrollerZombie,
+\t\t\tZombieType.DoorAndBucket => GameManager.Instance.GameConf.Zombie,
+\t\t\tZombieType.BlackFootball => GameManager.Instance.GameConf.Zombie_BlackFootball,
+\t\t\tZombieType.Gargantuar => GameManager.Instance.GameConf.Gargantuar,
+\t\t\tZombieType.GargantuarRedeye => GameManager.Instance.GameConf.Gargantuar,
+\t\t\tZombieType.GargantuarHelmet => GameManager.Instance.GameConf.Gargantuar,
+\t\t\tZombieType.GargantuarHelmetRedeye => GameManager.Instance.GameConf.Gargantuar,
+\t\t\tZombieType.SwampNormal => GameManager.Instance.GameConf.SwampZombie,
+\t\t\tZombieType.FlagSwampZombie => GameManager.Instance.GameConf.SwampZombie,
+\t\t\tZombieType.StoolZombie => GameManager.Instance.GameConf.SwampZombie,
+\t\t\tZombieType.SwampBucket => GameManager.Instance.GameConf.SwampZombie,
+\t\t\tZombieType.SwampDoor => GameManager.Instance.GameConf.SwampZombie,
+\t\t\tZombieType.SwampDoorAndStool => GameManager.Instance.GameConf.SwampZombie,
+\t\t\tZombieType.SwampDoorAndBucket => GameManager.Instance.GameConf.SwampZombie,
+\t\t\tZombieType.Ghost => GameManager.Instance.GameConf.GhostZombie,
+\t\t\tZombieType.Crocodile => GameManager.Instance.GameConf.Crocodile,
+\t\t\tZombieType.StarveZombie => GameManager.Instance.GameConf.StarveZombie,
+\t\t\tZombieType.SlimeZombie => GameManager.Instance.GameConf.SlimeZombie,
+\t\t\tZombieType.SwampGargantuar => GameManager.Instance.GameConf.SwampGargantuar,
+\t\t\tZombieType.SwampGargantuarNoCro => GameManager.Instance.GameConf.SwampGargantuar,
+\t\t\tZombieType.SwampGargantuarBlueEye => GameManager.Instance.GameConf.SwampGargantuar,
+\t\t\tZombieType.SwampGargantuarBlueEyeNoCro => GameManager.Instance.GameConf.SwampGargantuar,
+\t\t\tZombieType.PeaShooterZombie => GameManager.Instance.GameConf.PeaShooterZombie,
+\t\t\tZombieType.SnowpeaShooterZombie => GameManager.Instance.GameConf.SnowpeaShooterZombie,
+\t\t\tZombieType.TorchwoodZombie => GameManager.Instance.GameConf.TorchwoodZombie,
+\t\t\tZombieType.HyponShroomZombie => GameManager.Instance.GameConf.HyponShroomZombie,
+\t\t\tZombieType.WallNutZombie => GameManager.Instance.GameConf.WallnutZombie,
+\t\t\tZombieType.TallNutZombie => GameManager.Instance.GameConf.TallnutZombie,
+\t\t\tZombieType.RepeaterZombie => GameManager.Instance.GameConf.RepeaterZombie,
+\t\t\tZombieType.GatlingZombie => GameManager.Instance.GameConf.GatlingZombie,
+\t\t\tZombieType.JalapenoZombie => GameManager.Instance.GameConf.JalapenoZombie,
+\t\t\tZombieType.IceShroomZombie => GameManager.Instance.GameConf.IceShroomZombie,
+\t\t\tZombieType.DoomShroomZombie => GameManager.Instance.GameConf.DoomShroomZombie,
+\t\t\tZombieType.SnowRepeaterZombie => GameManager.Instance.GameConf.SnowRepeaterZombie,
+\t\t\tZombieType.FumeShroomZombie => GameManager.Instance.GameConf.FumeShroomZombie,
+\t\t\tZombieType.GloomShroomZombie => GameManager.Instance.GameConf.GloomShroomZombie,
+\t\t\tZombieType.StarfruitZombie => GameManager.Instance.GameConf.StarfruitZombie,
+\t\t\tZombieType.SunflowerZombie => GameManager.Instance.GameConf.SunflowerZombie,
+\t\t\tZombieType.SquashZombie => GameManager.Instance.GameConf.SquashZombie,
+\t\t\tZombieType.UmbrellaZombie => GameManager.Instance.GameConf.UmbrallaZombie,
+\t\t\tZombieType.MelonpultZombie => GameManager.Instance.GameConf.WaterMelonZombie,
+\t\t\tZombieType.WinterMelonZombie => GameManager.Instance.GameConf.WinterMelonZombie,
+\t\t\tZombieType.CabbagepultZombie => GameManager.Instance.GameConf.CabbagepultZombie,
+			_ => null
+		};
+	}
+
+	private System.Type GetZombieComponentType(ZombieType type)
+	{
+		return type switch
+		{
+\t\t\tZombieType.PvPTarget => typeof(ZombieBase),
+\t\t\tZombieType.IZombieBrain => typeof(ZombieBase),
+\t\t\tZombieType.NormalZombie => typeof(Zombie),
+\t\t\tZombieType.FlagZombie => typeof(Zombie),
+\t\t\tZombieType.FlagBucketZombie => typeof(Zombie),
+\t\t\tZombieType.TubeZombie => typeof(Zombie),
+\t\t\tZombieType.TubeConeZombie => typeof(Zombie),
+\t\t\tZombieType.TubeBucketZombie => typeof(Zombie),
+\t\t\tZombieType.TubeDoorZombie => typeof(Zombie),
+\t\t\tZombieType.TubeDoorConeZombie => typeof(Zombie),
+\t\t\tZombieType.TubeDoorBucketZombie => typeof(Zombie),
+\t\t\tZombieType.BobsledZombie => typeof(BobsledZombie),
+\t\t\tZombieType.BobsledZombieHelmet => typeof(BobsledZombie),
+\t\t\tZombieType.BobsledZombieSled => typeof(BobsledZombie),
+\t\t\tZombieType.BobsledZombieHelmetSled => typeof(BobsledZombie),
+\t\t\tZombieType.ImpZpmbie => typeof(ImpZombie),
+\t\t\tZombieType.ConeZombie => typeof(Zombie),
+\t\t\tZombieType.Polevaulter => typeof(Polevaulter),
+\t\t\tZombieType.PaperZombie => typeof(PaperZombie),
+\t\t\tZombieType.DiggerZombie => typeof(DiggerZombie),
+\t\t\tZombieType.BalloonZombie => typeof(BalloonZombie),
+\t\t\tZombieType.JacksonZombie => typeof(JacksonZombie),
+\t\t\tZombieType.DancerZombie => typeof(DancerZombie),
+\t\t\tZombieType.SnorkleZombie => typeof(SnorkleZombie),
+\t\t\tZombieType.SnorkleZombieHelmet => typeof(SnorkleZombie),
+\t\t\tZombieType.LadderZombie => typeof(LadderZombie),
+\t\t\tZombieType.DolphinriderZombie => typeof(DolphinriderZombie),
+\t\t\tZombieType.BucketZombie => typeof(Zombie),
+\t\t\tZombieType.DoorZombie => typeof(Zombie),
+\t\t\tZombieType.Yeti => typeof(Yeti),
+\t\t\tZombieType.JackboxZombie => typeof(JackboxZombie),
+\t\t\tZombieType.PogoZombie => typeof(PogoZombie),
+\t\t\tZombieType.DoorAndCone => typeof(Zombie),
+\t\t\tZombieType.FootballZombie => typeof(FootballZombie),
+\t\t\tZombieType.Zomboni => typeof(Zamboni),
+\t\t\tZombieType.BungiZombie => typeof(BungiZombie),
+\t\t\tZombieType.HeavyBungiZombie => typeof(BungiZombie),
+\t\t\tZombieType.GargantuarInjured => typeof(Gargantuar),
+\t\t\tZombieType.CatapultZombie => typeof(CatapultZombie),
+\t\t\tZombieType.RockCatapultZombie => typeof(CatapultZombie),
+\t\t\tZombieType.RoadrollerZombie => typeof(RoadrollerZombie),
+\t\t\tZombieType.DoorAndBucket => typeof(Zombie),
+\t\t\tZombieType.BlackFootball => typeof(FootballZombie),
+\t\t\tZombieType.Gargantuar => typeof(Gargantuar),
+\t\t\tZombieType.GargantuarRedeye => typeof(Gargantuar),
+\t\t\tZombieType.GargantuarHelmet => typeof(Gargantuar),
+\t\t\tZombieType.GargantuarHelmetRedeye => typeof(Gargantuar),
+\t\t\tZombieType.SwampNormal => typeof(SwampZombie),
+\t\t\tZombieType.FlagSwampZombie => typeof(SwampZombie),
+\t\t\tZombieType.StoolZombie => typeof(SwampZombie),
+\t\t\tZombieType.SwampBucket => typeof(SwampZombie),
+\t\t\tZombieType.SwampDoor => typeof(SwampZombie),
+\t\t\tZombieType.SwampDoorAndStool => typeof(SwampZombie),
+\t\t\tZombieType.SwampDoorAndBucket => typeof(SwampZombie),
+\t\t\tZombieType.Ghost => typeof(Ghost),
+\t\t\tZombieType.Crocodile => typeof(Crocodile),
+\t\t\tZombieType.StarveZombie => typeof(StarveZombie),
+\t\t\tZombieType.SlimeZombie => typeof(SlimeZombie),
+\t\t\tZombieType.SwampGargantuar => typeof(SwampGargantuar),
+\t\t\tZombieType.SwampGargantuarNoCro => typeof(SwampGargantuar),
+\t\t\tZombieType.SwampGargantuarBlueEye => typeof(SwampGargantuar),
+\t\t\tZombieType.SwampGargantuarBlueEyeNoCro => typeof(SwampGargantuar),
+\t\t\tZombieType.PeaShooterZombie => typeof(PlantZombie),
+\t\t\tZombieType.SnowpeaShooterZombie => typeof(PlantZombie),
+\t\t\tZombieType.TorchwoodZombie => typeof(PlantZombie),
+\t\t\tZombieType.HyponShroomZombie => typeof(PlantZombie),
+\t\t\tZombieType.WallNutZombie => typeof(PlantZombie),
+\t\t\tZombieType.TallNutZombie => typeof(PlantZombie),
+\t\t\tZombieType.RepeaterZombie => typeof(PlantZombie),
+\t\t\tZombieType.GatlingZombie => typeof(PlantZombie),
+\t\t\tZombieType.JalapenoZombie => typeof(PlantZombie),
+\t\t\tZombieType.IceShroomZombie => typeof(PlantZombie),
+\t\t\tZombieType.DoomShroomZombie => typeof(PlantZombie),
+\t\t\tZombieType.SnowRepeaterZombie => typeof(PlantZombie),
+\t\t\tZombieType.FumeShroomZombie => typeof(PlantZombie),
+\t\t\tZombieType.GloomShroomZombie => typeof(PlantZombie),
+\t\t\tZombieType.StarfruitZombie => typeof(PlantZombie),
+\t\t\tZombieType.SunflowerZombie => typeof(PlantZombie),
+\t\t\tZombieType.SquashZombie => typeof(PlantZombie),
+\t\t\tZombieType.UmbrellaZombie => typeof(PlantZombie),
+\t\t\tZombieType.MelonpultZombie => typeof(PlantZombie),
+\t\t\tZombieType.WinterMelonZombie => typeof(PlantZombie),
+\t\t\tZombieType.CabbagepultZombie => typeof(PlantZombie),
+			_ => null
+		};
+	}
+
 	private ZombieBase GetSummonZombie(ZombieType Type, Vector2 mapPos, bool needSpawnLimit, ref int updateLine)
 	{
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null ||
+		    MapManager.Instance == null || PoolManager.Instance == null)
+			return null;
+
+		GameObject requiredPrefab = GetZombiePrefab(Type);
+		System.Type requiredComponent = GetZombieComponentType(Type);
+		if (requiredPrefab == null || requiredComponent == null)
+		{
+			Debug.LogError("[ZombieManager] Missing prefab or component mapping for zombie type: " + Type);
+			return null;
+		}
+		if (requiredPrefab.GetComponent(requiredComponent) == null)
+		{
+			Debug.LogError("[ZombieManager] Prefab '" + requiredPrefab.name +
+			               "' does not contain " + requiredComponent.Name +
+			               " required by zombie type " + Type + ".");
+			return null;
+		}
+
 		ZombieBase zombieBase = null;
 		switch (Type)
 		{
