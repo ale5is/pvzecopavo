@@ -57,7 +57,7 @@ Project settings identify Unity 2022.3.62f3 and URP 14.0.12.
 
 ## Known items not marked as fixed
 
-- The restored FlashTools Grab variants still use the original Built-in Render Pipeline `GrabPass`. URP does not provide Built-in `GrabPass` behavior. The project's URP pipeline assets also have opaque texture disabled. Therefore background-dependent blend modes (Darken, Difference, Invert, Overlay, Hardlight) still require a URP-native capture implementation and must be visually tested before this branch is considered complete.
+- FlashTools `SwfMaskedGrab` and `SwfSimpleGrab` now use URP 14 opaque-scene sampling instead of Built-in `GrabPass`, and all six quality-tier assets enable opaque texture. This is not pixel-identical to `GrabPass`: URP opaque texture excludes previously drawn transparent layers. Shader compilation, blend-mode visual comparison, transparent overlap, GPU cost, and platform rendering remain unverified.
 - `LitBaseShader` mask and normal contributions were enabled by changing the hard-coded interpolation factors from zero to one. This is a source-level correction, but the resulting appearance still needs validation against the project's actual materials and sprite assets.
 - This is a static-source repair pass, not a completed Unity validation. No Unity Editor import, shader compilation, Android/PC build, or Play Mode test was run in this environment. The full set of 469 scripts, 155 controllers, and 250 prefabs has not yet been individually validated.
 
@@ -228,3 +228,19 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 ### Validation boundary
 - Verified both updated shaders contain no `GrabPass`, include the URP opaque-texture library, have balanced ShaderLab braces, and are tagged for URP. Verified all six pipeline assets now request opaque texture.
 - This is a source/asset configuration repair only. Shader compilation, visual blend comparison, GPU cost and platform rendering still need Unity Editor/player validation. URP opaque texture samples the opaque scene buffer; unlike Built-in GrabPass, it does not include previously drawn transparent layers, so overlapping transparent blend effects require visual comparison.
+
+## Follow-up audit — LVManager startup, wave controls and reset dependencies (2026-11-30)
+
+### Confirmed findings and changes
+- Hardened `ResetScence` so a missing `PoolManager` no longer interrupts the rest of level teardown.
+- Hardened the wave-advance button path against a missing map list, missing/null wave-weight rows, a missing zombie manager, or an unavailable `NextWaveBtn`.
+- Guarded the `LastStand` and `RainPlant` state-list lookups when a level/sub-level has not populated `LvSpStates`.
+- Guarded the delayed card-selection audio callback when `GameManager` is unavailable.
+- Guarded the initial seed-bank animation and camera movement when `SeedBank`, `LV`, or `CameraControl` is missing.
+- Guarded card-slot creation after the startup coroutine yields, and made fixed-card loading validate `GameManager`, `SeedBank`, the card list, network server, and spectator list before distributing cards.
+- Guarded the zombie-game-over audio path against a missing `GameManager`.
+
+### Validation
+- Re-fetched the updated `LVManager.cs` from the pull-request branch after both commits.
+- Checked the edited dependency guards and ran a lexical delimiter scan over the complete 2,516-line source file; braces, brackets, and parentheses are balanced.
+- These checks are static only. No Unity 2022.3.62f3 import, C# compilation, Play Mode, multiplayer test, shader compilation, or player build was run.
