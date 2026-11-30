@@ -216,7 +216,7 @@ public class AudioManager : MonoBehaviour
     {
         if (currWeatherAudio == null)
             currWeatherAudio = weatherAudio;
-        if (currWeatherAudio == null)
+        if (currWeatherAudio == null || (isStart && newClip == null))
             return;
 
         if (WeatherCoroutine != null)
@@ -302,6 +302,8 @@ public class AudioManager : MonoBehaviour
             SkyManager.Instance.WindScale >= 3
                 ? GameManager.Instance.AudioConf.BigWind
                 : GameManager.Instance.AudioConf.SmallWind;
+        if (isStart && audioClip == null)
+            return;
 
         if (isStart != currWindAudio.enabled)
         {
@@ -596,7 +598,7 @@ public class AudioManager : MonoBehaviour
         if (eFAudio != null && CurrEFAudios.Contains(eFAudio))
             CurrEFAudios.Remove(eFAudio);
 
-        if (EfAudioNum.ContainsKey(name))
+        if (!string.IsNullOrEmpty(name) && EfAudioNum.ContainsKey(name))
         {
             EfAudioNum[name]--;
 
@@ -608,11 +610,14 @@ public class AudioManager : MonoBehaviour
     public void ChangeMapReset()
     {
         if (CurrEFAudios == null) return;
-        for (int i = 0; i < CurrEFAudios.Count; i++)
+
+        List<EFAudio> activeEffects = new List<EFAudio>(CurrEFAudios);
+        for (int i = 0; i < activeEffects.Count; i++)
         {
-            if (CurrEFAudios[i] != null)
-                CurrEFAudios[i].Close();
+            if (activeEffects[i] != null)
+                activeEffects[i].Close();
         }
+        CurrEFAudios.Clear();
     }
 
     public void PlayBgAudio(BgmType type)
