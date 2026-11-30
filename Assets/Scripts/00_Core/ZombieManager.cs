@@ -111,6 +111,7 @@ public class ZombieManager : MonoBehaviour
 
 	public int GetZombieNum()
 	{
+		zombies.RemoveAll(zombie => zombie == null);
 		return zombies.Count;
 	}
 
@@ -504,20 +505,26 @@ public class ZombieManager : MonoBehaviour
 
 	public bool UpdateBungiZombieOnRandomLine(ZombieType Type, Vector3 mapPos)
 	{
-		if (GameManager.Instance.isClient)
-		{
+		if (GameManager.Instance == null || GameManager.Instance.isClient || MapManager.Instance == null)
 			return false;
-		}
-		int updateLine = MapManager.Instance.GetCurrMap(mapPos).GetRandomLine(0);
+		MapBase map = MapManager.Instance.GetCurrMap(mapPos);
+		if (map == null) return false;
+		int updateLine = map.GetRandomLine(0);
 		ZombieBase summonZombie = GetSummonZombie(Type, mapPos, needSpawnLimit: true, ref updateLine);
 		if (summonZombie != null)
 		{
 			Grid posByGridVertical = GetPosByGridVertical(mapPos, updateLine, CreateX);
 			if (posByGridVertical == null)
 			{
+				UnityEngine.Object.Destroy(summonZombie.gameObject);
 				return false;
 			}
 			List<Grid> lineAllGrid = MapManager.Instance.GetLineAllGrid(mapPos, posByGridVertical.Point.y);
+			if (lineAllGrid == null)
+			{
+				UnityEngine.Object.Destroy(summonZombie.gameObject);
+				return false;
+			}
 			lineAllGrid.Remove(posByGridVertical);
 			List<Grid> list = new List<Grid>(lineAllGrid);
 			for (int i = 0; i < list.Count; i++)
@@ -527,18 +534,23 @@ public class ZombieManager : MonoBehaviour
 					lineAllGrid.Remove(list[i]);
 				}
 			}
-			OutBungiSky(Type, summonZombie, lineAllGrid[UnityEngine.Random.Range(0, lineAllGrid.Count)].Position, "", isHyp: false, purple: false);
+			if (lineAllGrid.Count == 0)
+			{
+				UnityEngine.Object.Destroy(summonZombie.gameObject);
+				return false;
+			}
+			return OutBungiSky(Type, summonZombie, lineAllGrid[UnityEngine.Random.Range(0, lineAllGrid.Count)].Position, "", isHyp: false, purple: false) != null;
 		}
-		return true;
+		return false;
 	}
 
 	public bool UpdateZombieOnRandomLine(ZombieType Type, Vector3 mapPos, int spawnCode = 0)
 	{
-		if (GameManager.Instance.isClient)
-		{
+		if (GameManager.Instance == null || GameManager.Instance.isClient || MapManager.Instance == null)
 			return false;
-		}
-		int updateLine = MapManager.Instance.GetCurrMap(mapPos).GetRandomLine(spawnCode);
+		MapBase map = MapManager.Instance.GetCurrMap(mapPos);
+		if (map == null) return false;
+		int updateLine = map.GetRandomLine(spawnCode);
 		int num = updateLine;
 		ZombieBase zombieBase = GetSummonZombie(Type, mapPos, needSpawnLimit: true, ref updateLine);
 		if (spawnCode == 1 && updateLine != num && zombieBase != null)
@@ -551,6 +563,7 @@ public class ZombieManager : MonoBehaviour
 			Grid posByGridVertical = GetPosByGridVertical(mapPos, updateLine, CreateX);
 			if (posByGridVertical == null)
 			{
+				UnityEngine.Object.Destroy(zombieBase.gameObject);
 				return false;
 			}
 			UpdateZombie(Type, zombieBase, new Vector2(CreateX, posByGridVertical.Position.y), updateLine);
@@ -576,7 +589,7 @@ public class ZombieManager : MonoBehaviour
 
 	public bool UpdateZombie(ZombieType Type, ZombieBase zombie, Vector2 pos, int UpdateLine)
 	{
-		if (GameManager.Instance.isClient)
+		if (GameManager.Instance == null || GameManager.Instance.isClient)
 		{
 			return false;
 		}
@@ -1398,15 +1411,18 @@ public class ZombieManager : MonoBehaviour
 
 	private void AddZombie(ZombieBase zombie)
 	{
+		if (zombie == null) return;
 		if (!zombies.Contains(zombie))
 		{
 			zombies.Add(zombie);
-			LVManager.Instance.ZombieNumChange(zombies.Count);
+			if (LVManager.Instance != null)
+				LVManager.Instance.ZombieNumChange(zombies.Count);
 		}
 	}
 
 	public void RemoveZombie(ZombieBase zombie)
 	{
+		if (zombie == null) return;
 		if (zombie.isHypno)
 		{
 			hypnoZombies.Remove(zombie);
@@ -1420,6 +1436,7 @@ public class ZombieManager : MonoBehaviour
 
 	public void ZombieHypno(ZombieBase zombie)
 	{
+		if (zombie == null) return;
 		if (zombies.Remove(zombie))
 		{
 			if (!hypnoZombies.Contains(zombie))
