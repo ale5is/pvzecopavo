@@ -2634,62 +2634,38 @@ public class LVManager : MonoBehaviour
         Vector3 pos,
         SynBooty syn1 = null)
     {
-        if (BootyIsAppeared)
+        if (BootyIsAppeared ||
+            GameManager.Instance == null ||
+            GameManager.Instance.GameConf == null ||
+            GameManager.Instance.GameConf.Moneybag == null ||
+            MapManager.Instance == null ||
+            LV.Instance == null)
+        {
             return;
-
-        BootyIsAppeared = true;
-
-        if (
-            PlayerManager.Instance.GetSunNum(
-                true,
-                GameManager.Instance.LocalPlayerSave
-                    .playerName
-            ) >= 10000f &&
-            !PlayerManager.Instance.SunInfinite &&
-            LV.Instance.CurrLVType == LVType.Normal
-        )
-        {
-            AcvmentManager.Instance.GetAchievement(
-                Acvname.SunFull
-            );
         }
 
-        if (
-            MapManager.Instance.mapList.Count >= 3 &&
-            PlayerList.Instance.PlayerNum >= 4
-        )
+        GameObject bootyObject = Instantiate(GameManager.Instance.GameConf.Moneybag);
+        Booty booty = bootyObject != null ? bootyObject.GetComponent<Booty>() : null;
+        if (booty == null)
         {
-            AcvmentManager.Instance.GetAchievement(
-                Acvname.UnitAsOne
-            );
+            if (bootyObject != null)
+                Destroy(bootyObject);
+            Debug.LogError("LVManager: Moneybag prefab is missing the Booty component.");
+            return;
         }
-
-        if (StatsManager.Instance != null)
-        {
-            StatsManager.Instance.AddStatsNum(
-                StatsEnum.WinNum
-            );
-        }
-
-        Booty booty =
-            Instantiate(
-                GameManager.Instance.GameConf.Moneybag
-            )
-            .GetComponent<Booty>();
 
         booty.transform.position = pos;
 
-        if (
-            GameManager.Instance.isClient &&
-            syn1 != null
-        )
+        if (GameManager.Instance.isClient && syn1 != null)
         {
-            AwardScence.Instance.LoadText(
-                syn1.info1,
-                syn1.info2,
-                syn1.info3
-            );
-
+            if (AwardScence.Instance != null)
+            {
+                AwardScence.Instance.LoadText(
+                    syn1.info1,
+                    syn1.info2,
+                    syn1.info3
+                );
+            }
             booty.InitThis(syn1);
         }
         else
@@ -2697,29 +2673,51 @@ public class LVManager : MonoBehaviour
             booty.InitThis();
         }
 
-        Grid grid =
-            MapManager.Instance.GetGridByWorldPos(
-                booty.transform.position
-            );
-
+        Grid grid = MapManager.Instance.GetGridByWorldPos(booty.transform.position);
         if (grid == null)
-            return;
-
-        if (
-            Vector2.Distance(
-                booty.transform.position,
-                grid.Position
-            ) > 0.8f
-        )
         {
-            booty.transform.position =
-                grid.Position;
+            Destroy(booty.gameObject);
+            Debug.LogWarning("LVManager: booty spawn position is outside the active map; spawn was cancelled.");
+            return;
         }
 
+        if (Vector2.Distance(booty.transform.position, grid.Position) > 0.8f)
+            booty.transform.position = grid.Position;
+
+        BootyIsAppeared = true;
         OnlyBooty = booty;
 
-        if (GameManager.Instance.isServer)
+        if (PlayerManager.Instance != null &&
+            GameManager.Instance.LocalPlayerSave != null &&
+            PlayerManager.Instance.GetSunNum(true, GameManager.Instance.LocalPlayerSave.playerName) >= 10000f &&
+            !PlayerManager.Instance.SunInfinite &&
+            LV.Instance.CurrLVType == LVType.Normal &&
+            AcvmentManager.Instance != null)
         {
+            AcvmentManager.Instance.GetAchievement(Acvname.SunFull);
+        }
+
+        if (MapManager.Instance.mapList != null &&
+            MapManager.Instance.mapList.Count >= 3 &&
+            PlayerList.Instance != null &&
+            PlayerList.Instance.PlayerNum >= 4 &&
+            AcvmentManager.Instance != null)
+        {
+            AcvmentManager.Instance.GetAchievement(Acvname.UnitAsOne);
+        }
+
+        if (StatsManager.Instance != null)
+            StatsManager.Instance.AddStatsNum(StatsEnum.WinNum);
+
+        if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
+        {
+            string info1 = AwardScence.Instance != null && AwardScence.Instance.Title != null
+                ? AwardScence.Instance.Title.text : string.Empty;
+            string info2 = AwardScence.Instance != null && AwardScence.Instance.ItemName != null
+                ? AwardScence.Instance.ItemName.text : string.Empty;
+            string info3 = AwardScence.Instance != null && AwardScence.Instance.Content != null
+                ? AwardScence.Instance.Content.text : string.Empty;
+
             OnlineNetworkServer.Instance.SendSynBooty(
                 new SynBooty
                 {
@@ -2727,9 +2725,9 @@ public class LVManager : MonoBehaviour
                     pos = pos,
                     BootyPlant = LV.Instance.BootyPlant,
                     sprite = LV.Instance.BootySprite,
-                    info1 = AwardScence.Instance.Title.text,
-                    info2 = AwardScence.Instance.ItemName.text,
-                    info3 = AwardScence.Instance.Content.text
+                    info1 = info1,
+                    info2 = info2,
+                    info3 = info3
                 }
             );
         }
