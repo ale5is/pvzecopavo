@@ -391,9 +391,21 @@ public void CreatePortal(int num, int type)
 			Debug.LogWarning("[MapManager] Portal creation skipped because no active map exists.");
 			return;
 		}
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null || GameManager.Instance.GameConf.PortalController == null)
+		{
+			Debug.LogError("[MapManager] Portal creation skipped because its prefab or game configuration is missing.");
+			return;
+		}
 		if (!GameManager.Instance.isClient)
 		{
-			PortalController component = Object.Instantiate(GameManager.Instance.GameConf.PortalController).GetComponent<PortalController>();
+			GameObject portalObject = Object.Instantiate(GameManager.Instance.GameConf.PortalController);
+			PortalController component = portalObject != null ? portalObject.GetComponent<PortalController>() : null;
+			if (component == null)
+			{
+				if (portalObject != null) Object.Destroy(portalObject);
+				Debug.LogError("[MapManager] Portal prefab has no PortalController component.");
+				return;
+			}
 			component.InitThis(num, type);
 			component.transform.SetParent(mapList[0].transform);
 			portalCs.Add(component);
@@ -407,7 +419,19 @@ public void CreatePortal(int num, int type)
 			Debug.LogWarning("[MapManager] Client portal creation skipped because no active map exists.");
 			return;
 		}
-		PortalController component = Object.Instantiate(GameManager.Instance.GameConf.PortalController).GetComponent<PortalController>();
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null || GameManager.Instance.GameConf.PortalController == null)
+		{
+			Debug.LogError("[MapManager] Client portal creation skipped because its prefab or game configuration is missing.");
+			return;
+		}
+		GameObject portalObject = Object.Instantiate(GameManager.Instance.GameConf.PortalController);
+		PortalController component = portalObject != null ? portalObject.GetComponent<PortalController>() : null;
+		if (component == null)
+		{
+			if (portalObject != null) Object.Destroy(portalObject);
+			Debug.LogError("[MapManager] Portal prefab has no PortalController component.");
+			return;
+		}
 		component.ClientInit(spawn);
 		component.transform.SetParent(mapList[0].transform);
 		portalCs.Add(component);
@@ -1081,11 +1105,12 @@ public void CreatePortal(int num, int type)
 	{
 		for (int i = 0; i < mapList.Count; i++)
 		{
+			if (mapList[i] == null || mapList[i].GridList == null) continue;
 			List<Grid> gridList = mapList[i].GridList;
 			List<Grid> list = new List<Grid>();
 			for (int j = 0; j < gridList.Count; j++)
 			{
-				if (gridList[j].isWaterGrid)
+				if (gridList[j] != null && gridList[j].isWaterGrid)
 				{
 					list.Add(gridList[j]);
 				}
@@ -1114,11 +1139,12 @@ public void CreatePortal(int num, int type)
 		List<Grid> list = new List<Grid>();
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i].isWaterGrid)
+			if (gridList[i] != null && gridList[i].isWaterGrid)
 			{
 				list.Add(gridList[i]);
 			}
 		}
+		if (list.Count == 0) return null;
 		int index = Random.Range(0, list.Count);
 		if (list.Count <= 0)
 		{
