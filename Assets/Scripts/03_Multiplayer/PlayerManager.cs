@@ -34,160 +34,114 @@ public class PlayerManager : MonoBehaviour
 	private bool enableCreate;
 
 	private float SunNum
-	{
-		get
-		{
-			return sunNum;
-		}
-		set
-		{
-			if (!GameManager.Instance.isClient && !SunInfinite)
-			{
-				sunNum = value;
-				if (sunNum != 1000000f && sunNum > 10000f)
-				{
-					sunNum = 10000f;
-				}
-				if (sunNum < 0f)
-				{
-					sunNum = 0f;
-				}
-				if ((LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance.LocalIsRedTeam) || LV.Instance.CurrLVType != LVType.PvP)
-				{
-					SeedBank.Instance.UpdateSunNum(sunNum.ToString());
-				}
-				if (SunNumUpdateAction != null)
-				{
-					SunNumUpdateAction();
-				}
-				if (GameManager.Instance.isServer)
-				{
-					SunNumBag sunNumBag = new SunNumBag();
-					sunNumBag.sunNum = (int)sunNum;
-					sunNumBag.isSun = true;
-					sunNumBag.isBlTeam = false;
-					OnlineNetworkServer.Instance.UpdateSunNum(sunNumBag);
-				}
-			}
-		}
-	}
+    {
+        get => sunNum;
+        set
+        {
+            if (GameManager.Instance == null || GameManager.Instance.isClient || SunInfinite)
+                return;
+
+            sunNum = Mathf.Clamp(value, 0f, value == 1000000f ? 1000000f : 10000f);
+            bool showForLocalPlayer = LV.Instance == null ||
+                LV.Instance.CurrLVType != LVType.PvP ||
+                (PvPSelector.Instance != null && PvPSelector.Instance.LocalIsRedTeam);
+            if (showForLocalPlayer && SeedBank.Instance != null)
+                SeedBank.Instance.UpdateSunNum(sunNum.ToString());
+
+            SunNumUpdateAction?.Invoke();
+            if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
+            {
+                OnlineNetworkServer.Instance.UpdateSunNum(new SunNumBag
+                {
+                    sunNum = (int)sunNum,
+                    isSun = true,
+                    isBlTeam = false
+                });
+            }
+        }
+    }
 
 	private float MoonNum
-	{
-		get
-		{
-			return moonNum;
-		}
-		set
-		{
-			if (!GameManager.Instance.isClient && !SunInfinite)
-			{
-				moonNum = value;
-				if (moonNum != 1000000f && moonNum > 10000f)
-				{
-					moonNum = 10000f;
-				}
-				if (moonNum < 0f)
-				{
-					moonNum = 0f;
-				}
-				if ((LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance.LocalIsRedTeam) || LV.Instance.CurrLVType != LVType.PvP)
-				{
-					SeedBank.Instance.UpdateMoonNum(moonNum.ToString());
-				}
-				if (SunNumUpdateAction != null)
-				{
-					SunNumUpdateAction();
-				}
-				if (GameManager.Instance.isServer)
-				{
-					SunNumBag sunNumBag = new SunNumBag();
-					sunNumBag.sunNum = (int)moonNum;
-					sunNumBag.isSun = false;
-					sunNumBag.isBlTeam = false;
-					OnlineNetworkServer.Instance.UpdateSunNum(sunNumBag);
-				}
-			}
-		}
-	}
+    {
+        get => moonNum;
+        set
+        {
+            if (GameManager.Instance == null || GameManager.Instance.isClient || SunInfinite)
+                return;
+
+            moonNum = Mathf.Clamp(value, 0f, value == 1000000f ? 1000000f : 10000f);
+            bool showForLocalPlayer = LV.Instance == null ||
+                LV.Instance.CurrLVType != LVType.PvP ||
+                (PvPSelector.Instance != null && PvPSelector.Instance.LocalIsRedTeam);
+            if (showForLocalPlayer && SeedBank.Instance != null)
+                SeedBank.Instance.UpdateMoonNum(moonNum.ToString());
+
+            SunNumUpdateAction?.Invoke();
+            if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
+            {
+                OnlineNetworkServer.Instance.UpdateSunNum(new SunNumBag
+                {
+                    sunNum = (int)moonNum,
+                    isSun = false,
+                    isBlTeam = false
+                });
+            }
+        }
+    }
 
 	private float SunNumTeam
-	{
-		get
-		{
-			return sunNumTeam;
-		}
-		set
-		{
-			if (!GameManager.Instance.isClient && !SunInfinite)
-			{
-				sunNumTeam = value;
-				if (sunNumTeam != 1000000f && sunNumTeam > 10000f)
-				{
-					sunNumTeam = 10000f;
-				}
-				if (sunNumTeam < 0f)
-				{
-					sunNumTeam = 0f;
-				}
-				if (LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance.LocalIsBlueTeam)
-				{
-					SeedBank.Instance.UpdateSunNum(sunNumTeam.ToString());
-				}
-				if (SunNumUpdateAction != null)
-				{
-					SunNumUpdateAction();
-				}
-				if (GameManager.Instance.isServer)
-				{
-					SunNumBag sunNumBag = new SunNumBag();
-					sunNumBag.sunNum = (int)sunNumTeam;
-					sunNumBag.isSun = true;
-					sunNumBag.isBlTeam = true;
-					OnlineNetworkServer.Instance.UpdateSunNum(sunNumBag);
-				}
-			}
-		}
-	}
+    {
+        get => sunNumTeam;
+        set
+        {
+            if (GameManager.Instance == null || GameManager.Instance.isClient || SunInfinite)
+                return;
+
+            sunNumTeam = Mathf.Clamp(value, 0f, value == 1000000f ? 1000000f : 10000f);
+            if (LV.Instance != null && LV.Instance.CurrLVType == LVType.PvP &&
+                PvPSelector.Instance != null && PvPSelector.Instance.LocalIsBlueTeam &&
+                SeedBank.Instance != null)
+                SeedBank.Instance.UpdateSunNum(sunNumTeam.ToString());
+
+            SunNumUpdateAction?.Invoke();
+            if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
+            {
+                OnlineNetworkServer.Instance.UpdateSunNum(new SunNumBag
+                {
+                    sunNum = (int)sunNumTeam,
+                    isSun = true,
+                    isBlTeam = true
+                });
+            }
+        }
+    }
 
 	private float MoonNumTeam
-	{
-		get
-		{
-			return moonNumTeam;
-		}
-		set
-		{
-			if (!GameManager.Instance.isClient && !SunInfinite)
-			{
-				moonNumTeam = value;
-				if (moonNumTeam != 1000000f && moonNumTeam > 10000f)
-				{
-					moonNumTeam = 10000f;
-				}
-				if (moonNumTeam < 0f)
-				{
-					moonNumTeam = 0f;
-				}
-				if (LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance.LocalIsBlueTeam)
-				{
-					SeedBank.Instance.UpdateMoonNum(moonNumTeam.ToString());
-				}
-				if (SunNumUpdateAction != null)
-				{
-					SunNumUpdateAction();
-				}
-				if (GameManager.Instance.isServer)
-				{
-					SunNumBag sunNumBag = new SunNumBag();
-					sunNumBag.sunNum = (int)moonNumTeam;
-					sunNumBag.isSun = false;
-					sunNumBag.isBlTeam = true;
-					OnlineNetworkServer.Instance.UpdateSunNum(sunNumBag);
-				}
-			}
-		}
-	}
+    {
+        get => moonNumTeam;
+        set
+        {
+            if (GameManager.Instance == null || GameManager.Instance.isClient || SunInfinite)
+                return;
+
+            moonNumTeam = Mathf.Clamp(value, 0f, value == 1000000f ? 1000000f : 10000f);
+            if (LV.Instance != null && LV.Instance.CurrLVType == LVType.PvP &&
+                PvPSelector.Instance != null && PvPSelector.Instance.LocalIsBlueTeam &&
+                SeedBank.Instance != null)
+                SeedBank.Instance.UpdateMoonNum(moonNumTeam.ToString());
+
+            SunNumUpdateAction?.Invoke();
+            if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
+            {
+                OnlineNetworkServer.Instance.UpdateSunNum(new SunNumBag
+                {
+                    sunNum = (int)moonNumTeam,
+                    isSun = false,
+                    isBlTeam = true
+                });
+            }
+        }
+    }
 
 	public int Money
 	{
@@ -199,68 +153,56 @@ public class PlayerManager : MonoBehaviour
 		{
 			if (value > money)
 			{
-                GameManager.Instance.StatsManager.AddStatsNum(StatsEnum.EarnMoney, value - money);
+                if (GameManager.Instance != null && GameManager.Instance.StatsManager != null)
+                    GameManager.Instance.StatsManager.AddStatsNum(StatsEnum.EarnMoney, value - money);
 			}
 			SetMoney(value);
 		}
 	}
 
 	public bool SunInfinite
-	{
-		get
-		{
-			return sunInfinite;
-		}
-		set
-		{
-			if (value == sunInfinite)
-			{
-				return;
-			}
-			if (value)
-			{
-				if (GameManager.Instance.isClient)
-				{
-					sunNum = 1000000f;
-					moonNum = 1000000f;
-					sunNumTeam = 1000000f;
-					moonNumTeam = 1000000f;
-				}
-				else
-				{
-					SunNum = 1000000f;
-					MoonNum = 1000000f;
-					SunNumTeam = 1000000f;
-					MoonNumTeam = 1000000f;
-				}
-				SeedBank.Instance.UpdateSunNum("无限");
-				SeedBank.Instance.UpdateMoonNum("无限");
-				sunInfinite = value;
-			}
-			else
-			{
-				sunInfinite = value;
-				SunNum = 10000f;
-				MoonNum = 10000f;
-				SunNumTeam = 10000f;
-				MoonNumTeam = 10000f;
-			}
-		}
-	}
+    {
+        get => sunInfinite;
+        set
+        {
+            if (value == sunInfinite) return;
+
+            if (value)
+            {
+                if (GameManager.Instance != null && GameManager.Instance.isClient)
+                {
+                    sunNum = moonNum = sunNumTeam = moonNumTeam = 1000000f;
+                }
+                else
+                {
+                    SunNum = MoonNum = SunNumTeam = MoonNumTeam = 1000000f;
+                }
+
+                if (SeedBank.Instance != null)
+                {
+                    SeedBank.Instance.UpdateSunNum("无限");
+                    SeedBank.Instance.UpdateMoonNum("无限");
+                }
+                sunInfinite = true;
+            }
+            else
+            {
+                sunInfinite = false;
+                SunNum = MoonNum = SunNumTeam = MoonNumTeam = 10000f;
+            }
+        }
+    }
 
 	public bool EnableCreate
-	{
-		get
-		{
-			return enableCreate;
-		}
-		set
-		{
-			enableCreate = value;
-			Glove.Instance.LvStart();
-			CreatePanel.Instance.EnableCreateUpdate();
-		}
-	}
+    {
+        get => enableCreate;
+        set
+        {
+            enableCreate = value;
+            if (Glove.Instance != null) Glove.Instance.LvStart();
+            if (CreatePanel.Instance != null) CreatePanel.Instance.EnableCreateUpdate();
+        }
+    }
 
 	private void Awake()
 	{
