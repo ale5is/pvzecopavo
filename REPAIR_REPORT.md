@@ -278,3 +278,12 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - Plant hurt audio now checks that the audio manager, game manager, and audio configuration exist before playing sounds.
 - Brightness effects now exit cleanly when their renderer/material is missing, and bulk brightness updates skip null renderer/material entries.
 - Static delimiter scan passed. Unity import/compilation, prefab hierarchy validation, Play Mode, multiplayer and platform builds remain untested.
+
+
+### PlantBase follow-up — synchronization and placement paths (2026-11-30)
+
+- Hardened server-to-client plant synchronization against missing managers, network service, malformed/null synchronization payloads, and missing map manager during grid relocation.
+- Plant hypnosis, rat conversion, freezing, ice, butter, dizzy and custom-stat paths now tolerate absent game/network managers and only send synchronization when the server transport exists.
+- Frozen evolution now checks the network service and reports when SeedBank is unavailable instead of dereferencing it.
+- Normal production/attack conditions stop safely when level services are unavailable; plant placement tolerates missing map/audio services and optional shadow references.
+- Static delimiter scan passed for the complete 2,107-line PlantBase source. Unity compilation, prefab validation, Play Mode, network behavior and platform builds remain untested.
