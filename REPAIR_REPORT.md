@@ -108,3 +108,20 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - Compared the `GetZombiePrefab` and `GetZombieComponentType` switch expressions: all 83 zombie-type entries have a corresponding prefab mapping and component mapping; neither switch contains an unmatched entry. This confirms mapping coverage at source level, not the actual serialized component contents of every prefab.
 ### Serialized GameConf assignment check
 - Parsed the serialized `Assets/Resources/GameConf.asset` and checked every distinct prefab field used by the 83 zombie-type mappings: all 51 referenced GameConf prefab fields are assigned non-zero object references with GUIDs. This verifies assignment presence in the asset text; it does not yet prove each GUID resolves to the intended prefab or that every prefab hierarchy satisfies `ZombieBase.Init`.
+
+## Follow-up audit — serialized zombie prefab contracts and pool lifecycle (2026-11-30)
+
+### Prefab hierarchy checks performed
+- Inspected the serialized YAML for eight representative prefabs: `Zombie`, `Zombie_bobsled`, `Zombie_gargantuar`, `Zombie_digger`, `Zombie_pogo`, `Zombie_snorkle`, `IZombieBrain`, and `PvPTarget`.
+- All eight contain the hierarchy nodes required by `ZombieBase.Init`: `Animation`, `icetrap`, `Shadow`, and `WaterMask`.
+- All eight `Animation` nodes contain an Animator (class ID 95) and SortingGroup (class ID 210). Each inspected prefab has SpriteRenderer children under the animation hierarchy (3–39 in this sample), so the `sprites[0]` initialization assumption is met in these examples.
+- All eight root zombie components have a non-zero serialized `WaterMask` reference. The `icetrap` and `Shadow` nodes each contain a SpriteRenderer. No unresolved local fileID references were detected among the inspected root component's serialized references.
+- The sample supports the current prefab contract, but it is not a full validation of all 51 GameConf prefab references or every zombie variant.
+
+### Pool lifecycle review
+- Re-read `PoolManager.GetObj`, `PushObj`, and `ClearPool`. The current implementation rejects null prefab/object returns, removes destroyed entries before reuse, prevents duplicate list entries, deactivates and parents returned objects, activates and unparents reused objects, and clears the dictionary after destroying pooled instances.
+- No additional change was made to `PoolManager.cs`: the inspected paths already contain defensive handling, and changing pool lifecycle behavior without a Unity play-mode test could introduce regressions.
+- Re-read `ZombieManager.GetSummonZombie`: it now validates the configured prefab and required root component before acquiring an instance, then uses the checked pool helper. Failed acquisitions return null through the existing final path instead of continuing into `SummonInit`.
+
+### Validation boundary
+- These checks inspect serialized text and C# source. They do not execute Unity's prefab deserializer, validate imported asset dependencies, or exercise pooled reuse across scene transitions. Full prefab coverage and runtime pool stress testing remain outstanding.
