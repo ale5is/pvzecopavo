@@ -125,3 +125,16 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 
 ### Validation boundary
 - These checks inspect serialized text and C# source. They do not execute Unity's prefab deserializer, validate imported asset dependencies, or exercise pooled reuse across scene transitions. Full prefab coverage and runtime pool stress testing remain outstanding.
+
+## Follow-up audit — zombie death cleanup and gameplay effect pooling (2026-11-30)
+
+### Confirmed issues and changes
+- A second pass over `ZombieBase.cs` found five unsafe effect-pool chains: water splash, unfreeze particle, equipment drop, arm drop, and head drop. Each previously chained `GetObj(...).GetComponent<T>()` or dereferenced the returned object without checking it.
+- Added typed and untyped checked effect acquisition helpers. They validate configured prefabs and returned pooled objects; typed effects also validate their required component and destroy malformed instances with a diagnostic.
+- Updated all five effect paths to skip only the missing visual effect instead of aborting the zombie gameplay callback. Water-entry and head-drop audio calls now also check their audio/config references before playing.
+- Found that zombie death cleanup directly returned through the abstract `Prefab` property. If the game configuration became unavailable during a delayed death fade, the getter could fail or the pool could reject the null prefab while leaving the dead instance active. Added `ReturnToPool`: it returns normally when the configured prefab exists, and otherwise deactivates and destroys the dead instance with an error message.
+- Re-read the updated `ZombieBase.cs`: brace balance is zero and all remaining `PoolManager.GetObj` calls in that file are inside the two checked helper methods.
+- Re-read the additional `ZombieManager` pool paths (`OutGround` and both `CreateOneZombie` overloads); they already validate the returned object/component and clean up malformed instances, so no redundant changes were made.
+
+### Limits
+- These are source-level safeguards only. Network synchronization, delayed coroutine completion, pooled object reuse, and visual effect behavior still need play-mode and multiplayer testing in Unity.
