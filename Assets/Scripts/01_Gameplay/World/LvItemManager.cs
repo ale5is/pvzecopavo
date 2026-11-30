@@ -58,23 +58,40 @@ public class LvItemManager : MonoBehaviour
 	public void LvReset()
 	{
 		MeltZSort = 0f;
-		if (AllVase != null) AllVase.Clear();
-		if (IZbrains != null) IZbrains.Clear();
+
+		if (AllVase != null)
+		{
+			List<Vase> vases = new List<Vase>(AllVase);
+			AllVase.Clear();
+			for (int i = 0; i < vases.Count; i++)
+			{
+				if (vases[i] != null)
+					Object.Destroy(vases[i].gameObject);
+			}
+		}
+
+		if (IZbrains != null)
+			IZbrains.Clear();
 	}
 
 	public int GetVaseNum()
 	{
-		return AllVase != null ? AllVase.Count : 0;
+		if (AllVase == null) return 0;
+		AllVase.RemoveAll(vase => vase == null);
+		return AllVase.Count;
 	}
 
 	public int GetIZbrainNum()
 	{
-		return IZbrains != null ? IZbrains.Count : 0;
+		if (IZbrains == null) return 0;
+		IZbrains.RemoveAll(brain => brain == null);
+		return IZbrains.Count;
 	}
 
 	public void InitIZBrains(List<IZombieBrain> brains)
 	{
 		IZbrains = brains ?? new List<IZombieBrain>();
+		IZbrains.RemoveAll(brain => brain == null);
 		IZBrainNum = IZbrains.Count;
 		if (FlagMeter.Instance != null)
 			FlagMeter.Instance.IZUpdate(0, IZBrainNum);
