@@ -1981,6 +1981,11 @@ public abstract class ZombieBase : MonoBehaviour
 	private IEnumerator DeadWait(float delay)
 	{
 		yield return new WaitForSeconds(delay);
+		if (sprites.Count == 0 || sprites[0] == null)
+		{
+			ReturnToPool();
+			yield break;
+		}
 		float currAlpha = sprites[0].color.a;
 		while (currAlpha > 0f)
 		{
@@ -1993,6 +1998,12 @@ public abstract class ZombieBase : MonoBehaviour
 
 	protected IEnumerator BrightnessEffect(float targetBright, UnityAction fun)
 	{
+		if (sprites.Count == 0 || sprites[0] == null || sprites[0].sharedMaterial == null)
+		{
+			fun?.Invoke();
+			BrightCoroutine = null;
+			yield break;
+		}
 		float currBright = sprites[0].material.GetFloat("_Brightness");
 		while (currBright < targetBright)
 		{
