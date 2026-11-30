@@ -1095,7 +1095,7 @@ public class ZombieManager : MonoBehaviour
 			}
 			break;
 		case ZombieType.BobsledZombieHelmetSled:
-			if (LVManager.Instance.CurrLVState == LVState.Fighting)
+			if (LVManager.Instance != null && LVManager.Instance.CurrLVState == LVState.Fighting)
 			{
 				Grid haveIceFirstGrid2 = MapManager.Instance.GetHaveIceFirstGrid(mapPos);
 				if (haveIceFirstGrid2 != null || !needSpawnLimit)
