@@ -244,3 +244,11 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - Re-fetched the updated `LVManager.cs` from the pull-request branch after both commits.
 - Checked the edited dependency guards and ran a lexical delimiter scan over the complete 2,516-line source file; braces, brackets, and parentheses are balanced.
 - These checks are static only. No Unity 2022.3.62f3 import, C# compilation, Play Mode, multiplayer test, shader compilation, or player build was run.
+
+## Follow-up audit — ZombieBase initialization, HP states and pooled effects (2026-11-30)
+
+- Hardened the sprite-mask setup so an empty child-renderer collection does not index `sprites[0]`, and skip null entries while applying mask settings.
+- HP threshold changes now tolerate incomplete `E1HpStateSprite` data and a missing equipment renderer; the HP UI callback is optional when `CreatePanel` is not present.
+- Door and armor initialization now tolerates missing state sprites/renderers rather than indexing beyond the sprite lists.
+- Zombie death fading returns the object to its pool when no sprite renderer exists. Brightness effects invoke their completion callback and exit cleanly when no usable sprite/material exists.
+- Validation was static source inspection and targeted replacement checks only. Unity import, C# compilation, prefab-reference validation, Play Mode, networking, and player builds remain unverified.
