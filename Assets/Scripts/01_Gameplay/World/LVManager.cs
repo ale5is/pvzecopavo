@@ -164,9 +164,8 @@ public class LVManager : MonoBehaviour
 
                     if (GameManager.Instance.AudioConf != null)
                     {
-                        PlayEffect(
-                            GameManager.Instance.AudioConf.Awooga
-                        );
+                        if (GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+                            PlayEffect(GameManager.Instance.AudioConf.Awooga);
                     }
                 }
             }
@@ -2889,10 +2888,13 @@ public class LVManager : MonoBehaviour
         {
             isBigWave = true;
 
-            if (bigWave.WaveType == 1)
-                UIManager.Instance.ShowBigWaveEF();
-            else
-                UIManager.Instance.ShowFinalWaveEF();
+            if (UIManager.Instance != null)
+            {
+                if (bigWave.WaveType == 1)
+                    UIManager.Instance.ShowBigWaveEF();
+                else
+                    UIManager.Instance.ShowFinalWaveEF();
+            }
 
             StartCoroutine(
                 WaitTimeDo(
@@ -2919,14 +2921,14 @@ public class LVManager : MonoBehaviour
         }
         else if (bigWave.WaveType == 5)
         {
-            FadeEffPanel.Instance.FadeOutIn(
-                () => LvTotalTime = 5
-            );
+            if (FadeEffPanel.Instance != null)
+                FadeEffPanel.Instance.FadeOutIn(() => LvTotalTime = 5);
         }
         else if (bigWave.WaveType == 6)
         {
             LastStandNoCd = false;
-            SeedBank.Instance.StartAllCD();
+            if (SeedBank.Instance != null)
+                SeedBank.Instance.StartAllCD();
         }
     }
 }
