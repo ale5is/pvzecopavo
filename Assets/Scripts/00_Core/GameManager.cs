@@ -1156,6 +1156,11 @@ public class GameManager : MonoBehaviour
 
     public List<CustomMapSave> LoadCustomMapFile()
     {
+        return LoadCustomMapFileInternal(true);
+    }
+
+    private List<CustomMapSave> LoadCustomMapFileInternal(bool createDefault)
+    {
         List<CustomMapSave> list =
             new List<CustomMapSave>();
 
@@ -1194,10 +1199,17 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        if (list.Count == 0)
+        if (list.Count == 0 && createDefault)
         {
-            CreateNewCustomMap();
-            return LoadCustomMapFile();
+            try
+            {
+                CreateNewCustomMap();
+                return LoadCustomMapFileInternal(false);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError("[GameManager] Could not create the default custom map: " + exception.Message);
+            }
         }
 
         return list;
@@ -1261,6 +1273,11 @@ public class GameManager : MonoBehaviour
 
     public List<CustomLevelSave> LoadCustomLevelFile()
     {
+        return LoadCustomLevelFileInternal(true);
+    }
+
+    private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault)
+    {
         List<CustomLevelSave> list =
             new List<CustomLevelSave>();
 
@@ -1299,10 +1316,17 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        if (list.Count == 0)
+        if (list.Count == 0 && createDefault)
         {
-            CreateNewCustomLv();
-            return LoadCustomLevelFile();
+            try
+            {
+                CreateNewCustomLv();
+                return LoadCustomLevelFileInternal(false);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError("[GameManager] Could not create the default custom level: " + exception.Message);
+            }
         }
 
         return list;
