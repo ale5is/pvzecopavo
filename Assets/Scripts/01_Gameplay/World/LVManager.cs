@@ -163,10 +163,10 @@ public class LVManager : MonoBehaviour
 
                     AutoStartNextWave();
 
-                    if (GameManager.Instance.AudioConf != null)
+                    if (GameManager.Instance != null &&
+                        GameManager.Instance.AudioConf != null)
                     {
-                        if (GameManager.Instance != null && GameManager.Instance.AudioConf != null)
-                            PlayEffect(GameManager.Instance.AudioConf.Awooga);
+                        PlayEffect(GameManager.Instance.AudioConf.Awooga);
                     }
                 }
             }
@@ -1525,21 +1525,15 @@ public class LVManager : MonoBehaviour
         if (AudioManager.Instance != null) AudioManager.Instance.StopBgAudio();
         if (SeedBank.Instance != null) SeedBank.Instance.AllCancelPlace(true);
 
-        if (GameManager.Instance.AudioConf != null &&
-            PvPSelector.Instance.LocalIsRedTeam)
+        if (GameManager.Instance.AudioConf != null)
         {
+            bool localTeamLost =
+                PvPSelector.Instance.LocalIsRedTeam == isRedFail;
+
             PlayEffect(
-                isRedFail
+                localTeamLost
                     ? GameManager.Instance.AudioConf.GameOver
                     : GameManager.Instance.AudioConf.GameWin
-            );
-        }
-        else
-        {
-            PlayEffect(
-                isRedFail
-                    ? GameManager.Instance.AudioConf.GameWin
-                    : GameManager.Instance.AudioConf.GameOver
             );
         }
 
@@ -1571,7 +1565,10 @@ public class LVManager : MonoBehaviour
 
     public void OverPanelEvent()
     {
-        if (GameManager.Instance.isClient)
+        if (GameManager.Instance == null ||
+            GameManager.Instance.isClient ||
+            UIManager.Instance == null ||
+            UIManager.Instance.LogPanel == null)
             return;
 
         UIManager.Instance.LogPanel.DisplayLog(
@@ -1583,8 +1580,8 @@ public class LVManager : MonoBehaviour
             }
         );
 
-        UIManager.Instance.LogPanel.ButtonText.text =
-            "重新开始";
+        if (UIManager.Instance.LogPanel.ButtonText != null)
+            UIManager.Instance.LogPanel.ButtonText.text = "重新开始";
     }
 
     public void GameWin(Booty booty)
@@ -1855,7 +1852,8 @@ public class LVManager : MonoBehaviour
 
         if (LV.Instance.CurrLVType == LVType.PvP)
         {
-            SkyManager.Instance.StartTime();
+            if (SkyManager.Instance != null)
+                SkyManager.Instance.StartTime();
             return;
         }
 
@@ -1877,14 +1875,14 @@ public class LVManager : MonoBehaviour
 
             SeedBank.Instance.ClearAllCD();
 
-            ChatInput.Instance.AddMessage(
-                "开始建造你的阵型！！"
-            );
+            if (ChatInput.Instance != null)
+                ChatInput.Instance.AddMessage("开始建造你的阵型！！");
 
-            if (!GameManager.Instance.isClient)
+            if (!GameManager.Instance.isClient &&
+                UIManager.Instance != null &&
+                UIManager.Instance.LastStandBtn != null)
             {
-                UIManager.Instance.LastStandBtn.gameObject
-                    .SetActive(true);
+                UIManager.Instance.LastStandBtn.gameObject.SetActive(true);
             }
         }
         else
