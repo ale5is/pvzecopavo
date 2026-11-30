@@ -466,7 +466,7 @@ public void CreatePortal(int num, int type)
 		Grid result = null;
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (Vector2.Distance(worldPos, gridList[i].Position) < num)
+			if (gridList[i] != null && Vector2.Distance(worldPos, gridList[i].Position) < num)
 			{
 				num = Vector2.Distance(worldPos, gridList[i].Position);
 				result = gridList[i];
@@ -496,7 +496,7 @@ public void CreatePortal(int num, int type)
 		Grid result = null;
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i].Point.y == line)
+			if (gridList[i] != null && gridList[i].Point.y == line)
 			{
 				float num2 = Mathf.Abs(worldPos.x - gridList[i].Position.x);
 				if (num2 < num)
@@ -523,7 +523,7 @@ public void CreatePortal(int num, int type)
 		List<Grid> gridList = currMap.GridList;
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i].Point.y == line)
+			if (gridList[i] != null && gridList[i].Point.y == line)
 			{
 				return gridList[i].Position.y;
 			}
@@ -568,7 +568,7 @@ public void CreatePortal(int num, int type)
 		Grid result = null;
 		for (int i = 0; i < map.GridList.Count; i++)
 		{
-			if (map.GridList[i].Point.x == x && map.GridList[i].Point.y == y)
+			if (map.GridList[i] != null && map.GridList[i].Point.x == x && map.GridList[i].Point.y == y)
 			{
 				result = map.GridList[i];
 				break;
