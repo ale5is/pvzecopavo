@@ -339,3 +339,5 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - If any required service is absent after the wait, `FailLevelStart()` resets the startup flags/coroutine references and the coroutine exits without continuing into level setup.
 - Re-fetched the complete 2,534-line LVManager source after the edit; lexical delimiter scan found balanced braces, brackets and parentheses, and the new guard is present.
 - Static validation only. C# compilation, Unity import, scene lifecycle simulation and Play Mode remain unverified.
+
+- Additional startup cleanup: removed the redundant outer BattleUI wait in `StartGameRoutine`; `StartLv` remains the single owner of the initial BattleUI wait and its post-wait dependency revalidation, avoiding an unnecessary second 10-second timeout window. Other BattleUI waits belong to separate level/sub-level flows and were retained.
