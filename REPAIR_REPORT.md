@@ -322,3 +322,12 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - Confirmed that GloomShroom's `_IsVisible = -1` keys are intentional hidden-state values: `LitPlantShader.shader` declares `_IsVisible` in the range `[-1, 0]` and clips fragments with `clip(_IsVisible + 0.5)`. Likewise, `_AngleY = 3.1415927` on paired GloomShroom sprite layers is a deliberate 180-degree shader-space rotation; the shader applies `_AngleY` to vertex positions. These values are not evidence of accidental negative scale or broken visibility.
 - The GloomShroom clips animate material-space scale/visibility and local positions; their scale ranges remain positive. No animation curves were modified in this pass because the inspected serialized data does not prove an incorrect transform. The earlier confirmed GloomShroom Base Layer weight fix remains the only animation configuration change.
 - Validation remains static YAML/shader-source inspection. Animator playback, sprite sorting, the exact visual complaint, and animation timing must still be checked in Unity 2022.3.62f3 Play Mode.
+
+
+### Complete scene-reference audit — Boot and level0 (2026-12-01)
+- Retrieved and inspected the complete serialized YAML for `Assets/Scenes/Boot.unity` (30,069 characters / 1,086 lines) and `Assets/Scenes/level0.unity` (4,590,495 characters / 170,138 lines), rather than relying on the truncated contents response.
+- Boot: 50 serialized Unity objects; no duplicate local object IDs and no unresolved local fileID references were found.
+- level0: 6,559 serialized Unity objects; 14,061 local fileID references; no duplicate local object IDs and no unresolved local fileID references were found. All 1,544 serialized MonoBehaviour entries inspected had nonzero script references.
+- EditorBuildSettings enables both `Assets/Scenes/Boot.unity` and `Assets/Scenes/level0.unity`.
+- Project package manifest confirms Input System 1.14.2, Netcode for GameObjects 1.12.2 and URP 14.0.12; ProjectVersion remains Unity 2022.3.62f3.
+- Scope limitation: this pass validates local scene-object references, not every external asset GUID, prefab dependency, component type compatibility, or runtime singleton dependency. Unity import and Play Mode remain required.
