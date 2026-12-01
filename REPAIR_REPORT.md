@@ -305,3 +305,11 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - SplitPea's controller has separate Base, Stem and Head layers with default weights `1`; its two dedicated head clips bind to the existing `anim_idle/...` child paths. No mismatched child path or negative scale curve was found in those two clips during this pass.
 - GloomShroom's prefab intentionally contains several layered sprite renderers at a shared animation pivot, including paired sprite variants. Their positions alone are not sufficient evidence of a defect; the referenced GloomShroom clip GUIDs still need deeper curve inspection before changing those transforms.
 - This is a serialized-asset correction based on controller/prefab references. Unity Animator playback, transitions, sprite layering and visual alignment have not been tested in Editor/Play Mode.
+
+
+### Animator asset audit — SplitPea stem curves (2026-12-01)
+- Resolved the SplitPea Stem Layer motion GUID to `Assets/AnimationClip/anim_stem.anim` using its `.meta` GUID; the controller reference is valid and is not the similarly named `anim_stem_0.anim` duplicate.
+- Inspected the serialized stem clip's animated paths: it targets `PEASHOOTER_BACKLEAF`, both back-leaf tips, `PEASHOOTER_STALK_BOTTOM`, `PEASHOOTER_STALK_TOP`, `PEASHOOTER_FRONTLEAF`, both front-leaf tips, and the `anim_idle` child. The clip contains position curves and rotation data for these parts; the negative numeric values found are not evidence of negative scale, and the clip does not serialize scale curves.
+- Rechecked the dedicated SplitPea head idle/shooting clips; their bindings are under the `anim_idle` hierarchy and likewise contain no scale curves. No transform was edited because the serialized data does not yet prove which part is visibly inverted in the user's scene.
+- The SplitPea Base Layer motion GUID and the GloomShroom idle/shooting motion GUIDs are still not mapped to their `.anim.meta` assets in this pass. Those references remain the next target; no claim is made that the full controller animation set has been audited.
+- Unity playback and visual alignment remain unverified; only controller, meta, prefab and clip YAML were inspected.
