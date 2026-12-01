@@ -331,3 +331,11 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - EditorBuildSettings enables both `Assets/Scenes/Boot.unity` and `Assets/Scenes/level0.unity`.
 - Project package manifest confirms Input System 1.14.2, Netcode for GameObjects 1.12.2 and URP 14.0.12; ProjectVersion remains Unity 2022.3.62f3.
 - Scope limitation: this pass validates local scene-object references, not every external asset GUID, prefab dependency, component type compatibility, or runtime singleton dependency. Unity import and Play Mode remain required.
+
+
+### LVManager follow-up — BattleUI startup timeout and scene-service lifetime (2026-12-01)
+- Found that `WaitForBattleUI()` logs a timeout but returns normally, allowing `StartLv()` to continue after its wait even when UI services were unavailable.
+- Added a post-wait revalidation of UIManager, FlagMeter, SeedBank, GameManager, LV, SpectatorList, MapManager and CameraControl before player data is read or level startup continues.
+- If any required service is absent after the wait, `FailLevelStart()` resets the startup flags/coroutine references and the coroutine exits without continuing into level setup.
+- Re-fetched the complete 2,534-line LVManager source after the edit; lexical delimiter scan found balanced braces, brackets and parentheses, and the new guard is present.
+- Static validation only. C# compilation, Unity import, scene lifecycle simulation and Play Mode remain unverified.
