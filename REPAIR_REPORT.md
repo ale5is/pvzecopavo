@@ -297,3 +297,11 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - Dizzy audio/effect setup now handles a missing game manager/configuration; level-type checks in plant initialization, color reset and animation waiting are guarded.
 - Static check of the complete 2,112-line `PlantBase.cs`: raw brace, parenthesis and bracket counts are balanced. This is not a C# parser or Unity compilation.
 - SplitPea/GloomShroom animation assets were not changed: repository code search did not return the `.anim`/controller assets, so changing animation curves without inspecting their serialized bindings would be unsafe. Their visual alignment still requires targeted asset inspection and Unity validation.
+
+
+### Animator asset audit — SplitPea and GloomShroom (2026-11-30)
+- Located and inspected the actual `.controller`, `.anim` and prefab YAML assets from the recursive repository tree; the earlier code-only search had missed these serialized Unity assets.
+- **GloomShroom confirmed defect:** its prefab references `GloomShroom_Controller.controller`, and that controller's only Base Layer had `m_DefaultWeight: 0`. With a zero layer weight, its idle/shooting state animations do not contribute to the Animator output. Changed the layer weight to `1`, matching the active Base Layer convention in the SplitPea controller.
+- SplitPea's controller has separate Base, Stem and Head layers with default weights `1`; its two dedicated head clips bind to the existing `anim_idle/...` child paths. No mismatched child path or negative scale curve was found in those two clips during this pass.
+- GloomShroom's prefab intentionally contains several layered sprite renderers at a shared animation pivot, including paired sprite variants. Their positions alone are not sufficient evidence of a defect; the referenced GloomShroom clip GUIDs still need deeper curve inspection before changing those transforms.
+- This is a serialized-asset correction based on controller/prefab references. Unity Animator playback, transitions, sprite layering and visual alignment have not been tested in Editor/Play Mode.
