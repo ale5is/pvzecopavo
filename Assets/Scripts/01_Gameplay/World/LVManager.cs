@@ -315,8 +315,6 @@ public class LVManager : MonoBehaviour
             yield break;
         }
 
-        yield return WaitForBattleUI();
-
         if (!startLvSucceeded)
         {
             yield return StartCoroutine(
