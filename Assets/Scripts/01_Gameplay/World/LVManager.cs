@@ -427,6 +427,24 @@ public class LVManager : MonoBehaviour
 
         yield return WaitForBattleUI();
 
+        // BattleUI can time out or scene services can be destroyed while the
+        // coroutine is waiting. Revalidate the complete startup dependency set
+        // before reading player data or mutating the level state.
+        if (UIManager.Instance == null ||
+            FlagMeter.Instance == null ||
+            SeedBank.Instance == null ||
+            GameManager.Instance == null ||
+            LV.Instance == null ||
+            SpectatorList.Instance == null ||
+            MapManager.Instance == null ||
+            CameraControl.Instance == null)
+        {
+            FailLevelStart(
+                "El arranque del nivel se canceló porque BattleUI o un servicio de escena desapareció durante la inicialización."
+            );
+            yield break;
+        }
+
         if (FlagMeter.Instance == null)
         {
             Debug.LogError(
