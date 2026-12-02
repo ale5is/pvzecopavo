@@ -391,7 +391,7 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Confirmed three of those controllers are actually assigned to Animator components in project prefabs: BackYardLeaf in BackYard, Blover_Controller in Blover, and Cabbagepult_Controller in Cabbagepult.
 - Corrected the Base Layer default weight from 0 to 1 in those three referenced controllers. This follows the same confirmed inactive-base-layer issue previously corrected in GloomShroom_Controller.
 - Left AlmanacZombie, BackCenter, BackLeft, BoomLight and Booty unchanged because their usage was not established in this pass; their zero-weight base layers remain candidates for reference tracing.
-- BackYardLeaf contains one state with a null motion reference. It was not guessed or replaced; the state's intended behavior and whether it is a deliberate empty state need inspection.
+- BackYardLeaf contains one state with a null motion reference. Subsequent inspection of BackYard.cs and the controller transitions established that it is the intentional neutral/no-wind state; no clip was assigned.
 - Static YAML changes only. Animator import/playback and visual validation in Unity remain pending.
 
 ## Extended audit — rendering, quality profiles and remaining Animator candidates (2026-12-02)
@@ -408,7 +408,7 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 ### Animator controller follow-up
 
 - Expanded the structural sample to 23 of 155 Animator Controllers. Eight additional controllers were inspected: AlmanacZombie, BackCenter, BackLeft, BackYardLeaf, Blover_Controller, BoomLight, Booty and Cabbagepult_Controller.
-- Five controllers still have Base Layer default weight 0: AlmanacZombie, BackCenter, BackLeft, BoomLight and Booty. Their controller assets and motion references were inspected, but their prefab/script usage has not yet been established. They remain unchanged; a zero weight alone is not sufficient evidence to edit an asset that may be unused or driven by a special workflow.
+- Four controllers still have Base Layer default weight 0: AlmanacZombie, BackCenter, BackLeft and BoomLight. Their prefab/script usage has not yet been established, so they remain unchanged pending reference tracing. Booty was subsequently confirmed as used and corrected; see the follow-up below.
 - BackYardLeaf's default state is named `New State` and has a null motion. This is intentional, not a missing-clip defect: `BackYard` sets `Change` to 0 when wind is absent, to 1 when wind blows left, and to 2 when wind blows right; the controller's empty neutral state transitions to `LeafRight`/`LeafLeft` for 1/2, and both animated states transition back to the empty state for 0. No clip was assigned.
 - Blover_Controller and Cabbagepult_Controller have nonzero state motion GUIDs and their controller references were confirmed in the Blover and Cabbagepult prefabs. BackYardLeaf's controller reference was confirmed in BackYard. Their Base Layer weights are now 1. GloomShroom's previously corrected Base Layer also remains at 1.
 
@@ -436,3 +436,9 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Scenes: 2 / 2 previously parsed; local scene-object reference checks passed.
 - No Unity Editor import, C# compilation, shader compilation, Play Mode, multiplayer test, or PC/Android build has been run. No GitHub Actions workflow/status check currently supplies that validation.
 - Do not merge until the remaining asset-reference audit is complete and the project is opened in Unity 2022.3.62f3 for import, compilation and representative gameplay/rendering tests.
+
+### Renderer-data GUID closure and Booty Animator correction (2026-12-02)
+- Retrieved the complete recursive Git tree for the PR head (13,238 entries; not truncated) and resolved all six renderer-data GUIDs. Each GUID maps to the expected forward-renderer asset and its .meta: Very Low fa1fc168ca42c204d80c8a556316138d, Low dfbfb77816fc3ec4a8737ec2db8efc00, Medium dceca184846678a4dacfe4e58b65308b, High 8ef35a47c99b21b4ebbbf5c95439edf9, Very High a67a2426ea79659429963a0c6228d15e, and Ultra 7533ef84fa681c4478b6a8c85c73c931. All six assets exist and have matching .meta GUIDs; no missing renderer-data reference was found.
+- Confirmed a further real zero-weight Animator defect: Assets/GameObject/Booty.prefab assigns Booty.controller to its enabled Animator. The controller has three real motion-backed states (BootyArrow, BootyShine, BootyNormal), and Booty.cs explicitly plays BootyShine and BootyNormal. Its sole Base Layer had m_DefaultWeight: 0, which disables its animation contribution. Changed the weight to 1 in commit 5cf83f4b5a114836198a60cd2bc2be9fac6ce0fd.
+- Four zero-weight controllers remain unmodified: AlmanacZombie, BackCenter, BackLeft and BoomLight. Their usage still needs to be proven against prefab references or runtime controller assignment before changing them.
+- The tree retrieval and asset-reference checks are static repository inspection. Unity import, Animator playback, and visual behavior remain untested.
