@@ -22,7 +22,7 @@ public class ZombieOutGround : MonoBehaviour
 	private void ReturnToPool()
 	{
 		GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.ZombieOutGround : null;
-		if (prefab != null)
+		if (prefab != null && PoolManager.Instance != null)
 		{
 			PoolManager.Instance.PushObj(prefab, base.gameObject);
 			return;
@@ -83,7 +83,7 @@ public class ZombieOutGround : MonoBehaviour
 			StartCoroutine(ZombieOut(0.4f));
 			HandUp.gameObject.SetActive(value: false);
 			DirtParticle.gameObject.SetActive(value: false);
-			return;
+			return true;
 		}
 		DirtParticle.gameObject.SetActive(value: true);
 		if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
