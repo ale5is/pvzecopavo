@@ -464,3 +464,7 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Checked representative Darken, Difference, Invert, Overlay and Hardlight generated grab materials. Their serialized `m_ValidKeywords` match the corresponding `SWF_*_BLEND` pragma variants; masked-grab samples also preserve their serialized stencil IDs.
 - Checked representative masked/unmasked non-grab materials and increment/decrement mask materials. Their shader GUIDs resolve to the intended restored shader assets, and blend properties are present in the serialized material data.
 - This is a representative material-reference check, not an exhaustive scan of every generated material and not a shader compilation/render test.
+
+### Changed Unity asset metadata closure (2026-12-02)
+- Compared the current PR's complete changed-file list with the recursive repository tree (13,238 entries, not truncated). Every changed Unity asset in the PR has a corresponding `.meta` file in the branch tree; no changed Unity asset was missing metadata. The only changed path without a `.meta` is `REPAIR_REPORT.md`, which is a documentation file and does not require Unity metadata.
+- This check confirms presence of sidecar metadata, not GUID uniqueness across the entire project or correctness of every asset's importer settings.
