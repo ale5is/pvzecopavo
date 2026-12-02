@@ -364,3 +364,13 @@ A focused Animator Controller pass inspected ten gameplay controllers: `Zombie`,
 ## Remaining verification boundary
 
 No Unity Editor import, C# compilation, shader compilation, Play Mode test, or PC/Android build was run in this pass. Do not interpret text-level YAML integrity as a successful Unity project validation. The pull request remains a draft and must not be merged until the remaining GUID resolution, asset import, compilation, and runtime checks are completed.
+
+
+### Additional Animator Controller batch — 2026-12-02
+
+A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_yeti`, `Zombie_zamboni`, `GatlingPea_Controller`, `GloomShroom_Controller`, `Chomper_Controller`, `CobCannon_Controller`, `CherryBomb_Controller`, and `WallNut_Controller`.
+
+- All ten had unique local serialized object IDs.
+- Across this batch, 35 non-null external motion references were present; no serialized null motion was found.
+- Transition data was present in all ten controller files.
+- This is structural evidence only. Motion GUIDs, transition parameter names/types, and clip compatibility still need validation against their referenced assets and Unity import.
