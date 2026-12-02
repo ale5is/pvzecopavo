@@ -341,3 +341,26 @@ Do not merge until the project is opened in Unity 2022.3.62f3, all shader compil
 - Static validation only. C# compilation, Unity import, scene lifecycle simulation and Play Mode remain unverified.
 
 - Additional startup cleanup: removed the redundant outer BattleUI wait in `StartGameRoutine`; `StartLv` remains the single owner of the initial BattleUI wait and its post-wait dependency revalidation, avoiding an unnecessary second 10-second timeout window. Other BattleUI waits belong to separate level/sub-level flows and were retained.
+
+
+## Prefab and Animator Controller structural audit — 2026-12-02
+
+A second structural pass inspected ten high-impact prefabs: `Zombie`, `Peashooter`, `Sunflower`, `LawnMower`, `UICard`, `CustomYard`, `PvPYard`, `PortalController`, `Zombie_gargantuar`, and `DebugUICanvas`.
+
+- All ten prefabs parsed as Unity YAML text and had unique local object IDs.
+- No nonzero local `fileID` reference without a corresponding object in the same prefab was found.
+- No `MonoBehaviour` in this sample had a null `m_Script` reference.
+- The sample contains 29 script-component records. Their external script GUIDs still require resolution against the corresponding `.meta` files; these checks do not prove that the scripts exist or compile.
+- Prefab source-level structural checks do not validate serialized field compatibility, missing external assets, nested prefab overrides, or runtime behavior.
+
+A focused Animator Controller pass inspected ten gameplay controllers: `Zombie`, `Zombie_gargantuar`, `PeaShooter_Controller`, `Sunflower_Controller`, `Lawnmower`, `Zombie_boss`, `Zombie_dancer`, `Zombie_football`, `CustomPlantern`, and `PvPTarget`.
+
+- All ten controllers had unique local serialized object IDs.
+- The inspected controllers contain 38 external motion references in total; none was serialized as a null motion reference.
+- Their local serialized object counts ranged from 3 to 37. No duplicate local IDs were detected.
+- External motion GUIDs have not yet been resolved to AnimationClip assets, and state/transition parameter compatibility has not been validated in Unity.
+- Repository inventory at this pass: 250 prefabs, 155 Animator Controllers, 416 AnimationClips, and 469 C# files. Only the named ten prefabs and ten controllers received this detailed structural pass; the inventory is not a claim that all assets were validated.
+
+## Remaining verification boundary
+
+No Unity Editor import, C# compilation, shader compilation, Play Mode test, or PC/Android build was run in this pass. Do not interpret text-level YAML integrity as a successful Unity project validation. The pull request remains a draft and must not be merged until the remaining GUID resolution, asset import, compilation, and runtime checks are completed.
