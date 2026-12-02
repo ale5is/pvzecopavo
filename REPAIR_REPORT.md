@@ -421,6 +421,13 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Re-fetched the committed include and confirmed both vector ternaries are gone and the new expressions are present.
 - This is a source-level compatibility correction only. Shader compilation and blend-mode output have not been tested in Unity.
 
+### Package lock and shader structural checks
+
+- Parsed `Packages/manifest.json` and `Packages/packages-lock.json`: all 45 direct manifest dependencies have an exact matching locked version; the lock contains 70 package entries in total.
+- Re-fetched all six modified FlashTools shader assets. All six have balanced braces, one matching shader program/end marker, and no generated `DummyShaderTextExporter` placeholder. The four non-grab shaders include `SwfBaseCG.cginc`; the two grab shaders use URP opaque-scene sampling.
+- Added a stable `.meta` file for the new third-party notices TextAsset so Unity does not need to generate an untracked importer GUID on first import.
+- The six pipeline assets each point to a renderer-data GUID through `m_RendererDataList`; those six renderer-data GUIDs and their importer metadata remain to be resolved against the full asset tree. Matching the QualitySettings-to-pipeline GUIDs does not by itself prove those downstream references exist.
+
 ### Current audit coverage and validation boundary
 
 - Structural prefab checks: 28 / 250.
