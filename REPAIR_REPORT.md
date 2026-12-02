@@ -458,3 +458,9 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Fixed a nullable pooled-component path in `ZombieManager`: the SwampGargantuarBlueEyeNoCro branch previously assigned `component.Type` without checking whether `GetPooledComponent` succeeded. It now safely skips configuration when acquisition fails (commit 8c628c682bfb2deac7c98955aa2b818da213e763).
 - Hardened `CharredZombie1` completion cleanup for a missing PoolManager; the completed SWF effect is destroyed instead of calling PushObj on null (commit 8d5fad957e5a3445b1a81c07d09220e04dfd5c1d).
 - The new pooled-object helpers in PlantBase, PlantManager, ZombieManager, AudioManager, LvItemManager and CustomYard were cross-checked for pool availability guards. This remains static review only; no play-mode behavior or resource-pool lifecycle has been exercised.
+
+### FlashTools generated-material reference audit (2026-12-02)
+- Resolved the six restored FlashTools shader GUIDs against their `.shader.meta` files. Sampled generated materials from masked/unmasked grab and non-grab families point to the corresponding shader GUIDs.
+- Checked representative Darken, Difference, Invert, Overlay and Hardlight generated grab materials. Their serialized `m_ValidKeywords` match the corresponding `SWF_*_BLEND` pragma variants; masked-grab samples also preserve their serialized stencil IDs.
+- Checked representative masked/unmasked non-grab materials and increment/decrement mask materials. Their shader GUIDs resolve to the intended restored shader assets, and blend properties are present in the serialized material data.
+- This is a representative material-reference check, not an exhaustive scan of every generated material and not a shader compilation/render test.
