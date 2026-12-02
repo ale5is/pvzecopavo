@@ -374,3 +374,14 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Across this batch, 35 non-null external motion references were present; no serialized null motion was found.
 - Transition data was present in all ten controller files.
 - This is structural evidence only. Motion GUIDs, transition parameter names/types, and clip compatibility still need validation against their referenced assets and Unity import.
+
+### Project settings and prefab structural audit (2026-12-02)
+- Confirmed the project editor version is Unity 2022.3.62f3 (revision 96770f904ca7).
+- Checked the package manifest and lockfile: URP 14.0.12, Input System 1.14.2, Netcode for GameObjects 1.12.2, Lobby 1.3.0, Relay 1.2.0, Test Framework 1.1.33, TextMeshPro 3.0.9 and Timeline 1.7.7 are pinned. The lockfile resolves the URP config dependency to 14.0.10; no incompatibility is inferred from that alone.
+- QualitySettings contains six profiles (Very Low, Low, Medium, High, Very High, Ultra); current quality index 5 maps to Ultra. Each profile's custom render-pipeline GUID resolves to its matching pipeline asset, and all six pipeline assets' renderer GUIDs resolve to their matching ForwardRenderer assets.
+- Opaque Texture is enabled on all six URP pipeline assets. Depth Texture is enabled on Very High and Ultra only; this is recorded as a profile difference, not treated as a defect without a demonstrated consumer requirement.
+- PlayerSettings uses activeInputHandler=2 (Both), consistent with retaining legacy Input Manager and the new Input System. Both configured build scenes (Boot and level0) are enabled.
+- Expanded the structural prefab sample by 18 assets: Achievement, AlmanacCard, ArmDropEF, BackSwamp, BackYard, BigGreenStar, BigHailParticle, Blover, Booty, BootyParticle, BungeeTarget, Butter, Cabbage, Cabbagepult, CabbagepultZombie, Cactus, Cage and Caltrop.
+- Across these 18 additional prefabs: no duplicate local object IDs, no unresolved local fileID references, and no MonoBehaviour with a null m_Script reference were detected. Script GUID resolution against all .meta files was not part of this pass.
+- Combined with the previous 10-prefab sample, 28 of 250 prefabs have now received this structural check. This is a sample, not a complete prefab audit.
+- Checks are static YAML/config inspection only. Unity import, C# compilation, shader compilation, Play Mode and target builds remain unrun.
