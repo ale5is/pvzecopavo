@@ -24,13 +24,13 @@ inline fixed4 swf_invert(fixed4 ca, fixed4 cb) {
 }
 
 inline fixed4 swf_overlay(fixed4 ca, fixed4 cb) {
-	fixed4 r = ca > 0.5 ? 1.0 - 2.0 * (1.0 - ca) * (1.0 - cb) : 2.0 * ca * cb;
+	fixed4 r = lerp(2.0 * ca * cb, 1.0 - 2.0 * (1.0 - ca) * (1.0 - cb), step(0.5, ca));
 	r.a = cb.a;
 	return r;
 }
 
 inline fixed4 swf_hardlight(fixed4 ca, fixed4 cb) {
-	fixed4 r = cb > 0.5 ? 1.0 - (1.0 - ca) * (1.0 - 2.0 * (cb - 0.5)) : ca * (2.0 * cb);
+	fixed4 r = lerp(ca * (2.0 * cb), 1.0 - 2.0 * (1.0 - ca) * (1.0 - cb), step(0.5, cb));
 	r.a = cb.a;
 	return r;
 }
