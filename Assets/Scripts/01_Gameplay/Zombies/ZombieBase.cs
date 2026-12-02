@@ -1480,6 +1480,12 @@ public abstract class ZombieBase : MonoBehaviour
 			return null;
 		}
 
+		if (PoolManager.Instance == null)
+		{
+			Debug.LogWarning("[ZombieBase] Cannot spawn " + effectName + ": pool manager is unavailable.");
+			return null;
+		}
+
 		GameObject pooledObject = PoolManager.Instance.GetObj(prefab);
 		if (pooledObject == null)
 		{
@@ -1504,6 +1510,12 @@ public abstract class ZombieBase : MonoBehaviour
 		if (prefab == null)
 		{
 			Debug.LogWarning("[ZombieBase] Cannot spawn " + effectName + ": prefab is not configured.");
+			return null;
+		}
+
+		if (PoolManager.Instance == null)
+		{
+			Debug.LogWarning("[ZombieBase] Cannot spawn " + effectName + ": pool manager is unavailable.");
 			return null;
 		}
 
@@ -1940,7 +1952,7 @@ public abstract class ZombieBase : MonoBehaviour
 		if (GameManager.Instance != null && GameManager.Instance.GameConf != null)
 			prefab = Prefab;
 
-		if (prefab != null)
+		if (prefab != null && PoolManager.Instance != null)
 		{
 			PoolManager.Instance.PushObj(prefab, base.gameObject);
 			return;
