@@ -35,7 +35,7 @@ public abstract class CharredZombie : MonoBehaviour
 	private void ReturnToPool()
 	{
 		GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? Prefab : null;
-		if (prefab != null)
+		if (prefab != null && PoolManager.Instance != null)
 		{
 			PoolManager.Instance.PushObj(prefab, base.gameObject);
 			return;
