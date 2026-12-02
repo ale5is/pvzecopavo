@@ -393,3 +393,37 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Left AlmanacZombie, BackCenter, BackLeft, BoomLight and Booty unchanged because their usage was not established in this pass; their zero-weight base layers remain candidates for reference tracing.
 - BackYardLeaf contains one state with a null motion reference. It was not guessed or replaced; the state's intended behavior and whether it is a deliberate empty state need inspection.
 - Static YAML changes only. Animator import/playback and visual validation in Unity remain pending.
+
+## Extended audit — rendering, quality profiles and remaining Animator candidates (2026-12-02)
+
+### Rendering and project configuration
+
+- Rechecked `ProjectVersion.txt` and `Packages/manifest.json`: the project remains on Unity 2022.3.62f3, URP 14.0.12, Input System 1.14.2 and Netcode for GameObjects 1.12.2.
+- Compared every `customRenderPipeline` reference in `ProjectSettings/QualitySettings.asset` against the six pipeline asset `.meta` GUIDs. All six references resolve exactly to the matching Very Low, Low, Medium, High, Very High and Ultra assets.
+- Confirmed all six pipeline assets have opaque texture enabled. Depth texture is disabled in Very Low through High and enabled in Very High and Ultra. MSAA is 1x through High and 2x in Very High/Ultra. Render scale is 1 in all six.
+- The Android default quality tier is Medium; the Standalone default is Ultra. The active editor quality index is Ultra. The six profile references are internally consistent; no profile remapping was changed.
+- Rechecked build scene configuration: Boot and level0 are both enabled. Player settings declare Android minimum API 22 and target architectures value 3; the project remains configured for both supported Android CPU architectures. No platform setting was changed during this audit.
+- The global GraphicsSettings pipeline reference resolves to the Ultra pipeline asset GUID. QualitySettings supplies the per-tier overrides as expected.
+
+### Animator controller follow-up
+
+- Expanded the structural sample to 23 of 155 Animator Controllers. Eight additional controllers were inspected: AlmanacZombie, BackCenter, BackLeft, BackYardLeaf, Blover_Controller, BoomLight, Booty and Cabbagepult_Controller.
+- Five controllers still have Base Layer default weight 0: AlmanacZombie, BackCenter, BackLeft, BoomLight and Booty. Their controller assets and motion references were inspected, but their prefab/script usage has not yet been established. They remain unchanged; a zero weight alone is not sufficient evidence to edit an asset that may be unused or driven by a special workflow.
+- BackYardLeaf's default state is named `New State` and has a null motion. Its two other states, LeafRight and LeafLeft, reference nonzero animation GUIDs and transition based on the `Change` parameter. The empty default state may represent the neutral/static pose, but its intended pose and the prefab's runtime parameter initialization have not yet been proven. No clip was assigned by guesswork.
+- Blover_Controller and Cabbagepult_Controller have nonzero state motion GUIDs and their controller references were confirmed in the Blover and Cabbagepult prefabs. BackYardLeaf's controller reference was confirmed in BackYard. Their Base Layer weights are now 1. GloomShroom's previously corrected Base Layer also remains at 1.
+- This is serialized-asset inspection only. Animator transitions, parameter values, clip playback and visual output still require Unity Editor/Play Mode verification.
+
+### FlashTools shader source correction
+
+- Reworked the Overlay and Hardlight blend helper expressions in `SwfBaseCG.cginc` to use component-wise `step` and `lerp` instead of vector-valued ternary conditions. The formulas preserve the per-channel Overlay/Hardlight thresholds while avoiding reliance on conditional-operator handling for a bool4 expression.
+- Re-fetched the committed include and confirmed both vector ternaries are gone and the new expressions are present.
+- This is a source-level compatibility correction only. Shader compilation and blend-mode output have not been tested in Unity.
+
+### Current audit coverage and validation boundary
+
+- Structural prefab checks: 28 / 250.
+- Animator Controller structural sample: 23 / 155.
+- URP quality profiles: 6 / 6, with all QualitySettings asset GUIDs matched to their corresponding `.meta` files.
+- Scenes: 2 / 2 previously parsed; local scene-object reference checks passed.
+- No Unity Editor import, C# compilation, shader compilation, Play Mode, multiplayer test, or PC/Android build has been run. No GitHub Actions workflow/status check currently supplies that validation.
+- Do not merge until the remaining asset-reference audit is complete and the project is opened in Unity 2022.3.62f3 for import, compilation and representative gameplay/rendering tests.
