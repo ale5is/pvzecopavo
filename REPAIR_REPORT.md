@@ -385,3 +385,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Across these 18 additional prefabs: no duplicate local object IDs, no unresolved local fileID references, and no MonoBehaviour with a null m_Script reference were detected. Script GUID resolution against all .meta files was not part of this pass.
 - Combined with the previous 10-prefab sample, 28 of 250 prefabs have now received this structural check. This is a sample, not a complete prefab audit.
 - Checks are static YAML/config inspection only. Unity import, C# compilation, shader compilation, Play Mode and target builds remain unrun.
+
+### Animator base-layer weight correction (2026-12-02)
+- Extended the controller sample by eight assets: AlmanacZombie, BackCenter, BackLeft, BackYardLeaf, Blover_Controller, BoomLight, Booty and Cabbagepult_Controller. All eight had unique local object IDs and one Base Layer serialized with default weight 0.
+- Confirmed three of those controllers are actually assigned to Animator components in project prefabs: BackYardLeaf in BackYard, Blover_Controller in Blover, and Cabbagepult_Controller in Cabbagepult.
+- Corrected the Base Layer default weight from 0 to 1 in those three referenced controllers. This follows the same confirmed inactive-base-layer issue previously corrected in GloomShroom_Controller.
+- Left AlmanacZombie, BackCenter, BackLeft, BoomLight and Booty unchanged because their usage was not established in this pass; their zero-weight base layers remain candidates for reference tracing.
+- BackYardLeaf contains one state with a null motion reference. It was not guessed or replaced; the state's intended behavior and whether it is a deliberate empty state need inspection.
+- Static YAML changes only. Animator import/playback and visual validation in Unity remain pending.
