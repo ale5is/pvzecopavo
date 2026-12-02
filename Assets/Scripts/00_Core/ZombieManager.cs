@@ -1499,7 +1499,8 @@ public class ZombieManager : MonoBehaviour
 		case ZombieType.SwampGargantuarBlueEyeNoCro:
 		{
 			SwampGargantuar component = GetPooledComponent<SwampGargantuar>(GameManager.Instance.GameConf.SwampGargantuar, Type);
-			component.Type = SwampGargantuarType.BlueeyeNoCrocodile;
+			if (component != null)
+				component.Type = SwampGargantuarType.BlueeyeNoCrocodile;
 			zombieBase = component;
 			break;
 		}
