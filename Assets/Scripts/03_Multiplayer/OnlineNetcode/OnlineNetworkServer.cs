@@ -1112,6 +1112,8 @@ public class OnlineNetworkServer : NetworkBehaviour
 
             if (preview != null)
             {
+                // The display name is connection-bound; never trust a client-supplied name.
+                preview.PlayerName = player.Name;
                 BattlePlayerList.Instance?.PreviewPlant(preview);
                 PlacePreview(preview, clientId);
             }
@@ -1136,6 +1138,8 @@ public class OnlineNetworkServer : NetworkBehaviour
 
             if (preview != null)
             {
+                // Prevent one client from drawing or clearing another player's preview.
+                preview.PlayerName = player.Name;
                 BattlePlayerList.Instance?
                     .PreviewShovel(
                         preview.PlayerName,
@@ -1167,6 +1171,8 @@ public class OnlineNetworkServer : NetworkBehaviour
 
             if (preview != null)
             {
+                // Bind the preview to the authenticated connection identity.
+                preview.PlayerName = player.Name;
                 BattlePlayerList.Instance?.PreviewZombie(preview);
                 ZombiePreview(preview, clientId);
             }
