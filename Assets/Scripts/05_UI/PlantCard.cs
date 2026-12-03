@@ -568,43 +568,75 @@ public class PlantCard : MonoBehaviour
 
     public void OnlineSyn(SynItem syn)
     {
-        if (syn.SynCode[0] == 1)
+        if (syn == null || syn.SynCode == null || syn.SynCode.Length < 4 ||
+            syn.OnlineId <= 0 || syn.OnlineId != OnlineId ||
+            SeedBank.Instance == null)
         {
-            Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(syn.Twofloat);
-            if (CardPlantType != PlantType.Nope)
-            {
-                InstantiatePlantZombie();
-                if (SeedBank.Instance.CheckPlant(plant, gridByWorldPos, NeedSun, syn.AName))
-                {
-                    SeedBank.Instance.PlantConfirm(plant, gridByWorldPos, NeedSun, isImitater ? 2 : 0, syn.AName);
-                    SeedBank.Instance.LikeColumnPlace(gridByWorldPos, CardPlantType, CardZombieType, NeedSun, syn.AName, IsRat);
-                }
-                else if (plant != null)
-                {
-                    Object.Destroy(plant.gameObject);
-                }
-            }
-            else if (CardZombieType != ZombieType.Nope)
-            {
-                InstantiatePlantZombie();
-                if (SeedBank.Instance.CheckZombie(CardZombieType, gridByWorldPos, NeedSun, syn.AName))
-                {
-                    SeedBank.Instance.ZombieConfirm(CardZombieType, zombie, gridByWorldPos, NeedSun, syn.AName, IsRat);
-                    SeedBank.Instance.LikeColumnPlace(gridByWorldPos, CardPlantType, CardZombieType, NeedSun, syn.AName, IsRat);
-                }
-                else if (zombie != null)
-                {
-                    Object.Destroy(zombie.gameObject);
-                }
-            }
-            plant = null;
-            zombie = null;
-            SeedBank.Instance.RemoveDropCard(this);
+            return;
         }
-        else if (syn.SynCode[0] == 2)
+
+        if (syn.SynCode[0] == 2)
         {
-            SeedBank.Instance.RemoveDropCard(this);
+            // Removal is a server-originated lifecycle event. Clients must
+            // still apply it, but a client request cannot remove another card.
+            if (GameManager.Instance != null && GameManager.Instance.isClient &&
+                !GameManager.Instance.isServer)
+            {
+                SeedBank.Instance.RemoveDropCard(this);
+            }
+            return;
         }
+
+        // A type-1 request is a pickup/use attempt, not an instruction that
+        // clients may execute locally. The authoritative host also enforces
+        // the same collider-ready state as normal pointer interaction.
+        if (syn.SynCode[0] != 1 ||
+            GameManager.Instance == null ||
+            !GameManager.Instance.isServer ||
+            !IsDropType ||
+            boxCollider == null ||
+            !boxCollider.enabled ||
+            MapManager.Instance == null)
+        {
+            return;
+        }
+
+        Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(syn.Twofloat);
+        if (gridByWorldPos == null)
+            return;
+
+        if (CardPlantType != PlantType.Nope)
+        {
+            InstantiatePlantZombie();
+            if (plant != null &&
+                SeedBank.Instance.CheckPlant(plant, gridByWorldPos, NeedSun, syn.AName))
+            {
+                SeedBank.Instance.PlantConfirm(plant, gridByWorldPos, NeedSun, isImitater ? 2 : 0, syn.AName);
+                SeedBank.Instance.LikeColumnPlace(gridByWorldPos, CardPlantType, CardZombieType, NeedSun, syn.AName, IsRat);
+            }
+            else if (plant != null)
+            {
+                Object.Destroy(plant.gameObject);
+            }
+        }
+        else if (CardZombieType != ZombieType.Nope)
+        {
+            InstantiatePlantZombie();
+            if (zombie != null &&
+                SeedBank.Instance.CheckZombie(CardZombieType, gridByWorldPos, NeedSun, syn.AName))
+            {
+                SeedBank.Instance.ZombieConfirm(CardZombieType, zombie, gridByWorldPos, NeedSun, syn.AName, IsRat);
+                SeedBank.Instance.LikeColumnPlace(gridByWorldPos, CardPlantType, CardZombieType, NeedSun, syn.AName, IsRat);
+            }
+            else if (zombie != null)
+            {
+                Object.Destroy(zombie.gameObject);
+            }
+        }
+
+        plant = null;
+        zombie = null;
+        SeedBank.Instance.RemoveDropCard(this);
     }
 
     private void UpdateOnlinePreview(Vector2 pos, PlantType type)
