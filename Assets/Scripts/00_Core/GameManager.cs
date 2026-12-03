@@ -292,6 +292,50 @@ public class GameManager : MonoBehaviour
         StartupProgress = 1f;
     }
 
+    private bool TryLoadSaveFile(
+        string file,
+        string directory)
+    {
+        string[] candidates = { file, file + ".bak" };
+
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            string candidate = candidates[i];
+            if (!File.Exists(candidate))
+                continue;
+
+            try
+            {
+                string data = File.ReadAllText(candidate);
+                if (!MyTool.TryParseJson<UserSave>(
+                    Decrypt(data),
+                    out var save) ||
+                    save == null)
+                {
+                    continue;
+                }
+
+                if (i > 0)
+                {
+                    Debug.LogWarning(
+                        "[GameManager] Recovered player save from backup: " +
+                        candidate);
+                }
+
+                LoadSaveInternal(save, directory, true);
+                return LocalPlayerSave != null;
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning(
+                    "[GameManager] Could not load save candidate '" +
+                    candidate + "': " + exception.Message);
+            }
+        }
+
+        return false;
+    }
+
     private bool TryLoadLastSave()
     {
         if (string.IsNullOrEmpty(lastSavePath))
@@ -303,33 +347,7 @@ public class GameManager : MonoBehaviour
                 PlayerSaveFileName
             );
 
-        if (!File.Exists(file))
-            return false;
-
-        try
-        {
-            string data =
-                File.ReadAllText(file);
-
-            if (!MyTool.TryParseJson<UserSave>(
-                Decrypt(data),
-                out var save))
-            {
-                return false;
-            }
-
-            LoadSaveInternal(
-                save,
-                lastSavePath,
-                true
-            );
-
-            return true;
-        }
-        catch
-        {
-            return false;
-        }
+        return TryLoadSaveFile(file, lastSavePath);
     }
 
     private bool TryLoadFirstAvailableSave()
@@ -364,33 +382,8 @@ public class GameManager : MonoBehaviour
                     PlayerSaveFileName
                 );
 
-            if (!File.Exists(file))
-                continue;
-
-            try
-            {
-                string data =
-                    File.ReadAllText(file);
-
-                if (!MyTool.TryParseJson<UserSave>(
-                    Decrypt(data),
-                    out var save))
-                {
-                    continue;
-                }
-
-                LoadSaveInternal(
-                    save,
-                    directory.FullName,
-                    true
-                );
-
+            if (TryLoadSaveFile(file, directory.FullName))
                 return true;
-            }
-            catch
-            {
-                continue;
-            }
         }
 
         return false;
