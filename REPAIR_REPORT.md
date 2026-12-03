@@ -713,3 +713,14 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 ### Validation and limits
 - Re-read the modified Glove.SynClient and the SeedBank.CheckPlant/CheckZombie implementations. The new checks use the same host-side placement rules as the existing normal gameplay paths. No Unity build or multiplayer runtime test was run.
 - These checks validate destination legality but do not yet add a per-action nonce or server-issued target-selection token; tool action rate limiting remains the current replay-abuse mitigation.
+
+## Follow-up audit — finite-coordinate validation for multiplayer actions (2026-12-03)
+
+### Changes
+- Added a shared finite-position predicate in the authoritative network server and applied it before processing client plant placement, zombie placement, and dropped-card use requests.
+- Dropped-card use requests still require a positive server-issued card ID, the Card message type, a complete action code array, and the supported play action; they now also reject NaN and infinite destination coordinates before forwarding to the card handler.
+- Plant and zombie placement requests now reject NaN/infinite grid coordinates before PvP coordinate reversal, entity creation, or map-grid lookup.
+
+### Validation and limits
+- Source review confirms the finite-coordinate guard is evaluated before world-space conversion and entity creation in the affected handlers. No Unity build or multiplayer runtime test was run.
+- This hardening rejects malformed numeric payloads; it does not replace the existing server-side card ownership/cooldown/resource checks or prove that a player is physically near a dropped card. Those gameplay semantics require a separate design review.
