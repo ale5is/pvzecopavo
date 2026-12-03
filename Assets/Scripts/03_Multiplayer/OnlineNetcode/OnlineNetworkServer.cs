@@ -1070,11 +1070,37 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (type == 6)
         {
-            var item =
-                JsonUtility.FromJson<SynItem>(msg);
+            SynItem item = null;
 
-            if (item != null)
-                SynItem(item);
+            try
+            {
+                item = JsonUtility.FromJson<SynItem>(msg);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkServer] Invalid item synchronization payload: " +
+                    exception.Message);
+                return;
+            }
+
+            // Clients may only request collection/use of a dropped card.
+            // Plant, zombie, puddle, portal and vase state is server-authoritative.
+            if (item == null ||
+                item.OnlineId <= 0 ||
+                item.Type != SynItemType.Card ||
+                item.SynCode == null ||
+                item.SynCode.Length < 4 ||
+                item.SynCode[0] != 1)
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkServer] Rejected an unauthorized client item synchronization request.");
+                return;
+            }
+
+            // Never trust a player name supplied inside the payload.
+            item.AName = player.Name;
+            SynItem(item);
 
             return;
         }
