@@ -350,6 +350,20 @@ public class OnlineSeedBank : MonoBehaviour
         if (nC == null)
             return;
 
+        // The normal chooser marks each source card as selected, so a remote
+        // client must not be able to duplicate one card into several slots by
+        // sending different local slot IDs.
+        for (int i = 0; i < slotList.Count; i++)
+        {
+            UIPlantCard existing = slotList[i];
+            if (existing != null &&
+                existing.isChoosed &&
+                existing.myPlantCard == nC)
+            {
+                return;
+            }
+        }
+
         if (slotList.Count == 0)
             return;
 
