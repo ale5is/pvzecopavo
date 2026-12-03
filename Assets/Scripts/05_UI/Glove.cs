@@ -367,10 +367,21 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 				return;
 			}
 
-			if (isPlantGrove)
+			if (!isPlantGrove ||
+				SeedBank.Instance == null ||
+				!SeedBank.Instance.CheckPlant(
+					plantBase,
+					gridByWorldPos,
+					-2,
+					plantBase.PlacePlayer))
 			{
-				plantBase.MoveToGrid(gridByWorldPos);
+				return;
 			}
+
+			// Re-run the normal glove placement legality check on the host.
+			// A modified client must not move a plant onto an illegal or
+			// occupied cell by skipping its local CheckPlant call.
+			plantBase.MoveToGrid(gridByWorldPos);
 			return;
 		}
 
@@ -399,6 +410,18 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 				return;
 			}
 
+			if (SeedBank.Instance == null ||
+				!SeedBank.Instance.CheckZombie(
+					zombieBase.zombieType,
+					gridByWorldPos,
+					-2,
+					zombieBase.PlacePlayer))
+			{
+				return;
+			}
+
+			// Validate destination lane/team on the host; the legacy request
+			// contains only an entity ID and a destination point.
 			zombieBase.TeleportTo(
 				new Vector2(
 					pos.x,
