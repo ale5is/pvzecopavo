@@ -505,3 +505,12 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Server gameplay handlers were sampled: plant/zombie placement already checks player context, target grid and `SeedBank` validation before confirmation; tool actions overwrite the payload's user name with the authenticated `PlayerInfo.Name`. Card/prepare/cooldown synchronization and anti-spam policy need a wider behavioral audit before changing their authority model.
 - Note: the message-size checks happen after NGO has decoded the string, so they limit application processing but do not prevent transport/deserialization allocation. A true pre-allocation cap must be configured at the NGO transport/message layer and verified against the project's NGO version.
 - No runtime, network-session, C# compiler, Unity import, or build validation was performed.
+
+
+## PvP column-propagation and rejected-placement audit (2026-12-03)
+
+- `SeedBank.LikeColumnPlace` previously validated zombie propagation against the original clicked grid and then confirmed the zombie on that same grid for every column candidate. This could place propagated zombies at the wrong location and bypass the intended per-column validation. It now validates and confirms against the actual `candidateGrid`.
+- The same routine now guards missing level/map/manager/list/grid dependencies and skips failed pooled plant/zombie allocations instead of dereferencing null objects.
+- Server `PlacePlant` and `PlaceZombie` previously called `LikeColumnPlace` after both successful and rejected primary placements. The propagation call is now inside the success branch, so a rejected placement cannot trigger additional column placements.
+- Existing card/resource checks and confirmation APIs were preserved; no network message schema or save format changed.
+- Static review only. No Unity compile, Play Mode, PvP session, or gameplay test was run; placement behavior must still be verified in a multiplayer runtime session.
