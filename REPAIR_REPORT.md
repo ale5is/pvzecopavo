@@ -522,3 +522,12 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - The server now accepts only ordinary collection requests: payload must deserialize, `FlyPos` must be false, and `OnlineSunId` must be positive. Invalid requests are logged and discarded. Server-originated tomb absorption continues through the server broadcast path.
 - The legitimate client collection path sends only `OnlineSunId`, so the normal click flow is unchanged.
 - Static source review only; no multiplayer runtime test, Unity compile, or build was run.
+
+
+## Save recovery and filesystem enumeration hardening (2026-12-03)
+
+- Startup player-save loading now tries the primary `Player.config` and then its `.bak` recovery copy when the primary is absent, unreadable, or invalid JSON. A successful backup recovery is logged. This uses the existing encrypted format and does not rewrite or migrate save data during recovery.
+- Statistics/achievement loading now also tries `SAAInfo.config.bak` when the primary file cannot be read or parsed, and reports failed candidates instead of silently discarding the reason.
+- Save-directory enumeration is now guarded; filesystem exceptions are logged and startup falls back cleanly instead of allowing `GetDirectories()` to escape unhandled.
+- `GameManager.cs` was re-fetched after the edits and passed a lexical delimiter scan (balanced braces, no negative balance, no unfinished string/comment state). This is not a C# compiler check.
+- No save-corruption simulation, filesystem fault injection, Unity import, compilation, Play Mode, or platform build was run. Recovery behavior remains to be tested against actual files on supported platforms.
