@@ -327,7 +327,10 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 		return false;
 	}
 
-	public void SynClient(int id, Vector2 pos)
+	public void SynClient(
+        int id,
+        Vector2 pos,
+        string requesterName)
 	{
 		if (id <= 0 ||
 			MapManager.Instance == null ||
@@ -353,6 +356,17 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 
 		if (plantBase != null)
 		{
+			if (LV.Instance.CurrLVType == LVType.PvP &&
+				(PvPSelector.Instance == null ||
+				 string.IsNullOrEmpty(requesterName) ||
+				 string.IsNullOrEmpty(plantBase.PlacePlayer) ||
+				 !PvPSelector.Instance.IsSameTeam(
+					 plantBase.PlacePlayer,
+					 requesterName)))
+			{
+				return;
+			}
+
 			if (isPlantGrove)
 			{
 				plantBase.MoveToGrid(gridByWorldPos);
@@ -371,6 +385,20 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 
 		if (zombieBase != null)
 		{
+			if (zombieBase.GetDead())
+				return;
+
+			if (LV.Instance.CurrLVType == LVType.PvP &&
+				(PvPSelector.Instance == null ||
+				 string.IsNullOrEmpty(requesterName) ||
+				 string.IsNullOrEmpty(zombieBase.PlacePlayer) ||
+				 !PvPSelector.Instance.IsSameTeam(
+					 zombieBase.PlacePlayer,
+					 requesterName)))
+			{
+				return;
+			}
+
 			zombieBase.TeleportTo(
 				new Vector2(
 					pos.x,
