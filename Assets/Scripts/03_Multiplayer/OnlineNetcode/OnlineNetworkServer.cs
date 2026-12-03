@@ -1465,6 +1465,12 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         apply.User = player.Name;
 
+        // Match player-side coordinates to the authoritative host map before
+        // resolving the target grid (same transform used for plant/zombie placement).
+        ReversePvP(
+            ref apply.GridPos,
+            player.Name);
+
         var grid =
             MapManager.Instance.GetGridByWorldPos(
                 apply.GridPos);
@@ -1494,7 +1500,8 @@ public class OnlineNetworkServer : NetworkBehaviour
         {
             Glove.Instance?.SynClient(
                 apply.OnlineId,
-                apply.GridPos);
+                apply.GridPos,
+                player.Name);
         }
     }
 
