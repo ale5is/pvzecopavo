@@ -689,3 +689,16 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 ### Validation and limits
 - Re-read the changed message handlers and SeedBank.ClearCD implementation. Source-level checks confirmed type-8 rejection, the client cooldown guard, the active-match spectator-exit rejection, and continued spectator-join handling.
 - No Unity compilation, Play Mode test, or adversarial multiplayer session was run.
+
+## Follow-up audit — shovel and glove network action hardening (2026-12-03)
+
+### Confirmed input-validation gaps and changes
+- The server's tool handler accepted any ToolType value and forwarded arbitrary shovel Sound integers into the animation path. It now accepts only Shovel and Glove, and only the two shovel variants emitted by the normal UI (1 and 2).
+- Tool destination coordinates are rejected when either component is NaN or infinite, before PvP coordinate conversion and grid lookup. Glove requests also require a positive OnlineId.
+- Tool actions now require an active game and are subject to a stricter per-connection budget of 6 actions per second, separate from the general gameplay-message limit. The new rate-window state is cleared on disconnect, player removal, and server reset.
+- A shovel animation/replication event is now sent only after ClearPlant confirms that an actual target was cleared. Previously the event was broadcast even when the requested clear operation failed.
+
+### Validation and limits
+- Re-read the complete ApplyTool method and confirmed the new enum, coordinate, sound, ID, game-state, rate-limit, and success-only broadcast guards are present. Source review only; no Unity build or multiplayer runtime test was run.
+- The rate threshold is an initial abuse-control value and requires gameplay profiling. This does not yet add a per-action nonce, so it is not a complete replay-proof protocol for repeated valid tool requests.
+- Glove target ownership and destination placement legality remain separate audit items; existing PvP team checks in Glove.SynClient are preserved.
