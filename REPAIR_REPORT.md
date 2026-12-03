@@ -627,3 +627,16 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 ### Validation and limits
 - Re-read the changed ingress and disconnect paths after the edit. This is source-level validation only; no Unity compilation, NGO load test, chat UI test, or live multiplayer session was run.
 - The rate thresholds are conservative starting values and should be profiled with real heartbeat and gameplay traffic before release.
+
+## Follow-up audit — server-side card ownership and cooldown enforcement (2026-12-03)
+
+### Confirmed gameplay authorization gap and changes
+- The remote plant/zombie placement handlers validated resources and grid legality, but did not verify that the requesting player's corresponding multiplayer seed-bank slot had actually been selected or that its host-side cooldown had expired. A modified client could therefore submit a different card type or repeat placement while its legitimate card was cooling down, subject only to resource/grid checks.
+- Added host-side authorization helpers to OnlineSeedBank and BattlePlayerList. A placement now requires the local card ID to map to a selected slot belonging to the authenticated player, the slot's selected plant/zombie type (and Imitater state for plants) to match the request, and the host-side cooldown timer to be at or below zero.
+- Plant requests now accept only the two SPcode values used by the normal and Imitater client placement paths (0 and 2). Unsupported client values are rejected before prefab creation.
+- The check is performed before spawning/acquiring the requested plant or zombie. It uses the existing per-player card-slot mapping populated by the server when it processes that player's card-selection messages; the client-provided name is not used as identity.
+
+### Validation and limits
+- Re-read the new OnlineSeedBank and BattlePlayerList authorization methods and both server placement entry points after committing. No Unity compile or multiplayer runtime test was run.
+- The cooldown check depends on the host-side UIPlantCard timer being kept in sync by the existing server flow. A live test must verify initial cooldowns, successful placement, failed placement recovery, Imitater selection, and reconnect/level transitions.
+- Card-selection protocol ordering and duplicate-selection behavior remain under audit; this change does not claim the complete multiplayer economy is now server-authoritative.
