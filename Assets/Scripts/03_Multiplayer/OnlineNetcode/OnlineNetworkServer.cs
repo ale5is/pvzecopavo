@@ -909,6 +909,34 @@ public class OnlineNetworkServer : NetworkBehaviour
             return false;
         }
 
+        // Player names are used as identity keys by reconnect, PvP teams,
+        // card ownership and private messaging. Validate them before either
+        // the new-connection or reconnect path can accept the identity.
+        if (string.IsNullOrWhiteSpace(info.Name) ||
+            info.Name.Length > 64 ||
+            info.Name.Any(char.IsControl))
+        {
+            SendFailConnectMsg(
+                "El nombre del jugador no es válido.",
+                clientId);
+
+            return false;
+        }
+
+        if (hostPlayer?.Name == info.Name ||
+            players.Any(p => p?.Name == info.Name) ||
+            clientPlayers.Any(pair =>
+                pair.Key != clientId &&
+                pair.Value?.Name == info.Name))
+        {
+            SendFailConnectMsg(
+                "El nombre entra en conflicto con el de un jugador en línea; " +
+                "no se pudo unir a la partida.",
+                clientId);
+
+            return false;
+        }
+
         if (CanReConnect(info))
         {
             if (!reconnectCodes.TryGetValue(
