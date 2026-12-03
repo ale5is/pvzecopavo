@@ -591,3 +591,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 
 - Follow-up review caught an important lifecycle edge case: a host restart can occur while a disconnected player is still inside the reconnect window. `LoadLv` therefore refreshes credentials for currently connected clients without clearing credentials for pending disconnected players (commit 87a4239cde296cbfd29f986efcd56f93a4922ac9).
+
+
+## PvP tool coordinate and ownership validation (2026-12-03)
+
+- Server tool handling now applies the same PvP X-coordinate reflection used by plant/zombie placement before resolving shovel/glove destination grids. This fixes blue-side requests being interpreted in the host-side coordinate space.
+- The authenticated connection name is now passed into `Glove.SynClient`. In PvP, plant and zombie targets must have a non-empty `PlacePlayer` belonging to the requester's team; missing PvP selector/identity or cross-team targets are rejected. Dead zombies are rejected before teleporting.
+- Existing non-PvP glove behavior is preserved; the PvP ownership checks only run for PvP levels. Destination-grid and manager guards from the earlier repair remain in place (commits 32b604620bde35f013ebef9598376adad1ff1fca and 46f78959734bbb547598717f21a0706c7c57752b).
+- Static review confirmed the authenticated name reaches the glove authorization check and coordinate reflection precedes grid lookup. No Unity compilation, PvP runtime session, or regression test was run.
