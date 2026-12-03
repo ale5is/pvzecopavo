@@ -607,3 +607,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Added independent fixed-window budgets keyed by NGO client ID: at most 90 game messages per second and 8 chat messages per 10 seconds. Messages over budget are dropped before parsing and dispatch.
 - Rate-window state is removed when the client is removed and cleared when server state resets (commit cde2f76dba2a5299ffa6f2ee5c623b96fcdaf44c).
 - The thresholds are conservative initial limits, not a substitute for per-message semantic validation; gameplay with unusually high legitimate preview traffic should be profiled in Play Mode before tuning. No compilation or runtime network load test was run.
+
+
+## Slot machine client reward exploit containment (2026-12-03)
+
+- The legacy type-14 handler accepted a client-supplied `SlotMchBag` containing the claimed prize type, quantity, and map position. `SlotMachine.ClientSyn` used a shared `OutAwardNum` counter and the host's local player identity when charging resources, rather than tracking a paid spin per authenticated sender. A client could therefore claim a chosen prize and consume another player's pending-spin count; the host resource identity was also wrong for remote clients.
+- Full server-authoritative redesign needs a per-player payment ledger, server-generated random outcome, and server-owned reward spawning/replication. The current client result protocol cannot be safely patched by trusting or clamping its fields.
+- As an immediate containment, multiplayer clients can no longer activate the slot machine, and the server rejects all client type-14 prize/result messages. The host and offline slot machine remain available. The UI explicitly reports that the feature is unavailable online (commits 0f909c31c973eeeaa417cfc62cbafeb71149e09c and 929aa14c4c31661f62cd9999055e08121fc22a5f).
+- This is an intentional multiplayer feature restriction, not a completed replacement implementation. A future protocol revision must restore multiplayer slot-machine play only after payment, RNG, prize selection, and spawning are server-authoritative. Static inspection only; no Unity build or live multiplayer test was run.
