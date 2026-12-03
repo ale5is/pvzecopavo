@@ -531,3 +531,18 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Save-directory enumeration is now guarded; filesystem exceptions are logged and startup falls back cleanly instead of allowing `GetDirectories()` to escape unhandled.
 - `GameManager.cs` was re-fetched after the edits and passed a lexical delimiter scan (balanced braces, no negative balance, no unfinished string/comment state). This is not a C# compiler check.
 - No save-corruption simulation, filesystem fault injection, Unity import, compilation, Play Mode, or platform build was run. Recovery behavior remains to be tested against actual files on supported platforms.
+
+
+## Client item-sync authority follow-up (2026-12-03)
+
+- The client game-message handler previously accepted every `SynItemType` and passed the client payload directly into the server's entity synchronization dispatcher. A forged zombie item message with `SynCode[0] = 1` and `SynCode[1] = 0` reaches `ZombieBase.OnlineSynZombie`, which sets the selected server-side zombie's HP to zero and transitions it to Dead. Other operation codes can alter entity state without server authorization.
+- The legitimate client-originated use found in `PlantCard` is dropped-card collection: `Type = Card`, `SynCode[0] = 1`, with the clicked grid position. Client requests are now restricted to that operation, require a positive online ID and a complete code array, and the server overwrites the payload player name with the authenticated connection's `PlayerInfo.Name`.
+- Client requests can no longer directly invoke plant, zombie, puddle, portal, vase, or card-destruction synchronization operations. Those remain server-originated.
+- Re-fetched the modified `OnlineNetworkServer.cs` block and confirmed the restriction is present. Static inspection only; no Unity compilation, Play Mode, or live PvP test was run.
+
+## Slot-machine authority finding — pending repair
+
+- The client message type 14 currently deserializes `SlotMchBag` and calls `SlotMachine.ClientSyn` directly on the server. The payload controls the spin request/result fields (`num`, `card`, and `mapPos`).
+- The current server handler increments a shared `OutAwardNum` after a client-supplied `num = -1` request and deducts 50 sun using `GameManager.LocalPlayerSave.playerName` (the host identity), not the authenticated requesting player. A subsequent client payload can choose the reward type and quantity while consuming that shared pending count. This permits reward spoofing and can charge the host for a remote client's spin.
+- This requires a server-authoritative spin/result flow, with per-player payment and pending-spin state. It is intentionally recorded as unresolved; no speculative patch was applied because merely clamping client-supplied reward fields would still allow outcome selection.
+- No runtime test was run.
