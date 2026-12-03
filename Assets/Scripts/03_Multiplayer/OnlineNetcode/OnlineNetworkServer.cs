@@ -21,6 +21,8 @@ public class OnlineNetworkServer : NetworkBehaviour
 
     private const string MessageName = "PVZ_ONLINE_MESSAGE";
     private const int MaxPacket = 1048576;
+    private const int MaxChatCharacters = 512;
+    private const int MaxChatPayloadCharacters = 8192;
     private const int DiscoveryPort = 47777;
     private const string DiscoveryRequest = "PVZ_DISCOVERY_REQUEST";
     private const string DiscoveryResponse = "PVZ_DISCOVERY_RESPONSE";
@@ -59,6 +61,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         public int Count;
     }
 
+    private readonly Dictionary<ulong, MessageRateWindow> connectionMessageRates = new();
     private readonly Dictionary<ulong, MessageRateWindow> gameMessageRates = new();
     private readonly Dictionary<ulong, MessageRateWindow> chatMessageRates = new();
 
@@ -259,6 +262,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         discoveryPasswordRequired = false;
 
         reconnectCodes.Clear();
+        connectionMessageRates.Clear();
         gameMessageRates.Clear();
         chatMessageRates.Clear();
         itemId = 0;
@@ -697,6 +701,11 @@ public class OnlineNetworkServer : NetworkBehaviour
     {
         if (type1 == 0)
         {
+            // Connection/authentication packets are also client-controlled. Keep
+            // heartbeats working while bounding repeated JSON validation attempts.
+            if (!ConsumeMessageRate(connectionMessageRates, clientId, 30, 10f))
+                return;
+
             HandleConnectionMessage(
                 clientId,
                 type2,
@@ -721,6 +730,13 @@ public class OnlineNetworkServer : NetworkBehaviour
                 90,
                 1f))
         {
+            return;
+        }
+
+        if (type1 == 2 &&
+            content.Length > MaxChatPayloadCharacters)
+        {
+            Debug.LogWarning("[OnlineNetworkServer] Rejected an oversized chat payload.");
             return;
         }
 
@@ -1671,6 +1687,12 @@ public class OnlineNetworkServer : NetworkBehaviour
     {
         if (type == 0)
         {
+            if (msg == null || msg.Length > MaxChatCharacters)
+            {
+                Debug.LogWarning("[OnlineNetworkServer] Rejected an oversized public chat message.");
+                return;
+            }
+
             ChatInput.Instance?.AddMessage(msg);
 
             SendMessageExcept(
@@ -1697,8 +1719,14 @@ public class OnlineNetworkServer : NetworkBehaviour
         }
 
         if (chat == null ||
-            player == null)
+            player == null ||
+            string.IsNullOrWhiteSpace(chat.PlayerName) ||
+            chat.content == null ||
+            chat.content.Length > MaxChatCharacters)
+        {
+            Debug.LogWarning("[OnlineNetworkServer] Rejected an invalid or oversized private chat message.");
             return;
+        }
 
         if (GameManager.Instance?.LocalPlayerSave != null &&
             chat.PlayerName ==
@@ -1928,6 +1956,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             return;
 
         clientPlayers.Remove(clientId);
+        connectionMessageRates.Remove(clientId);
         gameMessageRates.Remove(clientId);
         chatMessageRates.Remove(clientId);
 
@@ -1995,6 +2024,10 @@ public class OnlineNetworkServer : NetworkBehaviour
         Debug.Log(
             "[OnlineNetworkServer] NGO desconectó al cliente: " +
             clientId);
+
+        connectionMessageRates.Remove(clientId);
+        gameMessageRates.Remove(clientId);
+        chatMessageRates.Remove(clientId);
 
         RemovePlayerOnDisconnect(
             clientId);
