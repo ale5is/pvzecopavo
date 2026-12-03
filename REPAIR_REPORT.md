@@ -571,3 +571,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - A connection listed as a PvP spectator could still submit ordinary game messages because the server did not consult `SpectatorList` before dispatch. The server now rejects all type-1 game messages from a PvP spectator except type 13, which is required to leave spectator mode. This prevents spectator connections from placing plants/zombies, using tools, collecting suns, requesting item/slot actions, changing teams, or publishing previews/cooldown state.
 - The existing spectator transition may intentionally preserve a player's team membership during a live match; the new ingress gate makes that membership non-actionable while the player is spectating. Leaving spectator mode restores normal message processing.
 - Re-fetched source and verified the spectator gate runs before message dispatch and the team lock runs before team mutation. Static source inspection only; no Unity compilation, Play Mode, or live PvP test was run.
+
+
+## Glove destination safety follow-up (2026-12-03)
+
+- `Glove.SynClient` previously dereferenced `gridByWorldPos.Position.y` in the zombie branch without requiring the destination grid to exist. A malformed/out-of-map destination could therefore throw during server-side tool processing.
+- The handler now rejects non-positive online IDs, missing map/player/level managers, and unresolved destination grids before resolving or moving an entity. It also handles missing PlantManager/ZombieManager instances without dereferencing them (commit 9b4245e29b12df014674096518ab001c3f624e1d).
+- This is defensive crash prevention, not a complete authorization fix. The server still needs a dedicated design for validating which player may move a specific plant/zombie and for validating target selection semantics; that larger glove authority issue remains open.
+- Re-fetched the changed method and verified all dependency and destination guards precede entity movement. Static source inspection only; no Unity compilation, Play Mode, or live PvP test was run.
