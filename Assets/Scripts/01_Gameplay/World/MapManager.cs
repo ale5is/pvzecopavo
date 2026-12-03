@@ -210,10 +210,20 @@ public class MapManager : MonoBehaviour
 
 	public void CreateAllBrain()
 	{
-		if (GameManager.Instance.isClient)
+		if (GameManager.Instance == null ||
+			GameManager.Instance.isClient)
 		{
 			return;
 		}
+
+		if (ZombieManager.Instance == null ||
+			LvItemManager.Instance == null ||
+			mapList == null)
+		{
+			Debug.LogError("[MapManager] Cannot create IZombie brains because a required manager or map list is missing.");
+			return;
+		}
+
 		List<IZombieBrain> list = new List<IZombieBrain>();
 		for (int i = 0; i < mapList.Count; i++)
 		{
@@ -230,6 +240,10 @@ public class MapManager : MonoBehaviour
 					IZombieBrain component = zombieObject != null ? zombieObject.GetComponent<IZombieBrain>() : null;
 					if (component == null)
 					{
+						if (zombieObject != null)
+							Object.Destroy(zombieObject);
+
+						Debug.LogError("[MapManager] IZombieBrain prefab is missing its IZombieBrain component; spawned object was destroyed.");
 						continue;
 					}
 					ZombieManager.Instance.UpdateZombie(ZombieType.IZombieBrain, component, grid.Position - new Vector2(1f, 0f), grid.Point.y);
