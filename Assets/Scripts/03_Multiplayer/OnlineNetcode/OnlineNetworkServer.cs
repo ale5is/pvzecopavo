@@ -64,6 +64,7 @@ public class OnlineNetworkServer : NetworkBehaviour
     private readonly Dictionary<ulong, MessageRateWindow> connectionMessageRates = new();
     private readonly Dictionary<ulong, MessageRateWindow> gameMessageRates = new();
     private readonly Dictionary<ulong, MessageRateWindow> chatMessageRates = new();
+    private readonly Dictionary<ulong, MessageRateWindow> toolMessageRates = new();
 
     private int itemId;
 
@@ -265,6 +266,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         connectionMessageRates.Clear();
         gameMessageRates.Clear();
         chatMessageRates.Clear();
+        toolMessageRates.Clear();
         itemId = 0;
 
         if (clearUI)
@@ -1581,8 +1583,62 @@ public class OnlineNetworkServer : NetworkBehaviour
     {
         if (apply == null ||
             player == null ||
-            MapManager.Instance == null)
+            MapManager.Instance == null ||
+            LVManager.Instance == null ||
+            !LVManager.Instance.GameIsStart)
+        {
             return;
+        }
+
+        // Only the two sound/action variants emitted by the normal shovel UI
+        // are valid. Reject undefined enum values and non-finite coordinates
+        // before any world-space conversion or scene lookup.
+        if (apply.type != ToolType.Shovel &&
+            apply.type != ToolType.Glove)
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected an unsupported tool action.");
+            return;
+        }
+
+        if (float.IsNaN(apply.GridPos.x) ||
+            float.IsInfinity(apply.GridPos.x) ||
+            float.IsNaN(apply.GridPos.y) ||
+            float.IsInfinity(apply.GridPos.y))
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected a tool action with non-finite coordinates.");
+            return;
+        }
+
+        if (apply.type == ToolType.Shovel &&
+            apply.Sound != 1 &&
+            apply.Sound != 2)
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected an invalid shovel action variant.");
+            return;
+        }
+
+        if (apply.type == ToolType.Glove &&
+            apply.OnlineId <= 0)
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected a glove action without a valid entity ID.");
+            return;
+        }
+
+        // Tool actions mutate world entities. Keep a stricter per-connection
+        // budget than the general gameplay-message limit to reduce rapid
+        // repeated shovel/glove operations.
+        if (!ConsumeMessageRate(
+                toolMessageRates,
+                clientId,
+                6,
+                1f))
+        {
+            return;
+        }
 
         apply.User = player.Name;
 
@@ -1604,26 +1660,25 @@ public class OnlineNetworkServer : NetworkBehaviour
             if (Shovel.Instance?.ClearPlant(
                     grid,
                     apply.GridPos,
-                    player.Name) == true)
+                    player.Name) != true)
             {
-                BattlePlayerList.Instance?
-                    .PlayShovelAnimation(
-                        grid.Position,
-                        apply.Sound,
-                        player.Name);
+                return;
             }
+
+            BattlePlayerList.Instance?
+                .PlayShovelAnimation(
+                    grid.Position,
+                    apply.Sound,
+                    player.Name);
 
             SendJson(2, 6, apply);
             return;
         }
 
-        if (apply.type == ToolType.Glove)
-        {
-            Glove.Instance?.SynClient(
-                apply.OnlineId,
-                apply.GridPos,
-                player.Name);
-        }
+        Glove.Instance?.SynClient(
+            apply.OnlineId,
+            apply.GridPos,
+            player.Name);
     }
 
     private void ChangeMap(
@@ -2003,6 +2058,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         connectionMessageRates.Remove(clientId);
         gameMessageRates.Remove(clientId);
         chatMessageRates.Remove(clientId);
+        toolMessageRates.Remove(clientId);
 
         int index =
             players.FindIndex(
@@ -2072,6 +2128,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         connectionMessageRates.Remove(clientId);
         gameMessageRates.Remove(clientId);
         chatMessageRates.Remove(clientId);
+        toolMessageRates.Remove(clientId);
 
         RemovePlayerOnDisconnect(
             clientId);
