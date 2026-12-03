@@ -459,6 +459,17 @@ public class OnlineNetworkClient : MonoBehaviour
         ulong senderClientId,
         FastBufferReader reader)
     {
+        var manager = NetworkManager.Singleton;
+
+        if (manager == null ||
+            manager.IsServer ||
+            senderClientId != NetworkManager.ServerClientId)
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkClient] Ignored a named message that did not originate from the server.");
+            return;
+        }
+
         try
         {
             reader.ReadValueSafe(
@@ -470,10 +481,19 @@ public class OnlineNetworkClient : MonoBehaviour
             reader.ReadValueSafe(
                 out string content);
 
+            content ??= "";
+
+            if (Encoding.UTF8.GetByteCount(content) > MaxPacket)
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkClient] Rejected an oversized server message.");
+                return;
+            }
+
             ProcessMessage(
                 type1,
                 type2,
-                content ?? "");
+                content);
         }
         catch (Exception ex)
         {
