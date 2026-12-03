@@ -1344,10 +1344,17 @@ public class OnlineNetworkClient : MonoBehaviour
         var puddle =
             puddleObject.GetComponent<Puddle>();
 
-        if (puddle == null)
+        var owningMap =
+            MapManager.Instance.GetCurrMap(
+                spawn.InitPos);
+
+        if (puddle == null ||
+            puddle.spriteRenderer == null ||
+            owningMap == null ||
+            grids.Count == 0)
         {
             Debug.LogError(
-                "[OnlineNetworkClient] Puddle prefab is missing the Puddle component; spawned object was destroyed.");
+                "[OnlineNetworkClient] Puddle spawn rejected: prefab components, map, or grid list are incomplete.");
 
             Destroy(puddleObject);
             return;
