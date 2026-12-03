@@ -53,6 +53,15 @@ public class OnlineNetworkServer : NetworkBehaviour
     // would let any connected client impersonate another disconnected player.
     private readonly Dictionary<string, int> reconnectCodes = new();
 
+    private sealed class MessageRateWindow
+    {
+        public float WindowStarted;
+        public int Count;
+    }
+
+    private readonly Dictionary<ulong, MessageRateWindow> gameMessageRates = new();
+    private readonly Dictionary<ulong, MessageRateWindow> chatMessageRates = new();
+
     private int itemId;
 
     public int noHostPlayerNum => players.Count;
@@ -250,6 +259,8 @@ public class OnlineNetworkServer : NetworkBehaviour
         discoveryPasswordRequired = false;
 
         reconnectCodes.Clear();
+        gameMessageRates.Clear();
+        chatMessageRates.Clear();
         itemId = 0;
 
         if (clearUI)
@@ -701,6 +712,28 @@ public class OnlineNetworkServer : NetworkBehaviour
             return;
         }
 
+        // Bound client-originated work per connection before JSON parsing,
+        // scene lookups, entity operations, or chat fan-out.
+        if (type1 == 1 &&
+            !ConsumeMessageRate(
+                gameMessageRates,
+                clientId,
+                90,
+                1f))
+        {
+            return;
+        }
+
+        if (type1 == 2 &&
+            !ConsumeMessageRate(
+                chatMessageRates,
+                clientId,
+                8,
+                10f))
+        {
+            return;
+        }
+
         if (type1 == 1)
         {
             try
@@ -725,6 +758,37 @@ public class OnlineNetworkServer : NetworkBehaviour
                 Debug.LogWarning("[OnlineNetworkServer] Rejected malformed chat message: " + exception.Message);
             }
         }
+    }
+
+    private bool ConsumeMessageRate(
+        Dictionary<ulong, MessageRateWindow> windows,
+        ulong clientId,
+        int limit,
+        float windowSeconds)
+    {
+        float now = Time.unscaledTime;
+
+        if (!windows.TryGetValue(
+                clientId,
+                out var window) ||
+            now - window.WindowStarted >= windowSeconds ||
+            now < window.WindowStarted)
+        {
+            window = new MessageRateWindow
+            {
+                WindowStarted = now,
+                Count = 0
+            };
+            windows[clientId] = window;
+        }
+
+        if (window.Count >= limit)
+        {
+            return false;
+        }
+
+        window.Count++;
+        return true;
     }
 
     private void HandleConnectionMessage(
@@ -1862,6 +1926,8 @@ public class OnlineNetworkServer : NetworkBehaviour
             return;
 
         clientPlayers.Remove(clientId);
+        gameMessageRates.Remove(clientId);
+        chatMessageRates.Remove(clientId);
 
         int index =
             players.FindIndex(
