@@ -495,6 +495,7 @@ public class OnlineSeedBank : MonoBehaviour
 
         return card.CardPlantType == plantType &&
                card.isImitater == isImitater &&
+               card.CanPlace &&
                card.currTimeForCd <= 0f;
     }
 
@@ -511,6 +512,7 @@ public class OnlineSeedBank : MonoBehaviour
         }
 
         return card.CardZombieType == zombieType &&
+               card.CanPlace &&
                card.currTimeForCd <= 0f;
     }
 
