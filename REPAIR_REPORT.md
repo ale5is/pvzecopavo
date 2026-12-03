@@ -640,3 +640,8 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Re-read the new OnlineSeedBank and BattlePlayerList authorization methods and both server placement entry points after committing. No Unity compile or multiplayer runtime test was run.
 - The cooldown check depends on the host-side UIPlantCard timer being kept in sync by the existing server flow. A live test must verify initial cooldowns, successful placement, failed placement recovery, Imitater selection, and reconnect/level transitions.
 - Card-selection protocol ordering and duplicate-selection behavior remain under audit; this change does not claim the complete multiplayer economy is now server-authoritative.
+
+### Card-selection consistency follow-up
+- The remote selection handler now rejects negative local slot IDs instead of allowing an untracked selection that could consume a visible slot but never pass placement authorization.
+- OnlineSeedBank now refuses to map the same source card into multiple remote slots. This mirrors the normal local chooser's one-selection-per-card behavior and prevents a modified client from duplicating a card by varying the submitted slot ID.
+- These checks are source-level only. The card-selection handshake and level-start initialization still need an end-to-end multiplayer test to confirm all legitimate initial selections carry stable, non-negative local IDs.
