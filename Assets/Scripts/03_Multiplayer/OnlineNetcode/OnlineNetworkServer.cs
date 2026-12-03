@@ -1309,11 +1309,13 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (type == 14)
         {
-            var bag =
-                JsonUtility.FromJson<SlotMchBag>(msg);
-
-            if (bag != null)
-                SlotMachine.Instance?.ClientSyn(bag);
+            // SlotMchBag contains client-selected outcomes and positions.
+            // The legacy server path used a shared pending-spin counter and
+            // the host's resource identity, allowing clients to claim prizes
+            // without an authoritative per-player spin transaction.
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected client-controlled slot machine result; multiplayer slot machine is disabled pending server-authoritative redesign.");
+            return;
         }
     }
 
