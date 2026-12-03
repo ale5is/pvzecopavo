@@ -661,3 +661,17 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 ### Validation and limits
 - Re-read the server lookup and Sun.CanGet/CollectSun behavior after the change. Static source review only; no multiplayer replay test, Unity compilation, or Play Mode test was run.
+
+## Follow-up audit — forged cooldown and spectator-state requests (2026-12-03)
+
+### Confirmed cooldown bypass and containment
+- Client message type 8 accepted an arbitrary card ID and client-selected boolean, then updated the host's mirrored OnlineSeedBank card readiness. A modified client could send `OK=true` for any selected card and bypass the server-side cooldown gate added earlier.
+- The server now rejects all client-originated type-8 cooldown updates. SeedBank.ClearCD also returns false for online clients before mutating local cooldown state, preventing the normal client code path from presenting a locally cleared cooldown that the host will not accept.
+- This is a deliberate multiplayer feature restriction: online clients cannot currently clear card cooldowns through this legacy mechanism. A future implementation must derive the clear event from a server-verifiable gameplay action rather than trusting a card ID and boolean supplied by the client.
+
+### Spectator re-entry containment
+- The PvP spectator gate allowed type 13 so a spectator could use the spectator control. The server previously accepted both joining and leaving spectator mode during an active match; a spectator could send `isJoin=false`, remove the server-side spectator flag, and regain access to other gameplay message types.
+- The server still allows a player to join spectator mode during a match, but rejects a request to leave spectator mode until the match is no longer active. This keeps the gameplay gate authoritative for the duration of the match.
+
+### Validation and limits
+- Reviewed the server message dispatch and the corresponding SeedBank.ClearCD and SpectatorList.ClientJoinSpect call paths after editing. No Unity compilation, Play Mode test, or multiplayer exploit test was run.
