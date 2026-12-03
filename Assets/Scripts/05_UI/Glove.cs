@@ -329,22 +329,52 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 
 	public void SynClient(int id, Vector2 pos)
 	{
-		Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(pos);
-		PlantBase plantBase = PlantManager.Instance.OnlineGetPlant(id);
+		if (id <= 0 ||
+			MapManager.Instance == null ||
+			PlayerManager.Instance == null ||
+			LV.Instance == null)
+		{
+			return;
+		}
+
+		Grid gridByWorldPos =
+			MapManager.Instance.GetGridByWorldPos(pos);
+
+		// A malformed or out-of-map destination must never reach TeleportTo.
+		if (gridByWorldPos == null)
+		{
+			return;
+		}
+
+		PlantBase plantBase =
+			PlantManager.Instance != null
+				? PlantManager.Instance.OnlineGetPlant(id)
+				: null;
+
 		if (plantBase != null)
 		{
-			if (isPlantGrove && gridByWorldPos != null)
+			if (isPlantGrove)
 			{
 				plantBase.MoveToGrid(gridByWorldPos);
 			}
+			return;
 		}
-		else if (isZombieGrove)
+
+		if (!isZombieGrove ||
+			ZombieManager.Instance == null)
 		{
-			ZombieBase zombieBase = ZombieManager.Instance.OnlineGetZombie(id);
-			if (zombieBase != null)
-			{
-				zombieBase.TeleportTo(new Vector2(pos.x, gridByWorldPos.Position.y));
-			}
+			return;
+		}
+
+		ZombieBase zombieBase =
+			ZombieManager.Instance.OnlineGetZombie(id);
+
+		if (zombieBase != null)
+		{
+			zombieBase.TeleportTo(
+				new Vector2(
+					pos.x,
+					gridByWorldPos.Position.y));
 		}
 	}
 
