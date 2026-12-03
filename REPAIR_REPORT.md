@@ -675,3 +675,17 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 ### Validation and limits
 - Reviewed the server message dispatch and the corresponding SeedBank.ClearCD and SpectatorList.ClientJoinSpect call paths after editing. No Unity compilation, Play Mode test, or multiplayer exploit test was run.
+
+## Follow-up audit — cooldown forgery and spectator re-entry (2026-12-03)
+
+### Client-controlled cooldown bypass
+- The server's type-8 handler accepted a client-supplied card ID and boolean, then called BattlePlayerList.UpdateCardCD. A client could send `OK=true` for a selected slot and mark the host's mirrored card as ready, bypassing the host-side `CanPlace`/timer checks.
+- The server now rejects all client-originated type-8 cooldown messages. SeedBank.ClearCD returns false for online clients before mutating their local cooldown, and the legacy client update call has been removed. Online-client cooldown-clearing effects are therefore temporarily unavailable until they can be triggered and verified by authoritative server state.
+
+### Spectator re-entry
+- The active-match spectator gate intentionally permits type-13 messages so players can join spectator mode. However, the same handler also let an existing spectator send `isJoin=false`, removing the server-side spectator flag and restoring access to gameplay message types.
+- During an active match, the server now permits joining spectator mode but rejects leaving it. The restriction is lifted outside an active match.
+
+### Validation and limits
+- Re-read the changed message handlers and SeedBank.ClearCD implementation. Source-level checks confirmed type-8 rejection, the client cooldown guard, the active-match spectator-exit rejection, and continued spectator-join handling.
+- No Unity compilation, Play Mode test, or adversarial multiplayer session was run.
