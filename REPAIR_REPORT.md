@@ -651,3 +651,13 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Added a lookup for the newly selected local PlantCard slot and included its actual CardId in both client-to-host and host-to-client initial selection messages. If no matching slot was created, the invalid negative ID is rejected rather than creating an untracked selection.
 - This source-level correction is intended to keep all normal initial cards authorizable under the new host-side checks. It still requires a real two-client level-start and card-placement test.
 - The placement authorization also checks the host-side UIPlantCard.CanPlace readiness flag in addition to its remaining cooldown timer, so a missing/paused cooldown coroutine cannot be treated as a ready card merely because the timer field is zero.
+
+## Follow-up audit — replay protection for online sun collection (2026-12-03)
+
+### Confirmed exploit and change
+- The server looked up a client-supplied OnlineSunId and called Sun.OnlineSyn without checking whether that sun was still collectible. Sun.CollectSun(synClient: true) intentionally bypasses its local duplicate-click guard, so replaying the same valid ID could execute the resource-award path repeatedly.
+- SkyManager.OnlineCollectSun now checks the matched sun's existing CanGet state before invoking OnlineSyn. The first accepted request marks the sun collected; subsequent replays find it no longer collectible and do not award resources again.
+- The client-side FlyPos and positive-ID validation remains in place. This patch does not add a player-distance/visibility rule; collection-range policy remains a separate gameplay design question.
+
+### Validation and limits
+- Re-read the server lookup and Sun.CanGet/CollectSun behavior after the change. Static source review only; no multiplayer replay test, Unity compilation, or Play Mode test was run.
