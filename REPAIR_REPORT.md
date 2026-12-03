@@ -702,3 +702,14 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Re-read the complete ApplyTool method and confirmed the new enum, coordinate, sound, ID, game-state, rate-limit, and success-only broadcast guards are present. Source review only; no Unity build or multiplayer runtime test was run.
 - The rate threshold is an initial abuse-control value and requires gameplay profiling. This does not yet add a per-action nonce, so it is not a complete replay-proof protocol for repeated valid tool requests.
 - Glove target ownership and destination placement legality remain separate audit items; existing PvP team checks in Glove.SynClient are preserved.
+
+## Follow-up audit — authoritative glove relocation legality (2026-12-03)
+
+### Confirmed server-side validation gap and change
+- The normal client glove path checked SeedBank.CheckPlant before moving a plant, but the server's Glove.SynClient previously trusted the submitted entity ID and destination grid and called MoveToGrid directly. A modified client could skip the local placement rules.
+- The server now reruns the same CheckPlant validation with NeedSun=-2 and the target plant's recorded PlacePlayer before moving it. This preserves the existing no-extra-cost relocation behavior while reusing host-side grid, team, occupancy, grave, and special-placement rules.
+- Zombie glove relocation now runs CheckZombie on the host using the target zombie's recorded type and owner before teleporting it. This validates the destination lane/team rules rather than trusting the client to have selected a legal destination.
+
+### Validation and limits
+- Re-read the modified Glove.SynClient and the SeedBank.CheckPlant/CheckZombie implementations. The new checks use the same host-side placement rules as the existing normal gameplay paths. No Unity build or multiplayer runtime test was run.
+- These checks validate destination legality but do not yet add a per-action nonce or server-issued target-selection token; tool action rate limiting remains the current replay-abuse mitigation.
