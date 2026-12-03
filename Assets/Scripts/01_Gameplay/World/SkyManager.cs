@@ -1675,10 +1675,16 @@ public class SkyManager : MonoBehaviour
             i < sunList.Count;
             i++)
         {
-            if (sunList[i] != null && sunList[i].OnlineSunId ==
-                sun.OnlineSunId)
+            Sun target = sunList[i];
+            if (target != null &&
+                target.OnlineSunId == sun.OnlineSunId)
             {
-                sunList[i].OnlineSyn(sun);
+                // A client can replay the same collection packet. Only the
+                // first request may consume a sun; later packets must not
+                // re-run CollectSun(synClient: true) and award resources again.
+                if (target.CanGet)
+                    target.OnlineSyn(sun);
+
                 break;
             }
         }
