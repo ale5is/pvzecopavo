@@ -645,3 +645,8 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - The remote selection handler now rejects negative local slot IDs instead of allowing an untracked selection that could consume a visible slot but never pass placement authorization.
 - OnlineSeedBank now refuses to map the same source card into multiple remote slots. This mirrors the normal local chooser's one-selection-per-card behavior and prevents a modified client from duplicating a card by varying the submitted slot ID.
 - These checks are source-level only. The card-selection handshake and level-start initialization still need an end-to-end multiplayer test to confirm all legitimate initial selections carry stable, non-negative local IDs.
+
+### Initial deck synchronization compatibility correction
+- The stricter host authorization exposed a legacy setup detail: SeedBank.AddCards previously sent every initial selection without its actual local slot ID (defaulting to zero). That would have left the host unable to map most legitimate remote cards to their slots.
+- Added a lookup for the newly selected local PlantCard slot and included its actual CardId in both client-to-host and host-to-client initial selection messages. If no matching slot was created, the invalid negative ID is rejected rather than creating an untracked selection.
+- This source-level correction is intended to keep all normal initial cards authorizable under the new host-side checks. It still requires a real two-client level-start and card-placement test.
