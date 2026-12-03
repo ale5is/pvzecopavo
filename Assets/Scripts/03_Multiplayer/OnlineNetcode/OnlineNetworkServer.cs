@@ -2232,10 +2232,9 @@ public class OnlineNetworkServer : NetworkBehaviour
             loadLV == null)
             return;
 
-        reconnectCodes.Clear();
-
-        // Send a different credential to each connected player. The token
-        // is delivered only to its owner and is retained for reconnects.
+        // Send a different credential to each connected player. Keep
+        // credentials for already-disconnected players so a host restart
+        // cannot invalidate their outstanding reconnect window.
         foreach (var pair in clientPlayers.ToList())
         {
             string playerName = pair.Value?.Name;
