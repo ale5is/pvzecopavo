@@ -434,6 +434,19 @@ public class SlotMachine : MonoBehaviour
 		{
 			return;
 		}
+
+        // Multiplayer clients previously selected and submitted their own
+        // reward after the server accepted only a shared spin counter.
+        // Keep the feature disabled for clients until the server owns the
+        // complete spin, payment, random result, and reward transaction.
+        if (GameManager.Instance != null &&
+            GameManager.Instance.isClient)
+        {
+            if (SlotText != null)
+                SlotText.text = "联机模式暂不可用";
+            return;
+        }
+
 		if (PlayerManager.Instance.GetSunNum(isSun: true, GameManager.Instance.LocalPlayerSave.playerName) < 50f)
 		{
 			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Buzzer, base.transform.position, isAll: true);
