@@ -496,3 +496,12 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Re-fetched all four modified C# sources and ran a lexical delimiter scan: balanced braces, no negative balance, and no unfinished string/comment state. This is not C# or Unity compilation.
 - Changes: OnlineNetworkClient (`0d86095`), OnlineNetworkServer (`1de48a7`, `35031b6`), MapManager (`ffc07d1`). No protocol fields, message type IDs, or save formats were changed.
 - No Unity import, C# compilation, Play Mode, network session, or PC/Android build was run.
+
+
+## ServerRpc ingress parity and pooled-object audit (2026-12-03)
+
+- A second inbound path was found: `ReceiveMessageServerRpc` accepted `content` and called `HandleClientMessage` directly, bypassing the 1 MiB UTF-8 body check added to the named-message handler. It now applies the same size limit and verifies that the sender ID is still present in NGO's connected-client collection before dispatch.
+- The existing `PoolManager` implementation was reviewed together with `PlantManager.GetNewPlant` and `ZombieManager.GetSummonZombie` / `GetPooledComponent`: stale destroyed entries are skipped when retrieving, duplicate returns are not re-added, pooled instances are deactivated and parented, and component mismatches are destroyed rather than reused. No speculative pool rewrite was made.
+- Server gameplay handlers were sampled: plant/zombie placement already checks player context, target grid and `SeedBank` validation before confirmation; tool actions overwrite the payload's user name with the authenticated `PlayerInfo.Name`. Card/prepare/cooldown synchronization and anti-spam policy need a wider behavioral audit before changing their authority model.
+- Note: the message-size checks happen after NGO has decoded the string, so they limit application processing but do not prevent transport/deserialization allocation. A true pre-allocation cap must be configured at the NGO transport/message layer and verified against the project's NGO version.
+- No runtime, network-session, C# compiler, Unity import, or build validation was performed.
