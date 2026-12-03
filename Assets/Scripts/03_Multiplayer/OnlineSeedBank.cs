@@ -461,6 +461,45 @@ public class OnlineSeedBank : MonoBehaviour
         nC.IsChoosed = true;
     }
 
+
+
+    // Validate a remote client's selected slot on the host before accepting
+    // a placement request. The client-provided card ID is only a lookup key;
+    // the selected type and authoritative host-side cooldown must also match.
+    public bool CanUsePlantCard(
+        int localCardId,
+        PlantType plantType,
+        bool isImitater)
+    {
+        if (localCardId < 0 ||
+            !localCardToOnlineSlot.TryGetValue(localCardId, out var card) ||
+            card == null ||
+            !card.isChoosed)
+        {
+            return false;
+        }
+
+        return card.CardPlantType == plantType &&
+               card.isImitater == isImitater &&
+               card.currTimeForCd <= 0f;
+    }
+
+    public bool CanUseZombieCard(
+        int localCardId,
+        ZombieType zombieType)
+    {
+        if (localCardId < 0 ||
+            !localCardToOnlineSlot.TryGetValue(localCardId, out var card) ||
+            card == null ||
+            !card.isChoosed)
+        {
+            return false;
+        }
+
+        return card.CardZombieType == zombieType &&
+               card.currTimeForCd <= 0f;
+    }
+
     public void ClearChoose(
         int cardId,
         bool needAnim)
