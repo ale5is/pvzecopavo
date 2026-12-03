@@ -484,3 +484,15 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Rechecked the save pipeline (TryWriteSaveFile, player/settings/statistics/level saves, and custom map/level loading) and found no additional confirmed regression to change in this pass. The save format continues to use the existing XOR transform and JSON model; compatibility with real legacy save files and platform filesystem behavior still requires runtime testing.
 - Reviewed PoolManager.GetObj, PushObj, and ClearPool; no additional proven defect was changed in this pass. Pool growth/performance and scene-transition behavior still need profiling and play-mode testing.
 - Static source inspection only. No Unity import, C# compilation, Play Mode, network session, or PC/Android build was run.
+
+
+## Multiplayer ingress and map-wide lifecycle hardening (2026-12-03)
+
+- Client named-message ingress now verifies that the sender is the NGO server before parsing or dispatching a message. Messages with another sender are ignored.
+- Client and server now reject received message bodies whose UTF-8 payload exceeds the existing 1 MiB protocol limit. This complements the outgoing-size checks; it does not avoid the initial NGO string decode allocation.
+- Server dispatch now rejects stale/disconnected client IDs at the public message-entry point, while retaining the explicit local-host (`ServerClientId`) path used by host-side actions.
+- `MapManager.PlantFlash` and `PlantnoFlash` now tolerate missing maps, grid lists and destroyed grid entries during scene transitions.
+- `AllGraveOutZombie` and `AllMapWaterOutZombie` now validate level lists/managers and skip missing maps/grids; empty zombie-type lists no longer reach random indexing.
+- Re-fetched all four modified C# sources and ran a lexical delimiter scan: balanced braces, no negative balance, and no unfinished string/comment state. This is not C# or Unity compilation.
+- Changes: OnlineNetworkClient (`0d86095`), OnlineNetworkServer (`1de48a7`, `35031b6`), MapManager (`ffc07d1`). No protocol fields, message type IDs, or save formats were changed.
+- No Unity import, C# compilation, Play Mode, network session, or PC/Android build was run.
