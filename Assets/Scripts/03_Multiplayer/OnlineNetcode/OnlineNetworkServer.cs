@@ -49,7 +49,10 @@ public class OnlineNetworkServer : NetworkBehaviour
     private string discoveryVersion = "";
     private bool discoveryPasswordRequired;
 
-    private int reConnectCode;
+    // Reconnection credentials are unique per player. A shared match code
+    // would let any connected client impersonate another disconnected player.
+    private readonly Dictionary<string, int> reconnectCodes = new();
+
     private int itemId;
 
     public int noHostPlayerNum => players.Count;
@@ -246,7 +249,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         discoveryVersion = "";
         discoveryPasswordRequired = false;
 
-        reConnectCode = 0;
+        reconnectCodes.Clear();
         itemId = 0;
 
         if (clearUI)
@@ -826,7 +829,10 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (CanReConnect(info))
         {
-            if (info.ReCntCode != reConnectCode)
+            if (!reconnectCodes.TryGetValue(
+                    info.Name,
+                    out int expectedCode) ||
+                info.ReCntCode != expectedCode)
             {
                 SendFailConnectMsg(
                     "Código de reconexión incorrecto.",
@@ -2054,6 +2060,8 @@ public class OnlineNetworkServer : NetworkBehaviour
             player.Name +
             " Te has unido a la partida";
 
+        reconnectCodes.Remove(player.Name);
+
         ChatInput.Instance?.AddMessage(
             content,
             new Color32(
@@ -2220,18 +2228,36 @@ public class OnlineNetworkServer : NetworkBehaviour
     public void LoadLv(
         LoadLVBag loadLV)
     {
-        reConnectCode =
-            UnityEngine.Random.Range(
-                100000,
-                999999);
+        if (!IsServer ||
+            loadLV == null)
+            return;
 
-        loadLV.ReCntCode =
-            reConnectCode;
+        reconnectCodes.Clear();
 
-        SendJson(
-            1,
-            0,
-            loadLV);
+        // Send a different credential to each connected player. The token
+        // is delivered only to its owner and is retained for reconnects.
+        foreach (var pair in clientPlayers.ToList())
+        {
+            string playerName = pair.Value?.Name;
+            if (string.IsNullOrEmpty(playerName))
+                continue;
+
+            int token;
+            do
+            {
+                token = UnityEngine.Random.Range(100000, 1000000);
+            }
+            while (reconnectCodes.Values.Contains(token));
+
+            reconnectCodes[playerName] = token;
+            loadLV.ReCntCode = token;
+
+            SendJsonToClient(
+                pair.Key,
+                1,
+                0,
+                loadLV);
+        }
     }
 
     public void SendAddCard(
