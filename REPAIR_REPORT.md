@@ -579,3 +579,12 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - The handler now rejects non-positive online IDs, missing map/player/level managers, and unresolved destination grids before resolving or moving an entity. It also handles missing PlantManager/ZombieManager instances without dereferencing them (commit 9b4245e29b12df014674096518ab001c3f624e1d).
 - This is defensive crash prevention, not a complete authorization fix. The server still needs a dedicated design for validating which player may move a specific plant/zombie and for validating target selection semantics; that larger glove authority issue remains open.
 - Re-fetched the changed method and verified all dependency and destination guards precede entity movement. Static source inspection only; no Unity compilation, Play Mode, or live PvP test was run.
+
+
+## Per-player reconnection credential isolation (2026-12-03)
+
+- The previous server used one six-digit `reConnectCode` for the entire match and broadcast it in the shared `LoadLVBag`. During a match, reconnect eligibility was determined by the disconnected player's name, so any still-connected client that knew that shared code could submit a `PlayerInfo` using the disconnected player's name and impersonate that player.
+- The server now generates a distinct reconnect code for each connected remote player and sends each `LoadLVBag` only to its corresponding client. The server stores the expected code by authenticated player name and checks it during reconnect validation (commit c340cb7c5824563af494a6a61f0aaf7a9b182916).
+- Credentials are cleared when the server state resets and when a player is fully removed; a temporarily disconnected player retains their own credential for the reconnect window.
+- This removes the trivial shared-code impersonation path. The legacy six-digit integer credential remains low-entropy and is not a replacement for a stronger authenticated session token or rate-limited challenge protocol.
+- Static verification confirmed there are no remaining references to the old global `reConnectCode`, that each active client receives an individualized payload, and that reconnect validation compares against the name-specific stored code. No Unity compilation or live reconnect test was run.
