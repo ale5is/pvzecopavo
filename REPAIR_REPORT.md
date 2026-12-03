@@ -599,3 +599,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - The authenticated connection name is now passed into `Glove.SynClient`. In PvP, plant and zombie targets must have a non-empty `PlacePlayer` belonging to the requester's team; missing PvP selector/identity or cross-team targets are rejected. Dead zombies are rejected before teleporting.
 - Existing non-PvP glove behavior is preserved; the PvP ownership checks only run for PvP levels. Destination-grid and manager guards from the earlier repair remain in place (commits 32b604620bde35f013ebef9598376adad1ff1fca and 46f78959734bbb547598717f21a0706c7c57752b).
 - Static review confirmed the authenticated name reaches the glove authorization check and coordinate reflection precedes grid lookup. No Unity compilation, PvP runtime session, or regression test was run.
+
+
+## Per-connection message flood controls (2026-12-03)
+
+- The authenticated message ingress previously accepted game and chat messages without a per-client rate budget. Packet size was bounded, but a connected client could still send many individually valid messages and force repeated deserialization, scene lookups, entity operations, or chat fan-out.
+- Added independent fixed-window budgets keyed by NGO client ID: at most 90 game messages per second and 8 chat messages per 10 seconds. Messages over budget are dropped before parsing and dispatch.
+- Rate-window state is removed when the client is removed and cleared when server state resets (commit cde2f76dba2a5299ffa6f2ee5c623b96fcdaf44c).
+- The thresholds are conservative initial limits, not a substitute for per-message semantic validation; gameplay with unusually high legitimate preview traffic should be profiled in Play Mode before tuning. No compilation or runtime network load test was run.
