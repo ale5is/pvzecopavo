@@ -562,3 +562,12 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - The server now overwrites `PlayerName` with the authenticated connection's `PlayerInfo.Name` before applying or relaying all three preview types (commit 5198c5465ee1c0a2d8acaa237f5f70626ed7f034).
 - Preview coordinates and selected preview type remain client-controlled presentation data; this change prevents identity spoofing but does not claim to validate gameplay placement.
 - Re-fetched source and verified all three handlers bind the name before any UI update or broadcast. Static source inspection only; no Unity compilation, Play Mode, or live multiplayer test was run.
+
+
+## PvP spectator and team-transition authority hardening (2026-12-03)
+
+- The server accepted message type 12 (team selection) throughout a match. `PvPSelector.JoinRed/JoinBlue` can move a player between team lists, while their team determines placement permissions and which shared resource pool `PlayerManager` uses. A client could therefore change sides after gameplay began.
+- The server now rejects team-selection messages once `LVManager.InGame` is true. This follows the existing `PvPSelector.ClearQuitPlayer` lifecycle rule, which already freezes team removal while a level is active (commit a506fba41f0eeb0a1a080ca7c7e28d2c10118866).
+- A connection listed as a PvP spectator could still submit ordinary game messages because the server did not consult `SpectatorList` before dispatch. The server now rejects all type-1 game messages from a PvP spectator except type 13, which is required to leave spectator mode. This prevents spectator connections from placing plants/zombies, using tools, collecting suns, requesting item/slot actions, changing teams, or publishing previews/cooldown state.
+- The existing spectator transition may intentionally preserve a player's team membership during a live match; the new ingress gate makes that membership non-actionable while the player is spectating. Leaving spectator mode restores normal message processing.
+- Re-fetched source and verified the spectator gate runs before message dispatch and the team lock runs before team mutation. Static source inspection only; no Unity compilation, Play Mode, or live PvP test was run.
