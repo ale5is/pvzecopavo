@@ -1334,18 +1334,32 @@ public class OnlineNetworkClient : MonoBehaviour
                 grids.Add(grid);
         }
 
-        var puddle =
+        GameObject puddleObject =
             Instantiate(
-                GameManager.Instance.GameConf.Puddle)
-            .GetComponent<Puddle>();
+                GameManager.Instance.GameConf.Puddle);
+
+        if (puddleObject == null)
+            return;
+
+        var puddle =
+            puddleObject.GetComponent<Puddle>();
 
         if (puddle == null)
+        {
+            Debug.LogError(
+                "[OnlineNetworkClient] Puddle prefab is missing the Puddle component; spawned object was destroyed.");
+
+            Destroy(puddleObject);
             return;
+        }
 
         puddle.CreateInit(
             grids,
             spawn.InitPos,
             spawn.OnlineId);
+
+        if (MapManager.Instance.puddles == null)
+            MapManager.Instance.puddles = new List<Puddle>();
 
         MapManager.Instance.puddles.Add(
             puddle);
