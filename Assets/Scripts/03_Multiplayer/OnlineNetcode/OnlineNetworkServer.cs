@@ -618,15 +618,32 @@ public class OnlineNetworkServer : NetworkBehaviour
         string content,
         ServerRpcParams rpcParams = default)
     {
+        var manager = NetworkManager.Singleton;
+
         if (!IsServer ||
-            !isServerOpen)
+            !isServerOpen ||
+            manager == null)
             return;
 
+        ulong clientId = rpcParams.Receive.SenderClientId;
+        if (clientId != NetworkManager.ServerClientId &&
+            !manager.ConnectedClients.ContainsKey(clientId))
+            return;
+
+        content ??= "";
+        if (Encoding.UTF8.GetByteCount(content) > MaxPacket)
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected an oversized ServerRpc message from " +
+                clientId + ".");
+            return;
+        }
+
         HandleClientMessage(
-            rpcParams.Receive.SenderClientId,
+            clientId,
             type1,
             type2,
-            content ?? "");
+            content);
     }
 
     public void ReceiveClientMessage(
