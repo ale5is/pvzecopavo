@@ -474,3 +474,13 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Hardened the client-side `LoadLVBag.ZTypesSplit` validation in `LVManager.StartLv`: each split length must be nonnegative and no greater than the remaining zombie-entry count before it is added to the running total.
 - This prevents integer overflow from making a malformed split appear to match `ZombieTypes.Count`. The downstream `LV.ClientLoadLv` already used the bounded-addition pattern; the startup validator now applies the same invariant before continuing level initialization.
 - Static source change only. No Unity compilation, multiplayer test, or build was run.
+
+
+## Follow-up audit — network-created world objects and map bootstrap (2026-12-03)
+
+- Hardened the client puddle-spawn path. It now rejects malformed/incomplete puddle spawns before initialization when the Puddle component, SpriteRenderer, owning map, or resolved grid list is missing. If the instantiated prefab is invalid, its GameObject is destroyed instead of being left orphaned in the scene. The puddle is added to the map registry only after the required dependencies have been validated (commits 3f019a927fce2cd1806099133739994ae51e62eb and 2f0e5568352bf01fe71c0a02eb376a81b812a00b).
+- Hardened MapManager.CreateAllBrain: it now checks the GameManager, ZombieManager, LvItemManager and map-list dependencies before iterating. If the spawned I-Zombie brain object lacks its required IZombieBrain component, the invalid object is destroyed and the loop continues rather than leaking an active orphan (commit 2e4e50558d0e109939579b1d457439a856d3dbd2).
+- Re-fetched the modified source blocks and confirmed the guards and cleanup paths are present. The MapManager.puddles collection is initialized by the component; the client-side null fallback remains defensive.
+- Rechecked the save pipeline (TryWriteSaveFile, player/settings/statistics/level saves, and custom map/level loading) and found no additional confirmed regression to change in this pass. The save format continues to use the existing XOR transform and JSON model; compatibility with real legacy save files and platform filesystem behavior still requires runtime testing.
+- Reviewed PoolManager.GetObj, PushObj, and ClearPool; no additional proven defect was changed in this pass. Pool growth/performance and scene-transition behavior still need profiling and play-mode testing.
+- Static source inspection only. No Unity import, C# compilation, Play Mode, network session, or PC/Android build was run.
