@@ -1013,9 +1013,31 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (type == 2)
         {
-            SkyManager.Instance?.OnlineCollectSun(
-                JsonUtility.FromJson<ClickedSun>(msg));
+            ClickedSun clickedSun = null;
+            try
+            {
+                clickedSun = JsonUtility.FromJson<ClickedSun>(msg);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkServer] Invalid sun collection payload: " +
+                    exception.Message);
+                return;
+            }
 
+            // FlyPos is a server-originated tomb absorption instruction,
+            // never a valid client request.
+            if (clickedSun == null ||
+                clickedSun.FlyPos ||
+                clickedSun.OnlineSunId <= 0)
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkServer] Rejected an invalid client sun collection request.");
+                return;
+            }
+
+            SkyManager.Instance?.OnlineCollectSun(clickedSun);
             return;
         }
 
