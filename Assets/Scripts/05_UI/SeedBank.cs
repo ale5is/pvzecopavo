@@ -903,16 +903,43 @@ public class SeedBank : MonoBehaviour
             if (card != null)
                 card.IsChoosed = true;
 
-            SendSelect(
+            int localCardId = GetSelectedCardId(
                 cardTypes[i].plantType,
                 cardTypes[i].zombieType
+            );
+
+            SendSelect(
+                cardTypes[i].plantType,
+                cardTypes[i].zombieType,
+                localCardId
             );
         }
     }
 
+    private int GetSelectedCardId(
+        PlantType plantType,
+        ZombieType zombieType)
+    {
+        for (int i = slotList.Count - 1; i >= 0; i--)
+        {
+            PlantCard card = slotList[i];
+            if (card != null &&
+                card.isChoosed &&
+                card.myPlantCard != null &&
+                card.myPlantCard.CardPlantType == plantType &&
+                card.myPlantCard.CardZombieType == zombieType)
+            {
+                return card.CardId;
+            }
+        }
+
+        return -1;
+    }
+
     private void SendSelect(
         PlantType CardPlantType,
-        ZombieType CardZombieType)
+        ZombieType CardZombieType,
+        int cardId)
     {
         if (GameManager.Instance.isClient)
         {
@@ -922,7 +949,8 @@ public class SeedBank : MonoBehaviour
                     plantType = CardPlantType,
                     zombieType = CardZombieType,
                     isBack = false,
-                    noAnim = true
+                    noAnim = true,
+                    cardId = cardId
                 }
             );
         }
