@@ -1312,13 +1312,27 @@ public class OnlineNetworkServer : NetworkBehaviour
             var spectator =
                 JsonUtility.FromJson<JoinSpecApply>(msg);
 
-            if (spectator != null &&
-                SpectatorList.Instance != null)
+            if (spectator == null ||
+                SpectatorList.Instance == null)
             {
-                SpectatorList.Instance.ClientJoinSpect(
-                    player.Name,
-                    spectator.isJoin);
+                return;
             }
+
+            // Joining spectator mode is allowed during a match. Leaving it is
+            // not: otherwise a spectator could clear the server-side spectator
+            // flag and immediately regain access to gameplay message types.
+            if (LVManager.Instance?.InGame == true &&
+                !spectator.isJoin &&
+                SpectatorList.Instance.IsSpectator(player.Name))
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkServer] Rejected a spectator exit during an active match.");
+                return;
+            }
+
+            SpectatorList.Instance.ClientJoinSpect(
+                player.Name,
+                spectator.isJoin);
 
             return;
         }
