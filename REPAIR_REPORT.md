@@ -468,3 +468,9 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 ### Changed Unity asset metadata closure (2026-12-02)
 - Compared the current PR's complete changed-file list with the recursive repository tree (13,238 entries, not truncated). Every changed Unity asset in the PR has a corresponding `.meta` file in the branch tree; no changed Unity asset was missing metadata. The only changed path without a `.meta` is `REPAIR_REPORT.md`, which is a documentation file and does not require Unity metadata.
 - This check confirms presence of sidecar metadata, not GUID uniqueness across the entire project or correctness of every asset's importer settings.
+
+
+## Client level-payload overflow follow-up (2026-12-02)
+- Hardened the client-side `LoadLVBag.ZTypesSplit` validation in `LVManager.StartLv`: each split length must be nonnegative and no greater than the remaining zombie-entry count before it is added to the running total.
+- This prevents integer overflow from making a malformed split appear to match `ZombieTypes.Count`. The downstream `LV.ClientLoadLv` already used the bounded-addition pattern; the startup validator now applies the same invariant before continuing level initialization.
+- Static source change only. No Unity compilation, multiplayer test, or build was run.
