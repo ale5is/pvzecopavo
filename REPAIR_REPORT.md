@@ -546,3 +546,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - The current server handler increments a shared `OutAwardNum` after a client-supplied `num = -1` request and deducts 50 sun using `GameManager.LocalPlayerSave.playerName` (the host identity), not the authenticated requesting player. A subsequent client payload can choose the reward type and quantity while consuming that shared pending count. This permits reward spoofing and can charge the host for a remote client's spin.
 - This requires a server-authoritative spin/result flow, with per-player payment and pending-spin state. It is intentionally recorded as unresolved; no speculative patch was applied because merely clamping client-supplied reward fields would still allow outcome selection.
 - No runtime test was run.
+
+
+## PvP tool and client-reported UI state audit — pending repair (2026-12-03)
+
+- The client tool message path overwrites `ToolApply.User` with the authenticated player name, and shovel requests pass through `Shovel.ClearPlant`, which performs a PvP team check. This is a useful identity boundary, but it does not fully validate all tool actions.
+- The glove path remains insufficiently authoritative: `ApplyTool` forwards the client-supplied `OnlineId` and `GridPos` to `Glove.SynClient`. That method resolves any plant/zombie by online ID and moves/teleports it when the global glove mode allows it; it does not re-check the requesting player's permission, source entity ownership/team, source proximity, or all destination constraints. A null destination grid can also be dereferenced in the zombie branch. This is a pending server-side validation task; no speculative change was made because plant and zombie glove targeting use different client coordinate semantics.
+- Client message type 8 (`UpdateCardCD`) can set an arbitrary card ID and boolean for the authenticated player's remote card display, and the server broadcasts that state to other players. The inspected path changes the mirrored `OnlineSeedBank` cooldown display; it is not currently proven to bypass the authoritative `SeedBank` placement/resource checks. Treat as a UI-state integrity issue pending call-site and gameplay verification, not a confirmed resource exploit.
+- No Unity compilation, Play Mode, or live PvP session was run.
