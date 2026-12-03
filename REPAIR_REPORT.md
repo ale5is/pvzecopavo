@@ -588,3 +588,6 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Credentials are cleared when the server state resets and when a player is fully removed; a temporarily disconnected player retains their own credential for the reconnect window.
 - This removes the trivial shared-code impersonation path. The legacy six-digit integer credential remains low-entropy and is not a replacement for a stronger authenticated session token or rate-limited challenge protocol.
 - Static verification confirmed there are no remaining references to the old global `reConnectCode`, that each active client receives an individualized payload, and that reconnect validation compares against the name-specific stored code. No Unity compilation or live reconnect test was run.
+
+
+- Follow-up review caught an important lifecycle edge case: a host restart can occur while a disconnected player is still inside the reconnect window. `LoadLv` therefore refreshes credentials for currently connected clients without clearing credentials for pending disconnected players (commit 87a4239cde296cbfd29f986efcd56f93a4922ac9).
