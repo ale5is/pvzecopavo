@@ -615,3 +615,15 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Full server-authoritative redesign needs a per-player payment ledger, server-generated random outcome, and server-owned reward spawning/replication. The current client result protocol cannot be safely patched by trusting or clamping its fields.
 - As an immediate containment, multiplayer clients can no longer activate the slot machine, and the server rejects all client type-14 prize/result messages. The host and offline slot machine remain available. The UI explicitly reports that the feature is unavailable online (commits 0f909c31c973eeeaa417cfc62cbafeb71149e09c and 929aa14c4c31661f62cd9999055e08121fc22a5f).
 - This is an intentional multiplayer feature restriction, not a completed replacement implementation. A future protocol revision must restore multiplayer slot-machine play only after payment, RNG, prize selection, and spawning are server-authoritative. Static inspection only; no Unity build or live multiplayer test was run.
+
+## Follow-up audit — connection handshake and chat abuse limits (2026-12-03)
+
+### Confirmed ingress gaps and changes
+- The existing per-connection rate controls covered gameplay and chat packets, but the unauthenticated connection-message route (type1 == 0) was dispatched before any limiter. Repeated malformed or forged handshake payloads could therefore trigger repeated JSON parsing and validation work.
+- Added a separate connection-ingress window of 30 messages per 10 seconds. This leaves headroom for the normal heartbeat cadence while bounding handshake and connection-control processing. The window is cleared on disconnect and server reset, including clients that never completed authentication.
+- Added an 8,192-character pre-deserialization ceiling for chat payloads and a 512-character limit for public/private message bodies. Private messages now also require a non-empty recipient and a present body before routing.
+- The existing 1 MiB transport/application message ceiling remains unchanged for other protocol messages. These new chat limits do not change serialized gameplay payloads.
+
+### Validation and limits
+- Re-read the changed ingress and disconnect paths after the edit. This is source-level validation only; no Unity compilation, NGO load test, chat UI test, or live multiplayer session was run.
+- The rate thresholds are conservative starting values and should be profiled with real heartbeat and gameplay traffic before release.
