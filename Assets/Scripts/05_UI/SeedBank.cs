@@ -1391,38 +1391,49 @@ public class SeedBank : MonoBehaviour
         string Name,
         bool isRat)
     {
-        if (!LV.Instance.LvSpStates.Contains(
-                LVSpState.PlantLikeColumn))
-        {
+        if (grid == null ||
+            LV.Instance == null ||
+            LV.Instance.LvSpStates == null ||
+            !LV.Instance.LvSpStates.Contains(LVSpState.PlantLikeColumn) ||
+            MapManager.Instance == null)
             return;
-        }
 
         List<Grid> columnGrids =
             MapManager.Instance.GetColumnGrids(
                 grid.Position
             );
 
+        if (columnGrids == null)
+            return;
+
         for (int i = 0; i < columnGrids.Count; i++)
         {
-            if (grid == columnGrids[i])
+            Grid candidateGrid = columnGrids[i];
+            if (candidateGrid == null || candidateGrid == grid)
                 continue;
 
             if (plantType != PlantType.Nope)
             {
+                if (PlantManager.Instance == null)
+                    return;
+
                 PlantBase newPlant =
                     PlantManager.Instance.GetNewPlant(
                         plantType
                     );
 
+                if (newPlant == null)
+                    continue;
+
                 if (CheckPlant(
                         newPlant,
-                        columnGrids[i],
+                        candidateGrid,
                         -1,
                         Name))
                 {
                     PlantConfirm(
                         newPlant,
-                        columnGrids[i],
+                        candidateGrid,
                         -1,
                         SPCode,
                         Name
@@ -1435,10 +1446,16 @@ public class SeedBank : MonoBehaviour
             }
             else if (zombieType != ZombieType.Nope)
             {
+                if (ZombieManager.Instance == null)
+                    return;
+
                 ZombieBase newZombie =
                     ZombieManager.Instance.GetNewZombie(
                         zombieType
                     );
+
+                if (newZombie == null)
+                    continue;
 
                 newZombie.CreateInit(
                     false,
@@ -1448,14 +1465,14 @@ public class SeedBank : MonoBehaviour
 
                 if (CheckZombie(
                         zombieType,
-                        grid,
+                        candidateGrid,
                         -1,
                         Name))
                 {
                     ZombieConfirm(
                         zombieType,
                         newZombie,
-                        grid,
+                        candidateGrid,
                         -1,
                         Name,
                         isRat
