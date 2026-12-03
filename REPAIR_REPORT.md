@@ -514,3 +514,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Server `PlacePlant` and `PlaceZombie` previously called `LikeColumnPlace` after both successful and rejected primary placements. The propagation call is now inside the success branch, so a rejected placement cannot trigger additional column placements.
 - Existing card/resource checks and confirmation APIs were preserved; no network message schema or save format changed.
 - Static review only. No Unity compile, Play Mode, PvP session, or gameplay test was run; placement behavior must still be verified in a multiplayer runtime session.
+
+
+## Client sun-collection authority check (2026-12-03)
+
+- Client message type 2 previously deserialized `ClickedSun` and forwarded it directly to `SkyManager.OnlineCollectSun`. The payload includes `FlyPos` and `pos`, fields used by the server to synchronize tomb-driven sun absorption. A forged client request could therefore invoke `TombFlyToPosDes` on a server-owned sun, moving it to an arbitrary client-supplied position and allowing it to fade out without granting its resource value.
+- The server now accepts only ordinary collection requests: payload must deserialize, `FlyPos` must be false, and `OnlineSunId` must be positive. Invalid requests are logged and discarded. Server-originated tomb absorption continues through the server broadcast path.
+- The legitimate client collection path sends only `OnlineSunId`, so the normal click flow is unchanged.
+- Static source review only; no multiplayer runtime test, Unity compile, or build was run.
