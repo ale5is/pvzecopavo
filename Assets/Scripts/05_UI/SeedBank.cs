@@ -1363,6 +1363,15 @@ public class SeedBank : MonoBehaviour
 
     public bool ClearCD(PlantType type)
     {
+        // A client cannot authoritatively clear a multiplayer cooldown. The
+        // old type-8 packet carried only a card ID and a client-chosen bool,
+        // so a modified client could instantly ready any selected card.
+        if (GameManager.Instance != null &&
+            GameManager.Instance.isClient)
+        {
+            return false;
+        }
+
         for (int i = 0; i < slotList.Count; i++)
         {
             if (slotList[i].CardPlantType == type &&
@@ -1375,14 +1384,6 @@ public class SeedBank : MonoBehaviour
                     OnlineNetworkServer.Instance.SendHostCD(
                         slotList[i].CardId,
                         true
-                    );
-                }
-
-                if (GameManager.Instance.isClient)
-                {
-                    OnlineNetworkClient.Instance.UpdateCD(
-                        slotList[i].CardId,
-                        Ok: true
                     );
                 }
 
