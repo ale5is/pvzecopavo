@@ -1635,8 +1635,13 @@ public class OnlineNetworkServer : NetworkBehaviour
         PlayerInfo player)
     {
         if (card == null ||
-            player == null)
+            player == null ||
+            card.cardId < 0)
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected a card selection without a valid local slot ID.");
             return;
+        }
 
         card.PlayerName = player.Name;
 
