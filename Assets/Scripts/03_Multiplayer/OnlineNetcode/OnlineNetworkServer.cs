@@ -168,11 +168,21 @@ public class OnlineNetworkServer : NetworkBehaviour
             reader.ReadValueSafe(out byte type2);
             reader.ReadValueSafe(out string content);
 
+            content ??= "";
+
+            if (Encoding.UTF8.GetByteCount(content) > MaxPacket)
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkServer] Rejected an oversized client message from " +
+                    clientId + ".");
+                return;
+            }
+
             ReceiveClientMessage(
                 clientId,
                 type1,
                 type2,
-                content ?? "");
+                content);
         }
         catch (Exception ex)
         {
