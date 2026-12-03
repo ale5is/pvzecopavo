@@ -724,3 +724,16 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 ### Validation and limits
 - Source review confirms the finite-coordinate guard is evaluated before world-space conversion and entity creation in the affected handlers. No Unity build or multiplayer runtime test was run.
 - This hardening rejects malformed numeric payloads; it does not replace the existing server-side card ownership/cooldown/resource checks or prove that a player is physically near a dropped card. Those gameplay semantics require a separate design review.
+
+## Follow-up audit — authoritative dropped-card pickup lifecycle (2026-12-03)
+
+### Confirmed gap and change
+- The server previously forwarded a client type-1 dropped-card request directly to `PlantCard.OnlineSyn`. That method trusted the client request path without checking whether the card's interaction collider had become enabled; normal drop-card animation disables that collider until the card lands.
+- The authoritative host now accepts pickup/use requests only for a matching positive OnlineId, a valid four-entry action code, a drop card, an enabled interaction collider, an available map, and a resolved destination grid.
+- The type-1 placement/use branch is host-only. Type-2 removal synchronization remains applicable on remote clients, but a client-originated type-2 request cannot remove a card through this method.
+- Added null/component-state guards before plant/zombie confirmation. Existing host-side CheckPlant/CheckZombie and resource checks remain in place.
+
+### Validation and limits
+- Static source checks confirmed payload shape, positive matching ID, host-only type-1 handling, drop-card restriction, enabled collider requirement, map/grid guards, and client-only application of server removal events.
+- The protocol still does not carry a trustworthy player-world position, so this change does **not** claim to prove pickup distance or prevent a modified client from requesting a known active card ID from afar. A server-tracked player position/interaction authority is needed for that.
+- No Unity compilation, Play Mode, network session, or build was run.
