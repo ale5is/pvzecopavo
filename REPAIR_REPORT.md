@@ -554,3 +554,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - The glove path remains insufficiently authoritative: `ApplyTool` forwards the client-supplied `OnlineId` and `GridPos` to `Glove.SynClient`. That method resolves any plant/zombie by online ID and moves/teleports it when the global glove mode allows it; it does not re-check the requesting player's permission, source entity ownership/team, source proximity, or all destination constraints. A null destination grid can also be dereferenced in the zombie branch. This is a pending server-side validation task; no speculative change was made because plant and zombie glove targeting use different client coordinate semantics.
 - Client message type 8 (`UpdateCardCD`) can set an arbitrary card ID and boolean for the authenticated player's remote card display, and the server broadcasts that state to other players. The inspected path changes the mirrored `OnlineSeedBank` cooldown display; it is not currently proven to bypass the authoritative `SeedBank` placement/resource checks. Treat as a UI-state integrity issue pending call-site and gameplay verification, not a confirmed resource exploit.
 - No Unity compilation, Play Mode, or live PvP session was run.
+
+
+## Multiplayer preview identity hardening (2026-12-03)
+
+- Plant, zombie, and shovel preview messages previously forwarded the client-supplied `PlayerName` into the server-side preview UI and broadcasts. A modified client could therefore draw or clear a preview under another player's displayed identity.
+- The server now overwrites `PlayerName` with the authenticated connection's `PlayerInfo.Name` before applying or relaying all three preview types (commit 5198c5465ee1c0a2d8acaa237f5f70626ed7f034).
+- Preview coordinates and selected preview type remain client-controlled presentation data; this change prevents identity spoofing but does not claim to validate gameplay placement.
+- Re-fetched source and verified all three handlers bind the name before any UI update or broadcast. Static source inspection only; no Unity compilation, Play Mode, or live multiplayer test was run.
