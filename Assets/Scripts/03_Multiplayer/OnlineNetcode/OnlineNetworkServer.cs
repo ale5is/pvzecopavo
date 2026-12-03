@@ -635,9 +635,21 @@ public class OnlineNetworkServer : NetworkBehaviour
         byte type2,
         string content)
     {
+        var manager = NetworkManager.Singleton;
+
         if (!IsServer ||
-            !isServerOpen)
+            !isServerOpen ||
+            manager == null)
             return;
+
+        if (clientId != NetworkManager.ServerClientId &&
+            !manager.ConnectedClients.ContainsKey(clientId))
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Ignored a message from a client that is no longer connected: " +
+                clientId + ".");
+            return;
+        }
 
         HandleClientMessage(
             clientId,
