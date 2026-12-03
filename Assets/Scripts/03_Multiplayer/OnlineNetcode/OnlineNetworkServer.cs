@@ -991,6 +991,21 @@ public class OnlineNetworkServer : NetworkBehaviour
         PlayerInfo player,
         ulong clientId)
     {
+        if (player == null)
+            return;
+
+        // Spectators may leave spectator mode, but cannot issue gameplay,
+        // team, preview, or cooldown messages while spectating in PvP.
+        if (LV.Instance?.CurrLVType == LVType.PvP &&
+            SpectatorList.Instance != null &&
+            SpectatorList.Instance.IsSpectator(player.Name) &&
+            type != 13)
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected a game message from a PvP spectator.");
+            return;
+        }
+
         if (type == 0)
         {
             PlacePlant(
@@ -1182,6 +1197,15 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (type == 12)
         {
+            // Team assignment is a lobby operation; freeze it once the level is loaded.
+            if (LVManager.Instance != null &&
+                LVManager.Instance.InGame)
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkServer] Rejected a team change after the PvP match started.");
+                return;
+            }
+
             var team =
                 JsonUtility.FromJson<JoinTeamApply>(msg);
 
