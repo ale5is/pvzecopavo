@@ -1194,7 +1194,8 @@ public class OnlineNetworkServer : NetworkBehaviour
                 item.Type != SynItemType.Card ||
                 item.SynCode == null ||
                 item.SynCode.Length < 4 ||
-                item.SynCode[0] != 1)
+                item.SynCode[0] != 1 ||
+                !IsFinitePosition(item.Twofloat))
             {
                 Debug.LogWarning(
                     "[OnlineNetworkServer] Rejected an unauthorized client item synchronization request.");
@@ -1360,8 +1361,11 @@ public class OnlineNetworkServer : NetworkBehaviour
             player == null ||
             PlantManager.Instance == null ||
             MapManager.Instance == null ||
-            SeedBank.Instance == null)
+            SeedBank.Instance == null ||
+            !IsFinitePosition(spawn.GridPos))
+        {
             return;
+        }
 
         bool isImitater = spawn.SPcode == 2;
         if ((spawn.SPcode != 0 && spawn.SPcode != 2) ||
@@ -1476,8 +1480,11 @@ public class OnlineNetworkServer : NetworkBehaviour
             player == null ||
             ZombieManager.Instance == null ||
             MapManager.Instance == null ||
-            SeedBank.Instance == null)
+            SeedBank.Instance == null ||
+            !IsFinitePosition(spawn.GridPos))
+        {
             return;
+        }
 
         if (BattlePlayerList.Instance == null ||
             !BattlePlayerList.Instance.CanUseZombieCard(
@@ -1562,6 +1569,14 @@ public class OnlineNetworkServer : NetworkBehaviour
 
             Destroy(zombie.gameObject);
         }
+    }
+
+    private static bool IsFinitePosition(Vector2 position)
+    {
+        return !float.IsNaN(position.x) &&
+               !float.IsInfinity(position.x) &&
+               !float.IsNaN(position.y) &&
+               !float.IsInfinity(position.y);
     }
 
     private void ReversePvP(
