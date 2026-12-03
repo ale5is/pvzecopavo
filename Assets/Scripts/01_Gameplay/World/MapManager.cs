@@ -1349,84 +1349,141 @@ public void CreatePortal(int num, int type)
 
 	public void PlantFlash(PlantType plantType)
 	{
+		if (mapList == null)
+			return;
+
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			List<Grid> gridList = mapList[i].GridList;
+			MapBase map = mapList[i];
+			if (map == null || map.GridList == null)
+				continue;
+
+			List<Grid> gridList = map.GridList;
 			for (int j = 0; j < gridList.Count; j++)
 			{
-				if (gridList[j].CurrPlantBase != null)
-				{
-					if (!gridList[j].CurrPlantBase.isHypno && gridList[j].CurrPlantBase.GetPlantType() == plantType)
-					{
-						gridList[j].CurrPlantBase.StartFlash();
-					}
-					else if (gridList[j].CurrPlantBase.CarryPlant != null && !gridList[j].CurrPlantBase.CarryPlant.isHypno && gridList[j].CurrPlantBase.CarryPlant.GetPlantType() == plantType)
-					{
-						gridList[j].CurrPlantBase.CarryPlant.StartFlash();
-					}
-				}
+				Grid grid = gridList[j];
+				PlantBase plant = grid != null ? grid.CurrPlantBase : null;
+				if (plant == null)
+					continue;
+
+				if (!plant.isHypno && plant.GetPlantType() == plantType)
+					plant.StartFlash();
+				else if (plant.CarryPlant != null &&
+					!plant.CarryPlant.isHypno &&
+					plant.CarryPlant.GetPlantType() == plantType)
+					plant.CarryPlant.StartFlash();
 			}
 		}
 	}
 
 	public void PlantnoFlash(PlantType plantType)
 	{
+		if (mapList == null)
+			return;
+
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			List<Grid> gridList = mapList[i].GridList;
+			MapBase map = mapList[i];
+			if (map == null || map.GridList == null)
+				continue;
+
+			List<Grid> gridList = map.GridList;
 			for (int j = 0; j < gridList.Count; j++)
 			{
-				if (gridList[j].CurrPlantBase != null)
-				{
-					if (gridList[j].CurrPlantBase.GetPlantType() == plantType)
-					{
-						gridList[j].CurrPlantBase.StopFlash();
-					}
-					else if (gridList[j].CurrPlantBase.CarryPlant != null && gridList[j].CurrPlantBase.CarryPlant.GetPlantType() == plantType)
-					{
-						gridList[j].CurrPlantBase.CarryPlant.StopFlash();
-					}
-				}
+				Grid grid = gridList[j];
+				PlantBase plant = grid != null ? grid.CurrPlantBase : null;
+				if (plant == null)
+					continue;
+
+				if (plant.GetPlantType() == plantType)
+					plant.StopFlash();
+				else if (plant.CarryPlant != null &&
+					plant.CarryPlant.GetPlantType() == plantType)
+					plant.CarryPlant.StopFlash();
 			}
 		}
 	}
 
 	public void AllGraveOutZombie()
 	{
+		var level = LV.Instance;
+		var zombieManager = ZombieManager.Instance;
+
+		if (mapList == null ||
+			level == null ||
+			level.GraveZombie == null ||
+			level.GraveZombie.Count == 0 ||
+			zombieManager == null)
+			return;
+
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			for (int j = 0; j < mapList[i].GridList.Count; j++)
+			MapBase map = mapList[i];
+			if (map == null || map.GridList == null)
+				continue;
+
+			for (int j = 0; j < map.GridList.Count; j++)
 			{
-				if (mapList[i].GridList[j].HaveGraveStone)
-				{
-					ZombieManager.Instance.OutGround(LV.Instance.GraveZombie[Random.Range(0, LV.Instance.GraveZombie.Count)], mapList[i].GridList[j].Position, null, needArm: true, isHyp: false, purple: false);
-				}
+				Grid grid = map.GridList[j];
+				if (grid == null || !grid.HaveGraveStone)
+					continue;
+
+				ZombieType zombieType =
+					level.GraveZombie[Random.Range(0, level.GraveZombie.Count)];
+
+				zombieManager.OutGround(
+					zombieType,
+					grid.Position,
+					null,
+					needArm: true,
+					isHyp: false,
+					purple: false);
 			}
 		}
 	}
 
 	public void AllMapWaterOutZombie()
 	{
-		if (LV.Instance.WaterZombieNum <= 0 || LV.Instance.WaterZombie.Count == 0)
-		{
+		var level = LV.Instance;
+		var zombieManager = ZombieManager.Instance;
+
+		if (mapList == null ||
+			level == null ||
+			level.WaterZombieNum <= 0 ||
+			level.WaterZombie == null ||
+			level.WaterZombie.Count == 0 ||
+			zombieManager == null)
 			return;
-		}
+
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			List<Grid> list = new List<Grid>();
-			for (int j = 0; j < mapList[i].GridList.Count; j++)
+			MapBase map = mapList[i];
+			if (map == null || map.GridList == null)
+				continue;
+
+			List<Grid> candidates = new List<Grid>();
+			for (int j = 0; j < map.GridList.Count; j++)
 			{
-				if (mapList[i].GridList[j].isNoIceWater && mapList[i].GridList[j].Point.x > 3)
-				{
-					list.Add(mapList[i].GridList[j]);
-				}
+				Grid grid = map.GridList[j];
+				if (grid != null &&
+					grid.isNoIceWater &&
+					grid.Point.x > 3)
+					candidates.Add(grid);
 			}
-			if (list.Count > 0)
+
+			for (int k = 0; k < level.WaterZombieNum && candidates.Count > 0; k++)
 			{
-				for (int k = 0; k < LV.Instance.WaterZombieNum; k++)
-				{
-					ZombieManager.Instance.OutGround(LV.Instance.WaterZombie[Random.Range(0, LV.Instance.WaterZombie.Count)], list[Random.Range(0, list.Count)].Position, null, needArm: true, isHyp: false, purple: false);
-				}
+				ZombieType zombieType =
+					level.WaterZombie[Random.Range(0, level.WaterZombie.Count)];
+				Grid grid = candidates[Random.Range(0, candidates.Count)];
+
+				zombieManager.OutGround(
+					zombieType,
+					grid.Position,
+					null,
+					needArm: true,
+					isHyp: false,
+					purple: false);
 			}
 		}
 	}
