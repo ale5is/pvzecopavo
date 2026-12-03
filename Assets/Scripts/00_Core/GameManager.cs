@@ -368,8 +368,20 @@ public class GameManager : MonoBehaviour
             return false;
         }
 
-        DirectoryInfo[] directories =
-            new DirectoryInfo(SavePath).GetDirectories();
+        DirectoryInfo[] directories;
+
+        try
+        {
+            directories =
+                new DirectoryInfo(SavePath).GetDirectories();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Could not enumerate save directories '" +
+                SavePath + "': " + exception.Message);
+            return false;
+        }
 
         for (int i = 0; i < directories.Length; i++)
         {
@@ -433,22 +445,38 @@ public class GameManager : MonoBehaviour
                 StatsSaveFileName
             );
 
-        if (File.Exists(file))
+        string[] statsCandidates = { file, file + ".bak" };
+
+        for (int i = 0; i < statsCandidates.Length; i++)
         {
+            string candidate = statsCandidates[i];
+            if (!File.Exists(candidate))
+                continue;
+
             try
             {
                 if (MyTool.TryParseJson<StatsAndAcvSave>(
-                    Decrypt(
-                        File.ReadAllText(file)
-                    ),
-                    out var stats))
+                    Decrypt(File.ReadAllText(candidate)),
+                    out var stats) &&
+                    stats != null)
                 {
                     StatsAcvSave = stats;
+
+                    if (i > 0)
+                    {
+                        Debug.LogWarning(
+                            "[GameManager] Recovered statistics from backup: " +
+                            candidate);
+                    }
+
+                    break;
                 }
             }
-            catch
+            catch (System.Exception exception)
             {
-                StatsAcvSave = null;
+                Debug.LogWarning(
+                    "[GameManager] Could not load statistics candidate '" +
+                    candidate + "': " + exception.Message);
             }
         }
 
