@@ -522,14 +522,17 @@ public class LVManager : MonoBehaviour
             int totalZombieEntries = 0;
             for (int i = 0; i < loadBag.ZTypesSplit.Count; i++)
             {
-                if (loadBag.ZTypesSplit[i] < 0)
+                int splitLength = loadBag.ZTypesSplit[i];
+                if (splitLength < 0 ||
+                    splitLength > loadBag.ZombieTypes.Count - totalZombieEntries)
                 {
                     Debug.LogError(
-                        "LVManager: LoadLVBag contiene una longitud negativa de zombis."
+                        "LVManager: LoadLVBag contiene una longitud de zombis inválida."
                     );
                     yield break;
                 }
-                totalZombieEntries += loadBag.ZTypesSplit[i];
+
+                totalZombieEntries += splitLength;
             }
 
             if (totalZombieEntries != loadBag.ZombieTypes.Count)
