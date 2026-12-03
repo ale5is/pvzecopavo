@@ -1224,11 +1224,11 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (type == 8)
         {
-            UpdateCD(
-                JsonUtility.FromJson<UpdateCardCD>(msg),
-                player,
-                clientId);
-
+            // This legacy packet lets clients set their mirrored card cooldown
+            // to "ready" at will. There is no server-verifiable proof that the
+            // gameplay effect which clears a cooldown actually occurred.
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected client-controlled card cooldown update; online client cooldown clearing is disabled pending an authoritative event.");
             return;
         }
 
