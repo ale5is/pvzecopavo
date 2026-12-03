@@ -1248,6 +1248,14 @@ public class OnlineNetworkServer : NetworkBehaviour
                     cd.name,
                     cd.CardId,
                     cd.OK);
+
+            SeedBank.Instance.LikeColumnPlace(
+                grid,
+                spawn.plantType,
+                ZombieType.Nope,
+                -1,
+                player.Name,
+                false);
         }
         else
         {
@@ -1261,14 +1269,6 @@ public class OnlineNetworkServer : NetworkBehaviour
 
             Destroy(plant.gameObject);
         }
-
-        SeedBank.Instance.LikeColumnPlace(
-            grid,
-            spawn.plantType,
-            ZombieType.Nope,
-            -1,
-            player.Name,
-            false);
     }
 
     private void PlaceZombie(
@@ -1334,6 +1334,14 @@ public class OnlineNetworkServer : NetworkBehaviour
                     cd.name,
                     cd.CardId,
                     cd.OK);
+
+            SeedBank.Instance.LikeColumnPlace(
+                grid,
+                PlantType.Nope,
+                spawn.Type,
+                -1,
+                player.Name,
+                spawn.isRat);
         }
         else
         {
@@ -1347,14 +1355,6 @@ public class OnlineNetworkServer : NetworkBehaviour
 
             Destroy(zombie.gameObject);
         }
-
-        SeedBank.Instance.LikeColumnPlace(
-            grid,
-            PlantType.Nope,
-            spawn.Type,
-            -1,
-            player.Name,
-            spawn.isRat);
     }
 
     private void ReversePvP(
