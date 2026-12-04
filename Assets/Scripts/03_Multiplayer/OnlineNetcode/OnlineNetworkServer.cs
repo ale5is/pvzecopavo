@@ -1469,12 +1469,24 @@ public class OnlineNetworkServer : NetworkBehaviour
                 needSun = plantCard.NeedNum;
             }
 
-            SeedBank.Instance.PlantConfirm(
-                plant,
-                grid,
-                needSun,
-                spawn.SPcode,
-                player.Name);
+            if (!SeedBank.Instance.PlantConfirm(
+                    plant,
+                    grid,
+                    needSun,
+                    spawn.SPcode,
+                    player.Name))
+            {
+                if (plant != null)
+                    Destroy(plant.gameObject);
+
+                cd.OK = true;
+                SendJsonToClient(
+                    clientId,
+                    2,
+                    4,
+                    cd);
+                return;
+            }
 
             SendJson(2, 4, cd);
 
@@ -1568,13 +1580,25 @@ public class OnlineNetworkServer : NetworkBehaviour
         {
             cd.OK = false;
 
-            SeedBank.Instance.ZombieConfirm(
-                spawn.Type,
-                zombie,
-                grid,
-                -1,
-                player.Name,
-                spawn.isRat);
+            if (!SeedBank.Instance.ZombieConfirm(
+                    spawn.Type,
+                    zombie,
+                    grid,
+                    -1,
+                    player.Name,
+                    spawn.isRat))
+            {
+                if (zombie != null)
+                    Destroy(zombie.gameObject);
+
+                cd.OK = true;
+                SendJsonToClient(
+                    clientId,
+                    2,
+                    4,
+                    cd);
+                return;
+            }
 
             SendJson(2, 4, cd);
 
