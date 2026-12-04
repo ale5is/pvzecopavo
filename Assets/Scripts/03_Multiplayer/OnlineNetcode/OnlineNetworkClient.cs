@@ -1023,6 +1023,12 @@ public class OnlineNetworkClient : MonoBehaviour
                     content);
 
             if (plant == null ||
+                plant.OnlineId <= 0 ||
+                (plant.SPcode != 0 && plant.SPcode != 2) ||
+                float.IsNaN(plant.GridPos.x) ||
+                float.IsInfinity(plant.GridPos.x) ||
+                float.IsNaN(plant.GridPos.y) ||
+                float.IsInfinity(plant.GridPos.y) ||
                 PlantManager.Instance == null ||
                 SeedBank.Instance == null ||
                 MapManager.Instance == null)
@@ -1054,14 +1060,21 @@ public class OnlineNetworkClient : MonoBehaviour
                 MapManager.Instance.GetGridByWorldPos(
                     plant.GridPos);
 
-            if (grid != null)
+            if (grid == null)
             {
-                SeedBank.Instance.PlantConfirm(
+                Destroy(obj.gameObject);
+                return;
+            }
+
+            if (!SeedBank.Instance.PlantConfirm(
                     obj,
                     grid,
                     -1,
                     plant.SPcode,
-                    plant.PlacePlayer);
+                    plant.PlacePlayer) &&
+                obj != null)
+            {
+                Destroy(obj.gameObject);
             }
 
             return;
