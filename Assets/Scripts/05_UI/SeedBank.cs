@@ -1827,7 +1827,7 @@ public class SeedBank : MonoBehaviour
         return false;
     }
 
-    public void PlantConfirm(
+    public bool PlantConfirm(
         PlantBase plant,
         Grid grid,
         int NeedSun,
@@ -1837,10 +1837,7 @@ public class SeedBank : MonoBehaviour
         if (plant == null || grid == null || PlantManager.Instance == null ||
             PlayerManager.Instance == null || LV.Instance == null ||
             GameManager.Instance == null || MapManager.Instance == null)
-            return;
-
-        if (grid == null)
-            return;
+            return false;
 
         plant.PlacePlayer = PlacePlayer;
 
@@ -1892,7 +1889,7 @@ public class SeedBank : MonoBehaviour
             {
                 if (imitaterBase != null) Object.Destroy(imitaterBase.gameObject);
                 Object.Destroy(plant.gameObject);
-                return;
+                return false;
             }
 
             component.CopyPlantInfo(plant);
@@ -1920,8 +1917,10 @@ public class SeedBank : MonoBehaviour
                     plant.GetPlantType()
                 );
 
-            if (card != null)
-                NeedSun = card.NeedNum;
+            if (card == null)
+                return false;
+
+            NeedSun = card.NeedNum;
         }
 
         if (LV.Instance.LvSpStates != null &&
@@ -1974,6 +1973,7 @@ public class SeedBank : MonoBehaviour
         }
 
         plant.PlaceOverEvent();
+        return true;
     }
 
     public void SetGridInfo(
@@ -2301,7 +2301,7 @@ public class SeedBank : MonoBehaviour
         return true;
     }
 
-    public void ZombieConfirm(
+    public bool ZombieConfirm(
         ZombieType type,
         ZombieBase zombie,
         Grid grid,
@@ -2312,15 +2312,17 @@ public class SeedBank : MonoBehaviour
         if (zombie == null || grid == null || ZombieManager.Instance == null ||
             PlayerManager.Instance == null || LV.Instance == null ||
             (LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance == null))
-            return;
+            return false;
 
         if (NeedMoon == -1)
         {
             UIPlantCardNC card =
                 GetZombieNc(type);
 
-            if (card != null)
-                NeedMoon = card.NeedNum;
+            if (card == null)
+                return false;
+
+            NeedMoon = card.NeedNum;
         }
 
         zombie.PlacePlayer = PlacePlayer;
@@ -2332,12 +2334,12 @@ public class SeedBank : MonoBehaviour
                 grid.Point.y))
         {
             Object.Destroy(zombie.gameObject);
-            return;
+            return false;
         }
 
         if (LV.Instance.CurrLVType == LVType.PvP)
         {
-            if (PvPSelector.Instance == null) return;
+            if (PvPSelector.Instance == null) return false;
             if (PvPSelector.Instance.IsSameTeam(
                     PlacePlayer))
             {
@@ -2354,6 +2356,7 @@ public class SeedBank : MonoBehaviour
             false,
             PlacePlayer
         );
+        return true;
     }
 
     public void ReplacePlant(
