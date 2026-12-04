@@ -1000,8 +1000,13 @@ public class PlantCard : MonoBehaviour
         {
             WantPlaceThis();
         }
-        if (IsDropType)
+        if (IsDropType &&
+            GameManager.Instance != null &&
+            (!GameManager.Instance.isClient || GameManager.Instance.isServer))
         {
+            // A remote client must wait for the host's type-2 removal event.
+            // Optimistically deleting the local card makes rejected placements
+            // look consumed even though the authoritative drop remains active.
             SeedBank.Instance.RemoveDropCard(this);
         }
     }
