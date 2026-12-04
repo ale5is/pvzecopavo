@@ -781,3 +781,10 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Added null checks around dropped-card plant/zombie preview instantiation so missing managers or pooled objects do not cause a null dereference.
 - Static review confirmed the changed methods have explicit boolean returns and both edited C# files have balanced braces. Existing callers may ignore the bool result as ordinary invocation statements.
 - No Unity compilation, Play Mode, packet replay, or two-client test was run. The change does not solve the separately documented missing trustworthy player-world position/distance authorization for dropped-card pickup.
+
+
+### Dropped-card request throttling and zombie reward authority audit — 2026-12-03
+- Added a dedicated per-connection budget of 6 dropped-card interaction requests per second. It is independent of the general 90-game-message budget and is cleared on disconnect, player removal, and server reset.
+- Rechecked the full client-to-server item dispatcher: type-6 requests are restricted to active dropped-card use; client-supplied plant, zombie, puddle, portal and vase synchronization is rejected. Thus a client cannot directly submit a zombie-death event or force the host to apply arbitrary zombie state through this route.
+- Traced replicated zombie death into `ZombieBase.Dead` and `LvItemManager.DropCoin`. Coin objects and `PlayerManager.Money` are local to each game instance; they are not the shared host sun/moon pools and are not accepted as a client-supplied host balance. The local coin presentation/reward path was preserved rather than disabling legitimate per-player drops.
+- Static review confirmed the dedicated rate window is checked before dropped-card JSON parsing/entity work and has cleanup paths. No Unity compilation, Play Mode, network stress test, or two-client session was run.
