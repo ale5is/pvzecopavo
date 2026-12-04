@@ -737,3 +737,10 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Static source checks confirmed payload shape, positive matching ID, host-only type-1 handling, drop-card restriction, enabled collider requirement, map/grid guards, and client-only application of server removal events.
 - The protocol still does not carry a trustworthy player-world position, so this change does **not** claim to prove pickup distance or prevent a modified client from requesting a known active card ID from afar. A server-tracked player position/interaction authority is needed for that.
 - No Unity compilation, Play Mode, network session, or build was run.
+
+### Reconnect identity validation — 2026-12-03
+- Moved player-name validation and active-identity collision checks ahead of the reconnect fast path, so reconnect credentials cannot bypass them.
+- Rejects empty/whitespace names, names longer than 64 characters, and names containing control characters.
+- Rejects identities colliding with the host, an already-listed player, or another authenticated connection before checking the reconnect token.
+- The existing per-player reconnect token check remains required. This does not upgrade the legacy six-digit token entropy or replace it with a cryptographic session credential.
+- Static checks confirmed all guards execute before the reconnect branch and the file's brace balance is zero. No Unity compile, authentication integration test, or live network test was run.
