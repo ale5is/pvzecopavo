@@ -65,6 +65,7 @@ public class OnlineNetworkServer : NetworkBehaviour
     private readonly Dictionary<ulong, MessageRateWindow> gameMessageRates = new();
     private readonly Dictionary<ulong, MessageRateWindow> chatMessageRates = new();
     private readonly Dictionary<ulong, MessageRateWindow> toolMessageRates = new();
+    private readonly Dictionary<ulong, MessageRateWindow> itemMessageRates = new();
 
     private int itemId;
 
@@ -267,6 +268,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         gameMessageRates.Clear();
         chatMessageRates.Clear();
         toolMessageRates.Clear();
+        itemMessageRates.Clear();
         itemId = 0;
 
         if (clearUI)
@@ -1201,6 +1203,11 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (type == 6)
         {
+            // Dropped-card requests instantiate and validate world entities; keep
+            // their interaction budget separate from general gameplay traffic.
+            if (!ConsumeMessageRate(itemMessageRates, clientId, 6, 1f))
+                return;
+
             SynItem item = null;
 
             try
@@ -2102,6 +2109,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         gameMessageRates.Remove(clientId);
         chatMessageRates.Remove(clientId);
         toolMessageRates.Remove(clientId);
+        itemMessageRates.Remove(clientId);
 
         int index =
             players.FindIndex(
@@ -2172,6 +2180,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         gameMessageRates.Remove(clientId);
         chatMessageRates.Remove(clientId);
         toolMessageRates.Remove(clientId);
+        itemMessageRates.Remove(clientId);
 
         RemovePlayerOnDisconnect(
             clientId);
