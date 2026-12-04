@@ -790,3 +790,10 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Rechecked the full client-to-server item dispatcher: type-6 requests are restricted to active dropped-card use; client-supplied plant, zombie, puddle, portal and vase synchronization is rejected. Thus a client cannot directly submit a zombie-death event or force the host to apply arbitrary zombie state through this route.
 - Traced replicated zombie death into `ZombieBase.Dead` and `LvItemManager.DropCoin`. Coin objects and `PlayerManager.Money` are local to each game instance; they are not the shared host sun/moon pools and are not accepted as a client-supplied host balance. The local coin presentation/reward path was preserved rather than disabling legitimate per-player drops.
 - Static review confirmed the dedicated rate window is checked before dropped-card JSON parsing/entity work and has cleanup paths. No Unity compilation, Play Mode, network stress test, or two-client session was run.
+
+
+### Confirmación autoritativa de colocaciones de plantas y zombis — 2026-12-03
+- Se detectó que `OnlineNetworkServer.PlacePlant` y `PlaceZombie` ignoraban el booleano devuelto por `SeedBank.PlantConfirm`/`ZombieConfirm`. Ante un fallo tardío de inicialización o confirmación, el servidor podía comunicar el uso exitoso de la carta y actualizar el cooldown aunque el objeto no hubiera quedado colocado.
+- Ambas rutas ahora comprueban el resultado real. Si la confirmación falla, limpian la instancia temporal que siga existiendo, devuelven `cd.OK = true` solo al cliente solicitante y salen sin difundir una colocación exitosa ni actualizar el cooldown de los demás jugadores.
+- La ruta exitosa conserva el flujo previo: difunde el resultado y actualiza el cooldown compartido únicamente después de una confirmación verdadera.
+- Revisión estática del orden de operaciones y de ambos call sites. No se ejecutó Unity, compilación, Play Mode ni una sesión multijugador; las rutas de fallo deben probarse con Imitater, prefabs incompletos y dependencias de escena ausentes.
