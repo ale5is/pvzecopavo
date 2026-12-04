@@ -1862,6 +1862,9 @@ public class SeedBank : MonoBehaviour
 
             component.CopyPlantInfo(plant);
             component.PlacePlayer = PlacePlayer;
+            // Preserve the network identity when the temporary selected plant
+            // is replaced by the Imitater instance on host and remote clients.
+            component.OnlineId = plant.OnlineId;
 
             plant.Dead(
                 false,
