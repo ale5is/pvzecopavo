@@ -798,3 +798,9 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Ambas rutas ahora comprueban el resultado real. Si la confirmación falla, limpian la instancia temporal que siga existiendo, devuelven `cd.OK = true` solo al cliente solicitante y salen sin difundir una colocación exitosa ni actualizar el cooldown de los demás jugadores.
 - La ruta exitosa conserva el flujo previo: difunde el resultado y actualiza el cooldown compartido únicamente después de una confirmación verdadera.
 - Revisión estática del orden de operaciones y de ambos call sites. No se ejecutó Unity, compilación, Play Mode ni una sesión multijugador; las rutas de fallo deben probarse con Imitater, prefabs incompletos y dependencias de escena ausentes.
+
+
+### Bloqueo de cambios de mazo durante la partida — 2026-12-04
+- La ruta cliente→servidor de selección/cancelación de cartas ahora exige que `LVManager` exista y que `InGame` sea falso antes de mutar el mazo autoritativo.
+- Se cierra la posibilidad de que un cliente modificado envíe paquetes type-4 para cambiar o cancelar ranuras después de comenzar el juego. La selección normal del lobby se conserva.
+- Revisión estática del guard y de los dos destinos de la ruta (selección y cancelación). Sin compilación Unity, Play Mode ni sesión multijugador; la fase exacta de transición lobby→partida debe validarse en una prueba de dos clientes.
