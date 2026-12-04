@@ -744,3 +744,29 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Rejects identities colliding with the host, an already-listed player, or another authenticated connection before checking the reconnect token.
 - The existing per-player reconnect token check remains required. This does not upgrade the legacy six-digit token entropy or replace it with a cryptographic session credential.
 - Static checks confirmed all guards execute before the reconnect branch and the file's brace balance is zero. No Unity compile, authentication integration test, or live network test was run.
+
+
+## Follow-up audit — resource authority and shared-object replay review (2026-12-03)
+
+### Resource synchronization findings
+- Traced PlayerManager.SunNum, MoonNum, team-pool setters, AddSunNum, SetSunNum, and ClientUpdateSunNum together with the server's inbound message dispatcher and the client's server-message receiver.
+- The resource setters refuse client-side mutation. The SunNumBag update path is server-to-client (game message type 3); no matching client-to-server handler accepts a SunNumBag or an arbitrary resource total.
+- The client receiver rejects named messages not originating from NetworkManager.ServerClientId. The special one-million sentinel that toggles SunInfinite is therefore only reachable through the authenticated server-to-client message path in the inspected protocol.
+- No confirmed client packet path was found that directly sets, increments, or replays an arbitrary sun/moon balance. No speculative resource clamp or gameplay restriction was added.
+
+### Sun collection replay and object lifecycle review
+- Re-traced the client request (game message type 2), server OnlineCollectSun lookup, Sun.CanGet, Sun.OnlineSyn, and CollectSun(synClient: true).
+- The server checks the matched sun's CanGet state before invoking the reward path. CanGet requires both an unclicked state and an enabled interaction collider; the first accepted collection marks the sun clicked, so a repeated request for the same live object no longer passes the gate.
+- The reward is applied on the authoritative host through PlayerManager.AddSunNum; clients request collection but do not directly award their local balance.
+- The server rejects client-supplied FlyPos instructions and non-positive sun IDs. FlyPos remains a server-originated visual synchronization event.
+
+### Dropped-card replay and lifecycle review
+- Traced inbound type-6 validation through OnlineNetworkServer.SynItem, SeedBank.SynDropCard, and PlantCard.OnlineSyn.
+- A client request is restricted to a positive matching card ID, Card type, the supported pickup action code, and finite target coordinates. The host then requires the card to remain in DropCards, be a drop card with an enabled collider, and resolve the target grid before checking placement legality and resources.
+- A successful use removes the drop card from the authoritative list; subsequent requests no longer resolve that card. Client-originated removal codes are not applied as removal events; removal synchronization is applied on remote clients when received from the host.
+- The request protocol still lacks a trustworthy player-world position, so distance/visibility authorization is not proven. This remains an explicit design limitation, not a confirmed arbitrary-resource exploit.
+
+### Validation boundary and next work
+- Static review only: no Unity compilation, Play Mode test, packet replay harness, or live two-client test was run.
+- No source change was made in this pass because the examined balance and object lifecycle paths already enforce the relevant host-side state checks; adding an ungrounded restriction could break legitimate collection behavior.
+- Follow-up work should add server-verifiable player position/interaction authority before enforcing collection distance, and should exercise repeated sun/card requests against a live host to verify the source-level one-time transitions.
