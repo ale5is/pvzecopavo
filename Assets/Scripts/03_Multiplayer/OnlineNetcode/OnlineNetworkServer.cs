@@ -1777,7 +1777,12 @@ public class OnlineNetworkServer : NetworkBehaviour
         SelectCard card,
         PlayerInfo player)
     {
-        if (card == null ||
+        // Deck selection and cancellation are lobby-only operations. Without
+        // this server-side phase check, a modified client could alter its
+        // authoritative selected-card map after gameplay had started.
+        if (LVManager.Instance == null ||
+            LVManager.Instance.InGame ||
+            card == null ||
             player == null ||
             card.cardId < 0)
         {
