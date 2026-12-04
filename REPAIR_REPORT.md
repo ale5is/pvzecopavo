@@ -770,3 +770,14 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Static review only: no Unity compilation, Play Mode test, packet replay harness, or live two-client test was run.
 - No source change was made in this pass because the examined balance and object lifecycle paths already enforce the relevant host-side state checks; adding an ungrounded restriction could break legitimate collection behavior.
 - Follow-up work should add server-verifiable player position/interaction authority before enforcing collection distance, and should exercise repeated sun/card requests against a live host to verify the source-level one-time transitions.
+
+
+### Dropped-card failed-placement abuse and authoritative consumption — 2026-12-03
+- Confirmed a concrete griefing path in `PlantCard.OnlineSyn`: after a client requested use of a shared dropped card, the host removed the card even when plant/zombie initialization failed or `CheckPlant`/`CheckZombie` rejected the destination (including insufficient resources or illegal placement).
+- Changed `SeedBank.PlantConfirm` and `ZombieConfirm` to return explicit success/failure results. The zombie confirmation now also fails closed if the selected card metadata needed to resolve a `NeedMoon == -1` cost is unavailable.
+- The host now removes a dropped card only after the matching authoritative placement confirmation succeeds. Failed checks, missing managers/prefabs, and failed confirmation leave the shared card available.
+- Remote clients no longer optimistically delete a dropped card in `PlantOver`; they wait for the host's server-originated type-2 removal event. This keeps the requesting client consistent when the host rejects a placement.
+- Plant spawn replication for Imitater is now emitted only after the replacement Imitater component exists. Previously the host could broadcast the spawn before discovering the required component was missing, creating a ghost plant on clients.
+- Added null checks around dropped-card plant/zombie preview instantiation so missing managers or pooled objects do not cause a null dereference.
+- Static review confirmed the changed methods have explicit boolean returns and both edited C# files have balanced braces. Existing callers may ignore the bool result as ordinary invocation statements.
+- No Unity compilation, Play Mode, packet replay, or two-client test was run. The change does not solve the separately documented missing trustworthy player-world position/distance authorization for dropped-card pickup.
