@@ -793,6 +793,7 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 
 ### Confirmación autoritativa de colocaciones de plantas y zombis — 2026-12-03
+- En el receptor de spawn remoto de plantas (`OnlineNetworkClient.ProcessSpawn`) también se añadieron validaciones de ID positivo, códigos SP admitidos y coordenadas finitas. Si la cuadrícula no existe o `PlantConfirm` falla, se destruye la instancia temporal en lugar de dejar un objeto activo sin registrar.
 - Se detectó que `OnlineNetworkServer.PlacePlant` y `PlaceZombie` ignoraban el booleano devuelto por `SeedBank.PlantConfirm`/`ZombieConfirm`. Ante un fallo tardío de inicialización o confirmación, el servidor podía comunicar el uso exitoso de la carta y actualizar el cooldown aunque el objeto no hubiera quedado colocado.
 - Ambas rutas ahora comprueban el resultado real. Si la confirmación falla, limpian la instancia temporal que siga existiendo, devuelven `cd.OK = true` solo al cliente solicitante y salen sin difundir una colocación exitosa ni actualizar el cooldown de los demás jugadores.
 - La ruta exitosa conserva el flujo previo: difunde el resultado y actualiza el cooldown compartido únicamente después de una confirmación verdadera.
