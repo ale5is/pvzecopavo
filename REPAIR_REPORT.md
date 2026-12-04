@@ -778,6 +778,8 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - The host now removes a dropped card only after the matching authoritative placement confirmation succeeds. Failed checks, missing managers/prefabs, and failed confirmation leave the shared card available.
 - Remote clients no longer optimistically delete a dropped card in `PlantOver`; they wait for the host's server-originated type-2 removal event. This keeps the requesting client consistent when the host rejects a placement.
 - Plant spawn replication for Imitater is now emitted only after the replacement Imitater component exists. Previously the host could broadcast the spawn before discovering the required component was missing, creating a ghost plant on clients.
+
+- Follow-up through the remote `ProcessSpawn` path found that `Imitater.CopyPlantInfo` does not copy `OnlineId`. `PlantConfirm` now explicitly preserves the temporary plant's network ID on the replacement Imitater, so subsequent `SynItem` events can resolve the same entity on clients.
 - Added null checks around dropped-card plant/zombie preview instantiation so missing managers or pooled objects do not cause a null dereference.
 - Static review confirmed the changed methods have explicit boolean returns and both edited C# files have balanced braces. Existing callers may ignore the bool result as ordinary invocation statements.
 - No Unity compilation, Play Mode, packet replay, or two-client test was run. The change does not solve the separately documented missing trustworthy player-world position/distance authorization for dropped-card pickup.
