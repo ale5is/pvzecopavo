@@ -245,13 +245,21 @@ public class PlantCard : MonoBehaviour
     {
         if (CardPlantType != PlantType.Nope && plant == null)
         {
+            if (PlantManager.Instance == null)
+                return;
+
             plant = PlantManager.Instance.GetNewPlant(CardPlantType);
-            plant.InitForCreate(inGrid: false, null, isImitater);
+            if (plant != null)
+                plant.InitForCreate(inGrid: false, null, isImitater);
         }
         else if (CardZombieType != ZombieType.Nope && zombie == null)
         {
+            if (ZombieManager.Instance == null)
+                return;
+
             zombie = ZombieManager.Instance.GetNewZombie(CardZombieType);
-            zombie.CreateInit(inGrid: false, null, IsRat);
+            if (zombie != null)
+                zombie.CreateInit(inGrid: false, null, IsRat);
         }
     }
 
@@ -605,34 +613,102 @@ public class PlantCard : MonoBehaviour
         if (gridByWorldPos == null)
             return;
 
+        bool placementSucceeded = false;
+
         if (CardPlantType != PlantType.Nope)
         {
+            if (PlantManager.Instance == null)
+                return;
+
             InstantiatePlantZombie();
-            if (plant != null &&
-                SeedBank.Instance.CheckPlant(plant, gridByWorldPos, NeedSun, syn.AName))
-            {
-                SeedBank.Instance.PlantConfirm(plant, gridByWorldPos, NeedSun, isImitater ? 2 : 0, syn.AName);
-                SeedBank.Instance.LikeColumnPlace(gridByWorldPos, CardPlantType, CardZombieType, NeedSun, syn.AName, IsRat);
-            }
-            else if (plant != null)
+            if (plant == null)
+                return;
+
+            if (!SeedBank.Instance.CheckPlant(
+                    plant,
+                    gridByWorldPos,
+                    NeedSun,
+                    syn.AName))
             {
                 Object.Destroy(plant.gameObject);
+                plant = null;
+                return;
             }
+
+            placementSucceeded = SeedBank.Instance.PlantConfirm(
+                plant,
+                gridByWorldPos,
+                NeedSun,
+                isImitater ? 2 : 0,
+                syn.AName);
+
+            if (!placementSucceeded)
+            {
+                if (plant != null)
+                    Object.Destroy(plant.gameObject);
+                plant = null;
+                return;
+            }
+
+            SeedBank.Instance.LikeColumnPlace(
+                gridByWorldPos,
+                CardPlantType,
+                CardZombieType,
+                NeedSun,
+                syn.AName,
+                IsRat);
         }
         else if (CardZombieType != ZombieType.Nope)
         {
+            if (ZombieManager.Instance == null)
+                return;
+
             InstantiatePlantZombie();
-            if (zombie != null &&
-                SeedBank.Instance.CheckZombie(CardZombieType, gridByWorldPos, NeedSun, syn.AName))
-            {
-                SeedBank.Instance.ZombieConfirm(CardZombieType, zombie, gridByWorldPos, NeedSun, syn.AName, IsRat);
-                SeedBank.Instance.LikeColumnPlace(gridByWorldPos, CardPlantType, CardZombieType, NeedSun, syn.AName, IsRat);
-            }
-            else if (zombie != null)
+            if (zombie == null)
+                return;
+
+            if (!SeedBank.Instance.CheckZombie(
+                    CardZombieType,
+                    gridByWorldPos,
+                    NeedSun,
+                    syn.AName))
             {
                 Object.Destroy(zombie.gameObject);
+                zombie = null;
+                return;
             }
+
+            placementSucceeded = SeedBank.Instance.ZombieConfirm(
+                CardZombieType,
+                zombie,
+                gridByWorldPos,
+                NeedSun,
+                syn.AName,
+                IsRat);
+
+            if (!placementSucceeded)
+            {
+                if (zombie != null)
+                    Object.Destroy(zombie.gameObject);
+                zombie = null;
+                return;
+            }
+
+            SeedBank.Instance.LikeColumnPlace(
+                gridByWorldPos,
+                CardPlantType,
+                CardZombieType,
+                NeedSun,
+                syn.AName,
+                IsRat);
         }
+        else
+        {
+            return;
+        }
+
+        if (!placementSucceeded)
+            return;
 
         plant = null;
         zombie = null;
