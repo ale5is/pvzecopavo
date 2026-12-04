@@ -1841,45 +1841,13 @@ public class SeedBank : MonoBehaviour
 
         plant.PlacePlayer = PlacePlayer;
 
-        if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
-        {
-            PlantSpawn plantSpawn =
-                new PlantSpawn
-                {
-                    OnlineId =
-                        OnlineNetworkServer.Instance.ItemId,
-
-                    plantType =
-                        plant.GetPlantType(),
-
-                    PlacePlayer =
-                        PlacePlayer,
-
-                    GridPos =
-                        grid.Position,
-
-                    SPcode =
-                        SPcode
-                };
-
-            plant.OnlineId =
-                plantSpawn.OnlineId;
-
-            if (LV.Instance.CurrLVType == LVType.PvP &&
-                !PvPSelector.Instance.IsSameTeam(
-                    PlacePlayer))
-            {
-                plantSpawn.GridPos =
-                    new Vector2(
-                        -grid.Position.x,
-                        grid.Position.y
-                    );
-            }
-
-            OnlineNetworkServer.Instance.SpawnPlant(
-                plantSpawn
-            );
-        }
+        bool sendOnlineSpawn =
+            GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null;
+        int onlineId = sendOnlineSpawn
+            ? OnlineNetworkServer.Instance.ItemId
+            : 0;
+        PlantType spawnedPlantType = plant.GetPlantType();
 
         if (SPcode == 2)
         {
@@ -1905,6 +1873,32 @@ public class SeedBank : MonoBehaviour
             plant = component;
         }
 
+        // Publish only after any Imitater replacement has been created
+        // successfully; otherwise clients would receive a plant that the
+        // authoritative host rejected and destroyed.
+        if (sendOnlineSpawn)
+        {
+            plant.OnlineId = onlineId;
+            PlantSpawn plantSpawn = new PlantSpawn
+            {
+                OnlineId = onlineId,
+                plantType = spawnedPlantType,
+                PlacePlayer = PlacePlayer,
+                GridPos = grid.Position,
+                SPcode = SPcode
+            };
+
+            if (LV.Instance.CurrLVType == LVType.PvP &&
+                !PvPSelector.Instance.IsSameTeam(PlacePlayer))
+            {
+                plantSpawn.GridPos = new Vector2(
+                    -grid.Position.x,
+                    grid.Position.y);
+            }
+
+            OnlineNetworkServer.Instance.SpawnPlant(plantSpawn);
+        }
+
         if (PlantManager.Instance.plants == null)
             PlantManager.Instance.plants = new List<PlantBase>();
         if (!PlantManager.Instance.plants.Contains(plant))
@@ -1917,10 +1911,8 @@ public class SeedBank : MonoBehaviour
                     plant.GetPlantType()
                 );
 
-            if (card == null)
-                return false;
-
-            NeedSun = card.NeedNum;
+            if (card != null)
+                NeedSun = card.NeedNum;
         }
 
         if (LV.Instance.LvSpStates != null &&
