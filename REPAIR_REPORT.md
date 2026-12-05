@@ -1166,3 +1166,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - AlmanacScence tenía comparaciones cardSlots.Count >= i en tres recorridos de tarjetas; el índice igual al Count pasaba el guard y podía acceder fuera de rango. Los recorridos ahora exigen i < cardSlots.Count y que el slot exista.
 - No se modificaron los contenidos ni el orden de páginas del almanaque.
 - Revisión estática únicamente; no se ejecutó la transición ni la UI en Unity.
+
+
+### Hallazgo corregido: el inicio de oleada podía programarse varias veces
+
+- StartButton permite que el evento de UI llegue más de una vez y StartRunLv programaba una callback diferida en PvP sin un guard de idempotencia.
+- Una segunda pulsación antes de completar la transición podía dejar varias WaitTimeDo activas; cada una podía terminar llamando LVStartCameraBackAction y mostrar/reanudar el inicio más de una vez.
+- LVManager ahora conserva runStartRequested por nivel, rechaza solicitudes repetidas o cuando el nivel ya está iniciando/en combate y lo reinicia en ResetLv. También valida CameraControl antes de marcar la transición como solicitada en niveles no PvP.
+- No se modificó el protocolo ni la secuencia de preparación de cartas.
