@@ -448,7 +448,10 @@ public class ZombieManager : MonoBehaviour
 			}
 			else if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
-				component.OnlineId = OnlineNetworkServer.Instance.ItemId;
+				// The spawn packet reserves OnlineIdNum consecutive IDs for this
+				// composite zombie. Match the client-side calculation instead of
+				// consuming a fresh ID that shifts the child out of that reserved block.
+				component.OnlineId = Azombie.OnlineId - Azombie.OnlineIdNum;
 			}
 			if (isHyp)
 			{
