@@ -293,7 +293,8 @@ public class AudioManager : MonoBehaviour
                 StartCoroutine(
                     CrossFadeRoutine(
                         oldAudio,
-                        nextAudio
+                        nextAudio,
+                        isWind: false
                     )
                 );
         }
@@ -384,7 +385,8 @@ public class AudioManager : MonoBehaviour
                 StartCoroutine(
                     CrossFadeRoutine(
                         oldAudio,
-                        nextAudio
+                        nextAudio,
+                        isWind: true
                     )
                 );
         }
@@ -392,7 +394,8 @@ public class AudioManager : MonoBehaviour
 
     private IEnumerator CrossFadeRoutine(
         AudioSource oldAudio,
-        AudioSource nextAudio)
+        AudioSource nextAudio,
+        bool isWind)
     {
         if (oldAudio == null || nextAudio == null)
             yield break;
@@ -451,7 +454,10 @@ public class AudioManager : MonoBehaviour
             oldAudio.enabled = false;
         }
 
-        WindMixCoroutine = null;
+        if (isWind)
+            WindMixCoroutine = null;
+        else
+            WeatherMixCoroutine = null;
     }
 
     private IEnumerator AudioFade(
