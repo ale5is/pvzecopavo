@@ -1158,3 +1158,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Si el jugador ya estaba cerca del límite, las monedas que excedían el máximo no se acreditaban, pero sí incrementaban la estadística y podían adelantar logros basados en ingresos acumulados.
 - El setter ahora limita primero el valor al rango 0..9.999.999 y registra únicamente la diferencia que realmente se acredita. SetMoney sigue aplicando la misma protección de cartera.
 - No se cambió el máximo de dinero ni los precios de tienda.
+
+
+## Auditoría general — navegación de aventura y almanaque (2026-12-05)
+
+- Adventure.OnMouseDown ahora bloquea un segundo clic mientras se reproduce la transición de entrada. Antes, varios clics podían iniciar varias coroutines PlayZombieHand y solicitar StartAdvcGame repetidamente al terminar.
+- AlmanacScence tenía comparaciones cardSlots.Count >= i en tres recorridos de tarjetas; el índice igual al Count pasaba el guard y podía acceder fuera de rango. Los recorridos ahora exigen i < cardSlots.Count y que el slot exista.
+- No se modificaron los contenidos ni el orden de páginas del almanaque.
+- Revisión estática únicamente; no se ejecutó la transición ni la UI en Unity.
