@@ -862,3 +862,23 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Confirmed by static source tracing in `ZombieBase.cs`, `LvItemManager.cs`, `Allcoin.cs`, `OnlineNetworkClient.cs`, and `OnlineNetworkServer.cs` on `repair/full-project-audit`.
 - No Unity runtime, multiplayer session, Play Mode, or build test was run. The finding should be validated with a host and at least two clients after the protocol redesign.
+
+## Follow-up audit — vase interaction requests rejected by server dispatcher (2026-12-05)
+
+### Confirmed multiplayer interaction failure
+
+- `Vase.OnMouseDown` handles a client click by setting `isClicked = true`, incrementing `VaseBreakNum`, and sending a `SynItem` with `Type = Vase` and `SynCode[0] = 1` through `OnlineNetworkClient.SendSynBag` (message type 6).
+- The server's `ProcessGameMessage(type == 6)` currently accepts only `SynItemType.Card`, requires `SynCode[0] == 1`, and rejects every other item type before calling its item dispatcher. Therefore the vase request emitted by the client is rejected and never reaches `LvItemManager.SynVase` / `Vase.OnlineSyn`.
+- The client has already set `isClicked` before sending the rejected request. Since the server never broadcasts the accepted break, the vase remains present but locally marked clicked, preventing another click attempt during that instance's lifetime. The client-side vase-break statistic is also incremented before server acceptance.
+- The host-side flow is different: the host directly calls `BreakVase`, broadcasts the vase break, and later broadcasts the destruction event. This explains why the same interaction can work for the host but fail for remote clients.
+
+### Why no permissive server exception was added
+
+- Allowing arbitrary client `Vase` IDs through the existing type-6 path would let a modified client request the break of any known vase ID; the current request contains no independently verified player position or proximity proof.
+- A safe repair needs a dedicated, rate-limited vase interaction request, lookup of the active vase by ID, server-side phase/state checks, and a server-verifiable interaction-range rule. The current inspected request path does not establish that range, so no authorization bypass was introduced.
+- No code behavior was changed in this block. The mismatch and required protocol work are documented for the next multiplayer repair pass.
+
+### Validation boundary
+
+- Confirmed by static tracing of `Vase.OnMouseDown`, `Vase.BreakVase`, `Vase.OnlineSyn`, `OnlineNetworkClient.SendSynBag`, and `OnlineNetworkServer.ProcessGameMessage(type == 6)`.
+- No live multiplayer session or Unity Play Mode test was run. Verify with a remote client after implementing the dedicated validated request path.
