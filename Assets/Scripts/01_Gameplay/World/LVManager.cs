@@ -1253,41 +1253,16 @@ public class LVManager : MonoBehaviour
 
     private void StopLevelCoroutines()
     {
-        if (StartGameCoroutine != null)
-        {
-            StopCoroutine(
-                StartGameCoroutine
-            );
+        // Stop every coroutine owned by LVManager, including delayed WaitTimeDo
+        // callbacks that are not stored in one of the named coroutine fields.
+        // Otherwise an old setup/wave callback can fire after a restart and
+        // observe the new levelReady state as if it belonged to the old level.
+        StopAllCoroutines();
 
-            StartGameCoroutine = null;
-        }
-
-        if (StartSubLevelCoroutine != null)
-        {
-            StopCoroutine(
-                StartSubLevelCoroutine
-            );
-
-            StartSubLevelCoroutine = null;
-        }
-
-        if (RestSpawnCoroutine != null)
-        {
-            StopCoroutine(
-                RestSpawnCoroutine
-            );
-
-            RestSpawnCoroutine = null;
-        }
-
-        if (AutoNextWaveCoroutine != null)
-        {
-            StopCoroutine(
-                AutoNextWaveCoroutine
-            );
-
-            AutoNextWaveCoroutine = null;
-        }
+        StartGameCoroutine = null;
+        StartSubLevelCoroutine = null;
+        RestSpawnCoroutine = null;
+        AutoNextWaveCoroutine = null;
 
         isWaitSpawn = false;
         waitingGoNextWave = false;
