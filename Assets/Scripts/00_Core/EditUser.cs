@@ -15,15 +15,39 @@ public class EditUser : MonoBehaviour
 
 	public void EditConfirm()
 	{
-		if (inputField.text != ChooseSave.Instance.SelectedSaveOption.userSave.playerName && inputField.text != "" && !ChooseSave.Instance.CheckNameRepeat(inputField.text))
+		if (ChooseSave.Instance == null ||
+			ChooseSave.Instance.SelectedSaveOption == null ||
+			ChooseSave.Instance.SelectedSaveOption.userSave == null ||
+			ChooseSave.Instance.SelectedSaveOption.Path == null ||
+			inputField == null ||
+			GameManager.Instance == null)
 		{
-			ChooseSave.Instance.SelectedSaveOption.userSave.playerName = inputField.text;
-			string data = JsonUtility.ToJson(ChooseSave.Instance.SelectedSaveOption.userSave);
-			StreamWriter streamWriter = new StreamWriter(ChooseSave.Instance.SelectedSaveOption.Path.ToString() + "/" + FixedInfo.PlayerInfoName);
-			streamWriter.Write(GameManager.Encrypt(data));
-			streamWriter.Close();
-			inputField.text = "";
+			return;
 		}
+
+		string newName = inputField.text.Trim();
+		var selected = ChooseSave.Instance.SelectedSaveOption;
+
+		if (!string.IsNullOrEmpty(newName) &&
+			newName != selected.userSave.playerName &&
+			!ChooseSave.Instance.CheckNameRepeat(newName))
+		{
+			string previousName = selected.userSave.playerName;
+			selected.userSave.playerName = newName;
+
+			if (GameManager.Instance.SaveUserProfile(
+				selected.userSave,
+				selected.Path.FullName))
+			{
+				inputField.text = "";
+			}
+			else
+			{
+				selected.userSave.playerName = previousName;
+				Debug.LogError("[EditUser] Could not save the renamed profile.");
+			}
+		}
+
 		ChooseSave.Instance.LoadSavegroup();
 		EditCancel();
 	}
