@@ -701,47 +701,58 @@ public class CreatePanel : MonoBehaviour
 
 	public void SelectorMouseUp()
 	{
-		if (LastSelector != null)
-		{
-			Grid gridPointByMouse = MapManager.Instance.GetGridPointByMouse();
-			Vector2Int point = LastSelector.grid.Point;
-			Vector2Int point2 = gridPointByMouse.Point;
-			MapBase currMap = MapManager.Instance.GetCurrMap(LastSelector.grid.Position);
-			MapBase currMap2 = MapManager.Instance.GetCurrMap(gridPointByMouse.Position);
-			if (currMap == currMap2)
-			{
-				int x = point2.x;
-				int x2 = point.x;
-				if (point.x > point2.x)
-				{
-					x = point.x;
-					x2 = point2.x;
-				}
-				int y = point2.y;
-				int y2 = point.y;
-				if (point.y > point2.y)
-				{
-					y = point.y;
-					y2 = point2.y;
-				}
-				List<GridSelector> gridSelector = currMap.GetGridSelector();
-				for (int i = 0; i < gridSelector.Count; i++)
-				{
-					if (gridSelector[i].grid.Point.x <= x && gridSelector[i].grid.Point.x >= x2 && gridSelector[i].grid.Point.y <= y && gridSelector[i].grid.Point.y >= y2)
-					{
-						if (gridSelectors.Contains(LastSelector))
-						{
-							gridSelector[i].SelectThis();
-						}
-						else
-						{
-							gridSelector[i].CancelSelect();
-						}
-					}
-				}
-			}
-		}
+		GridSelector originSelector = LastSelector;
 		LastSelector = null;
+
+		if (originSelector == null ||
+			originSelector.grid == null ||
+			MapManager.Instance == null)
+		{
+			return;
+		}
+
+		// Releasing a drag outside the map produces no target grid.
+		// Treat that as a cancelled selection instead of dereferencing null.
+		Grid targetGrid = MapManager.Instance.GetGridPointByMouse();
+		if (targetGrid == null)
+			return;
+
+		Vector2Int point = originSelector.grid.Point;
+		Vector2Int point2 = targetGrid.Point;
+		MapBase originMap = MapManager.Instance.GetCurrMap(originSelector.grid.Position);
+		MapBase targetMap = MapManager.Instance.GetCurrMap(targetGrid.Position);
+
+		if (originMap == null || targetMap == null || originMap != targetMap)
+			return;
+
+		int minX = Mathf.Min(point.x, point2.x);
+		int maxX = Mathf.Max(point.x, point2.x);
+		int minY = Mathf.Min(point.y, point2.y);
+		int maxY = Mathf.Max(point.y, point2.y);
+
+		List<GridSelector> selectors = originMap.GetGridSelector();
+		if (selectors == null)
+			return;
+
+		bool selecting = gridSelectors.Contains(originSelector);
+		for (int i = 0; i < selectors.Count; i++)
+		{
+			GridSelector selector = selectors[i];
+			if (selector == null || selector.grid == null)
+				continue;
+
+			Vector2Int gridPoint = selector.grid.Point;
+			if (gridPoint.x < minX || gridPoint.x > maxX ||
+				gridPoint.y < minY || gridPoint.y > maxY)
+			{
+				continue;
+			}
+
+			if (selecting)
+				selector.SelectThis();
+			else
+				selector.CancelSelect();
+		}
 	}
 
 	public void SelectCard(PlantType plantType, ZombieType zombieType)
