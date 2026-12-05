@@ -1303,7 +1303,7 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - No se modificó la navegación de premios ni el cálculo normal del promedio de FPS.
 
 
-- La comprobación se amplió también a ConveyorBelt, AwardScence y FpsDisplay: los tres archivos quedaron balanceados. El total verificado en esta revisión pasa a 26 archivos únicos.
+- La comprobación se amplió también a ConveyorBelt, AwardScence y FpsDisplay: los tres archivos quedaron balanceados. El total verificado en esta revisión pasa a 35 archivos únicos.
 
 
 ## Auditoría general — inicio, audio de efectos y efectos globales (2026-12-05)
@@ -1349,3 +1349,6 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 
 - BootLoader actualiza ahora el progreso con Time.unscaledDeltaTime y usa WaitForSecondsRealtime para el cierre. La pantalla de carga ya no depende de que el tiempo de juego esté avanzando.
+
+
+- Se extendió la comprobación léxica a BootLoader, EFAudio, GobalEffManager, AcvmentManager, CrazyDave, UIPlantCardNC, ConveyorBelt, AwardScence y FpsDisplay. Los nueve también quedaron balanceados; el total de archivos únicos comprobados asciende a 35.
