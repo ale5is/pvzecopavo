@@ -1283,3 +1283,14 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Se recorrieron comentarios y literales de C# y se comprobaron los pares de llaves, paréntesis y corchetes en 23 archivos modificados durante esta ampliación: GameManager, AudioManager, CameraControl, AddUser, EditUser, ChooseSave, SetPanel, ConfirmPanel, LogPanel, EffectPanel, BigTitle, MapManager, SkyManager, LVManager, PlayerManager, CreatePanel, CustomMapPanel, CustomLevelPanel, SeedBank, PoolManager, Adventure, AlmanacScence y SaveOption.
 - Los 23 archivos quedaron balanceados en esta comprobación léxica.
 - Esta comprobación no es un parser ni un compilador C#: no valida tipos, overloads, referencias Unity, serialización, shaders, assets ni comportamiento runtime.
+
+
+## Auditoría general — cinta transportadora y generación de cartas (2026-12-05)
+
+### Hallazgo corregido: una reserva vacía podía bloquear el hilo principal
+
+- BeltCardSpawner entraba en un while(true) sin yield si GeneralCardPool estaba vacío: la lista local no tenía elementos y el bucle externo se repetía indefinidamente en el mismo frame.
+- Ahora la rutina termina con un aviso si no hay cartas para generar y verifica que LV/GeneralCardPool sigan disponibles durante la generación.
+- StartMove detiene rutinas anteriores antes de iniciar una nueva, evitando spawners duplicados; StartMoveBack cancela rutinas incluso si LV ya no existe.
+- Update limpia referencias Transform destruidas antes de mover cartas y tolera Belt ausente. AddCard/RemoveCard rechazan cartas nulas.
+- No se cambió la frecuencia, el límite de diez cartas ni el contenido de la reserva.
