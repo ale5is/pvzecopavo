@@ -247,11 +247,17 @@ public class AudioManager : MonoBehaviour
                 return;
             }
 
-            weatherAudio.volume = 0f;
-            weatherAudio.enabled = false;
+            if (weatherAudio != null)
+            {
+                weatherAudio.volume = 0f;
+                weatherAudio.enabled = false;
+            }
 
-            weatherAudio2.volume = 0f;
-            weatherAudio2.enabled = false;
+            if (weatherAudio2 != null)
+            {
+                weatherAudio2.volume = 0f;
+                weatherAudio2.enabled = false;
+            }
         }
         else if (
             currWeatherAudio.enabled &&
@@ -265,6 +271,14 @@ public class AudioManager : MonoBehaviour
                 currWeatherAudio == weatherAudio
                     ? weatherAudio2
                     : weatherAudio;
+
+            // A second source is optional; keep weather changes functional
+            // when a scene/prefab only configures one weather AudioSource.
+            if (nextAudio == null)
+            {
+                currWeatherAudio.clip = newClip;
+                return;
+            }
 
             nextAudio.clip = newClip;
 
