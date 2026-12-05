@@ -1148,3 +1148,13 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Trazado estático de los usos de WaitTimeDo, StopLevelCoroutines, StartCurrGame y ResetScence.
 - No se ejecutó Unity, Play Mode, reinicios reales ni compilación.
+
+
+## Auditoría general — economía local y estadísticas (2026-12-05)
+
+### Hallazgo corregido: EarnMoney contaba ingresos que el límite de cartera descartaba
+
+- PlayerManager.Money registraba value - money en EarnMoney antes de aplicar el límite de cartera de 9.999.999.
+- Si el jugador ya estaba cerca del límite, las monedas que excedían el máximo no se acreditaban, pero sí incrementaban la estadística y podían adelantar logros basados en ingresos acumulados.
+- El setter ahora limita primero el valor al rango 0..9.999.999 y registra únicamente la diferencia que realmente se acredita. SetMoney sigue aplicando la misma protección de cartera.
+- No se cambió el máximo de dinero ni los precios de tienda.
