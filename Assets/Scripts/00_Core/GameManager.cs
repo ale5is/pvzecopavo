@@ -1150,7 +1150,7 @@ public class GameManager : MonoBehaviour
             string parentPath = Path.GetDirectoryName(profilePath);
 
             StringComparison comparison =
-                Path.DirectorySeparatorChar == '\\\\'
+                Path.DirectorySeparatorChar == '\\'
                     ? StringComparison.OrdinalIgnoreCase
                     : StringComparison.Ordinal;
 
