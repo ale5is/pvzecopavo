@@ -1200,3 +1200,19 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - ChooseSave reconstruye cada UserSave desde disco, por lo que el objeto mostrado en SaveOption no es necesariamente la misma instancia que GameManager.LocalPlayerSave.
 - EditUser podía escribir el nuevo nombre en Player.config mientras LocalPlayerSave conservaba el nombre anterior; el siguiente SaveUserInfo podía sobrescribir el cambio.
 - Al renombrar el directorio activo, EditUser ahora actualiza también LocalPlayerSave, refresca el nombre visible en ChangeUser y guarda el estado vivo mediante SaveUserInfo. Los perfiles no activos siguen guardándose sin alterar el perfil actualmente cargado.
+
+
+## Auditoría general — efectos de UI y callbacks diferidos (2026-12-05)
+
+### Hallazgos corregidos
+
+- EffectPanel.LvReset ocultaba el panel, pero no detenía PanelColorEF ni WaitTime. Una coroutine de victoria podía sobrevivir a un reinicio y llamar GameWin en el siguiente nivel. Ahora el reset cancela rutinas, limpia Displaying y restablece el alpha.
+- EffectPanel.WinGame ahora impide iniciar una segunda secuencia mientras ya hay una victoria en curso. Los destellos Spark reemplazan su temporizador anterior, para que un timeout viejo no oculte un destello más reciente.
+- LogPanel conservaba la acción de confirmación cuando se cerraba o cancelaba. Ahora la limpia y Confirm cierra el panel antes de invocar una copia de un solo uso; una acción puede abrir otro diálogo sin que el diálogo anterior lo cierre después.
+- BigTitle.DisPlayInfo podía dejar varias coroutines activas; la primera podía ocultar un título nuevo antes de tiempo. Ahora cada título reemplaza la rutina anterior y LvReset también limpia el estado de brillo.
+- Se añadieron comprobaciones de dependencias opcionales en los puntos de audio/gestión afectados.
+
+### Validación
+
+- Trazado estático de EffectPanel, LogPanel, BigTitle y sus puntos de reset/llamada en LVManager.
+- No se ejecutaron animaciones, Play Mode, pruebas de UI ni compilación.
