@@ -998,3 +998,32 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Closed the remaining ready-state phase gap: client-originated `SelectPrepare` messages are now ignored if the level manager is unavailable or the authoritative match has already entered `InGame`.
 - The server continues to overwrite the payload's player name with the authenticated connection identity before updating the lobby UI. This prevents delayed/forged ready toggles from changing lobby state during an active match.
 - Static source review only. No Unity compilation, Play Mode, lobby transition test, or multiplayer session was run.
+
+
+## Auditoría general — rutas de perfiles y persistencia local (2026-12-05)
+
+### Hallazgo corregido: la ruta de perfil restaurada desde ajustes no estaba restringida
+
+- LoadSetting leía lastLoadSavePath del archivo de ajustes y lo asignaba directamente a lastSavePath.
+- Esa ruta se utilizaba después para abrir Player.config, estadísticas y progreso de niveles, y también como destino de guardado. Un ajuste inválido o manipulado podía desviar la carga y escritura del perfil fuera de la carpeta administrada saves.
+- Se añadió IsValidProfileDirectory: normaliza las rutas con Path.GetFullPath, exige que el directorio del perfil sea un hijo directo de SavePath, compara respetando el sistema operativo y requiere que el directorio exista.
+- Si el valor guardado no cumple esas condiciones, se descarta y el inicio continúa con la selección automática de un perfil válido. No se modifica ni elimina ningún archivo de la ruta rechazada.
+- También se reemplazó el catch silencioso de carga de ajustes por un aviso diagnóstico, sin interrumpir el arranque.
+
+### Otros sistemas revisados en este bloque
+
+- Perfiles: alta, enumeración, selección, renombrado y borrado; guardado de usuario y recuperación desde .bak.
+- Persistencia: modelos de usuario, progreso de niveles, ajustes, estadísticas y logros; escritura temporal/backup de los archivos principales.
+- Contenido personalizado: lectura de mapas y niveles desde custom/maps y custom/levels; los archivos malformados se omiten y se registran.
+- Ciclo de vida: PoolManager, creación y limpieza de mapas, grillas y objetos agrupados.
+
+### Pendientes que no se corrigieron por falta de contrato funcional
+
+- Los archivos de mapas personalizados aceptan dimensiones, enumeraciones y listas de tiles procedentes del JSON sin una validación de coherencia centralizada. Antes de imponer límites hay que contrastar el rango válido con CustomYard y el editor, para no invalidar mapas existentes.
+- CustomLevelPanel.SaveCurrMap y el renombrado de perfil todavía usan escritura directa en algunos caminos de UI, en vez del escritor temporal/backup de GameManager. Son riesgos de pérdida ante interrupción de escritura; requieren unificar el punto de persistencia sin cambiar el formato de los archivos.
+- La auditoría de estos sistemas es estática. No se ha comprobado la compatibilidad de archivos antiguos ni el comportamiento de las rutas en dispositivos reales.
+
+### Validación
+
+- Revisión estática de GameManager, ChooseSave, AddUser, EditUser, SaveOption, los modelos SaveClass, CustomLevelPanel, MapManager y PoolManager.
+- No se ejecutó Unity, Play Mode, pruebas ni compilación.
