@@ -1294,3 +1294,10 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - StartMove detiene rutinas anteriores antes de iniciar una nueva, evitando spawners duplicados; StartMoveBack cancela rutinas incluso si LV ya no existe.
 - Update limpia referencias Transform destruidas antes de mover cartas y tolera Belt ausente. AddCard/RemoveCard rechazan cartas nulas.
 - No se cambió la frecuencia, el límite de diez cartas ni el contenido de la reserva.
+
+
+## Auditoría general — pantalla de premio y contador FPS (2026-12-05)
+
+- AwardScence conservaba ContinueEvent y permitía invocar la continuación más de una vez con clics repetidos. Ahora cada presentación reinicia el estado, y el primer clic válido consume la callback y bloquea nuevas pulsaciones hasta la siguiente presentación.
+- FpsDisplay ahora evita dividir por Time.deltaTime cero, tolera la ausencia del componente Text y no muestra valores infinitos.
+- No se modificó la navegación de premios ni el cálculo normal del promedio de FPS.
