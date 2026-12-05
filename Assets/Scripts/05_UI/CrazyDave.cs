@@ -13,19 +13,38 @@ public class CrazyDave : MonoBehaviour
 	private void Start()
 	{
 		animator = GetComponent<Animator>();
+		if (animator == null)
+			Debug.LogWarning("[CrazyDave] Missing Animator component.");
+	}
+
+	private void PlayDaveClip(AudioClip clip)
+	{
+		if (clip != null &&
+			AudioManager.Instance != null &&
+			GameManager.Instance != null &&
+			GameManager.Instance.AudioConf != null)
+		{
+			AudioManager.Instance.PlayEFAudio(
+				clip,
+				base.transform.position
+			);
+		}
 	}
 
 	public void SpeakOver()
 	{
 		IsSpeak = false;
-		animator.SetInteger("Change", 0);
+		if (animator != null)
+			animator.SetInteger("Change", 0);
 	}
 
 	public void StoreOpneInit()
 	{
 		LongTalkNum = 0;
+		IsSpeak = false;
 		animator = GetComponent<Animator>();
-		animator.Play("enter", 0, 0f);
+		if (animator != null)
+			animator.Play("enter", 0, 0f);
 	}
 
 	public void StoreLongTalk()
@@ -34,6 +53,9 @@ public class CrazyDave : MonoBehaviour
 		{
 			return;
 		}
+		if (animator == null)
+			return;
+
 		IsSpeak = true;
 		animator.SetInteger("Change", Random.Range(1, 3));
 		if (LongTalkNum == 0)
@@ -42,15 +64,15 @@ public class CrazyDave : MonoBehaviour
 			{
 				() =>
 				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.CrazyDaveLong1, base.transform.position);
+					PlayDaveClip(GameManager.Instance.AudioConf.CrazyDaveLong1);
 				},
 				() =>
 				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.CrazyDaveLong2, base.transform.position);
+					PlayDaveClip(GameManager.Instance.AudioConf.CrazyDaveLong2);
 				},
 				() =>
 				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.CrazyDaveLong3, base.transform.position);
+					PlayDaveClip(GameManager.Instance.AudioConf.CrazyDaveLong3);
 				}
 			});
 		}
@@ -63,7 +85,7 @@ public class CrazyDave : MonoBehaviour
 
 	public void StoreShortTalk()
 	{
-		if (!IsSpeak)
+		if (!IsSpeak && animator != null)
 		{
 			IsSpeak = true;
 			animator.SetInteger("Change", Random.Range(1, 3));
@@ -71,15 +93,15 @@ public class CrazyDave : MonoBehaviour
 			{
 				() =>
 				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.CrazyDaveShort1, base.transform.position);
+					PlayDaveClip(GameManager.Instance.AudioConf.CrazyDaveShort1);
 				},
 				() =>
 				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.CrazyDaveShort2, base.transform.position);
+					PlayDaveClip(GameManager.Instance.AudioConf.CrazyDaveShort2);
 				},
 				() =>
 				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.CrazyDaveShort3, base.transform.position);
+					PlayDaveClip(GameManager.Instance.AudioConf.CrazyDaveShort3);
 				}
 			});
 		}
