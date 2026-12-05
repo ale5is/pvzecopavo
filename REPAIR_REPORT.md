@@ -1224,3 +1224,10 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Se simplificó el cálculo del rectángulo de selección con límites min/max, conservando la regla original de seleccionar o cancelar según el estado del selector inicial.
 - CreatePanel.Update ahora tolera que falten MapManager o Camera.main; AddGridSelection y SelectorMouseDown rechazan selectores sin grid.
 - Revisión estática de los caminos de entrada y selección del editor. No se ejecutó el editor en Unity.
+
+
+### Editor de creación — acciones sobre selecciones obsoletas
+
+- PlacePlant y PlaceZombieBtnEvent ahora omiten selectores/grids que hayan sido destruidos y comprueban los managers requeridos antes de crear entidades.
+- SetNopeGrid, SetGrassGrid, SetWaterGrid y SetStoneGrid ya no asumen que cada selector y su CustomTile siguen vivos.
+- Esto complementa la cancelación segura del arrastre fuera del tablero y evita excepciones al operar con una selección que quedó obsoleta durante un cambio/reset de mapa.
