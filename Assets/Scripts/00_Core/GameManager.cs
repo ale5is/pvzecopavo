@@ -1133,6 +1133,44 @@ public class GameManager : MonoBehaviour
         return CurrLvSeries.LvSaves;
     }
 
+    private bool IsValidProfileDirectory(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) ||
+            string.IsNullOrWhiteSpace(SavePath))
+        {
+            return false;
+        }
+
+        try
+        {
+            string saveRoot = Path.GetFullPath(SavePath)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string profilePath = Path.GetFullPath(path)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string parentPath = Path.GetDirectoryName(profilePath);
+
+            StringComparison comparison =
+                Path.DirectorySeparatorChar == '\\\\'
+                    ? StringComparison.OrdinalIgnoreCase
+                    : StringComparison.Ordinal;
+
+            // A profile must be a direct child of the managed saves folder.
+            // Settings must never redirect profile reads/writes to arbitrary paths.
+            return !string.IsNullOrEmpty(parentPath) &&
+                string.Equals(
+                    parentPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                    saveRoot,
+                    comparison
+                ) &&
+                Directory.Exists(profilePath);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("[GameManager] Ignoring invalid last-save path: " + exception.Message);
+            return false;
+        }
+    }
+
     private void LoadSetting()
     {
         string file =
@@ -1159,12 +1197,22 @@ public class GameManager : MonoBehaviour
                     UIManager.Instance.SetPanel.SaveInit(setting);
                 }
 
-                lastSavePath = setting.lastLoadSavePath;
+                lastSavePath = IsValidProfileDirectory(setting.lastLoadSavePath)
+                    ? Path.GetFullPath(setting.lastLoadSavePath)
+                    : string.Empty;
+
+                if (!string.IsNullOrWhiteSpace(setting.lastLoadSavePath) &&
+                    string.IsNullOrEmpty(lastSavePath))
+                {
+                    Debug.LogWarning("[GameManager] The saved profile path is outside the managed saves directory or no longer exists. Startup will select a valid profile instead.");
+                }
+
                 Screen.fullScreen = setting.isFullScreen;
             }
         }
-        catch
+        catch (System.Exception exception)
         {
+            Debug.LogWarning("[GameManager] Could not load settings: " + exception.Message);
         }
     }
 
