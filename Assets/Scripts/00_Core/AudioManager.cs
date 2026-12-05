@@ -563,10 +563,16 @@ public class AudioManager : MonoBehaviour
                 return null;
             }
 
-            eFAudio.Init(
+            if (!eFAudio.Init(
                 clip,
                 SoundVolume
-            );
+            ))
+            {
+                EfAudioNum[clip.name]--;
+                if (EfAudioNum[clip.name] <= 0)
+                    EfAudioNum.Remove(clip.name);
+                return null;
+            }
 
             eFAudio.transform.SetParent(
                 transform
@@ -589,10 +595,16 @@ public class AudioManager : MonoBehaviour
                 return null;
             }
 
-            eFAudio.Init(
+            if (!eFAudio.Init(
                 clip,
                 SoundVolume
-            );
+            ))
+            {
+                EfAudioNum[clip.name]--;
+                if (EfAudioNum[clip.name] <= 0)
+                    EfAudioNum.Remove(clip.name);
+                return null;
+            }
 
             eFAudio.transform.SetParent(
                 transform
