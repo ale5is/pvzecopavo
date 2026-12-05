@@ -94,16 +94,27 @@ public class CameraControl : MonoBehaviour
 		Gizmos.DrawSphere(vector2, 0.5f);
 	}
 
-	public void SetPosition(Vector2 pos)
+	private void StopCameraMotion()
 	{
-		if (ShakeCoroutine != null)
-		{
-			StopCoroutine(ShakeCoroutine);
-		}
 		if (MoveCoroutine != null)
 		{
 			StopCoroutine(MoveCoroutine);
+			MoveCoroutine = null;
 		}
+
+		if (ShakeCoroutine != null)
+		{
+			StopCoroutine(ShakeCoroutine);
+			ShakeCoroutine = null;
+		}
+
+		velocityX = 0f;
+		velocityY = 0f;
+	}
+
+	public void SetPosition(Vector2 pos)
+	{
+		StopCameraMotion();
 		base.transform.position = new Vector3(pos.x, pos.y, -10f);
 		CurrMap = MapManager.Instance != null
 			? MapManager.Instance.GetCurrMap(base.transform.position)
@@ -122,40 +133,19 @@ public class CameraControl : MonoBehaviour
 		CurrMap = MapManager.Instance != null
 			? MapManager.Instance.GetCurrMap(base.transform.position)
 			: null;
-		if (MoveCoroutine != null)
-		{
-			StopCoroutine(MoveCoroutine);
-		}
-		if (ShakeCoroutine != null)
-		{
-			StopCoroutine(ShakeCoroutine);
-		}
+		StopCameraMotion();
 		MoveCoroutine = StartCoroutine(DoMove(new Vector2(3.5f, base.transform.position.y), 0.6f, 0.35f, action));
 	}
 
 	public void MoveBackForLVStart(UnityAction action)
 	{
-		if (MoveCoroutine != null)
-		{
-			StopCoroutine(MoveCoroutine);
-		}
-		if (ShakeCoroutine != null)
-		{
-			StopCoroutine(ShakeCoroutine);
-		}
+		StopCameraMotion();
 		MoveCoroutine = StartCoroutine(DoMove(new Vector2(-3.5f, base.transform.position.y), 0.6f, 0.35f, action));
 	}
 
 	public void MoveTo(Vector2 pos, UnityAction action)
 	{
-		if (MoveCoroutine != null)
-		{
-			StopCoroutine(MoveCoroutine);
-		}
-		if (ShakeCoroutine != null)
-		{
-			StopCoroutine(ShakeCoroutine);
-		}
+		StopCameraMotion();
 		MoveCoroutine = StartCoroutine(DoMove(pos, 0f, 0.15f, action));
 	}
 
@@ -172,8 +162,8 @@ public class CameraControl : MonoBehaviour
 		}
 		while (!(Vector2.Distance(target, base.transform.position) < 0.01f));
 		base.transform.position = target;
-		action?.Invoke();
 		MoveCoroutine = null;
+		action?.Invoke();
 	}
 
 	public bool GoOtherYard(int mapId)
