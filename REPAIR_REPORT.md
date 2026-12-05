@@ -1262,3 +1262,10 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Se añadió StopCameraMotion para detener y limpiar ambas referencias y reiniciar la velocidad acumulada de SmoothDamp antes de iniciar un nuevo movimiento o fijar posición.
 - DoMove ahora limpia MoveCoroutine antes de invocar el callback, para que una acción que inicie otro movimiento no pierda el handle nuevo al volver de la callback.
 - GoOtherYard valida mapa/lista/índice/entrada y trata Timetable, GobalEffManager y SkyManager como servicios opcionales; SetPosition, MoveForLVStart y ShakeCamera toleran MapManager ausente.
+
+
+## Auditoría general — orden de reactivación del pooling (2026-12-05)
+
+- PoolManager.GetObj activaba una instancia reciclada antes de separarla del bucket PoolObj. Los callbacks OnEnable podían ejecutarse mientras el objeto aún tenía como padre el contenedor oculto del pool.
+- Ahora la instancia se separa primero y se activa después, de modo que OnEnable observa una jerarquía de gameplay neutral y no el bucket de almacenamiento.
+- Se mantienen las claves por prefab, la deduplicación de retornos y la limpieza de objetos destruidos.
