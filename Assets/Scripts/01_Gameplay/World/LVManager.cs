@@ -44,6 +44,7 @@ public class LVManager : MonoBehaviour
     private bool levelStarting;
     private bool levelReady;
     private bool startLvSucceeded;
+    private bool runStartRequested;
 
     public bool InGame =>
         MapManager.Instance != null &&
@@ -1348,6 +1349,7 @@ public class LVManager : MonoBehaviour
         isBigWave = false;
         LastStandNoCd = false;
         LvStartAction = null;
+        runStartRequested = false;
         CurrLVState = LVState.Start;
 
         if (PlayerManager.Instance != null)
@@ -1637,12 +1639,25 @@ public class LVManager : MonoBehaviour
 
     public void StartRunLv()
     {
+        if (runStartRequested || GameIsStart || levelStarting)
+            return;
+
         if (SeedBank.Instance == null || LV.Instance == null)
         {
             Debug.LogError("LVManager: no se puede iniciar la animación de comienzo; falta SeedBank o LV.");
             return;
         }
 
+        if (LV.Instance.CurrLVType != LVType.PvP &&
+            CameraControl.Instance == null)
+        {
+            Debug.LogError("LVManager: CameraControl.Instance es null; se cancela el movimiento de cámara inicial.");
+            return;
+        }
+
+        // The host and clients can receive repeated start clicks/messages.
+        // Only one delayed camera/start transition may be scheduled per level.
+        runStartRequested = true;
         SeedBank.Instance.isCanClick = false;
 
         if (LV.Instance.CurrLVType == LVType.PvP)
@@ -1656,12 +1671,6 @@ public class LVManager : MonoBehaviour
         }
         else
         {
-            if (CameraControl.Instance == null)
-            {
-                Debug.LogError("LVManager: CameraControl.Instance es null; se cancela el movimiento de cámara inicial.");
-                return;
-            }
-
             CameraControl.Instance.MoveBackForLVStart(
                 LVStartCameraBackAction
             );
