@@ -155,6 +155,10 @@ public class MapManager : MonoBehaviour
 			Object.Destroy(map.gameObject);
 		}
 		mapList.Clear();
+		// Portal objects are children of the maps and are destroyed with them.
+		// Clear their registry as well so repeated level resets do not retain
+		// stale Unity object references.
+		portalCs.Clear();
 		List<Obstacle> list2 = new List<Obstacle>(obstacles);
 		for (int m = 0; m < list2.Count; m++)
 		{
