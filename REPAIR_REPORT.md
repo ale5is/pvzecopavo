@@ -842,3 +842,23 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - El contador `SkyManager.OnlineSunId` incrementa un contador monotónico local del gestor y `ResetAll` limpia las instancias, pero no reinicia el contador. No se encontró una ruta de reutilización de IDs durante la vida del gestor.
 - La economía de monedas de tienda usa `Allcoin` y `PlayerManager.Money`: las monedas se agregan a la lista local al aterrizar, se retiran al recoger/desvanecerse y el importe se aplica al terminar la animación de vuelo. `SetMoney` limita el saldo entre 0 y 9.999.999. Este flujo de clic/animación es local y no se identificó un RPC de monedas en el servidor multijugador revisado; no debe confundirse con la economía de soles sincronizada en PvP.
 - No se aplicaron cambios de código en este bloque porque no se pudo demostrar una corrección segura sin inspeccionar el componente `Sun` y las reglas de propiedad/equipo. Auditoría estática únicamente; sin pruebas Unity, Play Mode, red ni compilación.
+
+## Follow-up audit — zombie coin rewards and multiplayer economy replication (2026-12-05)
+
+### Confirmed multiplayer consistency issue
+
+- Traced the authoritative zombie-death notification from `ZombieBase.State`, `DirectDead`, `CleanerDead`, and the server's `SynItem` broadcast into `OnlineNetworkClient` and `ZombieBase.OnlineSynZombie`.
+- The client handles the server's death codes by calling the same `Dead(canDropItem, delay)` cleanup path as the host. That method invokes `LvItemManager.DropCoin` whenever `canDropItem` is true and the level is not I-Zombie.
+- `LvItemManager.DropCoin` has no client/server authority guard for non-PvP levels. Each peer therefore rolls its own random reward and instantiates its own coin locally when processing the same death. PvP is explicitly excluded by an early return, so this finding concerns non-PvP online sessions.
+- `Allcoin.DoFly` and `Allcoin.Fly` award currency by directly incrementing the local `PlayerManager.Instance.Money`. The reviewed online client/server message dispatch contains sun-resource updates and entity synchronization, but no corresponding coin-spawn or money-award message. Consequently, coin visibility and earned-money results are not replicated or server-authoritative through the inspected paths.
+
+### Why no narrow patch was applied
+
+- Simply suppressing `DropCoin` on clients would remove reward visuals and collection opportunities for those clients; allowing it to run causes independent random drops and local-only currency changes.
+- A correct repair needs a defined multiplayer reward model (shared pickup versus per-player reward), a server-originated coin spawn/identity message, and an authenticated server-side collection/award transaction. The current `Allcoin` pickup path has no network identity or player proximity validation, so adding a client-side guard alone would be incomplete.
+- No code behavior was changed in this block. The issue is documented as a confirmed protocol/design gap pending a complete authoritative reward flow.
+
+### Validation boundary
+
+- Confirmed by static source tracing in `ZombieBase.cs`, `LvItemManager.cs`, `Allcoin.cs`, `OnlineNetworkClient.cs`, and `OnlineNetworkServer.cs` on `repair/full-project-audit`.
+- No Unity runtime, multiplayer session, Play Mode, or build test was run. The finding should be validated with a host and at least two clients after the protocol redesign.
