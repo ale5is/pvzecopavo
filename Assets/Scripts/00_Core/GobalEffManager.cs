@@ -127,13 +127,17 @@ public class GobalEffManager : MonoBehaviour
 		{
 			return;
 		}
+		if (EffImages == null)
+			return;
+
 		for (int i = 0; i < EffImages.Count; i++)
 		{
-			EffImages[i].color = new Color(1f, 1f, 1f, 0f);
+			if (EffImages[i] != null)
+				EffImages[i].color = new Color(1f, 1f, 1f, 0f);
 		}
-		for (int j = 0; j < CurrEffects.Count; j++)
+		for (int j = 0; j < CurrEffects.Count && j < EffImages.Count; j++)
 		{
-			if (j <= EffImages.Count - 1)
+			if (EffImages[j] != null)
 			{
 				EffImages[j].sprite = GetEffIcon(CurrEffects[j]);
 				EffImages[j].color = Color.white;
@@ -143,6 +147,9 @@ public class GobalEffManager : MonoBehaviour
 
 	private Sprite GetEffIcon(GobalEffect effect)
 	{
+		if (NormalSprite.Instance == null)
+			return null;
+
 		Sprite result = null;
 		switch (effect)
 		{
