@@ -1086,3 +1086,10 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Revisión estática de ConfirmPanel, StoreGoods y StoreScence.
 - No se ejecutó Unity, Play Mode, pruebas de UI ni compilación.
+
+
+### Hallazgo corregido: crossfades de viento y clima compartían el identificador de coroutine
+
+- AudioManager reutilizaba CrossFadeRoutine para viento y clima, pero la rutina siempre limpiaba WindMixCoroutine al terminar.
+- Si el crossfade del clima terminaba mientras el del viento seguía activo, borraba el identificador del viento. Un cambio posterior ya no podía detener la transición anterior y podía dejar dos crossfades de viento actuando a la vez.
+- CrossFadeRoutine ahora recibe el tipo de transición y limpia exclusivamente WindMixCoroutine o WeatherMixCoroutine según corresponda. Se conserva la posibilidad de ejecutar ambos efectos en paralelo sin perder sus referencias de control.
