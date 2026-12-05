@@ -1070,3 +1070,19 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - AddUser ya no escribe el perfil inicial con File.WriteAllText directamente; solo continúa con la carga del perfil si el guardado administrado tuvo éxito.
 - EditUser ahora valida las referencias necesarias, recorta el nombre nuevo y usa SaveUserProfile. Si la escritura falla, restaura el nombre anterior en memoria y registra el error.
 - Con esto, las rutas de guardado de alta/renombrado de perfil y mapas/niveles personalizados usan el escritor atómico común. El flujo de borrado de perfiles y archivos personalizados permanece separado y se revisa por sus propias reglas.
+
+
+## Auditoría general — confirmaciones y transacciones de UI (2026-12-05)
+
+### Hallazgo corregido: callbacks de confirmación reutilizables
+
+- ConfirmPanel conservaba el delegado Action después de ejecutar Confirm o Cancel.
+- Como el panel usa escala cero para ocultarse y el callback puede representar compras, borrados u otras acciones, conservar el delegado permitía que una invocación repetida del método reutilizara la misma operación.
+- Confirm ahora copia y limpia Action antes de invocarlo, oculta el panel antes de ejecutar el callback y limpia focusOn. Esto también permite que un callback abra una segunda confirmación sin que la primera la oculte al terminar.
+- Cancel limpia Action y restaura el foco previo una sola vez.
+- Se revisó el flujo de compra de StoreGoods: la confirmación es el punto que descuenta dinero, registra el gasto y guarda el perfil. No se alteraron precios ni reglas de desbloqueo.
+
+### Validación
+
+- Revisión estática de ConfirmPanel, StoreGoods y StoreScence.
+- No se ejecutó Unity, Play Mode, pruebas de UI ni compilación.
