@@ -56,7 +56,7 @@ public class BootLoader : MonoBehaviour
             displayedProgress = Mathf.MoveTowards(
                 displayedProgress,
                 targetProgress,
-                progressSpeed * Time.deltaTime
+                progressSpeed * Time.unscaledDeltaTime
             );
 
             SetProgress(displayedProgress);
@@ -69,7 +69,7 @@ public class BootLoader : MonoBehaviour
             displayedProgress = Mathf.MoveTowards(
                 displayedProgress,
                 0.8f,
-                progressSpeed * Time.deltaTime
+                progressSpeed * Time.unscaledDeltaTime
             );
 
             SetProgress(displayedProgress);
@@ -106,7 +106,7 @@ public class BootLoader : MonoBehaviour
             displayedProgress = Mathf.MoveTowards(
                 displayedProgress,
                 targetProgress,
-                progressSpeed * Time.deltaTime
+                progressSpeed * Time.unscaledDeltaTime
             );
 
             SetProgress(displayedProgress);
@@ -119,7 +119,7 @@ public class BootLoader : MonoBehaviour
             displayedProgress = Mathf.MoveTowards(
                 displayedProgress,
                 1f,
-                progressSpeed * Time.deltaTime
+                progressSpeed * Time.unscaledDeltaTime
             );
 
             SetProgress(displayedProgress);
@@ -129,7 +129,7 @@ public class BootLoader : MonoBehaviour
 
         SetProgress(1f);
 
-        yield return new WaitForSeconds(finalDelay);
+        yield return new WaitForSecondsRealtime(finalDelay);
 
         Destroy(gameObject);
     }
