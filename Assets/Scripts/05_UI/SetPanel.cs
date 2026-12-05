@@ -97,6 +97,9 @@ public class SetPanel : MonoBehaviour
 
     private void SetCheck(Image image, bool value)
     {
+        if (image == null || NormalSprite.Instance == null)
+            return;
+
         image.sprite = value
             ? NormalSprite.Instance.CheckBoxYes
             : NormalSprite.Instance.CheckBox;
@@ -225,8 +228,23 @@ public class SetPanel : MonoBehaviour
 
     public void SaveInit(SettingSave save)
     {
-        MusicSlider.value = save.bgmVolume;
-        SoundSlider.value = save.soundVolume;
+        if (save == null)
+            return;
+
+        float bgmVolume = float.IsNaN(save.bgmVolume) || float.IsInfinity(save.bgmVolume)
+            ? 1f
+            : Mathf.Clamp01(save.bgmVolume);
+        float soundVolume = float.IsNaN(save.soundVolume) || float.IsInfinity(save.soundVolume)
+            ? 1f
+            : Mathf.Clamp01(save.soundVolume);
+
+        if (MusicSlider != null)
+            MusicSlider.value = bgmVolume;
+        if (SoundSlider != null)
+            SoundSlider.value = soundVolume;
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.SetVolume(soundVolume, bgmVolume);
 
         isFullScreen = save.isFullScreen;
         is1080P = save.isF1080P;
@@ -234,22 +252,25 @@ public class SetPanel : MonoBehaviour
         FrameType = save.FrameType;
         isDisFrame = save.isDisFrame;
 
-        SkyManager.Instance.isRainFog = save.isRainFog;
-        SeedBank.Instance.CardSelector = save.isCardSelector;
+        if (SkyManager.Instance != null)
+            SkyManager.Instance.isRainFog = save.isRainFog;
+        if (SeedBank.Instance != null)
+            SeedBank.Instance.CardSelector = save.isCardSelector;
 
         SetCheck(FullScreen, isFullScreen);
         SetCheck(VsyncBt, isVsync);
-        SetCheck(RainFogBt, SkyManager.Instance.isRainFog);
+        SetCheck(RainFogBt, SkyManager.Instance != null && SkyManager.Instance.isRainFog);
         SetCheck(FrameDisplayBt, isDisFrame);
-        SetCheck(CardSlectorBt, SeedBank.Instance.CardSelector);
+        SetCheck(CardSlectorBt, SeedBank.Instance != null && SeedBank.Instance.CardSelector);
 
         QualitySettings.vSyncCount = isVsync ? 1 : 0;
         Application.targetFrameRate = SetFrameType(FrameType);
 
-        if (!GameManager.Instance.isAndroid)
+        if (GameManager.Instance != null && !GameManager.Instance.isAndroid)
             ApplyResolution();
 
-        FrameDisObj.SetActive(isDisFrame);
+        if (FrameDisObj != null)
+            FrameDisObj.SetActive(isDisFrame);
     }
 
     private int SetFrameType(int frameType)
@@ -288,10 +309,13 @@ public class SetPanel : MonoBehaviour
                 break;
         }
 
-        FrameText.text =
-            fps == -1
-                ? "Sin límite"
-                : fps.ToString();
+        if (FrameText != null)
+        {
+            FrameText.text =
+                fps == -1
+                    ? "Sin límite"
+                    : fps.ToString();
+        }
 
         return fps;
     }
@@ -675,8 +699,11 @@ public class SetPanel : MonoBehaviour
             isFullScreen
         );
 
-        ResolutionText.text =
-            width + "*" + height;
+        if (ResolutionText != null)
+        {
+            ResolutionText.text =
+                width + "*" + height;
+        }
     }
 
     public void FrameDisplayBtn()
