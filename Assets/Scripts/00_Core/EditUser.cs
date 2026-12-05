@@ -98,9 +98,22 @@ public class EditUser : MonoBehaviour
 			return;
 		}
 
-		selected.DeleteSave();
+		if (!selected.DeleteSave())
+		{
+			if (UIManager.Instance != null &&
+				UIManager.Instance.ConfirmPanel != null)
+			{
+				UIManager.Instance.ConfirmPanel.InitEvent(
+					() => { },
+					"No se pudo eliminar el perfil",
+					"Comprueba los permisos de la carpeta e inténtalo de nuevo.",
+					""
+				);
+			}
+			return;
+		}
+
 		ChooseSave.Instance.SelectedSaveOption = null;
-		ChooseSave.Instance.LoadSavegroup();
 		EditCancel();
 
 		if (ConfirmDelete != null)
