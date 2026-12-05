@@ -1062,3 +1062,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Ambos usan TryWriteSaveFile, que escribe primero un temporal y conserva/restaura backup cuando corresponde.
 - CustomMapPanel.SaveCurrMap y CustomLevelPanel.SaveCurrMap ya no abren StreamWriter/File.WriteAllText directamente; delegan la escritura al servicio administrado y registran el fallo.
 - La verificación es estática. No se han probado migraciones, fallos de disco ni compatibilidad de Unity en ejecución.
+
+
+### Persistencia de perfiles — escritura atómica aplicada
+
+- Se añadió GameManager.SaveUserProfile, que exige que el directorio sea un perfil existente dentro de la carpeta saves y escribe Player.config mediante el mecanismo temporal/backup.
+- AddUser ya no escribe el perfil inicial con File.WriteAllText directamente; solo continúa con la carga del perfil si el guardado administrado tuvo éxito.
+- EditUser ahora valida las referencias necesarias, recorta el nombre nuevo y usa SaveUserProfile. Si la escritura falla, restaura el nombre anterior en memoria y registra el error.
+- Con esto, las rutas de guardado de alta/renombrado de perfil y mapas/niveles personalizados usan el escritor atómico común. El flujo de borrado de perfiles y archivos personalizados permanece separado y se revisa por sus propias reglas.
