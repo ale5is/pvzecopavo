@@ -113,7 +113,9 @@ public class CreatePanel : MonoBehaviour
 
 	private void Update()
 	{
-		if (!InputCompat.GetMouseButtonDown(0))
+		if (!InputCompat.GetMouseButtonDown(0) ||
+			MapManager.Instance == null ||
+			Camera.main == null)
 		{
 			return;
 		}
@@ -677,6 +679,9 @@ public class CreatePanel : MonoBehaviour
 
 	public void AddGridSelection(GridSelector selector)
 	{
+		if (selector == null || selector.grid == null)
+			return;
+
 		if (!gridSelectors.Contains(selector))
 		{
 			gridSelectors.Add(selector);
@@ -696,7 +701,9 @@ public class CreatePanel : MonoBehaviour
 
 	public void SelectorMouseDown(GridSelector selector)
 	{
-		LastSelector = selector;
+		LastSelector = selector != null && selector.grid != null
+			? selector
+			: null;
 	}
 
 	public void SelectorMouseUp()
