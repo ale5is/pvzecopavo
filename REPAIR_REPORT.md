@@ -1124,3 +1124,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Inspección estática de la declaración de sunList y de SkyManager.ResetAll.
 - No se ejecutó compilador, Unity, Play Mode ni build.
+
+
+## Auditoría general — limpieza del registro de portales (2026-12-05)
+
+- MapManager.ResetScence destruía los mapas que contienen los PortalController, pero no vaciaba portalCs.
+- El registro no se consulta actualmente en otras rutas del archivo, por lo que no se observó una mutación de gameplay; sí retenía referencias Unity destruidas durante reinicios repetidos dentro de la misma escena.
+- Ahora portalCs se limpia después de destruir los mapas. Los portales siguen destruyéndose junto con su mapa y no se añade una segunda destrucción.
+- Revisión estática de ResetScence y de todos los usos de portalCs; sin ejecución runtime.
