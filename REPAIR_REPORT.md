@@ -972,3 +972,23 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Static tracing only: `OnlineNetworkServer.HandleClientMessage`, `ProcessGameMessage`, preview dispatch methods, `SelectCard`, `SelectPrepare`, `ChangeMap`, and the server's game-message rate limiter.
 - No Unity runtime, Play Mode, build, or live multiplayer test was run. The preview bounds and ready-state phase policy should be confirmed against representative level layouts and intended lobby behavior before implementing stricter rules.
+
+
+## Follow-up audit — server-only command and world-state channels (2026-12-05)
+
+### Directionality check
+
+- Compared the client receive dispatch (`ProcessWorld`, `ProcessGame`, and `ProcessCommand`) with the server's client-originated `ProcessGameMessage` dispatcher.
+- Client-side command handlers that toggle invincibility, zombie movement, day/night cycling, infinite sun, no-cooldown, vase visibility, weather, time, or achievements are reached only from server-to-client command messages (message family 4). The server does not dispatch client-originated family-4 packets into those handlers; unknown client game-message types are ignored by the server.
+- Likewise, client world handlers for zombie/grave/puddle/lightning/map/portal/grid/booty/vase/drop-card events are fed by server-originated world messages. The inspected client-to-server message type 6 is restricted to dropped-card requests and cannot directly invoke those world-spawn handlers.
+- Game-over, team-list, PvP-mode, spectator-list, flag-meter, and timetable client handlers are also receive-side handlers. The server's client request dispatcher does not accept corresponding client-authored state snapshots as authoritative updates.
+
+### Result
+
+- No client-to-server path was found in these dispatchers that lets a modified client directly invoke the host's command toggles, set authoritative world state through the server's outbound world channel, or submit a client-authored game-over result.
+- This is a static directionality result for the inspected dispatchers, not a claim that every gameplay subsystem has been exhaustively proven authoritative. The previously recorded preview, sun-collection identity, snow ownership, and vase-request gaps remain separate items.
+
+### Validation boundary
+
+- Static comparison of `OnlineNetworkClient.ProcessWorld`, `ProcessGame`, `ProcessCommand`, and `OnlineNetworkServer.ProcessGameMessage` / `SynItem` / outbound message helpers.
+- No Unity runtime, Play Mode, build, or live multiplayer test was run.
