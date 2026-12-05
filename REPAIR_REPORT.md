@@ -1252,3 +1252,13 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - SeedBank.ReplacePlant destruía la planta original antes de comprobar que tenía una cuadrícula y los servicios requeridos para confirmar el reemplazo.
 - Si PlantConfirm rechazaba la instancia temporal, el objeto nuevo podía quedar activo sin registro. Ahora se validan las dependencias y currGrid antes de iniciar; si PlantConfirm devuelve false, se destruye la instancia temporal.
 - Se mantiene el comportamiento de coste cero y el mismo SPcode de reemplazo.
+
+
+## Auditoría general — cámara y transiciones entre mapas (2026-12-05)
+
+### Hallazgo corregido: handles de coroutines quedaban obsoletos al interrumpir movimiento
+
+- CameraControl.SetPosition, MoveForLVStart, MoveBackForLVStart y MoveTo detenían coroutines, pero no siempre limpiaban sus referencias. GoOtherYard podía creer que la cámara seguía moviéndose y rechazar cambios de mapa; ShakeCamera podía quedar bloqueada por un handle de shake ya detenido.
+- Se añadió StopCameraMotion para detener y limpiar ambas referencias y reiniciar la velocidad acumulada de SmoothDamp antes de iniciar un nuevo movimiento o fijar posición.
+- DoMove ahora limpia MoveCoroutine antes de invocar el callback, para que una acción que inicie otro movimiento no pierda el handle nuevo al volver de la callback.
+- GoOtherYard valida mapa/lista/índice/entrada y trata Timetable, GobalEffManager y SkyManager como servicios opcionales; SetPosition, MoveForLVStart y ShakeCamera toleran MapManager ausente.
