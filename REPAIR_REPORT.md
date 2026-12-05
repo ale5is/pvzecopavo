@@ -1346,3 +1346,6 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - CrazyDave.StoreOpneInit ahora reinicia IsSpeak al abrir la tienda. Antes, si la animación anterior no emitía SpeakOver antes de cerrar la tienda, el personaje podía quedar bloqueado sin volver a hablar al reabrirla.
 - Los métodos de diálogo toleran Animator o AudioConf ausentes y centralizan la reproducción de clips. La ausencia de configuración ya no deja IsSpeak activado sin una animación que pueda terminar.
+
+
+- BootLoader actualiza ahora el progreso con Time.unscaledDeltaTime y usa WaitForSecondsRealtime para el cierre. La pantalla de carga ya no depende de que el tiempo de juego esté avanzando.
