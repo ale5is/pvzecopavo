@@ -903,3 +903,23 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Static tracing completed in `Sun.cs`, `SkyManager.cs`, `PlayerManager.cs`, and `OnlineNetworkServer.cs`.
 - No live multiplayer or Unity runtime test was run. The exact PvP interaction policy remains unverified.
+
+## Follow-up audit — authoritative sun balance updates and placement costs (2026-12-05)
+
+### Controls confirmed
+
+- Reviewed `PlayerManager.SunNum`, `MoonNum`, `SunNumTeam`, and `MoonNumTeam`: their setters return without changing balances when `GameManager.Instance.isClient` is true. Client-side gameplay code therefore cannot directly assign or deduct the authoritative sun pools through these properties.
+- Reviewed the outbound resource path: only the server-side setters broadcast `SunNumBag` through `OnlineNetworkServer.UpdateSunNum` (game message type 3). The client handles that server-originated message with `PlayerManager.ClientUpdateSunNum` and updates the local mirror/UI.
+- Reviewed plant and zombie placement: the server validates selected card ownership/cooldown, resolves the target grid, calls `CheckPlant` / `CheckZombie`, and commits through `PlantConfirm` / `ZombieConfirm`. Resource deduction then flows through `PlayerManager.AddSunNum` on the host. Client-side mirror writes are blocked by the client guard and are replaced by the server's `SunNumBag` broadcast.
+- In PvP, the host selects the resource pool using the authenticated placement player's name, mapped to red/blue team membership; the client-supplied player name is overwritten with `player.Name` in the server placement path.
+
+### Remaining gaps and scope
+
+- This confirms the reviewed balance-update and card-placement paths are host-authoritative; it does not prove every resource-affecting action elsewhere in the project follows the same model.
+- The previously documented sun-collection request still lacks the authenticated requester identity at the `OnlineCollectSun` boundary. This block does not change that unresolved PvP policy question.
+- No code change was needed for the confirmed balance setters and placement transaction path.
+
+### Validation boundary
+
+- Static source tracing in `PlayerManager.cs`, `SeedBank.cs`, `OnlineNetworkServer.cs`, and `OnlineNetworkClient.cs`.
+- No Unity runtime, Play Mode, live multiplayer session, or build was run.
