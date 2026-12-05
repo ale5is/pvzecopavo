@@ -20,9 +20,13 @@ public class GobalEffManager : MonoBehaviour
 
 	private void Start()
 	{
+		if (EffImages == null)
+			return;
+
 		for (int i = 0; i < EffImages.Count; i++)
 		{
-			EffImages[i].color = new Color(1f, 1f, 1f, 0f);
+			if (EffImages[i] != null)
+				EffImages[i].color = new Color(1f, 1f, 1f, 0f);
 		}
 	}
 
@@ -53,11 +57,13 @@ public class GobalEffManager : MonoBehaviour
 
 	private void ResetSpeedRate(GobalEffect effect)
 	{
-		if (effect == GobalEffect.RainCool)
+		if (effect == GobalEffect.RainCool &&
+			PlantManager.Instance != null)
 		{
 			PlantManager.Instance.ResetAllSpeedRate();
 		}
-		if (effect == GobalEffect.ZombieHotRestless)
+		if (effect == GobalEffect.ZombieHotRestless &&
+			ZombieManager.Instance != null)
 		{
 			ZombieManager.Instance.ResetAllSpeedRate();
 		}
@@ -65,6 +71,13 @@ public class GobalEffManager : MonoBehaviour
 
 	public void RefreshEffect()
 	{
+		if (SkyManager.Instance == null ||
+			CameraControl.Instance == null ||
+			MapManager.Instance == null)
+		{
+			return;
+		}
+
 		RefreshGet = false;
 		int rainScale = SkyManager.Instance.RainScale;
 		int snowScale = SkyManager.Instance.SnowScale;
