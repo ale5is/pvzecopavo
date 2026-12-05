@@ -107,6 +107,7 @@ public class CustomLevelPanel : MonoBehaviour
 	{
 		BtnSound();
 		LvMapTypes.Clear();
+		LvCustomMaps.Clear();
 		if (currMapSeries == MapSeries.Yard)
 		{
 			LvMapTypes.Add(MapType.FrontSwamp);
