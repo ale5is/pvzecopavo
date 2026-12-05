@@ -1573,9 +1573,6 @@ public class SkyManager : MonoBehaviour
 
     public void ResetAll()
     {
-        if (sunList == null)
-            sunList = new List<Sun>();
-
         List<Sun> sunsToDestroy = new List<Sun>(sunList);
         sunList.Clear();
         for (int i = 0; i < sunsToDestroy.Count; i++)
