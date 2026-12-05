@@ -1269,3 +1269,10 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - PoolManager.GetObj activaba una instancia reciclada antes de separarla del bucket PoolObj. Los callbacks OnEnable podían ejecutarse mientras el objeto aún tenía como padre el contenedor oculto del pool.
 - Ahora la instancia se separa primero y se activa después, de modo que OnEnable observa una jerarquía de gameplay neutral y no el bucket de almacenamiento.
 - Se mantienen las claves por prefab, la deduplicación de retornos y la limpieza de objetos destruidos.
+
+
+### PoolManager — retorno reentrante
+
+- PushObj registraba el objeto en la lista del pool antes de ejecutar SetActive(false). OnDisable podía disparar código que solicitara otro objeto del mismo prefab y recuperar esa instancia antes de que el retorno terminara de reparentarla.
+- Ahora elimina entradas destruidas, rechaza retornos duplicados, crea/resuelve el bucket, desactiva y reparenta el objeto, y solo entonces lo agrega al registro.
+- Esto evita que GetObj observe una instancia a medio devolver durante callbacks de desactivación.
