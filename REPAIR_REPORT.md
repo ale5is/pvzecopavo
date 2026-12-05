@@ -992,3 +992,9 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Static comparison of `OnlineNetworkClient.ProcessWorld`, `ProcessGame`, `ProcessCommand`, and `OnlineNetworkServer.ProcessGameMessage` / `SynItem` / outbound message helpers.
 - No Unity runtime, Play Mode, build, or live multiplayer test was run.
+
+
+### Lobby ready-state phase enforcement — 2026-12-05
+- Closed the remaining ready-state phase gap: client-originated `SelectPrepare` messages are now ignored if the level manager is unavailable or the authoritative match has already entered `InGame`.
+- The server continues to overwrite the payload's player name with the authenticated connection identity before updating the lobby UI. This prevents delayed/forged ready toggles from changing lobby state during an active match.
+- Static source review only. No Unity compilation, Play Mode, lobby transition test, or multiplayer session was run.
