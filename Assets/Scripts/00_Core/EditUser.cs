@@ -48,7 +48,6 @@ public class EditUser : MonoBehaviour
 			}
 		}
 
-		ChooseSave.Instance.LoadSavegroup();
 		EditCancel();
 	}
 
