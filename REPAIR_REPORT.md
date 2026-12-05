@@ -1053,3 +1053,12 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Revisión estática de CustomLevelPanel, CustomMapPanel, CustomYard, CreatePanel y AudioManager.
 - No se ejecutó Unity, Play Mode, pruebas ni compilación.
+
+
+### Persistencia personalizada — escritura atómica aplicada
+
+- Se centralizó el guardado de CustomMapSave y CustomLevelSave en GameManager.
+- Los métodos nuevos verifican que el destino sea un archivo .config hijo directo de la carpeta administrada correspondiente (custom/maps o custom/levels); no aceptan rutas arbitrarias desde el objeto serializado.
+- Ambos usan TryWriteSaveFile, que escribe primero un temporal y conserva/restaura backup cuando corresponde.
+- CustomMapPanel.SaveCurrMap y CustomLevelPanel.SaveCurrMap ya no abren StreamWriter/File.WriteAllText directamente; delegan la escritura al servicio administrado y registran el fallo.
+- La verificación es estática. No se han probado migraciones, fallos de disco ni compatibilidad de Unity en ejecución.
