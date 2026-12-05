@@ -73,8 +73,8 @@ public class PoolManager
 		}
 
 		pooledObjects.RemoveAll(item => item == null);
-		if (!pooledObjects.Contains(obj))
-			pooledObjects.Add(obj);
+		if (pooledObjects.Contains(obj))
+			return;
 
 		Transform bucket = poolObj.transform.Find(prefab.name);
 		if (bucket == null)
@@ -84,8 +84,12 @@ public class PoolManager
 			bucket.SetParent(poolObj.transform, false);
 		}
 
+		// Keep the object out of the pool registry while OnDisable runs.
+		// This prevents a re-entrant GetObj call from retrieving an instance
+		// that PushObj has not finished deactivating and reparenting.
 		obj.SetActive(false);
 		obj.transform.SetParent(bucket, false);
+		pooledObjects.Add(obj);
 	}
 
 	public void ClearPool()
