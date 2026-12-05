@@ -8,30 +8,24 @@ public class EFAudio : MonoBehaviour
 
 	public string PlayClipName;
 
-	public void Init(AudioClip clip, float Volume)
+	public bool Init(AudioClip clip, float Volume)
 	{
 		isClosed = false;
 		PlayClipName = string.Empty;
 		audioSource = GetComponent<AudioSource>();
 
-		if (audioSource == null)
+		if (audioSource == null || clip == null)
 		{
-			Debug.LogError("[EFAudio] The effect-audio prefab has no AudioSource; destroying the invalid instance.");
+			Debug.LogError("[EFAudio] Cannot initialize an effect instance without an AudioSource and clip.");
 			isClosed = true;
 			Destroy(base.gameObject);
-			return;
-		}
-
-		if (clip == null)
-		{
-			Debug.LogWarning("[EFAudio] Cannot play a null clip.");
-			Close();
-			return;
+			return false;
 		}
 
 		audioSource.volume = Volume;
 		PlayClipName = clip.name;
 		audioSource.PlayOneShot(clip);
+		return true;
 	}
 
 	public void Close()
