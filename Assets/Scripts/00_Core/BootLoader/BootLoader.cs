@@ -34,7 +34,14 @@ public class BootLoader : MonoBehaviour
             SceneManager.LoadSceneAsync(firstScene);
 
         if (operation == null)
+        {
+            Debug.LogError(
+                "[BootLoader] Could not load the first scene: " + firstScene
+            );
+            SetProgress(1f);
+            Destroy(gameObject);
             yield break;
+        }
 
         operation.allowSceneActivation = true;
 
