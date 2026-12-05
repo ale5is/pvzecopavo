@@ -1174,3 +1174,14 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Una segunda pulsación antes de completar la transición podía dejar varias WaitTimeDo activas; cada una podía terminar llamando LVStartCameraBackAction y mostrar/reanudar el inicio más de una vez.
 - LVManager ahora conserva runStartRequested por nivel, rechaza solicitudes repetidas o cuando el nivel ya está iniciando/en combate y lo reinicia en ResetLv. También valida CameraControl antes de marcar la transición como solicitada en niveles no PvP.
 - No se modificó el protocolo ni la secuencia de preparación de cartas.
+
+
+## Auditoría general — eliminación de perfiles (2026-12-05)
+
+### Hallazgo corregido: se podía borrar el perfil que seguía cargado en memoria
+
+- EditUser.DeleteConfirm eliminaba el directorio seleccionado sin comprobar si era el perfil activo de GameManager.
+- LocalPlayerSave y lastSavePath seguían apuntando al perfil eliminado. Un guardado posterior podía volver a crear su directorio y Player.config, haciendo que el borrado pareciera no funcionar.
+- GameManager ahora permite comparar la ruta seleccionada con el perfil activo usando rutas normalizadas y comparación adecuada al sistema operativo.
+- EditUser bloquea el borrado del perfil activo y explica que primero debe cambiarse a otro perfil. Los demás perfiles siguen pudiendo eliminarse tras la confirmación.
+- También se eliminó una recarga duplicada de la lista de perfiles después de renombrar o borrar.
