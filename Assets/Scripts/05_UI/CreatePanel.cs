@@ -869,14 +869,12 @@ public class CreatePanel : MonoBehaviour
 			PlantBase newPlant = PlantManager.Instance.GetNewPlant(type);
 			if (newPlant != null)
 			{
-				if (SeedBank.Instance.CheckPlant(newPlant, grid, -2, null))
-				{
+				bool placed =
+					SeedBank.Instance.CheckPlant(newPlant, grid, -2, null) &&
 					SeedBank.Instance.PlantConfirm(newPlant, grid, -2, 3, null);
-				}
-				else
-				{
+
+				if (!placed && newPlant != null)
 					Object.Destroy(newPlant.gameObject);
-				}
 			}
 		}
 	}
