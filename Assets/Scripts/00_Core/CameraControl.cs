@@ -105,18 +105,23 @@ public class CameraControl : MonoBehaviour
 			StopCoroutine(MoveCoroutine);
 		}
 		base.transform.position = new Vector3(pos.x, pos.y, -10f);
-		CurrMap = MapManager.Instance.GetCurrMap(base.transform.position);
+		CurrMap = MapManager.Instance != null
+			? MapManager.Instance.GetCurrMap(base.transform.position)
+			: null;
 	}
 
 	public void MoveForLVStart(UnityAction action)
 	{
 		Vector3 position = new Vector3(-3.5f, 0f, -10f);
-		if (MapManager.Instance.GetCurrMap(base.transform.position) != null)
+		if (MapManager.Instance != null &&
+			MapManager.Instance.GetCurrMap(base.transform.position) != null)
 		{
 			position = new Vector3(position.x, base.transform.position.y, -10f);
 		}
 		base.transform.position = position;
-		CurrMap = MapManager.Instance.GetCurrMap(base.transform.position);
+		CurrMap = MapManager.Instance != null
+			? MapManager.Instance.GetCurrMap(base.transform.position)
+			: null;
 		if (MoveCoroutine != null)
 		{
 			StopCoroutine(MoveCoroutine);
@@ -173,32 +178,45 @@ public class CameraControl : MonoBehaviour
 
 	public bool GoOtherYard(int mapId)
 	{
-		if (mapId < 0 || MapManager.Instance.mapList.Count <= mapId)
+		if (MapManager.Instance == null ||
+			MapManager.Instance.mapList == null ||
+			mapId < 0 ||
+			mapId >= MapManager.Instance.mapList.Count ||
+			MapManager.Instance.mapList[mapId] == null ||
+			MoveCoroutine != null)
 		{
 			return false;
 		}
-		if (MoveCoroutine != null)
-		{
-			return false;
-		}
-		base.transform.position = new Vector3(base.transform.position.x, MapManager.Instance.mapList[mapId].transform.position.y, -10f);
+
+		base.transform.position = new Vector3(
+			base.transform.position.x,
+			MapManager.Instance.mapList[mapId].transform.position.y,
+			-10f
+		);
 		CurrMap = MapManager.Instance.GetCurrMap(base.transform.position);
-		Timetable.Instance.UpdateTempt(CurrMap);
-		GobalEffManager.Instance.RefreshEffect();
-		SkyManager.Instance.clickedSunNum = 0;
+
+		if (Timetable.Instance != null)
+			Timetable.Instance.UpdateTempt(CurrMap);
+		if (GobalEffManager.Instance != null)
+			GobalEffManager.Instance.RefreshEffect();
+		if (SkyManager.Instance != null)
+			SkyManager.Instance.clickedSunNum = 0;
+
 		if (ShakeCoroutine != null)
 		{
 			StopCoroutine(ShakeCoroutine);
+			ShakeCoroutine = null;
 		}
 		return true;
 	}
 
 	public void ShakeCamera(Vector3 pos)
 	{
-		if (!(MapManager.Instance.GetCurrMap(pos) != CurrMap) && ShakeCoroutine == null)
-		{
+		if (MapManager.Instance == null || ShakeCoroutine != null)
+			return;
+
+		if (MapManager.Instance.GetCurrMap(pos) == CurrMap)
 			ShakeCoroutine = StartCoroutine(Shake());
-		}
 	}
 
 	private IEnumerator Shake()
