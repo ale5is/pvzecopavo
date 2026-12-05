@@ -2358,7 +2358,17 @@ public class SeedBank : MonoBehaviour
         PlantBase plant,
         PlantType type)
     {
-        if (plant == null || PlantManager.Instance == null) return;
+        if (plant == null ||
+            plant.currGrid == null ||
+            PlantManager.Instance == null ||
+            PlayerManager.Instance == null ||
+            LV.Instance == null ||
+            GameManager.Instance == null ||
+            MapManager.Instance == null)
+        {
+            return;
+        }
+
         PlantBase newPlant =
             PlantManager.Instance.GetNewPlant(type);
 
@@ -2371,13 +2381,17 @@ public class SeedBank : MonoBehaviour
 
         plant.Dead();
 
-        PlantConfirm(
+        if (!PlantConfirm(
             newPlant,
             currGrid,
             -2,
             3,
             newPlant.PlacePlayer
-        );
+        ))
+        {
+            if (newPlant != null)
+                Object.Destroy(newPlant.gameObject);
+        }
     }
 
     private bool CanUseFirstAidNut(PlantType type)
