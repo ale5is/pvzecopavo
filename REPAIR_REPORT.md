@@ -1109,3 +1109,18 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Revisión estática de SetPanel.SaveInit, SetFrameType, ApplyResolution y GameManager.LoadSetting.
 - No se ejecutó Unity, Play Mode, pruebas ni compilación.
+
+
+## Auditoría general — reinicio del registro de soles (2026-12-05)
+
+### Hallazgo corregido: reasignación ilegal de un campo readonly
+
+- SkyManager declara sunList como readonly, pero ResetAll intentaba asignarle una nueva List<Sun> cuando era null.
+- Esa asignación no es válida fuera del inicializador/constructor y constituye un error de compilación de C#.
+- Se eliminó la reasignación imposible. La lista se inicializa una sola vez en su declaración y ResetAll conserva su limpieza de elementos activos.
+- No se cambió el contador onlineSunId: sigue siendo monotónico para evitar reutilizar IDs de soles durante una sesión.
+
+### Validación
+
+- Inspección estática de la declaración de sunList y de SkyManager.ResetAll.
+- No se ejecutó compilador, Unity, Play Mode ni build.
