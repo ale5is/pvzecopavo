@@ -1319,3 +1319,9 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - La primera protección de EFAudio descartaba el objeto sin AudioSource, pero AudioManager podía continuar registrando esa instancia y mantener incrementado el contador por nombre de clip.
 - EFAudio.Init ahora devuelve bool. AudioManager solo registra/adjunta la instancia si la inicialización tuvo éxito; si falla, revierte el contador del clip y devuelve null.
 - Así un prefab inválido no deja una referencia destruida en CurrEFAudios ni bloquea permanentemente el límite de cinco reproducciones simultáneas.
+
+
+## Auditoría general — selección de cartas y efectos de interfaz (2026-12-05)
+
+- UIPlantCardNC ahora comprueba que la lista de estados especiales del nivel exista antes de consultar FreeDay al restaurar el coste mostrado. Esto evita una excepción si se carga una definición de nivel antigua/incompleta sin esa lista.
+- Revisión estática de PlantCard, UIPlantCardNC, UIPlantCardAnimation y SeedBank: los caminos principales de creación/limpieza de animaciones están asociados a ClearCardSlot y a la desactivación de objetos; no se alteraron sus reglas de selección/cooldown.
