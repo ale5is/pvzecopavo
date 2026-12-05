@@ -53,8 +53,12 @@ public class CrazyDave : MonoBehaviour
 		{
 			return;
 		}
-		if (animator == null)
+		if (animator == null ||
+			GameManager.Instance == null ||
+			GameManager.Instance.AudioConf == null)
+		{
 			return;
+		}
 
 		IsSpeak = true;
 		animator.SetInteger("Change", Random.Range(1, 3));
@@ -85,7 +89,10 @@ public class CrazyDave : MonoBehaviour
 
 	public void StoreShortTalk()
 	{
-		if (!IsSpeak && animator != null)
+		if (!IsSpeak &&
+			animator != null &&
+			GameManager.Instance != null &&
+			GameManager.Instance.AudioConf != null)
 		{
 			IsSpeak = true;
 			animator.SetInteger("Change", Random.Range(1, 3));
