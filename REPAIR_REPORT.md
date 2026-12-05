@@ -1238,3 +1238,10 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - CreatePanel.PlacePlant comprobaba CheckPlant, pero ignoraba el booleano devuelto por PlantConfirm.
 - Si las dependencias del nivel desaparecían entre ambas comprobaciones, PlantConfirm podía rechazar la instancia temporal y esta quedaba activa sin registrarse en el grid ni en PlantManager.
 - El editor ahora exige que ambas operaciones tengan éxito y destruye la instancia temporal si la confirmación falla. El flujo usa SPcode 3, por lo que no interviene el reemplazo de Imitater que gestiona su propia instancia.
+
+
+### Editor de mapas — no cerrar después de un guardado fallido
+
+- CustomMapPanel.SaveCurrMap ahora devuelve un resultado explícito: false si faltan datos/servicios o falla la escritura administrada; true solo cuando el archivo se guardó.
+- CreatePanel.CustomSaveClose comprueba ese resultado y mantiene abierto el editor si el guardado falla. Antes, el método solo registraba el error y el editor cerraba la partida de edición de todos modos, con riesgo de perder los cambios de mapa.
+- Se añadieron comprobaciones de estado del editor y de referencias opcionales de nombre/descripción antes de cerrar.
