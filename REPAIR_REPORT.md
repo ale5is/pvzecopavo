@@ -1093,3 +1093,19 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - AudioManager reutilizaba CrossFadeRoutine para viento y clima, pero la rutina siempre limpiaba WindMixCoroutine al terminar.
 - Si el crossfade del clima terminaba mientras el del viento seguía activo, borraba el identificador del viento. Un cambio posterior ya no podía detener la transición anterior y podía dejar dos crossfades de viento actuando a la vez.
 - CrossFadeRoutine ahora recibe el tipo de transición y limpia exclusivamente WindMixCoroutine o WeatherMixCoroutine según corresponda. Se conserva la posibilidad de ejecutar ambos efectos en paralelo sin perder sus referencias de control.
+
+
+## Auditoría general — restauración de ajustes gráficos y de audio (2026-12-05)
+
+### Hallazgo corregido: valores persistidos se aplicaban sin normalización ni tolerancia a referencias ausentes
+
+- SetPanel.SaveInit asignaba directamente los volúmenes serializados y asumía que los sliders, SkyManager, SeedBank, indicadores y objetos de UI estaban disponibles.
+- Un archivo de ajustes con NaN/Infinity o referencias incompletas podía dejar valores de audio inválidos o abortar la restauración a mitad del proceso.
+- Los volúmenes ahora se validan como números finitos, se limitan al intervalo 0..1 y se aplican explícitamente a AudioManager. Los accesos a sliders, managers y FrameDisObj se protegen con comprobaciones de null.
+- SetCheck tolera imágenes o NormalSprite ausentes; SetFrameType y ApplyResolution ya no fallan si faltan sus textos informativos.
+- No se alteró el formato SettingSave ni el significado de las opciones guardadas.
+
+### Validación
+
+- Revisión estática de SetPanel.SaveInit, SetFrameType, ApplyResolution y GameManager.LoadSetting.
+- No se ejecutó Unity, Play Mode, pruebas ni compilación.
