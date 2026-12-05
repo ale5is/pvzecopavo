@@ -923,3 +923,28 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Static source tracing in `PlayerManager.cs`, `SeedBank.cs`, `OnlineNetworkServer.cs`, and `OnlineNetworkClient.cs`.
 - No Unity runtime, Play Mode, live multiplayer session, or build was run.
+
+## Follow-up audit — shovel snow clearing in PvP (2026-12-05)
+
+### Finding
+
+- The authenticated server tool handler overwrites `ToolApply.User` with `player.Name`, applies the PvP coordinate transform, resolves the authoritative grid, and then calls `Shovel.ClearPlant(grid, apply.GridPos, player.Name)`. The client cannot choose the applicant identity for this path.
+- In `Shovel.ClearPlant`, the snow branch runs before the PvP team/ownership checks: when `grid.snow` exists and `SnowLvl > 0`, it calls `DirctClear(2, synClient: false)` and returns immediately. The later PvP logic that mirrors the grid for the applicant and rejects plants owned by the opposing team is therefore bypassed for snow.
+- Result: the host currently accepts a shovel request to clear snow on the resolved grid without applying the same PvP ownership/team gate used for plants. This is a server-side rule inconsistency, not a client-only visual effect.
+
+### Why no automatic patch was applied
+
+- Snow has no `PlacePlayer` ownership field in this path, so the plant ownership check cannot simply be reused.
+- The source reviewed does not establish whether PvP intentionally allows either side to clear snow globally, or whether snow belongs to a side based on board coordinates/team orientation. Adding a guessed coordinate boundary could break intended maps or game modes.
+- A safe correction needs the authoritative PvP board-side rule (or explicit confirmation that snow clearing is team-restricted) and should validate that rule before calling `DirctClear`.
+
+### Other tool checks
+
+- `ApplyTool` rejects unsupported tool types, non-finite coordinates, invalid shovel variants, non-positive glove entity IDs, and applies a per-connection rate limit.
+- It replaces the request identity with the authenticated `PlayerInfo.Name` and transforms coordinates before resolving the grid.
+- Glove requests resolve the entity by server-side ID. Plant moves check PvP ownership and rerun `SeedBank.CheckPlant`; zombie moves reject dead entities, check PvP ownership, and rerun `SeedBank.CheckZombie` before teleporting.
+
+### Validation boundary
+
+- Static source tracing only: `OnlineNetworkServer.ApplyTool`, `Shovel.ClearPlant`, `Glove.SynClient`, and `PvPSelector.IsSameTeam`.
+- No Unity runtime, Play Mode, multiplayer session, or build was run.
