@@ -14,9 +14,17 @@ public class EFAudio : MonoBehaviour
 		PlayClipName = string.Empty;
 		audioSource = GetComponent<AudioSource>();
 
-		if (audioSource == null || clip == null)
+		if (audioSource == null)
 		{
-			Debug.LogWarning("[EFAudio] Cannot play a null clip or missing AudioSource.");
+			Debug.LogError("[EFAudio] The effect-audio prefab has no AudioSource; destroying the invalid instance.");
+			isClosed = true;
+			Destroy(base.gameObject);
+			return;
+		}
+
+		if (clip == null)
+		{
+			Debug.LogWarning("[EFAudio] Cannot play a null clip.");
 			Close();
 			return;
 		}
