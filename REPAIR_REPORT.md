@@ -948,3 +948,27 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Static source tracing only: `OnlineNetworkServer.ApplyTool`, `Shovel.ClearPlant`, `Glove.SynClient`, and `PvPSelector.IsSameTeam`.
 - No Unity runtime, Play Mode, multiplayer session, or build was run.
+
+
+## Follow-up audit — client-originated previews and lobby state (2026-12-05)
+
+### Preview messages (game message types 7, 9, and 11)
+
+- Traced the server dispatch for plant, shovel, and zombie previews. The server correctly replaces the supplied player name with the authenticated connection's `player.Name` before broadcasting the preview, so a client cannot draw a preview under another player's identity.
+- These preview messages are cosmetic and do not directly instantiate or move gameplay entities. Actual plant/zombie placement and shovel/glove actions use separate server handlers with their own authoritative checks.
+- The preview handlers currently deserialize and forward the supplied positions without checking that coordinates are finite or within the active board bounds. The general gameplay-message budget limits each connection to 90 messages per second, but there is no preview-specific budget.
+- A modified client can therefore submit malformed or extreme preview coordinates and make other clients process/display an invalid preview. This is a presentation/integrity issue, not evidence that the sender can place an entity or mutate the board through the preview packet.
+- A safe follow-up is to validate preview coordinates against the active map's actual world bounds and apply a small per-connection preview budget. No arbitrary coordinate limits were added because map dimensions and valid preview regions vary by level.
+
+### Lobby and player-state dispatch
+
+- Rechecked the remaining client game-message dispatch types. Team changes (type 12) are rejected once `LVManager.InGame` is true; spectator exit is also rejected during an active match, while joining spectator mode remains permitted. Spectators are blocked from all other PvP game message types during that phase.
+- Card selection (type 4) is lobby-only and rejects negative local slot IDs. Team and spectator names are taken from the authenticated connection rather than trusted from payload identity fields.
+- The ready-state message (type 5) is bound to the authenticated player, but its handler does not independently reject changes after the level enters gameplay. The inspected path updates the battle-player ready state; it does not itself grant gameplay authority or alter the active level. Treat this as a lobby-state consistency gap to verify against intended UI behavior, not as a demonstrated gameplay bypass.
+- Map-position messages (type 3) are similarly bound to the authenticated player name and are used to update the player's map sprite; this path does not use the supplied position to resolve a gameplay grid or place an entity.
+- Client-controlled slot-machine outcomes (type 14) remain explicitly rejected pending an authoritative per-player transaction design.
+
+### Validation boundary
+
+- Static tracing only: `OnlineNetworkServer.HandleClientMessage`, `ProcessGameMessage`, preview dispatch methods, `SelectCard`, `SelectPrepare`, `ChangeMap`, and the server's game-message rate limiter.
+- No Unity runtime, Play Mode, build, or live multiplayer test was run. The preview bounds and ready-state phase policy should be confirmed against representative level layouts and intended lobby behavior before implementing stricter rules.
