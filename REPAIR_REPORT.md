@@ -1332,3 +1332,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - UIPlantCardNC.IsChoosed ignoraba cualquier cambio cuando isUnLock era false. Si una carta seleccionada pasaba a estar bloqueada al cambiar de perfil, ResetThis no podía limpiar su estado interno y la imagen podía conservar el sombreado de selección.
 - Ahora el setter siempre normaliza el estado: una carta bloqueada nunca queda seleccionada y su color vuelve al estado neutro. Al desbloquearla se restaura el sprite y el color coherente con su selección actual.
 - No se modifican los desbloqueos guardados ni la selección de cartas durante la partida.
+
+
+### Inicio — errores de inicialización no deben dejar el loader esperando indefinidamente
+
+- InitializeStartup ejecutaba FirstLoadLvSeries y LoadStatsAndAchievements sin capturar excepciones. Si una referencia de escena/serie o un modelo de estadísticas fallaba, la coroutine podía terminar antes de establecer IsStartupReady y BootLoader quedaba esperando para siempre.
+- Ambas etapas ahora registran el error y permiten que la secuencia alcance IsStartupReady; si falla la carga de estadísticas, se crea un modelo vacío para mantener el estado consistente.
+- BootLoader también espera hasta diez segundos por GameManager después de cargar la escena. Si no aparece, informa el error y deja de persistir en pantalla.
+- No se ocultan errores: quedan registrados. La disponibilidad de series/estadísticas puede quedar limitada si falla su inicialización, pero la pantalla de carga no queda bloqueada sin diagnóstico.
