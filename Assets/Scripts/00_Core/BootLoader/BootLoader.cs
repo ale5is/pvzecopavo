@@ -77,8 +77,20 @@ public class BootLoader : MonoBehaviour
             yield return null;
         }
 
+        float managerWait = 0f;
         while (GameManager.Instance == null)
         {
+            managerWait += Time.unscaledDeltaTime;
+            if (managerWait >= 10f)
+            {
+                Debug.LogError(
+                    "[BootLoader] GameManager did not initialize in the loaded scene."
+                );
+                SetProgress(1f);
+                Destroy(gameObject);
+                yield break;
+            }
+
             yield return null;
         }
 
