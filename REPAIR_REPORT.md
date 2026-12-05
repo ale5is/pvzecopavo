@@ -1312,3 +1312,10 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - EFAudio ahora valida AudioSource/AudioClip, establece el volumen antes de PlayOneShot y hace Close idempotente. Si el prefab no contiene AudioSource, destruye esa instancia inválida en lugar de devolverla repetidamente al pool.
 - GobalEffManager tolera listas/elementos de imagen ausentes, comprueba sus managers antes de recalcular efectos y no accede a NormalSprite cuando todavía no existe.
 - AcvmentManager ahora rechaza valores de enum fuera del rango real antes de ampliar la lista de logros, evitando asignaciones desproporcionadas por un identificador inválido.
+
+
+### Audio de efectos — liberación del límite si el prefab no puede inicializarse
+
+- La primera protección de EFAudio descartaba el objeto sin AudioSource, pero AudioManager podía continuar registrando esa instancia y mantener incrementado el contador por nombre de clip.
+- EFAudio.Init ahora devuelve bool. AudioManager solo registra/adjunta la instancia si la inicialización tuvo éxito; si falla, revierte el contador del clip y devuelve null.
+- Así un prefab inválido no deja una referencia destruida en CurrEFAudios ni bloquea permanentemente el límite de cinco reproducciones simultáneas.
