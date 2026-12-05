@@ -1185,3 +1185,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - GameManager ahora permite comparar la ruta seleccionada con el perfil activo usando rutas normalizadas y comparación adecuada al sistema operativo.
 - EditUser bloquea el borrado del perfil activo y explica que primero debe cambiarse a otro perfil. Los demás perfiles siguen pudiendo eliminarse tras la confirmación.
 - También se eliminó una recarga duplicada de la lista de perfiles después de renombrar o borrar.
+
+
+### Perfiles — errores de filesystem controlados
+
+- ChooseSave.LoadSavegroup ahora captura fallos al crear/acceder/enumerar la carpeta saves. Un permiso denegado o error del filesystem ya no escapa sin manejarse desde la UI.
+- Los perfiles ilegibles siguen omitiéndose, pero ahora generan un aviso con el nombre del directorio y el error concreto.
+- SaveOption.DeleteSave ahora devuelve éxito/fracaso y captura errores de borrado. EditUser solo refresca la lista cuando la eliminación se completó; si falla, conserva la selección y muestra un aviso.
+- No se cambió la estructura de directorios ni el formato de Player.config.
