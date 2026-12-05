@@ -130,8 +130,9 @@ public class AcvmentManager : MonoBehaviour
             return;
 
         int index = (int)achiv;
+        int achievementCount = Enum.GetValues(typeof(Acvname)).Length;
 
-        if (index < 0)
+        if (index < 0 || index >= achievementCount)
             return;
 
         while (save.Count <= index)
