@@ -103,6 +103,19 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public bool SaveUserProfile(UserSave save, string profileDirectory)
+    {
+        if (save == null || !IsValidProfileDirectory(profileDirectory))
+            return false;
+
+        string file = Path.Combine(profileDirectory, PlayerSaveFileName);
+        return TryWriteSaveFile(
+            file,
+            Encrypt(JsonUtility.ToJson(save)),
+            "User profile"
+        );
+    }
+
     public bool isServer =>
         isOnline &&
         Unity.Netcode.NetworkManager.Singleton != null &&
