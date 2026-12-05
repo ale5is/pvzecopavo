@@ -1340,3 +1340,9 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Ambas etapas ahora registran el error y permiten que la secuencia alcance IsStartupReady; si falla la carga de estadísticas, se crea un modelo vacío para mantener el estado consistente.
 - BootLoader también espera hasta diez segundos por GameManager después de cargar la escena. Si no aparece, informa el error y deja de persistir en pantalla.
 - No se ocultan errores: quedan registrados. La disponibilidad de series/estadísticas puede quedar limitada si falla su inicialización, pero la pantalla de carga no queda bloqueada sin diagnóstico.
+
+
+## Auditoría general — diálogo de Crazy Dave (2026-12-05)
+
+- CrazyDave.StoreOpneInit ahora reinicia IsSpeak al abrir la tienda. Antes, si la animación anterior no emitía SpeakOver antes de cerrar la tienda, el personaje podía quedar bloqueado sin volver a hablar al reabrirla.
+- Los métodos de diálogo toleran Animator o AudioConf ausentes y centralizan la reproducción de clips. La ausencia de configuración ya no deja IsSpeak activado sin una animación que pueda terminar.
