@@ -151,12 +151,17 @@ public class PlayerManager : MonoBehaviour
 		}
 		set
 		{
-			if (value > money)
+			// Count only money that is actually credited after the wallet cap.
+			int clampedValue = Mathf.Clamp(value, 0, 9999999);
+			if (clampedValue > money)
 			{
                 if (GameManager.Instance != null && GameManager.Instance.StatsManager != null)
-                    GameManager.Instance.StatsManager.AddStatsNum(StatsEnum.EarnMoney, value - money);
+                    GameManager.Instance.StatsManager.AddStatsNum(
+                        StatsEnum.EarnMoney,
+                        clampedValue - money
+                    );
 			}
-			SetMoney(value);
+			SetMoney(clampedValue);
 		}
 	}
 
