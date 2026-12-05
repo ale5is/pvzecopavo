@@ -116,6 +116,35 @@ public class GameManager : MonoBehaviour
         );
     }
 
+    public bool IsCurrentProfileDirectory(string profileDirectory)
+    {
+        if (string.IsNullOrWhiteSpace(lastSavePath) ||
+            !IsValidProfileDirectory(profileDirectory))
+        {
+            return false;
+        }
+
+        try
+        {
+            string currentPath = Path.GetFullPath(lastSavePath)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string candidatePath = Path.GetFullPath(profileDirectory)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+            StringComparison comparison =
+                Path.DirectorySeparatorChar == '\\'
+                    ? StringComparison.OrdinalIgnoreCase
+                    : StringComparison.Ordinal;
+
+            return string.Equals(currentPath, candidatePath, comparison);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("[GameManager] Could not compare active profile path: " + exception.Message);
+            return false;
+        }
+    }
+
     public bool isServer =>
         isOnline &&
         Unity.Netcode.NetworkManager.Singleton != null &&
