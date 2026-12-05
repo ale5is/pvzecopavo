@@ -855,9 +855,13 @@ public class CreatePanel : MonoBehaviour
 
 	private void PlacePlant(PlantType type)
 	{
+		if (PlantManager.Instance == null || SeedBank.Instance == null)
+			return;
+
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			Grid grid = gridSelectors[i].grid;
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
 			if (grid == null)
 			{
 				continue;
@@ -886,9 +890,13 @@ public class CreatePanel : MonoBehaviour
 	{
 		if (SelectedZombieType != ZombieType.Nope)
 		{
+			if (ZombieManager.Instance == null)
+				return;
+
 			for (int i = 0; i < gridSelectors.Count; i++)
 			{
-				Grid grid = gridSelectors[i].grid;
+				GridSelector selector = gridSelectors[i];
+				Grid grid = selector != null ? selector.grid : null;
 				if (grid != null)
 				{
 					ZombieManager.Instance.UpdateZombie(SelectedZombieType, grid.Position);
@@ -1159,7 +1167,10 @@ public class CreatePanel : MonoBehaviour
 		BtnSound();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.customTile.SetType(TileType.Nope, gridSelectors[i].grid);
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
+			if (grid != null && grid.customTile != null)
+				grid.customTile.SetType(TileType.Nope, grid);
 		}
 	}
 
@@ -1168,7 +1179,10 @@ public class CreatePanel : MonoBehaviour
 		BtnSound();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.customTile.SetType(TileType.Grass, gridSelectors[i].grid);
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
+			if (grid != null && grid.customTile != null)
+				grid.customTile.SetType(TileType.Grass, grid);
 		}
 	}
 
@@ -1177,7 +1191,10 @@ public class CreatePanel : MonoBehaviour
 		BtnSound();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.customTile.SetType(TileType.Water, gridSelectors[i].grid);
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
+			if (grid != null && grid.customTile != null)
+				grid.customTile.SetType(TileType.Water, grid);
 		}
 	}
 
@@ -1186,7 +1203,10 @@ public class CreatePanel : MonoBehaviour
 		BtnSound();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.customTile.SetType(TileType.Stone, gridSelectors[i].grid);
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
+			if (grid != null && grid.customTile != null)
+				grid.customTile.SetType(TileType.Stone, grid);
 		}
 	}
 
