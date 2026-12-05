@@ -196,10 +196,18 @@ public class ChooseSave : MonoBehaviour
             return;
         }
 
-        if (!Directory.Exists(savePath))
+        try
         {
-            Directory.CreateDirectory(savePath);
-            ShowFirstAddUser();
+            if (!Directory.Exists(savePath))
+            {
+                Directory.CreateDirectory(savePath);
+                ShowFirstAddUser();
+                return;
+            }
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError("[ChooseSave] Could not access the save directory: " + exception.Message);
             return;
         }
 
@@ -209,8 +217,16 @@ public class ChooseSave : MonoBehaviour
             return;
         }
 
-        DirectoryInfo[] directories =
-            new DirectoryInfo(savePath).GetDirectories();
+        DirectoryInfo[] directories;
+        try
+        {
+            directories = new DirectoryInfo(savePath).GetDirectories();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError("[ChooseSave] Could not enumerate profiles: " + exception.Message);
+            return;
+        }
 
         for (int i = 0; i < directories.Length; i++)
         {
@@ -260,8 +276,12 @@ public class ChooseSave : MonoBehaviour
 
                 saveOptions.Add(component);
             }
-            catch
+            catch (System.Exception exception)
             {
+                Debug.LogWarning(
+                    "[ChooseSave] Skipping unreadable profile '" +
+                    directory.Name + "': " + exception.Message
+                );
                 continue;
             }
         }
