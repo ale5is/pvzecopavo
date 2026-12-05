@@ -241,12 +241,11 @@ public class CustomMapPanel : MonoBehaviour
 
         try
         {
-            string directory = Path.GetDirectoryName(CurrMapSave.SavePath);
-            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
-                Directory.CreateDirectory(directory);
-
-            string encrypted = GameManager.Encrypt(JsonUtility.ToJson(CurrMapSave));
-            File.WriteAllText(CurrMapSave.SavePath, encrypted);
+            if (GameManager.Instance == null ||
+                !GameManager.Instance.SaveCustomMapFile(CurrMapSave))
+            {
+                Debug.LogError("[CustomMapPanel] Custom map could not be saved through the managed save service.");
+            }
         }
         catch (System.Exception exception)
         {
