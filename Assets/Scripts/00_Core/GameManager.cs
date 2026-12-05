@@ -304,13 +304,35 @@ public class GameManager : MonoBehaviour
 
         yield return null;
 
-        FirstLoadLvSeries();
+        try
+        {
+            FirstLoadLvSeries();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Initial level-series selection failed: " +
+                exception.Message
+            );
+        }
 
         StartupProgress = 0.75f;
 
         yield return null;
 
-        LoadStatsAndAchievements();
+        try
+        {
+            LoadStatsAndAchievements();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Statistics/achievement initialization failed: " +
+                exception.Message
+            );
+
+            StatsAcvSave = new StatsAndAcvSave();
+        }
 
         StartupProgress = 0.95f;
 
