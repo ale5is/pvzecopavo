@@ -1250,6 +1250,62 @@ public class GameManager : MonoBehaviour
         );
     }
 
+    private bool IsManagedCustomContentFile(string file, string category)
+    {
+        if (string.IsNullOrWhiteSpace(file))
+            return false;
+
+        try
+        {
+            string root = Path.GetFullPath(GetCustomContentPath(category))
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string fullPath = Path.GetFullPath(file);
+            string parent = Path.GetDirectoryName(fullPath);
+
+            StringComparison comparison =
+                Path.DirectorySeparatorChar == '\\'
+                    ? StringComparison.OrdinalIgnoreCase
+                    : StringComparison.Ordinal;
+
+            return !string.IsNullOrEmpty(parent) &&
+                string.Equals(
+                    parent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                    root,
+                    comparison
+                ) &&
+                string.Equals(Path.GetExtension(fullPath), ".config", StringComparison.OrdinalIgnoreCase);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("[GameManager] Invalid custom-content save path: " + exception.Message);
+            return false;
+        }
+    }
+
+    public bool SaveCustomMapFile(CustomMapSave map)
+    {
+        if (map == null || !IsManagedCustomContentFile(map.SavePath, "maps"))
+            return false;
+
+        return TryWriteSaveFile(
+            map.SavePath,
+            Encrypt(JsonUtility.ToJson(map)),
+            "Custom map"
+        );
+    }
+
+    public bool SaveCustomLevelFile(CustomLevelSave level)
+    {
+        if (level == null || !IsManagedCustomContentFile(level.SavePath, "levels"))
+            return false;
+
+        return TryWriteSaveFile(
+            level.SavePath,
+            Encrypt(JsonUtility.ToJson(level)),
+            "Custom level"
+        );
+    }
+
     public List<CustomMapSave> LoadCustomMapFile()
     {
         return LoadCustomMapFileInternal(true);
