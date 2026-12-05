@@ -882,3 +882,24 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Confirmed by static tracing of `Vase.OnMouseDown`, `Vase.BreakVase`, `Vase.OnlineSyn`, `OnlineNetworkClient.SendSynBag`, and `OnlineNetworkServer.ProcessGameMessage(type == 6)`.
 - No live multiplayer session or Unity Play Mode test was run. Verify with a remote client after implementing the dedicated validated request path.
+
+## Follow-up audit — sun collection identity and PvP ownership (2026-12-05)
+
+### Confirmed server-side behavior
+
+- Completed the previously pending inspection of `Sun.OnlineSyn`, `Sun.CollectSun`, `PlayerManager.AddSunNum`, and `SkyManager.OnlineCollectSun`.
+- The server resolves the requested `OnlineSunId` against its active `sunList` and checks `target.CanGet` before applying collection. The first accepted request consumes the sun; replayed requests do not repeat the award.
+- The server-side award uses the sun's stored `OwnerPlayer`. In PvP, `PlayerManager.AddSunNum` maps that owner to the red or blue team pool; it does not award the resource to the authenticated requester.
+- Sky-generated suns are created with `OwnerPlayer = null`; plant-generated suns carry the originating player name.
+
+### Remaining authorization ambiguity
+
+- `OnlineNetworkServer.ProcessGameMessage(type == 2)` has the authenticated `PlayerInfo`, but calls `SkyManager.OnlineCollectSun(clickedSun)` without passing that player identity.
+- `OnlineCollectSun` checks only that the ID is active and the sun is still collectible. It does not validate requester ownership/team or a server-observed interaction range.
+- Consequently, the server cannot distinguish a legitimate click from a client submitting another active sun's ID. The resource still goes to the sun owner's team in PvP, but a client may be able to trigger collection of a sun belonging to another player/team. Whether that is intended shared-world behavior or an authorization defect requires an explicit PvP gameplay rule.
+- No code change was made: enforcing same-team collection without confirming the intended rules could break shared/neutral sky suns or existing PvP mechanics. A complete repair should pass the authenticated `PlayerInfo` through to the collection service and enforce the agreed owner/team rule there, with a server-side range check only if the game defines one.
+
+### Validation boundary
+
+- Static tracing completed in `Sun.cs`, `SkyManager.cs`, `PlayerManager.cs`, and `OnlineNetworkServer.cs`.
+- No live multiplayer or Unity runtime test was run. The exact PvP interaction policy remains unverified.
