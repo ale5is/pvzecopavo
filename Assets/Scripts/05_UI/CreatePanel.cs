@@ -1149,15 +1149,32 @@ public class CreatePanel : MonoBehaviour
 
 	public void CustomSaveClose()
 	{
+		if (CustomScence.Instance == null ||
+			CustomScence.Instance.mapPanel == null ||
+			CustomScence.Instance.mapPanel.CurrMapSave == null)
+		{
+			Debug.LogError("[CreatePanel] Cannot save custom map because its editor state is missing.");
+			return;
+		}
+
 		BtnSound();
 		CustomMapSave currMapSave = CustomScence.Instance.mapPanel.CurrMapSave;
-		currMapSave.MapName = MapNameInput.text;
-		currMapSave.MapBrief = MapBriefInput.text;
-		currMapSave.tileTypes.Clear();
-		CustomScence.Instance.mapPanel.SaveCurrMap();
-		LVManager.Instance.QuitBattleGame(StartScenceAnim: false);
+		currMapSave.MapName = MapNameInput != null ? MapNameInput.text : currMapSave.MapName;
+		currMapSave.MapBrief = MapBriefInput != null ? MapBriefInput.text : currMapSave.MapBrief;
+		if (currMapSave.tileTypes != null)
+			currMapSave.tileTypes.Clear();
+
+		if (!CustomScence.Instance.mapPanel.SaveCurrMap())
+		{
+			Debug.LogError("[CreatePanel] Custom map save failed; keeping the editor open so the user can retry.");
+			return;
+		}
+
+		if (LVManager.Instance != null)
+			LVManager.Instance.QuitBattleGame(StartScenceAnim: false);
 		CustomScence.Instance.OpenInit();
-		CameraControl.Instance.SetPosition(new Vector2(-25f, -80f));
+		if (CameraControl.Instance != null)
+			CameraControl.Instance.SetPosition(new Vector2(-25f, -80f));
 	}
 
 	public void SetNopeGrid()
