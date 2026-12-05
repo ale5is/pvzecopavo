@@ -23,22 +23,33 @@ public class LogPanel : MonoBehaviour
 
 	public void Confirm()
 	{
-		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.GraveButton, base.transform.position, isAll: true);
-		if (action != null)
+		if (AudioManager.Instance != null &&
+			GameManager.Instance != null &&
+			GameManager.Instance.AudioConf != null)
 		{
-			action();
-			action = null;
+			AudioManager.Instance.PlayEFAudio(
+				GameManager.Instance.AudioConf.GraveButton,
+				base.transform.position,
+				isAll: true
+			);
 		}
+
+		UnityAction callback = action;
+		action = null;
 		Close();
+		callback?.Invoke();
 	}
 
 	public void CancelConfirm()
 	{
-		Button.gameObject.SetActive(value: false);
+		action = null;
+		if (Button != null)
+			Button.gameObject.SetActive(value: false);
 	}
 
 	public void Close()
 	{
+		action = null;
 		base.gameObject.SetActive(value: false);
 	}
 }
