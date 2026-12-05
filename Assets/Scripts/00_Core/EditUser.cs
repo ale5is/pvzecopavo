@@ -71,11 +71,41 @@ public class EditUser : MonoBehaviour
 
 	public void DeleteConfirm()
 	{
-		ChooseSave.Instance.SelectedSaveOption.DeleteSave();
+		if (ChooseSave.Instance == null ||
+			ChooseSave.Instance.SelectedSaveOption == null)
+		{
+			return;
+		}
+
+		SaveOption selected = ChooseSave.Instance.SelectedSaveOption;
+		if (GameManager.Instance != null &&
+			selected.Path != null &&
+			GameManager.Instance.IsCurrentProfileDirectory(selected.Path.FullName))
+		{
+			if (UIManager.Instance != null &&
+				UIManager.Instance.ConfirmPanel != null)
+			{
+				UIManager.Instance.ConfirmPanel.InitEvent(
+					() => { },
+					"No se puede eliminar el perfil activo",
+					"Cambia primero a otro perfil y vuelve a intentar eliminar este.",
+					""
+				);
+			}
+			else
+			{
+				Debug.LogWarning("[EditUser] The active profile cannot be deleted while it is loaded.");
+			}
+			return;
+		}
+
+		selected.DeleteSave();
 		ChooseSave.Instance.SelectedSaveOption = null;
 		ChooseSave.Instance.LoadSavegroup();
 		EditCancel();
-		ConfirmDelete.SetActive(value: false);
+
+		if (ConfirmDelete != null)
+			ConfirmDelete.SetActive(value: false);
 	}
 
 	public void DeleteCancel()
