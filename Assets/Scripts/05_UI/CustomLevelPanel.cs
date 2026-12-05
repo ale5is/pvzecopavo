@@ -485,10 +485,11 @@ public class CustomLevelPanel : MonoBehaviour
 
 	public void SaveCurrMap()
 	{
-		string value = GameManager.Encrypt(JsonUtility.ToJson(CurrLvSave));
-		StreamWriter streamWriter = new StreamWriter(CurrLvSave.SavePath);
-		streamWriter.Write(value);
-		streamWriter.Close();
+		if (GameManager.Instance == null ||
+			!GameManager.Instance.SaveCustomLevelFile(CurrLvSave))
+		{
+			Debug.LogError("[CustomLevelPanel] Custom level could not be saved through the managed save service.");
+		}
 	}
 
 	public void LoadSaveOption(CustomLevelSave save)
