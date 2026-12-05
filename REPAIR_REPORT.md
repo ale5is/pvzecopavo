@@ -1027,3 +1027,29 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Revisión estática de GameManager, ChooseSave, AddUser, EditUser, SaveOption, los modelos SaveClass, CustomLevelPanel, MapManager y PoolManager.
 - No se ejecutó Unity, Play Mode, pruebas ni compilación.
+
+
+## Auditoría general — editor de mapas y audio (2026-12-05)
+
+### Hallazgo corregido: selección personalizada obsoleta al cambiar de tema
+
+- CustomLevelPanel.ChangeThemeBtnEvent limpiaba la lista de tipos de mapa, pero conservaba las referencias temporales de mapas personalizados en LvCustomMaps.
+- Al volver al tema de mapas personalizados, una selección ya presente en esa lista podía ser rechazada por el control Contains y no volver a incorporarse al nuevo conjunto de mapas.
+- Ahora el cambio de tema limpia también LvCustomMaps. La selección anterior no contamina el nuevo tema; el usuario puede volver a elegir los mapas personalizados.
+
+### Hallazgo corregido: fuente secundaria de audio ambiental opcional
+
+- AudioManager.SetWeatherVolume asumía que weatherAudio y weatherAudio2 siempre estaban asignados al detener el clima, aunque el método ya contempla referencias nulas en otros puntos.
+- El cambio podía lanzar NullReferenceException en escenas o prefabs configurados con una sola fuente de clima.
+- Ahora cada fuente se detiene solo si existe. Si falta la segunda fuente durante un cambio de clip, se reutiliza la fuente activa en lugar de desreferenciar null.
+
+### Gaps de contenido personalizado observados
+
+- CustomMapPanel guarda el contenido del mapa directamente en el archivo del mapa. CustomYard reconstruye tiles desde la lista serializada y usa valores predeterminados cuando faltan entradas; los índices de decoración se acotan a las listas de sprites disponibles.
+- CustomLevelSave solo serializa los tipos MapType; las referencias a CustomMapSave se mantienen en la lista temporal LvCustomMaps del panel. La asociación persistente entre una ranura de nivel y un archivo de mapa personalizado no queda representada en ese modelo. No se añadió un campo nuevo sin definir primero cómo debe migrarse y resolverse esa referencia al cargar un nivel antiguo.
+- El guardado del mapa personalizado todavía escribe directamente con File.WriteAllText. Una interrupción durante esa operación puede dejar el archivo incompleto; debe migrarse al escritor temporal/backup centralizado antes de considerar cerrada la auditoría de persistencia.
+
+### Validación
+
+- Revisión estática de CustomLevelPanel, CustomMapPanel, CustomYard, CreatePanel y AudioManager.
+- No se ejecutó Unity, Play Mode, pruebas ni compilación.
