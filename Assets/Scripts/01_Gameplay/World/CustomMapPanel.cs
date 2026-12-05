@@ -207,13 +207,13 @@ public class CustomMapPanel : MonoBehaviour
         LoadOption();
     }
 
-	public void SaveCurrMap()
+	public bool SaveCurrMap()
     {
         if (CurrMapSave == null || MapManager.Instance == null ||
             MapManager.Instance.mapList == null || MapManager.Instance.mapList.Count == 0 ||
             MapManager.Instance.mapList[0] == null ||
             string.IsNullOrEmpty(CurrMapSave.SavePath))
-            return;
+            return false;
 
         MapBase map = MapManager.Instance.mapList[0];
         CurrMapSave.HorizontalNum = map.MapGridNum.x;
@@ -245,11 +245,15 @@ public class CustomMapPanel : MonoBehaviour
                 !GameManager.Instance.SaveCustomMapFile(CurrMapSave))
             {
                 Debug.LogError("[CustomMapPanel] Custom map could not be saved through the managed save service.");
+                return false;
             }
+
+            return true;
         }
         catch (System.Exception exception)
         {
             Debug.LogError("[CustomMapPanel] Failed to save custom map: " + exception.Message);
+            return false;
         }
     }
 
