@@ -63,6 +63,7 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
                     needText.text = NeedNum.ToString();
 
                     if (LV.Instance != null &&
+                        LV.Instance.LvSpStates != null &&
                         LV.Instance.LvSpStates.Contains(LVSpState.FreeDay))
                     {
                         needText.text = "0";
