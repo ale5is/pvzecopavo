@@ -804,3 +804,13 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - La ruta cliente→servidor de selección/cancelación de cartas ahora exige que `LVManager` exista y que `InGame` sea falso antes de mutar el mazo autoritativo.
 - Se cierra la posibilidad de que un cliente modificado envíe paquetes type-4 para cambiar o cancelar ranuras después de comenzar el juego. La selección normal del lobby se conserva.
 - Revisión estática del guard y de los dos destinos de la ruta (selección y cancelación). Sin compilación Unity, Play Mode ni sesión multijugador; la fase exacta de transición lobby→partida debe validarse en una prueba de dos clientes.
+
+### Revisión de transición de lobby, selección de cartas y autorización del guante — 2026-12-05
+
+- Se rastreó `LVManager.InGame`: depende de que exista al menos un mapa cargado; `GameIsStart` representa únicamente el estado `Fighting`. Por ello, el guard de selección remota basado en `InGame` bloquea las modificaciones del mazo desde la carga del mapa y cubre también la transición previa al combate. No se sustituyó por `GameIsStart`.
+- Se releyó el mapeo entre el ID local enviado por el cliente y la ranura autoritativa de `OnlineSeedBank`. La selección rechaza ranuras negativas, evita seleccionar dos veces la misma carta fuente y las colocaciones posteriores exigen que la ranura siga seleccionada, coincida el tipo/variante y el cooldown autoritativo esté listo. Las cancelaciones eliminan el mapeo de esa ranura.
+- Se revisó la sincronización de selección/cancelación y el ciclo de vida de las ranuras al recargar los bancos de jugadores. No se encontró evidencia suficiente para cambiar el formato del paquete ni para imponer límites de enum adicionales sin conocer el catálogo completo de cartas válidas.
+- Se re-auditó `Glove.SynClient`: valida ID, mapa, destino, equipo del propietario en PvP, estado vivo del zombi y reglas host-side `CheckPlant`/`CheckZombie` antes de mover la entidad. El control de equipo usa la identidad autenticada del solicitante, no un nombre del payload.
+- Limitación que permanece: el paquete heredado del guante solo contiene ID de entidad y destino, no una posición del jugador certificada por el servidor ni un nonce de acción. Por eso no se afirma que esté protegida la distancia de interacción ni que exista protección criptográfica contra replay; el rate limit es mitigación, no reemplazo de esos controles.
+- No se aplicaron cambios de código en esta pasada: las rutas revisadas ya tenían validaciones autoritativas y no se confirmó un defecto adicional que justificara una modificación segura.
+- Validación estática por lectura de código y seguimiento de llamadas. Sin Unity, compilación, Play Mode, prueba de dos clientes ni build.
