@@ -39,6 +39,22 @@ public class EditUser : MonoBehaviour
 				selected.userSave,
 				selected.Path.FullName))
 			{
+				if (GameManager.Instance.IsCurrentProfileDirectory(
+					selected.Path.FullName))
+				{
+					if (GameManager.Instance.LocalPlayerSave != null)
+						GameManager.Instance.LocalPlayerSave.playerName = newName;
+
+					if (StartSceneManager.Instance != null &&
+						StartSceneManager.Instance.changeUser != null &&
+						StartSceneManager.Instance.changeUser.NameText != null)
+					{
+						StartSceneManager.Instance.changeUser.NameText.text = newName + "!";
+					}
+
+					GameManager.Instance.SaveUserInfo();
+				}
+
 				inputField.text = "";
 			}
 			else
