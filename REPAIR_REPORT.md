@@ -1325,3 +1325,10 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - UIPlantCardNC ahora comprueba que la lista de estados especiales del nivel exista antes de consultar FreeDay al restaurar el coste mostrado. Esto evita una excepción si se carga una definición de nivel antigua/incompleta sin esa lista.
 - Revisión estática de PlantCard, UIPlantCardNC, UIPlantCardAnimation y SeedBank: los caminos principales de creación/limpieza de animaciones están asociados a ClearCardSlot y a la desactivación de objetos; no se alteraron sus reglas de selección/cooldown.
+
+
+### Selección de cartas — limpieza al cambiar a un perfil con menos desbloqueos
+
+- UIPlantCardNC.IsChoosed ignoraba cualquier cambio cuando isUnLock era false. Si una carta seleccionada pasaba a estar bloqueada al cambiar de perfil, ResetThis no podía limpiar su estado interno y la imagen podía conservar el sombreado de selección.
+- Ahora el setter siempre normaliza el estado: una carta bloqueada nunca queda seleccionada y su color vuelve al estado neutro. Al desbloquearla se restaura el sprite y el color coherente con su selección actual.
+- No se modifican los desbloqueos guardados ni la selección de cartas durante la partida.
