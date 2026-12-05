@@ -1231,3 +1231,10 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - PlacePlant y PlaceZombieBtnEvent ahora omiten selectores/grids que hayan sido destruidos y comprueban los managers requeridos antes de crear entidades.
 - SetNopeGrid, SetGrassGrid, SetWaterGrid y SetStoneGrid ya no asumen que cada selector y su CustomTile siguen vivos.
 - Esto complementa la cancelación segura del arrastre fuera del tablero y evita excepciones al operar con una selección que quedó obsoleta durante un cambio/reset de mapa.
+
+
+### Editor de creación — limpieza tras fallo de confirmación de planta
+
+- CreatePanel.PlacePlant comprobaba CheckPlant, pero ignoraba el booleano devuelto por PlantConfirm.
+- Si las dependencias del nivel desaparecían entre ambas comprobaciones, PlantConfirm podía rechazar la instancia temporal y esta quedaba activa sin registrarse en el grid ni en PlantManager.
+- El editor ahora exige que ambas operaciones tengan éxito y destruye la instancia temporal si la confirmación falla. El flujo usa SPcode 3, por lo que no interviene el reemplazo de Imitater que gestiona su propia instancia.
