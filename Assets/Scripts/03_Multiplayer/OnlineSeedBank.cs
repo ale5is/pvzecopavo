@@ -350,6 +350,20 @@ public class OnlineSeedBank : MonoBehaviour
         if (nC == null)
             return;
 
+        // The normal chooser marks each source card as selected, so a remote
+        // client must not be able to duplicate one card into several slots by
+        // sending different local slot IDs.
+        for (int i = 0; i < slotList.Count; i++)
+        {
+            UIPlantCard existing = slotList[i];
+            if (existing != null &&
+                existing.isChoosed &&
+                existing.myPlantCard == nC)
+            {
+                return;
+            }
+        }
+
         if (slotList.Count == 0)
             return;
 
@@ -459,6 +473,47 @@ public class OnlineSeedBank : MonoBehaviour
         );
 
         nC.IsChoosed = true;
+    }
+
+
+
+    // Validate a remote client's selected slot on the host before accepting
+    // a placement request. The client-provided card ID is only a lookup key;
+    // the selected type and authoritative host-side cooldown must also match.
+    public bool CanUsePlantCard(
+        int localCardId,
+        PlantType plantType,
+        bool isImitater)
+    {
+        if (localCardId < 0 ||
+            !localCardToOnlineSlot.TryGetValue(localCardId, out var card) ||
+            card == null ||
+            !card.isChoosed)
+        {
+            return false;
+        }
+
+        return card.CardPlantType == plantType &&
+               card.isImitater == isImitater &&
+               card.CanPlace &&
+               card.currTimeForCd <= 0f;
+    }
+
+    public bool CanUseZombieCard(
+        int localCardId,
+        ZombieType zombieType)
+    {
+        if (localCardId < 0 ||
+            !localCardToOnlineSlot.TryGetValue(localCardId, out var card) ||
+            card == null ||
+            !card.isChoosed)
+        {
+            return false;
+        }
+
+        return card.CardZombieType == zombieType &&
+               card.CanPlace &&
+               card.currTimeForCd <= 0f;
     }
 
     public void ClearChoose(

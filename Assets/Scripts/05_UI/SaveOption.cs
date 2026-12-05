@@ -43,27 +43,30 @@ public class SaveOption : MonoBehaviour, IPointerEnterHandler, IEventSystemHandl
         }
     }
 
-    public void DeleteSave()
+    public bool DeleteSave()
     {
         if (Path == null ||
             !Path.Exists)
         {
-            return;
+            return false;
         }
 
-        DirectoryInfo[] directories =
-            Path.GetDirectories();
-
-        for (int i = 0; i < directories.Length; i++)
+        try
         {
-            directories[i].Delete(
+            Path.Delete(
                 recursive: true
             );
-        }
 
-        Path.Delete(
-            recursive: true
-        );
+            return !Path.Exists;
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[SaveOption] Could not delete profile '" +
+                Path.FullName + "': " + exception.Message
+            );
+            return false;
+        }
     }
 
     public void OnPointerClick(

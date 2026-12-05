@@ -171,14 +171,28 @@ public class SquashZombie : PlantZombie
 			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, base.transform.position);
 			}
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash).GetComponent<Splash>().CreateInit(base.transform.position + new Vector3(0f, -0.1f), base.CurrGrid.Point.y);
+			GameObject splashPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Splash : null;
+			Splash splash = GetPooledEffect<Splash>(splashPrefab, "squash water splash");
+			if (splash != null && base.CurrGrid != null)
+				splash.CreateInit(base.transform.position + new Vector3(0f, -0.1f), base.CurrGrid.Point.y);
 			DirectDead(canDropItem: false, 0f);
 		}
 		else
 		{
-			GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SquashParticle);
-			obj.transform.position = base.transform.position + new Vector3(0f, -0.5f);
-			obj.GetComponent<SortingGroup>().sortingOrder = GetBulletSortOrder();
+			GameObject particlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.SquashParticle : null;
+			GameObject obj = GetPooledEffectObject(particlePrefab, "squash impact particle");
+			if (obj != null)
+			{
+				obj.transform.position = base.transform.position + new Vector3(0f, -0.5f);
+				SortingGroup sortingGroup = obj.GetComponent<SortingGroup>();
+				if (sortingGroup != null)
+					sortingGroup.sortingOrder = GetBulletSortOrder();
+				else
+				{
+					Debug.LogError("[SquashZombie] Squash particle is missing SortingGroup.");
+					Object.Destroy(obj);
+				}
+			}
 			yield return new WaitForSeconds(0.5f);
 			base.Hp = 0;
 		}

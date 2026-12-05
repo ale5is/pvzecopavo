@@ -25,11 +25,15 @@ public class LvItemManager : MonoBehaviour
 		set
 		{
 			vaseAlwaysLight = value;
-			for (int i = 0; i < AllVase.Count; i++)
+			if (AllVase != null)
 			{
-				AllVase[i].CheckLight();
+				for (int i = 0; i < AllVase.Count; i++)
+				{
+					if (AllVase[i] != null) AllVase[i].CheckLight();
+				}
 			}
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer &&
+			    OnlineNetworkServer.Instance != null)
 			{
 				OnlineNetworkServer.Instance.SendCommandBag();
 			}
@@ -54,52 +58,85 @@ public class LvItemManager : MonoBehaviour
 	public void LvReset()
 	{
 		MeltZSort = 0f;
-		AllVase.Clear();
-		IZbrains.Clear();
+
+		if (AllVase != null)
+		{
+			List<Vase> vases = new List<Vase>(AllVase);
+			AllVase.Clear();
+			for (int i = 0; i < vases.Count; i++)
+			{
+				if (vases[i] != null)
+					Object.Destroy(vases[i].gameObject);
+			}
+		}
+
+		if (IZbrains != null)
+			IZbrains.Clear();
 	}
 
 	public int GetVaseNum()
 	{
+		if (AllVase == null) return 0;
+		AllVase.RemoveAll(vase => vase == null);
 		return AllVase.Count;
 	}
 
 	public int GetIZbrainNum()
 	{
+		if (IZbrains == null) return 0;
+		IZbrains.RemoveAll(brain => brain == null);
 		return IZbrains.Count;
 	}
 
 	public void InitIZBrains(List<IZombieBrain> brains)
 	{
-		IZbrains = brains;
+		IZbrains = brains ?? new List<IZombieBrain>();
+		IZbrains.RemoveAll(brain => brain == null);
 		IZBrainNum = IZbrains.Count;
-		FlagMeter.Instance.IZUpdate(IZBrainNum - IZbrains.Count, IZBrainNum);
+		if (FlagMeter.Instance != null)
+			FlagMeter.Instance.IZUpdate(0, IZBrainNum);
 	}
 
 	public void IZBrainDead(IZombieBrain brain)
 	{
-		if (IZbrains.Remove(brain))
+		if (brain != null && IZbrains != null && IZbrains.Remove(brain))
 		{
-			FlagMeter.Instance.IZUpdate(IZBrainNum - IZbrains.Count, IZBrainNum);
-			if (IZbrains.Count == 0)
-			{
+			if (FlagMeter.Instance != null)
+				FlagMeter.Instance.IZUpdate(IZBrainNum - IZbrains.Count, IZBrainNum);
+			if (IZbrains.Count == 0 && LVManager.Instance != null)
 				LVManager.Instance.SettleLv(brain.transform.position);
-			}
 		}
 	}
 
 	public Vase CreateVase(Grid grid, VaseType type)
 	{
-		Vase component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Vase).GetComponent<Vase>();
+		if (grid == null || GameManager.Instance == null ||
+		    GameManager.Instance.GameConf == null || GameManager.Instance.GameConf.Vase == null ||
+		    PoolManager.Instance == null)
+			return null;
+
+		GameObject vaseObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Vase);
+		Vase component = vaseObject != null ? vaseObject.GetComponent<Vase>() : null;
+		if (component == null)
+		{
+			if (vaseObject != null) Object.Destroy(vaseObject);
+			Debug.LogError("[LvItemManager] Vase prefab is missing the Vase component.");
+			return null;
+		}
+
 		component.CreateInit(grid, type);
-		component.transform.SetParent(base.transform);
+		component.transform.SetParent(transform);
+		if (AllVase == null) AllVase = new List<Vase>();
 		AllVase.Add(component);
-		if (GameManager.Instance.isServer)
+		if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 		{
 			component.OnlineId = OnlineNetworkServer.Instance.ItemId;
-			VaseSpawn vaseSpawn = new VaseSpawn();
-			vaseSpawn.OnlineId = component.OnlineId;
-			vaseSpawn.vaseType = type;
-			vaseSpawn.GridPos = grid.Position;
+			VaseSpawn vaseSpawn = new VaseSpawn
+			{
+				OnlineId = component.OnlineId,
+				vaseType = type,
+				GridPos = grid.Position
+			};
 			OnlineNetworkServer.Instance.SpawnVase(vaseSpawn);
 		}
 		return component;
@@ -107,14 +144,18 @@ public class LvItemManager : MonoBehaviour
 
 	public void ClientCreateVase(VaseSpawn vaseSpawn)
 	{
-		CreateVase(MapManager.Instance.GetGridByWorldPos(vaseSpawn.GridPos), vaseSpawn.vaseType).OnlineId = vaseSpawn.OnlineId;
+		if (vaseSpawn == null || MapManager.Instance == null) return;
+		Grid grid = MapManager.Instance.GetGridByWorldPos(vaseSpawn.GridPos);
+		Vase vase = CreateVase(grid, vaseSpawn.vaseType);
+		if (vase != null) vase.OnlineId = vaseSpawn.OnlineId;
 	}
 
 	public void SynVase(SynItem syn)
 	{
+		if (syn == null || AllVase == null) return;
 		for (int i = 0; i < AllVase.Count; i++)
 		{
-			if (AllVase[i].OnlineId == syn.OnlineId)
+			if (AllVase[i] != null && AllVase[i].OnlineId == syn.OnlineId)
 			{
 				AllVase[i].OnlineSyn(syn);
 			}
@@ -123,7 +164,12 @@ public class LvItemManager : MonoBehaviour
 
 	public void DestoryVase(Vase vase)
 	{
-		if (AllVase.Remove(vase) && AllVase.Count == 0 && ZombieManager.Instance.GetZombieNum() == 0 && LV.Instance.CurrLVType == LVType.VaseBreaker)
+		if (vase == null) return;
+		bool removed = AllVase != null && AllVase.Remove(vase);
+		if (removed && AllVase.Count == 0 &&
+		    ZombieManager.Instance != null && ZombieManager.Instance.GetZombieNum() == 0 &&
+		    LV.Instance != null && LV.Instance.CurrLVType == LVType.VaseBreaker &&
+		    LVManager.Instance != null)
 		{
 			LVManager.Instance.SettleLv(vase.transform.position);
 		}
@@ -132,17 +178,29 @@ public class LvItemManager : MonoBehaviour
 
 	public void SpawnMelt(int line, Vector3 pos)
 	{
-		if (!GameManager.Instance.isClient)
+		if (GameManager.Instance != null && GameManager.Instance.GameConf != null &&
+		    PoolManager.Instance != null && GameManager.Instance.GameConf.Melt != null &&
+		    !GameManager.Instance.isClient)
 		{
 			int type = Random.Range(1, 3);
 			Vector3 vector = pos + new Vector3(Random.Range(-0.5f, 0.5f), 0f, GetMeltZ());
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Melt).GetComponent<Melt>().CreateInit(type, line, vector);
-			if (GameManager.Instance.isServer)
+			GameObject meltObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Melt);
+			Melt melt = meltObject != null ? meltObject.GetComponent<Melt>() : null;
+			if (melt != null)
+				melt.CreateInit(type, line, vector);
+			else
 			{
-				MeltSpawn meltSpawn = new MeltSpawn();
-				meltSpawn.Type = type;
-				meltSpawn.line = line;
-				meltSpawn.Pos = vector;
+				if (meltObject != null) Object.Destroy(meltObject);
+				return;
+			}
+			if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
+			{
+				MeltSpawn meltSpawn = new MeltSpawn
+				{
+					Type = type,
+					line = line,
+					Pos = vector
+				};
 				OnlineNetworkServer.Instance.SpawnMelt(meltSpawn);
 			}
 		}
@@ -150,21 +208,38 @@ public class LvItemManager : MonoBehaviour
 
 	public void SpawnMelt(MeltSpawn spawn)
 	{
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Melt).GetComponent<Melt>().CreateInit(spawn.Type, spawn.line, new Vector3(spawn.Pos.x, spawn.Pos.y, GetMeltZ()));
+		if (spawn == null || GameManager.Instance == null || GameManager.Instance.GameConf == null ||
+		    GameManager.Instance.GameConf.Melt == null || PoolManager.Instance == null) return;
+		GameObject meltObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Melt);
+		Melt melt = meltObject != null ? meltObject.GetComponent<Melt>() : null;
+		if (melt != null) melt.CreateInit(spawn.Type, spawn.line, new Vector3(spawn.Pos.x, spawn.Pos.y, GetMeltZ()));
+		else if (meltObject != null) Object.Destroy(meltObject);
 	}
 
 	public void SpawnFallHail(Grid grid, float scale)
 	{
-		if (!GameManager.Instance.isClient)
+		if (grid != null && GameManager.Instance != null && GameManager.Instance.GameConf != null &&
+		    PoolManager.Instance != null && GameManager.Instance.GameConf.FallHail != null &&
+		    !GameManager.Instance.isClient)
 		{
 			int type = Random.Range(0, 3);
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.FallHail).GetComponent<FallHail>().CreateInit(grid, scale, type);
-			if (GameManager.Instance.isServer)
+			GameObject hailObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.FallHail);
+			FallHail hail = hailObject != null ? hailObject.GetComponent<FallHail>() : null;
+			if (hail != null)
+				hail.CreateInit(grid, scale, type);
+			else
 			{
-				FallHailSpawn fallHailSpawn = new FallHailSpawn();
-				fallHailSpawn.type = type;
-				fallHailSpawn.scale = scale;
-				fallHailSpawn.pos = grid.Position;
+				if (hailObject != null) Object.Destroy(hailObject);
+				return;
+			}
+			if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
+			{
+				FallHailSpawn fallHailSpawn = new FallHailSpawn
+				{
+					type = type,
+					scale = scale,
+					pos = grid.Position
+				};
 				OnlineNetworkServer.Instance.SpawnFallHail(fallHailSpawn);
 			}
 		}
@@ -172,16 +247,24 @@ public class LvItemManager : MonoBehaviour
 
 	public void SpawnFallHail(FallHailSpawn spawn)
 	{
+		if (spawn == null || MapManager.Instance == null || GameManager.Instance == null ||
+		    GameManager.Instance.GameConf == null || GameManager.Instance.GameConf.FallHail == null ||
+		    PoolManager.Instance == null) return;
 		Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(spawn.pos);
 		if (gridByWorldPos != null)
 		{
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.FallHail).GetComponent<FallHail>().CreateInit(gridByWorldPos, spawn.scale, spawn.type);
+			GameObject hailObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.FallHail);
+			FallHail hail = hailObject != null ? hailObject.GetComponent<FallHail>() : null;
+			if (hail != null) hail.CreateInit(gridByWorldPos, spawn.scale, spawn.type);
+			else if (hailObject != null) Object.Destroy(hailObject);
 		}
 	}
 
 	public void DropCoin(Vector2 pos, bool AlwaysDrop = false, bool notDiamond = false)
 	{
-		if (LV.Instance.CurrLVType == LVType.PvP)
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null)
+			return;
+		if (LV.Instance != null && LV.Instance.CurrLVType == LVType.PvP)
 		{
 			return;
 		}
@@ -214,22 +297,33 @@ public class LvItemManager : MonoBehaviour
 
 	public void SummonDiamond(Vector2 pos)
 	{
-		InstantiateItem(GameManager.Instance.GameConf.Diamond, pos);
+		if (GameManager.Instance != null && GameManager.Instance.GameConf != null)
+			InstantiateItem(GameManager.Instance.GameConf.Diamond, pos);
 	}
 
 	public void SummonSilverCoin(Vector2 pos)
 	{
-		InstantiateItem(GameManager.Instance.GameConf.Silvercoin, pos);
+		if (GameManager.Instance != null && GameManager.Instance.GameConf != null)
+			InstantiateItem(GameManager.Instance.GameConf.Silvercoin, pos);
 	}
 
 	public void SummonGoldCoin(Vector2 pos)
 	{
-		InstantiateItem(GameManager.Instance.GameConf.Goldcoin, pos);
+		if (GameManager.Instance != null && GameManager.Instance.GameConf != null)
+			InstantiateItem(GameManager.Instance.GameConf.Goldcoin, pos);
 	}
 
 	private void InstantiateItem(GameObject prefab, Vector2 pos)
 	{
-		Allcoin component = PoolManager.Instance.GetObj(prefab).GetComponent<Allcoin>();
+		if (prefab == null || PoolManager.Instance == null) return;
+		GameObject itemObject = PoolManager.Instance.GetObj(prefab);
+		Allcoin component = itemObject != null ? itemObject.GetComponent<Allcoin>() : null;
+		if (component == null)
+		{
+			if (itemObject != null) Object.Destroy(itemObject);
+			Debug.LogError("[LvItemManager] Coin prefab is missing the Allcoin component.");
+			return;
+		}
 		component.transform.SetParent(null);
 		component.InitForItem(pos);
 	}

@@ -115,7 +115,23 @@ public class JalapenoZombie : PlantZombie
 				lineAllGrid[num3].snow.DirctClear(6, synClient: false);
 			}
 		}
-		Object.Instantiate(GameManager.Instance.GameConf.JalapenoBoom).GetComponent<JalapenoBoom>().CreateInit(base.CurrGrid, GetBulletSortOrder());
+		GameObject boomPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.JalapenoBoom : null;
+		if (boomPrefab != null)
+		{
+			GameObject boomObject = Object.Instantiate(boomPrefab);
+			JalapenoBoom boom = boomObject != null ? boomObject.GetComponent<JalapenoBoom>() : null;
+			if (boom != null)
+				boom.CreateInit(base.CurrGrid, GetBulletSortOrder());
+			else
+			{
+				if (boomObject != null) Object.Destroy(boomObject);
+				Debug.LogError("[JalapenoZombie] JalapenoBoom prefab is missing its JalapenoBoom component.");
+			}
+		}
+		else
+		{
+			Debug.LogWarning("[JalapenoZombie] JalapenoBoom prefab is not configured; skipping the explosion visual.");
+		}
 		CameraControl.Instance.ShakeCamera(base.transform.position);
 		ServerSendSyn(1);
 		DirectDead(canDropItem: false, 0f);

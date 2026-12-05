@@ -291,14 +291,14 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 		set
 		{
-			if (state == ZombieState.Dead || ((IsCriticalState || dontChangeState) && value != ZombieState.Dead && LVManager.Instance.GameIsStart) || (GameManager.Instance.isClient && value == ZombieState.Dead))
+			if (state == ZombieState.Dead || ((IsCriticalState || dontChangeState) && value != ZombieState.Dead && LVManager.Instance != null && LVManager.Instance.GameIsStart) || (GameManager.Instance != null && GameManager.Instance.isClient && value == ZombieState.Dead))
 			{
 				return;
 			}
 			if (value == ZombieState.Dead)
 			{
 				dontChangeState = false;
-				if (GameManager.Instance.isServer)
+				if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 				{
 					SynItem synItem = new SynItem();
 					synItem.OnlineId = OnlineId;
@@ -399,29 +399,26 @@ public abstract class ZombieBase : MonoBehaviour
 			}
 			if (num != -1 && currHpState != num)
 			{
-				SpriteChangeEvent(E1HpStateSprite[num]);
-				EquipRenderer.sprite = E1HpStateSprite[num];
-				if (E1HpStateSprite[num] == null)
+				Sprite sprite = num < E1HpStateSprite.Count ? E1HpStateSprite[num] : null;
+				SpriteChangeEvent(sprite);
+				if (EquipRenderer != null)
 				{
-					EquipRenderer.enabled = false;
+					EquipRenderer.sprite = sprite;
+					EquipRenderer.enabled = sprite != null;
 				}
 				currHpState = num;
 			}
 			if (hp == (int)((float)MaxHP * BaseTransform.localScale.x * BaseTransform.localScale.x))
 			{
-				if (E1HpStateSprite.Count != 0)
+				if (EquipRenderer != null)
 				{
-					EquipRenderer.sprite = E1HpStateSprite[0];
-					EquipRenderer.enabled = true;
-				}
-				else if (EquipRenderer != null)
-				{
-					EquipRenderer.enabled = false;
+					EquipRenderer.sprite = E1HpStateSprite.Count > 0 ? E1HpStateSprite[0] : null;
+					EquipRenderer.enabled = EquipRenderer.sprite != null;
 				}
 			}
 			if (hp <= 0)
 			{
-				if (!GameManager.Instance.isClient)
+				if (GameManager.Instance == null || !GameManager.Instance.isClient)
 				{
 					ReleaseAll();
 					if (DoorHp > 0)
@@ -447,7 +444,10 @@ public abstract class ZombieBase : MonoBehaviour
 					Hp = 0;
 				}
 			}
-			CreatePanel.Instance.ChangeHp(null, this);
+			if (CreatePanel.Instance != null)
+			{
+				CreatePanel.Instance.ChangeHp(null, this);
+			}
 		}
 	}
 
@@ -459,7 +459,7 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 		set
 		{
-			if (ZombieManager.Instance.ZombieInvincible)
+			if (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible)
 			{
 				return;
 			}
@@ -478,11 +478,12 @@ public abstract class ZombieBase : MonoBehaviour
 			}
 			if (num != -1 && currDoorHpState != num)
 			{
-				SpriteChangeEvent(DoorHpStateSprite[num]);
-				DoorRenderer.sprite = DoorHpStateSprite[num];
-				if (DoorHpStateSprite[num] == null)
+				Sprite sprite = num < DoorHpStateSprite.Count ? DoorHpStateSprite[num] : null;
+				SpriteChangeEvent(sprite);
+				if (DoorRenderer != null)
 				{
-					DoorRenderer.enabled = false;
+					DoorRenderer.sprite = sprite;
+					DoorRenderer.enabled = sprite != null;
 				}
 				currDoorHpState = num;
 			}
@@ -497,7 +498,7 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 		set
 		{
-			if (ZombieManager.Instance.ZombieInvincible)
+			if (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible)
 			{
 				return;
 			}
@@ -512,11 +513,12 @@ public abstract class ZombieBase : MonoBehaviour
 			}
 			if (num != -1 && currArmorHpState != num)
 			{
-				SpriteChangeEvent(ArmorHpStateSprite[num]);
-				ArmorRenderer.sprite = ArmorHpStateSprite[num];
-				if (ArmorHpStateSprite[num] == null)
+				Sprite sprite = num < ArmorHpStateSprite.Count ? ArmorHpStateSprite[num] : null;
+				SpriteChangeEvent(sprite);
+				if (ArmorRenderer != null)
 				{
-					ArmorRenderer.enabled = false;
+					ArmorRenderer.sprite = sprite;
+					ArmorRenderer.enabled = sprite != null;
 				}
 				currArmorHpState = num;
 			}
@@ -967,11 +969,14 @@ public abstract class ZombieBase : MonoBehaviour
 			}
 			animPos = animator.transform.localPosition;
 		}
-		if (sprites[0].maskInteraction != SpriteMaskInteraction.VisibleOutsideMask)
+		if (sprites.Count > 0 && sprites[0] != null && sprites[0].maskInteraction != SpriteMaskInteraction.VisibleOutsideMask)
 		{
 			for (int i = 0; i < sprites.Count; i++)
 			{
-				sprites[i].maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
+				if (sprites[i] != null)
+				{
+					sprites[i].maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
+				}
 			}
 		}
 		isDropArm = false;
@@ -1099,8 +1104,11 @@ public abstract class ZombieBase : MonoBehaviour
 		if (DoorHpState.Count > 0)
 		{
 			DoorHp = DoorHpState[0];
-			DoorRenderer.sprite = DoorHpStateSprite[0];
-			DoorRenderer.enabled = true;
+			if (DoorRenderer != null)
+			{
+				DoorRenderer.sprite = DoorHpStateSprite.Count > 0 ? DoorHpStateSprite[0] : null;
+				DoorRenderer.enabled = DoorRenderer.sprite != null;
+			}
 		}
 		else if (DoorRenderer != null)
 		{
@@ -1110,8 +1118,11 @@ public abstract class ZombieBase : MonoBehaviour
 		if (ArmorHpState.Count > 0)
 		{
 			ArmorHp = ArmorHpState[0];
-			ArmorRenderer.sprite = ArmorHpStateSprite[0];
-			ArmorRenderer.enabled = true;
+			if (ArmorRenderer != null)
+			{
+				ArmorRenderer.sprite = ArmorHpStateSprite.Count > 0 ? ArmorHpStateSprite[0] : null;
+				ArmorRenderer.enabled = ArmorRenderer.sprite != null;
+			}
 		}
 		else if (ArmorRenderer != null)
 		{
@@ -1461,6 +1472,60 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 	}
 
+	protected T GetPooledEffect<T>(GameObject prefab, string effectName) where T : Component
+	{
+		if (prefab == null)
+		{
+			Debug.LogWarning("[ZombieBase] Cannot spawn " + effectName + ": prefab is not configured.");
+			return null;
+		}
+
+		if (PoolManager.Instance == null)
+		{
+			Debug.LogWarning("[ZombieBase] Cannot spawn " + effectName + ": pool manager is unavailable.");
+			return null;
+		}
+
+		GameObject pooledObject = PoolManager.Instance.GetObj(prefab);
+		if (pooledObject == null)
+		{
+			Debug.LogWarning("[ZombieBase] Pool could not provide " + effectName + ".");
+			return null;
+		}
+
+		T effect = pooledObject.GetComponent<T>();
+		if (effect == null)
+		{
+			Debug.LogError("[ZombieBase] Pooled object '" + pooledObject.name +
+			               "' is missing required component " + typeof(T).Name + " for " + effectName + ".");
+			Object.Destroy(pooledObject);
+			return null;
+		}
+
+		return effect;
+	}
+
+	protected GameObject GetPooledEffectObject(GameObject prefab, string effectName)
+	{
+		if (prefab == null)
+		{
+			Debug.LogWarning("[ZombieBase] Cannot spawn " + effectName + ": prefab is not configured.");
+			return null;
+		}
+
+		if (PoolManager.Instance == null)
+		{
+			Debug.LogWarning("[ZombieBase] Cannot spawn " + effectName + ": pool manager is unavailable.");
+			return null;
+		}
+
+		GameObject pooledObject = PoolManager.Instance.GetObj(prefab);
+		if (pooledObject == null)
+			Debug.LogWarning("[ZombieBase] Pool could not provide " + effectName + ".");
+
+		return pooledObject;
+	}
+
 	private IEnumerator MoveInWater()
 	{
 		going = true;
@@ -1480,16 +1545,19 @@ public abstract class ZombieBase : MonoBehaviour
 		BaseTransform.localPosition = new Vector3(BaseTransform.localPosition.x, TargetBaseY - InWaterDepth);
 		InWater = true;
 		yield return new WaitForFixedUpdate();
-		Splash component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash).GetComponent<Splash>();
-		component.CreateInit(new Vector2(base.transform.position.x, CurrGrid.Position.y), CurrGrid.Point.y);
-		component.transform.localScale = SplashScale;
-		if (Random.Range(1, 3) == 1)
+		GameObject splashPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Splash : null;
+		Splash component = GetPooledEffect<Splash>(splashPrefab, "water splash");
+		if (component != null)
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, base.transform.position);
+			component.CreateInit(new Vector2(base.transform.position.x, CurrGrid.Position.y), CurrGrid.Point.y);
+			component.transform.localScale = SplashScale;
 		}
-		else
+		if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, base.transform.position);
+			if (Random.Range(1, 3) == 1)
+				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, base.transform.position);
+			else
+				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, base.transform.position);
 		}
 		going = false;
 	}
@@ -1634,13 +1702,13 @@ public abstract class ZombieBase : MonoBehaviour
 		{
 			attackValue = 0;
 		}
-		if (ZombieManager.Instance.ZombieInvincible)
+		if (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible)
 		{
 			attackValue = 0;
 		}
 		if (DoorHp > 0 && ((dirction.x > 0f && IsFacingLeft) || (dirction.x < 0f && !IsFacingLeft)))
 		{
-			if (attackValue > 0 || ZombieManager.Instance.ZombieInvincible)
+			if (attackValue > 0 || (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible))
 			{
 				if (DoorBrightCoroutine != null)
 				{
@@ -1666,7 +1734,7 @@ public abstract class ZombieBase : MonoBehaviour
 			}
 			ArmorHp -= num;
 		}
-		if (attackValue > 0 || ZombieManager.Instance.ZombieInvincible)
+		if (attackValue > 0 || (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible))
 		{
 			if (BrightCoroutine != null)
 			{
@@ -1698,13 +1766,13 @@ public abstract class ZombieBase : MonoBehaviour
 			attackValue = (int)(1.5f * (float)attackValue);
 		}
 		attackValue = HandleBoomHurt(attackValue);
-		if (ZombieManager.Instance.ZombieInvincible)
+		if (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible)
 		{
 			attackValue = 0;
 		}
-		if (attackValue >= num && !ZombieManager.Instance.ZombieInvincible)
+		if (attackValue >= num && (ZombieManager.Instance == null || !ZombieManager.Instance.ZombieInvincible))
 		{
-			if (GameManager.Instance.isServer && GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1713,7 +1781,7 @@ public abstract class ZombieBase : MonoBehaviour
 				synItem.SynCode[1] = 1;
 				OnlineNetworkServer.Instance.SendSynBag(synItem);
 			}
-			if (!GameManager.Instance.isClient)
+			if (GameManager.Instance == null || !GameManager.Instance.isClient)
 			{
 				BoomDeadEvent();
 				if (InWater || num <= 0)
@@ -1751,7 +1819,7 @@ public abstract class ZombieBase : MonoBehaviour
 			return;
 		}
 		NAttackValue = HandleHurt(NAttackValue, dirction);
-		if (ZombieManager.Instance.ZombieInvincible)
+		if (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible)
 		{
 			NAttackValue = 0;
 		}
@@ -1769,7 +1837,7 @@ public abstract class ZombieBase : MonoBehaviour
 			{
 				num = 500;
 			}
-			if (num > 0 || ZombieManager.Instance.ZombieInvincible)
+			if (num > 0 || (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible))
 			{
 				if (DoorBrightCoroutine != null)
 				{
@@ -1807,7 +1875,7 @@ public abstract class ZombieBase : MonoBehaviour
 			}
 			ArmorHp -= num3;
 		}
-		if (num2 > 0 || ZombieManager.Instance.ZombieInvincible)
+		if (num2 > 0 || (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible))
 		{
 			if (BrightCoroutine != null)
 			{
@@ -1832,9 +1900,10 @@ public abstract class ZombieBase : MonoBehaviour
 
 	public void CleanerDead(bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
-			if (GameManager.Instance.isServer && State != ZombieState.Dead && !synClient)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && State != ZombieState.Dead && !synClient &&
+			    OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1843,7 +1912,16 @@ public abstract class ZombieBase : MonoBehaviour
 				synItem.SynCode[1] = 3;
 				OnlineNetworkServer.Instance.SendSynBag(synItem);
 			}
-			Object.Instantiate(GameManager.Instance.GameConf.ImitaterParticle).transform.position = base.transform.position;
+			GameObject imitaterPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.ImitaterParticle : null;
+			if (imitaterPrefab != null)
+			{
+				GameObject imitaterEffect = Object.Instantiate(imitaterPrefab);
+				if (imitaterEffect != null) imitaterEffect.transform.position = base.transform.position;
+			}
+			else
+			{
+				Debug.LogWarning("[ZombieBase] Imitater particle prefab is unavailable; skipping the cleaner-death visual.");
+			}
 			Hp = 0;
 			Dead(canDropItem: true, 0f);
 		}
@@ -1868,21 +1946,45 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 	}
 
+	private void ReturnToPool()
+	{
+		GameObject prefab = null;
+		if (GameManager.Instance != null && GameManager.Instance.GameConf != null)
+			prefab = Prefab;
+
+		if (prefab != null && PoolManager.Instance != null)
+		{
+			PoolManager.Instance.PushObj(prefab, base.gameObject);
+			return;
+		}
+
+		Debug.LogError("[ZombieBase] Cannot return dead zombie '" + base.gameObject.name +
+		               "' to its pool because its configured prefab is unavailable. Destroying the instance.");
+		base.gameObject.SetActive(false);
+		Object.Destroy(base.gameObject);
+	}
+
 	private void Dead(bool canDropItem = true, float delay = 1f)
 	{
-		CreatePanel.Instance.ZombieDeadEvent(this);
+		if (CreatePanel.Instance != null)
+			CreatePanel.Instance.ZombieDeadEvent(this);
 		hp = 0;
-		collider2d.enabled = false;
+		if (collider2d != null)
+			collider2d.enabled = false;
 		ZombieOnDead(canDropItem);
-		if (canDropItem && LV.Instance.CurrLVType != LVType.IZombie)
+		if (canDropItem && LV.Instance != null && LV.Instance.CurrLVType != LVType.IZombie &&
+		    LvItemManager.Instance != null)
 		{
 			LvItemManager.Instance.DropCoin(base.transform.position);
 		}
 		StopAllCoroutines();
-		ZombieManager.Instance.RemoveZombie(this);
+		if (ZombieManager.Instance != null)
+			ZombieManager.Instance.RemoveZombie(this);
+		else
+			Debug.LogWarning("[ZombieBase] ZombieManager is unavailable while cleaning up a dead zombie.");
 		if (delay == 0f)
 		{
-			PoolManager.Instance.PushObj(Prefab, base.gameObject);
+			ReturnToPool();
 		}
 		else
 		{
@@ -1893,6 +1995,11 @@ public abstract class ZombieBase : MonoBehaviour
 	private IEnumerator DeadWait(float delay)
 	{
 		yield return new WaitForSeconds(delay);
+		if (sprites.Count == 0 || sprites[0] == null)
+		{
+			ReturnToPool();
+			yield break;
+		}
 		float currAlpha = sprites[0].color.a;
 		while (currAlpha > 0f)
 		{
@@ -1900,11 +2007,17 @@ public abstract class ZombieBase : MonoBehaviour
 			currAlpha -= 8f * Time.deltaTime;
 			SetAlpha(currAlpha);
 		}
-		PoolManager.Instance.PushObj(Prefab, base.gameObject);
+		ReturnToPool();
 	}
 
 	protected IEnumerator BrightnessEffect(float targetBright, UnityAction fun)
 	{
+		if (sprites.Count == 0 || sprites[0] == null || sprites[0].sharedMaterial == null)
+		{
+			fun?.Invoke();
+			BrightCoroutine = null;
+			yield break;
+		}
 		float currBright = sprites[0].material.GetFloat("_Brightness");
 		while (currBright < targetBright)
 		{
@@ -2220,7 +2333,9 @@ public abstract class ZombieBase : MonoBehaviour
 			icetrapCoroutine = StartCoroutine(DoFuncWait(() =>
 			{
 				UnIce();
-				PoolManager.Instance.GetObj(GameManager.Instance.GameConf.UnIceParticle).transform.position = base.transform.position;
+				GameObject particlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.UnIceParticle : null;
+				GameObject particle = GetPooledEffectObject(particlePrefab, "unfreeze particle");
+				if (particle != null) particle.transform.position = base.transform.position;
 			}, time));
 			FrozenLevel = 10;
 			if (!InWater)
@@ -2446,20 +2561,39 @@ public abstract class ZombieBase : MonoBehaviour
 
 	public void Dizzy(int dizzyTime, bool isSyn = false)
 	{
+		if (GameManager.Instance == null)
+			return;
 		if ((isSyn || !GameManager.Instance.isClient) && State != ZombieState.Dead && !(HeadRenderer == null) && !IsCriticalState && !BanAllInmobilize && canDizzy && !isDropHead)
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.dizzy, base.transform.position);
+			if (AudioManager.Instance != null && GameManager.Instance.AudioConf != null)
+				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.dizzy, base.transform.position);
+			if (DizzyObject == null)
+			{
+				GameObject dizzyPrefab = GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Dizzy : null;
+				if (dizzyPrefab == null)
+				{
+					Debug.LogWarning("[ZombieBase] Dizzy effect prefab is not configured; skipping dizzy status.");
+					return;
+				}
+				DizzyObject = Object.Instantiate(dizzyPrefab);
+				if (DizzyObject == null)
+					return;
+				DizzyObject.transform.SetParent(base.transform);
+			}
+			SortingGroup dizzySorting = DizzyObject.GetComponent<SortingGroup>();
+			if (dizzySorting == null)
+			{
+				Debug.LogError("[ZombieBase] Dizzy effect prefab is missing SortingGroup.");
+				Object.Destroy(DizzyObject);
+				DizzyObject = null;
+				return;
+			}
 			isDizzy = true;
 			this.dizzyTime += dizzyTime;
 			ResetAnimationSpeed();
-			if (DizzyObject == null)
-			{
-				DizzyObject = Object.Instantiate(GameManager.Instance.GameConf.Dizzy);
-				DizzyObject.transform.SetParent(base.transform);
-			}
 			DizzyObject.SetActive(value: true);
 			DizzyObject.transform.position = HeadRenderer.transform.position + new Vector3(0f, 0.2f);
-			DizzyObject.GetComponent<SortingGroup>().sortingOrder = Sorting.sortingOrder + 1;
+			dizzySorting.sortingOrder = Sorting.sortingOrder + 1;
 			if (dizzyCoroutine != null)
 			{
 				StopCoroutine(dizzyCoroutine);
@@ -2511,7 +2645,10 @@ public abstract class ZombieBase : MonoBehaviour
 
 	protected void DropEquip(SpriteRenderer renderer)
 	{
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.EquipDropEF).GetComponent<EquipDropEF>().CreateInit(Sorting.sortingOrder, CurrGrid, renderer, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
+		GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.EquipDropEF : null;
+		EquipDropEF effect = GetPooledEffect<EquipDropEF>(prefab, "equipment drop");
+		if (effect != null)
+			effect.CreateInit(Sorting.sortingOrder, CurrGrid, renderer, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
 	}
 
 	protected void DropArm()
@@ -2531,7 +2668,10 @@ public abstract class ZombieBase : MonoBehaviour
 			{
 				LowArmRenderer.material.SetInt("_OpenDisplay", 0);
 			}
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.ArmDropEF).GetComponent<ArmDropEF>().CreateInit(Sorting.sortingOrder, CurrGrid, MidArmRenderer, LowArmRenderer, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
+			GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.ArmDropEF : null;
+			ArmDropEF effect = GetPooledEffect<ArmDropEF>(prefab, "arm drop");
+			if (effect != null)
+				effect.CreateInit(Sorting.sortingOrder, CurrGrid, MidArmRenderer, LowArmRenderer, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
 		}
 	}
 
@@ -2541,8 +2681,12 @@ public abstract class ZombieBase : MonoBehaviour
 		{
 			if (NeedDropHead)
 			{
-				PoolManager.Instance.GetObj(GameManager.Instance.GameConf.HeadDropEF).GetComponent<HeadDropEF>().CreateInit(Sorting.sortingOrder, CurrGrid, HeadRenderer, headSprites, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
-				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropHead, base.transform.position);
+				GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.HeadDropEF : null;
+				HeadDropEF effect = GetPooledEffect<HeadDropEF>(prefab, "head drop");
+				if (effect != null)
+					effect.CreateInit(Sorting.sortingOrder, CurrGrid, HeadRenderer, headSprites, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
+				if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropHead, base.transform.position);
 			}
 			isDropHead = true;
 			for (int i = 0; i < headSprites.Count; i++)

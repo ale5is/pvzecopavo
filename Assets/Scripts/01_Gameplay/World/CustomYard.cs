@@ -112,10 +112,10 @@ public class CustomYard : MapBase
 		{
 			yield return new WaitForSeconds(0.3f);
 			cloudi++;
-			if (!(CameraControl.Instance.CurrMap == this))
-			{
+			if (CameraControl.Instance == null || CameraControl.Instance.CurrMap != this ||
+			    SkyManager.Instance == null || GameManager.Instance == null ||
+			    GameManager.Instance.GameConf == null || PoolManager.Instance == null)
 				continue;
-			}
 			int num = SkyManager.Instance.RainScale;
 			if (num == 0)
 			{
@@ -142,7 +142,8 @@ public class CustomYard : MapBase
 				else if (SkyManager.Instance.HailScale > 0)
 				{
 					Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(vector);
-					if (Vector2.Distance(gridByWorldPos.Position, vector) > 0.8f || gridByWorldPos.CoverNum <= 0)
+					if (gridByWorldPos != null &&
+					    (Vector2.Distance(gridByWorldPos.Position, vector) > 0.8f || gridByWorldPos.CoverNum <= 0))
 					{
 						gameObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.HailParticle);
 					}
@@ -162,9 +163,9 @@ public class CustomYard : MapBase
 		{
 			yield return new WaitForSeconds(8f);
 			if (!SkySunCondition())
-			{
 				break;
-			}
+			if (LVManager.Instance == null || SkyManager.Instance == null || SeedBank.Instance == null)
+				continue;
 			if (LVManager.Instance.GameIsStart && SkyManager.Instance.RainScale < 6 && SkyManager.Instance.SnowScale < 6 && SkyManager.Instance.HailScale < 3)
 			{
 				if (SkyManager.Instance.GetIsDay() && SeedBank.Instance.NeedSummonSun)
@@ -185,6 +186,9 @@ public class CustomYard : MapBase
 
 	protected override void TimeChange(int time)
 	{
+		if (SkyManager.Instance == null || MapManager.Instance == null || gridList == null)
+			return;
+
 		LightOpenClose();
 		if (time == 300)
 		{
@@ -224,25 +228,35 @@ public class CustomYard : MapBase
 			puddleColor = new Color(1f - 0.3f * num3, 1f - 0.3f * num3, 0.7f + 0.3f * num3);
 			SnowScence.color = new Color(1f - 0.22f * num3, 1f - 0.22f * num3, 1f, SnowScence.color.a);
 		}
-		for (int i = 0; i < MapManager.Instance.puddles.Count; i++)
+		if (MapManager.Instance != null && MapManager.Instance.puddles != null)
 		{
-			if (MapManager.Instance.GetCurrMap(MapManager.Instance.puddles[i].transform.position) == this)
+			for (int i = 0; i < MapManager.Instance.puddles.Count; i++)
 			{
-				MapManager.Instance.puddles[i].spriteRenderer.color = new Color(puddleColor.r, puddleColor.g, puddleColor.b, MapManager.Instance.puddles[i].spriteRenderer.color.a);
+				Puddle puddle = MapManager.Instance.puddles[i];
+				if (puddle != null && puddle.spriteRenderer != null &&
+				    MapManager.Instance.GetCurrMap(puddle.transform.position) == this)
+				{
+					puddle.spriteRenderer.color = new Color(
+						puddleColor.r, puddleColor.g, puddleColor.b,
+						puddle.spriteRenderer.color.a);
+				}
 			}
 		}
 		for (int j = 0; j < tiles.Count; j++)
 		{
-			tiles[j].SetColor(new Color(puddleColor.r, puddleColor.g, puddleColor.b, 1f));
+			if (tiles[j] != null)
+				tiles[j].SetColor(new Color(puddleColor.r, puddleColor.g, puddleColor.b, 1f));
 		}
 		for (int k = 0; k < SnowsList.Count; k++)
 		{
+			if (SnowsList[k] == null) continue;
 			SnowsList[k].TimeChange();
 			SnowsList[k].ChangeColor(SnowScence.color);
 		}
 		for (int l = 0; l < ScenceItem.Count; l++)
 		{
-			ScenceItem[l].color = new Color(puddleColor.r, puddleColor.g, puddleColor.b, 1f);
+			if (ScenceItem[l] != null)
+				ScenceItem[l].color = new Color(puddleColor.r, puddleColor.g, puddleColor.b, 1f);
 		}
 		int hailScale = SkyManager.Instance.HailScale;
 		if (!HailSence1.enabled && hailScale > 0)
@@ -272,7 +286,8 @@ public class CustomYard : MapBase
 				StartCoroutine(HailDisplay(HailSence3, isOpen: false));
 			}
 		}
-		if (GameManager.Instance.isClient || !LVManager.Instance.GameIsStart)
+		if (GameManager.Instance == null || GameManager.Instance.isClient ||
+		    LVManager.Instance == null || !LVManager.Instance.GameIsStart)
 		{
 			return;
 		}
@@ -299,7 +314,7 @@ public class CustomYard : MapBase
 			List<Grid> list = new List<Grid>();
 			for (int m = 0; m < gridList.Count; m++)
 			{
-				if (gridList[m].Point.x >= GraveStoneLine && !gridList[m].HaveGraveStone)
+				if (gridList[m] != null && gridList[m].Point.x >= GraveStoneLine && !gridList[m].HaveGraveStone)
 				{
 					list.Add(gridList[m]);
 				}
@@ -310,13 +325,14 @@ public class CustomYard : MapBase
 				list[Random.Range(0, list.Count)].HaveGraveStone = true;
 			}
 		}
-		if (SkyManager.Instance.RainScale == 0 && SkyManager.Instance.HailScale == 0 && puddles.Count > 0 && Random.Range(0, 15) > 10)
+		if (MapManager.Instance.puddles != null &&
+		    SkyManager.Instance.RainScale == 0 && SkyManager.Instance.HailScale == 0 &&
+		    MapManager.Instance.puddles.Count > 0 && Random.Range(0, 15) > 10)
 		{
-			int index = Random.Range(0, puddles.Count);
-			if (MapManager.Instance.GetCurrMap(puddles[index].transform.position) == this)
-			{
-				puddles[index].StartDisappear();
-			}
+			int index = Random.Range(0, MapManager.Instance.puddles.Count);
+			Puddle puddle = MapManager.Instance.puddles[index];
+			if (puddle != null && MapManager.Instance.GetCurrMap(puddle.transform.position) == this)
+				puddle.StartDisappear();
 		}
 		if (SkyManager.Instance.RainScale <= 2)
 		{
@@ -331,8 +347,10 @@ public class CustomYard : MapBase
 		{
 			return;
 		}
+		if (gridList == null || gridList.Count == 0 || MapManager.Instance.puddles == null)
+			return;
 		int num5 = Random.Range(0, gridList.Count);
-		if (gridList[num5].isHavePuddle || puddles.Count >= 5)
+		if (gridList[num5] == null || gridList[num5].isHavePuddle || MapManager.Instance.puddles.Count >= 5)
 		{
 			return;
 		}
@@ -390,8 +408,12 @@ public class CustomYard : MapBase
 		{
 			return;
 		}
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null ||
+		    GameManager.Instance.GameConf.Puddle == null || MapManager.Instance == null)
+			return;
+
 		PuddleSpawn puddleSpawn = new PuddleSpawn();
-		if (GameManager.Instance.isServer)
+		if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 		{
 			puddleSpawn.OnlineId = OnlineNetworkServer.Instance.ItemId;
 			for (int n = 0; n < list2.Count; n++)
@@ -401,9 +423,17 @@ public class CustomYard : MapBase
 			puddleSpawn.InitPos = vector + new Vector2(0f, -0.3f);
 			OnlineNetworkServer.Instance.SpawnPuddle(puddleSpawn);
 		}
-		Puddle component = Object.Instantiate(GameManager.Instance.GameConf.Puddle).GetComponent<Puddle>();
+		GameObject puddleObject = Object.Instantiate(GameManager.Instance.GameConf.Puddle);
+		Puddle component = puddleObject != null ? puddleObject.GetComponent<Puddle>() : null;
+		if (component == null)
+		{
+			if (puddleObject != null) Object.Destroy(puddleObject);
+			Debug.LogError("[CustomYard] Puddle prefab is missing Puddle component.");
+			return;
+		}
 		component.CreateInit(list2, vector + new Vector2(0f, -0.3f), puddleSpawn.OnlineId);
 		component.transform.SetParent(base.transform);
+		if (MapManager.Instance.puddles == null) MapManager.Instance.puddles = new List<Puddle>();
 		MapManager.Instance.puddles.Add(component);
 	}
 
@@ -422,10 +452,13 @@ public class CustomYard : MapBase
 
 	public override void SpawnMower()
 	{
+		if (GameManager.Instance == null || GameManager.Instance.isClient)
+			return;
+
 		if (!GameManager.Instance.isClient)
 		{
 			SpMower();
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynMap synMap = new SynMap();
 				synMap.SynCode[0] = 2;
@@ -535,13 +568,22 @@ public class CustomYard : MapBase
 
 	private void SpawnSnow(bool Fade)
 	{
-		if (SnowsList.Count > 0)
-		{
+		if (SnowsList == null) SnowsList = new List<Snow>();
+		if (SnowsList.Count > 0 || gridList == null ||
+		    GameManager.Instance == null || GameManager.Instance.GameConf == null ||
+		    GameManager.Instance.GameConf.Snow == null)
 			return;
-		}
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			Snow component = Object.Instantiate(GameManager.Instance.GameConf.Snow).GetComponent<Snow>();
+			if (gridList[i] == null) continue;
+			GameObject snowObject = Object.Instantiate(GameManager.Instance.GameConf.Snow);
+			Snow component = snowObject != null ? snowObject.GetComponent<Snow>() : null;
+			if (component == null)
+			{
+				if (snowObject != null) Object.Destroy(snowObject);
+				Debug.LogError("[CustomYard] Snow prefab is missing Snow component.");
+				continue;
+			}
 			component.transform.position = gridList[i].Position;
 			component.CreateInit(gridList[i], Fade);
 			component.transform.SetParent(base.transform);
@@ -563,14 +605,15 @@ public class CustomYard : MapBase
 
 	public override void SpawnAllGraveStone()
 	{
-		if (GameManager.Instance.isClient || GraveStoneNum <= 0)
+		if (GameManager.Instance == null || GameManager.Instance.isClient ||
+		    gridList == null || GraveStoneNum <= 0)
 		{
 			return;
 		}
 		List<Grid> list = new List<Grid>();
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i].Point.x >= GraveStoneLine && !gridList[i].HaveGraveStone)
+			if (gridList[i] != null && gridList[i].Point.x >= GraveStoneLine && !gridList[i].HaveGraveStone)
 			{
 				list.Add(gridList[i]);
 			}
@@ -592,7 +635,7 @@ public class CustomYard : MapBase
 
 	protected override void OwnerSynMap(SynMap Syn)
 	{
-		if (Syn.SynCode[0] == 2)
+		if (Syn != null && Syn.SynCode != null && Syn.SynCode.Length > 0 && Syn.SynCode[0] == 2)
 		{
 			SpMower();
 		}
@@ -600,17 +643,30 @@ public class CustomYard : MapBase
 
 	private void SpMower()
 	{
+		if (mowers == null) mowers = new List<LawnMower>();
 		for (int i = 0; i < mowers.Count; i++)
 		{
-			if (!mowers[i].IsRun)
+			if (mowers[i] != null && !mowers[i].IsRun)
 			{
 				mowers[i].DestroyMower();
 			}
 		}
+		if (MapManager.Instance == null || GameManager.Instance == null ||
+		    GameManager.Instance.GameConf == null || GameManager.Instance.GameConf.LawnMover == null ||
+		    PoolManager.Instance == null)
+			return;
 		for (int j = 0; j < MapGridNum.y; j++)
 		{
 			Grid farestGrid = MapManager.Instance.GetFarestGrid(base.transform.position, getLeft: true, j);
-			LawnMower component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.LawnMover).GetComponent<LawnMower>();
+			if (farestGrid == null) continue;
+			GameObject mowerObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.LawnMover);
+			LawnMower component = mowerObject != null ? mowerObject.GetComponent<LawnMower>() : null;
+			if (component == null)
+			{
+				if (mowerObject != null) Object.Destroy(mowerObject);
+				Debug.LogError("[CustomYard] LawnMover prefab is missing LawnMower component.");
+				continue;
+			}
 			component.Init(farestGrid, new Vector2(farestGrid.Position.x - 1.2f, farestGrid.Position.y - 0.2f));
 			component.transform.SetParent(base.transform);
 			component.OnlineID = j;
@@ -699,71 +755,94 @@ public class CustomYard : MapBase
 	}
 
 	public override void CustomMapEditInit(int vertical, int horizontal, CustomMapSave save)
-	{
-		mapGridNum = new Vector2Int(horizontal, vertical);
-		float num = 7.85f / (float)vertical;
-		float num2 = 14.62f / (float)horizontal;
-		Vector3 vector = base.transform.position + new Vector3(-7.65f + num2 / 2f, 3.15f - num / 2f);
-		for (int i = 0; i < vertical; i++)
-		{
-			for (int j = 0; j < horizontal; j++)
-			{
-				GridList.Add(new Grid(new Vector2Int(j, i), vector + new Vector3(num2 * (float)j, (0f - num) * (float)i, 0f)));
-			}
-		}
-		float y = 2.9f / (float)vertical;
-		float x = 6.2f / (float)horizontal;
-		for (int k = 0; k < GridList.Count; k++)
-		{
-			CustomTile component = Object.Instantiate(GameManager.Instance.GameConf.CustomTile).GetComponent<CustomTile>();
-			component.transform.position = GridList[k].Position;
-			component.transform.SetParent(TilesGroup);
-			component.transform.localScale = new Vector3(x, y);
-			tiles.Add(component);
-			if (GridList[k].Point.x < save.HorizontalNum && GridList[k].Point.y < save.VerticalNum)
-			{
-				int num3 = GridList[k].Point.x + GridList[k].Point.y * save.HorizontalNum;
-				if (save.tileTypes.Count > num3)
-				{
-					component.SetType(save.tileTypes[num3], GridList[k]);
-				}
-				else
-				{
-					component.SetType(TileType.Grass, GridList[k]);
-				}
-			}
-			else
-			{
-				component.SetType(TileType.Grass, GridList[k]);
-			}
-		}
-		if (save.HouseType > 0 && save.HouseType < HouseSprites.Count)
-		{
-			HouseREnder.sprite = HouseSprites[save.HouseType];
-		}
-		else
-		{
-			HouseREnder.sprite = HouseSprites[0];
-		}
-		if (save.FenceType > 0 && save.FenceType < FenceSprites.Count)
-		{
-			FenceREnder.sprite = FenceSprites[save.FenceType];
-			FenceShadowREnder.sprite = FenceShadowSprites[save.FenceType];
-		}
-		else
-		{
-			FenceREnder.sprite = FenceSprites[0];
-			FenceShadowREnder.sprite = FenceShadowSprites[0];
-		}
-		if (save.FenceBackType > 0 && save.FenceBackType < HouseSprites.Count)
-		{
-			FenceBackREnder.sprite = FenceBackSprites[save.FenceBackType];
-		}
-		else
-		{
-			FenceBackREnder.sprite = FenceBackSprites[0];
-		}
-	}
+    {
+        if (save == null || vertical <= 0 || horizontal <= 0 ||
+            GameManager.Instance == null || GameManager.Instance.GameConf == null ||
+            GameManager.Instance.GameConf.CustomTile == null || TilesGroup == null)
+        {
+            Debug.LogError("[CustomYard] Cannot initialize custom map: invalid dimensions, save or tile prefab.");
+            return;
+        }
+
+        if (GridList == null) GridList = new List<Grid>();
+        if (tiles == null) tiles = new List<CustomTile>();
+        for (int i = 0; i < tiles.Count; i++)
+        {
+            if (tiles[i] != null)
+                Object.Destroy(tiles[i].gameObject);
+        }
+        GridList.Clear();
+        tiles.Clear();
+        if (save.tileTypes == null) save.tileTypes = new List<TileType>();
+
+        mapGridNum = new Vector2Int(horizontal, vertical);
+        float cellHeight = 7.85f / vertical;
+        float cellWidth = 14.62f / horizontal;
+        Vector3 origin = transform.position +
+            new Vector3(-7.65f + cellWidth / 2f, 3.15f - cellHeight / 2f);
+
+        for (int y = 0; y < vertical; y++)
+        {
+            for (int x = 0; x < horizontal; x++)
+            {
+                GridList.Add(new Grid(
+                    new Vector2Int(x, y),
+                    origin + new Vector3(cellWidth * x, -cellHeight * y, 0f)));
+            }
+        }
+
+        float tileHeight = 2.9f / vertical;
+        float tileWidth = 6.2f / horizontal;
+        for (int i = 0; i < GridList.Count; i++)
+        {
+            GameObject tileObject = Object.Instantiate(GameManager.Instance.GameConf.CustomTile);
+            CustomTile tile = tileObject != null ? tileObject.GetComponent<CustomTile>() : null;
+            if (tile == null)
+            {
+                if (tileObject != null) Object.Destroy(tileObject);
+                Debug.LogError("[CustomYard] CustomTile prefab is missing CustomTile component.");
+                continue;
+            }
+
+            tile.transform.position = GridList[i].Position;
+            tile.transform.SetParent(TilesGroup);
+            tile.transform.localScale = new Vector3(tileWidth, tileHeight);
+            tiles.Add(tile);
+
+            int tileIndex = GridList[i].Point.x + GridList[i].Point.y * save.HorizontalNum;
+            TileType tileType = TileType.Grass;
+            if (save.HorizontalNum > 0 && GridList[i].Point.x < save.HorizontalNum &&
+                GridList[i].Point.y < save.VerticalNum && tileIndex >= 0 &&
+                tileIndex < save.tileTypes.Count)
+                tileType = save.tileTypes[tileIndex];
+
+            tile.SetType(tileType, GridList[i]);
+        }
+
+        if (HouseREnder != null && HouseSprites != null && HouseSprites.Count > 0)
+        {
+            int index = save.HouseType > 0 && save.HouseType < HouseSprites.Count
+                ? save.HouseType : 0;
+            HouseREnder.sprite = HouseSprites[index];
+        }
+
+        if (FenceREnder != null && FenceSprites != null && FenceSprites.Count > 0)
+        {
+            int index = save.FenceType > 0 && save.FenceType < FenceSprites.Count
+                ? save.FenceType : 0;
+            FenceREnder.sprite = FenceSprites[index];
+            if (FenceShadowREnder != null && FenceShadowSprites != null &&
+                FenceShadowSprites.Count > index)
+                FenceShadowREnder.sprite = FenceShadowSprites[index];
+        }
+
+        if (FenceBackREnder != null && FenceBackSprites != null && FenceBackSprites.Count > 0)
+        {
+            int index = save.FenceBackType > 0 && save.FenceBackType < FenceBackSprites.Count
+                ? save.FenceBackType : 0;
+            FenceBackREnder.sprite = FenceBackSprites[index];
+        }
+    }
 
 	public override int ChangeDecoration(int decorType)
 	{

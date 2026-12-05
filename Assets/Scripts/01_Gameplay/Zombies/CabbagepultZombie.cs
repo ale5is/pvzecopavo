@@ -79,7 +79,10 @@ public class CabbagepultZombie : PlantZombie
 		}
 		if (zombieBase != null || plantBase != null)
 		{
-			Cabbage component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Cabbage).GetComponent<Cabbage>();
+			GameObject cabbagePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Cabbage : null;
+			Cabbage component = GetPooledEffect<Cabbage>(cabbagePrefab, "cabbage projectile");
+			if (component == null)
+				return;
 			component.transform.SetParent(null);
 			Vector3 position;
 			if (base.IsFacingLeft)

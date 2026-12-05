@@ -40,7 +40,7 @@ public class StatsManager : MonoBehaviour
     {
         get
         {
-            return GameManager.Instance.StatsAcvSave;
+            return GameManager.Instance != null ? GameManager.Instance.StatsAcvSave : null;
         }
     }
 
@@ -150,7 +150,7 @@ public class StatsManager : MonoBehaviour
     {
         EnsureStatsCapacity();
 
-        if (ScrollView == null)
+        if (StatsSave == null || StatsSave.OtherStats == null || ScrollView == null)
             return;
 
         ScrollView.SetActive(true);

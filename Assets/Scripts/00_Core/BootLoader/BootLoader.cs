@@ -34,7 +34,14 @@ public class BootLoader : MonoBehaviour
             SceneManager.LoadSceneAsync(firstScene);
 
         if (operation == null)
+        {
+            Debug.LogError(
+                "[BootLoader] Could not load the first scene: " + firstScene
+            );
+            SetProgress(1f);
+            Destroy(gameObject);
             yield break;
+        }
 
         operation.allowSceneActivation = true;
 
@@ -49,7 +56,7 @@ public class BootLoader : MonoBehaviour
             displayedProgress = Mathf.MoveTowards(
                 displayedProgress,
                 targetProgress,
-                progressSpeed * Time.deltaTime
+                progressSpeed * Time.unscaledDeltaTime
             );
 
             SetProgress(displayedProgress);
@@ -62,7 +69,7 @@ public class BootLoader : MonoBehaviour
             displayedProgress = Mathf.MoveTowards(
                 displayedProgress,
                 0.8f,
-                progressSpeed * Time.deltaTime
+                progressSpeed * Time.unscaledDeltaTime
             );
 
             SetProgress(displayedProgress);
@@ -70,8 +77,20 @@ public class BootLoader : MonoBehaviour
             yield return null;
         }
 
+        float managerWait = 0f;
         while (GameManager.Instance == null)
         {
+            managerWait += Time.unscaledDeltaTime;
+            if (managerWait >= 10f)
+            {
+                Debug.LogError(
+                    "[BootLoader] GameManager did not initialize in the loaded scene."
+                );
+                SetProgress(1f);
+                Destroy(gameObject);
+                yield break;
+            }
+
             yield return null;
         }
 
@@ -87,7 +106,7 @@ public class BootLoader : MonoBehaviour
             displayedProgress = Mathf.MoveTowards(
                 displayedProgress,
                 targetProgress,
-                progressSpeed * Time.deltaTime
+                progressSpeed * Time.unscaledDeltaTime
             );
 
             SetProgress(displayedProgress);
@@ -100,7 +119,7 @@ public class BootLoader : MonoBehaviour
             displayedProgress = Mathf.MoveTowards(
                 displayedProgress,
                 1f,
-                progressSpeed * Time.deltaTime
+                progressSpeed * Time.unscaledDeltaTime
             );
 
             SetProgress(displayedProgress);
@@ -110,7 +129,7 @@ public class BootLoader : MonoBehaviour
 
         SetProgress(1f);
 
-        yield return new WaitForSeconds(finalDelay);
+        yield return new WaitForSecondsRealtime(finalDelay);
 
         Destroy(gameObject);
     }

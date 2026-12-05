@@ -31,13 +31,20 @@ public class StarfruitZombie : PlantZombie
 
 	private void CreateStar(bool isCheck)
 	{
-		Star component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Star).GetComponent<Star>();
+		GameObject starPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Star : null;
+		Star component = GetPooledEffect<Star>(starPrefab, "star projectile");
+		if (component == null)
+			return;
 		component.Init(attackValue2, creatBulletPos.position, -1, Vector2.up, null, isCheck, !isHypno);
 		component.transform.SetParent(null);
-		Star component2 = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Star).GetComponent<Star>();
+		Star component2 = GetPooledEffect<Star>(starPrefab, "star projectile");
+		if (component2 == null)
+			return;
 		component2.Init(attackValue2, creatBulletPos.position, -1, Vector2.down, null, isCheck, !isHypno);
 		component2.transform.SetParent(null);
-		Star component3 = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Star).GetComponent<Star>();
+		Star component3 = GetPooledEffect<Star>(starPrefab, "star projectile");
+		if (component3 == null)
+			return;
 		if (base.IsFacingLeft)
 		{
 			component3.Init(attackValue2, creatBulletPos.position, base.CurrGrid.Point.y, Vector2.right, null, isCheck, !isHypno);
@@ -47,7 +54,9 @@ public class StarfruitZombie : PlantZombie
 			component3.Init(attackValue2, creatBulletPos.position, base.CurrGrid.Point.y, Vector2.left, null, isCheck, !isHypno);
 		}
 		component3.transform.SetParent(null);
-		Star component4 = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Star).GetComponent<Star>();
+		Star component4 = GetPooledEffect<Star>(starPrefab, "star projectile");
+		if (component4 == null)
+			return;
 		Vector2 dirc = new Vector2(1.5f, 1f);
 		if (base.IsFacingLeft)
 		{
@@ -55,7 +64,9 @@ public class StarfruitZombie : PlantZombie
 		}
 		component4.Init(attackValue2, creatBulletPos.position, -1, dirc, null, isCheck, !isHypno);
 		component4.transform.SetParent(null);
-		Star component5 = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Star).GetComponent<Star>();
+		Star component5 = GetPooledEffect<Star>(starPrefab, "star projectile");
+		if (component5 == null)
+			return;
 		dirc = new Vector2(1.5f, -1f);
 		if (base.IsFacingLeft)
 		{

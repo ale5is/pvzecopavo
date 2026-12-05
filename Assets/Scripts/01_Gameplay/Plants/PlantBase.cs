@@ -261,7 +261,8 @@ public abstract class PlantBase : MonoBehaviour
 			if (isFacingLeft != value)
 			{
 				isFacingLeft = value;
-				base.transform.localScale = new Vector3(0f - base.transform.localScale.x, base.transform.localScale.y);
+				Vector3 currentScale = base.transform.localScale;
+				base.transform.localScale = new Vector3(0f - currentScale.x, currentScale.y, currentScale.z);
 				ChangeFacingEvent();
 			}
 		}
@@ -317,10 +318,16 @@ public abstract class PlantBase : MonoBehaviour
 		isIcetrap = false;
 		if (HaveShadow)
 		{
+			if (Shadow != null)
+		{
 			Shadow.enabled = false;
 		}
+		}
 		ZZZ = base.transform.Find("ZZZ");
-		ZZZ.gameObject.SetActive(value: false);
+		if (ZZZ != null)
+		{
+			ZZZ.gameObject.SetActive(value: false);
+		}
 		isSleeping = false;
 		if (EyeREnderer != null)
 		{
@@ -331,11 +338,12 @@ public abstract class PlantBase : MonoBehaviour
 		SpeedRate = 1f;
 		BaseAnimSpeed = 1f;
 		isFacingLeft = false;
-		base.transform.localScale = new Vector3(Mathf.Abs(base.transform.localScale.x), base.transform.localScale.y);
+		Vector3 currentScale = base.transform.localScale;
+		base.transform.localScale = new Vector3(Mathf.Abs(currentScale.x), currentScale.y, currentScale.z);
 		isHypno = false;
 		needHypnoPurple = false;
 		FrozenLevel = 0;
-		if (LV.Instance.CurrLVType == LVType.IZombie)
+		if (LV.Instance != null && LV.Instance.CurrLVType == LVType.IZombie)
 		{
 			SetPaper();
 		}
@@ -351,7 +359,7 @@ public abstract class PlantBase : MonoBehaviour
 				}
 			}
 		}
-		if (LV.Instance.LvSpStates.Contains(LVSpState.PlantReverse))
+		if (LV.Instance != null && LV.Instance.LvSpStates != null && LV.Instance.LvSpStates.Contains(LVSpState.PlantReverse))
 		{
 			GoBack();
 		}
@@ -381,7 +389,10 @@ public abstract class PlantBase : MonoBehaviour
 		InitForAll();
 		if (HaveShadow)
 		{
-			Shadow.enabled = true;
+			if (Shadow != null)
+			{
+				Shadow.enabled = true;
+			}
 		}
 		base.transform.position = pos;
 		currGrid = null;
@@ -426,12 +437,12 @@ public abstract class PlantBase : MonoBehaviour
 		ResetColor();
 		CDTimeScale = SpeedRate;
 		PlaceOn(grid, orderNum, PlaceEff);
-		if (GameManager.Instance.isClient)
+		if (GameManager.Instance != null && GameManager.Instance.isClient)
 		{
 			OnInitForCreate();
 		}
 		OnInitForPlace();
-		if (LV.Instance.CurrLVType != LVType.IZombie && LV.Instance.CurrLVType != LVType.VaseBreaker)
+		if (LV.Instance != null && SkyManager.Instance != null && LV.Instance.CurrLVType != LVType.IZombie && LV.Instance.CurrLVType != LVType.VaseBreaker)
 		{
 			if (isShroom)
 			{
@@ -444,7 +455,7 @@ public abstract class PlantBase : MonoBehaviour
 					GoAwake();
 				}
 			}
-			else if (!SkyManager.Instance.GetIsDay() && Random.Range(0, 8) > 6 && !LV.Instance.LvSpStates.Contains(LVSpState.RainPlant))
+			else if (!SkyManager.Instance.GetIsDay() && Random.Range(0, 8) > 6 && LV.Instance.LvSpStates != null && !LV.Instance.LvSpStates.Contains(LVSpState.RainPlant))
 			{
 				GoSleep();
 			}
@@ -452,7 +463,7 @@ public abstract class PlantBase : MonoBehaviour
 			{
 				GoAwake();
 			}
-			if (!isSleeping && LV.Instance.LvSpStates.Contains(LVSpState.SleepDay))
+			if (!isSleeping && LV.Instance.LvSpStates != null && LV.Instance.LvSpStates.Contains(LVSpState.SleepDay))
 			{
 				GoSleep();
 			}
@@ -473,8 +484,15 @@ public abstract class PlantBase : MonoBehaviour
 	private void PlaceOn(Grid grid, int orderNum, bool PlaceEff)
 	{
 		currGrid = grid;
-		CurrMap = MapManager.Instance.GetCurrMap(grid.Position);
-		CurrMap.EntityTempt += Temperature;
+		CurrMap = MapManager.Instance != null ? MapManager.Instance.GetCurrMap(grid.Position) : null;
+		if (CurrMap != null)
+		{
+			CurrMap.EntityTempt += Temperature;
+		}
+		else
+		{
+			Debug.LogError("[PlantBase] Cannot resolve the map for the grid where the plant is being placed.", this);
+		}
 		if (grid.CurrPlantBase != null)
 		{
 			base.transform.position = grid.Position + offSet + grid.CurrPlantBase.CarryOffset;
@@ -492,7 +510,7 @@ public abstract class PlantBase : MonoBehaviour
 			animatorSorting.sortingOrder = currGrid.Point.y * 200 + orderNum;
 		}
 		ProtectPlant = null;
-		if (PlaceEff)
+		if (PlaceEff && AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
 		{
 			if (grid.isWaterGrid && !grid.IsIce)
 			{
@@ -507,7 +525,7 @@ public abstract class PlantBase : MonoBehaviour
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Plant2, base.transform.position);
 			}
 		}
-		if (HaveShadow)
+		if (HaveShadow && Shadow != null)
 		{
 			Shadow.enabled = true;
 			Shadow.sortingOrder = animatorSorting.sortingOrder / 200 * 200 + FixedInfo.Shadow;
@@ -518,19 +536,20 @@ public abstract class PlantBase : MonoBehaviour
 			}
 			if (PlaceEff)
 			{
-				if (grid.isNoIceWater)
-				{
-					PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SmallWaterParticle).transform.position = grid.Position + new Vector2(0f, -0.3f);
-				}
-				else
-				{
-					PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SmallDirtParticle).transform.position = grid.Position + new Vector2(0f, -0.3f);
-				}
+				GameObject particlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null
+					? (grid.isNoIceWater ? GameManager.Instance.GameConf.SmallWaterParticle : GameManager.Instance.GameConf.SmallDirtParticle)
+					: null;
+				GameObject particle = GetPooledPlantEffect(particlePrefab, grid.isNoIceWater ? "plant water-entry particle" : "plant dirt-entry particle");
+				if (particle != null)
+					particle.transform.position = grid.Position + new Vector2(0f, -0.3f);
 			}
 		}
 		else
 		{
+			if (Shadow != null)
+		{
 			Shadow.enabled = false;
+		}
 		}
 		Icetrap.sortingOrder = animatorSorting.sortingOrder + 1;
 	}
@@ -546,7 +565,7 @@ public abstract class PlantBase : MonoBehaviour
 		{
 			SetColor(new Color(0.88f, 0.39f, 1f, a));
 		}
-		else if (LV.Instance.CurrLVType == LVType.IZombie)
+		else if (LV.Instance != null && LV.Instance.CurrLVType == LVType.IZombie)
 		{
 			SetColor(new Color(1f, 0.745f, 0.51f, a));
 		}
@@ -612,9 +631,15 @@ public abstract class PlantBase : MonoBehaviour
 
 	private void SetAllBrightness(float value)
 	{
-		for (int i = 0; i < renderers.Count; i++)
+		if (renderers != null)
 		{
-			renderers[i].material.SetFloat("_Brightness", value);
+			for (int i = 0; i < renderers.Count; i++)
+			{
+				if (renderers[i] != null && renderers[i].sharedMaterial != null)
+				{
+					renderers[i].material.SetFloat("_Brightness", value);
+				}
+			}
 		}
 		OwnerSetBrightness(value);
 	}
@@ -647,7 +672,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void WaitAnim()
 	{
-		if (LV.Instance.CurrLVType == LVType.IZombie)
+		if (LV.Instance != null && LV.Instance.CurrLVType == LVType.IZombie)
 		{
 			if (WaitAnimChange != null)
 			{
@@ -659,14 +684,25 @@ public abstract class PlantBase : MonoBehaviour
 
 	private IEnumerator sss()
 	{
+		if (animator == null)
+		{
+			yield break;
+		}
+
 		AnimatorClipInfo[] currentAnimatorClipInfo = animator.GetCurrentAnimatorClipInfo(0);
+		if (currentAnimatorClipInfo.Length == 0 || currentAnimatorClipInfo[0].clip == null)
+		{
+			yield break;
+		}
+
 		string lastAnim = currentAnimatorClipInfo[0].clip.name;
 		while (true)
 		{
 			if (Time.timeScale > 0f)
 			{
 				currentAnimatorClipInfo = animator.GetCurrentAnimatorClipInfo(0);
-				if (currentAnimatorClipInfo[0].clip.name != lastAnim || animator.IsInTransition(0))
+				if (animator.IsInTransition(0) ||
+					(currentAnimatorClipInfo.Length > 0 && currentAnimatorClipInfo[0].clip != null && currentAnimatorClipInfo[0].clip.name != lastAnim))
 				{
 					break;
 				}
@@ -701,8 +737,11 @@ public abstract class PlantBase : MonoBehaviour
 				string item = currentAnimatorClipInfo[0].clip.name;
 				if (animator.IsInTransition(0))
 				{
-					currentAnimatorClipInfo = animator.GetNextAnimatorClipInfo(0);
-					item = currentAnimatorClipInfo[0].clip.name;
+					AnimatorClipInfo[] nextAnimatorClipInfo = animator.GetNextAnimatorClipInfo(0);
+					if (nextAnimatorClipInfo.Length > 0 && nextAnimatorClipInfo[0].clip != null)
+					{
+						item = nextAnimatorClipInfo[0].clip.name;
+					}
 				}
 				if (!isStopAnim)
 				{
@@ -845,7 +884,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	protected void ServerSendSyn(int code1, Vector2 pos, int code2 = 0, int code3 = 0, string AName = "")
 	{
-		if (GameManager.Instance.isServer)
+		if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 		{
 			SynItem synItem = new SynItem();
 			synItem.OnlineId = OnlineId;
@@ -866,7 +905,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public virtual void OnlineSynPlant(SynItem syn)
 	{
-		if (syn.SynCode[0] == 0 && GameManager.Instance.isClient)
+		if (syn != null && syn.SynCode != null && syn.SynCode.Length > 0 && syn.SynCode[0] == 0 && GameManager.Instance != null && GameManager.Instance.isClient)
 		{
 			if (syn.SynCode[1] == 0)
 			{
@@ -901,8 +940,12 @@ public abstract class PlantBase : MonoBehaviour
 			}
 			else if (syn.SynCode[1] == 6)
 			{
-				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Frozen, base.transform.position);
-				PoolManager.Instance.GetObj(GameManager.Instance.GameConf.FrozenEvolutionParticle).transform.position = base.transform.position + new Vector3(0f, 0.1f);
+				if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Frozen, base.transform.position);
+				GameObject frozenPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.FrozenEvolutionParticle : null;
+				GameObject frozenEffect = GetPooledPlantEffect(frozenPrefab, "plant frozen-evolution particle");
+				if (frozenEffect != null)
+					frozenEffect.transform.position = base.transform.position + new Vector3(0f, 0.1f);
 			}
 			else if (syn.SynCode[1] == 7)
 			{
@@ -926,7 +969,7 @@ public abstract class PlantBase : MonoBehaviour
 			}
 			else if (syn.SynCode[1] == 12)
 			{
-				Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(syn.Twofloat);
+				Grid gridByWorldPos = MapManager.Instance != null ? MapManager.Instance.GetGridByWorldPos(syn.Twofloat) : null;
 				if (gridByWorldPos != null)
 				{
 					MoveToGrid(gridByWorldPos, synClient: true);
@@ -958,7 +1001,7 @@ public abstract class PlantBase : MonoBehaviour
 				ProtectPlant.Hurt(hurtValue, dirction, zombie, isFlat);
 				return;
 			}
-			hurtValue = ((!PlantManager.Instance.PlantInvincible) ? HandleHurt(hurtValue, isFlat) : 0f);
+			hurtValue = ((PlantManager.Instance == null || !PlantManager.Instance.PlantInvincible) ? HandleHurt(hurtValue, isFlat) : 0f);
 			if (isDizzy)
 			{
 				hurtValue = (int)(1.5f * hurtValue);
@@ -968,7 +1011,10 @@ public abstract class PlantBase : MonoBehaviour
 			{
 				if (Hp <= 0f)
 				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.gulp, base.transform.position);
+					if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+					{
+						AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.gulp, base.transform.position);
+					}
 				}
 				else
 				{
@@ -986,7 +1032,7 @@ public abstract class PlantBase : MonoBehaviour
 			}
 			return;
 		}
-		hurtValue = ((!PlantManager.Instance.PlantInvincible) ? HandleHurt(hurtValue, isFlat) : 0f);
+		hurtValue = ((PlantManager.Instance == null || !PlantManager.Instance.PlantInvincible) ? HandleHurt(hurtValue, isFlat) : 0f);
 		if (hurtValue > 0f)
 		{
 			if (ProtectPlant != null)
@@ -1018,7 +1064,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void Hypno(bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
 			if (CarryPlant != null)
 			{
@@ -1038,7 +1084,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void RatThis(bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
 			needHypnoPurple = false;
 			ResetColor();
@@ -1050,7 +1096,7 @@ public abstract class PlantBase : MonoBehaviour
 	{
 		GoBack();
 		isHypno = !isHypno;
-		if (GameManager.Instance.isServer && !synClient)
+		if (GameManager.Instance != null && GameManager.Instance.isServer && !synClient && OnlineNetworkServer.Instance != null)
 		{
 			SynItem synItem = new SynItem();
 			synItem.OnlineId = OnlineId;
@@ -1067,7 +1113,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void Frozen(Vector2 dirction, bool isAudio = true, int frozenLvl = 1)
 	{
-		if (GameManager.Instance.isClient)
+		if (GameManager.Instance != null && GameManager.Instance.isClient)
 		{
 			return;
 		}
@@ -1085,7 +1131,7 @@ public abstract class PlantBase : MonoBehaviour
 			{
 				return;
 			}
-			if (!isFrozen & isAudio)
+			if (!isFrozen & isAudio && AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
 			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Frozen, base.transform.position);
 			}
@@ -1097,7 +1143,7 @@ public abstract class PlantBase : MonoBehaviour
 			}
 			if (FrozenEvolution != PlantType.Nope && FrozenLevel > 6 && FrozenLevel < 10 && Random.Range(0, 2) > 0)
 			{
-				if (GameManager.Instance.isServer)
+				if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 				{
 					SynItem synItem = new SynItem();
 					synItem.OnlineId = OnlineId;
@@ -1106,11 +1152,18 @@ public abstract class PlantBase : MonoBehaviour
 					synItem.SynCode[1] = 6;
 					OnlineNetworkServer.Instance.SendSynBag(synItem);
 				}
-				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Frozen, base.transform.position);
-				PoolManager.Instance.GetObj(GameManager.Instance.GameConf.FrozenEvolutionParticle).transform.position = base.transform.position + new Vector3(0f, 0.1f);
-				SeedBank.Instance.ReplacePlant(this, FrozenEvolution);
+				if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Frozen, base.transform.position);
+				GameObject frozenPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.FrozenEvolutionParticle : null;
+				GameObject frozenEffect = GetPooledPlantEffect(frozenPrefab, "plant frozen-evolution particle");
+				if (frozenEffect != null)
+					frozenEffect.transform.position = base.transform.position + new Vector3(0f, 0.1f);
+				if (SeedBank.Instance != null)
+					SeedBank.Instance.ReplacePlant(this, FrozenEvolution);
+				else
+					Debug.LogWarning("[PlantBase] Cannot replace frozen plant because SeedBank is unavailable.", this);
 			}
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem2 = new SynItem();
 				synItem2.OnlineId = OnlineId;
@@ -1129,7 +1182,7 @@ public abstract class PlantBase : MonoBehaviour
 		{
 			return;
 		}
-		if (SkyManager.Instance.SnowScale > 0 && currGrid.HotNum == 0 && UnLvl <= 1)
+		if (SkyManager.Instance != null && currGrid != null && SkyManager.Instance.SnowScale > 0 && currGrid.HotNum == 0 && UnLvl <= 1)
 		{
 			FrozenLevel = FrozenLevel;
 			return;
@@ -1148,15 +1201,15 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void Ice(bool isSyn = false)
 	{
-		if ((isSyn || !GameManager.Instance.isClient) && canIce)
+		if ((isSyn || GameManager.Instance == null || !GameManager.Instance.isClient) && canIce)
 		{
 			isIcetrap = true;
 			ResetAnimationSpeed();
 			UnIceTimer();
 			FrozenLevel = 10;
-			Icetrap.enabled = true;
+			if (Icetrap != null) Icetrap.enabled = true;
 			OnIceEvent();
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1170,7 +1223,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	private void UnIce()
 	{
-		if (SkyManager.Instance.SnowScale > 0 && currGrid.HotNum == 0)
+		if (SkyManager.Instance != null && currGrid != null && SkyManager.Instance.SnowScale > 0 && currGrid.HotNum == 0)
 		{
 			UnIceTimer();
 		}
@@ -1201,7 +1254,10 @@ public abstract class PlantBase : MonoBehaviour
 			icetrapCoroutine = StartCoroutine(DoFuncWait(() =>
 			{
 				UnIce();
-				PoolManager.Instance.GetObj(GameManager.Instance.GameConf.UnIceParticle).transform.position = base.transform.position;
+				GameObject unfreezePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.UnIceParticle : null;
+				GameObject unfreezeEffect = GetPooledPlantEffect(unfreezePrefab, "plant unfreeze particle");
+				if (unfreezeEffect != null)
+					unfreezeEffect.transform.position = base.transform.position;
 			}, time));
 		}
 	}
@@ -1221,12 +1277,12 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void MoveToGrid(Grid grid, bool synClient = false)
 	{
-		if ((synClient || !GameManager.Instance.isClient) && (GameManager.Instance.isClient || SeedBank.Instance.CheckPlant(this, grid, -2, PlacePlayer)))
+		if (grid != null && (synClient || GameManager.Instance == null || !GameManager.Instance.isClient) && ((GameManager.Instance != null && GameManager.Instance.isClient) || (SeedBank.Instance != null && SeedBank.Instance.CheckPlant(this, grid, -2, PlacePlayer))))
 		{
 			ClearGrid(isFlat: false);
 			PlaceOn(grid, SortingOrder % 200, PlaceEff: true);
-			SeedBank.Instance.SetGridInfo(this, grid, -2, PlacePlayer);
-			if (GameManager.Instance.isServer)
+			if (SeedBank.Instance != null) SeedBank.Instance.SetGridInfo(this, grid, -2, PlacePlayer);
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1241,7 +1297,7 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void Butter(bool synClient = false)
 	{
-		if ((!synClient && GameManager.Instance.isClient) || !base.gameObject.activeInHierarchy)
+		if ((!synClient && GameManager.Instance != null && GameManager.Instance.isClient) || !base.gameObject.activeInHierarchy)
 		{
 			return;
 		}
@@ -1262,19 +1318,28 @@ public abstract class PlantBase : MonoBehaviour
 				StopCoroutine(butterCoroutine);
 			}
 			butterCoroutine = StartCoroutine(DoFuncWait(UnButter, 4f));
-			if (butter == null)
+			if (butter == null && Icetrap != null && NormalSprite.Instance != null)
 			{
-				butter = Object.Instantiate(Icetrap.gameObject).GetComponent<SpriteRenderer>();
-				butter.sprite = NormalSprite.Instance.PlantButter;
-				butter.transform.SetParent(base.transform);
-				butter.transform.position = Icetrap.transform.position + new Vector3(0f, -0.14f);
+				GameObject butterObject = Object.Instantiate(Icetrap.gameObject);
+				butter = butterObject != null ? butterObject.GetComponent<SpriteRenderer>() : null;
+				if (butter != null)
+				{
+					butter.sprite = NormalSprite.Instance.PlantButter;
+					butter.transform.SetParent(base.transform);
+					butter.transform.position = Icetrap.transform.position + new Vector3(0f, -0.14f);
+				}
+				else if (butterObject != null)
+				{
+					Object.Destroy(butterObject);
+					Debug.LogError("[PlantBase] Icetrap visual is missing SpriteRenderer for butter overlay.");
+				}
 			}
 			if (butter != null)
 			{
 				butter.sortingOrder = Icetrap.sortingOrder;
 				butter.enabled = true;
 			}
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1304,10 +1369,8 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void Dizzy(int dizzyTime, bool isSyn = false)
 	{
-		if (!isSyn && GameManager.Instance.isClient)
-		{
+		if (!isSyn && GameManager.Instance != null && GameManager.Instance.isClient)
 			return;
-		}
 		if (ProtectPlant != null)
 		{
 			ProtectPlant.Dizzy(dizzyTime, isSyn);
@@ -1318,24 +1381,41 @@ public abstract class PlantBase : MonoBehaviour
 		}
 		else if (canDizzy)
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.dizzy, base.transform.position);
+			if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.dizzy, base.transform.position);
+			if (DizzyObject == null)
+			{
+				GameObject dizzyPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Dizzy : null;
+				if (dizzyPrefab == null)
+				{
+					Debug.LogWarning("[PlantBase] Dizzy effect prefab is not configured; skipping dizzy status.");
+					return;
+				}
+				DizzyObject = Object.Instantiate(dizzyPrefab);
+				if (DizzyObject == null)
+					return;
+				DizzyObject.transform.SetParent(base.transform);
+			}
+			SortingGroup dizzySorting = DizzyObject.GetComponent<SortingGroup>();
+			if (dizzySorting == null)
+			{
+				Debug.LogError("[PlantBase] Dizzy effect prefab is missing SortingGroup.");
+				Object.Destroy(DizzyObject);
+				DizzyObject = null;
+				return;
+			}
 			isDizzy = true;
 			this.dizzyTime += dizzyTime;
 			ResetAnimationSpeed();
-			if (DizzyObject == null)
-			{
-				DizzyObject = Object.Instantiate(GameManager.Instance.GameConf.Dizzy);
-				DizzyObject.transform.SetParent(base.transform);
-			}
 			DizzyObject.SetActive(value: true);
 			DizzyObject.transform.position = base.transform.position + new Vector3(0f, 0.4f);
-			DizzyObject.GetComponent<SortingGroup>().sortingOrder = SortingOrder + 1;
+			dizzySorting.sortingOrder = SortingOrder + 1;
 			if (dizzyCoroutine != null)
 			{
 				StopCoroutine(dizzyCoroutine);
 			}
 			dizzyCoroutine = StartCoroutine(DeDizzy());
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1374,20 +1454,26 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void Dead(bool isFlat = false, float waitTime = 0f, bool synClient = false, bool deadRattle = true)
 	{
-		if ((!synClient && GameManager.Instance.isClient) || !base.gameObject.activeSelf)
+		if ((!synClient && GameManager.Instance != null && GameManager.Instance.isClient) || !base.gameObject.activeSelf)
 		{
 			return;
 		}
 		ClearGrid(isFlat);
 		hp = 0f;
-		CreatePanel.Instance.PlantDeadEvent(this);
-		Shadow.enabled = false;
+		if (CreatePanel.Instance != null)
+		{
+			CreatePanel.Instance.PlantDeadEvent(this);
+		}
+		if (Shadow != null)
+		{
+			Shadow.enabled = false;
+		}
 		DeadEvent();
 		if (deadRattle)
 		{
 			DeadrattleEvent();
 		}
-		if (GameManager.Instance.isServer && !synClient)
+		if (GameManager.Instance != null && GameManager.Instance.isServer && !synClient && OnlineNetworkServer.Instance != null)
 		{
 			SynItem synItem = new SynItem();
 			synItem.OnlineId = OnlineId;
@@ -1405,7 +1491,7 @@ public abstract class PlantBase : MonoBehaviour
 			synItem.Twofloat.x = waitTime;
 			OnlineNetworkServer.Instance.SendSynBag(synItem);
 		}
-		if (isFlat && needFlatDead && !currGrid.isNoIceWater)
+		if (isFlat && needFlatDead && currGrid != null && !currGrid.isNoIceWater)
 		{
 			CreateFlatDead();
 		}
@@ -1477,16 +1563,30 @@ public abstract class PlantBase : MonoBehaviour
 
 	private void CreateFlatDead()
 	{
-		if (plantType == PlantType.Squash && PlacePlayer == GameManager.Instance.LocalPlayerSave.playerName)
+		if (currGrid == null)
 		{
-			AcvmentManager.Instance.GetAchievement(Acvname.FlatSquash);
+			StartCoroutine(WaitDead(1f));
+			return;
 		}
-		ZZZ.gameObject.SetActive(value: false);
+		if (plantType == PlantType.Squash && GameManager.Instance != null && GameManager.Instance.LocalPlayerSave != null && PlacePlayer == GameManager.Instance.LocalPlayerSave.playerName)
+		{
+			if (AcvmentManager.Instance != null)
+			{
+				AcvmentManager.Instance.GetAchievement(Acvname.FlatSquash);
+			}
+		}
+		if (ZZZ != null)
+		{
+			ZZZ.gameObject.SetActive(value: false);
+		}
 		Vector3 vector = currGrid.Position;
 		base.transform.position = new Vector3(vector.x, vector.y - 0.2f);
 		base.transform.localScale = new Vector3(base.transform.localScale.x, 0.4f, base.transform.localScale.z);
 		SetAnimSpeed(0f);
-		Shadow.enabled = false;
+		if (Shadow != null)
+		{
+			Shadow.enabled = false;
+		}
 		HurtAudio();
 		StartCoroutine(WaitDead(1f));
 	}
@@ -1506,11 +1606,20 @@ public abstract class PlantBase : MonoBehaviour
 			CurrMap.EntityTempt -= Temperature;
 		}
 		CurrMap = null;
-		PlantManager.Instance.PlantDeadRemove(this);
+		if (PlantManager.Instance != null)
+		{
+			PlantManager.Instance.PlantDeadRemove(this);
+		}
 	}
 
 	protected IEnumerator BrightnessEffect(float targetBright, UnityAction fun)
 	{
+		if (renderers == null || renderers.Count == 0 || renderers[0] == null || renderers[0].sharedMaterial == null)
+		{
+			fun?.Invoke();
+			BrightCoroutine = null;
+			yield break;
+		}
 		float currBright = renderers[0].material.GetFloat("_Brightness");
 		while (currBright < targetBright)
 		{
@@ -1674,12 +1783,33 @@ public abstract class PlantBase : MonoBehaviour
 		}
 	}
 
+	private GameObject GetPooledPlantEffect(GameObject prefab, string effectName)
+	{
+		if (prefab == null)
+		{
+			Debug.LogWarning("[PlantBase] Cannot spawn " + effectName + ": prefab is not configured.");
+			return null;
+		}
+		if (PoolManager.Instance == null)
+		{
+			Debug.LogWarning("[PlantBase] Cannot spawn " + effectName + ": PoolManager is unavailable.");
+			return null;
+		}
+		GameObject effect = PoolManager.Instance.GetObj(prefab);
+		if (effect == null)
+			Debug.LogWarning("[PlantBase] Pool could not provide " + effectName + ".");
+		return effect;
+	}
+
 	public void GoAwake(bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
 			isSleeping = false;
+			if (ZZZ != null)
+		{
 			ZZZ.gameObject.SetActive(value: false);
+		}
 			SetEyeTex(0);
 			if (EyeREnderer != null)
 			{
@@ -1687,7 +1817,7 @@ public abstract class PlantBase : MonoBehaviour
 			}
 			GoAwakeSpecial();
 			WeatherChangeEvent();
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1701,17 +1831,17 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void GoSleep(bool synClient = false)
 	{
-		if (!PlantManager.Instance.PlantDontSleep && (synClient || !GameManager.Instance.isClient))
+		if ((PlantManager.Instance == null || !PlantManager.Instance.PlantDontSleep) && (synClient || GameManager.Instance == null || !GameManager.Instance.isClient))
 		{
 			isSleeping = true;
-			ZZZ.gameObject.SetActive(value: true);
+			if (ZZZ != null) ZZZ.gameObject.SetActive(value: true);
 			SetEyeTex(2);
 			if (EyeREnderer != null)
 			{
 				EyeREnderer.material.SetTexture("_EyeTex", (eye2 == null) ? null : eye2.texture);
 			}
 			GoSleepSpecial();
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1760,7 +1890,7 @@ public abstract class PlantBase : MonoBehaviour
 		{
 			num++;
 		}
-		if (currGrid.CoverNum <= 0)
+		if (currGrid != null && currGrid.CoverNum <= 0 && SkyManager.Instance != null)
 		{
 			num += 0.2f * (float)SkyManager.Instance.HailScale;
 		}
@@ -1769,6 +1899,10 @@ public abstract class PlantBase : MonoBehaviour
 
 	protected virtual void HurtAudio()
 	{
+		if (AudioManager.Instance == null || GameManager.Instance == null || GameManager.Instance.AudioConf == null)
+		{
+			return;
+		}
 		MyTool.RandomOne(new List<UnityAction>
 		{
 			() =>
@@ -1796,11 +1930,11 @@ public abstract class PlantBase : MonoBehaviour
 		{
 			return false;
 		}
-		if (!LVManager.Instance.GameIsStart)
+		if (LVManager.Instance == null || !LVManager.Instance.GameIsStart)
 		{
 			return false;
 		}
-		if (LV.Instance.CurrLVType == LVType.IZombie)
+		if (LV.Instance == null || LV.Instance.CurrLVType == LVType.IZombie)
 		{
 			return false;
 		}
@@ -1829,7 +1963,7 @@ public abstract class PlantBase : MonoBehaviour
 		{
 			return true;
 		}
-		if (!LVManager.Instance.GameIsStart)
+		if (LVManager.Instance == null || !LVManager.Instance.GameIsStart)
 		{
 			return true;
 		}
@@ -1845,10 +1979,10 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void CustomHp(int chp, bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
 			Hp = chp;
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1863,11 +1997,11 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void CustomSpeed(float speed, bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
 			customSpeed = speed;
 			ResetSpeedRate();
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -1882,10 +2016,10 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void CustomAttack(float value, bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || GameManager.Instance == null || !GameManager.Instance.isClient)
 		{
 			customAttack = value;
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;

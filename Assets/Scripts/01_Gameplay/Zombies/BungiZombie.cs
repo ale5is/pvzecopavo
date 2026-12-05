@@ -128,11 +128,15 @@ public class BungiZombie : ZombieBase
 			}
 			if (Type == BungiZombieType.Heavy)
 			{
-				ACage = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Cage).GetComponent<Cage>();
-				ACage.transform.position = base.transform.position;
-				ACage.transform.SetParent(animator.transform);
+				GameObject cagePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Cage : null;
+				ACage = GetPooledEffect<Cage>(cagePrefab, "bungee cage");
+				if (ACage != null)
+				{
+					ACage.transform.position = base.transform.position;
+					ACage.transform.SetParent(animator.transform);
+					ACage.SetSort(5);
+				}
 				animator.Play("hold");
-				ACage.SetSort(5);
 			}
 		}
 		else
@@ -343,24 +347,31 @@ public class BungiZombie : ZombieBase
 
 	private IEnumerator SetTarget()
 	{
-		Target = Object.Instantiate(GameManager.Instance.GameConf.BungeeTarget).GetComponent<SpriteRenderer>();
+		GameObject targetPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.BungeeTarget : null;
+		if (targetPrefab == null || base.CurrMap == null || SpawnGrid == null)
+		{
+			Debug.LogWarning("[BungiZombie] Bungee target prefab or spawn map/grid is unavailable.");
+			yield break;
+		}
+		GameObject targetObject = Object.Instantiate(targetPrefab);
+		Target = targetObject != null ? targetObject.GetComponent<SpriteRenderer>() : null;
+		if (Target == null)
+		{
+			if (targetObject != null) Object.Destroy(targetObject);
+			Debug.LogError("[BungiZombie] Bungee target prefab is missing SpriteRenderer.");
+			yield break;
+		}
 		Target.sortingOrder = Sorting.sortingOrder + 100;
-		if (Type == BungiZombieType.Heavy)
-		{
-			Target.sprite = BlackTarget;
-		}
-		else
-		{
-			Target.sprite = NormalTarget;
-		}
+		Target.sprite = Type == BungiZombieType.Heavy ? BlackTarget : NormalTarget;
 		Target.transform.position = base.transform.position;
 		Target.transform.SetParent(base.CurrMap.transform);
-		while (Target.transform.position.y > SpawnGrid.Position.y - 0.1f)
+		while (Target != null && Target.transform.position.y > SpawnGrid.Position.y - 0.1f)
 		{
 			yield return null;
-			Target.transform.Translate(new Vector2(0f, -14f) * Time.deltaTime);
+			if (Target != null) Target.transform.Translate(new Vector2(0f, -14f) * Time.deltaTime);
 		}
-		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.grassstep, Target.transform.position);
+		if (Target != null && AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.grassstep, Target.transform.position);
 	}
 
 	public override void ZombieOnDead(bool dropItem)

@@ -39,7 +39,10 @@ public class Yeti : ZombieBase
 		{
 			for (int i = 0; i < 3; i++)
 			{
-				Allcoin component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Diamond).GetComponent<Allcoin>();
+				GameObject diamondPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Diamond : null;
+				Allcoin component = GetPooledEffect<Allcoin>(diamondPrefab, "yeti diamond drop");
+				if (component == null)
+					break;
 				component.transform.SetParent(null);
 				component.InitForItem(base.transform.position);
 			}

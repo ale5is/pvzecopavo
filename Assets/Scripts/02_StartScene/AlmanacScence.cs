@@ -94,7 +94,7 @@ namespace StartScene
 			UIPlantCardNC[] cardInfos = UIManager.Instance.seedChooser.GetCardInfos(PageNum);
 			for (int i = 0; i < cardInfos.Length; i++)
 			{
-				if (cardSlots.Count >= i)
+				if (i < cardSlots.Count && cardSlots[i] != null)
 				{
 					cardSlots[i].UpdateInfo(cardInfos[i]);
 				}
@@ -116,7 +116,7 @@ namespace StartScene
 			UIPlantCardNC[] cardInfos = UIManager.Instance.seedChooser.GetCardInfos(PageNum);
 			for (int i = 0; i < cardInfos.Length; i++)
 			{
-				if (cardSlots.Count >= i)
+				if (i < cardSlots.Count && cardSlots[i] != null)
 				{
 					cardSlots[i].UpdateInfo(cardInfos[i]);
 				}
@@ -140,7 +140,7 @@ namespace StartScene
 			UIPlantCardNC[] cardInfos = UIManager.Instance.zombieChooser.GetCardInfos(PageNum);
 			for (int i = 0; i < cardInfos.Length; i++)
 			{
-				if (cardSlots.Count >= i)
+				if (i < cardSlots.Count && cardSlots[i] != null)
 				{
 					cardSlots[i].UpdateInfo(cardInfos[i]);
 				}

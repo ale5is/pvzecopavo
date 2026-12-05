@@ -18,18 +18,31 @@ public class EffectPanel : MonoBehaviour
 	private void Start()
 	{
 		panel = base.transform.GetComponent<Image>();
-		panel.gameObject.SetActive(value: false);
-		panel.color = new Color(1f, 1f, 1f, 0f);
+		if (panel != null)
+		{
+			panel.gameObject.SetActive(value: false);
+			panel.color = new Color(1f, 1f, 1f, 0f);
+		}
 		Displaying = false;
 	}
 
 	public void LvReset()
 	{
-		panel.gameObject.SetActive(value: false);
+		StopAllCoroutines();
+		Displaying = false;
+		if (panel != null)
+		{
+			panel.color = new Color(1f, 1f, 1f, 0f);
+			panel.gameObject.SetActive(value: false);
+		}
 	}
 
 	public void WinGame(Booty moneyBag)
 	{
+		if (Displaying || panel == null)
+			return;
+
+		StopAllCoroutines();
 		Displaying = true;
 		panel.gameObject.SetActive(value: true);
 		StartCoroutine(PanelColorEF(moneyBag));
@@ -37,7 +50,16 @@ public class EffectPanel : MonoBehaviour
 
 	private IEnumerator PanelColorEF(Booty moneyBag)
 	{
-		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.LightFill, base.transform.position, isAll: true);
+		if (AudioManager.Instance != null &&
+			GameManager.Instance != null &&
+			GameManager.Instance.AudioConf != null)
+		{
+			AudioManager.Instance.PlayEFAudio(
+				GameManager.Instance.AudioConf.LightFill,
+				base.transform.position,
+				isAll: true
+			);
+		}
 		float a = 0f;
 		while (a < 1f)
 		{
@@ -46,7 +68,8 @@ public class EffectPanel : MonoBehaviour
 			yield return null;
 		}
 		yield return new WaitForSeconds(0.2f);
-		LVManager.Instance.GameWin(moneyBag);
+		if (LVManager.Instance != null)
+			LVManager.Instance.GameWin(moneyBag);
 		while (a > 0f)
 		{
 			panel.color = new Color(1f, 1f, 1f, a);
@@ -59,18 +82,30 @@ public class EffectPanel : MonoBehaviour
 
 	public void Spark(Color color, float time, Vector2 pos)
 	{
-		if (!Displaying && !(MapManager.Instance.GetCurrMap(pos) != CameraControl.Instance.CurrMap))
+		if (Displaying ||
+			panel == null ||
+			MapManager.Instance == null ||
+			CameraControl.Instance == null ||
+			MapManager.Instance.GetCurrMap(pos) != CameraControl.Instance.CurrMap)
 		{
-			panel.gameObject.SetActive(value: true);
-			panel.color = color;
-			StartCoroutine(WaitTime(time));
+			return;
 		}
+
+		// A newer spark replaces the previous timer so an older timeout
+		// cannot hide a more recent effect.
+		StopAllCoroutines();
+		panel.gameObject.SetActive(value: true);
+		panel.color = color;
+		StartCoroutine(WaitTime(time));
 	}
 
 	private IEnumerator WaitTime(float time)
 	{
 		yield return new WaitForSeconds(time);
-		panel.color = new Color(1f, 1f, 1f, 0f);
-		panel.gameObject.SetActive(value: false);
+		if (panel != null)
+		{
+			panel.color = new Color(1f, 1f, 1f, 0f);
+			panel.gameObject.SetActive(value: false);
+		}
 	}
 }

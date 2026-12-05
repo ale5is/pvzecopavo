@@ -51,10 +51,15 @@ public class FumeShroomZombie : PlantZombie
 
 	private void CreateFume()
 	{
-		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Fume, base.transform.position);
-		GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.ShroomFumeParticle);
+		if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Fume, base.transform.position);
+		GameObject fumePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.ShroomFumeParticle : null;
+		SortingGroup fumeSorting = GetPooledEffect<SortingGroup>(fumePrefab, "fume projectile");
+		if (fumeSorting == null)
+			return;
+		GameObject obj = fumeSorting.gameObject;
 		obj.transform.localScale = new Vector3(Mathf.Abs(obj.transform.localScale.x), obj.transform.localScale.y);
-		obj.GetComponent<SortingGroup>().sortingOrder = GetBulletSortOrder();
+		fumeSorting.sortingOrder = GetBulletSortOrder();
 		if (base.IsFacingLeft)
 		{
 			obj.transform.position = creatBulletPos.transform.position;

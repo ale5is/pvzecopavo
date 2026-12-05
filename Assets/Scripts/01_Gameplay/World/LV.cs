@@ -137,49 +137,63 @@ public class LV : MonoBehaviour
 
 	public void ReadSubLv(SubLv lv)
 	{
+		if (lv == null)
+		{
+			Debug.LogError("[LV] Cannot read a null sub-level definition.");
+			return;
+		}
+
 		BungiSpRate = lv.BungiSpRate;
-		LvSpStates = lv.LvSpStates;
+		LvSpStates = lv.LvSpStates ?? new List<LVSpState>();
 		CardNum = lv.CardNum;
 		StartCardCd = lv.StartCardCd;
 		BanMultyCardAdd = lv.BanMultyCardAdd;
 		BeltTimeAdd = lv.BeltTimeAdd;
 		CurrBankType = lv.CurrBankType;
 		CurrSeedBankType = lv.CurrSeedBankType;
-		GeneralCardPool = lv.GeneralCardPool;
-		FixedCard = lv.FixedCard;
-		BigWaveNum = lv.BigWaveNum;
-		Weights = lv.Weights;
-		ZombieTypes = lv.ZombieTypes;
-		GraveZombie = lv.GraveZombie;
+		GeneralCardPool = lv.GeneralCardPool ?? new List<CardType>();
+		FixedCard = lv.FixedCard ?? new List<CardType>();
+		BigWaveNum = lv.BigWaveNum ?? new List<ZombieType>();
+		Weights = lv.Weights ?? new List<List<int>>();
+		ZombieTypes = lv.ZombieTypes ?? new List<List<ZombieType>>();
+		GraveZombie = lv.GraveZombie ?? new List<ZombieType>();
 		WaterZombieNum = lv.WaterZombieNum;
-		WaterZombie = lv.WaterZombie;
-		BigWaveFixedZombie = lv.BigWaveFixedZombie;
+		WaterZombie = lv.WaterZombie ?? new List<ZombieType>();
+		BigWaveFixedZombie = lv.BigWaveFixedZombie ?? new List<ZombieType>();
 		StartAction = lv.StartAction;
 		BigWaveAction = lv.BigWaveAction;
-		TimeAction = lv.TimeAction;
-		StartPlants = lv.StartPlants;
+		TimeAction = lv.TimeAction ?? new Dictionary<int, UnityAction>();
+		StartPlants = lv.StartPlants ?? new List<List<List<PlantType>>>();
 		PlantVaseNum = lv.PlantVaseNum;
 		ZombieVaseNum = lv.ZombieVaseNum;
-		VaseBreakerVase = lv.VaseBreakerVase;
+		VaseBreakerVase = lv.VaseBreakerVase ?? new List<List<List<VaseType>>>();
+	}
+
+	private void ShowAwardText(string title, string name, string description)
+	{
+		if (AwardScence.Instance != null)
+			AwardScence.Instance.LoadText(title, name, description);
 	}
 
 	private void GiveTrophy()
 	{
 		BootySprite = BootySprite.Trophy;
-		AwardScence.Instance.LoadText("你获得了一个奖杯!", "奖杯", "继续解锁更多奖杯吧！");
+		ShowAwardText("你获得了一个奖杯!", "奖杯", "继续解锁更多奖杯吧！");
 		FirstBootyEvent = () =>
 		{
-			PlayerManager.Instance.Money += 1000;
+			if (PlayerManager.Instance != null)
+				PlayerManager.Instance.Money += 1000;
 		};
 	}
 
 	private void GiveMoneyBag(int amount)
 	{
 		BootySprite = BootySprite.MoneyBag;
-		AwardScence.Instance.LoadText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
+		ShowAwardText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
 		FirstBootyEvent = () =>
 		{
-			PlayerManager.Instance.Money += amount;
+			if (PlayerManager.Instance != null)
+				PlayerManager.Instance.Money += amount;
 		};
 	}
 
@@ -190,7 +204,7 @@ public class LV : MonoBehaviour
 
 	public void LoadLV(int LVId, bool isEasy, bool onlyInfo, bool isRun)
 	{
-		if (LVManager.Instance.InGame)
+		if (LVManager.Instance != null && LVManager.Instance.InGame)
 		{
 			Debug.Log("错误加载地图" + onlyInfo);
 			return;
@@ -198,9 +212,9 @@ public class LV : MonoBehaviour
 		CurrLvId = LVId;
 		OnlyInfo = onlyInfo;
 		IsEasy = isEasy;
-		if (CurrLvId > 10000)
+		if (CurrLvId > 10000 && GameManager.Instance != null)
 		{
-			CurrLvInfo = GameManager.Instance.GetLvSave(CurrLvId);
+			CurrLvInfo = GameManager.Instance != null ? GameManager.Instance.GetLvSave(CurrLvId) : null;
 		}
 		else
 		{
@@ -228,12 +242,12 @@ public class LV : MonoBehaviour
 		}
 		if (LVId == 10001)
 		{
-			if (PlayerManager.Instance.IsDebug) { LVTest(); } else { LV10001(); }
+			if (PlayerManager.Instance != null && PlayerManager.Instance.IsDebug) { LVTest(); } else { LV10001(); }
 			return;
 		}
 		if (LVId == 10002)
 		{
-			if (PlayerManager.Instance.IsDebug) { LVTest2(); } else { LV10002(); }
+			if (PlayerManager.Instance != null && PlayerManager.Instance.IsDebug) { LVTest2(); } else { LV10002(); }
 			return;
 		}
 
@@ -252,18 +266,30 @@ public class LV : MonoBehaviour
 
 	private void RunLv()
 	{
-		if (CurrLVType == LVType.IZombie)
+		if (SkyManager.Instance == null || MapManager.Instance == null)
 		{
-			StartTime = 0;
+			Debug.LogError("[LV] Cannot run level because SkyManager or MapManager is missing.");
+			return;
 		}
+
+		if (LoadMapTypes == null || LoadMapTypes.Count == 0)
+		{
+			Debug.LogError("[LV] Cannot run level because it has no map types.");
+			return;
+		}
+
+		if (CurrLVType == LVType.IZombie)
+			StartTime = 0;
+
 		SkyManager.Instance.DirectSetTime(StartTime);
 		MapManager.Instance.CreateMap(LoadMapTypes);
-		if (LoadWeathers.Count > 0 && LoadWeathers[0].appearTime <= 0)
+		if (LoadWeathers != null && LoadWeathers.Count > 0 && LoadWeathers[0] != null && LoadWeathers[0].appearTime <= 0)
 		{
 			SkyManager.Instance.PlayWeather(LoadWeathers[0]);
 			MyTool.MoveFirstToLast(LoadWeathers);
 		}
-		SkyManager.Instance.timetable.UpdateWeatherReport(); 
+		if (SkyManager.Instance.timetable != null)
+			SkyManager.Instance.timetable.UpdateWeatherReport();
 		if (MapOverAction != null)
 		{
 			MapOverAction();
@@ -272,6 +298,30 @@ public class LV : MonoBehaviour
 
 	public void ClientLoadLv(LoadLVBag loadBag)
 	{
+		if (loadBag == null || GameManager.Instance == null || loadBag.BoolTypes == null || loadBag.BoolTypes.Count < 4 ||
+		    loadBag.ZTypesSplit == null || loadBag.ZombieTypes == null)
+		{
+			Debug.LogError("[LV] Received an incomplete LoadLVBag.");
+			return;
+		}
+
+		int totalZombieEntries = 0;
+		for (int i = 0; i < loadBag.ZTypesSplit.Count; i++)
+		{
+			if (loadBag.ZTypesSplit[i] < 0 ||
+			    loadBag.ZTypesSplit[i] > loadBag.ZombieTypes.Count - totalZombieEntries)
+			{
+				Debug.LogError("[LV] LoadLVBag contains an invalid zombie-list length.");
+				return;
+			}
+			totalZombieEntries += loadBag.ZTypesSplit[i];
+		}
+		if (totalZombieEntries != loadBag.ZombieTypes.Count)
+		{
+			Debug.LogError("[LV] LoadLVBag zombie split does not match the zombie list length.");
+			return;
+		}
+
 		ResetData();
 		CurrLvId = loadBag.LvId;
 		if (CurrLvId > 10000)
@@ -289,8 +339,8 @@ public class LV : MonoBehaviour
 		nightBgm = loadBag.nightBgm;
 		CurrBankType = loadBag.BankType;
 		CurrSeedBankType = loadBag.SeedBankType;
-		LoadMapTypes = loadBag.LoadMapTypes;
-		LvSpStates = loadBag.LvSpStates;
+		LoadMapTypes = loadBag.LoadMapTypes ?? new List<MapType>();
+		LvSpStates = loadBag.LvSpStates ?? new List<LVSpState>();
 		IsEasy = loadBag.BoolTypes[0];
 		EnableShovel = loadBag.BoolTypes[1];
 		EnablePlantGlove = loadBag.BoolTypes[2];
@@ -314,6 +364,18 @@ public class LV : MonoBehaviour
 
 	private void ResetData()
 	{
+		if (LoadMapTypes == null) LoadMapTypes = new List<MapType>();
+		if (LvSpStates == null) LvSpStates = new List<LVSpState>();
+		if (Weights == null) Weights = new List<List<int>>();
+		if (BigWaveNum == null) BigWaveNum = new List<int>();
+		if (ZombieTypes == null) ZombieTypes = new List<List<ZombieType>>();
+		if (TimeAction == null) TimeAction = new Dictionary<int, UnityAction>();
+		if (GeneralCardPool == null) GeneralCardPool = new List<CardType>();
+		if (LoadWeathers == null) LoadWeathers = new List<FutureWeather>();
+		if (WaterZombie == null) WaterZombie = new List<ZombieType>();
+		if (StartPlants == null) StartPlants = new List<List<List<PlantType>>>();
+		if (VaseBreakerVase == null) VaseBreakerVase = new List<List<List<VaseType>>>();
+		if (FixedCard == null) FixedCard = new List<CardType>();
 		LoadMapTypes.Clear();
 		LvName = "关卡???";
 		BungiSpRate = 0f;
@@ -334,7 +396,8 @@ public class LV : MonoBehaviour
 		BootyEvent = null;
 		BootyPlant = PlantType.Nope;
 		BootySprite = BootySprite.MoneyBag;
-		AwardScence.Instance.LoadText("你获得了一个新的道具!", "???", "???");
+		if (AwardScence.Instance != null)
+			ShowAwardText("你获得了一个新的道具!", "???", "???");
 		ProphaseLimitWave = 3;
 		ProphaseLimitZombie = new List<ZombieType>
 		{
@@ -360,6 +423,7 @@ public class LV : MonoBehaviour
 		ZombieVaseNum = 0;
 		VaseBreakerVase.Clear();
 		FixedCard.Clear();
+		GeneralCardPool.Clear();
 		GraveZombie = new List<ZombieType>
 		{
 			ZombieType.NormalZombie,
@@ -392,22 +456,25 @@ public class LV : MonoBehaviour
 
 	public Sprite GetLvSprite()
 	{
-		Sprite result = NormalSprite.Instance.YardDay;
+		if (NormalSprite.Instance == null)
+			return null;
+
+		bool isDay = SkyManager.Instance == null || SkyManager.Instance.GetIsDay(StartTime);
 		switch (CurrLvId / 10000)
 		{
 		case 1:
-			result = ((!SkyManager.Instance.GetIsDay(StartTime)) ? NormalSprite.Instance.YardNight : NormalSprite.Instance.YardDay);
-			break;
+			return isDay ? NormalSprite.Instance.YardDay : NormalSprite.Instance.YardNight;
 		case 2:
-			result = ((!SkyManager.Instance.GetIsDay(StartTime)) ? NormalSprite.Instance.SwampNight : NormalSprite.Instance.SwampDay);
-			break;
+			return isDay ? NormalSprite.Instance.SwampDay : NormalSprite.Instance.SwampNight;
+		default:
+			return NormalSprite.Instance.YardDay;
 		}
-		return result;
 	}
 
 	public void SpSeedBankMove()
 	{
-		SeedBank.Instance.StartMove(CurrSeedBankType);
+		if (SeedBank.Instance != null)
+			SeedBank.Instance.StartMove(CurrSeedBankType);
 	}
 
 	private void LVTest()
@@ -493,7 +560,7 @@ public class LV : MonoBehaviour
 			dayBgm = BgmType.GrazeTheRoof;
 			nightBgm = BgmType.RigorMormist;
 			BootySprite = BootySprite.MoneyBag;
-			AwardScence.Instance.LoadText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
+			ShowAwardText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 50;
@@ -558,7 +625,7 @@ public class LV : MonoBehaviour
 			dayBgm = BgmType.GrazeTheRoof;
 			nightBgm = BgmType.RigorMormist;
 			BootySprite = BootySprite.MoneyBag;
-			AwardScence.Instance.LoadText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
+			ShowAwardText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 2500;
@@ -666,7 +733,7 @@ public class LV : MonoBehaviour
 			dayBgm = BgmType.GrazeTheRoof;
 			nightBgm = BgmType.RigorMormist;
 			BootySprite = BootySprite.MoneyBag;
-			AwardScence.Instance.LoadText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
+			ShowAwardText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 1500;
@@ -709,20 +776,26 @@ public class LV : MonoBehaviour
 	{
 		LvName = "玩家对战模式";
 		CurrLVType = LVType.PvP;
-		CurrSeedBankType = PvPSelector.Instance.GetSeedBankType();
+		PvPSelector selector = PvPSelector.Instance;
+		CurrSeedBankType = selector != null ? selector.GetSeedBankType() : SeedBankType.SunBank;
 		LoadMapTypes = new List<MapType> { MapType.PvPYard };
 		if (!OnlyInfo)
 		{
-			if (!int.TryParse(PvPSelector.Instance.StartTime, out var result))
+			if (selector == null)
 			{
-				result = 480;
-			}
-			if (!int.TryParse(PvPSelector.Instance.StartSunNum, out var result2))
-			{
+				Debug.LogError("[LV] PvP selector is missing; using safe default time and sun.");
+				StartTime = 480;
 				LvNormalSunNum = 50;
+				return;
 			}
-			LvNormalSunNum = result2;
-			StartTime = result;
+
+			if (!int.TryParse(selector.StartTime, out int startTime))
+				startTime = 480;
+			if (!int.TryParse(selector.StartSunNum, out int startSunNum))
+				startSunNum = 50;
+
+			StartTime = startTime;
+			LvNormalSunNum = startSunNum;
 		}
 	}
 
@@ -734,7 +807,7 @@ public class LV : MonoBehaviour
 		LoadMapTypes = new List<MapType> { MapType.FrontYard };
 		if (!OnlyInfo)
 		{
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "坚果", " 阻挡僵尸的前进，\n并保护你的其他植物");
+			ShowAwardText("你获得了一株新的植物!", "坚果", " 阻挡僵尸的前进，\n并保护你的其他植物");
 			if (IsEasy)
 			{
 				SetupTime = new Vector2(14f, 16f);
@@ -785,7 +858,7 @@ public class LV : MonoBehaviour
 		LoadMapTypes = new List<MapType> { MapType.FrontYard };
 		if (!OnlyInfo)
 		{
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "土豆雷", "接触就会爆炸，\n但是需要一段时间准备");
+			ShowAwardText("你获得了一株新的植物!", "土豆雷", "接触就会爆炸，\n但是需要一段时间准备");
 			if (IsEasy)
 			{
 				SetupTime = new Vector2(14f, 16f);
@@ -850,7 +923,7 @@ public class LV : MonoBehaviour
 		}
 		if (!OnlyInfo)
 		{
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "荷叶", "使你将非水生植物种在上面");
+			ShowAwardText("你获得了一株新的植物!", "荷叶", "使你将非水生植物种在上面");
 			if (IsEasy)
 			{
 				SetupTime = new Vector2(14f, 16f);
@@ -906,7 +979,7 @@ public class LV : MonoBehaviour
 			dayBgm = BgmType.WateryGraves;
 			nightBgm = BgmType.RigorMormist;
 			BootySprite = BootySprite.Shovel;
-			AwardScence.Instance.LoadText("你获得了一个新的道具!", "铲子", "让你可以铲掉一株植物，\n为别的植物腾出空间");
+			ShowAwardText("你获得了一个新的道具!", "铲子", "让你可以铲掉一株植物，\n为别的植物腾出空间");
 			BootyEvent = () =>
 			{
 				GameManager.Instance.LocalPlayerSave.ShovelUnLock = true;
@@ -975,7 +1048,7 @@ public class LV : MonoBehaviour
 		}
 		dayBgm = BgmType.Loonboon;
 		nightBgm = BgmType.Loonboon;
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "双发射手", "一次发射两颗豌豆");
+		ShowAwardText("你获得了一株新的植物!", "双发射手", "一次发射两颗豌豆");
 		GeneralCardPool = new List<CardType>
 		{
 			new CardType(PlantType.WallNut),
@@ -1066,7 +1139,7 @@ public class LV : MonoBehaviour
 		LoadMapTypes = new List<MapType> { MapType.FrontYard };
 		if (!OnlyInfo)
 		{
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "缠绕海草", "可以将僵尸直接拖入水底");
+			ShowAwardText("你获得了一株新的植物!", "缠绕海草", "可以将僵尸直接拖入水底");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 150;
@@ -1132,7 +1205,7 @@ public class LV : MonoBehaviour
 		{
 			dayBgm = BgmType.WateryGraves;
 			nightBgm = BgmType.RigorMormist;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "地刺", "扎破轮胎并伤害踩在上面的僵尸");
+			ShowAwardText("你获得了一株新的植物!", "地刺", "扎破轮胎并伤害踩在上面的僵尸");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 100;
@@ -1196,7 +1269,7 @@ public class LV : MonoBehaviour
 		{
 			dayBgm = BgmType.WateryGraves;
 			nightBgm = BgmType.RigorMormist;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "咖啡豆", "将它种在植物上来唤醒植物");
+			ShowAwardText("你获得了一株新的植物!", "咖啡豆", "将它种在植物上来唤醒植物");
 			if (IsEasy)
 			{
 				SetupTime = new Vector2(12f, 15f);
@@ -1264,7 +1337,7 @@ public class LV : MonoBehaviour
 		dayBgm = BgmType.UltimateBattle;
 		nightBgm = BgmType.UltimateBattle;
 		BootySprite = BootySprite.ZombieNote;
-		AwardScence.Instance.LoadText("你获得了一个新的道具!", "纸条", "双面夹击！");
+		ShowAwardText("你获得了一个新的道具!", "纸条", "双面夹击！");
 		BootyEvent = () =>
 		{
 			if (GameManager.Instance.LocalPlayerSave.CardSlotNum < 7)
@@ -1359,7 +1432,7 @@ public class LV : MonoBehaviour
 		if (!OnlyInfo)
 		{
 			dayBgm = BgmType.WateryGraves;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "樱桃炸弹", "炸死一个区域内的全部僵尸");
+			ShowAwardText("你获得了一株新的植物!", "樱桃炸弹", "炸死一个区域内的全部僵尸");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 200;
@@ -1443,7 +1516,7 @@ public class LV : MonoBehaviour
 		LoadMapTypes = new List<MapType> { MapType.FrontYard };
 		if (!OnlyInfo)
 		{
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "阳光菇", "开始提供少量阳光\n一段时间后提供大量阳光");
+			ShowAwardText("你获得了一株新的植物!", "阳光菇", "开始提供少量阳光\n一段时间后提供大量阳光");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 100;
@@ -1509,7 +1582,7 @@ public class LV : MonoBehaviour
 		{
 			dayBgm = BgmType.WateryGraves;
 			nightBgm = BgmType.RigorMormist;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "小喷菇", "免费种植，但是射程很近。");
+			ShowAwardText("你获得了一株新的植物!", "小喷菇", "免费种植，但是射程很近。");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 150;
@@ -1572,7 +1645,7 @@ public class LV : MonoBehaviour
 		LoadMapTypes = new List<MapType> { MapType.FrontYard };
 		if (!OnlyInfo)
 		{
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "大喷菇", "喷射可以穿过门板的气液。");
+			ShowAwardText("你获得了一株新的植物!", "大喷菇", "喷射可以穿过门板的气液。");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 75;
@@ -1650,7 +1723,7 @@ public class LV : MonoBehaviour
 			ZombieType.NormalZombie,
 			ZombieType.ConeZombie
 		};
-		AwardScence.Instance.LoadText("你获得了一个新的道具!", "图鉴", "记载你所有遇到的植物和僵尸");
+		ShowAwardText("你获得了一个新的道具!", "图鉴", "记载你所有遇到的植物和僵尸");
 		BootyEvent = () =>
 		{
 			GameManager.Instance.LocalPlayerSave.AlmanacUnLock = true;
@@ -1755,7 +1828,7 @@ public class LV : MonoBehaviour
 			return;
 		}
 		dayBgm = BgmType.WateryGraves;
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "墓碑吞噬者", "将它种在墓碑上用来吞噬墓碑");
+		ShowAwardText("你获得了一株新的植物!", "墓碑吞噬者", "将它种在墓碑上用来吞噬墓碑");
 		if (IsEasy)
 		{
 			LvNormalSunNum = 150;
@@ -1868,7 +1941,7 @@ public class LV : MonoBehaviour
 		}
 		dayBgm = BgmType.WateryGraves;
 		nightBgm = BgmType.RigorMormist;
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "大嘴花", "能一次吞下一只僵尸，\n且咀嚼状态非常脆弱");
+		ShowAwardText("你获得了一株新的植物!", "大嘴花", "能一次吞下一只僵尸，\n且咀嚼状态非常脆弱");
 		if (IsEasy)
 		{
 			LvNormalSunNum = 100;
@@ -1943,7 +2016,7 @@ public class LV : MonoBehaviour
 		{
 			return;
 		}
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "火炬树桩", "通过火炬树桩的豌豆将变为火球");
+		ShowAwardText("你获得了一株新的植物!", "火炬树桩", "通过火炬树桩的豌豆将变为火球");
 		if (IsEasy)
 		{
 			LvNormalSunNum = 50;
@@ -2045,7 +2118,7 @@ public class LV : MonoBehaviour
 		}
 		dayBgm = BgmType.WateryGraves;
 		nightBgm = BgmType.RigorMormist;
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "路灯花", "照亮一片区域，清除迷雾，\n并且为白天产光植物增产");
+		ShowAwardText("你获得了一株新的植物!", "路灯花", "照亮一片区域，清除迷雾，\n并且为白天产光植物增产");
 		if (IsEasy)
 		{
 			LvNormalSunNum = 150;
@@ -2179,7 +2252,7 @@ public class LV : MonoBehaviour
 		dayBgm = BgmType.UltimateBattle;
 		nightBgm = BgmType.UltimateBattle;
 		BootySprite = BootySprite.ZombieNote;
-		AwardScence.Instance.LoadText("你获得了一个新的道具!", "纸条", "雾中决战！");
+		ShowAwardText("你获得了一个新的道具!", "纸条", "雾中决战！");
 		BootyEvent = () =>
 		{
 			if (GameManager.Instance.LocalPlayerSave.CardSlotNum < 8)
@@ -2324,7 +2397,7 @@ public class LV : MonoBehaviour
 			return;
 		}
 		dayBgm = BgmType.WateryGraves;
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "水兵菇", "可以直接种植在水中攻击僵尸");
+		ShowAwardText("你获得了一株新的植物!", "水兵菇", "可以直接种植在水中攻击僵尸");
 		WaterZombieNum = 4;
 		WaterZombie = new List<ZombieType>
 		{
@@ -2473,7 +2546,7 @@ public class LV : MonoBehaviour
 		{
 			return;
 		}
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "裂荚射手", "前后双向发射豌豆");
+		ShowAwardText("你获得了一株新的植物!", "裂荚射手", "前后双向发射豌豆");
 		if (IsEasy)
 		{
 			LvNormalSunNum = 50;
@@ -2566,7 +2639,7 @@ public class LV : MonoBehaviour
 		}
 		dayBgm = BgmType.WateryGraves;
 		nightBgm = BgmType.RigorMormist;
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "仙人掌", "能发射穿透多个僵尸的子弹\n且能攻击气球僵尸");
+		ShowAwardText("你获得了一株新的植物!", "仙人掌", "能发射穿透多个僵尸的子弹\n且能攻击气球僵尸");
 		if (IsEasy)
 		{
 			LvNormalSunNum = 50;
@@ -2667,7 +2740,7 @@ public class LV : MonoBehaviour
 		}
 		dayBgm = BgmType.WateryGraves;
 		nightBgm = BgmType.RigorMormist;
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "寒冰菇", "暂时使所有敌人无法移动");
+		ShowAwardText("你获得了一株新的植物!", "寒冰菇", "暂时使所有敌人无法移动");
 		if (IsEasy)
 		{
 			LvNormalSunNum = 50;
@@ -2766,10 +2839,11 @@ public class LV : MonoBehaviour
 			return;
 		}
 		BootySprite = BootySprite.Store;
-		AwardScence.Instance.LoadText("你获得了一个新的道具!", "商店钥匙", "现在你可以访问疯狂戴夫的商店！");
+		ShowAwardText("你获得了一个新的道具!", "商店钥匙", "现在你可以访问疯狂戴夫的商店！");
 		BootyEvent = () =>
 		{
-			if (GameManager.Instance.LocalPlayerSave.StoreLvl < 1)
+			if (GameManager.Instance != null && GameManager.Instance.LocalPlayerSave != null &&
+			    GameManager.Instance.LocalPlayerSave.StoreLvl < 1)
 			{
 				GameManager.Instance.LocalPlayerSave.StoreLvl = 1;
 			}
@@ -2917,7 +2991,7 @@ public class LV : MonoBehaviour
 		}
 		LvSpStates.Add(LVSpState.SmallZombie);
 		dayBgm = BgmType.WateryGraves;
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "花盆", "可以让你在屋顶上种植植物");
+		ShowAwardText("你获得了一株新的植物!", "花盆", "可以让你在屋顶上种植植物");
 		if (IsEasy)
 		{
 			LvNormalSunNum = 250;
@@ -3019,7 +3093,7 @@ public class LV : MonoBehaviour
 		if (!OnlyInfo)
 		{
 			dayBgm = BgmType.GrazeTheRoof;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "卷心菜投手", "投掷卷心菜来攻击僵尸");
+			ShowAwardText("你获得了一株新的植物!", "卷心菜投手", "投掷卷心菜来攻击僵尸");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 50;
@@ -3083,7 +3157,7 @@ public class LV : MonoBehaviour
 		if (!OnlyInfo)
 		{
 			dayBgm = BgmType.GrazeTheRoof;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "魅惑菇", "让一只僵尸为你作战");
+			ShowAwardText("你获得了一株新的植物!", "魅惑菇", "让一只僵尸为你作战");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 50;
@@ -3149,7 +3223,7 @@ public class LV : MonoBehaviour
 		if (!OnlyInfo)
 		{
 			dayBgm = BgmType.GrazeTheRoof;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "高坚果", "不会被跳过的坚实堡垒");
+			ShowAwardText("你获得了一株新的植物!", "高坚果", "不会被跳过的坚实堡垒");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 50;
@@ -3220,7 +3294,7 @@ public class LV : MonoBehaviour
 		}
 		dayBgm = BgmType.GrazeTheRoof;
 		BootySprite = BootySprite.ZombieNote;
-		AwardScence.Instance.LoadText("你获得了一个新的道具!", "纸条", "大战将要到来");
+		ShowAwardText("你获得了一个新的道具!", "纸条", "大战将要到来");
 		BootyEvent = () =>
 		{
 			if (GameManager.Instance.LocalPlayerSave.CardSlotNum < 9)
@@ -3327,7 +3401,7 @@ public class LV : MonoBehaviour
 		}
 		dayBgm = BgmType.GrazeTheRoof;
 		nightBgm = BgmType.RigorMormist;
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "火爆辣椒", "消灭整行的敌人");
+		ShowAwardText("你获得了一株新的植物!", "火爆辣椒", "消灭整行的敌人");
 		WaterZombieNum = 4;
 		WaterZombie = new List<ZombieType>
 		{
@@ -3460,7 +3534,7 @@ public class LV : MonoBehaviour
 		if (!OnlyInfo)
 		{
 			dayBgm = BgmType.GrazeTheRoof;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "萝卜伞", "保护周围植物不被投石车伤害");
+			ShowAwardText("你获得了一株新的植物!", "萝卜伞", "保护周围植物不被投石车伤害");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 100;
@@ -3554,7 +3628,7 @@ public class LV : MonoBehaviour
 		if (!OnlyInfo)
 		{
 			dayBgm = BgmType.GrazeTheRoof;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "玉米投手", "投掷玉米粒和黄油");
+			ShowAwardText("你获得了一株新的植物!", "玉米投手", "投掷玉米粒和黄油");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 100;
@@ -3649,7 +3723,7 @@ public class LV : MonoBehaviour
 		{
 			dayBgm = BgmType.GrazeTheRoof;
 			nightBgm = BgmType.RigorMormist;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "胆小菇", "攻击整行的僵尸");
+			ShowAwardText("你获得了一株新的植物!", "胆小菇", "攻击整行的僵尸");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 100;
@@ -3742,7 +3816,7 @@ public class LV : MonoBehaviour
 		}
 		dayBgm = BgmType.GrazeTheRoof;
 		nightBgm = BgmType.RigorMormist;
-		AwardScence.Instance.LoadText("你获得了一个新的道具!", "奖杯", "沼泽关卡已开启");
+		ShowAwardText("你获得了一个新的道具!", "奖杯", "沼泽关卡已开启");
 		BootyEvent = () =>
 		{
 			GameManager.Instance.LocalPlayerSave.SwampOpen = true;
@@ -3869,7 +3943,7 @@ public class LV : MonoBehaviour
 		if (!OnlyInfo)
 		{
 			dayBgm = BgmType.GrazeTheRoof;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "杨桃", "朝五个方向发射发光的星星");
+			ShowAwardText("你获得了一株新的植物!", "杨桃", "朝五个方向发射发光的星星");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 150;
@@ -3962,7 +4036,7 @@ public class LV : MonoBehaviour
 		if (!OnlyInfo)
 		{
 			nightBgm = BgmType.RigorMormist;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "南瓜头", "可以用来保护其他植物");
+			ShowAwardText("你获得了一株新的植物!", "南瓜头", "可以用来保护其他植物");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 100;
@@ -4089,7 +4163,7 @@ public class LV : MonoBehaviour
 		if (!OnlyInfo)
 		{
 			dayBgm = BgmType.WateryGraves;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "铁线莲", "大范围吸收雷电");
+			ShowAwardText("你获得了一株新的植物!", "铁线莲", "大范围吸收雷电");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 100;
@@ -4181,7 +4255,7 @@ public class LV : MonoBehaviour
 		}
 		dayBgm = BgmType.GrazeTheRoof;
 		nightBgm = BgmType.RigorMormist;
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "磁力菇", "吸取僵尸的金属装备");
+		ShowAwardText("你获得了一株新的植物!", "磁力菇", "吸取僵尸的金属装备");
 		if (IsEasy)
 		{
 			LvNormalSunNum = 100;
@@ -4314,7 +4388,7 @@ public class LV : MonoBehaviour
 		dayBgm = BgmType.GrazeTheRoof;
 		nightBgm = BgmType.RigorMormist;
 		BootySprite = BootySprite.ZombieNote;
-		AwardScence.Instance.LoadText("你获得了一个新的道具!", "纸条", "规模更大的战斗即将来袭");
+		ShowAwardText("你获得了一个新的道具!", "纸条", "规模更大的战斗即将来袭");
 		if (IsEasy)
 		{
 			LvNormalSunNum = 100;
@@ -4441,7 +4515,7 @@ public class LV : MonoBehaviour
 		{
 			return;
 		}
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "毁灭菇", "摧毁大范围的僵尸");
+		ShowAwardText("你获得了一株新的植物!", "毁灭菇", "摧毁大范围的僵尸");
 		if (IsEasy)
 		{
 			LvNormalSunNum = 100;
@@ -4576,7 +4650,7 @@ public class LV : MonoBehaviour
 		if (!OnlyInfo)
 		{
 			nightBgm = BgmType.RigorMormist;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "寒冰射手", "降低僵尸移动速度");
+			ShowAwardText("你获得了一株新的植物!", "寒冰射手", "降低僵尸移动速度");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 75;
@@ -4662,7 +4736,7 @@ public class LV : MonoBehaviour
 		};
 		if (!OnlyInfo)
 		{
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "三线射手", "同时向3条线发射豌豆");
+			ShowAwardText("你获得了一株新的植物!", "三线射手", "同时向3条线发射豌豆");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 100;
@@ -4753,7 +4827,7 @@ public class LV : MonoBehaviour
 		{
 			return;
 		}
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "大蒜", "使吃它的僵尸换行");
+		ShowAwardText("你获得了一株新的植物!", "大蒜", "使吃它的僵尸换行");
 		WaterZombieNum = 4;
 		WaterZombie = new List<ZombieType>
 		{
@@ -4892,19 +4966,23 @@ public class LV : MonoBehaviour
 			return;
 		}
 		BootySprite = BootySprite.Taco;
-		AwardScence.Instance.LoadText("你获得了一个新的道具!", "玉米卷", "戴夫商店已出现新的货物");
+		ShowAwardText("你获得了一个新的道具!", "玉米卷", "戴夫商店已出现新的货物");
 		FirstBootyEvent = () =>
 		{
-			Coinbank.Instance.ShowCoinbank();
-			PlayerManager.Instance.Money += 1000;
-			if (GameManager.Instance.LocalPlayerSave.StoreLvl < 2)
+			if (Coinbank.Instance != null)
+				Coinbank.Instance.ShowCoinbank();
+			if (PlayerManager.Instance != null)
+				PlayerManager.Instance.Money += 1000;
+			if (GameManager.Instance != null && GameManager.Instance.LocalPlayerSave != null &&
+			    GameManager.Instance.LocalPlayerSave.StoreLvl < 2)
 			{
 				GameManager.Instance.LocalPlayerSave.StoreLvl = 2;
 			}
 		};
 		BootyEvent = () =>
 		{
-			if (GameManager.Instance.LocalPlayerSave.StoreLvl < 2)
+			if (GameManager.Instance != null && GameManager.Instance.LocalPlayerSave != null &&
+			    GameManager.Instance.LocalPlayerSave.StoreLvl < 2)
 			{
 				GameManager.Instance.LocalPlayerSave.StoreLvl = 2;
 			}
@@ -5027,7 +5105,7 @@ public class LV : MonoBehaviour
 			return;
 		}
 		CurrSeedBankType = SeedBankType.MoonBank;
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "三叶草", "吹走浓雾且推动僵尸");
+		ShowAwardText("你获得了一株新的植物!", "三叶草", "吹走浓雾且推动僵尸");
 		WaterZombieNum = 4;
 		WaterZombie = new List<ZombieType>
 		{
@@ -5123,7 +5201,7 @@ public class LV : MonoBehaviour
 		{
 			return;
 		}
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "窝瓜", "压扁第一个靠近它的僵尸");
+		ShowAwardText("你获得了一株新的植物!", "窝瓜", "压扁第一个靠近它的僵尸");
 		if (IsEasy)
 		{
 			SetupTime = new Vector2(15f, 20f);
@@ -5254,7 +5332,7 @@ public class LV : MonoBehaviour
 		{
 			return;
 		}
-		AwardScence.Instance.LoadText("你获得了一株新的植物!", "西瓜投手", "造成巨大伤害且范围溅射");
+		ShowAwardText("你获得了一株新的植物!", "西瓜投手", "造成巨大伤害且范围溅射");
 		if (IsEasy)
 		{
 			LvNormalSunNum = 250;
@@ -5399,7 +5477,7 @@ public class LV : MonoBehaviour
 		};
 		if (!OnlyInfo)
 		{
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "太阳花", "生产少量阳光且不会被吃");
+			ShowAwardText("你获得了一株新的植物!", "太阳花", "生产少量阳光且不会被吃");
 			WaterZombieNum = 4;
 			WaterZombie = new List<ZombieType>
 			{
@@ -5566,7 +5644,7 @@ public class LV : MonoBehaviour
 			return;
 		}
 		BootySprite = BootySprite.ZombieNote;
-		AwardScence.Instance.LoadText("你获得了一个新的道具!", "纸条", "终极大战来袭");
+		ShowAwardText("你获得了一个新的道具!", "纸条", "终极大战来袭");
 		WaterZombieNum = 4;
 		WaterZombie = new List<ZombieType>
 		{
@@ -5772,7 +5850,7 @@ public class LV : MonoBehaviour
 		{
 			dayBgm = BgmType.GrazeTheRoof;
 			nightBgm = BgmType.RigorMormist;
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "薄荷", "给下方的植物清除冷却");
+			ShowAwardText("你获得了一株新的植物!", "薄荷", "给下方的植物清除冷却");
 			WaterZombieNum = 4;
 			WaterZombie = new List<ZombieType>
 			{
@@ -5956,7 +6034,7 @@ public class LV : MonoBehaviour
 		};
 		if (!OnlyInfo)
 		{
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", "金盏花", "为你生产一些金币");
+			ShowAwardText("你获得了一株新的植物!", "金盏花", "为你生产一些金币");
 			GraveZombie = new List<ZombieType>
 			{
 				ZombieType.NormalZombie,
@@ -6112,7 +6190,7 @@ public class LV : MonoBehaviour
 			dayBgm = BgmType.GrazeTheRoof;
 			nightBgm = BgmType.RigorMormist;
 			BootySprite = BootySprite.MoneyBag;
-			AwardScence.Instance.LoadText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
+			ShowAwardText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 350;
@@ -6252,7 +6330,7 @@ public class LV : MonoBehaviour
 			dayBgm = BgmType.GrazeTheRoof;
 			nightBgm = BgmType.RigorMormist;
 			BootySprite = BootySprite.MoneyBag;
-			AwardScence.Instance.LoadText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
+			ShowAwardText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 2200;
@@ -6345,7 +6423,7 @@ public class LV : MonoBehaviour
 			dayBgm = BgmType.GrazeTheRoof;
 			nightBgm = BgmType.RigorMormist;
 			BootySprite = BootySprite.MoneyBag;
-			AwardScence.Instance.LoadText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
+			ShowAwardText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 500;
@@ -6453,7 +6531,7 @@ public class LV : MonoBehaviour
 			dayBgm = BgmType.GrazeTheRoof;
 			nightBgm = BgmType.RigorMormist;
 			BootySprite = BootySprite.MoneyBag;
-			AwardScence.Instance.LoadText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
+			ShowAwardText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 9500;
@@ -8049,7 +8127,7 @@ public class LV : MonoBehaviour
 		dayBgm = BgmType.Loonboon;
 		nightBgm = BgmType.Loonboon;
 		BootySprite = BootySprite.Trophy;
-		AwardScence.Instance.LoadText("你获得了一个奖杯!", "奖杯", "继续解锁更多奖杯吧！");
+		ShowAwardText("你获得了一个奖杯!", "奖杯", "继续解锁更多奖杯吧！");
 		NextWaveLossTime = -35;
 		GeneralCardPool = new List<CardType>
 		{
@@ -10090,7 +10168,7 @@ public class LV : MonoBehaviour
 			dayBgm = BgmType.GrazeTheRoof;
 			nightBgm = BgmType.RigorMormist;
 			BootySprite = BootySprite.MoneyBag;
-			AwardScence.Instance.LoadText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
+			ShowAwardText("你获得了一些钱!", "金币袋", "袋中的钱币已存入你的手中");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 450;
@@ -11589,7 +11667,7 @@ public class LV : MonoBehaviour
 			dayBgm = BgmType.SwampDay;
 			nightBgm = BgmType.SwampNight;
 			BootySprite = BootySprite.ZombieNote;
-			AwardScence.Instance.LoadText("你获得了一个新的道具!", "纸条", "两面夹击");
+			ShowAwardText("你获得了一个新的道具!", "纸条", "两面夹击");
 			if (IsEasy)
 			{
 				LvNormalSunNum = 150;
@@ -11662,10 +11740,11 @@ public class LV : MonoBehaviour
 		};
 		if (!OnlyInfo)
 		{
-			AwardScence.Instance.LoadText("你获得了一株新的植物!", PlantManager.Instance.GetPlantName(BootyPlant), "改变子弹方向或弹飞子弹，\n并提升子弹伤害");
+			ShowAwardText("你获得了一株新的植物!", PlantManager.Instance != null ? PlantManager.Instance.GetPlantName(BootyPlant) : BootyPlant.ToString(), "改变子弹方向或弹飞子弹，\n并提升子弹伤害");
 			FirstBootyEvent = () =>
 			{
-				PlayerManager.Instance.Money += 1500;
+				if (PlayerManager.Instance != null)
+					PlayerManager.Instance.Money += 1500;
 			};
 			dayBgm = BgmType.SwampDay;
 			nightBgm = BgmType.SwampNight;
@@ -12866,7 +12945,7 @@ public class LV : MonoBehaviour
 			dayBgm = BgmType.SwampDay;
 			nightBgm = BgmType.SwampNight;
 			BootySprite = BootySprite.ZombieNote;
-			AwardScence.Instance.LoadText("你获得了一个新的道具!", "纸条", "规模更大的战斗即将来袭");
+			ShowAwardText("你获得了一个新的道具!", "纸条", "规模更大的战斗即将来袭");
 			WaterZombieNum = 4;
 			WaterZombie = new List<ZombieType>
 			{

@@ -106,19 +106,11 @@ public class AddUser : MonoBehaviour
         userSave.playerName =
             playerName;
 
-        string data =
-            JsonUtility.ToJson(userSave);
-
-        string file =
-            Path.Combine(
-                path,
-                FixedInfo.PlayerInfoName
-            );
-
-        File.WriteAllText(
-            file,
-            GameManager.Encrypt(data)
-        );
+        if (!GameManager.Instance.SaveUserProfile(userSave, path))
+        {
+            Debug.LogError("[AddUser] Could not save the new profile.");
+            return;
+        }
 
         inputField.text = "";
 

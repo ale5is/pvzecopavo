@@ -77,6 +77,12 @@ public class MapManager : MonoBehaviour
 
 	public GameObject GetMapPrefab(MapType type)
 	{
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null)
+		{
+			Debug.LogError("[MapManager] Cannot resolve map prefab because GameManager or GameConf is missing.");
+			return null;
+		}
+
 		GameObject result = null;
 		switch (type)
 		{
@@ -113,29 +119,53 @@ public class MapManager : MonoBehaviour
 		List<Iceroad> list = new List<Iceroad>(iceroads);
 		for (int i = 0; i < list.Count; i++)
 		{
-			list[i].Dead();
+			if (list[i] != null)
+			{
+				list[i].Dead();
+			}
 		}
 		iceroads.Clear();
 		for (int j = 0; j < puddles.Count; j++)
 		{
-			puddles[j].Destroy();
+			if (puddles[j] != null)
+			{
+				puddles[j].Destroy();
+			}
 		}
 		puddles.Clear();
 		for (int k = 0; k < mapList.Count; k++)
 		{
-			List<Grid> gridList = mapList[k].GridList;
-			for (int l = 0; l < gridList.Count; l++)
+			MapBase map = mapList[k];
+			if (map == null)
 			{
-				gridList[l].DesToryGrid();
+				continue;
 			}
-			mapList[k].StopAllCoroutines();
-			Object.Destroy(mapList[k].gameObject);
+			List<Grid> gridList = map.GridList;
+			if (gridList != null)
+			{
+				for (int l = 0; l < gridList.Count; l++)
+				{
+					if (gridList[l] != null)
+					{
+						gridList[l].DesToryGrid();
+					}
+				}
+			}
+			map.StopAllCoroutines();
+			Object.Destroy(map.gameObject);
 		}
 		mapList.Clear();
+		// Portal objects are children of the maps and are destroyed with them.
+		// Clear their registry as well so repeated level resets do not retain
+		// stale Unity object references.
+		portalCs.Clear();
 		List<Obstacle> list2 = new List<Obstacle>(obstacles);
 		for (int m = 0; m < list2.Count; m++)
 		{
-			list2[m].DestroyThis();
+			if (list2[m] != null)
+			{
+				list2[m].DestroyThis();
+			}
 		}
 		obstacles.Clear();
 	}
@@ -147,14 +177,27 @@ public class MapManager : MonoBehaviour
 			GameObject mapPrefab = GetMapPrefab(types[i]);
 			if (mapPrefab != null)
 			{
-				MapBase component = Object.Instantiate(mapPrefab).GetComponent<MapBase>();
+				GameObject mapObject = Object.Instantiate(mapPrefab);
+				MapBase component = mapObject != null ? mapObject.GetComponent<MapBase>() : null;
+				if (component == null)
+				{
+					Debug.LogError("[MapManager] A map prefab is missing its MapBase component: " + mapPrefab.name);
+					if (mapObject != null)
+					{
+						Object.Destroy(mapObject);
+					}
+					continue;
+				}
 				component.transform.position = new Vector3(0f, 30 * i);
 				mapList.Add(component);
 			}
 		}
 		for (int j = 0; j < mapList.Count; j++)
 		{
-			mapList[j].BaseInitMap();
+			if (mapList[j] != null)
+			{
+				mapList[j].BaseInitMap();
+			}
 		}
 	}
 
@@ -162,25 +205,52 @@ public class MapManager : MonoBehaviour
 	{
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			mapList[i].SpawnMower();
+			if (mapList[i] != null)
+			{
+				mapList[i].SpawnMower();
+			}
 		}
 	}
 
 	public void CreateAllBrain()
 	{
-		if (GameManager.Instance.isClient)
+		if (GameManager.Instance == null ||
+			GameManager.Instance.isClient)
 		{
 			return;
 		}
+
+		if (ZombieManager.Instance == null ||
+			LvItemManager.Instance == null ||
+			mapList == null)
+		{
+			Debug.LogError("[MapManager] Cannot create IZombie brains because a required manager or map list is missing.");
+			return;
+		}
+
 		List<IZombieBrain> list = new List<IZombieBrain>();
 		for (int i = 0; i < mapList.Count; i++)
 		{
+			if (mapList[i] == null || mapList[i].GridList == null)
+			{
+				continue;
+			}
 			for (int j = 0; j < mapList[i].GridList.Count; j++)
 			{
-				if (mapList[i].GridList[j].Point.x == 0)
+				Grid grid = mapList[i].GridList[j];
+				if (grid != null && grid.Point.x == 0)
 				{
-					IZombieBrain component = ZombieManager.Instance.GetNewZombie(ZombieType.IZombieBrain).GetComponent<IZombieBrain>();
-					ZombieManager.Instance.UpdateZombie(ZombieType.IZombieBrain, component, mapList[i].GridList[j].Position - new Vector2(1f, 0f), mapList[i].GridList[j].Point.y);
+					GameObject zombieObject = ZombieManager.Instance.GetNewZombie(ZombieType.IZombieBrain);
+					IZombieBrain component = zombieObject != null ? zombieObject.GetComponent<IZombieBrain>() : null;
+					if (component == null)
+					{
+						if (zombieObject != null)
+							Object.Destroy(zombieObject);
+
+						Debug.LogError("[MapManager] IZombieBrain prefab is missing its IZombieBrain component; spawned object was destroyed.");
+						continue;
+					}
+					ZombieManager.Instance.UpdateZombie(ZombieType.IZombieBrain, component, grid.Position - new Vector2(1f, 0f), grid.Point.y);
 					component.RatThis();
 					list.Add(component);
 				}
@@ -191,21 +261,35 @@ public class MapManager : MonoBehaviour
 
 	public void LoadIZombieMap()
 	{
-		if (LV.Instance.StartPlants.Count == 0)
+		if (LV.Instance == null || LV.Instance.StartPlants == null || LV.Instance.StartPlants.Count == 0)
 		{
 			return;
 		}
-		for (int i = 0; i < mapList.Count; i++)
+		if (LV.Instance.StartPlants.Count < mapList.Count)
 		{
-			int num = 0;
-			List<Grid> gridList = mapList[i].GridList;
+			Debug.LogWarning("[MapManager] StartPlants has fewer entries than the active maps. Maps without start-plant data will be left unchanged.");
+		}
+		int mapCount = Mathf.Min(mapList.Count, LV.Instance.StartPlants.Count);
+		for (int i = 0; i < mapCount; i++)
+		{
+			MapBase map = mapList[i];
 			List<List<PlantType>> list = LV.Instance.StartPlants[i];
-			if (list.Count > 0)
+			if (map == null || map.GridList == null || list == null)
+			{
+				continue;
+			}
+			int num = 0;
+			List<Grid> gridList = map.GridList;
+			if (list.Count > 0 && list[0] != null)
 			{
 				num = list[0].Count - 1;
 			}
 			for (int j = 0; j < gridList.Count; j++)
 			{
+				if (gridList[j] == null)
+				{
+					continue;
+				}
 				if (gridList[j].Point.x <= num)
 				{
 					gridList[j].CanPlaceZombie = false;
@@ -215,37 +299,62 @@ public class MapManager : MonoBehaviour
 					gridList[j].CanPlaceZombie = true;
 				}
 			}
-			mapList[i].SetStripe(num);
+			map.SetStripe(num);
 		}
 	}
 
 	public void LoadVaseBreaker()
 	{
-		if (GameManager.Instance.isClient || LV.Instance.VaseBreakerVase.Count == 0)
+		if (GameManager.Instance.isClient || LV.Instance == null || LV.Instance.VaseBreakerVase == null || LV.Instance.VaseBreakerVase.Count == 0)
 		{
 			return;
 		}
-		for (int i = 0; i < mapList.Count; i++)
+		if (LV.Instance.VaseBreakerVase.Count < mapList.Count)
+		{
+			Debug.LogWarning("[MapManager] VaseBreakerVase has fewer entries than the active maps. Maps without vase data will be skipped.");
+		}
+		int mapCount = Mathf.Min(mapList.Count, LV.Instance.VaseBreakerVase.Count);
+		for (int i = 0; i < mapCount; i++)
 		{
 			List<Vase> list = new List<Vase>();
 			List<Vase> list2 = new List<Vase>();
 			MapBase map = mapList[i];
-			List<List<VaseType>> list3 = new List<List<VaseType>>(LV.Instance.VaseBreakerVase[i]);
+			List<List<VaseType>> sourceVases = LV.Instance.VaseBreakerVase[i];
+			if (map == null || map.GridList == null || sourceVases == null)
+			{
+				continue;
+			}
+			List<List<VaseType>> list3 = new List<List<VaseType>>(sourceVases);
 			list3.Shuffle();
 			for (int j = 0; j < list3.Count; j++)
 			{
+				if (list3[j] == null)
+				{
+					continue;
+				}
 				List<int> list4 = new List<int>();
 				for (int k = 0; k < list3[j].Count; k++)
 				{
-					list4.Add(list3[j][k].PlaceX);
+					if (list3[j][k] != null)
+					{
+						list4.Add(list3[j][k].PlaceX);
+					}
 				}
 				list4.Shuffle();
 				for (int l = 0; l < list3[j].Count; l++)
 				{
+					if (list3[j][l] == null || l >= list4.Count)
+					{
+						continue;
+					}
 					Grid thisGrid = GetThisGrid(map, list4[l], j);
 					if (thisGrid != null)
 					{
 						Vase item = LvItemManager.Instance.CreateVase(thisGrid, list3[j][l]);
+						if (item == null)
+						{
+							continue;
+						}
 						if (list3[j][l].plantType != PlantType.Nope)
 						{
 							list.Add(item);
@@ -287,14 +396,34 @@ public class MapManager : MonoBehaviour
 	{
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			mapList[i].StopAllCoroutines();
+			if (mapList[i] != null)
+			{
+				mapList[i].StopAllCoroutines();
+			}
 		}
 	}
 public void CreatePortal(int num, int type)
 	{
+		if (mapList.Count == 0 || mapList[0] == null)
+		{
+			Debug.LogWarning("[MapManager] Portal creation skipped because no active map exists.");
+			return;
+		}
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null || GameManager.Instance.GameConf.PortalController == null)
+		{
+			Debug.LogError("[MapManager] Portal creation skipped because its prefab or game configuration is missing.");
+			return;
+		}
 		if (!GameManager.Instance.isClient)
 		{
-			PortalController component = Object.Instantiate(GameManager.Instance.GameConf.PortalController).GetComponent<PortalController>();
+			GameObject portalObject = Object.Instantiate(GameManager.Instance.GameConf.PortalController);
+			PortalController component = portalObject != null ? portalObject.GetComponent<PortalController>() : null;
+			if (component == null)
+			{
+				if (portalObject != null) Object.Destroy(portalObject);
+				Debug.LogError("[MapManager] Portal prefab has no PortalController component.");
+				return;
+			}
 			component.InitThis(num, type);
 			component.transform.SetParent(mapList[0].transform);
 			portalCs.Add(component);
@@ -303,7 +432,24 @@ public void CreatePortal(int num, int type)
 
 	public void ClientCreatePortal(PortalSpawn spawn)
 	{
-		PortalController component = Object.Instantiate(GameManager.Instance.GameConf.PortalController).GetComponent<PortalController>();
+		if (mapList.Count == 0 || mapList[0] == null)
+		{
+			Debug.LogWarning("[MapManager] Client portal creation skipped because no active map exists.");
+			return;
+		}
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null || GameManager.Instance.GameConf.PortalController == null)
+		{
+			Debug.LogError("[MapManager] Client portal creation skipped because its prefab or game configuration is missing.");
+			return;
+		}
+		GameObject portalObject = Object.Instantiate(GameManager.Instance.GameConf.PortalController);
+		PortalController component = portalObject != null ? portalObject.GetComponent<PortalController>() : null;
+		if (component == null)
+		{
+			if (portalObject != null) Object.Destroy(portalObject);
+			Debug.LogError("[MapManager] Portal prefab has no PortalController component.");
+			return;
+		}
 		component.ClientInit(spawn);
 		component.transform.SetParent(mapList[0].transform);
 		portalCs.Add(component);
@@ -327,7 +473,7 @@ public void CreatePortal(int num, int type)
 		List<Obstacle> list = new List<Obstacle>();
 		for (int i = 0; i < obstacles.Count; i++)
 		{
-			if (obstacles[i].CurrMap == map)
+			if (obstacles[i] != null && obstacles[i].CurrMap == map)
 			{
 				list.Add(obstacles[i]);
 			}
@@ -340,7 +486,7 @@ public void CreatePortal(int num, int type)
 		List<Obstacle> list = new List<Obstacle>();
 		for (int i = 0; i < obstacles.Count; i++)
 		{
-			if (Vector2.Distance(pos, obstacles[i].transform.position) < dis)
+			if (obstacles[i] != null && Vector2.Distance(pos, obstacles[i].transform.position) < dis)
 			{
 				list.Add(obstacles[i]);
 			}
@@ -352,6 +498,10 @@ public void CreatePortal(int num, int type)
 	{
 		for (int i = 0; i < mapList.Count; i++)
 		{
+			if (mapList[i] == null)
+			{
+				continue;
+			}
 			float num = mapList[i].transform.position.x - mapList[i].MapHalfLengthWidth.x;
 			float num2 = mapList[i].transform.position.y - mapList[i].MapHalfLengthWidth.y;
 			float num3 = mapList[i].transform.position.x + mapList[i].MapHalfLengthWidth.x;
@@ -370,6 +520,10 @@ public void CreatePortal(int num, int type)
 		MapBase result = null;
 		for (int i = 0; i < mapList.Count; i++)
 		{
+			if (mapList[i] == null)
+			{
+				continue;
+			}
 			float num2 = Vector2.Distance(mapList[i].transform.position, pos);
 			if (num2 < num)
 			{
@@ -382,7 +536,12 @@ public void CreatePortal(int num, int type)
 
 	public Grid GetGridPointByMouse()
 	{
-		return GetGridByWorldPos(Camera.main.ScreenToWorldPoint(InputCompat.mousePosition));
+		Camera mainCamera = Camera.main;
+		if (mainCamera == null)
+		{
+			return null;
+		}
+		return GetGridByWorldPos(mainCamera.ScreenToWorldPoint(InputCompat.mousePosition));
 	}
 
 	public Grid GetGridByWorldPos(Vector2 worldPos)
@@ -397,7 +556,7 @@ public void CreatePortal(int num, int type)
 
 	public Grid GetGridByWorldPos(MapBase map, Vector2 worldPos)
 	{
-		if (map == null)
+		if (map == null || map.GridList == null)
 		{
 			return null;
 		}
@@ -406,7 +565,7 @@ public void CreatePortal(int num, int type)
 		Grid result = null;
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (Vector2.Distance(worldPos, gridList[i].Position) < num)
+			if (gridList[i] != null && Vector2.Distance(worldPos, gridList[i].Position) < num)
 			{
 				num = Vector2.Distance(worldPos, gridList[i].Position);
 				result = gridList[i];
@@ -427,7 +586,7 @@ public void CreatePortal(int num, int type)
 
 	public Grid GetGridByWorldPos(MapBase map, Vector2 worldPos, int line)
 	{
-		if (map == null)
+		if (map == null || map.GridList == null)
 		{
 			return null;
 		}
@@ -436,7 +595,7 @@ public void CreatePortal(int num, int type)
 		Grid result = null;
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i].Point.y == line)
+			if (gridList[i] != null && gridList[i].Point.y == line)
 			{
 				float num2 = Mathf.Abs(worldPos.x - gridList[i].Position.x);
 				if (num2 < num)
@@ -460,10 +619,11 @@ public void CreatePortal(int num, int type)
 		{
 			return 0f;
 		}
+		if (currMap.GridList == null) return 0f;
 		List<Grid> gridList = currMap.GridList;
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i].Point.y == line)
+			if (gridList[i] != null && gridList[i].Point.y == line)
 			{
 				return gridList[i].Position.y;
 			}
@@ -480,10 +640,31 @@ public void CreatePortal(int num, int type)
 	public List<Grid> GetColumnGrids(MapBase map, float x)
 	{
 		List<Grid> list = new List<Grid>();
-		Grid gridByWorldPos = GetGridByWorldPos(map, new Vector2(x, map.GridList[0].Position.y));
+		if (map == null || map.GridList == null || map.GridList.Count == 0)
+		{
+			return list;
+		}
+		Grid referenceGrid = null;
 		for (int i = 0; i < map.GridList.Count; i++)
 		{
-			if (map.GridList[i].Point.x == gridByWorldPos.Point.x)
+			if (map.GridList[i] != null)
+			{
+				referenceGrid = map.GridList[i];
+				break;
+			}
+		}
+		if (referenceGrid == null)
+		{
+			return list;
+		}
+		Grid gridByWorldPos = GetGridByWorldPos(map, new Vector2(x, referenceGrid.Position.y));
+		if (gridByWorldPos == null)
+		{
+			return list;
+		}
+		for (int i = 0; i < map.GridList.Count; i++)
+		{
+			if (map.GridList[i] != null && map.GridList[i].Point.x == gridByWorldPos.Point.x)
 			{
 				list.Add(map.GridList[i]);
 			}
@@ -493,14 +674,14 @@ public void CreatePortal(int num, int type)
 
 	public Grid GetThisGrid(MapBase map, int x, int y)
 	{
-		if (map == null)
+		if (map == null || map.GridList == null)
 		{
 			return null;
 		}
 		Grid result = null;
 		for (int i = 0; i < map.GridList.Count; i++)
 		{
-			if (map.GridList[i].Point.x == x && map.GridList[i].Point.y == y)
+			if (map.GridList[i] != null && map.GridList[i].Point.x == x && map.GridList[i].Point.y == y)
 			{
 				result = map.GridList[i];
 				break;
@@ -525,7 +706,7 @@ public void CreatePortal(int num, int type)
 	public void LightGrid(Vector2 pos, Vector2Int Gridpos, int x, int y, bool isLight, bool noCorner, int lvl = 1)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null)
+		if (currMap == null || currMap.GridList == null)
 		{
 			return;
 		}
@@ -534,7 +715,7 @@ public void CreatePortal(int num, int type)
 		int num2 = 2 * y + 1;
 		for (int i = 0; i < currMap.GridList.Count; i++)
 		{
-			if (currMap.GridList[i].Point.x >= vector2Int.x && currMap.GridList[i].Point.x < vector2Int.x + num && currMap.GridList[i].Point.y >= vector2Int.y && currMap.GridList[i].Point.y < vector2Int.y + num2 && (!noCorner || ((currMap.GridList[i].Point.x != vector2Int.x || currMap.GridList[i].Point.y != vector2Int.y) && (currMap.GridList[i].Point.x != vector2Int.x || currMap.GridList[i].Point.y != vector2Int.y + num2 - 1) && (currMap.GridList[i].Point.x != vector2Int.x + num - 1 || currMap.GridList[i].Point.y != vector2Int.y) && (currMap.GridList[i].Point.x != vector2Int.x + num - 1 || currMap.GridList[i].Point.y != vector2Int.y + num2 - 1))))
+			if (currMap.GridList[i] != null && currMap.GridList[i].Point.x >= vector2Int.x && currMap.GridList[i].Point.x < vector2Int.x + num && currMap.GridList[i].Point.y >= vector2Int.y && currMap.GridList[i].Point.y < vector2Int.y + num2 && (!noCorner || ((currMap.GridList[i].Point.x != vector2Int.x || currMap.GridList[i].Point.y != vector2Int.y) && (currMap.GridList[i].Point.x != vector2Int.x || currMap.GridList[i].Point.y != vector2Int.y + num2 - 1) && (currMap.GridList[i].Point.x != vector2Int.x + num - 1 || currMap.GridList[i].Point.y != vector2Int.y) && (currMap.GridList[i].Point.x != vector2Int.x + num - 1 || currMap.GridList[i].Point.y != vector2Int.y + num2 - 1))))
 			{
 				if (isLight)
 				{
@@ -551,7 +732,7 @@ public void CreatePortal(int num, int type)
 	public void WarmGrid(Vector2 pos, Vector2Int Gridpos, int x, int y, bool isAdd)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null)
+		if (currMap == null || currMap.GridList == null)
 		{
 			return;
 		}
@@ -577,7 +758,7 @@ public void CreatePortal(int num, int type)
 	public void CoverGrid(Vector2 pos, Vector2Int Gridpos, int x, int y, bool isCover, bool noCorner)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null)
+		if (currMap == null || currMap.GridList == null)
 		{
 			return;
 		}
@@ -607,6 +788,7 @@ public void CreatePortal(int num, int type)
 		{
 			return null;
 		}
+		if (currMap.GridList == null) return null;
 		List<Grid> gridList = currMap.GridList;
 		float num = float.MinValue;
 		if (getLeft)
@@ -616,6 +798,7 @@ public void CreatePortal(int num, int type)
 		Grid result = null;
 		for (int i = 0; i < gridList.Count; i++)
 		{
+			if (gridList[i] == null) continue;
 			if (gridList[i].Point.y != line)
 			{
 				continue;
@@ -639,30 +822,44 @@ public void CreatePortal(int num, int type)
 
 	public Grid GetRandomGrid()
 	{
-		List<Grid> gridList = mapList[Random.Range(0, mapList.Count)].GridList;
-		return gridList[Random.Range(0, gridList.Count)];
+		List<MapBase> validMaps = new List<MapBase>();
+		for (int i = 0; i < mapList.Count; i++)
+		{
+			if (mapList[i] == null || mapList[i].GridList == null) continue;
+			for (int j = 0; j < mapList[i].GridList.Count; j++)
+			{
+				if (mapList[i].GridList[j] != null)
+				{
+					validMaps.Add(mapList[i]);
+					break;
+				}
+			}
+		}
+		if (validMaps.Count == 0) return null;
+
+		MapBase selectedMap = validMaps[Random.Range(0, validMaps.Count)];
+		List<Grid> validGrids = new List<Grid>();
+		for (int i = 0; i < selectedMap.GridList.Count; i++)
+		{
+			if (selectedMap.GridList[i] != null) validGrids.Add(selectedMap.GridList[i]);
+		}
+		return validGrids.Count > 0 ? validGrids[Random.Range(0, validGrids.Count)] : null;
 	}
 
 	public Grid GetRandomNoWaterGrid(int outLine)
 	{
-		List<Grid> list = new List<Grid>();
+		List<Grid> candidates = new List<Grid>();
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			list.AddRange(mapList[i].GridList);
-		}
-		List<Grid> list2 = new List<Grid>(list);
-		for (int j = 0; j < list.Count; j++)
-		{
-			if (list[j].Point.x < outLine)
+			if (mapList[i] == null || mapList[i].GridList == null) continue;
+			for (int j = 0; j < mapList[i].GridList.Count; j++)
 			{
-				list2.Remove(list[j]);
-			}
-			else if (list[j].isWaterGrid)
-			{
-				list2.Remove(list[j]);
+				Grid grid = mapList[i].GridList[j];
+				if (grid != null && grid.Point.x >= outLine && !grid.isWaterGrid)
+					candidates.Add(grid);
 			}
 		}
-		return list2[Random.Range(0, list2.Count)];
+		return candidates.Count > 0 ? candidates[Random.Range(0, candidates.Count)] : null;
 	}
 
 	public PlantBase GetMinDisPlant(Vector2 worldPos, int line, bool getHypno)
@@ -672,11 +869,13 @@ public void CreatePortal(int num, int type)
 		{
 			return null;
 		}
+		if (currMap.GridList == null) return null;
 		List<Grid> gridList = currMap.GridList;
 		float num = float.MaxValue;
 		Grid grid = null;
 		for (int i = 0; i < gridList.Count; i++)
 		{
+			if (gridList[i] == null) continue;
 			if (gridList[i].Point.y != line)
 			{
 				continue;
@@ -705,6 +904,7 @@ public void CreatePortal(int num, int type)
 		{
 			return null;
 		}
+		if (currMap.GridList == null) return null;
 		List<Grid> gridList = currMap.GridList;
 		float num = float.MaxValue;
 		Grid grid = null;
@@ -738,11 +938,13 @@ public void CreatePortal(int num, int type)
 		{
 			return null;
 		}
+		if (currMap.GridList == null) return null;
 		List<Grid> gridList = currMap.GridList;
 		float num = 0f;
 		Grid result = null;
 		for (int i = 0; i < gridList.Count; i++)
 		{
+			if (gridList[i] == null) continue;
 			if (gridList[i].Point.y != line)
 			{
 				continue;
@@ -775,6 +977,7 @@ public void CreatePortal(int num, int type)
 		{
 			return null;
 		}
+		if (currMap.GridList == null) return null;
 		List<Grid> gridList = currMap.GridList;
 		if (grid == null)
 		{
@@ -786,7 +989,7 @@ public void CreatePortal(int num, int type)
 		{
 			num2 = -1;
 		}
-		if (num + num2 < gridList.Count && num + num2 >= 0 && gridList[num + num2].Point.y == grid.Point.y)
+		if (num + num2 < gridList.Count && num + num2 >= 0 && gridList[num + num2] != null && gridList[num + num2].Point.y == grid.Point.y)
 		{
 			return gridList[num + num2];
 		}
@@ -796,11 +999,13 @@ public void CreatePortal(int num, int type)
 	public List<Grid> GetAroundGrid(Grid grid, int radius)
 	{
 		List<Grid> list = new List<Grid>();
+		if (grid == null) return list;
 		MapBase currMap = GetCurrMap(grid.Position);
 		if (currMap == null)
 		{
 			return list;
 		}
+		if (currMap.GridList == null) return list;
 		List<Grid> gridList = currMap.GridList;
 		Vector2 vector = grid.Point - new Vector2Int(radius, radius);
 		int num = 2 * radius + 1;
@@ -814,7 +1019,7 @@ public void CreatePortal(int num, int type)
 		}
 		for (int k = 0; k < gridList.Count; k++)
 		{
-			if (list2.Contains(gridList[k].Point))
+			if (gridList[k] != null && list2.Contains(gridList[k].Point))
 			{
 				list.Add(gridList[k]);
 				list2.Remove(gridList[k].Point);
@@ -826,9 +1031,12 @@ public void CreatePortal(int num, int type)
 	public List<Grid> GetLineAllGrid(Vector2 pos, int lineNum)
 	{
 		List<Grid> list = new List<Grid>();
-		List<Grid> gridList = GetCurrMap(pos).GridList;
+		MapBase map = GetCurrMap(pos);
+		if (map == null || map.GridList == null) return list;
+		List<Grid> gridList = map.GridList;
 		for (int i = 0; i < gridList.Count; i++)
 		{
+			if (gridList[i] == null) continue;
 			if (gridList[i].Point.y == lineNum)
 			{
 				list.Add(gridList[i]);
@@ -845,9 +1053,11 @@ public void CreatePortal(int num, int type)
 		{
 			return list;
 		}
+		if (currMap.GridList == null) return list;
 		List<Grid> gridList = currMap.GridList;
 		for (int i = 0; i < gridList.Count; i++)
 		{
+			if (gridList[i] == null) continue;
 			if (gridList[i].CurrPlantBase != null)
 			{
 				if (getHyp && gridList[i].CurrPlantBase.isHypno)
@@ -871,9 +1081,11 @@ public void CreatePortal(int num, int type)
 		{
 			return list;
 		}
+		if (currMap.GridList == null) return new List<PlantBase>();
 		List<Grid> gridList = currMap.GridList;
 		for (int i = 0; i < gridList.Count; i++)
 		{
+			if (gridList[i] == null) continue;
 			if (Vector2.Distance(gridList[i].Position, pos) < dis && (bool)gridList[i].CurrPlantBase)
 			{
 				if (getHyp && gridList[i].CurrPlantBase.isHypno)
@@ -897,9 +1109,11 @@ public void CreatePortal(int num, int type)
 		{
 			return list;
 		}
+		if (currMap.GridList == null) return new List<PlantBase>();
 		List<Grid> gridList = currMap.GridList;
 		for (int i = 0; i < gridList.Count; i++)
 		{
+			if (gridList[i] == null) continue;
 			if (gridList[i].Point.y == CurrLine && Vector2.Distance(gridList[i].Position, pos) < dis && (bool)gridList[i].CurrPlantBase)
 			{
 				if (getHyp && gridList[i].CurrPlantBase.isHypno)
@@ -923,6 +1137,7 @@ public void CreatePortal(int num, int type)
 			return null;
 		}
 		Grid farestGrid = GetFarestGrid(pos, getLeft: false, 0);
+		if (farestGrid == null) return null;
 		List<Grid> list = new List<Grid>();
 		List<Grid> columnGrids = GetColumnGrids(currMap, farestGrid.Position.x);
 		for (int i = 0; i < columnGrids.Count; i++)
@@ -943,11 +1158,12 @@ public void CreatePortal(int num, int type)
 	{
 		for (int i = 0; i < mapList.Count; i++)
 		{
+			if (mapList[i] == null || mapList[i].GridList == null) continue;
 			List<Grid> gridList = mapList[i].GridList;
 			List<Grid> list = new List<Grid>();
 			for (int j = 0; j < gridList.Count; j++)
 			{
-				if (gridList[j].isWaterGrid)
+				if (gridList[j] != null && gridList[j].isWaterGrid)
 				{
 					list.Add(gridList[j]);
 				}
@@ -972,15 +1188,17 @@ public void CreatePortal(int num, int type)
 		{
 			return null;
 		}
+		if (currMap.GridList == null) return null;
 		List<Grid> gridList = currMap.GridList;
 		List<Grid> list = new List<Grid>();
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i].isWaterGrid)
+			if (gridList[i] != null && gridList[i].isWaterGrid)
 			{
 				list.Add(gridList[i]);
 			}
 		}
+		if (list.Count == 0) return null;
 		int index = Random.Range(0, list.Count);
 		if (list.Count <= 0)
 		{
@@ -996,10 +1214,12 @@ public void CreatePortal(int num, int type)
 		{
 			return -1;
 		}
+		if (currMap.GridList == null) return -1;
 		List<Grid> gridList = currMap.GridList;
 		List<int> list = new List<int>();
 		for (int i = 0; i < gridList.Count; i++)
 		{
+			if (gridList[i] == null) continue;
 			if (gridList[i].isWaterGrid)
 			{
 				if (moveOnIce && gridList[i].IsIce)
@@ -1036,11 +1256,12 @@ public void CreatePortal(int num, int type)
 		{
 			return null;
 		}
+		if (currMap.GridList == null) return null;
 		List<Grid> gridList = currMap.GridList;
 		List<Grid> list = new List<Grid>();
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i].CurrPlantBase != null)
+			if (gridList[i] != null && gridList[i].CurrPlantBase != null)
 			{
 				list.Add(gridList[i]);
 			}
@@ -1075,17 +1296,49 @@ public void CreatePortal(int num, int type)
 
 	public GraveStone GraveStoneUp(Grid grid)
 	{
-		GraveStone graveStone = Object.Instantiate(GameManager.Instance.GameConf.GraveStone.GetComponent<GraveStone>());
+		if (grid == null || GameManager.Instance == null || GameManager.Instance.GameConf == null || GameManager.Instance.GameConf.GraveStone == null)
+		{
+			Debug.LogError("[MapManager] Grave stone prefab or target grid is missing.");
+			return null;
+		}
+		MapBase map = GetCurrMap(grid.Position);
+		GraveStone prefab = GameManager.Instance.GameConf.GraveStone.GetComponent<GraveStone>();
+		if (map == null || prefab == null)
+		{
+			Debug.LogError("[MapManager] Grave stone prefab component or owning map is missing.");
+			return null;
+		}
+		GraveStone graveStone = Object.Instantiate(prefab);
+		if (graveStone == null)
+		{
+			return null;
+		}
 		graveStone.CreateInit(grid);
-		graveStone.transform.SetParent(GetCurrMap(grid.Position).transform);
+		graveStone.transform.SetParent(map.transform);
 		return graveStone;
 	}
 
 	public GameObject CreateCrater(Grid grid)
 	{
+		if (grid == null || GameManager.Instance == null || GameManager.Instance.GameConf == null || GameManager.Instance.GameConf.Crater == null)
+		{
+			Debug.LogError("[MapManager] Crater prefab or target grid is missing.");
+			return null;
+		}
 		GameObject obj = Object.Instantiate(GameManager.Instance.GameConf.Crater);
+		if (obj == null)
+		{
+			return null;
+		}
+		Crater crater = obj.GetComponent<Crater>();
+		if (crater == null)
+		{
+			Debug.LogError("[MapManager] Crater prefab has no Crater component.");
+			Object.Destroy(obj);
+			return null;
+		}
 		obj.transform.position = grid.Position + new Vector2(0f, -0.3f);
-		obj.GetComponent<Crater>().CreateInit(grid.isWaterGrid, grid);
+		crater.CreateInit(grid.isWaterGrid, grid);
 		return obj;
 	}
 
@@ -1100,84 +1353,141 @@ public void CreatePortal(int num, int type)
 
 	public void PlantFlash(PlantType plantType)
 	{
+		if (mapList == null)
+			return;
+
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			List<Grid> gridList = mapList[i].GridList;
+			MapBase map = mapList[i];
+			if (map == null || map.GridList == null)
+				continue;
+
+			List<Grid> gridList = map.GridList;
 			for (int j = 0; j < gridList.Count; j++)
 			{
-				if (gridList[j].CurrPlantBase != null)
-				{
-					if (!gridList[j].CurrPlantBase.isHypno && gridList[j].CurrPlantBase.GetPlantType() == plantType)
-					{
-						gridList[j].CurrPlantBase.StartFlash();
-					}
-					else if (gridList[j].CurrPlantBase.CarryPlant != null && !gridList[j].CurrPlantBase.CarryPlant.isHypno && gridList[j].CurrPlantBase.CarryPlant.GetPlantType() == plantType)
-					{
-						gridList[j].CurrPlantBase.CarryPlant.StartFlash();
-					}
-				}
+				Grid grid = gridList[j];
+				PlantBase plant = grid != null ? grid.CurrPlantBase : null;
+				if (plant == null)
+					continue;
+
+				if (!plant.isHypno && plant.GetPlantType() == plantType)
+					plant.StartFlash();
+				else if (plant.CarryPlant != null &&
+					!plant.CarryPlant.isHypno &&
+					plant.CarryPlant.GetPlantType() == plantType)
+					plant.CarryPlant.StartFlash();
 			}
 		}
 	}
 
 	public void PlantnoFlash(PlantType plantType)
 	{
+		if (mapList == null)
+			return;
+
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			List<Grid> gridList = mapList[i].GridList;
+			MapBase map = mapList[i];
+			if (map == null || map.GridList == null)
+				continue;
+
+			List<Grid> gridList = map.GridList;
 			for (int j = 0; j < gridList.Count; j++)
 			{
-				if (gridList[j].CurrPlantBase != null)
-				{
-					if (gridList[j].CurrPlantBase.GetPlantType() == plantType)
-					{
-						gridList[j].CurrPlantBase.StopFlash();
-					}
-					else if (gridList[j].CurrPlantBase.CarryPlant != null && gridList[j].CurrPlantBase.CarryPlant.GetPlantType() == plantType)
-					{
-						gridList[j].CurrPlantBase.CarryPlant.StopFlash();
-					}
-				}
+				Grid grid = gridList[j];
+				PlantBase plant = grid != null ? grid.CurrPlantBase : null;
+				if (plant == null)
+					continue;
+
+				if (plant.GetPlantType() == plantType)
+					plant.StopFlash();
+				else if (plant.CarryPlant != null &&
+					plant.CarryPlant.GetPlantType() == plantType)
+					plant.CarryPlant.StopFlash();
 			}
 		}
 	}
 
 	public void AllGraveOutZombie()
 	{
+		var level = LV.Instance;
+		var zombieManager = ZombieManager.Instance;
+
+		if (mapList == null ||
+			level == null ||
+			level.GraveZombie == null ||
+			level.GraveZombie.Count == 0 ||
+			zombieManager == null)
+			return;
+
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			for (int j = 0; j < mapList[i].GridList.Count; j++)
+			MapBase map = mapList[i];
+			if (map == null || map.GridList == null)
+				continue;
+
+			for (int j = 0; j < map.GridList.Count; j++)
 			{
-				if (mapList[i].GridList[j].HaveGraveStone)
-				{
-					ZombieManager.Instance.OutGround(LV.Instance.GraveZombie[Random.Range(0, LV.Instance.GraveZombie.Count)], mapList[i].GridList[j].Position, null, needArm: true, isHyp: false, purple: false);
-				}
+				Grid grid = map.GridList[j];
+				if (grid == null || !grid.HaveGraveStone)
+					continue;
+
+				ZombieType zombieType =
+					level.GraveZombie[Random.Range(0, level.GraveZombie.Count)];
+
+				zombieManager.OutGround(
+					zombieType,
+					grid.Position,
+					null,
+					needArm: true,
+					isHyp: false,
+					purple: false);
 			}
 		}
 	}
 
 	public void AllMapWaterOutZombie()
 	{
-		if (LV.Instance.WaterZombieNum <= 0 || LV.Instance.WaterZombie.Count == 0)
-		{
+		var level = LV.Instance;
+		var zombieManager = ZombieManager.Instance;
+
+		if (mapList == null ||
+			level == null ||
+			level.WaterZombieNum <= 0 ||
+			level.WaterZombie == null ||
+			level.WaterZombie.Count == 0 ||
+			zombieManager == null)
 			return;
-		}
+
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			List<Grid> list = new List<Grid>();
-			for (int j = 0; j < mapList[i].GridList.Count; j++)
+			MapBase map = mapList[i];
+			if (map == null || map.GridList == null)
+				continue;
+
+			List<Grid> candidates = new List<Grid>();
+			for (int j = 0; j < map.GridList.Count; j++)
 			{
-				if (mapList[i].GridList[j].isNoIceWater && mapList[i].GridList[j].Point.x > 3)
-				{
-					list.Add(mapList[i].GridList[j]);
-				}
+				Grid grid = map.GridList[j];
+				if (grid != null &&
+					grid.isNoIceWater &&
+					grid.Point.x > 3)
+					candidates.Add(grid);
 			}
-			if (list.Count > 0)
+
+			for (int k = 0; k < level.WaterZombieNum && candidates.Count > 0; k++)
 			{
-				for (int k = 0; k < LV.Instance.WaterZombieNum; k++)
-				{
-					ZombieManager.Instance.OutGround(LV.Instance.WaterZombie[Random.Range(0, LV.Instance.WaterZombie.Count)], list[Random.Range(0, list.Count)].Position, null, needArm: true, isHyp: false, purple: false);
-				}
+				ZombieType zombieType =
+					level.WaterZombie[Random.Range(0, level.WaterZombie.Count)];
+				Grid grid = candidates[Random.Range(0, candidates.Count)];
+
+				zombieManager.OutGround(
+					zombieType,
+					grid.Position,
+					null,
+					needArm: true,
+					isHyp: false,
+					purple: false);
 			}
 		}
 	}

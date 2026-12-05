@@ -27,7 +27,9 @@ namespace StartScene
 
 		private void OnMouseDown()
 		{
-			if (!MyTool.IsPointerOverGameObject() && !GameManager.Instance.isClient)
+			if (!MyTool.IsPointerOverGameObject() &&
+				!GameManager.Instance.isClient &&
+				!isSparkle)
 			{
 				UIManager.Instance.OpenAndFocusUI(isBlack: false);
 				base.gameObject.SetActive(value: true);

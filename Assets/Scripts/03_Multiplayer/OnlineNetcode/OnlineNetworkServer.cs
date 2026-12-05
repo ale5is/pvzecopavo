@@ -21,6 +21,8 @@ public class OnlineNetworkServer : NetworkBehaviour
 
     private const string MessageName = "PVZ_ONLINE_MESSAGE";
     private const int MaxPacket = 1048576;
+    private const int MaxChatCharacters = 512;
+    private const int MaxChatPayloadCharacters = 8192;
     private const int DiscoveryPort = 47777;
     private const string DiscoveryRequest = "PVZ_DISCOVERY_REQUEST";
     private const string DiscoveryResponse = "PVZ_DISCOVERY_RESPONSE";
@@ -49,7 +51,22 @@ public class OnlineNetworkServer : NetworkBehaviour
     private string discoveryVersion = "";
     private bool discoveryPasswordRequired;
 
-    private int reConnectCode;
+    // Reconnection credentials are unique per player. A shared match code
+    // would let any connected client impersonate another disconnected player.
+    private readonly Dictionary<string, int> reconnectCodes = new();
+
+    private sealed class MessageRateWindow
+    {
+        public float WindowStarted;
+        public int Count;
+    }
+
+    private readonly Dictionary<ulong, MessageRateWindow> connectionMessageRates = new();
+    private readonly Dictionary<ulong, MessageRateWindow> gameMessageRates = new();
+    private readonly Dictionary<ulong, MessageRateWindow> chatMessageRates = new();
+    private readonly Dictionary<ulong, MessageRateWindow> toolMessageRates = new();
+    private readonly Dictionary<ulong, MessageRateWindow> itemMessageRates = new();
+
     private int itemId;
 
     public int noHostPlayerNum => players.Count;
@@ -168,11 +185,21 @@ public class OnlineNetworkServer : NetworkBehaviour
             reader.ReadValueSafe(out byte type2);
             reader.ReadValueSafe(out string content);
 
+            content ??= "";
+
+            if (Encoding.UTF8.GetByteCount(content) > MaxPacket)
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkServer] Rejected an oversized client message from " +
+                    clientId + ".");
+                return;
+            }
+
             ReceiveClientMessage(
                 clientId,
                 type1,
                 type2,
-                content ?? "");
+                content);
         }
         catch (Exception ex)
         {
@@ -236,7 +263,12 @@ public class OnlineNetworkServer : NetworkBehaviour
         discoveryVersion = "";
         discoveryPasswordRequired = false;
 
-        reConnectCode = 0;
+        reconnectCodes.Clear();
+        connectionMessageRates.Clear();
+        gameMessageRates.Clear();
+        chatMessageRates.Clear();
+        toolMessageRates.Clear();
+        itemMessageRates.Clear();
         itemId = 0;
 
         if (clearUI)
@@ -608,15 +640,32 @@ public class OnlineNetworkServer : NetworkBehaviour
         string content,
         ServerRpcParams rpcParams = default)
     {
+        var manager = NetworkManager.Singleton;
+
         if (!IsServer ||
-            !isServerOpen)
+            !isServerOpen ||
+            manager == null)
             return;
 
+        ulong clientId = rpcParams.Receive.SenderClientId;
+        if (clientId != NetworkManager.ServerClientId &&
+            !manager.ConnectedClients.ContainsKey(clientId))
+            return;
+
+        content ??= "";
+        if (Encoding.UTF8.GetByteCount(content) > MaxPacket)
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected an oversized ServerRpc message from " +
+                clientId + ".");
+            return;
+        }
+
         HandleClientMessage(
-            rpcParams.Receive.SenderClientId,
+            clientId,
             type1,
             type2,
-            content ?? "");
+            content);
     }
 
     public void ReceiveClientMessage(
@@ -625,9 +674,21 @@ public class OnlineNetworkServer : NetworkBehaviour
         byte type2,
         string content)
     {
+        var manager = NetworkManager.Singleton;
+
         if (!IsServer ||
-            !isServerOpen)
+            !isServerOpen ||
+            manager == null)
             return;
+
+        if (clientId != NetworkManager.ServerClientId &&
+            !manager.ConnectedClients.ContainsKey(clientId))
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Ignored a message from a client that is no longer connected: " +
+                clientId + ".");
+            return;
+        }
 
         HandleClientMessage(
             clientId,
@@ -644,6 +705,11 @@ public class OnlineNetworkServer : NetworkBehaviour
     {
         if (type1 == 0)
         {
+            // Connection/authentication packets are also client-controlled. Keep
+            // heartbeats working while bounding repeated JSON validation attempts.
+            if (!ConsumeMessageRate(connectionMessageRates, clientId, 30, 10f))
+                return;
+
             HandleConnectionMessage(
                 clientId,
                 type2,
@@ -659,25 +725,90 @@ public class OnlineNetworkServer : NetworkBehaviour
             return;
         }
 
+        // Bound client-originated work per connection before JSON parsing,
+        // scene lookups, entity operations, or chat fan-out.
+        if (type1 == 1 &&
+            !ConsumeMessageRate(
+                gameMessageRates,
+                clientId,
+                90,
+                1f))
+        {
+            return;
+        }
+
+        if (type1 == 2 &&
+            content.Length > MaxChatPayloadCharacters)
+        {
+            Debug.LogWarning("[OnlineNetworkServer] Rejected an oversized chat payload.");
+            return;
+        }
+
+        if (type1 == 2 &&
+            !ConsumeMessageRate(
+                chatMessageRates,
+                clientId,
+                8,
+                10f))
+        {
+            return;
+        }
+
         if (type1 == 1)
         {
-            ProcessGameMessage(
-                type2,
-                content,
-                player,
-                clientId);
-
+            try
+            {
+                ProcessGameMessage(type2, content, player, clientId);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[OnlineNetworkServer] Rejected malformed game message: " + exception.Message);
+            }
             return;
         }
 
         if (type1 == 2)
         {
-            HandleChatMessage(
-                type2,
-                content,
-                player,
-                clientId);
+            try
+            {
+                HandleChatMessage(type2, content, player, clientId);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[OnlineNetworkServer] Rejected malformed chat message: " + exception.Message);
+            }
         }
+    }
+
+    private bool ConsumeMessageRate(
+        Dictionary<ulong, MessageRateWindow> windows,
+        ulong clientId,
+        int limit,
+        float windowSeconds)
+    {
+        float now = Time.unscaledTime;
+
+        if (!windows.TryGetValue(
+                clientId,
+                out var window) ||
+            now - window.WindowStarted >= windowSeconds ||
+            now < window.WindowStarted)
+        {
+            window = new MessageRateWindow
+            {
+                WindowStarted = now,
+                Count = 0
+            };
+            windows[clientId] = window;
+        }
+
+        if (window.Count >= limit)
+        {
+            return false;
+        }
+
+        window.Count++;
+        return true;
     }
 
     private void HandleConnectionMessage(
@@ -751,7 +882,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (info == null)
         {
             SendFailConnectMsg(
-                "Información del jugador no válida.",
+                "InformaciÃ³n del jugador no vÃ¡lida.",
                 clientId);
 
             return false;
@@ -763,7 +894,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (gm == null)
         {
             SendFailConnectMsg(
-                "GameManager no está disponible.",
+                "GameManager no estÃ¡ disponible.",
                 clientId);
 
             return false;
@@ -772,9 +903,37 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (info.VersionCode != gm.VersionCode)
         {
             SendFailConnectMsg(
-                "Diferente a la versión del juego del servidor. " +
-                "Versión del juego del servidor :v" +
+                "Diferente a la versiÃ³n del juego del servidor. " +
+                "VersiÃ³n del juego del servidor :v" +
                 gm.VersionCode,
+                clientId);
+
+            return false;
+        }
+
+        // Player names are used as identity keys by reconnect, PvP teams,
+        // card ownership and private messaging. Validate them before either
+        // the new-connection or reconnect path can accept the identity.
+        if (string.IsNullOrWhiteSpace(info.Name) ||
+            info.Name.Length > 64 ||
+            info.Name.Any(char.IsControl))
+        {
+            SendFailConnectMsg(
+                "El nombre del jugador no es vÃ¡lido.",
+                clientId);
+
+            return false;
+        }
+
+        if (hostPlayer?.Name == info.Name ||
+            players.Any(p => p?.Name == info.Name) ||
+            clientPlayers.Any(pair =>
+                pair.Key != clientId &&
+                pair.Value?.Name == info.Name))
+        {
+            SendFailConnectMsg(
+                "El nombre entra en conflicto con el de un jugador en lÃ­nea; " +
+                "no se pudo unir a la partida.",
                 clientId);
 
             return false;
@@ -782,10 +941,13 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (CanReConnect(info))
         {
-            if (info.ReCntCode != reConnectCode)
+            if (!reconnectCodes.TryGetValue(
+                    info.Name,
+                    out int expectedCode) ||
+                info.ReCntCode != expectedCode)
             {
                 SendFailConnectMsg(
-                    "Código de reconexión incorrecto.",
+                    "CÃ³digo de reconexiÃ³n incorrecto.",
                     clientId);
 
                 return false;
@@ -807,7 +969,7 @@ public class OnlineNetworkServer : NetworkBehaviour
                 StringComparison.Ordinal))
         {
             SendFailConnectMsg(
-                "Contraseña incorrecta; no se pudo unir.",
+                "ContraseÃ±a incorrecta; no se pudo unir.",
                 clientId);
 
             return false;
@@ -825,7 +987,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (hostPlayer?.Name == info.Name)
         {
             SendFailConnectMsg(
-                "El nombre entra en conflicto con el de un jugador en línea; " +
+                "El nombre entra en conflicto con el de un jugador en lÃ­nea; " +
                 "no se pudo unir a la partida.",
                 clientId);
 
@@ -844,7 +1006,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (gm.LocalPlayerSave == null)
         {
             SendFailConnectMsg(
-                "No se pudo cargar la información del jugador.",
+                "No se pudo cargar la informaciÃ³n del jugador.",
                 clientId);
 
             return false;
@@ -856,7 +1018,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             SendFailConnectMsg(
                 info.CmdEnable
                     ? "Has habilitado los comandos, pero el servidor no; no puedes unirte"
-                    : "No has habilitado los comandos, pero el servidor sí; no puedes unirte",
+                    : "No has habilitado los comandos, pero el servidor sÃ­; no puedes unirte",
                 clientId);
 
             return false;
@@ -866,7 +1028,7 @@ public class OnlineNetworkServer : NetworkBehaviour
                 p => p?.Name == info.Name))
         {
             SendFailConnectMsg(
-                "El nombre entra en conflicto con el de un jugador en línea; " +
+                "El nombre entra en conflicto con el de un jugador en lÃ­nea; " +
                 "no se pudo unir a la partida.",
                 clientId);
 
@@ -947,6 +1109,21 @@ public class OnlineNetworkServer : NetworkBehaviour
         PlayerInfo player,
         ulong clientId)
     {
+        if (player == null)
+            return;
+
+        // Spectators may leave spectator mode, but cannot issue gameplay,
+        // team, preview, or cooldown messages while spectating in PvP.
+        if (LV.Instance?.CurrLVType == LVType.PvP &&
+            SpectatorList.Instance != null &&
+            SpectatorList.Instance.IsSpectator(player.Name) &&
+            type != 13)
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected a game message from a PvP spectator.");
+            return;
+        }
+
         if (type == 0)
         {
             PlacePlant(
@@ -969,9 +1146,31 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (type == 2)
         {
-            SkyManager.Instance?.OnlineCollectSun(
-                JsonUtility.FromJson<ClickedSun>(msg));
+            ClickedSun clickedSun = null;
+            try
+            {
+                clickedSun = JsonUtility.FromJson<ClickedSun>(msg);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkServer] Invalid sun collection payload: " +
+                    exception.Message);
+                return;
+            }
 
+            // FlyPos is a server-originated tomb absorption instruction,
+            // never a valid client request.
+            if (clickedSun == null ||
+                clickedSun.FlyPos ||
+                clickedSun.OnlineSunId <= 0)
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkServer] Rejected an invalid client sun collection request.");
+                return;
+            }
+
+            SkyManager.Instance?.OnlineCollectSun(clickedSun);
             return;
         }
 
@@ -1004,11 +1203,43 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (type == 6)
         {
-            var item =
-                JsonUtility.FromJson<SynItem>(msg);
+            // Dropped-card requests instantiate and validate world entities; keep
+            // their interaction budget separate from general gameplay traffic.
+            if (!ConsumeMessageRate(itemMessageRates, clientId, 6, 1f))
+                return;
 
-            if (item != null)
-                SynItem(item);
+            SynItem item = null;
+
+            try
+            {
+                item = JsonUtility.FromJson<SynItem>(msg);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkServer] Invalid item synchronization payload: " +
+                    exception.Message);
+                return;
+            }
+
+            // Clients may only request collection/use of a dropped card.
+            // Plant, zombie, puddle, portal and vase state is server-authoritative.
+            if (item == null ||
+                item.OnlineId <= 0 ||
+                item.Type != SynItemType.Card ||
+                item.SynCode == null ||
+                item.SynCode.Length < 4 ||
+                item.SynCode[0] != 1 ||
+                !IsFinitePosition(item.Twofloat))
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkServer] Rejected an unauthorized client item synchronization request.");
+                return;
+            }
+
+            // Never trust a player name supplied inside the payload.
+            item.AName = player.Name;
+            SynItem(item);
 
             return;
         }
@@ -1020,6 +1251,8 @@ public class OnlineNetworkServer : NetworkBehaviour
 
             if (preview != null)
             {
+                // The display name is connection-bound; never trust a client-supplied name.
+                preview.PlayerName = player.Name;
                 BattlePlayerList.Instance?.PreviewPlant(preview);
                 PlacePreview(preview, clientId);
             }
@@ -1029,11 +1262,11 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (type == 8)
         {
-            UpdateCD(
-                JsonUtility.FromJson<UpdateCardCD>(msg),
-                player,
-                clientId);
-
+            // This legacy packet lets clients set their mirrored card cooldown
+            // to "ready" at will. There is no server-verifiable proof that the
+            // gameplay effect which clears a cooldown actually occurred.
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected client-controlled card cooldown update; online client cooldown clearing is disabled pending an authoritative event.");
             return;
         }
 
@@ -1044,6 +1277,8 @@ public class OnlineNetworkServer : NetworkBehaviour
 
             if (preview != null)
             {
+                // Prevent one client from drawing or clearing another player's preview.
+                preview.PlayerName = player.Name;
                 BattlePlayerList.Instance?
                     .PreviewShovel(
                         preview.PlayerName,
@@ -1075,6 +1310,8 @@ public class OnlineNetworkServer : NetworkBehaviour
 
             if (preview != null)
             {
+                // Bind the preview to the authenticated connection identity.
+                preview.PlayerName = player.Name;
                 BattlePlayerList.Instance?.PreviewZombie(preview);
                 ZombiePreview(preview, clientId);
             }
@@ -1084,6 +1321,15 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (type == 12)
         {
+            // Team assignment is a lobby operation; freeze it once the level is loaded.
+            if (LVManager.Instance != null &&
+                LVManager.Instance.InGame)
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkServer] Rejected a team change after the PvP match started.");
+                return;
+            }
+
             var team =
                 JsonUtility.FromJson<JoinTeamApply>(msg);
 
@@ -1104,24 +1350,40 @@ public class OnlineNetworkServer : NetworkBehaviour
             var spectator =
                 JsonUtility.FromJson<JoinSpecApply>(msg);
 
-            if (spectator != null &&
-                SpectatorList.Instance != null)
+            if (spectator == null ||
+                SpectatorList.Instance == null)
             {
-                SpectatorList.Instance.ClientJoinSpect(
-                    player.Name,
-                    spectator.isJoin);
+                return;
             }
+
+            // Joining spectator mode is allowed during a match. Leaving it is
+            // not: otherwise a spectator could clear the server-side spectator
+            // flag and immediately regain access to gameplay message types.
+            if (LVManager.Instance?.InGame == true &&
+                !spectator.isJoin &&
+                SpectatorList.Instance.IsSpectator(player.Name))
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkServer] Rejected a spectator exit during an active match.");
+                return;
+            }
+
+            SpectatorList.Instance.ClientJoinSpect(
+                player.Name,
+                spectator.isJoin);
 
             return;
         }
 
         if (type == 14)
         {
-            var bag =
-                JsonUtility.FromJson<SlotMchBag>(msg);
-
-            if (bag != null)
-                SlotMachine.Instance?.ClientSyn(bag);
+            // SlotMchBag contains client-selected outcomes and positions.
+            // The legacy server path used a shared pending-spin counter and
+            // the host's resource identity, allowing clients to claim prizes
+            // without an authoritative per-player spin transaction.
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected client-controlled slot machine result; multiplayer slot machine is disabled pending server-authoritative redesign.");
+            return;
         }
     }
 
@@ -1134,8 +1396,25 @@ public class OnlineNetworkServer : NetworkBehaviour
             player == null ||
             PlantManager.Instance == null ||
             MapManager.Instance == null ||
-            SeedBank.Instance == null)
+            SeedBank.Instance == null ||
+            !IsFinitePosition(spawn.GridPos))
+        {
             return;
+        }
+
+        bool isImitater = spawn.SPcode == 2;
+        if ((spawn.SPcode != 0 && spawn.SPcode != 2) ||
+            BattlePlayerList.Instance == null ||
+            !BattlePlayerList.Instance.CanUsePlantCard(
+                player.Name,
+                spawn.CardId,
+                spawn.plantType,
+                isImitater))
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected a plant placement from an unselected or cooling-down card.");
+            return;
+        }
 
         var cd =
             new UpdateCardCD
@@ -1156,9 +1435,14 @@ public class OnlineNetworkServer : NetworkBehaviour
             MapManager.Instance.GetGridByWorldPos(
                 spawn.GridPos);
 
-        if (plant == null ||
-            grid == null)
+        if (plant == null)
             return;
+
+        if (grid == null)
+        {
+            Destroy(plant.gameObject);
+            return;
+        }
 
         if (SeedBank.Instance.CheckPlant(
                 plant,
@@ -1176,19 +1460,33 @@ public class OnlineNetworkServer : NetworkBehaviour
                     null,
                     false);
 
-                needSun =
-                    SeedBank.Instance
-                        .GetPlantNc(
-                            plant.GetPlantType())
-                        .NeedNum;
+                var plantCard = SeedBank.Instance.GetPlantNc(plant.GetPlantType());
+                if (plantCard == null)
+                {
+                    Destroy(plant.gameObject);
+                    return;
+                }
+                needSun = plantCard.NeedNum;
             }
 
-            SeedBank.Instance.PlantConfirm(
-                plant,
-                grid,
-                needSun,
-                spawn.SPcode,
-                player.Name);
+            if (!SeedBank.Instance.PlantConfirm(
+                    plant,
+                    grid,
+                    needSun,
+                    spawn.SPcode,
+                    player.Name))
+            {
+                if (plant != null)
+                    Destroy(plant.gameObject);
+
+                cd.OK = true;
+                SendJsonToClient(
+                    clientId,
+                    2,
+                    4,
+                    cd);
+                return;
+            }
 
             SendJson(2, 4, cd);
 
@@ -1197,6 +1495,14 @@ public class OnlineNetworkServer : NetworkBehaviour
                     cd.name,
                     cd.CardId,
                     cd.OK);
+
+            SeedBank.Instance.LikeColumnPlace(
+                grid,
+                spawn.plantType,
+                ZombieType.Nope,
+                -1,
+                player.Name,
+                false);
         }
         else
         {
@@ -1210,14 +1516,6 @@ public class OnlineNetworkServer : NetworkBehaviour
 
             Destroy(plant.gameObject);
         }
-
-        SeedBank.Instance.LikeColumnPlace(
-            grid,
-            spawn.plantType,
-            ZombieType.Nope,
-            -1,
-            player.Name,
-            false);
     }
 
     private void PlaceZombie(
@@ -1229,8 +1527,22 @@ public class OnlineNetworkServer : NetworkBehaviour
             player == null ||
             ZombieManager.Instance == null ||
             MapManager.Instance == null ||
-            SeedBank.Instance == null)
+            SeedBank.Instance == null ||
+            !IsFinitePosition(spawn.GridPos))
+        {
             return;
+        }
+
+        if (BattlePlayerList.Instance == null ||
+            !BattlePlayerList.Instance.CanUseZombieCard(
+                player.Name,
+                spawn.CardId,
+                spawn.Type))
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected a zombie placement from an unselected or cooling-down card.");
+            return;
+        }
 
         var cd =
             new UpdateCardCD
@@ -1251,9 +1563,14 @@ public class OnlineNetworkServer : NetworkBehaviour
             MapManager.Instance.GetGridByWorldPos(
                 spawn.GridPos);
 
-        if (zombie == null ||
-            grid == null)
+        if (zombie == null)
             return;
+
+        if (grid == null)
+        {
+            Destroy(zombie.gameObject);
+            return;
+        }
 
         if (SeedBank.Instance.CheckZombie(
                 spawn.Type,
@@ -1263,13 +1580,25 @@ public class OnlineNetworkServer : NetworkBehaviour
         {
             cd.OK = false;
 
-            SeedBank.Instance.ZombieConfirm(
-                spawn.Type,
-                zombie,
-                grid,
-                -1,
-                player.Name,
-                spawn.isRat);
+            if (!SeedBank.Instance.ZombieConfirm(
+                    spawn.Type,
+                    zombie,
+                    grid,
+                    -1,
+                    player.Name,
+                    spawn.isRat))
+            {
+                if (zombie != null)
+                    Destroy(zombie.gameObject);
+
+                cd.OK = true;
+                SendJsonToClient(
+                    clientId,
+                    2,
+                    4,
+                    cd);
+                return;
+            }
 
             SendJson(2, 4, cd);
 
@@ -1278,6 +1607,14 @@ public class OnlineNetworkServer : NetworkBehaviour
                     cd.name,
                     cd.CardId,
                     cd.OK);
+
+            SeedBank.Instance.LikeColumnPlace(
+                grid,
+                PlantType.Nope,
+                spawn.Type,
+                -1,
+                player.Name,
+                spawn.isRat);
         }
         else
         {
@@ -1291,14 +1628,14 @@ public class OnlineNetworkServer : NetworkBehaviour
 
             Destroy(zombie.gameObject);
         }
+    }
 
-        SeedBank.Instance.LikeColumnPlace(
-            grid,
-            PlantType.Nope,
-            spawn.Type,
-            -1,
-            player.Name,
-            spawn.isRat);
+    private static bool IsFinitePosition(Vector2 position)
+    {
+        return !float.IsNaN(position.x) &&
+               !float.IsInfinity(position.x) &&
+               !float.IsNaN(position.y) &&
+               !float.IsInfinity(position.y);
     }
 
     private void ReversePvP(
@@ -1320,10 +1657,70 @@ public class OnlineNetworkServer : NetworkBehaviour
     {
         if (apply == null ||
             player == null ||
-            MapManager.Instance == null)
+            MapManager.Instance == null ||
+            LVManager.Instance == null ||
+            !LVManager.Instance.GameIsStart)
+        {
             return;
+        }
+
+        // Only the two sound/action variants emitted by the normal shovel UI
+        // are valid. Reject undefined enum values and non-finite coordinates
+        // before any world-space conversion or scene lookup.
+        if (apply.type != ToolType.Shovel &&
+            apply.type != ToolType.Glove)
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected an unsupported tool action.");
+            return;
+        }
+
+        if (float.IsNaN(apply.GridPos.x) ||
+            float.IsInfinity(apply.GridPos.x) ||
+            float.IsNaN(apply.GridPos.y) ||
+            float.IsInfinity(apply.GridPos.y))
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected a tool action with non-finite coordinates.");
+            return;
+        }
+
+        if (apply.type == ToolType.Shovel &&
+            apply.Sound != 1 &&
+            apply.Sound != 2)
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected an invalid shovel action variant.");
+            return;
+        }
+
+        if (apply.type == ToolType.Glove &&
+            apply.OnlineId <= 0)
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected a glove action without a valid entity ID.");
+            return;
+        }
+
+        // Tool actions mutate world entities. Keep a stricter per-connection
+        // budget than the general gameplay-message limit to reduce rapid
+        // repeated shovel/glove operations.
+        if (!ConsumeMessageRate(
+                toolMessageRates,
+                clientId,
+                6,
+                1f))
+        {
+            return;
+        }
 
         apply.User = player.Name;
+
+        // Match player-side coordinates to the authoritative host map before
+        // resolving the target grid (same transform used for plant/zombie placement).
+        ReversePvP(
+            ref apply.GridPos,
+            player.Name);
 
         var grid =
             MapManager.Instance.GetGridByWorldPos(
@@ -1337,25 +1734,25 @@ public class OnlineNetworkServer : NetworkBehaviour
             if (Shovel.Instance?.ClearPlant(
                     grid,
                     apply.GridPos,
-                    player.Name) == true)
+                    player.Name) != true)
             {
-                BattlePlayerList.Instance?
-                    .PlayShovelAnimation(
-                        grid.Position,
-                        apply.Sound,
-                        player.Name);
+                return;
             }
+
+            BattlePlayerList.Instance?
+                .PlayShovelAnimation(
+                    grid.Position,
+                    apply.Sound,
+                    player.Name);
 
             SendJson(2, 6, apply);
             return;
         }
 
-        if (apply.type == ToolType.Glove)
-        {
-            Glove.Instance?.SynClient(
-                apply.OnlineId,
-                apply.GridPos);
-        }
+        Glove.Instance?.SynClient(
+            apply.OnlineId,
+            apply.GridPos,
+            player.Name);
     }
 
     private void ChangeMap(
@@ -1380,9 +1777,19 @@ public class OnlineNetworkServer : NetworkBehaviour
         SelectCard card,
         PlayerInfo player)
     {
-        if (card == null ||
-            player == null)
+        // Deck selection and cancellation are lobby-only operations. Without
+        // this server-side phase check, a modified client could alter its
+        // authoritative selected-card map after gameplay had started.
+        if (LVManager.Instance == null ||
+            LVManager.Instance.InGame ||
+            card == null ||
+            player == null ||
+            card.cardId < 0)
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected a card selection without a valid local slot ID.");
             return;
+        }
 
         card.PlayerName = player.Name;
 
@@ -1412,9 +1819,15 @@ public class OnlineNetworkServer : NetworkBehaviour
         SelectPrepare prepare,
         PlayerInfo player)
     {
+        // Ready state belongs to the lobby. Ignore delayed or forged ready
+        // updates after the authoritative level transition has begun.
         if (prepare == null ||
-            player == null)
+            player == null ||
+            LVManager.Instance == null ||
+            LVManager.Instance.InGame)
+        {
             return;
+        }
 
         prepare.PlayerName = player.Name;
 
@@ -1458,6 +1871,12 @@ public class OnlineNetworkServer : NetworkBehaviour
     {
         if (type == 0)
         {
+            if (msg == null || msg.Length > MaxChatCharacters)
+            {
+                Debug.LogWarning("[OnlineNetworkServer] Rejected an oversized public chat message.");
+                return;
+            }
+
             ChatInput.Instance?.AddMessage(msg);
 
             SendMessageExcept(
@@ -1472,12 +1891,26 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (type != 1)
             return;
 
-        var chat =
-            JsonUtility.FromJson<PrivateChatMsg>(msg);
+        PrivateChatMsg chat = null;
+        try
+        {
+            chat = JsonUtility.FromJson<PrivateChatMsg>(msg);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[OnlineNetworkServer] Invalid private chat payload: " + exception.Message);
+            return;
+        }
 
         if (chat == null ||
-            player == null)
+            player == null ||
+            string.IsNullOrWhiteSpace(chat.PlayerName) ||
+            chat.content == null ||
+            chat.content.Length > MaxChatCharacters)
+        {
+            Debug.LogWarning("[OnlineNetworkServer] Rejected an invalid or oversized private chat message.");
             return;
+        }
 
         if (GameManager.Instance?.LocalPlayerSave != null &&
             chat.PlayerName ==
@@ -1707,6 +2140,11 @@ public class OnlineNetworkServer : NetworkBehaviour
             return;
 
         clientPlayers.Remove(clientId);
+        connectionMessageRates.Remove(clientId);
+        gameMessageRates.Remove(clientId);
+        chatMessageRates.Remove(clientId);
+        toolMessageRates.Remove(clientId);
+        itemMessageRates.Remove(clientId);
 
         int index =
             players.FindIndex(
@@ -1770,8 +2208,14 @@ public class OnlineNetworkServer : NetworkBehaviour
             return;
 
         Debug.Log(
-            "[OnlineNetworkServer] NGO desconectó al cliente: " +
+            "[OnlineNetworkServer] NGO desconectÃ³ al cliente: " +
             clientId);
+
+        connectionMessageRates.Remove(clientId);
+        gameMessageRates.Remove(clientId);
+        chatMessageRates.Remove(clientId);
+        toolMessageRates.Remove(clientId);
+        itemMessageRates.Remove(clientId);
 
         RemovePlayerOnDisconnect(
             clientId);
@@ -1911,6 +2355,8 @@ public class OnlineNetworkServer : NetworkBehaviour
         string content =
             player.Name +
             " Te has unido a la partida";
+
+        reconnectCodes.Remove(player.Name);
 
         ChatInput.Instance?.AddMessage(
             content,
@@ -2078,18 +2524,35 @@ public class OnlineNetworkServer : NetworkBehaviour
     public void LoadLv(
         LoadLVBag loadLV)
     {
-        reConnectCode =
-            UnityEngine.Random.Range(
-                100000,
-                999999);
+        if (!IsServer ||
+            loadLV == null)
+            return;
 
-        loadLV.ReCntCode =
-            reConnectCode;
+        // Send a different credential to each connected player. Keep
+        // credentials for already-disconnected players so a host restart
+        // cannot invalidate their outstanding reconnect window.
+        foreach (var pair in clientPlayers.ToList())
+        {
+            string playerName = pair.Value?.Name;
+            if (string.IsNullOrEmpty(playerName))
+                continue;
 
-        SendJson(
-            1,
-            0,
-            loadLV);
+            int token;
+            do
+            {
+                token = UnityEngine.Random.Range(100000, 1000000);
+            }
+            while (reconnectCodes.Values.Contains(token));
+
+            reconnectCodes[playerName] = token;
+            loadLV.ReCntCode = token;
+
+            SendJsonToClient(
+                pair.Key,
+                1,
+                0,
+                loadLV);
+        }
     }
 
     public void SendAddCard(
@@ -2533,7 +2996,7 @@ public class OnlineNetworkServer : NetworkBehaviour
 
                     Debug.LogError(
                         pair.Value.Name +
-                        "Desconexión por tiempo de espera");
+                        "DesconexiÃ³n por tiempo de espera");
                 }
                 else
                 {

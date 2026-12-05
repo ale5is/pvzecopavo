@@ -61,11 +61,13 @@ public class BigTitle : MonoBehaviour
 	public void LvReset()
 	{
 		StopAllCoroutines();
+		isSpark = false;
 		base.gameObject.SetActive(value: false);
 	}
 
 	public void DisPlayInfo(string msg, int time, UnityAction action)
 	{
+		StopAllCoroutines();
 		isSpark = true;
 		Intensity = 1f;
 		TitleText.text = msg;

@@ -113,7 +113,9 @@ public class CreatePanel : MonoBehaviour
 
 	private void Update()
 	{
-		if (!InputCompat.GetMouseButtonDown(0))
+		if (!InputCompat.GetMouseButtonDown(0) ||
+			MapManager.Instance == null ||
+			Camera.main == null)
 		{
 			return;
 		}
@@ -677,6 +679,9 @@ public class CreatePanel : MonoBehaviour
 
 	public void AddGridSelection(GridSelector selector)
 	{
+		if (selector == null || selector.grid == null)
+			return;
+
 		if (!gridSelectors.Contains(selector))
 		{
 			gridSelectors.Add(selector);
@@ -696,52 +701,65 @@ public class CreatePanel : MonoBehaviour
 
 	public void SelectorMouseDown(GridSelector selector)
 	{
-		LastSelector = selector;
+		LastSelector = selector != null && selector.grid != null
+			? selector
+			: null;
 	}
 
 	public void SelectorMouseUp()
 	{
-		if (LastSelector != null)
-		{
-			Grid gridPointByMouse = MapManager.Instance.GetGridPointByMouse();
-			Vector2Int point = LastSelector.grid.Point;
-			Vector2Int point2 = gridPointByMouse.Point;
-			MapBase currMap = MapManager.Instance.GetCurrMap(LastSelector.grid.Position);
-			MapBase currMap2 = MapManager.Instance.GetCurrMap(gridPointByMouse.Position);
-			if (currMap == currMap2)
-			{
-				int x = point2.x;
-				int x2 = point.x;
-				if (point.x > point2.x)
-				{
-					x = point.x;
-					x2 = point2.x;
-				}
-				int y = point2.y;
-				int y2 = point.y;
-				if (point.y > point2.y)
-				{
-					y = point.y;
-					y2 = point2.y;
-				}
-				List<GridSelector> gridSelector = currMap.GetGridSelector();
-				for (int i = 0; i < gridSelector.Count; i++)
-				{
-					if (gridSelector[i].grid.Point.x <= x && gridSelector[i].grid.Point.x >= x2 && gridSelector[i].grid.Point.y <= y && gridSelector[i].grid.Point.y >= y2)
-					{
-						if (gridSelectors.Contains(LastSelector))
-						{
-							gridSelector[i].SelectThis();
-						}
-						else
-						{
-							gridSelector[i].CancelSelect();
-						}
-					}
-				}
-			}
-		}
+		GridSelector originSelector = LastSelector;
 		LastSelector = null;
+
+		if (originSelector == null ||
+			originSelector.grid == null ||
+			MapManager.Instance == null)
+		{
+			return;
+		}
+
+		// Releasing a drag outside the map produces no target grid.
+		// Treat that as a cancelled selection instead of dereferencing null.
+		Grid targetGrid = MapManager.Instance.GetGridPointByMouse();
+		if (targetGrid == null)
+			return;
+
+		Vector2Int point = originSelector.grid.Point;
+		Vector2Int point2 = targetGrid.Point;
+		MapBase originMap = MapManager.Instance.GetCurrMap(originSelector.grid.Position);
+		MapBase targetMap = MapManager.Instance.GetCurrMap(targetGrid.Position);
+
+		if (originMap == null || targetMap == null || originMap != targetMap)
+			return;
+
+		int minX = Mathf.Min(point.x, point2.x);
+		int maxX = Mathf.Max(point.x, point2.x);
+		int minY = Mathf.Min(point.y, point2.y);
+		int maxY = Mathf.Max(point.y, point2.y);
+
+		List<GridSelector> selectors = originMap.GetGridSelector();
+		if (selectors == null)
+			return;
+
+		bool selecting = gridSelectors.Contains(originSelector);
+		for (int i = 0; i < selectors.Count; i++)
+		{
+			GridSelector selector = selectors[i];
+			if (selector == null || selector.grid == null)
+				continue;
+
+			Vector2Int gridPoint = selector.grid.Point;
+			if (gridPoint.x < minX || gridPoint.x > maxX ||
+				gridPoint.y < minY || gridPoint.y > maxY)
+			{
+				continue;
+			}
+
+			if (selecting)
+				selector.SelectThis();
+			else
+				selector.CancelSelect();
+		}
 	}
 
 	public void SelectCard(PlantType plantType, ZombieType zombieType)
@@ -837,9 +855,13 @@ public class CreatePanel : MonoBehaviour
 
 	private void PlacePlant(PlantType type)
 	{
+		if (PlantManager.Instance == null || SeedBank.Instance == null)
+			return;
+
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			Grid grid = gridSelectors[i].grid;
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
 			if (grid == null)
 			{
 				continue;
@@ -847,14 +869,12 @@ public class CreatePanel : MonoBehaviour
 			PlantBase newPlant = PlantManager.Instance.GetNewPlant(type);
 			if (newPlant != null)
 			{
-				if (SeedBank.Instance.CheckPlant(newPlant, grid, -2, null))
-				{
+				bool placed =
+					SeedBank.Instance.CheckPlant(newPlant, grid, -2, null) &&
 					SeedBank.Instance.PlantConfirm(newPlant, grid, -2, 3, null);
-				}
-				else
-				{
+
+				if (!placed && newPlant != null)
 					Object.Destroy(newPlant.gameObject);
-				}
 			}
 		}
 	}
@@ -868,9 +888,13 @@ public class CreatePanel : MonoBehaviour
 	{
 		if (SelectedZombieType != ZombieType.Nope)
 		{
+			if (ZombieManager.Instance == null)
+				return;
+
 			for (int i = 0; i < gridSelectors.Count; i++)
 			{
-				Grid grid = gridSelectors[i].grid;
+				GridSelector selector = gridSelectors[i];
+				Grid grid = selector != null ? selector.grid : null;
 				if (grid != null)
 				{
 					ZombieManager.Instance.UpdateZombie(SelectedZombieType, grid.Position);
@@ -1125,15 +1149,32 @@ public class CreatePanel : MonoBehaviour
 
 	public void CustomSaveClose()
 	{
+		if (CustomScence.Instance == null ||
+			CustomScence.Instance.mapPanel == null ||
+			CustomScence.Instance.mapPanel.CurrMapSave == null)
+		{
+			Debug.LogError("[CreatePanel] Cannot save custom map because its editor state is missing.");
+			return;
+		}
+
 		BtnSound();
 		CustomMapSave currMapSave = CustomScence.Instance.mapPanel.CurrMapSave;
-		currMapSave.MapName = MapNameInput.text;
-		currMapSave.MapBrief = MapBriefInput.text;
-		currMapSave.tileTypes.Clear();
-		CustomScence.Instance.mapPanel.SaveCurrMap();
-		LVManager.Instance.QuitBattleGame(StartScenceAnim: false);
+		currMapSave.MapName = MapNameInput != null ? MapNameInput.text : currMapSave.MapName;
+		currMapSave.MapBrief = MapBriefInput != null ? MapBriefInput.text : currMapSave.MapBrief;
+		if (currMapSave.tileTypes != null)
+			currMapSave.tileTypes.Clear();
+
+		if (!CustomScence.Instance.mapPanel.SaveCurrMap())
+		{
+			Debug.LogError("[CreatePanel] Custom map save failed; keeping the editor open so the user can retry.");
+			return;
+		}
+
+		if (LVManager.Instance != null)
+			LVManager.Instance.QuitBattleGame(StartScenceAnim: false);
 		CustomScence.Instance.OpenInit();
-		CameraControl.Instance.SetPosition(new Vector2(-25f, -80f));
+		if (CameraControl.Instance != null)
+			CameraControl.Instance.SetPosition(new Vector2(-25f, -80f));
 	}
 
 	public void SetNopeGrid()
@@ -1141,7 +1182,10 @@ public class CreatePanel : MonoBehaviour
 		BtnSound();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.customTile.SetType(TileType.Nope, gridSelectors[i].grid);
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
+			if (grid != null && grid.customTile != null)
+				grid.customTile.SetType(TileType.Nope, grid);
 		}
 	}
 
@@ -1150,7 +1194,10 @@ public class CreatePanel : MonoBehaviour
 		BtnSound();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.customTile.SetType(TileType.Grass, gridSelectors[i].grid);
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
+			if (grid != null && grid.customTile != null)
+				grid.customTile.SetType(TileType.Grass, grid);
 		}
 	}
 
@@ -1159,7 +1206,10 @@ public class CreatePanel : MonoBehaviour
 		BtnSound();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.customTile.SetType(TileType.Water, gridSelectors[i].grid);
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
+			if (grid != null && grid.customTile != null)
+				grid.customTile.SetType(TileType.Water, grid);
 		}
 	}
 
@@ -1168,7 +1218,10 @@ public class CreatePanel : MonoBehaviour
 		BtnSound();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.customTile.SetType(TileType.Stone, gridSelectors[i].grid);
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
+			if (grid != null && grid.customTile != null)
+				grid.customTile.SetType(TileType.Stone, grid);
 		}
 	}
 

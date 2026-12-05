@@ -175,8 +175,10 @@ Shader "LitBaseShader"
                     )
                 );
 
-                color.rgb *= lerp(1.0h, saturate(mask.rgb), 0.0h);
-                color.rgb *= lerp(1.0h, saturate(normalTS.z), 0.0h);
+                // The default white mask and neutral bump texture leave the sprite unchanged.
+                // Assigned mask/normal textures now contribute instead of being silently ignored.
+                color.rgb *= lerp(1.0h, saturate(mask.rgb), 1.0h);
+                color.rgb *= lerp(1.0h, saturate(normalTS.z), 1.0h);
 
                 if (_OpenGray > 0.5)
                 {

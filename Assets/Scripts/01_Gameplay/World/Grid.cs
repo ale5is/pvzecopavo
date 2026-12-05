@@ -146,8 +146,13 @@ public class Grid
 		{
 			if (!haveGraveStone & value)
 			{
-				GraveStone = MapManager.Instance.GraveStoneUp(this);
-				if (CurrPlantBase != null)
+				GraveStone = MapManager.Instance != null ? MapManager.Instance.GraveStoneUp(this) : null;
+				if (GraveStone == null)
+				{
+					Debug.LogError("[Grid] Grave stone could not be created; the grid state will remain unchanged.");
+					value = false;
+				}
+				else if (CurrPlantBase != null)
 				{
 					if (CurrPlantBase.ProtectPlant != null)
 					{
@@ -156,17 +161,21 @@ public class Grid
 					CurrPlantBase.Dead();
 				}
 			}
-			if (GameManager.Instance.isServer)
+			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				GraveStoneSpawn graveStoneSpawn = new GraveStoneSpawn();
 				graveStoneSpawn.MapPos = Position;
 				graveStoneSpawn.isHave = value;
-				graveStoneSpawn.Type = GraveStone.TypeId;
+				graveStoneSpawn.Type = GraveStone != null ? GraveStone.TypeId : 0;
 				OnlineNetworkServer.Instance.SpawnGraveStone(graveStoneSpawn);
 			}
 			if (haveGraveStone && !value)
 			{
-				Object.Destroy(GraveStone.gameObject);
+				if (GraveStone != null)
+				{
+					Object.Destroy(GraveStone.gameObject);
+				}
+				GraveStone = null;
 			}
 			haveGraveStone = value;
 		}
@@ -182,15 +191,24 @@ public class Grid
 		{
 			if (!haveCrater & value)
 			{
-				Crater = MapManager.Instance.CreateCrater(this);
-				if (CurrPlantBase != null)
+				Crater = MapManager.Instance != null ? MapManager.Instance.CreateCrater(this) : null;
+				if (Crater == null)
+				{
+					Debug.LogError("[Grid] Crater could not be created; the grid state will remain unchanged.");
+					value = false;
+				}
+				else if (CurrPlantBase != null)
 				{
 					CurrPlantBase.Dead();
 				}
 			}
 			if (haveCrater && !value)
 			{
-				Object.Destroy(Crater);
+				if (Crater != null)
+				{
+					Object.Destroy(Crater);
+				}
+				Crater = null;
 			}
 			haveCrater = value;
 		}
@@ -206,15 +224,27 @@ public class Grid
 		{
 			if (!haveRightLadder & value)
 			{
-				Ladder component = Object.Instantiate(GameManager.Instance.GameConf.Ladder).GetComponent<Ladder>();
-				component.CreateInit(this, isLeft: false);
-				RightLadder = component.gameObject;
+				GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Ladder : null;
+				GameObject ladderObject = prefab != null ? Object.Instantiate(prefab) : null;
+				Ladder component = ladderObject != null ? ladderObject.GetComponent<Ladder>() : null;
+				if (component != null)
+				{
+					component.CreateInit(this, isLeft: false);
+					RightLadder = component.gameObject;
+				}
+				else
+				{
+					if (ladderObject != null) Object.Destroy(ladderObject);
+					Debug.LogError("[Grid] Right ladder prefab is missing or has no Ladder component.");
+					value = false;
+				}
 			}
 			if (haveRightLadder && !value)
 			{
-				Object.Destroy(RightLadder);
+				if (RightLadder != null) Object.Destroy(RightLadder);
+				RightLadder = null;
 			}
-			if (haveRightLadder != value && GameManager.Instance.isServer)
+			if (haveRightLadder != value && GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynGrid synGrid = new SynGrid();
 				synGrid.GridPos = Position;
@@ -237,15 +267,27 @@ public class Grid
 		{
 			if (!haveLeftLadder & value)
 			{
-				Ladder component = Object.Instantiate(GameManager.Instance.GameConf.Ladder).GetComponent<Ladder>();
-				component.CreateInit(this, isLeft: true);
-				LeftLadder = component.gameObject;
+				GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Ladder : null;
+				GameObject ladderObject = prefab != null ? Object.Instantiate(prefab) : null;
+				Ladder component = ladderObject != null ? ladderObject.GetComponent<Ladder>() : null;
+				if (component != null)
+				{
+					component.CreateInit(this, isLeft: true);
+					LeftLadder = component.gameObject;
+				}
+				else
+				{
+					if (ladderObject != null) Object.Destroy(ladderObject);
+					Debug.LogError("[Grid] Left ladder prefab is missing or has no Ladder component.");
+					value = false;
+				}
 			}
 			if (haveLeftLadder && !value)
 			{
-				Object.Destroy(LeftLadder);
+				if (LeftLadder != null) Object.Destroy(LeftLadder);
+				LeftLadder = null;
 			}
-			if (haveLeftLadder != value && GameManager.Instance.isServer)
+			if (haveLeftLadder != value && GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynGrid synGrid = new SynGrid();
 				synGrid.GridPos = Position;
@@ -267,9 +309,10 @@ public class Grid
 		set
 		{
 			lightNum = value;
+			if (Vases == null) return;
 			for (int i = 0; i < Vases.Count; i++)
 			{
-				Vases[i].CheckLight();
+				if (Vases[i] != null) Vases[i].CheckLight();
 			}
 		}
 	}
@@ -294,14 +337,24 @@ public class Grid
 					CurrPlantBase.ProtectPlant.Dead(isFlat: false, 0f, synClient: false, deadRattle: false);
 				}
 				CurrPlantBase.Dead(isFlat: false, 0f, synClient: false, deadRattle: false);
-				PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash).GetComponent<Splash>().CreateInit(Position, Point.y);
-				if (Random.Range(1, 3) == 1)
+				if (GameManager.Instance != null && GameManager.Instance.GameConf != null &&
+				    GameManager.Instance.GameConf.Splash != null && PoolManager.Instance != null)
 				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, Position);
+					GameObject splashObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash);
+					Splash splash = splashObject != null ? splashObject.GetComponent<Splash>() : null;
+					if (splash != null)
+						splash.CreateInit(Position, Point.y);
+					else if (splashObject != null)
+						Object.Destroy(splashObject);
 				}
-				else
+				if (AudioManager.Instance != null && GameManager.Instance != null &&
+				    GameManager.Instance.AudioConf != null)
 				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, Position);
+					AudioClip waterClip = Random.Range(1, 3) == 1
+						? GameManager.Instance.AudioConf.DropWater
+						: GameManager.Instance.AudioConf.ZombieEnteringWater;
+					if (waterClip != null)
+						AudioManager.Instance.PlayEFAudio(waterClip, Position);
 				}
 			}
 		}
@@ -315,7 +368,7 @@ public class Grid
 
 	public void CheckLadder()
 	{
-		if (!GameManager.Instance.isClient && (HaveLeftLadder || HaveRightLadder))
+		if (GameManager.Instance != null && !GameManager.Instance.isClient && (HaveLeftLadder || HaveRightLadder))
 		{
 			bool flag = true;
 			if (CurrPlantBase != null && (CurrPlantBase.MaxHp >= 1000f || (CurrPlantBase.ProtectPlant != null && CurrPlantBase.ProtectPlant.MaxHp >= 1000f) || (CurrPlantBase.CarryPlant != null && CurrPlantBase.CarryPlant.MaxHp >= 1000f)))
@@ -331,7 +384,7 @@ public class Grid
 
 	public void ClearLadder()
 	{
-		if (!GameManager.Instance.isClient)
+		if (GameManager.Instance != null && !GameManager.Instance.isClient)
 		{
 			HaveLeftLadder = false;
 			HaveRightLadder = false;
@@ -340,7 +393,7 @@ public class Grid
 
 	public void SetLadder(bool isLeft, bool isHave, bool synClient = false)
 	{
-		if (synClient || !GameManager.Instance.isClient)
+		if (synClient || (GameManager.Instance != null && !GameManager.Instance.isClient))
 		{
 			if (isLeft)
 			{
@@ -371,6 +424,9 @@ public class Grid
 
 	public void ClientSynState(SynGrid syn)
 	{
+		if (syn == null || syn.SynCode == null || syn.SynCode.Length < 2)
+			return;
+
 		if (syn.SynCode[0] == 1)
 		{
 			if (snow != null)
@@ -384,7 +440,9 @@ public class Grid
 			{
 				return;
 			}
-			if (LV.Instance.CurrLVType == LVType.PvP && !PvPSelector.Instance.IsSameTeam(GameManager.Instance.HostName))
+			if (LV.Instance != null && LV.Instance.CurrLVType == LVType.PvP &&
+			    PvPSelector.Instance != null && GameManager.Instance != null &&
+			    !PvPSelector.Instance.IsSameTeam(GameManager.Instance.HostName))
 			{
 				if (syn.SynCode[1] == 1)
 				{
@@ -408,13 +466,21 @@ public class Grid
 
 	public void DesToryGrid()
 	{
-		if (HaveCrater)
+		if (HaveCrater && Crater != null)
 		{
-			Crater.GetComponent<Crater>().DestoryThis();
+			Crater component = Crater.GetComponent<Crater>();
+			if (component != null)
+			{
+				component.DestoryThis();
+			}
+			else
+			{
+				Object.Destroy(Crater);
+			}
 		}
-		if (HaveGraveStone)
+		if (HaveGraveStone && GraveStone != null)
 		{
-			GraveStone.GetComponent<GraveStone>().DestoryThis();
+			GraveStone.DestoryThis();
 		}
 		if (HaveRightLadder)
 		{
