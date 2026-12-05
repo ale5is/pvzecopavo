@@ -1193,3 +1193,10 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Los perfiles ilegibles siguen omitiéndose, pero ahora generan un aviso con el nombre del directorio y el error concreto.
 - SaveOption.DeleteSave ahora devuelve éxito/fracaso y captura errores de borrado. EditUser solo refresca la lista cuando la eliminación se completó; si falla, conserva la selección y muestra un aviso.
 - No se cambió la estructura de directorios ni el formato de Player.config.
+
+
+### Hallazgo corregido: renombrar el perfil activo podía revertirse en el siguiente guardado
+
+- ChooseSave reconstruye cada UserSave desde disco, por lo que el objeto mostrado en SaveOption no es necesariamente la misma instancia que GameManager.LocalPlayerSave.
+- EditUser podía escribir el nuevo nombre en Player.config mientras LocalPlayerSave conservaba el nombre anterior; el siguiente SaveUserInfo podía sobrescribir el cambio.
+- Al renombrar el directorio activo, EditUser ahora actualiza también LocalPlayerSave, refresca el nombre visible en ChangeUser y guarda el estado vivo mediante SaveUserInfo. Los perfiles no activos siguen guardándose sin alterar el perfil actualmente cargado.
