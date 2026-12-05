@@ -48,8 +48,10 @@ public class PoolManager
 			instanceObject.name = prefab.name;
 		}
 
-		instanceObject.SetActive(true);
+		// Detach pooled instances before activation so OnEnable callbacks
+		// never observe the hidden pool bucket as their gameplay parent.
 		instanceObject.transform.SetParent(null);
+		instanceObject.SetActive(true);
 		return instanceObject;
 	}
 
