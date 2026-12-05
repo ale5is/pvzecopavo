@@ -1132,3 +1132,19 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - El registro no se consulta actualmente en otras rutas del archivo, por lo que no se observó una mutación de gameplay; sí retenía referencias Unity destruidas durante reinicios repetidos dentro de la misma escena.
 - Ahora portalCs se limpia después de destruir los mapas. Los portales siguen destruyéndose junto con su mapa y no se añade una segunda destrucción.
 - Revisión estática de ResetScence y de todos los usos de portalCs; sin ejecución runtime.
+
+
+## Auditoría general — cancelación de rutinas de nivel (2026-12-05)
+
+### Hallazgo corregido: callbacks diferidos podían sobrevivir a un reinicio
+
+- LVManager lanzaba varias rutinas WaitTimeDo directamente con StartCoroutine sin guardar sus Coroutine handles. Entre ellas hay acciones diferidas de inicio de cámara y de preparación de oleadas.
+- StopLevelCoroutines solo detenía cuatro rutinas cuyos handles estaban almacenados. Las WaitTimeDo podían seguir activas después de reiniciar o cambiar de nivel.
+- Algunas acciones diferidas consultan levelReady al ejecutarse. Si el nuevo nivel ya había marcado levelReady=true, una callback del nivel anterior podía confundirse con el estado nuevo y disparar una transición/oleada fuera de tiempo.
+- StopLevelCoroutines ahora llama StopAllCoroutines y limpia todos los handles/flags conocidos. Se verificaron sus dos puntos de llamada: antes de iniciar una nueva partida y durante ResetScence; ambos son límites de ciclo de vida donde deben cancelarse todas las rutinas de LVManager.
+- No se detienen coroutines de otros componentes ni se modifican los tiempos de oleadas.
+
+### Validación
+
+- Trazado estático de los usos de WaitTimeDo, StopLevelCoroutines, StartCurrGame y ResetScence.
+- No se ejecutó Unity, Play Mode, reinicios reales ni compilación.
