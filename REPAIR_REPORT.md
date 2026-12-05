@@ -1216,3 +1216,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Trazado estático de EffectPanel, LogPanel, BigTitle y sus puntos de reset/llamada en LVManager.
 - No se ejecutaron animaciones, Play Mode, pruebas de UI ni compilación.
+
+
+## Auditoría general — editor de creación y selección por arrastre (2026-12-05)
+
+- CreatePanel.SelectorMouseUp podía dereferenciar el grid de destino aunque el usuario soltara el arrastre fuera del tablero. Ahora limpia el origen antes de salir, cancela si no existe grid/mapa o si el destino pertenece a otro mapa y omite selectores/grids destruidos.
+- Se simplificó el cálculo del rectángulo de selección con límites min/max, conservando la regla original de seleccionar o cancelar según el estado del selector inicial.
+- CreatePanel.Update ahora tolera que falten MapManager o Camera.main; AddGridSelection y SelectorMouseDown rechazan selectores sin grid.
+- Revisión estática de los caminos de entrada y selección del editor. No se ejecutó el editor en Unity.
