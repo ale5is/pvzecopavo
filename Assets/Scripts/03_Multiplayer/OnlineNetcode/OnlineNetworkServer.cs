@@ -1819,9 +1819,15 @@ public class OnlineNetworkServer : NetworkBehaviour
         SelectPrepare prepare,
         PlayerInfo player)
     {
+        // Ready state belongs to the lobby. Ignore delayed or forged ready
+        // updates after the authoritative level transition has begun.
         if (prepare == null ||
-            player == null)
+            player == null ||
+            LVManager.Instance == null ||
+            LVManager.Instance.InGame)
+        {
             return;
+        }
 
         prepare.PlayerName = player.Name;
 
