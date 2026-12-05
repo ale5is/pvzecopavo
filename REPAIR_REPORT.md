@@ -1276,3 +1276,10 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - PushObj registraba el objeto en la lista del pool antes de ejecutar SetActive(false). OnDisable podía disparar código que solicitara otro objeto del mismo prefab y recuperar esa instancia antes de que el retorno terminara de reparentarla.
 - Ahora elimina entradas destruidas, rechaza retornos duplicados, crea/resuelve el bucket, desactiva y reparenta el objeto, y solo entonces lo agrega al registro.
 - Esto evita que GetObj observe una instancia a medio devolver durante callbacks de desactivación.
+
+
+## Verificación estática de delimitadores — 2026-12-05
+
+- Se recorrieron comentarios y literales de C# y se comprobaron los pares de llaves, paréntesis y corchetes en 23 archivos modificados durante esta ampliación: GameManager, AudioManager, CameraControl, AddUser, EditUser, ChooseSave, SetPanel, ConfirmPanel, LogPanel, EffectPanel, BigTitle, MapManager, SkyManager, LVManager, PlayerManager, CreatePanel, CustomMapPanel, CustomLevelPanel, SeedBank, PoolManager, Adventure, AlmanacScence y SaveOption.
+- Los 23 archivos quedaron balanceados en esta comprobación léxica.
+- Esta comprobación no es un parser ni un compilador C#: no valida tipos, overloads, referencias Unity, serialización, shaders, assets ni comportamiento runtime.
