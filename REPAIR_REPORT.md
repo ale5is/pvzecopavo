@@ -1280,8 +1280,8 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 ## Verificación estática de delimitadores — 2026-12-05
 
-- Se recorrieron comentarios y literales de C# y se comprobaron los pares de llaves, paréntesis y corchetes en 23 archivos modificados durante esta ampliación: GameManager, AudioManager, CameraControl, AddUser, EditUser, ChooseSave, SetPanel, ConfirmPanel, LogPanel, EffectPanel, BigTitle, MapManager, SkyManager, LVManager, PlayerManager, CreatePanel, CustomMapPanel, CustomLevelPanel, SeedBank, PoolManager, Adventure, AlmanacScence y SaveOption.
-- Los 23 archivos quedaron balanceados en esta comprobación léxica.
+- Se recorrieron comentarios y literales de C# y se comprobaron los pares de llaves, paréntesis y corchetes en 26 archivos modificados durante esta ampliación: GameManager, AudioManager, CameraControl, AddUser, EditUser, ChooseSave, SetPanel, ConfirmPanel, LogPanel, EffectPanel, BigTitle, MapManager, SkyManager, LVManager, PlayerManager, CreatePanel, CustomMapPanel, CustomLevelPanel, SeedBank, PoolManager, Adventure, AlmanacScence y SaveOption.
+- Los 26 archivos quedaron balanceados en esta comprobación léxica.
 - Esta comprobación no es un parser ni un compilador C#: no valida tipos, overloads, referencias Unity, serialización, shaders, assets ni comportamiento runtime.
 
 
@@ -1301,3 +1301,6 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - AwardScence conservaba ContinueEvent y permitía invocar la continuación más de una vez con clics repetidos. Ahora cada presentación reinicia el estado, y el primer clic válido consume la callback y bloquea nuevas pulsaciones hasta la siguiente presentación.
 - FpsDisplay ahora evita dividir por Time.deltaTime cero, tolera la ausencia del componente Text y no muestra valores infinitos.
 - No se modificó la navegación de premios ni el cálculo normal del promedio de FPS.
+
+
+- La comprobación se amplió también a ConveyorBelt, AwardScence y FpsDisplay: los tres archivos quedaron balanceados. El total verificado en esta revisión pasa a 26 archivos únicos.
