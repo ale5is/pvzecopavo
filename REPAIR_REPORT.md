@@ -1304,3 +1304,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 
 - La comprobación se amplió también a ConveyorBelt, AwardScence y FpsDisplay: los tres archivos quedaron balanceados. El total verificado en esta revisión pasa a 26 archivos únicos.
+
+
+## Auditoría general — inicio, audio de efectos y efectos globales (2026-12-05)
+
+- BootLoader ahora detecta que LoadSceneAsync no haya podido iniciar la primera escena, registra el nombre de escena y termina el loader en vez de permanecer como objeto persistente con progreso detenido.
+- EFAudio ahora valida AudioSource/AudioClip, establece el volumen antes de PlayOneShot y hace Close idempotente. Si el prefab no contiene AudioSource, destruye esa instancia inválida en lugar de devolverla repetidamente al pool.
+- GobalEffManager tolera listas/elementos de imagen ausentes, comprueba sus managers antes de recalcular efectos y no accede a NormalSprite cuando todavía no existe.
+- AcvmentManager ahora rechaza valores de enum fuera del rango real antes de ampliar la lista de logros, evitando asignaciones desproporcionadas por un identificador inválido.
