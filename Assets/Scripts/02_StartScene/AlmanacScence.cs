@@ -58,8 +58,15 @@ namespace StartScene
 				return;
 			}
 
-			if (cardSlots.Count == 0)
+			bool rebuildSlots = cardSlots.Count != 48 || cardSlots.Contains(null);
+			if (rebuildSlots)
 			{
+				for (int i = 0; i < cardSlots.Count; i++)
+				{
+					if (cardSlots[i] != null)
+						Object.Destroy(cardSlots[i].gameObject);
+				}
+				cardSlots.Clear();
 				CardPage.transform.localScale = Vector3.one;
 				for (int i = 0; i < 6; i++)
 				{
@@ -92,21 +99,24 @@ namespace StartScene
 		public void BackMenu()
 		{
 			isZombiePage = false;
-			TitleBarREderer.sprite = Bar2;
-			TitleBarText1.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
-			TitleBarText1.text = "大 图 鉴  -  目 录";
-			TitleBarText2.text = "大 图 鉴  -  目 录";
-			MenuPage.transform.localScale = Vector3.one;
-			BackMenuBtn.transform.localScale = Vector3.zero;
-			PlantPage.transform.localScale = Vector3.zero;
-			ZombiePage.transform.localScale = Vector3.zero;
-			MapPage.transform.localScale = Vector3.zero;
-			WeatherPage.transform.localScale = Vector3.zero;
-			CmdPage.transform.localScale = Vector3.zero;
-			OtherPage.transform.localScale = Vector3.zero;
-			ZombiePage.transform.localScale = Vector3.zero;
-			CardPage.transform.localScale = Vector3.zero;
-			AlmcPlantLoader.Instance.ClearPlantAndZombie();
+			if (TitleBarREderer != null) TitleBarREderer.sprite = Bar2;
+			if (TitleBarText1 != null)
+			{
+				TitleBarText1.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+				TitleBarText1.text = "大 图 鉴  -  目 录";
+			}
+			if (TitleBarText2 != null) TitleBarText2.text = "大 图 鉴  -  目 录";
+			if (MenuPage != null) MenuPage.localScale = Vector3.one;
+			if (BackMenuBtn != null) BackMenuBtn.localScale = Vector3.zero;
+			if (PlantPage != null) PlantPage.localScale = Vector3.zero;
+			if (ZombiePage != null) ZombiePage.localScale = Vector3.zero;
+			if (MapPage != null) MapPage.localScale = Vector3.zero;
+			if (WeatherPage != null) WeatherPage.localScale = Vector3.zero;
+			if (CmdPage != null) CmdPage.localScale = Vector3.zero;
+			if (OtherPage != null) OtherPage.localScale = Vector3.zero;
+			if (CardPage != null) CardPage.localScale = Vector3.zero;
+			if (AlmcPlantLoader.Instance != null)
+				AlmcPlantLoader.Instance.ClearPlantAndZombie();
 		}
 
 		public void OpenPlantPage()
