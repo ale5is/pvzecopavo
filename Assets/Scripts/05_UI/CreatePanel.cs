@@ -299,29 +299,37 @@ public class CreatePanel : MonoBehaviour
 
 	public void OpenMapPage()
 	{
+		if (MapPage == null || MapManager.Instance == null || MapManager.Instance.mapList == null)
+			return;
+
 		CloseAll();
 		MapPage.localScale = Vector3.one;
 		for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
 		{
-			MapManager.Instance.mapList[i].DisplayGridSelector();
+			if (MapManager.Instance.mapList[i] != null)
+				MapManager.Instance.mapList[i].DisplayGridSelector();
 		}
 	}
 
 	public void OpenPlantPage()
 	{
+		if (EntityPage == null)
+			return;
 		CloseAll();
 		isPlantPage = true;
-		EntityNameText.text = "未选中植物";
-		EntityHpText.text = "???";
+		if (EntityNameText != null) EntityNameText.text = "未选中植物";
+		if (EntityHpText != null) EntityHpText.text = "???";
 		EntityPage.localScale = Vector3.one;
 	}
 
 	public void OpenZombiePage()
 	{
+		if (EntityPage == null)
+			return;
 		CloseAll();
 		isZombiePage = true;
-		EntityNameText.text = "未选中僵尸";
-		EntityHpText.text = "???";
+		if (EntityNameText != null) EntityNameText.text = "未选中僵尸";
+		if (EntityHpText != null) EntityHpText.text = "???";
 		EntityPage.localScale = Vector3.one;
 	}
 
@@ -333,11 +341,15 @@ public class CreatePanel : MonoBehaviour
 
 	public void OpenCustomTilePage()
 	{
+		if (TilePage == null || MapManager.Instance == null || MapManager.Instance.mapList == null)
+			return;
+
 		CloseAll();
 		TilePage.localScale = Vector3.one;
 		for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
 		{
-			MapManager.Instance.mapList[i].DisplayGridSelector();
+			if (MapManager.Instance.mapList[i] != null)
+				MapManager.Instance.mapList[i].DisplayGridSelector();
 		}
 	}
 
@@ -1079,6 +1091,9 @@ public class CreatePanel : MonoBehaviour
 
 	public void ChangeHp(PlantBase plant, ZombieBase zombie)
 	{
+		if (EntityHpText == null)
+			return;
+
 		int num = -10000;
 		if (plant != null && plant == SelectedPlant)
 		{
@@ -1102,8 +1117,8 @@ public class CreatePanel : MonoBehaviour
 	{
 		if (plant == SelectedPlant)
 		{
-			EntityNameText.text = "未选中植物";
-			EntityHpText.text = "???";
+			if (EntityNameText != null) EntityNameText.text = "未选中植物";
+			if (EntityHpText != null) EntityHpText.text = "???";
 			SelectedPlant = null;
 		}
 	}
@@ -1112,8 +1127,8 @@ public class CreatePanel : MonoBehaviour
 	{
 		if (zombie == SelectedZombie)
 		{
-			EntityNameText.text = "未选中僵尸";
-			EntityHpText.text = "???";
+			if (EntityNameText != null) EntityNameText.text = "未选中僵尸";
+			if (EntityHpText != null) EntityHpText.text = "???";
 			SelectedZombie = null;
 		}
 	}
