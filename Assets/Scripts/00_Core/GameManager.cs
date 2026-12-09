@@ -1053,26 +1053,57 @@ public class GameManager : MonoBehaviour
                 lastSavePath,
                 "Wsave" + SeriesId + ".config"
             );
+        string legacyFile =
+            Path.Combine(
+                lastSavePath,
+                "Wsave" + SeriesId + FixedInfo.FileExtension
+            );
 
         bool loaded = false;
+        bool migratedLegacy = false;
 
-        if (File.Exists(file))
+        string[] candidates =
         {
+            file,
+            file + ".bak",
+            legacyFile,
+            legacyFile + ".bak"
+        };
+
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            string candidate = candidates[i];
+            if (!File.Exists(candidate))
+                continue;
+
             try
             {
                 if (MyTool.TryParseJson<LvSeries>(
-                    Decrypt(
-                        File.ReadAllText(file)
-                    ),
-                    out var series))
+                    Decrypt(File.ReadAllText(candidate)),
+                    out var series) &&
+                    series != null)
                 {
                     CurrLvSeries = series;
                     loaded = true;
+                    migratedLegacy = i >= 2 || i == 1;
+
+                    if (i > 0)
+                    {
+                        Debug.LogWarning(
+                            "[GameManager] Recovered level progress from alternate save file: " +
+                            candidate
+                        );
+                    }
+
+                    break;
                 }
             }
-            catch
+            catch (System.Exception exception)
             {
-                loaded = false;
+                Debug.LogWarning(
+                    "[GameManager] Could not load level progress '" +
+                    candidate + "': " + exception.Message
+                );
             }
         }
 
@@ -1155,6 +1186,15 @@ public class GameManager : MonoBehaviour
         {
             CurrLvSeries.LvSavesPuzzle.RemoveAt(
                 CurrLvSeries.LvSavesPuzzle.Count - 1
+            );
+        }
+
+        if (migratedLegacy)
+        {
+            TryWriteSaveFile(
+                file,
+                Encrypt(JsonUtility.ToJson(CurrLvSeries)),
+                "Migrated level progress"
             );
         }
     }
