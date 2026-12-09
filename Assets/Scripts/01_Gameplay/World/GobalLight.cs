@@ -28,17 +28,22 @@ public class GobalLight : MonoBehaviour
 	public void ResetAll()
 	{
 		StopAllCoroutines();
-		gobalLight.intensity = 1f;
+		if (gobalLight != null)
+			gobalLight.intensity = 1f;
 	}
 
 	private void ResetGobalLight()
 	{
-		gobalLight.intensity = TimeIntensity + WeatherIntensity + ThunderIntensity;
+		if (gobalLight != null)
+			gobalLight.intensity = TimeIntensity + WeatherIntensity + ThunderIntensity;
 	}
 
 	public void InitIntensity()
 	{
 		StopAllCoroutines();
+		if (SkyManager.Instance == null || gobalLight == null)
+			return;
+
 		int time = SkyManager.Instance.Time;
 		if (time > 420 && time < 1020)
 		{
@@ -52,6 +57,10 @@ public class GobalLight : MonoBehaviour
 		if (SkyManager.Instance.RainScale > 0)
 		{
 			WeatherIntensity = 0.5f - (float)SkyManager.Instance.RainScale * 0.05f;
+		}
+		else if (SkyManager.Instance.SnowScale > 0)
+		{
+			WeatherIntensity = 0.5f - (float)SkyManager.Instance.SnowScale * 0.02f;
 		}
 		else if (SkyManager.Instance.HailScale > 0)
 		{
@@ -74,7 +83,7 @@ public class GobalLight : MonoBehaviour
 
 	public void RainScaleChange(bool fade)
 	{
-		if (LVManager.Instance.InGame)
+		if (LVManager.Instance != null && LVManager.Instance.InGame && SkyManager.Instance != null)
 		{
 			if (RainCoroutine != null)
 			{
@@ -104,13 +113,27 @@ public class GobalLight : MonoBehaviour
 		ResetGobalLight();
 	}
 
-	public void SnowScaleChange()
+	public void SnowScaleChange(bool fade)
 	{
-		if (RainCoroutine != null)
+		if (LVManager.Instance == null ||
+			!LVManager.Instance.InGame ||
+			SkyManager.Instance == null)
 		{
-			StopCoroutine(RainCoroutine);
+			return;
 		}
-		RainCoroutine = StartCoroutine(RainFade());
+
+		if (RainCoroutine != null)
+			StopCoroutine(RainCoroutine);
+
+		if (fade)
+		{
+			RainCoroutine = StartCoroutine(SnowFade());
+		}
+		else
+		{
+			WeatherIntensity = 0.5f - (float)SkyManager.Instance.SnowScale * 0.02f;
+			ResetGobalLight();
+		}
 	}
 
 	private IEnumerator SnowFade()
@@ -129,7 +152,7 @@ public class GobalLight : MonoBehaviour
 
 	public void HailScaleChange(bool fade)
 	{
-		if (LVManager.Instance.InGame)
+		if (LVManager.Instance != null && LVManager.Instance.InGame && SkyManager.Instance != null)
 		{
 			if (RainCoroutine != null)
 			{
@@ -161,7 +184,7 @@ public class GobalLight : MonoBehaviour
 
 	public void ThunderChange()
 	{
-		if (LVManager.Instance.InGame)
+		if (LVManager.Instance != null && LVManager.Instance.InGame && SkyManager.Instance != null)
 		{
 			if (ThunderCoroutine != null)
 			{
@@ -195,6 +218,9 @@ public class GobalLight : MonoBehaviour
 
 	public void TimeChange()
 	{
+		if (SkyManager.Instance == null || gobalLight == null)
+			return;
+
 		int time = SkyManager.Instance.Time;
 		if (time >= 300 && time <= 420)
 		{
