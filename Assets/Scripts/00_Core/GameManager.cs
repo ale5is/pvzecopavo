@@ -1694,17 +1694,13 @@ public class GameManager : MonoBehaviour
         int n = 0;
         string name = map.MapName;
 
-        while (File.Exists(
-            Path.Combine(
-                path,
-                name + ".config"
-            )))
+        while (File.Exists(Path.Combine(path, name + ".config")) ||
+            File.Exists(Path.Combine(path, name + ".config.bak")) ||
+            File.Exists(Path.Combine(path, name + FixedInfo.FileExtension)))
         {
             n++;
-            name =
-                "newmap" + n;
+            name = "newmap" + n;
         }
-
         map.MapName = name;
 
         TryWriteSaveFile(
@@ -1861,17 +1857,13 @@ public class GameManager : MonoBehaviour
         int n = 0;
         string name = level.LvName;
 
-        while (File.Exists(
-            Path.Combine(
-                path,
-                name + ".config"
-            )))
+        while (File.Exists(Path.Combine(path, name + ".config")) ||
+            File.Exists(Path.Combine(path, name + ".config.bak")) ||
+            File.Exists(Path.Combine(path, name + FixedInfo.FileExtension)))
         {
             n++;
-            name =
-                "newlv" + n;
+            name = "newlv" + n;
         }
-
         level.LvName = name;
 
         TryWriteSaveFile(
