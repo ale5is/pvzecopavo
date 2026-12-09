@@ -1483,3 +1483,8 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Los setters de RainScale/SnowScale/HailScale y el cambio de trueno toleran que timetable o mapas ya estén desmontados, evitando una excepción secundaria al limpiar el clima durante un cambio de escena.
 
 - Tras las últimas correcciones de clima, niveles y SeedBank, se volvió a comprobar el balance léxico de 30 archivos C# adicionales/actualizados: los 30 quedaron balanceados. No se ejecutó Unity ni compilador, así que no se declara éxito de build.
+
+## PoolManager — retornos reentrantes (2026-12-09)
+
+- PushObj podía recibir una segunda llamada para la misma instancia desde OnDisable mientras la primera llamada todavía la estaba desactivando y reparentando. Como el objeto aún no figuraba en la lista del pool, ambas llamadas podían insertarlo y provocar que GetObj entregara dos veces la misma instancia.
+- Se agregó un conjunto de retornos pendientes por instancia. También se reconstruyen listas de pool nulas y se vuelve a crear el contenedor si ClearPool se ejecuta durante OnDisable.
