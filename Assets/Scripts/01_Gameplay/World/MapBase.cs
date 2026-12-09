@@ -194,6 +194,7 @@ public abstract class MapBase : MonoBehaviour
 
     public virtual List<Vector2> GetShowZombiePos(int PosNum)
     {
+        PosNum = Mathf.Max(0, PosNum);
         List<Vector2> list = new List<Vector2>(PosNum);
 
         for (int i = 0; i < PosNum; i++)
@@ -273,11 +274,16 @@ public abstract class MapBase : MonoBehaviour
 
     public void SynMap(SynMap Syn)
     {
+        if (Syn == null || Syn.SynCode == null || Syn.SynCode.Length < 2)
+            return;
+
         if (Syn.SynCode[0] == 1)
         {
             int mowerIndex = Syn.SynCode[1];
-
-            if (mowerIndex >= 0 && mowerIndex < mowers.Count)
+            if (mowers != null &&
+                mowerIndex >= 0 &&
+                mowerIndex < mowers.Count &&
+                mowers[mowerIndex] != null)
             {
                 mowers[mowerIndex].Launch(synClient: true);
             }
@@ -607,6 +613,7 @@ public abstract class MapBase : MonoBehaviour
 
         if (
             lv != null &&
+            lv.LvSpStates != null &&
             lv.LvSpStates.Contains(LVSpState.LastStand)
         )
         {
