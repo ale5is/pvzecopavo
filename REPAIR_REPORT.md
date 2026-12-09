@@ -1580,3 +1580,12 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Se revisaron los puntos de entrada de guardado, carga y cambio de perfil.
 - Se comprobó el balance de delimitadores en los siete archivos de persistencia/UI modificados en esta pasada; todos quedaron balanceados.
 - No se ejecutó compilación ni pruebas Unity/runtime. La validación estática no sustituye la prueba de cierre/reanudación en Windows, Android y otras plataformas objetivo.
+
+## Economía visual: monedas y estadísticas de clic (2026-12-09)
+
+- Se corrigió un reinicio accidental de StatsEnum.ClickMoney en Allcoin.DeadEffect: una moneda que expiraba sin ser recogida ponía a cero el contador acumulado de clics, aunque ese contador representa progreso histórico. El contador ahora solo aumenta al hacer clic y no se borra cuando desaparecen monedas no recogidas.
+- Se endureció el ciclo de vida de Allcoin: valida collider/animator/renderers al inicializar, tolera la ausencia de UI/cámara/servicios opcionales, evita duplicar una moneda en PlayerManager.Coins y devuelve o destruye el objeto de forma segura cuando no existe el prefab del pool.
+- La recolección por imán ahora no lanza una excepción si PlayerManager no está disponible.
+- Coinbank ahora valida el hijo Cointext, protege las llamadas a su Text y evita que instancias duplicadas reemplacen el singleton activo.
+
+Verificación estática: revisión del flujo de creación, caída, clic, atracción magnética, expiración y devolución al pool. No se ejecutó Unity ni pruebas de juego.
