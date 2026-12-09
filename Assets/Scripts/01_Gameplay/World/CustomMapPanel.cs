@@ -151,7 +151,6 @@ public class CustomMapPanel : MonoBehaviour
             CreatePanel.Instance == null)
             return;
 
-        CloseBtn();
         // The custom editor uses mapList[0]; clear maps left by a previous
         // preview/editor session before creating the map being edited.
         MapManager.Instance.ResetScence();
@@ -165,6 +164,7 @@ public class CustomMapPanel : MonoBehaviour
 
         MapManager.Instance.mapList[0].CustomMapEditInit(
             VerticalNum, HorizontalNum, CurrMapSave);
+        CloseBtn();
         CameraControl.Instance.SetPosition(new Vector2(-3.5f, 0f));
         SkyManager.Instance.DirectSetTime(480);
         CreatePanel.Instance.OpenCustomMode();
