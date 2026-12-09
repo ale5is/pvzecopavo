@@ -81,6 +81,7 @@ public abstract class Allcoin : MonoBehaviour
 		}
 		if (PlayerManager.Instance != null)
 			if (PlayerManager.Instance != null)
+			if (PlayerManager.Instance != null)
 			PlayerManager.Instance.Money += money;
 		Destroy();
 	}
@@ -207,7 +208,8 @@ public abstract class Allcoin : MonoBehaviour
 	{
 		for (int i = 0; i < renderers.Count; i++)
 		{
-			renderers[i].color = color;
+			if (renderers[i] != null)
+				renderers[i].color = color;
 		}
 	}
 
@@ -248,13 +250,26 @@ public abstract class Allcoin : MonoBehaviour
 			PlayerManager.Instance.Coins.Remove(this);
 		}
 
-		if (renderers == null || renderers.Count == 0)
+		SpriteRenderer firstRenderer = null;
+		if (renderers != null)
+		{
+			for (int i = 0; i < renderers.Count; i++)
+			{
+				if (renderers[i] != null)
+				{
+					firstRenderer = renderers[i];
+					break;
+				}
+			}
+		}
+
+		if (firstRenderer == null)
 		{
 			Destroy();
 			yield break;
 		}
 
-		float currBright = renderers[0].color.a;
+		float currBright = firstRenderer.color.a;
 		while (currBright > 0f)
 		{
 			yield return null;
