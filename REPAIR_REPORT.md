@@ -1437,3 +1437,5 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Los fades de nieve y el oscurecimiento de jarrones limitan alpha a 0–1 y toleran la destrucción del renderer durante una coroutine.
 - Lightning ahora comprueba que MapManager siga disponible después de la espera visual antes de consultar cuadrículas cercanas.
 - Fog ignora entradas de subniebla destruidas al devolverlas a su posición normal.
+
+- Grid.IsIce antes eliminaba plantas incompatibles cada vez que se asignaba false, incluso si la cuadrícula ya estaba descongelada. Ahora la eliminación solo ocurre en una transición real de hielo a no-hielo, evitando muertes colaterales al inicializar o actualizar una cuadrícula que nunca estuvo congelada.
