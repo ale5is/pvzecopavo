@@ -82,11 +82,17 @@ public sealed class SceneInputCompat : MonoBehaviour
 
     private Camera GetCamera()
     {
+        // Scene changes can replace the main camera while the previous camera
+        // remains enabled. Prefer the current MainCamera tag before using cache.
+        Camera mainCamera = Camera.main;
+        if (mainCamera != null)
+            cachedCamera = mainCamera;
+
         if (cachedCamera != null && cachedCamera.isActiveAndEnabled)
             return cachedCamera;
 
-        cachedCamera = Camera.main;
-        return cachedCamera;
+        cachedCamera = null;
+        return null;
     }
 
     private GameObject RaycastObject(Camera camera, Vector3 screenPosition)
