@@ -1780,6 +1780,9 @@ public class GameManager : MonoBehaviour
             discoveredFiles.AddRange(
                 Directory.GetFiles(path, "*" + FixedInfo.FileExtension)
             );
+            discoveredFiles.AddRange(
+                Directory.GetFiles(path, "*" + FixedInfo.FileExtension + ".bak")
+            );
             files = discoveredFiles.ToArray();
         }
         catch (System.Exception exception)
@@ -1797,22 +1800,19 @@ public class GameManager : MonoBehaviour
                 continue;
 
             bool isBackupFile = file.EndsWith(
-                ".config.bak",
+                ".bak",
                 System.StringComparison.OrdinalIgnoreCase
             );
-            bool isLegacyFile = string.Equals(
-                Path.GetExtension(file),
+            string sourcePath = isBackupFile
+                ? file.Substring(0, file.Length - ".bak".Length)
+                : file;
+            bool isLegacyFile = sourcePath.EndsWith(
                 FixedInfo.FileExtension,
                 System.StringComparison.OrdinalIgnoreCase
             );
-            string canonicalPath = isBackupFile
-                ? file.Substring(0, file.Length - ".bak".Length)
-                : isLegacyFile
-                    ? Path.Combine(
-                        path,
-                        Path.GetFileNameWithoutExtension(file) + ".config"
-                    )
-                    : file;
+            string canonicalPath = isLegacyFile
+                ? Path.ChangeExtension(sourcePath, ".config")
+                : sourcePath;
 
             // Prefer a valid canonical file; a corrupt current file can recover from backup or legacy data.
             if ((isBackupFile || isLegacyFile) &&
@@ -1838,7 +1838,9 @@ public class GameManager : MonoBehaviour
                         SaveCustomLevelFile(level);
                         Debug.Log(
                             "[GameManager] Recovered custom level from " +
-                            (isLegacyFile ? "legacy file: " : "backup file: ") +
+                            (isLegacyFile
+                                ? (isBackupFile ? "legacy backup: " : "legacy file: ")
+                                : "backup file: ") +
                             Path.GetFileName(file)
                         );
                     }
