@@ -198,9 +198,13 @@ public class CustomLevelPanel : MonoBehaviour
 			SkyManager.Instance == null ||
 			CreatePanel.Instance == null ||
 			CustomScence.Instance == null ||
-			CustomScence.Instance.mapPanel == null)
+			CustomScence.Instance.mapPanel == null ||
+			GameManager.Instance == null ||
+			GameManager.Instance.GameConf == null ||
+			GameManager.Instance.GameConf.CustomTile == null ||
+			GameManager.Instance.GameConf.CustomTile.GetComponent<CustomTile>() == null)
 		{
-			Debug.LogError("[CustomLevelPanel] Cannot open the custom editor: required gameplay services are missing.");
+			Debug.LogError("[CustomLevelPanel] Cannot open the custom editor: required gameplay services or tile prefab are missing.");
 			return;
 		}
 
@@ -224,9 +228,11 @@ public class CustomLevelPanel : MonoBehaviour
 			}
 		}
 
-		if (selectedMap == null)
+		if (selectedMap == null ||
+			selectedMap.VerticalNum <= 0 ||
+			selectedMap.HorizontalNum <= 0)
 		{
-			Debug.LogWarning("[CustomLevelPanel] Select a saved custom map before editing it from this level.");
+			Debug.LogWarning("[CustomLevelPanel] Select a valid saved custom map before editing it from this level.");
 			return;
 		}
 
@@ -244,11 +250,32 @@ public class CustomLevelPanel : MonoBehaviour
 			return;
 		}
 
-		MapManager.Instance.mapList[0].CustomMapEditInit(
+		MapBase editorMap = MapManager.Instance.mapList[0];
+		editorMap.CustomMapEditInit(
 			selectedMap.VerticalNum,
 			selectedMap.HorizontalNum,
 			selectedMap
 		);
+
+		if (editorMap.GridList == null ||
+			editorMap.GridList.Count != selectedMap.VerticalNum * selectedMap.HorizontalNum)
+		{
+			Debug.LogError("[CustomLevelPanel] Custom map grid initialization failed.");
+			MapManager.Instance.ResetScence();
+			return;
+		}
+
+		for (int i = 0; i < editorMap.GridList.Count; i++)
+		{
+			if (editorMap.GridList[i] == null ||
+				editorMap.GridList[i].customTile == null)
+			{
+				Debug.LogError("[CustomLevelPanel] Custom map tile initialization failed.");
+				MapManager.Instance.ResetScence();
+				return;
+			}
+		}
+
 		CloseBtn();
 		CameraControl.Instance.SetPosition(new Vector2(-3.5f, 0f));
 		SkyManager.Instance.DirectSetTime(480);
