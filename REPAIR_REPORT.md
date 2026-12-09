@@ -1394,3 +1394,12 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Los controles de clima y tiempo toleran sliders, sprites y managers ausentes. Los controles de decoración resuelven el mapa personalizado activo mediante una validación común.
 - CustomScence ahora tolera referencias ausentes a Plantern, Selector y paneles.
 - Verificación estática adicional: los 13 archivos C# revisados en esta tanda quedaron con delimitadores balanceados. No se ejecutó Unity ni se compiló el proyecto.
+
+## Mundo, portales y cortacéspedes (2026-12-09)
+
+- Se encontró un bucle potencialmente infinito al crear portales: el código reintentaba elegir una cuadrícula distinta sin límite. Si había menos cuadrículas válidas que portales solicitados, la generación podía bloquearse. Ahora se seleccionan posiciones únicas sin reemplazo, se limita la cantidad a las cuadrículas disponibles y se registra el caso.
+- El cambio periódico de portales también elegía posiciones con bucles de reintento; ahora calcula posiciones libres y omite el movimiento si no existe destino. Se validan paquetes de creación/reubicación, índices y destinos antes de acceder a listas.
+- Portal valida Grid, Animator, SortingGroup, Collider2D, AudioConf y el portal destino antes de activar teletransporte.
+- PoolCleaner ahora reinicia el parámetro de animación cuando la animación termina (normalizedTime >= 1), no en cada frame (la condición anterior >= 0 era siempre verdadera durante la reproducción). Se añadieron protecciones a Animator y audio.
+- LawnMower valida la cuadrícula actual, la lista de zombis, el grid de destino y los componentes de animación/audio. Las transiciones al agua ya no dereferencian prefabs o managers ausentes y el audio de motor se cierra al destruir el cortacésped.
+- MapManager ahora valida listas y entradas al crear mapas/portales/obstáculos y al consultar grids dispersos; WarmGrid y CoverGrid ya no acceden a celdas nulas.
