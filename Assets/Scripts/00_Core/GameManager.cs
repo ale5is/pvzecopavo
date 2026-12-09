@@ -1691,8 +1691,19 @@ public class GameManager : MonoBehaviour
         string path =
             GetCustomContentPath("maps");
 
-        if (!Directory.Exists(path))
-            Directory.CreateDirectory(path);
+        try
+        {
+            if (!Directory.Exists(path))
+                Directory.CreateDirectory(path);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Could not create the custom maps directory: " +
+                exception.Message
+            );
+            return;
+        }
 
         CustomMapSave map =
             new CustomMapSave
@@ -1854,8 +1865,19 @@ public class GameManager : MonoBehaviour
         string path =
             GetCustomContentPath("levels");
 
-        if (!Directory.Exists(path))
-            Directory.CreateDirectory(path);
+        try
+        {
+            if (!Directory.Exists(path))
+                Directory.CreateDirectory(path);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Could not create the custom levels directory: " +
+                exception.Message
+            );
+            return;
+        }
 
         CustomLevelSave level =
             new CustomLevelSave
