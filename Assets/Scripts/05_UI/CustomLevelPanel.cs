@@ -49,8 +49,13 @@ public class CustomLevelPanel : MonoBehaviour
 	private void Start()
 	{
 		currMapSeries = MapSeries.Yard;
-		ThemeText.text = MapManager.Instance.MapSeriesName(currMapSeries);
-		LvTypeText.text = LVManager.Instance.LvTypeName(currLvType);
+
+		if (ThemeText != null && MapManager.Instance != null)
+			ThemeText.text = MapManager.Instance.MapSeriesName(currMapSeries);
+
+		if (LvTypeText != null && LVManager.Instance != null)
+			LvTypeText.text = LVManager.Instance.LvTypeName(currLvType);
+
 		LoadMapOptionName();
 		LoadPreviewImage();
 	}
@@ -70,34 +75,71 @@ public class CustomLevelPanel : MonoBehaviour
 
 	private void LoadOption()
 	{
+		if (GameManager.Instance == null ||
+			ListContent == null ||
+			OptionPrefab == null)
+		{
+			Debug.LogError("[CustomLevelPanel] Cannot load custom levels: required UI or save service is missing.");
+			return;
+		}
+
 		List<CustomLevelSave> list = GameManager.Instance.LoadCustomLevelFile();
+		if (list == null)
+			return;
+
 		for (int i = 0; i < list.Count; i++)
 		{
-			CustomSaveOption component = Object.Instantiate(OptionPrefab).GetComponent<CustomSaveOption>();
+			if (list[i] == null)
+				continue;
+
+			GameObject optionObject = Object.Instantiate(OptionPrefab);
+			CustomSaveOption component = optionObject != null
+				? optionObject.GetComponent<CustomSaveOption>()
+				: null;
+			if (component == null)
+			{
+				if (optionObject != null)
+					Object.Destroy(optionObject);
+				Debug.LogError("[CustomLevelPanel] Option prefab is missing CustomSaveOption.");
+				continue;
+			}
+
 			component.CreateInit(list[i]);
-			component.transform.SetParent(ListContent);
+			component.transform.SetParent(ListContent, false);
 			lvSaveOptions.Add(component);
 		}
-		if (lvSaveOptions.Count > 0)
-		{
+
+		if (lvSaveOptions.Count > 0 && lvSaveOptions[0] != null)
 			lvSaveOptions[0].BtnEvent();
-		}
-		ListContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 180 * lvSaveOptions.Count);
+
+		RectTransform contentRect = ListContent.GetComponent<RectTransform>();
+		if (contentRect != null)
+			contentRect.sizeDelta = new Vector2(0f, 180f * lvSaveOptions.Count);
 	}
 
 	private void ClearOption()
 	{
 		for (int i = 0; i < lvSaveOptions.Count; i++)
 		{
-			Object.Destroy(lvSaveOptions[i].gameObject);
+			if (lvSaveOptions[i] != null)
+				Object.Destroy(lvSaveOptions[i].gameObject);
 		}
 		lvSaveOptions.Clear();
-		ListContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 20f);
+
+		if (ListContent != null)
+		{
+			RectTransform contentRect = ListContent.GetComponent<RectTransform>();
+			if (contentRect != null)
+				contentRect.sizeDelta = new Vector2(0f, 20f);
+		}
 	}
 
 	public void CreateNewBtnEvent()
 	{
 		BtnSound();
+		if (GameManager.Instance == null)
+			return;
+
 		GameManager.Instance.CreateNewCustomLv();
 		ClearOption();
 		LoadOption();
@@ -447,9 +489,12 @@ public class CustomLevelPanel : MonoBehaviour
 
 	public void LoadMapOptionName()
 	{
-		MapText1.text = "无地图";
-		MapText2.text = "无地图";
-		MapText3.text = "无地图";
+		if (MapText1 != null) MapText1.text = "无地图";
+		if (MapText2 != null) MapText2.text = "无地图";
+		if (MapText3 != null) MapText3.text = "无地图";
+
+		if (LvMapTypes == null || MapManager.Instance == null)
+			return;
 		for (int i = 0; i < LvMapTypes.Count && i != 3; i++)
 		{
 			string text = "无地图";
@@ -481,6 +526,9 @@ public class CustomLevelPanel : MonoBehaviour
 
 	public void LoadPreviewImage()
 	{
+		if (MapPreview == null || NormalSprite.Instance == null)
+			return;
+
 		Sprite sprite = NormalSprite.Instance.CustomYard;
 		switch (currMapSeries)
 		{
@@ -516,13 +564,21 @@ public class CustomLevelPanel : MonoBehaviour
 
 	public void LoadSaveOption(CustomLevelSave save)
 	{
-		LvNameText.text = save.LvName;
-		BriefText.text = save.LvBrief;
+		if (save == null)
+			return;
+
+		if (LvNameText != null) LvNameText.text = save.LvName;
+		if (BriefText != null) BriefText.text = save.LvBrief;
 		currLvType = save.lVType;
 		currMapSeries = save.series;
-		LvMapTypes = save.mapTypes;
-		ThemeText.text = MapManager.Instance.MapSeriesName(currMapSeries);
-		LvTypeText.text = LVManager.Instance.LvTypeName(currLvType);
+		LvMapTypes = save.mapTypes != null
+			? new List<MapType>(save.mapTypes)
+			: new List<MapType>();
+
+		if (ThemeText != null && MapManager.Instance != null)
+			ThemeText.text = MapManager.Instance.MapSeriesName(currMapSeries);
+		if (LvTypeText != null && LVManager.Instance != null)
+			LvTypeText.text = LVManager.Instance.LvTypeName(currLvType);
 		LoadMapOptionName();
 		LoadPreviewImage();
 		CurrLvSave = save;
@@ -534,13 +590,22 @@ public class CustomLevelPanel : MonoBehaviour
 
 	private void BtnSound()
 	{
-		if (Random.Range(0, 2) == 1)
+		if (AudioManager.Instance == null ||
+			GameManager.Instance == null ||
+			GameManager.Instance.AudioConf == null)
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Tap, base.transform.position, isAll: true);
+			return;
 		}
-		else
-		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Tap2, base.transform.position, isAll: true);
-		}
+
+		AudioClip clip = Random.Range(0, 2) == 1
+			? GameManager.Instance.AudioConf.Tap
+			: GameManager.Instance.AudioConf.Tap2;
+
+		if (clip != null)
+			AudioManager.Instance.PlayEFAudio(
+				clip,
+				base.transform.position,
+				isAll: true
+			);
 	}
 }
