@@ -542,59 +542,34 @@ public class SetPanel : MonoBehaviour
         if (chats == null) chats = new List<string>();
 
         if (bools.Count > 0 && GobalLight.Instance != null)
-            GobalLight.Instance != null && GobalLight.Instance.LightingNotDark = bools[0];
+            GobalLight.Instance.LightingNotDark = bools[0];
 
         if (bools.Count > 1 && SeedBank.Instance != null)
-            SeedBank.Instance != null && SeedBank.Instance.IsCdDown = bools[1];
+            SeedBank.Instance.IsCdDown = bools[1];
 
         if (bools.Count > 2 && PlayerManager.Instance != null)
-            PlayerManager.Instance != null && PlayerManager.Instance.NormalSunUp = bools[2];
+            PlayerManager.Instance.NormalSunUp = bools[2];
 
         if (bools.Count > 3 && PlayerManager.Instance != null)
-            PlayerManager.Instance != null && PlayerManager.Instance.GetSunUp = bools[3];
+            PlayerManager.Instance.GetSunUp = bools[3];
 
         if (bools.Count > 4 && SkyManager.Instance != null)
-            SkyManager.Instance != null && SkyManager.Instance.SlowSunAutoCollect = bools[4];
+            SkyManager.Instance.SlowSunAutoCollect = bools[4];
 
-        SetCheck(
-            CdDownBt,
-            SeedBank.Instance.IsCdDown
-        );
-
-        SetCheck(
-            LightningBt,
-            GobalLight.Instance.LightingNotDark
-        );
-
-        SetCheck(
-            NormalSunBt,
-            PlayerManager.Instance.NormalSunUp
-        );
-
-        SetCheck(
-            SunUpBt,
-            PlayerManager.Instance.GetSunUp
-        );
-
-        SetCheck(
-            SlowSunBt,
-            SkyManager.Instance.SlowSunAutoCollect
-        );
+        SetCheck(CdDownBt, SeedBank.Instance != null && SeedBank.Instance.IsCdDown);
+        SetCheck(LightningBt, GobalLight.Instance != null && GobalLight.Instance.LightingNotDark);
+        SetCheck(NormalSunBt, PlayerManager.Instance != null && PlayerManager.Instance.NormalSunUp);
+        SetCheck(SunUpBt, PlayerManager.Instance != null && PlayerManager.Instance.GetSunUp);
+        SetCheck(SlowSunBt, SkyManager.Instance != null && SkyManager.Instance.SlowSunAutoCollect);
 
         OpenQuickChat = openQuickChat;
+        SetCheck(OpenQChatBt, OpenQuickChat);
 
-        SetCheck(
-            OpenQChatBt,
-            OpenQuickChat
-        );
-
-        if (chats.Count > 0)
+        if (chats.Count > 0 && QuickChat1 != null)
             QuickChat1.text = chats[0];
-
-        if (chats.Count > 1)
+        if (chats.Count > 1 && QuickChat2 != null)
             QuickChat2.text = chats[1];
-
-        if (chats.Count > 2)
+        if (chats.Count > 2 && QuickChat3 != null)
             QuickChat3.text = chats[2];
     }
 
