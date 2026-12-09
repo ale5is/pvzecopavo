@@ -132,6 +132,10 @@ namespace StartScene
 				ValueText.text = "花费:<color=#D54130>" + sunNum + "</color>";
 			if (CdText != null)
 				CdText.text = "恢复时间:<color=#D54130>" + text + "</color>";
+
+			if (MainText == null)
+				return;
+
 			switch (plantType)
 			{
 			case PlantType.SunFlower:
