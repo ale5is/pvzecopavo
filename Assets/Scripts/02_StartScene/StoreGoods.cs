@@ -37,9 +37,14 @@ namespace StartScene
 
 		private void Start()
 		{
-			REnderer = base.transform.GetComponent<SpriteRenderer>();
-			PriceText = base.transform.Find("Store_PriceTag").Find("Price").GetComponent<TextMesh>();
-			SoldOutLabel = base.transform.Find("Store_SoldOutLabel").GetComponent<SpriteRenderer>();
+			REnderer = GetComponent<SpriteRenderer>();
+			Transform priceTag = transform.Find("Store_PriceTag");
+			Transform price = priceTag != null ? priceTag.Find("Price") : null;
+			PriceText = price != null ? price.GetComponent<TextMesh>() : null;
+			Transform soldOutLabel = transform.Find("Store_SoldOutLabel");
+			SoldOutLabel = soldOutLabel != null
+				? soldOutLabel.GetComponent<SpriteRenderer>()
+				: null;
 		}
 
 		public void InitGoods()
@@ -346,10 +351,16 @@ namespace StartScene
 				return;
 			}
 
-			if (Random.Range(0, 2) == 1)
-				AudioManager.Instance?.PlayEFAudio(GameManager.Instance.AudioConf.Tap, transform.position, isAll: true);
-			else
-				AudioManager.Instance?.PlayEFAudio(GameManager.Instance.AudioConf.Tap2, transform.position, isAll: true);
+			if (AudioManager.Instance != null &&
+				GameManager.Instance != null &&
+				GameManager.Instance.AudioConf != null)
+			{
+				AudioClip tapClip = Random.Range(0, 2) == 1
+					? GameManager.Instance.AudioConf.Tap
+					: GameManager.Instance.AudioConf.Tap2;
+				if (tapClip != null)
+					AudioManager.Instance.PlayEFAudio(tapClip, transform.position, isAll: true);
+			}
 
 			if (PlayerManager.Instance.Money < Price)
 			{
