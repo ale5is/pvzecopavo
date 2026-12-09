@@ -1411,3 +1411,9 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - MapBase.SynMap valida el paquete, su vector de códigos y la lista/índice del cortacésped; SkySunCondition tolera una lista de estados especiales ausente.
 - GridSelector protege los callbacks del editor y componentes SpriteRenderer ausentes. MapBase reconstruye selectores destruidos en vez de mantener una lista no vacía de referencias muertas.
 - MapCloud valida mapa, índice de sprite, SpriteRenderer y SkyManager, y elimina instancias que no pueden inicializarse.
+
+## Efectos de terreno y obstáculos (2026-12-09)
+
+- Puddle valida sus cuadrículas y renderer al inicializarse, ignora grids nulos al aplicar daño, y hace idempotente StartDisappear. Ahora detiene las rutinas de aparición/daño antes de desaparecer, evitando que el fade inicial vuelva a iniciar daño sobre un charco que ya se está retirando.
+- Iceroad valida MapManager, mapa y nodos visuales, evita ejecutar dos coroutines de desaparición, y libera IceRoadNum una sola vez con límite inferior cero. ChangeLong ya no accede a una cuadrícula nula.
+- Obstacle tolera un Collider2D ausente y se elimina del registro de MapManager cuando el objeto se destruye, incluso si la destrucción no pasó por DestroyThis.
