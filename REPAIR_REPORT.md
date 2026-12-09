@@ -1624,3 +1624,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Revisión estática del modelo, carga, edición, serialización y reconstrucción de referencias.
 - Delimitadores balanceados en CustomLevelSave.cs, CustomLevelPanel.cs y GameManager.cs.
 - No se ejecutó compilación ni Unity; la serialización real de JsonUtility y el flujo de UI aún necesitan prueba en Editor.
+
+- Se añadió una variante de LoadCustomMapFile(createDefault) y la restauración de referencias de niveles usa createDefault=false. Abrir un nivel que referencia mapas personalizados ya no crea un mapa predeterminado como efecto secundario de la búsqueda.
