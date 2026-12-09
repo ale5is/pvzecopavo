@@ -801,10 +801,7 @@ public class SeedBank : MonoBehaviour
                 if (LV.Instance.CurrSeedBankType ==
                     SeedBankType.SunBank)
                 {
-                    UIPlantCardNC cardInfo =
-                        SeedChooser.Instance.GetCardInfo(
-                            card.plantType
-                        );
+                    UIPlantCardNC cardInfo = GetPlantNc(card.plantType);
 
                     if (cardInfo != null)
                         cardInfo.ClickThis(false);
@@ -826,10 +823,7 @@ public class SeedBank : MonoBehaviour
                 if (LV.Instance.CurrSeedBankType ==
                     SeedBankType.MoonBank)
                 {
-                    UIPlantCardNC cardInfo =
-                        ZombieChooser.Instance.GetCardInfo(
-                            card.zombieType
-                        );
+                    UIPlantCardNC cardInfo = GetZombieNc(card.zombieType);
 
                     if (cardInfo != null)
                         cardInfo.ClickThis(false);
