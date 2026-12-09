@@ -756,9 +756,13 @@ public class CustomYard : MapBase
 
 	public override void CustomMapEditInit(int vertical, int horizontal, CustomMapSave save)
     {
-        if (save == null || vertical <= 0 || horizontal <= 0 ||
+        if (save == null ||
+            vertical < 5 || vertical > 7 ||
+            horizontal < 9 || horizontal > 11 ||
             GameManager.Instance == null || GameManager.Instance.GameConf == null ||
-            GameManager.Instance.GameConf.CustomTile == null || TilesGroup == null)
+            GameManager.Instance.GameConf.CustomTile == null ||
+            GameManager.Instance.GameConf.CustomTile.GetComponent<CustomTile>() == null ||
+            TilesGroup == null)
         {
             Debug.LogError("[CustomYard] Cannot initialize custom map: invalid dimensions, save or tile prefab.");
             return;
