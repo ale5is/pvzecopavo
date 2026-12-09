@@ -98,11 +98,20 @@ public class ConveyorBelt : MonoBehaviour
 				int delay = Random.Range(2, pp) + LV.Instance.BeltTimeAdd;
 				yield return new WaitForSeconds(delay);
 
-				if (BeltCards.Count < 10 &&
-					(LVManager.Instance == null || !LVManager.Instance.BootyIsAppeared) &&
-					SeedBank.Instance != null)
+				if (LV.Instance == null ||
+					LVManager.Instance == null ||
+					LVManager.Instance.BootyIsAppeared ||
+					SeedBank.Instance == null)
 				{
-					SeedBank.Instance.SpawnBeltCard(cards[j].plantType, cards[j].zombieType);
+					yield break;
+				}
+
+				if (BeltCards.Count < 10)
+				{
+					SeedBank.Instance.SpawnBeltCard(
+						cards[j].plantType,
+						cards[j].zombieType
+					);
 				}
 				else
 				{
