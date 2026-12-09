@@ -170,7 +170,6 @@ public abstract class Allcoin : MonoBehaviour
 			currBright -= 3f * Time.deltaTime;
 			SetAllColor(new Color(1f, 1f, 1f, currBright));
 		}
-        GameManager.Instance.StatsManager.ClearStatsNum(StatsEnum.ClickMoney);
 		StopAllCoroutines();
 		PoolManager.Instance.PushObj(Prefab, base.gameObject);
 	}
