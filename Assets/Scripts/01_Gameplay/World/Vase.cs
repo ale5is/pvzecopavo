@@ -340,18 +340,20 @@ public class Vase : MonoBehaviour
 		}
 		if (oo > 0f)
 		{
-			while (REnderer.color.a <= xx)
+			while (REnderer != null && REnderer.color.a <= xx)
 			{
 				yield return null;
-				REnderer.color = new Color(REnderer.color.r, REnderer.color.g, REnderer.color.b, REnderer.color.a + oo * Time.deltaTime);
+				if (REnderer != null)
+					REnderer.color = new Color(REnderer.color.r, REnderer.color.g, REnderer.color.b, Mathf.Clamp01(REnderer.color.a + oo * Time.deltaTime));
 			}
 		}
 		else
 		{
-			while (REnderer.color.a > xx)
+			while (REnderer != null && REnderer.color.a > xx)
 			{
 				yield return null;
-				REnderer.color = new Color(REnderer.color.r, REnderer.color.g, REnderer.color.b, REnderer.color.a + oo * Time.deltaTime);
+				if (REnderer != null)
+					REnderer.color = new Color(REnderer.color.r, REnderer.color.g, REnderer.color.b, Mathf.Clamp01(REnderer.color.a + oo * Time.deltaTime));
 			}
 		}
 	}
