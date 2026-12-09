@@ -1481,3 +1481,5 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - TimeAdd termina de forma segura si el nivel o sus managers desaparecen durante una espera; la sincronización de tiempo ya no presupone que el socket siga conectado.
 
 - Los setters de RainScale/SnowScale/HailScale y el cambio de trueno toleran que timetable o mapas ya estén desmontados, evitando una excepción secundaria al limpiar el clima durante un cambio de escena.
+
+- Tras las últimas correcciones de clima, niveles y SeedBank, se volvió a comprobar el balance léxico de 30 archivos C# adicionales/actualizados: los 30 quedaron balanceados. No se ejecutó Unity ni compilador, así que no se declara éxito de build.
