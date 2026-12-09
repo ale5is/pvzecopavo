@@ -1589,3 +1589,6 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Coinbank ahora valida el hijo Cointext, protege las llamadas a su Text y evita que instancias duplicadas reemplacen el singleton activo.
 
 Verificación estática: revisión del flujo de creación, caída, clic, atracción magnética, expiración y devolución al pool. No se ejecutó Unity ni pruebas de juego.
+
+- En SceneInputCompat se actualizó la resolución de cámara: ahora detecta una nueva Camera.main después de cambiar de escena aunque la cámara anterior continúe activa, evitando que el raycast táctil/mouse quede asociado a una cámara obsoleta.
+- La pasada final de monedas también cubrió la recolección magnética y los renderers destruidos: el premio no intenta acceder a PlayerManager inexistente y el desvanecimiento ignora renderers nulos antes de devolver el objeto al pool.
