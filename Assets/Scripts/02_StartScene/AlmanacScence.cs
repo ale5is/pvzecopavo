@@ -39,6 +39,8 @@ namespace StartScene
 
 		private int PageNum;
 
+		private bool isZombiePage;
+
 		private List<AlmanacCardSlot> cardSlots = new List<AlmanacCardSlot>();
 
 		private void Awake()
@@ -89,6 +91,7 @@ namespace StartScene
 
 		public void BackMenu()
 		{
+			isZombiePage = false;
 			TitleBarREderer.sprite = Bar2;
 			TitleBarText1.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 			TitleBarText1.text = "大 图 鉴  -  目 录";
@@ -143,13 +146,24 @@ namespace StartScene
 
 		public void NextPage()
 		{
-			if (UIManager.Instance == null || UIManager.Instance.seedChooser == null ||
-				UIManager.Instance.seedChooser.Pages == null ||
-				UIManager.Instance.seedChooser.Pages.Count == 0)
+			if (UIManager.Instance == null)
 				return;
 
-			PageNum = (PageNum + 1) % UIManager.Instance.seedChooser.Pages.Count;
-			UIPlantCardNC[] cardInfos = UIManager.Instance.seedChooser.GetCardInfos(PageNum);
+			List<Transform> pages = isZombiePage
+				? UIManager.Instance.zombieChooser != null
+					? UIManager.Instance.zombieChooser.Pages
+					: null
+				: UIManager.Instance.seedChooser != null
+					? UIManager.Instance.seedChooser.Pages
+					: null;
+
+			if (pages == null || pages.Count == 0)
+				return;
+
+			PageNum = (PageNum + 1) % pages.Count;
+			UIPlantCardNC[] cardInfos = isZombiePage
+				? UIManager.Instance.zombieChooser.GetCardInfos(PageNum)
+				: UIManager.Instance.seedChooser.GetCardInfos(PageNum);
 			if (cardInfos == null)
 				return;
 
