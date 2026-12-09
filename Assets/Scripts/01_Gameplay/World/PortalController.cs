@@ -9,6 +9,8 @@ public class PortalController : MonoBehaviour
 
 	private List<Portal> portals = new List<Portal>();
 
+	public bool HasPortals => portals != null && portals.Count > 0;
+
 	private GameObject GetPortalPrefab(int type)
 	{
 		if (GameManager.Instance == null || GameManager.Instance.GameConf == null)
