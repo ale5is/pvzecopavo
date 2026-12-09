@@ -148,8 +148,15 @@ public class CustomMapPanel : MonoBehaviour
         BtnSound();
         if (CurrMapSave == null || MapManager.Instance == null ||
             CameraControl.Instance == null || SkyManager.Instance == null ||
-            CreatePanel.Instance == null)
+            CreatePanel.Instance == null || GameManager.Instance == null ||
+            GameManager.Instance.GameConf == null ||
+            GameManager.Instance.GameConf.CustomTile == null ||
+            GameManager.Instance.GameConf.CustomTile.GetComponent<CustomTile>() == null ||
+            VerticalNum <= 0 || HorizontalNum <= 0)
+        {
+            Debug.LogWarning("[CustomMapPanel] Custom editor prerequisites are incomplete.");
             return;
+        }
 
         // The custom editor uses mapList[0]; clear maps left by a previous
         // preview/editor session before creating the map being edited.
@@ -162,8 +169,29 @@ public class CustomMapPanel : MonoBehaviour
             return;
         }
 
-        MapManager.Instance.mapList[0].CustomMapEditInit(
+        MapBase editorMap = MapManager.Instance.mapList[0];
+        editorMap.CustomMapEditInit(
             VerticalNum, HorizontalNum, CurrMapSave);
+
+        if (editorMap.GridList == null ||
+            editorMap.GridList.Count != VerticalNum * HorizontalNum)
+        {
+            Debug.LogError("[CustomMapPanel] Custom map grid initialization failed.");
+            MapManager.Instance.ResetScence();
+            return;
+        }
+
+        for (int i = 0; i < editorMap.GridList.Count; i++)
+        {
+            if (editorMap.GridList[i] == null ||
+                editorMap.GridList[i].customTile == null)
+            {
+                Debug.LogError("[CustomMapPanel] Custom map tile initialization failed.");
+                MapManager.Instance.ResetScence();
+                return;
+            }
+        }
+
         CloseBtn();
         CameraControl.Instance.SetPosition(new Vector2(-3.5f, 0f));
         SkyManager.Instance.DirectSetTime(480);
