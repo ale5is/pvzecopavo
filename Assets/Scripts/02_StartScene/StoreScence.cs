@@ -73,7 +73,8 @@ namespace StartScene
 
 		private void Start()
 		{
-			crazyDave.gameObject.SetActive(value: false);
+			if (crazyDave != null)
+				crazyDave.gameObject.SetActive(false);
 		}
 
 		public void OpenAndInitStore()
@@ -134,27 +135,50 @@ namespace StartScene
 
 		public void PrevPage()
 		{
+			if (ItemPages == null || ItemPages.Count < 2)
+				return;
+
 			CurrPage--;
-			CarAnimator.Play("CarReOpen", 0, 0f);
+			if (CarAnimator != null)
+				CarAnimator.Play("CarReOpen", 0, 0f);
 			StartCoroutine(WaitCarClose());
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Hatchback_close, base.transform.position, isAll: true);
+			PlayPageSound();
 		}
 
 		public void NextPage()
 		{
+			if (ItemPages == null || ItemPages.Count < 2)
+				return;
+
 			CurrPage++;
-			CarAnimator.Play("CarReOpen", 0, 0f);
+			if (CarAnimator != null)
+				CarAnimator.Play("CarReOpen", 0, 0f);
 			StartCoroutine(WaitCarClose());
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Hatchback_close, base.transform.position, isAll: true);
+			PlayPageSound();
+		}
+
+		private void PlayPageSound()
+		{
+			if (AudioManager.Instance == null ||
+				GameManager.Instance == null ||
+				GameManager.Instance.AudioConf == null ||
+				GameManager.Instance.AudioConf.Hatchback_close == null)
+				return;
+
+			AudioManager.Instance.PlayEFAudio(
+				GameManager.Instance.AudioConf.Hatchback_close,
+				transform.position,
+				isAll: true
+			);
 		}
 
 		private IEnumerator WaitCarClose()
 		{
-			PrevBtn.enabled = false;
-			NextBtn.enabled = false;
+			if (PrevBtn != null) PrevBtn.enabled = false;
+			if (NextBtn != null) NextBtn.enabled = false;
 			yield return new WaitForSeconds(0.6f);
-			PrevBtn.enabled = true;
-			NextBtn.enabled = true;
+			if (PrevBtn != null) PrevBtn.enabled = true;
+			if (NextBtn != null) NextBtn.enabled = true;
 		}
 
 		public void UpdateMoneyBank(int money)
@@ -198,23 +222,24 @@ namespace StartScene
 
 		private IEnumerator DaveSmallTalk()
 		{
-			while (CameraControl.Instance.transform.position.x == base.transform.position.x && CameraControl.Instance.transform.position.y == base.transform.position.y)
+			while (CameraControl.Instance != null &&
+				CameraControl.Instance.transform.position.x == transform.position.x &&
+				CameraControl.Instance.transform.position.y == transform.position.y &&
+				crazyDave != null)
 			{
 				yield return new WaitForSeconds(12f);
+				if (CameraControl.Instance == null || crazyDave == null || DaveText == null)
+					yield break;
+
 				if (CloseBubbleCoroutine == null)
 				{
 					if (Random.Range(0, 3) == 0)
-					{
 						DaveText.text = "一起来吧！我疯掉了！！";
-					}
 					else if (Random.Range(1, 3) == 1)
-					{
 						DaveText.text = "我的价格很不可思议吧！！！";
-					}
 					else
-					{
 						DaveText.text = "我吃掉在地上的东西。";
-					}
+
 					crazyDave.StoreShortTalk();
 					CloseBubbleCoroutine = StartCoroutine(WaitCloseBubble(5f));
 				}
