@@ -1665,6 +1665,9 @@ public class GameManager : MonoBehaviour
             return list;
         }
 
+        HashSet<string> loadedCanonicalPaths =
+            new HashSet<string>();
+
         foreach (string file in files)
         {
             if (!File.Exists(file))
@@ -1682,8 +1685,8 @@ public class GameManager : MonoBehaviour
                 )
                 : file;
 
-            // Prefer the canonical file when both formats exist.
-            if (isLegacyFile && File.Exists(canonicalPath))
+            // Prefer a valid canonical file; a corrupt canonical file must not hide a valid legacy copy.
+            if (isLegacyFile && loadedCanonicalPaths.Contains(canonicalPath))
                 continue;
 
             try
