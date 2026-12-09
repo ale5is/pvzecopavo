@@ -1554,3 +1554,6 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Se amplió la revisión del flujo de tienda: navegación de páginas vacía/fuera de rango, coroutines de diálogo que seguían activas al cerrar la tienda, botones que podían quedar deshabilitados al cancelar una espera y dependencias opcionales de audio/cámara/animator. La tienda ahora valida las páginas, detiene los diálogos al cerrar y restablece los botones; los controles de entrada toleran referencias ausentes.
 - La creación de slots del almanaque ahora reconstruye una lista parcial o con referencias destruidas en vez de asumir que el primer intento produjo siempre los 48 slots.
+
+- ChooseSave ahora destruye la instancia de opción de perfil si el prefab no tiene el componente esperado o si la inicialización falla, evitando objetos huérfanos fuera del registro de opciones.
+- AddUser normaliza nombres de directorio para compatibilidad con Windows: evita nombres reservados de dispositivos y limita la longitud del segmento sin alterar el nombre visible del jugador.
