@@ -177,10 +177,14 @@ public class AcvmentManager : MonoBehaviour
             }
         }
 
-        save[index]++;
-
         if (GetOnlyOne.Contains(achiv))
+        {
             save[index] = 1;
+        }
+        else if (save[index] < int.MaxValue)
+        {
+            save[index]++;
+        }
 
         // Repeatable achievements display a completion count; persist every increment.
         GameManager.Instance.SaveSAInfo();
