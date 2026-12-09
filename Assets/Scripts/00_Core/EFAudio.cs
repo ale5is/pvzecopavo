@@ -43,7 +43,7 @@ public class EFAudio : MonoBehaviour
 				? GameManager.Instance.AudioConf.EFAudio
 				: null;
 
-		if (prefab != null)
+		if (prefab != null && PoolManager.Instance != null)
 			PoolManager.Instance.PushObj(prefab, base.gameObject);
 		else
 			Destroy(base.gameObject);
