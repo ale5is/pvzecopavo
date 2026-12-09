@@ -19,8 +19,8 @@ public class CustomSaveOption : MonoBehaviour
 		mapType = MapType.Nope;
 		customMapSave = save;
 		customLvSave = null;
-		NameText.text = save.MapName;
-		BriefText.text = save.MapBrief;
+		if (NameText != null) NameText.text = save.MapName;
+		if (BriefText != null) BriefText.text = save.MapBrief;
 	}
 
 	public void CreateInit(CustomLevelSave save)
@@ -28,8 +28,17 @@ public class CustomSaveOption : MonoBehaviour
 		mapType = MapType.Nope;
 		customLvSave = save;
 		customMapSave = null;
-		NameText.text = save.LvName;
-		BriefText.text = LVManager.Instance.LvTypeName(save.lVType) + " " + MapManager.Instance.MapSeriesName(save.series);
+		if (NameText != null) NameText.text = save.LvName;
+		if (BriefText != null)
+		{
+			string typeName = LVManager.Instance != null
+				? LVManager.Instance.LvTypeName(save.lVType)
+				: string.Empty;
+			string seriesName = MapManager.Instance != null
+				? MapManager.Instance.MapSeriesName(save.series)
+				: string.Empty;
+			BriefText.text = typeName + " " + seriesName;
+		}
 	}
 
 	public void CreateInit(MapType type, CustomMapSave save, string brief)
@@ -39,42 +48,54 @@ public class CustomSaveOption : MonoBehaviour
 		customMapSave = save;
 		if (save == null)
 		{
-			NameText.text = MapManager.Instance.MapTypeName(type);
-			BriefText.text = brief;
+			if (NameText != null)
+				NameText.text = MapManager.Instance != null
+					? MapManager.Instance.MapTypeName(type)
+					: type.ToString();
+			if (BriefText != null) BriefText.text = brief;
 		}
 		else
 		{
-			NameText.text = save.MapName;
-			BriefText.text = save.MapBrief;
+			if (NameText != null) NameText.text = save.MapName;
+			if (BriefText != null) BriefText.text = save.MapBrief;
 		}
 	}
 
 	public void BtnEvent()
 	{
+		if (CustomScence.Instance == null)
+			return;
+
 		if (customLvSave != null)
 		{
-			CustomScence.Instance.levelPanel.LoadSaveOption(customLvSave);
+			if (CustomScence.Instance.levelPanel != null)
+				CustomScence.Instance.levelPanel.LoadSaveOption(customLvSave);
 		}
-		if (mapType == MapType.Nope)
+		else if (mapType == MapType.Nope)
 		{
-			if (customMapSave != null)
+			if (customMapSave != null &&
+				CustomScence.Instance.mapPanel != null)
 			{
 				CustomScence.Instance.mapPanel.LoadSaveOption(customMapSave);
 			}
 		}
-		else if (customMapSave == null)
+		else if (CustomScence.Instance.levelPanel != null)
 		{
-			CustomScence.Instance.levelPanel.MapSelect(mapType);
+			if (customMapSave == null)
+				CustomScence.Instance.levelPanel.MapSelect(mapType);
+			else
+				CustomScence.Instance.levelPanel.MapSelect(customMapSave);
 		}
-		else
-		{
-			CustomScence.Instance.levelPanel.MapSelect(customMapSave);
-		}
-		base.transform.GetComponent<Image>().color = new Color(0.7f, 0.7f, 0.7f);
+
+		Image image = GetComponent<Image>();
+		if (image != null)
+			image.color = new Color(0.7f, 0.7f, 0.7f);
 	}
 
 	public void CancelLight()
 	{
-		base.transform.GetComponent<Image>().color = Color.white;
+		Image image = GetComponent<Image>();
+		if (image != null)
+			image.color = Color.white;
 	}
 }
