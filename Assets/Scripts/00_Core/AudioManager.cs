@@ -773,10 +773,11 @@ public class AudioManager : MonoBehaviour
         {
             yield return new WaitForSeconds(0.2f);
 
-            if (faster)
-                audioSource.volume -= 0.06f;
-            else
-                audioSource.volume -= 0.02f;
+            audioSource.volume = Mathf.MoveTowards(
+                audioSource.volume,
+                0f,
+                faster ? 0.06f : 0.02f
+            );
         }
 
         audioSource.volume = BgmVolume;
@@ -801,6 +802,7 @@ public class AudioManager : MonoBehaviour
         {
             StopCoroutine(BgmFadeCoroutine);
             BgmFadeCoroutine = null;
+            audioSource.volume = BgmVolume;
         }
 
         audioSource.Pause();
