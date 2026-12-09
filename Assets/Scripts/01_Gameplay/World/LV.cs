@@ -256,7 +256,19 @@ public class LV : MonoBehaviour
 		MethodInfo method = GetType().GetMethod("LV" + LVId, BindingFlags.NonPublic | BindingFlags.Instance);
 		if (method != null)
 		{
-			method.Invoke(this, null);
+			try
+			{
+				method.Invoke(this, null);
+			}
+			catch (Exception exception)
+			{
+				Debug.LogError(
+					"[LV] Failed to initialize level " + LVId +
+					" through reflection: " + exception
+				);
+				ResetData();
+				LV10001();
+			}
 		}
 		else
 		{
