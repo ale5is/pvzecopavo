@@ -158,6 +158,7 @@ public class LvItemManager : MonoBehaviour
 			if (AllVase[i] != null && AllVase[i].OnlineId == syn.OnlineId)
 			{
 				AllVase[i].OnlineSyn(syn);
+				break;
 			}
 		}
 	}
