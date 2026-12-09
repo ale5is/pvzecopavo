@@ -196,14 +196,48 @@ public class CustomLevelPanel : MonoBehaviour
 		if (MapManager.Instance == null ||
 			CameraControl.Instance == null ||
 			SkyManager.Instance == null ||
-			CreatePanel.Instance == null)
+			CreatePanel.Instance == null ||
+			CustomScence.Instance == null ||
+			CustomScence.Instance.mapPanel == null)
 		{
 			Debug.LogError("[CustomLevelPanel] Cannot open the custom editor: required gameplay services are missing.");
 			return;
 		}
 
+		int selectedSlot = ClickedMap - 1;
+		CustomMapSave selectedMap =
+			LvCustomMaps != null &&
+			selectedSlot >= 0 &&
+			selectedSlot < LvCustomMaps.Count
+				? LvCustomMaps[selectedSlot]
+				: null;
+
+		if (selectedMap == null)
+		{
+			Debug.LogWarning("[CustomLevelPanel] Select a saved custom map before editing it from this level.");
+			return;
+		}
+
+		CustomScence.Instance.mapPanel.CurrMapSave = selectedMap;
 		CloseBtn();
+
+		// The editor operates on one map at index zero. Clear stale preview maps
+		// from a previous editor session before creating the selected custom yard.
+		MapManager.Instance.ResetScence();
 		MapManager.Instance.CreateMap(new List<MapType> { MapType.CustomYard });
+		if (MapManager.Instance.mapList == null ||
+			MapManager.Instance.mapList.Count == 0 ||
+			MapManager.Instance.mapList[0] == null)
+		{
+			Debug.LogError("[CustomLevelPanel] Custom yard map could not be created.");
+			return;
+		}
+
+		MapManager.Instance.mapList[0].CustomMapEditInit(
+			selectedMap.VerticalNum,
+			selectedMap.HorizontalNum,
+			selectedMap
+		);
 		CameraControl.Instance.SetPosition(new Vector2(-3.5f, 0f));
 		SkyManager.Instance.DirectSetTime(480);
 		CreatePanel.Instance.OpenCustomMode();
