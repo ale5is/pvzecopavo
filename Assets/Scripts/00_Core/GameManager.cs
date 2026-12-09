@@ -1486,12 +1486,27 @@ public class GameManager : MonoBehaviour
         if (!IsManagedCustomContentFile(file, category))
             return false;
 
+        string legacyFile = Path.ChangeExtension(
+            file,
+            FixedInfo.FileExtension
+        );
+        string[] candidates =
+        {
+            file,
+            file + ".bak",
+            legacyFile,
+            legacyFile + ".bak"
+        };
+
         try
         {
-            if (File.Exists(file))
-                File.Delete(file);
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                if (File.Exists(candidates[i]))
+                    File.Delete(candidates[i]);
+            }
 
-            return !File.Exists(file);
+            return true;
         }
         catch (System.Exception exception)
         {
