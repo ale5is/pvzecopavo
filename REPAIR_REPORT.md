@@ -1352,3 +1352,24 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 
 - Se extendió la comprobación léxica a BootLoader, EFAudio, GobalEffManager, AcvmentManager, CrazyDave, UIPlantCardNC, ConveyorBelt, AwardScence y FpsDisplay. Los nueve también quedaron balanceados; el total de archivos únicos comprobados asciende a 35.
+
+## Persistencia y perfiles — compatibilidad entre formatos antiguos y actuales (2026-12-09)
+
+### Correcciones aplicadas
+
+- Se detectó una incompatibilidad entre ChooseSave (buscaba Pinfo.smf) y GameManager (escribía Player.config). El selector ahora utiliza el lector centralizado de perfiles y reconoce ambos formatos.
+- GameManager.TryReadUserProfile prueba el archivo canónico, su respaldo y los dos nombres heredados. Cuando recupera un respaldo o un formato antiguo, intenta migrarlo al archivo canónico mediante escritura temporal/atómica, sin borrar el original antiguo.
+- La carga de estadísticas reconoce SAinfo.smf además de SAAInfo.config, y migra la información recuperada.
+- La carga de progreso de niveles reconoce WsaveN.smf además de WsaveN.config, recupera .bak y migra el progreso normalizado al nombre actual.
+- Los cargadores de mapas y niveles personalizados enumeran .smf heredados y .config actuales. Si existe el formato actual, tiene prioridad; si solo existe el antiguo, se importa al nuevo nombre sin eliminar el archivo original.
+- GameManager.LoadSave rechaza directorios fuera de la carpeta administrada de perfiles.
+- AddUser maneja errores de creación de carpetas, sanea el nombre del directorio y elimina una carpeta vacía si falla el primer guardado.
+- La eliminación del perfil activo ahora se bloquea también en SaveOption.DeleteSave, no solo en la interfaz de confirmación.
+- EditUser tolera referencias ausentes en la confirmación y en el flujo de edición.
+- StatsManager reconstruye las filas de estadísticas si Unity destruye objetos UI asociados, evitando referencias Text obsoletas.
+
+### Verificación realizada
+
+- Revisión estática de los flujos de lectura/escritura, rutas canónicas y formatos heredados.
+- Comprobación léxica de delimitadores en los seis archivos C# modificados en esta pasada: todos balanceados.
+- No se ejecutaron pruebas de Unity ni compilación; la auditoría general sigue abierta y no se declara validación runtime.
