@@ -37,9 +37,13 @@ public class Coinbank : MonoBehaviour
 
 	public Vector3 GetCoinbankTextPos()
 	{
-		return CoinbankText != null
-			? CoinbankText.transform.position
-			: base.transform.position;
+		if (CoinbankText != null)
+			return CoinbankText.transform.position;
+
+		Camera mainCamera = Camera.main;
+		return mainCamera != null
+			? mainCamera.WorldToScreenPoint(base.transform.position)
+			: Vector3.zero;
 	}
 
 	public void UpdateCoinbankNum(int Num)
