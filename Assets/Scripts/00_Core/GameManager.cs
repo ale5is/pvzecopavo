@@ -185,6 +185,11 @@ public class GameManager : MonoBehaviour
         return false;
     }
 
+    public bool IsManagedProfileDirectory(string profileDirectory)
+    {
+        return IsValidProfileDirectory(profileDirectory);
+    }
+
     public bool IsCurrentProfileDirectory(string profileDirectory)
     {
         if (string.IsNullOrWhiteSpace(lastSavePath) ||
