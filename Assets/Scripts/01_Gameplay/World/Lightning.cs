@@ -79,8 +79,10 @@ public class Lightning : MonoBehaviour
 		}
 		if (!plant && !flag)
 		{
-			List<Grid> aroundGrid = MapManager.Instance.GetAroundGrid(grid, 1);
-			for (int i = 0; i < aroundGrid.Count; i++)
+			List<Grid> aroundGrid = MapManager.Instance != null
+				? MapManager.Instance.GetAroundGrid(grid, 1)
+				: null;
+			for (int i = 0; aroundGrid != null && i < aroundGrid.Count; i++)
 			{
 				if (aroundGrid[i] != null && aroundGrid[i].CurrPlantBase != null)
 					aroundGrid[i].CurrPlantBase.Hurt(300f, Vector2.zero, null);
