@@ -764,7 +764,7 @@ public class CustomYard : MapBase
             return;
         }
 
-        if (GridList == null) GridList = new List<Grid>();
+        if (gridList == null) gridList = new List<Grid>();
         if (tiles == null) tiles = new List<CustomTile>();
         for (int i = 0; i < tiles.Count; i++)
         {
