@@ -55,43 +55,59 @@ public class Vase : MonoBehaviour
 	{
 		if (!MyTool.IsPointerOverGameObject())
 		{
-			REnderer.material.SetFloat("_Brightness", 1.3f);
-			REnderer2.material.SetFloat("_Brightness", 1.3f);
+			if (REnderer != null && REnderer.material != null)
+				REnderer.material.SetFloat("_Brightness", 1.3f);
+			if (REnderer2 != null && REnderer2.material != null)
+				REnderer2.material.SetFloat("_Brightness", 1.3f);
 		}
 	}
 
 	private void OnMouseExit()
 	{
-		REnderer.material.SetFloat("_Brightness", 1f);
-		REnderer2.material.SetFloat("_Brightness", 1f);
+		if (REnderer != null && REnderer.material != null)
+			REnderer.material.SetFloat("_Brightness", 1f);
+		if (REnderer2 != null && REnderer2.material != null)
+			REnderer2.material.SetFloat("_Brightness", 1f);
 	}
 
 	private void OnMouseOver()
 	{
-		if (!MyTool.IsPointerOverGameObject() && !isClicked && InputCompat.GetMouseButtonDown(0))
+		if (MyTool.IsPointerOverGameObject() || isClicked ||
+			!InputCompat.GetMouseButtonDown(0) || GameManager.Instance == null)
 		{
-			isClicked = true;
+			return;
+		}
+
+		if (GameManager.Instance.isClient && OnlineNetworkClient.Instance == null)
+			return;
+
+		isClicked = true;
+		if (Shovel.Instance != null)
 			Shovel.Instance.CancelShovel();
+		if (StatsManager.Instance != null)
 			StatsManager.Instance.AddStatsNum(StatsEnum.VaseBreakNum);
-			if (GameManager.Instance.isClient)
-			{
-				SynItem synItem = new SynItem();
-				synItem.OnlineId = OnlineId;
-				synItem.Type = SynItemType.Vase;
-				synItem.SynCode[0] = 1;
-				OnlineNetworkClient.Instance.SendSynBag(synItem);
-			}
-			else
-			{
-				BreakVase();
-			}
+
+		if (GameManager.Instance.isClient)
+		{
+			SynItem synItem = new SynItem();
+			synItem.OnlineId = OnlineId;
+			synItem.Type = SynItemType.Vase;
+			synItem.SynCode[0] = 1;
+			OnlineNetworkClient.Instance.SendSynBag(synItem);
+		}
+		else
+		{
+			BreakVase();
 		}
 	}
 
 	private void BreakVase()
 	{
 		isClicked = true;
-		if (GameManager.Instance.isServer && !breaking)
+		if (GameManager.Instance != null &&
+			GameManager.Instance.isServer &&
+			OnlineNetworkServer.Instance != null &&
+			!breaking)
 		{
 			SynItem synItem = new SynItem();
 			synItem.OnlineId = OnlineId;
@@ -122,7 +138,9 @@ public class Vase : MonoBehaviour
 			REnderer2.sprite = NormalVaseInner;
 			break;
 		}
-		if (GameManager.Instance.isServer)
+		if (GameManager.Instance != null &&
+			GameManager.Instance.isServer &&
+			OnlineNetworkServer.Instance != null)
 		{
 			SynItem synItem = new SynItem();
 			synItem.OnlineId = OnlineId;
@@ -135,12 +153,26 @@ public class Vase : MonoBehaviour
 
 	public void CreateInit(Grid grid, VaseType type)
 	{
+		SortingGroup sortingGroup = GetComponent<SortingGroup>();
+		if (grid == null || sortingGroup == null ||
+			REnderer == null || REnderer2 == null ||
+			VaseMask == null || WaterMask == null ||
+			WaterMask2 == null || WhiteWater == null ||
+			CardREnderer == null)
+		{
+			Debug.LogWarning("[Vase] Cannot initialize vase: required grid or prefab components are missing.");
+			Object.Destroy(base.gameObject);
+			return;
+		}
+
 		isClicked = false;
 		breaking = false;
 		CurrGrid = grid;
+		if (CurrGrid.Vases == null)
+			CurrGrid.Vases = new System.Collections.Generic.List<Vase>();
 		CurrGrid.Vases.Add(this);
 		base.transform.position = grid.Position + new Vector2(0f, 0.175f);
-		base.transform.GetComponent<SortingGroup>().sortingOrder = grid.Point.y * 200 + FixedInfo.Vase;
+		sortingGroup.sortingOrder = grid.Point.y * 200 + FixedInfo.Vase;
 		VaseMask.sprite = NormalVase;
 		WaterMask.enabled = CurrGrid.isNoIceWater;
 		WaterMask2.enabled = CurrGrid.isNoIceWater;
@@ -154,18 +186,26 @@ public class Vase : MonoBehaviour
 		{
 			plantType = type.plantType;
 			CardREnderer.enabled = true;
-			CardREnderer.sprite = SeedBank.Instance.GetPlantNc(type.plantType).OwnerSprite;
+			PlantCard card = SeedBank.Instance != null
+				? SeedBank.Instance.GetPlantNc(type.plantType)
+				: null;
+			CardREnderer.sprite = card != null ? card.OwnerSprite : null;
 		}
 		else if (type.zombieType != ZombieType.Nope)
 		{
-			zombie = ZombieManager.Instance.GetNewZombie(type.zombieType);
-			zombie.transform.SetParent(base.transform);
-			zombie.CreateInit(inGrid: false, null, isRat: false);
-			zombie.SetInsideVisible();
-			zombie.SetSortingOrder(CardREnderer.sortingOrder);
-			zombie.transform.position = base.transform.position + zombie.VaseOffset;
-			zombie.transform.localScale = zombie.VaseScale;
-			zombieType = type.zombieType;
+			zombie = ZombieManager.Instance != null
+				? ZombieManager.Instance.GetNewZombie(type.zombieType)
+				: null;
+			if (zombie != null)
+			{
+				zombie.transform.SetParent(base.transform);
+				zombie.CreateInit(inGrid: false, null, isRat: false);
+				zombie.SetInsideVisible();
+				zombie.SetSortingOrder(CardREnderer.sortingOrder);
+				zombie.transform.position = base.transform.position + zombie.VaseOffset;
+				zombie.transform.localScale = zombie.VaseScale;
+				zombieType = type.zombieType;
+			}
 			CardREnderer.enabled = false;
 		}
 	}
@@ -173,7 +213,16 @@ public class Vase : MonoBehaviour
 	private IEnumerator Break()
 	{
 		breaking = true;
-		BattlePlayerList.Instance.PlayHammerAnimation(base.transform.position, 1, GameManager.Instance.LocalPlayerSave.playerName);
+		if (BattlePlayerList.Instance != null &&
+			GameManager.Instance != null &&
+			GameManager.Instance.LocalPlayerSave != null)
+		{
+			BattlePlayerList.Instance.PlayHammerAnimation(
+				base.transform.position,
+				1,
+				GameManager.Instance.LocalPlayerSave.playerName
+			);
+		}
 		yield return new WaitForSeconds(0.3f);
 		BreakEvent(synClient: true);
 	}
