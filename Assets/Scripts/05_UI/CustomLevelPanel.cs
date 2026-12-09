@@ -157,9 +157,26 @@ public class CustomLevelPanel : MonoBehaviour
 	public void DeleteBtnEvent()
 	{
 		BtnSound();
+		if (CurrLvSave == null ||
+			UIManager.Instance == null ||
+			UIManager.Instance.ConfirmPanel == null)
+		{
+			return;
+		}
+
 		UIManager.Instance.ConfirmPanel.InitEvent(() =>
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ButtonClick, base.transform.position, isAll: true);
+			if (AudioManager.Instance != null &&
+				GameManager.Instance != null &&
+				GameManager.Instance.AudioConf != null)
+			{
+				AudioManager.Instance.PlayEFAudio(
+					GameManager.Instance.AudioConf.ButtonClick,
+					base.transform.position,
+					isAll: true
+				);
+			}
+
 			DeleteConfirm();
 		}, "确定删除该关卡？", CurrLvSave.LvName, "*删除后将不可恢复*");
 	}
