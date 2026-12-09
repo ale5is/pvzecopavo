@@ -159,10 +159,14 @@ public class LawnMower : MonoBehaviour
 			y = -0.4f;
 		}
 		int currentLine = CurrGrid.Point.y;
-		CurrGrid = MapManager.Instance.GetGridByWorldPos(base.transform.position, currentLine);
-		if (CurrGrid == null)
+		Grid updatedGrid = MapManager.Instance.GetGridByWorldPos(
+			base.transform.position,
+			currentLine
+		);
+		if (updatedGrid == null)
 			return;
 
+		CurrGrid = updatedGrid;
 		base.transform.position = Vector2.MoveTowards(base.transform.position, MoveTarget + new Vector2(0f, y), Time.deltaTime * 5f);
 		if (base.transform.position.x > 8f)
 		{
