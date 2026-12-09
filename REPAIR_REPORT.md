@@ -1629,3 +1629,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 
 - Se corrigió la entrada al editor desde CustomLevelPanel: ahora usa la referencia de mapa personalizado guardada en la ranura seleccionada (o la primera referencia válida), asigna esa misma referencia a CustomMapPanel y ejecuta CustomMapEditInit con sus dimensiones/datos. Antes abría un CustomYard genérico y dependía de un CurrMapSave posiblemente obsoleto.
 - Tanto CustomLevelPanel como CustomMapPanel limpian mapas de previsualización anteriores antes de crear el mapa único que el editor espera en mapList[0].
+
+- Los paneles de mapas y niveles ahora se ocultan solo después de que el mapa del editor se haya creado e inicializado correctamente. Si falla la creación, el usuario conserva el panel desde el que puede reintentar o cancelar.
