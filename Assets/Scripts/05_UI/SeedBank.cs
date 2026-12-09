@@ -376,9 +376,14 @@ public class SeedBank : MonoBehaviour
 
         do
         {
-            List<CardType> cards = new List<CardType>(LV.Instance.GeneralCardPool);
-            if (cards.Count == 0) yield break;
+            if (LV.Instance == null || LV.Instance.GeneralCardPool == null ||
+                LV.Instance.GeneralCardPool.Count == 0 ||
+                SkyManager.Instance == null || LVManager.Instance == null)
+            {
+                yield break;
+            }
 
+            List<CardType> cards = new List<CardType>(LV.Instance.GeneralCardPool);
             int num = cards.Count / 5;
             for (int i = 0; i < num; i++)
                 cards.Add(LV.Instance.GeneralCardPool[Random.Range(0, LV.Instance.GeneralCardPool.Count)]);
@@ -386,8 +391,20 @@ public class SeedBank : MonoBehaviour
             cards.Shuffle();
             for (int j = 0; j < cards.Count; j++)
             {
+                if (LV.Instance == null || LVManager.Instance == null ||
+                    SkyManager.Instance == null)
+                {
+                    yield break;
+                }
+
                 float maxDelay = Mathf.Max(2f, pp - SkyManager.Instance.RainScale * 0.3f);
                 yield return new WaitForSeconds(Random.Range(2f, maxDelay));
+
+                if (LV.Instance == null || LV.Instance.GeneralCardPool == null ||
+                    LVManager.Instance == null)
+                {
+                    yield break;
+                }
 
                 if (!LVManager.Instance.BootyIsAppeared &&
                     LV.Instance.GeneralCardPool.Count > 0)
@@ -398,7 +415,7 @@ public class SeedBank : MonoBehaviour
                 }
             }
         }
-        while (!LVManager.Instance.BootyIsAppeared);
+        while (LVManager.Instance != null && !LVManager.Instance.BootyIsAppeared);
     }
 
     public void ClientSpawnCard(CardSpawn cardSpawn)
@@ -1078,6 +1095,10 @@ public class SeedBank : MonoBehaviour
 
     public void ClearCardSlot()
     {
+        if (slotList == null) slotList = new List<PlantCard>();
+        if (DropCards == null) DropCards = new List<PlantCard>();
+        if (uICardAnims == null) uICardAnims = new List<UIPlantCardAnimation>();
+
         for (int i = 0; i < slotList.Count; i++)
         {
             PlantCard card = slotList[i];
@@ -1342,17 +1363,21 @@ public class SeedBank : MonoBehaviour
             return;
         }
 
-        UIPlantCardAnimation animation =
-            PoolManager.Instance
-                .GetObj(
-                    GameManager.Instance
-                        .GameConf
-                        .CardSlotAnimation
-                )
-                .GetComponent<UIPlantCardAnimation>();
-
-        if (animation == null)
+        if (GameManager.Instance.GameConf.CardSlotAnimation == null)
             return;
+
+        GameObject animationObject = PoolManager.Instance.GetObj(
+            GameManager.Instance.GameConf.CardSlotAnimation
+        );
+        UIPlantCardAnimation animation = animationObject != null
+            ? animationObject.GetComponent<UIPlantCardAnimation>()
+            : null;
+        if (animation == null)
+        {
+            if (animationObject != null)
+                Object.Destroy(animationObject);
+            return;
+        }
 
         animation.transform.SetParent(
             UIManager.Instance.transform
@@ -1377,6 +1402,9 @@ public class SeedBank : MonoBehaviour
 
     public bool ClearCD(PlantType type)
     {
+        if (GameManager.Instance == null)
+            return false;
+
         // A client cannot authoritatively clear a multiplayer cooldown. The
         // old type-8 packet carried only a card ID and a client-chosen bool,
         // so a modified client could instantly ready any selected card.
@@ -1388,12 +1416,14 @@ public class SeedBank : MonoBehaviour
 
         for (int i = 0; i < slotList.Count; i++)
         {
-            if (slotList[i].CardPlantType == type &&
+            if (slotList[i] != null &&
+                slotList[i].CardPlantType == type &&
                 slotList[i].currTimeForCd > 0f)
             {
                 slotList[i].currTimeForCd = 0f;
 
-                if (GameManager.Instance.isServer)
+                if (GameManager.Instance.isServer &&
+                    OnlineNetworkServer.Instance != null)
                 {
                     OnlineNetworkServer.Instance.SendHostCD(
                         slotList[i].CardId,
