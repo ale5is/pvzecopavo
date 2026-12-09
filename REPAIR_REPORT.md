@@ -1460,3 +1460,6 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 ## Temporizador de descanso y subniveles (2026-12-09)
 
 - LVManager.LvTotalTime antes comprobaba el parámetro solicitado (value == 0) para avanzar al siguiente subnivel, incluso si StopSpawn impedía actualizar el contador real. Ahora la transición depende de lvTotalTime == 0 después de aplicar la pausa, por lo que congelar el spawn no adelanta accidentalmente el nivel.
+
+- La comprobación léxica se amplió a 48 archivos C# modificados/revisados en la pasada actual; los 48 quedaron balanceados. Esta comprobación solo valida delimitadores, no sustituye compilación ni análisis semántico.
+- EFAudio ahora destruye la instancia si el prefab existe pero PoolManager ya no está disponible, en vez de lanzar una segunda excepción durante la limpieza.
