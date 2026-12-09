@@ -131,8 +131,8 @@ public class MapManager : MonoBehaviour
 			}
 		}
 		iceroads.Clear();
-		// Puddle.Destroy removes itself from the live registry, so iterate
-		// over a snapshot to ensure every puddle is actually destroyed.
+		// Use a snapshot so reset remains safe for puddles whose lifecycle
+		// has already changed their membership in the live registry.
 		List<Puddle> puddleSnapshot = new List<Puddle>(puddles);
 		for (int j = 0; j < puddleSnapshot.Count; j++)
 		{
