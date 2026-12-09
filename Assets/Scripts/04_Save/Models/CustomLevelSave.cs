@@ -17,5 +17,9 @@ namespace SaveClass
 		public MapSeries series;
 
 		public List<MapType> mapTypes;
+
+		// File names (not absolute paths) of custom maps selected for each map slot.
+		// Empty entries preserve alignment with mapTypes for built-in maps.
+		public List<string> customMapFiles;
 	}
 }
