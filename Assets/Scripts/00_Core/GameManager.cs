@@ -1576,6 +1576,11 @@ public class GameManager : MonoBehaviour
         return LoadCustomMapFileInternal(true);
     }
 
+    public List<CustomMapSave> LoadCustomMapFile(bool createDefault)
+    {
+        return LoadCustomMapFileInternal(createDefault);
+    }
+
     private List<CustomMapSave> LoadCustomMapFileInternal(bool createDefault)
     {
         List<CustomMapSave> list =
