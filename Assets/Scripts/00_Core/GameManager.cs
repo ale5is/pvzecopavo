@@ -666,9 +666,17 @@ public class GameManager : MonoBehaviour
         UserSave save,
         string path)
     {
+        if (save == null || !IsValidProfileDirectory(path))
+        {
+            Debug.LogWarning(
+                "[GameManager] Refusing to load a profile outside the managed save directory."
+            );
+            return;
+        }
+
         LoadSaveInternal(
             save,
-            path,
+            Path.GetFullPath(path),
             false
         );
     }
