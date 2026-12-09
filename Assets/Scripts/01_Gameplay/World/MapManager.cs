@@ -183,32 +183,40 @@ public class MapManager : MonoBehaviour
 		if (mapList == null)
 			mapList = new List<MapBase>();
 
+		List<MapBase> createdMaps = new List<MapBase>();
+		int firstMapIndex = mapList.Count;
+
 		for (int i = 0; i < types.Count; i++)
 		{
 			GameObject mapPrefab = GetMapPrefab(types[i]);
-			if (mapPrefab != null)
+			if (mapPrefab == null)
 			{
-				GameObject mapObject = Object.Instantiate(mapPrefab);
-				MapBase component = mapObject != null ? mapObject.GetComponent<MapBase>() : null;
-				if (component == null)
-				{
-					Debug.LogError("[MapManager] A map prefab is missing its MapBase component: " + mapPrefab.name);
-					if (mapObject != null)
-					{
-						Object.Destroy(mapObject);
-					}
-					continue;
-				}
-				component.transform.position = new Vector3(0f, 30 * i);
-				mapList.Add(component);
+				Debug.LogError("[MapManager] No prefab is configured for map type: " + types[i]);
+				continue;
 			}
+
+			GameObject mapObject = Object.Instantiate(mapPrefab);
+			MapBase component = mapObject != null ? mapObject.GetComponent<MapBase>() : null;
+			if (component == null)
+			{
+				Debug.LogError("[MapManager] A map prefab is missing its MapBase component: " + mapPrefab.name);
+				if (mapObject != null)
+					Object.Destroy(mapObject);
+				continue;
+			}
+
+			component.transform.position =
+				new Vector3(0f, 30 * (firstMapIndex + createdMaps.Count));
+			mapList.Add(component);
+			createdMaps.Add(component);
 		}
-		for (int j = 0; j < mapList.Count; j++)
+
+		// Only initialize maps created by this call. Reinitializing existing maps
+		// starts duplicate weather/sun coroutines and resets their runtime state.
+		for (int i = 0; i < createdMaps.Count; i++)
 		{
-			if (mapList[j] != null)
-			{
-				mapList[j].BaseInitMap();
-			}
+			if (createdMaps[i] != null)
+				createdMaps[i].BaseInitMap();
 		}
 	}
 
