@@ -7,6 +7,8 @@ public class PoolManager
 
 	private GameObject poolObj;
 
+	private readonly HashSet<GameObject> pendingPush = new HashSet<GameObject>();
+
 	public Dictionary<GameObject, List<GameObject>> poolDataDic = new Dictionary<GameObject, List<GameObject>>();
 
 	public static PoolManager Instance
@@ -30,6 +32,12 @@ public class PoolManager
 		GameObject instanceObject = null;
 		if (poolDataDic.TryGetValue(prefab, out List<GameObject> pooledObjects))
 		{
+			if (pooledObjects == null)
+			{
+				pooledObjects = new List<GameObject>();
+				poolDataDic[prefab] = pooledObjects;
+			}
+
 			while (pooledObjects.Count > 0 && instanceObject == null)
 			{
 				instanceObject = pooledObjects[0];
@@ -63,33 +71,53 @@ public class PoolManager
 			return;
 		}
 
-		if (poolObj == null)
-			poolObj = new GameObject("PoolObj");
-
-		if (!poolDataDic.TryGetValue(prefab, out List<GameObject> pooledObjects))
-		{
-			pooledObjects = new List<GameObject>();
-			poolDataDic.Add(prefab, pooledObjects);
-		}
-
-		pooledObjects.RemoveAll(item => item == null);
-		if (pooledObjects.Contains(obj))
+		if (pendingPush.Contains(obj))
 			return;
 
-		Transform bucket = poolObj.transform.Find(prefab.name);
-		if (bucket == null)
+		if (poolDataDic.TryGetValue(prefab, out List<GameObject> existing) &&
+			existing != null && existing.Contains(obj))
 		{
-			GameObject bucketObject = new GameObject(prefab.name);
-			bucket = bucketObject.transform;
-			bucket.SetParent(poolObj.transform, false);
+			return;
 		}
 
-		// Keep the object out of the pool registry while OnDisable runs.
-		// This prevents a re-entrant GetObj call from retrieving an instance
-		// that PushObj has not finished deactivating and reparenting.
-		obj.SetActive(false);
-		obj.transform.SetParent(bucket, false);
-		pooledObjects.Add(obj);
+		pendingPush.Add(obj);
+		try
+		{
+			// Keep the object out of the pool registry while OnDisable runs.
+			// A re-entrant PushObj for the same instance is rejected by pendingPush.
+			obj.SetActive(false);
+			if (obj == null)
+				return;
+
+			if (poolObj == null)
+				poolObj = new GameObject("PoolObj");
+
+			if (!poolDataDic.TryGetValue(prefab, out List<GameObject> pooledObjects) ||
+				pooledObjects == null)
+			{
+				pooledObjects = new List<GameObject>();
+				poolDataDic[prefab] = pooledObjects;
+			}
+
+			pooledObjects.RemoveAll(item => item == null);
+			if (pooledObjects.Contains(obj))
+				return;
+
+			Transform bucket = poolObj.transform.Find(prefab.name);
+			if (bucket == null)
+			{
+				GameObject bucketObject = new GameObject(prefab.name);
+				bucket = bucketObject.transform;
+				bucket.SetParent(poolObj.transform, false);
+			}
+
+			obj.transform.SetParent(bucket, false);
+			pooledObjects.Add(obj);
+		}
+		finally
+		{
+			pendingPush.Remove(obj);
+		}
 	}
 
 	public void ClearPool()
