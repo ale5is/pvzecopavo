@@ -1643,3 +1643,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 
 - La inspección del estado actual confirmó que ClearMoney ya usa una copia de la lista para evitar que Allcoin.Destroy modifique el índice recorrido. El hueco restante era que las entradas nulas/destruidas que no ejecutaran Destroy podían permanecer en la lista original.
 - Se añadió Coins.Clear() después de procesar la instantánea para garantizar que el siguiente nivel no herede referencias obsoletas. La corrección conserva la devolución individual al pool de cada moneda activa.
+
+- Verificación léxica posterior a las últimas reparaciones: delimitadores balanceados en 17 archivos C# implicados en perfiles, niveles/mapas personalizados, monedas, entrada, audio/efectos y UI. Esta comprobación no valida tipos, API de Unity, referencias serializadas ni compilación.
