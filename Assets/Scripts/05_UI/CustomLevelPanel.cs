@@ -228,13 +228,14 @@ public class CustomLevelPanel : MonoBehaviour
 			}
 		}
 
-		if (selectedMap == null ||
-			selectedMap.VerticalNum <= 0 ||
-			selectedMap.HorizontalNum <= 0)
+		if (selectedMap == null)
 		{
-			Debug.LogWarning("[CustomLevelPanel] Select a valid saved custom map before editing it from this level.");
+			Debug.LogWarning("[CustomLevelPanel] Select a saved custom map before editing it from this level.");
 			return;
 		}
+
+		int editorVertical = Mathf.Clamp(selectedMap.VerticalNum, 5, 7);
+		int editorHorizontal = Mathf.Clamp(selectedMap.HorizontalNum, 9, 11);
 
 		CustomScence.Instance.mapPanel.CurrMapSave = selectedMap;
 
@@ -252,13 +253,13 @@ public class CustomLevelPanel : MonoBehaviour
 
 		MapBase editorMap = MapManager.Instance.mapList[0];
 		editorMap.CustomMapEditInit(
-			selectedMap.VerticalNum,
-			selectedMap.HorizontalNum,
+			editorVertical,
+			editorHorizontal,
 			selectedMap
 		);
 
 		if (editorMap.GridList == null ||
-			editorMap.GridList.Count != selectedMap.VerticalNum * selectedMap.HorizontalNum)
+			editorMap.GridList.Count != editorVertical * editorHorizontal)
 		{
 			Debug.LogError("[CustomLevelPanel] Custom map grid initialization failed.");
 			MapManager.Instance.ResetScence();
