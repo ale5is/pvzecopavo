@@ -13,6 +13,7 @@ public class AcvmentManager : MonoBehaviour
 
     private readonly List<TextMesh> LoadedAcvOverNum = new List<TextMesh>();
     private readonly List<SpriteRenderer> LoadedAcvRederer = new List<SpriteRenderer>();
+    private readonly List<GameObject> LoadedAcvObjects = new List<GameObject>();
 
     private readonly List<Acvname> achievementList = new List<Acvname>
     {
@@ -178,15 +179,11 @@ public class AcvmentManager : MonoBehaviour
 
         save[index]++;
 
-        if (save[index] == 1)
-        {
-            GameManager.Instance.SaveSAInfo();
-        }
-
         if (GetOnlyOne.Contains(achiv))
-        {
             save[index] = 1;
-        }
+
+        // Repeatable achievements display a completion count; persist every increment.
+        GameManager.Instance.SaveSAInfo();
     }
 
     public void InitAcvment()
@@ -194,8 +191,35 @@ public class AcvmentManager : MonoBehaviour
         if (AchivPrefab == null)
             return;
 
-        if (LoadedAcvRederer.Count == 0)
+        bool rebuild = LoadedAcvRederer.Count != achievementList.Count ||
+            LoadedAcvOverNum.Count != achievementList.Count ||
+            LoadedAcvObjects.Count != achievementList.Count;
+
+        if (!rebuild)
         {
+            for (int i = 0; i < achievementList.Count; i++)
+            {
+                if (LoadedAcvRederer[i] == null ||
+                    LoadedAcvOverNum[i] == null ||
+                    LoadedAcvObjects[i] == null)
+                {
+                    rebuild = true;
+                    break;
+                }
+            }
+        }
+
+        if (rebuild)
+        {
+            for (int i = 0; i < LoadedAcvObjects.Count; i++)
+            {
+                if (LoadedAcvObjects[i] != null)
+                    Destroy(LoadedAcvObjects[i]);
+            }
+
+            LoadedAcvObjects.Clear();
+            LoadedAcvRederer.Clear();
+            LoadedAcvOverNum.Clear();
             CreateAchievementUI();
         }
 
@@ -262,6 +286,7 @@ public class AcvmentManager : MonoBehaviour
 
             LoadedAcvRederer.Add(icon);
             LoadedAcvOverNum.Add(overNum);
+            LoadedAcvObjects.Add(obj);
 
             overNum.text = "";
 
@@ -317,6 +342,12 @@ public class AcvmentManager : MonoBehaviour
                 index >= 0 && index < save.Count
                     ? save[index]
                     : 0;
+
+            if (LoadedAcvRederer[i] == null ||
+                LoadedAcvOverNum[i] == null)
+            {
+                continue;
+            }
 
             LoadedAcvRederer[i].color =
                 num > 0
