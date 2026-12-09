@@ -1549,3 +1549,5 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Comprobación estática de los cambios de selección, generación de mapas y previews.
 - Sin Unity, Play Mode ni compilación; no se declara validación runtime/build.
+
+- Se corrigió además la paginación del almanaque de zombis: NextPage utilizaba siempre las páginas de SeedChooser, incluso cuando se estaba mostrando ZombieChooser. Ahora conserva el tipo de página activa y consulta su paginación correspondiente.
