@@ -37,7 +37,17 @@ public abstract class Allcoin : MonoBehaviour
 		if (Coinbank.Instance != null)
 		{
 			Coinbank.Instance.ShowCoinbank();
-			target = Coinbank.Instance.GetCoinbankTextPos();
+			Camera mainCamera = Camera.main;
+			if (mainCamera != null)
+			{
+				target = mainCamera.ScreenToWorldPoint(
+					Coinbank.Instance.GetCoinbankTextPos()
+				);
+			}
+			else
+			{
+				Debug.LogWarning("[Allcoin] Main camera is unavailable; collecting the coin without its fly-to UI animation.");
+			}
 		}
 		else
 		{
