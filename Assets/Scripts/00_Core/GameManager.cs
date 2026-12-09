@@ -1478,6 +1478,51 @@ public class GameManager : MonoBehaviour
         );
     }
 
+    private bool DeleteManagedCustomContentFile(
+        string file,
+        string category,
+        string context)
+    {
+        if (!IsManagedCustomContentFile(file, category))
+            return false;
+
+        try
+        {
+            if (File.Exists(file))
+                File.Delete(file);
+
+            return !File.Exists(file);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Could not delete " + context +
+                " '" + file + "': " + exception.Message
+            );
+            return false;
+        }
+    }
+
+    public bool DeleteCustomMapFile(CustomMapSave map)
+    {
+        return map != null &&
+            DeleteManagedCustomContentFile(
+                map.SavePath,
+                "maps",
+                "custom map"
+            );
+    }
+
+    public bool DeleteCustomLevelFile(CustomLevelSave level)
+    {
+        return level != null &&
+            DeleteManagedCustomContentFile(
+                level.SavePath,
+                "levels",
+                "custom level"
+            );
+    }
+
     public List<CustomMapSave> LoadCustomMapFile()
     {
         return LoadCustomMapFileInternal(true);
