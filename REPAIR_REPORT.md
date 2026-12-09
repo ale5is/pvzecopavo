@@ -1463,3 +1463,8 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - La comprobación léxica se amplió a 48 archivos C# modificados/revisados en la pasada actual; los 48 quedaron balanceados. Esta comprobación solo valida delimitadores, no sustituye compilación ni análisis semántico.
 - EFAudio ahora destruye la instancia si el prefab existe pero PoolManager ya no está disponible, en vez de lanzar una segunda excepción durante la limpieza.
+
+## Carga y definición de niveles (2026-12-09)
+
+- Corregido un error de tipo en LV.ReadSubLv: la lista de respaldo de BigWaveNum era List<ZombieType>, aunque el campo es List<int>. Ahora el fallback tiene el tipo correcto.
+- LoadLocalLevel ahora captura errores de los inicializadores invocados por reflexión, registra el nivel y la excepción, restablece los datos parciales y utiliza el nivel de respaldo predeterminado. Evita que un inicializador defectuoso deje la carga del nivel a medio camino.
