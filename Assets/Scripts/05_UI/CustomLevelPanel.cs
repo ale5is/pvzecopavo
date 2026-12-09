@@ -148,6 +148,8 @@ public class CustomLevelPanel : MonoBehaviour
 	public void ChangeThemeBtnEvent()
 	{
 		BtnSound();
+		if (LvMapTypes == null) LvMapTypes = new List<MapType>();
+		if (LvCustomMaps == null) LvCustomMaps = new List<CustomMapSave>();
 		LvMapTypes.Clear();
 		LvCustomMaps.Clear();
 		if (currMapSeries == MapSeries.Yard)
@@ -165,7 +167,8 @@ public class CustomLevelPanel : MonoBehaviour
 			currMapSeries = MapSeries.Yard;
 		}
 		LoadPreviewImage();
-		ThemeText.text = MapManager.Instance.MapSeriesName(currMapSeries);
+		if (ThemeText != null && MapManager.Instance != null)
+			ThemeText.text = MapManager.Instance.MapSeriesName(currMapSeries);
 		LoadMapOptionName();
 	}
 
@@ -184,11 +187,21 @@ public class CustomLevelPanel : MonoBehaviour
 		{
 			currLvType = LVType.Normal;
 		}
-		LvTypeText.text = LVManager.Instance.LvTypeName(currLvType);
+		if (LvTypeText != null && LVManager.Instance != null)
+			LvTypeText.text = LVManager.Instance.LvTypeName(currLvType);
 	}
 
 	public void EditBtnEvent()
 	{
+		if (MapManager.Instance == null ||
+			CameraControl.Instance == null ||
+			SkyManager.Instance == null ||
+			CreatePanel.Instance == null)
+		{
+			Debug.LogError("[CustomLevelPanel] Cannot open the custom editor: required gameplay services are missing.");
+			return;
+		}
+
 		CloseBtn();
 		MapManager.Instance.CreateMap(new List<MapType> { MapType.CustomYard });
 		CameraControl.Instance.SetPosition(new Vector2(-3.5f, 0f));
