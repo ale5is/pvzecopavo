@@ -1560,6 +1560,9 @@ public class GameManager : MonoBehaviour
             List<string> discoveredFiles =
                 new List<string>(Directory.GetFiles(path, "*.config"));
             discoveredFiles.AddRange(
+                Directory.GetFiles(path, "*.config.bak")
+            );
+            discoveredFiles.AddRange(
                 Directory.GetFiles(path, "*" + FixedInfo.FileExtension)
             );
             files = discoveredFiles.ToArray();
@@ -1578,21 +1581,30 @@ public class GameManager : MonoBehaviour
             if (!File.Exists(file))
                 continue;
 
+            bool isBackupFile = file.EndsWith(
+                ".config.bak",
+                System.StringComparison.OrdinalIgnoreCase
+            );
             bool isLegacyFile = string.Equals(
                 Path.GetExtension(file),
                 FixedInfo.FileExtension,
                 System.StringComparison.OrdinalIgnoreCase
             );
-            string canonicalPath = isLegacyFile
-                ? Path.Combine(
-                    path,
-                    Path.GetFileNameWithoutExtension(file) + ".config"
-                )
-                : file;
+            string canonicalPath = isBackupFile
+                ? file.Substring(0, file.Length - ".bak".Length)
+                : isLegacyFile
+                    ? Path.Combine(
+                        path,
+                        Path.GetFileNameWithoutExtension(file) + ".config"
+                    )
+                    : file;
 
-            // Prefer a valid canonical file; a corrupt canonical file must not hide a valid legacy copy.
-            if (isLegacyFile && loadedCanonicalPaths.Contains(canonicalPath))
+            // Prefer a valid canonical file; a corrupt current file can recover from backup or legacy data.
+            if ((isBackupFile || isLegacyFile) &&
+                loadedCanonicalPaths.Contains(canonicalPath))
+            {
                 continue;
+            }
 
             try
             {
@@ -1604,14 +1616,14 @@ public class GameManager : MonoBehaviour
                         map.tileTypes = new List<TileType>();
 
                     map.SavePath = canonicalPath;
-                    if (!isLegacyFile)
-                        loadedCanonicalPaths.Add(canonicalPath);
+                    loadedCanonicalPaths.Add(canonicalPath);
 
-                    if (isLegacyFile)
+                    if (isLegacyFile || isBackupFile)
                     {
                         SaveCustomMapFile(map);
                         Debug.Log(
-                            "[GameManager] Imported legacy custom map: " +
+                            "[GameManager] Recovered custom map from " +
+                            (isLegacyFile ? "legacy file: " : "backup file: ") +
                             Path.GetFileName(file)
                         );
                     }
@@ -1715,6 +1727,9 @@ public class GameManager : MonoBehaviour
             List<string> discoveredFiles =
                 new List<string>(Directory.GetFiles(path, "*.config"));
             discoveredFiles.AddRange(
+                Directory.GetFiles(path, "*.config.bak")
+            );
+            discoveredFiles.AddRange(
                 Directory.GetFiles(path, "*" + FixedInfo.FileExtension)
             );
             files = discoveredFiles.ToArray();
@@ -1733,21 +1748,30 @@ public class GameManager : MonoBehaviour
             if (!File.Exists(file))
                 continue;
 
+            bool isBackupFile = file.EndsWith(
+                ".config.bak",
+                System.StringComparison.OrdinalIgnoreCase
+            );
             bool isLegacyFile = string.Equals(
                 Path.GetExtension(file),
                 FixedInfo.FileExtension,
                 System.StringComparison.OrdinalIgnoreCase
             );
-            string canonicalPath = isLegacyFile
-                ? Path.Combine(
-                    path,
-                    Path.GetFileNameWithoutExtension(file) + ".config"
-                )
-                : file;
+            string canonicalPath = isBackupFile
+                ? file.Substring(0, file.Length - ".bak".Length)
+                : isLegacyFile
+                    ? Path.Combine(
+                        path,
+                        Path.GetFileNameWithoutExtension(file) + ".config"
+                    )
+                    : file;
 
-            // Prefer a valid canonical file; a corrupt canonical file must not hide a valid legacy copy.
-            if (isLegacyFile && loadedCanonicalPaths.Contains(canonicalPath))
+            // Prefer a valid canonical file; a corrupt current file can recover from backup or legacy data.
+            if ((isBackupFile || isLegacyFile) &&
+                loadedCanonicalPaths.Contains(canonicalPath))
+            {
                 continue;
+            }
 
             try
             {
@@ -1759,14 +1783,14 @@ public class GameManager : MonoBehaviour
                         level.mapTypes = new List<MapType>();
 
                     level.SavePath = canonicalPath;
-                    if (!isLegacyFile)
-                        loadedCanonicalPaths.Add(canonicalPath);
+                    loadedCanonicalPaths.Add(canonicalPath);
 
-                    if (isLegacyFile)
+                    if (isLegacyFile || isBackupFile)
                     {
                         SaveCustomLevelFile(level);
                         Debug.Log(
-                            "[GameManager] Imported legacy custom level: " +
+                            "[GameManager] Recovered custom level from " +
+                            (isLegacyFile ? "legacy file: " : "backup file: ") +
                             Path.GetFileName(file)
                         );
                     }
