@@ -342,6 +342,9 @@ public class CustomLevelPanel : MonoBehaviour
 	}
 	public void MapSelect(MapType type)
 	{
+		if (LvMapTypes == null)
+			LvMapTypes = new List<MapType>();
+
 		if (!LvMapTypes.Contains(type))
 		{
 			if (ClickedMap == 1)
@@ -411,11 +414,18 @@ public class CustomLevelPanel : MonoBehaviour
 			LvMapTypes = list;
 		}
 		LoadMapOptionName();
-		MapList.transform.localScale = Vector3.zero;
+		if (MapList != null)
+			MapList.transform.localScale = Vector3.zero;
 	}
 
 	public void MapSelect(CustomMapSave save)
 	{
+		if (save == null)
+			return;
+
+		if (LvCustomMaps == null)
+			LvCustomMaps = new List<CustomMapSave>();
+
 		if (!LvCustomMaps.Contains(save))
 		{
 			if (ClickedMap == 1)
@@ -486,7 +496,8 @@ public class CustomLevelPanel : MonoBehaviour
 			}
 		}
 		LoadMapOptionName();
-		MapList.transform.localScale = Vector3.zero;
+		if (MapList != null)
+			MapList.transform.localScale = Vector3.zero;
 	}
 
 	public void LoadMapOptionName()
@@ -514,13 +525,13 @@ public class CustomLevelPanel : MonoBehaviour
 			switch (i)
 			{
 			case 0:
-				MapText1.text = text;
+				if (MapText1 != null) MapText1.text = text;
 				break;
 			case 1:
-				MapText2.text = text;
+				if (MapText2 != null) MapText2.text = text;
 				break;
 			case 2:
-				MapText3.text = text;
+				if (MapText3 != null) MapText3.text = text;
 				break;
 			}
 		}
@@ -586,7 +597,8 @@ public class CustomLevelPanel : MonoBehaviour
 		CurrLvSave = save;
 		for (int i = 0; i < lvSaveOptions.Count; i++)
 		{
-			lvSaveOptions[i].CancelLight();
+			if (lvSaveOptions[i] != null)
+				lvSaveOptions[i].CancelLight();
 		}
 	}
 
