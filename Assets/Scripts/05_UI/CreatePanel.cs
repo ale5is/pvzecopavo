@@ -577,18 +577,17 @@ public class CreatePanel : MonoBehaviour
 	public void ChangeStopTime()
 	{
 		BtnSound();
+		if (SkyManager.Instance == null)
+			return;
+
 		SkyManager.Instance.DayLightCycle = !SkyManager.Instance.DayLightCycle;
-		if (GameManager.Instance.isServer)
+		SendEditorCommandIfServer();
+
+		if (StopTimeBox != null && NormalSprite.Instance != null)
 		{
-			OnlineNetworkServer.Instance.SendCommandBag();
-		}
-		if (SkyManager.Instance.DayLightCycle)
-		{
-			StopTimeBox.sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			StopTimeBox.sprite = NormalSprite.Instance.CheckBox2;
+			StopTimeBox.sprite = SkyManager.Instance.DayLightCycle
+				? NormalSprite.Instance.CheckBoxYes2
+				: NormalSprite.Instance.CheckBox2;
 		}
 	}
 
