@@ -1468,3 +1468,5 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Corregido un error de tipo en LV.ReadSubLv: la lista de respaldo de BigWaveNum era List<ZombieType>, aunque el campo es List<int>. Ahora el fallback tiene el tipo correcto.
 - LoadLocalLevel ahora captura errores de los inicializadores invocados por reflexión, registra el nivel y la excepción, restablece los datos parciales y utiliza el nivel de respaldo predeterminado. Evita que un inicializador defectuoso deje la carga del nivel a medio camino.
+
+- ConveyorBelt.BeltCardSpawner ahora termina al aparecer el jefe o desaparecer LV/LVManager/SeedBank. Antes reintentaba indefinidamente aunque la fase de generación ya hubiera terminado.
