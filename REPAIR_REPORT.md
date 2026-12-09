@@ -1403,3 +1403,6 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - PoolCleaner ahora reinicia el parámetro de animación cuando la animación termina (normalizedTime >= 1), no en cada frame (la condición anterior >= 0 era siempre verdadera durante la reproducción). Se añadieron protecciones a Animator y audio.
 - LawnMower valida la cuadrícula actual, la lista de zombis, el grid de destino y los componentes de animación/audio. Las transiciones al agua ya no dereferencian prefabs o managers ausentes y el audio de motor se cierra al destruir el cortacésped.
 - MapManager ahora valida listas y entradas al crear mapas/portales/obstáculos y al consultar grids dispersos; WarmGrid y CoverGrid ya no acceden a celdas nulas.
+
+- GetGridPointByMouse ahora exige que el puntero esté dentro de los límites de un mapa; GetGridByWorldPos continúa conservando su búsqueda de cuadrícula más cercana para los sistemas que la necesitan. Esto hace efectiva la cancelación de selección al soltar fuera del tablero.
+- MapManager reconstruye sus registros si una lista pública llega nula tras una transición y GetCurrMap/GetNearestMap devuelven null de forma segura sin mapa registrado.
