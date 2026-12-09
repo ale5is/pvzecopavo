@@ -151,7 +151,7 @@ public class LVManager : MonoBehaviour
                  IsRestTime))
             {
                 if (previous > 0 &&
-                    value == 0 &&
+                    lvTotalTime == 0 &&
                     !waitingGoNextWave)
                 {
                     if (!isWaitSpawn)
