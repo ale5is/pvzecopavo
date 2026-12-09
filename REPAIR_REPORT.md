@@ -1551,3 +1551,6 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Sin Unity, Play Mode ni compilación; no se declara validación runtime/build.
 
 - Se corrigió además la paginación del almanaque de zombis: NextPage utilizaba siempre las páginas de SeedChooser, incluso cuando se estaba mostrando ZombieChooser. Ahora conserva el tipo de página activa y consulta su paginación correspondiente.
+
+- Se amplió la revisión del flujo de tienda: navegación de páginas vacía/fuera de rango, coroutines de diálogo que seguían activas al cerrar la tienda, botones que podían quedar deshabilitados al cancelar una espera y dependencias opcionales de audio/cámara/animator. La tienda ahora valida las páginas, detiene los diálogos al cerrar y restablece los botones; los controles de entrada toleran referencias ausentes.
+- La creación de slots del almanaque ahora reconstruye una lista parcial o con referencias destruidas en vez de asumir que el primer intento produjo siempre los 48 slots.
