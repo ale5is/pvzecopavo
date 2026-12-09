@@ -1417,3 +1417,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Puddle valida sus cuadrículas y renderer al inicializarse, ignora grids nulos al aplicar daño, y hace idempotente StartDisappear. Ahora detiene las rutinas de aparición/daño antes de desaparecer, evitando que el fade inicial vuelva a iniciar daño sobre un charco que ya se está retirando.
 - Iceroad valida MapManager, mapa y nodos visuales, evita ejecutar dos coroutines de desaparición, y libera IceRoadNum una sola vez con límite inferior cero. ChangeLong ya no accede a una cuadrícula nula.
 - Obstacle tolera un Collider2D ausente y se elimina del registro de MapManager cuando el objeto se destruye, incluso si la destrucción no pasó por DestroyThis.
+
+## Clima, niebla y efectos de impacto (2026-12-09)
+
+- Cloud ya no entra en un bucle infinito al elegir dos sprites si la lista tiene un solo elemento o sprites duplicados; valida renderer, animador y lista.
+- FallHail marca la comprobación de paraguas como completada y, cuando el paraguas intercepta el granizo, devuelve el objeto al pool antes de aplicar daño al suelo. También valida grillas, prefabs de splash/partículas, managers y SpriteRenderer.
+- Snow valida grid/renderers y dependencias de tiempo/red, detiene las coroutines cuando falta la configuración y limita el alpha para evitar valores fuera de rango.
+- Lightning valida grid, mapa, luces, partículas, managers y listas de objetivos durante el efecto, y desactiva su luz al terminar.
+- Fog valida sus prefabs/mapa/sprites, usa el número real de sprites en vez de asumir ocho, detiene coroutines de subniebla al reconstruirla y cancela movimientos opuestos antes de iniciar una nueva transición.
