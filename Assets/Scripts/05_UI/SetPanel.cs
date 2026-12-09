@@ -78,6 +78,12 @@ public class SetPanel : MonoBehaviour
 
     private void PlayButtonSound()
     {
+        if (AudioManager.Instance == null ||
+            GameManager.Instance == null ||
+            GameManager.Instance.AudioConf == null ||
+            GameManager.Instance.AudioConf.ButtonClick == null)
+            return;
+
         AudioManager.Instance.PlayEFAudio(
             GameManager.Instance.AudioConf.ButtonClick,
             transform.position,
@@ -87,12 +93,14 @@ public class SetPanel : MonoBehaviour
 
     private void SetActive(GameObject obj, bool value)
     {
-        obj.SetActive(value);
+        if (obj != null)
+            obj.SetActive(value);
     }
 
     private void SetActive(Image image, bool value)
     {
-        image.gameObject.SetActive(value);
+        if (image != null)
+            image.gameObject.SetActive(value);
     }
 
     private void SetCheck(Image image, bool value)
@@ -107,16 +115,17 @@ public class SetPanel : MonoBehaviour
 
     private void SetMorePage(GameObject page)
     {
-        MOMainPage.SetActive(page == MOMainPage);
-        MOHardPage.SetActive(page == MOHardPage);
-        MOGraphicsPage.SetActive(page == MOGraphicsPage);
-        MOQuickChatPage.SetActive(page == MOQuickChatPage);
-        MOStatisticsPage.SetActive(page == MOStatisticsPage);
+        SetActive(MOMainPage, page == MOMainPage);
+        SetActive(MOHardPage, page == MOHardPage);
+        SetActive(MOGraphicsPage, page == MOGraphicsPage);
+        SetActive(MOQuickChatPage, page == MOQuickChatPage);
+        SetActive(MOStatisticsPage, page == MOStatisticsPage);
     }
 
     private void SetGameSpeed()
     {
-        if (GameManager.Instance.isOnline)
+        if (GameManager.Instance == null ||
+            GameManager.Instance.isOnline)
             return;
 
         Time.timeScale = is2xSpeed ? 2f : 1f;
@@ -125,6 +134,13 @@ public class SetPanel : MonoBehaviour
     public void ShowPanel(bool show, bool battle)
     {
         isOpen = show;
+
+        if (GameManager.Instance == null)
+        {
+            if (!show)
+                gameObject.SetActive(false);
+            return;
+        }
 
         if (show)
             wasBattle = battle;
@@ -143,7 +159,7 @@ public class SetPanel : MonoBehaviour
                     AudioManager.Instance.ResumeBgAudio();
             }
 
-            AllMoreOptionPage.SetActive(false);
+            SetActive(AllMoreOptionPage, false);
             gameObject.SetActive(false);
             return;
         }
@@ -155,9 +171,12 @@ public class SetPanel : MonoBehaviour
             if (!GameManager.Instance.isOnline)
             {
                 Time.timeScale = 0f;
-                AudioManager.Instance.StopBgAudio();
+                if (AudioManager.Instance != null)
+                    AudioManager.Instance.StopBgAudio();
 
-                if (GameManager.Instance.AudioConf.Pause != null)
+                if (AudioManager.Instance != null &&
+                    GameManager.Instance.AudioConf != null &&
+                    GameManager.Instance.AudioConf.Pause != null)
                 {
                     AudioManager.Instance.PlayEFAudio(
                         GameManager.Instance.AudioConf.Pause,
@@ -167,9 +186,7 @@ public class SetPanel : MonoBehaviour
                 }
             }
 
-            X2Speed.gameObject.SetActive(
-                !GameManager.Instance.isOnline
-            );
+            SetActive(X2Speed, !GameManager.Instance.isOnline);
 
             SetCheck(X2Speed, is2xSpeed);
 
@@ -184,24 +201,25 @@ public class SetPanel : MonoBehaviour
                 ClientQuit.SetActive(false);
                 BackMenu.SetActive(true);
 
-                Restart.SetActive(
-                    LV.Instance.CurrLVType != LVType.PvP
+                SetActive(
+                    Restart,
+                    LV.Instance != null && LV.Instance.CurrLVType != LVType.PvP
                 );
             }
 
-            BackMenu.SetActive(true);
-            MoreOption.SetActive(false);
+            SetActive(BackMenu, true);
+            SetActive(MoreOption, false);
 
             ContinueText.text = "Continuar";
             ContinueText2.text = "Continuar";
         }
         else
         {
-            X2Speed.gameObject.SetActive(false);
-            BackMenu.SetActive(false);
-            MoreOption.SetActive(true);
-            Restart.SetActive(false);
-            ClientQuit.SetActive(false);
+            SetActive(X2Speed, false);
+            SetActive(BackMenu, false);
+            SetActive(MoreOption, true);
+            SetActive(Restart, false);
+            SetActive(ClientQuit, false);
 
             ContinueText.text = "Aceptar";
             ContinueText2.text = "Aceptar";
@@ -220,6 +238,11 @@ public class SetPanel : MonoBehaviour
 
     public void VolumeChange()
     {
+        if (AudioManager.Instance == null ||
+            SoundSlider == null ||
+            MusicSlider == null)
+            return;
+
         AudioManager.Instance.SetVolume(
             SoundSlider.value,
             MusicSlider.value
@@ -322,7 +345,11 @@ public class SetPanel : MonoBehaviour
 
     public void RestartScene()
     {
-        if (GameManager.Instance.isClient)
+        if (GameManager.Instance == null ||
+            GameManager.Instance.isClient ||
+            UIManager.Instance == null ||
+            UIManager.Instance.ConfirmPanel == null ||
+            LVManager.Instance == null)
             return;
 
         UIManager.Instance.ConfirmPanel.InitEvent(
@@ -344,7 +371,11 @@ public class SetPanel : MonoBehaviour
 
     public void BackMainScene()
     {
-        if (GameManager.Instance.isClient)
+        if (GameManager.Instance == null ||
+            GameManager.Instance.isClient ||
+            UIManager.Instance == null ||
+            UIManager.Instance.ConfirmPanel == null ||
+            LVManager.Instance == null)
             return;
 
         string warn = "";
@@ -371,7 +402,9 @@ public class SetPanel : MonoBehaviour
 
     public void DoClientQuit()
     {
-        if (!GameManager.Instance.isClient)
+        if (GameManager.Instance == null ||
+            !GameManager.Instance.isClient ||
+            OnlineNetworkClient.Instance == null)
             return;
 
         OnlineNetworkClient.Instance.CloseClient();
@@ -381,7 +414,8 @@ public class SetPanel : MonoBehaviour
     private void InitMoreOption()
     {
         SetMorePage(MOMainPage);
-        StatsManager.Instance.CloseViwer();
+        if (StatsManager.Instance != null)
+            StatsManager.Instance.CloseViwer();
     }
 
     public void QuickChat1Btn()
@@ -408,19 +442,23 @@ public class SetPanel : MonoBehaviour
             switch (num)
             {
                 case 1:
-                    text = QuickChat1.text;
+                    text = QuickChat1 != null ? QuickChat1.text : "";
                     break;
 
                 case 2:
-                    text = QuickChat2.text;
+                    text = QuickChat2 != null ? QuickChat2.text : "";
                     break;
 
                 case 3:
-                    text = QuickChat3.text;
+                    text = QuickChat3 != null ? QuickChat3.text : "";
                     break;
+
+                default:
+                    return;
             }
 
-            if (!string.IsNullOrEmpty(text))
+            if (!string.IsNullOrEmpty(text) &&
+                ChatInput.Instance != null)
             {
                 StartCoroutine(WaitLimit());
 
@@ -445,6 +483,9 @@ public class SetPanel : MonoBehaviour
 
     public void OpenMoreOption()
     {
+        if (AllMoreOptionPage == null)
+            return;
+
         AllMoreOptionPage.SetActive(true);
         InitMoreOption();
         PlayButtonSound();
@@ -452,10 +493,11 @@ public class SetPanel : MonoBehaviour
 
     public void MoreOptionBack()
     {
-        if (MOMainPage.activeSelf)
+        if (MOMainPage != null && MOMainPage.activeSelf)
         {
-            GameManager.Instance.SaveUserInfo();
-            AllMoreOptionPage.SetActive(false);
+            if (GameManager.Instance != null)
+                GameManager.Instance.SaveUserInfo();
+            SetActive(AllMoreOptionPage, false);
         }
         else
         {
@@ -474,7 +516,8 @@ public class SetPanel : MonoBehaviour
     public void OpenStatisticsPage()
     {
         SetMorePage(MOStatisticsPage);
-        StatsManager.Instance.LoadStats();
+        if (StatsManager.Instance != null)
+            StatsManager.Instance.LoadStats();
         PlayButtonSound();
     }
 
@@ -495,20 +538,23 @@ public class SetPanel : MonoBehaviour
         bool openQuickChat,
         List<string> chats)
     {
-        if (bools.Count > 0)
-            GobalLight.Instance.LightingNotDark = bools[0];
+        if (bools == null) bools = new List<bool>();
+        if (chats == null) chats = new List<string>();
 
-        if (bools.Count > 1)
-            SeedBank.Instance.IsCdDown = bools[1];
+        if (bools.Count > 0 && GobalLight.Instance != null)
+            GobalLight.Instance != null && GobalLight.Instance.LightingNotDark = bools[0];
 
-        if (bools.Count > 2)
-            PlayerManager.Instance.NormalSunUp = bools[2];
+        if (bools.Count > 1 && SeedBank.Instance != null)
+            SeedBank.Instance != null && SeedBank.Instance.IsCdDown = bools[1];
 
-        if (bools.Count > 3)
-            PlayerManager.Instance.GetSunUp = bools[3];
+        if (bools.Count > 2 && PlayerManager.Instance != null)
+            PlayerManager.Instance != null && PlayerManager.Instance.NormalSunUp = bools[2];
 
-        if (bools.Count > 4)
-            SkyManager.Instance.SlowSunAutoCollect = bools[4];
+        if (bools.Count > 3 && PlayerManager.Instance != null)
+            PlayerManager.Instance != null && PlayerManager.Instance.GetSunUp = bools[3];
+
+        if (bools.Count > 4 && SkyManager.Instance != null)
+            SkyManager.Instance != null && SkyManager.Instance.SlowSunAutoCollect = bools[4];
 
         SetCheck(
             CdDownBt,
