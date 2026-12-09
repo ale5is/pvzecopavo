@@ -250,27 +250,35 @@ public class Fog : MonoBehaviour
 		}
 	}
 
+	private void StopMovementCoroutines()
+	{
+		if (MoveCoroutine != null)
+		{
+			StopCoroutine(MoveCoroutine);
+			MoveCoroutine = null;
+		}
+		if (BackCoroutine != null)
+		{
+			StopCoroutine(BackCoroutine);
+			BackCoroutine = null;
+		}
+	}
+
 	public void Blow()
 	{
-		if (isOpen && MoveCoroutine == null)
+		if (isOpen)
 		{
-			if (MoveCoroutine != null)
-			{
-				StopCoroutine(MoveCoroutine);
-			}
+			StopMovementCoroutines();
 			MoveCoroutine = StartCoroutine(MoveOut(8f));
 		}
 	}
 
 	public void CloseFog()
 	{
-		if (IsOpen && MoveCoroutine == null)
+		if (IsOpen)
 		{
 			IsOpen = false;
-			if (MoveCoroutine != null)
-			{
-				StopCoroutine(MoveCoroutine);
-			}
+			StopMovementCoroutines();
 			MoveCoroutine = StartCoroutine(MoveOut(1f));
 		}
 	}
@@ -300,16 +308,14 @@ public class Fog : MonoBehaviour
 			}
 		}
 		ClearFog();
+		MoveCoroutine = null;
 	}
 
 	public void MoveIn()
 	{
 		if (isOpen)
 		{
-			if (MoveCoroutine != null)
-			{
-				StopCoroutine(MoveCoroutine);
-			}
+			StopMovementCoroutines();
 			MoveCoroutine = StartCoroutine(MoveBack(0f, 0.45f));
 		}
 	}
@@ -333,8 +339,11 @@ public class Fog : MonoBehaviour
 		isNormalPos = true;
 		foreach (KeyValuePair<Vector2Int, SubFrog> pair in pairs)
 		{
-			pair.Value.LightNum = pair.Value.grid.LightNum;
+			if (pair.Value != null && pair.Value.grid != null)
+				pair.Value.LightNum = pair.Value.grid.LightNum;
 		}
+		BackCoroutine = null;
+		MoveCoroutine = null;
 	}
 
 	private Coroutine starcccc(IEnumerator enumerator)
