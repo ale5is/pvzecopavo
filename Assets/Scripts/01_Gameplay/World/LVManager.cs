@@ -2457,7 +2457,7 @@ public class LVManager : MonoBehaviour
     public void ClientShowBigWave(
         WaveComing bigWave)
     {
-        if (!levelReady)
+        if (!levelReady || bigWave == null)
             return;
 
         if (bigWave.WaveType == 0)
