@@ -1470,3 +1470,6 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - LoadLocalLevel ahora captura errores de los inicializadores invocados por reflexión, registra el nivel y la excepción, restablece los datos parciales y utiliza el nivel de respaldo predeterminado. Evita que un inicializador defectuoso deje la carga del nivel a medio camino.
 
 - ConveyorBelt.BeltCardSpawner ahora termina al aparecer el jefe o desaparecer LV/LVManager/SeedBank. Antes reintentaba indefinidamente aunque la fase de generación ya hubiera terminado.
+
+- Corregida la exclusividad de lluvia/nieve/granizo: al apagar una condición (escala 0) ya no se desactivan las otras. Solo se retiran los otros tipos cuando la nueva condición tiene escala positiva.
+- GobalLight calcula el objetivo de iluminación a partir del clima que realmente permanece activo. Esto evita que apagar nieve o granizo restablezca la luz a un valor neutro mientras sigue lloviendo, y mantiene la fórmula de intensidad original de lluvia.
