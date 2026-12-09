@@ -259,85 +259,87 @@ public class CustomLevelPanel : MonoBehaviour
 		OpenMapList();
 	}
 
+	private CustomSaveOption AddMapOption(
+		MapType type,
+		CustomMapSave save,
+		string brief)
+	{
+		if (OptionPrefab == null || MapListContent == null)
+			return null;
+
+		GameObject optionObject = Object.Instantiate(OptionPrefab);
+		CustomSaveOption option = optionObject != null
+			? optionObject.GetComponent<CustomSaveOption>()
+			: null;
+		if (option == null)
+		{
+			if (optionObject != null)
+				Object.Destroy(optionObject);
+			Debug.LogError("[CustomLevelPanel] Map option prefab is missing CustomSaveOption.");
+			return null;
+		}
+
+		option.CreateInit(type, save, brief);
+		option.transform.SetParent(MapListContent, false);
+		mapSaveOptions.Add(option);
+		return option;
+	}
+
 	public void OpenMapList()
 	{
+		if (MapList == null || MapListContent == null || OptionPrefab == null)
+			return;
+
 		MapList.transform.localScale = Vector3.one;
 		for (int i = 0; i < mapSaveOptions.Count; i++)
 		{
-			Object.Destroy(mapSaveOptions[i].gameObject);
+			if (mapSaveOptions[i] != null)
+				Object.Destroy(mapSaveOptions[i].gameObject);
 		}
 		mapSaveOptions.Clear();
-		MapListContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 20f);
+
+		RectTransform contentRect = MapListContent.GetComponent<RectTransform>();
+		if (contentRect != null)
+			contentRect.sizeDelta = new Vector2(0f, 20f);
+
 		switch (currMapSeries)
 		{
-		case MapSeries.Yard:
-		{
-			for (int k = 0; k < 3; k++)
-			{
-				CustomSaveOption component2 = Object.Instantiate(OptionPrefab).GetComponent<CustomSaveOption>();
-				component2.transform.SetParent(MapListContent);
-				mapSaveOptions.Add(component2);
-				switch (k)
+			case MapSeries.Yard:
+				AddMapOption(MapType.FrontYard, null, "原版前院地图");
+				AddMapOption(MapType.BackYard, null, "原版泳池地图");
+				AddMapOption(MapType.Roof, null, "原版屋顶地图");
+				break;
+
+			case MapSeries.Swamp:
+				AddMapOption(MapType.FrontSwamp, null, "沼泽前院地图");
+				AddMapOption(MapType.BackSwamp, null, "沼泽后院地图");
+				break;
+
+			case MapSeries.CustomYard:
+				if (GameManager.Instance == null)
+					break;
+
+				List<CustomMapSave> maps = GameManager.Instance.LoadCustomMapFile();
+				if (maps == null)
+					break;
+
+				for (int i = 0; i < maps.Count; i++)
 				{
-				case 0:
-					component2.CreateInit(MapType.FrontYard, null, "原版前院地图");
-					break;
-				case 1:
-					component2.CreateInit(MapType.BackYard, null, "原版泳池地图");
-					break;
-				case 2:
-					component2.CreateInit(MapType.Roof, null, "原版屋顶地图");
-					break;
+					if (maps[i] != null && maps[i].mapType == MapType.CustomYard)
+						AddMapOption(MapType.CustomYard, maps[i], string.Empty);
 				}
-			}
-			break;
+				break;
 		}
-		case MapSeries.Swamp:
-		{
-			for (int l = 0; l < 2; l++)
-			{
-				CustomSaveOption component3 = Object.Instantiate(OptionPrefab).GetComponent<CustomSaveOption>();
-				component3.transform.SetParent(MapListContent);
-				mapSaveOptions.Add(component3);
-				switch (l)
-				{
-				case 0:
-					component3.CreateInit(MapType.FrontSwamp, null, "沼泽前院地图");
-					break;
-				case 1:
-					component3.CreateInit(MapType.BackSwamp, null, "沼泽后院地图");
-					break;
-				case 2:
-					component3.CreateInit(MapType.Basement, null, "沼泽地下室地图");
-					break;
-				}
-			}
-			break;
-		}
-		case MapSeries.CustomYard:
-		{
-			List<CustomMapSave> list = GameManager.Instance.LoadCustomMapFile();
-			for (int j = 0; j < list.Count; j++)
-			{
-				if (list[j].mapType == MapType.CustomYard)
-				{
-					CustomSaveOption component = Object.Instantiate(OptionPrefab).GetComponent<CustomSaveOption>();
-					component.CreateInit(MapType.CustomYard, list[j], "");
-					component.transform.SetParent(MapListContent);
-					mapSaveOptions.Add(component);
-				}
-			}
-			break;
-		}
-		}
-		MapListContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 180 * mapSaveOptions.Count);
+
+		if (contentRect != null)
+			contentRect.sizeDelta = new Vector2(0f, 180f * mapSaveOptions.Count);
+
 		if (mapSaveOptions.Count == 0)
 		{
 			MapList.transform.localScale = Vector3.zero;
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Buzzer, base.transform.position, isAll: true);
+			BtnSound();
 		}
 	}
-
 	public void MapSelect(MapType type)
 	{
 		if (!LvMapTypes.Contains(type))
