@@ -231,7 +231,6 @@ public class CustomLevelPanel : MonoBehaviour
 		}
 
 		CustomScence.Instance.mapPanel.CurrMapSave = selectedMap;
-		CloseBtn();
 
 		// The editor operates on one map at index zero. Clear stale preview maps
 		// from a previous editor session before creating the selected custom yard.
@@ -250,6 +249,7 @@ public class CustomLevelPanel : MonoBehaviour
 			selectedMap.HorizontalNum,
 			selectedMap
 		);
+		CloseBtn();
 		CameraControl.Instance.SetPosition(new Vector2(-3.5f, 0f));
 		SkyManager.Instance.DirectSetTime(480);
 		CreatePanel.Instance.OpenCustomMode();
