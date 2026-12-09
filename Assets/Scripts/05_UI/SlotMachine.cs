@@ -493,7 +493,9 @@ public class SlotMachine : MonoBehaviour
 
 	public void ClientSyn(SlotMchBag bag)
 	{
-		if (bag == null || PlayerManager.Instance == null ||
+		if (bag == null || bag.card == null ||
+			bag.num < -1 || bag.num > 2 ||
+			PlayerManager.Instance == null ||
 			GameManager.Instance == null)
 		{
 			return;
@@ -520,15 +522,21 @@ public class SlotMachine : MonoBehaviour
 		if (bag.num <= 0 || OutAwardNum <= 0)
 			return;
 
-		bool isPlantReward = bag.card.plantType != PlantType.Nope;
-		bool isZombieReward = bag.card.zombieType != ZombieType.Nope;
+		if (bag.num <= 0)
+			return;
+
+		bool isPlantReward = bag.card.plantType != PlantType.Nope &&
+			System.Enum.IsDefined(typeof(PlantType), bag.card.plantType);
+		bool isZombieReward = bag.card.zombieType != ZombieType.Nope &&
+			System.Enum.IsDefined(typeof(ZombieType), bag.card.zombieType);
 		bool isSunReward = bag.card.otherType == 1;
 		bool isDiamondReward = bag.card.otherType == 2;
-		if (!isPlantReward && !isZombieReward &&
-			!isSunReward && !isDiamondReward)
-		{
+		int rewardKinds = (isPlantReward ? 1 : 0) +
+			(isZombieReward ? 1 : 0) +
+			(isSunReward ? 1 : 0) +
+			(isDiamondReward ? 1 : 0);
+		if (rewardKinds != 1)
 			return;
-		}
 
 		OutAwardNum--;
 
