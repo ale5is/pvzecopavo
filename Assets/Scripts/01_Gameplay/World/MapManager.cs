@@ -172,6 +172,11 @@ public class MapManager : MonoBehaviour
 
 	public void CreateMap(List<MapType> types)
 	{
+		if (types == null || types.Count == 0)
+			return;
+		if (mapList == null)
+			mapList = new List<MapBase>();
+
 		for (int i = 0; i < types.Count; i++)
 		{
 			GameObject mapPrefab = GetMapPrefab(types[i]);
@@ -394,6 +399,9 @@ public class MapManager : MonoBehaviour
 
 	public void GameOverPause()
 	{
+		if (mapList == null)
+			return;
+
 		for (int i = 0; i < mapList.Count; i++)
 		{
 			if (mapList[i] != null)
@@ -404,7 +412,8 @@ public class MapManager : MonoBehaviour
 	}
 public void CreatePortal(int num, int type)
 	{
-		if (mapList.Count == 0 || mapList[0] == null)
+		if (mapList == null || portalCs == null ||
+			mapList.Count == 0 || mapList[0] == null)
 		{
 			Debug.LogWarning("[MapManager] Portal creation skipped because no active map exists.");
 			return;
@@ -432,7 +441,8 @@ public void CreatePortal(int num, int type)
 
 	public void ClientCreatePortal(PortalSpawn spawn)
 	{
-		if (mapList.Count == 0 || mapList[0] == null)
+		if (spawn == null || mapList == null || portalCs == null ||
+			mapList.Count == 0 || mapList[0] == null)
 		{
 			Debug.LogWarning("[MapManager] Client portal creation skipped because no active map exists.");
 			return;
@@ -457,6 +467,10 @@ public void CreatePortal(int num, int type)
 
 	public void AddObstacle(Obstacle obstacle)
 	{
+		if (obstacle == null)
+			return;
+		if (obstacles == null)
+			obstacles = new List<Obstacle>();
 		if (!obstacles.Contains(obstacle))
 		{
 			obstacles.Add(obstacle);
@@ -465,12 +479,15 @@ public void CreatePortal(int num, int type)
 
 	public void RemoveObstacle(Obstacle obstacle)
 	{
-		obstacles.Remove(obstacle);
-	}
+		if (obstacles != null && obstacle != null)
+			obstacles.Remove(obstacle);
+}
 
 	public List<Obstacle> GetAllObstacle(MapBase map)
 	{
 		List<Obstacle> list = new List<Obstacle>();
+		if (map == null || obstacles == null)
+			return list;
 		for (int i = 0; i < obstacles.Count; i++)
 		{
 			if (obstacles[i] != null && obstacles[i].CurrMap == map)
@@ -484,6 +501,8 @@ public void CreatePortal(int num, int type)
 	public List<Obstacle> GetAroundObstacle(Vector2 pos, float dis)
 	{
 		List<Obstacle> list = new List<Obstacle>();
+		if (obstacles == null || dis <= 0f)
+			return list;
 		for (int i = 0; i < obstacles.Count; i++)
 		{
 			if (obstacles[i] != null && Vector2.Distance(pos, obstacles[i].transform.position) < dis)
@@ -741,15 +760,19 @@ public void CreatePortal(int num, int type)
 		int num2 = 2 * y + 1;
 		for (int i = 0; i < currMap.GridList.Count; i++)
 		{
-			if (currMap.GridList[i].Point.x >= vector2Int.x && currMap.GridList[i].Point.x < vector2Int.x + num && currMap.GridList[i].Point.y >= vector2Int.y && currMap.GridList[i].Point.y < vector2Int.y + num2)
+			Grid grid = currMap.GridList[i];
+			if (grid == null)
+				continue;
+
+			if (grid.Point.x >= vector2Int.x && grid.Point.x < vector2Int.x + num && grid.Point.y >= vector2Int.y && grid.Point.y < vector2Int.y + num2)
 			{
 				if (isAdd)
 				{
-					currMap.GridList[i].HotNum++;
+					grid.HotNum++;
 				}
 				else
 				{
-					currMap.GridList[i].HotNum--;
+					grid.HotNum--;
 				}
 			}
 		}
@@ -767,15 +790,19 @@ public void CreatePortal(int num, int type)
 		int num2 = 2 * y + 1;
 		for (int i = 0; i < currMap.GridList.Count; i++)
 		{
-			if (currMap.GridList[i].Point.x >= vector2Int.x && currMap.GridList[i].Point.x < vector2Int.x + num && currMap.GridList[i].Point.y >= vector2Int.y && currMap.GridList[i].Point.y < vector2Int.y + num2 && (!noCorner || ((currMap.GridList[i].Point.x != vector2Int.x || currMap.GridList[i].Point.y != vector2Int.y) && (currMap.GridList[i].Point.x != vector2Int.x || currMap.GridList[i].Point.y != vector2Int.y + num2 - 1) && (currMap.GridList[i].Point.x != vector2Int.x + num - 1 || currMap.GridList[i].Point.y != vector2Int.y) && (currMap.GridList[i].Point.x != vector2Int.x + num - 1 || currMap.GridList[i].Point.y != vector2Int.y + num2 - 1))))
+			Grid grid = currMap.GridList[i];
+			if (grid == null)
+				continue;
+
+			if (grid.Point.x >= vector2Int.x && grid.Point.x < vector2Int.x + num && grid.Point.y >= vector2Int.y && grid.Point.y < vector2Int.y + num2 && (!noCorner || ((grid.Point.x != vector2Int.x || grid.Point.y != vector2Int.y) && (grid.Point.x != vector2Int.x || grid.Point.y != vector2Int.y + num2 - 1) && (grid.Point.x != vector2Int.x + num - 1 || grid.Point.y != vector2Int.y) && (grid.Point.x != vector2Int.x + num - 1 || grid.Point.y != vector2Int.y + num2 - 1))))
 			{
 				if (isCover)
 				{
-					currMap.GridList[i].CoverNum++;
+					grid.CoverNum++;
 				}
 				else
 				{
-					currMap.GridList[i].CoverNum--;
+					grid.CoverNum--;
 				}
 			}
 		}
