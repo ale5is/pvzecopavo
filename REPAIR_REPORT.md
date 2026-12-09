@@ -1373,3 +1373,6 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Revisión estática de los flujos de lectura/escritura, rutas canónicas y formatos heredados.
 - Comprobación léxica de delimitadores en los seis archivos C# modificados en esta pasada: todos balanceados.
 - No se ejecutaron pruebas de Unity ni compilación; la auditoría general sigue abierta y no se declara validación runtime.
+
+- Se ajustó la prioridad de migración del contenido personalizado: un archivo .config solo desplaza al .smf si se pudo leer correctamente. Si el archivo actual está corrupto y el heredado sigue siendo válido, ahora se recupera el antiguo en lugar de ocultarlo.
+- La validación de rutas de perfil también se aplica al método de borrado de SaveOption; además se protegió el cierre del diálogo de borrado ante un panel ausente.
