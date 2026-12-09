@@ -82,23 +82,25 @@ public class SkyManager : MonoBehaviour
         set
         {
             int num = value;
+            bool isClient = gameManager != null && gameManager.isClient;
 
-            if (!DayLightCycle && !gameManager.isClient)
+            if (!DayLightCycle && !isClient)
             {
                 num = time;
             }
 
-            statsManager.AddStatsNum(StatsEnum.GameTime);
+            if (statsManager != null)
+                statsManager.AddStatsNum(StatsEnum.GameTime);
 
-            if (lvManager.GameIsStart)
+            if (lvManager != null && lvManager.GameIsStart && lv != null)
             {
                 if (GetIsDay(time) && !GetIsDay(num))
                 {
-                    audioManager.FadeBgAndPlayNew(lv.NightBgm);
+                    if (audioManager != null) audioManager.FadeBgAndPlayNew(lv.NightBgm);
                 }
                 else if (!GetIsDay(time) && GetIsDay(num))
                 {
-                    audioManager.FadeBgAndPlayNew(lv.DayBgm);
+                    if (audioManager != null) audioManager.FadeBgAndPlayNew(lv.DayBgm);
                 }
             }
 
@@ -109,11 +111,13 @@ public class SkyManager : MonoBehaviour
                 time = 0;
             }
 
-            timetable.UpdateTime(Time);
+            if (timetable != null)
+                timetable.UpdateTime(Time);
 
-            gobalEffManager.RefreshEffect();
+            if (gobalEffManager != null)
+                gobalEffManager.RefreshEffect();
 
-            if (!gameManager.isClient)
+            if (!isClient && lv != null && lvManager != null)
             {
                 if (lv.LoadWeathers != null)
                 {
@@ -158,7 +162,9 @@ public class SkyManager : MonoBehaviour
 
             UpdateWind();
 
-            if (IsThunder && !gameManager.isClient)
+            if (IsThunder && !isClient &&
+                mapManager != null && mapManager.mapList != null &&
+                mapManager.mapList.Count > 0 && lvItemManager != null && lightning != null)
             {
                 if (canLightning &&
                     (Random.Range(0, 15) > 13 || LightningTime > 5))
@@ -531,24 +537,20 @@ public class SkyManager : MonoBehaviour
         {
             yield return wait;
 
+            if (lv == null || gameManager == null || lvManager == null)
+                yield break;
+
             if (lv.CurrLVType != LVType.IZombie &&
                 lv.CurrLVType != LVType.VaseBreaker)
             {
                 if (!gameManager.isClient)
-                {
                     Time++;
-                }
 
-                if (gameManager.isServer)
+                if (gameManager.isServer && socketServer != null)
                 {
-                    TimeCmd timeCmd =
-                        new TimeCmd();
-
+                    TimeCmd timeCmd = new TimeCmd();
                     timeCmd.time = Time;
-
-                    socketServer.SendTimeCmd(
-                        timeCmd
-                    );
+                    socketServer.SendTimeCmd(timeCmd);
                 }
             }
 
