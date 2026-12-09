@@ -1638,3 +1638,8 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 
 - Se completó la recuperación de respaldos heredados: los cargadores de mapas y niveles ahora enumeran .smf.bak, derivan el nombre canónico .config y restauran el respaldo válido. Se mantiene la prioridad .config → .config.bak → .smf → .smf.bak; los respaldos/formatos heredados solo se usan si no se cargó una versión canónica válida.
 - La creación de contenido nuevo también evita reutilizar nombres que aún existan únicamente como .smf.bak.
+
+## Limpieza de monedas al reiniciar el nivel (2026-12-09)
+
+- La inspección del estado actual confirmó que ClearMoney ya usa una copia de la lista para evitar que Allcoin.Destroy modifique el índice recorrido. El hueco restante era que las entradas nulas/destruidas que no ejecutaran Destroy podían permanecer en la lista original.
+- Se añadió Coins.Clear() después de procesar la instantánea para garantizar que el siguiente nivel no herede referencias obsoletas. La corrección conserva la devolución individual al pool de cada moneda activa.
