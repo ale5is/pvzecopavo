@@ -66,48 +66,79 @@ public class AddUser : MonoBehaviour
             return;
         }
 
-        if (!Directory.Exists(
-            GameManager.Instance.SavePath))
+        string path = null;
+        try
         {
             Directory.CreateDirectory(
                 GameManager.Instance.SavePath
             );
-        }
 
-        string safeName =
-            playerName;
-
-        foreach (char invalidChar in
-            Path.GetInvalidFileNameChars())
-        {
-            safeName =
-                safeName.Replace(
+            string safeName = playerName;
+            foreach (char invalidChar in Path.GetInvalidFileNameChars())
+            {
+                safeName = safeName.Replace(
                     invalidChar.ToString(),
                     "_"
                 );
-        }
+            }
 
-        string path =
-            Path.Combine(
+            safeName = safeName.Trim().TrimEnd('.');
+            if (string.IsNullOrWhiteSpace(safeName) ||
+                safeName == "." ||
+                safeName == "..")
+            {
+                safeName = "Player";
+            }
+
+            path = Path.Combine(
                 GameManager.Instance.SavePath,
                 safeName
             );
 
-        while (Directory.Exists(path))
+            int suffix = 1;
+            while (Directory.Exists(path) || File.Exists(path))
+            {
+                path = Path.Combine(
+                    GameManager.Instance.SavePath,
+                    safeName + "_" + suffix
+                );
+                suffix++;
+            }
+
+            Directory.CreateDirectory(path);
+        }
+        catch (System.Exception exception)
         {
-            path += "smf";
+            Debug.LogError(
+                "[AddUser] Could not create the profile directory: " +
+                exception.Message
+            );
+            return;
         }
 
-        Directory.CreateDirectory(path);
-
-        UserSave userSave =
-            new UserSave();
-
-        userSave.playerName =
-            playerName;
+        UserSave userSave = new UserSave
+        {
+            playerName = playerName
+        };
 
         if (!GameManager.Instance.SaveUserProfile(userSave, path))
         {
+            try
+            {
+                if (Directory.Exists(path) &&
+                    Directory.GetFileSystemEntries(path).Length == 0)
+                {
+                    Directory.Delete(path);
+                }
+            }
+            catch (System.Exception cleanupException)
+            {
+                Debug.LogWarning(
+                    "[AddUser] Could not remove the empty failed profile directory: " +
+                    cleanupException.Message
+                );
+            }
+
             Debug.LogError("[AddUser] Could not save the new profile.");
             return;
         }
