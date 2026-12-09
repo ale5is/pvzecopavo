@@ -1592,3 +1592,9 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 
 - En SceneInputCompat se actualizó la resolución de cámara: ahora detecta una nueva Camera.main después de cambiar de escena aunque la cámara anterior continúe activa, evitando que el raycast táctil/mouse quede asociado a una cámara obsoleta.
 - La pasada final de monedas también cubrió la recolección magnética y los renderers destruidos: el premio no intenta acceder a PlayerManager inexistente y el desvanecimiento ignora renderers nulos antes de devolver el objeto al pool.
+
+## Robustez de contenido personalizado y entrada en dispositivos móviles (2026-12-09)
+
+- CreateNewCustomMap y CreateNewCustomLv ahora capturan fallos al crear las carpetas administradas; un disco sin permisos o una ruta inaccesible ya no propaga una excepción desde el botón de creación al flujo de UI.
+- MyTool.IsPointerOverGameObject reutiliza PointerEventData y el buffer de RaycastResult en vez de crear ambos en cada llamada. Reduce asignaciones repetidas durante el uso de la entrada táctil/mouse, especialmente en interacciones frecuentes de escena.
+- SceneInputCompat invalida la cámara cacheada mediante SceneManager.sceneLoaded, evitando buscar Camera.main cada frame y evitando mantener una cámara anterior después de una transición de escena.
