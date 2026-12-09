@@ -567,10 +567,15 @@ public void CreatePortal(int num, int type)
 	{
 		Camera mainCamera = Camera.main;
 		if (mainCamera == null)
-		{
 			return null;
-		}
-		return GetGridByWorldPos(mainCamera.ScreenToWorldPoint(InputCompat.mousePosition));
+
+		Vector2 worldPosition =
+			mainCamera.ScreenToWorldPoint(InputCompat.mousePosition);
+		MapBase map = GetCurrMap(worldPosition);
+		if (map == null)
+			return null;
+
+		return GetGridByWorldPos(map, worldPosition);
 	}
 
 	public Grid GetGridByWorldPos(Vector2 worldPos)
