@@ -881,6 +881,8 @@ public void CreatePortal(int num, int type)
 	public Grid GetRandomGrid()
 	{
 		List<MapBase> validMaps = new List<MapBase>();
+		if (mapList == null)
+			return null;
 		for (int i = 0; i < mapList.Count; i++)
 		{
 			if (mapList[i] == null || mapList[i].GridList == null) continue;
@@ -907,6 +909,8 @@ public void CreatePortal(int num, int type)
 	public Grid GetRandomNoWaterGrid(int outLine)
 	{
 		List<Grid> candidates = new List<Grid>();
+		if (mapList == null)
+			return null;
 		for (int i = 0; i < mapList.Count; i++)
 		{
 			if (mapList[i] == null || mapList[i].GridList == null) continue;
