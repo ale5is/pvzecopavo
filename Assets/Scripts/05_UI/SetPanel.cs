@@ -155,7 +155,7 @@ public class SetPanel : MonoBehaviour
             {
                 SetGameSpeed();
 
-                if (wasBattle)
+                if (wasBattle && AudioManager.Instance != null)
                     AudioManager.Instance.ResumeBgAudio();
             }
 
@@ -575,79 +575,61 @@ public class SetPanel : MonoBehaviour
 
     public void CDDownBtn()
     {
-        SeedBank.Instance.IsCdDown =
-            !SeedBank.Instance.IsCdDown;
+        if (SeedBank.Instance == null)
+            return;
 
-        SetCheck(
-            CdDownBt,
-            SeedBank.Instance.IsCdDown
-        );
-
+        SeedBank.Instance.IsCdDown = !SeedBank.Instance.IsCdDown;
+        SetCheck(CdDownBt, SeedBank.Instance.IsCdDown);
         PlayButtonSound();
     }
 
     public void LightningBtn()
     {
-        GobalLight.Instance.LightingNotDark =
-            !GobalLight.Instance.LightingNotDark;
+        if (GobalLight.Instance == null)
+            return;
 
-        SetCheck(
-            LightningBt,
-            GobalLight.Instance.LightingNotDark
-        );
-
+        GobalLight.Instance.LightingNotDark = !GobalLight.Instance.LightingNotDark;
+        SetCheck(LightningBt, GobalLight.Instance.LightingNotDark);
         PlayButtonSound();
     }
 
     public void NormalSunBtn()
     {
-        PlayerManager.Instance.NormalSunUp =
-            !PlayerManager.Instance.NormalSunUp;
+        if (PlayerManager.Instance == null)
+            return;
 
-        SetCheck(
-            NormalSunBt,
-            PlayerManager.Instance.NormalSunUp
-        );
-
+        PlayerManager.Instance.NormalSunUp = !PlayerManager.Instance.NormalSunUp;
+        SetCheck(NormalSunBt, PlayerManager.Instance.NormalSunUp);
         PlayButtonSound();
     }
 
     public void SunUpBtn()
     {
-        PlayerManager.Instance.GetSunUp =
-            !PlayerManager.Instance.GetSunUp;
+        if (PlayerManager.Instance == null)
+            return;
 
-        SetCheck(
-            SunUpBt,
-            PlayerManager.Instance.GetSunUp
-        );
-
+        PlayerManager.Instance.GetSunUp = !PlayerManager.Instance.GetSunUp;
+        SetCheck(SunUpBt, PlayerManager.Instance.GetSunUp);
         PlayButtonSound();
     }
 
     public void SlowSunBtn()
     {
-        SkyManager.Instance.SlowSunAutoCollect =
-            !SkyManager.Instance.SlowSunAutoCollect;
+        if (SkyManager.Instance == null)
+            return;
 
-        SetCheck(
-            SlowSunBt,
-            SkyManager.Instance.SlowSunAutoCollect
-        );
-
+        SkyManager.Instance.SlowSunAutoCollect = !SkyManager.Instance.SlowSunAutoCollect;
+        SetCheck(SlowSunBt, SkyManager.Instance.SlowSunAutoCollect);
         PlayButtonSound();
     }
 
     public void RainFogBtn()
     {
-        SkyManager.Instance.isRainFog =
-            !SkyManager.Instance.isRainFog;
+        if (SkyManager.Instance == null)
+            return;
 
-        SetCheck(
-            RainFogBt,
-            SkyManager.Instance.isRainFog
-        );
-
+        SkyManager.Instance.isRainFog = !SkyManager.Instance.isRainFog;
+        SetCheck(RainFogBt, SkyManager.Instance.isRainFog);
         PlayButtonSound();
     }
 
@@ -703,7 +685,7 @@ public class SetPanel : MonoBehaviour
     {
         is1080P = !is1080P;
 
-        if (!GameManager.Instance.isAndroid)
+        if (GameManager.Instance != null && !GameManager.Instance.isAndroid)
             ApplyResolution();
 
         PlayButtonSound();
@@ -730,27 +712,19 @@ public class SetPanel : MonoBehaviour
     public void FrameDisplayBtn()
     {
         isDisFrame = !isDisFrame;
-
-        FrameDisObj.SetActive(isDisFrame);
-
-        SetCheck(
-            FrameDisplayBt,
-            isDisFrame
-        );
-
+        if (FrameDisObj != null)
+            FrameDisObj.SetActive(isDisFrame);
+        SetCheck(FrameDisplayBt, isDisFrame);
         PlayButtonSound();
     }
 
     public void CardSlectorBtn()
     {
-        SeedBank.Instance.CardSelector =
-            !SeedBank.Instance.CardSelector;
+        if (SeedBank.Instance == null)
+            return;
 
-        SetCheck(
-            CardSlectorBt,
-            SeedBank.Instance.CardSelector
-        );
-
+        SeedBank.Instance.CardSelector = !SeedBank.Instance.CardSelector;
+        SetCheck(CardSlectorBt, SeedBank.Instance.CardSelector);
         PlayButtonSound();
     }
 
@@ -800,7 +774,7 @@ public class SetPanel : MonoBehaviour
 
     public void XSpeedButton()
     {
-        if (GameManager.Instance.isOnline)
+        if (GameManager.Instance == null || GameManager.Instance.isOnline)
             return;
 
         is2xSpeed = !is2xSpeed;
