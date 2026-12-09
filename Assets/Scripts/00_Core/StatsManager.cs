@@ -100,8 +100,14 @@ public class StatsManager : MonoBehaviour
         }
 
         int num = StatsSave.OtherStats[index];
+        long updatedValue = (long)num + addNum;
 
-        StatsSave.OtherStats[index] += addNum;
+        StatsSave.OtherStats[index] =
+            updatedValue > int.MaxValue
+                ? int.MaxValue
+                : updatedValue < int.MinValue
+                    ? int.MinValue
+                    : (int)updatedValue;
 
         if (stats == StatsEnum.EarnMoney &&
             StatsSave.OtherStats[index] >= 1000000)
