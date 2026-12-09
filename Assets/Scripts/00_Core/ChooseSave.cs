@@ -233,27 +233,15 @@ public class ChooseSave : MonoBehaviour
             DirectoryInfo directory =
                 directories[i];
 
-            string file =
-                Path.Combine(
-                    directory.FullName,
-                    FixedInfo.PlayerInfoName
-                );
-
-            if (!File.Exists(file))
+            if (!GameManager.Instance.TryReadUserProfile(
+                directory.FullName,
+                out UserSave saveUser))
+            {
                 continue;
+            }
 
             try
             {
-                string json =
-                    GameManager.Decrypt(
-                        File.ReadAllText(file)
-                    );
-
-                UserSave saveUser =
-                    JsonUtility.FromJson<UserSave>(json);
-
-                if (saveUser == null)
-                    continue;
 
                 SaveOption component =
                     Instantiate(SaveOption)
