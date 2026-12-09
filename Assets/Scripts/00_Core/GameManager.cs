@@ -339,6 +339,26 @@ public class GameManager : MonoBehaviour
         StartCoroutine(InitializeStartup());
     }
 
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        if (!pauseStatus || string.IsNullOrEmpty(lastSavePath))
+            return;
+
+        SaveUserInfo();
+        SaveSAInfo();
+        SaveSetting();
+    }
+
+    private void OnApplicationQuit()
+    {
+        if (string.IsNullOrEmpty(lastSavePath))
+            return;
+
+        SaveUserInfo();
+        SaveSAInfo();
+        SaveSetting();
+    }
+
     private IEnumerator InitializeStartup()
     {
         StartupProgress = 0.05f;
@@ -703,6 +723,7 @@ public class GameManager : MonoBehaviour
             if (!startupLoad && LocalPlayerSave != null)
             {
                 SaveUserInfo();
+                SaveSAInfo();
             }
 
             lastSavePath = path;
@@ -837,8 +858,11 @@ public class GameManager : MonoBehaviour
 
     public void SaveUserInfo()
     {
-        if (LocalPlayerSave == null)
+        if (LocalPlayerSave == null ||
+            !IsValidProfileDirectory(lastSavePath))
+        {
             return;
+        }
 
         if (PlayerManager.Instance != null)
         {
@@ -959,7 +983,7 @@ public class GameManager : MonoBehaviour
     public void SaveSAInfo()
     {
         if (StatsAcvSave == null ||
-            string.IsNullOrEmpty(lastSavePath))
+            !IsValidProfileDirectory(lastSavePath))
         {
             return;
         }
