@@ -1456,3 +1456,7 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - PlayerManager.SunInfinite al desactivarse en un cliente utilizaba setters que ignoran escrituras locales, por lo que los cuatro fondos podían permanecer en 1.000.000 después de apagar el modo infinito. Ahora el cliente reinicia sus cuatro reservas internas y actualiza la interfaz del equipo local.
 - ClientUpdateSunNum valida el paquete y limita los valores ordinarios recibidos a 0–10.000; el valor 1.000.000 queda reservado exclusivamente como señal del modo infinito.
+
+## Temporizador de descanso y subniveles (2026-12-09)
+
+- LVManager.LvTotalTime antes comprobaba el parámetro solicitado (value == 0) para avanzar al siguiente subnivel, incluso si StopSpawn impedía actualizar el contador real. Ahora la transición depende de lvTotalTime == 0 después de aplicar la pausa, por lo que congelar el spawn no adelanta accidentalmente el nivel.
