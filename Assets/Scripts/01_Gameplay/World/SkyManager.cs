@@ -337,7 +337,7 @@ public class SkyManager : MonoBehaviour
 
                 timetable.UpdateWeather();
 
-                if (gameManager.isServer)
+                if (gameManager != null && gameManager.isServer && socketServer != null)
                 {
                     WeatherChange weatherChange =
                         new WeatherChange();
@@ -624,20 +624,25 @@ public class SkyManager : MonoBehaviour
 
     private void WindScaleReSet()
     {
-        timetable.UpdateWeather();
+        if (timetable != null)
+            timetable.UpdateWeather();
 
-        for (int i = 0;
-            i < mapManager.mapList.Count;
-            i++)
+        if (mapManager != null && mapManager.mapList != null)
         {
-            mapManager.mapList[i]
-                .WindScaleReset();
+            for (int i = 0; i < mapManager.mapList.Count; i++)
+            {
+                if (mapManager.mapList[i] != null)
+                    mapManager.mapList[i].WindScaleReset();
+            }
         }
 
-        audioManager.SetWindVolume(
-            WindScale > 0,
-            needFade: true
-        );
+        if (audioManager != null)
+        {
+            audioManager.SetWindVolume(
+                WindScale > 0,
+                needFade: true
+            );
+        }
     }
 
     public void AffectWind(
