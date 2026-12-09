@@ -1494,3 +1494,5 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Se repitió la verificación de delimitadores tras las correcciones del pool y clima: otros 30 archivos C# quedaron balanceados, sin errores léxicos detectados en esta pasada.
 
 - LVManager.ClientShowBigWave ignora anuncios nulos antes de consultar WaveType, evitando una excepción ante un paquete incompleto.
+
+- LawnMower.Launch ya no incrementa MowerStartNum al reproducir una activación sincronizada del servidor en clientes remotos; el contador local solo registra la acción iniciada en ese peer.
