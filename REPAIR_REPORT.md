@@ -1479,3 +1479,5 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - SkyManager elimina entradas nulas de la cola de clima antes de procesarlas, protege callbacks temporales ausentes y omite mapas destruidos durante los ticks de tiempo.
 - TimeAdd termina de forma segura si el nivel o sus managers desaparecen durante una espera; la sincronización de tiempo ya no presupone que el socket siga conectado.
+
+- Los setters de RainScale/SnowScale/HailScale y el cambio de trueno toleran que timetable o mapas ya estén desmontados, evitando una excepción secundaria al limpiar el clima durante un cambio de escena.
