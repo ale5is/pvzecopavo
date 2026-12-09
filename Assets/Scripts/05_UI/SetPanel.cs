@@ -72,8 +72,12 @@ public class SetPanel : MonoBehaviour
 
     private void Start()
     {
-        if (GameManager.Instance.isAndroid)
+        if (GameManager.Instance != null &&
+            GameManager.Instance.isAndroid &&
+            GrapNoAndroid != null)
+        {
             GrapNoAndroid.SetActive(false);
+        }
     }
 
     private void PlayButtonSound()
@@ -192,14 +196,14 @@ public class SetPanel : MonoBehaviour
 
             if (GameManager.Instance.isClient)
             {
-                ClientQuit.SetActive(true);
-                BackMenu.SetActive(false);
-                Restart.SetActive(false);
+                SetActive(ClientQuit, true);
+                SetActive(BackMenu, false);
+                SetActive(Restart, false);
             }
             else
             {
-                ClientQuit.SetActive(false);
-                BackMenu.SetActive(true);
+                SetActive(ClientQuit, false);
+                SetActive(BackMenu, true);
 
                 SetActive(
                     Restart,
@@ -210,8 +214,8 @@ public class SetPanel : MonoBehaviour
             SetActive(BackMenu, true);
             SetActive(MoreOption, false);
 
-            ContinueText.text = "Continuar";
-            ContinueText2.text = "Continuar";
+            if (ContinueText != null) ContinueText.text = "Continuar";
+            if (ContinueText2 != null) ContinueText2.text = "Continuar";
         }
         else
         {
@@ -221,8 +225,8 @@ public class SetPanel : MonoBehaviour
             SetActive(Restart, false);
             SetActive(ClientQuit, false);
 
-            ContinueText.text = "Aceptar";
-            ContinueText2.text = "Aceptar";
+            if (ContinueText != null) ContinueText.text = "Aceptar";
+            if (ContinueText2 != null) ContinueText2.text = "Aceptar";
 
             if (!GameManager.Instance.isOnline)
                 SetGameSpeed();
@@ -359,7 +363,8 @@ public class SetPanel : MonoBehaviour
 
                 PlayButtonSound();
 
-                LVManager.Instance.ReStartGame();
+                if (LVManager.Instance != null)
+                    LVManager.Instance.ReStartGame();
                 CloseSetPanel();
             },
             "¿Reiniciar este nivel?",
@@ -390,7 +395,8 @@ public class SetPanel : MonoBehaviour
 
                 PlayButtonSound();
 
-                LVManager.Instance.QuitBattleGame();
+                if (LVManager.Instance != null)
+                    LVManager.Instance.QuitBattleGame();
                 CloseSetPanel();
             },
             "¿Volver al menú principal?",
