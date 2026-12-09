@@ -1496,3 +1496,41 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - LVManager.ClientShowBigWave ignora anuncios nulos antes de consultar WaveType, evitando una excepción ante un paquete incompleto.
 
 - LawnMower.Launch ya no incrementa MowerStartNum al reproducir una activación sincronizada del servidor en clientes remotos; el contador local solo registra la acción iniciada en ese peer.
+
+## Persistencia, tienda, audio, utilidades y contenido personalizado (2026-12-09, continuación)
+
+### Perfiles y estadísticas
+
+- Se corrigió el aislamiento de estadísticas entre perfiles: LoadStatsAndAchievements crea un contenedor nuevo antes de buscar archivos del perfil seleccionado, evitando que un usuario herede estadísticas/logros del anterior si no tiene archivo propio o está corrupto.
+- LoadSaveInternal guarda el perfil saliente mientras lastSavePath todavía apunta a su carpeta original, antes de cambiar al siguiente usuario.
+- Los contadores de logros repetibles se saturan en int.MaxValue y no pueden desbordarse a valores negativos.
+- La validación de rutas gestionadas se aplica tanto a lectura/escritura como a borrado directo de perfiles.
+
+### Tienda
+
+- Se detectó que los desbloqueos de plantas llamaban a AddNewPlant, que guardaba el perfil antes de descontar el precio. La tienda ahora descuenta primero, de modo que la escritura inmediata del desbloqueo incluye también el pago.
+- La transacción vuelve a validar saldo y disponibilidad después de abrir el diálogo, y rechaza valores GoodsType fuera del conjunto soportado.
+
+### Audio
+
+- Se corrigió la limpieza de fuentes secundarias tras cancelar un cross-fade de clima/viento; ya no queda la fuente antigua reproduciendo en segundo plano después de detener la capa.
+- SetVolume limita los volúmenes a [0,1]. AudioFade usa MoveTowards y detiene la fuente al terminar, evitando overshoot y volúmenes negativos.
+- FadeBg evita volúmenes negativos y StopBgAudio restaura el volumen de música antes de pausar si interrumpe una transición.
+
+### Utilidades y editor de mapas
+
+- MergeTex tenía los ejes y el índice de destino cruzados (fallaba en texturas no cuadradas) y los píxeles transparentes de capas superiores borraban las capas inferiores. Se corrigió el mapeo x/y, el escalado, el filtrado de texturas no legibles y la composición alpha por capas.
+- RandomOne, Shuffle, MoveFirstToLast, conversiones de matrices, SplitByNumberOfLists y Remap ahora toleran entradas nulas/vacías y el caso de dominio de entrada degenerado.
+- CustomTile normaliza valores TileType fuera de rango a Grass antes de modificar flags y sprites de la grilla.
+- CustomYard.ChangeDecoration valida listas/renderers y no presupone que FenceShadowSprites tenga la misma longitud que FenceSprites.
+- MapManager.CreateMap inicializa únicamente los mapas creados por esa llamada y calcula sus offsets a partir de los mapas ya registrados. Antes reejecutaba BaseInitMap sobre todos los mapas previos, duplicando coroutines y reinicializando su estado si se añadían mapas en más de una llamada.
+- Los nombres por defecto de mapas/niveles personalizados también consideran archivos .smf y .config.bak, para no ocultar contenido heredado con un nuevo archivo de igual nombre.
+
+### Almanaque
+
+- AlmcPlantLoader destruye y limpia referencias de previews anteriores, evita recrear el mismo preview, y valida managers/componentes antes de crear previews de plantas o zombis. También tolera componentes de texto/mapa ausentes.
+
+### Verificación
+
+- Comprobación léxica de delimitadores en los archivos modificados de esta continuación: todos balanceados.
+- Revisión estática de los caminos de guardado, carga, migración y callbacks; no se ejecutaron Unity, Play Mode ni compilación. No se declara validación de runtime/build.
