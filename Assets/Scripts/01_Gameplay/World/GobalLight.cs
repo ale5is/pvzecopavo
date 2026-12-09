@@ -113,6 +113,11 @@ public class GobalLight : MonoBehaviour
 		ResetGobalLight();
 	}
 
+	public void SnowScaleChange()
+	{
+		SnowScaleChange(fade: true);
+	}
+
 	public void SnowScaleChange(bool fade)
 	{
 		if (LVManager.Instance == null ||
