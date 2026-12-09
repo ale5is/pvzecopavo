@@ -545,7 +545,17 @@ public class GameManager : MonoBehaviour
                 StatsSaveFileName
             );
 
-        string[] statsCandidates = { file, file + ".bak" };
+        string legacyFile = Path.Combine(
+            lastSavePath,
+            FixedInfo.SAAInfo
+        );
+        string[] statsCandidates =
+        {
+            file,
+            file + ".bak",
+            legacyFile,
+            legacyFile + ".bak"
+        };
 
         for (int i = 0; i < statsCandidates.Length; i++)
         {
@@ -565,8 +575,17 @@ public class GameManager : MonoBehaviour
                     if (i > 0)
                     {
                         Debug.LogWarning(
-                            "[GameManager] Recovered statistics from backup: " +
+                            "[GameManager] Recovered statistics from an alternate save file: " +
                             candidate);
+                    }
+
+                    if (i >= 2 || i == 1)
+                    {
+                        TryWriteSaveFile(
+                            file,
+                            Encrypt(JsonUtility.ToJson(StatsAcvSave)),
+                            "Migrated statistics and achievements"
+                        );
                     }
 
                     break;
