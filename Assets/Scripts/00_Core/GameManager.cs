@@ -1484,7 +1484,12 @@ public class GameManager : MonoBehaviour
             if (!Directory.Exists(path))
                 Directory.CreateDirectory(path);
 
-            files = Directory.GetFiles(path, "*.config");
+            List<string> discoveredFiles =
+                new List<string>(Directory.GetFiles(path, "*.config"));
+            discoveredFiles.AddRange(
+                Directory.GetFiles(path, "*" + FixedInfo.FileExtension)
+            );
+            files = discoveredFiles.ToArray();
         }
         catch (System.Exception exception)
         {
@@ -1497,6 +1502,22 @@ public class GameManager : MonoBehaviour
             if (!File.Exists(file))
                 continue;
 
+            bool isLegacyFile = string.Equals(
+                Path.GetExtension(file),
+                FixedInfo.FileExtension,
+                System.StringComparison.OrdinalIgnoreCase
+            );
+            string canonicalPath = isLegacyFile
+                ? Path.Combine(
+                    path,
+                    Path.GetFileNameWithoutExtension(file) + ".config"
+                )
+                : file;
+
+            // Prefer the canonical file when both formats exist.
+            if (isLegacyFile && File.Exists(canonicalPath))
+                continue;
+
             try
             {
                 if (MyTool.TryParseJson<CustomMapSave>(
@@ -1505,7 +1526,17 @@ public class GameManager : MonoBehaviour
                 {
                     if (map.tileTypes == null)
                         map.tileTypes = new List<TileType>();
-                    map.SavePath = file;
+
+                    map.SavePath = canonicalPath;
+                    if (isLegacyFile)
+                    {
+                        SaveCustomMapFile(map);
+                        Debug.Log(
+                            "[GameManager] Imported legacy custom map: " +
+                            Path.GetFileName(file)
+                        );
+                    }
+
                     list.Add(map);
                 }
             }
@@ -1602,7 +1633,12 @@ public class GameManager : MonoBehaviour
             if (!Directory.Exists(path))
                 Directory.CreateDirectory(path);
 
-            files = Directory.GetFiles(path, "*.config");
+            List<string> discoveredFiles =
+                new List<string>(Directory.GetFiles(path, "*.config"));
+            discoveredFiles.AddRange(
+                Directory.GetFiles(path, "*" + FixedInfo.FileExtension)
+            );
+            files = discoveredFiles.ToArray();
         }
         catch (System.Exception exception)
         {
@@ -1615,6 +1651,22 @@ public class GameManager : MonoBehaviour
             if (!File.Exists(file))
                 continue;
 
+            bool isLegacyFile = string.Equals(
+                Path.GetExtension(file),
+                FixedInfo.FileExtension,
+                System.StringComparison.OrdinalIgnoreCase
+            );
+            string canonicalPath = isLegacyFile
+                ? Path.Combine(
+                    path,
+                    Path.GetFileNameWithoutExtension(file) + ".config"
+                )
+                : file;
+
+            // Prefer the canonical file when both formats exist.
+            if (isLegacyFile && File.Exists(canonicalPath))
+                continue;
+
             try
             {
                 if (MyTool.TryParseJson<CustomLevelSave>(
@@ -1623,7 +1675,17 @@ public class GameManager : MonoBehaviour
                 {
                     if (level.mapTypes == null)
                         level.mapTypes = new List<MapType>();
-                    level.SavePath = file;
+
+                    level.SavePath = canonicalPath;
+                    if (isLegacyFile)
+                    {
+                        SaveCustomLevelFile(level);
+                        Debug.Log(
+                            "[GameManager] Imported legacy custom level: " +
+                            Path.GetFileName(file)
+                        );
+                    }
+
                     list.Add(level);
                 }
             }
