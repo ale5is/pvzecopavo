@@ -46,35 +46,59 @@ namespace StartScene
 
 		public void LoadPlant(PlantType plantType, ZombieType zombieType, string sunNum, float cd)
 		{
-			if ((plantType == PlantType.Nope && zombieType == ZombieType.Nope) || (DisplayPlant != null && DisplayPlant.GetPlantType() == plantType))
+			if ((plantType == PlantType.Nope && zombieType == ZombieType.Nope) ||
+				(plantType != PlantType.Nope && DisplayPlant != null &&
+				 DisplayPlant.GetPlantType() == plantType) ||
+				(plantType == PlantType.Nope && DisplayZombie != null &&
+				 CurrZType == zombieType))
 			{
 				return;
 			}
+
 			if (DisplayPlant != null)
 			{
 				Object.Destroy(DisplayPlant.gameObject);
+				DisplayPlant = null;
 			}
-			if (DisplayZombie != null && CurrZType == zombieType)
-			{
-				return;
-			}
+
 			if (DisplayZombie != null)
 			{
 				Object.Destroy(DisplayZombie.gameObject);
+				DisplayZombie = null;
 			}
+
 			if (plantType != PlantType.Nope)
 			{
+				if (PlantManager.Instance == null)
+					return;
+
 				DisplayPlant = PlantManager.Instance.GetNewPlant(plantType);
+				if (DisplayPlant == null)
+				{
+					Debug.LogWarning("[AlmcPlantLoader] Could not create plant preview: " + plantType);
+					return;
+				}
+
 				DisplayPlant.transform.SetParent(base.transform.parent);
 				DisplayPlant.InitForAlmanac(new Vector2(-30.5f, -48f));
 			}
 			else
 			{
-				CurrZType = zombieType;
+				if (ZombieManager.Instance == null)
+					return;
+
 				DisplayZombie = ZombieManager.Instance.GetNewZombie(zombieType);
+				if (DisplayZombie == null)
+				{
+					Debug.LogWarning("[AlmcPlantLoader] Could not create zombie preview: " + zombieType);
+					return;
+				}
+
+				CurrZType = zombieType;
 				DisplayZombie.transform.SetParent(base.transform.parent);
 				DisplayZombie.InitForAlmanac(new Vector2(-30.5f, -48f));
 			}
+
 			string text = "非常长";
 			if (cd < 8f)
 			{
@@ -89,18 +113,25 @@ namespace StartScene
 				text = "长";
 			}
 			LoadBackground(0);
+			SpriteRenderer cardRenderer = GetComponent<SpriteRenderer>();
 			if (plantType != PlantType.Nope)
 			{
-				NameText.text = PlantManager.Instance.GetPlantName(plantType);
-				base.transform.GetComponent<SpriteRenderer>().sprite = PlantCard;
+				if (NameText != null)
+					NameText.text = PlantManager.Instance.GetPlantName(plantType);
+				if (cardRenderer != null)
+					cardRenderer.sprite = PlantCard;
 			}
 			else
 			{
-				NameText.text = ZombieManager.Instance.GetZombieName(zombieType);
-				base.transform.GetComponent<SpriteRenderer>().sprite = ZombieCard;
+				if (NameText != null)
+					NameText.text = ZombieManager.Instance.GetZombieName(zombieType);
+				if (cardRenderer != null)
+					cardRenderer.sprite = ZombieCard;
 			}
-			ValueText.text = "花费:<color=#D54130>" + sunNum + "</color>";
-			CdText.text = "恢复时间:<color=#D54130>" + text + "</color>";
+			if (ValueText != null)
+				ValueText.text = "花费:<color=#D54130>" + sunNum + "</color>";
+			if (CdText != null)
+				CdText.text = "恢复时间:<color=#D54130>" + text + "</color>";
 			switch (plantType)
 			{
 			case PlantType.SunFlower:
@@ -545,6 +576,9 @@ namespace StartScene
 
 		private void LoadBackground(int type)
 		{
+			if (MapImg == null)
+				return;
+
 			switch (type)
 			{
 			case 0:
