@@ -998,7 +998,7 @@ public class SeedBank : MonoBehaviour
         else if (type1 != ZombieType.Nope)
             card = GetZombieNc(type1);
 
-        if (card == null)
+        if (card == null || !card.IsUnLock)
             return;
 
         if (isNoCD)
