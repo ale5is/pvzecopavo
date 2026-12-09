@@ -403,12 +403,19 @@ namespace StartScene
 				}
 
 				UserSave save = PlayerSave;
-				if (save == null)
+				if (save == null ||
+					(int)Type < (int)GoodsType.CardSlot ||
+					(int)Type > (int)GoodsType.MeltTorch)
+				{
 					return;
+				}
 				if (save.SpItems == null)
 					save.SpItems = new System.Collections.Generic.List<SpItem>();
 				if (save.UnlockedPlants == null)
 					save.UnlockedPlants = new System.Collections.Generic.List<PlantType>();
+
+				// Persist the payment before plant-unlock helpers save the profile.
+				PlayerManager.Instance.Money -= Price;
 
 				switch (Type)
 				{
@@ -472,7 +479,6 @@ namespace StartScene
 						return;
 				}
 
-				PlayerManager.Instance.Money -= Price;
 				if (StatsManager.Instance != null)
 					StatsManager.Instance.AddStatsNum(StatsEnum.SpendMoney, Price);
 				InitGoods();
