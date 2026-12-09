@@ -165,14 +165,19 @@ public class CustomLevelPanel : MonoBehaviour
 	}
 
 	private void DeleteConfirm()
-	{
-		if (File.Exists(CurrLvSave.SavePath))
-		{
-			File.Delete(CurrLvSave.SavePath);
-		}
-		ClearOption();
-		LoadOption();
-	}
+    {
+        if (CurrLvSave == null ||
+            GameManager.Instance == null ||
+            !GameManager.Instance.DeleteCustomLevelFile(CurrLvSave))
+        {
+            Debug.LogWarning("[CustomLevelPanel] The custom level could not be deleted from the managed content folder.");
+            return;
+        }
+
+        CurrLvSave = null;
+        ClearOption();
+        LoadOption();
+    }
 
 	public void Map1Btn()
 	{
