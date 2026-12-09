@@ -1645,3 +1645,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Se añadió Coins.Clear() después de procesar la instantánea para garantizar que el siguiente nivel no herede referencias obsoletas. La corrección conserva la devolución individual al pool de cada moneda activa.
 
 - Verificación léxica posterior a las últimas reparaciones: delimitadores balanceados en 17 archivos C# implicados en perfiles, niveles/mapas personalizados, monedas, entrada, audio/efectos y UI. Esta comprobación no valida tipos, API de Unity, referencias serializadas ni compilación.
+
+- LvItemManager.SynVase ahora termina el recorrido tras procesar el OnlineId coincidente. La sincronización puede destruir y retirar el jarrón de AllVase; continuar recorriendo la lista mutada no tenía sentido y podía saltar entradas o procesar IDs duplicados.
