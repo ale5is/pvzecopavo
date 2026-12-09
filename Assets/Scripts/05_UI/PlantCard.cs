@@ -1240,7 +1240,10 @@ public class PlantCard : MonoBehaviour
 
     public void DestroyCardSlot()
     {
-        if (GameManager.Instance.isServer && IsDropType)
+        if (GameManager.Instance != null &&
+            GameManager.Instance.isServer &&
+            IsDropType &&
+            OnlineNetworkServer.Instance != null)
         {
             SynItem synItem = new SynItem();
             synItem.OnlineId = OnlineId;
