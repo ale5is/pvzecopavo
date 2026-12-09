@@ -1557,3 +1557,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - ChooseSave ahora destruye la instancia de opción de perfil si el prefab no tiene el componente esperado o si la inicialización falla, evitando objetos huérfanos fuera del registro de opciones.
 - AddUser normaliza nombres de directorio para compatibilidad con Windows: evita nombres reservados de dispositivos y limita la longitud del segmento sin alterar el nombre visible del jugador.
+
+## Tienda, configuración y máquina tragamonedas (2026-12-09)
+
+- StoreScence valida la lista de páginas antes de navegar, no accede a una página fuera de rango, restaura botones si una coroutine de espera se cancela y detiene el diálogo de Crazy Dave al cerrar la tienda. Los controles Store/StoreButton validan sus dependencias opcionales.
+- SetPanel protege las acciones de audio, resolución, estadísticas, chat rápido y toggles ante managers/controles ausentes. Se corrigió también que el botón de volver al menú se reactivara incondicionalmente después de ocultarlo para clientes multijugador.
+- La máquina tragamonedas solo estaba bloqueada para clientes: el host todavía podía cobrar y generar recompensas localmente sin enviar el resultado ni los objetos a los demás peers. Ahora queda deshabilitada en cualquier sesión online hasta que el giro, el pago, el resultado aleatorio y las recompensas sean una transacción autoritativa sincronizada.
+- SlotMachine.ClientSyn valida el paquete, el contador pendiente y el tipo de premio; además ahora entrega correctamente diamantes (antes rechazaba otherType == 2 y descontaba el contador de premio antes de salir).
+- No se ejecutaron pruebas de red ni gameplay; estas correcciones siguen pendientes de validación runtime.
