@@ -354,7 +354,7 @@ public class SkyManager : MonoBehaviour
         }
         set
         {
-            if (lvManager != null && lvManager.InGame && isThunder != value)
+            if (gameManager != null && lvManager != null && lvManager.InGame && isThunder != value)
             {
                 isThunder = value;
 
