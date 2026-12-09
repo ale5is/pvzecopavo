@@ -1451,3 +1451,8 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - ChooseCard y PlayClearChooseAnimation validan el resultado del pool antes de acceder al componente. ClearCardSlot destruye animaciones en orden inverso, porque DestroyThis las elimina de la lista mientras se recorre.
 - UIPlantCardAnimation ahora detiene sus coroutines antes de volver al pool, elimina su referencia de SeedBank y limpia los objetos asociados. Evita que una animación cancelada al reiniciar el nivel vuelva a modificar una carta destruida o reutilizada.
 - Los selectores de cartas toleran slots destruidos, y la carga de cartas guardadas utiliza los lookups validados de SeedBank.
+
+## Economía del jugador (2026-12-09)
+
+- PlayerManager.SunInfinite al desactivarse en un cliente utilizaba setters que ignoran escrituras locales, por lo que los cuatro fondos podían permanecer en 1.000.000 después de apagar el modo infinito. Ahora el cliente reinicia sus cuatro reservas internas y actualiza la interfaz del equipo local.
+- ClientUpdateSunNum valida el paquete y limita los valores ordinarios recibidos a 0–10.000; el valor 1.000.000 queda reservado exclusivamente como señal del modo infinito.
