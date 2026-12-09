@@ -1897,6 +1897,11 @@ public class GameManager : MonoBehaviour
                         MapType.FrontYard
                     },
 
+                customMapFiles = new List<string>
+                {
+                    string.Empty
+                },
+
                 LvName = "newlv"
             };
 
