@@ -80,6 +80,7 @@ public abstract class Allcoin : MonoBehaviour
 			base.transform.Translate(direction);
 		}
 		if (PlayerManager.Instance != null)
+			if (PlayerManager.Instance != null)
 			PlayerManager.Instance.Money += money;
 		Destroy();
 	}
