@@ -1383,6 +1383,12 @@ public class SeedBank : MonoBehaviour
             return;
         }
 
+        if (UIManager.Instance == null)
+        {
+            animation.DestroyThis();
+            return;
+        }
+
         animation.transform.SetParent(
             UIManager.Instance.transform
         );
