@@ -10,7 +10,8 @@ public class EditUser : MonoBehaviour
 
 	private void Start()
 	{
-		ConfirmDelete.SetActive(value: false);
+		if (ConfirmDelete != null)
+			ConfirmDelete.SetActive(false);
 	}
 
 	public void EditConfirm()
@@ -69,17 +70,41 @@ public class EditUser : MonoBehaviour
 
 	public void EditCancel()
 	{
-		ChooseSave.Instance.transform.localScale = Vector3.one;
-		ChooseSave.Instance.transform.gameObject.SetActive(value: true);
-		ChooseSave.Instance.LoadSavegroup();
-		base.gameObject.SetActive(value: false);
+		if (ChooseSave.Instance != null)
+		{
+			ChooseSave.Instance.transform.localScale = Vector3.one;
+			ChooseSave.Instance.gameObject.SetActive(true);
+			ChooseSave.Instance.LoadSavegroup();
+		}
+
+		base.gameObject.SetActive(false);
 	}
 
 	public void OpenDelete()
 	{
+		if (ChooseSave.Instance == null ||
+			ChooseSave.Instance.SelectedSaveOption == null ||
+			ChooseSave.Instance.SelectedSaveOption.userSave == null ||
+			UIManager.Instance == null ||
+			UIManager.Instance.ConfirmPanel == null)
+		{
+			Debug.LogWarning("[EditUser] Delete confirmation is unavailable.");
+			return;
+		}
+
 		UIManager.Instance.ConfirmPanel.InitEvent(() =>
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ButtonClick, base.transform.position, isAll: true);
+			if (AudioManager.Instance != null &&
+				GameManager.Instance != null &&
+				GameManager.Instance.AudioConf != null)
+			{
+				AudioManager.Instance.PlayEFAudio(
+					GameManager.Instance.AudioConf.ButtonClick,
+					base.transform.position,
+					isAll: true
+				);
+			}
+
 			DeleteConfirm();
 		}, "Seguro de eliminar？", ChooseSave.Instance.SelectedSaveOption.userSave.playerName, "No se puede revertir.");
 	}
@@ -133,7 +158,7 @@ public class EditUser : MonoBehaviour
 		EditCancel();
 
 		if (ConfirmDelete != null)
-			ConfirmDelete.SetActive(value: false);
+			ConfirmDelete.SetActive(false);
 	}
 
 	public void DeleteCancel()
