@@ -7,6 +7,11 @@ using UnityEngine.Events;
 
 public static class MyTool
 {
+    private static EventSystem pointerEventSystem;
+    private static PointerEventData pointerEventData;
+    private static readonly List<RaycastResult> PointerRaycastResults =
+        new List<RaycastResult>(16);
+
 	public static Vector2 Bezier(float t, Vector2 start, Vector2 mid, Vector2 end)
 	{
 		Vector2 a = Vector2.Lerp(start, mid, t);
@@ -223,15 +228,28 @@ public static class MyTool
 	{
 		EventSystem eventSystem = EventSystem.current;
 		if (eventSystem == null)
+		{
+			pointerEventSystem = null;
+			pointerEventData = null;
+			PointerRaycastResults.Clear();
 			return false;
+		}
+
+		if (pointerEventSystem != eventSystem || pointerEventData == null)
+		{
+			pointerEventSystem = eventSystem;
+			pointerEventData = new PointerEventData(eventSystem);
+		}
 
 		Vector2 position = InputCompat.mousePosition;
-		PointerEventData pointerEventData = new PointerEventData(eventSystem);
+		pointerEventData.Reset();
 		pointerEventData.pressPosition = position;
 		pointerEventData.position = position;
 
-		List<RaycastResult> list = new List<RaycastResult>();
-		eventSystem.RaycastAll(pointerEventData, list);
-		return list.Count > 0;
+		PointerRaycastResults.Clear();
+		eventSystem.RaycastAll(pointerEventData, PointerRaycastResults);
+		bool pointerOverUI = PointerRaycastResults.Count > 0;
+		PointerRaycastResults.Clear();
+		return pointerOverUI;
 	}
 }
