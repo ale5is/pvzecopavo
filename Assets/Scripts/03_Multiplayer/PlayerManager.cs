@@ -193,7 +193,31 @@ public class PlayerManager : MonoBehaviour
             else
             {
                 sunInfinite = false;
-                SunNum = MoonNum = SunNumTeam = MoonNumTeam = 10000f;
+                if (GameManager.Instance != null && GameManager.Instance.isClient)
+                {
+                    sunNum = moonNum = sunNumTeam = moonNumTeam = 10000f;
+
+                    bool showBlueTeam = LV.Instance != null &&
+                        LV.Instance.CurrLVType == LVType.PvP &&
+                        PvPSelector.Instance != null &&
+                        PvPSelector.Instance.LocalIsBlueTeam;
+
+                    if (SeedBank.Instance != null)
+                    {
+                        SeedBank.Instance.UpdateSunNum(
+                            (showBlueTeam ? sunNumTeam : sunNum).ToString()
+                        );
+                        SeedBank.Instance.UpdateMoonNum(
+                            (showBlueTeam ? moonNumTeam : moonNum).ToString()
+                        );
+                    }
+
+                    SunNumUpdateAction?.Invoke();
+                }
+                else
+                {
+                    SunNum = MoonNum = SunNumTeam = MoonNumTeam = 10000f;
+                }
             }
         }
     }
@@ -316,6 +340,7 @@ public class PlayerManager : MonoBehaviour
             return;
         }
 
+        int receivedValue = Mathf.Clamp(bag.sunNum, 0, 10000);
         if (SunInfinite)
             SunInfinite = false;
 
@@ -330,16 +355,16 @@ public class PlayerManager : MonoBehaviour
         bool useTeamPool = isPvP && bag.isBlTeam;
         if (bag.isSun)
         {
-            if (useTeamPool) sunNumTeam = bag.sunNum;
-            else sunNum = bag.sunNum;
+            if (useTeamPool) sunNumTeam = receivedValue;
+            else sunNum = receivedValue;
 
             if (SeedBank.Instance != null)
                 SeedBank.Instance.UpdateSunNum((useTeamPool ? sunNumTeam : sunNum).ToString());
         }
         else
         {
-            if (useTeamPool) moonNumTeam = bag.sunNum;
-            else moonNum = bag.sunNum;
+            if (useTeamPool) moonNumTeam = receivedValue;
+            else moonNum = receivedValue;
 
             if (SeedBank.Instance != null)
                 SeedBank.Instance.UpdateMoonNum((useTeamPool ? moonNumTeam : moonNum).ToString());
