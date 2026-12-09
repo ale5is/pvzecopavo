@@ -1433,3 +1433,7 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - SkyManager limita lluvia/nieve/granizo a escalas 0–10 y viento a 0–5. SnowScale=0 ya no genera un objetivo negativo para ParticleSystem, que podía impedir que ChangeSnow alcanzara su condición de salida.
 - Se corrigió un fallo funcional de iluminación: SnowScaleChange estaba ejecutando RainFade y no se llamaba desde SetSnowScale. Ahora usa SnowFade, se invoca al cambiar la nieve y conserva también el método sin parámetros para no romper posibles UnityEvents existentes. InitIntensity contempla nieve al restaurar la iluminación.
+
+- Los fades de nieve y el oscurecimiento de jarrones limitan alpha a 0–1 y toleran la destrucción del renderer durante una coroutine.
+- Lightning ahora comprueba que MapManager siga disponible después de la espera visual antes de consultar cuadrículas cercanas.
+- Fog ignora entradas de subniebla destruidas al devolverlas a su posición normal.
