@@ -408,6 +408,8 @@ public class CustomLevelPanel : MonoBehaviour
 			LvMapTypes = new List<MapType>();
 		if (LvCustomMaps == null)
 			LvCustomMaps = new List<CustomMapSave>();
+		while (LvCustomMaps.Count < LvMapTypes.Count)
+			LvCustomMaps.Add(null);
 
 		int slot = ClickedMap - 1;
 		// mapTypes is a compact runtime list; do not silently put slot 3 into
