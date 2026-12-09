@@ -149,17 +149,17 @@ public class AudioManager : MonoBehaviour
 
     public void SetVolume(float sound, float bgm)
     {
+        SoundVolume = Mathf.Clamp01(sound);
+        BgmVolume = Mathf.Clamp01(bgm);
+
         if (currWindAudio != null)
-            currWindAudio.volume = sound;
+            currWindAudio.volume = SoundVolume;
 
         if (currWeatherAudio != null)
-            currWeatherAudio.volume = sound;
+            currWeatherAudio.volume = SoundVolume;
 
         if (audioSource != null)
-            audioSource.volume = bgm;
-
-        BgmVolume = bgm;
-        SoundVolume = sound;
+            audioSource.volume = BgmVolume;
     }
 
     public void SetBgmSpeed(float speed)
@@ -220,7 +220,29 @@ public class AudioManager : MonoBehaviour
             return;
 
         if (WeatherCoroutine != null)
+        {
             StopCoroutine(WeatherCoroutine);
+            WeatherCoroutine = null;
+        }
+
+        // A cancelled cross-fade can leave its previous source playing.
+        // Keep only the currently selected source alive before starting
+        // another transition or stopping the weather layer.
+        if (WeatherMixCoroutine != null)
+        {
+            StopCoroutine(WeatherMixCoroutine);
+            WeatherMixCoroutine = null;
+        }
+
+        AudioSource secondaryWeatherAudio =
+            currWeatherAudio == weatherAudio ? weatherAudio2 : weatherAudio;
+        if (secondaryWeatherAudio != null &&
+            secondaryWeatherAudio != currWeatherAudio)
+        {
+            secondaryWeatherAudio.volume = 0f;
+            secondaryWeatherAudio.Stop();
+            secondaryWeatherAudio.enabled = false;
+        }
 
         if (isStart != currWeatherAudio.enabled)
         {
@@ -264,9 +286,6 @@ public class AudioManager : MonoBehaviour
             isStart &&
             newClip != currWeatherAudio.clip)
         {
-            if (WeatherMixCoroutine != null)
-                StopCoroutine(WeatherMixCoroutine);
-
             AudioSource nextAudio =
                 currWeatherAudio == weatherAudio
                     ? weatherAudio2
@@ -311,7 +330,28 @@ public class AudioManager : MonoBehaviour
             return;
 
         if (WindCoroutine != null)
+        {
             StopCoroutine(WindCoroutine);
+            WindCoroutine = null;
+        }
+
+        // Prevent an interrupted wind cross-fade from leaving the old
+        // source audible after the active layer has changed.
+        if (WindMixCoroutine != null)
+        {
+            StopCoroutine(WindMixCoroutine);
+            WindMixCoroutine = null;
+        }
+
+        AudioSource secondaryWindAudio =
+            currWindAudio == windAudio ? windAudio2 : windAudio;
+        if (secondaryWindAudio != null &&
+            secondaryWindAudio != currWindAudio)
+        {
+            secondaryWindAudio.volume = 0f;
+            secondaryWindAudio.Stop();
+            secondaryWindAudio.enabled = false;
+        }
 
         AudioClip audioClip =
             SkyManager.Instance.WindScale >= 3
@@ -361,9 +401,6 @@ public class AudioManager : MonoBehaviour
             isStart &&
             audioClip != currWindAudio.clip)
         {
-            if (WindMixCoroutine != null)
-                StopCoroutine(WindMixCoroutine);
-
             AudioSource nextAudio =
                 currWindAudio == windAudio
                     ? windAudio2
@@ -471,24 +508,46 @@ public class AudioManager : MonoBehaviour
             currSource.enabled = true;
             currSource.volume = 0f;
 
-            while (currSource.volume < SoundVolume)
+            while (currSource != null &&
+                currSource.volume < SoundVolume)
             {
                 yield return new WaitForSeconds(0.2f);
-
-                currSource.volume += 0.02f;
+                if (currSource != null)
+                    currSource.volume = Mathf.MoveTowards(
+                        currSource.volume,
+                        SoundVolume,
+                        0.02f
+                    );
             }
+
+            if (currSource != null)
+                currSource.volume = SoundVolume;
         }
         else
         {
-            while (currSource.volume > 0f)
+            while (currSource != null && currSource.volume > 0f)
             {
                 yield return new WaitForSeconds(0.2f);
-
-                currSource.volume -= 0.02f;
+                if (currSource != null)
+                    currSource.volume = Mathf.MoveTowards(
+                        currSource.volume,
+                        0f,
+                        0.02f
+                    );
             }
 
-            currSource.enabled = false;
+            if (currSource != null)
+            {
+                currSource.volume = 0f;
+                currSource.Stop();
+                currSource.enabled = false;
+            }
         }
+
+        if (currSource == currWindAudio)
+            WindCoroutine = null;
+        if (currSource == currWeatherAudio)
+            WeatherCoroutine = null;
     }
 
     public void RandomPlayEFAudio(
