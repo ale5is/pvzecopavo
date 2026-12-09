@@ -18,41 +18,85 @@ public class Portal : MonoBehaviour
 
 	public void InitThis(Grid grid, PortalController controller)
 	{
+		if (grid == null || controller == null)
+		{
+			Debug.LogWarning("[Portal] Cannot initialize without a grid and controller.");
+			return;
+		}
+
 		Controller = controller;
-		animator = base.transform.GetComponent<Animator>();
-		Sorting = base.transform.GetComponent<SortingGroup>();
-		collider2 = base.transform.GetComponent<Collider2D>();
+		animator = GetComponent<Animator>();
+		Sorting = GetComponent<SortingGroup>();
+		collider2 = GetComponent<Collider2D>();
 		CanTp = false;
-		collider2.enabled = false;
+		if (collider2 != null)
+			collider2.enabled = false;
+		else
+			Debug.LogWarning("[Portal] Missing Collider2D; portal will remain non-interactive.");
+
 		CurrGrid = grid;
-		Sorting.sortingOrder = CurrGrid.Point.y * 200 + 198;
-		base.transform.position = grid.Position + new Vector2(0.6f, 0.1f);
-		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Portal, base.transform.position);
+		if (Sorting != null)
+			Sorting.sortingOrder = CurrGrid.Point.y * 200 + 198;
+		transform.position = grid.Position + new Vector2(0.6f, 0.1f);
+
+		if (AudioManager.Instance != null &&
+			GameManager.Instance != null &&
+			GameManager.Instance.AudioConf != null &&
+			GameManager.Instance.AudioConf.Portal != null)
+		{
+			AudioManager.Instance.PlayEFAudio(
+				GameManager.Instance.AudioConf.Portal,
+				transform.position
+			);
+		}
 	}
 
 	public void ResetThis(Grid grid)
 	{
+		if (grid == null)
+			return;
+
 		CanTp = false;
-		collider2.enabled = false;
+		if (collider2 != null)
+			collider2.enabled = false;
 		CurrGrid = grid;
-		animator.Play("Anim3");
-		Sorting.sortingOrder = CurrGrid.Point.y * 200 + 192;
+		if (animator != null)
+			animator.Play("Anim3");
+		if (Sorting != null)
+			Sorting.sortingOrder = CurrGrid.Point.y * 200 + 192;
+		transform.position = CurrGrid.Position + new Vector2(0.6f, 0.1f);
 	}
 
 	public void OpenOver()
 	{
+		if (CurrGrid == null || collider2 == null)
+			return;
 		CanTp = true;
 		collider2.enabled = true;
-		animator.Play("Anim2");
+		if (animator != null)
+			animator.Play("Anim2");
 	}
 
 	public void CloseOver()
 	{
 		CanTp = false;
-		collider2.enabled = false;
-		base.transform.position = CurrGrid.Position + new Vector2(0.7f, 0.1f);
-		animator.Play("Anim1");
-		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Portal, base.transform.position);
+		if (collider2 != null)
+			collider2.enabled = false;
+		if (CurrGrid != null)
+			transform.position = CurrGrid.Position + new Vector2(0.7f, 0.1f);
+		if (animator != null)
+			animator.Play("Anim1");
+
+		if (AudioManager.Instance != null &&
+			GameManager.Instance != null &&
+			GameManager.Instance.AudioConf != null &&
+			GameManager.Instance.AudioConf.Portal != null)
+		{
+			AudioManager.Instance.PlayEFAudio(
+				GameManager.Instance.AudioConf.Portal,
+				transform.position
+			);
+		}
 	}
 
 	public Portal GetNextPortal()
@@ -62,24 +106,38 @@ public class Portal : MonoBehaviour
 
 	private void FixedUpdate()
 	{
-		if (!CanTp)
+		if (!CanTp || CurrGrid == null ||
+			Controller == null || ZombieManager.Instance == null)
 		{
 			return;
 		}
-		List<ZombieBase> zombiesByLine = ZombieManager.Instance.GetZombiesByLine(CurrGrid.Point.y, base.transform.position, 0.5f, needCapsule: false);
+
+		List<ZombieBase> zombiesByLine = ZombieManager.Instance.GetZombiesByLine(
+			CurrGrid.Point.y,
+			transform.position,
+			0.5f,
+			needCapsule: false
+		);
+		if (zombiesByLine == null)
+			return;
+
+		Portal nextPortal = Controller.GetNextPortal(this);
+		if (nextPortal == null || nextPortal.CurrGrid == null)
+			return;
+
 		for (int i = 0; i < zombiesByLine.Count; i++)
 		{
-			Portal nextPortal = Controller.GetNextPortal(this);
-			if (!zombiesByLine[i].dontChangeState)
+			ZombieBase zombie = zombiesByLine[i];
+			if (zombie == null || zombie.dontChangeState)
+				continue;
+
+			if (zombie.IsFacingLeft && zombie.transform.position.x > transform.position.x)
 			{
-				if (zombiesByLine[i].IsFacingLeft && zombiesByLine[i].transform.position.x > base.transform.position.x)
-				{
-					zombiesByLine[i].TeleportTo(new Vector2(nextPortal.transform.position.x - 0.2f, nextPortal.CurrGrid.Position.y));
-				}
-				else if (!zombiesByLine[i].IsFacingLeft && zombiesByLine[i].transform.position.x <= base.transform.position.x)
-				{
-					zombiesByLine[i].TeleportTo(new Vector2(nextPortal.transform.position.x + 0.2f, nextPortal.CurrGrid.Position.y));
-				}
+				zombie.TeleportTo(new Vector2(nextPortal.transform.position.x - 0.2f, nextPortal.CurrGrid.Position.y));
+			}
+			else if (!zombie.IsFacingLeft && zombie.transform.position.x <= transform.position.x)
+			{
+				zombie.TeleportTo(new Vector2(nextPortal.transform.position.x + 0.2f, nextPortal.CurrGrid.Position.y));
 			}
 		}
 	}
