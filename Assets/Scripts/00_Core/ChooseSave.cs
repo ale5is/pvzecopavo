@@ -240,32 +240,33 @@ public class ChooseSave : MonoBehaviour
                 continue;
             }
 
+            GameObject optionObject = null;
             try
             {
-
-                SaveOption component =
-                    Instantiate(SaveOption)
-                        .GetComponent<SaveOption>();
+                optionObject = Instantiate(SaveOption);
+                SaveOption component = optionObject != null
+                    ? optionObject.GetComponent<SaveOption>()
+                    : null;
 
                 if (component == null)
+                {
+                    if (optionObject != null)
+                        Destroy(optionObject);
+
+                    Debug.LogError("[ChooseSave] Save option prefab is missing its SaveOption component.");
                     continue;
+                }
 
-                component.GetSaveinfo(
-                    saveUser,
-                    directory
-                );
-
-                component.transform.SetParent(
-                    Content.transform,
-                    false
-                );
-
+                component.GetSaveinfo(saveUser, directory);
+                component.transform.SetParent(Content.transform, false);
                 component.gameObject.SetActive(true);
-
                 saveOptions.Add(component);
             }
             catch (System.Exception exception)
             {
+                if (optionObject != null)
+                    Destroy(optionObject);
+
                 Debug.LogWarning(
                     "[ChooseSave] Skipping unreadable profile '" +
                     directory.Name + "': " + exception.Message
