@@ -32,6 +32,21 @@ public class GobalLight : MonoBehaviour
 			gobalLight.intensity = 1f;
 	}
 
+	private float GetWeatherIntensity()
+	{
+		if (SkyManager.Instance == null)
+			return 0.5f;
+
+		if (SkyManager.Instance.RainScale > 0)
+			return 0.5f - SkyManager.Instance.RainScale * 0.02f;
+		if (SkyManager.Instance.SnowScale > 0)
+			return 0.5f - SkyManager.Instance.SnowScale * 0.02f;
+		if (SkyManager.Instance.HailScale > 0)
+			return 0.5f - SkyManager.Instance.HailScale * 0.02f;
+
+		return 0.5f;
+	}
+
 	private void ResetGobalLight()
 	{
 		if (gobalLight != null)
@@ -60,11 +75,11 @@ public class GobalLight : MonoBehaviour
 		}
 		else if (SkyManager.Instance.SnowScale > 0)
 		{
-			WeatherIntensity = 0.5f - (float)SkyManager.Instance.SnowScale * 0.02f;
+			WeatherIntensity = GetWeatherIntensity();
 		}
 		else if (SkyManager.Instance.HailScale > 0)
 		{
-			WeatherIntensity = 0.5f - (float)SkyManager.Instance.HailScale * 0.02f;
+			WeatherIntensity = GetWeatherIntensity();
 		}
 		if (SkyManager.Instance.IsThunder)
 		{
