@@ -110,6 +110,8 @@ public class AddUser : MonoBehaviour
 
             if (safeName.Length > 80)
                 safeName = safeName.Substring(0, 80).TrimEnd('.', ' ');
+            if (string.IsNullOrWhiteSpace(safeName))
+                safeName = "Player";
 
             path = Path.Combine(
                 GameManager.Instance.SavePath,
