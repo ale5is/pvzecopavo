@@ -1488,3 +1488,5 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - PushObj podía recibir una segunda llamada para la misma instancia desde OnDisable mientras la primera llamada todavía la estaba desactivando y reparentando. Como el objeto aún no figuraba en la lista del pool, ambas llamadas podían insertarlo y provocar que GetObj entregara dos veces la misma instancia.
 - Se agregó un conjunto de retornos pendientes por instancia. También se reconstruyen listas de pool nulas y se vuelve a crear el contenedor si ClearPool se ejecuta durante OnDisable.
+
+- SetRainScale, SetSnowScale, SetHailScale e IsThunder ahora comprueban las referencias de GameManager/LVManager antes de acceder a su estado durante la limpieza de escena.
