@@ -188,17 +188,11 @@ public class CustomMapPanel : MonoBehaviour
 
 	public void DeleteConfirm()
     {
-        if (CurrMapSave == null || string.IsNullOrEmpty(CurrMapSave.SavePath))
-            return;
-
-        try
+        if (CurrMapSave == null ||
+            GameManager.Instance == null ||
+            !GameManager.Instance.DeleteCustomMapFile(CurrMapSave))
         {
-            if (File.Exists(CurrMapSave.SavePath))
-                File.Delete(CurrMapSave.SavePath);
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogError("[CustomMapPanel] Failed to delete custom map: " + exception.Message);
+            Debug.LogWarning("[CustomMapPanel] The custom map could not be deleted from the managed content folder.");
             return;
         }
 
