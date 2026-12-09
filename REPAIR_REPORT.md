@@ -1439,3 +1439,6 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Fog ignora entradas de subniebla destruidas al devolverlas a su posición normal.
 
 - Grid.IsIce antes eliminaba plantas incompatibles cada vez que se asignaba false, incluso si la cuadrícula ya estaba descongelada. Ahora la eliminación solo ocurre en una transición real de hielo a no-hielo, evitando muertes colaterales al inicializar o actualizar una cuadrícula que nunca estuvo congelada.
+
+- Se validan los códigos de sincronización de BackYard, FrontYard y Roof antes de leer el tercer entero del paquete de MapCloud; se comprueban también prefab, pool y lista de nubes. BackSwamp limita el número de soles visibles y tolera referencias de renderer ausentes.
+- MapCloud limpia su referencia de mapa anterior al reutilizarse desde el pool, evitando que un paquete inválido herede una referencia válida de una instancia previa.
