@@ -75,6 +75,8 @@ namespace StartScene
 		{
 			if (crazyDave != null)
 				crazyDave.gameObject.SetActive(false);
+			if (PrevBtn != null) PrevBtn.enabled = true;
+			if (NextBtn != null) NextBtn.enabled = true;
 		}
 
 		public void OpenAndInitStore()
@@ -100,6 +102,8 @@ namespace StartScene
 
 			CurrPage = 0;
 			StopAllCoroutines();
+			if (PrevBtn != null) PrevBtn.enabled = true;
+			if (NextBtn != null) NextBtn.enabled = true;
 			if (CarAnimator != null)
 				CarAnimator.Play("CarStart", 0, 0f);
 			if (crazyDave != null)
