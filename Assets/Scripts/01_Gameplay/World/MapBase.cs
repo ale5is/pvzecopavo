@@ -635,35 +635,29 @@ public abstract class MapBase : MonoBehaviour
 
     public void DisplayGridSelector()
     {
+        if (gridSelectors == null)
+            gridSelectors = new List<GridSelector>();
+
+        gridSelectors.RemoveAll(selector => selector == null);
+
         if (gridSelectors.Count == 0)
         {
-            if (gridSelectorPrefab == null)
-            {
+            if (gridSelectorPrefab == null || GridList == null)
                 return;
-            }
 
             List<Grid> grids = GridList;
-
             for (int i = 0; i < grids.Count; i++)
             {
                 if (grids[i] == null)
-                {
                     continue;
-                }
 
-                GridSelector selector =
-                    Instantiate(gridSelectorPrefab);
+                GridSelector selector = Instantiate(gridSelectorPrefab);
+                if (selector == null)
+                    continue;
 
-                selector.transform.position =
-                    grids[i].Position;
-
-                selector.transform.SetParent(
-                    transform
-                );
-
-                selector.grid =
-                    grids[i];
-
+                selector.transform.position = grids[i].Position;
+                selector.transform.SetParent(transform, true);
+                selector.grid = grids[i];
                 gridSelectors.Add(selector);
             }
         }
@@ -671,9 +665,7 @@ public abstract class MapBase : MonoBehaviour
         for (int i = 0; i < gridSelectors.Count; i++)
         {
             if (gridSelectors[i] != null)
-            {
                 gridSelectors[i].gameObject.SetActive(true);
-            }
         }
     }
 
@@ -690,6 +682,9 @@ public abstract class MapBase : MonoBehaviour
 
     public List<GridSelector> GetGridSelector()
     {
+        if (gridSelectors == null)
+            gridSelectors = new List<GridSelector>();
+        gridSelectors.RemoveAll(selector => selector == null);
         return gridSelectors;
     }
 
