@@ -547,6 +547,9 @@ public class ZombieManager : MonoBehaviour
 		MapBase map = MapManager.Instance.GetCurrMap(mapPos);
 		if (map == null) return false;
 		int updateLine = map.GetRandomLine(0);
+		if (updateLine < 0)
+			return false;
+
 		ZombieBase summonZombie = GetSummonZombie(Type, mapPos, needSpawnLimit: true, ref updateLine);
 		if (summonZombie != null)
 		{
@@ -588,6 +591,9 @@ public class ZombieManager : MonoBehaviour
 		MapBase map = MapManager.Instance.GetCurrMap(mapPos);
 		if (map == null) return false;
 		int updateLine = map.GetRandomLine(spawnCode);
+		if (updateLine < 0)
+			return false;
+
 		int num = updateLine;
 		ZombieBase zombieBase = GetSummonZombie(Type, mapPos, needSpawnLimit: true, ref updateLine);
 		if (spawnCode == 1 && updateLine != num && zombieBase != null)
