@@ -15,6 +15,8 @@ public class Puddle : MonoBehaviour
 
 	private Coroutine HurtCoroutine;
 
+	private Coroutine DisplayCoroutine;
+
 	private List<Grid> GridList = new List<Grid>();
 
 	private bool isDisappearing;
@@ -56,7 +58,7 @@ public class Puddle : MonoBehaviour
 			GridList[i].isHavePuddle = true;
 
 		isDisappearing = false;
-		StartCoroutine(StartDisplay());
+		DisplayCoroutine = StartCoroutine(StartDisplay());
 	}
 
 	private IEnumerator StartDisplay()
@@ -65,13 +67,16 @@ public class Puddle : MonoBehaviour
 			yield break;
 
 		float a = 0f;
-		while (a < 1f)
+		while (a < 1f && !isDisappearing)
 		{
 			a += Time.deltaTime;
 			yield return null;
-			spriteRenderer.color = new Color(spriteRenderer.color.r, spriteRenderer.color.g, spriteRenderer.color.b, a);
+			if (spriteRenderer != null)
+				spriteRenderer.color = new Color(spriteRenderer.color.r, spriteRenderer.color.g, spriteRenderer.color.b, a);
 		}
-		HurtCoroutine = StartCoroutine(HurtPlant());
+		DisplayCoroutine = null;
+		if (!isDisappearing)
+			HurtCoroutine = StartCoroutine(HurtPlant());
 	}
 
 	private IEnumerator HurtPlant()
@@ -116,6 +121,11 @@ public class Puddle : MonoBehaviour
 			OnlineNetworkServer.Instance.SendSynBag(synItem);
 		}
 
+		if (DisplayCoroutine != null)
+		{
+			StopCoroutine(DisplayCoroutine);
+			DisplayCoroutine = null;
+		}
 		if (HurtCoroutine != null)
 		{
 			StopCoroutine(HurtCoroutine);
@@ -150,6 +160,11 @@ public class Puddle : MonoBehaviour
 	public void Destroy()
 	{
 		isDisappearing = true;
+		if (DisplayCoroutine != null)
+		{
+			StopCoroutine(DisplayCoroutine);
+			DisplayCoroutine = null;
+		}
 		if (HurtCoroutine != null)
 		{
 			StopCoroutine(HurtCoroutine);
