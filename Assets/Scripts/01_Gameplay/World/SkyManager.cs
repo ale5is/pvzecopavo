@@ -393,16 +393,10 @@ public class SkyManager : MonoBehaviour
         }
         private set
         {
-            if (windScale != value)
+            int clampedScale = Mathf.Clamp(value, 0, 5);
+            if (windScale != clampedScale)
             {
-                if (value > 5)
-                {
-                    windScale = 5;
-                }
-                else
-                {
-                    windScale = value;
-                }
+                windScale = clampedScale;
 
                 WindScaleReSet();
 
@@ -802,6 +796,8 @@ public class SkyManager : MonoBehaviour
         bool isDirect,
         bool synClient = false)
     {
+        scale = Mathf.Clamp(scale, 0, 10);
+
         if (scale == RainScale ||
             (!synClient &&
              gameManager.isClient) ||
@@ -1025,6 +1021,8 @@ public class SkyManager : MonoBehaviour
         bool isDirect,
         bool synClient = false)
     {
+        scale = Mathf.Clamp(scale, 0, 10);
+
         if (!synClient &&
             gameManager.isClient)
         {
@@ -1065,7 +1063,7 @@ public class SkyManager : MonoBehaviour
         {
             SnowEmissionModule.rateOverTime =
                 new ParticleSystem.MinMaxCurve(
-                    (scale - 1) * 30
+                    Mathf.Max(0, (scale - 1) * 30)
                 );
 
             for (int i = 0;
@@ -1088,7 +1086,7 @@ public class SkyManager : MonoBehaviour
             SnowChangeCoroutine =
                 StartCoroutine(
                     ChangeSnow(
-                        (snowScale - 1) * 30
+                        Mathf.Max(0, (snowScale - 1) * 30)
                     )
                 );
         }
@@ -1174,6 +1172,8 @@ public class SkyManager : MonoBehaviour
         bool isDirect,
         bool synClient = false)
     {
+        scale = Mathf.Clamp(scale, 0, 10);
+
         if (!synClient &&
             gameManager.isClient)
         {
