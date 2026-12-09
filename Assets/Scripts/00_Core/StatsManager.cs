@@ -16,6 +16,8 @@ public class StatsManager : MonoBehaviour
 
     private readonly List<Text> LoadedObj = new List<Text>();
 
+    private readonly List<GameObject> LoadedRows = new List<GameObject>();
+
     private readonly List<StatsEnum> StatsList = new List<StatsEnum>
     {
         StatsEnum.GameTime,
@@ -161,6 +163,33 @@ public class StatsManager : MonoBehaviour
         if (scrollRect != null)
             scrollRect.verticalNormalizedPosition = 0f;
 
+        bool rebuildRows = LoadedObj.Count != StatsList.Count ||
+            LoadedRows.Count != StatsList.Count;
+
+        if (!rebuildRows)
+        {
+            for (int i = 0; i < StatsList.Count; i++)
+            {
+                if (LoadedObj[i] == null || LoadedRows[i] == null)
+                {
+                    rebuildRows = true;
+                    break;
+                }
+            }
+        }
+
+        if (rebuildRows)
+        {
+            for (int i = 0; i < LoadedRows.Count; i++)
+            {
+                if (LoadedRows[i] != null)
+                    Destroy(LoadedRows[i]);
+            }
+
+            LoadedRows.Clear();
+            LoadedObj.Clear();
+        }
+
         if (LoadedObj.Count == 0)
         {
             for (int i = 0; i < StatsList.Count; i++)
@@ -219,6 +248,7 @@ public class StatsManager : MonoBehaviour
                 }
 
                 LoadedObj.Add(numText);
+                LoadedRows.Add(gameObject);
 
                 gameObject.transform.SetParent(
                     Content,
@@ -253,6 +283,9 @@ public class StatsManager : MonoBehaviour
         for (int j = 0; j < count; j++)
         {
             int index = (int)StatsList[j];
+
+            if (LoadedObj[j] == null)
+                continue;
 
             if (index < 0 ||
                 index >= StatsSave.OtherStats.Count)
