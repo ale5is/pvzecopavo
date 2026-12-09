@@ -325,8 +325,11 @@ public class Grid
 		}
 		set
 		{
+			bool wasIce = isIce;
 			isIce = value;
-			if (!isIce && CurrPlantBase != null && !CurrPlantBase.CanPlaceOnWater)
+			if (wasIce && !value &&
+				CurrPlantBase != null &&
+				!CurrPlantBase.CanPlaceOnWater)
 			{
 				if (CurrPlantBase.CarryPlant != null)
 				{
