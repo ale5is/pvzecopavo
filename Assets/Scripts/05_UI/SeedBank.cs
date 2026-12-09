@@ -161,18 +161,19 @@ public class SeedBank : MonoBehaviour
             if (currSelectedId >= 0 &&
                 currSelectedId < slotList.Count)
             {
-                if (slotList[currSelectedId] != null)
-                    slotList[currSelectedId].WantPlaceThis();
+                PlantCard selectedCard = slotList[currSelectedId];
+                if (selectedCard != null)
+                {
+                    selectedCard.WantPlaceThis();
 
-                if (Selector != null)
-                    Selector.transform.localPosition =
-                        slotList[currSelectedId]
-                            .transform.localPosition;
+                    if (Selector != null)
+                        Selector.transform.localPosition =
+                            selectedCard.transform.localPosition;
 
-                if (SelectorOff != null)
-                    SelectorOff.transform.localPosition =
-                        slotList[currSelectedId]
-                            .transform.localPosition;
+                    if (SelectorOff != null)
+                        SelectorOff.transform.localPosition =
+                            selectedCard.transform.localPosition;
+                }
             }
         }
     }
@@ -831,7 +832,8 @@ public class SeedBank : MonoBehaviour
             return;
 
         if (currSelectedId >= 0 &&
-            currSelectedId < slotList.Count)
+            currSelectedId < slotList.Count &&
+            slotList[currSelectedId] != null)
         {
             slotList[currSelectedId].WantPlaceThis();
         }
