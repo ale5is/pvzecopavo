@@ -92,21 +92,21 @@ namespace StartScene
 				if (ItemPages[i] != null)
 					ItemPages[i].localScale = Vector3.zero;
 			}
-			if (GameManager.Instance.LocalPlayerSave.StoreLvl > 1)
-			{
-				NextBtn.transform.localScale = new Vector3(1.05f, 1.05f, 1f);
-				PrevBtn.transform.localScale = new Vector3(1.05f, 1.05f, 1f);
-			}
-			else
-			{
-				NextBtn.transform.localScale = Vector3.zero;
-				PrevBtn.transform.localScale = Vector3.zero;
-			}
+			bool canChangePage = GameManager.Instance.LocalPlayerSave.StoreLvl > 1;
+			if (NextBtn != null)
+				NextBtn.transform.localScale = canChangePage ? new Vector3(1.05f, 1.05f, 1f) : Vector3.zero;
+			if (PrevBtn != null)
+				PrevBtn.transform.localScale = canChangePage ? new Vector3(1.05f, 1.05f, 1f) : Vector3.zero;
+
 			CurrPage = 0;
 			StopAllCoroutines();
-			CarAnimator.Play("CarStart", 0, 0f);
-			crazyDave.gameObject.SetActive(value: true);
-			crazyDave.StoreOpneInit();
+			if (CarAnimator != null)
+				CarAnimator.Play("CarStart", 0, 0f);
+			if (crazyDave != null)
+			{
+				crazyDave.gameObject.SetActive(true);
+				crazyDave.StoreOpneInit();
+			}
 			for (int j = 0; j < ItemPages.Count; j++)
 			{
 				if (ItemPages[j] == null)
@@ -117,9 +117,12 @@ namespace StartScene
 					componentsInChildren[k].InitGoods();
 				}
 			}
-			StartCoroutine(DaveSmallTalk());
-			CameraControl.Instance.SetPosition(new Vector2(base.transform.position.x, base.transform.position.y));
-			DaveBubble.transform.localScale = Vector3.zero;
+			if (crazyDave != null && DaveText != null)
+				StartCoroutine(DaveSmallTalk());
+			if (CameraControl.Instance != null)
+				CameraControl.Instance.SetPosition(new Vector2(transform.position.x, transform.position.y));
+			if (DaveBubble != null)
+				DaveBubble.localScale = Vector3.zero;
 			CloseBubbleCoroutine = null;
 		}
 
