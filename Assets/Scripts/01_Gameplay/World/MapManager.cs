@@ -131,12 +131,13 @@ public class MapManager : MonoBehaviour
 			}
 		}
 		iceroads.Clear();
-		for (int j = 0; j < puddles.Count; j++)
+		// Puddle.Destroy removes itself from the live registry, so iterate
+		// over a snapshot to ensure every puddle is actually destroyed.
+		List<Puddle> puddleSnapshot = new List<Puddle>(puddles);
+		for (int j = 0; j < puddleSnapshot.Count; j++)
 		{
-			if (puddles[j] != null)
-			{
-				puddles[j].Destroy();
-			}
+			if (puddleSnapshot[j] != null)
+				puddleSnapshot[j].Destroy();
 		}
 		puddles.Clear();
 		for (int k = 0; k < mapList.Count; k++)
