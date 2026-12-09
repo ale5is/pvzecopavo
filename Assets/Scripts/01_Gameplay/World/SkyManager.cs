@@ -842,6 +842,9 @@ public class SkyManager : MonoBehaviour
     {
         scale = Mathf.Clamp(scale, 0, 10);
 
+        if (gameManager == null || lvManager == null)
+            return;
+
         if (scale == RainScale ||
             (!synClient &&
              gameManager.isClient) ||
@@ -1070,8 +1073,8 @@ public class SkyManager : MonoBehaviour
     {
         scale = Mathf.Clamp(scale, 0, 10);
 
-        if (!synClient &&
-            gameManager.isClient)
+        if (gameManager == null ||
+            (!synClient && gameManager.isClient))
         {
             return;
         }
@@ -1227,8 +1230,8 @@ public class SkyManager : MonoBehaviour
     {
         scale = Mathf.Clamp(scale, 0, 10);
 
-        if (!synClient &&
-            gameManager.isClient)
+        if (gameManager == null ||
+            (!synClient && gameManager.isClient))
         {
             return;
         }
