@@ -263,6 +263,8 @@ public class CreatePanel : MonoBehaviour
 
 	public void CloseAll()
 	{
+		LastSelector = null;
+
 		if (MapManager.Instance != null && MapManager.Instance.mapList != null)
 		{
 			for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
