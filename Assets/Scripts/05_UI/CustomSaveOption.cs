@@ -16,6 +16,9 @@ public class CustomSaveOption : MonoBehaviour
 
 	public void CreateInit(CustomMapSave save)
 	{
+		if (save == null)
+			return;
+
 		mapType = MapType.Nope;
 		customMapSave = save;
 		customLvSave = null;
@@ -25,6 +28,9 @@ public class CustomSaveOption : MonoBehaviour
 
 	public void CreateInit(CustomLevelSave save)
 	{
+		if (save == null)
+			return;
+
 		mapType = MapType.Nope;
 		customLvSave = save;
 		customMapSave = null;
