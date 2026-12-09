@@ -1031,6 +1031,11 @@ public class SkyManager : MonoBehaviour
 
         SnowScale = scale;
 
+        if (gobalLight != null)
+        {
+            gobalLight.SnowScaleChange(!isDirect);
+        }
+
         if (RainScale > 0)
         {
             SetRainScale(
