@@ -36,6 +36,12 @@ public class CustomTile : MonoBehaviour
             return;
         }
 
+        if (type < TileType.Nope || type > TileType.Stone)
+        {
+            Debug.LogWarning("[CustomTile] Invalid saved tile type; using grass.");
+            type = TileType.Grass;
+        }
+
         if (tileRenderer == null)
             tileRenderer = GetComponent<SpriteRenderer>();
 
