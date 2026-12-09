@@ -1406,3 +1406,8 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - GetGridPointByMouse ahora exige que el puntero esté dentro de los límites de un mapa; GetGridByWorldPos continúa conservando su búsqueda de cuadrícula más cercana para los sistemas que la necesitan. Esto hace efectiva la cancelación de selección al soltar fuera del tablero.
 - MapManager reconstruye sus registros si una lista pública llega nula tras una transición y GetCurrMap/GetNearestMap devuelven null de forma segura sin mapa registrado.
+
+- MapBase.GetRandomLine ya no devuelve una fila prohibida tras agotar reintentos: devuelve -1 cuando todas las filas están excluidas. ZombieManager cancela la generación antes de instanciar el zombi si no existe una fila válida.
+- MapBase.SynMap valida el paquete, su vector de códigos y la lista/índice del cortacésped; SkySunCondition tolera una lista de estados especiales ausente.
+- GridSelector protege los callbacks del editor y componentes SpriteRenderer ausentes. MapBase reconstruye selectores destruidos en vez de mantener una lista no vacía de referencias muertas.
+- MapCloud valida mapa, índice de sprite, SpriteRenderer y SkyManager, y elimina instancias que no pueden inicializarse.
