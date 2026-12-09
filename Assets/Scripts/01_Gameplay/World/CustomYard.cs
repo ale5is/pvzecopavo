@@ -855,49 +855,50 @@ public class CustomYard : MapBase
 	{
 		switch (decorType)
 		{
-		case 0:
-		{
-			int num3 = HouseSprites.IndexOf(HouseREnder.sprite) + 1;
-			if (num3 < HouseSprites.Count)
+			case 0:
 			{
-				HouseREnder.sprite = HouseSprites[num3];
+				if (HouseREnder == null || HouseSprites == null || HouseSprites.Count == 0)
+					return -1;
+
+				int index = (HouseSprites.IndexOf(HouseREnder.sprite) + 1) % HouseSprites.Count;
+				HouseREnder.sprite = HouseSprites[index];
+				return index;
 			}
-			else
+
+			case 1:
 			{
-				HouseREnder.sprite = HouseSprites[0];
+				if (FenceREnder == null || FenceSprites == null || FenceSprites.Count == 0)
+					return -1;
+
+				int index = (FenceSprites.IndexOf(FenceREnder.sprite) + 1) % FenceSprites.Count;
+				FenceREnder.sprite = FenceSprites[index];
+
+				if (FenceShadowREnder != null)
+				{
+					FenceShadowREnder.sprite =
+						FenceShadowSprites != null && index < FenceShadowSprites.Count
+							? FenceShadowSprites[index]
+							: null;
+				}
+
+				return index;
 			}
-			return HouseSprites.IndexOf(HouseREnder.sprite);
+
+			case 2:
+			{
+				if (FenceBackREnder == null ||
+					FenceBackSprites == null ||
+					FenceBackSprites.Count == 0)
+				{
+					return -1;
+				}
+
+				int index = (FenceBackSprites.IndexOf(FenceBackREnder.sprite) + 1) % FenceBackSprites.Count;
+				FenceBackREnder.sprite = FenceBackSprites[index];
+				return index;
+			}
+
+			default:
+				return base.ChangeDecoration(decorType);
 		}
-		case 1:
-		{
-			int num2 = FenceSprites.IndexOf(FenceREnder.sprite) + 1;
-			if (num2 < FenceSprites.Count)
-			{
-				FenceREnder.sprite = FenceSprites[num2];
-				FenceShadowREnder.sprite = FenceShadowSprites[num2];
-			}
-			else
-			{
-				FenceREnder.sprite = FenceSprites[0];
-				FenceShadowREnder.sprite = FenceShadowSprites[0];
-			}
-			return FenceSprites.IndexOf(FenceREnder.sprite);
-		}
-		case 2:
-		{
-			int num = FenceBackSprites.IndexOf(FenceBackREnder.sprite) + 1;
-			if (num < FenceBackSprites.Count)
-			{
-				FenceBackREnder.sprite = FenceBackSprites[num];
-			}
-			else
-			{
-				FenceBackREnder.sprite = FenceBackSprites[0];
-			}
-			return FenceBackSprites.IndexOf(FenceBackREnder.sprite);
-		}
-		default:
-			return base.ChangeDecoration(decorType);
-		}
-	}
-}
+	}}
