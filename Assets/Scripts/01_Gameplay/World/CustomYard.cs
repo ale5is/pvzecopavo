@@ -809,12 +809,19 @@ public class CustomYard : MapBase
             tile.transform.localScale = new Vector3(tileWidth, tileHeight);
             tiles.Add(tile);
 
-            int tileIndex = GridList[i].Point.x + GridList[i].Point.y * save.HorizontalNum;
+            int tileIndex =
+                GridList[i].Point.x +
+                GridList[i].Point.y * horizontal;
             TileType tileType = TileType.Grass;
-            if (save.HorizontalNum > 0 && GridList[i].Point.x < save.HorizontalNum &&
-                GridList[i].Point.y < save.VerticalNum && tileIndex >= 0 &&
+            if (GridList[i].Point.x >= 0 &&
+                GridList[i].Point.x < horizontal &&
+                GridList[i].Point.y >= 0 &&
+                GridList[i].Point.y < vertical &&
+                tileIndex >= 0 &&
                 tileIndex < save.tileTypes.Count)
+            {
                 tileType = save.tileTypes[tileIndex];
+            }
 
             tile.SetType(tileType, GridList[i]);
         }
