@@ -1386,3 +1386,11 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - CustomLevelPanel ahora valida sus dependencias de UI/editor, crea opciones con comprobación de prefab, limpia referencias nulas y evita fallos al cambiar tema o abrir el selector de mapas.
 - CustomSaveOption valida datos y paneles antes de ejecutar acciones.
 - CustomYard calcula el índice de cada baldosa usando el ancho real con el que se creó la cuadrícula, no un valor antiguo/inválido almacenado dentro del archivo. Las dimensiones y listas incompletas siguen degradando las celdas ausentes a césped.
+
+## Editor de mapas personalizados y panel de creación (2026-12-09)
+
+- CreatePanel ahora valida los servicios y componentes antes de abrir páginas de mapa/entidad, cambiar decoraciones o ajustar el clima. Los toggles de creación comprueban los managers y las imágenes disponibles; el envío de comandos de red solo se realiza si existe el servidor.
+- Se añadió limpieza de selecciones de cuadrícula destruidas antes de modificar escaleras, lápidas, cráteres, plantas o limpiar selecciones, evitando referencias Unity obsoletas.
+- Los controles de clima y tiempo toleran sliders, sprites y managers ausentes. Los controles de decoración resuelven el mapa personalizado activo mediante una validación común.
+- CustomScence ahora tolera referencias ausentes a Plantern, Selector y paneles.
+- Verificación estática adicional: los 13 archivos C# revisados en esta tanda quedaron con delimitadores balanceados. No se ejecutó Unity ni se compiló el proyecto.
