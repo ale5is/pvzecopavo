@@ -1534,3 +1534,18 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Comprobación léxica de delimitadores en los archivos modificados de esta continuación: todos balanceados.
 - Revisión estática de los caminos de guardado, carga, migración y callbacks; no se ejecutaron Unity, Play Mode ni compilación. No se declara validación de runtime/build.
+
+## Mapas, editor por selección y almanaque (2026-12-09, continuación)
+
+- MapManager.ResetScence recorre una copia de la lista de charcos antes de limpiar el registro, para que la limpieza no dependa de cambios de pertenencia hechos por los callbacks de ciclo de vida.
+- GridSelector ahora cancela el rectángulo de selección si el botón/dedo se suelta sobre la interfaz; antes se conservaba LastSelector y el siguiente clic fuera de la UI podía completar una selección arrastrada antigua.
+- CreatePanel también limpia el origen de arrastre al cerrar o cambiar páginas del editor.
+- AlmanacScence valida el prefab y componente de cada slot, no indexa la ranura cero si no se pudo crear, comprueba las listas de páginas y limpia slots sobrantes al navegar.
+- AlmanacCardSlot tolera datos nulos, perfiles sin lista de plantas desbloqueadas y referencias UI ausentes; el clic no presupone que el cargador o el audio estén disponibles.
+- AlmcPlantLoader evita mantener previews destruidos, comprueba los managers y los objetos generados antes de inicializarlos y tolera campos visuales ausentes.
+- La interacción inicial del almanaque ya no presupone que AudioManager, AudioConf, AlmanacScence o CameraControl estén activos.
+
+### Verificación de esta tanda
+
+- Comprobación estática de los cambios de selección, generación de mapas y previews.
+- Sin Unity, Play Mode ni compilación; no se declara validación runtime/build.
