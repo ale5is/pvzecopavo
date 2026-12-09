@@ -1442,3 +1442,12 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Se validan los códigos de sincronización de BackYard, FrontYard y Roof antes de leer el tercer entero del paquete de MapCloud; se comprueban también prefab, pool y lista de nubes. BackSwamp limita el número de soles visibles y tolera referencias de renderer ausentes.
 - MapCloud limpia su referencia de mapa anterior al reutilizarse desde el pool, evitando que un paquete inválido herede una referencia válida de una instancia previa.
+
+## SeedBank y animaciones de selección (2026-12-09)
+
+- AddCard incrementaba ChoosedNum y bloqueaba la carta antes de comprobar que existiera un slot libre. Si no podía crear un slot, la cuenta quedaba desincronizada. Ahora el conteo y el bloqueo se aplican solo después de asignar una ranura, y las cartas bloqueadas se rechazan antes de ocuparla.
+- AddCards ya no envía una selección con CardId -1 cuando no pudo asignar una ranura. SendSelect comprueba las conexiones y la identidad local antes de enviar.
+- RainCardSpawner valida managers y la reserva de cartas después de cada espera; ya no dereferencia LV/LVManager/SkyManager destruidos mientras espera.
+- ChooseCard y PlayClearChooseAnimation validan el resultado del pool antes de acceder al componente. ClearCardSlot destruye animaciones en orden inverso, porque DestroyThis las elimina de la lista mientras se recorre.
+- UIPlantCardAnimation ahora detiene sus coroutines antes de volver al pool, elimina su referencia de SeedBank y limpia los objetos asociados. Evita que una animación cancelada al reiniciar el nivel vuelva a modificar una carta destruida o reutilizada.
+- Los selectores de cartas toleran slots destruidos, y la carga de cartas guardadas utiliza los lookups validados de SeedBank.
