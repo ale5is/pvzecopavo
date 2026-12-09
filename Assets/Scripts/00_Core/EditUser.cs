@@ -163,7 +163,8 @@ public class EditUser : MonoBehaviour
 
 	public void DeleteCancel()
 	{
-		base.gameObject.SetActive(value: true);
-		ConfirmDelete.SetActive(value: false);
+		base.gameObject.SetActive(true);
+		if (ConfirmDelete != null)
+			ConfirmDelete.SetActive(false);
 	}
 }
