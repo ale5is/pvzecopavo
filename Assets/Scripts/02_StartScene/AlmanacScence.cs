@@ -166,24 +166,37 @@ namespace StartScene
 
 		public void OpenZombiePage()
 		{
-			TitleBarREderer.sprite = Bar4;
-			TitleBarText1.color = new Color32(0, 196, 0, byte.MaxValue);
-			TitleBarText1.text = "大 图 鉴  -  僵 尸";
-			TitleBarText2.text = "大 图 鉴  -  僵 尸";
+			if (UIManager.Instance == null || UIManager.Instance.zombieChooser == null ||
+				CardPage == null || cardSlots.Count == 0)
+				return;
+
+			UIPlantCardNC[] cardInfos = UIManager.Instance.zombieChooser.GetCardInfos(0);
+			if (cardInfos == null || cardInfos.Length == 0)
+				return;
+
 			PageNum = 0;
-			UIPlantCardNC[] cardInfos = UIManager.Instance.zombieChooser.GetCardInfos(PageNum);
-			for (int i = 0; i < cardInfos.Length; i++)
+			for (int i = 0; i < cardSlots.Count; i++)
 			{
-				if (i < cardSlots.Count && cardSlots[i] != null)
-				{
+				if (cardSlots[i] == null)
+					continue;
+				if (i < cardInfos.Length)
 					cardSlots[i].UpdateInfo(cardInfos[i]);
-				}
+				else
+					cardSlots[i].ResetInfo();
 			}
-			MenuPage.transform.localScale = Vector3.zero;
-			ZombiePage.transform.localScale = Vector3.one;
-			CardPage.transform.localScale = Vector3.one;
-			BackMenuBtn.transform.localScale = new Vector3(1f, 1.5f, 1f);
-			cardSlots[0].LoadThis();
+
+			if (TitleBarREderer != null) TitleBarREderer.sprite = Bar4;
+			if (TitleBarText1 != null)
+			{
+				TitleBarText1.color = new Color32(0, 196, 0, byte.MaxValue);
+				TitleBarText1.text = "大 图 鉴  -  僵 尸";
+			}
+			if (TitleBarText2 != null) TitleBarText2.text = "大 图 鉴  -  僵 尸";
+			if (MenuPage != null) MenuPage.localScale = Vector3.zero;
+			if (ZombiePage != null) ZombiePage.localScale = Vector3.one;
+			CardPage.localScale = Vector3.one;
+			if (BackMenuBtn != null) BackMenuBtn.localScale = new Vector3(1f, 1.5f, 1f);
+			if (cardSlots[0] != null) cardSlots[0].LoadThis();
 		}
 
 		public void OpenMapPage()
