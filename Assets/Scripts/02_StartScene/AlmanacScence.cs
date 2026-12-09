@@ -48,6 +48,14 @@ namespace StartScene
 
 		public void InitAlmanac()
 		{
+			if (CardPage == null || GameManager.Instance == null ||
+				GameManager.Instance.GameConf == null ||
+				GameManager.Instance.GameConf.AlmanacCardSlot == null)
+			{
+				Debug.LogError("[AlmanacScence] Almanac card page or slot prefab is missing.");
+				return;
+			}
+
 			if (cardSlots.Count == 0)
 			{
 				CardPage.transform.localScale = Vector3.one;
@@ -55,13 +63,27 @@ namespace StartScene
 				{
 					for (int j = 0; j < 8; j++)
 					{
-						AlmanacCardSlot component = Object.Instantiate(GameManager.Instance.GameConf.AlmanacCardSlot).GetComponent<AlmanacCardSlot>();
-						component.transform.SetParent(CardPage);
-						component.transform.localPosition = new Vector3(1.2f * (float)j, -1.6f * (float)i);
+						GameObject slotObject = Object.Instantiate(
+							GameManager.Instance.GameConf.AlmanacCardSlot
+						);
+						AlmanacCardSlot component = slotObject != null
+							? slotObject.GetComponent<AlmanacCardSlot>()
+							: null;
+						if (component == null)
+						{
+							if (slotObject != null)
+								Object.Destroy(slotObject);
+							Debug.LogError("[AlmanacScence] Almanac slot prefab is missing AlmanacCardSlot.");
+							continue;
+						}
+
+						component.transform.SetParent(CardPage, false);
+						component.transform.localPosition = new Vector3(1.2f * j, -1.6f * i);
 						cardSlots.Add(component);
 					}
 				}
 			}
+
 			BackMenu();
 		}
 
@@ -86,47 +108,59 @@ namespace StartScene
 
 		public void OpenPlantPage()
 		{
-			TitleBarREderer.sprite = Bar3;
-			TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
-			TitleBarText1.text = "大 图 鉴  -  植 物";
-			TitleBarText2.text = "大 图 鉴  -  植 物";
+			if (UIManager.Instance == null || UIManager.Instance.seedChooser == null ||
+				CardPage == null || cardSlots.Count == 0)
+				return;
+
+			UIPlantCardNC[] cardInfos = UIManager.Instance.seedChooser.GetCardInfos(0);
+			if (cardInfos == null || cardInfos.Length == 0)
+				return;
+
 			PageNum = 0;
-			UIPlantCardNC[] cardInfos = UIManager.Instance.seedChooser.GetCardInfos(PageNum);
-			for (int i = 0; i < cardInfos.Length; i++)
+			for (int i = 0; i < cardSlots.Count; i++)
 			{
-				if (i < cardSlots.Count && cardSlots[i] != null)
-				{
+				if (cardSlots[i] == null)
+					continue;
+				if (i < cardInfos.Length)
 					cardSlots[i].UpdateInfo(cardInfos[i]);
-				}
+				else
+					cardSlots[i].ResetInfo();
 			}
-			MenuPage.transform.localScale = Vector3.zero;
-			PlantPage.transform.localScale = Vector3.one;
-			CardPage.transform.localScale = Vector3.one;
-			BackMenuBtn.transform.localScale = new Vector3(1f, 1.5f, 1f);
-			cardSlots[0].LoadThis();
+
+			if (TitleBarREderer != null) TitleBarREderer.sprite = Bar3;
+			if (TitleBarText1 != null)
+			{
+				TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
+				TitleBarText1.text = "大 图 鉴  -  植 物";
+			}
+			if (TitleBarText2 != null) TitleBarText2.text = "大 图 鉴  -  植 物";
+			if (MenuPage != null) MenuPage.localScale = Vector3.zero;
+			if (PlantPage != null) PlantPage.localScale = Vector3.one;
+			CardPage.localScale = Vector3.one;
+			if (BackMenuBtn != null) BackMenuBtn.localScale = new Vector3(1f, 1.5f, 1f);
+			if (cardSlots[0] != null) cardSlots[0].LoadThis();
 		}
 
 		public void NextPage()
 		{
-			PageNum++;
-			if (PageNum > UIManager.Instance.seedChooser.Pages.Count - 1)
-			{
-				PageNum = 0;
-			}
+			if (UIManager.Instance == null || UIManager.Instance.seedChooser == null ||
+				UIManager.Instance.seedChooser.Pages == null ||
+				UIManager.Instance.seedChooser.Pages.Count == 0)
+				return;
+
+			PageNum = (PageNum + 1) % UIManager.Instance.seedChooser.Pages.Count;
 			UIPlantCardNC[] cardInfos = UIManager.Instance.seedChooser.GetCardInfos(PageNum);
-			for (int i = 0; i < cardInfos.Length; i++)
+			if (cardInfos == null)
+				return;
+
+			for (int i = 0; i < cardSlots.Count; i++)
 			{
-				if (i < cardSlots.Count && cardSlots[i] != null)
-				{
+				if (cardSlots[i] == null)
+					continue;
+				if (i < cardInfos.Length)
 					cardSlots[i].UpdateInfo(cardInfos[i]);
-				}
-			}
-			if (cardInfos.Length < cardSlots.Count)
-			{
-				for (int j = cardInfos.Length; j < cardSlots.Count; j++)
-				{
-					cardSlots[j].ResetInfo();
-				}
+				else
+					cardSlots[i].ResetInfo();
 			}
 		}
 
