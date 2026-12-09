@@ -307,6 +307,9 @@ public class SeedBank : MonoBehaviour
 
     public void AllDropBox(bool enable)
     {
+        if (DropCards == null)
+            return;
+
         for (int i = 0; i < DropCards.Count; i++)
         {
             if (DropCards[i] != null &&
@@ -349,7 +352,7 @@ public class SeedBank : MonoBehaviour
 
     public void SynDropCard(SynItem syn)
     {
-        if (syn == null)
+        if (syn == null || DropCards == null)
             return;
 
         for (int i = 0; i < DropCards.Count; i++)
@@ -747,6 +750,8 @@ public class SeedBank : MonoBehaviour
     public void SaveSelectedCard()
     {
         LastSelectCard.Clear();
+        if (GameManager.Instance == null)
+            return;
 
         for (int i = 0; i < slotList.Count; i++)
         {
@@ -784,6 +789,9 @@ public class SeedBank : MonoBehaviour
 
     public void LoadLastCard()
     {
+        if (LV.Instance == null || LastSelectCard == null)
+            return;
+
         for (int i = 0; i < LastSelectCard.Count; i++)
         {
             CardType card = LastSelectCard[i];
@@ -1151,7 +1159,7 @@ public class SeedBank : MonoBehaviour
                 slotList[i].CancelPlace();
         }
 
-        for (int i = 0; i < DropCards.Count; i++)
+        for (int i = 0; DropCards != null && i < DropCards.Count; i++)
         {
             if (DropCards[i] != null)
                 DropCards[i].CancelPlace();
@@ -1258,8 +1266,10 @@ public class SeedBank : MonoBehaviour
 
     public PlantCard GetPreCard(PlantCard pC)
     {
-        int num = slotList.IndexOf(pC);
+        if (pC == null || slotList == null)
+            return null;
 
+        int num = slotList.IndexOf(pC);
         if (num <= 0)
             return null;
 
