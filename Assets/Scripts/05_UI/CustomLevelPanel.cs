@@ -566,7 +566,7 @@ public class CustomLevelPanel : MonoBehaviour
 		if (LvMapTypes.Contains(MapType.CustomYard) &&
 			GameManager.Instance != null)
 		{
-			availableCustomMaps = GameManager.Instance.LoadCustomMapFile();
+			availableCustomMaps = GameManager.Instance.LoadCustomMapFile(false);
 		}
 
 		for (int i = 0; i < LvMapTypes.Count; i++)
