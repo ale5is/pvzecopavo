@@ -1425,3 +1425,8 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Snow valida grid/renderers y dependencias de tiempo/red, detiene las coroutines cuando falta la configuración y limita el alpha para evitar valores fuera de rango.
 - Lightning valida grid, mapa, luces, partículas, managers y listas de objetivos durante el efecto, y desactiva su luz al terminar.
 - Fog valida sus prefabs/mapa/sprites, usa el número real de sprites en vez de asumir ocho, detiene coroutines de subniebla al reconstruirla y cancela movimientos opuestos antes de iniciar una nueva transición.
+
+- Vase valida componentes, renderer, grid y managers antes de iniciar interacción/rotura; las recompensas y efectos de rotura no dereferencian servicios ausentes, y los paquetes de sincronización se validan antes de leer sus códigos.
+- GraveStone comprueba partículas, SortingGroup, máscara y lista de sprites antes de crearse; ClientSynType rechaza índices inválidos.
+- Ladder valida mapa y componentes del prefab antes de parentar y configurar sorting.
+- Crater valida grid/renderer y comprueba que sigan vivos tras cada espera de la rutina de expiración.
