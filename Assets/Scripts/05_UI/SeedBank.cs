@@ -55,6 +55,8 @@ public class SeedBank : MonoBehaviour
     {
         get
         {
+            if (LV.Instance == null) return false;
+
             if (LV.Instance.CurrBankType == BankType.Normal ||
                 LV.Instance.CurrBankType == BankType.SlotMachine)
             {
@@ -75,6 +77,8 @@ public class SeedBank : MonoBehaviour
     {
         get
         {
+            if (LV.Instance == null) return false;
+
             if (LV.Instance.CurrBankType == BankType.Normal ||
                 LV.Instance.CurrBankType == BankType.SlotMachine)
             {
@@ -157,7 +161,8 @@ public class SeedBank : MonoBehaviour
             if (currSelectedId >= 0 &&
                 currSelectedId < slotList.Count)
             {
-                slotList[currSelectedId].WantPlaceThis();
+                if (slotList[currSelectedId] != null)
+                    slotList[currSelectedId].WantPlaceThis();
 
                 if (Selector != null)
                     Selector.transform.localPosition =
@@ -850,7 +855,7 @@ public class SeedBank : MonoBehaviour
     {
         for (int i = 0; i < slotList.Count; i++)
         {
-            if (slotList[i].CardId == cardID)
+            if (slotList[i] != null && slotList[i].CardId == cardID)
             {
                 slotList[i].currTimeForCd = 0f;
                 break;
@@ -864,15 +869,17 @@ public class SeedBank : MonoBehaviour
     {
         for (int i = 0; i < slotList.Count; i++)
         {
-            if (i == cardId - 1)
+            if (i == cardId - 1 && slotList[i] != null)
             {
-                UIPlantCardNC cardInfo =
-                    SeedChooser.Instance.GetCardInfo(
-                        plantId
-                    );
+                UIPlantCardNC cardInfo = SeedChooser.Instance != null
+                    ? SeedChooser.Instance.GetCardInfo(plantId)
+                    : null;
 
-                slotList[i].AddChoose(cardInfo);
-                slotList[i].currTimeForCd = 0f;
+                if (cardInfo != null)
+                {
+                    slotList[i].AddChoose(cardInfo);
+                    slotList[i].currTimeForCd = 0f;
+                }
             }
         }
     }
@@ -881,6 +888,9 @@ public class SeedBank : MonoBehaviour
         List<CardType> cardTypes,
         bool canAddSlot)
     {
+        if (cardTypes == null)
+            return;
+
         for (int i = 0; i < cardTypes.Count; i++)
         {
             AddCard(
@@ -941,7 +951,9 @@ public class SeedBank : MonoBehaviour
         ZombieType CardZombieType,
         int cardId)
     {
-        if (GameManager.Instance.isClient)
+        if (GameManager.Instance != null &&
+            GameManager.Instance.isClient &&
+            OnlineNetworkClient.Instance != null)
         {
             OnlineNetworkClient.Instance.SelectCard(
                 new SelectCard
@@ -955,7 +967,10 @@ public class SeedBank : MonoBehaviour
             );
         }
 
-        if (GameManager.Instance.isServer)
+        if (GameManager.Instance != null &&
+            GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null &&
+            GameManager.Instance.LocalPlayerSave != null)
         {
             OnlineNetworkServer.Instance.SelectCard(
                 new SelectCard
@@ -1002,7 +1017,8 @@ public class SeedBank : MonoBehaviour
 
         for (int i = 0; i < slotList.Count; i++)
         {
-            if (slotList[i].CardPlantType == PlantType.Nope &&
+            if (slotList[i] != null &&
+                slotList[i].CardPlantType == PlantType.Nope &&
                 slotList[i].CardZombieType == ZombieType.Nope)
             {
                 slotList[i].AddChoose(card);
@@ -1085,13 +1101,13 @@ public class SeedBank : MonoBehaviour
             }
         }
 
-        for (int i = 0; i < DropCards.Count; i++)
+        for (int i = DropCards.Count - 1; i >= 0; i--)
         {
             if (DropCards[i] != null)
                 DropCards[i].DestroyCardSlot();
         }
 
-        for (int i = 0; i < uICardAnims.Count; i++)
+        for (int i = uICardAnims.Count - 1; i >= 0; i--)
         {
             if (uICardAnims[i] != null)
                 uICardAnims[i].DestroyThis();
@@ -1191,17 +1207,22 @@ public class SeedBank : MonoBehaviour
                 target.transform.position
             );
 
-        UIPlantCardAnimation animation =
-            PoolManager.Instance
-                .GetObj(
-                    GameManager.Instance
-                        .GameConf
-                        .CardSlotAnimation
-                )
-                .GetComponent<UIPlantCardAnimation>();
+        if (GameManager.Instance.GameConf.CardSlotAnimation == null)
+            return true;
+
+        GameObject animationObject = PoolManager.Instance.GetObj(
+            GameManager.Instance.GameConf.CardSlotAnimation
+        );
+        UIPlantCardAnimation animation = animationObject != null
+            ? animationObject.GetComponent<UIPlantCardAnimation>()
+            : null;
 
         if (animation == null)
+        {
+            if (animationObject != null)
+                Object.Destroy(animationObject);
             return true;
+        }
 
         animation.transform.SetParent(
             UIManager.Instance.transform
