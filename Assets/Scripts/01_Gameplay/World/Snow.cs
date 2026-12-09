@@ -258,7 +258,7 @@ public class Snow : MonoBehaviour
 			{
 				a -= Time.deltaTime;
 				yield return null;
-				BigSnow.color = new Color(BigSnow.color.r, BigSnow.color.g, BigSnow.color.b, a);
+				BigSnow.color = new Color(BigSnow.color.r, BigSnow.color.g, BigSnow.color.b, Mathf.Clamp01(a));
 			}
 		}
 		BigSnowCoroutine = null;
@@ -286,7 +286,7 @@ public class Snow : MonoBehaviour
 			{
 				a -= Time.deltaTime;
 				yield return null;
-				LowSnow.color = new Color(LowSnow.color.r, LowSnow.color.g, LowSnow.color.b, a);
+				LowSnow.color = new Color(LowSnow.color.r, LowSnow.color.g, LowSnow.color.b, Mathf.Clamp01(a));
 			}
 		}
 		LowSnowCoroutine = null;
