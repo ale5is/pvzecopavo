@@ -1505,6 +1505,9 @@ public class GameManager : MonoBehaviour
             return list;
         }
 
+        HashSet<string> loadedCanonicalPaths =
+            new HashSet<string>();
+
         foreach (string file in files)
         {
             if (!File.Exists(file))
@@ -1522,8 +1525,8 @@ public class GameManager : MonoBehaviour
                 )
                 : file;
 
-            // Prefer the canonical file when both formats exist.
-            if (isLegacyFile && File.Exists(canonicalPath))
+            // Prefer a valid canonical file; a corrupt canonical file must not hide a valid legacy copy.
+            if (isLegacyFile && loadedCanonicalPaths.Contains(canonicalPath))
                 continue;
 
             try
@@ -1536,6 +1539,9 @@ public class GameManager : MonoBehaviour
                         map.tileTypes = new List<TileType>();
 
                     map.SavePath = canonicalPath;
+                    if (!isLegacyFile)
+                        loadedCanonicalPaths.Add(canonicalPath);
+
                     if (isLegacyFile)
                     {
                         SaveCustomMapFile(map);
@@ -1685,6 +1691,9 @@ public class GameManager : MonoBehaviour
                         level.mapTypes = new List<MapType>();
 
                     level.SavePath = canonicalPath;
+                    if (!isLegacyFile)
+                        loadedCanonicalPaths.Add(canonicalPath);
+
                     if (isLegacyFile)
                     {
                         SaveCustomLevelFile(level);
