@@ -332,11 +332,16 @@ public class SkyManager : MonoBehaviour
         {
             rainScale = value;
 
-            timetable.UpdateWeather();
+            if (timetable != null)
+                timetable.UpdateWeather();
 
-            for (int i = 0; i < mapManager.mapList.Count; i++)
+            if (mapManager != null && mapManager.mapList != null)
             {
-                mapManager.mapList[i].BaseTimeChange(Time);
+                for (int i = 0; i < mapManager.mapList.Count; i++)
+                {
+                    if (mapManager.mapList[i] != null)
+                        mapManager.mapList[i].BaseTimeChange(Time);
+                }
             }
         }
     }
@@ -349,15 +354,17 @@ public class SkyManager : MonoBehaviour
         }
         set
         {
-            if (lvManager.InGame && isThunder != value)
+            if (lvManager != null && lvManager.InGame && isThunder != value)
             {
                 isThunder = value;
 
                 canLightning = true;
 
-                gobalLight.ThunderChange();
+                if (gobalLight != null)
+                    gobalLight.ThunderChange();
 
-                timetable.UpdateWeather();
+                if (timetable != null)
+                    timetable.UpdateWeather();
 
                 if (gameManager != null && gameManager.isServer && socketServer != null)
                 {
@@ -391,11 +398,16 @@ public class SkyManager : MonoBehaviour
         {
             snowScale = value;
 
-            timetable.UpdateWeather();
+            if (timetable != null)
+                timetable.UpdateWeather();
 
-            for (int i = 0; i < mapManager.mapList.Count; i++)
+            if (mapManager != null && mapManager.mapList != null)
             {
-                mapManager.mapList[i].BaseTimeChange(Time);
+                for (int i = 0; i < mapManager.mapList.Count; i++)
+                {
+                    if (mapManager.mapList[i] != null)
+                        mapManager.mapList[i].BaseTimeChange(Time);
+                }
             }
         }
     }
@@ -466,11 +478,16 @@ public class SkyManager : MonoBehaviour
         {
             hailScale = value;
 
-            timetable.UpdateWeather();
+            if (timetable != null)
+                timetable.UpdateWeather();
 
-            for (int i = 0; i < mapManager.mapList.Count; i++)
+            if (mapManager != null && mapManager.mapList != null)
             {
-                mapManager.mapList[i].BaseTimeChange(Time);
+                for (int i = 0; i < mapManager.mapList.Count; i++)
+                {
+                    if (mapManager.mapList[i] != null)
+                        mapManager.mapList[i].BaseTimeChange(Time);
+                }
             }
         }
     }
