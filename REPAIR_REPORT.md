@@ -1492,3 +1492,5 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - SetRainScale, SetSnowScale, SetHailScale e IsThunder ahora comprueban las referencias de GameManager/LVManager antes de acceder a su estado durante la limpieza de escena.
 
 - Se repitió la verificación de delimitadores tras las correcciones del pool y clima: otros 30 archivos C# quedaron balanceados, sin errores léxicos detectados en esta pasada.
+
+- LVManager.ClientShowBigWave ignora anuncios nulos antes de consultar WaveType, evitando una excepción ante un paquete incompleto.
