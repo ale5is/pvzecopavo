@@ -1631,3 +1631,7 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Tanto CustomLevelPanel como CustomMapPanel limpian mapas de previsualización anteriores antes de crear el mapa único que el editor espera en mapList[0].
 
 - Los paneles de mapas y niveles ahora se ocultan solo después de que el mapa del editor se haya creado e inicializado correctamente. Si falla la creación, el usuario conserva el panel desde el que puede reintentar o cancelar.
+
+### Límite funcional pendiente detectado
+
+- El inventario de referencias a CustomLevelSave muestra el flujo de lista/edición/serialización en GameManager, CustomLevelPanel y CustomSaveOption, pero no una ruta de ejecución desde LV/LevelSelector/LVManager. Por tanto, esta reparación preserva los ajustes y mapas elegidos en el editor, pero no afirma que los niveles personalizados ya puedan iniciarse como partidas. Integrar su ejecución requiere definir cómo se traducen tipo de nivel, oleadas, recursos, clima y mapas personalizados al modelo runtime LV; no se inventó un formato de oleadas ni se alteró el cargador de niveles estándar.
