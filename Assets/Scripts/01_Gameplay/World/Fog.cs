@@ -302,7 +302,8 @@ public class Fog : MonoBehaviour
 			{
 				foreach (KeyValuePair<Vector2Int, SubFrog> pair in pairs)
 				{
-					pair.Value.AllDisplay();
+					if (pair.Value != null)
+						pair.Value.AllDisplay();
 				}
 				yield break;
 			}
