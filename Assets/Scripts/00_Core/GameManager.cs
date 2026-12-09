@@ -526,6 +526,9 @@ public class GameManager : MonoBehaviour
 
     private void LoadStatsAndAchievements()
     {
+        // A profile switch must never inherit the previous player's statistics.
+        StatsAcvSave = new StatsAndAcvSave();
+
         if (string.IsNullOrEmpty(lastSavePath))
         {
             StatsAcvSave =
