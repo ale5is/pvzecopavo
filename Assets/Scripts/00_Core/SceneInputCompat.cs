@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Reemplaza OnMouseEnter/Exit/Over/Down/Up del Input Manager antiguo para objetos de escena
@@ -11,6 +12,25 @@ public sealed class SceneInputCompat : MonoBehaviour
     private GameObject hoveredObject;
     private GameObject pressedObject;
     private Camera cachedCamera;
+
+    private void Awake()
+    {
+        SceneManager.sceneLoaded += HandleSceneLoaded;
+    }
+
+    private void OnDestroy()
+    {
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+        if (instance == this)
+            instance = null;
+    }
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        cachedCamera = null;
+        hoveredObject = null;
+        pressedObject = null;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Create()
@@ -82,17 +102,13 @@ public sealed class SceneInputCompat : MonoBehaviour
 
     private Camera GetCamera()
     {
-        // Scene changes can replace the main camera while the previous camera
-        // remains enabled. Prefer the current MainCamera tag before using cache.
-        Camera mainCamera = Camera.main;
-        if (mainCamera != null)
-            cachedCamera = mainCamera;
-
         if (cachedCamera != null && cachedCamera.isActiveAndEnabled)
             return cachedCamera;
 
-        cachedCamera = null;
-        return null;
+        // Handle scene changes through sceneLoaded instead of searching for
+        // Camera.main on every frame.
+        cachedCamera = Camera.main;
+        return cachedCamera;
     }
 
     private GameObject RaycastObject(Camera camera, Vector3 screenPosition)
