@@ -115,30 +115,46 @@ public class SkyManager : MonoBehaviour
 
             if (!gameManager.isClient)
             {
-                if (lv.LoadWeathers.Count > 0 &&
-                    lv.LoadWeathers[0].appearTime != 0 &&
-                    lv.LoadWeathers[0].appearTime == lvManager.PassTime)
+                if (lv.LoadWeathers != null)
                 {
-                    PlayWeather(lv.LoadWeathers[0]);
-                    MyTool.MoveFirstToLast(lv.LoadWeathers);
-                    timetable.UpdateWeatherReport();
+                    while (lv.LoadWeathers.Count > 0 &&
+                        lv.LoadWeathers[0] == null)
+                    {
+                        lv.LoadWeathers.RemoveAt(0);
+                    }
+
+                    if (lv.LoadWeathers.Count > 0 &&
+                        lv.LoadWeathers[0].appearTime != 0 &&
+                        lv.LoadWeathers[0].appearTime == lvManager.PassTime)
+                    {
+                        PlayWeather(lv.LoadWeathers[0]);
+                        MyTool.MoveFirstToLast(lv.LoadWeathers);
+                        if (timetable != null)
+                            timetable.UpdateWeatherReport();
+                    }
                 }
 
                 if (DayLightCycle &&
+                    lv.TimeAction != null &&
                     lv.TimeAction.ContainsKey(Time))
                 {
-                    lv.TimeAction[Time]();
+                    lv.TimeAction[Time]?.Invoke();
                 }
             }
 
             clickedSunNum = 0;
 
-            for (int i = 0; i < mapManager.mapList.Count; i++)
+            if (mapManager != null && mapManager.mapList != null)
             {
-                mapManager.mapList[i].BaseTimeChange(time);
+                for (int i = 0; i < mapManager.mapList.Count; i++)
+                {
+                    if (mapManager.mapList[i] != null)
+                        mapManager.mapList[i].BaseTimeChange(time);
+                }
             }
 
-            gobalLight.TimeChange();
+            if (gobalLight != null)
+                gobalLight.TimeChange();
 
             UpdateWind();
 
