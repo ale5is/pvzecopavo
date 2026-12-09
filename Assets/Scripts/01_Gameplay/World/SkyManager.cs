@@ -585,19 +585,23 @@ public class SkyManager : MonoBehaviour
         bool isRight,
         bool synClient = false)
     {
+        if (gameManager == null)
+            return;
+
         if (synClient || !gameManager.isClient)
         {
             windTowardRight = isRight;
 
-            for (int i = 0;
-                i < mapManager.mapList.Count;
-                i++)
+            if (mapManager != null && mapManager.mapList != null)
             {
-                mapManager.mapList[i]
-                    .WindDirectionReset();
+                for (int i = 0; i < mapManager.mapList.Count; i++)
+                {
+                    if (mapManager.mapList[i] != null)
+                        mapManager.mapList[i].WindDirectionReset();
+                }
             }
 
-            if (gameManager.isServer)
+            if (gameManager.isServer && socketServer != null)
             {
                 WeatherChange weatherChange =
                     new WeatherChange();
@@ -1362,6 +1366,9 @@ public class SkyManager : MonoBehaviour
         int time,
         bool synClient = false)
     {
+        if (gameManager == null || mapManager == null)
+            return;
+
         if (!gameManager.isClient ||
             synClient)
         {
@@ -1384,23 +1391,25 @@ public class SkyManager : MonoBehaviour
 
             Time = num;
 
-            for (int i = 0;
-                i < mapManager.mapList.Count;
-                i++)
+            if (mapManager.mapList != null)
             {
-                mapManager.mapList[i]
-                    .TimeInitMap(Time);
+                for (int i = 0; i < mapManager.mapList.Count; i++)
+                {
+                    if (mapManager.mapList[i] == null)
+                        continue;
 
-                mapManager.mapList[i]
-                    .BaseTimeChange(Time);
+                    mapManager.mapList[i].TimeInitMap(Time);
+                    mapManager.mapList[i].BaseTimeChange(Time);
+                }
             }
 
-            gobalLight.InitIntensity();
+            if (gobalLight != null)
+                gobalLight.InitIntensity();
 
             DayLightCycle =
                 dayLightCycle;
 
-            if (gameManager.isServer)
+            if (gameManager.isServer && socketServer != null)
             {
                 TimeCmd timeCmd =
                     new TimeCmd();
@@ -1504,6 +1513,9 @@ public class SkyManager : MonoBehaviour
     public void PlayWeather(
         FutureWeather weather)
     {
+        if (weather == null || gameManager == null)
+            return;
+
         if (!gameManager.isClient)
         {
             bool isDirect =
