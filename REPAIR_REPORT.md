@@ -1598,3 +1598,8 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - CreateNewCustomMap y CreateNewCustomLv ahora capturan fallos al crear las carpetas administradas; un disco sin permisos o una ruta inaccesible ya no propaga una excepción desde el botón de creación al flujo de UI.
 - MyTool.IsPointerOverGameObject reutiliza PointerEventData y el buffer de RaycastResult en vez de crear ambos en cada llamada. Reduce asignaciones repetidas durante el uso de la entrada táctil/mouse, especialmente en interacciones frecuentes de escena.
 - SceneInputCompat invalida la cámara cacheada mediante SceneManager.sceneLoaded, evitando buscar Camera.main cada frame y evitando mantener una cámara anterior después de una transición de escena.
+
+## Transiciones visuales y callbacks de UI (2026-12-09)
+
+- FadeEffPanel ahora mantiene una única transición activa. Un FadeIn/FadeOut/FadeOutIn nuevo cancela el anterior antes de iniciar; así se evita que varias rutinas compitan por el alpha o ejecuten callbacks de una transición que ya fue reemplazada.
+- Al deshabilitar o destruir el panel se detiene y limpia la rutina activa, y el singleton se libera al destruirse.
