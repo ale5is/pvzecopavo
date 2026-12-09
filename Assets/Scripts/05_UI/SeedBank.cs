@@ -903,22 +903,12 @@ public class SeedBank : MonoBehaviour
                 canAddSlot
             );
 
-            UIPlantCardNC card =
-                GetPlantNc(cardTypes[i].plantType);
-
-            if (card == null)
-                card =
-                    GetZombieNc(
-                        cardTypes[i].zombieType
-                    );
-
-            if (card != null)
-                card.IsChoosed = true;
-
             int localCardId = GetSelectedCardId(
                 cardTypes[i].plantType,
                 cardTypes[i].zombieType
             );
+            if (localCardId < 0)
+                continue;
 
             SendSelect(
                 cardTypes[i].plantType,
@@ -1011,9 +1001,6 @@ public class SeedBank : MonoBehaviour
         if (card == null)
             return;
 
-        ChoosedNum++;
-        card.IsChoosed = true;
-
         if (isNoCD)
             CurrCd = 0f;
 
@@ -1026,6 +1013,8 @@ public class SeedBank : MonoBehaviour
                 slotList[i].AddChoose(card);
                 slotList[i].CDTo(CurrCd);
                 slotList[i].CanUnChoose = CanUnChoose;
+                card.IsChoosed = true;
+                ChoosedNum++;
                 return;
             }
         }
@@ -1082,6 +1071,8 @@ public class SeedBank : MonoBehaviour
             component.AddChoose(card);
             component.CDTo(CurrCd);
             component.CanUnChoose = CanUnChoose;
+            card.IsChoosed = true;
+            ChoosedNum++;
         }
     }
 
