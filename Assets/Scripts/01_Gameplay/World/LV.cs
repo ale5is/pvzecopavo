@@ -153,7 +153,7 @@ public class LV : MonoBehaviour
 		CurrSeedBankType = lv.CurrSeedBankType;
 		GeneralCardPool = lv.GeneralCardPool ?? new List<CardType>();
 		FixedCard = lv.FixedCard ?? new List<CardType>();
-		BigWaveNum = lv.BigWaveNum ?? new List<ZombieType>();
+		BigWaveNum = lv.BigWaveNum ?? new List<int>();
 		Weights = lv.Weights ?? new List<List<int>>();
 		ZombieTypes = lv.ZombieTypes ?? new List<List<ZombieType>>();
 		GraveZombie = lv.GraveZombie ?? new List<ZombieType>();
