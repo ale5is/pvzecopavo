@@ -38,7 +38,7 @@ public class GobalLight : MonoBehaviour
 			return 0.5f;
 
 		if (SkyManager.Instance.RainScale > 0)
-			return 0.5f - SkyManager.Instance.RainScale * 0.02f;
+			return 0.5f - SkyManager.Instance.RainScale * 0.05f;
 		if (SkyManager.Instance.SnowScale > 0)
 			return 0.5f - SkyManager.Instance.SnowScale * 0.02f;
 		if (SkyManager.Instance.HailScale > 0)
@@ -68,19 +68,7 @@ public class GobalLight : MonoBehaviour
 		{
 			TimeIntensity = 0f;
 		}
-		WeatherIntensity = 0.5f;
-		if (SkyManager.Instance.RainScale > 0)
-		{
-			WeatherIntensity = 0.5f - (float)SkyManager.Instance.RainScale * 0.05f;
-		}
-		else if (SkyManager.Instance.SnowScale > 0)
-		{
-			WeatherIntensity = GetWeatherIntensity();
-		}
-		else if (SkyManager.Instance.HailScale > 0)
-		{
-			WeatherIntensity = GetWeatherIntensity();
-		}
+		WeatherIntensity = GetWeatherIntensity();
 		if (SkyManager.Instance.IsThunder)
 		{
 			ThunderIntensity = 0f;
@@ -109,14 +97,14 @@ public class GobalLight : MonoBehaviour
 				RainCoroutine = StartCoroutine(RainFade());
 				return;
 			}
-			WeatherIntensity = 0.5f - (float)SkyManager.Instance.RainScale * 0.05f;
+			WeatherIntensity = GetWeatherIntensity();
 			ResetGobalLight();
 		}
 	}
 
 	private IEnumerator RainFade()
 	{
-		float goal = 0.5f - (float)SkyManager.Instance.RainScale * 0.05f;
+		float goal = GetWeatherIntensity();
 		float x = (goal - WeatherIntensity) / 300f;
 		for (int i = 0; i < 300; i++)
 		{
@@ -151,14 +139,14 @@ public class GobalLight : MonoBehaviour
 		}
 		else
 		{
-			WeatherIntensity = 0.5f - (float)SkyManager.Instance.SnowScale * 0.02f;
+			WeatherIntensity = GetWeatherIntensity();
 			ResetGobalLight();
 		}
 	}
 
 	private IEnumerator SnowFade()
 	{
-		float goal = 0.5f - (float)SkyManager.Instance.SnowScale * 0.02f;
+		float goal = GetWeatherIntensity();
 		float x = (goal - WeatherIntensity) / 300f;
 		for (int i = 0; i < 300; i++)
 		{
@@ -183,14 +171,14 @@ public class GobalLight : MonoBehaviour
 				RainCoroutine = StartCoroutine(HailFade());
 				return;
 			}
-			WeatherIntensity = 0.5f - (float)SkyManager.Instance.HailScale * 0.02f;
+			WeatherIntensity = GetWeatherIntensity();
 			ResetGobalLight();
 		}
 	}
 
 	private IEnumerator HailFade()
 	{
-		float goal = 0.5f - (float)SkyManager.Instance.HailScale * 0.02f;
+		float goal = GetWeatherIntensity();
 		float x = (goal - WeatherIntensity) / 300f;
 		for (int i = 0; i < 300; i++)
 		{
