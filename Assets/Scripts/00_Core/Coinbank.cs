@@ -9,19 +9,43 @@ public class Coinbank : MonoBehaviour
 
 	private void Awake()
 	{
+		if (Instance != null && Instance != this)
+		{
+			Destroy(base.gameObject);
+			return;
+		}
+
 		Instance = this;
+		Transform textTransform = base.transform.Find("Cointext");
+		CoinbankText = textTransform != null
+			? textTransform.GetComponent<Text>()
+			: null;
+
+		if (CoinbankText == null)
+		{
+			Debug.LogError("[Coinbank] Cointext child with a Text component is missing.");
+		}
+
 		base.gameObject.SetActive(value: false);
-		CoinbankText = base.transform.Find("Cointext").GetComponent<Text>();
+	}
+
+	private void OnDestroy()
+	{
+		if (Instance == this)
+			Instance = null;
 	}
 
 	public Vector3 GetCoinbankTextPos()
 	{
-		return CoinbankText.transform.position;
+		return CoinbankText != null
+			? CoinbankText.transform.position
+			: base.transform.position;
 	}
 
 	public void UpdateCoinbankNum(int Num)
 	{
-		CoinbankText.text = Num.ToString();
+		if (CoinbankText != null)
+			CoinbankText.text = Num.ToString();
 	}
 
 	public void ShowCoinbank()
