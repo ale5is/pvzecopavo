@@ -111,6 +111,32 @@ public class CreatePanel : MonoBehaviour
 		}
 	}
 
+	private void SetNormalCheckbox(int index, bool enabled)
+	{
+		if (NormalSprite.Instance == null ||
+			NormalPageBoxList == null ||
+			index < 0 ||
+			index >= NormalPageBoxList.Count ||
+			NormalPageBoxList[index] == null)
+		{
+			return;
+		}
+
+		NormalPageBoxList[index].sprite = enabled
+			? NormalSprite.Instance.CheckBoxYes2
+			: NormalSprite.Instance.CheckBox2;
+	}
+
+	private void SendEditorCommandIfServer()
+	{
+		if (GameManager.Instance != null &&
+			GameManager.Instance.isServer &&
+			OnlineNetworkServer.Instance != null)
+		{
+			OnlineNetworkServer.Instance.SendCommandBag();
+		}
+	}
+
 	private bool TryGetCustomMapEditor(out CustomMapSave save, out MapBase map)
 	{
 		save = null;
@@ -457,137 +483,71 @@ public class CreatePanel : MonoBehaviour
 	public void SunInfiniteBtnEvent()
 	{
 		BtnSound();
-		PlayerManager.Instance.SunInfinite = !PlayerManager.Instance.SunInfinite;
-		if (GameManager.Instance.isServer)
-		{
-			OnlineNetworkServer.Instance.SendCommandBag();
-		}
-		if (PlayerManager.Instance.SunInfinite)
-		{
-			NormalPageBoxList[0].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[0].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (PlayerManager.Instance == null) return;
+				PlayerManager.Instance.SunInfinite = !PlayerManager.Instance.SunInfinite;
+				SendEditorCommandIfServer();
+				SetNormalCheckbox(0, PlayerManager.Instance.SunInfinite);
 	}
 
 	public void CDInfiniteBtnEvent()
 	{
 		BtnSound();
-		SeedBank.Instance.isNoCD = !SeedBank.Instance.isNoCD;
-		if (GameManager.Instance.isServer)
-		{
-			OnlineNetworkServer.Instance.SendCommandBag();
-		}
-		if (SeedBank.Instance.isNoCD)
-		{
-			NormalPageBoxList[1].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[1].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (SeedBank.Instance == null) return;
+				SeedBank.Instance.isNoCD = !SeedBank.Instance.isNoCD;
+				SendEditorCommandIfServer();
+				SetNormalCheckbox(1, SeedBank.Instance.isNoCD);
 	}
 
 	public void PlantDontSleepBtnEvent()
 	{
 		BtnSound();
-		PlantManager.Instance.PlantDontSleep = !PlantManager.Instance.PlantDontSleep;
-		if (PlantManager.Instance.PlantDontSleep)
-		{
-			NormalPageBoxList[2].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[2].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (PlantManager.Instance == null) return;
+				PlantManager.Instance.PlantDontSleep = !PlantManager.Instance.PlantDontSleep;
+				SetNormalCheckbox(2, PlantManager.Instance.PlantDontSleep);
 	}
 
 	public void PlantInvincibleBtnEvent()
 	{
 		BtnSound();
-		PlantManager.Instance.PlantInvincible = !PlantManager.Instance.PlantInvincible;
-		if (GameManager.Instance.isServer)
-		{
-			OnlineNetworkServer.Instance.SendCommandBag();
-		}
-		if (PlantManager.Instance.PlantInvincible)
-		{
-			NormalPageBoxList[3].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[3].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (PlantManager.Instance == null) return;
+				PlantManager.Instance.PlantInvincible = !PlantManager.Instance.PlantInvincible;
+				SendEditorCommandIfServer();
+				SetNormalCheckbox(3, PlantManager.Instance.PlantInvincible);
 	}
 
 	public void ZombieInvincibleBtnEvent()
 	{
 		BtnSound();
-		ZombieManager.Instance.ZombieInvincible = !ZombieManager.Instance.ZombieInvincible;
-		if (GameManager.Instance.isServer)
-		{
-			OnlineNetworkServer.Instance.SendCommandBag();
-		}
-		if (ZombieManager.Instance.ZombieInvincible)
-		{
-			NormalPageBoxList[4].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[4].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (ZombieManager.Instance == null) return;
+				ZombieManager.Instance.ZombieInvincible = !ZombieManager.Instance.ZombieInvincible;
+				SendEditorCommandIfServer();
+				SetNormalCheckbox(4, ZombieManager.Instance.ZombieInvincible);
 	}
 
 	public void StopSpawnBtnEvent()
 	{
 		BtnSound();
-		LVManager.Instance.StopSpawn = !LVManager.Instance.StopSpawn;
-		if (LVManager.Instance.StopSpawn)
-		{
-			NormalPageBoxList[5].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[5].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (LVManager.Instance == null) return;
+				LVManager.Instance.StopSpawn = !LVManager.Instance.StopSpawn;
+				SetNormalCheckbox(5, LVManager.Instance.StopSpawn);
 	}
 
 	public void ZombieMoveBtnEvent()
 	{
 		BtnSound();
-		ZombieManager.Instance.ZombieDontMove = !ZombieManager.Instance.ZombieDontMove;
-		if (GameManager.Instance.isServer)
-		{
-			OnlineNetworkServer.Instance.SendCommandBag();
-		}
-		if (ZombieManager.Instance.ZombieDontMove)
-		{
-			NormalPageBoxList[6].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[6].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (ZombieManager.Instance == null) return;
+				ZombieManager.Instance.ZombieDontMove = !ZombieManager.Instance.ZombieDontMove;
+				SendEditorCommandIfServer();
+				SetNormalCheckbox(6, ZombieManager.Instance.ZombieDontMove);
 	}
 
 	public void VaseXRayBtnEvent()
 	{
 		BtnSound();
-		LvItemManager.Instance.VaseAlwaysLight = !LvItemManager.Instance.VaseAlwaysLight;
-		if (GameManager.Instance.isServer)
-		{
-			OnlineNetworkServer.Instance.SendCommandBag();
-		}
-		if (LvItemManager.Instance.VaseAlwaysLight)
-		{
-			NormalPageBoxList[7].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[7].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (LvItemManager.Instance == null) return;
+				LvItemManager.Instance.VaseAlwaysLight = !LvItemManager.Instance.VaseAlwaysLight;
+				SendEditorCommandIfServer();
+				SetNormalCheckbox(7, LvItemManager.Instance.VaseAlwaysLight);
 	}
 
 	public void TimeSetDay()
