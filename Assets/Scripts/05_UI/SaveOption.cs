@@ -51,6 +51,15 @@ public class SaveOption : MonoBehaviour, IPointerEnterHandler, IEventSystemHandl
             return false;
         }
 
+        if (GameManager.Instance != null &&
+            GameManager.Instance.IsCurrentProfileDirectory(Path.FullName))
+        {
+            Debug.LogWarning(
+                "[SaveOption] Refusing to delete the currently active profile."
+            );
+            return false;
+        }
+
         try
         {
             Path.Delete(
