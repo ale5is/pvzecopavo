@@ -1376,3 +1376,8 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Se ajustó la prioridad de migración del contenido personalizado: un archivo .config solo desplaza al .smf si se pudo leer correctamente. Si el archivo actual está corrupto y el heredado sigue siendo válido, ahora se recupera el antiguo en lugar de ocultarlo.
 - La validación de rutas de perfil también se aplica al método de borrado de SaveOption; además se protegió el cierre del diálogo de borrado ante un panel ausente.
+
+- Los importadores de mapas/niveles personalizados también intentan recuperar archivos .config.bak. La copia actual válida tiene prioridad; si está dañada, se restaura desde respaldo y luego desde el formato .smf.
+- Al borrar contenido personalizado, el servicio elimina el archivo actual, su respaldo y el archivo heredado equivalente; así una importación antigua no reaparece después de que el usuario lo haya borrado.
+- Se endurecieron los paneles de niveles personalizados y sus opciones: creación de filas, selección, carga, confirmación de borrado y componentes UI ausentes ya no provocan desreferencias directas en los caminos revisados.
+- AcvmentManager ahora persiste también los incrementos posteriores de logros repetibles y reconstruye su interfaz si Unity destruye una fila; StatsManager limita contadores a Int32 para evitar overflow.
