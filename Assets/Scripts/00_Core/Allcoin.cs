@@ -22,18 +22,38 @@ public abstract class Allcoin : MonoBehaviour
 
 	public void OnMouseDown()
 	{
-		if (!isFlying)
+		if (isFlying)
+			return;
+
+		isFlying = true;
+
+		if (animator != null)
 		{
-			isFlying = true;
 			animator.speed = 0f;
 			animator.Play("normal", 0, 0f);
-			Coinbank.Instance.ShowCoinbank();
-            GameManager.Instance.StatsManager.AddStatsNum(StatsEnum.ClickMoney);
-			Vector3 vector = Camera.main.ScreenToWorldPoint(Coinbank.Instance.GetCoinbankTextPos());
-			vector = new Vector3(vector.x, vector.y, 0f);
-			FlyAnimation(vector);
-			AudioManager.Instance.PlayEFAudio(sound, base.transform.position);
 		}
+
+		Vector3 target = base.transform.position;
+		if (Coinbank.Instance != null)
+		{
+			Coinbank.Instance.ShowCoinbank();
+			target = Coinbank.Instance.GetCoinbankTextPos();
+		}
+		else
+		{
+			Debug.LogWarning("[Allcoin] Coin bank UI is unavailable; collecting the coin without its fly-to UI animation.");
+		}
+
+		if (GameManager.Instance != null &&
+			GameManager.Instance.StatsManager != null)
+		{
+			GameManager.Instance.StatsManager.AddStatsNum(StatsEnum.ClickMoney);
+		}
+
+		FlyAnimation(new Vector3(target.x, target.y, 0f));
+
+		if (AudioManager.Instance != null && sound != null)
+			AudioManager.Instance.PlayEFAudio(sound, base.transform.position);
 	}
 
 	private void FlyAnimation(Vector3 pos)
@@ -49,7 +69,8 @@ public abstract class Allcoin : MonoBehaviour
 			yield return new WaitForSeconds(0.02f);
 			base.transform.Translate(direction);
 		}
-		PlayerManager.Instance.Money += money;
+		if (PlayerManager.Instance != null)
+			PlayerManager.Instance.Money += money;
 		Destroy();
 	}
 
@@ -57,12 +78,36 @@ public abstract class Allcoin : MonoBehaviour
 	{
 		isFlying = false;
 		if (sphereCollider == null)
-		{
 			sphereCollider = GetComponent<SphereCollider>();
-			animator = base.transform.Find("Animation").GetComponent<Animator>();
-			SpriteRenderer[] componentsInChildren = base.transform.GetComponentsInChildren<SpriteRenderer>();
+
+		if (animator == null)
+		{
+			Transform animationTransform = base.transform.Find("Animation");
+			if (animationTransform != null)
+				animator = animationTransform.GetComponent<Animator>();
+		}
+
+		if (sphereCollider == null || animator == null)
+		{
+			Debug.LogError("[Allcoin] Coin prefab requires a SphereCollider and an Animation Animator.");
+			UnityEngine.Object.Destroy(base.gameObject);
+			return;
+		}
+
+		if (renderers.Count == 0)
+		{
+			SpriteRenderer[] componentsInChildren =
+				base.transform.GetComponentsInChildren<SpriteRenderer>(true);
 			renderers.AddRange(componentsInChildren);
 		}
+
+		if (renderers.Count == 0)
+		{
+			Debug.LogError("[Allcoin] Coin prefab has no SpriteRenderer.");
+			UnityEngine.Object.Destroy(base.gameObject);
+			return;
+		}
+
 		sphereCollider.enabled = true;
 		animator.speed = 1f;
 		SetAllColor(Color.white);
@@ -80,7 +125,9 @@ public abstract class Allcoin : MonoBehaviour
 		{
 			x = 0f - x;
 		}
-		Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(base.transform.position);
+		Grid gridByWorldPos = MapManager.Instance != null
+			? MapManager.Instance.GetGridByWorldPos(base.transform.position)
+			: null;
 		if (gridByWorldPos != null && Mathf.Abs(base.transform.position.x - gridByWorldPos.Position.x) > 1.4f)
 		{
 			x = ((!(gridByWorldPos.Position.x > base.transform.position.x)) ? (-0.5f) : 0.5f);
@@ -110,8 +157,15 @@ public abstract class Allcoin : MonoBehaviour
 				base.transform.Translate(new Vector3(x * Time.deltaTime, speed, 0f));
 			}
 		}
-		AudioManager.Instance.PlayEFAudio(dropSound, base.transform.position);
-		PlayerManager.Instance.Coins.Add(this);
+		if (AudioManager.Instance != null && dropSound != null)
+			AudioManager.Instance.PlayEFAudio(dropSound, base.transform.position);
+
+		if (PlayerManager.Instance != null &&
+			PlayerManager.Instance.Coins != null &&
+			!PlayerManager.Instance.Coins.Contains(this))
+		{
+			PlayerManager.Instance.Coins.Add(this);
+		}
 	}
 
 	public void DoFlytoMagnet(Vector3 pos)
@@ -150,8 +204,23 @@ public abstract class Allcoin : MonoBehaviour
 	{
 		CancelInvoke();
 		StopAllCoroutines();
-		PlayerManager.Instance.Coins.Remove(this);
-		PoolManager.Instance.PushObj(Prefab, base.gameObject);
+
+		if (PlayerManager.Instance != null &&
+			PlayerManager.Instance.Coins != null)
+		{
+			PlayerManager.Instance.Coins.Remove(this);
+		}
+
+		GameObject prefab =
+			GameManager.Instance != null &&
+			GameManager.Instance.GameConf != null
+				? Prefab
+				: null;
+
+		if (prefab != null && PoolManager.Instance != null)
+			PoolManager.Instance.PushObj(prefab, base.gameObject);
+		else
+			UnityEngine.Object.Destroy(base.gameObject);
 	}
 
 	private void FadeDestroy()
@@ -162,7 +231,18 @@ public abstract class Allcoin : MonoBehaviour
 	private IEnumerator DeadEffect()
 	{
 		sphereCollider.enabled = false;
-		PlayerManager.Instance.Coins.Remove(this);
+		if (PlayerManager.Instance != null &&
+			PlayerManager.Instance.Coins != null)
+		{
+			PlayerManager.Instance.Coins.Remove(this);
+		}
+
+		if (renderers == null || renderers.Count == 0)
+		{
+			Destroy();
+			yield break;
+		}
+
 		float currBright = renderers[0].color.a;
 		while (currBright > 0f)
 		{
@@ -170,7 +250,6 @@ public abstract class Allcoin : MonoBehaviour
 			currBright -= 3f * Time.deltaTime;
 			SetAllColor(new Color(1f, 1f, 1f, currBright));
 		}
-		StopAllCoroutines();
-		PoolManager.Instance.PushObj(Prefab, base.gameObject);
+		Destroy();
 	}
 }
