@@ -434,6 +434,11 @@ public void CreatePortal(int num, int type)
 				return;
 			}
 			component.InitThis(num, type);
+			if (!component.HasPortals)
+			{
+				Object.Destroy(portalObject);
+				return;
+			}
 			component.transform.SetParent(mapList[0].transform);
 			portalCs.Add(component);
 		}
@@ -461,6 +466,11 @@ public void CreatePortal(int num, int type)
 			return;
 		}
 		component.ClientInit(spawn);
+		if (!component.HasPortals)
+		{
+			Object.Destroy(portalObject);
+			return;
+		}
 		component.transform.SetParent(mapList[0].transform);
 		portalCs.Add(component);
 	}
