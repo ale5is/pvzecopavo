@@ -1473,3 +1473,6 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 
 - Corregida la exclusividad de lluvia/nieve/granizo: al apagar una condición (escala 0) ya no se desactivan las otras. Solo se retiran los otros tipos cuando la nueva condición tiene escala positiva.
 - GobalLight calcula el objetivo de iluminación a partir del clima que realmente permanece activo. Esto evita que apagar nieve o granizo restablezca la luz a un valor neutro mientras sigue lloviendo, y mantiene la fórmula de intensidad original de lluvia.
+
+- SkyManager.PlayWeather rechaza entradas nulas; DirectSetTime y cambios de dirección/escala de viento toleran la transición de escena si ya no existen mapa, timetable o socket.
+- WindScaleReSet ahora valida sus dependencias antes de actualizar mapas y volumen de viento.
