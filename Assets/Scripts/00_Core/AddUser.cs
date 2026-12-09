@@ -90,6 +90,27 @@ public class AddUser : MonoBehaviour
                 safeName = "Player";
             }
 
+            // Keep directory names portable to Windows, even when a profile
+            // was first created on another platform.
+            string reservedName = safeName.Split('.')[0].ToUpperInvariant();
+            if (reservedName == "CON" || reservedName == "PRN" ||
+                reservedName == "AUX" || reservedName == "NUL" ||
+                reservedName == "COM1" || reservedName == "COM2" ||
+                reservedName == "COM3" || reservedName == "COM4" ||
+                reservedName == "COM5" || reservedName == "COM6" ||
+                reservedName == "COM7" || reservedName == "COM8" ||
+                reservedName == "COM9" || reservedName == "LPT1" ||
+                reservedName == "LPT2" || reservedName == "LPT3" ||
+                reservedName == "LPT4" || reservedName == "LPT5" ||
+                reservedName == "LPT6" || reservedName == "LPT7" ||
+                reservedName == "LPT8" || reservedName == "LPT9")
+            {
+                safeName = "_" + safeName;
+            }
+
+            if (safeName.Length > 80)
+                safeName = safeName.Substring(0, 80).TrimEnd('.', ' ');
+
             path = Path.Combine(
                 GameManager.Instance.SavePath,
                 safeName
