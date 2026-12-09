@@ -1647,3 +1647,6 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Verificación léxica posterior a las últimas reparaciones: delimitadores balanceados en 17 archivos C# implicados en perfiles, niveles/mapas personalizados, monedas, entrada, audio/efectos y UI. Esta comprobación no valida tipos, API de Unity, referencias serializadas ni compilación.
 
 - LvItemManager.SynVase ahora termina el recorrido tras procesar el OnlineId coincidente. La sincronización puede destruir y retirar el jarrón de AllVase; continuar recorriendo la lista mutada no tenía sentido y podía saltar entradas o procesar IDs duplicados.
+
+- CustomYard.CustomMapEditInit ahora rechaza dimensiones fuera del rango soportado por la UI (5–7 filas y 9–11 columnas) y valida que el prefab de CustomTile tenga el componente requerido. CustomLevelPanel normaliza dimensiones heredadas antes de abrir el editor. Esto evita que un save dañado provoque una cantidad arbitraria de instancias o un mapa parcial.
+- Los paneles solo cierran tras comprobar que todas las celdas se inicializaron con CustomTile; si falta un tile o el prefab, limpian el mapa parcial y dejan el panel disponible.
