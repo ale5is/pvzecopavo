@@ -1430,3 +1430,6 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - GraveStone comprueba partículas, SortingGroup, máscara y lista de sprites antes de crearse; ClientSynType rechaza índices inválidos.
 - Ladder valida mapa y componentes del prefab antes de parentar y configurar sorting.
 - Crater valida grid/renderer y comprueba que sigan vivos tras cada espera de la rutina de expiración.
+
+- SkyManager limita lluvia/nieve/granizo a escalas 0–10 y viento a 0–5. SnowScale=0 ya no genera un objetivo negativo para ParticleSystem, que podía impedir que ChangeSnow alcanzara su condición de salida.
+- Se corrigió un fallo funcional de iluminación: SnowScaleChange estaba ejecutando RainFade y no se llamaba desde SetSnowScale. Ahora usa SnowFade, se invoca al cambiar la nieve y conserva también el método sin parámetros para no romper posibles UnityEvents existentes. InitIntensity contempla nieve al restaurar la iluminación.
