@@ -211,7 +211,6 @@ public class SetPanel : MonoBehaviour
                 );
             }
 
-            SetActive(BackMenu, true);
             SetActive(MoreOption, false);
 
             if (ContinueText != null) ContinueText.text = "Continuar";
