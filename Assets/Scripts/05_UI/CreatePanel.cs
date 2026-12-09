@@ -180,7 +180,8 @@ public class CreatePanel : MonoBehaviour
 		{
 			Openthis();
 		}
-		OpenBtn.transform.localScale = Vector3.zero;
+		if (OpenBtn != null)
+			OpenBtn.transform.localScale = Vector3.zero;
 	}
 
 	public void Openthis()
@@ -188,13 +189,13 @@ public class CreatePanel : MonoBehaviour
 		isOpen = !isOpen;
 		if (IsCustomMode)
 		{
-			CustomBtnPage.localScale = Vector3.one;
-			BtnPage.localScale = Vector3.zero;
+			if (CustomBtnPage != null) CustomBtnPage.localScale = Vector3.one;
+			if (BtnPage != null) BtnPage.localScale = Vector3.zero;
 		}
 		else
 		{
-			BtnPage.localScale = Vector3.one;
-			CustomBtnPage.localScale = Vector3.zero;
+			if (BtnPage != null) BtnPage.localScale = Vector3.one;
+			if (CustomBtnPage != null) CustomBtnPage.localScale = Vector3.zero;
 		}
 		if (isOpen)
 		{
@@ -206,13 +207,9 @@ public class CreatePanel : MonoBehaviour
 		else
 		{
 			if (IsCustomMode)
-			{
 				OpenCustomInfoPage();
-			}
 			else
-			{
 				OpenNormalPage();
-			}
 			base.transform.localScale = Vector3.zero;
 		}
 	}
@@ -281,18 +278,24 @@ public class CreatePanel : MonoBehaviour
 		{
 			Openthis();
 		}
-		OpenBtn.transform.localScale = Vector3.zero;
+		if (OpenBtn != null)
+			OpenBtn.transform.localScale = Vector3.zero;
 		gridSelectors.Clear();
+		LastSelector = null;
 	}
 
 	public void OpenNormalPage()
 	{
+		if (NormalPage == null)
+			return;
 		CloseAll();
 		NormalPage.localScale = Vector3.one;
 	}
 
 	public void OpenTimePage()
 	{
+		if (TimePage == null)
+			return;
 		CloseAll();
 		TimePage.localScale = Vector3.one;
 	}
@@ -335,6 +338,8 @@ public class CreatePanel : MonoBehaviour
 
 	public void OpenCustomInfoPage()
 	{
+		if (InfoPage == null)
+			return;
 		CloseAll();
 		InfoPage.localScale = Vector3.one;
 	}
@@ -355,6 +360,8 @@ public class CreatePanel : MonoBehaviour
 
 	public void OpenCustomDecorationPage()
 	{
+		if (DecorationPage == null)
+			return;
 		CloseAll();
 		DecorationPage.localScale = Vector3.one;
 	}
@@ -586,25 +593,25 @@ public class CreatePanel : MonoBehaviour
 	public void TimeSetDay()
 	{
 		BtnSound();
-		SkyManager.Instance.DirectSetTime(360);
+		if (SkyManager.Instance != null) SkyManager.Instance.DirectSetTime(360);
 	}
 
 	public void TimeSetNoon()
 	{
 		BtnSound();
-		SkyManager.Instance.DirectSetTime(720);
+		if (SkyManager.Instance != null) SkyManager.Instance.DirectSetTime(720);
 	}
 
 	public void TimeSetNight()
 	{
 		BtnSound();
-		SkyManager.Instance.DirectSetTime(1080);
+		if (SkyManager.Instance != null) SkyManager.Instance.DirectSetTime(1080);
 	}
 
 	public void TimeSetMidnight()
 	{
 		BtnSound();
-		SkyManager.Instance.DirectSetTime(0);
+		if (SkyManager.Instance != null) SkyManager.Instance.DirectSetTime(0);
 	}
 
 	public void ChangeStopTime()
