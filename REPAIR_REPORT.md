@@ -1603,3 +1603,24 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 
 - FadeEffPanel ahora mantiene una única transición activa. Un FadeIn/FadeOut/FadeOutIn nuevo cancela el anterior antes de iniciar; así se evita que varias rutinas compitan por el alpha o ejecuten callbacks de una transición que ya fue reemplazada.
 - Al deshabilitar o destruir el panel se detiene y limpia la rutina activa, y el singleton se libera al destruirse.
+
+## Editor de niveles personalizados — persistencia real de ajustes y mapas (2026-12-09)
+
+### Hallazgo confirmado
+
+- CustomLevelPanel modificaba los valores de nombre/descrición, tipo, temática y mapas en campos temporales, pero SaveCurrMap serializaba CurrLvSave sin copiar esos valores. Por ello, volver a abrir el nivel descartaba cambios de la sesión de edición.
+- La selección de mapas personalizados solo existía en memoria (LvCustomMaps); CustomLevelSave no guardaba una referencia para reconstruirla.
+
+### Correcciones aplicadas
+
+- SaveCurrMap ahora copia los valores actuales de la UI al modelo antes de guardar.
+- CustomLevelSave incorpora customMapFiles, una lista alineada con mapTypes que almacena solo nombres de archivo, no rutas absolutas.
+- Al reabrir un nivel, CustomLevelPanel resuelve esos nombres contra los mapas que GameManager cargó desde la carpeta administrada. Las referencias ausentes o eliminadas se muestran como "sin mapa" en vez de apuntar a rutas arbitrarias.
+- La selección de mapas ahora mantiene las listas de mapas y referencias alineadas, y evita insertar silenciosamente un mapa de la tercera ranura en la segunda cuando faltan ranuras previas.
+- Los niveles nuevos inicializan la lista de referencias. Los saves antiguos sin customMapFiles siguen cargando; si contenían CustomYard sin una referencia persistida, no es posible reconstruir de forma inequívoca cuál mapa se había elegido.
+
+### Verificación
+
+- Revisión estática del modelo, carga, edición, serialización y reconstrucción de referencias.
+- Delimitadores balanceados en CustomLevelSave.cs, CustomLevelPanel.cs y GameManager.cs.
+- No se ejecutó compilación ni Unity; la serialización real de JsonUtility y el flujo de UI aún necesitan prueba en Editor.
