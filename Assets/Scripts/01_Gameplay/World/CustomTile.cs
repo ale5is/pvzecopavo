@@ -36,7 +36,8 @@ public class CustomTile : MonoBehaviour
             return;
         }
 
-        if (type < TileType.Nope || type > TileType.Stone)
+        if ((int)type < (int)TileType.Nope ||
+            (int)type > (int)TileType.Stone)
         {
             Debug.LogWarning("[CustomTile] Invalid saved tile type; using grass.");
             type = TileType.Grass;
