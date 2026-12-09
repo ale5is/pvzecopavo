@@ -1565,3 +1565,18 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - La máquina tragamonedas solo estaba bloqueada para clientes: el host todavía podía cobrar y generar recompensas localmente sin enviar el resultado ni los objetos a los demás peers. Ahora queda deshabilitada en cualquier sesión online hasta que el giro, el pago, el resultado aleatorio y las recompensas sean una transacción autoritativa sincronizada.
 - SlotMachine.ClientSyn valida el paquete, el contador pendiente y el tipo de premio; además ahora entrega correctamente diamantes (antes rechazaba otherType == 2 y descontaba el contador de premio antes de salir).
 - No se ejecutaron pruebas de red ni gameplay; estas correcciones siguen pendientes de validación runtime.
+
+## Persistencia de estadísticas durante la sesión (2026-12-09)
+
+### Hallazgo y corrección
+
+- Se encontró que las estadísticas generales se incrementaban en memoria, pero GameManager solo guardaba el archivo de estadísticas/logros durante la inicialización y al desbloquear un logro. Por tanto, los contadores que no provocaban un logro podían perderse al cerrar la aplicación.
+- Ahora GameManager guarda el perfil, las estadísticas/logros y la configuración al recibir OnApplicationPause(true) y OnApplicationQuit().
+- Al cambiar de perfil, se guardan las estadísticas del perfil saliente antes de cambiar lastSavePath y cargar los datos del siguiente usuario.
+- SaveUserInfo y SaveSAInfo ahora verifican que lastSavePath siga siendo un directorio de perfil administrado antes de escribir, evitando que una ruta vacía, desaparecida o externa se use como destino.
+
+### Verificación
+
+- Se revisaron los puntos de entrada de guardado, carga y cambio de perfil.
+- Se comprobó el balance de delimitadores en los siete archivos de persistencia/UI modificados en esta pasada; todos quedaron balanceados.
+- No se ejecutó compilación ni pruebas Unity/runtime. La validación estática no sustituye la prueba de cierre/reanudación en Windows, Android y otras plataformas objetivo.
