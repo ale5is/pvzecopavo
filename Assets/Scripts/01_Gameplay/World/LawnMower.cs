@@ -262,35 +262,56 @@ public class LawnMower : MonoBehaviour
 			yield return new WaitForFixedUpdate();
 			base.transform.Translate(new Vector2(0f, -1f) * Time.deltaTime * 5f);
 		}
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash).GetComponent<Splash>().CreateInit(CurrGrid.Position, CurrGrid.Point.y);
-		if (Random.Range(1, 3) == 1)
+
+		if (CurrGrid != null &&
+			GameManager.Instance != null &&
+			GameManager.Instance.GameConf != null &&
+			GameManager.Instance.GameConf.Splash != null &&
+			PoolManager.Instance != null)
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, base.transform.position);
+			GameObject splashObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash);
+			Splash splash = splashObject != null ? splashObject.GetComponent<Splash>() : null;
+			if (splash != null)
+				splash.CreateInit(CurrGrid.Position, CurrGrid.Point.y);
+			else if (splashObject != null)
+				Object.Destroy(splashObject);
 		}
-		else
+
+		if (AudioManager.Instance != null &&
+			GameManager.Instance != null &&
+			GameManager.Instance.AudioConf != null)
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, base.transform.position);
+			AudioClip clip = Random.Range(1, 3) == 1
+				? GameManager.Instance.AudioConf.DropWater
+				: GameManager.Instance.AudioConf.ZombieEnteringWater;
+			if (clip != null)
+				AudioManager.Instance.PlayEFAudio(clip, base.transform.position);
 		}
+
 		if (!CanInWater)
 		{
-			if (eFAudio != null)
-			{
-				eFAudio.Close();
-			}
 			DestroyMower();
+			yield break;
 		}
+
 		InWater = true;
 		going = false;
 	}
 
 	private IEnumerator MoveOutWater()
 	{
+		if (CurrGrid == null)
+			yield break;
+
 		going = true;
-		while (base.transform.position.y < CurrGrid.Position.y)
+		while (CurrGrid != null && base.transform.position.y < CurrGrid.Position.y)
 		{
 			yield return new WaitForFixedUpdate();
 			base.transform.Translate(new Vector2(0f, 1f) * Time.deltaTime * 5f);
 		}
+		if (CurrGrid == null)
+			yield break;
+
 		if (Shadow != null) Shadow.enabled = true;
 		InWater = false;
 		going = false;
@@ -298,6 +319,11 @@ public class LawnMower : MonoBehaviour
 
 	public void DestroyMower()
 	{
+		if (eFAudio != null)
+		{
+			eFAudio.Close();
+			eFAudio = null;
+		}
 		Object.Destroy(base.gameObject);
 	}
 
@@ -315,6 +341,15 @@ public class LawnMower : MonoBehaviour
 
 	protected virtual void LaunchEvent()
 	{
-		eFAudio = AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Lawnmower, base.transform.position);
+		if (AudioManager.Instance != null &&
+			GameManager.Instance != null &&
+			GameManager.Instance.AudioConf != null &&
+			GameManager.Instance.AudioConf.Lawnmower != null)
+		{
+			eFAudio = AudioManager.Instance.PlayEFAudio(
+				GameManager.Instance.AudioConf.Lawnmower,
+				base.transform.position
+			);
+		}
 	}
 }
