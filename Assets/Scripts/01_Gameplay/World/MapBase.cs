@@ -326,53 +326,40 @@ public abstract class MapBase : MonoBehaviour
     public int GetRandomLine(int spCode)
     {
         if (MapGridNum.y <= 0)
-        {
             return -1;
-        }
 
-        int num = 0;
         int attempts = 0;
-
-        do
+        while (attempts < MapGridNum.y)
         {
-            attempts++;
+            if (SpawnZombieLine == null)
+                SpawnZombieLine = new List<int>();
 
             if (SpawnZombieLine.Count == 0)
             {
                 for (int i = 0; i < MapGridNum.y; i++)
-                {
                     SpawnZombieLine.Add(i);
-                }
 
                 SpawnZombieLine.Shuffle();
             }
 
             if (SpawnZombieLine.Count == 0)
-            {
                 return -1;
-            }
 
-            num = SpawnZombieLine[0];
+            int candidate = SpawnZombieLine[0];
+            SpawnZombieLine.RemoveAt(0);
 
-            if (
-                spCode != 1 ||
+            if (spCode != 1 ||
                 SpawnLimitLine == null ||
-                !SpawnLimitLine.Contains(num)
-            )
+                !SpawnLimitLine.Contains(candidate))
             {
-                break;
+                return candidate;
             }
 
-            SpawnZombieLine.RemoveAt(0);
-        }
-        while (attempts <= 15);
-
-        if (SpawnZombieLine.Count > 0)
-        {
-            SpawnZombieLine.RemoveAt(0);
+            attempts++;
         }
 
-        return num;
+        // Every line is excluded by the active spawn rule.
+        return -1;
     }
 
     public virtual void SetStripe(int lineX)
