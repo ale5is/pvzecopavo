@@ -699,6 +699,12 @@ public class GameManager : MonoBehaviour
 
         if (lastSavePath != path)
         {
+            // Flush the outgoing profile while its original save path is still active.
+            if (!startupLoad && LocalPlayerSave != null)
+            {
+                SaveUserInfo();
+            }
+
             lastSavePath = path;
 
             if (!startupLoad)
