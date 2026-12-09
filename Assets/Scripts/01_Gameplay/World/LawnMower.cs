@@ -43,7 +43,9 @@ public class LawnMower : MonoBehaviour
 			if (value != currGrid && value != null)
 			{
 				currGrid = value;
-				nextGrid = MapManager.Instance.GetNextGrid(currGrid, isRight: true);
+				nextGrid = MapManager.Instance != null
+					? MapManager.Instance.GetNextGrid(currGrid, isRight: true)
+					: null;
 				ResetMoveTarget();
 			}
 		}
@@ -64,6 +66,9 @@ public class LawnMower : MonoBehaviour
 
 	protected void ResetMoveTarget()
 	{
+		if (currGrid == null)
+			return;
+
 		if (nextGrid == null)
 		{
 			if (IsFacingLeft)
@@ -107,12 +112,26 @@ public class LawnMower : MonoBehaviour
 	private void Update()
 	{
 		UpdateEvent();
-		List<ZombieBase> zombiesByLine = ZombieManager.Instance.GetZombiesByLine(CurrGrid.Point.y, base.transform.position, 0.2f, needCapsule: false);
+		if (CurrGrid == null ||
+			ZombieManager.Instance == null ||
+			MapManager.Instance == null)
+		{
+			return;
+		}
+
+		List<ZombieBase> zombiesByLine = ZombieManager.Instance.GetZombiesByLine(
+			CurrGrid.Point.y,
+			base.transform.position,
+			0.2f,
+			needCapsule: false
+		);
+		if (zombiesByLine == null)
+			return;
 		if (IsRun)
 		{
 			for (int i = 0; i < zombiesByLine.Count; i++)
 			{
-				if (!zombiesByLine[i].isHypno)
+				if (zombiesByLine[i] != null && !zombiesByLine[i].isHypno)
 				{
 					zombiesByLine[i].CleanerDead();
 					KillZombieEvent();
@@ -123,7 +142,7 @@ public class LawnMower : MonoBehaviour
 		{
 			for (int j = 0; j < zombiesByLine.Count; j++)
 			{
-				if (!zombiesByLine[j].isHypno)
+				if (zombiesByLine[j] != null && !zombiesByLine[j].isHypno)
 				{
 					Launch(synClient: false);
 					break;
@@ -139,7 +158,11 @@ public class LawnMower : MonoBehaviour
 		{
 			y = -0.4f;
 		}
-		CurrGrid = MapManager.Instance.GetGridByWorldPos(base.transform.position, CurrGrid.Point.y);
+		int currentLine = CurrGrid.Point.y;
+		CurrGrid = MapManager.Instance.GetGridByWorldPos(base.transform.position, currentLine);
+		if (CurrGrid == null)
+			return;
+
 		base.transform.position = Vector2.MoveTowards(base.transform.position, MoveTarget + new Vector2(0f, y), Time.deltaTime * 5f);
 		if (base.transform.position.x > 8f)
 		{
@@ -164,24 +187,47 @@ public class LawnMower : MonoBehaviour
 
 	public void Init(Grid grid, Vector2 pos)
 	{
+		if (grid == null)
+		{
+			Debug.LogWarning("[LawnMower] Cannot initialize a mower without a grid.");
+			return;
+		}
+
 		IsRun = false;
 		CurrGrid = grid;
 		IsFacingLeft = false;
 		base.transform.position = pos;
-		animator.speed = 0f;
 		NormalHigh = pos.y;
-		animator.transform.GetComponent<SortingGroup>().sortingOrder = grid.Point.y * 200 + 193;
+
+		if (animator != null)
+		{
+			animator.speed = 0f;
+			SortingGroup sortingGroup = animator.GetComponent<SortingGroup>();
+			if (sortingGroup != null)
+				sortingGroup.sortingOrder = grid.Point.y * 200 + 193;
+		}
+		else
+		{
+			Debug.LogWarning("[LawnMower] Missing Animator component.");
+		}
 	}
 
 	public void Launch(bool synClient)
 	{
+		if (GameManager.Instance == null)
+			return;
+
 		if (!GameManager.Instance.isClient || synClient)
 		{
-            GameManager.Instance.StatsManager.AddStatsNum(StatsEnum.MowerStartNum);
+			if (StatsManager.Instance != null)
+				StatsManager.Instance.AddStatsNum(StatsEnum.MowerStartNum);
+
 			IsRun = true;
-			animator.speed = 1f;
+			if (animator != null)
+				animator.speed = 1f;
 			LaunchEvent();
-			if (GameManager.Instance.isServer)
+
+			if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynMap synMap = new SynMap();
 				synMap.SynCode[0] = 1;
@@ -197,7 +243,10 @@ public class LawnMower : MonoBehaviour
 		if (!IsRun && collision.tag == "Zombie")
 		{
 			ZombieBase component = collision.GetComponent<ZombieBase>();
-			if (component.CurrLine == CurrGrid.Point.y && !component.isHypno && !component.GetDead() && !(component is BungiZombie))
+			if (component != null && CurrGrid != null &&
+				component.CurrLine == CurrGrid.Point.y &&
+				!component.isHypno && !component.GetDead() &&
+				!(component is BungiZombie))
 			{
 				Launch(synClient: false);
 			}
@@ -207,7 +256,7 @@ public class LawnMower : MonoBehaviour
 	private IEnumerator MoveInWater()
 	{
 		going = true;
-		Shadow.enabled = false;
+		if (Shadow != null) Shadow.enabled = false;
 		while (base.transform.position.y > NormalHigh - 0.4f)
 		{
 			yield return new WaitForFixedUpdate();
@@ -242,7 +291,7 @@ public class LawnMower : MonoBehaviour
 			yield return new WaitForFixedUpdate();
 			base.transform.Translate(new Vector2(0f, 1f) * Time.deltaTime * 5f);
 		}
-		Shadow.enabled = true;
+		if (Shadow != null) Shadow.enabled = true;
 		InWater = false;
 		going = false;
 	}
