@@ -33,7 +33,7 @@ public class GameManager : MonoBehaviour
     public bool IsStartupReady { get; private set; }
     public float StartupProgress { get; private set; }
 
-    private const string PlayerSaveFileName = "Player.config";
+    public const string PlayerSaveFileName = "Player.config";
     private const string StatsSaveFileName = "SAAInfo.config";
 
     private bool TryWriteSaveFile(string path, string contents, string context)
@@ -114,6 +114,75 @@ public class GameManager : MonoBehaviour
             Encrypt(JsonUtility.ToJson(save)),
             "User profile"
         );
+    }
+
+    public bool TryReadUserProfile(string profileDirectory, out UserSave save)
+    {
+        save = null;
+        if (!IsValidProfileDirectory(profileDirectory))
+            return false;
+
+        string canonicalFile = Path.Combine(profileDirectory, PlayerSaveFileName);
+        string legacyFile = Path.Combine(profileDirectory, FixedInfo.PlayerInfoName);
+        string[] candidates =
+        {
+            canonicalFile,
+            canonicalFile + ".bak",
+            legacyFile,
+            legacyFile + ".bak"
+        };
+
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            string candidate = candidates[i];
+            if (!File.Exists(candidate))
+                continue;
+
+            try
+            {
+                if (!MyTool.TryParseJson<UserSave>(
+                    Decrypt(File.ReadAllText(candidate)),
+                    out var parsed) ||
+                    parsed == null)
+                {
+                    continue;
+                }
+
+                save = parsed;
+                if (i > 0)
+                {
+                    Debug.LogWarning(
+                        "[GameManager] Recovered profile '" +
+                        profileDirectory + "' from alternate save file: " +
+                        candidate
+                    );
+                }
+
+                // Migrate legacy profiles and backup recoveries to the canonical
+                // filename without deleting the original until the new write succeeds.
+                if (i >= 2 || i == 1)
+                {
+                    if (SaveUserProfile(parsed, profileDirectory))
+                    {
+                        Debug.Log(
+                            "[GameManager] Migrated profile to " +
+                            PlayerSaveFileName + ": " + profileDirectory
+                        );
+                    }
+                }
+
+                return true;
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning(
+                    "[GameManager] Could not read profile candidate '" +
+                    candidate + "': " + exception.Message
+                );
+            }
+        }
+
+        return false;
     }
 
     public bool IsCurrentProfileDirectory(string profileDirectory)
@@ -360,44 +429,11 @@ public class GameManager : MonoBehaviour
         string file,
         string directory)
     {
-        string[] candidates = { file, file + ".bak" };
+        if (!TryReadUserProfile(directory, out var save))
+            return false;
 
-        for (int i = 0; i < candidates.Length; i++)
-        {
-            string candidate = candidates[i];
-            if (!File.Exists(candidate))
-                continue;
-
-            try
-            {
-                string data = File.ReadAllText(candidate);
-                if (!MyTool.TryParseJson<UserSave>(
-                    Decrypt(data),
-                    out var save) ||
-                    save == null)
-                {
-                    continue;
-                }
-
-                if (i > 0)
-                {
-                    Debug.LogWarning(
-                        "[GameManager] Recovered player save from backup: " +
-                        candidate);
-                }
-
-                LoadSaveInternal(save, directory, true);
-                return LocalPlayerSave != null;
-            }
-            catch (System.Exception exception)
-            {
-                Debug.LogWarning(
-                    "[GameManager] Could not load save candidate '" +
-                    candidate + "': " + exception.Message);
-            }
-        }
-
-        return false;
+        LoadSaveInternal(save, directory, true);
+        return LocalPlayerSave != null;
     }
 
     private bool TryLoadLastSave()
