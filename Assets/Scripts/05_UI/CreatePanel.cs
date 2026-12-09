@@ -102,6 +102,34 @@ public class CreatePanel : MonoBehaviour
 		Instance = this;
 	}
 
+	private void PruneGridSelections()
+	{
+		for (int i = gridSelectors.Count - 1; i >= 0; i--)
+		{
+			if (gridSelectors[i] == null || gridSelectors[i].grid == null)
+				gridSelectors.RemoveAt(i);
+		}
+	}
+
+	private bool TryGetCustomMapEditor(out CustomMapSave save, out MapBase map)
+	{
+		save = null;
+		map = null;
+		if (CustomScence.Instance == null ||
+			CustomScence.Instance.mapPanel == null ||
+			MapManager.Instance == null ||
+			MapManager.Instance.mapList == null ||
+			MapManager.Instance.mapList.Count == 0 ||
+			MapManager.Instance.mapList[0] == null)
+			return false;
+
+		save = CustomScence.Instance.mapPanel.CurrMapSave;
+		map = MapManager.Instance.mapList[0];
+		return save != null;
+	}
+
+
+
 	private void Start()
 	{
 		isOpen = false;
@@ -632,6 +660,8 @@ public class CreatePanel : MonoBehaviour
 
 	public void WeatherScaleChange()
 	{
+		if (WeatherSlider == null || WeatherScaleText == null)
+			return;
 		if (WeatherSlider.value == 0f)
 		{
 			WeatherScaleText.text = "小";
@@ -649,6 +679,9 @@ public class CreatePanel : MonoBehaviour
 	public void ConfirmWeather()
 	{
 		BtnSound();
+		if (WeatherSlider == null || SkyManager.Instance == null)
+			return;
+
 		int scale = 0;
 		if (WeatherSlider.value == 0f)
 		{
@@ -687,33 +720,39 @@ public class CreatePanel : MonoBehaviour
 
 	public void WindScaleChange()
 	{
-		WindScaleText.text = WindSlider.value.ToString();
+		if (WindSlider == null || SkyManager.Instance == null)
+			return;
+		if (WindScaleText != null)
+			WindScaleText.text = WindSlider.value.ToString();
 		SkyManager.Instance.SetWindScale((int)WindSlider.value);
 	}
 
 	private void RefreshWeatherBox(WeatherType type)
 	{
 		SelectedWeather = type;
+		if (NormalSprite.Instance == null || WeatherBoxList == null || WeatherBoxList.Count < 5)
+			return;
 		for (int i = 0; i < WeatherBoxList.Count; i++)
 		{
-			WeatherBoxList[i].sprite = NormalSprite.Instance.CheckBox2;
+			if (WeatherBoxList[i] != null)
+				WeatherBoxList[i].sprite = NormalSprite.Instance.CheckBox2;
 		}
 		switch (SelectedWeather)
 		{
 		case WeatherType.Clear:
-			WeatherBoxList[0].sprite = NormalSprite.Instance.CheckBoxYes2;
+			if (WeatherBoxList[0] != null) WeatherBoxList[0].sprite = NormalSprite.Instance.CheckBoxYes2;
 			break;
 		case WeatherType.Rain:
-			WeatherBoxList[1].sprite = NormalSprite.Instance.CheckBoxYes2;
+			if (WeatherBoxList[1] != null) WeatherBoxList[1].sprite = NormalSprite.Instance.CheckBoxYes2;
 			break;
 		case WeatherType.Thunder:
-			WeatherBoxList[4].sprite = NormalSprite.Instance.CheckBoxYes2;
+			if (WeatherBoxList[4] != null) WeatherBoxList[4].sprite = NormalSprite.Instance.CheckBoxYes2;
 			break;
 		case WeatherType.Snow:
-			WeatherBoxList[2].sprite = NormalSprite.Instance.CheckBoxYes2;
+			if (WeatherBoxList[2] != null) WeatherBoxList[2].sprite = NormalSprite.Instance.CheckBoxYes2;
 			break;
 		case WeatherType.Hail:
-			WeatherBoxList[3].sprite = NormalSprite.Instance.CheckBoxYes2;
+			if (WeatherBoxList[3] != null) WeatherBoxList[3].sprite = NormalSprite.Instance.CheckBoxYes2;
 			break;
 		case WeatherType.Wind:
 			break;
@@ -837,38 +876,47 @@ public class CreatePanel : MonoBehaviour
 
 	public void LeftLadderBtnEvent()
 	{
+		PruneGridSelections();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.SetLadder(isLeft: true, !gridSelectors[i].grid.HaveLeftLadder);
+			Grid grid = gridSelectors[i].grid;
+			grid.SetLadder(isLeft: true, !grid.HaveLeftLadder);
 		}
 	}
 
 	public void RightLadderBtnEvent()
 	{
+		PruneGridSelections();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.SetLadder(isLeft: false, !gridSelectors[i].grid.HaveRightLadder);
+			Grid grid = gridSelectors[i].grid;
+			grid.SetLadder(isLeft: false, !grid.HaveRightLadder);
 		}
 	}
 
 	public void TombBtnEvent()
 	{
+		PruneGridSelections();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.HaveGraveStone = !gridSelectors[i].grid.HaveGraveStone;
+			Grid grid = gridSelectors[i].grid;
+			grid.HaveGraveStone = !grid.HaveGraveStone;
 		}
 	}
 
 	public void CraterBtnEvent()
 	{
+		PruneGridSelections();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.HaveCrater = !gridSelectors[i].grid.HaveCrater;
+			Grid grid = gridSelectors[i].grid;
+			grid.HaveCrater = !grid.HaveCrater;
 		}
 	}
 
 	public void ClearPlantBtnEvent()
 	{
+		PruneGridSelections();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
 			Grid grid = gridSelectors[i].grid;
@@ -886,16 +934,19 @@ public class CreatePanel : MonoBehaviour
 	public void ClearGridBtnEvent()
 	{
 		BtnSound();
+		PruneGridSelections();
 		List<GridSelector> list = new List<GridSelector>(gridSelectors);
 		for (int i = 0; i < list.Count; i++)
 		{
-			list[i].CancelSelect();
+			if (list[i] != null)
+				list[i].CancelSelect();
 		}
 	}
 
 	public void ChoosePlantBtnEvent()
 	{
-		SeedChooser.Instance.OpenForCreate();
+		if (SeedChooser.Instance != null)
+			SeedChooser.Instance.OpenForCreate();
 	}
 
 	public void PlacePlantBtnEvent()
@@ -931,7 +982,8 @@ public class CreatePanel : MonoBehaviour
 
 	public void ChooseZombieBtnEvent()
 	{
-		ZombieChooser.Instance.OpenForCreate();
+		if (ZombieChooser.Instance != null)
+			ZombieChooser.Instance.OpenForCreate();
 	}
 
 	public void PlaceZombieBtnEvent()
@@ -1296,22 +1348,25 @@ public class CreatePanel : MonoBehaviour
 	public void ChangeHouseTypeBtn()
 	{
 		BtnSound();
-		CustomScence.Instance.mapPanel.CurrMapSave.HouseType = MapManager.Instance.mapList[0].ChangeDecoration(0);
-		HouseTypeText.text = (CustomScence.Instance.mapPanel.CurrMapSave.HouseType + 1).ToString();
+		if (!TryGetCustomMapEditor(out CustomMapSave save, out MapBase map)) return;
+		save.HouseType = map.ChangeDecoration(0);
+		if (HouseTypeText != null) HouseTypeText.text = (save.HouseType + 1).ToString();
 	}
 
 	public void ChangeFenceTypeBtn()
 	{
 		BtnSound();
-		CustomScence.Instance.mapPanel.CurrMapSave.FenceType = MapManager.Instance.mapList[0].ChangeDecoration(1);
-		FenceTypeText.text = (CustomScence.Instance.mapPanel.CurrMapSave.FenceType + 1).ToString();
+		if (!TryGetCustomMapEditor(out CustomMapSave save, out MapBase map)) return;
+		save.FenceType = map.ChangeDecoration(1);
+		if (FenceTypeText != null) FenceTypeText.text = (save.FenceType + 1).ToString();
 	}
 
 	public void ChangeFenceBackTypeBtn()
 	{
 		BtnSound();
-		CustomScence.Instance.mapPanel.CurrMapSave.FenceBackType = MapManager.Instance.mapList[0].ChangeDecoration(2);
-		FenceBackTypeText.text = (CustomScence.Instance.mapPanel.CurrMapSave.FenceBackType + 1).ToString();
+		if (!TryGetCustomMapEditor(out CustomMapSave save, out MapBase map)) return;
+		save.FenceBackType = map.ChangeDecoration(2);
+		if (FenceBackTypeText != null) FenceBackTypeText.text = (save.FenceBackType + 1).ToString();
 	}
 
 	private void BtnSound()
