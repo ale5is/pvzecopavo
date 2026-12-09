@@ -31,7 +31,12 @@ public class GridSelector : MonoBehaviour
 
 	private void OnMouseUp()
 	{
-		if (!MyTool.IsPointerOverGameObject() && CreatePanel.Instance != null)
+		if (CreatePanel.Instance == null)
+			return;
+
+		if (MyTool.IsPointerOverGameObject())
+			CreatePanel.Instance.CancelSelectorDrag();
+		else
 			CreatePanel.Instance.SelectorMouseUp();
 	}
 
