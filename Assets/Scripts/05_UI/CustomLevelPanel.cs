@@ -355,77 +355,42 @@ public class CustomLevelPanel : MonoBehaviour
 	}
 	public void MapSelect(MapType type)
 	{
+		if (ClickedMap < 1 || ClickedMap > 3)
+			return;
+
 		if (LvMapTypes == null)
 			LvMapTypes = new List<MapType>();
+		if (LvCustomMaps == null)
+			LvCustomMaps = new List<CustomMapSave>();
 
-		if (!LvMapTypes.Contains(type))
+		int slot = ClickedMap - 1;
+		// mapTypes is a compact runtime list; do not silently put slot 3 into
+		// slot 2 when the user has not selected the preceding map slots.
+		if (slot > LvMapTypes.Count)
 		{
-			if (ClickedMap == 1)
-			{
-				if (LvMapTypes.Count > 0)
-				{
-					LvMapTypes[0] = type;
-				}
-				else
-				{
-					LvMapTypes.Add(type);
-				}
-			}
-			else if (ClickedMap == 2)
-			{
-				if (LvMapTypes.Count > 1)
-				{
-					LvMapTypes[1] = type;
-				}
-				else
-				{
-					LvMapTypes.Add(type);
-				}
-			}
-			else if (ClickedMap == 3)
-			{
-				if (LvMapTypes.Count > 2)
-				{
-					LvMapTypes[2] = type;
-				}
-				else
-				{
-					LvMapTypes.Add(type);
-				}
-			}
-			List<MapType> list = new List<MapType>();
-			if (currMapSeries == MapSeries.Yard)
-			{
-				if (LvMapTypes.Contains(MapType.FrontYard))
-				{
-					list.Add(MapType.FrontYard);
-				}
-				if (LvMapTypes.Contains(MapType.BackYard))
-				{
-					list.Add(MapType.BackYard);
-				}
-				if (LvMapTypes.Contains(MapType.Roof))
-				{
-					list.Add(MapType.Roof);
-				}
-			}
-			else if (currMapSeries == MapSeries.Swamp)
-			{
-				if (LvMapTypes.Contains(MapType.FrontSwamp))
-				{
-					list.Add(MapType.FrontSwamp);
-				}
-				if (LvMapTypes.Contains(MapType.BackSwamp))
-				{
-					list.Add(MapType.BackSwamp);
-				}
-				if (LvMapTypes.Contains(MapType.Basement))
-				{
-					list.Add(MapType.Basement);
-				}
-			}
-			LvMapTypes = list;
+			Debug.LogWarning("[CustomLevelPanel] Select the previous map slots first.");
+			return;
 		}
+
+		if (LvMapTypes.Contains(type) &&
+			(slot >= LvMapTypes.Count || LvMapTypes[slot] != type))
+		{
+			return;
+		}
+
+		if (slot == LvMapTypes.Count)
+		{
+			LvMapTypes.Add(type);
+			LvCustomMaps.Add(null);
+		}
+		else
+		{
+			LvMapTypes[slot] = type;
+			while (LvCustomMaps.Count <= slot)
+				LvCustomMaps.Add(null);
+			LvCustomMaps[slot] = null;
+		}
+
 		LoadMapOptionName();
 		if (MapList != null)
 			MapList.transform.localScale = Vector3.zero;
@@ -433,81 +398,40 @@ public class CustomLevelPanel : MonoBehaviour
 
 	public void MapSelect(CustomMapSave save)
 	{
-		if (save == null)
+		if (save == null || ClickedMap < 1 || ClickedMap > 3)
 			return;
 
+		if (LvMapTypes == null)
+			LvMapTypes = new List<MapType>();
 		if (LvCustomMaps == null)
 			LvCustomMaps = new List<CustomMapSave>();
 
-		if (!LvCustomMaps.Contains(save))
+		int slot = ClickedMap - 1;
+		if (slot > LvMapTypes.Count)
 		{
-			if (ClickedMap == 1)
-			{
-				if (LvCustomMaps.Count > 0)
-				{
-					LvCustomMaps[0] = save;
-				}
-				else
-				{
-					LvCustomMaps.Add(save);
-				}
-			}
-			else if (ClickedMap == 2)
-			{
-				if (LvCustomMaps.Count > 1)
-				{
-					LvCustomMaps[1] = save;
-				}
-				else
-				{
-					LvCustomMaps.Add(save);
-				}
-			}
-			else if (ClickedMap == 3)
-			{
-				if (LvCustomMaps.Count > 2)
-				{
-					LvCustomMaps[2] = save;
-				}
-				else
-				{
-					LvCustomMaps.Add(save);
-				}
-			}
-			if (ClickedMap == 1)
-			{
-				if (LvMapTypes.Count > 0)
-				{
-					LvMapTypes[0] = save.mapType;
-				}
-				else
-				{
-					LvMapTypes.Add(save.mapType);
-				}
-			}
-			else if (ClickedMap == 2)
-			{
-				if (LvMapTypes.Count > 1)
-				{
-					LvMapTypes[1] = save.mapType;
-				}
-				else
-				{
-					LvMapTypes.Add(save.mapType);
-				}
-			}
-			else if (ClickedMap == 3)
-			{
-				if (LvMapTypes.Count > 2)
-				{
-					LvMapTypes[2] = save.mapType;
-				}
-				else
-				{
-					LvMapTypes.Add(save.mapType);
-				}
-			}
+			Debug.LogWarning("[CustomLevelPanel] Select the previous map slots first.");
+			return;
 		}
+
+		if (LvCustomMaps.Contains(save) &&
+			(slot >= LvCustomMaps.Count || LvCustomMaps[slot] != save))
+		{
+			return;
+		}
+
+		if (slot == LvMapTypes.Count)
+		{
+			LvMapTypes.Add(save.mapType);
+			LvCustomMaps.Add(save);
+		}
+		else
+		{
+			LvMapTypes[slot] = save.mapType;
+			while (LvCustomMaps.Count <= slot)
+				LvCustomMaps.Add(null);
+			LvCustomMaps[slot] = save;
+		}
+
 		LoadMapOptionName();
 		if (MapList != null)
 			MapList.transform.localScale = Vector3.zero;
@@ -526,7 +450,9 @@ public class CustomLevelPanel : MonoBehaviour
 			string text = "无地图";
 			if (LvMapTypes[i] == MapType.CustomYard)
 			{
-				if (LvCustomMaps.Count > i)
+				if (LvCustomMaps != null &&
+					LvCustomMaps.Count > i &&
+					LvCustomMaps[i] != null)
 				{
 					text = LvCustomMaps[i].MapName;
 				}
@@ -581,8 +507,41 @@ public class CustomLevelPanel : MonoBehaviour
 
 	public void SaveCurrMap()
 	{
-		if (GameManager.Instance == null ||
-			!GameManager.Instance.SaveCustomLevelFile(CurrLvSave))
+		if (CurrLvSave == null || GameManager.Instance == null)
+		{
+			Debug.LogWarning("[CustomLevelPanel] Cannot save because no custom level is selected.");
+			return;
+		}
+
+		CurrLvSave.LvName = LvNameText != null
+			? LvNameText.text
+			: CurrLvSave.LvName;
+		CurrLvSave.LvBrief = BriefText != null
+			? BriefText.text
+			: CurrLvSave.LvBrief;
+		CurrLvSave.lVType = currLvType;
+		CurrLvSave.series = currMapSeries;
+		CurrLvSave.mapTypes = LvMapTypes != null
+			? new List<MapType>(LvMapTypes)
+			: new List<MapType>();
+
+		CurrLvSave.customMapFiles = new List<string>();
+		for (int i = 0; i < CurrLvSave.mapTypes.Count; i++)
+		{
+			string fileName = string.Empty;
+			if (CurrLvSave.mapTypes[i] == MapType.CustomYard &&
+				LvCustomMaps != null &&
+				LvCustomMaps.Count > i &&
+				LvCustomMaps[i] != null &&
+				!string.IsNullOrEmpty(LvCustomMaps[i].SavePath))
+			{
+				fileName = Path.GetFileName(LvCustomMaps[i].SavePath);
+			}
+
+			CurrLvSave.customMapFiles.Add(fileName);
+		}
+
+		if (!GameManager.Instance.SaveCustomLevelFile(CurrLvSave))
 		{
 			Debug.LogError("[CustomLevelPanel] Custom level could not be saved through the managed save service.");
 		}
@@ -597,9 +556,45 @@ public class CustomLevelPanel : MonoBehaviour
 		if (BriefText != null) BriefText.text = save.LvBrief;
 		currLvType = save.lVType;
 		currMapSeries = save.series;
+		CurrLvSave = save;
 		LvMapTypes = save.mapTypes != null
 			? new List<MapType>(save.mapTypes)
 			: new List<MapType>();
+		LvCustomMaps = new List<CustomMapSave>();
+
+		List<CustomMapSave> availableCustomMaps = null;
+		if (LvMapTypes.Contains(MapType.CustomYard) &&
+			GameManager.Instance != null)
+		{
+			availableCustomMaps = GameManager.Instance.LoadCustomMapFile();
+		}
+
+		for (int i = 0; i < LvMapTypes.Count; i++)
+		{
+			CustomMapSave selectedMap = null;
+			if (LvMapTypes[i] == MapType.CustomYard &&
+				availableCustomMaps != null &&
+				save.customMapFiles != null &&
+				i < save.customMapFiles.Count &&
+				!string.IsNullOrEmpty(save.customMapFiles[i]))
+			{
+				for (int j = 0; j < availableCustomMaps.Count; j++)
+				{
+					CustomMapSave candidate = availableCustomMaps[j];
+					if (candidate != null &&
+						string.Equals(
+							Path.GetFileName(candidate.SavePath),
+							save.customMapFiles[i],
+							System.StringComparison.OrdinalIgnoreCase))
+					{
+						selectedMap = candidate;
+						break;
+					}
+				}
+			}
+
+			LvCustomMaps.Add(selectedMap);
+		}
 
 		if (ThemeText != null && MapManager.Instance != null)
 			ThemeText.text = MapManager.Instance.MapSeriesName(currMapSeries);
@@ -607,7 +602,6 @@ public class CustomLevelPanel : MonoBehaviour
 			LvTypeText.text = LVManager.Instance.LvTypeName(currLvType);
 		LoadMapOptionName();
 		LoadPreviewImage();
-		CurrLvSave = save;
 		for (int i = 0; i < lvSaveOptions.Count; i++)
 		{
 			if (lvSaveOptions[i] != null)
