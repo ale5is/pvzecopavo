@@ -56,6 +56,7 @@ public class MapCloud : MonoBehaviour
 
 	public void ClientInit(bool isShadow, MapBase map, float speed, int spriteId)
 	{
+		CurrMap = null;
 		if (map == null || CloudSprites == null ||
 			spriteId < 0 || spriteId >= CloudSprites.Count)
 		{
