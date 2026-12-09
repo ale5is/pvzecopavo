@@ -1626,3 +1626,6 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - No se ejecutó compilación ni Unity; la serialización real de JsonUtility y el flujo de UI aún necesitan prueba en Editor.
 
 - Se añadió una variante de LoadCustomMapFile(createDefault) y la restauración de referencias de niveles usa createDefault=false. Abrir un nivel que referencia mapas personalizados ya no crea un mapa predeterminado como efecto secundario de la búsqueda.
+
+- Se corrigió la entrada al editor desde CustomLevelPanel: ahora usa la referencia de mapa personalizado guardada en la ranura seleccionada (o la primera referencia válida), asigna esa misma referencia a CustomMapPanel y ejecuta CustomMapEditInit con sus dimensiones/datos. Antes abría un CustomYard genérico y dependía de un CurrMapSave posiblemente obsoleto.
+- Tanto CustomLevelPanel como CustomMapPanel limpian mapas de previsualización anteriores antes de crear el mapa único que el editor espera en mapList[0].
