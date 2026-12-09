@@ -229,28 +229,63 @@ public class Vase : MonoBehaviour
 
 	public void BreakEvent(bool synClient = false)
 	{
-		if (GameManager.Instance.isClient && !synClient)
+		if (GameManager.Instance == null ||
+			(GameManager.Instance.isClient && !synClient))
 		{
 			return;
 		}
-		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.vase_breaking, base.transform.position);
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.VaseParticle).transform.position = base.transform.position + new Vector3(0f, 0.3f);
+
+		if (AudioManager.Instance != null &&
+			GameManager.Instance.AudioConf != null &&
+			GameManager.Instance.AudioConf.vase_breaking != null)
+		{
+			AudioManager.Instance.PlayEFAudio(
+				GameManager.Instance.AudioConf.vase_breaking,
+				transform.position
+			);
+		}
+
+		if (PoolManager.Instance != null &&
+			GameManager.Instance.GameConf != null &&
+			GameManager.Instance.GameConf.VaseParticle != null)
+		{
+			GameObject particle = PoolManager.Instance.GetObj(
+				GameManager.Instance.GameConf.VaseParticle
+			);
+			if (particle != null)
+				particle.transform.position = transform.position + new Vector3(0f, 0.3f);
+		}
+
 		if (!GameManager.Instance.isClient)
 		{
-			if (plantType != PlantType.Nope)
+			if (plantType != PlantType.Nope && SeedBank.Instance != null)
 			{
-				SeedBank.Instance.SpawnDropCard(plantType, ZombieType.Nope, base.transform.position);
+				SeedBank.Instance.SpawnDropCard(
+					plantType,
+					ZombieType.Nope,
+					transform.position
+				);
 			}
-			else if (zombieType != ZombieType.Nope)
+			else if (zombieType != ZombieType.Nope &&
+				ZombieManager.Instance != null && CurrGrid != null)
 			{
-				ZombieBase component = ZombieManager.Instance.GetNewZombie(zombieType).GetComponent<ZombieBase>();
-				ZombieManager.Instance.UpdateZombie(zombieType, component, CurrGrid.Position, CurrGrid.Point.y);
-				if (CurrGrid.isNoIceWater)
+				ZombieBase component = ZombieManager.Instance.GetNewZombie(zombieType);
+				if (component != null)
 				{
-					component.DirctInWater();
+					ZombieManager.Instance.UpdateZombie(
+						zombieType,
+						component,
+						CurrGrid.Position,
+						CurrGrid.Point.y
+					);
+					if (CurrGrid.isNoIceWater)
+						component.DirctInWater();
 				}
 			}
-			if (GameManager.Instance.isServer && !breaking)
+
+			if (GameManager.Instance.isServer &&
+				!breaking &&
+				OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
@@ -259,12 +294,18 @@ public class Vase : MonoBehaviour
 				OnlineNetworkServer.Instance.SendSynBag(synItem);
 			}
 		}
-		CurrGrid.Vases.Remove(this);
-		LvItemManager.Instance.DestoryVase(this);
+
+		if (CurrGrid != null && CurrGrid.Vases != null)
+			CurrGrid.Vases.Remove(this);
+		if (LvItemManager.Instance != null)
+			LvItemManager.Instance.DestoryVase(this);
 	}
 
 	public void CheckLight()
 	{
+		if (CurrGrid == null || LvItemManager.Instance == null || REnderer == null)
+			return;
+
 		bool flag = false;
 		float xx = 1f;
 		if (!isLighted && (CurrGrid.LightNum >= 3 || LvItemManager.Instance.VaseAlwaysLight))
@@ -289,6 +330,9 @@ public class Vase : MonoBehaviour
 
 	private IEnumerator Tofloat(float xx)
 	{
+		if (REnderer == null)
+			yield break;
+
 		float oo = 3f;
 		if (REnderer.color.a > xx)
 		{
@@ -314,6 +358,9 @@ public class Vase : MonoBehaviour
 
 	public void OnlineSyn(SynItem syn)
 	{
+		if (syn == null || syn.SynCode == null || syn.SynCode.Length < 2)
+			return;
+
 		if (syn.SynCode[0] == 1)
 		{
 			BreakVase();
