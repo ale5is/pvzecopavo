@@ -26,6 +26,7 @@ public class UIPlantCardAnimation : MonoBehaviour
 
 	public void CreateInit(Vector2 initPos, UIPlantCardNC nC, PlantCard pC)
 	{
+		isPooled = false;
 		if (nC == null || pC == null ||
 			SeedBank.Instance == null ||
 			SeedChooser.Instance == null ||
@@ -37,7 +38,8 @@ public class UIPlantCardAnimation : MonoBehaviour
 			return;
 		}
 
-		isPooled = false;
+		if (SeedBank.Instance.uICardAnims == null)
+			SeedBank.Instance.uICardAnims = new System.Collections.Generic.List<UIPlantCardAnimation>();
 		SeedBank.Instance.uICardAnims.Add(this);
 		transform.position = initPos;
 		transform.localScale = SeedChooser.Instance.ForGetSizeNc.transform.localScale;
