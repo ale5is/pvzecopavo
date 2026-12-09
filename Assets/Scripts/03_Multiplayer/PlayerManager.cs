@@ -406,6 +406,9 @@ public class PlayerManager : MonoBehaviour
             if (list[i] != null)
                 list[i].Destroy();
         }
+
+        // Remove any stale null/destroyed entries left in the original list.
+        Coins.Clear();
     }
 
 	public void AddSunNumUpdateActionListener(UnityAction action)
