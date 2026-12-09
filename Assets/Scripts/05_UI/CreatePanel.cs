@@ -770,6 +770,11 @@ public class CreatePanel : MonoBehaviour
 			: null;
 	}
 
+	public void CancelSelectorDrag()
+	{
+		LastSelector = null;
+	}
+
 	public void SelectorMouseUp()
 	{
 		GridSelector originSelector = LastSelector;
