@@ -806,20 +806,23 @@ public class SkyManager : MonoBehaviour
             return;
         }
 
-        if (SnowScale > 0)
+        if (scale > 0)
         {
-            SetSnowScale(
-                0,
-                isDirect: false
-            );
-        }
+            if (SnowScale > 0)
+            {
+                SetSnowScale(
+                    0,
+                    isDirect: false
+                );
+            }
 
-        if (HailScale > 0)
-        {
-            SetHailScale(
-                0,
-                isDirect: false
-            );
+            if (HailScale > 0)
+            {
+                SetHailScale(
+                    0,
+                    isDirect: false
+                );
+            }
         }
 
         RainScale = scale;
@@ -1031,26 +1034,27 @@ public class SkyManager : MonoBehaviour
 
         SnowScale = scale;
 
+        if (SnowScale > 0)
+        {
+            if (RainScale > 0)
+            {
+                SetRainScale(
+                    0,
+                    isDirect: false
+                );
+            }
+
+            if (HailScale > 0)
+            {
+                SetHailScale(
+                    0,
+                    isDirect: false
+                );
+            }
+        }
+
         if (gobalLight != null)
-        {
             gobalLight.SnowScaleChange(!isDirect);
-        }
-
-        if (RainScale > 0)
-        {
-            SetRainScale(
-                0,
-                isDirect: false
-            );
-        }
-
-        if (HailScale > 0)
-        {
-            SetHailScale(
-                0,
-                isDirect: false
-            );
-        }
 
         if (SnowScale == 0 &&
             isDirect)
@@ -1185,23 +1189,26 @@ public class SkyManager : MonoBehaviour
             return;
         }
 
-        if (SnowScale > 0)
-        {
-            SetSnowScale(
-                0,
-                isDirect: false
-            );
-        }
-
-        if (RainScale > 0)
-        {
-            SetRainScale(
-                0,
-                isDirect: false
-            );
-        }
-
         HailScale = scale;
+
+        if (HailScale > 0)
+        {
+            if (SnowScale > 0)
+            {
+                SetSnowScale(
+                    0,
+                    isDirect: false
+                );
+            }
+
+            if (RainScale > 0)
+            {
+                SetRainScale(
+                    0,
+                    isDirect: false
+                );
+            }
+        }
 
         float num =
             HailScale * 30 + 100;
