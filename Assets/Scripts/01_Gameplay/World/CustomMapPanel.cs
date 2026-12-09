@@ -152,6 +152,9 @@ public class CustomMapPanel : MonoBehaviour
             return;
 
         CloseBtn();
+        // The custom editor uses mapList[0]; clear maps left by a previous
+        // preview/editor session before creating the map being edited.
+        MapManager.Instance.ResetScence();
         MapManager.Instance.CreateMap(new List<MapType> { MapType.CustomYard });
         if (MapManager.Instance.mapList == null || MapManager.Instance.mapList.Count == 0 ||
             MapManager.Instance.mapList[0] == null)
