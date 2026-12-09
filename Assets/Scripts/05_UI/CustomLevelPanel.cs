@@ -212,6 +212,18 @@ public class CustomLevelPanel : MonoBehaviour
 				? LvCustomMaps[selectedSlot]
 				: null;
 
+		if (selectedMap == null && LvCustomMaps != null)
+		{
+			for (int i = 0; i < LvCustomMaps.Count; i++)
+			{
+				if (LvCustomMaps[i] != null)
+				{
+					selectedMap = LvCustomMaps[i];
+					break;
+				}
+			}
+		}
+
 		if (selectedMap == null)
 		{
 			Debug.LogWarning("[CustomLevelPanel] Select a saved custom map before editing it from this level.");
