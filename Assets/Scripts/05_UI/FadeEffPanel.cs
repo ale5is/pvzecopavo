@@ -11,9 +11,41 @@ public class FadeEffPanel : MonoBehaviour
 
 	private Image fadeImage;
 
+	private Coroutine fadeCoroutine;
+
 	private void Awake()
 	{
 		Instance = this;
+		fadeImage = GetComponent<Image>();
+	}
+
+	private void OnDestroy()
+	{
+		if (Instance == this)
+			Instance = null;
+	}
+
+	private void OnDisable()
+	{
+		if (fadeCoroutine != null)
+		{
+			StopCoroutine(fadeCoroutine);
+			fadeCoroutine = null;
+		}
+	}
+
+	private void StartFade(IEnumerator routine)
+	{
+		if (fadeCoroutine != null)
+			StopCoroutine(fadeCoroutine);
+
+		fadeCoroutine = StartCoroutine(RunFade(routine));
+	}
+
+	private IEnumerator RunFade(IEnumerator routine)
+	{
+		yield return routine;
+		fadeCoroutine = null;
 	}
 
 	private void Start()
@@ -29,17 +61,17 @@ public class FadeEffPanel : MonoBehaviour
 
 	public void FadeOut()
 	{
-		StartCoroutine(FadeRoutine(0f, 1f));
+		StartFade(FadeRoutine(0f, 1f));
 	}
 
 	public void FadeIn()
 	{
-		StartCoroutine(FadeRoutine(0.8f, 0f));
+		StartFade(FadeRoutine(0.8f, 0f));
 	}
 
 	public void FadeOutIn(UnityAction action)
 	{
-		StartCoroutine(FadeOutInRoutine(action));
+		StartFade(FadeOutInRoutine(action));
 	}
 
 	private IEnumerator FadeRoutine(float startAlpha, float targetAlpha)
