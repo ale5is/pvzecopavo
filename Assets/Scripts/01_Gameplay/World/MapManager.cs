@@ -116,6 +116,12 @@ public class MapManager : MonoBehaviour
 
 	public void ResetScence()
 	{
+		if (iceroads == null) iceroads = new List<Iceroad>();
+		if (puddles == null) puddles = new List<Puddle>();
+		if (mapList == null) mapList = new List<MapBase>();
+		if (portalCs == null) portalCs = new List<PortalController>();
+		if (obstacles == null) obstacles = new List<Obstacle>();
+
 		List<Iceroad> list = new List<Iceroad>(iceroads);
 		for (int i = 0; i < list.Count; i++)
 		{
@@ -412,7 +418,9 @@ public class MapManager : MonoBehaviour
 	}
 public void CreatePortal(int num, int type)
 	{
-		if (mapList == null || portalCs == null ||
+		if (portalCs == null)
+			portalCs = new List<PortalController>();
+		if (mapList == null ||
 			mapList.Count == 0 || mapList[0] == null)
 		{
 			Debug.LogWarning("[MapManager] Portal creation skipped because no active map exists.");
@@ -446,7 +454,9 @@ public void CreatePortal(int num, int type)
 
 	public void ClientCreatePortal(PortalSpawn spawn)
 	{
-		if (spawn == null || mapList == null || portalCs == null ||
+		if (portalCs == null)
+			portalCs = new List<PortalController>();
+		if (spawn == null || mapList == null ||
 			mapList.Count == 0 || mapList[0] == null)
 		{
 			Debug.LogWarning("[MapManager] Client portal creation skipped because no active map exists.");
@@ -525,6 +535,9 @@ public void CreatePortal(int num, int type)
 
 	public MapBase GetCurrMap(Vector3 pos)
 	{
+		if (mapList == null)
+			return null;
+
 		for (int i = 0; i < mapList.Count; i++)
 		{
 			if (mapList[i] == null)
@@ -545,6 +558,9 @@ public void CreatePortal(int num, int type)
 
 	public MapBase GetNearestMap(Vector3 pos)
 	{
+		if (mapList == null)
+			return null;
+
 		float num = float.MaxValue;
 		MapBase result = null;
 		for (int i = 0; i < mapList.Count; i++)
