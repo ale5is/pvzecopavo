@@ -101,7 +101,9 @@ public class Portal : MonoBehaviour
 
 	public Portal GetNextPortal()
 	{
-		return Controller.GetNextPortal(this);
+		return Controller != null
+			? Controller.GetNextPortal(this)
+			: null;
 	}
 
 	private void FixedUpdate()
