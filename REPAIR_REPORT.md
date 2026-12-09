@@ -1381,3 +1381,8 @@ A further ten controllers were inspected: `Zombie_imp`, `Zombie_pogo`, `Zombie_y
 - Al borrar contenido personalizado, el servicio elimina el archivo actual, su respaldo y el archivo heredado equivalente; así una importación antigua no reaparece después de que el usuario lo haya borrado.
 - Se endurecieron los paneles de niveles personalizados y sus opciones: creación de filas, selección, carga, confirmación de borrado y componentes UI ausentes ya no provocan desreferencias directas en los caminos revisados.
 - AcvmentManager ahora persiste también los incrementos posteriores de logros repetibles y reconstruye su interfaz si Unity destruye una fila; StatsManager limita contadores a Int32 para evitar overflow.
+
+- Se añadió recuperación de archivos de contenido personalizado .config.bak: el cargador prefiere el .config válido, luego recupera el respaldo y finalmente el .smf heredado. La eliminación explícita limpia también el respaldo y el archivo heredado para que no reaparezca tras reiniciar.
+- CustomLevelPanel ahora valida sus dependencias de UI/editor, crea opciones con comprobación de prefab, limpia referencias nulas y evita fallos al cambiar tema o abrir el selector de mapas.
+- CustomSaveOption valida datos y paneles antes de ejecutar acciones.
+- CustomYard calcula el índice de cada baldosa usando el ancho real con el que se creó la cuadrícula, no un valor antiguo/inválido almacenado dentro del archivo. Las dimensiones y listas incompletas siguen degradando las celdas ausentes a césped.
