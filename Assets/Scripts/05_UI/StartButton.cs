@@ -10,18 +10,21 @@ public class StartButton : MonoBehaviour, IPointerEnterHandler, IEventSystemHand
 
     private void Awake()
     {
-        LightImage = base.transform.Find("Light").GetComponent<Image>();
-        LightImage.transform.localScale = Vector3.zero;
+        Transform light = base.transform.Find("Light");
+        LightImage = light != null ? light.GetComponent<Image>() : null;
 
-        Debug.Log(
-            "[StartButton] Awake | " +
-            "GameObject=" + gameObject.name
-        );
+        if (LightImage != null)
+            if (LightImage != null)
+            LightImage.transform.localScale = Vector3.zero;
+
+        if (LightImage == null)
+            Debug.LogWarning("[StartButton] Optional Light image is missing.");
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        LightImage.transform.localScale = Vector3.one;
+        if (LightImage != null)
+            LightImage.transform.localScale = Vector3.one;
     }
 
     public void OnPointerExit(PointerEventData eventData)
