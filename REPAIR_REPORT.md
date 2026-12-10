@@ -1800,3 +1800,14 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Se eliminó el path absoluto de una máquina Windows del archivo de preferencias de muestra saves/Setting.smf; los demás valores se conservaron.
 - Se añadió /saves/ a .gitignore para que nuevas partidas y preferencias locales no se agreguen accidentalmente al repositorio. Los archivos saves/fdg ya versionados no se borraron ni se quitaron del historial en esta pasada.
 - No se modificó main. Revisión estática solamente; sin Unity, compilación, Play Mode ni builds.
+
+## UI de selección, economía y contenido personalizado — continuación (2026-12-10)
+
+- ZombieChooser ahora tolera listas de páginas ausentes, IDs de carta no válidos, referencias de UI faltantes y dependencias de escena no disponibles; la coroutine de movimiento termina si no existe RectTransform. Se añadió guard al botón de preparación.
+- SeedChooser resuelve dependencias desde los singletons del juego cuando no fueron asignadas en el Inspector, valida el perfil/label antes de enviar ready-state, evita acceder a listas de estados nulas y elimina trazas de depuración por cada pulsación. Se conservaron los textos originales del botón.
+- Allcoin ya no responde a clics sobre UI ni inicia cobros sin PlayerManager. La animación de salto se cancela al recoger por clic o imán, y el timeout de desaparición se cancela al iniciar la recogida para evitar dos coroutines moviendo el mismo objeto.
+- CustomMapPanel comprueba que GameManager exista antes de crear un mapa.
+- Se encontró que GetCustomMapReference ignoraba los niveles heredados sin customMapFiles. Ahora un slot CustomYard sin nombre de archivo explícito bloquea conservadoramente el borrado de mapas hasta que el nivel se resuelva y guarde, evitando borrar un mapa posiblemente referenciado.
+- El borrado de contenido personalizado elimina primero respaldos y copia heredada, y deja el archivo canónico para el final; si una operación falla, se conserva una copia primaria siempre que sea posible.
+- SaveSetting ahora conserva valores previamente cargados cuando SkyManager, SeedBank, AudioManager o SetPanel no están vivos en la escena actual; solo sobrescribe cada preferencia cuando su manager está disponible. Esto evita que salir al menú restablezca lluvia/niebla, selector de cartas, volumen o ajustes de pantalla a valores por defecto.
+- Verificación estática de delimitadores en los ocho archivos principales de esta pasada: balanceados. No se ejecutaron pruebas runtime ni compilación.
