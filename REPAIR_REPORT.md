@@ -1744,3 +1744,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Comprobación léxica en StartButton y tres controles de menú: todos balanceados.
 
 - LVManager: los callbacks diferidos de Game Over y GameWin toleran que GameManager/LV ya no existan cuando se pulsa la confirmación o se dispara la transición de premio; el flujo de retorno usa la limpieza existente.
+
+- SkyManager: los setters de lluvia, nieve y granizo validan las partículas/audio requeridos antes de iniciar transiciones; las actualizaciones de luz, grids, plantas y envío de comandos de clima toleran referencias opcionales ausentes. No se altera el protocolo de WeatherChange.
