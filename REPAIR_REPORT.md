@@ -1963,3 +1963,10 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Se inspeccionó `Assets/Scenes/level0.unity`: el botón activo de eliminación de perfil está enlazado a `EditUser.OpenDelete`, y el callback de confirmación actual captura el `SaveOption` concreto.
 - La escena conserva un panel antiguo `ConfirmDelete` con `m_IsActive: 0` y un botón serializado a `EditUser.DeleteConfirm`; el flujo actual no activa ese panel. El método público se mantiene como entrada segura que vuelve a pedir confirmación, evitando una eliminación directa si un listener legado se ejecutara.
 - `DeleteCancel` también pertenece a ese panel inactivo. No se modificaron los listeners YAML de la escena para evitar cambios innecesarios en UI serializada.
+
+
+### Compatibilidad tras activar la serialización de los modelos
+- Se cubrieron los casos en que una versión anterior pudo dejar JSON vacío/incompleto: `LoadSetting` distingue un campo de volumen ausente de un volumen cero intencional y usa 1.0 solo cuando falta la propiedad.
+- `LoadStatsAndAchievements` y `LoadLvInfo` ahora omiten candidatos vacíos y siguen intentando .bak/legacy, en lugar de aceptar una instancia vacía y tapar un respaldo con datos.
+- Junto con las validaciones ya añadidas para perfiles, mapas y niveles personalizados, se evita aceptar objetos JSON vacíos como guardados válidos.
+- Verificación estática de las siete guardas/defaults: todas presentes; escaneo léxico de `GameManager.cs` sin delimitadores o cadenas sin cerrar. Sigue pendiente una prueba de recuperación con copias de respaldo reales y round-trip de JsonUtility en Unity.
