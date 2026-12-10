@@ -1903,3 +1903,6 @@ No se ejecutaron importación, compilación ni pruebas de Animator en runtime.
 - Ambos métodos ahora requieren `IsValidProfileDirectory(lastSavePath)` antes de combinar rutas, leer archivos, migrar respaldos o escribir progreso.
 - Se mantiene el formato de archivos `Wsave*.config` y la recuperación/migración existente.
 - Verificación estática: ambos métodos contienen la guarda de ruta y ya no usan la comprobación débil de cadena vacía. No se ejecutó Unity ni pruebas de migración/runtime.
+
+
+- La misma revisión de todas las combinaciones con `lastSavePath` encontró dos guardas débiles adicionales: `TryLoadLastSave` y `LoadStatsAndAchievements` solo comprobaban que la cadena no estuviera vacía. Ahora ambos exigen `IsValidProfileDirectory` antes de abrir el archivo del perfil. Verificación estática de las cuatro rutas de lectura/escritura (perfil principal, estadísticas y progreso de nivel): registrada; sin pruebas de ejecución.
