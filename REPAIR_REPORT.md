@@ -1772,3 +1772,6 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - CustomMapPanel muestra un aviso en español indicando qué nivel debe actualizarse antes de eliminar el mapa.
 - La comprobación usa el nombre de archivo persistido por el formato actual. Los saves heredados que no guardaban nombres de archivo siguen siendo ambiguos; no se bloquea indiscriminadamente el borrado de todos los mapas por esa razón.
 - Verificación estática de las rutas de guardado, carga y borrado. No se ejecutó Unity ni compilación.
+
+- La eliminación de mapas y niveles personalizados ahora captura el objeto exacto mostrado en el diálogo de confirmación. Si la selección cambia mientras el diálogo está abierto, no se elimina accidentalmente el elemento que quedó seleccionado después.
+- El borrado de mapas también vuelve a comprobar referencias al confirmar; no depende solo de la comprobación previa al abrir el diálogo.
