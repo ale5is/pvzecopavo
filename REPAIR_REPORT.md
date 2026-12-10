@@ -1906,3 +1906,11 @@ No se ejecutaron importación, compilación ni pruebas de Animator en runtime.
 
 
 - La misma revisión de todas las combinaciones con `lastSavePath` encontró dos guardas débiles adicionales: `TryLoadLastSave` y `LoadStatsAndAchievements` solo comprobaban que la cadena no estuviera vacía. Ahora ambos exigen `IsValidProfileDirectory` antes de abrir el archivo del perfil. Verificación estática de las cuatro rutas de lectura/escritura (perfil principal, estadísticas y progreso de nivel): registrada; sin pruebas de ejecución.
+
+
+## Confirmación de borrado de mapas personalizados — 2026-12-10
+
+- Se encontró que el método público sin argumentos `CustomMapPanel.DeleteConfirm()` todavía eliminaba directamente `CurrMapSave`, aunque el flujo nuevo de confirmación ya capturaba el objeto exacto.
+- Ese punto de entrada público puede permanecer referenciado por eventos serializados de Unity. Ahora redirige a `DeleteBtnEvent()` para volver a solicitar confirmación, en lugar de borrar directamente el mapa actualmente seleccionado.
+- El callback de confirmación sigue usando el objeto capturado al abrir el diálogo y la eliminación final conserva las comprobaciones de referencias desde niveles.
+- Verificación estática: el método público solicita confirmación, el callback usa el objetivo capturado y el borrado final recibe el objetivo como parámetro. No se ejecutó la escena ni se inspeccionaron los listeners serializados en runtime.
