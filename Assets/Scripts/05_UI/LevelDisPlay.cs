@@ -94,12 +94,10 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             }
         }
 
-        if (lv.BootyPlant == PlantType.Nope)
-        {
-            if (LvCard != null)
-                LvCard.transform.localScale = Vector3.zero;
-        }
-        else
+        if (LvCard != null)
+            LvCard.transform.localScale = Vector3.zero;
+
+        if (lv.BootyPlant != PlantType.Nope)
         {
             if (LvCard != null && SeedChooser.Instance != null)
             {
