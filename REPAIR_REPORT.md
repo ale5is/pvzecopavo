@@ -1859,3 +1859,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Se detectó que `StatsEnum` y `GetStatsName` definían `CheatSquashNum`, `EatGraveNum` y `WakeUpNum`, pero la lista `StatsList` no las incluía. Los valores podían guardarse y mantenerse en el perfil sin aparecer nunca en el visor.
 - Se añadieron las tres entradas a la lista de presentación, conservando los IDs/índices serializados existentes y el orden de los valores del enum.
 - Verificación estática: las tres entradas están presentes en `StatsList`, el enum y `GetStatsName`; no se cambió el formato del guardado. No se ejecutó Unity ni una prueba visual del panel.
+
+- Verificación adicional posterior a los cambios: los 19 valores de `StatsEnum` aparecen exactamente una vez en `StatsList`; no hay valores omitidos, duplicados ni extras. El escaneo léxico de llaves/paréntesis/corchetes de `EditUser.cs` y `StatsManager.cs` quedó balanceado.
