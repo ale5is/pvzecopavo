@@ -1735,3 +1735,7 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Los marcadores antiguos YardStone/SwampStone dejan de depender de EventSystem.current y de un SpriteRenderer no comprobado; su click sigue sin alterar la selección, que corresponde a SelectMap.
 - StoreScence limpia el handle de cierre de burbuja después de cancelar su coroutine.
 - Comprobación léxica en nueve archivos del menú: todos balanceados.
+
+- AlmcPlantLoader: cambiar a una planta o zombi ahora elimina también el preview opuesto aunque el preview solicitado coincida con el anterior; pedir ambos tipos vacíos limpia el preview. Se invalidan las referencias, el tipo de zombi y el texto/arte anterior para evitar que la selección nueva conserve elementos obsoletos.
+- BigTitle protege sus textos opcionales y limpia su singleton al destruirse. UIPlantCardNC y UIPlantCardAnimation fueron revisados estáticamente sin cambios adicionales.
+- Comprobación léxica de delimitadores en cuatro archivos de almanaque/UI: todos balanceados.
