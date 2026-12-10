@@ -1970,3 +1970,6 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - `LoadStatsAndAchievements` y `LoadLvInfo` ahora omiten candidatos vacíos y siguen intentando .bak/legacy, en lugar de aceptar una instancia vacía y tapar un respaldo con datos.
 - Junto con las validaciones ya añadidas para perfiles, mapas y niveles personalizados, se evita aceptar objetos JSON vacíos como guardados válidos.
 - Verificación estática de las siete guardas/defaults: todas presentes; escaneo léxico de `GameManager.cs` sin delimitadores o cadenas sin cerrar. Sigue pendiente una prueba de recuperación con copias de respaldo reales y round-trip de JsonUtility en Unity.
+
+
+- `LoadSetting` también recupera desde `SettingInfo.bak` si el archivo principal es inválido o un JSON vacío. No reescribe el respaldo durante la recuperación; conserva volúmenes en cero cuando están presentes explícitamente y solo usa 1.0 cuando falta la propiedad.
