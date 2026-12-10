@@ -1922,3 +1922,12 @@ No se ejecutaron importación, compilación ni pruebas de Animator en runtime.
 ### Comprobación léxica tras las últimas correcciones — 2026-12-10
 - `GameManager.cs`, `EditUser.cs`, `StatsManager.cs` y `CustomMapPanel.cs` se volvieron a escanear después de los cambios: llaves, paréntesis y corchetes balanceados; sin cadenas ni comentarios de bloque sin cerrar.
 - Esta comprobación no sustituye el compilador C# de Unity ni valida símbolos, tipos, referencias o API disponibles en el perfil .NET del proyecto.
+
+
+### Contexto de los seis estados Animator sin Motion
+Se cruzaron los estados candidatos con sus scripts controladores antes de decidir si corregirlos:
+- `Cage_Controller`: el estado base vacío funciona como estado estático; `Cage.cs` reproduce explícitamente `CageSplit` al recibir el impacto.
+- `SlotMachine_Controller`: `SlotMachine.cs` reproduce explícitamente `down`, `up` y vuelve a `New State` al finalizar el giro; el estado sin clip es el reposo esperado.
+- `BackYardLeaf` y `FrontYardLeaf`: sus scripts actualizan el parámetro entero `Change`; el estado vacío es el punto de partida y las transiciones dependen de ese parámetro. No se alteró el comportamiento de viento sin una prueba de Animator.
+- `ScaredyShroom_Controller` y `Squash_Controller`: el estado vacío pertenece a la capa secundaria `Eye Layer`; sus scripts no muestran una llamada directa que justifique asignarle un clip.
+- Resultado: no se aplicaron asignaciones especulativas de clips. Quedan documentados para una comprobación visual en Editor, especialmente las transiciones de hojas con `m_HasExitTime`.
