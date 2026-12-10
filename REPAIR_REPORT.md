@@ -1982,3 +1982,9 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 
 
 - Comparación de los cinco modelos modificados contra el estado previo de esta rama (`7a81cda`): todos los campos públicos, nombres, tipos y valores iniciales permanecen idénticos. El cambio de serialización solo añade `[Serializable]` y `using System`; no altera el esquema JSON existente.
+
+
+## Inventario de clips y metadatos de assets — 2026-12-10
+- Los 416 archivos `.anim` tienen contenido no vacío; el más pequeño ocupa 1.293 bytes. Se encontraron seis pares con contenido binario/textual idéntico (12 archivos en total), sin modificar porque pueden ser duplicados intencionales usados por objetos distintos.
+- Los 6.593 archivos `.meta` tienen 6.593 blobs distintos: no se detectaron archivos meta completamente idénticos. Esto no sustituye la validación exhaustiva de GUID únicos, ya que dos archivos meta podrían compartir GUID y diferir en otros campos.
+- El cruce completo de GUID de cada referencia externa sigue pendiente de una herramienta de importación de Unity o un índice de GUID generado sobre todo el árbol.
