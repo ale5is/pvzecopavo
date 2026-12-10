@@ -1727,3 +1727,11 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Verificación léxica de delimitadores en Adventure y los dos scripts de almanaque: todos balanceados.
 
 - StoreScence.DaveLoadInfo ahora invalida el handle de la coroutine de cierre de burbuja después de detenerla; antes el handle no nulo podía bloquear los siguientes diálogos breves de Crazy Dave.
+
+## Controles del menú principal y selección de mapas (2026-12-10)
+
+- Se protegieron los botones de logros, ayuda, personalización y regreso multijugador frente a referencias ausentes de GameManager, CameraControl, AudioManager, AudioConf, renderer y paneles.
+- AdventureHand ahora valida Animator/Masks y limpia su singleton al destruirse.
+- Los marcadores antiguos YardStone/SwampStone dejan de depender de EventSystem.current y de un SpriteRenderer no comprobado; su click sigue sin alterar la selección, que corresponde a SelectMap.
+- StoreScence limpia el handle de cierre de burbuja después de cancelar su coroutine.
+- Comprobación léxica en nueve archivos del menú: todos balanceados.
