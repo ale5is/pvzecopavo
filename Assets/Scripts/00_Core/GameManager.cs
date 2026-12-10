@@ -1122,8 +1122,13 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        if (string.IsNullOrEmpty(lastSavePath))
+        if (!IsValidProfileDirectory(lastSavePath))
+        {
+            Debug.LogWarning(
+                "[GameManager] Refusing to load level progress outside the managed profile directory."
+            );
             return;
+        }
 
         string file =
             Path.Combine(
@@ -1280,7 +1285,7 @@ public class GameManager : MonoBehaviour
     {
         if (CurrLvSeries == null ||
             LV.Instance == null ||
-            string.IsNullOrEmpty(lastSavePath))
+            !IsValidProfileDirectory(lastSavePath))
         {
             return;
         }
