@@ -116,10 +116,8 @@ public class EditUser : MonoBehaviour
 
 	public void DeleteConfirm()
 	{
-		if (ChooseSave.Instance == null)
-			return;
-
-		DeleteConfirm(ChooseSave.Instance.SelectedSaveOption);
+		// Preserve old UnityEvent bindings without allowing an unconfirmed delete.
+		OpenDelete();
 	}
 
 	private void DeleteConfirm(SaveOption selected)
