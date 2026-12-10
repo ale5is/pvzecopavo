@@ -335,27 +335,12 @@ public class LVManager : MonoBehaviour
             yield break;
         }
 
-        if (PlayerManager.Instance != null)
-            PlayerManager.Instance.ResetSunNum();
-
-        if (GoOtherMap.Instance != null)
-            GoOtherMap.Instance.LoadInit();
-
-        if (PlantManager.Instance != null)
-            PlantManager.Instance.LoadLvStartPlant();
-
-        if (Timetable.Instance != null &&
-            CameraControl.Instance != null &&
-            LV.Instance != null)
+        if (!TryFinalizeLevelStart())
         {
-            Timetable.Instance.UpdateTempt(
-                CameraControl.Instance.CurrMap
+            FailLevelStart(
+                "La finalización del nivel falló después de crear el mundo."
             );
-
-            Timetable.Instance.gameObject.SetActive(
-                LV.Instance.CurrLVType != LVType.IZombie &&
-                LV.Instance.CurrLVType != LVType.VaseBreaker
-            );
+            yield break;
         }
 
         levelReady = true;
@@ -364,6 +349,45 @@ public class LVManager : MonoBehaviour
 
         if (currLVState == LVState.Fighting)
             StartPendingLevelActions();
+    }
+
+    private bool TryFinalizeLevelStart()
+    {
+        try
+        {
+            if (PlayerManager.Instance != null)
+                PlayerManager.Instance.ResetSunNum();
+
+            if (GoOtherMap.Instance != null)
+                GoOtherMap.Instance.LoadInit();
+
+            if (PlantManager.Instance != null)
+                PlantManager.Instance.LoadLvStartPlant();
+
+            if (Timetable.Instance != null &&
+                CameraControl.Instance != null &&
+                LV.Instance != null)
+            {
+                Timetable.Instance.UpdateTempt(
+                    CameraControl.Instance.CurrMap
+                );
+
+                Timetable.Instance.gameObject.SetActive(
+                    LV.Instance.CurrLVType != LVType.IZombie &&
+                    LV.Instance.CurrLVType != LVType.VaseBreaker
+                );
+            }
+
+            return true;
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "LVManager: error al finalizar el nivel: " +
+                exception.Message
+            );
+            return false;
+        }
     }
 
     private IEnumerator WaitForBattleUI()
