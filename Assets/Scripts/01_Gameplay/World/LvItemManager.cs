@@ -58,6 +58,7 @@ public class LvItemManager : MonoBehaviour
 	public void LvReset()
 	{
 		MeltZSort = 0f;
+		IZBrainNum = 0;
 
 		if (AllVase != null)
 		{
@@ -72,6 +73,9 @@ public class LvItemManager : MonoBehaviour
 
 		if (IZbrains != null)
 			IZbrains.Clear();
+
+		if (FlagMeter.Instance != null)
+			FlagMeter.Instance.IZUpdate(0, 0);
 	}
 
 	public int GetVaseNum()
