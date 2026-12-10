@@ -775,6 +775,7 @@ public class ZombieManager : MonoBehaviour
 \t\t\tZombieType.IZombieBrain => GameManager.Instance.GameConf.IZombieBrain,
 \t\t\tZombieType.NormalZombie => GameManager.Instance.GameConf.Zombie,
 \t\t\tZombieType.FlagZombie => GameManager.Instance.GameConf.Zombie,
+            ZombieType.FlagConeZombie => GameManager.Instance.GameConf.Zombie,
 \t\t\tZombieType.FlagBucketZombie => GameManager.Instance.GameConf.Zombie,
 \t\t\tZombieType.TubeZombie => GameManager.Instance.GameConf.Zombie,
 \t\t\tZombieType.TubeConeZombie => GameManager.Instance.GameConf.Zombie,
@@ -820,6 +821,8 @@ public class ZombieManager : MonoBehaviour
 \t\t\tZombieType.GargantuarHelmetRedeye => GameManager.Instance.GameConf.Gargantuar,
 \t\t\tZombieType.SwampNormal => GameManager.Instance.GameConf.SwampZombie,
 \t\t\tZombieType.FlagSwampZombie => GameManager.Instance.GameConf.SwampZombie,
+            ZombieType.FlagStoolZombie => GameManager.Instance.GameConf.SwampZombie,
+            ZombieType.FlagBucketSwampZombie => GameManager.Instance.GameConf.SwampZombie,
 \t\t\tZombieType.StoolZombie => GameManager.Instance.GameConf.SwampZombie,
 \t\t\tZombieType.SwampBucket => GameManager.Instance.GameConf.SwampZombie,
 \t\t\tZombieType.SwampDoor => GameManager.Instance.GameConf.SwampZombie,
@@ -866,6 +869,7 @@ public class ZombieManager : MonoBehaviour
 \t\t\tZombieType.IZombieBrain => typeof(ZombieBase),
 \t\t\tZombieType.NormalZombie => typeof(Zombie),
 \t\t\tZombieType.FlagZombie => typeof(Zombie),
+            ZombieType.FlagConeZombie => typeof(Zombie),
 \t\t\tZombieType.FlagBucketZombie => typeof(Zombie),
 \t\t\tZombieType.TubeZombie => typeof(Zombie),
 \t\t\tZombieType.TubeConeZombie => typeof(Zombie),
@@ -911,6 +915,8 @@ public class ZombieManager : MonoBehaviour
 \t\t\tZombieType.GargantuarHelmetRedeye => typeof(Gargantuar),
 \t\t\tZombieType.SwampNormal => typeof(SwampZombie),
 \t\t\tZombieType.FlagSwampZombie => typeof(SwampZombie),
+            ZombieType.FlagStoolZombie => typeof(SwampZombie),
+            ZombieType.FlagBucketSwampZombie => typeof(SwampZombie),
 \t\t\tZombieType.StoolZombie => typeof(SwampZombie),
 \t\t\tZombieType.SwampBucket => typeof(SwampZombie),
 \t\t\tZombieType.SwampDoor => typeof(SwampZombie),
@@ -1020,7 +1026,14 @@ public class ZombieManager : MonoBehaviour
 			zombieBase = component32;
 			break;
 		}
-		case ZombieType.FlagBucketZombie:
+		        case ZombieType.FlagConeZombie:
+        {
+            Zombie componentFlagCone = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
+            if (componentFlagCone != null) componentFlagCone.Type = NormalZombieType.FlagCone;
+            zombieBase = componentFlagCone;
+            break;
+        }
+case ZombieType.FlagBucketZombie:
 		{
 			Zombie component24 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
 			if (component24 != null) component24.Type = NormalZombieType.FlagBucket;
@@ -1437,7 +1450,21 @@ public class ZombieManager : MonoBehaviour
 			zombieBase = component10;
 			break;
 		}
-		case ZombieType.StoolZombie:
+		        case ZombieType.FlagStoolZombie:
+        {
+            SwampZombie componentFlagStool = GetPooledComponent<SwampZombie>(GameManager.Instance.GameConf.SwampZombie, Type);
+            if (componentFlagStool != null) componentFlagStool.Type = SwampZombieType.FlagStool;
+            zombieBase = componentFlagStool;
+            break;
+        }
+        case ZombieType.FlagBucketSwampZombie:
+        {
+            SwampZombie componentFlagBucket = GetPooledComponent<SwampZombie>(GameManager.Instance.GameConf.SwampZombie, Type);
+            if (componentFlagBucket != null) componentFlagBucket.Type = SwampZombieType.FlagBucket;
+            zombieBase = componentFlagBucket;
+            break;
+        }
+case ZombieType.StoolZombie:
 		{
 			SwampZombie component9 = GetPooledComponent<SwampZombie>(GameManager.Instance.GameConf.SwampZombie, Type);
 			if (component9 != null) component9.Type = SwampZombieType.Stool;
