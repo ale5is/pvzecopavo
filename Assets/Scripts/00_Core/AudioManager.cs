@@ -55,8 +55,8 @@ public class AudioManager : MonoBehaviour
 
         audioSource = GetComponent<AudioSource>();
 
-        currWindAudio = windAudio;
-        currWeatherAudio = weatherAudio;
+        currWindAudio = windAudio != null ? windAudio : windAudio2;
+        currWeatherAudio = weatherAudio != null ? weatherAudio : weatherAudio2;
 
         if (windAudio != null)
             windAudio.enabled = false;
@@ -407,7 +407,12 @@ public class AudioManager : MonoBehaviour
                     : windAudio;
 
             if (nextAudio == null)
+            {
+                // A single configured source cannot cross-fade, but should
+                // still switch its clip instead of leaving stale wind audio.
+                currWindAudio.clip = audioClip;
                 return;
+            }
 
             nextAudio.clip = audioClip;
 
