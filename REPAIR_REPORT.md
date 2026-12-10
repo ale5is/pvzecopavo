@@ -1713,3 +1713,9 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 
 - MapBase.DisplayGridSelector detecta overlays incompletos o vinculados a grids obsoletas, reconstruye el conjunto cuando cambian los datos del mapa y reposiciona los selectores con la posición actual de cada Grid. HideGridSelector tolera la lista no inicializada.
 - Revisión estática de ciclo de vida de PlantBase, ZombieBase, Grid y MapBase; se conservaron los contratos de muerte/pooling y la sincronización ya auditada. MapBase quedó con delimitadores balanceados.
+
+## Verificación estática global de los archivos C# del PR (2026-12-10)
+
+- Se enumeraron los nombres de archivo del PR #1 y se inspeccionaron los 141 archivos C# modificados.
+- Se ejecutó un escaneo léxico de llaves, paréntesis y corchetes que ignora comentarios y literales de texto; los 141 archivos quedaron balanceados, sin desajustes detectados.
+- Esta verificación no sustituye el compilador de C# ni el importador de Unity; no detecta referencias a ensamblados, símbolos ausentes, errores de tipos ni problemas de escenas/prefabs.
