@@ -1775,3 +1775,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 
 - La eliminación de mapas y niveles personalizados ahora captura el objeto exacto mostrado en el diálogo de confirmación. Si la selección cambia mientras el diálogo está abierto, no se elimina accidentalmente el elemento que quedó seleccionado después.
 - El borrado de mapas también vuelve a comprobar referencias al confirmar; no depende solo de la comprobación previa al abrir el diálogo.
+
+- LVManager: la fase posterior a la creación del mapa (reinicio de soles, mapa secundario, plantas iniciales y timetable) se ejecuta ahora bajo una frontera de excepción; si falla, la recuperación devuelve al menú en vez de dejar levelReady=false con una partida parcialmente iniciada.
