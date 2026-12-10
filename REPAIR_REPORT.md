@@ -1691,3 +1691,6 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 
 - LVManager.GameWin ahora tolera AwardScence ausente y la pérdida de GameManager/LV/MapStoneBase/LevelSelector durante la transición de premio; si no puede continuar la campaña, vuelve al menú en vez de dereferenciar una selección inexistente.
 - LVManager.StartLv verifica después de crear/cargar el mundo que todos los mapas configurados se hayan instanciado y que no haya entradas nulas. Un prefab ausente o sin MapBase ya no deja iniciar silenciosamente una partida incompleta; activa la recuperación de fallo.
+
+- SkyManager: la configuración de viento ya no dereferencia GameManager/socketServer ausentes al cambiar escala; la inicialización de partículas y audio ambiental tolera referencias opcionales nulas en vez de bloquear el arranque de escena.
+- Comprobación léxica adicional de delimitadores en SkyManager, LVManager, FlagMeter y LvItemManager: todos balanceados.
