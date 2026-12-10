@@ -201,7 +201,8 @@ public class CustomMapPanel : MonoBehaviour
 	public void DeleteBtnEvent()
     {
         BtnSound();
-        if (CurrMapSave == null || UIManager.Instance == null ||
+        CustomMapSave target = CurrMapSave;
+        if (target == null || UIManager.Instance == null ||
             UIManager.Instance.ConfirmPanel == null)
             return;
 
@@ -213,17 +214,22 @@ public class CustomMapPanel : MonoBehaviour
                     GameManager.Instance.AudioConf.ButtonClick,
                     transform.position,
                     isAll: true);
-            DeleteConfirm();
-        }, "确定删除该地图？", CurrMapSave.MapName, "*删除后将不可恢复*");
+            DeleteConfirm(target);
+        }, "确定删除该地图？", target.MapName, "*删除后将不可恢复*");
     }
 
 	public void DeleteConfirm()
     {
-        if (CurrMapSave == null || GameManager.Instance == null)
+        DeleteConfirm(CurrMapSave);
+    }
+
+    private void DeleteConfirm(CustomMapSave target)
+    {
+        if (target == null || GameManager.Instance == null)
             return;
 
         string referencingLevel =
-            GameManager.Instance.GetCustomMapReference(CurrMapSave);
+            GameManager.Instance.GetCustomMapReference(target);
         if (!string.IsNullOrEmpty(referencingLevel))
         {
             if (UIManager.Instance != null &&
@@ -247,13 +253,14 @@ public class CustomMapPanel : MonoBehaviour
             return;
         }
 
-        if (!GameManager.Instance.DeleteCustomMapFile(CurrMapSave))
+        if (!GameManager.Instance.DeleteCustomMapFile(target))
         {
             Debug.LogWarning("[CustomMapPanel] The custom map could not be deleted from the managed content folder.");
             return;
         }
 
-        CurrMapSave = null;
+        if (CurrMapSave == target)
+            CurrMapSave = null;
         ClearOption();
         LoadOption();
     }
