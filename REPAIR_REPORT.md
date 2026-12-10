@@ -1943,3 +1943,9 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 
 
 - Verificación posterior de los nueve modelos de `04_Save/Models`: todos tienen `[Serializable]`; los cinco modelos modificados y los cuatro que ya lo tenían pasan el escaneo léxico de delimitadores y cadenas. Los campos y sus nombres permanecen intactos.
+
+
+### Recuperación ante perfiles vacíos o JSON válido pero incompleto
+- Tras añadir `[Serializable]`, se reforzó la lectura: `TryReadUserProfile` ya no acepta un objeto JSON vacío como perfil válido. Si falta `playerName`, registra el candidato y continúa con el respaldo o archivo legacy, evitando que un archivo canónico incompleto tape una copia recuperable.
+- `SaveUserProfile` y `LoadSave` también rechazan perfiles sin nombre. El flujo de alta ya normaliza y exige un nombre no vacío.
+- Verificación estática: las tres rutas rechazan perfiles sin nombre y la lectura sigue iterando candidatos alternativos. Pendiente probar con un perfil canónico corrupto y un `.bak` válido en Unity.
