@@ -493,7 +493,7 @@ public class SeedChooser : MonoBehaviour
 
         isPrepare = !isPrepare;
         startButton.StartText.text =
-            isPrepare ? "取消 preparación" : "Preparar";
+            isPrepare ? "取消准备" : "准备";
 
         SelectPrepare selectPrepare = new SelectPrepare
         {
