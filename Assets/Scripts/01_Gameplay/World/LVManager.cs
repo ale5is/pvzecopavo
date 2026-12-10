@@ -753,12 +753,28 @@ public class LVManager : MonoBehaviour
             mapIndex < MapManager.Instance.mapList.Count;
             mapIndex++)
         {
-            if (MapManager.Instance.mapList[mapIndex] == null)
+            MapBase createdMap = MapManager.Instance.mapList[mapIndex];
+            if (createdMap == null ||
+                createdMap.GridList == null ||
+                createdMap.GridList.Count == 0)
             {
                 Debug.LogError(
-                    "LVManager: se encontró una referencia de mapa nula después de la creación."
+                    "LVManager: se creó un mapa sin una lista de grids válida."
                 );
                 yield break;
+            }
+
+            for (int gridIndex = 0;
+                gridIndex < createdMap.GridList.Count;
+                gridIndex++)
+            {
+                if (createdMap.GridList[gridIndex] == null)
+                {
+                    Debug.LogError(
+                        "LVManager: se encontró un grid nulo en un mapa recién creado."
+                    );
+                    yield break;
+                }
             }
         }
 
