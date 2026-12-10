@@ -1861,3 +1861,11 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Verificación estática: las tres entradas están presentes en `StatsList`, el enum y `GetStatsName`; no se cambió el formato del guardado. No se ejecutó Unity ni una prueba visual del panel.
 
 - Verificación adicional posterior a los cambios: los 19 valores de `StatsEnum` aparecen exactamente una vez en `StatsList`; no hay valores omitidos, duplicados ni extras. El escaneo léxico de llaves/paréntesis/corchetes de `EditUser.cs` y `StatsManager.cs` quedó balanceado.
+
+
+## Persistencia de opciones de perfil fuera de escenas de juego — 2026-12-10
+
+- Se encontró una pérdida de preferencias en `GameManager.SaveUserInfo`: el método vaciaba `MoreOptions` y escribía `false` cuando `SeedBank`, `PlayerManager`, `SkyManager` o `GobalLight` no estaban disponibles. Al guardar/cerrar desde una escena que no contiene esos managers, podía sobrescribir preferencias válidas del perfil con valores por defecto.
+- Ahora la lista se normaliza a cinco entradas sin borrarse. Cada índice solo se actualiza cuando su manager está vivo; las opciones de managers ausentes y las entradas futuras adicionales se conservan.
+- También se conserva `LastSelectedCard` cuando `SeedBank` no está cargado.
+- Verificación estática: no hay `MoreOptions.Clear()` en `SaveUserInfo`, la lista se amplía hasta cinco elementos y los cinco índices solo se asignan bajo la presencia del manager correspondiente. No se ejecutó Unity ni una prueba de cierre/cambio de escena.
