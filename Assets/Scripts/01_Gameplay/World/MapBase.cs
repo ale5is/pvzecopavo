@@ -632,14 +632,45 @@ public abstract class MapBase : MonoBehaviour
         if (gridSelectors == null)
             gridSelectors = new List<GridSelector>();
 
+        List<Grid> grids = GridList;
+        int expectedCount = 0;
+        if (grids != null)
+        {
+            for (int i = 0; i < grids.Count; i++)
+            {
+                if (grids[i] != null)
+                    expectedCount++;
+            }
+        }
+
         gridSelectors.RemoveAll(selector => selector == null);
 
-        if (gridSelectors.Count == 0)
+        bool rebuild = gridSelectors.Count != expectedCount;
+        if (!rebuild)
         {
-            if (gridSelectorPrefab == null || GridList == null)
+            for (int i = 0; i < gridSelectors.Count; i++)
+            {
+                if (gridSelectors[i] == null || gridSelectors[i].grid == null)
+                {
+                    rebuild = true;
+                    break;
+                }
+            }
+        }
+
+        if (rebuild)
+        {
+            for (int i = 0; i < gridSelectors.Count; i++)
+            {
+                if (gridSelectors[i] != null)
+                    Destroy(gridSelectors[i].gameObject);
+            }
+
+            gridSelectors.Clear();
+
+            if (gridSelectorPrefab == null || grids == null)
                 return;
 
-            List<Grid> grids = GridList;
             for (int i = 0; i < grids.Count; i++)
             {
                 if (grids[i] == null)
@@ -665,12 +696,13 @@ public abstract class MapBase : MonoBehaviour
 
     public void HideGridSelector()
     {
+        if (gridSelectors == null)
+            return;
+
         for (int i = 0; i < gridSelectors.Count; i++)
         {
             if (gridSelectors[i] != null)
-            {
                 gridSelectors[i].gameObject.SetActive(false);
-            }
         }
     }
 
