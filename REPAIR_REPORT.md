@@ -1852,3 +1852,10 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - La ruta de eliminación ahora se detiene si el perfil capturado, sus datos/ruta o `GameManager` ya no están disponibles. La protección contra eliminar el perfil activo permanece obligatoria.
 - Se conserva el método público sin argumentos como punto de entrada compatible con llamadas existentes; delega al método privado que recibe la selección.
 - Verificación estática de presencia de captura, guardas y protección de perfil activo: registrada por el escaneo de fuente. No se ejecutaron Unity, compilación ni pruebas de UI; el cambio requiere prueba manual de cambiar la selección con el diálogo abierto.
+
+
+## Visor de estadísticas — estadísticas persistidas que no aparecían (2026-12-10)
+
+- Se detectó que `StatsEnum` y `GetStatsName` definían `CheatSquashNum`, `EatGraveNum` y `WakeUpNum`, pero la lista `StatsList` no las incluía. Los valores podían guardarse y mantenerse en el perfil sin aparecer nunca en el visor.
+- Se añadieron las tres entradas a la lista de presentación, conservando los IDs/índices serializados existentes y el orden de los valores del enum.
+- Verificación estática: las tres entradas están presentes en `StatsList`, el enum y `GetStatsName`; no se cambió el formato del guardado. No se ejecutó Unity ni una prueba visual del panel.
