@@ -44,7 +44,6 @@ namespace StartScene
 				GameManager.Instance == null ||
 				GameManager.Instance.isClient ||
 				UIManager.Instance == null ||
-				AdventureHand.Instance == null ||
 				isSparkle)
 			{
 				return;
