@@ -196,8 +196,23 @@ public class MapManager : MonoBehaviour
 				continue;
 			}
 
-			GameObject mapObject = Object.Instantiate(mapPrefab);
-			MapBase component = mapObject != null ? mapObject.GetComponent<MapBase>() : null;
+			GameObject mapObject = null;
+			try
+			{
+				mapObject = Object.Instantiate(mapPrefab);
+			}
+			catch (System.Exception exception)
+			{
+				Debug.LogError(
+					"[MapManager] Could not instantiate map prefab '" +
+					mapPrefab.name + "': " + exception.Message
+				);
+				continue;
+			}
+
+			MapBase component = mapObject != null
+				? mapObject.GetComponent<MapBase>()
+				: null;
 			if (component == null)
 			{
 				Debug.LogError("[MapManager] A map prefab is missing its MapBase component: " + mapPrefab.name);
@@ -216,8 +231,25 @@ public class MapManager : MonoBehaviour
 		// starts duplicate weather/sun coroutines and resets their runtime state.
 		for (int i = 0; i < createdMaps.Count; i++)
 		{
-			if (createdMaps[i] != null)
-				createdMaps[i].BaseInitMap();
+			MapBase map = createdMaps[i];
+			if (map == null)
+				continue;
+
+			try
+			{
+				map.BaseInitMap();
+			}
+			catch (System.Exception exception)
+			{
+				Debug.LogError(
+					"[MapManager] Map initialization failed for '" +
+					map.name + "': " + exception.Message
+				);
+
+				mapList.Remove(map);
+				createdMaps[i] = null;
+				Object.Destroy(map.gameObject);
+			}
 		}
 	}
 
