@@ -650,7 +650,10 @@ public abstract class MapBase : MonoBehaviour
         {
             for (int i = 0; i < gridSelectors.Count; i++)
             {
-                if (gridSelectors[i] == null || gridSelectors[i].grid == null)
+                if (gridSelectors[i] == null ||
+                    gridSelectors[i].grid == null ||
+                    grids == null ||
+                    !grids.Contains(gridSelectors[i].grid))
                 {
                     rebuild = true;
                     break;
@@ -690,7 +693,12 @@ public abstract class MapBase : MonoBehaviour
         for (int i = 0; i < gridSelectors.Count; i++)
         {
             if (gridSelectors[i] != null)
+            {
+                if (gridSelectors[i].grid != null)
+                    gridSelectors[i].transform.position = gridSelectors[i].grid.Position;
+
                 gridSelectors[i].gameObject.SetActive(true);
+            }
         }
     }
 
