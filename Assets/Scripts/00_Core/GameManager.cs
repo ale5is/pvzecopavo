@@ -1459,22 +1459,53 @@ public class GameManager : MonoBehaviour
                 FixedInfo.SettingInfoName
             );
 
-        if (!File.Exists(file))
-            return;
-
-        try
+        string[] candidates =
         {
-            string json = File.ReadAllText(file);
-            if (MyTool.TryParseJson<SettingSave>(
-                json,
-                out var setting))
-            {
-                if (setting == null)
-                    return;
+            file,
+            file + ".bak"
+        };
 
-                // Older builds may have written an empty JSON object when the
-                // settings model was not serializable. Distinguish missing
-                // volume fields from an intentional zero-volume preference.
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            string candidate = candidates[i];
+            if (!File.Exists(candidate))
+                continue;
+
+            try
+            {
+                string json = File.ReadAllText(candidate);
+                if (!MyTool.TryParseJson<SettingSave>(
+                    json,
+                    out var setting) ||
+                    setting == null)
+                {
+                    continue;
+                }
+
+                bool hasKnownSetting =
+                    json.IndexOf("\"lastLoadSavePath\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"bgmVolume\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"soundVolume\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isFullScreen\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isF1080P\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"FrameType\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isDisFrame\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isVsync\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isRainFog\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isCardSelector\"", System.StringComparison.Ordinal) >= 0;
+
+                // Empty JSON objects are parseable but cannot represent saved
+                // settings. Keep trying the backup instead of accepting defaults.
+                if (!hasKnownSetting)
+                {
+                    Debug.LogWarning(
+                        "[GameManager] Ignoring empty settings candidate: " +
+                        candidate
+                    );
+                    continue;
+                }
+
+                // Distinguish a missing volume field from an intentional mute.
                 setting.bgmVolume =
                     json.IndexOf("\"bgmVolume\"", System.StringComparison.Ordinal) < 0 ||
                     float.IsNaN(setting.bgmVolume) ||
@@ -1490,6 +1521,14 @@ public class GameManager : MonoBehaviour
                 setting.FrameType = Mathf.Clamp(setting.FrameType, 0, 5);
 
                 currentSetting = setting;
+
+                if (i > 0)
+                {
+                    Debug.LogWarning(
+                        "[GameManager] Recovered settings from backup: " +
+                        candidate
+                    );
+                }
 
                 if (UIManager.Instance != null &&
                     UIManager.Instance.SetPanel != null)
@@ -1508,11 +1547,15 @@ public class GameManager : MonoBehaviour
                 }
 
                 Screen.fullScreen = setting.isFullScreen;
+                return;
             }
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogWarning("[GameManager] Could not load settings: " + exception.Message);
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning(
+                    "[GameManager] Could not load settings candidate '" +
+                    candidate + "': " + exception.Message
+                );
+            }
         }
     }
 
