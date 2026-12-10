@@ -80,10 +80,37 @@ public class SeedChooser : MonoBehaviour
         Instance = this;
 
         rectTransform = GetComponent<RectTransform>();
+        ResolveDependencies();
 
         InitializeCards();
-
         InitializePages();
+    }
+
+    private void ResolveDependencies()
+    {
+        if (gameManager == null)
+            gameManager = GameManager.Instance;
+
+        if (lv == null)
+            lv = LV.Instance;
+
+        if (lvManager == null)
+            lvManager = LVManager.Instance;
+
+        if (socketClient == null)
+            socketClient = OnlineNetworkClient.Instance;
+
+        if (battlePlayerList == null)
+            battlePlayerList = BattlePlayerList.Instance;
+
+        if (spectatorList == null)
+            spectatorList = SpectatorList.Instance;
+
+        if (seedBank == null)
+            seedBank = SeedBank.Instance;
+
+        if (cameraControl == null)
+            cameraControl = CameraControl.Instance;
     }
 
     private void InitializeCards()
@@ -300,6 +327,8 @@ public class SeedChooser : MonoBehaviour
 
     public void ResetThis()
     {
+        ResolveDependencies();
+
         if (Pages == null || Pages.Count == 0)
             return;
 
@@ -355,6 +384,7 @@ public class SeedChooser : MonoBehaviour
                 }
 
                 if (lv != null &&
+                    lv.LvSpStates != null &&
                     lv.LvSpStates.Contains(LVSpState.LastStand) &&
                     System.Array.IndexOf(
                         LastStandPlants,
@@ -369,45 +399,50 @@ public class SeedChooser : MonoBehaviour
 
     public void StartMove()
     {
+        ResolveDependencies();
+
         if (gameManager == null ||
-            spectatorList == null ||
             startButton == null ||
+            startButton.StartText == null ||
             seedBank == null)
         {
             Debug.LogError(
-                "[SeedChooser] StartMove BLOQUEADO: falta una referencia."
+                "[SeedChooser] StartMove blocked: required game/UI references are missing."
             );
-
             return;
         }
 
+        bool isSpectator =
+            spectatorList != null && spectatorList.LocalIsSpectator;
+
         if (gameManager.isClient)
         {
-            if (spectatorList.LocalIsSpectator)
-            {
-                isPrepare = true;
-                startButton.StartText.text = "Empezar";
-            }
-            else
-            {
-                isPrepare = false;
-
-                startButton.StartText.text =
-                    isPrepare ? "Cancelar" : "Listo";
-            }
+            isPrepare = isSpectator;
+            startButton.StartText.text =
+                isSpectator ? "Empezar" : "Listo";
         }
         else
         {
-            isPrepare = spectatorList.LocalIsSpectator;
+            isPrepare = isSpectator;
             startButton.StartText.text = "Empezar";
         }
 
-        if (Camera.main == null || rectTransform == null)
+        if (Camera.main == null)
         {
             Debug.LogError(
-                "[SeedChooser] StartMove BLOQUEADO: Camera.main o RectTransform es null."
+                "[SeedChooser] StartMove blocked: Camera.main is unavailable."
             );
+            return;
+        }
 
+        if (rectTransform == null)
+            rectTransform = GetComponent<RectTransform>();
+
+        if (rectTransform == null)
+        {
+            Debug.LogError(
+                "[SeedChooser] StartMove blocked: RectTransform is missing."
+            );
             return;
         }
 
@@ -422,106 +457,61 @@ public class SeedChooser : MonoBehaviour
 
     public void StartRunLv(bool synClient = false)
     {
-        Debug.Log(
-            $"[SeedChooser] StartRunLv RECIBIDO | synClient={synClient}"
-        );
+        ResolveDependencies();
 
-        if (gameManager == null)
+        if (gameManager == null || lvManager == null)
         {
             Debug.LogError(
-                "[SeedChooser] StartRunLv BLOQUEADO: gameManager == null"
+                "[SeedChooser] StartRunLv blocked: game manager or level manager is unavailable."
             );
-
             return;
         }
 
-        if (lvManager == null)
-        {
-            Debug.LogError(
-                "[SeedChooser] StartRunLv BLOQUEADO: lvManager == null"
-            );
-
+        if (gameManager.isClient && !synClient)
             return;
-        }
-
-        Debug.Log(
-            $"[SeedChooser] gameManager.isClient={gameManager.isClient}"
-        );
-
-        bool canStart = !gameManager.isClient || synClient;
-
-        Debug.Log($"[SeedChooser] canStart={canStart}");
-
-        if (!canStart)
-        {
-            Debug.Log(
-                "[SeedChooser] NO inicia porque es cliente y synClient=false."
-            );
-
-            return;
-        }
-
-        Debug.Log("[SeedChooser] Iniciando movimiento hacia -800");
 
         StartMoveTo(-800f, true);
-
-        Debug.Log("[SeedChooser] Movimiento iniciado.");
-
-        Debug.Log("[SeedChooser] Llamando lvManager.StartRunLv()...");
-
         lvManager.StartRunLv();
-
-        Debug.Log("[SeedChooser] lvManager.StartRunLv() EJECUTADO.");
     }
 
     public void Prepare()
     {
+        ResolveDependencies();
+
         if (startButton == null ||
+            startButton.StartText == null ||
             socketClient == null ||
             battlePlayerList == null ||
-            gameManager == null)
+            gameManager == null ||
+            gameManager.LocalPlayerSave == null)
         {
             Debug.LogError(
-                "[SeedChooser] Prepare BLOQUEADO: falta una referencia."
+                "[SeedChooser] Prepare blocked: required network, profile, or UI references are missing."
             );
-
             return;
         }
 
         isPrepare = !isPrepare;
-
-        Debug.Log($"[SeedChooser] Prepare -> isPrepare={isPrepare}");
-
         startButton.StartText.text =
-            isPrepare ? "取消准备" : "准备";
+            isPrepare ? "取消 preparación" : "Preparar";
 
         SelectPrepare selectPrepare = new SelectPrepare
         {
             isPrepare = isPrepare
         };
 
-        Debug.Log("[SeedChooser] Enviando SelectPrepare al servidor.");
-
         socketClient.SelectPrepare(selectPrepare);
-
-        Debug.Log("[SeedChooser] SelectPrepare enviado.");
-
-        if (gameManager.LocalPlayerSave != null)
-        {
-            battlePlayerList.UpdateState(
-                gameManager.LocalPlayerSave.playerName,
-                isPrepare
-            );
-
-            Debug.Log(
-                $"[SeedChooser] Estado local actualizado: {gameManager.LocalPlayerSave.playerName} -> {isPrepare}"
-            );
-        }
+        battlePlayerList.UpdateState(
+            gameManager.LocalPlayerSave.playerName,
+            isPrepare
+        );
     }
 
     public void OpenForCreate()
     {
-        if (lvManager == null || !lvManager.GameIsStart)
+        ResolveDependencies();
+
+        if (lvManager == null || !lvManager.GameIsStart || Pages == null)
             return;
 
         gameObject.SetActive(true);
