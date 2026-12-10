@@ -223,8 +223,10 @@ public class UIManager : MonoBehaviour
             seedChooser.gameObject.SetActive(true);
             zombieChooser.gameObject.SetActive(false);
 
-            seedChooser.ChangeChooserBtn.gameObject.SetActive(false);
-            zombieChooser.ChangeChooserBtn.gameObject.SetActive(false);
+            if (seedChooser.ChangeChooserBtn != null)
+                seedChooser.ChangeChooserBtn.gameObject.SetActive(false);
+            if (zombieChooser.ChangeChooserBtn != null)
+                zombieChooser.ChangeChooserBtn.gameObject.SetActive(false);
         }
         else if (type == SeedBankType.MoonBank)
         {
@@ -239,8 +241,10 @@ public class UIManager : MonoBehaviour
             seedChooser.gameObject.SetActive(true);
             zombieChooser.gameObject.SetActive(false);
 
-            seedChooser.ChangeChooserBtn.gameObject.SetActive(true);
-            zombieChooser.ChangeChooserBtn.gameObject.SetActive(true);
+            if (seedChooser.ChangeChooserBtn != null)
+                seedChooser.ChangeChooserBtn.gameObject.SetActive(true);
+            if (zombieChooser.ChangeChooserBtn != null)
+                zombieChooser.ChangeChooserBtn.gameObject.SetActive(true);
         }
     }
 
