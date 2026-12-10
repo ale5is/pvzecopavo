@@ -1668,3 +1668,18 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Se revisaron los recorridos de mapas y grids para detectar dereferencias de elementos nulos.
 - Comprobación léxica de delimitadores en 15 archivos C# de esta tanda: todos balanceados.
 - No se ejecutaron compilaciones ni pruebas Unity/Play Mode: la auditoría de los 469 scripts aún no está cerrada.
+
+## Selector de niveles y recuperación de inicio de partida (2026-12-10)
+
+### Correcciones aplicadas
+
+- LevelDisPlay conserva el estado de bloqueo lógico del nivel, calculado a partir del resultado del nivel anterior. La selección ya no depende exclusivamente de que el objeto visual LockImg esté asignado: un prefab incompleto no permite saltarse el bloqueo.
+- LevelDisPlay comprueba que la lista de miniaturas de minijuego exista antes de acceder a ella.
+- LevelSelector no inicia partidas sin un ID válido ni una selección coherente; valida la instancia creada para los iconos de mapas y descarta entradas nulas de la lista de clima.
+- LVManager.FailLevelStart ahora limpia el estado parcial de la partida cuando la inicialización falla después de haber empezado. La limpieza es idempotente para evitar repetir ResetScence cuando StartLv y StartGameRoutine reportan el mismo fallo.
+
+### Verificación
+
+- Revisión estática del flujo StartGame → WaitForBattleUI → StartLv → preparación de UI/cartas/cámara, y de los caminos de error.
+- Comprobación léxica de delimitadores en los tres archivos C# modificados: todos balanceados.
+- No se ejecutaron Unity, Play Mode ni compilación. Quedan por inspeccionar otros caminos de subnivel y el resto de los sistemas de gameplay.
