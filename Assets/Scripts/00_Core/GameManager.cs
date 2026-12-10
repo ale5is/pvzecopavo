@@ -2000,6 +2000,20 @@ public class GameManager : MonoBehaviour
                     Decrypt(File.ReadAllText(file)),
                     out var level) && level != null)
                 {
+                    // Do not let an empty JSON object mask a recoverable backup.
+                    if (string.IsNullOrWhiteSpace(level.LvName) &&
+                        (level.mapTypes == null || level.mapTypes.Count == 0))
+                    {
+                        Debug.LogWarning(
+                            "[GameManager] Ignoring empty custom level candidate: " +
+                            file
+                        );
+                        continue;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(level.LvName))
+                        level.LvName = Path.GetFileNameWithoutExtension(canonicalPath);
+
                     if (level.mapTypes == null)
                         level.mapTypes = new List<MapType>();
 
