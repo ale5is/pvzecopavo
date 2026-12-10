@@ -1979,3 +1979,6 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 
 
 - Verificación de estadísticas refinada: los 19 valores de `StatsEnum` son consecutivos (0–18) y `StatsList` contiene exactamente los mismos 19 elementos en el mismo orden, sin huecos ni duplicados. La capacidad de `OtherStats` calculada con `Enum.GetValues` coincide con esos índices.
+
+
+- Comparación de los cinco modelos modificados contra el estado previo de esta rama (`7a81cda`): todos los campos públicos, nombres, tipos y valores iniciales permanecen idénticos. El cambio de serialización solo añade `[Serializable]` y `using System`; no altera el esquema JSON existente.
