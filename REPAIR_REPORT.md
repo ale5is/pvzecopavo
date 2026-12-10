@@ -1843,3 +1843,12 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - En los 15 archivos no se detectaron componentes MonoBehaviour con `m_Script` nulo, GUID externo completamente a cero ni `m_SourcePrefab` nulo.
 - Se cruzaron los campos públicos serializables de `CustomYard` con su componente dentro de `CustomYard.prefab`: los 19 campos públicos declarados están presentes en el YAML del prefab. Esto confirma serialización de los campos, no que cada referencia apunte a un objeto funcional en runtime.
 - La muestra no representa una validación de los 250 prefabs. Continúa pendiente el cruce completo de GUID y referencias de componentes para el conjunto total.
+
+
+## Eliminación de perfiles — callback ligado a la selección confirmada (2026-12-10)
+
+- Se encontró que `EditUser.OpenDelete` mostraba el nombre del perfil seleccionado, pero el callback ejecutaba después `DeleteConfirm()`, que volvía a leer la selección global. Si la selección cambiaba mientras el diálogo estaba abierto, podía eliminar un perfil distinto del que el usuario había confirmado.
+- El callback ahora captura la instancia exacta de `SaveOption` y su nombre al abrir el diálogo; la eliminación recibe esa instancia y no consulta una selección global nueva.
+- La ruta de eliminación ahora se detiene si el perfil capturado, sus datos/ruta o `GameManager` ya no están disponibles. La protección contra eliminar el perfil activo permanece obligatoria.
+- Se conserva el método público sin argumentos como punto de entrada compatible con llamadas existentes; delega al método privado que recibe la selección.
+- Verificación estática de presencia de captura, guardas y protección de perfil activo: registrada por el escaneo de fuente. No se ejecutaron Unity, compilación ni pruebas de UI; el cambio requiere prueba manual de cambiar la selección con el diálogo abierto.
