@@ -1722,3 +1722,6 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 
 - Almanac: las páginas de mapas, clima, comandos y otros contenidos ya no dereferencian textos, paneles o botones opcionales ausentes; el slot de carta tolera un SpriteRenderer no asignado durante Awake/Start.
 - Revisión estática del cargador de previews de plantas/zombis y de la transición entre páginas. Los tres archivos de almanaque quedaron balanceados.
+
+- Adventure: se protegieron renderer, UI, AudioConf, audio y callbacks de la animación de entrada; la falta del objeto decorativo AdventureHand ya no bloquea el inicio de aventura.
+- Verificación léxica de delimitadores en Adventure y los dos scripts de almanaque: todos balanceados.
