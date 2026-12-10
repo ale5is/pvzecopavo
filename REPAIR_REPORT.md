@@ -1811,3 +1811,27 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - El borrado de contenido personalizado elimina primero respaldos y copia heredada, y deja el archivo canónico para el final; si una operación falla, se conserva una copia primaria siempre que sea posible.
 - SaveSetting ahora conserva valores previamente cargados cuando SkyManager, SeedBank, AudioManager o SetPanel no están vivos en la escena actual; solo sobrescribe cada preferencia cuando su manager está disponible. Esto evita que salir al menú restablezca lluvia/niebla, selector de cartas, volumen o ajustes de pantalla a valores por defecto.
 - Verificación estática de delimitadores en los ocho archivos principales de esta pasada: balanceados. No se ejecutaron pruebas runtime ni compilación.
+
+
+## Auditoría estructural global del proyecto — 2026-12-10
+
+### Inventario del árbol Git
+
+- Se recorrió el árbol completo de la rama (13.238 entradas; respuesta no truncada).
+- Inventario confirmado: 469 scripts C#, 2 escenas, 250 prefabs, 155 Animator Controllers, 416 clips de animación, 2.536 assets `.asset`, 155 materiales, 58 shaders, 2.318 PNG y 174 OGG.
+- No se encontraron archivos `.asmdef` ni rutas/archivos de pruebas en el árbol. Aunque el manifiesto incluye Unity Test Framework 1.1.33, no hay una suite de tests identificable en el repositorio.
+- La versión del proyecto es Unity 2022.3.62f3. El manifiesto fija Input System 1.14.2, Netcode for GameObjects 1.12.2 y URP 14.0.12.
+
+### Escenas y configuración del editor
+
+- Se inspeccionaron las dos escenas incluidas en Build Settings: `Assets/Scenes/Boot.unity` y `Assets/Scenes/level0.unity`.
+- Los GUID de ambas escenas coinciden con sus respectivos archivos `.meta` y están habilitadas en `EditorBuildSettings.asset`.
+- Escaneo estructural de YAML: Boot contiene 50 bloques y level0 contiene 6.559 bloques. No se detectaron componentes con `m_Script` nulo, GUIDs externos completamente a cero, referencias `m_SourcePrefab` nulas ni referencias de componente con fileID cero.
+- Se revisaron además GraphicsSettings, QualitySettings, TagManager, InputManager, TimeManager y Physics2DSettings. Los nombres de capas/tags y los ejes de entrada heredados se conservan; no se alteraron configuraciones sin una prueba de incompatibilidad.
+- Los seis perfiles de calidad y sus referencias URP requieren todavía validación mediante importación del Editor; el análisis YAML no demuestra que Unity resuelva todos los GUID ni que los renderers funcionen en ejecución.
+
+### Límites y siguiente fase
+
+- Esta pasada cubre el árbol completo, las dos escenas y la configuración principal del proyecto, pero no equivale a inspeccionar semánticamente cada uno de los 250 prefabs, 2.536 assets, 155 controladores y 416 clips.
+- El siguiente bloque de auditoría debe cruzar referencias GUID de prefabs/ScriptableObjects, revisar estados y transiciones de Animator, y recorrer los ciclos de vida de entidades/escenas aún no modificados.
+- No se ejecutaron Unity Editor, compilación C#, importación, Play Mode, pruebas ni builds. No declarar el proyecto validado ni fusionar el PR.
