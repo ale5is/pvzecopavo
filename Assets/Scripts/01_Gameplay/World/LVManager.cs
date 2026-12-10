@@ -2419,10 +2419,21 @@ public class LVManager : MonoBehaviour
         if (!startLvSucceeded)
         {
             Debug.LogError(
-                "LVManager: no se pudo iniciar el siguiente subnivel."
+                "LVManager: no se pudo iniciar el siguiente subnivel; se restaura el estado de menú para evitar dejar la partida bloqueada."
             );
 
             StartSubLevelCoroutine = null;
+
+            if (GameManager.Instance == null ||
+                !GameManager.Instance.isClient)
+            {
+                QuitBattleGame(StartScenceAnim: false);
+            }
+            else
+            {
+                ResetScence();
+            }
+
             yield break;
         }
 
