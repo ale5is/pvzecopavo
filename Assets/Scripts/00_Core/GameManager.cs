@@ -1620,16 +1620,24 @@ public class GameManager : MonoBehaviour
                 continue;
             }
 
-            int slotCount = System.Math.Min(
-                level.mapTypes.Count,
-                level.customMapFiles.Count
-            );
-
-            for (int slot = 0; slot < slotCount; slot++)
+            for (int slot = 0; slot < level.mapTypes.Count; slot++)
             {
-                if (level.mapTypes[slot] == MapType.CustomYard &&
+                if (level.mapTypes[slot] != MapType.CustomYard)
+                    continue;
+
+                string referencedFile =
+                    level.customMapFiles != null &&
+                    slot < level.customMapFiles.Count
+                        ? Path.GetFileName(level.customMapFiles[slot])
+                        : string.Empty;
+
+                // Legacy levels did not store the selected custom-map filename.
+                // Treat an unresolved custom-map slot conservatively: until the
+                // level is opened and saved with an explicit reference, any map
+                // could be the one it depends on, so do not allow deletion.
+                if (string.IsNullOrWhiteSpace(referencedFile) ||
                     string.Equals(
-                        Path.GetFileName(level.customMapFiles[slot]),
+                        referencedFile,
                         mapFileName,
                         System.StringComparison.OrdinalIgnoreCase
                     ))
