@@ -8,8 +8,6 @@ public abstract class Allcoin : MonoBehaviour
 
 	private Coroutine jumpCoroutine;
 
-	private Coroutine flyCoroutine;
-
 	private Animator animator;
 
 	private SphereCollider sphereCollider;
@@ -78,7 +76,7 @@ public abstract class Allcoin : MonoBehaviour
 
 	private void FlyAnimation(Vector3 pos)
 	{
-		flyCoroutine = StartCoroutine(DoFly(pos));
+		StartCoroutine(DoFly(pos));
 	}
 
 	private void StopJumpForFly()
@@ -214,7 +212,7 @@ public abstract class Allcoin : MonoBehaviour
 			isFlying = true;
 			StopJumpForFly();
 			CancelInvoke(nameof(FadeDestroy));
-			flyCoroutine = StartCoroutine(Fly(pos));
+			StartCoroutine(Fly(pos));
 		}
 	}
 
@@ -253,7 +251,6 @@ public abstract class Allcoin : MonoBehaviour
 		CancelInvoke();
 		StopAllCoroutines();
 		jumpCoroutine = null;
-		flyCoroutine = null;
 
 		if (PlayerManager.Instance != null &&
 			PlayerManager.Instance.Coins != null)
