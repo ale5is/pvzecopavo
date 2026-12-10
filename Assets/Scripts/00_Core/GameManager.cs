@@ -107,8 +107,12 @@ public class GameManager : MonoBehaviour
 
     public bool SaveUserProfile(UserSave save, string profileDirectory)
     {
-        if (save == null || !IsValidProfileDirectory(profileDirectory))
+        if (save == null ||
+            string.IsNullOrWhiteSpace(save.playerName) ||
+            !IsValidProfileDirectory(profileDirectory))
+        {
             return false;
+        }
 
         string file = Path.Combine(profileDirectory, PlayerSaveFileName);
         return TryWriteSaveFile(
@@ -754,10 +758,12 @@ public class GameManager : MonoBehaviour
         UserSave save,
         string path)
     {
-        if (save == null || !IsValidProfileDirectory(path))
+        if (save == null ||
+            string.IsNullOrWhiteSpace(save.playerName) ||
+            !IsValidProfileDirectory(path))
         {
             Debug.LogWarning(
-                "[GameManager] Refusing to load a profile outside the managed save directory."
+                "[GameManager] Refusing to load an invalid profile or a profile outside the managed save directory."
             );
             return;
         }
