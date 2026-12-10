@@ -1914,3 +1914,6 @@ No se ejecutaron importación, compilación ni pruebas de Animator en runtime.
 - Ese punto de entrada público puede permanecer referenciado por eventos serializados de Unity. Ahora redirige a `DeleteBtnEvent()` para volver a solicitar confirmación, en lugar de borrar directamente el mapa actualmente seleccionado.
 - El callback de confirmación sigue usando el objeto capturado al abrir el diálogo y la eliminación final conserva las comprobaciones de referencias desde niveles.
 - Verificación estática: el método público solicita confirmación, el callback usa el objetivo capturado y el borrado final recibe el objetivo como parámetro. No se ejecutó la escena ni se inspeccionaron los listeners serializados en runtime.
+
+
+- La misma protección se aplicó a `EditUser.DeleteConfirm()`: el método público sin argumentos ahora vuelve a abrir la confirmación en vez de borrar el perfil seleccionado directamente. El callback interno conserva el `SaveOption` capturado y ejecuta la eliminación solo después de la confirmación. Comprobación estática de ambos caminos completada; pendiente validar listeners UnityEvent y el diálogo en Play Mode.
