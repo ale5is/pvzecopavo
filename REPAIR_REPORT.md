@@ -1931,3 +1931,12 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - `BackYardLeaf` y `FrontYardLeaf`: sus scripts actualizan el parámetro entero `Change`; el estado vacío es el punto de partida y las transiciones dependen de ese parámetro. No se alteró el comportamiento de viento sin una prueba de Animator.
 - `ScaredyShroom_Controller` y `Squash_Controller`: el estado vacío pertenece a la capa secundaria `Eye Layer`; sus scripts no muestran una llamada directa que justifique asignarle un clip.
 - Resultado: no se aplicaron asignaciones especulativas de clips. Quedan documentados para una comprobación visual en Editor, especialmente las transiciones de hojas con `m_HasExitTime`.
+
+
+## Corrección crítica: modelos usados por JsonUtility sin [Serializable] — 2026-12-10
+
+- La inspección de los modelos de guardado encontró cinco clases raíz sin el atributo requerido por el serializador estándar de Unity: `UserSave`, `StatsAndAcvSave`, `SettingSave`, `CustomLevelSave` y `LvSeries`.
+- Se añadió `[Serializable]` y el namespace `System` cuando faltaba. No se renombraron campos, no se modificaron tipos ni se cambió el esquema JSON, por lo que los nombres de propiedades de archivos anteriores se mantienen.
+- Se comprobó también el conjunto completo de nueve modelos en `Assets/Scripts/04_Save/Models`: ahora todos declaran `[Serializable]`. Los tipos anidados usados por los cinco modelos son listas de enums, strings, enteros o `LvSave` (también serializable).
+- Los puntos de serialización/deserialización revisados en `GameManager` incluyen perfil, estadísticas/logros, ajustes, progreso de series y niveles/mapas personalizados.
+- Importante: esta corrección está respaldada por las reglas documentadas de Unity `JsonUtility`, pero aún requiere una prueba real de ida y vuelta con datos antiguos/nuevos en Unity 2022.3.62f3. No se ha ejecutado compilación ni Play Mode.
