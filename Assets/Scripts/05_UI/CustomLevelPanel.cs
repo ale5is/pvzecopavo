@@ -216,21 +216,42 @@ public class CustomLevelPanel : MonoBehaviour
 				? LvCustomMaps[selectedSlot]
 				: null;
 
-		if (selectedMap == null && LvCustomMaps != null)
+		// Older custom-level saves did not persist the custom-map filename.
+		// Recover that legacy reference only when exactly one custom map exists;
+		// never silently open another slot's map and risk overwriting it.
+		bool hasLegacyMapReferences =
+			CurrLvSave != null &&
+			(CurrLvSave.customMapFiles == null ||
+			 CurrLvSave.customMapFiles.Count == 0);
+
+		if (selectedMap == null &&
+			hasLegacyMapReferences &&
+			LvCustomMaps != null)
 		{
+			CustomMapSave onlyAvailableMap = null;
+			int availableMapCount = 0;
+
 			for (int i = 0; i < LvCustomMaps.Count; i++)
 			{
-				if (LvCustomMaps[i] != null)
-				{
-					selectedMap = LvCustomMaps[i];
+				if (LvCustomMaps[i] == null)
+					continue;
+
+				availableMapCount++;
+				onlyAvailableMap = LvCustomMaps[i];
+				if (availableMapCount > 1)
 					break;
-				}
 			}
+
+			if (availableMapCount == 1)
+				selectedMap = onlyAvailableMap;
 		}
 
 		if (selectedMap == null)
 		{
-			Debug.LogWarning("[CustomLevelPanel] Select a saved custom map before editing it from this level.");
+			Debug.LogWarning(
+				"[CustomLevelPanel] The selected slot has no resolvable custom map. " +
+				"Choose the correct map again before opening the editor."
+			);
 			return;
 		}
 
