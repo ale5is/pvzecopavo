@@ -1973,3 +1973,6 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 
 
 - `LoadSetting` también recupera desde el respaldo `Setting.smf.bak` (nombre derivado de `FixedInfo.SettingInfoName`) si el archivo principal es inválido o un JSON vacío. No reescribe el respaldo durante la recuperación; conserva volúmenes en cero cuando están presentes explícitamente y solo usa 1.0 cuando falta la propiedad.
+
+
+- Escaneo estático posterior a la ampliación de recuperación: `GameManager.cs` y los nueve modelos de guardado quedaron con delimitadores y cadenas balanceados; los nueve modelos declaran `[Serializable]`. Este resultado no reemplaza la compilación.
