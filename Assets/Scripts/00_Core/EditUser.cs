@@ -92,6 +92,11 @@ public class EditUser : MonoBehaviour
 			return;
 		}
 
+		// Bind the confirmation to the profile shown when the dialog opened.
+		// The current selection may change before the user confirms.
+		SaveOption target = ChooseSave.Instance.SelectedSaveOption;
+		string targetName = target.userSave.playerName;
+
 		UIManager.Instance.ConfirmPanel.InitEvent(() =>
 		{
 			if (AudioManager.Instance != null &&
@@ -105,21 +110,32 @@ public class EditUser : MonoBehaviour
 				);
 			}
 
-			DeleteConfirm();
-		}, "Seguro de eliminar？", ChooseSave.Instance.SelectedSaveOption.userSave.playerName, "No se puede revertir.");
+			DeleteConfirm(target);
+		}, "Seguro de eliminar？", targetName, "No se puede revertir.");
 	}
 
 	public void DeleteConfirm()
 	{
+		if (ChooseSave.Instance == null)
+			return;
+
+		DeleteConfirm(ChooseSave.Instance.SelectedSaveOption);
+	}
+
+	private void DeleteConfirm(SaveOption selected)
+	{
+		// Do not delete anything if the captured row or its path became invalid,
+		// or if the profile manager is unavailable to verify active-profile safety.
 		if (ChooseSave.Instance == null ||
-			ChooseSave.Instance.SelectedSaveOption == null)
+			selected == null ||
+			selected.userSave == null ||
+			selected.Path == null ||
+			GameManager.Instance == null)
 		{
 			return;
 		}
 
-		SaveOption selected = ChooseSave.Instance.SelectedSaveOption;
-		if (GameManager.Instance != null &&
-			selected.Path != null &&
+		if (selected.Path != null &&
 			GameManager.Instance.IsCurrentProfileDirectory(selected.Path.FullName))
 		{
 			if (UIManager.Instance != null &&
