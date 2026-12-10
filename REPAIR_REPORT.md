@@ -1762,3 +1762,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Se encontró que CustomLevelPanel.EditBtnEvent podía sustituir silenciosamente una referencia de mapa personalizado ausente por el primer mapa personalizado disponible, incluso cuando el nivel tenía varios mapas. Eso podía abrir un mapa distinto del slot elegido y permitir sobrescribirlo desde el editor.
 - Se eliminó esa sustitución ambigua. Ahora se abre únicamente el mapa asociado al slot elegido; para saves antiguos sin la lista de nombres de archivo se conserva una recuperación limitada cuando existe exactamente un mapa personalizado disponible. Si hay más de uno, se solicita volver a seleccionar el mapa en vez de adivinar.
 - Revisión estática del guardado de customMapFiles, carga por nombre de archivo y flujo de selección de los tres slots. No se ejecutaron pruebas de editor Unity ni compilación.
+
+- Revisión léxica posterior a los últimos cambios: MapManager, LVManager, GameManager y BootLoader balanceados. Sigue pendiente la validación del compilador y de los prefabs/escenas reales.
