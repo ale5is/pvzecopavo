@@ -624,17 +624,30 @@ public class CustomLevelPanel : MonoBehaviour
 			? new List<MapType>(LvMapTypes)
 			: new List<MapType>();
 
+		List<string> previousCustomMapFiles =
+			CurrLvSave.customMapFiles != null
+				? new List<string>(CurrLvSave.customMapFiles)
+				: new List<string>();
+
 		CurrLvSave.customMapFiles = new List<string>();
 		for (int i = 0; i < CurrLvSave.mapTypes.Count; i++)
 		{
 			string fileName = string.Empty;
-			if (CurrLvSave.mapTypes[i] == MapType.CustomYard &&
-				LvCustomMaps != null &&
-				LvCustomMaps.Count > i &&
-				LvCustomMaps[i] != null &&
-				!string.IsNullOrEmpty(LvCustomMaps[i].SavePath))
+			if (CurrLvSave.mapTypes[i] == MapType.CustomYard)
 			{
-				fileName = Path.GetFileName(LvCustomMaps[i].SavePath);
+				if (LvCustomMaps != null &&
+					LvCustomMaps.Count > i &&
+					LvCustomMaps[i] != null &&
+					!string.IsNullOrEmpty(LvCustomMaps[i].SavePath))
+				{
+					fileName = Path.GetFileName(LvCustomMaps[i].SavePath);
+				}
+				else if (i < previousCustomMapFiles.Count)
+				{
+					// Keep an unresolved reference intact. A temporarily unavailable or
+					// unreadable custom map must not be detached by saving the level.
+					fileName = previousCustomMapFiles[i];
+				}
 			}
 
 			CurrLvSave.customMapFiles.Add(fileName);
