@@ -1719,3 +1719,6 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Se enumeraron los nombres de archivo del PR #1 y se inspeccionaron los 141 archivos C# modificados.
 - Se ejecutó un escaneo léxico de llaves, paréntesis y corchetes que ignora comentarios y literales de texto; los 141 archivos quedaron balanceados, sin desajustes detectados.
 - Esta verificación no sustituye el compilador de C# ni el importador de Unity; no detecta referencias a ensamblados, símbolos ausentes, errores de tipos ni problemas de escenas/prefabs.
+
+- Almanac: las páginas de mapas, clima, comandos y otros contenidos ya no dereferencian textos, paneles o botones opcionales ausentes; el slot de carta tolera un SpriteRenderer no asignado durante Awake/Start.
+- Revisión estática del cargador de previews de plantas/zombis y de la transición entre páginas. Los tres archivos de almanaque quedaron balanceados.
