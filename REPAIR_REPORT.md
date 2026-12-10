@@ -1750,3 +1750,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - SceneInputCompat: al perder foco o entrar en pausa, libera el objeto que recibió el press y limpia el hover, evitando que OnMouseUp quede pendiente indefinidamente tras Alt+Tab, suspensión o cambio de aplicación. El archivo quedó balanceado.
 
 - BootLoader: progressSpeed y finalDelay se normalizan para evitar un bucle de carga infinito por valores de Inspector inválidos; LoadSceneAsync ahora captura excepciones de escena vacía/no válida y continúa por la ruta de error existente. Archivo balanceado.
+
+- GameManager.InitializeStartup ahora captura excepciones independientes al cargar settings, último perfil, descubrir perfiles y preparar estado vacío; un error de disco/ruta ya no deja IsStartupReady=false indefinidamente y bloquea BootLoader. El archivo quedó balanceado.
