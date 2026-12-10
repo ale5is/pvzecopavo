@@ -434,7 +434,9 @@ public class SkyManager : MonoBehaviour
 
                 WindScaleReSet();
 
-                if (gameManager.isServer)
+                if (gameManager != null &&
+                    gameManager.isServer &&
+                    socketServer != null)
                 {
                     WeatherChange weatherChange =
                         new WeatherChange();
@@ -503,26 +505,32 @@ public class SkyManager : MonoBehaviour
         canLightning = true;
         SunAutoCollect = false;
 
-        RainEmissionModule =
-            RainParticle.emission;
+        if (RainParticle != null)
+        {
+            RainEmissionModule = RainParticle.emission;
+            RainEmissionModule.rateOverTime =
+                new ParticleSystem.MinMaxCurve(0f);
+        }
 
-        RainEmissionModule.rateOverTime =
-            new ParticleSystem.MinMaxCurve(0f);
+        if (SnowParticle != null)
+        {
+            SnowEmissionModule = SnowParticle.emission;
+            SnowEmissionModule.rateOverTime =
+                new ParticleSystem.MinMaxCurve(0f);
+        }
 
-        SnowEmissionModule =
-            SnowParticle.emission;
+        if (HailParticle != null)
+        {
+            HailEmissionModule = HailParticle.emission;
+            HailEmissionModule.rateOverTime =
+                new ParticleSystem.MinMaxCurve(0f);
+        }
 
-        SnowEmissionModule.rateOverTime =
-            new ParticleSystem.MinMaxCurve(0f);
-
-        HailEmissionModule =
-            HailParticle.emission;
-
-        HailEmissionModule.rateOverTime =
-            new ParticleSystem.MinMaxCurve(0f);
-
-        audioManager.weatherAudio.enabled =
-            false;
+        if (audioManager != null &&
+            audioManager.weatherAudio != null)
+        {
+            audioManager.weatherAudio.enabled = false;
+        }
     }
 
     public void StartTime()
