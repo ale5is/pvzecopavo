@@ -1940,3 +1940,6 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Se comprobó también el conjunto completo de nueve modelos en `Assets/Scripts/04_Save/Models`: ahora todos declaran `[Serializable]`. Los tipos anidados usados por los cinco modelos son listas de enums, strings, enteros o `LvSave` (también serializable).
 - Los puntos de serialización/deserialización revisados en `GameManager` incluyen perfil, estadísticas/logros, ajustes, progreso de series y niveles/mapas personalizados.
 - Importante: esta corrección está respaldada por las reglas documentadas de Unity `JsonUtility`, pero aún requiere una prueba real de ida y vuelta con datos antiguos/nuevos en Unity 2022.3.62f3. No se ha ejecutado compilación ni Play Mode.
+
+
+- Verificación posterior de los nueve modelos de `04_Save/Models`: todos tienen `[Serializable]`; los cinco modelos modificados y los cuatro que ya lo tenían pasan el escaneo léxico de delimitadores y cadenas. Los campos y sus nombres permanecen intactos.
