@@ -1976,3 +1976,6 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 
 
 - Escaneo estático posterior a la ampliación de recuperación: `GameManager.cs` y los nueve modelos de guardado quedaron con delimitadores y cadenas balanceados; los nueve modelos declaran `[Serializable]`. Este resultado no reemplaza la compilación.
+
+
+- Verificación de estadísticas refinada: los 19 valores de `StatsEnum` son consecutivos (0–18) y `StatsList` contiene exactamente los mismos 19 elementos en el mismo orden, sin huecos ni duplicados. La capacidad de `OtherStats` calculada con `Enum.GetValues` coincide con esos índices.
