@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace SaveClass
 {
+	[Serializable]
 	public class CustomLevelSave
 	{
 		[NonSerialized]
