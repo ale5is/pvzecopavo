@@ -948,7 +948,7 @@ public class LVManager : MonoBehaviour
         StartSubLevelCoroutine = null;
 
         if (needsCleanup)
-            ResetScence();
+            QuitBattleGame(StartScenceAnim: false);
     }
 
     private void LoadBattlePlayerList(
