@@ -1764,3 +1764,11 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Revisión estática del guardado de customMapFiles, carga por nombre de archivo y flujo de selección de los tres slots. No se ejecutaron pruebas de editor Unity ni compilación.
 
 - Revisión léxica posterior a los últimos cambios: MapManager, LVManager, GameManager y BootLoader balanceados. Sigue pendiente la validación del compilador y de los prefabs/escenas reales.
+
+## Integridad entre mapas y niveles personalizados (2026-12-10)
+
+- Se detectó que borrar un mapa personalizado podía dejar niveles guardados apuntando a un archivo inexistente mediante customMapFiles.
+- GameManager ahora busca referencias explícitas en los niveles personalizados antes de borrar el mapa. Si encuentra una referencia, rechaza la operación y registra el nivel que lo utiliza.
+- CustomMapPanel muestra un aviso en español indicando qué nivel debe actualizarse antes de eliminar el mapa.
+- La comprobación usa el nombre de archivo persistido por el formato actual. Los saves heredados que no guardaban nombres de archivo siguen siendo ambiguos; no se bloquea indiscriminadamente el borrado de todos los mapas por esa razón.
+- Verificación estática de las rutas de guardado, carga y borrado. No se ejecutó Unity ni compilación.
