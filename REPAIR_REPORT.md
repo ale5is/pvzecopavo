@@ -1688,3 +1688,6 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - LVManager: si no puede inicializar un subnivel intermedio, sale de la partida de forma controlada en vez de dejar levelReady=false con el mundo activo; si falla el arranque inicial, restaura el menú mediante QuitBattleGame sin animación y limpia el mundo parcial.
 - LvItemManager reinicia el contador total de cerebros de IZombie entre niveles; FlagMeter.IZUpdate admite el total cero, limpia el texto y restablece la barra sin dividir por cero.
 - Comprobación léxica de delimitadores en los cinco archivos C# de esta ampliación: todos balanceados.
+
+- LVManager.GameWin ahora tolera AwardScence ausente y la pérdida de GameManager/LV/MapStoneBase/LevelSelector durante la transición de premio; si no puede continuar la campaña, vuelve al menú en vez de dereferenciar una selección inexistente.
+- LVManager.StartLv verifica después de crear/cargar el mundo que todos los mapas configurados se hayan instanciado y que no haya entradas nulas. Un prefab ausente o sin MapBase ya no deja iniciar silenciosamente una partida incompleta; activa la recuperación de fallo.
