@@ -1949,3 +1949,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Tras añadir `[Serializable]`, se reforzó la lectura: `TryReadUserProfile` ya no acepta un objeto JSON vacío como perfil válido. Si falta `playerName`, registra el candidato y continúa con el respaldo o archivo legacy, evitando que un archivo canónico incompleto tape una copia recuperable.
 - `SaveUserProfile` y `LoadSave` también rechazan perfiles sin nombre. El flujo de alta ya normaliza y exige un nombre no vacío.
 - Verificación estática: las tres rutas rechazan perfiles sin nombre y la lectura sigue iterando candidatos alternativos. Pendiente probar con un perfil canónico corrupto y un `.bak` válido en Unity.
+
+
+## Recuperación de mapas y niveles personalizados con JSON vacío — 2026-12-10
+
+- Se encontró que `JsonUtility` puede devolver una instancia no nula para un objeto JSON vacío. En los cargadores de mapas/niveles, eso podía hacer que un archivo canónico incompleto se considerara válido y ocultara un respaldo `.bak` recuperable.
+- Los mapas con dimensiones no positivas ahora se omiten antes de marcar su ruta como recuperada; si el nombre falta pero las dimensiones son válidas, se deriva del nombre del archivo.
+- Los niveles que carecen tanto de nombre como de tipos de mapa se omiten para permitir que se intente el respaldo/legacy; si solo falta el nombre, se usa el nombre del archivo.
+- Verificación estática: ambas validaciones ocurren antes de añadir la ruta a `loadedCanonicalPaths`, de modo que el siguiente candidato sigue disponible. No se ejecutaron pruebas de recuperación con archivos reales en Unity.
