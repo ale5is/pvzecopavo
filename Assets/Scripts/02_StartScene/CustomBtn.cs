@@ -7,77 +7,81 @@ namespace StartScene
         public int BtnType;
         public Renderer REnderer;
 
+        private bool CanInteract()
+        {
+            return GameManager.Instance != null &&
+                !GameManager.Instance.isOnline &&
+                !MyTool.IsPointerOverGameObject();
+        }
+
+        private void PlayAudio(AudioClip clip)
+        {
+            if (clip != null && AudioManager.Instance != null)
+                AudioManager.Instance.PlayEFAudio(clip, transform.position, isAll: true);
+        }
+
         private void OnMouseEnter()
         {
-            if (GameManager.Instance.isOnline || MyTool.IsPointerOverGameObject())
-            {
+            if (!CanInteract())
                 return;
-            }
 
-            REnderer.material.SetFloat("_Brightness", 1.3f);
+            if (REnderer != null && REnderer.sharedMaterial != null)
+                REnderer.material.SetFloat("_Brightness", 1.3f);
 
-            AudioManager.Instance.PlayEFAudio(
-                GameManager.Instance.AudioConf.Bleep,
-                base.transform.position,
-                isAll: true
-            );
+            if (GameManager.Instance.AudioConf != null)
+                PlayAudio(GameManager.Instance.AudioConf.Bleep);
 
-            if (BtnType == 3 || BtnType == 4)
+            if ((BtnType == 3 || BtnType == 4) &&
+                CustomScence.Instance != null)
             {
-                CustomScence.Instance.SetSelectorPos(base.transform.position);
+                CustomScence.Instance.SetSelectorPos(transform.position);
             }
         }
 
         private void OnMouseExit()
         {
-            REnderer.material.SetFloat("_Brightness", 1f);
+            if (REnderer != null && REnderer.sharedMaterial != null)
+                REnderer.material.SetFloat("_Brightness", 1f);
         }
 
         private void OnMouseDown()
         {
-            if (GameManager.Instance.isOnline || MyTool.IsPointerOverGameObject())
-            {
+            if (!CanInteract())
                 return;
+
+            if (GameManager.Instance.AudioConf != null)
+            {
+                AudioConf audio = GameManager.Instance.AudioConf;
+                PlayAudio(Random.Range(0, 2) == 1 ? audio.Tap : audio.Tap2);
             }
 
-            if (Random.Range(0, 2) == 1)
+            switch (BtnType)
             {
-                AudioManager.Instance.PlayEFAudio(
-                    GameManager.Instance.AudioConf.Tap,
-                    base.transform.position,
-                    isAll: true
-                );
-            }
-            else
-            {
-                AudioManager.Instance.PlayEFAudio(
-                    GameManager.Instance.AudioConf.Tap2,
-                    base.transform.position,
-                    isAll: true
-                );
-            }
+                case 1:
+                    if (CustomScence.Instance != null)
+                        CustomScence.Instance.OpenInit();
+                    if (CameraControl.Instance != null)
+                        CameraControl.Instance.SetPosition(new Vector2(-25f, -80f));
+                    break;
 
-            if (BtnType == 1)
-            {
-                CustomScence.Instance.OpenInit();
-                CameraControl.Instance.SetPosition(new Vector2(-25f, -80f));
-            }
+                case 2:
+                    if (CustomScence.Instance != null)
+                        CustomScence.Instance.Close();
+                    if (StartSceneManager.Instance != null)
+                        StartSceneManager.Instance.LoadStartScence(PlayAnim: true);
+                    if (CameraControl.Instance != null)
+                        CameraControl.Instance.SetPosition(new Vector2(0f, -30f));
+                    break;
 
-            if (BtnType == 2)
-            {
-                CustomScence.Instance.Close();
-                StartSceneManager.Instance.LoadStartScence(PlayAnim: true);
-                CameraControl.Instance.SetPosition(new Vector2(0f, -30f));
-            }
+                case 3:
+                    if (CustomScence.Instance != null)
+                        CustomScence.Instance.OpenCustomMap();
+                    break;
 
-            if (BtnType == 3)
-            {
-                CustomScence.Instance.OpenCustomMap();
-            }
-
-            if (BtnType == 4)
-            {
-                CustomScence.Instance.OpenCustomLevel();
+                case 4:
+                    if (CustomScence.Instance != null)
+                        CustomScence.Instance.OpenCustomLevel();
+                    break;
             }
         }
     }
