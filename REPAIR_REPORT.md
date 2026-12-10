@@ -1779,3 +1779,24 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - LVManager: la fase posterior a la creación del mapa (reinicio de soles, mapa secundario, plantas iniciales y timetable) se ejecuta ahora bajo una frontera de excepción; si falla, la recuperación devuelve al menú en vez de dejar levelReady=false con una partida parcialmente iniciada.
 
 - CustomLevelPanel.SaveCurrMap conserva ahora el nombre de archivo anterior cuando un slot sigue siendo CustomYard pero su mapa no pudo resolverse al cargar. Así, guardar el nivel durante una ausencia temporal o un fallo de lectura no borra la referencia persistida; al cambiar el tipo de mapa o seleccionar otro mapa, se actualiza normalmente.
+
+## Configuración del juego, recursos y soporte de mods — 2026-12-10
+
+### Configuración verificada
+
+- Se comparó la clase GameConf (223 referencias serializadas) con Assets/Resources/GameConf.asset. Hay 217 referencias con fileID no nulo y seis campos vacíos: Hepatica, BossZombie, BloverZombie, CornpultZombie, CharredZombie1 y WaterFlower.
+- Los seis campos vacíos no se completaron con prefabs parecidos por inferencia: Hepatica está excluida de la lista de plantas; BossZombie no existe en el enum ZombieType; BloverZombie y CornpultZombie no tienen prefabs propios y sus fábricas de spawn no los mapean; CharredZombie1 no está adjunto al prefab Zombie_charred (ese prefab usa CharredZombie); WaterFlower no tiene un consumidor confirmado en esta pasada. Requieren decidir si son contenido retirado, incompleto o reservado antes de asignar referencias.
+- Se compararon los 174 campos AudioClip de AudioConf con AudioConf.asset: los 174 tienen referencias serializadas no nulas. Esto confirma asignación en YAML, no la resolución de todos los GUID ni la reproducción real.
+- SwfSettings.asset tiene valores serializados dentro de los rangos declarados: atlas 2048, padding 1, PPU 100, mipmaps desactivados, potencia de dos/cuadrado activados, filtro bilinear y formato truecolor automático. SwfSettingsData.CheckEquals compara también AtlasTextureFormat.
+- SetPanel/SettingSave mantienen ajustes globales (volumen, resolución, pantalla completa, VSync, límite FPS, lluvia/niebla y selector de cartas); las opciones de juego y chat rápido se guardan en Player.config por perfil.
+
+### Configuración de mods — bloqueo de arquitectura
+
+- El árbol de este repositorio no contiene carpeta de mods, cargador de mods, API de plugins, esquema de configuración de mod ni archivos de configuración por mod. Los assets GameConf/AudioConf/SwfSettings son ScriptableObjects internos del proyecto, no una configuración de mods externa.
+- No se creó un archivo mod-config ficticio sin consumidor ni formato compatible. Para integrar valores en una configuración de mod real primero debe existir/identificarse el cargador o el contrato de configuración; mientras tanto, la auditoría cubre las configuraciones nativas que sí existen.
+
+### Higiene de datos locales
+
+- Se eliminó el path absoluto de una máquina Windows del archivo de preferencias de muestra saves/Setting.smf; los demás valores se conservaron.
+- Se añadió /saves/ a .gitignore para que nuevas partidas y preferencias locales no se agreguen accidentalmente al repositorio. Los archivos saves/fdg ya versionados no se borraron ni se quitaron del historial en esta pasada.
+- No se modificó main. Revisión estática solamente; sin Unity, compilación, Play Mode ni builds.
