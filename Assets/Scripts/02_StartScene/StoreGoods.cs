@@ -481,8 +481,10 @@ namespace StartScene
 
 				if (StatsManager.Instance != null)
 					StatsManager.Instance.AddStatsNum(StatsEnum.SpendMoney, Price);
+
 				InitGoods();
 				GameManager.Instance.SaveUserInfo();
+				GameManager.Instance.SaveSAInfo();
 			}, "确定购买物品", "你确定要花费$" + Price + "购买这个物品吗？", "");
 		}
 	}
