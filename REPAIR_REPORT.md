@@ -1869,3 +1869,29 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Ahora la lista se normaliza a cinco entradas sin borrarse. Cada índice solo se actualiza cuando su manager está vivo; las opciones de managers ausentes y las entradas futuras adicionales se conservan.
 - También se conserva `LastSelectedCard` cuando `SeedBank` no está cargado.
 - Verificación estática: no hay `MoreOptions.Clear()` en `SaveUserInfo`, la lista se amplía hasta cinco elementos y los cinco índices solo se asignan bajo la presencia del manager correspondiente. No se ejecutó Unity ni una prueba de cierre/cambio de escena.
+
+
+## Barrido completo de prefabs y Animator Controllers — 2026-12-10
+
+### 250 prefabs
+Se inspeccionaron los 250 archivos `.prefab` del árbol Git mediante sus blobs YAML. En el conjunto completo:
+- No aparecen componentes con `m_Script: {fileID: 0}`.
+- No aparecen GUID serializados completamente a cero.
+- No aparecen `m_SourcePrefab` con `fileID: 0`.
+- No se detectaron fileIDs de anclaje duplicados dentro de un prefab.
+- La muestra incluye prefabs de escenas/tableros, UI/debug, plantas, zombis, proyectiles, efectos, cartas, monedas, recursos y portales.
+
+Este barrido valida patrones estructurales obvios; todavía no demuestra que todos los GUID no nulos se resuelvan a assets existentes ni que cada referencia de componente apunte a un objeto válido.
+
+### 155 Animator Controllers
+Se inspeccionaron los 155 controladores. Se detectaron seis estados con `m_Motion` nulo, todos llamados `New State` y con una transición configurada:
+- BackYardLeaf
+- Cage_Controller
+- FrontYardLeaf
+- ScaredyShroom_Controller
+- SlotMachine_Controller
+- Squash_Controller
+
+No se asignó un clip automáticamente: el nombre genérico y la presencia de transición no permiten inferir qué animación debería reproducir cada estado. Se dejan como candidatos para comparar con los controladores equivalentes y el código que modifica sus parámetros. No se encontraron decisiones seguras para corregirlos sin validación visual en Unity.
+
+No se ejecutaron importación, compilación ni pruebas de Animator en runtime.
