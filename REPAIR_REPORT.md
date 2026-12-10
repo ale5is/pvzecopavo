@@ -1710,3 +1710,6 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - AudioManager: se admite una única fuente configurada para viento (windAudio2 si windAudio no existe); al cambiar de clip sin segunda fuente se actualiza el clip activo en vez de conservar sonido antiguo. El crossfade dual conserva su ruta original.
 - Revisión estática adicional de CameraControl, InputCompat, SceneInputCompat y AudioManager; no se modificó la traducción general de eventos OnMouse porque no se encontró uso de OnMouseUpAsButton en el repositorio.
 - Comprobación léxica en ocho archivos de audio, cámara, entrada y UI: todos balanceados.
+
+- MapBase.DisplayGridSelector detecta overlays incompletos o vinculados a grids obsoletas, reconstruye el conjunto cuando cambian los datos del mapa y reposiciona los selectores con la posición actual de cada Grid. HideGridSelector tolera la lista no inicializada.
+- Revisión estática de ciclo de vida de PlantBase, ZombieBase, Grid y MapBase; se conservaron los contratos de muerte/pooling y la sincronización ya auditada. MapBase quedó con delimitadores balanceados.
