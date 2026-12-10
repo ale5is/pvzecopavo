@@ -1808,6 +1808,21 @@ public class GameManager : MonoBehaviour
                     Decrypt(File.ReadAllText(file)),
                     out var map) && map != null)
                 {
+                    // A JSON object with no map fields is parseable but cannot
+                    // represent a usable map. Skip it so backup/legacy files
+                    // remain eligible for recovery.
+                    if (map.HorizontalNum <= 0 || map.VerticalNum <= 0)
+                    {
+                        Debug.LogWarning(
+                            "[GameManager] Ignoring custom map candidate with invalid dimensions: " +
+                            file
+                        );
+                        continue;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(map.MapName))
+                        map.MapName = Path.GetFileNameWithoutExtension(canonicalPath);
+
                     if (map.tileTypes == null)
                         map.tileTypes = new List<TileType>();
 
