@@ -1650,3 +1650,21 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 
 - CustomYard.CustomMapEditInit ahora rechaza dimensiones fuera del rango soportado por la UI (5–7 filas y 9–11 columnas) y valida que el prefab de CustomTile tenga el componente requerido. CustomLevelPanel normaliza dimensiones heredadas antes de abrir el editor. Esto evita que un save dañado provoque una cantidad arbitraria de instancias o un mapa parcial.
 - Los paneles solo cierran tras comprobar que todas las celdas se inicializaron con CustomTile; si falta un tile o el prefab, limpian el mapa parcial y dejan el panel disponible.
+
+## Economía, monedas, tienda, mapas e interfaz de inicio (2026-12-10)
+
+### Correcciones aplicadas
+
+- Allcoin: la recogida por imán ya no intenta escribir el saldo si PlayerManager desapareció durante la animación; la moneda termina su ciclo de destrucción/retorno sin lanzar NullReferenceException.
+- Goldcoin y Silvercoin: los accesos a AudioConf y GameConf ahora toleran la ausencia de GameManager o de las configuraciones, evitando excepciones en inicialización/cambio de escena.
+- Tienda: la estadística SpendMoney se guarda junto con el perfil al completar una compra; antes se persistía el saldo/perfil, pero no se forzaba el guardado del archivo de estadísticas.
+- Options y Quit: se protegen referencias de SpriteRenderer, AudioManager, GameManager, AudioConf y ConfirmPanel.
+- MapStoneBase: se protegen SelectMap, SpriteRenderer y configuración de audio en hover/selección/cambio de escena.
+- MapManager: GetMinDisPlant(direction) ignora entradas Grid nulas; GetWaterGrid() tolera mapList nula; GetNoWaterGrid y GetHavePlantGrid verifican listas vacías antes de pedir un índice aleatorio.
+
+### Revisión estática
+
+- Se inspeccionaron los flujos de compra, wallet, recompensas, pool, audio, tienda, selección de mapas y editor de contenido personalizado.
+- Se revisaron los recorridos de mapas y grids para detectar dereferencias de elementos nulos.
+- Comprobación léxica de delimitadores en 15 archivos C# de esta tanda: todos balanceados.
+- No se ejecutaron compilaciones ni pruebas Unity/Play Mode: la auditoría de los 469 scripts aún no está cerrada.
