@@ -1683,3 +1683,8 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Revisión estática del flujo StartGame → WaitForBattleUI → StartLv → preparación de UI/cartas/cámara, y de los caminos de error.
 - Comprobación léxica de delimitadores en los tres archivos C# modificados: todos balanceados.
 - No se ejecutaron Unity, Play Mode ni compilación. Quedan por inspeccionar otros caminos de subnivel y el resto de los sistemas de gameplay.
+
+- LevelDisPlay también limpia la miniatura de premio antes de reutilizar la tarjeta, evitando mostrar el premio del nivel anterior cuando el nuevo no tiene planta especial o falta SeedChooser.
+- LVManager: si no puede inicializar un subnivel intermedio, sale de la partida de forma controlada en vez de dejar levelReady=false con el mundo activo; si falla el arranque inicial, restaura el menú mediante QuitBattleGame sin animación y limpia el mundo parcial.
+- LvItemManager reinicia el contador total de cerebros de IZombie entre niveles; FlagMeter.IZUpdate admite el total cero, limpia el texto y restablece la barra sin dividir por cero.
+- Comprobación léxica de delimitadores en los cinco archivos C# de esta ampliación: todos balanceados.
