@@ -19,9 +19,12 @@ public class ConfirmPanel : MonoBehaviour
 		focusOn = focus;
 		Action = action;
 		base.transform.localScale = Vector3.one;
-		TitleText.text = Title;
-		ContentText.text = Content;
-		WarnText.text = Warn;
+		if (TitleText != null)
+			TitleText.text = Title;
+		if (ContentText != null)
+			ContentText.text = Content;
+		if (WarnText != null)
+			WarnText.text = Warn;
 		base.gameObject.SetActive(value: true);
 	}
 
