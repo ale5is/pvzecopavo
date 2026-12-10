@@ -1615,20 +1615,40 @@ public class LVManager : MonoBehaviour
 
         OnlyBooty = null;
 
+        if (AwardScence.Instance == null)
+        {
+            Debug.LogWarning(
+                "LVManager: AwardScence is unavailable; returning to the start menu."
+            );
+            QuitBattleGame();
+            return;
+        }
+
         ResetScence();
 
         AwardScence.Instance.JumpTo(
             booty,
             () =>
             {
-                if (GameManager.Instance.isClient)
+                if (GameManager.Instance == null ||
+                    GameManager.Instance.isClient)
+                {
                     return;
+                }
 
-                if (
+                if (LV.Instance == null)
+                {
+                    QuitBattleGame();
+                    return;
+                }
+
+                StartScene.MapStoneBase selectedStone =
+                    GameManager.Instance.SelectedStone;
+
+                if (selectedStone != null &&
+                    LevelSelector.Instance != null &&
                     LV.Instance.CurrLvId % 10000 <
-                    GameManager.Instance.SelectedStone
-                        .AdventureLvNum
-                )
+                    selectedStone.AdventureLvNum)
                 {
                     LevelSelector.Instance.LoadLastLv();
 
