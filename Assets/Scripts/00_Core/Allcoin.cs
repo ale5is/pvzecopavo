@@ -6,6 +6,10 @@ public abstract class Allcoin : MonoBehaviour
 {
 	private bool isFlying;
 
+	private Coroutine jumpCoroutine;
+
+	private Coroutine flyCoroutine;
+
 	private Animator animator;
 
 	private SphereCollider sphereCollider;
@@ -30,6 +34,8 @@ public abstract class Allcoin : MonoBehaviour
 		}
 
 		isFlying = true;
+		StopJumpForFly();
+		CancelInvoke(nameof(FadeDestroy));
 
 		if (animator != null)
 		{
@@ -72,7 +78,19 @@ public abstract class Allcoin : MonoBehaviour
 
 	private void FlyAnimation(Vector3 pos)
 	{
-		StartCoroutine(DoFly(pos));
+		flyCoroutine = StartCoroutine(DoFly(pos));
+	}
+
+	private void StopJumpForFly()
+	{
+		if (jumpCoroutine != null)
+		{
+			StopCoroutine(jumpCoroutine);
+			jumpCoroutine = null;
+		}
+
+		if (sphereCollider != null)
+			sphereCollider.enabled = false;
 	}
 
 	private IEnumerator DoFly(Vector3 pos)
@@ -131,8 +149,8 @@ public abstract class Allcoin : MonoBehaviour
 		animator.speed = 1f;
 		SetAllColor(Color.white);
 		base.transform.position = pos;
-		StartCoroutine(DoJump());
-		Invoke("FadeDestroy", 10f);
+		jumpCoroutine = StartCoroutine(DoJump());
+		Invoke(nameof(FadeDestroy), 10f);
 	}
 
 	private IEnumerator DoJump()
@@ -179,6 +197,8 @@ public abstract class Allcoin : MonoBehaviour
 		if (AudioManager.Instance != null && dropSound != null)
 			AudioManager.Instance.PlayEFAudio(dropSound, base.transform.position);
 
+		jumpCoroutine = null;
+
 		if (PlayerManager.Instance != null &&
 			PlayerManager.Instance.Coins != null &&
 			!PlayerManager.Instance.Coins.Contains(this))
@@ -189,10 +209,12 @@ public abstract class Allcoin : MonoBehaviour
 
 	public void DoFlytoMagnet(Vector3 pos)
 	{
-		if (!isFlying)
+		if (!isFlying && PlayerManager.Instance != null)
 		{
 			isFlying = true;
-			StartCoroutine(Fly(pos));
+			StopJumpForFly();
+			CancelInvoke(nameof(FadeDestroy));
+			flyCoroutine = StartCoroutine(Fly(pos));
 		}
 	}
 
@@ -230,6 +252,8 @@ public abstract class Allcoin : MonoBehaviour
 	{
 		CancelInvoke();
 		StopAllCoroutines();
+		jumpCoroutine = null;
+		flyCoroutine = null;
 
 		if (PlayerManager.Instance != null &&
 			PlayerManager.Instance.Coins != null)
