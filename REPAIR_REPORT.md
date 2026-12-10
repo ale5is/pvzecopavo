@@ -1742,3 +1742,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 
 - StartButton: el highlight opcional ya no provoca NullReferenceException si falta el hijo Light. Se eliminó el registro de diagnóstico excesivo por cada clic (más de veinte Debug.Log por inicio) y se conservó la validación de SeedBank, perfil, espectador, lista de jugadores, red y selectores; se mantiene el flujo host/cliente/offline.
 - Comprobación léxica en StartButton y tres controles de menú: todos balanceados.
+
+- LVManager: los callbacks diferidos de Game Over y GameWin toleran que GameManager/LV ya no existan cuando se pulsa la confirmación o se dispara la transición de premio; el flujo de retorno usa la limpieza existente.
