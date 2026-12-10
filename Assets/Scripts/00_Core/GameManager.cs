@@ -150,6 +150,18 @@ public class GameManager : MonoBehaviour
                     continue;
                 }
 
+                // An empty JSON object is syntactically valid but is not a
+                // usable profile. Skip it so a backup/legacy candidate can
+                // recover the real profile instead of loading blank defaults.
+                if (string.IsNullOrWhiteSpace(parsed.playerName))
+                {
+                    Debug.LogWarning(
+                        "[GameManager] Ignoring profile candidate without a player name: " +
+                        candidate
+                    );
+                    continue;
+                }
+
                 save = parsed;
                 if (i > 0)
                 {
