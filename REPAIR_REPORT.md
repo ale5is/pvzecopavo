@@ -1835,3 +1835,11 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - Esta pasada cubre el árbol completo, las dos escenas y la configuración principal del proyecto, pero no equivale a inspeccionar semánticamente cada uno de los 250 prefabs, 2.536 assets, 155 controladores y 416 clips.
 - El siguiente bloque de auditoría debe cruzar referencias GUID de prefabs/ScriptableObjects, revisar estados y transiciones de Animator, y recorrer los ciclos de vida de entidades/escenas aún no modificados.
 - No se ejecutaron Unity Editor, compilación C#, importación, Play Mode, pruebas ni builds. No declarar el proyecto validado ni fusionar el PR.
+
+
+### Revisión estructural de prefabs críticos — 2026-12-10
+
+- Se inspeccionaron 15 prefabs representativos de mapas, tiles, selector de grid, zombis, sol, monedas, pool cleaner, portales, charcos, segadora y cartas.
+- En los 15 archivos no se detectaron componentes MonoBehaviour con `m_Script` nulo, GUID externo completamente a cero ni `m_SourcePrefab` nulo.
+- Se cruzaron los campos públicos serializables de `CustomYard` con su componente dentro de `CustomYard.prefab`: los 19 campos públicos declarados están presentes en el YAML del prefab. Esto confirma serialización de los campos, no que cada referencia apunte a un objeto funcional en runtime.
+- La muestra no representa una validación de los 250 prefabs. Continúa pendiente el cruce completo de GUID y referencias de componentes para el conjunto total.
