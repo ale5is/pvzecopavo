@@ -15,9 +15,12 @@ public class LogPanel : MonoBehaviour
 	public void DisplayLog(string logContent, UnityAction confirmAction)
 	{
 		base.gameObject.SetActive(value: true);
-		Button.gameObject.SetActive(value: true);
-		logText.text = logContent;
-		ButtonText.text = "SI";
+		if (Button != null)
+			Button.gameObject.SetActive(true);
+		if (logText != null)
+			logText.text = logContent;
+		if (ButtonText != null)
+			ButtonText.text = "SI";
 		action = confirmAction;
 	}
 
