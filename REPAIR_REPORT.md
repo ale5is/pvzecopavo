@@ -1988,3 +1988,14 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Los 416 archivos `.anim` tienen contenido no vacío; el más pequeño ocupa 1.293 bytes. Se encontraron seis pares con contenido binario/textual idéntico (12 archivos en total), sin modificar porque pueden ser duplicados intencionales usados por objetos distintos.
 - Los 6.593 archivos `.meta` tienen 6.593 blobs distintos: no se detectaron archivos meta completamente idénticos. Esto no sustituye la validación exhaustiva de GUID únicos, ya que dos archivos meta podrían compartir GUID y diferir en otros campos.
 - El cruce completo de GUID de cada referencia externa sigue pendiente de una herramienta de importación de Unity o un índice de GUID generado sobre todo el árbol.
+
+
+## Corrección de variantes de zombis no conectadas al spawner — 2026-12-10
+
+- El cruce entre `ZombieType`, `GetZombiePrefab`, `GetZombieComponentType` y `GetSummonZombie` encontró tres variantes que existían en el enum y tenían nombres, pero no tenían prefab/componente/initialización:
+  - `FlagConeZombie`: ahora usa el prefab `GameConf.Zombie`, componente `Zombie` y `NormalZombieType.FlagCone`.
+  - `FlagStoolZombie`: ahora usa `GameConf.SwampZombie`, componente `SwampZombie` y `SwampZombieType.FlagStool`.
+  - `FlagBucketSwampZombie`: ahora usa `GameConf.SwampZombie`, componente `SwampZombie` y `SwampZombieType.FlagBucket`.
+- `FlagBucketSwampZombie` aparece 12 veces en los datos de niveles de `LV.cs`; antes su spawn fallaba porque el tipo no tenía ruta de creación. Ahora las tres rutas (prefab, componente e inicialización de variante) están presentes.
+- No se añadieron asignaciones especulativas para `BloverZombie`/`CornpultZombie`: sus campos correspondientes están nulos en `GameConf.asset` y `CornpultZombie` es un MonoBehaviour vacío, no un `ZombieBase`. `DiscoZombie`/`BackupZombie` tampoco tienen campos de prefab/clases específicas en el proyecto; quedan como tipos incompletos para revisión.
+- Verificación estática: las nueve comprobaciones de mapping/initialization, el enum `SwampZombieType` y las 12 referencias de nivel pasaron. Pendiente probar los spawns reales en Play Mode.
