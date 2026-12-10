@@ -1444,6 +1444,18 @@ public class GameManager : MonoBehaviour
                 if (setting == null)
                     return;
 
+                setting.bgmVolume =
+                    float.IsNaN(setting.bgmVolume) ||
+                    float.IsInfinity(setting.bgmVolume)
+                        ? 1f
+                        : Mathf.Clamp01(setting.bgmVolume);
+                setting.soundVolume =
+                    float.IsNaN(setting.soundVolume) ||
+                    float.IsInfinity(setting.soundVolume)
+                        ? 1f
+                        : Mathf.Clamp01(setting.soundVolume);
+                setting.FrameType = Mathf.Clamp(setting.FrameType, 0, 5);
+
                 currentSetting = setting;
 
                 if (UIManager.Instance != null &&
