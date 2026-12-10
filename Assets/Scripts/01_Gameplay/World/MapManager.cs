@@ -981,7 +981,8 @@ public void CreatePortal(int num, int type)
 		Grid grid = null;
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i].Point.y != line)
+			if (gridList[i] == null ||
+				gridList[i].Point.y != line)
 			{
 				continue;
 			}
@@ -1227,6 +1228,9 @@ public void CreatePortal(int num, int type)
 
 	public Grid GetWaterGrid()
 	{
+		if (mapList == null)
+			return null;
+
 		for (int i = 0; i < mapList.Count; i++)
 		{
 			if (mapList[i] == null || mapList[i].GridList == null) continue;
@@ -1270,11 +1274,10 @@ public void CreatePortal(int num, int type)
 			}
 		}
 		if (list.Count == 0) return null;
-		int index = Random.Range(0, list.Count);
-		if (list.Count <= 0)
-		{
+		if (list.Count == 0)
 			return null;
-		}
+
+		int index = Random.Range(0, list.Count);
 		return list[index];
 	}
 
@@ -1312,11 +1315,10 @@ public void CreatePortal(int num, int type)
 				list2.Add(j);
 			}
 		}
-		int index = Random.Range(0, list2.Count);
-		if (list2.Count <= 0)
-		{
+		if (list2.Count == 0)
 			return -1;
-		}
+
+		int index = Random.Range(0, list2.Count);
 		return list2[index];
 	}
 
