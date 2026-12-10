@@ -18,7 +18,8 @@ namespace StartScene
 
 		private void Start()
 		{
-			NomalSprite = REnderer.sprite;
+			if (REnderer != null)
+				NomalSprite = REnderer.sprite;
 		}
 
 		public void UpdateInfo(UIPlantCardNC nC)
