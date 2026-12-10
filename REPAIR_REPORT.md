@@ -1739,3 +1739,6 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - AlmcPlantLoader: cambiar a una planta o zombi ahora elimina también el preview opuesto aunque el preview solicitado coincida con el anterior; pedir ambos tipos vacíos limpia el preview. Se invalidan las referencias, el tipo de zombi y el texto/arte anterior para evitar que la selección nueva conserve elementos obsoletos.
 - BigTitle protege sus textos opcionales y limpia su singleton al destruirse. UIPlantCardNC y UIPlantCardAnimation fueron revisados estáticamente sin cambios adicionales.
 - Comprobación léxica de delimitadores en cuatro archivos de almanaque/UI: todos balanceados.
+
+- StartButton: el highlight opcional ya no provoca NullReferenceException si falta el hijo Light. Se eliminó el registro de diagnóstico excesivo por cada clic (más de veinte Debug.Log por inicio) y se conservó la validación de SeedBank, perfil, espectador, lista de jugadores, red y selectores; se mantiene el flujo host/cliente/offline.
+- Comprobación léxica en StartButton y tres controles de menú: todos balanceados.
