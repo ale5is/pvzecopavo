@@ -1746,3 +1746,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - LVManager: los callbacks diferidos de Game Over y GameWin toleran que GameManager/LV ya no existan cuando se pulsa la confirmación o se dispara la transición de premio; el flujo de retorno usa la limpieza existente.
 
 - SkyManager: los setters de lluvia, nieve y granizo validan las partículas/audio requeridos antes de iniciar transiciones; las actualizaciones de luz, grids, plantas y envío de comandos de clima toleran referencias opcionales ausentes. No se altera el protocolo de WeatherChange.
+
+- SceneInputCompat: al perder foco o entrar en pausa, libera el objeto que recibió el press y limpia el hover, evitando que OnMouseUp quede pendiente indefinidamente tras Alt+Tab, suspensión o cambio de aplicación. El archivo quedó balanceado.
