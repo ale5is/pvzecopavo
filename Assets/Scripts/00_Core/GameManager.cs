@@ -511,7 +511,7 @@ public class GameManager : MonoBehaviour
 
     private bool TryLoadLastSave()
     {
-        if (string.IsNullOrEmpty(lastSavePath))
+        if (!IsValidProfileDirectory(lastSavePath))
             return false;
 
         string file =
@@ -597,7 +597,7 @@ public class GameManager : MonoBehaviour
         // A profile switch must never inherit the previous player's statistics.
         StatsAcvSave = new StatsAndAcvSave();
 
-        if (string.IsNullOrEmpty(lastSavePath))
+        if (!IsValidProfileDirectory(lastSavePath))
         {
             StatsAcvSave =
                 new StatsAndAcvSave();
