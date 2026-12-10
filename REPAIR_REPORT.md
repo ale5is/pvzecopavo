@@ -1756,3 +1756,9 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - MapManager.CreateMap captura fallos de Instantiate y BaseInitMap, elimina referencias de mapas que no pudieron inicializarse y permite que la validación de LVManager rechace un mundo incompleto antes de iniciar la partida. MapManager quedó balanceado.
 
 - LVManager amplía la validación de mundo: cada mapa debe tener GridList no vacía y sin entradas nulas. Los prefabs incompletos ya no pueden marcar el arranque como exitoso aunque el GameObject MapBase exista.
+
+## Editor de niveles personalizados — integridad de referencias de mapas (2026-12-10)
+
+- Se encontró que CustomLevelPanel.EditBtnEvent podía sustituir silenciosamente una referencia de mapa personalizado ausente por el primer mapa personalizado disponible, incluso cuando el nivel tenía varios mapas. Eso podía abrir un mapa distinto del slot elegido y permitir sobrescribirlo desde el editor.
+- Se eliminó esa sustitución ambigua. Ahora se abre únicamente el mapa asociado al slot elegido; para saves antiguos sin la lista de nombres de archivo se conserva una recuperación limitada cuando existe exactamente un mapa personalizado disponible. Si hay más de uno, se solicita volver a seleccionar el mapa en vez de adivinar.
+- Revisión estática del guardado de customMapFiles, carga por nombre de archivo y flujo de selección de los tres slots. No se ejecutaron pruebas de editor Unity ni compilación.
