@@ -307,7 +307,8 @@ public class CustomLevelPanel : MonoBehaviour
 	public void DeleteBtnEvent()
 	{
 		BtnSound();
-		if (CurrLvSave == null ||
+		CustomLevelSave target = CurrLvSave;
+		if (target == null ||
 			UIManager.Instance == null ||
 			UIManager.Instance.ConfirmPanel == null)
 		{
@@ -327,21 +328,22 @@ public class CustomLevelPanel : MonoBehaviour
 				);
 			}
 
-			DeleteConfirm();
-		}, "确定删除该关卡？", CurrLvSave.LvName, "*删除后将不可恢复*");
+			DeleteConfirm(target);
+		}, "确定删除该关卡？", target.LvName, "*删除后将不可恢复*");
 	}
 
-	private void DeleteConfirm()
+	private void DeleteConfirm(CustomLevelSave target)
     {
-        if (CurrLvSave == null ||
+        if (target == null ||
             GameManager.Instance == null ||
-            !GameManager.Instance.DeleteCustomLevelFile(CurrLvSave))
+            !GameManager.Instance.DeleteCustomLevelFile(target))
         {
             Debug.LogWarning("[CustomLevelPanel] The custom level could not be deleted from the managed content folder.");
             return;
         }
 
-        CurrLvSave = null;
+        if (CurrLvSave == target)
+            CurrLvSave = null;
         ClearOption();
         LoadOption();
     }
