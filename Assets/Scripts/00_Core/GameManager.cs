@@ -662,6 +662,16 @@ public class GameManager : MonoBehaviour
                     out var stats) &&
                     stats != null)
                 {
+                    if ((stats.OtherStats == null || stats.OtherStats.Count == 0) &&
+                        (stats.OverAcvNum == null || stats.OverAcvNum.Count == 0))
+                    {
+                        Debug.LogWarning(
+                            "[GameManager] Ignoring empty statistics candidate: " +
+                            candidate
+                        );
+                        continue;
+                    }
+
                     StatsAcvSave = stats;
 
                     if (i > 0)
