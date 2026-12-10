@@ -1597,14 +1597,74 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public string GetCustomMapReference(CustomMapSave map)
+    {
+        if (map == null || string.IsNullOrWhiteSpace(map.SavePath))
+            return string.Empty;
+
+        string mapFileName = Path.GetFileName(map.SavePath);
+        if (string.IsNullOrEmpty(mapFileName))
+            return string.Empty;
+
+        List<CustomLevelSave> levels = LoadCustomLevelFile(false);
+        if (levels == null)
+            return string.Empty;
+
+        for (int i = 0; i < levels.Count; i++)
+        {
+            CustomLevelSave level = levels[i];
+            if (level == null ||
+                level.mapTypes == null ||
+                level.customMapFiles == null)
+            {
+                continue;
+            }
+
+            int slotCount = System.Math.Min(
+                level.mapTypes.Count,
+                level.customMapFiles.Count
+            );
+
+            for (int slot = 0; slot < slotCount; slot++)
+            {
+                if (level.mapTypes[slot] == MapType.CustomYard &&
+                    string.Equals(
+                        Path.GetFileName(level.customMapFiles[slot]),
+                        mapFileName,
+                        System.StringComparison.OrdinalIgnoreCase
+                    ))
+                {
+                    return string.IsNullOrWhiteSpace(level.LvName)
+                        ? "a custom level"
+                        : level.LvName;
+                }
+            }
+        }
+
+        return string.Empty;
+    }
+
     public bool DeleteCustomMapFile(CustomMapSave map)
     {
-        return map != null &&
-            DeleteManagedCustomContentFile(
-                map.SavePath,
-                "maps",
-                "custom map"
+        if (map == null)
+            return false;
+
+        string referencingLevel = GetCustomMapReference(map);
+        if (!string.IsNullOrEmpty(referencingLevel))
+        {
+            Debug.LogWarning(
+                "[GameManager] Cannot delete custom map '" +
+                map.MapName + "' because custom level '" +
+                referencingLevel + "' references it."
             );
+            return false;
+        }
+
+        return DeleteManagedCustomContentFile(
+            map.SavePath,
+            "maps",
+            "custom map"
+        );
     }
 
     public bool DeleteCustomLevelFile(CustomLevelSave level)
