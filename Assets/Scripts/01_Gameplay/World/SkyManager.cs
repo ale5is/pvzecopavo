@@ -1094,12 +1094,6 @@ public class SkyManager : MonoBehaviour
             return;
         }
 
-        if (HailParticle == null || RainParticle == null || audioManager == null)
-        {
-            Debug.LogWarning("[SkyManager] Hail cannot be changed because its particle or audio references are missing.");
-            return;
-        }
-
         if (SnowParticle == null)
         {
             Debug.LogWarning("[SkyManager] Snow cannot be changed because its particle reference is missing.");
@@ -1261,6 +1255,12 @@ public class SkyManager : MonoBehaviour
         if (gameManager == null ||
             (!synClient && gameManager.isClient))
         {
+            return;
+        }
+
+        if (HailParticle == null || RainParticle == null || audioManager == null)
+        {
+            Debug.LogWarning("[SkyManager] Hail cannot be changed because its particle or audio references are missing.");
             return;
         }
 
