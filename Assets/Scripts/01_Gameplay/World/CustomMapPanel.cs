@@ -226,7 +226,9 @@ public class CustomMapPanel : MonoBehaviour
 
 	public void DeleteConfirm()
     {
-        DeleteConfirm(CurrMapSave);
+        // Keep legacy UnityEvent bindings safe: the public entry point must
+        // never delete the current map without showing the confirmation.
+        DeleteBtnEvent();
     }
 
     private void DeleteConfirm(CustomMapSave target)
