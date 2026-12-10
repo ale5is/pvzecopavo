@@ -46,11 +46,24 @@ namespace StartScene
 
 		public void LoadPlant(PlantType plantType, ZombieType zombieType, string sunNum, float cd)
 		{
-			if ((plantType == PlantType.Nope && zombieType == ZombieType.Nope) ||
-				(plantType != PlantType.Nope && DisplayPlant != null &&
-				 DisplayPlant.GetPlantType() == plantType) ||
-				(plantType == PlantType.Nope && DisplayZombie != null &&
-				 CurrZType == zombieType))
+			if (plantType == PlantType.Nope && zombieType == ZombieType.Nope)
+			{
+				ClearPlantAndZombie();
+				return;
+			}
+
+			if (plantType != PlantType.Nope &&
+				DisplayPlant != null &&
+				DisplayZombie == null &&
+				DisplayPlant.GetPlantType() == plantType)
+			{
+				return;
+			}
+
+			if (plantType == PlantType.Nope &&
+				DisplayZombie != null &&
+				DisplayPlant == null &&
+				CurrZType == zombieType)
 			{
 				return;
 			}
@@ -569,13 +582,14 @@ namespace StartScene
 		public void ClearPlantAndZombie()
 		{
 			if (DisplayPlant != null)
-			{
 				Object.Destroy(DisplayPlant.gameObject);
-			}
+
 			if (DisplayZombie != null)
-			{
 				Object.Destroy(DisplayZombie.gameObject);
-			}
+
+			DisplayPlant = null;
+			DisplayZombie = null;
+			CurrZType = ZombieType.Nope;
 		}
 
 		private void LoadBackground(int type)
