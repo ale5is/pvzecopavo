@@ -1895,3 +1895,11 @@ Se inspeccionaron los 155 controladores. Se detectaron seis estados con `m_Motio
 No se asignó un clip automáticamente: el nombre genérico y la presencia de transición no permiten inferir qué animación debería reproducir cada estado. Se dejan como candidatos para comparar con los controladores equivalentes y el código que modifica sus parámetros. No se encontraron decisiones seguras para corregirlos sin validación visual en Unity.
 
 No se ejecutaron importación, compilación ni pruebas de Animator en runtime.
+
+
+## Validación de rutas en progreso por nivel — 2026-12-10
+
+- Se encontró que `LoadLvInfo` y `SaveLvInfo` usaban `lastSavePath` comprobando únicamente que no estuviera vacío. A diferencia de los guardados de perfil y estadísticas, esos dos métodos no volvían a validar que la ruta siguiera dentro del directorio administrado.
+- Ambos métodos ahora requieren `IsValidProfileDirectory(lastSavePath)` antes de combinar rutas, leer archivos, migrar respaldos o escribir progreso.
+- Se mantiene el formato de archivos `Wsave*.config` y la recuperación/migración existente.
+- Verificación estática: ambos métodos contienen la guarda de ruta y ya no usan la comprobación débil de cadena vacía. No se ejecutó Unity ni pruebas de migración/runtime.
