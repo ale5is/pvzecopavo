@@ -205,6 +205,7 @@ namespace StartScene
 			if (CloseBubbleCoroutine != null)
 			{
 				StopCoroutine(CloseBubbleCoroutine);
+				CloseBubbleCoroutine = null;
 			}
 		}
 
