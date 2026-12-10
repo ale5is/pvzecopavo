@@ -1748,3 +1748,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - SkyManager: los setters de lluvia, nieve y granizo validan las partículas/audio requeridos antes de iniciar transiciones; las actualizaciones de luz, grids, plantas y envío de comandos de clima toleran referencias opcionales ausentes. No se altera el protocolo de WeatherChange.
 
 - SceneInputCompat: al perder foco o entrar en pausa, libera el objeto que recibió el press y limpia el hover, evitando que OnMouseUp quede pendiente indefinidamente tras Alt+Tab, suspensión o cambio de aplicación. El archivo quedó balanceado.
+
+- BootLoader: progressSpeed y finalDelay se normalizan para evitar un bucle de carga infinito por valores de Inspector inválidos; LoadSceneAsync ahora captura excepciones de escena vacía/no válida y continúa por la ruta de error existente. Archivo balanceado.
