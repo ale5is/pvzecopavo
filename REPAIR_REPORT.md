@@ -1754,3 +1754,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - GameManager.InitializeStartup ahora captura excepciones independientes al cargar settings, último perfil, descubrir perfiles y preparar estado vacío; un error de disco/ruta ya no deja IsStartupReady=false indefinidamente y bloquea BootLoader. El archivo quedó balanceado.
 
 - MapManager.CreateMap captura fallos de Instantiate y BaseInitMap, elimina referencias de mapas que no pudieron inicializarse y permite que la validación de LVManager rechace un mundo incompleto antes de iniciar la partida. MapManager quedó balanceado.
+
+- LVManager amplía la validación de mundo: cada mapa debe tener GridList no vacía y sin entradas nulas. Los prefabs incompletos ya no pueden marcar el arranque como exitoso aunque el GameObject MapBase exista.
