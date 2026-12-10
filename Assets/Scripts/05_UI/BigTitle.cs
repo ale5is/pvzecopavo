@@ -22,6 +22,12 @@ public class BigTitle : MonoBehaviour
 		Instance = this;
 	}
 
+	private void OnDestroy()
+	{
+		if (Instance == this)
+			Instance = null;
+	}
+
 	private void Start()
 	{
 		base.gameObject.SetActive(value: false);
@@ -55,7 +61,8 @@ public class BigTitle : MonoBehaviour
 			}
 		}
 		color *= Intensity;
-		TitleText.color = new Color(color.r, color.g, color.b, 1f);
+		if (TitleText != null)
+			TitleText.color = new Color(color.r, color.g, color.b, 1f);
 	}
 
 	public void LvReset()
@@ -70,8 +77,10 @@ public class BigTitle : MonoBehaviour
 		StopAllCoroutines();
 		isSpark = true;
 		Intensity = 1f;
-		TitleText.text = msg;
-		BlackText.text = msg;
+		if (TitleText != null)
+			TitleText.text = msg;
+		if (BlackText != null)
+			BlackText.text = msg;
 		base.gameObject.SetActive(value: true);
 		StartCoroutine(DoFuncWait(action, time));
 	}
