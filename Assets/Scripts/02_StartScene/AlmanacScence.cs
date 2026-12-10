@@ -225,46 +225,58 @@ namespace StartScene
 
 		public void OpenMapPage()
 		{
-			TitleBarREderer.sprite = Bar3;
-			TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
-			TitleBarText1.text = "大 图 鉴  -  地 图";
-			TitleBarText2.text = "大 图 鉴  -  地 图";
-			MenuPage.transform.localScale = Vector3.zero;
-			MapPage.transform.localScale = Vector3.one;
-			BackMenuBtn.transform.localScale = new Vector3(1f, 1.5f, 1f);
+			if (TitleBarREderer != null) TitleBarREderer.sprite = Bar3;
+			if (TitleBarText1 != null)
+			{
+				TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
+				TitleBarText1.text = "大 图 鉴  -  地 图";
+			}
+			if (TitleBarText2 != null) TitleBarText2.text = "大 图 鉴  -  地 图";
+			if (MenuPage != null) MenuPage.localScale = Vector3.zero;
+			if (MapPage != null) MapPage.localScale = Vector3.one;
+			if (BackMenuBtn != null) BackMenuBtn.localScale = new Vector3(1f, 1.5f, 1f);
 		}
 
 		public void OpenWeatherPage()
 		{
-			TitleBarREderer.sprite = Bar3;
-			TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
-			TitleBarText1.text = "大 图 鉴  -  天 气";
-			TitleBarText2.text = "大 图 鉴  -  天 气";
-			MenuPage.transform.localScale = Vector3.zero;
-			WeatherPage.transform.localScale = Vector3.one;
-			BackMenuBtn.transform.localScale = new Vector3(1f, 1.5f, 1f);
+			if (TitleBarREderer != null) TitleBarREderer.sprite = Bar3;
+			if (TitleBarText1 != null)
+			{
+				TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
+				TitleBarText1.text = "大 图 鉴  -  天 气";
+			}
+			if (TitleBarText2 != null) TitleBarText2.text = "大 图 鉴  -  天 气";
+			if (MenuPage != null) MenuPage.localScale = Vector3.zero;
+			if (WeatherPage != null) WeatherPage.localScale = Vector3.one;
+			if (BackMenuBtn != null) BackMenuBtn.localScale = new Vector3(1f, 1.5f, 1f);
 		}
 
 		public void OpenCmdPage()
 		{
-			TitleBarREderer.sprite = Bar3;
-			TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
-			TitleBarText1.text = "大 图 鉴  -  指 令";
-			TitleBarText2.text = "大 图 鉴  -  指 令";
-			MenuPage.transform.localScale = Vector3.zero;
-			CmdPage.transform.localScale = Vector3.one;
-			BackMenuBtn.transform.localScale = new Vector3(1f, 1.5f, 1f);
+			if (TitleBarREderer != null) TitleBarREderer.sprite = Bar3;
+			if (TitleBarText1 != null)
+			{
+				TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
+				TitleBarText1.text = "大 图 鉴  -  指 令";
+			}
+			if (TitleBarText2 != null) TitleBarText2.text = "大 图 鉴  -  指 令";
+			if (MenuPage != null) MenuPage.localScale = Vector3.zero;
+			if (CmdPage != null) CmdPage.localScale = Vector3.one;
+			if (BackMenuBtn != null) BackMenuBtn.localScale = new Vector3(1f, 1.5f, 1f);
 		}
 
 		public void OpenOtherPage()
 		{
-			TitleBarREderer.sprite = Bar3;
-			TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
-			TitleBarText1.text = "大 图 鉴  -  其 他";
-			TitleBarText2.text = "大 图 鉴  -  其 他";
-			MenuPage.transform.localScale = Vector3.zero;
-			OtherPage.transform.localScale = Vector3.one;
-			BackMenuBtn.transform.localScale = new Vector3(1f, 1.5f, 1f);
+			if (TitleBarREderer != null) TitleBarREderer.sprite = Bar3;
+			if (TitleBarText1 != null)
+			{
+				TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
+				TitleBarText1.text = "大 图 鉴  -  其 他";
+			}
+			if (TitleBarText2 != null) TitleBarText2.text = "大 图 鉴  -  其 他";
+			if (MenuPage != null) MenuPage.localScale = Vector3.zero;
+			if (OtherPage != null) OtherPage.localScale = Vector3.one;
+			if (BackMenuBtn != null) BackMenuBtn.localScale = new Vector3(1f, 1.5f, 1f);
 		}
 	}
 }
