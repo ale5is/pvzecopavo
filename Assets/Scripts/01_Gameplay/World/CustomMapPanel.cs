@@ -101,6 +101,12 @@ public class CustomMapPanel : MonoBehaviour
 	public void CreateNewBtnEvent()
 	{
 		BtnSound();
+		if (GameManager.Instance == null)
+		{
+			Debug.LogError("[CustomMapPanel] Cannot create a custom map without the save service.");
+			return;
+		}
+
 		GameManager.Instance.CreateNewCustomMap();
 		ClearOption();
 		LoadOption();
