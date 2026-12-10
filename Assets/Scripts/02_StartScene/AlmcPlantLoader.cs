@@ -590,6 +590,13 @@ namespace StartScene
 			DisplayPlant = null;
 			DisplayZombie = null;
 			CurrZType = ZombieType.Nope;
+
+			if (NameText != null)
+				NameText.text = string.Empty;
+
+			SpriteRenderer cardRenderer = GetComponent<SpriteRenderer>();
+			if (cardRenderer != null)
+				cardRenderer.sprite = null;
 		}
 
 		private void LoadBackground(int type)
