@@ -22,8 +22,12 @@ public abstract class Allcoin : MonoBehaviour
 
 	public void OnMouseDown()
 	{
-		if (isFlying)
+		if (isFlying ||
+			MyTool.IsPointerOverGameObject() ||
+			PlayerManager.Instance == null)
+		{
 			return;
+		}
 
 		isFlying = true;
 
@@ -79,9 +83,13 @@ public abstract class Allcoin : MonoBehaviour
 			yield return new WaitForSeconds(0.02f);
 			base.transform.Translate(direction);
 		}
-		if (PlayerManager.Instance != null)
-			PlayerManager.Instance.Money += money;
+		if (PlayerManager.Instance == null)
+		{
+			Destroy();
+			yield break;
+		}
 
+		PlayerManager.Instance.Money += money;
 		Destroy();
 	}
 
@@ -199,6 +207,12 @@ public abstract class Allcoin : MonoBehaviour
 				base.transform.position = Vector3.SmoothDamp(base.transform.position, pos, ref velocity, 0.4f);
 			}
 		}
+		if (PlayerManager.Instance == null)
+		{
+			Destroy();
+			yield break;
+		}
+
 		PlayerManager.Instance.Money += money;
 		Destroy();
 	}
