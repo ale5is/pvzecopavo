@@ -1697,3 +1697,12 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 
 - LawnMower: las transiciones de entrada/salida del agua cancelan su coroutine y liberan el indicador going si el Grid se destruye durante el movimiento, evitando dejar la segadora bloqueada en transición.
 - PoolManager/PoolCleaner se revisaron estáticamente; no se cambió el contrato público del pool ni su ciclo de activación. Comprobación léxica en LawnMower, PoolManager, PoolCleaner y SkyManager: todos balanceados.
+
+## UI general y paneles de diálogo (2026-12-10)
+
+- UIManager.SetChooserType tolera que los botones de cambio de selector no estén asignados, sin dejar de mostrar/ocultar los selectores disponibles.
+- ConfirmPanel.InitEvent tolera referencias de texto opcionales nulas y mantiene la acción de confirmación.
+- LogPanel.DisplayLog tolera referencias opcionales de botón y texto nulas; la acción sigue siendo one-shot.
+- OverPanel protege el Animator y LVManager durante eventos de animación.
+- Se revisaron estáticamente SetPanel, BattlePlayerList y el ciclo de diálogo; no se modificó el contrato de selección de cartas ni el flujo de chat.
+- Comprobación léxica de delimitadores en cinco archivos UI: todos balanceados.
