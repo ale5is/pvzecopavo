@@ -1,5 +1,7 @@
+using System;
 namespace SaveClass
 {
+	[Serializable]
 	public class SettingSave
 	{
 		public string lastLoadSavePath;
