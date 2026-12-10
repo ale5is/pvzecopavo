@@ -1777,3 +1777,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - El borrado de mapas también vuelve a comprobar referencias al confirmar; no depende solo de la comprobación previa al abrir el diálogo.
 
 - LVManager: la fase posterior a la creación del mapa (reinicio de soles, mapa secundario, plantas iniciales y timetable) se ejecuta ahora bajo una frontera de excepción; si falla, la recuperación devuelve al menú en vez de dejar levelReady=false con una partida parcialmente iniciada.
+
+- CustomLevelPanel.SaveCurrMap conserva ahora el nombre de archivo anterior cuando un slot sigue siendo CustomYard pero su mapa no pudo resolverse al cargar. Así, guardar el nivel durante una ausencia temporal o un fallo de lectura no borra la referencia persistida; al cambiar el tipo de mapa o seleccionar otro mapa, se actualiza normalmente.
