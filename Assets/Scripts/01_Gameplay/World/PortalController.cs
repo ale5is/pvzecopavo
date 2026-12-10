@@ -49,6 +49,12 @@ public class PortalController : MonoBehaviour
 
 	public void InitThis(int portalNum, int type)
 	{
+		if (type < 0 || type > 2)
+		{
+			Debug.LogWarning("[PortalController] Ignored an invalid portal type.");
+			return;
+		}
+
 		GameObject prefab = GetPortalPrefab(type);
 		if (prefab == null || MapManager.Instance == null)
 		{
@@ -118,11 +124,17 @@ public class PortalController : MonoBehaviour
 
 	public void ClientInit(PortalSpawn spawn)
 	{
-		if (spawn == null || spawn.Pos == null ||
+		if (spawn == null ||
+			spawn.OnlineId <= 0 ||
+			spawn.Pos == null ||
+			spawn.Pos.Count < 2 ||
+			spawn.Pos.Count > 5 ||
+			spawn.type < 0 ||
+			spawn.type > 2 ||
 			GameManager.Instance == null ||
 			MapManager.Instance == null)
 		{
-			Debug.LogWarning("[PortalController] Ignored an incomplete portal spawn packet.");
+			Debug.LogWarning("[PortalController] Ignored an invalid portal spawn packet.");
 			return;
 		}
 
@@ -131,10 +143,18 @@ public class PortalController : MonoBehaviour
 			return;
 
 		OnlineId = spawn.OnlineId;
+		HashSet<Grid> occupiedGrids = new HashSet<Grid>();
 		for (int i = 0; i < spawn.Pos.Count; i++)
 		{
-			Grid grid = MapManager.Instance.GetGridByWorldPos(spawn.Pos[i]);
-			if (grid == null)
+			Vector2 position = spawn.Pos[i];
+			if (float.IsNaN(position.x) || float.IsInfinity(position.x) ||
+				float.IsNaN(position.y) || float.IsInfinity(position.y))
+			{
+				continue;
+			}
+
+			Grid grid = MapManager.Instance.GetGridByWorldPos(position);
+			if (grid == null || grid.isWaterGrid || !occupiedGrids.Add(grid))
 				continue;
 
 			GameObject portalObject = Object.Instantiate(prefab);
@@ -152,6 +172,16 @@ public class PortalController : MonoBehaviour
 			portal.InitThis(grid, this);
 			portal.transform.SetParent(base.transform);
 			portals.Add(portal);
+		}
+
+		if (portals.Count < 2)
+		{
+			for (int i = 0; i < portals.Count; i++)
+			{
+				if (portals[i] != null)
+					Object.Destroy(portals[i].gameObject);
+			}
+			portals.Clear();
 		}
 	}
 
@@ -220,17 +250,38 @@ public class PortalController : MonoBehaviour
 
 	public void ClientReset(SynItem syn)
 	{
-		if (syn == null || portals == null ||
-			syn.SynCode[0] < 0 || syn.SynCode[0] >= portals.Count ||
+		if (syn == null ||
+			syn.OnlineId != OnlineId ||
+			syn.SynCode == null ||
+			syn.SynCode.Length == 0 ||
+			portals == null ||
+			syn.SynCode[0] < 0 ||
+			syn.SynCode[0] >= portals.Count ||
 			portals[syn.SynCode[0]] == null ||
-			MapManager.Instance == null)
+			MapManager.Instance == null ||
+			float.IsNaN(syn.Twofloat.x) ||
+			float.IsInfinity(syn.Twofloat.x) ||
+			float.IsNaN(syn.Twofloat.y) ||
+			float.IsInfinity(syn.Twofloat.y))
 		{
 			return;
 		}
 
 		Grid grid = MapManager.Instance.GetGridByWorldPos(syn.Twofloat);
-		if (grid != null)
-			portals[syn.SynCode[0]].ResetThis(grid);
+		if (grid == null || grid.isWaterGrid)
+			return;
+
+		for (int i = 0; i < portals.Count; i++)
+		{
+			if (i != syn.SynCode[0] &&
+				portals[i] != null &&
+				portals[i].CurrGrid == grid)
+			{
+				return;
+			}
+		}
+
+		portals[syn.SynCode[0]].ResetThis(grid);
 	}
 
 	public Portal GetNextPortal(Portal portal)
