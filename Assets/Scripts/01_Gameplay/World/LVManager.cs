@@ -930,6 +930,11 @@ public class LVManager : MonoBehaviour
 
     private void FailLevelStart(string reason)
     {
+        // Capture whether startup had entered a state that can leave a partial
+        // world behind. The outer startup coroutine may report the same failure
+        // after StartLv already called this method, so cleanup is idempotent.
+        bool needsCleanup = levelStarting || levelReady || InGame;
+
         startLvSucceeded = false;
         levelReady = false;
         levelStarting = false;
@@ -941,6 +946,9 @@ public class LVManager : MonoBehaviour
 
         StartGameCoroutine = null;
         StartSubLevelCoroutine = null;
+
+        if (needsCleanup)
+            ResetScence();
     }
 
     private void LoadBattlePlayerList(
