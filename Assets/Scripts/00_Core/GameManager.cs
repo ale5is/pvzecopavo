@@ -1193,6 +1193,17 @@ public class GameManager : MonoBehaviour
                     out var series) &&
                     series != null)
                 {
+                    if ((series.LvSaves == null || series.LvSaves.Count == 0) &&
+                        (series.LvSavesMiniGame == null || series.LvSavesMiniGame.Count == 0) &&
+                        (series.LvSavesPuzzle == null || series.LvSavesPuzzle.Count == 0))
+                    {
+                        Debug.LogWarning(
+                            "[GameManager] Ignoring empty level-progress candidate: " +
+                            candidate
+                        );
+                        continue;
+                    }
+
                     CurrLvSeries = series;
                     loaded = true;
                     migratedLegacy = i >= 2 || i == 1;
