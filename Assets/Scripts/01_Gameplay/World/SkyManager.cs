@@ -853,6 +853,12 @@ public class SkyManager : MonoBehaviour
         if (gameManager == null || lvManager == null)
             return;
 
+        if (RainParticle == null || audioManager == null)
+        {
+            Debug.LogWarning("[SkyManager] Rain cannot be changed because its particle or audio reference is missing.");
+            return;
+        }
+
         if (scale == RainScale ||
             (!synClient &&
              gameManager.isClient) ||
@@ -910,16 +916,18 @@ public class SkyManager : MonoBehaviour
             {
                 if (scale > 6)
                 {
-                    ScrollFog.enabled = true;
-
-                    ScrollFog.material.SetFloat(
+                    if (ScrollFog != null && ScrollFog.material != null)
+                    {
+                        ScrollFog.enabled = true;
+                        ScrollFog.material.SetFloat(
                         "_FogIntensity",
                         (scale - 6) *
                         0.05f -
                         0.1f
-                    );
+                        );
+                    }
                 }
-                else
+                else if (ScrollFog != null)
                 {
                     ScrollFog.enabled = false;
                 }
@@ -942,11 +950,10 @@ public class SkyManager : MonoBehaviour
 
         WindScaleReSet();
 
-        gobalLight.RainScaleChange(
-            !isDirect
-        );
+        if (gobalLight != null)
+            gobalLight.RainScaleChange(!isDirect);
 
-        if (gameManager.isServer)
+        if (gameManager.isServer && socketServer != null)
         {
             WeatherChange weatherChange =
                 new WeatherChange();
@@ -1087,6 +1094,18 @@ public class SkyManager : MonoBehaviour
             return;
         }
 
+        if (HailParticle == null || RainParticle == null || audioManager == null)
+        {
+            Debug.LogWarning("[SkyManager] Hail cannot be changed because its particle or audio references are missing.");
+            return;
+        }
+
+        if (SnowParticle == null)
+        {
+            Debug.LogWarning("[SkyManager] Snow cannot be changed because its particle reference is missing.");
+            return;
+        }
+
         SnowScale = scale;
 
         if (SnowScale > 0)
@@ -1130,12 +1149,13 @@ public class SkyManager : MonoBehaviour
                     Mathf.Max(0, (scale - 1) * 30)
                 );
 
-            for (int i = 0;
-                i < mapManager.mapList.Count;
-                i++)
+            if (mapManager != null && mapManager.mapList != null)
             {
-                mapManager.mapList[i]
-                    .SnowInit();
+                for (int i = 0; i < mapManager.mapList.Count; i++)
+                {
+                    if (mapManager.mapList[i] != null)
+                        mapManager.mapList[i].SnowInit();
+                }
             }
         }
         else
@@ -1155,7 +1175,7 @@ public class SkyManager : MonoBehaviour
                 );
         }
 
-        if (gameManager.isServer)
+        if (gameManager.isServer && socketServer != null)
         {
             WeatherChange weatherChange =
                 new WeatherChange();
@@ -1306,7 +1326,8 @@ public class SkyManager : MonoBehaviour
                 scale * 20
             );
 
-        plantManager.AllCheckWeather();
+        if (plantManager != null)
+            plantManager.AllCheckWeather();
 
         if (isDirect)
         {
@@ -1315,12 +1336,13 @@ public class SkyManager : MonoBehaviour
                     num
                 );
 
-            for (int i = 0;
-                i < mapManager.mapList.Count;
-                i++)
+            if (mapManager != null && mapManager.mapList != null)
             {
-                mapManager.mapList[i]
-                    .SnowInit();
+                for (int i = 0; i < mapManager.mapList.Count; i++)
+                {
+                    if (mapManager.mapList[i] != null)
+                        mapManager.mapList[i].SnowInit();
+                }
             }
         }
         else
@@ -1338,11 +1360,10 @@ public class SkyManager : MonoBehaviour
                 );
         }
 
-        gobalLight.HailScaleChange(
-            !isDirect
-        );
+        if (gobalLight != null)
+            gobalLight.HailScaleChange(!isDirect);
 
-        if (gameManager.isServer)
+        if (gameManager.isServer && socketServer != null)
         {
             WeatherChange weatherChange =
                 new WeatherChange();
