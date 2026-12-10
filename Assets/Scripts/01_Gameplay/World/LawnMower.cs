@@ -261,10 +261,23 @@ public class LawnMower : MonoBehaviour
 	{
 		going = true;
 		if (Shadow != null) Shadow.enabled = false;
-		while (base.transform.position.y > NormalHigh - 0.4f)
+		while (CurrGrid != null &&
+			base.transform.position.y > NormalHigh - 0.4f)
 		{
 			yield return new WaitForFixedUpdate();
+			if (CurrGrid == null)
+			{
+				going = false;
+				yield break;
+			}
+
 			base.transform.Translate(new Vector2(0f, -1f) * Time.deltaTime * 5f);
+		}
+
+		if (CurrGrid == null)
+		{
+			going = false;
+			yield break;
 		}
 
 		if (CurrGrid != null &&
@@ -311,10 +324,19 @@ public class LawnMower : MonoBehaviour
 		while (CurrGrid != null && base.transform.position.y < CurrGrid.Position.y)
 		{
 			yield return new WaitForFixedUpdate();
+			if (CurrGrid == null)
+			{
+				going = false;
+				yield break;
+			}
+
 			base.transform.Translate(new Vector2(0f, 1f) * Time.deltaTime * 5f);
 		}
 		if (CurrGrid == null)
+		{
+			going = false;
 			yield break;
+		}
 
 		if (Shadow != null) Shadow.enabled = true;
 		InWater = false;
