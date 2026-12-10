@@ -178,4 +178,22 @@ public sealed class SceneInputCompat : MonoBehaviour
         hoveredObject.SendMessage("OnMouseExit", SendMessageOptions.DontRequireReceiver);
         hoveredObject = null;
     }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (hasFocus)
+            return;
+
+        ReleasePressedObject();
+        ClearHover();
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (!paused)
+            return;
+
+        ReleasePressedObject();
+        ClearHover();
+    }
 }
