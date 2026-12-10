@@ -398,7 +398,7 @@ public class ZombieChooser : MonoBehaviour
     {
         isPrepare = !isPrepare;
 
-        if (startButton == null)
+        if (startButton == null || startButton.StartText == null)
         {
             return;
         }
