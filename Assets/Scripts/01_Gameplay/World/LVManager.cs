@@ -1620,8 +1620,11 @@ public class LVManager : MonoBehaviour
             "游戏结束。",
             () =>
             {
-                if (!GameManager.Instance.isClient)
+                if (GameManager.Instance != null &&
+                    !GameManager.Instance.isClient)
+                {
                     ReStartGame();
+                }
             }
         );
 
@@ -1632,6 +1635,12 @@ public class LVManager : MonoBehaviour
     public void GameWin(Booty booty)
     {
         CurrLVState = LVState.End;
+
+        if (LV.Instance == null)
+        {
+            QuitBattleGame();
+            return;
+        }
 
         if (LV.Instance.CurrLVType == LVType.PvP)
         {
