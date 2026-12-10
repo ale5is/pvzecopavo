@@ -1593,12 +1593,14 @@ public class GameManager : MonoBehaviour
             file,
             FixedInfo.FileExtension
         );
+        // Remove backups first and the canonical file last. If deletion fails,
+        // at least one primary copy remains available for recovery.
         string[] candidates =
         {
-            file,
             file + ".bak",
+            legacyFile + ".bak",
             legacyFile,
-            legacyFile + ".bak"
+            file
         };
 
         try
