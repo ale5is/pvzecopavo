@@ -14,7 +14,6 @@ public class StartButton : MonoBehaviour, IPointerEnterHandler, IEventSystemHand
         LightImage = light != null ? light.GetComponent<Image>() : null;
 
         if (LightImage != null)
-            if (LightImage != null)
             LightImage.transform.localScale = Vector3.zero;
 
         if (LightImage == null)
