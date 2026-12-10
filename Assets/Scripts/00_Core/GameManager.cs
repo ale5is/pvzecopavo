@@ -1443,19 +1443,25 @@ public class GameManager : MonoBehaviour
 
         try
         {
+            string json = File.ReadAllText(file);
             if (MyTool.TryParseJson<SettingSave>(
-                File.ReadAllText(file),
+                json,
                 out var setting))
             {
                 if (setting == null)
                     return;
 
+                // Older builds may have written an empty JSON object when the
+                // settings model was not serializable. Distinguish missing
+                // volume fields from an intentional zero-volume preference.
                 setting.bgmVolume =
+                    json.IndexOf("\"bgmVolume\"", System.StringComparison.Ordinal) < 0 ||
                     float.IsNaN(setting.bgmVolume) ||
                     float.IsInfinity(setting.bgmVolume)
                         ? 1f
                         : Mathf.Clamp01(setting.bgmVolume);
                 setting.soundVolume =
+                    json.IndexOf("\"soundVolume\"", System.StringComparison.Ordinal) < 0 ||
                     float.IsNaN(setting.soundVolume) ||
                     float.IsInfinity(setting.soundVolume)
                         ? 1f
