@@ -1694,3 +1694,6 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 
 - SkyManager: la configuración de viento ya no dereferencia GameManager/socketServer ausentes al cambiar escala; la inicialización de partículas y audio ambiental tolera referencias opcionales nulas en vez de bloquear el arranque de escena.
 - Comprobación léxica adicional de delimitadores en SkyManager, LVManager, FlagMeter y LvItemManager: todos balanceados.
+
+- LawnMower: las transiciones de entrada/salida del agua cancelan su coroutine y liberan el indicador going si el Grid se destruye durante el movimiento, evitando dejar la segadora bloqueada en transición.
+- PoolManager/PoolCleaner se revisaron estáticamente; no se cambió el contrato público del pool ni su ciclo de activación. Comprobación léxica en LawnMower, PoolManager, PoolCleaner y SkyManager: todos balanceados.
