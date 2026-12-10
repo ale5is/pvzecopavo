@@ -1752,3 +1752,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 - BootLoader: progressSpeed y finalDelay se normalizan para evitar un bucle de carga infinito por valores de Inspector inválidos; LoadSceneAsync ahora captura excepciones de escena vacía/no válida y continúa por la ruta de error existente. Archivo balanceado.
 
 - GameManager.InitializeStartup ahora captura excepciones independientes al cargar settings, último perfil, descubrir perfiles y preparar estado vacío; un error de disco/ruta ya no deja IsStartupReady=false indefinidamente y bloquea BootLoader. El archivo quedó balanceado.
+
+- MapManager.CreateMap captura fallos de Instantiate y BaseInitMap, elimina referencias de mapas que no pudieron inicializarse y permite que la validación de LVManager rechace un mundo incompleto antes de iniciar la partida. MapManager quedó balanceado.
