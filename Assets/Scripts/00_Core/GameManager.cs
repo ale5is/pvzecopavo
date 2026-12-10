@@ -20,6 +20,8 @@ public class GameManager : MonoBehaviour
     public LvSeries CurrLvSeries;
     public StatsAndAcvSave StatsAcvSave;
 
+    private SettingSave currentSetting;
+
     public static char[] keyChars =
     {
         's', 'm', 'a', 'r', 't', 'f', 'a', 'l', 'c', 'o', 'n'
@@ -1442,6 +1444,8 @@ public class GameManager : MonoBehaviour
                 if (setting == null)
                     return;
 
+                currentSetting = setting;
+
                 if (UIManager.Instance != null &&
                     UIManager.Instance.SetPanel != null)
                 {
@@ -1476,23 +1480,43 @@ public class GameManager : MonoBehaviour
             ? UIManager.Instance.SetPanel
             : null;
 
-        SettingSave setting = new SettingSave
+        // Preserve values loaded from disk when a scene-local manager is not
+        // alive (for example, saving from the start menu after leaving gameplay).
+        SettingSave setting = currentSetting ?? new SettingSave();
+
+        if (AudioManager.Instance != null)
         {
-            bgmVolume = AudioManager.Instance != null
-                ? AudioManager.Instance.BgmVolume
-                : 1f,
-            soundVolume = AudioManager.Instance != null
-                ? AudioManager.Instance.SoundVolume
-                : 1f,
-            lastLoadSavePath = lastSavePath,
-            isFullScreen = Screen.fullScreen,
-            isF1080P = setPanel != null && setPanel.is1080P,
-            isRainFog = SkyManager.Instance != null && SkyManager.Instance.isRainFog,
-            isCardSelector = SeedBank.Instance != null && SeedBank.Instance.CardSelector,
-            FrameType = setPanel != null ? setPanel.FrameType : 0,
-            isVsync = setPanel != null && setPanel.isVsync,
-            isDisFrame = setPanel != null && setPanel.isDisFrame
-        };
+            setting.bgmVolume = AudioManager.Instance.BgmVolume;
+            setting.soundVolume = AudioManager.Instance.SoundVolume;
+        }
+        else if (currentSetting == null)
+        {
+            setting.bgmVolume = 1f;
+            setting.soundVolume = 1f;
+        }
+
+        setting.lastLoadSavePath = lastSavePath;
+        setting.isFullScreen = Screen.fullScreen;
+
+        if (setPanel != null)
+        {
+            setting.isF1080P = setPanel.is1080P;
+            setting.FrameType = setPanel.FrameType;
+            setting.isVsync = setPanel.isVsync;
+            setting.isDisFrame = setPanel.isDisFrame;
+        }
+        else if (currentSetting == null)
+        {
+            setting.FrameType = 0;
+        }
+
+        if (SkyManager.Instance != null)
+            setting.isRainFog = SkyManager.Instance.isRainFog;
+
+        if (SeedBank.Instance != null)
+            setting.isCardSelector = SeedBank.Instance.CardSelector;
+
+        currentSetting = setting;
 
         TryWriteSaveFile(
             Path.Combine(SavePath, FixedInfo.SettingInfoName),
