@@ -35,7 +35,10 @@ public class StatsManager : MonoBehaviour
         StatsEnum.ClickSunNum,
         StatsEnum.NutFirstAidNum,
         StatsEnum.AbsorbEquipNum,
-        StatsEnum.ChangeMapNum
+        StatsEnum.ChangeMapNum,
+        StatsEnum.CheatSquashNum,
+        StatsEnum.EatGraveNum,
+        StatsEnum.WakeUpNum
     };
 
     private StatsAndAcvSave StatsSave
