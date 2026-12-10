@@ -363,24 +363,70 @@ public class GameManager : MonoBehaviour
     {
         StartupProgress = 0.05f;
 
-        LoadSetting();
+        try
+        {
+            LoadSetting();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Startup settings load failed: " +
+                exception.Message
+            );
+        }
 
         StartupProgress = 0.15f;
 
-        bool loaded = TryLoadLastSave();
+        bool loaded = false;
+        try
+        {
+            loaded = TryLoadLastSave();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Last profile load failed: " +
+                exception.Message
+            );
+        }
 
         StartupProgress = 0.45f;
 
         if (!loaded)
         {
-            loaded = TryLoadFirstAvailableSave();
+            try
+            {
+                loaded = TryLoadFirstAvailableSave();
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError(
+                    "[GameManager] Profile discovery failed: " +
+                    exception.Message
+                );
+            }
         }
 
         StartupProgress = 0.60f;
 
         if (!loaded)
         {
-            PrepareEmptySaveState();
+            try
+            {
+                PrepareEmptySaveState();
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError(
+                    "[GameManager] Empty profile initialization failed: " +
+                    exception.Message
+                );
+
+                LocalPlayerSave = null;
+                CurrLvSeries = null;
+                StatsAcvSave = new StatsAndAcvSave();
+                lastSavePath = "";
+            }
 
             StartupProgress = 1f;
             IsStartupReady = true;
