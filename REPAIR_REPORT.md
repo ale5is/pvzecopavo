@@ -1725,3 +1725,5 @@ Verificación estática: revisión del flujo de creación, caída, clic, atracci
 
 - Adventure: se protegieron renderer, UI, AudioConf, audio y callbacks de la animación de entrada; la falta del objeto decorativo AdventureHand ya no bloquea el inicio de aventura.
 - Verificación léxica de delimitadores en Adventure y los dos scripts de almanaque: todos balanceados.
+
+- StoreScence.DaveLoadInfo ahora invalida el handle de la coroutine de cierre de burbuja después de detenerla; antes el handle no nulo podía bloquear los siguientes diálogos breves de Crazy Dave.
