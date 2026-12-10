@@ -1957,3 +1957,9 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Los mapas con dimensiones no positivas ahora se omiten antes de marcar su ruta como recuperada; si el nombre falta pero las dimensiones son válidas, se deriva del nombre del archivo.
 - Los niveles que carecen tanto de nombre como de tipos de mapa se omiten para permitir que se intente el respaldo/legacy; si solo falta el nombre, se usa el nombre del archivo.
 - Verificación estática: ambas validaciones ocurren antes de añadir la ruta a `loadedCanonicalPaths`, de modo que el siguiente candidato sigue disponible. No se ejecutaron pruebas de recuperación con archivos reales en Unity.
+
+
+### Revisión de UnityEvents serializados de eliminación
+- Se inspeccionó `Assets/Scenes/level0.unity`: el botón activo de eliminación de perfil está enlazado a `EditUser.OpenDelete`, y el callback de confirmación actual captura el `SaveOption` concreto.
+- La escena conserva un panel antiguo `ConfirmDelete` con `m_IsActive: 0` y un botón serializado a `EditUser.DeleteConfirm`; el flujo actual no activa ese panel. El método público se mantiene como entrada segura que vuelve a pedir confirmación, evitando una eliminación directa si un listener legado se ejecutara.
+- `DeleteCancel` también pertenece a ese panel inactivo. No se modificaron los listeners YAML de la escena para evitar cambios innecesarios en UI serializada.
