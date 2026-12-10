@@ -28,10 +28,23 @@ public class BootLoader : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         displayedProgress = 0f;
+        progressSpeed = Mathf.Max(0.01f, progressSpeed);
+        finalDelay = Mathf.Max(0f, finalDelay);
         SetProgress(0f);
 
-        AsyncOperation operation =
-            SceneManager.LoadSceneAsync(firstScene);
+        AsyncOperation operation = null;
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(firstScene))
+                operation = SceneManager.LoadSceneAsync(firstScene);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[BootLoader] Could not start loading scene '" +
+                firstScene + "': " + exception.Message
+            );
+        }
 
         if (operation == null)
         {
