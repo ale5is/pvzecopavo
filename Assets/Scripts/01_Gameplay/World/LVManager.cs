@@ -736,6 +736,32 @@ public class LVManager : MonoBehaviour
             }
         }
 
+        // A non-empty level definition is not enough: MapManager may have
+        // skipped a missing prefab or a prefab without MapBase. Do not mark
+        // startup successful with only part of the configured world.
+        if (MapManager.Instance.mapList == null ||
+            LV.Instance.LoadMapTypes == null ||
+            MapManager.Instance.mapList.Count != LV.Instance.LoadMapTypes.Count)
+        {
+            Debug.LogError(
+                "LVManager: el número de mapas creados no coincide con los mapas configurados para el nivel."
+            );
+            yield break;
+        }
+
+        for (int mapIndex = 0;
+            mapIndex < MapManager.Instance.mapList.Count;
+            mapIndex++)
+        {
+            if (MapManager.Instance.mapList[mapIndex] == null)
+            {
+                Debug.LogError(
+                    "LVManager: se encontró una referencia de mapa nula después de la creación."
+                );
+                yield break;
+            }
+        }
+
         if (isServer)
         {
             LoadBattlePlayerList(
