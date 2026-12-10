@@ -923,64 +923,47 @@ public class GameManager : MonoBehaviour
 
         if (LocalPlayerSave.MoreOptions == null)
         {
-            LocalPlayerSave.MoreOptions =
-                new List<bool>();
+            LocalPlayerSave.MoreOptions = new List<bool>();
         }
 
-        LocalPlayerSave.MoreOptions.Clear();
-
-        if (GobalLight.Instance != null)
-        {
-            LocalPlayerSave.MoreOptions.Add(
-                GobalLight.Instance.LightingNotDark
-            );
-        }
-        else
+        // Preserve saved values for managers that are not loaded in the current
+        // scene (for example SeedBank/SkyManager while the user is in the menu).
+        // Clearing and writing false defaults here would silently erase options
+        // whenever a save occurs outside the gameplay scene.
+        while (LocalPlayerSave.MoreOptions.Count < 5)
         {
             LocalPlayerSave.MoreOptions.Add(false);
         }
 
+        if (GobalLight.Instance != null)
+        {
+            LocalPlayerSave.MoreOptions[0] =
+                GobalLight.Instance.LightingNotDark;
+        }
+
         if (SeedBank.Instance != null)
         {
-            LocalPlayerSave.MoreOptions.Add(
-                SeedBank.Instance.IsCdDown
-            );
+            LocalPlayerSave.MoreOptions[1] =
+                SeedBank.Instance.IsCdDown;
 
             LocalPlayerSave.LastSelectedCard =
                 SeedBank.Instance.LastSelectCard != null
                     ? new List<CardType>(SeedBank.Instance.LastSelectCard)
                     : new List<CardType>();
         }
-        else
-        {
-            LocalPlayerSave.MoreOptions.Add(false);
-        }
 
         if (PlayerManager.Instance != null)
         {
-            LocalPlayerSave.MoreOptions.Add(
-                PlayerManager.Instance.NormalSunUp
-            );
-
-            LocalPlayerSave.MoreOptions.Add(
-                PlayerManager.Instance.GetSunUp
-            );
-        }
-        else
-        {
-            LocalPlayerSave.MoreOptions.Add(false);
-            LocalPlayerSave.MoreOptions.Add(false);
+            LocalPlayerSave.MoreOptions[2] =
+                PlayerManager.Instance.NormalSunUp;
+            LocalPlayerSave.MoreOptions[3] =
+                PlayerManager.Instance.GetSunUp;
         }
 
         if (SkyManager.Instance != null)
         {
-            LocalPlayerSave.MoreOptions.Add(
-                SkyManager.Instance.SlowSunAutoCollect
-            );
-        }
-        else
-        {
-            LocalPlayerSave.MoreOptions.Add(false);
+            LocalPlayerSave.MoreOptions[4] =
+                SkyManager.Instance.SlowSunAutoCollect;
         }
 
         if (UIManager.Instance != null &&
