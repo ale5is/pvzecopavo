@@ -2171,3 +2171,12 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Verificación estática: se comprobó el flujo `Dizzy -> DeDizzy`, `Dead -> StopAllCoroutines -> ReturnToPool` y `Init -> UnDizzy`, y se preparó una comprobación exacta del bloque modificado. No se ejecutaron Unity, compilación ni Play Mode.
 
 - Ajuste de ciclo de vida adicional: `UnDizzy` ahora detiene la corrutina anterior antes de limpiar su handle. Sin esa cancelación, una limpieza externa seguida de un nuevo mareo podía dejar dos corrutinas vivas decrementando el mismo contador.
+
+
+## Follow-up audit — full zombie prefab reference contracts (2026-12-11)
+
+- Extracted all 51 distinct prefab fields used by `ZombieManager.GetZombiePrefab` and compared each `GameConf.asset` GUID with the corresponding `.prefab.meta` GUID. All 51 references match exactly; no missing or mismatched prefab GUID was found.
+- Inspected the serialized hierarchy of all 51 referenced prefabs. Every prefab has direct root children named `Animation`, `Shadow`, and `icetrap`; each also has a non-zero `WaterMask` reference and a `WaterMask` child.
+- The `Animation` child in every inspected prefab has an Animator and SortingGroup component. Every prefab contains SpriteRenderer components; the earlier eight-prefab sample also confirmed SpriteRenderers beneath the Animation hierarchy.
+- Special variants retain additional expected children such as digger dirt/mask objects, snorkel/dolphin masks, spotlight, bungee cords, and Zomboni smoke; these were not removed or normalized.
+- This closes the static serialized-reference/hierarchy check for the 51 GameConf zombie prefab fields, but does not prove Unity import success, component script type compatibility, animation clip binding validity, or runtime spawning/pooling behavior. No Unity compile or Play Mode test was run.
