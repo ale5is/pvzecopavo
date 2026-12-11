@@ -619,6 +619,14 @@ public void CreatePortal(int num, int type)
 			pos.y < mapPosition.y + halfLengthWidth.y;
 	}
 
+	public int GetMapIndex(MapBase map)
+	{
+		if (map == null || mapList == null)
+			return -1;
+
+		return mapList.IndexOf(map);
+	}
+
 	public MapBase GetNearestMap(Vector3 pos)
 	{
 		if (mapList == null)
