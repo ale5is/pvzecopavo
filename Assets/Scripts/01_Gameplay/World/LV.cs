@@ -311,9 +311,19 @@ public class LV : MonoBehaviour
 	public void ClientLoadLv(LoadLVBag loadBag)
 	{
 		if (loadBag == null || GameManager.Instance == null || loadBag.BoolTypes == null || loadBag.BoolTypes.Count < 4 ||
+		    loadBag.LoadMapTypes == null || loadBag.LoadMapTypes.Count == 0 ||
 		    loadBag.ZTypesSplit == null || loadBag.ZombieTypes == null)
 		{
 			Debug.LogError("[LV] Received an incomplete LoadLVBag.");
+			return;
+		}
+
+		// A regular wave list is indexed by map. Keep zero splits valid for
+		// special modes that intentionally do not use regular zombie waves.
+		if (loadBag.ZTypesSplit.Count != 0 &&
+		    loadBag.ZTypesSplit.Count != loadBag.LoadMapTypes.Count)
+		{
+			Debug.LogError("[LV] LoadLVBag zombie groups do not match the map count.");
 			return;
 		}
 
