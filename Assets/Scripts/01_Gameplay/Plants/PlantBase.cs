@@ -329,6 +329,10 @@ public abstract class PlantBase : MonoBehaviour
 			ZZZ.gameObject.SetActive(value: false);
 		}
 		isSleeping = false;
+		// Carry/protect links belong to one placed life and must never survive
+		// when this pooled plant instance is initialized again.
+		CarryPlant = null;
+		ProtectPlant = null;
 		if (EyeREnderer != null)
 		{
 			EyeREnderer.material.SetTexture("_EyeTex", null);
@@ -1536,26 +1540,30 @@ public abstract class PlantBase : MonoBehaviour
 		}
 		if (CarryPlant != null)
 		{
-			CarryPlant.transform.SetParent(base.transform.parent);
-			CarryPlant.Dead(isFlat);
+			PlantBase carriedPlant = CarryPlant;
 			CarryPlant = null;
+			carriedPlant.transform.SetParent(base.transform.parent);
+			carriedPlant.Dead(isFlat);
 		}
 		if (ProtectPlant != null)
 		{
+			PlantBase protectedPlant = ProtectPlant;
 			if (CanCarryOtherPlant)
 			{
-				ProtectPlant.Dead(isFlat);
+				ProtectPlant = null;
+				protectedPlant.Dead(isFlat);
 			}
 			else
 			{
-				ProtectPlant.transform.SetParent(base.transform.parent);
+				protectedPlant.transform.SetParent(base.transform.parent);
 				if (isFlat)
 				{
-					ProtectPlant.Dead(isFlat: true);
+					ProtectPlant = null;
+					protectedPlant.Dead(isFlat: true);
 				}
 				else
 				{
-					currGrid.CurrPlantBase = ProtectPlant;
+					currGrid.CurrPlantBase = protectedPlant;
 					ProtectPlant = null;
 				}
 			}
