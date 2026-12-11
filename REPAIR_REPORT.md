@@ -2307,3 +2307,12 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 
 - Profundización del mismo defecto: `OnlineSeedBank.UpdateCD(true)` también podía escribir `currTimeForCd = 0` mientras `UIPlantCard.CalCD` seguía activo; la condición del bucle usa ese campo mutable, por lo que una confirmación prematura podía terminar el cooldown casi inmediatamente. Ahora la confirmación solo se aplica cuando el temporizador del host ya marcó `CanPlace`; el host conserva la cuenta regresiva propia.
 - Robustez adicional: `UIPlantCard.CDEnter` ya no abandona el cooldown cuando `maskImg` falta; bloquea la carta y ejecuta el temporizador igualmente, omitiendo únicamente la animación de la máscara.
+
+
+## Follow-up audit — pooled plant carry/protection links (2026-12-11)
+
+- Found that `PlantBase.InitForAll` reset status flags but did not clear the per-life `CarryPlant` and `ProtectPlant` references.
+- In `ClearGrid`, the carried plant link was cleared after recursively killing the child, and protected-plant links were only cleared in some branches. If a child had already lost its grid reference or the parent was flattened, a stale child reference could remain on a pooled parent and later point at a different reused plant instance.
+- Updated `ClearGrid` to copy and clear carry/protect links before recursively invoking child death/detach, and reset both links in `InitForAll` as a final per-life boundary.
+- The normal plant death path calls `ClearGrid`, stops coroutines in `WaitDead`, and then returns the instance through `PlantManager.PlantDeadRemove`. The fix preserves that flow and makes link cleanup explicit before pooling.
+- Static source review only; no Unity compile, Play Mode, or carry/protection interaction test was run.
