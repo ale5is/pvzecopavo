@@ -97,15 +97,22 @@ public class ZombieManager : MonoBehaviour
 
 	public ZombieBase OnlineGetZombie(int onlineId)
 	{
-		List<ZombieBase> list = new List<ZombieBase>(GetAllZombies());
-		list.AddRange(GetAllHypZombies());
-		for (int i = 0; i < list.Count; i++)
+		List<ZombieBase> allZombies = GetAllZombies();
+		for (int i = 0; i < allZombies.Count; i++)
 		{
-			if (list[i] != null && list[i].OnlineId == onlineId)
-			{
-				return list[i];
-			}
+			ZombieBase zombie = allZombies[i];
+			if (zombie != null && zombie.OnlineId == onlineId)
+				return zombie;
 		}
+
+		List<ZombieBase> hypnoZombies = GetAllHypZombies();
+		for (int i = 0; i < hypnoZombies.Count; i++)
+		{
+			ZombieBase zombie = hypnoZombies[i];
+			if (zombie != null && zombie.OnlineId == onlineId)
+				return zombie;
+		}
+
 		return null;
 	}
 
