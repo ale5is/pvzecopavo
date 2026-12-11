@@ -2365,3 +2365,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Verificación estática del flujo de envío, filtrado local y consulta de `GetSunNum`. Sin Unity, compilación ni partida multijugador ejecutada.
 
 - Ajuste complementario: al recibir el marcador de recursos infinitos, el cliente ahora también dispara `SunNumUpdateAction`; antes solo actualizaba el texto del banco y los valores, dejando potencialmente obsoleto el estado visual `CardState` de las cartas remotas hasta el siguiente cambio de recursos.
+
+
+## Auditoría de recogida de soles en multijugador — 2026-12-11
+
+- Se siguió el recorrido `ClickedSun -> SkyManager.OnlineCollectSun -> Sun.OnlineSyn -> Sun.CollectSun` y la actualización autoritativa `PlayerManager.AddSunNum -> SunNumBag` del servidor.
+- Defecto confirmado: el cliente también ejecutaba `AddSunNum` al recibir el broadcast de recogida, aunque el servidor ya había sumado y enviado el nuevo total. El orden fiable normalmente corregía el valor al llegar `SunNumBag`, pero la UI podía mostrar un incremento doble transitorio y actualizar estados de cartas dos veces.
+- Corrección: solo servidor/offline aplica el premio localmente; los clientes reproducen la animación y esperan el total autoritativo del servidor.
+- Verificación estática de `GameManager.isClient` (excluye host), del broadcast y de la ruta `SunNumBag`. Sin Unity ni partida multijugador ejecutada.
