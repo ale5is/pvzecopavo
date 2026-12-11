@@ -944,19 +944,50 @@ public abstract class ZombieBase : MonoBehaviour
 		base.transform.position = grid.Position;
 	}
 
+	private int cachedMapIndex = -1;
+
 	public MapBase GetCurrentMap()
 	{
 		if (MapManager.Instance == null)
 			return CurrMap;
 
+		if (MapManager.Instance.mapList == null)
+		{
+			CurrMap = null;
+			cachedMapIndex = -1;
+			return null;
+		}
+
 		Vector3 worldPosition = base.transform.position;
 		if (CurrMap != null &&
 			MapManager.Instance.IsPositionInsideMap(CurrMap, worldPosition))
 		{
-			return CurrMap;
+			if (cachedMapIndex < 0 ||
+				cachedMapIndex >= MapManager.Instance.mapList.Count ||
+				MapManager.Instance.mapList[cachedMapIndex] != CurrMap)
+			{
+				cachedMapIndex = MapManager.Instance.GetMapIndex(CurrMap);
+			}
+
+			if (cachedMapIndex >= 0)
+			{
+				// Preserve GetCurrMap's first-containing-map behavior if maps overlap.
+				for (int i = 0; i < cachedMapIndex; i++)
+				{
+					MapBase earlierMap = MapManager.Instance.mapList[i];
+					if (MapManager.Instance.IsPositionInsideMap(earlierMap, worldPosition))
+					{
+						CurrMap = earlierMap;
+						cachedMapIndex = i;
+						return CurrMap;
+					}
+				}
+				return CurrMap;
+			}
 		}
 
 		CurrMap = MapManager.Instance.GetCurrMap(worldPosition);
+		cachedMapIndex = MapManager.Instance.GetMapIndex(CurrMap);
 		return CurrMap;
 	}
 
