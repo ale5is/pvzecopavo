@@ -2045,3 +2045,33 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - `Zombie_bobsled.prefab`: raíz y jerarquía visual inspeccionada con transforms locales Z=0 y escala Z=1. El trineo se coloca con offset 2D y los pasajeros se mueven en coordenadas 2D; no se encontró un offset Z serializado que esas operaciones deban conservar. No se modificaron.
 - Resultado: las asignaciones 2D revisadas en estos tres scripts son coherentes con sus prefabs y no se clasifican como regresiones. Se evita introducir cambios de Z innecesarios.
 - Verificación estática de YAML y código solamente. No se abrió Unity ni se ejecutaron compilación, Play Mode o pruebas de animación.
+
+
+
+## Auditoría ampliada de prefabs, mapeos y ciclo de vida — 2026-12-11
+
+### Prefabs de zombis y referencias locales
+
+- El árbol completo del commit de la rama contiene 54 prefabs bajo `Assets/GameObject` con nombres relacionados con zombis (incluye los prefabs auxiliares de cenizas, salida de tierra, cerebro y trineo).
+- Se inspeccionaron los 54 YAML de prefab. Para cada archivo se compararon los `fileID` locales no nulos usados como referencias con los identificadores de objeto declarados en el propio YAML.
+- Resultado: 54/54 prefabs sin referencias locales rotas detectadas. Esto comprueba integridad de referencias internas; no sustituye una validación de importación de Unity ni confirma que los assets externos referenciados existan o se importen correctamente.
+- Se cruzaron además los 21 prefabs de zombis-planta con el campo heredado `PlantHeadAnimator`: los 21 tienen un `fileID` local no nulo asignado. Los campos de listas de brazos/algas vacíos en las variantes que no los usan son listas serializadas vacías, no referencias locales rotas.
+
+### Cobertura de ZombieType y GameConf
+
+- Se volvió a comparar el enum completo (91 miembros, incluido el sentinel `Nope`) con las tres rutas de `ZombieManager`: `GetZombiePrefab`, `GetZombieComponentType` y el switch de `GetSummonZombie`.
+- Las tres rutas contienen 86 mapeos y coinciden: los únicos cuatro valores no conectados son `DiscoZombie`, `BackupZombie`, `BloverZombie` y `CornpultZombie`. No se trata de un parser parcial: se extrajeron las expresiones switch y los casos de inicialización de la versión exacta de la rama.
+- Los 86 mapeos existentes apuntan a campos de prefab no nulos en `GameConf.asset`; no se encontró un tipo actualmente mapeado cuyo campo de prefab esté vacío.
+- Los seis campos de GameConf serializados como nulos son `Hepatica`, `BossZombie`, `BloverZombie`, `CornpultZombie`, `CharredZombie1` y `WaterFlower`. Los dos últimos tipos de zombi del enum que faltan en el spawner siguen siendo Blover/Cornpult; `Hepatica` se excluye expresamente de la lista aleatoria de plantas, y los demás campos no tienen un tipo equivalente en el enum de zombis actual. No se rellenó ninguno con un prefab arbitrario.
+- Se confirmó que `CharredZombie1` es un componente legado cuyo propio callback intenta devolver el objeto a `GameConf.CharredZombie1`; el campo es nulo y no aparece un prefab correspondiente en el inventario de prefabs de zombis. Se mantiene como pendiente de determinar si el efecto antiguo debe restaurarse o retirarse, no se altera su comportamiento sin localizar su flujo de creación.
+
+### Ciclo de vida y red
+
+- Se revisaron `PoolManager.GetObj/PushObj/ClearPool`, la inicialización `ZombieBase.Init`, la muerte/devolución al pool y la sincronización de estado por `OnlineId`.
+- `ZombieBase.Init` reinicializa el tamaño corporal mediante `BodyScale = 1f` (aplicando después el modificador de zombi pequeño), limpia estados de daño/armadura y restaura posición/animación base. `PushObj` evita reentradas durante `OnDisable` y `GetObj` separa el objeto del contenedor antes de activarlo.
+- El flujo de colocación de zombis en el host comprueba jugador/carta seleccionada, cooldown, coordenadas finitas, grid y restricciones de equipo PvP antes de confirmar el spawn. La creación se transmite a clientes mediante `ZombieSpawn`, que se resuelve en `ZombieManager.UpdateZombie`.
+- En esta pasada no se encontró un defecto de ciclo de vida o sincronización que justifique un cambio de código seguro solo con inspección estática. Se deja constancia para no presentar una hipótesis como fallo confirmado.
+
+### Alcance de validación
+
+- Solo inspección estática de C#, YAML de prefabs, enum y asset de configuración. No se ejecutó Unity, importación, compilación, Play Mode, pruebas de red ni pruebas de guardado.
