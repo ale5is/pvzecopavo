@@ -2161,3 +2161,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Updated the receiver to accept only the actual encoded values (`-1`, `0`, `1`, `3`), removed a duplicate non-positive-count check, and moved the pending-spin decrement after validation that the required reward manager exists.
 - This does not re-enable multiplayer slot-machine use: the client-controlled type-14 server message remains rejected and online activation remains disabled until a server-authoritative spin transaction is implemented. Offline/host rolling is unchanged.
 - Static source inspection only; no Unity compilation, Play Mode, or multiplayer test was run.
+
+
+## Auditoría de estados de zombis reutilizados — 2026-12-11
+
+- Se comparó la inicialización de `ZombieBase.Init` con los efectos temporizados que se cancelan al devolver un zombi al pool.
+- Defecto confirmado: `Init` llamaba a `UnDizzy`, pero `UnDizzy` solo apagaba el estado visual y no reiniciaba `dizzyTime`. Si el zombi moría mareado, `StopAllCoroutines` cancelaba el contador; al reutilizar la instancia, un nuevo mareo sumaba su duración al tiempo residual de la vida anterior.
+- Corrección: `UnDizzy` ahora limpia también `dizzyTime` y la referencia `dizzyCoroutine`. Esto cubre tanto el fin normal del efecto como la limpieza por muerte/reutilización.
+- Verificación estática: se comprobó el flujo `Dizzy -> DeDizzy`, `Dead -> StopAllCoroutines -> ReturnToPool` y `Init -> UnDizzy`, y se preparó una comprobación exacta del bloque modificado. No se ejecutaron Unity, compilación ni Play Mode.
