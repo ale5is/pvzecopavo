@@ -2237,3 +2237,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 
 - Verified additional non-plant GameConf aliases by comparing serialized GUIDs with prefab metadata: `CattailBullet` → `TrackBullet`, `AlmanacCardSlot` → `AlmanacCard`, `CardSlot` → `card`, `UICardSlot` → `UICard`, `CardSlotAnimation` → `cardAnimation`, `LawnMover` → `LawnMower`, `Sled` → `Zombie_Sled`, `Snow` → `Snows`, `Vase` → `ScaryPot`, `CarParticle` → `CarPartDrop`, `JackboxCloudParticle` → `JackboxParticle`, six charred-zombie variants, `Basketball` → `catapult_basketball`, `CircleFumeParticle` → `ShroomCircleParticle`, and `CloudParticle` → `ZomboniCloudParticle`. Every tested GUID matched its target prefab metadata.
 - `GameConf.Moneybag` has a non-zero GUID but no prefab with a corresponding name was found in the current prefab inventory; its GUID did not match the coin prefabs tested. Repository search and the inspected coin scripts did not locate an active code use. It is recorded as a likely stale/unresolved serialized field, not changed without evidence of an active dependency.
+
+
+## Auditoría de velocidad de Plant Zombies reutilizados — 2026-12-11
+
+- Se comparó `PlantZombie.BaseAnimSpeed` con las variantes que modifican la velocidad de ataque/cabeza (`FumeShroomZombie`, `CabbagepultZombie`, `GloomShroomZombie`, entre otras).
+- Defecto confirmado: el multiplicador podía quedar elevado al morir una instancia. Algunas variantes lo restablecían en `PlantZombieInit`, pero otras no, por lo que la misma instancia podía reaparecer con animación/cooldown acelerados.
+- Corrección: `PlantZombie.InitZombieHpState` restablece `BaseAnimSpeed = 1f` antes de ejecutar la inicialización específica; cada variante puede aplicar después su multiplicador propio.
+- Verificación estática del setter, del orden `ZombieBase.Init -> InitZombieHpState -> Speed` y de las variantes inspeccionadas. No se ejecutaron Unity, compilación ni Play Mode.
