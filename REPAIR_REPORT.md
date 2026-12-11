@@ -2231,3 +2231,9 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - The current `Hepatica.Shoot` method only disables its collider and stores the target position. `CreateIcecone` and `WaitCharge` are declared but are not invoked by the class, and there is no animation event override that completes the shot. Thus this is more than an unassigned prefab: the attack sequence is incomplete in source as well.
 - No built-in level/card-pool use was found in the inspected `LV` and `SeedBank` sources, so it is not currently a confirmed built-in progression blocker. It remains unavailable to any custom content that selects the enum value.
 - No replacement prefab or firing logic was fabricated because the intended animation timing, cooldown, projectile behavior, and UI interaction need to be established before implementing it.
+
+
+## Follow-up audit — remaining GameConf prefab aliases
+
+- Verified additional non-plant GameConf aliases by comparing serialized GUIDs with prefab metadata: `CattailBullet` → `TrackBullet`, `AlmanacCardSlot` → `AlmanacCard`, `CardSlot` → `card`, `UICardSlot` → `UICard`, `CardSlotAnimation` → `cardAnimation`, `LawnMover` → `LawnMower`, `Sled` → `Zombie_Sled`, `Snow` → `Snows`, `Vase` → `ScaryPot`, `CarParticle` → `CarPartDrop`, `JackboxCloudParticle` → `JackboxParticle`, six charred-zombie variants, `Basketball` → `catapult_basketball`, `CircleFumeParticle` → `ShroomCircleParticle`, and `CloudParticle` → `ZomboniCloudParticle`. Every tested GUID matched its target prefab metadata.
+- `GameConf.Moneybag` has a non-zero GUID but no prefab with a corresponding name was found in the current prefab inventory; its GUID did not match the coin prefabs tested. Repository search and the inspected coin scripts did not locate an active code use. It is recorded as a likely stale/unresolved serialized field, not changed without evidence of an active dependency.
