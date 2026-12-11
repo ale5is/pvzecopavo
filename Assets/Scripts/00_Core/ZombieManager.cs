@@ -1768,26 +1768,28 @@ case ZombieType.StoolZombie:
 		List<ZombieBase> list = ((!getHyp) ? zombies : hypnoZombies);
 		MapBase currMap = MapManager.Instance.GetCurrMap(pos);
 		ZombieBase result = null;
-		float num = 0f;
+		float maxSqrDistance = 0f;
 		for (int i = 0; i < list.Count; i++)
 		{
  			if (list[i] == null) continue;
-			MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
+			Vector3 zombieWorldPosition = list[i].transform.position;
+			MapBase currMap2 = MapManager.Instance.GetCurrMap(zombieWorldPosition);
 			if (currMap != currMap2)
 			{
 				continue;
 			}
+			float sqrDistance = ((Vector2)pos - (Vector2)zombieWorldPosition).sqrMagnitude;
 			if (getRight)
 			{
-				if (list[i].ContainLine(lineNum) && list[i].collider2d.enabled && list[i].transform.position.x >= pos.x && Vector2.Distance(pos, list[i].transform.position) >= num && list[i].Hp > 0)
+				if (list[i].ContainLine(lineNum) && list[i].collider2d.enabled && list[i].transform.position.x >= pos.x && sqrDistance >= maxSqrDistance && list[i].Hp > 0)
 				{
-					num = Vector2.Distance(pos, list[i].transform.position);
+					maxSqrDistance = sqrDistance;
 					result = list[i];
 				}
 			}
-			else if (list[i].ContainLine(lineNum) && list[i].collider2d.enabled && list[i].transform.position.x <= pos.x && Vector2.Distance(pos, list[i].transform.position) >= num && list[i].Hp > 0)
+			else if (list[i].ContainLine(lineNum) && list[i].collider2d.enabled && list[i].transform.position.x <= pos.x && sqrDistance >= maxSqrDistance && list[i].Hp > 0)
 			{
-				num = Vector2.Distance(pos, list[i].transform.position);
+				maxSqrDistance = sqrDistance;
 				result = list[i];
 			}
 		}
@@ -1799,15 +1801,17 @@ case ZombieType.StoolZombie:
 		List<ZombieBase> list = ((!getHyp) ? zombies : hypnoZombies);
 		MapBase currMap = MapManager.Instance.GetCurrMap(pos);
 		ZombieBase result = null;
-		float num = 10000f;
+		float minSqrDistance = 10000f * 10000f;
 		for (int i = 0; i < list.Count; i++)
 		{
  			if (list[i] == null) continue;
-			MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
+			Vector3 zombieWorldPosition = list[i].transform.position;
+			MapBase currMap2 = MapManager.Instance.GetCurrMap(zombieWorldPosition);
 			if (currMap != currMap2 || (needCapsule && !list[i].collider2d.enabled))
 			{
 				continue;
 			}
+			float sqrDistance = ((Vector2)pos - (Vector2)zombieWorldPosition).sqrMagnitude;
 			if (getLeft)
 			{
 				if (list[i].transform.position.x > pos.x)
@@ -1819,9 +1823,9 @@ case ZombieType.StoolZombie:
 			{
 				continue;
 			}
-			if (list[i].ContainLine(lineNum) && Vector2.Distance(pos, list[i].transform.position) < num && list[i].Hp > 0)
+			if (list[i].ContainLine(lineNum) && sqrDistance < minSqrDistance && list[i].Hp > 0)
 			{
-				num = Vector2.Distance(pos, list[i].transform.position);
+				minSqrDistance = sqrDistance;
 				result = list[i];
 			}
 		}
@@ -1833,15 +1837,17 @@ case ZombieType.StoolZombie:
 		List<ZombieBase> list = ((!getHyp) ? zombies : hypnoZombies);
 		MapBase currMap = MapManager.Instance.GetCurrMap(pos);
 		ZombieBase result = null;
-		float num = 10000f;
+		float minSqrDistance = 10000f * 10000f;
 		for (int i = 0; i < list.Count; i++)
 		{
  			if (list[i] == null) continue;
-			MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
+			Vector3 zombieWorldPosition = list[i].transform.position;
+			MapBase currMap2 = MapManager.Instance.GetCurrMap(zombieWorldPosition);
 			if (currMap != currMap2 || (!list[i].CanNoCollGet && !list[i].collider2d.enabled))
 			{
 				continue;
 			}
+			float sqrDistance = ((Vector2)pos - (Vector2)zombieWorldPosition).sqrMagnitude;
 			if (getLeft)
 			{
 				if (list[i].transform.position.x > pos.x)
@@ -1853,9 +1859,9 @@ case ZombieType.StoolZombie:
 			{
 				continue;
 			}
-			if (list[i].ContainLine(lineNum) && Vector2.Distance(pos, list[i].transform.position) < num && list[i].Hp > 0)
+			if (list[i].ContainLine(lineNum) && sqrDistance < minSqrDistance && list[i].Hp > 0)
 			{
-				num = Vector2.Distance(pos, list[i].transform.position);
+				minSqrDistance = sqrDistance;
 				result = list[i];
 			}
 		}
@@ -1867,14 +1873,14 @@ case ZombieType.StoolZombie:
 		List<ZombieBase> list = ((!getHyp) ? zombies : hypnoZombies);
 		MapBase currMap = MapManager.Instance.GetCurrMap(pos);
 		ZombieBase result = null;
-		float num = 10000f;
+		float minSqrDistance = 10000f * 10000f;
 		for (int i = 0; i < list.Count; i++)
 		{
  			if (list[i] == null) continue;
 			MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
-			if (!(currMap != currMap2) && (!needCapsule || list[i].collider2d.enabled) && list[i].ContainLine(lineNum) && Vector2.Distance(pos, list[i].transform.position) < num && list[i].Hp > 0)
+			if (!(currMap != currMap2) && (!needCapsule || list[i].collider2d.enabled) && list[i].ContainLine(lineNum) && sqrDistance < minSqrDistance && list[i].Hp > 0)
 			{
-				num = Vector2.Distance(pos, list[i].transform.position);
+				minSqrDistance = sqrDistance;
 				result = list[i];
 			}
 		}
@@ -1969,13 +1975,18 @@ case ZombieType.StoolZombie:
 		List<ZombieBase> list = ((!getHyp) ? zombies : hypnoZombies);
 		MapBase currMap = MapManager.Instance.GetCurrMap(targetPos);
 		List<ZombieBase> list2 = new List<ZombieBase>();
+		if (dis <= 0f)
+			return list2;
+		float maxSqrDistance = dis * dis;
 		for (int i = 0; i < list.Count; i++)
 		{
  			if (list[i] == null) continue;
 			if (!needCapsule || list[i].collider2d.enabled)
 			{
-				MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
-				if (currMap == currMap2 && Vector2.Distance(targetPos, list[i].transform.position) < dis)
+				Vector3 zombieWorldPosition = list[i].transform.position;
+				MapBase currMap2 = MapManager.Instance.GetCurrMap(zombieWorldPosition);
+				float sqrDistance = ((Vector2)targetPos - (Vector2)zombieWorldPosition).sqrMagnitude;
+				if (currMap == currMap2 && sqrDistance < maxSqrDistance)
 				{
 					list2.Add(list[i]);
 				}
