@@ -8,6 +8,8 @@ public class PoolManager
 	private GameObject poolObj;
 
 	private readonly HashSet<GameObject> pendingPush = new HashSet<GameObject>();
+	private readonly HashSet<GameObject> pooledInstances = new HashSet<GameObject>();
+	private readonly Dictionary<GameObject, Transform> poolBuckets = new Dictionary<GameObject, Transform>();
 
 	public Dictionary<GameObject, List<GameObject>> poolDataDic = new Dictionary<GameObject, List<GameObject>>();
 
@@ -40,8 +42,10 @@ public class PoolManager
 
 			while (pooledObjects.Count > 0 && instanceObject == null)
 			{
-				instanceObject = pooledObjects[0];
-				pooledObjects.RemoveAt(0);
+				int lastIndex = pooledObjects.Count - 1;
+				instanceObject = pooledObjects[lastIndex];
+				pooledObjects.RemoveAt(lastIndex);
+				pooledInstances.Remove(instanceObject);
 			}
 		}
 
@@ -60,6 +64,7 @@ public class PoolManager
 		// never observe the hidden pool bucket as their gameplay parent.
 		instanceObject.transform.SetParent(null);
 		instanceObject.SetActive(true);
+		PerformanceMode.ApplyTo(instanceObject);
 		return instanceObject;
 	}
 
@@ -71,14 +76,8 @@ public class PoolManager
 			return;
 		}
 
-		if (pendingPush.Contains(obj))
+		if (pendingPush.Contains(obj) || pooledInstances.Contains(obj))
 			return;
-
-		if (poolDataDic.TryGetValue(prefab, out List<GameObject> existing) &&
-			existing != null && existing.Contains(obj))
-		{
-			return;
-		}
 
 		pendingPush.Add(obj);
 		try
@@ -99,20 +98,21 @@ public class PoolManager
 				poolDataDic[prefab] = pooledObjects;
 			}
 
-			pooledObjects.RemoveAll(item => item == null);
-			if (pooledObjects.Contains(obj))
-				return;
-
-			Transform bucket = poolObj.transform.Find(prefab.name);
-			if (bucket == null)
+			if (!poolBuckets.TryGetValue(prefab, out Transform bucket) || bucket == null)
 			{
-				GameObject bucketObject = new GameObject(prefab.name);
-				bucket = bucketObject.transform;
-				bucket.SetParent(poolObj.transform, false);
+				bucket = poolObj.transform.Find(prefab.name);
+				if (bucket == null)
+				{
+					GameObject bucketObject = new GameObject(prefab.name);
+					bucket = bucketObject.transform;
+					bucket.SetParent(poolObj.transform, false);
+				}
+				poolBuckets[prefab] = bucket;
 			}
 
 			obj.transform.SetParent(bucket, false);
-			pooledObjects.Add(obj);
+			if (pooledInstances.Add(obj))
+				pooledObjects.Add(obj);
 		}
 		finally
 		{
@@ -134,6 +134,8 @@ public class PoolManager
 		}
 
 		poolDataDic.Clear();
+		pooledInstances.Clear();
+		poolBuckets.Clear();
 		if (poolObj != null)
 		{
 			Object.Destroy(poolObj);
