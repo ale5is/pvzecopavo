@@ -10,6 +10,12 @@ public class ZombieHeadParticle : MonoBehaviour
 
 	public void InitCreate(Vector2 pos, int sortorder, Sprite head, bool inWater, float scale)
 	{
+		if (PerformanceMode.IsMaximumPerformance)
+		{
+			PoolManager.Instance.PushObj(GameManager.Instance.GameConf.ZombieHeadParticle, base.gameObject);
+			return;
+		}
+
 		PsMain = Ps.main;
 		Ps.textureSheetAnimation.SetSprite(0, head);
 		base.transform.position = pos;
