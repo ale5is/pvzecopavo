@@ -2268,3 +2268,13 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Defecto confirmado: `Crocodile.ThrowInit` desactiva `canIce` y solo lo reactiva al terminar el desplazamiento. Si el zombi muere durante ese desplazamiento, la instancia puede volver del pool con el permiso todavía desactivado. El mismo riesgo existía para cualquier variante que modificara esos permisos durante una vida y no los reescribiera todos en su inicializador.
 - Corrección: `ZombieBase.Init` restaura los tres permisos a sus valores predeterminados (`true`) antes de llamar a `InitZombieHpState`; las variantes siguen aplicando sus restricciones específicas después.
 - Verificación estática del orden de inicialización y de `Crocodile.ThrowInit`/fin de desplazamiento. Sin Unity, compilación ni Play Mode.
+
+
+## Follow-up audit — unsupported ZombieType entries (2026-12-11)
+
+- Compared all 90 non-`Nope` `ZombieType` enum values against `ZombieManager.GetZombiePrefab` and `GetZombieComponentType`: 86 have both mappings; four have neither: `DiscoZombie`, `BackupZombie`, `BloverZombie`, and `CornpultZombie`.
+- The spawn path safely logs `Missing prefab or component mapping for zombie type` and returns null for these values; they do not produce a valid spawned zombie.
+- `DiscoZombie` and `BackupZombie` have enum entries, weight/name cases, but no dedicated classes, GameConf fields, prefab assets, or references in the built-in LV source inspected. They may be legacy aliases for Jackson/Dancer, but this was not assumed.
+- `BloverZombie` has a class deriving from `PlantZombie`, but `GameConf.BloverZombie` is null and no prefab exists. Its `DoAction` returns false and its private `Blover` coroutine is not started by the class.
+- `CornpultZombie` has a null `GameConf.CornpultZombie` reference and its script is an empty `MonoBehaviour`, not a `ZombieBase` subtype. No prefab exists.
+- These are unsupported/incomplete content types, not crashes in the guarded spawn path. No alias mappings or placeholder prefabs were invented. Repair requires deciding whether the two legacy values should be removed/aliased and implementing the two unfinished plant-zombie types with their intended assets/behavior.
