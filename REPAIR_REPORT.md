@@ -2104,3 +2104,13 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Se revisó `PlantManager.GetNewPlant`: además de exigir `PlantBase`, valida los componentes concretos de las variantes `WallNut/ExplodeNut/HugeNut` y `Repeater/RepeaterReverse`, configura el subtipo y limpia `PlacePlayer` antes de entregar la instancia.
 - Se revisaron los 68 scripts del directorio de plantas para comprobar si alguno de sus overrides de `OnInitForAll` compensaba el reset incompleto de mantequilla/mareo. Ninguno restablecía de forma común esos flags; por eso la corrección quedó en `PlantBase.InitForAll`, que es el punto común de reutilización.
 - Sin cambios adicionales en los mapeos de plantas. Inspección estática solamente.
+
+
+
+## Validación de grupos de zombis por mapa en la carga de niveles — 2026-12-11
+
+- `LVManager.StartLv` y `LV.ClientLoadLv` validaban que las longitudes de `ZTypesSplit` sumaran exactamente `ZombieTypes.Count`, pero no que la cantidad de grupos correspondiera a la cantidad de mapas. `ZombieManager` consume esos grupos por índice de mapa y usa `Mathf.Min`, por lo que una lista incompleta podía dejar mapas sin sus grupos de zombis sin cancelar el inicio.
+- Se cruzaron los 130 inicializadores `LoadMapTypes` del catálogo `LV.cs`: 119 tienen un inicializador correspondiente de `ZombieTypes` y los 119 coinciden exactamente en cantidad de grupos/mapas. Los otros 11 son modos de un mapa sin oleadas regulares (PvP, IZombie y Vase Breaker), que intencionalmente no asignan `ZombieTypes`.
+- Corrección: ambos puntos de entrada ahora exigen que, cuando haya grupos de zombis, `ZTypesSplit.Count` sea igual a `LoadMapTypes.Count`. Se conserva explícitamente el caso válido de cero grupos para los modos especiales sin oleadas regulares. `LV.ClientLoadLv` también rechaza una lista de mapas nula o vacía.
+- Verificación estática posterior: ambos archivos se volvieron a leer desde la rama y se confirmó que contienen la validación y la excepción de cero grupos. El catálogo se volvió a analizar: 119/119 asignaciones con oleadas coinciden; 11/11 casos sin oleadas son mapas individuales.
+- No se ejecutaron compilación, pruebas de red ni Play Mode.
