@@ -88,7 +88,7 @@ public class BungiZombie : ZombieBase
 			{
 				HeavyPart[i].enabled = true;
 			}
-			animator.transform.localScale = new Vector3(1.2f, 1.2f);
+			animator.transform.localScale = new Vector3(1.2f, 1.2f, 1f);
 			break;
 		}
 		}
