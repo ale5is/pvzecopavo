@@ -2305,7 +2305,7 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Corrección: `OnlineSeedBank.UpdateCD` ahora resuelve siempre el ID local mediante `localCardToOnlineSlot`, igual que las validaciones de plantas y zombis. Si el ID no tiene correspondencia, no modifica ninguna ranura.
 - Verificación estática del flujo de selección, mapeo, colocación, inicio y finalización del cooldown. No se ejecutaron Unity, compilación ni Play Mode.
 
-- Profundización del mismo defecto: `OnlineSeedBank.UpdateCD(true)` también podía escribir `currTimeForCd = 0` mientras `UIPlantCard.CalCD` seguía activo; la condición del bucle usa ese campo mutable, por lo que una confirmación prematura podía terminar el cooldown casi inmediatamente. Ahora la confirmación solo se aplica cuando el temporizador del host ya marcó `CanPlace`; el host conserva la cuenta regresiva propia.
+- Revisión de seguridad del mismo flujo: el servidor rechaza los paquetes de cliente tipo 8 en `OnlineNetworkServer.ProcessGameMessage`. El `UpdateCD(true)` que sí llega a `OnlineSeedBank` es el broadcast autenticado `SendHostCD` del host, utilizado por `SeedBank.ClearCD` para limpiar cooldowns de forma legítima. Por ello se retiró la condición `card.CanPlace` que se había añadido temporalmente: habría impedido que el host limpiara un cooldown activo. La protección contra clientes se mantiene en el rechazo del tipo 8; el mapeo local→ranura remota sigue corrigiendo la sincronización.
 - Robustez adicional: `UIPlantCard.CDEnter` ya no abandona el cooldown cuando `maskImg` falta; bloquea la carta y ejecuta el temporizador igualmente, omitiendo únicamente la animación de la máscara.
 
 
