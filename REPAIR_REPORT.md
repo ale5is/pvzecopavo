@@ -2075,3 +2075,22 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 ### Alcance de validación
 
 - Solo inspección estática de C#, YAML de prefabs, enum y asset de configuración. No se ejecutó Unity, importación, compilación, Play Mode, pruebas de red ni pruebas de guardado.
+
+
+
+## Auditoría de plantas y reinicio de estados al reutilizar objetos — 2026-12-11
+
+### Cobertura de PlantType y GameConf
+
+- El enum contiene 63 miembros, incluido `Nope`. `PlantManager.GetPlantByType` contiene 62 mapeos, sin tipos reales del enum omitidos.
+- `Hepatica` es el único mapeo cuyo campo de prefab en `GameConf.asset` es nulo. `InitializePlantTypes` lo excluye expresamente de `AllType`; `MoonTombStone` también se excluye porque pertenece a la lista de plantas-zombi. Tras excluir `Nope`, `Hepatica` y `MoonTombStone`, quedan 60 tipos en el conjunto aleatorio y todos sus campos mapeados están asignados.
+- No se cambió el campo de Hepatica ni se asignó un prefab de otra planta: el tipo tiene clase, pero no un prefab configurado y no es elegible para la selección aleatoria actual.
+
+### Defecto confirmado: estados de mantequilla y mareo persistían en plantas del pool
+
+- `PlantBase.Butter` activa `isButter`, muestra el overlay y programa `UnButter`; `PlantBase.Dizzy` activa `isDizzy`, incrementa `dizzyTime`, muestra `DizzyObject` y programa `DeDizzy`.
+- Si la planta muere antes de terminar esos efectos, `WaitDead` ejecuta `StopAllCoroutines` antes de devolver el objeto al pool. Eso cancela los temporizadores sin garantizar que se ejecuten `UnButter` o `UnDizzy`.
+- El antiguo `InitForAll` restablecía el hielo, hipnosis y escala, pero no restablecía `isButter`, `isDizzy`, `dizzyTime`, las referencias a las corrutinas ni los objetos visuales de mantequilla/mareo. El análisis de los 68 scripts de plantas no encontró overrides de `OnInitForAll` que corrigieran estos estados de forma general.
+- Corrección aplicada en `PlantBase.InitForAll`: restablecer ambos flags, el temporizador de mareo y las referencias a corrutinas; desactivar el overlay de mantequilla y el objeto visual de mareo. El reset ocurre en el punto común utilizado al reutilizar una planta, antes de inicializar la nueva colocación.
+- Verificación estática posterior: se volvió a leer el archivo de la rama y se confirmó la presencia de los cuatro grupos de reset (flags/temporizador, referencias de corrutina, overlay de mantequilla y visual de mareo).
+- No se ejecutaron compilación ni pruebas de Unity; el arreglo requiere validación posterior de reutilización en juego, especialmente matar una planta mientras está buttered/dizzy y volver a generar la misma instancia.
