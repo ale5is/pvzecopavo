@@ -1051,6 +1051,7 @@ public abstract class ZombieBase : MonoBehaviour
 		hypnoAttackTarget = null;
 		InMoreLines.Clear();
 		CurrMap = MapManager.Instance.GetNearestMap(base.transform.position);
+		cachedMapIndex = MapManager.Instance.GetMapIndex(CurrMap);
 		IsFacingLeft = true;
 		// A pooled zombie can be respawned on the exact same Grid object as
 		// its previous life. Force the CurrGrid setter to rebuild NextGrid,
@@ -2613,6 +2614,7 @@ public abstract class ZombieBase : MonoBehaviour
 		{
 			base.transform.position = pos;
 			CurrMap = MapManager.Instance.GetCurrMap(base.transform.position);
+			cachedMapIndex = MapManager.Instance.GetMapIndex(CurrMap);
 			CurrGrid = MapManager.Instance.GetGridByWorldPos(pos);
 			int num = Sorting.sortingOrder % 100;
 			SetSortingOrder(FixedInfo.GetBaseSort(CurrLine) + num + 100);
