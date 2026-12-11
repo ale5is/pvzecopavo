@@ -2296,3 +2296,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Updated `ZombieBase.Init` to clear `AttackGrid` and `InMoreLines`, set the new facing direction, invalidate the cached `currGrid`, and then assign the spawn grid. This forces the existing setter to recalculate adjacent grids and the movement target on every life, including same-grid reuse.
 - Also made `UnButter` cancel and clear its timer handle when explicitly invoked; the normal death path already calls `StopAllCoroutines`, so this is defensive cleanup rather than a separately reproduced pool leak.
 - Static path/state review only. No Unity compile, Play Mode, or movement/pooling test was run.
+
+
+## Auditoría de sincronización de cooldowns PvP — 2026-12-11
+
+- Se trazó el ID de carta desde `OnlineNetworkClient.UpdateCD`/`PlacePlant`, pasando por `BattlePlayerList.UpdateCardCD`, hasta `OnlineSeedBank.UpdateCD` y `CanUsePlantCard`.
+- Defecto confirmado: `CanUsePlantCard` validaba el ID local mediante `localCardToOnlineSlot`, pero `UpdateCD` buscaba directamente `UIPlantCard.CardId` (ID compacto asignado por el host). Si el jugador seleccionaba cartas en un orden distinto al de las ranuras remotas, el cooldown se aplicaba a otra ranura o no se aplicaba; la validación podía entonces dejar lista una carta que ya se había usado.
+- Corrección: `OnlineSeedBank.UpdateCD` ahora resuelve siempre el ID local mediante `localCardToOnlineSlot`, igual que las validaciones de plantas y zombis. Si el ID no tiene correspondencia, no modifica ninguna ranura.
+- Verificación estática del flujo de selección, mapeo, colocación, inicio y finalización del cooldown. No se ejecutaron Unity, compilación ni Play Mode.
