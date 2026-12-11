@@ -1012,6 +1012,12 @@ public abstract class ZombieBase : MonoBehaviour
 		going = false;
 		FrozenLevel = 0;
 		BanAllInmobilize = false;
+		// These are per-life permissions, not permanent properties of a pooled
+		// instance. Restore their declared defaults before the concrete zombie
+		// variant applies its own restrictions in InitZombieHpState.
+		canFrozen = true;
+		canIce = true;
+		canButter = true;
 		if (butter != null)
 		{
 			butter.enabled = false;
