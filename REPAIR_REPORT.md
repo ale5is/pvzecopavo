@@ -2253,3 +2253,10 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - `Boot.unity`: 12 GameObjects, 12 MonoBehaviour blocks, 50 serialized object blocks; no zero script GUIDs, null script references, or duplicate local fileIDs detected.
 - `level0.unity`: 1,621 GameObjects, 1,544 MonoBehaviour blocks, 6,559 serialized object blocks; no zero script GUIDs, null script references, or duplicate local fileIDs detected.
 - This is a YAML structure check only. It does not prove that every non-zero GUID resolves, that Unity can import the scenes, or that runtime references and UI wiring behave correctly.
+
+
+### PlantType mapping coverage
+
+- Compared the full `PlantType` enum with `PlantManager.GetPlantByType`: all 62 non-`Nope` enum values have an explicit switch mapping.
+- The three special aliases (`ExplodeNut`, `HugeNut`, `RepeaterReverse`) resolve to the existing WallNut/Repeater prefabs and are handled by their component-specific `SetType` logic.
+- The only asset exceptions in the 59 distinct fields are the broken `Spike` prefab GUID and null `Hepatica` reference already documented above; the remaining 57 fields resolve and pass the prefab/class/hierarchy checks.
