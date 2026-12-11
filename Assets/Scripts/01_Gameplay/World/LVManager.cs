@@ -544,6 +544,18 @@ public class LVManager : MonoBehaviour
                 yield break;
             }
 
+            // Normal levels carry one zombie-type split per map. A zero-length
+            // split list is valid for modes such as PvP, IZombie and Vase Breaker,
+            // which do not use the regular wave-spawn lists.
+            if (loadBag.ZTypesSplit.Count != 0 &&
+                loadBag.ZTypesSplit.Count != loadBag.LoadMapTypes.Count)
+            {
+                Debug.LogError(
+                    "LVManager: la cantidad de grupos de zombis no coincide con la cantidad de mapas."
+                );
+                yield break;
+            }
+
             int totalZombieEntries = 0;
             for (int i = 0; i < loadBag.ZTypesSplit.Count; i++)
             {
