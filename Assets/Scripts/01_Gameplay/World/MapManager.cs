@@ -581,17 +581,21 @@ public void CreatePortal(int num, int type)
 
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			if (mapList[i] == null)
-			{
+			MapBase map = mapList[i];
+			if (map == null)
 				continue;
-			}
-			float num = mapList[i].transform.position.x - mapList[i].MapHalfLengthWidth.x;
-			float num2 = mapList[i].transform.position.y - mapList[i].MapHalfLengthWidth.y;
-			float num3 = mapList[i].transform.position.x + mapList[i].MapHalfLengthWidth.x;
-			float num4 = mapList[i].transform.position.y + mapList[i].MapHalfLengthWidth.y;
-			if (pos.x > num && pos.x < num3 && pos.y > num2 && pos.y < num4)
+
+			Vector3 mapPosition = map.transform.position;
+			Vector2 halfLengthWidth = map.MapHalfLengthWidth;
+			float minX = mapPosition.x - halfLengthWidth.x;
+			float minY = mapPosition.y - halfLengthWidth.y;
+			float maxX = mapPosition.x + halfLengthWidth.x;
+			float maxY = mapPosition.y + halfLengthWidth.y;
+
+			if (pos.x > minX && pos.x < maxX &&
+				pos.y > minY && pos.y < maxY)
 			{
-				return mapList[i];
+				return map;
 			}
 		}
 		return null;
@@ -602,19 +606,21 @@ public void CreatePortal(int num, int type)
 		if (mapList == null)
 			return null;
 
-		float num = float.MaxValue;
+		Vector2 queryPosition = pos;
+		float minSqrDistance = float.MaxValue;
 		MapBase result = null;
 		for (int i = 0; i < mapList.Count; i++)
 		{
-			if (mapList[i] == null)
-			{
+			MapBase map = mapList[i];
+			if (map == null)
 				continue;
-			}
-			float num2 = Vector2.Distance(mapList[i].transform.position, pos);
-			if (num2 < num)
+
+			Vector2 mapPosition = map.transform.position;
+			float sqrDistance = (mapPosition - queryPosition).sqrMagnitude;
+			if (sqrDistance < minSqrDistance)
 			{
-				num = num2;
-				result = mapList[i];
+				minSqrDistance = sqrDistance;
+				result = map;
 			}
 		}
 		return result;
@@ -648,18 +654,22 @@ public void CreatePortal(int num, int type)
 	public Grid GetGridByWorldPos(MapBase map, Vector2 worldPos)
 	{
 		if (map == null || map.GridList == null)
-		{
 			return null;
-		}
+
 		List<Grid> gridList = map.GridList;
-		float num = 99999f;
+		float minSqrDistance = 99999f * 99999f;
 		Grid result = null;
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i] != null && Vector2.Distance(worldPos, gridList[i].Position) < num)
+			Grid grid = gridList[i];
+			if (grid == null)
+				continue;
+
+			float sqrDistance = (worldPos - grid.Position).sqrMagnitude;
+			if (sqrDistance < minSqrDistance)
 			{
-				num = Vector2.Distance(worldPos, gridList[i].Position);
-				result = gridList[i];
+				minSqrDistance = sqrDistance;
+				result = grid;
 			}
 		}
 		return result;
