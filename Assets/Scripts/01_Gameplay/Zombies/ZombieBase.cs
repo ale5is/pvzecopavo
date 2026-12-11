@@ -944,6 +944,22 @@ public abstract class ZombieBase : MonoBehaviour
 		base.transform.position = grid.Position;
 	}
 
+	public MapBase GetCurrentMap()
+	{
+		if (MapManager.Instance == null)
+			return CurrMap;
+
+		Vector3 worldPosition = base.transform.position;
+		if (CurrMap != null &&
+			MapManager.Instance.IsPositionInsideMap(CurrMap, worldPosition))
+		{
+			return CurrMap;
+		}
+
+		CurrMap = MapManager.Instance.GetCurrMap(worldPosition);
+		return CurrMap;
+	}
+
 	public void Init(int lineNum, int orderNum, Vector2 pos, bool IsFirst = true)
 	{
 		if (animator == null)
@@ -1210,7 +1226,7 @@ public abstract class ZombieBase : MonoBehaviour
 			{
 				DirectDead(canDropItem: false, 0f);
 			}
-			if (LV.Instance.CurrLVType == LVType.PvP && MapManager.Instance.GetCurrMap(base.transform.position) == null)
+			if (LV.Instance.CurrLVType == LVType.PvP && GetCurrentMap() == null)
 			{
 				DirectDead(canDropItem: false, 0f);
 			}
@@ -2484,7 +2500,7 @@ public abstract class ZombieBase : MonoBehaviour
 	{
 		if (!GameManager.Instance.isClient && changeLineCoroutine == null)
 		{
-			int num = ((MapManager.Instance.GetCurrMap(base.transform.position).MapGridNum.y - 1 == CurrLine) ? (CurrLine - 1) : ((CurrLine == 0) ? (CurrLine + 1) : ((Random.Range(0, 2) != 1) ? (CurrLine + 1) : (CurrLine - 1))));
+			int num = ((GetCurrentMap().MapGridNum.y - 1 == CurrLine) ? (CurrLine - 1) : ((CurrLine == 0) ? (CurrLine + 1) : ((Random.Range(0, 2) != 1) ? (CurrLine + 1) : (CurrLine - 1))));
 			if (GameManager.Instance.isServer)
 			{
 				SynItem synItem = new SynItem();
