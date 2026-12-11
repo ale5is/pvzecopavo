@@ -2245,3 +2245,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Defecto confirmado: el multiplicador podía quedar elevado al morir una instancia. Algunas variantes lo restablecían en `PlantZombieInit`, pero otras no, por lo que la misma instancia podía reaparecer con animación/cooldown acelerados.
 - Corrección: `PlantZombie.InitZombieHpState` restablece `BaseAnimSpeed = 1f` antes de ejecutar la inicialización específica; cada variante puede aplicar después su multiplicador propio.
 - Verificación estática del setter, del orden `ZombieBase.Init -> InitZombieHpState -> Speed` y de las variantes inspeccionadas. No se ejecutaron Unity, compilación ni Play Mode.
+
+
+## Follow-up audit — serialized scene structure (2026-12-11)
+
+- Parsed both scene YAML files, `Boot.unity` and `level0.unity`.
+- `Boot.unity`: 12 GameObjects, 12 MonoBehaviour blocks, 50 serialized object blocks; no zero script GUIDs, null script references, or duplicate local fileIDs detected.
+- `level0.unity`: 1,621 GameObjects, 1,544 MonoBehaviour blocks, 6,559 serialized object blocks; no zero script GUIDs, null script references, or duplicate local fileIDs detected.
+- This is a YAML structure check only. It does not prove that every non-zero GUID resolves, that Unity can import the scenes, or that runtime references and UI wiring behave correctly.
