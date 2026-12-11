@@ -119,10 +119,10 @@ public class OnlineSeedBank : MonoBehaviour
         {
             card.CDEnter();
         }
-        else if (card.CanPlace)
+        else
         {
-            // Only the host-side countdown may complete a cooldown. A client
-            // can notify us after its timer expires, but cannot shorten ours.
+            // This update is delivered by the authenticated host broadcast.
+            // Host-side ClearCD must be able to end an active remote cooldown.
             card.currTimeForCd = 0f;
         }
     }
