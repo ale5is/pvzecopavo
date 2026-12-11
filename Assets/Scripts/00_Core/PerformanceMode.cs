@@ -64,6 +64,14 @@ public static class PerformanceMode
         if (meltPea != null)
             meltPea.SetMaximumPerformance(true);
 
+        Cage cage = root.GetComponent<Cage>();
+        if (cage != null)
+        {
+            cage.SetMaximumPerformance(true);
+            if (root == null)
+                return;
+        }
+
         if (isApplyingToObject)
         {
             // Defensive fallback for an unexpected nested pool request.
@@ -134,6 +142,16 @@ public static class PerformanceMode
         for (int i = 0; i < meltPeas.Length; i++)
             if (meltPeas[i] != null)
                 meltPeas[i].SetMaximumPerformance(true);
+
+        Cage[] cages =
+            Object.FindObjectsByType<Cage>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+
+        for (int i = 0; i < cages.Length; i++)
+            if (cages[i] != null)
+                cages[i].SetMaximumPerformance(true);
 
         ParticleSystem[] systems =
             Object.FindObjectsByType<ParticleSystem>(
