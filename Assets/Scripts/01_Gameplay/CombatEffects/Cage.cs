@@ -92,6 +92,26 @@ public class Cage : Obstacle
 		}
 	}
 
+	public void SetMaximumPerformance(bool enabled)
+	{
+		if (!enabled)
+			return;
+
+		if (BrightCoroutine != null)
+		{
+			StopCoroutine(BrightCoroutine);
+			BrightCoroutine = null;
+		}
+
+		if (FrontCage != null && FrontCage.material != null)
+			FrontCage.material.SetFloat("_Brightness", 1f);
+
+		// CageSplit normally removes the obstacle through an animation event.
+		// Complete that gameplay transition immediately when the animation is skipped.
+		if (collider2d != null && !collider2d.enabled)
+			SplitAnim();
+	}
+
 	public void SplitAnim()
 	{
 		if (CurrGrid.Cage == this)
