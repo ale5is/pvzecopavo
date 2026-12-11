@@ -140,12 +140,22 @@ public static class PerformanceMode
         emission.rateOverTime = new ParticleSystem.MinMaxCurve(0f);
         emission.enabled = false;
 
-        Animator particleAnimator = system.GetComponent<Animator>();
-        if (particleAnimator != null &&
-            !particleAnimatorStates.ContainsKey(particleAnimator))
+        // Never disable an animator owned by a plant, zombie or projectile:
+        // those animators can drive attacks, movement and damage timing.
+        bool belongsToGameplayObject =
+            system.GetComponentInParent<PlantBase>(true) != null ||
+            system.GetComponentInParent<ZombieBase>(true) != null ||
+            system.GetComponentInParent<BulletBase>(true) != null;
+
+        if (!belongsToGameplayObject)
         {
-            particleAnimatorStates.Add(particleAnimator, particleAnimator.enabled);
-            particleAnimator.enabled = false;
+            Animator particleAnimator = system.GetComponent<Animator>();
+            if (particleAnimator != null &&
+                !particleAnimatorStates.ContainsKey(particleAnimator))
+            {
+                particleAnimatorStates.Add(particleAnimator, particleAnimator.enabled);
+                particleAnimator.enabled = false;
+            }
         }
 
         // Clear visible particles without firing OnParticleSystemStopped.
