@@ -1618,6 +1618,8 @@ public class GameManager : MonoBehaviour
         else if (currentSetting == null)
         {
             setting.FrameType = 0;
+            setting.isMaxPerformance = false;
+            setting.normalQualityLevel = QualitySettings.GetQualityLevel();
         }
 
         if (SkyManager.Instance != null)
