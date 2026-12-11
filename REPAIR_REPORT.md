@@ -2034,3 +2034,14 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - `GetSummonZombie` ya rechaza explícitamente cualquier tipo sin prefab o componente y registra un error, por lo que estas entradas no se convierten silenciosamente en un zombi genérico. No se eliminaron valores del enum ni se asignaron prefabs arbitrarios: ambos cambios podrían romper datos serializados o crear entidades incompatibles.
 - Resultado: cuatro tipos quedan documentados como variantes incompletas/no conectadas al spawner. La corrección requiere decidir si son contenido legado que debe conservarse como no soportado o variantes que necesitan nuevos prefabs y lógica; no hay evidencia suficiente para implementar una de esas dos opciones de forma segura.
 - Verificación estática: se inspeccionaron el enum, las tres rutas del manager, los nombres/costes, las clases de Blover/Cornpult y los campos serializados de `GameConf.asset`. Sin Unity, compilación, Play Mode ni pruebas de niveles.
+
+
+
+## Verificación de transforms 2D en Pogo, Digger y Bobsled — 2026-12-11
+
+- Se compararon las asignaciones de dos componentes en `PogoZombie.cs`, `DiggerZombie.cs` y `BobsledZombie.cs` con los transforms serializados de sus prefabs reales, identificados por los GUID de `GameConf.asset`.
+- `Zombie_pogo.prefab`: el transform raíz y el hijo `Animation` tienen Z=0 y escala Z=1. Las asignaciones de `PogoZombie` que reposicionan `anim` a (-6, 4) y (-6.3, y) mantienen el plano Z=0 que ya define el prefab. No se modificaron.
+- `Zombie_digger.prefab`: el hijo `Animation` parte de Z=0 y escala Z=1. La inicialización y la salida de tierra cambian X/Y, y el código vuelve a fijar Y=1.55; el prefab confirma que el plano local esperado es Z=0. No se modificaron.
+- `Zombie_bobsled.prefab`: raíz y jerarquía visual inspeccionada con transforms locales Z=0 y escala Z=1. El trineo se coloca con offset 2D y los pasajeros se mueven en coordenadas 2D; no se encontró un offset Z serializado que esas operaciones deban conservar. No se modificaron.
+- Resultado: las asignaciones 2D revisadas en estos tres scripts son coherentes con sus prefabs y no se clasifican como regresiones. Se evita introducir cambios de Z innecesarios.
+- Verificación estática de YAML y código solamente. No se abrió Unity ni se ejecutaron compilación, Play Mode o pruebas de animación.
