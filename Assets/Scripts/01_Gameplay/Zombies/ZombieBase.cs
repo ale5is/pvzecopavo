@@ -254,7 +254,7 @@ public abstract class ZombieBase : MonoBehaviour
 
 	protected bool IsCriticalState { get; private set; }
 
-	protected float HpScale => Mathf.Pow(BodyScale, 2f);
+	protected float HpScale => BodyScale * BodyScale;
 
 	public float BodyScale
 	{
