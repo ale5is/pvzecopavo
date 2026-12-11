@@ -1146,7 +1146,7 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 		CheckState();
 		Speed = DefSpeed;
-		if (CurrGrid != null && CurrMap.IsWaterShow && CurrGrid.isNoIceWater && Vector2.Distance(base.transform.position, CurrGrid.Position) < 2f)
+		if (CurrGrid != null && CurrMap.IsWaterShow && CurrGrid.isNoIceWater && ((Vector2)base.transform.position - CurrGrid.Position).sqrMagnitude < 4f)
 		{
 			DirctInWater();
 		}
@@ -1415,7 +1415,7 @@ public abstract class ZombieBase : MonoBehaviour
 				return;
 			}
 			hypnoAttackTarget = ZombieManager.Instance.GetZombieByLineMinDistance(currGrid.Point.y, base.transform.position, IsFacingLeft, !isHypno);
-			if (hypnoAttackTarget != null && Vector2.Distance(hypnoAttackTarget.transform.position, base.transform.position) <= 0.4f)
+			if (hypnoAttackTarget != null && ((Vector2)hypnoAttackTarget.transform.position - (Vector2)base.transform.position).sqrMagnitude <= 0.4f * 0.4f)
 			{
 				AttackGrid = null;
 				State = ZombieState.Attack;
@@ -1438,7 +1438,7 @@ public abstract class ZombieBase : MonoBehaviour
 		else
 		{
 			hypnoAttackTarget = ZombieManager.Instance.GetZombieByLineMinDistance(currGrid.Point.y, base.transform.position, IsFacingLeft, !isHypno);
-			if (hypnoAttackTarget != null && Vector2.Distance(hypnoAttackTarget.transform.position, base.transform.position) <= 0.4f)
+			if (hypnoAttackTarget != null && ((Vector2)hypnoAttackTarget.transform.position - (Vector2)base.transform.position).sqrMagnitude <= 0.4f * 0.4f)
 			{
 				AttackGrid = null;
 				State = ZombieState.Attack;
@@ -1456,7 +1456,7 @@ public abstract class ZombieBase : MonoBehaviour
 		{
 			if (hypnoAttackTarget != null)
 			{
-				if (hypnoAttackTarget.Hp <= 0 || !hypnoAttackTarget.collider2d.enabled || Vector2.Distance(hypnoAttackTarget.transform.position, base.transform.position) > 0.4f)
+				if (hypnoAttackTarget.Hp <= 0 || !hypnoAttackTarget.collider2d.enabled || ((Vector2)hypnoAttackTarget.transform.position - (Vector2)base.transform.position).sqrMagnitude > 0.4f * 0.4f)
 				{
 					State = ZombieState.Walk;
 					hypnoAttackTarget = null;
@@ -1470,7 +1470,7 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 		else if (hypnoAttackTarget != null)
 		{
-			if (hypnoAttackTarget.Hp <= 0 || !hypnoAttackTarget.collider2d.enabled || Vector2.Distance(hypnoAttackTarget.transform.position, base.transform.position) > 0.4f)
+			if (hypnoAttackTarget.Hp <= 0 || !hypnoAttackTarget.collider2d.enabled || ((Vector2)hypnoAttackTarget.transform.position - (Vector2)base.transform.position).sqrMagnitude > 0.4f * 0.4f)
 			{
 				State = ZombieState.Walk;
 				hypnoAttackTarget = null;
