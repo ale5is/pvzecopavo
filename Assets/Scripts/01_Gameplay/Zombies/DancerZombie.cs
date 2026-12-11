@@ -35,6 +35,8 @@ public class DancerZombie : ZombieBase
 			theKing = null;
 		}
 		KingEating = false;
+		walkNum = 0;
+		armRaiseNum = 0;
 		anim = animator.transform;
 		ToTurn(isLeft: true);
 	}
