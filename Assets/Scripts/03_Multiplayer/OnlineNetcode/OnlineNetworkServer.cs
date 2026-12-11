@@ -1170,7 +1170,7 @@ public class OnlineNetworkServer : NetworkBehaviour
                 return;
             }
 
-            SkyManager.Instance?.OnlineCollectSun(clickedSun);
+            SkyManager.Instance?.OnlineCollectSun(clickedSun, player.Name);
             return;
         }
 
