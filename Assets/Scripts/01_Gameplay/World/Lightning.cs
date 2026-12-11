@@ -28,8 +28,11 @@ public class Lightning : MonoBehaviour
 
 		transform.position = grid.Position;
 		MainSpotLight.transform.position = grid.Position + new Vector2(0f, 11f);
-		MainLightning.Play();
-		SubLightning.Play();
+		if (!PerformanceMode.IsMaximumPerformance)
+		{
+			MainLightning.Play();
+			SubLightning.Play();
+		}
 		AllLight.SetActive(false);
 
 		if (AudioManager.Instance != null &&
@@ -57,7 +60,7 @@ public class Lightning : MonoBehaviour
 	private IEnumerator waitLight(Grid grid, PlantBase plant)
 	{
 		yield return new WaitForSeconds(0.3f);
-		if (AllLight != null)
+		if (AllLight != null && !PerformanceMode.IsMaximumPerformance)
 			AllLight.SetActive(true);
 		yield return new WaitForSeconds(0.3f);
 		if (grid == null)
