@@ -2152,3 +2152,12 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Reverted those eight metadata-only edits to avoid presenting ineffective changes as animation fixes. No changes were made to `Zombie.controller` or `PlantZombie.controller` based on their Base Layer weight values for the same reason.
 - Verified that the serialized `Zombie.prefab` Animator references `Zombie.controller` and `PeaShooterZombie.prefab` references `PlantZombie.controller` through matching GUIDs. This confirms those references, not runtime animation playback.
 - This is a source/YAML audit only; no Unity import, Animator preview, Play Mode, or build was run.
+
+
+## Follow-up audit — slot machine reward packet parity (2026-12-11)
+
+- Traced the three-reel matching logic in `SlotMachine.Roll`: a two-symbol match is encoded as `num == 1`, while a three-symbol match increments all three pair comparisons and is encoded as `num == 3`.
+- Found that `SlotMachine.ClientSyn` rejected every packet with `num > 2`, which discarded all synchronized three-symbol plant, zombie, sun, and diamond prizes if the legacy receiver was reached.
+- Updated the receiver to accept only the actual encoded values (`-1`, `0`, `1`, `3`), removed a duplicate non-positive-count check, and moved the pending-spin decrement after validation that the required reward manager exists.
+- This does not re-enable multiplayer slot-machine use: the client-controlled type-14 server message remains rejected and online activation remains disabled until a server-authoritative spin transaction is implemented. Offline/host rolling is unchanged.
+- Static source inspection only; no Unity compilation, Play Mode, or multiplayer test was run.
