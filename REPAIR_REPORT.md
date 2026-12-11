@@ -2007,3 +2007,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Updated both turn directions to preserve the existing `localScale.z` and `localPosition.z` values. This keeps the horizontal flip behavior while avoiding accidental depth collapse or transform-offset loss.
 - Confirmed both prefabs are assigned in `GameConf.asset` and both scripts are the components used by those special zombie types.
 - Static source re-fetch and exact replacement checks only. No Unity import, compilation, Play Mode, network session, or build was run.
+
+
+## Follow-up audit — remaining zombie facing transforms (2026-12-11)
+
+- Extended the transform audit across the special-zombie scripts and found two additional horizontal-facing paths that reset Z scale: `ZombieBase` root facing changes and `FumeShroomZombie` projectile orientation changes.
+- Updated those assignments to preserve the current Z scale while changing only the X sign/absolute value. The existing 2D orientation behavior is unchanged.
+- Re-fetched the modified sources and confirmed the exact assignments are present. A broader scan also found two-component position/scale assignments in animation/offset code (including Pogo, Bungee and Bobsled); these were not changed because their intended local-plane values need prefab-level verification first.
+- Static source review only. No Unity import, C# or shader compilation, Play Mode, network session, or build was run.
