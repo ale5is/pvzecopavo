@@ -2022,3 +2022,15 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Found that `BungiZombie` explicitly sets the normal animator scale to `Vector3.one` but set the heavy variant to a two-component `Vector3(1.2f, 1.2f)`, which implicitly sets Z scale to zero.
 - Changed the heavy variant to `Vector3(1.2f, 1.2f, 1f)`. Its intended 20% X/Y enlargement is retained and the depth scale now matches the normal variant.
 - Static source check only; no Unity compilation or runtime test was run.
+
+
+
+## Revisión de variantes incompletas de zombis — 2026-12-11
+
+- Se volvió a cruzar `ZombieType` con las tres rutas centrales de `ZombieManager`: selección de prefab, selección de componente e inicialización mediante `GetSummonZombie`.
+- `BloverZombie`: el enum, el nombre y el coste existen; también existe `BloverZombie.cs`, derivado de `PlantZombie`, cuya propiedad `Prefab` lee `GameConf.BloverZombie`. Sin embargo, el campo está serializado como nulo en `GameConf.asset` y el tipo no tiene caso en las tres rutas del manager. Por tanto, no es suficiente asignarle el prefab de la planta Blover: no se encontró evidencia de un prefab de zombi Blover ni de una ruta completa de inicialización.
+- `CornpultZombie`: el enum, nombre y coste existen, pero `CornpultZombie.cs` solo declara una clase vacía derivada de `MonoBehaviour`; el campo `GameConf.CornpultZombie` está nulo y el tipo tampoco tiene mapeo de prefab/componente/inicialización. El prefab `Cornpult.prefab` corresponde a la planta, no demuestra que exista una variante zombi.
+- `DiscoZombie` y `BackupZombie`: se confirmaron en el enum, en los textos de nombre y en el cálculo de coste, pero no tienen casos de prefab, componente ni inicialización. Los tipos `JacksonZombie` y `DancerZombie` sí tienen rutas independientes, pero no se debe reinterpretar automáticamente los dos valores restantes como alias sin revisar datos de niveles/compatibilidad.
+- `GetSummonZombie` ya rechaza explícitamente cualquier tipo sin prefab o componente y registra un error, por lo que estas entradas no se convierten silenciosamente en un zombi genérico. No se eliminaron valores del enum ni se asignaron prefabs arbitrarios: ambos cambios podrían romper datos serializados o crear entidades incompatibles.
+- Resultado: cuatro tipos quedan documentados como variantes incompletas/no conectadas al spawner. La corrección requiere decidir si son contenido legado que debe conservarse como no soportado o variantes que necesitan nuevos prefabs y lógica; no hay evidencia suficiente para implementar una de esas dos opciones de forma segura.
+- Verificación estática: se inspeccionaron el enum, las tres rutas del manager, los nombres/costes, las clases de Blover/Cornpult y los campos serializados de `GameConf.asset`. Sin Unity, compilación, Play Mode ni pruebas de niveles.
