@@ -1,0 +1,213 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Client-side visual quality switch. Gameplay state and simulation continue
+/// unchanged; only particle rendering and explicitly cosmetic animations are
+/// reduced. The display resolution and render scale are never modified here.
+/// </summary>
+public static class PerformanceMode
+{
+    private struct ParticleState
+    {
+        public bool emissionEnabled;
+        public ParticleSystem.MinMaxCurve rateOverTime;
+    }
+
+    private static readonly Dictionary<ParticleSystem, ParticleState> particleStates =
+        new Dictionary<ParticleSystem, ParticleState>();
+
+    private static readonly Dictionary<Animator, bool> particleAnimatorStates =
+        new Dictionary<Animator, bool>();
+
+    public static bool IsMaximumPerformance { get; private set; }
+
+    public static void SetMaximumPerformance(bool enabled)
+    {
+        IsMaximumPerformance = enabled;
+
+        if (enabled)
+            ApplyToScene();
+        else
+            RestoreScene();
+    }
+
+    public static void ApplyTo(GameObject root)
+    {
+        if (!IsMaximumPerformance || root == null)
+            return;
+
+        ParticleSystem[] systems =
+            root.GetComponentsInChildren<ParticleSystem>(true);
+
+        for (int i = 0; i < systems.Length; i++)
+            SuppressParticleSystem(systems[i]);
+
+        Cloud cloud = root.GetComponent<Cloud>();
+        if (cloud != null)
+            cloud.SetMaximumPerformance(true);
+
+        JalapenoFire jalapenoFire = root.GetComponent<JalapenoFire>();
+        if (jalapenoFire != null)
+            jalapenoFire.SetMaximumPerformance(true);
+
+        FirePea firePea = root.GetComponent<FirePea>();
+        if (firePea != null)
+            firePea.SetMaximumPerformance(true);
+
+        MeltPea meltPea = root.GetComponent<MeltPea>();
+        if (meltPea != null)
+            meltPea.SetMaximumPerformance(true);
+    }
+
+    private static void ApplyToScene()
+    {
+        ParticleSystem[] systems =
+            Object.FindObjectsByType<ParticleSystem>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+
+        for (int i = 0; i < systems.Length; i++)
+            SuppressParticleSystem(systems[i]);
+
+        Cloud[] clouds =
+            Object.FindObjectsByType<Cloud>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+
+        for (int i = 0; i < clouds.Length; i++)
+            if (clouds[i] != null)
+                clouds[i].SetMaximumPerformance(true);
+
+        JalapenoFire[] jalapenoFires =
+            Object.FindObjectsByType<JalapenoFire>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+
+        for (int i = 0; i < jalapenoFires.Length; i++)
+            if (jalapenoFires[i] != null)
+                jalapenoFires[i].SetMaximumPerformance(true);
+
+        FirePea[] firePeas =
+            Object.FindObjectsByType<FirePea>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+
+        for (int i = 0; i < firePeas.Length; i++)
+            if (firePeas[i] != null)
+                firePeas[i].SetMaximumPerformance(true);
+
+        MeltPea[] meltPeas =
+            Object.FindObjectsByType<MeltPea>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+
+        for (int i = 0; i < meltPeas.Length; i++)
+            if (meltPeas[i] != null)
+                meltPeas[i].SetMaximumPerformance(true);
+    }
+
+    private static void SuppressParticleSystem(ParticleSystem system)
+    {
+        if (system == null)
+            return;
+
+        if (!particleStates.ContainsKey(system))
+        {
+            ParticleSystem.EmissionModule originalEmission = system.emission;
+            particleStates.Add(
+                system,
+                new ParticleState
+                {
+                    emissionEnabled = originalEmission.enabled,
+                    rateOverTime = originalEmission.rateOverTime
+                }
+            );
+        }
+
+        ParticleSystem.EmissionModule emission = system.emission;
+        emission.rateOverTime = new ParticleSystem.MinMaxCurve(0f);
+        emission.enabled = false;
+
+        Animator particleAnimator = system.GetComponent<Animator>();
+        if (particleAnimator != null &&
+            !particleAnimatorStates.ContainsKey(particleAnimator))
+        {
+            particleAnimatorStates.Add(particleAnimator, particleAnimator.enabled);
+            particleAnimator.enabled = false;
+        }
+
+        if (system.isPlaying)
+            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+    }
+
+    private static void RestoreScene()
+    {
+        foreach (KeyValuePair<ParticleSystem, ParticleState> item in particleStates)
+        {
+            ParticleSystem system = item.Key;
+            if (system == null)
+                continue;
+
+            ParticleSystem.EmissionModule emission = system.emission;
+            emission.rateOverTime = item.Value.rateOverTime;
+            emission.enabled = item.Value.emissionEnabled;
+        }
+
+        particleStates.Clear();
+
+        foreach (KeyValuePair<Animator, bool> item in particleAnimatorStates)
+            if (item.Key != null)
+                item.Key.enabled = item.Value;
+
+        particleAnimatorStates.Clear();
+
+        Cloud[] clouds =
+            Object.FindObjectsByType<Cloud>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+
+        for (int i = 0; i < clouds.Length; i++)
+            if (clouds[i] != null)
+                clouds[i].SetMaximumPerformance(false);
+
+        JalapenoFire[] jalapenoFires =
+            Object.FindObjectsByType<JalapenoFire>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+
+        for (int i = 0; i < jalapenoFires.Length; i++)
+            if (jalapenoFires[i] != null)
+                jalapenoFires[i].SetMaximumPerformance(false);
+
+        FirePea[] firePeas =
+            Object.FindObjectsByType<FirePea>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+
+        for (int i = 0; i < firePeas.Length; i++)
+            if (firePeas[i] != null)
+                firePeas[i].SetMaximumPerformance(false);
+
+        MeltPea[] meltPeas =
+            Object.FindObjectsByType<MeltPea>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+
+        for (int i = 0; i < meltPeas.Length; i++)
+            if (meltPeas[i] != null)
+                meltPeas[i].SetMaximumPerformance(false);
+
+        if (SkyManager.Instance != null)
+            SkyManager.Instance.RefreshPerformanceWeatherParticles();
+    }
+}
