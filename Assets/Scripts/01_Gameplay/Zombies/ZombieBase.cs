@@ -2630,11 +2630,15 @@ public abstract class ZombieBase : MonoBehaviour
 	private void UnDizzy()
 	{
 		isDizzy = false;
-		// A pooled zombie may be killed while its dizzy countdown is active.
-		// StopAllCoroutines then prevents DeDizzy from consuming the remaining
-		// time, so clear both the timer and handle during every status reset.
+		// Cancel the previous countdown before clearing its handle. Otherwise,
+		// a new Dizzy call could start a second coroutine while the old one is
+		// still waiting and both would decrement the new status timer.
+		if (dizzyCoroutine != null)
+		{
+			StopCoroutine(dizzyCoroutine);
+			dizzyCoroutine = null;
+		}
 		dizzyTime = 0;
-		dizzyCoroutine = null;
 		ResetAnimationSpeed();
 		if (DizzyObject != null)
 		{
