@@ -2143,3 +2143,12 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - El catálogo usa 52 valores de `PlantType`; todos los tipos reales tienen mapeo y prefab configurado. `PlantType.Nope` sí aparece como marcador de casilla vacía en `StartPlants`; `PlantManager.GetNewPlant` lo rechaza explícitamente y `LoadLvStartPlant` omite el resultado nulo, por lo que no debe tratarse como un prefab faltante.
 - Los valores de mapa usados por el catálogo tienen rutas configuradas. `MapType.Basement` y `MapType.CustomYard` no aparecen en el catálogo estático: el primero queda como alias legado de BackSwamp y el segundo pertenece al editor de mapas personalizados.
 - Resultado: no se hicieron cambios de enum ni se renumeraron valores serializados.
+
+
+## Follow-up audit — Animator base-layer metadata correction (2026-12-11)
+
+- Reviewed the eight Animator Controller changes that set `m_DefaultWeight` from 0 to 1.
+- Unity documents that `AnimatorControllerLayer.defaultWeight` is not taken into account for the first layer (the Base Layer). These edits therefore did not change runtime blending behavior.
+- Reverted those eight metadata-only edits to avoid presenting ineffective changes as animation fixes. No changes were made to `Zombie.controller` or `PlantZombie.controller` based on their Base Layer weight values for the same reason.
+- Verified that the serialized `Zombie.prefab` Animator references `Zombie.controller` and `PeaShooterZombie.prefab` references `PlantZombie.controller` through matching GUIDs. This confirms those references, not runtime animation playback.
+- This is a source/YAML audit only; no Unity import, Animator preview, Play Mode, or build was run.
