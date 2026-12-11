@@ -1012,36 +1012,36 @@ public void CreatePortal(int num, int type)
 	public PlantBase GetMinDisPlant(Vector2 worldPos, int line, bool getLeft, bool getHypno)
 	{
 		MapBase currMap = GetCurrMap(worldPos);
-		if (currMap == null)
-		{
+		if (currMap == null || currMap.GridList == null)
 			return null;
-		}
-		if (currMap.GridList == null) return null;
+
 		List<Grid> gridList = currMap.GridList;
-		float num = float.MaxValue;
-		Grid grid = null;
+		float minSqrDistance = float.MaxValue;
+		Grid nearestGrid = null;
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i] == null ||
-				gridList[i].Point.y != line)
-			{
+			Grid candidate = gridList[i];
+			if (candidate == null || candidate.Point.y != line)
 				continue;
-			}
-			if (getHypno)
+
+			PlantBase plant = candidate.CurrPlantBase;
+			if (plant == null || !plant.ZombieCanEat || plant.isHypno != getHypno)
+				continue;
+
+			bool isInDirection = getLeft
+				? candidate.Position.x < worldPos.x
+				: candidate.Position.x >= worldPos.x;
+			if (!isInDirection)
+				continue;
+
+			float sqrDistance = (worldPos - candidate.Position).sqrMagnitude;
+			if (sqrDistance < minSqrDistance)
 			{
-				if (gridList[i].CurrPlantBase != null && gridList[i].CurrPlantBase.ZombieCanEat && gridList[i].CurrPlantBase.isHypno && (((gridList[i].Position.x < worldPos.x) & getLeft) || (gridList[i].Position.x >= worldPos.x && !getLeft)) && Vector2.Distance(worldPos, gridList[i].Position) < num)
-				{
-					num = Vector2.Distance(worldPos, gridList[i].Position);
-					grid = gridList[i];
-				}
-			}
-			else if (gridList[i].CurrPlantBase != null && gridList[i].CurrPlantBase.ZombieCanEat && !gridList[i].CurrPlantBase.isHypno && (((gridList[i].Position.x < worldPos.x) & getLeft) || (gridList[i].Position.x >= worldPos.x && !getLeft)) && Vector2.Distance(worldPos, gridList[i].Position) < num)
-			{
-				num = Vector2.Distance(worldPos, gridList[i].Position);
-				grid = gridList[i];
+				minSqrDistance = sqrDistance;
+				nearestGrid = candidate;
 			}
 		}
-		return grid?.CurrPlantBase;
+		return nearestGrid != null ? nearestGrid.CurrPlantBase : null;
 	}
 
 	public Grid GetLastPlantGrid(Vector2 worldPos, int line, bool getLeft, bool getHyp)
