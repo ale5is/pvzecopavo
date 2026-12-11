@@ -561,17 +561,22 @@ public void CreatePortal(int num, int type)
 
 	public List<Obstacle> GetAroundObstacle(Vector2 pos, float dis)
 	{
-		List<Obstacle> list = new List<Obstacle>();
+		List<Obstacle> result = new List<Obstacle>();
 		if (obstacles == null || dis <= 0f)
-			return list;
+			return result;
+
+		float maxSqrDistance = dis * dis;
 		for (int i = 0; i < obstacles.Count; i++)
 		{
-			if (obstacles[i] != null && Vector2.Distance(pos, obstacles[i].transform.position) < dis)
-			{
-				list.Add(obstacles[i]);
-			}
+			Obstacle obstacle = obstacles[i];
+			if (obstacle == null)
+				continue;
+
+			Vector2 obstaclePosition = obstacle.transform.position;
+			if ((pos - obstaclePosition).sqrMagnitude < maxSqrDistance)
+				result.Add(obstacle);
 		}
-		return list;
+		return result;
 	}
 
 	public MapBase GetCurrMap(Vector3 pos)
@@ -978,36 +983,30 @@ public void CreatePortal(int num, int type)
 	public PlantBase GetMinDisPlant(Vector2 worldPos, int line, bool getHypno)
 	{
 		MapBase currMap = GetCurrMap(worldPos);
-		if (currMap == null)
-		{
+		if (currMap == null || currMap.GridList == null)
 			return null;
-		}
-		if (currMap.GridList == null) return null;
+
 		List<Grid> gridList = currMap.GridList;
-		float num = float.MaxValue;
-		Grid grid = null;
+		float minSqrDistance = float.MaxValue;
+		Grid nearestGrid = null;
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i] == null) continue;
-			if (gridList[i].Point.y != line)
-			{
+			Grid candidate = gridList[i];
+			if (candidate == null || candidate.Point.y != line)
 				continue;
-			}
-			if (getHypno)
+
+			PlantBase plant = candidate.CurrPlantBase;
+			if (plant == null || !plant.ZombieCanEat || plant.isHypno != getHypno)
+				continue;
+
+			float sqrDistance = (worldPos - candidate.Position).sqrMagnitude;
+			if (sqrDistance < minSqrDistance)
 			{
-				if (gridList[i].CurrPlantBase != null && gridList[i].CurrPlantBase.ZombieCanEat && gridList[i].CurrPlantBase.isHypno && Vector2.Distance(worldPos, gridList[i].Position) < num)
-				{
-					num = Vector2.Distance(worldPos, gridList[i].Position);
-					grid = gridList[i];
-				}
-			}
-			else if (gridList[i].CurrPlantBase != null && gridList[i].CurrPlantBase.ZombieCanEat && !gridList[i].CurrPlantBase.isHypno && Vector2.Distance(worldPos, gridList[i].Position) < num)
-			{
-				num = Vector2.Distance(worldPos, gridList[i].Position);
-				grid = gridList[i];
+				minSqrDistance = sqrDistance;
+				nearestGrid = candidate;
 			}
 		}
-		return grid?.CurrPlantBase;
+		return nearestGrid != null ? nearestGrid.CurrPlantBase : null;
 	}
 
 	public PlantBase GetMinDisPlant(Vector2 worldPos, int line, bool getLeft, bool getHypno)
@@ -1048,33 +1047,33 @@ public void CreatePortal(int num, int type)
 	public Grid GetLastPlantGrid(Vector2 worldPos, int line, bool getLeft, bool getHyp)
 	{
 		MapBase currMap = GetCurrMap(worldPos);
-		if (currMap == null)
-		{
+		if (currMap == null || currMap.GridList == null)
 			return null;
-		}
-		if (currMap.GridList == null) return null;
+
 		List<Grid> gridList = currMap.GridList;
-		float num = 0f;
+		float maxSqrDistance = 0f;
 		Grid result = null;
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i] == null) continue;
-			if (gridList[i].Point.y != line)
-			{
+			Grid candidate = gridList[i];
+			if (candidate == null || candidate.Point.y != line)
 				continue;
-			}
-			if (getHyp)
+
+			PlantBase plant = candidate.CurrPlantBase;
+			if (plant == null || !plant.ZombieCanEat || plant.isHypno != getHyp)
+				continue;
+
+			bool isInDirection = getLeft
+				? candidate.Position.x < worldPos.x
+				: candidate.Position.x >= worldPos.x;
+			if (!isInDirection)
+				continue;
+
+			float sqrDistance = (worldPos - candidate.Position).sqrMagnitude;
+			if (sqrDistance > maxSqrDistance)
 			{
-				if (gridList[i].CurrPlantBase != null && gridList[i].CurrPlantBase.ZombieCanEat && gridList[i].CurrPlantBase.isHypno && (((gridList[i].Position.x < worldPos.x) & getLeft) || (gridList[i].Position.x >= worldPos.x && !getLeft)) && Vector2.Distance(worldPos, gridList[i].Position) > num)
-				{
-					num = Vector2.Distance(worldPos, gridList[i].Position);
-					result = gridList[i];
-				}
-			}
-			else if (gridList[i].CurrPlantBase != null && gridList[i].CurrPlantBase.ZombieCanEat && !gridList[i].CurrPlantBase.isHypno && (((gridList[i].Position.x < worldPos.x) & getLeft) || (gridList[i].Position.x >= worldPos.x && !getLeft)) && Vector2.Distance(worldPos, gridList[i].Position) > num)
-			{
-				num = Vector2.Distance(worldPos, gridList[i].Position);
-				result = gridList[i];
+				maxSqrDistance = sqrDistance;
+				result = candidate;
 			}
 		}
 		return result;
@@ -1189,58 +1188,60 @@ public void CreatePortal(int num, int type)
 
 	public List<PlantBase> GetAroundPlant(Vector3 pos, float dis, bool getHyp)
 	{
-		List<PlantBase> list = new List<PlantBase>();
+		List<PlantBase> result = new List<PlantBase>();
+		if (dis <= 0f)
+			return result;
+
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null)
-		{
-			return list;
-		}
-		if (currMap.GridList == null) return new List<PlantBase>();
+		if (currMap == null || currMap.GridList == null)
+			return result;
+
 		List<Grid> gridList = currMap.GridList;
+		float maxSqrDistance = dis * dis;
+		Vector2 queryPosition = pos;
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i] == null) continue;
-			if (Vector2.Distance(gridList[i].Position, pos) < dis && (bool)gridList[i].CurrPlantBase)
-			{
-				if (getHyp && gridList[i].CurrPlantBase.isHypno)
-				{
-					list.Add(gridList[i].CurrPlantBase);
-				}
-				else if (!getHyp && !gridList[i].CurrPlantBase.isHypno)
-				{
-					list.Add(gridList[i].CurrPlantBase);
-				}
-			}
+			Grid grid = gridList[i];
+			if (grid == null)
+				continue;
+
+			PlantBase plant = grid.CurrPlantBase;
+			if (plant == null || plant.isHypno != getHyp)
+				continue;
+
+			if ((grid.Position - queryPosition).sqrMagnitude < maxSqrDistance)
+				result.Add(plant);
 		}
-		return list;
+		return result;
 	}
 
 	public List<PlantBase> GetLinePlant(Vector3 pos, int CurrLine, float dis, bool getHyp)
 	{
+		List<PlantBase> result = new List<PlantBase>();
+		if (dis <= 0f)
+			return result;
+
 		MapBase currMap = GetCurrMap(pos);
-		List<PlantBase> list = new List<PlantBase>();
-		if (currMap == null)
-		{
-			return list;
-		}
-		if (currMap.GridList == null) return new List<PlantBase>();
+		if (currMap == null || currMap.GridList == null)
+			return result;
+
 		List<Grid> gridList = currMap.GridList;
+		float maxSqrDistance = dis * dis;
+		Vector2 queryPosition = pos;
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i] == null) continue;
-			if (gridList[i].Point.y == CurrLine && Vector2.Distance(gridList[i].Position, pos) < dis && (bool)gridList[i].CurrPlantBase)
-			{
-				if (getHyp && gridList[i].CurrPlantBase.isHypno)
-				{
-					list.Add(gridList[i].CurrPlantBase);
-				}
-				else if (!getHyp && !gridList[i].CurrPlantBase.isHypno)
-				{
-					list.Add(gridList[i].CurrPlantBase);
-				}
-			}
+			Grid grid = gridList[i];
+			if (grid == null || grid.Point.y != CurrLine)
+				continue;
+
+			PlantBase plant = grid.CurrPlantBase;
+			if (plant == null || plant.isHypno != getHyp)
+				continue;
+
+			if ((grid.Position - queryPosition).sqrMagnitude < maxSqrDistance)
+				result.Add(plant);
 		}
-		return list;
+		return result;
 	}
 
 	public Grid GetHaveIceFirstGrid(Vector3 pos)
