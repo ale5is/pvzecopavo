@@ -153,6 +153,42 @@ public static class PerformanceMode
             if (cages[i] != null)
                 cages[i].SetMaximumPerformance(true);
 
+        ArmDropEF[] armDropEffects =
+            Object.FindObjectsByType<ArmDropEF>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+        for (int i = 0; i < armDropEffects.Length; i++)
+            if (armDropEffects[i] != null)
+                armDropEffects[i].SetMaximumPerformance(true);
+
+        EquipDropEF[] equipDropEffects =
+            Object.FindObjectsByType<EquipDropEF>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+        for (int i = 0; i < equipDropEffects.Length; i++)
+            if (equipDropEffects[i] != null)
+                equipDropEffects[i].SetMaximumPerformance(true);
+
+        HeadDropEF[] headDropEffects =
+            Object.FindObjectsByType<HeadDropEF>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+        for (int i = 0; i < headDropEffects.Length; i++)
+            if (headDropEffects[i] != null)
+                headDropEffects[i].SetMaximumPerformance(true);
+
+        ZombieHeadParticle[] zombieHeadEffects =
+            Object.FindObjectsByType<ZombieHeadParticle>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+        for (int i = 0; i < zombieHeadEffects.Length; i++)
+            if (zombieHeadEffects[i] != null)
+                zombieHeadEffects[i].SetMaximumPerformance(true);
+
         ParticleSystem[] systems =
             Object.FindObjectsByType<ParticleSystem>(
                 FindObjectsInactive.Include,
