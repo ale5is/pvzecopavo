@@ -1793,7 +1793,8 @@ public class SkyManager : MonoBehaviour
     }
 
     public void OnlineCollectSun(
-        ClickedSun sun)
+        ClickedSun sun,
+        string requestingPlayerName = null)
     {
         if (sun == null || sunList == null)
             return;
@@ -1806,6 +1807,23 @@ public class SkyManager : MonoBehaviour
             if (target != null &&
                 target.OnlineSunId == sun.OnlineSunId)
             {
+                // The server must not let an opposing team consume a plant
+                // sun. The client-side guard is only presentation; this is
+                // the authoritative check for untrusted collection requests.
+                if (gameManager != null &&
+                    gameManager.isServer &&
+                    lv != null &&
+                    lv.CurrLVType == LVType.PvP &&
+                    (string.IsNullOrWhiteSpace(requestingPlayerName) ||
+                     string.IsNullOrWhiteSpace(target.OwnerPlayer) ||
+                     pvpSelector == null ||
+                     !pvpSelector.IsSameTeam(
+                         target.OwnerPlayer,
+                         requestingPlayerName)))
+                {
+                    return;
+                }
+
                 // A client can replay the same collection packet. Only the
                 // first request may consume a sun; later packets must not
                 // re-run CollectSun(synClient: true) and award resources again.
