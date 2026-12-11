@@ -2223,3 +2223,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Fetched the corresponding 57 plant class declarations; all 57 classes directly inherit `PlantBase`, satisfying `PlantManager.GetNewPlant`'s root `GetComponent<PlantBase>()` requirement.
 - The special alias cases remain explicitly handled by `PlantManager.GetNewPlant`: `ExplodeNut`/`HugeNut` use the WallNut component and `RepeaterReverse` uses the Repeater component. Their prefabs were included in the resolved set and their existing component guards remain in place.
 - This verifies the root subtype contract for the 57 available prefabs, not every serialized subtype field, child component reference, Animator clip/event binding, or runtime behavior.
+
+
+### Hepatica implementation completeness follow-up
+
+- The tree contains `Hepatica.cs` and the `Hepatica_ice` / `Hepatica_bigIce` sprite assets, but no Hepatica prefab, Animator Controller, or animation clips. `GameConf.Hepatica` remains a null reference.
+- The current `Hepatica.Shoot` method only disables its collider and stores the target position. `CreateIcecone` and `WaitCharge` are declared but are not invoked by the class, and there is no animation event override that completes the shot. Thus this is more than an unassigned prefab: the attack sequence is incomplete in source as well.
+- No built-in level/card-pool use was found in the inspected `LV` and `SeedBank` sources, so it is not currently a confirmed built-in progression blocker. It remains unavailable to any custom content that selects the enum value.
+- No replacement prefab or firing logic was fabricated because the intended animation timing, cooldown, projectile behavior, and UI interaction need to be established before implementing it.
