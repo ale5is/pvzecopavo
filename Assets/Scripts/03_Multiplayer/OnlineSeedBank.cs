@@ -101,32 +101,27 @@ public class OnlineSeedBank : MonoBehaviour
     }
 
     public void UpdateCD(
-        int cardID,
+        int localCardId,
         bool isClear)
     {
-        for (int i = 0;
-             i < slotList.Count;
-             i++)
+        // The sender's card ID belongs to its local deck. The host allocates
+        // a different compact slot ID in this OnlineSeedBank, so always resolve
+        // through the same mapping used by CanUsePlantCard/CanUseZombieCard.
+        if (!localCardToOnlineSlot.TryGetValue(
+                localCardId,
+                out UIPlantCard card) ||
+            card == null)
         {
-            UIPlantCard card =
-                slotList[i];
+            return;
+        }
 
-            if (card == null)
-                continue;
-
-            if (card.CardId == cardID)
-            {
-                if (!isClear)
-                {
-                    card.CDEnter();
-                }
-                else
-                {
-                    card.currTimeForCd = 0f;
-                }
-
-                break;
-            }
+        if (!isClear)
+        {
+            card.CDEnter();
+        }
+        else
+        {
+            card.currTimeForCd = 0f;
         }
     }
 
