@@ -2189,3 +2189,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - `Thorn.prefab` is not a safe substitute: its root script GUID does not match `Spike.cs`, and its hierarchy lacks the PlantBase-required `Animation`, `icetrap`, and `WaterMask` objects. `SpikeRock.prefab` is a different plant with a different script and visuals. No replacement was assigned.
 - `Hepatica` is another enum/name-map entry whose `GameConf.Hepatica` reference is null, but no active card-pool or level use was found in the inspected level/seed-bank sources. It remains an apparently unimplemented placeholder, not a confirmed progression blocker.
 - This is a pre-existing asset/reference gap in the working branch. Repair requires recovering or authoring the intended Spike prefab, controller, clips, and sprite hierarchy; no placeholder prefab was fabricated. Static inspection only; no Unity import or runtime test was run.
+
+
+## Auditoría de reinicio de zombis especiales — 2026-12-11
+
+- Se inspeccionaron los campos de estado privado de `DiggerZombie` frente a `ZombieBase.Init` y `InitZombieHpState`.
+- Defecto confirmado: `isDigging` solo se establecía a `true` en la rama de aparición en tierra; la rama de agua llamaba a `SpecialAnimEvent3` sin limpiarlo. Si la instancia regresaba al pool mientras excavaba y luego aparecía sobre agua, conservaba el estado de excavación anterior y ejecutaba `UpdateThis` como si siguiera bajo tierra.
+- Corrección: `InitZombieHpState` limpia `isDigging` antes de elegir la rama de aparición. La rama de tierra vuelve a activarlo explícitamente; la rama de agua lo conserva desactivado.
+- Verificación estática del orden de inicialización y de las dos ramas. No se ejecutaron Unity, compilación ni Play Mode.
