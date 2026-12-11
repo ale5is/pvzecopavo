@@ -67,11 +67,11 @@ public class SetPanel : MonoBehaviour
 
     private bool isFullScreen;
     private bool isMaxPerformance;
-    private int normalQualityLevel;
+    private int normalQualityLevel = -1;
     private bool QuickChatLimit;
 
     public bool IsMaxPerformance => isMaxPerformance;
-    public int NormalQualityLevel => normalQualityLevel;
+    public int NormalQualityLevel => normalQualityLevel >= 0 ? normalQualityLevel : QualitySettings.GetQualityLevel();
     private bool wasBattle;
 
     private static readonly WaitForSeconds QuickChatWait =
