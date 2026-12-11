@@ -23,5 +23,9 @@ namespace SaveClass
 		public bool isRainFog;
 
 		public bool isCardSelector;
+
+		public bool isMaxPerformance;
+
+		public int normalQualityLevel;
 	}
 }
