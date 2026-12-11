@@ -148,8 +148,10 @@ public static class PerformanceMode
             particleAnimator.enabled = false;
         }
 
-        if (system.isPlaying)
-            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        // Clear visible particles without firing OnParticleSystemStopped.
+        // Some particle callbacks return their GameObject to the pool; stopping a
+        // child system could otherwise deactivate a gameplay object that owns it.
+        system.Clear(true);
     }
 
     private static void RestoreScene()
