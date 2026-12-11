@@ -20,6 +20,11 @@ public static class PerformanceMode
     private static readonly Dictionary<Animator, bool> particleAnimatorStates =
         new Dictionary<Animator, bool>();
 
+    private static readonly List<ParticleSystem> particleScratch =
+        new List<ParticleSystem>(8);
+
+    private static bool isApplyingToObject;
+
     public static bool IsMaximumPerformance { get; private set; }
 
     public static void SetMaximumPerformance(bool enabled)
@@ -43,11 +48,30 @@ public static class PerformanceMode
         if (!IsMaximumPerformance || root == null)
             return;
 
-        ParticleSystem[] systems =
-            root.GetComponentsInChildren<ParticleSystem>(true);
-
-        for (int i = 0; i < systems.Length; i++)
-            SuppressParticleSystem(systems[i]);
+        if (isApplyingToObject)
+        {
+            // Defensive fallback for an unexpected nested pool request.
+            ParticleSystem[] nestedSystems =
+                root.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < nestedSystems.Length; i++)
+                SuppressParticleSystem(nestedSystems[i]);
+        }
+        else
+        {
+            isApplyingToObject = true;
+            try
+            {
+                particleScratch.Clear();
+                root.GetComponentsInChildren<ParticleSystem>(true, particleScratch);
+                for (int i = 0; i < particleScratch.Count; i++)
+                    SuppressParticleSystem(particleScratch[i]);
+            }
+            finally
+            {
+                particleScratch.Clear();
+                isApplyingToObject = false;
+            }
+        }
 
         Cloud cloud = root.GetComponent<Cloud>();
         if (cloud != null)
