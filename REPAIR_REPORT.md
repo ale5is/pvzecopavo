@@ -2180,3 +2180,12 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - The `Animation` child in every inspected prefab has an Animator and SortingGroup component. Every prefab contains SpriteRenderer components; the earlier eight-prefab sample also confirmed SpriteRenderers beneath the Animation hierarchy.
 - Special variants retain additional expected children such as digger dirt/mask objects, snorkel/dolphin masks, spotlight, bungee cords, and Zomboni smoke; these were not removed or normalized.
 - This closes the static serialized-reference/hierarchy check for the 51 GameConf zombie prefab fields, but does not prove Unity import success, component script type compatibility, animation clip binding validity, or runtime spawning/pooling behavior. No Unity compile or Play Mode test was run.
+
+
+## Follow-up audit — missing Spike plant prefab reference (2026-12-11)
+
+- `PlantManager.GetPlantByType(PlantType.Spike)` resolves `GameConf.Spike`, whose serialized reference is `{fileID: 1709254077376921, guid: 36a74619e0949224e8ef3dd20181176a, type: 2}`. No `Spike.prefab` or matching `.meta` exists in the current Assets tree, and the expected reference does not match either `Thorn.prefab` or `SpikeRock.prefab` metadata.
+- `PlantType.Spike` is not dead enum data: `LV10007` unlocks it as the level reward and the level's `GeneralCardPool` includes it. `PlantManager.GetNewPlant` safely logs an error and returns null when the prefab is missing, so the card/reward cannot produce the intended plant.
+- `Thorn.prefab` is not a safe substitute: its root script GUID does not match `Spike.cs`, and its hierarchy lacks the PlantBase-required `Animation`, `icetrap`, and `WaterMask` objects. `SpikeRock.prefab` is a different plant with a different script and visuals. No replacement was assigned.
+- `Hepatica` is another enum/name-map entry whose `GameConf.Hepatica` reference is null, but no active card-pool or level use was found in the inspected level/seed-bank sources. It remains an apparently unimplemented placeholder, not a confirmed progression blocker.
+- This is a pre-existing asset/reference gap in the working branch. Repair requires recovering or authoring the intended Spike prefab, controller, clips, and sprite hierarchy; no placeholder prefab was fabricated. Static inspection only; no Unity import or runtime test was run.
