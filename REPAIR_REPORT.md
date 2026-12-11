@@ -2133,3 +2133,13 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Las listas nulas de perfil, progreso, estadísticas y logros se normalizan antes de usarse. Los modelos de mapas/niveles personalizados restauran sus referencias no serializadas al cargarse.
 - Riesgo de compatibilidad pendiente, sin cambio: `LoadLvInfo` reduce las listas de minijuegos y puzles si el número de niveles configurado es menor que el guardado. Eso elimina registros de niveles retirados; conservarlos sin más también podría hacer que el selector muestre niveles que ya no existen. Hace falta decidir la política deseada para progreso de contenido retirado antes de modificarlo.
 - No se encontró en esta pasada otro fallo de lectura/escritura que justifique una modificación segura. Sin pruebas de archivos reales ni ejecución en plataformas.
+
+
+
+## Referencias de enums en el catálogo de niveles — 2026-12-11
+
+- Se compararon todas las referencias `ZombieType`, `PlantType`, `MapType`, `LVType` y `LVSpState` de `LV.cs` con sus enums: no hay nombres de miembros inexistentes.
+- El catálogo usa 77 valores de `ZombieType`; ninguno de los cuatro tipos sin ruta de spawn (`DiscoZombie`, `BackupZombie`, `BloverZombie`, `CornpultZombie`) aparece en ese catálogo. Esto apoya que son entradas heredadas/no conectadas, aunque no descarta referencias externas en modos o herramientas.
+- El catálogo usa 52 valores de `PlantType`; todos los tipos reales tienen mapeo y prefab configurado. `PlantType.Nope` sí aparece como marcador de casilla vacía en `StartPlants`; `PlantManager.GetNewPlant` lo rechaza explícitamente y `LoadLvStartPlant` omite el resultado nulo, por lo que no debe tratarse como un prefab faltante.
+- Los valores de mapa usados por el catálogo tienen rutas configuradas. `MapType.Basement` y `MapType.CustomYard` no aparecen en el catálogo estático: el primero queda como alias legado de BackSwamp y el segundo pertenece al editor de mapas personalizados.
+- Resultado: no se hicieron cambios de enum ni se renumeraron valores serializados.
