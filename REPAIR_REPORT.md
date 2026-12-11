@@ -2353,3 +2353,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Defecto confirmado: `InitZombieHpState` reiniciaba `KingEating`, pero no esos dos contadores. Una instancia reutilizada podía entrar prematuramente en la animación de baile/caminata siguiente.
 - Corrección: ambos contadores se inicializan a cero en cada spawn.
 - Verificación estática del flujo de animación y muerte. Sin Unity, compilación ni Play Mode.
+
+
+## Auditoría de recursos visibles en PvP — 2026-12-11
+
+- Se trazó `ClientUpdateSunNum` hasta `UIPlantCard.CheckState`, que consulta `PlayerManager.GetSunNum` usando el nombre de cada jugador para mostrar el estado de las cartas remotas.
+- Defecto confirmado: el cliente descartaba (`return`) todas las actualizaciones del equipo contrario. Por eso `sunNumTeam`/`moonNumTeam` podían quedar desactualizados y las cartas remotas mostraban disponibilidad incorrecta, aunque el servidor tuviera los valores correctos.
+- Corrección: todos los clientes ahora almacenan los dos pools de equipo y notifican `SunNumUpdateAction` para refrescar las cartas remotas; solo el HUD de recursos visible se actualiza con el pool del equipo local.
+- Verificación estática del flujo de envío, filtrado local y consulta de `GetSunNum`. Sin Unity, compilación ni partida multijugador ejecutada.
