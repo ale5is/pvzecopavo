@@ -48,6 +48,22 @@ public static class PerformanceMode
         if (!IsMaximumPerformance || root == null)
             return;
 
+        Cloud cloud = root.GetComponent<Cloud>();
+        if (cloud != null)
+            cloud.SetMaximumPerformance(true);
+
+        JalapenoFire jalapenoFire = root.GetComponent<JalapenoFire>();
+        if (jalapenoFire != null)
+            jalapenoFire.SetMaximumPerformance(true);
+
+        FirePea firePea = root.GetComponent<FirePea>();
+        if (firePea != null)
+            firePea.SetMaximumPerformance(true);
+
+        MeltPea meltPea = root.GetComponent<MeltPea>();
+        if (meltPea != null)
+            meltPea.SetMaximumPerformance(true);
+
         if (isApplyingToObject)
         {
             // Defensive fallback for an unexpected nested pool request.
@@ -72,35 +88,13 @@ public static class PerformanceMode
                 isApplyingToObject = false;
             }
         }
-
-        Cloud cloud = root.GetComponent<Cloud>();
-        if (cloud != null)
-            cloud.SetMaximumPerformance(true);
-
-        JalapenoFire jalapenoFire = root.GetComponent<JalapenoFire>();
-        if (jalapenoFire != null)
-            jalapenoFire.SetMaximumPerformance(true);
-
-        FirePea firePea = root.GetComponent<FirePea>();
-        if (firePea != null)
-            firePea.SetMaximumPerformance(true);
-
-        MeltPea meltPea = root.GetComponent<MeltPea>();
-        if (meltPea != null)
-            meltPea.SetMaximumPerformance(true);
     }
 
     private static void ApplyToScene()
     {
-        ParticleSystem[] systems =
-            Object.FindObjectsByType<ParticleSystem>(
-                FindObjectsInactive.Include,
-                FindObjectsSortMode.None
-            );
-
-        for (int i = 0; i < systems.Length; i++)
-            SuppressParticleSystem(systems[i]);
-
+        // Capture and disable the explicitly cosmetic animators first. If a
+        // particle system shares their GameObject, the generic particle pass
+        // must not overwrite their original enabled state.
         Cloud[] clouds =
             Object.FindObjectsByType<Cloud>(
                 FindObjectsInactive.Include,
@@ -140,6 +134,15 @@ public static class PerformanceMode
         for (int i = 0; i < meltPeas.Length; i++)
             if (meltPeas[i] != null)
                 meltPeas[i].SetMaximumPerformance(true);
+
+        ParticleSystem[] systems =
+            Object.FindObjectsByType<ParticleSystem>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+
+        for (int i = 0; i < systems.Length; i++)
+            SuppressParticleSystem(systems[i]);
     }
 
     private static void SuppressParticleSystem(ParticleSystem system)
