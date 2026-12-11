@@ -50,4 +50,18 @@ public class ZombieHeadParticle : MonoBehaviour
 		}
 		PoolManager.Instance.PushObj(GameManager.Instance.GameConf.ZombieHeadParticle, base.gameObject);
 	}
+
+	public void SetMaximumPerformance(bool enabled)
+	{
+		if (!enabled || !base.gameObject.activeInHierarchy ||
+			PoolManager.Instance == null || GameManager.Instance == null ||
+			GameManager.Instance.GameConf == null)
+			return;
+
+		StopAllCoroutines();
+		PoolManager.Instance.PushObj(
+			GameManager.Instance.GameConf.ZombieHeadParticle,
+			base.gameObject
+		);
+	}
 }
