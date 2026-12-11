@@ -1492,7 +1492,9 @@ public class GameManager : MonoBehaviour
                     json.IndexOf("\"isDisFrame\"", System.StringComparison.Ordinal) >= 0 ||
                     json.IndexOf("\"isVsync\"", System.StringComparison.Ordinal) >= 0 ||
                     json.IndexOf("\"isRainFog\"", System.StringComparison.Ordinal) >= 0 ||
-                    json.IndexOf("\"isCardSelector\"", System.StringComparison.Ordinal) >= 0;
+                    json.IndexOf("\"isCardSelector\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isMaxPerformance\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"normalQualityLevel\"", System.StringComparison.Ordinal) >= 0;
 
                 // Empty JSON objects are parseable but cannot represent saved
                 // settings. Keep trying the backup instead of accepting defaults.
@@ -1519,6 +1521,24 @@ public class GameManager : MonoBehaviour
                         ? 1f
                         : Mathf.Clamp01(setting.soundVolume);
                 setting.FrameType = Mathf.Clamp(setting.FrameType, 0, 5);
+
+                // Older settings files predate the optional performance preset.
+                // Preserve the platform's current quality as their normal profile.
+                if (json.IndexOf("\"isMaxPerformance\"", System.StringComparison.Ordinal) < 0)
+                    setting.isMaxPerformance = false;
+
+                if (json.IndexOf("\"normalQualityLevel\"", System.StringComparison.Ordinal) < 0)
+                    setting.normalQualityLevel = QualitySettings.GetQualityLevel();
+
+                int qualityLevelCount = QualitySettings.names != null
+                    ? QualitySettings.names.Length
+                    : 0;
+                if (qualityLevelCount > 0)
+                    setting.normalQualityLevel = Mathf.Clamp(
+                        setting.normalQualityLevel,
+                        0,
+                        qualityLevelCount - 1
+                    );
 
                 currentSetting = setting;
 
@@ -1592,6 +1612,8 @@ public class GameManager : MonoBehaviour
             setting.FrameType = setPanel.FrameType;
             setting.isVsync = setPanel.isVsync;
             setting.isDisFrame = setPanel.isDisFrame;
+            setting.isMaxPerformance = setPanel.IsMaxPerformance;
+            setting.normalQualityLevel = setPanel.NormalQualityLevel;
         }
         else if (currentSetting == null)
         {
