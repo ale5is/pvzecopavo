@@ -2094,3 +2094,13 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Corrección aplicada en `PlantBase.InitForAll`: restablecer ambos flags, el temporizador de mareo y las referencias a corrutinas; desactivar el overlay de mantequilla y el objeto visual de mareo. El reset ocurre en el punto común utilizado al reutilizar una planta, antes de inicializar la nueva colocación.
 - Verificación estática posterior: se volvió a leer el archivo de la rama y se confirmó la presencia de los cuatro grupos de reset (flags/temporizador, referencias de corrutina, overlay de mantequilla y visual de mareo).
 - No se ejecutaron compilación ni pruebas de Unity; el arreglo requiere validación posterior de reutilización en juego, especialmente matar una planta mientras está buttered/dizzy y volver a generar la misma instancia.
+
+
+
+## Cruce completo del enum PlantType — 2026-12-11
+
+- Se compararon los 63 miembros de `PlantType` con el switch completo de `PlantManager.GetPlantByType`: 62 miembros tienen una entrada, sin tipos reales omitidos; `Nope` es el sentinel sin prefab.
+- Se cotejaron los campos de esas entradas con `GameConf.asset`: solo `Hepatica` está vacío. Ese tipo se excluye explícitamente de `AllType` y no forma parte de la selección aleatoria; `MoonTombStone` también se excluye por estar declarado como planta-zombi. Los 60 tipos restantes del conjunto aleatorio tienen campo de prefab asignado.
+- Se revisó `PlantManager.GetNewPlant`: además de exigir `PlantBase`, valida los componentes concretos de las variantes `WallNut/ExplodeNut/HugeNut` y `Repeater/RepeaterReverse`, configura el subtipo y limpia `PlacePlayer` antes de entregar la instancia.
+- Se revisaron los 68 scripts del directorio de plantas para comprobar si alguno de sus overrides de `OnInitForAll` compensaba el reset incompleto de mantequilla/mareo. Ninguno restablecía de forma común esos flags; por eso la corrección quedó en `PlantBase.InitForAll`, que es el punto común de reutilización.
+- Sin cambios adicionales en los mapeos de plantas. Inspección estática solamente.
