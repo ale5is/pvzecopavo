@@ -37,6 +37,8 @@ public class SetPanel : MonoBehaviour
     [Header("Indicadores")]
     public Image RainFogBt;
     public Image VsyncBt;
+    private Image MaximumPerformanceBt;
+    private Text MaximumPerformanceText;
     public Image SunUpBt;
     public Image NormalSunBt;
     public Image CdDownBt;
@@ -64,11 +66,22 @@ public class SetPanel : MonoBehaviour
     public bool OpenQuickChat;
 
     private bool isFullScreen;
+    private bool isMaxPerformance;
+    private int normalQualityLevel;
     private bool QuickChatLimit;
+
+    public bool IsMaxPerformance => isMaxPerformance;
+    public int NormalQualityLevel => normalQualityLevel;
     private bool wasBattle;
 
     private static readonly WaitForSeconds QuickChatWait =
         new WaitForSeconds(1f);
+
+    private void Awake()
+    {
+        normalQualityLevel = QualitySettings.GetQualityLevel();
+        CreateMaximumPerformanceControl();
+    }
 
     private void Start()
     {
@@ -78,6 +91,123 @@ public class SetPanel : MonoBehaviour
         {
             GrapNoAndroid.SetActive(false);
         }
+
+        RefreshMaximumPerformanceUI();
+    }
+
+    private void CreateMaximumPerformanceControl()
+    {
+        if (MOGraphicsPage == null || RainFogBt == null)
+            return;
+
+        RectTransform templateRect = RainFogBt.GetComponent<RectTransform>();
+        if (templateRect == null)
+            return;
+
+        GameObject buttonObject = new GameObject(
+            "MaximumPerformanceToggle",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(Image),
+            typeof(Button)
+        );
+
+        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
+        buttonRect.SetParent(MOGraphicsPage.transform, false);
+        buttonRect.anchorMin = templateRect.anchorMin;
+        buttonRect.anchorMax = templateRect.anchorMax;
+        buttonRect.pivot = templateRect.pivot;
+        buttonRect.sizeDelta = templateRect.sizeDelta;
+        buttonRect.localScale = templateRect.localScale;
+        buttonRect.anchoredPosition = templateRect.anchoredPosition +
+            new Vector2(
+                0f,
+                Application.platform == RuntimePlatform.Android ? -52f : -145f
+            );
+
+        Image image = buttonObject.GetComponent<Image>();
+        image.sprite = RainFogBt.sprite;
+        image.color = RainFogBt.color;
+        image.type = RainFogBt.type;
+        image.preserveAspect = RainFogBt.preserveAspect;
+        image.raycastTarget = true;
+
+        Button button = buttonObject.GetComponent<Button>();
+        Button templateButton = RainFogBt.GetComponent<Button>();
+        if (templateButton != null)
+        {
+            button.transition = templateButton.transition;
+            button.colors = templateButton.colors;
+            button.spriteState = templateButton.spriteState;
+            button.animationTriggers = templateButton.animationTriggers;
+            button.navigation = templateButton.navigation;
+        }
+        button.targetGraphic = image;
+        button.onClick.AddListener(ToggleMaximumPerformance);
+        MaximumPerformanceBt = image;
+
+        Text templateText = RainFogBt.GetComponentInChildren<Text>(true);
+        if (templateText != null)
+        {
+            GameObject labelObject = Instantiate(
+                templateText.gameObject,
+                buttonObject.transform,
+                false
+            );
+            labelObject.name = "MaximumPerformanceLabel";
+            MaximumPerformanceText = labelObject.GetComponent<Text>();
+            if (MaximumPerformanceText != null)
+            {
+                MaximumPerformanceText.text = "Máximo rendimiento";
+                MaximumPerformanceText.raycastTarget = false;
+            }
+        }
+
+        buttonObject.transform.SetAsLastSibling();
+    }
+
+    private void RefreshMaximumPerformanceUI()
+    {
+        SetCheck(MaximumPerformanceBt, isMaxPerformance);
+        if (MaximumPerformanceText != null)
+            MaximumPerformanceText.text = "Máximo rendimiento";
+    }
+
+    private void ToggleMaximumPerformance()
+    {
+        if (!isMaxPerformance)
+        {
+            normalQualityLevel = QualitySettings.GetQualityLevel();
+            isMaxPerformance = true;
+            QualitySettings.SetQualityLevel(0, true);
+        }
+        else
+        {
+            isMaxPerformance = false;
+            int qualityCount = QualitySettings.names != null
+                ? QualitySettings.names.Length
+                : 0;
+            if (qualityCount > 0)
+            {
+                normalQualityLevel = Mathf.Clamp(
+                    normalQualityLevel,
+                    0,
+                    qualityCount - 1
+                );
+                QualitySettings.SetQualityLevel(normalQualityLevel, true);
+            }
+        }
+
+        // Quality changes never alter Screen resolution, render scale or the
+        // user's frame-rate/VSync choices.
+        QualitySettings.vSyncCount = isVsync ? 1 : 0;
+        Application.targetFrameRate = SetFrameType(FrameType);
+        PerformanceMode.SetMaximumPerformance(isMaxPerformance);
+        RefreshMaximumPerformanceUI();
+        PlayButtonSound();
+
+        if (GameManager.Instance != null)
+            GameManager.Instance.SaveSetting();
     }
 
     private void PlayButtonSound()
@@ -277,6 +407,29 @@ public class SetPanel : MonoBehaviour
         isVsync = save.isVsync;
         FrameType = save.FrameType;
         isDisFrame = save.isDisFrame;
+        isMaxPerformance = save.isMaxPerformance;
+
+        int qualityCount = QualitySettings.names != null
+            ? QualitySettings.names.Length
+            : 0;
+        if (qualityCount > 0)
+        {
+            normalQualityLevel = Mathf.Clamp(
+                save.normalQualityLevel,
+                0,
+                qualityCount - 1
+            );
+            QualitySettings.SetQualityLevel(
+                isMaxPerformance ? 0 : normalQualityLevel,
+                true
+            );
+        }
+        else
+        {
+            normalQualityLevel = QualitySettings.GetQualityLevel();
+        }
+
+        PerformanceMode.SetMaximumPerformance(isMaxPerformance);
 
         if (SkyManager.Instance != null)
             SkyManager.Instance.isRainFog = save.isRainFog;
@@ -285,6 +438,7 @@ public class SetPanel : MonoBehaviour
 
         SetCheck(FullScreen, isFullScreen);
         SetCheck(VsyncBt, isVsync);
+        RefreshMaximumPerformanceUI();
         SetCheck(RainFogBt, SkyManager.Instance != null && SkyManager.Instance.isRainFog);
         SetCheck(FrameDisplayBt, isDisFrame);
         SetCheck(CardSlectorBt, SeedBank.Instance != null && SeedBank.Instance.CardSelector);
