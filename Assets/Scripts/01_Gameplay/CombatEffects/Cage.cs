@@ -26,9 +26,12 @@ public class Cage : Obstacle
 
 	private Grid CurrGrid;
 
+	private bool isSplit;
+
 	public void PlaceInit(Grid grid)
 	{
 		Hp = MaxHp;
+		isSplit = false;
 		CurrGrid = grid;
 		state1 = (int)MaxHp / 3 * 2;
 		state2 = (int)MaxHp / 3;
@@ -117,10 +120,13 @@ public class Cage : Obstacle
 
 	public void SplitAnim()
 	{
+		if (isSplit)
+			return;
+
+		isSplit = true;
 		if (CurrGrid != null && CurrGrid.Cage == this)
-		{
 			CurrGrid.Cage = null;
-		}
+
 		DestroyThis();
 	}
 
