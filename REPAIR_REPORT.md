@@ -2205,3 +2205,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Inspected all 57 resolved plant prefabs. Each root contains a `PlantBase` component and direct children `Animation`, `icetrap`, and `Shadow`; each `Animation` child has an Animator and SortingGroup, and the prefab contains SpriteRenderer components. Optional/extra children such as `ZZZ`, light objects, and plant-specific particles were preserved.
 - Two exceptions remain documented separately: `Spike` has an unresolved non-zero GUID and is used by the LV10007 reward/card pool; `Hepatica` has a null GameConf reference but no active use was found in the inspected level/card sources.
 - These checks validate serialized references and required hierarchy presence, not exact subtype component compatibility, Animator clip bindings, imported Unity assets, or runtime plant placement/attacks. No Unity compilation or Play Mode test was run.
+
+
+## Auditoría del ciclo de vida de Bungee Zombie — 2026-12-11
+
+- Se siguió el ciclo `ZombieManager -> BungiZombie.DropInit -> MoveDown/MoveUp -> ZombieOnDead` y se contrastó con el retorno del padre al pool.
+- Defecto confirmado: si el Bungee moría antes de completar `MoveUp`, no se liberaba `SpawnGrid.isZombieSigned`; el mapa podía seguir excluyendo esa casilla de nuevas selecciones de Bungee. Además, el zombi padre podía desactivarse mientras llevaba una planta/zombi hijo y un `Cage`, dejando esos objetos unidos a una instancia del pool y pudiendo interrumpir la corrutina de retirada de la planta.
+- Corrección: `ZombieOnDead` ahora libera la reserva de la cuadrícula, finaliza la retirada inmediata de la planta y del zombi transportado mediante los mismos métodos de limpieza que usa `MoveUp`, destruye la jaula aún no colocada y limpia las referencias/acción pendientes.
+- Verificación estática: se comprobó que `MoveUp` ya ejecuta esas mismas retiradas en el camino normal y que `ZombieOnDead` se ejecuta antes de desactivar/devolver el Bungee al pool. Sin Unity, compilación ni Play Mode.
