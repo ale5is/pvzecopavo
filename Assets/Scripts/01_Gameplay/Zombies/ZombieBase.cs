@@ -2729,6 +2729,9 @@ public abstract class ZombieBase : MonoBehaviour
 
 	protected void DropEquip(SpriteRenderer renderer)
 	{
+		if (PerformanceMode.IsMaximumPerformance)
+			return;
+
 		GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.EquipDropEF : null;
 		EquipDropEF effect = GetPooledEffect<EquipDropEF>(prefab, "equipment drop");
 		if (effect != null)
@@ -2752,10 +2755,13 @@ public abstract class ZombieBase : MonoBehaviour
 			{
 				LowArmRenderer.material.SetInt("_OpenDisplay", 0);
 			}
-			GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.ArmDropEF : null;
-			ArmDropEF effect = GetPooledEffect<ArmDropEF>(prefab, "arm drop");
-			if (effect != null)
-				effect.CreateInit(Sorting.sortingOrder, CurrGrid, MidArmRenderer, LowArmRenderer, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
+			if (!PerformanceMode.IsMaximumPerformance)
+			{
+				GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.ArmDropEF : null;
+				ArmDropEF effect = GetPooledEffect<ArmDropEF>(prefab, "arm drop");
+				if (effect != null)
+					effect.CreateInit(Sorting.sortingOrder, CurrGrid, MidArmRenderer, LowArmRenderer, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
+			}
 		}
 	}
 
@@ -2765,10 +2771,13 @@ public abstract class ZombieBase : MonoBehaviour
 		{
 			if (NeedDropHead)
 			{
-				GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.HeadDropEF : null;
-				HeadDropEF effect = GetPooledEffect<HeadDropEF>(prefab, "head drop");
-				if (effect != null)
-					effect.CreateInit(Sorting.sortingOrder, CurrGrid, HeadRenderer, headSprites, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
+				if (!PerformanceMode.IsMaximumPerformance)
+				{
+					GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.HeadDropEF : null;
+					HeadDropEF effect = GetPooledEffect<HeadDropEF>(prefab, "head drop");
+					if (effect != null)
+						effect.CreateInit(Sorting.sortingOrder, CurrGrid, HeadRenderer, headSprites, new Vector3(animator.transform.localScale.x * BaseTransform.localScale.x * base.transform.localScale.x, animator.transform.localScale.y * BaseTransform.localScale.y * base.transform.localScale.y), IsFacingLeft);
+				}
 				if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
 					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropHead, base.transform.position);
 			}
