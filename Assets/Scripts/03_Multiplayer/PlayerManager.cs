@@ -189,6 +189,7 @@ public class PlayerManager : MonoBehaviour
                     SeedBank.Instance.UpdateMoonNum("无限");
                 }
                 sunInfinite = true;
+                SunNumUpdateAction?.Invoke();
             }
             else
             {
