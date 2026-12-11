@@ -2323,3 +2323,5 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Scanned all 64 scripts under `Assets/Scripts/01_Gameplay/Zombies` for per-life flags and confirmed that variant restrictions are applied in `InitZombieHpState`/variant initialization where appropriate. Dynamic flags such as `RoadrollerZombie.canDizzy` can change during combat, so their defaults must be restored on reuse.
 - Extended the base reset to restore `canDizzy`, `needInWater`, and `needChangeLine` alongside `canFrozen`, `canIce`, and `canButter` before the concrete variant's `InitZombieHpState` applies its own restrictions. `onlyBoomHurt`, `BanAllInmobilize`, `dontCgStCanInwater`, `anCanMove`, and hypno flags are also reset in the base initialization path.
 - This is a static cross-reference audit; no pooling stress test or Unity runtime verification was run.
+
+- Cobertura ampliada del mismo reinicio: la revisión de `RoadrollerZombie.HpReduceEvent` encontró que también desactiva `canDizzy` al recibir daño y no lo reactivaba en su inicializador. `ZombieBase.Init` ahora restaura también `canDizzy = true` antes de las restricciones específicas de cada variante.
