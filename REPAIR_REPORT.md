@@ -1999,3 +1999,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - `FlagBucketSwampZombie` aparece 12 veces en los datos de niveles de `LV.cs`; antes su spawn fallaba porque el tipo no tenía ruta de creación. Ahora las tres rutas (prefab, componente e inicialización de variante) están presentes.
 - No se añadieron asignaciones especulativas para `BloverZombie`/`CornpultZombie`: sus campos correspondientes están nulos en `GameConf.asset` y `CornpultZombie` es un MonoBehaviour vacío, no un `ZombieBase`. `DiscoZombie`/`BackupZombie` tampoco tienen campos de prefab/clases específicas en el proyecto; quedan como tipos incompletos para revisión.
 - Verificación estática: las nueve comprobaciones de mapping/initialization, el enum `SwampZombieType` y las 12 referencias de nivel pasaron. Pendiente probar los spawns reales en Play Mode.
+
+
+## Follow-up audit — Jackson/Dancer transform preservation (2026-12-11)
+
+- Found the same two-component `Vector3` transform regression previously corrected in `PlantBase`: `JacksonZombie` and `DancerZombie` flipped animator child scale and local position while implicitly resetting their Z components to zero.
+- Updated both turn directions to preserve the existing `localScale.z` and `localPosition.z` values. This keeps the horizontal flip behavior while avoiding accidental depth collapse or transform-offset loss.
+- Confirmed both prefabs are assigned in `GameConf.asset` and both scripts are the components used by those special zombie types.
+- Static source re-fetch and exact replacement checks only. No Unity import, compilation, Play Mode, network session, or build was run.
