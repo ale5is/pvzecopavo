@@ -1000,6 +1000,9 @@ public abstract class ZombieBase : MonoBehaviour
 		returnFirstClick = false;
 		SpawnPos = pos;
 		base.transform.position = pos;
+		AttackGrid = null;
+		hypnoAttackTarget = null;
+		InMoreLines.Clear();
 		CurrMap = MapManager.Instance.GetNearestMap(base.transform.position);
 		IsFacingLeft = true;
 		// A pooled zombie can be respawned on the exact same Grid object as
@@ -1007,8 +1010,6 @@ public abstract class ZombieBase : MonoBehaviour
 		// lastGrid and MoveTarget instead of keeping the old movement target.
 		currGrid = null;
 		CurrGrid = MapManager.Instance.GetGridByWorldPos(CurrMap, pos, lineNum);
-		AttackGrid = null;
-		InMoreLines.Clear();
 		onlyBoomHurt = false;
 		anCanMove = true;
 		dontChangeState = false;
