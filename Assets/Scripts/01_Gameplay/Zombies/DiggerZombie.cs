@@ -45,6 +45,9 @@ public class DiggerZombie : ZombieBase
 	public override void InitZombieHpState()
 	{
 		canIce = false;
+		// A pooled digger can die underground. Do not carry that state into a
+		// new spawn on water, where the land-only branch never sets it false.
+		isDigging = false;
 		ownerAnToSpeed = 1.2f;
 		ownerSpeed = 1.2f;
 		mask.enabled = false;
