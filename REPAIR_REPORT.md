@@ -2114,3 +2114,22 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Corrección: ambos puntos de entrada ahora exigen que, cuando haya grupos de zombis, `ZTypesSplit.Count` sea igual a `LoadMapTypes.Count`. Se conserva explícitamente el caso válido de cero grupos para los modos especiales sin oleadas regulares. `LV.ClientLoadLv` también rechaza una lista de mapas nula o vacía.
 - Verificación estática posterior: ambos archivos se volvieron a leer desde la rama y se confirmó que contienen la validación y la excepción de cero grupos. El catálogo se volvió a analizar: 119/119 asignaciones con oleadas coinciden; 11/11 casos sin oleadas son mapas individuales.
 - No se ejecutaron compilación, pruebas de red ni Play Mode.
+
+
+
+## Cruce de MapType y revisión estática del almacenamiento — 2026-12-11
+
+### Mapas
+
+- `MapManager.GetMapPrefab` contiene rutas para los ocho valores de `MapType` distintos del sentinel `Nope`; los siete campos de prefab distintos usados por esas rutas están asignados en `GameConf.asset`.
+- `MapType.Basement` es un alias explícito de `GameConf.BackSwamp` y se muestra como “沼泽地下”; no tiene un campo/prefab propio y no aparece en el catálogo actual de niveles `LV.cs`. Se documenta como compatibilidad/alias legado, no se sustituye por un prefab inventado.
+- Los seis tipos de mapa usados directamente por `LV.cs` tienen una ruta configurada. `CustomYard` se resuelve por la ruta del editor de mapas personalizados.
+- `MapManager.CreateMap` destruye un objeto si falta `MapBase` o si falla `BaseInitMap`; `LVManager` comprueba después cantidad de mapas y grids antes de dar por iniciado el nivel.
+
+### Guardado y recuperación
+
+- Se revisaron los modelos serializables de perfil, progreso de niveles, estadísticas, logros, mapas personalizados, niveles personalizados y ajustes.
+- El guardado escribe primero un archivo temporal y usa reemplazo/respaldo; los lectores prueban el archivo canónico, respaldo y formatos legados. Las rutas de perfiles y contenido personalizado se limitan a carpetas administradas y a hijos directos de esas carpetas.
+- Las listas nulas de perfil, progreso, estadísticas y logros se normalizan antes de usarse. Los modelos de mapas/niveles personalizados restauran sus referencias no serializadas al cargarse.
+- Riesgo de compatibilidad pendiente, sin cambio: `LoadLvInfo` reduce las listas de minijuegos y puzles si el número de niveles configurado es menor que el guardado. Eso elimina registros de niveles retirados; conservarlos sin más también podría hacer que el selector muestre niveles que ya no existen. Hace falta decidir la política deseada para progreso de contenido retirado antes de modificarlo.
+- No se encontró en esta pasada otro fallo de lectura/escritura que justifique una modificación segura. Sin pruebas de archivos reales ni ejecución en plataformas.
