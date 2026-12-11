@@ -222,7 +222,7 @@ public class ZombieManager : MonoBehaviour
 		for (int i = 0; i < list.Count; i++)
 		{
 			if (list[i] != null && MapManager.Instance != null &&
-			    MapManager.Instance.GetCurrMap(list[i].transform.position) == map)
+			    list[i].GetCurrentMap() == map)
 			{
 				num++;
 				list[i].Hurt(1000000, Vector2.zero, isHard: false, HitSound: false);
@@ -1773,7 +1773,7 @@ case ZombieType.StoolZombie:
 		{
  			if (list[i] == null) continue;
 			Vector3 zombieWorldPosition = list[i].transform.position;
-			MapBase currMap2 = MapManager.Instance.GetCurrMap(zombieWorldPosition);
+			MapBase currMap2 = list[i].GetCurrentMap();
 			if (currMap != currMap2)
 			{
 				continue;
@@ -1806,7 +1806,7 @@ case ZombieType.StoolZombie:
 		{
  			if (list[i] == null) continue;
 			Vector3 zombieWorldPosition = list[i].transform.position;
-			MapBase currMap2 = MapManager.Instance.GetCurrMap(zombieWorldPosition);
+			MapBase currMap2 = list[i].GetCurrentMap();
 			if (currMap != currMap2 || (needCapsule && !list[i].collider2d.enabled))
 			{
 				continue;
@@ -1842,7 +1842,7 @@ case ZombieType.StoolZombie:
 		{
  			if (list[i] == null) continue;
 			Vector3 zombieWorldPosition = list[i].transform.position;
-			MapBase currMap2 = MapManager.Instance.GetCurrMap(zombieWorldPosition);
+			MapBase currMap2 = list[i].GetCurrentMap();
 			if (currMap != currMap2 || (!list[i].CanNoCollGet && !list[i].collider2d.enabled))
 			{
 				continue;
@@ -1881,7 +1881,7 @@ case ZombieType.StoolZombie:
 				continue;
 
 			Vector3 zombieWorldPosition = zombie.transform.position;
-			MapBase currMap2 = MapManager.Instance.GetCurrMap(zombieWorldPosition);
+			MapBase currMap2 = list[i].GetCurrentMap();
 			if (currMap == currMap2 &&
 				(!needCapsule || zombie.collider2d.enabled) &&
 				zombie.ContainLine(lineNum) &&
@@ -1907,7 +1907,7 @@ case ZombieType.StoolZombie:
 		for (int i = 0; i < list.Count; i++)
 		{
  			if (list[i] == null) continue;
-			MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
+			MapBase currMap2 = list[i].GetCurrentMap();
 			if (currMap != currMap2 || (needCapsule && !list[i].collider2d.enabled))
 			{
 				continue;
@@ -1940,7 +1940,7 @@ case ZombieType.StoolZombie:
 			if (zombies[i] == null) continue;
 			if (!needCapsule || zombies[i].collider2d.enabled)
 			{
-				MapBase currMap2 = MapManager.Instance.GetCurrMap(zombies[i].transform.position);
+				MapBase currMap2 = zombies[i].GetCurrentMap();
 				if (currMap == currMap2 && zombies[i].ContainLine(lineNum) && Mathf.Abs(targetPos.x - zombies[i].transform.position.x) < dis)
 				{
 					list.Add(zombies[i]);
@@ -1952,7 +1952,7 @@ case ZombieType.StoolZombie:
 			if (hypnoZombies[j] == null) continue;
 			if (!needCapsule || hypnoZombies[j].collider2d.enabled)
 			{
-				MapBase currMap3 = MapManager.Instance.GetCurrMap(hypnoZombies[j].transform.position);
+				MapBase currMap3 = hypnoZombies[j].GetCurrentMap();
 				if (currMap == currMap3 && hypnoZombies[j].ContainLine(lineNum) && Mathf.Abs(targetPos.x - hypnoZombies[j].transform.position.x) < dis)
 				{
 					list.Add(hypnoZombies[j]);
@@ -1972,7 +1972,7 @@ case ZombieType.StoolZombie:
  			if (list[i] == null) continue;
 			if (!needCapsule || list[i].collider2d.enabled)
 			{
-				MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
+				MapBase currMap2 = list[i].GetCurrentMap();
 				if (currMap == currMap2 && list[i].ContainLine(lineNum) && Mathf.Abs(targetPos.x - list[i].transform.position.x) < dis)
 				{
 					list2.Add(list[i]);
@@ -1996,7 +1996,7 @@ case ZombieType.StoolZombie:
 			if (!needCapsule || list[i].collider2d.enabled)
 			{
 				Vector3 zombieWorldPosition = list[i].transform.position;
-				MapBase currMap2 = MapManager.Instance.GetCurrMap(zombieWorldPosition);
+				MapBase currMap2 = list[i].GetCurrentMap();
 				float sqrDistance = ((Vector2)targetPos - (Vector2)zombieWorldPosition).sqrMagnitude;
 				if (currMap == currMap2 && sqrDistance < maxSqrDistance)
 				{
@@ -2027,7 +2027,7 @@ case ZombieType.StoolZombie:
 		for (int i = 0; i < list.Count; i++)
 		{
  			if (list[i] == null) continue;
-			if ((!needCapsule || list[i].collider2d.enabled) && MapManager.Instance.GetCurrMap(list[i].transform.position) == currMap && list[i].Hp > 0)
+			if ((!needCapsule || list[i].collider2d.enabled) && list[i].GetCurrentMap() == currMap && list[i].Hp > 0)
 			{
 				list2.Add(list[i]);
 			}
