@@ -2215,3 +2215,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Verificación estática: se comprobó que `MoveUp` ya ejecuta esas mismas retiradas en el camino normal y que `ZombieOnDead` se ejecuta antes de desactivar/devolver el Bungee al pool. Sin Unity, compilación ni Play Mode.
 
 - Se evitó además una doble retirada en el camino normal: `MoveUp` ahora vacía las referencias de la planta/zombi transportados antes de ejecutar su retirada, por lo que `ZombieOnDead` no repite la operación al terminar el propio Bungee.
+
+
+### Plant prefab subtype compatibility follow-up
+
+- For all 57 resolved plant prefabs, compared the root MonoBehaviour `m_Script` GUID with the expected plant-class `.cs.meta` GUID. All 57 match.
+- Fetched the corresponding 57 plant class declarations; all 57 classes directly inherit `PlantBase`, satisfying `PlantManager.GetNewPlant`'s root `GetComponent<PlantBase>()` requirement.
+- The special alias cases remain explicitly handled by `PlantManager.GetNewPlant`: `ExplodeNut`/`HugeNut` use the WallNut component and `RepeaterReverse` uses the Repeater component. Their prefabs were included in the resolved set and their existing component guards remain in place.
+- This verifies the root subtype contract for the 57 available prefabs, not every serialized subtype field, child component reference, Animator clip/event binding, or runtime behavior.
