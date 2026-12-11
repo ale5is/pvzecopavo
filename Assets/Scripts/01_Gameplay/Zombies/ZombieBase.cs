@@ -1026,7 +1026,6 @@ public abstract class ZombieBase : MonoBehaviour
 		canIce = true;
 		canButter = true;
 		canDizzy = true;
-		canDizzy = true;
 		needInWater = true;
 		needChangeLine = true;
 		if (butter != null)
