@@ -119,4 +119,16 @@ public class HeadDropEF : MonoBehaviour
 			}
 		}
 	}
+
+	public void SetMaximumPerformance(bool enabled)
+	{
+		if (!enabled || !base.gameObject.activeInHierarchy ||
+			PoolManager.Instance == null || GameManager.Instance == null ||
+			GameManager.Instance.GameConf == null)
+			return;
+
+		GameObject prefab = GameManager.Instance.GameConf.HeadDropEF;
+		if (prefab != null)
+			PoolManager.Instance.PushObj(prefab, base.gameObject);
+	}
 }
