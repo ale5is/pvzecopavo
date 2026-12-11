@@ -605,7 +605,7 @@ public abstract class ZombieBase : MonoBehaviour
 					num = -2;
 				}
 				AttackDir = new Vector2(0f - AttackDir.x, AttackDir.y);
-				base.transform.localScale = new Vector3(0f - base.transform.localScale.x, base.transform.localScale.y);
+				base.transform.localScale = new Vector3(0f - base.transform.localScale.x, base.transform.localScale.y, base.transform.localScale.z);
 				if (State != ZombieState.Dead)
 				{
 					State = ZombieState.Walk;
