@@ -1001,8 +1001,14 @@ public abstract class ZombieBase : MonoBehaviour
 		SpawnPos = pos;
 		base.transform.position = pos;
 		CurrMap = MapManager.Instance.GetNearestMap(base.transform.position);
-		CurrGrid = MapManager.Instance.GetGridByWorldPos(CurrMap, pos, lineNum);
 		IsFacingLeft = true;
+		// A pooled zombie can be respawned on the exact same Grid object as
+		// its previous life. Force the CurrGrid setter to rebuild NextGrid,
+		// lastGrid and MoveTarget instead of keeping the old movement target.
+		currGrid = null;
+		CurrGrid = MapManager.Instance.GetGridByWorldPos(CurrMap, pos, lineNum);
+		AttackGrid = null;
+		InMoreLines.Clear();
 		onlyBoomHurt = false;
 		anCanMove = true;
 		dontChangeState = false;
@@ -2383,8 +2389,13 @@ public abstract class ZombieBase : MonoBehaviour
 			if (butterCoroutine != null)
 			{
 				StopCoroutine(butterCoroutine);
+				butterCoroutine = null;
 			}
-			butterCoroutine = StartCoroutine(DoFuncWait(UnButter, 4f));
+			butterCoroutine = StartCoroutine(DoFuncWait(() =>
+			{
+				butterCoroutine = null;
+				UnButter();
+			}, 4f));
 			if (butter != null)
 			{
 				butter.enabled = true;
@@ -2404,6 +2415,11 @@ public abstract class ZombieBase : MonoBehaviour
 
 	private void UnButter()
 	{
+		if (butterCoroutine != null)
+		{
+			StopCoroutine(butterCoroutine);
+			butterCoroutine = null;
+		}
 		isButter = false;
 		ResetAnimationSpeed();
 		if (butter != null)
