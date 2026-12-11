@@ -2288,3 +2288,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - `CharredZombie1` has a legacy SWF effect script but no prefab asset; its only local pool-return path safely destroys the effect when the GameConf prefab/pool is unavailable. No call site for `InitCharred` was found in the inspected gameplay sources.
 - `WaterFlower` has no matching script/prefab/assets or active code use found. It appears to be a stale serialized field.
 - These null references were not assigned arbitrary substitutes or removed from the serialized GameConf contract.
+
+
+## Follow-up audit — pooled zombie same-grid movement reset (2026-12-11)
+
+- Found that `ZombieBase.CurrGrid` only rebuilds `NextGrid`, `lastGrid`, and `MoveTarget` when the new Grid reference differs from the previous one. A pooled zombie can be respawned on the exact same Grid object it occupied before death; in that case the setter previously left the prior life’s movement target in place.
+- Updated `ZombieBase.Init` to clear `AttackGrid` and `InMoreLines`, set the new facing direction, invalidate the cached `currGrid`, and then assign the spawn grid. This forces the existing setter to recalculate adjacent grids and the movement target on every life, including same-grid reuse.
+- Also made `UnButter` cancel and clear its timer handle when explicitly invoked; the normal death path already calls `StopAllCoroutines`, so this is defensive cleanup rather than a separately reproduced pool leak.
+- Static path/state review only. No Unity compile, Play Mode, or movement/pooling test was run.
