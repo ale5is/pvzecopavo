@@ -2373,3 +2373,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Defecto confirmado: el cliente también ejecutaba `AddSunNum` al recibir el broadcast de recogida, aunque el servidor ya había sumado y enviado el nuevo total. El orden fiable normalmente corregía el valor al llegar `SunNumBag`, pero la UI podía mostrar un incremento doble transitorio y actualizar estados de cartas dos veces.
 - Corrección: solo servidor/offline aplica el premio localmente; los clientes reproducen la animación y esperan el total autoritativo del servidor.
 - Verificación estática de `GameManager.isClient` (excluye host), del broadcast y de la ruta `SunNumBag`. Sin Unity ni partida multijugador ejecutada.
+
+
+## Auditoría de propiedad de soles en PvP — 2026-12-11
+
+- Se trazó la petición desde `Sun.OnMouseOver` hasta `OnlineNetworkServer.ProcessGameMessage(type 2)` y `SkyManager.OnlineCollectSun`.
+- Defecto confirmado: el servidor comprobaba que el sol existiera y no estuviera recogido, pero no verificaba que el solicitante perteneciera al equipo propietario. Un rival podía consumir el sol del adversario; el valor se acreditaba al dueño original, pero el rival podía privarlo de recogerlo.
+- Corrección: el servidor ahora recibe el nombre autenticado del remitente y, en PvP, solo acepta soles con propietario del mismo equipo. El cliente también oculta la interacción con soles enemigos y ya no marca el sol como consumido antes de recibir la confirmación del servidor, por lo que una petición rechazada no desincroniza su pantalla.
+- Verificación estática del rechazo de paquetes `FlyPos`, del control `CanGet` contra repetición y de la nueva comprobación de equipo. Sin Unity ni partida multijugador ejecutada.
