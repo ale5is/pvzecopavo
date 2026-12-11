@@ -2362,3 +2362,5 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Defecto confirmado: el cliente descartaba (`return`) todas las actualizaciones del equipo contrario. Por eso `sunNumTeam`/`moonNumTeam` podían quedar desactualizados y las cartas remotas mostraban disponibilidad incorrecta, aunque el servidor tuviera los valores correctos.
 - Corrección: todos los clientes ahora almacenan los dos pools de equipo y notifican `SunNumUpdateAction` para refrescar las cartas remotas; solo el HUD de recursos visible se actualiza con el pool del equipo local.
 - Verificación estática del flujo de envío, filtrado local y consulta de `GetSunNum`. Sin Unity, compilación ni partida multijugador ejecutada.
+
+- Ajuste complementario: al recibir el marcador de recursos infinitos, el cliente ahora también dispara `SunNumUpdateAction`; antes solo actualizaba el texto del banco y los valores, dejando potencialmente obsoleto el estado visual `CardState` de las cartas remotas hasta el siguiente cambio de recursos.
