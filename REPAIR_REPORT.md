@@ -2278,3 +2278,13 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - `BloverZombie` has a class deriving from `PlantZombie`, but `GameConf.BloverZombie` is null and no prefab exists. Its `DoAction` returns false and its private `Blover` coroutine is not started by the class.
 - `CornpultZombie` has a null `GameConf.CornpultZombie` reference and its script is an empty `MonoBehaviour`, not a `ZombieBase` subtype. No prefab exists.
 - These are unsupported/incomplete content types, not crashes in the guarded spawn path. No alias mappings or placeholder prefabs were invented. Repair requires deciding whether the two legacy values should be removed/aliased and implementing the two unfinished plant-zombie types with their intended assets/behavior.
+
+
+## Follow-up audit — remaining null GameConf fields
+
+- Enumerated the null object references in `GameConf.asset`: `Hepatica`, `BossZombie`, `BloverZombie`, `CornpultZombie`, `CharredZombie1`, and `WaterFlower`.
+- `BloverZombie` and `CornpultZombie` are covered in the unsupported ZombieType section. `Hepatica` is covered in the incomplete plant section.
+- `BossZombie` has a controller and sprite/texture assets, but no matching prefab or gameplay script and no built-in LV/ZombieManager use was found. It appears to be unfinished boss content, not a current spawn path.
+- `CharredZombie1` has a legacy SWF effect script but no prefab asset; its only local pool-return path safely destroys the effect when the GameConf prefab/pool is unavailable. No call site for `InitCharred` was found in the inspected gameplay sources.
+- `WaterFlower` has no matching script/prefab/assets or active code use found. It appears to be a stale serialized field.
+- These null references were not assigned arbitrary substitutes or removed from the serialized GameConf contract.
