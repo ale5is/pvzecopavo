@@ -1876,12 +1876,24 @@ case ZombieType.StoolZombie:
 		float minSqrDistance = 10000f * 10000f;
 		for (int i = 0; i < list.Count; i++)
 		{
- 			if (list[i] == null) continue;
-			MapBase currMap2 = MapManager.Instance.GetCurrMap(list[i].transform.position);
-			if (!(currMap != currMap2) && (!needCapsule || list[i].collider2d.enabled) && list[i].ContainLine(lineNum) && sqrDistance < minSqrDistance && list[i].Hp > 0)
+			ZombieBase zombie = list[i];
+			if (zombie == null)
+				continue;
+
+			Vector3 zombieWorldPosition = zombie.transform.position;
+			MapBase currMap2 = MapManager.Instance.GetCurrMap(zombieWorldPosition);
+			if (currMap == currMap2 &&
+				(!needCapsule || zombie.collider2d.enabled) &&
+				zombie.ContainLine(lineNum) &&
+				zombie.Hp > 0)
 			{
-				minSqrDistance = sqrDistance;
-				result = list[i];
+				float sqrDistance =
+					((Vector2)pos - (Vector2)zombieWorldPosition).sqrMagnitude;
+				if (sqrDistance < minSqrDistance)
+				{
+					minSqrDistance = sqrDistance;
+					result = zombie;
+				}
 			}
 		}
 		return result;
