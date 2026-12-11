@@ -336,11 +336,15 @@ public class BungiZombie : ZombieBase
 		base.CurrGrid.isZombieSigned = false;
 		if (GetPlantBase != null)
 		{
-			GetPlantBase.Dead(isFlat: false, 0f, synClient: false, deadRattle: false);
+			PlantBase carriedPlant = GetPlantBase;
+			GetPlantBase = null;
+			carriedPlant.Dead(isFlat: false, 0f, synClient: false, deadRattle: false);
 		}
 		if (Goalzombie != null)
 		{
-			Goalzombie.DirectDead(canDropItem: false, 0f);
+			ZombieBase carriedZombie = Goalzombie;
+			Goalzombie = null;
+			carriedZombie.DirectDead(canDropItem: false, 0f);
 		}
 		DirectDead(canDropItem: false, 0f);
 	}
