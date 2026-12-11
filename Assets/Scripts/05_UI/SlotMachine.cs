@@ -493,8 +493,12 @@ public class SlotMachine : MonoBehaviour
 
 	public void ClientSyn(SlotMchBag bag)
 	{
+		// Roll() encodes a three-symbol match as three matching pairs,
+		// so the valid reward counts are -1 (paid spin), 0 (no prize),
+		// 1 (two matching symbols), and 3 (three matching symbols).
 		if (bag == null || bag.card == null ||
-			bag.num < -1 || bag.num > 2 ||
+			(bag.num != -1 && bag.num != 0 &&
+			 bag.num != 1 && bag.num != 3) ||
 			PlayerManager.Instance == null ||
 			GameManager.Instance == null)
 		{
@@ -522,9 +526,6 @@ public class SlotMachine : MonoBehaviour
 		if (bag.num <= 0 || OutAwardNum <= 0)
 			return;
 
-		if (bag.num <= 0)
-			return;
-
 		bool isPlantReward = bag.card.plantType != PlantType.Nope &&
 			System.Enum.IsDefined(typeof(PlantType), bag.card.plantType);
 		bool isZombieReward = bag.card.zombieType != ZombieType.Nope &&
@@ -538,12 +539,19 @@ public class SlotMachine : MonoBehaviour
 		if (rewardKinds != 1)
 			return;
 
+		// Do not consume a paid spin if the scene cannot accept its reward.
+		if ((isPlantReward && SeedBank.Instance == null) ||
+			(isZombieReward && ZombieManager.Instance == null) ||
+			(isSunReward && SkyManager.Instance == null) ||
+			(isDiamondReward && LvItemManager.Instance == null))
+		{
+			return;
+		}
+
 		OutAwardNum--;
 
 		if (isPlantReward)
 		{
-			if (SeedBank.Instance == null)
-				return;
 			for (int i = 0; i < bag.num; i++)
 				SeedBank.Instance.SpawnDropCard(
 					bag.card.plantType,
@@ -553,8 +561,6 @@ public class SlotMachine : MonoBehaviour
 		}
 		else if (isZombieReward)
 		{
-			if (ZombieManager.Instance == null)
-				return;
 			for (int i = 0; i < bag.num; i++)
 				ZombieManager.Instance.UpdateZombieOnRandomLine(
 					bag.card.zombieType,
@@ -563,8 +569,6 @@ public class SlotMachine : MonoBehaviour
 		}
 		else if (isSunReward)
 		{
-			if (SkyManager.Instance == null)
-				return;
 			int count = bag.num > 1 ? 6 : 4;
 			float value = bag.num > 1 ? 50f : 25f;
 			for (int i = 0; i < count; i++)
@@ -577,8 +581,6 @@ public class SlotMachine : MonoBehaviour
 		}
 		else if (isDiamondReward)
 		{
-			if (LvItemManager.Instance == null)
-				return;
 			int count = bag.num > 1 ? 4 : 1;
 			for (int i = 0; i < count; i++)
 				LvItemManager.Instance.SummonDiamond(GetSpawnPos(bag.mapPos));
