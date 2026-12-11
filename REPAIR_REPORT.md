@@ -2344,3 +2344,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Se mantienen las animaciones de plantas y zombis que gobiernan ataques, daño, movimiento y estados; desactivarlas globalmente alteraría la jugabilidad.
 - Starlight reescribe el motor de iluminación y su gestión de secciones/datos para reducir propagaciones redundantes y permitir actualizaciones paralelas. PvZ no tiene un motor de iluminación por chunks equivalente, así que no se porta ese subsistema ni se añade dependencia externa; se aplican únicamente patrones compatibles de menor trabajo redundante, consultas sin copias y caché.
 - Estado de validación: revisión estática y cruce de perfiles URP; todavía no se ejecutó Unity Compile ni Play Mode. La siguiente compilación debe ser la prueba integrada, después de cerrar la auditoría y revisar los cambios pendientes.
+
+
+## Auditoría de contadores de Dancer Zombie — 2026-12-11
+
+- Se siguieron `walkNum` y `armRaiseNum` desde `SpecialAnimEvent1/2` hasta los cambios de animación. Ambos contadores son por vida; `walkNum` se reinicia al completar seis pasos y `armRaiseNum` al volver a caminar, pero podían quedar entre medias si el zombi moría durante el ciclo.
+- Defecto confirmado: `InitZombieHpState` reiniciaba `KingEating`, pero no esos dos contadores. Una instancia reutilizada podía entrar prematuramente en la animación de baile/caminata siguiente.
+- Corrección: ambos contadores se inicializan a cero en cada spawn.
+- Verificación estática del flujo de animación y muerte. Sin Unity, compilación ni Play Mode.
