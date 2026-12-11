@@ -98,6 +98,10 @@ public abstract class PlantZombie : ZombieBase
 	{
 		needDropDoor = true;
 		ArmorHpAbsorb = 20;
+		// A pooled plant-zombie may have raised its head/attack animation
+		// speed before dying. Reset the shared cooldown/animator multiplier
+		// before variant-specific initialization applies its own settings.
+		BaseAnimSpeed = 1f;
 		PlantZombieInit();
 		bool isDoorArm = DoorHpState.Count > 0;
 		IsDoorArm(isDoorArm);
