@@ -58,12 +58,12 @@ public class FumeShroomZombie : PlantZombie
 		if (fumeSorting == null)
 			return;
 		GameObject obj = fumeSorting.gameObject;
-		obj.transform.localScale = new Vector3(Mathf.Abs(obj.transform.localScale.x), obj.transform.localScale.y);
+		obj.transform.localScale = new Vector3(Mathf.Abs(obj.transform.localScale.x), obj.transform.localScale.y, obj.transform.localScale.z);
 		fumeSorting.sortingOrder = GetBulletSortOrder();
 		if (base.IsFacingLeft)
 		{
 			obj.transform.position = creatBulletPos.transform.position;
-			obj.transform.localScale = new Vector3(0f - obj.transform.localScale.x, obj.transform.localScale.y);
+			obj.transform.localScale = new Vector3(0f - obj.transform.localScale.x, obj.transform.localScale.y, obj.transform.localScale.z);
 		}
 		else
 		{
