@@ -118,8 +118,8 @@ public class JacksonZombie : ZombieBase
 
 	private void ToTurn()
 	{
-		anim.localScale = new Vector3(0f - anim.localScale.x, anim.localScale.y);
-		anim.localPosition = new Vector3(0f - anim.localPosition.x, anim.localPosition.y);
+		anim.localScale = new Vector3(0f - anim.localScale.x, anim.localScale.y, anim.localScale.z);
+		anim.localPosition = new Vector3(0f - anim.localPosition.x, anim.localPosition.y, anim.localPosition.z);
 	}
 
 	private void ToTurn(bool isLeft)
@@ -134,8 +134,8 @@ public class JacksonZombie : ZombieBase
 		{
 			num = 0f - num;
 		}
-		anim.localScale = new Vector3(num, anim.localScale.y);
-		anim.localPosition = new Vector3(num2, anim.localPosition.y);
+		anim.localScale = new Vector3(num, anim.localScale.y, anim.localScale.z);
+		anim.localPosition = new Vector3(num2, anim.localPosition.y, anim.localPosition.z);
 	}
 
 	private void StopMoonWalk()
