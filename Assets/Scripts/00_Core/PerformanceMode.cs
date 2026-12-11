@@ -32,6 +32,12 @@ public static class PerformanceMode
             RestoreScene();
     }
 
+    public static void RefreshScene()
+    {
+        if (IsMaximumPerformance)
+            ApplyToScene();
+    }
+
     public static void ApplyTo(GameObject root)
     {
         if (!IsMaximumPerformance || root == null)
