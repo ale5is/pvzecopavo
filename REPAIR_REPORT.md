@@ -2197,3 +2197,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Defecto confirmado: `isDigging` solo se establecía a `true` en la rama de aparición en tierra; la rama de agua llamaba a `SpecialAnimEvent3` sin limpiarlo. Si la instancia regresaba al pool mientras excavaba y luego aparecía sobre agua, conservaba el estado de excavación anterior y ejecutaba `UpdateThis` como si siguiera bajo tierra.
 - Corrección: `InitZombieHpState` limpia `isDigging` antes de elegir la rama de aparición. La rama de tierra vuelve a activarlo explícitamente; la rama de agua lo conserva desactivado.
 - Verificación estática del orden de inicialización y de las dos ramas. No se ejecutaron Unity, compilación ni Play Mode.
+
+
+## Follow-up audit — plant prefab references and hierarchy (2026-12-11)
+
+- Extracted the 59 distinct prefab fields referenced by `PlantManager.GetPlantByType`. Of these, 57 non-Spike, non-Hepatica fields were resolved to their intended prefab paths; every one of those 57 `GameConf.asset` GUIDs matches its prefab `.meta` GUID exactly.
+- Inspected all 57 resolved plant prefabs. Each root contains a `PlantBase` component and direct children `Animation`, `icetrap`, and `Shadow`; each `Animation` child has an Animator and SortingGroup, and the prefab contains SpriteRenderer components. Optional/extra children such as `ZZZ`, light objects, and plant-specific particles were preserved.
+- Two exceptions remain documented separately: `Spike` has an unresolved non-zero GUID and is used by the LV10007 reward/card pool; `Hepatica` has a null GameConf reference but no active use was found in the inspected level/card sources.
+- These checks validate serialized references and required hierarchy presence, not exact subtype component compatibility, Animator clip bindings, imported Unity assets, or runtime plant placement/attacks. No Unity compilation or Play Mode test was run.
