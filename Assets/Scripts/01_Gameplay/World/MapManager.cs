@@ -606,6 +606,19 @@ public void CreatePortal(int num, int type)
 		return null;
 	}
 
+	public bool IsPositionInsideMap(MapBase map, Vector3 pos)
+	{
+		if (map == null)
+			return false;
+
+		Vector3 mapPosition = map.transform.position;
+		Vector2 halfLengthWidth = map.MapHalfLengthWidth;
+		return pos.x > mapPosition.x - halfLengthWidth.x &&
+			pos.x < mapPosition.x + halfLengthWidth.x &&
+			pos.y > mapPosition.y - halfLengthWidth.y &&
+			pos.y < mapPosition.y + halfLengthWidth.y;
+	}
+
 	public MapBase GetNearestMap(Vector3 pos)
 	{
 		if (mapList == null)
