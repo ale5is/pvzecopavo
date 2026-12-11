@@ -533,6 +533,38 @@ public class SkyManager : MonoBehaviour
         }
     }
 
+    public void RefreshPerformanceWeatherParticles()
+    {
+        if (RainParticle != null)
+        {
+            RainEmissionModule = RainParticle.emission;
+            int rainRate = HailScale > 0
+                ? HailScale * 20
+                : RainScale * 30;
+            RainEmissionModule.rateOverTime =
+                new ParticleSystem.MinMaxCurve(rainRate);
+        }
+
+        if (SnowParticle != null)
+        {
+            SnowEmissionModule = SnowParticle.emission;
+            SnowEmissionModule.rateOverTime =
+                new ParticleSystem.MinMaxCurve(
+                    Mathf.Max(0, (SnowScale - 1) * 30)
+                );
+        }
+
+        if (HailParticle != null)
+        {
+            HailEmissionModule = HailParticle.emission;
+            int hailRate = HailScale > 0
+                ? HailScale * 30 + 100
+                : 0;
+            HailEmissionModule.rateOverTime =
+                new ParticleSystem.MinMaxCurve(hailRate);
+        }
+    }
+
     public void StartTime()
     {
         if (TimeCoroutine != null)
