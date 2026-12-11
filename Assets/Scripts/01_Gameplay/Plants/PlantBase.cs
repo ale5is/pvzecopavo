@@ -342,6 +342,21 @@ public abstract class PlantBase : MonoBehaviour
 		base.transform.localScale = new Vector3(Mathf.Abs(currentScale.x), currentScale.y, currentScale.z);
 		isHypno = false;
 		needHypnoPurple = false;
+		// Dead plants stop their status coroutines before returning to the pool.
+		// Clear the matching flags and visuals as part of the next full reset.
+		isButter = false;
+		if (butter != null)
+		{
+			butter.enabled = false;
+		}
+		butterCoroutine = null;
+		isDizzy = false;
+		dizzyTime = 0;
+		dizzyCoroutine = null;
+		if (DizzyObject != null)
+		{
+			DizzyObject.SetActive(false);
+		}
 		FrozenLevel = 0;
 		if (LV.Instance != null && LV.Instance.CurrLVType == LVType.IZombie)
 		{
