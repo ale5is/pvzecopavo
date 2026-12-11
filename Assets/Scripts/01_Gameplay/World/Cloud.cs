@@ -5,6 +5,33 @@ public class Cloud : MonoBehaviour
 {
 	public Animator animator;
 
+	private bool hasSavedAnimatorState;
+	private bool originalAnimatorEnabled;
+
+	public void SetMaximumPerformance(bool enabled)
+	{
+		if (animator == null)
+			animator = GetComponent<Animator>();
+
+		if (animator == null)
+			return;
+
+		if (enabled)
+		{
+			if (!hasSavedAnimatorState)
+			{
+				originalAnimatorEnabled = animator.enabled;
+				hasSavedAnimatorState = true;
+			}
+			animator.enabled = false;
+		}
+		else if (hasSavedAnimatorState)
+		{
+			animator.enabled = originalAnimatorEnabled;
+			hasSavedAnimatorState = false;
+		}
+	}
+
 	public SpriteRenderer spriteRenderer;
 
 	public SpriteRenderer spriteRenderer2;
