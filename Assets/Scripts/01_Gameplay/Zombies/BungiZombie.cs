@@ -379,8 +379,39 @@ public class BungiZombie : ZombieBase
 		if (Target != null)
 		{
 			Object.Destroy(Target.gameObject);
+			Target = null;
 		}
-		SpawnGrid = null;
+
+		// The grid reservation is released on the normal MoveUp path. Death
+		// can interrupt that coroutine, so release it here as well.
+		if (SpawnGrid != null)
+		{
+			SpawnGrid.isZombieSigned = false;
+			SpawnGrid = null;
+		}
+
+		// These objects are temporarily parented to the bungee zombie while it
+		// carries them. Finalize their existing removal paths before this pooled
+		// parent is disabled, or their own cleanup coroutines would be stranded.
+		if (GetPlantBase != null)
+		{
+			GetPlantBase.Dead(false, 0f, synClient: true, deadRattle: false);
+			GetPlantBase = null;
+		}
+
+		if (Goalzombie != null)
+		{
+			Goalzombie.DirectDead(false, 0f, synClient: true);
+			Goalzombie = null;
+		}
+
+		if (ACage != null)
+		{
+			ACage.DestroyThis();
+			ACage = null;
+		}
+
+		overAction = null;
 	}
 
 	public override void SpecialAnimEvent1()
