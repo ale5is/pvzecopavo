@@ -119,8 +119,10 @@ public class OnlineSeedBank : MonoBehaviour
         {
             card.CDEnter();
         }
-        else
+        else if (card.CanPlace)
         {
+            // Only the host-side countdown may complete a cooldown. A client
+            // can notify us after its timer expires, but cannot shorten ours.
             card.currTimeForCd = 0f;
         }
     }
