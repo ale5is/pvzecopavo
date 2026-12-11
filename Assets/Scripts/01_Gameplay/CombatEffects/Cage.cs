@@ -108,13 +108,16 @@ public class Cage : Obstacle
 
 		// CageSplit normally removes the obstacle through an animation event.
 		// Complete that gameplay transition immediately when the animation is skipped.
-		if (collider2d != null && !collider2d.enabled)
+		// A freshly instantiated cage has its collider disabled in Obstacle.Awake
+		// until PlaceInit assigns CurrGrid. Do not treat that pre-placement state
+		// as a completed CageSplit animation.
+		if (collider2d != null && !collider2d.enabled && CurrGrid != null)
 			SplitAnim();
 	}
 
 	public void SplitAnim()
 	{
-		if (CurrGrid.Cage == this)
+		if (CurrGrid != null && CurrGrid.Cage == this)
 		{
 			CurrGrid.Cage = null;
 		}
