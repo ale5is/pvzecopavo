@@ -2325,3 +2325,10 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - This is a static cross-reference audit; no pooling stress test or Unity runtime verification was run.
 
 - Cobertura ampliada del mismo reinicio: la revisión de `RoadrollerZombie.HpReduceEvent` encontró que también desactiva `canDizzy` al recibir daño y no lo reactivaba en su inicializador. `ZombieBase.Init` ahora restaura también `canDizzy = true` antes de las restricciones específicas de cada variante.
+
+
+## Validation infrastructure status — 2026-12-11
+
+- The repository tree contains no paths matching a Unity `Tests` folder or `.asmdef` test assembly in this branch; no automated Unity test suite was available to run in this pass.
+- Queried GitHub Actions for the current head commit `2e6422ee2dcfcaf0eeffc6fca8e46cfa243a462f`: no `push` or `pull_request` workflow runs were returned. No build or Unity validation was started by this pass.
+- The PR remains open and Draft. Static changes are recorded, but the branch is not considered runtime-validated.
