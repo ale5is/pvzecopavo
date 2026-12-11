@@ -531,6 +531,8 @@ public class SkyManager : MonoBehaviour
         {
             audioManager.weatherAudio.enabled = false;
         }
+
+        PerformanceMode.RefreshScene();
     }
 
     public void RefreshPerformanceWeatherParticles()
