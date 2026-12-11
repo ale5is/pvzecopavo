@@ -2260,3 +2260,11 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Compared the full `PlantType` enum with `PlantManager.GetPlantByType`: all 62 non-`Nope` enum values have an explicit switch mapping.
 - The three special aliases (`ExplodeNut`, `HugeNut`, `RepeaterReverse`) resolve to the existing WallNut/Repeater prefabs and are handled by their component-specific `SetType` logic.
 - The only asset exceptions in the 59 distinct fields are the broken `Spike` prefab GUID and null `Hepatica` reference already documented above; the remaining 57 fields resolve and pass the prefab/class/hierarchy checks.
+
+
+## Auditoría de permisos de estados al reutilizar zombis — 2026-12-11
+
+- Se revisaron los flags de permiso `canIce`, `canButter` y `canFrozen` frente a los métodos de transición y a las inicializaciones de variantes.
+- Defecto confirmado: `Crocodile.ThrowInit` desactiva `canIce` y solo lo reactiva al terminar el desplazamiento. Si el zombi muere durante ese desplazamiento, la instancia puede volver del pool con el permiso todavía desactivado. El mismo riesgo existía para cualquier variante que modificara esos permisos durante una vida y no los reescribiera todos en su inicializador.
+- Corrección: `ZombieBase.Init` restaura los tres permisos a sus valores predeterminados (`true`) antes de llamar a `InitZombieHpState`; las variantes siguen aplicando sus restricciones específicas después.
+- Verificación estática del orden de inicialización y de `Crocodile.ThrowInit`/fin de desplazamiento. Sin Unity, compilación ni Play Mode.
