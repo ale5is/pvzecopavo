@@ -2015,3 +2015,10 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - Updated those assignments to preserve the current Z scale while changing only the X sign/absolute value. The existing 2D orientation behavior is unchanged.
 - Re-fetched the modified sources and confirmed the exact assignments are present. A broader scan also found two-component position/scale assignments in animation/offset code (including Pogo, Bungee and Bobsled); these were not changed because their intended local-plane values need prefab-level verification first.
 - Static source review only. No Unity import, C# or shader compilation, Play Mode, network session, or build was run.
+
+
+## Follow-up audit — Bungee heavy variant scale (2026-12-11)
+
+- Found that `BungiZombie` explicitly sets the normal animator scale to `Vector3.one` but set the heavy variant to a two-component `Vector3(1.2f, 1.2f)`, which implicitly sets Z scale to zero.
+- Changed the heavy variant to `Vector3(1.2f, 1.2f, 1f)`. Its intended 20% X/Y enlargement is retained and the depth scale now matches the normal variant.
+- Static source check only; no Unity compilation or runtime test was run.
