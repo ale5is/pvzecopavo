@@ -227,11 +227,17 @@ public class Sun : MonoBehaviour
             DestroySun();
         }
 
-        PlayerManager.Instance.AddSunNum(
-            Sunnum,
-            IsSunType(),
-            OwnerPlayer
-        );
+        // Multiplayer clients receive the authoritative team-pool value
+        // from the server's SunNumBag update. Applying it here as well would
+        // briefly double-count the collected sun before that update arrives.
+        if (!GameManager.Instance.isClient)
+        {
+            PlayerManager.Instance.AddSunNum(
+                Sunnum,
+                IsSunType(),
+                OwnerPlayer
+            );
+        }
 
         if (SkyManager.Instance.clickedSunNum < 3)
         {
