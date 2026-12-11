@@ -2332,3 +2332,15 @@ Se cruzaron los estados candidatos con sus scripts controladores antes de decidi
 - The repository tree contains no paths matching a Unity `Tests` folder or `.asmdef` test assembly in this branch; no automated Unity test suite was available to run in this pass.
 - Queried GitHub Actions for the current head commit `2e6422ee2dcfcaf0eeffc6fca8e46cfa243a462f`: no `push` or `pull_request` workflow runs were returned. No build or Unity validation was started by this pass.
 - The PR remains open and Draft. Static changes are recorded, but the branch is not considered runtime-validated.
+
+
+## Optimización de rendimiento sin degradación visual — 2026-12-11
+
+- Modo normal: el pool reutiliza instancias en orden LIFO, elimina duplicados con un `HashSet` y cachea los contenedores por prefab. Se conserva la API pública `Dictionary<GameObject, List<GameObject>>` y el orden seguro de desactivar/desparentar antes de registrar el objeto.
+- La búsqueda de zombis por ID online ya no construye ni copia una lista temporal: recorre directamente las listas existentes. Estas optimizaciones no cambian sprites, animaciones, resolución ni calidad visual.
+- Se añadió la opción persistente **Máximo rendimiento** en la página de gráficos. Al activarla guarda el nivel de calidad anterior y usa el perfil Very Low; al desactivarla restaura el nivel previo. No toca `Screen.SetResolution`, el límite de FPS, VSync ni el render scale.
+- Comprobación de resolución: el URP asset Very Low mantiene `m_RenderScale: 1`; los seis perfiles URP del proyecto usan escala 1.0. El modo extremo reduce sombras/antialiasing por el perfil de calidad, pero no reduce la resolución interna.
+- El modo extremo suprime las emisiones de los `ParticleSystem` presentes y de los nuevos objetos del pool, restaura sus valores originales al desactivarse y vuelve a sincronizar las tasas actuales de lluvia/nieve/granizo. También omite efectos cosméticos de nube, relámpago, fuego de Jalapeño y animaciones de muerte de FirePea/MeltPea.
+- Se mantienen las animaciones de plantas y zombis que gobiernan ataques, daño, movimiento y estados; desactivarlas globalmente alteraría la jugabilidad.
+- Starlight reescribe el motor de iluminación y su gestión de secciones/datos para reducir propagaciones redundantes y permitir actualizaciones paralelas. PvZ no tiene un motor de iluminación por chunks equivalente, así que no se porta ese subsistema ni se añade dependencia externa; se aplican únicamente patrones compatibles de menor trabajo redundante, consultas sin copias y caché.
+- Estado de validación: revisión estática y cruce de perfiles URP; todavía no se ejecutó Unity Compile ni Play Mode. La siguiente compilación debe ser la prueba integrada, después de cerrar la auditoría y revisar los cambios pendientes.
