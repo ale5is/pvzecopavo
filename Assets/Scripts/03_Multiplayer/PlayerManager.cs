@@ -350,15 +350,16 @@ public class PlayerManager : MonoBehaviour
              ((PvPSelector.Instance.LocalIsRedTeam && !bag.isBlTeam) ||
               (PvPSelector.Instance.LocalIsBlueTeam && bag.isBlTeam)));
 
-        if (!isLocalTeam) return;
-
+        // Keep both team pools current on every client. Remote OnlineSeedBank
+        // cards also query GetSunNum(playerName) to render their availability;
+        // only the local team's value should update the visible resource HUD.
         bool useTeamPool = isPvP && bag.isBlTeam;
         if (bag.isSun)
         {
             if (useTeamPool) sunNumTeam = receivedValue;
             else sunNum = receivedValue;
 
-            if (SeedBank.Instance != null)
+            if (isLocalTeam && SeedBank.Instance != null)
                 SeedBank.Instance.UpdateSunNum((useTeamPool ? sunNumTeam : sunNum).ToString());
         }
         else
@@ -366,7 +367,7 @@ public class PlayerManager : MonoBehaviour
             if (useTeamPool) moonNumTeam = receivedValue;
             else moonNum = receivedValue;
 
-            if (SeedBank.Instance != null)
+            if (isLocalTeam && SeedBank.Instance != null)
                 SeedBank.Instance.UpdateMoonNum((useTeamPool ? moonNumTeam : moonNum).ToString());
         }
 
