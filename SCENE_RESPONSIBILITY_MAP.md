@@ -179,3 +179,7 @@ La tabla siguiente se calculó desde `19-scene-object-script-map.csv` (4.966 fil
 ### Dependencia de reconexión dentro de Canvas
 
 La instancia funcional de `ReConnect` está en `Canvas/ReConnect`, activa desde el arranque; su `Awake` inicializa `ReConnect.Instance` para los flujos de red. `Canvas/HostPassword` es otra instancia `ReConnect` pero está inactiva y contiene un formulario legado con `InputField` y botón `Confirm`; este último apunta a `UIManager.ConfirmPassword`, método inexistente. No confundir ni mover la instancia activa con el formulario inactivo. `Canvas/HostPassword` solo se podrá retirar después de demostrar en Play Mode que ningún flujo de host/join lo activa.
+
+### Bootstrap y singletons en jerarquías inactivas
+
+`UIManager.BattleUI` apunta a `Canvas/Battle` (fileID 1153), inicialmente inactivo; `InitializeBattleUIOnSceneStart()` lo activa dos frames y lo desactiva para inicializar singletons de sus hijos. Preservar este contrato hasta reemplazarlo por un bootstrap explícito. `StatsManager` (StatisticsPage) y `FadeEffPanel` (Canvas/FadeEffPanel) quedan fuera de ese warmup: revisar su inicialización y los callers sin null guard antes de moverlos. En particular, `GoOtherMap.GoOtherYard2()` usa `StatsManager.Instance` sin guard, mientras `GoOtherYard()` usa `GameManager.Instance.StatsManager`; `FadeEffPanel` solo se invoca en el camino condicional de map fade (desactivado por defecto).
