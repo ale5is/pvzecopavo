@@ -198,3 +198,26 @@ El único UnityEvent interno que no encuentra método en su script destino es `C
 Se agregó `REFACTOR_EXECUTION_BLUEPRINT.md` con los reemplazos concretos por componente, las fachadas temporales para conservar APIs, el orden de integración, los contratos que no deben cambiar y los tests de aceptación por fase. La matriz de responsabilidades de scripts se puede reconstruir desde `AuditReports/01-script-index.csv` y `02-script-call-sites.csv` del artefacto del workflow; los conteos estáticos no se presentan como grafo semántico de ejecución.
 
 **Estado preciso:** la auditoría estática de scripts/assets/referencias queda completada para el commit cubierto por el artefacto. La auditoría funcional no puede certificarse todavía: el run `49028159822` confirmó que `UNITY_LICENSE` no está configurado y omitió Unity Editor. Por tanto siguen sin ejecutarse EditMode/PlayMode, render, física, input real, save/load en runtime, pooling en ciclos reales, host/cliente, reconexión ni builds de Windows/Android. No se declara código muerto ni se integra el PR.
+
+
+## Addendum: ejecución real de Unity Editor (12-12-2026)
+
+La auditoría de Editor ya se ejecutó correctamente usando los secretos existentes en `ale5is/clickINTELINTE`, sin copiarlos ni exponerlos. Workflow [PvZ Unity Editor Audit](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543), run **49029333543**, job completado con `success`; Unity **2022.3.62f3** ejecutó `ProjectAuditRunner.RunBatch` y subió el artefacto `pvz-unity-editor-audit` (ID **16640288412**, SHA-256 `7a09fe5b9de0926b88fe14ea3abe76eba0a806f943c58937c220175748c4b380`). Fue una auditoría de solo lectura: no modificó assets y no produjo un EXE/APK del juego.
+
+### Resultados de Editor confirmados
+- Inventario: 472 MonoScripts, 416 AnimationClips, 155 AnimatorControllers, 250 prefabs, 165 materiales, 58 shaders y 2 escenas. Se pudieron recorrer **247/250 prefabs**; tres fallaron al abrirse.
+- **200 componentes Missing Script en 23 prefabs**. De ellos, 195 están en 19 prefabs de la familia DebugUI; los cinco restantes están en cuatro prefabs de gameplay: `Star.prefab` (1), `Zombie_jackson.prefab` (2), `RhombusPortal.prefab` (1) y `SquarePortal.prefab` (1). No se elimina ni sustituye ninguno sin identificar primero el GUID/clase original y su función. La ausencia de un paquete DebugUI en `Packages/manifest.json` no basta para decidir qué componente debe restaurarse.
+- Tres prefabs no pudieron recorrerse: `Assets/GameObject/EFObj.prefab`, `Assets/GameObject/Heronsbill.prefab` y `Assets/GameObject/Zombie_digger.prefab`. Unity informa que cada uno contiene dos GameObjects raíz y esperaba exactamente uno. Sus jerarquías internas quedan fuera de los 247 recorridos.
+- Cuatro referencias de objeto serializadas no resuelven: `Star.light2`; `Zombie_jackson.SpotLight`; `Zombie_jackson.CircleLight`; y `Assets/Scenes/level0.unity`, objeto `New/Zombie_boss.fla._Stage_`, componente `FTRuntime.SwfClip`, campo `_clip`.
+- 170 UnityEvent persistentes fueron inspeccionados; uno no encuentra método público en el destino: `UIManager.ConfirmPassword`, botón `Confirm` en `Canvas/HostPassword/HostPassword/Confirm` de `level0.unity`. El comportamiento previsto sigue sin inferirse ni reasignarse.
+- Los 427 AnimationEvents inspeccionados tienen al menos un nombre candidato C#; esto no demuestra receiver/overload válido ni ejecución real.
+
+### Consecuencias para el plan
+1. Antes de refactorizar UI, restaurar o retirar con decisión documentada los componentes DebugUI perdidos; primero resolver sus GUID y procedencia. No asumir que son prescindibles por ser widgets de depuración.
+2. Prioridad alta: identificar los cinco Missing Script en prefabs de gameplay, las dos referencias de luces de Jackson y la referencia `SwfClip._clip`. Revisar además si los dos campos de luz deben apuntar a componentes URP 2D existentes o a otros objetos; no asignar por nombre sin verificar.
+3. Reparar la estructura raíz de EFObj, Heronsbill y Zombie_digger conservando los Transform locales, orden de hijos, AnimationEvents y referencias fileID. Primero comparar YAML y consumidores; no envolver ni reparentar automáticamente.
+4. Recuperar el comportamiento de `ConfirmPassword` desde el flujo de contraseña, historial y referencias UI antes de tocar el UnityEvent.
+5. Reejecutar el auditor y exigir cero Missing Script no clasificados, cero referencias perdidas no justificadas y apertura de los 250 prefabs antes de declarar completa la auditoría de assets.
+
+### Estado real
+La auditoría estática y la ejecución del auditor de Unity Editor ya se completaron con éxito, pero el resultado del Editor **no es limpio**: los problemas anteriores quedan abiertos y registrados. El auditor no ejecutó Play Mode ni pruebas funcionales de input, render, física, pooling, guardado, multijugador, reconexión o dispositivos. No se compiló un producto final de juego, no se modificó gameplay y el PR #4 sigue Draft/sin merge.
