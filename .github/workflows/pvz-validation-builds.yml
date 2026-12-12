@@ -1,0 +1,88 @@
+name: PvZ validation builds
+
+on:
+  push:
+    branches:
+      - repair/full-project-audit
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/pvz-validation-builds.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pvz-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            target: StandaloneWindows64
+            method: PavoPvZ.Editor.BuildCI.BuildWindows
+            artifact: pvz-windows-x64
+            output: Builds/Windows
+          - name: Android
+            target: Android
+            method: PavoPvZ.Editor.BuildCI.BuildAndroid
+            artifact: pvz-android-apk
+            output: Builds/Android
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+
+      - name: Require Unity license
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error::Missing repository secret UNITY_LICENSE. Add a valid Unity Personal/Pro license file before running the build."
+            exit 1
+          fi
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 2022.3.62f3
+          targetPlatform: ${{ matrix.target }}
+          buildMethod: ${{ matrix.method }}
+          allowDirtyBuild: true
+
+      - name: Validate and package output
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d "${{ matrix.output }}"
+          if [ "${{ matrix.target }}" = "StandaloneWindows64" ]; then
+            test -s "${{ matrix.output }}/PAVOPVZ.exe"
+            test -d "${{ matrix.output }}/PAVOPVZ_Data"
+            (cd Builds && zip -qr pvz-windows-x64.zip Windows)
+            sha256sum Builds/pvz-windows-x64.zip | tee Builds/pvz-windows-x64.zip.sha256
+          else
+            test -s "${{ matrix.output }}/PAVOPVZ.apk"
+            sha256sum "${{ matrix.output }}/PAVOPVZ.apk" | tee "${{ matrix.output }}/PAVOPVZ.apk.sha256"
+          fi
+
+      - name: Upload test build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            Builds/pvz-windows-x64.zip
+            Builds/pvz-windows-x64.zip.sha256
+            Builds/Android/PAVOPVZ.apk
+            Builds/Android/PAVOPVZ.apk.sha256
+          if-no-files-found: error
+          retention-days: 7
