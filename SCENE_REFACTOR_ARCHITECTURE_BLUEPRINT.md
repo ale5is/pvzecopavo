@@ -106,7 +106,7 @@ La última ejecución Unity del Editor identificó 200 componentes Missing Scrip
 ## Estado
 
 - Esta es una propuesta de destino, no una escena nueva ya creada.
-- La nueva generación de informes de referencias por método, dependencias, objetos de escena y usos en prefabs se está incorporando al auditor CI.
+- El auditor CI ya genera los informes estáticos 01–27, y el runner Unity Editor produjo los informes estructurales de jerarquía y referencias para 2/2 escenas y 247/250 prefabs. El inventario por método/dependencias es estático; los tres prefabs multi-root aún requieren una ruta de inspección segura y no se deben declarar cubiertos.
 - No se modificaron escenas, prefabs, gameplay ni protocolos.
 - No se ejecutó compilación del juego.
 - PR #4 permanece Draft y `main` no se toca.
