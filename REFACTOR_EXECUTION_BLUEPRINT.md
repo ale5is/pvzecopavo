@@ -171,3 +171,7 @@ No alojar el único owner de estadísticas dentro de `Canvas/MoreOption/Statisti
 ### Gate de migración: LevelCatalog sin reflexión
 
 `LV.cs` contiene 125 métodos privados de nivel en los rangos 10001–10055, 11001–11035, 12001–12010 y 20001–20025. `LoadLocalLevel` los busca por nombre mediante `GetMethod("LV" + id, BindingFlags.NonPublic | BindingFlags.Instance)` y cae a LV10001 si falta. El proyecto configura Android IL2CPP (`scriptingBackend.Android: 1`), no tiene `link.xml` y no marca esos métodos con `[Preserve]`; el stripping efectivo debe confirmarse en Player Settings. La migración debe reemplazar reflexión por `LevelCatalog` explícito (125/125 IDs) y `LevelDefinition`/`SubLevelDefinition` serializables, con `LevelActionId` para callbacks. Probar al menos un ID de cada rango en Android IL2CPP; nunca aceptar fallback silencioso a LV10001.
+
+### Gate de plataforma: GLES2 no está habilitado en la configuración actual
+
+`ProjectSettings.asset` conserva Android Graphics API en modo automático con IDs 21 (Vulkan) y 11 (OpenGLES3); no incluye ID 8 (OpenGLES2). El informe de shaders es una auditoría de compatibilidad futura, no evidencia de que el player actual arranque en GLES2. Si GLES2 forma parte del target, habilitarlo explícitamente tras corregir los blockers y validar en hardware GLES2 real.
