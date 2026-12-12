@@ -63,11 +63,11 @@ Usar ScriptableObjects para datos editables de plantas, zombis, proyectiles, ole
 
 ## Auditoría automatizada de assets y referencias
 
-Se añadió `Assets/Editor/ProjectAuditRunner.cs`, herramienta de Editor de solo lectura accesible desde `Tools > PvZ > Run Full Project Audit (Read Only)` y mediante `-executeMethod ProjectAuditRunner.RunBatch`. Genera `AuditReports/` fuera de `Assets`, con inventario, índice de scripts, AnimationEvents, curvas, estados/transiciones de Animator, jerarquías de prefabs/escenas, componentes, materiales/shaders y referencias serializadas. No modifica assets.
+Se añadió `Assets/Editor/ProjectAuditRunner.cs`, herramienta de Editor de solo lectura accesible desde `Tools > PvZ > Run Full Project Audit (Read Only)` y mediante `-executeMethod ProjectAuditRunner.RunBatch`. Genera `AuditReports/` fuera de `Assets`, con índice de clases/métodos/callbacks y llamadas por script, strings de contratos, AnimationEvents y curvas, estados/transiciones/blend trees/overrides de Animator, jerarquías y componentes de prefabs/escenas, referencias serializadas, UnityEvents, materiales y patrones de código shader. No modifica assets.
 
-Se añadió `.github/workflows/pvz-project-audit.yml` para ejecutar ese análisis en Unity 2022.3.62f3 y adjuntar los CSV/Markdown como artefacto, sin invocar los métodos BuildCI ni generar un APK/EXE del juego. Requiere el secreto `UNITY_LICENSE`. El workflow es distinto del pipeline de builds.
+Se añadió `.github/workflows/pvz-project-audit.yml` para ejecutar ese análisis en Unity 2022.3.62f3 y adjuntar los CSV/Markdown como artefacto, sin invocar los métodos BuildCI ni generar un APK/EXE del juego. Requiere el secreto `UNITY_LICENSE`.
 
-**Límite de estado:** el runner está agregado al PR, pero no se afirma que haya generado informes hasta comprobar un run exitoso y descargar sus artefactos. La auditoría estática de GitHub no sustituye ese resultado.
+**Ejecución comprobada:** run `49026620118` arrancó y completó el checkout, pero falló intencionalmente en el paso previo al Editor porque el secreto `UNITY_LICENSE` está vacío/no está configurado. La ejecución de Unity, la generación de informes y la subida de artefactos quedaron omitidas. No se puede considerar ejecutada la auditoría de assets hasta configurar ese secreto y obtener un run exitoso.
 
 ## CI y límites de validación
 
