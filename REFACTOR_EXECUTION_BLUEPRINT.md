@@ -14,7 +14,7 @@ El índice estático es heurístico: no equivale a compilador semántico ni resu
 
 | Componente actual | Responsabilidad que debe conservar | Reemplazo / extracción concreta | Orden |
 |---|---|---|---:|
-| GameManager.cs | API global, inicio y señal IsStartupReady/StartupProgress, configuración y acceso a perfil | StartupCoordinator + ProfileRepository + SettingsService + StatsService + ContentSelectionService; GameManager queda como fachada temporal compatible | 1 |
+| GameManager.cs | API global, orden de bootstrap, perfil, save/progreso, settings, estadísticas, custom maps/levels, cifrado y estado de sesión | GameBootstrap + ProfileRepository + SaveFileStore + ProgressionService + SettingsRepository + StatsService + CustomContentRepository + SaveCodec + SessionContext; GameManager queda como fachada temporal compatible | 1 |
 | AudioManager.cs | AudioConf, persistencia DontDestroyOnLoad y API de reproducción | AudioService + AudioSettingsAdapter; mantener AudioManager como fachada y no duplicar el singleton | 1 |
 | PoolManager.cs | Identidad de prefab, colas, prevención de doble retorno y activación/desactivación | PoolRegistry + PooledObjectLifecycle; un único punto ApplyTo para objetos nuevos y recuperados | 1 |
 | PlantManager.cs | Registro de instancias, selección de tipos, reset y retorno a pool | PlantRegistry + PlantFactory + PlantLifecycleService; PlantManager conserva métodos públicos como adaptadores | 2 |
