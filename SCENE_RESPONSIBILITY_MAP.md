@@ -117,3 +117,13 @@ Candidatos a persistir entre Frontend y Gameplay: configuración de usuario, rep
 7. Actualizar Build Settings solo después de validar referencias.
 
 No se ha dividido ni modificado ninguna escena en este commit. Este documento describe el destino arquitectónico, no una implementación ya realizada.
+
+
+## Recuento estático de jerarquías (2026-12-12)
+
+La extracción YAML de escenas confirma:
+- Boot.unity: 12 GameObjects y 3 raíces: EventSystem, Canvas y Main Camera.
+- level0.unity: 1.621 GameObjects y 29 raíces: MoregameScene, Main Camera, Lightning, Managers, CustomScence, AcvmentScence, AlmanacScence, Canvas, BlockSprite, MultiplayerScene, StoreScence, CobCannonTarget, TallNut_1, Global Volume, New, Hammer, AudioManager, StartScenes, MapManager, SwfManager, AwardScene, Mailbox_table, GobalLight, debug, ServerOnlineClient, ServerOnlineHost, GameManager, GameObject y ServerOnlineManager.
+- Total: 1.633 GameObjects y 32 raíces.
+
+Este recuento confirma el inventario, pero los objetos raíz no son automáticamente límites arquitectónicos correctos. Varios son managers o subescenas visuales que pueden depender de referencias cruzadas, singletons, UIEvents y carga aditiva. Antes de dividir escenas hay que revisar las relaciones de componentes y referencias serializadas del CSV de auditoría.
