@@ -121,6 +121,7 @@ yaml_exts = {".prefab", ".unity", ".controller", ".anim", ".mat", ".asset"}
 yaml_files = [p for p in files if p.suffix.lower() in yaml_exts]
 guid_ref_re = re.compile(r"guid:\s*([0-9a-fA-F]{32})")
 block_re = re.compile(r"(?m)^--- !u!(\d+) &(-?\d+)(?: stripped)?\s*$")
+component_lookup_by_asset, object_names_by_asset = {}, {}
 for p in yaml_files:
     text = read(p); path = rel(p)
     for m in guid_ref_re.finditer(text):
