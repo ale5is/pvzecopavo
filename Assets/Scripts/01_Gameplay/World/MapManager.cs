@@ -292,17 +292,17 @@ public class MapManager : MonoBehaviour
 				Grid grid = mapList[i].GridList[j];
 				if (grid != null && grid.Point.x == 0)
 				{
-					GameObject zombieObject = ZombieManager.Instance.GetNewZombie(ZombieType.IZombieBrain);
+					ZombieBase zombieObject = ZombieManager.Instance.GetNewZombie(ZombieType.IZombieBrain);
 					IZombieBrain component = zombieObject != null ? zombieObject.GetComponent<IZombieBrain>() : null;
 					if (component == null)
 					{
 						if (zombieObject != null)
-							Object.Destroy(zombieObject);
+							Object.Destroy(zombieObject.gameObject);
 
 						Debug.LogError("[MapManager] IZombieBrain prefab is missing its IZombieBrain component; spawned object was destroyed.");
 						continue;
 					}
-					ZombieManager.Instance.UpdateZombie(ZombieType.IZombieBrain, component, grid.Position - new Vector2(1f, 0f), grid.Point.y);
+					ZombieManager.Instance.UpdateZombie(ZombieType.IZombieBrain, zombieObject, grid.Position - new Vector2(1f, 0f), grid.Point.y);
 					component.RatThis();
 					list.Add(component);
 				}
