@@ -546,3 +546,96 @@ write_csv("21-script-scene-prefab-crossref.csv", [
     "script_path","scene_component_instances","scene_count","scene_usage",
     "prefab_component_instances","prefab_count","prefab_usage"
 ], _crossref_rows)
+
+
+# Additional architecture closure reports: serialized contracts, public API callsites,
+# inheritance, and candidate work inside per-frame Unity callbacks.
+_serialized_rows = []
+_public_api_rows = []
+_inheritance_rows = []
+_frame_candidate_rows = []
+_field_re = re.compile(
+    r"(?m)^[ \\t]*(?P<attrs>(?:\\[[^\\n]+\\]\\s*)*)"
+    r"(?P<vis>public|private|protected|internal)\\s+"
+    r"(?P<mods>(?:(?:static|readonly|const|volatile|new)\\s+)*)"
+    r"(?P<type>[\\w.<>,\\[\\]?]+)\\s+(?P<name>\\w+)\\s*(?:=|;)"
+)
+_class_re = re.compile(r"\\b(class|struct|interface)\\s+(\\w+)(?:\\s*:\\s*([^\\{]+))?")
+_frame_names = {"Update", "FixedUpdate", "LateUpdate"}
+_expensive_patterns = {
+    "scene-search": re.compile(r"\\b(?:FindObjectOfType|FindObjectsOfType|FindFirstObjectByType|FindAnyObjectByType|GameObject\\.Find|FindGameObjectWithTag)\\s*\\("),
+    "component-search": re.compile(r"\\b(?:GetComponent|GetComponentInChildren|GetComponentInParent|GetComponentsInChildren)\\s*(?:<[^>]+>)?\\s*\\("),
+    "instantiate-destroy": re.compile(r"\\b(?:Instantiate|Destroy|DestroyImmediate)\\s*\\("),
+    "linq": re.compile(r"\\.(?:Where|Select|OrderBy|OrderByDescending|FirstOrDefault|ToList|ToArray|Any|Count|Distinct)\\s*\\("),
+    "managed-allocation": re.compile(r"\\bnew\\s+(?:List|Dictionary|HashSet|Queue|Stack|StringBuilder|WaitFor|Vector|Quaternion|RaycastHit|\\w+\\[)"),
+    "serialization-io": re.compile(r"\\b(?:JsonUtility|File\\.|Directory\\.|PlayerPrefs)"),
+    "spatial-query": re.compile(r"\\b(?:GetGridByWorldPos|GetFarestGrid|GetCurrMap|OverlapCircle|OverlapBox|Raycast|SphereCast)\\s*\\("),
+    "coroutine-scheduling": re.compile(r"\\b(?:StartCoroutine|Invoke|InvokeRepeating)\\s*\\("),
+}
+for _path, _src in _source_by_path.items():
+    _classes = list(_class_re.finditer(_src))
+    for _cm in _classes:
+        _inheritance_rows.append([_path, _cm.group(2), re.sub(r"\\s+", " ", (_cm.group(3) or "").strip()), _line_at(_src, _cm.start())])
+    _decl_spans = []
+    for _fm in _field_re.finditer(_src):
+        _attrs, _vis, _mods, _type, _name = (_fm.group("attrs"), _fm.group("vis"), _fm.group("mods"), _fm.group("type"), _fm.group("name"))
+        _is_unity_serialized = (
+            "SerializeField" in _attrs or "SerializeReference" in _attrs or
+            (_vis == "public" and not any(x in _mods.split() for x in ("static", "const", "readonly")))
+        )
+        if _is_unity_serialized:
+            _line = _line_at(_src, _fm.start())
+            _kind = "SerializeReference" if "SerializeReference" in _attrs else ("SerializeField" if "SerializeField" in _attrs else "public-field-candidate")
+            _serialized_rows.append([_path, _name, _type, _vis, _mods.strip(), _kind, _line, _attrs.strip()])
+        _decl_spans.append((_fm.start(), _fm.end()))
+    # Identify public/protected methods and count textual call candidates outside their own declaration.
+    for _row in _method_map_rows:
+        if _row[0] != _path or _row[3] not in {"public", "protected"}: continue
+        _name, _decl_line = _row[2], int(_row[6])
+        _hits = []
+        for _other_path, _other_src in _source_by_path.items():
+            for _call in re.finditer(r"\\b" + re.escape(_name) + r"\\s*\\(", _other_src):
+                _call_line = _line_at(_other_src, _call.start())
+                if _other_path == _path and abs(_call_line - _decl_line) <= 1: continue
+                # Ignore obvious declaration line; this remains a textual candidate map.
+                prefix = _other_src[max(0, _call.start()-100):_call.start()]
+                if re.search(r"\\b(?:public|private|protected|internal)\\b[^;{}]*$", prefix): continue
+                _hits.append((_other_path, _call_line))
+        _public_api_rows.append([_path, _row[1], _name, _row[5], _decl_line, len(_hits),
+                                 ";".join("%s:%s" % x for x in _hits[:80]),
+                                 "textual call candidates; overload/dispatch/reflection not resolved"])
+    # Frame callback body scan for possible cost centers. Candidate only; no timing inference.
+    for _mm in _method_decl_re.finditer(_src):
+        _method_name = _mm.group(4)
+        if _method_name not in _frame_names or _mm.group(6) != "{": continue
+        _body = _extract_braced_body(_src, _mm.end()-1)
+        for _category, _rx in _expensive_patterns.items():
+            for _hit in _rx.finditer(_body):
+                _line = _line_at(_src, _mm.start()) + _body.count("\\n", 0, _hit.start()) + 1
+                _frame_candidate_rows.append([_path, _method_name, _line, _category,
+                    re.sub(r"\\s+", " ", _body[max(0,_hit.start()-100):_hit.end()+120])[:260],
+                    "static candidate only; profile runtime before optimizing"])
+
+write_csv("22-unity-serialized-field-candidates.csv", [
+    "script_path","field","type","visibility","modifiers","serialization_kind","line","attributes"
+], _serialized_rows)
+write_csv("23-public-api-callsite-candidates.csv", [
+    "declaring_script","declaring_type_approx","method","signature","declaration_line",
+    "textual_call_count","callsite_candidates","interpretation"
+], _public_api_rows)
+write_csv("24-type-inheritance-map.csv", [
+    "script_path","type","base_types_or_interfaces_approx","line"
+], _inheritance_rows)
+write_csv("25-frame-callback-cost-candidates.csv", [
+    "script_path","callback","line","candidate_category","context","interpretation"
+], _frame_candidate_rows)
+
+summary += [
+    "", "## Additional architecture closure indexes",
+    "- Unity serialized field candidates: %s" % len(_serialized_rows),
+    "- Public/protected method callsite candidates: %s" % len(_public_api_rows),
+    "- Type inheritance/interface declarations: %s" % len(_inheritance_rows),
+    "- Potential expensive operations inside Update/FixedUpdate/LateUpdate: %s" % len(_frame_candidate_rows),
+    "- These are static navigation aids; public call counts do not prove dead code and frame candidates do not prove performance regressions."
+]
+(OUT / "00-summary.md").write_text("\\n".join(summary) + "\\n", encoding="utf-8")
