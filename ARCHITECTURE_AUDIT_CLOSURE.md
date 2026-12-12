@@ -126,3 +126,61 @@ El run [49035089716](https://github.com/ale5is/pvzecopavo/actions/runs/490350897
 - No se aplicó el cambio: primero debe correr una prueba Unity 2022.3.62f3 de round-trip para los 25 DTO y un test host/cliente. La documentación oficial exige el atributo para clases simples serializadas por JsonUtility.
 
 Este hallazgo se clasifica como riesgo alto de protocolo y se debe resolver antes de factorizar o tocar DTOs.
+
+
+## 10. Corrección de estado: auditoría Unity Editor ejecutada (12-12-2026)
+
+Esta sección **reemplaza las frases anteriores de las secciones 6 y 7 que indicaban que Unity Editor seguía pendiente de ejecución**. El workflow manual sí se ejecutó con los secretos de licencia del repositorio `ale5is/clickINTELINTE`, sin imprimir ni copiar sus valores:
+
+- Workflow: [PvZ Unity Editor Audit (Click Inteligente license)](https://github.com/ale5is/clickINTELINTE/actions/workflows/pvz-unity-editor-audit.yml).
+- Run: [49029333543](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543), `workflow_dispatch`, conclusión `success`.
+- Unity: `2022.3.62f3`; job Windows completado. `ProjectAuditRunner.RunBatch` terminó con código 0 y subió diez informes.
+- Artefacto: [pvz-unity-editor-audit, ID 16640288412](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543/artifacts/16640288412).
+- SHA-256 del ZIP: `7a09fe5b9de0926b88fe14ea3abe76eba0a806f943c58937c220175748c4b380`.
+
+### Resultados exactos del informe Unity Editor
+
+| Medición | Resultado |
+|---|---:|
+| MonoScripts indexados | 472 |
+| AnimationClips | 416 |
+| Animator Controllers | 155 |
+| Prefabs detectados | 250 |
+| Prefabs realmente recorridos | 247 |
+| Materiales detectados por AssetDatabase | 165 |
+| Shaders | 58 |
+| Escenas abiertas | 2 |
+| AnimationEvents | 427 |
+| Nombres de AnimationEvent sin candidato C# | 0 |
+| UnityEvents persistentes | 170 |
+| UnityEvents sin método público coincidente | 1 |
+| Missing Scripts en assets inspeccionados | 200 |
+| Referencias serializadas perdidas | 4 |
+
+Los 200 Missing Scripts se distribuyen en 23 prefabs: 195 en prefabs/recursos DebugUI y cinco en cuatro prefabs de gameplay confirmados por el Editor (`Star`: 1; `Zombie_jackson`: 2; `RhombusPortal`: 1; `SquarePortal`: 1). No se deben borrar automáticamente: los componentes DebugUI pueden pertenecer a una integración/paquete ausente y los de gameplay necesitan restaurar el GUID/clase y conservar los datos serializados.
+
+Las cuatro referencias perdidas exactas son:
+- `Assets/GameObject/Star.prefab` → `Star.light2`.
+- `Assets/GameObject/Zombie_jackson.prefab` → `JacksonZombie.SpotLight` y `JacksonZombie.CircleLight`.
+- `Assets/Scenes/level0.unity` → `New/Zombie_boss.fla._Stage_.FTRuntime.SwfClip._clip`.
+
+Los tres prefabs que Unity no pudo abrir son `EFObj.prefab`, `Heronsbill.prefab` y `Zombie_digger.prefab`. Unity informa dos raíces en cada uno; por eso el recorrido real fue 247/250. El candidato adicional de Light2D en `Zombie_digger` no está contado como Missing Script confirmado: debe inspeccionarse en Prefab Mode una vez resuelta la estructura de raíces.
+
+El único UnityEvent sin método público coincidente sigue siendo `UIManager.ConfirmPassword`, en el botón `Canvas/HostPassword/HostPassword/Confirm` de `level0.unity`. No se inventó un método sustituto ni se cambió el botón. Los 427 AnimationEvents tienen al menos un candidato por nombre, pero el reporte advierte correctamente que esto no prueba receiver, sobrecarga ni ejecución.
+
+### Diferencias y límites que deben conservarse
+
+- El informe Unity cuenta 165 materiales mediante `AssetDatabase.FindAssets("t:Material")`; el inventario YAML estático previo registraba 155 archivos `.mat`. Esta diferencia de diez debe reconciliarse antes de afirmar cobertura idéntica de materiales; no se debe ajustar el número por conjetura.
+- El Editor audit se ejecutó contra la rama `refactor/architecture-audit` tal como estaba al despacharse el run. Los tres commits posteriores al commit de la pasada estática más reciente solo modificaron `ARCHITECTURE_AUDIT_CLOSURE.md` y añadieron `NETWORK_DTO_SERIALIZATION_FINDING.md`; no cambiaron Assets ni el analizador. La auditoría estática del código actual continúa respaldada por [run 49035089716](https://github.com/ale5is/pvzecopavo/actions/runs/49035089716), success, con los informes 01–26.
+- El workflow ejecutó una auditoría de Editor de solo lectura; no ejecutó EditMode Test Runner, Play Mode, sesiones host/cliente, profiling ni validación visual/plataforma. No equivale a una compilación/build de juego ni a pruebas funcionales.
+
+### Pendientes funcionales que no se deben presentar como cerrados
+
+1. Abrir y resolver de forma controlada los tres prefabs multi-root, luego volver a ejecutar el auditor hasta cubrir 250/250.
+2. Restaurar los GUID/clases Light2D faltantes conservando fileID y valores serializados; inspeccionar `Zombie_digger` antes de tocarlo.
+3. Resolver el método correcto del UnityEvent `ConfirmPassword` tras determinar el comportamiento esperado de la pantalla de contraseña.
+4. Clasificar los 195 Missing Scripts DebugUI por GUID/paquete y decidir si el proyecto debe contener esa dependencia.
+5. Ejecutar pruebas EditMode/PlayMode de entrada, UI, placement, oleadas, pooling, animaciones, render, guardados, protocolo y reconexión; añadir round-trip Unity de los 25 DTO candidatos de R-16.
+6. Reconciliar 155 vs. 165 materiales y revisar los seis estados Animator vacíos con evidencia de comportamiento.
+
+**Estado resultante:** auditoría estática 01–26 validada en CI y auditoría estructural de Unity Editor ejecutada correctamente, con tres prefabs sin recorrer y hallazgos de integridad pendientes. La auditoría funcional integral todavía no está cerrada. PR #4 permanece Draft, sin merge; `main` no se modifica.
