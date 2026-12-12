@@ -221,14 +221,6 @@ Cada lote debe incluir mapa de callers, miembros públicos/serializados afectado
 
 **Destino propuesto:** `ChatInputView`, `ChatMessagePresenter`, `ChatCommandParser` (tokens/validación de argumentos), `ChatCommandRouter`, `ChatTransportAdapter` y handlers por dominio (`Admin`, `Gameplay`, `World`, `Player`). Añadir pruebas de permisos por comando, host/client, argumentos faltantes, espacios y mensajes privados.
 
-## 3.19 CreatePanel — editor de mapas/niveles y herramientas de gameplay
-
-**Tamaño observado:** 83 métodos, 16 dependencias singleton. Es un editor de contenido/cheats dentro del HUD: páginas normal/time/map/plant/zombie/custom info/tile/decoration; cambios de hora/clima/viento; flags de invencibilidad/infinite resources; selectores de grid; selección/inspección de plantas y zombis; HP/speed/attack; ladder/tomb/crater; clear/paint tile; guardar/cerrar custom map; comandos de red.
-
-**Guardas observadas:** `TryGetCustomMapEditor` valida `CustomScence`, mapa actual y lista; `SendEditorCommandIfServer` solo envía `CommandBag` desde servidor. `PlacePlant` usa `PlantManager.GetNewPlant` y `SeedBank.CheckPlant/PlantConfirm`; `PlaceZombie` usa `ZombieManager.UpdateZombie`. Preservar estas rutas y no permitir que un cliente modifique estado autoritativo localmente.
-
-**Destino propuesto:** separar `CreativeModeRoot`, `CreativeToolbar`, `TimeWeatherEditor`, `MapTilePainter`, `EntityPlacementTool`, `EntityInspector`, `SelectionOverlay`, `CustomContentSaveController` y `CreativeNetworkAdapter`. La UI debe ser declarativa/configurable; las herramientas ejecutan comandos de dominio, no modifican directamente los managers desde cada botón.
-
 **Matriz de autorización que debe migrarse sin cambios:**
 
 | Comando | Regla actual | Observación |
@@ -242,5 +234,13 @@ Cada lote debe incluir mapa de callers, miembros públicos/serializados afectado
 | `summon` | Deshabilitado explícitamente | No reactivar por accidente al migrar el parser |
 
 La implementación nueva debe centralizar `CommandPermissionPolicy` y validar también en el handler autoritativo del servidor, no confiar únicamente en el cliente/UI. El parser actual usa `Split(" ")` y captura cualquier excepción como error genérico; preparar tokenización/validación de argumentos, logging técnico local y pruebas de host/client por comando. El bucle busy-spin de `test` no debe migrarse a producción.
+
+## 3.19 CreatePanel — editor de mapas/niveles y herramientas de gameplay
+
+**Tamaño observado:** 83 métodos, 16 dependencias singleton. Es un editor de contenido/cheats dentro del HUD: páginas normal/time/map/plant/zombie/custom info/tile/decoration; cambios de hora/clima/viento; flags de invencibilidad/infinite resources; selectores de grid; selección/inspección de plantas y zombis; HP/speed/attack; ladder/tomb/crater; clear/paint tile; guardar/cerrar custom map; comandos de red.
+
+**Guardas observadas:** `TryGetCustomMapEditor` valida `CustomScence`, mapa actual y lista; `SendEditorCommandIfServer` solo envía `CommandBag` desde servidor. `PlacePlant` usa `PlantManager.GetNewPlant` y `SeedBank.CheckPlant/PlantConfirm`; `PlaceZombie` usa `ZombieManager.UpdateZombie`. Preservar estas rutas y no permitir que un cliente modifique estado autoritativo localmente.
+
+**Destino propuesto:** separar `CreativeModeRoot`, `CreativeToolbar`, `TimeWeatherEditor`, `MapTilePainter`, `EntityPlacementTool`, `EntityInspector`, `SelectionOverlay`, `CustomContentSaveController` y `CreativeNetworkAdapter`. La UI debe ser declarativa/configurable; las herramientas ejecutan comandos de dominio, no modifican directamente los managers desde cada botón.
 
 **Contrato exacto de CommandBag:** `OnlineNetworkServer.SendCommandBag` serializa siete flags: `Pinv`, `Zinv`, `DLiCy`, `SnInf`, `CdCle`, `ZomStop` y `VaseXray`; `OnlineNetworkClient` los aplica a `PlantManager.PlantInvincible`, `ZombieManager.ZombieInvincible/ZombieDontMove`, `SkyManager.DayLightCycle`, `PlayerManager.SunInfinite`, `SeedBank.isNoCD` y `LvItemManager.VaseAlwaysLight`. `PlantDontSleep` y `LVManager.StopSpawn` no forman parte del DTO ni disparan `SendCommandBag` desde sus botones. Mantener esa diferencia hasta probarla: `StopSpawn` es server-authoritative (el host deja de emitir spawns); `PlantDontSleep` requiere prueba de sueño/animación/acciones en cliente porque el flag no se replica explícitamente.
