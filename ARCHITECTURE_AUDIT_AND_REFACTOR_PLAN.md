@@ -4,10 +4,10 @@
 - Rama: refactor/architecture-audit.
 - Base: repair/sun-coin-shader-animation-audit.
 - main intacta. Sin compilación ni ejecución Unity.
-- Esta primera entrega documenta hechos y estrategia; no declara código muerto ni borra scripts.
+- Esta entrega documenta hechos y estrategia; no declara código muerto ni borra scripts.
 
 ## Inventario confirmado
-- 471 archivos C# (runtime, editor, framework y metadatos).
+- 471 archivos C# (470 runtime y 1 bajo Editor, según el árbol actual).
 - 416 clips .anim; 155 controladores Animator; 250 prefabs.
 - 58 shaders; 15 materiales bajo Assets/Material.
 - 2 escenas en Build Settings: Assets/Scenes/Boot.unity y Assets/Scenes/level0.unity.
@@ -15,16 +15,34 @@
 
 ## Hallazgos concretos de código
 
-| Archivo | Líneas | Métodos detectados | Responsabilidades observadas |
-|---|---:|---:|---|
-| 00_Core/GameManager.cs | 2.218 | 45 | Arranque, perfiles, guardado, ajustes, estadísticas, niveles y contenido personalizado. |
-| 00_Core/ZombieManager.cs | 2.392 | 55 | Ciclo de vida, selección/creación, consultas, sincronización y oleadas de zombis. |
-| 01_Gameplay/Plants/PlantBase.cs | 2.135 | 99 | Estado, colocación, animación, daño, estados alterados, red, efectos y eventos. |
-| 01_Gameplay/Zombies/ZombieBase.cs | 3.019 | 119 | Movimiento, combate, animación, agua, daño, estados, red, muerte y pooling. |
-| 01_Gameplay/World/LVManager.cs | extenso | — | Inicio de partida, oleadas, descansos, estados y comunicación con UI/red. |
-| 05_UI/SeedBank.cs | extenso | — | Selección, navegación, recursos, cartas, entrada y actualización visual. |
+| Archivo | Líneas | Responsabilidades observadas |
+|---|---:|---|
+| 00_Core/GameManager.cs | 2.218 | Arranque, perfiles, guardado, ajustes, estadísticas, niveles y contenido personalizado. |
+| 00_Core/ZombieManager.cs | 2.392 | Creación/selección de zombis, pooling, sincronización, oleadas y consultas espaciales. |
+| 00_Core/PlantManager.cs | 518 | Registro/ciclo de plantas, tipos, reinicio, pooling y selección de prefabs. |
+| 01_Gameplay/Plants/PlantBase.cs | 2.135 | Estado, colocación, animación, daño, estados alterados, red, efectos y eventos. |
+| 01_Gameplay/Zombies/ZombieBase.cs | 3.019 | Movimiento, combate, animación, agua, daño, estados, red, muerte y pooling. |
+| 01_Gameplay/World/LVManager.cs | 3.177 | Máquina de estados de partida, inicio, oleadas, descansos, reinicios y fin de partida. |
+| 01_Gameplay/World/MapManager.cs | — | Registro de mapas, obstáculos, charcos, caminos de hielo y portales. |
+| 05_UI/SeedBank.cs | 2.538 | Selección, navegación, recursos, cartas, entrada y actualización visual. |
 
-Los tamaños y cantidad de métodos son indicadores de riesgo, no prueba de código innecesario. Los singletons y las referencias cruzadas entre gameplay, UI, guardado y red aumentan el acoplamiento. No deben eliminarse en bloque: primero se debe mapear quién los consume, orden de inicialización, persistencia y referencias serializadas.
+Los tamaños y cantidad de métodos son indicadores de riesgo, no prueba de código innecesario. La revisión estática confirma que PlantBase y ZombieBase concentran reglas de dominio, presentación, estados temporales, efectos, pooling y sincronización. GameManager mezcla persistencia, selección de perfiles, estadísticas, ajustes y contenido personalizado. ZombieManager mezcla fábrica de prefabs, spawn, red y consultas espaciales. La extracción debe respetar APIs heredadas y callbacks de las clases derivadas.
+
+## Ciclo de vida y dependencias confirmadas
+
+- GameManager valida duplicados en Awake, persiste con DontDestroyOnLoad y ejecuta InitializeStartup desde Start. BootLoader espera a GameManager.Instance y luego a IsStartupReady; este contrato de progreso/ready no se puede romper al extraer Bootstrap o Persistence.
+- AudioManager también protege su singleton y persiste con DontDestroyOnLoad. Su configuración depende de GameManager.AudioConf.
+- PlantManager, ZombieManager, LVManager, MapManager y SeedBank asignan Instance directamente en Awake sin la misma protección contra duplicados. No se debe unificar a ciegas: primero hay que comprobar si existen instancias por modo, escenas aditivas o reinicios.
+- PlantManager y ZombieManager viven como componentes del GameObject raíz Managers en level0. LVManager también está en ese objeto. MapManager y AudioManager son raíces separadas. GameManager es otra raíz separada.
+- BootLoader está en el Canvas de Boot, marca DontDestroyOnLoad y se destruye al completar la carga/espera de GameManager.
+- SeedBank busca el hijo "SunNumText" por nombre mediante Transform.Find; esa relación de jerarquía es un contrato implícito y debe convertirse en referencia serializada o componente de vista sin romper prefabs.
+- LVManager mantiene referencias serializadas a BattlePlayerList y FlagMeter y coordina eventos de ZombieManager. UI y simulación están acopladas.
+- PlantBase y ZombieBase contienen métodos públicos/protegidos que pueden ser invocados desde clases derivadas, AnimationEvents, UnityEvents, mensajes de red y prefabs. No considerar un método muerto solo porque no tenga referencias C# directas.
+
+### Composición real de level0
+El YAML de la escena contiene 1.621 GameObjects y 29 raíces. El GameObject Managers contiene PlantManager, ZombieManager y LVManager, además de otros componentes aún por identificar. Canvas contiene 30 hijos raíz y combina pantallas frontend, paneles multiplayer y elementos de HUD. Main Camera contiene 11 hijos y varios efectos. MultiplayerScene y StoreScence son grupos de UI separados, pero continúan dentro de la misma escena física. GameManager, AudioManager, MapManager y los objetos de red son raíces separadas.
+
+El detalle de raíces y la clasificación preliminar están en SCENE_RESPONSIBILITY_MAP.md. Los destinos allí son propuestas; no son una migración ya aplicada.
 
 ## Arquitectura destino
 
@@ -42,6 +60,13 @@ Los tamaños y cantidad de métodos son indicadores de riesgo, no prueba de cód
 - Editor: inspectores, drawers, asistentes de migración y validación.
 
 Usar ScriptableObjects para datos editables de plantas, zombis, proyectiles, oleadas, mapas, economía, dificultad y modos. No usarlos como contenedores de estado mutable de una partida. Crear validadores para IDs duplicados, referencias nulas y configuraciones incompletas. Los componentes de escena deben quedar pequeños y con referencias explícitas.
+
+## CI y límites de validación
+
+- El workflow pvz-validation-builds.yml solo tiene trigger push en repair/full-project-audit (con paths Assets, Packages, ProjectSettings y el propio workflow) y workflow_dispatch; no tiene trigger pull_request.
+- Por eso, los commits de refactor/architecture-audit no disparan automáticamente esa compilación por push. No hay runs asociados al head actual del PR #4.
+- Las ejecuciones recientes de ese workflow en repair/full-project-audit pertenecen al PR #1, no al PR #4. No deben presentarse como validación de esta rama.
+- El workflow compila Windows x64 y Android en matriz; no se ejecutó durante esta auditoría. La preferencia de esta etapa es no compilar hasta cerrar el análisis y tener autorización.
 
 ## Plan por fases
 
