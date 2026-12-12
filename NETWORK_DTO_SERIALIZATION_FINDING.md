@@ -76,3 +76,39 @@ Usar `[System.Serializable]` evita agregar `using System;` a cada archivo. No re
 - No se aplicó el atributo en esta fase: este PR sigue siendo auditoría y plano de cambios; los DTO y el protocolo permanecen intactos.
 
 **No fusionar ni empezar una migración mayor del protocolo hasta que R-16 tenga prueba de serialización y de red en Unity.**
+
+## 6. Inventario exacto de los 25 tipos y sus campos
+
+Se cotejaron los 47 archivos `.cs` de `Assets/Scripts/03_Multiplayer/Messages/` directamente en la rama de código base. Los siguientes 25 tipos carecen de `[Serializable]`; los campos que deben conservarse literalmente son:
+
+| Archivo / tipo | Campos públicos actuales |
+|---|---|
+| `AddCardBag.cs` / `AddCardBag` | `List<CardType> CardTypes` |
+| `CardSpawn.cs` / `CardSpawn` | `int OnlineId`; `SpawnCardType spawnType`; `CardType cardType`; `Vector2 SpaPos`; `Vector2 TwoFloat` |
+| `ClickedSun.cs` / `ClickedSun` | `int OnlineSunId`; `bool FlyPos`; `Vector2 pos` |
+| `ConnectInfo.cs` / `ConnectInfo` | `string msg` |
+| `FallHailSpawn.cs` / `FallHailSpawn` | `int type`; `Vector2 pos`; `float scale` |
+| `FlagMeterSyn.cs` / `FlagMeterSyn` | `int Type`; `string SpTxt`; `float FillA`; `List<float> FlagPos` |
+| `GetAcvment.cs` / `GetAcvment` | `Acvname acv` |
+| `JoinSpecApply.cs` / `JoinSpecApply` | `bool isJoin` |
+| `JoinTeamApply.cs` / `JoinTeamApply` | `bool isRed` |
+| `MeltSpawn.cs` / `MeltSpawn` | `int Type`; `int line`; `Vector2 Pos` |
+| `PlayerMap.cs` / `PlayerMap` | `string PlayerName`; `Vector2 Pos` |
+| `PortalSpawn.cs` / `PortalSpawn` | `int OnlineId`; `int type`; `List<Vector2> Pos = new List<Vector2>()` |
+| `PrivateChatMsg.cs` / `PrivateChatMsg` | `string PlayerName`; `string content` |
+| `PvPModeSyn.cs` / `PvPModeSyn` | `PvPMode Mode` |
+| `PvPTeamList.cs` / `PvPTeamList` | `List<string> red = new List<string>()`; `List<string> blue = new List<string>()` |
+| `ReConnectInfo.cs` / `ReConnectInfo` | `bool isWait`; `List<string> names = new List<string>()` |
+| `SelectCard.cs` / `SelectCard` | `bool isBack`; `bool noAnim`; `string PlayerName`; `PlantType plantType`; `ZombieType zombieType`; `int cardId` |
+| `SelectPrepare.cs` / `SelectPrepare` | `string PlayerName`; `bool isPrepare` |
+| `SpectList.cs` / `SpectList` | `List<string> names = new List<string>()` |
+| `SynBooty.cs` / `SynBooty` | `bool isSpawn`; `Vector2 pos`; `string info1`; `string info2`; `string info3`; `PlantType BootyPlant`; `BootySprite sprite` |
+| `SynGrid.cs` / `SynGrid` | `Vector2 GridPos`; `bool isHave`; `int[] SynCode = new int[4]` |
+| `TimetableSyn.cs` / `TimetableSyn` | `WeatherType type`; `int WeSc`; `WeatherType type2`; `int WeSc2` |
+| `VaseSpawn.cs` / `VaseSpawn` | `int OnlineId`; `VaseType vaseType`; `Vector2 GridPos` |
+| `SlotMchBag.cs` / `SlotMchBag` | `int num`; `Vector2 mapPos`; `SlotMachineCard card = new SlotMachineCard()` |
+| `WaitReconnectBag.cs` / `WaitReconnectBag` | `List<string> names = new List<string>()` |
+
+**Control de cobertura:** los otros 22 archivos de mensajes tienen atributo Serializable o no son parte de este hallazgo. Entre ellos, `CommandBag`, `PlantSpawn`, `ZombieSpawn`, `GameOver`, `GraveStoneSpawn`, `LightingSpawn`, `LoadLVBag`, `OnlinePlayerInfo`, `PlantPreview`, `PlayerInfo`, `PuddleSpawn`, `ShovelPreview`, `SunNumBag`, `SunSpawn`, `SynItem`, `SynMap`, `TimeCmd`, `ToolApply`, `UpdateCardCD`, `WaveComing`, `WeatherChange`, `ZombiePreview` y `ZombieSpawnApply` ya llevan el atributo. El directorio contiene 47 archivos; esta cuenta incluye los 25 faltantes y 22 controles positivos.
+
+**Clasificación de uso:** 23 de los 25 faltantes están referenciados por `JsonUtility.FromJson<T>` en los routers; `SlotMchBag` tiene uso cliente en `JsonUtility.ToJson`; `WaitReconnectBag` no aparece en esos routers y queda como legacy/no consumidor identificado. No eliminarlo sin una búsqueda completa de referencias dinámicas/serializadas.
