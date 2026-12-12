@@ -337,7 +337,7 @@ La correspondencia cubre 153 componentes de Unity UI/EventSystems y 42 component
 - 4 referencias de objeto perdidas: tres campos de luces de gameplay y un asset SWF de Zombie_boss; los campos de luz deben volver a resolverse al restaurar URP Light2D, mientras el clip SWF requiere recuperar el asset original o reconstrucción fiel.
 - 3 prefabs no recorridos: EFObj, Heronsbill y Zombie_digger. El YAML versionado muestra un Transform raíz por prefab, mientras la ejecución Unity registró error de múltiples raíces; la causa de la discrepancia sigue sin demostrarse. No reparentar ni reescribir prefabs sin una reproducción exacta en Unity.
 
-**Estado de auditoría:** inventario estático 01–27 validado; jerarquía Unity Editor 2/2 escenas y 247/250 prefabs validada; mapeo de GUID DebugUI 195/195 validado. La reparación de integridad, las pruebas Play Mode y la auditoría funcional end-to-end siguen pendientes. No se modificó gameplay, protocolo, escenas, prefabs ni shaders.
+**Estado de auditoría:** inventario estático 01–28 validado; jerarquía Unity Editor 2/2 escenas y 247/250 prefabs validada; mapeo de GUID DebugUI 195/195 validado. La reparación de integridad, las pruebas Play Mode y la auditoría funcional end-to-end siguen pendientes. No se modificó gameplay, protocolo, escenas, prefabs ni shaders.
 
 
 ## 18. Diagnóstico adicional de los tres prefabs rechazados por Unity
@@ -400,3 +400,18 @@ Distribución por área:
 Ejemplos que **no deben eliminarse por falta de adjunto**: `PlantBase` y `ZombieBase` (clases base de jerarquías instanciadas mediante variantes); `Grid`, `MapBase`, `PoolManager` (servicios/objetos consumidos por managers); los 54 scripts Multiplayer (DTO/envelopes/handlers/control local); los nueve modelos Save; y las clases `SwfClipAsset`, `SwfAsset`, utilidades y yield instructions de FTRuntime. La clasificación final debe combinar herencia (informe 24), llamadas/candidatos (17/23), edges (18), referencias serializadas (22), recursos/carga dinámica y consumidores `Resources.Load`, reflexión, string dispatch y `AddComponent`.
 
 **Regla para migración:** cada uno de los 472 scripts debe recibir destino y owner aunque no tenga instancias serializadas. Antes de eliminar o fusionar cualquiera de los 157, exigir búsqueda de constructores, `AddComponent`, `Resources.Load`, `ScriptableObject.CreateInstance`, reflexión, herencia, RPC/DTO, UnityEvents, AnimationEvents, `SendMessage`/`Invoke` y referencias por string.
+
+
+## 23. Catálogo unificado de migración para los 472 scripts
+
+Se añadió `28-script-migration-catalog.csv` al auditor estático y al gate obligatorio de CI. El reporte une por ruta exacta, no por orden de filas, la matriz de responsabilidad/riesgo (16) con el cruce de instancias en escenas y prefabs (21). Una primera validación detectó una unión posicional incorrecta; se corrigió a un join por `script_path` y el artefacto final se verificó campo por campo contra ambos informes de origen.
+
+- Run final: [49039567034](https://github.com/ale5is/pvzecopavo/actions/runs/49039567034), conclusión `success`.
+- Artefacto: [16644727009](https://github.com/ale5is/pvzecopavo/actions/runs/49039567034/artifacts/16644727009), SHA-256 `690bd143d2689de3cd7e11862c5cbdfcd5f602febf79fc7ba264029e0146a264`.
+- 472 filas, 472 scripts únicos.
+- Coincidencia 472/472 con `16-script-responsibility-matrix.csv` para rol/dirección de refactor.
+- Coincidencia 472/472 con `21-script-scene-prefab-crossref.csv` para instancias, conteos y listas de uso en escenas/prefabs.
+- 300 instancias directas en escenas y 530 en prefabs registradas en el cruce.
+- 157 scripts sin adjunto directo, ya clasificados por área en la sección 22; no se interpretan como código muerto.
+
+Este catálogo es la entrada por script para la migración: indica área, tamaño, métodos/callbacks aproximados, señales de red/pooling/espacial/persistencia/reflexión/strings, riesgo, dirección propuesta y cada escena/prefab que lo adjunta. Los CSV 17, 18, 22, 23 y 24 aportan los detalles por método, edges, campos serializados, callers y herencia. Sigue siendo una extracción estática: overloads, dispatch, herencia, callbacks Unity y usos dinámicos requieren revisión antes de mover/eliminar tipos.
