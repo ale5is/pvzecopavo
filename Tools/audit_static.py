@@ -639,3 +639,36 @@ summary += [
     "- These are static navigation aids; public call counts do not prove dead code and frame candidates do not prove performance regressions."
 ]
 (OUT / "00-summary.md").write_text("\\n".join(summary) + "\\n", encoding="utf-8")
+
+
+# Serializable JSON contract inventory for save models and network DTOs.
+_contract_rows = []
+for _path, _src in _source_by_path.items():
+    if not ("/04_Save/Models/" in _path or "/03_Multiplayer/Messages/" in _path):
+        continue
+    _classes = list(re.finditer(r"(?m)^\\s*(?:public|internal)\\s+(?:partial\\s+)?class\\s+(\\w+)", _src))
+    for _ci, _cm in enumerate(_classes):
+        _end = _classes[_ci+1].start() if _ci+1 < len(_classes) else len(_src)
+        _start = _cm.start()
+        _prefix = _src[max(0,_start-180):_start]
+        _serializable = bool(re.search(r"\\[Serializable\\]", _prefix))
+        _class_name = _cm.group(1)
+        _class_body_open = _src.find("{", _cm.end(), _end)
+        _class_body = _extract_braced_body(_src, _class_body_open) if _class_body_open >= 0 else ""
+        _fields = []
+        for _fm in _field_re.finditer(_class_body):
+            if _fm.group("vis") != "public": continue
+            _fields.append("%s:%s" % (_fm.group("name"), _fm.group("type")))
+        _contract_rows.append([
+            _path, _class_name, "Serializable" if _serializable else "MISSING-Serializable-attribute",
+            ";".join(_fields), len(_fields),
+            "Review JsonUtility compatibility; attribute check is source-text heuristic"
+        ])
+write_csv("26-save-and-network-contract-schema.csv", [
+    "source_path","class","serializable_attribute","public_field_schema","field_count","interpretation"
+], _contract_rows)
+summary += [
+    "- Save/network contract classes indexed: %s" % len(_contract_rows),
+    "- Classes without adjacent [Serializable] attribute: %s" % sum(1 for r in _contract_rows if r[2] != "Serializable")
+]
+(OUT / "00-summary.md").write_text("\\n".join(summary) + "\\n", encoding="utf-8")
