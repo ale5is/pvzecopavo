@@ -9,7 +9,7 @@
 ## Inventario confirmado
 - 471 archivos C# (470 runtime y 1 bajo Editor, según el árbol actual).
 - 416 clips .anim; 155 controladores Animator; 250 prefabs.
-- 58 shaders; 15 materiales bajo Assets/Material.
+- 58 shaders y 155 materiales `.mat` en el proyecto completo (el subconjunto `Assets/Material` no representa todos los materiales: también hay materiales generados bajo `Assets/Resources/materials/generated` y otros directorios).
 - 2 escenas en Build Settings: Assets/Scenes/Boot.unity y Assets/Scenes/level0.unity.
 - Paquetes: Input System 1.14.2, Netcode for GameObjects 1.12.2, URP 14.0.12, Lobby 1.3.0, Relay 1.2.0, TMP 3.0.9, uGUI 1.0.0 y Unity Test Framework 1.1.33.
 
