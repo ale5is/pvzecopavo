@@ -6,7 +6,7 @@ Esta referencia conecta los hallazgos de código con los mapas generados por el 
 
 ## Evidencia y cobertura del último escaneo
 
-Ejecución estática: [run 49032006887](https://github.com/ale5is/pvzecopavo/actions/runs/49032006887), conclusión success, head del escaneo 7bbfa25b19cd97eefb48b5c71a79c1e041fac3ed. Artefacto: [pvz-static-full-project-audit](https://github.com/ale5is/pvzecopavo/actions/runs/49032006887/artifacts/16641397005), ID 16641397005, SHA-256 c6a5cde9244a39ce8b75e7913ab18cf53b667da786ebab042a82190ecc4aeed9.
+Ejecución estática: [run 49039567034](https://github.com/ale5is/pvzecopavo/actions/runs/49039567034), conclusión success, head del escaneo ad4522727003e57ac0890ec816418d319ea32e4f. Artefacto: [pvz-static-full-project-audit](https://github.com/ale5is/pvzecopavo/actions/runs/49039567034/artifacts/16644727009), ID 16644727009, SHA-256 690bd143d2689de3cd7e11862c5cbdfcd5f602febf79fc7ba264029e0146a264.
 
 Informes nuevos:
 - 17-script-method-reference-map.csv: 3.607 declaraciones de método aproximadas en 351 scripts. Registra firma, clase contenedora aproximada, línea, dependencias singleton, búsquedas de componentes, llamadas de tipo, dispatch por string, coroutines, red, Animator y persistencia.
@@ -14,6 +14,7 @@ Informes nuevos:
 - 19-scene-object-script-map.csv: 4.966 filas de objeto/componente para las dos escenas, con raíz, padre, profundidad, componente y script.
 - 20-prefab-script-usage.csv: 983 componentes MonoBehaviour indexados en 226 prefabs, con GUID y ruta cuando se resuelve dentro de Assets.
 - 21-script-scene-prefab-crossref.csv: matriz de los 472 scripts con conteo y lista de escenas/prefabs donde están adjuntos.
+- 28-script-migration-catalog.csv: catálogo unificado de 472 scripts que cruza área/riesgos/dirección propuesta con todas las escenas y prefabs donde se adjuntan; validado 472/472 contra los informes 16 y 21.
 
 Cobertura de escenas en el mapa:
 - Boot: 12 GameObjects, 3 raíces, 1 script propio adjunto (BootLoader).
