@@ -202,3 +202,15 @@ El informe `25-frame-callback-cost-candidates.csv` contiene 87 ubicaciones heur�
 Scripts con más ubicaciones: `BulletPult.cs` (19), `SlotMachine.cs` (10), `BulletBase.cs` (7), `Basketball.cs` (7), `LawnMower.cs` (5), `Glove.cs` (4) y `ConveyorBelt.cs` (4).
 
 **No son 49 allocations GC confirmadas ni 87 problemas de rendimiento.** El detector también marca construcciones de structs como `new Vector3`, que no equivalen a heap allocation administrada, y no mide frecuencia, cantidad de entidades ni tiempo CPU. El primer pase de profiling debe cubrir disparos de catapulta/efectos, movimiento de proyectiles, oleadas con muchos zombis, cinta de cartas y slot machine; registrar GC Alloc/frame, CPU ms, instancias/destrucciones y coste de consultas. Solo después decidir caching, object pooling, buffers o índices espaciales.
+
+
+## High-confidence cleanup and stability candidates from the directed method audit
+
+1. **Dead field:** `MapManager.pointList` is private, declared once and never read/written elsewhere in the class. Remove only after a repository-wide name/reflection check.
+2. **Debug CPU burn:** `ChatInput.TestCommand` starts a `Thread` with a tight `while(get)` loop over a shared non-volatile bool. It can consume a core and may not observe cancellation. Remove from release or replace with a cancellable diagnostic worker; do not migrate it into gameplay services.
+3. **Lazy view singleton:** seven gameplay calls use `StatsManager.Instance` without guards while the only component is on an inactive Statistics page. This is primarily a crash/stability risk; move counter ownership into an active `StatsService` and route writes through one API.
+4. **Unbounded pool growth:** `PoolManager` retains returned objects per prefab without an observed maximum/trim policy. Preserve its LIFO/reentrancy contract first; add per-prefab telemetry and only then a configurable cap/trim policy, because destroying pooled objects may change performance spikes.
+5. **Reflection dispatch:** 125 private `LVxxxxx` methods are looked up by name, with fallback to `LV10001`; Android uses IL2CPP. Replace with an explicit LevelCatalog to avoid AOT stripping and silent fallback.
+6. **High-coupling monoliths:** `GameManager` (65 KB/2,154 lines), `CreatePanel` (83 methods/16 singleton dependencies), `ChatInput` (29/17), `PlantBase` (99/14) and `ZombieBase` (118/14) are extraction targets. Their primary benefit is deterministic ownership/testability; do not claim frame-time gains until profiled.
+
+These are evidence-backed candidates, not permission to delete or rewrite them during the audit phase. Performance changes require profiler captures on the same scene/device/config before and after migration.
