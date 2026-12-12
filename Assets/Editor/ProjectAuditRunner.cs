@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
@@ -34,6 +35,11 @@ public static class ProjectAuditRunner
     private static int unresolvedPersistentEvents;
     private static int prefabCount;
     private static int sceneCount;
+    private static FieldInfo swfManagerInstanceField;
+    private static object previousSwfManagerInstance;
+    private static GameObject swfManagerAuditObject;
+    private static Scene swfManagerAuditScene;
+    private static Scene previousActiveScene;
 
     [MenuItem("Tools/PvZ/Run Full Project Audit (Read Only)")]
     public static void RunFromMenu()
@@ -101,7 +107,15 @@ public static class ProjectAuditRunner
         AuditScripts(scripts);
         AuditClips(clips);
         AuditControllers(controllers);
-        AuditPrefabs(prefabs);
+        BeginSwfManagerPrefabAuditGuard();
+        try
+        {
+            AuditPrefabs(prefabs);
+        }
+        finally
+        {
+            EndSwfManagerPrefabAuditGuard();
+        }
         AuditScenes(scenes);
         AuditMaterials(materials);
         AuditShaders(shaders);
@@ -522,6 +536,72 @@ public static class ProjectAuditRunner
             Transform child = root.transform.GetChild(i);
             WalkHierarchy(child.gameObject, assetPath, hierarchyPath + "/" + child.name, target, scene, rootIndex);
         }
+    }
+
+    // SwfClip and SwfClipController run in Edit Mode. Their OnEnable calls
+    // SwfManager.GetInstance(true), which creates a second root GameObject when
+    // no manager exists. PrefabUtility.LoadPrefabContents then rejects otherwise
+    // valid one-root prefabs. Prime the private singleton with an inactive,
+    // non-persistent guard in a temporary scene so prefab inspection stays read-only.
+    private static void BeginSwfManagerPrefabAuditGuard()
+    {
+        Type managerType = null;
+        Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+        for (int i = 0; i < assemblies.Length && managerType == null; i++)
+            managerType = assemblies[i].GetType("FTRuntime.SwfManager", false);
+
+        if (managerType == null)
+        {
+            Summary.AppendLine("- SWF prefab-load guard: FTRuntime.SwfManager type not found; no guard installed.");
+            return;
+        }
+
+        swfManagerInstanceField = managerType.GetField("_instance", BindingFlags.Static | BindingFlags.NonPublic);
+        if (swfManagerInstanceField == null)
+        {
+            Summary.AppendLine("- SWF prefab-load guard: private _instance field not found; no guard installed.");
+            return;
+        }
+
+        previousSwfManagerInstance = swfManagerInstanceField.GetValue(null);
+        UnityEngine.Object existing = previousSwfManagerInstance as UnityEngine.Object;
+        if (existing != null)
+        {
+            Summary.AppendLine("- SWF prefab-load guard: existing manager instance reused.");
+            return;
+        }
+
+        previousActiveScene = SceneManager.GetActiveScene();
+        swfManagerAuditScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+        swfManagerAuditObject = new GameObject("__PvZ_Audit_SwfManagerGuard");
+        swfManagerAuditObject.hideFlags = HideFlags.HideAndDontSave;
+        swfManagerAuditObject.SetActive(false);
+        SceneManager.MoveGameObjectToScene(swfManagerAuditObject, swfManagerAuditScene);
+
+        Component guard = swfManagerAuditObject.AddComponent(managerType);
+        swfManagerInstanceField.SetValue(null, guard);
+        Summary.AppendLine("- SWF prefab-load guard: inactive temporary singleton installed to prevent Edit Mode callbacks from creating extra prefab roots.");
+    }
+
+    private static void EndSwfManagerPrefabAuditGuard()
+    {
+        if (swfManagerInstanceField != null)
+            swfManagerInstanceField.SetValue(null, previousSwfManagerInstance);
+
+        if (swfManagerAuditObject != null)
+            UnityEngine.Object.DestroyImmediate(swfManagerAuditObject);
+
+        if (swfManagerAuditScene.IsValid() && swfManagerAuditScene.isLoaded)
+            EditorSceneManager.CloseScene(swfManagerAuditScene, true);
+
+        if (previousActiveScene.IsValid() && previousActiveScene.isLoaded)
+            SceneManager.SetActiveScene(previousActiveScene);
+
+        swfManagerInstanceField = null;
+        previousSwfManagerInstance = null;
+        swfManagerAuditObject = null;
+        swfManagerAuditScene = default(Scene);
+        previousActiveScene = default(Scene);
     }
 
     private static void AuditPrefabs(string[] guids)
