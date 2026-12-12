@@ -1,54 +1,57 @@
-# Auditoría de shaders y animaciones de sprites (soles y monedas)
+# Auditoría y reparación de compatibilidad de shaders y animaciones (soles y monedas)
 
 ## Alcance y seguridad
 
 - Rama de partida: `repair/full-project-audit`.
 - Rama secundaria: `repair/sun-coin-shader-animation-audit`.
-- No se modifica `main`.
-- No se ejecutaron compilaciones ni pruebas en Unity.
-- Este documento separa hallazgos confirmados de puntos pendientes; no se considera reparado un efecto que solo fue inspeccionado.
+- `main` no se modificó.
+- No se ejecutaron compilaciones ni pruebas visuales en Unity.
+- Este informe distingue reparación estática confirmada de validación visual pendiente.
 
-## Hallazgos confirmados
+## Reparación aplicada
+
+### Material compartido por monedas de oro y plata
+
+Se cambió en `Assets/Material/AMaterial_P2Lit.mat` la referencia de shader que apuntaba al GUID `0f8dde6799496db42ab8e8cd10c34d2e` (sin fuente shader correspondiente dentro de los shaders versionados del proyecto) para utilizar el shader existente `LitBaseShader`, GUID `88f3dbf9bf1f1bb468c2ba8e536c0fe0`.
+
+La sustitución se eligió comparando las curvas reales de los clips con las propiedades que declara y procesa `LitBaseShader`; no fue una elección basada solo en el nombre del shader.
+
+**Bindings comprobados:**
+- Oro, `Assets/AnimationClip/normal_1.anim` (GUID `5829ac4f5e641144484b8e166d320d1f`): `material._ScaleX`, `material._ScaleY`, `material._IsVisible`, `material._Alpha`, `material._AngleX`, `material._AngleY` en `COINGLOW`, `COIN_BLACK_GOLD`, `COIN_GOLD_DOLLAR` y `COIN_SHADING`; además anima `m_LocalPosition.x/y/z` de las cuatro capas.
+- Plata, `Assets/AnimationClip/normal_2.anim` (GUID `b717eaba296bcd64bb39f8031849d7f3`): las mismas propiedades de material en `COINGLOW`, `COIN_BLACK`, `COIN_SILVER_DOLLAR` y `COIN_SHADING`; además anima sus posiciones locales.
+- `LitBaseShader` declara y usa `_ScaleX`, `_ScaleY`, `_AngleX`, `_AngleY`, `_Alpha` y `_IsVisible`. En el fragment shader, `clip(_IsVisible + 0.5)` aplica la visibilidad animada; el vertex shader aplica escalado y rotación. `_Alpha` controla la transparencia.
+
+**Integridad de prefabs:**
+- `Goldcoin.prefab` conserva sus cuatro SpriteRenderer/capas; los cuatro asignan el material `AMaterial_P2Lit`.
+- `Silvercoin.prefab` conserva sus cuatro SpriteRenderer/capas; los cuatro asignan el mismo material.
+- No se cambiaron sprites, jerarquías, sorting orders, clips ni controladores.
 
 ### Sol
 
-- `Assets/GameObject/Sun.prefab` asigna a sus tres `SpriteRenderer` el material GUID `a3a1adcbb063b784a830353124750255` (BaseUnitLitShaderMat).
-- Ese material usa `LitBaseShader` (shader GUID `88f3...`, según la inspección anterior).
-- El prefab mantiene un Animator en el hijo `Animation`, con el controlador `Sun_Controller`.
-- `Sun_Controller` tiene un estado por defecto `anim_idel`, cuyo clip GUID es `ee249398b00954e4ead51e329ec6b59a`.
-- La rama de auditoría ya contiene un cambio en `Assets/Shader/LitBaseShader.shader`: el pase declara explícitamente que es un sprite unlit y deja de multiplicar el RGB por las texturas de máscara/normal. Conserva propiedades serializadas como `_MainTex`, `_Color`, `_RendererColor`, `_Brightness`, `_AngleX/Y`, `_ScaleX/Y`, `_Alpha` y `_IsVisible`.
-- Ese cambio puede evitar el oscurecimiento causado por mapas que no se consumen como iluminación, pero no demuestra por sí solo que todas las animaciones del sol estén reparadas. Tampoco implementa iluminación 2D real.
+- `Assets/GameObject/Sun.prefab` utiliza `BaseUnitLitShaderMat`, que ya referencia `LitBaseShader`.
+- `Assets/AnimationClip/anim_idel.anim` (GUID `ee249398b00954e4ead51e329ec6b59a`) anima en `SUN1`, `SUN2` y `SUN3`: `material._AngleX`, `material._AngleY`, `material._ScaleX`, `material._ScaleY`, `material._IsVisible`, `material._Alpha`, además de `m_LocalPosition.x/y/z`.
+- `LitBaseShader` ya implementa esos bindings, incluido `clip(_IsVisible + 0.5)`. No se cambió el material ni el clip del sol.
+- El cambio preexistente de `LitBaseShader.shader` en la rama de auditoría evita multiplicar el RGB por mapas de máscara/normal que el pase unlit no utiliza como iluminación. No equivale a implementar iluminación 2D real.
 
-### Monedas
+## Inventario de compatibilidad verificado en este alcance
 
-- `Assets/GameObject/Goldcoin.prefab` asigna el mismo material GUID `7ccab87021924bb4aba3434f21dcd058` a las capas visuales `COINGLOW`, `COIN_BLACK_GOLD`, `COIN_GOLD_DOLLAR` y `COIN_SHADING`.
-- El material se llama `AMaterial_P2Lit` y apunta al shader GUID `0f8dde6799496db42ab8e8cd10c34d2e`, que no es el shader del sol.
-- El material serializa propiedades que merecen conservarse al reparar compatibilidad: `_MainTex`, `_MaskTex`, `_NormalMap`, `_AlphaTex`, `_Color`, `_RendererColor`, `_Alpha`, `_Brightness`, `_AngleX/Y`, `_ScaleX/Y`, `_IsVisible`, `_EnableExternalAlpha`, `_OpenGray`, `_OpenBrightness`, `_OpenSolid`, además de propiedades estándar de superficie/emisión.
-- El hijo `Animation` usa `GoldCoin_Controller`, cuyo estado por defecto `normal` apunta al clip GUID `5829ac4f5e641144484b8e166d320d1f`.
-- El prefab contiene además un componente que recibe los cuatro SpriteRenderer, por lo que cualquier reparación debe conservar las cuatro capas y su orden/relación. No debe sustituirse únicamente el material de una capa.
+| Objeto | Clip/controlador | Propiedades animadas | Shader/material | Estado |
+|---|---|---|---|---|
+| Sol | `anim_idel` / `Sun_Controller` | Ángulos, escalas, alpha, visibilidad y posición | `BaseUnitLitShaderMat` → `LitBaseShader` | Contrato de propiedades compatible; sin prueba visual |
+| Moneda oro | `normal_1` / `GoldCoin_Controller` | Ángulos, escalas, alpha, visibilidad y posición en 4 capas | `AMaterial_P2Lit` → `LitBaseShader` (reparado) | Referencia corregida; sin prueba visual |
+| Moneda plata | `normal_2` / `SilverCoin_Controller` | Ángulos, escalas, alpha, visibilidad y posición en 4 capas | `AMaterial_P2Lit` → `LitBaseShader` (reparado) | Referencia corregida; sin prueba visual |
+
+## Riesgos y límites restantes
+
+1. La reparación del material es estáticamente coherente con las curvas y las propiedades del shader, pero requiere abrir el proyecto en Unity y comprobar visualmente giro, escala, desaparición, alpha y glow en Windows y Android.
+2. No se ha terminado el inventario de todos los clips/materiales del juego (plantas, zombis, fuego, explosiones, partículas, luces, FX FlashTools y UI). No se debe interpretar esta tabla como una auditoría global del proyecto.
+3. Los shaders FlashTools restaurados y sus variantes deben validarse por separado en URP; no se reasignaron a monedas ni soles.
+4. No se alteraron las curvas originales ni se eliminaron capas para ocultar síntomas.
 
 ## Comparación con main
 
-- La comparación de referencias informó que `repair/full-project-audit` está 1030 commits por delante y 0 detrás de `main` en el momento de la consulta.
-- Los prefabs/controladores de sol y monedas inspeccionados son iguales entre `main` y la rama de auditoría; no se encontró una corrección de clips/controladores en esos assets.
-- El cambio visible relevante del shader del sol ya existe en la rama de auditoría; no se debe atribuir como un cambio nuevo de esta rama secundaria.
+La comparación de referencias consultada anteriormente mostró `repair/full-project-audit` 1030 commits por delante y 0 detrás de `main`. Los prefabs y controladores de sol/monedas inspeccionados eran iguales entre las ramas. Esta rama secundaria contiene la reparación localizada del material de monedas y este informe; `main` permanece intacto.
 
-## Pendientes que bloquean una reparación segura
+## Estado final
 
-1. Resolver el shader GUID `0f8dde6799496db42ab8e8cd10c34d2e` a su archivo fuente real. Las búsquedas de código disponibles no devolvieron coincidencia; esto no prueba que el asset falte, ya que puede provenir de un paquete o de un archivo fuera del índice de búsqueda.
-2. Obtener los archivos `.anim` correspondientes a los GUID de los clips de sol y monedas, junto con sus `.meta`, para inspeccionar todas las curvas: rutas jerárquicas, propiedades de Transform/SpriteRenderer/material, curvas de color/alpha, sprites y activación de GameObjects.
-3. Inspeccionar `Silvercoin.prefab`, `SilverCoin_Controller` y todos sus materiales/capas con el mismo nivel de detalle.
-4. Recorrer el inventario de materiales y animaciones de plantas, partículas, fuego, explosiones, efectos de sol, monedas y luces; cruzar cada material con el shader GUID y las propiedades realmente animadas.
-5. Verificar shader variants y compatibilidad con la versión URP del proyecto, tanto para Windows como Android, antes de cambiar asignaciones.
-
-## Plan de reparación propuesto
-
-- No modificar los clips ni los controladores hasta disponer de sus curvas completas.
-- No sustituir `AMaterial_P2Lit` por `LitBaseShader` a ciegas: son shaders distintos y el material de moneda serializa propiedades adicionales.
-- Una vez identificado el shader de moneda, implementar o recuperar un shader URP compatible que mantenga las propiedades animadas reales y las cuatro capas visuales.
-- Mantener la corrección del pase unlit del sol si la comparación de curvas confirma que sus propiedades requeridas siguen presentes.
-- Añadir validación estática de referencias de shader/material y de bindings de clips; después, realizar pruebas visuales en Unity antes de compilar paquetes.
-
-## Estado
-
-**Auditoría parcial documentada; reparación visual todavía no verificada.** No se han cambiado prefabs, materiales, shaders, clips ni controladores en esta rama secundaria. No se ha compilado.
+**Reparación estática del shader de monedas aplicada; sol conservado con shader compatible.** Clips, controladores, jerarquías, sprites y cuatro capas por moneda permanecen sin cambios. La compilación y validación visual en Unity siguen pendientes y no se han simulado ni declarado exitosas.
