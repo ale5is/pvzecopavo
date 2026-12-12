@@ -184,3 +184,50 @@ El único UnityEvent sin método público coincidente sigue siendo `UIManager.Co
 6. Reconciliar 155 vs. 165 materiales y revisar los seis estados Animator vacíos con evidencia de comportamiento.
 
 **Estado resultante:** auditoría estática 01–26 validada en CI y auditoría estructural de Unity Editor ejecutada correctamente, con tres prefabs sin recorrer y hallazgos de integridad pendientes. La auditoría funcional integral todavía no está cerrada. PR #4 permanece Draft, sin merge; `main` no se modifica.
+
+
+## 11. Hallazgos de remapeo de componentes y discrepancia de prefabs
+
+### 11.1 Light2D: GUID de origen y reemplazo exacto identificado
+
+Se verificó la versión del paquete del proyecto: `com.unity.render-pipelines.universal 14.0.12`, Unity 2022.3.62f3. En el código oficial de esa misma rama de Unity Graphics, `Runtime/2D/Light2D.cs.meta` declara el GUID `073797afb82c5a1438f328866b10b3f0`.
+
+En seis componentes del proyecto aparece en cambio `m_Script: {fileID: 796348501, guid: c88ab7b37c4f350242674d2efd621c19, type: 3}`. El bloque serializado y sus campos `m_LightType`, `m_Intensity`, `m_Color`, `m_Vertices`, etc. corresponden a Light2D. El remapeo correcto para esos seis componentes es:
+
+- actual: `fileID 796348501 + GUID c88ab7b37c4f350242674d2efd621c19`
+- destino de paquete verificado: `fileID 11500000 + GUID 073797afb82c5a1438f328866b10b3f0`
+
+| Prefab | Componentes Light2D afectados | Referencia de gameplay |
+|---|---:|---|
+| `Assets/GameObject/Star.prefab` | 1 | `Star.light2` |
+| `Assets/GameObject/Zombie_jackson.prefab` | 2 | `JacksonZombie.SpotLight`, `JacksonZombie.CircleLight` |
+| `Assets/GameObject/RhombusPortal.prefab` | 1 | Componente de luz del portal |
+| `Assets/GameObject/SquarePortal.prefab` | 1 | Componente de luz del portal |
+| `Assets/GameObject/Zombie_digger.prefab` | 1 | Luz del prefab; no recorrida por Unity Editor |
+
+La cuenta es seis componentes, cinco confirmados por recorrido de YAML y uno en el prefab que el Editor no pudo abrir. La corrección futura debe cambiar solo la identidad `m_Script` y preservar íntegros todos los campos serializados y fileIDs de las referencias consumidoras. No se aplicó el cambio en esta fase de auditoría.
+
+### 11.2 Los 195 Missing Scripts DebugUI son dos GUID compartidos, no 195 clases independientes
+
+El cruce del informe estático `11-unresolved-script-guid-references.csv` con los 200 Missing Scripts del Editor confirma que los 195 componentes de los prefabs DebugUI se agrupan así:
+
+- GUID `d3e719b59ab71ba3f6b398058c866280`: 153 componentes.
+- GUID `57c9a3e5193e26c4b968cc86e528416d`: 42 componentes.
+
+Cada GUID se reutiliza con distintos `m_Script.fileID`; por tanto, no se puede restaurar la clase cambiando únicamente el GUID de forma global. Hay que resolver cada pareja (GUID sintético, fileID sintético) contra el paquete/clase exactos, validar el esquema de campos serializados y convertir a la pareja (GUID real del .meta, fileID 11500000). Los 195 componentes no se deben eliminar ni reemplazar por componentes vacíos. La tabla de remapeo completa queda como requisito previo de cualquier migración de DebugUI.
+
+### 11.3 Contradicción entre el YAML y el error de LoadPrefabContents
+
+Se inspeccionaron los tres archivos actuales que produjeron `prefab-load-error`:
+
+| Prefab | GameObjects YAML | Transforms YAML | Transform raíz (`m_Father: 0`) |
+|---|---:|---:|---:|
+| `EFObj.prefab` | 1 | 1 | 1 |
+| `Heronsbill.prefab` | 21 | 21 | 1 |
+| `Zombie_digger.prefab` | 33 | 33 | 1 |
+
+En los tres archivos, las demás relaciones `m_Father` apuntan a Transform existentes y la jerarquía enlaza con la raíz identificada. No se encontraron bloques `PrefabInstance` en estos YAML. Esto contradice el mensaje de Unity `Prefabs should have exactly 1 root GameObject, 2 was found`.
+
+Por tanto, el mensaje no se debe traducir todavía a “hay que reparentar un segundo objeto”: el YAML versionado muestra una sola raíz. Antes de editar los prefabs hay que reproducir el import en Editor, registrar `GetRootGameObjects()` en una escena temporal y comparar el resultado con el YAML y los GUID/fileIDs. También hay que comprobar si `LoadPrefabContents` deja una escena temporal parcialmente abierta cuando lanza la excepción; el runner actual solo llama a `UnloadPrefabContents` si recibió un `root` no nulo. Se debe añadir una ruta de auditoría alternativa que permita contar componentes sin modificar ni guardar los prefabs.
+
+**Resultado de este tramo:** ya se conoce el remapeo exacto de los seis Light2D y la distribución de los 195 Missing Scripts DebugUI. La restauración queda deliberadamente sin aplicar hasta completar la tabla de clases por fileID y resolver la discrepancia del importador.
