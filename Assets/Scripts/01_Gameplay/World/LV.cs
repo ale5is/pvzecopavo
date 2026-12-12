@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Reflection;
 using SaveClass;
@@ -261,7 +260,7 @@ public class LV : MonoBehaviour
 			{
 				method.Invoke(this, null);
 			}
-			catch (Exception exception)
+			catch (System.Exception exception)
 			{
 				Debug.LogError(
 					"[LV] Failed to initialize level " + LVId +
