@@ -70,7 +70,7 @@ La escena tiene 29 raíces, pero algunas contienen grupos grandes (por ejemplo C
 
 El mapa de raíces de arriba es una clasificación preliminar por nombres y contenido visible, no un inventario componente por componente. Para completar el árbol real sin alterar escenas se agregó `ProjectAuditRunner`: abre las escenas en modo aditivo, recorre cada Transform, registra GameObjects, estado activo, componentes y referencias serializadas, y cierra las escenas que abrió. Su salida esperada es `AuditReports/05-scene-hierarchy.csv` y `07-missing-references.csv`.
 
-Hasta que ese artefacto exista y se revise, no se puede afirmar que las 1.621 instancias estén asignadas correctamente a responsabilidades ni que las referencias cruzadas estén completas.
+El artefacto de Unity Editor ya existe y fue revisado: `05-scene-hierarchy.csv` y `07-missing-references.csv` registran los objetos y referencias de las 2 escenas. El inventario YAML confirma 1.633 GameObjects (1.621 en level0 y 12 en Boot). Esto cierra el inventario de jerarquía, pero no asigna automáticamente cada instancia a una responsabilidad arquitectónica: esa clasificación y la revisión de referencias cruzadas siguen siendo parte del diseño de migración.
 
 ## Mapa lógico propuesto
 Boot
