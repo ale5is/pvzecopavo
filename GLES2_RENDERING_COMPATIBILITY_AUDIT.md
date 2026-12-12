@@ -180,3 +180,18 @@ El pase `Universal2D` declara cuatro texturas propias (`_MainTex`, `_MaskTex`, `
 
 La primera prueba de migración debe ser una variante GLES2 con target 2.0 y sin instancing, manteniendo el HLSL de iluminación 2D, máscaras, ojos, alpha externo y normal map. El target se debe validar con el compilador GLES20; si `CombinedShapeLightShared` o las unidades de textura impiden compilar, preparar una variante de menos blend styles con equivalencia visual documentada. No sustituir directamente por un shader unlit.
 
+
+
+## 4.5 FlashTools/SWF: no certificar ni eliminar materiales antes de recuperar los clips
+
+El subsistema `FTRuntime` no tiene sus datos de animación completos en el repositorio. `SwfClipAsset` existe como clase, pero no hay instancias ScriptableObject rastreables; los dos clips asignados a `Zombie_digger/Digger_rising_dirt` y `level0/New/Zombie_boss.fla._Stage_` apuntan a GUIDs ausentes. `DiggerZombie.MoveOut()` llama a `SwfClipController.GotoAndPlay(0)` sobre el renderer de `Digger_rising_dirt`, por lo que es una dependencia de gameplay, no un recurso decorativo prescindible.
+
+`SwfClipAsset` almacena materiales por frame; `SwfClip` cambia `MeshRenderer.sharedMaterials` y aplica por `MaterialPropertyBlock` las propiedades `_Tint`, `_MainTex`, `_AlphaTex` y `_ExternalAlpha`. Los materiales de `Assets/Resources/materials/generated` tienen pocas o ninguna referencia directa en escena/prefab porque los clips que debían referenciarlos están ausentes. Mantener los 140 materiales generados hasta recuperar los clips y construir el mapa real material-por-frame.
+
+Antes de certificar GLES2 para FlashTools:
+
+- Restaurar los dos `SwfClipAsset` perdidos y resolver los campos nulos `DoomCloud`, `Fire`, `Spalsh` del prefab EFObj.
+- Verificar que todos los shaders SWF conserven las cuatro propiedades del bloque y los modos de mezcla/máscara.
+- Compilar `swfsimplegrabshader` y `swfmaskedgrabshader` con Opaque Texture activada (Medium ya la solicita).
+- Compilar `swfincrmaskshader`, `swfdecrmaskshader` y `swfmaskedshader` y validar stencil, sorting y alpha split en un dispositivo GLES2.
+- No concluir que un shader o material generado está sin uso solo porque no tenga una referencia serializada en escena/prefab mientras falten los assets de clip.
