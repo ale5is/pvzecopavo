@@ -18,7 +18,7 @@ Se extendió `Tools/audit_static.py` para generar además de los informes 01–2
 | 25 | Find/GetComponent, LINQ, asignaciones, Instantiate/Destroy, I/O, queries espaciales y coroutines dentro de Update/FixedUpdate/LateUpdate | Priorizar medición en Profiler; no declara cuellos de botella |
 | 26 | Esquema de campos públicos de clases de Save Models y DTO de red, junto con atributo Serializable | Congelar formato JSON y detectar clases que requieren prueba de serialización |
 
-El workflow está ampliado para compilar el analizador, recorrer el árbol completo y exigir que existan los informes 01–26. El primer intento de la extensión encontró un error en las regex nuevas; se corrigió y se dejó otra ejecución en curso. No se debe considerar validada esta extensión hasta que el run del último commit termine en success y sus 26 informes se descarguen/revisen.
+El workflow está ampliado para compilar el analizador, recorrer el árbol completo y exigir que existan los informes 01–26. La ejecución corregida terminó correctamente: [run 49034940936](https://github.com/ale5is/pvzecopavo/actions/runs/49034940936), con el artefacto [pvz-static-full-project-audit, ID 16642406865](https://github.com/ale5is/pvzecopavo/actions/runs/49034940936/artifacts/16642406865). El job validó la existencia de los 26 informes y subió el artefacto. Los conteos detallados de los informes nuevos se imprimen en el run de seguimiento que añade la salida explícita al log.
 
 ## 2. Contratos de datos que no se deben alterar
 
