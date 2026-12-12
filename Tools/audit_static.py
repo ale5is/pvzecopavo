@@ -680,3 +680,5 @@ summary += [
     "- Classes without adjacent [Serializable] attribute: %s" % sum(1 for r in _contract_rows if r[2] != "Serializable")
 ]
 (OUT / "00-summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
+
+print("\n".join(summary[-10:]))
