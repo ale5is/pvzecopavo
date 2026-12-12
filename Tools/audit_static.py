@@ -369,3 +369,5 @@ write_csv("16-script-responsibility-matrix.csv", [
     "save_load_call_sites","component_lookup_call_sites","contract_string_call_sites",
     "risk_tags","refactor_direction"
 ], _responsibility_rows)
+
+# The CI contract requires the responsibility matrix report listed in pvz-static-audit.yml.
