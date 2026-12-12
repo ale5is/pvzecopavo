@@ -1,0 +1,71 @@
+name: PvZ full project audit
+
+on:
+  push:
+    branches:
+      - refactor/architecture-audit
+    paths:
+      - "Assets/Editor/ProjectAuditRunner.cs"
+      - "Assets/Editor/ProjectAuditRunner.cs.meta"
+      - ".github/workflows/pvz-project-audit.yml"
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pvz-project-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Unity read-only asset and reference audit
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+
+      - name: Require Unity license
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error::Missing repository secret UNITY_LICENSE. The Editor audit cannot run without a valid Unity license."
+            exit 1
+          fi
+
+      - name: Run read-only Unity audit
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 2022.3.62f3
+          targetPlatform: StandaloneWindows64
+          buildMethod: ProjectAuditRunner.RunBatch
+          allowDirtyBuild: true
+          customParameters: -nographics
+
+      - name: Validate generated audit reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s AuditReports/00-summary.md
+          test -s AuditReports/01-scripts.csv
+          test -s AuditReports/02-animation-events.csv
+          test -s AuditReports/03-controller-graph.csv
+          test -s AuditReports/04-prefab-components.csv
+          test -s AuditReports/05-scene-hierarchy.csv
+          test -s AuditReports/06-material-shaders.csv
+          test -s AuditReports/07-missing-references.csv
+
+      - name: Upload audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: pvz-full-project-audit
+          path: AuditReports/**
+          if-no-files-found: error
+          retention-days: 14
