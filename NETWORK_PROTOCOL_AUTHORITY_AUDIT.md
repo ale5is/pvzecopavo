@@ -171,3 +171,55 @@ Antes de mover handlers, generar una tabla exhaustiva de todos los emisores `Sen
 - Se debe revisar que todas las operaciones de mutación tengan validación de finite position, ownership, grid válida, tipo permitido y fase adecuada.
 
 **Estado:** mapa de recepción y autoridad documentado desde código fuente. No se alteró el protocolo, DTO, red ni gameplay; no se ejecutó una prueba de red o build.
+
+
+## 7. Emisores verificados y asimetrías
+
+Se inspeccionaron los métodos de emisión pública del servidor y cliente. Esto permite cruzar varios pares dirección/tipo:
+
+### Cliente → servidor
+
+| Operación del cliente | Par emitido | Receptor |
+|---|---:|---|
+| Enviar información de jugador | (0,1) | Connection: PlayerInfo |
+| Heartbeat | (0,255) | Connection: heartbeat |
+| Salir/desconectar de sesión | (0,2) | Connection: salida |
+| Cambiar mapa de jugador | (1,3) | Game: PlayerMap |
+| Seleccionar/cancelar carta | (1,4) | Game: SelectCard |
+| Marcar preparación | (1,5) | Game: SelectPrepare |
+| Aplicar herramienta | (1,1) | Game: ToolApply |
+| Actualizar cooldown | (1,8) | Game: UpdateCardCD; actualmente rechazado en servidor |
+| Recoger sol | (1,2) | Game: ClickedSun |
+| Solicitar planta | (1,0) | Game: PlantSpawn |
+| Solicitar zombi | (1,10) | Game: ZombieSpawnApply |
+| Preview planta | (1,7) | Game: PlantPreview |
+| Preview pala | (1,9) | Game: ShovelPreview |
+| Preview zombi | (1,11) | Game: ZombiePreview |
+| Unirse/cambiar equipo | (1,12) | Game: JoinTeamApply |
+| Solicitud de espectador | (1,13) | Game: JoinSpecApply |
+| Sincronización de item | (1,6) | Game: SynItem |
+| Enviar chat público | (2,0) | Chat |
+| Enviar chat privado | (2,2) | Chat |
+
+**Hallazgo:** existe un emisor cliente para cooldown (1,8), pero el servidor lo rechaza explícitamente por no poder demostrar que el evento de juego que limpia el cooldown ocurrió. Esto es una asimetría deliberada de seguridad, no una ruta que deba reactivarse automáticamente. También existe solicitud cliente de zombi; su autorización depende del handler servidor y del modo/fase.
+
+### Servidor → cliente
+
+Los métodos públicos de servidor emiten los pares siguientes (además de mensajes puntuales por jugador):
+
+- Partida: (1,0) LoadLVBag; (1,2) WaveComing; (1,3) SunNumBag; (1,4) SelectCard; (1,5) SelectPrepare; (1,6) SynItem; (1,7) PlayerMap; (1,8) GameOver; (1,9) PvPTeamList; (1,10) PvPModeSyn; (1,11) SpectList; (1,12) AddCardBag; (1,13) FlagMeterSyn; (1,14) TimetableSyn.
+- Spawns/interacción: (2,0) PlantSpawn; (2,1) SunSpawn; (2,2) ClickedSun; (2,3) PlantPreview; (2,4) UpdateCardCD; (2,5) ShovelPreview; (2,6) ToolApply.
+- Mundo: (3,0) ZombieSpawn; (3,1) GraveStoneSpawn; (3,2) PuddleSpawn; (3,3) LightingSpawn; (3,4) SynMap; (3,5) ZombiePreview; (3,6) PortalSpawn; (3,7) SynGrid; (3,8) SynBooty; (3,9) VaseSpawn; (3,10) CardSpawn; (3,11) MeltSpawn; (3,12) FallHailSpawn.
+- Comandos: (4,2) PrivateChatMsg; (4,3) CommandBag; (4,4) WeatherChange; (4,5) TimeCmd; (4,6) GetAcvment; chat/avisos también se emiten como contenido de texto en los tipos 0 y 1.
+- Conexión: (0,1) ConnectInfo, (0,2) OnlinePlayerInfo, (0,3) ReConnectInfo y (0,255) heartbeat.
+
+Los pares se deben leer con su dirección: por ejemplo (1,0) cliente→servidor significa solicitud PlantSpawn, mientras (1,0) servidor→cliente significa LoadLVBag. No existe un significado global único para (type1,type2).
+
+## 8. Reglas concretas para migrar el protocolo
+
+- Mantener temporalmente los bytes y los DTO actuales. Si se incorpora un enum, que sea doble (dirección + canal + código), con valores explícitos y pruebas de serialización.
+- Registrar una tabla de cobertura bidireccional para cada par: emisor, receptor, DTO, validación, efecto, réplica y modo (host/cliente).
+- No convertir previews en comandos de mutación; no permitir que un preview cree entidad real.
+- Mantener la identidad del jugador derivada de `clientId`; nunca aceptar PlayerName/PlacePlayer de payload como autoridad.
+- Los pares que no tienen emisor conocido deben permanecer como legacy/unknown hasta completar búsqueda de referencias; no borrarlos solo porque no aparecen en la API pública.
+- El handler host local debe probarse porque `SendMsg` reenvía a `ReceiveClientMessage` cuando el NetworkManager local es servidor.
