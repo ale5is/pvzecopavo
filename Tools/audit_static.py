@@ -138,7 +138,12 @@ for p in yaml_files:
             target.group(1) if target else "", guid])
     if p.suffix.lower() not in {".prefab", ".unity"}: continue
     blocks = list(block_re.finditer(text))
-    objects, components, transforms = {}, defaultdict(list), {}
+    objects, components, transforms, component_lookup = {}, defaultdict(list), {}, {}
+    class_names = {"4":"Transform","224":"RectTransform","114":"MonoBehaviour","212":"SpriteRenderer",
+        "23":"MeshRenderer","33":"MeshFilter","65":"BoxCollider","61":"BoxCollider2D","58":"CircleCollider2D",
+        "50":"Rigidbody2D","54":"Rigidbody","95":"Animator","111":"Animation","20":"Camera",
+        "81":"AudioListener","82":"AudioSource","223":"Canvas","222":"CanvasRenderer","108":"Light",
+        "120":"LineRenderer","96":"ParticleSystem","198":"ParticleSystemRenderer","1001":"PrefabInstance"}
     for i, bm in enumerate(blocks):
         end = blocks[i + 1].start() if i + 1 < len(blocks) else len(text)
         b = text[bm.end():end]; class_id, file_id = bm.group(1), bm.group(2)
@@ -158,21 +163,49 @@ for p in yaml_files:
             if go:
                 transforms[go.group(1)] = {"transform": file_id, "father": father.group(1) if father else "0",
                                            "children": ";".join(children)}
-        if class_id == "114":
+        if class_id != "1":
             go = re.search(r"m_GameObject:\s*\{fileID:\s*(-?\d+)\}", b)
-            sg = re.search(r"m_Script:\s*\{fileID:\s*(-?\d+),\s*guid:\s*([0-9a-fA-F]{32})", b)
             if go:
-                guid = sg.group(2).lower() if sg else ""
-                script_path = guid_to_path.get(guid, "")
-                components[go.group(1)].append(script_path or "MonoBehaviour:unresolved")
-                if sg and not script_path:
-                    missing_script_rows.append([path, file_id, go.group(1), guid, "script GUID unresolved in Assets"])
+                go_id = go.group(1)
+                script_match = re.search(r"m_Script:\s*\{fileID:\s*-?\d+,\s*guid:\s*([0-9a-fA-F]{32})", b) if class_id == "114" else None
+                script_guid = script_match.group(1).lower() if script_match else ""
+                script_path = guid_to_path.get(script_guid, "") if script_guid else ""
+                component_type = class_names.get(class_id, "UnityClassID:" + class_id)
+                if class_id == "114":
+                    component_type = "MonoBehaviour"
+                    if script_guid and not script_path:
+                        unresolved_script_guid_rows.append([path, file_id, go_id, script_guid,
+                            "not resolved in Assets; may be package, built-in or missing"])
+                info = {"type": component_type, "script": script_path, "script_guid": script_guid, "game_object": go_id}
+                component_lookup[file_id] = info
+                components[go_id].append(component_type + (":" + script_path if script_path else ""))
+                component_rows.append([path, go_id, objects.get(go_id, {}).get("name", ""),
+                    file_id, class_id, component_type, script_path, script_guid])
     for go_id, obj in objects.items():
         transform = transforms.get(go_id, {})
+        missing_component_ids = [x for x in obj["components"] if x not in component_lookup]
         row = [path, go_id, obj["name"], obj["layer"], obj["active"],
                ";".join(components.get(go_id, [])), transform.get("father", ""),
                transform.get("transform", ""), transform.get("children", "")]
         (scene_rows if p.suffix.lower() == ".unity" else prefab_rows).append(row)
+        for missing_id in missing_component_ids:
+            component_rows.append([path, go_id, obj["name"], missing_id, "", "missing-component-fileID", "", ""])
+    for event in pending_unity_events:
+        event_path, line, method, target_file_id, target_guid = event
+        target_info = component_lookup.get(target_file_id, {})
+        target_script = target_info.get("script", "")
+        target_go = target_info.get("game_object", "")
+        target_name = objects.get(target_go, {}).get("name", "")
+        if target_info:
+            method_found = method in methods_by_script.get(target_script, set()) if target_script else False
+            status = "method-found-in-target-script" if method_found else (
+                "method-not-found-in-target-script" if target_script else "external-or-unresolved-target-script")
+        elif target_guid:
+            status = "external-target-guid"
+        else:
+            status = "target-component-not-found-in-this-file"
+        unity_event_rows.append([event_path, line, method, target_file_id, target_guid,
+            target_script, target_name, target_info.get("type", ""), status])
 
 # Materials and shader source properties.
 material_rows, shader_rows = [], []
@@ -204,10 +237,13 @@ write_csv("06-scene-hierarchy.csv", ["scene","game_object_file_id","name","layer
 write_csv("07-asset-guid-references.csv", ["source_asset","line","guid","resolved_asset","status"], asset_ref_rows)
 write_csv("08-materials.csv", ["material","shader_guid","shader_asset","keywords","texture_asset_paths"], material_rows)
 write_csv("09-shaders.csv", ["shader","shader_name","grabpass","sample_scene_color","opaque_texture","stencil","blend","zwrite","passes","multi_compile"], shader_rows)
-write_csv("10-unity-events.csv", ["asset","line","method","target_file_id","target_guid","target_asset","status"], unity_event_rows)
-write_csv("11-missing-scripts.csv", ["asset","component_file_id","game_object_file_id","script_guid","status"], missing_script_rows)
+
+write_csv("11-unresolved-script-guid-references.csv", ["asset","component_file_id","game_object_file_id","script_guid","status"], unresolved_script_guid_rows)
+write_csv("13-component-inventory.csv", ["asset","game_object_file_id","game_object_name","component_file_id","class_id","component_type","script_path","script_guid"], component_rows)
+write_csv("14-animation-event-method-candidates.csv", ["clip","event_method","candidate_script_paths"], anim_candidates)
+write_csv("15-unityevent-target-resolution.csv", ["asset","line","method","target_file_id","target_guid","target_script","target_game_object","target_component_type","status"], unity_event_rows)
 write_csv("12-duplicate-guids.csv", ["guid","first_asset","duplicate_asset"], duplicate_guids)
-unresolved_refs = [r for r in asset_ref_rows if r[4] == "unresolved-or-package"]
+unresolved_refs = [r for r in asset_ref_rows if r[4] == "not-in-Assets-package-or-missing"]
 summary = [
     "# PvZ static full-project audit", "",
     "Read-only Python audit; no Unity Editor or project assets modified.", "",
