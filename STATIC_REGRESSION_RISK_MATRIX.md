@@ -10,6 +10,12 @@
 - main permanece intacta. Este documento no modifica scripts ni recursos.
 - Revisión estática de fuentes/configuración; no equivale a compilación, Play Mode ni pruebas de dispositivo.
 
+## Reconciliación del inventario completo del árbol Git
+
+El árbol recursivo de la rama de código fue consultado directamente en GitHub y no aparece truncado. El recuento por extensión confirma: 471 archivos `.cs`, 416 `.anim`, 155 `.controller`, 250 `.prefab`, 58 shaders, 155 `.mat` y 2 escenas. Hay 6.596 archivos `.meta` dentro de 13.180 blobs totales. Los 155 materiales corresponden al proyecto completo; 15 era un recuento incorrecto del subconjunto `Assets/Material`.
+
+La auditoría anterior de consumidores de `CreateOneZombie` y `GetGridByWorldPos` cubrió 169 archivos C# que figuraban en el diff de código, no los 471 scripts del árbol. No se extrapolan esos resultados al resto de los scripts. Para cubrir assets y referencias serializadas se añadió el runner de Editor descrito en `ARCHITECTURE_AUDIT_AND_REFACTOR_PLAN.md`. Hasta ejecutar y revisar sus informes, los cruces de los 416 clips, 155 controladores, 250 prefabs y jerarquías completas de escenas siguen abiertos.
+
 ## Hallazgos priorizados
 
 ### R-01 — Riesgo de doble despacho de eventos de ratón
