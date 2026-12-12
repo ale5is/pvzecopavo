@@ -17,6 +17,8 @@ public static class ProjectAuditRunner
 {
     private static readonly StringBuilder Summary = new StringBuilder();
     private static readonly StringBuilder Scripts = new StringBuilder();
+    private static readonly StringBuilder ScriptDetails = new StringBuilder();
+    private static readonly StringBuilder ShaderDetails = new StringBuilder();
     private static readonly StringBuilder Clips = new StringBuilder();
     private static readonly StringBuilder Controllers = new StringBuilder();
     private static readonly StringBuilder Prefabs = new StringBuilder();
@@ -69,6 +71,8 @@ public static class ProjectAuditRunner
         Summary.AppendLine();
 
         Scripts.AppendLine("path,bytes,class_count,method_count,unity_callbacks,reflection_calls,dynamic_dispatch,serialized_attributes");
+        ScriptDetails.AppendLine("script_path,category,symbol,line,excerpt");
+        ShaderDetails.AppendLine("shader_path,shader_name,lines,grabpass,sample_scene_color,opaque_texture,stencil,blend,zwrite,keywords");
         Clips.AppendLine("record_type,clip_path,event_time,function_name,string_parameter,object_parameter,binding_path,binding_type,property_name,key_count");
         Controllers.AppendLine("controller_path,layer,state_path,motion_path,transition_type,conditions");
         Prefabs.AppendLine("prefab_path,game_object_path,component_type,script_path,missing_script");
@@ -118,6 +122,8 @@ public static class ProjectAuditRunner
         Directory.CreateDirectory(output);
         File.WriteAllText(Path.Combine(output, "00-summary.md"), Summary.ToString(), Encoding.UTF8);
         File.WriteAllText(Path.Combine(output, "01-scripts.csv"), Scripts.ToString(), Encoding.UTF8);
+        File.WriteAllText(Path.Combine(output, "01b-script-details.csv"), ScriptDetails.ToString(), Encoding.UTF8);
+        File.WriteAllText(Path.Combine(output, "09-shader-source-audit.csv"), ShaderDetails.ToString(), Encoding.UTF8);
         File.WriteAllText(Path.Combine(output, "02-animation-events.csv"), Clips.ToString(), Encoding.UTF8);
         File.WriteAllText(Path.Combine(output, "03-controller-graph.csv"), Controllers.ToString(), Encoding.UTF8);
         File.WriteAllText(Path.Combine(output, "04-prefab-components.csv"), Prefabs.ToString(), Encoding.UTF8);
@@ -142,6 +148,29 @@ public static class ProjectAuditRunner
         return AssetDatabase.GUIDToAssetPath(guid);
     }
 
+    private static int LineNumber(string source, int index)
+    {
+        int line = 1;
+        for (int i = 0; i < index && i < source.Length; i++)
+            if (source[i] == '\n') line++;
+        return line;
+    }
+
+    private static void AppendMatches(string path, string source, string category, MatchCollection matches, StringBuilder output, bool useGroup)
+    {
+        for (int i = 0; i < matches.Count; i++)
+        {
+            Match match = matches[i];
+            string symbol = useGroup && match.Groups.Count > 1 ? match.Groups[1].Value : match.Value;
+            int start = Math.Max(0, match.Index - 70);
+            int length = Math.Min(source.Length - start, Math.Min(180, match.Length + 100));
+            string excerpt = source.Substring(start, length).Replace("\r", " ").Replace("\n", " ");
+            output.AppendLine(string.Join(",", new[] {
+                Csv(path), Csv(category), Csv(symbol), LineNumber(source, match.Index).ToString(), Csv(excerpt)
+            }));
+        }
+    }
+
     private static void AuditScripts(string[] guids)
     {
         Summary.AppendLine("## Script static index");
@@ -151,6 +180,10 @@ public static class ProjectAuditRunner
         Regex reflectionPattern = new Regex(@"\b(GetMethod|GetField|GetProperty|GetType|Type\.GetType|Activator\.CreateInstance|Assembly\.Load|GetCustomAttributes)\s*\(");
         Regex dispatchPattern = new Regex(@"\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\(");
         Regex serializedPattern = new Regex(@"\[(SerializeField|SerializeReference|FormerlySerializedAs|RequireComponent|DisallowMultipleComponent|ExecuteAlways|ExecuteInEditMode)\b");
+        Regex declarationPattern = new Regex(@"\b(?:class|struct|interface|enum)\s+\w+");
+        Regex methodDetailPattern = new Regex(@"\b(?:public|private|protected|internal)\s+(?:(?:static|virtual|override|async|new|sealed|abstract)\s+)*[\w<>,\[\].?]+\s+(\w+)\s*\([^;]*?\)\s*(?:\{|=>)", RegexOptions.Singleline);
+        Regex dispatchDetailPattern = new Regex(@"\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType|Instantiate|Destroy|GetGridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(");
+        Regex stringDetailPattern = new Regex("\"([^\"\\\\]|\\\\.){2,}\"");
 
         for (int i = 0; i < guids.Length; i++)
         {
@@ -169,6 +202,20 @@ public static class ProjectAuditRunner
                 Csv(path), source.Length.ToString(), classes.Count.ToString(), methods.Count.ToString(),
                 callbacks.ToString(), reflection.ToString(), dispatch.ToString(), serialized.ToString()
             }));
+            AppendMatches(path, source, "type", declarationPattern.Matches(source), ScriptDetails, false);
+            AppendMatches(path, source, "method", methods, ScriptDetails, true);
+            AppendMatches(path, source, "unity-callback", callbackPattern.Matches(source), ScriptDetails, false);
+            AppendMatches(path, source, "reflection", reflectionPattern.Matches(source), ScriptDetails, false);
+            AppendMatches(path, source, "dynamic-dispatch/gameplay/network/pooling", dispatchDetailPattern.Matches(source), ScriptDetails, false);
+            MatchCollection strings = stringDetailPattern.Matches(source);
+            for (int s = 0; s < strings.Count; s++)
+            {
+                string literal = strings[s].Value;
+                if (Regex.IsMatch(literal, @"(anim|prefab|resource|scene|event|rpc|network|shader|material|pool|grid|plant|zombie)", RegexOptions.IgnoreCase))
+                    ScriptDetails.AppendLine(string.Join(",", new[] {
+                        Csv(path), "asset-or-contract-string", Csv(literal), LineNumber(source, strings[s].Index).ToString(), Csv("")
+                    }));
+            }
         }
         Summary.AppendLine("- C# files indexed: " + guids.Length);
         Summary.AppendLine("- Static index includes declarations, Unity lifecycle callbacks, reflection, dynamic dispatch and serialization attributes.");
@@ -592,6 +639,32 @@ public static class ProjectAuditRunner
             }));
         }
         Summary.AppendLine("- Materials mapped to shader assets, render queue and enabled keywords: " + guids.Length);
+        Summary.AppendLine();
+    }
+
+    private static void AuditShaders(string[] guids)
+    {
+        Regex grab = new Regex(@"\bGrabPass\b", RegexOptions.IgnoreCase);
+        Regex sample = new Regex(@"\bSampleSceneColor\b", RegexOptions.IgnoreCase);
+        Regex opaque = new Regex(@"DeclareOpaqueTexture|_CameraOpaqueTexture", RegexOptions.IgnoreCase);
+        Regex stencil = new Regex(@"\bStencil\b", RegexOptions.IgnoreCase);
+        Regex blend = new Regex(@"^\s*Blend\b", RegexOptions.Multiline);
+        Regex zwrite = new Regex(@"^\s*ZWrite\b", RegexOptions.Multiline);
+        for (int i = 0; i < guids.Length; i++)
+        {
+            string path = PathFor(guids[i]);
+            Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
+            string fullPath = Path.GetFullPath(path);
+            string source = File.Exists(fullPath) ? File.ReadAllText(fullPath) : "";
+            ShaderDetails.AppendLine(string.Join(",", new[] {
+                Csv(path), Csv(shader == null ? "" : shader.name),
+                source.Split('\n').Length.ToString(), grab.Matches(source).Count.ToString(),
+                sample.Matches(source).Count.ToString(), opaque.Matches(source).Count.ToString(),
+                stencil.Matches(source).Count.ToString(), blend.Matches(source).Count.ToString(),
+                zwrite.Matches(source).Count.ToString(), Csv("")
+            }));
+        }
+        Summary.AppendLine("- Shader source files indexed for GrabPass/URP opaque texture/stencil/blend/ZWrite patterns: " + guids.Length);
         Summary.AppendLine();
     }
 
