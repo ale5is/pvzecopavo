@@ -256,3 +256,48 @@ La implementación nueva debe centralizar `CommandPermissionPolicy` y validar ta
 **Destino propuesto:** separar `CreativeModeRoot`, `CreativeToolbar`, `TimeWeatherEditor`, `MapTilePainter`, `EntityPlacementTool`, `EntityInspector`, `SelectionOverlay`, `CustomContentSaveController` y `CreativeNetworkAdapter`. La UI debe ser declarativa/configurable; las herramientas ejecutan comandos de dominio, no modifican directamente los managers desde cada botón.
 
 **Contrato exacto de CommandBag:** `OnlineNetworkServer.SendCommandBag` serializa siete flags: `Pinv`, `Zinv`, `DLiCy`, `SnInf`, `CdCle`, `ZomStop` y `VaseXray`; `OnlineNetworkClient` los aplica a `PlantManager.PlantInvincible`, `ZombieManager.ZombieInvincible/ZombieDontMove`, `SkyManager.DayLightCycle`, `PlayerManager.SunInfinite`, `SeedBank.isNoCD` y `LvItemManager.VaseAlwaysLight`. `PlantDontSleep` y `LVManager.StopSpawn` no forman parte del DTO ni disparan `SendCommandBag` desde sus botones. Mantener esa diferencia hasta probarla: `StopSpawn` es server-authoritative (el host deja de emitir spawns); `PlantDontSleep` requiere prueba de sueño/animación/acciones en cliente porque el flag no se replica explícitamente.
+
+
+## 3.20 SkyManager — reloj, clima, luz y economía de soles
+
+**Tamaño observado:** 36 métodos, 1 dependencia singleton aproximada y múltiples managers serializados. Además de día/noche y `TimeCoroutine`, contiene transiciones de lluvia/nieve/granizo/viento, dirección del viento, rayos/truenos, temperatura/consulta de clima, sincronización de tiempo/clima, lista/IDs de soles, spawn de sol por plantas/cielo, recolección local/online y efectos sobre mapas.
+
+**Contratos críticos:** `DirectSetTime` normaliza el tiempo, actualiza todos los mapas y envía `TimeCmd` desde host; `SetRainScale/SetSnowScale/SetHailScale/SetWindToward` contienen las transiciones y sincronización; `ClientSynWeather` aplica los datos recibidos; `ResetAll` limpia clima/soles. El protocolo `TimeCmd` y su sentinel 10000 está detallado en `NETWORK_PROTOCOL_AUTHORITY_AUDIT.md`.
+
+**Destino propuesto:** `WorldClockService`, `WeatherService`, `LightningController`, `SunSpawnService`, `SunCollectionService` y `SkyVisualPresenter`. Separar el contador de soles (economía) del efecto visual del sol y conservar `onlineSunId`/ownership para evitar doble recolección.
+
+## 3.21 Grid — estado por celda y contrato de serialización
+
+`Grid` tiene seis métodos de comportamiento y muchos campos serializados por celda: `Point`, `Position`, tipo de equipo, ocupación, agua/hielo/sombra/puddle, pendiente, bloqueos de colocación de zombie, lápidas, cráteres, escaleras, snow, vases, cage y customTile. También recibe `SynGrid` para estado remoto y sincroniza ladder/grave/state.
+
+**Destino propuesto:** mantener un componente liviano por celda; extraer `GridState`/`GridHazardState` solo si se preservan exactamente los campos/valores serializados y el contrato `SynGrid`. No reemplazar todos los grids por una matriz pura hasta demostrar equivalencia de coordenadas, mapas apilados, agua/hielo, PvP y mapas custom. `Grid` es el límite de dominio para placement/queries, no un presenter UI.
+
+## 3.22 MapBase — base abstracta de entorno por mapa
+
+**Tamaño observado:** 29 métodos, clase abstracta. Controla sprites día/atardecer/noche, luces, temperatura natural/manmade, selección de grids, clima/viento, sincronización `SynMap`, líneas de spawn, mower/graves, decoración y edición custom. Tiene hooks virtuales por tipo de mapa: `ZombieDeadEvent`, `SpawnMower`, `GetShowZombiePos`, `SpawnAllGraveStone`, `SnowInit`, `WindScaleReset`, `WindDirectionReset`, `MapCloudClear`, `OwnerSynMap`, `SpSpawnZombie`, `SetStripe` y `ChangeDecoration`.
+
+**Destino propuesto:** conservar `MapBase` y sus overrides como fachada/base compatible; extraer `MapEnvironmentPresenter`, `MapTemperatureController`, `MapSpawnPolicy`, `GridSelectorPresenter`, `MapNetworkAdapter` y `CustomMapDecorator`. Las variantes concretas (FrontYard/BackYard/Roof/Swamp/PvP/Custom) deben tener una tabla de overrides antes de mover lógica común.
+
+## 3.23 LvItemManager — registro y creación de objetos/loot de nivel
+
+**Tamaño observado:** 20 métodos, 8 dependencias singleton. Gestiona `AllVase`, `IZbrains`, conteos, reset, creación/sincronización/destrucción de jarrones, spawn de melt/hail, coins/diamonds y pooling de items. Las rutas `ClientCreateVase`, `SynVase`, `SpawnMelt(MeltSpawn)` y `SpawnFallHail(FallHailSpawn)` son contratos de red; `DropCoin/SummonDiamond/SummonSilverCoin/SummonGoldCoin` tienen semántica de recompensa.
+
+**Destino propuesto:** `VaseRegistry/VaseFactory`, `IZombieBrainRegistry`, `WorldHazardSpawner` (melt/hail), `RewardDropService` e `ItemNetworkAdapter`. No mezclar loot con spawn de hazards ni borrar el registro antes de los callbacks de destrucción.
+
+## 3.24 CustomScence — coordinador de vistas de contenido custom
+
+**Tamaño observado:** 7 métodos y una instancia estática. Mantiene referencias a `CustomMapPanel` y `CustomLevelPanel`, abre/cierra la raíz, mueve el selector y cambia entre paneles. No es el repositorio de archivos ni el editor de dominio: esas responsabilidades están en `GameManager`/`CreatePanel`/los paneles.
+
+**Destino propuesto:** `CustomContentMenuPresenter` + `CustomContentNavigation`; las vistas `CustomMapPanel` y `CustomLevelPanel` gestionan formularios, mientras `CustomContentRepository` guarda/carga. Evitar un singleton de escena adicional si la navegación puede inyectarse desde `FrontendUIRoot`.
+
+## 3.25 MultiplayerUI — formularios y transporte local/Relay mezclados
+
+**Tamaño observado:** 25 métodos. Mantiene cuatro canvases (host/join local, host/join Relay), inputs IP/puerto/password, status labels, valida puerto, crea/une partidas locales, crea/une Relay de forma async, consulta IP pública, y rejoin/leave. `CreateRelayGameAsync` y `JoinRelayGameAsync` mezclan validación visual, llamada de servicio y presentación de errores.
+
+**Destino propuesto:** `MultiplayerMenuView`, `ConnectionFormValidator`, `LocalNetworkConnector`, `RelayConnector` y `ConnectionStatusPresenter`. Los servicios reciben valores validados y devuelven resultados tipados; la vista no debe construir NetworkManager/Relay ni decidir autoridad. Mantener compatibilidad de contraseñas y reconexión individual; no reutilizar el panel legado `Canvas/HostPassword`.
+
+## 3.26 GameConf — catálogo central ScriptableObject
+
+`GameConf` es un `ScriptableObject` (`[CreateAssetMenu]`) sin métodos, con referencias serializadas a prefabs de mapas, plantas, zombis, efectos/ítems y UI. Es la fuente de prefab usada por `PlantManager`, `ZombieManager`, `MapManager` y otros factories.
+
+**Destino propuesto:** dividir por dominio en `MapCatalog`, `PlantCatalog`, `ZombieCatalog`, `WorldItemCatalog`, `EffectCatalog` y `UiAssetCatalog`, conservando un `GameConf` facade temporal que exponga las referencias antiguas. Mantener el GUID del asset y migrar referencias de escena/prefab con validación de null; no duplicar prefabs ni cambiar aliases de tipo. La separación debe hacer que un diseñador edite un catálogo de dominio sin recorrer un asset monolítico.
