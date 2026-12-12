@@ -415,3 +415,10 @@ Se añadió `28-script-migration-catalog.csv` al auditor estático y al gate obl
 - 157 scripts sin adjunto directo, ya clasificados por área en la sección 22; no se interpretan como código muerto.
 
 Este catálogo es la entrada por script para la migración: indica área, tamaño, métodos/callbacks aproximados, señales de red/pooling/espacial/persistencia/reflexión/strings, riesgo, dirección propuesta y cada escena/prefab que lo adjunta. Los CSV 17, 18, 22, 23 y 24 aportan los detalles por método, edges, campos serializados, callers y herencia. Sigue siendo una extracción estática: overloads, dispatch, herencia, callbacks Unity y usos dinámicos requieren revisión antes de mover/eliminar tipos.
+
+
+## 24. Estado exacto del PR y alcance de los cambios
+
+A la última verificación, PR [#4](https://github.com/ale5is/pvzecopavo/pull/4) sigue `open` y `Draft`, sin merge. Su base configurada es `repair/sun-coin-shader-animation-audit` y su head es `refactor/architecture-audit`; **no está dirigido directamente a `main`**. No cambiar la base ni fusionar como parte de esta auditoría.
+
+Los cambios de esta continuación afectan documentación de auditoría, el generador `Tools/audit_static.py`, su validación CI y los mapas auxiliares de GUID. No se han modificado scripts de gameplay, escenas, prefabs, shaders, materiales, DTOs de red ni formatos de guardado. La rama `main` no fue modificada por estas operaciones. La compilación/build del juego no se ejecutó.
