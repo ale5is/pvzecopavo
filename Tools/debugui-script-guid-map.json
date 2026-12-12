@@ -86,27 +86,27 @@
       "description": "Synthetic URP Core DebugUI script GUID used by extracted DebugUI prefabs.",
       "components": {
         "473584849": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerVector2",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerVector2",
           "replacement_guid": "45cb393cffafe3e4292c35a3a3a94c26",
           "count": 1
         },
         "786239023": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerValue",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerValue",
           "replacement_guid": "bc78ce7c3bda3b845b1e94eade19277f",
           "count": 1
         },
         "908903843": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerFoldout",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerFoldout",
           "replacement_guid": "4e5dc9f9bba5df14fbe439bcc4c67063",
           "count": 1
         },
         "1252061853": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerEnumHistory",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerEnumHistory",
           "replacement_guid": "ecc0d22e5e3de604f9e4d3d8997e9122",
           "count": 1
         },
         "1559174154": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerUIntField",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerUIntField",
           "replacement_guid": "e4700d8d03bde1e4c9138b22dc84d06e",
           "count": 1
         },
@@ -116,82 +116,82 @@
           "count": 5
         },
         "1740881597": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerToggle",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerToggle",
           "replacement_guid": "99811d558fd910d4b95f1fd7c0ba9ce9",
           "count": 1
         },
         "1896559392": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerPanel",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerPanel",
           "replacement_guid": "5f61540bb3be4c2409cf6d2f51435714",
           "count": 1
         },
         "1991480869": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerGroup",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerGroup",
           "replacement_guid": "c5d44b76204264d4eb90d4a92b067d7d",
           "count": 1
         },
         "-1244478167": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerContainer",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerContainer",
           "replacement_guid": "2bd470ffc0c0fe54faddbf8d466bf519",
           "count": 9
         },
         "-1704656213": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerVector4",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerVector4",
           "replacement_guid": "3324982f72b9e2c468cca0fb7a753195",
           "count": 1
         },
         "-874900598": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerIndirectFloatField",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerIndirectFloatField",
           "replacement_guid": "c42b71ff0e23e2d4a8a32a2bc85acac0",
           "count": 9
         },
         "-1500305735": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerIntField",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerIntField",
           "replacement_guid": "3de67e2fb3c96a542b808862989985e0",
           "count": 1
         },
         "-1774521519": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerVector3",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerVector3",
           "replacement_guid": "cd072512faf9def4aab6bf02a353e37a",
           "count": 1
         },
         "-2094448278": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerHBox",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerHBox",
           "replacement_guid": "e8261e6f2e5fac44da64da2b23939e9a",
           "count": 1
         },
         "-947882065": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerFloatField",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerFloatField",
           "replacement_guid": "2c71addad67814c418e8376c7fabd008",
           "count": 1
         },
         "-604948099": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerMessageBox",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerMessageBox",
           "replacement_guid": "e25c98bed7eaeec4cb32c57a5280f85e",
           "count": 1
         },
         "-1593630288": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerToggleHistory",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerToggleHistory",
           "replacement_guid": "5535c6474b864a44eb65121514d1edd2",
           "count": 1
         },
         "-1009444461": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerRow",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerRow",
           "replacement_guid": "4822e5675c12bf14d93b254d27ec8bd7",
           "count": 1
         },
         "-1326230830": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerVBox",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerVBox",
           "replacement_guid": "ee7ce141c3937674f8ac247bbcf63711",
           "count": 1
         },
         "-455843761": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerCanvas",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerCanvas",
           "replacement_guid": "76db615e524a19c4990482d75a475543",
           "count": 1
         },
         "-1551053277": {
-          "class": "UnityEngine.Rendering.DebugUIHandlerPersistentCanvas",
+          "class": "UnityEngine.Rendering.UI.DebugUIHandlerPersistentCanvas",
           "replacement_guid": "87177621604658d4e893f55be7cfae4a",
           "count": 1
         }
