@@ -313,3 +313,28 @@ Los dos GUIDs no tienen `.meta` correspondiente en el repositorio. No son errore
 El controller registra el componente en `SwfManager` desde `OnEnable` y activa autoplay. `SwfClip.ChangeClip()` habilita el MeshRenderer solo cuando existe clip; `UpdatePropBlock()` aplica `_Tint`, `_MainTex`, `_AlphaTex` y `_ExternalAlpha`. Cada frame del asset de clip contiene mesh/materiales. Por eso los materiales generados en `Assets/Resources/materials/generated` no se deben borrar por falta de referencias directas en escena/prefab: los assets de clip que debían enlazarlos faltan y el mapa de materiales por frame no se puede reconstruir sin recuperarlos.
 
 **Dependencia para la migración:** recuperar ambos `SwfClipAsset` perdidos y sus secuencias/frames/meshes/materiales; resolver los tres campos de EFObj; después comprobar los shaders SWF en GLES2 conservando `_Tint`, `_MainTex`, `_AlphaTex`, `_ExternalAlpha`, el orden de sorting y los modos de máscara. Los shaders Grab también necesitan Opaque Texture; los shaders de máscara necesitan stencil. No sustituir el subsistema FlashTools por sprites estáticos sin aprobación funcional.
+
+
+## 17. Correspondencia completa de los 195 Missing Scripts DebugUI (12-12-2026)
+
+Se completó la preparación estática de los GUID para los 195 componentes DebugUI que aparecieron como Missing Script en el informe de Unity Editor.
+
+- Fuente de mapeo: `Tools/debugui-script-guid-map.json`.
+- Documento de reemplazo exacto: `DEBUGUI_MISSING_SCRIPT_REMAP.md`.
+- Informe de verificación: `AuditReports/27-debugui-script-remap.csv`.
+- Validación CI: [run 49038159560](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560), conclusión `success`; artefacto [16644455136](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560/artifacts/16644455136).
+- Resultado: 195/195 filas `mapped`, 0 GUID sintéticos sin correspondencia, 0 diferencias entre conteos esperados y observados.
+
+La correspondencia cubre 153 componentes de Unity UI/EventSystems y 42 componentes de URP Core DebugUI. El reemplazo preparado modifica únicamente el campo `m_Script` de cada componente, conservando fileID, GameObject, campos serializados, layout, eventos, fuentes, sprites y estilos locales.
+
+**No se aplicó todavía la reparación a los prefabs.** La validación estática demuestra que existe una correspondencia GUID/clase para los 195 casos, pero no demuestra por sí sola que los paquetes se importen correctamente ni que la interfaz DebugUI funcione. La reparación debe ser un lote separado: aplicar solo los GUID mapeados, abrir/importar en Unity, confirmar cero Missing Scripts en los 19 prefabs/recursos afectados y probar foldouts, campos, botones, navegación, canvas persistente y estilos.
+
+### Estado consolidado de integridad
+
+- 195 DebugUI: GUID/clase mapeados y validados estáticamente; aplicación y prueba Unity pendientes.
+- 5 Light2D en Star, Zombie_jackson, RhombusPortal y SquarePortal: evidencia histórica de GUID correcto disponible; restauración y validación Editor pendientes.
+- 1 Light2D adicional en Zombie_digger: visible en YAML y respaldado por la versión histórica, pero el prefab no fue recorrido por Unity; mantener como candidato hasta resolver su carga.
+- 4 referencias de objeto perdidas: tres campos de luces de gameplay y un asset SWF de Zombie_boss; los campos de luz deben volver a resolverse al restaurar URP Light2D, mientras el clip SWF requiere recuperar el asset original o reconstrucción fiel.
+- 3 prefabs no recorridos: EFObj, Heronsbill y Zombie_digger. El YAML versionado muestra un Transform raíz por prefab, mientras la ejecución Unity registró error de múltiples raíces; la causa de la discrepancia sigue sin demostrarse. No reparentar ni reescribir prefabs sin una reproducción exacta en Unity.
+
+**Estado de auditoría:** inventario estático 01–27 validado; jerarquía Unity Editor 2/2 escenas y 247/250 prefabs validada; mapeo de GUID DebugUI 195/195 validado. La reparación de integridad, las pruebas Play Mode y la auditoría funcional end-to-end siguen pendientes. No se modificó gameplay, protocolo, escenas, prefabs ni shaders.
