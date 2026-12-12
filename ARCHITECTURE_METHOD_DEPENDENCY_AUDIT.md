@@ -179,3 +179,52 @@ Cada lote debe incluir mapa de callers, miembros públicos/serializados afectado
 **Contratos que deben permanecer byte-a-byte compatibles:** nombres de archivo `Player.config` y `SAAInfo.config`; estructura de `UserSave`, `LvSave`, `StatsAndAcvSave`, `SettingSave`, `CustomMapSave` y `CustomLevelSave`; algoritmo/clave de `Encrypt/Decrypt`; reglas de perfil gestionado y rutas de contenido; fallback entre último save y primer save válido; escritura segura por archivo temporal; creación de valores por defecto; persistencia en pause/quit. La referencia de `StatsManager` está serializada en GameManager aunque su vista viva inactiva; mantenerla temporalmente o sustituirla por `StatsService` activo.
 
 **Riesgos de refactor:** no ejecutar dos escrituras simultáneas al dividir `OnApplicationPause`/`OnApplicationQuit`; no cambiar `SavePath`/`lastSavePath` ni la política de perfiles sin migrador; no tratar custom maps/levels como archivos arbitrarios (el código valida categoría/ruta y referencias); no cambiar la secuencia de `InitializeStartup` porque otros singletons/UI dependen del orden de carga. `GameManager` debe quedar como facade de compatibilidad durante la migración, delegando a servicios inyectados, y eliminarse solo cuando no queden callers directos.
+
+
+## 3.13 ZombieManager — factory, spawn authority, registry y spatial queries
+
+**Tamaño observado:** 55 métodos, 10 dependencias singleton. Mantiene listas de zombis normales/hipnotizados, orden, flags de debug/invencibilidad, clasificación de tipos especiales, spawn terrestre/aéreo, spawn por oleada/mapa, sync host, reset/clear, loot/death callbacks y consultas espaciales por línea/mapa/distancia.
+
+**Contratos críticos:** `GetZombiePrefab` y `GetZombieComponentType` son dos tablas explícitas `ZombieType → prefab` y `ZombieType → componente`; mantenerlas sincronizadas 1:1. `OutGround`/`OutBungiSky` crean la entidad, asignan posición/línea, flags y `PlacePlayer`; `ServerSendZombie` solo corre en host, crea `ZombieSpawn`, ajusta X por equipo PvP, asigna OnlineId y llama `OnlineNetworkServer.SpawnZombie`/`ServerInitInfo`. `UpdateZombie` overloads deben conservar los límites de spawn, el orden de registro e inicialización. Las consultas `GetZombieByLineMinDistance`, `GetZombiesByLine`, `GetAllZombies` y variantes filtran hipnotizados/colliders; no sustituir por una búsqueda global que cambie selección de target.
+
+**Destino propuesto:** `ZombieFactory` (type→prefab/component), `ZombieSpawnService` (reglas/autoridad), `ZombieRegistry` (listas e IDs), `ZombieSpatialQuery` (consultas), `ZombieNetworkAdapter` (paquetes host). `ZombieManager` queda como facade mientras todos los callers y eventos de oleada se migran.
+
+## 3.14 PlayerManager — banco de recursos, no identidad de jugador
+
+**Tamaño observado:** 12 métodos, 5 dependencias singleton. Sus campos/métodos gestionan `sunNum`, `moonNum`, recursos de equipo, `money`, lista de `Allcoin`, límites/infinite flags, creación/debug y listeners de actualización. No es el dueño del perfil/identidad: esa información vive en `GameManager.LocalPlayerSave`/network player data.
+
+**Destino propuesto:** `ResourceBank` para sol/luna y recursos de equipo; `CurrencyWallet` para monedas; `ResourceHudPresenter` para eventos/UI; `PlayerSession` mantiene identidad/ownership. Conservar `ClientUpdateSunNum` como entrada de red y validar host/client/PvP team antes de permitir mutaciones. No duplicar suma local + server echo.
+
+## 3.15 CameraControl — cámara, input y viaje de mapa mezclados
+
+**Tamaño observado:** 13 métodos, 4 dependencias singleton. `Update` procesa input/scroll/drag; `DoMove` ejecuta tween/coroutine; `MoveForLVStart/MoveBackForLVStart` coordinan intro; `GoOtherYard` cambia mapa/posición y coordina `MapManager`, `SkyManager`, `Timetable`; `ShakeCamera/Shake` controla efectos y `MoveToAcvment` mueve a UI de logros.
+
+**Destino propuesto:** `CameraRig` (posición/bounds/zoom), `CameraInputController` (mouse/touch/scroll), `CameraMotionService` (move/shake), `MapTravelController` (cambio de mapa) y `AchievementCameraPresenter`. Mantener el orden de callbacks de `MoveTo` y cancelación de coroutine; el viaje de mapa no debe ser autoridad de estado online.
+
+## 3.16 UIManager — bootstrap global y coordinación HUD
+
+**Tamaño observado:** 22 métodos, 1 dependencia singleton directa. Además de abrir/cerrar paneles y mostrar efectos, contiene `InitializeBattleUIOnSceneStart`, que activa `Canvas/Battle` dos frames y dispara `Awake/OnEnable/Start` de sus hijos. `ConnectSuccess`, `ReJoinGame`, `OpenAndFocusUI`, `CloseUI`, `OpenBattleUI`, `CloseBattleUI` mezclan estado de sesión y presentación.
+
+**Destino propuesto:** `UIBootstrap` (inicialización explícita), `HudCoordinator` (qué HUD/panel está visible), `BattleHudPresenter` (componentes de batalla), `ConnectionUiAdapter` (connect/rejoin) y `OverlayCoordinator` (chat/settings/focus). No eliminar el warmup hasta que cada hijo tenga inicializador explícito y pruebas de orden; no llamar métodos `Awake` manualmente.
+
+## 3.17 StatsManager — contador persistente y vista ScrollView
+
+**Tamaño observado:** 9 métodos, 2 dependencias. `AddStatsNum/ClearStatsNum/LoadStatsSave` mutan progreso y logros; `LoadStats/CloseViwer/GetStatsName` construyen/destruyen filas UI con `StatsDisPreFab`, `Content`, `ScrollView`, `LoadedObj/LoadedRows`. La clase está en StatisticsPage inactiva; su `Awake` asigna el singleton, lo que explica los siete callers gameplay inseguros ya documentados.
+
+**Destino propuesto:** `StatsService` activo y dueño de `StatsAndAcvSave`, mutaciones, capacity/achievements y persistencia; `StatisticsPageView` recibe un snapshot y renderiza filas. La vista no debe ser requisito para contar eventos.
+
+## 3.18 ChatInput — parser, permisos, transporte y presentación en una clase
+
+**Tamaño observado:** 29 métodos, 17 dependencias singleton. `SendContent/AddMessage` mezclan InputField, chat local/privado y `ChatTextGroup/OutChatTextGroup`; `Command` hace parseo por `Split(" ")` y dispatch por switch a 17 comandos (`test`, `sun`, `summon` deshabilitado, `time`, `cd`, `weather`, `fill`, `msg`, `kick`, `kill`, `gamerule`, `win`, `card`, `open`, `money`, `unlock`, `create`).
+
+**Seguridad/autoridad:** `KickCommand` rechaza clientes y llama al server; `Win/Kill/Gamerule/Card` comprueban host, `CmdEnable`, estado de partida/custom mode y/o multiplayer. `TestCommand` depende de `PlayerManager.IsDebug`. Mantener estas reglas en handlers del servidor, no solo en UI. `Command` captura cualquier excepción y la convierte en error genérico; en la nueva arquitectura registrar el error técnico sin exponerlo al chat público.
+
+**Destino propuesto:** `ChatInputView`, `ChatMessagePresenter`, `ChatCommandParser` (tokens/validación de argumentos), `ChatCommandRouter`, `ChatTransportAdapter` y handlers por dominio (`Admin`, `Gameplay`, `World`, `Player`). Añadir pruebas de permisos por comando, host/client, argumentos faltantes, espacios y mensajes privados.
+
+## 3.19 CreatePanel — editor de mapas/niveles y herramientas de gameplay
+
+**Tamaño observado:** 83 métodos, 16 dependencias singleton. Es un editor de contenido/cheats dentro del HUD: páginas normal/time/map/plant/zombie/custom info/tile/decoration; cambios de hora/clima/viento; flags de invencibilidad/infinite resources; selectores de grid; selección/inspección de plantas y zombis; HP/speed/attack; ladder/tomb/crater; clear/paint tile; guardar/cerrar custom map; comandos de red.
+
+**Guardas observadas:** `TryGetCustomMapEditor` valida `CustomScence`, mapa actual y lista; `SendEditorCommandIfServer` solo envía `CommandBag` desde servidor. `PlacePlant` usa `PlantManager.GetNewPlant` y `SeedBank.CheckPlant/PlantConfirm`; `PlaceZombie` usa `ZombieManager.UpdateZombie`. Preservar estas rutas y no permitir que un cliente modifique estado autoritativo localmente.
+
+**Destino propuesto:** separar `CreativeModeRoot`, `CreativeToolbar`, `TimeWeatherEditor`, `MapTilePainter`, `EntityPlacementTool`, `EntityInspector`, `SelectionOverlay`, `CustomContentSaveController` y `CreativeNetworkAdapter`. La UI debe ser declarativa/configurable; las herramientas ejecutan comandos de dominio, no modifican directamente los managers desde cada botón.
