@@ -195,3 +195,8 @@ Antes de certificar GLES2 para FlashTools:
 - Compilar `swfsimplegrabshader` y `swfmaskedgrabshader` con Opaque Texture activada (Medium ya la solicita).
 - Compilar `swfincrmaskshader`, `swfdecrmaskshader` y `swfmaskedshader` y validar stencil, sorting y alpha split en un dispositivo GLES2.
 - No concluir que un shader o material generado está sin uso solo porque no tenga una referencia serializada en escena/prefab mientras falten los assets de clip.
+
+
+## Android Graphics API baseline (ProjectSettings cross-check)
+
+`ProjectSettings/ProjectSettings.asset` has `m_BuildTargetGraphicsAPIs` for Android with automatic selection enabled and serialized API IDs `21` and `11` (Unity `GraphicsDeviceType.Vulkan` and `OpenGLES3`). `OpenGLES2` (ID `8`) is not present in the stored list. Therefore the shader audit is a **GLES2 compatibility target**, not proof that the current Android player is configured to launch on GLES2. If GLES2 support is required, explicitly enable it in Player Settings after resolving the shader blockers, then validate on an actual GLES2 device/emulator; do not infer runtime support from a static shader scan.
