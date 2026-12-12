@@ -276,3 +276,8 @@ La correspondencia de los 195 componentes DebugUI ya está completa y validada e
 El GUID correcto de Light2D para los cinco componentes Missing Script de gameplay también está identificado por comparación histórica: `073797afb82c5a1438f328866b10b3f0`. El sexto componente en Zombie_digger sigue como candidato estático, porque Unity no pudo abrir ese prefab. Ningún GUID se ha cambiado en prefabs todavía.
 
 La inspección YAML actual de EFObj, Heronsbill y Zombie_digger confirma un solo Transform con `m_Father: {fileID: 0}` por archivo, pero Unity Editor informó dos raíces al cargar cada uno. La discrepancia sigue abierta: falta reproducir el mensaje exacto desde Prefab Mode/Editor y determinar qué raíz adicional detecta Unity. No envolver ni reparentar hasta demostrar la causa.
+
+
+### Catálogo unificado por script (informe 28)
+
+El auditor genera ahora `28-script-migration-catalog.csv`: 472 filas (una por script), combinando área/responsabilidad, tamaño, métodos/callbacks aproximados, señales de riesgo y destino propuesto con las instancias exactas en escenas/prefabs. Validado en run [49039567034](https://github.com/ale5is/pvzecopavo/actions/runs/49039567034), artefacto [16644727009](https://github.com/ale5is/pvzecopavo/actions/runs/49039567034/artifacts/16644727009). Se verificó que las seis columnas de cruce y la dirección/área coinciden en 472/472 scripts con los informes 16 y 21. Este es el índice base para la migración individual de cada script; las relaciones dinámicas siguen sujetas a revisión manual.
