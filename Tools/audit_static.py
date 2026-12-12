@@ -580,8 +580,10 @@ for _path, _src in _source_by_path.items():
     for _fm in _field_re.finditer(_src):
         _attrs, _vis, _mods, _type, _name = (_fm.group("attrs"), _fm.group("vis"), _fm.group("mods"), _fm.group("type"), _fm.group("name"))
         _is_unity_serialized = (
-            "SerializeField" in _attrs or "SerializeReference" in _attrs or
-            (_vis == "public" and not any(x in _mods.split() for x in ("static", "const", "readonly")))
+            "NonSerialized" not in _attrs and (
+                "SerializeField" in _attrs or "SerializeReference" in _attrs or
+                (_vis == "public" and not any(x in _mods.split() for x in ("static", "const", "readonly")))
+            )
         )
         if _is_unity_serialized:
             _line = _line_at(_src, _fm.start())
