@@ -480,3 +480,17 @@ El rastreo de `GetGridByWorldPos(` en los 169 archivos C# de la comparación enc
 | `Gargantuar` / `SwampGargantuar` | `GetGridByWorldPos(..., CurrLine)` tras crear pasajero/caimán | Comprueban null y retiran el componente creado cuando no hay Grid. | Ejemplo positivo de manejo que debe conservarse. |
 
 Estas rutas se clasifican como riesgos condicionados de límites/ciclo de vida, no como fallos reproducidos. El test de regresión debe incluir mapa normal, mapa custom, extremos de tablero, animaciones de salto/descenso, cambio de escena, spawn online y ausencia temporal de MapBase/GridList.
+
+## Auditoría del pipeline de validación (12-12-2026)
+
+Se inspeccionaron `.github/workflows/pvz-validation-builds.yml` y `Assets/Editor/BuildCI.cs` de la rama auditada:
+
+- El workflow se activa por `push` únicamente en `repair/full-project-audit` y con filtros de rutas `Assets/**`, `Packages/**`, `ProjectSettings/**` y el propio workflow; también admite `workflow_dispatch`.
+- No tiene evento `pull_request`. Los commits de `refactor/architecture-audit` no generan una validación automática por abrir/actualizar PR #4.
+- El job usa Unity `2022.3.62f3`, requiere el secreto `UNITY_LICENSE` y compila Windows x64 y Android en una matriz.
+- `BuildCI.cs` expone `BuildWindows` y `BuildAndroid`, ejecuta `BuildPipeline.BuildPlayer` con las escenas habilitadas y falla si el resultado no es Succeeded o hay errores.
+- El workflow comprueba los artefactos de salida, empaqueta el build Windows y calcula SHA256. No contiene un paso de EditMode, PlayMode, Unity Test Runner, pruebas funcionales, comparación visual ni validación de dispositivo.
+- `Packages/manifest.json` incluye Unity Test Framework 1.1.33, pero la existencia del paquete no demuestra que haya tests implementados ni ejecutados.
+- No se ejecutó este workflow durante la auditoría; no se atribuye ningún resultado de build a PR #4.
+
+Conclusión: el pipeline actual es de compilación/paquetizado, no una suite de regresión. Para cerrar validación funcional habrá que añadir o ejecutar explícitamente pruebas de Editor/PlayMode y pruebas manuales por plataforma; no basta con que el build compile.
