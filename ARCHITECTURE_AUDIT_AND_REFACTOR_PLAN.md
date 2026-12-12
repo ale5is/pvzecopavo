@@ -102,3 +102,8 @@ Cada fase debe ser reversible, pequeña y con comportamiento preservado. No hace
 - Tests de regresión y criterios de aceptación por modo.
 
 No se declara código muerto ni se elimina nada hasta completar estas comprobaciones.
+
+
+## Auditoría comparativa con main
+
+La comparación estática de la rama base `repair/sun-coin-shader-animation-audit` contra `main` muestra 1.033 commits adelante, 0 detrás y 197 archivos modificados. El head del PR #4 suma tres commits documentales sobre esa base. Los riesgos observados en entrada, modo de máximo rendimiento, placement y shader están detallados en `STATIC_REGRESSION_RISK_MATRIX.md`; no se han corregido aún en código ni se consideran validados funcionalmente. La auditoría debe revisar esos cambios heredados antes de extraer componentes o fusionar.
