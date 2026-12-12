@@ -1,0 +1,173 @@
+# Auditoría del protocolo multijugador y autoridad
+
+Fecha: 2026-12-12  
+Rama: `refactor/architecture-audit`  
+Fuente: `OnlineMessage.cs`, `OnlineNetworkServer.cs`, `OnlineNetworkClient.cs` y DTO de `Assets/Scripts/03_Multiplayer/Messages/`.
+
+## 1. Sobre de transporte
+
+El transporte usa el mensaje nombrado `PVZ_ONLINE_MESSAGE` de Unity Netcode. El contenido lógico son tres valores serializados: `byte type1`, `byte type2` y `string content`. `OnlineMessage` representa el mismo sobre con campos `Type1`, `Type2`, `Content`, pero el flujo de handlers inspeccionado escribe/lee los tres valores directamente en FastBufferWriter/Reader.
+
+- El servidor limita el contenido recibido por cliente a 1 MiB medido en bytes UTF-8.
+- El cliente también comprueba el límite de 1 MiB al recibir.
+- Los payloads tipados se convierten con `JsonUtility.FromJson<T>` / `JsonUtility.ToJson`.
+- El servidor separa ventanas de rate limit para conexión, gameplay, chat, herramientas e ítems.
+- El canal de chat tiene además un máximo de 8.192 caracteres por payload y su propia cuota.
+- El handler del servidor atrapa payloads malformados en los canales de juego/chat para evitar que una excepción salga del dispatcher.
+
+El protocolo está versionado de manera implícita por pares de bytes; no se encontró un DTO de envelope con versión explícita en el código inspeccionado. No cambiar estos valores durante la refactorización.
+
+## 2. Canales de entrada cliente → servidor
+
+El servidor interpreta `type1` así:
+
+| type1 | Canal | Protección observada |
+|---:|---|---|
+| 0 | Conexión/autenticación | Cuota propia: 30 mensajes / 10 s |
+| 1 | Solicitudes de juego | Cuota propia: 90 mensajes / 1 s; requiere jugador autenticado |
+| 2 | Chat | Payload ≤ 8.192 caracteres y cuota 8 / 10 s |
+| otros | No procesados por este dispatcher | No agregar compatibilidad implícita |
+
+En conexión, `type2=1` presenta PlayerInfo y valida identidad; `type2=2` indica salida; `type2=255` heartbeat/ping con respuesta.
+
+En solicitudes de juego, `type2` es:
+
+| type2 | DTO / operación | Regla de autoridad observada |
+|---:|---|---|
+| 0 | `PlantSpawn` → PlacePlant | Validar jugador/solicitud en servidor |
+| 1 | `ToolApply` → ApplyTool | Servidor ejecuta/aplica herramienta |
+| 2 | `ClickedSun` | Rechaza FlyPos y OnlineSunId ≤ 0; servidor cobra/recoge |
+| 3 | `PlayerMap` → ChangeMap | Cambiar mapa del jugador autenticado |
+| 4 | `SelectCard` | Selección de lobby vinculada al jugador |
+| 5 | `SelectPrepare` | Estado de preparación |
+| 6 | `SynItem` | Solo permite recoger/use de carta caída; rechaza otros tipos/códigos |
+| 7 | `PlantPreview` | Sobrescribe PlayerName con identidad autenticada |
+| 8 | `UpdateCardCD` | Rechazado: cliente no puede declarar cooldown listo |
+| 9 | `ShovelPreview` | PlayerName se fuerza a identidad autenticada |
+| 10 | `ZombieSpawnApply` | Validación/creación en servidor |
+| 11 | `ZombiePreview` | PlayerName se fuerza a identidad autenticada |
+| 12 | `JoinTeamApply` | Solo lobby; bloquea cambio con partida iniciada |
+| 13 | `JoinSpecApply` | Controla transición a espectador; restringe salida durante partida |
+| 14 | `SlotMchBag` | Rechazado: resultado de slot machine controlado por cliente |
+
+Los espectadores PvP no pueden enviar operaciones de gameplay/preview/team/cooldown; el tipo 13 es la excepción para gestionar su modo espectador. La comprobación está en el dispatcher antes de procesar el tipo.
+
+El servidor no confía en el nombre de jugador incluido en payloads de preview/item cuando la identidad puede obtenerse de la conexión. Esa política debe conservarse.
+
+## 3. Canales de salida servidor → cliente
+
+El cliente interpreta `type1` así:
+
+| type1 | Canal | Responsabilidad cliente |
+|---:|---|---|
+| 0 | Conexión | Mensajes de rechazo, entrada exitosa, reconexión y heartbeat |
+| 1 | Estado/flujo de partida | Inicio/carga, preparación, oleadas, recursos, cartas, mapas de jugador, fin de partida, equipos, espectadores, HUD |
+| 2 | Spawns/acciones de interacción | Planta, sol, recogida de sol, previews, cooldown visual, pala/herramientas |
+| 3 | Mundo | Zombis, tumbas, charcos, rayos, mapas, previews, portales, grids, booty, jarrones, cartas caídas, nieve/granizo |
+| 4 | Comandos/avisos | Chat, avisos, chat privado, configuración de comandos, clima, hora, logros |
+
+### 3.1 type1=0, conexión
+
+- `type2=255`: heartbeat.
+- `type2=1`: conexión rechazada / mensaje informativo `ConnectInfo`.
+- `type2=2`: conexión exitosa `OnlinePlayerInfo`.
+- `type2=3`: estado de reconexión `ReConnectInfo`.
+
+### 3.2 type1=1, estado de partida
+
+| type2 | DTO/acción |
+|---:|---|
+| 0 | `LoadLVBag`: inicia, reinicia o abandona partida según LoadType |
+| 1 | Iniciar ejecución de SeedChooser/ZombieChooser |
+| 2 | `WaveComing` |
+| 3 | `SunNumBag` |
+| 4 | `SelectCard` |
+| 5 | `SelectPrepare` |
+| 6 | `SynItem` |
+| 7 | `PlayerMap` |
+| 8 | `GameOver` |
+| 9 | `PvPTeamList` |
+| 10 | `PvPModeSyn` |
+| 11 | `SpectList` |
+| 12 | `AddCardBag` |
+| 13 | `FlagMeterSyn` |
+| 14 | `TimetableSyn` |
+
+### 3.3 type1=2, spawns/acciones
+
+| type2 | DTO/acción |
+|---:|---|
+| 0 | `PlantSpawn`: crea planta, valida grid y llama SeedBank.PlantConfirm |
+| 1 | `SunSpawn` |
+| 2 | `ClickedSun` |
+| 3 | `PlantPreview` |
+| 4 | `UpdateCardCD` |
+| 5 | `ShovelPreview` |
+| 6 | `ToolApply`: animación/feedback de herramienta |
+
+### 3.4 type1=3, mundo
+
+| type2 | DTO/acción |
+|---:|---|
+| 0 | `ZombieSpawn` |
+| 1 | `GraveStoneSpawn` |
+| 2 | `PuddleSpawn` |
+| 3 | `LightingSpawn` |
+| 4 | `SynMap` |
+| 5 | `ZombiePreview` |
+| 6 | `PortalSpawn` |
+| 7 | `SynGrid` |
+| 8 | `SynBooty` |
+| 9 | `VaseSpawn` |
+| 10 | `CardSpawn` |
+| 11 | `MeltSpawn` |
+| 12 | `FallHailSpawn` |
+
+### 3.5 type1=4, comandos
+
+| type2 | DTO/acción |
+|---:|---|
+| 0 | Mensaje de chat |
+| 1 | Aviso resaltado |
+| 2 | `PrivateChatMsg` |
+| 3 | `CommandBag` |
+| 4 | `WeatherChange` |
+| 5 | `TimeCmd` |
+| 6 | `GetAcvment` |
+| 99 | Log de diagnóstico |
+
+## 4. Contratos que la refactorización debe preservar
+
+1. Dirección del mensaje: el significado de `type1/type2` cambia por dirección; no convertirlos en un único enum plano sin incluir dirección/canal.
+2. Autoridad: los mensajes cliente→servidor son solicitudes, no hechos. El servidor valida identidad, estado de partida, permisos, cooldowns, límites y coordenadas antes de mutar el mundo.
+3. Replicación: el cliente aplica eventos autorizados; en el spawn de plantas aún valida ID, código, coordenadas, referencias y grid antes de confirmar.
+4. Compatibilidad de DTO: conservar nombres serializados, campos, tipos, valores por defecto y semántica de `JsonUtility`. No renombrar campos de DTO sin migración/versionado.
+5. Límites: mantener límite de paquete, límites por canal y manejo de JSON malformado.
+6. Reconexión: conservar el orden de `OnlinePlayerInfo`, listas de jugador/battle y estado de reconexión; el cliente mantiene una cola temporal hasta que ambas vistas existan.
+7. PvP: conservar inversión de coordenadas por equipo, reglas de espectador y bloqueo de cambios de equipo una vez iniciada la partida.
+8. Host local: `OnlineNetworkClient.SendMsg` puede derivar mensajes al handler del servidor cuando `NetworkManager.IsServer`; no asumir que cliente y servidor siempre son procesos distintos.
+
+## 5. Diseño de extracción recomendado
+
+No crear todavía un dispatcher genérico configurable por reflection. La primera extracción segura debe ser:
+
+- `NetworkEnvelope`: representa type1/type2/content y dirección.
+- `MessageCodec`: parseo/serialización JSON con comprobación de tamaño y errores.
+- `ConnectionLifecycleService`: host/join/Relay/heartbeat/reconnect.
+- `ServerInboundRouter`: mantiene los canales 0/1/2 y sus rate limits.
+- `ServerGameRequestHandlers`: handlers explícitos por operación, manteniendo las validaciones en servidor.
+- `ClientReplicationRouter`: mantiene los cinco canales y aplica estado/spawns/mundo/comandos.
+- DTOs actuales en una carpeta/assembly de protocolo sin cambiar namespace, nombres ni serialización inicialmente.
+
+Antes de mover handlers, generar una tabla exhaustiva de todos los emisores `SendJson`, `SendJsonToClient`, `SendJsonExcept`, `SendMsg` y comparar cada par con los receptores. Las tablas anteriores documentan los receptores visibles; no prueban que cada tipo tenga un emisor activo o viceversa.
+
+## 6. Riesgos / preguntas que quedan abiertas
+
+- `OnlineMessage` existe como struct, pero el transporte observado serializa los campos directamente. Determinar si el struct se usa en otra ruta antes de eliminarlo o convertirlo en el envelope oficial.
+- Los mensajes de tipo 8 (cooldown) y 14 (slot machine) se rechazan en servidor; localizar emisores restantes y decidir si se eliminan solo tras confirmar compatibilidad.
+- `SynItem` tiene reglas de seguridad especiales; no agruparlo con spawn genérico.
+- Los mensajes de comandos modifican múltiples managers en cliente; separar Chat/Moderation/Debug sin permitir que comandos de cliente muten autoridad.
+- La ruta host local reusa el handler servidor; debe tener prueba independiente de cliente remoto.
+- Se debe revisar que todas las operaciones de mutación tengan validación de finite position, ownership, grid válida, tipo permitido y fase adecuada.
+
+**Estado:** mapa de recepción y autoridad documentado desde código fuente. No se alteró el protocolo, DTO, red ni gameplay; no se ejecutó una prueba de red o build.
