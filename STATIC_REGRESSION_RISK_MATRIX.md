@@ -410,7 +410,7 @@ Se amplió la muestra y se cotejaron los GUID de los clips contra los estados de
 ### Precisión de inicialización de adaptadores de zombis
 - PlantZombie.InitZombieHpState busca PlantZombieAnimEvent en PlantHeadAnimator y asigna su campo zombie a this. Por tanto, que el prefab tenga zombie: fileID 0 en ese adaptador es una referencia que el runtime completa; no es prueba de fallo.
 - ZombieBase.Init crea el nodo Base y reubica los hijos del zombi debajo de él. Esta operación es necesaria para interpretar correctamente ZombieAnimEvent.Start, que resuelve transform.parent.parent. No eliminar ni simplificar el nodo Base sin conservar la jerarquía y el orden de Init.
-- La sobrecarga ZombieManager.CreateOneZombie(GameObject prefab) no llama a Init por sí misma, pero el único consumidor encontrado en los 169 archivos C# comparados (BobsledZombie.cs:181) llama inmediatamente a component.Init; Gargantuar y SwampGargantuar usan la sobrecarga que inicializa internamente. No se encontró una ruta sin Init en esa muestra; faltan los scripts fuera de la comparación.
+- La sobrecarga ZombieManager.CreateOneZombie(GameObject prefab) no llama a Init por sí misma. En los 169 archivos C# comparados se encontraron tres callsites: BobsledZombie.cs:181 llama inmediatamente a component.Init; Gargantuar.cs:465 y SwampGargantuar.cs:460 usan la sobrecarga que inicializa internamente. No se encontró una ruta sin Init en esa muestra; faltan los scripts fuera de la comparación.
 
 
 ## Reconciliación de hallazgos contra main y verificación profunda (12-12-2026)
