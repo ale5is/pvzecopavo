@@ -1942,9 +1942,6 @@ public class SkyManager : MonoBehaviour
 
         component.OnlineSunId =
             spawn.OnlineId;
-
-        if (sunList == null) sunList = new List<Sun>();
-        if (sunList == null) sunList = new List<Sun>();
         sunList.Add(component);
     }
 
@@ -2037,8 +2034,6 @@ public class SkyManager : MonoBehaviour
             SpawnPos,
             type
         );
-
-        if (sunList == null) sunList = new List<Sun>();
         sunList.Add(component);
 
         if (gameManager.isServer)
@@ -2158,8 +2153,6 @@ public class SkyManager : MonoBehaviour
             type,
             Player
         );
-
-        if (sunList == null) sunList = new List<Sun>();
         sunList.Add(component);
 
         if (gameManager.isServer)
