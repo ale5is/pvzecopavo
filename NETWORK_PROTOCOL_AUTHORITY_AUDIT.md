@@ -240,3 +240,8 @@ Migration requirement: preserve the active `Canvas/ReConnect` lifecycle and the 
 ## TimeCmd sentinel contract
 
 `SkyManager.DirectSetTime(time)` on the host sends `TimeCmd.time = 10000 + normalizedTime`; the client handler for message type `4/5` treats values `>=10000` as a direct set and calls `DirectSetTime(time - 10000, synClient:true)`. Values below 10000 update `SkyManager.Time` as a normal tick. `CreatePanel.TimeSetDay/Noon/Night/Midnight` relies on this path. Preserve the sentinel during protocol-compatible migration, or replace it only with an explicit versioned `TimeCmd` field such as `mode=Tick|DirectSet` plus normalized `time`; test 0, 360, 720, 1080, 1439, and wraparound values.
+
+
+## Chat command authority boundary
+
+The command parser in `ChatInput` is not the authority boundary by itself. Gameplay commands `sun/time/cd/weather/fill/win/kill/gamerule/money/unlock/create` reject clients and require the save's `CmdEnable` flag (with per-command game/custom-mode checks); `card` is offline-only; `kick` is host-only but currently does not require `CmdEnable`; `msg` is valid from both host and client; `open` is offline-only and permanently enables command mode after two confirmations; `test` checks only `PlayerManager.IsDebug`. Preserve these distinctions or intentionally version the policy. Every state-changing command must be revalidated in the server handler; client-side checks are UX only.
