@@ -677,7 +677,8 @@ write_csv("26-save-and-network-contract-schema.csv", [
 ], _contract_rows)
 summary += [
     "- Save/network contract classes indexed: %s" % len(_contract_rows),
-    "- Classes without adjacent [Serializable] attribute: %s" % sum(1 for r in _contract_rows if r[2] != "Serializable")
+    "- Classes without adjacent [Serializable] attribute: %s" % sum(1 for r in _contract_rows if r[2] != "Serializable"),
+    "- Classes needing serialization review: %s" % "; ".join("%s:%s" % (r[0], r[1]) for r in _contract_rows if r[2] != "Serializable")
 ]
 (OUT / "00-summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
 
