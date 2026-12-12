@@ -33,6 +33,12 @@ El índice estático es heurístico: no equivale a compilador semántico ni resu
 | StatsManager.cs | Contadores/progreso y UI ScrollView mezclados | StatsService activo + StatisticsPageView; no depender de abrir la página para registrar eventos | 2 |
 | UIManager.cs | Bootstrap y coordinación HUD, incluidos dos frames de warmup de BattleUI | UIBootstrap + HudCoordinator + BattleHudPresenter + ConnectionUiAdapter; preservar Start/OnEnable hasta reemplazar explícitamente | 7 |
 | CreatePanel.cs / SetPanel.cs | Editor creativo, páginas, selección/placement, tiempo/clima, tiles, inspector y custom save | CreativeModeRoot + TimeWeatherEditor + MapTilePainter + EntityPlacementTool + EntityInspector + CustomContentSaveController + SettingsPresenter; reglas salen a servicios | 7 |
+| SkyManager.cs | Reloj, clima, viento, rayos, luz y spawn/recolección de soles | WorldClockService + WeatherService + LightningController + SunSpawn/CollectionService + SkyVisualPresenter | 3 |
+| Grid.cs / MapBase.cs | Estado por celda, hazards, coordenadas, temperatura, clima y overrides por mapa | GridState/MapGridCell + MapEnvironmentService + MapSpawnPolicy + GridSelectorPresenter; conservar SynGrid/SynMap | 3 |
+| LvItemManager.cs | Vases, IZbrains, melt/hail y recompensas/loot | VaseRegistry + IZombieBrainRegistry + WorldHazardSpawner + RewardDropService + ItemNetworkAdapter | 4 |
+| MultiplayerUI.cs | Formularios host/join local y Relay, validación y estado de conexión | MultiplayerMenuView + ConnectionFormValidator + LocalNetworkConnector + RelayConnector + ConnectionStatusPresenter | 6 |
+| CustomScence.cs | Navegación de paneles de mapa/nivel custom | CustomContentMenuPresenter + CustomContentNavigation | 7 |
+| GameConf.asset | Referencias a prefabs de mapas, plantas, zombis, efectos e ítems | MapCatalog + PlantCatalog + ZombieCatalog + WorldItemCatalog + EffectCatalog + UiAssetCatalog; GameConf facade temporal | 2 |
 
 ## Reglas de implementación para evitar roturas
 
