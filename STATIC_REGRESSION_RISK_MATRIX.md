@@ -257,3 +257,27 @@ Acción:
 ## Decisión de arquitectura multijugador
 
 No fusionar los dos scripts OnlineNetworkClient/OnlineNetworkServer en una única clase grande ni extraer mensajes sin contrato versionado. Primero separar por responsabilidad con límites estables: transporte NGO/Relay/LAN, protocolo y validación de payload, identidad/sesión, autoridad de gameplay, reconexión, chat y sincronización de entidades. Mantener los números de tipo de mensaje actuales y sus DTOs hasta disponer de compatibilidad y pruebas de host/cliente. El estado autoritativo de plantas, zombis, soles, cartas y cooldowns debe seguir residiendo en el servidor.
+
+
+## Auditoría de contratos serializados de Unity (12-12-2026)
+
+### Escena principal: UnityEvents y callbacks persistentes
+
+Inspección estática de `Assets/Scenes/level0.unity` en la rama base `repair/sun-coin-shader-animation-audit`:
+- 1.276 bloques `m_PersistentCalls` en el YAML de la escena; 167 entradas con `m_MethodName`, 146 nombres distintos y 157 pares tipo/método distintos. El recuento de bloques incluye UnityEvents vacíos, por lo que no equivale a 1.276 callbacks activos.
+- Las 167 llamadas nombradas apuntan a 17 tipos de componentes de Assembly-CSharp. Se localizaron sus 17 scripts y se compararon los nombres de métodos serializados con las declaraciones de esos scripts.
+- 166 de 167 entradas coinciden con un método declarado en el script de destino. Una excepción requiere revisión: el botón GameObject `Confirm` serializa `UIManager.ConfirmPassword`, pero `Assets/Scripts/00_Core/UIManager.cs` no declara ese método. El componente destino tiene GUID `8fee9c72e836bc0b2aee6c80f9b602fb`, correspondiente al componente UIManager inspeccionado en el mismo objeto Canvas. No se encontró una declaración `ConfirmPassword` en el script UIManager ni en la búsqueda de código disponible. Es una referencia persistente potencialmente rota; confirmar en Unity Inspector/Play Mode si se trata de un callback obsoleto, un método movido o una resolución especial antes de tocarlo.
+- Los métodos serializados abarcan UI de partida, selector de nivel, panel de ajustes, modo PvP, edición de mapas y conexión multijugador. No deben renombrarse ni moverse sin conservar las llamadas serializadas o actualizar los targets de escena/prefab.
+
+### Clips y prefabs: alcance parcial, no auditoría cerrada
+
+- Se inspeccionaron 12 clips representativos en `Assets/AnimationClip` (Shovel, Lawnmower, Boom, Fire, GraveHand, LVStartEF, PoolCleaner, CarStart, CarFirst, anim_attack, anim_bite y anim_explode). Los 12 tienen campo `m_Events` vacío; esto no demuestra que los 416 clips carezcan de AnimationEvents. El barrido completo de clips queda pendiente.
+- Se inspeccionaron 10 prefabs representativos (Peashooter, Sunflower, Wallnut, Zombie, PeaShooterZombie, Booty, GridSelector, BackYard, FrontYard y CustomYard). No contienen bloques `m_PersistentCalls` en el texto inspeccionado. Los componentes sí dependen de GUIDs de scripts serializados; mantener los archivos `.meta` y no inferir código muerto por falta de referencias directas.
+- `Boot.unity` contiene 7 bloques `m_PersistentCalls`, pero no se encontraron nombres de método serializados. `level0.unity` concentra la mayoría de los eventos inspeccionados.
+
+### Acción segura
+
+- Registrar `UIManager.ConfirmPassword` como callback sospechoso para verificar en Unity; no borrar el botón ni reasignar su evento por conjetura.
+- Antes de factorizar UI, generar inventario completo de UnityEvents por escena/prefab con target fileID, GUID, tipo, método, modo y estado; validar cada llamada contra la clase real y sus clases base.
+- Completar el barrido de los 416 clips para `m_Events`, enlazar cada clip a sus Animator Controllers y comprobar métodos callback, incluyendo métodos privados y eventos con parámetros.
+- No se modificaron scripts, escenas, prefabs, clips, controllers ni GUIDs. Esta evidencia es estática y no sustituye validación en Unity Editor/Play Mode.
