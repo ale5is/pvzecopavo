@@ -423,7 +423,7 @@ Este catálogo es la entrada por script para la migración: indica área, tamañ
 
 A la última verificación, PR [#4](https://github.com/ale5is/pvzecopavo/pull/4) sigue `open` y `Draft`, sin merge. Su base configurada es `repair/sun-coin-shader-animation-audit` y su head es `refactor/architecture-audit`; **no está dirigido directamente a `main`**. No cambiar la base ni fusionar como parte de esta auditoría.
 
-Los cambios de esta continuación afectan documentación de auditoría, el generador `Tools/audit_static.py`, su validación CI y los mapas auxiliares de GUID. No se han modificado scripts de gameplay, escenas, prefabs, shaders, materiales, DTOs de red ni formatos de guardado. La rama `main` no fue modificada por estas operaciones. La compilación/build del juego no se ejecutó.
+Los cambios de esta continuación afectan documentación de auditoría, el generador `Tools/audit_static.py`, `Assets/Editor/ProjectAuditRunner.cs` (solo el guard temporal para el singleton SWF durante la inspección), la validación CI y los mapas auxiliares de GUID. No se han modificado scripts de gameplay, escenas, prefabs, shaders, materiales, DTOs de red ni formatos de guardado. La rama `main` no fue modificada por estas operaciones. La compilación/build del juego no se ejecutó.
 
 
 ## 25. Reconciliación de 187 UnityEvents estáticos frente a 170 inspeccionados por Unity
