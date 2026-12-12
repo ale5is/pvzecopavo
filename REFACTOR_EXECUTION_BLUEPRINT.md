@@ -31,6 +31,8 @@ El índice estático es heurístico: no equivale a compilador semántico ni resu
 | ChatInput.cs | Input de chat, parser/dispatch de comandos, permisos, transporte y presentación | ChatInputView + ChatCommandParser + ChatCommandRouter + ChatTransportAdapter + handlers por dominio; mantener autorización host/client | 6 |
 | LV.cs | Datos/procedimientos de niveles LV#### y sus IDs/orden | No reescribir como manager. Extraer datos inmutables por serie en assets tipados solo tras exportar/verificar todos los 125 métodos LV#### y asegurar equivalencia | 8 |
 | StatsManager.cs | Contadores/progreso y UI ScrollView mezclados | StatsService activo + StatisticsPageView; no depender de abrir la página para registrar eventos | 2 |
+| UIManager.cs | Bootstrap y coordinación HUD, incluidos dos frames de warmup de BattleUI | UIBootstrap + HudCoordinator + BattleHudPresenter + ConnectionUiAdapter; preservar Start/OnEnable hasta reemplazar explícitamente | 7 |
+| CreatePanel.cs / SetPanel.cs | Editor creativo, páginas, selección/placement, tiempo/clima, tiles, inspector y custom save | CreativeModeRoot + TimeWeatherEditor + MapTilePainter + EntityPlacementTool + EntityInspector + CustomContentSaveController + SettingsPresenter; reglas salen a servicios | 7 |
 
 ## Reglas de implementación para evitar roturas
 
