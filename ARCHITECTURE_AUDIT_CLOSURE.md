@@ -1,0 +1,391 @@
+# Cierre de auditoría arquitectónica — matriz de contratos y pendientes funcionales
+
+Fecha: 2026-12-12  
+Rama: `refactor/architecture-audit`  
+PR: #4, Draft; no merge.  
+Base runtime: `repair/sun-coin-shader-animation-audit`.  
+Propósito: dejar una guía ejecutable para factorizar el proyecto sin perder referencias Unity, contratos de datos, autoridad de red ni comportamiento.
+
+## 1. Alcance de la pasada ampliada
+
+Se extendió `Tools/audit_static.py` para generar además de los informes 01–21:
+
+| Informe | Contenido | Uso |
+|---|---|---|
+| 22 | Candidatos de campos serializados Unity: campos públicos, SerializeField y SerializeReference; excluye NonSerialized | Saber qué campos no se pueden renombrar/mover sin migración |
+| 23 | Métodos public/protected y callsites textuales candidatos | Encontrar consumidores antes de cambiar APIs |
+| 24 | Clases, structs e interfaces y sus bases/interfaces aproximadas | Identificar herencia y contratos que deben permanecer |
+| 25 | Find/GetComponent, LINQ, asignaciones, Instantiate/Destroy, I/O, queries espaciales y coroutines dentro de Update/FixedUpdate/LateUpdate | Priorizar medición en Profiler; no declara cuellos de botella |
+| 26 | Esquema de campos públicos de clases de Save Models y DTO de red, junto con atributo Serializable | Congelar formato JSON y detectar clases que requieren prueba de serialización |
+
+El workflow está ampliado para compilar el analizador, recorrer el árbol completo y exigir que existan los informes 01–26. La ejecución corregida terminó correctamente: [run 49034940936](https://github.com/ale5is/pvzecopavo/actions/runs/49034940936), con el artefacto [pvz-static-full-project-audit, ID 16642406865](https://github.com/ale5is/pvzecopavo/actions/runs/49034940936/artifacts/16642406865). El job validó la existencia de los 26 informes y subió el artefacto. Los conteos detallados de los informes nuevos se imprimen en el run de seguimiento que añade la salida explícita al log.
+
+## 2. Contratos de datos que no se deben alterar
+
+### Guardados (namespace SaveClass)
+
+Modelos revisados directamente:
+- `UserSave`: playerName, VersionCode, CmdEnable, IDs de progreso, dinero, slots, desbloqueos, SpItems, opciones, última selección y quick chat.
+- `SettingSave`: último perfil, volúmenes, pantalla completa/resolución, FrameType, VSync, lluvia/niebla, selector, máximo rendimiento y calidad.
+- `StatsAndAcvSave`: OverAcvNum y OtherStats.
+- `LvSeries`: listas independientes de aventura, minijuegos y puzzles.
+- `LvSave`: LvId, PassTime, PassNum, HardPTime, HardPNum.
+- `CustomMapSave`: nombre/descripción, MapType, dimensiones, House/Fence y lista de TileType.
+- `CustomLevelSave`: nombre/descripción, LVType, MapSeries, mapTypes y customMapFiles alineado por slot.
+- `PlantStats` y `ZombieStats`: PlaceNum/LossNum.
+
+Los campos públicos y sus nombres son parte del formato JsonUtility. No convertir enums a strings, no renombrar campos y no alterar listas/valores por defecto en una extracción. SavePath está marcado NonSerialized y no debe tratarse como dato persistido.
+
+### Red (namespace SocketSave)
+
+DTOs revisados directamente incluyen:
+- `PlantSpawn`: OnlineId, PlacePlayer, GridPos, plantType, SPcode, CardId.
+- `ZombieSpawn`: OnlineId, PlacePlayer, Type, SpawnPos, UpdateLine, SpCode[4], UpLv.
+- `LoadLVBag`: tipo de carga, nombre/ID/semilla/reconexión, cartas, nombres, música, flags, banco, mapas, estados especiales y zombis.
+- `PlayerInfo`: versión, nombre, permiso de comandos, heartbeat, reconexión y Password.
+- `OnlinePlayerInfo`: HostPlayer y lista players.
+- `SelectCard`: isBack, noAnim, PlayerName, plantType, zombieType y cardId.
+- `SynItem`: OnlineId, Type, AName, Twofloat y SynCode[4].
+- `CommandBag`: flags de comandos.
+
+La herramienta debe recorrer los 47 archivos de mensajes y comprobar la presencia de `[Serializable]`; cualquier clase sin atributo es una alerta para validar con pruebas reales de `JsonUtility.ToJson/FromJson`, no una corrección automática. No cambiar el protocolo ni los nombres de campos.
+
+## 3. Candidatos de rendimiento observados directamente
+
+- `SceneInputCompat.Update` consulta input, obtiene cámara cacheada, hace raycast 3D y 2D y puede enviar OnMouseOver cada frame mientras hay puntero activo. Es un costo por frame a medir, pero no hay evidencia de que sea cuello de botella. Mantener el soporte táctil y la ruta de entrada hasta verificar Both/Input System.
+- `SeedBank.Update` es pequeño: lee scroll solo cuando Time.timeScale no es cero y CardSelector está activo. No amerita refactor de rendimiento sin perfil.
+- `PoolManager.GetObj` llama `PerformanceMode.ApplyTo` al activar instancias. Este recorre componentes y sistemas de partículas del objeto; ocurre en checkout/spawn, no en cada frame. Medir en escenarios con muchos spawns antes de cachear referencias.
+- `PerformanceMode.SetMaximumPerformance` busca objetos de escena cuando se cambia el modo; es operación de transición. No trasladar esas búsquedas a Update.
+- Los nuevos informes 25 y 23 deben servir para priorizar, no para eliminar métodos ni declarar código muerto. Los contadores estáticos no reemplazan Unity Profiler.
+
+## 4. Contratos Unity que requieren preservación
+
+- Mantener GUID de .meta, fileID de componentes, nombres de GameObjects relevantes, rutas jerárquicas, orden de componentes cuando afecte Awake/OnEnable, referencias UnityEvent, AnimationEvents y parámetros de Animator.
+- Los campos serializados de MonoBehaviours pueden estar consumidos por prefabs y escenas aun cuando no haya referencias C#.
+- Los métodos llamados desde UnityEvent/AnimationEvent deben permanecer con la misma firma hasta migrar y verificar todos los assets.
+- Las clases base y derivadas necesitan preservar virtual/override y el orden de llamadas base. No mover campos protected sin inventario de subclases.
+- Las 6 referencias de motion vacías y el UnityEvent sospechoso UIManager.ConfirmPassword se conservan como hallazgos abiertos; no rellenar ni borrar por conjetura.
+- Los 3 prefabs que Unity no puede abrir con la discrepancia de raíz quedan para Prefab Mode; no reparentar automáticamente.
+
+## 5. Plan final de refactorización por lotes
+
+1. Congelar contrato de Save Models, DTOs y enums; añadir pruebas de serialización golden-file antes de extraer.
+2. Mantener GameManager como fachada; extraer SaveFileStore y repositorios sin tocar rutas, XOR, nombres, backups ni JSON.
+3. Extraer envelope/codec/router de red sin cambiar bytes, type1/type2, DTO, rate limits ni autoridad.
+4. Extraer selección visual de SeedBank; separar el caso de uso de colocación en el componente que realmente valida/crea.
+5. Extraer ZombieRegistry y consultas preservando listas, OnlineId, hipnosis y ciclo de pool.
+6. Separar LevelSessionState/WaveDirector conservando orden de coroutines, tiempos, callbacks, PvP y servidor autoritativo.
+7. Reorganizar presentación/escenas y luego medir/optimizar.
+8. Cada lote: diff pequeño, pruebas de caracterización, chequeo de GUID/fileID, prefab/scene refs, UnityEvents/AnimationEvents y rollback.
+
+## 6. Matriz de lo que ya se sabe y lo que no
+
+| Área | Evidencia actual | Estado |
+|---|---|---|
+| Inventario completo | 472 scripts, 416 animaciones, 155 controllers, 250 prefabs, 155 materiales, 58 shaders, 2 escenas | Estático |
+| Jerarquía/adjuntos | Boot y level0; prefabs y componentes extraídos del YAML | Estático; Unity debe confirmar prefabs problemáticos |
+| GUID | 0 duplicados; unresolved requiere clasificar package/built-in/missing | Estático |
+| UnityEvents | 187 candidatos; 1 método sospechoso no encontrado en script destino | Estático |
+| AnimationEvents | 427 eventos; candidatos por nombre, sin resolver receiver/overload | Estático |
+| Red | canales, códigos y autoridad inspeccionados; falta prueba host/cliente | Fuente; runtime pendiente |
+| Guardados | formatos y fallback inspeccionados; faltan golden-file/I/O tests | Fuente; runtime pendiente |
+| Herencia/callers/campos | informes 22–24 añadidos; pendiente validar outputs y casos ambiguos | CI pendiente |
+| Hotspots | informe 25 añadido; no hay timings de Profiler | CI y profiling pendiente |
+| Serialización DTO | informe 26 añadido; pruebas JsonUtility pendientes | CI y pruebas pendientes |
+| Unity Editor | workflow disponible usando licencia compartida desde clickINTELINTE, ejecución manual aún requiere disparo por usuario | Pendiente |
+| Play Mode / plataformas | no se ejecutó | Pendiente |
+
+## 7. Criterio honesto de cierre
+
+La fase estática puede cerrarse cuando el run del último commit termina correctamente, los 26 CSV/MD se revisan y los hallazgos se clasifican. La auditoría funcional solo puede cerrarse después de ejecutar Unity Editor con licencia, revisar los artefactos, ejecutar EditMode/PlayMode y reproducir casos de entrada, guardado, red, placement, oleadas, pooling, animación y render.
+
+Hasta entonces, no se declara la auditoría funcional terminada, no se implementan reemplazos de gameplay, no se compila el juego y no se fusiona PR #4.
+
+
+## 8. Resultado medido de la pasada estática ampliada
+
+La ejecución [49035010322](https://github.com/ale5is/pvzecopavo/actions/runs/49035010322) pasó todos los pasos y generó el artefacto [16641793633](https://github.com/ale5is/pvzecopavo/actions/runs/49035010322/artifacts/16641793633). Resultados de los nuevos índices:
+- 2.152 candidatos de campos serializados Unity, excluyendo `[NonSerialized]`.
+- 2.237 declaraciones public/protected incluidas en el índice de callsites textuales.
+- 449 declaraciones de class/struct/interface con bases/interfaces aproximadas.
+- 87 operaciones candidatas dentro de Update/FixedUpdate/LateUpdate.
+- 57 clases de modelos de guardado y mensajes de red incluidas en el inventario de contratos.
+- 25 clases sin un `[Serializable]` adyacente detectadas como candidatas de revisión. No son defectos confirmados: deben cotejarse con su uso real y pruebas JsonUtility. La ejecución de seguimiento imprime los nombres exactos para poder clasificarlas.
+
+La pasada principal confirmó 472 scripts, 416 clips, 155 controllers, 250 prefabs, 155 materiales, 58 shaders, 2 escenas, 4.060 GameObjects en prefabs, 1.633 GameObjects en escenas, 17.304 referencias GUID, 0 GUID duplicados y 187 UnityEvent persistentes. Queda pendiente resolver semánticamente las referencias ambiguas y validar en Editor.
+
+
+## 9. Hallazgo crítico añadido: DTO sin Serializable
+
+El run [49035089716](https://github.com/ale5is/pvzecopavo/actions/runs/49035089716) terminó en success y listó las 25 clases sin `[Serializable]`. El hallazgo está detallado en [NETWORK_DTO_SERIALIZATION_FINDING.md](NETWORK_DTO_SERIALIZATION_FINDING.md).
+
+- 23 DTO se usan en `JsonUtility.FromJson<T>` en OnlineNetworkClient/Server.
+- `SlotMchBag` se serializa en cliente con `JsonUtility.ToJson`, aunque el servidor rechaza ese código por autoridad.
+- `WaitReconnectBag` no aparece en esos dos routers; queda como posible legacy/consumidor externo.
+- La corrección exacta propuesta es añadir `[System.Serializable]` a cada clase sin cambiar ningún campo o código de mensaje.
+- No se aplicó el cambio: primero debe correr una prueba Unity 2022.3.62f3 de round-trip para los 25 DTO y un test host/cliente. La documentación oficial exige el atributo para clases simples serializadas por JsonUtility.
+
+Este hallazgo se clasifica como riesgo alto de protocolo y se debe resolver antes de factorizar o tocar DTOs.
+
+
+## 10. Corrección de estado: auditoría Unity Editor ejecutada (12-12-2026)
+
+Esta sección **reemplaza las frases anteriores de las secciones 6 y 7 que indicaban que Unity Editor seguía pendiente de ejecución**. El workflow manual sí se ejecutó con los secretos de licencia del repositorio `ale5is/clickINTELINTE`, sin imprimir ni copiar sus valores:
+
+- Workflow: [PvZ Unity Editor Audit (Click Inteligente license)](https://github.com/ale5is/clickINTELINTE/actions/workflows/pvz-unity-editor-audit.yml).
+- Run: [49029333543](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543), `workflow_dispatch`, conclusión `success`.
+- Unity: `2022.3.62f3`; job Windows completado. `ProjectAuditRunner.RunBatch` terminó con código 0 y subió diez informes.
+- Artefacto: [pvz-unity-editor-audit, ID 16640288412](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543/artifacts/16640288412).
+- SHA-256 del ZIP: `7a09fe5b9de0926b88fe14ea3abe76eba0a806f943c58937c220175748c4b380`.
+
+### Resultados exactos del informe Unity Editor
+
+| Medición | Resultado |
+|---|---:|
+| MonoScripts indexados | 472 |
+| AnimationClips | 416 |
+| Animator Controllers | 155 |
+| Prefabs detectados | 250 |
+| Prefabs realmente recorridos | 247 |
+| Materiales detectados por AssetDatabase | 165 |
+| Shaders | 58 |
+| Escenas abiertas | 2 |
+| AnimationEvents | 427 |
+| Nombres de AnimationEvent sin candidato C# | 0 |
+| UnityEvents persistentes | 170 |
+| UnityEvents sin método público coincidente | 1 |
+| Missing Scripts en assets inspeccionados | 200 |
+| Referencias serializadas perdidas | 4 |
+
+Los 200 Missing Scripts se distribuyen en 23 prefabs: 195 en prefabs/recursos DebugUI y cinco en cuatro prefabs de gameplay confirmados por el Editor (`Star`: 1; `Zombie_jackson`: 2; `RhombusPortal`: 1; `SquarePortal`: 1). No se deben borrar automáticamente: los componentes DebugUI pueden pertenecer a una integración/paquete ausente y los de gameplay necesitan restaurar el GUID/clase y conservar los datos serializados.
+
+Las cuatro referencias perdidas exactas son:
+- `Assets/GameObject/Star.prefab` → `Star.light2`.
+- `Assets/GameObject/Zombie_jackson.prefab` → `JacksonZombie.SpotLight` y `JacksonZombie.CircleLight`.
+- `Assets/Scenes/level0.unity` → `New/Zombie_boss.fla._Stage_.FTRuntime.SwfClip._clip`.
+
+Los tres prefabs que Unity no pudo abrir son `EFObj.prefab`, `Heronsbill.prefab` y `Zombie_digger.prefab`. Unity informa dos raíces en cada uno; por eso el recorrido real fue 247/250. El candidato adicional de Light2D en `Zombie_digger` no está contado como Missing Script confirmado: debe inspeccionarse en Prefab Mode una vez resuelta la estructura de raíces.
+
+El único UnityEvent sin método público coincidente sigue siendo `UIManager.ConfirmPassword`, en el botón `Canvas/HostPassword/HostPassword/Confirm` de `level0.unity`. No se inventó un método sustituto ni se cambió el botón. Los 427 AnimationEvents tienen al menos un candidato por nombre, pero el reporte advierte correctamente que esto no prueba receiver, sobrecarga ni ejecución.
+
+### Diferencias y límites que deben conservarse
+
+- Reconciliación completada: el inventario estático contiene 155 archivos `.mat`. Unity `AssetDatabase.FindAssets("t:Material")` devolvió 165 objetos porque incluye además 10 assets de fuente que Unity carga como `Material`/material de texto: `Assets/Font/LiberationSans.ttf`, `PerfectDOSVGA437.ttf`, `SmileySans-Oblique SDF.asset`, `SmileySans-Oblique.ttf`, `ZIZHIQUXIMAITI-2.ttf`, `ZiHunBianTaoTi.ttf`, `字魂扁桃体.ttf`, `Assets/TextMesh Pro/Fonts/LiberationSans.ttf` y los dos assets `LiberationSans SDF`/`Fallback` de TMP. El cruce exacto de rutas no muestra materiales `.mat` perdidos: 155/155 coinciden; los 10 adicionales son fuentes/materiales de texto y se conservan.
+- El Editor audit se ejecutó contra la rama `refactor/architecture-audit` tal como estaba al despacharse el run. Los tres commits posteriores al commit de la pasada estática más reciente solo modificaron `ARCHITECTURE_AUDIT_CLOSURE.md` y añadieron `NETWORK_DTO_SERIALIZATION_FINDING.md`; no cambiaron Assets ni el analizador. La auditoría estática del código actual continúa respaldada por [run 49035089716](https://github.com/ale5is/pvzecopavo/actions/runs/49035089716), success, con los informes 01–26.
+- El workflow ejecutó una auditoría de Editor de solo lectura; no ejecutó EditMode Test Runner, Play Mode, sesiones host/cliente, profiling ni validación visual/plataforma. No equivale a una compilación/build de juego ni a pruebas funcionales.
+
+### Pendientes funcionales que no se deben presentar como cerrados
+
+1. Abrir y resolver de forma controlada los tres prefabs multi-root, luego volver a ejecutar el auditor hasta cubrir 250/250.
+2. Restaurar los GUID/clases Light2D faltantes conservando fileID y valores serializados; inspeccionar `Zombie_digger` antes de tocarlo.
+3. Resolver el método correcto del UnityEvent `ConfirmPassword` tras determinar el comportamiento esperado de la pantalla de contraseña.
+4. Clasificar los 195 Missing Scripts DebugUI por GUID/paquete y decidir si el proyecto debe contener esa dependencia.
+5. Ejecutar pruebas EditMode/PlayMode de entrada, UI, placement, oleadas, pooling, animaciones, render, guardados, protocolo y reconexión; añadir round-trip Unity de los 25 DTO candidatos de R-16.
+6. Reconciliar 155 vs. 165 materiales y revisar los seis estados Animator vacíos con evidencia de comportamiento.
+
+**Estado resultante:** auditoría estática 01–26 validada en CI y auditoría estructural de Unity Editor ejecutada correctamente, con tres prefabs sin recorrer y hallazgos de integridad pendientes. La auditoría funcional integral todavía no está cerrada. PR #4 permanece Draft, sin merge; `main` no se modifica.
+
+
+## 11. Hallazgos de remapeo de componentes y discrepancia de prefabs
+
+### 11.1 Light2D: GUID de origen y reemplazo exacto identificado
+
+Se verificó la versión del paquete del proyecto: `com.unity.render-pipelines.universal 14.0.12`, Unity 2022.3.62f3. En el código oficial de esa misma rama de Unity Graphics, `Runtime/2D/Light2D.cs.meta` declara el GUID `073797afb82c5a1438f328866b10b3f0`.
+
+En seis componentes del proyecto aparece en cambio `m_Script: {fileID: 796348501, guid: c88ab7b37c4f350242674d2efd621c19, type: 3}`. El bloque serializado y sus campos `m_LightType`, `m_Intensity`, `m_Color`, `m_Vertices`, etc. corresponden a Light2D. El remapeo correcto para esos seis componentes es:
+
+- actual: `fileID 796348501 + GUID c88ab7b37c4f350242674d2efd621c19`
+- destino de paquete verificado: `fileID 11500000 + GUID 073797afb82c5a1438f328866b10b3f0`
+
+| Prefab | Componentes Light2D afectados | Referencia de gameplay |
+|---|---:|---|
+| `Assets/GameObject/Star.prefab` | 1 | `Star.light2` |
+| `Assets/GameObject/Zombie_jackson.prefab` | 2 | `JacksonZombie.SpotLight`, `JacksonZombie.CircleLight` |
+| `Assets/GameObject/RhombusPortal.prefab` | 1 | Componente de luz del portal |
+| `Assets/GameObject/SquarePortal.prefab` | 1 | Componente de luz del portal |
+| `Assets/GameObject/Zombie_digger.prefab` | 1 | Luz del prefab; no recorrida por Unity Editor |
+
+La cuenta es seis componentes y los seis están confirmados en YAML. Cinco coinciden con los Missing Scripts de gameplay del recorrido de Unity Editor (Star 1, Jackson 2, RhombusPortal 1, SquarePortal 1); el sexto está en Zombie_digger.prefab, que el Editor no pudo abrir por el error de raíces. Ese sexto caso debe confirmarse al resolver la carga del prefab. La corrección futura debe cambiar solo la identidad `m_Script` y preservar íntegros todos los campos serializados y fileIDs de las referencias consumidoras. No se aplicó el cambio en esta fase de auditoría.
+
+### 11.2 Los 195 Missing Scripts DebugUI son dos GUID compartidos, no 195 clases independientes
+
+El cruce del informe estático `11-unresolved-script-guid-references.csv` con los 200 Missing Scripts del Editor confirma que los 195 componentes de los prefabs DebugUI se agrupan así:
+
+- GUID `d3e719b59ab71ba3f6b398058c866280`: 153 componentes.
+- GUID `57c9a3e5193e26c4b968cc86e528416d`: 42 componentes.
+
+Cada GUID se reutiliza con distintos `m_Script.fileID`; por tanto, no se puede restaurar la clase cambiando únicamente el GUID de forma global. Se compararon los 17 widgets locales y los dos Resources canvases con los prefabs oficiales de URP Core 14.0.12 y los GUIDs reales de uGUI 1.0.0. La tabla completa está en `DEBUGUI_MISSING_SCRIPT_REMAP.md` y `Tools/debugui-script-guid-map.json`; cada pareja (GUID sintético, fileID sintético) tiene clase y GUID real, con `fileID 11500000`. Los 195 componentes no se deben eliminar ni reemplazar por componentes vacíos.
+
+### 11.3 Contradicción entre el YAML y el error de LoadPrefabContents
+
+Se inspeccionaron los tres archivos actuales que produjeron `prefab-load-error`:
+
+| Prefab | GameObjects YAML | Transforms YAML | Transform raíz (`m_Father: 0`) |
+|---|---:|---:|---:|
+| `EFObj.prefab` | 1 | 1 | 1 |
+| `Heronsbill.prefab` | 21 | 21 | 1 |
+| `Zombie_digger.prefab` | 33 | 33 | 1 |
+
+En los tres archivos, las demás relaciones `m_Father` apuntan a Transform existentes y la jerarquía enlaza con la raíz identificada. No se encontraron bloques `PrefabInstance` en estos YAML. Esto contradice el mensaje de Unity `Prefabs should have exactly 1 root GameObject, 2 was found`.
+
+Por tanto, el mensaje no se debe traducir todavía a “hay que reparentar un segundo objeto”: el YAML versionado muestra una sola raíz. Antes de editar los prefabs hay que reproducir el import en Editor, registrar `GetRootGameObjects()` en una escena temporal y comparar el resultado con el YAML y los GUID/fileIDs. También hay que comprobar si `LoadPrefabContents` deja una escena temporal parcialmente abierta cuando lanza la excepción; el runner actual solo llama a `UnloadPrefabContents` si recibió un `root` no nulo. Se debe añadir una ruta de auditoría alternativa que permita contar componentes sin modificar ni guardar los prefabs.
+
+**Resultado de este tramo:** ya se conoce el remapeo exacto de los seis Light2D y de los 195 Missing Scripts DebugUI. El workflow [49038159560](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560) validó `27-debugui-script-remap.csv`: 195 filas, 195 mapeadas, 0 sin mapa y 0 discrepancias de conteo; artefacto [16644455136](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560/artifacts/16644455136). La restauración de los prefabs sigue sin aplicar; falta ejecutarla y validar importación/funcionamiento en Unity Editor, y resolver la discrepancia de `LoadPrefabContents`.
+
+
+## 12. Efecto funcional de las referencias Light2D perdidas
+
+Se contrastaron los prefabs rotos con dos prefabs funcionales del mismo repositorio (`BigGreenStar.prefab` y `CirclePortal.prefab`). Ambos usan exactamente `m_Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}`; el GUID coincide además con el `.meta` oficial de URP 14.0.12.
+
+La pérdida no es solo visual en todos los casos:
+
+- `Assets/Scripts/01_Gameplay/CombatEffects/Star.cs`: declara `public Light2D light2` y `Init(...)` ejecuta `light2.enabled = !isCheck` sin null-check. La referencia perdida en `Star.prefab` puede producir `NullReferenceException` al inicializar el proyectil estrella. Debe restaurarse la referencia al componente del GameObject hijo `Light 2D`, no crear otra luz arbitraria.
+- `Assets/Scripts/01_Gameplay/Zombies/JacksonZombie.cs`: declara `SpotLight` y `CircleLight`; la coroutine `StartSpotlight()` cambia sus colores por etapas. Si se dispara esa rutina con cualquiera de las referencias nulas, falla la presentación de baile/spotlight y la coroutine se interrumpe con excepción. Restaurar cada campo al Light2D correcto según el objeto/forma y conservar los colores/valores existentes.
+- `Assets/Scripts/01_Gameplay/World/Portal.cs`: no consume directamente Light2D; los dos prefabs de portal conservan una luz serializada como presentación. No debe asignarse esa luz a un campo de gameplay inventado.
+- `Zombie_digger.prefab`: el Light2D del hijo `Light 2D` tiene valores visuales serializados; se debe preservar y volver a comprobar en Editor al desbloquear el recorrido del prefab.
+
+**El GUID no necesita remapeo:** `073797afb82c5a1438f328866b10b3f0` ya es el GUID real de `Light2D.cs.meta` en URP 14.0.12 y coincide con los dos prefabs funcionales. En Star y Jackson, los campos serializados siguen apuntando a los component fileIDs originales (Star `114044625135789424`; Jackson `114009931292380359` y `114799762105739359`); no están en cero. Cuando Unity resuelva el script del paquete, esas referencias deben volver a enlazarse sin reasignarlas. Por tanto, primero se debe verificar la restauración/importación de `com.unity.render-pipelines.universal@14.0.12`, el PackageCache y los errores de compilación del Editor. No cambiar el GUID ni crear un script sustituto. Si el paquete está correctamente cargado y el componente sigue Missing, investigar la versión efectiva del paquete y la importación antes de tocar YAML.
+
+Los seis componentes conservan sus propios `m_LightType`, color, intensidad, forma, vértices, cookie, sorting layers y propiedades de sombra. No copiar la configuración visual de otro prefab. Los portales y Zombie_digger también conservan componentes Light2D serializados, aunque no tienen los campos de gameplay de Star/Jackson.
+
+
+## 13. Referencia de animación SWF perdida en level0
+
+La cuarta referencia serializada perdida se identificó con precisión. En `Assets/Scenes/level0.unity`, el GameObject inactivo `New/Zombie_boss.fla._Stage_` contiene el componente `FTRuntime.SwfClip` (script GUID `57c37112d112a1b20c0a1300a1afd851`, válido y presente). Su campo `_clip` apunta a:
+
+`{fileID: 11400000, guid: e30b2d486f58dfc4f80a90d78687a533, type: 2}`
+
+El GUID `e30b2d486f58dfc4f80a90d78687a533` no aparece en ningún `.meta` del repositorio y el inventario estático lo registra como `not-in-Assets-package-or-missing`. El campo C# está declarado como `FTRuntime.SwfClipAsset`; esa clase existe en `Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs` y deriva de `ScriptableObject`. El componente conserva `_sequence: spawn` y `_currentFrame: 0`.
+
+No es un problema del GUID del componente `SwfClip`: falta el asset ScriptableObject de animación al que apunta. El atlas `Assets/Sprite/Zombie_boss.fla._Atlas_.asset` sí existe, pero no es sustituto del clip: el clip contiene secuencias, frames, meshes, materiales, sprite y frame rate. No se debe asignar el atlas ni otro clip al azar.
+
+**Remediación pendiente:** recuperar el `SwfClipAsset` original desde la fuente/exportación del proyecto o de un respaldo, conservar su GUID original `e30b2d486f58dfc4f80a90d78687a533`, verificar que contenga la secuencia `spawn` y volver a abrir `level0.unity` para comprobar el frame/render. Si el original no puede recuperarse, reconstruir el clip a partir de los datos fuente de Zombie_boss y validar visualmente la secuencia; no fabricar un asset vacío. El objeto está inactivo actualmente, pero eso no demuestra que sea prescindible ni que nunca se active durante gameplay.
+
+
+## 14. UnityEvent ConfirmPassword: flujo actual y UI legado aislado
+
+Se siguió la referencia completa del único UnityEvent no resuelto:
+
+- `Assets/Scenes/level0.unity`, GameObject `Canvas/HostPassword/HostPassword/Confirm`.
+- El Button conserva un `m_OnClick` persistente con `m_Target: fileID 5764`, `m_TargetAssemblyTypeName: UIManager, Assembly-CSharp` y `m_MethodName: ConfirmPassword`.
+- El componente destino `fileID 5764` es `UIManager` en `Canvas`. `Assets/Scripts/00_Core/UIManager.cs` no declara `ConfirmPassword` ni otro método con ese nombre.
+- El panel raíz `HostPassword` está inactivo en la escena. Su árbol contiene un InputField legado y el botón Confirm; el propio `UIManager` no tiene un campo serializado que apunte a ese panel.
+- El flujo de host actual sí está implementado en `Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs`: el componente está en el mismo Canvas, recibe `hostCanvas` (fileID `160702175`) y `hostPasswordInput` (fileID `1570423566`), y su método `CreateGame()` lee esa contraseña y llama a `OnlineNetworkServer.StartServer(..., password)`. El botón `HostButton` abre `MultiplayerUI.OpenHostCanvas()`; Relay usa `CreateRelayGame()` y su propio campo de contraseña.
+
+Esto demuestra que la ruta LAN vigente usa otro Canvas/campo y no depende del modal `HostPassword` roto. El modal es un candidato fuerte a UI legado huérfano, pero la auditoría no lo elimina: antes se debe comprobar en Play Mode que ningún flujo de inicio de partida o prefab dinámico lo activa indirectamente. No se debe crear un `ConfirmPassword()` vacío ni apuntarlo a `CreateGame()` sin comprobar el contrato de confirmación, porque eso podría iniciar el servidor dos veces o saltarse validaciones.
+
+**Decisión para la refactorización:** conservar documentado el flujo vigente `HostButton → MultiplayerUI.OpenHostCanvas → MultiplayerUI.CreateGame → OnlineNetworkServer.StartServer`; tratar el panel `HostPassword` y su UnityEvent como legado pendiente de prueba de eliminación. El UnityEvent queda sin resolver hasta que se determine si el panel debe desaparecer o recuperar una función de confirmación real.
+
+
+## 15. Auditoría GLES2 incorporada al cierre
+
+Se añadió `GLES2_RENDERING_COMPATIBILITY_AUDIT.md` con la configuración Android/URP, la incompatibilidad del renderer 2D, el mapa de shaders/materiales usados, los blockers y el plan de remediación.
+
+También se amplió `Tools/audit_static.py` para generar `10-gles2-shader-compatibility.csv` y se agregó ese archivo a la validación del workflow `pvz-static-audit.yml`.
+
+- Run de validación más reciente: [49036779776](https://github.com/ale5is/pvzecopavo/actions/runs/49036779776), conclusión `success`.
+- Artefacto: [16643590386](https://github.com/ale5is/pvzecopavo/actions/runs/49036779776/artifacts/16643590386).
+- Resultado: 58 shaders; 9 con bloqueos estáticos, 47 que requieren revisión/compilación y 2 sin bloqueo estático detectado.
+- Dos bloqueos usados confirmados: `LitPlantShader2` (SplitPea/GloomShroom) y `Shader Graphs_CausticEffect` (BackYard/CustomYard).
+- La configuración Android actual usa Auto Graphics API con Vulkan y OpenGLES3; no incluye OpenGLES2. Unity 2022.3 sí marca GLES2 como compatible en Android, pero los proyectos nuevos no lo incluyen por defecto; se debe agregar manualmente desactivando Auto Graphics API.
+- Los seis perfiles URP usan `UniversalRendererData`; no existe `Renderer2DData` en Assets, pese a los componentes `Light2D` y shaders `Universal2D`.
+
+**Límite:** el workflow es un análisis estático, no compiló los shaders con GLES20 ni produjo APK. La migración GLES2 no está cerrada: faltan el renderer 2D correcto, fallbacks de los shaders usados, compilación de variantes y prueba en hardware GLES2 real. No se tocaron shaders/materiales/escenas/prefabs de gameplay ni se hizo merge.
+
+
+## 16. FTRuntime/SWF: clips perdidos y animaciones que no pueden ejecutarse
+
+El inventario de assets confirma que la clase `SwfClipAsset` existe (`Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs`, script GUID `b81fe925196120246486013f4073d19b`), pero no se encontró ningún asset ScriptableObject serializado de esa clase. Hay dos referencias no nulas a clips que apuntan a GUIDs inexistentes:
+
+| Ubicación | Objeto | GUID del clip perdido | Secuencia/frame | Impacto |
+|---|---|---|---|---|
+| `Assets/GameObject/Zombie_digger.prefab` | `Digger_rising_dirt` | `86d6e12196d2cea418c30c84446ebf2b` | `Default`, frame 12 | El campo `DiggerZombie.dirtRenderer` apunta al MeshRenderer de ese mismo objeto; `DiggerZombie.MoveOut()` llama a `SwfClipController.GotoAndPlay(0)` en la línea 128. La animación de tierra del excavador no tiene datos de clip. |
+| `Assets/Scenes/level0.unity` | `New/Zombie_boss.fla._Stage_` | `e30b2d486f58dfc4f80a90d78687a533` | `spawn`, frame 0 | Stage de animación del jefe; objeto actualmente inactivo, pero el clip sigue siendo una dependencia de escena perdida. |
+
+Los dos GUIDs no tienen `.meta` correspondiente en el repositorio. No son errores del script `SwfClip`; son assets de animación ausentes y deben recuperarse desde la exportación original/respaldo. No se pueden reemplazar por un clip vacío.
+
+### 16.1 Componentes SWF sin clip
+
+- `Clematis.prefab`: el GameObject `Sun` tiene `SwfClip` y `SwfClipController`, pero `_clip=0`. El campo `Clematis.SunRender` apunta al MeshRenderer de ese mismo objeto. `Clematis.SunAnim()` activa el GameObject y cambia el color, pero no vuelve a habilitar el Renderer. `SwfClip.ChangeClip()` ejecuta `_meshRenderer.enabled = clip`; con clip nulo el renderer queda deshabilitado. La animación/recurso visual del sol está incompleto.
+- `Heronsbill.prefab`: el hijo `ZZZ` tiene MeshRenderer deshabilitado, `SwfClip` sin clip y controller con autoplay. `Heronsbill.cs` no referencia ese hijo; candidato a residuo de animación, no eliminar hasta revisar la escena y el comportamiento visual esperado.
+- `EFObj.prefab`: tiene MeshRenderer deshabilitado, `SwfClip` sin clip y campos `DoomCloud`, `Fire` y `Spalsh` nulos en `EFObj.cs`. `CreateInit()` asigna esos campos al clip y por tanto no puede mostrar ninguno de esos efectos con la configuración actual. `GameConf.asset` sí referencia el prefab EFObj, por lo que no se puede descartarlo como huérfano sin rastrear los consumidores del campo `GameConf.EFObj`.
+
+El controller registra el componente en `SwfManager` desde `OnEnable` y activa autoplay. `SwfClip.ChangeClip()` habilita el MeshRenderer solo cuando existe clip; `UpdatePropBlock()` aplica `_Tint`, `_MainTex`, `_AlphaTex` y `_ExternalAlpha`. Cada frame del asset de clip contiene mesh/materiales. Por eso los materiales generados en `Assets/Resources/materials/generated` no se deben borrar por falta de referencias directas en escena/prefab: los assets de clip que debían enlazarlos faltan y el mapa de materiales por frame no se puede reconstruir sin recuperarlos.
+
+**Dependencia para la migración:** recuperar ambos `SwfClipAsset` perdidos y sus secuencias/frames/meshes/materiales; resolver los tres campos de EFObj; después comprobar los shaders SWF en GLES2 conservando `_Tint`, `_MainTex`, `_AlphaTex`, `_ExternalAlpha`, el orden de sorting y los modos de máscara. Los shaders Grab también necesitan Opaque Texture; los shaders de máscara necesitan stencil. No sustituir el subsistema FlashTools por sprites estáticos sin aprobación funcional.
+
+
+## 17. Correspondencia completa de los 195 Missing Scripts DebugUI (12-12-2026)
+
+Se completó la preparación estática de los GUID para los 195 componentes DebugUI que aparecieron como Missing Script en el informe de Unity Editor.
+
+- Fuente de mapeo: `Tools/debugui-script-guid-map.json`.
+- Documento de reemplazo exacto: `DEBUGUI_MISSING_SCRIPT_REMAP.md`.
+- Informe de verificación: `AuditReports/27-debugui-script-remap.csv`.
+- Validación CI: [run 49038159560](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560), conclusión `success`; artefacto [16644455136](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560/artifacts/16644455136).
+- Resultado: 195/195 filas `mapped`, 0 GUID sintéticos sin correspondencia, 0 diferencias entre conteos esperados y observados.
+
+La correspondencia cubre 153 componentes de Unity UI/EventSystems y 42 componentes de URP Core DebugUI. El reemplazo preparado modifica únicamente el campo `m_Script` de cada componente, conservando fileID, GameObject, campos serializados, layout, eventos, fuentes, sprites y estilos locales.
+
+**No se aplicó todavía la reparación a los prefabs.** La validación estática demuestra que existe una correspondencia GUID/clase para los 195 casos, pero no demuestra por sí sola que los paquetes se importen correctamente ni que la interfaz DebugUI funcione. La reparación debe ser un lote separado: aplicar solo los GUID mapeados, abrir/importar en Unity, confirmar cero Missing Scripts en los 19 prefabs/recursos afectados y probar foldouts, campos, botones, navegación, canvas persistente y estilos.
+
+### Estado consolidado de integridad
+
+- 195 DebugUI: GUID/clase mapeados y validados estáticamente; aplicación y prueba Unity pendientes.
+- 5 Light2D en Star, Zombie_jackson, RhombusPortal y SquarePortal: evidencia histórica de GUID correcto disponible; restauración y validación Editor pendientes.
+- 1 Light2D adicional en Zombie_digger: visible en YAML y respaldado por la versión histórica, pero el prefab no fue recorrido por Unity; mantener como candidato hasta resolver su carga.
+- 4 referencias de objeto perdidas: tres campos de luces de gameplay y un asset SWF de Zombie_boss; los campos de luz deben volver a resolverse al restaurar URP Light2D, mientras el clip SWF requiere recuperar el asset original o reconstrucción fiel.
+- 3 prefabs no recorridos: EFObj, Heronsbill y Zombie_digger. El YAML versionado muestra un Transform raíz por prefab, mientras la ejecución Unity registró error de múltiples raíces; la causa de la discrepancia sigue sin demostrarse. No reparentar ni reescribir prefabs sin una reproducción exacta en Unity.
+
+**Estado de auditoría:** inventario estático 01–27 validado; jerarquía Unity Editor 2/2 escenas y 247/250 prefabs validada; mapeo de GUID DebugUI 195/195 validado. La reparación de integridad, las pruebas Play Mode y la auditoría funcional end-to-end siguen pendientes. No se modificó gameplay, protocolo, escenas, prefabs ni shaders.
+
+
+## 18. Diagnóstico adicional de los tres prefabs rechazados por Unity
+
+Se volvió a inspeccionar el YAML versionado de `EFObj.prefab`, `Heronsbill.prefab` y `Zombie_digger.prefab`, separando todos los documentos Unity (`GameObject`, `Transform`/`RectTransform` y componentes) y validando las relaciones `m_Father` ↔ `m_Children`.
+
+| Prefab | GameObjects | Transform/RectTransform | Raíces `m_Father: 0` | Hijos directos de la raíz |
+|---|---:|---:|---:|---|
+| EFObj | 1 | 1 | 1 (`EFObj`) | 0 |
+| Heronsbill | 21 | 21 | 1 (`Heronsbill`) | 4 |
+| Zombie_digger | 33 | 33 | 1 (`Zombie_digger`) | 7 |
+
+En los tres archivos, cada GameObject tiene su Transform correspondiente; no se encontraron padres que apunten a Transform inexistente ni listas de hijos que contradigan el `m_Father` del hijo. No hay documentos `PrefabInstance` en esos YAML. Esto descarta, en el contenido versionado inspeccionado, una segunda raíz explícita o una relación padre/hijo rota.
+
+El artefacto de Unity Editor conserva el error literal para cada archivo: `Could not load Prefab contents at path ... Prefabs should have exactly 1 root GameObject, 2 was found.` Por tanto, **la causa del segundo root sigue sin identificarse** y no se debe afirmar que el problema está resuelto por el recuento YAML. Próximo paso seguro: abrir cada archivo en Unity Prefab Mode con un diagnóstico Editor que registre `AssetDatabase.LoadAllAssetsAtPath`, el objeto principal y los objetos raíz observados por el importador, antes de hacer cualquier escritura. No introducir un wrapper ni modificar jerarquías hasta identificar el segundo objeto que Unity cuenta.
+
+
+## 19. Interpretación de las referencias GUID no resueltas por el análisis estático
+
+El artefacto estático [16644455136](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560/artifacts/16644455136) registra 17.304 referencias GUID: 14.721 resueltas dentro de `Assets`, 621 identificadas como built-in y 1.962 que no se resuelven dentro de `Assets`, correspondientes a 84 GUID distintos.
+
+**Las 1.962 filas no significan 1.962 assets perdidos.** El analizador estático busca la resolución dentro de `Assets`; los GUID de scripts y recursos de paquetes (`com.unity.ugui`, URP, TMP y otros) pueden vivir en PackageCache y por eso aparecen como externos. Ejemplos de GUID frecuentes corresponden a `UnityEngine.UI.Image`, `Text`, `Button` y a componentes de DebugUI/URP. La ejecución del Editor, que sí importa paquetes, es la que determina Missing Scripts y referencias objeto realmente rotas en el proyecto importado.
+
+Para no mezclar categorías, mantener estos conteos separados:
+- 1.962 referencias estáticas externas/no resueltas en Assets (84 GUID; incluye paquetes y casos realmente faltantes).
+- 200 Missing Script confirmados por Unity en 247 prefabs recorridos (195 DebugUI + 5 Light2D).
+- 4 referencias de objeto serializadas no resueltas confirmadas por Unity (tres referencias Light2D dependientes de la clase de paquete no resuelta y el clip SWF de Zombie_boss).
+- 1 componente Light2D adicional en Zombie_digger visible en YAML, pendiente de confirmación Editor por el fallo de carga.
+
+No convertir el total estático de 1.962 en una lista de eliminación/reparación. La siguiente clasificación debe cruzar cada GUID externo con `Packages/manifest.json`, `Packages/packages-lock.json` y los GUID reales de los paquetes importados por Unity; solo los casos confirmados como faltantes tras importar paquetes pasan al lote de reparación.
+
+
+## 20. Reconciliación de materiales estáticos y objetos Material de Unity
+
+Se cruzaron por ruta `08-materials.csv` (análisis YAML) y `06-material-shaders.csv` (Unity Editor). Resultado: los 155 archivos `.mat` del inventario estático aparecen también en el informe de Unity; no hay `.mat` ausentes ni extras. Los diez registros adicionales del Editor son assets de fuentes (TTF/TMP SDF) que Unity expone como objetos Material/texto y no archivos `.mat` independientes. Por tanto, los conteos correctos son **155 archivos `.mat` + 10 assets de fuente/material de texto contabilizados por AssetDatabase = 165 objetos en el reporte Editor**. No se deben crear ni eliminar materiales para forzar que los números coincidan.
+
+
+## 21. Estados Animator con Motion vacío: identificación exacta
+
+El cruce de `04-controller-graph.csv` identifica seis estados `New State` con `m_Motion` nulo (`fileID: 0`), todos marcados como estado por defecto en su controller:
+
+| Controller | Estado | FileID de estado | Interpretación segura |
+|---|---|---:|---|
+| `Squash_Controller.controller` | New State | 1102589667821646929 | Estado por defecto vacío; verificar transiciones y objeto receptor |
+| `FrontYardLeaf.controller` | New State | 1102730242686860875 | Estado por defecto vacío; no sustituir por animación supuesta |
+| `BackYardLeaf.controller` | New State | 1102730242686860875 | Estado por defecto vacío; no sustituir por animación supuesta |
+| `Cage_Controller.controller` | New State | 1102730242686860875 | Estado por defecto vacío; no sustituir por animación supuesta |
+| `SlotMachine_Controller.controller` | New State | 1102730242686860875 | Estado por defecto vacío; comprobar si sirve como estado neutro |
+| `ScaredyShroom_Controller.controller` | New State | 1102705390221481576 | Estado por defecto vacío; comprobar si sirve como estado neutro |
+
+La condición `default-state=True` es evidencia de que el Animator entra inicialmente en ese estado; no prueba que esté roto. Antes de migrar cada controller, inspeccionar sus transiciones entrantes/salientes, parámetros, scripts que llaman `Play/CrossFade/SetTrigger`, AnimationEvents y el prefab que lo usa. Mantener el estado vacío si es un estado neutro deliberado; solo asignar Motion si se recupera el comportamiento esperado desde el original o una prueba visual/funcional.
