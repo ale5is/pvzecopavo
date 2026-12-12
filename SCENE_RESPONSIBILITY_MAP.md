@@ -127,3 +127,51 @@ La extracción YAML de escenas confirma:
 - Total: 1.633 GameObjects y 32 raíces.
 
 Este recuento confirma el inventario, pero los objetos raíz no son automáticamente límites arquitectónicos correctos. Varios son managers o subescenas visuales que pueden depender de referencias cruzadas, singletons, UIEvents y carga aditiva. Antes de dividir escenas hay que revisar las relaciones de componentes y referencias serializadas del CSV de auditoría.
+
+
+## Inventario de jerarquía y componentes por raíz (Unity Editor + cruce estático)
+
+La tabla siguiente se calculó desde `19-scene-object-script-map.csv` (4.966 filas de componentes) y da el tamaño real de cada raíz. `MB` es la cantidad de registros MonoBehaviour en el CSV; no equivale necesariamente a clases únicas. La última columna es el destino arquitectónico candidato, no autorización para mover la raíz completa.
+
+| Escena | Raíz | GameObjects | Registros MB | Scripts únicos | Destino candidato |
+|---|---|---:|---:|---:|---|
+| Boot | Canvas | 10 | 10 | 1 | Boot / Loading UI |
+| Boot | EventSystem | 1 | 2 | 0 | Input Infrastructure |
+| Boot | Main Camera | 1 | 0 | 0 | Boot Presentation |
+| level0 | AcvmentScence | 8 | 2 | 2 | Meta / Achievements |
+| level0 | AlmanacScence | 115 | 16 | 5 | Meta / Almanac |
+| level0 | AudioManager | 5 | 1 | 1 | CoreServices / Audio |
+| level0 | AwardScene | 13 | 1 | 1 | Meta / Results & Rewards |
+| level0 | BlockSprite | 1 | 0 | 0 | GameplayWorld / Board; inspect consumers |
+| level0 | Canvas | 1.062 | 1.416 | 44 | Split by Frontend, GameplayHUD, Multiplayer UI and Meta screens; never move as one root |
+| level0 | CobCannonTarget | 1 | 1 | 1 | GameplayWorld / Targeting |
+| level0 | CustomScence | 26 | 4 | 2 | CustomContent |
+| level0 | GameManager | 1 | 2 | 2 | CoreServices / Profile, Save and Session facades |
+| level0 | GameObject | 1 | 1 | 1 | MultiplayerSession / Guest Player |
+| level0 | Global Volume | 1 | 1 | 0 | Rendering / Post-processing |
+| level0 | GobalLight | 1 | 2 | 1 | GameplayWorld / Lighting |
+| level0 | Hammer | 4 | 1 | 1 | GameplayWorld / Tool Presentation |
+| level0 | Lightning | 6 | 5 | 1 | GameplayWorld / Environment Effects |
+| level0 | Mailbox_table | 12 | 5 | 2 | Frontend / Mailbox |
+| level0 | Main Camera | 47 | 7 | 4 | GameplayWorld / Camera; split HUD helpers (SeedBank, ConveyorBelt, SlotMachine) by ownership |
+| level0 | Managers | 1 | 9 | 9 | GameplayWorld / Game Systems; extract CoreServices only after lifecycle map |
+| level0 | MapManager | 1 | 1 | 1 | GameplayWorld / Map & Grid |
+| level0 | MoregameScene | 10 | 4 | 3 | Frontend / Map Selection |
+| level0 | MultiplayerScene | 89 | 13 | 10 | Frontend / Multiplayer Lobby |
+| level0 | New | 35 | 3 | 3 | Infrastructure / SWF + level-specific objects; inspect each child |
+| level0 | ServerOnlineClient | 1 | 1 | 1 | MultiplayerSession / Client Runtime |
+| level0 | ServerOnlineHost | 1 | 2 | 1 | MultiplayerSession / Host Runtime |
+| level0 | ServerOnlineManager | 1 | 3 | 1 | MultiplayerSession / Services & Bootstrap |
+| level0 | StartScenes | 63 | 18 | 16 | Frontend / Main Navigation |
+| level0 | StoreScence | 112 | 23 | 4 | Meta / Store |
+| level0 | SwfManager | 1 | 1 | 1 | Infrastructure / SWF Runtime |
+| level0 | TallNut_1 | 1 | 0 | 0 | GameplayWorld / Scene Entity; inspect references |
+| level0 | debug | 1 | 1 | 1 | DevelopmentOnly |
+
+### Lectura de la tabla y restricciones
+
+- Las 32 raíces contienen 1.633 GameObjects (Boot 12; level0 1.621). `Canvas` concentra 1.062 GameObjects y 44 scripts distintos: debe dividirse por grupos funcionales/hijos y referencias, no moverse como una escena/prefab monolítico.
+- `Managers` concentra nueve scripts en un solo GameObject; la nueva composición debe asignar un propietario único a cada servicio y evitar duplicar managers al cargar escenas.
+- `Main Camera` mezcla cámara y helpers de HUD; el destino debe separar cámara de mundo y UI sin cambiar el orden de ejecución ni el ownership de los componentes.
+- Las raíces `New`, `BlockSprite`, `TallNut_1`, `Hammer` y `Lightning` requieren clasificar sus hijos/referencias antes de asignar un destino final.
+- Los números son inventario estático de componentes serializados y nombres de scripts, no evidencia de runtime ni de dependencias resueltas. Los CSV de objetos, componentes y referencias siguen siendo la fuente exacta por fileID.
