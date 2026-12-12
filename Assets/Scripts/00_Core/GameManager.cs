@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -1744,7 +1745,7 @@ public class GameManager : MonoBehaviour
         if (string.IsNullOrEmpty(mapFileName))
             return string.Empty;
 
-        List<CustomLevelSave> levels = LoadCustomLevelFile(false);
+        List<CustomLevelSave> levels = LoadCustomLevelFileInternal(false);
         if (levels == null)
             return string.Empty;
 
