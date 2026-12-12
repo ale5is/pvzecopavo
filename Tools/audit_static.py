@@ -252,6 +252,7 @@ _shader_gles2_blockers = 0
 _shader_gles2_review = 0
 for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".shadergraph"}]:
     _src = read(_p)
+    _count = lambda rx: len(re.findall(rx, _src, re.I | re.M))
     _path = rel(_p)
     _name_match = re.search(r'Shader\s*"([^"]+)"', _src)
     _target_values = re.findall(r"(?im)^\s*#pragma\s+target\s+([^\s]+)", _src)
@@ -265,12 +266,12 @@ for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".sha
     _requires = re.findall(r"(?im)^\s*#pragma\s+require\s+([^\r\n]+)", _src)
     _only_renderers = re.findall(r"(?im)^\s*#pragma\s+only_renderers\s+([^\r\n]+)", _src)
     _exclude_renderers = re.findall(r"(?im)^\s*#pragma\s+exclude_renderers\s+([^\r\n]+)", _src)
-    _arrays = count(r"Texture2DArray|TextureCubeArray|\b2DArray\b|UNITY_DECLARE_TEX2DARRAY|SAMPLE_TEXTURE2D_ARRAY")
-    _instancing = count(r"#pragma\s+multi_compile_instancing|#pragma\s+instancing_options|UNITY_VERTEX_INPUT_INSTANCE_ID|UNITY_SETUP_INSTANCE_ID|UNITY_INSTANCING_BUFFER_START|UNITY_ACCESS_INSTANCED_PROP")
-    _derivatives = count(r"\bddx\b|\bddy\b|\bfwidth\b|tex2Dgrad|tex2Dlod|SampleGrad|SampleLevel")
-    _scene_color = count(r"SampleSceneColor|_CameraOpaqueTexture|DeclareOpaqueTexture")
-    _stencil = count(r"\bStencil\b")
-    _grabpass = count(r"\bGrabPass\b")
+    _arrays = _count(r"Texture2DArray|TextureCubeArray|\b2DArray\b|UNITY_DECLARE_TEX2DARRAY|SAMPLE_TEXTURE2D_ARRAY")
+    _instancing = _count(r"#pragma\s+multi_compile_instancing|#pragma\s+instancing_options|UNITY_VERTEX_INPUT_INSTANCE_ID|UNITY_SETUP_INSTANCE_ID|UNITY_INSTANCING_BUFFER_START|UNITY_ACCESS_INSTANCED_PROP")
+    _derivatives = _count(r"\bddx\b|\bddy\b|\bfwidth\b|tex2Dgrad|tex2Dlod|SampleGrad|SampleLevel")
+    _scene_color = _count(r"SampleSceneColor|_CameraOpaqueTexture|DeclareOpaqueTexture")
+    _stencil = _count(r"\bStencil\b")
+    _grabpass = _count(r"\bGrabPass\b")
     _materials = [row[0] for row in material_rows if row[2] == _path]
     _flags = []
     _hard_blocker = False
