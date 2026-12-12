@@ -228,3 +228,17 @@ Cada lote debe incluir mapa de callers, miembros públicos/serializados afectado
 **Guardas observadas:** `TryGetCustomMapEditor` valida `CustomScence`, mapa actual y lista; `SendEditorCommandIfServer` solo envía `CommandBag` desde servidor. `PlacePlant` usa `PlantManager.GetNewPlant` y `SeedBank.CheckPlant/PlantConfirm`; `PlaceZombie` usa `ZombieManager.UpdateZombie`. Preservar estas rutas y no permitir que un cliente modifique estado autoritativo localmente.
 
 **Destino propuesto:** separar `CreativeModeRoot`, `CreativeToolbar`, `TimeWeatherEditor`, `MapTilePainter`, `EntityPlacementTool`, `EntityInspector`, `SelectionOverlay`, `CustomContentSaveController` y `CreativeNetworkAdapter`. La UI debe ser declarativa/configurable; las herramientas ejecutan comandos de dominio, no modifican directamente los managers desde cada botón.
+
+**Matriz de autorización que debe migrarse sin cambios:**
+
+| Comando | Regla actual | Observación |
+|---|---|---|
+| `sun`, `time`, `cd`, `weather`, `fill`, `win`, `kill`, `gamerule`, `money`, `unlock`, `create` | Rechaza cliente; exige `LocalPlayerSave.CmdEnable`; la mayoría exige partida activa y no modo custom | Mantener cada precondición específica; `money` y `unlock` tienen reglas distintas de estado |
+| `card` | Rechaza cliente, exige `CmdEnable` y prohíbe multiplayer | Solo offline |
+| `kick` | Solo server; no exige `CmdEnable` ni partida activa | Permiso especial de host; decidir explícitamente si se mantiene |
+| `msg` | Host y cliente pueden enviar privado por su transporte correspondiente | No convertir en comando solo-host |
+| `open` | Rechaza cliente y multiplayer; requiere doble confirmación; una vez activado no se puede cerrar | Cambia compatibilidad del save para juego online; conservar aviso y persistencia |
+| `test` | Solo comprueba `PlayerManager.IsDebug`; no exige `CmdEnable` ni comprueba host | Tiene un subcomando que crea un `Thread` con `while(get)` busy-spin; aislar/eliminar en build release tras verificar que no se usa para diagnóstico operativo |
+| `summon` | Deshabilitado explícitamente | No reactivar por accidente al migrar el parser |
+
+La implementación nueva debe centralizar `CommandPermissionPolicy` y validar también en el handler autoritativo del servidor, no confiar únicamente en el cliente/UI. El parser actual usa `Split(" ")` y captura cualquier excepción como error genérico; preparar tokenización/validación de argumentos, logging técnico local y pruebas de host/client por comando. El bucle busy-spin de `test` no debe migrarse a producción.
