@@ -240,14 +240,36 @@ public static class ProjectAuditRunner
         AnimationClip clip = motion as AnimationClip;
         if (clip != null)
         {
-            Controllers.AppendLine(string.Join(",", new[] { Csv(controllerPath), layer.ToString(), Csv(statePath), Csv(AssetDatabase.GetAssetPath(clip)), "", "" }));
+            Controllers.AppendLine(string.Join(",", new[] {
+                Csv(controllerPath), layer.ToString(), Csv(statePath),
+                Csv(AssetDatabase.GetAssetPath(clip)), "clip-motion", ""
+            }));
             return;
         }
         BlendTree tree = motion as BlendTree;
         if (tree == null) return;
+        Controllers.AppendLine(string.Join(",", new[] {
+            Csv(controllerPath), layer.ToString(), Csv(statePath + "/" + tree.name),
+            Csv(AssetDatabase.GetAssetPath(tree)), "blend-tree",
+            Csv("type=" + tree.blendType + ";parameter=" + tree.blendParameter +
+                ";parameterY=" + tree.blendParameterY + ";automatic=" + tree.useAutomaticThresholds +
+                ";min=" + tree.minThreshold + ";max=" + tree.maxThreshold +
+                ";directParameter=" + tree.blendParameter)
+        }));
         ChildMotion[] children = tree.children;
         for (int i = 0; i < children.Length; i++)
-            AddMotion(controllerPath, layer, statePath + "/" + tree.name + "[" + i + "]", children[i].motion);
+        {
+            ChildMotion child = children[i];
+            string childPath = statePath + "/" + tree.name + "[" + i + "]";
+            Controllers.AppendLine(string.Join(",", new[] {
+                Csv(controllerPath), layer.ToString(), Csv(childPath),
+                Csv(child.motion == null ? "" : AssetDatabase.GetAssetPath(child.motion)),
+                "blend-child", Csv("threshold=" + child.threshold + ";position=" + child.position +
+                    ";timeScale=" + child.timeScale + ";cycleOffset=" + child.cycleOffset +
+                    ";mirror=" + child.mirror + ";directBlendParameter=" + child.directBlendParameter)
+            }));
+            AddMotion(controllerPath, layer, childPath, child.motion);
+        }
     }
 
     private static void AuditStateMachine(string path, int layer, string prefix, AnimatorStateMachine machine)
@@ -285,11 +307,46 @@ public static class ProjectAuditRunner
         List<string> values = new List<string>();
         for (int i = 0; i < conditions.Length; i++)
             values.Add(conditions[i].parameter + ":" + conditions[i].mode + ":" + conditions[i].threshold);
-        Controllers.AppendLine(string.Join(",", new[] { Csv(path), layer.ToString(), Csv(statePath), "", type, Csv(string.Join(";", values.ToArray())) }));
+        AnimatorStateTransition stateTransition = transition as AnimatorStateTransition;
+        if (stateTransition != null)
+        {
+            values.Add("destinationState=" + (stateTransition.destinationState == null ? "" : stateTransition.destinationState.name));
+            values.Add("destinationStateMachine=" + (stateTransition.destinationStateMachine == null ? "" : stateTransition.destinationStateMachine.name));
+            values.Add("isExit=" + stateTransition.isExit);
+            values.Add("hasExitTime=" + stateTransition.hasExitTime);
+            values.Add("exitTime=" + stateTransition.exitTime);
+            values.Add("duration=" + stateTransition.duration);
+            values.Add("offset=" + stateTransition.offset);
+            values.Add("canTransitionToSelf=" + stateTransition.canTransitionToSelf);
+            values.Add("interruptionSource=" + stateTransition.interruptionSource);
+            values.Add("orderedInterruption=" + stateTransition.orderedInterruption);
+        }
+        Controllers.AppendLine(string.Join(",", new[] {
+            Csv(path), layer.ToString(), Csv(statePath), "", type, Csv(string.Join(";", values.ToArray()))
+        }));
     }
 
     private static void AuditControllers(string[] guids)
     {
+        string[] overrideGuids = AssetDatabase.FindAssets("t:AnimatorOverrideController", new[] { "Assets" });
+        for (int i = 0; i < overrideGuids.Length; i++)
+        {
+            string overridePath = PathFor(overrideGuids[i]);
+            AnimatorOverrideController overrideController = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(overridePath);
+            if (overrideController == null) continue;
+            List<KeyValuePair<AnimationClip, AnimationClip>> overrides = new List<KeyValuePair<AnimationClip, AnimationClip>>();
+            overrideController.GetOverrides(overrides);
+            for (int j = 0; j < overrides.Count; j++)
+            {
+                Controllers.AppendLine(string.Join(",", new[] {
+                    Csv(overridePath), "-1",
+                    Csv(overrides[j].Key == null ? "" : overrides[j].Key.name),
+                    Csv(overrides[j].Value == null ? "" : AssetDatabase.GetAssetPath(overrides[j].Value)),
+                    "override-clip",
+                    Csv("base=" + (overrides[j].Key == null ? "" : AssetDatabase.GetAssetPath(overrides[j].Key)))
+                }));
+            }
+        }
         for (int i = 0; i < guids.Length; i++)
         {
             string path = PathFor(guids[i]);
