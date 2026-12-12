@@ -258,3 +258,12 @@ Esto explica tres referencias perdidas que el Editor encontró:
 **Reemplazo preparado para el lote de integridad:** restaurar el GUID del script de esos cinco componentes a 073797afb82c5a1438f328866b10b3f0 manteniendo sus fileIDs y todos los campos serializados, y luego abrir los cuatro prefabs en Unity para confirmar que el Editor los reconoce como Light2D y que los tres campos serializados vuelven a resolver. No se aplicó todavía ningún cambio al prefab. La equivalencia de GUID/estructura está respaldada por la revisión histórica y los prefabs de referencia; la validación final debe ser Unity Editor y prueba visual.
 
 El cuarto missing-object-reference es independiente: level0.unity → New/Zombie_boss.fla._Stage_ → FTRuntime.SwfClip._clip apunta al GUID de asset e30b2d486f58dfc4f80a90d78687a533, que no se encuentra dentro de Assets. El objeto está inactivo, pero no se debe borrar por eso. El componente SwfClip usa la secuencia spawn; el asset de clip debe recuperarse por GUID/historial o reconstruirse desde la fuente Flash original con equivalencia visual. La referencia ya estaba ausente en la revisión beta 023951e; no hay evidencia actual para inventar un reemplazo.
+
+
+### Sexto componente Light2D y discrepancia de carga de prefabs
+
+El inventario YAML completo encuentra **seis** componentes con GUID c88ab... (no cinco): Star (1), Zombie_jackson (2), RhombusPortal (1), SquarePortal (1) y Zombie_digger (1). El auditor de Unity confirmó cinco Missing Script en los cuatro primeros prefabs; Zombie_digger es uno de los tres prefabs que no pudo abrir, por lo que su componente Light 2D es un candidato adicional aún no confirmado por PrefabUtility. La versión histórica de Zombie_digger también usaba el GUID válido 073797... para Light2D.
+
+Unity Editor registró que EFObj, Heronsbill y Zombie_digger no se pueden cargar porque detecta dos GameObjects raíz. El índice YAML actual/histórico identifica un único Transform raíz visible en cada archivo; por tanto existe una discrepancia entre el recorrido YAML y PrefabUtility que aún no está explicada. No combinar ni reparentar objetos a ciegas: capturar la jerarquía desde Unity Prefab Mode y determinar cuál es el segundo root que Unity está contando.
+
+El alcance confirmado de Missing Script en los 247 prefabs que sí abrió Unity es 200 (195 DebugUI + 5 Light2D); el inventario estático añade el sexto Light2D potencial en Zombie_digger, dentro de un prefab no inspeccionado. No sumar ese sexto como Missing Script confirmado hasta que Unity pueda cargar el prefab.
