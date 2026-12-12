@@ -167,3 +167,93 @@ En LitBaseShader.shader, _MaskTex y _NormalMap se siguen muestreando, pero los v
 - Estas modificaciones parecen responder a problemas reales de reutilización; no se encontró en el fragmento revisado una regresión inequívoca. Sigue pendiente comprobar todos los campos mutables de cada subclase y los AnimationEvents de muerte/ataque.
 
 No convertir estos resultados de lectura estática en una afirmación de que el pooling está completamente validado.
+
+
+## Auditoría de red y autoridad multijugador
+
+### Límites de confianza y validaciones positivas verificadas
+- OnlineNetworkClient.ReceiveMessage acepta named messages solo del ServerClientId, limita bytes UTF-8 a MaxPacket y captura errores de lectura/procesamiento.
+- OnlineNetworkServer.HandleClientMessage exige que los mensajes de juego/chat provengan de un clientId asociado a clientPlayers, aplica rate limits separados para juego, chat, herramientas e ítems y limita payload de chat.
+- ValidatePlayer comprueba versión, nombre, duplicados, reconexión, contraseña, capacidad del lobby, fase de partida y configuración de comandos.
+- Los mensajes de planta/zombi son validados por el servidor: tarjeta seleccionada y disponible, coordenadas finitas, grid existente y reglas de SeedBank antes de confirmar la colocación.
+- El servidor sustituye nombres enviados en previews/acciones por la identidad ligada a la conexión. La recolección de soles rechaza instrucciones FlyPos y requiere OnlineSunId válido.
+- Las peticiones de pala/guante validan tipo, coordenadas, variante, ID y rate limit.
+- Los códigos de reconexión se generan por jugador, se guardan por nombre y se comparan al reconectar; no se comparte el mismo token entre todos.
+
+### R-06 — Actualización de cooldown enviada por cliente se rechaza siempre
+**Prioridad: alta — cambio de comportamiento online explícito.**
+
+Evidencia:
+- OnlineNetworkClient.UpdateCD envía mensaje de juego tipo 8 con UpdateCardCD.
+- OnlineNetworkServer.ProcessGameMessage, tipo 8, rechaza todos esos mensajes con log de que la limpieza de cooldown queda deshabilitada hasta disponer de evento autoritativo.
+- OnlineNetworkServer conserva un método UpdateCD que actualiza la lista y reenvía el cooldown, pero el tipo 8 ya no llega a ese método desde clientes.
+
+Impacto:
+Los clientes ya no pueden notificar al servidor el fin de cooldown por la ruta anterior. Esto reduce la posibilidad de falsificar cooldowns, pero puede dejar cartas legítimas bloqueadas o con temporizador distinto si el juego dependía de este mensaje. No se debe borrar la API ni declarar corregido el sistema hasta implementar un evento autoritativo derivado del estado del servidor y probar plantas, zombis, imitadores y cartas especiales.
+
+### R-07 — Resultado de máquina tragamonedas enviado por cliente se rechaza siempre
+**Prioridad: alta — funcionalidad multiplayer deshabilitada explícitamente.**
+
+Evidencia:
+- OnlineNetworkClient.SendSlotMBag envía tipo 14.
+- OnlineNetworkServer.ProcessGameMessage, tipo 14, rechaza el resultado seleccionado por cliente porque el diseño anterior no tenía transacción por jugador autoritativa.
+
+Impacto:
+La máquina tragamonedas online no conserva su comportamiento anterior. La protección contra premios falsificados es correcta como intención, pero el reemplazo debe calcular y confirmar el resultado en servidor, con saldo/moneda del jugador correcto, ID de transacción y prevención de replay. Hasta entonces debe figurar como función online pendiente/deshabilitada, no como refactor invisible.
+
+### R-08 — Reconexión ligada a nombre y código aleatorio de seis dígitos
+**Prioridad: media — robustez y seguridad por reforzar.**
+
+Evidencia:
+- El servidor crea un token aleatorio de seis dígitos por jugador en LoadLv, lo guarda en reconnectCodes por nombre y lo incluye en LoadLVBag.
+- ValidatePlayer exige token coincidente si CanReConnect identifica ese nombre en reConnectPlayer.
+- El cliente conserva el token recibido y lo reenvía en PlayerInfo.
+
+Riesgo residual:
+El token tiene un espacio limitado de 900.000 valores y se crea con UnityEngine.Random.Range; no es un secreto criptográfico. La comprobación por nombre evita reutilización casual pero el token no tiene caducidad explícita en la estructura examinada. Debe evaluarse la vida de reconnectCodes al cerrar servidor, dar por vencida la reconexión, quitar jugadores y reiniciar partida. No reemplazarlo sin mantener compatibilidad con clientes actuales y estados de reconexión.
+
+### R-09 — Identidad de host y cliente local usa rutas de autoridad diferentes
+**Prioridad: media — requiere pruebas host/client.**
+
+Evidencia:
+- OnlineNetworkClient.SendMsg detecta manager.IsServer y llama directamente a OnlineNetworkServer.ReceiveClientMessage con ServerClientId; clientes remotos usan CustomMessagingManager.SendNamedMessage.
+- OnlineNetworkServer.ReceiveClientMessage debe tratar ServerClientId como host y validar el jugador host por ruta propia; no se debe suponer que host y cliente remoto atraviesan las mismas comprobaciones sin revisar ese método.
+
+Acción:
+- Auditar host, cliente remoto, LAN, Relay, desconexión y cambio de host por separado.
+- Probar que rate limits, autenticación, cooldown, selección de cartas, herramientas, ítems y chat aplican las mismas reglas al host y a clientes.
+
+## Auditoría de persistencia y perfiles
+
+### Hallazgos positivos
+- UserSave, SettingSave y LvSeries son modelos serializables y sus nombres/campos forman parte del contrato de JsonUtility; no renombrar campos ni mover tipos/namespace sin migración.
+- SaveUserProfile valida el nombre y que la ruta de perfil sea un hijo directo de la carpeta saves administrada.
+- TryReadUserProfile prueba Player.config, su backup y los nombres legacy; ignora JSON parseable pero vacío y migra candidatos alternativos al nombre canónico después de una escritura exitosa.
+- TryWriteSaveFile escribe temporal y usa reemplazo/backup con recuperación en caso de error.
+- LoadSaveInternal normaliza listas nulas y mínimos de opciones/casillas antes de que la UI las use.
+- SettingSave distingue campos ausentes de valores intencionales (por ejemplo volumen cero), clampa volúmenes, FrameType y nivel de calidad y conserva valores cargados cuando no existe UI activa al guardar.
+
+### R-10 — Parámetro file sin uso en TryLoadSaveFile
+**Prioridad: baja — candidato de limpieza segura, pendiente de referencias.**
+
+Evidencia:
+- TryLoadSaveFile(string file, string directory) nunca usa file; lee por TryReadUserProfile(directory, out save).
+- TryLoadLastSave y TryLoadFirstAvailableSave construyen y pasan rutas de archivo que no influyen en la lectura.
+
+Acción:
+- Simplificar la firma y llamadas solo en una fase de refactor aislada, después de comprobar que no existe una intención de fallback al archivo concreto. No altera comportamiento si se confirma que directory es la única fuente de verdad.
+
+### R-11 — Modelo de guardado sin migrador de esquema central
+**Prioridad: media — riesgo de evolución futura.**
+
+Evidencia:
+- Los modelos JSON exponen campos públicos serializados; GameManager normaliza varias listas y valores, pero no se encontró un número de versión de esquema separado ni un pipeline central de migraciones en los modelos examinados.
+- UserSave.VersionCode existe, pero su semántica y uso deben rastrearse antes de considerarlo versión de esquema.
+
+Acción:
+- No renombrar campos ni cambiar tipos mientras no exista migración probada con saves reales/legacy.
+- Añadir pruebas con perfiles de versiones anteriores, campos ausentes, listas nulas, JSON truncado, backup válido, cambio de perfil y cierre inesperado.
+
+## Decisión de arquitectura multijugador
+
+No fusionar los dos scripts OnlineNetworkClient/OnlineNetworkServer en una única clase grande ni extraer mensajes sin contrato versionado. Primero separar por responsabilidad con límites estables: transporte NGO/Relay/LAN, protocolo y validación de payload, identidad/sesión, autoridad de gameplay, reconexión, chat y sincronización de entidades. Mantener los números de tipo de mensaje actuales y sus DTOs hasta disponer de compatibilidad y pruebas de host/cliente. El estado autoritativo de plantas, zombis, soles, cartas y cooldowns debe seguir residiendo en el servidor.
