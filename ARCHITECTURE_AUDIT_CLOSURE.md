@@ -181,7 +181,7 @@ El único UnityEvent sin método público coincidente sigue siendo `UIManager.Co
 3. Resolver el método correcto del UnityEvent `ConfirmPassword` tras determinar el comportamiento esperado de la pantalla de contraseña.
 4. Clasificar los 195 Missing Scripts DebugUI por GUID/paquete y decidir si el proyecto debe contener esa dependencia.
 5. Ejecutar pruebas EditMode/PlayMode de entrada, UI, placement, oleadas, pooling, animaciones, render, guardados, protocolo y reconexión; añadir round-trip Unity de los 25 DTO candidatos de R-16.
-6. Reconciliar 155 vs. 165 materiales y revisar los seis estados Animator vacíos con evidencia de comportamiento.
+6. Mantener reconciliado el inventario de 155 archivos `.mat` + 10 assets de fuente/TMP expuestos como Material por Unity; revisar los seis estados Animator vacíos con evidencia de comportamiento.
 
 **Estado resultante:** auditoría estática 01–26 validada en CI y auditoría estructural de Unity Editor ejecutada correctamente, con tres prefabs sin recorrer y hallazgos de integridad pendientes. La auditoría funcional integral todavía no está cerrada. PR #4 permanece Draft, sin merge; `main` no se modifica.
 
