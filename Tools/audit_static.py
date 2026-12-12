@@ -36,6 +36,7 @@ for meta in meta_files:
 cs_files = [p for p in files if p.suffix.lower() == ".cs"]
 script_rows, call_rows = [], []
 method_names = set()
+methods_by_script = {}
 patterns = {
     "dynamic-dispatch": re.compile(r"\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating)\s*\("),
     "coroutine": re.compile(r"\b(StartCoroutine|StopCoroutine|StopAllCoroutines)\s*\("),
@@ -58,6 +59,7 @@ for p in cs_files:
     types = type_re.findall(text)
     methods = list(method_re.finditer(text))
     method_names.update(m.group(1) for m in methods)
+    methods_by_script[rel(p)] = {m.group(1) for m in methods}
     counts = {k: len(rx.findall(text)) for k, rx in patterns.items()}
     callbacks = list(callback_re.finditer(text))
     script_rows.append([rel(p), len(text), len(types), len(methods), len(callbacks),
@@ -78,18 +80,23 @@ for p in cs_files:
             call_rows.append([rel(p), "contract-string", value, text.count("\n", 0, m.start()) + 1, ""])
 
 # Animation event names and curve inventory.
-anim_rows, anim_unresolved = [], []
+anim_rows, anim_unresolved, anim_candidates = [], [], []
+anim_event_total = 0
 for p in [x for x in files if x.suffix.lower() == ".anim"]:
     text = read(p)
     events = re.findall(r"""(?m)^\s*functionName:\s*['"]?([^\r\n'"]*)""", text)
     for name in events:
         name = name.strip()
         if not name: continue
+        anim_event_total += 1
+        owners = sorted(path for path, names in methods_by_script.items() if name in names)
         anim_rows.append([rel(p), "event", name, name in method_names])
-        if name not in method_names:
+        anim_candidates.append([rel(p), name, ";".join(owners)])
+        if not owners:
             anim_unresolved.append([rel(p), name, "No same-name C# method candidate; verify receiver, inheritance and reflection"])
-    float_curves = len(re.findall(r"(?m)^\s*- curve:", text))
+    float_section = text.split("m_FloatCurves:", 1)[1].split("m_PPtrCurves:", 1)[0] if "m_FloatCurves:" in text else ""
     pptr_section = text.split("m_PPtrCurves:", 1)[1] if "m_PPtrCurves:" in text else ""
+    float_curves = len(re.findall(r"(?m)^\s*- curve:", float_section))
     object_curves = len(re.findall(r"(?m)^\s*- curve:", pptr_section))
     anim_rows.append([rel(p), "curve-count", "float-curve-blocks=%s; object-curve-blocks=%s" % (float_curves, object_curves), ""])
 
@@ -109,7 +116,7 @@ for p in controller_files:
         (text.count("m_StateMachine:"), text.count("m_Transitions:"), text.count("m_Conditions:"), text.count("m_BlendParameter:")), ""])
 
 # Unity YAML references, prefab/scene GameObjects, MonoBehaviour scripts and hierarchy links.
-prefab_rows, scene_rows, asset_ref_rows, unity_event_rows, missing_script_rows = [], [], [], [], []
+prefab_rows, scene_rows, component_rows, asset_ref_rows, pending_unity_events, unity_event_rows, unresolved_script_guid_rows = [], [], [], [], [], [], []
 yaml_exts = {".prefab", ".unity", ".controller", ".anim", ".mat", ".asset"}
 yaml_files = [p for p in files if p.suffix.lower() in yaml_exts]
 guid_ref_re = re.compile(r"guid:\s*([0-9a-fA-F]{32})")
@@ -120,16 +127,15 @@ for p in yaml_files:
         guid = m.group(1).lower()
         if guid == "0" * 32: continue
         target = guid_to_path.get(guid, "")
-        asset_ref_rows.append([path, text.count("\n", 0, m.start()) + 1, guid, target,
-                               "resolved" if target else "unresolved-or-package"])
+        status = "resolved" if target else ("builtin" if guid.startswith("0000000000000000") else "not-in-Assets-package-or-missing")
+        asset_ref_rows.append([path, text.count("\n", 0, m.start()) + 1, guid, target, status])
     for m in re.finditer(r"""(?m)^\s*m_MethodName:\s*['"]?([^\r\n'"]+)""", text):
         method = m.group(1).strip()
         window = text[max(0, m.start() - 600):min(len(text), m.end() + 300)]
         target = re.search(r"m_Target:\s*\{fileID:\s*(-?\d+)(?:,\s*guid:\s*([0-9a-fA-F]{32}))?", window)
         guid = target.group(2).lower() if target and target.group(2) else ""
-        unity_event_rows.append([path, text.count("\n", 0, m.start()) + 1, method,
-            target.group(1) if target else "", guid, guid_to_path.get(guid, "") if guid else "",
-            "candidate-only; verify target component and argument overload"])
+        pending_unity_events.append([path, text.count("\n", 0, m.start()) + 1, method,
+            target.group(1) if target else "", guid])
     if p.suffix.lower() not in {".prefab", ".unity"}: continue
     blocks = list(block_re.finditer(text))
     objects, components, transforms = {}, defaultdict(list), {}
