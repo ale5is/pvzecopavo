@@ -47,7 +47,7 @@ patterns = {
     "spatial": re.compile(r"\b(GetGridByWorldPos|GetFarestGrid|GetCurrMap|PlaceOn|PlantConfirm|ReplacePlant|PlacePlant|PlaceZombie)\s*\("),
     "animator": re.compile(r"\b(SetTrigger|SetBool|SetFloat|SetInteger|CrossFade|Play)\s*\("),
     "save-load": re.compile(r"\b(PlayerPrefs|JsonUtility|BinaryFormatter|File\.(?:Read|Write|Open)|Save\w*|Load\w*)\b"),
-    "component-lookup": re.compile(r"\b(GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\("),
+    "component-lookup": re.compile(r"\b(GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)(?:<[^;\n]*?>)?\s*\("),
 }
 type_re = re.compile(r"\b(class|struct|interface|enum)\s+(\w+)")
 method_re = re.compile(r"\b(?:public|private|protected|internal)\s+(?:(?:static|virtual|override|async|new|sealed|abstract|extern)\s+)*[\w<>,\[\].?]+\s+(\w+)\s*\([^;{}]*\)\s*(?:\{|=>)", re.S)
@@ -284,6 +284,7 @@ summary += [
     "- UnityEvent methods not found on resolved target scripts: %s" % sum(1 for r in unity_event_rows if r[-1] == "method-not-found-in-target-script"),
     "- MonoBehaviour script GUIDs not resolved within Assets (may be package scripts): %s" % len(unresolved_script_guid_rows),
     "- Component records mapped: %s" % len(component_rows),
+    "- Animator states with empty motion references: %s" % sum(1 for r in controller_rows if r[1] == "empty-motion-state"),
     "- Duplicate GUIDs: %s" % len(duplicate_guids), "",
     "## Interpretation limits",
     "- Regex counts are static candidates, not a C# compiler or semantic call graph.",
