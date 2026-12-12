@@ -100,3 +100,11 @@ After the eventual asset repair, Unity Editor validation must confirm:
 5. A development build still opens the URP Debug UI without exceptions.
 
 **No prefab was modified by this audit.** The JSON map and CSV are preparation/validation artifacts; the actual 195-reference repair remains a separate, controlled migration step.
+
+
+## 6. Validación automática completada
+
+- Workflow: [run 49038159560](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560), `success`.
+- Artefacto: [16644455136](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560/artifacts/16644455136).
+- `27-debugui-script-remap.csv`: 195 filas; 195 `mapped`; 0 `unmapped-synthetic-fileID`; 0 discrepancias entre los conteos esperados y observados.
+- La validación analiza los YAML versionados; todavía no aplica los cambios ni sustituye la validación de importación de Unity Editor.
