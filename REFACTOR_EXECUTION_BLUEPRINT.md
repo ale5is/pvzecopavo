@@ -150,3 +150,8 @@ El nuevo run 49032006887 valida cinco informes adicionales. Consultar:
 - 20-prefab-script-usage.csv y 21-script-scene-prefab-crossref.csv para rastrear scripts adjuntos y su uso.
 
 Orden obligatorio: resolver integridad de assets; revisar relaciones dinámicas/serializadas; asignar destino de cada objeto y dueño de ciclo de vida; definir contratos/fachadas; recién después mover un módulo/escena por lote. Mantener GUID y fileID o migrarlos con verificación del Editor. No fusionar ni tocar main.
+
+
+### Gate de migración: reconexión independiente de UI
+
+No trasladar `ReConnect` como componente de la raíz visual `Canvas/HostPassword` (inactiva al inicio). El flujo de red requiere `ReConnect.Instance` antes de mostrar el overlay, pero el singleton actual se inicializa en `Awake` del propio objeto inactivo. Crear/ubicar un coordinador de reconexión siempre activo, inicializarlo antes de recibir `ReConnectInfo`, y conectar por referencia explícita una vista de reconexión que pueda activarse/desactivarse. Mantener intactos el payload `(0,3)`, la lista de nombres, los caminos `GiveUp` y la restauración de `Time.timeScale`. El evento `UIManager.ConfirmPassword` queda en cuarentena hasta decidir si el botón es legado o parte de otro flujo.
