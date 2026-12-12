@@ -494,3 +494,19 @@ Se inspeccionaron `.github/workflows/pvz-validation-builds.yml` y `Assets/Editor
 - No se ejecutó este workflow durante la auditoría; no se atribuye ningún resultado de build a PR #4.
 
 Conclusión: el pipeline actual es de compilación/paquetizado, no una suite de regresión. Para cerrar validación funcional habrá que añadir o ejecutar explícitamente pruebas de Editor/PlayMode y pruebas manuales por plataforma; no basta con que el build compile.
+
+## R-13 — Rastreo adicional de consumidores de GetGridByWorldPos
+
+Se amplió el rastreo de callsites en los archivos C# de la comparación (169 archivos en total). Se encontraron consumidores que dereferencian el resultado sin comprobar null:
+
+- `Polevaulter.SpecialAnimEvent6`: accede directamente a `.Position.y` del resultado de `GetGridByWorldPos(..., CurrLine)`.
+- `SquashZombie.DoDown`: asigna el resultado a `grid` y accede a `grid.Position.y` sin guard. El mismo `grid` se usa después para consultar agua/hielo.
+- `BungiZombie`: en la recepción de datos online asigna `SpawnGrid` y accede a `SpawnGrid.Position` sin guard; la coroutine de descenso también depende de `SpawnGrid`.
+- `BungiZombie` también resuelve otra Grid desde `SpawnGrid.Position` para obtener las celdas adyacentes.
+
+Esto convierte el riesgo de coordenada no resoluble en rutas de excepción potenciales si la posición o el mapa no son válidos. No se afirma que el input normal genere esas condiciones. En BungiZombie, comprobar el payload remoto y el resultado antes de actualizar transform/estado es especialmente importante; una guarda tardía no debe dejar el zombie parcialmente registrado. En Polevaulter/SquashZombie, el fallback debe respetar la línea y la secuencia de animación, no moverlos a una celda arbitraria.
+
+Prueba requerida: posiciones finitas dentro del mapa, justo en cada borde, fuera del tablero, entre mapas, coordenadas remotas inválidas, líneas inexistentes, cambios de mapa y pooling durante las animaciones. No modificar el helper global: varios consumidores de gameplay y UI dependen de su semántica de "Grid más cercana".
+
+## Estado de cobertura del rastreo
+El rastreo de consumidores se ha ejecutado por bloques sobre los 169 archivos C# de la comparación para `CreateOneZombie` y `GetGridByWorldPos`. La auditoría no incluye una búsqueda global de todo el repositorio que cubra archivos no cambiados respecto de main, assets serializados, UnityEvents ni AnimationEvents; por eso no se declara exhaustiva a nivel de proyecto.
