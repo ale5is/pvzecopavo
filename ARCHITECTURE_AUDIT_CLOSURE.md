@@ -245,3 +245,16 @@ La pérdida no es solo visual en todos los casos:
 - `Zombie_digger.prefab`: el Light2D del hijo `Light 2D` tiene valores visuales serializados; se debe preservar y volver a comprobar en Editor al desbloquear el recorrido del prefab.
 
 Los dos prefabs funcionales constituyen la plantilla de identidad del script, no la plantilla de valores: cada uno de los seis componentes conserva sus propios `m_LightType`, color, intensidad, forma, vértices, cookie, sorting layers y propiedades de sombra. La remediación debe modificar únicamente `m_Script` y reparar las referencias de campo que estén perdidas, sin copiar la configuración visual de otro prefab.
+
+
+## 13. Referencia de animación SWF perdida en level0
+
+La cuarta referencia serializada perdida se identificó con precisión. En `Assets/Scenes/level0.unity`, el GameObject inactivo `New/Zombie_boss.fla._Stage_` contiene el componente `FTRuntime.SwfClip` (script GUID `57c37112d112a1b20c0a1300a1afd851`, válido y presente). Su campo `_clip` apunta a:
+
+`{fileID: 11400000, guid: e30b2d486f58dfc4f80a90d78687a533, type: 2}`
+
+El GUID `e30b2d486f58dfc4f80a90d78687a533` no aparece en ningún `.meta` del repositorio y el inventario estático lo registra como `not-in-Assets-package-or-missing`. El campo C# está declarado como `FTRuntime.SwfClipAsset`; esa clase existe en `Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs` y deriva de `ScriptableObject`. El componente conserva `_sequence: spawn` y `_currentFrame: 0`.
+
+No es un problema del GUID del componente `SwfClip`: falta el asset ScriptableObject de animación al que apunta. El atlas `Assets/Sprite/Zombie_boss.fla._Atlas_.asset` sí existe, pero no es sustituto del clip: el clip contiene secuencias, frames, meshes, materiales, sprite y frame rate. No se debe asignar el atlas ni otro clip al azar.
+
+**Remediación pendiente:** recuperar el `SwfClipAsset` original desde la fuente/exportación del proyecto o de un respaldo, conservar su GUID original `e30b2d486f58dfc4f80a90d78687a533`, verificar que contenga la secuencia `spawn` y volver a abrir `level0.unity` para comprobar el frame/render. Si el original no puede recuperarse, reconstruir el clip a partir de los datos fuente de Zombie_boss y validar visualmente la secuencia; no fabricar un asset vacío. El objeto está inactivo actualmente, pero eso no demuestra que sea prescindible ni que nunca se active durante gameplay.
