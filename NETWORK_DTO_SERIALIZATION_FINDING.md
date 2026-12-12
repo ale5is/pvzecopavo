@@ -124,25 +124,25 @@ Los callsites se verificaron leyendo los dos routers de la rama base `repair/sun
 | `SelectCard` | Client: 851; Server: 1189 | Client: método `SelectCard`, type1/type2 `(1,4)` |
 | `SelectPrepare` | Client: 884; Server: 1198 | Client: método `SelectPrepare`, `(1,5)` |
 | `PlayerMap` | Client: 909; Server: 1180 | Client: `ChangeMap`, `(1,3)` |
-| `PvPTeamList` | Client: 951 | Emisión del host debe rastrearse en el método que construye la lista |
-| `PvPModeSyn` | Client: 960 | Emisión del host debe rastrearse en el método que sincroniza modo |
-| `SpectList` | Client: 969 | Emisión del host debe rastrearse en el método que sincroniza espectadores |
-| `AddCardBag` | Client: 985 | Emisión del host debe rastrearse en el método que actualiza cartas |
-| `FlagMeterSyn` | Client: 1001 | Emisión del host debe rastrearse en el método que actualiza FlagMeter |
-| `TimetableSyn` | Client: 1010 | Emisión del host debe rastrearse en el método que sincroniza el timetable |
+| `PvPTeamList` | Client: 951 | Server: `SynTeamList`, `(1,9)` |
+| `PvPModeSyn` | Client: 960 | Server: `SynPvPMode`, `(1,10)` (broadcast o cliente concreto) |
+| `SpectList` | Client: 969 | Server: `SynSpectList`, `(1,11)` |
+| `AddCardBag` | Client: 985 | Server: `SendAddCard`, `(1,12)` a un cliente |
+| `FlagMeterSyn` | Client: 1001 | Server: `SynFlagMeter`, `(1,13)` |
+| `TimetableSyn` | Client: 1010 | Server: `SynTimeTable`, `(1,14)` |
 | `ClickedSun` | Client: 1095; Server: 1152 | Client: `ClickedSun(ClickedSun)`, `(1,2)` |
-| `PortalSpawn` | Client: 1271 | Emisión del host debe rastrearse en el handler de portal |
-| `SynGrid` | Client: 1280 | Emisión del host debe rastrearse en el handler de sincronización de grid |
-| `SynBooty` | Client: 1289 | Emisión del host debe rastrearse en el handler de loot |
-| `VaseSpawn` | Client: 1314 | Emisión del host debe rastrearse en el handler de jarrones |
-| `CardSpawn` | Client: 1323 | Emisión del host debe rastrearse en el handler de cartas |
-| `MeltSpawn` | Client: 1332 | Emisión del host debe rastrearse en el handler de derretimiento |
-| `FallHailSpawn` | Client: 1341 | Emisión del host debe rastrearse en el handler de granizo |
+| `PortalSpawn` | Client: 1271 | Server: `SpawnPortal`, `(3,6)` |
+| `SynGrid` | Client: 1280 | Server: `SendGridState`, `(3,7)` |
+| `SynBooty` | Client: 1289 | Server: `SendSynBooty`, `(3,8)` |
+| `VaseSpawn` | Client: 1314 | Server: `SpawnVase`, `(3,9)` |
+| `CardSpawn` | Client: 1323 | Server: `SpawnDropCard`, `(3,10)` |
+| `MeltSpawn` | Client: 1332 | Server: `SpawnMelt`, `(3,11)` |
+| `FallHailSpawn` | Client: 1341 | Server: `SpawnFallHail`, `(3,12)` |
 | `PrivateChatMsg` | Client: 1465; Server: 1897 | Client: `SendPrivateChatMsg`, `(2,1)` |
-| `GetAcvment` | Client: 1563 | Emisión del host debe rastrearse en el handler de logros |
+| `GetAcvment` | Client: 1563 | Server: `SendAcvmentGet`, `(4,6)` a un cliente |
 | `JoinTeamApply` | Server: 1334 | Client: `ApplyJoinTeam`, `(1,12)` |
 | `JoinSpecApply` | Server: 1351 | Client: `ApplyJoinSpect`, `(1,13)` |
 | `SlotMchBag` | No se deserializa en los routers actuales | Client: `SendSlotMBag`, `(1,14)`; el servidor rechaza actualmente el mensaje sin parsear el DTO |
 | `WaitReconnectBag` | No se deserializa en los routers actuales | No sender directo localizado |
 
-Los emisores de los DTO server→client marcados “debe rastrearse” son parte del siguiente cruce de protocolo: el atributo no debe ser el motivo para modificar el envelope, la dirección o los códigos. Para la migración, el cambio seguro es solo añadir el atributo en las 25 declaraciones y conservar cada callsite/payload exactamente. No se debe activar el mensaje `SlotMchBag` en el servidor ni añadir un handler para `WaitReconnectBag`.
+Los emisores server→client de los 14 DTO de estado listados arriba se localizaron en `OnlineNetworkServer.cs`; se preservan método, destino, dirección y par type1/type2. Los handshakes `ConnectInfo`/`ReConnectInfo` y el ciclo completo de chat privado requieren conservarse según los flujos ya descritos en `NETWORK_PROTOCOL_AUTHORITY_AUDIT.md`. Para la migración, el cambio seguro es solo añadir el atributo en las 25 declaraciones y conservar cada callsite/payload exactamente. No se debe activar el mensaje `SlotMchBag` en el servidor ni añadir un handler para `WaitReconnectBag`.
