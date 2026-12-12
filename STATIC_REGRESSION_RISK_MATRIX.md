@@ -530,3 +530,47 @@ El barrido por bloques terminó sin errores de lectura en los 169 archivos C# in
 No se deben añadir guardas mecánicas a cada llamada: una Grid null durante la inicialización puede requerir abortar y devolver el zombie al pool, mientras que durante movimiento puede significar simplemente esperar el siguiente frame. La política debe ser específica por estado y consumidor.
 
 El barrido completo solo cubre los archivos C# que la API de comparación devolvió como modificados entre las dos ramas (169); no equivale a indexar cada script del repositorio. No incluye UnityEvents, AnimationEvents, referencias de prefabs/escenas ni reflection/string-based calls.
+
+
+## Resultados de la auditoría estática integral (2026-12-12)
+
+La ejecución de [pvz-static-full-project-audit run 49027843276](https://github.com/ale5is/pvzecopavo/actions/runs/49027843276) recorrió todo el árbol Assets en GitHub Actions. Generó CSV para los 472 scripts del head del PR (471 del proyecto base + el auditor), todos los clips, controllers, prefabs, escenas, materiales, shaders y referencias. El análisis es de solo lectura.
+
+### Inventario y estructura
+
+- 472 C# en el head del PR; 416 clips; 155 Animator Controllers; 250 prefabs; 58 shaders; 155 materiales; 6.597 .meta.
+- 4.060 GameObjects mapeados en los 250 prefabs y 14.367 registros de componentes.
+- 1.633 GameObjects en escenas: Boot.unity = 12 objetos / 3 raíces; level0.unity = 1.621 objetos / 29 raíces. El total de 32 raíces corrige la descripción previa que solo contaba level0.
+- 17.304 referencias GUID serializadas; 0 GUID duplicados.
+- 1.962 referencias no integradas en Assets (84 GUID únicos, sin contar GUIDs built-in). No se declaran referencias rotas: pueden pertenecer a paquetes o assets de Unity y requieren resolver contra el PackageCache/Editor.
+
+### Animaciones y Animator
+
+- 427 AnimationEvents, 28 nombres distintos; todos tienen al menos un método C# con el mismo nombre. Esto no confirma receptor, overload, herencia ni componente del GameObject que ejecuta el clip.
+- El cruce de métodos candidatos está en 14-animation-event-method-candidates.csv; no se debe renombrar/eliminar eventos por falta de una búsqueda textual simple.
+- Se mapearon 442 referencias de motion en controllers. Seis estados llamados New State tienen m_Motion: fileID 0 y son estados por defecto en Squash_Controller, FrontYardLeaf, BackYardLeaf, Cage_Controller, SlotMachine_Controller y ScaredyShroom_Controller. No se clasifican como defectos confirmados: varios tienen transiciones y pueden representar estados idle/placeholder. Verificar visualmente antes de asignar clips.
+- No se encontraron nombres de AnimationEvent sin candidato C# en el escaneo estático; sigue pendiente validar cada receiver en Unity.
+
+### UnityEvents: defecto confirmado
+
+Se encontraron 187 llamadas persistentes. 167 resolvieron a un método en el script destino; 19 apuntan a scripts de los widgets DebugUI de URP que no están dentro de Assets (referencias de paquete, no errores demostrados).
+
+**R-15 — UnityEvent sin método en su componente destino.**
+- Assets/Scenes/level0.unity, línea YAML 155509: el botón GameObject Confirm (fileID 191; Button component fileID 1542381416) llama ConfirmPassword.
+- El destino es UIManager component fileID 5764, en el GameObject Canvas (fileID 914), script Assets/Scripts/00_Core/UIManager.cs (GUID 8fee9c72e836bc0b2aee6c80f9b602fb).
+- UIManager.cs no declara ConfirmPassword; el análisis de método contra el script destino lo marca como method-not-found-in-target-script.
+- No se modificó ni reasignó el evento. Confirmar en Inspector qué acción debería realizar el botón y añadir/reasignar el método solo con el comportamiento correcto definido. Hasta entonces, el click no tiene un destino válido en ese componente.
+
+### Referencias a scripts y shaders
+
+- 1.709 referencias MonoBehaviour usan 41 GUID que no se resuelven dentro de Assets. Las más frecuentes aparecen en widgets DebugUI y componentes UI/TMP/URP; no se deben tratar como Missing Script sin resolver las versiones de paquetes.
+- 155 materiales: 70 usan swfmaskedshader, 50 swfmaskedgrabshader, 7 swfsimpleshader y 5 swfsimplegrabshader. Dos referencias de shader que no se resuelven dentro de Assets corresponden a shaders built-in/paquete de URP, no se declaran rotas.
+- 58 shaders; swfmaskedgrabshader.shader y swfsimplegrabshader.shader son los dos que usan SampleSceneColor / Opaque Texture. El escaneo no encuentra GrabPass literal. Esto confirma el uso de la ruta de textura opaca, no equivalencia visual con GrabPass ni corrección de blending/stencil/alpha.
+
+### Matriz C# global
+
+El CSV 01-script-index.csv y 02-script-call-sites.csv registran clases/métodos aproximados, callbacks Unity, reflexión, dispatch, coroutines, pooling, red, grid/placement, Animator, persistencia y strings de contratos. Se detectaron 2.532 registros de callsites estáticos; 138 llamadas de pooling, 217 llamadas espaciales, 195 operaciones Animator y 54 símbolos de red. Son recuentos por regex, no un grafo semántico completo. Las búsquedas genéricas de componentes y métodos de guardado requieren interpretación manual y no se usan para declarar código muerto.
+
+### Límite de cierre
+
+La auditoría estática de archivos y YAML está completa y sus informes están adjuntos al run. La auditoría funcional integral no está cerrada: el run Unity 49026620118 no inició el Editor porque falta el secreto UNITY_LICENSE. No se ejecutaron Unity Editor, Test Runner, Play Mode, perfiles visuales ni pruebas Windows/Android. No se puede validar la ejecución de animaciones, shaders, físicas, colocación, red, pooling o guardado solo con YAML.
