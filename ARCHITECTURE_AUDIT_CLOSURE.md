@@ -373,3 +373,30 @@ No convertir el total estático de 1.962 en una lista de eliminación/reparació
 ## 20. Reconciliación de materiales estáticos y objetos Material de Unity
 
 Se cruzaron por ruta `08-materials.csv` (análisis YAML) y `06-material-shaders.csv` (Unity Editor). Resultado: los 155 archivos `.mat` del inventario estático aparecen también en el informe de Unity; no hay `.mat` ausentes ni extras. Los diez registros adicionales del Editor son assets de fuentes (TTF/TMP SDF) que Unity expone como objetos Material/texto y no archivos `.mat` independientes. Por tanto, los conteos correctos son **155 archivos `.mat` + 10 assets de fuente/material de texto contabilizados por AssetDatabase = 165 objetos en el reporte Editor**. No se deben crear ni eliminar materiales para forzar que los números coincidan.
+
+
+## 22. Scripts sin instancia directa en escena/prefab: clasificación de uso
+
+El cruce de `16-script-responsibility-matrix.csv` con `21-script-scene-prefab-crossref.csv` encuentra 157 de los 472 scripts sin componente adjunto directamente a una escena o prefab. Esto **no significa que estén sin uso**: el grupo contiene contratos de red, DTO, enums, modelos de persistencia, clases base heredadas, helpers estáticos y framework SWF cargado/consumido por código.
+
+Distribución por área:
+
+| Área | Scripts sin adjunto directo |
+|---|---:|
+| Multiplayer | 54 |
+| Domain types/contracts | 37 |
+| Runtime framework (FTRuntime/SWF) | 19 |
+| Core/global services | 10 |
+| Persistence models | 9 |
+| World/level content | 7 |
+| Zombie gameplay | 6 |
+| Combat/effects | 5 |
+| Frontend/start scene | 3 |
+| Editor tooling | 2 |
+| Build/framework metadata | 2 |
+| Plant gameplay | 2 |
+| UI/presentation | 1 |
+
+Ejemplos que **no deben eliminarse por falta de adjunto**: `PlantBase` y `ZombieBase` (clases base de jerarquías instanciadas mediante variantes); `Grid`, `MapBase`, `PoolManager` (servicios/objetos consumidos por managers); los 54 scripts Multiplayer (DTO/envelopes/handlers/control local); los nueve modelos Save; y las clases `SwfClipAsset`, `SwfAsset`, utilidades y yield instructions de FTRuntime. La clasificación final debe combinar herencia (informe 24), llamadas/candidatos (17/23), edges (18), referencias serializadas (22), recursos/carga dinámica y consumidores `Resources.Load`, reflexión, string dispatch y `AddComponent`.
+
+**Regla para migración:** cada uno de los 472 scripts debe recibir destino y owner aunque no tenga instancias serializadas. Antes de eliminar o fusionar cualquiera de los 157, exigir búsqueda de constructores, `AddComponent`, `Resources.Load`, `ScriptableObject.CreateInstance`, reflexión, herencia, RPC/DTO, UnityEvents, AnimationEvents, `SendMessage`/`Invoke` y referencias por string.
