@@ -54,6 +54,8 @@ public class PlantCard : MonoBehaviour
 
     private UIPlantCardNC myPlantCard;
 
+    public UIPlantCardNC MyPlantCard => myPlantCard;
+
     private Coroutine CdCoroutine;
 
     private bool secondClick;
