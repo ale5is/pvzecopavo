@@ -1,0 +1,283 @@
+# Matriz de riesgos de regresión — comparación estática con main
+
+## Alcance y referencias
+
+- Repositorio: ale5is/pvzecopavo.
+- PR documental: #4, rama refactor/architecture-audit.
+- Rama de código auditada: repair/sun-coin-shader-animation-audit (base del PR #4).
+- Comparación confirmada: main → repair/sun-coin-shader-animation-audit = 1.033 commits ahead, 0 behind, 197 archivos cambiados.
+- El head actual del PR #4 está 1.043 commits por delante de main porque suma sus tres commits documentales sobre esa base. Esto no significa que los tres commits hayan modificado los 197 archivos de código.
+- main permanece intacta. Este documento no modifica scripts ni recursos.
+- Revisión estática de fuentes/configuración; no equivale a compilación, Play Mode ni pruebas de dispositivo.
+
+## Hallazgos priorizados
+
+### R-01 — Riesgo de doble despacho de eventos de ratón
+**Prioridad: alta — necesita reproducción en Unity.**
+
+Evidencia:
+- ProjectSettings/ProjectSettings.asset cambia activeInputHandler de 1 (Input System) a 2 (Both).
+- Assets/Scripts/00_Core/SceneInputCompat.cs realiza raycast y envía manualmente OnMouseDown, OnMouseUp, OnMouseEnter, OnMouseExit y OnMouseOver mediante SendMessage.
+- El shim se crea con RuntimeInitializeOnLoadMethod y procesa mouse y touch.
+
+Riesgo:
+Con Both, Unity conserva también la ruta de entrada legacy. Si el motor entrega los eventos OnMouse nativos además del envío manual del shim, una pulsación física podría ejecutar dos veces callbacks como botones, selección de casillas o acciones de escena. La lectura estática no demuestra que el doble evento ocurra en todos los dispositivos/configuraciones; debe reproducirse con mouse y touch antes de decidir el arreglo.
+
+Verificación requerida:
+1. En una escena de prueba, registrar una sola pulsación en OnMouseDown/Up y comparar cantidad de invocaciones con Input System only y Both.
+2. Repetir en collider 2D, collider 3D, UI encima de collider y objetos con Rigidbody/collider hijo.
+3. Mantener una única fuente de eventos por plataforma: no desactivar el shim táctil sin reemplazo funcional.
+
+### R-02 — El modo de máximo rendimiento no cubre de igual forma los objetos nuevos
+**Prioridad: alta — defecto de cobertura estática confirmado.**
+
+Evidencia:
+- Assets/Scripts/01_Gameplay/World/PoolManager.cs llama PerformanceMode.ApplyTo(instanceObject) cada vez que entrega un objeto del pool.
+- PerformanceMode.ApplyTo trata Cloud, JalapenoFire, FirePea, MeltPea y Cage, además de suprimir ParticleSystems anidados.
+- PerformanceMode.ApplyToScene también invoca el tratamiento especial para ArmDropEF, EquipDropEF, HeadDropEF y ZombieHeadParticle.
+- Esas cuatro clases tienen SetMaximumPerformance(true) para terminar/devolver al pool efectos cosméticos activos.
+
+Riesgo:
+Un ArmDropEF, EquipDropEF o HeadDropEF que se active/instancie después de habilitar el modo máximo pasa por ApplyTo, pero no recibe su SetMaximumPerformance(true). Si no tiene ParticleSystem, su Update visual continúa. ZombieHeadParticle tiene además una protección propia en InitCreate, pero la cobertura del punto de entrada del pool sigue siendo inconsistente.
+
+Corrección propuesta para una fase de código posterior:
+- Unificar el registro de efectos cosméticos y aplicar la misma lista desde ApplyToScene y ApplyTo.
+- Asegurar que los efectos retornados al pool no vuelvan a activarse por un callback tardío.
+- Mantener las animaciones de plantas, zombis, proyectiles y temporizadores de combate intactas.
+- Añadir prueba de activar el modo máximo antes y durante una partida, luego generar cada tipo de efecto.
+
+### R-03 — Cambio de shader descrito como reparación sin cambio matemático visible
+**Prioridad: media — afirmación de reparación no demostrada.**
+
+Evidencia:
+- Assets/Shader/LitBaseShader.shader elimina:
+  color.rgb *= lerp(1.0h, saturate(mask.rgb), 0.0h);
+  color.rgb *= lerp(1.0h, saturate(normalTS.z), 0.0h);
+
+Con factor de interpolación 0, lerp(a,b,0) devuelve a; ambas expresiones multiplicaban RGB por 1. La eliminación, por sí sola, es una limpieza y no cambia el resultado matemático esperado. No demuestra que se haya reparado la iluminación, los soles ni los efectos.
+
+Acción:
+- No marcar este shader como visualmente reparado por ese cambio aislado.
+- Comparar render esperado, materiales reales, canales mask/normal y perfiles URP.
+- Conservar los cambios de FlashTools por separado; no confundirlos con esta modificación.
+
+### R-04 — PlantBase.PlaceOn continúa aunque no encuentre el mapa
+**Prioridad: alta — ruta de estado inconsistente bajo dependencias inválidas.**
+
+Evidencia:
+- Assets/Scripts/01_Gameplay/Plants/PlantBase.cs, método PlaceOn.
+- CurrMap se obtiene con MapManager.Instance?.GetCurrMap(grid.Position).
+- Si CurrMap es null, se registra un error, pero el método continúa asignando posición, sorting, sombras y estado visual.
+- PlantConfirm continúa con SetGridInfo, consumo de recursos y PlaceOverEvent después de InitForPlace.
+
+Riesgo:
+Si se recibe una Grid obsoleta o fuera de los mapas registrados, el flujo puede dejar una planta activa sin asociación válida a MapBase. La ruta normal puede garantizar que la Grid pertenece a un mapa, por lo que esto es un fallo condicionado, no prueba de que todas las colocaciones normales estén rotas.
+
+Corrección propuesta:
+- Validar antes de confirmar que la Grid pertenece a un MapBase activo y que las dependencias de placement están completas.
+- Rechazar antes de publicar SpawnPlant, agregar a PlantManager o descontar recursos.
+- No intentar resolver el problema moviendo la planta a otro mapa ni cambiando las coordenadas.
+
+### R-05 — PlantConfirm presupone PvPSelector durante una partida PvP
+**Prioridad: media — guard defensivo faltante.**
+
+Evidencia:
+- Assets/Scripts/05_UI/SeedBank.cs, método PlantConfirm.
+- La rama de publicación online consulta PvPSelector.Instance.IsSameTeam(PlacePlayer) sin comprobar Instance.
+- El método valida otros managers, pero no PvPSelector antes de esa llamada.
+
+Riesgo:
+Si el estado LVType.PvP está activo con selector ausente o destruido, la confirmación online puede lanzar NullReferenceException. El flujo normal de PvP probablemente crea el selector; falta verificar la garantía de ciclo de vida.
+
+Corrección propuesta:
+- Validar PvPSelector antes de la publicación online en PvP.
+- Fallar antes de cambiar identidad, enviar SpawnPlant o consumir recursos.
+- Comprobar los caminos host, cliente, reconexión y cambio de mapa.
+
+## Áreas revisadas sin declarar regresión confirmada
+
+### Grid y colocación
+- Grid.cs ahora valida creación de lápidas, cráteres y escaleras antes de marcar sus flags.
+- GridSelector.cs protege referencias opcionales y cancela arrastre cuando se termina sobre UI.
+- SeedBank.CheckPlant y CheckZombie ahora comprueban referencias esenciales y PvPSelector en los flujos de validación.
+- Estas defensas son positivas, pero la colocación debe probarse en suelo, agua, hielo, charcos, terreno duro, macetas, plantas portadoras/protectoras, tumbas, cráteres, escaleras, PvP y mapas custom.
+
+### Pooling
+- PoolManager separa objetos pendientes de devolución y objetos ya almacenados, evita duplicados y desactiva antes de registrar.
+- Falta prueba de reentrada OnDisable, reutilización después de cambio de escena, reset completo de estado y efectos que finalizan mediante coroutine.
+
+### PlantBase y ZombieBase
+- Hay limpieza adicional de relaciones CarryPlant/ProtectPlant y estados de pooled plants.
+- No se debe interpretar el número de líneas añadidas como prueba de corrección.
+- Auditar el orden Init/Awake/OnEnable/InitForPlace/Dead/WaitDead, estado de Animator, velocidad, sorting, efectos, referencias Grid/Map y callbacks derivados.
+
+### Shaders y URP
+- Los seis perfiles URP activan Opaque Texture para los shaders que sustituyen GrabPass.
+- Esto puede incrementar uso de memoria/ancho de banda; es un coste deliberado que debe medirse, no una optimización gratuita.
+- FlashTools usa un include compartido SwfBaseCG.cginc. Auditarlo junto a los seis shaders consumidores, alpha, máscaras, grab/refraction, stencil y orden de render.
+- La revisión estática no valida el aspecto de soles, monedas, partículas, sombras ni transparencias.
+
+## Orden recomendado de corrección y pruebas
+
+1. Resolver y probar R-01 (despacho de entrada), porque puede duplicar acciones de UI y selección.
+2. Completar R-02 (cobertura de efectos del modo máximo) sin detener animaciones que controlan gameplay.
+3. Hacer placement transaccional para R-04 y guard de R-05.
+4. Auditar todos los métodos de entrada/salida de pooling y reset por tipo.
+5. Comparar shaders y materiales por perfil URP, incluyendo coste de Opaque Texture.
+6. Solo después, empezar extracción de componentes y carpetas con .meta/GUID estables.
+
+## Criterio para cerrar un hallazgo
+
+- Fuente: guard/contrato y todas las llamadas revisadas.
+- Assets: referencias de escena/prefab/Animator/AnimationEvent/UnityEvent comprobadas.
+- Funcional: prueba EditMode/PlayMode y reproducción manual en modos relevantes.
+- Plataformas: Windows y Android cuando el cambio afecte entrada, renderizado o pooling.
+- Sin build no se declara validación funcional ni cierre definitivo.
+
+No se modificó código de juego, escenas, prefabs, shaders, settings ni workflow en esta fase.
+
+## Revisión adicional de FlashTools y materiales generados
+
+Se verificaron los GUID de los shaders y los materiales de muestra:
+- SwfMaskedGrabShader_Darken_0 apunta al GUID de swfmaskedgrabshader.shader y conserva la keyword SWF_DARKEN_BLEND.
+- SwfSimpleGrabShader_Darken apunta al GUID de swfsimplegrabshader.shader y conserva la keyword SWF_DARKEN_BLEND.
+- SwfMaskedShader_Normal_0 y SwfSimpleShader_Normal apuntan a los shaders normales en lugar de los shaders grab.
+- Los nuevos shaders grab URP usan DeclareOpaqueTexture.hlsl y SampleSceneColor; no son un GrabPass transparente completo.
+
+Esto confirma que las variantes grab de muestra están enlazadas a los shaders URP nuevos, pero no demuestra que todas las 150+ variantes generadas ni todos los prefabs/materiales consumidores estén correctos. Falta recorrer todas las referencias GUID, keywords y usos.
+
+Limitación visual concreta: SampleSceneColor lee la opaque texture de URP. Esa textura no contiene los transparentes que se hayan dibujado antes del efecto, a diferencia de un GrabPass clásico que puede capturar el resultado previo de la cámara. Por ello, capas SWF con mezcla sobre otros sprites transparentes pueden diferir aunque el shader compile. También hay que comprobar orden de render, camera stacking, stencil y alpha premultiplicado.
+
+En LitBaseShader.shader, _MaskTex y _NormalMap se siguen muestreando, pero los valores resultantes no se usan en el fragment shader. La eliminación de las dos multiplicaciones por lerp(..., 0) no cambia el resultado matemático esperado y no constituye una reparación de esos mapas.
+
+
+## Revisión adicional del ciclo de vida de plantas y zombis
+
+### PlantBase
+- InitForAll ahora limpia CarryPlant/ProtectPlant y restablece estados de mantequilla y mareo, además de tolerar algunos elementos visuales opcionales.
+- ClearGrid separa relaciones de plantas portadoras/protectoras y retira o mata los objetos relacionados según el tipo de planta y el modo de muerte.
+- WaitDead detiene coroutines/invokes, descuenta temperatura del mapa y devuelve la planta al PlantManager si sigue disponible.
+- En la muestra revisada no aparece una regresión confirmada por la limpieza de CarryPlant/ProtectPlant; debe verificarse con plantas portadoras/protectoras, muerte normal, muerte plana, agua, reinicio y pooling.
+- Quedan dependencias estructurales obligatorias en InitForAll/PlaceOn, como Animation, icetrap y SortingGroup. Los null checks añadidos no hacen que todos los componentes del prefab sean opcionales.
+
+### ZombieBase
+- Init ahora fuerza la reconstrucción de CurrGrid al limpiar el campo interno antes de reasignarlo, y limpia AttackGrid, hypnoAttackTarget e InMoreLines para evitar arrastrar estado de una vida anterior.
+- Restablece permisos por vida (congelación, hielo, mantequilla, mareo, agua y cambio de línea) antes de que la variante aplique sus restricciones en InitZombieHpState.
+- DeadWait ahora detecta una lista de sprites vacía o un primer sprite destruido y usa ReturnToPool; ReturnToPool destruye la instancia de forma segura si el prefab configurado ya no está disponible.
+- Estas modificaciones parecen responder a problemas reales de reutilización; no se encontró en el fragmento revisado una regresión inequívoca. Sigue pendiente comprobar todos los campos mutables de cada subclase y los AnimationEvents de muerte/ataque.
+
+No convertir estos resultados de lectura estática en una afirmación de que el pooling está completamente validado.
+
+
+## Auditoría de red y autoridad multijugador
+
+### Límites de confianza y validaciones positivas verificadas
+- OnlineNetworkClient.ReceiveMessage acepta named messages solo del ServerClientId, limita bytes UTF-8 a MaxPacket y captura errores de lectura/procesamiento.
+- OnlineNetworkServer.HandleClientMessage exige que los mensajes de juego/chat provengan de un clientId asociado a clientPlayers, aplica rate limits separados para juego, chat, herramientas e ítems y limita payload de chat.
+- ValidatePlayer comprueba versión, nombre, duplicados, reconexión, contraseña, capacidad del lobby, fase de partida y configuración de comandos.
+- Los mensajes de planta/zombi son validados por el servidor: tarjeta seleccionada y disponible, coordenadas finitas, grid existente y reglas de SeedBank antes de confirmar la colocación.
+- El servidor sustituye nombres enviados en previews/acciones por la identidad ligada a la conexión. La recolección de soles rechaza instrucciones FlyPos y requiere OnlineSunId válido.
+- Las peticiones de pala/guante validan tipo, coordenadas, variante, ID y rate limit.
+- Los códigos de reconexión se generan por jugador, se guardan por nombre y se comparan al reconectar; no se comparte el mismo token entre todos.
+
+### R-06 — Actualización de cooldown enviada por cliente se rechaza siempre
+**Prioridad: alta — cambio de comportamiento online explícito.**
+
+Evidencia:
+- OnlineNetworkClient.UpdateCD envía mensaje de juego tipo 8 con UpdateCardCD.
+- OnlineNetworkServer.ProcessGameMessage, tipo 8, rechaza todos esos mensajes con log de que la limpieza de cooldown queda deshabilitada hasta disponer de evento autoritativo.
+- OnlineNetworkServer conserva un método UpdateCD que actualiza la lista y reenvía el cooldown, pero el tipo 8 ya no llega a ese método desde clientes.
+
+Impacto:
+Los clientes ya no pueden notificar al servidor el fin de cooldown por la ruta anterior. Esto reduce la posibilidad de falsificar cooldowns, pero puede dejar cartas legítimas bloqueadas o con temporizador distinto si el juego dependía de este mensaje. No se debe borrar la API ni declarar corregido el sistema hasta implementar un evento autoritativo derivado del estado del servidor y probar plantas, zombis, imitadores y cartas especiales.
+
+### R-07 — Resultado de máquina tragamonedas enviado por cliente se rechaza siempre
+**Prioridad: alta — funcionalidad multiplayer deshabilitada explícitamente.**
+
+Evidencia:
+- OnlineNetworkClient.SendSlotMBag envía tipo 14.
+- OnlineNetworkServer.ProcessGameMessage, tipo 14, rechaza el resultado seleccionado por cliente porque el diseño anterior no tenía transacción por jugador autoritativa.
+
+Impacto:
+La máquina tragamonedas online no conserva su comportamiento anterior. La protección contra premios falsificados es correcta como intención, pero el reemplazo debe calcular y confirmar el resultado en servidor, con saldo/moneda del jugador correcto, ID de transacción y prevención de replay. Hasta entonces debe figurar como función online pendiente/deshabilitada, no como refactor invisible.
+
+### R-08 — Reconexión ligada a nombre y código aleatorio de seis dígitos
+**Prioridad: media — robustez y seguridad por reforzar.**
+
+Evidencia:
+- El servidor crea un token aleatorio de seis dígitos por jugador en LoadLv, lo guarda en reconnectCodes por nombre y lo incluye en LoadLVBag.
+- ValidatePlayer exige token coincidente si CanReConnect identifica ese nombre en reConnectPlayer.
+- El cliente conserva el token recibido y lo reenvía en PlayerInfo.
+
+Riesgo residual:
+El token tiene un espacio limitado de 900.000 valores y se crea con UnityEngine.Random.Range; no es un secreto criptográfico. La comprobación por nombre evita reutilización casual pero el token no tiene caducidad explícita en la estructura examinada. Debe evaluarse la vida de reconnectCodes al cerrar servidor, dar por vencida la reconexión, quitar jugadores y reiniciar partida. No reemplazarlo sin mantener compatibilidad con clientes actuales y estados de reconexión.
+
+### R-09 — Identidad de host y cliente local usa rutas de autoridad diferentes
+**Prioridad: media — requiere pruebas host/client.**
+
+Evidencia:
+- OnlineNetworkClient.SendMsg detecta manager.IsServer y llama directamente a OnlineNetworkServer.ReceiveClientMessage con ServerClientId; clientes remotos usan CustomMessagingManager.SendNamedMessage.
+- OnlineNetworkServer.ReceiveClientMessage debe tratar ServerClientId como host y validar el jugador host por ruta propia; no se debe suponer que host y cliente remoto atraviesan las mismas comprobaciones sin revisar ese método.
+
+Acción:
+- Auditar host, cliente remoto, LAN, Relay, desconexión y cambio de host por separado.
+- Probar que rate limits, autenticación, cooldown, selección de cartas, herramientas, ítems y chat aplican las mismas reglas al host y a clientes.
+
+## Auditoría de persistencia y perfiles
+
+### Hallazgos positivos
+- UserSave, SettingSave y LvSeries son modelos serializables y sus nombres/campos forman parte del contrato de JsonUtility; no renombrar campos ni mover tipos/namespace sin migración.
+- SaveUserProfile valida el nombre y que la ruta de perfil sea un hijo directo de la carpeta saves administrada.
+- TryReadUserProfile prueba Player.config, su backup y los nombres legacy; ignora JSON parseable pero vacío y migra candidatos alternativos al nombre canónico después de una escritura exitosa.
+- TryWriteSaveFile escribe temporal y usa reemplazo/backup con recuperación en caso de error.
+- LoadSaveInternal normaliza listas nulas y mínimos de opciones/casillas antes de que la UI las use.
+- SettingSave distingue campos ausentes de valores intencionales (por ejemplo volumen cero), clampa volúmenes, FrameType y nivel de calidad y conserva valores cargados cuando no existe UI activa al guardar.
+
+### R-10 — Parámetro file sin uso en TryLoadSaveFile
+**Prioridad: baja — candidato de limpieza segura, pendiente de referencias.**
+
+Evidencia:
+- TryLoadSaveFile(string file, string directory) nunca usa file; lee por TryReadUserProfile(directory, out save).
+- TryLoadLastSave y TryLoadFirstAvailableSave construyen y pasan rutas de archivo que no influyen en la lectura.
+
+Acción:
+- Simplificar la firma y llamadas solo en una fase de refactor aislada, después de comprobar que no existe una intención de fallback al archivo concreto. No altera comportamiento si se confirma que directory es la única fuente de verdad.
+
+### R-11 — Modelo de guardado sin migrador de esquema central
+**Prioridad: media — riesgo de evolución futura.**
+
+Evidencia:
+- Los modelos JSON exponen campos públicos serializados; GameManager normaliza varias listas y valores, pero no se encontró un número de versión de esquema separado ni un pipeline central de migraciones en los modelos examinados.
+- UserSave.VersionCode existe, pero su semántica y uso deben rastrearse antes de considerarlo versión de esquema.
+
+Acción:
+- No renombrar campos ni cambiar tipos mientras no exista migración probada con saves reales/legacy.
+- Añadir pruebas con perfiles de versiones anteriores, campos ausentes, listas nulas, JSON truncado, backup válido, cambio de perfil y cierre inesperado.
+
+## Decisión de arquitectura multijugador
+
+No fusionar los dos scripts OnlineNetworkClient/OnlineNetworkServer en una única clase grande ni extraer mensajes sin contrato versionado. Primero separar por responsabilidad con límites estables: transporte NGO/Relay/LAN, protocolo y validación de payload, identidad/sesión, autoridad de gameplay, reconexión, chat y sincronización de entidades. Mantener los números de tipo de mensaje actuales y sus DTOs hasta disponer de compatibilidad y pruebas de host/cliente. El estado autoritativo de plantas, zombis, soles, cartas y cooldowns debe seguir residiendo en el servidor.
+
+
+## Auditoría de contratos serializados de Unity (12-12-2026)
+
+### Escena principal: UnityEvents y callbacks persistentes
+
+Inspección estática de `Assets/Scenes/level0.unity` en la rama base `repair/sun-coin-shader-animation-audit`:
+- 1.276 bloques `m_PersistentCalls` en el YAML de la escena; 167 entradas con `m_MethodName`, 146 nombres distintos y 157 pares tipo/método distintos. El recuento de bloques incluye UnityEvents vacíos, por lo que no equivale a 1.276 callbacks activos.
+- Las 167 llamadas nombradas apuntan a 17 tipos de componentes de Assembly-CSharp. Se localizaron sus 17 scripts y se compararon los nombres de métodos serializados con las declaraciones de esos scripts.
+- 166 de 167 entradas coinciden con un método declarado en el script de destino. Una excepción requiere revisión: el botón GameObject `Confirm` serializa `UIManager.ConfirmPassword`, pero `Assets/Scripts/00_Core/UIManager.cs` no declara ese método. El componente destino tiene GUID `8fee9c72e836bc0b2aee6c80f9b602fb`, correspondiente al componente UIManager inspeccionado en el mismo objeto Canvas. No se encontró una declaración `ConfirmPassword` en el script UIManager ni en la búsqueda de código disponible. Es una referencia persistente potencialmente rota; confirmar en Unity Inspector/Play Mode si se trata de un callback obsoleto, un método movido o una resolución especial antes de tocarlo.
+- Los métodos serializados abarcan UI de partida, selector de nivel, panel de ajustes, modo PvP, edición de mapas y conexión multijugador. No deben renombrarse ni moverse sin conservar las llamadas serializadas o actualizar los targets de escena/prefab.
+
+### Clips y prefabs: alcance parcial, no auditoría cerrada
+
+- Se inspeccionaron 12 clips representativos en `Assets/AnimationClip` (Shovel, Lawnmower, Boom, Fire, GraveHand, LVStartEF, PoolCleaner, CarStart, CarFirst, anim_attack, anim_bite y anim_explode). Los 12 tienen campo `m_Events` vacío; esto no demuestra que los 416 clips carezcan de AnimationEvents. El barrido completo de clips queda pendiente.
+- Se inspeccionaron 10 prefabs representativos (Peashooter, Sunflower, Wallnut, Zombie, PeaShooterZombie, Booty, GridSelector, BackYard, FrontYard y CustomYard). No contienen bloques `m_PersistentCalls` en el texto inspeccionado. Los componentes sí dependen de GUIDs de scripts serializados; mantener los archivos `.meta` y no inferir código muerto por falta de referencias directas.
+- `Boot.unity` contiene 7 bloques `m_PersistentCalls`, pero no se encontraron nombres de método serializados. `level0.unity` concentra la mayoría de los eventos inspeccionados.
+
+### Acción segura
+
+- Registrar `UIManager.ConfirmPassword` como callback sospechoso para verificar en Unity; no borrar el botón ni reasignar su evento por conjetura.
+- Antes de factorizar UI, generar inventario completo de UnityEvents por escena/prefab con target fileID, GUID, tipo, método, modo y estado; validar cada llamada contra la clase real y sus clases base.
+- Completar el barrido de los 416 clips para `m_Events`, enlazar cada clip a sus Animator Controllers y comprobar métodos callback, incluyendo métodos privados y eventos con parámetros.
+- No se modificaron scripts, escenas, prefabs, clips, controllers ni GUIDs. Esta evidencia es estática y no sustituye validación en Unity Editor/Play Mode.
