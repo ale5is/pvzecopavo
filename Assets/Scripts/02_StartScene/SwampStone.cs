@@ -1,41 +1,60 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 namespace StartScene
 {
-	public class SwampStone : MonoBehaviour
-	{
-		public Sprite MapSprite;
+    public class SwampStone : MonoBehaviour
+    {
+        public Sprite MapSprite;
+        public Sprite LightSprite;
 
-		public Sprite LightSprite;
+        private Sprite originalSprite;
+        private SpriteRenderer spriteRenderer;
 
-		private Sprite sprite;
+        private void Awake()
+        {
+            spriteRenderer = GetComponent<SpriteRenderer>();
+        }
 
-		private void Start()
-		{
-			sprite = GetComponent<SpriteRenderer>().sprite;
-		}
+        private void Start()
+        {
+            if (spriteRenderer != null)
+                originalSprite = spriteRenderer.sprite;
+        }
 
-		private void OnMouseEnter()
-		{
-			if (!EventSystem.current.IsPointerOverGameObject() && !GameManager.Instance.isOnline)
-			{
-				GetComponent<SpriteRenderer>().sprite = LightSprite;
-				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Bleep, base.transform.position, isAll: true);
-			}
-		}
+        private void OnMouseEnter()
+        {
+            if (MyTool.IsPointerOverGameObject() ||
+                (GameManager.Instance != null && GameManager.Instance.isOnline))
+                return;
 
-		private void OnMouseExit()
-		{
-			GetComponent<SpriteRenderer>().sprite = sprite;
-		}
+            if (spriteRenderer != null && LightSprite != null)
+                spriteRenderer.sprite = LightSprite;
 
-		private void OnMouseDown()
-		{
-			if (!EventSystem.current.IsPointerOverGameObject())
-			{
-				_ = GameManager.Instance.isOnline;
-			}
-		}
-	}
+            if (AudioManager.Instance != null &&
+                GameManager.Instance != null &&
+                GameManager.Instance.AudioConf != null &&
+                GameManager.Instance.AudioConf.Bleep != null)
+            {
+                AudioManager.Instance.PlayEFAudio(
+                    GameManager.Instance.AudioConf.Bleep,
+                    transform.position,
+                    isAll: true
+                );
+            }
+        }
+
+        private void OnMouseExit()
+        {
+            if (spriteRenderer != null)
+                spriteRenderer.sprite = originalSprite;
+        }
+
+        private void OnMouseDown()
+        {
+            if (MyTool.IsPointerOverGameObject())
+                return;
+
+            // Map selection is handled by SelectMap; keep this legacy marker inert.
+        }
+    }
 }

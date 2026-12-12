@@ -15,52 +15,88 @@ public class Puddle : MonoBehaviour
 
 	private Coroutine HurtCoroutine;
 
+	private Coroutine DisplayCoroutine;
+
 	private List<Grid> GridList = new List<Grid>();
+
+	private bool isDisappearing;
 
 	public void CreateInit(List<Grid> gridList, Vector2 pos, int OnlineID)
 	{
-		OnlineId = OnlineID;
-		base.transform.position = pos;
-		Color puddleColor = MapManager.Instance.GetCurrMap(base.transform.position).puddleColor;
-		spriteRenderer.color = new Color(puddleColor.r, puddleColor.g, puddleColor.b, 0f);
-		GridList = gridList;
-		if (GridList.Count == 2)
+		if (gridList == null || gridList.Count == 0 || spriteRenderer == null ||
+			MapManager.Instance == null)
 		{
-			spriteRenderer.sprite = Puddle2;
+			Debug.LogWarning("[Puddle] Cannot initialize without grids, renderer and map manager.");
+			Object.Destroy(base.gameObject);
+			return;
 		}
-		else if (GridList.Count == 3)
-		{
-			spriteRenderer.sprite = Puddle3;
-		}
+
+		GridList = new List<Grid>();
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			gridList[i].isHavePuddle = true;
+			if (gridList[i] != null && !GridList.Contains(gridList[i]))
+				GridList.Add(gridList[i]);
 		}
-		StartCoroutine(StartDisplay());
+		if (GridList.Count == 0)
+		{
+			Object.Destroy(base.gameObject);
+			return;
+		}
+
+		OnlineId = OnlineID;
+		base.transform.position = pos;
+		MapBase map = MapManager.Instance.GetCurrMap(base.transform.position);
+		Color puddleColor = map != null ? map.puddleColor : Color.white;
+		spriteRenderer.color = new Color(puddleColor.r, puddleColor.g, puddleColor.b, 0f);
+
+		if (GridList.Count == 2)
+			spriteRenderer.sprite = Puddle2;
+		else if (GridList.Count >= 3)
+			spriteRenderer.sprite = Puddle3;
+
+		for (int i = 0; i < GridList.Count; i++)
+			GridList[i].isHavePuddle = true;
+
+		isDisappearing = false;
+		DisplayCoroutine = StartCoroutine(StartDisplay());
 	}
 
 	private IEnumerator StartDisplay()
 	{
+		if (spriteRenderer == null)
+			yield break;
+
 		float a = 0f;
-		while (a < 1f)
+		while (a < 1f && !isDisappearing)
 		{
 			a += Time.deltaTime;
 			yield return null;
-			spriteRenderer.color = new Color(spriteRenderer.color.r, spriteRenderer.color.g, spriteRenderer.color.b, a);
+			if (spriteRenderer != null)
+				spriteRenderer.color = new Color(spriteRenderer.color.r, spriteRenderer.color.g, spriteRenderer.color.b, a);
 		}
-		HurtCoroutine = StartCoroutine(HurtPlant());
+		DisplayCoroutine = null;
+		if (!isDisappearing)
+			HurtCoroutine = StartCoroutine(HurtPlant());
 	}
 
 	private IEnumerator HurtPlant()
 	{
-		while (true)
+		while (!isDisappearing)
 		{
 			yield return new WaitForSeconds(1f);
+			if (GridList == null)
+				yield break;
+
 			for (int i = 0; i < GridList.Count; i++)
 			{
-				if (GridList[i].CurrPlantBase != null && !GridList[i].CurrPlantBase.CanCarryOtherPlant && GridList[i].CurrPlantBase.GetPlantType() != PlantType.CobCannon && GridList[i].CurrPlantBase.GetPlantType() != PlantType.MoonTombStone && !GridList[i].CurrPlantBase.CanPlaceOnWater && !GridList[i].CurrPlantBase.IsZombiePlant)
+				Grid grid = GridList[i];
+				PlantBase plant = grid != null ? grid.CurrPlantBase : null;
+				if (plant != null && !plant.CanCarryOtherPlant &&
+					plant.GetPlantType() != PlantType.CobCannon &&
+					plant.GetPlantType() != PlantType.MoonTombStone &&
+					!plant.CanPlaceOnWater && !plant.IsZombiePlant)
 				{
-					GridList[i].CurrPlantBase.Hurt(20f, Vector2.zero, null);
+					plant.Hurt(20f, Vector2.zero, null);
 				}
 			}
 		}
@@ -68,23 +104,44 @@ public class Puddle : MonoBehaviour
 
 	public void StartDisappear()
 	{
-		if (MapManager.Instance.puddles.Contains(this))
-		{
+		if (isDisappearing)
+			return;
+		isDisappearing = true;
+
+		if (MapManager.Instance != null && MapManager.Instance.puddles != null)
 			MapManager.Instance.puddles.Remove(this);
-		}
-		if (GameManager.Instance.isServer)
+
+		if (GameManager.Instance != null &&
+			GameManager.Instance.isServer &&
+			OnlineNetworkServer.Instance != null)
 		{
 			SynItem synItem = new SynItem();
 			synItem.OnlineId = OnlineId;
 			synItem.Type = SynItemType.Puddle;
 			OnlineNetworkServer.Instance.SendSynBag(synItem);
 		}
-		StopCoroutine(HurtCoroutine);
+
+		if (DisplayCoroutine != null)
+		{
+			StopCoroutine(DisplayCoroutine);
+			DisplayCoroutine = null;
+		}
+		if (HurtCoroutine != null)
+		{
+			StopCoroutine(HurtCoroutine);
+			HurtCoroutine = null;
+		}
 		StartCoroutine(Disappear());
 	}
 
 	private IEnumerator Disappear()
 	{
+		if (spriteRenderer == null)
+		{
+			Destroy();
+			yield break;
+		}
+
 		float a = 1f;
 		spriteRenderer.color = new Color(spriteRenderer.color.r, spriteRenderer.color.g, spriteRenderer.color.b, 1f);
 		while (a > 0f)
@@ -93,15 +150,26 @@ public class Puddle : MonoBehaviour
 			yield return null;
 			spriteRenderer.color = new Color(spriteRenderer.color.r, spriteRenderer.color.g, spriteRenderer.color.b, a);
 		}
-		for (int i = 0; i < GridList.Count; i++)
-		{
-			GridList[i].isHavePuddle = false;
-		}
+		if (GridList != null)
+			for (int i = 0; i < GridList.Count; i++)
+				if (GridList[i] != null)
+					GridList[i].isHavePuddle = false;
 		Destroy();
 	}
 
 	public void Destroy()
 	{
+		isDisappearing = true;
+		if (DisplayCoroutine != null)
+		{
+			StopCoroutine(DisplayCoroutine);
+			DisplayCoroutine = null;
+		}
+		if (HurtCoroutine != null)
+		{
+			StopCoroutine(HurtCoroutine);
+			HurtCoroutine = null;
+		}
 		Object.Destroy(base.gameObject);
 	}
 }

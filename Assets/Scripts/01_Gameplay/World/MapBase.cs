@@ -194,6 +194,7 @@ public abstract class MapBase : MonoBehaviour
 
     public virtual List<Vector2> GetShowZombiePos(int PosNum)
     {
+        PosNum = Mathf.Max(0, PosNum);
         List<Vector2> list = new List<Vector2>(PosNum);
 
         for (int i = 0; i < PosNum; i++)
@@ -217,7 +218,7 @@ public abstract class MapBase : MonoBehaviour
 
     public void LightOpenClose()
     {
-        if (MapLights.Count == 0 || gobalLight == null)
+        if (MapLights == null || MapLights.Count == 0 || gobalLight == null || gobalLight.gobalLight == null)
         {
             return;
         }
@@ -226,7 +227,22 @@ public abstract class MapBase : MonoBehaviour
             !GetIsDay() ||
             gobalLight.gobalLight.intensity < 0.5f;
 
-        bool isOpen = MapLights[0].activeSelf;
+        GameObject firstValidLight = null;
+        for (int i = 0; i < MapLights.Count; i++)
+        {
+            if (MapLights[i] != null)
+            {
+                firstValidLight = MapLights[i];
+                break;
+            }
+        }
+
+        if (firstValidLight == null)
+        {
+            return;
+        }
+
+        bool isOpen = firstValidLight.activeSelf;
 
         if (shouldOpen != isOpen)
         {
@@ -258,11 +274,16 @@ public abstract class MapBase : MonoBehaviour
 
     public void SynMap(SynMap Syn)
     {
+        if (Syn == null || Syn.SynCode == null || Syn.SynCode.Length < 2)
+            return;
+
         if (Syn.SynCode[0] == 1)
         {
             int mowerIndex = Syn.SynCode[1];
-
-            if (mowerIndex >= 0 && mowerIndex < mowers.Count)
+            if (mowers != null &&
+                mowerIndex >= 0 &&
+                mowerIndex < mowers.Count &&
+                mowers[mowerIndex] != null)
             {
                 mowers[mowerIndex].Launch(synClient: true);
             }
@@ -310,41 +331,41 @@ public abstract class MapBase : MonoBehaviour
 
     public int GetRandomLine(int spCode)
     {
-        int num = 0;
-        int attempts = 0;
+        if (MapGridNum.y <= 0)
+            return -1;
 
-        do
+        int attempts = 0;
+        while (attempts < MapGridNum.y)
         {
-            attempts++;
+            if (SpawnZombieLine == null)
+                SpawnZombieLine = new List<int>();
 
             if (SpawnZombieLine.Count == 0)
             {
                 for (int i = 0; i < MapGridNum.y; i++)
-                {
                     SpawnZombieLine.Add(i);
-                }
 
                 SpawnZombieLine.Shuffle();
             }
 
-            num = SpawnZombieLine[0];
+            if (SpawnZombieLine.Count == 0)
+                return -1;
 
-            if (
-                spCode != 1 ||
+            int candidate = SpawnZombieLine[0];
+            SpawnZombieLine.RemoveAt(0);
+
+            if (spCode != 1 ||
                 SpawnLimitLine == null ||
-                !SpawnLimitLine.Contains(num)
-            )
+                !SpawnLimitLine.Contains(candidate))
             {
-                break;
+                return candidate;
             }
 
-            SpawnZombieLine.RemoveAt(0);
+            attempts++;
         }
-        while (attempts <= 15);
 
-        SpawnZombieLine.RemoveAt(0);
-
-        return num;
+        // Every line is excluded by the active spawn rule.
+        return -1;
     }
 
     public virtual void SetStripe(int lineX)
@@ -592,6 +613,7 @@ public abstract class MapBase : MonoBehaviour
 
         if (
             lv != null &&
+            lv.LvSpStates != null &&
             lv.LvSpStates.Contains(LVSpState.LastStand)
         )
         {
@@ -607,30 +629,63 @@ public abstract class MapBase : MonoBehaviour
 
     public void DisplayGridSelector()
     {
-        if (gridSelectors.Count == 0)
+        if (gridSelectors == null)
+            gridSelectors = new List<GridSelector>();
+
+        List<Grid> grids = GridList;
+        int expectedCount = 0;
+        if (grids != null)
         {
-            if (gridSelectorPrefab == null)
+            for (int i = 0; i < grids.Count; i++)
             {
-                return;
+                if (grids[i] != null)
+                    expectedCount++;
+            }
+        }
+
+        gridSelectors.RemoveAll(selector => selector == null);
+
+        bool rebuild = gridSelectors.Count != expectedCount;
+        if (!rebuild)
+        {
+            for (int i = 0; i < gridSelectors.Count; i++)
+            {
+                if (gridSelectors[i] == null ||
+                    gridSelectors[i].grid == null ||
+                    grids == null ||
+                    !grids.Contains(gridSelectors[i].grid))
+                {
+                    rebuild = true;
+                    break;
+                }
+            }
+        }
+
+        if (rebuild)
+        {
+            for (int i = 0; i < gridSelectors.Count; i++)
+            {
+                if (gridSelectors[i] != null)
+                    Destroy(gridSelectors[i].gameObject);
             }
 
-            List<Grid> grids = GridList;
+            gridSelectors.Clear();
+
+            if (gridSelectorPrefab == null || grids == null)
+                return;
 
             for (int i = 0; i < grids.Count; i++)
             {
-                GridSelector selector =
-                    Instantiate(gridSelectorPrefab);
+                if (grids[i] == null)
+                    continue;
 
-                selector.transform.position =
-                    grids[i].Position;
+                GridSelector selector = Instantiate(gridSelectorPrefab);
+                if (selector == null)
+                    continue;
 
-                selector.transform.SetParent(
-                    transform
-                );
-
-                selector.grid =
-                    grids[i];
-
+                selector.transform.position = grids[i].Position;
+                selector.transform.SetParent(transform, true);
+                selector.grid = grids[i];
                 gridSelectors.Add(selector);
             }
         }
@@ -639,6 +694,9 @@ public abstract class MapBase : MonoBehaviour
         {
             if (gridSelectors[i] != null)
             {
+                if (gridSelectors[i].grid != null)
+                    gridSelectors[i].transform.position = gridSelectors[i].grid.Position;
+
                 gridSelectors[i].gameObject.SetActive(true);
             }
         }
@@ -646,17 +704,21 @@ public abstract class MapBase : MonoBehaviour
 
     public void HideGridSelector()
     {
+        if (gridSelectors == null)
+            return;
+
         for (int i = 0; i < gridSelectors.Count; i++)
         {
             if (gridSelectors[i] != null)
-            {
                 gridSelectors[i].gameObject.SetActive(false);
-            }
         }
     }
 
     public List<GridSelector> GetGridSelector()
     {
+        if (gridSelectors == null)
+            gridSelectors = new List<GridSelector>();
+        gridSelectors.RemoveAll(selector => selector == null);
         return gridSelectors;
     }
 
@@ -676,8 +738,18 @@ public abstract class MapBase : MonoBehaviour
         List<CustomTile> result =
             new List<CustomTile>(8);
 
+        if (tiles == null)
+        {
+            return result;
+        }
+
         for (int i = 0; i < tiles.Count; i++)
         {
+            if (tiles[i] == null || tiles[i].CurrGrid == null)
+            {
+                continue;
+            }
+
             Vector2Int tilePoint =
                 tiles[i].CurrGrid.Point;
 

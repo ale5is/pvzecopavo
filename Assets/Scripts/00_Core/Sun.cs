@@ -92,6 +92,15 @@ public class Sun : MonoBehaviour
             return;
         }
 
+        if (LV.Instance != null &&
+            LV.Instance.CurrLVType == LVType.PvP &&
+            (OwnerPlayer == null ||
+             PvPSelector.Instance == null ||
+             !PvPSelector.Instance.IsSameTeam(OwnerPlayer)))
+        {
+            return;
+        }
+
         if (isTombAbsorb)
         {
             if (!InputCompat.GetMouseButtonUp(0))
@@ -153,8 +162,8 @@ public class Sun : MonoBehaviour
 
         if (!synClient && GameManager.Instance.isClient)
         {
-            IsClicked = true;
-
+            // Wait for the server's accepted collection broadcast before
+            // marking this sun consumed; rejected enemy-team requests stay visible.
             ClickedSun clickedSun = new ClickedSun();
             clickedSun.OnlineSunId = OnlineSunId;
 
@@ -227,11 +236,17 @@ public class Sun : MonoBehaviour
             DestroySun();
         }
 
-        PlayerManager.Instance.AddSunNum(
-            Sunnum,
-            IsSunType(),
-            OwnerPlayer
-        );
+        // Multiplayer clients receive the authoritative team-pool value
+        // from the server's SunNumBag update. Applying it here as well would
+        // briefly double-count the collected sun before that update arrives.
+        if (!GameManager.Instance.isClient)
+        {
+            PlayerManager.Instance.AddSunNum(
+                Sunnum,
+                IsSunType(),
+                OwnerPlayer
+            );
+        }
 
         if (SkyManager.Instance.clickedSunNum < 3)
         {

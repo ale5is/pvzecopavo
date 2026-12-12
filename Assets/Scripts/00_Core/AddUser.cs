@@ -66,59 +66,105 @@ public class AddUser : MonoBehaviour
             return;
         }
 
-        if (!Directory.Exists(
-            GameManager.Instance.SavePath))
+        string path = null;
+        try
         {
             Directory.CreateDirectory(
                 GameManager.Instance.SavePath
             );
-        }
 
-        string safeName =
-            playerName;
-
-        foreach (char invalidChar in
-            Path.GetInvalidFileNameChars())
-        {
-            safeName =
-                safeName.Replace(
+            string safeName = playerName;
+            foreach (char invalidChar in Path.GetInvalidFileNameChars())
+            {
+                safeName = safeName.Replace(
                     invalidChar.ToString(),
                     "_"
                 );
-        }
+            }
 
-        string path =
-            Path.Combine(
+            safeName = safeName.Trim().TrimEnd('.');
+            if (string.IsNullOrWhiteSpace(safeName) ||
+                safeName == "." ||
+                safeName == "..")
+            {
+                safeName = "Player";
+            }
+
+            // Keep directory names portable to Windows, even when a profile
+            // was first created on another platform.
+            string reservedName = safeName.Split('.')[0].ToUpperInvariant();
+            if (reservedName == "CON" || reservedName == "PRN" ||
+                reservedName == "AUX" || reservedName == "NUL" ||
+                reservedName == "COM1" || reservedName == "COM2" ||
+                reservedName == "COM3" || reservedName == "COM4" ||
+                reservedName == "COM5" || reservedName == "COM6" ||
+                reservedName == "COM7" || reservedName == "COM8" ||
+                reservedName == "COM9" || reservedName == "LPT1" ||
+                reservedName == "LPT2" || reservedName == "LPT3" ||
+                reservedName == "LPT4" || reservedName == "LPT5" ||
+                reservedName == "LPT6" || reservedName == "LPT7" ||
+                reservedName == "LPT8" || reservedName == "LPT9")
+            {
+                safeName = "_" + safeName;
+            }
+
+            if (safeName.Length > 80)
+                safeName = safeName.Substring(0, 80).TrimEnd('.', ' ');
+            if (string.IsNullOrWhiteSpace(safeName))
+                safeName = "Player";
+
+            path = Path.Combine(
                 GameManager.Instance.SavePath,
                 safeName
             );
 
-        while (Directory.Exists(path))
+            int suffix = 1;
+            while (Directory.Exists(path) || File.Exists(path))
+            {
+                path = Path.Combine(
+                    GameManager.Instance.SavePath,
+                    safeName + "_" + suffix
+                );
+                suffix++;
+            }
+
+            Directory.CreateDirectory(path);
+        }
+        catch (System.Exception exception)
         {
-            path += "smf";
+            Debug.LogError(
+                "[AddUser] Could not create the profile directory: " +
+                exception.Message
+            );
+            return;
         }
 
-        Directory.CreateDirectory(path);
+        UserSave userSave = new UserSave
+        {
+            playerName = playerName
+        };
 
-        UserSave userSave =
-            new UserSave();
+        if (!GameManager.Instance.SaveUserProfile(userSave, path))
+        {
+            try
+            {
+                if (Directory.Exists(path) &&
+                    Directory.GetFileSystemEntries(path).Length == 0)
+                {
+                    Directory.Delete(path);
+                }
+            }
+            catch (System.Exception cleanupException)
+            {
+                Debug.LogWarning(
+                    "[AddUser] Could not remove the empty failed profile directory: " +
+                    cleanupException.Message
+                );
+            }
 
-        userSave.playerName =
-            playerName;
-
-        string data =
-            JsonUtility.ToJson(userSave);
-
-        string file =
-            Path.Combine(
-                path,
-                FixedInfo.PlayerInfoName
-            );
-
-        File.WriteAllText(
-            file,
-            GameManager.Encrypt(data)
-        );
+            Debug.LogError("[AddUser] Could not save the new profile.");
+            return;
+        }
 
         inputField.text = "";
 

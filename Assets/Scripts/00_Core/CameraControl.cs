@@ -94,63 +94,58 @@ public class CameraControl : MonoBehaviour
 		Gizmos.DrawSphere(vector2, 0.5f);
 	}
 
-	public void SetPosition(Vector2 pos)
+	private void StopCameraMotion()
 	{
-		if (ShakeCoroutine != null)
-		{
-			StopCoroutine(ShakeCoroutine);
-		}
 		if (MoveCoroutine != null)
 		{
 			StopCoroutine(MoveCoroutine);
+			MoveCoroutine = null;
 		}
+
+		if (ShakeCoroutine != null)
+		{
+			StopCoroutine(ShakeCoroutine);
+			ShakeCoroutine = null;
+		}
+
+		velocityX = 0f;
+		velocityY = 0f;
+	}
+
+	public void SetPosition(Vector2 pos)
+	{
+		StopCameraMotion();
 		base.transform.position = new Vector3(pos.x, pos.y, -10f);
-		CurrMap = MapManager.Instance.GetCurrMap(base.transform.position);
+		CurrMap = MapManager.Instance != null
+			? MapManager.Instance.GetCurrMap(base.transform.position)
+			: null;
 	}
 
 	public void MoveForLVStart(UnityAction action)
 	{
 		Vector3 position = new Vector3(-3.5f, 0f, -10f);
-		if (MapManager.Instance.GetCurrMap(base.transform.position) != null)
+		if (MapManager.Instance != null &&
+			MapManager.Instance.GetCurrMap(base.transform.position) != null)
 		{
 			position = new Vector3(position.x, base.transform.position.y, -10f);
 		}
 		base.transform.position = position;
-		CurrMap = MapManager.Instance.GetCurrMap(base.transform.position);
-		if (MoveCoroutine != null)
-		{
-			StopCoroutine(MoveCoroutine);
-		}
-		if (ShakeCoroutine != null)
-		{
-			StopCoroutine(ShakeCoroutine);
-		}
+		CurrMap = MapManager.Instance != null
+			? MapManager.Instance.GetCurrMap(base.transform.position)
+			: null;
+		StopCameraMotion();
 		MoveCoroutine = StartCoroutine(DoMove(new Vector2(3.5f, base.transform.position.y), 0.6f, 0.35f, action));
 	}
 
 	public void MoveBackForLVStart(UnityAction action)
 	{
-		if (MoveCoroutine != null)
-		{
-			StopCoroutine(MoveCoroutine);
-		}
-		if (ShakeCoroutine != null)
-		{
-			StopCoroutine(ShakeCoroutine);
-		}
+		StopCameraMotion();
 		MoveCoroutine = StartCoroutine(DoMove(new Vector2(-3.5f, base.transform.position.y), 0.6f, 0.35f, action));
 	}
 
 	public void MoveTo(Vector2 pos, UnityAction action)
 	{
-		if (MoveCoroutine != null)
-		{
-			StopCoroutine(MoveCoroutine);
-		}
-		if (ShakeCoroutine != null)
-		{
-			StopCoroutine(ShakeCoroutine);
-		}
+		StopCameraMotion();
 		MoveCoroutine = StartCoroutine(DoMove(pos, 0f, 0.15f, action));
 	}
 
@@ -167,38 +162,51 @@ public class CameraControl : MonoBehaviour
 		}
 		while (!(Vector2.Distance(target, base.transform.position) < 0.01f));
 		base.transform.position = target;
-		action?.Invoke();
 		MoveCoroutine = null;
+		action?.Invoke();
 	}
 
 	public bool GoOtherYard(int mapId)
 	{
-		if (mapId < 0 || MapManager.Instance.mapList.Count <= mapId)
+		if (MapManager.Instance == null ||
+			MapManager.Instance.mapList == null ||
+			mapId < 0 ||
+			mapId >= MapManager.Instance.mapList.Count ||
+			MapManager.Instance.mapList[mapId] == null ||
+			MoveCoroutine != null)
 		{
 			return false;
 		}
-		if (MoveCoroutine != null)
-		{
-			return false;
-		}
-		base.transform.position = new Vector3(base.transform.position.x, MapManager.Instance.mapList[mapId].transform.position.y, -10f);
+
+		base.transform.position = new Vector3(
+			base.transform.position.x,
+			MapManager.Instance.mapList[mapId].transform.position.y,
+			-10f
+		);
 		CurrMap = MapManager.Instance.GetCurrMap(base.transform.position);
-		Timetable.Instance.UpdateTempt(CurrMap);
-		GobalEffManager.Instance.RefreshEffect();
-		SkyManager.Instance.clickedSunNum = 0;
+
+		if (Timetable.Instance != null)
+			Timetable.Instance.UpdateTempt(CurrMap);
+		if (GobalEffManager.Instance != null)
+			GobalEffManager.Instance.RefreshEffect();
+		if (SkyManager.Instance != null)
+			SkyManager.Instance.clickedSunNum = 0;
+
 		if (ShakeCoroutine != null)
 		{
 			StopCoroutine(ShakeCoroutine);
+			ShakeCoroutine = null;
 		}
 		return true;
 	}
 
 	public void ShakeCamera(Vector3 pos)
 	{
-		if (!(MapManager.Instance.GetCurrMap(pos) != CurrMap) && ShakeCoroutine == null)
-		{
+		if (MapManager.Instance == null || ShakeCoroutine != null)
+			return;
+
+		if (MapManager.Instance.GetCurrMap(pos) == CurrMap)
 			ShakeCoroutine = StartCoroutine(Shake());
-		}
 	}
 
 	private IEnumerator Shake()

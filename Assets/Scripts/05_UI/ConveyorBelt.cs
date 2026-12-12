@@ -17,6 +17,10 @@ public class ConveyorBelt : MonoBehaviour
 
 	private void Update()
 	{
+		if (Belt == null)
+			return;
+
+		BeltCards.RemoveAll(card => card == null);
 		Vector3 localPosition = Vector3.MoveTowards(Belt.localPosition, new Vector3(-1f, -0.68f), 0.5f * Time.deltaTime);
 		float x = localPosition.x - Belt.localPosition.x;
 		Belt.localPosition = localPosition;
@@ -40,6 +44,9 @@ public class ConveyorBelt : MonoBehaviour
 
 	public void AddCard(PlantCard card)
 	{
+		if (card == null)
+			return;
+
 		if (!BeltCards.Contains(card.transform))
 		{
 			BeltCards.Add(card.transform);
@@ -50,17 +57,29 @@ public class ConveyorBelt : MonoBehaviour
 
 	public void RemoveCard(PlantCard card)
 	{
-		BeltCards.Remove(card.transform);
+		if (card != null)
+			BeltCards.Remove(card.transform);
 	}
 
 	private IEnumerator BeltCardSpawner()
 	{
-		int pp = 10 - MapManager.Instance.mapList.Count * 2;
-		if (pp < 4)
+		if (LV.Instance == null ||
+			LV.Instance.GeneralCardPool == null ||
+			LV.Instance.GeneralCardPool.Count == 0)
 		{
-			pp = 4;
+			Debug.LogWarning("[ConveyorBelt] GeneralCardPool is empty; belt spawning was skipped.");
+			yield break;
 		}
-		while (true)
+
+		int mapCount = MapManager.Instance != null &&
+			MapManager.Instance.mapList != null
+			? MapManager.Instance.mapList.Count
+			: 0;
+		int pp = Mathf.Max(4, 10 - mapCount * 2);
+
+		while (LV.Instance != null &&
+			LV.Instance.GeneralCardPool != null &&
+			LV.Instance.GeneralCardPool.Count > 0)
 		{
 			List<CardType> cards = new List<CardType>(LV.Instance.GeneralCardPool);
 			cards.AddRange(LV.Instance.GeneralCardPool);
@@ -70,13 +89,29 @@ public class ConveyorBelt : MonoBehaviour
 				cards.Add(LV.Instance.GeneralCardPool[Random.Range(0, LV.Instance.GeneralCardPool.Count)]);
 			}
 			cards.Shuffle();
+
 			for (int j = 0; j < cards.Count; j++)
 			{
-				int num2 = Random.Range(2, pp) + LV.Instance.BeltTimeAdd;
-				yield return new WaitForSeconds(num2);
-				if (BeltCards.Count < 10 && !LVManager.Instance.BootyIsAppeared)
+				if (LV.Instance == null)
+					yield break;
+
+				int delay = Random.Range(2, pp) + LV.Instance.BeltTimeAdd;
+				yield return new WaitForSeconds(delay);
+
+				if (LV.Instance == null ||
+					LVManager.Instance == null ||
+					LVManager.Instance.BootyIsAppeared ||
+					SeedBank.Instance == null)
 				{
-					SeedBank.Instance.SpawnBeltCard(cards[j].plantType, cards[j].zombieType);
+					yield break;
+				}
+
+				if (BeltCards.Count < 10)
+				{
+					SeedBank.Instance.SpawnBeltCard(
+						cards[j].plantType,
+						cards[j].zombieType
+					);
 				}
 				else
 				{
@@ -88,9 +123,13 @@ public class ConveyorBelt : MonoBehaviour
 
 	public void StartMove()
 	{
+		if (Belt == null || LV.Instance == null)
+			return;
+
+		StopAllCoroutines();
 		base.transform.localScale = new Vector3(1.6f, 1.6f);
 		StartCoroutine(DoMove(5f));
-		if (!GameManager.Instance.isClient)
+		if (GameManager.Instance != null && !GameManager.Instance.isClient)
 		{
 			StartCoroutine(BeltCardSpawner());
 		}
@@ -99,6 +138,9 @@ public class ConveyorBelt : MonoBehaviour
 	public void StartMoveBack(bool fade)
 	{
 		StopAllCoroutines();
+		if (LV.Instance == null)
+			return;
+
 		if (fade)
 		{
 			StartCoroutine(DoMove(6.8f));

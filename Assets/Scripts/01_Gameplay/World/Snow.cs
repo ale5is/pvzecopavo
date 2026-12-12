@@ -32,7 +32,7 @@ public class Snow : MonoBehaviour
 		}
 		set
 		{
-			if (value > 6 || value < 0 || (grid.HotNum > 1 && value > snowLvl))
+			if (grid == null || value > 6 || value < 0 || (grid.HotNum > 1 && value > snowLvl))
 			{
 				return;
 			}
@@ -78,6 +78,13 @@ public class Snow : MonoBehaviour
 
 	public void CreateInit(Grid grid, bool fade)
 	{
+		if (grid == null || BigSnow == null || LowSnow == null)
+		{
+			Debug.LogWarning("[Snow] Cannot initialize snow without a grid and both renderers.");
+			Object.Destroy(base.gameObject);
+			return;
+		}
+
 		this.grid = grid;
 		SnowLvl = 2;
 		LowSnow.sortingOrder = grid.Point.y * 200 + 195;
@@ -87,6 +94,9 @@ public class Snow : MonoBehaviour
 
 	public void SnowOpen(bool fade)
 	{
+		if (grid == null || BigSnow == null)
+			return;
+
 		StopSnow = false;
 		if (grid.HotNum > 1)
 		{
@@ -104,8 +114,10 @@ public class Snow : MonoBehaviour
 
 	public void ChangeColor(Color color)
 	{
-		BigSnow.color = new Color(color.r, color.g, color.b, BigSnow.color.a);
-		LowSnow.color = new Color(color.r, color.g, color.b, LowSnow.color.a);
+		if (BigSnow != null)
+			BigSnow.color = new Color(color.r, color.g, color.b, BigSnow.color.a);
+		if (LowSnow != null)
+			LowSnow.color = new Color(color.r, color.g, color.b, LowSnow.color.a);
 	}
 
 	public void SnowOver()
@@ -116,6 +128,9 @@ public class Snow : MonoBehaviour
 
 	public void TimeChange()
 	{
+		if (grid == null || SkyManager.Instance == null || GameManager.Instance == null)
+			return;
+
 		if (StopSnow)
 		{
 			nextLvlTime = 999;
@@ -169,7 +184,10 @@ public class Snow : MonoBehaviour
 
 	public void DirctClear(int lvl, bool synClient)
 	{
-		if (GameManager.Instance.isClient && !synClient)
+		if (grid == null || BigSnow == null || LowSnow == null)
+			return;
+
+		if (GameManager.Instance != null && GameManager.Instance.isClient && !synClient)
 		{
 			return;
 		}
@@ -197,7 +215,10 @@ public class Snow : MonoBehaviour
 			LowSnow.color = new Color(LowSnow.color.r, LowSnow.color.g, LowSnow.color.b, 0f);
 		}
 		nextLvlTime = 140;
-		if (GameManager.Instance.isServer && !synClient)
+		if (GameManager.Instance != null &&
+			GameManager.Instance.isServer &&
+			!synClient &&
+			OnlineNetworkServer.Instance != null)
 		{
 			SynGrid synGrid = new SynGrid();
 			synGrid.GridPos = grid.Position;
@@ -209,18 +230,21 @@ public class Snow : MonoBehaviour
 
 	private IEnumerator SnowDisplay(bool needTime)
 	{
+		if (BigSnow == null)
+			yield break;
+
 		if (SnowOpened)
 		{
 			if (needTime)
 			{
-				yield return new WaitForSeconds(30 - SkyManager.Instance.SnowScale * 2);
+				yield return new WaitForSeconds(SkyManager.Instance != null ? Mathf.Max(0f, 30f - SkyManager.Instance.SnowScale * 2f) : 30f);
 			}
 			float a = BigSnow.color.a;
 			while (a < 1f)
 			{
 				a += Time.deltaTime;
 				yield return null;
-				BigSnow.color = new Color(BigSnow.color.r, BigSnow.color.g, BigSnow.color.b, a);
+				BigSnow.color = new Color(BigSnow.color.r, BigSnow.color.g, BigSnow.color.b, Mathf.Clamp01(a));
 			}
 		}
 		else
@@ -234,7 +258,7 @@ public class Snow : MonoBehaviour
 			{
 				a -= Time.deltaTime;
 				yield return null;
-				BigSnow.color = new Color(BigSnow.color.r, BigSnow.color.g, BigSnow.color.b, a);
+				BigSnow.color = new Color(BigSnow.color.r, BigSnow.color.g, BigSnow.color.b, Mathf.Clamp01(a));
 			}
 		}
 		BigSnowCoroutine = null;
@@ -242,6 +266,9 @@ public class Snow : MonoBehaviour
 
 	private IEnumerator LowSnowDisplay()
 	{
+		if (LowSnow == null)
+			yield break;
+
 		if (LowSnowOpen)
 		{
 			float a = LowSnow.color.a;
@@ -249,7 +276,7 @@ public class Snow : MonoBehaviour
 			{
 				a += Time.deltaTime;
 				yield return null;
-				LowSnow.color = new Color(LowSnow.color.r, LowSnow.color.g, LowSnow.color.b, a);
+				LowSnow.color = new Color(LowSnow.color.r, LowSnow.color.g, LowSnow.color.b, Mathf.Clamp01(a));
 			}
 		}
 		else
@@ -259,7 +286,7 @@ public class Snow : MonoBehaviour
 			{
 				a -= Time.deltaTime;
 				yield return null;
-				LowSnow.color = new Color(LowSnow.color.r, LowSnow.color.g, LowSnow.color.b, a);
+				LowSnow.color = new Color(LowSnow.color.r, LowSnow.color.g, LowSnow.color.b, Mathf.Clamp01(a));
 			}
 		}
 		LowSnowCoroutine = null;

@@ -2,27 +2,38 @@ using UnityEngine;
 
 namespace StartScene
 {
-	public class AdventureHand : MonoBehaviour
-	{
-		public static AdventureHand Instance;
+    public class AdventureHand : MonoBehaviour
+    {
+        public static AdventureHand Instance;
+        public Transform Masks;
 
-		public Transform Masks;
+        private Animator animator;
 
-		public void StartPlay()
-		{
-			base.transform.localScale = new Vector3(2.2f, 2.2f, 1f);
-			Masks.transform.localScale = new Vector3(1.43f, 1f, 1f);
-			base.transform.GetComponent<Animator>().Play("anim", 0, 0f);
-		}
+        private void Awake()
+        {
+            Instance = this;
+            animator = GetComponent<Animator>();
+        }
 
-		private void Awake()
-		{
-			Instance = this;
-		}
+        public void StartPlay()
+        {
+            transform.localScale = new Vector3(2.2f, 2.2f, 1f);
+            if (Masks != null)
+                Masks.localScale = new Vector3(1.43f, 1f, 1f);
+            if (animator != null)
+                animator.Play("anim", 0, 0f);
+        }
 
-		public void AnimEvent()
-		{
-			Masks.transform.localScale = Vector3.zero;
-		}
-	}
+        public void AnimEvent()
+        {
+            if (Masks != null)
+                Masks.localScale = Vector3.zero;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
+        }
+    }
 }

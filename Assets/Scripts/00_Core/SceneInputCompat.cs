@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Reemplaza OnMouseEnter/Exit/Over/Down/Up del Input Manager antiguo para objetos de escena
@@ -11,6 +12,25 @@ public sealed class SceneInputCompat : MonoBehaviour
     private GameObject hoveredObject;
     private GameObject pressedObject;
     private Camera cachedCamera;
+
+    private void Awake()
+    {
+        SceneManager.sceneLoaded += HandleSceneLoaded;
+    }
+
+    private void OnDestroy()
+    {
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+        if (instance == this)
+            instance = null;
+    }
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        cachedCamera = null;
+        hoveredObject = null;
+        pressedObject = null;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Create()
@@ -26,10 +46,15 @@ public sealed class SceneInputCompat : MonoBehaviour
     private void Update()
     {
         // Antes se salia si no habia Mouse: en celular (solo Touchscreen) nunca se enviaba nada.
+        bool isTouch = InputCompat.IsTouchPointer;
+        bool down = InputCompat.GetMouseButtonDown(0);
+        bool up = InputCompat.GetMouseButtonUp(0);
+        bool held = InputCompat.GetMouseButton(0);
+
         if (Mouse.current == null && Touchscreen.current == null)
         {
             ClearHover();
-            pressedObject = null;
+            ReleasePressedObject();
             return;
         }
 
@@ -37,19 +62,16 @@ public sealed class SceneInputCompat : MonoBehaviour
         if (camera == null)
         {
             ClearHover();
+            if (up || (isTouch && !down && !held))
+                ReleasePressedObject();
             return;
         }
-
-        bool isTouch = InputCompat.IsTouchPointer;
-        bool down = InputCompat.GetMouseButtonDown(0);
-        bool up = InputCompat.GetMouseButtonUp(0);
-        bool held = InputCompat.GetMouseButton(0);
 
         // Con el dedo no existe "hover": sin contacto no hay objeto bajo el puntero.
         if (isTouch && !down && !held && !up)
         {
             ClearHover();
-            pressedObject = null;
+            ReleasePressedObject();
             return;
         }
 
@@ -69,8 +91,7 @@ public sealed class SceneInputCompat : MonoBehaviour
         {
             if (pressedObject != null)
             {
-                pressedObject.SendMessage("OnMouseUp", SendMessageOptions.DontRequireReceiver);
-                pressedObject = null;
+                ReleasePressedObject();
             }
 
             // Al levantar el dedo el puntero desaparece: se cierra el hover (OnMouseExit).
@@ -84,6 +105,8 @@ public sealed class SceneInputCompat : MonoBehaviour
         if (cachedCamera != null && cachedCamera.isActiveAndEnabled)
             return cachedCamera;
 
+        // Handle scene changes through sceneLoaded instead of searching for
+        // Camera.main on every frame.
         cachedCamera = Camera.main;
         return cachedCamera;
     }
@@ -137,6 +160,16 @@ public sealed class SceneInputCompat : MonoBehaviour
             hoveredObject.SendMessage("OnMouseEnter", SendMessageOptions.DontRequireReceiver);
     }
 
+    private void ReleasePressedObject()
+    {
+        if (pressedObject == null)
+            return;
+
+        GameObject target = pressedObject;
+        pressedObject = null;
+        target.SendMessage("OnMouseUp", SendMessageOptions.DontRequireReceiver);
+    }
+
     private void ClearHover()
     {
         if (hoveredObject == null)
@@ -144,5 +177,23 @@ public sealed class SceneInputCompat : MonoBehaviour
 
         hoveredObject.SendMessage("OnMouseExit", SendMessageOptions.DontRequireReceiver);
         hoveredObject = null;
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (hasFocus)
+            return;
+
+        ReleasePressedObject();
+        ClearHover();
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (!paused)
+            return;
+
+        ReleasePressedObject();
+        ClearHover();
     }
 }

@@ -29,14 +29,11 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
 
         set
         {
-            if (!isUnLock)
-                return;
-
-            isChoosed = value;
+            isChoosed = isUnLock && value;
 
             if (cardImage != null)
             {
-                cardImage.color = value
+                cardImage.color = isChoosed
                     ? new Color(0.3f, 0.3f, 0.3f)
                     : Color.white;
             }
@@ -57,12 +54,16 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
             if (value)
             {
                 cardImage.sprite = OwnerSprite;
+                cardImage.color = isChoosed
+                    ? new Color(0.3f, 0.3f, 0.3f)
+                    : Color.white;
 
                 if (needText != null)
                 {
                     needText.text = NeedNum.ToString();
 
                     if (LV.Instance != null &&
+                        LV.Instance.LvSpStates != null &&
                         LV.Instance.LvSpStates.Contains(LVSpState.FreeDay))
                     {
                         needText.text = "0";
@@ -71,6 +72,9 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
             }
             else
             {
+                isChoosed = false;
+                cardImage.color = Color.white;
+
                 if (SeedBank.Instance != null)
                     cardImage.sprite = SeedBank.Instance.NoCardSprite;
 

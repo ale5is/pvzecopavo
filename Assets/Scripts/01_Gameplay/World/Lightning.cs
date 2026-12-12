@@ -14,35 +14,62 @@ public class Lightning : MonoBehaviour
 
 	public void LightGrid(Grid grid, PlantBase plant)
 	{
-		base.transform.position = grid.Position;
-		MainSpotLight.transform.position = grid.Position + new Vector2(0f, 11f);
-		MainLightning.Play();
-		SubLightning.Play();
-		AllLight.gameObject.SetActive(value: false);
-		switch (Random.Range(0, 3))
+		if (grid == null || MapManager.Instance == null ||
+			MainSpotLight == null || MainLightning == null ||
+			SubLightning == null || AllLight == null)
 		{
-		case 0:
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Thunder, base.transform.position, isAll: true);
-			break;
-		case 1:
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Thunder1, base.transform.position, isAll: true);
-			break;
-		case 2:
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Thunder2, base.transform.position, isAll: true);
-			break;
+			Debug.LogWarning("[Lightning] Cannot strike without a grid, map manager and light components.");
+			return;
 		}
+
 		MapBase currMap = MapManager.Instance.GetCurrMap(grid.Position);
-		SubLightning.transform.position = new Vector3(grid.Position.x, currMap.transform.position.y + currMap.MapHalfLengthWidth.y);
+		if (currMap == null)
+			return;
+
+		transform.position = grid.Position;
+		MainSpotLight.transform.position = grid.Position + new Vector2(0f, 11f);
+		if (!PerformanceMode.IsMaximumPerformance)
+		{
+			MainLightning.Play();
+			SubLightning.Play();
+		}
+		AllLight.SetActive(false);
+
+		if (AudioManager.Instance != null &&
+			GameManager.Instance != null &&
+			GameManager.Instance.AudioConf != null)
+		{
+			AudioClip[] clips =
+			{
+				GameManager.Instance.AudioConf.Thunder,
+				GameManager.Instance.AudioConf.Thunder1,
+				GameManager.Instance.AudioConf.Thunder2
+			};
+			AudioClip clip = clips[Random.Range(0, clips.Length)];
+			if (clip != null)
+				AudioManager.Instance.PlayEFAudio(clip, transform.position, isAll: true);
+		}
+
+		SubLightning.transform.position = new Vector3(
+			grid.Position.x,
+			currMap.transform.position.y + currMap.MapHalfLengthWidth.y
+		);
 		StartCoroutine(waitLight(grid, plant));
 	}
 
 	private IEnumerator waitLight(Grid grid, PlantBase plant)
 	{
 		yield return new WaitForSeconds(0.3f);
-		AllLight.gameObject.SetActive(value: true);
+		if (AllLight != null && !PerformanceMode.IsMaximumPerformance)
+			AllLight.SetActive(true);
 		yield return new WaitForSeconds(0.3f);
+		if (grid == null)
+			yield break;
+
 		bool flag = false;
-		if (GameManager.Instance.isClient && grid.CurrPlantBase != null)
+		if (GameManager.Instance != null &&
+			GameManager.Instance.isClient &&
+			grid.CurrPlantBase != null)
 		{
 			if (grid.CurrPlantBase is Clematis || grid.CurrPlantBase is Umbrellaleaf)
 			{
@@ -55,34 +82,36 @@ public class Lightning : MonoBehaviour
 		}
 		if (!plant && !flag)
 		{
-			List<Grid> aroundGrid = MapManager.Instance.GetAroundGrid(grid, 1);
-			for (int i = 0; i < aroundGrid.Count; i++)
+			List<Grid> aroundGrid = MapManager.Instance != null
+				? MapManager.Instance.GetAroundGrid(grid, 1)
+				: null;
+			for (int i = 0; aroundGrid != null && i < aroundGrid.Count; i++)
 			{
-				if (aroundGrid[i].CurrPlantBase != null)
-				{
+				if (aroundGrid[i] != null && aroundGrid[i].CurrPlantBase != null)
 					aroundGrid[i].CurrPlantBase.Hurt(300f, Vector2.zero, null);
-				}
 			}
-			List<ZombieBase> zombies = ZombieManager.Instance.GetZombies(grid.Position, 2.6f, getHyp: true, needCapsule: false);
-			for (int j = 0; j < zombies.Count; j++)
+			List<ZombieBase> zombies = ZombieManager.Instance != null
+				? ZombieManager.Instance.GetZombies(grid.Position, 2.6f, getHyp: true, needCapsule: false)
+				: null;
+			for (int j = 0; zombies != null && j < zombies.Count; j++)
+				if (zombies[j] != null) zombies[j].BoomHurt(600);
+
+			List<ZombieBase> zombies2 = ZombieManager.Instance != null
+				? ZombieManager.Instance.GetZombies(grid.Position, 2.6f, getHyp: false, needCapsule: false)
+				: null;
+			for (int k = 0; zombies2 != null && k < zombies2.Count; k++)
+				if (zombies2[k] != null) zombies2[k].BoomHurt(600);
+			if (((zombies != null && zombies.Count > 0) ||
+				(zombies2 != null && zombies2.Count > 0)) &&
+				AudioManager.Instance != null &&
+				GameManager.Instance != null &&
+				GameManager.Instance.AudioConf != null)
 			{
-				zombies[j].BoomHurt(600);
-			}
-			List<ZombieBase> zombies2 = ZombieManager.Instance.GetZombies(grid.Position, 2.6f, getHyp: false, needCapsule: false);
-			for (int k = 0; k < zombies2.Count; k++)
-			{
-				zombies2[k].BoomHurt(600);
-			}
-			if (zombies.Count > 0 || zombies2.Count > 0)
-			{
-				if (Random.Range(0, 2) == 0)
-				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.bilibili1, base.transform.position);
-				}
-				else
-				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.bilibili2, base.transform.position);
-				}
+				AudioClip clip = Random.Range(0, 2) == 0
+					? GameManager.Instance.AudioConf.bilibili1
+					: GameManager.Instance.AudioConf.bilibili2;
+				if (clip != null)
+					AudioManager.Instance.PlayEFAudio(clip, transform.position);
 			}
 		}
 		else if (plant != null)
@@ -97,6 +126,8 @@ public class Lightning : MonoBehaviour
 			}
 		}
 		yield return new WaitForSeconds(0.1f);
-		base.transform.gameObject.SetActive(value: false);
+		if (AllLight != null)
+			AllLight.SetActive(false);
+		gameObject.SetActive(false);
 	}
 }

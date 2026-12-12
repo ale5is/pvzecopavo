@@ -58,7 +58,8 @@ public class LevelSelector : MonoBehaviour
 
     public void StartAdvcGame()
     {
-        if (gameManager != null &&
+        if (CurrAdvcId > 0 &&
+            gameManager != null &&
             !gameManager.isClient &&
             LVManager.Instance != null)
         {
@@ -68,7 +69,10 @@ public class LevelSelector : MonoBehaviour
 
     public void StartCurrGame()
     {
-        if (gameManager != null &&
+        if (CurrLvId > 0 &&
+            SelectedLvSave != null &&
+            SelectedLvSave.LvId == CurrLvId &&
+            gameManager != null &&
             !gameManager.isClient &&
             LVManager.Instance != null)
         {
@@ -413,11 +417,19 @@ public class LevelSelector : MonoBehaviour
             if (mapBase == null)
                 continue;
 
-            MapInfoIcon icon =
-                Instantiate(IconPrefab).GetComponent<MapInfoIcon>();
+            GameObject iconObject = Instantiate(IconPrefab);
+            MapInfoIcon icon = iconObject != null
+                ? iconObject.GetComponent<MapInfoIcon>()
+                : null;
 
             if (icon == null)
+            {
+                if (iconObject != null)
+                    Destroy(iconObject);
+
+                Debug.LogWarning("[LevelSelector] Map info icon prefab is missing MapInfoIcon.");
                 continue;
+            }
 
             icon.CreateInit(
                 mapBase.GotoSprite,
@@ -493,8 +505,11 @@ public class LevelSelector : MonoBehaviour
 
         for (int i = 0; i < LV.Instance.LoadWeathers.Count; i++)
         {
-            if (LV.Instance.LoadWeathers[i].type == weatherType)
+            if (LV.Instance.LoadWeathers[i] != null &&
+                LV.Instance.LoadWeathers[i].type == weatherType)
+            {
                 return true;
+            }
         }
 
         return false;

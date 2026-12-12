@@ -22,7 +22,13 @@ public class Crater : MonoBehaviour
 	public void CreateInit(bool isWater, Grid grid)
 	{
 		currGrid = grid;
-		renderer1 = base.transform.GetComponent<SpriteRenderer>();
+		renderer1 = GetComponent<SpriteRenderer>();
+		if (currGrid == null || renderer1 == null)
+		{
+			Debug.LogWarning("[Crater] Cannot initialize crater without grid and SpriteRenderer.");
+			Object.Destroy(base.gameObject);
+			return;
+		}
 		if (isWater)
 		{
 			renderer1.sprite = WaterCrater1;
@@ -40,7 +46,13 @@ public class Crater : MonoBehaviour
 
 	private IEnumerator Fade()
 	{
+		if (renderer1 == null || currGrid == null)
+			yield break;
+
 		yield return new WaitForSeconds(90f);
+		if (renderer1 == null || currGrid == null)
+			yield break;
+
 		if (renderer1.sprite == Crater1)
 		{
 			renderer1.sprite = Crater2;
@@ -54,7 +66,8 @@ public class Crater : MonoBehaviour
 			renderer1.sprite = HardCrater2;
 		}
 		yield return new WaitForSeconds(90f);
-		currGrid.HaveCrater = false;
+		if (currGrid != null)
+			currGrid.HaveCrater = false;
 	}
 
 	public void DestoryThis()

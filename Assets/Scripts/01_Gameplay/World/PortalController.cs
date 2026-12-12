@@ -9,67 +9,182 @@ public class PortalController : MonoBehaviour
 
 	private List<Portal> portals = new List<Portal>();
 
+	public bool HasPortals => portals != null && portals.Count > 0;
+
+	private GameObject GetPortalPrefab(int type)
+	{
+		if (GameManager.Instance == null || GameManager.Instance.GameConf == null)
+			return null;
+
+		return type switch
+		{
+			1 => GameManager.Instance.GameConf.CirclePortal,
+			2 => GameManager.Instance.GameConf.RhombusPortal,
+			_ => GameManager.Instance.GameConf.SquarePortal
+		};
+	}
+
+	private List<Grid> GetAvailablePortalGrids()
+	{
+		List<Grid> candidates = new List<Grid>();
+		if (MapManager.Instance == null || MapManager.Instance.mapList == null)
+			return candidates;
+
+		for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
+		{
+			MapBase map = MapManager.Instance.mapList[i];
+			if (map == null || map.GridList == null)
+				continue;
+
+			for (int j = 0; j < map.GridList.Count; j++)
+			{
+				Grid grid = map.GridList[j];
+				if (grid != null && grid.Point.x >= 3 && !grid.isWaterGrid)
+					candidates.Add(grid);
+			}
+		}
+
+		return candidates;
+	}
+
 	public void InitThis(int portalNum, int type)
 	{
-		if (portalNum < 2)
+		if (type < 0 || type > 2)
 		{
-			portalNum = 2;
+			Debug.LogWarning("[PortalController] Ignored an invalid portal type.");
+			return;
 		}
-		else if (portalNum > 5)
+
+		GameObject prefab = GetPortalPrefab(type);
+		if (prefab == null || MapManager.Instance == null)
 		{
-			portalNum = 5;
+			Debug.LogError("[PortalController] Cannot initialize portals without a valid prefab and map manager.");
+			return;
 		}
-		for (int i = 0; i < portalNum; i++)
+
+		portalNum = Mathf.Clamp(portalNum, 2, 5);
+		List<Grid> candidates = GetAvailablePortalGrids();
+		int createCount = Mathf.Min(portalNum, candidates.Count);
+		if (createCount < portalNum)
 		{
-			Portal portal = null;
-			portal = type switch
+			Debug.LogWarning(
+				"[PortalController] Requested " + portalNum +
+				" portals, but only " + createCount +
+				" unique non-water grids are available."
+			);
+		}
+
+		for (int i = 0; i < createCount; i++)
+		{
+			int gridIndex = Random.Range(0, candidates.Count);
+			Grid grid = candidates[gridIndex];
+			candidates.RemoveAt(gridIndex);
+
+			GameObject portalObject = Object.Instantiate(prefab);
+			Portal portal = portalObject != null
+				? portalObject.GetComponent<Portal>()
+				: null;
+			if (portal == null)
 			{
-				1 => Object.Instantiate(GameManager.Instance.GameConf.CirclePortal).GetComponent<Portal>(), 
-				2 => Object.Instantiate(GameManager.Instance.GameConf.RhombusPortal).GetComponent<Portal>(), 
-				_ => Object.Instantiate(GameManager.Instance.GameConf.SquarePortal).GetComponent<Portal>(), 
-			};
-			Grid randomNoWaterGrid = MapManager.Instance.GetRandomNoWaterGrid(3);
-			for (int j = 0; j < portals.Count; j++)
-			{
-				while (randomNoWaterGrid == portals[j].CurrGrid)
-				{
-					randomNoWaterGrid = MapManager.Instance.GetRandomNoWaterGrid(3);
-				}
+				if (portalObject != null)
+					Object.Destroy(portalObject);
+				Debug.LogError("[PortalController] Portal prefab is missing the Portal component.");
+				continue;
 			}
-			portal.InitThis(randomNoWaterGrid, this);
+
+			portal.InitThis(grid, this);
 			portal.transform.SetParent(base.transform);
 			portals.Add(portal);
 		}
-		if (GameManager.Instance.isServer)
+
+		if (portals.Count == 0)
+			return;
+
+		if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 		{
-			List<Vector2> list = new List<Vector2>();
-			for (int k = 0; k < portals.Count; k++)
+			List<Vector2> positions = new List<Vector2>();
+			for (int i = 0; i < portals.Count; i++)
 			{
-				list.Add(portals[k].CurrGrid.Position);
+				if (portals[i] != null && portals[i].CurrGrid != null)
+					positions.Add(portals[i].CurrGrid.Position);
 			}
+
 			OnlineId = OnlineNetworkServer.Instance.ItemId;
-			PortalSpawn portalSpawn = new PortalSpawn();
-			portalSpawn.OnlineId = OnlineId;
-			portalSpawn.Pos = list;
-			portalSpawn.type = type;
-			OnlineNetworkServer.Instance.SpawnPortal(portalSpawn);
+			PortalSpawn spawn = new PortalSpawn
+			{
+				OnlineId = OnlineId,
+				Pos = positions,
+				type = type
+			};
+			OnlineNetworkServer.Instance.SpawnPortal(spawn);
 		}
+
 		StartCoroutine(ResetDoor());
 	}
 
 	public void ClientInit(PortalSpawn spawn)
 	{
+		if (spawn == null ||
+			spawn.OnlineId <= 0 ||
+			spawn.Pos == null ||
+			spawn.Pos.Count < 2 ||
+			spawn.Pos.Count > 5 ||
+			spawn.type < 0 ||
+			spawn.type > 2 ||
+			GameManager.Instance == null ||
+			MapManager.Instance == null)
+		{
+			Debug.LogWarning("[PortalController] Ignored an invalid portal spawn packet.");
+			return;
+		}
+
+		GameObject prefab = GetPortalPrefab(spawn.type);
+		if (prefab == null)
+			return;
+
 		OnlineId = spawn.OnlineId;
+		HashSet<Grid> occupiedGrids = new HashSet<Grid>();
 		for (int i = 0; i < spawn.Pos.Count; i++)
 		{
-			Portal portal = null;
-			portal = ((spawn.type != 1) ? ((spawn.type != 2) ? Object.Instantiate(GameManager.Instance.GameConf.SquarePortal).GetComponent<Portal>() : Object.Instantiate(GameManager.Instance.GameConf.RhombusPortal).GetComponent<Portal>()) : Object.Instantiate(GameManager.Instance.GameConf.CirclePortal).GetComponent<Portal>());
-			Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(spawn.Pos[i]);
-			portal.InitThis(gridByWorldPos, this);
+			Vector2 position = spawn.Pos[i];
+			if (float.IsNaN(position.x) || float.IsInfinity(position.x) ||
+				float.IsNaN(position.y) || float.IsInfinity(position.y))
+			{
+				continue;
+			}
+
+			Grid grid = MapManager.Instance.GetGridByWorldPos(position);
+			if (grid == null || grid.isWaterGrid || !occupiedGrids.Add(grid))
+				continue;
+
+			GameObject portalObject = Object.Instantiate(prefab);
+			Portal portal = portalObject != null
+				? portalObject.GetComponent<Portal>()
+				: null;
+			if (portal == null)
+			{
+				if (portalObject != null)
+					Object.Destroy(portalObject);
+				Debug.LogError("[PortalController] Client portal prefab is missing the Portal component.");
+				continue;
+			}
+
+			portal.InitThis(grid, this);
 			portal.transform.SetParent(base.transform);
 			portals.Add(portal);
 		}
+
+		if (portals.Count < 2)
+		{
+			for (int i = 0; i < portals.Count; i++)
+			{
+				if (portals[i] != null)
+					Object.Destroy(portals[i].gameObject);
+			}
+			portals.Clear();
+		}
 	}
+
 
 	private IEnumerator ResetDoor()
 	{
@@ -82,28 +197,52 @@ public class PortalController : MonoBehaviour
 
 	private void ResetAllPortal()
 	{
-		Grid randomNoWaterGrid = MapManager.Instance.GetRandomNoWaterGrid(3);
+		if (portals == null || portals.Count == 0 ||
+			GameManager.Instance == null || MapManager.Instance == null)
+		{
+			return;
+		}
+
+		List<Grid> candidates = GetAvailablePortalGrids();
+		HashSet<Grid> occupied = new HashSet<Grid>();
 		for (int i = 0; i < portals.Count; i++)
 		{
-			if (Random.Range(0, 2) > 0)
+			if (portals[i] != null && portals[i].CurrGrid != null)
+				occupied.Add(portals[i].CurrGrid);
+		}
+
+		for (int i = 0; i < portals.Count; i++)
+		{
+			Portal portal = portals[i];
+			if (portal == null || Random.Range(0, 2) > 0)
+				continue;
+
+			occupied.Remove(portal.CurrGrid);
+			List<Grid> available = new List<Grid>();
+			for (int j = 0; j < candidates.Count; j++)
 			{
+				if (candidates[j] != null && !occupied.Contains(candidates[j]))
+					available.Add(candidates[j]);
+			}
+
+			if (available.Count == 0)
+			{
+				if (portal.CurrGrid != null)
+					occupied.Add(portal.CurrGrid);
 				continue;
 			}
-			for (int j = 0; j < portals.Count; j++)
-			{
-				while (randomNoWaterGrid == portals[j].CurrGrid)
-				{
-					randomNoWaterGrid = MapManager.Instance.GetRandomNoWaterGrid(3);
-				}
-			}
-			portals[i].ResetThis(randomNoWaterGrid);
-			if (GameManager.Instance.isServer)
+
+			Grid nextGrid = available[Random.Range(0, available.Count)];
+			portal.ResetThis(nextGrid);
+			occupied.Add(nextGrid);
+
+			if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
 				synItem.OnlineId = OnlineId;
 				synItem.Type = SynItemType.Portal;
 				synItem.SynCode[0] = i;
-				synItem.Twofloat = randomNoWaterGrid.Position;
+				synItem.Twofloat = nextGrid.Position;
 				OnlineNetworkServer.Instance.SendSynBag(synItem);
 			}
 		}
@@ -111,15 +250,56 @@ public class PortalController : MonoBehaviour
 
 	public void ClientReset(SynItem syn)
 	{
-		portals[syn.SynCode[0]].ResetThis(MapManager.Instance.GetGridByWorldPos(syn.Twofloat));
+		if (syn == null ||
+			syn.OnlineId != OnlineId ||
+			syn.SynCode == null ||
+			syn.SynCode.Length == 0 ||
+			portals == null ||
+			syn.SynCode[0] < 0 ||
+			syn.SynCode[0] >= portals.Count ||
+			portals[syn.SynCode[0]] == null ||
+			MapManager.Instance == null ||
+			float.IsNaN(syn.Twofloat.x) ||
+			float.IsInfinity(syn.Twofloat.x) ||
+			float.IsNaN(syn.Twofloat.y) ||
+			float.IsInfinity(syn.Twofloat.y))
+		{
+			return;
+		}
+
+		Grid grid = MapManager.Instance.GetGridByWorldPos(syn.Twofloat);
+		if (grid == null || grid.isWaterGrid)
+			return;
+
+		for (int i = 0; i < portals.Count; i++)
+		{
+			if (i != syn.SynCode[0] &&
+				portals[i] != null &&
+				portals[i].CurrGrid == grid)
+			{
+				return;
+			}
+		}
+
+		portals[syn.SynCode[0]].ResetThis(grid);
 	}
 
 	public Portal GetNextPortal(Portal portal)
 	{
-		if (portals.IndexOf(portal) + 1 >= portals.Count)
+		if (portals == null || portals.Count < 2 || portal == null)
+			return null;
+
+		int index = portals.IndexOf(portal);
+		if (index < 0)
+			return null;
+
+		for (int offset = 1; offset < portals.Count; offset++)
 		{
-			return portals[0];
+			Portal next = portals[(index + offset) % portals.Count];
+			if (next != null && next.CurrGrid != null)
+				return next;
 		}
-		return portals[portals.IndexOf(portal) + 1];
+
+		return null;
 	}
 }

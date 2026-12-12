@@ -174,16 +174,24 @@ public class SlimeZombie : ZombieBase
 	{
 		if (Scale > 0.8f)
 		{
-			GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SlimeParticle);
-			obj.transform.SetParent(base.transform.parent);
-			obj.transform.position = base.transform.position;
+			GameObject particlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.SlimeParticle : null;
+			GameObject obj = GetPooledEffectObject(particlePrefab, "slime split particle");
+			if (obj != null)
+			{
+				obj.transform.SetParent(base.transform.parent);
+				obj.transform.position = base.transform.position;
+			}
 			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.slimeBlast, base.transform.position);
 		}
 		else
 		{
-			GameObject obj2 = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SlimeSmallParticle);
-			obj2.transform.SetParent(base.transform.parent);
-			obj2.transform.position = base.transform.position;
+			GameObject smallParticlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.SlimeSmallParticle : null;
+			GameObject obj2 = GetPooledEffectObject(smallParticlePrefab, "small slime split particle");
+			if (obj2 != null)
+			{
+				obj2.transform.SetParent(base.transform.parent);
+				obj2.transform.position = base.transform.position;
+			}
 			if (Random.Range(1, 3) == 1)
 			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.slime1, base.transform.position);
@@ -227,7 +235,12 @@ public class SlimeZombie : ZombieBase
 			if (list.Count > j)
 			{
 				Vector2 vector = new Vector2(Random.Range(0.1f, 0.5f) * (float)num2, 0f);
-				ZombieManager.Instance.UpdateZombie(ZombieType.SlimeZombie, list[j].Position + vector).GetComponent<SlimeZombie>().SetChild(SplitLvl);
+				ZombieBase childBase = ZombieManager.Instance != null
+					? ZombieManager.Instance.UpdateZombie(ZombieType.SlimeZombie, list[j].Position + vector)
+					: null;
+				SlimeZombie child = childBase as SlimeZombie;
+				if (child != null)
+					child.SetChild(SplitLvl);
 			}
 		}
 	}

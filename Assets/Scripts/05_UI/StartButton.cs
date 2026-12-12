@@ -10,18 +10,20 @@ public class StartButton : MonoBehaviour, IPointerEnterHandler, IEventSystemHand
 
     private void Awake()
     {
-        LightImage = base.transform.Find("Light").GetComponent<Image>();
-        LightImage.transform.localScale = Vector3.zero;
+        Transform light = base.transform.Find("Light");
+        LightImage = light != null ? light.GetComponent<Image>() : null;
 
-        Debug.Log(
-            "[StartButton] Awake | " +
-            "GameObject=" + gameObject.name
-        );
+        if (LightImage != null)
+            LightImage.transform.localScale = Vector3.zero;
+
+        if (LightImage == null)
+            Debug.LogWarning("[StartButton] Optional Light image is missing.");
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        LightImage.transform.localScale = Vector3.one;
+        if (LightImage != null)
+            LightImage.transform.localScale = Vector3.one;
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -29,228 +31,86 @@ public class StartButton : MonoBehaviour, IPointerEnterHandler, IEventSystemHand
         LightImage.transform.localScale = Vector3.zero;
     }
 
-    public void OnPointerClick(PointerEventData eventData)
+        public void OnPointerClick(PointerEventData eventData)
     {
-        Debug.Log(
-            "[StartButton] ======================================="
-        );
-
-        Debug.Log(
-            "[StartButton] CLICK RECIBIDO"
-        );
-
-        Debug.Log(
-            "[StartButton] GameManager.Instance=" +
-            (GameManager.Instance != null)
-        );
-
-        if (GameManager.Instance != null)
-        {
-            Debug.Log(
-                "[StartButton] isClient=" +
-                GameManager.Instance.isClient +
-                " | isServer=" +
-                GameManager.Instance.isServer
-            );
-        }
-
         if (SeedBank.Instance == null)
         {
-            Debug.LogError(
-                "[StartButton] SeedBank.Instance == NULL"
-            );
+            Debug.LogError("[StartButton] SeedBank is unavailable.");
             return;
         }
 
-        Debug.Log(
-            "[StartButton] Guardando cartas seleccionadas..."
-        );
+        GameManager gameManager = GameManager.Instance;
+        if (gameManager == null)
+        {
+            Debug.LogError("[StartButton] GameManager is unavailable.");
+            return;
+        }
 
         SeedBank.Instance.SaveSelectedCard();
 
         if (AudioManager.Instance != null &&
-            GameManager.Instance != null &&
-            GameManager.Instance.AudioConf != null)
+            gameManager.AudioConf != null &&
+            gameManager.AudioConf.ButtonClick != null)
         {
             AudioManager.Instance.PlayEFAudio(
-                GameManager.Instance.AudioConf.ButtonClick,
-                base.transform.position,
+                gameManager.AudioConf.ButtonClick,
+                transform.position,
                 isAll: true
             );
         }
 
-        if (GameManager.Instance == null)
+        // Remote clients only submit their ready/deck state; the host starts the level.
+        if (gameManager.isClient)
         {
-            Debug.LogError(
-                "[StartButton] GameManager.Instance == NULL"
-            );
-            return;
-        }
-
-        // CLIENTE
-        if (GameManager.Instance.isClient)
-        {
-            Debug.Log(
-                "[StartButton] MODO CLIENTE"
-            );
-
             if (SpectatorList.Instance == null)
             {
-                Debug.LogError(
-                    "[StartButton] SpectatorList.Instance == NULL"
-                );
+                Debug.LogError("[StartButton] SpectatorList is unavailable.");
                 return;
             }
 
-            Debug.Log(
-                "[StartButton] LocalIsSpectator=" +
-                SpectatorList.Instance.LocalIsSpectator
-            );
+            if (SpectatorList.Instance.LocalIsSpectator)
+                return;
 
-            if (!SpectatorList.Instance.LocalIsSpectator)
+            if (SeedChooser.Instance == null ||
+                ZombieChooser.Instance == null)
             {
-                Debug.Log(
-                    "[StartButton] Cliente -> Prepare()"
-                );
-
-                if (SeedChooser.Instance == null)
-                {
-                    Debug.LogError(
-                        "[StartButton] SeedChooser.Instance == NULL"
-                    );
-                    return;
-                }
-
-                if (ZombieChooser.Instance == null)
-                {
-                    Debug.LogError(
-                        "[StartButton] ZombieChooser.Instance == NULL"
-                    );
-                    return;
-                }
-
-                SeedChooser.Instance.Prepare();
-                ZombieChooser.Instance.Prepare();
-
-                Debug.Log(
-                    "[StartButton] Cliente -> Prepare() TERMINADO"
-                );
+                Debug.LogError("[StartButton] Client card choosers are unavailable.");
+                return;
             }
 
-            Debug.Log(
-                "[StartButton] Cliente -> RETURN"
-            );
-
+            SeedChooser.Instance.Prepare();
+            ZombieChooser.Instance.Prepare();
             return;
         }
 
-        // SERVIDOR / HOST
-        if (GameManager.Instance.isServer)
+        if (gameManager.isServer)
         {
-            Debug.Log(
-                "[StartButton] MODO SERVIDOR / HOST"
-            );
-
             if (BattlePlayerList.Instance == null)
             {
-                Debug.LogError(
-                    "[StartButton] BattlePlayerList.Instance == NULL"
-                );
+                Debug.LogError("[StartButton] BattlePlayerList is unavailable.");
                 return;
             }
 
-            Debug.Log(
-                "[StartButton] Ejecutando CheckPrepare()..."
-            );
-
-            bool canStart =
-                BattlePlayerList.Instance.CheckPrepare();
-
-            Debug.Log(
-                "[StartButton] CheckPrepare() = " +
-                canStart
-            );
-
-            if (!canStart)
-            {
-                Debug.LogWarning(
-                    "[StartButton] INICIO BLOQUEADO POR CheckPrepare()"
-                );
-
-                Debug.Log(
-                    "[StartButton] ======================================="
-                );
-
+            if (!BattlePlayerList.Instance.CheckPrepare())
                 return;
-            }
-
-            Debug.Log(
-                "[StartButton] CheckPrepare() OK"
-            );
 
             if (OnlineNetworkServer.Instance == null)
             {
-                Debug.LogError(
-                    "[StartButton] OnlineNetworkServer.Instance == NULL"
-                );
+                Debug.LogError("[StartButton] OnlineNetworkServer is unavailable.");
                 return;
             }
 
-            Debug.Log(
-                "[StartButton] LLAMANDO OnlineNetworkServer.StartRunLv()..."
-            );
-
             OnlineNetworkServer.Instance.StartRunLv();
-
-            Debug.Log(
-                "[StartButton] OnlineNetworkServer.StartRunLv() TERMINADO"
-            );
-        }
-        else
-        {
-            Debug.LogWarning(
-                "[StartButton] NO ES CLIENTE NI SERVIDOR"
-            );
         }
 
-        Debug.Log(
-            "[StartButton] Ejecutando SeedChooser.StartRunLv()..."
-        );
-
-        if (SeedChooser.Instance == null)
+        if (SeedChooser.Instance == null ||
+            ZombieChooser.Instance == null)
         {
-            Debug.LogError(
-                "[StartButton] SeedChooser.Instance == NULL"
-            );
+            Debug.LogError("[StartButton] Local card choosers are unavailable.");
             return;
         }
 
         SeedChooser.Instance.StartRunLv();
-
-        Debug.Log(
-            "[StartButton] SeedChooser.StartRunLv() TERMINADO"
-        );
-
-        Debug.Log(
-            "[StartButton] Ejecutando ZombieChooser.StartRunLv()..."
-        );
-
-        if (ZombieChooser.Instance == null)
-        {
-            Debug.LogError(
-                "[StartButton] ZombieChooser.Instance == NULL"
-            );
-            return;
-        }
-
         ZombieChooser.Instance.StartRunLv();
-
-        Debug.Log(
-            "[StartButton] ZombieChooser.StartRunLv() TERMINADO"
-        );
-
-        Debug.Log(
-            "[StartButton] ======================================="
-        );
     }
 }

@@ -20,6 +20,8 @@ public class GameManager : MonoBehaviour
     public LvSeries CurrLvSeries;
     public StatsAndAcvSave StatsAcvSave;
 
+    private SettingSave currentSetting;
+
     public static char[] keyChars =
     {
         's', 'm', 'a', 'r', 't', 'f', 'a', 'l', 'c', 'o', 'n'
@@ -33,8 +35,207 @@ public class GameManager : MonoBehaviour
     public bool IsStartupReady { get; private set; }
     public float StartupProgress { get; private set; }
 
-    private const string PlayerSaveFileName = "Player.config";
+    public const string PlayerSaveFileName = "Player.config";
     private const string StatsSaveFileName = "SAAInfo.config";
+
+    private bool TryWriteSaveFile(string path, string contents, string context)
+    {
+        try
+        {
+            string directory = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+                Directory.CreateDirectory(directory);
+
+            string temporaryPath = path + ".tmp";
+            File.WriteAllText(temporaryPath, contents);
+
+            if (File.Exists(path))
+            {
+                string backupPath = path + ".bak";
+                try
+                {
+                    File.Replace(temporaryPath, path, backupPath);
+                }
+                catch (System.Exception)
+                {
+                    if (!File.Exists(temporaryPath))
+                        throw;
+
+                    File.Copy(path, backupPath, true);
+                    File.Delete(path);
+                    File.Move(temporaryPath, path);
+                }
+
+                try
+                {
+                    if (File.Exists(backupPath))
+                        File.Delete(backupPath);
+                }
+                catch (System.Exception cleanupException)
+                {
+                    Debug.LogWarning("[GameManager] Could not remove save backup '" + backupPath + "': " + cleanupException.Message);
+                }
+            }
+            else
+            {
+                File.Move(temporaryPath, path);
+            }
+
+            return true;
+        }
+        catch (System.Exception exception)
+        {
+            try
+            {
+                string backupPath = path + ".bak";
+                if (!File.Exists(path) && File.Exists(backupPath))
+                    File.Move(backupPath, path);
+
+                string temporaryPath = path + ".tmp";
+                if (File.Exists(temporaryPath))
+                    File.Delete(temporaryPath);
+            }
+            catch (System.Exception recoveryException)
+            {
+                Debug.LogError("[GameManager] Save recovery also failed for '" + path + "': " + recoveryException.Message);
+            }
+
+            Debug.LogError("[GameManager] " + context + " could not be saved to '" + path + "': " + exception.Message);
+            return false;
+        }
+    }
+
+    public bool SaveUserProfile(UserSave save, string profileDirectory)
+    {
+        if (save == null ||
+            string.IsNullOrWhiteSpace(save.playerName) ||
+            !IsValidProfileDirectory(profileDirectory))
+        {
+            return false;
+        }
+
+        string file = Path.Combine(profileDirectory, PlayerSaveFileName);
+        return TryWriteSaveFile(
+            file,
+            Encrypt(JsonUtility.ToJson(save)),
+            "User profile"
+        );
+    }
+
+    public bool TryReadUserProfile(string profileDirectory, out UserSave save)
+    {
+        save = null;
+        if (!IsValidProfileDirectory(profileDirectory))
+            return false;
+
+        string canonicalFile = Path.Combine(profileDirectory, PlayerSaveFileName);
+        string legacyFile = Path.Combine(profileDirectory, FixedInfo.PlayerInfoName);
+        string[] candidates =
+        {
+            canonicalFile,
+            canonicalFile + ".bak",
+            legacyFile,
+            legacyFile + ".bak"
+        };
+
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            string candidate = candidates[i];
+            if (!File.Exists(candidate))
+                continue;
+
+            try
+            {
+                if (!MyTool.TryParseJson<UserSave>(
+                    Decrypt(File.ReadAllText(candidate)),
+                    out var parsed) ||
+                    parsed == null)
+                {
+                    continue;
+                }
+
+                // An empty JSON object is syntactically valid but is not a
+                // usable profile. Skip it so a backup/legacy candidate can
+                // recover the real profile instead of loading blank defaults.
+                if (string.IsNullOrWhiteSpace(parsed.playerName))
+                {
+                    Debug.LogWarning(
+                        "[GameManager] Ignoring profile candidate without a player name: " +
+                        candidate
+                    );
+                    continue;
+                }
+
+                save = parsed;
+                if (i > 0)
+                {
+                    Debug.LogWarning(
+                        "[GameManager] Recovered profile '" +
+                        profileDirectory + "' from alternate save file: " +
+                        candidate
+                    );
+                }
+
+                // Migrate legacy profiles and backup recoveries to the canonical
+                // filename without deleting the original until the new write succeeds.
+                if (i >= 2 || i == 1)
+                {
+                    if (SaveUserProfile(parsed, profileDirectory))
+                    {
+                        Debug.Log(
+                            "[GameManager] Migrated profile to " +
+                            PlayerSaveFileName + ": " + profileDirectory
+                        );
+                    }
+                }
+
+                return true;
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning(
+                    "[GameManager] Could not read profile candidate '" +
+                    candidate + "': " + exception.Message
+                );
+            }
+        }
+
+        return false;
+    }
+
+    public bool IsManagedProfileDirectory(string profileDirectory)
+    {
+        return IsValidProfileDirectory(profileDirectory);
+    }
+
+    public bool IsCurrentProfileDirectory(string profileDirectory)
+    {
+        if (string.IsNullOrWhiteSpace(lastSavePath) ||
+            !IsValidProfileDirectory(profileDirectory))
+        {
+            return false;
+        }
+
+        try
+        {
+            string currentPath = Path.GetFullPath(lastSavePath)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string candidatePath = Path.GetFullPath(profileDirectory)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+            System.StringComparison comparison =
+                Path.DirectorySeparatorChar == '\\'
+                    ? System.StringComparison.OrdinalIgnoreCase
+                    : System.StringComparison.Ordinal;
+
+            return string.Equals(currentPath, candidatePath, comparison);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("[GameManager] Could not compare active profile path: " + exception.Message);
+            return false;
+        }
+    }
 
     public bool isServer =>
         isOnline &&
@@ -71,11 +272,30 @@ public class GameManager : MonoBehaviour
             DirectoryInfo directory =
                 Directory.GetParent(Application.dataPath);
 
-            return Path.Combine(
-                directory.FullName,
-                "saves"
-            );
+            string root = directory != null
+                ? directory.FullName
+                : Application.persistentDataPath;
+
+            return Path.Combine(root, "saves");
         }
+    }
+
+    private string GetCustomContentPath(string category)
+    {
+        string root;
+        if (IsMobilePlatform)
+        {
+            root = Application.persistentDataPath;
+        }
+        else
+        {
+            DirectoryInfo directory = Directory.GetParent(Application.dataPath);
+            root = directory != null
+                ? directory.FullName
+                : Application.persistentDataPath;
+        }
+
+        return Path.Combine(root, "custom", category);
     }
 
     public static string Encrypt(string data)
@@ -123,6 +343,11 @@ public class GameManager : MonoBehaviour
         AudioConf =
             Resources.Load<AudioConf>("AudioConf");
 
+        if (GameConf == null)
+            Debug.LogError("[GameManager] Resources/GameConf is missing. Gameplay prefab creation will be unavailable.");
+        if (AudioConf == null)
+            Debug.LogWarning("[GameManager] Resources/AudioConf is missing. Audio configuration will use component defaults.");
+
         IsStartupReady = false;
         StartupProgress = 0f;
     }
@@ -132,28 +357,94 @@ public class GameManager : MonoBehaviour
         StartCoroutine(InitializeStartup());
     }
 
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        if (!pauseStatus || string.IsNullOrEmpty(lastSavePath))
+            return;
+
+        SaveUserInfo();
+        SaveSAInfo();
+        SaveSetting();
+    }
+
+    private void OnApplicationQuit()
+    {
+        if (string.IsNullOrEmpty(lastSavePath))
+            return;
+
+        SaveUserInfo();
+        SaveSAInfo();
+        SaveSetting();
+    }
+
     private IEnumerator InitializeStartup()
     {
         StartupProgress = 0.05f;
 
-        LoadSetting();
+        try
+        {
+            LoadSetting();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Startup settings load failed: " +
+                exception.Message
+            );
+        }
 
         StartupProgress = 0.15f;
 
-        bool loaded = TryLoadLastSave();
+        bool loaded = false;
+        try
+        {
+            loaded = TryLoadLastSave();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Last profile load failed: " +
+                exception.Message
+            );
+        }
 
         StartupProgress = 0.45f;
 
         if (!loaded)
         {
-            loaded = TryLoadFirstAvailableSave();
+            try
+            {
+                loaded = TryLoadFirstAvailableSave();
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError(
+                    "[GameManager] Profile discovery failed: " +
+                    exception.Message
+                );
+            }
         }
 
         StartupProgress = 0.60f;
 
         if (!loaded)
         {
-            PrepareEmptySaveState();
+            try
+            {
+                PrepareEmptySaveState();
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError(
+                    "[GameManager] Empty profile initialization failed: " +
+                    exception.Message
+                );
+
+                LocalPlayerSave = null;
+                CurrLvSeries = null;
+                StatsAcvSave = new StatsAndAcvSave();
+                lastSavePath = "";
+            }
 
             StartupProgress = 1f;
             IsStartupReady = true;
@@ -171,13 +462,35 @@ public class GameManager : MonoBehaviour
 
         yield return null;
 
-        FirstLoadLvSeries();
+        try
+        {
+            FirstLoadLvSeries();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Initial level-series selection failed: " +
+                exception.Message
+            );
+        }
 
         StartupProgress = 0.75f;
 
         yield return null;
 
-        LoadStatsAndAchievements();
+        try
+        {
+            LoadStatsAndAchievements();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Statistics/achievement initialization failed: " +
+                exception.Message
+            );
+
+            StatsAcvSave = new StatsAndAcvSave();
+        }
 
         StartupProgress = 0.95f;
 
@@ -201,9 +514,20 @@ public class GameManager : MonoBehaviour
         StartupProgress = 1f;
     }
 
+    private bool TryLoadSaveFile(
+        string file,
+        string directory)
+    {
+        if (!TryReadUserProfile(directory, out var save))
+            return false;
+
+        LoadSaveInternal(save, directory, true);
+        return LocalPlayerSave != null;
+    }
+
     private bool TryLoadLastSave()
     {
-        if (string.IsNullOrEmpty(lastSavePath))
+        if (!IsValidProfileDirectory(lastSavePath))
             return false;
 
         string file =
@@ -212,33 +536,7 @@ public class GameManager : MonoBehaviour
                 PlayerSaveFileName
             );
 
-        if (!File.Exists(file))
-            return false;
-
-        try
-        {
-            string data =
-                File.ReadAllText(file);
-
-            if (!MyTool.TryParseJson<UserSave>(
-                Decrypt(data),
-                out var save))
-            {
-                return false;
-            }
-
-            LoadSaveInternal(
-                save,
-                lastSavePath,
-                true
-            );
-
-            return true;
-        }
-        catch
-        {
-            return false;
-        }
+        return TryLoadSaveFile(file, lastSavePath);
     }
 
     private bool TryLoadFirstAvailableSave()
@@ -247,12 +545,32 @@ public class GameManager : MonoBehaviour
 
         if (!Directory.Exists(SavePath))
         {
-            Directory.CreateDirectory(SavePath);
+            try
+            {
+                Directory.CreateDirectory(SavePath);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError("[GameManager] Could not create save directory '" + SavePath + "': " + exception.Message);
+                return false;
+            }
             return false;
         }
 
-        DirectoryInfo[] directories =
-            new DirectoryInfo(SavePath).GetDirectories();
+        DirectoryInfo[] directories;
+
+        try
+        {
+            directories =
+                new DirectoryInfo(SavePath).GetDirectories();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Could not enumerate save directories '" +
+                SavePath + "': " + exception.Message);
+            return false;
+        }
 
         for (int i = 0; i < directories.Length; i++)
         {
@@ -265,33 +583,8 @@ public class GameManager : MonoBehaviour
                     PlayerSaveFileName
                 );
 
-            if (!File.Exists(file))
-                continue;
-
-            try
-            {
-                string data =
-                    File.ReadAllText(file);
-
-                if (!MyTool.TryParseJson<UserSave>(
-                    Decrypt(data),
-                    out var save))
-                {
-                    continue;
-                }
-
-                LoadSaveInternal(
-                    save,
-                    directory.FullName,
-                    true
-                );
-
+            if (TryLoadSaveFile(file, directory.FullName))
                 return true;
-            }
-            catch
-            {
-                continue;
-            }
         }
 
         return false;
@@ -317,7 +610,10 @@ public class GameManager : MonoBehaviour
 
     private void LoadStatsAndAchievements()
     {
-        if (string.IsNullOrEmpty(lastSavePath))
+        // A profile switch must never inherit the previous player's statistics.
+        StatsAcvSave = new StatsAndAcvSave();
+
+        if (!IsValidProfileDirectory(lastSavePath))
         {
             StatsAcvSave =
                 new StatsAndAcvSave();
@@ -341,22 +637,67 @@ public class GameManager : MonoBehaviour
                 StatsSaveFileName
             );
 
-        if (File.Exists(file))
+        string legacyFile = Path.Combine(
+            lastSavePath,
+            FixedInfo.SAAInfo
+        );
+        string[] statsCandidates =
         {
+            file,
+            file + ".bak",
+            legacyFile,
+            legacyFile + ".bak"
+        };
+
+        for (int i = 0; i < statsCandidates.Length; i++)
+        {
+            string candidate = statsCandidates[i];
+            if (!File.Exists(candidate))
+                continue;
+
             try
             {
                 if (MyTool.TryParseJson<StatsAndAcvSave>(
-                    Decrypt(
-                        File.ReadAllText(file)
-                    ),
-                    out var stats))
+                    Decrypt(File.ReadAllText(candidate)),
+                    out var stats) &&
+                    stats != null)
                 {
+                    if ((stats.OtherStats == null || stats.OtherStats.Count == 0) &&
+                        (stats.OverAcvNum == null || stats.OverAcvNum.Count == 0))
+                    {
+                        Debug.LogWarning(
+                            "[GameManager] Ignoring empty statistics candidate: " +
+                            candidate
+                        );
+                        continue;
+                    }
+
                     StatsAcvSave = stats;
+
+                    if (i > 0)
+                    {
+                        Debug.LogWarning(
+                            "[GameManager] Recovered statistics from an alternate save file: " +
+                            candidate);
+                    }
+
+                    if (i >= 2 || i == 1)
+                    {
+                        TryWriteSaveFile(
+                            file,
+                            Encrypt(JsonUtility.ToJson(StatsAcvSave)),
+                            "Migrated statistics and achievements"
+                        );
+                    }
+
+                    break;
                 }
             }
-            catch
+            catch (System.Exception exception)
             {
-                StatsAcvSave = null;
+                Debug.LogWarning(
+                    "[GameManager] Could not load statistics candidate '" +
+                    candidate + "': " + exception.Message);
             }
         }
 
@@ -427,9 +768,19 @@ public class GameManager : MonoBehaviour
         UserSave save,
         string path)
     {
+        if (save == null ||
+            string.IsNullOrWhiteSpace(save.playerName) ||
+            !IsValidProfileDirectory(path))
+        {
+            Debug.LogWarning(
+                "[GameManager] Refusing to load an invalid profile or a profile outside the managed save directory."
+            );
+            return;
+        }
+
         LoadSaveInternal(
             save,
-            path,
+            Path.GetFullPath(path),
             false
         );
     }
@@ -444,6 +795,13 @@ public class GameManager : MonoBehaviour
 
         if (lastSavePath != path)
         {
+            // Flush the outgoing profile while its original save path is still active.
+            if (!startupLoad && LocalPlayerSave != null)
+            {
+                SaveUserInfo();
+                SaveSAInfo();
+            }
+
             lastSavePath = path;
 
             if (!startupLoad)
@@ -507,12 +865,19 @@ public class GameManager : MonoBehaviour
                 new List<bool>();
         }
 
-        if (LocalPlayerSave.MoreOptions.Count == 0)
+        while (LocalPlayerSave.MoreOptions.Count < 10)
         {
-            for (int i = 0; i < 10; i++)
-            {
-                LocalPlayerSave.MoreOptions.Add(false);
-            }
+            LocalPlayerSave.MoreOptions.Add(false);
+        }
+
+        if (LocalPlayerSave.LastSelectedCard == null)
+        {
+            LocalPlayerSave.LastSelectedCard = new List<CardType>();
+        }
+
+        if (LocalPlayerSave.SpItems == null)
+        {
+            LocalPlayerSave.SpItems = new List<SpItem>();
         }
 
         if (LocalPlayerSave.QuickChat == null)
@@ -569,8 +934,11 @@ public class GameManager : MonoBehaviour
 
     public void SaveUserInfo()
     {
-        if (LocalPlayerSave == null)
+        if (LocalPlayerSave == null ||
+            !IsValidProfileDirectory(lastSavePath))
+        {
             return;
+        }
 
         if (PlayerManager.Instance != null)
         {
@@ -583,64 +951,47 @@ public class GameManager : MonoBehaviour
 
         if (LocalPlayerSave.MoreOptions == null)
         {
-            LocalPlayerSave.MoreOptions =
-                new List<bool>();
+            LocalPlayerSave.MoreOptions = new List<bool>();
         }
 
-        LocalPlayerSave.MoreOptions.Clear();
+        // Preserve saved values for managers that are not loaded in the current
+        // scene (for example SeedBank/SkyManager while the user is in the menu).
+        // Clearing and writing false defaults here would silently erase options
+        // whenever a save occurs outside the gameplay scene.
+        while (LocalPlayerSave.MoreOptions.Count < 5)
+        {
+            LocalPlayerSave.MoreOptions.Add(false);
+        }
 
         if (GobalLight.Instance != null)
         {
-            LocalPlayerSave.MoreOptions.Add(
-                GobalLight.Instance.LightingNotDark
-            );
-        }
-        else
-        {
-            LocalPlayerSave.MoreOptions.Add(false);
+            LocalPlayerSave.MoreOptions[0] =
+                GobalLight.Instance.LightingNotDark;
         }
 
         if (SeedBank.Instance != null)
         {
-            LocalPlayerSave.MoreOptions.Add(
-                SeedBank.Instance.IsCdDown
-            );
+            LocalPlayerSave.MoreOptions[1] =
+                SeedBank.Instance.IsCdDown;
 
             LocalPlayerSave.LastSelectedCard =
-                new List<CardType>(
-                    SeedBank.Instance.LastSelectCard
-                );
-        }
-        else
-        {
-            LocalPlayerSave.MoreOptions.Add(false);
+                SeedBank.Instance.LastSelectCard != null
+                    ? new List<CardType>(SeedBank.Instance.LastSelectCard)
+                    : new List<CardType>();
         }
 
         if (PlayerManager.Instance != null)
         {
-            LocalPlayerSave.MoreOptions.Add(
-                PlayerManager.Instance.NormalSunUp
-            );
-
-            LocalPlayerSave.MoreOptions.Add(
-                PlayerManager.Instance.GetSunUp
-            );
-        }
-        else
-        {
-            LocalPlayerSave.MoreOptions.Add(false);
-            LocalPlayerSave.MoreOptions.Add(false);
+            LocalPlayerSave.MoreOptions[2] =
+                PlayerManager.Instance.NormalSunUp;
+            LocalPlayerSave.MoreOptions[3] =
+                PlayerManager.Instance.GetSunUp;
         }
 
         if (SkyManager.Instance != null)
         {
-            LocalPlayerSave.MoreOptions.Add(
-                SkyManager.Instance.SlowSunAutoCollect
-            );
-        }
-        else
-        {
-            LocalPlayerSave.MoreOptions.Add(false);
+            LocalPlayerSave.MoreOptions[4] =
+                SkyManager.Instance.SlowSunAutoCollect;
         }
 
         if (UIManager.Instance != null &&
@@ -675,31 +1026,23 @@ public class GameManager : MonoBehaviour
         if (string.IsNullOrEmpty(lastSavePath))
             return;
 
-        if (!Directory.Exists(lastSavePath))
-        {
-            Directory.CreateDirectory(lastSavePath);
-        }
-
         string file =
             Path.Combine(
                 lastSavePath,
                 PlayerSaveFileName
             );
 
-        File.WriteAllText(
+        TryWriteSaveFile(
             file,
-            Encrypt(
-                JsonUtility.ToJson(
-                    LocalPlayerSave
-                )
-            )
+            Encrypt(JsonUtility.ToJson(LocalPlayerSave)),
+            "Player save"
         );
     }
 
     public void SaveSAInfo()
     {
         if (StatsAcvSave == null ||
-            string.IsNullOrEmpty(lastSavePath))
+            !IsValidProfileDirectory(lastSavePath))
         {
             return;
         }
@@ -710,13 +1053,10 @@ public class GameManager : MonoBehaviour
                 StatsSaveFileName
             );
 
-        File.WriteAllText(
+        TryWriteSaveFile(
             file,
-            Encrypt(
-                JsonUtility.ToJson(
-                    StatsAcvSave
-                )
-            )
+            Encrypt(JsonUtility.ToJson(StatsAcvSave)),
+            "Statistics and achievements save"
         );
     }
 
@@ -725,6 +1065,9 @@ public class GameManager : MonoBehaviour
     {
         if (LocalPlayerSave == null)
             return;
+
+        if (LocalPlayerSave.UnlockedPlants == null)
+            LocalPlayerSave.UnlockedPlants = new List<PlantType>();
 
         if (plantType == PlantType.Nope ||
             plantType == PlantType.MoonTombStone ||
@@ -754,28 +1097,45 @@ public class GameManager : MonoBehaviour
 
     public LvSave GetLvSave(int LVid)
     {
-        if (CurrLvSeries == null ||
-            CurrLvSeries.LvSaves == null ||
-            CurrLvSeries.LvSaves.Count == 0)
-        {
+        if (CurrLvSeries == null)
             return null;
+
+        int series = LVid / 10000;
+        int currentSeries = 0;
+        bool hasCurrentSeries = false;
+
+        List<List<LvSave>> allSaveLists = new List<List<LvSave>>
+        {
+            CurrLvSeries.LvSaves,
+            CurrLvSeries.LvSavesMiniGame,
+            CurrLvSeries.LvSavesPuzzle
+        };
+
+        for (int i = 0; i < allSaveLists.Count && !hasCurrentSeries; i++)
+        {
+            List<LvSave> saves = allSaveLists[i];
+            if (saves == null) continue;
+
+            for (int j = 0; j < saves.Count; j++)
+            {
+                if (saves[j] == null) continue;
+                currentSeries = saves[j].LvId / 10000;
+                hasCurrentSeries = true;
+                break;
+            }
         }
 
-        int series =
-            LVid / 10000;
-
-        int currentSeries =
-            CurrLvSeries.LvSaves[0].LvId / 10000;
-
-        if (series != currentSeries)
-        {
+        if (!hasCurrentSeries || series != currentSeries)
             LoadLvInfo(series);
-        }
 
-        foreach (LvSave save in
-                 GetLvSaves(LV.Instance.CurrLvId))
+        List<LvSave> targetSaves = GetLvSaves(LVid);
+        if (targetSaves == null)
+            return null;
+
+        for (int i = 0; i < targetSaves.Count; i++)
         {
-            if (save.LvId == LVid)
+            LvSave save = targetSaves[i];
+            if (save != null && save.LvId == LVid)
                 return save;
         }
 
@@ -790,38 +1150,85 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        if (string.IsNullOrEmpty(lastSavePath))
+        if (!IsValidProfileDirectory(lastSavePath))
+        {
+            Debug.LogWarning(
+                "[GameManager] Refusing to load level progress outside the managed profile directory."
+            );
             return;
+        }
 
         string file =
             Path.Combine(
                 lastSavePath,
                 "Wsave" + SeriesId + ".config"
             );
+        string legacyFile =
+            Path.Combine(
+                lastSavePath,
+                "Wsave" + SeriesId + FixedInfo.FileExtension
+            );
 
         bool loaded = false;
+        bool migratedLegacy = false;
 
-        if (File.Exists(file))
+        string[] candidates =
         {
+            file,
+            file + ".bak",
+            legacyFile,
+            legacyFile + ".bak"
+        };
+
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            string candidate = candidates[i];
+            if (!File.Exists(candidate))
+                continue;
+
             try
             {
                 if (MyTool.TryParseJson<LvSeries>(
-                    Decrypt(
-                        File.ReadAllText(file)
-                    ),
-                    out var series))
+                    Decrypt(File.ReadAllText(candidate)),
+                    out var series) &&
+                    series != null)
                 {
+                    if ((series.LvSaves == null || series.LvSaves.Count == 0) &&
+                        (series.LvSavesMiniGame == null || series.LvSavesMiniGame.Count == 0) &&
+                        (series.LvSavesPuzzle == null || series.LvSavesPuzzle.Count == 0))
+                    {
+                        Debug.LogWarning(
+                            "[GameManager] Ignoring empty level-progress candidate: " +
+                            candidate
+                        );
+                        continue;
+                    }
+
                     CurrLvSeries = series;
                     loaded = true;
+                    migratedLegacy = i >= 2 || i == 1;
+
+                    if (i > 0)
+                    {
+                        Debug.LogWarning(
+                            "[GameManager] Recovered level progress from alternate save file: " +
+                            candidate
+                        );
+                    }
+
+                    break;
                 }
             }
-            catch
+            catch (System.Exception exception)
             {
-                loaded = false;
+                Debug.LogWarning(
+                    "[GameManager] Could not load level progress '" +
+                    candidate + "': " + exception.Message
+                );
             }
         }
 
-        if (!loaded)
+        if (!loaded || CurrLvSeries == null)
         {
             CurrLvSeries = new LvSeries();
         }
@@ -902,12 +1309,22 @@ public class GameManager : MonoBehaviour
                 CurrLvSeries.LvSavesPuzzle.Count - 1
             );
         }
+
+        if (migratedLegacy)
+        {
+            TryWriteSaveFile(
+                file,
+                Encrypt(JsonUtility.ToJson(CurrLvSeries)),
+                "Migrated level progress"
+            );
+        }
     }
 
     public void SaveLvInfo(bool saveCurrLv)
     {
         if (CurrLvSeries == null ||
-            LV.Instance == null)
+            LV.Instance == null ||
+            !IsValidProfileDirectory(lastSavePath))
         {
             return;
         }
@@ -927,31 +1344,29 @@ public class GameManager : MonoBehaviour
         {
             foreach (LvSave save in saves)
             {
-                if (save.LvId != LV.Instance.CurrLvId)
+                if (save == null || save.LvId != LV.Instance.CurrLvId)
                     continue;
+
+                int passTime = LVManager.Instance != null
+                    ? LVManager.Instance.PassTime
+                    : 0;
 
                 if (LV.Instance.IsEasy)
                 {
-                    if ((save.PassTime <= 10 ||
-                         LVManager.Instance.PassTime <
-                         save.PassTime) &&
-                        LVManager.Instance.PassTime > 10)
+                    if (passTime > 10 &&
+                        (save.PassTime <= 10 || passTime < save.PassTime))
                     {
-                        save.PassTime =
-                            LVManager.Instance.PassTime;
+                        save.PassTime = passTime;
                     }
 
                     save.PassNum++;
                 }
                 else
                 {
-                    if ((save.HardPTime <= 10 ||
-                         LVManager.Instance.PassTime <
-                         save.HardPTime) &&
-                        LVManager.Instance.PassTime > 10)
+                    if (passTime > 10 &&
+                        (save.HardPTime <= 10 || passTime < save.HardPTime))
                     {
-                        save.HardPTime =
-                            LVManager.Instance.PassTime;
+                        save.HardPTime = passTime;
                     }
 
                     save.HardPNum++;
@@ -961,8 +1376,12 @@ public class GameManager : MonoBehaviour
             }
         }
 
+        int firstValidIndex = saves.FindIndex(save => save != null);
+        if (firstValidIndex < 0)
+            return;
+
         int series =
-            saves[0].LvId / 10000;
+            saves[firstValidIndex].LvId / 10000;
 
         string file =
             Path.Combine(
@@ -970,13 +1389,10 @@ public class GameManager : MonoBehaviour
                 "Wsave" + series + ".config"
             );
 
-        File.WriteAllText(
+        TryWriteSaveFile(
             file,
-            Encrypt(
-                JsonUtility.ToJson(
-                    CurrLvSeries
-                )
-            )
+            Encrypt(JsonUtility.ToJson(CurrLvSeries)),
+            "Level progress save"
         );
     }
 
@@ -984,6 +1400,9 @@ public class GameManager : MonoBehaviour
     {
         int type =
             (lvid % 10000) / 1000;
+
+        if (CurrLvSeries == null)
+            return null;
 
         if (type == 1)
             return CurrLvSeries.LvSavesMiniGame;
@@ -994,6 +1413,44 @@ public class GameManager : MonoBehaviour
         return CurrLvSeries.LvSaves;
     }
 
+    private bool IsValidProfileDirectory(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) ||
+            string.IsNullOrWhiteSpace(SavePath))
+        {
+            return false;
+        }
+
+        try
+        {
+            string saveRoot = Path.GetFullPath(SavePath)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string profilePath = Path.GetFullPath(path)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string parentPath = Path.GetDirectoryName(profilePath);
+
+            System.StringComparison comparison =
+                Path.DirectorySeparatorChar == '\\'
+                    ? System.StringComparison.OrdinalIgnoreCase
+                    : System.StringComparison.Ordinal;
+
+            // A profile must be a direct child of the managed saves folder.
+            // Settings must never redirect profile reads/writes to arbitrary paths.
+            return !string.IsNullOrEmpty(parentPath) &&
+                string.Equals(
+                    parentPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                    saveRoot,
+                    comparison
+                ) &&
+                Directory.Exists(profilePath);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("[GameManager] Ignoring invalid last-save path: " + exception.Message);
+            return false;
+        }
+    }
+
     private void LoadSetting()
     {
         string file =
@@ -1002,128 +1459,502 @@ public class GameManager : MonoBehaviour
                 FixedInfo.SettingInfoName
             );
 
-        if (!File.Exists(file))
-            return;
-
-        try
+        string[] candidates =
         {
-            if (MyTool.TryParseJson<SettingSave>(
-                File.ReadAllText(file),
-                out var setting))
+            file,
+            file + ".bak"
+        };
+
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            string candidate = candidates[i];
+            if (!File.Exists(candidate))
+                continue;
+
+            try
             {
-                if (UIManager.Instance != null &&
-                    UIManager.Instance.SetPanel != null)
+                string json = File.ReadAllText(candidate);
+                if (!MyTool.TryParseJson<SettingSave>(
+                    json,
+                    out var setting) ||
+                    setting == null)
                 {
-                    UIManager.Instance.SetPanel.SaveInit(
-                        setting
+                    continue;
+                }
+
+                bool hasKnownSetting =
+                    json.IndexOf("\"lastLoadSavePath\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"bgmVolume\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"soundVolume\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isFullScreen\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isF1080P\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"FrameType\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isDisFrame\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isVsync\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isRainFog\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isCardSelector\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isMaxPerformance\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"normalQualityLevel\"", System.StringComparison.Ordinal) >= 0;
+
+                // Empty JSON objects are parseable but cannot represent saved
+                // settings. Keep trying the backup instead of accepting defaults.
+                if (!hasKnownSetting)
+                {
+                    Debug.LogWarning(
+                        "[GameManager] Ignoring empty settings candidate: " +
+                        candidate
+                    );
+                    continue;
+                }
+
+                // Distinguish a missing volume field from an intentional mute.
+                setting.bgmVolume =
+                    json.IndexOf("\"bgmVolume\"", System.StringComparison.Ordinal) < 0 ||
+                    float.IsNaN(setting.bgmVolume) ||
+                    float.IsInfinity(setting.bgmVolume)
+                        ? 1f
+                        : Mathf.Clamp01(setting.bgmVolume);
+                setting.soundVolume =
+                    json.IndexOf("\"soundVolume\"", System.StringComparison.Ordinal) < 0 ||
+                    float.IsNaN(setting.soundVolume) ||
+                    float.IsInfinity(setting.soundVolume)
+                        ? 1f
+                        : Mathf.Clamp01(setting.soundVolume);
+                setting.FrameType = Mathf.Clamp(setting.FrameType, 0, 5);
+
+                // Older settings files predate the optional performance preset.
+                // Preserve the platform's current quality as their normal profile.
+                if (json.IndexOf("\"isMaxPerformance\"", System.StringComparison.Ordinal) < 0)
+                    setting.isMaxPerformance = false;
+
+                if (json.IndexOf("\"normalQualityLevel\"", System.StringComparison.Ordinal) < 0)
+                    setting.normalQualityLevel = QualitySettings.GetQualityLevel();
+
+                int qualityLevelCount = QualitySettings.names != null
+                    ? QualitySettings.names.Length
+                    : 0;
+                if (qualityLevelCount > 0)
+                    setting.normalQualityLevel = Mathf.Clamp(
+                        setting.normalQualityLevel,
+                        0,
+                        qualityLevelCount - 1
+                    );
+
+                currentSetting = setting;
+
+                if (i > 0)
+                {
+                    Debug.LogWarning(
+                        "[GameManager] Recovered settings from backup: " +
+                        candidate
                     );
                 }
 
-                lastSavePath =
-                    setting.lastLoadSavePath;
+                if (UIManager.Instance != null &&
+                    UIManager.Instance.SetPanel != null)
+                {
+                    UIManager.Instance.SetPanel.SaveInit(setting);
+                }
 
-                Screen.fullScreen =
-                    setting.isFullScreen;
+                lastSavePath = IsValidProfileDirectory(setting.lastLoadSavePath)
+                    ? Path.GetFullPath(setting.lastLoadSavePath)
+                    : string.Empty;
+
+                if (!string.IsNullOrWhiteSpace(setting.lastLoadSavePath) &&
+                    string.IsNullOrEmpty(lastSavePath))
+                {
+                    Debug.LogWarning("[GameManager] The saved profile path is outside the managed saves directory or no longer exists. Startup will select a valid profile instead.");
+                }
+
+                Screen.fullScreen = setting.isFullScreen;
+                return;
             }
-        }
-        catch
-        {
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning(
+                    "[GameManager] Could not load settings candidate '" +
+                    candidate + "': " + exception.Message
+                );
+            }
         }
     }
 
     public void SaveSetting()
     {
-        if (!Directory.Exists(SavePath))
+        if (string.IsNullOrEmpty(SavePath))
+            return;
+
+        var setPanel = UIManager.Instance != null
+            ? UIManager.Instance.SetPanel
+            : null;
+
+        // Preserve values loaded from disk when a scene-local manager is not
+        // alive (for example, saving from the start menu after leaving gameplay).
+        SettingSave setting = currentSetting ?? new SettingSave();
+
+        if (AudioManager.Instance != null)
         {
-            Directory.CreateDirectory(SavePath);
+            setting.bgmVolume = AudioManager.Instance.BgmVolume;
+            setting.soundVolume = AudioManager.Instance.SoundVolume;
+        }
+        else if (currentSetting == null)
+        {
+            setting.bgmVolume = 1f;
+            setting.soundVolume = 1f;
         }
 
-        SettingSave setting =
-            new SettingSave
-            {
-                bgmVolume =
-                    AudioManager.Instance.BgmVolume,
+        setting.lastLoadSavePath = lastSavePath;
+        setting.isFullScreen = Screen.fullScreen;
 
-                soundVolume =
-                    AudioManager.Instance.SoundVolume,
+        if (setPanel != null)
+        {
+            setting.isF1080P = setPanel.is1080P;
+            setting.FrameType = setPanel.FrameType;
+            setting.isVsync = setPanel.isVsync;
+            setting.isDisFrame = setPanel.isDisFrame;
+            setting.isMaxPerformance = setPanel.IsMaxPerformance;
+            setting.normalQualityLevel = setPanel.NormalQualityLevel;
+        }
+        else if (currentSetting == null)
+        {
+            setting.FrameType = 0;
+            setting.isMaxPerformance = false;
+            setting.normalQualityLevel = QualitySettings.GetQualityLevel();
+        }
 
-                lastLoadSavePath =
-                    lastSavePath,
+        if (SkyManager.Instance != null)
+            setting.isRainFog = SkyManager.Instance.isRainFog;
 
-                isFullScreen =
-                    Screen.fullScreen,
+        if (SeedBank.Instance != null)
+            setting.isCardSelector = SeedBank.Instance.CardSelector;
 
-                isF1080P =
-                    UIManager.Instance.SetPanel.is1080P,
+        currentSetting = setting;
 
-                isRainFog =
-                    SkyManager.Instance.isRainFog,
-
-                isCardSelector =
-                    SeedBank.Instance.CardSelector,
-
-                FrameType =
-                    UIManager.Instance.SetPanel.FrameType,
-
-                isVsync =
-                    UIManager.Instance.SetPanel.isVsync,
-
-                isDisFrame =
-                    UIManager.Instance.SetPanel.isDisFrame
-            };
-
-        File.WriteAllText(
-            Path.Combine(
-                SavePath,
-                FixedInfo.SettingInfoName
-            ),
-            JsonUtility.ToJson(setting)
+        TryWriteSaveFile(
+            Path.Combine(SavePath, FixedInfo.SettingInfoName),
+            JsonUtility.ToJson(setting),
+            "Settings"
         );
     }
 
+    private bool IsManagedCustomContentFile(string file, string category)
+    {
+        if (string.IsNullOrWhiteSpace(file))
+            return false;
+
+        try
+        {
+            string root = Path.GetFullPath(GetCustomContentPath(category))
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string fullPath = Path.GetFullPath(file);
+            string parent = Path.GetDirectoryName(fullPath);
+
+            System.StringComparison comparison =
+                Path.DirectorySeparatorChar == '\\'
+                    ? System.StringComparison.OrdinalIgnoreCase
+                    : System.StringComparison.Ordinal;
+
+            return !string.IsNullOrEmpty(parent) &&
+                string.Equals(
+                    parent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                    root,
+                    comparison
+                ) &&
+                string.Equals(Path.GetExtension(fullPath), ".config", System.StringComparison.OrdinalIgnoreCase);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("[GameManager] Invalid custom-content save path: " + exception.Message);
+            return false;
+        }
+    }
+
+    public bool SaveCustomMapFile(CustomMapSave map)
+    {
+        if (map == null || !IsManagedCustomContentFile(map.SavePath, "maps"))
+            return false;
+
+        return TryWriteSaveFile(
+            map.SavePath,
+            Encrypt(JsonUtility.ToJson(map)),
+            "Custom map"
+        );
+    }
+
+    public bool SaveCustomLevelFile(CustomLevelSave level)
+    {
+        if (level == null || !IsManagedCustomContentFile(level.SavePath, "levels"))
+            return false;
+
+        return TryWriteSaveFile(
+            level.SavePath,
+            Encrypt(JsonUtility.ToJson(level)),
+            "Custom level"
+        );
+    }
+
+    private bool DeleteManagedCustomContentFile(
+        string file,
+        string category,
+        string context)
+    {
+        if (!IsManagedCustomContentFile(file, category))
+            return false;
+
+        string legacyFile = Path.ChangeExtension(
+            file,
+            FixedInfo.FileExtension
+        );
+        // Remove backups first and the canonical file last. If deletion fails,
+        // at least one primary copy remains available for recovery.
+        string[] candidates =
+        {
+            file + ".bak",
+            legacyFile + ".bak",
+            legacyFile,
+            file
+        };
+
+        try
+        {
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                if (File.Exists(candidates[i]))
+                    File.Delete(candidates[i]);
+            }
+
+            return true;
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Could not delete " + context +
+                " '" + file + "': " + exception.Message
+            );
+            return false;
+        }
+    }
+
+    public string GetCustomMapReference(CustomMapSave map)
+    {
+        if (map == null || string.IsNullOrWhiteSpace(map.SavePath))
+            return string.Empty;
+
+        string mapFileName = Path.GetFileName(map.SavePath);
+        if (string.IsNullOrEmpty(mapFileName))
+            return string.Empty;
+
+        List<CustomLevelSave> levels = LoadCustomLevelFileInternal(false);
+        if (levels == null)
+            return string.Empty;
+
+        for (int i = 0; i < levels.Count; i++)
+        {
+            CustomLevelSave level = levels[i];
+            if (level == null ||
+                level.mapTypes == null ||
+                level.customMapFiles == null)
+            {
+                continue;
+            }
+
+            for (int slot = 0; slot < level.mapTypes.Count; slot++)
+            {
+                if (level.mapTypes[slot] != MapType.CustomYard)
+                    continue;
+
+                string referencedFile =
+                    level.customMapFiles != null &&
+                    slot < level.customMapFiles.Count
+                        ? Path.GetFileName(level.customMapFiles[slot])
+                        : string.Empty;
+
+                // Legacy levels did not store the selected custom-map filename.
+                // Treat an unresolved custom-map slot conservatively: until the
+                // level is opened and saved with an explicit reference, any map
+                // could be the one it depends on, so do not allow deletion.
+                if (string.IsNullOrWhiteSpace(referencedFile) ||
+                    string.Equals(
+                        referencedFile,
+                        mapFileName,
+                        System.StringComparison.OrdinalIgnoreCase
+                    ))
+                {
+                    return string.IsNullOrWhiteSpace(level.LvName)
+                        ? "a custom level"
+                        : level.LvName;
+                }
+            }
+        }
+
+        return string.Empty;
+    }
+
+    public bool DeleteCustomMapFile(CustomMapSave map)
+    {
+        if (map == null)
+            return false;
+
+        string referencingLevel = GetCustomMapReference(map);
+        if (!string.IsNullOrEmpty(referencingLevel))
+        {
+            Debug.LogWarning(
+                "[GameManager] Cannot delete custom map '" +
+                map.MapName + "' because custom level '" +
+                referencingLevel + "' references it."
+            );
+            return false;
+        }
+
+        return DeleteManagedCustomContentFile(
+            map.SavePath,
+            "maps",
+            "custom map"
+        );
+    }
+
+    public bool DeleteCustomLevelFile(CustomLevelSave level)
+    {
+        return level != null &&
+            DeleteManagedCustomContentFile(
+                level.SavePath,
+                "levels",
+                "custom level"
+            );
+    }
+
     public List<CustomMapSave> LoadCustomMapFile()
+    {
+        return LoadCustomMapFileInternal(true);
+    }
+
+    public List<CustomMapSave> LoadCustomMapFile(bool createDefault)
+    {
+        return LoadCustomMapFileInternal(createDefault);
+    }
+
+    private List<CustomMapSave> LoadCustomMapFileInternal(bool createDefault)
     {
         List<CustomMapSave> list =
             new List<CustomMapSave>();
 
         string path =
-            Path.Combine(
-                Directory.GetParent(
-                    Application.dataPath
-                ).FullName,
-                "custom",
-                "maps"
-            );
+            GetCustomContentPath("maps");
 
-        if (!Directory.Exists(path))
-            Directory.CreateDirectory(path);
+        string[] files;
+        try
+        {
+            if (!Directory.Exists(path))
+                Directory.CreateDirectory(path);
 
-        string[] files =
-            Directory.GetFiles(
-                path,
-                "*.config"
+            List<string> discoveredFiles =
+                new List<string>(Directory.GetFiles(path, "*.config"));
+            discoveredFiles.AddRange(
+                Directory.GetFiles(path, "*.config.bak")
             );
+            discoveredFiles.AddRange(
+                Directory.GetFiles(path, "*" + FixedInfo.FileExtension)
+            );
+            discoveredFiles.AddRange(
+                Directory.GetFiles(path, "*" + FixedInfo.FileExtension + ".bak")
+            );
+            files = discoveredFiles.ToArray();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError("[GameManager] Could not enumerate custom maps in '" + path + "': " + exception.Message);
+            return list;
+        }
+
+        HashSet<string> loadedCanonicalPaths =
+            new HashSet<string>();
 
         foreach (string file in files)
         {
             if (!File.Exists(file))
                 continue;
 
-            if (MyTool.TryParseJson<CustomMapSave>(
-                Decrypt(
-                    File.ReadAllText(file)
-                ),
-                out var map))
+            bool isBackupFile = file.EndsWith(
+                ".bak",
+                System.StringComparison.OrdinalIgnoreCase
+            );
+            string sourcePath = isBackupFile
+                ? file.Substring(0, file.Length - ".bak".Length)
+                : file;
+            bool isLegacyFile = sourcePath.EndsWith(
+                FixedInfo.FileExtension,
+                System.StringComparison.OrdinalIgnoreCase
+            );
+            string canonicalPath = isLegacyFile
+                ? Path.ChangeExtension(sourcePath, ".config")
+                : sourcePath;
+
+            // Prefer a valid canonical file; a corrupt current file can recover from backup or legacy data.
+            if ((isBackupFile || isLegacyFile) &&
+                loadedCanonicalPaths.Contains(canonicalPath))
             {
-                map.SavePath = file;
-                list.Add(map);
+                continue;
+            }
+
+            try
+            {
+                if (MyTool.TryParseJson<CustomMapSave>(
+                    Decrypt(File.ReadAllText(file)),
+                    out var map) && map != null)
+                {
+                    // A JSON object with no map fields is parseable but cannot
+                    // represent a usable map. Skip it so backup/legacy files
+                    // remain eligible for recovery.
+                    if (map.HorizontalNum <= 0 || map.VerticalNum <= 0)
+                    {
+                        Debug.LogWarning(
+                            "[GameManager] Ignoring custom map candidate with invalid dimensions: " +
+                            file
+                        );
+                        continue;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(map.MapName))
+                        map.MapName = Path.GetFileNameWithoutExtension(canonicalPath);
+
+                    if (map.tileTypes == null)
+                        map.tileTypes = new List<TileType>();
+
+                    map.SavePath = canonicalPath;
+                    loadedCanonicalPaths.Add(canonicalPath);
+
+                    if (isLegacyFile || isBackupFile)
+                    {
+                        SaveCustomMapFile(map);
+                        Debug.Log(
+                            "[GameManager] Recovered custom map from " +
+                            (isLegacyFile
+                                ? (isBackupFile ? "legacy backup: " : "legacy file: ")
+                                : "backup file: ") +
+                            Path.GetFileName(file)
+                        );
+                    }
+
+                    list.Add(map);
+                }
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning("[GameManager] Skipping unreadable custom map '" + file + "': " + exception.Message);
             }
         }
 
-        if (list.Count == 0)
+        if (list.Count == 0 && createDefault)
         {
-            CreateNewCustomMap();
-            return LoadCustomMapFile();
+            try
+            {
+                CreateNewCustomMap();
+                return LoadCustomMapFileInternal(false);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError("[GameManager] Could not create the default custom map: " + exception.Message);
+            }
         }
 
         return list;
@@ -1132,16 +1963,21 @@ public class GameManager : MonoBehaviour
     public void CreateNewCustomMap()
     {
         string path =
-            Path.Combine(
-                Directory.GetParent(
-                    Application.dataPath
-                ).FullName,
-                "custom",
-                "maps"
-            );
+            GetCustomContentPath("maps");
 
-        if (!Directory.Exists(path))
-            Directory.CreateDirectory(path);
+        try
+        {
+            if (!Directory.Exists(path))
+                Directory.CreateDirectory(path);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Could not create the custom maps directory: " +
+                exception.Message
+            );
+            return;
+        }
 
         CustomMapSave map =
             new CustomMapSave
@@ -1167,73 +2003,149 @@ public class GameManager : MonoBehaviour
         int n = 0;
         string name = map.MapName;
 
-        while (File.Exists(
-            Path.Combine(
-                path,
-                name + ".config"
-            )))
+        while (File.Exists(Path.Combine(path, name + ".config")) ||
+            File.Exists(Path.Combine(path, name + ".config.bak")) ||
+            File.Exists(Path.Combine(path, name + FixedInfo.FileExtension)) ||
+            File.Exists(Path.Combine(path, name + FixedInfo.FileExtension + ".bak")))
         {
             n++;
-            name =
-                "newmap" + n;
+            name = "newmap" + n;
         }
-
         map.MapName = name;
 
-        File.WriteAllText(
-            Path.Combine(
-                path,
-                name + ".config"
-            ),
-            Encrypt(
-                JsonUtility.ToJson(map)
-            )
+        TryWriteSaveFile(
+            Path.Combine(path, name + ".config"),
+            Encrypt(JsonUtility.ToJson(map)),
+            "Default custom map"
         );
     }
 
     public List<CustomLevelSave> LoadCustomLevelFile()
     {
+        return LoadCustomLevelFileInternal(true);
+    }
+
+    private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault)
+    {
         List<CustomLevelSave> list =
             new List<CustomLevelSave>();
 
         string path =
-            Path.Combine(
-                Directory.GetParent(
-                    Application.dataPath
-                ).FullName,
-                "custom",
-                "levels"
-            );
+            GetCustomContentPath("levels");
 
-        if (!Directory.Exists(path))
-            Directory.CreateDirectory(path);
+        string[] files;
+        try
+        {
+            if (!Directory.Exists(path))
+                Directory.CreateDirectory(path);
 
-        string[] files =
-            Directory.GetFiles(
-                path,
-                "*.config"
+            List<string> discoveredFiles =
+                new List<string>(Directory.GetFiles(path, "*.config"));
+            discoveredFiles.AddRange(
+                Directory.GetFiles(path, "*.config.bak")
             );
+            discoveredFiles.AddRange(
+                Directory.GetFiles(path, "*" + FixedInfo.FileExtension)
+            );
+            discoveredFiles.AddRange(
+                Directory.GetFiles(path, "*" + FixedInfo.FileExtension + ".bak")
+            );
+            files = discoveredFiles.ToArray();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError("[GameManager] Could not enumerate custom levels in '" + path + "': " + exception.Message);
+            return list;
+        }
+
+        HashSet<string> loadedCanonicalPaths =
+            new HashSet<string>();
 
         foreach (string file in files)
         {
             if (!File.Exists(file))
                 continue;
 
-            if (MyTool.TryParseJson<CustomLevelSave>(
-                Decrypt(
-                    File.ReadAllText(file)
-                ),
-                out var level))
+            bool isBackupFile = file.EndsWith(
+                ".bak",
+                System.StringComparison.OrdinalIgnoreCase
+            );
+            string sourcePath = isBackupFile
+                ? file.Substring(0, file.Length - ".bak".Length)
+                : file;
+            bool isLegacyFile = sourcePath.EndsWith(
+                FixedInfo.FileExtension,
+                System.StringComparison.OrdinalIgnoreCase
+            );
+            string canonicalPath = isLegacyFile
+                ? Path.ChangeExtension(sourcePath, ".config")
+                : sourcePath;
+
+            // Prefer a valid canonical file; a corrupt current file can recover from backup or legacy data.
+            if ((isBackupFile || isLegacyFile) &&
+                loadedCanonicalPaths.Contains(canonicalPath))
             {
-                level.SavePath = file;
-                list.Add(level);
+                continue;
+            }
+
+            try
+            {
+                if (MyTool.TryParseJson<CustomLevelSave>(
+                    Decrypt(File.ReadAllText(file)),
+                    out var level) && level != null)
+                {
+                    // Do not let an empty JSON object mask a recoverable backup.
+                    if (string.IsNullOrWhiteSpace(level.LvName) &&
+                        (level.mapTypes == null || level.mapTypes.Count == 0))
+                    {
+                        Debug.LogWarning(
+                            "[GameManager] Ignoring empty custom level candidate: " +
+                            file
+                        );
+                        continue;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(level.LvName))
+                        level.LvName = Path.GetFileNameWithoutExtension(canonicalPath);
+
+                    if (level.mapTypes == null)
+                        level.mapTypes = new List<MapType>();
+
+                    level.SavePath = canonicalPath;
+                    loadedCanonicalPaths.Add(canonicalPath);
+
+                    if (isLegacyFile || isBackupFile)
+                    {
+                        SaveCustomLevelFile(level);
+                        Debug.Log(
+                            "[GameManager] Recovered custom level from " +
+                            (isLegacyFile
+                                ? (isBackupFile ? "legacy backup: " : "legacy file: ")
+                                : "backup file: ") +
+                            Path.GetFileName(file)
+                        );
+                    }
+
+                    list.Add(level);
+                }
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning("[GameManager] Skipping unreadable custom level '" + file + "': " + exception.Message);
             }
         }
 
-        if (list.Count == 0)
+        if (list.Count == 0 && createDefault)
         {
-            CreateNewCustomLv();
-            return LoadCustomLevelFile();
+            try
+            {
+                CreateNewCustomLv();
+                return LoadCustomLevelFileInternal(false);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError("[GameManager] Could not create the default custom level: " + exception.Message);
+            }
         }
 
         return list;
@@ -1242,16 +2154,21 @@ public class GameManager : MonoBehaviour
     public void CreateNewCustomLv()
     {
         string path =
-            Path.Combine(
-                Directory.GetParent(
-                    Application.dataPath
-                ).FullName,
-                "custom",
-                "levels"
-            );
+            GetCustomContentPath("levels");
 
-        if (!Directory.Exists(path))
-            Directory.CreateDirectory(path);
+        try
+        {
+            if (!Directory.Exists(path))
+                Directory.CreateDirectory(path);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "[GameManager] Could not create the custom levels directory: " +
+                exception.Message
+            );
+            return;
+        }
 
         CustomLevelSave level =
             new CustomLevelSave
@@ -1271,33 +2188,31 @@ public class GameManager : MonoBehaviour
                         MapType.FrontYard
                     },
 
+                customMapFiles = new List<string>
+                {
+                    string.Empty
+                },
+
                 LvName = "newlv"
             };
 
         int n = 0;
         string name = level.LvName;
 
-        while (File.Exists(
-            Path.Combine(
-                path,
-                name + ".config"
-            )))
+        while (File.Exists(Path.Combine(path, name + ".config")) ||
+            File.Exists(Path.Combine(path, name + ".config.bak")) ||
+            File.Exists(Path.Combine(path, name + FixedInfo.FileExtension)) ||
+            File.Exists(Path.Combine(path, name + FixedInfo.FileExtension + ".bak")))
         {
             n++;
-            name =
-                "newlv" + n;
+            name = "newlv" + n;
         }
-
         level.LvName = name;
 
-        File.WriteAllText(
-            Path.Combine(
-                path,
-                name + ".config"
-            ),
-            Encrypt(
-                JsonUtility.ToJson(level)
-            )
+        TryWriteSaveFile(
+            Path.Combine(path, name + ".config"),
+            Encrypt(JsonUtility.ToJson(level)),
+            "Default custom level"
         );
     }
 }

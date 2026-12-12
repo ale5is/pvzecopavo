@@ -56,10 +56,23 @@ public class Zamboni : ZombieBase
 		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.zamboni, base.transform.position);
 		StartCoroutine(DoFuncWait(() =>
 		{
-			if (iceroad == null && !base.CurrGrid.isSlope && (!base.CurrGrid.isWaterGrid || base.CurrGrid.IsIce))
+			if (iceroad == null && base.CurrGrid != null && !base.CurrGrid.isSlope && (!base.CurrGrid.isWaterGrid || base.CurrGrid.IsIce))
 			{
-				iceroad = Object.Instantiate(GameManager.Instance.GameConf.Iceroad).GetComponent<Iceroad>();
-				iceroad.CreateInit(base.transform.position + new Vector3(0f, TargetBaseY + 0.1f), base.CurrLine, base.IsFacingLeft, base.BodyScale);
+				GameObject iceRoadPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Iceroad : null;
+				if (iceRoadPrefab == null)
+				{
+					Debug.LogWarning("[Zamboni] Ice road prefab is not configured; skipping the track visual.");
+					return;
+				}
+				GameObject iceRoadObject = Object.Instantiate(iceRoadPrefab);
+				iceroad = iceRoadObject != null ? iceRoadObject.GetComponent<Iceroad>() : null;
+				if (iceroad != null)
+					iceroad.CreateInit(base.transform.position + new Vector3(0f, TargetBaseY + 0.1f), base.CurrLine, base.IsFacingLeft, base.BodyScale);
+				else
+				{
+					if (iceRoadObject != null) Object.Destroy(iceRoadObject);
+					Debug.LogError("[Zamboni] Ice road prefab is missing Iceroad component.");
+				}
 			}
 		}, 0.2f));
 	}
@@ -187,15 +200,22 @@ public class Zamboni : ZombieBase
 
 	private void GoDead()
 	{
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CarParticle).transform.position = base.transform.position;
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CloudParticle).transform.position = base.transform.position;
-		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.explosion, base.transform.position);
+		GameObject carParticlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CarParticle : null;
+		GameObject carParticle = GetPooledEffectObject(carParticlePrefab, "zamboni car particle");
+		if (carParticle != null) carParticle.transform.position = base.transform.position;
+		GameObject cloudParticlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CloudParticle : null;
+		GameObject cloudParticle = GetPooledEffectObject(cloudParticlePrefab, "zamboni cloud particle");
+		if (cloudParticle != null) cloudParticle.transform.position = base.transform.position;
+		if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.explosion, base.transform.position);
 		DirectDead(canDropItem: true, 0.1f);
 	}
 
 	protected override void PlaceCharred()
 	{
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CharredZombieZomboni).GetComponent<CharredZombie>().CreateInit(base.transform.position, new Vector2(0f, TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale);
+		GameObject charredPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CharredZombieZomboni : null;
+		CharredZombie charredEffect = GetPooledEffect<CharredZombie>(charredPrefab, "charred zombie effect");
+		if (charredEffect != null) charredEffect.CreateInit(base.transform.position, new Vector2(0f, TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale);
 		DirectDead(canDropItem: true, 0f, synClient: true);
 	}
 

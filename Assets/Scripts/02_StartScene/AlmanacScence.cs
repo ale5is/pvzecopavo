@@ -39,6 +39,8 @@ namespace StartScene
 
 		private int PageNum;
 
+		private bool isZombiePage;
+
 		private List<AlmanacCardSlot> cardSlots = new List<AlmanacCardSlot>();
 
 		private void Awake()
@@ -48,152 +50,233 @@ namespace StartScene
 
 		public void InitAlmanac()
 		{
-			if (cardSlots.Count == 0)
+			if (CardPage == null || GameManager.Instance == null ||
+				GameManager.Instance.GameConf == null ||
+				GameManager.Instance.GameConf.AlmanacCardSlot == null)
 			{
+				Debug.LogError("[AlmanacScence] Almanac card page or slot prefab is missing.");
+				return;
+			}
+
+			bool rebuildSlots = cardSlots.Count != 48 || cardSlots.Contains(null);
+			if (rebuildSlots)
+			{
+				for (int i = 0; i < cardSlots.Count; i++)
+				{
+					if (cardSlots[i] != null)
+						Object.Destroy(cardSlots[i].gameObject);
+				}
+				cardSlots.Clear();
 				CardPage.transform.localScale = Vector3.one;
 				for (int i = 0; i < 6; i++)
 				{
 					for (int j = 0; j < 8; j++)
 					{
-						AlmanacCardSlot component = Object.Instantiate(GameManager.Instance.GameConf.AlmanacCardSlot).GetComponent<AlmanacCardSlot>();
-						component.transform.SetParent(CardPage);
-						component.transform.localPosition = new Vector3(1.2f * (float)j, -1.6f * (float)i);
+						GameObject slotObject = Object.Instantiate(
+							GameManager.Instance.GameConf.AlmanacCardSlot
+						);
+						AlmanacCardSlot component = slotObject != null
+							? slotObject.GetComponent<AlmanacCardSlot>()
+							: null;
+						if (component == null)
+						{
+							if (slotObject != null)
+								Object.Destroy(slotObject);
+							Debug.LogError("[AlmanacScence] Almanac slot prefab is missing AlmanacCardSlot.");
+							continue;
+						}
+
+						component.transform.SetParent(CardPage, false);
+						component.transform.localPosition = new Vector3(1.2f * j, -1.6f * i);
 						cardSlots.Add(component);
 					}
 				}
 			}
+
 			BackMenu();
 		}
 
 		public void BackMenu()
 		{
-			TitleBarREderer.sprite = Bar2;
-			TitleBarText1.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
-			TitleBarText1.text = "大 图 鉴  -  目 录";
-			TitleBarText2.text = "大 图 鉴  -  目 录";
-			MenuPage.transform.localScale = Vector3.one;
-			BackMenuBtn.transform.localScale = Vector3.zero;
-			PlantPage.transform.localScale = Vector3.zero;
-			ZombiePage.transform.localScale = Vector3.zero;
-			MapPage.transform.localScale = Vector3.zero;
-			WeatherPage.transform.localScale = Vector3.zero;
-			CmdPage.transform.localScale = Vector3.zero;
-			OtherPage.transform.localScale = Vector3.zero;
-			ZombiePage.transform.localScale = Vector3.zero;
-			CardPage.transform.localScale = Vector3.zero;
-			AlmcPlantLoader.Instance.ClearPlantAndZombie();
+			isZombiePage = false;
+			if (TitleBarREderer != null) TitleBarREderer.sprite = Bar2;
+			if (TitleBarText1 != null)
+			{
+				TitleBarText1.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+				TitleBarText1.text = "大 图 鉴  -  目 录";
+			}
+			if (TitleBarText2 != null) TitleBarText2.text = "大 图 鉴  -  目 录";
+			if (MenuPage != null) MenuPage.localScale = Vector3.one;
+			if (BackMenuBtn != null) BackMenuBtn.localScale = Vector3.zero;
+			if (PlantPage != null) PlantPage.localScale = Vector3.zero;
+			if (ZombiePage != null) ZombiePage.localScale = Vector3.zero;
+			if (MapPage != null) MapPage.localScale = Vector3.zero;
+			if (WeatherPage != null) WeatherPage.localScale = Vector3.zero;
+			if (CmdPage != null) CmdPage.localScale = Vector3.zero;
+			if (OtherPage != null) OtherPage.localScale = Vector3.zero;
+			if (CardPage != null) CardPage.localScale = Vector3.zero;
+			if (AlmcPlantLoader.Instance != null)
+				AlmcPlantLoader.Instance.ClearPlantAndZombie();
 		}
 
 		public void OpenPlantPage()
 		{
-			TitleBarREderer.sprite = Bar3;
-			TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
-			TitleBarText1.text = "大 图 鉴  -  植 物";
-			TitleBarText2.text = "大 图 鉴  -  植 物";
+			if (UIManager.Instance == null || UIManager.Instance.seedChooser == null ||
+				CardPage == null || cardSlots.Count == 0)
+				return;
+
+			UIPlantCardNC[] cardInfos = UIManager.Instance.seedChooser.GetCardInfos(0);
+			if (cardInfos == null || cardInfos.Length == 0)
+				return;
+
 			PageNum = 0;
-			UIPlantCardNC[] cardInfos = UIManager.Instance.seedChooser.GetCardInfos(PageNum);
-			for (int i = 0; i < cardInfos.Length; i++)
+			for (int i = 0; i < cardSlots.Count; i++)
 			{
-				if (cardSlots.Count >= i)
-				{
+				if (cardSlots[i] == null)
+					continue;
+				if (i < cardInfos.Length)
 					cardSlots[i].UpdateInfo(cardInfos[i]);
-				}
+				else
+					cardSlots[i].ResetInfo();
 			}
-			MenuPage.transform.localScale = Vector3.zero;
-			PlantPage.transform.localScale = Vector3.one;
-			CardPage.transform.localScale = Vector3.one;
-			BackMenuBtn.transform.localScale = new Vector3(1f, 1.5f, 1f);
-			cardSlots[0].LoadThis();
+
+			if (TitleBarREderer != null) TitleBarREderer.sprite = Bar3;
+			if (TitleBarText1 != null)
+			{
+				TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
+				TitleBarText1.text = "大 图 鉴  -  植 物";
+			}
+			if (TitleBarText2 != null) TitleBarText2.text = "大 图 鉴  -  植 物";
+			if (MenuPage != null) MenuPage.localScale = Vector3.zero;
+			if (PlantPage != null) PlantPage.localScale = Vector3.one;
+			CardPage.localScale = Vector3.one;
+			if (BackMenuBtn != null) BackMenuBtn.localScale = new Vector3(1f, 1.5f, 1f);
+			if (cardSlots[0] != null) cardSlots[0].LoadThis();
 		}
 
 		public void NextPage()
 		{
-			PageNum++;
-			if (PageNum > UIManager.Instance.seedChooser.Pages.Count - 1)
+			if (UIManager.Instance == null)
+				return;
+
+			List<Transform> pages = isZombiePage
+				? UIManager.Instance.zombieChooser != null
+					? UIManager.Instance.zombieChooser.Pages
+					: null
+				: UIManager.Instance.seedChooser != null
+					? UIManager.Instance.seedChooser.Pages
+					: null;
+
+			if (pages == null || pages.Count == 0)
+				return;
+
+			PageNum = (PageNum + 1) % pages.Count;
+			UIPlantCardNC[] cardInfos = isZombiePage
+				? UIManager.Instance.zombieChooser.GetCardInfos(PageNum)
+				: UIManager.Instance.seedChooser.GetCardInfos(PageNum);
+			if (cardInfos == null)
+				return;
+
+			for (int i = 0; i < cardSlots.Count; i++)
 			{
-				PageNum = 0;
-			}
-			UIPlantCardNC[] cardInfos = UIManager.Instance.seedChooser.GetCardInfos(PageNum);
-			for (int i = 0; i < cardInfos.Length; i++)
-			{
-				if (cardSlots.Count >= i)
-				{
+				if (cardSlots[i] == null)
+					continue;
+				if (i < cardInfos.Length)
 					cardSlots[i].UpdateInfo(cardInfos[i]);
-				}
-			}
-			if (cardInfos.Length < cardSlots.Count)
-			{
-				for (int j = cardInfos.Length; j < cardSlots.Count; j++)
-				{
-					cardSlots[j].ResetInfo();
-				}
+				else
+					cardSlots[i].ResetInfo();
 			}
 		}
 
 		public void OpenZombiePage()
 		{
-			TitleBarREderer.sprite = Bar4;
-			TitleBarText1.color = new Color32(0, 196, 0, byte.MaxValue);
-			TitleBarText1.text = "大 图 鉴  -  僵 尸";
-			TitleBarText2.text = "大 图 鉴  -  僵 尸";
+			if (UIManager.Instance == null || UIManager.Instance.zombieChooser == null ||
+				CardPage == null || cardSlots.Count == 0)
+				return;
+
+			UIPlantCardNC[] cardInfos = UIManager.Instance.zombieChooser.GetCardInfos(0);
+			if (cardInfos == null || cardInfos.Length == 0)
+				return;
+
 			PageNum = 0;
-			UIPlantCardNC[] cardInfos = UIManager.Instance.zombieChooser.GetCardInfos(PageNum);
-			for (int i = 0; i < cardInfos.Length; i++)
+			for (int i = 0; i < cardSlots.Count; i++)
 			{
-				if (cardSlots.Count >= i)
-				{
+				if (cardSlots[i] == null)
+					continue;
+				if (i < cardInfos.Length)
 					cardSlots[i].UpdateInfo(cardInfos[i]);
-				}
+				else
+					cardSlots[i].ResetInfo();
 			}
-			MenuPage.transform.localScale = Vector3.zero;
-			ZombiePage.transform.localScale = Vector3.one;
-			CardPage.transform.localScale = Vector3.one;
-			BackMenuBtn.transform.localScale = new Vector3(1f, 1.5f, 1f);
-			cardSlots[0].LoadThis();
+
+			if (TitleBarREderer != null) TitleBarREderer.sprite = Bar4;
+			if (TitleBarText1 != null)
+			{
+				TitleBarText1.color = new Color32(0, 196, 0, byte.MaxValue);
+				TitleBarText1.text = "大 图 鉴  -  僵 尸";
+			}
+			if (TitleBarText2 != null) TitleBarText2.text = "大 图 鉴  -  僵 尸";
+			if (MenuPage != null) MenuPage.localScale = Vector3.zero;
+			if (ZombiePage != null) ZombiePage.localScale = Vector3.one;
+			CardPage.localScale = Vector3.one;
+			if (BackMenuBtn != null) BackMenuBtn.localScale = new Vector3(1f, 1.5f, 1f);
+			if (cardSlots[0] != null) cardSlots[0].LoadThis();
 		}
 
 		public void OpenMapPage()
 		{
-			TitleBarREderer.sprite = Bar3;
-			TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
-			TitleBarText1.text = "大 图 鉴  -  地 图";
-			TitleBarText2.text = "大 图 鉴  -  地 图";
-			MenuPage.transform.localScale = Vector3.zero;
-			MapPage.transform.localScale = Vector3.one;
-			BackMenuBtn.transform.localScale = new Vector3(1f, 1.5f, 1f);
+			if (TitleBarREderer != null) TitleBarREderer.sprite = Bar3;
+			if (TitleBarText1 != null)
+			{
+				TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
+				TitleBarText1.text = "大 图 鉴  -  地 图";
+			}
+			if (TitleBarText2 != null) TitleBarText2.text = "大 图 鉴  -  地 图";
+			if (MenuPage != null) MenuPage.localScale = Vector3.zero;
+			if (MapPage != null) MapPage.localScale = Vector3.one;
+			if (BackMenuBtn != null) BackMenuBtn.localScale = new Vector3(1f, 1.5f, 1f);
 		}
 
 		public void OpenWeatherPage()
 		{
-			TitleBarREderer.sprite = Bar3;
-			TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
-			TitleBarText1.text = "大 图 鉴  -  天 气";
-			TitleBarText2.text = "大 图 鉴  -  天 气";
-			MenuPage.transform.localScale = Vector3.zero;
-			WeatherPage.transform.localScale = Vector3.one;
-			BackMenuBtn.transform.localScale = new Vector3(1f, 1.5f, 1f);
+			if (TitleBarREderer != null) TitleBarREderer.sprite = Bar3;
+			if (TitleBarText1 != null)
+			{
+				TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
+				TitleBarText1.text = "大 图 鉴  -  天 气";
+			}
+			if (TitleBarText2 != null) TitleBarText2.text = "大 图 鉴  -  天 气";
+			if (MenuPage != null) MenuPage.localScale = Vector3.zero;
+			if (WeatherPage != null) WeatherPage.localScale = Vector3.one;
+			if (BackMenuBtn != null) BackMenuBtn.localScale = new Vector3(1f, 1.5f, 1f);
 		}
 
 		public void OpenCmdPage()
 		{
-			TitleBarREderer.sprite = Bar3;
-			TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
-			TitleBarText1.text = "大 图 鉴  -  指 令";
-			TitleBarText2.text = "大 图 鉴  -  指 令";
-			MenuPage.transform.localScale = Vector3.zero;
-			CmdPage.transform.localScale = Vector3.one;
-			BackMenuBtn.transform.localScale = new Vector3(1f, 1.5f, 1f);
+			if (TitleBarREderer != null) TitleBarREderer.sprite = Bar3;
+			if (TitleBarText1 != null)
+			{
+				TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
+				TitleBarText1.text = "大 图 鉴  -  指 令";
+			}
+			if (TitleBarText2 != null) TitleBarText2.text = "大 图 鉴  -  指 令";
+			if (MenuPage != null) MenuPage.localScale = Vector3.zero;
+			if (CmdPage != null) CmdPage.localScale = Vector3.one;
+			if (BackMenuBtn != null) BackMenuBtn.localScale = new Vector3(1f, 1.5f, 1f);
 		}
 
 		public void OpenOtherPage()
 		{
-			TitleBarREderer.sprite = Bar3;
-			TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
-			TitleBarText1.text = "大 图 鉴  -  其 他";
-			TitleBarText2.text = "大 图 鉴  -  其 他";
-			MenuPage.transform.localScale = Vector3.zero;
-			OtherPage.transform.localScale = Vector3.one;
-			BackMenuBtn.transform.localScale = new Vector3(1f, 1.5f, 1f);
+			if (TitleBarREderer != null) TitleBarREderer.sprite = Bar3;
+			if (TitleBarText1 != null)
+			{
+				TitleBarText1.color = new Color32(210, 156, 42, byte.MaxValue);
+				TitleBarText1.text = "大 图 鉴  -  其 他";
+			}
+			if (TitleBarText2 != null) TitleBarText2.text = "大 图 鉴  -  其 他";
+			if (MenuPage != null) MenuPage.localScale = Vector3.zero;
+			if (OtherPage != null) OtherPage.localScale = Vector3.one;
+			if (BackMenuBtn != null) BackMenuBtn.localScale = new Vector3(1f, 1.5f, 1f);
 		}
 	}
 }

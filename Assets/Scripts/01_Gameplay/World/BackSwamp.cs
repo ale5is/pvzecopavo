@@ -461,9 +461,17 @@ public class BackSwamp : MapBase
 
 	protected override void OwnerSynMap(SynMap Syn)
 	{
+		if (Syn == null || Syn.SynCode == null ||
+			Syn.SynCode.Length == 0 || StoneSuns == null)
+		{
+			return;
+		}
+
+		int visibleCount = Mathf.Clamp(Syn.SynCode[0], 0, StoneSuns.Count);
 		for (int i = 0; i < StoneSuns.Count; i++)
 		{
-			StoneSuns[i].enabled = i < Syn.SynCode[0];
+			if (StoneSuns[i] != null)
+				StoneSuns[i].enabled = i < visibleCount;
 		}
 	}
 }

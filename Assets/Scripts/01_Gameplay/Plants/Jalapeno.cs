@@ -97,8 +97,13 @@ public class Jalapeno : PlantBase
 				lineAllGrid[num3].snow.DirctClear(6, synClient: false);
 			}
 		}
-		Object.Instantiate(GameManager.Instance.GameConf.JalapenoBoom).GetComponent<JalapenoBoom>().CreateInit(base.currGrid, GetBulletSortOrder());
-		CameraControl.Instance.ShakeCamera(base.transform.position);
+		if (!PerformanceMode.IsMaximumPerformance)
+		{
+			Object.Instantiate(GameManager.Instance.GameConf.JalapenoBoom)
+				.GetComponent<JalapenoBoom>()
+				.CreateInit(base.currGrid, GetBulletSortOrder());
+			CameraControl.Instance.ShakeCamera(base.transform.position);
+		}
 	}
 
 	protected override void GoAwakeSpecial()

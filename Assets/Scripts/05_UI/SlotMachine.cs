@@ -430,10 +430,26 @@ public class SlotMachine : MonoBehaviour
 
 	private void OnMouseDown()
 	{
-		if (MyTool.IsPointerOverGameObject() || isSlot)
+		if (MyTool.IsPointerOverGameObject() || isSlot ||
+			GameManager.Instance == null)
 		{
 			return;
 		}
+
+		// The host previously rolled locally without broadcasting the
+		// authoritative random result or the granted reward. Disable the
+		// machine for every online peer until the full transaction is synced.
+		if (GameManager.Instance.isOnline)
+		{
+			if (SlotText != null)
+				SlotText.text = "联机模式暂不可用";
+			return;
+		}
+
+		if (PlayerManager.Instance == null ||
+			GameManager.Instance.LocalPlayerSave == null)
+			return;
+
 		if (PlayerManager.Instance.GetSunNum(isSun: true, GameManager.Instance.LocalPlayerSave.playerName) < 50f)
 		{
 			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Buzzer, base.transform.position, isAll: true);
@@ -477,56 +493,97 @@ public class SlotMachine : MonoBehaviour
 
 	public void ClientSyn(SlotMchBag bag)
 	{
+		// Roll() encodes a three-symbol match as three matching pairs,
+		// so the valid reward counts are -1 (paid spin), 0 (no prize),
+		// 1 (two matching symbols), and 3 (three matching symbols).
+		if (bag == null || bag.card == null ||
+			(bag.num != -1 && bag.num != 0 &&
+			 bag.num != 1 && bag.num != 3) ||
+			PlayerManager.Instance == null ||
+			GameManager.Instance == null)
+		{
+			return;
+		}
+
 		if (bag.num == -1)
 		{
-			if (PlayerManager.Instance.GetSunNum(isSun: true, GameManager.Instance.LocalPlayerSave.playerName) >= 50f)
+			if (GameManager.Instance.LocalPlayerSave != null &&
+				PlayerManager.Instance.GetSunNum(
+					isSun: true,
+					GameManager.Instance.LocalPlayerSave.playerName
+				) >= 50f)
 			{
-				PlayerManager.Instance.AddSunNum(-50f, isSun: true, GameManager.Instance.LocalPlayerSave.playerName);
+				PlayerManager.Instance.AddSunNum(
+					-50f,
+					isSun: true,
+					GameManager.Instance.LocalPlayerSave.playerName
+				);
 				OutAwardNum++;
 			}
+			return;
 		}
-		else
+
+		if (bag.num <= 0 || OutAwardNum <= 0)
+			return;
+
+		bool isPlantReward = bag.card.plantType != PlantType.Nope &&
+			System.Enum.IsDefined(typeof(PlantType), bag.card.plantType);
+		bool isZombieReward = bag.card.zombieType != ZombieType.Nope &&
+			System.Enum.IsDefined(typeof(ZombieType), bag.card.zombieType);
+		bool isSunReward = bag.card.otherType == 1;
+		bool isDiamondReward = bag.card.otherType == 2;
+		int rewardKinds = (isPlantReward ? 1 : 0) +
+			(isZombieReward ? 1 : 0) +
+			(isSunReward ? 1 : 0) +
+			(isDiamondReward ? 1 : 0);
+		if (rewardKinds != 1)
+			return;
+
+		// Do not consume a paid spin if the scene cannot accept its reward.
+		if ((isPlantReward && SeedBank.Instance == null) ||
+			(isZombieReward && ZombieManager.Instance == null) ||
+			(isSunReward && SkyManager.Instance == null) ||
+			(isDiamondReward && LvItemManager.Instance == null))
 		{
-			if (bag.num <= 0 || OutAwardNum <= 0)
-			{
-				return;
-			}
-			OutAwardNum--;
-			if (bag.card.plantType != PlantType.Nope)
-			{
-				for (int i = 0; i < bag.num; i++)
-				{
-					SeedBank.Instance.SpawnDropCard(bag.card.plantType, ZombieType.Nope, GetSpawnPos(bag.mapPos));
-				}
-			}
-			else if (bag.card.zombieType != ZombieType.Nope)
-			{
-				for (int j = 0; j < bag.num; j++)
-				{
-					ZombieManager.Instance.UpdateZombieOnRandomLine(bag.card.zombieType, bag.mapPos);
-				}
-			}
-			else
-			{
-				if (bag.card.otherType == 0 || bag.card.otherType != 1)
-				{
-					return;
-				}
-				if (bag.num > 1)
-				{
-					for (int k = 0; k < 6; k++)
-					{
-						SkyManager.Instance.CreatePlantSun(GetSpawnPos(bag.mapPos), 50f, SunType.Normal, null);
-					}
-				}
-				else
-				{
-					for (int l = 0; l < 4; l++)
-					{
-						SkyManager.Instance.CreatePlantSun(GetSpawnPos(bag.mapPos), 25f, SunType.Normal, null);
-					}
-				}
-			}
+			return;
+		}
+
+		OutAwardNum--;
+
+		if (isPlantReward)
+		{
+			for (int i = 0; i < bag.num; i++)
+				SeedBank.Instance.SpawnDropCard(
+					bag.card.plantType,
+					ZombieType.Nope,
+					GetSpawnPos(bag.mapPos)
+				);
+		}
+		else if (isZombieReward)
+		{
+			for (int i = 0; i < bag.num; i++)
+				ZombieManager.Instance.UpdateZombieOnRandomLine(
+					bag.card.zombieType,
+					bag.mapPos
+				);
+		}
+		else if (isSunReward)
+		{
+			int count = bag.num > 1 ? 6 : 4;
+			float value = bag.num > 1 ? 50f : 25f;
+			for (int i = 0; i < count; i++)
+				SkyManager.Instance.CreatePlantSun(
+					GetSpawnPos(bag.mapPos),
+					value,
+					SunType.Normal,
+					null
+				);
+		}
+		else if (isDiamondReward)
+		{
+			int count = bag.num > 1 ? 4 : 1;
+			for (int i = 0; i < count; i++)
+				LvItemManager.Instance.SummonDiamond(GetSpawnPos(bag.mapPos));
 		}
 	}
 

@@ -222,15 +222,18 @@ public class FlagMeter : MonoBehaviour
         if (
             gameManager == null ||
             gameManager.isClient ||
-            MaskImg == null ||
-            allNum <= 0
+            MaskImg == null
         )
         {
             return;
         }
 
-        string text =
-            $"食脑{curr}/{allNum}";
+        curr = Mathf.Max(0, curr);
+        allNum = Mathf.Max(0, allNum);
+
+        string text = allNum > 0
+            ? $"食脑{Mathf.Min(curr, allNum)}/{allNum}"
+            : string.Empty;
 
         if (LvSpText1 != null)
         {
@@ -247,10 +250,9 @@ public class FlagMeter : MonoBehaviour
             LvSpText3.text = text;
         }
 
-        MaskImg.fillAmount =
-            Mathf.Clamp01(
-                (float)curr / allNum
-            );
+        MaskImg.fillAmount = allNum > 0
+            ? Mathf.Clamp01((float)curr / allNum)
+            : 0f;
 
         if (gameManager.isServer)
         {

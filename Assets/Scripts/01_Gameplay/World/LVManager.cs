@@ -44,6 +44,7 @@ public class LVManager : MonoBehaviour
     private bool levelStarting;
     private bool levelReady;
     private bool startLvSucceeded;
+    private bool runStartRequested;
 
     public bool InGame =>
         MapManager.Instance != null &&
@@ -93,6 +94,7 @@ public class LVManager : MonoBehaviour
             if (LV.Instance != null &&
                 LV.Instance.Weights != null &&
                 LV.Instance.Weights.Count > 0 &&
+                LV.Instance.Weights[0] != null &&
                 value < LV.Instance.Weights[0].Count)
             {
                 AutoStartNextWave();
@@ -149,7 +151,7 @@ public class LVManager : MonoBehaviour
                  IsRestTime))
             {
                 if (previous > 0 &&
-                    value == 0 &&
+                    lvTotalTime == 0 &&
                     !waitingGoNextWave)
                 {
                     if (!isWaitSpawn)
@@ -162,11 +164,10 @@ public class LVManager : MonoBehaviour
 
                     AutoStartNextWave();
 
-                    if (GameManager.Instance.AudioConf != null)
+                    if (GameManager.Instance != null &&
+                        GameManager.Instance.AudioConf != null)
                     {
-                        PlayEffect(
-                            GameManager.Instance.AudioConf.Awooga
-                        );
+                        PlayEffect(GameManager.Instance.AudioConf.Awooga);
                     }
                 }
             }
@@ -315,8 +316,6 @@ public class LVManager : MonoBehaviour
             yield break;
         }
 
-        yield return WaitForBattleUI();
-
         if (!startLvSucceeded)
         {
             yield return StartCoroutine(
@@ -336,27 +335,12 @@ public class LVManager : MonoBehaviour
             yield break;
         }
 
-        if (PlayerManager.Instance != null)
-            PlayerManager.Instance.ResetSunNum();
-
-        if (GoOtherMap.Instance != null)
-            GoOtherMap.Instance.LoadInit();
-
-        if (PlantManager.Instance != null)
-            PlantManager.Instance.LoadLvStartPlant();
-
-        if (Timetable.Instance != null &&
-            CameraControl.Instance != null &&
-            LV.Instance != null)
+        if (!TryFinalizeLevelStart())
         {
-            Timetable.Instance.UpdateTempt(
-                CameraControl.Instance.CurrMap
+            FailLevelStart(
+                "La finalización del nivel falló después de crear el mundo."
             );
-
-            Timetable.Instance.gameObject.SetActive(
-                LV.Instance.CurrLVType != LVType.IZombie &&
-                LV.Instance.CurrLVType != LVType.VaseBreaker
-            );
+            yield break;
         }
 
         levelReady = true;
@@ -365,6 +349,45 @@ public class LVManager : MonoBehaviour
 
         if (currLVState == LVState.Fighting)
             StartPendingLevelActions();
+    }
+
+    private bool TryFinalizeLevelStart()
+    {
+        try
+        {
+            if (PlayerManager.Instance != null)
+                PlayerManager.Instance.ResetSunNum();
+
+            if (GoOtherMap.Instance != null)
+                GoOtherMap.Instance.LoadInit();
+
+            if (PlantManager.Instance != null)
+                PlantManager.Instance.LoadLvStartPlant();
+
+            if (Timetable.Instance != null &&
+                CameraControl.Instance != null &&
+                LV.Instance != null)
+            {
+                Timetable.Instance.UpdateTempt(
+                    CameraControl.Instance.CurrMap
+                );
+
+                Timetable.Instance.gameObject.SetActive(
+                    LV.Instance.CurrLVType != LVType.IZombie &&
+                    LV.Instance.CurrLVType != LVType.VaseBreaker
+                );
+            }
+
+            return true;
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError(
+                "LVManager: error al finalizar el nivel: " +
+                exception.Message
+            );
+            return false;
+        }
     }
 
     private IEnumerator WaitForBattleUI()
@@ -415,15 +438,35 @@ public class LVManager : MonoBehaviour
 
         if (GameManager.Instance == null ||
             LV.Instance == null ||
-            SpectatorList.Instance == null)
+            SpectatorList.Instance == null ||
+            MapManager.Instance == null ||
+            CameraControl.Instance == null)
         {
             Debug.LogError(
-                "LVManager: faltan GameManager, LV o SpectatorList."
+                "LVManager: faltan GameManager, LV, SpectatorList, MapManager o CameraControl."
             );
             yield break;
         }
 
         yield return WaitForBattleUI();
+
+        // BattleUI can time out or scene services can be destroyed while the
+        // coroutine is waiting. Revalidate the complete startup dependency set
+        // before reading player data or mutating the level state.
+        if (UIManager.Instance == null ||
+            FlagMeter.Instance == null ||
+            SeedBank.Instance == null ||
+            GameManager.Instance == null ||
+            LV.Instance == null ||
+            SpectatorList.Instance == null ||
+            MapManager.Instance == null ||
+            CameraControl.Instance == null)
+        {
+            FailLevelStart(
+                "El arranque del nivel se canceló porque BattleUI o un servicio de escena desapareció durante la inicialización."
+            );
+            yield break;
+        }
 
         if (FlagMeter.Instance == null)
         {
@@ -484,10 +527,55 @@ public class LVManager : MonoBehaviour
             }
 
             if (loadBag.BoolTypes == null ||
-                loadBag.BoolTypes.Count == 0)
+                loadBag.BoolTypes.Count < 4)
             {
                 Debug.LogError(
-                    "LVManager: LoadLVBag.BoolTypes está vacío."
+                    "LVManager: LoadLVBag.BoolTypes debe contener las cuatro opciones de nivel."
+                );
+                yield break;
+            }
+
+            if (loadBag.LoadMapTypes == null || loadBag.LoadMapTypes.Count == 0 ||
+                loadBag.ZTypesSplit == null || loadBag.ZombieTypes == null)
+            {
+                Debug.LogError(
+                    "LVManager: LoadLVBag no contiene la distribución de zombis."
+                );
+                yield break;
+            }
+
+            // Normal levels carry one zombie-type split per map. A zero-length
+            // split list is valid for modes such as PvP, IZombie and Vase Breaker,
+            // which do not use the regular wave-spawn lists.
+            if (loadBag.ZTypesSplit.Count != 0 &&
+                loadBag.ZTypesSplit.Count != loadBag.LoadMapTypes.Count)
+            {
+                Debug.LogError(
+                    "LVManager: la cantidad de grupos de zombis no coincide con la cantidad de mapas."
+                );
+                yield break;
+            }
+
+            int totalZombieEntries = 0;
+            for (int i = 0; i < loadBag.ZTypesSplit.Count; i++)
+            {
+                int splitLength = loadBag.ZTypesSplit[i];
+                if (splitLength < 0 ||
+                    splitLength > loadBag.ZombieTypes.Count - totalZombieEntries)
+                {
+                    Debug.LogError(
+                        "LVManager: LoadLVBag contiene una longitud de zombis inválida."
+                    );
+                    yield break;
+                }
+
+                totalZombieEntries += splitLength;
+            }
+
+            if (totalZombieEntries != loadBag.ZombieTypes.Count)
+            {
+                Debug.LogError(
+                    "LVManager: la distribución de zombis no coincide con los datos recibidos."
                 );
                 yield break;
             }
@@ -684,6 +772,48 @@ public class LVManager : MonoBehaviour
             }
         }
 
+        // A non-empty level definition is not enough: MapManager may have
+        // skipped a missing prefab or a prefab without MapBase. Do not mark
+        // startup successful with only part of the configured world.
+        if (MapManager.Instance.mapList == null ||
+            LV.Instance.LoadMapTypes == null ||
+            MapManager.Instance.mapList.Count != LV.Instance.LoadMapTypes.Count)
+        {
+            Debug.LogError(
+                "LVManager: el número de mapas creados no coincide con los mapas configurados para el nivel."
+            );
+            yield break;
+        }
+
+        for (int mapIndex = 0;
+            mapIndex < MapManager.Instance.mapList.Count;
+            mapIndex++)
+        {
+            MapBase createdMap = MapManager.Instance.mapList[mapIndex];
+            if (createdMap == null ||
+                createdMap.GridList == null ||
+                createdMap.GridList.Count == 0)
+            {
+                Debug.LogError(
+                    "LVManager: se creó un mapa sin una lista de grids válida."
+                );
+                yield break;
+            }
+
+            for (int gridIndex = 0;
+                gridIndex < createdMap.GridList.Count;
+                gridIndex++)
+            {
+                if (createdMap.GridList[gridIndex] == null)
+                {
+                    Debug.LogError(
+                        "LVManager: se encontró un grid nulo en un mapa recién creado."
+                    );
+                    yield break;
+                }
+            }
+        }
+
         if (isServer)
         {
             LoadBattlePlayerList(
@@ -737,6 +867,12 @@ public class LVManager : MonoBehaviour
                 LV.Instance.LvName,
                 LevelSelector.Instance.IsEasy
             );
+        }
+
+        if (SeedBank.Instance == null)
+        {
+            Debug.LogError("LVManager: SeedBank desapareció antes de crear los espacios de cartas.");
+            yield break;
         }
 
         SeedBank.Instance.SpawnCardSlot();
@@ -808,6 +944,7 @@ public class LVManager : MonoBehaviour
                     BankType.ConveryorBelt ||
                 LV.Instance.CurrBankType ==
                     BankType.SlotMachine ||
+                LV.Instance.LvSpStates != null &&
                 LV.Instance.LvSpStates.Contains(
                     LVSpState.RainPlant
                 )
@@ -871,6 +1008,11 @@ public class LVManager : MonoBehaviour
 
     private void FailLevelStart(string reason)
     {
+        // Capture whether startup had entered a state that can leave a partial
+        // world behind. The outer startup coroutine may report the same failure
+        // after StartLv already called this method, so cleanup is idempotent.
+        bool needsCleanup = levelStarting || levelReady || InGame;
+
         startLvSucceeded = false;
         levelReady = false;
         levelStarting = false;
@@ -882,6 +1024,9 @@ public class LVManager : MonoBehaviour
 
         StartGameCoroutine = null;
         StartSubLevelCoroutine = null;
+
+        if (needsCleanup)
+            QuitBattleGame(StartScenceAnim: false);
     }
 
     private void LoadBattlePlayerList(
@@ -1108,6 +1253,12 @@ public class LVManager : MonoBehaviour
 
     private void PlayChooseCardBgAudio()
     {
+        if (GameManager.Instance == null)
+        {
+            Debug.LogWarning("LVManager: no se puede reproducir el audio de selección sin GameManager.");
+            return;
+        }
+
         if (GameManager.Instance.isClient)
         {
             StartCoroutine(
@@ -1141,33 +1292,28 @@ public class LVManager : MonoBehaviour
     public void QuitBattleGame(
         bool StartScenceAnim = true)
     {
-        if (GameManager.Instance.isServer)
+        if (GameManager.Instance != null && GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null)
         {
             OnlineNetworkServer.Instance.LoadLv(
-                new LoadLVBag
-                {
-                    LoadType = 2
-                }
+                new LoadLVBag { LoadType = 2 }
             );
         }
 
         ResetScence();
 
-        LevelSelector.Instance.LoadLastLv();
-        PvPSelector.Instance.ResetPvPInfo();
-        CreatePanel.Instance.LvRest();
-
-        AudioManager.Instance.PlayBgAudio(
-            BgmType.Nor
-        );
-
-        CameraControl.Instance.SetPosition(
-            Vector2.down * 30f
-        );
-
-        StartSceneManager.Instance.LoadStartScence(
-            StartScenceAnim
-        );
+        if (LevelSelector.Instance != null)
+            LevelSelector.Instance.LoadLastLv();
+        if (PvPSelector.Instance != null)
+            PvPSelector.Instance.ResetPvPInfo();
+        if (CreatePanel.Instance != null)
+            CreatePanel.Instance.LvRest();
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayBgAudio(BgmType.Nor);
+        if (CameraControl.Instance != null)
+            CameraControl.Instance.SetPosition(Vector2.down * 30f);
+        if (StartSceneManager.Instance != null)
+            StartSceneManager.Instance.LoadStartScence(StartScenceAnim);
     }
 
     public void ReStartGame()
@@ -1179,57 +1325,31 @@ public class LVManager : MonoBehaviour
             );
         }
 
-        if (GameManager.Instance.isServer)
+        if (GameManager.Instance != null && GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null)
         {
             OnlineNetworkServer.Instance.LoadLv(
-                new LoadLVBag
-                {
-                    LoadType = 1
-                }
+                new LoadLVBag { LoadType = 1 }
             );
         }
 
         ResetScence();
-        LevelSelector.Instance.StartCurrGame();
+        if (LevelSelector.Instance != null)
+            LevelSelector.Instance.StartCurrGame();
     }
 
     private void StopLevelCoroutines()
     {
-        if (StartGameCoroutine != null)
-        {
-            StopCoroutine(
-                StartGameCoroutine
-            );
+        // Stop every coroutine owned by LVManager, including delayed WaitTimeDo
+        // callbacks that are not stored in one of the named coroutine fields.
+        // Otherwise an old setup/wave callback can fire after a restart and
+        // observe the new levelReady state as if it belonged to the old level.
+        StopAllCoroutines();
 
-            StartGameCoroutine = null;
-        }
-
-        if (StartSubLevelCoroutine != null)
-        {
-            StopCoroutine(
-                StartSubLevelCoroutine
-            );
-
-            StartSubLevelCoroutine = null;
-        }
-
-        if (RestSpawnCoroutine != null)
-        {
-            StopCoroutine(
-                RestSpawnCoroutine
-            );
-
-            RestSpawnCoroutine = null;
-        }
-
-        if (AutoNextWaveCoroutine != null)
-        {
-            StopCoroutine(
-                AutoNextWaveCoroutine
-            );
-
-            AutoNextWaveCoroutine = null;
-        }
+        StartGameCoroutine = null;
+        StartSubLevelCoroutine = null;
+        RestSpawnCoroutine = null;
+        AutoNextWaveCoroutine = null;
 
         isWaitSpawn = false;
         waitingGoNextWave = false;
@@ -1247,31 +1367,42 @@ public class LVManager : MonoBehaviour
         levelStarting = false;
         startLvSucceeded = false;
 
-        GobalLight.Instance.gobalLight.intensity = 1f;
+        if (GobalLight.Instance != null && GobalLight.Instance.gobalLight != null)
+            GobalLight.Instance.gobalLight.intensity = 1f;
 
-        AudioManager.Instance.ChangeMapReset();
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.ChangeMapReset();
+        if (SeedBank.Instance != null)
+            SeedBank.Instance.isCanClick = true;
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.StopLVStartEF();
+            if (UIManager.Instance.OverPanel != null)
+                UIManager.Instance.OverPanel.gameObject.SetActive(false);
+            if (UIManager.Instance.LogPanel != null)
+                UIManager.Instance.LogPanel.Close();
+            if (UIManager.Instance.BattleUI != null)
+                UIManager.Instance.BattleUI.SetActive(false);
+            if (UIManager.Instance.LastStandBtn != null)
+                UIManager.Instance.LastStandBtn.gameObject.SetActive(false);
+        }
 
-        SeedBank.Instance.isCanClick = true;
+        if (PlantManager.Instance != null)
+            PlantManager.Instance.LvReset();
+        if (ZombieManager.Instance != null)
+            ZombieManager.Instance.LvReset();
+        if (SkyManager.Instance != null)
+            SkyManager.Instance.ResetAll();
+        if (MapManager.Instance != null)
+            MapManager.Instance.ResetScence();
 
-        UIManager.Instance.StopLVStartEF();
+        if (PoolManager.Instance != null)
+            PoolManager.Instance.ClearPool();
 
-        UIManager.Instance.OverPanel.gameObject.SetActive(false);
-
-        PlantManager.Instance.LvReset();
-        ZombieManager.Instance.LvReset();
-        SkyManager.Instance.ResetAll();
-        MapManager.Instance.ResetScence();
-
-        PoolManager.Instance.ClearPool();
-
-        UIManager.Instance.LogPanel.Close();
-
-        UIManager.Instance.BattleUI?.SetActive(false);
-
-        Timetable.Instance.LvReset();
-        EffectPanel.Instance.LvReset();
-
-        UIManager.Instance.LastStandBtn.gameObject.SetActive(false);
+        if (Timetable.Instance != null)
+            Timetable.Instance.LvReset();
+        if (EffectPanel.Instance != null)
+            EffectPanel.Instance.LvReset();
 
         for (
             int i = transform.childCount - 1;
@@ -1286,10 +1417,13 @@ public class LVManager : MonoBehaviour
 
         StopLevelCoroutines();
 
-        GameManager.Instance.SaveSAInfo();
+        if (GameManager.Instance != null)
+            GameManager.Instance.SaveSAInfo();
 
-        LvItemManager.Instance.LvReset();
-        BigTitle.Instance.LvReset();
+        if (LvItemManager.Instance != null)
+            LvItemManager.Instance.LvReset();
+        if (BigTitle.Instance != null)
+            BigTitle.Instance.LvReset();
     }
 
     private void ResetLv()
@@ -1301,29 +1435,39 @@ public class LVManager : MonoBehaviour
         isBigWave = false;
         LastStandNoCd = false;
         LvStartAction = null;
+        runStartRequested = false;
         CurrLVState = LVState.Start;
 
-        PlayerManager.Instance.ClearMoney();
-        CobCannonTarget.Instance.StopAim();
-        Shovel.Instance.CancelShovel();
+        if (PlayerManager.Instance != null)
+            PlayerManager.Instance.ClearMoney();
+        if (CobCannonTarget.Instance != null)
+            CobCannonTarget.Instance.StopAim();
+        if (Shovel.Instance != null)
+            Shovel.Instance.CancelShovel();
 
-        SeedBank.Instance.ClearCardSlot();
-        SeedBank.Instance.StartMoveBack(false);
+        if (SeedBank.Instance != null)
+        {
+            SeedBank.Instance.ClearCardSlot();
+            SeedBank.Instance.StartMoveBack(false);
+        }
 
         SetChoosers(
             false,
             false
         );
 
-        NextWaveBtn.Instance.CloseBtn();
-        SkipRestBtn.Instance.CloseBtn();
-
-        AcvmentManager.Instance.LVResetThis();
-
-        UIManager.Instance.SetPanel.LvReset();
-
-        SkyManager.Instance.StopTime();
-        PlayerManager.Instance.LvReset();
+        if (NextWaveBtn.Instance != null)
+            NextWaveBtn.Instance.CloseBtn();
+        if (SkipRestBtn.Instance != null)
+            SkipRestBtn.Instance.CloseBtn();
+        if (AcvmentManager.Instance != null)
+            AcvmentManager.Instance.LVResetThis();
+        if (UIManager.Instance != null && UIManager.Instance.SetPanel != null)
+            UIManager.Instance.SetPanel.LvReset();
+        if (SkyManager.Instance != null)
+            SkyManager.Instance.StopTime();
+        if (PlayerManager.Instance != null)
+            PlayerManager.Instance.LvReset();
     }
 
     private void SetChoosers(
@@ -1360,10 +1504,11 @@ public class LVManager : MonoBehaviour
 
     public void ZombieGameOver(Vector2 overPos)
     {
-        if (LvDontFail)
+        if (LvDontFail || GameManager.Instance == null)
             return;
 
-        if (GameManager.Instance.isServer)
+        if (GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null)
         {
             OnlineNetworkServer.Instance.GameOver(
                 new GameOver
@@ -1382,29 +1527,35 @@ public class LVManager : MonoBehaviour
 
         StopAllCoroutines();
 
-        CameraControl.Instance.GoOtherYard(
-            MapManager.Instance.mapList.IndexOf(
-                MapManager.Instance.GetCurrMap(overPos)
-            )
-        );
+        if (CameraControl.Instance != null &&
+            MapManager.Instance != null &&
+            MapManager.Instance.mapList != null)
+        {
+            CameraControl.Instance.GoOtherYard(
+                MapManager.Instance.mapList.IndexOf(
+                    MapManager.Instance.GetCurrMap(overPos)
+                )
+            );
+        }
 
-        Shovel.Instance.CancelShovel();
-        SkyManager.Instance.ResetAll();
-        MapManager.Instance.GameOverPause();
-        PlantManager.Instance.GameOverPause();
-        ZombieManager.Instance.GameOverPause();
-        AudioManager.Instance.StopBgAudio();
-        SeedBank.Instance.AllCancelPlace(true);
+        if (Shovel.Instance != null) Shovel.Instance.CancelShovel();
+        if (SkyManager.Instance != null) SkyManager.Instance.ResetAll();
+        if (MapManager.Instance != null) MapManager.Instance.GameOverPause();
+        if (PlantManager.Instance != null) PlantManager.Instance.GameOverPause();
+        if (ZombieManager.Instance != null) ZombieManager.Instance.GameOverPause();
+        if (AudioManager.Instance != null) AudioManager.Instance.StopBgAudio();
+        if (SeedBank.Instance != null) SeedBank.Instance.AllCancelPlace(true);
 
-        PlayEffect(
-            GameManager.Instance.AudioConf.GameOver
-        );
+        if (GameManager.Instance != null &&
+            GameManager.Instance.AudioConf != null)
+        {
+            PlayEffect(GameManager.Instance.AudioConf.GameOver);
+            PlayEffect(GameManager.Instance.AudioConf.EatPlant1);
+        }
 
-        PlayEffect(
-            GameManager.Instance.AudioConf.EatPlant1
-        );
-
-        UIManager.Instance.OverPanel.Over();
+        if (UIManager.Instance != null &&
+            UIManager.Instance.OverPanel != null)
+            UIManager.Instance.OverPanel.Over();
     }
 
     public void GameOver2()
@@ -1414,17 +1565,17 @@ public class LVManager : MonoBehaviour
 
         StopAllCoroutines();
 
-        Shovel.Instance.CancelShovel();
-        SkyManager.Instance.ResetAll();
-        MapManager.Instance.GameOverPause();
-        PlantManager.Instance.GameOverPause();
-        ZombieManager.Instance.GameOverPause();
-        AudioManager.Instance.StopBgAudio();
-        SeedBank.Instance.AllCancelPlace(true);
+        if (Shovel.Instance != null) Shovel.Instance.CancelShovel();
+        if (SkyManager.Instance != null) SkyManager.Instance.ResetAll();
+        if (MapManager.Instance != null) MapManager.Instance.GameOverPause();
+        if (PlantManager.Instance != null) PlantManager.Instance.GameOverPause();
+        if (ZombieManager.Instance != null) ZombieManager.Instance.GameOverPause();
+        if (AudioManager.Instance != null) AudioManager.Instance.StopBgAudio();
+        if (SeedBank.Instance != null) SeedBank.Instance.AllCancelPlace(true);
 
-        PlayEffect(
-            GameManager.Instance.AudioConf.GameOver
-        );
+        if (GameManager.Instance != null &&
+            GameManager.Instance.AudioConf != null)
+            PlayEffect(GameManager.Instance.AudioConf.GameOver);
 
         OverPanelEvent();
     }
@@ -1433,10 +1584,13 @@ public class LVManager : MonoBehaviour
         Vector2 overPos,
         bool isRedFail)
     {
-        if (LvDontFail)
+        if (LvDontFail ||
+            GameManager.Instance == null ||
+            PvPSelector.Instance == null)
             return;
 
-        if (GameManager.Instance.isServer)
+        if (GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null)
         {
             OnlineNetworkServer.Instance.GameOver(
                 new GameOver
@@ -1449,36 +1603,40 @@ public class LVManager : MonoBehaviour
 
         StopAllCoroutines();
 
-        CameraControl.Instance.GoOtherYard(
-            MapManager.Instance.mapList.IndexOf(
-                MapManager.Instance.GetCurrMap(overPos)
-            )
-        );
-
-        Shovel.Instance.CancelShovel();
-        SkyManager.Instance.ResetAll();
-        MapManager.Instance.GameOverPause();
-        PlantManager.Instance.GameOverPause();
-        ZombieManager.Instance.GameOverPause();
-        AudioManager.Instance.StopBgAudio();
-        SeedBank.Instance.AllCancelPlace(true);
-
-        if (PvPSelector.Instance.LocalIsRedTeam)
+        if (CameraControl.Instance != null &&
+            MapManager.Instance != null &&
+            MapManager.Instance.mapList != null)
         {
+            CameraControl.Instance.GoOtherYard(
+                MapManager.Instance.mapList.IndexOf(
+                    MapManager.Instance.GetCurrMap(overPos)
+                )
+            );
+        }
+
+        if (Shovel.Instance != null) Shovel.Instance.CancelShovel();
+        if (SkyManager.Instance != null) SkyManager.Instance.ResetAll();
+        if (MapManager.Instance != null) MapManager.Instance.GameOverPause();
+        if (PlantManager.Instance != null) PlantManager.Instance.GameOverPause();
+        if (ZombieManager.Instance != null) ZombieManager.Instance.GameOverPause();
+        if (AudioManager.Instance != null) AudioManager.Instance.StopBgAudio();
+        if (SeedBank.Instance != null) SeedBank.Instance.AllCancelPlace(true);
+
+        if (GameManager.Instance.AudioConf != null)
+        {
+            bool localTeamLost =
+                PvPSelector.Instance.LocalIsRedTeam == isRedFail;
+
             PlayEffect(
-                isRedFail
+                localTeamLost
                     ? GameManager.Instance.AudioConf.GameOver
                     : GameManager.Instance.AudioConf.GameWin
             );
         }
-        else
-        {
-            PlayEffect(
-                isRedFail
-                    ? GameManager.Instance.AudioConf.GameWin
-                    : GameManager.Instance.AudioConf.GameOver
-            );
-        }
+
+        if (UIManager.Instance == null ||
+            UIManager.Instance.LogPanel == null)
+            return;
 
         UIManager.Instance.LogPanel.DisplayLog(
             isRedFail
@@ -1486,42 +1644,55 @@ public class LVManager : MonoBehaviour
                 : "红方获得胜利！",
             () =>
             {
-                if (!GameManager.Instance.isClient)
+                if (GameManager.Instance != null &&
+                    !GameManager.Instance.isClient)
                     QuitBattleGame();
             }
         );
 
-        UIManager.Instance.LogPanel.ButtonText.text =
-            "返回主界面";
+        if (UIManager.Instance.LogPanel.ButtonText != null)
+            UIManager.Instance.LogPanel.ButtonText.text = "返回主界面";
 
-        if (GameManager.Instance.isClient)
+        if (GameManager.Instance.isClient &&
+            UIManager.Instance.LogPanel.Button != null)
         {
-            UIManager.Instance.LogPanel.Button.gameObject
-                .SetActive(false);
+            UIManager.Instance.LogPanel.Button.gameObject.SetActive(false);
         }
     }
 
     public void OverPanelEvent()
     {
-        if (GameManager.Instance.isClient)
+        if (GameManager.Instance == null ||
+            GameManager.Instance.isClient ||
+            UIManager.Instance == null ||
+            UIManager.Instance.LogPanel == null)
             return;
 
         UIManager.Instance.LogPanel.DisplayLog(
             "游戏结束。",
             () =>
             {
-                if (!GameManager.Instance.isClient)
+                if (GameManager.Instance != null &&
+                    !GameManager.Instance.isClient)
+                {
                     ReStartGame();
+                }
             }
         );
 
-        UIManager.Instance.LogPanel.ButtonText.text =
-            "重新开始";
+        if (UIManager.Instance.LogPanel.ButtonText != null)
+            UIManager.Instance.LogPanel.ButtonText.text = "重新开始";
     }
 
     public void GameWin(Booty booty)
     {
         CurrLVState = LVState.End;
+
+        if (LV.Instance == null)
+        {
+            QuitBattleGame();
+            return;
+        }
 
         if (LV.Instance.CurrLVType == LVType.PvP)
         {
@@ -1531,20 +1702,40 @@ public class LVManager : MonoBehaviour
 
         OnlyBooty = null;
 
+        if (AwardScence.Instance == null)
+        {
+            Debug.LogWarning(
+                "LVManager: AwardScence is unavailable; returning to the start menu."
+            );
+            QuitBattleGame();
+            return;
+        }
+
         ResetScence();
 
         AwardScence.Instance.JumpTo(
             booty,
             () =>
             {
-                if (GameManager.Instance.isClient)
+                if (GameManager.Instance == null ||
+                    GameManager.Instance.isClient)
+                {
                     return;
+                }
 
-                if (
+                if (LV.Instance == null)
+                {
+                    QuitBattleGame();
+                    return;
+                }
+
+                StartScene.MapStoneBase selectedStone =
+                    GameManager.Instance.SelectedStone;
+
+                if (selectedStone != null &&
+                    LevelSelector.Instance != null &&
                     LV.Instance.CurrLvId % 10000 <
-                    GameManager.Instance.SelectedStone
-                        .AdventureLvNum
-                )
+                    selectedStone.AdventureLvNum)
                 {
                     LevelSelector.Instance.LoadLastLv();
 
@@ -1563,6 +1754,25 @@ public class LVManager : MonoBehaviour
 
     public void StartRunLv()
     {
+        if (runStartRequested || GameIsStart || levelStarting)
+            return;
+
+        if (SeedBank.Instance == null || LV.Instance == null)
+        {
+            Debug.LogError("LVManager: no se puede iniciar la animación de comienzo; falta SeedBank o LV.");
+            return;
+        }
+
+        if (LV.Instance.CurrLVType != LVType.PvP &&
+            CameraControl.Instance == null)
+        {
+            Debug.LogError("LVManager: CameraControl.Instance es null; se cancela el movimiento de cámara inicial.");
+            return;
+        }
+
+        // The host and clients can receive repeated start clicks/messages.
+        // Only one delayed camera/start transition may be scheduled per level.
+        runStartRequested = true;
         SeedBank.Instance.isCanClick = false;
 
         if (LV.Instance.CurrLVType == LVType.PvP)
@@ -1584,6 +1794,12 @@ public class LVManager : MonoBehaviour
 
     public void LVStartCameraAction()
     {
+        if (SeedBank.Instance == null || LV.Instance == null)
+        {
+            Debug.LogError("LVManager: no se puede mostrar el banco inicial; falta SeedBank o LV.");
+            return;
+        }
+
         SeedBank.Instance.StartMove(
             LV.Instance.CurrSeedBankType
         );
@@ -1614,6 +1830,15 @@ public class LVManager : MonoBehaviour
         List<CardType> cards,
         bool canAddSlot = true)
     {
+        if (GameManager.Instance == null || SeedBank.Instance == null)
+        {
+            Debug.LogWarning("LVManager: se omite la carga de cartas porque GameManager o SeedBank no está disponible.");
+            return;
+        }
+
+        if (cards == null)
+            cards = new List<CardType>();
+
         if (!GameManager.Instance.isOnline)
         {
             SeedBank.Instance.AddCards(
@@ -1627,10 +1852,16 @@ public class LVManager : MonoBehaviour
         if (!GameManager.Instance.isServer)
             return;
 
+        if (OnlineNetworkServer.Instance == null || SpectatorList.Instance == null)
+        {
+            Debug.LogError("LVManager: no se pueden distribuir las cartas; falta el servidor o la lista de espectadores.");
+            return;
+        }
+
         List<string> players =
             SpectatorList.Instance.GetNoSpectatorPlayerList();
 
-        if (players.Count == 0)
+        if (players == null || players.Count == 0)
             return;
 
         List<List<CardType>> splitCards =
@@ -1662,10 +1893,15 @@ public class LVManager : MonoBehaviour
 
     public void LVStartCameraBackAction()
     {
-        if (LV.Instance.CurrLVType == LVType.Normal)
+        if (LV.Instance == null)
+            return;
+
+        if (LV.Instance.CurrLVType == LVType.Normal &&
+            ZombieManager.Instance != null)
             ZombieManager.Instance.ClearAllZombie();
 
         if (
+            LV.Instance.LvSpStates != null &&
             LV.Instance.LvSpStates.Contains(
                 LVSpState.LastStand
             )
@@ -1673,7 +1909,7 @@ public class LVManager : MonoBehaviour
         {
             LVStartEFOver();
         }
-        else
+        else if (UIManager.Instance != null)
         {
             UIManager.Instance.ShowLVStartEF();
         }
@@ -1681,31 +1917,32 @@ public class LVManager : MonoBehaviour
 
     public void LVStartEFOver()
     {
+        if (LV.Instance == null ||
+            SeedBank.Instance == null)
+            return;
+
         startRunLV();
 
         SeedBank.Instance.isCanClick = true;
         CurrLVState = LVState.Fighting;
 
-        if (
-            LV.Instance.CurrLVType == LVType.IZombie ||
-            LV.Instance.CurrLVType == LVType.VaseBreaker
-        )
+        if (AudioManager.Instance != null)
         {
-            AudioManager.Instance.PlayBgAudio(
-                BgmType.Cerebrawl
-            );
-        }
-        else if (SkyManager.Instance.GetIsDay())
-        {
-            AudioManager.Instance.PlayBgAudio(
-                LV.Instance.DayBgm
-            );
-        }
-        else
-        {
-            AudioManager.Instance.PlayBgAudio(
-                LV.Instance.NightBgm
-            );
+            if (
+                LV.Instance.CurrLVType == LVType.IZombie ||
+                LV.Instance.CurrLVType == LVType.VaseBreaker
+            )
+            {
+                AudioManager.Instance.PlayBgAudio(BgmType.Cerebrawl);
+            }
+            else if (SkyManager.Instance != null && SkyManager.Instance.GetIsDay())
+            {
+                AudioManager.Instance.PlayBgAudio(LV.Instance.DayBgm);
+            }
+            else
+            {
+                AudioManager.Instance.PlayBgAudio(LV.Instance.NightBgm);
+            }
         }
 
         LV.Instance.StartAction?.Invoke();
@@ -1746,6 +1983,12 @@ public class LVManager : MonoBehaviour
 
     public void StartLastStand()
     {
+        if (GameManager.Instance == null ||
+            SeedBank.Instance == null ||
+            UIManager.Instance == null ||
+            UIManager.Instance.LastStandBtn == null)
+            return;
+
         RunLv();
 
         LastStandNoCd = false;
@@ -1755,7 +1998,8 @@ public class LVManager : MonoBehaviour
         UIManager.Instance.LastStandBtn.gameObject
             .SetActive(false);
 
-        if (GameManager.Instance.isServer)
+        if (GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null)
         {
             OnlineNetworkServer.Instance.BigWaveComing(
                 new WaveComing
@@ -1768,9 +2012,15 @@ public class LVManager : MonoBehaviour
 
     private void startRunLV()
     {
+        if (LV.Instance == null ||
+            GameManager.Instance == null ||
+            SeedBank.Instance == null)
+            return;
+
         if (LV.Instance.CurrLVType == LVType.PvP)
         {
-            SkyManager.Instance.StartTime();
+            if (SkyManager.Instance != null)
+                SkyManager.Instance.StartTime();
             return;
         }
 
@@ -1783,6 +2033,7 @@ public class LVManager : MonoBehaviour
         }
 
         if (
+            LV.Instance.LvSpStates != null &&
             LV.Instance.LvSpStates.Contains(
                 LVSpState.LastStand
             )
@@ -1792,14 +2043,14 @@ public class LVManager : MonoBehaviour
 
             SeedBank.Instance.ClearAllCD();
 
-            ChatInput.Instance.AddMessage(
-                "开始建造你的阵型！！"
-            );
+            if (ChatInput.Instance != null)
+                ChatInput.Instance.AddMessage("开始建造你的阵型！！");
 
-            if (!GameManager.Instance.isClient)
+            if (!GameManager.Instance.isClient &&
+                UIManager.Instance != null &&
+                UIManager.Instance.LastStandBtn != null)
             {
-                UIManager.Instance.LastStandBtn.gameObject
-                    .SetActive(true);
+                UIManager.Instance.LastStandBtn.gameObject.SetActive(true);
             }
         }
         else
@@ -1810,6 +2061,14 @@ public class LVManager : MonoBehaviour
 
     private void RunLv()
     {
+        if (SkyManager.Instance == null ||
+            GameManager.Instance == null ||
+            LV.Instance == null)
+        {
+            Debug.LogError("LVManager: no se puede iniciar la oleada; faltan SkyManager, GameManager o LV.");
+            return;
+        }
+
         SkyManager.Instance.StartTime();
 
         if (GameManager.Instance.isClient)
@@ -1837,9 +2096,11 @@ public class LVManager : MonoBehaviour
                         isWaitSpawn = false;
                         AutoStartNextWave();
 
-                        PlayEffect(
-                            GameManager.Instance.AudioConf.Awooga
-                        );
+                        if (GameManager.Instance != null &&
+                            GameManager.Instance.AudioConf != null)
+                        {
+                            PlayEffect(GameManager.Instance.AudioConf.Awooga);
+                        }
                     },
                     time
                 )
@@ -1849,7 +2110,8 @@ public class LVManager : MonoBehaviour
         {
             IsRestTime = true;
 
-            SkipRestBtn.Instance.CanSkipWave();
+            if (SkipRestBtn.Instance != null)
+                SkipRestBtn.Instance.CanSkipWave();
 
             if (RestSpawnCoroutine != null)
                 StopCoroutine(
@@ -1889,8 +2151,13 @@ public class LVManager : MonoBehaviour
     {
         if (!levelReady ||
             MapManager.Instance == null ||
+            MapManager.Instance.mapList == null ||
             LV.Instance == null ||
-            ZombieManager.Instance == null)
+            LV.Instance.Weights == null ||
+            LV.Instance.Weights.Count == 0 ||
+            LV.Instance.Weights[0] == null ||
+            ZombieManager.Instance == null ||
+            NextWaveBtn.Instance == null)
         {
             return;
         }
@@ -1899,7 +2166,6 @@ public class LVManager : MonoBehaviour
             MapManager.Instance.mapList.Count * 2;
 
         if (
-            LV.Instance.Weights.Count > 0 &&
             CanHandNextWave &&
             ZombieManager.Instance.GetZombieNum() <= limit &&
             CurrLVWave <
@@ -1922,24 +2188,22 @@ public class LVManager : MonoBehaviour
 
     private IEnumerator AutoNextWave(float time)
     {
-        CanHandNextWave = false;
+        if (MapManager.Instance == null || MapManager.Instance.mapList == null)
+        {
+            Debug.LogError("LVManager: cannot schedule the next wave without an active map list.");
+            yield break;
+        }
 
-        int handTime =
-            15 +
-            MapManager.Instance.mapList.Count * 5;
+        CanHandNextWave = false;
+        int handTime = 15 + MapManager.Instance.mapList.Count * 5;
+        time = Mathf.Max(0f, time);
 
         if (time > handTime)
         {
-            yield return new WaitForSeconds(
-                handTime
-            );
-
+            yield return new WaitForSeconds(handTime);
             CanHandNextWave = true;
             CheckNextWaveBtn();
-
-            yield return new WaitForSeconds(
-                time - handTime
-            );
+            yield return new WaitForSeconds(Mathf.Max(0f, time - handTime));
         }
         else
         {
@@ -1947,10 +2211,613 @@ public class LVManager : MonoBehaviour
         }
 
         CanHandNextWave = false;
-
-        NextWaveBtn.Instance.CloseBtn();
+        if (NextWaveBtn.Instance != null)
+            NextWaveBtn.Instance.CloseBtn();
 
         OnAllZombieDeadAction();
+    }
+
+    private void AllTime()
+    {
+        if (LV.Instance == null ||
+            LV.Instance.Weights == null ||
+            LV.Instance.Weights.Count == 0 ||
+            LV.Instance.Weights[0] == null ||
+            MapManager.Instance == null ||
+            MapManager.Instance.mapList == null)
+        {
+            LvTotalTime = 0;
+            return;
+        }
+
+        int waveCount = LV.Instance.Weights[0].Count;
+        int mapCount = MapManager.Instance.mapList.Count;
+        if (LV.Instance.Weights.Count < mapCount)
+        {
+            Debug.LogError("LVManager: level weights do not contain an entry for every active map.");
+            LvTotalTime = 0;
+            return;
+        }
+
+        for (int i = 0; i < mapCount; i++)
+        {
+            if (LV.Instance.Weights[i] == null || LV.Instance.Weights[i].Count < waveCount)
+            {
+                Debug.LogError("LVManager: a level weight row is null or shorter than the first row.");
+                LvTotalTime = 0;
+                return;
+            }
+        }
+
+        int totalTime = CurrSubLv == 0 ? (int)LV.Instance.SetupTime.y : 0;
+        totalTime += LV.Instance.BigWaveNum != null ? LV.Instance.BigWaveNum.Count * 4 : 0;
+        totalTime += waveCount * 5;
+
+        for (int i = 0; i < waveCount; i++)
+        {
+            List<int> weights = new List<int>();
+            for (int j = 0; j < mapCount; j++)
+                weights.Add(LV.Instance.Weights[j][i]);
+
+            totalTime += GetAutoTime(weights);
+        }
+
+        LvTotalTime = totalTime;
+    }
+
+    private IEnumerator WaitTimeDo(
+        UnityAction action,
+        float time)
+    {
+        yield return new WaitForSeconds(time);
+        action?.Invoke();
+    }
+
+    public void ZombieNumChange(int num)
+    {
+        if (!IsRestTime ||
+            SkipRestBtn.Instance == null)
+        {
+            return;
+        }
+
+        if (num > 0)
+            SkipRestBtn.Instance.CloseBtn();
+        else if (LvTotalTime > 10)
+            if (SkipRestBtn.Instance != null)
+                SkipRestBtn.Instance.CanSkipWave();
+    }
+
+    public void SumWeight()
+    {
+        if (LV.Instance == null ||
+            LV.Instance.Weights == null ||
+            LV.Instance.Weights.Count == 0 ||
+            LV.Instance.Weights[0] == null ||
+            LV.Instance.BigWaveNum == null)
+        {
+            AllWeight = 0;
+            return;
+        }
+
+        int waveCount = LV.Instance.Weights[0].Count;
+        for (int i = 0; i < LV.Instance.Weights.Count; i++)
+        {
+            if (LV.Instance.Weights[i] == null || LV.Instance.Weights[i].Count < waveCount)
+            {
+                Debug.LogError("LVManager: invalid level weight row; total weight was reset.");
+                AllWeight = 0;
+                return;
+            }
+        }
+
+        AllWeight = 0;
+        int bigWave = 0;
+        for (int i = 0; i < waveCount; i++)
+        {
+            if (bigWave < LV.Instance.BigWaveNum.Count &&
+                i == LV.Instance.BigWaveNum[bigWave])
+            {
+                bigWave++;
+                continue;
+            }
+
+            for (int j = 0; j < LV.Instance.Weights.Count; j++)
+                AllWeight += Mathf.Max(0, LV.Instance.Weights[j][i]);
+        }
+    }
+
+    public void SpawnBooty(
+        Vector3 pos,
+        SynBooty syn1 = null)
+    {
+        if (BootyIsAppeared ||
+            GameManager.Instance == null ||
+            GameManager.Instance.GameConf == null ||
+            GameManager.Instance.GameConf.Moneybag == null ||
+            MapManager.Instance == null ||
+            LV.Instance == null)
+        {
+            return;
+        }
+
+        GameObject bootyObject = Instantiate(GameManager.Instance.GameConf.Moneybag);
+        Booty booty = bootyObject != null ? bootyObject.GetComponent<Booty>() : null;
+        if (booty == null)
+        {
+            if (bootyObject != null)
+                Destroy(bootyObject);
+            Debug.LogError("LVManager: Moneybag prefab is missing the Booty component.");
+            return;
+        }
+
+        booty.transform.position = pos;
+
+        if (GameManager.Instance.isClient && syn1 != null)
+        {
+            if (AwardScence.Instance != null)
+            {
+                AwardScence.Instance.LoadText(
+                    syn1.info1,
+                    syn1.info2,
+                    syn1.info3
+                );
+            }
+            booty.InitThis(syn1);
+        }
+        else
+        {
+            booty.InitThis();
+        }
+
+        Grid grid = MapManager.Instance.GetGridByWorldPos(booty.transform.position);
+        if (grid == null)
+        {
+            Destroy(booty.gameObject);
+            Debug.LogWarning("LVManager: booty spawn position is outside the active map; spawn was cancelled.");
+            return;
+        }
+
+        if (Vector2.Distance(booty.transform.position, grid.Position) > 0.8f)
+            booty.transform.position = grid.Position;
+
+        BootyIsAppeared = true;
+        OnlyBooty = booty;
+
+        if (PlayerManager.Instance != null &&
+            GameManager.Instance.LocalPlayerSave != null &&
+            PlayerManager.Instance.GetSunNum(true, GameManager.Instance.LocalPlayerSave.playerName) >= 10000f &&
+            !PlayerManager.Instance.SunInfinite &&
+            LV.Instance.CurrLVType == LVType.Normal &&
+            AcvmentManager.Instance != null)
+        {
+            AcvmentManager.Instance.GetAchievement(Acvname.SunFull);
+        }
+
+        if (MapManager.Instance.mapList != null &&
+            MapManager.Instance.mapList.Count >= 3 &&
+            PlayerList.Instance != null &&
+            PlayerList.Instance.PlayerNum >= 4 &&
+            AcvmentManager.Instance != null)
+        {
+            AcvmentManager.Instance.GetAchievement(Acvname.UnitAsOne);
+        }
+
+        if (StatsManager.Instance != null)
+            StatsManager.Instance.AddStatsNum(StatsEnum.WinNum);
+
+        if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
+        {
+            string info1 = AwardScence.Instance != null && AwardScence.Instance.Title != null
+                ? AwardScence.Instance.Title.text : string.Empty;
+            string info2 = AwardScence.Instance != null && AwardScence.Instance.ItemName != null
+                ? AwardScence.Instance.ItemName.text : string.Empty;
+            string info3 = AwardScence.Instance != null && AwardScence.Instance.Content != null
+                ? AwardScence.Instance.Content.text : string.Empty;
+
+            OnlineNetworkServer.Instance.SendSynBooty(
+                new SynBooty
+                {
+                    isSpawn = true,
+                    pos = pos,
+                    BootyPlant = LV.Instance.BootyPlant,
+                    sprite = LV.Instance.BootySprite,
+                    info1 = info1,
+                    info2 = info2,
+                    info3 = info3
+                }
+            );
+        }
+    }
+
+    public void SettleLv(Vector3 pos)
+    {
+        if (LV.Instance == null)
+            return;
+
+        if (LV.Instance.SubLvs == null ||
+            LV.Instance.SubLvs.Count <= CurrSubLv)
+        {
+            SpawnBooty(pos);
+            return;
+        }
+
+        if (GameManager.Instance == null)
+            return;
+
+        if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
+        {
+            OnlineNetworkServer.Instance.BigWaveComing(
+                new WaveComing
+                {
+                    WaveType = 4
+                }
+            );
+        }
+
+        waitingGoNextWave = true;
+
+        if (GameManager.Instance.AudioConf != null)
+            PlayEffect(GameManager.Instance.AudioConf.HugeWave);
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.FadeBgAndPlayNew(
+                BgmType.Nope,
+                faster: true
+            );
+        }
+
+        if (BigTitle.Instance != null)
+            BigTitle.Instance.DisPlayInfo("更多的僵尸要来了！", 4, GoNextSubLv);
+        else
+            GoNextSubLv();
+    }
+
+    private void GoNextSubLv()
+    {
+        if (StartSubLevelCoroutine != null)
+            return;
+
+        if (LV.Instance == null ||
+            LV.Instance.SubLvs == null ||
+            CurrSubLv >= LV.Instance.SubLvs.Count)
+        {
+            return;
+        }
+
+        StartSubLevelCoroutine =
+            StartCoroutine(
+                GoNextSubLvRoutine()
+            );
+    }
+
+    private IEnumerator GoNextSubLvRoutine()
+    {
+        levelReady = false;
+        startLvSucceeded = false;
+
+        ResetLv();
+
+        if (LV.Instance == null ||
+            LV.Instance.SubLvs == null ||
+            CurrSubLv >= LV.Instance.SubLvs.Count)
+        {
+            StartSubLevelCoroutine = null;
+            yield break;
+        }
+
+        LV.Instance.ReadSubLv(
+            LV.Instance.SubLvs[CurrSubLv]
+        );
+
+        CurrSubLv++;
+
+        yield return WaitForBattleUI();
+
+        yield return StartCoroutine(
+            StartLv(
+                null,
+                0,
+                false
+            )
+        );
+
+        if (!startLvSucceeded)
+        {
+            Debug.LogError(
+                "LVManager: no se pudo iniciar el siguiente subnivel; se restaura el estado de menú para evitar dejar la partida bloqueada."
+            );
+
+            StartSubLevelCoroutine = null;
+
+            if (GameManager.Instance == null ||
+                !GameManager.Instance.isClient)
+            {
+                QuitBattleGame(StartScenceAnim: false);
+            }
+            else
+            {
+                ResetScence();
+            }
+
+            yield break;
+        }
+
+        levelReady = true;
+        StartSubLevelCoroutine = null;
+    }
+
+    public void SkipRest()
+    {
+        if (LvTotalTime <= 5 ||
+            FadeEffPanel.Instance == null ||
+            SkyManager.Instance == null ||
+            GameManager.Instance == null)
+            return;
+
+        if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
+        {
+            OnlineNetworkServer.Instance.BigWaveComing(
+                new WaveComing
+                {
+                    WaveType = 5
+                }
+            );
+        }
+
+        FadeEffPanel.Instance.FadeOutIn(
+            () =>
+            {
+                if (SkyManager.Instance == null)
+                    return;
+
+                SkyManager.Instance.DirectSetTime(
+                    SkyManager.Instance.Time + LvTotalTime - 5
+                );
+                LvTotalTime = 5;
+            }
+        );
+    }
+
+    public void ClientShowBigWave(
+        WaveComing bigWave)
+    {
+        if (!levelReady || bigWave == null)
+            return;
+
+        if (bigWave.WaveType == 0)
+        {
+            isBigWave = false;
+        }
+        else if (
+            bigWave.WaveType == 1 ||
+            bigWave.WaveType == 2
+        )
+        {
+            isBigWave = true;
+
+            if (UIManager.Instance != null)
+            {
+                if (bigWave.WaveType == 1)
+                    UIManager.Instance.ShowBigWaveEF();
+                else
+                    UIManager.Instance.ShowFinalWaveEF();
+            }
+
+            StartCoroutine(
+                WaitTimeDo(
+                    () =>
+                    {
+                        if (GameManager.Instance != null &&
+                            GameManager.Instance.AudioConf != null)
+                        {
+                            PlayEffect(GameManager.Instance.AudioConf.Awooga);
+                        }
+
+                        if (FlagMeter.Instance != null)
+                        {
+                            FlagMeter.Instance.FlagRise(
+                                BIGwaveNum++
+                            );
+                        }
+                    },
+                    bigWave.WaitTime
+                )
+            );
+        }
+        else if (bigWave.WaveType == 3)
+        {
+            LvSpawnisOver = true;
+        }
+        else if (bigWave.WaveType == 5)
+        {
+            if (FadeEffPanel.Instance != null)
+                FadeEffPanel.Instance.FadeOutIn(() => LvTotalTime = 5);
+        }
+        else if (bigWave.WaveType == 6)
+        {
+            LastStandNoCd = false;
+            if (SeedBank.Instance != null)
+                SeedBank.Instance.StartAllCD();
+        }
+    }
+
+
+    // Restored original wave scheduling routines removed during audit refactoring.
+    private IEnumerator RestZombie()
+    {
+        do
+        {
+            float sunNum =
+                PlayerManager.Instance.GetSunNum(
+                    true,
+                    null
+                );
+
+            yield return new WaitForSeconds(
+                20f - sunNum / 1000f
+            );
+
+            if (!IsRestTime)
+                break;
+
+            int item =
+                (int)(sunNum / 500f) + 1;
+
+            List<int> waveWeights = new List<int>();
+
+            for (
+                int i = 0;
+                i < MapManager.Instance.mapList.Count;
+                i++
+            )
+            {
+                waveWeights.Add(item);
+            }
+
+            while (true)
+            {
+                int totalWeight = 0;
+
+                foreach (int weight in waveWeights)
+                    totalWeight += weight;
+
+                if (totalWeight == 0)
+                    break;
+
+                int attempts = 0;
+
+                for (
+                    int i = 0;
+                    i < waveWeights.Count;
+                    i++
+                )
+                {
+                    if (waveWeights[i] == 0)
+                        continue;
+
+                    int index;
+
+                    while (true)
+                    {
+                        attempts++;
+
+                        index =
+                            UnityEngine.Random.Range(
+                                0,
+                                LV.Instance.ZombieTypes[i].Count
+                            );
+
+                        ZombieType type =
+                            LV.Instance.ZombieTypes[i][index];
+
+                        if (
+                            ZombieManager.Instance
+                                .GetZombieWeight(type) <=
+                                waveWeights[i] ||
+                            !LV.Instance.WeightLimit
+                        )
+                        {
+                            break;
+                        }
+
+                        if (attempts > 10)
+                        {
+                            index = 0;
+                            break;
+                        }
+                    }
+
+                    if (
+                        i >=
+                        MapManager.Instance.mapList.Count
+                    )
+                    {
+                        break;
+                    }
+
+                    MapBase map =
+                        MapManager.Instance.mapList[i];
+
+                    Vector3 position =
+                        map.transform.position;
+
+                    ZombieType typeToSpawn =
+                        LV.Instance.ZombieTypes[i][index];
+
+                    bool spawned = false;
+
+                    if (
+                        map.SpSpawnZombie(
+                            out Vector2 pos,
+                            out int spCode
+                        )
+                    )
+                    {
+                        spawned = true;
+
+                        if (spCode == 0)
+                        {
+                            ZombieManager.Instance.MapSPZombie(
+                                typeToSpawn,
+                                pos,
+                                map
+                            );
+                        }
+                        else if (spCode == 1)
+                        {
+                            ZombieManager.Instance.OutGround(
+                                typeToSpawn,
+                                pos,
+                                null,
+                                needArm: false,
+                                isHyp: false,
+                                purple: false
+                            );
+                        }
+                    }
+
+                    if (
+                        !spawned &&
+                        ZombieManager.Instance
+                            .UpdateZombieOnRandomLine(
+                                typeToSpawn,
+                                position
+                            )
+                    )
+                    {
+                        spawned = true;
+                    }
+
+                    if (spawned || attempts > 10)
+                    {
+                        int weight =
+                            Mathf.Min(
+                                ZombieManager.Instance
+                                    .GetZombieWeight(
+                                        typeToSpawn
+                                    ),
+                                waveWeights[i]
+                            );
+
+                        waveWeights[i] -= weight;
+                    }
+                    else
+                    {
+                        i--;
+                    }
+                }
+
+                yield return new WaitForSeconds(
+                    UnityEngine.Random.Range(
+                        2f,
+                        8f
+                    )
+                );
+            }
+        }
+        while (IsRestTime);
     }
 
     private IEnumerator NextWave()
@@ -2285,181 +3152,6 @@ public class LVManager : MonoBehaviour
             );
     }
 
-    private IEnumerator RestZombie()
-    {
-        do
-        {
-            float sunNum =
-                PlayerManager.Instance.GetSunNum(
-                    true,
-                    null
-                );
-
-            yield return new WaitForSeconds(
-                20f - sunNum / 1000f
-            );
-
-            if (!IsRestTime)
-                break;
-
-            int item =
-                (int)(sunNum / 500f) + 1;
-
-            List<int> waveWeights = new List<int>();
-
-            for (
-                int i = 0;
-                i < MapManager.Instance.mapList.Count;
-                i++
-            )
-            {
-                waveWeights.Add(item);
-            }
-
-            while (true)
-            {
-                int totalWeight = 0;
-
-                foreach (int weight in waveWeights)
-                    totalWeight += weight;
-
-                if (totalWeight == 0)
-                    break;
-
-                int attempts = 0;
-
-                for (
-                    int i = 0;
-                    i < waveWeights.Count;
-                    i++
-                )
-                {
-                    if (waveWeights[i] == 0)
-                        continue;
-
-                    int index;
-
-                    while (true)
-                    {
-                        attempts++;
-
-                        index =
-                            UnityEngine.Random.Range(
-                                0,
-                                LV.Instance.ZombieTypes[i].Count
-                            );
-
-                        ZombieType type =
-                            LV.Instance.ZombieTypes[i][index];
-
-                        if (
-                            ZombieManager.Instance
-                                .GetZombieWeight(type) <=
-                                waveWeights[i] ||
-                            !LV.Instance.WeightLimit
-                        )
-                        {
-                            break;
-                        }
-
-                        if (attempts > 10)
-                        {
-                            index = 0;
-                            break;
-                        }
-                    }
-
-                    if (
-                        i >=
-                        MapManager.Instance.mapList.Count
-                    )
-                    {
-                        break;
-                    }
-
-                    MapBase map =
-                        MapManager.Instance.mapList[i];
-
-                    Vector3 position =
-                        map.transform.position;
-
-                    ZombieType typeToSpawn =
-                        LV.Instance.ZombieTypes[i][index];
-
-                    bool spawned = false;
-
-                    if (
-                        map.SpSpawnZombie(
-                            out Vector2 pos,
-                            out int spCode
-                        )
-                    )
-                    {
-                        spawned = true;
-
-                        if (spCode == 0)
-                        {
-                            ZombieManager.Instance.MapSPZombie(
-                                typeToSpawn,
-                                pos,
-                                map
-                            );
-                        }
-                        else if (spCode == 1)
-                        {
-                            ZombieManager.Instance.OutGround(
-                                typeToSpawn,
-                                pos,
-                                null,
-                                needArm: false,
-                                isHyp: false,
-                                purple: false
-                            );
-                        }
-                    }
-
-                    if (
-                        !spawned &&
-                        ZombieManager.Instance
-                            .UpdateZombieOnRandomLine(
-                                typeToSpawn,
-                                position
-                            )
-                    )
-                    {
-                        spawned = true;
-                    }
-
-                    if (spawned || attempts > 10)
-                    {
-                        int weight =
-                            Mathf.Min(
-                                ZombieManager.Instance
-                                    .GetZombieWeight(
-                                        typeToSpawn
-                                    ),
-                                waveWeights[i]
-                            );
-
-                        waveWeights[i] -= weight;
-                    }
-                    else
-                    {
-                        i--;
-                    }
-                }
-
-                yield return new WaitForSeconds(
-                    UnityEngine.Random.Range(
-                        2f,
-                        8f
-                    )
-                );
-            }
-        }
-        while (IsRestTime);
-    }
-
     private int GetAutoTime(
         List<int> waveWeights)
     {
@@ -2481,397 +3173,5 @@ public class LVManager : MonoBehaviour
             10,
             85
         );
-    }
-
-    private void AllTime()
-    {
-        int totalTime =
-            CurrSubLv == 0
-                ? (int)LV.Instance.SetupTime.y
-                : 0;
-
-        totalTime +=
-            LV.Instance.BigWaveNum.Count * 4;
-
-        totalTime +=
-            LV.Instance.Weights[0].Count * 5;
-
-        for (
-            int i = 0;
-            i < LV.Instance.Weights[0].Count;
-            i++
-        )
-        {
-            List<int> weights = new List<int>();
-
-            for (
-                int j = 0;
-                j < MapManager.Instance.mapList.Count;
-                j++
-            )
-            {
-                weights.Add(
-                    LV.Instance.Weights[j][i]
-                );
-            }
-
-            totalTime += GetAutoTime(weights);
-        }
-
-        LvTotalTime = totalTime;
-    }
-
-    private IEnumerator WaitTimeDo(
-        UnityAction action,
-        float time)
-    {
-        yield return new WaitForSeconds(time);
-        action?.Invoke();
-    }
-
-    public void ZombieNumChange(int num)
-    {
-        if (!IsRestTime ||
-            SkipRestBtn.Instance == null)
-        {
-            return;
-        }
-
-        if (num > 0)
-            SkipRestBtn.Instance.CloseBtn();
-        else if (LvTotalTime > 10)
-            SkipRestBtn.Instance.CanSkipWave();
-    }
-
-    public void SumWeight()
-    {
-        if (LV.Instance.Weights.Count == 0)
-        {
-            AllWeight = 0;
-            return;
-        }
-
-        AllWeight = 0;
-
-        int bigWave = 0;
-
-        for (
-            int i = 0;
-            i < LV.Instance.Weights[0].Count;
-            i++
-        )
-        {
-            if (
-                bigWave < LV.Instance.BigWaveNum.Count &&
-                i == LV.Instance.BigWaveNum[bigWave]
-            )
-            {
-                bigWave++;
-                continue;
-            }
-
-            for (
-                int j = 0;
-                j < LV.Instance.Weights.Count;
-                j++
-            )
-            {
-                AllWeight +=
-                    LV.Instance.Weights[j][i];
-            }
-        }
-    }
-
-    public void SpawnBooty(
-        Vector3 pos,
-        SynBooty syn1 = null)
-    {
-        if (BootyIsAppeared)
-            return;
-
-        BootyIsAppeared = true;
-
-        if (
-            PlayerManager.Instance.GetSunNum(
-                true,
-                GameManager.Instance.LocalPlayerSave
-                    .playerName
-            ) >= 10000f &&
-            !PlayerManager.Instance.SunInfinite &&
-            LV.Instance.CurrLVType == LVType.Normal
-        )
-        {
-            AcvmentManager.Instance.GetAchievement(
-                Acvname.SunFull
-            );
-        }
-
-        if (
-            MapManager.Instance.mapList.Count >= 3 &&
-            PlayerList.Instance.PlayerNum >= 4
-        )
-        {
-            AcvmentManager.Instance.GetAchievement(
-                Acvname.UnitAsOne
-            );
-        }
-
-        if (StatsManager.Instance != null)
-        {
-            StatsManager.Instance.AddStatsNum(
-                StatsEnum.WinNum
-            );
-        }
-
-        Booty booty =
-            Instantiate(
-                GameManager.Instance.GameConf.Moneybag
-            )
-            .GetComponent<Booty>();
-
-        booty.transform.position = pos;
-
-        if (
-            GameManager.Instance.isClient &&
-            syn1 != null
-        )
-        {
-            AwardScence.Instance.LoadText(
-                syn1.info1,
-                syn1.info2,
-                syn1.info3
-            );
-
-            booty.InitThis(syn1);
-        }
-        else
-        {
-            booty.InitThis();
-        }
-
-        Grid grid =
-            MapManager.Instance.GetGridByWorldPos(
-                booty.transform.position
-            );
-
-        if (grid == null)
-            return;
-
-        if (
-            Vector2.Distance(
-                booty.transform.position,
-                grid.Position
-            ) > 0.8f
-        )
-        {
-            booty.transform.position =
-                grid.Position;
-        }
-
-        OnlyBooty = booty;
-
-        if (GameManager.Instance.isServer)
-        {
-            OnlineNetworkServer.Instance.SendSynBooty(
-                new SynBooty
-                {
-                    isSpawn = true,
-                    pos = pos,
-                    BootyPlant = LV.Instance.BootyPlant,
-                    sprite = LV.Instance.BootySprite,
-                    info1 = AwardScence.Instance.Title.text,
-                    info2 = AwardScence.Instance.ItemName.text,
-                    info3 = AwardScence.Instance.Content.text
-                }
-            );
-        }
-    }
-
-    public void SettleLv(Vector3 pos)
-    {
-        if (
-            LV.Instance.SubLvs.Count <= CurrSubLv
-        )
-        {
-            SpawnBooty(pos);
-            return;
-        }
-
-        if (GameManager.Instance.isServer)
-        {
-            OnlineNetworkServer.Instance.BigWaveComing(
-                new WaveComing
-                {
-                    WaveType = 4
-                }
-            );
-        }
-
-        waitingGoNextWave = true;
-
-        PlayEffect(
-            GameManager.Instance.AudioConf.HugeWave
-        );
-
-        AudioManager.Instance.FadeBgAndPlayNew(
-            BgmType.Nope,
-            faster: true
-        );
-
-        BigTitle.Instance.DisPlayInfo(
-            "更多的僵尸要来了！",
-            4,
-            GoNextSubLv
-        );
-    }
-
-    private void GoNextSubLv()
-    {
-        if (StartSubLevelCoroutine != null)
-            return;
-
-        if (LV.Instance == null ||
-            LV.Instance.SubLvs == null ||
-            CurrSubLv >= LV.Instance.SubLvs.Count)
-        {
-            return;
-        }
-
-        StartSubLevelCoroutine =
-            StartCoroutine(
-                GoNextSubLvRoutine()
-            );
-    }
-
-    private IEnumerator GoNextSubLvRoutine()
-    {
-        levelReady = false;
-        startLvSucceeded = false;
-
-        ResetLv();
-
-        if (LV.Instance == null ||
-            LV.Instance.SubLvs == null ||
-            CurrSubLv >= LV.Instance.SubLvs.Count)
-        {
-            StartSubLevelCoroutine = null;
-            yield break;
-        }
-
-        LV.Instance.ReadSubLv(
-            LV.Instance.SubLvs[CurrSubLv]
-        );
-
-        CurrSubLv++;
-
-        yield return WaitForBattleUI();
-
-        yield return StartCoroutine(
-            StartLv(
-                null,
-                0,
-                false
-            )
-        );
-
-        if (!startLvSucceeded)
-        {
-            Debug.LogError(
-                "LVManager: no se pudo iniciar el siguiente subnivel."
-            );
-
-            StartSubLevelCoroutine = null;
-            yield break;
-        }
-
-        levelReady = true;
-        StartSubLevelCoroutine = null;
-    }
-
-    public void SkipRest()
-    {
-        if (LvTotalTime <= 5)
-            return;
-
-        if (GameManager.Instance.isServer)
-        {
-            OnlineNetworkServer.Instance.BigWaveComing(
-                new WaveComing
-                {
-                    WaveType = 5
-                }
-            );
-        }
-
-        FadeEffPanel.Instance.FadeOutIn(
-            () =>
-            {
-                SkyManager.Instance.DirectSetTime(
-                    SkyManager.Instance.Time +
-                    LvTotalTime -
-                    5
-                );
-
-                LvTotalTime = 5;
-            }
-        );
-    }
-
-    public void ClientShowBigWave(
-        WaveComing bigWave)
-    {
-        if (!levelReady)
-            return;
-
-        if (bigWave.WaveType == 0)
-        {
-            isBigWave = false;
-        }
-        else if (
-            bigWave.WaveType == 1 ||
-            bigWave.WaveType == 2
-        )
-        {
-            isBigWave = true;
-
-            if (bigWave.WaveType == 1)
-                UIManager.Instance.ShowBigWaveEF();
-            else
-                UIManager.Instance.ShowFinalWaveEF();
-
-            StartCoroutine(
-                WaitTimeDo(
-                    () =>
-                    {
-                        PlayEffect(
-                            GameManager.Instance.AudioConf.Awooga
-                        );
-
-                        if (FlagMeter.Instance != null)
-                        {
-                            FlagMeter.Instance.FlagRise(
-                                BIGwaveNum++
-                            );
-                        }
-                    },
-                    bigWave.WaitTime
-                )
-            );
-        }
-        else if (bigWave.WaveType == 3)
-        {
-            LvSpawnisOver = true;
-        }
-        else if (bigWave.WaveType == 5)
-        {
-            FadeEffPanel.Instance.FadeOutIn(
-                () => LvTotalTime = 5
-            );
-        }
-        else if (bigWave.WaveType == 6)
-        {
-            LastStandNoCd = false;
-            SeedBank.Instance.StartAllCD();
-        }
     }
 }

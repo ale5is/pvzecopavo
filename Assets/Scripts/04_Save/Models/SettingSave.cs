@@ -1,5 +1,7 @@
+using System;
 namespace SaveClass
 {
+	[Serializable]
 	public class SettingSave
 	{
 		public string lastLoadSavePath;
@@ -21,5 +23,9 @@ namespace SaveClass
 		public bool isRainFog;
 
 		public bool isCardSelector;
+
+		public bool isMaxPerformance;
+
+		public int normalQualityLevel;
 	}
 }

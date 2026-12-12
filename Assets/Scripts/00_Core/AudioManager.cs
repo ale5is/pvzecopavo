@@ -55,8 +55,8 @@ public class AudioManager : MonoBehaviour
 
         audioSource = GetComponent<AudioSource>();
 
-        currWindAudio = windAudio;
-        currWeatherAudio = weatherAudio;
+        currWindAudio = windAudio != null ? windAudio : windAudio2;
+        currWeatherAudio = weatherAudio != null ? weatherAudio : weatherAudio2;
 
         if (windAudio != null)
             windAudio.enabled = false;
@@ -76,6 +76,9 @@ public class AudioManager : MonoBehaviour
 
     private AudioClip GetMusic(BgmType type)
     {
+        if (GameManager.Instance == null || GameManager.Instance.AudioConf == null)
+            return null;
+
         AudioClip result = null;
 
         switch (type)
@@ -146,17 +149,17 @@ public class AudioManager : MonoBehaviour
 
     public void SetVolume(float sound, float bgm)
     {
+        SoundVolume = Mathf.Clamp01(sound);
+        BgmVolume = Mathf.Clamp01(bgm);
+
         if (currWindAudio != null)
-            currWindAudio.volume = sound;
+            currWindAudio.volume = SoundVolume;
 
         if (currWeatherAudio != null)
-            currWeatherAudio.volume = sound;
+            currWeatherAudio.volume = SoundVolume;
 
         if (audioSource != null)
-            audioSource.volume = bgm;
-
-        BgmVolume = bgm;
-        SoundVolume = sound;
+            audioSource.volume = BgmVolume;
     }
 
     public void SetBgmSpeed(float speed)
@@ -170,6 +173,10 @@ public class AudioManager : MonoBehaviour
 
     public void SetRainVolume(bool isStart, bool needFade)
     {
+        if (SkyManager.Instance == null || GameManager.Instance == null ||
+            GameManager.Instance.AudioConf == null)
+            return;
+
         AudioClip newClip =
             SkyManager.Instance.RainScale <= 4
                 ? GameManager.Instance.AudioConf.Rain1
@@ -186,6 +193,10 @@ public class AudioManager : MonoBehaviour
 
     public void SetHailVolume(bool isStart, bool needFade)
     {
+        if (SkyManager.Instance == null || GameManager.Instance == null ||
+            GameManager.Instance.AudioConf == null)
+            return;
+
         AudioClip newClip =
             SkyManager.Instance.HailScale > 6
                 ? GameManager.Instance.AudioConf.BigHail
@@ -205,9 +216,33 @@ public class AudioManager : MonoBehaviour
     {
         if (currWeatherAudio == null)
             currWeatherAudio = weatherAudio;
+        if (currWeatherAudio == null || (isStart && newClip == null))
+            return;
 
         if (WeatherCoroutine != null)
+        {
             StopCoroutine(WeatherCoroutine);
+            WeatherCoroutine = null;
+        }
+
+        // A cancelled cross-fade can leave its previous source playing.
+        // Keep only the currently selected source alive before starting
+        // another transition or stopping the weather layer.
+        if (WeatherMixCoroutine != null)
+        {
+            StopCoroutine(WeatherMixCoroutine);
+            WeatherMixCoroutine = null;
+        }
+
+        AudioSource secondaryWeatherAudio =
+            currWeatherAudio == weatherAudio ? weatherAudio2 : weatherAudio;
+        if (secondaryWeatherAudio != null &&
+            secondaryWeatherAudio != currWeatherAudio)
+        {
+            secondaryWeatherAudio.volume = 0f;
+            secondaryWeatherAudio.Stop();
+            secondaryWeatherAudio.enabled = false;
+        }
 
         if (isStart != currWeatherAudio.enabled)
         {
@@ -234,24 +269,35 @@ public class AudioManager : MonoBehaviour
                 return;
             }
 
-            weatherAudio.volume = 0f;
-            weatherAudio.enabled = false;
+            if (weatherAudio != null)
+            {
+                weatherAudio.volume = 0f;
+                weatherAudio.enabled = false;
+            }
 
-            weatherAudio2.volume = 0f;
-            weatherAudio2.enabled = false;
+            if (weatherAudio2 != null)
+            {
+                weatherAudio2.volume = 0f;
+                weatherAudio2.enabled = false;
+            }
         }
         else if (
             currWeatherAudio.enabled &&
             isStart &&
             newClip != currWeatherAudio.clip)
         {
-            if (WeatherMixCoroutine != null)
-                StopCoroutine(WeatherMixCoroutine);
-
             AudioSource nextAudio =
                 currWeatherAudio == weatherAudio
                     ? weatherAudio2
                     : weatherAudio;
+
+            // A second source is optional; keep weather changes functional
+            // when a scene/prefab only configures one weather AudioSource.
+            if (nextAudio == null)
+            {
+                currWeatherAudio.clip = newClip;
+                return;
+            }
 
             nextAudio.clip = newClip;
 
@@ -266,7 +312,8 @@ public class AudioManager : MonoBehaviour
                 StartCoroutine(
                     CrossFadeRoutine(
                         oldAudio,
-                        nextAudio
+                        nextAudio,
+                        isWind: false
                     )
                 );
         }
@@ -278,14 +325,40 @@ public class AudioManager : MonoBehaviour
     {
         if (currWindAudio == null)
             currWindAudio = windAudio;
+        if (currWindAudio == null || SkyManager.Instance == null ||
+            GameManager.Instance == null || GameManager.Instance.AudioConf == null)
+            return;
 
         if (WindCoroutine != null)
+        {
             StopCoroutine(WindCoroutine);
+            WindCoroutine = null;
+        }
+
+        // Prevent an interrupted wind cross-fade from leaving the old
+        // source audible after the active layer has changed.
+        if (WindMixCoroutine != null)
+        {
+            StopCoroutine(WindMixCoroutine);
+            WindMixCoroutine = null;
+        }
+
+        AudioSource secondaryWindAudio =
+            currWindAudio == windAudio ? windAudio2 : windAudio;
+        if (secondaryWindAudio != null &&
+            secondaryWindAudio != currWindAudio)
+        {
+            secondaryWindAudio.volume = 0f;
+            secondaryWindAudio.Stop();
+            secondaryWindAudio.enabled = false;
+        }
 
         AudioClip audioClip =
             SkyManager.Instance.WindScale >= 3
                 ? GameManager.Instance.AudioConf.BigWind
                 : GameManager.Instance.AudioConf.SmallWind;
+        if (isStart && audioClip == null)
+            return;
 
         if (isStart != currWindAudio.enabled)
         {
@@ -312,24 +385,34 @@ public class AudioManager : MonoBehaviour
                 return;
             }
 
-            windAudio.volume = 0f;
-            windAudio.enabled = false;
-
-            windAudio2.volume = 0f;
-            windAudio2.enabled = false;
+            if (windAudio != null)
+            {
+                windAudio.volume = 0f;
+                windAudio.enabled = false;
+            }
+            if (windAudio2 != null)
+            {
+                windAudio2.volume = 0f;
+                windAudio2.enabled = false;
+            }
         }
         else if (
             currWindAudio.enabled &&
             isStart &&
             audioClip != currWindAudio.clip)
         {
-            if (WindMixCoroutine != null)
-                StopCoroutine(WindMixCoroutine);
-
             AudioSource nextAudio =
                 currWindAudio == windAudio
                     ? windAudio2
                     : windAudio;
+
+            if (nextAudio == null)
+            {
+                // A single configured source cannot cross-fade, but should
+                // still switch its clip instead of leaving stale wind audio.
+                currWindAudio.clip = audioClip;
+                return;
+            }
 
             nextAudio.clip = audioClip;
 
@@ -344,7 +427,8 @@ public class AudioManager : MonoBehaviour
                 StartCoroutine(
                     CrossFadeRoutine(
                         oldAudio,
-                        nextAudio
+                        nextAudio,
+                        isWind: true
                     )
                 );
         }
@@ -352,8 +436,11 @@ public class AudioManager : MonoBehaviour
 
     private IEnumerator CrossFadeRoutine(
         AudioSource oldAudio,
-        AudioSource nextAudio)
+        AudioSource nextAudio,
+        bool isWind)
     {
+        if (oldAudio == null || nextAudio == null)
+            yield break;
         float fadeDuration = 2f;
         float timer = 0f;
 
@@ -409,42 +496,72 @@ public class AudioManager : MonoBehaviour
             oldAudio.enabled = false;
         }
 
-        WindMixCoroutine = null;
+        if (isWind)
+            WindMixCoroutine = null;
+        else
+            WeatherMixCoroutine = null;
     }
 
     private IEnumerator AudioFade(
         bool isStart,
         AudioSource currSource)
     {
+        if (currSource == null)
+            yield break;
         if (isStart)
         {
             currSource.enabled = true;
             currSource.volume = 0f;
 
-            while (currSource.volume < SoundVolume)
+            while (currSource != null &&
+                currSource.volume < SoundVolume)
             {
                 yield return new WaitForSeconds(0.2f);
-
-                currSource.volume += 0.02f;
+                if (currSource != null)
+                    currSource.volume = Mathf.MoveTowards(
+                        currSource.volume,
+                        SoundVolume,
+                        0.02f
+                    );
             }
+
+            if (currSource != null)
+                currSource.volume = SoundVolume;
         }
         else
         {
-            while (currSource.volume > 0f)
+            while (currSource != null && currSource.volume > 0f)
             {
                 yield return new WaitForSeconds(0.2f);
-
-                currSource.volume -= 0.02f;
+                if (currSource != null)
+                    currSource.volume = Mathf.MoveTowards(
+                        currSource.volume,
+                        0f,
+                        0.02f
+                    );
             }
 
-            currSource.enabled = false;
+            if (currSource != null)
+            {
+                currSource.volume = 0f;
+                currSource.Stop();
+                currSource.enabled = false;
+            }
         }
+
+        if (currSource == currWindAudio)
+            WindCoroutine = null;
+        if (currSource == currWeatherAudio)
+            WeatherCoroutine = null;
     }
 
     public void RandomPlayEFAudio(
         List<AudioClip> clips,
         Vector2 pos)
     {
+        if (clips == null || clips.Count == 0)
+            return;
+
         List<UnityAction> list =
             new List<UnityAction>();
 
@@ -466,7 +583,12 @@ public class AudioManager : MonoBehaviour
         Vector2 Pos,
         bool isAll = false)
     {
-        if (clip == null)
+        if (clip == null || PoolManager.Instance == null ||
+            GameManager.Instance == null || GameManager.Instance.AudioConf == null ||
+            GameManager.Instance.AudioConf.EFAudio == null)
+            return null;
+
+        if (!isAll && (MapManager.Instance == null || CameraControl.Instance == null))
             return null;
 
         bool flag = false;
@@ -492,19 +614,29 @@ public class AudioManager : MonoBehaviour
 
         if (isAll)
         {
-            eFAudio =
-                PoolManager.Instance
-                    .GetObj(
-                        GameManager.Instance
-                            .AudioConf
-                            .EFAudio
-                    )
-                    .GetComponent<EFAudio>();
+            GameObject effectObject = PoolManager.Instance.GetObj(GameManager.Instance.AudioConf.EFAudio);
+            eFAudio = effectObject != null ? effectObject.GetComponent<EFAudio>() : null;
+            if (eFAudio == null)
+            {
+                if (effectObject != null) Object.Destroy(effectObject);
+                if (EfAudioNum.ContainsKey(clip.name))
+                {
+                    EfAudioNum[clip.name]--;
+                    if (EfAudioNum[clip.name] <= 0) EfAudioNum.Remove(clip.name);
+                }
+                return null;
+            }
 
-            eFAudio.Init(
+            if (!eFAudio.Init(
                 clip,
                 SoundVolume
-            );
+            ))
+            {
+                EfAudioNum[clip.name]--;
+                if (EfAudioNum[clip.name] <= 0)
+                    EfAudioNum.Remove(clip.name);
+                return null;
+            }
 
             eFAudio.transform.SetParent(
                 transform
@@ -514,19 +646,29 @@ public class AudioManager : MonoBehaviour
             MapManager.Instance.GetCurrMap(Pos) ==
             CameraControl.Instance.CurrMap)
         {
-            eFAudio =
-                PoolManager.Instance
-                    .GetObj(
-                        GameManager.Instance
-                            .AudioConf
-                            .EFAudio
-                    )
-                    .GetComponent<EFAudio>();
+            GameObject effectObject = PoolManager.Instance.GetObj(GameManager.Instance.AudioConf.EFAudio);
+            eFAudio = effectObject != null ? effectObject.GetComponent<EFAudio>() : null;
+            if (eFAudio == null)
+            {
+                if (effectObject != null) Object.Destroy(effectObject);
+                if (EfAudioNum.ContainsKey(clip.name))
+                {
+                    EfAudioNum[clip.name]--;
+                    if (EfAudioNum[clip.name] <= 0) EfAudioNum.Remove(clip.name);
+                }
+                return null;
+            }
 
-            eFAudio.Init(
+            if (!eFAudio.Init(
                 clip,
                 SoundVolume
-            );
+            ))
+            {
+                EfAudioNum[clip.name]--;
+                if (EfAudioNum[clip.name] <= 0)
+                    EfAudioNum.Remove(clip.name);
+                return null;
+            }
 
             eFAudio.transform.SetParent(
                 transform
@@ -549,10 +691,10 @@ public class AudioManager : MonoBehaviour
         EFAudio eFAudio,
         string name)
     {
-        if (CurrEFAudios.Contains(eFAudio))
+        if (eFAudio != null && CurrEFAudios.Contains(eFAudio))
             CurrEFAudios.Remove(eFAudio);
 
-        if (EfAudioNum.ContainsKey(name))
+        if (!string.IsNullOrEmpty(name) && EfAudioNum.ContainsKey(name))
         {
             EfAudioNum[name]--;
 
@@ -563,16 +705,21 @@ public class AudioManager : MonoBehaviour
 
     public void ChangeMapReset()
     {
-        for (int i = 0; i < CurrEFAudios.Count; i++)
+        if (CurrEFAudios == null) return;
+
+        List<EFAudio> activeEffects = new List<EFAudio>(CurrEFAudios);
+        for (int i = 0; i < activeEffects.Count; i++)
         {
-            if (CurrEFAudios[i] != null)
-                CurrEFAudios[i].Close();
+            if (activeEffects[i] != null)
+                activeEffects[i].Close();
         }
+        CurrEFAudios.Clear();
     }
 
     public void PlayBgAudio(BgmType type)
     {
-        if (audioSource == null)
+        if (audioSource == null || GameManager.Instance == null ||
+            GameManager.Instance.AudioConf == null)
             return;
 
         AudioClip music = GetMusic(type);
@@ -631,10 +778,11 @@ public class AudioManager : MonoBehaviour
         {
             yield return new WaitForSeconds(0.2f);
 
-            if (faster)
-                audioSource.volume -= 0.06f;
-            else
-                audioSource.volume -= 0.02f;
+            audioSource.volume = Mathf.MoveTowards(
+                audioSource.volume,
+                0f,
+                faster ? 0.06f : 0.02f
+            );
         }
 
         audioSource.volume = BgmVolume;
@@ -659,6 +807,7 @@ public class AudioManager : MonoBehaviour
         {
             StopCoroutine(BgmFadeCoroutine);
             BgmFadeCoroutine = null;
+            audioSource.volume = BgmVolume;
         }
 
         audioSource.Pause();

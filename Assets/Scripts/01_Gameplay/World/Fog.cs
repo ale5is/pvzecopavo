@@ -31,22 +31,13 @@ public class Fog : MonoBehaviour
 				{
 					lightNum = 0;
 				}
-				if (lightNum > 0)
-				{
-					if (coroutine != null)
-					{
-						Fog2.StopCor(coroutine);
-					}
-					coroutine = Fog2.starcccc(Fade(isDis: true));
-				}
-				else
-				{
-					if (coroutine != null)
-					{
-						Fog2.StopCor(coroutine);
-					}
-					coroutine = Fog2.starcccc(Fade(isDis: false));
-				}
+				if (Fog2 == null || render == null)
+					return;
+
+				if (coroutine != null)
+					Fog2.StopCor(coroutine);
+
+				coroutine = Fog2.starcccc(Fade(isDis: lightNum > 0));
 			}
 		}
 
@@ -60,13 +51,25 @@ public class Fog : MonoBehaviour
 
 		public void AllDisplay()
 		{
+			if (render == null)
+				return;
 			render.enabled = true;
 			LightNum = 0;
 			render.color = new Color(render.color.r, render.color.g, render.color.b, alpha);
 		}
 
+		public void Stop()
+		{
+			if (coroutine != null && Fog2 != null)
+				Fog2.StopCor(coroutine);
+			coroutine = null;
+		}
+
 		private IEnumerator Fade(bool isDis)
 		{
+			if (render == null || Fog2 == null)
+				yield break;
+
 			if (isDis)
 			{
 				while (render.color.a > 0f && Fog2.isNormalPos)
@@ -131,59 +134,100 @@ public class Fog : MonoBehaviour
 
 	private void Start()
 	{
-		base.transform.Find("fog").GetComponent<SpriteRenderer>().sortingOrder = 1902;
+		Transform fogTransform = transform.Find("fog");
+		SpriteRenderer fogRenderer = fogTransform != null
+			? fogTransform.GetComponent<SpriteRenderer>()
+			: null;
+		if (fogRenderer != null)
+			fogRenderer.sortingOrder = 1902;
 	}
 
 	public void CreateFog(int FogNum)
 	{
-		if (currMap == null)
+		if (currMap == null && transform.parent != null)
+			currMap = transform.parent.GetComponent<MapBase>();
+
+		if (currMap == null || currMap.GridList == null ||
+			subFog == null || sprites == null || sprites.Count == 0)
 		{
-			currMap = base.transform.parent.GetComponent<MapBase>();
+			Debug.LogWarning("[Fog] Cannot create fog without a map, sub-fog prefab and sprites.");
+			return;
 		}
+
+		if (MoveCoroutine != null)
+		{
+			StopCoroutine(MoveCoroutine);
+			MoveCoroutine = null;
+		}
+		if (BackCoroutine != null)
+		{
+			StopCoroutine(BackCoroutine);
+			BackCoroutine = null;
+		}
+
 		IsOpen = true;
 		ClearFog();
 		isNormalPos = false;
-		base.transform.position = new Vector3(0f, currMap.transform.position.y);
+		transform.position = new Vector3(0f, currMap.transform.position.y);
 		List<Grid> gridList = currMap.GridList;
-		int num = currMap.MapGridNum.x - FogNum;
+		int num = currMap.MapGridNum.x - Mathf.Clamp(FogNum, 0, currMap.MapGridNum.x);
+		OutX = transform.position.x;
+
 		for (int i = 0; i < gridList.Count; i++)
 		{
-			if (gridList[i].Point.x >= num)
+			Grid grid = gridList[i];
+			if (grid == null || grid.Point.x < num || pairs.ContainsKey(grid.Point))
+				continue;
+
+			GameObject fogObject = Object.Instantiate(subFog);
+			SpriteRenderer component = fogObject != null
+				? fogObject.GetComponent<SpriteRenderer>()
+				: null;
+			if (component == null)
 			{
-				SpriteRenderer component = Object.Instantiate(subFog).GetComponent<SpriteRenderer>();
-				component.transform.position = gridList[i].Position;
-				component.sprite = sprites[Random.Range(0, 8)];
-				component.sortingOrder = 1903;
-				component.transform.SetParent(base.transform);
-				if (gridList[i].Point.x == num)
-				{
-					component.color = new Color(1f, 1f, 1f, 0.85f);
-				}
-				else
-				{
-					component.color = new Color(1f, 1f, 1f, 0.9f);
-				}
-				if (pairs.Count == 0)
-				{
-					OutX = 0f - gridList[i].Position.x + 13.4f;
-				}
-				pairs.Add(gridList[i].Point, new SubFrog(component, this, gridList[i]));
+				if (fogObject != null)
+					Object.Destroy(fogObject);
+				continue;
 			}
+
+			component.transform.position = grid.Position;
+			component.sprite = sprites[Random.Range(0, sprites.Count)];
+			component.sortingOrder = 1903;
+			component.transform.SetParent(transform);
+			component.color = new Color(1f, 1f, 1f, grid.Point.x == num ? 0.85f : 0.9f);
+
+			if (pairs.Count == 0)
+				OutX = 0f - grid.Position.x + 13.4f;
+			pairs.Add(grid.Point, new SubFrog(component, this, grid));
 		}
-		base.transform.position = new Vector3(OutX, base.transform.position.y);
+
+		transform.position = new Vector3(OutX, transform.position.y);
 	}
 
 	private void ClearFog()
 	{
+		if (pairs == null)
+		{
+			pairs = new Dictionary<Vector2Int, SubFrog>();
+			return;
+		}
+
 		foreach (KeyValuePair<Vector2Int, SubFrog> pair in pairs)
 		{
-			Object.Destroy(pair.Value.render.gameObject);
+			if (pair.Value == null)
+				continue;
+			pair.Value.Stop();
+			if (pair.Value.render != null)
+				Object.Destroy(pair.Value.render.gameObject);
 		}
 		pairs.Clear();
 	}
 
 	public void LightFog(Vector2Int pos, int x, int y, bool isLight, bool noCorner, int lightNum)
 	{
+		if (pairs == null || x < 0 || y < 0 || lightNum <= 0)
+			return;
+
 		Vector2Int vector2Int = pos - new Vector2Int(x, y);
 		int num = 2 * x + 1;
 		int num2 = 2 * y + 1;
@@ -206,14 +250,25 @@ public class Fog : MonoBehaviour
 		}
 	}
 
+	private void StopMovementCoroutines()
+	{
+		if (MoveCoroutine != null)
+		{
+			StopCoroutine(MoveCoroutine);
+			MoveCoroutine = null;
+		}
+		if (BackCoroutine != null)
+		{
+			StopCoroutine(BackCoroutine);
+			BackCoroutine = null;
+		}
+	}
+
 	public void Blow()
 	{
 		if (isOpen)
 		{
-			if (MoveCoroutine != null)
-			{
-				StopCoroutine(MoveCoroutine);
-			}
+			StopMovementCoroutines();
 			MoveCoroutine = StartCoroutine(MoveOut(8f));
 		}
 	}
@@ -223,10 +278,7 @@ public class Fog : MonoBehaviour
 		if (IsOpen)
 		{
 			IsOpen = false;
-			if (MoveCoroutine != null)
-			{
-				StopCoroutine(MoveCoroutine);
-			}
+			StopMovementCoroutines();
 			MoveCoroutine = StartCoroutine(MoveOut(1f));
 		}
 	}
@@ -250,22 +302,21 @@ public class Fog : MonoBehaviour
 			{
 				foreach (KeyValuePair<Vector2Int, SubFrog> pair in pairs)
 				{
-					pair.Value.AllDisplay();
+					if (pair.Value != null)
+						pair.Value.AllDisplay();
 				}
 				yield break;
 			}
 		}
 		ClearFog();
+		MoveCoroutine = null;
 	}
 
 	public void MoveIn()
 	{
 		if (isOpen)
 		{
-			if (MoveCoroutine != null)
-			{
-				StopCoroutine(MoveCoroutine);
-			}
+			StopMovementCoroutines();
 			MoveCoroutine = StartCoroutine(MoveBack(0f, 0.45f));
 		}
 	}
@@ -273,6 +324,8 @@ public class Fog : MonoBehaviour
 	private IEnumerator MoveBack(float delay, float speed)
 	{
 		yield return new WaitForSeconds(delay);
+		if (pairs == null)
+			yield break;
 		while (base.transform.position.x > 1f)
 		{
 			yield return null;
@@ -287,8 +340,11 @@ public class Fog : MonoBehaviour
 		isNormalPos = true;
 		foreach (KeyValuePair<Vector2Int, SubFrog> pair in pairs)
 		{
-			pair.Value.LightNum = pair.Value.grid.LightNum;
+			if (pair.Value != null && pair.Value.grid != null)
+				pair.Value.LightNum = pair.Value.grid.LightNum;
 		}
+		BackCoroutine = null;
+		MoveCoroutine = null;
 	}
 
 	private Coroutine starcccc(IEnumerator enumerator)
@@ -298,6 +354,7 @@ public class Fog : MonoBehaviour
 
 	private void StopCor(Coroutine enumerator)
 	{
-		StopCoroutine(enumerator);
+		if (enumerator != null)
+			StopCoroutine(enumerator);
 	}
 }

@@ -88,7 +88,10 @@ public class DoomShroomZombie : PlantZombie
 				aroundGrid[m].snow.DirctClear(6, synClient: false);
 			}
 		}
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Doom).GetComponent<Doom>().CreateInit(base.CurrGrid.Position, GetBulletSortOrder());
+		GameObject doomPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Doom : null;
+		Doom doomEffect = GetPooledEffect<Doom>(doomPrefab, "doom shroom explosion");
+		if (doomEffect != null && base.CurrGrid != null)
+			doomEffect.CreateInit(base.CurrGrid.Position, GetBulletSortOrder());
 		Grid grid = base.CurrGrid;
 		CameraControl.Instance.ShakeCamera(base.transform.position);
 		grid.HaveCrater = true;

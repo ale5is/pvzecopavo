@@ -21,6 +21,8 @@ public class AwardScence : MonoBehaviour
 
 	private UnityAction ContinueEvent;
 
+	private bool isContinuing;
+
 	private void Awake()
 	{
 		Instance = this;
@@ -36,13 +38,15 @@ public class AwardScence : MonoBehaviour
 
 	public void JumpTo(Booty booty, UnityAction action)
 	{
+		isContinuing = false;
+		ContinueEvent = action;
+
 		if (Booty != null)
 		{
 			Booty.DestroyThis();
 		}
 		BtnLight.localScale = Vector3.zero;
 		CameraControl.Instance.SetPosition(base.transform.position);
-		ContinueEvent = action;
 		if (booty != null)
 		{
 			Booty = booty;
@@ -69,20 +73,25 @@ public class AwardScence : MonoBehaviour
 
 	private void OnMouseDown()
 	{
-		if (MyTool.IsPointerOverGameObject())
+		if (MyTool.IsPointerOverGameObject() || isContinuing)
 		{
 			return;
 		}
 		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ButtonClick, base.transform.position, isAll: true);
 		if (!GameManager.Instance.isClient)
 		{
-			if (ContinueEvent == null)
+			isContinuing = true;
+			UnityAction callback = ContinueEvent;
+			ContinueEvent = null;
+
+			if (callback == null)
 			{
-				LVManager.Instance.QuitBattleGame();
+				if (LVManager.Instance != null)
+					LVManager.Instance.QuitBattleGame();
 			}
 			else
 			{
-				ContinueEvent();
+				callback();
 			}
 		}
 	}
