@@ -611,15 +611,16 @@ for _row in _method_map_rows:
     _public_api_rows.append([_path, _row[1], _name, _row[5], _decl_line, len(_hits),
                              ";".join("%s:%s" % x for x in _hits[:80]),
                              "textual call candidates; overload/dispatch/reflection not resolved"])
-    # Frame callback body scan for possible cost centers. Candidate only; no timing inference.
-    for _mm in _method_decl_re.finditer(_src):
+# Frame callback scan is separate from public API iteration and runs once per script.
+for _source_path, _source_text in _source_by_path.items():
+    for _mm in _method_decl_re.finditer(_source_text):
         _method_name = _mm.group(4)
         if _method_name not in _frame_names or _mm.group(6) != "{": continue
-        _body = _extract_braced_body(_src, _mm.end()-1)
+        _body = _extract_braced_body(_source_text, _mm.end()-1)
         for _category, _rx in _expensive_patterns.items():
             for _hit in _rx.finditer(_body):
-                _line = _line_at(_src, _mm.start()) + _body.count("\n", 0, _hit.start()) + 1
-                _frame_candidate_rows.append([_path, _method_name, _line, _category,
+                _line = _line_at(_source_text, _mm.start()) + _body.count("\n", 0, _hit.start()) + 1
+                _frame_candidate_rows.append([_source_path, _method_name, _line, _category,
                     re.sub(r"\s+", " ", _body[max(0,_hit.start()-100):_hit.end()+120])[:260],
                     "static candidate only; profile runtime before optimizing"])
 
