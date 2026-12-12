@@ -353,3 +353,18 @@ Se volvió a inspeccionar el YAML versionado de `EFObj.prefab`, `Heronsbill.pref
 En los tres archivos, cada GameObject tiene su Transform correspondiente; no se encontraron padres que apunten a Transform inexistente ni listas de hijos que contradigan el `m_Father` del hijo. No hay documentos `PrefabInstance` en esos YAML. Esto descarta, en el contenido versionado inspeccionado, una segunda raíz explícita o una relación padre/hijo rota.
 
 El artefacto de Unity Editor conserva el error literal para cada archivo: `Could not load Prefab contents at path ... Prefabs should have exactly 1 root GameObject, 2 was found.` Por tanto, **la causa del segundo root sigue sin identificarse** y no se debe afirmar que el problema está resuelto por el recuento YAML. Próximo paso seguro: abrir cada archivo en Unity Prefab Mode con un diagnóstico Editor que registre `AssetDatabase.LoadAllAssetsAtPath`, el objeto principal y los objetos raíz observados por el importador, antes de hacer cualquier escritura. No introducir un wrapper ni modificar jerarquías hasta identificar el segundo objeto que Unity cuenta.
+
+
+## 19. Interpretación de las referencias GUID no resueltas por el análisis estático
+
+El artefacto estático [16644455136](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560/artifacts/16644455136) registra 17.304 referencias GUID: 14.721 resueltas dentro de `Assets`, 621 identificadas como built-in y 1.962 que no se resuelven dentro de `Assets`, correspondientes a 84 GUID distintos.
+
+**Las 1.962 filas no significan 1.962 assets perdidos.** El analizador estático busca la resolución dentro de `Assets`; los GUID de scripts y recursos de paquetes (`com.unity.ugui`, URP, TMP y otros) pueden vivir en PackageCache y por eso aparecen como externos. Ejemplos de GUID frecuentes corresponden a `UnityEngine.UI.Image`, `Text`, `Button` y a componentes de DebugUI/URP. La ejecución del Editor, que sí importa paquetes, es la que determina Missing Scripts y referencias objeto realmente rotas en el proyecto importado.
+
+Para no mezclar categorías, mantener estos conteos separados:
+- 1.962 referencias estáticas externas/no resueltas en Assets (84 GUID; incluye paquetes y casos realmente faltantes).
+- 200 Missing Script confirmados por Unity en 247 prefabs recorridos (195 DebugUI + 5 Light2D).
+- 4 referencias de objeto serializadas no resueltas confirmadas por Unity (tres referencias Light2D dependientes de la clase de paquete no resuelta y el clip SWF de Zombie_boss).
+- 1 componente Light2D adicional en Zombie_digger visible en YAML, pendiente de confirmación Editor por el fallo de carga.
+
+No convertir el total estático de 1.962 en una lista de eliminación/reparación. La siguiente clasificación debe cruzar cada GUID externo con `Packages/manifest.json`, `Packages/packages-lock.json` y los GUID reales de los paquetes importados por Unity; solo los casos confirmados como faltantes tras importar paquetes pasan al lote de reparación.
