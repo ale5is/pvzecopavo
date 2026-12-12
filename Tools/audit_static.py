@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Read-only static audit for Unity projects; standard library only."""
+import csv, re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(".")
+ASSETS = ROOT / "Assets"
+OUT = ROOT / "AuditReports"
+OUT.mkdir(exist_ok=True)
+
+def read(p):
+    try: return p.read_text(encoding="utf-8", errors="replace")
+    except Exception: return ""
+
+def write_csv(name, header, rows):
+    with (OUT / name).open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f); w.writerow(header); w.writerows(rows)
+
+def rel(p): return p.as_posix()
+
+files = [p for p in ASSETS.rglob("*") if p.is_file()]
+by_ext = Counter(p.suffix.lower() for p in files)
+meta_files = [p for p in files if p.name.endswith(".meta")]
+guid_to_path = {}
+duplicate_guids = []
+for meta in meta_files:
+    m = re.search(r"(?m)^guid:\s*([0-9a-fA-F]{32})\s*$", read(meta))
+    if m:
+        guid = m.group(1).lower()
+        asset_path = rel(Path(str(meta)[:-5]))
+        if guid in guid_to_path: duplicate_guids.append([guid, guid_to_path[guid], asset_path])
+        else: guid_to_path[guid] = asset_path
+
+# C# source inventory and static call-site map.
+cs_files = [p for p in files if p.suffix.lower() == ".cs"]
+script_rows, call_rows = [], []
+method_names = set()
+patterns = {
+    "dynamic-dispatch": re.compile(r"\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating)\s*\("),
+    "coroutine": re.compile(r"\b(StartCoroutine|StopCoroutine|StopAllCoroutines)\s*\("),
+    "pooling": re.compile(r"\b(GetObj|ReturnObj|Recycle|Release|GetFromPool|ReturnToPool)\s*\("),
+    "reflection": re.compile(r"\b(GetMethod|GetField|GetProperty|GetType|Type\.GetType|Activator\.CreateInstance|Assembly\.Load|GetCustomAttributes)\s*\("),
+    "resources": re.compile(r"\b(Resources\.Load|Addressables\.LoadAssetAsync|AssetBundle\.LoadAsset)\s*\("),
+    "network": re.compile(r"\b(ServerRpc|ClientRpc|ProcessGameMessage|SendMessageToServer|SendMessageToClient|NetworkVariable|NetworkManager)\b"),
+    "spatial": re.compile(r"\b(GetGridByWorldPos|GetFarestGrid|GetCurrMap|PlaceOn|PlantConfirm|ReplacePlant|PlacePlant|PlaceZombie)\s*\("),
+    "animator": re.compile(r"\b(SetTrigger|SetBool|SetFloat|SetInteger|CrossFade|Play)\s*\("),
+    "save-load": re.compile(r"\b(PlayerPrefs|JsonUtility|BinaryFormatter|File\.(?:Read|Write|Open)|Save\w*|Load\w*)\b"),
+    "component-lookup": re.compile(r"\b(GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\("),
+}
+type_re = re.compile(r"\b(class|struct|interface|enum)\s+(\w+)")
+method_re = re.compile(r"\b(?:public|private|protected|internal)\s+(?:(?:static|virtual|override|async|new|sealed|abstract|extern)\s+)*[\w<>,\[\].?]+\s+(\w+)\s*\([^;{}]*\)\s*(?:\{|=>)", re.S)
+callback_re = re.compile(r"\b(Awake|OnEnable|Start|Update|FixedUpdate|LateUpdate|OnDisable|OnDestroy|OnValidate|Reset|OnAnimatorMove|OnMouseDown|OnMouseUp|OnMouseEnter|OnMouseExit|OnMouseOver)\s*\(")
+attribute_re = re.compile(r"\[(SerializeField|SerializeReference|FormerlySerializedAs|RequireComponent|DisallowMultipleComponent|ExecuteAlways|ExecuteInEditMode)\b")
+string_re = re.compile(r'"(?:\\.|[^"\\])*"')
+for p in cs_files:
+    text = read(p)
+    types = type_re.findall(text)
+    methods = list(method_re.finditer(text))
+    method_names.update(m.group(1) for m in methods)
+    counts = {k: len(rx.findall(text)) for k, rx in patterns.items()}
+    callbacks = list(callback_re.finditer(text))
+    script_rows.append([rel(p), len(text), len(types), len(methods), len(callbacks),
+                        counts["reflection"], counts["dynamic-dispatch"] + counts["coroutine"],
+                        counts["pooling"], counts["network"], counts["spatial"], counts["animator"],
+                        counts["save-load"], counts["component-lookup"], len(attribute_re.findall(text))])
+    for category, rx in patterns.items():
+        for m in rx.finditer(text):
+            line = text.count("\n", 0, m.start()) + 1
+            start = max(0, m.start() - 90)
+            excerpt = re.sub(r"\s+", " ", text[start:min(len(text), m.end() + 120)])
+            call_rows.append([rel(p), category, m.group(0).strip(), line, excerpt[:240]])
+    for m in callbacks:
+        call_rows.append([rel(p), "unity-callback", m.group(1), text.count("\n", 0, m.start()) + 1, ""])
+    for m in string_re.finditer(text):
+        value = m.group(0)
+        if re.search(r"anim|prefab|resource|scene|event|rpc|network|shader|material|pool|grid|plant|zombie", value, re.I):
+            call_rows.append([rel(p), "contract-string", value, text.count("\n", 0, m.start()) + 1, ""])
+
+# Animation event names and curve inventory.
+anim_rows, anim_unresolved = [], []
+for p in [x for x in files if x.suffix.lower() == ".anim"]:
+    text = read(p)
+    events = re.findall(r"""(?m)^\s*functionName:\s*['"]?([^\r\n'"]*)""", text)
+    for name in events:
+        name = name.strip()
+        if not name: continue
+        anim_rows.append([rel(p), "event", name, name in method_names])
+        if name not in method_names:
+            anim_unresolved.append([rel(p), name, "No same-name C# method candidate; verify receiver, inheritance and reflection"])
+    float_curves = len(re.findall(r"(?m)^\s*- curve:", text))
+    pptr_section = text.split("m_PPtrCurves:", 1)[1] if "m_PPtrCurves:" in text else ""
+    object_curves = len(re.findall(r"(?m)^\s*- curve:", pptr_section))
+    anim_rows.append([rel(p), "curve-count", "float-curve-blocks=%s; object-curve-blocks=%s" % (float_curves, object_curves), ""])
+
+# Animator controller YAML summary and motion GUID references.
+controller_rows = []
+controller_files = [p for p in files if p.suffix.lower() == ".controller"]
+for p in controller_files:
+    text = read(p)
+    for m in re.finditer(r"(?m)^\s*m_Name:\s*(.+)$", text):
+        name = m.group(1).strip().strip('"')
+        if name: controller_rows.append([rel(p), "named-node-or-parameter", name, text.count("\n", 0, m.start()) + 1])
+    for m in re.finditer(r"(?m)^\s*m_Motion:\s*\{fileID:\s*(-?\d+)(?:,\s*guid:\s*([0-9a-fA-F]{32}))?", text):
+        guid = (m.group(2) or "").lower()
+        controller_rows.append([rel(p), "motion-reference", m.group(1), guid_to_path.get(guid, "local-or-unresolved")])
+    controller_rows.append([rel(p), "summary",
+        "state-machine-refs=%s; transition-lists=%s; conditions=%s; blend-tree-parameters=%s" %
+        (text.count("m_StateMachine:"), text.count("m_Transitions:"), text.count("m_Conditions:"), text.count("m_BlendParameter:")), ""])
+
+# Unity YAML references, prefab/scene GameObjects, MonoBehaviour scripts and hierarchy links.
+prefab_rows, scene_rows, asset_ref_rows, unity_event_rows, missing_script_rows = [], [], [], [], []
+yaml_exts = {".prefab", ".unity", ".controller", ".anim", ".mat", ".asset"}
+yaml_files = [p for p in files if p.suffix.lower() in yaml_exts]
+guid_ref_re = re.compile(r"guid:\s*([0-9a-fA-F]{32})")
+block_re = re.compile(r"(?m)^--- !u!(\d+) &(-?\d+)(?: stripped)?\s*$")
+for p in yaml_files:
+    text = read(p); path = rel(p)
+    for m in guid_ref_re.finditer(text):
+        guid = m.group(1).lower()
+        if guid == "0" * 32: continue
+        target = guid_to_path.get(guid, "")
+        asset_ref_rows.append([path, text.count("\n", 0, m.start()) + 1, guid, target,
+                               "resolved" if target else "unresolved-or-package"])
+    for m in re.finditer(r"""(?m)^\s*m_MethodName:\s*['"]?([^\r\n'"]+)""", text):
+        method = m.group(1).strip()
+        window = text[max(0, m.start() - 600):min(len(text), m.end() + 300)]
+        target = re.search(r"m_Target:\s*\{fileID:\s*(-?\d+)(?:,\s*guid:\s*([0-9a-fA-F]{32}))?", window)
+        guid = target.group(2).lower() if target and target.group(2) else ""
+        unity_event_rows.append([path, text.count("\n", 0, m.start()) + 1, method,
+            target.group(1) if target else "", guid, guid_to_path.get(guid, "") if guid else "",
+            "candidate-only; verify target component and argument overload"])
+    if p.suffix.lower() not in {".prefab", ".unity"}: continue
+    blocks = list(block_re.finditer(text))
+    objects, components, transforms = {}, defaultdict(list), {}
+    for i, bm in enumerate(blocks):
+        end = blocks[i + 1].start() if i + 1 < len(blocks) else len(text)
+        b = text[bm.end():end]; class_id, file_id = bm.group(1), bm.group(2)
+        name_m = re.search(r"(?m)^\s*m_Name:\s*(.*)$", b)
+        name = name_m.group(1).strip().strip('"') if name_m else ""
+        if class_id == "1":
+            layer = re.search(r"(?m)^\s*m_Layer:\s*(\d+)", b)
+            active = re.search(r"(?m)^\s*m_IsActive:\s*(\d+)", b)
+            comps = re.findall(r"(?m)^\s*- component:\s*\{fileID:\s*(-?\d+)\}", b)
+            objects[file_id] = {"name": name, "layer": layer.group(1) if layer else "",
+                                "active": active.group(1) if active else "", "components": comps}
+        if class_id in {"4", "224"}:
+            go = re.search(r"m_GameObject:\s*\{fileID:\s*(-?\d+)\}", b)
+            father = re.search(r"m_Father:\s*\{fileID:\s*(-?\d+)\}", b)
+            child_text = b.split("m_Children:", 1)[1] if "m_Children:" in b else ""
+            children = re.findall(r"(?m)^\s*- \{fileID:\s*(-?\d+)\}", child_text)
+            if go:
+                transforms[go.group(1)] = {"transform": file_id, "father": father.group(1) if father else "0",
+                                           "children": ";".join(children)}
+        if class_id == "114":
+            go = re.search(r"m_GameObject:\s*\{fileID:\s*(-?\d+)\}", b)
+            sg = re.search(r"m_Script:\s*\{fileID:\s*(-?\d+),\s*guid:\s*([0-9a-fA-F]{32})", b)
+            if go:
+                guid = sg.group(2).lower() if sg else ""
+                script_path = guid_to_path.get(guid, "")
+                components[go.group(1)].append(script_path or "MonoBehaviour:unresolved")
+                if sg and not script_path:
+                    missing_script_rows.append([path, file_id, go.group(1), guid, "script GUID unresolved in Assets"])
+    for go_id, obj in objects.items():
+        transform = transforms.get(go_id, {})
+        row = [path, go_id, obj["name"], obj["layer"], obj["active"],
+               ";".join(components.get(go_id, [])), transform.get("father", ""),
+               transform.get("transform", ""), transform.get("children", "")]
+        (scene_rows if p.suffix.lower() == ".unity" else prefab_rows).append(row)
+
+# Materials and shader source properties.
+material_rows, shader_rows = [], []
+for p in [x for x in files if x.suffix.lower() == ".mat"]:
+    text = read(p)
+    shader = re.search(r"m_Shader:\s*\{fileID:\s*(-?\d+)(?:,\s*guid:\s*([0-9a-fA-F]{32}))?", text)
+    guid = shader.group(2).lower() if shader and shader.group(2) else ""
+    keywords = re.search(r"m_ShaderKeywords:\s*(.*)", text)
+    textures = re.findall(r"(?m)^\s*\w+:\s*\{fileID:\s*-?\d+,\s*guid:\s*([0-9a-fA-F]{32})", text)
+    material_rows.append([rel(p), guid, guid_to_path.get(guid, ""),
+        keywords.group(1).strip() if keywords else "",
+        ";".join(guid_to_path.get(x.lower(), "unresolved:" + x) for x in textures)])
+for p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".shadergraph"}]:
+    text = read(p)
+    def count(rx): return len(re.findall(rx, text, re.I | re.M))
+    shader_name = re.search(r'Shader\s*"([^"]+)"', text)
+    shader_rows.append([rel(p), shader_name.group(1) if shader_name else "",
+        count(r"\bGrabPass\b"), count(r"\bSampleSceneColor\b"),
+        count(r"DeclareOpaqueTexture|_CameraOpaqueTexture"), count(r"\bStencil\b"),
+        count(r"^\s*Blend\b"), count(r"^\s*ZWrite\b"), count(r"^\s*Pass\b"),
+        count(r"^\s*#pragma\s+multi_compile")])
+
+write_csv("01-script-index.csv", ["script","bytes","types","methods_approx","unity_callbacks","reflection_calls","dispatch_coroutines","pool_calls","network_symbols","spatial_calls","animator_calls","save_load_symbols","component_lookups","serialization_attributes"], script_rows)
+write_csv("02-script-call-sites.csv", ["script","category","symbol","line","context"], call_rows)
+write_csv("03-animation-events.csv", ["clip","record_type","function_or_curve_summary","same_name_method_candidate"], anim_rows)
+write_csv("04-controller-graph.csv", ["controller","record_type","node_or_reference","details"], controller_rows)
+write_csv("05-prefab-components.csv", ["prefab","game_object_file_id","name","layer","active","mono_behaviours","parent_transform_file_id","transform_file_id","child_transform_file_ids"], prefab_rows)
+write_csv("06-scene-hierarchy.csv", ["scene","game_object_file_id","name","layer","active","mono_behaviours","parent_transform_file_id","transform_file_id","child_transform_file_ids"], scene_rows)
+write_csv("07-asset-guid-references.csv", ["source_asset","line","guid","resolved_asset","status"], asset_ref_rows)
+write_csv("08-materials.csv", ["material","shader_guid","shader_asset","keywords","texture_asset_paths"], material_rows)
+write_csv("09-shaders.csv", ["shader","shader_name","grabpass","sample_scene_color","opaque_texture","stencil","blend","zwrite","passes","multi_compile"], shader_rows)
+write_csv("10-unity-events.csv", ["asset","line","method","target_file_id","target_guid","target_asset","status"], unity_event_rows)
+write_csv("11-missing-scripts.csv", ["asset","component_file_id","game_object_file_id","script_guid","status"], missing_script_rows)
+write_csv("12-duplicate-guids.csv", ["guid","first_asset","duplicate_asset"], duplicate_guids)
+unresolved_refs = [r for r in asset_ref_rows if r[4] == "unresolved-or-package"]
+summary = [
+    "# PvZ static full-project audit", "",
+    "Read-only Python audit; no Unity Editor or project assets modified.", "",
+    "## Inventory",
+]
+for ext, label in [(".cs","C# scripts"),(".anim","Animation clips"),(".controller","Animator controllers"),
+                   (".prefab","Prefabs"),(".unity","Scenes"),(".mat","Materials"),(".shader","Shader files"),(".meta","Meta files")]:
+    summary.append("- %s: %s" % (label, by_ext[ext]))
+summary += [
+    "- C# source files indexed: %s" % len(cs_files),
+    "- Script call-site records: %s" % len(call_rows),
+    "- AnimationEvent names without same-name method candidate: %s" % len(anim_unresolved),
+    "- Prefab GameObjects mapped: %s" % len(prefab_rows),
+    "- Scene GameObjects mapped: %s" % len(scene_rows),
+    "- Serialized GUID references: %s" % len(asset_ref_rows),
+    "- GUID references unresolved within Assets (may include packages/built-ins): %s" % len(unresolved_refs),
+    "- UnityEvent persistent-call candidates: %s" % len(unity_event_rows),
+    "- MonoBehaviour script GUIDs unresolved within Assets: %s" % len(missing_script_rows),
+    "- Duplicate GUIDs: %s" % len(duplicate_guids), "",
+    "## Interpretation limits",
+    "- Regex counts are static candidates, not a C# compiler or semantic call graph.",
+    "- AnimationEvent same-name matches do not prove receiver type, overload, inheritance, or runtime reachability.",
+    "- UnityEvent target/method pairs are heuristic; inspect target component, argument mode and overload.",
+    "- Unresolved GUIDs can refer to packages or Unity built-ins; do not delete/replace based on this list alone.",
+    "- Prefab/scene YAML parsing does not resolve nested prefab inheritance or runtime-instantiated objects.",
+    "- This report does not validate rendering, physics, networking, save compatibility, or platform builds.",
+    "", "## AnimationEvents without a same-name method candidate"
+]
+for row in anim_unresolved[:150]:
+    summary.append("- %s -> %s: %s" % (row[0], row[1], row[2]))
+(OUT / "00-summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
+print("\n".join(summary[:30]))
+print("Reports written to AuditReports; C#=%s; prefab GameObjects=%s; scene GameObjects=%s" % (len(cs_files), len(prefab_rows), len(scene_rows)))
