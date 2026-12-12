@@ -149,3 +149,21 @@ Esto confirma que las variantes grab de muestra están enlazadas a los shaders U
 Limitación visual concreta: SampleSceneColor lee la opaque texture de URP. Esa textura no contiene los transparentes que se hayan dibujado antes del efecto, a diferencia de un GrabPass clásico que puede capturar el resultado previo de la cámara. Por ello, capas SWF con mezcla sobre otros sprites transparentes pueden diferir aunque el shader compile. También hay que comprobar orden de render, camera stacking, stencil y alpha premultiplicado.
 
 En LitBaseShader.shader, _MaskTex y _NormalMap se siguen muestreando, pero los valores resultantes no se usan en el fragment shader. La eliminación de las dos multiplicaciones por lerp(..., 0) no cambia el resultado matemático esperado y no constituye una reparación de esos mapas.
+
+
+## Revisión adicional del ciclo de vida de plantas y zombis
+
+### PlantBase
+- InitForAll ahora limpia CarryPlant/ProtectPlant y restablece estados de mantequilla y mareo, además de tolerar algunos elementos visuales opcionales.
+- ClearGrid separa relaciones de plantas portadoras/protectoras y retira o mata los objetos relacionados según el tipo de planta y el modo de muerte.
+- WaitDead detiene coroutines/invokes, descuenta temperatura del mapa y devuelve la planta al PlantManager si sigue disponible.
+- En la muestra revisada no aparece una regresión confirmada por la limpieza de CarryPlant/ProtectPlant; debe verificarse con plantas portadoras/protectoras, muerte normal, muerte plana, agua, reinicio y pooling.
+- Quedan dependencias estructurales obligatorias en InitForAll/PlaceOn, como Animation, icetrap y SortingGroup. Los null checks añadidos no hacen que todos los componentes del prefab sean opcionales.
+
+### ZombieBase
+- Init ahora fuerza la reconstrucción de CurrGrid al limpiar el campo interno antes de reasignarlo, y limpia AttackGrid, hypnoAttackTarget e InMoreLines para evitar arrastrar estado de una vida anterior.
+- Restablece permisos por vida (congelación, hielo, mantequilla, mareo, agua y cambio de línea) antes de que la variante aplique sus restricciones en InitZombieHpState.
+- DeadWait ahora detecta una lista de sprites vacía o un primer sprite destruido y usa ReturnToPool; ReturnToPool destruye la instancia de forma segura si el prefab configurado ya no está disponible.
+- Estas modificaciones parecen responder a problemas reales de reutilización; no se encontró en el fragmento revisado una regresión inequívoca. Sigue pendiente comprobar todos los campos mutables de cada subclase y los AnimationEvents de muerte/ataque.
+
+No convertir estos resultados de lectura estática en una afirmación de que el pooling está completamente validado.
