@@ -18,7 +18,7 @@ Se extendió `Tools/audit_static.py` para generar además de los informes 01–2
 | 25 | Find/GetComponent, LINQ, asignaciones, Instantiate/Destroy, I/O, queries espaciales y coroutines dentro de Update/FixedUpdate/LateUpdate | Priorizar medición en Profiler; no declara cuellos de botella |
 | 26 | Esquema de campos públicos de clases de Save Models y DTO de red, junto con atributo Serializable | Congelar formato JSON y detectar clases que requieren prueba de serialización |
 
-El workflow está ampliado para compilar el analizador, recorrer el árbol completo y exigir que existan los informes 01–26. La ejecución corregida terminó correctamente: [run 49034940936](https://github.com/ale5is/pvzecopavo/actions/runs/49034940936), con el artefacto [pvz-static-full-project-audit, ID 16642406865](https://github.com/ale5is/pvzecopavo/actions/runs/49034940936/artifacts/16642406865). El job validó la existencia de los 26 informes y subió el artefacto. Los conteos detallados de los informes nuevos se imprimen en el run de seguimiento que añade la salida explícita al log.
+Históricamente el workflow validó los informes 01–26 en [run 49034940936](https://github.com/ale5is/pvzecopavo/actions/runs/49034940936). Ese inventario fue ampliado después a 28 informes; la evidencia vigente es [run 49039567034](https://github.com/ale5is/pvzecopavo/actions/runs/49039567034), artefacto [ID 16644727009](https://github.com/ale5is/pvzecopavo/actions/runs/49039567034/artifacts/16644727009).
 
 ## 2. Contratos de datos que no se deben alterar
 
@@ -171,7 +171,7 @@ El único UnityEvent sin método público coincidente sigue siendo `UIManager.Co
 ### Diferencias y límites que deben conservarse
 
 - Reconciliación completada: el inventario estático contiene 155 archivos `.mat`. Unity `AssetDatabase.FindAssets("t:Material")` devolvió 165 objetos porque incluye además 10 assets de fuente que Unity carga como `Material`/material de texto: `Assets/Font/LiberationSans.ttf`, `PerfectDOSVGA437.ttf`, `SmileySans-Oblique SDF.asset`, `SmileySans-Oblique.ttf`, `ZIZHIQUXIMAITI-2.ttf`, `ZiHunBianTaoTi.ttf`, `字魂扁桃体.ttf`, `Assets/TextMesh Pro/Fonts/LiberationSans.ttf` y los dos assets `LiberationSans SDF`/`Fallback` de TMP. El cruce exacto de rutas no muestra materiales `.mat` perdidos: 155/155 coinciden; los 10 adicionales son fuentes/materiales de texto y se conservan.
-- El Editor audit se ejecutó contra la rama `refactor/architecture-audit` tal como estaba al despacharse el run. Los tres commits posteriores al commit de la pasada estática más reciente solo modificaron `ARCHITECTURE_AUDIT_CLOSURE.md` y añadieron `NETWORK_DTO_SERIALIZATION_FINDING.md`; no cambiaron Assets ni el analizador. La auditoría estática del código actual continúa respaldada por [run 49035089716](https://github.com/ale5is/pvzecopavo/actions/runs/49035089716), success, con los informes 01–26.
+- El Editor audit se ejecutó contra la rama `refactor/architecture-audit` tal como estaba al despacharse el run. Los tres commits posteriores al commit de la pasada estática más reciente solo modificaron `ARCHITECTURE_AUDIT_CLOSURE.md` y añadieron `NETWORK_DTO_SERIALIZATION_FINDING.md`; no cambiaron Assets ni el analizador. La auditoría estática posterior fue ampliada y está respaldada por [run 49039567034](https://github.com/ale5is/pvzecopavo/actions/runs/49039567034), success, con los informes 01–28.
 - El workflow ejecutó una auditoría de Editor de solo lectura; no ejecutó EditMode Test Runner, Play Mode, sesiones host/cliente, profiling ni validación visual/plataforma. No equivale a una compilación/build de juego ni a pruebas funcionales.
 
 ### Pendientes funcionales que no se deben presentar como cerrados
@@ -183,7 +183,7 @@ El único UnityEvent sin método público coincidente sigue siendo `UIManager.Co
 5. Ejecutar pruebas EditMode/PlayMode de entrada, UI, placement, oleadas, pooling, animaciones, render, guardados, protocolo y reconexión; añadir round-trip Unity de los 25 DTO candidatos de R-16.
 6. Mantener reconciliado el inventario de 155 archivos `.mat` + 10 assets de fuente/TMP expuestos como Material por Unity; revisar los seis estados Animator vacíos con evidencia de comportamiento.
 
-**Estado resultante:** auditoría estática 01–26 validada en CI y auditoría estructural de Unity Editor ejecutada correctamente, con tres prefabs sin recorrer y hallazgos de integridad pendientes. La auditoría funcional integral todavía no está cerrada. PR #4 permanece Draft, sin merge; `main` no se modifica.
+**Estado resultante histórico:** auditoría estática 01–26 validada en CI y primera auditoría Unity Editor 247/250. El inventario estático actual 01–28 y el intento de cobertura 250/250 se registran en las secciones posteriores. La auditoría funcional integral todavía no está cerrada. PR #4 permanece Draft, sin merge; `main` no se modifica.
 
 
 ## 11. Hallazgos de remapeo de componentes y discrepancia de prefabs
