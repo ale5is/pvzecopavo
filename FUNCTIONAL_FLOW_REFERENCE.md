@@ -67,6 +67,22 @@ Cobertura de escenas en el mapa:
 - ZombieManager ↔ MapManager / LV / GameManager / PoolManager / OnlineNetworkServer / PvPSelector / LVManager / SeedBank.
 - HUD ↔ LVManager y estado de sesión; no debe convertirse en dueño de oleadas ni autoridad.
 
+### 3.1. Cambio de mapa durante una partida
+
+**Ruta actual**
+1. `GoOtherMap.Update` escucha las teclas 2/3 mientras el chat no está abierto; `LoadInit` construye `MapIds` y muestra los botones según la cantidad de mapas.
+2. `GoOtherYard` o `GoOtherYard2` llama a `CameraControl.GoOtherYard` para cambiar el destino, actualiza sprites/orden de `MapIds` y reinicia el estado visual del mapa.
+3. Registra `StatsEnum.ChangeMapNum`, restablece el audio y ejecuta el fundido solo si `SetPanel.isOpenMapFade` está habilitado.
+4. En online actualiza el icono de mapa del jugador en `BattlePlayerList`; en cliente construye `PlayerMap` y lo envía al host; en host actualiza el estado autoritativo mediante `OnlineNetworkServer.ChangeMap`.
+
+**Riesgos concretos**
+- `GoOtherYard` registra estadísticas por `GameManager.Instance.StatsManager`, referencia serializada que existe aunque StatisticsPage esté inactiva.
+- `GoOtherYard2` usa `StatsManager.Instance` sin null guard. `StatsManager` vive en `Canvas/MoreOption/StatisticsPage`, fuera del warmup de `Canvas/Battle`; si el usuario no abrió Statistics, su `Awake` puede no haberse ejecutado. Probar el cambio al tercer mapa desde una partida nueva sin abrir esa página.
+- `FadeEffPanel` está inactivo y fuera del warmup; el flag `isOpenMapFade` está serializado en false y no tiene setter de código encontrado. Si se habilita, `GoOtherMap` invoca `FadeEffPanel.Instance.FadeIn()` sin guard. Mantener la opción deshabilitada hasta inicializar el servicio o proteger la llamada.
+- La migración debe conservar el orden de mapas, posición de cámara, actualización del sprite del jugador, payload `PlayerMap`, autoridad host/cliente y contador de cambios.
+
+**Destino:** `WorldMapTravelService` (selección de destino, validación y actualización autoritativa), `MapTravelPresenter` (botones/sprites) y `CameraRig` (movimiento/encuadre). No dejar el movimiento de cámara como autoridad del estado de red.
+
 ### 4. Selección y colocación de plantas
 
 **Ruta principal**
