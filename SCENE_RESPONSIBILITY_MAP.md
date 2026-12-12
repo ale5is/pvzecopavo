@@ -66,6 +66,12 @@ La tabla clasifica por nombre y contenido visible de los objetos raíz. No afirm
 ### Observación importante sobre la jerarquía
 La escena tiene 29 raíces, pero algunas contienen grupos grandes (por ejemplo Canvas, Main Camera, MoregameScene, MultiplayerScene y StoreScence). La división no debe hacerse solo por nombre: primero hay que reconstruir el árbol Transform completo y asociar cada MonoBehaviour a su GameObject. Los objetos raíz sin hijos, como varios managers, requieren inspección de sus componentes y referencias entrantes.
 
+## Extracción automatizada pendiente
+
+El mapa de raíces de arriba es una clasificación preliminar por nombres y contenido visible, no un inventario componente por componente. Para completar el árbol real sin alterar escenas se agregó `ProjectAuditRunner`: abre las escenas en modo aditivo, recorre cada Transform, registra GameObjects, estado activo, componentes y referencias serializadas, y cierra las escenas que abrió. Su salida esperada es `AuditReports/05-scene-hierarchy.csv` y `07-missing-references.csv`.
+
+Hasta que ese artefacto exista y se revise, no se puede afirmar que las 1.621 instancias estén asignadas correctamente a responsabilidades ni que las referencias cruzadas estén completas.
+
 ## Mapa lógico propuesto
 Boot
 └── Frontend
