@@ -104,6 +104,7 @@ public static class ProjectAuditRunner
         AuditPrefabs(prefabs);
         AuditScenes(scenes);
         AuditMaterials(materials);
+        AuditShaders(shaders);
         AuditBuildSettings();
 
         Summary.AppendLine("## Validation counters");
@@ -422,7 +423,10 @@ public static class ProjectAuditRunner
         if (component == null)
         {
             missingScripts++;
-            target.AppendLine(string.Join(",", new[] { Csv(assetPath), Csv(objectPath), "", "", "true" }));
+            if (target == References)
+                target.AppendLine(string.Join(",", new[] { Csv(assetPath), Csv(objectPath), "", "", "", "", "", "", "", "missing-script" }));
+            else
+                target.AppendLine(string.Join(",", new[] { Csv(assetPath), Csv(objectPath), "", "", "true" }));
             return;
         }
 
