@@ -2214,7 +2214,7 @@ public class LVManager : MonoBehaviour
         if (NextWaveBtn.Instance != null)
             NextWaveBtn.Instance.CloseBtn();
 
-        OnAllZombieDeadAction?.Invoke();
+        OnAllZombieDeadAction();
     }
 
     private void AllTime()
@@ -2641,5 +2641,537 @@ public class LVManager : MonoBehaviour
             if (SeedBank.Instance != null)
                 SeedBank.Instance.StartAllCD();
         }
+    }
+
+
+    // Restored original wave scheduling routines removed during audit refactoring.
+    private IEnumerator RestZombie()
+    {
+        do
+        {
+            float sunNum =
+                PlayerManager.Instance.GetSunNum(
+                    true,
+                    null
+                );
+
+            yield return new WaitForSeconds(
+                20f - sunNum / 1000f
+            );
+
+            if (!IsRestTime)
+                break;
+
+            int item =
+                (int)(sunNum / 500f) + 1;
+
+            List<int> waveWeights = new List<int>();
+
+            for (
+                int i = 0;
+                i < MapManager.Instance.mapList.Count;
+                i++
+            )
+            {
+                waveWeights.Add(item);
+            }
+
+            while (true)
+            {
+                int totalWeight = 0;
+
+                foreach (int weight in waveWeights)
+                    totalWeight += weight;
+
+                if (totalWeight == 0)
+                    break;
+
+                int attempts = 0;
+
+                for (
+                    int i = 0;
+                    i < waveWeights.Count;
+                    i++
+                )
+                {
+                    if (waveWeights[i] == 0)
+                        continue;
+
+                    int index;
+
+                    while (true)
+                    {
+                        attempts++;
+
+                        index =
+                            UnityEngine.Random.Range(
+                                0,
+                                LV.Instance.ZombieTypes[i].Count
+                            );
+
+                        ZombieType type =
+                            LV.Instance.ZombieTypes[i][index];
+
+                        if (
+                            ZombieManager.Instance
+                                .GetZombieWeight(type) <=
+                                waveWeights[i] ||
+                            !LV.Instance.WeightLimit
+                        )
+                        {
+                            break;
+                        }
+
+                        if (attempts > 10)
+                        {
+                            index = 0;
+                            break;
+                        }
+                    }
+
+                    if (
+                        i >=
+                        MapManager.Instance.mapList.Count
+                    )
+                    {
+                        break;
+                    }
+
+                    MapBase map =
+                        MapManager.Instance.mapList[i];
+
+                    Vector3 position =
+                        map.transform.position;
+
+                    ZombieType typeToSpawn =
+                        LV.Instance.ZombieTypes[i][index];
+
+                    bool spawned = false;
+
+                    if (
+                        map.SpSpawnZombie(
+                            out Vector2 pos,
+                            out int spCode
+                        )
+                    )
+                    {
+                        spawned = true;
+
+                        if (spCode == 0)
+                        {
+                            ZombieManager.Instance.MapSPZombie(
+                                typeToSpawn,
+                                pos,
+                                map
+                            );
+                        }
+                        else if (spCode == 1)
+                        {
+                            ZombieManager.Instance.OutGround(
+                                typeToSpawn,
+                                pos,
+                                null,
+                                needArm: false,
+                                isHyp: false,
+                                purple: false
+                            );
+                        }
+                    }
+
+                    if (
+                        !spawned &&
+                        ZombieManager.Instance
+                            .UpdateZombieOnRandomLine(
+                                typeToSpawn,
+                                position
+                            )
+                    )
+                    {
+                        spawned = true;
+                    }
+
+                    if (spawned || attempts > 10)
+                    {
+                        int weight =
+                            Mathf.Min(
+                                ZombieManager.Instance
+                                    .GetZombieWeight(
+                                        typeToSpawn
+                                    ),
+                                waveWeights[i]
+                            );
+
+                        waveWeights[i] -= weight;
+                    }
+                    else
+                    {
+                        i--;
+                    }
+                }
+
+                yield return new WaitForSeconds(
+                    UnityEngine.Random.Range(
+                        2f,
+                        8f
+                    )
+                );
+            }
+        }
+        while (IsRestTime);
+    }
+
+    private IEnumerator NextWave()
+    {
+        if (!levelReady)
+            yield break;
+
+        isBigWave = false;
+        CanHandNextWave = false;
+
+        NextWaveBtn.Instance.CloseBtn();
+
+        List<int> waveWeights = new List<int>();
+
+        for (
+            int i = 0;
+            i < MapManager.Instance.mapList.Count;
+            i++
+        )
+        {
+            waveWeights.Add(
+                LV.Instance.Weights[i][CurrLVWave]
+            );
+        }
+
+        bool bigWave =
+            CurrLVWave ==
+            LV.Instance.BigWaveNum[BIGwaveNum];
+
+        if (GameManager.Instance.isServer)
+        {
+            WaveComing wave = new WaveComing();
+
+            if (bigWave)
+            {
+                wave.WaveType =
+                    BIGwaveNum ==
+                    LV.Instance.BigWaveNum.Count - 1
+                        ? 2
+                        : 1;
+
+                wave.WaitTime = 4f;
+            }
+
+            OnlineNetworkServer.Instance.BigWaveComing(
+                wave
+            );
+        }
+
+        if (bigWave)
+        {
+            if (
+                BIGwaveNum ==
+                LV.Instance.BigWaveNum.Count - 1
+            )
+            {
+                UIManager.Instance.ShowFinalWaveEF();
+            }
+            else
+            {
+                UIManager.Instance.ShowBigWaveEF();
+            }
+
+            isBigWave = true;
+
+            yield return new WaitForSeconds(4f);
+
+            PlayEffect(
+                GameManager.Instance.AudioConf.Awooga
+            );
+
+            if (FlagMeter.Instance != null)
+            {
+                FlagMeter.Instance.FlagRise(
+                    BIGwaveNum++
+                );
+            }
+
+            for (
+                int i = 0;
+                i < MapManager.Instance.mapList.Count;
+                i++
+            )
+            {
+                Vector3 mapPos =
+                    MapManager.Instance.mapList[i]
+                        .transform.position;
+
+                for (
+                    int j = 0;
+                    j <
+                    LV.Instance.BigWaveFixedZombie.Count;
+                    j++
+                )
+                {
+                    ZombieManager.Instance
+                        .UpdateZombieOnRandomLine(
+                            LV.Instance.BigWaveFixedZombie[j],
+                            mapPos
+                        );
+                }
+            }
+
+            LV.Instance.BigWaveAction?.Invoke();
+
+            MapManager.Instance.AllGraveOutZombie();
+            MapManager.Instance.AllMapWaterOutZombie();
+        }
+
+        float spawnTime = 5f;
+
+        while (true)
+        {
+            if (StopSpawn)
+            {
+                yield return new WaitForSeconds(1f);
+                continue;
+            }
+
+            int totalWeight = 0;
+
+            foreach (int weight in waveWeights)
+                totalWeight += weight;
+
+            if (totalWeight == 0)
+                break;
+
+            int attempts = 0;
+
+            for (
+                int i = 0;
+                i < waveWeights.Count;
+                i++
+            )
+            {
+                if (waveWeights[i] == 0)
+                    continue;
+
+                int index;
+
+                while (true)
+                {
+                    attempts++;
+
+                    index =
+                        UnityEngine.Random.Range(
+                            0,
+                            LV.Instance.ZombieTypes[i].Count
+                        );
+
+                    ZombieType type =
+                        LV.Instance.ZombieTypes[i][index];
+
+                    if (
+                        (
+                            ZombieManager.Instance
+                                .GetZombieWeight(type) <=
+                            waveWeights[i] ||
+                            !LV.Instance.WeightLimit
+                        ) &&
+                        (
+                            CurrLVWave >=
+                                LV.Instance.ProphaseLimitWave ||
+                            !LV.Instance.ProphaseLimitZombie
+                                .Contains(type)
+                        )
+                    )
+                    {
+                        break;
+                    }
+
+                    if (attempts > 10)
+                    {
+                        index = 0;
+                        break;
+                    }
+                }
+
+                if (
+                    i >=
+                    MapManager.Instance.mapList.Count
+                )
+                {
+                    break;
+                }
+
+                MapBase map =
+                    MapManager.Instance.mapList[i];
+
+                Vector3 position =
+                    map.transform.position;
+
+                bool spawned = false;
+
+                ZombieType zombieType =
+                    LV.Instance.ZombieTypes[i][index];
+
+                if (
+                    map.SpSpawnZombie(
+                        out Vector2 pos,
+                        out int spCode
+                    )
+                )
+                {
+                    spawned = true;
+
+                    if (spCode == 0)
+                    {
+                        ZombieManager.Instance.MapSPZombie(
+                            zombieType,
+                            pos,
+                            map
+                        );
+                    }
+                    else if (spCode == 1)
+                    {
+                        ZombieManager.Instance.OutGround(
+                            zombieType,
+                            pos,
+                            null,
+                            needArm: false,
+                            isHyp: false,
+                            purple: false
+                        );
+                    }
+                }
+
+                int spawnCode =
+                    CurrLVWave <
+                        LV.Instance.ProphaseLimitWave &&
+                    attempts <= 10
+                        ? 1
+                        : 0;
+
+                if (
+                    !spawned &&
+                    LV.Instance.LvSpStates.Contains(
+                        LVSpState.BungiMode
+                    ) &&
+                    !ZombieManager.Instance.CantBungiSky
+                        .Contains(zombieType) &&
+                    UnityEngine.Random.Range(
+                        0f,
+                        1f
+                    ) <=
+                        LV.Instance.BungiSpRate &&
+                    ZombieManager.Instance
+                        .UpdateBungiZombieOnRandomLine(
+                            zombieType,
+                            position
+                        )
+                )
+                {
+                    spawned = true;
+                }
+
+                if (
+                    !spawned &&
+                    ZombieManager.Instance
+                        .UpdateZombieOnRandomLine(
+                            zombieType,
+                            position,
+                            spawnCode
+                        )
+                )
+                {
+                    spawned = true;
+                }
+
+                if (spawned || attempts > 10)
+                {
+                    int weight =
+                        Mathf.Min(
+                            ZombieManager.Instance
+                                .GetZombieWeight(
+                                    zombieType
+                                ),
+                            waveWeights[i]
+                        );
+
+                    waveWeights[i] -= weight;
+
+                    if (FlagMeter.Instance != null)
+                    {
+                        FlagMeter.Instance.UpdateHead(
+                            weight
+                        );
+                    }
+                }
+                else
+                {
+                    i--;
+                }
+            }
+
+            if (
+                MapManager.Instance.mapList.Count == 0
+            )
+            {
+                break;
+            }
+
+            float delay =
+                UnityEngine.Random.Range(
+                    0.2f,
+                    1.5f
+                );
+
+            if (spawnTime >= delay)
+            {
+                spawnTime -= delay;
+
+                yield return new WaitForSeconds(
+                    delay
+                );
+            }
+        }
+
+        if (ZombieManager.Instance != null)
+        {
+            ZombieManager.Instance.AddAllZombieDeadAction(
+                OnAllZombieDeadAction
+            );
+        }
+
+        AutoNextWaveCoroutine =
+            StartCoroutine(
+                AutoNextWave(
+                    GetAutoTime(waveWeights) +
+                    spawnTime
+                )
+            );
+    }
+
+    private int GetAutoTime(
+        List<int> waveWeights)
+    {
+        int totalWeight = 0;
+
+        foreach (int weight in waveWeights)
+            totalWeight += weight;
+
+        totalWeight +=
+            totalWeight / 2 +
+            LV.Instance.NextWaveLossTime;
+
+        return Mathf.Clamp(
+            Mathf.Max(
+                totalWeight,
+                50 +
+                LV.Instance.NextWaveLossTime
+            ),
+            10,
+            85
+        );
     }
 }
