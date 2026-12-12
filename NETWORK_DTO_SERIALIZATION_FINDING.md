@@ -119,8 +119,8 @@ Los callsites se verificaron leyendo los dos routers de la rama base `repair/sun
 
 | DTO sin atributo | Deserialización `FromJson<T>` | Serialización `ToJson` / envío |
 |---|---|---|
-| `ConnectInfo` | Client: 643 | No se encontró envío de este DTO en el cliente; el mensaje inicial usa texto directo |
-| `ReConnectInfo` | Client: 705 | No DTO sender directo identificado |
+| `ConnectInfo` | Client: 643 | Server: `SendConnectInfo`, `(0,1)` unicast al cliente |
+| `ReConnectInfo` | Client: 705 | Server: `SendReConnectInfo`, `(0,3)` broadcast de estado de espera/lista |
 | `SelectCard` | Client: 851; Server: 1189 | Client: método `SelectCard`, type1/type2 `(1,4)` |
 | `SelectPrepare` | Client: 884; Server: 1198 | Client: método `SelectPrepare`, `(1,5)` |
 | `PlayerMap` | Client: 909; Server: 1180 | Client: `ChangeMap`, `(1,3)` |
@@ -138,11 +138,11 @@ Los callsites se verificaron leyendo los dos routers de la rama base `repair/sun
 | `CardSpawn` | Client: 1323 | Server: `SpawnDropCard`, `(3,10)` |
 | `MeltSpawn` | Client: 1332 | Server: `SpawnMelt`, `(3,11)` |
 | `FallHailSpawn` | Client: 1341 | Server: `SpawnFallHail`, `(3,12)` |
-| `PrivateChatMsg` | Client: 1465; Server: 1897 | Client: `SendPrivateChatMsg`, `(2,1)` |
+| `PrivateChatMsg` | Client: 1465; Server: 1897 | Client: `SendPrivateChatMsg`, `(2,1)`; Server: `SendPrivateChatMsg`, `(4,2)` al destinatario |
 | `GetAcvment` | Client: 1563 | Server: `SendAcvmentGet`, `(4,6)` a un cliente |
 | `JoinTeamApply` | Server: 1334 | Client: `ApplyJoinTeam`, `(1,12)` |
 | `JoinSpecApply` | Server: 1351 | Client: `ApplyJoinSpect`, `(1,13)` |
-| `SlotMchBag` | No se deserializa en los routers actuales | Client: `SendSlotMBag`, `(1,14)`; el servidor rechaza actualmente el mensaje sin parsear el DTO |
+| `SlotMchBag` | No se deserializa en los routers actuales | Client: `SendSlotMBag`, `(1,14)`; Server: handler `(1,14)` rechaza intencionalmente el payload sin parsearlo por la frontera de autoridad |
 | `WaitReconnectBag` | No se deserializa en los routers actuales | No sender directo localizado |
 
 Los emisores server→client de los 14 DTO de estado listados arriba se localizaron en `OnlineNetworkServer.cs`; se preservan método, destino, dirección y par type1/type2. Los handshakes `ConnectInfo`/`ReConnectInfo` y el ciclo completo de chat privado requieren conservarse según los flujos ya descritos en `NETWORK_PROTOCOL_AUTHORITY_AUDIT.md`. Para la migración, el cambio seguro es solo añadir el atributo en las 25 declaraciones y conservar cada callsite/payload exactamente. No se debe activar el mensaje `SlotMchBag` en el servidor ni añadir un handler para `WaitReconnectBag`.
