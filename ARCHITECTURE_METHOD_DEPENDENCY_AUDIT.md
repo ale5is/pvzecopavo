@@ -123,6 +123,8 @@ Cada lote debe incluir mapa de callers, miembros públicos/serializados afectado
 **Estado:** auditoría dirigida de seis componentes completada a nivel de fuente y dependencias singleton textuales. No es auditoría funcional completa ni se ha implementado refactorización. No se compiló el juego y no se alteraron escenas, prefabs, protocolo o saves.
 
 
+**Hilo UDP de descubrimiento:** `StartDiscovery` crea un `Thread` background, escucha en UDP 47777 con `ReceiveTimeout=500` y responde discovery JSON. `StopDiscovery` marca `discoveryRunning=false`, cierra socket y hace `Join(150)` antes de limpiar la referencia. El join de 150 ms es menor que el timeout de 500 ms; el cierre debería desbloquear Receive, pero hay que probar ciclos rápidos Host→Close→Relay→Host y cierre de app para descartar un thread antiguo reteniendo el puerto. `discoverySocket` se comparte sin lock/volatile; no acceder a objetos Unity desde ese hilo. Detalle y test plan en `NETWORK_PROTOCOL_AUTHORITY_AUDIT.md`.
+
 ## 3.6 PlantBase — entidad de planta y contrato de extensibilidad
 
 **Tamaño observado:** 99 métodos declarados, 14 dependencias singleton aproximadas. El tipo no es solo una clase de datos: hoy concentra inicialización por origen (almanac/create/place), placement y grid, sprite/Animator, cooldown, ataque/daño, salud, muerte, efectos pooled, estados (hypno/rat/frozen/ice/butter/dizzy), sueño/despertar, clima, red y hooks virtuales de subclasses.
