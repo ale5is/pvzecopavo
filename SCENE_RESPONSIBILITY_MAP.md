@@ -176,6 +176,6 @@ La tabla siguiente se calculó desde `19-scene-object-script-map.csv` (4.966 fil
 - Las raíces `New`, `BlockSprite`, `TallNut_1`, `Hammer` y `Lightning` requieren clasificar sus hijos/referencias antes de asignar un destino final.
 - Los números son inventario estático de componentes serializados y nombres de scripts, no evidencia de runtime ni de dependencias resueltas. Los CSV de objetos, componentes y referencias siguen siendo la fuente exacta por fileID.
 
-### Dependencia crítica dentro de Canvas
+### Dependencia de reconexión dentro de Canvas
 
-`Canvas/HostPassword` está inactivo al inicio, pero contiene `ReConnect`, cuyo `Awake` inicializa `ReConnect.Instance`; `OnlineNetworkClient` y `OnlineNetworkServer` dependen de esa instancia para el flujo de reconexión. No mover el componente junto con la vista inactiva. La arquitectura nueva debe mantener un `ReconnectCoordinator` activo y enlazar por inyección una vista de reconexión activable. El botón hijo `Confirm` conserva un evento `UIManager.ConfirmPassword` sin método coincidente; clasificarlo como evento legado pendiente, no reutilizarlo por su nombre.
+La instancia funcional de `ReConnect` está en `Canvas/ReConnect`, activa desde el arranque; su `Awake` inicializa `ReConnect.Instance` para los flujos de red. `Canvas/HostPassword` es otra instancia `ReConnect` pero está inactiva y contiene un formulario legado con `InputField` y botón `Confirm`; este último apunta a `UIManager.ConfirmPassword`, método inexistente. No confundir ni mover la instancia activa con el formulario inactivo. `Canvas/HostPassword` solo se podrá retirar después de demostrar en Play Mode que ningún flujo de host/join lo activa.
