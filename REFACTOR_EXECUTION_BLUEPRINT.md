@@ -155,3 +155,7 @@ Orden obligatorio: resolver integridad de assets; revisar relaciones dinámicas/
 ### Gate de migración: reconexión y formulario legado
 
 La instancia activa que sostiene el singleton es `Canvas/ReConnect` (activeInHierarchy=true); no desactivarla ni mover su inicialización fuera de la secuencia de red sin una sustitución probada. `Canvas/HostPassword` es una segunda instancia `ReConnect` inactiva, con un `InputField` y botón `Confirm` legado que apunta a `UIManager.ConfirmPassword` inexistente. Antes de eliminarla, verificar que ningún flujo de host/join la activa y ejecutar las pruebas de desconexión, espera, reingreso, Give Up y restauración de `Time.timeScale`. La arquitectura objetivo puede separar el coordinador activo de la vista, pero debe conservar el contrato `(0,3)` y el overlay real `Canvas/ReConnect`.
+
+### Gate de migración: bootstrap de UI y singletons
+
+Preservar temporalmente `UIManager.InitializeBattleUIOnSceneStart()` porque activa `Canvas/Battle` dos frames para disparar Awake/OnEnable de sus singletons. Reemplazarlo solo después de introducir un bootstrap explícito y probar cada consumidor. Revisar dos excepciones fuera de ese warmup: `StatsManager` en `Canvas/MoreOption/StatisticsPage` (GoOtherYard2 usa su singleton sin null guard) y `FadeEffPanel` en `Canvas/FadeEffPanel` (inactivo; GoOtherMap solo lo usa si map fade está habilitado). No moverlos junto con sus páginas/vistas; inicializar servicios por separado o normalizar los callers.
