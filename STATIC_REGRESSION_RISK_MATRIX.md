@@ -299,3 +299,25 @@ Inspección estática de `Assets/Scenes/level0.unity` en la rama base `repair/su
 - No basta con agregar un `return` dentro de `PlaceOn`: el método es void y para entonces `InitForPlace` ya habrá ejecutado `InitForAll` y modificado estado. La validación debe estar en el límite transaccional de confirmación, o cambiarse la API de inicialización con una estrategia explícita de rollback; no improvisar un cambio local.
 
 Esta precisión es documental. No se modificó código, escena ni prefab y no se ejecutó Unity ni compilación.
+
+
+### R-12 — ReplacePlant destruye la planta anterior antes de confirmar la nueva
+**Prioridad: alta — pérdida de estado si falla la confirmación.**
+
+Evidencia:
+- `SeedBank.ReplacePlant` obtiene la nueva instancia, copia `PlacePlayer`, conserva `currGrid` y ejecuta `plant.Dead()` antes de llamar a `PlantConfirm(newPlant, currGrid, -2, 3, ...)`.
+- Si `PlantConfirm` devuelve false, `ReplacePlant` destruye `newPlant`; no hay restauración de la planta anterior.
+- `ReplacePlant` comprueba que `MapManager.Instance` exista, pero no que `MapManager.GetCurrMap(currGrid.Position)` encuentre un mapa para esa posición.
+- `CheckPlant` valida recursos, terreno y restricciones PvP, pero no comprueba que la Grid pertenezca a un MapBase activo. Además, su validación previa no sustituye las comprobaciones de `PlantConfirm`, porque `ReplacePlant` no llama a `CheckPlant`.
+
+Riesgo:
+Una falla tardía de confirmación puede dejar el espacio sin la planta original y sin la nueva. El caso puede aparecer por una Grid/mapa no resoluble o por dependencias de modo que falten entre la comprobación inicial y la confirmación. No se afirma que sea frecuente en el flujo normal; el orden destructivo está confirmado en el código.
+
+Corrección propuesta:
+- Hacer preflight antes de matar la planta original: comprobar la Grid, MapBase, dependencias del modo y requisitos de la nueva planta.
+- Separar la preparación de la nueva instancia de la confirmación autoritativa; no enviar red ni consumir recursos durante la preparación.
+- Confirmar la nueva instancia y solo entonces retirar la anterior, o implementar rollback explícito que restaure relaciones `CarryPlant`, `ProtectPlant`, `CurrPlantBase`, sorting, ownership y temperatura del mapa.
+- Probar reemplazos normales, imitadores, plantas portadoras/protectoras, First Aid Nut, PvP host/cliente, mapas custom, agua/hielo y pooling.
+- No cambiar el orden de `Dead`/registro/consumo sin seguir las relaciones de Grid y los callbacks de muerte.
+
+Esta observación deriva de lectura estática de `SeedBank.cs`; no se modificó el flujo ni se ejecutó Unity/compilación.
