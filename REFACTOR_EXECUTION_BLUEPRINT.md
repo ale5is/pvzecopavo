@@ -18,16 +18,19 @@ El índice estático es heurístico: no equivale a compilador semántico ni resu
 | AudioManager.cs | AudioConf, persistencia DontDestroyOnLoad y API de reproducción | AudioService + AudioSettingsAdapter; mantener AudioManager como fachada y no duplicar el singleton | 1 |
 | PoolManager.cs | Identidad de prefab, colas, prevención de doble retorno y activación/desactivación | PoolRegistry + PooledObjectLifecycle; un único punto ApplyTo para objetos nuevos y recuperados | 1 |
 | PlantManager.cs | Registro de instancias, selección de tipos, reset y retorno a pool | PlantRegistry + PlantFactory + PlantLifecycleService; PlantManager conserva métodos públicos como adaptadores | 2 |
+| PlayerManager.cs | Sol/luna, recursos de equipo, dinero, monedas y listeners; no identidad del jugador | ResourceBank + CurrencyWallet + ResourceHudPresenter; PlayerSession conserva identidad/ownership | 2 |
 | ZombieManager.cs | Spawn, tipos, registro, pooling, sincronización y consultas de zombis | ZombieRegistry + ZombieFactory + ZombieSpawnService + ZombieNetworkAdapter; no separar sin revisar todas las variantes | 3 |
 | MapManager.cs | Registro de mapas, grids, obstáculos, charcos, hielo y portales | MapRegistry + GridQueryService + WorldHazardRegistry; API de coordenadas actual se conserva hasta validar callers | 2 |
+| CameraControl.cs | Input y movimiento de cámara, intro, viaje de mapa, shake y focus de logros | CameraRig + CameraInputController + CameraMotionService + MapTravelController + AchievementCameraPresenter | 3 |
 | LVManager.cs | Estado de sesión, secuencia de oleadas, inicio/pausa/reinicio/fin y UI de batalla | LevelSessionState + WaveDirector + LevelFlowCoordinator + BattleHudPresenter; mantener orden de coroutines y eventos | 4 |
 | PlantBase.cs | Contrato heredado de variantes, salud, colocación, daño, estados y muerte | PlantState/PlantHealth + PlantPlacementService + PlantStatusController + PlantAnimationPresenter + PlantNetworkAdapter; PlantBase sigue como facade/base de compatibilidad | 5 |
 | ZombieBase.cs | Contrato heredado de variantes, movimiento, combate, estados, agua, daño, muerte | ZombieMovementController + ZombieCombatController + ZombieStatusController + ZombieAnimationPresenter + ZombieNetworkAdapter; conservar overrides y protected API | 5 |
 | SeedBank.cs | Selección de cartas, cooldown, coste, validación, confirmación y sincronización | SeedSelectionModel + PlantPlacementCoordinator + SeedBankView/Presenter; SeedBank no debe quedar solo como UI hasta aislar reglas | 4 |
 | OnlineNetworkServer.cs | Autoridad, autenticación, rate limits, validación, protocolo y sesión | ServerMessageRouter + PlayerAuthenticator + RateLimitService + AuthoritativePlant/ZombieHandlers + ReconnectService; servidor conserva fachada y orden de protocolo | 6 |
 | OnlineNetworkClient.cs | Transporte, Relay, callbacks, parseo, dispatch y sincronización | NetworkTransportClient + ClientMessageRouter + EntityReplicationAdapter + ChatClientAdapter; conservar DTO y orden de serialización | 6 |
+| ChatInput.cs | Input de chat, parser/dispatch de comandos, permisos, transporte y presentación | ChatInputView + ChatCommandParser + ChatCommandRouter + ChatTransportAdapter + handlers por dominio; mantener autorización host/client | 6 |
 | LV.cs | Datos/procedimientos de niveles LV#### y sus IDs/orden | No reescribir como manager. Extraer datos inmutables por serie en assets tipados solo tras exportar/verificar todos los 125 métodos LV#### y asegurar equivalencia | 8 |
-| UIManager.cs / CreatePanel.cs / SetPanel.cs | Vistas, navegación y comandos UI | Views + Presenters + NavigationController; reglas de juego salen a servicios; referencias serializadas migran con FormerlySerializedAs | 7 |
+| StatsManager.cs | Contadores/progreso y UI ScrollView mezclados | StatsService activo + StatisticsPageView; no depender de abrir la página para registrar eventos | 2 |
 
 ## Reglas de implementación para evitar roturas
 
