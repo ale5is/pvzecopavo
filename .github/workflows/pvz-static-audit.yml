@@ -1,0 +1,53 @@
+name: PvZ static full-project audit
+
+on:
+  push:
+    branches:
+      - refactor/architecture-audit
+    paths:
+      - "Tools/audit_static.py"
+      - "Assets/**"
+      - ".github/workflows/pvz-static-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pvz-static-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  static-audit:
+    name: Python static audit of all Unity assets
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile audit script
+        run: python -m py_compile Tools/audit_static.py
+
+      - name: Scan complete Unity project
+        run: python Tools/audit_static.py
+
+      - name: Validate audit reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          for report in 00-summary.md 01-script-index.csv 02-script-call-sites.csv 03-animation-events.csv 04-controller-graph.csv 05-prefab-components.csv 06-scene-hierarchy.csv 07-asset-guid-references.csv 08-materials.csv 09-shaders.csv 10-unity-events.csv 11-missing-scripts.csv 12-duplicate-guids.csv; do
+            test -s "AuditReports/$report"
+          done
+
+      - name: Upload static audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: pvz-static-full-project-audit
+          path: AuditReports/**
+          if-no-files-found: error
+          retention-days: 14
