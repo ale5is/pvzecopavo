@@ -185,3 +185,16 @@ Se indexaron 427 AnimationEvents; todos los nombres encuentran al menos un candi
 Los seis estados New State sin Motion en seis controllers son estados por defecto; se dejan como puntos de comprobación, no como errores confirmados. Los 1.709 GUIDs de scripts que no se resuelven dentro de Assets se agrupan en 41 GUID y parecen incluir scripts de paquetes Unity/UI/TMP/URP; no se etiquetan como Missing Script sin resolución del PackageCache.
 
 El artefacto final del run 49027949881 contiene el detalle de referencias, scripts, eventos, componentes, jerarquía, shaders y materiales. Se registraron 3.054 callsites estáticos y 524 búsquedas de componentes en 173 scripts. El inventario estático queda cubierto; no cierra validación funcional.
+
+
+## Cierre ampliado de la revisión estática (12-12-2026)
+
+Se completó el cruce estático de los artefactos que antes figuraban como pendientes. La ejecución del workflow `pvz-static-audit.yml` (run `49027949881`) validó y subió los informes: 472 scripts indexados, 3.054 callsites, 427 AnimationEvents (427 con al menos un candidato C#), 187 UnityEvents (167 método hallado en script destino, 19 externos de DebugUI/URP y 1 no resuelto), 17.304 referencias GUID, 0 GUID duplicados, 4.060 GameObjects de prefabs, 1.633 GameObjects de escenas y 14.367 componentes. Se generó también el desglose de controladores (442 referencias Motion y 6 estados New State sin Motion), materiales y shaders.
+
+Los 1.962 GUID no resueltos dentro de Assets (84 GUID únicos) y los 1.709 GUID de scripts de componentes (41 GUID únicos) no se clasifican automáticamente como Missing: la auditoría no resuelve el PackageCache de Unity ni los assets externos. No borrar ni reasignar estas referencias por conteo.
+
+El único UnityEvent interno que no encuentra método en su script destino es `ConfirmPassword`: `Assets/Scenes/level0.unity`, botón `Confirm`, target `UIManager` en `Canvas`. Queda registrado como R-15. Los seis estados Animator vacíos son estados por defecto `New State`; no se cambian sin comprobar el controller y el prefab receptor.
+
+Se agregó `REFACTOR_EXECUTION_BLUEPRINT.md` con los reemplazos concretos por componente, las fachadas temporales para conservar APIs, el orden de integración, los contratos que no deben cambiar y los tests de aceptación por fase. La matriz de responsabilidades de scripts se puede reconstruir desde `AuditReports/01-script-index.csv` y `02-script-call-sites.csv` del artefacto del workflow; los conteos estáticos no se presentan como grafo semántico de ejecución.
+
+**Estado preciso:** la auditoría estática de scripts/assets/referencias queda completada para el commit cubierto por el artefacto. La auditoría funcional no puede certificarse todavía: el run `49028159822` confirmó que `UNITY_LICENSE` no está configurado y omitió Unity Editor. Por tanto siguen sin ejecutarse EditMode/PlayMode, render, física, input real, save/load en runtime, pooling en ciclos reales, host/cliente, reconexión ni builds de Windows/Android. No se declara código muerto ni se integra el PR.
