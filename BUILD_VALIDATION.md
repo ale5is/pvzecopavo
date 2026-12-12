@@ -1,42 +1,48 @@
 # PvZ validation builds
 
-The audit branch has a non-release Unity CI workflow at
-`.github/workflows/pvz-validation-builds.yml`.
+The PvZ audit branch is compiled through the existing Unity CI environment in
+`ale5is/clickINTELINTE`, branch `improve/click-inteligente-flow`. This keeps
+the Unity credentials in the repository where they are already configured;
+they are not copied into the PvZ repository.
 
-## Required repository configuration
+## Build workflow
 
-The workflow requires a valid Unity license file stored as a GitHub Actions
-repository secret named `UNITY_LICENSE`.
+Workflow: `.github/workflows/pvz-validation-builds.yml` in
+`ale5is/clickINTELINTE`.
 
-1. In the repository, open **Settings → Secrets and variables → Actions**.
-2. Add a **New repository secret** named exactly `UNITY_LICENSE`.
-3. Set its value to the contents of the Unity license file exported for the
-   Unity account that is authorized to build this project.
-4. Do not commit the license file, paste it into source files, or share it in
-   issues or chat.
+It checks out `ale5is/pvzecopavo` branch
+`repair/full-project-audit` and builds with Unity `2022.3.62f3`:
 
-The workflow intentionally stops before invoking Unity if this secret is
-missing. It does not attempt to create, bypass, or embed a Unity license.
+- Windows x64: `PAVOPVZ.exe` and `PAVOPVZ_Data`, packaged as a ZIP.
+- Android: `PAVOPVZ.apk`.
 
-## Running the test builds
+The Click Inteligente repository supplies its existing `UNITY_LICENSE`,
+`UNITY_EMAIL`, and `UNITY_PASSWORD` Actions secrets to GameCI. The workflow
+validates that all three are present before starting Unity. No credential value
+is written into either repository.
 
-Open **Actions → PvZ validation builds → Run workflow** and select
-`repair/full-project-audit`.
+Successful outputs are checked, SHA-256 checksums are generated, and test
+artifacts are retained in Actions for seven days. This workflow does not create
+GitHub Releases, tags, or public downloads.
 
-The workflow builds both targets independently with Unity
-`2022.3.62f3`:
+## Build entry points
 
-- **Windows x64**: `PAVOPVZ.exe` plus `PAVOPVZ_Data`, packaged as a ZIP.
-- **Android**: `PAVOPVZ.apk`.
+`Assets/Editor/BuildCI.cs` builds using the enabled scenes from
+`ProjectSettings/EditorBuildSettings.asset` and fails the job if Unity reports
+a failed build or any build errors.
 
-Each output is checked for existence and receives a SHA-256 checksum. Successful
-outputs are uploaded as Actions artifacts for seven days. This workflow does
-not create GitHub Releases, tags, or public downloads.
+## First real build and source correction
 
-## First workflow attempt
+Run `48921917021` validated the Unity credentials successfully. Android then
+reached Unity compilation and exposed literal escaped tab sequences in
+`Assets/Scripts/00_Core/ZombieManager.cs` within the zombie prefab/component
+switch expressions. The source contained 498 literal `\\t` sequences,
+which produced C# syntax errors.
 
-Run `48918511913` checked out the audit branch successfully, then both matrix
-jobs stopped at the explicit license prerequisite because the
-`UNITY_LICENSE` secret was not configured/available to the workflow.
-Unity was not launched, so this was a CI configuration prerequisite failure,
-not a failed Unity compilation. No EXE, APK, or build artifact was produced.
+Those escaped indentation sequences were converted to real tab characters in
+commit `36893f66662f3680aee837d19500efcc4e1b760a`. This was a source correction,
+not a build success. The Android attempt produced no APK. A follow-up workflow
+run is queued to compile the corrected audit branch for Windows and Android.
+
+No test build has been marked successful until its executable/APK and checksum
+are verified.
