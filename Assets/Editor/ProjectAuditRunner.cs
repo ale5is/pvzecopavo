@@ -68,11 +68,11 @@ public static class ProjectAuditRunner
         Summary.AppendLine();
 
         Scripts.AppendLine("path,bytes,class_count,method_count,unity_callbacks,reflection_calls,dynamic_dispatch,serialized_attributes");
-        Clips.AppendLine("clip_path,event_time,function_name,string_parameter,object_parameter");
+        Clips.AppendLine("record_type,clip_path,event_time,function_name,string_parameter,object_parameter,binding_path,binding_type,property_name,key_count");
         Controllers.AppendLine("controller_path,layer,state_path,motion_path,transition_type,conditions");
         Prefabs.AppendLine("prefab_path,game_object_path,component_type,script_path,missing_script");
         Scenes.AppendLine("scene_path,root_index,game_object_path,active,component_type,script_path");
-        Materials.AppendLine("material_path,shader_name,shader_path,render_queue,keywords");
+        Materials.AppendLine("material_path,shader_name,shader_path,render_queue,keywords,shader_properties,texture_bindings");
         References.AppendLine("asset_path,object_path,component_type,property_path,reference_name,reference_type,issue");
 
         string[] scripts = AssetDatabase.FindAssets("t:MonoScript", new[] { "Assets" });
@@ -193,6 +193,27 @@ public static class ProjectAuditRunner
             string path = PathFor(guids[i]);
             AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
             if (clip == null) continue;
+            EditorCurveBinding[] floatBindings = AnimationUtility.GetCurveBindings(clip);
+            for (int j = 0; j < floatBindings.Length; j++)
+            {
+                AnimationCurve curve = AnimationUtility.GetEditorCurve(clip, floatBindings[j]);
+                Clips.AppendLine(string.Join(",", new[] {
+                    "float-curve", Csv(path), "", "", "", "", Csv(floatBindings[j].path),
+                    Csv(floatBindings[j].type == null ? "" : floatBindings[j].type.FullName),
+                    Csv(floatBindings[j].propertyName), curve == null ? "0" : curve.length.ToString()
+                }));
+            }
+            EditorCurveBinding[] objectBindings = AnimationUtility.GetObjectReferenceCurveBindings(clip);
+            for (int j = 0; j < objectBindings.Length; j++)
+            {
+                ObjectReferenceKeyframe[] keys = AnimationUtility.GetObjectReferenceCurve(clip, objectBindings[j]);
+                Clips.AppendLine(string.Join(",", new[] {
+                    "object-curve", Csv(path), "", "", "", "", Csv(objectBindings[j].path),
+                    Csv(objectBindings[j].type == null ? "" : objectBindings[j].type.FullName),
+                    Csv(objectBindings[j].propertyName), keys == null ? "0" : keys.Length.ToString()
+                }));
+            }
+
             AnimationEvent[] events = AnimationUtility.GetAnimationEvents(clip);
             for (int j = 0; j < events.Length; j++)
             {
@@ -201,8 +222,9 @@ public static class ProjectAuditRunner
                 bool unresolved = !string.IsNullOrEmpty(animationEvent.functionName) && !methodNames.Contains(animationEvent.functionName);
                 if (unresolved) unresolvedAnimationEvents++;
                 Clips.AppendLine(string.Join(",", new[] {
-                    Csv(path), animationEvent.time.ToString("R"), Csv(animationEvent.functionName),
-                    Csv(animationEvent.stringParameter), Csv(animationEvent.objectReferenceParameter == null ? "" : animationEvent.objectReferenceParameter.name)
+                    "event", Csv(path), animationEvent.time.ToString("R"), Csv(animationEvent.functionName),
+                    Csv(animationEvent.stringParameter), Csv(animationEvent.objectReferenceParameter == null ? "" : animationEvent.objectReferenceParameter.name),
+                    "", "", "", ""
                 }));
             }
         }
@@ -421,9 +443,27 @@ public static class ProjectAuditRunner
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null) continue;
             string shaderPath = material.shader == null ? "" : AssetDatabase.GetAssetPath(material.shader);
+            List<string> properties = new List<string>();
+            List<string> textures = new List<string>();
+            if (material.shader != null)
+            {
+                int count = ShaderUtil.GetPropertyCount(material.shader);
+                for (int p = 0; p < count; p++)
+                {
+                    string propertyName = ShaderUtil.GetPropertyName(material.shader, p);
+                    ShaderUtil.ShaderPropertyType propertyType = ShaderUtil.GetPropertyType(material.shader, p);
+                    properties.Add(propertyName + ":" + propertyType);
+                    if (propertyType == ShaderUtil.ShaderPropertyType.TexEnv)
+                    {
+                        Texture texture = material.GetTexture(propertyName);
+                        textures.Add(propertyName + "=" + (texture == null ? "" : AssetDatabase.GetAssetPath(texture)));
+                    }
+                }
+            }
             Materials.AppendLine(string.Join(",", new[] {
                 Csv(path), Csv(material.shader == null ? "" : material.shader.name), Csv(shaderPath),
-                material.renderQueue.ToString(), Csv(string.Join(";", material.shaderKeywords))
+                material.renderQueue.ToString(), Csv(string.Join(";", material.shaderKeywords)),
+                Csv(string.Join(";", properties.ToArray())), Csv(string.Join(";", textures.ToArray()))
             }));
         }
         Summary.AppendLine("- Materials mapped to shader assets, render queue and enabled keywords: " + guids.Length);
