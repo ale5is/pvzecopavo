@@ -574,3 +574,23 @@ El CSV 01-script-index.csv y 02-script-call-sites.csv registran clases/métodos 
 ### Límite de cierre
 
 La auditoría estática de archivos y YAML está completa y sus informes están adjuntos al run. La auditoría funcional integral no está cerrada: el run Unity 49026620118 no inició el Editor porque falta el secreto UNITY_LICENSE. No se ejecutaron Unity Editor, Test Runner, Play Mode, perfiles visuales ni pruebas Windows/Android. No se puede validar la ejecución de animaciones, shaders, físicas, colocación, red, pooling o guardado solo con YAML.
+
+
+## Addendum de reconciliación de cobertura (12-12-2026)
+
+Este addendum sustituye cualquier párrafo anterior que indique que el barrido de clips, controllers, prefabs, GUID o jerarquías está pendiente de ejecución estática. El artefacto del run `49027949881` contiene el cruce estático completo del commit que ejecutó: 427 AnimationEvents, 155 controllers, 250 prefabs, 4.060 GameObjects de prefab, 1.633 GameObjects de escena, 14.367 componentes, 17.304 referencias GUID, 187 UnityEvents, 155 materiales y 58 shaders. El workflow validó la existencia de todos los informes CSV/Markdown y subió el artefacto.
+
+### Resultados de cruce
+- AnimationEvents: 427/427 nombres tienen al menos un candidato de método C#. Esto no confirma receiver, overload, herencia ni ejecución runtime.
+- UnityEvents: 167/187 métodos existen en el script destino; 19 son componentes DebugUI externos de URP; 1 no resuelve: `ConfirmPassword` en `Assets/Scenes/level0.unity`, botón `Confirm`, target `UIManager` del Canvas. R-15 permanece abierto hasta recuperar la acción funcional prevista.
+- GUID: 0 duplicados. 1.962 referencias (84 GUID únicos) no resuelven dentro de Assets y 1.709 script GUID (41 GUID únicos) no resuelven dentro de Assets. Son referencias externas/no clasificadas hasta consultar PackageCache; no deben tratarse como Missing Script automáticamente.
+- Animator: seis estados por defecto `New State` sin Motion en seis controllers. No se eliminan ni se les asigna clip sin verificar el prefab/estado receptor.
+- Escenas: 1.633 GameObjects y 32 raíces entre Boot y level0. Prefabs: 4.060 GameObjects y 14.367 componentes indexados.
+
+### Estado de validación
+La cobertura estática de archivos y referencias queda completada para el commit cubierto por el artefacto. La validación funcional continúa pendiente: el run `49028159822` comprobó que falta el secreto `UNITY_LICENSE` y saltó el job Unity Editor. No hay evidencia de EditMode/PlayMode, render, input, física, pooling real, save/load, host/cliente, reconexión ni builds en esta etapa. El PR sigue Draft y no se fusiona.
+
+### Correcciones de interpretación
+- El texto anterior que decía que faltaba ejecutar el barrido de los 416 clips/155 controllers/250 prefabs queda superado por el run estático exitoso.
+- El resultado estático no resuelve por sí mismo dependencias de PackageCache, reflection, Addressables, nested prefab inheritance ni ejecución dinámica.
+- Los riesgos R-01 a R-15 conservan su estado individual; el inventario completo no significa que esos defectos ya estén corregidos.
