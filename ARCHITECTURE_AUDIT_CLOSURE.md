@@ -205,7 +205,7 @@ En seis componentes del proyecto aparece en cambio `m_Script: {fileID: 796348501
 | `Assets/GameObject/SquarePortal.prefab` | 1 | Componente de luz del portal |
 | `Assets/GameObject/Zombie_digger.prefab` | 1 | Luz del prefab; no recorrida por Unity Editor |
 
-La cuenta es seis componentes, cinco confirmados por recorrido de YAML y uno en el prefab que el Editor no pudo abrir. La corrección futura debe cambiar solo la identidad `m_Script` y preservar íntegros todos los campos serializados y fileIDs de las referencias consumidoras. No se aplicó el cambio en esta fase de auditoría.
+La cuenta es seis componentes y los seis están confirmados en YAML. Cinco coinciden con los Missing Scripts de gameplay del recorrido de Unity Editor (Star 1, Jackson 2, RhombusPortal 1, SquarePortal 1); el sexto está en Zombie_digger.prefab, que el Editor no pudo abrir por el error de raíces. Ese sexto caso debe confirmarse al resolver la carga del prefab. La corrección futura debe cambiar solo la identidad `m_Script` y preservar íntegros todos los campos serializados y fileIDs de las referencias consumidoras. No se aplicó el cambio en esta fase de auditoría.
 
 ### 11.2 Los 195 Missing Scripts DebugUI son dos GUID compartidos, no 195 clases independientes
 
