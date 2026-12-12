@@ -301,3 +301,71 @@ for row in anim_unresolved[:150]:
 (OUT / "00-summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
 print("\n".join(summary[:30]))
 print("Reports written to AuditReports; C#=%s; prefab GameObjects=%s; scene GameObjects=%s" % (len(cs_files), len(prefab_rows), len(scene_rows)))
+
+
+# Per-script responsibility matrix. This is a routing aid for human review, not
+# an inferred semantic dependency graph or proof that a symbol is unused.
+from collections import Counter as _Counter
+_call_counts_by_script = defaultdict(_Counter)
+for _row in call_rows:
+    _call_counts_by_script[_row[0]][_row[1]] += 1
+
+def _responsibility_area(_path):
+    _p = _path.replace("Assets/Scripts/", "")
+    if _path.startswith("Assets/Editor/"):
+        return ("Editor tooling", "Keep editor-only; do not include in runtime assemblies.")
+    if _p.startswith("00_Core/"):
+        return ("Core/global services", "Extract startup, persistence, settings, audio and registries behind compatibility facades.")
+    if _p.startswith("01_Gameplay/Plants/"):
+        return ("Plant gameplay", "Separate domain state, placement, status effects, presentation and network adapters.")
+    if _p.startswith("01_Gameplay/Zombies/"):
+        return ("Zombie gameplay", "Separate movement, combat, status effects, presentation and network adapters.")
+    if _p.startswith("01_Gameplay/World/"):
+        return ("World/level content", "Separate map/grid services, level data, weather and wave orchestration; preserve IDs.")
+    if _p.startswith("01_Gameplay/CombatEffects/"):
+        return ("Combat/effects", "Separate projectile rules, visual effects and pooled-object lifecycle.")
+    if _p.startswith("02_StartScene/"):
+        return ("Frontend/start scene", "Separate navigation, view binding, content loading and persistence calls.")
+    if _p.startswith("03_Multiplayer/"):
+        return ("Multiplayer", "Separate transport, DTO/protocol, authority validation, session and UI; preserve wire compatibility.")
+    if _p.startswith("04_Save/"):
+        return ("Persistence models", "Freeze serialized names/namespaces; introduce versioned migration before edits.")
+    if _p.startswith("05_UI/"):
+        return ("UI/presentation", "Separate views, presenters and navigation from gameplay rules and persistence.")
+    if _p.startswith("06_Types/"):
+        return ("Domain types/contracts", "Preserve enum numeric values and serialized names.")
+    if _p.startswith("07_Framework/"):
+        return ("Runtime framework", "Preserve asset formats, callbacks and dynamic loading contracts.")
+    if _p.startswith(("08_Framework/", "09_Framework/", "99_Meta/")):
+        return ("Build/framework metadata", "Keep build/editor dependencies isolated and preserve build pipeline contracts.")
+    return ("Other/manual review", "Inspect runtime entry points and serialized references before moving or deleting.")
+
+_responsibility_rows = []
+for _r in script_rows:
+    _path = _r[0]
+    _area, _direction = _responsibility_area(_path)
+    _counts = _call_counts_by_script[_path]
+    _tags = []
+    if int(_r[1]) > 40000: _tags.append("large-file")
+    if _counts["network"]: _tags.append("network-contract")
+    if _counts["pooling"]: _tags.append("pool-lifecycle")
+    if _counts["spatial"]: _tags.append("grid-spatial")
+    if _counts["save-load"]: _tags.append("persistence")
+    if _counts["reflection"]: _tags.append("reflection-dynamic")
+    if _counts["contract-string"]: _tags.append("string-contract")
+    if _counts["unity-callback"]: _tags.append("Unity-callback")
+    _responsibility_rows.append([
+        _path, _area, _r[1], _r[2], _r[3], _r[4], _r[5], _r[6], _r[7],
+        _r[8], _r[9], _r[10], _r[11], _r[12], _r[13],
+        _counts["network"], _counts["pooling"], _counts["spatial"],
+        _counts["animator"], _counts["save-load"], _counts["component-lookup"],
+        _counts["contract-string"], ";".join(_tags), _direction
+    ])
+write_csv("16-script-responsibility-matrix.csv", [
+    "script","area","source_bytes","types_approx","methods_approx","unity_callbacks",
+    "reflection_calls","dispatch_coroutines","pool_calls","network_symbols","spatial_calls",
+    "animator_calls","save_load_symbols","component_lookups","serialization_attributes",
+    "network_call_sites","pool_call_sites","spatial_call_sites","animator_call_sites",
+    "save_load_call_sites","component_lookup_call_sites","contract_string_call_sites",
+    "risk_tags","refactor_direction"
+], _responsibility_rows)
