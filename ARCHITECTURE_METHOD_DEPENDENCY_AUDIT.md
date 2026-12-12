@@ -2,25 +2,37 @@
 
 Fecha: 2026-12-12  
 Rama: `refactor/architecture-audit`  
-Base de código inspeccionada: `9a9f7b516df113146f6f5b21cf215d945f2e8fe2`  
-Alcance: lectura directa de seis componentes runtime y contraste con los mapas estáticos. No se modificó código de gameplay.
+Snapshot de scripts runtime inspeccionado: `9a9f7b516df113146f6f5b21cf215d945f2e8fe2` (la rama actual llega a `66e2fc8fac0827f6c2bd670b222900ca575fa9f8`; los commits posteriores solo cambiaron auditoría/documentación/Editor runner, no scripts runtime).  
+Alcance: lectura directa ampliada de 18 componentes/sistemas runtime y contraste con los mapas estáticos 16–28. No se modificó código de gameplay.
 
 ## 1. Criterio y límites
 
 Esta revisión contrasta nombres de métodos, puntos de entrada Unity, singletons referenciados y búsquedas de componentes en el código fuente. Es más precisa que inferir responsabilidad por tamaño, pero todavía no es un grafo semántico completo: no resuelve sobrecargas, interfaces, virtual dispatch, delegates, eventos serializados, reflexión ni creación dinámica. Los CSV de auditoría siguen siendo índices de navegación, no prueba de ejecución.
 
-Los conteos de métodos que siguen son declaraciones reconocidas por el análisis de fuente; las sobrecargas se cuentan por separado cuando el patrón las reconoce. Los conjuntos de singletons son los símbolos `Tipo.Instance` encontrados textualmente, no llamadas necesariamente ejecutadas.
+Los conteos de métodos que siguen usan el índice de declaraciones del informe 17; las sobrecargas se cuentan por separado. En `OnlineNetworkServer.cs`, el parser cuenta 108 declaraciones de archivo, pero atribuye aproximadamente el tipo a la clase interna `MessageRateWindow`; el conteo de archivo es útil, la atribución de tipo no. Los conjuntos de singletons son símbolos `Tipo.Instance` encontrados textualmente, no llamadas necesariamente ejecutadas.
 
 ## 2. Inventario por componente
 
-| Componente | Archivo | Bytes aprox. | Métodos reconocidos | Callbacks Unity observados |
+| Componente | Archivo | Bytes aprox. | Métodos del informe 17 | Callbacks Unity observados |
 |---|---|---:|---:|---|
-| GameManager | `Assets/Scripts/00_Core/GameManager.cs` | 65.674 | 40 | Awake, Start, OnApplicationQuit |
-| LVManager | `Assets/Scripts/01_Gameplay/World/LVManager.cs` | 87.480 | 39 | Awake |
-| SeedBank | `Assets/Scripts/05_UI/SeedBank.cs` | 71.377 | 31 | Awake, Start, Update |
+| GameManager | `Assets/Scripts/00_Core/GameManager.cs` | 65.674 | 45 | Awake, Start, OnApplicationPause, OnApplicationQuit |
+| LVManager | `Assets/Scripts/01_Gameplay/World/LVManager.cs` | 87.480 | 55 | Awake |
+| SeedBank | `Assets/Scripts/05_UI/SeedBank.cs` | 71.377 | 53 | Awake, Start, Update |
 | ZombieManager | `Assets/Scripts/00_Core/ZombieManager.cs` | 79.413 | 55 | Awake, Start |
-| OnlineNetworkServer | `Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs` | 72.670 | 25 | Awake, Start, OnApplicationQuit, OnDestroy |
-| OnlineNetworkClient | `Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs` | 47.273 | 20 | Awake, Update, OnDestroy |
+| OnlineNetworkServer | `Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs` | 72.670 | 108 | Awake, OnApplicationQuit, OnDestroy |
+| OnlineNetworkClient | `Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs` | 47.273 | 56 | Awake, Update, OnDestroy |
+| PlantBase | `Assets/Scripts/01_Gameplay/Plants/PlantBase.cs` | — | 99 | — |
+| ZombieBase | `Assets/Scripts/01_Gameplay/Zombies/ZombieBase.cs` | — | 118 | Update |
+| LV | `Assets/Scripts/01_Gameplay/World/LV.cs` | — | 142 | Awake |
+| PlantManager | `Assets/Scripts/00_Core/PlantManager.cs` | — | 16 | Awake |
+| MapManager | `Assets/Scripts/01_Gameplay/World/MapManager.cs` | — | 60 | Awake |
+| PoolManager | `Assets/Scripts/01_Gameplay/World/PoolManager.cs` | — | 3 | — (singleton C#) |
+| PlayerManager | `Assets/Scripts/03_Multiplayer/PlayerManager.cs` | — | 12 | Awake |
+| CameraControl | `Assets/Scripts/00_Core/CameraControl.cs` | — | 13 | Awake, Update |
+| UIManager | `Assets/Scripts/00_Core/UIManager.cs` | — | 22 | Awake, Start, Update, OnDestroy |
+| StatsManager | `Assets/Scripts/00_Core/StatsManager.cs` | — | 9 | Awake, Start |
+| ChatInput | `Assets/Scripts/03_Multiplayer/ChatInput.cs` | — | 29 | Awake, Update |
+| CreatePanel | `Assets/Scripts/05_UI/CreatePanel.cs` | — | 83 | Awake, Start, Update |
 
 Los métodos y tamaños se vuelven a calcular desde el código de esta revisión; si una clase usa archivos parciales, herencia o callbacks heredados, esta tabla no los atribuye automáticamente.
 
@@ -164,7 +176,7 @@ Cada lote debe incluir mapa de callers, miembros públicos/serializados afectado
 
 ## 3.12 GameManager — facade monolítica de sesión, persistencia y contenido
 
-**Tamaño observado:** 65,674 bytes, 2,154 líneas, 40 métodos declarados y 6 dependencias singleton aproximadas. `GameManager.Instance` se inicializa en `Awake` del root activo `Managers`; no depende de una vista inactiva. Hoy concentra:
+**Tamaño observado:** 65,674 bytes, 2,154 líneas, 45 métodos reconocidos por el informe 17 y 6 dependencias singleton aproximadas. `GameManager.Instance` se inicializa en `Awake` del root activo `Managers`; no depende de una vista inactiva. Hoy concentra:
 
 | Área mezclada | Métodos/estado representativo | Destino propuesto |
 |---|---|---|
