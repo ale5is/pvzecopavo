@@ -186,7 +186,7 @@ public class Vase : MonoBehaviour
 		{
 			plantType = type.plantType;
 			CardREnderer.enabled = true;
-			PlantCard card = SeedBank.Instance != null
+			UIPlantCardNC card = SeedBank.Instance != null
 				? SeedBank.Instance.GetPlantNc(type.plantType)
 				: null;
 			CardREnderer.sprite = card != null ? card.OwnerSprite : null;
