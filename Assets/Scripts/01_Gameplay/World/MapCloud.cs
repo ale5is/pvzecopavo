@@ -9,7 +9,7 @@ public class MapCloud : MonoBehaviour
 
 	private float BaseSpeed;
 
-	private MapBase CurrMap;
+	public MapBase CurrMap { get; private set; }
 
 	private bool isShadow;
 
