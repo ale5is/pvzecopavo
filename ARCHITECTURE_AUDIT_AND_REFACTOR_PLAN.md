@@ -114,3 +114,55 @@ La comparación estática de la rama base `repair/sun-coin-shader-animation-audi
 La revisión de `level0.unity` encontró 167 llamadas UnityEvent con método nombrado (146 nombres únicos, 157 pares tipo/método) repartidas en 17 tipos de componentes. Se cotejaron con sus scripts: 166 coincidencias directas y una llamada sospechosa `UIManager.ConfirmPassword` en el botón `Confirm`, sin método declarado en `UIManager.cs`. No se cambia hasta verificar el objeto y su evento en Unity. Se inspeccionaron 12 clips representativos y todos tenían `m_Events` vacío; falta barrer los 416 clips y asociarlos a controllers. También se inspeccionaron 10 prefabs representativos sin UnityEvents persistentes en el YAML consultado. Detalle y límites en `STATIC_REGRESSION_RISK_MATRIX.md`.
 
 Esta fase no tocó código ni assets. No se ejecutó compilación ni pruebas de Editor/Play Mode. La auditoría de callbacks sigue abierta.
+
+
+## Desglose completo del inventario C# y zonas de mayor acoplamiento
+
+El árbol recursivo de la rama base se volvió a consultar y devuelve 471 archivos .cs (sin truncamiento). Distribución por área:
+
+| Área | Scripts | Observación arquitectónica |
+|---|---:|---|
+| 00_Core | 31 | Singleton global, arranque, entrada, rendimiento, audio y managers. |
+| 01_Gameplay/Plants | 68 | Base de plantas, 60+ implementaciones/soportes y adaptadores de animación. |
+| 01_Gameplay/Zombies | 64 | Base de zombis, variantes y adaptadores de eventos. |
+| 01_Gameplay/World | 49 | Mapas, grids, clima, niveles, oleadas, terreno y contenido custom. |
+| 01_Gameplay/CombatEffects | 46 | Proyectiles, partículas, efectos de combate y objetos auxiliares. |
+| 02_StartScene | 24 | Menús, selección, tienda, almanaque y navegación. |
+| 03_Multiplayer | 81 | 48 DTO/mensajes, 9 OnlineNetcode, LAN/local, lobby, PvP, jugadores y reconexión. |
+| 04_Save/Models | 9 | Modelos persistidos que requieren compatibilidad JSON. |
+| 05_UI | 36 | SeedBank, cartas, paneles, navegación y presentación. |
+| 06_Types | 37 | Enums y tipos de dominio usados por gameplay, red y guardado. |
+| 07_Framework/FTRuntime | 22 | Runtime de animación/recursos SWF. |
+| 08_Framework, 09_Framework, 99_Meta y Assets/Editor | 4 | Adaptadores, metadata y tooling de build/validación. |
+
+### Archivos que requieren tratamiento especial
+- LV.cs: 304.573 bytes, 13.156 líneas, 141 métodos y 125 métodos de definición de nivel con nombres LV####. No es simplemente un manager sobredimensionado: contiene una gran cantidad de contenido/procedimientos de niveles. No dividirlo por tamaño ni convertirlo en ScriptableObjects sin inventariar primero cada nivel, sus IDs, orden, callbacks y compatibilidad con partidas guardadas.
+- LVManager.cs: 87.650 bytes; ciclo de partida, inicio, oleadas, reinicio, victoria/derrota y transiciones. Separar estado de sesión, orquestación de oleadas y presentación solo después de fijar los contratos de orden y coroutines.
+- ZombieManager.cs: 80.375 bytes; fábrica/spawn, pooling, sincronización y operaciones sobre entidades. Separar fábrica, lifecycle/pool y adaptador de red manteniendo las rutas host/cliente.
+- OnlineNetworkServer.cs: 72.686 bytes; transporte/recepción, identidad, autenticación, rate limiting, validación, protocolo, gameplay autoritativo, chat y reconexión. Es el límite de confianza del servidor; no mover validaciones a UI ni al cliente.
+- ZombieBase.cs: 72.008 bytes; locomoción, combate, estados, animación, daño, equipamiento, agua, red y muerte.
+- SeedBank.cs: 71.377 bytes; selección/UI, cooldown, validación de reglas, confirmación, consumo de recursos y sincronización.
+- GameManager.cs: 65.674 bytes; perfiles, guardado, ajustes, estadísticas, configuración y ciclo de inicio.
+- PlantBase.cs: 49.981 bytes; estado, colocación, daño, animación, efectos, estados alterados y contratos de herencia.
+- OnlineNetworkClient.cs: 47.283 bytes; conexión, Relay, callbacks, parseo, dispatch de mensajes, sincronización de entidades, chat y reconexión.
+
+Los tamaños se obtuvieron del árbol Git y los recuentos de LV.cs de su contenido. Son indicadores de riesgo y de volumen de contenido, no prueba de duplicación ni de código muerto.
+
+## Resultado de revisión adicional: límite de confianza de colocación online
+
+La ruta de servidor PlacePlant/PlaceZombie valida valores finitos, existencia de carta seleccionada/cooldown y reglas de la Grid. Sin embargo, convierte la posición recibida con MapManager.GetGridByWorldPos(Vector2), que selecciona el mapa más cercano y después la Grid más cercana sin comprobar que la posición original esté dentro del mapa ni imponer distancia máxima. La matriz R-13 documenta este riesgo y la corrección segura: validar en el servidor el mapa y la distancia antes de resolver la Grid, sin cambiar globalmente la API usada por UI y gameplay local.
+
+### Controles positivos confirmados en el servidor
+- Los mensajes de juego tienen límite de frecuencia por conexión (90 por segundo); autenticación/conexión y chat tienen ventanas separadas.
+- El chat limita el tamaño del payload y la frecuencia.
+- El servidor valida que el remitente siga conectado, que exista una identidad aceptada, que la versión coincida y que los nombres no estén vacíos, excedan longitud o contengan caracteres de control.
+- La validación de jugador incluye contraseña, capacidad, estado de partida, configuración de comandos y código de reconexión.
+- La colocación valida que la carta esté seleccionada y no esté en cooldown; el servidor crea y confirma la entidad en su lado autoritativo.
+
+Estos controles no eliminan R-13: una coordenada finita pero fuera del tablero pasa la validación numérica y se convierte en una Grid por búsqueda de vecino más cercano.
+
+## Estado de cierre de la auditoría estática
+
+La revisión ha ampliado la cobertura a los contratos de guardado, la ruta autoritativa de colocación online, los principales managers, el contenido de niveles y los callbacks de animación. Aun así, no se declara terminada la auditoría integral de los assets: la matriz conserva explícitamente como pendientes el barrido de los 416 clips y sus 155 controladores, el grafo completo de GUID/fileID de los 250 prefabs, el árbol Transform/componente de las 1.621 instancias de level0, todos los consumidores de las APIs espaciales y la verificación Editor/Play Mode. No es seguro llamar a esos puntos “auditados” solo por haber contado sus archivos.
+
+La fase de auditoría solo puede cerrarse cuando esos inventarios estén cruzados, los riesgos tengan responsable/decisión y los tests de regresión estén definidos. El cierre estático no equivale a certificación funcional: los casos que requieren Unity deben permanecer marcados como pendientes de validación, sin simular una ejecución que no se realizó.
