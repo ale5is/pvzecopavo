@@ -106,4 +106,11 @@ No se declara código muerto ni se elimina nada hasta completar estas comprobaci
 
 ## Auditoría comparativa con main
 
-La comparación estática de la rama base `repair/sun-coin-shader-animation-audit` contra `main` muestra 1.033 commits adelante, 0 detrás y 197 archivos modificados. El head del PR #4 suma tres commits documentales sobre esa base. Los riesgos observados en entrada, modo de máximo rendimiento, placement y shader están detallados en `STATIC_REGRESSION_RISK_MATRIX.md`; no se han corregido aún en código ni se consideran validados funcionalmente. La auditoría debe revisar esos cambios heredados antes de extraer componentes o fusionar.
+La comparación estática de la rama base `repair/sun-coin-shader-animation-audit` contra `main` muestra 1.041 commits adelante, 0 detrás y 200 archivos modificados. El head del PR #4 suma tres commits documentales sobre esa base. Los riesgos observados en entrada, modo de máximo rendimiento, placement y shader están detallados en `STATIC_REGRESSION_RISK_MATRIX.md`; no se han corregido aún en código ni se consideran validados funcionalmente. La auditoría debe revisar esos cambios heredados antes de extraer componentes o fusionar.
+
+
+## Nueva evidencia: contratos Unity serializados
+
+La revisión de `level0.unity` encontró 167 llamadas UnityEvent con método nombrado (146 nombres únicos, 157 pares tipo/método) repartidas en 17 tipos de componentes. Se cotejaron con sus scripts: 166 coincidencias directas y una llamada sospechosa `UIManager.ConfirmPassword` en el botón `Confirm`, sin método declarado en `UIManager.cs`. No se cambia hasta verificar el objeto y su evento en Unity. Se inspeccionaron 12 clips representativos y todos tenían `m_Events` vacío; falta barrer los 416 clips y asociarlos a controllers. También se inspeccionaron 10 prefabs representativos sin UnityEvents persistentes en el YAML consultado. Detalle y límites en `STATIC_REGRESSION_RISK_MATRIX.md`.
+
+Esta fase no tocó código ni assets. No se ejecutó compilación ni pruebas de Editor/Play Mode. La auditoría de callbacks sigue abierta.
