@@ -1,0 +1,137 @@
+# Matriz de riesgos de regresión — comparación estática con main
+
+## Alcance y referencias
+
+- Repositorio: ale5is/pvzecopavo.
+- PR documental: #4, rama refactor/architecture-audit.
+- Rama de código auditada: repair/sun-coin-shader-animation-audit (base del PR #4).
+- Comparación confirmada: main → repair/sun-coin-shader-animation-audit = 1.033 commits ahead, 0 behind, 197 archivos cambiados.
+- El head actual del PR #4 está 1.036 commits por delante de main porque suma sus tres commits documentales sobre esa base. Esto no significa que los tres commits hayan modificado los 197 archivos de código.
+- main permanece intacta. Este documento no modifica scripts ni recursos.
+- Revisión estática de fuentes/configuración; no equivale a compilación, Play Mode ni pruebas de dispositivo.
+
+## Hallazgos priorizados
+
+### R-01 — Riesgo de doble despacho de eventos de ratón
+**Prioridad: alta — necesita reproducción en Unity.**
+
+Evidencia:
+- ProjectSettings/ProjectSettings.asset cambia activeInputHandler de 1 (Input System) a 2 (Both).
+- Assets/Scripts/00_Core/SceneInputCompat.cs realiza raycast y envía manualmente OnMouseDown, OnMouseUp, OnMouseEnter, OnMouseExit y OnMouseOver mediante SendMessage.
+- El shim se crea con RuntimeInitializeOnLoadMethod y procesa mouse y touch.
+
+Riesgo:
+Con Both, Unity conserva también la ruta de entrada legacy. Si el motor entrega los eventos OnMouse nativos además del envío manual del shim, una pulsación física podría ejecutar dos veces callbacks como botones, selección de casillas o acciones de escena. La lectura estática no demuestra que el doble evento ocurra en todos los dispositivos/configuraciones; debe reproducirse con mouse y touch antes de decidir el arreglo.
+
+Verificación requerida:
+1. En una escena de prueba, registrar una sola pulsación en OnMouseDown/Up y comparar cantidad de invocaciones con Input System only y Both.
+2. Repetir en collider 2D, collider 3D, UI encima de collider y objetos con Rigidbody/collider hijo.
+3. Mantener una única fuente de eventos por plataforma: no desactivar el shim táctil sin reemplazo funcional.
+
+### R-02 — El modo de máximo rendimiento no cubre de igual forma los objetos nuevos
+**Prioridad: alta — defecto de cobertura estática confirmado.**
+
+Evidencia:
+- Assets/Scripts/01_Gameplay/World/PoolManager.cs llama PerformanceMode.ApplyTo(instanceObject) cada vez que entrega un objeto del pool.
+- PerformanceMode.ApplyTo trata Cloud, JalapenoFire, FirePea, MeltPea y Cage, además de suprimir ParticleSystems anidados.
+- PerformanceMode.ApplyToScene también invoca el tratamiento especial para ArmDropEF, EquipDropEF, HeadDropEF y ZombieHeadParticle.
+- Esas cuatro clases tienen SetMaximumPerformance(true) para terminar/devolver al pool efectos cosméticos activos.
+
+Riesgo:
+Un ArmDropEF, EquipDropEF o HeadDropEF que se active/instancie después de habilitar el modo máximo pasa por ApplyTo, pero no recibe su SetMaximumPerformance(true). Si no tiene ParticleSystem, su Update visual continúa. ZombieHeadParticle tiene además una protección propia en InitCreate, pero la cobertura del punto de entrada del pool sigue siendo inconsistente.
+
+Corrección propuesta para una fase de código posterior:
+- Unificar el registro de efectos cosméticos y aplicar la misma lista desde ApplyToScene y ApplyTo.
+- Asegurar que los efectos retornados al pool no vuelvan a activarse por un callback tardío.
+- Mantener las animaciones de plantas, zombis, proyectiles y temporizadores de combate intactas.
+- Añadir prueba de activar el modo máximo antes y durante una partida, luego generar cada tipo de efecto.
+
+### R-03 — Cambio de shader descrito como reparación sin cambio matemático visible
+**Prioridad: media — afirmación de reparación no demostrada.**
+
+Evidencia:
+- Assets/Shader/LitBaseShader.shader elimina:
+  color.rgb *= lerp(1.0h, saturate(mask.rgb), 0.0h);
+  color.rgb *= lerp(1.0h, saturate(normalTS.z), 0.0h);
+
+Con factor de interpolación 0, lerp(a,b,0) devuelve a; ambas expresiones multiplicaban RGB por 1. La eliminación, por sí sola, es una limpieza y no cambia el resultado matemático esperado. No demuestra que se haya reparado la iluminación, los soles ni los efectos.
+
+Acción:
+- No marcar este shader como visualmente reparado por ese cambio aislado.
+- Comparar render esperado, materiales reales, canales mask/normal y perfiles URP.
+- Conservar los cambios de FlashTools por separado; no confundirlos con esta modificación.
+
+### R-04 — PlantBase.PlaceOn continúa aunque no encuentre el mapa
+**Prioridad: alta — ruta de estado inconsistente bajo dependencias inválidas.**
+
+Evidencia:
+- Assets/Scripts/01_Gameplay/Plants/PlantBase.cs, método PlaceOn.
+- CurrMap se obtiene con MapManager.Instance?.GetCurrMap(grid.Position).
+- Si CurrMap es null, se registra un error, pero el método continúa asignando posición, sorting, sombras y estado visual.
+- PlantConfirm continúa con SetGridInfo, consumo de recursos y PlaceOverEvent después de InitForPlace.
+
+Riesgo:
+Si se recibe una Grid obsoleta o fuera de los mapas registrados, el flujo puede dejar una planta activa sin asociación válida a MapBase. La ruta normal puede garantizar que la Grid pertenece a un mapa, por lo que esto es un fallo condicionado, no prueba de que todas las colocaciones normales estén rotas.
+
+Corrección propuesta:
+- Validar antes de confirmar que la Grid pertenece a un MapBase activo y que las dependencias de placement están completas.
+- Rechazar antes de publicar SpawnPlant, agregar a PlantManager o descontar recursos.
+- No intentar resolver el problema moviendo la planta a otro mapa ni cambiando las coordenadas.
+
+### R-05 — PlantConfirm presupone PvPSelector durante una partida PvP
+**Prioridad: media — guard defensivo faltante.**
+
+Evidencia:
+- Assets/Scripts/05_UI/SeedBank.cs, método PlantConfirm.
+- La rama de publicación online consulta PvPSelector.Instance.IsSameTeam(PlacePlayer) sin comprobar Instance.
+- El método valida otros managers, pero no PvPSelector antes de esa llamada.
+
+Riesgo:
+Si el estado LVType.PvP está activo con selector ausente o destruido, la confirmación online puede lanzar NullReferenceException. El flujo normal de PvP probablemente crea el selector; falta verificar la garantía de ciclo de vida.
+
+Corrección propuesta:
+- Validar PvPSelector antes de la publicación online en PvP.
+- Fallar antes de cambiar identidad, enviar SpawnPlant o consumir recursos.
+- Comprobar los caminos host, cliente, reconexión y cambio de mapa.
+
+## Áreas revisadas sin declarar regresión confirmada
+
+### Grid y colocación
+- Grid.cs ahora valida creación de lápidas, cráteres y escaleras antes de marcar sus flags.
+- GridSelector.cs protege referencias opcionales y cancela arrastre cuando se termina sobre UI.
+- SeedBank.CheckPlant y CheckZombie ahora comprueban referencias esenciales y PvPSelector en los flujos de validación.
+- Estas defensas son positivas, pero la colocación debe probarse en suelo, agua, hielo, charcos, terreno duro, macetas, plantas portadoras/protectoras, tumbas, cráteres, escaleras, PvP y mapas custom.
+
+### Pooling
+- PoolManager separa objetos pendientes de devolución y objetos ya almacenados, evita duplicados y desactiva antes de registrar.
+- Falta prueba de reentrada OnDisable, reutilización después de cambio de escena, reset completo de estado y efectos que finalizan mediante coroutine.
+
+### PlantBase y ZombieBase
+- Hay limpieza adicional de relaciones CarryPlant/ProtectPlant y estados de pooled plants.
+- No se debe interpretar el número de líneas añadidas como prueba de corrección.
+- Auditar el orden Init/Awake/OnEnable/InitForPlace/Dead/WaitDead, estado de Animator, velocidad, sorting, efectos, referencias Grid/Map y callbacks derivados.
+
+### Shaders y URP
+- Los seis perfiles URP activan Opaque Texture para los shaders que sustituyen GrabPass.
+- Esto puede incrementar uso de memoria/ancho de banda; es un coste deliberado que debe medirse, no una optimización gratuita.
+- FlashTools usa un include compartido SwfBaseCG.cginc. Auditarlo junto a los seis shaders consumidores, alpha, máscaras, grab/refraction, stencil y orden de render.
+- La revisión estática no valida el aspecto de soles, monedas, partículas, sombras ni transparencias.
+
+## Orden recomendado de corrección y pruebas
+
+1. Resolver y probar R-01 (despacho de entrada), porque puede duplicar acciones de UI y selección.
+2. Completar R-02 (cobertura de efectos del modo máximo) sin detener animaciones que controlan gameplay.
+3. Hacer placement transaccional para R-04 y guard de R-05.
+4. Auditar todos los métodos de entrada/salida de pooling y reset por tipo.
+5. Comparar shaders y materiales por perfil URP, incluyendo coste de Opaque Texture.
+6. Solo después, empezar extracción de componentes y carpetas con .meta/GUID estables.
+
+## Criterio para cerrar un hallazgo
+
+- Fuente: guard/contrato y todas las llamadas revisadas.
+- Assets: referencias de escena/prefab/Animator/AnimationEvent/UnityEvent comprobadas.
+- Funcional: prueba EditMode/PlayMode y reproducción manual en modos relevantes.
+- Plataformas: Windows y Android cuando el cambio afecte entrada, renderizado o pooling.
+- Sin build no se declara validación funcional ni cierre definitivo.
+
+No se modificó código de juego, escenas, prefabs, shaders, settings ni workflow en esta fase.
