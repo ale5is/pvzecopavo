@@ -245,6 +245,99 @@ for p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".shad
         count(r"^\s*Blend\b"), count(r"^\s*ZWrite\b"), count(r"^\s*Pass\b"),
         count(r"^\s*#pragma\s+multi_compile")])
 
+# GLES2 compatibility scan. This is deliberately conservative: it reports
+# source-level blockers and review flags, not a substitute for Unity shader compilation.
+_shader_gles2_rows = []
+_shader_gles2_blockers = 0
+_shader_gles2_review = 0
+for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".shadergraph"}]:
+    _src = read(_p)
+    _path = rel(_p)
+    _name_match = re.search(r'Shader\s*"([^"]+)"', _src)
+    _target_values = re.findall(r"(?im)^\s*#pragma\s+target\s+([^\s]+)", _src)
+    _target_numbers = []
+    for _value in _target_values:
+        _number = re.search(r"(\d+(?:\.\d+)?)", _value)
+        if _number:
+            try: _target_numbers.append(float(_number.group(1)))
+            except ValueError: pass
+    _max_target = max(_target_numbers) if _target_numbers else None
+    _requires = re.findall(r"(?im)^\s*#pragma\s+require\s+([^\r\n]+)", _src)
+    _only_renderers = re.findall(r"(?im)^\s*#pragma\s+only_renderers\s+([^\r\n]+)", _src)
+    _exclude_renderers = re.findall(r"(?im)^\s*#pragma\s+exclude_renderers\s+([^\r\n]+)", _src)
+    _arrays = count(r"Texture2DArray|TextureCubeArray|\b2DArray\b|UNITY_DECLARE_TEX2DARRAY|SAMPLE_TEXTURE2D_ARRAY")
+    _instancing = count(r"#pragma\s+multi_compile_instancing|#pragma\s+instancing_options|UNITY_VERTEX_INPUT_INSTANCE_ID|UNITY_SETUP_INSTANCE_ID|UNITY_INSTANCING_BUFFER_START|UNITY_ACCESS_INSTANCED_PROP")
+    _derivatives = count(r"\bddx\b|\bddy\b|\bfwidth\b|tex2Dgrad|tex2Dlod|SampleGrad|SampleLevel")
+    _scene_color = count(r"SampleSceneColor|_CameraOpaqueTexture|DeclareOpaqueTexture")
+    _stencil = count(r"\bStencil\b")
+    _grabpass = count(r"\bGrabPass\b")
+    _materials = [row[0] for row in material_rows if row[2] == _path]
+    _flags = []
+    _hard_blocker = False
+    if _max_target is not None and _max_target >= 3.0:
+        _flags.append("explicit-target-3.0-or-higher")
+        _hard_blocker = True
+    if _arrays:
+        _flags.append("texture-array-feature")
+        _hard_blocker = True
+    _require_text = " ".join(_requires).lower()
+    _unsupported_requirements = [x for x in ("2darray", "cubearray", "geometry", "tessellation", "compute", "randomwrite", "instancing", "mrt4", "mrt8", "integers", "atomics", "sparse") if x in _require_text]
+    if _unsupported_requirements:
+        _flags.append("requires-" + ";".join(_unsupported_requirements))
+        _hard_blocker = True
+    _only_text = " ".join(_only_renderers).lower().split()
+    _exclude_text = " ".join(_exclude_renderers).lower().split()
+    if "gles" in _exclude_text or "gles2" in _exclude_text:
+        _flags.append("explicitly-excludes-gles2")
+        _hard_blocker = True
+    if _only_text and not any(x in _only_text for x in ("gles", "gles2")):
+        _flags.append("only-renderers-do-not-list-gles2")
+        _hard_blocker = True
+    if _instancing:
+        _flags.append("instancing-variant-or-macros")
+    if _derivatives:
+        _flags.append("derivative-or-explicit-lod-operations")
+    if _scene_color:
+        _flags.append("opaque-scene-color-sampling")
+    if _stencil:
+        _flags.append("stencil-state")
+    if _grabpass:
+        _flags.append("grabpass")
+    if _p.suffix.lower() == ".shadergraph":
+        _flags.append("shadergraph-source-requires-generated-shader-check")
+    if _max_target is None:
+        _flags.append("no-explicit-target-compiler-default-unverified")
+    if _hard_blocker:
+        _status = "BLOCKER"
+        _shader_gles2_blockers += 1
+    elif _instancing or _derivatives or _scene_color or _stencil or _max_target is None or _p.suffix.lower() == ".shadergraph":
+        _status = "REVIEW"
+        _shader_gles2_review += 1
+    else:
+        _status = "NO-STATIC-BLOCKER-FOUND"
+    _notes = []
+    if _max_target is not None and _max_target >= 3.0:
+        _notes.append("Explicit shader target exceeds GLES2; provide a GLES2 variant or simplify features.")
+    if _arrays:
+        _notes.append("Texture arrays are not available on GLES2.")
+    if _instancing:
+        _notes.append("Exclude GPU-instancing variants on GLES2 and verify a non-instanced path.")
+    if _scene_color:
+        _notes.append("Requires URP Opaque Texture; check the active quality pipeline profile.")
+    if _stencil:
+        _notes.append("Validate stencil buffer format/operations on target GLES2 devices.")
+    if _max_target is None:
+        _notes.append("No explicit target found; compiler default is not proof of GLES2 compatibility.")
+    if not _materials:
+        _notes.append("No direct material reference found; check Shader.Find/runtime assignment before classifying as unused.")
+    _shader_gles2_rows.append([
+        _path, _name_match.group(1) if _name_match else "", ";".join(_target_values),
+        "" if _max_target is None else _max_target, ";".join(_requires),
+        ";".join(_only_renderers), ";".join(_exclude_renderers),
+        _instancing, _arrays, _derivatives, _scene_color, _stencil, _grabpass,
+        len(_materials), ";".join(_materials[:40]), ";".join(_flags), _status, " ".join(_notes)
+    ])
+
 write_csv("01-script-index.csv", ["script","bytes","types","methods_approx","unity_callbacks","reflection_calls","dispatch_coroutines","pool_calls","network_symbols","spatial_calls","animator_calls","save_load_symbols","component_lookups","serialization_attributes"], script_rows)
 write_csv("02-script-call-sites.csv", ["script","category","symbol","line","context"], call_rows)
 write_csv("03-animation-events.csv", ["clip","record_type","function_or_curve_summary","same_name_method_candidate"], anim_rows)
@@ -254,6 +347,13 @@ write_csv("06-scene-hierarchy.csv", ["scene","game_object_file_id","name","layer
 write_csv("07-asset-guid-references.csv", ["source_asset","line","guid","resolved_asset","status"], asset_ref_rows)
 write_csv("08-materials.csv", ["material","shader_guid","shader_asset","keywords","texture_asset_paths"], material_rows)
 write_csv("09-shaders.csv", ["shader","shader_name","grabpass","sample_scene_color","opaque_texture","stencil","blend","zwrite","passes","multi_compile"], shader_rows)
+write_csv("10-gles2-shader-compatibility.csv", [
+    "shader","shader_name","target_pragmas","max_target","require_pragmas",
+    "only_renderers","exclude_renderers","instancing_macro_or_variant_count",
+    "texture_array_feature_count","derivative_or_lod_count","opaque_scene_color_count",
+    "stencil_count","grabpass_count","material_count","material_paths",
+    "flags","static_status","notes"
+], _shader_gles2_rows)
 
 write_csv("11-unresolved-script-guid-references.csv", ["asset","component_file_id","game_object_file_id","script_guid","status"], unresolved_script_guid_rows)
 write_csv("13-component-inventory.csv", ["asset","game_object_file_id","game_object_name","component_file_id","class_id","component_type","script_path","script_guid"], component_rows)
@@ -638,6 +738,11 @@ write_csv("25-frame-callback-cost-candidates.csv", [
     "script_path","callback","line","candidate_category","context","interpretation"
 ], _frame_candidate_rows)
 
+summary += [
+    "- Shader files with explicit GLES2 static blockers: %s" % _shader_gles2_blockers,
+    "- Shader files requiring GLES2 manual review: %s" % _shader_gles2_review,
+    "- GLES2 shader compatibility report: 10-gles2-shader-compatibility.csv",
+]
 summary += [
     "", "## Additional architecture closure indexes",
     "- Unity serialized field candidates: %s" % len(_serialized_rows),
