@@ -6,7 +6,7 @@
 - PR documental: #4, rama refactor/architecture-audit.
 - Rama de código auditada: repair/sun-coin-shader-animation-audit (base del PR #4).
 - Comparación confirmada: main → repair/sun-coin-shader-animation-audit = 1.033 commits ahead, 0 behind, 197 archivos cambiados.
-- El head actual del PR #4 está 1.036 commits por delante de main porque suma sus tres commits documentales sobre esa base. Esto no significa que los tres commits hayan modificado los 197 archivos de código.
+- El head actual del PR #4 está 1.043 commits por delante de main porque suma sus tres commits documentales sobre esa base. Esto no significa que los tres commits hayan modificado los 197 archivos de código.
 - main permanece intacta. Este documento no modifica scripts ni recursos.
 - Revisión estática de fuentes/configuración; no equivale a compilación, Play Mode ni pruebas de dispositivo.
 
