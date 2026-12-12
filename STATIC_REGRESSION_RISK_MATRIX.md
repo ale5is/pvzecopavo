@@ -383,3 +383,23 @@ ZombieManager.CreateOneZombie(GameObject prefab) obtiene, registra y parenta el 
 La afirmación anterior de que ZombieAnimEvent necesariamente resuelve al manager en el prefab Zombie era incompleta: omitía el reparentado realizado por ZombieBase.Init. No se debe corregir el adaptador ni agregar guards como arreglo general. Mantenerlo sin cambios hasta revisar los consumidores de CreateOneZombie(prefab), el pooling y el orden real de inicialización. La cobertura de esta cadena queda como riesgo condicional pendiente, no como bug reproducido.
 
 No se ejecutó Unity ni se modificó gameplay.
+
+
+## Segunda muestra de AnimationEvents con vínculo por GUID
+
+Se amplió la muestra y se cotejaron los GUID de los clips contra los estados de controladores. Esta revisión sigue siendo parcial; no sustituye el barrido completo de los 416 clips.
+
+| Clip | Evento y tiempo | Vínculo verificado | Consecuencia confirmada |
+|---|---|---|---|
+| anim_jumpup.anim | SpecialEvent1 a 0.29166666 | GUID del clip f0ef29da05e910c47b8cb5e99dd7b89f aparece en Squash_Controller; Squash.prefab referencia ese controlador y contiene PlantAnimEvent. | Llega a Squash.SpecialAnimEvent1, que inicia DoFly. Es un evento de gameplay del salto/ataque, no decorativo. |
+| eat1.anim | Attack a 0.53333336 y 1.3333334 | GUID 5f9f3413e51998044afc9f89792a85af aparece como estado eat1 de PlantZombie.controller. PeaShooterZombie.prefab referencia PlantZombie.controller y tiene ZombieAnimEvent en el Animator principal. | ZombieAnimEvent.Attack llama a ZombieBase.AnimAttack. El evento puede ejecutar la mordida/ataque del zombi. |
+| dead1.anim | DirectDead en 0 | El nombre coincide con ZombieAnimEvent.DirectDead; no se ha confirmado todavía qué controlador/prefab usa este GUID de clip. | Si se reproduce con el adaptador ZombieAnimEvent, ejecuta muerte directa y sincronización; el consumidor concreto sigue pendiente. |
+| anim_attack.anim | SpecialEvent1 a 0.41666666 | Consumidor aún no vinculado por GUID. | Mantener callback público; no asignar comportamiento concreto sin controlador/prefab. |
+| anim_attack_0.anim | SpecialEvent1 a 0.41666666 y 0.9166667 | Consumidor aún no vinculado por GUID. | Tiene dos invocaciones en el mismo clip; no colapsarlas ni alterar tiempos. |
+| anim_shooting1.anim | SpecialEvent1 a 0.5 | Consumidor aún no vinculado por GUID. | Mantener callback y timing hasta identificar todos los controladores. |
+| anim_jumpdown.anim | Sin eventos (m_Events: []) | Clip revisado directamente. | No se observó callback en este clip; esto no implica que otros clips de aterrizaje estén vacíos. |
+
+### Precisión de inicialización de adaptadores de zombis
+- PlantZombie.InitZombieHpState busca PlantZombieAnimEvent en PlantHeadAnimator y asigna su campo zombie a this. Por tanto, que el prefab tenga zombie: fileID 0 en ese adaptador es una referencia que el runtime completa; no es prueba de fallo.
+- ZombieBase.Init crea el nodo Base y reubica los hijos del zombi debajo de él. Esta operación es necesaria para interpretar correctamente ZombieAnimEvent.Start, que resuelve transform.parent.parent. No eliminar ni simplificar el nodo Base sin conservar la jerarquía y el orden de Init.
+- La sobrecarga ZombieManager.CreateOneZombie(GameObject prefab) no llama a Init antes de devolver la instancia. Se debe localizar cada consumidor y confirmar que inicializa antes del primer Start; este es el límite pendiente del riesgo R-14.
