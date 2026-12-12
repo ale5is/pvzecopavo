@@ -718,6 +718,34 @@ write_csv("21-script-scene-prefab-crossref.csv", [
     "prefab_component_instances","prefab_count","prefab_usage"
 ], _crossref_rows)
 
+# Single-row-per-script migration catalog: joins role/risk estimates with concrete
+# scene and prefab attachment counts, so migration planning does not need to
+# manually reconcile separate CSV files.
+_migration_catalog_rows = []
+for _responsibility, _crossref in zip(_responsibility_rows, _crossref_rows):
+    _migration_catalog_rows.append([
+        _responsibility[0], _responsibility[1], _responsibility[2],
+        _responsibility[3], _responsibility[4], _responsibility[5],
+        _responsibility[6], _responsibility[7], _responsibility[8],
+        _responsibility[9], _responsibility[10], _responsibility[11],
+        _responsibility[12], _responsibility[13], _responsibility[14],
+        _responsibility[15], _responsibility[16], _responsibility[17],
+        _responsibility[18], _responsibility[19], _responsibility[20],
+        _responsibility[21], _responsibility[22], _responsibility[23],
+        _crossref[1], _crossref[2], _crossref[3],
+        _crossref[4], _crossref[5], _crossref[6]
+    ])
+write_csv("28-script-migration-catalog.csv", [
+    "script","area","source_bytes","types_approx","methods_approx","unity_callbacks",
+    "reflection_calls","dispatch_coroutines","pool_calls","network_symbols","spatial_calls",
+    "animator_calls","save_load_symbols","component_lookups","serialization_attributes",
+    "network_call_sites","pool_call_sites","spatial_call_sites","animator_call_sites",
+    "save_load_call_sites","component_lookup_call_sites","contract_string_call_sites",
+    "risk_tags","refactor_direction","scene_component_instances","scene_count","scene_usage",
+    "prefab_component_instances","prefab_count","prefab_usage"
+], _migration_catalog_rows)
+
+
 
 # Additional architecture closure reports: serialized contracts, public API callsites,
 # inheritance, and candidate work inside per-frame Unity callbacks.
