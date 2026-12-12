@@ -85,6 +85,6 @@ Los hooks `OnApplicationPause` y `OnApplicationQuit` guardan perfil, estadístic
 - La política exacta de backups debe caracterizarse con pruebas de filesystem antes de simplificarla.
 - El cambio de perfil tiene que restablecer estadísticas/achievements; el propio código incluye una protección explícita contra herencia de stats.
 - Las rutas de custom content se basan en el root de aplicación/proyecto; confirmar comportamiento en Windows/Android antes de cambiar la raíz.
-- No se revisaron todos los consumidores de los modelos DTO ni los esquemas completos de todos los archivos; la siguiente pasada debe inventariar campos de cada modelo y sus referencias.
+- El inventario de los 25 DTO sin `[Serializable]` ya está completado en `NETWORK_DTO_SERIALIZATION_FINDING.md`, con los campos públicos de cada tipo y el cruce de los 48 archivos de mensajes (25 faltantes, 23 controles positivos). Se identificaron 23 usos en `FromJson`, un uso cliente en `ToJson` (`SlotMchBag`) y `WaitReconnectBag` sin consumidor en los routers. Sigue pendiente recorrer todos los consumidores indirectos/dinámicos de cada modelo, verificar los esquemas completos de los modelos de guardado y ejecutar round-trip/compatibilidad en Unity.
 
 **Estado:** contrato de persistencia documentado desde el código fuente. No se modificaron datos ni formatos, no se ejecutaron pruebas de I/O y no se compiló el juego.
