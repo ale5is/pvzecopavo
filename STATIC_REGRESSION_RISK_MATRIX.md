@@ -465,3 +465,18 @@ Los handlers `OnlineNetworkServer.PlacePlant` y `PlaceZombie` rechazan coordenad
 ### Criterio de cierre actualizado
 
 La comparación de origen de R-01 a R-13 y la revisión de las rutas concretas anteriores amplían la auditoría estática, pero **no cierran la auditoría integral**. El PR debe seguir en Draft. No declarar código muerto, no eliminar/mover scripts, no fusionar y no certificar funcionamiento hasta completar los inventarios de assets/callbacks, el rastreo de consumidores, y las validaciones que requieren Unity.
+
+### Consumidores espaciales que requieren prueba de límites y null
+
+El rastreo de `GetGridByWorldPos(` en los 169 archivos C# de la comparación encontró usos tanto de selección local como de movimiento, efectos y sincronización. No se debe cambiar globalmente el helper nearest-map para corregir la ruta de servidor: varios sistemas dependen de la selección por mapa más cercano. Además, algunos consumidores de las sobrecargas que sí exigen pertenencia al mapa asumen que siempre habrá una Grid.
+
+| Archivo y método | Consulta | Protección observada | Riesgo condicional |
+|---|---|---|---|
+| `DolphinriderZombie.SpecialAnimEvent4` | `GetFarestGrid(..., CurrLine)` y, según distancia, `GetGridByWorldPos(..., CurrLine)` | No comprueba null antes de leer `grid.Position`. `GetFarestGrid` devuelve null si `GetCurrMap` no encuentra mapa o no hay Grid de esa línea. | Un salto/animación cerca del límite o una configuración de mapa incompleta puede producir NullReferenceException. |
+| `Polevaulter.SpecialAnimEvent6` | `GetGridByWorldPos(pos - 2.4, CurrLine)` | Lee `.Position.y` sin comprobar null. La sobrecarga por línea usa `GetCurrMap`, no nearest-map. | El desplazamiento del salto puede salir de los límites estrictos del mapa; reproducir en las columnas extremas. |
+| `SquashZombie.DoDown` | `GetGridByWorldPos(transform.position, CurrLine)` | Lee `grid.Position.y` sin comprobar null. | La posición vertical durante el vuelo/descenso puede quedar fuera del rectángulo de mapa; probar saltos en filas y columnas de borde. |
+| `BungiZombie.InitZombieHpState` y sincronización | `GetGridByWorldPos(SpawnPos)` / `GetGridByWorldPos(syn.Twofloat)` | Después de resolver, usa `SpawnGrid.Position` y asigna `CurrGrid` sin comprobar null en esas rutas. | Un mensaje/estado de spawn con mapa no disponible o lista de grids vacía puede romper la inicialización; validar el origen autoritativo y el ciclo de vida. |
+| `BackYard.Update` y `FrontYard.Update` | `GetGridByWorldPos(vector)` para efectos de granizo | Acceden a `grid.Position` sin comprobar null. | Dependen de que el mapa y su lista de grids estén inicializados antes del efecto. Verificar inicio de escena y cambio de mapa. |
+| `Gargantuar` / `SwampGargantuar` | `GetGridByWorldPos(..., CurrLine)` tras crear pasajero/caimán | Comprueban null y retiran el componente creado cuando no hay Grid. | Ejemplo positivo de manejo que debe conservarse. |
+
+Estas rutas se clasifican como riesgos condicionados de límites/ciclo de vida, no como fallos reproducidos. El test de regresión debe incluir mapa normal, mapa custom, extremos de tablero, animaciones de salto/descenso, cambio de escena, spawn online y ausencia temporal de MapBase/GridList.
