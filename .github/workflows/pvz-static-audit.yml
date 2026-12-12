@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for report in 00-summary.md 01-script-index.csv 02-script-call-sites.csv 03-animation-events.csv 04-controller-graph.csv 05-prefab-components.csv 06-scene-hierarchy.csv 07-asset-guid-references.csv 08-materials.csv 09-shaders.csv 11-unresolved-script-guid-references.csv 12-duplicate-guids.csv 13-component-inventory.csv 14-animation-event-method-candidates.csv 15-unityevent-target-resolution.csv; do
+          for report in 00-summary.md 01-script-index.csv 02-script-call-sites.csv 03-animation-events.csv 04-controller-graph.csv 05-prefab-components.csv 06-scene-hierarchy.csv 07-asset-guid-references.csv 08-materials.csv 09-shaders.csv 11-unresolved-script-guid-references.csv 12-duplicate-guids.csv 13-component-inventory.csv 14-animation-event-method-candidates.csv 15-unityevent-target-resolution.csv 16-script-responsibility-matrix.csv; do
             test -s "AuditReports/$report"
           done
 
