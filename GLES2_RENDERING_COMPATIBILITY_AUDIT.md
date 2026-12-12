@@ -128,3 +128,11 @@ La ausencia de referencias directas no prueba que un shader sea descartable: TMP
 - No se cambió ningún shader, material, escena, prefab ni configuración gráfica de gameplay. No se ejecutaron pruebas visuales ni dispositivo GLES2.
 
 **Estado:** el análisis ya identifica los shaders usados que bloquean GLES2 y el desajuste de renderer. La migración no está lista para integrarse hasta resolver el renderer 2D, preparar los dos fallbacks usados y superar compilación y pruebas GLES2 reales.
+
+
+## 7. Referencias oficiales
+
+- [Unity 2022.3 — Android requirements and compatibility](https://docs.unity.cn/2022.3/Documentation/Manual/android-requirements-and-compatibility.html): OpenGL ES 2.0 figura como compatible; los proyectos nuevos no lo incluyen por defecto y se añade desactivando Auto Graphics API.
+- [URP 14.0 — Changelog](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@14.0/changelog/CHANGELOG.html): incluye correcciones específicas de GLES2/GLES en la rama 14.x.
+- [URP 14.0 — Light2D API](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@14.0/api/UnityEngine.Rendering.Universal.Light2D.html): define Light2D como luz 2D utilizada con el 2D Renderer.
+- [URP 14.0 — 2D Renderer Data](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@14.0/manual/2DRendererData-overview.html): configuración del renderer y de la iluminación 2D.
