@@ -132,7 +132,7 @@ El run [49029333543](https://github.com/ale5is/clickINTELINTE/actions/runs/49029
 
 Unity no pudo cargar `EFObj.prefab`, `Heronsbill.prefab` ni `Zombie_digger.prefab` con el error de dos roots. El YAML de cada uno tiene una sola raíz. La causa de código está identificada: `FTRuntime.SwfClip` y `SwfClipController` llevan `ExecuteInEditMode`; sus `OnEnable()` llaman `SwfManager.GetInstance(true)`, que crea `new GameObject("SwfManager")` si el singleton no existe. Al cargar cada prefab en una escena aislada, ese objeto se convierte en la segunda raíz.
 
-`ProjectAuditRunner` ahora instala un singleton SWF temporal, inactivo y no persistente en una escena auxiliar, lo restaura y destruye en `finally`, sin tocar runtime ni jerarquías. Reejecución Unity Editor con licencia Click Inteligente: [run 49029333543, attempt 2](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543), en curso al actualizar este plan. Exigir 250/250 antes de cerrar el lote.
+`ProjectAuditRunner` ahora instala un singleton SWF temporal, inactivo y no persistente en una escena auxiliar, lo restaura y destruye en `finally`, sin tocar runtime ni jerarquías. El run 49029333543, attempt 2, falló antes de auditar por la restricción de Unity Batch Mode sobre escena untitled/unsaved y `NewSceneMode.Additive`. El guard del runner ya se corrigió para usar `NewSceneMode.Single` en esa condición; falta ejecutar attempt 3 y comprobar 250/250.
 
 ### Lote 0C — UnityEvent legado sin destino
 
