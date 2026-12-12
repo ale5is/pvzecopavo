@@ -119,8 +119,8 @@ Los callsites se verificaron leyendo los dos routers de la rama base `repair/sun
 
 | DTO sin atributo | Deserialización `FromJson<T>` | Serialización `ToJson` / envío |
 |---|---|---|
-| `ConnectInfo` | Client: 643 | Server: `SendConnectInfo`, `(0,1)` unicast al cliente |
-| `ReConnectInfo` | Client: 705 | Server: `SendReConnectInfo`, `(0,3)` broadcast de estado de espera/lista |
+| `ConnectInfo` | Client: 643 | Server: `SendFailConnectMsg`, `(0,1)` unicast al cliente |
+| `ReConnectInfo` | Client: 705 | Server: `SendWaitReConnect`, `(0,3)` broadcast de estado de espera/lista |
 | `SelectCard` | Client: 851; Server: 1189 | Client: método `SelectCard`, type1/type2 `(1,4)` |
 | `SelectPrepare` | Client: 884; Server: 1198 | Client: método `SelectPrepare`, `(1,5)` |
 | `PlayerMap` | Client: 909; Server: 1180 | Client: `ChangeMap`, `(1,3)` |
