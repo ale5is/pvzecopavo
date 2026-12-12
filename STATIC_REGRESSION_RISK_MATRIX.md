@@ -385,3 +385,29 @@ Este es un riesgo concreto de callbacks de animación de zombis: si la instancia
 - Crear una prueba de regresión que instancie el Zombie prefab por cada ruta de ZombieManager, compruebe la referencia al inicio y dispare Attack/Dead/SpecialEvent sin excepciones.
 
 Este hallazgo se limita al prefab Zombie revisado y a las rutas de parentado citadas. No se ha ejecutado Unity, no se ha modificado gameplay y no se declara todavía un fallo reproducido en runtime.
+
+
+## R-13 — El servidor convierte posiciones fuera del mapa en la cuadrícula más cercana
+
+**Prioridad: alta — validación de entrada multijugador insuficiente, confirmada estáticamente.**
+
+### Evidencia
+- OnlineNetworkServer.PlacePlant y PlaceZombie rechazan NaN e infinito con IsFinitePosition, pero después convierten la posición recibida mediante MapManager.GetGridByWorldPos(spawn.GridPos).
+- MapManager.GetGridByWorldPos(Vector2) no comprueba que la posición esté dentro de un mapa. Llama a GetNearestMap(worldPos) y luego a GetGridByWorldPos(nearestMap, worldPos).
+- GetGridByWorldPos(MapBase, Vector2) recorre todas las grids de ese mapa y devuelve la de menor distancia, sin límite máximo de distancia.
+- Existe MapManager.GetCurrMap y también IsPositionInsideMap, pero la ruta de colocación del servidor no las usa para validar la posición recibida.
+- Después de convertir la posición a una Grid real, SeedBank.CheckPlant / CheckZombie validan terreno, ocupación, equipo y reglas de carta; no validan que la posición original enviada estuviera dentro del mapa ni cerca de la Grid elegida.
+
+### Impacto
+Un cliente remoto puede enviar una coordenada finita muy alejada del tablero y el servidor puede convertirla igualmente en la Grid más cercana del mapa más cercano. Si esa Grid cumple las reglas de colocación, la petición podría terminar colocando la entidad en el borde del tablero en lugar de ser rechazada. La lectura estática confirma la ausencia de un límite espacial en esta cadena; no se ejecutó una prueba de explotación y no se afirma que cualquier payload consiga una colocación válida.
+
+La misma API GetGridByWorldPos(Vector2) puede afectar otras rutas que esperen que una posición exterior produzca null; hay que inventariar sus consumidores antes de cambiar su semántica global.
+
+### Corrección propuesta
+1. En el servidor, validar la coordenada original antes de buscar Grid: resolver un MapBase con GetCurrMap o IsPositionInsideMap y rechazar si no existe.
+2. Resolver la Grid dentro de ese MapBase, no mediante GetNearestMap global.
+3. Añadir un límite de distancia explícito entre la posición recibida y el centro de la Grid seleccionada, derivado del tamaño real de las celdas y no de un número arbitrario.
+4. Aplicar la misma validación a plantas y zombis, y revisar las rutas de shovel, previews, portales y otros mensajes que transporten posiciones.
+5. Probar límites, esquinas, mapas contiguos/superpuestos, PvP con inversión de coordenadas, mapas custom, agua/hielo y cliente host/remoto.
+
+No cambiar todavía GetGridByWorldPos(Vector2) de forma global: podría haber consumidores locales que dependan intencionalmente del mapa más cercano. La primera corrección debe proteger el límite de confianza del servidor sin cambiar el comportamiento legítimo de UI y gameplay.
