@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read-only static audit for Unity projects; standard library only."""
-import csv, re
+import csv, json, re
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -371,6 +371,62 @@ write_csv("10-gles2-shader-compatibility.csv", [
 ], _shader_gles2_rows)
 
 write_csv("11-unresolved-script-guid-references.csv", ["asset","component_file_id","game_object_file_id","script_guid","status"], unresolved_script_guid_rows)
+
+# Verified per-component remap candidates for the two synthetic DebugUI script GUIDs.
+debugui_map = json.loads(read(ROOT / "Tools" / "debugui-script-guid-map.json"))
+debugui_remap_rows = []
+debugui_observed_counts = Counter()
+for p in files:
+    if p.suffix.lower() not in {".prefab", ".unity"}:
+        continue
+    source = read(p)
+    for block in re.split(r"(?m)(?=^--- !u!)", source):
+        if not block.startswith("--- !u!114"):
+            continue
+        script_match = re.search(r"m_Script:\\s*\\{fileID:\\s*(-?\\d+),\\s*guid:\\s*([0-9a-fA-F]{32})", block)
+        if not script_match:
+            continue
+        synthetic_file_id, synthetic_guid = script_match.group(1), script_match.group(2).lower()
+        guid_map = debugui_map["synthetic_guids"].get(synthetic_guid)
+        if not guid_map:
+            continue
+        component_file_id = re.search(r"^--- !u!114 &(-?\\d+)", block).group(1)
+        game_object_file_id = re.search(r"m_GameObject:\\s*\\{fileID:\\s*(-?\\d+)\\}", block)
+        game_object_file_id = game_object_file_id.group(1) if game_object_file_id else ""
+        target = guid_map["components"].get(synthetic_file_id)
+        status = "mapped" if target else "unmapped-synthetic-fileID"
+        if target:
+            debugui_observed_counts[(synthetic_guid, synthetic_file_id)] += 1
+        debugui_remap_rows.append([
+            rel(p), component_file_id, game_object_file_id, synthetic_guid,
+            synthetic_file_id, target["class"] if target else "",
+            debugui_map["replacement_file_id"] if target else "",
+            target["replacement_guid"] if target else "", status
+        ])
+debugui_expected_count = sum(
+    item["count"]
+    for guid_map in debugui_map["synthetic_guids"].values()
+    for item in guid_map["components"].values()
+)
+debugui_count_mismatches = []
+for synthetic_guid, guid_map in debugui_map["synthetic_guids"].items():
+    for synthetic_file_id, item in guid_map["components"].items():
+        observed = debugui_observed_counts[(synthetic_guid, synthetic_file_id)]
+        if observed != item["count"]:
+            debugui_count_mismatches.append("%s/%s expected=%s observed=%s" % (
+                synthetic_guid, synthetic_file_id, item["count"], observed
+            ))
+debugui_unmapped_count = sum(1 for row in debugui_remap_rows if row[-1] != "mapped")
+write_csv("27-debugui-script-remap.csv", [
+    "asset","component_file_id","game_object_file_id","synthetic_guid",
+    "synthetic_script_file_id","replacement_class","replacement_script_file_id",
+    "replacement_guid","status"
+], debugui_remap_rows)
+if debugui_unmapped_count or len(debugui_remap_rows) != debugui_expected_count or debugui_count_mismatches:
+    raise SystemExit("DebugUI remap map incomplete: rows=%s expected=%s unmapped=%s mismatches=%s" % (
+        len(debugui_remap_rows), debugui_expected_count, debugui_unmapped_count, debugui_count_mismatches
+    ))
+
 write_csv("13-component-inventory.csv", ["asset","game_object_file_id","game_object_name","component_file_id","class_id","component_type","script_path","script_guid"], component_rows)
 write_csv("14-animation-event-method-candidates.csv", ["clip","event_method","candidate_script_paths"], anim_candidates)
 write_csv("15-unityevent-target-resolution.csv", ["asset","line","method","target_file_id","target_guid","target_script","target_game_object","target_component_type","status"], unity_event_rows)
@@ -753,6 +809,13 @@ write_csv("25-frame-callback-cost-candidates.csv", [
     "script_path","callback","line","candidate_category","context","interpretation"
 ], _frame_candidate_rows)
 
+summary += [
+    "- Synthetic DebugUI script components with verified remap: %s" % len(debugui_remap_rows),
+    "- Synthetic DebugUI remap expected count: %s" % debugui_expected_count,
+    "- Synthetic DebugUI remap unmapped components: %s" % debugui_unmapped_count,
+    "- Synthetic DebugUI remap count mismatches: %s" % len(debugui_count_mismatches),
+    "- DebugUI remap report: 27-debugui-script-remap.csv",
+]
 summary += [
     "- Shader files with explicit GLES2 static blockers: %s" % _shader_gles2_blockers,
     "- Shader files requiring GLES2 manual review: %s" % _shader_gles2_review,
