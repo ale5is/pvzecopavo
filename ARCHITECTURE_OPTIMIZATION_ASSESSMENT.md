@@ -185,3 +185,20 @@ La arquitectura sí se puede mejorar de forma sustancial. La mayor rentabilidad 
 La auditoría dirigida de métodos corrigió la atribución de responsabilidades de SeedBank: no es dueño único de toda la validación/ejecución de placement. La nueva arquitectura debe separar selección/presentación de cartas y rastrear por separado el componente que confirma la creación real, cobro, registro en grid y replicación. El destino PlantPlacementUseCase es una extracción propuesta, no una clase que pueda trasladarse mecánicamente desde SeedBank.
 
 La evaluación de rendimiento sigue siendo hipotética. El informe estático localizó 87 candidatos de operaciones potencialmente costosas en callbacks de frame; ninguno se declara cuello de botella sin Unity Profiler y escenarios reproducibles. Primero capturar CPU/GPU, memoria, GC Alloc y frame time en oleadas representativas; luego optimizar solo los hotspots medidos.
+
+
+## Auditoría estática de candidatos de coste por frame (12-12-2026)
+
+El informe `25-frame-callback-cost-candidates.csv` contiene 87 ubicaciones heurísticas en callbacks `Update`/`FixedUpdate`/`LateUpdate`:
+
+| Categoría detectada | Candidatos |
+|---|---:|
+| Construcción/asignación que el scanner marca como posible allocation | 49 |
+| Búsqueda de componentes | 13 |
+| Consulta espacial | 10 |
+| Instantiate/Destroy | 10 |
+| Programación de coroutines | 5 |
+
+Scripts con más ubicaciones: `BulletPult.cs` (19), `SlotMachine.cs` (10), `BulletBase.cs` (7), `Basketball.cs` (7), `LawnMower.cs` (5), `Glove.cs` (4) y `ConveyorBelt.cs` (4).
+
+**No son 49 allocations GC confirmadas ni 87 problemas de rendimiento.** El detector también marca construcciones de structs como `new Vector3`, que no equivalen a heap allocation administrada, y no mide frecuencia, cantidad de entidades ni tiempo CPU. El primer pase de profiling debe cubrir disparos de catapulta/efectos, movimiento de proyectiles, oleadas con muchos zombis, cinta de cartas y slot machine; registrar GC Alloc/frame, CPU ms, instancias/destrucciones y coste de consultas. Solo después decidir caching, object pooling, buffers o índices espaciales.
