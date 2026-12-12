@@ -1,0 +1,181 @@
+# Evaluación de optimización y factorización de arquitectura
+
+## Objetivo
+
+Después de completar la trazabilidad funcional, evaluar qué partes conviene rediseñar para que el proyecto sea más fácil de mantener, ampliar y optimizar, sin cambiar las reglas del juego ni romper escenas, prefabs, AnimationEvents, guardados o multijugador.
+
+Esta evaluación usa la rama \`refactor/architecture-audit\` y la inspección directa de los scripts. Es una propuesta de arquitectura; no declara mejoras de rendimiento medidas ni implementa todavía extracciones.
+
+## Diagnóstico ejecutivo
+
+La deuda principal no es que todos los scripts sean grandes, sino que algunos coordinadores acumulan demasiadas razones para cambiar y mezclan reglas, ciclo de vida Unity, persistencia, presentación, creación de objetos y red.
+
+Tamaños observados en el código de la rama:
+
+| Componente | Tamaño aprox. | Diagnóstico inicial |
+|---|---:|---|
+| GameManager | 65,7 KB | Fachada global que mezcla arranque, perfil, settings, estadísticas, selección y archivos personalizados. |
+| LVManager | 87,5 KB | Orquestador de partida, preparación de UI, estado de nivel, oleadas y transiciones. |
+| SeedBank | 71,4 KB | UI de cartas + selección + validación + colocación de plantas/zombis + cooldown + sincronización. |
+| ZombieManager | 79,4 KB | Fábrica/spawn + registros + consultas espaciales + oleadas/efectos + integración de red. |
+| ZombieBase | 72,0 KB | Ciclo de vida, movimiento, combate, estados, animación, pooling y sincronización en una jerarquía heredada. |
+| PlantBase | 50,0 KB | Ciclo de vida y estado de plantas junto con combate, animación, terreno y efectos. |
+| OnlineNetworkServer | 72,7 KB | Transporte/mensajes + validación + autoridad de juego + handlers de comandos. |
+| OnlineNetworkClient | 47,3 KB | Conexión/Relay + protocolo + recepción/despacho + estado de cliente. |
+| MapManager | 40,1 KB | Creación/registro de mapas y consultas/objetos del mundo. |
+| AudioManager | 21,6 KB | Mezcla de buses y reproducción/efectos/ambiente; candidato de extracción de políticas, no necesariamente prioritario. |
+| UIManager | 11,3 KB | Coordinación de vistas; revisar referencias, pero no es el primer cuello de botella por tamaño. |
+| PlantManager | 14,4 KB | Registro y operaciones de ciclo de vida; mantener pequeño y cohesivo. |
+| PoolManager | 3,7 KB | API pequeña; requiere reforzar contratos de reset y ownership, no dividir por dividir. |
+
+Los tamaños son indicadores de complejidad potencial, no una métrica de rendimiento. No se debe optimizar por líneas de código solamente.
+
+## Arquitectura destino recomendada
+
+Separar por responsabilidad y dirección de dependencias, no crear una clase por método:
+
+1. **Domain**: reglas puras y estados de juego (costes, validación de colocación, selección de objetivo, reglas de oleadas, estados/efectos). Sin referencias a UnityEngine cuando sea razonable.
+2. **Application**: casos de uso que coordinan acciones (StartLevel, PlacePlant, SpawnZombie, AdvanceWave, SaveProfile, JoinSession). Reciben interfaces y no buscan singletons.
+3. **Infrastructure**: archivos/JSON, cifrado, Unity Netcode/Relay, carga de contenido, pools y adaptadores de recursos.
+4. **Presentation**: MonoBehaviours de UI, cámara, animación, audio y efectos. Presentan estado y envían intenciones; no deciden autoridad ni reglas.
+5. **Composition/Bootstrap**: crea servicios, inyecta dependencias y controla el ciclo de vida de escenas.
+6. **Content**: ScriptableObjects de definiciones/configuración de plantas, zombis, mapas, oleadas y modos; separar datos de comportamiento.
+
+Regla: Domain no depende de Presentation, UI no llama directamente a managers globales, y clientes de red no modifican estado autoritativo. Evitar introducir un contenedor DI complejo si una composición explícita de Unity es suficiente.
+
+## Factores a extraer y reemplazos propuestos
+
+### A. GameManager → fachada temporal + servicios de perfil
+
+- \`StartupCoordinator\`: orden de inicialización y progreso de arranque.
+- \`ProfileService\`: perfil activo y selección de usuario.
+- \`SaveRepository\`: lectura/escritura atómica, backup y recuperación.
+- \`SettingsRepository\`: configuración y defaults.
+- \`StatsRepository\` / \`AchievementService\`: estadísticas y logros.
+- \`CustomContentRepository\`: mapas y niveles personalizados.
+- \`LevelSeriesService\`: serie, desbloqueos y progreso de niveles.
+
+**Compatibilidad:** mantener \`GameManager.Instance\` como fachada/adaptador mientras se migran los consumidores. Preservar nombres y tipos serializados, cifrado, rutas, fallback, orden de guardado y migración de versiones.
+
+### B. LVManager → coordinador de sesión de juego
+
+- \`LevelStartUseCase\`: precondiciones, bloqueo de doble inicio y preparación.
+- \`LevelSessionState\`: estado y fase de la partida.
+- \`WaveDirector\`: orden, tiempos, pesos y transiciones de oleadas.
+- \`SpawnCoordinator\`: solicitudes de spawn, sin implementar autoridad duplicada.
+- \`BattleHudPresenter\`: eventos visuales de inicio/oleada/fin.
+- \`LevelEndCoordinator\`: victoria/derrota, limpieza y transición.
+
+**Compatibilidad:** LVManager permanece como fachada temporal y conserva UnityEvents, AnimationEvents y llamadas públicas usadas por assets. Las reglas de servidor siguen en servidor.
+
+### C. SeedBank → interfaz + casos de uso de selección/colocación
+
+- \`SeedBankPresenter\`: slots, animaciones, drag/drop, cooldown visual y feedback.
+- \`CardSelectionService\`: selección, reemplazo, orden y persistencia de cartas.
+- \`PlantPlacementValidator\`: terreno, grid, modo, equipo y restricciones.
+- \`PlantPlacementUseCase\`: transacción de confirmar/crear/cobrar/notificar.
+- \`ZombiePlacementUseCase\`: validación y solicitud de spawn de zombis.
+- \`CardCooldownService\`: cooldown y reglas de disponibilidad.
+
+**Compatibilidad:** no separar Imitater ni reemplazos de planta hasta conservar identidad, coste, grid, OnlineId y orden de replicación. El cobro debe ser transaccional: no cobrar si falla la creación.
+
+### D. ZombieManager / ZombieBase → registro, factory y controladores
+
+- \`ZombieFactory\`: resolver prefab/tipo y crear o recuperar instancia.
+- \`ZombieRegistry\`: alta/baja y consultas por línea/estado.
+- \`ZombieTargetingService\`: selección de objetivos y consultas espaciales.
+- \`ZombieSpawnDirector\`: pesos, grupos y solicitudes de oleada.
+- \`ZombieMovementController\`, \`ZombieCombatController\`, \`ZombieStatusController\`.
+- \`ZombieAnimationPresenter\`: Animator/SWF/AnimationEvents.
+- \`ZombieNetworkAdapter\`: replicación y autoridad.
+- \`PooledZombieLifecycle\`: reset explícito por variante.
+
+**Compatibilidad:** mantener \`ZombieBase\` como componente Unity y fachada de compatibilidad al inicio. No mover comportamiento común fuera de la jerarquía hasta catalogar overrides y campos que cada subclase espera. No usar reflexión genérica para resetear campos.
+
+### E. PlantBase / PlantManager → estado, comportamiento y registro
+
+- \`PlantRegistry\`: indexación y ciclo de vida de instancias.
+- \`PlantPlacementService\`: validación y registro en Grid/Map.
+- \`PlantCombatController\`: ataque/objetivo/proyectiles.
+- \`PlantStatusController\`: sueño, efectos, velocidad y daño.
+- \`PlantAnimationPresenter\`: Animator, sprites y eventos.
+- \`PlantDefinition\` ScriptableObject: costes, prefab, etiquetas y parámetros configurables.
+
+**Compatibilidad:** PlantBase conserva los métodos y campos serializados públicos/protegidos que consumen subclases, prefabs o AnimationEvents hasta que el mapa de referencias demuestre que se pueden migrar.
+
+### F. Red → protocolo separado de autoridad
+
+- \`NetworkConnectionService\`: Netcode, Relay y estado de conexión.
+- \`MessageCodec\` + DTO versionados: serialización y límites de paquetes.
+- \`ServerCommandRouter\`: dispatch por tipo de mensaje.
+- \`ServerCommandValidator\`: identidad, fase, tamaño, permisos y rate limit.
+- \`PlantCommandHandler\`, \`ZombieCommandHandler\`, \`ResourceCommandHandler\`, etc.
+- \`ClientReplicationAdapter\`: aplica eventos autorizados del servidor.
+- \`ChatService\`: chat separado de comandos de juego.
+
+**Compatibilidad:** conservar IDs/tipos de mensaje y formato actual mientras host/cliente antiguos deban interoperar. No permitir que un handler de cliente ejecute lógica autoritativa. Añadir pruebas de host local, cliente remoto, desconexión, reconexión, paquetes inválidos y spam.
+
+### G. MapManager / PoolManager / AudioManager
+
+- MapManager: separar \`MapFactory\`, \`MapRegistry\`, \`GridQueryService\` y \`MapEnvironmentRegistry\`; conservar orden de inicialización de MapBase y registros de obstáculos/portales/agua/hielo.
+- PoolManager: conservar una API simple; añadir contratos por prefab, reset al devolver/obtener, prevención de doble push y diagnóstico de objetos pendientes. No hacer pools por tipo si no hay perfil que lo justifique.
+- AudioManager: separar configuración/buses de la API de reproducción solo si las llamadas actuales lo permiten; mantener un facade estable para BGM, ambiente y efectos.
+
+## Escenas y composición
+
+Estructura lógica sugerida (no significa que todas deban ser escenas físicas):
+
+- \`Boot\`: solo bootstrap, carga y pantalla de progreso.
+- \`CoreServices\`: perfil, settings, audio y servicios persistentes.
+- \`Frontend\`: menú, selección de perfil/mapa y navegación.
+- \`GameplayWorld\`: mapa, entidades, managers de dominio y cámara de mundo.
+- \`GameplayHUD\`: HUD de batalla, cartas, recursos, indicadores y overlays.
+- \`MultiplayerSession\`: conexión, host/cliente y UI de sesión; el servicio puede vivir sin una escena física.
+- \`MetaScreens\`: tienda, almanaque, logros y resultados.
+- \`CustomContent\`: editor/selector de mapas y niveles personalizados.
+
+Primero establecer composición y ownership. Solo convertir en escenas aditivas las partes que realmente necesitan carga/descarga independiente. Evitar escenas separadas para cada panel pequeño.
+
+## Mejoras de rendimiento: hipótesis que requieren medición
+
+Candidatos a medir, no optimizaciones ya demostradas:
+
+- Búsquedas repetidas \`Find/GetComponent/Instance\` en Update, loops de zombis/plantas y consultas por línea; cachear solo cuando el ciclo de vida garantice validez.
+- Consultas repetidas de zombis por línea/distancia; evaluar índices por línea/celda y actualizaciones incrementales frente a escaneos completos.
+- Coroutines/Invoke y asignaciones temporales por frame; usar Unity Profiler/GC Alloc antes de reemplazar.
+- Instanciación/destrucción y presión del pool; medir picos de oleada, tamaño retenido y coste de reset.
+- Serialización y tamaño/frecuencia de mensajes; medir payload, frecuencia y CPU en host/cliente.
+- UI Layout/rebuilds, animaciones y efectos; medir CPU/GPU en dispositivos objetivo.
+
+No introducir Jobs/Burst/ECS ni pooling masivo por moda: primero capturar baseline de CPU, GPU, memoria, GC Alloc y tiempos de frame en escenas y oleadas reproducibles.
+
+## Orden de refactor recomendado
+
+1. **Capa de caracterización**: pruebas/fixtures de guardado, colocación, oleadas, estados de entidad, pooling y protocolo.
+2. **Bootstrap + Composition Root**: eliminar inicializaciones por orden implícito sin romper escenas.
+3. **Persistencia**: extraer repositorios de GameManager y validar saves viejos/nuevos.
+4. **Red**: aislar protocolo/handlers con autoridad intacta.
+5. **Colocación**: extraer validación/transacciones de SeedBank.
+6. **Mundo**: MapRegistry, PlantRegistry, ZombieRegistry y factories.
+7. **Ciclo de vida de entidades**: controladores por responsabilidad, empezando por una variante representativa.
+8. **LVManager**: extraer WaveDirector y coordinadores con equivalencia de estado.
+9. **Presentación y escenas**: separar HUD/Frontend solo después de estabilizar servicios y referencias.
+10. **Optimización medida**: aplicar cambios de rendimiento únicamente a hotspots demostrados.
+
+## Gates de aceptación por lote
+
+- Compila en Unity 2022.3.62f3 sin errores ni warnings nuevos no justificados.
+- No aparecen Missing Script ni referencias serializadas rotas.
+- GUID/fileID y bindings de prefabs/escenas se conservan o migran con prueba.
+- Saves anteriores cargan sin pérdida; backup y rollback funcionan.
+- Colocación conserva costes, cooldown, Imitater, modos especiales y OnlineId.
+- Oleadas producen el mismo orden y autoridad host/servidor.
+- AnimationEvents, Animator, SWF y audio continúan conectados.
+- Host/cliente pasan pruebas de conexión, mensajes inválidos y reconexión.
+- No hay regresión medible de CPU/GPU/memoria/GC; cualquier optimización declara escenario y medición.
+
+## Decisión
+
+La arquitectura sí se puede mejorar de forma sustancial. La mayor rentabilidad inicial está en GameManager, SeedBank, LVManager, ZombieManager y la frontera de red. No conviene reescribir todo de una vez: se recomienda fachada de compatibilidad + extracción por casos de uso + pruebas de equivalencia. Esto permite reorganizar escenas después sin acoplar la migración de datos, gameplay y presentación en un único cambio de alto riesgo.
+
+**Estado:** evaluación/documentación solamente. No se modificaron scripts de gameplay, escenas, prefabs, protocolos ni guardados; no se ejecutó una build de juego.
