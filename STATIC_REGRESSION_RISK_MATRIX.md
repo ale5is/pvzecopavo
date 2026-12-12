@@ -377,11 +377,18 @@ Esto confirma que el orden y el momento de los AnimationEvents son parte de la l
 - PeaShooterZombie.prefab deja el campo serializado de ZombieAnimEvent en fileID 0; esto no basta para afirmar que falla, porque ZombieBase.Init establece la jerarquía esperada antes de Start.
 - PlantZombieInit asigna explícitamente PlantZombieAnimEvent.zombie = this en InitZombieHpState; por eso el fileID 0 del prefab para ese adaptador es intencionalmente completado en runtime.
 
-### Riesgo que sí queda por verificar
-ZombieManager.CreateOneZombie(GameObject prefab) obtiene, registra y parenta el componente, pero devuelve el GameObject sin llamar a Init en esa sobrecarga. Si algún consumidor deja activo el objeto y no llama Init antes de que Unity ejecute Start, ZombieAnimEvent podría resolver una referencia incorrecta o null. Falta rastrear todos los consumidores de esa sobrecarga y confirmar el orden de inicialización.
+### Rastreo de consumidores de CreateOneZombie
+
+Se buscaron las llamadas a CreateOneZombie( en los 169 archivos C# devueltos por la comparación de archivos de código entre main y repair/sun-coin-shader-animation-audit. Se encontraron tres callsites:
+
+- BobsledZombie.cs:181 usa la sobrecarga CreateOneZombie(prefab), que no llama a Init. El consumidor obtiene el componente y llama inmediatamente a component.Init(base.CurrLine, num, pos) antes de configurar el pasajero y continuar. ZombieBase.Init crea el nodo Base y reparenta los hijos (incluido Animation) antes de que Unity ejecute el primer Start.
+- Gargantuar.cs:465 usa CreateOneZombie(prefab, lineNum, vector); esa sobrecarga llama a component.Init(...) internamente antes de devolver el GameObject.
+- SwampGargantuar.cs:460 usa la misma sobrecarga con inicialización interna.
+
+No se encontró un consumidor sin inicialización en esos 169 archivos C# inspeccionados. La búsqueda no cubre los scripts que no aparecen en la comparación de archivos con main; por eso no se afirma que sea una búsqueda exhaustiva de los 471 scripts.
 
 ### Decisión
-La afirmación anterior de que ZombieAnimEvent necesariamente resuelve al manager en el prefab Zombie era incompleta: omitía el reparentado realizado por ZombieBase.Init. No se debe corregir el adaptador ni agregar guards como arreglo general. Mantenerlo sin cambios hasta revisar los consumidores de CreateOneZombie(prefab), el pooling y el orden real de inicialización. La cobertura de esta cadena queda como riesgo condicional pendiente, no como bug reproducido.
+La hipótesis de fallo por transform.parent.parent no se reproduce en los tres callsites encontrados: todos completan ZombieBase.Init antes del primer Start esperado. No modificar ZombieAnimEvent, su jerarquía ni los prefabs por esta hipótesis. El único pendiente es confirmar si algún script C# no incluido en los 169 archivos comparados invoca la sobrecarga simple sin llamar a Init; el riesgo baja de posible defecto a cobertura de referencias aún incompleta.
 
 No se ejecutó Unity ni se modificó gameplay.
 
@@ -451,7 +458,7 @@ Los handlers `OnlineNetworkServer.PlacePlant` y `PlaceZombie` rechazan coordenad
 - El vínculo de AnimationEvents solo cubre una muestra; no existe todavía una matriz completa de los 416 clips contra los 155 controllers y sus prefabs consumidores.
 - Los 250 prefabs no tienen aún un grafo completo GUID/fileID que incluya todos los scripts, componentes, referencias cruzadas, overrides y variantes.
 - La escena `level0` tiene conteo de 1.621 GameObjects y 29 raíces, pero no existe todavía una matriz completa de los componentes, jerarquía, referencias serializadas y responsabilidad de cada instancia.
-- El riesgo R-14 requiere rastrear todos los consumidores de `CreateOneZombie(GameObject prefab)`; la inspección de `LV.cs` no encontró una llamada literal, por lo que no debe asumirse que ese archivo sea el consumidor.
+- R-14: se rastrearon las llamadas en los 169 archivos C# incluidos en la comparación; se encontraron BobsledZombie, Gargantuar y SwampGargantuar, todos con inicialización antes de Start. Falta cubrir los scripts C# que no aparecen en esa comparación.
 - La auditoría de shaders/materiales todavía no cubre todas las variantes generadas, materiales, keywords, perfiles URP y consumidores visuales. No se ha ejecutado comparación de imagen.
 - No hay validación Unity Editor, EditMode, PlayMode, compilación Windows/Android ni pruebas en dispositivo para este PR.
 
