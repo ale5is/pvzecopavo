@@ -227,3 +227,11 @@ if (GameManager.Instance != null && GameManager.Instance.StatsManager != null)
 ```
 
 La escena ya asigna `GameManager.StatsManager` al componente de `Canvas/MoreOption/StatisticsPage` (fileID 5721). La referencia serializada existe aunque el objeto esté inactivo; así se evita depender de que el usuario haya abierto la página para inicializar `StatsManager.Instance`. Para el fundido, sustituir el acceso directo `FadeEffPanel.Instance.FadeIn()` por una comprobación explícita de instancia mientras `FadeEffPanel` siga siendo opcional/inactivo. Aplicar estos cambios en el lote de migración y cubrir mapa 2/3 con pruebas.
+
+### 3.2. Estadísticas: servicio de datos frente a página inactiva
+
+`StatsManager` está adjunto a `Canvas/MoreOption/StatisticsPage`, que inicia inactiva y no se activa durante el warmup de Battle. Su `Awake` asigna el singleton `StatsManager.Instance`; `GameManager.StatsManager` sí está enlazado por serialización (fileID 5721) y puede recibir llamadas aunque la vista esté inactiva.
+
+Seis llamadas no protegidas dependen hoy de `StatsManager.Instance`: `Shovel.Update`, dos ramas de `SeedBank.SetGridInfo`, `GoOtherMap.GoOtherYard2`, `Magnetshroom.GetIron` y `GoldMagnet.GetIron`. Si el usuario no abrió Statistics, estas rutas pueden acceder a null. Otros consumidores (`Sun`, `Vase`, `AcvmentManager`, `LVManager`, `LawnMower`, `StoreGoods`) ya usan guardas.
+
+**Destino de arquitectura:** separar `StatsService` (mutaciones/persistencia, siempre inicializado por CoreServices) de `StatisticsPageView` (ScrollView, filas y navegación). Como parche de migración, unificar las seis llamadas en `GameManager.TryAddStat(StatsEnum, amount)` o en la referencia serializada `GameManager.Instance.StatsManager` con guardas. Probar todos los eventos desde una partida nueva sin abrir MoreOption/Statistics y confirmar que cada contador se suma una sola vez.
