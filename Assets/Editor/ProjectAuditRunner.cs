@@ -1,0 +1,441 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// Read-only project audit. Writes reports outside Assets and never changes project assets.
+/// Run from Tools/PvZ/Run Full Project Audit or -executeMethod ProjectAuditRunner.RunBatch.
+/// </summary>
+public static class ProjectAuditRunner
+{
+    private static readonly StringBuilder Summary = new StringBuilder();
+    private static readonly StringBuilder Scripts = new StringBuilder();
+    private static readonly StringBuilder Clips = new StringBuilder();
+    private static readonly StringBuilder Controllers = new StringBuilder();
+    private static readonly StringBuilder Prefabs = new StringBuilder();
+    private static readonly StringBuilder Scenes = new StringBuilder();
+    private static readonly StringBuilder Materials = new StringBuilder();
+    private static readonly StringBuilder References = new StringBuilder();
+
+    private static int missingScripts;
+    private static int missingReferences;
+    private static int unresolvedAnimationEvents;
+    private static int animationEventCount;
+    private static int persistentEvents;
+    private static int prefabCount;
+    private static int sceneCount;
+
+    [MenuItem("Tools/PvZ/Run Full Project Audit (Read Only)")]
+    public static void RunFromMenu()
+    {
+        RunBatch();
+        EditorUtility.RevealInFinder(GetOutputDirectory());
+    }
+
+    public static void RunBatch()
+    {
+        try
+        {
+            RunAudit();
+            Debug.Log("[PvZ Audit] Completed. Reports: " + GetOutputDirectory());
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception);
+            throw;
+        }
+    }
+
+    private static string GetOutputDirectory()
+    {
+        return Path.GetFullPath(Path.Combine(Application.dataPath, "..", "AuditReports"));
+    }
+
+    private static void RunAudit()
+    {
+        Summary.AppendLine("# PvZ full project audit");
+        Summary.AppendLine();
+        Summary.AppendLine("Generated UTC: " + DateTime.UtcNow.ToString("O"));
+        Summary.AppendLine("Unity: " + Application.unityVersion);
+        Summary.AppendLine("Read-only: yes. No project assets are modified.");
+        Summary.AppendLine();
+
+        Scripts.AppendLine("path,bytes,class_count,method_count,unity_callbacks,reflection_calls,dynamic_dispatch,serialized_attributes");
+        Clips.AppendLine("clip_path,event_time,function_name,string_parameter,object_parameter");
+        Controllers.AppendLine("controller_path,layer,state_path,motion_path,transition_type,conditions");
+        Prefabs.AppendLine("prefab_path,game_object_path,component_type,script_path,missing_script");
+        Scenes.AppendLine("scene_path,root_index,game_object_path,active,component_type,script_path");
+        Materials.AppendLine("material_path,shader_name,shader_path,render_queue,keywords");
+        References.AppendLine("asset_path,object_path,component_type,property_path,reference_name,reference_type,issue");
+
+        string[] scripts = AssetDatabase.FindAssets("t:MonoScript", new[] { "Assets" });
+        string[] clips = AssetDatabase.FindAssets("t:AnimationClip", new[] { "Assets" });
+        string[] controllers = AssetDatabase.FindAssets("t:AnimatorController", new[] { "Assets" });
+        string[] prefabs = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" });
+        string[] materials = AssetDatabase.FindAssets("t:Material", new[] { "Assets" });
+        string[] shaders = AssetDatabase.FindAssets("t:Shader", new[] { "Assets" });
+        string[] scenes = AssetDatabase.FindAssets("t:Scene", new[] { "Assets" });
+
+        Summary.AppendLine("## Inventory");
+        AddCount("MonoScripts", scripts.Length);
+        AddCount("AnimationClips", clips.Length);
+        AddCount("AnimatorControllers", controllers.Length);
+        AddCount("Prefabs", prefabs.Length);
+        AddCount("Materials", materials.Length);
+        AddCount("Shaders", shaders.Length);
+        AddCount("Scenes", scenes.Length);
+        Summary.AppendLine();
+
+        AuditScripts(scripts);
+        AuditClips(clips);
+        AuditControllers(controllers);
+        AuditPrefabs(prefabs);
+        AuditScenes(scenes);
+        AuditMaterials(materials);
+        AuditBuildSettings();
+
+        Summary.AppendLine("## Validation counters");
+        AddCount("Missing scripts in inspected prefabs/scenes", missingScripts);
+        AddCount("Missing serialized object references", missingReferences);
+        AddCount("Animation events", animationEventCount);
+        AddCount("Animation event function names without a matching indexed C# method", unresolvedAnimationEvents);
+        AddCount("Persistent UnityEvent calls", persistentEvents);
+        AddCount("Prefabs inspected", prefabCount);
+        AddCount("Scenes inspected", sceneCount);
+        Summary.AppendLine();
+        Summary.AppendLine("Important: a matching method name is only a static candidate. Reflection, inherited/private methods, generated code, Unity message dispatch, and runtime wiring still require manual review and Play Mode validation.");
+
+        string output = GetOutputDirectory();
+        Directory.CreateDirectory(output);
+        File.WriteAllText(Path.Combine(output, "00-summary.md"), Summary.ToString(), Encoding.UTF8);
+        File.WriteAllText(Path.Combine(output, "01-scripts.csv"), Scripts.ToString(), Encoding.UTF8);
+        File.WriteAllText(Path.Combine(output, "02-animation-events.csv"), Clips.ToString(), Encoding.UTF8);
+        File.WriteAllText(Path.Combine(output, "03-controller-graph.csv"), Controllers.ToString(), Encoding.UTF8);
+        File.WriteAllText(Path.Combine(output, "04-prefab-components.csv"), Prefabs.ToString(), Encoding.UTF8);
+        File.WriteAllText(Path.Combine(output, "05-scene-hierarchy.csv"), Scenes.ToString(), Encoding.UTF8);
+        File.WriteAllText(Path.Combine(output, "06-material-shaders.csv"), Materials.ToString(), Encoding.UTF8);
+        File.WriteAllText(Path.Combine(output, "07-missing-references.csv"), References.ToString(), Encoding.UTF8);
+    }
+
+    private static void AddCount(string label, int value)
+    {
+        Summary.AppendLine("- " + label + ": " + value);
+    }
+
+    private static string Csv(string value)
+    {
+        if (value == null) value = "";
+        return "\"" + value.Replace("\"", "\"\"").Replace("\r", " ").Replace("\n", " ") + "\"";
+    }
+
+    private static string PathFor(string guid)
+    {
+        return AssetDatabase.GUIDToAssetPath(guid);
+    }
+
+    private static void AuditScripts(string[] guids)
+    {
+        Summary.AppendLine("## Script static index");
+        Regex classPattern = new Regex(@"\b(class|struct|interface|enum)\s+(\w+)");
+        Regex methodPattern = new Regex(@"\b(public|private|protected|internal)\s+(?:(?:static|virtual|override|async|new|sealed|abstract)\s+)*[\w<>,\[\].?]+\s+(\w+)\s*\([^;]*?\)\s*(?:\{|=>)", RegexOptions.Singleline);
+        Regex callbackPattern = new Regex(@"\b(Awake|OnEnable|Start|Update|FixedUpdate|LateUpdate|OnDisable|OnDestroy|OnValidate|Reset|OnAnimatorMove|OnMouseDown|OnMouseUp|OnMouseEnter|OnMouseExit|OnMouseOver)\s*\(");
+        Regex reflectionPattern = new Regex(@"\b(GetMethod|GetField|GetProperty|GetType|Type\.GetType|Activator\.CreateInstance|Assembly\.Load|GetCustomAttributes)\s*\(");
+        Regex dispatchPattern = new Regex(@"\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\(");
+        Regex serializedPattern = new Regex(@"\[(SerializeField|SerializeReference|FormerlySerializedAs|RequireComponent|DisallowMultipleComponent|ExecuteAlways|ExecuteInEditMode)\b");
+
+        for (int i = 0; i < guids.Length; i++)
+        {
+            string path = PathFor(guids[i]);
+            MonoScript asset = AssetDatabase.LoadAssetAtPath<MonoScript>(path);
+            if (asset == null || !path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) continue;
+            string fullPath = Path.GetFullPath(path);
+            string source = File.Exists(fullPath) ? File.ReadAllText(fullPath) : "";
+            MatchCollection classes = classPattern.Matches(source);
+            MatchCollection methods = methodPattern.Matches(source);
+            int callbacks = callbackPattern.Matches(source).Count;
+            int reflection = reflectionPattern.Matches(source).Count;
+            int dispatch = dispatchPattern.Matches(source).Count;
+            int serialized = serializedPattern.Matches(source).Count;
+            Scripts.AppendLine(string.Join(",", new[] {
+                Csv(path), source.Length.ToString(), classes.Count.ToString(), methods.Count.ToString(),
+                callbacks.ToString(), reflection.ToString(), dispatch.ToString(), serialized.ToString()
+            }));
+        }
+        Summary.AppendLine("- C# files indexed: " + guids.Length);
+        Summary.AppendLine("- Static index includes declarations, Unity lifecycle callbacks, reflection, dynamic dispatch and serialization attributes.");
+        Summary.AppendLine();
+    }
+
+    private static void AuditClips(string[] guids)
+    {
+        HashSet<string> methodNames = new HashSet<string>();
+        string[] scriptGuids = AssetDatabase.FindAssets("t:MonoScript", new[] { "Assets" });
+        Regex methodPattern = new Regex(@"\b(?:public|private|protected|internal)\s+(?:(?:static|virtual|override|async|new|sealed|abstract)\s+)*[\w<>,\[\].?]+\s+(\w+)\s*\([^;]*?\)\s*(?:\{|=>)", RegexOptions.Singleline);
+        for (int i = 0; i < scriptGuids.Length; i++)
+        {
+            string path = PathFor(scriptGuids[i]);
+            if (!path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) continue;
+            string fullPath = Path.GetFullPath(path);
+            if (!File.Exists(fullPath)) continue;
+            MatchCollection matches = methodPattern.Matches(File.ReadAllText(fullPath));
+            for (int j = 0; j < matches.Count; j++) methodNames.Add(matches[j].Groups[1].Value);
+        }
+
+        for (int i = 0; i < guids.Length; i++)
+        {
+            string path = PathFor(guids[i]);
+            AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+            if (clip == null) continue;
+            AnimationEvent[] events = AnimationUtility.GetAnimationEvents(clip);
+            for (int j = 0; j < events.Length; j++)
+            {
+                AnimationEvent animationEvent = events[j];
+                animationEventCount++;
+                bool unresolved = !string.IsNullOrEmpty(animationEvent.functionName) && !methodNames.Contains(animationEvent.functionName);
+                if (unresolved) unresolvedAnimationEvents++;
+                Clips.AppendLine(string.Join(",", new[] {
+                    Csv(path), animationEvent.time.ToString("R"), Csv(animationEvent.functionName),
+                    Csv(animationEvent.stringParameter), Csv(animationEvent.objectReferenceParameter == null ? "" : animationEvent.objectReferenceParameter.name)
+                }));
+            }
+        }
+        Summary.AppendLine("- Animation clips inspected for AnimationEvents: " + guids.Length);
+        Summary.AppendLine();
+    }
+
+    private static void AddMotion(string controllerPath, int layer, string statePath, Motion motion)
+    {
+        if (motion == null) return;
+        AnimationClip clip = motion as AnimationClip;
+        if (clip != null)
+        {
+            Controllers.AppendLine(string.Join(",", new[] { Csv(controllerPath), layer.ToString(), Csv(statePath), Csv(AssetDatabase.GetAssetPath(clip)), "", "" }));
+            return;
+        }
+        BlendTree tree = motion as BlendTree;
+        if (tree == null) return;
+        ChildMotion[] children = tree.children;
+        for (int i = 0; i < children.Length; i++)
+            AddMotion(controllerPath, layer, statePath + "/" + tree.name + "[" + i + "]", children[i].motion);
+    }
+
+    private static void AuditStateMachine(string path, int layer, string prefix, AnimatorStateMachine machine)
+    {
+        ChildAnimatorState[] states = machine.states;
+        for (int i = 0; i < states.Length; i++)
+        {
+            AnimatorState state = states[i].state;
+            string statePath = prefix + "/" + state.name;
+            AddMotion(path, layer, statePath, state.motion);
+            AnimatorStateTransition[] transitions = state.transitions;
+            for (int t = 0; t < transitions.Length; t++)
+                AddTransition(path, layer, statePath, "state", transitions[t]);
+        }
+
+        ChildAnimatorStateMachine[] machines = machine.stateMachines;
+        for (int i = 0; i < machines.Length; i++)
+            AuditStateMachine(path, layer, prefix + "/" + machines[i].stateMachine.name, machines[i].stateMachine);
+
+        AnimatorStateTransition[] any = machine.anyStateTransitions;
+        for (int i = 0; i < any.Length; i++) AddTransition(path, layer, prefix, "any", any[i]);
+        AnimatorTransition[] entry = machine.entryTransitions;
+        for (int i = 0; i < entry.Length; i++) AddTransition(path, layer, prefix, "entry", entry[i]);
+    }
+
+    private static void AddTransition(string path, int layer, string statePath, string type, AnimatorTransitionBase transition)
+    {
+        AnimatorCondition[] conditions = transition.conditions;
+        List<string> values = new List<string>();
+        for (int i = 0; i < conditions.Length; i++)
+            values.Add(conditions[i].parameter + ":" + conditions[i].mode + ":" + conditions[i].threshold);
+        Controllers.AppendLine(string.Join(",", new[] { Csv(path), layer.ToString(), Csv(statePath), "", type, Csv(string.Join(";", values.ToArray())) }));
+    }
+
+    private static void AuditControllers(string[] guids)
+    {
+        for (int i = 0; i < guids.Length; i++)
+        {
+            string path = PathFor(guids[i]);
+            AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
+            if (controller == null) continue;
+            AnimatorControllerLayer[] layers = controller.layers;
+            for (int l = 0; l < layers.Length; l++)
+                AuditStateMachine(path, l, layers[l].name, layers[l].stateMachine);
+        }
+        Summary.AppendLine("- Animator controller layers, states, blend-tree motions, transitions and conditions indexed: " + guids.Length);
+        Summary.AppendLine();
+    }
+
+    private static void InspectComponent(string assetPath, string objectPath, Component component, StringBuilder target, bool isScene, string scenePath, int rootIndex)
+    {
+        if (component == null)
+        {
+            missingScripts++;
+            target.AppendLine(string.Join(",", new[] { Csv(assetPath), Csv(objectPath), "", "", "true" }));
+            return;
+        }
+
+        MonoBehaviour behaviour = component as MonoBehaviour;
+        string scriptPath = behaviour == null ? "" : MonoScript.FromMonoBehaviour(behaviour) == null ? "" : AssetDatabase.GetAssetPath(MonoScript.FromMonoBehaviour(behaviour));
+        target.AppendLine(string.Join(",", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(scriptPath), "false" }));
+
+        SerializedObject serialized;
+        try { serialized = new SerializedObject(component); }
+        catch { return; }
+        SerializedProperty property = serialized.GetIterator();
+        bool enterChildren = true;
+        while (property.Next(enterChildren))
+        {
+            enterChildren = true;
+            if (property.propertyType == SerializedPropertyType.ObjectReference)
+            {
+                UnityEngine.Object reference = property.objectReferenceValue;
+                if (reference == null && property.objectReferenceInstanceIDValue != 0)
+                {
+                    missingReferences++;
+                    References.AppendLine(string.Join(",", new[] {
+                        Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName),
+                        Csv(property.propertyPath), "", "", "missing-object-reference"
+                    }));
+                }
+            }
+
+            if (property.propertyType == SerializedPropertyType.String &&
+                (property.propertyPath.EndsWith("m_MethodName", StringComparison.Ordinal) ||
+                 property.propertyPath.EndsWith("m_TargetAssemblyTypeName", StringComparison.Ordinal)))
+            {
+                if (property.propertyPath.EndsWith("m_MethodName", StringComparison.Ordinal) &&
+                    !string.IsNullOrEmpty(property.stringValue))
+                    persistentEvents++;
+            }
+        }
+    }
+
+    private static void WalkHierarchy(GameObject root, string assetPath, string hierarchyPath, StringBuilder target, bool scene, int rootIndex)
+    {
+        Component[] components = root.GetComponents<Component>();
+        for (int i = 0; i < components.Length; i++)
+            InspectComponent(assetPath, hierarchyPath, components[i], target, scene, assetPath, rootIndex);
+        for (int i = 0; i < root.transform.childCount; i++)
+        {
+            Transform child = root.transform.GetChild(i);
+            WalkHierarchy(child.gameObject, assetPath, hierarchyPath + "/" + child.name, target, scene, rootIndex);
+        }
+    }
+
+    private static void AuditPrefabs(string[] guids)
+    {
+        for (int i = 0; i < guids.Length; i++)
+        {
+            string path = PathFor(guids[i]);
+            GameObject root = null;
+            try
+            {
+                root = PrefabUtility.LoadPrefabContents(path);
+                if (root != null)
+                {
+                    prefabCount++;
+                    WalkHierarchy(root, path, root.name, Prefabs, false, -1);
+                }
+            }
+            catch (Exception exception)
+            {
+                References.AppendLine(string.Join(",", new[] { Csv(path), "", "", "", "", "", Csv("prefab-load-error: " + exception.Message) }));
+            }
+            finally
+            {
+                if (root != null) PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+        Summary.AppendLine("- Prefabs traversed with component and serialized-reference inspection: " + prefabCount);
+        Summary.AppendLine();
+    }
+
+    private static void AuditScenes(string[] guids)
+    {
+        string activePath = SceneManager.GetActiveScene().path;
+        for (int i = 0; i < guids.Length; i++)
+        {
+            string path = PathFor(guids[i]);
+            Scene scene = default(Scene);
+            try
+            {
+                scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+                sceneCount++;
+                GameObject[] roots = scene.GetRootGameObjects();
+                for (int r = 0; r < roots.Length; r++)
+                    WalkSceneObject(roots[r], path, r, roots[r].name);
+            }
+            catch (Exception exception)
+            {
+                References.AppendLine(string.Join(",", new[] { Csv(path), "", "", "", "", "", Csv("scene-load-error: " + exception.Message) }));
+            }
+            finally
+            {
+                if (scene.IsValid() && scene.isLoaded && scene.path != activePath)
+                    EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+        Summary.AppendLine("- Scenes opened and traversed: " + sceneCount);
+        Summary.AppendLine();
+    }
+
+    private static void WalkSceneObject(GameObject root, string scenePath, int rootIndex, string hierarchyPath)
+    {
+        Component[] components = root.GetComponents<Component>();
+        for (int i = 0; i < components.Length; i++)
+        {
+            Component component = components[i];
+            string scriptPath = "";
+            MonoBehaviour behaviour = component as MonoBehaviour;
+            if (behaviour != null)
+            {
+                MonoScript script = MonoScript.FromMonoBehaviour(behaviour);
+                if (script != null) scriptPath = AssetDatabase.GetAssetPath(script);
+            }
+            Scenes.AppendLine(string.Join(",", new[] {
+                Csv(scenePath), rootIndex.ToString(), Csv(hierarchyPath),
+                root.activeSelf.ToString(), Csv(component == null ? "MissingScript" : component.GetType().FullName), Csv(scriptPath)
+            }));
+            InspectComponent(scenePath, hierarchyPath, component, References, true, scenePath, rootIndex);
+        }
+        for (int i = 0; i < root.transform.childCount; i++)
+        {
+            Transform child = root.transform.GetChild(i);
+            WalkSceneObject(child.gameObject, scenePath, rootIndex, hierarchyPath + "/" + child.name);
+        }
+    }
+
+    private static void AuditMaterials(string[] guids)
+    {
+        for (int i = 0; i < guids.Length; i++)
+        {
+            string path = PathFor(guids[i]);
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null) continue;
+            string shaderPath = material.shader == null ? "" : AssetDatabase.GetAssetPath(material.shader);
+            Materials.AppendLine(string.Join(",", new[] {
+                Csv(path), Csv(material.shader == null ? "" : material.shader.name), Csv(shaderPath),
+                material.renderQueue.ToString(), Csv(string.Join(";", material.shaderKeywords))
+            }));
+        }
+        Summary.AppendLine("- Materials mapped to shader assets, render queue and enabled keywords: " + guids.Length);
+        Summary.AppendLine();
+    }
+
+    private static void AuditBuildSettings()
+    {
+        Summary.AppendLine("## Build Settings scenes");
+        EditorBuildSettingsScene[] buildScenes = EditorBuildSettings.scenes;
+        for (int i = 0; i < buildScenes.Length; i++)
+            Summary.AppendLine("- " + (buildScenes[i].enabled ? "[enabled] " : "[disabled] ") + buildScenes[i].path);
+        Summary.AppendLine();
+    }
+}
