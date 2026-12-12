@@ -383,15 +383,15 @@ for p in files:
     for block in re.split(r"(?m)(?=^--- !u!)", source):
         if not block.startswith("--- !u!114"):
             continue
-        script_match = re.search(r"m_Script:\\s*\\{fileID:\\s*(-?\\d+),\\s*guid:\\s*([0-9a-fA-F]{32})", block)
+        script_match = re.search(r"m_Script:\s*\{fileID:\s*(-?\d+),\s*guid:\s*([0-9a-fA-F]{32})", block)
         if not script_match:
             continue
         synthetic_file_id, synthetic_guid = script_match.group(1), script_match.group(2).lower()
         guid_map = debugui_map["synthetic_guids"].get(synthetic_guid)
         if not guid_map:
             continue
-        component_file_id = re.search(r"^--- !u!114 &(-?\\d+)", block).group(1)
-        game_object_file_id = re.search(r"m_GameObject:\\s*\\{fileID:\\s*(-?\\d+)\\}", block)
+        component_file_id = re.search(r"^--- !u!114 &(-?\d+)", block).group(1)
+        game_object_file_id = re.search(r"m_GameObject:\s*\{fileID:\s*(-?\d+)\}", block)
         game_object_file_id = game_object_file_id.group(1) if game_object_file_id else ""
         target = guid_map["components"].get(synthetic_file_id)
         status = "mapped" if target else "unmapped-synthetic-fileID"
