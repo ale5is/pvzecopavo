@@ -493,3 +493,20 @@ Esto puede producir `NullReferenceException` si el jugador no abrió la página 
 **Reemplazo de corto plazo preparado:** añadir en `GameManager` una única puerta de datos `TryAddStat(StatsEnum stat, int amount = 1)` que compruebe `Instance` y `Instance.StatsManager`, y sustituir esas seis llamadas por `GameManager.TryAddStat(...)` (o, mientras se migra, usar la referencia serializada `GameManager.Instance.StatsManager` con null guard). No mover el componente StatsManager junto con la página. **Destino final:** extraer `StatsService` persistente/activo (datos y mutaciones) de `StatisticsPageView` (ScrollView, filas y navegación); la vista consulta el servicio y puede permanecer inactiva.
 
 **Prueba de aceptación:** iniciar una partida limpia sin abrir MoreOption/Statistics y ejercitar pala, primeros auxilios de nuez, mapa 3, Magnet-shroom y Gold Magnet; no debe haber excepción y los contadores deben persistirse exactamente una vez.
+
+### Código propuesto para el punto único de escritura de estadísticas
+
+Añadir a `GameManager` (o al nuevo `StatsService` si se extrae en el mismo lote):
+
+```csharp
+public bool TryAddStat(StatsEnum stat, int amount = 1)
+{
+    if (StatsManager == null)
+        return false;
+
+    StatsManager.AddStatsNum(stat, amount);
+    return true;
+}
+```
+
+Los callers gameplay pasan a `GameManager.Instance?.TryAddStat(StatsEnum.X)` y los que suman cantidades usan el segundo argumento. La vista Statistics conserva solo `LoadStats`, `CloseViwer` y renderizado; no debe ser el dueño del contador ni del estado persistente. Este fragmento es una propuesta de migración, no un cambio aplicado.
