@@ -26,7 +26,7 @@ En `ProjectSettings/ProjectSettings.asset`:
 - `AndroidMinSdkVersion: 22`.
 - `m_ActiveColorSpace: 1` (Linear).
 
-La enumeración de Unity identifica OpenGLES2, OpenGLES3 y Vulkan como APIs distintas; GLES2 figura como obsoleta en la documentación de Unity 2022.2/2022.3. La configuración actual no demuestra que el juego compile ni ejecute en GLES2.
+La enumeración de Unity identifica OpenGLES2, OpenGLES3 y Vulkan como APIs distintas. La tabla oficial de compatibilidad Android de Unity 2022.3 marca OpenGL ES 2.0 como compatible y explica que los proyectos nuevos no lo incluyen por defecto: hay que desactivar Auto Graphics API y añadir OpenGLES2 manualmente. La configuración actual no demuestra que el juego compile ni ejecute en GLES2.
 
 ### 2.2 Calidad Android efectiva
 
