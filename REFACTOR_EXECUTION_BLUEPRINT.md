@@ -138,3 +138,15 @@ Unity no pudo cargar `Assets/GameObject/EFObj.prefab`, `Heronsbill.prefab` ni `Z
 - Reejecutar el auditor hasta tener 250/250 prefabs recorridos y cero incidencias de integridad sin clasificar.
 
 No empezar aún la extracción de GameManager/PlantManager/ZombieManager ni modificar gameplay antes de superar este gate. El éxito del auditor confirma ejecución del Editor, no pruebas Play Mode ni un build de juego.
+
+## Addendum: usar los mapas ampliados antes de ejecutar cualquier extracción
+
+El nuevo run 49032006887 valida cinco informes adicionales. Consultar:
+- FUNCTIONAL_FLOW_REFERENCE.md para los flujos de arranque, frontend, nivel/oleadas, placement, zombis, red, saves y pooling.
+- SCENE_REFACTOR_ARCHITECTURE_BLUEPRINT.md para el destino de capas y escenas propuesto.
+- 17-script-method-reference-map.csv para revisar cada método indexado y sus dependencias visibles.
+- 18-script-dependency-edges.csv para rastrear las relaciones entre scripts.
+- 19-scene-object-script-map.csv para asignar cada GameObject de escena a raíz/destino.
+- 20-prefab-script-usage.csv y 21-script-scene-prefab-crossref.csv para rastrear scripts adjuntos y su uso.
+
+Orden obligatorio: resolver integridad de assets; revisar relaciones dinámicas/serializadas; asignar destino de cada objeto y dueño de ciclo de vida; definir contratos/fachadas; recién después mover un módulo/escena por lote. Mantener GUID y fileID o migrarlos con verificación del Editor. No fusionar ni tocar main.
