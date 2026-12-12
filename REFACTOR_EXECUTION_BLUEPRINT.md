@@ -103,7 +103,7 @@ El evento de level0.unity apunta al componente UIManager en Canvas y declara Con
 
 ## Elementos que no se deben declarar resueltos por análisis estático
 
-La ejecución funcional real de input, rendering, física, pooling, save/load, multiplayer, reconexión, shaders, rendimiento y Android/Windows necesita Unity Editor/Play Mode y dispositivos/plataformas. El secreto UNITY_LICENSE no estaba disponible en la última ejecución consultada, por lo que el runner Editor se saltó. Esta limitación no impide cerrar la preparación estática ni autoriza a inventar resultados funcionales.
+La auditoría estructural de Unity Editor sí se ejecutó el 12-12-2026 con Unity 2022.3.62f3 y `ProjectAuditRunner.RunBatch` (run [49029333543](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543), artefacto 16640288412). Recorrió 247/250 prefabs y 2/2 escenas; los tres prefabs restantes fallan al cargarse por estructura multi-root. La ejecución fue de solo lectura y no realizó Play Mode ni build de juego. La validación funcional real de input, rendering, física, pooling, save/load, multiplayer, reconexión, shaders, rendimiento y Android/Windows sigue requiriendo pruebas de Editor/Play Mode y dispositivos/plataformas.
 
 
 ## Addendum: bloqueo de integridad de assets detectado en Unity (12-12-2026)
@@ -135,7 +135,7 @@ Unity no pudo cargar `Assets/GameObject/EFObj.prefab`, `Heronsbill.prefab` ni `Z
 - Cada referencia perdida debe recuperarse desde el original/historial o documentarse como intencionalmente nula con evidencia.
 - Los tres prefabs deben abrir y recorrerse sin pérdida de jerarquía ni fileID.
 - El UnityEvent de contraseña debe apuntar a un método real que implemente el flujo correcto.
-- Reejecutar el auditor hasta tener 250/250 prefabs recorridos y cero incidencias de integridad sin clasificar.
+- Resolver el formato multi-root de EFObj, Heronsbill y Zombie_digger sin cambiar la jerarquía efectiva ni los fileID; después reejecutar el auditor y exigir 250/250 prefabs. Mantener las incidencias de integridad explícitamente clasificadas: no exigir cero hallazgos si son referencias/legacy intencionales con evidencia.
 
 No empezar aún la extracción de GameManager/PlantManager/ZombieManager ni modificar gameplay antes de superar este gate. El éxito del auditor confirma ejecución del Editor, no pruebas Play Mode ni un build de juego.
 
