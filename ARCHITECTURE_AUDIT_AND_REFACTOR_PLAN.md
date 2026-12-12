@@ -174,3 +174,14 @@ Estos controles no eliminan R-13: una coordenada finita pero fuera del tablero p
 La revisión ha ampliado la cobertura a los contratos de guardado, la ruta autoritativa de colocación online, los principales managers, el contenido de niveles y los callbacks de animación. Aun así, no se declara terminada la auditoría integral de los assets: la matriz conserva explícitamente como pendientes el barrido de los 416 clips y sus 155 controladores, el grafo completo de GUID/fileID de los 250 prefabs, el árbol Transform/componente de las 1.621 instancias de level0, todos los consumidores de las APIs espaciales y la verificación Editor/Play Mode. No es seguro llamar a esos puntos “auditados” solo por haber contado sus archivos.
 
 La fase de auditoría solo puede cerrarse cuando esos inventarios estén cruzados, los riesgos tengan responsable/decisión y los tests de regresión estén definidos. El cierre estático no equivale a certificación funcional: los casos que requieren Unity deben permanecer marcados como pendientes de validación, sin simular una ejecución que no se realizó.
+
+
+## Resultado de la auditoría estática de assets
+
+El workflow estático sin licencia Unity completó en run 49027843276. Artefactos CSV/Markdown: 472 scripts en el head del PR (471 del proyecto base + ProjectAuditRunner), 416 clips, 155 controllers, 250 prefabs, 58 shaders, 155 materiales, 4.060 GameObjects de prefabs y 14.367 componentes. Las escenas suman 1.633 GameObjects y 32 raíces.
+
+Se indexaron 427 AnimationEvents; todos los nombres encuentran al menos un candidato de método C#. Se resolvieron 167 de 187 UnityEvents contra un método del script destino, 19 corresponden a componentes de DebugUI de URP externos a Assets y uno no encuentra método: ConfirmPassword del botón Confirm de level0.unity apunta al componente UIManager del Canvas, pero UIManager.cs no declara ese método.
+
+Los seis estados New State sin Motion en seis controllers son estados por defecto; se dejan como puntos de comprobación, no como errores confirmados. Los 1.709 GUIDs de scripts que no se resuelven dentro de Assets se agrupan en 41 GUID y parecen incluir scripts de paquetes Unity/UI/TMP/URP; no se etiquetan como Missing Script sin resolución del PackageCache.
+
+El detalle de referencias, scripts, eventos, componentes, jerarquía, shaders y materiales está en el artefacto del run. Esto cierra la fase estática de inventario; no cierra validación funcional.
