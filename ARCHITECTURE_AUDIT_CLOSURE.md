@@ -289,3 +289,25 @@ También se amplió `Tools/audit_static.py` para generar `10-gles2-shader-compat
 - Los seis perfiles URP usan `UniversalRendererData`; no existe `Renderer2DData` en Assets, pese a los componentes `Light2D` y shaders `Universal2D`.
 
 **Límite:** el workflow es un análisis estático, no compiló los shaders con GLES20 ni produjo APK. La migración GLES2 no está cerrada: faltan el renderer 2D correcto, fallbacks de los shaders usados, compilación de variantes y prueba en hardware GLES2 real. No se tocaron shaders/materiales/escenas/prefabs de gameplay ni se hizo merge.
+
+
+## 16. FTRuntime/SWF: clips perdidos y animaciones que no pueden ejecutarse
+
+El inventario de assets confirma que la clase `SwfClipAsset` existe (`Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs`, script GUID `b81fe925196120246486013f4073d19b`), pero no se encontró ningún asset ScriptableObject serializado de esa clase. Hay dos referencias no nulas a clips que apuntan a GUIDs inexistentes:
+
+| Ubicación | Objeto | GUID del clip perdido | Secuencia/frame | Impacto |
+|---|---|---|---|---|
+| `Assets/GameObject/Zombie_digger.prefab` | `Digger_rising_dirt` | `86d6e12196d2cea418c30c84446ebf2b` | `Default`, frame 12 | El campo `DiggerZombie.dirtRenderer` apunta al MeshRenderer de ese mismo objeto; `DiggerZombie.MoveOut()` llama a `SwfClipController.GotoAndPlay(0)` en la línea 128. La animación de tierra del excavador no tiene datos de clip. |
+| `Assets/Scenes/level0.unity` | `New/Zombie_boss.fla._Stage_` | `e30b2d486f58dfc4f80a90d78687a533` | `spawn`, frame 0 | Stage de animación del jefe; objeto actualmente inactivo, pero el clip sigue siendo una dependencia de escena perdida. |
+
+Los dos GUIDs no tienen `.meta` correspondiente en el repositorio. No son errores del script `SwfClip`; son assets de animación ausentes y deben recuperarse desde la exportación original/respaldo. No se pueden reemplazar por un clip vacío.
+
+### 16.1 Componentes SWF sin clip
+
+- `Clematis.prefab`: el GameObject `Sun` tiene `SwfClip` y `SwfClipController`, pero `_clip=0`. El campo `Clematis.SunRender` apunta al MeshRenderer de ese mismo objeto. `Clematis.SunAnim()` activa el GameObject y cambia el color, pero no vuelve a habilitar el Renderer. `SwfClip.ChangeClip()` ejecuta `_meshRenderer.enabled = clip`; con clip nulo el renderer queda deshabilitado. La animación/recurso visual del sol está incompleto.
+- `Heronsbill.prefab`: el hijo `ZZZ` tiene MeshRenderer deshabilitado, `SwfClip` sin clip y controller con autoplay. `Heronsbill.cs` no referencia ese hijo; candidato a residuo de animación, no eliminar hasta revisar la escena y el comportamiento visual esperado.
+- `EFObj.prefab`: tiene MeshRenderer deshabilitado, `SwfClip` sin clip y campos `DoomCloud`, `Fire` y `Spalsh` nulos en `EFObj.cs`. `CreateInit()` asigna esos campos al clip y por tanto no puede mostrar ninguno de esos efectos con la configuración actual. `GameConf.asset` sí referencia el prefab EFObj, por lo que no se puede descartarlo como huérfano sin rastrear los consumidores del campo `GameConf.EFObj`.
+
+El controller registra el componente en `SwfManager` desde `OnEnable` y activa autoplay. `SwfClip.ChangeClip()` habilita el MeshRenderer solo cuando existe clip; `UpdatePropBlock()` aplica `_Tint`, `_MainTex`, `_AlphaTex` y `_ExternalAlpha`. Cada frame del asset de clip contiene mesh/materiales. Por eso los materiales generados en `Assets/Resources/materials/generated` no se deben borrar por falta de referencias directas en escena/prefab: los assets de clip que debían enlazarlos faltan y el mapa de materiales por frame no se puede reconstruir sin recuperarlos.
+
+**Dependencia para la migración:** recuperar ambos `SwfClipAsset` perdidos y sus secuencias/frames/meshes/materiales; resolver los tres campos de EFObj; después comprobar los shaders SWF en GLES2 conservando `_Tint`, `_MainTex`, `_AlphaTex`, `_ExternalAlpha`, el orden de sorting y los modos de máscara. Los shaders Grab también necesitan Opaque Texture; los shaders de máscara necesitan stencil. No sustituir el subsistema FlashTools por sprites estáticos sin aprobación funcional.
