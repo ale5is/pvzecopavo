@@ -510,3 +510,17 @@ Prueba requerida: posiciones finitas dentro del mapa, justo en cada borde, fuera
 
 ## Estado de cobertura del rastreo
 El rastreo de consumidores se ha ejecutado por bloques sobre los 169 archivos C# de la comparación para `CreateOneZombie` y `GetGridByWorldPos`. La auditoría no incluye una búsqueda global de todo el repositorio que cubra archivos no cambiados respecto de main, assets serializados, UnityEvents ni AnimationEvents; por eso no se declara exhaustiva a nivel de proyecto.
+
+
+### Resultado completo del barrido de GetGridByWorldPos (169/169 archivos C#)
+
+El barrido por bloques terminó sin errores de lectura en los 169 archivos C# incluidos en la comparación. Además de los consumidores ya anotados:
+
+- `ZombieBase.Init` asigna `CurrMap` y luego `CurrGrid` sin comprobar el resultado. Los métodos de movimiento y varias rutinas posteriores sí contienen guardas, pero el primer establecimiento de Grid durante la inicialización depende de que el mapa/línea/posición sean válidos.
+- `ZombieBase.Update`, en estado Attack, asigna `CurrGrid` con el resultado sin guard local antes de llamar a `EatOutCheck`; hay que verificar si todos los consumidores internos de `CurrGrid` toleran null.
+- `Glove.GetTarget` valida el argumento de Grid, pero tras invertir la coordenada en PvP vuelve a resolver una Grid y no comprueba explícitamente el resultado antes de acceder a sus plantas. El mapeo invertido debe ser garantizado por la simetría de los tableros o recibir una guarda con una salida coherente.
+- Los consumidores de `BattlePlayerList`, `OnlineNetworkClient`, `OnlineNetworkServer` y `PlantCard` inspeccionados comprueban null o usan acceso condicional en los callsites revisados.
+
+No se deben añadir guardas mecánicas a cada llamada: una Grid null durante la inicialización puede requerir abortar y devolver el zombie al pool, mientras que durante movimiento puede significar simplemente esperar el siguiente frame. La política debe ser específica por estado y consumidor.
+
+El barrido completo solo cubre los archivos C# que la API de comparación devolvió como modificados entre las dos ramas (169); no equivale a indexar cada script del repositorio. No incluye UnityEvents, AnimationEvents, referencias de prefabs/escenas ni reflection/string-based calls.
