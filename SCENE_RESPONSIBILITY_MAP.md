@@ -66,11 +66,11 @@ La tabla clasifica por nombre y contenido visible de los objetos raíz. No afirm
 ### Observación importante sobre la jerarquía
 La escena tiene 29 raíces, pero algunas contienen grupos grandes (por ejemplo Canvas, Main Camera, MoregameScene, MultiplayerScene y StoreScence). La división no debe hacerse solo por nombre: primero hay que reconstruir el árbol Transform completo y asociar cada MonoBehaviour a su GameObject. Los objetos raíz sin hijos, como varios managers, requieren inspección de sus componentes y referencias entrantes.
 
-## Extracción automatizada pendiente
+## Inventario automatizado completado; asignación de ownership pendiente
 
-El mapa de raíces de arriba es una clasificación preliminar por nombres y contenido visible, no un inventario componente por componente. Para completar el árbol real sin alterar escenas se agregó `ProjectAuditRunner`: abre las escenas en modo aditivo, recorre cada Transform, registra GameObjects, estado activo, componentes y referencias serializadas, y cierra las escenas que abrió. Su salida esperada es `AuditReports/05-scene-hierarchy.csv` y `07-missing-references.csv`.
+El mapa inicial de raíces era una clasificación preliminar por nombre. `ProjectAuditRunner` ya recorrió las escenas y produjo `05-scene-hierarchy.csv` y `07-missing-references.csv`; el cruce con `19-scene-object-script-map.csv` registra los 1.633 GameObjects de las 2 escenas y sus componentes/scripts. La cobertura del árbol Transform está completada.
 
-El artefacto de Unity Editor ya existe y fue revisado: `05-scene-hierarchy.csv` y `07-missing-references.csv` registran los objetos y referencias de las 2 escenas. El inventario YAML confirma 1.633 GameObjects (1.621 en level0 y 12 en Boot). Esto cierra el inventario de jerarquía, pero no asigna automáticamente cada instancia a una responsabilidad arquitectónica: esa clasificación y la revisión de referencias cruzadas siguen siendo parte del diseño de migración.
+Lo que todavía no está completado es la decisión semántica por instancia: dueño de ciclo de vida, referencias entrantes/salientes, activación condicional, listeners, creación dinámica y escena destino. La tabla por raíces de este documento es un mapa de trabajo, no autorización para mover grupos completos. Para cada subárbol de Canvas/Main Camera/Managers y cada raíz de contenido se debe consultar el CSV por fileID y cerrar el ownership antes de migrar.
 
 ## Mapa lógico propuesto
 Boot
@@ -108,13 +108,13 @@ No crear una escena por panel. Los paneles simples deben ser prefabs/vistas. Res
 Candidatos a persistir entre Frontend y Gameplay: configuración de usuario, repositorio de guardado, audio global y coordinador de transición. Cada uno debe tener un propietario único. No persistir automáticamente PlantManager, ZombieManager, LVManager, grid, HUD o estado de partida al cambiar de nivel; definirlo por flujo/modo.
 
 ## Orden de migración
-1. Reconstruir el árbol Transform completo de las 1.621 instancias de GameObject y componentes.
-2. Identificar qué objetos se activan/desactivan para alternar menús y gameplay.
-3. Mapear DontDestroyOnLoad, singletons, listeners y referencias entre paneles.
-4. Convertir pantallas en prefabs autocontenidos con contratos claros.
-5. Extraer Frontend sin cambiar rutas ni comportamiento.
-6. Extraer Gameplay y validar aventura, minijuegos, puzzle, PvP, online, mapas custom y reinicios.
-7. Actualizar Build Settings solo después de validar referencias.
+1. ~~Reconstruir el árbol Transform completo~~ — completado: 1.633 GameObjects, 32 raíces, 4.966 filas de componentes/scripts.
+2. Identificar activación/desactivación y bootstrap por grupo — parcialmente completado; warmup de Canvas/Battle documentado, falta clasificar todos los subárboles.
+3. Cerrar DontDestroyOnLoad, singletons, listeners y referencias por fileID — parcialmente completado; los managers críticos y reconnect/Stats están documentados, falta el cruce completo de los 472 scripts.
+4. Convertir pantallas en prefabs autocontenidos con contratos claros — pendiente, después de los pasos 2–3.
+5. Extraer Frontend sin cambiar rutas ni comportamiento — pendiente, por lotes pequeños con GUID/fileID preservados.
+6. Extraer Gameplay y validar aventura, minijuegos, puzzle, PvP, online, mapas custom y reinicios — pendiente, requiere pruebas Play Mode.
+7. Actualizar Build Settings solo después de validar referencias y pruebas de carga — pendiente.
 
 No se ha dividido ni modificado ninguna escena en este commit. Este documento describe el destino arquitectónico, no una implementación ya realizada.
 
