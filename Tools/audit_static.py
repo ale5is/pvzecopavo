@@ -250,6 +250,15 @@ for p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".shad
 _shader_gles2_rows = []
 _shader_gles2_blockers = 0
 _shader_gles2_review = 0
+_path_to_guid = {asset_path: asset_guid for asset_guid, asset_path in guid_to_path.items()}
+_material_usage_assets = {}
+for _material_row in material_rows:
+    _material_path = _material_row[0]
+    _material_guid = _path_to_guid.get(_material_path, "")
+    _material_usage_assets[_material_path] = sorted(set(
+        ref_row[0] for ref_row in asset_ref_rows
+        if _material_guid and ref_row[2] == _material_guid and ref_row[0] != _material_path
+    ))
 for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".shadergraph"}]:
     _src = read(_p)
     _count = lambda rx: len(re.findall(rx, _src, re.I | re.M))
@@ -273,6 +282,10 @@ for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".sha
     _stencil = _count(r"\bStencil\b")
     _grabpass = _count(r"\bGrabPass\b")
     _materials = [row[0] for row in material_rows if row[2] == _path]
+    _material_usage = [
+        "%s -> %s" % (_mat, ";".join(_material_usage_assets.get(_mat, [])) or "no serialized scene/prefab reference")
+        for _mat in _materials
+    ]
     _flags = []
     _hard_blocker = False
     if _max_target is not None and _max_target >= 3.0:
@@ -336,7 +349,8 @@ for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".sha
         "" if _max_target is None else _max_target, ";".join(_requires),
         ";".join(_only_renderers), ";".join(_exclude_renderers),
         _instancing, _arrays, _derivatives, _scene_color, _stencil, _grabpass,
-        len(_materials), ";".join(_materials[:40]), ";".join(_flags), _status, " ".join(_notes)
+        len(_materials), ";".join(_materials[:40]), ";".join(_material_usage[:40]),
+        ";".join(_flags), _status, " ".join(_notes)
     ])
 
 write_csv("01-script-index.csv", ["script","bytes","types","methods_approx","unity_callbacks","reflection_calls","dispatch_coroutines","pool_calls","network_symbols","spatial_calls","animator_calls","save_load_symbols","component_lookups","serialization_attributes"], script_rows)
@@ -352,7 +366,7 @@ write_csv("10-gles2-shader-compatibility.csv", [
     "shader","shader_name","target_pragmas","max_target","require_pragmas",
     "only_renderers","exclude_renderers","instancing_macro_or_variant_count",
     "texture_array_feature_count","derivative_or_lod_count","opaque_scene_color_count",
-    "stencil_count","grabpass_count","material_count","material_paths",
+    "stencil_count","grabpass_count","material_count","material_paths","material_usage_assets",
     "flags","static_status","notes"
 ], _shader_gles2_rows)
 
