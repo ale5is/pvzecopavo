@@ -310,17 +310,18 @@ Evidencia:
 - `ReplacePlant` comprueba que `MapManager.Instance` exista, pero no que `MapManager.GetCurrMap(currGrid.Position)` encuentre un mapa para esa posición.
 - `CheckPlant` valida recursos, terreno y restricciones PvP, pero no comprueba que la Grid pertenezca a un MapBase activo. Además, su validación previa no sustituye las comprobaciones de `PlantConfirm`, porque `ReplacePlant` no llama a `CheckPlant`.
 
-Riesgo:
-Una falla tardía de confirmación puede dejar el espacio sin la planta original y sin la nueva. El caso puede aparecer por una Grid/mapa no resoluble o por dependencias de modo que falten entre la comprobación inicial y la confirmación. No se afirma que sea frecuente en el flujo normal; el orden destructivo está confirmado en el código.
+Riesgo y precisión de la clasificación:
+El orden destructivo (`plant.Dead()` antes de `PlantConfirm`) está confirmado tanto en `main` como en la rama auditada. Sin embargo, la primera formulación exageraba el caso de retorno `false`: en la rama auditada, `ReplacePlant` comprueba previamente las mismas dependencias que el guard inicial de `PlantConfirm`, obtiene una planta no nula y llama con `SPcode = 3` (por lo que no entra en la rama de fallo de Imitater). En el flujo síncrono normal, ese retorno `false` no queda demostrado como alcanzable después de las comprobaciones duplicadas. No debe describirse como pérdida reproducida ni como fallo habitual.
+
+El riesgo transaccional que sí permanece es que la planta anterior ya fue retirada si la confirmación posterior lanza una excepción o si una dependencia cambia durante el flujo. Un ejemplo concreto de dependencia no protegida es el acceso a `PvPSelector.Instance.IsSameTeam` dentro de la publicación online PvP de `PlantConfirm`: si el selector no existe, la llamada puede lanzar antes de terminar la confirmación. En `ReplacePlant`, eso sucede después de `plant.Dead()` y no existe rollback. La falta de selector es una condición de ciclo de vida por verificar, no un fallo reproducido.
 
 Corrección propuesta:
-- Hacer preflight antes de matar la planta original: comprobar la Grid, MapBase, dependencias del modo y requisitos de la nueva planta.
-- Separar la preparación de la nueva instancia de la confirmación autoritativa; no enviar red ni consumir recursos durante la preparación.
-- Confirmar la nueva instancia y solo entonces retirar la anterior, o implementar rollback explícito que restaure relaciones `CarryPlant`, `ProtectPlant`, `CurrPlantBase`, sorting, ownership y temperatura del mapa.
-- Probar reemplazos normales, imitadores, plantas portadoras/protectoras, First Aid Nut, PvP host/cliente, mapas custom, agua/hielo y pooling.
+- Mantener el preflight antes de retirar la planta anterior y validar explícitamente las dependencias PvP/online que se usarán.
+- Hacer que la operación sea transaccional: confirmar la nueva instancia y su publicación antes de retirar la anterior, o implementar rollback completo de Grid, relaciones `CarryPlant`/`ProtectPlant`, sorting, ownership y temperatura.
 - No cambiar el orden de `Dead`/registro/consumo sin seguir las relaciones de Grid y los callbacks de muerte.
+- Probar reemplazos normales, imitadores, plantas portadoras/protectoras, First Aid Nut, PvP host/cliente, mapas custom, agua/hielo y pooling.
 
-Esta observación deriva de lectura estática de `SeedBank.cs`; no se modificó el flujo ni se ejecutó Unity/compilación.
+Esta observación deriva de comparar `SeedBank.cs` en `main` y en la rama auditada. No se modificó gameplay ni se ejecutó Unity/compilación.
 
 
 ## Auditoría dirigida de AnimationEvents y Animator (muestra verificada)
@@ -403,3 +404,57 @@ Se amplió la muestra y se cotejaron los GUID de los clips contra los estados de
 - PlantZombie.InitZombieHpState busca PlantZombieAnimEvent en PlantHeadAnimator y asigna su campo zombie a this. Por tanto, que el prefab tenga zombie: fileID 0 en ese adaptador es una referencia que el runtime completa; no es prueba de fallo.
 - ZombieBase.Init crea el nodo Base y reubica los hijos del zombi debajo de él. Esta operación es necesaria para interpretar correctamente ZombieAnimEvent.Start, que resuelve transform.parent.parent. No eliminar ni simplificar el nodo Base sin conservar la jerarquía y el orden de Init.
 - La sobrecarga ZombieManager.CreateOneZombie(GameObject prefab) no llama a Init antes de devolver la instancia. Se debe localizar cada consumidor y confirmar que inicializa antes del primer Start; este es el límite pendiente del riesgo R-14.
+
+
+## Reconciliación de hallazgos contra main y verificación profunda (12-12-2026)
+
+Esta sección separa los cambios introducidos en la rama auditada de los riesgos heredados. Se cotejaron los archivos fuente de `main` y `repair/sun-coin-shader-animation-audit`; el PR #4 sigue siendo documental y no cambia estos archivos.
+
+### Clasificación por origen y evidencia
+
+| Hallazgo | Comparación con main | Estado correcto |
+|---|---|---|
+| R-01 — Entrada Both + shim | `activeInputHandler` cambia de `1` a `2` (Both). `SceneInputCompat.Update` ya envía manualmente `OnMouseDown/Up/Over/Enter/Exit` con `SendMessage`. La combinación abre una posible segunda ruta por el sistema legacy nativo. | Riesgo introducido por la configuración de la rama; doble despacho no reproducido. Requiere prueba en Unity con mouse, touch, collider 2D/3D y UI superpuesta. |
+| R-02 — Efectos en máximo rendimiento | `PerformanceMode.cs` es nuevo y `PoolManager.GetObj` llama `PerformanceMode.ApplyTo(instanceObject)` después de activar el objeto. `ApplyToScene` trata `ArmDropEF`, `EquipDropEF`, `HeadDropEF` y `ZombieHeadParticle`; `ApplyTo` no los trata. Los tres primeros devuelven su objeto al pool en `SetMaximumPerformance(true)`; `ZombieHeadParticle` detiene sus coroutines y vuelve al pool. | Omisión estática confirmada para objetos de esos tipos que se activen/obtengan del pool después de activar el modo. No se afirma impacto medido en FPS. |
+| R-03 — LitBaseShader | En `main`, las dos multiplicaciones usan `lerp(1, textura, 0)`; su resultado es 1. La rama elimina esas multiplicaciones, pero mantiene las muestras de mask/normal sin consumir sus valores. | El cambio no modifica el resultado matemático de píxel de esas expresiones y no demuestra reparación visual de soles/efectos. Hace falta comparar materiales, render y variantes reales. |
+| R-04 — PlantBase.PlaceOn | En `main`, un mapa nulo podía provocar una desreferencia de `CurrMap`. La rama añade comprobación y log, pero sigue con posición, sorting, `SetGridInfo`, consumo y `PlaceOverEvent`. | La rama evita el null dereference inmediato, pero convierte la condición inválida en una colocación parcial. La prevalidación debe ocurrir antes de publicar/registrar/consumir. |
+| R-05 — PvPSelector en PlantConfirm | La desreferencia en la ruta de publicación PvP ya existía en `main`. La rama añade una guarda en el bloque posterior de `RatThis`, pero la consulta anterior dentro de `sendOnlineSpawn` sigue sin comprobar `PvPSelector.Instance`. | Riesgo heredado y todavía presente en la ruta online PvP. La garantía de inicialización debe probarse; no se afirma que ocurra en sesiones válidas. |
+| R-06 — Cooldown online | `main` procesaba el tipo de mensaje 8 mediante `UpdateCD`; la rama lo rechaza explícitamente. `OnlineNetworkClient.UpdateCD` todavía envía ese tipo. | Cambio funcional introducido: el cliente ya no puede sincronizar el fin del cooldown por la ruta anterior. Requiere reemplazo autoritativo del servidor y pruebas de cartas normales/especiales. |
+| R-07 — Slot machine online | `main` aceptaba el tipo 14 y llamaba `SlotMachine.ClientSyn`; la rama lo rechaza explícitamente. `OnlineNetworkClient.SendSlotMBag` todavía envía ese tipo. | Cambio funcional introducido: la máquina tragamonedas online queda deshabilitada por diseño defensivo, pendiente de transacción autoritativa. No presentarlo como funcionalidad conservada. |
+| R-12 — ReplacePlant | El orden de retirar la planta anterior antes de confirmar la nueva ya existía. La rama añade precondiciones y maneja el retorno bool; las precondiciones duplican el guard inicial de `PlantConfirm` y el código 3 no activa la rama Imitater. | Riesgo de atomicidad condicionado a excepción/cambio de dependencia; no hay evidencia de que el retorno false sea alcanzable en el flujo síncrono normal. Ver precisión corregida arriba. |
+| R-13 — Coordenada fuera del tablero | `GetGridByWorldPos(Vector2)` ya seleccionaba el mapa más cercano en `main`; el método elige después la Grid más cercana sin límite de distancia. La rama añade validación de coordenadas finitas en los handlers, pero no valida pertenencia al área del mapa. | Riesgo heredado que sigue presente en la ruta autoritativa. La validación debe ser server-side antes de resolver la Grid; no cambiar globalmente el helper usado por UI/juego local. |
+| R-14 — Inicialización ZombieAnimEvent | `CreateOneZombie(GameObject prefab)` parenta y registra el componente pero no llama `Init`; falta encontrar todos sus consumidores y comprobar si llaman Init antes de Start. | Riesgo condicional abierto; no es bug reproducido ni se debe cambiar el adaptador sin completar el rastreo. |
+
+### Orden real de la confirmación de plantas
+
+En la rama auditada, `SeedBank.PlantConfirm`:
+1. Comprueba referencias básicas.
+2. Si corresponde, prepara el Imitater y retira la instancia temporal.
+3. Publica `SpawnPlant` en el servidor.
+4. Registra la planta en `PlantManager`.
+5. Ejecuta `InitForPlace`, que llama a `PlantBase.PlaceOn`.
+6. Ejecuta `SetGridInfo`, incrementa el orden, descuenta recursos y dispara `PlaceOverEvent`.
+
+Por tanto, el chequeo de mapa que actualmente vive dentro de `PlaceOn` ocurre demasiado tarde para ser una validación transaccional. No se debe solucionar añadiendo un `return` dentro de `PlaceOn`: es privado/void y la instancia ya ha sido registrada y, en modo servidor, publicada. La validación debe estar antes de los efectos irreversibles en `PlantConfirm`/el handler autoritativo, con una política explícita de rollback.
+
+### R-13: detalle de la ruta de red
+
+Los handlers `OnlineNetworkServer.PlacePlant` y `PlaceZombie` rechazan coordenadas no finitas y validan tarjeta/cooldown y reglas de colocación. Después llaman a `MapManager.GetGridByWorldPos(spawn.GridPos)`. Ese helper usa `GetNearestMap` y elige la Grid más cercana, sin comprobar `IsPositionInsideMap` ni una distancia máxima. Así, una coordenada finita fuera del tablero puede resolverse a una Grid válida y pasar a las comprobaciones de reglas. El arreglo seguro es específico del servidor: validar que la posición original pertenece a un mapa y que está dentro de un umbral espacial definido antes de resolver la Grid; conservar intactas las APIs generales de selección local.
+
+### R-02: precisión de orden de activación
+
+`PoolManager.GetObj` activa el objeto antes de llamar a `PerformanceMode.ApplyTo`. En los tipos ya cubiertos, `SetMaximumPerformance` se ejecuta después de `OnEnable`; en los cuatro tipos omitidos, la mitigación ni siquiera se aplica por esta ruta. Probar activación, callbacks, coroutines y devolución al pool sin detener animaciones que controlan ataques, daño o movimiento.
+
+### Hallazgos de Unity que continúan abiertos
+
+- `level0.unity` serializa `UIManager.ConfirmPassword` en el botón `Confirm`, dirigido al componente UIManager cuyo GUID coincide con `UIManager.cs.meta`; el script no declara ese método. La referencia es aparentemente no resoluble, pero requiere inspección del Inspector/Play Mode para decidir la corrección funcional.
+- El vínculo de AnimationEvents solo cubre una muestra; no existe todavía una matriz completa de los 416 clips contra los 155 controllers y sus prefabs consumidores.
+- Los 250 prefabs no tienen aún un grafo completo GUID/fileID que incluya todos los scripts, componentes, referencias cruzadas, overrides y variantes.
+- La escena `level0` tiene conteo de 1.621 GameObjects y 29 raíces, pero no existe todavía una matriz completa de los componentes, jerarquía, referencias serializadas y responsabilidad de cada instancia.
+- El riesgo R-14 requiere rastrear todos los consumidores de `CreateOneZombie(GameObject prefab)`; la inspección de `LV.cs` no encontró una llamada literal, por lo que no debe asumirse que ese archivo sea el consumidor.
+- La auditoría de shaders/materiales todavía no cubre todas las variantes generadas, materiales, keywords, perfiles URP y consumidores visuales. No se ha ejecutado comparación de imagen.
+- No hay validación Unity Editor, EditMode, PlayMode, compilación Windows/Android ni pruebas en dispositivo para este PR.
+
+### Criterio de cierre actualizado
+
+La comparación de origen de R-01 a R-13 y la revisión de las rutas concretas anteriores amplían la auditoría estática, pero **no cierran la auditoría integral**. El PR debe seguir en Draft. No declarar código muerto, no eliminar/mover scripts, no fusionar y no certificar funcionamiento hasta completar los inventarios de assets/callbacks, el rastreo de consumidores, y las validaciones que requieren Unity.
