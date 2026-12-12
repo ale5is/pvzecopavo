@@ -569,7 +569,7 @@ Se encontraron 187 llamadas persistentes. 167 resolvieron a un método en el scr
 
 ### Matriz C# global
 
-El CSV 01-script-index.csv y 02-script-call-sites.csv registran clases/métodos aproximados, callbacks Unity, reflexión, dispatch, coroutines, pooling, red, grid/placement, Animator, persistencia y strings de contratos. Se detectaron 2.532 registros de callsites estáticos; 138 llamadas de pooling, 217 llamadas espaciales, 195 operaciones Animator y 54 símbolos de red. Son recuentos por regex, no un grafo semántico completo. Las búsquedas genéricas de componentes y métodos de guardado requieren interpretación manual y no se usan para declarar código muerto.
+El CSV 01-script-index.csv y 02-script-call-sites.csv registran clases/métodos aproximados, callbacks Unity, reflexión, dispatch, coroutines, pooling, red, grid/placement, Animator, persistencia y strings de contratos. Se detectaron 3.054 registros de callsites estáticos; 138 llamadas de pooling, 217 llamadas espaciales, 195 operaciones Animator, 524 búsquedas de componentes en 173 scripts y 54 símbolos de red. Son recuentos por regex, no un grafo semántico completo. Las búsquedas genéricas de componentes y métodos de guardado requieren interpretación manual y no se usan para declarar código muerto.
 
 ### Límite de cierre
 
