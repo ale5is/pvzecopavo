@@ -338,3 +338,18 @@ La correspondencia cubre 153 componentes de Unity UI/EventSystems y 42 component
 - 3 prefabs no recorridos: EFObj, Heronsbill y Zombie_digger. El YAML versionado muestra un Transform raíz por prefab, mientras la ejecución Unity registró error de múltiples raíces; la causa de la discrepancia sigue sin demostrarse. No reparentar ni reescribir prefabs sin una reproducción exacta en Unity.
 
 **Estado de auditoría:** inventario estático 01–27 validado; jerarquía Unity Editor 2/2 escenas y 247/250 prefabs validada; mapeo de GUID DebugUI 195/195 validado. La reparación de integridad, las pruebas Play Mode y la auditoría funcional end-to-end siguen pendientes. No se modificó gameplay, protocolo, escenas, prefabs ni shaders.
+
+
+## 18. Diagnóstico adicional de los tres prefabs rechazados por Unity
+
+Se volvió a inspeccionar el YAML versionado de `EFObj.prefab`, `Heronsbill.prefab` y `Zombie_digger.prefab`, separando todos los documentos Unity (`GameObject`, `Transform`/`RectTransform` y componentes) y validando las relaciones `m_Father` ↔ `m_Children`.
+
+| Prefab | GameObjects | Transform/RectTransform | Raíces `m_Father: 0` | Hijos directos de la raíz |
+|---|---:|---:|---:|---|
+| EFObj | 1 | 1 | 1 (`EFObj`) | 0 |
+| Heronsbill | 21 | 21 | 1 (`Heronsbill`) | 4 |
+| Zombie_digger | 33 | 33 | 1 (`Zombie_digger`) | 7 |
+
+En los tres archivos, cada GameObject tiene su Transform correspondiente; no se encontraron padres que apunten a Transform inexistente ni listas de hijos que contradigan el `m_Father` del hijo. No hay documentos `PrefabInstance` en esos YAML. Esto descarta, en el contenido versionado inspeccionado, una segunda raíz explícita o una relación padre/hijo rota.
+
+El artefacto de Unity Editor conserva el error literal para cada archivo: `Could not load Prefab contents at path ... Prefabs should have exactly 1 root GameObject, 2 was found.` Por tanto, **la causa del segundo root sigue sin identificarse** y no se debe afirmar que el problema está resuelto por el recuento YAML. Próximo paso seguro: abrir cada archivo en Unity Prefab Mode con un diagnóstico Editor que registre `AssetDatabase.LoadAllAssetsAtPath`, el objeto principal y los objetos raíz observados por el importador, antes de hacer cualquier escritura. No introducir un wrapper ni modificar jerarquías hasta identificar el segundo objeto que Unity cuenta.
