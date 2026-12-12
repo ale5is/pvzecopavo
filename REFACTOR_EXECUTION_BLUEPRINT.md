@@ -167,3 +167,7 @@ Preservar temporalmente `UIManager.InitializeBattleUIOnSceneStart()` porque acti
 ### Gate de migración: StatsService separado de StatisticsPage
 
 No alojar el único owner de estadísticas dentro de `Canvas/MoreOption/StatisticsPage`. La vista inicia inactiva y su `Awake` es el único setter de `StatsManager.Instance`, mientras siete llamadas de gameplay en cinco scripts lo usan sin guardas. Extraer `StatsService` al bootstrap persistente, conservar los datos/orden de guardado actuales y dejar `StatisticsPageView` como consumidor visual. En el mismo lote, reemplazar las siete llamadas por `GameManager.TryAddStat`/referencia de servicio segura; no duplicar el conteo en host y cliente. Probar los cinco escenarios detallados en el informe de cierre antes de aceptar.
+
+### Gate de migración: LevelCatalog sin reflexión
+
+`LV.cs` contiene 125 métodos privados de nivel en los rangos 10001–10055, 11001–11035, 12001–12010 y 20001–20025. `LoadLocalLevel` los busca por nombre mediante `GetMethod("LV" + id, BindingFlags.NonPublic | BindingFlags.Instance)` y cae a LV10001 si falta. El proyecto configura Android IL2CPP (`scriptingBackend.Android: 1`), no tiene `link.xml` y no marca esos métodos con `[Preserve]`; el stripping efectivo debe confirmarse en Player Settings. La migración debe reemplazar reflexión por `LevelCatalog` explícito (125/125 IDs) y `LevelDefinition`/`SubLevelDefinition` serializables, con `LevelActionId` para callbacks. Probar al menos un ID de cada rango en Android IL2CPP; nunca aceptar fallback silencioso a LV10001.
