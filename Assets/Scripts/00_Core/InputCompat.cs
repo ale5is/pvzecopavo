@@ -33,11 +33,6 @@ public static class InputCompat
         return null;
     }
 
-    private static bool IsTouchActive(Touchscreen touchscreen)
-    {
-        return GetPointerTouch(touchscreen) != null;
-    }
-
     private static bool AnyTouchPressedThisFrame(Touchscreen touchscreen)
     {
         if (touchscreen == null)
