@@ -433,3 +433,14 @@ La diferencia de 17 eventos ya está explicada al cruzar `15-unityevent-target-r
 - Los otros 17 candidatos de prefab están en `DebugUIIntField` (4), `DebugUIUIntField` (4), `DebugUIFloatField` (4) y `DebugUIPanel` (5). Sus targets son componentes DebugUI con script GUID no resuelto; el runner no puede crear un `SerializedObject` válido para esos componentes Missing Script y por eso no los cuenta como UnityEvent inspeccionado.
 
 No es una pérdida de 17 eventos durante la importación ni una diferencia arbitraria del contador: es una limitación de inspección por target Missing Script. Al aplicar los 195 GUID DebugUI, el siguiente run de Unity debe volver a recorrer esos prefabs y confirmar que los 17 UnityEvents se resuelven a métodos públicos del tipo correcto, con argumentos/overloads compatibles. No declarar los 187 como funcionales por coincidencia de nombre.
+
+
+## 26. Reconciliación exacta del inventario de objetos y componentes de escenas
+
+Se cruzaron los CSV `06-scene-hierarchy.csv` (YAML estático), `19-scene-object-script-map.csv` y el informe Unity Editor `05-scene-hierarchy.csv`:
+
+- Los dos métodos encuentran **1.633 GameObjects**: Boot 12 y level0 1.621. Unity Editor tiene 1.633 filas Transform/RectTransform. El recuento por ruta única daba 1.632 porque hay dos objetos distintos llamados `Canvas/MoreOption/HardPage/TitleText`; sus fileIDs estáticos son 122 y 272 y ambos tienen el mismo padre. No falta un GameObject: el nombre de ruta no es una identidad única.
+- Unity Editor genera 4.969 filas de componentes y el índice estático 4.966. La diferencia exacta son tres `UnityEngine.MeshFilter` adicionales en `AlmanacScence/CardPage/Almanac_Loader/Text1`, `Text2` y `Text3`. El parser YAML ve los GameObjects y sus componentes locales, pero no expande completamente los componentes heredados de esa instancia de prefab anidada; Unity Editor sí los resuelve. El cuarto MeshFilter de la escena, en `New/Zombie_boss.fla._Stage_`, aparece en ambos inventarios.
+- Los 32 root objects y sus nombres coinciden; no hay diferencia en la cantidad de raíces.
+
+Por tanto, la jerarquía de escena está inventariada en 2/2 escenas y 1.633/1.633 objetos. Para reconstruir componentes se debe usar el CSV de Unity Editor como autoridad de componentes importados y el YAML estático para fileID/GUID/relaciones serializadas; los dos informes se complementan y no deben forzarse a tener igual número de filas cuando hay prefab inheritance.
