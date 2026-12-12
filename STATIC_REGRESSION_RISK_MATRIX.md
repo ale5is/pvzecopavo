@@ -135,3 +135,17 @@ Corrección propuesta:
 - Sin build no se declara validación funcional ni cierre definitivo.
 
 No se modificó código de juego, escenas, prefabs, shaders, settings ni workflow en esta fase.
+
+## Revisión adicional de FlashTools y materiales generados
+
+Se verificaron los GUID de los shaders y los materiales de muestra:
+- SwfMaskedGrabShader_Darken_0 apunta al GUID de swfmaskedgrabshader.shader y conserva la keyword SWF_DARKEN_BLEND.
+- SwfSimpleGrabShader_Darken apunta al GUID de swfsimplegrabshader.shader y conserva la keyword SWF_DARKEN_BLEND.
+- SwfMaskedShader_Normal_0 y SwfSimpleShader_Normal apuntan a los shaders normales en lugar de los shaders grab.
+- Los nuevos shaders grab URP usan DeclareOpaqueTexture.hlsl y SampleSceneColor; no son un GrabPass transparente completo.
+
+Esto confirma que las variantes grab de muestra están enlazadas a los shaders URP nuevos, pero no demuestra que todas las 150+ variantes generadas ni todos los prefabs/materiales consumidores estén correctos. Falta recorrer todas las referencias GUID, keywords y usos.
+
+Limitación visual concreta: SampleSceneColor lee la opaque texture de URP. Esa textura no contiene los transparentes que se hayan dibujado antes del efecto, a diferencia de un GrabPass clásico que puede capturar el resultado previo de la cámara. Por ello, capas SWF con mezcla sobre otros sprites transparentes pueden diferir aunque el shader compile. También hay que comprobar orden de render, camera stacking, stencil y alpha premultiplicado.
+
+En LitBaseShader.shader, _MaskTex y _NormalMap se siguen muestreando, pero los valores resultantes no se usan en el fragment shader. La eliminación de las dos multiplicaciones por lerp(..., 0) no cambia el resultado matemático esperado y no constituye una reparación de esos mapas.
