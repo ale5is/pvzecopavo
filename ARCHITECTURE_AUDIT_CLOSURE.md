@@ -258,3 +258,18 @@ El GUID `e30b2d486f58dfc4f80a90d78687a533` no aparece en ningún `.meta` del rep
 No es un problema del GUID del componente `SwfClip`: falta el asset ScriptableObject de animación al que apunta. El atlas `Assets/Sprite/Zombie_boss.fla._Atlas_.asset` sí existe, pero no es sustituto del clip: el clip contiene secuencias, frames, meshes, materiales, sprite y frame rate. No se debe asignar el atlas ni otro clip al azar.
 
 **Remediación pendiente:** recuperar el `SwfClipAsset` original desde la fuente/exportación del proyecto o de un respaldo, conservar su GUID original `e30b2d486f58dfc4f80a90d78687a533`, verificar que contenga la secuencia `spawn` y volver a abrir `level0.unity` para comprobar el frame/render. Si el original no puede recuperarse, reconstruir el clip a partir de los datos fuente de Zombie_boss y validar visualmente la secuencia; no fabricar un asset vacío. El objeto está inactivo actualmente, pero eso no demuestra que sea prescindible ni que nunca se active durante gameplay.
+
+
+## 14. UnityEvent ConfirmPassword: flujo actual y UI legado aislado
+
+Se siguió la referencia completa del único UnityEvent no resuelto:
+
+- `Assets/Scenes/level0.unity`, GameObject `Canvas/HostPassword/HostPassword/Confirm`.
+- El Button conserva un `m_OnClick` persistente con `m_Target: fileID 5764`, `m_TargetAssemblyTypeName: UIManager, Assembly-CSharp` y `m_MethodName: ConfirmPassword`.
+- El componente destino `fileID 5764` es `UIManager` en `Canvas`. `Assets/Scripts/00_Core/UIManager.cs` no declara `ConfirmPassword` ni otro método con ese nombre.
+- El panel raíz `HostPassword` está inactivo en la escena. Su árbol contiene un InputField legado y el botón Confirm; el propio `UIManager` no tiene un campo serializado que apunte a ese panel.
+- El flujo de host actual sí está implementado en `Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs`: el componente está en el mismo Canvas, recibe `hostCanvas` (fileID `160702175`) y `hostPasswordInput` (fileID `1570423566`), y su método `CreateGame()` lee esa contraseña y llama a `OnlineNetworkServer.StartServer(..., password)`. El botón `HostButton` abre `MultiplayerUI.OpenHostCanvas()`; Relay usa `CreateRelayGame()` y su propio campo de contraseña.
+
+Esto demuestra que la ruta LAN vigente usa otro Canvas/campo y no depende del modal `HostPassword` roto. El modal es un candidato fuerte a UI legado huérfano, pero la auditoría no lo elimina: antes se debe comprobar en Play Mode que ningún flujo de inicio de partida o prefab dinámico lo activa indirectamente. No se debe crear un `ConfirmPassword()` vacío ni apuntarlo a `CreateGame()` sin comprobar el contrato de confirmación, porque eso podría iniciar el servidor dos veces o saltarse validaciones.
+
+**Decisión para la refactorización:** conservar documentado el flujo vigente `HostButton → MultiplayerUI.OpenHostCanvas → MultiplayerUI.CreateGame → OnlineNetworkServer.StartServer`; tratar el panel `HostPassword` y su UnityEvent como legado pendiente de prueba de eliminación. El UnityEvent queda sin resolver hasta que se determine si el panel debe desaparecer o recuperar una función de confirmación real.
