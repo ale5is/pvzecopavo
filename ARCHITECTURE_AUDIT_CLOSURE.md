@@ -510,3 +510,5 @@ public bool TryAddStat(StatsEnum stat, int amount = 1)
 ```
 
 Los callers gameplay pasan a `GameManager.Instance?.TryAddStat(StatsEnum.X)` y los que suman cantidades usan el segundo argumento. La vista Statistics conserva solo `LoadStats`, `CloseViwer` y renderizado; no debe ser el dueño del contador ni del estado persistente. Este fragmento es una propuesta de migración, no un cambio aplicado.
+
+**Precisión adicional:** el warmup no dispara solo `Awake/OnEnable`: `UIManager.InitializeBattleUIOnSceneStart()` mantiene `Canvas/Battle` activo durante dos yields, por lo que los `Start()` de sus hijos también alcanzan a ejecutarse antes de volver a desactivar la raíz. El refactor debe inventariar los efectos de `Start` de cada hijo y sustituirlos por `Initialize(context)`/`OnViewShown` con orden explícito; no llamar `Awake` manualmente ni acortar los dos frames sin pruebas.
