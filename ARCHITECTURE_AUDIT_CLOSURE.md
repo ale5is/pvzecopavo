@@ -170,7 +170,7 @@ El único UnityEvent sin método público coincidente sigue siendo `UIManager.Co
 
 ### Diferencias y límites que deben conservarse
 
-- El informe Unity cuenta 165 materiales mediante `AssetDatabase.FindAssets("t:Material")`; el inventario YAML estático previo registraba 155 archivos `.mat`. Esta diferencia de diez debe reconciliarse antes de afirmar cobertura idéntica de materiales; no se debe ajustar el número por conjetura.
+- Reconciliación completada: el inventario estático contiene 155 archivos `.mat`. Unity `AssetDatabase.FindAssets("t:Material")` devolvió 165 objetos porque incluye además 10 assets de fuente que Unity carga como `Material`/material de texto: `Assets/Font/LiberationSans.ttf`, `PerfectDOSVGA437.ttf`, `SmileySans-Oblique SDF.asset`, `SmileySans-Oblique.ttf`, `ZIZHIQUXIMAITI-2.ttf`, `ZiHunBianTaoTi.ttf`, `字魂扁桃体.ttf`, `Assets/TextMesh Pro/Fonts/LiberationSans.ttf` y los dos assets `LiberationSans SDF`/`Fallback` de TMP. El cruce exacto de rutas no muestra materiales `.mat` perdidos: 155/155 coinciden; los 10 adicionales son fuentes/materiales de texto y se conservan.
 - El Editor audit se ejecutó contra la rama `refactor/architecture-audit` tal como estaba al despacharse el run. Los tres commits posteriores al commit de la pasada estática más reciente solo modificaron `ARCHITECTURE_AUDIT_CLOSURE.md` y añadieron `NETWORK_DTO_SERIALIZATION_FINDING.md`; no cambiaron Assets ni el analizador. La auditoría estática del código actual continúa respaldada por [run 49035089716](https://github.com/ale5is/pvzecopavo/actions/runs/49035089716), success, con los informes 01–26.
 - El workflow ejecutó una auditoría de Editor de solo lectura; no ejecutó EditMode Test Runner, Play Mode, sesiones host/cliente, profiling ni validación visual/plataforma. No equivale a una compilación/build de juego ni a pruebas funcionales.
 
@@ -368,3 +368,8 @@ Para no mezclar categorías, mantener estos conteos separados:
 - 1 componente Light2D adicional en Zombie_digger visible en YAML, pendiente de confirmación Editor por el fallo de carga.
 
 No convertir el total estático de 1.962 en una lista de eliminación/reparación. La siguiente clasificación debe cruzar cada GUID externo con `Packages/manifest.json`, `Packages/packages-lock.json` y los GUID reales de los paquetes importados por Unity; solo los casos confirmados como faltantes tras importar paquetes pasan al lote de reparación.
+
+
+## 20. Reconciliación de materiales estáticos y objetos Material de Unity
+
+Se cruzaron por ruta `08-materials.csv` (análisis YAML) y `06-material-shaders.csv` (Unity Editor). Resultado: los 155 archivos `.mat` del inventario estático aparecen también en el informe de Unity; no hay `.mat` ausentes ni extras. Los diez registros adicionales del Editor son assets de fuentes (TTF/TMP SDF) que Unity expone como objetos Material/texto y no archivos `.mat` independientes. Por tanto, los conteos correctos son **155 archivos `.mat` + 10 assets de fuente/material de texto contabilizados por AssetDatabase = 165 objetos en el reporte Editor**. No se deben crear ni eliminar materiales para forzar que los números coincidan.
