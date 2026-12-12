@@ -244,7 +244,9 @@ La pérdida no es solo visual en todos los casos:
 - `Assets/Scripts/01_Gameplay/World/Portal.cs`: no consume directamente Light2D; los dos prefabs de portal conservan una luz serializada como presentación. No debe asignarse esa luz a un campo de gameplay inventado.
 - `Zombie_digger.prefab`: el Light2D del hijo `Light 2D` tiene valores visuales serializados; se debe preservar y volver a comprobar en Editor al desbloquear el recorrido del prefab.
 
-Los dos prefabs funcionales constituyen la plantilla de identidad del script, no la plantilla de valores: cada uno de los seis componentes conserva sus propios `m_LightType`, color, intensidad, forma, vértices, cookie, sorting layers y propiedades de sombra. La remediación debe modificar únicamente `m_Script` y reparar las referencias de campo que estén perdidas, sin copiar la configuración visual de otro prefab.
+**El GUID no necesita remapeo:** `073797afb82c5a1438f328866b10b3f0` ya es el GUID real de `Light2D.cs.meta` en URP 14.0.12 y coincide con los dos prefabs funcionales. En Star y Jackson, los campos serializados siguen apuntando a los component fileIDs originales (Star `114044625135789424`; Jackson `114009931292380359` y `114799762105739359`); no están en cero. Cuando Unity resuelva el script del paquete, esas referencias deben volver a enlazarse sin reasignarlas. Por tanto, primero se debe verificar la restauración/importación de `com.unity.render-pipelines.universal@14.0.12`, el PackageCache y los errores de compilación del Editor. No cambiar el GUID ni crear un script sustituto. Si el paquete está correctamente cargado y el componente sigue Missing, investigar la versión efectiva del paquete y la importación antes de tocar YAML.
+
+Los seis componentes conservan sus propios `m_LightType`, color, intensidad, forma, vértices, cookie, sorting layers y propiedades de sombra. No copiar la configuración visual de otro prefab. Los portales y Zombie_digger también conservan componentes Light2D serializados, aunque no tienen los campos de gameplay de Star/Jackson.
 
 
 ## 13. Referencia de animación SWF perdida en level0
