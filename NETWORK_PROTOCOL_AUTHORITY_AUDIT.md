@@ -245,3 +245,8 @@ Migration requirement: preserve the active `Canvas/ReConnect` lifecycle and the 
 ## Chat command authority boundary
 
 The command parser in `ChatInput` is not the authority boundary by itself. Gameplay commands `sun/time/cd/weather/fill/win/kill/gamerule/money/unlock/create` reject clients and require the save's `CmdEnable` flag (with per-command game/custom-mode checks); `card` is offline-only; `kick` is host-only but currently does not require `CmdEnable`; `msg` is valid from both host and client; `open` is offline-only and permanently enables command mode after two confirmations; `test` checks only `PlayerManager.IsDebug`. Preserve these distinctions or intentionally version the policy. Every state-changing command must be revalidated in the server handler; client-side checks are UX only.
+
+
+## UDP discovery thread lifecycle
+
+`OnlineNetworkServer.StartDiscovery` creates a background `Thread` running `DiscoveryLoop`; it binds `UdpClient(47777)`, sets `ReceiveTimeout=500`, and answers `PVZ_DISCOVERY_REQUEST` with name/version/port/passwordRequired JSON. `discoveryRunning` is `volatile`; `StopDiscovery` sets it false, closes `discoverySocket`, then calls `Join(150)` and nulls the thread reference. The 150 ms join is shorter than the 500 ms receive timeout; socket close should unblock Receive, but this must be tested under rapid StartHost/CloseServer/Relay transitions and app quit to rule out an old thread still holding port 47777 when a new one starts. `discoverySocket` is shared without a lock/volatile field; keep all Unity object access off the worker thread (currently it performs socket/JSON work and only logs on outer failure). Prefer an explicit cancellation/closed-socket signal and wait for confirmed thread termination before rebinding.
