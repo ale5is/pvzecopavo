@@ -235,3 +235,8 @@ Migration requirement: preserve the active `Canvas/ReConnect` lifecycle and the 
 ## Creative/editor CommandBag contract
 
 `OnlineNetworkServer.SendCommandBag` emits only these seven fields: `Pinv`, `Zinv`, `DLiCy`, `SnInf`, `CdCle`, `ZomStop`, `VaseXray`. The client handler applies them to plant invincibility, zombie invincibility/movement, day-light cycle, infinite sun, no cooldown and vase reveal. `CreatePanel` calls `SendCommandBag` from the matching buttons except `PlantDontSleepBtnEvent` and `StopSpawnBtnEvent`; those flags are intentionally absent from the DTO today. Keep `StopSpawn` server-authoritative (host stops emitting spawns). For `PlantDontSleep`, validate client sleep/animation/attack parity because the flag is not explicitly replicated; do not silently add a new field without protocol version/compatibility review.
+
+
+## TimeCmd sentinel contract
+
+`SkyManager.DirectSetTime(time)` on the host sends `TimeCmd.time = 10000 + normalizedTime`; the client handler for message type `4/5` treats values `>=10000` as a direct set and calls `DirectSetTime(time - 10000, synClient:true)`. Values below 10000 update `SkyManager.Time` as a normal tick. `CreatePanel.TimeSetDay/Noon/Night/Midnight` relies on this path. Preserve the sentinel during protocol-compatible migration, or replace it only with an explicit versioned `TimeCmd` field such as `mode=Tick|DirectSet` plus normalized `time`; test 0, 360, 720, 1080, 1439, and wraparound values.
