@@ -7,7 +7,7 @@
 - Esta entrega documenta hechos y estrategia; no declara código muerto ni borra scripts.
 
 ## Inventario confirmado
-- 471 archivos C# (470 runtime y 1 bajo Editor, según el árbol actual).
+- Rama de código base auditada: 471 archivos C# (470 runtime y 1 bajo Editor). La rama del PR añade además `Assets/Editor/ProjectAuditRunner.cs`, por lo que su head contiene un script de auditoría adicional; no se cuenta como gameplay.
 - 416 clips .anim; 155 controladores Animator; 250 prefabs.
 - 58 shaders y 155 materiales `.mat` en el proyecto completo (el subconjunto `Assets/Material` no representa todos los materiales: también hay materiales generados bajo `Assets/Resources/materials/generated` y otros directorios).
 - 2 escenas en Build Settings: Assets/Scenes/Boot.unity y Assets/Scenes/level0.unity.
