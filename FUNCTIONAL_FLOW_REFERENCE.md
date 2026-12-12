@@ -208,3 +208,22 @@ El inventario YAML completo encuentra **seis** componentes con GUID c88ab... (no
 Unity Editor registró que EFObj, Heronsbill y Zombie_digger no se pueden cargar porque detecta dos GameObjects raíz. El índice YAML actual/histórico identifica un único Transform raíz visible en cada archivo; por tanto existe una discrepancia entre el recorrido YAML y PrefabUtility que aún no está explicada. No combinar ni reparentar objetos a ciegas: capturar la jerarquía desde Unity Prefab Mode y determinar cuál es el segundo root que Unity está contando.
 
 El alcance confirmado de Missing Script en los 247 prefabs que sí abrió Unity es 200 (195 DebugUI + 5 Light2D); el inventario estático añade el sexto Light2D potencial en Zombie_digger, dentro de un prefab no inspeccionado. No sumar ese sexto como Missing Script confirmado hasta que Unity pueda cargar el prefab.
+
+**Reemplazo puntual preparado (no aplicado en esta auditoría):**
+
+En `Assets/Scripts/01_Gameplay/World/GoOtherMap.cs`, dentro de `GoOtherYard2()`, sustituir:
+
+```csharp
+StatsManager.Instance.AddStatsNum(StatsEnum.ChangeMapNum);
+```
+
+por:
+
+```csharp
+if (GameManager.Instance != null && GameManager.Instance.StatsManager != null)
+{
+    GameManager.Instance.StatsManager.AddStatsNum(StatsEnum.ChangeMapNum);
+}
+```
+
+La escena ya asigna `GameManager.StatsManager` al componente de `Canvas/MoreOption/StatisticsPage` (fileID 5721). La referencia serializada existe aunque el objeto esté inactivo; así se evita depender de que el usuario haya abierto la página para inicializar `StatsManager.Instance`. Para el fundido, sustituir el acceso directo `FadeEffPanel.Instance.FadeIn()` por una comprobación explícita de instancia mientras `FadeEffPanel` siga siendo opcional/inactivo. Aplicar estos cambios en el lote de migración y cubrir mapa 2/3 con pruebas.
