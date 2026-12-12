@@ -722,7 +722,11 @@ write_csv("21-script-scene-prefab-crossref.csv", [
 # scene and prefab attachment counts, so migration planning does not need to
 # manually reconcile separate CSV files.
 _migration_catalog_rows = []
-for _responsibility, _crossref in zip(_responsibility_rows, _crossref_rows):
+_crossref_by_script = {_row[0]: _row for _row in _crossref_rows}
+for _responsibility in _responsibility_rows:
+    _crossref = _crossref_by_script.get(_responsibility[0], [
+        _responsibility[0], 0, 0, "", 0, 0, ""
+    ])
     _migration_catalog_rows.append([
         _responsibility[0], _responsibility[1], _responsibility[2],
         _responsibility[3], _responsibility[4], _responsibility[5],
