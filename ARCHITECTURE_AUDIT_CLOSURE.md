@@ -273,3 +273,19 @@ Se siguió la referencia completa del único UnityEvent no resuelto:
 Esto demuestra que la ruta LAN vigente usa otro Canvas/campo y no depende del modal `HostPassword` roto. El modal es un candidato fuerte a UI legado huérfano, pero la auditoría no lo elimina: antes se debe comprobar en Play Mode que ningún flujo de inicio de partida o prefab dinámico lo activa indirectamente. No se debe crear un `ConfirmPassword()` vacío ni apuntarlo a `CreateGame()` sin comprobar el contrato de confirmación, porque eso podría iniciar el servidor dos veces o saltarse validaciones.
 
 **Decisión para la refactorización:** conservar documentado el flujo vigente `HostButton → MultiplayerUI.OpenHostCanvas → MultiplayerUI.CreateGame → OnlineNetworkServer.StartServer`; tratar el panel `HostPassword` y su UnityEvent como legado pendiente de prueba de eliminación. El UnityEvent queda sin resolver hasta que se determine si el panel debe desaparecer o recuperar una función de confirmación real.
+
+
+## 15. Auditoría GLES2 incorporada al cierre
+
+Se añadió `GLES2_RENDERING_COMPATIBILITY_AUDIT.md` con la configuración Android/URP, la incompatibilidad del renderer 2D, el mapa de shaders/materiales usados, los blockers y el plan de remediación.
+
+También se amplió `Tools/audit_static.py` para generar `10-gles2-shader-compatibility.csv` y se agregó ese archivo a la validación del workflow `pvz-static-audit.yml`.
+
+- Run de validación más reciente: [49036779776](https://github.com/ale5is/pvzecopavo/actions/runs/49036779776), conclusión `success`.
+- Artefacto: [16643590386](https://github.com/ale5is/pvzecopavo/actions/runs/49036779776/artifacts/16643590386).
+- Resultado: 58 shaders; 9 con bloqueos estáticos, 47 que requieren revisión/compilación y 2 sin bloqueo estático detectado.
+- Dos bloqueos usados confirmados: `LitPlantShader2` (SplitPea/GloomShroom) y `Shader Graphs_CausticEffect` (BackYard/CustomYard).
+- La configuración Android actual usa Auto Graphics API con Vulkan y OpenGLES3; no incluye OpenGLES2. Unity 2022.3 sí marca GLES2 como compatible en Android, pero los proyectos nuevos no lo incluyen por defecto; se debe agregar manualmente desactivando Auto Graphics API.
+- Los seis perfiles URP usan `UniversalRendererData`; no existe `Renderer2DData` en Assets, pese a los componentes `Light2D` y shaders `Universal2D`.
+
+**Límite:** el workflow es un análisis estático, no compiló los shaders con GLES20 ni produjo APK. La migración GLES2 no está cerrada: faltan el renderer 2D correcto, fallbacks de los shaders usados, compilación de variantes y prueba en hardware GLES2 real. No se tocaron shaders/materiales/escenas/prefabs de gameplay ni se hizo merge.
