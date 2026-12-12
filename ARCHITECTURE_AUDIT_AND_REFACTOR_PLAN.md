@@ -184,4 +184,4 @@ Se indexaron 427 AnimationEvents; todos los nombres encuentran al menos un candi
 
 Los seis estados New State sin Motion en seis controllers son estados por defecto; se dejan como puntos de comprobación, no como errores confirmados. Los 1.709 GUIDs de scripts que no se resuelven dentro de Assets se agrupan en 41 GUID y parecen incluir scripts de paquetes Unity/UI/TMP/URP; no se etiquetan como Missing Script sin resolución del PackageCache.
 
-El detalle de referencias, scripts, eventos, componentes, jerarquía, shaders y materiales está en el artefacto del run. Esto cierra la fase estática de inventario; no cierra validación funcional.
+El artefacto final del run 49027949881 contiene el detalle de referencias, scripts, eventos, componentes, jerarquía, shaders y materiales. Se registraron 3.054 callsites estáticos y 524 búsquedas de componentes en 173 scripts. El inventario estático queda cubierto; no cierra validación funcional.
