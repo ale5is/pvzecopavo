@@ -366,48 +366,20 @@ La revisión de overrides muestra que estos eventos no son simples señales visu
 Esto confirma que el orden y el momento de los AnimationEvents son parte de la lógica de combate, no solo sincronización cosmética. Al extraer lógica de plantas, conservar los métodos virtuales como adaptadores y probar el frame/evento de disparo, mordida, muerte y salto. No normalizar ni renombrar estos métodos como parte de una limpieza automática.
 
 
-## Hallazgo nuevo: resolución de ZombieBase en ZombieAnimEvent
+## R-14 — ZombieAnimEvent depende del reparentado previo a Start (riesgo condicional, no fallo confirmado)
 
-### Evidencia estática cotejada
-- En `Assets/GameObject/Zombie.prefab`, el GameObject raíz `Zombie` contiene el componente `ZombieBase` (script GUID `6b959312bbea3a4f8751324d0f95f59e`).
-- El GameObject hijo `Animation` contiene el Animator con `Zombie.controller` (GUID `facb7e7d396b27247a5fe5a1c74f7782`) y el componente `ZombieAnimEvent` (GUID `513c138566fad4903a1a957d2b2a7791`). El campo serializado `zombie` apunta correctamente al componente ZombieBase del objeto raíz (fileID `114672306508523268`).
-- Sin embargo, `ZombieAnimEvent.Start` (ZombieAnimEvent.cs, línea 7) vuelve a asignar el campo mediante `transform.parent.parent.GetComponent<ZombieBase>()`.
-- En el prefab revisado, `Animation` es hijo directo del objeto raíz `Zombie`. ZombieManager luego parenta la raíz bajo su propio transform (por ejemplo, ZombieManager.cs, líneas 649 y 676). Por esa jerarquía, `transform.parent.parent` resuelve al objeto del manager, no al objeto raíz que contiene ZombieBase. El valor serializado válido se sobrescribe con null si esa jerarquía se mantiene.
-- Los métodos `AnCanMove` y `AnDontMove` comprueban el null; `Attack`, `FlatAttack`, `Dead`, `DirectDead`, `DropHead`, `AnimFailSound` y `SpecialEvent...` acceden al campo sin una comprobación equivalente.
+### Evidencia cotejada y corrección de la hipótesis inicial
+- En Zombie.prefab, el Animator y ZombieAnimEvent están en el hijo Animation; el campo serializado zombie apunta al ZombieBase del GameObject raíz.
+- ZombieAnimEvent.Start vuelve a asignar el campo con transform.parent.parent.GetComponent<ZombieBase>().
+- ZombieBase.Init crea un GameObject Base, lo parenta bajo la raíz del zombi y mueve los hijos originales —incluido Animation— dentro de BaseTransform. Después de ese reparentado, transform.parent.parent sí vuelve a la raíz que contiene ZombieBase.
+- Las rutas ordinarias de ZombieManager que llaman Init inmediatamente después de obtener el prefab cumplen ese orden antes del primer Start de Unity.
+- PeaShooterZombie.prefab deja el campo serializado de ZombieAnimEvent en fileID 0; esto no basta para afirmar que falla, porque ZombieBase.Init establece la jerarquía esperada antes de Start.
+- PlantZombieInit asigna explícitamente PlantZombieAnimEvent.zombie = this en InitZombieHpState; por eso el fileID 0 del prefab para ese adaptador es intencionalmente completado en runtime.
 
-### Impacto y cautela
-Este es un riesgo concreto de callbacks de animación de zombis: si la instancia conserva la jerarquía mostrada y el componente se ejecuta, varios AnimationEvents pueden lanzar NullReferenceException y no ejecutar el ataque, muerte, caída de cabeza, sonido o evento especial correspondiente. La inspección estática no demuestra en qué flujos concretos se manifiesta ni si algún código reparenta la jerarquía antes de Start; eso requiere verificar todos los puntos de creación y Play Mode.
+### Riesgo que sí queda por verificar
+ZombieManager.CreateOneZombie(GameObject prefab) obtiene, registra y parenta el componente, pero devuelve el GameObject sin llamar a Init en esa sobrecarga. Si algún consumidor deja activo el objeto y no llama Init antes de que Unity ejecute Start, ZombieAnimEvent podría resolver una referencia incorrecta o null. Falta rastrear todos los consumidores de esa sobrecarga y confirmar el orden de inicialización.
 
-### Corrección propuesta (no aplicada)
-- No cambiar a ciegas `parent.GetComponent` ni añadir solo null guards: primero verificar todas las variantes de prefab y el orden de Instantiate/SetParent/Awake/OnEnable/Start.
-- Preferir conservar la referencia serializada ya presente o resolver explícitamente desde el objeto raíz esperado con validación de prefab; registrar un error de configuración si falta.
-- Auditar los demás prefabs que contienen ZombieAnimEvent y el adaptador `PlantZombieAnimEvent`; mantener nombres y firmas de AnimationEvents.
-- Crear una prueba de regresión que instancie el Zombie prefab por cada ruta de ZombieManager, compruebe la referencia al inicio y dispare Attack/Dead/SpecialEvent sin excepciones.
+### Decisión
+La afirmación anterior de que ZombieAnimEvent necesariamente resuelve al manager en el prefab Zombie era incompleta: omitía el reparentado realizado por ZombieBase.Init. No se debe corregir el adaptador ni agregar guards como arreglo general. Mantenerlo sin cambios hasta revisar los consumidores de CreateOneZombie(prefab), el pooling y el orden real de inicialización. La cobertura de esta cadena queda como riesgo condicional pendiente, no como bug reproducido.
 
-Este hallazgo se limita al prefab Zombie revisado y a las rutas de parentado citadas. No se ha ejecutado Unity, no se ha modificado gameplay y no se declara todavía un fallo reproducido en runtime.
-
-
-## R-13 — El servidor convierte posiciones fuera del mapa en la cuadrícula más cercana
-
-**Prioridad: alta — validación de entrada multijugador insuficiente, confirmada estáticamente.**
-
-### Evidencia
-- OnlineNetworkServer.PlacePlant y PlaceZombie rechazan NaN e infinito con IsFinitePosition, pero después convierten la posición recibida mediante MapManager.GetGridByWorldPos(spawn.GridPos).
-- MapManager.GetGridByWorldPos(Vector2) no comprueba que la posición esté dentro de un mapa. Llama a GetNearestMap(worldPos) y luego a GetGridByWorldPos(nearestMap, worldPos).
-- GetGridByWorldPos(MapBase, Vector2) recorre todas las grids de ese mapa y devuelve la de menor distancia, sin límite máximo de distancia.
-- Existe MapManager.GetCurrMap y también IsPositionInsideMap, pero la ruta de colocación del servidor no las usa para validar la posición recibida.
-- Después de convertir la posición a una Grid real, SeedBank.CheckPlant / CheckZombie validan terreno, ocupación, equipo y reglas de carta; no validan que la posición original enviada estuviera dentro del mapa ni cerca de la Grid elegida.
-
-### Impacto
-Un cliente remoto puede enviar una coordenada finita muy alejada del tablero y el servidor puede convertirla igualmente en la Grid más cercana del mapa más cercano. Si esa Grid cumple las reglas de colocación, la petición podría terminar colocando la entidad en el borde del tablero en lugar de ser rechazada. La lectura estática confirma la ausencia de un límite espacial en esta cadena; no se ejecutó una prueba de explotación y no se afirma que cualquier payload consiga una colocación válida.
-
-La misma API GetGridByWorldPos(Vector2) puede afectar otras rutas que esperen que una posición exterior produzca null; hay que inventariar sus consumidores antes de cambiar su semántica global.
-
-### Corrección propuesta
-1. En el servidor, validar la coordenada original antes de buscar Grid: resolver un MapBase con GetCurrMap o IsPositionInsideMap y rechazar si no existe.
-2. Resolver la Grid dentro de ese MapBase, no mediante GetNearestMap global.
-3. Añadir un límite de distancia explícito entre la posición recibida y el centro de la Grid seleccionada, derivado del tamaño real de las celdas y no de un número arbitrario.
-4. Aplicar la misma validación a plantas y zombis, y revisar las rutas de shovel, previews, portales y otros mensajes que transporten posiciones.
-5. Probar límites, esquinas, mapas contiguos/superpuestos, PvP con inversión de coordenadas, mapas custom, agua/hielo y cliente host/remoto.
-
-No cambiar todavía GetGridByWorldPos(Vector2) de forma global: podría haber consumidores locales que dependan intencionalmente del mapa más cercano. La primera corrección debe proteger el límite de confianza del servidor sin cambiar el comportamiento legítimo de UI y gameplay.
+No se ejecutó Unity ni se modificó gameplay.
