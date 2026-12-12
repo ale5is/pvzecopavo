@@ -277,7 +277,25 @@ Inspección estática de `Assets/Scenes/level0.unity` en la rama base `repair/su
 
 ### Acción segura
 
-- Registrar `UIManager.ConfirmPassword` como callback sospechoso para verificar en Unity; no borrar el botón ni reasignar su evento por conjetura.
+- Registrar `UIManager.ConfirmPassword` como referencia persistente sin método resoluble en la clase destino según la revisión estática: el fileID 5764 apunta al componente cuyo GUID coincide con `UIManager.cs.meta`, pero `UIManager.cs` no declara `ConfirmPassword` y su clase base es `MonoBehaviour`. No borrar el botón ni reasignar el evento por conjetura; confirmar en Unity Editor si el evento aparece como Missing y comprobar si hay código parcial/herencia adicional antes de corregirlo.
 - Antes de factorizar UI, generar inventario completo de UnityEvents por escena/prefab con target fileID, GUID, tipo, método, modo y estado; validar cada llamada contra la clase real y sus clases base.
 - Completar el barrido de los 416 clips para `m_Events`, enlazar cada clip a sus Animator Controllers y comprobar métodos callback, incluyendo métodos privados y eventos con parámetros.
 - No se modificaron scripts, escenas, prefabs, clips, controllers ni GUIDs. Esta evidencia es estática y no sustituye validación en Unity Editor/Play Mode.
+
+
+## Precisión añadida tras cotejar el YAML y el código destino
+
+### UnityEvent ConfirmPassword
+- El evento persistente está en `level0.unity` y apunta a `fileID: 5764`.
+- El componente `5764` usa el GUID `8fee9c72e836bc0b2aee6c80f9b602fb`, que coincide exactamente con `Assets/Scripts/00_Core/UIManager.cs.meta`.
+- El script `UIManager.cs` declara `public class UIManager : MonoBehaviour`; no declara `ConfirmPassword`. Tampoco se encontró un miembro con ese nombre en el fragmento de clase revisado.
+- Por tanto, no es un falso positivo por GUID o por componente equivocado: es una referencia persistente aparentemente no resoluble. Falta la comprobación en Unity Editor para registrar el estado que muestra el Inspector y determinar la intención funcional del botón. No reasignar a otro método por similitud de nombre.
+
+### Orden real de PlantConfirm y prevalidación de mapa
+- En `SeedBank.PlantConfirm`, la publicación de `SpawnPlant` ocurre antes de `plant.InitForPlace`; esta última llama a `PlantBase.PlaceOn`.
+- `PlantBase.PlaceOn` asigna primero `currGrid`, intenta resolver `CurrMap` con `MapManager.GetCurrMap(grid.Position)` y, si no encuentra mapa, solo registra un error; continúa con posición, sorting y otros cambios visuales.
+- `MapManager.GetCurrMap` devuelve null cuando `mapList` es null o ninguna región de mapa contiene estrictamente la posición (los límites son comparaciones `>` y `<`, no inclusivas).
+- Consecuencia: si una Grid inválida llega a `PlantConfirm`, el host puede publicar la planta antes de descubrir que no hay MapBase. La prevalidación debe ejecutarse antes de reemplazar la instancia por Imitater, asignar identidad online, publicar spawn, registrar planta o consumir recursos. Debe comprobarse también que las coordenadas de las grids legítimas nunca caigan exactamente en el borde estricto de un mapa.
+- No basta con agregar un `return` dentro de `PlaceOn`: el método es void y para entonces `InitForPlace` ya habrá ejecutado `InitForAll` y modificado estado. La validación debe estar en el límite transaccional de confirmación, o cambiarse la API de inicialización con una estrategia explícita de rollback; no improvisar un cambio local.
+
+Esta precisión es documental. No se modificó código, escena ni prefab y no se ejecutó Unity ni compilación.
