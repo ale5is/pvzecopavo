@@ -110,7 +110,18 @@ for p in controller_files:
         if name: controller_rows.append([rel(p), "named-node-or-parameter", name, text.count("\n", 0, m.start()) + 1])
     for m in re.finditer(r"(?m)^\s*m_Motion:\s*\{fileID:\s*(-?\d+)(?:,\s*guid:\s*([0-9a-fA-F]{32}))?", text):
         guid = (m.group(2) or "").lower()
-        controller_rows.append([rel(p), "motion-reference", m.group(1), guid_to_path.get(guid, "local-or-unresolved")])
+        status = "empty-motion-fileID-0" if m.group(1) == "0" else guid_to_path.get(guid, "local-or-unresolved")
+        controller_rows.append([rel(p), "motion-reference", m.group(1), status])
+    default_ids = set(re.findall(r"m_DefaultState:\s*\{fileID:\s*(-?\d+)\}", text))
+    state_blocks = list(re.finditer(r"(?m)^--- !u!1102 &(-?\d+)\s*$", text))
+    for i, state_match in enumerate(state_blocks):
+        end = state_blocks[i + 1].start() if i + 1 < len(state_blocks) else len(text)
+        state_text = text[state_match.end():end]
+        motion = re.search(r"m_Motion:\s*\{fileID:\s*(-?\d+)", state_text)
+        if motion and motion.group(1) == "0":
+            state_name = (re.search(r"m_Name:\s*(.*)", state_text) or [None, ""])[1].strip()
+            controller_rows.append([rel(p), "empty-motion-state", state_name,
+                "fileID=%s; default-state=%s" % (state_match.group(1), state_match.group(1) in default_ids)])
     controller_rows.append([rel(p), "summary",
         "state-machine-refs=%s; transition-lists=%s; conditions=%s; blend-tree-parameters=%s" %
         (text.count("m_StateMachine:"), text.count("m_Transitions:"), text.count("m_Conditions:"), text.count("m_BlendParameter:")), ""])
@@ -277,6 +288,7 @@ summary += [
     "## Interpretation limits",
     "- Regex counts are static candidates, not a C# compiler or semantic call graph.",
     "- AnimationEvent same-name matches do not prove receiver type, overload, inheritance, or runtime reachability.",
+    "- Empty Animator state motions may be intentional placeholders/default idle states; inspect transitions and runtime use before changing them.",
     "- UnityEvent target/method pairs are heuristic; inspect target component, argument mode and overload.",
     "- Unresolved GUIDs can refer to packages or Unity built-ins; do not delete/replace based on this list alone.",
     "- Prefab/scene YAML parsing does not resolve nested prefab inheritance or runtime-instantiated objects.",
