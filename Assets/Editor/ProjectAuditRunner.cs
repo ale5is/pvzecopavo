@@ -107,9 +107,9 @@ public static class ProjectAuditRunner
         AuditScripts(scripts);
         AuditClips(clips);
         AuditControllers(controllers);
-        BeginSwfManagerPrefabAuditGuard();
         try
         {
+            BeginSwfManagerPrefabAuditGuard();
             AuditPrefabs(prefabs);
         }
         finally
