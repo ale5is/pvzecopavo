@@ -113,3 +113,16 @@ La ejecución [49035010322](https://github.com/ale5is/pvzecopavo/actions/runs/49
 - 25 clases sin un `[Serializable]` adyacente detectadas como candidatas de revisión. No son defectos confirmados: deben cotejarse con su uso real y pruebas JsonUtility. La ejecución de seguimiento imprime los nombres exactos para poder clasificarlas.
 
 La pasada principal confirmó 472 scripts, 416 clips, 155 controllers, 250 prefabs, 155 materiales, 58 shaders, 2 escenas, 4.060 GameObjects en prefabs, 1.633 GameObjects en escenas, 17.304 referencias GUID, 0 GUID duplicados y 187 UnityEvent persistentes. Queda pendiente resolver semánticamente las referencias ambiguas y validar en Editor.
+
+
+## 9. Hallazgo crítico añadido: DTO sin Serializable
+
+El run [49035089716](https://github.com/ale5is/pvzecopavo/actions/runs/49035089716) terminó en success y listó las 25 clases sin `[Serializable]`. El hallazgo está detallado en [NETWORK_DTO_SERIALIZATION_FINDING.md](NETWORK_DTO_SERIALIZATION_FINDING.md).
+
+- 23 DTO se usan en `JsonUtility.FromJson<T>` en OnlineNetworkClient/Server.
+- `SlotMchBag` se serializa en cliente con `JsonUtility.ToJson`, aunque el servidor rechaza ese código por autoridad.
+- `WaitReconnectBag` no aparece en esos dos routers; queda como posible legacy/consumidor externo.
+- La corrección exacta propuesta es añadir `[System.Serializable]` a cada clase sin cambiar ningún campo o código de mensaje.
+- No se aplicó el cambio: primero debe correr una prueba Unity 2022.3.62f3 de round-trip para los 25 DTO y un test host/cliente. La documentación oficial exige el atributo para clases simples serializadas por JsonUtility.
+
+Este hallazgo se clasifica como riesgo alto de protocolo y se debe resolver antes de factorizar o tocar DTOs.
