@@ -422,3 +422,14 @@ Este catálogo es la entrada por script para la migración: indica área, tamañ
 A la última verificación, PR [#4](https://github.com/ale5is/pvzecopavo/pull/4) sigue `open` y `Draft`, sin merge. Su base configurada es `repair/sun-coin-shader-animation-audit` y su head es `refactor/architecture-audit`; **no está dirigido directamente a `main`**. No cambiar la base ni fusionar como parte de esta auditoría.
 
 Los cambios de esta continuación afectan documentación de auditoría, el generador `Tools/audit_static.py`, su validación CI y los mapas auxiliares de GUID. No se han modificado scripts de gameplay, escenas, prefabs, shaders, materiales, DTOs de red ni formatos de guardado. La rama `main` no fue modificada por estas operaciones. La compilación/build del juego no se ejecutó.
+
+
+## 25. Reconciliación de 187 UnityEvents estáticos frente a 170 inspeccionados por Unity
+
+La diferencia de 17 eventos ya está explicada al cruzar `15-unityevent-target-resolution.csv` con `07-missing-references.csv` del Editor:
+
+- El análisis estático encuentra 187 candidatos: 167 en `level0.unity` y 20 en prefabs.
+- Unity Editor inspecciona 170: 167 en `level0.unity` y 3 en prefabs (`CustomMapOption` y dos botones de `DebugUIEnumField`).
+- Los otros 17 candidatos de prefab están en `DebugUIIntField` (4), `DebugUIUIntField` (4), `DebugUIFloatField` (4) y `DebugUIPanel` (5). Sus targets son componentes DebugUI con script GUID no resuelto; el runner no puede crear un `SerializedObject` válido para esos componentes Missing Script y por eso no los cuenta como UnityEvent inspeccionado.
+
+No es una pérdida de 17 eventos durante la importación ni una diferencia arbitraria del contador: es una limitación de inspección por target Missing Script. Al aplicar los 195 GUID DebugUI, el siguiente run de Unity debe volver a recorrer esos prefabs y confirmar que los 17 UnityEvents se resuelven a métodos públicos del tipo correcto, con argumentos/overloads compatibles. No declarar los 187 como funcionales por coincidencia de nombre.
