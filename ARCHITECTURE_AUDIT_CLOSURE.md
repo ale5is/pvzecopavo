@@ -231,3 +231,17 @@ En los tres archivos, las demás relaciones `m_Father` apuntan a Transform exist
 Por tanto, el mensaje no se debe traducir todavía a “hay que reparentar un segundo objeto”: el YAML versionado muestra una sola raíz. Antes de editar los prefabs hay que reproducir el import en Editor, registrar `GetRootGameObjects()` en una escena temporal y comparar el resultado con el YAML y los GUID/fileIDs. También hay que comprobar si `LoadPrefabContents` deja una escena temporal parcialmente abierta cuando lanza la excepción; el runner actual solo llama a `UnloadPrefabContents` si recibió un `root` no nulo. Se debe añadir una ruta de auditoría alternativa que permita contar componentes sin modificar ni guardar los prefabs.
 
 **Resultado de este tramo:** ya se conoce el remapeo exacto de los seis Light2D y la distribución de los 195 Missing Scripts DebugUI. La restauración queda deliberadamente sin aplicar hasta completar la tabla de clases por fileID y resolver la discrepancia del importador.
+
+
+## 12. Efecto funcional de las referencias Light2D perdidas
+
+Se contrastaron los prefabs rotos con dos prefabs funcionales del mismo repositorio (`BigGreenStar.prefab` y `CirclePortal.prefab`). Ambos usan exactamente `m_Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}`; el GUID coincide además con el `.meta` oficial de URP 14.0.12.
+
+La pérdida no es solo visual en todos los casos:
+
+- `Assets/Scripts/01_Gameplay/CombatEffects/Star.cs`: declara `public Light2D light2` y `Init(...)` ejecuta `light2.enabled = !isCheck` sin null-check. La referencia perdida en `Star.prefab` puede producir `NullReferenceException` al inicializar el proyectil estrella. Debe restaurarse la referencia al componente del GameObject hijo `Light 2D`, no crear otra luz arbitraria.
+- `Assets/Scripts/01_Gameplay/Zombies/JacksonZombie.cs`: declara `SpotLight` y `CircleLight`; la coroutine `StartSpotlight()` cambia sus colores por etapas. Si se dispara esa rutina con cualquiera de las referencias nulas, falla la presentación de baile/spotlight y la coroutine se interrumpe con excepción. Restaurar cada campo al Light2D correcto según el objeto/forma y conservar los colores/valores existentes.
+- `Assets/Scripts/01_Gameplay/World/Portal.cs`: no consume directamente Light2D; los dos prefabs de portal conservan una luz serializada como presentación. No debe asignarse esa luz a un campo de gameplay inventado.
+- `Zombie_digger.prefab`: el Light2D del hijo `Light 2D` tiene valores visuales serializados; se debe preservar y volver a comprobar en Editor al desbloquear el recorrido del prefab.
+
+Los dos prefabs funcionales constituyen la plantilla de identidad del script, no la plantilla de valores: cada uno de los seis componentes conserva sus propios `m_LightType`, color, intensidad, forma, vértices, cookie, sorting layers y propiedades de sombra. La remediación debe modificar únicamente `m_Script` y reparar las referencias de campo que estén perdidas, sin copiar la configuración visual de otro prefab.
