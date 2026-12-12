@@ -159,3 +159,7 @@ La instancia activa que sostiene el singleton es `Canvas/ReConnect` (activeInHie
 ### Gate de migración: bootstrap de UI y singletons
 
 Preservar temporalmente `UIManager.InitializeBattleUIOnSceneStart()` porque activa `Canvas/Battle` dos frames para disparar Awake/OnEnable de sus singletons. Reemplazarlo solo después de introducir un bootstrap explícito y probar cada consumidor. Revisar dos excepciones fuera de ese warmup: `StatsManager` en `Canvas/MoreOption/StatisticsPage` (GoOtherYard2 usa su singleton sin null guard) y `FadeEffPanel` en `Canvas/FadeEffPanel` (inactivo; GoOtherMap solo lo usa si map fade está habilitado). No moverlos junto con sus páginas/vistas; inicializar servicios por separado o normalizar los callers.
+
+### Gate de migración: StatsService separado de StatisticsPage
+
+No alojar el único owner de estadísticas dentro de `Canvas/MoreOption/StatisticsPage`. La vista inicia inactiva y su `Awake` es el único setter de `StatsManager.Instance`, mientras seis callers de gameplay lo usan sin guardas. Extraer `StatsService` al bootstrap persistente, conservar los datos/orden de guardado actuales y dejar `StatisticsPageView` como consumidor visual. En el mismo lote, reemplazar los seis callers por `GameManager.TryAddStat`/referencia de servicio segura; no duplicar el conteo en host y cliente. Probar los cinco escenarios detallados en el informe de cierre antes de aceptar.
