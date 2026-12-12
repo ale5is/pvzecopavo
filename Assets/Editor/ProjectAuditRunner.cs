@@ -29,6 +29,7 @@ public static class ProjectAuditRunner
     private static int unresolvedAnimationEvents;
     private static int animationEventCount;
     private static int persistentEvents;
+    private static int unresolvedPersistentEvents;
     private static int prefabCount;
     private static int sceneCount;
 
@@ -71,7 +72,7 @@ public static class ProjectAuditRunner
         Clips.AppendLine("record_type,clip_path,event_time,function_name,string_parameter,object_parameter,binding_path,binding_type,property_name,key_count");
         Controllers.AppendLine("controller_path,layer,state_path,motion_path,transition_type,conditions");
         Prefabs.AppendLine("prefab_path,game_object_path,component_type,script_path,missing_script");
-        Scenes.AppendLine("scene_path,root_index,game_object_path,active,component_type,script_path");
+        Scenes.AppendLine("scene_path,root_index,game_object_path,active_self,active_in_hierarchy,layer,tag,local_position,local_rotation,local_scale,component_type,script_path");
         Materials.AppendLine("material_path,shader_name,shader_path,render_queue,keywords,shader_properties,texture_bindings");
         References.AppendLine("asset_path,object_path,component_type,property_path,reference_name,reference_type,reference_path,guid,local_file_id,issue");
 
@@ -107,6 +108,7 @@ public static class ProjectAuditRunner
         AddCount("Animation events", animationEventCount);
         AddCount("Animation event function names without a matching indexed C# method", unresolvedAnimationEvents);
         AddCount("Persistent UnityEvent calls", persistentEvents);
+        AddCount("Persistent UnityEvent calls with no matching public target method", unresolvedPersistentEvents);
         AddCount("Prefabs inspected", prefabCount);
         AddCount("Scenes inspected", sceneCount);
         Summary.AppendLine();
@@ -363,7 +365,41 @@ public static class ProjectAuditRunner
             {
                 if (property.propertyPath.EndsWith("m_MethodName", StringComparison.Ordinal) &&
                     !string.IsNullOrEmpty(property.stringValue))
+                {
                     persistentEvents++;
+                    int methodSuffix = property.propertyPath.LastIndexOf(".m_MethodName", StringComparison.Ordinal);
+                    string targetPath = methodSuffix < 0 ? "" : property.propertyPath.Substring(0, methodSuffix) + ".m_Target";
+                    SerializedProperty targetProperty = string.IsNullOrEmpty(targetPath) ? null : serialized.FindProperty(targetPath);
+                    UnityEngine.Object eventTarget = targetProperty == null ? null : targetProperty.objectReferenceValue;
+                    bool methodFound = false;
+                    string overloads = "";
+                    if (eventTarget != null)
+                    {
+                        System.Reflection.MethodInfo[] methods = eventTarget.GetType().GetMethods(
+                            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+                        List<string> signatures = new List<string>();
+                        for (int m = 0; m < methods.Length; m++)
+                        {
+                            if (methods[m].Name != property.stringValue) continue;
+                            methodFound = true;
+                            System.Reflection.ParameterInfo[] parameters = methods[m].GetParameters();
+                            List<string> parameterTypes = new List<string>();
+                            for (int p = 0; p < parameters.Length; p++)
+                                parameterTypes.Add(parameters[p].ParameterType.FullName);
+                            signatures.Add(methods[m].Name + "(" + string.Join(";", parameterTypes.ToArray()) + ")");
+                        }
+                        overloads = string.Join(" | ", signatures.ToArray());
+                    }
+                    if (!methodFound) unresolvedPersistentEvents++;
+                    References.AppendLine(string.Join(",", new[] {
+                        Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName),
+                        Csv(property.propertyPath), Csv(property.stringValue),
+                        Csv(eventTarget == null ? "" : eventTarget.GetType().FullName),
+                        Csv(eventTarget == null ? "" : AssetDatabase.GetAssetPath(eventTarget)),
+                        "", "", eventTarget == null ? "unityevent-null-target" :
+                            (methodFound ? "unityevent-method-candidate:" + overloads : "unityevent-method-not-found")
+                    }));
+                }
             }
         }
     }
@@ -397,7 +433,7 @@ public static class ProjectAuditRunner
             }
             catch (Exception exception)
             {
-                References.AppendLine(string.Join(",", new[] { Csv(path), "", "", "", "", "", Csv("prefab-load-error: " + exception.Message) }));
+                References.AppendLine(string.Join(",", new[] { Csv(path), "", "", "", "", "", "", "", "", Csv("prefab-load-error: " + exception.Message) }));
             }
             finally
             {
@@ -425,7 +461,7 @@ public static class ProjectAuditRunner
             }
             catch (Exception exception)
             {
-                References.AppendLine(string.Join(",", new[] { Csv(path), "", "", "", "", "", Csv("scene-load-error: " + exception.Message) }));
+                References.AppendLine(string.Join(",", new[] { Csv(path), "", "", "", "", "", "", "", "", Csv("scene-load-error: " + exception.Message) }));
             }
             finally
             {
@@ -452,7 +488,11 @@ public static class ProjectAuditRunner
             }
             Scenes.AppendLine(string.Join(",", new[] {
                 Csv(scenePath), rootIndex.ToString(), Csv(hierarchyPath),
-                root.activeSelf.ToString(), Csv(component == null ? "MissingScript" : component.GetType().FullName), Csv(scriptPath)
+                root.activeSelf.ToString(), root.activeInHierarchy.ToString(), root.layer.ToString(),
+                Csv(root.tag), Csv(root.transform.localPosition.ToString("R")),
+                Csv(root.transform.localRotation.eulerAngles.ToString("R")),
+                Csv(root.transform.localScale.ToString("R")),
+                Csv(component == null ? "MissingScript" : component.GetType().FullName), Csv(scriptPath)
             }));
             InspectComponent(scenePath, hierarchyPath, component, References, true, scenePath, rootIndex);
         }
