@@ -477,3 +477,19 @@ El inventario de 912 registros MonoBehaviour en jerarquías inactivas se cruzó 
 ### Validación de retención de singletons tras el warmup
 
 Se revisaron los callbacks de los 11 scripts singleton bajo `Canvas/Battle`: `BattlePlayerList`, `Timetable`, `GoOtherMap`, `FlagMeter`, `GobalEffManager`, `BigTitle`, `ZombieChooser`, `Shovel`, `NextWaveBtn`, `SkipRestBtn` y `SeedChooser`. El warmup dispara `Awake`/`OnEnable` y, al desactivar BattleUI, ninguno limpia `Instance` en `OnDisable`; `BigTitle` solo limpia su instancia en `OnDestroy`, y `SeedChooser.OnDisable` no la pone en null. Por tanto, el singleton permanece registrado después del warmup actual. Esto no sustituye una prueba Play Mode, pero confirma el contrato de inicialización del código existente.
+
+
+## 29. StatsManager: seis llamadas sin guardas dependen de abrir Statistics
+
+El cruce de todas las referencias a `StatsManager` con el estado de escena y el código fuente confirma una dependencia que el diseño debe corregir:
+
+- El único componente `StatsManager` está en `Canvas/MoreOption/StatisticsPage`, inactivo en jerarquía al arrancar y fuera del warmup de `Canvas/Battle`.
+- `StatsManager.Awake()` es el único setter de `StatsManager.Instance`. No hay asignación alternativa desde `GameManager`.
+- `GameManager` sí tiene el campo serializado `StatsManager` enlazado al componente (fileID 5721). El método de datos `AddStatsNum` funciona sobre esa referencia aunque el GameObject esté inactivo; no requiere que la vista Statistics haya ejecutado Awake.
+- Hay **seis llamadas directas sin null guard** a `StatsManager.Instance` en cinco métodos/scripts: `Shovel.Update` (1), `SeedBank.SetGridInfo` (2), `GoOtherMap.GoOtherYard2` (1), `Magnetshroom.GetIron` (1) y `GoldMagnet.GetIron` (1). En contraste, `Sun`, `Vase`, `AcvmentManager`, `LVManager`, `LawnMower`, `StoreGoods` y varios caminos de `GameManager` sí comprueban null.
+
+Esto puede producir `NullReferenceException` si el jugador no abrió la página Statistics antes de usar la pala, colocar una nuez de primeros auxilios, cambiar al tercer mapa o absorber equipamiento con Magnet-shroom/Gold Magnet. Es un riesgo de gameplay alto; requiere Play Mode para confirmar el momento exacto, pero la condición de inicialización estática está demostrada.
+
+**Reemplazo de corto plazo preparado:** añadir en `GameManager` una única puerta de datos `TryAddStat(StatsEnum stat, int amount = 1)` que compruebe `Instance` y `Instance.StatsManager`, y sustituir esas seis llamadas por `GameManager.TryAddStat(...)` (o, mientras se migra, usar la referencia serializada `GameManager.Instance.StatsManager` con null guard). No mover el componente StatsManager junto con la página. **Destino final:** extraer `StatsService` persistente/activo (datos y mutaciones) de `StatisticsPageView` (ScrollView, filas y navegación); la vista consulta el servicio y puede permanecer inactiva.
+
+**Prueba de aceptación:** iniciar una partida limpia sin abrir MoreOption/Statistics y ejercitar pala, primeros auxilios de nuez, mapa 3, Magnet-shroom y Gold Magnet; no debe haber excepción y los contadores deben persistirse exactamente una vez.
