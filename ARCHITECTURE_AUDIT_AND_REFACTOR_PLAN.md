@@ -221,3 +221,20 @@ La auditoría de Editor ya se ejecutó correctamente usando los secretos existen
 
 ### Estado real
 La auditoría estática y la ejecución del auditor de Unity Editor ya se completaron con éxito, pero el resultado del Editor **no es limpio**: los problemas anteriores quedan abiertos y registrados. El auditor no ejecutó Play Mode ni pruebas funcionales de input, render, física, pooling, guardado, multijugador, reconexión o dispositivos. No se compiló un producto final de juego, no se modificó gameplay y el PR #4 sigue Draft/sin merge.
+
+## Addendum: trazabilidad por método, escena y prefab (12-12-2026)
+
+El auditor amplió el índice para preparar la reconstrucción de escenas:
+- 3.607 declaraciones de método aproximadas en 351 scripts: AuditReports/17-script-method-reference-map.csv.
+- 4.874 aristas heurísticas entre scripts (1.326 singleton, 177 component lookup, 176 static type call y 3.195 type reference): AuditReports/18-script-dependency-edges.csv.
+- 4.966 filas de objetos/componentes por escena con raíz, padre, profundidad y script: AuditReports/19-scene-object-script-map.csv.
+- 983 componentes MonoBehaviour en 226 prefabs: AuditReports/20-prefab-script-usage.csv.
+- Matriz de cruce de los 472 scripts con instancias en escenas y prefabs: AuditReports/21-script-scene-prefab-crossref.csv.
+
+Ejecución [49032006887](https://github.com/ale5is/pvzecopavo/actions/runs/49032006887) completada con éxito; artefacto [16641397005](https://github.com/ale5is/pvzecopavo/actions/runs/49032006887/artifacts/16641397005), SHA-256 c6a5cde9244a39ce8b75e7913ab18cf53b667da786ebab042a82190ecc4aeed9.
+
+El mapa de escena confirma que Boot tiene 12 GameObjects/3 raíces y un script propio adjunto (BootLoader); level0 tiene 1.621 GameObjects/29 raíces y 114 scripts propios adjuntos. El índice de cruce marca 115 scripts adjuntos directamente a escenas y 206 a prefabs. La ausencia de un script en estos adjuntos no demuestra que esté sin uso: puede crearse dinámicamente o invocarse por eventos/reflexión/herencia.
+
+Las aristas de dependencia son heurísticas de código, no un call graph semántico completo. La relación type-reference puede ser una mención de tipo sin llamada; component lookup y singleton son mejores indicadores pero también requieren confirmar contexto y ciclo de vida. No usar estas métricas para borrar scripts ni separar escenas automáticamente.
+
+El diseño objetivo y los flujos comprobados están documentados en SCENE_REFACTOR_ARCHITECTURE_BLUEPRINT.md y FUNCTIONAL_FLOW_REFERENCE.md. No se han creado todavía escenas nuevas ni movido objetos.
