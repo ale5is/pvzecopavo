@@ -364,3 +364,24 @@ La revisión de overrides muestra que estos eventos no son simples señales visu
 - `Squash.SpecialAnimEvent1` inicia `DoFly()`.
 
 Esto confirma que el orden y el momento de los AnimationEvents son parte de la lógica de combate, no solo sincronización cosmética. Al extraer lógica de plantas, conservar los métodos virtuales como adaptadores y probar el frame/evento de disparo, mordida, muerte y salto. No normalizar ni renombrar estos métodos como parte de una limpieza automática.
+
+
+## Hallazgo nuevo: resolución de ZombieBase en ZombieAnimEvent
+
+### Evidencia estática cotejada
+- En `Assets/GameObject/Zombie.prefab`, el GameObject raíz `Zombie` contiene el componente `ZombieBase` (script GUID `6b959312bbea3a4f8751324d0f95f59e`).
+- El GameObject hijo `Animation` contiene el Animator con `Zombie.controller` (GUID `facb7e7d396b27247a5fe5a1c74f7782`) y el componente `ZombieAnimEvent` (GUID `513c138566fad4903a1a957d2b2a7791`). El campo serializado `zombie` apunta correctamente al componente ZombieBase del objeto raíz (fileID `114672306508523268`).
+- Sin embargo, `ZombieAnimEvent.Start` (ZombieAnimEvent.cs, línea 7) vuelve a asignar el campo mediante `transform.parent.parent.GetComponent<ZombieBase>()`.
+- En el prefab revisado, `Animation` es hijo directo del objeto raíz `Zombie`. ZombieManager luego parenta la raíz bajo su propio transform (por ejemplo, ZombieManager.cs, líneas 649 y 676). Por esa jerarquía, `transform.parent.parent` resuelve al objeto del manager, no al objeto raíz que contiene ZombieBase. El valor serializado válido se sobrescribe con null si esa jerarquía se mantiene.
+- Los métodos `AnCanMove` y `AnDontMove` comprueban el null; `Attack`, `FlatAttack`, `Dead`, `DirectDead`, `DropHead`, `AnimFailSound` y `SpecialEvent...` acceden al campo sin una comprobación equivalente.
+
+### Impacto y cautela
+Este es un riesgo concreto de callbacks de animación de zombis: si la instancia conserva la jerarquía mostrada y el componente se ejecuta, varios AnimationEvents pueden lanzar NullReferenceException y no ejecutar el ataque, muerte, caída de cabeza, sonido o evento especial correspondiente. La inspección estática no demuestra en qué flujos concretos se manifiesta ni si algún código reparenta la jerarquía antes de Start; eso requiere verificar todos los puntos de creación y Play Mode.
+
+### Corrección propuesta (no aplicada)
+- No cambiar a ciegas `parent.GetComponent` ni añadir solo null guards: primero verificar todas las variantes de prefab y el orden de Instantiate/SetParent/Awake/OnEnable/Start.
+- Preferir conservar la referencia serializada ya presente o resolver explícitamente desde el objeto raíz esperado con validación de prefab; registrar un error de configuración si falta.
+- Auditar los demás prefabs que contienen ZombieAnimEvent y el adaptador `PlantZombieAnimEvent`; mantener nombres y firmas de AnimationEvents.
+- Crear una prueba de regresión que instancie el Zombie prefab por cada ruta de ZombieManager, compruebe la referencia al inicio y dispare Attack/Dead/SpecialEvent sin excepciones.
+
+Este hallazgo se limita al prefab Zombie revisado y a las rutas de parentado citadas. No se ha ejecutado Unity, no se ha modificado gameplay y no se declara todavía un fallo reproducido en runtime.
