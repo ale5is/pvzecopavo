@@ -104,3 +104,37 @@ El evento de level0.unity apunta al componente UIManager en Canvas y declara Con
 ## Elementos que no se deben declarar resueltos por análisis estático
 
 La ejecución funcional real de input, rendering, física, pooling, save/load, multiplayer, reconexión, shaders, rendimiento y Android/Windows necesita Unity Editor/Play Mode y dispositivos/plataformas. El secreto UNITY_LICENSE no estaba disponible en la última ejecución consultada, por lo que el runner Editor se saltó. Esta limitación no impide cerrar la preparación estática ni autoriza a inventar resultados funcionales.
+
+
+## Addendum: bloqueo de integridad de assets detectado en Unity (12-12-2026)
+
+El run [49029333543](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543) ejecutó correctamente Unity 2022.3.62f3 con `ProjectAuditRunner.RunBatch`; el artefacto `pvz-unity-editor-audit` (ID 16640288412) contiene el detalle. La ejecución fue de solo lectura. Antes de comenzar las extracciones arquitectónicas, la secuencia debe incorporar este saneamiento de integridad.
+
+### Lote 0A — Missing Script y referencias perdidas
+
+| Asset | Hallazgo | Acción previa a refactor |
+|---|---|---|
+| `Star.prefab` | 1 Missing Script y campo `light2` sin referencia | Recuperar GUID/clase del script y asignación de luz desde historial/equivalentes; no asumir que el script es prescindible |
+| `Zombie_jackson.prefab` | 2 Missing Script; `SpotLight` y `CircleLight` sin referencia | Identificar ambos scripts y el rol de las luces; validar visualmente antes de asignar |
+| `RhombusPortal.prefab` | 1 Missing Script | Recuperar GUID/clase y contrato del portal comparando `SquarePortal` y sus consumidores |
+| `SquarePortal.prefab` | 1 Missing Script | Recuperar GUID/clase y contrato del portal comparando `RhombusPortal` y sus consumidores |
+| 19 prefabs DebugUI | 195 Missing Script en total | Resolver procedencia y dependencia de cada GUID; no eliminar como código de depuración sin verificar usos, escenas y paquete esperado |
+| `level0.unity` / `New/Zombie_boss.fla._Stage_` | `FTRuntime.SwfClip._clip` perdido | Buscar el clip correcto por GUID/fileID e historial de asset; revisar animación de jefe y referencias SWF |
+
+### Lote 0B — Prefabs que no se pueden abrir
+
+Unity no pudo cargar `Assets/GameObject/EFObj.prefab`, `Heronsbill.prefab` ni `Zombie_digger.prefab`: cada uno contiene dos GameObjects raíz. Recuperar la jerarquía original o crear un root solo después de comparar YAML, Transform, fileID, instancias y callbacks. La auditoría actual solo recorrió 247 de 250 prefabs; estos tres deben abrirse en una nueva ejecución antes de declarar cobertura completa.
+
+### Lote 0C — UnityEvent sin destino
+
+`level0.unity` → `Canvas/HostPassword/HostPassword/Confirm` → Button `OnClick` → `UIManager.ConfirmPassword`: el método público no existe en el destino. Recuperar el comportamiento previsto; no añadir un método vacío ni redirigir el evento por conjetura.
+
+### Gate antes de Fase 1
+
+- Cada Missing Script debe estar identificado por GUID/clase y tener una decisión: restaurar dependencia, recuperar script, o retirar componente con prueba de que no se usa.
+- Cada referencia perdida debe recuperarse desde el original/historial o documentarse como intencionalmente nula con evidencia.
+- Los tres prefabs deben abrir y recorrerse sin pérdida de jerarquía ni fileID.
+- El UnityEvent de contraseña debe apuntar a un método real que implemente el flujo correcto.
+- Reejecutar el auditor hasta tener 250/250 prefabs recorridos y cero incidencias de integridad sin clasificar.
+
+No empezar aún la extracción de GameManager/PlantManager/ZombieManager ni modificar gameplay antes de superar este gate. El éxito del auditor confirma ejecución del Editor, no pruebas Play Mode ni un build de juego.
