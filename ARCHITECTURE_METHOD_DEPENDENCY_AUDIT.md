@@ -3,7 +3,7 @@
 Fecha: 2026-12-12  
 Rama: `refactor/architecture-audit`  
 Snapshot de scripts runtime inspeccionado: `9a9f7b516df113146f6f5b21cf215d945f2e8fe2` (la rama actual llega a `66e2fc8fac0827f6c2bd670b222900ca575fa9f8`; los commits posteriores solo cambiaron auditoría/documentación/Editor runner, no scripts runtime).  
-Alcance: lectura directa ampliada de 18 componentes/sistemas runtime y contraste con los mapas estáticos 16–28. No se modificó código de gameplay.
+Alcance: lectura directa ampliada de 25 componentes/sistemas runtime y contraste con los mapas estáticos 16–28. No se modificó código de gameplay.
 
 ## 1. Criterio y límites
 
@@ -33,6 +33,13 @@ Los conteos de métodos que siguen usan el índice de declaraciones del informe 
 | StatsManager | `Assets/Scripts/00_Core/StatsManager.cs` | — | 9 | Awake, Start |
 | ChatInput | `Assets/Scripts/03_Multiplayer/ChatInput.cs` | — | 29 | Awake, Update |
 | CreatePanel | `Assets/Scripts/05_UI/CreatePanel.cs` | — | 83 | Awake, Start, Update |
+| SkyManager | `Assets/Scripts/01_Gameplay/World/SkyManager.cs` | 53.242 | 36 | Awake, Start |
+| Grid | `Assets/Scripts/01_Gameplay/World/Grid.cs` | 10.763 | 6 | — |
+| MapBase | `Assets/Scripts/01_Gameplay/World/MapBase.cs` | 18.452 | 29 | — |
+| CustomScence | `Assets/Scripts/02_StartScene/CustomScence.cs` | 806 | 7 | Awake, Start |
+| LvItemManager | `Assets/Scripts/01_Gameplay/World/LvItemManager.cs` | 9.457 | 20 | Awake |
+| MultiplayerUI | `Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs` | 15.982 | 25 | Awake |
+| GameConf | `Assets/Scripts/00_Core/GameConf.cs` | 11.808 | 0 | ScriptableObject (no MonoBehaviour callbacks) |
 
 Los métodos y tamaños se vuelven a calcular desde el código de esta revisión; si una clase usa archivos parciales, herencia o callbacks heredados, esta tabla no los atribuye automáticamente.
 
