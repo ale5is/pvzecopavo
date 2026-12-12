@@ -1483,18 +1483,18 @@ public class GameManager : MonoBehaviour
                 }
 
                 bool hasKnownSetting =
-                    json.IndexOf("\"lastLoadSavePath\"", System.System.StringComparison.Ordinal) >= 0 ||
-                    json.IndexOf("\"bgmVolume\"", System.System.StringComparison.Ordinal) >= 0 ||
-                    json.IndexOf("\"soundVolume\"", System.System.StringComparison.Ordinal) >= 0 ||
-                    json.IndexOf("\"isFullScreen\"", System.System.StringComparison.Ordinal) >= 0 ||
-                    json.IndexOf("\"isF1080P\"", System.System.StringComparison.Ordinal) >= 0 ||
-                    json.IndexOf("\"FrameType\"", System.System.StringComparison.Ordinal) >= 0 ||
-                    json.IndexOf("\"isDisFrame\"", System.System.StringComparison.Ordinal) >= 0 ||
-                    json.IndexOf("\"isVsync\"", System.System.StringComparison.Ordinal) >= 0 ||
-                    json.IndexOf("\"isRainFog\"", System.System.StringComparison.Ordinal) >= 0 ||
-                    json.IndexOf("\"isCardSelector\"", System.System.StringComparison.Ordinal) >= 0 ||
-                    json.IndexOf("\"isMaxPerformance\"", System.System.StringComparison.Ordinal) >= 0 ||
-                    json.IndexOf("\"normalQualityLevel\"", System.System.StringComparison.Ordinal) >= 0;
+                    json.IndexOf("\"lastLoadSavePath\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"bgmVolume\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"soundVolume\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isFullScreen\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isF1080P\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"FrameType\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isDisFrame\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isVsync\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isRainFog\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isCardSelector\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"isMaxPerformance\"", System.StringComparison.Ordinal) >= 0 ||
+                    json.IndexOf("\"normalQualityLevel\"", System.StringComparison.Ordinal) >= 0;
 
                 // Empty JSON objects are parseable but cannot represent saved
                 // settings. Keep trying the backup instead of accepting defaults.
@@ -1509,13 +1509,13 @@ public class GameManager : MonoBehaviour
 
                 // Distinguish a missing volume field from an intentional mute.
                 setting.bgmVolume =
-                    json.IndexOf("\"bgmVolume\"", System.System.StringComparison.Ordinal) < 0 ||
+                    json.IndexOf("\"bgmVolume\"", System.StringComparison.Ordinal) < 0 ||
                     float.IsNaN(setting.bgmVolume) ||
                     float.IsInfinity(setting.bgmVolume)
                         ? 1f
                         : Mathf.Clamp01(setting.bgmVolume);
                 setting.soundVolume =
-                    json.IndexOf("\"soundVolume\"", System.System.StringComparison.Ordinal) < 0 ||
+                    json.IndexOf("\"soundVolume\"", System.StringComparison.Ordinal) < 0 ||
                     float.IsNaN(setting.soundVolume) ||
                     float.IsInfinity(setting.soundVolume)
                         ? 1f
@@ -1524,10 +1524,10 @@ public class GameManager : MonoBehaviour
 
                 // Older settings files predate the optional performance preset.
                 // Preserve the platform's current quality as their normal profile.
-                if (json.IndexOf("\"isMaxPerformance\"", System.System.StringComparison.Ordinal) < 0)
+                if (json.IndexOf("\"isMaxPerformance\"", System.StringComparison.Ordinal) < 0)
                     setting.isMaxPerformance = false;
 
-                if (json.IndexOf("\"normalQualityLevel\"", System.System.StringComparison.Ordinal) < 0)
+                if (json.IndexOf("\"normalQualityLevel\"", System.StringComparison.Ordinal) < 0)
                     setting.normalQualityLevel = QualitySettings.GetQualityLevel();
 
                 int qualityLevelCount = QualitySettings.names != null
@@ -1777,7 +1777,7 @@ public class GameManager : MonoBehaviour
                     string.Equals(
                         referencedFile,
                         mapFileName,
-                        System.System.StringComparison.OrdinalIgnoreCase
+                        System.StringComparison.OrdinalIgnoreCase
                     ))
                 {
                     return string.IsNullOrWhiteSpace(level.LvName)
@@ -1876,14 +1876,14 @@ public class GameManager : MonoBehaviour
 
             bool isBackupFile = file.EndsWith(
                 ".bak",
-                System.System.StringComparison.OrdinalIgnoreCase
+                System.StringComparison.OrdinalIgnoreCase
             );
             string sourcePath = isBackupFile
                 ? file.Substring(0, file.Length - ".bak".Length)
                 : file;
             bool isLegacyFile = sourcePath.EndsWith(
                 FixedInfo.FileExtension,
-                System.System.StringComparison.OrdinalIgnoreCase
+                System.StringComparison.OrdinalIgnoreCase
             );
             string canonicalPath = isLegacyFile
                 ? Path.ChangeExtension(sourcePath, ".config")
@@ -2068,14 +2068,14 @@ public class GameManager : MonoBehaviour
 
             bool isBackupFile = file.EndsWith(
                 ".bak",
-                System.System.StringComparison.OrdinalIgnoreCase
+                System.StringComparison.OrdinalIgnoreCase
             );
             string sourcePath = isBackupFile
                 ? file.Substring(0, file.Length - ".bak".Length)
                 : file;
             bool isLegacyFile = sourcePath.EndsWith(
                 FixedInfo.FileExtension,
-                System.System.StringComparison.OrdinalIgnoreCase
+                System.StringComparison.OrdinalIgnoreCase
             );
             string canonicalPath = isLegacyFile
                 ? Path.ChangeExtension(sourcePath, ".config")
