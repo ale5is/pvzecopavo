@@ -112,42 +112,46 @@ El run [49029333543](https://github.com/ale5is/clickINTELINTE/actions/runs/49029
 
 ### Lote 0A — Missing Script y referencias perdidas
 
-| Asset | Hallazgo | Acción previa a refactor |
+| Asset | Hallazgo confirmado / candidato | Acción preparada |
 |---|---|---|
-| `Star.prefab` | 1 Missing Script y campo `light2` sin referencia | Recuperar GUID/clase del script y asignación de luz desde historial/equivalentes; no asumir que el script es prescindible |
-| `Zombie_jackson.prefab` | 2 Missing Script; `SpotLight` y `CircleLight` sin referencia | Identificar ambos scripts y el rol de las luces; validar visualmente antes de asignar |
-| `RhombusPortal.prefab` | 1 Missing Script | Recuperar GUID/clase y contrato del portal comparando `SquarePortal` y sus consumidores |
-| `SquarePortal.prefab` | 1 Missing Script | Recuperar GUID/clase y contrato del portal comparando `RhombusPortal` y sus consumidores |
-| 19 prefabs DebugUI | 195 Missing Script en total | Resolver procedencia y dependencia de cada GUID; no eliminar como código de depuración sin verificar usos, escenas y paquete esperado |
-| `level0.unity` / `New/Zombie_boss.fla._Stage_` | `FTRuntime.SwfClip._clip` perdido | Buscar el clip correcto por GUID/fileID e historial de asset; revisar animación de jefe y referencias SWF |
+| `Star.prefab` | 1 Missing Script Light2D y campo `light2` sin referencia | GUID de Light2D identificado: `073797afb82c5a1438f328866b10b3f0`; restaurar script y asignación conservando fileID/valores |
+| `Zombie_jackson.prefab` | 2 Missing Script Light2D; `SpotLight` y `CircleLight` sin referencia | Mismo GUID de paquete identificado; restaurar ambos componentes y referencias, validar iluminación |
+| `RhombusPortal.prefab` | 1 Missing Script Light2D | Mismo GUID identificado; restaurar y validar |
+| `SquarePortal.prefab` | 1 Missing Script Light2D | Mismo GUID identificado; restaurar y validar |
+| 19 prefabs DebugUI | 195 Missing Script en total | Mapa exacto 195/195 de GUID/clase en `Tools/debugui-script-guid-map.json`, validado por CI; aplicar solo `m_Script`, conservar fileID, valores, layout y eventos |
+| `level0.unity` / `New/Zombie_boss.fla._Stage_` | `FTRuntime.SwfClip._clip` perdido | Recuperar el asset original por GUID/fileID/historial; no sustituir por un clip parecido |
+| `Zombie_digger.prefab` | Light2D y referencia SWF `_clip` candidatas, aún no contadas por Unity porque el prefab no abría | Confirmar con el nuevo Editor run después del guard SWF; restaurar GUID/clip original, sin adivinar |
+| `EFObj.prefab` / `Heronsbill.prefab` | Referencias SWF nulas/campos serializados que requieren inspección tras abrir | Distinguir null intencional de pérdida; conservar los datos y callbacks |
 
-### Lote 0B — Prefabs que no se pueden abrir
+### Lote 0B — Prefabs que no se podían abrir
 
-Unity no pudo cargar `Assets/GameObject/EFObj.prefab`, `Heronsbill.prefab` ni `Zombie_digger.prefab`: cada uno contiene dos GameObjects raíz. Recuperar la jerarquía original o crear un root solo después de comparar YAML, Transform, fileID, instancias y callbacks. La auditoría actual solo recorrió 247 de 250 prefabs; estos tres deben abrirse en una nueva ejecución antes de declarar cobertura completa.
+Unity no pudo cargar `EFObj.prefab`, `Heronsbill.prefab` ni `Zombie_digger.prefab` con el error de dos roots. El YAML de cada uno tiene una sola raíz. La causa de código está identificada: `FTRuntime.SwfClip` y `SwfClipController` llevan `ExecuteInEditMode`; sus `OnEnable()` llaman `SwfManager.GetInstance(true)`, que crea `new GameObject("SwfManager")` si el singleton no existe. Al cargar cada prefab en una escena aislada, ese objeto se convierte en la segunda raíz.
 
-### Lote 0C — UnityEvent sin destino
+`ProjectAuditRunner` ahora instala un singleton SWF temporal, inactivo y no persistente en una escena auxiliar, lo restaura y destruye en `finally`, sin tocar runtime ni jerarquías. Reejecución Unity Editor con licencia Click Inteligente: [run 49029333543, attempt 2](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543), en curso al actualizar este plan. Exigir 250/250 antes de cerrar el lote.
 
-`level0.unity` → `Canvas/HostPassword/HostPassword/Confirm` → Button `OnClick` → `UIManager.ConfirmPassword`: el método público no existe en el destino. Recuperar el comportamiento previsto; no añadir un método vacío ni redirigir el evento por conjetura.
+### Lote 0C — UnityEvent legado sin destino
+
+`level0.unity` → `Canvas/HostPassword/HostPassword/Confirm` → Button `OnClick` → `UIManager.ConfirmPassword`: el método público no existe. El panel `Canvas/HostPassword` está inactivo y contiene una segunda instancia `ReConnect` y un formulario legado. La instancia funcional real es `Canvas/ReConnect`, activa y usada por los flujos de red. No inventar handler ni borrar el panel hasta verificar que ningún flujo host/join lo activa.
 
 ### Gate antes de Fase 1
 
-- Cada Missing Script debe estar identificado por GUID/clase y tener una decisión: restaurar dependencia, recuperar script, o retirar componente con prueba de que no se usa.
-- Cada referencia perdida debe recuperarse desde el original/historial o documentarse como intencionalmente nula con evidencia.
-- Los tres prefabs deben abrir y recorrerse sin pérdida de jerarquía ni fileID.
-- El UnityEvent de contraseña debe apuntar a un método real que implemente el flujo correcto.
-- Resolver el formato multi-root de EFObj, Heronsbill y Zombie_digger sin cambiar la jerarquía efectiva ni los fileID; después reejecutar el auditor y exigir 250/250 prefabs. Mantener las incidencias de integridad explícitamente clasificadas: no exigir cero hallazgos si son referencias/legacy intencionales con evidencia.
-
-No empezar aún la extracción de GameManager/PlantManager/ZombieManager ni modificar gameplay antes de superar este gate. El éxito del auditor confirma ejecución del Editor, no pruebas Play Mode ni un build de juego.
+- Aplicar los 195 GUID DebugUI y los seis Light2D de gameplay confirmados/candidatos con sus referencias conservadas; reimportar y validar en Unity.
+- Resolver las referencias SWF originales de `Zombie_boss` y `Zombie_digger`; clasificar las referencias nulas de EFObj/Heronsbill como intencionales o perdidas con evidencia.
+- Los tres prefabs deben abrir y recorrerse con el guard SWF, sin pérdida de jerarquía/fileID; exigir 250/250.
+- Confirmar que `Canvas/HostPassword` nunca se activa en los flujos actuales antes de retirar o reparar su botón `ConfirmPassword`.
+- Ejecutar pruebas Play Mode para luces 2D, SWF, animaciones, UI, placement, red, guardado y reconexión. El éxito del auditor confirma importación/inspección, no paridad funcional.
+- No empezar extracción de GameManager/PlantManager/ZombieManager ni modificar gameplay antes de superar estos gates. No fusionar ni tocar main.
 
 ## Addendum: usar los mapas ampliados antes de ejecutar cualquier extracción
 
-El nuevo run 49032006887 valida cinco informes adicionales. Consultar:
+El run estático 49039567034 valida el catálogo unificado 28. Consultar:
 - FUNCTIONAL_FLOW_REFERENCE.md para los flujos de arranque, frontend, nivel/oleadas, placement, zombis, red, saves y pooling.
 - SCENE_REFACTOR_ARCHITECTURE_BLUEPRINT.md para el destino de capas y escenas propuesto.
 - 17-script-method-reference-map.csv para revisar cada método indexado y sus dependencias visibles.
 - 18-script-dependency-edges.csv para rastrear las relaciones entre scripts.
 - 19-scene-object-script-map.csv para asignar cada GameObject de escena a raíz/destino.
 - 20-prefab-script-usage.csv y 21-script-scene-prefab-crossref.csv para rastrear scripts adjuntos y su uso.
+- 28-script-migration-catalog.csv para asignar destino/riesgo y referencias exactas a los 472 scripts en escenas y prefabs.
 
 Orden obligatorio: resolver integridad de assets; revisar relaciones dinámicas/serializadas; asignar destino de cada objeto y dueño de ciclo de vida; definir contratos/fachadas; recién después mover un módulo/escena por lote. Mantener GUID y fileID o migrarlos con verificación del Editor. No fusionar ni tocar main.
 
