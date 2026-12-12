@@ -1,4 +1,4 @@
-name: PvZ full project audit
+name: PvZ Unity Editor asset audit
 
 on:
   push:
@@ -21,21 +21,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  audit:
+  check-license:
+    name: Check Unity license availability
+    runs-on: ubuntu-22.04
+    outputs:
+      has_license: ${{ steps.check.outputs.has_license }}
+    steps:
+      - name: Check repository secret
+        id: check
+        shell: bash
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then
+            echo "has_license=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_license=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Unity Editor audit skipped: configure the repository secret UNITY_LICENSE to enable it."
+          fi
+
+  unity-audit:
     name: Unity read-only asset and reference audit
+    needs: check-license
+    if: needs.check-license.outputs.has_license == 'true'
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout audit branch
         uses: actions/checkout@v4
-
-      - name: Require Unity license
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-        run: |
-          if [ -z "$UNITY_LICENSE" ]; then
-            echo "::error::Missing repository secret UNITY_LICENSE. The Editor audit cannot run without a valid Unity license."
-            exit 1
-          fi
 
       - name: Run read-only Unity audit
         uses: game-ci/unity-builder@v4
@@ -53,21 +65,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -s AuditReports/00-summary.md
-          test -s AuditReports/01-scripts.csv
-          test -s AuditReports/01b-script-details.csv
-          test -s AuditReports/02-animation-events.csv
-          test -s AuditReports/03-controller-graph.csv
-          test -s AuditReports/04-prefab-components.csv
-          test -s AuditReports/05-scene-hierarchy.csv
-          test -s AuditReports/06-material-shaders.csv
-          test -s AuditReports/07-missing-references.csv
-          test -s AuditReports/09-shader-source-audit.csv
+          for report in 00-summary.md 01-scripts.csv 01b-script-details.csv 02-animation-events.csv 03-controller-graph.csv 04-prefab-components.csv 05-scene-hierarchy.csv 06-material-shaders.csv 07-missing-references.csv 09-shader-source-audit.csv; do
+            test -s "AuditReports/$report"
+          done
 
-      - name: Upload audit reports
+      - name: Upload Unity audit reports
         uses: actions/upload-artifact@v4
         with:
-          name: pvz-full-project-audit
+          name: pvz-unity-editor-asset-audit
           path: AuditReports/**
           if-no-files-found: error
           retention-days: 14
