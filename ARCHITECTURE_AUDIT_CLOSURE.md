@@ -100,3 +100,16 @@ La herramienta debe recorrer los 47 archivos de mensajes y comprobar la presenci
 La fase estática puede cerrarse cuando el run del último commit termina correctamente, los 26 CSV/MD se revisan y los hallazgos se clasifican. La auditoría funcional solo puede cerrarse después de ejecutar Unity Editor con licencia, revisar los artefactos, ejecutar EditMode/PlayMode y reproducir casos de entrada, guardado, red, placement, oleadas, pooling, animación y render.
 
 Hasta entonces, no se declara la auditoría funcional terminada, no se implementan reemplazos de gameplay, no se compila el juego y no se fusiona PR #4.
+
+
+## 8. Resultado medido de la pasada estática ampliada
+
+La ejecución [49035010322](https://github.com/ale5is/pvzecopavo/actions/runs/49035010322) pasó todos los pasos y generó el artefacto [16641793633](https://github.com/ale5is/pvzecopavo/actions/runs/49035010322/artifacts/16641793633). Resultados de los nuevos índices:
+- 2.152 candidatos de campos serializados Unity, excluyendo `[NonSerialized]`.
+- 2.237 declaraciones public/protected incluidas en el índice de callsites textuales.
+- 449 declaraciones de class/struct/interface con bases/interfaces aproximadas.
+- 87 operaciones candidatas dentro de Update/FixedUpdate/LateUpdate.
+- 57 clases de modelos de guardado y mensajes de red incluidas en el inventario de contratos.
+- 25 clases sin un `[Serializable]` adyacente detectadas como candidatas de revisión. No son defectos confirmados: deben cotejarse con su uso real y pruebas JsonUtility. La ejecución de seguimiento imprime los nombres exactos para poder clasificarlas.
+
+La pasada principal confirmó 472 scripts, 416 clips, 155 controllers, 250 prefabs, 155 materiales, 58 shaders, 2 escenas, 4.060 GameObjects en prefabs, 1.633 GameObjects en escenas, 17.304 referencias GUID, 0 GUID duplicados y 187 UnityEvent persistentes. Queda pendiente resolver semánticamente las referencias ambiguas y validar en Editor.
