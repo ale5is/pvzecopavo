@@ -40,6 +40,7 @@ public static class ProjectAuditRunner
     private static GameObject swfManagerAuditObject;
     private static Scene swfManagerAuditScene;
     private static Scene previousActiveScene;
+    private static bool swfManagerAuditSceneIsMain;
 
     [MenuItem("Tools/PvZ/Run Full Project Audit (Read Only)")]
     public static void RunFromMenu()
@@ -572,7 +573,13 @@ public static class ProjectAuditRunner
         }
 
         previousActiveScene = SceneManager.GetActiveScene();
-        swfManagerAuditScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+        // Unity batch mode starts with an untitled, unsaved scene. NewSceneMode.Additive
+        // is rejected in that state, so replace that empty bootstrap scene with the
+        // temporary audit scene and leave it empty after the guard is removed.
+        swfManagerAuditSceneIsMain = !previousActiveScene.IsValid() || string.IsNullOrEmpty(previousActiveScene.path);
+        swfManagerAuditScene = EditorSceneManager.NewScene(
+            NewSceneSetup.EmptyScene,
+            swfManagerAuditSceneIsMain ? NewSceneMode.Single : NewSceneMode.Additive);
         swfManagerAuditObject = new GameObject("__PvZ_Audit_SwfManagerGuard");
         swfManagerAuditObject.hideFlags = HideFlags.HideAndDontSave;
         swfManagerAuditObject.SetActive(false);
@@ -591,10 +598,12 @@ public static class ProjectAuditRunner
         if (swfManagerAuditObject != null)
             UnityEngine.Object.DestroyImmediate(swfManagerAuditObject);
 
-        if (swfManagerAuditScene.IsValid() && swfManagerAuditScene.isLoaded)
+        if (!swfManagerAuditSceneIsMain &&
+            swfManagerAuditScene.IsValid() && swfManagerAuditScene.isLoaded)
             EditorSceneManager.CloseScene(swfManagerAuditScene, true);
 
-        if (previousActiveScene.IsValid() && previousActiveScene.isLoaded)
+        if (!swfManagerAuditSceneIsMain &&
+            previousActiveScene.IsValid() && previousActiveScene.isLoaded)
             SceneManager.SetActiveScene(previousActiveScene);
 
         swfManagerInstanceField = null;
@@ -602,6 +611,7 @@ public static class ProjectAuditRunner
         swfManagerAuditObject = null;
         swfManagerAuditScene = default(Scene);
         previousActiveScene = default(Scene);
+        swfManagerAuditSceneIsMain = false;
     }
 
     private static void AuditPrefabs(string[] guids)
