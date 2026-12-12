@@ -7,16 +7,72 @@ public static class InputCompat
     private static bool lastPointerWasTouch;
     private static Vector2 lastTouchPosition;
 
-    private static bool IsTouchActive(Touchscreen touchscreen)
-    {
-        var press = touchscreen.primaryTouch.press;
-        return press.isPressed || press.wasPressedThisFrame || press.wasReleasedThisFrame;
-    }
-
     private static bool IsTouchListed(TouchControl touch)
     {
         var press = touch.press;
-        return press.isPressed || press.wasReleasedThisFrame;
+        return press.isPressed || press.wasPressedThisFrame || press.wasReleasedThisFrame;
+    }
+
+    // Prefer the primary touch, but fall back to another active touch if the
+    // device/runtime does not expose the current contact through primaryTouch.
+    private static TouchControl GetPointerTouch(Touchscreen touchscreen)
+    {
+        if (touchscreen == null)
+            return null;
+
+        TouchControl primary = touchscreen.primaryTouch;
+        if (IsTouchListed(primary))
+            return primary;
+
+        foreach (TouchControl touch in touchscreen.touches)
+        {
+            if (IsTouchListed(touch))
+                return touch;
+        }
+
+        return null;
+    }
+
+    private static bool AnyTouchPressedThisFrame(Touchscreen touchscreen)
+    {
+        if (touchscreen == null)
+            return false;
+
+        foreach (TouchControl touch in touchscreen.touches)
+        {
+            if (touch.press.wasPressedThisFrame)
+                return true;
+        }
+
+        return touchscreen.primaryTouch.press.wasPressedThisFrame;
+    }
+
+    private static bool AnyTouchReleasedThisFrame(Touchscreen touchscreen)
+    {
+        if (touchscreen == null)
+            return false;
+
+        foreach (TouchControl touch in touchscreen.touches)
+        {
+            if (touch.press.wasReleasedThisFrame)
+                return true;
+        }
+
+        return touchscreen.primaryTouch.press.wasReleasedThisFrame;
+    }
+
+    private static bool AnyTouchPressed(Touchscreen touchscreen)
+    {
+        if (touchscreen == null)
+            return false;
+
+        foreach (TouchControl touch in touchscreen.touches)
+        {
+            if (touch.press.isPressed)
+                return true;
+        }
+
+        return touchscreen.primaryTouch.press.isPressed;
     }
 
     /// <summary>
@@ -29,9 +85,10 @@ public static class InputCompat
             Touchscreen touchscreen = Touchscreen.current;
             Mouse mouse = Mouse.current;
 
-            if (touchscreen != null && IsTouchActive(touchscreen))
+            TouchControl touch = GetPointerTouch(touchscreen);
+            if (touch != null)
             {
-                lastTouchPosition = touchscreen.primaryTouch.position.ReadValue();
+                lastTouchPosition = touch.position.ReadValue();
                 lastPointerWasTouch = true;
                 return true;
             }
@@ -317,8 +374,7 @@ public static class InputCompat
             if (mouse != null && mouse.leftButton.wasPressedThisFrame)
                 return true;
 
-            Touchscreen touchscreen = Touchscreen.current;
-            return touchscreen != null && touchscreen.primaryTouch.press.wasPressedThisFrame;
+            return AnyTouchPressedThisFrame(Touchscreen.current);
         }
 
         if (button == 1)
@@ -339,8 +395,7 @@ public static class InputCompat
             if (mouse != null && mouse.leftButton.wasReleasedThisFrame)
                 return true;
 
-            Touchscreen touchscreen = Touchscreen.current;
-            return touchscreen != null && touchscreen.primaryTouch.press.wasReleasedThisFrame;
+            return AnyTouchReleasedThisFrame(Touchscreen.current);
         }
 
         if (button == 1)
@@ -361,8 +416,7 @@ public static class InputCompat
             if (mouse != null && mouse.leftButton.isPressed)
                 return true;
 
-            Touchscreen touchscreen = Touchscreen.current;
-            return touchscreen != null && touchscreen.primaryTouch.press.isPressed;
+            return AnyTouchPressed(Touchscreen.current);
         }
 
         if (button == 1)
