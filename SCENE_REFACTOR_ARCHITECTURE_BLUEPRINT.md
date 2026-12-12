@@ -110,3 +110,8 @@ La última ejecución Unity del Editor identificó 200 componentes Missing Scrip
 - No se modificaron escenas, prefabs, gameplay ni protocolos.
 - No se ejecutó compilación del juego.
 - PR #4 permanece Draft y `main` no se toca.
+
+
+### Actualización de preparación de integridad (12-12-2026)
+
+Los 195 Missing Script DebugUI ya tienen un mapa de GUID/clase exacto y validado estáticamente (195/195, cero sin mapear; run 49038159560). Los cinco componentes gameplay también tienen GUID Light2D histórico identificado. Esto prepara una reparación acotada, pero no equivale a haber modificado o validado los prefabs en Unity. La inspección YAML de EFObj, Heronsbill y Zombie_digger muestra un Transform raíz cada uno, mientras `PrefabUtility.LoadPrefabContents` informa literalmente `Prefabs should have exactly 1 root GameObject, 2 was found`; la discrepancia debe resolverse antes de mover jerarquías. El inventario de escenas ya está generado para las 2/2 escenas; no queda pendiente su extracción, sino su clasificación arquitectónica y la validación de referencias cruzadas.
