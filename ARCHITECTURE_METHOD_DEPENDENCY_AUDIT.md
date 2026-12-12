@@ -102,3 +102,51 @@ Cada lote debe incluir mapa de callers, miembros públicos/serializados afectado
 - Construir ciclos entre dependencias de tipos con clasificación: singleton, composición, evento, llamada, serialización y herencia.
 
 **Estado:** auditoría dirigida de seis componentes completada a nivel de fuente y dependencias singleton textuales. No es auditoría funcional completa ni se ha implementado refactorización. No se compiló el juego y no se alteraron escenas, prefabs, protocolo o saves.
+
+
+## 3.6 PlantBase — entidad de planta y contrato de extensibilidad
+
+**Tamaño observado:** 99 métodos declarados, 14 dependencias singleton aproximadas. El tipo no es solo una clase de datos: hoy concentra inicialización por origen (almanac/create/place), placement y grid, sprite/Animator, cooldown, ataque/daño, salud, muerte, efectos pooled, estados (hypno/rat/frozen/ice/butter/dizzy), sueño/despertar, clima, red y hooks virtuales de subclasses.
+
+**Hooks que no se pueden perder:** `OnInitForPlace`, `OnInitForCreate`, `OnInitForAlmanac`, `OnInitForAll`, `OnClearGrid`, `OnBurnEvent`, `OnIceEvent`, `HpUpdateEvents`, `DeadEvent`, `DeadrattleEvent`, `GoAwakeSpecial`, `GoSleepSpecial`, `GameOverSpecial`, `ResetAnimSpeedEvent`, `PlaceOverEvent`, `WeatherChangeEvent`, `SpecialPlantCheck`, `OwnerSetColor` y `OwnerSetBrightness`, además de los seis `SpecialAnimEvent`/eventos de animación que invocan clips.
+
+**Acoplamientos:** `ServerSendSyn` y `OnlineSynPlant` mezclan entidad con transporte; `PlaceOn/ClearGrid` conocen `MapManager`/`SeedBank`; los estados de control y efectos llaman a managers/audio/pooling. Los 427 AnimationEvents se resuelven por nombres y receptores; no renombrar ni mover receivers sin inventario.
+
+**Destino propuesto:** mantener `PlantBase` como entidad MonoBehaviour y API de compatibilidad durante la migración; extraer por composición `PlantPlacement`, `PlantHealth/PlantDamage`, `PlantStatusController`, `PlantAnimationPresenter`, `PlantNetworkAdapter` y `PlantEffectSpawner`. Los hooks virtuales deben migrarse a interfaces/eventos explícitos con una tabla de equivalencia por subclass; no convertir todas las plantas a ScriptableObjects porque conservan estado mutable por instancia.
+
+## 3.7 ZombieBase — entidad de zombi, máquina de estados y replicación
+
+**Tamaño observado:** 118 métodos declarados, 14 dependencias singleton aproximadas. Incluye init/almanac/create, sorting y mapa actual, `Update`→`CheckState`/`Move`, entrada/salida de ataque, agua y escaleras, ataque/daño/explosión/martillo, muerte/pooling, equipo/armas, estados (hypno/rat/frozen/ice/butter/yuck/dizzy), cambio de línea/teleport, animación, sonido, red y hooks de subclasses.
+
+**Orden crítico:** `Update` llama el chequeo de estado y movimiento; `EatEnterCheck`/`EatOutCheck` y los estados de agua/ladder modifican el movimiento y el target. `DirectDead/Dead/DeadWait/ReturnToPool` determinan si se suelta equipamiento, cae loot, se notifica al servidor y se devuelve al pool. No fusionar estos caminos en un `ZombieState` genérico sin tabla de transiciones y pruebas por subclass.
+
+**Destino propuesto:** conservar `ZombieBase` como entidad y extraer `ZombieMovement`, `ZombieCombat`, `ZombieStatusController`, `ZombieEquipment`, `ZombieDeathLifecycle`, `ZombieAnimationPresenter` y `ZombieNetworkAdapter`. La autoridad host debe seguir validando HP, cambios de línea, teleport, muerte y loot; el cliente no debe convertirse en autoridad por trasladar callbacks a componentes.
+
+## 3.8 LV — catálogo de niveles y runtime de escenario
+
+**Tamaño observado:** 142 métodos; **125 son definiciones de nivel con nombre `LV` + ID**. El archivo contiene lógica/datos de nivel y coordinador runtime mezclados. `LoadLocalLevel` trata especialmente ID `1` (PvP), `10001` y `10002` (selección debug/normal); el resto se despacha por reflexión con `GetType().GetMethod("LV" + LVId, BindingFlags.NonPublic | BindingFlags.Instance)`. Si el método no existe o falla, se cae a `LV10001`, por lo que un ID mal registrado puede iniciar silenciosamente otro nivel.
+
+**Contrato de `RunLv`:** validar `SkyManager`/`MapManager` y `LoadMapTypes`; en modo IZombie forzar `StartTime=0`; fijar hora con `SkyManager.DirectSetTime`; crear mapas con `MapManager.CreateMap`; aplicar el primer clima cuando `appearTime<=0`, mover ese clima al final de la lista; actualizar `timetable.UpdateWeatherReport`; ejecutar `MapOverAction`. Mantener exactamente este orden y la semántica de `onlyInfo/isRun`.
+
+**Destino propuesto:** extraer 125 `LevelDefinition`/`LevelScenario` assets con ID estable, mapas, tiempo, clima, plantas iniciales, oleadas, jarrones y acciones de cierre; `LevelCatalog` valida duplicados/missing IDs; `LevelRuntime` ejecuta el escenario; `LV` queda como adaptador temporal. No renombrar métodos `LVxxxxx` hasta que el catálogo y los IDs tengan pruebas de equivalencia 125/125.
+
+## 3.9 PlantManager — registry/factory, no placement controller
+
+**Tamaño observado:** 16 métodos. Mantiene la lista viva `plants`, tipos aleatorios, plantas especiales de zombi, `RollNuts`, invencibilidad/no-sleep, reset, muerte, clima, game over, lookup por OnlineId, clasificación y creación. `GetPlantByType` es una tabla exhaustiva `PlantType → GameConf prefab`; `GetNewPlant` usa `PoolManager`, valida `PlantBase`, aplica `WallNut.SetType` y `Repeater.SetType`, limpia `PlacePlayer` y llama `SetPlantType`. `LoadLvStartPlant` solo corre en host, recorre mapas/StartPlants y pasa por `SeedBank.CheckPlant/PlantConfirm`.
+
+**Destino propuesto:** `PlantRegistry` (instancias vivas/lookup), `PlantFactory` (enum→prefab y pooling) y `StartingPlantSpawner` (plantas de nivel). Mantener aliases `PlantManager` hasta que Placement y Network dejen de depender de sus listas.
+
+## 3.10 MapManager — dueño de mapas, grids y consultas espaciales
+
+**Tamaño observado:** 60 métodos. Responsabilidades actuales: `MapType→GameConf prefab`, create/reset de mapas, mower/brain, IZombie/VaseBreaker, portales, registro de obstáculos, lookup de mapa por posición, índice/nearest map, grid por mouse/world/map/line, columnas/filas/vecinos, búsquedas de plantas, agua/hielo, coordenadas Y/posición, tumbas/cráteres, clima/iluminación de grids y limpieza de zombis por ambiente.
+
+**Orden crítico:** `CreateMap` instancia cada prefab, exige `MapBase`, coloca cada mapa a `y = 30 * (firstMapIndex + createdMaps.Count)`, agrega la instancia y ejecuta `BaseInitMap` solo sobre mapas nuevos. `ResetScence` limpia caminos de hielo, puddles, grids, mapas, portales y obstáculos; no borrar el registro antes de que los objetos puedan ejecutar su cleanup. `GetMapPrefab(Basement)` actualmente devuelve `GameConf.BackSwamp`; verificar contra configuración/historial antes de cambiar.
+
+**Destino propuesto:** `MapRegistry`, `MapFactory`, `GridQueryService`, `ObstacleRegistry`, `PortalCoordinator` y `MapEnvironmentService`. Mantener un facade `MapManager` temporal; centralizar una única convención de coordenadas y no mover autoridad de estado del host al cliente.
+
+## 3.11 PoolManager — singleton C# y contrato de reutilización
+
+`PoolManager` es un singleton C# lazy (no MonoBehaviour) con diccionario `prefab → List<GameObject>`, `pendingPush`, `pooledInstances` y buckets bajo `PoolObj`. `GetObj` retira el último objeto válido, lo separa del bucket antes de activarlo (para que `OnEnable` no vea el padre de pool), renombra al nombre del prefab y aplica `PerformanceMode`. `PushObj` desactiva antes de registrar, bloquea reentrada con `pendingPush`, evita duplicados con `pooledInstances` y coloca bajo un bucket por prefab. `ClearPool` destruye pooled instances y limpia diccionarios/buckets.
+
+**Contrato que se debe preservar:** key por referencia exacta de prefab, orden LIFO, detach-before-enable, deactivate-before-register, idempotencia/reentrancia de PushObj y no compartir instancias entre prefabs. La extracción debe añadir pruebas de objeto destruido fuera del pool, prefab nulo, doble push, push reentrante desde OnDisable, ClearPool repetido y cambio de escena. No reemplazar por `UnityEngine.Pool` hasta igualar estos comportamientos.
+
