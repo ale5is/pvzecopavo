@@ -371,3 +371,178 @@ write_csv("16-script-responsibility-matrix.csv", [
 ], _responsibility_rows)
 
 # The CI contract requires the responsibility matrix report listed in pvz-static-audit.yml.
+
+
+# Detailed script, scene and prefab cross-reference maps.
+# These outputs are evidence indexes for refactor planning, not a semantic C# compiler.
+_known_types_by_name = defaultdict(list)
+_source_by_path = {}
+for _p in cs_files:
+    _src = read(_p)
+    _source_by_path[rel(_p)] = _src
+    for _kind, _name in type_re.findall(_src):
+        _known_types_by_name[_name].append(rel(_p))
+
+def _line_at(_src, _pos):
+    return _src.count("\n", 0, _pos) + 1
+
+def _extract_braced_body(_src, _open):
+    _depth, _i = 0, _open
+    _state, _quote, _escape = "code", "", False
+    while _i < len(_src):
+        _ch = _src[_i]
+        _next = _src[_i + 1] if _i + 1 < len(_src) else ""
+        if _state == "line-comment":
+            if _ch == "\n": _state = "code"
+        elif _state == "block-comment":
+            if _ch == "*" and _next == "/": _state = "code"; _i += 1
+        elif _state == "string":
+            if _escape: _escape = False
+            elif _ch == "\\": _escape = True
+            elif _ch == _quote: _state = "code"
+        else:
+            if _ch == "/" and _next == "/": _state = "line-comment"; _i += 1
+            elif _ch == "/" and _next == "*": _state = "block-comment"; _i += 1
+            elif _ch in ("'", '"'): _state = "string"; _quote = _ch
+            elif _ch == "{": _depth += 1
+            elif _ch == "}":
+                _depth -= 1
+                if _depth == 0: return _src[_open + 1:_i]
+        _i += 1
+    return _src[_open + 1:]
+
+_method_map_rows = []
+_edge_counts = Counter()
+_edge_lines = defaultdict(list)
+_type_usage_counts = Counter()
+_method_decl_re = re.compile(
+    r"(?m)^[ \t]*(public|private|protected|internal)\s+"
+    r"((?:(?:static|virtual|override|async|new|sealed|abstract|extern|partial)\s+)*)"
+    r"([\w.<>,\[\]?]+\s+)(\w+)\s*\(([^;{}]*)\)\s*(\{|=>)"
+)
+for _path, _src in _source_by_path.items():
+    _decls = type_re.findall(_src)
+    _owner_matches = list(re.finditer(r"\b(?:class|struct|interface)\s+(\w+)", _src))
+    for _mm in _method_decl_re.finditer(_src):
+        _visibility, _mods, _ret, _method_name, _params, _body_kind = _mm.groups()
+        _owner = ""
+        for _om in _owner_matches:
+            if _om.start() > _mm.start(): break
+            _owner = _om.group(1)
+        if _body_kind == "{":
+            _body = _extract_braced_body(_src, _mm.end() - 1)
+        else:
+            _end = _src.find(";", _mm.end())
+            _body = _src[_mm.end():_end if _end >= 0 else min(len(_src), _mm.end() + 500)]
+        _full = _ret.strip() + " " + _method_name + "(" + re.sub(r"\s+", " ", _params.strip()) + ")"
+        _singletons = sorted(set(re.findall(r"\b([A-Z]\w*)\.Instance\b", _body)))
+        _lookups = sorted(set(re.findall(
+            r"\b(?:GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*<\s*([A-Z]\w*)",
+            _body)))
+        _static_calls = sorted(set(re.findall(r"\b([A-Z]\w*)\s*\.\s*(\w+)\s*\(", _body)))
+        _dispatch = sorted(set(re.findall(r'\b(?:SendMessage|BroadcastMessage|Invoke|InvokeRepeating)\s*\(\s*"([^"]+)"', _body)))
+        _coroutines = sorted(set(re.findall(r"\b(?:StartCoroutine|StopCoroutine|StopAllCoroutines)\s*\(", _body)))
+        _rpcs = sorted(set(re.findall(r"\b(?:ServerRpc|ClientRpc|NetworkVariable|CustomMessagingManager|SendNamedMessage)\b", _body)))
+        _anim = sorted(set(re.findall(r'\b(?:SetTrigger|SetBool|SetFloat|SetInteger|CrossFade|Play)\s*\(\s*"([^"]+)"', _body)))
+        _saveload = sorted(set(re.findall(r"\b(?:JsonUtility|PlayerPrefs|File\.(?:Read|Write|Open)|Save\w*|Load\w*)\b", _body)))
+        _known_refs = sorted(set(re.findall(r"\b([A-Z]\w*)\b", _body)) & set(_known_types_by_name))
+        _method_map_rows.append([
+            _path, _owner, _method_name, _visibility, _mods.strip(), _full,
+            _line_at(_src, _mm.start()), ";".join(_singletons), ";".join(_lookups),
+            ";".join("%s.%s" % x for x in _static_calls), ";".join(_known_refs),
+            ";".join(_dispatch), ";".join(_coroutines), ";".join(_rpcs),
+            ";".join(_anim), ";".join(_saveload)
+        ])
+        for _target in _singletons:
+            for _target_path in _known_types_by_name.get(_target, []):
+                _edge_counts[(_path, _target_path, "singleton-reference", _target)] += 1
+                _edge_lines[(_path, _target_path, "singleton-reference", _target)].append(_line_at(_src, _mm.start()))
+        for _target in _lookups:
+            for _target_path in _known_types_by_name.get(_target, []):
+                _edge_counts[(_path, _target_path, "component-lookup", _target)] += 1
+                _edge_lines[(_path, _target_path, "component-lookup", _target)].append(_line_at(_src, _mm.start()))
+        for _target, _called in _static_calls:
+            for _target_path in _known_types_by_name.get(_target, []):
+                _edge_counts[(_path, _target_path, "static-type-call", "%s.%s" % (_target, _called))] += 1
+                _edge_lines[(_path, _target_path, "static-type-call", "%s.%s" % (_target, _called))].append(_line_at(_src, _mm.start()))
+        for _target in _known_refs:
+            for _target_path in _known_types_by_name.get(_target, []):
+                if _target_path != _path:
+                    _edge_counts[(_path, _target_path, "type-reference", _target)] += 1
+
+write_csv("17-script-method-reference-map.csv", [
+    "script_path","declaring_type_approx","method","visibility","modifiers","signature",
+    "line","singleton_dependencies","component_type_lookups","static_type_calls",
+    "known_type_mentions","string_dispatch_targets","coroutine_calls","network_symbols",
+    "animator_parameter_calls","save_load_symbols"
+], _method_map_rows)
+write_csv("18-script-dependency-edges.csv", [
+    "source_script","target_script","relationship","symbol","occurrences","source_lines"
+], [[a,b,c,d,n,";".join(map(str, sorted(set(_edge_lines[(a,b,c,d)]))))]
+    for (a,b,c,d), n in sorted(_edge_counts.items())])
+
+# Expand scene and prefab component records into exact object/script attachment rows.
+_component_rows_by_asset_go = defaultdict(list)
+for _cr in component_rows:
+    _component_rows_by_asset_go[(_cr[0], _cr[1])].append(_cr)
+
+_scene_module_rows = []
+_scene_script_counts = Counter()
+for _scene_path in sorted(p for p in component_lookup_by_asset if p.endswith(".unity")):
+    _scene_objects = [r for r in scene_rows if r[0] == _scene_path]
+    _by_transform = {str(r[7]): r for r in _scene_objects if r[7]}
+    for _obj in _scene_objects:
+        _asset, _goid, _name, _layer, _active, _comps, _parent, _transform, _children = _obj
+        _root = _obj
+        _depth = 0
+        _parent_id = str(_parent or "")
+        _seen = set()
+        while _parent_id and _parent_id not in {"0", "None"} and _parent_id in _by_transform and _parent_id not in _seen:
+            _seen.add(_parent_id)
+            _root = _by_transform[_parent_id]
+            _depth += 1
+            _parent_id = str(_root[6] or "")
+        _root_id, _root_name = _root[1], _root[2]
+        _attached = _component_rows_by_asset_go.get((_scene_path, _goid), [])
+        if not _attached:
+            _scene_module_rows.append([_scene_path,_root_id,_root_name,_goid,_name,_depth,_parent,
+                                      "", "", _active, _layer])
+        for _comp in _attached:
+            _script = _comp[6]
+            if _script: _scene_script_counts[(_script,_scene_path)] += 1
+            _scene_module_rows.append([_scene_path,_root_id,_root_name,_goid,_name,_depth,_parent,
+                                      _comp[5],_script,_active,_layer])
+
+write_csv("19-scene-object-script-map.csv", [
+    "scene","root_gameobject_file_id","root_name","gameobject_file_id","gameobject_name",
+    "depth_from_root","parent_transform_file_id","component_type","script_path","active","layer"
+], _scene_module_rows)
+
+_prefab_usage_rows = []
+_prefab_script_counts = Counter()
+for (_asset, _goid), _attached in sorted(_component_rows_by_asset_go.items()):
+    if not _asset.endswith(".prefab"): continue
+    for _comp in _attached:
+        if _comp[5] == "MonoBehaviour" or _comp[5] == "missing-component-fileID":
+            _prefab_usage_rows.append([_asset,_goid,_comp[2],_comp[3],_comp[5],_comp[6],_comp[7]])
+            if _comp[6]: _prefab_script_counts[(_comp[6],_asset)] += 1
+write_csv("20-prefab-script-usage.csv", [
+    "prefab_path","gameobject_file_id","gameobject_name","component_file_id",
+    "component_type","script_path","script_guid"
+], _prefab_usage_rows)
+
+_crossref_rows = []
+_all_script_paths = sorted(_source_by_path)
+for _script in _all_script_paths:
+    _scenes = sorted((scene,count) for (script,scene),count in _scene_script_counts.items() if script == _script)
+    _prefabs = sorted((prefab,count) for (script,prefab),count in _prefab_script_counts.items() if script == _script)
+    _crossref_rows.append([
+        _script, sum(n for _,n in _scenes), len(_scenes),
+        ";".join("%s (%s)" % (p,n) for p,n in _scenes),
+        sum(n for _,n in _prefabs), len(_prefabs),
+        ";".join("%s (%s)" % (p,n) for p,n in _prefabs)
+    ])
+write_csv("21-script-scene-prefab-crossref.csv", [
+    "script_path","scene_component_instances","scene_count","scene_usage",
+    "prefab_component_instances","prefab_count","prefab_usage"
+], _crossref_rows)
