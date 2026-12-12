@@ -190,22 +190,27 @@ for p in yaml_files:
         (scene_rows if p.suffix.lower() == ".unity" else prefab_rows).append(row)
         for missing_id in missing_component_ids:
             component_rows.append([path, go_id, obj["name"], missing_id, "", "missing-component-fileID", "", ""])
-    for event in pending_unity_events:
-        event_path, line, method, target_file_id, target_guid = event
-        target_info = component_lookup.get(target_file_id, {})
-        target_script = target_info.get("script", "")
-        target_go = target_info.get("game_object", "")
-        target_name = objects.get(target_go, {}).get("name", "")
-        if target_info:
-            method_found = method in methods_by_script.get(target_script, set()) if target_script else False
-            status = "method-found-in-target-script" if method_found else (
-                "method-not-found-in-target-script" if target_script else "external-or-unresolved-target-script")
-        elif target_guid:
-            status = "external-target-guid"
-        else:
-            status = "target-component-not-found-in-this-file"
-        unity_event_rows.append([event_path, line, method, target_file_id, target_guid,
-            target_script, target_name, target_info.get("type", ""), status])
+    component_lookup_by_asset[path] = component_lookup
+    object_names_by_asset[path] = {go_id: obj["name"] for go_id, obj in objects.items()}
+
+for event in pending_unity_events:
+    event_path, line, method, target_file_id, target_guid = event
+    component_lookup = component_lookup_by_asset.get(event_path, {})
+    objects_for_asset = object_names_by_asset.get(event_path, {})
+    target_info = component_lookup.get(target_file_id, {})
+    target_script = target_info.get("script", "")
+    target_go = target_info.get("game_object", "")
+    target_name = objects_for_asset.get(target_go, "")
+    if target_info:
+        method_found = method in methods_by_script.get(target_script, set()) if target_script else False
+        status = "method-found-in-target-script" if method_found else (
+            "method-not-found-in-target-script" if target_script else "external-or-unresolved-target-script")
+    elif target_guid:
+        status = "external-target-guid"
+    else:
+        status = "target-component-not-found-in-this-file"
+    unity_event_rows.append([event_path, line, method, target_file_id, target_guid,
+        target_script, target_name, target_info.get("type", ""), status])
 
 # Materials and shader source properties.
 material_rows, shader_rows = [], []
