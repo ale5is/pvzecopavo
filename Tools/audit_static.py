@@ -590,22 +590,27 @@ for _path, _src in _source_by_path.items():
             _kind = "SerializeReference" if "SerializeReference" in _attrs else ("SerializeField" if "SerializeField" in _attrs else "public-field-candidate")
             _serialized_rows.append([_path, _name, _type, _vis, _mods.strip(), _kind, _line, _attrs.strip()])
         _decl_spans.append((_fm.start(), _fm.end()))
-    # Identify public/protected methods and count textual call candidates outside their own declaration.
-    for _row in _method_map_rows:
-        if _row[0] != _path or _row[3] not in {"public", "protected"}: continue
-        _name, _decl_line = _row[2], int(_row[6])
-        _hits = []
-        for _other_path, _other_src in _source_by_path.items():
-            for _call in re.finditer(r"\b" + re.escape(_name) + r"\s*\(", _other_src):
-                _call_line = _line_at(_other_src, _call.start())
-                if _other_path == _path and abs(_call_line - _decl_line) <= 1: continue
-                # Ignore obvious declaration line; this remains a textual candidate map.
-                prefix = _other_src[max(0, _call.start()-100):_call.start()]
-                if re.search(r"\b(?:public|private|protected|internal)\b[^;{}]*$", prefix): continue
-                _hits.append((_other_path, _call_line))
-        _public_api_rows.append([_path, _row[1], _name, _row[5], _decl_line, len(_hits),
-                                 ";".join("%s:%s" % x for x in _hits[:80]),
-                                 "textual call candidates; overload/dispatch/reflection not resolved"])
+# Build one textual callsite index; avoid rescanning the whole project per method.
+_callsite_index = defaultdict(list)
+_method_declaration_locations = set()
+for _source_path, _source_text in _source_by_path.items():
+    for _decl in _method_decl_re.finditer(_source_text):
+        _method_declaration_locations.add((_source_path, _line_at(_source_text, _decl.start()), _decl.group(4)))
+    for _call in re.finditer(r"\b(\w+)\s*\(", _source_text):
+        _call_name = _call.group(1)
+        _call_line = _line_at(_source_text, _call.start())
+        if (_source_path, _call_line, _call_name) in _method_declaration_locations:
+            continue
+        _callsite_index[_call_name].append((_source_path, _call_line))
+
+# Emit call candidates for each public/protected method declaration.
+for _row in _method_map_rows:
+    if _row[3] not in {"public", "protected"}: continue
+    _path, _name, _decl_line = _row[0], _row[2], int(_row[6])
+    _hits = _callsite_index.get(_name, [])
+    _public_api_rows.append([_path, _row[1], _name, _row[5], _decl_line, len(_hits),
+                             ";".join("%s:%s" % x for x in _hits[:80]),
+                             "textual call candidates; overload/dispatch/reflection not resolved"])
     # Frame callback body scan for possible cost centers. Candidate only; no timing inference.
     for _mm in _method_decl_re.finditer(_src):
         _method_name = _mm.group(4)
