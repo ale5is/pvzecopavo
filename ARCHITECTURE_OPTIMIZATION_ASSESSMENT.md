@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Después de completar la trazabilidad funcional, evaluar qué partes conviene rediseñar para que el proyecto sea más fácil de mantener, ampliar y optimizar, sin cambiar las reglas del juego ni romper escenas, prefabs, AnimationEvents, guardados o multijugador.
+Tras completar la auditoría estática y la trazabilidad dirigida disponible, evaluar qué partes conviene rediseñar para que el proyecto sea más fácil de mantener, ampliar y optimizar, sin cambiar las reglas del juego ni romper escenas, prefabs, AnimationEvents, guardados o multijugador.
 
 Esta evaluación usa la rama \`refactor/architecture-audit\` y la inspección directa de los scripts. Es una propuesta de arquitectura; no declara mejoras de rendimiento medidas ni implementa todavía extracciones.
 
@@ -68,16 +68,15 @@ Regla: Domain no depende de Presentation, UI no llama directamente a managers gl
 
 **Compatibilidad:** LVManager permanece como fachada temporal y conserva UnityEvents, AnimationEvents y llamadas públicas usadas por assets. Las reglas de servidor siguen en servidor.
 
-### C. SeedBank → interfaz + casos de uso de selección/colocación
+### C. SeedBank → presentación + selección de cartas
 
 - \`SeedBankPresenter\`: slots, animaciones, drag/drop, cooldown visual y feedback.
 - \`CardSelectionService\`: selección, reemplazo, orden y persistencia de cartas.
-- \`PlantPlacementValidator\`: terreno, grid, modo, equipo y restricciones.
-- \`PlantPlacementUseCase\`: transacción de confirmar/crear/cobrar/notificar.
-- \`ZombiePlacementUseCase\`: validación y solicitud de spawn de zombis.
-- \`CardCooldownService\`: cooldown y reglas de disponibilidad.
+- \`CardCooldownPresenter/Service\`: estado y presentación de cooldown, manteniendo la autoridad en el servidor.
+- \`PlantPlacementValidator\` y \`PlantPlacementUseCase\`: destinos candidatos fuera de SeedBank, solo después de identificar el punto real que confirma y crea la entidad.
+- \`ZombiePlacementUseCase\`: destino candidato separado; rastrear primero sus emisores y validadores reales.
 
-**Compatibilidad:** no separar Imitater ni reemplazos de planta hasta conservar identidad, coste, grid, OnlineId y orden de replicación. El cobro debe ser transaccional: no cobrar si falla la creación.
+**Corrección de alcance:** SeedBank es principalmente presentación/selección/gestión de cartas y coordinación de solicitudes. La validación y ejecución final de placement también viven en otros componentes; no atribuir toda la colocación a SeedBank. El mapa de callers y autoridad debe localizar el método que confirma creación/cobro/replicación antes de extraerlo. No separar Imitater ni reemplazos de planta hasta conservar identidad, coste, grid, OnlineId y orden de replicación. El cobro debe seguir siendo transaccional: no cobrar si falla la creación.
 
 ### D. ZombieManager / ZombieBase → registro, factory y controladores
 
@@ -179,3 +178,10 @@ No introducir Jobs/Burst/ECS ni pooling masivo por moda: primero capturar baseli
 La arquitectura sí se puede mejorar de forma sustancial. La mayor rentabilidad inicial está en GameManager, SeedBank, LVManager, ZombieManager y la frontera de red. No conviene reescribir todo de una vez: se recomienda fachada de compatibilidad + extracción por casos de uso + pruebas de equivalencia. Esto permite reorganizar escenas después sin acoplar la migración de datos, gameplay y presentación en un único cambio de alto riesgo.
 
 **Estado:** evaluación/documentación solamente. No se modificaron scripts de gameplay, escenas, prefabs, protocolos ni guardados; no se ejecutó una build de juego.
+
+
+## Addendum de precisión de alcance (12-12-2026)
+
+La auditoría dirigida de métodos corrigió la atribución de responsabilidades de SeedBank: no es dueño único de toda la validación/ejecución de placement. La nueva arquitectura debe separar selección/presentación de cartas y rastrear por separado el componente que confirma la creación real, cobro, registro en grid y replicación. El destino PlantPlacementUseCase es una extracción propuesta, no una clase que pueda trasladarse mecánicamente desde SeedBank.
+
+La evaluación de rendimiento sigue siendo hipotética. El informe estático localizó 87 candidatos de operaciones potencialmente costosas en callbacks de frame; ninguno se declara cuello de botella sin Unity Profiler y escenarios reproducibles. Primero capturar CPU/GPU, memoria, GC Alloc y frame time en oleadas representativas; luego optimizar solo los hotspots medidos.
