@@ -73,7 +73,7 @@ public static class ProjectAuditRunner
         Prefabs.AppendLine("prefab_path,game_object_path,component_type,script_path,missing_script");
         Scenes.AppendLine("scene_path,root_index,game_object_path,active,component_type,script_path");
         Materials.AppendLine("material_path,shader_name,shader_path,render_queue,keywords,shader_properties,texture_bindings");
-        References.AppendLine("asset_path,object_path,component_type,property_path,reference_name,reference_type,issue");
+        References.AppendLine("asset_path,object_path,component_type,property_path,reference_name,reference_type,reference_path,guid,local_file_id,issue");
 
         string[] scripts = AssetDatabase.FindAssets("t:MonoScript", new[] { "Assets" });
         string[] clips = AssetDatabase.FindAssets("t:AnimationClip", new[] { "Assets" });
@@ -255,6 +255,12 @@ public static class ProjectAuditRunner
         {
             AnimatorState state = states[i].state;
             string statePath = prefix + "/" + state.name;
+            Controllers.AppendLine(string.Join(",", new[] {
+                Csv(path), layer.ToString(), Csv(statePath),
+                Csv(state.motion == null ? "" : AssetDatabase.GetAssetPath(state.motion)),
+                "state", Csv("speed=" + state.speed + ";cycleOffset=" + state.cycleOffset +
+                    ";writeDefaultValues=" + state.writeDefaultValues + ";tag=" + state.tag)
+            }));
             AddMotion(path, layer, statePath, state.motion);
             AnimatorStateTransition[] transitions = state.transitions;
             for (int t = 0; t < transitions.Length; t++)
@@ -287,6 +293,16 @@ public static class ProjectAuditRunner
             string path = PathFor(guids[i]);
             AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
             if (controller == null) continue;
+            AnimatorControllerParameter[] parameters = controller.parameters;
+            for (int p = 0; p < parameters.Length; p++)
+            {
+                AnimatorControllerParameter parameter = parameters[p];
+                Controllers.AppendLine(string.Join(",", new[] {
+                    Csv(path), "-1", Csv("parameter/" + parameter.name), "",
+                    "parameter", Csv(parameter.type + ";defaultFloat=" + parameter.defaultFloat +
+                        ";defaultInt=" + parameter.defaultInt + ";defaultBool=" + parameter.defaultBool)
+                }));
+            }
             AnimatorControllerLayer[] layers = controller.layers;
             for (int l = 0; l < layers.Length; l++)
                 AuditStateMachine(path, l, layers[l].name, layers[l].stateMachine);
@@ -319,12 +335,24 @@ public static class ProjectAuditRunner
             if (property.propertyType == SerializedPropertyType.ObjectReference)
             {
                 UnityEngine.Object reference = property.objectReferenceValue;
+                if (reference != null)
+                {
+                    string referencePath = AssetDatabase.GetAssetPath(reference);
+                    string referenceGuid = "";
+                    long localId = 0;
+                    AssetDatabase.TryGetGUIDAndLocalFileIdentifier(reference, out referenceGuid, out localId);
+                    References.AppendLine(string.Join(",", new[] {
+                        Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName),
+                        Csv(property.propertyPath), Csv(reference.name), Csv(reference.GetType().FullName),
+                        Csv(referencePath), Csv(referenceGuid), localId.ToString(), "serialized-reference"
+                    }));
+                }
                 if (reference == null && property.objectReferenceInstanceIDValue != 0)
                 {
                     missingReferences++;
                     References.AppendLine(string.Join(",", new[] {
                         Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName),
-                        Csv(property.propertyPath), "", "", "missing-object-reference"
+                        Csv(property.propertyPath), "", "", "", "", "", "missing-object-reference"
                     }));
                 }
             }
