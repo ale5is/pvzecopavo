@@ -446,3 +446,18 @@ Se cruzaron los CSV `06-scene-hierarchy.csv` (YAML estático), `19-scene-object-
 - Los 32 root objects y sus nombres coinciden; no hay diferencia en la cantidad de raíces.
 
 Por tanto, la jerarquía de escena está inventariada en 2/2 escenas y 1.633/1.633 objetos. Para reconstruir componentes se debe usar el CSV de Unity Editor como autoridad de componentes importados y el YAML estático para fileID/GUID/relaciones serializadas; los dos informes se complementan y no deben forzarse a tener igual número de filas cuando hay prefab inheritance.
+
+
+## 27. Reconnect UI: dependencia crítica y evento legado `ConfirmPassword`
+
+Se cruzaron el estado activo de escena, el script adjunto y los callers de red:
+
+- En `Assets/Scenes/level0.unity`, `Canvas/HostPassword` tiene `activeSelf=false` y contiene el componente `ReConnect`. Sus hijos (`HostPassword`, `Confirm`, etc.) pueden tener `activeSelf=true`, pero permanecen `activeInHierarchy=false` por el padre inactivo.
+- `ReConnect.Awake()` es el único punto encontrado que asigna `ReConnect.Instance = this`. Si el GameObject permanece inactivo al iniciar, `Awake` no se ejecuta y el singleton queda null.
+- `OnlineNetworkClient.ProcessConnection` comprueba `ReConnect.Instance`; si es null, llama `CloseClient()` y abandona el procesamiento de esa notificación. `OnlineNetworkClient.ConnectOver` solo abre la UI si la instancia existe. `OnlineNetworkServer` llama `ReConnect.Instance?.OpenInit(false)` y actualiza la lista de espera mediante la misma instancia.
+- La matriz de dependencias no encuentra otro setter de `ReConnect.Instance` ni otro componente que active `Canvas/HostPassword` por nombre. El static map registra solo los callers de red y la propia clase.
+- El botón `Canvas/HostPassword/HostPassword/Confirm` conserva un UnityEvent hacia `UIManager.ConfirmPassword`, pero ese método no existe en `UIManager.cs`; es el único UnityEvent sin método público coincidente en el Editor. El `ReConnect` actual no implementa `ConfirmPassword` ni usa contraseña; `MultiplayerUI` contiene campos separados para password de host local, join local y Relay.
+
+**Conclusión de auditoría:** hay una posible ruptura de inicialización del singleton de reconexión y un botón legado sin handler, ambos en el mismo panel inactivo. No eliminar el panel ni reemplazar el evento automáticamente: primero probar la secuencia real de desconexión/reconexión. Para la nueva arquitectura, separar `ReconnectCoordinator` (siempre activo, dueño de estado/red) de `ReconnectOverlayView` (UI activable), inyectar la vista y evitar que el singleton dependa de que un panel visual esté activo.
+
+**Pruebas obligatorias antes de migrar:** arranque con panel cerrado y `ReConnect.Instance` válido; desconexión del cliente en partida; espera de reingreso en host; actualización de lista de jugadores; reingreso exitoso; Give Up en host/cliente; restauración de `Time.timeScale` en todos los caminos; y verificación de que el botón Confirm no se invoca o recibe el handler correcto. El hallazgo queda como riesgo funcional alto hasta ejecutar Play Mode host/cliente.
