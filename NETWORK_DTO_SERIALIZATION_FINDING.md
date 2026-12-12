@@ -112,3 +112,37 @@ Se cotejaron los 47 archivos `.cs` de `Assets/Scripts/03_Multiplayer/Messages/` 
 **Control de cobertura:** los otros 23 archivos de mensajes tienen atributo Serializable o no son parte de este hallazgo. Entre ellos, `CommandBag`, `PlantSpawn`, `ZombieSpawn`, `GameOver`, `GraveStoneSpawn`, `LightingSpawn`, `LoadLVBag`, `OnlinePlayerInfo`, `PlantPreview`, `PlayerInfo`, `PuddleSpawn`, `ShovelPreview`, `SunNumBag`, `SunSpawn`, `SynItem`, `SynMap`, `TimeCmd`, `ToolApply`, `UpdateCardCD`, `WaveComing`, `WeatherChange`, `ZombiePreview` y `ZombieSpawnApply` ya llevan el atributo. El directorio contiene 48 archivos; esta cuenta incluye los 25 faltantes y 23 controles positivos.
 
 **Clasificación de uso:** 23 de los 25 faltantes están referenciados por `JsonUtility.FromJson<T>` en los routers; `SlotMchBag` tiene uso cliente en `JsonUtility.ToJson`; `WaitReconnectBag` no aparece en esos routers y queda como legacy/no consumidor identificado. No eliminarlo sin una búsqueda completa de referencias dinámicas/serializadas.
+
+## 7. Matriz de consumo directa (routers actuales)
+
+Los callsites se verificaron leyendo los dos routers de la rama base `repair/sun-coin-shader-animation-audit`. Las líneas son referencias para localizar el código; no son identificadores estables tras una edición.
+
+| DTO sin atributo | Deserialización `FromJson<T>` | Serialización `ToJson` / envío |
+|---|---|---|
+| `ConnectInfo` | Client: 643 | No se encontró envío de este DTO en el cliente; el mensaje inicial usa texto directo |
+| `ReConnectInfo` | Client: 705 | No DTO sender directo identificado |
+| `SelectCard` | Client: 851; Server: 1189 | Client: método `SelectCard`, type1/type2 `(1,4)` |
+| `SelectPrepare` | Client: 884; Server: 1198 | Client: método `SelectPrepare`, `(1,5)` |
+| `PlayerMap` | Client: 909; Server: 1180 | Client: `ChangeMap`, `(1,3)` |
+| `PvPTeamList` | Client: 951 | Emisión del host debe rastrearse en el método que construye la lista |
+| `PvPModeSyn` | Client: 960 | Emisión del host debe rastrearse en el método que sincroniza modo |
+| `SpectList` | Client: 969 | Emisión del host debe rastrearse en el método que sincroniza espectadores |
+| `AddCardBag` | Client: 985 | Emisión del host debe rastrearse en el método que actualiza cartas |
+| `FlagMeterSyn` | Client: 1001 | Emisión del host debe rastrearse en el método que actualiza FlagMeter |
+| `TimetableSyn` | Client: 1010 | Emisión del host debe rastrearse en el método que sincroniza el timetable |
+| `ClickedSun` | Client: 1095; Server: 1152 | Client: `ClickedSun(ClickedSun)`, `(1,2)` |
+| `PortalSpawn` | Client: 1271 | Emisión del host debe rastrearse en el handler de portal |
+| `SynGrid` | Client: 1280 | Emisión del host debe rastrearse en el handler de sincronización de grid |
+| `SynBooty` | Client: 1289 | Emisión del host debe rastrearse en el handler de loot |
+| `VaseSpawn` | Client: 1314 | Emisión del host debe rastrearse en el handler de jarrones |
+| `CardSpawn` | Client: 1323 | Emisión del host debe rastrearse en el handler de cartas |
+| `MeltSpawn` | Client: 1332 | Emisión del host debe rastrearse en el handler de derretimiento |
+| `FallHailSpawn` | Client: 1341 | Emisión del host debe rastrearse en el handler de granizo |
+| `PrivateChatMsg` | Client: 1465; Server: 1897 | Client: `SendPrivateChatMsg`, `(2,1)` |
+| `GetAcvment` | Client: 1563 | Emisión del host debe rastrearse en el handler de logros |
+| `JoinTeamApply` | Server: 1334 | Client: `ApplyJoinTeam`, `(1,12)` |
+| `JoinSpecApply` | Server: 1351 | Client: `ApplyJoinSpect`, `(1,13)` |
+| `SlotMchBag` | No se deserializa en los routers actuales | Client: `SendSlotMBag`, `(1,14)`; el servidor rechaza actualmente el mensaje sin parsear el DTO |
+| `WaitReconnectBag` | No se deserializa en los routers actuales | No sender directo localizado |
+
+Los emisores de los DTO server→client marcados “debe rastrearse” son parte del siguiente cruce de protocolo: el atributo no debe ser el motivo para modificar el envelope, la dirección o los códigos. Para la migración, el cambio seguro es solo añadir el atributo en las 25 declaraciones y conservar cada callsite/payload exactamente. No se debe activar el mensaje `SlotMchBag` en el servidor ni añadir un handler para `WaitReconnectBag`.
