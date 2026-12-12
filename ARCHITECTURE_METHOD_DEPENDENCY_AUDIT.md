@@ -160,3 +160,22 @@ Cada lote debe incluir mapa de callers, miembros públicos/serializados afectado
 **Datos de catálogo adicionales:** `GetPlantByType` contiene aliases que comparten prefab (`ExplodeNut/HugeNut/WallNut → WallNut`, `RepeaterReverse → Repeater`); `GetNewPlant` aplica el tipo concreto al componente después de instanciar. `GetPlantName` mantiene nombres de display hardcodeados en chino. El nuevo `PlantCatalog` debe conservar aliases y separar `PlantType` estable de `DisplayNameKey`/localización; no reordenar enums serializados ni usar el nombre visible como ID.
 
 **Orden de inicialización actual (importante para la refactorización):** `PoolManager.GetObj` separa el objeto, llama `SetActive(true)` y después `PerformanceMode.ApplyTo`. `PlantManager.GetNewPlant` asigna `SetType` para variantes, `PlacePlayer`, parent y finalmente `SetPlantType` después de esa activación. `ZombieManager.GetSummonZombie` obtiene el objeto ya activo, llama `SummonInit`, asigna `PlacePlayer`/`zombieType` y luego parent; algunos callers ejecutan `Init` después. En las carpetas Plant/Zombie no hay `Awake/OnEnable` en las entidades base/subclasses detectadas (solo `PlantAnimEvent.Start` y `ZombieAnimEvent.Start`), y los SWF OnEnable registran clips/controllers. El orden parece tolerado hoy, pero debe ser una prueba de contrato: no cambiar a activate-after-initialize sin validar `OnEnable`, `Start`, Animator, SWF, `PerformanceMode` y callbacks de red.
+
+
+## 3.12 GameManager — facade monolítica de sesión, persistencia y contenido
+
+**Tamaño observado:** 65,674 bytes, 2,154 líneas, 40 métodos declarados y 6 dependencias singleton aproximadas. `GameManager.Instance` se inicializa en `Awake` del root activo `Managers`; no depende de una vista inactiva. Hoy concentra:
+
+| Área mezclada | Métodos/estado representativo | Destino propuesto |
+|---|---|---|
+| Perfil y archivos de usuario | `SaveUserProfile`, `TryReadUserProfile`, `IsManagedProfileDirectory`, `IsCurrentProfileDirectory`, `TryWriteSaveFile`, `TryLoadSaveFile`, `TryLoadLastSave`, `TryLoadFirstAvailableSave` | `ProfileRepository`, `SaveFileStore` |
+| Bootstrap y ciclo de app | `Awake`, `Start`, `InitializeStartup`, `OnApplicationPause`, `OnApplicationQuit`, `PrepareEmptySaveState` | `GameBootstrap`, `AppLifecycleCoordinator` |
+| Save/progreso | `LoadSave`, `LoadSaveInternal`, `SaveUserInfo`, `SaveSAInfo`, `GetLvSave`, `LoadLvInfo`, `SaveLvInfo`, `GetLvSaves`, `AddNewPlant` | `ProgressionService`, `SaveRepository`, `Achievement/StatsService` |
+| Configuración | `LoadSetting`, `SaveSetting`, `currentSetting`, `isAndroid`, `VersionCode` | `SettingsRepository`, `PlatformContext`, `BuildInfo` |
+| Contenido custom | `SaveCustomMapFile`, `SaveCustomLevelFile`, `DeleteManagedCustomContentFile`, `GetCustomMapReference`, `LoadCustomMapFile`, `LoadCustomLevelFile`, `CreateNewCustomMap`, `CreateNewCustomLv` | `CustomContentRepository`, `CustomContentCatalog` |
+| Cifrado/rutas | `Encrypt`, `Decrypt`, `GetCustomContentPath`, `IsManagedCustomContentFile` | `SaveCodec`, `ContentPathPolicy` |
+| Sesión/red | `isOnline`, `HostName`, `isServer/isClient`, `LocalPlayerSave` | `SessionContext` (solo estado de sesión, no archivos) |
+
+**Contratos que deben permanecer byte-a-byte compatibles:** nombres de archivo `Player.config` y `SAAInfo.config`; estructura de `UserSave`, `LvSave`, `StatsAndAcvSave`, `SettingSave`, `CustomMapSave` y `CustomLevelSave`; algoritmo/clave de `Encrypt/Decrypt`; reglas de perfil gestionado y rutas de contenido; fallback entre último save y primer save válido; escritura segura por archivo temporal; creación de valores por defecto; persistencia en pause/quit. La referencia de `StatsManager` está serializada en GameManager aunque su vista viva inactiva; mantenerla temporalmente o sustituirla por `StatsService` activo.
+
+**Riesgos de refactor:** no ejecutar dos escrituras simultáneas al dividir `OnApplicationPause`/`OnApplicationQuit`; no cambiar `SavePath`/`lastSavePath` ni la política de perfiles sin migrador; no tratar custom maps/levels como archivos arbitrarios (el código valida categoría/ruta y referencias); no cambiar la secuencia de `InitializeStartup` porque otros singletons/UI dependen del orden de carga. `GameManager` debe quedar como facade de compatibilidad durante la migración, delegando a servicios inyectados, y eliminarse solo cuando no queden callers directos.
