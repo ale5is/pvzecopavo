@@ -206,15 +206,15 @@ La auditoría de Editor ya se ejecutó correctamente usando los secretos existen
 
 ### Resultados de Editor confirmados
 - Inventario: 472 MonoScripts, 416 AnimationClips, 155 AnimatorControllers, 250 prefabs, 165 materiales, 58 shaders y 2 escenas. Se pudieron recorrer **247/250 prefabs**; tres fallaron al abrirse.
-- **200 componentes Missing Script en 23 prefabs**. De ellos, 195 están en 19 prefabs de la familia DebugUI; los cinco restantes están en cuatro prefabs de gameplay: `Star.prefab` (1), `Zombie_jackson.prefab` (2), `RhombusPortal.prefab` (1) y `SquarePortal.prefab` (1). No se elimina ni sustituye ninguno sin identificar primero el GUID/clase original y su función. La ausencia de un paquete DebugUI en `Packages/manifest.json` no basta para decidir qué componente debe restaurarse.
+- **200 componentes Missing Script en 23 prefabs** dentro de los 247 que Unity pudo recorrer. Los 195 DebugUI ya tienen mapeo estático exacto de GUID/clase: 195/195 `mapped`, validado por el workflow 49038159560 y el informe `27-debugui-script-remap.csv`; no se aplicó aún la reparación. Los cinco restantes corresponden a Light2D en `Star.prefab` (1), `Zombie_jackson.prefab` (2), `RhombusPortal.prefab` (1) y `SquarePortal.prefab` (1); el GUID correcto `073797afb82c5a1438f328866b10b3f0` está respaldado por el historial y prefabs de referencia. Restauración y validación Unity siguen pendientes. La ausencia de un paquete DebugUI en `Packages/manifest.json` no basta por sí sola para eliminar o reemplazar componentes.
 - Tres prefabs no pudieron recorrerse: `Assets/GameObject/EFObj.prefab`, `Assets/GameObject/Heronsbill.prefab` y `Assets/GameObject/Zombie_digger.prefab`. Unity informa que cada uno contiene dos GameObjects raíz y esperaba exactamente uno. Sus jerarquías internas quedan fuera de los 247 recorridos.
 - Cuatro referencias de objeto serializadas no resuelven: `Star.light2`; `Zombie_jackson.SpotLight`; `Zombie_jackson.CircleLight`; y `Assets/Scenes/level0.unity`, objeto `New/Zombie_boss.fla._Stage_`, componente `FTRuntime.SwfClip`, campo `_clip`.
 - 170 UnityEvent persistentes fueron inspeccionados; uno no encuentra método público en el destino: `UIManager.ConfirmPassword`, botón `Confirm` en `Canvas/HostPassword/HostPassword/Confirm` de `level0.unity`. El comportamiento previsto sigue sin inferirse ni reasignarse.
 - Los 427 AnimationEvents inspeccionados tienen al menos un nombre candidato C#; esto no demuestra receiver/overload válido ni ejecución real.
 
 ### Consecuencias para el plan
-1. Antes de refactorizar UI, restaurar o retirar con decisión documentada los componentes DebugUI perdidos; primero resolver sus GUID y procedencia. No asumir que son prescindibles por ser widgets de depuración.
-2. Prioridad alta: identificar los cinco Missing Script en prefabs de gameplay, las dos referencias de luces de Jackson y la referencia `SwfClip._clip`. Revisar además si los dos campos de luz deben apuntar a componentes URP 2D existentes o a otros objetos; no asignar por nombre sin verificar.
+1. Antes de refactorizar UI, aplicar en un lote aislado los 195 GUID DebugUI ya mapeados en `Tools/debugui-script-guid-map.json`, conservando todos los fileID y campos serializados; importar en Unity y probar interacción/estilos. No asumir que son prescindibles por ser widgets de depuración.
+2. Prioridad alta: restaurar el GUID de Light2D de los cinco componentes gameplay manteniendo sus fileID y valores serializados; al resolverse la clase deben volver a enlazarse `Star.light2`, `JacksonZombie.SpotLight` y `JacksonZombie.CircleLight`. Recuperar por separado el asset original de `SwfClip._clip`; no asignar un clip parecido.
 3. Reparar la estructura raíz de EFObj, Heronsbill y Zombie_digger conservando los Transform locales, orden de hijos, AnimationEvents y referencias fileID. Primero comparar YAML y consumidores; no envolver ni reparentar automáticamente.
 4. Recuperar el comportamiento de `ConfirmPassword` desde el flujo de contraseña, historial y referencias UI antes de tocar el UnityEvent.
 5. Reejecutar el auditor y exigir cero Missing Script no clasificados, cero referencias perdidas no justificadas y apertura de los 250 prefabs antes de declarar completa la auditoría de assets.
@@ -267,3 +267,12 @@ El inventario YAML completo encuentra **seis** componentes con GUID c88ab... (no
 Unity Editor registró que EFObj, Heronsbill y Zombie_digger no se pueden cargar porque detecta dos GameObjects raíz. El índice YAML actual/histórico identifica un único Transform raíz visible en cada archivo; por tanto existe una discrepancia entre el recorrido YAML y PrefabUtility que aún no está explicada. No combinar ni reparentar objetos a ciegas: capturar la jerarquía desde Unity Prefab Mode y determinar cuál es el segundo root que Unity está contando.
 
 El alcance confirmado de Missing Script en los 247 prefabs que sí abrió Unity es 200 (195 DebugUI + 5 Light2D); el inventario estático añade el sexto Light2D potencial en Zombie_digger, dentro de un prefab no inspeccionado. No sumar ese sexto como Missing Script confirmado hasta que Unity pueda cargar el prefab.
+
+
+### Addendum de cierre de preparación de GUID (12-12-2026)
+
+La correspondencia de los 195 componentes DebugUI ya está completa y validada estáticamente: 195 filas mapeadas, cero GUID sintéticos sin correspondencia y cero discrepancias de conteo (run 49038159560). El reemplazo preparado toca exclusivamente `m_Script`; se conservan fileID, GameObject, campos, layout y eventos. Falta aplicar el lote y verificar importación/funcionamiento en Unity.
+
+El GUID correcto de Light2D para los cinco componentes Missing Script de gameplay también está identificado por comparación histórica: `073797afb82c5a1438f328866b10b3f0`. El sexto componente en Zombie_digger sigue como candidato estático, porque Unity no pudo abrir ese prefab. Ningún GUID se ha cambiado en prefabs todavía.
+
+La inspección YAML actual de EFObj, Heronsbill y Zombie_digger confirma un solo Transform con `m_Father: {fileID: 0}` por archivo, pero Unity Editor informó dos raíces al cargar cada uno. La discrepancia sigue abierta: falta reproducir el mensaje exacto desde Prefab Mode/Editor y determinar qué raíz adicional detecta Unity. No envolver ni reparentar hasta demostrar la causa.
