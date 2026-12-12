@@ -946,9 +946,9 @@ public class SeedBank : MonoBehaviour
             PlantCard card = slotList[i];
             if (card != null &&
                 card.isChoosed &&
-                card.myPlantCard != null &&
-                card.myPlantCard.CardPlantType == plantType &&
-                card.myPlantCard.CardZombieType == zombieType)
+                card.MyPlantCard != null &&
+                card.MyPlantCard.CardPlantType == plantType &&
+                card.MyPlantCard.CardZombieType == zombieType)
             {
                 return card.CardId;
             }
