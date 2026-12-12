@@ -279,6 +279,8 @@ La implementación nueva debe centralizar `CommandPermissionPolicy` y validar ta
 
 `Grid` tiene seis métodos de comportamiento y muchos campos serializados por celda: `Point`, `Position`, tipo de equipo, ocupación, agua/hielo/sombra/puddle, pendiente, bloqueos de colocación de zombie, lápidas, cráteres, escaleras, snow, vases, cage y customTile. También recibe `SynGrid` para estado remoto y sincroniza ladder/grave/state.
 
+**Contrato de red crítico:** `SocketSave.SynGrid` carece de `[Serializable]`, aunque `OnlineNetworkServer.SendGridState` lo pasa a `JsonUtility.ToJson` (3/7) y el cliente usa `JsonUtility.FromJson<SynGrid>` (3/7). `Grid.HaveLeftLadder/HaveRightLadder` lo crea con `SynCode[0]=2`, `[1]=1|2` y `isHave`; el cliente aplica `ClientSynState`. Fix preparado: `[System.Serializable]` en `SynGrid` y round-trip test de `GridPos`, `isHave`, cuatro `SynCode`, creación/eliminación de ladder host/cliente. No cambiar códigos ni IDs de mensaje.
+
 **Destino propuesto:** mantener un componente liviano por celda; extraer `GridState`/`GridHazardState` solo si se preservan exactamente los campos/valores serializados y el contrato `SynGrid`. No reemplazar todos los grids por una matriz pura hasta demostrar equivalencia de coordenadas, mapas apilados, agua/hielo, PvP y mapas custom. `Grid` es el límite de dominio para placement/queries, no un presenter UI.
 
 ## 3.22 MapBase — base abstracta de entorno por mapa
