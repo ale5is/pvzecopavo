@@ -136,3 +136,47 @@ La ausencia de referencias directas no prueba que un shader sea descartable: TMP
 - [URP 14.0 — Changelog](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@14.0/changelog/CHANGELOG.html): incluye correcciones específicas de GLES2/GLES en la rama 14.x.
 - [URP 14.0 — Light2D API](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@14.0/api/UnityEngine.Rendering.Universal.Light2D.html): define Light2D como luz 2D utilizada con el 2D Renderer.
 - [URP 14.0 — 2D Renderer Data](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@14.0/manual/2DRendererData-overview.html): configuración del renderer y de la iluminación 2D.
+
+
+## 4.4 Contratos concretos de los dos shaders usados
+
+### CausticEffect: fallback manual reproducible
+
+Se inspeccionaron `CausticEffectMat.mat`, ambos prefabs consumidores y el shader generado:
+
+- No hay archivo fuente `.shadergraph` en el repositorio; solo está `Assets/Shader/Shader Graphs_CausticEffect.shader`. No se puede editar el grafo original desde Shader Graph sin recuperar ese archivo.
+- El material usa la textura `Assets/Texture2D/pool_caustic_effect.png` en la propiedad `_SampleTexture2D_d8d34466f5714a48a7a8cb8d46a4e209_Texture_1`. `_MainTex` está vacío y usa el default blanco.
+- Valores de material que sí afectan al shader: `_WorldSpace=0`, `_FogSize=1.2`, `_FogColor=(0,0.67526317,1,1)`, `_Fog_Speed=(0.05,-0.05,0,0)`, `_Speed2=(0.05,-0.2,0,0)`, `_Scale=(1,0.6,0,0)`.
+- Los objetos consumidores se llaman `pool_caustic_effect` y son `SpriteRenderer` en `BackYard.prefab` y `CustomYard.prefab`. Ambos usan el mismo material.
+- El fragment shader solo muestra dos muestras 2D multiplicadas y tintadas; las propiedades `unity_Lightmaps`, `unity_LightmapsInd` y `unity_ShadowMasks` son declaraciones ocultas de arrays añadidas por el shader generado y no se muestrean en el fragment actual.
+
+La sustitución preparada es un shader manual multi-API que conserve las propiedades visibles del material y dos subshaders: uno GLES2 con `#pragma target 2.0`, `#pragma only_renderers gles`, `sampler2D/tex2D` y sin declaraciones de arrays; otro para GLES3/Vulkan que conserve el shader actual de alta calidad. La lógica de fragment del fallback debe seguir este contrato (no cambiar UV ni velocidades):
+
+```hlsl
+float2 baseUV = lerp(
+    input.uv * float2(_Scale.x, _Scale.y),
+    input.positionWS.xz / max(abs(_FogSize), 0.001),
+    saturate(_WorldSpace)
+);
+float time = _Time.y;
+float2 uv1 = baseUV + _Fog_Speed.xy * time;
+float2 uv2 = baseUV + _Speed2.xy * time;
+half3 caustics =
+    tex2D(_MainTex, uv1).rgb *
+    tex2D(_SampleTexture2D_d8d34466f5714a48a7a8cb8d46a4e209_Texture_1, uv2).rgb;
+return half4(caustics * _FogColor.rgb, 1.0);
+```
+
+El shader nuevo debe conservar `RenderPipeline=UniversalPipeline`, `Queue=Geometry`, `RenderType=Opaque`, `Cull Back`, `ZWrite On`, `ZTest LEqual` y un pase `UniversalForward`. Si los objetos se van a dibujar por Renderer2DData, debe agregarse también un pase compatible con ese renderer; no asumir que `UniversalForward` será suficiente allí. Al reemplazar el shader del material, conservar sus valores y la textura `pool_caustic_effect.png`; no asignar otra textura ni copiar valores de otro material.
+
+### LitPlantShader2: límite de texturas y ruta GLES2
+
+El pase `Universal2D` declara cuatro texturas propias (`_MainTex`, `_MaskTex`, `_EyeTex`, `_AlphaTex`) y el include `CombinedShapeLightShared.hlsl` aporta hasta cuatro texturas de blend style (`_ShapeLightTexture0..3`). El peor caso del pase iluminado es ocho unidades de textura, justo el mínimo GLES2; hay que verificar el número de unidades reales y las variantes activas en el dispositivo objetivo.
+
+- El pase `NormalsRendering` usa `_MainTex` y `_NormalMap`; no suma las cuatro shape lights.
+- El pase `UniversalForward` es fallback no iluminado y usa las texturas propias.
+- No hay `UNITY_INSTANCING_BUFFER_START` ni `UNITY_ACCESS_INSTANCED_PROP`; las macros de instancia no transportan propiedades personalizadas. La variante GLES2 puede ser no instanciada, pero debe conservar el pase 2D y el pase de normales.
+- Los cuatro `USE_SHAPE_LIGHT_TYPE_0..3` son variantes explícitas. Si el dispositivo queda corto de unidades, la cantidad de blend styles solo se puede reducir después de inventariar los `blendStyleIndex` de todas las luces y confirmar el aspecto; no desactivar estilos a ciegas.
+
+La primera prueba de migración debe ser una variante GLES2 con target 2.0 y sin instancing, manteniendo el HLSL de iluminación 2D, máscaras, ojos, alpha externo y normal map. El target se debe validar con el compilador GLES20; si `CombinedShapeLightShared` o las unidades de textura impiden compilar, preparar una variante de menos blend styles con equivalencia visual documentada. No sustituir directamente por un shader unlit.
+
