@@ -223,3 +223,10 @@ Los pares se deben leer con su dirección: por ejemplo (1,0) cliente→servidor 
 - Mantener la identidad del jugador derivada de `clientId`; nunca aceptar PlayerName/PlacePlayer de payload como autoridad.
 - Los pares que no tienen emisor conocido deben permanecer como legacy/unknown hasta completar búsqueda de referencias; no borrarlos solo porque no aparecen en la API pública.
 - El handler host local debe probarse porque `SendMsg` reenvía a `ReceiveClientMessage` cuando el NetworkManager local es servidor.
+
+
+## Reconnect lifecycle dependency (12-12-2026)
+
+The wire contract `ReConnectInfo` is present, but the current scene binding introduces a lifecycle risk: `Canvas/HostPassword` is inactive at scene start and owns `ReConnect`, while `ReConnect.Instance` is assigned only in `Awake`. `OnlineNetworkClient.ProcessConnection` closes the client when that singleton is null; `ConnectOver` only opens the reconnect UI if it exists; host-side `OnlineNetworkServer` uses the same optional singleton for waiting-player state. No other singleton assignment or explicit activation path was found in the static dependency map. This is not a protocol-format defect; it is a scene/service-lifecycle coupling that can suppress reconnect behavior.
+
+Migration requirement: keep reconnect coordination alive independently of the overlay. Move network/reconnect state into an always-active service or initialize it explicitly before connection callbacks, inject the overlay view separately, and preserve the existing `(0,3)` ReConnectInfo semantics. Validate host and client disconnect/rejoin, waiting-list updates, give-up paths, and `Time.timeScale` restoration in Play Mode before claiming parity. The inactive Confirm button also retains the unresolved `UIManager.ConfirmPassword` UnityEvent; do not repurpose it as part of reconnect without verifying its intended behavior.
