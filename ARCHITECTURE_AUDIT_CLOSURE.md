@@ -479,7 +479,7 @@ El inventario de 912 registros MonoBehaviour en jerarquías inactivas se cruzó 
 Se revisaron los callbacks de los 11 scripts singleton bajo `Canvas/Battle`: `BattlePlayerList`, `Timetable`, `GoOtherMap`, `FlagMeter`, `GobalEffManager`, `BigTitle`, `ZombieChooser`, `Shovel`, `NextWaveBtn`, `SkipRestBtn` y `SeedChooser`. El warmup dispara `Awake`/`OnEnable` y, al desactivar BattleUI, ninguno limpia `Instance` en `OnDisable`; `BigTitle` solo limpia su instancia en `OnDestroy`, y `SeedChooser.OnDisable` no la pone en null. Por tanto, el singleton permanece registrado después del warmup actual. Esto no sustituye una prueba Play Mode, pero confirma el contrato de inicialización del código existente.
 
 
-## 29. StatsManager: seis llamadas sin guardas dependen de abrir Statistics
+## 29. StatsManager: siete llamadas sin guardas dependen de abrir Statistics
 
 El cruce de todas las referencias a `StatsManager` con el estado de escena y el código fuente confirma una dependencia que el diseño debe corregir:
 
