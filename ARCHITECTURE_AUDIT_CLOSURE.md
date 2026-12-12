@@ -214,7 +214,7 @@ El cruce del informe estático `11-unresolved-script-guid-references.csv` con lo
 - GUID `d3e719b59ab71ba3f6b398058c866280`: 153 componentes.
 - GUID `57c9a3e5193e26c4b968cc86e528416d`: 42 componentes.
 
-Cada GUID se reutiliza con distintos `m_Script.fileID`; por tanto, no se puede restaurar la clase cambiando únicamente el GUID de forma global. Hay que resolver cada pareja (GUID sintético, fileID sintético) contra el paquete/clase exactos, validar el esquema de campos serializados y convertir a la pareja (GUID real del .meta, fileID 11500000). Los 195 componentes no se deben eliminar ni reemplazar por componentes vacíos. La tabla de remapeo completa queda como requisito previo de cualquier migración de DebugUI.
+Cada GUID se reutiliza con distintos `m_Script.fileID`; por tanto, no se puede restaurar la clase cambiando únicamente el GUID de forma global. Se compararon los 17 widgets locales y los dos Resources canvases con los prefabs oficiales de URP Core 14.0.12 y los GUIDs reales de uGUI 1.0.0. La tabla completa está en `DEBUGUI_MISSING_SCRIPT_REMAP.md` y `Tools/debugui-script-guid-map.json`; cada pareja (GUID sintético, fileID sintético) tiene clase y GUID real, con `fileID 11500000`. Los 195 componentes no se deben eliminar ni reemplazar por componentes vacíos.
 
 ### 11.3 Contradicción entre el YAML y el error de LoadPrefabContents
 
@@ -230,7 +230,7 @@ En los tres archivos, las demás relaciones `m_Father` apuntan a Transform exist
 
 Por tanto, el mensaje no se debe traducir todavía a “hay que reparentar un segundo objeto”: el YAML versionado muestra una sola raíz. Antes de editar los prefabs hay que reproducir el import en Editor, registrar `GetRootGameObjects()` en una escena temporal y comparar el resultado con el YAML y los GUID/fileIDs. También hay que comprobar si `LoadPrefabContents` deja una escena temporal parcialmente abierta cuando lanza la excepción; el runner actual solo llama a `UnloadPrefabContents` si recibió un `root` no nulo. Se debe añadir una ruta de auditoría alternativa que permita contar componentes sin modificar ni guardar los prefabs.
 
-**Resultado de este tramo:** ya se conoce el remapeo exacto de los seis Light2D y la distribución de los 195 Missing Scripts DebugUI. La restauración queda deliberadamente sin aplicar hasta completar la tabla de clases por fileID y resolver la discrepancia del importador.
+**Resultado de este tramo:** ya se conoce el remapeo exacto de los seis Light2D y de los 195 Missing Scripts DebugUI. El workflow [49038159560](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560) validó `27-debugui-script-remap.csv`: 195 filas, 195 mapeadas, 0 sin mapa y 0 discrepancias de conteo; artefacto [16644455136](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560/artifacts/16644455136). La restauración de los prefabs sigue sin aplicar; falta ejecutarla y validar importación/funcionamiento en Unity Editor, y resolver la discrepancia de `LoadPrefabContents`.
 
 
 ## 12. Efecto funcional de las referencias Light2D perdidas
