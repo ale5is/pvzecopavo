@@ -321,3 +321,34 @@ Corrección propuesta:
 - No cambiar el orden de `Dead`/registro/consumo sin seguir las relaciones de Grid y los callbacks de muerte.
 
 Esta observación deriva de lectura estática de `SeedBank.cs`; no se modificó el flujo ni se ejecutó Unity/compilación.
+
+
+## Auditoría dirigida de AnimationEvents y Animator (muestra verificada)
+
+### Cadena de ejecución confirmada
+- Los clips Unity no llaman directamente a métodos C# de la planta: el evento llama a un método del GameObject que contiene el `Animator`.
+- `Assets/Scripts/01_Gameplay/Plants/PlantAnimEvent.cs` es el adaptador: `WaitAnim`, `SpecialEvent1`, `SpecialEvent2` y `SpecialEvent3` reenvían a `PlantBase` (`WaitAnim` / `SpecialAnimEvent1..3`).
+- El adaptador obtiene la planta en `Start` con `transform.parent.GetComponent<PlantBase>()`; no valida que exista padre ni componente y los callbacks tampoco validan `plant`. Esto impone una estructura de jerarquía obligatoria y es un riesgo de null si se mueve el componente o se reutiliza fuera de esa estructura.
+- El prefab `Assets/GameObject/Peashooter.prefab` contiene `PlantAnimEvent` con GUID `2863bd2dfa6791edeebbeb7317290a92` en el GameObject del Animator; el componente espera que su padre inmediato tenga `PlantBase`. El mismo GUID aparece en `CherryBomb.prefab` y `Chomper.prefab`.
+- `PlantBase` define los callbacks virtuales públicos `SpecialAnimEvent1..3`; `PeaShooter` sobrescribe `SpecialAnimEvent1` para crear el proyectil, restaurar velocidad y cambiar estado de animación. Por tanto, quitar el adaptador, renombrar callbacks o cambiar la jerarquía puede detener ataques aunque no haya llamadas C# directas al método sobrescrito.
+
+### Eventos observados en clips concretos
+| Clip | AnimationEvents | Uso que se puede confirmar |
+|---|---|---|
+| `anim_shoot.anim` | `SpecialEvent1` en 0.8333333 | Callback del adaptador; no se atribuye a una planta concreta sin rastrear todos sus controladores. |
+| `anim_shooting.anim` | `SpecialEvent1` en 1; `SpecialEvent2` en 2 | El controlador `PeaShooter_Controller` referencia este clip por GUID `c91cd269d3f6c9a44a9e6f9da04d4c4b`; el evento 1 alcanza `PeaShooter.SpecialAnimEvent1` en el prefab revisado. |
+| `anim_bite.anim` | `SpecialEvent1` en 0.6666667; `SpecialEvent2` en 0.7916667; `WaitAnim` en 1 | Los tres callbacks están definidos en el adaptador. Falta vincular este clip a cada controlador/prefab consumidor antes de asignar su comportamiento a Chomper u otra planta. |
+| `anim_explode.anim` | `SpecialEvent1` en 0.041666668; `SpecialEvent2` en 0.8333333 | Los eventos dependen del adaptador y de la implementación virtual concreta de la planta. No asumir que todos los prefabs que usan el clip tienen el mismo comportamiento. |
+
+### Zombie y límites de la muestra
+- `PlantZombieAnimEvent.cs` reenvía `SpecialEvent1..6` a un campo público `ZombieBase zombie`; no contiene guardas de null ni resuelve la referencia por sí mismo.
+- `ZombieBase` declara los seis métodos como virtuales públicos. El campo serializado y las referencias de prefab deben rastrearse antes de mover o reemplazar el adaptador.
+- Esta inspección cubre cuatro clips y una muestra de controladores/prefabs; no es un barrido completo de los 416 clips ni de los 155 controladores. No declarar eventos inexistentes o métodos muertos basándose en esta muestra.
+
+### Regla de refactor para esta cadena
+- Mantener nombres de callbacks, componentes, GUIDs de scripts y ubicación del adaptador hasta que se inventaríen todos los eventos y prefabs consumidores.
+- Si se extrae la lógica, conservar estos métodos públicos como wrappers de compatibilidad, sin cambiar firmas ni timing.
+- Validar en Unity: Peashooter dispara exactamente una vez por ciclo; CherryBomb conserva el timing de explosión; Chomper conserva mordida/espera; zombis conservan sus eventos 1..6; ningún callback se dispara después de desactivar o reciclar un objeto.
+- Antes de añadir null guards, decidir si una referencia ausente debe ignorar el evento con error explícito o invalidar el prefab. No ocultar silenciosamente una referencia rota.
+
+Fuente: lectura estática de los cuatro clips, los controladores/prefabs de muestra y los scripts adaptadores/base en la rama base del PR. Sin ejecución de Unity ni compilación.
