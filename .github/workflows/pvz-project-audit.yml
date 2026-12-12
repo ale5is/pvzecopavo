@@ -55,12 +55,14 @@ jobs:
           set -euo pipefail
           test -s AuditReports/00-summary.md
           test -s AuditReports/01-scripts.csv
+          test -s AuditReports/01b-script-details.csv
           test -s AuditReports/02-animation-events.csv
           test -s AuditReports/03-controller-graph.csv
           test -s AuditReports/04-prefab-components.csv
           test -s AuditReports/05-scene-hierarchy.csv
           test -s AuditReports/06-material-shaders.csv
           test -s AuditReports/07-missing-references.csv
+          test -s AuditReports/09-shader-source-audit.csv
 
       - name: Upload audit reports
         uses: actions/upload-artifact@v4
