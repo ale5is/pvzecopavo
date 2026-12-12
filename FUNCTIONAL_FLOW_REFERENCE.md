@@ -163,3 +163,23 @@ No crear aún escenas nuevas ni mover objetos. Primero:
 5. introducir fachadas/adaptadores y mover un módulo por vez.
 
 Cuando cada referencia tenga origen, destino, dueño de ciclo de vida y prueba, recién entonces se construye la nueva estructura de escenas.
+
+
+## Recuperación de los Missing Script de gameplay: Light2D identificado
+
+La comparación directa de YAML de los prefabs actuales con la revisión histórica beta (commit 023951e654a84e665f465b66338d05c6011eaf2e), y con prefabs que conservan luces válidas, identifica el mismo caso en los cinco componentes Missing Script de gameplay:
+
+- GUID actual no resuelto: c88ab7b37c4f350242674d2efd621c19.
+- El bloque serializado contiene los campos propios de URP Light2D (m_LightType, m_BlendStyleIndex, m_FalloffIntensity, m_Color, m_Intensity, m_ApplyToSortingLayers, m_Vertices, etc.).
+- GUID de Light2D que aparece en la versión histórica y en componentes actuales válidos: 073797afb82c5a1438f328866b10b3f0.
+- Prefabs: Star (1), Zombie_jackson (2), RhombusPortal (1), SquarePortal (1).
+- La referencia histórica conserva el mismo fileID de componente en cada prefab; solo cambia el GUID del script.
+
+Esto explica tres referencias perdidas que el Editor encontró:
+- Star.cs declara public Light2D light2 y la inicializa/activa en Init.
+- JacksonZombie.cs declara public Light2D SpotLight y CircleLight y las cambia de color en StartSpotlight.
+- Los fileID referenciados por esos campos corresponden a los componentes Light2D cuyo GUID actual es c88ab....
+
+**Reemplazo preparado para el lote de integridad:** restaurar el GUID del script de esos cinco componentes a 073797afb82c5a1438f328866b10b3f0 manteniendo sus fileIDs y todos los campos serializados, y luego abrir los cuatro prefabs en Unity para confirmar que el Editor los reconoce como Light2D y que los tres campos serializados vuelven a resolver. No se aplicó todavía ningún cambio al prefab. La equivalencia de GUID/estructura está respaldada por la revisión histórica y los prefabs de referencia; la validación final debe ser Unity Editor y prueba visual.
+
+El cuarto missing-object-reference es independiente: level0.unity → New/Zombie_boss.fla._Stage_ → FTRuntime.SwfClip._clip apunta al GUID de asset e30b2d486f58dfc4f80a90d78687a533, que no se encuentra dentro de Assets. El objeto está inactivo, pero no se debe borrar por eso. El componente SwfClip usa la secuencia spawn; el asset de clip debe recuperarse por GUID/historial o reconstruirse desde la fuente Flash original con equivalencia visual. La referencia ya estaba ausente en la revisión beta 023951e; no hay evidencia actual para inventar un reemplazo.
