@@ -352,3 +352,15 @@ Esta observación deriva de lectura estática de `SeedBank.cs`; no se modificó 
 - Antes de añadir null guards, decidir si una referencia ausente debe ignorar el evento con error explícito o invalidar el prefab. No ocultar silenciosamente una referencia rota.
 
 Fuente: lectura estática de los cuatro clips, los controladores/prefabs de muestra y los scripts adaptadores/base en la rama base del PR. Sin ejecución de Unity ni compilación.
+
+
+### Confirmación adicional: callbacks con efectos de gameplay irreversibles
+La revisión de overrides muestra que estos eventos no son simples señales visuales:
+- `PeaShooter.SpecialAnimEvent1` crea el proyectil y cambia estado/velocidad de animación.
+- `Cabbagepult.SpecialAnimEvent1` crea el proyectil y cambia el estado de animación.
+- `Chomper.SpecialAnimEvent1` ejecuta `Attack()`, que puede eliminar directamente un zombi y modificar el estado de masticación; `SpecialAnimEvent2` cambia el estado de animación.
+- `Cherry.SpecialAnimEvent1` reproduce audio de explosión y `SpecialAnimEvent2` ejecuta `Dead(...)`.
+- `DoomShroom.SpecialAnimEvent1/2` reproduce audio y ejecuta `Dead(...)`.
+- `Squash.SpecialAnimEvent1` inicia `DoFly()`.
+
+Esto confirma que el orden y el momento de los AnimationEvents son parte de la lógica de combate, no solo sincronización cosmética. Al extraer lógica de plantas, conservar los métodos virtuales como adaptadores y probar el frame/evento de disparo, mordida, muerte y salto. No normalizar ni renombrar estos métodos como parte de una limpieza automática.
