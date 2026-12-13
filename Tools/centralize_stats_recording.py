@@ -28,6 +28,12 @@ HELPER = '''    public static bool TryRecordStat(StatsEnum stat, int amount = 1)
             return false;
         }
 
+        if (manager.StatsAcvSave == null)
+        {
+            Debug.LogError("[Stats] Stats save is not initialized; statistic was not recorded: " + stat);
+            return false;
+        }
+
         statsManager.AddStatsNum(stat, amount);
         return true;
     }
@@ -118,6 +124,8 @@ def transform(files: dict[str, str]):
         errors.append("GameManager helper insertion marker must occur exactly once")
     if "public StatsManager StatsManager;" not in game_manager:
         errors.append("GameManager serialized StatsManager field not found")
+    if "public StatsAndAcvSave StatsAcvSave;" not in game_manager:
+        errors.append("GameManager StatsAcvSave field not found")
     if not errors:
         updated["Assets/Scripts/00_Core/GameManager.cs"] = game_manager.replace(
             HELPER_MARKER, HELPER + HELPER_MARKER, 1
