@@ -103,52 +103,68 @@ def validate_contract(server_source: str, client_source: str) -> None:
 
 
 def transform(server_source: str) -> str:
-    identity_old = """        if (!clientPlayers.TryGetValue(
-                clientId,
-                out var player))
-        {
-            return;
-        }"""
-    identity_new = """        PlayerInfo player;
+    identity_pattern = re.compile(
+        r"(?m)^(?P<indent>[ \\t]*)if \\(!clientPlayers\\.TryGetValue\\(\\s*"
+        r"clientId,\\s*out var player\\)\\s*\\)\\s*\\{\\s*return;\\s*\\}"
+    )
 
-        if (clientId == NetworkManager.ServerClientId)
-        {
-            player = hostPlayer;
-            if (player == null)
-                return;
-        }
-        else if (!clientPlayers.TryGetValue(
-                     clientId,
-                     out player))
-        {
-            return;
-        }"""
-    if server_source.count(identity_old) != 1:
-        raise ValueError("Expected exactly one remote-only player lookup in HandleClientMessage")
-    result = server_source.replace(identity_old, identity_new, 1)
+    def replace_identity(match: re.Match[str]) -> str:
+        indent = match.group("indent")
+        unit = "\\t" if "\\t" in indent else "    "
+        inner = indent + unit
+        return (
+            f"{indent}PlayerInfo player;\\n\\n"
+            f"{indent}if (clientId == NetworkManager.ServerClientId)\\n"
+            f"{indent}{{\\n"
+            f"{inner}player = hostPlayer;\\n"
+            f"{inner}if (player == null)\\n"
+            f"{inner}    return;\\n"
+            f"{indent}}}\\n"
+            f"{indent}else if (!clientPlayers.TryGetValue(\\n"
+            f"{inner}clientId,\\n"
+            f"{inner}out player))\\n"
+            f"{indent}{{\\n"
+            f"{inner}return;\\n"
+            f"{indent}}}"
+        )
 
-    send_anchor = """        if (!IsServer)
-            return;
+    result, identity_count = identity_pattern.subn(replace_identity, server_source)
+    if identity_count != 1:
+        raise ValueError(
+            f"Expected exactly one remote-only player lookup in HandleClientMessage, found {identity_count}"
+        )
 
-        var manager =
-            NetworkManager.Singleton;"""
-    send_replacement = """        if (!IsServer)
-            return;
+    send_pattern = re.compile(
+        r"(?m)^(?P<indent>[ \\t]*)if \\(!IsServer\\)\\n"
+        r"(?P=indent)[ \\t]+return;\\n\\s*"
+        r"(?P=indent)var manager =\\n"
+        r"(?P=indent)[ \\t]+NetworkManager\\.Singleton;"
+    )
 
-        if (clientId == NetworkManager.ServerClientId)
-        {
-            OnlineNetworkClient.Instance?.ReceiveMessage(
-                type1,
-                type2,
-                content ?? "");
-            return;
-        }
+    def replace_send(match: re.Match[str]) -> str:
+        indent = match.group("indent")
+        unit = "\\t" if "\\t" in indent else "    "
+        inner = indent + unit
+        return (
+            f"{indent}if (!IsServer)\\n"
+            f"{inner}return;\\n\\n"
+            f"{indent}if (clientId == NetworkManager.ServerClientId)\\n"
+            f"{indent}{{\\n"
+            f"{inner}OnlineNetworkClient.Instance?.ReceiveMessage(\\n"
+            f"{inner}{unit}type1,\\n"
+            f"{inner}{unit}type2,\\n"
+            f"{inner}{unit}content ?? \\"\\");\\n"
+            f"{inner}return;\\n"
+            f"{indent}}}\\n\\n"
+            f"{indent}var manager =\\n"
+            f"{inner}NetworkManager.Singleton;"
+        )
 
-        var manager =
-            NetworkManager.Singleton;"""
-    if result.count(send_anchor) != 1:
-        raise ValueError("Expected exactly one SendMessageToClient server guard")
-    result = result.replace(send_anchor, send_replacement, 1)
+    result, send_count = send_pattern.subn(replace_send, result)
+    if send_count != 1:
+        raise ValueError(
+            f"Expected exactly one SendMessageToClient server guard, found {send_count}"
+        )
     return result
 
 
