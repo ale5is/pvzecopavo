@@ -1287,3 +1287,10 @@ Se revisaron los dos scripts y el ajuste de PlayerSettings:
 **Candidato de corrección de menor alcance:** reservar el shim para el puntero táctil y dejar que la ruta legacy nativa procese mouse en escritorio; no desactivar Both ni quitar el shim hasta probar touch real. La condición debe distinguir un contacto activo de un `lastPointerWasTouch` retenido, y no puede cambiar la semántica de `OnMouseUp` cuando el dedo se levanta fuera del collider. Antes de aplicar, instrumentar contadores en un collider 2D y otro 3D, con UI superpuesta, y verificar exactamente un Down/Up por interacción en Windows, Android mouse y Android touch.
 
 **No aplicar un guard simple basado solo en `isTouch` sin la prueba anterior:** `InputCompat.IsTouchPointer` conserva `lastPointerWasTouch` para elegir posición, pero el shim ya limpia hover al terminar el contacto; el parche debe basarse en estado real del contacto, no solo en el último dispositivo usado. No se modificó código.
+
+
+### Comprobación ampliada de recuperación SWF (13-12-2026)
+
+Se inspeccionaron los árboles Git de las seis ramas visibles del repositorio: `main`, `fix/android-touch-placement`, `refactor/architecture-audit`, `repair/full-project-audit`, `repair/mobile-pc-audit` y `repair/sun-coin-shader-animation-audit`. Ninguna contiene archivos `.swf`, los dos GUID ausentes no aparecen como archivos `.meta`, y no se encontró un `SwfClipAsset` serializado recuperable por nombre. El código runtime `SwfClipAsset.cs` está presente, pero eso no contiene las mallas/frames de esos dos clips.
+
+Esto amplía la búsqueda a todas las ramas visibles actuales, pero no prueba que el asset nunca haya existido en el historial Git ni en backups externos. La recuperación sigue requiriendo el proyecto original, un backup o los SWF fuente.
