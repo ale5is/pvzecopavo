@@ -10,6 +10,8 @@ on:
       - "Tools/test_apply_unity_script_remaps.py"
       - "Tools/add_network_dto_serializable.py"
       - "Tools/test_add_network_dto_serializable.py"
+      - "Tools/centralize_stats_recording.py"
+      - "Tools/test_centralize_stats_recording.py"
       - "Assets/**"
       - ".github/workflows/pvz-static-audit.yml"
   workflow_dispatch:
@@ -48,6 +50,15 @@ jobs:
 
       - name: Test DTO attribute patch
         run: python -m unittest Tools/test_add_network_dto_serializable.py
+
+      - name: Compile StatsManager migration preparation tool
+        run: python -m py_compile Tools/centralize_stats_recording.py
+
+      - name: Test StatsManager callsite patch
+        run: python -m unittest Tools/test_centralize_stats_recording.py
+
+      - name: Verify StatsManager patch in dry-run mode
+        run: python Tools/centralize_stats_recording.py
 
       - name: Verify DTO attribute patch in dry-run mode
         run: python Tools/add_network_dto_serializable.py
