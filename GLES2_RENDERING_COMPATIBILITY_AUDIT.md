@@ -329,3 +329,16 @@ El run [49092150393](https://github.com/ale5is/pvzecopavo/actions/runs/490921503
 Artefacto estático: [16666572312](https://github.com/ale5is/pvzecopavo/actions/runs/49092150393/artifacts/16666572312). El resumen vuelve a contar 472 scripts, 58 shaders, 250 prefabs, 2 escenas, 6.597 metas y 17.304 referencias GUID.
 
 **Alcance:** CI verifica las transformaciones y que los borradores coincidan con las fuentes; no compila los shaders en Unity, no crea Renderer2DData, no cambia APIs Android y no prueba GLES2/GLES3/Vulkan. Los shaders originales y los seis Light2D siguen sin cambios.
+
+
+## 4.13 Barrido de carga dinámica de shaders/materiales: cero consumidores runtime encontrados
+
+Se amplió el escáner a `Shader.Find`, `Resources.Load<Shader/Material>`, overloads con `typeof(Shader/Material)`, `Resources.LoadAll<Shader>`, Addressables y AssetBundle. El run [49092627317](https://github.com/ale5is/pvzecopavo/actions/runs/49092627317) produjo `30-shader-material-lookup-calls.csv` con **0 llamadas runtime**. Las dos únicas filas son del propio `ProjectAuditRunner.cs`, que usa `AssetDatabase.LoadAssetAtPath<Shader/Material>(path)` durante el diagnóstico Editor.
+
+Se cotejó además el GUID de `Assets/Material/FogMaterial.mat` (`51462253da225bd4cb7a38a51b5f4eae`) contra las 17.304 referencias GUID del proyecto: cero assets lo referencian. El material no aparece en prefabs/escenas y no existe carga runtime de shader/material por código. Por tanto:
+- `Shader Graphs/RollingFog` + `FogMaterial.mat`: material huérfano, sin uso runtime demostrado.
+- `LitPlantShader`: cero materiales y cero carga runtime por nombre.
+- Los cinco TMP desktop/surface marcados BLOCKER: cero materiales directos y cero carga runtime; los materiales activos usan los shaders TMP de categoría REVIEW.
+- Los únicos dos blockers de shader con uso real confirmado siguen siendo `CausticEffect` y `LitPlantShader2`.
+
+**Límite:** el barrido es estático por APIs conocidas; no demuestra ausencia de carga por reflexión, código nativo, plugins externos o AssetBundles descargados fuera del repositorio. No borrar los assets huérfanos sin decisión explícita de limpieza.
