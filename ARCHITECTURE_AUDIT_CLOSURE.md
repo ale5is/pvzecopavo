@@ -550,3 +550,17 @@ El primer scanner marcaba `new Vector2/Vector3/Quaternion/RaycastHit` como manag
 ### Corrección del esquema de datos: excluir NonSerialized
 
 El scanner de contratos 26 también se ajustó: ahora excluye campos públicos marcados `[NonSerialized]`, igual que el índice general de campos serializados. El run [49043809338](https://github.com/ale5is/pvzecopavo/actions/runs/49043809338) terminó success; `CustomMapSave.SavePath` y `CustomLevelSave.SavePath` ya no aparecen en `public_field_schema`, y sus field_count quedan en 9 y 6. Se mantienen 57 clases de contrato (48 DTO/mensajes + 9 modelos de guardado) y 25 clases de mensaje sin Serializable. El JSON de guardado y los modelos runtime no se modificaron.
+## 32. Unity Editor: recorrido completo 250/250 y seis referencias perdidas (13-12-2026)
+
+El workflow Click Inteligente [run 49029333543, attempt 3](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543) terminó `success` con Unity 2022.3.62f3. Artefacto [pvz-unity-editor-audit, ID 16646082732](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543/artifacts/16646082732). El resumen confirma que el guard SWF temporal se instaló, se recorrieron **250/250 prefabs** y **2/2 escenas**, y se inspeccionaron 472 scripts, 416 clips, 155 controllers y 58 shaders. No se generó build de juego; el trabajo fue read-only.
+
+**Reconciliación actual de integridad:**
+- **201 Missing Script**: 195 componentes DebugUI (19 prefabs) + 6 Light2D de gameplay: Star (1), Zombie_jackson (2), RhombusPortal (1), SquarePortal (1) y Zombie_digger (1). Ahora Zombie_digger ya fue abierto; el sexto Light2D deja de ser candidato y queda confirmado por Editor.
+- **6 referencias de objeto perdidas**: `Star.light2`; `Zombie_digger.HatLight`; `Zombie_digger/Digger_rising_dirt.FTRuntime.SwfClip._clip`; `Zombie_jackson.SpotLight`; `Zombie_jackson.CircleLight`; y `level0.unity → New/Zombie_boss.fla._Stage_.FTRuntime.SwfClip._clip`.
+- **170 UnityEvents** persistentes inspeccionados; uno sin método público coincidente: `UIManager.ConfirmPassword` en `Canvas/HostPassword/HostPassword/Confirm`.
+- **427 AnimationEvents**, cero nombres sin candidato nominal de método C#; esto no prueba receiver/overload/runtime reachability.
+- El reporte Editor cuenta 165 objetos Material: 155 archivos `.mat` + 10 assets de fuente/material de texto; no hay que crear ni borrar materiales para igualar el conteo.
+
+El guard SWF resolvió la discrepancia de `LoadPrefabContents`: el YAML de los tres prefabs mostraba una raíz, y el singleton temporal impide que `ExecuteInEditMode` cree un segundo root al cargar `SwfClip`/`SwfClipController`. El run attempt 3 se ejecutó antes de añadir el gate que hace fallar el job cuando el recorrido es parcial; aun así logró 250/250. El runner actual añade ese gate y `if: always()` para subir diagnósticos; debe repetirse manualmente con la licencia compartida para validar también la nueva lógica de fallo/repetición.
+
+**No reparar automáticamente:** los 195 DebugUI siguen requiriendo aplicar el mapa GUID 195/195; los seis Light2D deben restaurarse con el GUID URP 14.0.12 y conservar los fileID/referencias; los dos clips SWF deben recuperarse desde la fuente original; el evento ConfirmPassword sigue siendo UI legado pendiente de confirmar no activación. No se borró ni modificó ningún asset en este run.
