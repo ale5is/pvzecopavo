@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Unit tests for the non-imported LitPlantShader2 GLES2 draft generator."""
+import importlib.util
+import unittest
+from pathlib import Path
+
+MODULE_PATH = Path(__file__).with_name("generate_litplantshader2_gles2_draft.py")
+SPEC = importlib.util.spec_from_file_location("litplant_gles2_generator", MODULE_PATH)
+TOOL = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(TOOL)
+
+
+SAMPLE = '''Shader "Example/LitPlant"
+{
+    Properties { _MainTex ("Diffuse", 2D) = "white" {} }
+    SubShader
+    {
+        Pass
+        {
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma multi_compile_instancing
+            #pragma multi_compile USE_SHAPE_LIGHT_TYPE_0 __
+            #pragma multi_compile USE_SHAPE_LIGHT_TYPE_1 __
+            #pragma multi_compile USE_SHAPE_LIGHT_TYPE_2 __
+            #pragma multi_compile USE_SHAPE_LIGHT_TYPE_3 __
+            #pragma multi_compile _ DEBUG_DISPLAY
+            ENDHLSL
+        }
+        Pass
+        {
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma multi_compile_instancing
+            ENDHLSL
+        }
+        Pass
+        {
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma multi_compile_instancing
+            ENDHLSL
+        }
+    }
+    Fallback "Sprites/Default"
+}
+'''
+
+
+class LitPlantGLES2DraftTests(unittest.TestCase):
+    def test_creates_two_subshaders_with_platform_restrictions(self):
+        draft = TOOL.generate(SAMPLE)
+        self.assertEqual(draft.count("SubShader"), 2)
+        self.assertEqual(draft.count("#pragma exclude_renderers gles"), 3)
+        self.assertEqual(draft.count("#pragma only_renderers gles"), 3)
+        self.assertEqual(draft.count("#pragma target 3.0"), 3)
+        self.assertEqual(draft.count("#pragma target 2.0"), 3)
+        self.assertEqual(draft.count('Fallback "Sprites/Default"'), 1)
+
+    def test_gles2_subshader_removes_instancing_and_styles_1_to_3(self):
+        draft = TOOL.generate(SAMPLE)
+        fallback = draft.split("GLES2 fallback:", 1)[1]
+        self.assertNotIn("#pragma multi_compile_instancing", fallback)
+        for style in (1, 2, 3):
+            self.assertNotIn(f"#pragma multi_compile USE_SHAPE_LIGHT_TYPE_{style}", fallback)
+        self.assertIn("#pragma multi_compile USE_SHAPE_LIGHT_TYPE_0 __", fallback)
+        self.assertNotIn("#pragma multi_compile _ DEBUG_DISPLAY", fallback)
+
+    def test_rejects_unexpected_source_structure(self):
+        with self.assertRaises(ValueError):
+            TOOL.generate('Shader "Bad" { SubShader { Pass {} } }')
+
+
+if __name__ == "__main__":
+    unittest.main()
