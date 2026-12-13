@@ -7,6 +7,7 @@ on:
     paths:
       - "Tools/audit_static.py"
       - "Tools/apply_unity_script_remaps.py"
+      - "Tools/test_apply_unity_script_remaps.py"
       - "Assets/**"
       - ".github/workflows/pvz-static-audit.yml"
   workflow_dispatch:
@@ -36,6 +37,9 @@ jobs:
 
       - name: Compile migration preparation tool
         run: python -m py_compile Tools/apply_unity_script_remaps.py
+
+      - name: Test deterministic remap transformations
+        run: python -m unittest Tools/test_apply_unity_script_remaps.py
 
       - name: Verify script remaps in dry-run mode
         run: python Tools/apply_unity_script_remaps.py
