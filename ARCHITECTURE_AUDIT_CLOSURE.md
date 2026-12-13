@@ -1881,3 +1881,10 @@ La revisión exacta confirma:
 **Corrección segura aún no decidida:** comprobar en Unity Editor si `HostPassword` es alcanzable/visible en runtime y si hay scripts que activan ese panel. Si está obsoleto, retirar el listener persistente (o eliminar el panel solo tras confirmar que no hay referencias) manteniendo el flujo de `MultiplayerUI`. Si sigue siendo parte del flujo activo, implementar un método de confirmación explícito que valide el estado/entrada y delegue una sola vez a `MultiplayerUI.StartHost()`, con protección contra doble clic. No cambiar el destino del evento por suposición.
 
 **Estado:** único UnityEvent no resuelto fuera de los eventos DebugUI; requiere comprobación funcional en Editor. No se modificó escena ni runtime.
+
+
+## 44. Gate incremental de serialización real añadido al Unity Editor runner (13-12-2026)
+
+Se endureció `Assets/Editor/ProjectAuditRunner.cs`: ahora los DTO que ya tengan `[Serializable]` quedan bajo gate de round-trip estricto de `JsonUtility`. Si cualquier campo fixtureado no vuelve con el mismo valor, el runner escribe los informes y termina con error. Los tipos aún no migrados se mantienen como diagnóstico para no bloquear la auditoría antes de aplicar el atributo.
+
+Esto cierra una brecha de aceptación que existía: antes los 25 tests eran solo diagnósticos y podían fallar sin invalidar la ejecución. No se aplicó ningún atributo a los DTO, por lo que el gate estricto todavía no se ha ejercitado. Falta ejecutar Unity Editor 2022.3.62f3 para compilar el runner y verificar los 25 round-trips después de la migración.
