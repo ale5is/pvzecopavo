@@ -2057,3 +2057,17 @@ Se conserva `ReversePvP` antes de resolver, el snapping actual a la Grid más ce
 ### Preservación del comportamiento de broadcast
 
 Se verificó además que `OnNetworkSpawn` llama `InitializeHostPlayer()` después de confirmar `IsServer` y antes de iniciar las rutinas de heartbeat/check de conexión. `SendMessage` y `SendMessageExcept` excluyen explícitamente `NetworkManager.ServerClientId` de los broadcasts. El parche no cambia esas exclusiones: el host es la autoridad y ya comparte el estado del servidor; solo las respuestas unicast dirigidas explícitamente al host deben entrar por `OnlineNetworkClient.ReceiveMessage(byte,byte,string)`. El test del preparador comprueba que esas exclusiones sigan presentes.
+## 53. FrozenEvolution: resultado de reemplazo y sync obsoleto preparados (13-12-2026)
+
+Se añadió `Tools/prepare_frozen_replace_result_fix.py` y `Tools/test_prepare_frozen_replace_result_fix.py` para convertir el borrado/reemplazo en un resultado explícito sin cambiar la firma pública `void ReplacePlant(PlantBase, PlantType)` que pudiera estar serializada o invocada externamente.
+
+El parche generado:
+- Mantiene `ReplacePlant` como wrapper y añade `PlantReplaceResult { NotStarted, Replaced, OldPlantRemoved }` más `TryReplacePlant`.
+- Ejecuta preflight de managers, planta activa, Grid y dependencias PvP (`PvPSelector`/`SpectatorList`) antes de matar la planta original cuando la publicación es host online.
+- Obtiene el prefab nuevo antes de consumir la planta antigua; conserva Grid, `PlacePlayer`, `NeedSun=-2` y `SPcode=3`.
+- En `PlantBase.Frozen`, solo retorna si el resultado es `Replaced` u `OldPlantRemoved`; si es `NotStarted`, conserva el sync `FrozenLevel` del objeto antiguo porque sigue vivo.
+- Evita enviar `SynCode[1]=3` para el `OnlineId` antiguo después de que `Dead()` haya publicado su retirada y `PlantConfirm` haya creado el nuevo ID.
+
+El preparador valida que `InitForPlace → InitForAll` siga reiniciando `FrozenLevel` a 0. El parche conserva ese comportamiento actual; la prueba funcional debe confirmar que una planta evolucionada debe empezar descongelada. La corrección de recepción de `SPcode=3` en clientes se prepara por separado en `prepare_frozen_evolution_spawn_fix.py`.
+
+**Límite importante:** esto no resuelve por sí solo el riesgo transaccional de `PlantConfirm`/`SetGridInfo` (R-64/R-65) ni sustituye la migración coordinada de los 14 callers de `PlantConfirm` (R-63). No se modificó runtime. La CI estática y Play Mode host/cliente siguen siendo gates.
