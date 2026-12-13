@@ -62,6 +62,12 @@ def matching_brace(text: str, opening: int) -> int:
 def generate(source: str):
     if source.count('Shader "Shader Graphs/CausticEffect"') != 1:
         raise ValueError("Unexpected shader name")
+    source, light_mode_count = source.replace(
+        'Tags { "LightMode" = "UniversalForward" }',
+        'Tags { "LightMode" = "SRPDefaultUnlit" }',
+    ), source.count('Tags { "LightMode" = "UniversalForward" }')
+    if light_mode_count != 1:
+        raise ValueError(f"Expected one original UniversalForward pass, found {light_mode_count}")
     matches = list(re.finditer(r"\bSubShader\s*\{", source))
     if len(matches) != 1:
         raise ValueError(f"Expected one original SubShader, found {len(matches)}")
@@ -76,13 +82,6 @@ def generate(source: str):
     )
     if count != 1:
         raise ValueError(f"Expected one target 3.5 pragma, found {count}")
-    target, light_mode_count = re.subn(
-        r'Tags \{ "LightMode" = "UniversalForward" \}',
-        'Tags { "LightMode" = "SRPDefaultUnlit" }',
-        target,
-    )
-    if light_mode_count != 1:
-        raise ValueError(f"Expected one original UniversalForward pass, found {light_mode_count}")
     properties_start = source.index("    Properties")
     properties_open = source.index("{", properties_start)
     properties_close = matching_brace(source, properties_open)
