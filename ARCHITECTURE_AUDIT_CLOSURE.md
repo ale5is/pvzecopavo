@@ -1888,3 +1888,10 @@ La revisión exacta confirma:
 Se endureció `Assets/Editor/ProjectAuditRunner.cs`: ahora los DTO que ya tengan `[Serializable]` quedan bajo gate de round-trip estricto de `JsonUtility`. Si cualquier campo fixtureado no vuelve con el mismo valor, el runner escribe los informes y termina con error. Los tipos aún no migrados se mantienen como diagnóstico para no bloquear la auditoría antes de aplicar el atributo.
 
 Esto cierra una brecha de aceptación que existía: antes los 25 tests eran solo diagnósticos y podían fallar sin invalidar la ejecución. No se aplicó ningún atributo a los DTO, por lo que el gate estricto todavía no se ha ejercitado. Falta ejecutar Unity Editor 2022.3.62f3 para compilar el runner y verificar los 25 round-trips después de la migración.
+
+
+## 45. Estado de ejecución del Unity Editor audit (13-12-2026)
+
+El workflow `pvz-project-audit.yml` se activó por el cambio de `ProjectAuditRunner.cs`. Run `49118672323` terminó correctamente en el job de comprobación, pero el job `Unity read-only asset and reference audit` quedó `skipped`: el workflow detectó que el secret `UNITY_LICENSE` no está configurado. No se inició Unity 2022.3.62f3, no se compiló el runner y no se generó un nuevo artefacto Editor.
+
+El cambio del gate incremental de DTO queda pendiente de compilación Unity real. El static Python CI no compila C# ni sustituye la ejecución del Editor. Para habilitar esa validación hay que configurar el secret de licencia Unity en el repositorio y volver a ejecutar el workflow; no se debe presentar el job de comprobación como una auditoría Unity exitosa.
