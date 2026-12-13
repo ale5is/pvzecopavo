@@ -317,15 +317,15 @@ La correspondencia cubre 153 componentes de Unity UI/EventSystems y 42 component
 
 **No se aplicó todavía la reparación a los prefabs.** La validación estática demuestra que existe una correspondencia GUID/clase para los 195 casos, pero no demuestra por sí sola que los paquetes se importen correctamente ni que la interfaz DebugUI funcione. La reparación debe ser un lote separado: aplicar solo los GUID mapeados, abrir/importar en Unity, confirmar cero Missing Scripts en los 19 prefabs/recursos afectados y probar foldouts, campos, botones, navegación, canvas persistente y estilos.
 
-### Estado consolidado de integridad
+### Estado consolidado de integridad (actualizado tras attempt 3)
 
-- 195 DebugUI: GUID/clase mapeados y validados estáticamente; aplicación y prueba Unity pendientes.
-- 5 Light2D en Star, Zombie_jackson, RhombusPortal y SquarePortal: evidencia histórica de GUID correcto disponible; restauración y validación Editor pendientes.
-- 1 Light2D adicional en Zombie_digger: visible en YAML y respaldado por la versión histórica, pero el prefab no fue recorrido por Unity; mantener como candidato hasta resolver su carga.
-- 4 referencias de objeto perdidas: tres campos de luces de gameplay y un asset SWF de Zombie_boss; los campos de luz deben volver a resolverse al restaurar URP Light2D, mientras el clip SWF requiere recuperar el asset original o reconstrucción fiel.
-- 3 prefabs no recorridos: EFObj, Heronsbill y Zombie_digger. El YAML versionado muestra un Transform raíz por prefab, mientras la ejecución Unity registró error de múltiples raíces; la causa de la discrepancia sigue sin demostrarse. No reparentar ni reescribir prefabs sin una reproducción exacta en Unity.
+- 195 DebugUI: GUID/clase mapeados y validados estáticamente 195/195; la restauración de componentes y la validación visual siguen pendientes.
+- 6 Light2D confirmados por Unity en cinco prefabs: Star (1), Zombie_jackson (2), RhombusPortal (1), SquarePortal (1), Zombie_digger (1). GUID URP 14.0.12 identificado; restauración pendiente.
+- 6 referencias de objeto perdidas: Star.light2; Zombie_jackson.SpotLight/CircleLight; Zombie_digger.HatLight; y dos SwfClipAsset (Zombie_boss y Zombie_digger).
+- 250/250 prefabs y 2/2 escenas recorridos en Unity Editor attempt 3. EFObj, Heronsbill y Zombie_digger cargan con el guard SWF temporal; no reparentar ni crear wrappers.
+- 1 UnityEvent sin método público coincidente: UIManager.ConfirmPassword en el panel inactivo Canvas/HostPassword.
 
-**Estado de auditoría:** inventario estático 01–28 validado; jerarquía Unity Editor 2/2 escenas y 247/250 prefabs validada; mapeo de GUID DebugUI 195/195 validado. La reparación de integridad, las pruebas Play Mode y la auditoría funcional end-to-end siguen pendientes. No se modificó gameplay, protocolo, escenas, prefabs ni shaders.
+**Estado de auditoría:** inventario estático 01–28 validado; jerarquía Unity Editor 2/2 escenas y 250/250 prefabs validada; mapeo de GUID DebugUI 195/195 validado. La restauración de integridad, las pruebas Play Mode y la auditoría funcional end-to-end siguen pendientes. No se modificó gameplay, protocolo, escenas, prefabs ni shaders.
 
 
 ## 18. Diagnóstico adicional de los tres prefabs rechazados por Unity
