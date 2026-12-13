@@ -70,6 +70,7 @@ jobs:
           done
 
       - name: Upload Unity audit reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: pvz-unity-editor-asset-audit
