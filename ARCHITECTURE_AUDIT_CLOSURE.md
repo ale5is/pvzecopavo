@@ -917,3 +917,44 @@ La implementación actual centraliza y ordena:
 En la ruta de envío del host, si `LV.CurrLVType == PvP`, `PlantConfirm` llama `PvPSelector.Instance.IsSameTeam(PlacePlayer)` sin null-check. `IsSameTeam` a su vez usa `GameManager.Instance` y `SpectatorList.Instance`. Se verificó que `level0.unity` contiene los componentes activos `PvPSelector` (component fileID `6292`, GameObject `1466`) y `SpectatorList` (component fileID `5671`, GameObject `819`); ambos establecen sus singletons en `Awake`.
 
 Esto es una precondición de composición real, no una dependencia opcional. El futuro servicio debe recibir una política/adapter PvP o validar explícitamente esa composición antes de emitir el spawn. No sustituir el null-check por un fallback que coloque plantas en coordenadas no reflejadas: la inversión horizontal de la posición en equipos opuestos forma parte del protocolo PvP.
+
+
+## 48. CheckPlant: validador separado de Confirm y 18 callsites (13-12-2026)
+
+`SeedBank.CheckPlant(PlantBase, Grid, int NeedSun, string PlacePlayer)` tiene 18 callsites textuales. Su responsabilidad es validar una intención antes de colocar/mover, no crear la entidad ni cobrar. No debe fusionarse mecánicamente dentro de `PlantConfirm`, porque hay spawns internos/escena que usan `PlantConfirm` con distintos contratos y porque el cliente recibe una colocación ya autorizada.
+
+### Qué valida hoy
+
+- Instancia de planta/grid y disponibilidad de `LV`/ `PlayerManager`.
+- `NeedSun==-1`: deriva coste desde `GetPlantNc(plant.GetPlantType())`; `FreeDay` fuerza coste cero.
+- Recurso correcto según planta normal/zombi y jugador `PlacePlayer`.
+- PvP: `PvPSelector` presente, equipo del jugador frente al tipo de grid y compatibilidad de equipo con planta ocupante.
+- Bloqueos de grid: hielo, jarrones, cráter, ocupado y vacío.
+- Graves: Gravebuster solo sobre tumba sin planta; el resto no se coloca en tumba.
+- Reglas de `BasePlant`, FirstAidNut, Carry/Protect, agua, césped, hard ground, charcos y `SpecialPlantCheck`.
+
+### Callers por familia
+
+- Input/preview de carta: `PlantCard` (6 puntos), que usa el resultado para activar/desactivar previews y validar click.
+- Herramientas de mover: `Glove` (2) y `PlantBase.MoveToGrid` (1).
+- Spawns locales y editor: `ChatInput`, `PlantManager`, `CreatePanel`, `SeedBank`, `RottenImitater`, `Imitater`.
+- Multijugador: `GuestPlayerManager` y `OnlineNetworkServer`; el servidor debe validar la intención antes de llamar a `PlantConfirm`.
+- No todos los callsites usan el mismo `NeedSun`: `-2` significa bypass de coste para spawns/movimientos internos; `-1` deriva coste desde carta; valores positivos son coste explícito.
+
+### Regla de arquitectura
+
+La extracción debe producir dos operaciones distintas:
+1. `PlantPlacementValidator.CanPlace(...)`: lógica actual de `CheckPlant`, con una fuente explícita de coste/carta y contexto de jugador/equipo.
+2. `PlantPlacementService.Confirm(...)`: lógica actual de `PlantConfirm`, que instancia/sustituye, registra, cobra y replica según autoridad.
+
+Mantener temporalmente `SeedBank.CheckPlant` y `SeedBank.PlantConfirm` como wrappers hacia esos dos componentes. No hacer que `Confirm` vuelva a ejecutar siempre `CanPlace`: los spawns de nivel, editor, Roof, reemplazos y aplicación de mensajes tienen precondiciones diferentes; añadir validación duplicada puede rechazar estados legítimos o cobrar dos veces.
+
+### Pruebas de equivalencia
+
+- Tabla de combinaciones de `NeedSun=-2,-1,0,positivo`, `SPcode=0,1,2,3`, planta normal/zombi, jugador local/remoto, FreeDay y PvP.
+- Grids: libre, planta base, carry, protect, agua, hielo, charco, hard ground, tumba, cráter, jarrón, ocupado/vacío.
+- Preview debe usar exactamente el mismo validador que el commit de jugador; si el estado cambia entre preview y click, el servidor vuelve a validar.
+- Mover con Glove y `MoveToGrid` debe limpiar el grid anterior, registrar el nuevo y replicar code 12 sin duplicar plantas.
+- Los spawns internos que omiten `CheckPlant` deben quedar listados como operaciones privilegiadas con precondiciones propias, no heredar una excepción genérica sin pruebas.
+
+**Estado:** contrato de validación separado y 18 callers mapeados; no se modificó `CheckPlant` ni `PlantConfirm`. La extracción debe conservar explícitamente la separación entre validar y confirmar.
