@@ -40,7 +40,7 @@ def matching_brace(source: str, opening: int) -> int:
         elif quote:
             if escaped:
                 escaped = False
-            elif ch == "\\\\":
+            elif ch == "\\":
                 escaped = True
             elif ch == quote:
                 quote = None
