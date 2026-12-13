@@ -165,6 +165,31 @@ def transform_seed_bank(source: str) -> str:
         + source[end:]
     )
 
+    plant_confirm_start, plant_confirm_end = method_span(
+        source,
+        "public bool PlantConfirm(",
+    )
+    plant_confirm_body = source[plant_confirm_start:plant_confirm_end]
+    rat_this_guard = re.compile(
+        r"if \(LV\.Instance\.CurrLVType == LVType\.PvP &&\s*"
+        r"PvPSelector\.Instance != null &&\s*"
+        r"!\s*PvPSelector\.Instance\.IsSameTeam\(PlacePlayer\)\)"
+    )
+    guarded_body, rat_this_count = rat_this_guard.subn(
+        "if (LV.Instance.CurrLVType == LVType.PvP &&\n"
+        "            PvPSelector.Instance != null &&\n"
+        "            SpectatorList.Instance != null &&\n"
+        "            !PvPSelector.Instance.IsSameTeam(PlacePlayer))",
+        plant_confirm_body,
+    )
+    if rat_this_count != 1:
+        raise ValueError(f"Expected one PvP RatThis guard, found {rat_this_count}")
+    source = (
+        source[:plant_confirm_start]
+        + guarded_body
+        + source[plant_confirm_end:]
+    )
+
     enum_anchor = "    public void ReplacePlant("
     enum_text = """    public enum PlantReplaceResult
     {
@@ -220,6 +245,10 @@ def validate_contract(plant_base: str, seed_bank: str) -> None:
         raise ValueError("The replacement prefab must be obtained before consuming the old plant")
     if try_replace.index("SpectatorList.Instance == null") > try_replace.index("plant.Dead();"):
         raise ValueError("PvP preflight must run before the old plant is killed")
+    plant_confirm = method_body(seed_bank, "public bool PlantConfirm(")
+    if "SpectatorList.Instance != null" not in plant_confirm:
+        raise ValueError("PlantConfirm RatThis guard must be safe when SpectatorList is unavailable")
+
     if not re.search(
         r"PlantConfirm\s*\(\s*newPlant\s*,\s*currGrid\s*,\s*-2\s*,\s*3\s*,",
         try_replace,
