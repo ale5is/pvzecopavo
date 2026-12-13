@@ -1985,3 +1985,8 @@ Una nota anterior de esta auditoría nombraba `MultiplayerUI.StartHost()`; el m�
 El hallazgo queda clasificado como **listener huérfano en una jerarquía legacy inactiva**, no como un flujo actual confirmado que esté rompiendo el host online en cada sesión. El saneamiento mínimo, cuando se autorice modificar escenas, es retirar solo el listener persistente `ConfirmPassword` del botón legacy, conservar el panel inactivo y no tocar el flujo actual `MultiplayerUI`. Antes de borrar el panel completo, comprobar que ningún sistema externo/reactivo lo activa por nombre o reflexión.
 
 **Estado:** la causa de la referencia inválida está localizada y la ruta actual de host está identificada. No se modificó `level0.unity` ni runtime. La limpieza de escena y la comprobación Play Mode siguen pendientes.
+## 50. Búsqueda de recuperación SWF ampliada a todas las ramas (13-12-2026)
+
+Se recorrieron recursivamente las seis ramas publicadas (`main`, `refactor/architecture-audit`, `repair/full-project-audit`, `repair/mobile-pc-audit`, `repair/sun-coin-shader-animation-audit` y `fix/android-touch-placement`). Ninguna contiene los `.fla` fuente ni una instancia `SwfClipAsset` para los GUID perdidos de Zombie Boss o Digger. Solo están los atlas/texturas, sprites relacionados y la implementación `SwfClipAsset.cs`. Por tanto, no existe una copia recuperable en las ramas actuales; la recuperación necesita los assets originales/exportaciones Flash y el importer compatible. Esto no descarta objetos en historial Git no alcanzable o copias externas.
+
+**Estado R-18:** referencias exactas y dependencia de datos documentadas; recuperación bloqueada por ausencia del origen, sin sustitutos válidos. No se modificaron clips, atlas, prefabs ni escenas.
