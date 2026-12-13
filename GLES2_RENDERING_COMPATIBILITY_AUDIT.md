@@ -342,3 +342,10 @@ Se cotejó además el GUID de `Assets/Material/FogMaterial.mat` (`51462253da225b
 - Los únicos dos blockers de shader con uso real confirmado siguen siendo `CausticEffect` y `LitPlantShader2`.
 
 **Límite:** el barrido es estático por APIs conocidas; no demuestra ausencia de carga por reflexión, código nativo, plugins externos o AssetBundles descargados fuera del repositorio. No borrar los assets huérfanos sin decisión explícita de limpieza.
+
+
+## 4.14 Instalador Renderer2D actualizado a APIs públicas URP
+
+El borrador `ConfigureRenderer2DAndGLES2.cs` ahora valida `Renderer2DData.lightBlendStyles` por la propiedad pública y selecciona el renderer con `UniversalAdditionalCameraData.SetRenderer(1)`; mantiene la inspección serializada solo para verificar el índice actual y el array de renderers del pipeline. Así se evita depender del nombre interno `m_LightBlendStyles` para la comprobación del estilo.
+
+El run [49092816251](https://github.com/ale5is/pvzecopavo/actions/runs/49092816251) terminó `success`: el test del instalador, los tres generadores unlit, los dos generadores GLES2 y las 30 salidas estáticas pasaron. Artefacto [16667058613](https://github.com/ale5is/pvzecopavo/actions/runs/49092816251/artifacts/16667058613). Sigue siendo una validación estructural Python; el C# Editor debe compilarse en Unity 2022.3.62f3 antes de ejecutar el menú.
