@@ -1040,3 +1040,16 @@ La primera condición de retorno false de `PlantConfirm` vuelve a comprobar exac
 **Riesgo residual:** el orden es no transaccional. Si un `DeadEvent`/callback ejecutado durante `plant.Dead()` altera una dependencia global o si la inicialización del nuevo objeto dispara una excepción, la antigua ya fue retirada. El método tampoco comprueba que `PlantConfirm` haya completado efectos laterales antes de salir por excepción. No se debe cambiar el orden a ciegas: `SetGridInfo` usa el estado actual de `Grid.CurrPlantBase`, por lo que intentar colocar primero puede modificar la semántica de plantas base, protectoras y transportadoras.
 
 **Resultado de auditoría:** no se confirma un bug reproducible de pérdida de planta en el flujo ordinario. Se clasifica como reemplazo no transaccional con riesgo ante callbacks/excepciones. Recomendación para la futura refactorización: separar una operación de reemplazo que prepare la nueva instancia y valide invariantes, preserve `PlacePlayer`, `OnlineId`, vínculos Carry/Protect y orden de red, y solo entonces confirme el cambio en Grid; añadir pruebas para planta normal, base/carry, protectora, PvP, host/cliente y fallo de creación. No se modificó el script.
+
+
+## 44. R-02 Maximum Performance: brecha aparente resuelta por guards en los productores (13-12-2026)
+
+Se cotejó `PerformanceMode.ApplyToScene` con `ApplyTo`, los cuatro tipos de efecto y los puntos reales de creación:
+
+- `ApplyToScene` sí busca y procesa `ArmDropEF`, `EquipDropEF`, `HeadDropEF` y `ZombieHeadParticle` que ya estén activos/inactivos en escena.
+- `PoolManager.GetObj` llama a `PerformanceMode.ApplyTo(instanceObject)` al devolver cualquier instancia; `ApplyTo` no tiene los cuatro handlers específicos, solo el pase genérico de ParticleSystem.
+- Sin embargo, los productores actuales protegen la creación: `ZombieBase.DropEquip`, `DropArm` y `DropHead` no piden esos efectos cuando `PerformanceMode.IsMaximumPerformance` es true. `ZombieHeadParticle.InitCreate` también devuelve el objeto al pool inmediatamente en ese modo.
+- `Cage.SetMaximumPerformance` no descarta una jaula sana: solo detiene el brillo y completa `SplitAnim` si la colisión ya estaba deshabilitada y `CurrGrid` asignada, es decir, si la jaula ya había sido destruida y faltaba completar el evento visual.
+- Los tres efectos de caída son cosméticos; sus llamadas actuales quedan protegidas antes de solicitar el objeto.
+
+**Conclusión corregida:** la diferencia entre `ApplyToScene` y `ApplyTo` es una asimetría estática, pero con los productores encontrados no demuestra que aparezcan efectos nuevos durante Maximum Performance. No se confirma R-02 como regresión funcional en las rutas actuales. La refactorización puede unificar el registro para reducir divergencia, pero no es una corrección urgente ni debe ampliar supresión a animadores de gameplay. Falta comprobar cualquier productor externo por búsqueda global en Unity Editor y una prueba Play Mode que active/desactive el modo mientras mueren zombis y se destruyen jaulas.
