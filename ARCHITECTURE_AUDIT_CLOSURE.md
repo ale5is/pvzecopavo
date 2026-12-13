@@ -861,3 +861,52 @@ El ciclo actual reconstruye esa propiedad después de deserializar:
 - Verificar que el JSON no contiene `SavePath` y que cargarlo siempre lo vuelve a asignar.
 
 **Estado:** contrato estático y flujo de recuperación rastreados; no se modificaron los modelos ni el código de persistencia. Falta ejecutar pruebas de archivos/IO en Unity/entorno objetivo.
+
+
+## 47. PlantConfirm: punto central real de creación, cobro y replicación (13-12-2026)
+
+El índice de callers y la inspección de los 14 callsites confirman que `SeedBank.PlantConfirm` no es un método de UI: es el caso de uso central de colocación de plantas. Los callers no se deben cambiar a un servicio nuevo de forma independiente; primero se extrae una implementación única y se conserva `SeedBank.PlantConfirm` como fachada compatible.
+
+### Los 14 callsites observados
+
+| Caller | Contexto | Parámetros/semántica observada |
+|---|---|---|
+| `ChatInput` | Herramienta/debug de plantación en área | `NeedSun=-2`, `SPcode=0`; llama antes a `CheckPlant` |
+| `PlantManager` | Preparación/spawn de mapa | `NeedSun=-2`, `SPcode=3`; sin coste ni efecto de colocación |
+| `CreatePanel` | Editor/creación de contenido | `NeedSun=-2`, `SPcode=3`; destruye instancia si falla |
+| `PlantCard` (3) | Colocación por carta normal y en múltiples grids | coste de carta; `SPcode=2` para Imitater y 0 para normal |
+| `SeedBank` | Plantación especial tipo columna | `NeedSun=-1` para derivar el coste desde la carta; propaga `SPCode` |
+| `SeedBank.ReplacePlant` | Evolución por congelación | `NeedSun=-2`, `SPcode=3`; mantiene grid/propietario, asigna nueva entidad |
+| `GuestPlayerManager` | Jugador local invitado | coste de carta; 2 para Imitater, 0 para normal |
+| `OnlineNetworkClient` | Recepción de `PlantSpawn` autorizado | `NeedSun=-1`, `SPcode` y propietario del mensaje; replica local sin reemitir |
+| `OnlineNetworkServer` | Comando de colocación validado del cliente | coste calculado desde carta; valida selección/propietario y confirma en host |
+| `Roof` | Colocación automática de macetas | `NeedSun=0`, `SPcode=3` |
+| `RottenImitater` | Conversión de planta | `NeedSun=-2`, `SPcode=0`; aplica Hypno/Rat después |
+| `Imitater` | Transformación de Imitater | `NeedSun=-2`, `SPcode=1`; activa modo blanco/negro |
+
+### Contrato funcional dentro de PlantConfirm
+
+La implementación actual centraliza y ordena:
+1. Validación de referencias requeridas (plant, grid, managers).
+2. Sustitución de Imitater cuando `SPcode==2`, copia de datos, identidad y destrucción de instancia temporal.
+3. Asignación de `OnlineId` en servidor y emisión de `PlantSpawn` con tipo, propietario, posición y `SPcode`.
+4. Alta en `PlantManager.plants`.
+5. Resolución de `NeedSun==-1` desde la carta; `FreeDay` fuerza coste cero; `NeedSun==-2` es un sentinel que se convierte en cero al cobrar.
+6. `InitForPlace(grid, CurrOrderNum, SPcode != 3)`; `SPcode==3` suprime `PlaceEff`.
+7. `SetGridInfo`: plantas base, carry/protect, sustitución de nueces de primeros auxilios, limpieza de ocupantes y stats.
+8. Cobro del recurso según tipo de planta y propietario; `SPcode==1` abre blanco/negro; PvP puede aplicar `RatThis`; termina con `PlaceOverEvent`.
+
+### Segundo punto de entrada al mismo contrato: MoveToGrid
+
+`PlantBase.MoveToGrid` no llama a `PlantConfirm`: valida con `SeedBank.CheckPlant`, limpia la celda anterior, llama `PlaceOn`, luego `SeedBank.SetGridInfo` y envía `SynItem` code 12 en servidor. Por tanto, extraer solo `PlantConfirm` y dejar `SetGridInfo` dentro de SeedBank mantendría un acoplamiento inverso desde `PlantBase`. El servicio destino debe ofrecer la operación de registro de grid que usen ambos casos, con `SeedBank.SetGridInfo` como adaptador temporal si es necesario.
+
+### Orden de extracción y pruebas
+
+- Extraer una única implementación `PlantPlacementService.Confirm(...)` con parámetros tipados (cost policy, placement mode, owner, network authority) sin perder compatibilidad de los 5 valores de `NeedSun`/`SPcode` usados.
+- Mantener temporalmente `SeedBank.PlantConfirm` y `SeedBank.SetGridInfo` como wrappers; actualizar los 14 callers solo después de probar equivalencia.
+- No duplicar el cobro en el caller ni en el servicio; el servicio confirma creación y solo cobra después de tener una instancia válida y un grid aceptado.
+- Caracterizar Imitater, FirstAidNut, BasePlant/Carry/Protect, FreeDay, PvP, modo Roof, columna especial, invitado local, host, cliente y custom editor.
+- Verificar rollback: si el factory falla o la confirmación devuelve false, no queda planta registrada, no se cobra recurso y no se emite `PlantSpawn`.
+- Verificar red: host valida card/propietario/posición; cliente solo aplica `PlantSpawn` recibido; cliente no vuelve a emitir spawn.
+
+**Estado:** caller map y contrato de colocación rastreados con precisión; no se movió `PlantConfirm`, `SetGridInfo`, `PlantBase.MoveToGrid` ni ningún caller. Esta extracción requiere caracterización y pruebas de red antes de refactorizar.
