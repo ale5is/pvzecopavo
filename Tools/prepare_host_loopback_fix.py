@@ -163,16 +163,24 @@ def transform(server_source: str) -> str:
             f"{indent}}}"
         )
 
-    result, identity_count = replace_in_method(
+    handle_start, handle_end = method_span(
         server_source,
         "private void HandleClientMessage(",
-        identity_pattern,
+    )
+    handle_body = server_source[handle_start:handle_end]
+    updated_handle, identity_count = identity_pattern.subn(
         replace_identity,
+        handle_body,
     )
     if identity_count != 1:
         raise ValueError(
             f"Expected one remote-only player lookup in HandleClientMessage, found {identity_count}"
         )
+    result = (
+        server_source[:handle_start]
+        + updated_handle
+        + server_source[handle_end:]
+    )
 
     send_pattern = re.compile(
         r"(?m)^(?P<indent>[ \t]*)if \(!IsServer\)\n"
@@ -200,16 +208,20 @@ def transform(server_source: str) -> str:
             f"{inner}NetworkManager.Singleton;"
         )
 
-    result, send_count = replace_in_method(
+    send_start, send_end = method_span(
         result,
         "private void SendMessageToClient(",
-        send_pattern,
+    )
+    send_body = result[send_start:send_end]
+    updated_send, send_count = send_pattern.subn(
         replace_send,
+        send_body,
     )
     if send_count != 1:
         raise ValueError(
             f"Expected one SendMessageToClient server guard, found {send_count}"
         )
+    result = result[:send_start] + updated_send + result[send_end:]
     return result
 
 
