@@ -1184,3 +1184,54 @@ El flujo exacto del servidor:
 **Parche de limpieza de bajo riesgo para una fase posterior:** cuando `RemoveDone(player)` finalice la elegibilidad de reconexión, retirar `reconnectCodes.Remove(player.Name)`; no hacerlo en la desconexión recuperable ni antes de que `ValidatePlayer` compare el código. `GiveUpReConnect` debe retirar cada nombre de forma explícita y luego limpiar la lista. La generación de credenciales debe migrar a `System.Security.Cryptography.RandomNumberGenerator` manteniendo inicialmente el tipo `int`/rango wire actual para compatibilidad, y después versionar el protocolo si se decide aumentar entropía a token opaco largo. Una migración de tipo int→string no es compatible con clientes antiguos y no debe hacerse en silencio.
 
 **Pruebas:** desconexión recuperable, reconexión correcta/incorrecta, abandono voluntario, expulsión, GiveUpReConnect, nueva sesión con el mismo nombre, dos jugadores con tokens distintos, token expirado y reinicio del servidor. Verificar que un código antiguo nunca autorice a un nombre fuera de `reConnectPlayer`. No se modificó el protocolo.
+
+
+## 49. R-09: ruta loopback del host se descarta antes de validar (defecto confirmado estáticamente) (13-12-2026)
+
+Se siguió el recorrido completo:
+1. `OnlineNetworkClient.SendMsg` detecta `NetworkManager.IsServer` y llama a `OnlineNetworkServer.ReceiveClientMessage(ServerClientId, ...)`.
+2. `ReceiveClientMessage` acepta `ServerClientId` y delega a `HandleClientMessage`.
+3. Para mensajes distintos del canal de conexión, `HandleClientMessage` exige `clientPlayers.TryGetValue(clientId, out player)`; si no existe, retorna silenciosamente.
+4. `InitializeHostPlayer` solo asigna `hostPlayer`; no inserta `ServerClientId` en `clientPlayers`. Ese diccionario se llena en `HandleConnectionMessage` para clientes remotos.
+5. Por tanto, cualquier petición de juego/chat que llegue por el loopback de `SendMsg` del host queda descartada antes de `ProcessGameMessage/HandleChatMessage`.
+6. La respuesta unicast también necesita ruta local: `SendMessageToClient` comprueba `ConnectedClientsIds` y llama a Named Message; no invoca el receptor local del host. `OnlineNetworkClient.ReceiveMessage(byte,byte,string)` ya existe y llama a `ProcessMessage`, y el componente `OnlineNetworkClient` está presente en `level0.unity` como `ServerOnlineClient`.
+
+**Corrección de código propuesta — no aplicada aún:**
+
+En `HandleClientMessage`, sustituir la búsqueda obligatoria por resolución explícita de identidad:
+
+```csharp
+PlayerInfo player;
+
+if (clientId == NetworkManager.ServerClientId)
+{
+    player = hostPlayer;
+    if (player == null)
+        return;
+}
+else if (!clientPlayers.TryGetValue(clientId, out player))
+{
+    return;
+}
+```
+
+Mantener a continuación los mismos rate limits, validaciones de espectador, `ProcessGameMessage` y `HandleChatMessage`. La ventana de rate limit puede usar `ServerClientId` como clave independiente; no compartirla con ningún cliente remoto.
+
+En `SendMessageToClient`, antes de consultar `ConnectedClientsIds`, agregar:
+
+```csharp
+if (clientId == NetworkManager.ServerClientId)
+{
+    OnlineNetworkClient.Instance?.ReceiveMessage(
+        type1,
+        type2,
+        content ?? "");
+    return;
+}
+```
+
+La respuesta local se procesa por la misma lógica de cliente que una respuesta remota, pero no se envía como Named Message al propio servidor. No agregar el host a `clientPlayers`: ese diccionario representa conexiones remotas y se usa para desconexión, heartbeat y reconexión.
+
+**Pruebas obligatorias:** host LAN, host Relay, cliente remoto LAN/Relay, chat público/privado, pala/guante, acciones de gameplay, respuestas de rechazo y cooldown, rate limit independiente host/cliente, host que inicia la partida y host tras reinicio de sesión. Verificar que el host no se registra como jugador remoto ni aparece duplicado en listas, y que un mensaje remoto nunca puede suplantar `hostPlayer`.
+
+**Estado:** defecto de loopback confirmado por control de flujo y jerarquía de escena; código de reemplazo listo para aplicar en fase de corrección. No se modificó runtime ni protocolo.
