@@ -598,23 +598,24 @@ La cobertura estática de archivos y referencias queda completada para el commit
 
 ## Addendum de hallazgos confirmados por Unity Editor (12-12-2026)
 
-Fuente: run [49029333543](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543), job Unity Editor `success`, Unity 2022.3.62f3. Artefacto `pvz-unity-editor-audit`, ID 16640288412, SHA-256 `7a09fe5b9de0926b88fe14ea3abe76eba0a806f943c58937c220175748c4b380`. El runner fue de solo lectura. Esta ejecución supera la afirmación anterior de que faltaba configurar `UNITY_LICENSE`; la licencia se obtuvo desde Click Inteligente y Unity sí se ejecutó.
+Fuente actual: run [49029333543, attempt 3](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543), job Unity Editor `success`, Unity 2022.3.62f3. Artefacto `pvz-unity-editor-audit`, ID 16646082732, SHA-256 `f7c7dcfb2246f30c01a395b00fb9ddb5b881ea27d32f149831c23f14e8b6b8e4`. El runner fue read-only, instaló el guard SWF y recorrió 250/250 prefabs y 2/2 escenas. La pasada es anterior al gate estricto añadido después; ese gate requiere nueva ejecución.
 
-### R-16 — 200 Missing Script en prefabs
+### R-16 — 201 Missing Script en prefabs
 **Prioridad: crítica para integridad de assets; causa por determinar.**
 
-Unity encontró 200 componentes sin script en 23 prefabs. 195 aparecen en 19 prefabs DebugUI; cinco están en prefabs de gameplay: `Star` (1), `Zombie_jackson` (2), `RhombusPortal` (1) y `SquarePortal` (1). El informe `04-prefab-components.csv` registra cada GameObject afectado. No se deben borrar ni reemplazar los componentes: primero resolver el GUID serializado, buscar el .meta original/historial y confirmar si el script pertenece a una dependencia omitida o a código eliminado. Los cinco de gameplay se revisan antes que la familia DebugUI.
+Unity encontró **201 componentes sin script** en 24 prefabs: 195 en 19 prefabs DebugUI y seis Light2D en gameplay: `Star` (1), `Zombie_jackson` (2), `RhombusPortal` (1), `SquarePortal` (1) y `Zombie_digger` (1). El informe `04-prefab-components.csv` registra cada GameObject afectado. No borrar ni reemplazar componentes: restaurar GUID/clase/paquete y conservar campos serializados, fileIDs y referencias.
 
-### R-17 — Tres prefabs no se pueden cargar en Prefab Mode
-**Prioridad: alta.**
+### R-17 — Carga de tres prefabs multi-root (resuelto por guard de auditoría)
+**Prioridad: cerrada para la inspección; no requiere modificar los prefabs.**
 
-Unity rechaza `EFObj.prefab`, `Heronsbill.prefab` y `Zombie_digger.prefab` porque cada archivo contiene dos GameObjects raíz donde `PrefabUtility.LoadPrefabContents` espera uno. El runner no recorrió sus componentes ni referencias; el inventario de 247 prefabs recorridos no equivale a cobertura completa de los 250. Comparar el YAML, los fileID/Transform, instancias y AnimationEvents antes de decidir si hay que introducir un root común o recuperar el prefab original.
+La primera ejecución falló al cargar `EFObj.prefab`, `Heronsbill.prefab` y `Zombie_digger.prefab`. El YAML de cada uno tiene una sola raíz; la segunda raíz era creada por `FTRuntime.SwfClip`/`SwfClipController` (`ExecuteInEditMode` → `OnEnable` → `SwfManager.GetInstance(true)`) al no existir singleton durante `LoadPrefabContents`. El guard SWF temporal permitió recorrerlos y el attempt 3 confirmó 250/250. No introducir root común ni reparentar. El runner actual añade gate estricto de cobertura y debe repetirse con licencia para validar ese cambio.
 
-### R-18 — Cuatro referencias serializadas perdidas
+### R-18 — Seis referencias serializadas perdidas
 **Prioridad alta en gameplay; confirmar intención de cada campo.**
 
 - `Assets/GameObject/Star.prefab`: `Star.light2`.
 - `Assets/GameObject/Zombie_jackson.prefab`: `JacksonZombie.SpotLight` y `JacksonZombie.CircleLight`.
+- `Assets/GameObject/Zombie_digger.prefab`: `DiggerZombie.HatLight` y `Digger_rising_dirt.FTRuntime.SwfClip._clip`.
 - `Assets/Scenes/level0.unity`: objeto `New/Zombie_boss.fla._Stage_`, componente `FTRuntime.SwfClip`, campo `_clip`.
 
 No asignar automáticamente el primer componente Light2D ni un clip de nombre parecido. Comprobar GUID/fileID históricos, otros prefabs equivalentes y consumidores de los campos. La referencia `_clip` puede afectar la animación SWF del jefe y necesita prioridad.
@@ -625,17 +626,17 @@ El informe de Editor vuelve a encontrar una llamada persistente sin método púb
 
 ### Cobertura y limitaciones del run
 
-- 472 MonoScripts, 416 clips, 155 controllers, 250 prefabs catalogados, 247 prefabs recorridos, 2 escenas, 165 materiales y 58 shaders.
+- 472 MonoScripts, 416 clips, 155 controllers, 250 prefabs catalogados y recorridos, 2 escenas, 165 objetos Material (155 `.mat` + 10 assets de fuente/TMP) y 58 shaders.
 - 427 AnimationEvents; cero nombres sin candidato C# (solo coincidencia nominal, no validación de receptor).
 - 170 UnityEvents persistentes; uno sin método público coincidente.
 - No hubo modificación de assets ni build de juego. El éxito del job certifica que el Editor ejecutó el auditor y generó informes; no certifica Play Mode ni comportamiento visual/funcional.
 
 ### Orden actualizado
-1. R-16: recuperar los cinco componentes gameplay y resolver por separado los 195 DebugUI.
-2. R-18: recuperar referencias de Star/Jackson/SWF.
-3. R-17: corregir los tres prefabs multi-root con preservación de fileID/jerarquía.
-4. R-15: recuperar la acción real del botón de contraseña.
-5. Repetir el run Unity Editor y verificar 250/250 prefabs recorridos, sin Missing Script ni referencias perdidas no justificadas.
-6. Solo después iniciar la refactorización por fases y Play Mode.
+1. R-16: restaurar los seis Light2D de gameplay con el GUID URP correcto y aplicar el mapa de los 195 DebugUI sin perder fileID/valores.
+2. R-18: recuperar las cuatro referencias de luz y los dos SwfClipAsset originales (Zombie_boss y Zombie_digger).
+3. R-17: la causa de carga está resuelta; repetir el workflow con el gate estricto del runner actual.
+4. R-15: confirmar que Canvas/HostPassword nunca se activa; retirar/reparar el UnityEvent solo con evidencia del flujo esperado.
+5. Ejecutar pruebas Play Mode de luces, clips SWF, animaciones, UI, red y guardado.
+6. Solo después iniciar la refactorización por fases.
 
 Los archivos fuente de juego, escenas, prefabs, shaders y configuración no fueron cambiados por esta ejecución.
