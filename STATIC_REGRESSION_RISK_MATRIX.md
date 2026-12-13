@@ -644,3 +644,8 @@ Los archivos fuente de juego, escenas, prefabs, shaders y configuración no fuer
 ### Reevaluación de R-02 (13-12-2026)
 
 La lectura de los productores cerró la aparente brecha para los callsites encontrados: `ZombieBase.DropEquip/DropArm/DropHead` y `ZombieHeadParticle.InitCreate` omiten o devuelven al pool esos efectos cuando `PerformanceMode.IsMaximumPerformance` está activo. `Cage.SetMaximumPerformance` solo completa la transición de una jaula ya rota, no elimina una jaula sana. Por tanto, R-02 queda **sin regresión funcional confirmada**; la diferencia de cobertura entre `ApplyToScene` y `ApplyTo` es una deuda de consistencia, no una corrección demostrada. Falta búsqueda global de productores en Editor y Play Mode al cambiar el ajuste durante la partida.
+
+
+### Reevaluación de R-06/R-07 (13-12-2026)
+
+El barrido del artefacto de callsites de los 472 scripts no encontró productores activos de `OnlineNetworkClient.UpdateCD`, `SendSlotMBag` ni del handler privado `OnlineNetworkServer.UpdateCD`. El cooldown que sí se usa es el broadcast servidor→clientes tipo 4 después de colocaciones válidas; el cliente no debe poder declararse listo por tipo 8. La máquina tragamonedas retorna desde `OnMouseDown` cuando `GameManager.isOnline`, por lo que el envío tipo 14 no se alcanza en el flujo actual; la máquina online está deshabilitada explícitamente. R-06/R-07 se clasifican como protocolos legacy deshabilitados sin productor activo encontrado, no como regresiones activas demostradas. La funcionalidad online de tragamonedas sigue pendiente de rediseño autoritativo por jugador.
