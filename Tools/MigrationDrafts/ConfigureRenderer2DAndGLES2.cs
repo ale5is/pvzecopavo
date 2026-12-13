@@ -1,6 +1,5 @@
 // Copy this file to Assets/Editor only after shader drafts compile and are visually approved.
 // It is deliberately kept under Tools/MigrationDrafts so Unity does not import or run it yet.
-using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -59,12 +58,29 @@ internal static class ConfigureRenderer2DAndGLES2
             return;
         }
 
-        if (cameraData.rendererIndex != -1 && cameraData.rendererIndex != 1)
+        SerializedObject serializedCamera = new SerializedObject(cameraData);
+        SerializedProperty cameraRendererIndex =
+            serializedCamera.FindProperty("m_RendererIndex");
+        if (cameraRendererIndex == null ||
+            (cameraRendererIndex.intValue != -1 &&
+             cameraRendererIndex.intValue != 1))
         {
             EditorUtility.DisplayDialog(
                 "PvZ Renderer2D migration",
-                "MainCamera already selects renderer index " +
-                cameraData.rendererIndex + ". Expected -1 (default) or 1. No assets were changed.",
+                "MainCamera has an unexpected renderer index. Expected -1 (default) or 1. No assets were changed.",
+                "OK");
+            return;
+        }
+
+        Renderer2DData renderer2D =
+            AssetDatabase.LoadAssetAtPath<Renderer2DData>(Renderer2DAssetPath);
+        if (renderer2D == null &&
+            AssetDatabase.LoadMainAssetAtPath(Renderer2DAssetPath) != null)
+        {
+            EditorUtility.DisplayDialog(
+                "PvZ Renderer2D migration",
+                "An asset already exists at " + Renderer2DAssetPath +
+                " but is not Renderer2DData. No assets were changed.",
                 "OK");
             return;
         }
@@ -112,38 +128,22 @@ internal static class ConfigureRenderer2DAndGLES2
                 return;
             }
 
-            pipelines.Add(pipeline);
-        }
-
-        Renderer2DData renderer2D =
-            AssetDatabase.LoadAssetAtPath<Renderer2DData>(Renderer2DAssetPath);
-        if (renderer2D == null)
-        {
-            if (AssetDatabase.LoadMainAssetAtPath(Renderer2DAssetPath) != null)
+            if (rendererList.arraySize == 2)
             {
-                EditorUtility.DisplayDialog(
-                    "PvZ Renderer2D migration",
-                    "An asset already exists at " + Renderer2DAssetPath +
-                    " but is not Renderer2DData. No assets were changed.",
-                    "OK");
-                return;
+                UnityEngine.Object existing =
+                    rendererList.GetArrayElementAtIndex(1).objectReferenceValue;
+                if (existing != null && existing != renderer2D)
+                {
+                    EditorUtility.DisplayDialog(
+                        "PvZ Renderer2D migration",
+                        "Renderer index 1 in " + path +
+                        " already references a different renderer. No assets were changed.",
+                        "OK");
+                    return;
+                }
             }
 
-            renderer2D = ScriptableObject.CreateInstance<Renderer2DData>();
-            renderer2D.name = "Gameplay_Renderer2DData";
-            AssetDatabase.CreateAsset(renderer2D, Renderer2DAssetPath);
-        }
-
-        SerializedObject rendererSerialized = new SerializedObject(renderer2D);
-        SerializedProperty blendStyles =
-            rendererSerialized.FindProperty("m_LightBlendStyles");
-        if (blendStyles == null || blendStyles.arraySize < 1)
-        {
-            EditorUtility.DisplayDialog(
-                "PvZ Renderer2D migration",
-                "Renderer2DData has no blend style 0. No pipeline or scene references were changed.",
-                "OK");
-            return;
+            pipelines.Add(pipeline);
         }
 
         if (!EditorUtility.DisplayDialog(
@@ -158,6 +158,30 @@ internal static class ConfigureRenderer2DAndGLES2
             return;
         }
 
+        bool createdRendererAsset = false;
+        if (renderer2D == null)
+        {
+            renderer2D = ScriptableObject.CreateInstance<Renderer2DData>();
+            renderer2D.name = "Gameplay_Renderer2DData";
+            AssetDatabase.CreateAsset(renderer2D, Renderer2DAssetPath);
+            createdRendererAsset = true;
+        }
+
+        SerializedObject rendererSerialized = new SerializedObject(renderer2D);
+        SerializedProperty blendStyles =
+            rendererSerialized.FindProperty("m_LightBlendStyles");
+        if (blendStyles == null || blendStyles.arraySize < 1)
+        {
+            if (createdRendererAsset)
+                AssetDatabase.DeleteAsset(Renderer2DAssetPath);
+
+            EditorUtility.DisplayDialog(
+                "PvZ Renderer2D migration",
+                "Renderer2DData has no blend style 0. No pipeline or scene references were changed.",
+                "OK");
+            return;
+        }
+
         foreach (UniversalRenderPipelineAsset pipeline in pipelines)
         {
             SerializedObject serializedPipeline = new SerializedObject(pipeline);
@@ -165,30 +189,15 @@ internal static class ConfigureRenderer2DAndGLES2
                 serializedPipeline.FindProperty("m_RendererDataList");
 
             if (rendererList.arraySize == 1)
-            {
                 rendererList.arraySize = 2;
-                rendererList.GetArrayElementAtIndex(1).objectReferenceValue = renderer2D;
-            }
-            else
-            {
-                UnityEngine.Object existing =
-                    rendererList.GetArrayElementAtIndex(1).objectReferenceValue;
-                if (existing != null && existing != renderer2D)
-                {
-                    Debug.LogError(
-                        "[PvZ Migration] Refusing to overwrite renderer index 1 in " +
-                        pipeline.name);
-                    return;
-                }
 
-                rendererList.GetArrayElementAtIndex(1).objectReferenceValue = renderer2D;
-            }
-
+            rendererList.GetArrayElementAtIndex(1).objectReferenceValue = renderer2D;
             serializedPipeline.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(pipeline);
         }
 
-        cameraData.SetRenderer(1);
+        cameraRendererIndex.intValue = 1;
+        serializedCamera.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(cameraData);
         EditorSceneManager.MarkSceneDirty(activeScene);
         AssetDatabase.SaveAssets();
