@@ -1919,3 +1919,49 @@ Se rastreó el productor y receptor de `PlantSpawn`:
 - `OnlineNetworkClient.ProcessSpawn` solo acepta 0 y 2; para 3 retorna antes de instanciar.
 
 Es un desajuste de protocolo demostrado en código: el host puede evolucionar la planta y el cliente descarta el spawn. Se añadió R-19 con el reemplazo exacto del filtro (aceptar solo 0, 2 y 3), el coste `NeedSun=-2` para SPcode 3 en el cliente y pruebas host/cliente. No se aplicó el parche runtime ni se ejecutó Play Mode.
+
+
+## 48. Contrato FrozenEvolution: parche de receptor preparado y validado estáticamente (13-12-2026)
+
+Se añadió una herramienta reproducible para preparar el cambio mínimo de `OnlineNetworkClient.ProcessSpawn` sin modificar gameplay en esta rama de auditoría:
+
+- `Tools/prepare_frozen_evolution_spawn_fix.py` extrae y valida los métodos reales `PlantBase.Frozen`, `SeedBank.ReplacePlant`, `SeedBank.PlantConfirm`, `OnlineNetworkClient.ProcessSpawn` y `OnlineNetworkServer.PlacePlant`.
+- `Tools/test_prepare_frozen_evolution_spawn_fix.py` comprueba la transformación, los códigos inválidos, la conservación de Imitater (`SPcode=2`), la semántica de coste y la frontera de autoridad del servidor.
+- `.github/workflows/pvz-static-audit.yml` ahora compila, ejecuta el test y valida el generador en CI.
+
+### Reemplazo exacto que prepara el generador
+
+En `OnlineNetworkClient.ProcessSpawn`, aceptar solo los códigos host-originados documentados:
+
+```csharp
+(plant.SPcode != 0 && plant.SPcode != 2 && plant.SPcode != 3)
+```
+
+Antes de `PlantConfirm`, calcular el coste remoto equivalente al host:
+
+```csharp
+int needSun = plant.SPcode == 3 ? -2 : -1;
+
+if (!SeedBank.Instance.PlantConfirm(
+        obj,
+        grid,
+        needSun,
+        plant.SPcode,
+        plant.PlacePlayer) &&
+    obj != null)
+{
+    Destroy(obj.gameObject);
+}
+```
+
+El generador produce el diff exacto con `python Tools/prepare_frozen_evolution_spawn_fix.py --write`. El parche cambia únicamente el receptor cliente. No amplía el protocolo de solicitudes cliente: `OnlineNetworkServer.PlacePlant` debe seguir aceptando solo `SPcode=0` y `SPcode=2`, porque `SPcode=3` es una notificación de evolución originada por el host.
+
+### Evidencia y límites
+
+- El productor `PlantBase.Frozen` delega en `SeedBank.ReplacePlant`.
+- `ReplacePlant` confirma la nueva planta con `NeedSun=-2` y `SPcode=3`.
+- `PlantConfirm` mantiene `PlaceEff=false` para el código 3 y normaliza `NeedSun=-2` a coste cero.
+- El receptor anterior rechazaba 3 antes de instanciar; para los códigos normales e Imitater se conservan las rutas existentes.
+- La validación es estática y de transformación fuente. No demuestra todavía sincronización real host/cliente, ausencia de duplicados por `OnlineId`, PvP ni efectos visuales.
+
+**Estado:** parche preparado fuera de `Assets`; no se modificó `OnlineNetworkClient.cs` ni ningún archivo runtime. La aceptación final requiere CI verde y una prueba Play Mode host/cliente que confirme misma especie, Grid, coste cero y un solo objeto por `OnlineId`.
