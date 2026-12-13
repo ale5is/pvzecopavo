@@ -315,3 +315,17 @@ El script realiza preflight antes de la confirmación, no sobrescribe una entrad
 5. Añadir GLES2 como último API Android y validar en dispositivo GLES2 real; repetir en GLES3 y Vulkan para asegurar que el fallback no altera los caminos modernos.
 
 No aplicar el paso 2 antes de tener los cinco shaders convertidos: el Renderer2D puede dejar de dibujar materiales que solo tengan `UniversalForward`.
+
+
+## 4.12 Validación de borradores en CI (13-12-2026)
+
+El run [49092150393](https://github.com/ale5is/pvzecopavo/actions/runs/49092150393) terminó `success` en el commit de código `f222b1465bc3e262ec6880c9b7f929fcadd26b97`. Pasaron:
+- test estático del instalador opt-in Renderer2D/GLES2;
+- test y dry-run del generador LitPlantShader2;
+- test y dry-run del generador CausticEffect;
+- test y dry-run de los tres shaders unlit, incluido target 2.0 explícito para GameUnit;
+- validaciones Python de DTO, remapeos YAML, StatsManager y los 29 reportes del proyecto.
+
+Artefacto estático: [16666572312](https://github.com/ale5is/pvzecopavo/actions/runs/49092150393/artifacts/16666572312). El resumen vuelve a contar 472 scripts, 58 shaders, 250 prefabs, 2 escenas, 6.597 metas y 17.304 referencias GUID.
+
+**Alcance:** CI verifica las transformaciones y que los borradores coincidan con las fuentes; no compila los shaders en Unity, no crea Renderer2DData, no cambia APIs Android y no prueba GLES2/GLES3/Vulkan. Los shaders originales y los seis Light2D siguen sin cambios.
