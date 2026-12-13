@@ -1401,3 +1401,27 @@ Bullet.rotation =
 La corrección conserva el mismo daño y trayectoria; solo evita procesar una instancia ya devuelta al pool y evita un acceso nulo durante cierre/cambio de mapa. No cambiar el nombre del método `Destroy` sin revisar los AnimationEvents/UnityEvents; el método es privado y no se ha encontrado como callback serializado.
 
 **Pruebas:** impacto sobre zombi, impacto sobre planta, objetivo destruido durante vuelo, salida del mapa, MapManager ausente durante transición, reutilización inmediata del proyectil y orientación inicial del siguiente uso. No se modificó runtime.
+
+
+## 55. PlantCard.Update: preview/ghost queda obsoleto cuando no se resuelve Grid (13-12-2026)
+
+En `Assets/Scripts/05_UI/PlantCard.cs`, mientras `WantPlace` está activo, el objeto provisional sigue el puntero. Si `GetGridByWorldPos(vector)` devuelve null, el método retorna directamente. Las rutas de posición no válida dentro del mapa sí llaman a `ClearInGrid()` cuando el puntero no está sobre UI, pero la rama de Grid null no lo hace. Si el jugador mueve el puntero fuera de todos los mapas después de haber mostrado una planta/zombi provisional, las instancias `plantInGrids/zombieInGrids` y el preview remoto anterior pueden permanecer en la última Grid.
+
+`ClearInGrid` ya es la operación existente para retirar esas instancias y emitir el preview `Nope`; no se necesita inventar otro protocolo. La excepción del puntero sobre UI se debe conservar, porque el código actual evita limpiar mientras el jugador pasa por encima de controles de interfaz.
+
+**Reemplazo exacto:**
+
+```csharp
+Grid gridByWorldPos =
+    MapManager.Instance.GetGridByWorldPos(vector);
+
+if (gridByWorldPos == null)
+{
+    if (!MyTool.IsPointerOverGameObject())
+        ClearInGrid();
+
+    return;
+}
+```
+
+**Pruebas:** mover una planta y un zombi desde una Grid válida hasta fuera del mapa; volver a entrar; pasar por encima de UI con el preview activo; probar PvP remoto y host; probar selección tipo columna; cancelar con botón derecho. Verificar que los previews remotos reciben `PlantType.Nope/ZombieType.Nope` y que no se borra el preview al cruzar UI. No se modificó runtime.
