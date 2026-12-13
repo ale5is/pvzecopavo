@@ -15,6 +15,9 @@ on:
       - "Tools/generate_litplantshader2_gles2_draft.py"
       - "Tools/test_generate_litplantshader2_gles2_draft.py"
       - "Tools/MigrationDrafts/LitPlantShader2_GLES2.shader"
+      - "Tools/generate_caustic_effect_gles2_draft.py"
+      - "Tools/test_generate_caustic_effect_gles2_draft.py"
+      - "Tools/MigrationDrafts/CausticEffect_GLES2.shader"
       - "Assets/**"
       - ".github/workflows/pvz-static-audit.yml"
   workflow_dispatch:
@@ -65,6 +68,15 @@ jobs:
 
       - name: Verify committed LitPlantShader2 GLES2 draft
         run: python Tools/generate_litplantshader2_gles2_draft.py
+
+      - name: Compile CausticEffect GLES2 draft generator
+        run: python -m py_compile Tools/generate_caustic_effect_gles2_draft.py
+
+      - name: Test CausticEffect GLES2 draft generator
+        run: python -m unittest Tools/test_generate_caustic_effect_gles2_draft.py
+
+      - name: Verify committed CausticEffect GLES2 draft
+        run: python Tools/generate_caustic_effect_gles2_draft.py
 
       - name: Test StatsManager callsite patch
         run: python -m unittest Tools/test_centralize_stats_recording.py
