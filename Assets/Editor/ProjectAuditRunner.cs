@@ -41,6 +41,7 @@ public static class ProjectAuditRunner
     private static Scene swfManagerAuditScene;
     private static Scene previousActiveScene;
     private static bool swfManagerAuditSceneIsMain;
+    private static bool swfManagerAuditGuardInstalled;
 
     [MenuItem("Tools/PvZ/Run Full Project Audit (Read Only)")]
     public static void RunFromMenu()
@@ -108,9 +109,11 @@ public static class ProjectAuditRunner
         AuditScripts(scripts);
         AuditClips(clips);
         AuditControllers(controllers);
+        bool swfGuardReady = false;
         try
         {
             BeginSwfManagerPrefabAuditGuard();
+            swfGuardReady = swfManagerAuditGuardInstalled;
             AuditPrefabs(prefabs);
         }
         finally
@@ -130,7 +133,10 @@ public static class ProjectAuditRunner
         AddCount("Persistent UnityEvent calls", persistentEvents);
         AddCount("Persistent UnityEvent calls with no matching public target method", unresolvedPersistentEvents);
         AddCount("Prefabs inspected", prefabCount);
+        AddCount("Prefabs expected", prefabs.Length);
         AddCount("Scenes inspected", sceneCount);
+        AddCount("Scenes expected", scenes.Length);
+        Summary.AppendLine("- SWF prefab-load guard ready: " + (swfGuardReady ? "yes" : "no"));
         Summary.AppendLine();
         Summary.AppendLine("Important: a matching method name is only a static candidate. Reflection, inherited/private methods, generated code, Unity message dispatch, and runtime wiring still require manual review and Play Mode validation.");
 
@@ -146,6 +152,17 @@ public static class ProjectAuditRunner
         File.WriteAllText(Path.Combine(output, "05-scene-hierarchy.csv"), Scenes.ToString(), Encoding.UTF8);
         File.WriteAllText(Path.Combine(output, "06-material-shaders.csv"), Materials.ToString(), Encoding.UTF8);
         File.WriteAllText(Path.Combine(output, "07-missing-references.csv"), References.ToString(), Encoding.UTF8);
+
+        // A partial traversal must never be reported as a successful audit.
+        // Reports are written first so the failed workflow can still upload diagnostics.
+        if (!swfGuardReady || prefabCount != prefabs.Length || sceneCount != scenes.Length)
+        {
+            throw new InvalidOperationException(
+                "PvZ audit incomplete. SWF guard ready=" + swfGuardReady +
+                ", prefabs=" + prefabCount + "/" + prefabs.Length +
+                ", scenes=" + sceneCount + "/" + scenes.Length +
+                ". See AuditReports for failed asset paths.");
+        }
     }
 
     private static void AddCount(string label, int value)
@@ -568,6 +585,7 @@ public static class ProjectAuditRunner
         UnityEngine.Object existing = previousSwfManagerInstance as UnityEngine.Object;
         if (existing != null)
         {
+            swfManagerAuditGuardInstalled = true;
             Summary.AppendLine("- SWF prefab-load guard: existing manager instance reused.");
             return;
         }
@@ -587,6 +605,7 @@ public static class ProjectAuditRunner
 
         Component guard = swfManagerAuditObject.AddComponent(managerType);
         swfManagerInstanceField.SetValue(null, guard);
+        swfManagerAuditGuardInstalled = true;
         Summary.AppendLine("- SWF prefab-load guard: inactive temporary singleton installed to prevent Edit Mode callbacks from creating extra prefab roots.");
     }
 
@@ -612,6 +631,7 @@ public static class ProjectAuditRunner
         swfManagerAuditScene = default(Scene);
         previousActiveScene = default(Scene);
         swfManagerAuditSceneIsMain = false;
+        swfManagerAuditGuardInstalled = false;
     }
 
     private static void AuditPrefabs(string[] guids)
