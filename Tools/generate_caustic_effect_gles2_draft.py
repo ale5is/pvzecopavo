@@ -63,7 +63,7 @@ def generate(source: str):
     if source.count('Shader "Shader Graphs/CausticEffect"') != 1:
         raise ValueError("Unexpected shader name")
     source, light_mode_count = source.replace(
-        'Tags { "LightMode" = "UniversalForward" }',
+        'Tags { "LightMode" = "SRPDefaultUnlit" }',
         'Tags { "LightMode" = "SRPDefaultUnlit" }',
     ), source.count('Tags { "LightMode" = "UniversalForward" }')
     if light_mode_count != 1:
