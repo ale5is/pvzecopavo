@@ -214,3 +214,11 @@ Scripts con más ubicaciones: `BulletPult.cs` (19), `SlotMachine.cs` (10), `Bull
 6. **High-coupling monoliths:** `GameManager` (65 KB/2,154 lines), `CreatePanel` (83 methods/16 singleton dependencies), `ChatInput` (29/17), `PlantBase` (99/14) and `ZombieBase` (118/14) are extraction targets. Their primary benefit is deterministic ownership/testability; do not claim frame-time gains until profiled.
 
 These are evidence-backed candidates, not permission to delete or rewrite them during the audit phase. Performance changes require profiler captures on the same scene/device/config before and after migration.
+
+## 8. Hotspots candidatos extraídos del informe 25 (sin profiling)
+
+El escaneo estático reciente enumera 87 candidatos dentro de callbacks por frame: 47 asignaciones/creaciones administradas (`managed-allocation`) en Update, 13 búsquedas de componentes, 10 consultas espaciales, 10 operaciones Instantiate/Destroy y 5 programaciones de coroutine en Update; además, dos candidatos de asignación en FixedUpdate. Son patrones de código detectados, no mediciones de GC ni evidencia de que todos ocurran en cada frame.
+
+Archivos con más coincidencias: `BulletPult.cs` (19), `SlotMachine.cs` (10), `BulletBase.cs` (7), `Basketball.cs` (7), `LawnMower.cs` (5), `Glove.cs` (4), `SteelWheel.cs` (4), `ConveyorBelt.cs` (4), `PlantCard.cs` (3), `FallHail.cs` (3), `MapCloud.cs` (3), `HeadDropEF.cs` (3) y `TrackBullet.cs` (3).
+
+**Orden de profiling recomendado:** (1) BulletPult y sus proyectiles con oleada/targets reproducibles; (2) SlotMachine y conveyor con interacción repetida; (3) LawnMower/SteelWheel y física de obstáculos; (4) búsquedas espaciales/componentes en BulletBase/Basketball/Glove. Registrar CPU main thread, GC Alloc/frame, Instantiate/Destroy, cantidad de entidades activas y tiempos de consulta. Solo después decidir cache, pooling, listas reutilizables o cambios de algoritmo. No introducir Jobs/Burst ni alterar física por el conteo estático.
