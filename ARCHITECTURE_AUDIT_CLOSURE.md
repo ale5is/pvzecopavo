@@ -1846,3 +1846,8 @@ La secuencia completa agrava el efecto: `PlantConfirm` ya envió `PlantSpawn` al
 **Prueba de aceptación prioritaria:** iniciar partida sin abrir Statistics; ejecutar las tres formas de FirstAidNut (base, carry y protect) en host y offline; confirmar que no hay excepción, la Grid queda coherente, el recurso se cobra una sola vez, se ejecuta PlaceOverEvent, el cliente recibe una sola planta y el contador aumenta exactamente una vez cuando la ruta de datos está disponible.
 
 **Estado:** orden de mutaciones y causa de NRE demostrados estáticamente; el parche de ocho callsites sigue preparado y no aplicado. La reproducción Play Mode está pendiente.
+
+
+### 65.1 Guard adicional de persistencia
+
+Se inspeccionó `StatsManager.AddStatsNum`: `EnsureStatsCapacity` retorna silenciosamente cuando `StatsSave` (que delega a `GameManager.Instance.StatsAcvSave`) es null; luego `AddStatsNum` también retorna sin registrar. Por eso el helper no debe devolver true solo por encontrar el componente `StatsManager`. El parche `Tools/centralize_stats_recording.py` ahora valida además `manager.StatsAcvSave != null`, registra un error explícito y devuelve false si el save aún no está inicializado. La prueba `Tools/test_centralize_stats_recording.py` comprueba este guard. El estado de save ausente no debe cancelar la acción de juego: solo omite la estadística con diagnóstico visible.
