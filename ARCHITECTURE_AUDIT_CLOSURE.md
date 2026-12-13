@@ -1556,7 +1556,7 @@ El total de borradores GLES2 activos preparados es siete. Ninguno se aplicó a `
 ## 61. FrozenEvolution: ReplacePlant deja un sync de FrozenLevel para el OnlineId muerto (13-12-2026)
 
 Se completó la trazabilidad del flujo:
-- Los únicos overrides de `FrozenEvolution` encontrados son `PeaShooter → SnowPea` y `Melonpult → Wintermelonpult`.
+- Los únicos overrides de `FrozenEvolution` encontrados al revisar los 68 scripts de Plants son `PeaShooter → SnowPea`, `Melonpult → Wintermelonpult` y `Repeater → SnowRepeater`.
 - `SnowPea` llama a `PlantBase.Frozen` al impactar; `Frozen` retorna inmediatamente en clientes (`GameManager.isClient`), por lo que la evolución solo se decide en host/offline.
 - En host, al evolucionar, `Frozen` envía primero `SynCode[1]=6` (efecto), luego `SeedBank.ReplacePlant`.
 - `ReplacePlant` crea el nuevo prefab, guarda la Grid, llama `plant.Dead()` (que envía `SynCode[1]=0` para el OnlineId antiguo) y después `PlantConfirm(..., NeedSun=-2, SPcode=3, ...)` (que envía un nuevo PlantSpawn con un OnlineId nuevo).
@@ -1643,4 +1643,4 @@ El resultado `OldPlantRemoved` es distinto de `NotStarted`: si el nuevo prefab n
 
 **Comportamiento de Grid comprobado:** los dos orígenes no habilitan `CanCarryOtherPlant`; `PlantBase.ClearGrid` conserva un `ProtectPlant` (por ejemplo Pumpkin) como `CurrPlantBase` y `SetGridInfo` lo puede volver a asociar al nuevo plant. No se debe cambiar ese orden. La nueva planta recibe un OnlineId distinto y coste 0 (`NeedSun=-2`).
 
-**Pruebas obligatorias:** evolución offline de ambos tipos; host+cliente con orden efecto→muerte vieja→spawn nuevo y sin `SynCode[1]=3` del ID viejo; prefab de evolución ausente (el original permanece y sincroniza FrozenLevel); Pumpkin protector; LilyPad debajo; confirmar que la nueva planta empieza con FrozenLevel 0 y que esto es el diseño esperado. No se modificó runtime.
+**Pruebas obligatorias:** evolución offline de los tres pares (PeaShooter/SnowPea, Melonpult/Wintermelonpult y Repeater/SnowRepeater); host+cliente con orden efecto→muerte vieja→spawn nuevo y sin `SynCode[1]=3` del ID viejo; prefab de evolución ausente (el original permanece y sincroniza FrozenLevel); Pumpkin protector; LilyPad debajo; confirmar que la nueva planta empieza con FrozenLevel 0 y que esto es el diseño esperado. No se modificó runtime.
