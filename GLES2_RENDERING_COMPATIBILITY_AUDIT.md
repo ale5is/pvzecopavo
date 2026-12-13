@@ -278,3 +278,16 @@ Renderer2DData no usa el CopyColor/opaque texture path de UniversalRenderer. Su 
 
 
 **Aclaración de uso SWF:** los 5 materiales SwfSimpleGrab y 50 SwfMaskedGrab están en Resources, pero el inventario de referencias de assets no encuentra ningún asset serializado que apunte al GUID de SwfClipAsset (b81fe925196120246486013f4073d19b). Los dos clips SWF reportados por Unity están ausentes. FTRuntime recibe los materiales desde SwfClipAsset.Materials; no los busca por nombre en Resources. Por eso esos Grab shaders no se consideran uso activo demostrado hoy. Si se recuperan los clips originales o se importan SWF externos, entonces sí será obligatorio adaptar su captura a _CameraSortingLayerTexture antes de activar Renderer2D.
+
+
+## 4.10 Explicit target 2.0 en los tres shaders unlit activos (13-12-2026)
+
+La revisión de las fuentes originales detectó una diferencia que el primer generador no cubría: `MyBaseShader` y `LitBaseShader` ya declaran `#pragma target 2.0`, pero `Unlit_GameUnitShader` no declara target. Para no depender del target por defecto del compilador, el borrador `Unlit_GameUnitShader_SRPDefaultUnlit.shader` añade explícitamente `#pragma target 2.0` antes de `#pragma vertex`. No se agrega `only_renderers gles`: el mismo shader debe seguir disponible en GLES3/Vulkan y en el renderer 2D de dispositivos modernos.
+
+Se actualizó `Tools/generate_unlit_renderer2d_drafts.py`:
+- exige exactamente un tag `UniversalForward` y lo cambia a `SRPDefaultUnlit`;
+- conserva un target existente solo si es exactamente 2.0;
+- inserta target 2.0 cuando no existe;
+- rechaza targets superiores o múltiples, y exige un único pragma vertex para insertar.
+
+El test actualizado cubre fuentes con target existente, sin target, target 3.0 y tags ausentes/duplicados. El borrador continúa fuera de `Assets`; el shader original no se modificó. **La ejecución CI posterior al cambio está pendiente**, y aun cuando pase solo valida la transformación textual; falta compilación real del shader en Unity para GLES2/GLES3/Vulkan.
