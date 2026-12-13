@@ -26,6 +26,7 @@ SAMPLE = '''Shader "Shader Graphs/CausticEffect"
         LOD 200
         Pass
         {
+            Tags { "LightMode" = "UniversalForward" }
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
@@ -48,6 +49,8 @@ class CausticGLES2DraftTests(unittest.TestCase):
         self.assertIn("#pragma target 2.0", draft)
         self.assertIn("#pragma only_renderers gles", draft)
         self.assertEqual(draft.count("LOD 200"), 2)
+        self.assertEqual(draft.count('"LightMode" = "SRPDefaultUnlit"'), 2)
+        self.assertNotIn('"LightMode" = "UniversalForward"', draft)
         self.assertIn("FallBack Off", draft)
 
     def test_removes_array_properties_and_uses_two_2d_samplers(self):
