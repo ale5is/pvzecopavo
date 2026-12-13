@@ -1706,3 +1706,54 @@ Por tanto, el preflight debe aplicarse en los tres puntos:
 No basta con hacer que `IsSameTeam` devuelva false silenciosamente: varios callers interpretan false como "equipo contrario" y pueden invertir coordenadas o aplicar comportamiento enemigo. La solución arquitectónica correcta es introducir `TryIsSameTeam(..., out bool sameTeam)` con resultado separado de "dependencias no disponibles", y actualizar todos los callers para cancelar la operación ante ese tercer estado. Hasta entonces, los preflights explícitos en CheckPlant/PlantConfirm/TryReplacePlant son el parche seguro.
 
 Pruebas adicionales: CheckPlant PvP con PvPSelector presente pero SpectatorList ausente debe devolver false sin excepción; IsSameTeam no debe convertir dependencias faltantes en una decisión de equipo; Shovel/Glove deben cancelar la acción ante contexto PvP incompleto en lugar de asumir equipo contrario.
+
+
+## 63. PlantConfirm: nueve de catorce callers ignoran el resultado (13-12-2026)
+
+Se releyeron los 14 callsites y el comportamiento posterior a cada llamada. Solo cinco consumen el bool:
+- **Comprueban:** `CreatePanel`, el camino individual de `PlantCard`, `SeedBank.ReplacePlant`, `OnlineNetworkClient` y `OnlineNetworkServer`.
+- **Ignoran:** `ChatInput`, `PlantManager`, los dos caminos multi-grid de `PlantCard`, `SeedBank.LikeColumnPlace`, `GuestPlayerManager`, `Roof`, `RottenImitater` e `Imitater`.
+
+Los riesgos concretos son:
+1. `GuestPlayerManager` llama a `PlantConfirm` y, sin comprobar el resultado, elimina la carta del belt, inicia cooldown y envía `PlantPlacementStatus(true)`. Si la confirmación falla (por ejemplo Imitater sin componente o contexto PvP incompleto), el invitado consume la carta sin plantar.
+2. `PlantCard` en multi-grid ignora los resultados y llama `PlantOver()` después del bucle; puede consumir la carta aunque uno o varios registros hayan fallado.
+3. `SeedBank.LikeColumnPlace` ignora el resultado y no destruye explícitamente `newPlant` cuando falla el guard inicial de PlantConfirm.
+4. `ChatInput` incrementa `num` antes de confirmar; el mensaje de debug puede contar una planta no creada.
+5. `PlantManager` y `Roof` no limpian la instancia si PlantConfirm devuelve false por una precondición; pueden dejar objetos sin registrar.
+6. `Imitater` y `RottenImitater` ejecutan acciones posteriores (Hypno/RatThis y muerte de la entidad anterior) sin comprobar que la nueva planta fue confirmada.
+7. El branch `SPcode==2` de PlantConfirm destruye internamente `imitater` y `plant` si falta el componente `Imitater`, y devuelve false; los callers no tienen un contrato uniforme sobre quién es dueño de esos objetos.
+
+La ruta de red normal suele llamar primero a `CheckPlant`, pero eso no resuelve el contrato de retorno: PlantConfirm tiene guards propios y el branch Imitater puede fallar después de CheckPlant. La nueva guarda PvP también aumentará las rutas de false, por lo que no debe añadirse aislada dejando callers que consumen recursos.
+
+### Contrato destino recomendado
+
+Introducir un resultado tipado y que el servicio no destruya objetos pertenecientes al caller:
+
+```csharp
+public enum PlantConfirmStatus
+{
+    Confirmed,
+    RejectedInvalidContext,
+    RejectedMissingImitaterComponent
+}
+```
+
+`PlantPlacementService.Confirm(...)` debe:
+- validar todos los managers, grid, contexto PvP y componente Imitater antes de publicar, inicializar, registrar o cobrar;
+- devolver `Rejected...` sin destruir la instancia que recibió;
+- no consumir carta, cooldown ni recursos del caller;
+- solo emitir PlantSpawn y ejecutar `InitForPlace/SetGridInfo` cuando el estado sea `Confirmed`.
+
+Mantener `SeedBank.PlantConfirm(...): bool` como fachada transitoria, pero migrar los 14 callers a `Confirm(...): PlantConfirmStatus` en el mismo cambio coordinado. Cada caller destruye únicamente sus instancias temporales y consume carta/cooldown solo con `Confirmed`. Para Imitater, el factory debe validar el componente antes de consumir la carta; para Imitater/RottenImitater transformadores, no matar la entidad antigua ni aplicar Hypno/RatThis hasta que el reemplazo esté confirmado.
+
+### Pruebas obligatorias de retorno
+
+- PlantConfirm falla por cada dependencia nula: no PlantSpawn, no InitForPlace, no SetGridInfo, no cobro, no carta consumida y cleanup único.
+- Imitater prefab sin componente: no consumir carta, no doble Destroy, no entidad huérfana.
+- GuestPlayerManager: PlantPlacementStatus(false) en rechazo y belt/cooldown intactos.
+- PlantCard multi-grid: contar solo grids confirmados; especificar si la operación es parcial o atómica y no consumir si cero éxitos.
+- LikeColumnPlace, ChatInput, PlantManager y Roof: cleanup y contadores solo tras confirmación.
+- Imitater/RottenImitater: fallo de reemplazo conserva la entidad anterior o ejecuta rollback definido; éxito envía una sola entidad nueva.
+- Host y cliente: una sola emisión PlantSpawn, un solo cobro, y el cliente no reemite.
+
+**Estado:** los 14 callers están mapeados y 9 contratos de retorno incompletos identificados. No se modificó runtime. Esta corrección debe formar parte de la extracción PlantPlacementService, no parchearse caller por caller antes de tener pruebas de equivalencia.
