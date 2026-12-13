@@ -228,3 +228,14 @@ Archivos con más coincidencias: `BulletPult.cs` (19), `SlotMachine.cs` (10), `B
 Tras excluir constructores de value types, el informe 25 baja de 87 a **38 candidatos**: 13 búsquedas de componentes, 10 operaciones Instantiate/Destroy, 10 consultas espaciales y 5 programaciones de coroutine; no quedan coincidencias de la categoría estrecha managed-allocation. Los archivos con más candidatos son `BulletPult.cs` (10), `Basketball.cs` (5), `LawnMower.cs` (4), `Glove.cs` (3), `TrackBullet.cs` (3), y `FallHail.cs`, `BulletBase.cs`, `SteelWheel.cs`, `MapCloud.cs`, `ZombieBase.cs` (2 cada uno).
 
 Esto corrige el ranking anterior: `SlotMachine` deja de figurar entre los principales hotspots. El patrón managed-allocation es deliberadamente estrecho (colecciones, StringBuilder, WaitFor y arrays) y no detecta todas las formas de GC; ausencia de coincidencias no prueba ausencia de asignaciones. Mantener el profiling como gate antes de optimizar.
+### Callbacks y líneas exactas para el primer profiling
+
+| Script | Líneas detectadas | Qué medir/inspeccionar |
+|---|---|---|
+| `BulletPult.Update` | 185/209 spatial query; 216/221/236/323/328 GetComponent; 201/324/329 Destroy | grid lookups, `GetAroundGrid`, componentes Umbrellaleaf, renderer sorting order, frecuencia de destrucción y vida de proyectil |
+| `Basketball.Update` | 77/155 Destroy; 92/97/112 GetComponent | detección Umbrellaleaf/zombis, colisiones y vida del proyectil |
+| `LawnMower.Update` | 162 GetGridByWorldPos; 177/183/187 StartCoroutine | frecuencia de consulta por grid y evitar iniciar coroutines repetidas al cruzar umbrales |
+| `Glove.Update` | 210/214/218 GetComponent<Image> | cachear `Image` si la referencia es estable; comprobar que no cambia por modo/skin |
+| `TrackBullet.Update` | 122/130 Destroy; 128 GetCurrMap | consulta de mapa y destrucción en trayectoria |
+
+Las líneas son referencias de la versión auditada; después de mover métodos cambiarán. No aplicar cache/pooling a ciegas: `GetComponent` en una rama condicional no necesariamente es hotspot, y las consultas de grid pueden ser parte del comportamiento correcto.
