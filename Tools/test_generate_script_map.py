@@ -45,11 +45,12 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_legacy_missing_19_script_gap_is_closed_by_exact_current_tree_coverage(self):
-        self.assertEqual(477, len(self.rows))
+        self.assertEqual(478, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs", self.by_path)
+        self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs", self.by_path)
 
 
 if __name__ == "__main__":

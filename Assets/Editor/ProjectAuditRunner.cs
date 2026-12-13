@@ -45,6 +45,7 @@ public static class ProjectAuditRunner
     private static int loadLVBagValidationFailures;
     private static int windowsMigrationTestFailures;
     private static int windowsMigrationTestSkips;
+    private static int lanTransportSecurityFailures;
     private static int swfMeshCleanupFailures;
     private static int renderer2DConfigurationFailures;
     private static int tmpResourceFailures;
@@ -103,6 +104,7 @@ public static class ProjectAuditRunner
         loadLVBagValidationFailures = 0;
         windowsMigrationTestFailures = 0;
         windowsMigrationTestSkips = 0;
+        lanTransportSecurityFailures = 0;
         swfMeshCleanupFailures = 0;
         renderer2DConfigurationFailures = 0;
         tmpResourceFailures = 0;
@@ -187,12 +189,14 @@ public static class ProjectAuditRunner
         AuditDtoJsonRoundTrips();
         AuditLoadLVBagValidation();
         AuditWindowsStorageMigrationService();
+        AuditLanTransportSecurityConfiguration();
         AuditSwfRuntimeMeshCleanup();
         Summary.AppendLine("- DTO round-trip failures (strict gate): " + dtoRoundTripFailures +
             "; serializable DTO failures: " + dtoSerializableRoundTripFailures + ".");
         Summary.AppendLine("- LoadLVBag validation failures: " + loadLVBagValidationFailures + ".");
         Summary.AppendLine("- Windows storage migration service failures: " + windowsMigrationTestFailures +
             "; skipped environment-dependent cases: " + windowsMigrationTestSkips + ".");
+        Summary.AppendLine("- LAN transport security configuration failures: " + lanTransportSecurityFailures + ".");
         Summary.AppendLine("- FTRuntime generated-mesh cleanup failures: " + swfMeshCleanupFailures + ".");
         Summary.AppendLine("- Renderer2D configuration failures: " + renderer2DConfigurationFailures + ".");
         Summary.AppendLine("- TextMesh Pro resource failures: " + tmpResourceFailures + ".");
@@ -230,6 +234,7 @@ public static class ProjectAuditRunner
         if (dtoRoundTripFailures > 0 ||
             loadLVBagValidationFailures > 0 ||
             windowsMigrationTestFailures > 0 ||
+            lanTransportSecurityFailures > 0 ||
             swfMeshCleanupFailures > 0 ||
             renderer2DConfigurationFailures > 0 ||
             tmpResourceFailures > 0)
@@ -239,6 +244,7 @@ public static class ProjectAuditRunner
                 " (serializable failures=" + dtoSerializableRoundTripFailures + ")" +
                 ", LoadLVBag validation failures=" + loadLVBagValidationFailures +
                 ", Windows migration service failures=" + windowsMigrationTestFailures +
+                ", LAN transport security configuration failures=" + lanTransportSecurityFailures +
                 ", FTRuntime mesh cleanup failures=" + swfMeshCleanupFailures +
                 ", Renderer2D configuration failures=" + renderer2DConfigurationFailures +
                 ", TextMesh Pro resource failures=" + tmpResourceFailures +
@@ -629,6 +635,72 @@ public static class ProjectAuditRunner
 
         Summary.AppendLine("- Total service cases: 6; failures: " + windowsMigrationTestFailures +
             "; skips: " + windowsMigrationTestSkips + ".");
+        Summary.AppendLine();
+    }
+
+    private static void RecordLanTransportSecurityCase(string name, bool passed, string detail = null)
+    {
+        if (!passed)
+            lanTransportSecurityFailures++;
+        Summary.AppendLine("- " + name + ": " + (passed ? "PASS" : "FAIL") +
+            (string.IsNullOrEmpty(detail) ? "" : "; " + detail));
+    }
+
+    private static void AuditLanTransportSecurityConfiguration()
+    {
+        Summary.AppendLine("## Direct LAN and Relay transport security configuration");
+        string testRoot = Path.Combine(
+            Path.GetTempPath(),
+            "PvZLanTransportSecurityAudit-" + Guid.NewGuid().ToString("N"));
+        GameObject hostObject = null;
+        GameObject clientObject = null;
+        GameObject relayObject = null;
+        try
+        {
+            Directory.CreateDirectory(testRoot);
+            hostObject = new GameObject("LanTransportSecurityHostAudit");
+            Unity.Netcode.Transports.UTP.UnityTransport hostTransport =
+                hostObject.AddComponent<Unity.Netcode.Transports.UTP.UnityTransport>();
+            bool missingHostRejected =
+                !LanTransportSecurity.TryConfigureDirectHost(hostTransport, testRoot, out string hostError) &&
+                !hostTransport.UseEncryption && !string.IsNullOrEmpty(hostError);
+            RecordLanTransportSecurityCase("direct host fails closed without certificate and private key", missingHostRejected);
+
+            string certificate = "-----BEGIN CERTIFICATE-----\nAUDIT-CERTIFICATE\n-----END CERTIFICATE-----";
+            string privateKey = "-----BEGIN PRIVATE KEY-----\nAUDIT-PRIVATE-KEY\n-----END PRIVATE KEY-----";
+            File.WriteAllText(Path.Combine(testRoot, LanTransportSecurity.ServerCertificateFileName), certificate);
+            File.WriteAllText(Path.Combine(testRoot, LanTransportSecurity.ServerPrivateKeyFileName), privateKey);
+            bool hostConfigured = LanTransportSecurity.TryConfigureDirectHost(hostTransport, testRoot, out hostError) &&
+                hostTransport.UseEncryption;
+            RecordLanTransportSecurityCase("direct host loads server cert/key and enables DTLS", hostConfigured, hostError);
+
+            clientObject = new GameObject("LanTransportSecurityClientAudit");
+            Unity.Netcode.Transports.UTP.UnityTransport clientTransport =
+                clientObject.AddComponent<Unity.Netcode.Transports.UTP.UnityTransport>();
+            bool clientConfigured = LanTransportSecurity.TryConfigureDirectClient(clientTransport, testRoot, out string clientError) &&
+                clientTransport.UseEncryption;
+            RecordLanTransportSecurityCase("direct client pins host certificate and enables DTLS", clientConfigured, clientError);
+
+            relayObject = new GameObject("LanTransportSecurityRelayAudit");
+            Unity.Netcode.Transports.UTP.UnityTransport relayTransport =
+                relayObject.AddComponent<Unity.Netcode.Transports.UTP.UnityTransport>();
+            LanTransportSecurity.ConfigureRelay(relayTransport);
+            RecordLanTransportSecurityCase("Relay enables UTP encryption for its DTLS RelayServerData", relayTransport.UseEncryption);
+        }
+        catch (Exception exception)
+        {
+            RecordLanTransportSecurityCase("transport security fixture setup/execution", false, exception.Message);
+        }
+        finally
+        {
+            if (hostObject != null) UnityEngine.Object.DestroyImmediate(hostObject);
+            if (clientObject != null) UnityEngine.Object.DestroyImmediate(clientObject);
+            if (relayObject != null) UnityEngine.Object.DestroyImmediate(relayObject);
+            if (Directory.Exists(testRoot))
+                Directory.Delete(testRoot, true);
+        }
+
+        Summary.AppendLine("- Total transport configuration cases: 4; failures: " + lanTransportSecurityFailures + ".");
         Summary.AppendLine();
     }
 

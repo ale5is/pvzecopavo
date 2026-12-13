@@ -162,6 +162,12 @@ public class OnlineNetworkClient : MonoBehaviour
             return false;
         }
 
+        if (!LanTransportSecurity.TryConfigureDirectClient(transport, out string securityError))
+        {
+            Debug.LogError("[OnlineNetworkClient] LAN rechazado: " + securityError);
+            return false;
+        }
+
         transport.SetConnectionData(
             ip.ToString(),
             (ushort)port,
@@ -198,15 +204,15 @@ public class OnlineNetworkClient : MonoBehaviour
         if (gm.LocalPlayerSave == null)
             return;
 
-        if (manager.IsListening)
-            manager.Shutdown();
-
         if (!ConfigureTransport(
                 ip,
                 port))
         {
             return;
         }
+
+        if (manager.IsListening)
+            manager.Shutdown();
 
         pendingPassword =
             (passWord ?? "").Trim();
@@ -219,8 +225,26 @@ public class OnlineNetworkClient : MonoBehaviour
             StartCoroutine(
                 WaitLog());
 
-        if (!manager.StartClient())
+        bool clientStarted;
+        try
         {
+            clientStarted = manager.StartClient();
+        }
+        catch (Exception exception)
+        {
+            if (waitConnect != null)
+                StopCoroutine(waitConnect);
+            waitConnect = null;
+            Debug.LogError(
+                "[OnlineNetworkClient] No se pudo iniciar el cliente LAN cifrado: " +
+                exception.Message);
+            return;
+        }
+
+        if (!clientStarted)
+        {
+            if (waitConnect != null)
+                StopCoroutine(waitConnect);
             waitConnect = null;
 
             Debug.LogError(
@@ -325,6 +349,8 @@ public class OnlineNetworkClient : MonoBehaviour
 
                 return false;
             }
+
+            LanTransportSecurity.ConfigureRelay(transport);
 
             transport.SetRelayServerData(
                 new RelayServerData(

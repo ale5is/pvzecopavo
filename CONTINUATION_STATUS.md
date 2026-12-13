@@ -109,18 +109,20 @@ Los puntos 2 y 5 anteriores quedan actualizados por esta sección; el resto de p
 
 ### Mapa vigente para reconstruir la escena
 
-- `Assets/SCRIPT_MAP.csv` se regeneró desde los 477 `.cs` actuales y los índices de auditoría. `Tools/generate_script_map.py` reproduce el CSV y `Tools/test_generate_script_map.py` valida cobertura, GUIDs y colisiones.
-- Resultado: 477/477 scripts, 0 `.meta`/GUID ausentes, 0 filas obsoletas del catálogo y 0 scripts actuales sin fila. La colisión de basename `SwampStone.cs` queda preservada como dos rutas y GUIDs distintos; no se fusionan ni se elige un destino por nombre.
+- `Assets/SCRIPT_MAP.csv` se regeneró desde los 478 `.cs` actuales y los índices de auditoría. `Tools/generate_script_map.py` reproduce el CSV y `Tools/test_generate_script_map.py` valida cobertura, GUIDs y colisiones.
+- Resultado: 478/478 scripts, 0 `.meta`/GUID ausentes, 0 filas obsoletas del catálogo y 0 scripts actuales sin fila. La colisión de basename `SwampStone.cs` queda preservada como dos rutas y GUIDs distintos; no se fusionan ni se elige un destino por nombre.
 - Cada fila incluye ruta, GUID, namespace, declaraciones/herencia, área y destino candidato, riesgo, adjuntos de escena/prefab, IDs de GameObject/componente, campos serializados candidatos, firmas/métodos, callers textuales candidatos y aristas de dependencias entrantes/salientes. Las referencias serializadas asociadas solo a ruta de GameObject se marcan explícitamente como candidatas ambiguas, no como binding exacto a un componente.
-- La asignación semántica final de ownership de los 21 pares entre raíces y 12 cruces Canvas sigue abierta; el mapa evita perder información, pero no autoriza movimientos automáticos. Los 19 basenames no representados por el CSV antiguo quedan cubiertos por el mapa del árbol actual.
+- La asignación semántica final de ownership de los 21 pares entre raíces y 17 cruces Canvas sigue abierta; el mapa evita perder información, pero no autoriza movimientos automáticos. Los 19 basenames no representados por el CSV antiguo quedan cubiertos por el mapa del árbol actual.
 - `SCENE_REBUILD_DEPENDENCY_MATRIX.md` detalla los 21 pares de raíces (75 aristas) y el recálculo por propiedades de 17 pares Canvas (48 aristas, incluyendo `<CanvasRoot>` como owner); resuelve la discrepancia con el recuento previo de 12. Incluye las ambigüedades de TMP/input/player labels y contratos de extracción por dominio.
-- Suite Python completa tras estos cambios: 113/113 PASS.
+- Suite Python completa tras estos cambios: 120/120 PASS.
 
-### Seguridad de transporte: decisión técnica respaldada por UTP instalado
+### Seguridad de transporte: UTP 2.1.0, DTLS LAN y Relay
 
-- El proyecto usa NGO 1.12.2 y UTP 1.5.0. `UnityTransport.UseEncryption` habilita DTLS para UDP directo, pero el servidor directo debe proveer certificado + clave privada y el cliente debe configurar common name/CA (`SetServerSecrets` / `SetClientSecrets`). El flag de Relay `dtls` no cifra automáticamente la conexión LAN directa.
-- No se ha activado `UseEncryption` sin material de certificado y una distribución/autenticación de confianza: hacerlo así rompería el arranque o confiaría en certificados no verificados. Tampoco se ha embebido una clave privada común en el cliente.
-- Relay conserva `dtls`. LAN directa sigue siendo un bloqueo de seguridad: necesita provisioning verificable de certificados/CA por host o un handshake autenticado que vincule la confianza del certificado a un secreto compartido sin enviar contraseña/token en claro. No declarar LAN segura hasta implementar y probar ese ciclo completo.
+- La auditoría confirmó que UTP 1.5.0 no expone `UseEncryption` ni `SetServerSecrets`/`SetClientSecrets`; esas APIs aparecen con `UTP_TRANSPORT_2_0_ABOVE`. Se actualizó `com.unity.transport` a 2.1.0, compatible con Unity 2022.2/LTS y con el version define `UTP_TRANSPORT_2_1_ABOVE` de NGO 1.12.2. Unity 2022.3.62f3 resolvió el paquete y compiló el proyecto.
+- `LanTransportSecurity` configura `UseEncryption=true` y secrets en host/cliente directos. Host carga certificado + clave; cliente pinnea el certificado público y common name `pavo-lan-host`. Si falta PEM, el archivo supera 64 KiB o es reparse point, LAN falla cerrado antes de StartHost/StartClient.
+- `Tools/New-LanCertificate.ps1` crea certificado autofirmado RSA-3072 con CN/SAN `pavo-lan-host`, ACL restringida al usuario y PEM separados. Solo el certificado público se copia a clientes; la clave privada permanece en host. `Tools/test_lan_certificate.ps1` valida el par y ACL.
+- Relay ahora activa también `UseEncryption=true` antes de `SetRelayServerData`; conserva `RelayConnectionType="dtls"`. Cuatro fixtures Unity verificaron fail-closed, configuración host, pinning cliente y Relay encryption: 4 PASS, 0 fallos.
+- El runtime PowerShell disponible para esta ejecución fue 5.1: ambos scripts PS7 se parsearon, pero el generador/test de certificado no se ejecutó. Tampoco se ejecutó handshake LAN real, prueba MITM o sesión Relay remota; no declarar el cifrado funcional end-to-end hasta validar esos escenarios con dos builds.
 - El probe GLES2 usa temporalmente Gamma/OpenGLES2, pero el baseline del proyecto debe seguir en Linear con Auto Graphics API y Vulkan/OpenGLES3. Se ejecutó `ProjectAuditRunner.RestoreAndroidGraphicsProjectBaseline`; `ProjectSettings/ProjectSettings.asset` volvió a coincidir con HEAD y ya no tiene diff.
 
 ### Pendiente que no se debe marcar como resuelto

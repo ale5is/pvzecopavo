@@ -322,6 +322,12 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (transport == null)
             return System.Threading.Tasks.Task.FromResult(false);
 
+        if (!LanTransportSecurity.TryConfigureDirectHost(transport, out string securityError))
+        {
+            Debug.LogError("[OnlineNetworkServer] LAN rechazado: " + securityError);
+            return System.Threading.Tasks.Task.FromResult(false);
+        }
+
         StopAllCoroutines();
         StopDiscovery();
         ClearServerState(true);
@@ -352,7 +358,21 @@ public class OnlineNetworkServer : NetworkBehaviour
             (ushort)port,
             "0.0.0.0");
 
-        if (!manager.StartHost())
+        bool hostStarted;
+        try
+        {
+            hostStarted = manager.StartHost();
+        }
+        catch (System.Exception exception)
+        {
+            ClearServerState(true);
+            Debug.LogError(
+                "[OnlineNetworkServer] No se pudo iniciar el host LAN cifrado: " +
+                exception.Message);
+            return System.Threading.Tasks.Task.FromResult(false);
+        }
+
+        if (!hostStarted)
         {
             ClearServerState(true);
             return System.Threading.Tasks.Task.FromResult(false);
@@ -431,6 +451,8 @@ public class OnlineNetworkServer : NetworkBehaviour
 
             if (!IsRelayStartCurrent(generation, gm, manager))
                 return "";
+
+            LanTransportSecurity.ConfigureRelay(transport);
 
             transport.SetRelayServerData(
                 new RelayServerData(

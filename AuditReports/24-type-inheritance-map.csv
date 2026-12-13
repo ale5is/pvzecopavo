@@ -401,6 +401,7 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,CodeUI,MonoBehaviour,6
 Assets/Scripts/03_Multiplayer/OnlineNetcode/EditorNullReferenceDetector.cs,EditorNullReferenceDetector,,6
 Assets/Scripts/03_Multiplayer/OnlineNetcode/HostButtonOnline.cs,HostButtonOnline,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/OnlineNetcode/JoinButtonOnline.cs,JoinButtonOnline,MonoBehaviour,5
+Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,LanTransportSecurity,,11
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,MultiplayerUI,MonoBehaviour,8
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,OnlineMessage,INetworkSerializable,3
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,OnlineNetworkClient,MonoBehaviour,15

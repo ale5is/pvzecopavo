@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard host-start result propagation and NGO NetworkBehaviour destruction."""
 from pathlib import Path
+import json
 import unittest
 
 
@@ -144,9 +145,11 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
     def test_relay_connections_use_transport_dtls_endpoints(self):
         self.assertIn('RelayConnectionType = "dtls"', self.server)
         self.assertIn('RelayConnectionType = "dtls"', self.client)
-        relay_data = (ROOT / "Library/PackageCache/com.unity.transport@1.5.0/Runtime/Relay/RelayServerData.cs").read_text(encoding="utf-8")
+        package_lock = json.loads((ROOT / "Packages/packages-lock.json").read_text(encoding="utf-8"))
+        transport_version = package_lock["dependencies"]["com.unity.transport"]["version"]
+        relay_data = (ROOT / f"Library/PackageCache/com.unity.transport@{transport_version}/Runtime/Relay/RelayServerData.cs").read_text(encoding="utf-8")
         self.assertIn('"udp", "dtls"', relay_data)
-        self.assertIn("IsSecure = serverEndpoint.Secure", relay_data)
+        self.assertIn("IsSecure = endpoint.Secure ? (byte)1 : (byte)0", relay_data)
 
     def test_client_sends_protocol_v1_and_rotates_token_from_private_server_responses(self):
         send = method_body(self.client, "private void SendConnectionInfo()")

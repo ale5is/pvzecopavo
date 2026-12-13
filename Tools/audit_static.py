@@ -71,7 +71,7 @@ for p in cs_files:
             line = text.count("\n", 0, m.start()) + 1
             start = max(0, m.start() - 90)
             excerpt = re.sub(r"\s+", " ", text[start:min(len(text), m.end() + 120)])
-            call_rows.append([rel(p), category, m.group(0).strip(), line, excerpt[:240]])
+            call_rows.append([rel(p), category, m.group(0).strip(), line, excerpt[:240].rstrip()])
     for m in callbacks:
         call_rows.append([rel(p), "unity-callback", m.group(1), text.count("\n", 0, m.start()) + 1, ""])
     for m in string_re.finditer(text):
@@ -942,7 +942,7 @@ write_csv("26-save-and-network-contract-schema.csv", [
 summary += [
     "- Save/network contract classes indexed: %s" % len(_contract_rows),
     "- Classes without adjacent [Serializable] attribute: %s" % sum(1 for r in _contract_rows if r[2] != "Serializable"),
-    "- Classes needing serialization review: %s" % "; ".join("%s:%s" % (r[0], r[1]) for r in _contract_rows if r[2] != "Serializable")
+    "- Classes needing serialization review: %s" % ("; ".join("%s:%s" % (r[0], r[1]) for r in _contract_rows if r[2] != "Serializable") or "none")
 ]
 (OUT / "00-summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
 
