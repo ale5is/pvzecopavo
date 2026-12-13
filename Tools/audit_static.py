@@ -276,6 +276,9 @@ for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".sha
     _only_renderers = re.findall(r"(?im)^\s*#pragma\s+only_renderers\s+([^\r\n]+)", _src)
     _exclude_renderers = re.findall(r"(?im)^\s*#pragma\s+exclude_renderers\s+([^\r\n]+)", _src)
     _arrays = _count(r"Texture2DArray|TextureCubeArray|\b2DArray\b|UNITY_DECLARE_TEX2DARRAY|SAMPLE_TEXTURE2D_ARRAY")
+    _texture_objects = _count(r"\bTexture(?:1D|2D|3D|Cube)(?:\s*<[^>]+>)?\s+\w+")
+    _sampler_states = _count(r"\bSamplerState\s+\w+")
+    _sample_methods = _count(r"\.\s*Sample(?:Level|Grad|Bias)?\s*\(")
     _instancing = _count(r"#pragma\s+multi_compile_instancing|#pragma\s+instancing_options|UNITY_VERTEX_INPUT_INSTANCE_ID|UNITY_SETUP_INSTANCE_ID|UNITY_INSTANCING_BUFFER_START|UNITY_ACCESS_INSTANCED_PROP")
     _derivatives = _count(r"\bddx\b|\bddy\b|\bfwidth\b|tex2Dgrad|tex2Dlod|SampleGrad|SampleLevel")
     _scene_color = _count(r"SampleSceneColor|_CameraOpaqueTexture|DeclareOpaqueTexture")
@@ -294,6 +297,8 @@ for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".sha
     if _arrays:
         _flags.append("texture-array-feature")
         _hard_blocker = True
+    if _texture_objects or _sampler_states or _sample_methods:
+        _flags.append("hlsl-texture-sampler-object-syntax")
     _require_text = " ".join(_requires).lower()
     _unsupported_requirements = [x for x in ("2darray", "cubearray", "geometry", "tessellation", "compute", "randomwrite", "instancing", "mrt4", "mrt8", "integers", "atomics", "sparse") if x in _require_text]
     if _unsupported_requirements:
@@ -324,7 +329,9 @@ for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".sha
     if _hard_blocker:
         _status = "BLOCKER"
         _shader_gles2_blockers += 1
-    elif _instancing or _derivatives or _scene_color or _stencil or _max_target is None or _p.suffix.lower() == ".shadergraph":
+    elif (_instancing or _derivatives or _scene_color or _stencil or _texture_objects or
+          _sampler_states or _sample_methods or _max_target is None or
+          _p.suffix.lower() == ".shadergraph"):
         _status = "REVIEW"
         _shader_gles2_review += 1
     else:
@@ -340,6 +347,8 @@ for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".sha
         _notes.append("Requires URP Opaque Texture; check the active quality pipeline profile.")
     if _stencil:
         _notes.append("Validate stencil buffer format/operations on target GLES2 devices.")
+    if _texture_objects or _sampler_states or _sample_methods:
+        _notes.append("Uses HLSL Texture/SamplerState object syntax; validate GLES2 cross-compilation or convert to sampler2D/tex2D.")
     if _max_target is None:
         _notes.append("No explicit target found; compiler default is not proof of GLES2 compatibility.")
     if not _materials:
@@ -348,8 +357,8 @@ for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".sha
         _path, _name_match.group(1) if _name_match else "", ";".join(_target_values),
         "" if _max_target is None else _max_target, ";".join(_requires),
         ";".join(_only_renderers), ";".join(_exclude_renderers),
-        _instancing, _arrays, _derivatives, _scene_color, _stencil, _grabpass,
-        len(_materials), ";".join(_materials[:40]), ";".join(_material_usage[:40]),
+        _instancing, _arrays, _texture_objects, _sampler_states, _sample_methods,
+        _derivatives, _scene_color, _stencil, _grabpass, len(_materials), ";".join(_materials[:40]), ";".join(_material_usage[:40]),
         ";".join(_flags), _status, " ".join(_notes)
     ])
 
@@ -365,8 +374,9 @@ write_csv("09-shaders.csv", ["shader","shader_name","grabpass","sample_scene_col
 write_csv("10-gles2-shader-compatibility.csv", [
     "shader","shader_name","target_pragmas","max_target","require_pragmas",
     "only_renderers","exclude_renderers","instancing_macro_or_variant_count",
-    "texture_array_feature_count","derivative_or_lod_count","opaque_scene_color_count",
-    "stencil_count","grabpass_count","material_count","material_paths","material_usage_assets",
+    "texture_array_feature_count","texture_object_count","sampler_state_count","sample_method_count",
+    "derivative_or_lod_count","opaque_scene_color_count","stencil_count","grabpass_count",
+    "material_count","material_paths","material_usage_assets",
     "flags","static_status","notes"
 ], _shader_gles2_rows)
 
