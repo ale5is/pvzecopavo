@@ -790,3 +790,30 @@ Además, `Dead()` llama a `ClearGrid`, que también procesa `CarryPlant` y `Prot
 - Verificar la entrega/orden de mensajes Netcode y que el `SynItem` final con ID anterior no deje estado divergente.
 
 **Estado:** mapa de caller y secuencia de red documentados; no se modificó `PlantBase`, `SeedBank`, DTO ni protocolo. Este flujo debe quedar caracterizado antes de extraer un `PlantReplacementService` o tocar el orden de replicación.
+
+
+## 44. AnimationEvent receiver wiring: tres patrones distintos que la refactorización debe conservar (13-12-2026)
+
+El inventario estático registra 427 AnimationEvents. Todos encuentran al menos un método candidato por nombre, pero eso por sí solo no valida el componente receptor. Se revisaron los tres dispatchers reutilizados por prefabs y sus dependencias reales:
+
+| Dispatcher | Presencia en prefabs | Cómo obtiene el receptor | Invariante de jerarquía/serialización |
+|---|---:|---|---|
+| `PlantAnimEvent` | 66 componentes / 61 prefabs | En `Start()`: `transform.parent.GetComponent<PlantBase>()` | Debe seguir en el hijo directo cuyo padre tiene `PlantBase`; el método no comprueba null antes de invocar |
+| `ZombieAnimEvent` | 72 componentes / 51 prefabs | En `Start()`: `transform.parent.parent.GetComponent<ZombieBase>()` | Debe seguir a dos niveles del root con `ZombieBase`; los eventos de movimiento/ataque/muerte dependen de ese receptor |
+| `PlantZombieAnimEvent` | 21 componentes / 21 prefabs | Campo público `zombie`, asignado por `PlantZombie.InitZombieHpState()` mediante `PlantHeadAnimator.GetComponent<PlantZombieAnimEvent>()` y `animationEvents.zombie = this` | El campo `zombie` está serializado como fileID 0 en los 21 prefabs de origen; eso es intencional porque se enlaza al inicializar cada instancia. El handler debe estar en el mismo GameObject que `PlantHeadAnimator`. |
+
+### Riesgos de refactorización
+
+- No mover `PlantAnimEvent` o `ZombieAnimEvent` a un GameObject distinto del Animator sin cambiar explícitamente su resolución del receptor y validar todos los clips.
+- No intentar rellenar manualmente los 21 campos `PlantZombieAnimEvent.zombie` en prefab: apuntarían a una instancia de escena inexistente. Mantener la asignación runtime y garantizar que `InitZombieHpState()` ocurre antes de reproducir eventos.
+- `PlantZombie.InitZombieHpState()` ya registra warning si falta `PlantZombieAnimEvent` y error si `PlantHeadAnimator` es null. La auditoría de prefab debe comprobar el componente en el mismo GameObject, además de que la referencia `PlantHeadAnimator` esté asignada.
+- Los métodos de los tres dispatchers delegan a `PlantBase`/`ZombieBase`; extraer lógica de gameplay no implica renombrar métodos AnimationEvent ni trasladarlos a un servicio que Unity no invoque como receptor.
+
+### Pruebas de aceptación
+
+1. Instanciar los 61 prefabs de planta con `PlantAnimEvent`; verificar que el padre directo resuelve exactamente el `PlantBase` de esa instancia.
+2. Instanciar los 51 prefabs con `ZombieAnimEvent`; verificar que el abuelo resuelve exactamente el `ZombieBase` correspondiente.
+3. Instanciar los 21 prefabs PlantZombie, ejecutar el ciclo real de inicialización y comprobar `PlantHeadAnimator != null`, componente en el mismo GameObject y `animationEvents.zombie == this`.
+4. Reproducir los clips con eventos representativos: movimiento, ataque, muerte, `SpecialEvent1..6`, `WaitAnim`, `DropHead` y `DirectDead`. Comprobar que el evento llega una sola vez al receptor correcto y que el servidor/cliente conserva su autoridad.
+
+**Estado:** dependencias y patrones de wiring identificados; no se movieron componentes ni se alteró ningún AnimationClip. El mapa de nombres de eventos es estático; la aceptación final requiere instanciación y Play Mode en Unity.
