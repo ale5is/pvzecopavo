@@ -281,3 +281,20 @@ La inspección YAML de EFObj, Heronsbill y Zombie_digger confirma una raíz por 
 ### Catálogo unificado por script (informe 28)
 
 El auditor genera ahora `28-script-migration-catalog.csv`: 472 filas (una por script), combinando área/responsabilidad, tamaño, métodos/callbacks aproximados, señales de riesgo y destino propuesto con las instancias exactas en escenas/prefabs. Validado en run [49039567034](https://github.com/ale5is/pvzecopavo/actions/runs/49039567034), artefacto [16644727009](https://github.com/ale5is/pvzecopavo/actions/runs/49039567034/artifacts/16644727009). Se verificó que las seis columnas de cruce y la dirección/área coinciden en 472/472 scripts con los informes 16 y 21. Este es el índice base para la migración individual de cada script; las relaciones dinámicas siguen sujetas a revisión manual.
+
+
+## Actualización de cobertura del catálogo integral (13-12-2026)
+
+El artefacto estático más reciente validado, run `49047890504`, contiene 29 informes y reconcilia el inventario:
+- 472/472 scripts C# catalogados, incluidos 471 scripts de la rama base más `Assets/Editor/ProjectAuditRunner.cs`.
+- 416 clips, 155 controllers, 250 prefabs, 2 escenas, 155 materiales, 58 shaders.
+- 4.060 GameObjects de prefabs y 1.633 GameObjects de escenas en conjunto.
+- Raíces: 3 en `Boot.unity` y 29 en `level0.unity` (32 en ambas escenas).
+- 3.071 registros de callsites; 4.883 relaciones heurísticas de dependencia; 2.152 candidatos de campos serializados; 2.237 candidatos de llamadas a API públicas/protegidas; 449 declaraciones de herencia/interfaces; 38 candidatos de coste en callbacks de frame.
+- 427 AnimationEvents con cero nombres sin candidato de método (esto no demuestra que el receptor concreto sea correcto).
+- 17.304 referencias GUID serializadas; 84 GUID externos únicos sin resolver dentro de Assets; 0 GUID duplicados.
+- 187 candidatos UnityEvent; un único destino/método sin coincidencia: `UIManager.ConfirmPassword`, ahora trazado en las secciones 37 y 42 de `ARCHITECTURE_AUDIT_CLOSURE.md`.
+
+**Corrección de interpretación de conteos anteriores:** los valores 1.621 GameObjects/29 raíces corresponden solo a `level0.unity`; 1.633/32 es la suma de `Boot.unity` y `level0.unity`. No son cifras incompatibles.
+
+El catálogo `28-script-migration-catalog.csv` contiene una fila por cada uno de los 472 scripts y cruza área, bytes, métodos aproximados, callbacks, reflexión, coroutines, pooling, red, consultas espaciales, Animator, persistencia, búsquedas de componentes, contratos de strings, instancias en escenas y prefabs, y dirección de refactor. Esto cierra el inventario de navegación, **no** la revisión semántica de cada método ni la validación funcional. El PR permanece Draft hasta completar esos cruces y las pruebas de Unity.
