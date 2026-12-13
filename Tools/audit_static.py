@@ -279,7 +279,9 @@ for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".sha
     _texture_objects = _count(r"\bTexture(?:1D|2D|3D|Cube)(?:\s*<[^>]+>)?\s+\w+")
     _sampler_states = _count(r"\bSamplerState\s+\w+")
     _sample_methods = _count(r"\.\s*Sample(?:Level|Grad|Bias)?\s*\(")
-    _instancing = _count(r"#pragma\s+multi_compile_instancing|#pragma\s+instancing_options|UNITY_VERTEX_INPUT_INSTANCE_ID|UNITY_SETUP_INSTANCE_ID|UNITY_INSTANCING_BUFFER_START|UNITY_ACCESS_INSTANCED_PROP")
+    _instancing_variants = _count(r"#pragma\s+multi_compile_instancing|#pragma\s+instancing_options")
+    _instancing_macros = _count(r"UNITY_VERTEX_INPUT_INSTANCE_ID|UNITY_SETUP_INSTANCE_ID|UNITY_INSTANCING_BUFFER_START|UNITY_ACCESS_INSTANCED_PROP")
+    _instancing = _instancing_variants + _instancing_macros
     _derivatives = _count(r"\bddx\b|\bddy\b|\bfwidth\b|tex2Dgrad|tex2Dlod|SampleGrad|SampleLevel")
     _scene_color = _count(r"SampleSceneColor|_CameraOpaqueTexture|DeclareOpaqueTexture")
     _stencil = _count(r"\bStencil\b")
@@ -312,8 +314,10 @@ for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".sha
     if _only_text and not any(x in _only_text for x in ("gles", "gles2")):
         _flags.append("only-renderers-do-not-list-gles2")
         _hard_blocker = True
-    if _instancing:
-        _flags.append("instancing-variant-or-macros")
+    if _instancing_variants:
+        _flags.append("instancing-variant")
+    if _instancing_macros:
+        _flags.append("instancing-macros")
     if _derivatives:
         _flags.append("derivative-or-explicit-lod-operations")
     if _scene_color:
@@ -341,8 +345,10 @@ for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".sha
         _notes.append("Explicit shader target exceeds GLES2; provide a GLES2 variant or simplify features.")
     if _arrays:
         _notes.append("Texture arrays are not available on GLES2.")
-    if _instancing:
+    if _instancing_variants:
         _notes.append("Exclude GPU-instancing variants on GLES2 and verify a non-instanced path.")
+    elif _instancing_macros:
+        _notes.append("Instancing macros are present without an instancing pragma; verify Unity compiles the non-instanced path.")
     if _scene_color:
         _notes.append("Requires URP Opaque Texture; check the active quality pipeline profile.")
     if _stencil:
@@ -357,7 +363,7 @@ for _p in [x for x in files if x.suffix.lower() in {".shader", ".compute", ".sha
         _path, _name_match.group(1) if _name_match else "", ";".join(_target_values),
         "" if _max_target is None else _max_target, ";".join(_requires),
         ";".join(_only_renderers), ";".join(_exclude_renderers),
-        _instancing, _arrays, _texture_objects, _sampler_states, _sample_methods,
+        _instancing_variants, _instancing_macros, _arrays, _texture_objects, _sampler_states, _sample_methods,
         _derivatives, _scene_color, _stencil, _grabpass, len(_materials), ";".join(_materials[:40]), ";".join(_material_usage[:40]),
         ";".join(_flags), _status, " ".join(_notes)
     ])
@@ -373,7 +379,7 @@ write_csv("08-materials.csv", ["material","shader_guid","shader_asset","keywords
 write_csv("09-shaders.csv", ["shader","shader_name","grabpass","sample_scene_color","opaque_texture","stencil","blend","zwrite","passes","multi_compile"], shader_rows)
 write_csv("10-gles2-shader-compatibility.csv", [
     "shader","shader_name","target_pragmas","max_target","require_pragmas",
-    "only_renderers","exclude_renderers","instancing_macro_or_variant_count",
+    "only_renderers","exclude_renderers","instancing_variant_count","instancing_macro_count",
     "texture_array_feature_count","texture_object_count","sampler_state_count","sample_method_count",
     "derivative_or_lod_count","opaque_scene_color_count","stencil_count","grabpass_count",
     "material_count","material_paths","material_usage_assets",
