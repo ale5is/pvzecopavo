@@ -14,6 +14,8 @@ on:
       - "Tools/test_centralize_stats_recording.py"
       - "Tools/prepare_frozen_evolution_spawn_fix.py"
       - "Tools/test_prepare_frozen_evolution_spawn_fix.py"
+      - "Tools/prepare_frozen_replace_result_fix.py"
+      - "Tools/test_prepare_frozen_replace_result_fix.py"
       - "Tools/test_legacy_host_password_event.py"
       - "Tools/prepare_host_loopback_fix.py"
       - "Tools/test_prepare_host_loopback_fix.py"
@@ -128,6 +130,15 @@ jobs:
 
       - name: Validate FrozenEvolution receiver-only patch
         run: python Tools/prepare_frozen_evolution_spawn_fix.py
+
+      - name: Compile FrozenEvolution replacement-result generator
+        run: python -m py_compile Tools/prepare_frozen_replace_result_fix.py
+
+      - name: Test FrozenEvolution replacement-result contract
+        run: python -m unittest Tools/test_prepare_frozen_replace_result_fix.py
+
+      - name: Validate FrozenEvolution replacement-result patch
+        run: python Tools/prepare_frozen_replace_result_fix.py
 
       - name: Test legacy HostPassword UnityEvent and current multiplayer flow
         run: python -m unittest Tools/test_legacy_host_password_event.py
