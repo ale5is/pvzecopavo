@@ -2071,3 +2071,6 @@ El parche generado:
 El preparador valida que `InitForPlace → InitForAll` siga reiniciando `FrozenLevel` a 0. El parche conserva ese comportamiento actual; la prueba funcional debe confirmar que una planta evolucionada debe empezar descongelada. La corrección de recepción de `SPcode=3` en clientes se prepara por separado en `prepare_frozen_evolution_spawn_fix.py`.
 
 **Límite importante:** esto no resuelve por sí solo el riesgo transaccional de `PlantConfirm`/`SetGridInfo` (R-64/R-65) ni sustituye la migración coordinada de los 14 callers de `PlantConfirm` (R-63). No se modificó runtime. La CI estática y Play Mode host/cliente siguen siendo gates.
+### Precisión PvP añadida al generador
+
+El preparador también añade `SpectatorList.Instance != null` al guard del bloque `RatThis` de `PlantConfirm`, porque `PvPSelector.IsSameTeam(string)` consulta `SpectatorList`. En `TryReplacePlant`, el preflight `sendOnlineSpawn && CurrLVType == PvP` exige ambos singletons antes de `plant.Dead()`. No se añade todavía un `return false` general al principio de `PlantConfirm`: nueve callers ignoran su bool (R-63), por lo que hacerlo sin migrarlos podría dejar instancias/cooldowns/carta sin cleanup. El preflight general forma parte de la extracción coordinada `PlantPlacementService`.
