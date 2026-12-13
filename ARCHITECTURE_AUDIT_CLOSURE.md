@@ -2156,3 +2156,33 @@ Por tanto, `Assets/README.md` y `Assets/SCRIPT_MAP.csv` son antecedentes de una 
 ### 55.8 Dependencia WGPU
 
 La búsqueda de `wgpu`/`webgpu` en `Assets`, `Packages`, `ProjectSettings` y `Tools` no encontró código ni paquete de WGPU en este checkout Unity. No hay base para crear una variante Android-only ni para cambiar dependencias desktop dentro de este repositorio. Si el requerimiento apunta a un subproyecto externo, debe auditarse en ese repositorio por separado; no inferir ni incorporar una dependencia aquí.
+
+## 56. Primera migración aplicada a una escena aditiva (13-12-2026)
+
+Esta sección actualiza el estado de las secciones 55.5 y 55.7, que describían el estado previo a la primera migración. No declara terminada la reconstrucción integral ni la validación funcional.
+
+### 56.1 FrontendCatalog
+
+- Se creó `Assets/Scenes/FrontendCatalog.unity` y se trasladaron desde `level0.unity` las raíces autocontenidas `AcvmentScence`, `AlmanacScence`, `AwardScene` y `StoreScence`.
+- El migrador `Assets/Editor/FrontendCatalogSceneMigration.cs` requiere el grafo de dependencias entre raíces y el índice exacto de UnityEvents; rechaza informes ausentes/desactualizados, referencias serializadas externas entre raíces y UnityEvents persistentes externos dirigidos a las raíces trasladadas.
+- La evidencia previa al movimiento no encontró aristas entre estas cuatro raíces y otras raíces ni listeners persistentes externos dirigidos a ellas. Se preservó el orden de componentes y la jerarquía.
+- El informe `AuditReports/UnityEditor/FrontendCatalog-migration-map.csv` contiene 901 GameObjects/componentes persistentes con sus GlobalObjectId anterior/nuevo, GUID de asset, local fileID, GUID de script y propietario. Se verificó que el cambio de GUID de escena fuera el único remapeo de asset necesario y que todos los local fileIDs/GUIDs de script/owners permanecieran consistentes.
+- Tres `MeshFilter` transitorios sin identidad persistente no se pueden mapear a un local fileID; se excluyeron explícitamente y el migrador verifica que el número no cambie tras la recarga. No se ocultaron Missing Scripts.
+- Se verificaron 1.099 referencias serializadas no nulas internas antes del movimiento y tras guardar, cerrar y reabrir `FrontendCatalog.unity`. La escena nueva está habilitada en Build Settings. No se movieron prefabs ni scripts.
+- `FrontendCatalogSceneBootstrap` carga la escena aditivamente cuando se carga `level0`. `GameManager` espera la disponibilidad de la escena antes de cargar el perfil/ajustes y bloquea el inicio si el loader informa error.
+- El gate Unity inspeccionó 656 componentes en las raíces migradas, encontró cero Missing Scripts y registró cero fallos de migración. `ProjectAuditRunner.RunBatch` terminó con exit code 0.
+
+### 56.2 Mapa vigente y pruebas
+
+- `Tools/generate_script_map.py` regeneró `Assets/SCRIPT_MAP.csv` desde el árbol actual: 480/480 archivos C#, cero GUID `.meta` ausentes, cero filas obsoletas y cero scripts sin fila. Incluye los nuevos scripts Editor/runtime y los índices de ownership/dependencias disponibles.
+- La coincidencia de basename `SwampStone.cs` no representa una colisión de tipo C#: las rutas tienen GUID distintos y las clases son `SwampStone` y `StartScene.SwampStone`. El mapa conserva ambas entradas; no se fusionaron ni renombraron para forzar una coincidencia por nombre.
+- Suite Python: 124/124 PASS, incluida la prueba específica de escena. `git diff --check`: PASS; permanecen únicamente avisos informativos de conversión LF/CRLF.
+- El inventario estático actual registra 480 scripts, 416 clips, 155 controllers, 250 prefabs, tres escenas, 155 materiales, 55 shaders, 3.371 registros de callsites, 1.633 GameObjects de escena, 17.332 referencias GUID, cero GUID duplicados, seis Animator states sin motion y 38 candidatos de coste por frame.
+
+### 56.3 Alcance que sigue abierto
+
+- Esta migración separa un grupo de catálogo/presentación, pero no factoriza aún el `Canvas` compartido, `Managers`, `GameManager`, MultiplayerSession, cámara, iluminación, gameplay ni los subárboles Canvas ambiguos. La matriz de reconstrucción sigue siendo la fuente de contratos y gates para los próximos lotes.
+- La carga aditiva se verificó en Editor batch y por inspección de archivos; no se ejecutó Play Mode ni una prueba visual de navegación/estado persistente. No declarar el comportamiento runtime aprobado.
+- Permanecen seis estados Animator sin motion y dos referencias SWF ausentes; no se inventaron recursos.
+- El cifrado LAN/Relay requiere handshake real, pinning/MITM y sesión Relay remota; la reconexión requiere pruebas host/cliente de replay, RNG fault, TTL, carreras y desconexión NGO. La migración Windows aún requiere Player bajo `Program Files`, ACL y procesos concurrentes reales.
+- La auditoría y esta migración se publican en la rama del PR #4. El PR permanece Draft y no se fusiona como parte de esta tarea.

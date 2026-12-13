@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Reflection;
@@ -46,6 +47,7 @@ public static class ProjectAuditRunner
     private static int windowsMigrationTestFailures;
     private static int windowsMigrationTestSkips;
     private static int lanTransportSecurityFailures;
+    private static int frontendCatalogMigrationFailures;
     private static int swfMeshCleanupFailures;
     private static int renderer2DConfigurationFailures;
     private static int tmpResourceFailures;
@@ -105,6 +107,7 @@ public static class ProjectAuditRunner
         windowsMigrationTestFailures = 0;
         windowsMigrationTestSkips = 0;
         lanTransportSecurityFailures = 0;
+        frontendCatalogMigrationFailures = 0;
         swfMeshCleanupFailures = 0;
         renderer2DConfigurationFailures = 0;
         tmpResourceFailures = 0;
@@ -181,6 +184,7 @@ public static class ProjectAuditRunner
             EndSwfManagerPrefabAuditGuard();
         }
         AuditScenes(scenes);
+        AuditFrontendCatalogSceneComposition();
         AuditMaterials(materials);
         AuditShaders(shaders);
         AuditTmpResourceAssets();
@@ -197,6 +201,7 @@ public static class ProjectAuditRunner
         Summary.AppendLine("- Windows storage migration service failures: " + windowsMigrationTestFailures +
             "; skipped environment-dependent cases: " + windowsMigrationTestSkips + ".");
         Summary.AppendLine("- LAN transport security configuration failures: " + lanTransportSecurityFailures + ".");
+        Summary.AppendLine("- FrontendCatalog migration failures: " + frontendCatalogMigrationFailures + ".");
         Summary.AppendLine("- FTRuntime generated-mesh cleanup failures: " + swfMeshCleanupFailures + ".");
         Summary.AppendLine("- Renderer2D configuration failures: " + renderer2DConfigurationFailures + ".");
         Summary.AppendLine("- TextMesh Pro resource failures: " + tmpResourceFailures + ".");
@@ -235,6 +240,7 @@ public static class ProjectAuditRunner
             loadLVBagValidationFailures > 0 ||
             windowsMigrationTestFailures > 0 ||
             lanTransportSecurityFailures > 0 ||
+            frontendCatalogMigrationFailures > 0 ||
             swfMeshCleanupFailures > 0 ||
             renderer2DConfigurationFailures > 0 ||
             tmpResourceFailures > 0)
@@ -245,6 +251,7 @@ public static class ProjectAuditRunner
                 ", LoadLVBag validation failures=" + loadLVBagValidationFailures +
                 ", Windows migration service failures=" + windowsMigrationTestFailures +
                 ", LAN transport security configuration failures=" + lanTransportSecurityFailures +
+                ", FrontendCatalog migration failures=" + frontendCatalogMigrationFailures +
                 ", FTRuntime mesh cleanup failures=" + swfMeshCleanupFailures +
                 ", Renderer2D configuration failures=" + renderer2DConfigurationFailures +
                 ", TextMesh Pro resource failures=" + tmpResourceFailures +
@@ -1603,6 +1610,195 @@ public static class ProjectAuditRunner
         }
         Summary.AppendLine("- Scenes opened and traversed: " + sceneCount);
         Summary.AppendLine();
+    }
+
+    private static void AuditFrontendCatalogSceneComposition()
+    {
+        Summary.AppendLine("## FrontendCatalog additive scene migration");
+        const string sourcePath = "Assets/Scenes/level0.unity";
+        const string targetPath = "Assets/Scenes/FrontendCatalog.unity";
+        string[] requiredRoots = { "AcvmentScence", "AlmanacScence", "AwardScene", "StoreScence" };
+        Scene sourceScene = SceneManager.GetSceneByPath(sourcePath);
+        Scene targetScene = SceneManager.GetSceneByPath(targetPath);
+        bool closeSource = false;
+        bool closeTarget = false;
+
+        try
+        {
+            if (!sourceScene.IsValid() || !sourceScene.isLoaded)
+            {
+                sourceScene = EditorSceneManager.OpenScene(sourcePath, OpenSceneMode.Additive);
+                closeSource = true;
+            }
+            if (!targetScene.IsValid() || !targetScene.isLoaded)
+            {
+                targetScene = EditorSceneManager.OpenScene(targetPath, OpenSceneMode.Additive);
+                closeTarget = true;
+            }
+
+            bool rootsValid = targetScene.IsValid() && targetScene.isLoaded &&
+                targetScene.GetRootGameObjects().Length == requiredRoots.Length;
+            int mappedComponents = 0;
+            int missingComponents = 0;
+            foreach (string rootName in requiredRoots)
+            {
+                GameObject sourceRoot = sourceScene.GetRootGameObjects().FirstOrDefault(root => root.name == rootName);
+                GameObject targetRoot = targetScene.GetRootGameObjects().FirstOrDefault(root => root.name == rootName);
+                if (sourceRoot != null || targetRoot == null)
+                {
+                    rootsValid = false;
+                    Summary.AppendLine("- FAIL: expected root only in FrontendCatalog: " + rootName);
+                    continue;
+                }
+
+                Component[] components = targetRoot.GetComponentsInChildren<Component>(true);
+                mappedComponents += components.Length;
+                for (int i = 0; i < components.Length; i++)
+                {
+                    if (components[i] == null)
+                        missingComponents++;
+                }
+            }
+
+            if (!rootsValid)
+                frontendCatalogMigrationFailures++;
+            if (missingComponents > 0)
+                frontendCatalogMigrationFailures++;
+            Summary.AppendLine("- Four catalog roots moved to additive scene; no duplicates in level0: " +
+                (rootsValid ? "PASS" : "FAIL") + ".");
+            Summary.AppendLine("- Components inspected in moved roots: " + mappedComponents +
+                "; Missing Scripts: " + missingComponents + ".");
+
+            bool buildSettingsContainScene = EditorBuildSettings.scenes.Any(
+                scene => scene.enabled && scene.path == targetPath);
+            if (!buildSettingsContainScene)
+                frontendCatalogMigrationFailures++;
+            Summary.AppendLine("- FrontendCatalog is enabled in Build Settings: " +
+                (buildSettingsContainScene ? "PASS" : "FAIL") + ".");
+
+            string mappingPath = Path.Combine(GetOutputDirectory(), "FrontendCatalog-migration-map.csv");
+            string migrationSummaryPath = Path.Combine(GetOutputDirectory(), "FrontendCatalog-migration-summary.md");
+            bool mappingValid = File.Exists(mappingPath) && File.Exists(migrationSummaryPath);
+            if (mappingValid)
+            {
+                string[] mappingLines = File.ReadAllLines(mappingPath);
+                mappingValid = mappingLines.Length == 902;
+                string sourceGuid = AssetDatabase.AssetPathToGUID(sourcePath);
+                string targetGuid = AssetDatabase.AssetPathToGUID(targetPath);
+                for (int i = 1; mappingValid && i < mappingLines.Length; i++)
+                {
+                    string[] fields = SplitCsvLine(mappingLines[i]);
+                    if (fields.Length != 13)
+                    {
+                        mappingValid = false;
+                        break;
+                    }
+
+                    string oldOwner = fields[5];
+                    string newOwner = fields[6];
+                    string oldAssetGuid = fields[7];
+                    string newAssetGuid = fields[8];
+                    string oldLocalFileId = fields[9];
+                    string newLocalFileId = fields[10];
+                    string oldId = fields[11];
+                    string newId = fields[12];
+                    string expectedAssetGuid = oldAssetGuid == sourceGuid ? targetGuid : oldAssetGuid;
+                    if (newAssetGuid != expectedAssetGuid || oldLocalFileId != newLocalFileId ||
+                        oldId.Replace(sourceGuid, targetGuid) != newId)
+                    {
+                        mappingValid = false;
+                        break;
+                    }
+                    if (!string.IsNullOrEmpty(oldOwner) &&
+                        (!oldOwner.Contains(sourceGuid) || !newOwner.Contains(targetGuid) ||
+                         oldOwner.Replace(sourceGuid, targetGuid) != newOwner))
+                    {
+                        mappingValid = false;
+                        break;
+                    }
+                }
+
+                string migrationSummary = File.ReadAllText(migrationSummaryPath);
+                mappingValid &= migrationSummary.Contains("GameObjects/components mapped: 901") &&
+                    migrationSummary.Contains("Persistent asset GUID/local fileIDs checked and preserved: 901") &&
+                    migrationSummary.Contains("Transient non-persistent MeshFilter components skipped (not serialized): 3") &&
+                    migrationSummary.Contains("serialized object references verified before and after disk reload: 1099");
+            }
+            if (!mappingValid)
+                frontendCatalogMigrationFailures++;
+            Summary.AppendLine("- 901 persistent fileIDs, 3 transient MeshFilters and 1,099 serialized references verified across disk reload: " +
+                (mappingValid ? "PASS" : "FAIL") + ".");
+
+            string bootstrapPath = "Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs";
+            string gameManagerPath = "Assets/Scripts/00_Core/GameManager.cs";
+            bool bootstrapValid = File.Exists(bootstrapPath) && File.Exists(gameManagerPath);
+            if (bootstrapValid)
+            {
+                string bootstrap = File.ReadAllText(bootstrapPath);
+                string gameManager = File.ReadAllText(gameManagerPath);
+                int waitIndex = gameManager.IndexOf("while (FrontendCatalogSceneBootstrap.IsRequired", StringComparison.Ordinal);
+                int settingsIndex = gameManager.IndexOf("LoadSetting()", StringComparison.Ordinal);
+                bootstrapValid = bootstrap.Contains("RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)") &&
+                    bootstrap.Contains("SceneManager.sceneLoaded += OnSceneLoaded") &&
+                    bootstrap.Contains("SceneManager.LoadSceneAsync(") &&
+                    bootstrap.Contains("CatalogSceneName,") &&
+                    bootstrap.Contains("LoadSceneMode.Additive") &&
+                    waitIndex >= 0 && settingsIndex > waitIndex;
+            }
+            if (!bootstrapValid)
+                frontendCatalogMigrationFailures++;
+            Summary.AppendLine("- Runtime additive loader and GameManager startup gate: " +
+                (bootstrapValid ? "PASS" : "FAIL") + ".");
+        }
+        catch (Exception exception)
+        {
+            frontendCatalogMigrationFailures++;
+            Summary.AppendLine("- FrontendCatalog migration audit: FAIL; " + exception.GetType().Name + ": " + exception.Message);
+        }
+        finally
+        {
+            if (closeTarget && targetScene.IsValid() && targetScene.isLoaded)
+                EditorSceneManager.CloseScene(targetScene, true);
+            if (closeSource && sourceScene.IsValid() && sourceScene.isLoaded)
+                EditorSceneManager.CloseScene(sourceScene, true);
+        }
+
+        Summary.AppendLine("- FrontendCatalog migration failures: " + frontendCatalogMigrationFailures + ".");
+        Summary.AppendLine();
+    }
+
+    private static string[] SplitCsvLine(string line)
+    {
+        List<string> fields = new List<string>();
+        StringBuilder field = new StringBuilder();
+        bool quoted = false;
+        for (int i = 0; i < line.Length; i++)
+        {
+            char current = line[i];
+            if (current == '"')
+            {
+                if (quoted && i + 1 < line.Length && line[i + 1] == '"')
+                {
+                    field.Append('"');
+                    i++;
+                }
+                else
+                {
+                    quoted = !quoted;
+                }
+            }
+            else if (current == ',' && !quoted)
+            {
+                fields.Add(field.ToString());
+                field.Length = 0;
+            }
+            else
+            {
+                field.Append(current);
+            }
+        }
+        fields.Add(field.ToString());
+        return fields.ToArray();
     }
 
     private static void WalkSceneObject(GameObject root, string scenePath, int rootIndex, string hierarchyPath)

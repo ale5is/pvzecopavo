@@ -1,8 +1,11 @@
 ﻿script_path,type,base_types_or_interfaces_approx,line
 Assets/Editor/BuildCI.cs,BuildCI,,17
 Assets/Editor/ConfigurePvZRenderer2D.cs,ConfigurePvZRenderer2D,,12
+Assets/Editor/FrontendCatalogSceneMigration.cs,FrontendCatalogSceneMigration,,18
+Assets/Editor/FrontendCatalogSceneMigration.cs,ObjectSnapshot,,33
+Assets/Editor/FrontendCatalogSceneMigration.cs,ReferenceSnapshot,,46
 Assets/Editor/GLES2ShaderBuildProbe.cs,GLES2ShaderBuildProbe,,18
-Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,19
+Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
 Assets/Editor/SceneOwnershipReferenceAudit.cs,SceneOwnershipReferenceAudit,,17
 Assets/Scripts/00_Core/AddUser.cs,AddUser,MonoBehaviour,7
 Assets/Scripts/00_Core/Allcoin.cs,Allcoin,MonoBehaviour,5
@@ -48,6 +51,7 @@ Assets/Scripts/02_StartScene/AlmanacScence.cs,AlmanacScence,MonoBehaviour,6
 Assets/Scripts/02_StartScene/AlmcPlantLoader.cs,AlmcPlantLoader,MonoBehaviour,6
 Assets/Scripts/02_StartScene/CustomBtn.cs,CustomBtn,MonoBehaviour,5
 Assets/Scripts/02_StartScene/CustomScence.cs,CustomScence,MonoBehaviour,3
+Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs,FrontendCatalogSceneBootstrap,,10
 Assets/Scripts/02_StartScene/Helps.cs,Helps,MonoBehaviour,5
 Assets/Scripts/02_StartScene/MapStoneBase.cs,MapStoneBase,MonoBehaviour,5
 Assets/Scripts/02_StartScene/MultiplayerBackButton.cs,MultiplayerBackButton,MonoBehaviour,5

@@ -92,4 +92,20 @@ The ambiguity rows are recorded in `40-canvas-script-field-dependency-audit.csv`
 5. Create `Frontend` and `Gameplay` scenes additively; move one bounded subtree at a time, preserve GUID/fileID where possible, and record any unavoidable remap.
 6. Validate prefab/scene import, zero Missing Scripts, serialized references, UnityEvents, AnimationEvents, Animator transitions, EditMode and PlayMode for each batch. Keep `level0` as fallback until all game modes pass.
 
-No scene or prefab is moved by this matrix. The exact source/target evidence must be rechecked after every code or hierarchy change; then regenerate reports and the script map before the next batch.
+No scene or prefab is moved by this matrix itself. The exact source/target evidence must be rechecked after every code or hierarchy change; then regenerate reports and the script map before the next batch.
+
+## Applied migration batch 1: FrontendCatalog
+
+On 2026-12-13, the first bounded migration was applied using `Assets/Editor/FrontendCatalogSceneMigration.cs`:
+
+- Source: `Assets/Scenes/level0.unity`.
+- Additive target: `Assets/Scenes/FrontendCatalog.unity`.
+- Moved root ownership groups: `AcvmentScence`, `AlmanacScence`, `AwardScene`, `StoreScence`.
+- The pre-move root graph and exact UnityEvent index were required by the migrator. They showed no cross-root serialized edges involving these four roots and no external persistent UnityEvent listener targeting them. The migrator refuses to move if either report is absent/stale or an external edge is found.
+- 901 persistent GameObject/component records were mapped; persistent local fileIDs, MonoScript GUIDs and owner relationships were checked after save/close/reopen. Three transient non-persistent `MeshFilter` instances were explicitly excluded and their count was checked across reload.
+- 1,099 non-null serialized object references inside the moved roots were checked in memory and again after disk reload. No prefab or script asset was moved.
+- `AuditReports/UnityEditor/FrontendCatalog-migration-map.csv` contains the per-object old/new GlobalObjectId and persistent GUID/fileID mapping; `FrontendCatalog-migration-summary.md` records the counts. `Tools/test_frontend_catalog_migration.py` protects the resulting scene ownership and mapping.
+- `FrontendCatalogSceneBootstrap` loads the new scene additively when `level0` loads. `GameManager` waits for the catalog before profile/settings startup and fails closed if the additive load reports an error.
+- Unity Editor batch audit: 656 components inspected in the four moved roots, 0 Missing Scripts, Build Settings enabled, migration failures 0. Python suite: 124/124 PASS. Play Mode and visual behavior remain unverified.
+
+This batch is only the first reusable frontend boundary. It does not extract the shared `Canvas` root, `Managers`, `GameManager`, MultiplayerSession, world/camera services or the ambiguous Canvas subtrees. Those groups still require instance-level component bindings and explicit ports before migration. The root graph above is the pre-migration baseline; regenerate it after any subsequent scene/code changes before choosing another batch.

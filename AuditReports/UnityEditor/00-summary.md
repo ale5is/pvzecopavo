@@ -1,20 +1,20 @@
 ﻿# PvZ full project audit
 
-Generated UTC: 2026-12-13T19:23:05.2241962Z
+Generated UTC: 2026-12-13T19:39:14.7156503Z
 Unity: 2022.3.62f3
 Read-only: yes. No project assets are modified.
 
 ## Inventory
-- MonoScripts: 478
+- MonoScripts: 480
 - AnimationClips: 416
 - AnimatorControllers: 155
 - Prefabs: 250
 - Materials: 165
 - Shaders: 55
-- Scenes: 2
+- Scenes: 3
 
 ## Script static index
-- C# files indexed: 478
+- C# files indexed: 480
 - Static index includes declarations, Unity lifecycle callbacks, reflection, dynamic dispatch and serialization attributes.
 
 - Animation clips inspected for AnimationEvents: 416
@@ -24,7 +24,15 @@ Read-only: yes. No project assets are modified.
 - SWF prefab-load guard: inactive temporary singleton installed to prevent Edit Mode callbacks from creating extra prefab roots.
 - Prefabs traversed with component and serialized-reference inspection: 250
 
-- Scenes opened and traversed: 2
+- Scenes opened and traversed: 3
+
+## FrontendCatalog additive scene migration
+- Four catalog roots moved to additive scene; no duplicates in level0: PASS.
+- Components inspected in moved roots: 656; Missing Scripts: 0.
+- FrontendCatalog is enabled in Build Settings: PASS.
+- 901 persistent fileIDs, 3 transient MeshFilters and 1,099 serialized references verified across disk reload: PASS.
+- Runtime additive loader and GameManager startup gate: PASS.
+- FrontendCatalog migration failures: 0.
 
 - Materials mapped to shader assets, render queue and enabled keywords: 165
 
@@ -46,6 +54,7 @@ Read-only: yes. No project assets are modified.
 ## Build Settings scenes
 - [enabled] Assets/Scenes/Boot.unity
 - [enabled] Assets/Scenes/level0.unity
+- [enabled] Assets/Scenes/FrontendCatalog.unity
 
 ## URP Renderer2D configuration
 - level0 gameplay camera selects Renderer2DData index 1: PASS.
@@ -124,6 +133,7 @@ Read-only: yes. No project assets are modified.
 - LoadLVBag validation failures: 0.
 - Windows storage migration service failures: 0; skipped environment-dependent cases: 0.
 - LAN transport security configuration failures: 0.
+- FrontendCatalog migration failures: 0.
 - FTRuntime generated-mesh cleanup failures: 0.
 - Renderer2D configuration failures: 0.
 - TextMesh Pro resource failures: 0.
@@ -136,8 +146,8 @@ Read-only: yes. No project assets are modified.
 - Persistent UnityEvent calls with no matching public target method: 0
 - Prefabs inspected: 250
 - Prefabs expected: 250
-- Scenes inspected: 2
-- Scenes expected: 2
+- Scenes inspected: 3
+- Scenes expected: 3
 - SWF prefab-load guard ready: yes
 
 Important: a matching method name is only a static candidate. Reflection, inherited/private methods, generated code, Unity message dispatch, and runtime wiring still require manual review and Play Mode validation.

@@ -3,9 +3,9 @@
 Fecha de trabajo: 13-12-2026
 Repositorio: `ale5is/pvzecopavo`
 Rama: `refactor/architecture-audit`
-HEAD de entrada verificado: `054aad1091980b102c75b7eadd98b0dcb5581fcf`
+HEAD de entrada verificado: `d91c07d701e99bff48bb4a9663ac7ba235169169`
 
-Este estado describe cambios locales aún no confirmados. Antes de continuar, leer `CONTINUATION_RULES.md` completo y comprobar `git status`, HEAD y el resultado de la última validación.
+Este documento conserva el historial de continuidad de las pasadas anteriores. El estado vigente y las pruebas de la primera migración aditiva se registran al final; no usar los pendientes históricos como estado actual sin aplicar las actualizaciones posteriores.
 
 ## Integrado en el checkout
 
@@ -125,8 +125,29 @@ Los puntos 2 y 5 anteriores quedan actualizados por esta sección; el resto de p
 - El runtime PowerShell disponible para esta ejecución fue 5.1: ambos scripts PS7 se parsearon, pero el generador/test de certificado no se ejecutó. Tampoco se ejecutó handshake LAN real, prueba MITM o sesión Relay remota; no declarar el cifrado funcional end-to-end hasta validar esos escenarios con dos builds.
 - El probe GLES2 usa temporalmente Gamma/OpenGLES2, pero el baseline del proyecto debe seguir en Linear con Auto Graphics API y Vulkan/OpenGLES3. Se ejecutó `ProjectAuditRunner.RestoreAndroidGraphicsProjectBaseline`; `ProjectSettings/ProjectSettings.asset` volvió a coincidir con HEAD y ya no tiene diff.
 
-### Pendiente que no se debe marcar como resuelto
+### Pendiente que no se debe marcar como resuelto (estado previo a la primera migración)
 
 - No se han movido aún escenas, prefabs ni scripts. La nueva escena requiere completar la resolución de ownership por instancia, definir contratos entre CoreServices/Frontend/GameplayWorld/GameplayHUD/MultiplayerSession y migrar en lotes con verificación GUID/fileID/UnityEvents/AnimationEvents.
 - Los seis estados Animator `New State` con `m_Motion: {fileID: 0}` y las dos referencias SWF ausentes no se rellenan ni eliminan sin recursos/fuentes verificables.
 - Los artefactos de auditoría generados se respaldaron antes de las ejecuciones Unity. Los logs de ejecución se mantienen fuera del conjunto de publicación.
+
+## Primera migración real de escena: FrontendCatalog (13-12-2026)
+
+Esta sección supersede únicamente las afirmaciones históricas anteriores que indicaban que todavía no se había movido ninguna escena. No significa que la reconstrucción arquitectónica completa esté terminada.
+
+- Se creó `Assets/Scenes/FrontendCatalog.unity` como escena aditiva y se trasladaron desde `level0.unity` cuatro raíces autocontenidas: `AcvmentScence`, `AlmanacScence`, `AwardScene` y `StoreScence`.
+- La evidencia de ownership previa al movimiento (`AuditReports/46-scene-root-dependency-summary.csv` y `44-scene-unityevent-exact-index.csv`) no encontró aristas serializadas entre esas raíces y raíces externas, ni UnityEvents persistentes externos que apuntaran a ellas. El migrador vuelve a exigir esos informes y rechaza el movimiento si encuentra una dependencia externa.
+- `FrontendCatalogSceneMigration` inspeccionó y mapeó 901 GameObjects/componentes persistentes. Conservó los local fileIDs, GUIDs de scripts y propietarios; registró el remapeo del GUID de escena en `AuditReports/UnityEditor/FrontendCatalog-migration-map.csv`. Tres `MeshFilter` transitorios sin identidad persistente se excluyeron explícitamente y se comprobó que el recuento no cambiara tras recargar la escena desde disco.
+- Se capturaron y verificaron 1.099 referencias serializadas no nulas antes/después de guardar, cerrar y volver a abrir `FrontendCatalog.unity`. No se movieron prefabs ni scripts y no se reescribieron GUID de `.meta`.
+- Unity Editor 2022.3.62f3: 656 componentes inspeccionados en las cuatro raíces, 0 Missing Scripts; cuatro raíces presentes solo en la escena nueva; Build Settings habilitado; migración 0 fallos. `ProjectAuditRunner.RunBatch` terminó con exit code 0.
+- `FrontendCatalogSceneBootstrap` carga la escena aditivamente al cargar `level0`; `GameManager` espera a que la escena esté lista antes de cargar ajustes/perfil y bloquea el inicio si el loader informa un error.
+- `Assets/SCRIPT_MAP.csv` se regeneró desde el árbol actual: 480/480 scripts, 0 GUID `.meta` ausentes, 0 filas obsoletas y 0 scripts sin fila. La coincidencia de basename `SwampStone.cs` se conserva como dos rutas/GUID y dos tipos distintos (`SwampStone` y `StartScene.SwampStone`); no se fusiona ni se mueve por nombre.
+- Pruebas Python vigentes: 124/124 PASS, incluida `Tools/test_frontend_catalog_migration.py`. `git diff --check`: PASS; solo advertencias de conversión LF/CRLF de Git.
+
+### Límites de esta primera migración
+
+- No se ha ejecutado Play Mode ni una validación visual del frontend; la carga aditiva está verificada por Editor batch, no funcionalmente en runtime.
+- `Canvas`, `Managers`, `GameManager`, Multiplayer, cámara, mundo y los subárboles con dependencias cruzadas siguen sin migrarse. La matriz de contratos sigue siendo una guía de migración, no una autorización para moverlos sin resolver bindings exactos.
+- Los seis Animator states sin motion y las dos referencias SWF ausentes siguen sin recurso fuente verificable; no se inventaron clips.
+- Los handshakes LAN/Relay reales, replay/RNG/TTL/carreras de reconexión y Player bajo `Program Files`/ACL siguen requiriendo infraestructura externa.
+- La auditoría y esta migración se deben publicar como commits de la rama `refactor/architecture-audit`; no se debe fusionar PR #4 como parte de esta publicación.

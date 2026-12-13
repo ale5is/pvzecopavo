@@ -458,6 +458,23 @@ public class GameManager : MonoBehaviour
     {
         StartupProgress = 0.05f;
 
+        while (FrontendCatalogSceneBootstrap.IsRequired &&
+               !FrontendCatalogSceneBootstrap.IsReady &&
+               string.IsNullOrEmpty(FrontendCatalogSceneBootstrap.LoadError))
+        {
+            yield return null;
+        }
+
+        if (FrontendCatalogSceneBootstrap.IsRequired &&
+            !FrontendCatalogSceneBootstrap.IsReady)
+        {
+            Debug.LogError(
+                "[GameManager] Startup blocked because FrontendCatalog did not load: " +
+                FrontendCatalogSceneBootstrap.LoadError);
+            StartupProgress = 1f;
+            yield break;
+        }
+
         if (!legacyStorageMigrationReady)
         {
             Debug.LogError(
