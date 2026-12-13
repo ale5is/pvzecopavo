@@ -569,3 +569,62 @@ Las otras dos referencias son GUIDs no resueltos `86d6e12196d2cea418c30c84446ebf
 - `Zombie_digger/Digger_rising_dirt` en `Zombie_digger.prefab`: `_clip` referencia `fileID 11400000`, GUID `86d6e12196d2cea418c30c84446ebf2b`.
 - El asset `Assets/Sprite/Digger_rising_dirt.fla._Atlas_.asset` existe, pero su GUID es `7cb741e3713262847b04fbbd1a828376` y su tipo es atlas/sprite; **no** es el `SwfClipAsset` referenciado y no debe asignarse como reemplazo.
 - Los dos GUID de clip permanecen en los YAML en los historiales consultados de octubre de 2026; no se encontró un `SwfClipAsset` coincidente en el árbol actual. Recuperar los assets `.meta`/`.asset` originales desde una fuente/commit que los contenga. No generar un clip vacío ni reconstruirlo desde el atlas sin comprobar secuencias, frames, labels y materiales.
+
+## 34. StatsManager: reemplazo de callers con ruta segura y exacta (13-12-2026)
+
+Se volvió a leer la versión base de los seis scripts implicados (GameManager, StatsManager, Shovel, SeedBank, GoOtherMap, Magnetshroom, GoldMagnet) para convertir la recomendación de la sección 29 en un parche de llamadas concreto. La referencia serializada GameManager.StatsManager existe y apunta al componente StatsManager; el componente puede recibir AddStatsNum aunque su GameObject esté inactivo, porque el método de escritura usa GameManager.Instance.StatsAcvSave y no depende de StatsManager.Instance.
+
+### API única recomendada en GameManager
+
+Añadir dentro de GameManager:
+
+```csharp
+public static bool TryRecordStat(StatsEnum stat, int amount = 1)
+{
+    if (Instance == null)
+    {
+        Debug.LogError("[Stats] GameManager is not initialized; statistic was not recorded: " + stat);
+        return false;
+    }
+
+    if (Instance.StatsManager == null)
+    {
+        Debug.LogError("[Stats] StatsManager reference is missing; statistic was not recorded: " + stat);
+        return false;
+    }
+
+    Instance.StatsManager.AddStatsNum(stat, amount);
+    return true;
+}
+```
+
+Esta variante estática evita depender de StatsManager.Instance/StatsManager.Awake(), utiliza el campo serializado ya enlazado en GameManager y no confunde el tipo StatsManager con el campo homónimo. Devuelve false y registra un error explícito si la ruta de datos no está disponible; no oculta el fallo ni crea un contador alternativo.
+
+### Reemplazos exactos de llamadas
+
+En los archivos base indicados, sustituir únicamente las expresiones de escritura siguientes; conservar los if de jugador local, las condiciones PvP/online, la secuencia de animación, el envío de RPC y los amount actuales:
+
+| Archivo | Ocurrencias actuales | Reemplazo |
+|---|---:|---|
+| Assets/Scripts/05_UI/Shovel.cs | 1 × StatsManager.Instance.AddStatsNum(StatsEnum.ShovelOffNum) (línea 134) | GameManager.TryRecordStat(StatsEnum.ShovelOffNum); |
+| Assets/Scripts/05_UI/SeedBank.cs | 3 × StatsManager.Instance.AddStatsNum(StatsEnum.NutFirstAidNum) (líneas 2143, 2168, 2194) | GameManager.TryRecordStat(StatsEnum.NutFirstAidNum); en cada una |
+| Assets/Scripts/01_Gameplay/World/GoOtherMap.cs | 1 × StatsManager.Instance.AddStatsNum(StatsEnum.ChangeMapNum) (línea 124) | GameManager.TryRecordStat(StatsEnum.ChangeMapNum); |
+| Assets/Scripts/01_Gameplay/Plants/Magnetshroom.cs | 1 × StatsManager.Instance.AddStatsNum(StatsEnum.AbsorbEquipNum) (línea 97) | GameManager.TryRecordStat(StatsEnum.AbsorbEquipNum); |
+| Assets/Scripts/01_Gameplay/Plants/GoldMagnet.cs | 1 × StatsManager.Instance.AddStatsNum(StatsEnum.AbsorbEquipNum, Equips.Count) (línea 140) | GameManager.TryRecordStat(StatsEnum.AbsorbEquipNum, Equips.Count); |
+
+**Reconciliación importante:** el Shovel tiene además una segunda llamada, en línea 159, a GameManager.Instance.StatsManager.AddStatsNum(StatsEnum.ShovelOffNum). No forma parte de las siete referencias a StatsManager.Instance del hallazgo original, porque ya usa la referencia serializada de GameManager; para uniformidad, reemplazarla también por GameManager.TryRecordStat(StatsEnum.ShovelOffNum);. Total del lote: **ocho callsites** (siete dependientes del singleton del panel + una ruta directa que se normaliza).
+
+### Límite de este parche
+
+No mover el componente en la jerarquía, no activar Statistics para inicializarlo, no duplicar StatsManager, no cambiar StatsEnum, no reordenar llamadas alrededor de los RPC ni cambiar quién cuenta (local player). El parche no resuelve por sí solo las nueve rutas históricas que omiten estadísticas mediante null-checks; esas rutas deben migrarse al mismo método solo después de comprobar que el incremento original era intencional y ocurre una sola vez.
+
+### Pruebas de aceptación
+
+1. Entrar a una partida nueva sin abrir MoreOption/StatisticsPage; confirmar que el GameObject de la página sigue inactivo.
+2. Ejecutar las ocho rutas anteriores; cada contador debe aumentar una sola vez y Equips.Count debe conservar el incremento múltiple.
+3. Probar host y cliente: solo el jugador que satisface el PlacePlayer == LocalPlayerSave.playerName original debe contar los objetos absorbidos.
+4. Desconectar deliberadamente GameManager.StatsManager en una escena de prueba: la llamada no debe lanzar NRE y debe producir el error explícito, no escribir en un contador alternativo.
+5. Guardar/cargar el perfil y comparar StatsSave.OtherStats antes/después; no debe perderse ni duplicarse ningún incremento.
+6. Unity Editor 2022.3.62f3 + Play Mode; no basta con la comprobación estática.
+
+**Estado:** API y sustituciones documentadas a partir de los callsites base exactos; no se modificó ningún script runtime ni escena. Requiere aplicarse en la fase de migración controlada y pasar las pruebas anteriores.
