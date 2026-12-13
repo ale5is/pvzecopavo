@@ -68,12 +68,6 @@ def generate(source: str):
     if light_mode_count != 1:
         raise ValueError(f"Expected one original UniversalForward pass, found {light_mode_count}")
     source = source.replace(light_mode_old, light_mode_new, 1)
-    source, light_mode_count = source.replace(
-        'Tags { "LightMode" = "SRPDefaultUnlit" }',
-        'Tags { "LightMode" = "SRPDefaultUnlit" }',
-    ), source.count('Tags { "LightMode" = "UniversalForward" }')
-    if light_mode_count != 1:
-        raise ValueError(f"Expected one original UniversalForward pass, found {light_mode_count}")
     matches = list(re.finditer(r"\bSubShader\s*\{", source))
     if len(matches) != 1:
         raise ValueError(f"Expected one original SubShader, found {len(matches)}")
