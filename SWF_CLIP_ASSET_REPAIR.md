@@ -44,3 +44,18 @@ It found no original `.fla` source and no matching `SwfClipAsset` asset for eith
 - The Light2D missing-script count is unrelated and should decrease from `201 → 195` after its own remap.
 
 No asset, prefab, scene or gameplay script has been modified by this document. The original SWF source/clip assets must be recovered before declaring these two animations repaired.
+
+## Cross-branch recovery search (13-12-2026)
+
+A second recursive tree search covered all six branches currently published by this repository:
+
+- `main`
+- `refactor/architecture-audit`
+- `repair/full-project-audit`
+- `repair/mobile-pc-audit`
+- `repair/sun-coin-shader-animation-audit`
+- `fix/android-touch-placement`
+
+Across all six trees, the only files matching the two clip names are the atlas assets/textures, their `.meta` files, the `SwfClipAsset.cs` implementation and related sprite/texture assets. No `.fla` source and no serialized `SwfClipAsset` instance carrying either missing GUID is present on another published branch. This rules out a straightforward branch-to-branch restore from the current refs; it does not prove the objects never existed in unreachable/deleted Git history or an external source archive.
+
+**Recovery blocker remains external:** obtain the original FlashTools/FTRuntime clip assets or source `.fla` exports and matching importer version. Do not synthesize `SwfClipAsset` geometry/timing from the atlas.
