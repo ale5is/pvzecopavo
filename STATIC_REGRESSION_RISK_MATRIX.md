@@ -649,3 +649,8 @@ La lectura de los productores cerró la aparente brecha para los callsites encon
 ### Reevaluación de R-06/R-07 (13-12-2026)
 
 El barrido del artefacto de callsites de los 472 scripts no encontró productores activos de `OnlineNetworkClient.UpdateCD`, `SendSlotMBag` ni del handler privado `OnlineNetworkServer.UpdateCD`. El cooldown que sí se usa es el broadcast servidor→clientes tipo 4 después de colocaciones válidas; el cliente no debe poder declararse listo por tipo 8. La máquina tragamonedas retorna desde `OnMouseDown` cuando `GameManager.isOnline`, por lo que el envío tipo 14 no se alcanza en el flujo actual; la máquina online está deshabilitada explícitamente. R-06/R-07 se clasifican como protocolos legacy deshabilitados sin productor activo encontrado, no como regresiones activas demostradas. La funcionalidad online de tragamonedas sigue pendiente de rediseño autoritativo por jugador.
+
+
+### Confirmación de R-09 (13-12-2026)
+
+La ruta host estáticamente se descarta: `OnlineNetworkClient.SendMsg` llama `ReceiveClientMessage(ServerClientId)`, pero `HandleClientMessage` solo busca `clientPlayers[clientId]`; `InitializeHostPlayer` asigna `hostPlayer` sin registrar ServerClientId. El unicast de respuesta tampoco tiene loopback y usa Named Message. Existe `OnlineNetworkClient.ReceiveMessage(byte,byte,string)` y el componente está en la escena. Se clasifica como defecto confirmado de ruta loopback del host, con dos puntos de corrección: resolver ServerClientId a `hostPlayer` en el handler y entregar unicast local al receptor de cliente, manteniendo rate limits y autenticación separados. Aún requiere prueba LAN/Relay host/cliente antes de aplicar.
