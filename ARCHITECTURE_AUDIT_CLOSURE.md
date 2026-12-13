@@ -1995,3 +1995,51 @@ Se recorrieron recursivamente las seis ramas publicadas (`main`, `refactor/archi
 El workflow estático [49121097464](https://github.com/ale5is/pvzecopavo/actions/runs/49121097464) terminó `success` en el commit `9667e985400acd38bfd41dbde50048791261e9da`. Pasaron el test de jerarquía/evento legacy HostPassword, los cuatro tests del contrato FrozenEvolution, el dry-run de los generadores de migración y el escaneo integral. Artefacto de 30 informes: [16678579945](https://github.com/ale5is/pvzecopavo/actions/runs/49121097464/artifacts/16678579945), SHA-256 `f8146e119ceb7162409b7eaf5e1740577028cb31a6a712ece67df8d19a0dca2e`.
 
 Esta ejecución valida las comprobaciones estáticas y los preparadores de parche; no abre Unity, no aplica cambios a escenas/runtime y no sustituye Play Mode.
+## 51. R-09: parche reproducible para el loopback del host preparado (13-12-2026)
+
+Se añadió `Tools/prepare_host_loopback_fix.py` y su test `Tools/test_prepare_host_loopback_fix.py`. El preparador valida ambos sentidos del contrato antes de generar un diff para `OnlineNetworkServer.cs`:
+
+1. `OnlineNetworkClient.SendMsg` detecta `NetworkManager.IsServer` y llama a `ReceiveClientMessage(NetworkManager.ServerClientId, ...)`.
+2. `ReceiveClientMessage` permite expresamente `ServerClientId` y lo entrega a `HandleClientMessage`.
+3. `InitializeHostPlayer` crea `hostPlayer`, pero el handler actual exige `clientPlayers.TryGetValue` para todos los mensajes no-conexión. El host no está en ese diccionario de clientes remotos y se descarta.
+4. `SendMessageToClient` intenta enviar todas las respuestas mediante Named Message después de consultar `ConnectedClientsIds`; el host necesita entrega local a `OnlineNetworkClient.ReceiveMessage(byte, byte, string)`.
+
+### Reemplazo exacto que prepara el generador
+
+En `HandleClientMessage`, sustituir la búsqueda obligatoria por resolución de identidad explícita:
+
+```csharp
+PlayerInfo player;
+
+if (clientId == NetworkManager.ServerClientId)
+{
+    player = hostPlayer;
+    if (player == null)
+        return;
+}
+else if (!clientPlayers.TryGetValue(
+             clientId,
+             out player))
+{
+    return;
+}
+```
+
+En `SendMessageToClient`, inmediatamente después del guard `if (!IsServer) return;` y antes de `ConnectedClientsIds`, insertar:
+
+```csharp
+if (clientId == NetworkManager.ServerClientId)
+{
+    OnlineNetworkClient.Instance?.ReceiveMessage(
+        type1,
+        type2,
+        content ?? "");
+    return;
+}
+```
+
+El parche mantiene `clientPlayers` exclusivamente para conexiones remotas y conserva después de la resolución de identidad los mismos rate limits, validación de espectador, procesamiento de juego/chat y Named Messages remotos. La clave de rate limit del host es `ServerClientId`, separada de las conexiones remotas.
+
+El generador valida también que el overload local `ReceiveMessage(byte, byte, string)` siga delegando en `ProcessMessage`; no confunde ese overload con el callback NGO que rechaza mensajes entrantes cuando el propio NetworkManager es servidor.
+
+**Estado:** parche de servidor preparado y tests estáticos integrados en `pvz-static-audit.yml`; no se modificó `OnlineNetworkServer.cs` ni `OnlineNetworkClient.cs`. La validación final exige CI verde y Play Mode host LAN/Relay + cliente remoto, incluyendo chat, acciones, respuestas unicast, rate limits y ausencia de host duplicado en listas.
