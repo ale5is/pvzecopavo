@@ -18,6 +18,11 @@ on:
       - "Tools/generate_caustic_effect_gles2_draft.py"
       - "Tools/test_generate_caustic_effect_gles2_draft.py"
       - "Tools/MigrationDrafts/CausticEffect_GLES2.shader"
+      - "Tools/generate_unlit_renderer2d_drafts.py"
+      - "Tools/test_generate_unlit_renderer2d_drafts.py"
+      - "Tools/MigrationDrafts/MyBaseShader_SRPDefaultUnlit.shader"
+      - "Tools/MigrationDrafts/LitBaseShader_SRPDefaultUnlit.shader"
+      - "Tools/MigrationDrafts/Unlit_GameUnitShader_SRPDefaultUnlit.shader"
       - "Assets/**"
       - ".github/workflows/pvz-static-audit.yml"
   workflow_dispatch:
@@ -77,6 +82,15 @@ jobs:
 
       - name: Verify committed CausticEffect GLES2 draft
         run: python Tools/generate_caustic_effect_gles2_draft.py
+
+      - name: Compile unlit Renderer2D draft generator
+        run: python -m py_compile Tools/generate_unlit_renderer2d_drafts.py
+
+      - name: Test unlit Renderer2D draft generator
+        run: python -m unittest Tools/test_generate_unlit_renderer2d_drafts.py
+
+      - name: Verify committed unlit Renderer2D drafts
+        run: python Tools/generate_unlit_renderer2d_drafts.py
 
       - name: Test StatsManager callsite patch
         run: python -m unittest Tools/test_centralize_stats_recording.py
