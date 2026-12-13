@@ -1076,3 +1076,73 @@ El flujo de servidor obtiene Grid con `GetGridByWorldPos(spawn.GridPos)`, que el
 **Contrato que falta en la refactorización:** antes de confirmar una planta, validar que `grid` pertenece por referencia a un `MapBase.GridList` activo y que `MapManager.GetCurrMap(grid.Position)` devuelve ese mismo mapa. En el handler online, validar además que la posición solicitada está dentro de un mapa permitido y dentro de una distancia máxima respecto de la Grid resuelta. Rechazar antes de `SpawnPlant`, registro, colocación o consumo de recursos. No cambiar `GetGridByWorldPos` globalmente, porque UI y gameplay local también la usan.
 
 **Pruebas requeridas:** Grid válida de cada mapa, borde exacto de mapa, Grid retirada/destruida, posición remota muy alejada, NaN/Infinity, múltiples mapas próximos, host y cliente, modo PvP y cambio de mapa. No se modificó runtime.
+
+
+## 46. Código de reemplazo propuesto para resolver Grid en el servidor (R-13)
+
+El mismo patrón vulnerable aparece en `OnlineNetworkServer.PlacePlant` y `PlaceZombie`: ambos validan que la posición sea finita, aplican `ReversePvP` y llaman `GetGridByWorldPos(Vector2)`. Esa sobrecarga elige `GetNearestMap` sin exigir que la posición solicitada esté dentro de un mapa. Después la Grid resultante pasa por las reglas de carta/terreno, por lo que una coordenada remota muy alejada puede terminar convertida en la Grid más cercana.
+
+**Helper exacto para añadir dentro de `OnlineNetworkServer` (sin cambiar la API global de MapManager):**
+
+```csharp
+private static bool TryResolveServerPlacementGrid(
+    Vector2 requestedPosition,
+    out Grid grid)
+{
+    grid = null;
+
+    if (!IsFinitePosition(requestedPosition) ||
+        MapManager.Instance == null)
+    {
+        return false;
+    }
+
+    MapBase map =
+        MapManager.Instance.GetCurrMap(requestedPosition);
+
+    if (map == null ||
+        map.GridList == null ||
+        map.GridList.Count == 0)
+    {
+        return false;
+    }
+
+    Grid resolved =
+        MapManager.Instance.GetGridByWorldPos(
+            map,
+            requestedPosition);
+
+    if (resolved == null ||
+        !map.GridList.Contains(resolved))
+    {
+        return false;
+    }
+
+    grid = resolved;
+    return true;
+}
+```
+
+**Reemplazo en ambos handlers**, después de `ReversePvP(ref spawn.GridPos, player.Name)`:
+
+```csharp
+if (!TryResolveServerPlacementGrid(
+        spawn.GridPos,
+        out Grid grid))
+{
+    Debug.LogWarning(
+        "[OnlineNetworkServer] Rejected placement outside an active map.");
+    return;
+}
+```
+
+Eliminar en ambos métodos la resolución anterior:
+
+```csharp
+var grid = MapManager.Instance.GetGridByWorldPos(
+    spawn.GridPos);
+```
+
+Este cambio mantiene el mismo snapping a la Grid más cercana **dentro del mapa que contiene la posición pedida** y rechaza puntos fuera de todos los mapas. No altera `GetGridByWorldPos(Vector2)`, que sigue disponible para UI, selección local y consultas existentes. La reversión PvP debe permanecer antes de resolver el mapa, porque el servidor refleja la coordenada del equipo contrario.
+
+**No aplicar todavía sin pruebas:** verificar PvP de ambos lados, varios mapas, bordes y esquinas, coordenadas dentro del rectángulo pero fuera del polígono/juego real, GridList incompleta y todos los mapas custom. El rectángulo `MapHalfLengthWidth` es el contrato geométrico actual de `GetCurrMap`; si mapas custom tienen regiones jugables no rectangulares, el helper deberá además consultar su máscara/ocupación. El cambio debe ejecutarse antes de crear o consumir la entidad; la instancia temporal debe destruirse si la resolución falla después de crearla. En el orden actual los handlers crean la entidad antes de resolver la Grid, por lo que el bloque de rechazo debe destruir esa instancia o, preferiblemente, mover la resolución antes de `GetNewPlant/GetNewZombie`.
