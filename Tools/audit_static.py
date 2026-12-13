@@ -874,8 +874,23 @@ for _path, _src in _source_by_path.items():
     for _ci, _cm in enumerate(_classes):
         _end = _classes[_ci+1].start() if _ci+1 < len(_classes) else len(_src)
         _start = _cm.start()
-        _prefix = _src[max(0,_start-180):_start]
-        _serializable = bool(re.search(r"\[Serializable\]", _prefix))
+        # Inspect only the contiguous attribute block immediately above this
+        # declaration. A fixed-size prefix can accidentally inherit a previous
+        # class's [Serializable] marker and misclassify the next class.
+        _preceding_lines = _src[:_start].splitlines()
+        _attribute_lines = []
+        for _line in reversed(_preceding_lines):
+            _stripped = _line.strip()
+            if not _stripped or _stripped.startswith("//"):
+                continue
+            if _stripped.startswith("[") and _stripped.endswith("]"):
+                _attribute_lines.append(_stripped)
+                continue
+            break
+        _serializable = any(
+            re.search(r"(?<![\\w.])(?:global::)?(?:System\\.)?Serializable(?:Attribute)?(?!\\w)", _line)
+            for _line in _attribute_lines
+        )
         _class_name = _cm.group(1)
         _class_body_open = _src.find("{", _cm.end(), _end)
         _class_body = _extract_braced_body(_src, _class_body_open) if _class_body_open >= 0 else ""
