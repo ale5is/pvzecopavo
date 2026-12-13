@@ -5,6 +5,7 @@ The drafts remain under Tools/MigrationDrafts and are not imported by Unity.
 """
 from __future__ import annotations
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -23,12 +24,33 @@ OUTPUTS = {
 def transform(source: str, name: str) -> str:
     if source.count(f'Shader "{name}"') != 1:
         raise ValueError(f"{name}: unexpected shader name")
+
     old = 'Tags { "LightMode" = "UniversalForward" }'
     new = 'Tags { "LightMode" = "SRPDefaultUnlit" }'
     count = source.count(old)
     if count != 1:
         raise ValueError(f"{name}: expected one UniversalForward tag, found {count}")
-    return source.replace(old, new, 1)
+    source = source.replace(old, new, 1)
+
+    targets = re.findall(r"(?m)^[ \\t]*#pragma target ([0-9.]+)[ \\t]*$", source)
+    if len(targets) > 1:
+        raise ValueError(f"{name}: expected at most one target pragma, found {len(targets)}")
+    if targets:
+        if targets[0] != "2.0":
+            raise ValueError(f"{name}: target {targets[0]} is not GLES2-compatible target 2.0")
+    else:
+        vertex = re.search(r"(?m)^([ \\t]*)#pragma vertex\\b", source)
+        if vertex is None:
+            raise ValueError(f"{name}: vertex pragma not found for target insertion")
+        source = (
+            source[:vertex.start()] +
+            vertex.group(1) + "#pragma target 2.0\\n" +
+            source[vertex.start():]
+        )
+
+    if source.count("#pragma target 2.0") != 1:
+        raise ValueError(f"{name}: failed to establish exactly one target 2.0 pragma")
+    return source
 
 
 def main():
