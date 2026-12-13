@@ -466,14 +466,14 @@ El inventario de 912 registros MonoBehaviour en jerarquías inactivas se cruzó 
 Se revisaron los callbacks de los 11 scripts singleton bajo `Canvas/Battle`: `BattlePlayerList`, `Timetable`, `GoOtherMap`, `FlagMeter`, `GobalEffManager`, `BigTitle`, `ZombieChooser`, `Shovel`, `NextWaveBtn`, `SkipRestBtn` y `SeedChooser`. El warmup dispara `Awake`/`OnEnable` y, al desactivar BattleUI, ninguno limpia `Instance` en `OnDisable`; `BigTitle` solo limpia su instancia en `OnDestroy`, y `SeedChooser.OnDisable` no la pone en null. Por tanto, el singleton permanece registrado después del warmup actual. Esto no sustituye una prueba Play Mode, pero confirma el contrato de inicialización del código existente.
 
 
-## 29. StatsManager: siete llamadas sin guardas dependen de abrir Statistics
+## 29. StatsManager: ocho escrituras dependen de una vista inactiva
 
 El cruce de todas las referencias a `StatsManager` con el estado de escena y el código fuente confirma una dependencia que el diseño debe corregir:
 
 - El único componente `StatsManager` está en `Canvas/MoreOption/StatisticsPage`, inactivo en jerarquía al arrancar y fuera del warmup de `Canvas/Battle`.
 - `StatsManager.Awake()` es el único setter de `StatsManager.Instance`. No hay asignación alternativa desde `GameManager`.
 - `GameManager` sí tiene el campo serializado `StatsManager` enlazado al componente (fileID 5721). El método de datos `AddStatsNum` funciona sobre esa referencia aunque el GameObject esté inactivo; no requiere que la vista Statistics haya ejecutado Awake.
-- Hay **siete llamadas directas sin null guard** a `StatsManager.Instance` en cinco métodos/scripts: `Shovel.Update` (1, línea 134), `SeedBank.SetGridInfo` (3, líneas 2143/2168/2194), `GoOtherMap.GoOtherYard2` (1, línea 124), `Magnetshroom.GetIron` (1, línea 97) y `GoldMagnet.GetIron` (1, línea 140). En contraste, `Sun`, `Vase`, `AcvmentManager`, `LVManager`, `LawnMower`, `StoreGoods` y varios caminos de `GameManager` sí comprueban null.
+- Hay **siete llamadas directas sin null guard** a `StatsManager.Instance` en cinco métodos/scripts: `Shovel.Update` (1, línea 134), `SeedBank.SetGridInfo` (3, líneas 2143/2168/2194), `GoOtherMap.GoOtherYard2` (1, línea 124), `Magnetshroom.GetIron` (1, línea 97) y `GoldMagnet.GetIron` (1, línea 140). Además, `Shovel` tiene una segunda ruta de escritura en línea 159 a través de `GameManager.Instance.StatsManager`; no depende del singleton de la vista, pero se normaliza a la misma API. **Total del parche: ocho callsites.** En contraste, `Sun`, `Vase`, `AcvmentManager`, `LVManager`, `LawnMower`, `StoreGoods` y varios caminos de `GameManager` sí comprueban null.
 - Además hay **nueve rutas de incremento protegidas que silenciosamente omiten el contador** si `StatsManager.Instance` es null: `GameManager` (GameOpen), `Sun` (SunGet), `AcvmentManager` (logro), `StoreGoods` (SpendMoney), `LVManager` (restart/game-over/win), `Vase` (VaseBreak) y `LawnMower` (uso). La vista inactiva puede provocar tanto crash como pérdida de estadísticas según qué UI se haya abierto.
 
 Esto puede producir `NullReferenceException` si el jugador no abrió la página Statistics antes de usar la pala, colocar una nuez de primeros auxilios, cambiar al tercer mapa o absorber equipamiento con Magnet-shroom/Gold Magnet. Es un riesgo de gameplay alto; requiere Play Mode para confirmar el momento exacto, pero la condición de inicialización estática está demostrada.
@@ -484,20 +484,29 @@ Esto puede producir `NullReferenceException` si el jugador no abrió la página 
 
 ### Código propuesto para el punto único de escritura de estadísticas
 
-Añadir a `GameManager` (o al nuevo `StatsService` si se extrae en el mismo lote):
+Añadir dentro de \`GameManager\`:
 
-```csharp
-public bool TryAddStat(StatsEnum stat, int amount = 1)
+\`\`\`csharp
+public static bool TryRecordStat(StatsEnum stat, int amount = 1)
 {
-    if (StatsManager == null)
+    if (Instance == null)
+    {
+        Debug.LogError("[Stats] GameManager is not initialized; statistic was not recorded: " + stat);
         return false;
+    }
 
-    StatsManager.AddStatsNum(stat, amount);
+    if (Instance.StatsManager == null)
+    {
+        Debug.LogError("[Stats] StatsManager reference is missing; statistic was not recorded: " + stat);
+        return false;
+    }
+
+    Instance.StatsManager.AddStatsNum(stat, amount);
     return true;
 }
-```
+\`\`\`
 
-Los callers gameplay pasan a `GameManager.Instance?.TryAddStat(StatsEnum.X)` y los que suman cantidades usan el segundo argumento. La vista Statistics conserva solo `LoadStats`, `CloseViwer` y renderizado; no debe ser el dueño del contador ni del estado persistente. Este fragmento es una propuesta de migración, no un cambio aplicado.
+Los ocho callers pasan a \`GameManager.TryRecordStat(StatsEnum.X)\`; \`GoldMagnet\` conserva \`Equips.Count\` como segundo argumento. Mantener intactos los guards de jugador local, las condiciones PvP/online y el orden de RPC. La vista Statistics conserva \`LoadStats\`, \`CloseViwer\` y renderizado; no debe ser dueña del contador ni del estado persistente. El parche no se aplicó.
 
 **Precisión adicional:** el warmup no dispara solo `Awake/OnEnable`: `UIManager.InitializeBattleUIOnSceneStart()` mantiene `Canvas/Battle` activo durante dos yields, por lo que los `Start()` de sus hijos también alcanzan a ejecutarse antes de volver a desactivar la raíz. El refactor debe inventariar los efectos de `Start` de cada hijo y sustituirlos por `Initialize(context)`/`OnViewShown` con orden explícito; no llamar `Awake` manualmente ni acortar los dos frames sin pruebas.
 
