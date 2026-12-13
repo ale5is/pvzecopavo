@@ -562,3 +562,10 @@ La causa quedó verificada contra el paquete URP instalado. El proyecto usa URP 
 ## 33. Dos SwfClipAsset faltantes: recuperación de origen necesaria
 
 Las otras dos referencias son GUIDs no resueltos `86d6e12196d2cea418c30c84446ebf2b` (Digger rising dirt, secuencia `Default`, frame 12) y `e30b2d486f58dfc4f80a90d78687a533` (Zombie Boss stage, secuencia `spawn`, frame 0). El árbol Git recursivo (13.271 rutas) contiene los atlases `.fla._Atlas_.asset` y sus texturas, pero no los `.fla` originales ni los `FTRuntime.SwfClipAsset` con esos GUIDs. El clip asset contiene secuencias, frames, meshes, materiales y labels; no puede reconstruirse desde el atlas. `SWF_CLIP_ASSET_REPAIR.md` especifica la recuperación requerida. No asignar placeholders ni atlas al campo `_clip`. Estas dos referencias deben permanecer abiertas hasta recuperar los assets originales o las fuentes `.fla`.
+
+### Identidad exacta de los dos SwfClipAsset perdidos
+
+- `Zombie_boss.fla._Stage_` en `level0.unity`: `_clip` referencia `fileID 11400000`, GUID `e30b2d486f58dfc4f80a90d78687a533`.
+- `Zombie_digger/Digger_rising_dirt` en `Zombie_digger.prefab`: `_clip` referencia `fileID 11400000`, GUID `86d6e12196d2cea418c30c84446ebf2b`.
+- El asset `Assets/Sprite/Digger_rising_dirt.fla._Atlas_.asset` existe, pero su GUID es `7cb741e3713262847b04fbbd1a828376` y su tipo es atlas/sprite; **no** es el `SwfClipAsset` referenciado y no debe asignarse como reemplazo.
+- Los dos GUID de clip permanecen en los YAML en los historiales consultados de octubre de 2026; no se encontró un `SwfClipAsset` coincidente en el árbol actual. Recuperar los assets `.meta`/`.asset` originales desde una fuente/commit que los contenga. No generar un clip vacío ni reconstruirlo desde el atlas sin comprobar secuencias, frames, labels y materiales.
