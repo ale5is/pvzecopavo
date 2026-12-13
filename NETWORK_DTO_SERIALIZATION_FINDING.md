@@ -194,3 +194,14 @@ Se añadió `Tools/add_network_dto_serializable.py` como parche opt-in: el modo 
 5. Confirmar el intercambio host→cliente y cliente→host para los mensajes de cada familia, conservando type1/type2, direcciones, IDs y límites de autoridad ya fijados en `NETWORK_PROTOCOL_AUTHORITY_AUDIT.md`.
 
 **Estado:** reemplazo de fuente y herramienta de parche listos; falta aplicar y ejecutar en Unity. R-16 no se cierra por la prueba Python: esta solo verifica el parche textual, no el serializador Unity.
+
+
+## 10. Gate funcional de JsonUtility agregado al runner de Unity Editor (13-12-2026)
+
+Se actualizó `Assets/Editor/ProjectAuditRunner.cs` sin tocar DTO ni código runtime:
+- Sigue probando los 25 tipos con fixtures no-default y round-trip `JsonUtility.ToJson/FromJson`.
+- Los DTO que todavía no tienen `[Serializable]` siguen siendo diagnóstico esperado durante la fase de auditoría, y no bloquean antes de aplicar el parche.
+- Cada DTO que ya tenga `Type.IsSerializable == true` queda bajo gate estricto: si pierde campos durante el round-trip, el runner escribe los reportes y luego falla con excepción, para que CI no marque como exitoso un DTO serializable que no conserva su payload.
+- El resumen registra los fallos totales y los fallos estrictos entre tipos serializables.
+
+Esto permite migrar por lotes sin convertir los fallos esperados de los 25 DTO actuales en un falso rojo, pero impide aceptar silenciosamente un tipo ya marcado que no serialice. Falta ejecutar el runner en Unity 2022.3.62f3 después de aplicar los atributos; la prueba Python no reemplaza ese paso.
