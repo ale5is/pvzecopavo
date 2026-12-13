@@ -83,7 +83,7 @@ def replace_in_method(
     start, end = method_span(source, signature)
     body = source[start:end]
     updated, count = pattern.subn(replacement, body)
-    return source[:start] + updated + source[end:]
+    return source[:start] + updated + source[end:], count
 
 
 def validate_contract(server_source: str, client_source: str) -> None:
