@@ -39,6 +39,8 @@ class FrozenReplaceResultTests(unittest.TestCase):
         method = TOOL.method_body(seed, "public PlantReplaceResult TryReplacePlant(")
         self.assertLess(method.index("SpectatorList.Instance == null"), method.index("plant.Dead();"))
         self.assertLess(method.index("GetNewPlant(type)"), method.index("plant.Dead();"))
+        plant_confirm = TOOL.method_body(seed, "public bool PlantConfirm(")
+        self.assertIn("SpectatorList.Instance != null", plant_confirm)
 
     def test_rejects_unexpected_frozen_callsite(self):
         altered = self.plant_base.replace(
