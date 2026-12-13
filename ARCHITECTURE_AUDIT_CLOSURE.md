@@ -1308,3 +1308,59 @@ Después serializa con `JsonUtility.ToJson`, deserializa con `JsonUtility.FromJs
 Por ahora sigue siendo diagnóstico (no aborta el recorrido), porque los 25 atributos todavía no se han aplicado al runtime y se espera que los DTO afectados fallen. Tras aplicar el parche opt-in de `Tools/add_network_dto_serializable.py --apply`, el criterio será 25/25 PASS y 0 fallos; entonces se puede convertir en gate estricto.
 
 **Validación pendiente:** el cambio de C# Editor no se ha compilado ni ejecutado en Unity 2022.3.62f3. No declarar estas 25 pruebas como pasadas. El workflow Python estático no compila este runner; se requiere una ejecución Editor real con licencia desde Click Inteligente.
+
+
+## 53. SteelWheel.Update: resultado Grid sin null-check y destrucción sin salida temprana (13-12-2026)
+
+La revisión de los candidatos de coste en callbacks encontró un riesgo de estado más concreto en `Assets/Scripts/01_Gameplay/World/SteelWheel.cs`:
+- Al salir del mapa o superar `x > 8.6`, llama `DestroyThis()`, pero no retorna.
+- `Obstacle.DestroyThis()` llama a `Object.Destroy(gameObject)`; la destrucción de Unity es diferida hasta el final del frame, por lo que el método actual sigue ejecutándose.
+- Si `ForceValue != 0`, consulta `MapManager.Instance.GetGridByWorldPos(CurrMap, position, CurrLine)`.
+- Esa sobrecarga devuelve null si el mapa/lista ya no existe o no hay Grid en la línea; el código dereferencia `CurrGrid.Position` antes de comprobar `CurrGrid != null`. La comprobación que aparece después llega tarde.
+- `CreateInit` también puede dejar `CurrMap` o `CurrGrid` sin resolver si la escena/mapa está incompleto; el fallo se manifiesta cuando recibe `PushForce`.
+
+**Reemplazo de control de flujo propuesto para el inicio de Update:**
+
+```csharp
+private void Update()
+{
+    if (MapManager.Instance == null)
+    {
+        DestroyThis();
+        return;
+    }
+
+    MapBase currentMap =
+        MapManager.Instance.GetCurrMap(
+            base.transform.position);
+
+    if (base.transform.position.x > 8.6f ||
+        currentMap == null ||
+        CurrMap == null ||
+        currentMap != CurrMap)
+    {
+        DestroyThis();
+        return;
+    }
+
+    if (ForceValue == 0f)
+        return;
+
+    CurrGrid =
+        MapManager.Instance.GetGridByWorldPos(
+            CurrMap,
+            base.transform.position,
+            CurrLine);
+
+    if (CurrGrid == null)
+    {
+        DestroyThis();
+        return;
+    }
+
+    // Conservar desde aquí la lógica actual de daño, rueda y ForceValue.
+```
+
+Este guard evita seguir el Update después de pedir destrucción, evita operar sobre una Grid inexistente y evita que una rueda sobreviva al cambio de mapa. No cambia la aceleración, fuerza, línea, daño ni orden de animación cuando el estado es válido.
+
+**Pruebas:** empuje normal en mapa válido; rueda en borde de mapa; cambio/destrucción de mapa mientras la rueda está activa; línea sin Grid; GridList nula; MapManager destruido; rueda que ya cruzó el límite con ForceValue distinto de cero. No se modificó runtime; queda pendiente verificar si los mapas válidos garantizan siempre Grid para CurrLine.
