@@ -236,3 +236,179 @@ Las referencias de campo conservan el component fileID en YAML; Unity las marca 
 - `level0.unity/New/Zombie_boss.fla._Stage_`: GameObject inactivo al inicio; `SwfClip._sequence = spawn`, `_currentFrame = 0`; su controlador tiene `_autoPlay = 1`, `_rateScale = 1.5`, `_loopMode = 1`. El clip se requiere cuando se activa la presentación/spawn del jefe.
 
 Al recuperar cada SwfClipAsset, validar que incluya las secuencias exactas (`Default` y `spawn` respectivamente), labels, frame count/rate y materiales. No inferir secuencias desde los atlas.
+
+## Implementación concreta preparada: eliminar reflexión del dispatcher LV (13-12-2026)
+
+La lectura directa de `Assets/Scripts/01_Gameplay/World/LV.cs` en la rama base confirma que `System.Reflection` solo se usa en `LoadLocalLevel` (línea 256) para resolver `LV{ID}`. Se enumeraron **125/125** métodos privados, únicos y sin sobrecargas, con IDs completos en cuatro rangos: 10001–10055, 11001–11035, 12001–12010 y 20001–20025. La siguiente sustitución es mecánica y conserva la firma/visibilidad de todos los métodos de nivel.
+
+### Bloque que reemplaza el dispatcher por reflexión
+
+Dentro de `LoadLocalLevel(int LVId)`, conservar sin cambios los tres casos especiales que ya aparecen antes del bloque (ID 1 → `LVPvP()`; IDs 10001 y 10002 → debug/normal). Sustituir desde el comentario `// Resto de los niveles` hasta el cierre del `else` final por este bloque:
+
+```csharp
+		// Catálogo explícito: evita reflexión y conserva el fallback legado.
+		try
+		{
+			switch (LVId)
+			{
+				case 10001: LV10001(); break;
+				case 10002: LV10002(); break;
+				case 10003: LV10003(); break;
+				case 10004: LV10004(); break;
+				case 10005: LV10005(); break;
+				case 10006: LV10006(); break;
+				case 10007: LV10007(); break;
+				case 10008: LV10008(); break;
+				case 10009: LV10009(); break;
+				case 10010: LV10010(); break;
+				case 10011: LV10011(); break;
+				case 10012: LV10012(); break;
+				case 10013: LV10013(); break;
+				case 10014: LV10014(); break;
+				case 10015: LV10015(); break;
+				case 10016: LV10016(); break;
+				case 10017: LV10017(); break;
+				case 10018: LV10018(); break;
+				case 10019: LV10019(); break;
+				case 10020: LV10020(); break;
+				case 10021: LV10021(); break;
+				case 10022: LV10022(); break;
+				case 10023: LV10023(); break;
+				case 10024: LV10024(); break;
+				case 10025: LV10025(); break;
+				case 10026: LV10026(); break;
+				case 10027: LV10027(); break;
+				case 10028: LV10028(); break;
+				case 10029: LV10029(); break;
+				case 10030: LV10030(); break;
+				case 10031: LV10031(); break;
+				case 10032: LV10032(); break;
+				case 10033: LV10033(); break;
+				case 10034: LV10034(); break;
+				case 10035: LV10035(); break;
+				case 10036: LV10036(); break;
+				case 10037: LV10037(); break;
+				case 10038: LV10038(); break;
+				case 10039: LV10039(); break;
+				case 10040: LV10040(); break;
+				case 10041: LV10041(); break;
+				case 10042: LV10042(); break;
+				case 10043: LV10043(); break;
+				case 10044: LV10044(); break;
+				case 10045: LV10045(); break;
+				case 10046: LV10046(); break;
+				case 10047: LV10047(); break;
+				case 10048: LV10048(); break;
+				case 10049: LV10049(); break;
+				case 10050: LV10050(); break;
+				case 10051: LV10051(); break;
+				case 10052: LV10052(); break;
+				case 10053: LV10053(); break;
+				case 10054: LV10054(); break;
+				case 10055: LV10055(); break;
+				case 11001: LV11001(); break;
+				case 11002: LV11002(); break;
+				case 11003: LV11003(); break;
+				case 11004: LV11004(); break;
+				case 11005: LV11005(); break;
+				case 11006: LV11006(); break;
+				case 11007: LV11007(); break;
+				case 11008: LV11008(); break;
+				case 11009: LV11009(); break;
+				case 11010: LV11010(); break;
+				case 11011: LV11011(); break;
+				case 11012: LV11012(); break;
+				case 11013: LV11013(); break;
+				case 11014: LV11014(); break;
+				case 11015: LV11015(); break;
+				case 11016: LV11016(); break;
+				case 11017: LV11017(); break;
+				case 11018: LV11018(); break;
+				case 11019: LV11019(); break;
+				case 11020: LV11020(); break;
+				case 11021: LV11021(); break;
+				case 11022: LV11022(); break;
+				case 11023: LV11023(); break;
+				case 11024: LV11024(); break;
+				case 11025: LV11025(); break;
+				case 11026: LV11026(); break;
+				case 11027: LV11027(); break;
+				case 11028: LV11028(); break;
+				case 11029: LV11029(); break;
+				case 11030: LV11030(); break;
+				case 11031: LV11031(); break;
+				case 11032: LV11032(); break;
+				case 11033: LV11033(); break;
+				case 11034: LV11034(); break;
+				case 11035: LV11035(); break;
+				case 12001: LV12001(); break;
+				case 12002: LV12002(); break;
+				case 12003: LV12003(); break;
+				case 12004: LV12004(); break;
+				case 12005: LV12005(); break;
+				case 12006: LV12006(); break;
+				case 12007: LV12007(); break;
+				case 12008: LV12008(); break;
+				case 12009: LV12009(); break;
+				case 12010: LV12010(); break;
+				case 20001: LV20001(); break;
+				case 20002: LV20002(); break;
+				case 20003: LV20003(); break;
+				case 20004: LV20004(); break;
+				case 20005: LV20005(); break;
+				case 20006: LV20006(); break;
+				case 20007: LV20007(); break;
+				case 20008: LV20008(); break;
+				case 20009: LV20009(); break;
+				case 20010: LV20010(); break;
+				case 20011: LV20011(); break;
+				case 20012: LV20012(); break;
+				case 20013: LV20013(); break;
+				case 20014: LV20014(); break;
+				case 20015: LV20015(); break;
+				case 20016: LV20016(); break;
+				case 20017: LV20017(); break;
+				case 20018: LV20018(); break;
+				case 20019: LV20019(); break;
+				case 20020: LV20020(); break;
+				case 20021: LV20021(); break;
+				case 20022: LV20022(); break;
+				case 20023: LV20023(); break;
+				case 20024: LV20024(); break;
+				case 20025: LV20025(); break;
+				default:
+					LV10001();
+					break;
+			}
+		}
+		catch (System.Exception exception)
+		{
+			Debug.LogError(
+				"[LV] Failed to initialize level " + LVId +
+				" through the level catalog: " + exception
+			);
+			ResetData();
+			LV10001();
+		}
+```
+
+Después de la sustitución, quitar únicamente `using System.Reflection;` de la cabecera: el barrido de todo el archivo encontró una sola referencia a `MethodInfo`, `BindingFlags` o `GetMethod`, precisamente el dispatcher reemplazado. No quitar `using System.Collections.Generic;`, que se usa en otras partes del archivo.
+
+### Contratos que se preservan
+
+- No alterar `LoadLV`: primero establece `CurrLvId`, `OnlyInfo`, `IsEasy` y `CurrLvInfo`, luego ejecuta `ResetData()`, carga la definición y solo después llama `RunLv()` cuando `!onlyInfo & isRun`.
+- Mantener `CurrLvInfo = GameManager.Instance.GetLvSave(CurrLvId)` para IDs mayores a 10000; el catálogo solo elige la definición, no sustituye la carga de niveles personalizados.
+- Mantener el comportamiento especial de ID 1 y la selección debug/normal de 10001 y 10002. Sus entradas del switch son defensivas; el flujo normal retorna antes de alcanzarlas.
+- Mantener el fallback a `LV10001()` para IDs desconocidos y para excepciones; ante excepción, ejecutar `ResetData()` antes del fallback, igual que el código actual.
+- No cambiar ninguno de los 125 métodos `LVxxxxx()`, su contenido, orden de inicialización, datos de oleadas, mapas ni referencias serializadas.
+
+### Validación requerida antes de aceptar el reemplazo
+
+1. Comparar el conjunto de IDs del switch contra las 125 declaraciones: debe haber 125 IDs únicos, cero ausentes y cero duplicados.
+2. Ejecutar cada ID con `onlyInfo: true` y comparar `LvName`, `CurrLVType`, mapa, listas de zombis, `BoolTypes`, seed bank y demás campos de configuración antes/después.
+3. Verificar expresamente ID 1, 10001 y 10002 en modo normal y debug; verificar un ID de cada rango 11000, 12000 y 20000.
+4. Probar un ID desconocido y una excepción inducida en una definición: debe conservarse el fallback a 10001 y el reset.
+5. Probar los IDs personalizados (>10000) cargados desde `LvSave`; no deben confundirse con los 125 niveles integrados.
+6. Compilar con Unity 2022.3.62f3 y ejecutar Play Mode/Test Runner. El escaneo estático de nombres no reemplaza estas pruebas.
+
+**Estado:** este bloque está preparado como reemplazo exacto de auditoría, no aplicado a `LV.cs`. La rama PR #4 continúa siendo de auditoría; no se cambió gameplay. La sustitución solo debe pasar a código en la fase de migración controlada, junto con las pruebas de paridad anteriores.
