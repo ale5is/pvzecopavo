@@ -104,27 +104,27 @@ def validate_contract(server_source: str, client_source: str) -> None:
 
 def transform(server_source: str) -> str:
     identity_pattern = re.compile(
-        r"(?m)^(?P<indent>[ \\t]*)if \\(!clientPlayers\\.TryGetValue\\(\\s*"
-        r"clientId,\\s*out var player\\)\\s*\\)\\s*\\{\\s*return;\\s*\\}"
+        r"(?m)^(?P<indent>[ \t]*)if \(!clientPlayers\.TryGetValue\(\s*"
+        r"clientId,\s*out var player\)\s*\)\s*\{\s*return;\s*\}"
     )
 
     def replace_identity(match: re.Match[str]) -> str:
         indent = match.group("indent")
-        unit = "\\t" if "\\t" in indent else "    "
+        unit = "\t" if "\t" in indent else "    "
         inner = indent + unit
         return (
-            f"{indent}PlayerInfo player;\\n\\n"
-            f"{indent}if (clientId == NetworkManager.ServerClientId)\\n"
-            f"{indent}{{\\n"
-            f"{inner}player = hostPlayer;\\n"
-            f"{inner}if (player == null)\\n"
-            f"{inner}    return;\\n"
-            f"{indent}}}\\n"
-            f"{indent}else if (!clientPlayers.TryGetValue(\\n"
-            f"{inner}clientId,\\n"
-            f"{inner}out player))\\n"
-            f"{indent}{{\\n"
-            f"{inner}return;\\n"
+            f"{indent}PlayerInfo player;\n\n"
+            f"{indent}if (clientId == NetworkManager.ServerClientId)\n"
+            f"{indent}{{\n"
+            f"{inner}player = hostPlayer;\n"
+            f"{inner}if (player == null)\n"
+            f"{inner}    return;\n"
+            f"{indent}}}\n"
+            f"{indent}else if (!clientPlayers.TryGetValue(\n"
+            f"{inner}clientId,\n"
+            f"{inner}out player))\n"
+            f"{indent}{{\n"
+            f"{inner}return;\n"
             f"{indent}}}"
         )
 
@@ -135,28 +135,28 @@ def transform(server_source: str) -> str:
         )
 
     send_pattern = re.compile(
-        r"(?m)^(?P<indent>[ \\t]*)if \\(!IsServer\\)\\n"
-        r"(?P=indent)[ \\t]+return;\\n\\s*"
-        r"(?P=indent)var manager =\\n"
-        r"(?P=indent)[ \\t]+NetworkManager\\.Singleton;"
+        r"(?m)^(?P<indent>[ \t]*)if \(!IsServer\)\n"
+        r"(?P=indent)[ \t]+return;\n\s*"
+        r"(?P=indent)var manager =\n"
+        r"(?P=indent)[ \t]+NetworkManager\.Singleton;"
     )
 
     def replace_send(match: re.Match[str]) -> str:
         indent = match.group("indent")
-        unit = "\\t" if "\\t" in indent else "    "
+        unit = "\t" if "\t" in indent else "    "
         inner = indent + unit
         return (
-            f"{indent}if (!IsServer)\\n"
-            f"{inner}return;\\n\\n"
-            f"{indent}if (clientId == NetworkManager.ServerClientId)\\n"
-            f"{indent}{{\\n"
-            f"{inner}OnlineNetworkClient.Instance?.ReceiveMessage(\\n"
-            f"{inner}{unit}type1,\\n"
-            f"{inner}{unit}type2,\\n"
-            f"{inner}{unit}content ?? \\"\\");\\n"
-            f"{inner}return;\\n"
-            f"{indent}}}\\n\\n"
-            f"{indent}var manager =\\n"
+            f"{indent}if (!IsServer)\n"
+            f"{inner}return;\n\n"
+            f"{indent}if (clientId == NetworkManager.ServerClientId)\n"
+            f"{indent}{{\n"
+            f"{inner}OnlineNetworkClient.Instance?.ReceiveMessage(\n"
+            f"{inner}{unit}type1,\n"
+            f"{inner}{unit}type2,\n"
+            f"{inner}{unit}content ?? \"\");\n"
+            f"{inner}return;\n"
+            f"{indent}}}\n\n"
+            f"{indent}var manager =\n"
             f"{inner}NetworkManager.Singleton;"
         )
 
