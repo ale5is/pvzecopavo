@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""Prepare a result-aware FrozenEvolution replacement and suppress stale old-ID sync.
+
+The generator is audit-only: it emits a diff and never writes into Assets.
+"""
+from __future__ import annotations
+
+import argparse
+import difflib
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PLANT_BASE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs"
+SEED_BANK = ROOT / "Assets/Scripts/05_UI/SeedBank.cs"
+
+SEED_REPLACEMENT = """    public void ReplacePlant(
+        PlantBase plant,
+        PlantType type)
+    {
+        TryReplacePlant(plant, type);
+    }
+
+    public PlantReplaceResult TryReplacePlant(
+        PlantBase plant,
+        PlantType type)
+    {
+        if (plant == null ||
+            !plant.gameObject.activeInHierarchy ||
+            plant.currGrid == null ||
+            PlantManager.Instance == null ||
+            PlayerManager.Instance == null ||
+            LV.Instance == null ||
+            GameManager.Instance == null ||
+            MapManager.Instance == null)
+        {
+            return PlantReplaceResult.NotStarted;
+        }
+
+        bool sendOnlineSpawn =
+            GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null;
+
+        if (sendOnlineSpawn &&
+            LV.Instance.CurrLVType == LVType.PvP &&
+            (PvPSelector.Instance == null ||
+             SpectatorList.Instance == null))
+        {
+            return PlantReplaceResult.NotStarted;
+        }
+
+        PlantBase newPlant =
+            PlantManager.Instance.GetNewPlant(type);
+
+        if (newPlant == null)
+            return PlantReplaceResult.NotStarted;
+
+        newPlant.PlacePlayer = plant.PlacePlayer;
+        Grid currGrid = plant.currGrid;
+
+        // From this point the old plant is consumed, even if placement later fails.
+        plant.Dead();
+
+        if (!PlantConfirm(
+                newPlant,
+                currGrid,
+                -2,
+                3,
+                newPlant.PlacePlayer))
+        {
+            if (newPlant != null)
+                Object.Destroy(newPlant.gameObject);
+
+            Debug.LogError(
+                "[SeedBank] Frozen evolution removed the old plant but failed to place its replacement.",
+                this);
+            return PlantReplaceResult.OldPlantRemoved;
+        }
+
+        return PlantReplaceResult.Replaced;
+    }"""
+
+PLANT_FROZEN_REPLACEMENT = """\t\t\t\tif (SeedBank.Instance != null)
+\t\t\t\t{
+\t\t\t\t\tSeedBank.PlantReplaceResult result =
+\t\t\t\t\t\tSeedBank.Instance.TryReplacePlant(
+\t\t\t\t\t\t\tthis,
+\t\t\t\t\t\t\tFrozenEvolution);
+
+\t\t\t\t\tif (result != SeedBank.PlantReplaceResult.NotStarted)
+\t\t\t\t\t\treturn;
+\t\t\t\t}
+\t\t\t\telse
+\t\t\t\t{
+\t\t\t\t\tDebug.LogWarning(\"[PlantBase] Cannot replace frozen plant because SeedBank is unavailable.\", this);
+\t\t\t\t}"""
+
+def matching_brace(source: str, opening: int) -> int:
+    depth = 0
+    quote = None
+    escaped = False
+    line_comment = False
+    block_comment = False
+    i = opening
+    while i < len(source):
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < len(source) else ""
+        if line_comment:
+            if ch == "\n":
+                line_comment = False
+        elif block_comment:
+            if ch == "*" and nxt == "/":
+                block_comment = False
+                i += 1
+        elif quote:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == quote:
+                quote = None
+        elif ch == "/" and nxt == "/":
+            line_comment = True
+            i += 1
+        elif ch == "/" and nxt == "*":
+            block_comment = True
+            i += 1
+        elif ch in ("'", '"'):
+            quote = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    raise ValueError("Unbalanced C# braces")
+
+
+def method_span(source: str, signature: str) -> tuple[int, int]:
+    if source.count(signature) != 1:
+        raise ValueError(f"Expected exactly one method signature {signature!r}")
+    start = source.index(signature)
+    opening = source.find("{", start)
+    if opening < 0:
+        raise ValueError(f"Method {signature!r} has no body")
+    return start, matching_brace(source, opening) + 1
+
+
+def method_body(source: str, signature: str) -> str:
+    start, end = method_span(source, signature)
+    return source[start:end]
+
+
+def transform_seed_bank(source: str) -> str:
+    if "public enum PlantReplaceResult" in source or "TryReplacePlant(" in source:
+        raise ValueError("PlantReplaceResult/TryReplacePlant already exists; re-audit before applying")
+
+    start, end = method_span(source, "public void ReplacePlant(")
+    replacement = SEED_REPLACEMENT
+    source = (
+        source[:start]
+        + replacement
+        + source[end:]
+    )
+
+    enum_anchor = "    public void ReplacePlant("
+    enum_text = """    public enum PlantReplaceResult
+    {
+        NotStarted,
+        Replaced,
+        OldPlantRemoved
+    }
+
+"""
+    if source.count(enum_anchor) != 1:
+        raise ValueError("Expected one compatibility ReplacePlant wrapper after replacement")
+    return source.replace(enum_anchor, enum_text + enum_anchor, 1)
+
+
+def transform_plant_base(source: str) -> str:
+    if "TryReplacePlant(this, FrozenEvolution)" in source:
+        raise ValueError("Frozen already uses TryReplacePlant; re-audit before regenerating")
+    signature = "public void Frozen(Vector2 dirction, bool isAudio = true, int frozenLvl = 1)"
+    start, end = method_span(source, signature)
+    body = source[start:end]
+    old = re.compile(
+        r"if \(SeedBank\.Instance != null\)\s*"
+        r"SeedBank\.Instance\.ReplacePlant\(this, FrozenEvolution\);\s*"
+        r"else\s*"
+        r"Debug\.LogWarning\(\"\\[PlantBase\\] Cannot replace frozen plant because SeedBank is unavailable\\.\", this\);"
+    )
+    updated, count = old.subn(PLANT_FROZEN_REPLACEMENT, body)
+    if count != 1:
+        raise ValueError(f"Expected one FrozenEvolution ReplacePlant callsite, found {count}")
+    return source[:start] + updated + source[end:]
+
+
+def validate_contract(plant_base: str, seed_bank: str) -> None:
+    replace = method_body(seed_bank, "public void ReplacePlant(")
+    if "TryReplacePlant(plant, type);" not in replace:
+        raise ValueError("ReplacePlant compatibility wrapper is missing")
+
+    try_replace = method_body(seed_bank, "public PlantReplaceResult TryReplacePlant(")
+    required = (
+        "plant.gameObject.activeInHierarchy",
+        "plant.currGrid == null",
+        "PvPSelector.Instance == null",
+        "SpectatorList.Instance == null",
+        "plant.Dead();",
+        "PlantConfirm(",
+        "PlantReplaceResult.OldPlantRemoved",
+        "PlantReplaceResult.Replaced",
+    )
+    for token in required:
+        if token not in try_replace:
+            raise ValueError(f"TryReplacePlant missing required contract: {token}")
+    if try_replace.index("GetNewPlant(type)") > try_replace.index("plant.Dead();"):
+        raise ValueError("The replacement prefab must be obtained before consuming the old plant")
+    if try_replace.index("SpectatorList.Instance == null") > try_replace.index("plant.Dead();"):
+        raise ValueError("PvP preflight must run before the old plant is killed")
+    if not re.search(
+        r"PlantConfirm\s*\(\s*newPlant\s*,\s*currGrid\s*,\s*-2\s*,\s*3\s*,",
+        try_replace,
+        re.S,
+    ):
+        raise ValueError("Frozen replacement must remain cost-free SPcode=3")
+
+    frozen = method_body(
+        plant_base,
+        "public void Frozen(Vector2 dirction, bool isAudio = true, int frozenLvl = 1)",
+    )
+    result_guard = "result != SeedBank.PlantReplaceResult.NotStarted"
+    if result_guard not in frozen or "return;" not in frozen:
+        raise ValueError("Frozen must return after Replaced/OldPlantRemoved")
+    stale_sync = frozen.find("synItem2.SynCode[1] = 3")
+    guard = frozen.find(result_guard)
+    if stale_sync < 0 or guard < 0 or guard > stale_sync:
+        raise ValueError("Old OnlineId FrozenLevel sync is not guarded by the replacement result")
+
+    init_for_place = method_body(plant_base, "public void InitForPlace(")
+    init_for_all = method_body(plant_base, "protected void InitForAll(")
+    if "InitForAll();" not in init_for_place or "FrozenLevel = 0;" not in init_for_all:
+        raise ValueError("The replacement plant's current FrozenLevel reset behavior changed")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true", help="print the proposed two-file unified diff")
+    args = parser.parse_args()
+    try:
+        plant_base = PLANT_BASE.read_text(encoding="utf-8")
+        seed_bank = SEED_BANK.read_text(encoding="utf-8")
+        new_seed_bank = transform_seed_bank(seed_bank)
+        new_plant_base = transform_plant_base(plant_base)
+        validate_contract(new_plant_base, new_seed_bank)
+    except (OSError, ValueError) as exc:
+        print(f"FrozenEvolution replacement-result validation failed: {exc}", file=sys.stderr)
+        return 1
+
+    patch = "".join(
+        difflib.unified_diff(
+            seed_bank.splitlines(keepends=True),
+            new_seed_bank.splitlines(keepends=True),
+            fromfile="a/Assets/Scripts/05_UI/SeedBank.cs",
+            tofile="b/Assets/Scripts/05_UI/SeedBank.cs",
+        )
+    )
+    patch += "".join(
+        difflib.unified_diff(
+            plant_base.splitlines(keepends=True),
+            new_plant_base.splitlines(keepends=True),
+            fromfile="a/Assets/Scripts/01_Gameplay/Plants/PlantBase.cs",
+            tofile="b/Assets/Scripts/01_Gameplay/Plants/PlantBase.cs",
+        )
+    )
+    if args.write:
+        sys.stdout.write(patch)
+    else:
+        print("FrozenEvolution replacement result contract verified; exact two-file patch available with --write.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
