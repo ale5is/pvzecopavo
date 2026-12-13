@@ -207,3 +207,12 @@ El informe 26 identifica 25 clases de `Assets/Scripts/03_Multiplayer/Messages/` 
 ### Gate de catálogo: cobertura completa de enums y prefabs
 
 `PlantType`: 65 valores, 64 mapeados a prefab; `Nope` es sentinel. `ZombieType`: 91 valores, 86 mapeados tanto a prefab como a componente. `MapType`: 9 valores, 8 mapeados; `Nope` es sentinel y `Basement` comparte `GameConf.BackSwamp`; `Nope`, `DiscoZombie`, `BackupZombie`, `BloverZombie` y `CornpultZombie` no tienen mapping de spawn. Los cuatro últimos conservan nombre/HP pero no se encontraron en niveles/base classes de zombis inspeccionadas; son legacy/no-spawnable provisional. Antes de mover a `PlantCatalog`/`ZombieCatalog`, exportar tabla enum→prefab→component→alias→spawnable para cada valor, conservar el integer subyacente y documentar explícitamente sentinels/legacy. El validador debe fallar ante cualquier enum nuevo sin clasificación.
+
+### Identificadores de los SwfClipAsset perdidos (no confundir con atlas)
+
+| Referencia | fileID | GUID perdido | Evidencia / regla |
+|---|---:|---|---|
+| `level0.unity` → `New/Zombie_boss.fla._Stage_` → `SwfClip._clip` | 11400000 | `e30b2d486f58dfc4f80a90d78687a533` | El asset clip no está en el árbol actual; recuperar `.asset` + `.meta` original |
+| `Zombie_digger.prefab` → `Digger_rising_dirt` → `SwfClip._clip` | 11400000 | `86d6e12196d2cea418c30c84446ebf2b` | El asset clip no está en el árbol actual; recuperar `.asset` + `.meta` original |
+
+`Assets/Sprite/Digger_rising_dirt.fla._Atlas_.asset` existe con GUID `7cb741e3713262847b04fbbd1a828376`, pero es un atlas y no el SwfClipAsset requerido. No asignarlo como reemplazo. Validar nombre de secuencia, cantidad/orden de frames, labels y materiales al recuperar el clip correcto.
