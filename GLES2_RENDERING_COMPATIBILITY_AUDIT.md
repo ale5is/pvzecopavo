@@ -220,3 +220,22 @@ Se inspeccionaron los seis componentes Light2D que el Editor había reportado co
 - Conservar máscara, ojos, alpha externo, normal map, sorting, blend y todos los nombres/valores de material. No reemplazar por un shader unlit.
 
 Esta reducción del presupuesto es una hipótesis de trabajo fundada en los seis Light2D serializados y los scripts de iluminación revisados; no es certificación. Antes de retirar variantes 1–3, un escaneo final debe recorrer prefabs/escenas cargadas y cualquier factory de luces en runtime. Después, compilar GLES20 y validar Star, Zombie_jackson, portales, SplitPea y GloomShroom en el Renderer2D real. La documentación de Unity confirma que las luces 2D y los renderers 2D no afectan a renderers 3D y requieren el 2D Renderer.
+
+
+## 4.7 Separación de blockers activos frente a shaders bloqueantes sin uso demostrado
+
+El CSV de uso de materiales se cruzó con los prefabs/escenas y el código de Fog/TMP. Los nueve resultados BLOCKER del escaneo no equivalen a nueve shaders que se dibujen en el juego:
+
+| Shader marcado BLOCKER | Uso comprobado | Clasificación de migración |
+|---|---|---|
+| Shader Graphs/CausticEffect | CausticEffectMat está asignado a BackYard.prefab y CustomYard.prefab | ACTIVO: preparar fallback GLES2 y conservar el GUID del shader al reemplazar el archivo |
+| LitPlantShader2 | AMaterial_P2Lit2.mat está asignado a GloomShroom.prefab y SplitPea.prefab | ACTIVO: preparar fallback 2D lit; depende de Renderer2DData y del blend style 0 |
+| LitPlantShader | 0 materiales, 0 refs de prefab/escena y ninguna referencia de código por nombre encontrada | Sin uso demostrado; no migrar hasta encontrar consumidor runtime |
+| Shader Graphs/RollingFog | FogMaterial.mat lo referencia, pero ningún prefab/escena lo usa; Fog.cs crea SpriteRenderers y cambia alpha/sorting, no asigna ese material; subFog.prefab usa otro material | Sin uso demostrado; no migrar hasta encontrar consumidor runtime |
+| TMP_SDF / TMP_SDF SSD / TMP_SDF-Surface-Mobile / TMP_SDF Overlay / TMP_SDF-Surface | 0 materiales directos | Copias desktop/surface sin uso demostrado; los materiales activos usan TMP_SDF-Mobile |
+
+Se verificó el shader GUID activo de TextMeshPro: TMP_SDF-Mobile (GUID fe393ace9b354375a9cb14cdbbc28be4) está asignado a los materiales LiberationSans SDF - Drop Shadow y Outline; el primero se usa en level0.unity. Los shaders desktop que el escáner marcó BLOCKER no son los que usa ese material. No cambiar TMP a un shader desktop ni migrar esos cinco archivos por el mero resultado de target 3.0.
+
+**Prioridad real:** los dos fallos que requieren una variante GLES2 con comportamiento preservado son CausticEffect y LitPlantShader2. Los otros siete se mantienen como candidatos de limpieza/confirmación de referencias, no como trabajo de migración activo. Antes de borrar un candidato, volver a buscar Shader.Find/Resources.Load y referencias indirectas en código o AssetBundles.
+
+Los drafts preparados están en Tools/MigrationDrafts, fuera de Assets y no se importan en Unity. Para aplicarlos, reemplazar el contenido del shader original y conservar su archivo .meta/GUID; no copiar el draft como un segundo shader con GUID nuevo sin actualizar todos los materiales.
