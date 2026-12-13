@@ -31,13 +31,12 @@ class Renderer2DMigrationDraftTests(unittest.TestCase):
     def test_camera_uses_secondary_renderer_only_in_gameplay_scene(self):
         self.assertIn('private const string GameplayScenePath = "Assets/Scenes/level0.unity";', self.text)
         self.assertIn('FindProperty("m_RendererIndex")', self.text)
-        self.assertIn("cameraRendererIndex.intValue = 1", self.text)
+        self.assertIn("cameraData.SetRenderer(1)", self.text)
         self.assertIn("activeScene.path != GameplayScenePath", self.text)
 
     def test_renderer_asset_requires_blend_style_zero(self):
         self.assertIn('private const string Renderer2DAssetPath =', self.text)
-        self.assertIn('FindProperty("m_LightBlendStyles")', self.text)
-        self.assertIn("blendStyles.arraySize < 1", self.text)
+        self.assertIn("renderer2D.lightBlendStyles.Length < 1", self.text)
 
     def test_gles2_is_appended_without_reordering_existing_apis(self):
         self.assertIn("PlayerSettings.GetGraphicsAPIs(BuildTarget.Android)", self.text)
