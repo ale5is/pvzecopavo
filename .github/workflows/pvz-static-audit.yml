@@ -12,6 +12,8 @@ on:
       - "Tools/test_add_network_dto_serializable.py"
       - "Tools/centralize_stats_recording.py"
       - "Tools/test_centralize_stats_recording.py"
+      - "Tools/prepare_frozen_evolution_spawn_fix.py"
+      - "Tools/test_prepare_frozen_evolution_spawn_fix.py"
       - "Tools/generate_litplantshader2_gles2_draft.py"
       - "Tools/test_generate_litplantshader2_gles2_draft.py"
       - "Tools/MigrationDrafts/LitPlantShader2_GLES2.shader"
@@ -112,6 +114,15 @@ jobs:
 
       - name: Test StatsManager callsite patch
         run: python -m unittest Tools/test_centralize_stats_recording.py
+
+      - name: Compile FrozenEvolution receiver patch generator
+        run: python -m py_compile Tools/prepare_frozen_evolution_spawn_fix.py
+
+      - name: Test FrozenEvolution producer/receiver contract
+        run: python -m unittest Tools/test_prepare_frozen_evolution_spawn_fix.py
+
+      - name: Validate FrozenEvolution receiver-only patch
+        run: python Tools/prepare_frozen_evolution_spawn_fix.py
 
       - name: Verify StatsManager patch in dry-run mode
         run: python Tools/centralize_stats_recording.py
