@@ -406,6 +406,7 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,OnlineNetwork
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ReconnectCredential,,61
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,MessageRateWindow,,69
 Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,UnityServicesInitializer,MonoBehaviour,6
+Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,LoadLVBagValidator,,9
 Assets/Scripts/03_Multiplayer/local/Control/GuestControlProfile.cs,GuestControlProfile,,13
 Assets/Scripts/03_Multiplayer/local/Control/GuestControlsOptions.cs,GuestControlsOptions,MonoBehaviour,4
 Assets/Scripts/03_Multiplayer/local/Control/GuestInput.cs,GuestInputState,,21

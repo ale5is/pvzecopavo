@@ -312,7 +312,7 @@ public class LV : MonoBehaviour
 	{
 			string validationError = null;
 			bool isValid = GameManager.Instance != null &&
-				LVManager.TryValidateLoadLVBag(loadBag, out validationError);
+				LoadLVBagValidator.TryValidate(loadBag, out validationError);
 			if (!isValid)
 		{
 				Debug.LogError(

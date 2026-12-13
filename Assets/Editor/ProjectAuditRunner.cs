@@ -116,7 +116,10 @@ public static class ProjectAuditRunner
 
     private static string GetOutputDirectory()
     {
-        return Path.GetFullPath(Path.Combine(Application.dataPath, "..", "AuditReports"));
+        // Keep the Editor's Unity-object-level report separate from the static
+        // Python audit CSVs; both audits write overlapping legacy filenames.
+        return Path.GetFullPath(Path.Combine(
+            Application.dataPath, "..", "AuditReports", "UnityEditor"));
     }
 
     private static void RunAudit()
@@ -230,7 +233,7 @@ public static class ProjectAuditRunner
                 ", FTRuntime mesh cleanup failures=" + swfMeshCleanupFailures +
                 ", Renderer2D configuration failures=" + renderer2DConfigurationFailures +
                 ", TextMesh Pro resource failures=" + tmpResourceFailures +
-                ". See AuditReports/00-summary.md.");
+                ". See AuditReports/UnityEditor/00-summary.md.");
         }
 
         if (!swfGuardReady || prefabCount != prefabs.Length || sceneCount != scenes.Length)
@@ -373,7 +376,7 @@ public static class ProjectAuditRunner
     private static void RecordLoadLVBagValidationCase(string name, SocketSave.LoadLVBag bag, bool expectedValid)
     {
         string error;
-        bool actualValid = LVManager.TryValidateLoadLVBag(bag, out error);
+        bool actualValid = LoadLVBagValidator.TryValidate(bag, out error);
         bool passed = actualValid == expectedValid;
         if (!passed)
             loadLVBagValidationFailures++;

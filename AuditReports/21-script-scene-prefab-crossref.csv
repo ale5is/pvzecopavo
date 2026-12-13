@@ -358,6 +358,7 @@ Assets/Scripts/03_Multiplayer/PvPSelector.cs,1,1,Assets/Scenes/level0.unity (1),
 Assets/Scripts/03_Multiplayer/PvpYard.cs,0,0,,1,1,Assets/GameObject/PvPYard.prefab (1)
 Assets/Scripts/03_Multiplayer/ReConnect.cs,2,1,Assets/Scenes/level0.unity (2),0,0,
 Assets/Scripts/03_Multiplayer/SpectatorList.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,0,0,,0,0,
 Assets/Scripts/03_Multiplayer/lan/HostButton.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
 Assets/Scripts/03_Multiplayer/lan/JoinButton.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
 Assets/Scripts/03_Multiplayer/lan/LeaveGameButton.cs,1,1,Assets/Scenes/level0.unity (1),0,0,

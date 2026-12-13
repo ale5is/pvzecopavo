@@ -234,134 +234,10 @@ public class LVManager : MonoBehaviour
     /// Keep this check before StartGame changes menus, coroutines or battle UI,
     /// and reuse it at the application boundary before LV resets its data.
     /// </summary>
-    public static bool TryValidateLoadLVBag(
-        LoadLVBag loadBag,
-        out string error)
+    // Compatibility facade; validation ownership lives in the pure protocol validator.
+    public static bool TryValidateLoadLVBag(LoadLVBag loadBag, out string error)
     {
-        error = null;
-
-        if (loadBag == null)
-            return FailLoadLVBagValidation("LoadLVBag es null.", out error);
-
-        if (loadBag.LoadType != 0)
-            return FailLoadLVBagValidation("LoadLVBag.LoadType no corresponde a un inicio de nivel.", out error);
-
-        // LvId is content-defined and custom levels may use sentinel IDs;
-        // do not impose a numeric range that the level catalog does not own.
-        if (loadBag.LvName == null || loadBag.LvName.Length > 128)
-            return FailLoadLVBagValidation("LoadLVBag.LvName es null o excede 128 caracteres.", out error);
-
-        if (loadBag.ReconnectToken != null)
-        {
-            if (loadBag.ReconnectToken.Length > 64)
-                return FailLoadLVBagValidation("ReconnectToken excede el tamaño permitido.", out error);
-
-            for (int i = 0; i < loadBag.ReconnectToken.Length; i++)
-            {
-                char tokenChar = loadBag.ReconnectToken[i];
-                if (!((tokenChar >= 'A' && tokenChar <= 'Z') ||
-                      (tokenChar >= 'a' && tokenChar <= 'z') ||
-                      (tokenChar >= '0' && tokenChar <= '9') ||
-                      tokenChar == '-' || tokenChar == '_'))
-                    return FailLoadLVBagValidation("ReconnectToken contiene caracteres no válidos.", out error);
-            }
-        }
-
-        if (loadBag.NameList == null || loadBag.CardNumList == null)
-            return FailLoadLVBagValidation("LoadLVBag no contiene las listas de jugadores y cartas.", out error);
-
-        if (loadBag.NameList.Count == 0 || loadBag.NameList.Count > 3)
-            return FailLoadLVBagValidation("NameList debe contener entre uno y tres jugadores.", out error);
-
-        if (loadBag.NameList.Count != loadBag.CardNumList.Count)
-            return FailLoadLVBagValidation("NameList y CardNumList tienen cantidades diferentes.", out error);
-
-        for (int i = 0; i < loadBag.NameList.Count; i++)
-        {
-            if (string.IsNullOrWhiteSpace(loadBag.NameList[i]) ||
-                loadBag.NameList[i].Length > 64)
-                return FailLoadLVBagValidation("NameList contiene un nombre vacío o demasiado largo.", out error);
-
-            for (int previous = 0; previous < i; previous++)
-            {
-                if (string.Equals(loadBag.NameList[i], loadBag.NameList[previous], StringComparison.OrdinalIgnoreCase))
-                    return FailLoadLVBagValidation("NameList contiene identidades duplicadas.", out error);
-            }
-
-            for (int character = 0; character < loadBag.NameList[i].Length; character++)
-            {
-                if (char.IsControl(loadBag.NameList[i][character]))
-                    return FailLoadLVBagValidation("NameList contiene caracteres de control.", out error);
-            }
-
-            if (loadBag.CardNumList[i] < 0)
-                return FailLoadLVBagValidation("CardNumList contiene una cantidad negativa.", out error);
-        }
-
-        if (loadBag.BoolTypes == null || loadBag.BoolTypes.Count < 4)
-            return FailLoadLVBagValidation("BoolTypes debe contener las cuatro opciones de nivel.", out error);
-
-        if (!Enum.IsDefined(typeof(BgmType), loadBag.dayBgm) ||
-            !Enum.IsDefined(typeof(BgmType), loadBag.nightBgm))
-            return FailLoadLVBagValidation("LoadLVBag contiene un tipo de música desconocido.", out error);
-
-        if (!Enum.IsDefined(typeof(BankType), loadBag.BankType) ||
-            !Enum.IsDefined(typeof(SeedBankType), loadBag.SeedBankType))
-            return FailLoadLVBagValidation("LoadLVBag contiene un tipo de banco desconocido.", out error);
-
-        if (loadBag.LoadMapTypes == null || loadBag.LoadMapTypes.Count == 0)
-            return FailLoadLVBagValidation("LoadMapTypes debe contener al menos un mapa.", out error);
-
-        for (int i = 0; i < loadBag.LoadMapTypes.Count; i++)
-        {
-            MapType mapType = loadBag.LoadMapTypes[i];
-            if (!Enum.IsDefined(typeof(MapType), mapType) || mapType == MapType.Nope)
-                return FailLoadLVBagValidation("LoadMapTypes contiene un mapa desconocido o vacío.", out error);
-        }
-
-        if (loadBag.LvSpStates != null)
-        {
-            for (int i = 0; i < loadBag.LvSpStates.Count; i++)
-            {
-                if (!Enum.IsDefined(typeof(LVSpState), loadBag.LvSpStates[i]))
-                    return FailLoadLVBagValidation("LvSpStates contiene un estado desconocido.", out error);
-            }
-        }
-
-        if (loadBag.ZTypesSplit == null || loadBag.ZombieTypes == null)
-            return FailLoadLVBagValidation("LoadLVBag no contiene la distribución de zombis.", out error);
-
-        // Empty splits are valid for PvP, IZombie and VaseBreaker payloads.
-        if (loadBag.ZTypesSplit.Count != 0 &&
-            loadBag.ZTypesSplit.Count != loadBag.LoadMapTypes.Count)
-            return FailLoadLVBagValidation("La cantidad de grupos de zombis no coincide con la cantidad de mapas.", out error);
-
-        int totalZombieEntries = 0;
-        for (int i = 0; i < loadBag.ZTypesSplit.Count; i++)
-        {
-            int splitLength = loadBag.ZTypesSplit[i];
-            if (splitLength < 0 || splitLength > loadBag.ZombieTypes.Count - totalZombieEntries)
-                return FailLoadLVBagValidation("ZTypesSplit contiene una longitud inválida.", out error);
-
-            totalZombieEntries += splitLength;
-        }
-
-        if (totalZombieEntries != loadBag.ZombieTypes.Count)
-            return FailLoadLVBagValidation("ZTypesSplit no coincide con la cantidad de ZombieTypes.", out error);
-
-        for (int i = 0; i < loadBag.ZombieTypes.Count; i++)
-        {
-            if (!Enum.IsDefined(typeof(ZombieType), loadBag.ZombieTypes[i]))
-                return FailLoadLVBagValidation("ZombieTypes contiene un tipo de zombi desconocido.", out error);
-        }
-
-        return true;
-    }
-
-    private static bool FailLoadLVBagValidation(string message, out string error)
-    {
-        error = message;
-        return false;
+        return LoadLVBagValidator.TryValidate(loadBag, out error);
     }
 
     public void StartGame(
@@ -383,7 +259,7 @@ public class LVManager : MonoBehaviour
         }
 
         if (GameManager.Instance.isClient &&
-            !TryValidateLoadLVBag(loadBag, out string validationError))
+            !LoadLVBagValidator.TryValidate(loadBag, out string validationError))
         {
             Debug.LogError(
                 "LVManager: LoadLVBag rechazado antes de modificar la interfaz o el estado: " +
@@ -636,7 +512,7 @@ public class LVManager : MonoBehaviour
 
         if (isClient)
         {
-            if (!TryValidateLoadLVBag(loadBag, out string validationError))
+            if (!LoadLVBagValidator.TryValidate(loadBag, out string validationError))
             {
                 Debug.LogError(
                     "LVManager: LoadLVBag dejó de ser válido antes de aplicarse: " +

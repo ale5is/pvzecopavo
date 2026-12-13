@@ -801,7 +801,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
             if (load.LoadType == 0)
             {
-                if (!LVManager.TryValidateLoadLVBag(load, out string validationError))
+                if (!LoadLVBagValidator.TryValidate(load, out string validationError))
                 {
                     Debug.LogError(
                         "[OnlineNetworkClient] Rejected invalid level payload before changing reconnect credentials: " +

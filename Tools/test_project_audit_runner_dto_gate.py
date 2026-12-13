@@ -22,6 +22,11 @@ class ProjectAuditRunnerDtoGateTests(unittest.TestCase):
         self.assertIn('if (dtoType == null)', source)
         self.assertIn("dtoRoundTripFailures++", source)
 
+    def test_editor_report_is_separate_from_static_python_reports(self):
+        source = RUNNER.read_text(encoding="utf-8")
+        self.assertIn('"AuditReports", "UnityEditor"', source)
+        self.assertIn("AuditReports/UnityEditor/00-summary.md", source)
+
 
 if __name__ == "__main__":
     unittest.main()

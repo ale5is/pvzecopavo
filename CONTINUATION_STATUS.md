@@ -89,12 +89,12 @@ Los puntos 2 y 5 anteriores quedan actualizados por esta sección; el resto de p
 
 ### LoadLVBag: preflight antes de mutar la escena
 
-- `LVManager.TryValidateLoadLVBag` es una función estática/pura: no consulta singletons ni objetos Unity y no modifica el payload.
+- `LoadLVBagValidator.TryValidate` es un servicio estático/puro en `Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs`: no depende de UnityEngine, singletons ni objetos de escena y no modifica el payload. `LVManager.TryValidateLoadLVBag` queda como fachada de compatibilidad.
 - `OnlineNetworkClient.ProcessGame` valida el paquete de inicio antes de cambiar `reconnectCode`/`reconnectToken` y antes de llamar `StartGame`.
 - `LVManager.StartGame` valida de nuevo antes de `levelStarting`, coroutines, selectores, paneles y BattleUI.
 - `LV.ClientLoadLv` vuelve a validar antes de resetear y aplicar los datos de nivel.
 - Se validan tipo de operación, nombre/tamaño del nivel, token, cantidad y unicidad de jugadores, longitudes/nombres de jugador, cantidades de cartas no negativas, cuatro opciones, enums de música/banco/mapa/estados/zombis y consistencia de splits. Los IDs de nivel se dejan definidos por catálogo: `-1` es un sentinel válido para contenido custom. Los splits vacíos siguen permitidos para modos especiales.
-- `ProjectAuditRunner` ejecutó 15 fixtures (válido normal, válido especial y 13 inválidos/límites): 15 PASS, 0 fallos. Unity 2022.3.62f3 compiló scripts y el batch audit terminó con exit code 0. `Tools/test_load_lv_bag_validation.py` protege orden y campos consumidos.
+- `ProjectAuditRunner` ejecutó 15 fixtures (válido normal, válido especial y 13 inválidos/límites): 15 PASS, 0 fallos. Unity 2022.3.62f3 compiló scripts y el batch audit terminó con exit code 0. La evidencia Unity se conserva en `AuditReports/UnityEditor/00-summary.md`, separada de los CSV estáticos para evitar que una auditoría sobrescriba a la otra. `Tools/test_load_lv_bag_validation.py` protege pureza, orden y campos consumidos.
 
 ### Migración de almacenamiento Windows
 
@@ -108,11 +108,11 @@ Los puntos 2 y 5 anteriores quedan actualizados por esta sección; el resto de p
 
 ### Mapa vigente para reconstruir la escena
 
-- `Assets/SCRIPT_MAP.csv` se regeneró desde los 475 `.cs` actuales y los índices de auditoría. `Tools/generate_script_map.py` reproduce el CSV y `Tools/test_generate_script_map.py` valida cobertura, GUIDs y colisiones.
-- Resultado: 475/475 scripts, 0 `.meta`/GUID ausentes, 0 filas obsoletas del catálogo y 0 scripts actuales sin fila. La colisión de basename `SwampStone.cs` queda preservada como dos rutas y GUIDs distintos; no se fusionan ni se elige un destino por nombre.
+- `Assets/SCRIPT_MAP.csv` se regeneró desde los 476 `.cs` actuales y los índices de auditoría. `Tools/generate_script_map.py` reproduce el CSV y `Tools/test_generate_script_map.py` valida cobertura, GUIDs y colisiones.
+- Resultado: 476/476 scripts, 0 `.meta`/GUID ausentes, 0 filas obsoletas del catálogo y 0 scripts actuales sin fila. La colisión de basename `SwampStone.cs` queda preservada como dos rutas y GUIDs distintos; no se fusionan ni se elige un destino por nombre.
 - Cada fila incluye ruta, GUID, namespace, declaraciones/herencia, área y destino candidato, riesgo, adjuntos de escena/prefab, IDs de GameObject/componente, campos serializados candidatos, firmas/métodos, callers textuales candidatos y aristas de dependencias entrantes/salientes. Las referencias serializadas asociadas solo a ruta de GameObject se marcan explícitamente como candidatas ambiguas, no como binding exacto a un componente.
 - La asignación semántica final de ownership de los 21 pares entre raíces y 12 cruces Canvas sigue abierta; el mapa evita perder información, pero no autoriza movimientos automáticos. Los 19 basenames no representados por el CSV antiguo quedan cubiertos por el mapa del árbol actual.
-- Suite Python completa tras estos cambios: 108/108 PASS.
+- Suite Python completa tras estos cambios: 109/109 PASS.
 
 ### Seguridad de transporte: decisión técnica respaldada por UTP instalado
 

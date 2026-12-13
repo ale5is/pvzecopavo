@@ -9,6 +9,7 @@ MANAGER = ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs"
 LEVEL = ROOT / "Assets/Scripts/01_Gameplay/World/LV.cs"
 CLIENT = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs"
 RUNNER = ROOT / "Assets/Editor/ProjectAuditRunner.cs"
+VALIDATOR = ROOT / "Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs"
 
 
 def method_body(source: str, signature: str) -> str:
@@ -32,11 +33,14 @@ class LoadLVBagValidationTests(unittest.TestCase):
         cls.level = LEVEL.read_text(encoding="utf-8")
         cls.client = CLIENT.read_text(encoding="utf-8")
         cls.runner = RUNNER.read_text(encoding="utf-8")
+        cls.validator = VALIDATOR.read_text(encoding="utf-8")
 
     def test_validator_is_pure_and_checks_consumed_payload_fields(self):
-        body = method_body(self.manager, "public static bool TryValidateLoadLVBag(")
+        body = method_body(self.validator, "public static bool TryValidate(")
         self.assertNotIn("GameObject", body)
         self.assertNotIn("Instance", body)
+        self.assertNotIn("using UnityEngine;", self.validator)
+        self.assertNotIn("UnityEngine.", self.validator)
         for field in (
             "LoadType", "LvName", "ReconnectToken", "NameList", "CardNumList",
             "BoolTypes", "dayBgm", "nightBgm", "BankType", "SeedBankType",
@@ -52,20 +56,22 @@ class LoadLVBagValidationTests(unittest.TestCase):
 
     def test_start_game_validates_before_any_runtime_or_ui_mutation(self):
         body = method_body(self.manager, "public void StartGame(")
-        validation = body.index("TryValidateLoadLVBag")
+        validation = body.index("LoadLVBagValidator.TryValidate")
         for mutation in ("levelStarting = true", "StopLevelCoroutines()", "CloseSelector()", "OpenBattleUI()", "StartCoroutine("):
             with self.subTest(mutation=mutation):
                 self.assertGreater(body.index(mutation), validation)
 
     def test_client_payload_is_validated_before_reconnect_credentials_change(self):
         body = method_body(self.client, "private void ProcessGame(")
-        validation = body.index("TryValidateLoadLVBag")
+        validation = body.index("LoadLVBagValidator.TryValidate")
         self.assertLess(validation, body.index("reconnectCode = load.ReCntCode"))
         self.assertLess(validation, body.index("reconnectToken = load.ReconnectToken"))
-        self.assertIn("LVManager.TryValidateLoadLVBag(loadBag", self.level)
+        self.assertIn("LoadLVBagValidator.TryValidate(loadBag", self.level)
+        self.assertIn("return LoadLVBagValidator.TryValidate(loadBag, out error);", self.manager)
 
     def test_editor_audit_executes_valid_and_invalid_payload_cases(self):
         self.assertIn("AuditLoadLVBagValidation();", self.runner)
+        self.assertIn("LoadLVBagValidator.TryValidate(bag", self.runner)
         for case in (
             "valid regular level payload", "valid special-mode payload",
             "null payload", "non-start LoadType", "missing player list",
