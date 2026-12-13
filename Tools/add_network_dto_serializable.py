@@ -50,7 +50,7 @@ def patch_source(source: str, type_name: str):
     previous_lines = prefix.splitlines()
     previous = previous_lines[-1].strip() if previous_lines else ""
     if previous in ("[Serializable]", "[System.Serializable]", "[SerializableAttribute]", "[System.SerializableAttribute]"):
-        raise ValueError(f"{type_name}: already has Serializable")
+        return source
     indent = match.group("indent")
     insertion = indent + "[System.Serializable]\n"
     return source[:match.start()] + insertion + source[match.start():]
@@ -62,6 +62,7 @@ def main():
     args = parser.parse_args()
     changes = []
     errors = []
+    validated = 0
     for name in DTO_TYPES:
         path = DTO_DIR / (name + ".cs")
         if not path.is_file():
@@ -70,17 +71,21 @@ def main():
         source = path.read_text(encoding="utf-8")
         try:
             updated = patch_source(source, name)
-            changes.append((path, source, updated))
-            print(f"{path.relative_to(ROOT)}: add [System.Serializable] to {name}")
+            validated += 1
+            if updated != source:
+                changes.append((path, source, updated))
+                print(f"{path.relative_to(ROOT)}: add [System.Serializable] to {name}")
+            else:
+                print(f"{path.relative_to(ROOT)}: [System.Serializable] already present")
         except ValueError as error:
             errors.append(str(error))
-    if len(changes) != len(DTO_TYPES):
-        errors.append(f"expected {len(DTO_TYPES)} changed DTO files, found {len(changes)}")
+    if validated != len(DTO_TYPES):
+        errors.append(f"expected {len(DTO_TYPES)} validated DTO files, found {validated}")
     if errors:
         for error in errors:
             print("ERROR:", error, file=sys.stderr)
         return 2
-    print(f"Summary: {len(changes)}/{len(DTO_TYPES)} DTO declarations ready")
+    print(f"Summary: {validated}/{len(DTO_TYPES)} DTO declarations validated; {len(changes)} changes required")
     if not args.apply:
         print("DRY RUN: no C# files written.")
         return 0

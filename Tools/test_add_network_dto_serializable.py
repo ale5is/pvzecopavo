@@ -25,10 +25,9 @@ class SerializablePatchTests(unittest.TestCase):
                 self.assertIn("\t\tpublic int value;", updated)
                 self.assertEqual(updated.count("public int value;"), 1)
 
-    def test_existing_attribute_is_rejected(self):
+    def test_existing_attribute_is_idempotent(self):
         source = "[System.Serializable]\npublic class Example\n{ public int value; }\n"
-        with self.assertRaises(ValueError):
-            TOOL.patch_source(source, "Example")
+        self.assertEqual(source, TOOL.patch_source(source, "Example"))
 
     def test_missing_or_duplicate_declaration_is_rejected(self):
         with self.assertRaises(ValueError):
