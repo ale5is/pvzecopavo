@@ -210,15 +210,16 @@ def transform_plant_base(source: str) -> str:
     signature = "public void Frozen(Vector2 dirction, bool isAudio = true, int frozenLvl = 1)"
     start, end = method_span(source, signature)
     body = source[start:end]
-    old = re.compile(
-        r"if \(SeedBank\.Instance != null\)\s*"
-        r"SeedBank\.Instance\.ReplacePlant\(this, FrozenEvolution\);\s*"
-        r"else\s*"
-        r"Debug\.LogWarning\(\"\\[PlantBase\\] Cannot replace frozen plant because SeedBank is unavailable\\.\", this\);"
-    )
-    updated, count = old.subn(PLANT_FROZEN_REPLACEMENT, body)
-    if count != 1:
-        raise ValueError(f"Expected one FrozenEvolution ReplacePlant callsite, found {count}")
+    old = """\t\t\t\tif (SeedBank.Instance != null)
+\t\t\t\t\tSeedBank.Instance.ReplacePlant(this, FrozenEvolution);
+\t\t\t\telse
+\t\t\t\t\tDebug.LogWarning("[PlantBase] Cannot replace frozen plant because SeedBank is unavailable.", this);"""
+    if body.count(old) != 1:
+        raise ValueError(
+            "Expected exactly one FrozenEvolution callsite block; "
+            f"found {body.count(old)}"
+        )
+    updated = body.replace(old, PLANT_FROZEN_REPLACEMENT, 1)
     return source[:start] + updated + source[end:]
 
 
