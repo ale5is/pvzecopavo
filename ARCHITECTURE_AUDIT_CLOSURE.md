@@ -1364,3 +1364,40 @@ private void Update()
 Este guard evita seguir el Update después de pedir destrucción, evita operar sobre una Grid inexistente y evita que una rueda sobreviva al cambio de mapa. No cambia la aceleración, fuerza, línea, daño ni orden de animación cuando el estado es válido.
 
 **Pruebas:** empuje normal en mapa válido; rueda en borde de mapa; cambio/destrucción de mapa mientras la rueda está activa; línea sin Grid; GridList nula; MapManager destruido; rueda que ya cruzó el límite con ForceValue distinto de cero. No se modificó runtime; queda pendiente verificar si los mapas válidos garantizan siempre Grid para CurrLine.
+
+
+## 54. TrackBullet.Update: continúa escribiendo después de devolver el proyectil al pool (13-12-2026)
+
+En `Assets/Scripts/01_Gameplay/CombatEffects/TrackBullet.cs`, cuando `percent >= 1f`, el proyectil aplica daño y llama `Destroy()`, que en realidad ejecuta `PoolManager.PushObj(CattailBullet, gameObject)`. `PushObj` desactiva y parenta el objeto al pool inmediatamente. El Update actual continúa, consulta el mapa y modifica `Bullet.rotation` aun cuando la instancia ya está inactiva/en el pool. Si además la posición queda fuera del mapa, intenta devolverla por segunda vez (el pool actual rechaza duplicados, pero el flujo sigue siendo innecesario). También desreferencia `MapManager.Instance` sin guard en el chequeo espacial.
+
+**Reemplazo exacto del final de Update**, después de la interpolación de movimiento:
+
+```csharp
+if (percent >= 1f)
+{
+    if (targetzombie != null)
+        targetzombie.Hurt(attackValue, Vector2.zero);
+
+    if (targetplant != null)
+        targetplant.Hurt(attackValue, Vector2.zero, null);
+
+    Destroy();
+    return;
+}
+
+if (MapManager.Instance == null ||
+    MapManager.Instance.GetCurrMap(base.transform.position) == null)
+{
+    Destroy();
+    return;
+}
+
+Vector3 toDirection = lastPos - base.transform.position;
+toDirection.z = 0f;
+Bullet.rotation =
+    Quaternion.FromToRotation(Vector3.left, toDirection);
+```
+
+La corrección conserva el mismo daño y trayectoria; solo evita procesar una instancia ya devuelta al pool y evita un acceso nulo durante cierre/cambio de mapa. No cambiar el nombre del método `Destroy` sin revisar los AnimationEvents/UnityEvents; el método es privado y no se ha encontrado como callback serializado.
+
+**Pruebas:** impacto sobre zombi, impacto sobre planta, objetivo destruido durante vuelo, salida del mapa, MapManager ausente durante transición, reutilización inmediata del proyectil y orientación inicial del siguiente uso. No se modificó runtime.
