@@ -1908,3 +1908,14 @@ La ejecución estática más reciente [49118746430](https://github.com/ale5is/pv
 El fallo anterior `49118672312` fue un error del test: seguía buscando el marcador antiguo `GLES2 fallback:` después de cambiarlo por `EXPERIMENTAL DRAFT ONLY`. Se corrigió el delimitador del test y el run nuevo pasó. No fue un error del shader original ni se aplicó ningún draft a Assets.
 
 La auditoría Unity Editor sigue sin ejecutarse: run `49118672323` omitió el job de Unity por falta del secret `UNITY_LICENSE`.
+
+
+## 47. Hallazgo nuevo confirmado: FrozenEvolution envía SPcode=3 y el cliente lo rechaza (13-12-2026)
+
+Se rastreó el productor y receptor de `PlantSpawn`:
+- `PlantBase.Frozen` llama a `SeedBank.ReplacePlant`.
+- `ReplacePlant` llama a `PlantConfirm(..., NeedSun=-2, SPcode=3, ...)`.
+- `PlantConfirm` publica `PlantSpawn.SPcode=3` y usa `SPcode != 3` para desactivar el efecto de colocación.
+- `OnlineNetworkClient.ProcessSpawn` solo acepta 0 y 2; para 3 retorna antes de instanciar.
+
+Es un desajuste de protocolo demostrado en código: el host puede evolucionar la planta y el cliente descarta el spawn. Se añadió R-19 con el reemplazo exacto del filtro (aceptar solo 0, 2 y 3), el coste `NeedSun=-2` para SPcode 3 en el cliente y pruebas host/cliente. No se aplicó el parche runtime ni se ejecutó Play Mode.
