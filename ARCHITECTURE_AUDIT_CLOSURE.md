@@ -1542,3 +1542,12 @@ Se verificó el GUID de `FogMaterial.mat` contra el índice completo de referenc
 Se cambió el borrador de configuración para usar las APIs públicas `Renderer2DData.lightBlendStyles` y `UniversalAdditionalCameraData.SetRenderer(1)`, manteniendo preflight del índice serializado. El workflow [49092816251](https://github.com/ale5is/pvzecopavo/actions/runs/49092816251) terminó `success`: tests de Renderer2D/GLES2, generadores shader, pruebas de DTO, remapeos, StatsManager, escáner de 472 scripts y validación de los 30 informes. Artefacto [16667058613](https://github.com/ale5is/pvzecopavo/actions/runs/49092816251/artifacts/16667058613).
 
 El informe 30 confirma cero lookups runtime Shader/Material y dos llamadas Editor del runner. **No se ha compilado C# dentro de Unity, no se han importado shaders y no se ha cambiado el renderer ni las APIs Android.**
+
+
+## 60. Scanner GLES2 mejorado y dos shaders TMP activos añadidos a migración (13-12-2026)
+
+Se prepararon `TMP_Mobile_DistanceField_GLES2.shader` y `TMP_Sprite_GLES2.shader`, con generador `Tools/generate_tmp_gles2_drafts.py` y pruebas. Ambos convierten HLSL `Texture2D/SamplerState/.Sample` a `sampler2D/tex2D`, añaden target2.0 y tag `SRPDefaultUnlit`, preservando Properties y estados de render. El workflow [49093273254](https://github.com/ale5is/pvzecopavo/actions/runs/49093273254) pasó.
+
+Se amplió el escáner GLES2 para detectar object-sampler syntax y separar variantes de instancing de macros condicionales. Run [49093429221](https://github.com/ale5is/pvzecopavo/actions/runs/49093429221): `success`, 30 informes validados, artefacto [16667621333](https://github.com/ale5is/pvzecopavo/actions/runs/49093429221/artifacts/16667621333). Los dos shaders TMP activos que usan object samplers ya tienen borradores. El shader TMP oficial mobile tiene macros de instancing pero cero variantes instancing; se valida su ruta no instanciada. El shader desktop TMP con object samplers tiene materiales sin referencias y permanece sin migrar.
+
+El total de borradores GLES2 activos preparados es siete. Ninguno se aplicó a `Assets`.
