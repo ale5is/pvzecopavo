@@ -39,6 +39,12 @@ El índice estático es heurístico: no equivale a compilador semántico ni resu
 | MultiplayerUI.cs | Formularios host/join local y Relay, validación y estado de conexión | MultiplayerMenuView + ConnectionFormValidator + LocalNetworkConnector + RelayConnector + ConnectionStatusPresenter | 6 |
 | CustomScence.cs | Navegación de paneles de mapa/nivel custom | CustomContentMenuPresenter + CustomContentNavigation | 7 |
 | GameConf.asset | Referencias a prefabs de mapas, plantas, zombis, efectos e ítems | MapCatalog + PlantCatalog + ZombieCatalog + WorldItemCatalog + EffectCatalog + UiAssetCatalog; GameConf facade temporal | 2 |
+| AudioManager.cs | BGM, crossfade, clima, viento, efectos y volumen | AudioService + MusicStateController + WeatherAudioController + AudioEffectPool + AudioCueCatalog | 3 |
+| SetPanel.cs | Pausa, settings, gráficos, opciones gameplay, quick chat y navegación de páginas | PauseMenuPresenter + SettingsPresenter + GraphicsSettingsService + GameplayOptionsPresenter + QuickChatPresenter + PanelNavigation | 7 |
+| SeedChooser.cs | Selección de mazo, páginas, prepare/start y sync de cartas | DeckSelectionService + SeedSelectionView + DeckNetworkAdapter + BattleReadyCoordinator | 6 |
+| AcvmentManager.cs | Catálogo, progreso, unlock y presentación de logros | AchievementCatalog + AchievementService + AchievementPresenter + AchievementNetworkAdapter | 2 |
+| StoreGoods.cs | UI de producto y compra directa con save/moneda/logros | StoreItemView + StoreCatalog + StorePurchaseService | 2 |
+| Timetable.cs | Agenda de tiempo/clima, UI y sync | WeatherScheduleService + TimetableView + TimetableNetworkAdapter | 3 |
 
 ## Reglas de implementación para evitar roturas
 
