@@ -654,3 +654,21 @@ El barrido del artefacto de callsites de los 472 scripts no encontró productore
 ### Confirmación de R-09 (13-12-2026)
 
 La ruta host estáticamente se descarta: `OnlineNetworkClient.SendMsg` llama `ReceiveClientMessage(ServerClientId)`, pero `HandleClientMessage` solo busca `clientPlayers[clientId]`; `InitializeHostPlayer` asigna `hostPlayer` sin registrar ServerClientId. El unicast de respuesta tampoco tiene loopback y usa Named Message. Existe `OnlineNetworkClient.ReceiveMessage(byte,byte,string)` y el componente está en la escena. Se clasifica como defecto confirmado de ruta loopback del host, con dos puntos de corrección: resolver ServerClientId a `hostPlayer` en el handler y entregar unicast local al receptor de cliente, manteniendo rate limits y autenticación separados. Aún requiere prueba LAN/Relay host/cliente antes de aplicar.
+
+
+#### Addendum de preflight y semántica irreversible de `Dead/ClearGrid` (13-12-2026)
+
+La lectura completa de `PlantBase.Dead` y `ClearGrid` precisa el alcance de una transacción:
+- `Dead()` llama inmediatamente a `ClearGrid`, pone `hp=0`, ejecuta `PlantDeadEvent`, desactiva la sombra, llama `DeadEvent` y `DeadrattleEvent`, puede enviar `SynItem` de muerte al servidor y programa `WaitDead`.
+- `ClearGrid` no es reversible con solo volver a asignar `grid.CurrPlantBase`: si la planta tiene `CarryPlant`, llama `Dead` sobre la planta cargada; si tiene `ProtectPlant`, según `CanCarryOtherPlant` puede matarla o reparentarla y cambiar la planta principal del grid. También limpia `CurrFloatPlant`, comprueba escalera y ejecuta `OnClearGrid`.
+- `PlantBase.PlaceOn` resuelve `CurrMap = MapManager.Instance.GetCurrMap(grid.Position)`; si devuelve null, registra error pero continúa inicializando la planta. Por tanto, comprobar solo que exista `MapManager.Instance` no garantiza que la nueva planta quede asociada a un mapa.
+
+Preflight exacto recomendado antes de `plant.Dead()` en `ReplacePlant`:
+1. Resolver `MapBase targetMap = MapManager.Instance.GetCurrMap(currGrid.Position)`.
+2. Exigir `targetMap != null`, `targetMap.GridList != null` y que `targetMap.GridList.Contains(currGrid)`; si no, destruir únicamente la instancia nueva y abortar sin tocar la anterior.
+3. Si `GameManager.Instance.isServer`, `OnlineNetworkServer.Instance != null` y `LV.Instance.CurrLVType == LVType.PvP`, exigir `PvPSelector.Instance != null` antes de destruir la planta anterior, porque `PlantConfirm` consulta ese singleton sin guard en el camino de publicación.
+4. Registrar/confirmar todas las otras dependencias y validar que la nueva instancia tiene los componentes requeridos antes del commit.
+
+Ese preflight reduce fallos conocidos, pero **no hace atómica la operación**: siguen existiendo callbacks, muerte de plantas asociadas y envío de red. Para una garantía real hay que separar preparación de commit y definir cómo migrar relaciones `CarryPlant/ProtectPlant`, Grid, mapa/temperatura, ownership, sorting, callbacks y estado online sin disparar la muerte irreversible antes de aceptar el reemplazo. No introducir rollback parcial que reactive el GameObject sin reconstruir estos efectos.
+
+No se modificó `SeedBank.cs`, `PlantBase.cs`, prefabs ni escenas.
