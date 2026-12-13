@@ -637,3 +637,29 @@ Se corrigió Tools/audit_static.py para que el atributo se asocie únicamente al
 La ejecución [49047225859](https://github.com/ale5is/pvzecopavo/actions/runs/49047225859) terminó **success** sobre el commit 3d1ad4dc3d07cbc4a8e5b29dc764b21e8aac941b. Pasaron py_compile, el escaneo completo, la validación de los 29 reportes y la subida del artefacto [16647163568](https://github.com/ale5is/pvzecopavo/actions/runs/49047225859/artifacts/16647163568). El CSV 26 resultante conserva **57 contratos** (9 modelos de guardado + 48 mensajes), con **25 DTO sin atributo** y 32 tipos con atributo; los 25 nombres sin atributo coinciden con el inventario de la sección R-16. Esto valida el detector estático corregido, no la serialización real de Unity ni el protocolo host/cliente.
 
 El commit de esta nota solo actualiza documentación; el workflow estático se ejecutó contra el commit de código indicado arriba. La nueva ejecución de Unity Editor con Click Inteligente sigue pendiente: el run 49029333543 attempt 3 no contiene el runner actualizado con el gate estricto y los seis smoke tests.
+
+
+## 36. Cobertura real de pruebas JsonUtility: seis de 25 DTO y gate pendiente (13-12-2026)
+
+Se releyó el código actual de `Assets/Editor/ProjectAuditRunner.cs` (blob `25d13c904be3eb013a4c7aa1d1c5b033680205e1`). La auditoría ejecuta `AuditDtoJsonRoundTrips()` con fixtures para exactamente seis tipos: `SynGrid`, `PlayerMap`, `FallHailSpawn`, `MeltSpawn`, `VaseSpawn` y `TimetableSyn`. Los predicados comprueban sus campos después de `JsonUtility.ToJson` + `FromJson<T>`; `RecordDtoRoundTrip` registra `PASS/FAIL`, JSON y excepción si la hubiera.
+
+**La cobertura no cierra R-16 todavía:**
+- De los 25 tipos sin `[Serializable]`, seis tienen una prueba de round-trip y 19 no tienen fixture.
+- Los seis resultados son diagnósticos: el resumen declara expresamente que un `FAIL/ERROR` no aborta el recorrido.
+- El workflow `pvz-project-audit.yml` solo valida que existan los reportes CSV/MD; no analiza los resultados `PASS/FAIL` de DTO.
+- Por tanto, un Unity Editor run exitoso no demuestra que los DTO se serialicen correctamente. Tampoco prueba compatibilidad con payloads históricos ni interoperabilidad entre host y cliente.
+
+### Inventario de los 19 tipos sin fixture actual
+
+`AddCardBag`, `CardSpawn`, `ClickedSun`, `ConnectInfo`, `FlagMeterSyn`, `GetAcvment`, `JoinSpecApply`, `JoinTeamApply`, `PortalSpawn`, `PrivateChatMsg`, `PvPModeSyn`, `PvPTeamList`, `ReConnectInfo`, `SelectCard`, `SelectPrepare`, `SlotMchBag`, `SpectList`, `SynBooty` y `WaitReconnectBag`.
+
+### Trabajo necesario antes de cerrar R-16
+
+1. Crear un fixture no-default por cada uno de los 25 tipos, incluyendo todos sus campos públicos y valores representativos; para listas/arrays, probar colección vacía y colección con elementos; para enums, probar valores definidos y no asumir que el valor cero es representativo.
+2. Incluir `SlotMchBag.card` y verificar primero el contrato serializable de `SlotMachineCard`; no alterar su forma ni el mensaje type1/type2 existente.
+3. Para cada tipo, verificar que el JSON contiene las claves esperadas y que todos los valores sobreviven al round-trip. Un objeto vacío que se serializa como `{}` no debe poder pasar.
+4. Añadir fixtures JSON legacy con campos omitidos para confirmar los valores por defecto que espera el código consumidor; no confundir compatibilidad con un JSON nuevo con compatibilidad hacia payloads históricos.
+5. Hacer que el paso de validación de DTO falle si falta una prueba, si el JSON no contiene los campos esperados o si algún valor no sobrevive. Mantener la subida de reportes con `if: always()` para conservar diagnósticos.
+6. Ejecutar en Unity 2022.3.62f3 con licencia y luego validar al menos un flujo host→cliente y cliente→host por familia de mensajes antes de aplicar los atributos en el lote de migración.
+
+**No se cambió el runner ni se añadió [Serializable] en esta fase.** El código actual confirma una prueba parcial de seis DTO, no una suite completa. R-16 sigue abierto; no usar el éxito del workflow de recorrido de assets como criterio de aceptación de serialización.
