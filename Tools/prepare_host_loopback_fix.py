@@ -93,6 +93,25 @@ def validate_contract(server_source: str, client_source: str) -> None:
     if "HandleClientMessage(" not in receive_client:
         raise ValueError("ReceiveClientMessage no longer dispatches to HandleClientMessage")
 
+    on_network_spawn = method_body(server_source, "public override void OnNetworkSpawn(")
+    if "InitializeHostPlayer();" not in on_network_spawn:
+        raise ValueError("OnNetworkSpawn no longer initializes host identity")
+
+    broadcast = method_body(server_source, "private void SendMessage(")
+    if (
+        "clientId == NetworkManager.ServerClientId" not in broadcast
+        or "continue;" not in broadcast
+    ):
+        raise ValueError("Broadcast must continue excluding the authoritative host")
+
+    except_send = method_body(server_source, "private void SendMessageExcept(")
+    if (
+        "clientId == NetworkManager.ServerClientId" not in except_send
+        or "clientId == excludedClientId" not in except_send
+        or "continue;" not in except_send
+    ):
+        raise ValueError("SendMessageExcept host/excluded-client behavior changed")
+
     initialize_host = method_body(server_source, "private void InitializeHostPlayer(")
     if "hostPlayer = new PlayerInfo" not in initialize_host:
         raise ValueError("InitializeHostPlayer no longer creates the host PlayerInfo")
