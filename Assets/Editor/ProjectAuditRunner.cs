@@ -34,6 +34,7 @@ public static class ProjectAuditRunner
     private static int persistentEvents;
     private static int unresolvedPersistentEvents;
     private static int dtoRoundTripFailures;
+    private static int dtoSerializableRoundTripFailures;
     private static int prefabCount;
     private static int sceneCount;
     private static FieldInfo swfManagerInstanceField;
@@ -85,6 +86,7 @@ public static class ProjectAuditRunner
         persistentEvents = 0;
         unresolvedPersistentEvents = 0;
         dtoRoundTripFailures = 0;
+        dtoSerializableRoundTripFailures = 0;
         prefabCount = 0;
         sceneCount = 0;
 
@@ -159,6 +161,7 @@ public static class ProjectAuditRunner
         AuditShaders(shaders);
         AuditBuildSettings();
         AuditDtoJsonRoundTrips();
+        Summary.AppendLine("- Serializable DTO round-trip failures (strict gate): " + dtoSerializableRoundTripFailures + ".");
 
         Summary.AppendLine("## Validation counters");
         AddCount("Missing scripts in inspected prefabs/scenes", missingScripts);
@@ -190,6 +193,13 @@ public static class ProjectAuditRunner
 
         // A partial traversal must never be reported as a successful audit.
         // Reports are written first so the failed workflow can still upload diagnostics.
+        if (dtoSerializableRoundTripFailures > 0)
+        {
+            throw new InvalidOperationException(
+                "PvZ audit failed: " + dtoSerializableRoundTripFailures +
+                " DTO types marked [Serializable] failed JsonUtility round-trip. See AuditReports/00-summary.md.");
+        }
+
         if (!swfGuardReady || prefabCount != prefabs.Length || sceneCount != scenes.Length)
         {
             throw new InvalidOperationException(
@@ -271,7 +281,8 @@ public static class ProjectAuditRunner
         }
 
         Summary.AppendLine("- DTO tests: " + dtoNames.Length +
-            "; failures: " + dtoRoundTripFailures + ".");
+            "; failures: " + dtoRoundTripFailures +
+            "; strict-gate failures among Serializable types: " + dtoSerializableRoundTripFailures + ".");
         Summary.AppendLine();
     }
 
@@ -294,7 +305,11 @@ public static class ProjectAuditRunner
         }
 
         if (!passed)
+        {
             dtoRoundTripFailures++;
+            if (dtoType.IsSerializable)
+                dtoSerializableRoundTripFailures++;
+        }
 
         Summary.AppendLine("- " + name + ": " + (passed ? "PASS" : "FAIL") +
             "; payload=" + json + (string.IsNullOrEmpty(error) ? "" : "; error=" + error));
