@@ -1645,3 +1645,50 @@ El resultado `OldPlantRemoved` es distinto de `NotStarted`: si el nuevo prefab n
 **Comportamiento de Grid comprobado:** los dos orígenes no habilitan `CanCarryOtherPlant`; `PlantBase.ClearGrid` conserva un `ProtectPlant` (por ejemplo Pumpkin) como `CurrPlantBase` y `SetGridInfo` lo puede volver a asociar al nuevo plant. No se debe cambiar ese orden. La nueva planta recibe un OnlineId distinto y coste 0 (`NeedSun=-2`).
 
 **Pruebas obligatorias:** evolución offline de los tres pares (PeaShooter/SnowPea, Melonpult/Wintermelonpult y Repeater/SnowRepeater); host+cliente con orden efecto→muerte vieja→spawn nuevo y sin `SynCode[1]=3` del ID viejo; prefab de evolución ausente (el original permanece y sincroniza FrozenLevel); Pumpkin protector; LilyPad debajo; confirmar que la nueva planta empieza con FrozenLevel 0 y que esto es el diseño esperado. No se modificó runtime.
+
+
+## 62. PlantConfirm en PvP: preflight faltante antes de publicar PlantSpawn (13-12-2026)
+
+Se revalidó R-05 contra la implementación exacta de `SeedBank.PlantConfirm` (base `repair/full-project-audit`, líneas 1884–2040). El método comprueba `plant`, `grid`, `PlantManager`, `PlayerManager`, `LV`, `GameManager` y `MapManager`, pero después calcula `sendOnlineSpawn` y, si `LV.CurrLVType == PvP`, ejecuta `PvPSelector.Instance.IsSameTeam(PlacePlayer)` sin validar `PvPSelector.Instance`. Ese acceso ocurre antes de `SpawnPlant`, `InitForPlace`, `SetGridInfo` y el cobro.
+
+La ruta autoritativa normal `OnlineNetworkServer.PlacePlant → SeedBank.CheckPlant → PlantConfirm` valida el selector en `CheckPlant`. Pero `SeedBank.ReplacePlant` llama directamente a `PlantConfirm(..., SPcode=3)` y no pasa por `CheckPlant`; por tanto, el preflight de `CheckPlant` no protege la evolución congelada. Si la escena está en PvP y el singleton desaparece, `PlantConfirm` puede lanzar NullReferenceException después de que `ReplacePlant` haya ejecutado `plant.Dead()`.
+
+Además, `PvPSelector.IsSameTeam` usa `GameManager.Instance` y `SpectatorList.Instance` sin guardas internas. En el `level0.unity` actual ambos componentes existen y están activos (PvPSelector GO 1466; SpectatorList GO 819), por lo que el flujo normal de esa escena tiene los dependientes presentes; esto no sustituye el contrato defensivo.
+
+**Preflight exacto para PlantConfirm**, inmediatamente después de calcular `sendOnlineSpawn` y antes del bloque Imitater/publicación:
+
+```csharp
+bool sendOnlineSpawn =
+    GameManager.Instance.isServer &&
+    OnlineNetworkServer.Instance != null;
+
+bool isPvp = LV.Instance.CurrLVType == LVType.PvP;
+if (sendOnlineSpawn &&
+    isPvp &&
+    (PvPSelector.Instance == null || SpectatorList.Instance == null))
+{
+    Debug.LogError(
+        "[SeedBank] Cannot confirm PvP plant: PvPSelector or SpectatorList is unavailable.",
+        this);
+    return false;
+}
+```
+
+**Preflight adicional para TryReplacePlant**, antes de instanciar el nuevo prefab y antes de matar la planta antigua:
+
+```csharp
+bool sendOnlineSpawn =
+    GameManager.Instance.isServer &&
+    OnlineNetworkServer.Instance != null;
+
+if (sendOnlineSpawn &&
+    LV.Instance.CurrLVType == LVType.PvP &&
+    (PvPSelector.Instance == null || SpectatorList.Instance == null))
+{
+    return PlantReplaceResult.NotStarted;
+}
+```
+
+En el bloque final que aplica `RatThis`, añadir `SpectatorList.Instance != null` al guard junto a `PvPSelector.Instance != null`, para que el modo PvP offline tampoco desreferencie un SpectatorList ausente. La protección de `PvPSelector.IsSameTeam` para los callers de Shovel/Glove debe tratarse como tarea separada: no convertir una dependencia ausente en `false` silencioso sin definir si el caller debe cancelar la acción.
+
+**Pruebas obligatorias:** host PvP con ambos singletons presentes; host PvP sin PvPSelector; host PvP sin SpectatorList; offline PvP sin SpectatorList; evolución congelada con dependencia ausente (la planta antigua permanece activa y conserva Grid/FrozenLevel); ninguna llamada a SpawnPlant ni cobro cuando el preflight falla. No se modificó runtime.
