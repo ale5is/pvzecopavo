@@ -1723,6 +1723,25 @@ Se releyeron los 14 callsites y el comportamiento posterior a cada llamada. Solo
 - **Comprueban:** `CreatePanel`, el camino individual de `PlantCard`, `SeedBank.ReplacePlant`, `OnlineNetworkClient` y `OnlineNetworkServer`.
 - **Ignoran:** `ChatInput`, `PlantManager`, los dos caminos multi-grid de `PlantCard`, `SeedBank.LikeColumnPlace`, `GuestPlayerManager`, `Roof`, `RottenImitater` e `Imitater`.
 
+### Matriz de retorno por callsite (líneas de la rama base)
+
+| Caller | Línea | ¿Comprueba bool? | Efecto relevante si devuelve false |
+|---|---:|---|---|
+| \`ChatInput.cs\` | 639 | No | \`num\` ya fue incrementado; debug puede sobrecontar |
+| \`PlantManager.cs\` | 311 | No | spawn de mapa no registra/limpia la instancia rechazada |
+| \`CreatePanel.cs\` | 960 | Sí | \`placed\` incorpora el resultado y destruye la instancia si falla |
+| \`PlantCard.cs\` | 640 | Sí | \`placementSucceeded\` decide la finalización de la carta |
+| \`PlantCard.cs\` | 890 | No | el preview principal se limpia en \`PlantOver\`; la carta puede reintentarse |
+| \`PlantCard.cs\` | 894 | No | la instancia extra recién creada no se conserva para cleanup si falla |
+| \`SeedBank.cs\` | 1517 | No | \`LikeColumnPlace\` no limpia explícitamente el prefab rechazado |
+| \`SeedBank.cs\` | 2438 | Sí | \`ReplacePlant\` destruye el nuevo prefab si la confirmación falla |
+| \`GuestPlayerManager.cs\` | 913 | No | la carta de belt se elimina después del retorno, incluso si falla |
+| \`OnlineNetworkClient.cs\` | 1069 | Sí | destruye la instancia local y rechaza la aplicación |
+| \`OnlineNetworkServer.cs\` | 1472 | Sí | rechaza el comando y limpia la instancia del host |
+| \`Roof.cs\` | 73 | No | spawn automático no limpia el prefab rechazado |
+| \`Imitater.cs\` | 63 | No | ejecuta post-transformación sin confirmar el nuevo plant |
+| \`RottenImitater.cs\` | 99 | No | ejecuta Hypno/RatThis y muerte anterior sin confirmar el nuevo plant |
+
 Los riesgos concretos son:
 1. `GuestPlayerManager.OnPlayerConfirm` emite `ConfirmRequested` antes de `PlaceGuestPlant`. Este método sí comprueba `CheckPlant` y retorna sin consumir si esa validación falla; pero después ignora el bool de `PlantConfirm`. Si el branch `SPcode==2` falla porque falta el componente `Imitater`, `PlantConfirm` destruye sus objetos y devuelve false, y el invitado igualmente elimina la carta del belt, limpia la selección y llama `RemoveDropCard`.
 2. `PlantCard` multi-grid ignora los resultados. `PlantOver()` limpia los previews, pero los `newPlant` creados para grids secundarios no se guardan en `plantInGrids`; si `PlantConfirm` falla antes de registrarlos, esas instancias pueden quedar activas sin Grid/Manager. No se afirma que `PlantOver()` consuma la carta: el comportamiento correcto debe contar confirmaciones exitosas, conservar la carta si hubo cero y definir si la operación permite colocación parcial.
