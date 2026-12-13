@@ -81,7 +81,7 @@ def generate(source: str):
     properties_close = matching_brace(source, properties_open)
     properties = source[properties_start:properties_close + 1]
     properties, removed = re.subn(
-        r"(?m)^\s*\[HideInInspector\] \[NoScaleOffset\] unity_(?:Lightmaps|LightmapsInd|ShadowMasks) \([^\n]+\n",
+        r"(?m)^[ \t]*\[HideInInspector\] \[NoScaleOffset\] unity_(?:Lightmaps|LightmapsInd|ShadowMasks) \([^\n]+\n",
         "",
         properties,
     )
