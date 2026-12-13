@@ -1551,3 +1551,96 @@ Se prepararon `TMP_Mobile_DistanceField_GLES2.shader` y `TMP_Sprite_GLES2.shader
 Se amplió el escáner GLES2 para detectar object-sampler syntax y separar variantes de instancing de macros condicionales. Run [49093429221](https://github.com/ale5is/pvzecopavo/actions/runs/49093429221): `success`, 30 informes validados, artefacto [16667621333](https://github.com/ale5is/pvzecopavo/actions/runs/49093429221/artifacts/16667621333). Los dos shaders TMP activos que usan object samplers ya tienen borradores. El shader TMP oficial mobile tiene macros de instancing pero cero variantes instancing; se valida su ruta no instanciada. El shader desktop TMP con object samplers tiene materiales sin referencias y permanece sin migrar.
 
 El total de borradores GLES2 activos preparados es siete. Ninguno se aplicó a `Assets`.
+
+
+## 61. FrozenEvolution: ReplacePlant deja un sync de FrozenLevel para el OnlineId muerto (13-12-2026)
+
+Se completó la trazabilidad del flujo:
+- Los únicos overrides de `FrozenEvolution` encontrados son `PeaShooter → SnowPea` y `Melonpult → Wintermelonpult`.
+- `SnowPea` llama a `PlantBase.Frozen` al impactar; `Frozen` retorna inmediatamente en clientes (`GameManager.isClient`), por lo que la evolución solo se decide en host/offline.
+- En host, al evolucionar, `Frozen` envía primero `SynCode[1]=6` (efecto), luego `SeedBank.ReplacePlant`.
+- `ReplacePlant` crea el nuevo prefab, guarda la Grid, llama `plant.Dead()` (que envía `SynCode[1]=0` para el OnlineId antiguo) y después `PlantConfirm(..., NeedSun=-2, SPcode=3, ...)` (que envía un nuevo PlantSpawn con un OnlineId nuevo).
+- Al volver a `Frozen`, el método continúa y envía `SynCode[1]=3` con `FrozenLevel` para el OnlineId antiguo. El cliente lo aplica en `OnlineSynPlant` si aún encuentra ese objeto; es un update obsoleto después de la muerte/reemplazo.
+
+**Corrección preparada sin romper la firma pública existente:**
+
+En `SeedBank`, conservar `public void ReplacePlant(PlantBase plant, PlantType type)` como wrapper y mover la operación a un nuevo método:
+
+```csharp
+public enum PlantReplaceResult
+{
+    NotStarted,
+    Replaced,
+    OldPlantRemoved
+}
+
+public void ReplacePlant(PlantBase plant, PlantType type)
+{
+    TryReplacePlant(plant, type);
+}
+
+public PlantReplaceResult TryReplacePlant(
+    PlantBase plant,
+    PlantType type)
+{
+    if (plant == null ||
+        !plant.gameObject.activeInHierarchy ||
+        plant.currGrid == null ||
+        PlantManager.Instance == null ||
+        PlayerManager.Instance == null ||
+        LV.Instance == null ||
+        GameManager.Instance == null ||
+        MapManager.Instance == null)
+    {
+        return PlantReplaceResult.NotStarted;
+    }
+
+    PlantBase newPlant = PlantManager.Instance.GetNewPlant(type);
+    if (newPlant == null)
+        return PlantReplaceResult.NotStarted;
+
+    newPlant.PlacePlayer = plant.PlacePlayer;
+    Grid currGrid = plant.currGrid;
+
+    // From this point the old plant is consumed, even if placement later fails.
+    plant.Dead();
+
+    if (!PlantConfirm(newPlant, currGrid, -2, 3, newPlant.PlacePlayer))
+    {
+        if (newPlant != null)
+            Object.Destroy(newPlant.gameObject);
+
+        Debug.LogError(
+            "[SeedBank] Frozen evolution removed the old plant but failed to place its replacement.",
+            this);
+        return PlantReplaceResult.OldPlantRemoved;
+    }
+
+    return PlantReplaceResult.Replaced;
+}
+```
+
+En `PlantBase.Frozen`, sustituir la llamada actual por:
+
+```csharp
+if (SeedBank.Instance != null)
+{
+    SeedBank.PlantReplaceResult result =
+        SeedBank.Instance.TryReplacePlant(this, FrozenEvolution);
+
+    if (result != SeedBank.PlantReplaceResult.NotStarted)
+        return; // No enviar FrozenLevel al OnlineId que ya fue eliminado.
+}
+else
+{
+    Debug.LogWarning(
+        "[PlantBase] Cannot replace frozen plant because SeedBank is unavailable.",
+        this);
+}
+```
+
+El resultado `OldPlantRemoved` es distinto de `NotStarted`: si el nuevo prefab no existe antes de matar el anterior, se conserva el antiguo y se envía su FrozenLevel; si el antiguo ya murió, el método retorna y no envía el sync obsoleto. Se mantiene el wrapper `void ReplacePlant` para preservar compatibilidad con posibles referencias UnityEvent/reflection.
+
+**Comportamiento de Grid comprobado:** los dos orígenes no habilitan `CanCarryOtherPlant`; `PlantBase.ClearGrid` conserva un `ProtectPlant` (por ejemplo Pumpkin) como `CurrPlantBase` y `SetGridInfo` lo puede volver a asociar al nuevo plant. No se debe cambiar ese orden. La nueva planta recibe un OnlineId distinto y coste 0 (`NeedSun=-2`).
+
+**Pruebas obligatorias:** evolución offline de ambos tipos; host+cliente con orden efecto→muerte vieja→spawn nuevo y sin `SynCode[1]=3` del ID viejo; prefab de evolución ausente (el original permanece y sincroniza FrozenLevel); Pumpkin protector; LilyPad debajo; confirmar que la nueva planta empieza con FrozenLevel 0 y que esto es el diseño esperado. No se modificó runtime.
