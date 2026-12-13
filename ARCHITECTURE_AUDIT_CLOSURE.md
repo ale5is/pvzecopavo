@@ -663,3 +663,17 @@ Se releyó el código actual de `Assets/Editor/ProjectAuditRunner.cs` (blob `25d
 6. Ejecutar en Unity 2022.3.62f3 con licencia y luego validar al menos un flujo host→cliente y cliente→host por familia de mensajes antes de aplicar los atributos en el lote de migración.
 
 **No se cambió el runner ni se añadió [Serializable] en esta fase.** El código actual confirma una prueba parcial de seis DTO, no una suite completa. R-16 sigue abierto; no usar el éxito del workflow de recorrido de assets como criterio de aceptación de serialización.
+
+
+## 37. UnityEvent persistente sin método receptor: ConfirmPassword (13-12-2026)
+
+Se cotejó el único UnityEvent sin método público coincidente que informó el recorrido Editor: objeto `Canvas/HostPassword/HostPassword/Confirm`, destino nominal `UIManager.ConfirmPassword`. El script real está en `Assets/Scripts/00_Core/UIManager.cs` (blob base `b1a80e456dfc2ad8340db47046b792a9526a952a)); la búsqueda literal en su código no encuentra ninguna declaración ni referencia a `ConfirmPassword`.
+
+Esto confirma que el evento persistente no tiene actualmente un método con ese nombre en `UIManager`. No confirma cuál era el comportamiento previsto ni si la confirmación de contraseña debe guardar, validar, cerrar el panel o iniciar la partida. Por tanto:
+
+- No crear un método vacío para silenciar el diagnóstico.
+- No enlazar el botón a otro método por similitud de nombre.
+- Antes de reparar, rastrear el flujo HostPassword: quién muestra el panel, quién almacena/valida la contraseña y qué acción debe ocurrir después de pulsar Confirm.
+- El reemplazo debe conservar la validación de contraseña y el flujo de host; probar contraseña correcta, incorrecta, vacía y cancelación.
+
+**Estado:** evento roto confirmado; intención funcional y reemplazo exacto todavía no demostrados. No se modificó el prefab ni el script.
