@@ -8,6 +8,8 @@ on:
       - "Tools/audit_static.py"
       - "Tools/apply_unity_script_remaps.py"
       - "Tools/test_apply_unity_script_remaps.py"
+      - "Tools/add_network_dto_serializable.py"
+      - "Tools/test_add_network_dto_serializable.py"
       - "Assets/**"
       - ".github/workflows/pvz-static-audit.yml"
   workflow_dispatch:
@@ -40,6 +42,15 @@ jobs:
 
       - name: Test deterministic remap transformations
         run: python -m unittest Tools/test_apply_unity_script_remaps.py
+
+      - name: Compile DTO migration preparation tool
+        run: python -m py_compile Tools/add_network_dto_serializable.py
+
+      - name: Test DTO attribute patch
+        run: python -m unittest Tools/test_add_network_dto_serializable.py
+
+      - name: Verify DTO attribute patch in dry-run mode
+        run: python Tools/add_network_dto_serializable.py
 
       - name: Verify script remaps in dry-run mode
         run: python Tools/apply_unity_script_remaps.py
