@@ -1146,3 +1146,24 @@ var grid = MapManager.Instance.GetGridByWorldPos(
 Este cambio mantiene el mismo snapping a la Grid más cercana **dentro del mapa que contiene la posición pedida** y rechaza puntos fuera de todos los mapas. No altera `GetGridByWorldPos(Vector2)`, que sigue disponible para UI, selección local y consultas existentes. La reversión PvP debe permanecer antes de resolver el mapa, porque el servidor refleja la coordenada del equipo contrario.
 
 **No aplicar todavía sin pruebas:** verificar PvP de ambos lados, varios mapas, bordes y esquinas, coordenadas dentro del rectángulo pero fuera del polígono/juego real, GridList incompleta y todos los mapas custom. El rectángulo `MapHalfLengthWidth` es el contrato geométrico actual de `GetCurrMap`; si mapas custom tienen regiones jugables no rectangulares, el helper deberá además consultar su máscara/ocupación. El cambio debe ejecutarse antes de crear o consumir la entidad; la instancia temporal debe destruirse si la resolución falla después de crearla. En el orden actual los handlers crean la entidad antes de resolver la Grid, por lo que el bloque de rechazo debe destruir esa instancia o, preferiblemente, mover la resolución antes de `GetNewPlant/GetNewZombie`.
+
+
+## 47. R-06/R-07: mensajes legacy sin productor activo; funcionalidad online expresamente deshabilitada (13-12-2026)
+
+### R-06 — Cooldown tipo 8
+
+Se cruzó el protocolo con el catálogo global de callsites:
+- `OnlineNetworkClient.UpdateCD(int,bool)` existe y serializa tipo 8, pero el inventario de 472 scripts no encontró ningún consumidor que invoque ese método.
+- `OnlineNetworkServer.ProcessGameMessage(type==8)` lo rechaza; el método privado `OnlineNetworkServer.UpdateCD` que actualizaba el estado a partir del cliente tampoco tiene callsite.
+- El camino de cooldown que sí está conectado es servidor→cliente, tipo de mensaje 4: `PlacePlant/PlaceZombie` crean `UpdateCardCD`, el servidor llama `BattlePlayerList.UpdateCardCD`, y el cliente recibe el broadcast en `OnlineNetworkClient` para actualizar el HUD local/remoto. El host usa además `SendHostCD` como API de servidor, aunque no se halló un callsite en el inventario.
+- `OnlineSeedBank.UpdateCD` es una rutina de UI del host que mapea el ID de carta local al slot remoto; no es el método que envía tipo 8.
+
+**Conclusión:** no hay evidencia de que el rechazo del tipo 8 rompa un flujo activo en los 472 scripts. La API cliente y el handler servidor tipo 8 son residuos de protocolo sin productor encontrado. Mantener el rechazo es correcto desde autoridad: el cliente no puede declarar su propio cooldown listo. No reactivar tipo 8 ni eliminar aún los DTO/métodos hasta comprobar llamadas por reflexión/UnityEvents y compatibilidad con builds anteriores.
+
+### R-07 — Slot machine tipo 14
+
+Se siguió `SlotMachine.OnMouseDown`: si `GameManager.Instance.isOnline` es true, muestra el texto de función no disponible y retorna antes de iniciar `Roll` o llamar a `ClientSend`. Si es offline, la ruta descuenta localmente el coste y no entra en `ClientSend`, que solo envía si `isClient` es true. El barrido de callsites no encontró invocaciones externas a `SendSlotMBag`; el método privado `ClientSend` solo se llama desde el flujo anterior, que ya retorna en online. El handler tipo 14 del servidor rechaza el paquete y el cliente conserva `SlotMachine.ClientSyn`, pero no se encontró un camino activo hacia ese método.
+
+**Conclusión:** la máquina tragamonedas online está deshabilitada explícitamente, no es una función online activa que se haya roto accidentalmente por el rechazo. El paquete tipo 14, `SendSlotMBag` y `ClientSyn(SlotMchBag)` son compatibilidad/residuos sin productor activo encontrado. La función online solo debe volver cuando exista una transacción servidor-autoritativa por jugador: coste cobrado una sola vez, RNG ejecutado en servidor, premio calculado en servidor, identidad ligada a la conexión, ID anti-replay, resultado replicado y persistencia/reconexión coherentes. No usar el payload de cliente para elegir premio, tipo de carta, cantidad ni posición de spawn.
+
+**Estado:** R-06/R-07 pasan de “regresión activa probable” a “ruta legacy explícitamente deshabilitada, sin productor activo en el inventario estático”. La experiencia online de la máquina tragamonedas sigue sin estar disponible por diseño. No se modificó el protocolo ni el runtime.
