@@ -33,6 +33,7 @@ public static class ProjectAuditRunner
     private static int animationEventCount;
     private static int persistentEvents;
     private static int unresolvedPersistentEvents;
+    private static int dtoRoundTripFailures;
     private static int prefabCount;
     private static int sceneCount;
     private static FieldInfo swfManagerInstanceField;
@@ -83,6 +84,7 @@ public static class ProjectAuditRunner
         animationEventCount = 0;
         persistentEvents = 0;
         unresolvedPersistentEvents = 0;
+        dtoRoundTripFailures = 0;
         prefabCount = 0;
         sceneCount = 0;
 
@@ -239,90 +241,196 @@ public static class ProjectAuditRunner
 
     private static void AuditDtoJsonRoundTrips()
     {
-        Summary.AppendLine("## JsonUtility DTO round-trip smoke tests");
-        Summary.AppendLine("- Diagnostic only: FAIL/ERROR records a serialization finding and does not abort the read-only audit.");
+        Summary.AppendLine("## JsonUtility DTO round-trip tests");
+        Summary.AppendLine("- Diagnostic only until the 25 missing Serializable attributes are migrated; every public field is populated with a non-default fixture and compared after deserialization.");
 
-        SocketSave.SynGrid grid = new SocketSave.SynGrid
+        string[] dtoNames =
         {
-            GridPos = new Vector2(12.5f, 3.25f),
-            isHave = true,
-            SynCode = new[] { 1, 2, 3, 4 }
+            "ReConnectInfo", "PvPTeamList", "PrivateChatMsg", "PlayerMap",
+            "FallHailSpawn", "CardSpawn", "ClickedSun", "JoinTeamApply",
+            "ConnectInfo", "SlotMchBag", "SynGrid", "AddCardBag",
+            "SelectCard", "VaseSpawn", "PortalSpawn", "WaitReconnectBag",
+            "TimetableSyn", "SpectList", "PvPModeSyn", "FlagMeterSyn",
+            "MeltSpawn", "GetAcvment", "JoinSpecApply", "SelectPrepare",
+            "SynBooty"
         };
-        RecordDtoRoundTrip("SynGrid", grid,
-            copy => copy != null && copy.GridPos == grid.GridPos && copy.isHave == grid.isHave &&
-                copy.SynCode != null && copy.SynCode.Length == 4 &&
-                copy.SynCode[0] == 1 && copy.SynCode[1] == 2 &&
-                copy.SynCode[2] == 3 && copy.SynCode[3] == 4);
 
-        SocketSave.PlayerMap playerMap = new SocketSave.PlayerMap
+        Assembly assembly = typeof(SocketSave.SynGrid).Assembly;
+        for (int i = 0; i < dtoNames.Length; i++)
         {
-            PlayerName = "audit-player",
-            Pos = new Vector2(2.5f, 7.25f)
-        };
-        RecordDtoRoundTrip("PlayerMap", playerMap,
-            copy => copy != null && copy.PlayerName == playerMap.PlayerName && copy.Pos == playerMap.Pos);
+            string name = dtoNames[i];
+            Type dtoType = assembly.GetType("SocketSave." + name);
+            if (dtoType == null)
+            {
+                dtoRoundTripFailures++;
+                Summary.AppendLine("- " + name + ": FAIL; DTO type not found in Assembly-CSharp.");
+                continue;
+            }
 
-        SocketSave.FallHailSpawn hail = new SocketSave.FallHailSpawn
-        {
-            type = 7,
-            pos = new Vector2(4.5f, 8.25f),
-            scale = 1.5f
-        };
-        RecordDtoRoundTrip("FallHailSpawn", hail,
-            copy => copy != null && copy.type == hail.type && copy.pos == hail.pos &&
-                Mathf.Approximately(copy.scale, hail.scale));
+            RecordDtoRoundTrip(name, dtoType, i + 1);
+        }
 
-        SocketSave.MeltSpawn melt = new SocketSave.MeltSpawn
-        {
-            Type = 3,
-            line = 4,
-            Pos = new Vector2(5.5f, 9.25f)
-        };
-        RecordDtoRoundTrip("MeltSpawn", melt,
-            copy => copy != null && copy.Type == melt.Type && copy.line == melt.line && copy.Pos == melt.Pos);
-
-        SocketSave.VaseSpawn vase = new SocketSave.VaseSpawn
-        {
-            OnlineId = 42,
-            vaseType = (VaseType)1,
-            GridPos = new Vector2(6.5f, 10.25f)
-        };
-        RecordDtoRoundTrip("VaseSpawn", vase,
-            copy => copy != null && copy.OnlineId == vase.OnlineId &&
-                copy.vaseType == vase.vaseType && copy.GridPos == vase.GridPos);
-
-        SocketSave.TimetableSyn timetable = new SocketSave.TimetableSyn
-        {
-            type = (WeatherType)1,
-            WeSc = 17,
-            type2 = (WeatherType)2,
-            WeSc2 = 23
-        };
-        RecordDtoRoundTrip("TimetableSyn", timetable,
-            copy => copy != null && copy.type == timetable.type && copy.WeSc == timetable.WeSc &&
-                copy.type2 == timetable.type2 && copy.WeSc2 == timetable.WeSc2);
-
+        Summary.AppendLine("- DTO tests: " + dtoNames.Length +
+            "; failures: " + dtoRoundTripFailures + ".");
         Summary.AppendLine();
     }
 
-    private static void RecordDtoRoundTrip<T>(string name, T source, Func<T, bool> verify)
+    private static void RecordDtoRoundTrip(string name, Type dtoType, int seed)
     {
         bool passed = false;
         string json = "";
         string error = "";
         try
         {
+            object source = CreateDtoFixture(dtoType, seed, 0);
             json = JsonUtility.ToJson(source);
-            T copy = JsonUtility.FromJson<T>(json);
-            passed = verify(copy);
+            object copy = JsonUtility.FromJson(json, dtoType);
+            passed = source != null && copy != null &&
+                AreDtoValuesEquivalent(source, copy, dtoType, 0);
         }
         catch (Exception exception)
         {
             error = exception.GetType().Name + ": " + exception.Message;
         }
 
+        if (!passed)
+            dtoRoundTripFailures++;
+
         Summary.AppendLine("- " + name + ": " + (passed ? "PASS" : "FAIL") +
             "; payload=" + json + (string.IsNullOrEmpty(error) ? "" : "; error=" + error));
+    }
+
+    private static object CreateDtoFixture(Type type, int seed, int depth)
+    {
+        if (type == null || depth > 4)
+            return null;
+
+        if (type == typeof(string))
+            return "audit-" + seed;
+        if (type == typeof(bool))
+            return true;
+        if (type == typeof(int))
+            return 37 + seed;
+        if (type == typeof(float))
+            return 1.25f + seed;
+        if (type == typeof(double))
+            return 2.5d + seed;
+        if (type == typeof(Vector2))
+            return new Vector2(2.5f + seed, 7.25f + seed);
+        if (type.IsEnum)
+        {
+            Array values = Enum.GetValues(type);
+            return values.Length > 1 ? values.GetValue(1) : values.GetValue(0);
+        }
+
+        if (type.IsArray)
+        {
+            Type elementType = type.GetElementType();
+            Array array = Array.CreateInstance(elementType, 2);
+            array.SetValue(CreateDtoFixture(elementType, seed, depth + 1), 0);
+            array.SetValue(CreateDtoFixture(elementType, seed + 1, depth + 1), 1);
+            return array;
+        }
+
+        if (typeof(System.Collections.IList).IsAssignableFrom(type))
+        {
+            Type elementType = type.IsGenericType
+                ? type.GetGenericArguments()[0]
+                : typeof(object);
+            var list = (System.Collections.IList)Activator.CreateInstance(type);
+            list.Add(CreateDtoFixture(elementType, seed, depth + 1));
+            list.Add(CreateDtoFixture(elementType, seed + 1, depth + 1));
+            return list;
+        }
+
+        if (type.IsValueType)
+            return Activator.CreateInstance(type);
+
+        if (type.IsClass)
+        {
+            object instance = Activator.CreateInstance(type);
+            FieldInfo[] fields = type.GetFields(
+                BindingFlags.Instance | BindingFlags.Public);
+            for (int i = 0; i < fields.Length; i++)
+            {
+                FieldInfo field = fields[i];
+                if (field.IsInitOnly || field.IsNotSerialized)
+                    continue;
+
+                field.SetValue(
+                    instance,
+                    CreateDtoFixture(field.FieldType, seed + i, depth + 1));
+            }
+            return instance;
+        }
+
+        return null;
+    }
+
+    private static bool AreDtoValuesEquivalent(
+        object expected,
+        object actual,
+        Type type,
+        int depth)
+    {
+        if (expected == null || actual == null)
+            return expected == actual;
+        if (depth > 4)
+            return true;
+
+        if (type == typeof(float))
+            return Mathf.Approximately((float)expected, (float)actual);
+        if (type == typeof(Vector2))
+            return ((Vector2)expected).Equals((Vector2)actual);
+        if (type.IsPrimitive || type.IsEnum || type == typeof(string) ||
+            type == typeof(double) || type == typeof(decimal))
+            return expected.Equals(actual);
+
+        if (type.IsArray ||
+            typeof(System.Collections.IList).IsAssignableFrom(type))
+        {
+            var expectedList = expected as System.Collections.IList;
+            var actualList = actual as System.Collections.IList;
+            if (expectedList == null || actualList == null ||
+                expectedList.Count != actualList.Count)
+                return false;
+
+            Type elementType = type.IsArray
+                ? type.GetElementType()
+                : type.GetGenericArguments()[0];
+            for (int i = 0; i < expectedList.Count; i++)
+            {
+                if (!AreDtoValuesEquivalent(
+                        expectedList[i],
+                        actualList[i],
+                        elementType,
+                        depth + 1))
+                    return false;
+            }
+            return true;
+        }
+
+        if (type.IsClass)
+        {
+            FieldInfo[] fields = type.GetFields(
+                BindingFlags.Instance | BindingFlags.Public);
+            for (int i = 0; i < fields.Length; i++)
+            {
+                FieldInfo field = fields[i];
+                if (field.IsInitOnly || field.IsNotSerialized)
+                    continue;
+
+                if (!AreDtoValuesEquivalent(
+                        field.GetValue(expected),
+                        field.GetValue(actual),
+                        field.FieldType,
+                        depth + 1))
+                    return false;
+            }
+            return true;
+        }
+
+        return expected.Equals(actual);
     }
 
     private static void AuditScripts(string[] guids)
