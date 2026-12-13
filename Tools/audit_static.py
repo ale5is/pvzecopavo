@@ -770,7 +770,8 @@ _expensive_patterns = {
     "component-search": re.compile(r"\b(?:GetComponent|GetComponentInChildren|GetComponentInParent|GetComponentsInChildren)\s*(?:<[^>]+>)?\s*\("),
     "instantiate-destroy": re.compile(r"\b(?:Instantiate|Destroy|DestroyImmediate)\s*\("),
     "linq": re.compile(r"\.(?:Where|Select|OrderBy|OrderByDescending|FirstOrDefault|ToList|ToArray|Any|Count|Distinct)\s*\("),
-    "managed-allocation": re.compile(r"\bnew\s+(?:List|Dictionary|HashSet|Queue|Stack|StringBuilder|WaitFor|Vector|Quaternion|RaycastHit|\w+\[)"),
+    # Unity value types (Vector2/3, Quaternion, RaycastHit) are not managed heap allocations.
+    "managed-allocation": re.compile(r"\bnew\s+(?:List|Dictionary|HashSet|Queue|Stack|StringBuilder|WaitFor|\w+\[)"),
     "serialization-io": re.compile(r"\b(?:JsonUtility|File\.|Directory\.|PlayerPrefs)"),
     "spatial-query": re.compile(r"\b(?:GetGridByWorldPos|GetFarestGrid|GetCurrMap|OverlapCircle|OverlapBox|Raycast|SphereCast)\s*\("),
     "coroutine-scheduling": re.compile(r"\b(?:StartCoroutine|Invoke|InvokeRepeating)\s*\("),
