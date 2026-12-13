@@ -45,12 +45,11 @@ class LegacyHostPasswordEventTests(unittest.TestCase):
         parent_transform = yaml_document(self.scene, "4126")
         self.assertIn("m_GameObject: {fileID: 429}", parent_transform)
 
-    def test_broken_listener_targets_missing_uimanager_method(self):
+    def test_inactive_legacy_host_password_button_has_no_stale_listener(self):
         button = yaml_document(self.scene, "1542381416")
         self.assertIn("m_GameObject: {fileID: 191}", button)
-        self.assertIn("m_Target: {fileID: 5764}", button)
-        self.assertIn("m_TargetAssemblyTypeName: UIManager, Assembly-CSharp", button)
-        self.assertIn("m_MethodName: ConfirmPassword", button)
+        self.assertIn("m_Calls: []", button)
+        self.assertNotIn("ConfirmPassword", button)
         self.assertNotRegex(self.ui_manager, r"\bConfirmPassword\s*\(")
 
     def test_current_host_flow_uses_separate_multiplayer_canvas(self):
@@ -64,7 +63,7 @@ class LegacyHostPasswordEventTests(unittest.TestCase):
         self.assertIn("m_Name: HostGameC", host_canvas)
 
         self.assertIn("public void OpenHostCanvas()", self.multiplayer_ui)
-        self.assertIn("public void CreateGame()", self.multiplayer_ui)
+        self.assertIn("public async void CreateGame()", self.multiplayer_ui)
         self.assertNotIn("public void StartHost()", self.multiplayer_ui)
         self.assertIn("MultiplayerUI.Instance?.OpenHostCanvas();", self.host_button)
 

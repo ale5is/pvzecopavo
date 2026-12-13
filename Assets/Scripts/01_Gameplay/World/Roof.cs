@@ -70,7 +70,8 @@ public class Roof : MapBase
 				if (GridList[k].Point.x == 0 || GridList[k].Point.x == 1 || GridList[k].Point.x == 2)
 				{
 					PlantBase newPlant = PlantManager.Instance.GetNewPlant(PlantType.Pot);
-					SeedBank.Instance.PlantConfirm(newPlant, GridList[k], 0, 3, null);
+						if (newPlant != null && !SeedBank.Instance.PlantConfirm(newPlant, GridList[k], 0, 3, null))
+							Object.Destroy(newPlant.gameObject);
 				}
 			}
 		}

@@ -813,12 +813,9 @@ Shader "LitPlantShader2"
         }
     }
 
-    // EXPERIMENTAL DRAFT ONLY — NOT GLES2-COMPILABLE OR APPROVED FOR MIGRATION.
-    // This mechanical copy still contains URP Core.hlsl, Core2D.hlsl, LightingUtility.hlsl,
-    // CombinedShapeLightShared.hlsl and NormalsRenderingShared.hlsl dependencies.
-    // A real GLES2 implementation must replace these passes with audited CGPROGRAM/UnityCG
-    // code and explicitly preserve or formally account for Light2D and normal rendering.
-    // Do not import this draft into Assets or assign it to materials.
+    // GLES2 fallback draft; Android/GLES2 shader compilation has not been verified.
+    // Light2D blend style 0 and the normal-rendering pass are retained.
+    // Device rendering and visual parity still require runtime validation.
 SubShader
     {
         Tags

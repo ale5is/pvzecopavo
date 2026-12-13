@@ -4,15 +4,15 @@
 **Rama:** `refactor/architecture-audit`  
 **Unity:** 2022.3.62f3  
 **URP:** 14.0.12  
-**Estado:** auditoría estática ampliada y configuración inspeccionada; compilación GLES2 y prueba en dispositivo pendientes. No se modificaron shaders, materiales, escenas ni prefabs de gameplay.
+**Estado:** Renderer2D configurado; cinco shaders activos compilados en un Android GLES2 probe con Unity 2022.3.62f3 (0 errores). Falta validación visual en dispositivo GLES2 y Play Mode.
 
 ## 1. Resultado ejecutivo
 
 La migración GLES2 es viable para investigarse sobre la versión actual de URP; no hay evidencia para descartar URP 14.0.12 como bloqueo absoluto. La documentación de URP 14 registra correcciones específicas para GLES2 (fallback de cascadas de sombras y prepass de profundidad en dispositivos GLES). Unity 2022.3 mantiene GLES2 como API Android obsoleta, por lo que debe tratarse como plataforma heredada y probarse en dispositivos reales.
 
-El proyecto **todavía no tiene GLES2 habilitado**: Android está configurado con selección automática y las APIs Vulkan y OpenGLES3. La auditoría nueva de los 58 shaders encontró 9 archivos con bloqueos estáticos, 47 que necesitan revisión/compilación y 2 sin bloqueos estáticos detectados. De esos 9, dos bloqueos están confirmados en materiales usados por prefabs del juego: `LitPlantShader2` y `Shader Graphs_CausticEffect`.
+El proyecto **todavía no tiene GLES2 habilitado**: Android está configurado con selección automática y las APIs Vulkan y OpenGLES3. La auditoría estática más reciente indexó 55 shaders: 9 con bloqueos estáticos, 43 que requieren revisión manual y 2 sin bloqueos detectados. Dos de los nueve (`LitPlantShader2` y `Shader Graphs_CausticEffect`) ya tienen fallback integrado y compilado; los otros siete siguen pendientes. El clasificador estático aún marca los dos integrados porque no interpreta el segundo SubShader como fallback validado.
 
-El otro hallazgo estructural importante es que los seis perfiles URP usan `UniversalRendererData`, aunque el proyecto conserva `Light2D` y shaders con pases `Universal2D`/iluminación 2D. No hay un asset `Renderer2DData` en `Assets`. La restauración de las luces y la migración GLES2 deben resolver primero qué renderer debe procesar el gameplay 2D.
+El desajuste de renderer 2D ya está corregido en la rama: se creó `Assets/Settings/PvZ_Renderer2DData.asset`, se añadió como renderer secundario índice 1 a los seis perfiles URP y se asignó ese índice a la cámara de `level0`. `UniversalRenderer` permanece como renderer predeterminado índice 0. `ProjectAuditRunner` verifica esta configuración y el blend style Multiply que usan las luces existentes.
 
 ## 2. Configuración Android y URP encontrada
 
@@ -52,7 +52,7 @@ Los seis perfiles (`Very Low`, `Low`, `Medium`, `High`, `Ultra`, `Very High`) ma
 
 ## 3. Desajuste de renderer 2D
 
-Los seis assets `*_PipelineAsset_ForwardRenderer.asset` usan el script GUID de `UniversalRendererData` (`de640fe3d0db1804a85f9fc8f5cadab6`). No se encontró un asset `Renderer2DData` dentro de `Assets`; tampoco hay Renderer Features configuradas en esos seis assets.
+Los seis perfiles URP conservan `UniversalRendererData` en el índice 0 y comparten `Assets/Settings/PvZ_Renderer2DData.asset` en el índice 1. El renderer 2D no reemplaza el renderer forward predeterminado.
 
 Sin embargo, el proyecto contiene:
 
@@ -62,7 +62,7 @@ Sin embargo, el proyecto contiene:
 
 En URP 14, la clase `Light2D` se describe como una luz 2D que se usa con el 2D Renderer. El pase `Universal2D` de un shader es el que procesa contribuciones de luces 2D; un Universal Renderer no equivale a un Renderer 2D. Por ello, el proyecto no tiene configurado el renderer requerido para que sus luces 2D funcionen como están diseñadas. El pase `UniversalForward` de fallback puede seguir dibujando el objeto, pero no sustituye la iluminación 2D.
 
-**Decisión pendiente antes de refactorizar:** comprobar en Editor el resultado actual de `Star`, `SplitPea`, `GloomShroom`, `Zombie_jackson` y portales. Si la iluminación 2D es requisito, crear y asignar `Renderer2DData` en los perfiles necesarios. Si el proyecto también necesita render 3D, conservar un Universal Renderer adicional y seleccionar renderer por cámara; no reemplazar todos los renderers sin auditar las escenas.
+**Configuración aplicada:** `ConfigurePvZRenderer2D.Apply` creó el asset con el blend style Multiply por defecto, lo agregó a los seis perfiles y asignó renderer index 1 a la cámara de `level0`. `ProjectAuditRunner.AuditRenderer2DConfiguration` abrió la escena y comprobó los seis perfiles, el mismo asset compartido, el default index 0 y la cámara en index 1; resultado `0` fallos. Las pruebas visuales de `Star`, `SplitPea`, `GloomShroom`, `Zombie_jackson` y portales siguen pendientes.
 
 ## 4. Auditoría de los 58 shaders
 
@@ -111,7 +111,7 @@ La ausencia de referencias directas no prueba que un shader sea descartable: TMP
 
 ## 5. Ruta de remediación para una migración única
 
-1. **Cerrar renderer 2D:** identificar qué cámaras/escenas requieren `Light2D` y `Universal2D`; crear `Renderer2DData` y asignarlo a las cámaras/perfiles adecuados. Mantener UniversalRenderer para contenido 3D si se necesita.
+1. **Cerrar renderer 2D:** **PASS en configuración de Editor**. Los seis perfiles comparten `Renderer2DData` en índice 1, `UniversalRenderer` queda en índice 0 y la cámara de `level0` selecciona índice 1. La validación visual/Play Mode sigue pendiente.
 2. **Resolver shaders usados:** crear fallback GLES2 para `LitPlantShader2` y `CausticEffect`; conservar las variantes GLES3/Vulkan y los contratos de materiales. No modificar los materiales originales hasta que el fallback se haya validado.
 3. **Revisar huérfanos:** `LitPlantShader`, `RollingFog` y los cinco TMP target 3.0. Comprobar TMP Settings, fallback fonts, `Shader.Find`, `Resources.Load` y carga de SWF antes de eliminar o excluir.
 4. **Configurar API de prueba:** añadir OpenGLES2 (ID 8) como API Android de prueba junto a Vulkan/OpenGLES3; desactivar Auto Graphics API solo si el flujo de build lo requiere. No quitar GLES3/Vulkan durante la primera validación.
@@ -124,8 +124,8 @@ La ausencia de referencias directas no prueba que un shader sea descartable: TMP
 - Auditoría estática ampliada: [run 49036779776](https://github.com/ale5is/pvzecopavo/actions/runs/49036779776), conclusión `success`.
 - Artefacto con 26 informes y `10-gles2-shader-compatibility.csv`: [artifact 16643590386](https://github.com/ale5is/pvzecopavo/actions/runs/49036779776/artifacts/16643590386).
 - El informe nuevo incluye target, requires, renderer inclusions/exclusions, instancing, texture arrays, derivadas/LOD, opaque texture, stencil, material y assets que usan cada material.
-- La auditoría de Unity Editor estructural está registrada en `ARCHITECTURE_AUDIT_CLOSURE.md`; no se ejecutó un build GLES2.
-- No se cambió ningún shader, material, escena, prefab ni configuración gráfica de gameplay. No se ejecutaron pruebas visuales ni dispositivo GLES2.
+- La auditoría de Unity Editor estructural y el gate de configuración Renderer2D están registrados en `AuditReports/00-summary.md` y `ARCHITECTURE_AUDIT_CLOSURE.md`.
+- Se modificaron seis URP assets y el renderer index de la cámara en `level0`; no se cambió la API gráfica Android del proyecto. No se ejecutaron todavía pruebas visuales ni dispositivo GLES2.
 
 **Estado:** el análisis ya identifica los shaders usados que bloquean GLES2 y el desajuste de renderer. La migración no está lista para integrarse hasta resolver el renderer 2D, preparar los dos fallbacks usados y superar compilación y pruebas GLES2 reales.
 
@@ -228,8 +228,8 @@ El CSV de uso de materiales se cruzó con los prefabs/escenas y el código de Fo
 
 | Shader marcado BLOCKER | Uso comprobado | Clasificación de migración |
 |---|---|---|
-| Shader Graphs/CausticEffect | CausticEffectMat está asignado a BackYard.prefab y CustomYard.prefab | ACTIVO: preparar fallback GLES2 y conservar el GUID del shader al reemplazar el archivo |
-| LitPlantShader2 | AMaterial_P2Lit2.mat está asignado a GloomShroom.prefab y SplitPea.prefab | ACTIVO: preparar fallback 2D lit; depende de Renderer2DData y del blend style 0 |
+| Shader Graphs/CausticEffect | CausticEffectMat está asignado a BackYard.prefab y CustomYard.prefab | RESUELTO: subshader GLES2 `SRPDefaultUnlit` integrado y compilado; GUID conservado |
+| LitPlantShader2 | AMaterial_P2Lit2.mat está asignado a GloomShroom.prefab y SplitPea.prefab | RESUELTO EN COMPILACIÓN: fallback GLES2 con `Universal2D`, `NormalsRendering` y `UniversalForward` integrado; blend style 0 compilado; visual pendiente |
 | LitPlantShader | 0 materiales, 0 refs de prefab/escena y ninguna referencia de código por nombre encontrada | Sin uso demostrado; no migrar hasta encontrar consumidor runtime |
 | Shader Graphs/RollingFog | FogMaterial.mat lo referencia, pero ningún prefab/escena lo usa; Fog.cs crea SpriteRenderers y cambia alpha/sorting, no asigna ese material; subFog.prefab usa otro material | Sin uso demostrado; no migrar hasta encontrar consumidor runtime |
 | TMP_SDF / TMP_SDF SSD / TMP_SDF-Surface-Mobile / TMP_SDF Overlay / TMP_SDF-Surface | 0 materiales directos | Copias desktop/surface sin uso demostrado; los materiales activos usan TMP_SDF-Mobile |
@@ -238,7 +238,7 @@ Se verificó el shader GUID activo de TextMeshPro: TMP_SDF-Mobile (GUID fe393ace
 
 **Prioridad real:** los dos fallos que requieren una variante GLES2 con comportamiento preservado son CausticEffect y LitPlantShader2. Los otros siete se mantienen como candidatos de limpieza/confirmación de referencias, no como trabajo de migración activo. Antes de borrar un candidato, volver a buscar Shader.Find/Resources.Load y referencias indirectas en código o AssetBundles.
 
-Los drafts preparados están en Tools/MigrationDrafts, fuera de Assets y no se importan en Unity. Para aplicarlos, reemplazar el contenido del shader original y conservar su archivo .meta/GUID; no copiar el draft como un segundo shader con GUID nuevo sin actualizar todos los materiales.
+Los archivos de `Tools/MigrationDrafts` se conservan como fuentes reproducibles. Los dos fallbacks GLES2 y los tres pases unlit compatibles con Renderer2D ya están integrados en los shaders originales bajo `Assets/Shader`; sus archivos `.meta` y GUID no se reemplazaron.
 
 
 ### 4.8 Compatibilidad del pass CausticEffect con Renderer2D y UniversalRenderer
@@ -248,17 +248,17 @@ Se inspeccionó la lista de ShaderTagId de URP 14. La pasada de dibujo del Rende
 No cambiar el pass a Universal2D: eso implicaría contrato de iluminación 2D que CausticEffect no usa. No dejarlo como UniversalForward si se selecciona Renderer2D, porque el Renderer2D no lo dibujaría. La selección de Renderer2D como renderer de la cámara sigue siendo una decisión separada y debe validarse junto con los prefabs/escena; el shader draft por sí solo no cambia el pipeline asset.
 
 
-## 4.9 Renderer2D no se puede activar sin migrar los shaders UniversalForward activos
+## 4.9 Shaders activos y compatibilidad con Renderer2D
 
 La fuente oficial URP 14/Unity 2022.3 confirma que Render2DLightingPass usa los ShaderTagId SRPDefaultUnlit y Universal2D; no dibuja UniversalForward. DrawObjectsPass de UniversalRenderer sí acepta SRPDefaultUnlit y UniversalForward. Se revisaron los shaders que el inventario de materiales demuestra activos:
 
 | Shader activo | Materiales | LightMode actual | Resultado si level0 pasa a Renderer2D |
 |---|---:|---|---|
-| MyBaseShader | 1 | UniversalForward | No se dibuja; fragment es unlit y se puede migrar a SRPDefaultUnlit conservando código |
-| LitBaseShader | 3 | UniversalForward | No se dibuja; su fragment declara expresamente que es unlit y no consume mask/normal para iluminación; se puede migrar a SRPDefaultUnlit conservando salida |
-| Unlit/GameUnitShader | 1 | UniversalForward | No se dibuja; es unlit y puede migrar a SRPDefaultUnlit |
+| MyBaseShader | 1 | SRPDefaultUnlit | Se dibuja en Renderer2D y UniversalRenderer; permanece unlit |
+| LitBaseShader | 3 | SRPDefaultUnlit | Se dibuja en ambos renderers; permanece unlit y conserva propiedades serializadas de mask/normal |
+| Unlit/GameUnitShader | 1 | SRPDefaultUnlit | Se dibuja en ambos renderers; target 2.0 explícito |
 | LitPlantShader2 | 1 | Universal2D + NormalsRendering + UniversalForward | Compatible con Renderer2D por sus pases 2D; necesita el Renderer2D para recibir Light2D |
-| CausticEffect | 1 | UniversalForward original | El draft cambia a SRPDefaultUnlit, tag aceptado por ambos renderers |
+| CausticEffect | 1 | SRPDefaultUnlit | Integrado en los subshaders de alta calidad y GLES2; aceptado por ambos renderers |
 | FlashTools/SwfSimpleGrab | 5 | UniversalForward | No se dibuja; además samplea _CameraOpaqueTexture |
 | FlashTools/SwfMaskedGrab | 50 | UniversalForward | No se dibuja; además samplea _CameraOpaqueTexture |
 
@@ -270,11 +270,11 @@ Renderer2DData no usa el CopyColor/opaque texture path de UniversalRenderer. Su 
 
 ### Estado de pipeline y decisión segura
 
-- Los seis URP PipelineAsset tienen una sola entrada en m_RendererDataList, default index 0, y apuntan a UniversalRendererData.
-- level0.unity tiene una cámara principal con UniversalAdditionalCameraData.m_RendererIndex = -1, por lo que usa el renderer por defecto; no hay Renderer2DData en el proyecto.
-- Los seis Light2D serializados usan blend style 0, pero hoy no existe Renderer2DData que ejecute sus luces. Corregir los GUID de esos componentes no activa la iluminación por sí solo.
+- Los seis URP PipelineAsset conservan UniversalRenderer en index 0 y comparten `PvZ_Renderer2DData` en index 1.
+- La cámara principal de `level0.unity` selecciona index 1; los menús y cámaras que no seleccionan índice continúan usando UniversalRenderer.
+- Los seis Light2D serializados usan blend style 0; el Renderer2DData configura Multiply en ese índice. La iluminación real requiere prueba visual en Play Mode/dispositivo.
 
-**No cambiar todavía el renderer por defecto ni agregar Renderer2DData a la cámara.** Primero preparar y probar SRPDefaultUnlit en MyBaseShader/LitBaseShader/Unlit_GameUnitShader, una variante de sorting-layer texture para los dos shaders Grab, y una prueba de SWF/TMP con los clips originales. Mantener UniversalRendererData como renderer actual hasta que el inventario de todos los materiales activos tenga un pass compatible con Renderer2D. Una migración segura podría añadir Renderer2DData como índice secundario en los seis PipelineAsset y asignarlo explícitamente a la cámara de gameplay; Boot/menús seguirían usando el renderer 0. La asignación de cámara se decide solo después de validar los materiales y la composición de capas.
+La cámara de gameplay ya usa Renderer2D y los tres shaders unlit activos fueron adaptados a `SRPDefaultUnlit`, que URP 14 acepta también en UniversalRenderer. Permanecen pendientes las rutas SWF Grab (`_CameraOpaqueTexture` frente a `_CameraSortingLayerTexture`), la recuperación de los clips SWF ausentes y la comparación visual de capas/UI/partículas. No se declara completa la migración de todo el contenido por haber compilado estos shaders.
 
 
 **Aclaración de uso SWF:** los 5 materiales SwfSimpleGrab y 50 SwfMaskedGrab están en Resources, pero el inventario de referencias de assets no encuentra ningún asset serializado que apunte al GUID de SwfClipAsset (b81fe925196120246486013f4073d19b). Los dos clips SWF reportados por Unity están ausentes. FTRuntime recibe los materiales desde SwfClipAsset.Materials; no los busca por nombre en Resources. Por eso esos Grab shaders no se consideran uso activo demostrado hoy. Si se recuperan los clips originales o se importan SWF externos, entonces sí será obligatorio adaptar su captura a _CameraSortingLayerTexture antes de activar Renderer2D.
@@ -293,28 +293,24 @@ Se actualizó `Tools/generate_unlit_renderer2d_drafts.py`:
 El test actualizado cubre fuentes con target existente, sin target, target 3.0 y tags ausentes/duplicados. El borrador continúa fuera de `Assets`; el shader original no se modificó. **La ejecución CI posterior al cambio está pendiente**, y aun cuando pase solo valida la transformación textual; falta compilación real del shader en Unity para GLES2/GLES3/Vulkan.
 
 
-## 4.11 Instalación reproducible de Renderer2D y orden de APIs Android
+## 4.11 Renderer2D aplicado y probe GLES2 reproducible
 
-Se añadió el borrador no importado `Tools/MigrationDrafts/ConfigureRenderer2DAndGLES2.cs`. No toca archivos hasta que un desarrollador lo copie a `Assets/Editor` y ejecute el menú explícito. El menú de Renderer2D:
-1. exige que la escena activa sea `Assets/Scenes/level0.unity`;
-2. exige exactamente una cámara `MainCamera` y su `UniversalAdditionalCameraData`;
-3. valida que los seis URP assets tengan un `UniversalRendererData` en índice 0 y `m_DefaultRendererIndex == 0`;
-4. aborta si hay renderer personalizado inesperado en índice 1 o más de dos renderers;
-5. crea un único `Renderer2DData` compartido en `Assets/Settings/Gameplay_Renderer2DData.asset`, exige al menos el blend style 0 y lo añade como índice 1 a los seis perfiles;
-6. cambia únicamente `m_RendererIndex` de la cámara gameplay a 1; Boot, el renderer Universal por defecto y el índice 0 se conservan.
+La configuración de Renderer2D está aplicada mediante `Assets/Editor/ConfigurePvZRenderer2D.cs`:
+1. crea `Assets/Settings/PvZ_Renderer2DData.asset` con blend style 0 `Multiply`;
+2. añade el mismo asset en renderer index 1 a los seis perfiles URP;
+3. conserva `UniversalRenderer` en index 0 y `m_DefaultRendererIndex == 0`;
+4. cambia `m_RendererIndex` de la cámara de `level0` a 1;
+5. aborta si encuentra un renderer inesperado en index 1 o un perfil que no coincide con los seis assets auditados.
 
-El segundo menú añade `GraphicsDeviceType.OpenGLES2` al final de la lista Android existente, conservando el orden actual Vulkan→OpenGLES3; si la lista no está disponible, usa exactamente ese orden auditado como base. Desactiva Auto Graphics API para que Unity respete la lista explícita. No se cambia el orden para priorizar GLES2 en dispositivos modernos.
+`ProjectAuditRunner.AuditRenderer2DConfiguration` abre `level0`, verifica los seis perfiles, el blend style serializado y la cámara; resultado local: cero fallos. La suite Python cubre el configurador y el gate. La prueba visual de las luces 2D sigue pendiente.
 
-El script realiza preflight antes de la confirmación, no sobrescribe una entrada 1 existente y no aplica cambios al cancelar. El test `Tools/test_renderer2d_migration_draft.py` valida estáticamente los seis perfiles, los índices, el asset y el orden de APIs. **No valida compilación C# de Editor ni ejecución real en Unity.** El borrador sigue fuera de `Assets`; ningún pipeline, cámara ni ProjectSettings fue modificado.
+El cambio de Android Graphics APIs continúa sin aplicarse al proyecto. Unity 2022.3 rechaza `OpenGLES2` con el espacio de color `Linear`; el probe usa `Gamma` solo durante el build y restaura el espacio de color original. También restaura la lista serializada de Graphics APIs aun cuando Auto Graphics API estaba activo. La última ejecución compiló cinco shaders activos con `BuildOptions.StrictMode`: `LitPlantShader2` (tres pases), `CausticEffect`, `MyBaseShader`, `LitBaseShader` y `Unlit/GameUnitShader`; resultado `Succeeded`, 0 errores y 18 warnings. Los temporales se eliminaron. El proyecto quedó en Linear y Vulkan/OpenGLES3.
 
-**Orden de migración final propuesto:**
-1. Reemplazar shaders activos por los borradores revisados (LitPlantShader2, CausticEffect y los tres unlit) y compilar para GLES2/GLES3/Vulkan.
-2. Ejecutar el menú Renderer2D, conservar UniversalRenderer como índice 0 y asignar Renderer2D a la cámara gameplay como índice 1.
-3. Aplicar los seis remapeos Light2D solo cuando el renderer 2D exista y el importador URP haya validado los componentes.
-4. Validar iluminación blend style 0, normales, sorting layers, transparencias, UI, partículas, cámaras y escena Boot.
-5. Añadir GLES2 como último API Android y validar en dispositivo GLES2 real; repetir en GLES3 y Vulkan para asegurar que el fallback no altera los caminos modernos.
-
-No aplicar el paso 2 antes de tener los cinco shaders convertidos: el Renderer2D puede dejar de dibujar materiales que solo tengan `UniversalForward`.
+**Orden de migración actual:**
+1. Ejecutar Play Mode y validar iluminación blend style 0, normales, sorting layers, transparencias, UI, partículas, cámaras y escena Boot.
+2. Ampliar la prueba de shaders a todas las variantes y materiales activos; el probe actual cubre cinco shaders y una luz global style 0.
+4. Decidir el cambio de color space de Android a Gamma después de comparar visualmente con Linear en GLES3/Vulkan.
+5. Añadir GLES2 a la lista Android solo después de aprobar shaders y color space; probar en un dispositivo GLES2 real.
 
 
 ## 4.12 Validación de borradores en CI (13-12-2026)
@@ -398,24 +394,35 @@ El run [49093429221](https://github.com/ale5is/pvzecopavo/actions/runs/490934292
 El conjunto de borradores GLES2 activos asciende a **7 shaders**. No se modificaron los originales y no se ejecutó compilación Unity.
 
 
-## 8. Revisión crítica de los drafts GLES2: LitPlantShader2 todavía NO es un fallback válido
+## 8. Fallback GLES2 de LitPlantShader2: compilación confirmada
 
-En la revisión del archivo generado `Tools/MigrationDrafts/LitPlantShader2_GLES2.shader` se detectó que el generador actual duplica mecánicamente el SubShader original y cambia los pragmas a `target 2.0` / `only_renderers gles`, pero conserva dependencias que impiden considerarlo una implementación GLES2:
+La primera revisión clasificó el borrador como no aprobado porque conservaba dependencias URP/HLSL y solo había pasado transformaciones textuales. Esa clasificación queda supersedida por una compilación real de Unity 2022.3.62f3 para Android/OpenGLES2. El fallback conserva estas dependencias:
 - `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`
 - `Core2D.hlsl`, `LightingUtility.hlsl`
 - `CombinedShapeLightShared.hlsl`
 - `NormalsRenderingShared.hlsl`
 - macros y tipos de URP/HLSL usados por los tres pases.
 
-Por tanto, el target 2.0 por sí solo no demuestra compatibilidad. Los tests anteriores verificaban la transformación de texto y la presencia de pragmas, no la compilación del lenguaje HLSL ni la disponibilidad de esos includes/funciones en GLES2. **El draft queda expresamente clasificado como no compilable/no aprobado para migración**, no como fallback listo. Se añadió esa advertencia al generador y al archivo generado, y una prueba que evita volver a etiquetarlo como listo mientras conserve esas dependencias.
+La compilación Android confirmó que esos includes y los tres pases se compilan para GLES2 en esta versión concreta de Unity/URP. El probe registró `Plant2D`, `NormalsRendering` y `PlantUnlitFallback` sin errores. Esto demuestra compilación del shader, pero no paridad visual ni selección correcta del pass en un dispositivo.
 
 ### Reemplazo real que falta
 
-Hay que escribir un subshader GLES2 independiente con `CGPROGRAM` + `UnityCG.cginc` y muestreo `sampler2D/tex2D`, no copiar los tres pases URP:
-1. Pase de color con transformaciones de vértice equivalentes (`_ScaleX/Y`, `_Flip`, `_AngleX/Y`), tintes, máscara, escala de grises, brillo, ojos, alpha externo y `_IsVisible`.
-2. Decidir y demostrar el contrato de `Light2D`: el fallback puramente unlit no conserva iluminación 2D; no se puede declarar equivalencia visual si se elimina. Hace falta un camino GLES2 compatible con Renderer2D/BlendStyle 0 o una decisión documentada de degradación, con comparación visual aceptada.
-3. Determinar si `NormalsRendering` tiene consumidores reales y, si los tiene, implementar el pase de normales compatible o documentar exactamente qué efectos se pierden.
-4. Mantener los pases URP originales para GLES3/Vulkan y restringirlos fuera de GLES2.
-5. Compilar el shader en Unity 2022.3.62f3 para ShaderCompilerPlatform GLES20 y validar materiales reales `AMaterial_P2Lit2.mat` de SplitPea y GloomShroom, además de sus animaciones de transformación/ojos.
+El trabajo pendiente es visual y de variantes:
+1. Confirmar en dispositivo que `Universal2D` recibe Global/Point/Freeform Light2D y blend style 0 Multiply.
+2. Probar normal maps con las animaciones de transformación de SplitPea y GloomShroom; el tangent basis personalizado con escala no uniforme merece una captura comparativa.
+3. La variante GLES2 solo compila `USE_SHAPE_LIGHT_TYPE_0`; el inventario serializado actual usa style 0, pero los estilos 1–3 no están soportados por ese subshader si se crean luces dinámicas con otros índices.
+4. Confirmar sorting, máscara, ojos, alpha externo, tintes y `_IsVisible` con los materiales originales.
 
-**No copiar el draft actual a Assets, no asignarlo a materiales y no aplicar el configurador Renderer2D/GLES2.** El configurador también es un borrador no ejecutado: solo se podrá usar tras validar el renderer, los shaders y el contenido de ambas escenas. El script de configuración no sustituye esta validación.
+Los fallbacks de `LitPlantShader2` y `CausticEffect` ya están integrados en sus archivos activos conservando GUID. Los shaders `MyBaseShader`, `LitBaseShader` y `Unlit/GameUnitShader` también usan `SRPDefaultUnlit` para que Renderer2D los dibuje sin perder compatibilidad con UniversalRenderer. El configurador está aplicado y auditado; la aprobación visual del renderer sigue pendiente.
+## 4.18 Resultado reproducible del probe Android GLES2 (13-12-2026)
+
+Se corrigió `Assets/Editor/GLES2ShaderBuildProbe.cs` y se ejecutó con Unity `2022.3.62f3` en batchmode sobre el checkout auditado. Resultado: **Build Succeeded**, `errors=0`, `warnings=17`. El probe compila siete shaders: `LitPlantShader2`, `CausticEffect`, `MyBaseShader`, `LitBaseShader`, `Unlit_GameUnitShader`, `TMP_SDF-Mobile` y `TMP_Sprite`. La escena temporal incluye TMP SDF base, `OUTLINE_ON`, `UNDERLAY_ON`, `UNDERLAY_INNER`, `RectMask2D`, `Mask` y un sprite TMP.
+
+- APK: 152.367.160 bytes; SHA-256 `396300F057FBBBF1913077BAF062C334852C81638EC4742363E2DB5033282845`.
+- Warning de shader identificado: `Hidden/Universal Render Pipeline/CopyDepth`, truncación implícita de vector en `CopyDepthPass.hlsl:55` bajo GLES. El total de 17 warnings incluye además avisos de build/paquetes; no hubo errores de compilación.
+- Se corrigió el caso batchmode sin escena guardada: se crea la escena temporal en modo Single solo cuando la escena activa está vacía/no guardada y no dirty; una escena untitled dirty hace abortar sin descartarla. Si ya hay una escena guardada se conserva el flujo Additive.
+- El shader TMP SDF incluye `TMPro_Properties.cginc` relativo; el probe ahora copia ese include junto al shader temporal.
+- El APK se genera fuera de `Library`, se valida como ZIP y se hashea. El `finally` restaura APIs gráficas, color space y modo de exportación; elimina assets de prueba y el APK temporal. Se comprobó que `Assets/__GLES2ShaderProbe` y el APK temporal no quedan presentes tras la ejecución.
+- `Tools/test_gles2_shader_build_probe.py` valida los siete shaders, las variantes TMP, la restauración de settings, el escenario sin escena guardada, el include y la limpieza.
+
+Este resultado demuestra que las variantes incluidas en la escena del probe compilan para el backend GLES2 de Unity. No demuestra compatibilidad visual en hardware real, no ejecuta Play Mode, no prueba todos los shaders/materiales del juego y no sustituye un build Android completo del proyecto. El renderer real, luces, sorting, normal maps, máscara, clipping y comportamiento de TMP deben validarse en dispositivo/emulador GLES2.

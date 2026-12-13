@@ -34,6 +34,34 @@ class RemapTests(unittest.TestCase):
                 self.assertIn("m_Name: keep-me", updated)
                 self.assertIn("value: 42", updated)
 
+    def test_exact_inventory_targets_are_idempotent(self):
+        inventory = TOOL.load_expected_targets()
+        (asset, component_id), _ = next(iter(inventory.items()))
+        expected_for_asset = [
+            (key[1], item) for key, item in inventory.items() if key[0] == asset
+        ]
+        blocks = []
+        for target_id, expected in expected_for_asset:
+            blocks.append(
+                f"--- !u!114 &{target_id}\nMonoBehaviour:\n"
+                f"  m_GameObject: {{fileID: 123}}\n"
+                f"  m_Script: {{fileID: {expected['synthetic_script_file_id']}, "
+                f"guid: {expected['synthetic_guid']}, type: 3}}\n"
+                "  m_Name: keep-me\n  value: 42\n"
+            )
+        source = "\n".join(blocks)
+        updated, changed, errors = TOOL.transform_yaml(source, asset, TOOL.load_mapping())
+        self.assertFalse(errors)
+        self.assertEqual(changed, [target_id for target_id, _ in expected_for_asset])
+        for _, expected in expected_for_asset:
+            self.assertIn(f"guid: {expected['replacement_guid']}", updated)
+        second_pass, already_mapped, second_errors = TOOL.transform_yaml(
+            updated, asset, TOOL.load_mapping()
+        )
+        self.assertEqual(second_pass, updated)
+        self.assertEqual(already_mapped, [target_id for target_id, _ in expected_for_asset])
+        self.assertFalse(second_errors)
+
     def test_light2d_remap_requires_exact_target_and_old_reference(self):
         source = (
             "--- !u!114 &114044625135789424\nMonoBehaviour:\n"
@@ -50,6 +78,12 @@ class RemapTests(unittest.TestCase):
             updated,
         )
         self.assertIn("m_Intensity: 0.6", updated)
+        second_pass, already_mapped, second_errors = TOOL.transform_yaml(
+            updated, "Assets/GameObject/Star.prefab", {}
+        )
+        self.assertEqual(second_pass, updated)
+        self.assertEqual(already_mapped, ["114044625135789424"])
+        self.assertFalse(second_errors)
 
     def test_light2d_rejects_unexpected_source_reference(self):
         source = (

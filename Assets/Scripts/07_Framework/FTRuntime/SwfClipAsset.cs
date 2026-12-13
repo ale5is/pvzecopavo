@@ -55,6 +55,22 @@ namespace FTRuntime
 				}
 			}
 
+				public void ReleaseCachedMesh()
+				{
+					if (!_cachedMesh)
+					{
+						_cachedMesh = null;
+						return;
+					}
+
+					if (Application.isPlaying)
+						UnityEngine.Object.Destroy(_cachedMesh);
+					else
+						UnityEngine.Object.DestroyImmediate(_cachedMesh);
+
+					_cachedMesh = null;
+				}
+
 			public Frame()
 			{
 				Labels = new string[0];
@@ -100,5 +116,20 @@ namespace FTRuntime
 			AssetGUID = string.Empty;
 			Sequences = new List<Sequence>();
 		}
+
+			private void OnDestroy()
+			{
+				if (Sequences == null)
+					return;
+
+				foreach (Sequence sequence in Sequences)
+				{
+					if (sequence?.Frames == null)
+						continue;
+
+					foreach (Frame frame in sequence.Frames)
+						frame?.ReleaseCachedMesh();
+				}
+			}
 	}
 }

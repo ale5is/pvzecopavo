@@ -887,11 +887,18 @@ public class PlantCard : MonoBehaviour
             {
                 if (grid == InGridGrids[k])
                 {
-                    SeedBank.Instance.PlantConfirm(plant, grid, NeedSun, isImitater ? 2 : 0, GameManager.Instance.LocalPlayerSave.playerName);
+                    if (!SeedBank.Instance.PlantConfirm(plant, grid, NeedSun, isImitater ? 2 : 0, GameManager.Instance.LocalPlayerSave.playerName))
+                    {
+                        if (plant != null)
+                            Object.Destroy(plant.gameObject);
+                        plant = null;
+                    }
                 }
                 else if (SeedBank.Instance.CheckPlant(plantInGrids[k], InGridGrids[k], NeedSun, GameManager.Instance.LocalPlayerSave.playerName))
                 {
-                    SeedBank.Instance.PlantConfirm(PlantManager.Instance.GetNewPlant(CardPlantType), InGridGrids[k], NeedSun, isImitater ? 2 : 0, GameManager.Instance.LocalPlayerSave.playerName);
+                    PlantBase additionalPlant = PlantManager.Instance.GetNewPlant(CardPlantType);
+                    if (additionalPlant != null && !SeedBank.Instance.PlantConfirm(additionalPlant, InGridGrids[k], NeedSun, isImitater ? 2 : 0, GameManager.Instance.LocalPlayerSave.playerName))
+                        Object.Destroy(additionalPlant.gameObject);
                 }
             }
         }

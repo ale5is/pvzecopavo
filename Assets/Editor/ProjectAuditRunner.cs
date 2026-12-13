@@ -8,7 +8,9 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using TMPro;
 
 /// <summary>
 /// Read-only project audit. Writes reports outside Assets and never changes project assets.
@@ -16,6 +18,11 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public static class ProjectAuditRunner
 {
+    public static void RestoreAndroidGraphicsProjectBaseline()
+    {
+        GLES2ShaderBuildProbe.RestoreAndroidGraphicsProjectBaseline();
+    }
+
     private static readonly StringBuilder Summary = new StringBuilder();
     private static readonly StringBuilder Scripts = new StringBuilder();
     private static readonly StringBuilder ScriptDetails = new StringBuilder();
@@ -35,6 +42,10 @@ public static class ProjectAuditRunner
     private static int unresolvedPersistentEvents;
     private static int dtoRoundTripFailures;
     private static int dtoSerializableRoundTripFailures;
+    private static int loadLVBagValidationFailures;
+    private static int swfMeshCleanupFailures;
+    private static int renderer2DConfigurationFailures;
+    private static int tmpResourceFailures;
     private static int prefabCount;
     private static int sceneCount;
     private static FieldInfo swfManagerInstanceField;
@@ -87,6 +98,10 @@ public static class ProjectAuditRunner
         unresolvedPersistentEvents = 0;
         dtoRoundTripFailures = 0;
         dtoSerializableRoundTripFailures = 0;
+        loadLVBagValidationFailures = 0;
+        swfMeshCleanupFailures = 0;
+        renderer2DConfigurationFailures = 0;
+        tmpResourceFailures = 0;
         prefabCount = 0;
         sceneCount = 0;
 
@@ -159,9 +174,18 @@ public static class ProjectAuditRunner
         AuditScenes(scenes);
         AuditMaterials(materials);
         AuditShaders(shaders);
+        AuditTmpResourceAssets();
         AuditBuildSettings();
+        AuditRenderer2DConfiguration();
         AuditDtoJsonRoundTrips();
-        Summary.AppendLine("- Serializable DTO round-trip failures (strict gate): " + dtoSerializableRoundTripFailures + ".");
+        AuditLoadLVBagValidation();
+        AuditSwfRuntimeMeshCleanup();
+        Summary.AppendLine("- DTO round-trip failures (strict gate): " + dtoRoundTripFailures +
+            "; serializable DTO failures: " + dtoSerializableRoundTripFailures + ".");
+        Summary.AppendLine("- LoadLVBag validation failures: " + loadLVBagValidationFailures + ".");
+        Summary.AppendLine("- FTRuntime generated-mesh cleanup failures: " + swfMeshCleanupFailures + ".");
+        Summary.AppendLine("- Renderer2D configuration failures: " + renderer2DConfigurationFailures + ".");
+        Summary.AppendLine("- TextMesh Pro resource failures: " + tmpResourceFailures + ".");
 
         Summary.AppendLine("## Validation counters");
         AddCount("Missing scripts in inspected prefabs/scenes", missingScripts);
@@ -193,11 +217,20 @@ public static class ProjectAuditRunner
 
         // A partial traversal must never be reported as a successful audit.
         // Reports are written first so the failed workflow can still upload diagnostics.
-        if (dtoSerializableRoundTripFailures > 0)
+        if (dtoRoundTripFailures > 0 ||
+            loadLVBagValidationFailures > 0 ||
+            swfMeshCleanupFailures > 0 ||
+            renderer2DConfigurationFailures > 0 ||
+            tmpResourceFailures > 0)
         {
             throw new InvalidOperationException(
-                "PvZ audit failed: " + dtoSerializableRoundTripFailures +
-                " DTO types marked [Serializable] failed JsonUtility round-trip. See AuditReports/00-summary.md.");
+                "PvZ audit failed: DTO round-trip failures=" + dtoRoundTripFailures +
+                " (serializable failures=" + dtoSerializableRoundTripFailures + ")" +
+                ", LoadLVBag validation failures=" + loadLVBagValidationFailures +
+                ", FTRuntime mesh cleanup failures=" + swfMeshCleanupFailures +
+                ", Renderer2D configuration failures=" + renderer2DConfigurationFailures +
+                ", TextMesh Pro resource failures=" + tmpResourceFailures +
+                ". See AuditReports/00-summary.md.");
         }
 
         if (!swfGuardReady || prefabCount != prefabs.Length || sceneCount != scenes.Length)
@@ -252,13 +285,14 @@ public static class ProjectAuditRunner
     private static void AuditDtoJsonRoundTrips()
     {
         Summary.AppendLine("## JsonUtility DTO round-trip tests");
-        Summary.AppendLine("- Diagnostic only until the 25 missing Serializable attributes are migrated; every public field is populated with a non-default fixture and compared after deserialization.");
+        Summary.AppendLine("- Strict JsonUtility round-trip gate: every public field in each of the 28 network DTOs is populated with a non-default fixture and compared after deserialization.");
 
         string[] dtoNames =
         {
             "ReConnectInfo", "PvPTeamList", "PrivateChatMsg", "PlayerMap",
             "FallHailSpawn", "CardSpawn", "ClickedSun", "JoinTeamApply",
-            "ConnectInfo", "SlotMchBag", "SynGrid", "AddCardBag",
+            "ConnectInfo", "PlayerInfo", "LoadLVBag", "OnlinePlayerInfo",
+            "SlotMchBag", "SynGrid", "AddCardBag",
             "SelectCard", "VaseSpawn", "PortalSpawn", "WaitReconnectBag",
             "TimetableSyn", "SpectList", "PvPModeSyn", "FlagMeterSyn",
             "MeltSpawn", "GetAcvment", "JoinSpecApply", "SelectPrepare",
@@ -282,7 +316,7 @@ public static class ProjectAuditRunner
 
         Summary.AppendLine("- DTO tests: " + dtoNames.Length +
             "; failures: " + dtoRoundTripFailures +
-            "; strict-gate failures among Serializable types: " + dtoSerializableRoundTripFailures + ".");
+            "; serializable failures: " + dtoSerializableRoundTripFailures + ".");
         Summary.AppendLine();
     }
 
@@ -313,6 +347,368 @@ public static class ProjectAuditRunner
 
         Summary.AppendLine("- " + name + ": " + (passed ? "PASS" : "FAIL") +
             "; payload=" + json + (string.IsNullOrEmpty(error) ? "" : "; error=" + error));
+    }
+
+    private static SocketSave.LoadLVBag CreateValidLoadLVBagFixture()
+    {
+        return new SocketSave.LoadLVBag
+        {
+            LoadType = 0,
+            LvName = "Audit fixture",
+            LvId = 1,
+            NameList = new List<string> { "AuditPlayer" },
+            CardNumList = new List<int> { 5 },
+            dayBgm = BgmType.Nope,
+            nightBgm = BgmType.Nope,
+            BoolTypes = new List<bool> { false, true, false, false },
+            BankType = BankType.Normal,
+            SeedBankType = SeedBankType.SunBank,
+            LoadMapTypes = new List<MapType> { MapType.FrontYard },
+            LvSpStates = new List<LVSpState>(),
+            ZTypesSplit = new List<int> { 0 },
+            ZombieTypes = new List<ZombieType>()
+        };
+    }
+
+    private static void RecordLoadLVBagValidationCase(string name, SocketSave.LoadLVBag bag, bool expectedValid)
+    {
+        string error;
+        bool actualValid = LVManager.TryValidateLoadLVBag(bag, out error);
+        bool passed = actualValid == expectedValid;
+        if (!passed)
+            loadLVBagValidationFailures++;
+
+        Summary.AppendLine("- " + name + ": " + (passed ? "PASS" : "FAIL") +
+            (string.IsNullOrEmpty(error) ? "" : "; " + error));
+    }
+
+    private static void AuditLoadLVBagValidation()
+    {
+        Summary.AppendLine("## LoadLVBag preflight validation");
+        RecordLoadLVBagValidationCase("valid regular level payload", CreateValidLoadLVBagFixture(), true);
+
+        SocketSave.LoadLVBag bag = CreateValidLoadLVBagFixture();
+        bag.ZTypesSplit.Clear();
+        RecordLoadLVBagValidationCase("valid special-mode payload with no regular zombie splits", bag, true);
+
+        RecordLoadLVBagValidationCase("null payload", null, false);
+        bag = CreateValidLoadLVBagFixture();
+        bag.LoadType = 1;
+        RecordLoadLVBagValidationCase("non-start LoadType", bag, false);
+        bag = CreateValidLoadLVBagFixture();
+        bag.NameList = null;
+        RecordLoadLVBagValidationCase("missing player list", bag, false);
+        bag = CreateValidLoadLVBagFixture();
+        bag.CardNumList[0] = -1;
+        RecordLoadLVBagValidationCase("negative card count", bag, false);
+        bag = CreateValidLoadLVBagFixture();
+        bag.BoolTypes.RemoveAt(3);
+        RecordLoadLVBagValidationCase("incomplete BoolTypes", bag, false);
+        bag = CreateValidLoadLVBagFixture();
+        bag.LoadMapTypes[0] = MapType.Nope;
+        RecordLoadLVBagValidationCase("empty map enum", bag, false);
+        bag = CreateValidLoadLVBagFixture();
+        bag.ZTypesSplit[0] = -1;
+        RecordLoadLVBagValidationCase("negative zombie split", bag, false);
+        bag = CreateValidLoadLVBagFixture();
+        bag.ZombieTypes.Add((ZombieType)9999);
+        bag.ZTypesSplit[0] = 1;
+        RecordLoadLVBagValidationCase("unknown zombie enum", bag, false);
+        bag = CreateValidLoadLVBagFixture();
+        bag.BankType = (BankType)9999;
+        RecordLoadLVBagValidationCase("unknown bank enum", bag, false);
+        bag = CreateValidLoadLVBagFixture();
+        bag.NameList.Add("auditplayer");
+        bag.CardNumList.Add(1);
+        RecordLoadLVBagValidationCase("duplicate player identity", bag, false);
+        bag = CreateValidLoadLVBagFixture();
+        bag.NameList[0] = new string('x', 65);
+        RecordLoadLVBagValidationCase("overlong player identity", bag, false);
+        bag = CreateValidLoadLVBagFixture();
+        bag.ReconnectToken = "invalid.token";
+        RecordLoadLVBagValidationCase("invalid reconnect token alphabet", bag, false);
+        bag = CreateValidLoadLVBagFixture();
+        bag.LvId = -1;
+        RecordLoadLVBagValidationCase("custom content sentinel level id", bag, true);
+        Summary.AppendLine("- Total cases: 15; failures: " + loadLVBagValidationFailures + ".");
+        Summary.AppendLine();
+    }
+
+    private static void AuditSwfRuntimeMeshCleanup()
+    {
+        Summary.AppendLine("## FTRuntime generated mesh lifetime test");
+        FTRuntime.SwfClipAsset asset = null;
+        Mesh generatedMesh = null;
+        try
+        {
+            asset = ScriptableObject.CreateInstance<FTRuntime.SwfClipAsset>();
+            var sequence = new FTRuntime.SwfClipAsset.Sequence();
+            var frame = new FTRuntime.SwfClipAsset.Frame();
+            sequence.Frames.Add(frame);
+            asset.Sequences = new List<FTRuntime.SwfClipAsset.Sequence> { sequence };
+
+            generatedMesh = frame.CachedMesh;
+            if (generatedMesh == null)
+                throw new InvalidOperationException("Frame.CachedMesh returned null.");
+
+            UnityEngine.Object.DestroyImmediate(asset);
+            asset = null;
+            if (generatedMesh != null)
+                throw new InvalidOperationException("SwfClipAsset.OnDestroy did not release its generated frame mesh.");
+
+            Summary.AppendLine("- DestroyImmediate(asset) released the generated frame mesh: PASS.");
+        }
+        catch (Exception exception)
+        {
+            swfMeshCleanupFailures++;
+            Summary.AppendLine("- Generated frame mesh cleanup: FAIL; " + exception.GetType().Name + ": " + exception.Message);
+        }
+        finally
+        {
+            if (asset != null)
+                UnityEngine.Object.DestroyImmediate(asset);
+            if (generatedMesh != null)
+                UnityEngine.Object.DestroyImmediate(generatedMesh);
+        }
+        Summary.AppendLine();
+    }
+
+    private static void AuditRenderer2DConfiguration()
+    {
+        Summary.AppendLine("## URP Renderer2D configuration");
+        string[] pipelineGuids = AssetDatabase.FindAssets(
+            "t:UniversalRenderPipelineAsset",
+            new[] { "Assets/Settings" });
+        Renderer2DData sharedRenderer = null;
+
+        foreach (string guid in pipelineGuids)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            UniversalRenderPipelineAsset pipeline =
+                AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
+            if (pipeline == null)
+            {
+                renderer2DConfigurationFailures++;
+                Summary.AppendLine("- FAIL: could not load pipeline asset " + path);
+                continue;
+            }
+
+            var serializedPipeline = new SerializedObject(pipeline);
+            SerializedProperty renderers = serializedPipeline.FindProperty("m_RendererDataList");
+            SerializedProperty defaultIndex = serializedPipeline.FindProperty("m_DefaultRendererIndex");
+            if (renderers == null || renderers.arraySize < 2 || defaultIndex == null || defaultIndex.intValue != 0)
+            {
+                renderer2DConfigurationFailures++;
+                Summary.AppendLine("- FAIL: " + path + " must keep UniversalRenderer at index 0 and Renderer2DData at index 1.");
+                continue;
+            }
+
+            Renderer2DData renderer2D =
+                renderers.GetArrayElementAtIndex(1).objectReferenceValue as Renderer2DData;
+            if (renderer2D == null ||
+                renderer2D.lightBlendStyles == null ||
+                renderer2D.lightBlendStyles.Length == 0 ||
+                renderer2D.lightBlendStyles[0].name != "Multiply")
+            {
+                renderer2DConfigurationFailures++;
+                Summary.AppendLine("- FAIL: " + path + " has no valid Renderer2DData Multiply blend style at index 1.");
+                continue;
+            }
+
+            var serializedRenderer = new SerializedObject(renderer2D);
+            SerializedProperty styles = serializedRenderer.FindProperty("m_LightBlendStyles");
+            SerializedProperty defaultStyle =
+                styles != null && styles.arraySize > 0
+                    ? styles.GetArrayElementAtIndex(0)
+                    : null;
+            SerializedProperty blendMode =
+                defaultStyle != null ? defaultStyle.FindPropertyRelative("blendMode") : null;
+            if (blendMode == null || blendMode.enumValueIndex != 1)
+            {
+                renderer2DConfigurationFailures++;
+                Summary.AppendLine("- FAIL: " + path + " does not use the URP Multiply blend mode at style 0.");
+                continue;
+            }
+
+            if (sharedRenderer == null)
+                sharedRenderer = renderer2D;
+            else if (sharedRenderer != renderer2D)
+            {
+                renderer2DConfigurationFailures++;
+                Summary.AppendLine("- FAIL: " + path + " references a different Renderer2DData asset.");
+            }
+        }
+
+        if (pipelineGuids.Length != 6)
+        {
+            renderer2DConfigurationFailures++;
+            Summary.AppendLine("- FAIL: expected six quality URP assets, found " + pipelineGuids.Length + ".");
+        }
+
+        Scene gameplayScene = default(Scene);
+        try
+        {
+            gameplayScene = EditorSceneManager.OpenScene(
+                "Assets/Scenes/level0.unity",
+                OpenSceneMode.Additive);
+            var cameras = new List<Camera>();
+            foreach (GameObject root in gameplayScene.GetRootGameObjects())
+                cameras.AddRange(root.GetComponentsInChildren<Camera>(true));
+
+            if (cameras.Count != 1)
+            {
+                renderer2DConfigurationFailures++;
+                Summary.AppendLine("- FAIL: level0 expected one camera, found " + cameras.Count + ".");
+            }
+            else
+            {
+                UniversalAdditionalCameraData cameraData =
+                    cameras[0].GetComponent<UniversalAdditionalCameraData>();
+                var serializedCamera = cameraData != null ? new SerializedObject(cameraData) : null;
+                SerializedProperty rendererIndex =
+                    serializedCamera != null ? serializedCamera.FindProperty("m_RendererIndex") : null;
+                if (rendererIndex == null || rendererIndex.intValue != 1)
+                {
+                    renderer2DConfigurationFailures++;
+                    Summary.AppendLine("- FAIL: level0 gameplay camera must select Renderer2DData index 1.");
+                }
+                else
+                {
+                    Summary.AppendLine("- level0 gameplay camera selects Renderer2DData index 1: PASS.");
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            renderer2DConfigurationFailures++;
+            Summary.AppendLine("- FAIL: could not inspect level0 renderer selection: " + exception.Message);
+        }
+        finally
+        {
+            if (gameplayScene.IsValid() && gameplayScene.isLoaded)
+                EditorSceneManager.CloseScene(gameplayScene, true);
+        }
+
+        if (renderer2DConfigurationFailures == 0)
+            Summary.AppendLine("- Six quality pipelines share the same secondary Renderer2DData; UniversalRenderer remains default: PASS.");
+        Summary.AppendLine();
+    }
+
+    private static void AuditTmpResourceAssets()
+    {
+        Summary.AppendLine("## TextMesh Pro Resources");
+
+        TMP_Settings settings = AssetDatabase.LoadAssetAtPath<TMP_Settings>(
+            "Assets/Resources/TMP Settings.asset");
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+            "Assets/Resources/fonts & materials/LiberationSans SDF.asset");
+        TMP_SpriteAsset sprites = AssetDatabase.LoadAssetAtPath<TMP_SpriteAsset>(
+            "Assets/Resources/sprite assets/EmojiOne.asset");
+        TMP_FontAsset[] fontAssets = LoadAssetsByType<TMP_FontAsset>();
+        TMP_SpriteAsset[] spriteAssets = LoadAssetsByType<TMP_SpriteAsset>();
+
+        if (settings == null || font == null || sprites == null ||
+            fontAssets.Length == 0 || spriteAssets.Length == 0)
+        {
+            tmpResourceFailures++;
+            Summary.AppendLine("- FAIL: one or more TMP Settings, TMP_FontAsset or TMP_SpriteAsset resources could not be loaded by their current package types.");
+            Summary.AppendLine();
+            return;
+        }
+
+        SerializedObject serializedSettings = new SerializedObject(settings);
+        SerializedProperty defaultFont = serializedSettings.FindProperty("m_defaultFontAsset");
+        SerializedProperty defaultSprites = serializedSettings.FindProperty("m_defaultSpriteAsset");
+        SerializedProperty defaultStyle = serializedSettings.FindProperty("m_defaultStyleSheet");
+        if (defaultFont == null || defaultFont.objectReferenceValue != font ||
+            defaultSprites == null || defaultSprites.objectReferenceValue != sprites ||
+            defaultStyle == null || defaultStyle.objectReferenceValue == null)
+        {
+            tmpResourceFailures++;
+            Summary.AppendLine("- FAIL: TMP Settings default font, sprite asset or style sheet reference is unresolved.");
+        }
+        else
+        {
+            Summary.AppendLine("- TMP Settings resolves its default font, emoji sprite asset and style sheet: PASS.");
+        }
+
+        foreach (TMP_FontAsset fontAsset in fontAssets)
+            ValidateTmpMaterial("font asset " + AssetDatabase.GetAssetPath(fontAsset), new SerializedObject(fontAsset));
+        foreach (TMP_SpriteAsset spriteAsset in spriteAssets)
+            ValidateTmpMaterial("sprite asset " + AssetDatabase.GetAssetPath(spriteAsset), new SerializedObject(spriteAsset));
+
+        ValidateTmpGles2Shader(
+            "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader",
+            "TextMeshPro/Mobile/Distance Field");
+        ValidateTmpGles2Shader(
+            "Assets/TextMesh Pro/Shaders/TMP_Sprite.shader",
+            "TextMeshPro/Sprite");
+
+        Summary.AppendLine("- Current TMP_Settings, " + fontAssets.Length + " TMP_FontAsset(s) and " +
+            spriteAssets.Length + " TMP_SpriteAsset(s) load: PASS.");
+        Summary.AppendLine();
+    }
+
+    private static void ValidateTmpGles2Shader(string assetPath, string shaderName)
+    {
+        if (!File.Exists(assetPath))
+        {
+            tmpResourceFailures++;
+            Summary.AppendLine("- FAIL: required GLES2 TMP shader source is missing: " + assetPath + ".");
+            return;
+        }
+
+        string source = File.ReadAllText(assetPath);
+        Shader shader = Shader.Find(shaderName);
+        if (!source.Contains("#pragma target 2.0") || shader == null)
+        {
+            tmpResourceFailures++;
+            Summary.AppendLine("- FAIL: TMP shader " + shaderName +
+                " is not imported with an explicit GLES2 target 2.0 declaration.");
+            return;
+        }
+
+        Summary.AppendLine("- TMP shader " + shaderName +
+            " imports and declares GLES2 target 2.0: PASS.");
+    }
+
+    private static T[] LoadAssetsByType<T>() where T : UnityEngine.Object
+    {
+        string[] guids = AssetDatabase.FindAssets("t:" + typeof(T).Name, new[] { "Assets" });
+        List<T> assets = new List<T>();
+        foreach (string guid in guids)
+        {
+            T asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid));
+            if (asset != null)
+                assets.Add(asset);
+        }
+        return assets.ToArray();
+    }
+
+    private static void ValidateTmpMaterial(string label, SerializedObject serializedAsset)
+    {
+        SerializedProperty materialProperty = serializedAsset.FindProperty("material");
+        Material material = materialProperty == null
+            ? null
+            : materialProperty.objectReferenceValue as Material;
+        if (material == null || material.shader == null)
+        {
+            tmpResourceFailures++;
+            Summary.AppendLine("- FAIL: TMP " + label + " has no resolvable material/shader.");
+            return;
+        }
+
+        string shaderPath = AssetDatabase.GetAssetPath(material.shader);
+        if (shaderPath == "Assets/Shader/TextMeshPro_Mobile_Distance Field.shader" ||
+            shaderPath == "Assets/Shader/TextMeshPro_Sprite.shader" ||
+            shaderPath == "Assets/Shader/TextMeshPro_Distance Field.shader")
+        {
+            tmpResourceFailures++;
+            Summary.AppendLine("- FAIL: TMP " + label + " still references a DummyShaderTextExporter shader.");
+            return;
+        }
+
+        Summary.AppendLine("- TMP " + label + " material resolves to " + shaderPath + ": PASS.");
     }
 
     private static object CreateDtoFixture(Type type, int seed, int depth)
@@ -363,7 +759,11 @@ public static class ProjectAuditRunner
 
         if (type.IsClass)
         {
-            object instance = Activator.CreateInstance(type);
+            // JsonUtility materializes serializable data classes without calling
+            // user-defined constructors. Match that behavior so DTO fixtures can
+            // include nested serializable types such as CardType and VaseType,
+            // which intentionally expose only parameterized constructors.
+            object instance = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(type);
             FieldInfo[] fields = type.GetFields(
                 BindingFlags.Instance | BindingFlags.Public);
             for (int i = 0; i < fields.Length; i++)

@@ -18,7 +18,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
     private const string MessageName = "PVZ_ONLINE_MESSAGE";
     private const int MaxPacket = 1048576;
-    private const string RelayConnectionType = "udp";
+    private const string RelayConnectionType = "dtls";
 
     private bool needLog;
     private bool needLog2;
@@ -26,6 +26,7 @@ public class OnlineNetworkClient : MonoBehaviour
     private bool isHandOver;
 
     private int reconnectCode;
+    private string reconnectToken = "";
 
     private bool connectOverCalled;
     private bool connectionResponseReceived;
@@ -425,7 +426,9 @@ public class OnlineNetworkClient : MonoBehaviour
             VersionCode = gm.VersionCode,
             CmdEnable = gm.LocalPlayerSave.CmdEnable,
             ReCntCode = reconnectCode,
-            Password = pendingPassword
+            Password = pendingPassword,
+            AuthProtocolVersion = 1,
+            ReconnectToken = reconnectToken
         };
 
         SendMsg(
@@ -688,6 +691,9 @@ public class OnlineNetworkClient : MonoBehaviour
                 return;
             }
 
+            if (!string.IsNullOrEmpty(info.ReconnectToken))
+                reconnectToken = info.ReconnectToken;
+
             ConnectSuccess();
 
             pendingOnlinePlayerInfo = info;
@@ -793,11 +799,20 @@ public class OnlineNetworkClient : MonoBehaviour
                 LVManager.Instance == null)
                 return;
 
-            reconnectCode =
-                load.ReCntCode;
-
             if (load.LoadType == 0)
             {
+                if (!LVManager.TryValidateLoadLVBag(load, out string validationError))
+                {
+                    Debug.LogError(
+                        "[OnlineNetworkClient] Rejected invalid level payload before changing reconnect credentials: " +
+                        validationError);
+                    return;
+                }
+
+                reconnectCode = load.ReCntCode;
+                if (!string.IsNullOrEmpty(load.ReconnectToken))
+                    reconnectToken = load.ReconnectToken;
+
                 LVManager.Instance.StartGame(
                     load,
                     -1);
@@ -1024,7 +1039,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
             if (plant == null ||
                 plant.OnlineId <= 0 ||
-                (plant.SPcode != 0 && plant.SPcode != 2) ||
+                (plant.SPcode != 0 && plant.SPcode != 2 && plant.SPcode != 3) ||
                 float.IsNaN(plant.GridPos.x) ||
                 float.IsInfinity(plant.GridPos.x) ||
                 float.IsNaN(plant.GridPos.y) ||
@@ -1066,10 +1081,11 @@ public class OnlineNetworkClient : MonoBehaviour
                 return;
             }
 
+            int needSun = plant.SPcode == 3 ? -2 : -1;
             if (!SeedBank.Instance.PlantConfirm(
                     obj,
                     grid,
-                    -1,
+                    needSun,
                     plant.SPcode,
                     plant.PlacePlayer) &&
                 obj != null)
@@ -1894,6 +1910,7 @@ public class OnlineNetworkClient : MonoBehaviour
     private void ConnectOverDone()
     {
         reconnectCode = 0;
+        reconnectToken = "";
         connectionResponseReceived = false;
 
         ClearPendingPlayerInfo();
@@ -1988,21 +2005,6 @@ public class OnlineNetworkClient : MonoBehaviour
             1);
     }
 
-    public void UpdateCD(
-        int cardID,
-        bool Ok)
-    {
-        SendMsg(
-            JsonUtility.ToJson(
-                new UpdateCardCD
-                {
-                    CardId = cardID,
-                    OK = Ok
-                }),
-            1,
-            8);
-    }
-
     public void ClickedSun(
         ClickedSun sun)
     {
@@ -2084,12 +2086,4 @@ public class OnlineNetworkClient : MonoBehaviour
             6);
     }
 
-    public void SendSlotMBag(
-        SlotMchBag bag)
-    {
-        SendMsg(
-            JsonUtility.ToJson(bag),
-            1,
-            14);
-    }
 }

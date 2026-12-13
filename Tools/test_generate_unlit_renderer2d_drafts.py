@@ -64,6 +64,21 @@ class UnlitRenderer2DDraftTests(unittest.TestCase):
         self.assertEqual(draft.count("#pragma target 2.0"), 1)
         self.assertEqual(draft.count('"LightMode" = "SRPDefaultUnlit"'), 1)
 
+    def test_integrated_shader_is_idempotent(self):
+        source = """Shader "MyBaseShader"
+{
+    Pass
+    {
+        Tags { "LightMode" = "SRPDefaultUnlit" }
+        HLSLPROGRAM
+        #pragma target 2.0
+        #pragma vertex vert
+        #pragma fragment frag
+        ENDHLSL
+    }
+}"""
+        self.assertEqual(TOOL.transform(source, "MyBaseShader"), source)
+
     def test_rejects_non_gles2_target_and_missing_or_duplicate_pass_tag(self):
         with self.assertRaises(ValueError):
             TOOL.transform(

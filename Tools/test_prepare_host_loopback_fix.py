@@ -91,7 +91,7 @@ class HostLoopbackFixTests(unittest.TestCase):
 
     def test_rejects_ambiguous_or_changed_server_source(self):
         with self.assertRaises(ValueError):
-            TOOL.transform(SERVER.replace("out var player", "out var remotePlayer"))
+            TOOL.transform(SERVER.replace("out var player", "out var remotePlayer", 1))
         with self.assertRaises(ValueError):
             TOOL.transform(SERVER + SERVER)
 
@@ -102,6 +102,7 @@ class HostLoopbackFixTests(unittest.TestCase):
         TOOL.validate_contract(server, client)
         fixed = TOOL.transform(server)
         TOOL.validate_contract(fixed, client)
+        self.assertEqual(fixed, server)
 
 
 if __name__ == "__main__":

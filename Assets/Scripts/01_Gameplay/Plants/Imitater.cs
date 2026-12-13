@@ -60,8 +60,13 @@ public class Imitater : PlantBase
 		PlantBase newPlant = PlantManager.Instance.GetNewPlant(PlacePlant);
 		if (SeedBank.Instance.CheckPlant(newPlant, base.currGrid, -2, PlacePlayer))
 		{
-			SeedBank.Instance.PlantConfirm(newPlant, base.currGrid, -2, 1, PlacePlayer);
-			if (isHypno && LV.Instance.CurrLVType != LVType.PvP)
+				bool placed = SeedBank.Instance.PlantConfirm(newPlant, base.currGrid, -2, 1, PlacePlayer);
+				if (!placed)
+				{
+					if (newPlant != null)
+						Object.Destroy(newPlant.gameObject);
+				}
+				else if (isHypno && LV.Instance.CurrLVType != LVType.PvP)
 			{
 				if (needHypnoPurple)
 				{

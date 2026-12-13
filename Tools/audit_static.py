@@ -388,8 +388,18 @@ write_csv("10-gles2-shader-compatibility.csv", [
 
 write_csv("11-unresolved-script-guid-references.csv", ["asset","component_file_id","game_object_file_id","script_guid","status"], unresolved_script_guid_rows)
 
-# Verified per-component remap candidates for the two synthetic DebugUI script GUIDs.
+# Verify exact DebugUI component IDs before and after migration. Replacement GUIDs
+# are shared by ordinary uGUI components, so GUID-only matching overcounts targets.
 debugui_map = json.loads(read(ROOT / "Tools" / "debugui-script-guid-map.json"))
+debugui_inventory = json.loads(read(ROOT / "Tools" / "debugui-script-remap-inventory.json"))
+if debugui_inventory.get("schema_version") != 1:
+    raise SystemExit("Unsupported DebugUI component inventory schema")
+debugui_expected_targets = {
+    (item["asset"], str(item["component_file_id"])): item
+    for item in debugui_inventory["components"]
+}
+if len(debugui_expected_targets) != len(debugui_inventory["components"]):
+    raise SystemExit("DebugUI component inventory contains duplicate asset/component IDs")
 debugui_remap_rows = []
 debugui_observed_counts = Counter()
 for p in files:
@@ -399,25 +409,29 @@ for p in files:
     for block in re.split(r"(?m)(?=^--- !u!)", source):
         if not block.startswith("--- !u!114"):
             continue
-        script_match = re.search(r"m_Script:\s*\{fileID:\s*(-?\d+),\s*guid:\s*([0-9a-fA-F]{32})", block)
-        if not script_match:
-            continue
-        synthetic_file_id, synthetic_guid = script_match.group(1), script_match.group(2).lower()
-        guid_map = debugui_map["synthetic_guids"].get(synthetic_guid)
-        if not guid_map:
-            continue
         component_file_id = re.search(r"^--- !u!114 &(-?\d+)", block).group(1)
+        expected = debugui_expected_targets.get((rel(p), component_file_id))
+        if not expected:
+            continue
         game_object_file_id = re.search(r"m_GameObject:\s*\{fileID:\s*(-?\d+)\}", block)
         game_object_file_id = game_object_file_id.group(1) if game_object_file_id else ""
-        target = guid_map["components"].get(synthetic_file_id)
-        status = "mapped" if target else "unmapped-synthetic-fileID"
-        if target:
+        script_match = re.search(r"m_Script:\s*\{fileID:\s*(-?\d+),\s*guid:\s*([0-9a-fA-F]{32})", block)
+        script_file_id = script_match.group(1) if script_match else ""
+        script_guid = script_match.group(2).lower() if script_match else ""
+        synthetic_file_id = expected["synthetic_script_file_id"]
+        synthetic_guid = expected["synthetic_guid"]
+        if script_file_id == synthetic_file_id and script_guid == synthetic_guid:
+            status = "ready-to-remap"
             debugui_observed_counts[(synthetic_guid, synthetic_file_id)] += 1
+        elif script_file_id == str(debugui_map["replacement_file_id"]) and script_guid == expected["replacement_guid"]:
+            status = "already-mapped"
+            debugui_observed_counts[(synthetic_guid, synthetic_file_id)] += 1
+        else:
+            status = "missing-or-unexpected-script-reference"
         debugui_remap_rows.append([
             rel(p), component_file_id, game_object_file_id, synthetic_guid,
-            synthetic_file_id, target["class"] if target else "",
-            debugui_map["replacement_file_id"] if target else "",
-            target["replacement_guid"] if target else "", status
+            synthetic_file_id, expected["replacement_class"],
+            debugui_map["replacement_file_id"], expected["replacement_guid"], status
         ])
 debugui_expected_count = sum(
     item["count"]
@@ -432,7 +446,9 @@ for synthetic_guid, guid_map in debugui_map["synthetic_guids"].items():
             debugui_count_mismatches.append("%s/%s expected=%s observed=%s" % (
                 synthetic_guid, synthetic_file_id, item["count"], observed
             ))
-debugui_unmapped_count = sum(1 for row in debugui_remap_rows if row[-1] != "mapped")
+debugui_unmapped_count = sum(
+    1 for row in debugui_remap_rows if row[-1] not in {"ready-to-remap", "already-mapped"}
+)
 write_csv("27-debugui-script-remap.csv", [
     "asset","component_file_id","game_object_file_id","synthetic_guid",
     "synthetic_script_file_id","replacement_class","replacement_script_file_id",

@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Validate the generated script map covers the current Unity script tree."""
+import csv
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "Assets"
+MAP = ASSETS / "SCRIPT_MAP.csv"
+
+
+class ScriptMapTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with MAP.open("r", encoding="utf-8-sig", newline="") as stream:
+            cls.rows = list(csv.DictReader(stream))
+        cls.by_path = {row["script_path"]: row for row in cls.rows}
+
+    def test_every_current_csharp_file_has_exactly_one_map_row(self):
+        current = {path.relative_to(ROOT).as_posix() for path in ASSETS.rglob("*.cs")}
+        self.assertEqual(current, set(self.by_path))
+        self.assertEqual(len(self.rows), len(current))
+
+    def test_every_script_has_a_stable_meta_guid(self):
+        self.assertTrue(all(row["meta_status"] == "present" for row in self.rows))
+        self.assertTrue(all(len(row["guid"]) == 32 for row in self.rows))
+        self.assertEqual(len({row["guid"] for row in self.rows}), len(self.rows))
+
+    def test_map_contains_ownership_dependencies_and_serialized_reference_evidence(self):
+        required = (
+            "destination_candidate", "migration_risk", "exact_scene_component_instances_fileids",
+            "exact_prefab_component_instances_fileids", "serialized_fields_candidates",
+            "method_signatures_and_lines", "public_api_callers_textual_candidates",
+            "outgoing_dependency_edges", "incoming_dependency_edges",
+            "scene_serialized_reference_edges_gameobject_scoped_candidates",
+        )
+        for field in required:
+            with self.subTest(field=field):
+                self.assertIn(field, self.rows[0])
+
+    def test_swamp_stone_basename_collision_is_preserved_as_two_distinct_paths(self):
+        matches = [path for path in self.by_path if Path(path).name == "SwampStone.cs"]
+        self.assertEqual(2, len(matches))
+        self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
+
+    def test_legacy_missing_19_script_gap_is_closed_by_exact_current_tree_coverage(self):
+        self.assertEqual(475, len(self.rows))
+        self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
+        self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
+
+
+if __name__ == "__main__":
+    unittest.main()

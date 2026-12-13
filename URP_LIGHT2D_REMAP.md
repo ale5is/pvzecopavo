@@ -43,7 +43,7 @@ Four serialized fields reference those missing component fileIDs:
 
 Restoring the script reference while preserving each component fileID should reconnect these four fields. `RhombusPortal` and `SquarePortal` have no additional serialized field references to their Light2D components.
 
-## Prepared replacement (not applied during audit)
+## Applied replacement
 
 For each of the six `MonoBehaviour` YAML blocks, change only the `m_Script` reference:
 
@@ -55,11 +55,11 @@ Preserve the component's own YAML anchor/fileID, `m_GameObject`, `m_Enabled`, an
 
 ## Acceptance checks after applying the remap
 
-1. Open all five affected prefabs in Unity 2022.3.62f3 with URP 14.0.12; no Missing Script remains on the six objects.
-2. Confirm the four object-reference fields resolve to the same component fileIDs.
-3. Verify each light's type, color, intensity, sorting layers, cookie sprite, falloff, normal-map distance/quality and enabled state remain unchanged.
-4. Verify portal lights, Star light, Jackson's two lights and Digger's hat light visually in Play Mode.
-5. Re-run the Editor audit. Expected reduction: Missing Scripts `201 → 195`; missing references `6 → 2`. The remaining two are the unrelated SWF `FTRuntime.SwfClip._clip` references in `Zombie_digger.prefab` and `Assets/Scenes/level0.unity`.
-6. Do not mark the SWF references resolved by this remap; they require a separate asset/source investigation.
+1. **PASS:** Unity 2022.3.62f3 Editor imported all five affected prefabs; no Missing Script remains on the six Light2D components.
+2. The six component anchors/fileIDs were preserved, so the four serialized object-reference fields still point to their original component IDs. Editor audit now reports only two missing serialized references overall.
+3. All light properties outside `m_Script` are preserved by the exact YAML transformation; visual intensity, sorting, cookies and normal-map appearance still require Play Mode review.
+4. Portal lights, Star light, Jackson's two lights and Digger's hat light still need visual verification in Play Mode.
+5. The combined Editor audit reports `Missing Scripts: 0` and `Missing serialized object references: 2`. The remaining two are the SWF `FTRuntime.SwfClip._clip` references in `Zombie_digger.prefab` and `Assets/Scenes/level0.unity`.
+6. The SWF references are not resolved by this remap; they require the separate asset/source recovery documented in `SWF_CLIP_ASSET_REPAIR.md`.
 
-No gameplay code or prefab has been modified by this document.
+**Applied in the PR branch:** the six exact `m_Script` references were restored across five prefabs by `Tools/apply_unity_script_remaps.py`. The remapper is repeatable and validates the expected source GUID, target GUID, fileID and component anchor before writing.

@@ -73,6 +73,7 @@ class FrozenEvolutionSpawnFixTests(unittest.TestCase):
         TOOL.validate_producer_and_authority(plant_base, seed_bank, client, server)
         fixed = TOOL.transform(client)
         TOOL.validate_producer_and_authority(plant_base, seed_bank, fixed, server)
+        self.assertEqual(TOOL.transform(fixed), fixed)
 
 
 if __name__ == "__main__":

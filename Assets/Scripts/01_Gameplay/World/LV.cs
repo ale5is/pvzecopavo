@@ -310,37 +310,16 @@ public class LV : MonoBehaviour
 
 	public void ClientLoadLv(LoadLVBag loadBag)
 	{
-		if (loadBag == null || GameManager.Instance == null || loadBag.BoolTypes == null || loadBag.BoolTypes.Count < 4 ||
-		    loadBag.LoadMapTypes == null || loadBag.LoadMapTypes.Count == 0 ||
-		    loadBag.ZTypesSplit == null || loadBag.ZombieTypes == null)
+			string validationError = null;
+			bool isValid = GameManager.Instance != null &&
+				LVManager.TryValidateLoadLVBag(loadBag, out validationError);
+			if (!isValid)
 		{
-			Debug.LogError("[LV] Received an incomplete LoadLVBag.");
-			return;
-		}
-
-		// A regular wave list is indexed by map. Keep zero splits valid for
-		// special modes that intentionally do not use regular zombie waves.
-		if (loadBag.ZTypesSplit.Count != 0 &&
-		    loadBag.ZTypesSplit.Count != loadBag.LoadMapTypes.Count)
-		{
-			Debug.LogError("[LV] LoadLVBag zombie groups do not match the map count.");
-			return;
-		}
-
-		int totalZombieEntries = 0;
-		for (int i = 0; i < loadBag.ZTypesSplit.Count; i++)
-		{
-			if (loadBag.ZTypesSplit[i] < 0 ||
-			    loadBag.ZTypesSplit[i] > loadBag.ZombieTypes.Count - totalZombieEntries)
-			{
-				Debug.LogError("[LV] LoadLVBag contains an invalid zombie-list length.");
-				return;
-			}
-			totalZombieEntries += loadBag.ZTypesSplit[i];
-		}
-		if (totalZombieEntries != loadBag.ZombieTypes.Count)
-		{
-			Debug.LogError("[LV] LoadLVBag zombie split does not match the zombie list length.");
+				Debug.LogError(
+					"[LV] LoadLVBag rejected before resetting level data: " +
+					(GameManager.Instance == null
+						? "GameManager.Instance is null."
+						: validationError));
 			return;
 		}
 

@@ -59,6 +59,15 @@ def matching_brace(text: str, opening: int) -> int:
 
 def extract_subshader(source: str):
     matches = list(re.finditer(r"\bSubShader\s*\{", source))
+    if len(matches) == 2:
+        if (
+            source.count("#pragma exclude_renderers gles") == 3
+            and source.count("#pragma only_renderers gles") == 3
+            and source.count("#pragma target 2.0") == 3
+            and source.count("#pragma target 3.0") == 3
+        ):
+            return 0, len(source), source
+        raise ValueError("Two SubShaders found, but the integrated GLES2 fallback is incomplete")
     if len(matches) != 1:
         raise ValueError(f"Expected exactly one SubShader, found {len(matches)}")
     match = matches[0]
@@ -79,6 +88,27 @@ def add_renderer_pragma(subshader: str, directive: str, target: str):
 
 
 def generate(source: str):
+    subshaders = list(re.finditer(r"\bSubShader\s*\{", source))
+    if len(subshaders) == 2:
+        integrated_counts = {
+            "#pragma exclude_renderers gles": 3,
+            "#pragma only_renderers gles": 3,
+            "#pragma target 2.0": 3,
+            "#pragma target 3.0": 3,
+        }
+        if any(source.count(pragma) != expected for pragma, expected in integrated_counts.items()):
+            raise ValueError("Two SubShaders found, but the integrated GLES2 fallback is incomplete")
+        high_quality = source[:subshaders[1].start()]
+        gles2 = source[subshaders[1].start():]
+        if (
+            high_quality.count("#pragma multi_compile_instancing") != 3
+            or "#pragma multi_compile_instancing" in gles2
+            or gles2.count("#pragma only_renderers gles") != 3
+            or gles2.count("#pragma target 2.0") != 3
+        ):
+            raise ValueError("Integrated GLES2 fallback has unexpected variants or renderer restrictions")
+        return source
+
     start, end, original_subshader = extract_subshader(source)
     if len(re.findall(r"(?m)^\s*#pragma multi_compile_instancing\s*$", original_subshader)) != 3:
         raise ValueError("Expected three instancing variants in original shader")
@@ -105,7 +135,7 @@ def generate(source: str):
         raise ValueError("GLES2 renderer restriction missing from one or more passes")
     if len(re.findall(r"(?m)^\s*#pragma target 2\.0\s*$", gles2)) != 3:
         raise ValueError("GLES2 target missing from one or more passes")
-    comment = "\n\n    // EXPERIMENTAL DRAFT ONLY — NOT GLES2-COMPILABLE OR APPROVED FOR MIGRATION.\n    // This mechanical copy still contains URP Core.hlsl, Core2D.hlsl, LightingUtility.hlsl,\n    // CombinedShapeLightShared.hlsl and NormalsRenderingShared.hlsl dependencies.\n    // A real GLES2 implementation must replace these passes with audited CGPROGRAM/UnityCG\n    // code and explicitly preserve or formally account for Light2D and normal rendering.\n    // Do not import this draft into Assets or assign it to materials.\n"
+    comment = "\n\n    // GLES2 fallback draft; Android/GLES2 shader compilation has not been verified.\n    // Light2D blend style 0 and the normal-rendering pass are retained.\n    // Device rendering and visual parity still require runtime validation.\n"
     return source[:start] + high_quality + comment + gles2 + source[end:]
 
 
@@ -117,7 +147,7 @@ def main():
         print(f"ERROR: missing source {SOURCE.relative_to(ROOT)}", file=sys.stderr)
         return 2
     try:
-        draft = generate(SOURCE.read_text(encoding="cp1252"))
+        draft = generate(SOURCE.read_text(encoding="utf-8"))
     except ValueError as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 2

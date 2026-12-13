@@ -96,8 +96,13 @@ public class RottenImitater : PlantBase
 		}
 		if (SeedBank.Instance.CheckPlant(plantBase, base.currGrid, -2, PlacePlayer))
 		{
-			SeedBank.Instance.PlantConfirm(plantBase, base.currGrid, -2, 0, PlacePlayer);
-			if (isHypno && LV.Instance.CurrLVType != LVType.PvP)
+				bool placed = SeedBank.Instance.PlantConfirm(plantBase, base.currGrid, -2, 0, PlacePlayer);
+				if (!placed)
+				{
+					if (plantBase != null)
+						Object.Destroy(plantBase.gameObject);
+				}
+				else if (isHypno && LV.Instance.CurrLVType != LVType.PvP)
 			{
 				if (needHypnoPurple)
 				{

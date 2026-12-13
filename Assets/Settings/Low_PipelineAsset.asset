@@ -18,6 +18,7 @@ MonoBehaviour:
   m_RendererData: {fileID: 0}
   m_RendererDataList:
   - {fileID: 11400000, guid: dfbfb77816fc3ec4a8737ec2db8efc00, type: 2}
+  - {fileID: 11400000, guid: 45358aa4b2226ce4bb57d44e29727d8b, type: 2}
   m_DefaultRendererIndex: 0
   m_RequireDepthTexture: 0
   m_RequireOpaqueTexture: 1
@@ -83,7 +84,7 @@ MonoBehaviour:
     blueNoise64LTex: {fileID: 0}
     bayerMatrixTex: {fileID: 0}
   m_PrefilteringModeMainLightShadows: 0
-  m_PrefilteringModeAdditionalLight: 1
+  m_PrefilteringModeAdditionalLight: 2
   m_PrefilteringModeAdditionalLightShadows: 0
   m_PrefilterXRKeywords: 1
   m_PrefilteringModeForwardPlus: 0

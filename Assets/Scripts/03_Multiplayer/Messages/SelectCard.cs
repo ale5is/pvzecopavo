@@ -1,5 +1,6 @@
 namespace SocketSave
 {
+	[System.Serializable]
 	public class SelectCard
 	{
 		public bool isBack;

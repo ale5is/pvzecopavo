@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -34,6 +35,8 @@ public class GameManager : MonoBehaviour
 
     public bool IsStartupReady { get; private set; }
     public float StartupProgress { get; private set; }
+    private bool legacyStorageMigrationReady = true;
+    private string legacyStorageMigrationError = string.Empty;
 
     public const string PlayerSaveFileName = "Player.config";
     private const string StatsSaveFileName = "SAAInfo.config";
@@ -257,11 +260,14 @@ public class GameManager : MonoBehaviour
         Application.platform == RuntimePlatform.Android ||
         Application.platform == RuntimePlatform.IPhonePlayer;
 
+    private bool IsWindowsPlayer =>
+        Application.platform == RuntimePlatform.WindowsPlayer;
+
     private string SaveRootPath
     {
         get
         {
-            if (IsMobilePlatform)
+            if (IsMobilePlatform || IsWindowsPlayer)
             {
                 return Path.Combine(
                     Application.persistentDataPath,
@@ -283,7 +289,7 @@ public class GameManager : MonoBehaviour
     private string GetCustomContentPath(string category)
     {
         string root;
-        if (IsMobilePlatform)
+        if (IsMobilePlatform || IsWindowsPlayer)
         {
             root = Application.persistentDataPath;
         }
@@ -296,6 +302,358 @@ public class GameManager : MonoBehaviour
         }
 
         return Path.Combine(root, "custom", category);
+    }
+
+    private string GetLegacyWindowsInstallRoot()
+    {
+        DirectoryInfo directory = Directory.GetParent(Application.dataPath);
+        return directory != null ? directory.FullName : string.Empty;
+    }
+
+    private static bool FilesAreIdentical(string leftPath, string rightPath)
+    {
+        FileInfo leftInfo = new FileInfo(leftPath);
+        FileInfo rightInfo = new FileInfo(rightPath);
+        if (!leftInfo.Exists || !rightInfo.Exists || leftInfo.Length != rightInfo.Length)
+            return false;
+
+        using (FileStream left = File.OpenRead(leftPath))
+        using (FileStream right = File.OpenRead(rightPath))
+        {
+            byte[] leftBuffer = new byte[81920];
+            byte[] rightBuffer = new byte[81920];
+            while (true)
+            {
+                int leftRead = left.Read(leftBuffer, 0, leftBuffer.Length);
+                int rightRead = right.Read(rightBuffer, 0, rightBuffer.Length);
+                if (leftRead != rightRead)
+                    return false;
+                if (leftRead == 0)
+                    return true;
+                for (int i = 0; i < leftRead; i++)
+                {
+                    if (leftBuffer[i] != rightBuffer[i])
+                        return false;
+                }
+            }
+        }
+    }
+
+    private bool RecordLegacyMigrationConflict(string source, string preservedCopy)
+    {
+        try
+        {
+            string manifest = Path.Combine(
+                Application.persistentDataPath,
+                "legacy-migration-conflicts.txt");
+
+            string suffix = "\t" + source + "\t" + preservedCopy;
+            if (File.Exists(manifest))
+            {
+                string[] existingEntries = File.ReadAllLines(manifest);
+                for (int i = 0; i < existingEntries.Length; i++)
+                {
+                    if (existingEntries[i].EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+            }
+
+            File.AppendAllText(
+                manifest,
+                DateTime.UtcNow.ToString("O") + "\t" + source + "\t" + preservedCopy + "\n");
+            return true;
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("[GameManager] Could not record legacy migration conflict: " + exception.Message);
+            return false;
+        }
+    }
+
+    private void CopyLegacyFilePreservingConflicts(string source, string destination)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(destination));
+        if (!File.Exists(destination))
+        {
+            CopyLegacyFileAtomically(source, destination);
+            return;
+        }
+
+        if (FilesAreIdentical(source, destination))
+            return;
+
+        string conflictCopy = destination + ".legacy-conflict";
+        int suffix = 1;
+        while (File.Exists(conflictCopy) && !FilesAreIdentical(source, conflictCopy))
+        {
+            conflictCopy = destination + ".legacy-conflict-" + suffix;
+            suffix++;
+        }
+
+        if (!File.Exists(conflictCopy))
+            CopyLegacyFileAtomically(source, conflictCopy);
+        if (!RecordLegacyMigrationConflict(source, conflictCopy))
+            throw new IOException("Conflict data was copied, but its recovery manifest could not be written.");
+        Debug.LogWarning(
+            "[GameManager] Existing destination differs; legacy data was preserved separately at '" +
+            conflictCopy + "'. The original file remains untouched.");
+    }
+
+    private void CopyLegacyFileAtomically(string source, string destination)
+    {
+        // A unique same-directory temporary avoids deleting or truncating an
+        // orphan left by a previous interrupted migration attempt.
+        string temporaryPath = destination + ".legacy-migration-" +
+            Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            using (FileStream input = File.OpenRead(source))
+            using (FileStream output = new FileStream(
+                temporaryPath,
+                FileMode.CreateNew,
+                FileAccess.Write,
+                FileShare.None))
+            {
+                input.CopyTo(output);
+                output.Flush(true);
+            }
+
+            if (!FilesAreIdentical(source, temporaryPath))
+                throw new IOException("Copied legacy file failed byte-for-byte verification.");
+
+            if (File.Exists(destination))
+            {
+                if (FilesAreIdentical(source, destination))
+                {
+                    File.Delete(temporaryPath);
+                    return;
+                }
+
+                throw new IOException("Destination appeared during migration and contains different data.");
+            }
+
+            File.Move(temporaryPath, destination);
+            if (!FilesAreIdentical(source, destination))
+                throw new IOException("Final legacy copy failed byte-for-byte verification.");
+        }
+        catch
+        {
+            try
+            {
+                if (File.Exists(temporaryPath))
+                    File.Delete(temporaryPath);
+            }
+            catch (System.Exception cleanupException)
+            {
+                Debug.LogWarning(
+                    "[GameManager] Could not remove interrupted migration temp '" +
+                    temporaryPath + "': " + cleanupException.Message);
+            }
+            throw;
+        }
+    }
+
+    private bool CopyLegacyDirectoryPreservingConflicts(string sourceDirectory, string destinationDirectory)
+    {
+        if (!Directory.Exists(sourceDirectory))
+            return true;
+
+        DirectoryInfo sourceInfo = new DirectoryInfo(sourceDirectory);
+        if ((sourceInfo.Attributes & FileAttributes.ReparsePoint) != 0)
+        {
+            Debug.LogError(
+                "[GameManager] Refusing to follow a legacy directory junction/symlink: " +
+                sourceDirectory);
+            return false;
+        }
+
+        if (Directory.Exists(destinationDirectory) &&
+            (new DirectoryInfo(destinationDirectory).Attributes & FileAttributes.ReparsePoint) != 0)
+        {
+            Debug.LogError(
+                "[GameManager] Refusing to migrate into a destination junction/symlink: " +
+                destinationDirectory);
+            return false;
+        }
+
+        Directory.CreateDirectory(destinationDirectory);
+        string[] files;
+        string[] directories;
+        try
+        {
+            files = Directory.GetFiles(sourceDirectory);
+            directories = Directory.GetDirectories(sourceDirectory);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning(
+                "[GameManager] Could not enumerate legacy data directory '" +
+                sourceDirectory + "': " + exception.Message);
+            return false;
+        }
+
+        bool complete = true;
+
+        foreach (string sourceFile in files)
+        {
+            string destinationFile = Path.Combine(
+                destinationDirectory,
+                Path.GetFileName(sourceFile));
+            try
+            {
+                if ((File.GetAttributes(sourceFile) & FileAttributes.ReparsePoint) != 0)
+                {
+                    Debug.LogError(
+                        "[GameManager] Refusing to follow a legacy file symlink: " +
+                        sourceFile);
+                    complete = false;
+                    continue;
+                }
+
+                CopyLegacyFilePreservingConflicts(sourceFile, destinationFile);
+            }
+            catch (System.Exception exception)
+            {
+                complete = false;
+                Debug.LogError(
+                    "[GameManager] Legacy save migration could not copy '" +
+                    sourceFile + "': " + exception.Message +
+                    ". The original file was not modified.");
+            }
+        }
+
+        foreach (string sourceChild in directories)
+        {
+            if (!CopyLegacyDirectoryPreservingConflicts(
+                sourceChild,
+                Path.Combine(destinationDirectory, Path.GetFileName(sourceChild))))
+            {
+                complete = false;
+            }
+        }
+
+        return complete;
+    }
+
+    private void MigrateLegacyWindowsStorage()
+    {
+        if (!IsWindowsPlayer)
+            return;
+
+        string legacyRoot = GetLegacyWindowsInstallRoot();
+        if (string.IsNullOrWhiteSpace(legacyRoot))
+            return;
+
+        string legacySaves = Path.Combine(legacyRoot, "saves");
+        string legacyCustom = Path.Combine(legacyRoot, "custom");
+        if (!Directory.Exists(legacySaves) && !Directory.Exists(legacyCustom))
+            return;
+
+        try
+        {
+            string persistentRoot = Path.GetFullPath(Application.persistentDataPath);
+            string normalizedLegacyRoot = Path.GetFullPath(legacyRoot);
+            if (string.Equals(
+                normalizedLegacyRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                persistentRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                System.StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            Directory.CreateDirectory(persistentRoot);
+            if ((File.GetAttributes(persistentRoot) & FileAttributes.ReparsePoint) != 0)
+            {
+                throw new IOException(
+                    "Refusing to migrate into a persistent-data root that is a junction/symlink: " +
+                    persistentRoot);
+            }
+            // One exclusive lock prevents two game processes from interleaving
+            // copies/conflict names. The lock file itself is intentionally kept.
+            using (new FileStream(
+                Path.Combine(persistentRoot, ".legacy-migration.lock"),
+                FileMode.OpenOrCreate,
+                FileAccess.ReadWrite,
+                FileShare.None))
+            {
+                bool complete = true;
+
+                // Copy, never move or delete. Include .bak/.tmp and all custom files so
+                // an interrupted migration can be retried without losing legacy data.
+                complete &= CopyLegacyDirectoryPreservingConflicts(
+                    legacySaves,
+                    Path.Combine(persistentRoot, "saves"));
+
+                complete &= CopyLegacyDirectoryPreservingConflicts(
+                    legacyCustom,
+                    Path.Combine(persistentRoot, "custom"));
+
+                if (!complete)
+                {
+                    legacyStorageMigrationReady = false;
+                    legacyStorageMigrationError =
+                        "La migración de saves/custom quedó incompleta. Los originales siguen intactos; revisa el log y reintenta tras corregir permisos o enlaces.";
+                    File.WriteAllText(
+                        Path.Combine(persistentRoot, "legacy-migration-incomplete.txt"),
+                        DateTime.UtcNow.ToString("O") + Environment.NewLine +
+                        legacyStorageMigrationError + Environment.NewLine);
+                    string completedMarker = Path.Combine(persistentRoot, "legacy-migration-complete.txt");
+                    if (File.Exists(completedMarker))
+                        File.Delete(completedMarker);
+                }
+                else
+                {
+                    File.WriteAllText(
+                        Path.Combine(persistentRoot, "legacy-migration-complete.txt"),
+                        DateTime.UtcNow.ToString("O") + Environment.NewLine +
+                        "saves/custom copied and verified; legacy originals retained." + Environment.NewLine);
+                }
+            }
+        }
+        catch (System.Exception exception)
+        {
+            legacyStorageMigrationReady = false;
+            legacyStorageMigrationError = exception.Message;
+            Debug.LogError("[GameManager] Could not initialize legacy Windows storage migration; source files remain untouched: " + exception.Message);
+        }
+    }
+
+    private string ResolveSavedProfilePath(string savedPath)
+    {
+        if (IsValidProfileDirectory(savedPath))
+            return Path.GetFullPath(savedPath);
+
+        if (!IsWindowsPlayer || string.IsNullOrWhiteSpace(savedPath))
+            return string.Empty;
+
+        try
+        {
+            string fullPath = Path.GetFullPath(savedPath);
+            string parent = Path.GetDirectoryName(fullPath);
+            string legacyRoot = GetLegacyWindowsInstallRoot();
+            if (string.IsNullOrWhiteSpace(parent) || string.IsNullOrWhiteSpace(legacyRoot))
+                return string.Empty;
+
+            string legacySaveRoot = Path.GetFullPath(Path.Combine(legacyRoot, "saves"));
+            string normalizedParent = Path.GetFullPath(parent);
+            if (!string.Equals(
+                normalizedParent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                legacySaveRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                System.StringComparison.OrdinalIgnoreCase))
+            {
+                return string.Empty;
+            }
+
+            string migratedProfile = Path.Combine(SavePath, Path.GetFileName(fullPath));
+            return IsValidProfileDirectory(migratedProfile)
+                ? Path.GetFullPath(migratedProfile)
+                : string.Empty;
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("[GameManager] Could not map legacy profile path: " + exception.Message);
+            return string.Empty;
+        }
     }
 
     public static string Encrypt(string data)
@@ -330,6 +688,7 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
 
+        MigrateLegacyWindowsStorage();
         SavePath = SaveRootPath;
 
         isAndroid =
@@ -380,6 +739,15 @@ public class GameManager : MonoBehaviour
     private IEnumerator InitializeStartup()
     {
         StartupProgress = 0.05f;
+
+        if (!legacyStorageMigrationReady)
+        {
+            Debug.LogError(
+                "[GameManager] Startup blocked to avoid creating/using an incomplete save root. " +
+                legacyStorageMigrationError);
+            StartupProgress = 1f;
+            yield break;
+        }
 
         try
         {
@@ -1556,9 +1924,7 @@ public class GameManager : MonoBehaviour
                     UIManager.Instance.SetPanel.SaveInit(setting);
                 }
 
-                lastSavePath = IsValidProfileDirectory(setting.lastLoadSavePath)
-                    ? Path.GetFullPath(setting.lastLoadSavePath)
-                    : string.Empty;
+                lastSavePath = ResolveSavedProfilePath(setting.lastLoadSavePath);
 
                 if (!string.IsNullOrWhiteSpace(setting.lastLoadSavePath) &&
                     string.IsNullOrEmpty(lastSavePath))

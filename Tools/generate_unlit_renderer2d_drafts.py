@@ -28,6 +28,11 @@ def transform(source: str, name: str) -> str:
     old = 'Tags { "LightMode" = "UniversalForward" }'
     new = 'Tags { "LightMode" = "SRPDefaultUnlit" }'
     count = source.count(old)
+    if count == 0 and source.count(new) == 1:
+        targets = re.findall(r"(?m)^[ \t]*#pragma target ([0-9.]+)[ \t]*$", source)
+        if targets == ["2.0"]:
+            return source
+        raise ValueError(f"{name}: integrated SRPDefaultUnlit shader must declare target 2.0")
     if count != 1:
         raise ValueError(f"{name}: expected one UniversalForward tag, found {count}")
     source = source.replace(old, new, 1)
@@ -64,7 +69,7 @@ def main():
             print(f"ERROR: missing source {relative}", file=sys.stderr)
             return 2
         try:
-            source = source_path.read_text(encoding="cp1252")
+            source = source_path.read_text(encoding="utf-8")
             drafts[name] = transform(source, shader_name)
         except (UnicodeError, ValueError) as error:
             print(f"ERROR: {relative}: {error}", file=sys.stderr)

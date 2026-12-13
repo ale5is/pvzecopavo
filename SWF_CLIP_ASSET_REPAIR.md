@@ -59,3 +59,18 @@ A second recursive tree search covered all six branches currently published by t
 Across all six trees, the only files matching the two clip names are the atlas assets/textures, their `.meta` files, the `SwfClipAsset.cs` implementation and related sprite/texture assets. No `.fla` source and no serialized `SwfClipAsset` instance carrying either missing GUID is present on another published branch. This rules out a straightforward branch-to-branch restore from the current refs; it does not prove the objects never existed in unreachable/deleted Git history or an external source archive.
 
 **Recovery blocker remains external:** obtain the original FlashTools/FTRuntime clip assets or source `.fla` exports and matching importer version. Do not synthesize `SwfClipAsset` geometry/timing from the atlas.
+
+## Runtime frame material binding restored from upstream
+
+The local `SwfClip.Internal_UpdateMesh()` assigned `Frame.CachedMesh` but omitted the matching `Frame.Materials` array. `SwfClipAsset.Frame` stores both values, and the mesh builder creates one or more submeshes from `MeshData.SubMeshes`; without assigning the frame's material array, a baked frame can render with stale or missing materials when the material set changes.
+
+The missing assignment was restored in `Assets/Scripts/07_Framework/FTRuntime/SwfClip.cs`:
+
+```csharp
+_meshFilter.sharedMesh = currentBakedFrame.CachedMesh;
+_meshRenderer.sharedMaterials = currentBakedFrame.Materials;
+```
+
+This matches the upstream FlashTools implementation in [BlackMATov/unity-flash-tools `SwfClip.cs`](https://github.com/BlackMATov/unity-flash-tools/blob/main/Assets/FlashTools/Scripts/FTRuntime/SwfClip.cs#L281-L293), including clearing materials when no baked frame is selected. A source-level regression test was added at `Tools/test_swf_runtime_material_binding.py`.
+
+The missing Zombie Digger and Zombie Boss `SwfClipAsset` files remain unrecoverable from the published repository branches. This code correction restores the runtime contract for valid clips; it does not recreate those assets or prove their animations visually until the original clip data is restored.

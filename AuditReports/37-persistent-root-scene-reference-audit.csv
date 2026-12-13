@@ -1,0 +1,7 @@
+﻿"scene","root_name","gameobject_file_id","object_path","component_type","property_path","reference_name","reference_type","reference_path","guid","local_file_id","path_match"
+"Assets/Scenes/level0.unity","GameManager","1776070180","GameManager","GameManager","StatsManager","StatisticsPage","StatsManager","","00000000000000000000000000000000","0","matched"
+"Assets/Scenes/level0.unity","GameManager","1776070180","GameManager","ChooseSave","SaveOption","SaveOption","UnityEngine.GameObject","Assets/GameObject/SaveOption.prefab","b4fb95f620e442b43bb75532b577e204","1709254077376921","matched"
+"Assets/Scenes/level0.unity","GameManager","1776070180","GameManager","ChooseSave","Content","Content","UnityEngine.GameObject","","00000000000000000000000000000000","0","matched"
+"Assets/Scenes/level0.unity","GameManager","1776070180","GameManager","ChooseSave","AddUser","AddUser","AddUser","","00000000000000000000000000000000","0","matched"
+"Assets/Scenes/level0.unity","GameManager","1776070180","GameManager","ChooseSave","EditUser","EditUser","EditUser","","00000000000000000000000000000000","0","matched"
+"Assets/Scenes/level0.unity","GameManager","1776070180","GameManager","ChooseSave","ShowCanvas","ChooseSaveUI","UnityEngine.GameObject","","00000000000000000000000000000000","0","matched"

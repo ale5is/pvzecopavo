@@ -80,13 +80,24 @@ def validate_producer_and_authority(
     server_source: str,
 ) -> None:
     frozen = method_body(plant_base_source, "public void Frozen(")
-    if "SeedBank.Instance.ReplacePlant(this, FrozenEvolution);" not in frozen:
+    legacy_replace = "SeedBank.Instance.ReplacePlant(this, FrozenEvolution);" in frozen
+    result_replace = (
+        "SeedBank.Instance.TryReplacePlant(" in frozen and
+        "FrozenEvolution" in frozen and
+        "result != SeedBank.PlantReplaceResult.NotStarted" in frozen
+    )
+    if not (legacy_replace or result_replace):
         raise ValueError("FrozenEvolution producer no longer calls SeedBank.ReplacePlant")
 
     replace_plant = method_body(seed_bank_source, "public void ReplacePlant(")
+    result_api = "public PlantReplaceResult TryReplacePlant(" in seed_bank_source
+    publish_source = (
+        method_body(seed_bank_source, "public PlantReplaceResult TryReplacePlant(")
+        if result_api else replace_plant
+    )
     if not re.search(
         r"PlantConfirm\s*\(\s*newPlant\s*,\s*currGrid\s*,\s*-2\s*,\s*3\s*,\s*newPlant\.PlacePlayer\s*\)",
-        replace_plant,
+        publish_source,
         re.S,
     ):
         raise ValueError("ReplacePlant no longer publishes SPcode=3 with NeedSun=-2")
@@ -115,9 +126,14 @@ def validate_producer_and_authority(
 def transform(client_source: str) -> str:
     guard_old = "(plant.SPcode != 0 && plant.SPcode != 2)"
     guard_new = "(plant.SPcode != 0 && plant.SPcode != 2 && plant.SPcode != 3)"
-    if client_source.count(guard_old) != 1:
-        raise ValueError("Expected exactly one ProcessSpawn SPcode 0/2 guard")
-    result = client_source.replace(guard_old, guard_new, 1)
+    old_guard_count = client_source.count(guard_old)
+    new_guard_count = client_source.count(guard_new)
+    if old_guard_count == 1 and new_guard_count == 0:
+        result = client_source.replace(guard_old, guard_new, 1)
+    elif old_guard_count == 0 and new_guard_count == 1:
+        result = client_source
+    else:
+        raise ValueError("Expected exactly one original or migrated ProcessSpawn SPcode guard")
 
     call_pattern = re.compile(
         r"(?P<indent>^[ \t]*)if \(!SeedBank\.Instance\.PlantConfirm\(\s*"
@@ -134,7 +150,16 @@ def transform(client_source: str) -> str:
         r"\g<indent>        plant.PlacePlayer) &&"
     )
     result, count = call_pattern.subn(replacement, result)
-    if count != 1:
+    if count == 0:
+        migrated = re.compile(
+            r"int needSun = plant\.SPcode == 3 \? -2 : -1;\s*"
+            r"if \(!SeedBank\.Instance\.PlantConfirm\(\s*"
+            r"obj,\s*grid,\s*needSun,\s*plant\.SPcode,\s*plant\.PlacePlayer\) &&",
+            re.S,
+        )
+        if len(migrated.findall(result)) != 1:
+            raise ValueError("Expected exactly one original or migrated PlantConfirm receiver call")
+    elif count != 1:
         raise ValueError(f"Expected exactly one PlantConfirm receiver call, found {count}")
     return result
 

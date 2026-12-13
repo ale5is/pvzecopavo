@@ -22,6 +22,7 @@ class ServerPlacementGridFixTests(unittest.TestCase):
         TOOL.validate_map_contract(self.map_manager, self.map_base)
         fixed = TOOL.transform(self.server)
         TOOL.validate_transformed(fixed)
+        self.assertEqual(TOOL.transform(fixed), fixed)
 
         plant = TOOL.method_body(fixed, "private void PlacePlant(")
         zombie = TOOL.method_body(fixed, "private void PlaceZombie(")
@@ -33,7 +34,9 @@ class ServerPlacementGridFixTests(unittest.TestCase):
     def test_rejects_changed_or_ambiguous_placement_source(self):
         with self.assertRaises(ValueError):
             start, end = TOOL.method_span(self.server, "private void PlacePlant(")
-            place_plant = self.server[start:end].replace("spawn.GridPos", "spawn.OtherPos")
+            place_plant = self.server[start:end].replace(
+                "TryResolveServerPlacementGrid(", "ResolveServerPlacementGrid(", 1
+            )
             altered = self.server[:start] + place_plant + self.server[end:]
             TOOL.transform(altered)
         with self.assertRaises(ValueError):

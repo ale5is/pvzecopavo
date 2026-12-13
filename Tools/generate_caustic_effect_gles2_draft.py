@@ -62,6 +62,16 @@ def matching_brace(text: str, opening: int) -> int:
 def generate(source: str):
     if source.count('Shader "Shader Graphs/CausticEffect"') != 1:
         raise ValueError("Unexpected shader name")
+    existing_subshaders = list(re.finditer(r"\bSubShader\s*\{", source))
+    if len(existing_subshaders) == 2:
+        if (
+            source.count("#pragma exclude_renderers gles") == 1
+            and source.count("#pragma only_renderers gles") == 1
+            and source.count("#pragma target 2.0") == 1
+            and "2DArray" not in source
+        ):
+            return source
+        raise ValueError("Two SubShaders found, but the integrated GLES2 fallback is incomplete")
     light_mode_old = 'Tags { "LightMode" = "UniversalForward" }'
     light_mode_new = 'Tags { "LightMode" = "SRPDefaultUnlit" }'
     light_mode_count = source.count(light_mode_old)
@@ -109,7 +119,7 @@ def main():
         print(f"ERROR: missing source {SOURCE.relative_to(ROOT)}", file=sys.stderr)
         return 2
     try:
-        draft = generate(SOURCE.read_text(encoding="cp1252"))
+        draft = generate(SOURCE.read_text(encoding="utf-8"))
     except ValueError as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 2

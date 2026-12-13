@@ -1514,13 +1514,16 @@ public class SeedBank : MonoBehaviour
                         -1,
                         Name))
                 {
-                    PlantConfirm(
+                    if (!PlantConfirm(
                         newPlant,
                         candidateGrid,
                         -1,
                         SPCode,
                         Name
-                    );
+                    ))
+                    {
+                        Object.Destroy(newPlant.gameObject);
+                    }
                 }
                 else
                 {
@@ -1893,11 +1896,30 @@ public class SeedBank : MonoBehaviour
             GameManager.Instance == null || MapManager.Instance == null)
             return false;
 
+        MapBase placementMap = MapManager.Instance.GetCurrMap(grid.Position);
+        if (placementMap == null || placementMap.GridList == null ||
+            !placementMap.GridList.Contains(grid))
+        {
+            Debug.LogWarning(
+                "[SeedBank] PlantConfirm rejected a grid that is not owned by the map resolved from its world position.",
+                this);
+            return false;
+        }
+
         plant.PlacePlayer = PlacePlayer;
 
         bool sendOnlineSpawn =
             GameManager.Instance.isServer &&
             OnlineNetworkServer.Instance != null;
+        if (sendOnlineSpawn && LV.Instance.CurrLVType == LVType.PvP &&
+            (PvPSelector.Instance == null || SpectatorList.Instance == null))
+        {
+            Debug.LogError(
+                "[SeedBank] Refusing online PvP plant placement because PvPSelector or SpectatorList is not initialized.",
+                this);
+            return false;
+        }
+
         int onlineId = sendOnlineSpawn
             ? OnlineNetworkServer.Instance.ItemId
             : 0;
@@ -1930,36 +1952,8 @@ public class SeedBank : MonoBehaviour
             plant = component;
         }
 
-        // Publish only after any Imitater replacement has been created
-        // successfully; otherwise clients would receive a plant that the
-        // authoritative host rejected and destroyed.
         if (sendOnlineSpawn)
-        {
             plant.OnlineId = onlineId;
-            PlantSpawn plantSpawn = new PlantSpawn
-            {
-                OnlineId = onlineId,
-                plantType = spawnedPlantType,
-                PlacePlayer = PlacePlayer,
-                GridPos = grid.Position,
-                SPcode = SPcode
-            };
-
-            if (LV.Instance.CurrLVType == LVType.PvP &&
-                !PvPSelector.Instance.IsSameTeam(PlacePlayer))
-            {
-                plantSpawn.GridPos = new Vector2(
-                    -grid.Position.x,
-                    grid.Position.y);
-            }
-
-            OnlineNetworkServer.Instance.SpawnPlant(plantSpawn);
-        }
-
-        if (PlantManager.Instance.plants == null)
-            PlantManager.Instance.plants = new List<PlantBase>();
-        if (!PlantManager.Instance.plants.Contains(plant))
-            PlantManager.Instance.plants.Add(plant);
 
         if (NeedSun == -1)
         {
@@ -1976,11 +1970,22 @@ public class SeedBank : MonoBehaviour
             LV.Instance.LvSpStates.Contains(LVSpState.FreeDay))
             NeedSun = 0;
 
-        plant.InitForPlace(
+        if (!plant.InitForPlace(
             grid,
             CurrOrderNum,
             SPcode != 3
-        );
+        ))
+        {
+            Debug.LogWarning(
+                "[SeedBank] Plant initialization failed; the placement was not committed or published.",
+                plant);
+            return false;
+        }
+
+        if (PlantManager.Instance.plants == null)
+            PlantManager.Instance.plants = new List<PlantBase>();
+        if (!PlantManager.Instance.plants.Contains(plant))
+            PlantManager.Instance.plants.Add(plant);
 
         SetGridInfo(
             plant,
@@ -2016,12 +2021,36 @@ public class SeedBank : MonoBehaviour
 
         if (LV.Instance.CurrLVType == LVType.PvP &&
             PvPSelector.Instance != null &&
+            SpectatorList.Instance != null &&
             !PvPSelector.Instance.IsSameTeam(PlacePlayer))
         {
             plant.RatThis(true);
         }
 
         plant.PlaceOverEvent();
+
+        // Publish only after map membership, plant initialization and grid
+        // ownership have all succeeded on the authoritative host.
+        if (sendOnlineSpawn)
+        {
+            PlantSpawn plantSpawn = new PlantSpawn
+            {
+                OnlineId = onlineId,
+                plantType = spawnedPlantType,
+                PlacePlayer = PlacePlayer,
+                GridPos = grid.Position,
+                SPcode = SPcode
+            };
+
+            if (LV.Instance.CurrLVType == LVType.PvP &&
+                !PvPSelector.Instance.IsSameTeam(PlacePlayer))
+            {
+                plantSpawn.GridPos = new Vector2(-grid.Position.x, grid.Position.y);
+            }
+
+            OnlineNetworkServer.Instance.SpawnPlant(plantSpawn);
+        }
+
         return true;
     }
 
@@ -2408,11 +2437,26 @@ public class SeedBank : MonoBehaviour
         return true;
     }
 
+    public enum PlantReplaceResult
+    {
+        NotStarted,
+        Replaced,
+        OldPlantRemoved
+    }
+
     public void ReplacePlant(
         PlantBase plant,
         PlantType type)
     {
+        TryReplacePlant(plant, type);
+    }
+
+    public PlantReplaceResult TryReplacePlant(
+        PlantBase plant,
+        PlantType type)
+    {
         if (plant == null ||
+            !plant.gameObject.activeInHierarchy ||
             plant.currGrid == null ||
             PlantManager.Instance == null ||
             PlayerManager.Instance == null ||
@@ -2420,32 +2464,50 @@ public class SeedBank : MonoBehaviour
             GameManager.Instance == null ||
             MapManager.Instance == null)
         {
-            return;
+            return PlantReplaceResult.NotStarted;
+        }
+
+        bool sendOnlineSpawn =
+            GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null;
+
+        if (sendOnlineSpawn &&
+            LV.Instance.CurrLVType == LVType.PvP &&
+            (PvPSelector.Instance == null ||
+             SpectatorList.Instance == null))
+        {
+            return PlantReplaceResult.NotStarted;
         }
 
         PlantBase newPlant =
             PlantManager.Instance.GetNewPlant(type);
 
-        if (newPlant == null) return;
-        newPlant.PlacePlayer =
-            plant.PlacePlayer;
+        if (newPlant == null)
+            return PlantReplaceResult.NotStarted;
 
-        Grid currGrid =
-            plant.currGrid;
+        newPlant.PlacePlayer = plant.PlacePlayer;
+        Grid currGrid = plant.currGrid;
 
+        // From this point the old plant is consumed, even if placement later fails.
         plant.Dead();
 
         if (!PlantConfirm(
-            newPlant,
-            currGrid,
-            -2,
-            3,
-            newPlant.PlacePlayer
-        ))
+                newPlant,
+                currGrid,
+                -2,
+                3,
+                newPlant.PlacePlayer))
         {
             if (newPlant != null)
                 Object.Destroy(newPlant.gameObject);
+
+            Debug.LogError(
+                "[SeedBank] Frozen evolution removed the old plant but failed to place its replacement.",
+                this);
+            return PlantReplaceResult.OldPlantRemoved;
         }
+
+        return PlantReplaceResult.Replaced;
     }
 
     private bool CanUseFirstAidNut(PlantType type)

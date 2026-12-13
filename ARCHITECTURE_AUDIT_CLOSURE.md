@@ -2042,7 +2042,7 @@ El parche mantiene `clientPlayers` exclusivamente para conexiones remotas y cons
 
 El generador valida también que el overload local `ReceiveMessage(byte, byte, string)` siga delegando en `ProcessMessage`; no confunde ese overload con el callback NGO que rechaza mensajes entrantes cuando el propio NetworkManager es servidor.
 
-**Estado:** parche de servidor preparado y tests estáticos integrados en `pvz-static-audit.yml`; no se modificó `OnlineNetworkServer.cs` ni `OnlineNetworkClient.cs`. La validación final exige CI verde y Play Mode host LAN/Relay + cliente remoto, incluyendo chat, acciones, respuestas unicast, rate limits y ausencia de host duplicado en listas.
+**Estado actualizado:** el reemplazo está aplicado en `OnlineNetworkServer.cs`. `HandleClientMessage` resuelve el host local con `hostPlayer`; `SendMessageToClient` enruta los mensajes unicast dirigidos a `ServerClientId` hacia el overload local de `OnlineNetworkClient.ReceiveMessage`. El generador y sus pruebas son idempotentes. Unity Editor compila el código sin errores. Falta Play Mode host LAN/Relay + cliente remoto para comprobar chat, acciones, respuestas unicast, rate limits y ausencia de host duplicado en listas.
 ## 52. R-13: preparador de resolución de Grid dentro del mapa añadido (13-12-2026)
 
 Se añadió `Tools/prepare_server_placement_grid_fix.py` con pruebas en `Tools/test_prepare_server_placement_grid_fix.py`. El preparador comprueba las APIs reales `MapManager.GetCurrMap(Vector3)`, `MapManager.GetGridByWorldPos(MapBase, Vector2)` y `MapBase.GridList`, y genera un diff receiver/server-only para `OnlineNetworkServer.cs`.
@@ -2053,7 +2053,7 @@ Se conserva `ReversePvP` antes de resolver, el snapping actual a la Grid más ce
 
 **Límite geométrico:** `GetCurrMap` define pertenencia mediante el rectángulo `MapHalfLengthWidth`; mapas custom con geometría no rectangular requieren una comprobación adicional de ocupación si su contrato real lo exige.
 
-**Estado:** código de reemplazo y tests estáticos preparados; workflow CI actualizado. No se modificó `OnlineNetworkServer.cs` ni gameplay. La aceptación final requiere CI verde y pruebas host/cliente con mapas múltiples, bordes, posiciones fuera de mapa, mapas custom, PvP y coordenadas no finitas.
+**Estado actualizado:** `TryResolveServerPlacementGrid` está integrado en `PlacePlant` y `PlaceZombie` de `OnlineNetworkServer.cs`. El código valida posición finita, mapa contenedor, lista Grid y pertenencia antes de crear la instancia. El generador es idempotente y sus pruebas pasan; Unity Editor compila sin errores. Faltan pruebas host/cliente con mapas múltiples, bordes, posiciones fuera de mapa, mapas custom, PvP y coordenadas no finitas.
 ### Preservación del comportamiento de broadcast
 
 Se verificó además que `OnNetworkSpawn` llama `InitializeHostPlayer()` después de confirmar `IsServer` y antes de iniciar las rutinas de heartbeat/check de conexión. `SendMessage` y `SendMessageExcept` excluyen explícitamente `NetworkManager.ServerClientId` de los broadcasts. El parche no cambia esas exclusiones: el host es la autoridad y ya comparte el estado del servidor; solo las respuestas unicast dirigidas explícitamente al host deben entrar por `OnlineNetworkClient.ReceiveMessage(byte,byte,string)`. El test del preparador comprueba que esas exclusiones sigan presentes.
@@ -2070,7 +2070,89 @@ El parche generado:
 
 El preparador valida que `InitForPlace → InitForAll` siga reiniciando `FrozenLevel` a 0. El parche conserva ese comportamiento actual; la prueba funcional debe confirmar que una planta evolucionada debe empezar descongelada. La corrección de recepción de `SPcode=3` en clientes se prepara por separado en `prepare_frozen_evolution_spawn_fix.py`.
 
-**Límite importante:** esto no resuelve por sí solo el riesgo transaccional de `PlantConfirm`/`SetGridInfo` (R-64/R-65) ni sustituye la migración coordinada de los 14 callers de `PlantConfirm` (R-63). No se modificó runtime. La CI estática y Play Mode host/cliente siguen siendo gates.
+**Estado actualizado:** el resultado de reemplazo está integrado en `SeedBank.cs` y `PlantBase.cs`; el cliente acepta `SPcode=3` en el receptor de `ProcessSpawn`. El wrapper `ReplacePlant` conserva su firma pública. Las pruebas del generador pasan y Unity Editor compila sin errores. **Límite importante:** permanece el riesgo de excepción inesperada dentro de `PlantConfirm`/`SetGridInfo` después de retirar la planta antigua (R-64/R-65), y todavía no se ha migrado de forma coordinada a los 14 callers de `PlantConfirm` (R-63). La validación funcional host/cliente sigue siendo necesaria.
 ### Precisión PvP añadida al generador
 
 El preparador también añade `SpectatorList.Instance != null` al guard del bloque `RatThis` de `PlantConfirm`, porque `PvPSelector.IsSameTeam(string)` consulta `SpectatorList`. En `TryReplacePlant`, el preflight `sendOnlineSpawn && CurrLVType == PvP` exige ambos singletons antes de `plant.Dead()`. No se añade todavía un `return false` general al principio de `PlantConfirm`: nueve callers ignoran su bool (R-63), por lo que hacerlo sin migrarlos podría dejar instancias/cooldowns/carta sin cleanup. El preflight general forma parte de la extracción coordinada `PlantPlacementService`.
+
+## 54. Integraciones aplicadas y validación Unity (13-12-2026)
+
+Se recuperó el checkout auténtico de `ale5is/pvzecopavo`, rama `refactor/architecture-audit`, con HEAD inicial `054aad1091980b102c75b7eadd98b0dcb5581fcf`. El trabajo de esta sección se realizó sobre ese repositorio; el proyecto ajeno de `/trabajo` no se modificó.
+
+**DTO y serialización:** los 25 DTO identificados en `NETWORK_DTO_SERIALIZATION_FINDING.md` tienen `[Serializable]`. `ProjectAuditRunner` usa fixtures no-default, listas/arrays con varios elementos y tipos anidados; Unity 2022.3.62f3 confirmó 25/25 round-trips `JsonUtility.ToJson/FromJson`, cero fallos estrictos. El transporte host/cliente y los payloads históricos con campos omitidos siguen pendientes.
+
+**Referencias de assets:** se aplicaron 195 referencias DebugUI y seis referencias Light2D mediante `Tools/apply_unity_script_remaps.py`. `Tools/debugui-script-remap-inventory.json` fija el asset y component fileID de cada uno de los 195 destinos, evitando confundir componentes uGUI ordinarios que comparten GUID de reemplazo. El remapper es idempotente. Unity inspeccionó 250 prefabs y dos escenas: cero Missing Scripts. Quedan dos referencias serializadas rotas a `FTRuntime.SwfClip._clip` en `Zombie_digger.prefab` y `level0.unity`.
+
+**Renderer 2D:** se creó `Assets/Settings/PvZ_Renderer2DData.asset` con blend style 0 `Multiply`, compartido por los seis perfiles URP en renderer index 1. `UniversalRenderer` se conserva como default index 0; la cámara de `level0` selecciona index 1. `ConfigurePvZRenderer2D.Apply` puede repetir la configuración y `ProjectAuditRunner.AuditRenderer2DConfiguration` verifica los seis assets, el estilo y la cámara. Resultado: cero fallos de configuración.
+
+**FTRuntime:** `SwfClip.Internal_UpdateMesh` enlaza `Frame.Materials` junto al `CachedMesh` y limpia ambos al no existir frame activo. `SwfClipAsset.OnDestroy` libera los meshes generados por cada Frame con `Destroy` en Play Mode y `DestroyImmediate` en Editor. El runner crea un `SwfClipAsset` temporal, genera un mesh y confirma que `DestroyImmediate(asset)` destruye el mesh: PASS. Los dos `_clip` perdidos siguen sin poder reconstruirse sin los clips SWF fuente.
+
+**Red y ciclo de vida:** `OnlineNetworkServer.OnDestroy` ahora sobrescribe y llama `base.OnDestroy()` para permitir la liberación de `NetworkBehaviour`; el servidor local devuelve `Task<bool>` y `MultiplayerUI.CreateGame` espera el resultado antes de mostrar éxito; Relay invalida intentos anteriores por generación y bloquea inicios duplicados; `UnityServicesInitializer` comparte un único `Task<bool>` por inicialización concurrente. Los cuatro reemplazos preparados también están integrados: recepción de `SPcode=3`, resultado explícito de `FrozenEvolution`, loopback del host y resolución de Grid dentro del mapa.
+
+**Validación ejecutada:** la suite Python completa y los generadores idempotentes pasan; Unity 2022.3.62f3 compila los assemblies y ejecuta los gates Editor de DTO, mesh cleanup y Renderer2D. La auditoría Editor más reciente reporta cero errores de compilación, cero Missing Scripts, dos referencias SWF rotas y un callback persistente legacy `UIManager.ConfirmPassword` sin método, situado bajo un padre inactivo. Permanece un warning C# de variable local sin uso en `ZombieManager.cs`.
+
+**Pendiente funcional y de plataforma:** Play Mode de host LAN/Relay y cliente remoto; validación de los reemplazos FrozenEvolution/placement en PvP y mapas múltiples; reconstrucción de los clips SWF ausentes; comprobación visual de luces 2D y shaders; build Android con OpenGLES2 y prueba en dispositivo GLES2. Un build GLES2 no se considera aprobado hasta que el ShaderCompiler confirme los fallbacks usados y el dispositivo valide los resultados.
+
+## 55. Snapshot actualizado de auditoría y validación reproducible (13-12-2026)
+
+Esta sección supersede los conteos y estados anteriores cuando difieren de las ejecuciones locales `audit-current.log`, `gles2-probe-current.log` y `Tools/audit_static.py` de esta fecha. No cambia el commit base: todo continúa como cambios locales en `refactor/architecture-audit`, sin commit ni push.
+
+### 55.1 Resultado estático actualizado
+
+- 475 scripts C#; 416 AnimationClips; 155 AnimatorControllers; 250 prefabs; 2 escenas; 155 materiales; 55 shaders; 6.598 `.meta`.
+- 3.242 registros de callsites; 4.060 GameObjects en prefabs; 1.633 GameObjects en escenas; 32 raíces de escena; 14.367 componentes indexados.
+- 17.331 referencias GUID serializadas; 1.983 GUID no built-in no resueltos dentro de `Assets`, correspondientes a 113 GUID únicos. No interpretar cada referencia como missing: el índice incluye paquetes/recursos externos. Unity Editor confirma dos referencias serializadas ausentes, ambas `_clip` de FTRuntime.
+- 0 GUID duplicados; 0 Missing Scripts; 427 AnimationEvents sin nombre de método candidato faltante; 186 UnityEvents persistentes sin método público candidato faltante.
+- 6 estados Animator con `m_Motion: {fileID: 0}`: `BackYardLeaf`, `Cage_Controller`, `FrontYardLeaf`, `ScaredyShroom_Controller`, `SlotMachine_Controller` y `Squash_Controller`. No asignar motions por nombre sin revisar transiciones y comportamiento.
+- 38 operaciones candidatas de coste en Update/FixedUpdate/LateUpdate; son puntos de inspección, no regresiones de rendimiento demostradas.
+- 57 clases de contratos save/network y cero clases sin `[Serializable]` adyacente en el inventario.
+
+### 55.2 Resultado actual de Unity Editor
+
+`ProjectAuditRunner.RunBatch` en Unity 2022.3.62f3 terminó con exit code 0. Los gates reportan:
+- 28 DTO serializables con round-trip `JsonUtility`, cero fallos.
+- cero fallos de cleanup de mesh FTRuntime; `DestroyImmediate(asset)` libera el mesh generado.
+- cero fallos de configuración Renderer2D; seis URP profiles comparten `PvZ_Renderer2DData` en index 1, UniversalRenderer permanece default index 0 y `level0` selecciona index 1.
+- cero fallos de recursos TMP.
+- 250/250 prefabs y 2/2 escenas inspeccionados; cero Missing Scripts.
+- dos referencias serializadas ausentes: `FTRuntime.SwfClip._clip` en `Zombie_digger.prefab` y `level0.unity`.
+- 186 UnityEvents persistentes; cero sin método público coincidente. El hallazgo antiguo `UIManager.ConfirmPassword` no aparece como listener persistente en el YAML actual y queda supersedido por esta inspección.
+
+### 55.3 Resultado actual de GLES2
+
+El probe Android GLES2 compila siete shaders (cinco de gameplay, TMP SDF Mobile y TMP Sprite) con `errors=0`, `warnings=17`, APK ZIP de 152.367.160 bytes y SHA-256 `396300F057FBBBF1913077BAF062C334852C81638EC4742363E2DB5033282845`. Se incluyen variantes TMP Outline/Underlay/Underlay Inner, `RectMask2D` y `Mask`. El harness fue corregido para la escena untitled de batchmode, el include relativo `TMPro_Properties.cginc` y la salida fuera de `Library`. El APK y assets temporales se eliminan al finalizar. Falta prueba visual en hardware GLES2 y build Android completo del juego.
+
+### 55.4 Red, reconexión y Windows
+
+- Tokens: 32 bytes RNG, hash SHA-256 en servidor, comparación de tiempo constante, uso único, expiración de 300 s desde la desconexión en partida, rotación privada. La rotación ahora reemplaza el token solo después de crear RNG/hash correctamente. `CloseServer`/quit/destrucción invalidan estado.
+- Relay usa DTLS. LAN directa sigue sin cifrado autenticado; Password y ReconnectToken viajan por el transporte directo y requieren diseño de seguridad antes de uso en redes no confiables.
+- `AuthProtocolVersion=0` se acepta para conexión normal legacy, mientras reconexión exige versión 1. Compatibilidad parcial intencional a decidir/documentar.
+- `LoadLVBag` todavía se valida dentro de `StartLv`, después de que `StartGame` ha cambiado estado y UI. Falta `TryValidateLoadLVBag` puro previo a cualquier transición.
+- Windows usa `persistentDataPath`; migración copy-first, verificación byte a byte y rename atómico por archivo; el origen no se borra. Faltan guardas contra reparse points, deduplicación de manifest de conflictos, restauración de `.legacy-conflict`, estado de migración incompleta, lock entre procesos y prueba bajo `Program Files`.
+
+### 55.5 Ownership de escenas y plan de migración
+
+Los índices de ownership registran 29 raíces, 134 grupos directos de Canvas, 21 pares de raíces con dependencias cruzadas, 12 cruces entre subárboles Canvas y otras raíces, 9.157 objetos de escena/assets en el grafo y 12.960 referencias exactas. Estos datos son la base para la migración, no una autorización para reparentar automáticamente.
+
+No se movieron escenas, GameObjects, prefabs ni scripts. El plan seguro es migrar por unidades de ownership con dependencias explícitas: (1) aislar servicios persistentes y eliminar referencias directas a UI de escena; (2) dividir UI por subárbol Canvas y mantener contratos serializados; (3) separar sesión de nivel/oleadas y estado de gameplay; (4) extraer colocación de plantas/zombis y autoridad de red; (5) extraer repositorios de guardado sin cambiar JSON, rutas ni XOR; (6) mover contenido de escenas solo después de mapear UnityEvents, AnimationEvents, fileIDs, GUIDs, Animator y consumers dinámicos. Cada lote necesita fixture de caracterización, prueba de carga de prefab/scene y Play Mode antes de borrar el origen.
+
+### 55.6 Tests y limitaciones
+
+La suite Python finalizó con 95/95 tests PASS. `Tools/audit_static.py` finalizó con exit 0. `git diff --check` finalizó con exit 0; muestra warnings de conversión LF→CRLF para varios archivos y no errores whitespace. Los tests de red/migración son en su mayoría guards de fuente: no sustituyen host/cliente real, replay, RNG fault injection, filesystem protegido, ACL, interrupción/reanudación ni dos procesos simultáneos.
+
+**Cierre honesto:** la auditoría estática y los gates Editor/GLES2 del probe están ejecutados y documentados. La auditoría funcional integral y la migración arquitectónica de escenas no están cerradas hasta completar los casos runtime/filesystem listados en `NETWORK_RECONNECT_AND_SAVE_PATH_AUDIT.md`, recuperar los dos clips SWF, resolver la validación previa de `LoadLVBag` y ejecutar la migración de ownership por lotes.
+
+### 55.7 El mapa de scripts anterior no es una guía válida para mover el árbol actual
+
+Se contrastaron `Assets/README.md` y `Assets/SCRIPT_MAP.csv` con el árbol real de `Assets/Scripts`:
+
+- `SCRIPT_MAP.csv` contiene 454 entradas y describe el árbol generado desde `Scripts.zip`; sus categorías (`02_Gameplay/Plants`, `03_Gameplay/Zombies`, `04_Gameplay/CombatEffects`, `07_StartScene`, etc.) no coinciden con las carpetas actuales (`01_Gameplay`, `02_StartScene`, `03_Multiplayer`, `04_Save`, `05_UI`, `06_Types`, `07_Framework`, `08_Framework`, `09_Framework`).
+- Solo 79 rutas `new_path` siguen existiendo literalmente bajo `Assets`; 375 no coinciden con el árbol actual. Esto no significa que falten esos scripts: la mayoría se encuentran en carpetas actuales distintas.
+- Hay dos entradas que apuntan al mismo destino `Scripts/01_Gameplay/World/SwampStone.cs`, desde `Scripts/SwampStone.cs` y `Scripts/StartScene/SwampStone.cs`. No se puede resolver por basename sin identificar cuál clase/asset es la autoridad.
+- El árbol actual contiene 470 scripts runtime bajo `Assets/Scripts`; 19 basenames no aparecen en el mapa anterior (entre ellos InputCompat/SceneInputCompat, GuestPlayer, controles locales y el bloque OnlineNetcode). Los cinco scripts de `Assets/Editor` se inventarían aparte.
+
+Por tanto, `Assets/README.md` y `Assets/SCRIPT_MAP.csv` son antecedentes de una reorganización previa, no el mapa de migración vigente. Antes de mover o factorizar scripts debe generarse un mapa nuevo desde las rutas actuales, con clase/namespace, GUID `.meta`, referencias serializadas, herencia, callsites y destino semántico; resolver la colisión `SwampStone` y todos los 19 no mapeados. No aplicar el `SCRIPT_MAP.csv` antiguo en modo copia/movimiento.
+
+### 55.8 Dependencia WGPU
+
+La búsqueda de `wgpu`/`webgpu` en `Assets`, `Packages`, `ProjectSettings` y `Tools` no encontró código ni paquete de WGPU en este checkout Unity. No hay base para crear una variante Android-only ni para cambiar dependencias desktop dentro de este repositorio. Si el requerimiento apunta a un subproyecto externo, debe auditarse en ese repositorio por separado; no inferir ni incorporar una dependencia aquí.

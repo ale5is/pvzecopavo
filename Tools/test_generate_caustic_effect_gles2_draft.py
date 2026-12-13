@@ -68,6 +68,10 @@ class CausticGLES2DraftTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             TOOL.generate('Shader "Wrong" { SubShader {} }')
 
+    def test_integrated_shader_is_idempotent(self):
+        source = TOOL.generate(SAMPLE)
+        self.assertEqual(TOOL.generate(source), source)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,7 +3,7 @@
 Fecha: 2026-12-12  
 Rama: `refactor/architecture-audit`  
 Severidad: **alta; contrato de serialización probablemente roto**  
-Estado: hallazgo estático confirmado; ejecución Unity de prueba pendiente.
+Estado: 25/25 DTO corregidos y round-trip `JsonUtility` confirmado en Unity 2022.3.62f3; transporte host/cliente pendiente.
 
 ## 1. Regla del serializador
 
@@ -74,10 +74,10 @@ Usar `[System.Serializable]` evita agregar `using System;` a cada archivo. No re
 
 - Falta del atributo en los 25 archivos: comprobación estática directa.
 - Uso de 23 tipos en FromJson: búsqueda directa en OnlineNetworkClient.cs / OnlineNetworkServer.cs.
-- Consecuencia exacta de cada llamada sin atributo en Unity 2022.3.62f3: respaldada por el contrato oficial del serializador, pero se debe reproducir en Editor con la licencia antes de declarar la corrección funcional.
-- No se aplicó el atributo en esta fase: este PR sigue siendo auditoría y plano de cambios; los DTO y el protocolo permanecen intactos.
+- Consecuencia exacta de cada llamada sin atributo en Unity 2022.3.62f3: se reprodujo en Editor antes de la corrección; tras añadir el atributo, los 25 round-trips pasan.
+- El atributo se aplicó a los 25 DTO sin alterar campos, constructores, namespaces, inicializadores, emisores ni routers. La validación de red host/cliente aún debe confirmar el transporte y la autoridad.
 
-**No fusionar ni empezar una migración mayor del protocolo hasta que R-16 tenga prueba de serialización y de red en Unity.**
+**R-16 tiene prueba de serialización en Unity; la migración mayor del protocolo debe esperar a la prueba de transporte host/cliente.**
 
 ## 6. Inventario exacto de los 25 tipos y sus campos
 
@@ -183,25 +183,25 @@ El mismo atributo se agrega a las 25 declaraciones enumeradas en la sección 6. 
 
 **Contrato anidado:** `SlotMachineCard` está declarado en `Assets/Scripts/05_UI/SlotMachineCard.cs` y ya contiene `[Serializable]`; sus campos son `otherType:int`, `plantType:PlantType`, `zombieType:ZombieType`. No agregar otro tipo wrapper ni cambiar la propiedad `SlotMchBag.card`.
 
-Se añadió `Tools/add_network_dto_serializable.py` como parche opt-in: el modo por defecto es dry-run; `--apply` inserta solo el atributo en los 25 archivos enumerados, exige una única declaración por archivo y aborta si encuentra una clase faltante, duplicada o ya marcada. La prueba `Tools/test_add_network_dto_serializable.py` verifica los 25 tipos, que el cuerpo/campos no cambien y que los casos ambiguos se rechacen. El workflow estático compila, prueba y ejecuta el dry-run. No se ejecutó `--apply`; los 25 archivos runtime siguen sin modificaciones.
+Se añadió `Tools/add_network_dto_serializable.py` como parche opt-in: el modo por defecto es dry-run; `--apply` inserta solo el atributo en los 25 archivos enumerados, exige una única declaración por archivo y aborta si encuentra una clase faltante, duplicada o ya marcada. Se ejecutó `--apply` en esta rama y la prueba `Tools/test_add_network_dto_serializable.py` verifica los 25 tipos, que el cuerpo/campos no cambien y que los casos ambiguos se rechacen.
 
 ### Criterio de aceptación después de aplicar el atributo
 
-1. El escáner debe pasar de 25 clases sin atributo a 0, conservando las 57 clases de contrato (48 mensajes + 9 modelos).
-2. Ampliar los round-trip Editor de 6 a los 25 DTO. Cada fixture debe usar valores no-default para todos los campos públicos, incluyendo dos elementos en listas/arrays y los campos anidados de `SlotMachineCard`.
-3. Verificar que el JSON contiene cada clave esperada y que cada campo vuelve con el mismo valor/tipo. No aceptar `{}`, ni una prueba que solo compare que `FromJson` no lanzó excepción.
-4. Probar payloads históricos con campos omitidos contra el comportamiento real de Unity 2022.3.62f3; no asumir que los inicializadores de listas se ejecutan durante `FromJson`.
-5. Confirmar el intercambio host→cliente y cliente→host para los mensajes de cada familia, conservando type1/type2, direcciones, IDs y límites de autoridad ya fijados en `NETWORK_PROTOCOL_AUTHORITY_AUDIT.md`.
+1. **PASS:** El escáner cuenta 57 clases de contrato y 0 sin `[Serializable]`.
+2. **PASS:** El runner Unity ejecutó round-trip de los 25 DTO con fixtures no-default, listas/arrays con dos elementos y objetos anidados; 25/25 PASS, 0 fallos.
+3. **PASS:** El runner compara todos los campos públicos y muestra JSON no vacío para los 25 payloads.
+4. Pendiente: probar payloads históricos con campos omitidos contra Unity 2022.3.62f3; no asumir que los inicializadores de listas se ejecutan durante `FromJson`.
+5. Pendiente: confirmar intercambio host→cliente y cliente→host para cada familia, conservando type1/type2, direcciones, IDs y límites de autoridad de `NETWORK_PROTOCOL_AUTHORITY_AUDIT.md`.
 
-**Estado:** reemplazo de fuente y herramienta de parche listos; falta aplicar y ejecutar en Unity. R-16 no se cierra por la prueba Python: esta solo verifica el parche textual, no el serializador Unity.
+**Estado actualizado (13-12-2026):** se aplicó `[System.Serializable]` a las 25 clases enumeradas. No se cambiaron campos, constructores, namespaces, valores iniciales ni callsites. El escaneo estático cuenta 57 contratos y 0 clases sin atributo. `ProjectAuditRunner` crea fixtures de clases serializables anidadas sin ejecutar sus constructores, reproduciendo la materialización de `JsonUtility`; la ejecución Unity 2022.3.62f3 confirma 25/25 round-trips y cero fallos. El transporte host/cliente real y los payloads legacy con campos omitidos siguen pendientes.
 
 
 ## 10. Gate funcional de JsonUtility agregado al runner de Unity Editor (13-12-2026)
 
-Se actualizó `Assets/Editor/ProjectAuditRunner.cs` sin tocar DTO ni código runtime:
+Se actualizó `Assets/Editor/ProjectAuditRunner.cs` para ejecutar los 25 DTO como gate estricto:
 - Sigue probando los 25 tipos con fixtures no-default y round-trip `JsonUtility.ToJson/FromJson`.
-- Los DTO que todavía no tienen `[Serializable]` siguen siendo diagnóstico esperado durante la fase de auditoría, y no bloquean antes de aplicar el parche.
-- Cada DTO que ya tenga `Type.IsSerializable == true` queda bajo gate estricto: si pierde campos durante el round-trip, el runner escribe los reportes y luego falla con excepción, para que CI no marque como exitoso un DTO serializable que no conserva su payload.
+- Los 25 DTO migrados tienen `[Serializable]`; todos quedan bajo gate estricto.
+- Si un DTO pierde campos durante el round-trip, el runner escribe los reportes y falla con excepción.
 - El resumen registra los fallos totales y los fallos estrictos entre tipos serializables.
 
-Esto permite migrar por lotes sin convertir los fallos esperados de los 25 DTO actuales en un falso rojo, pero impide aceptar silenciosamente un tipo ya marcado que no serialice. Falta ejecutar el runner en Unity 2022.3.62f3 después de aplicar los atributos; la prueba Python no reemplaza ese paso.
+La ejecución Unity 2022.3.62f3 posterior a la migración confirmó 25/25 PASS, 0 fallos totales y 0 fallos estrictos.

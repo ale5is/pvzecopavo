@@ -635,8 +635,10 @@ private void Update()
 							PlantBase newPlant = PlantManager.Instance.GetNewPlant(cardType);
 							if (SeedBank.Instance.CheckPlant(newPlant, gridList[i], -2, null))
 							{
-								num++;
-								SeedBank.Instance.PlantConfirm(newPlant, gridList[i], -2, 0, null);
+									if (SeedBank.Instance.PlantConfirm(newPlant, gridList[i], -2, 0, null))
+										num++;
+									else if (newPlant != null)
+										UnityEngine.Object.Destroy(newPlant.gameObject);
 							}
 							else
 							{

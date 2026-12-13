@@ -172,7 +172,19 @@ def transform(server_source: str) -> str:
         replace_identity,
         handle_body,
     )
-    if identity_count != 1:
+    if identity_count == 0:
+        migrated_identity = re.compile(
+            r"PlayerInfo player;\s*"
+            r"if \(clientId == NetworkManager\.ServerClientId\)\s*"
+            r"\{\s*player = hostPlayer;\s*if \(player == null\)\s*return;\s*\}\s*"
+            r"else if \(!clientPlayers\.TryGetValue\(\s*clientId,\s*out player\)\)\s*"
+            r"\{\s*return;\s*\}",
+            re.S,
+        )
+        if len(migrated_identity.findall(handle_body)) != 1:
+            raise ValueError("Expected one original or migrated player lookup in HandleClientMessage")
+        updated_handle = handle_body
+    elif identity_count != 1:
         raise ValueError(
             f"Expected one remote-only player lookup in HandleClientMessage, found {identity_count}"
         )
@@ -217,7 +229,18 @@ def transform(server_source: str) -> str:
         replace_send,
         send_body,
     )
-    if send_count != 1:
+    if send_count == 0:
+        local_route = re.compile(
+            r"if \(clientId == NetworkManager\.ServerClientId\)\s*"
+            r"\{\s*OnlineNetworkClient\.Instance\?\.ReceiveMessage\(\s*"
+            r"type1,\s*type2,\s*content \?\? \"\"\);\s*return;\s*\}\s*"
+            r"var manager =\s*NetworkManager\.Singleton;",
+            re.S,
+        )
+        if len(local_route.findall(send_body)) != 1:
+            raise ValueError("Expected one original or migrated SendMessageToClient server route")
+        updated_send = send_body
+    elif send_count != 1:
         raise ValueError(
             f"Expected one SendMessageToClient server guard, found {send_count}"
         )

@@ -113660,6 +113660,13 @@ MonoBehaviour:
   BriefText: {fileID: 946895634}
   MapPreview: {fileID: 1936700308}
   OptionPrefab: {fileID: 1709254077376921, guid: 5fa958b97d0902d4282c3c42f37ad695, type: 3}
+  CurrLvSave:
+    LvName:
+    LvBrief:
+    lVType: 0
+    series: 0
+    mapTypes:
+    customMapFiles: []
 --- !u!114 &5159
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113824,7 +113831,7 @@ MonoBehaviour:
   m_RequiresOpaqueTextureOption: 2
   m_CameraType: 0
   m_Cameras: []
-  m_RendererIndex: -1
+  m_RendererIndex: 1
   m_VolumeLayerMask:
     serializedVersion: 2
     m_Bits: 1
@@ -155503,19 +155510,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1542381417}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 5764}
-        m_TargetAssemblyTypeName: UIManager, Assembly-CSharp
-        m_MethodName: ConfirmPassword
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1542381417
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -160952,6 +160947,32 @@ MonoBehaviour:
   isAndroid: 1
   VersionCode: 0.7
   HostName: 
+  LocalPlayerSave:
+    playerName:
+    VersionCode:
+    CmdEnable: 0
+    LastAdventureId: 0
+    LastMiniGameId: 0
+    LastPuzzleId: 0
+    MoneyNum: 0
+    CardSlotNum: 0
+    ShovelUnLock: 0
+    AlmanacUnLock: 0
+    StoreLvl: 0
+    SpItems:
+    SwampOpen: 0
+    UnlockedPlants:
+    MoreOptions:
+    LastSelectedCard: []
+    OpenQuickChat: 0
+    QuickChat: []
+  CurrLvSeries:
+    LvSaves: []
+    LvSavesMiniGame: []
+    LvSavesPuzzle: []
+  StatsAcvSave:
+    OverAcvNum:
+    OtherStats:
   StatsManager: {fileID: 5721}
 --- !u!4 &1776070182
 Transform:

@@ -44,6 +44,9 @@ public class MultiplayerUI : MonoBehaviour
     [Header("Connection")]
     [SerializeField] private int defaultPort = 7777;
 
+    private bool isCreatingLocalGame;
+    private bool isCreatingRelayGame;
+
     private void Awake()
     {
         if (Instance == null)
@@ -246,8 +249,11 @@ public class MultiplayerUI : MonoBehaviour
             relayJoinCanvas.SetActive(false);
     }
 
-    public void CreateGame()
+    public async void CreateGame()
     {
+        if (isCreatingLocalGame)
+            return;
+
         if (GameManager.Instance == null)
         {
             ShowHostStatus(
@@ -283,14 +289,27 @@ public class MultiplayerUI : MonoBehaviour
                 ? hostPasswordInput.text.Trim()
                 : "";
 
+        isCreatingLocalGame = true;
         try
         {
-            OnlineNetworkServer.Instance.StartServer(
+            bool started = await OnlineNetworkServer.Instance.StartServer(
                 IPAddress.Parse("0.0.0.0"),
                 port,
                 password);
 
-            GameManager.Instance.isOnline = true;
+            if (!started)
+            {
+                ShowHostStatus(
+                    "No se pudo iniciar el servidor. Verifica el puerto y el transporte de red.");
+                return;
+            }
+
+            if (GameManager.Instance == null)
+            {
+                OnlineNetworkServer.Instance?.CloseServer();
+                ShowHostStatus("La sesión del juego se cerró durante el inicio del servidor.");
+                return;
+            }
 
             ShowHostStatus(
                 "Servidor iniciado. IP: " +
@@ -307,6 +326,10 @@ public class MultiplayerUI : MonoBehaviour
             ShowHostStatus(
                 "No se pudo iniciar el servidor: " +
                 ex.Message);
+        }
+        finally
+        {
+            isCreatingLocalGame = false;
         }
     }
 
@@ -394,65 +417,85 @@ public class MultiplayerUI : MonoBehaviour
 
     public void CreateRelayGame()
     {
+        if (isCreatingRelayGame)
+            return;
+
+        isCreatingRelayGame = true;
         _ = CreateRelayGameAsync();
     }
 
     private async System.Threading.Tasks.Task CreateRelayGameAsync()
     {
-        if (GameManager.Instance == null)
+        try
         {
+            if (GameManager.Instance == null)
+            {
+                ShowRelayHostStatus(
+                    "GameManager no encontrado.");
+                return;
+            }
+
+            if (GameManager.Instance.isOnline)
+            {
+                ShowRelayHostStatus(
+                    "Ya estás conectado.");
+                return;
+            }
+
+            var server = OnlineNetworkServer.Instance;
+            if (server == null)
+            {
+                ShowRelayHostStatus(
+                    "Servidor de red no encontrado.");
+                return;
+            }
+
+            string password =
+                relayHostPasswordInput != null
+                    ? relayHostPasswordInput.text.Trim()
+                    : "";
+
             ShowRelayHostStatus(
-                "GameManager no encontrado.");
-            return;
-        }
+                "Creando partida...");
 
-        if (GameManager.Instance.isOnline)
-        {
-            ShowRelayHostStatus(
-                "Ya estás conectado.");
-            return;
-        }
-
-        if (OnlineNetworkServer.Instance == null)
-        {
-            ShowRelayHostStatus(
-                "Servidor de red no encontrado.");
-            return;
-        }
-
-        string password =
-            relayHostPasswordInput != null
-                ? relayHostPasswordInput.text.Trim()
-                : "";
-
-        ShowRelayHostStatus(
-            "Creando partida...");
-
-        string joinCode =
-            await OnlineNetworkServer.Instance
-                .StartRelayServer(
+            string joinCode =
+                await server.StartRelayServer(
                     relayMaxConnections,
                     password);
 
-        if (string.IsNullOrEmpty(joinCode))
-        {
-            ShowRelayHostStatus(
-                "No se pudo crear la partida Relay.");
-            return;
+            if (this == null)
+                return;
+
+            if (string.IsNullOrEmpty(joinCode))
+            {
+                ShowRelayHostStatus(
+                    "No se pudo crear la partida Relay.");
+                return;
+            }
+
+            if (relayJoinCodeText != null)
+                relayJoinCodeText.text =
+                    joinCode;
+
+            CloseRelayHostCanvas();
+
+            if (codeUI != null)
+            {
+                codeUI.Show(
+                    joinCode);
+
+                codeUI.gameObject.SetActive(true);
+            }
         }
-
-        if (relayJoinCodeText != null)
-            relayJoinCodeText.text =
-                joinCode;
-
-        CloseRelayHostCanvas();
-
-        if (codeUI != null)
+        catch (Exception ex)
         {
-            codeUI.Show(
-                joinCode);
-
-            codeUI.gameObject.SetActive(true);
+            if (this != null)
+                ShowRelayHostStatus("No se pudo crear la partida Relay: " + ex.Message);
+        }
+        finally
+        {
+            if (this != null)
+                isCreatingRelayGame = false;
         }
     }
 

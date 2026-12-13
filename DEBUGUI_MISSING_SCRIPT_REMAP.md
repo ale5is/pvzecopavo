@@ -89,22 +89,23 @@ Do not replace whole prefabs with package originals: that would discard the loca
 
 ## 5. Validation
 
-`Tools/debugui-script-guid-map.json` is the machine-readable source of truth. `Tools/audit_static.py` now validates every occurrence and writes `27-debugui-script-remap.csv`. The report must contain 195 rows, all status `mapped`, with zero expected-count mismatches and zero unmapped synthetic fileIDs.
+`Tools/debugui-script-guid-map.json` and `Tools/debugui-script-remap-inventory.json` are the machine-readable source of truth. The inventory pins all 195 original prefab/component fileIDs so ordinary uGUI components that share replacement GUIDs are never counted as DebugUI migration targets. `Tools/audit_static.py` validates the exact targets before and after the remap; the report must contain 195 rows with status `ready-to-remap` or `already-mapped`, zero expected-count mismatches and zero unmapped components. `Tools/apply_unity_script_remaps.py` is idempotent and its dry-run reports 195/195 DebugUI plus 6/6 Light2D, with zero writes after application.
 
 After the eventual asset repair, Unity Editor validation must confirm:
 
-1. Zero Missing Scripts in the 17 widgets and both Resources canvases.
-2. `DebugUICanvas` and `DebugUIPersistentCanvas` instantiate correctly.
-3. Foldouts, buttons, fields, vector controls, scrollbars, panel navigation and persistent values work.
-4. The local DOS font and sprites remain unchanged.
-5. A development build still opens the URP Debug UI without exceptions.
+1. **PASS:** Zero Missing Scripts in all 17 widgets and both Resources canvases, confirmed by Unity 2022.3.62f3 Editor traversing all 250 prefabs and both scenes after remap.
+2. Editor import and asset traversal completed; actual runtime instantiation of `DebugUICanvas` and `DebugUIPersistentCanvas` remains a Play Mode check.
+3. Foldouts, buttons, fields, vector controls, scrollbars, panel navigation and persistent values remain a Play Mode check.
+4. The patch changes only each target component's `m_Script` reference; local font, sprites, colors and layout values remain byte-for-byte unchanged in the YAML blocks.
+5. A development build still needs to exercise the URP Debug UI without exceptions.
 
-**No prefab was modified by this audit.** The JSON map and CSV are preparation/validation artifacts; the actual 195-reference repair remains a separate, controlled migration step.
+**Applied in the PR branch:** 195 DebugUI component references across 19 widgets/resources were remapped in 24 prefab files together with the six Light2D references. The 195 component anchors and all non-`m_Script` serialized properties were preserved. The static audit records 195/195 as `already-mapped`; Unity Editor now reports zero missing scripts.
 
 
 ## 6. Validación automática completada
 
 - Workflow: [run 49038159560](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560), `success`.
 - Artefacto: [16644455136](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560/artifacts/16644455136).
-- `27-debugui-script-remap.csv`: 195 filas; 195 `mapped`; 0 `unmapped-synthetic-fileID`; 0 discrepancias entre los conteos esperados y observados.
-- La validación analiza los YAML versionados; todavía no aplica los cambios ni sustituye la validación de importación de Unity Editor.
+- `27-debugui-script-remap.csv`: 195 filas; 195 `already-mapped`; 0 componentes inesperados; 0 discrepancias entre conteos.
+- El dry-run repetido informa `DebugUI=195/195`, `Light2D=6/6` y `0 prefab files would be updated`.
+- Unity 2022.3.62f3 Editor confirma `Missing scripts in inspected prefabs/scenes: 0`; las pruebas visuales y de interacción siguen pendientes.

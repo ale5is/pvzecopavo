@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace SocketSave
 {
+	[System.Serializable]
 	public class CardSpawn
 	{
 		public int OnlineId;

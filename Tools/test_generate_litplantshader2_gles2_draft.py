@@ -64,7 +64,7 @@ class LitPlantGLES2DraftTests(unittest.TestCase):
 
     def test_gles2_subshader_removes_instancing_and_styles_1_to_3(self):
         draft = TOOL.generate(SAMPLE)
-        fallback = draft.split("EXPERIMENTAL DRAFT ONLY", 1)[1]
+        fallback = draft.split("GLES2 fallback draft", 1)[1]
         self.assertNotIn("#pragma multi_compile_instancing", fallback)
         for style in (1, 2, 3):
             self.assertNotIn(f"#pragma multi_compile USE_SHAPE_LIGHT_TYPE_{style}", fallback)
@@ -87,13 +87,18 @@ class LitPlantGLES2DraftTests(unittest.TestCase):
         self.assertIn("#pragma exclude_renderers gles", high_quality)
         self.assertIn("#pragma multi_compile _ DEBUG_DISPLAY", high_quality)
 
-    def test_marks_mechanical_copy_as_not_gles2_compilable(self):
+    def test_records_probe_evidence_and_preserves_urp_dependencies(self):
         draft = TOOL.generate(SAMPLE)
-        self.assertIn("NOT GLES2-COMPILABLE", draft)
-        fallback = draft.split("EXPERIMENTAL DRAFT ONLY", 1)[1]
+        self.assertIn("Android/GLES2 shader compilation has not been verified", draft)
+        self.assertNotIn("compiled with Unity 2022.3.62f3", draft)
+        fallback = draft.split("GLES2 fallback draft", 1)[1]
         self.assertIn("Core.hlsl", fallback)
         self.assertIn("CombinedShapeLightShared.hlsl", fallback)
         self.assertIn("NormalsRenderingShared.hlsl", fallback)
+
+    def test_integrated_shader_is_idempotent(self):
+        draft = TOOL.generate(TOOL.SOURCE.read_text(encoding="utf-8"))
+        self.assertEqual(draft, TOOL.SOURCE.read_text(encoding="utf-8"))
 
     def test_rejects_unexpected_source_structure(self):
         with self.assertRaises(ValueError):

@@ -93,7 +93,7 @@ PLANT_FROZEN_REPLACEMENT = """\t\t\t\tif (SeedBank.Instance != null)
 \t\t\t\t}
 \t\t\t\telse
 \t\t\t\t{
-        r'Debug\.LogWarning\("\[PlantBase\] Cannot replace frozen plant because SeedBank is unavailable\.", this\);'
+					Debug.LogWarning("[PlantBase] Cannot replace frozen plant because SeedBank is unavailable.", this);
 \t\t\t\t}"""
 
 def matching_brace(source: str, opening: int) -> int:
@@ -154,8 +154,21 @@ def method_body(source: str, signature: str) -> str:
 
 
 def transform_seed_bank(source: str) -> str:
-    if "public enum PlantReplaceResult" in source or "TryReplacePlant(" in source:
-        raise ValueError("PlantReplaceResult/TryReplacePlant already exists; re-audit before applying")
+    has_result = "public enum PlantReplaceResult" in source
+    has_try_replace = "public PlantReplaceResult TryReplacePlant(" in source
+    if has_result or has_try_replace:
+        if not (has_result and has_try_replace) or source.count("public enum PlantReplaceResult") != 1:
+            raise ValueError("PlantReplaceResult/TryReplacePlant is partial or duplicated")
+        wrapper = method_body(source, "public void ReplacePlant(")
+        try_replace = method_body(source, "public PlantReplaceResult TryReplacePlant(")
+        plant_confirm = method_body(source, "public bool PlantConfirm(")
+        if (
+            "TryReplacePlant(plant, type);" not in wrapper or
+            "PlantReplaceResult.OldPlantRemoved" not in try_replace or
+            "SpectatorList.Instance != null" not in plant_confirm
+        ):
+            raise ValueError("Existing FrozenEvolution replacement does not satisfy the current contract")
+        return source
 
     start, end = method_span(source, "public void ReplacePlant(")
     replacement = SEED_REPLACEMENT
@@ -205,11 +218,17 @@ def transform_seed_bank(source: str) -> str:
 
 
 def transform_plant_base(source: str) -> str:
-    if "TryReplacePlant(this, FrozenEvolution)" in source:
-        raise ValueError("Frozen already uses TryReplacePlant; re-audit before regenerating")
     signature = "public void Frozen(Vector2 dirction, bool isAudio = true, int frozenLvl = 1)"
     start, end = method_span(source, signature)
     body = source[start:end]
+    if "TryReplacePlant(" in body and "FrozenEvolution" in body:
+        if (
+            "result != SeedBank.PlantReplaceResult.NotStarted" in body and
+            "synItem2.SynCode[1] = 3" in body and
+            body.index("result != SeedBank.PlantReplaceResult.NotStarted") < body.index("synItem2.SynCode[1] = 3")
+        ):
+            return source
+        raise ValueError("Existing FrozenEvolution replacement result handling is incomplete")
     old = """\t\t\t\tif (SeedBank.Instance != null)
 \t\t\t\t\tSeedBank.Instance.ReplacePlant(this, FrozenEvolution);
 \t\t\t\telse
@@ -269,7 +288,7 @@ def validate_contract(plant_base: str, seed_bank: str) -> None:
     if stale_sync < 0 or guard < 0 or guard > stale_sync:
         raise ValueError("Old OnlineId FrozenLevel sync is not guarded by the replacement result")
 
-    init_for_place = method_body(plant_base, "public void InitForPlace(")
+    init_for_place = method_body(plant_base, "public bool InitForPlace(")
     init_for_all = method_body(plant_base, "protected void InitForAll(")
     if "InitForAll();" not in init_for_place or "FrozenLevel = 0;" not in init_for_all:
         raise ValueError("The replacement plant's current FrozenLevel reset behavior changed")
@@ -305,6 +324,9 @@ def main() -> int:
             tofile="b/Assets/Scripts/01_Gameplay/Plants/PlantBase.cs",
         )
     )
+    if not patch:
+        print("FrozenEvolution replacement-result patch is already present; no replacement needed.")
+        return 0
     if args.write:
         sys.stdout.write(patch)
     else:

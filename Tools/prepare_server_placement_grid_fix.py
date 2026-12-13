@@ -13,42 +13,42 @@ SERVER = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer
 MAP_MANAGER = ROOT / "Assets/Scripts/01_Gameplay/World/MapManager.cs"
 MAP_BASE = ROOT / "Assets/Scripts/01_Gameplay/World/MapBase.cs"
 
-HELPER = """\tprivate static bool TryResolveServerPlacementGrid(
-\t\tVector2 requestedPosition,
-\t\tout Grid grid)
-\t{
-\t\tgrid = null;
+HELPER = """    private static bool TryResolveServerPlacementGrid(
+        Vector2 requestedPosition,
+        out Grid grid)
+    {
+        grid = null;
 
-\t\tif (!IsFinitePosition(requestedPosition) ||
-\t\t\tMapManager.Instance == null)
-\t\t{
-\t\t\treturn false;
-\t\t}
+        if (!IsFinitePosition(requestedPosition) ||
+            MapManager.Instance == null)
+        {
+            return false;
+        }
 
-\t\tMapBase map =
-\t\t\tMapManager.Instance.GetCurrMap(requestedPosition);
+        MapBase map =
+            MapManager.Instance.GetCurrMap(requestedPosition);
 
-\t\tif (map == null ||
-\t\t\tmap.GridList == null ||
-\t\t\tmap.GridList.Count == 0)
-\t\t{
-\t\t\treturn false;
-\t\t}
+        if (map == null ||
+            map.GridList == null ||
+            map.GridList.Count == 0)
+        {
+            return false;
+        }
 
-\t\tGrid resolved =
-\t\t\tMapManager.Instance.GetGridByWorldPos(
-\t\t\t\tmap,
-\t\t\t\trequestedPosition);
+        Grid resolved =
+            MapManager.Instance.GetGridByWorldPos(
+                map,
+                requestedPosition);
 
-\t\tif (resolved == null ||
-\t\t\t!map.GridList.Contains(resolved))
-\t\t{
-\t\t\treturn false;
-\t\t}
+        if (resolved == null ||
+            !map.GridList.Contains(resolved))
+        {
+            return false;
+        }
 
-\t\tgrid = resolved;
-\t\treturn true;
-\t}
+        grid = resolved;
+        return true;
+    }
 
 """
 
@@ -133,7 +133,8 @@ def validate_map_contract(map_manager: str, map_base: str) -> None:
 
 def transform(server_source: str) -> str:
     if "TryResolveServerPlacementGrid(" in server_source:
-        raise ValueError("Server placement helper already exists; re-audit before regenerating")
+        validate_transformed(server_source)
+        return server_source
 
     plant_pattern = re.compile(
         r"(?P<indent>^[ \t]*)var plant\s*=\s*PlantManager\.Instance\.GetNewPlant\(\s*"
@@ -174,12 +175,12 @@ def transform(server_source: str) -> str:
         )
 
     plant_create = (
-        "\t\t\tPlantManager.Instance.GetNewPlant(\n"
-        "\t\t\t\tspawn.plantType);"
+        "            PlantManager.Instance.GetNewPlant(\n"
+        "                spawn.plantType);"
     )
     zombie_create = (
-        "\t\t\tZombieManager.Instance.GetNewZombie(\n"
-        "\t\t\t\tspawn.Type);"
+        "            ZombieManager.Instance.GetNewZombie(\n"
+        "                spawn.Type);"
     )
 
     server, plant_count = replace_in_method(
@@ -200,7 +201,7 @@ def transform(server_source: str) -> str:
     if zombie_count != 1:
         raise ValueError(f"Expected one PlaceZombie nearest-grid block, found {zombie_count}")
 
-    place_plant_start = server.index("private void PlacePlant(")
+    place_plant_start = server.rfind("\n", 0, server.index("private void PlacePlant(")) + 1
     server = server[:place_plant_start] + HELPER + server[place_plant_start:]
     return server
 
@@ -257,6 +258,9 @@ def main() -> int:
             tofile="b/Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs",
         )
     )
+    if not patch:
+        print("Plant/zombie server placement-grid patch is already present; no replacement needed.")
+        return 0
     if args.write:
         sys.stdout.write(patch)
     else:

@@ -910,13 +910,20 @@ public class GuestPlayerManager : MonoBehaviour
                 ? 2
                 : 0;
 
-        SeedBank.Instance.PlantConfirm(
+        bool placed = SeedBank.Instance.PlantConfirm(
             plant,
             grid,
             needSun,
             spCode,
             player.Name
         );
+
+        if (!placed)
+        {
+            if (plant != null)
+                Destroy(plant.gameObject);
+            return;
+        }
 
         if (isBelt)
         {

@@ -308,7 +308,8 @@ public class PlantManager : MonoBehaviour
 					{
 						if (SeedBank.Instance.CheckPlant(newPlant, thisGrid, -2, null))
 						{
-							SeedBank.Instance.PlantConfirm(newPlant, thisGrid, -2, 3, null);
+								if (!SeedBank.Instance.PlantConfirm(newPlant, thisGrid, -2, 3, null) && newPlant != null)
+									UnityEngine.Object.Destroy(newPlant.gameObject);
 						}
 						else
 						{

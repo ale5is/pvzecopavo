@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "Assets"
 MAP_PATH = ROOT / "Tools" / "debugui-script-guid-map.json"
+INVENTORY_PATH = ROOT / "Tools" / "debugui-script-remap-inventory.json"
 LIGHT2D_GUID = "073797afb82c5a1438f328866b10b3f0"
 OLD_LIGHT2D_GUID = "c88ab7b37c4f350242674d2efd621c19"
 OLD_LIGHT2D_FILE_ID = "796348501"
@@ -46,10 +47,37 @@ def load_mapping():
     return result
 
 
+def load_expected_targets():
+    data = json.loads(INVENTORY_PATH.read_text(encoding="utf-8"))
+    if data.get("schema_version") != 1:
+        raise ValueError("Unsupported DebugUI component inventory schema")
+    result = {}
+    for item in data["components"]:
+        key = (item["asset"], str(item["component_file_id"]))
+        if key in result:
+            raise ValueError(f"Duplicate DebugUI component inventory entry: {key}")
+        result[key] = item
+    if len(result) != 195:
+        raise ValueError(f"Expected 195 DebugUI inventory targets, found {len(result)}")
+    mapping = load_mapping()
+    for item in data["components"]:
+        source_key = (item["synthetic_guid"], item["synthetic_script_file_id"])
+        if mapping.get(source_key) != item["replacement_guid"]:
+            raise ValueError(f"DebugUI inventory replacement does not match GUID map: {source_key}")
+    return result
+
+
 def transform_yaml(text: str, path: str, mapping: dict):
     """Return (updated_text, changed_component_ids, errors)."""
     blocks = list(BLOCKS.finditer(text))
     changed, errors, replacements = [], [], []
+    expected_targets = load_expected_targets()
+    expected_for_asset = {
+        component_id: item
+        for (asset, component_id), item in expected_targets.items()
+        if asset == path
+    }
+    matched_expected = set()
     for index, match in enumerate(blocks):
         end = blocks[index + 1].start() if index + 1 < len(blocks) else len(text)
         block = text[match.end():end]
@@ -60,7 +88,15 @@ def transform_yaml(text: str, path: str, mapping: dict):
         old_file_id, old_guid = script_match.group(2), script_match.group(4).lower()
         new_guid = mapping.get((old_guid, old_file_id))
         is_light_target = component_id in LIGHT2D_TARGETS.get(path, set())
+        expected = expected_for_asset.get(component_id)
         if new_guid:
+            if expected and (
+                expected["synthetic_guid"] != old_guid or
+                expected["synthetic_script_file_id"] != old_file_id or
+                expected["replacement_guid"] != new_guid
+            ):
+                errors.append(f"{path}: DebugUI inventory/source mismatch on component {component_id}")
+                continue
             replacement = (
                 script_match.group(1) + "11500000" +
                 script_match.group(3) + new_guid +
@@ -70,8 +106,22 @@ def transform_yaml(text: str, path: str, mapping: dict):
             finish = match.end() + script_match.end()
             replacements.append((start, finish, replacement))
             changed.append(component_id)
+            if expected:
+                matched_expected.add(component_id)
+        elif expected and old_file_id == "11500000" and old_guid == expected["replacement_guid"]:
+            # A previous --apply already migrated this component. Count it as
+            # verified so dry-run and audit remain safe and repeatable.
+            changed.append(component_id)
+            matched_expected.add(component_id)
+        elif expected:
+            errors.append(
+                f"{path}: expected DebugUI replacement {expected['replacement_guid']} "
+                f"on component {component_id}, found fileID={old_file_id}, guid={old_guid}"
+            )
         elif is_light_target:
-            if old_guid != OLD_LIGHT2D_GUID or old_file_id != OLD_LIGHT2D_FILE_ID:
+            if old_guid == LIGHT2D_GUID and old_file_id == "11500000":
+                changed.append(component_id)
+            elif old_guid != OLD_LIGHT2D_GUID or old_file_id != OLD_LIGHT2D_FILE_ID:
                 errors.append(
                     f"{path}: expected obsolete Light2D script on component {component_id}, "
                     f"found fileID={old_file_id}, guid={old_guid}"
@@ -86,6 +136,9 @@ def transform_yaml(text: str, path: str, mapping: dict):
                 finish = match.end() + script_match.end()
                 replacements.append((start, finish, replacement))
                 changed.append(component_id)
+    missing_expected = set(expected_for_asset) - matched_expected
+    for component_id in sorted(missing_expected):
+        errors.append(f"{path}: expected DebugUI component {component_id} was not found")
     for start, finish, replacement in reversed(replacements):
         text = text[:start] + replacement + text[finish:]
     return text, changed, errors
@@ -96,6 +149,7 @@ def main():
     parser.add_argument("--apply", action="store_true", help="write changes; default is dry-run")
     args = parser.parse_args()
     mapping = load_mapping()
+    load_expected_targets()
     candidates = set()
     candidates.update(p for p in ASSETS.glob("GameObject/DebugUI*.prefab"))
     candidates.update({

@@ -448,14 +448,31 @@ public abstract class PlantBase : MonoBehaviour
 		OnInitForCreate();
 	}
 
-	public void InitForPlace(Grid grid, int orderNum, bool PlaceEff)
+		private static bool TryResolveMapForGrid(Grid grid, out MapBase map)
+		{
+			map = null;
+			if (grid == null || MapManager.Instance == null)
+				return false;
+
+			map = MapManager.Instance.GetCurrMap(grid.Position);
+			return map != null && map.GridList != null && map.GridList.Contains(grid);
+		}
+
+		public bool InitForPlace(Grid grid, int orderNum, bool PlaceEff)
 	{
+			if (!TryResolveMapForGrid(grid, out MapBase targetMap))
+			{
+				Debug.LogError("[PlantBase] Refusing to initialize a plant on a grid that does not belong to the resolved map.", this);
+				return false;
+			}
+
 		InitForAll();
 		Hp = MaxHp;
 		SetAlpha(1f);
 		ResetColor();
 		CDTimeScale = SpeedRate;
-		PlaceOn(grid, orderNum, PlaceEff);
+			if (!PlaceOn(grid, targetMap, orderNum, PlaceEff))
+				return false;
 		if (GameManager.Instance != null && GameManager.Instance.isClient)
 		{
 			OnInitForCreate();
@@ -494,24 +511,24 @@ public abstract class PlantBase : MonoBehaviour
 			StartCoroutine(CloseEyes());
 		}
 		WeatherChangeEvent();
+			return true;
 	}
 
 	public virtual void SpCheckInitPlace()
 	{
 	}
 
-	private void PlaceOn(Grid grid, int orderNum, bool PlaceEff)
+		private bool PlaceOn(Grid grid, MapBase targetMap, int orderNum, bool PlaceEff)
 	{
+			if (grid == null || targetMap == null || targetMap.GridList == null || !targetMap.GridList.Contains(grid))
+			{
+				Debug.LogError("[PlantBase] PlaceOn rejected a grid outside the target map.", this);
+				return false;
+			}
+
 		currGrid = grid;
-		CurrMap = MapManager.Instance != null ? MapManager.Instance.GetCurrMap(grid.Position) : null;
-		if (CurrMap != null)
-		{
+			CurrMap = targetMap;
 			CurrMap.EntityTempt += Temperature;
-		}
-		else
-		{
-			Debug.LogError("[PlantBase] Cannot resolve the map for the grid where the plant is being placed.", this);
-		}
 		if (grid.CurrPlantBase != null)
 		{
 			base.transform.position = grid.Position + offSet + grid.CurrPlantBase.CarryOffset;
@@ -571,6 +588,7 @@ public abstract class PlantBase : MonoBehaviour
 		}
 		}
 		Icetrap.sortingOrder = animatorSorting.sortingOrder + 1;
+			return true;
 	}
 
 	protected void ResetColor()
@@ -1178,9 +1196,19 @@ public abstract class PlantBase : MonoBehaviour
 				if (frozenEffect != null)
 					frozenEffect.transform.position = base.transform.position + new Vector3(0f, 0.1f);
 				if (SeedBank.Instance != null)
-					SeedBank.Instance.ReplacePlant(this, FrozenEvolution);
+				{
+					SeedBank.PlantReplaceResult result =
+						SeedBank.Instance.TryReplacePlant(
+							this,
+							FrozenEvolution);
+
+					if (result != SeedBank.PlantReplaceResult.NotStarted)
+						return;
+				}
 				else
+				{
 					Debug.LogWarning("[PlantBase] Cannot replace frozen plant because SeedBank is unavailable.", this);
+				}
 			}
 			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
@@ -1296,10 +1324,15 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void MoveToGrid(Grid grid, bool synClient = false)
 	{
-		if (grid != null && (synClient || GameManager.Instance == null || !GameManager.Instance.isClient) && ((GameManager.Instance != null && GameManager.Instance.isClient) || (SeedBank.Instance != null && SeedBank.Instance.CheckPlant(this, grid, -2, PlacePlayer))))
+			if (grid != null &&
+				TryResolveMapForGrid(grid, out MapBase targetMap) &&
+				(synClient || GameManager.Instance == null || !GameManager.Instance.isClient) &&
+				((GameManager.Instance != null && GameManager.Instance.isClient) ||
+				 (SeedBank.Instance != null && SeedBank.Instance.CheckPlant(this, grid, -2, PlacePlayer))))
 		{
 			ClearGrid(isFlat: false);
-			PlaceOn(grid, SortingOrder % 200, PlaceEff: true);
+				if (!PlaceOn(grid, targetMap, SortingOrder % 200, PlaceEff: true))
+					return;
 			if (SeedBank.Instance != null) SeedBank.Instance.SetGridInfo(this, grid, -2, PlacePlayer);
 			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{

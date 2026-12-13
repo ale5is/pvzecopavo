@@ -1,0 +1,128 @@
+# Estado de continuación — PR #4
+
+Fecha de trabajo: 13-12-2026
+Repositorio: `ale5is/pvzecopavo`
+Rama: `refactor/architecture-audit`
+HEAD de entrada verificado: `054aad1091980b102c75b7eadd98b0dcb5581fcf`
+
+Este estado describe cambios locales aún no confirmados. Antes de continuar, leer `CONTINUATION_RULES.md` completo y comprobar `git status`, HEAD y el resultado de la última validación.
+
+## Integrado en el checkout
+
+- Los 28 DTO de red incluidos en el inventario de `ProjectAuditRunner` tienen `[Serializable]`; el Editor valida round-trip de los 28 mediante `JsonUtility` con fixtures no-default, listas/arrays y datos anidados.
+- Se remapearon 195 referencias DebugUI y seis referencias Light2D. `Tools/debugui-script-remap-inventory.json` identifica los component fileIDs exactos. `Tools/apply_unity_script_remaps.py` valida inventario y GUIDs y es idempotente.
+- Se creó `Assets/Settings/PvZ_Renderer2DData.asset`, compartido en renderer index 1 por los seis perfiles URP. `UniversalRenderer` permanece en index 0. La cámara de `level0` usa index 1. `ConfigurePvZRenderer2D.Apply` permite repetir la configuración.
+- `ProjectAuditRunner` valida la configuración Renderer2D y crea/destruye un `SwfClipAsset` temporal para probar que `OnDestroy` libera el mesh generado.
+- `SwfClip.Internal_UpdateMesh` enlaza el mesh y los materiales de cada frame y vacía ambos al no existir frame activo. `SwfClipAsset.OnDestroy` libera meshes cacheados.
+- `OnlineNetworkServer.OnDestroy` sobrescribe y llama a `base.OnDestroy()`.
+- `StartServer`/`StartLocalServer` devuelven `Task<bool>`; `MultiplayerUI.CreateGame` espera el resultado antes de confirmar que el servidor inició.
+- Relay usa endpoints DTLS (`RelayConnectionType = "dtls"`), generación para invalidar inicios cancelados y bloqueo de llamadas simultáneas. `UnityServicesInitializer` comparte una tarea durante la inicialización concurrente.
+- Los tokens de reconexión son aleatorios de 256 bits, se guardan como hash, rotan al consumirse y vencen cinco minutos después de una desconexión durante partida. La rotación ahora genera primero la nueva credencial y reemplaza la anterior solo cuando RNG/hash termina; un fallo al generar no deja al jugador sin token.
+- Windows Player usa `persistentDataPath` para saves y custom content. La migración copia sin borrar el origen, verifica byte a byte y renombra desde un temporal del mismo volumen; conserva conflictos por separado.
+- Se integraron los reemplazos FrozenEvolution (incluido `SPcode=3` en cliente), resultado explícito de reemplazo, loopback local del host y resolución de Grid dentro del mapa en `PlacePlant`/`PlaceZombie`.
+- Los generadores de esos reemplazos reconocen el estado aplicado y no vuelven a parchear el código.
+
+## Validación Unity y estática vigente (13-12-2026)
+
+Unity Editor 2022.3.62f3, `ProjectAuditRunner.RunBatch`:
+
+- 28/28 DTO round-trip PASS; 0 fallos estrictos.
+- Prueba de destrucción del mesh FTRuntime PASS.
+- Renderer2D: seis perfiles comparten el mismo asset, UniversalRenderer default index 0, cámara de `level0` index 1; 0 fallos.
+- 250/250 prefabs y 2/2 escenas inspeccionados; 0 Missing Scripts.
+- Dos referencias serializadas SWF siguen rotas: `Zombie_digger/Digger_rising_dirt` y `level0/New/Zombie_boss.fla._Stage_`, ambas `FTRuntime.SwfClip._clip`.
+- 2 referencias serializadas ausentes en total; 186 UnityEvents persistentes y 0 métodos públicos sin candidato coincidente. La nota histórica de `UIManager.ConfirmPassword` queda supersedida: el YAML actual no contiene ese listener persistente.
+- 0 fallos de Renderer2D, TMP o cleanup de meshes FTRuntime; compilación C# de Editor correcta y `ProjectAuditRunner.RunBatch` termina con exit code 0.
+- Suite Python completa: 95/95 tests PASS. `Tools/audit_static.py`: exit 0; 475 scripts, 416 clips, 155 controllers, 250 prefabs, 155 materiales, 55 shaders, 2 escenas, 6 estados Animator sin motion, 0 GUID duplicados y 38 operaciones candidatas de coste por frame.
+- Índice estático: 17.331 referencias GUID; 1.983 GUID no built-in sin resolver dentro de `Assets` (113 GUID únicos; incluye referencias fuera de `Assets` que requieren clasificación, no equivale a 1.983 errores). 57 contratos save/network; 0 clases sin `[Serializable]` adyacente.
+
+## Probe Android GLES2 vigente
+
+`GLES2ShaderBuildProbe.Run` terminó con `Succeeded` en Unity 2022.3.62f3: siete shaders (cinco shaders de gameplay y TMP SDF/Sprite), `errors=0`, `warnings=17`, APK ZIP de 152.367.160 bytes, SHA-256 `396300F057FBBBF1913077BAF062C334852C81638EC4742363E2DB5033282845`. El único warning de shader identificado es la truncación implícita de vector en URP `CopyDepthPass.hlsl:55`; el resto son warnings del build/paquetes. El probe se corrigió para batchmode sin escena guardada, copiado del include `TMPro_Properties.cginc`, salida fuera de `Library` y limpieza segura. El APK y los assets temporales se eliminan tras registrar el hash. Esto valida compilación de las variantes incluidas, no su aspecto en dispositivo.
+
+## Pendientes comprobables
+
+1. Ejecutar Play Mode host LAN/Relay + cliente remoto para reconexión, chat, loopback, rate limits, FrozenEvolution, placement, mapas múltiples y PvP; comprobar que el replay se rechaza y que el fallo RNG no consume el token anterior.
+2. Extraer una validación pura de `LoadLVBag` y ejecutarla antes de que `StartGame` cierre selectores, active HUD, cambie `levelStarting` o arranque coroutines; ahora parte de la validación ocurre dentro de `StartLv`, después de mutaciones de UI/estado.
+3. Decidir/documentar compatibilidad de `AuthProtocolVersion`: el servidor acepta versión 0 para conexión normal legacy, pero exige versión 1 para reconexión. El cliente nuevo envía versión 1.
+4. Cerrar seguridad de LAN directa: el transporte directo sigue sin cifrado autenticado; Password y ReconnectToken viajan en mensajes personalizados. Relay usa DTLS. No capturar secretos ni declarar LAN segura hasta resolverlo.
+5. Completar migración Windows: excluir reparse points/junctions, deduplicar el manifiesto de conflictos, ofrecer recuperación explícita, bloquear/posponer lectura y escritura si la copia falla y probar múltiples instancias/interrupción bajo `Program Files`. La copia actual es atómica por archivo, pero la migración de árbol es síncrona y no tiene marcador de finalización.
+6. Recuperar los dos clips SWF originales o su fuente verificable; no asignar atlas ni crear placeholders.
+7. Validar Renderer2D/TMP/GLES2 visualmente en Play Mode y en dispositivo; ejecutar el build Android completo del juego (el probe no lo sustituye).
+8. Completar la migración de escenas por ownership; los informes identifican 29 raíces, 134 subárboles directos de Canvas, 21 cruces entre raíces y 12 cruces Canvas. Todavía no se movieron objetos ni se dividieron escenas.
+9. Revisar los seis Animator states con motion vacío y los 38 candidatos de coste por frame; medir rendimiento con Profiler antes de optimizar.
+10. Revisar diff completo y mantener los artefactos de `AuditReports` y logs fuera del commit salvo decisión expresa. No hacer commit/push/merge.
+
+No se ha hecho commit ni push de estos cambios en este estado.
+
+## Nueva pasada de ownership de escenas (13-12-2026)
+
+Se generaron cuatro índices adicionales:
+- `AuditReports/31-scene-component-path-index.csv`: 4.933 filas de componentes, 1.621 GameObjects con ruta y fileID.
+- `AuditReports/32-scene-serialized-reference-index.csv`: pase inicial por ruta/nombre; sus ambigüedades quedan resueltas por el grafo exacto `42`.
+- `AuditReports/33-scene-root-ownership-review.csv`: resumen de las 29 raíces con estados `activeSelf` y `activeInHierarchy`.
+- `AuditReports/34-canvas-subtree-ownership-review.csv`: 134 grupos directos de Canvas y destinos candidatos provisionales.
+- `AuditReports/35-singleton-lifecycle-review.csv`: 61 candidatos singleton con adjuntos y señales estáticas de lifetime.
+- `AuditReports/36-script-migration-ownership-review.csv`: 474 scripts catalogados, con 470 runtime, cuatro Editor y destinos por área para revisión clase por clase.
+- `AuditReports/37-persistent-root-scene-reference-audit.csv`: seis referencias serializadas desde el GameManager persistente hacia vistas/paneles de `level0` y el prefab de perfiles.
+- `AuditReports/38-managers-component-reference-audit.csv`: 97 campos/referencias de los nueve componentes que comparten la raíz `Managers`, con candidatos de destino.
+- `AuditReports/39-main-camera-component-reference-audit.csv`: 22 campos serializados de SeedBank, ConveyorBelt y SlotMachine con rutas candidatas.
+- `AuditReports/40-canvas-script-field-dependency-audit.csv` y `41-canvas-cross-subtree-dependency-summary.csv`: 447 campos de scripts bajo Canvas y sus dependencias internas/externas candidatas.
+- `AuditReports/42-scene-reference-graph.csv`: 12.960 referencias reales mediante GlobalObjectId; 9.157 objetos de escena, 3.799 assets, tres meshes built-in y una referencia ausente en escena.
+- `AuditReports/43-scene-component-fileid-index.csv`: 1.633 GameObjects y 4.969 componentes de las dos escenas; cero Missing Scripts.
+- `AuditReports/44-scene-unityevent-exact-index.csv`: 166 UnityEvents de escena, 166 métodos encontrados.
+- `AuditReports/45-scene-object-reference-edges.csv` y `46-scene-root-dependency-summary.csv`: 9.157 edges a objetos y 21 pares de raíces con dependencias cruzadas.
+- `AuditReports/47-canvas-subtree-exact-dependency-summary.csv`: 12 cruces entre subárboles de Canvas y otras raíces.
+- `AuditReports/48-missing-swf-reference-audit.csv`: dos clips SWF ausentes, uno en `level0` y otro en `Zombie_digger.prefab`, con GUID/fileID exactos.
+
+La documentación detallada está en `SCENE_INSTANCE_OWNERSHIP_AUDIT.md`. La asignación semántica de ownership sigue incompleta; no se movieron escenas, prefabs ni scripts en esta pasada y la migración todavía no comenzó.
+
+## Hallazgos adicionales de organización (13-12-2026)
+
+- `Assets/README.md` y `Assets/SCRIPT_MAP.csv` describen un árbol anterior generado desde `Scripts.zip`; no coinciden con las carpetas actuales de `Assets/Scripts`. El CSV tiene 454 filas, solo 79 destinos literales presentes, 375 destinos con estructura obsoleta y una colisión de destino `SwampStone.cs` entre dos orígenes. Hay 19 scripts runtime actuales que no están representados por basename. No usar ese mapa para mover archivos.
+- Antes de migrar scripts se debe generar un mapa actual con ruta, clase/namespace, GUID `.meta`, herencia, campos serializados, UnityEvents/AnimationEvents, callers y dependencias de escena. Resolver primero la colisión `SwampStone`.
+- No se encontraron referencias `wgpu`/`webgpu` en `Assets`, `Packages`, `ProjectSettings` ni `Tools`; no hay dependencia WGPU que modificar en este repo Unity.
+
+## Continuación: validación de nivel, almacenamiento y mapa de migración (13-12-2026)
+
+Los puntos 2 y 5 anteriores quedan actualizados por esta sección; el resto de pendientes conserva su estado.
+
+### LoadLVBag: preflight antes de mutar la escena
+
+- `LVManager.TryValidateLoadLVBag` es una función estática/pura: no consulta singletons ni objetos Unity y no modifica el payload.
+- `OnlineNetworkClient.ProcessGame` valida el paquete de inicio antes de cambiar `reconnectCode`/`reconnectToken` y antes de llamar `StartGame`.
+- `LVManager.StartGame` valida de nuevo antes de `levelStarting`, coroutines, selectores, paneles y BattleUI.
+- `LV.ClientLoadLv` vuelve a validar antes de resetear y aplicar los datos de nivel.
+- Se validan tipo de operación, nombre/tamaño del nivel, token, cantidad y unicidad de jugadores, longitudes/nombres de jugador, cantidades de cartas no negativas, cuatro opciones, enums de música/banco/mapa/estados/zombis y consistencia de splits. Los IDs de nivel se dejan definidos por catálogo: `-1` es un sentinel válido para contenido custom. Los splits vacíos siguen permitidos para modos especiales.
+- `ProjectAuditRunner` ejecutó 15 fixtures (válido normal, válido especial y 13 inválidos/límites): 15 PASS, 0 fallos. Unity 2022.3.62f3 compiló scripts y el batch audit terminó con exit code 0. `Tools/test_load_lv_bag_validation.py` protege orden y campos consumidos.
+
+### Migración de almacenamiento Windows
+
+- La copia recursiva rechaza directorios origen/destino con `FileAttributes.ReparsePoint` y archivos origen que sean reparse points; no sigue junctions ni symlinks.
+- Se usa un lock exclusivo `.legacy-migration.lock` para impedir que dos procesos migren el árbol simultáneamente.
+- Los temporales son únicos, se crean con `CreateNew` en el mismo directorio, se vacían con `Flush(true)`, se verifican byte a byte y se renombran sin sobrescribir destinos.
+- El manifiesto de conflictos deduplica pares origen/destino. Un árbol incompleto escribe `legacy-migration-incomplete.txt` y bloquea el inicio/carga de perfiles para no crear un árbol nuevo parcial mientras conserva intactos los originales.
+- `Tools/restore_legacy_conflict.ps1` permite recuperar un `.legacy-conflict` o `.legacy-conflict-N` solo si el destino no existe o ya coincide; verifica SHA-256 y nunca sobrescribe datos distintos. Prueba reproducible temporal: restauración correcta y bloqueo de overwrite, PASS.
+- `Tools/test_restore_legacy_conflict.ps1` reproduce restauración, reintento idempotente y rechazo de overwrite diferente; PASS.
+- `Tools/test_windows_save_migration.py`: 10/10 PASS. La ejecución real bajo `Program Files`, ACL restringidas, junctions reales, interrupción de proceso y dos instancias todavía requiere Windows Player/runtime; la prueba fuente no sustituye esa validación.
+
+### Mapa vigente para reconstruir la escena
+
+- `Assets/SCRIPT_MAP.csv` se regeneró desde los 475 `.cs` actuales y los índices de auditoría. `Tools/generate_script_map.py` reproduce el CSV y `Tools/test_generate_script_map.py` valida cobertura, GUIDs y colisiones.
+- Resultado: 475/475 scripts, 0 `.meta`/GUID ausentes, 0 filas obsoletas del catálogo y 0 scripts actuales sin fila. La colisión de basename `SwampStone.cs` queda preservada como dos rutas y GUIDs distintos; no se fusionan ni se elige un destino por nombre.
+- Cada fila incluye ruta, GUID, namespace, declaraciones/herencia, área y destino candidato, riesgo, adjuntos de escena/prefab, IDs de GameObject/componente, campos serializados candidatos, firmas/métodos, callers textuales candidatos y aristas de dependencias entrantes/salientes. Las referencias serializadas asociadas solo a ruta de GameObject se marcan explícitamente como candidatas ambiguas, no como binding exacto a un componente.
+- La asignación semántica final de ownership de los 21 pares entre raíces y 12 cruces Canvas sigue abierta; el mapa evita perder información, pero no autoriza movimientos automáticos. Los 19 basenames no representados por el CSV antiguo quedan cubiertos por el mapa del árbol actual.
+- Suite Python completa tras estos cambios: 108/108 PASS.
+
+### Seguridad de transporte: decisión técnica respaldada por UTP instalado
+
+- El proyecto usa NGO 1.12.2 y UTP 1.5.0. `UnityTransport.UseEncryption` habilita DTLS para UDP directo, pero el servidor directo debe proveer certificado + clave privada y el cliente debe configurar common name/CA (`SetServerSecrets` / `SetClientSecrets`). El flag de Relay `dtls` no cifra automáticamente la conexión LAN directa.
+- No se ha activado `UseEncryption` sin material de certificado y una distribución/autenticación de confianza: hacerlo así rompería el arranque o confiaría en certificados no verificados. Tampoco se ha embebido una clave privada común en el cliente.
+- Relay conserva `dtls`. LAN directa sigue siendo un bloqueo de seguridad: necesita provisioning verificable de certificados/CA por host o un handshake autenticado que vincule la confianza del certificado a un secreto compartido sin enviar contraseña/token en claro. No declarar LAN segura hasta implementar y probar ese ciclo completo.
+- El probe GLES2 usa temporalmente Gamma/OpenGLES2, pero el baseline del proyecto debe seguir en Linear con Auto Graphics API y Vulkan/OpenGLES3. Se ejecutó `ProjectAuditRunner.RestoreAndroidGraphicsProjectBaseline`; `ProjectSettings/ProjectSettings.asset` volvió a coincidir con HEAD y ya no tiene diff.
+
+### Pendiente que no se debe marcar como resuelto
+
+- No se han movido aún escenas, prefabs ni scripts. La nueva escena requiere completar la resolución de ownership por instancia, definir contratos entre CoreServices/Frontend/GameplayWorld/GameplayHUD/MultiplayerSession y migrar en lotes con verificación GUID/fileID/UnityEvents/AnimationEvents.
+- Los seis estados Animator `New State` con `m_Motion: {fileID: 0}` y las dos referencias SWF ausentes no se rellenan ni eliminan sin recursos/fuentes verificables.
+- Los artefactos de auditoría generados se respaldaron antes de las ejecuciones Unity. Los logs de ejecución se mantienen fuera del conjunto de publicación.

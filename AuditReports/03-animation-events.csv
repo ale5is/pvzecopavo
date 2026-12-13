@@ -1,0 +1,844 @@
+﻿clip,record_type,function_or_curve_summary,same_name_method_candidate
+Assets/AnimationClip/anim.anim,event,AnimEvent,True
+Assets/AnimationClip/anim.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_armed.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_attack.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_attack.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_attack_0.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_attack_0.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_attack_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_attract.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_attract.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_attract.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_bigidle.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_bite.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_bite.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_bite.anim,event,WaitAnim,True
+Assets/AnimationClip/anim_bite.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_blink.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_blink_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_blink_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_blink_2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_blink_3.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_block.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_block.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_block.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_blow.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_blow.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_bounce.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_bounce.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_bounce.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_charge.anim,event,SpecialEvent3,True
+Assets/AnimationClip/anim_charge.anim,event,WaitAnim,True
+Assets/AnimationClip/anim_charge.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_chew.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_crumble.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_crumble_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_crumble_1.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_crumble_1.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_crumble_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_crumble_2.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_crumble_2.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_crumble_2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_crumble_noaxe.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_curl.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_done.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_drop.anim,event,AnimAction,True
+Assets/AnimationClip/anim_drop.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_explode.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_explode.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_explode.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_explode_0.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_explode_0.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_explode_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_explode_1.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_explode_1.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_explode_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_explode_2.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_explode_2.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_explode_2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_explode_3.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_explode_3.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_explode_3.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_flame.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_grab.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_grass.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_grow.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_grow_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_head.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idel.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle2_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle3.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idlehigh.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_10.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_11.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_12.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_idle_12.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_13.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_14.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_15.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_16.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_17.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_18.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_19.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_20.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_21.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_22.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_23.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_24.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_25.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_26.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_27.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_28.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_29.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_3.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_30.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_31.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_32.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_33.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_34.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_35.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_36.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_37.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_38.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_39.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_4.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_40.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_41.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_42.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_43.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_44.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_45.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_46.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_47.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_48.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_49.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_5.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_50.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_51.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_52.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_53.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_54.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_55.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_56.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_57.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_58.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_59.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_6.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_7.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_8.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_9.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_aquarium.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_idle_aquarium_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_jumpdown.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_jumpup.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_jumpup.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_land.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_land.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_lookleft.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_lookright.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_loop.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_loop.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_lower.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_nonactive.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_nonactive_idle.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_nonactive_idle2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_opening.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_open_pot.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_right.anim,event,SpecialEvent3,True
+Assets/AnimationClip/anim_right.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_rise.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_rise_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_roll.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_scared.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_scaredidle.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shoot.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shoot.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shoot2.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shoot2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_shooting.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting1.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting3.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shootinghigh.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_shootinghigh.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_0.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_1.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_10.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_10.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_11.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_11.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_12.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_12.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_13.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_13.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_shooting_13.anim,event,WaitAnim,True
+Assets/AnimationClip/anim_shooting_13.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_14.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_14.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_14.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_14.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_14.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_14.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_14.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_15.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_15.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_shooting_15.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_shooting_15.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_shooting_15.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_shooting_15.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_16.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_16.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_17.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_17.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_18.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_18.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_19.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_19.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_shooting_19.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_2.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_2.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_shooting_2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_3.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_3.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_4.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_4.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_5.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_5.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_6.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_6.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_shooting_6.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_7.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_7.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_8.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_8.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shooting_9.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shooting_9.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shoot_0.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shoot_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_shoot_1.anim,event,SpecialEvent1,True
+Assets/AnimationClip/anim_shoot_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_sleep.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_sleep_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_sleep_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_sleep_2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_splitpea_idle.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_splitpea_shooting.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_splitpea_shooting.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_stem.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_stem_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_supershoot.anim,event,SpecialEvent2,True
+Assets/AnimationClip/anim_supershoot.anim,event,SpecialEvent3,True
+Assets/AnimationClip/anim_supershoot.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_swallow.anim,event,WaitAnim,True
+Assets/AnimationClip/anim_swallow.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_unarmed_idle.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_waterplants.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_whack_zombie.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/anim_zengarden.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/armraise.anim,event,AnDontMove,True
+Assets/AnimationClip/armraise.anim,event,SpecialEvent,True
+Assets/AnimationClip/armraise.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/armraise_0.anim,event,AnDontMove,True
+Assets/AnimationClip/armraise_0.anim,event,SpecialEvent,True
+Assets/AnimationClip/armraise_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/back_anim_idle.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/BigWave.anim,event,BigWaveShowOver,True
+Assets/AnimationClip/BigWave.anim,curve-count,float-curve-blocks=8; object-curve-blocks=1,
+Assets/AnimationClip/blahblah.anim,curve-count,float-curve-blocks=0; object-curve-blocks=1,
+Assets/AnimationClip/Boom.anim,curve-count,float-curve-blocks=3; object-curve-blocks=0,
+Assets/AnimationClip/BootyArrow.anim,curve-count,float-curve-blocks=6; object-curve-blocks=0,
+Assets/AnimationClip/BootyNormal.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/BootyShine.anim,event,FillScreen,True
+Assets/AnimationClip/BootyShine.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/CageSplit.anim,event,SplitAnim,True
+Assets/AnimationClip/CageSplit.anim,curve-count,float-curve-blocks=12; object-curve-blocks=0,
+Assets/AnimationClip/CarFirst.anim,curve-count,float-curve-blocks=2; object-curve-blocks=0,
+Assets/AnimationClip/CarReOpen.anim,curve-count,float-curve-blocks=2; object-curve-blocks=0,
+Assets/AnimationClip/CarStart.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/charred.anim,curve-count,float-curve-blocks=8; object-curve-blocks=2,
+Assets/AnimationClip/Circle1.anim,event,OpenOver,True
+Assets/AnimationClip/Circle1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/Circle2.anim,curve-count,float-curve-blocks=1; object-curve-blocks=0,
+Assets/AnimationClip/Circle3.anim,event,CloseOver,True
+Assets/AnimationClip/Circle3.anim,curve-count,float-curve-blocks=1; object-curve-blocks=0,
+Assets/AnimationClip/Cloud.anim,event,PlayOver,True
+Assets/AnimationClip/Cloud.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/crazy.anim,curve-count,float-curve-blocks=0; object-curve-blocks=1,
+Assets/AnimationClip/CustomPlanternIdle.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1.anim,event,DirectDead,True
+Assets/AnimationClip/dead1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_0.anim,event,DropHead,True
+Assets/AnimationClip/dead1_0.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_0.anim,event,Dead,True
+Assets/AnimationClip/dead1_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_1.anim,event,SpecialEvent,True
+Assets/AnimationClip/dead1_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_10.anim,event,SpecialEvent4,True
+Assets/AnimationClip/dead1_10.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_11.anim,event,DropHead,True
+Assets/AnimationClip/dead1_11.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_11.anim,event,Dead,True
+Assets/AnimationClip/dead1_11.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_12.anim,event,DropHead,True
+Assets/AnimationClip/dead1_12.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_12.anim,event,Dead,True
+Assets/AnimationClip/dead1_12.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_13.anim,event,DropHead,True
+Assets/AnimationClip/dead1_13.anim,event,DirectDead,True
+Assets/AnimationClip/dead1_13.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_14.anim,event,DropHead,True
+Assets/AnimationClip/dead1_14.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_14.anim,event,Dead,True
+Assets/AnimationClip/dead1_14.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_15.anim,event,SpecialEvent,True
+Assets/AnimationClip/dead1_15.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_15.anim,event,Dead,True
+Assets/AnimationClip/dead1_15.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_16.anim,event,DropHead,True
+Assets/AnimationClip/dead1_16.anim,event,Dead,True
+Assets/AnimationClip/dead1_16.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_17.anim,event,DropHead,True
+Assets/AnimationClip/dead1_17.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_17.anim,event,Dead,True
+Assets/AnimationClip/dead1_17.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_18.anim,event,DropHead,True
+Assets/AnimationClip/dead1_18.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_18.anim,event,Dead,True
+Assets/AnimationClip/dead1_18.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_19.anim,event,DropHead,True
+Assets/AnimationClip/dead1_19.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_19.anim,event,Dead,True
+Assets/AnimationClip/dead1_19.anim,curve-count,float-curve-blocks=2; object-curve-blocks=0,
+Assets/AnimationClip/dead1_2.anim,event,SpecialEvent3,True
+Assets/AnimationClip/dead1_2.anim,event,Dead,True
+Assets/AnimationClip/dead1_2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_20.anim,event,DropHead,True
+Assets/AnimationClip/dead1_20.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_20.anim,event,Dead,True
+Assets/AnimationClip/dead1_20.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_21.anim,event,DropHead,True
+Assets/AnimationClip/dead1_21.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_21.anim,event,Dead,True
+Assets/AnimationClip/dead1_21.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_22.anim,event,DropHead,True
+Assets/AnimationClip/dead1_22.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_22.anim,event,Dead,True
+Assets/AnimationClip/dead1_22.anim,curve-count,float-curve-blocks=0; object-curve-blocks=2,
+Assets/AnimationClip/dead1_23.anim,event,DropHead,True
+Assets/AnimationClip/dead1_23.anim,event,DirectDead,True
+Assets/AnimationClip/dead1_23.anim,curve-count,float-curve-blocks=1; object-curve-blocks=1,
+Assets/AnimationClip/dead1_24.anim,event,DropHead,True
+Assets/AnimationClip/dead1_24.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_24.anim,event,Dead,True
+Assets/AnimationClip/dead1_24.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_25.anim,event,SpecialEvent,True
+Assets/AnimationClip/dead1_25.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_26.anim,event,SpecialEvent,True
+Assets/AnimationClip/dead1_26.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_3.anim,event,SpecialEvent,True
+Assets/AnimationClip/dead1_3.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_3.anim,event,Dead,True
+Assets/AnimationClip/dead1_3.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_4.anim,event,SpecialEvent,True
+Assets/AnimationClip/dead1_4.anim,event,Dead,True
+Assets/AnimationClip/dead1_4.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_5.anim,event,SpecialEvent,True
+Assets/AnimationClip/dead1_5.anim,event,DirectDead,True
+Assets/AnimationClip/dead1_5.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_6.anim,event,SpecialEvent,True
+Assets/AnimationClip/dead1_6.anim,event,Dead,True
+Assets/AnimationClip/dead1_6.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_7.anim,event,DropHead,True
+Assets/AnimationClip/dead1_7.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_7.anim,event,Dead,True
+Assets/AnimationClip/dead1_7.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_8.anim,event,DropHead,True
+Assets/AnimationClip/dead1_8.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_8.anim,event,Dead,True
+Assets/AnimationClip/dead1_8.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead1_9.anim,event,DropHead,True
+Assets/AnimationClip/dead1_9.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead1_9.anim,event,Dead,True
+Assets/AnimationClip/dead1_9.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead2.anim,event,DropHead,True
+Assets/AnimationClip/dead2.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead2.anim,event,Dead,True
+Assets/AnimationClip/dead2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead2_0.anim,event,SpecialEvent3,True
+Assets/AnimationClip/dead2_0.anim,event,Dead,True
+Assets/AnimationClip/dead2_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead2_1.anim,event,DropHead,True
+Assets/AnimationClip/dead2_1.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead2_1.anim,event,Dead,True
+Assets/AnimationClip/dead2_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead2_2.anim,event,DropHead,True
+Assets/AnimationClip/dead2_2.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead2_2.anim,event,Dead,True
+Assets/AnimationClip/dead2_2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead2_3.anim,curve-count,float-curve-blocks=3; object-curve-blocks=1,
+Assets/AnimationClip/dead2_4.anim,event,SpecialEvent,True
+Assets/AnimationClip/dead2_4.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dead3.anim,event,DropHead,True
+Assets/AnimationClip/dead3.anim,event,DirectDead,True
+Assets/AnimationClip/dead3.anim,curve-count,float-curve-blocks=2; object-curve-blocks=1,
+Assets/AnimationClip/dead3_0.anim,event,DropHead,True
+Assets/AnimationClip/dead3_0.anim,event,AnimFailSound,True
+Assets/AnimationClip/dead3_0.anim,event,Dead,True
+Assets/AnimationClip/dead3_0.anim,curve-count,float-curve-blocks=2; object-curve-blocks=0,
+Assets/AnimationClip/dead4.anim,event,DirectDead,True
+Assets/AnimationClip/dead4.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dig.anim,event,SpecialEvent4,True
+Assets/AnimationClip/dig.anim,curve-count,float-curve-blocks=1; object-curve-blocks=1,
+Assets/AnimationClip/dizzy.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/dizzy_0.anim,event,SpecialEvent3,True
+Assets/AnimationClip/dizzy_0.anim,curve-count,float-curve-blocks=2; object-curve-blocks=1,
+Assets/AnimationClip/Doom_Normal.anim,event,PlayOver,True
+Assets/AnimationClip/Doom_Normal.anim,curve-count,float-curve-blocks=10; object-curve-blocks=1,
+Assets/AnimationClip/down.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/downtoswim.anim,event,SpecialEvent3,True
+Assets/AnimationClip/downtoswim.anim,curve-count,float-curve-blocks=3; object-curve-blocks=2,
+Assets/AnimationClip/drill.anim,curve-count,float-curve-blocks=1; object-curve-blocks=1,
+Assets/AnimationClip/drop.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1.anim,event,Attack,True
+Assets/AnimationClip/eat1.anim,event,Attack,True
+Assets/AnimationClip/eat1.anim,curve-count,float-curve-blocks=2; object-curve-blocks=1,
+Assets/AnimationClip/eat1black.anim,event,Attack,True
+Assets/AnimationClip/eat1black.anim,event,Attack,True
+Assets/AnimationClip/eat1black.anim,curve-count,float-curve-blocks=0; object-curve-blocks=2,
+Assets/AnimationClip/eat1_0.anim,event,SpecialEvent2,True
+Assets/AnimationClip/eat1_0.anim,event,SpecialEvent,True
+Assets/AnimationClip/eat1_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1_1.anim,event,SpecialEvent,True
+Assets/AnimationClip/eat1_1.anim,event,SpecialEvent2,True
+Assets/AnimationClip/eat1_1.anim,event,SpecialEvent3,True
+Assets/AnimationClip/eat1_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1_10.anim,event,Attack,True
+Assets/AnimationClip/eat1_10.anim,event,Attack,True
+Assets/AnimationClip/eat1_10.anim,curve-count,float-curve-blocks=0; object-curve-blocks=1,
+Assets/AnimationClip/eat1_11.anim,event,Attack,True
+Assets/AnimationClip/eat1_11.anim,event,Attack,True
+Assets/AnimationClip/eat1_11.anim,curve-count,float-curve-blocks=0; object-curve-blocks=2,
+Assets/AnimationClip/eat1_12.anim,event,SpecialEvent,True
+Assets/AnimationClip/eat1_12.anim,event,SpecialEvent2,True
+Assets/AnimationClip/eat1_12.anim,event,SpecialEvent3,True
+Assets/AnimationClip/eat1_12.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1_13.anim,event,Attack,True
+Assets/AnimationClip/eat1_13.anim,event,Attack,True
+Assets/AnimationClip/eat1_13.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1_14.anim,event,SpecialEvent,True
+Assets/AnimationClip/eat1_14.anim,event,SpecialEvent,True
+Assets/AnimationClip/eat1_14.anim,event,Attack,True
+Assets/AnimationClip/eat1_14.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1_15.anim,event,Attack,True
+Assets/AnimationClip/eat1_15.anim,event,Attack,True
+Assets/AnimationClip/eat1_15.anim,event,SpecialEvent6,True
+Assets/AnimationClip/eat1_15.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1_16.anim,event,Attack,True
+Assets/AnimationClip/eat1_16.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1_17.anim,event,Attack,True
+Assets/AnimationClip/eat1_17.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1_18.anim,event,Attack,True
+Assets/AnimationClip/eat1_18.anim,event,Attack,True
+Assets/AnimationClip/eat1_18.anim,curve-count,float-curve-blocks=0; object-curve-blocks=1,
+Assets/AnimationClip/eat1_19.anim,event,Attack,True
+Assets/AnimationClip/eat1_19.anim,event,Attack,True
+Assets/AnimationClip/eat1_19.anim,curve-count,float-curve-blocks=0; object-curve-blocks=2,
+Assets/AnimationClip/eat1_2.anim,event,Attack,True
+Assets/AnimationClip/eat1_2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1_20.anim,event,Attack,True
+Assets/AnimationClip/eat1_20.anim,event,Attack,True
+Assets/AnimationClip/eat1_20.anim,curve-count,float-curve-blocks=3; object-curve-blocks=2,
+Assets/AnimationClip/eat1_21.anim,event,SpecialEvent2,True
+Assets/AnimationClip/eat1_21.anim,event,SpecialEvent,True
+Assets/AnimationClip/eat1_21.anim,event,Attack,True
+Assets/AnimationClip/eat1_21.anim,event,SpecialEvent2,True
+Assets/AnimationClip/eat1_21.anim,event,SpecialEvent,True
+Assets/AnimationClip/eat1_21.anim,event,Attack,True
+Assets/AnimationClip/eat1_21.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1_3.anim,event,Attack,True
+Assets/AnimationClip/eat1_3.anim,event,Attack,True
+Assets/AnimationClip/eat1_3.anim,curve-count,float-curve-blocks=0; object-curve-blocks=1,
+Assets/AnimationClip/eat1_4.anim,event,Attack,True
+Assets/AnimationClip/eat1_4.anim,event,Attack,True
+Assets/AnimationClip/eat1_4.anim,curve-count,float-curve-blocks=2; object-curve-blocks=1,
+Assets/AnimationClip/eat1_5.anim,event,Attack,True
+Assets/AnimationClip/eat1_5.anim,event,Attack,True
+Assets/AnimationClip/eat1_5.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1_6.anim,event,Attack,True
+Assets/AnimationClip/eat1_6.anim,event,Attack,True
+Assets/AnimationClip/eat1_6.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1_7.anim,event,SpecialEvent,True
+Assets/AnimationClip/eat1_7.anim,event,SpecialEvent3,True
+Assets/AnimationClip/eat1_7.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1_8.anim,event,SpecialEvent4,True
+Assets/AnimationClip/eat1_8.anim,event,Attack,True
+Assets/AnimationClip/eat1_8.anim,event,Attack,True
+Assets/AnimationClip/eat1_8.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat1_9.anim,event,Attack,True
+Assets/AnimationClip/eat1_9.anim,event,SpecialEvent,True
+Assets/AnimationClip/eat1_9.anim,event,Attack,True
+Assets/AnimationClip/eat1_9.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat2.anim,event,SpecialEvent2,True
+Assets/AnimationClip/eat2.anim,event,SpecialEvent4,True
+Assets/AnimationClip/eat2.anim,event,SpecialEvent,True
+Assets/AnimationClip/eat2.anim,event,SpecialEvent5,True
+Assets/AnimationClip/eat2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat2_0.anim,event,Attack,True
+Assets/AnimationClip/eat2_0.anim,event,Attack,True
+Assets/AnimationClip/eat2_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat2_1.anim,event,Attack,True
+Assets/AnimationClip/eat2_1.anim,curve-count,float-curve-blocks=2; object-curve-blocks=0,
+Assets/AnimationClip/eat2_2.anim,event,Attack,True
+Assets/AnimationClip/eat2_2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/eat2_3.anim,curve-count,float-curve-blocks=3; object-curve-blocks=1,
+Assets/AnimationClip/eating.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/EnergyBall.anim,curve-count,float-curve-blocks=3; object-curve-blocks=0,
+Assets/AnimationClip/enter.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/enter_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/Fire.anim,curve-count,float-curve-blocks=2; object-curve-blocks=0,
+Assets/AnimationClip/FirePeaDead.anim,curve-count,float-curve-blocks=3; object-curve-blocks=0,
+Assets/AnimationClip/FirePeaShark.anim,curve-count,float-curve-blocks=3; object-curve-blocks=0,
+Assets/AnimationClip/gasp.anim,event,AnDontMove,True
+Assets/AnimationClip/gasp.anim,event,SpecialEvent,True
+Assets/AnimationClip/gasp.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/grab.anim,event,SpecialEvent,True
+Assets/AnimationClip/grab.anim,curve-count,float-curve-blocks=13; object-curve-blocks=0,
+Assets/AnimationClip/GraveHand.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/GridSelelctor.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/growup.anim,event,SpecialEvent2,True
+Assets/AnimationClip/growup.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/hold.anim,curve-count,float-curve-blocks=13; object-curve-blocks=0,
+Assets/AnimationClip/idel.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idel1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idel2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idel_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idel_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_10.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_11.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_12.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_13.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_14.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_15.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_16.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_17.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_18.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_19.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_20.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_21.anim,curve-count,float-curve-blocks=2; object-curve-blocks=0,
+Assets/AnimationClip/idle1_22.anim,curve-count,float-curve-blocks=3; object-curve-blocks=0,
+Assets/AnimationClip/idle1_23.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_24.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_25.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_3.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_4.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_5.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_6.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_7.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle1_8.anim,curve-count,float-curve-blocks=3; object-curve-blocks=0,
+Assets/AnimationClip/idle1_9.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/idle2_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/jump.anim,event,SpecialEvent2,True
+Assets/AnimationClip/jump.anim,event,SpecialEvent,True
+Assets/AnimationClip/jump.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/jump1.anim,event,SpecialEvent6,True
+Assets/AnimationClip/jump1.anim,event,SpecialEvent3,True
+Assets/AnimationClip/jump1.anim,event,SpecialEvent,True
+Assets/AnimationClip/jump1.anim,curve-count,float-curve-blocks=2; object-curve-blocks=0,
+Assets/AnimationClip/jump2.anim,event,SpecialEvent4,True
+Assets/AnimationClip/jump2.anim,event,SpecialEvent5,True
+Assets/AnimationClip/jump2.anim,event,SpecialEvent2,True
+Assets/AnimationClip/jump2.anim,curve-count,float-curve-blocks=3; object-curve-blocks=0,
+Assets/AnimationClip/jump_0.anim,event,SpecialEvent,True
+Assets/AnimationClip/jump_0.anim,event,SpecialEvent2,True
+Assets/AnimationClip/jump_0.anim,event,SpecialEvent6,True
+Assets/AnimationClip/jump_0.anim,event,SpecialEvent3,True
+Assets/AnimationClip/jump_0.anim,event,SpecialEvent4,True
+Assets/AnimationClip/jump_0.anim,curve-count,float-curve-blocks=2; object-curve-blocks=0,
+Assets/AnimationClip/jump_1.anim,event,SpecialEvent4,True
+Assets/AnimationClip/jump_1.anim,event,SpecialEvent,True
+Assets/AnimationClip/jump_1.anim,curve-count,float-curve-blocks=4; object-curve-blocks=1,
+Assets/AnimationClip/landing.anim,event,SpecialEvent2,True
+Assets/AnimationClip/landing.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/landsuck.anim,curve-count,float-curve-blocks=1; object-curve-blocks=0,
+Assets/AnimationClip/LastWave.anim,event,CloseLast,True
+Assets/AnimationClip/LastWave.anim,curve-count,float-curve-blocks=2; object-curve-blocks=0,
+Assets/AnimationClip/Lawnmower.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/LeafLeft.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/LeafRight.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/leave.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/LeftLeaf.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/LVStartEF.anim,event,LVStartShowOver,True
+Assets/AnimationClip/LVStartEF.anim,curve-count,float-curve-blocks=4; object-curve-blocks=1,
+Assets/AnimationClip/mediumtalk.anim,event,SpeakOver,True
+Assets/AnimationClip/mediumtalk.anim,curve-count,float-curve-blocks=0; object-curve-blocks=1,
+Assets/AnimationClip/moonwalk.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/nomal.anim,event,EndToClear,True
+Assets/AnimationClip/nomal.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/normal.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/normal_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/normal_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/normal_2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/normal_3.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/normal_4.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/normal_5.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/normal_6.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/normal_7.anim,event,PlayOver,True
+Assets/AnimationClip/normal_7.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/normal_8.anim,event,PlayOver,True
+Assets/AnimationClip/normal_8.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/OverPanel.anim,event,AnimtionOver,True
+Assets/AnimationClip/OverPanel.anim,curve-count,float-curve-blocks=3; object-curve-blocks=0,
+Assets/AnimationClip/place.anim,event,SpecialEvent,True
+Assets/AnimationClip/place.anim,curve-count,float-curve-blocks=1; object-curve-blocks=1,
+Assets/AnimationClip/PlanternLgiht.anim,curve-count,float-curve-blocks=3; object-curve-blocks=0,
+Assets/AnimationClip/pogo.anim,event,SpecialEvent,True
+Assets/AnimationClip/pogo.anim,event,SpecialEvent3,True
+Assets/AnimationClip/pogo.anim,event,SpecialEvent4,True
+Assets/AnimationClip/pogo.anim,event,SpecialEvent2,True
+Assets/AnimationClip/pogo.anim,curve-count,float-curve-blocks=7; object-curve-blocks=0,
+Assets/AnimationClip/point.anim,event,AnDontMove,True
+Assets/AnimationClip/point.anim,event,SpecialEvent2,True
+Assets/AnimationClip/point.anim,event,SpecialEvent3,True
+Assets/AnimationClip/point.anim,curve-count,float-curve-blocks=2; object-curve-blocks=0,
+Assets/AnimationClip/PoolCleaner.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/pop.anim,event,SpecialEvent,True
+Assets/AnimationClip/pop.anim,event,AnDontMove,True
+Assets/AnimationClip/pop.anim,event,AnDontMove,True
+Assets/AnimationClip/pop.anim,event,SpecialEvent2,True
+Assets/AnimationClip/pop.anim,curve-count,float-curve-blocks=3; object-curve-blocks=1,
+Assets/AnimationClip/pop_0.anim,event,AnDontMove,True
+Assets/AnimationClip/pop_0.anim,event,AnDontMove,True
+Assets/AnimationClip/pop_0.anim,event,AnDontMove,True
+Assets/AnimationClip/pop_0.anim,event,SpecialEvent3,True
+Assets/AnimationClip/pop_0.anim,event,SpecialEvent4,True
+Assets/AnimationClip/pop_0.anim,curve-count,float-curve-blocks=4; object-curve-blocks=1,
+Assets/AnimationClip/PotatoShake.anim,curve-count,float-curve-blocks=1; object-curve-blocks=0,
+Assets/AnimationClip/push.anim,curve-count,float-curve-blocks=4; object-curve-blocks=0,
+Assets/AnimationClip/Questionmark.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/Rhombus1.anim,event,OpenOver,True
+Assets/AnimationClip/Rhombus1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/Rhombus2.anim,curve-count,float-curve-blocks=4; object-curve-blocks=0,
+Assets/AnimationClip/Rhombus3.anim,event,CloseOver,True
+Assets/AnimationClip/Rhombus3.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/ride.anim,curve-count,float-curve-blocks=1; object-curve-blocks=1,
+Assets/AnimationClip/RightLeaf.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/RoofCleaner.anim,curve-count,float-curve-blocks=0; object-curve-blocks=1,
+Assets/AnimationClip/run.anim,curve-count,float-curve-blocks=2; object-curve-blocks=0,
+Assets/AnimationClip/Shark.anim,curve-count,float-curve-blocks=3; object-curve-blocks=0,
+Assets/AnimationClip/Shovel.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/sit.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/smalltalk.anim,event,SpeakOver,True
+Assets/AnimationClip/smalltalk.anim,curve-count,float-curve-blocks=0; object-curve-blocks=1,
+Assets/AnimationClip/Square1.anim,event,OpenOver,True
+Assets/AnimationClip/Square1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/Square2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/Square3.anim,event,CloseOver,True
+Assets/AnimationClip/Square3.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/startBackCenter.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/startBackLeft.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/startBackRight.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/suck.anim,curve-count,float-curve-blocks=5; object-curve-blocks=1,
+Assets/AnimationClip/swim.anim,event,AnCanMove,True
+Assets/AnimationClip/swim.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/swim1.anim,event,AnCanMove,True
+Assets/AnimationClip/swim1.anim,event,SpecialEvent,True
+Assets/AnimationClip/swim1.anim,event,AnCanMove,True
+Assets/AnimationClip/swim1.anim,event,SpecialEvent,True
+Assets/AnimationClip/swim1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/swim1_0.anim,event,AnCanMove,True
+Assets/AnimationClip/swim1_0.anim,event,SpecialEvent,True
+Assets/AnimationClip/swim1_0.anim,event,AnCanMove,True
+Assets/AnimationClip/swim1_0.anim,event,SpecialEvent,True
+Assets/AnimationClip/swim1_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/swim2.anim,curve-count,float-curve-blocks=3; object-curve-blocks=0,
+Assets/AnimationClip/swim_0.anim,event,AnDontMove,True
+Assets/AnimationClip/swim_0.anim,event,AnCanMove,True
+Assets/AnimationClip/swim_0.anim,event,AnDontMove,True
+Assets/AnimationClip/swim_0.anim,event,AnCanMove,True
+Assets/AnimationClip/swim_0.anim,curve-count,float-curve-blocks=1; object-curve-blocks=1,
+Assets/AnimationClip/swim_1.anim,event,AnCanMove,True
+Assets/AnimationClip/swim_1.anim,event,AnCanMove,True
+Assets/AnimationClip/swim_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/swim_2.anim,event,AnCanMove,True
+Assets/AnimationClip/swim_2.anim,curve-count,float-curve-blocks=19; object-curve-blocks=2,
+Assets/AnimationClip/swing.anim,curve-count,float-curve-blocks=3; object-curve-blocks=0,
+Assets/AnimationClip/throw.anim,event,SpecialEvent6,True
+Assets/AnimationClip/throw.anim,event,SpecialEvent4,True
+Assets/AnimationClip/throw.anim,event,SpecialEvent5,True
+Assets/AnimationClip/throw.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/throw_0.anim,event,SpecialEvent6,True
+Assets/AnimationClip/throw_0.anim,event,SpecialEvent4,True
+Assets/AnimationClip/throw_0.anim,event,SpecialEvent5,True
+Assets/AnimationClip/throw_0.anim,curve-count,float-curve-blocks=7; object-curve-blocks=0,
+Assets/AnimationClip/throw_1.anim,event,SpecialEvent,True
+Assets/AnimationClip/throw_1.anim,event,SpecialEvent2,True
+Assets/AnimationClip/throw_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/up.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/uptoeat.anim,event,SpecialEvent2,True
+Assets/AnimationClip/uptoeat.anim,curve-count,float-curve-blocks=3; object-curve-blocks=2,
+Assets/AnimationClip/walk1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_0.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_0.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_0.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_0.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_10.anim,event,SpecialEvent2,True
+Assets/AnimationClip/walk1_10.anim,event,SpecialEvent2,True
+Assets/AnimationClip/walk1_10.anim,event,SpecialEvent2,True
+Assets/AnimationClip/walk1_10.anim,event,SpecialEvent2,True
+Assets/AnimationClip/walk1_10.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_11.anim,event,SpecialEvent3,True
+Assets/AnimationClip/walk1_11.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_11.anim,event,SpecialEvent3,True
+Assets/AnimationClip/walk1_11.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_11.anim,event,SpecialEvent3,True
+Assets/AnimationClip/walk1_11.anim,event,SpecialEvent2,True
+Assets/AnimationClip/walk1_11.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_12.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_12.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_12.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_12.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_12.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_13.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_13.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_13.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_13.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_13.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_14.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_15.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_15.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_15.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_15.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_15.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_16.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_16.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_16.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_16.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_16.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_16.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_17.anim,event,SpecialEvent2,True
+Assets/AnimationClip/walk1_17.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_17.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_17.anim,event,SpecialEvent2,True
+Assets/AnimationClip/walk1_17.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_17.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_17.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_18.anim,event,SpecialEvent5,True
+Assets/AnimationClip/walk1_18.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_18.anim,event,SpecialEvent5,True
+Assets/AnimationClip/walk1_18.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_18.anim,event,SpecialEvent5,True
+Assets/AnimationClip/walk1_18.anim,event,SpecialEvent4,True
+Assets/AnimationClip/walk1_18.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_19.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_19.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_19.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_19.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_19.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_2.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_2.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_2.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_20.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_20.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_20.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_20.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_20.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_21.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_21.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_21.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_21.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_21.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_22.anim,event,SpecialEvent5,True
+Assets/AnimationClip/walk1_22.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_22.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_22.anim,curve-count,float-curve-blocks=0; object-curve-blocks=2,
+Assets/AnimationClip/walk1_23.anim,curve-count,float-curve-blocks=4; object-curve-blocks=1,
+Assets/AnimationClip/walk1_24.anim,event,SpecialEvent2,True
+Assets/AnimationClip/walk1_24.anim,event,SpecialEvent2,True
+Assets/AnimationClip/walk1_24.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_24.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_24.anim,event,SpecialEvent2,True
+Assets/AnimationClip/walk1_24.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_25.anim,event,SpecialEvent2,True
+Assets/AnimationClip/walk1_25.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_26.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_3.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_3.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_3.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_3.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_3.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_4.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_5.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_6.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_6.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_6.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_6.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_6.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_7.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_7.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_7.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_7.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_7.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_8.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_8.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_8.anim,event,AnCanMove,True
+Assets/AnimationClip/walk1_8.anim,event,AnDontMove,True
+Assets/AnimationClip/walk1_8.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk1_9.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk2.anim,event,AnCanMove,True
+Assets/AnimationClip/walk2.anim,event,AnDontMove,True
+Assets/AnimationClip/walk2.anim,event,AnCanMove,True
+Assets/AnimationClip/walk2.anim,event,AnDontMove,True
+Assets/AnimationClip/walk2.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk2_0.anim,event,AnCanMove,True
+Assets/AnimationClip/walk2_0.anim,event,AnDontMove,True
+Assets/AnimationClip/walk2_0.anim,event,AnCanMove,True
+Assets/AnimationClip/walk2_0.anim,event,AnDontMove,True
+Assets/AnimationClip/walk2_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk2_1.anim,event,AnDontMove,True
+Assets/AnimationClip/walk2_1.anim,event,AnCanMove,True
+Assets/AnimationClip/walk2_1.anim,event,AnDontMove,True
+Assets/AnimationClip/walk2_1.anim,event,AnCanMove,True
+Assets/AnimationClip/walk2_1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/walk2_2.anim,event,AnCanMove,True
+Assets/AnimationClip/walk2_2.anim,event,AnDontMove,True
+Assets/AnimationClip/walk2_2.anim,event,AnCanMove,True
+Assets/AnimationClip/walk2_2.anim,event,AnDontMove,True
+Assets/AnimationClip/walk2_2.anim,curve-count,float-curve-blocks=2; object-curve-blocks=0,
+Assets/AnimationClip/walk2_3.anim,event,AnCanMove,True
+Assets/AnimationClip/walk2_3.anim,event,AnDontMove,True
+Assets/AnimationClip/walk2_3.anim,event,AnCanMove,True
+Assets/AnimationClip/walk2_3.anim,event,AnDontMove,True
+Assets/AnimationClip/walk2_3.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/water.anim,curve-count,float-curve-blocks=4; object-curve-blocks=1,
+Assets/AnimationClip/waterdead.anim,event,DropHead,True
+Assets/AnimationClip/waterdead.anim,event,DirectDead,True
+Assets/AnimationClip/waterdead.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/waterdead1.anim,event,DropHead,True
+Assets/AnimationClip/waterdead1.anim,event,DirectDead,True
+Assets/AnimationClip/waterdead1.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/waterdead1_0.anim,event,DropHead,True
+Assets/AnimationClip/waterdead1_0.anim,event,DirectDead,True
+Assets/AnimationClip/waterdead1_0.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/watereating.anim,curve-count,float-curve-blocks=0; object-curve-blocks=0,
+Assets/AnimationClip/WhietWater.anim,curve-count,float-curve-blocks=0; object-curve-blocks=1,
+Assets/AnimationClip/WhietWaterBold.anim,curve-count,float-curve-blocks=0; object-curve-blocks=1,
