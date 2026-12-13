@@ -628,3 +628,12 @@ No mover el componente en la jerarquía, no activar Statistics para inicializarl
 6. Unity Editor 2022.3.62f3 + Play Mode; no basta con la comprobación estática.
 
 **Estado:** API y sustituciones documentadas a partir de los callsites base exactos; no se modificó ningún script runtime ni escena. Requiere aplicarse en la fase de migración controlada y pasar las pruebas anteriores.
+
+
+## 35. Revalidación del detector Serializable en CI (13-12-2026)
+
+Se corrigió Tools/audit_static.py para que el atributo se asocie únicamente al bloque de atributos contiguo a cada declaración de clase y reconozca las formas Serializable, System.Serializable y SerializableAttribute (incluido el alias global::). La implementación evita que un atributo de una clase anterior se herede por proximidad dentro de la ventana fija de 180 caracteres.
+
+La ejecución [49047225859](https://github.com/ale5is/pvzecopavo/actions/runs/49047225859) terminó **success** sobre el commit 3d1ad4dc3d07cbc4a8e5b29dc764b21e8aac941b. Pasaron py_compile, el escaneo completo, la validación de los 29 reportes y la subida del artefacto [16647163568](https://github.com/ale5is/pvzecopavo/actions/runs/49047225859/artifacts/16647163568). El CSV 26 resultante conserva **57 contratos** (9 modelos de guardado + 48 mensajes), con **25 DTO sin atributo** y 32 tipos con atributo; los 25 nombres sin atributo coinciden con el inventario de la sección R-16. Esto valida el detector estático corregido, no la serialización real de Unity ni el protocolo host/cliente.
+
+El commit de esta nota solo actualiza documentación; el workflow estático se ejecutó contra el commit de código indicado arriba. La nueva ejecución de Unity Editor con Click Inteligente sigue pendiente: el run 49029333543 attempt 3 no contiene el runner actualizado con el gate estricto y los seis smoke tests.
