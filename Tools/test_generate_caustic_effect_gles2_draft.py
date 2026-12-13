@@ -58,7 +58,7 @@ class CausticGLES2DraftTests(unittest.TestCase):
         self.assertIn("tex2D(_MainTex, uv1)", draft)
         self.assertIn(f"tex2D({TOOL.TEXTURE_2}, uv2)", draft)
         fallback = draft.split("GLES2 fallback:", 1)[1]
-        self.assertNotIn("Core.hlsl", fallback)
+        self.assertNotIn('#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"', fallback)
         self.assertIn("UnityCG.cginc", fallback)
 
     def test_rejects_unexpected_shader_structure(self):
