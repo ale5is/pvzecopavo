@@ -1716,7 +1716,7 @@ Se releyeron los 14 callsites y el comportamiento posterior a cada llamada. Solo
 
 Los riesgos concretos son:
 1. `GuestPlayerManager` llama a `PlantConfirm` y, sin comprobar el resultado, elimina la carta del belt, inicia cooldown y envía `PlantPlacementStatus(true)`. Si la confirmación falla (por ejemplo Imitater sin componente o contexto PvP incompleto), el invitado consume la carta sin plantar.
-2. `PlantCard` en multi-grid ignora los resultados y llama `PlantOver()` después del bucle; puede consumir la carta aunque uno o varios registros hayan fallado.
+2. `PlantCard` en multi-grid ignora los resultados. `PlantOver()` limpia los previews, pero los `newPlant` creados para grids secundarios no se guardan en `plantInGrids`; si `PlantConfirm` falla antes de registrarlos, esas instancias pueden quedar activas sin Grid/Manager. No se afirma que `PlantOver()` consuma la carta: el comportamiento correcto debe contar confirmaciones exitosas, conservar la carta si hubo cero y definir si la operación permite colocación parcial.
 3. `SeedBank.LikeColumnPlace` ignora el resultado y no destruye explícitamente `newPlant` cuando falla el guard inicial de PlantConfirm.
 4. `ChatInput` incrementa `num` antes de confirmar; el mensaje de debug puede contar una planta no creada.
 5. `PlantManager` y `Roof` no limpian la instancia si PlantConfirm devuelve false por una precondición; pueden dejar objetos sin registrar.
