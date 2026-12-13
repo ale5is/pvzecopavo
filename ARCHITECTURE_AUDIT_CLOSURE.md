@@ -677,3 +677,35 @@ Esto confirma que el evento persistente no tiene actualmente un método con ese 
 - El reemplazo debe conservar la validación de contraseña y el flujo de host; probar contraseña correcta, incorrecta, vacía y cancelación.
 
 **Estado:** evento roto confirmado; intención funcional y reemplazo exacto todavía no demostrados. No se modificó el prefab ni el script.
+
+
+## 38. Remapeo determinista preparado y contrato de los dos SwfClipAsset ausentes (13-12-2026)
+
+### 38.1 Herramienta de remapeo preparada, todavía en modo de solo lectura
+
+Se añadió `Tools/apply_unity_script_remaps.py` con el mapa versionado `Tools/debugui-script-guid-map.json`. La herramienta:
+- Por defecto ejecuta *dry-run*; solo escribe YAML al recibir `--apply`.
+- Busca exclusivamente los 17 widgets `Assets/GameObject/DebugUI*.prefab`, los dos canvas de Resources y los cinco prefabs con Light2D.
+- Para DebugUI resuelve por pareja exacta (GUID sintético, `m_Script.fileID`), nunca por GUID solo.
+- Para Light2D exige simultáneamente ruta, ancla de componente, GUID antiguo y fileID antiguo.
+- Cambia únicamente la línea `m_Script` a `fileID: 11500000` y GUID actual. Conserva ancla/fileID del componente, GameObject, campos, eventos y referencias.
+- Aborta si el número de reemplazos no coincide con 195 DebugUI + 6 Light2D, o si encuentra un componente Light2D objetivo con referencia inesperada.
+
+Se añadió `Tools/test_apply_unity_script_remaps.py` con cuatro pruebas: todas las parejas del mapa, preservación de campos/refs, coincidencia estricta de Light2D y no modificación de componentes ajenos. El workflow está actualizado para compilar el script, ejecutar las pruebas y validar el dry-run antes del escaneo general. No se habilitó `--apply` en CI y no se modificó ningún prefab.
+
+### 38.2 Dos referencias a clips FlashTools que no existen en el árbol versionado
+
+La inspección directa de los YAML actuales encontró exactamente estas referencias de `SwfClip._clip`:
+
+| Asset | Componente SwfClip | Clip GUID ausente | Secuencia / frame guardados |
+|---|---:|---|---|
+| `Assets/GameObject/Zombie_digger.prefab` | `114356319167443197` | `86d6e12196d2cea418c30c84446ebf2b` | `Default` / 12 |
+| `Assets/Scenes/level0.unity` | `5478` | `e30b2d486f58dfc4f80a90d78687a533` | `spawn` / 0 |
+
+El código fuente de FlashTools sí está presente. `SwfClipAsset` no es un clip vacío intercambiable: contiene `Sprite`, `FrameRate`, `Sequences`; cada secuencia contiene frames y cada frame conserva etiquetas, geometría de malla (submeshes, vertices, UVs, colores aditivos/multiplicativos) y materiales. El componente también guarda nombre de secuencia y frame actual. Por eso crear un ScriptableObject vacío, reasignar un clip de otro objeto o quitar `SwfClip` eliminaría comportamiento/animación y no repara el contrato.
+
+Se comparó el árbol de `repair/full-project-audit` y el árbol de la rama de auditoría: ambos contienen runtime FlashTools y shaders, pero no contienen archivos `.swf` ni assets de clip que resuelvan estos GUID. Los dos GUID tampoco aparecen como recursos versionados encontrados por la búsqueda de código. No hay datos fuente suficientes para reconstruir las mallas, secuencias y materiales exactos.
+
+**Recuperación requerida:** localizar en el proyecto original/backup los dos ScriptableObjects y sus archivos `.meta` correspondientes, o recuperar los SWF originales junto con la versión compatible del importador FlashTools y regenerar los clips. Al recuperar, verificar que los GUID enlacen exactamente y comparar sprite, frame rate, nombres/cantidad de secuencias, cantidad de frames, etiquetas, vértices/índices, UVs, colores y materiales. Después probar la animación del casco de Zombie Digger y el efecto `spawn` de `level0`.
+
+**Estado:** el remapeo de los 201 Missing Scripts está preparado con una herramienta opt-in y pruebas; sigue sin aplicarse ni validarse en Unity Editor. Los dos clips SWF permanecen bloqueantes para una migración que preserve comportamiento.
