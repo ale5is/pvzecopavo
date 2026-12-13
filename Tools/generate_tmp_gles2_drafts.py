@@ -65,7 +65,8 @@ def transform(source: str, shader_name: str) -> str:
             r"(?m)^([ \t]*)Pass[ \t]*\r?\n[ \t]*\{[ \t]*\r?\n",
             source,
         )
-        if pass_open is None or source.count("\n\t\tPass") != 1:
+        pass_count = len(re.findall(r"(?m)^[ \t]*Pass[ \t]*$", source))
+        if pass_open is None or pass_count != 1:
             raise ValueError(f"{shader_name}: expected one Pass block")
         indent = pass_open.group(1) + "\t"
         source = (
