@@ -362,3 +362,24 @@ Se amplió la trazabilidad del subsistema SWF:
 **Conclusión:** los shaders/materiales FlashTools están huérfanos en el árbol actual; no se consideran parte de la ruta GLES2 activa ni se deben migrar a ciegas. La ausencia de los dos clips sigue siendo un bloqueo de recuperación/funcionalidad SWF, no una prueba de que el subsistema esté operativo. Si se recuperan clips originales, primero habrá que recuperar sus referencias/materiales y entonces auditar `SwfSimpleGrab/SwfMaskedGrab`, sorting-layer texture y stencil antes de habilitarlo.
 
 No borrar los 134 materiales ni los shaders: pueden ser necesarios para restaurar los clips originales.
+
+
+## 4.16 Dos shaders TMP activos con HLSL Texture/SamplerState: borradores GLES2 listos
+
+La inspección de los assets y del grafo GUID distinguió dos copias activas de shaders TMP exportados (no confundirlas con los shaders oficiales de TextMeshPro):
+- `Assets/Shader/TextMeshPro_Mobile_Distance Field.shader`: usado por los materiales enlazados a `LiberationSans SDF.asset` y al font asset fallback.
+- `Assets/Shader/TextMeshPro_Sprite.shader`: usado por el material del sprite asset `EmojiOne.asset`, que está referenciado por `TMP_Settings.asset`.
+
+Ambos archivos tienen una sola pasada HLSL con `Texture2D<float4> _MainTex`, `SamplerState sampler_MainTex` y `.Sample(...)`. Se añadieron borradores en `Tools/MigrationDrafts/TMP_Mobile_DistanceField_GLES2.shader` y `TMP_Sprite_GLES2.shader` que conservan el bloque Properties y la expresión de salida, y solo:
+- sustituyen el par Texture2D/SamplerState por `sampler2D _MainTex`;
+- sustituyen `.Sample` por `tex2D`;
+- fijan `#pragma target 2.0`;
+- etiquetan la pasada como `SRPDefaultUnlit` para el Renderer2D.
+
+El generador `Tools/generate_tmp_gles2_drafts.py` exige una sola pasada, un único sample y nombres exactos; el test cubre mobile, sprite, target existente y rechazo de estructura inesperada. El workflow [49093273254](https://github.com/ale5is/pvzecopavo/actions/runs/49093273254) terminó `success`, incluyendo tests y verificación de que los dos borradores coinciden con sus fuentes.
+
+**Diferenciar variantes:**
+- `Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader` es el shader oficial TMP separado; usa CGPROGRAM, `sampler2D/tex2D`, no arrays ni GrabPass, y el target por defecto de Unity es 2.5 (compatible con GLES2). Mantiene stencil para UI; validar máscara/clip en dispositivo.
+- `Assets/Shader/TextMeshPro_Distance Field.shader` es una copia desktop con materiales huérfanos: sus materiales no tienen referencias entrantes y no se migra hasta que un font asset los vuelva a referenciar.
+
+Los dos borradores TMP permanecen fuera de `Assets`; no se reemplazaron fuentes originales ni materiales.
