@@ -1895,3 +1895,16 @@ Esto cierra una brecha de aceptación que existía: antes los 25 tests eran solo
 El workflow `pvz-project-audit.yml` se activó por el cambio de `ProjectAuditRunner.cs`. Run `49118672323` terminó correctamente en el job de comprobación, pero el job `Unity read-only asset and reference audit` quedó `skipped`: el workflow detectó que el secret `UNITY_LICENSE` no está configurado. No se inició Unity 2022.3.62f3, no se compiló el runner y no se generó un nuevo artefacto Editor.
 
 El cambio del gate incremental de DTO queda pendiente de compilación Unity real. El static Python CI no compila C# ni sustituye la ejecución del Editor. Para habilitar esa validación hay que configurar el secret de licencia Unity en el repositorio y volver a ejecutar el workflow; no se debe presentar el job de comprobación como una auditoría Unity exitosa.
+
+
+## 46. Revalidación CI tras corregir el test del draft GLES2 (13-12-2026)
+
+La ejecución estática más reciente [49118746430](https://github.com/ale5is/pvzecopavo/actions/runs/49118746430) terminó `success` en el commit `79f79d91dbb5a368a33efadcf195022322c59c6a`. Pasaron nuevamente:
+- tests Renderer2D, remapeo YAML, DTO, StatsManager y generadores de shaders;
+- el test que etiqueta `LitPlantShader2_GLES2.shader` como borrador no compilable;
+- verificaciones de que los drafts comprometidos coinciden con sus generadores;
+- escaneo estático integral y validación de los reportes.
+
+El fallo anterior `49118672312` fue un error del test: seguía buscando el marcador antiguo `GLES2 fallback:` después de cambiarlo por `EXPERIMENTAL DRAFT ONLY`. Se corrigió el delimitador del test y el run nuevo pasó. No fue un error del shader original ni se aplicó ningún draft a Assets.
+
+La auditoría Unity Editor sigue sin ejecutarse: run `49118672323` omitió el job de Unity por falta del secret `UNITY_LICENSE`.
