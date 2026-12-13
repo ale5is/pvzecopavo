@@ -76,6 +76,13 @@ def generate(source: str):
     )
     if count != 1:
         raise ValueError(f"Expected one target 3.5 pragma, found {count}")
+    target, light_mode_count = re.subn(
+        r'Tags \{ "LightMode" = "UniversalForward" \}',
+        'Tags { "LightMode" = "SRPDefaultUnlit" }',
+        target,
+    )
+    if light_mode_count != 1:
+        raise ValueError(f"Expected one original UniversalForward pass, found {light_mode_count}")
     properties_start = source.index("    Properties")
     properties_open = source.index("{", properties_start)
     properties_close = matching_brace(source, properties_open)
