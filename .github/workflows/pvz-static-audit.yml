@@ -15,6 +15,8 @@ on:
       - "Tools/prepare_frozen_evolution_spawn_fix.py"
       - "Tools/test_prepare_frozen_evolution_spawn_fix.py"
       - "Tools/test_legacy_host_password_event.py"
+      - "Tools/prepare_host_loopback_fix.py"
+      - "Tools/test_prepare_host_loopback_fix.py"
       - "Tools/generate_litplantshader2_gles2_draft.py"
       - "Tools/test_generate_litplantshader2_gles2_draft.py"
       - "Tools/MigrationDrafts/LitPlantShader2_GLES2.shader"
@@ -127,6 +129,15 @@ jobs:
 
       - name: Test legacy HostPassword UnityEvent and current multiplayer flow
         run: python -m unittest Tools/test_legacy_host_password_event.py
+
+      - name: Compile host loopback patch generator
+        run: python -m py_compile Tools/prepare_host_loopback_fix.py
+
+      - name: Test authoritative host loopback contract
+        run: python -m unittest Tools/test_prepare_host_loopback_fix.py
+
+      - name: Validate host loopback receiver/server patch
+        run: python Tools/prepare_host_loopback_fix.py
 
       - name: Verify StatsManager patch in dry-run mode
         run: python Tools/centralize_stats_recording.py
