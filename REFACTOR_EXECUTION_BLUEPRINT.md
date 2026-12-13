@@ -186,3 +186,11 @@ No alojar el único owner de estadísticas dentro de `Canvas/MoreOption/Statisti
 ### Gate de plataforma: GLES2 no está habilitado en la configuración actual
 
 `ProjectSettings.asset` conserva Android Graphics API en modo automático con IDs 21 (Vulkan) y 11 (OpenGLES3); no incluye ID 8 (OpenGLES2). El informe de shaders es una auditoría de compatibilidad futura, no evidencia de que el player actual arranque en GLES2. Si GLES2 forma parte del target, habilitarlo explícitamente tras corregir los blockers y validar en hardware GLES2 real.
+
+### Inventario exacto del catálogo LV para reemplazar reflexión
+
+Se contó directamente `LV.cs` en la rama base: **125 métodos únicos** con IDs continuos por grupo: `LV10001–LV10055` (55), `LV11001–LV11035` (35), `LV12001–LV12010` (10) y `LV20001–LV20025` (25). La suma es 125/125, sin IDs duplicados.
+
+El dispatcher actual tiene tres reglas especiales que el catálogo debe mantener: `LVId == 1` llama `LVPvP()`; `LV10001` llama `LVTest()` en debug y `LV10001()` en normal; `LV10002` llama `LVTest2()` en debug y `LV10002()` en normal. Los demás IDs buscan por reflexión `LV{ID}` con `BindingFlags.NonPublic | Instance`; si falta el método o falla `Invoke`, hace `ResetData()` y cae a `LV10001()`. El nuevo catálogo debe resolver explícitamente todos los 125 IDs y devolver error tipado para IDs desconocidos, no aceptar fallback silencioso. Los niveles custom (`CurrLvInfo`/`GetLvSave`) conservan su ruta separada.
+
+**Prueba de paridad:** ejecutar cada ID de catálogo en modo `onlyInfo=true` para comparar `LvName`, mapas, listas de zombis, `BoolTypes`, seed bank y valores de modo; después probar una muestra de cada rango en normal/debug y Android IL2CPP. Mantener el orden de configuración y `ResetData()` antes de invocar la definición.
