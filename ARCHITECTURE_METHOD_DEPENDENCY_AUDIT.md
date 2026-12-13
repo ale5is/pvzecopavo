@@ -3,7 +3,7 @@
 Fecha: 2026-12-12  
 Rama: `refactor/architecture-audit`  
 Snapshot de scripts runtime inspeccionado: `9a9f7b516df113146f6f5b21cf215d945f2e8fe2` (la rama actual llega a `66e2fc8fac0827f6c2bd670b222900ca575fa9f8`; los commits posteriores solo cambiaron auditoría/documentación/Editor runner, no scripts runtime).  
-Alcance: lectura directa ampliada de 25 componentes/sistemas runtime y contraste con los mapas estáticos 16–28. No se modificó código de gameplay.
+Alcance: lectura directa ampliada de 31 componentes/sistemas runtime y contraste con los mapas estáticos 16–28. No se modificó código de gameplay.
 
 ## 1. Criterio y límites
 
@@ -40,6 +40,12 @@ Los conteos de métodos que siguen usan el índice de declaraciones del informe 
 | LvItemManager | `Assets/Scripts/01_Gameplay/World/LvItemManager.cs` | 9.457 | 20 | Awake |
 | MultiplayerUI | `Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs` | 15.982 | 25 | Awake |
 | GameConf | `Assets/Scripts/00_Core/GameConf.cs` | 11.808 | 0 | ScriptableObject (no MonoBehaviour callbacks) |
+| AudioManager | `Assets/Scripts/00_Core/AudioManager.cs` | 21.596 | 19 | Awake |
+| SetPanel | `Assets/Scripts/05_UI/SetPanel.cs` | 25.342 | 52 | Awake, Start |
+| SeedChooser | `Assets/Scripts/05_UI/SeedChooser.cs` | 13.996 | 20 | Awake, OnEnable, OnDisable, Update |
+| AcvmentManager | `Assets/Scripts/05_UI/AcvmentManager.cs` | 13.270 | 10 | Awake |
+| StoreGoods | `Assets/Scripts/02_StartScene/StoreGoods.cs` | 11.314 | 6 | Start, OnMouseEnter, OnMouseExit, OnMouseDown |
+| Timetable | `Assets/Scripts/01_Gameplay/World/Timetable.cs` | 8.707 | 10 | Awake, Update |
 
 Los métodos y tamaños se vuelven a calcular desde el código de esta revisión; si una clase usa archivos parciales, herencia o callbacks heredados, esta tabla no los atribuye automáticamente.
 
