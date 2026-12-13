@@ -66,6 +66,22 @@ class LitPlantGLES2DraftTests(unittest.TestCase):
         self.assertIn("#pragma multi_compile USE_SHAPE_LIGHT_TYPE_0 __", fallback)
         self.assertNotIn("#pragma multi_compile _ DEBUG_DISPLAY", fallback)
 
+    def test_preserves_property_block_and_high_quality_variants(self):
+        draft = TOOL.generate(SAMPLE)
+        source_properties = SAMPLE.split("    SubShader", 1)[0]
+        draft_properties = draft.split("    SubShader", 1)[0]
+        self.assertEqual(draft_properties, source_properties)
+
+        high_quality = draft.split("GLES2 fallback:", 1)[0]
+        self.assertEqual(high_quality.count("#pragma multi_compile_instancing"), 3)
+        for style in (1, 2, 3):
+            self.assertEqual(
+                high_quality.count(f"#pragma multi_compile USE_SHAPE_LIGHT_TYPE_{style} __"),
+                1,
+            )
+        self.assertIn("#pragma exclude_renderers gles", high_quality)
+        self.assertIn("#pragma multi_compile _ DEBUG_DISPLAY", high_quality)
+
     def test_rejects_unexpected_source_structure(self):
         with self.assertRaises(ValueError):
             TOOL.generate('Shader "Bad" { SubShader { Pass {} } }')
