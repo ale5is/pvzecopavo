@@ -214,10 +214,10 @@ La auditoría de Editor ya se ejecutó correctamente usando los secretos existen
 
 ### Consecuencias para el plan
 1. Antes de refactorizar UI, aplicar en un lote aislado los 195 GUID DebugUI ya mapeados en `Tools/debugui-script-guid-map.json`, conservando todos los fileID y campos serializados; importar en Unity y probar interacción/estilos. No asumir que son prescindibles por ser widgets de depuración.
-2. Prioridad alta: restaurar el GUID de Light2D de los cinco componentes gameplay manteniendo sus fileID y valores serializados; al resolverse la clase deben volver a enlazarse `Star.light2`, `JacksonZombie.SpotLight` y `JacksonZombie.CircleLight`. Recuperar por separado el asset original de `SwfClip._clip`; no asignar un clip parecido.
-3. Reparar la estructura raíz de EFObj, Heronsbill y Zombie_digger conservando los Transform locales, orden de hijos, AnimationEvents y referencias fileID. Primero comparar YAML y consumidores; no envolver ni reparentar automáticamente.
+2. Prioridad alta: restaurar el GUID URP 14.0.12 de los seis componentes Light2D manteniendo sus fileID/valores; deben volver a enlazarse `Star.light2`, `JacksonZombie.SpotLight/CircleLight` y `DiggerZombie.HatLight`. Recuperar por separado los dos `SwfClipAsset` originales (Zombie_boss y Zombie_digger); no asignar clips ni atlas parecidos.
+3. Repetir manualmente el workflow Click Inteligente con el runner actual (gate estricto 250/250, reset de estado y upload `if: always()`). La causa de la raíz extra ya está resuelta por el guard SWF; no modificar jerarquías ni reparentar.
 4. Recuperar el comportamiento de `ConfirmPassword` desde el flujo de contraseña, historial y referencias UI antes de tocar el UnityEvent.
-5. Reejecutar el auditor y exigir cero Missing Script no clasificados, cero referencias perdidas no justificadas y apertura de los 250 prefabs antes de declarar completa la auditoría de assets.
+5. Tras restaurar assets, ejecutar Unity Editor/Play Mode para comprobar las seis luces, los dos clips SWF, los 195 componentes DebugUI, UI, AnimationEvents, guardado, red y reconexión; luego repetir el auditor y clasificar cualquier Missing Script/referencia residual.
 
 ### Estado real
 La auditoría estática y el recorrido Unity Editor 250/250 se completaron con éxito, pero el resultado **no es limpio**: 201 Missing Script, seis referencias perdidas y un UnityEvent no resuelto siguen abiertos. El auditor no ejecutó Play Mode ni pruebas funcionales de input, render, física, pooling, guardado, multijugador, reconexión o dispositivos. No se compiló un producto final de juego, no se modificó gameplay y el PR #4 sigue Draft/sin merge.
