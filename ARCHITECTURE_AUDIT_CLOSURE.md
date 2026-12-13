@@ -478,15 +478,15 @@ El cruce de todas las referencias a `StatsManager` con el estado de escena y el 
 
 Esto puede producir `NullReferenceException` si el jugador no abrió la página Statistics antes de usar la pala, colocar una nuez de primeros auxilios, cambiar al tercer mapa o absorber equipamiento con Magnet-shroom/Gold Magnet. Es un riesgo de gameplay alto; requiere Play Mode para confirmar el momento exacto, pero la condición de inicialización estática está demostrada.
 
-**Reemplazo de corto plazo preparado:** añadir en `GameManager` una única puerta de datos `TryAddStat(StatsEnum stat, int amount = 1)` que compruebe `Instance` y `Instance.StatsManager`, y sustituir esas siete llamadas por `GameManager.TryAddStat(...)` (o, mientras se migra, usar la referencia serializada `GameManager.Instance.StatsManager` con null guard). No mover el componente StatsManager junto con la página. **Destino final:** extraer `StatsService` persistente/activo (datos y mutaciones) de `StatisticsPageView` (ScrollView, filas y navegación); la vista consulta el servicio y puede permanecer inactiva.
+**Reemplazo de corto plazo preparado:** añadir en `GameManager` una única puerta de datos `TryRecordStat(StatsEnum stat, int amount = 1)` que compruebe `Instance` y `Instance.StatsManager`, y sustituir esos ocho callsites por `GameManager.TryRecordStat(...)` (o, mientras se migra, usar la referencia serializada `GameManager.Instance.StatsManager` con null guard). No mover el componente StatsManager junto con la página. **Destino final:** extraer `StatsService` persistente/activo (datos y mutaciones) de `StatisticsPageView` (ScrollView, filas y navegación); la vista consulta el servicio y puede permanecer inactiva.
 
 **Prueba de aceptación:** iniciar una partida limpia sin abrir MoreOption/Statistics y ejercitar pala, primeros auxilios de nuez, mapa 3, Magnet-shroom y Gold Magnet; no debe haber excepción y los contadores deben persistirse exactamente una vez.
 
 ### Código propuesto para el punto único de escritura de estadísticas
 
-Añadir dentro de \`GameManager\`:
+Añadir dentro de `GameManager`:
 
-\`\`\`csharp
+```csharp
 public static bool TryRecordStat(StatsEnum stat, int amount = 1)
 {
     if (Instance == null)
@@ -504,9 +504,9 @@ public static bool TryRecordStat(StatsEnum stat, int amount = 1)
     Instance.StatsManager.AddStatsNum(stat, amount);
     return true;
 }
-\`\`\`
+```
 
-Los ocho callers pasan a \`GameManager.TryRecordStat(StatsEnum.X)\`; \`GoldMagnet\` conserva \`Equips.Count\` como segundo argumento. Mantener intactos los guards de jugador local, las condiciones PvP/online y el orden de RPC. La vista Statistics conserva \`LoadStats\`, \`CloseViwer\` y renderizado; no debe ser dueña del contador ni del estado persistente. El parche no se aplicó.
+Los ocho callers pasan a `GameManager.TryRecordStat(StatsEnum.X)`; `GoldMagnet` conserva `Equips.Count` como segundo argumento. Mantener intactos los guards de jugador local, las condiciones PvP/online y el orden de RPC. La vista Statistics conserva `LoadStats`, `CloseViwer` y renderizado; no debe ser dueña del contador ni del estado persistente. El parche no se aplicó.
 
 **Precisión adicional:** el warmup no dispara solo `Awake/OnEnable`: `UIManager.InitializeBattleUIOnSceneStart()` mantiene `Canvas/Battle` activo durante dos yields, por lo que los `Start()` de sus hijos también alcanzan a ejecutarse antes de volver a desactivar la raíz. El refactor debe inventariar los efectos de `Start` de cada hijo y sustituirlos por `Initialize(context)`/`OnViewShown` con orden explícito; no llamar `Awake` manualmente ni acortar los dos frames sin pruebas.
 
@@ -676,18 +676,18 @@ Se releyó el código actual de `Assets/Editor/ProjectAuditRunner.cs` (blob `25d
 
 ## 37. UnityEvent persistente sin método receptor: ConfirmPassword (13-12-2026)
 
-Se cotejó el único UnityEvent sin método público coincidente: objeto \`Canvas/HostPassword/HostPassword/Confirm\`, destino \`UIManager.ConfirmPassword\`. El método no existe en \`UIManager.cs\`. Luego se rastreó el árbol serializado: el botón \`Confirm\` (GO fileID 191) está dentro de \`HostPassword\` GO 1430, cuyo padre GO 429 tiene \`m_IsActive: 0\`; por tanto, el panel legado completo está inactivo en la jerarquía y el botón no puede recibir input en el flujo actual.
+Se cotejó el único UnityEvent sin método público coincidente: objeto `Canvas/HostPassword/HostPassword/Confirm`, destino `UIManager.ConfirmPassword`. El método no existe en `UIManager.cs`. Luego se rastreó el árbol serializado: el botón `Confirm` (GO fileID 191) está dentro de `HostPassword` GO 1430, cuyo padre GO 429 tiene `m_IsActive: 0`; por tanto, el panel legado completo está inactivo en la jerarquía y el botón no puede recibir input en el flujo actual.
 
 Se comprobó el flujo multiplayer vigente:
-- \`MultiplayerUI.InitializeFields()\` desactiva los canvas al iniciar.
-- El objeto de escena \`HostLocButton\` (GO 594) tiene \`StartScene.HostButton\`; su \`OnMouseDown\` llama \`MultiplayerUI.Instance.OpenHostCanvas()\`.
-- El canvas \`HostGameC\` contiene el campo \`hostPasswordInput\` enlazado a \`MultiplayerUI\`.
-- El botón activo de creación tiene UnityEvent a \`MultiplayerUI.CreateGame\`; ese método lee \`hostPasswordInput.text\` y llama \`OnlineNetworkServer.StartServer(..., password)\`.
-- Join y Relay tienen sus propios métodos/canvas en \`MultiplayerUI\`.
+- `MultiplayerUI.InitializeFields()` desactiva los canvas al iniciar.
+- El objeto de escena `HostLocButton` (GO 594) tiene `StartScene.HostButton`; su `OnMouseDown` llama `MultiplayerUI.Instance.OpenHostCanvas()`.
+- El canvas `HostGameC` contiene el campo `hostPasswordInput` enlazado a `MultiplayerUI`.
+- El botón activo de creación tiene UnityEvent a `MultiplayerUI.CreateGame`; ese método lee `hostPasswordInput.text` y llama `OnlineNetworkServer.StartServer(..., password)`.
+- Join y Relay tienen sus propios métodos/canvas en `MultiplayerUI`.
 
-Por tanto, \`ConfirmPassword\` pertenece a una UI de host antigua desactivada; no es el botón del flujo multiplayer actual. No crear un método vacío ni enlazarlo a \`CreateGame\`: eso conectaría un panel legado a un flujo distinto y podría duplicar la entrada. La acción correcta para esta auditoría es conservarlo como evento roto dormido, marcar el panel para limpieza futura y eliminarlo solo después de confirmar que ningún prefab/animator lo reactiva.
+Por tanto, `ConfirmPassword` pertenece a una UI de host antigua desactivada; no es el botón del flujo multiplayer actual. No crear un método vacío ni enlazarlo a `CreateGame`: eso conectaría un panel legado a un flujo distinto y podría duplicar la entrada. La acción correcta para esta auditoría es conservarlo como evento roto dormido, marcar el panel para limpieza futura y eliminarlo solo después de confirmar que ningún prefab/animator lo reactiva.
 
-**Estado:** evento inexistente confirmado y clasificado como legacy inactivo; flujo multiplayer actual rastreado hasta \`HostButton → OpenHostCanvas → CreateGame → StartServer\`. No se modificó escena, prefab ni script.
+**Estado:** evento inexistente confirmado y clasificado como legacy inactivo; flujo multiplayer actual rastreado hasta `HostButton → OpenHostCanvas → CreateGame → StartServer`. No se modificó escena, prefab ni script.
 
 ## 38. Remapeo determinista preparado y contrato de los dos SwfClipAsset ausentes (13-12-2026)
 
@@ -1724,13 +1724,13 @@ Se releyeron los 14 callsites y el comportamiento posterior a cada llamada. Solo
 - **Ignoran:** `ChatInput`, `PlantManager`, los dos caminos multi-grid de `PlantCard`, `SeedBank.LikeColumnPlace`, `GuestPlayerManager`, `Roof`, `RottenImitater` e `Imitater`.
 
 Los riesgos concretos son:
-1. \`GuestPlayerManager.OnPlayerConfirm\` emite \`ConfirmRequested\` antes de \`PlaceGuestPlant\`. Este método sí comprueba \`CheckPlant\` y retorna sin consumir si esa validación falla; pero después ignora el bool de \`PlantConfirm\`. Si el branch \`SPcode==2\` falla porque falta el componente \`Imitater\`, \`PlantConfirm\` destruye sus objetos y devuelve false, y el invitado igualmente elimina la carta del belt, limpia la selección y llama \`RemoveDropCard\`.
-2. \`PlantCard\` multi-grid ignora los resultados. \`PlantOver()\` limpia los previews, pero los \`newPlant\` creados para grids secundarios no se guardan en \`plantInGrids\`; si \`PlantConfirm\` falla antes de registrarlos, esas instancias pueden quedar activas sin Grid/Manager. No se afirma que \`PlantOver()\` consuma la carta: el comportamiento correcto debe contar confirmaciones exitosas, conservar la carta si hubo cero y definir si la operación permite colocación parcial.
-3. \`SeedBank.LikeColumnPlace\` comprueba \`CheckPlant\`, pero ignora \`PlantConfirm\`; si el contexto cambia o el nuevo preflight rechaza, no destruye explícitamente \`newPlant\`.
-4. \`ChatInput\` incrementa \`num\` antes de confirmar; si la confirmación falla, el mensaje de debug puede contar una planta no creada.
-5. \`PlantManager\` comprueba \`CheckPlant\`, pero ignora el resultado final; \`Roof\` llama directamente a \`PlantConfirm\` sin ese validador. En ambos casos, un rechazo temprano puede dejar una instancia creada sin registrar ni limpiar.
-6. \`Imitater\` y \`RottenImitater\` matan la entidad anterior antes o independientemente de confirmar la nueva; además ejecutan Hypno/RatThis sin comprobar el resultado. Si el nuevo contexto PvP/manager falla, la transformación no es atómica.
-7. El branch \`SPcode==2\` de PlantConfirm destruye internamente \`imitater\` y \`plant\` si falta el componente \`Imitater\`, y devuelve false; los callers no tienen un contrato uniforme sobre quién es dueño de esos objetos.
+1. `GuestPlayerManager.OnPlayerConfirm` emite `ConfirmRequested` antes de `PlaceGuestPlant`. Este método sí comprueba `CheckPlant` y retorna sin consumir si esa validación falla; pero después ignora el bool de `PlantConfirm`. Si el branch `SPcode==2` falla porque falta el componente `Imitater`, `PlantConfirm` destruye sus objetos y devuelve false, y el invitado igualmente elimina la carta del belt, limpia la selección y llama `RemoveDropCard`.
+2. `PlantCard` multi-grid ignora los resultados. `PlantOver()` limpia los previews, pero los `newPlant` creados para grids secundarios no se guardan en `plantInGrids`; si `PlantConfirm` falla antes de registrarlos, esas instancias pueden quedar activas sin Grid/Manager. No se afirma que `PlantOver()` consuma la carta: el comportamiento correcto debe contar confirmaciones exitosas, conservar la carta si hubo cero y definir si la operación permite colocación parcial.
+3. `SeedBank.LikeColumnPlace` comprueba `CheckPlant`, pero ignora `PlantConfirm`; si el contexto cambia o el nuevo preflight rechaza, no destruye explícitamente `newPlant`.
+4. `ChatInput` incrementa `num` antes de confirmar; si la confirmación falla, el mensaje de debug puede contar una planta no creada.
+5. `PlantManager` comprueba `CheckPlant`, pero ignora el resultado final; `Roof` llama directamente a `PlantConfirm` sin ese validador. En ambos casos, un rechazo temprano puede dejar una instancia creada sin registrar ni limpiar.
+6. `Imitater` y `RottenImitater` matan la entidad anterior antes o independientemente de confirmar la nueva; además ejecutan Hypno/RatThis sin comprobar el resultado. Si el nuevo contexto PvP/manager falla, la transformación no es atómica.
+7. El branch `SPcode==2` de PlantConfirm destruye internamente `imitater` y `plant` si falta el componente `Imitater`, y devuelve false; los callers no tienen un contrato uniforme sobre quién es dueño de esos objetos.
 La ruta de red normal suele llamar primero a `CheckPlant`, pero eso no resuelve el contrato de retorno: PlantConfirm tiene guards propios y el branch Imitater puede fallar después de CheckPlant. La nueva guarda PvP también aumentará las rutas de false, por lo que no debe añadirse aislada dejando callers que consumen recursos.
 
 ### Contrato destino recomendado
