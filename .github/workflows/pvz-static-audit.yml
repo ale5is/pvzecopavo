@@ -12,6 +12,9 @@ on:
       - "Tools/test_add_network_dto_serializable.py"
       - "Tools/centralize_stats_recording.py"
       - "Tools/test_centralize_stats_recording.py"
+      - "Tools/generate_litplantshader2_gles2_draft.py"
+      - "Tools/test_generate_litplantshader2_gles2_draft.py"
+      - "Tools/MigrationDrafts/LitPlantShader2_GLES2.shader"
       - "Assets/**"
       - ".github/workflows/pvz-static-audit.yml"
   workflow_dispatch:
@@ -53,6 +56,15 @@ jobs:
 
       - name: Compile StatsManager migration preparation tool
         run: python -m py_compile Tools/centralize_stats_recording.py
+
+      - name: Compile LitPlantShader2 GLES2 draft generator
+        run: python -m py_compile Tools/generate_litplantshader2_gles2_draft.py
+
+      - name: Test LitPlantShader2 GLES2 draft generator
+        run: python -m unittest Tools/test_generate_litplantshader2_gles2_draft.py
+
+      - name: Verify committed LitPlantShader2 GLES2 draft
+        run: python Tools/generate_litplantshader2_gles2_draft.py
 
       - name: Test StatsManager callsite patch
         run: python -m unittest Tools/test_centralize_stats_recording.py
