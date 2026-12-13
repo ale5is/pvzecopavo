@@ -32,19 +32,19 @@ def transform(source: str, name: str) -> str:
         raise ValueError(f"{name}: expected one UniversalForward tag, found {count}")
     source = source.replace(old, new, 1)
 
-    targets = re.findall(r"(?m)^[ \\t]*#pragma target ([0-9.]+)[ \\t]*$", source)
+    targets = re.findall(r"(?m)^[ \t]*#pragma target ([0-9.]+)[ \t]*$", source)
     if len(targets) > 1:
         raise ValueError(f"{name}: expected at most one target pragma, found {len(targets)}")
     if targets:
         if targets[0] != "2.0":
             raise ValueError(f"{name}: target {targets[0]} is not GLES2-compatible target 2.0")
     else:
-        vertex = re.search(r"(?m)^([ \\t]*)#pragma vertex\\b", source)
+        vertex = re.search(r"(?m)^([ \t]*)#pragma vertex\b", source)
         if vertex is None:
             raise ValueError(f"{name}: vertex pragma not found for target insertion")
         source = (
             source[:vertex.start()] +
-            vertex.group(1) + "#pragma target 2.0\\n" +
+            vertex.group(1) + "#pragma target 2.0\n" +
             source[vertex.start():]
         )
 
