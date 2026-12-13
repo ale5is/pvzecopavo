@@ -137,14 +137,14 @@ El run [49029333543](https://github.com/ale5is/clickINTELINTE/actions/runs/49029
 | `SquarePortal.prefab` | 1 Missing Script Light2D | Mismo GUID identificado; restaurar y validar |
 | 19 prefabs DebugUI | 195 Missing Script en total | Mapa exacto 195/195 de GUID/clase en `Tools/debugui-script-guid-map.json`, validado por CI; aplicar solo `m_Script`, conservar fileID, valores, layout y eventos |
 | `level0.unity` / `New/Zombie_boss.fla._Stage_` | `FTRuntime.SwfClip._clip` perdido | Recuperar el asset original por GUID/fileID/historial; no sustituir por un clip parecido |
-| `Zombie_digger.prefab` | Light2D y referencia SWF `_clip` candidatas, aún no contadas por Unity porque el prefab no abría | Confirmar con el nuevo Editor run después del guard SWF; restaurar GUID/clip original, sin adivinar |
-| `EFObj.prefab` / `Heronsbill.prefab` | Referencias SWF nulas/campos serializados que requieren inspección tras abrir | Distinguir null intencional de pérdida; conservar los datos y callbacks |
+| `Zombie_digger.prefab` | 1 Missing Script Light2D; `DiggerZombie.HatLight` sin referencia; `Digger_rising_dirt.FTRuntime.SwfClip._clip` perdido | Confirmado por Unity al abrir el prefab: restaurar el GUID Light2D y conservar fileID; recuperar el clip SWF original por GUID/historial, sin asignar uno parecido |
+| `EFObj.prefab` / `Heronsbill.prefab` | Se abren correctamente en el recorrido 250/250; no aparecen en las seis referencias perdidas confirmadas | No crear ni reasignar referencias por conjetura; conservar sus nulls serializados hasta verificar el flujo SWF que los consume |
 
 ### Lote 0B — Prefabs que no se podían abrir
 
-Unity no pudo cargar `EFObj.prefab`, `Heronsbill.prefab` ni `Zombie_digger.prefab` con el error de dos roots. El YAML de cada uno tiene una sola raíz. La causa de código está identificada: `FTRuntime.SwfClip` y `SwfClipController` llevan `ExecuteInEditMode`; sus `OnEnable()` llaman `SwfManager.GetInstance(true)`, que crea `new GameObject("SwfManager")` si el singleton no existe. Al cargar cada prefab en una escena aislada, ese objeto se convierte en la segunda raíz.
+**Resolución confirmada:** Unity Editor run [49029333543, attempt 3](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543) terminó success y recorrió 250/250 prefabs, incluidas `EFObj`, `Heronsbill` y `Zombie_digger`. El YAML de esos tres muestra una raíz. La causa de la raíz extra estaba en `FTRuntime.SwfClip`/`SwfClipController` (`ExecuteInEditMode` → `OnEnable()` → `SwfManager.GetInstance(true)` → `new GameObject("SwfManager")` si no existe singleton).
 
-`ProjectAuditRunner` ahora instala un singleton SWF temporal, inactivo y no persistente en una escena auxiliar, lo restaura y destruye en `finally`, sin tocar runtime ni jerarquías. El run 49029333543, attempt 2, falló antes de auditar por la restricción de Unity Batch Mode sobre escena untitled/unsaved y `NewSceneMode.Additive`. El guard del runner ya se corrigió para usar `NewSceneMode.Single` en esa condición; falta ejecutar attempt 3 y comprobar 250/250.
+`ProjectAuditRunner` instala un singleton SWF temporal, inactivo y no persistente en una escena auxiliar, lo restaura y destruye en `finally`, sin modificar runtime ni jerarquías. El primer intento falló por la restricción de Batch Mode con escena untitled/unsaved y `NewSceneMode.Additive`; el guard usa `NewSceneMode.Single` para ese caso y el attempt 3 confirmó que la solución funciona. Se añadió después un gate estricto que hace fallar el job si el recorrido no es 100%; ese gate aún requiere nueva ejecución con licencia.
 
 ### Lote 0C — UnityEvent legado sin destino
 
@@ -152,9 +152,9 @@ Unity no pudo cargar `EFObj.prefab`, `Heronsbill.prefab` ni `Zombie_digger.prefa
 
 ### Gate antes de Fase 1
 
-- Aplicar los 195 GUID DebugUI y los seis Light2D de gameplay confirmados/candidatos con sus referencias conservadas; reimportar y validar en Unity.
-- Resolver las referencias SWF originales de `Zombie_boss` y `Zombie_digger`; clasificar las referencias nulas de EFObj/Heronsbill como intencionales o perdidas con evidencia.
-- Los tres prefabs deben abrir y recorrerse con el guard SWF, sin pérdida de jerarquía/fileID; exigir 250/250.
+- Aplicar los 195 GUID DebugUI y los seis Light2D de gameplay confirmados con sus referencias conservadas; reimportar y validar en Unity.
+- Resolver los dos `SwfClipAsset` originales perdidos (`Zombie_boss` y `Zombie_digger`) por GUID/historial; no sustituirlos por atlas ni clips parecidos. EFObj/Heronsbill abren sin referencias perdidas reportadas.
+- La apertura 250/250 ya está confirmada por attempt 3; repetir el recorrido con el nuevo gate estricto para asegurar que un fallo parcial produzca job failure y CSV diagnóstico.
 - Confirmar que `Canvas/HostPassword` nunca se activa en los flujos actuales antes de retirar o reparar su botón `ConfirmPassword`.
 - Ejecutar pruebas Play Mode para luces 2D, SWF, animaciones, UI, placement, red, guardado y reconexión. El éxito del auditor confirma importación/inspección, no paridad funcional.
 - No empezar extracción de GameManager/PlantManager/ZombieManager ni modificar gameplay antes de superar estos gates. No fusionar ni tocar main.
