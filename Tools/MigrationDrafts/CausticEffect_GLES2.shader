@@ -30,7 +30,7 @@ Shader "Shader Graphs/CausticEffect"
         Pass
         {
             Name "CausticEffect"
-            Tags { "LightMode" = "UniversalForward" }
+            Tags { "LightMode" = "SRPDefaultUnlit" }
 
             HLSLPROGRAM
 
@@ -143,7 +143,7 @@ Shader "Shader Graphs/CausticEffect"
         Pass
         {
             Name "CausticEffect_GLES2"
-            Tags { "LightMode" = "UniversalForward" }
+            Tags { "LightMode" = "SRPDefaultUnlit" }
 
             CGPROGRAM
             #pragma vertex VertGLES2
