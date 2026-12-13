@@ -239,3 +239,10 @@ Se verificó el shader GUID activo de TextMeshPro: TMP_SDF-Mobile (GUID fe393ace
 **Prioridad real:** los dos fallos que requieren una variante GLES2 con comportamiento preservado son CausticEffect y LitPlantShader2. Los otros siete se mantienen como candidatos de limpieza/confirmación de referencias, no como trabajo de migración activo. Antes de borrar un candidato, volver a buscar Shader.Find/Resources.Load y referencias indirectas en código o AssetBundles.
 
 Los drafts preparados están en Tools/MigrationDrafts, fuera de Assets y no se importan en Unity. Para aplicarlos, reemplazar el contenido del shader original y conservar su archivo .meta/GUID; no copiar el draft como un segundo shader con GUID nuevo sin actualizar todos los materiales.
+
+
+### 4.8 Compatibilidad del pass CausticEffect con Renderer2D y UniversalRenderer
+
+Se inspeccionó la lista de ShaderTagId de URP 14. La pasada de dibujo del Renderer2D acepta SRPDefaultUnlit y Universal2D; no acepta UniversalForward. El DrawObjectsPass del UniversalRenderer también acepta SRPDefaultUnlit junto con UniversalForward/UniversalForwardOnly. Como CausticEffect es un efecto opaco no iluminado (no usa Light2D), el draft cambia su único LightMode de UniversalForward a SRPDefaultUnlit en ambos subshaders: el original de alta calidad y el fallback GLES2. Así se puede dibujar con Renderer2D sin duplicar la lógica del fragment y se conserva compatibilidad con UniversalRenderer. El draft conserva Queue=Geometry, RenderType=Opaque, Cull Back, ZWrite On, ZTest LEqual y LOD 200.
+
+No cambiar el pass a Universal2D: eso implicaría contrato de iluminación 2D que CausticEffect no usa. No dejarlo como UniversalForward si se selecciona Renderer2D, porque el Renderer2D no lo dibujaría. La selección de Renderer2D como renderer de la cámara sigue siendo una decisión separada y debe validarse junto con los prefabs/escena; el shader draft por sí solo no cambia el pipeline asset.
