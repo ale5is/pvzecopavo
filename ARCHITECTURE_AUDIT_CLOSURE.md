@@ -128,7 +128,7 @@ El run [49035089716](https://github.com/ale5is/pvzecopavo/actions/runs/490350897
 Este hallazgo se clasifica como riesgo alto de protocolo y se debe resolver antes de factorizar o tocar DTOs.
 
 
-## 10. Corrección de estado: auditoría Unity Editor ejecutada (12-12-2026)
+## 10. Primera auditoría Unity Editor (247/250; snapshot histórico, actualizado en sección 32)
 
 Esta sección **reemplaza las frases anteriores de las secciones 6 y 7 que indicaban que Unity Editor seguía pendiente de ejecución**. El workflow manual sí se ejecutó con los secretos de licencia del repositorio `ale5is/clickINTELINTE`, sin imprimir ni copiar sus valores:
 
@@ -157,14 +157,11 @@ Esta sección **reemplaza las frases anteriores de las secciones 6 y 7 que indic
 | Missing Scripts en assets inspeccionados | 200 |
 | Referencias serializadas perdidas | 4 |
 
-Los 200 Missing Scripts se distribuyen en 23 prefabs: 195 en prefabs/recursos DebugUI y cinco en cuatro prefabs de gameplay confirmados por el Editor (`Star`: 1; `Zombie_jackson`: 2; `RhombusPortal`: 1; `SquarePortal`: 1). No se deben borrar automáticamente: los componentes DebugUI pueden pertenecer a una integración/paquete ausente y los de gameplay necesitan restaurar el GUID/clase y conservar los datos serializados.
+**Snapshot de la primera pasada 247/250 (superado por sección 32):** 200 Missing Scripts en 23 prefabs: 195 DebugUI y cinco Light2D en Star, Zombie_jackson, RhombusPortal y SquarePortal. La pasada completa posterior confirmó un sexto Light2D en Zombie_digger y el total actual es 201. No borrar automáticamente: restaurar GUID/clase y conservar datos serializados.
 
-Las cuatro referencias perdidas exactas son:
-- `Assets/GameObject/Star.prefab` → `Star.light2`.
-- `Assets/GameObject/Zombie_jackson.prefab` → `JacksonZombie.SpotLight` y `JacksonZombie.CircleLight`.
-- `Assets/Scenes/level0.unity` → `New/Zombie_boss.fla._Stage_.FTRuntime.SwfClip._clip`.
+Las cuatro referencias perdidas de esa primera pasada eran: `Star.light2`; `Zombie_jackson.SpotLight`; `Zombie_jackson.CircleLight`; y `Zombie_boss.fla._Stage_.FTRuntime.SwfClip._clip`. La pasada 250/250 de la sección 32 añadió `Zombie_digger.HatLight` y `Zombie_digger/Digger_rising_dirt.FTRuntime.SwfClip._clip`, total actual seis.
 
-Los tres prefabs que Unity no pudo abrir son `EFObj.prefab`, `Heronsbill.prefab` y `Zombie_digger.prefab`. Unity informa dos raíces en cada uno; por eso el recorrido real fue 247/250. El candidato adicional de Light2D en `Zombie_digger` no está contado como Missing Script confirmado: debe inspeccionarse en Prefab Mode una vez resuelta la estructura de raíces.
+En esa primera pasada Unity no abrió `EFObj.prefab`, `Heronsbill.prefab` ni `Zombie_digger.prefab` por la raíz extra generada por SWF Edit Mode. El guard temporal descrito en sección 32 ya permitió abrir los tres y recorrer 250/250; el Light2D de Zombie_digger está confirmado.
 
 El único UnityEvent sin método público coincidente sigue siendo `UIManager.ConfirmPassword`, en el botón `Canvas/HostPassword/HostPassword/Confirm` de `level0.unity`. No se inventó un método sustituto ni se cambió el botón. Los 427 AnimationEvents tienen al menos un candidato por nombre, pero el reporte advierte correctamente que esto no prueba receiver, sobrecarga ni ejecución.
 
@@ -176,14 +173,14 @@ El único UnityEvent sin método público coincidente sigue siendo `UIManager.Co
 
 ### Pendientes funcionales que no se deben presentar como cerrados
 
-1. Abrir y resolver de forma controlada los tres prefabs multi-root, luego volver a ejecutar el auditor hasta cubrir 250/250.
-2. Restaurar los GUID/clases Light2D faltantes conservando fileID y valores serializados; inspeccionar `Zombie_digger` antes de tocarlo.
+1. ~~Abrir los tres prefabs y lograr 250/250~~ — completado por Unity Editor attempt 3; repetir con el gate estricto del runner actual.
+2. Restaurar los seis GUID/clases Light2D faltantes conservando fileID y valores serializados, incluidos `Zombie_digger.HatLight`.
 3. Resolver el método correcto del UnityEvent `ConfirmPassword` tras determinar el comportamiento esperado de la pantalla de contraseña.
 4. Clasificar los 195 Missing Scripts DebugUI por GUID/paquete y decidir si el proyecto debe contener esa dependencia.
 5. Ejecutar pruebas EditMode/PlayMode de entrada, UI, placement, oleadas, pooling, animaciones, render, guardados, protocolo y reconexión; añadir round-trip Unity de los 25 DTO candidatos de R-16.
 6. Mantener reconciliado el inventario de 155 archivos `.mat` + 10 assets de fuente/TMP expuestos como Material por Unity; revisar los seis estados Animator vacíos con evidencia de comportamiento.
 
-**Estado resultante histórico:** auditoría estática 01–26 validada en CI y primera auditoría Unity Editor 247/250. El inventario estático actual 01–28 y el intento de cobertura 250/250 se registran en las secciones posteriores. La auditoría funcional integral todavía no está cerrada. PR #4 permanece Draft, sin merge; `main` no se modifica.
+**Estado resultante histórico:** auditoría estática 01–26 y primera auditoría Unity Editor 247/250. Los resultados actuales de estática 01–28 y Unity Editor 250/250 se registran en las secciones 30–32. La auditoría funcional integral todavía no está cerrada. PR #4 permanece Draft, sin merge; `main` no se modifica.
 
 
 ## 11. Hallazgos de remapeo de componentes y discrepancia de prefabs
@@ -205,7 +202,7 @@ En seis componentes del proyecto aparece en cambio `m_Script: {fileID: 796348501
 | `Assets/GameObject/SquarePortal.prefab` | 1 | Componente de luz del portal |
 | `Assets/GameObject/Zombie_digger.prefab` | 1 | Luz del prefab; no recorrida por Unity Editor |
 
-La cuenta es seis componentes y los seis están confirmados en YAML. Cinco coinciden con los Missing Scripts de gameplay del recorrido de Unity Editor (Star 1, Jackson 2, RhombusPortal 1, SquarePortal 1); el sexto está en Zombie_digger.prefab, que el Editor no pudo abrir por el error de raíces. Ese sexto caso debe confirmarse al resolver la carga del prefab. La corrección futura debe cambiar solo la identidad `m_Script` y preservar íntegros todos los campos serializados y fileIDs de las referencias consumidoras. No se aplicó el cambio en esta fase de auditoría.
+La cuenta es seis componentes y los seis están confirmados por Unity Editor en la pasada 250/250: Star 1, Jackson 2, RhombusPortal 1, SquarePortal 1 y Zombie_digger 1. `DiggerZombie.HatLight` apunta al componente perdido y el código lo usa sin null guard: `InitZombieHpState()` ejecuta `HatLight.enabled = true` y `SpriteChangeEvent()` puede ejecutar `HatLight.enabled = false`; si la referencia no se restaura, puede provocar `NullReferenceException` al inicializar o cambiar el sombrero. La corrección futura debe cambiar solo la identidad `m_Script` de Light2D y preservar íntegros los campos serializados y fileIDs de referencias consumidoras. No se aplicó el cambio en esta fase de auditoría.
 
 ### 11.2 Los 195 Missing Scripts DebugUI son dos GUID compartidos, no 195 clases independientes
 
@@ -216,7 +213,7 @@ El cruce del informe estático `11-unresolved-script-guid-references.csv` con lo
 
 Cada GUID se reutiliza con distintos `m_Script.fileID`; por tanto, no se puede restaurar la clase cambiando únicamente el GUID de forma global. Se compararon los 17 widgets locales y los dos Resources canvases con los prefabs oficiales de URP Core 14.0.12 y los GUIDs reales de uGUI 1.0.0. La tabla completa está en `DEBUGUI_MISSING_SCRIPT_REMAP.md` y `Tools/debugui-script-guid-map.json`; cada pareja (GUID sintético, fileID sintético) tiene clase y GUID real, con `fileID 11500000`. Los 195 componentes no se deben eliminar ni reemplazar por componentes vacíos.
 
-### 11.3 Contradicción entre el YAML y el error de LoadPrefabContents
+### 11.3 Causa resuelta del error de LoadPrefabContents
 
 Se inspeccionaron los tres archivos actuales que produjeron `prefab-load-error`:
 
@@ -230,7 +227,7 @@ En los tres archivos, las demás relaciones `m_Father` apuntan a Transform exist
 
 Por tanto, el mensaje no se debe traducir todavía a “hay que reparentar un segundo objeto”: el YAML versionado muestra una sola raíz. Antes de editar los prefabs hay que reproducir el import en Editor, registrar `GetRootGameObjects()` en una escena temporal y comparar el resultado con el YAML y los GUID/fileIDs. También hay que comprobar si `LoadPrefabContents` deja una escena temporal parcialmente abierta cuando lanza la excepción; el runner actual solo llama a `UnloadPrefabContents` si recibió un `root` no nulo. Se debe añadir una ruta de auditoría alternativa que permita contar componentes sin modificar ni guardar los prefabs.
 
-**Resultado de este tramo:** ya se conoce el remapeo exacto de los seis Light2D y de los 195 Missing Scripts DebugUI. El workflow [49038159560](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560) validó `27-debugui-script-remap.csv`: 195 filas, 195 mapeadas, 0 sin mapa y 0 discrepancias de conteo; artefacto [16644455136](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560/artifacts/16644455136). La restauración de los prefabs sigue sin aplicar; falta ejecutarla y validar importación/funcionamiento en Unity Editor, y resolver la discrepancia de `LoadPrefabContents`.
+**Resultado de este tramo:** se conoce el remapeo exacto de los seis Light2D y los 195 Missing Scripts DebugUI. El workflow [49038159560](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560) validó el mapa 195/195. Unity Editor attempt 3 confirmó 250/250 y los seis Light2D. La restauración de los componentes sigue sin aplicar; falta ejecutar el remapeo conservando fileIDs y validar visualmente/funcionalmente en Unity. La causa de `LoadPrefabContents` quedó resuelta por el guard SWF temporal, no por reparentar prefabs.
 
 
 ## 12. Efecto funcional de las referencias Light2D perdidas
