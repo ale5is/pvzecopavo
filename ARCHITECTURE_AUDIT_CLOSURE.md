@@ -2054,3 +2054,6 @@ Se conserva `ReversePvP` antes de resolver, el snapping actual a la Grid más ce
 **Límite geométrico:** `GetCurrMap` define pertenencia mediante el rectángulo `MapHalfLengthWidth`; mapas custom con geometría no rectangular requieren una comprobación adicional de ocupación si su contrato real lo exige.
 
 **Estado:** código de reemplazo y tests estáticos preparados; workflow CI actualizado. No se modificó `OnlineNetworkServer.cs` ni gameplay. La aceptación final requiere CI verde y pruebas host/cliente con mapas múltiples, bordes, posiciones fuera de mapa, mapas custom, PvP y coordenadas no finitas.
+### Preservación del comportamiento de broadcast
+
+Se verificó además que `OnNetworkSpawn` llama `InitializeHostPlayer()` después de confirmar `IsServer` y antes de iniciar las rutinas de heartbeat/check de conexión. `SendMessage` y `SendMessageExcept` excluyen explícitamente `NetworkManager.ServerClientId` de los broadcasts. El parche no cambia esas exclusiones: el host es la autoridad y ya comparte el estado del servidor; solo las respuestas unicast dirigidas explícitamente al host deben entrar por `OnlineNetworkClient.ReceiveMessage(byte,byte,string)`. El test del preparador comprueba que esas exclusiones sigan presentes.
