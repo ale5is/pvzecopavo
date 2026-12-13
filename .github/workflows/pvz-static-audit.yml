@@ -14,6 +14,7 @@ on:
       - "Tools/test_centralize_stats_recording.py"
       - "Tools/prepare_frozen_evolution_spawn_fix.py"
       - "Tools/test_prepare_frozen_evolution_spawn_fix.py"
+      - "Tools/test_legacy_host_password_event.py"
       - "Tools/generate_litplantshader2_gles2_draft.py"
       - "Tools/test_generate_litplantshader2_gles2_draft.py"
       - "Tools/MigrationDrafts/LitPlantShader2_GLES2.shader"
@@ -123,6 +124,9 @@ jobs:
 
       - name: Validate FrozenEvolution receiver-only patch
         run: python Tools/prepare_frozen_evolution_spawn_fix.py
+
+      - name: Test legacy HostPassword UnityEvent and current multiplayer flow
+        run: python -m unittest Tools/test_legacy_host_password_event.py
 
       - name: Verify StatsManager patch in dry-run mode
         run: python Tools/centralize_stats_recording.py
