@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Opt-in centralization of the eight audited StatsManager callsites.
+"""Opt-in centralization of all 22 audited StatsManager.AddStatsNum callsites.
 
-Default is dry-run. Only the helper method and exact AddStatsNum call expressions change.
+Default is dry-run. The helper resolves the serialized GameManager.StatsManager
+reference, so calls do not depend on the inactive StatisticsPage singleton.
 """
 from __future__ import annotations
 import argparse
@@ -10,17 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = {
-    "Assets/Scripts/00_Core/GameManager.cs": {
-        "helper_marker": "    private bool TryWriteSaveFile(",
-        "insert_helper": True,
-    },
-    "Assets/Scripts/05_UI/Shovel.cs": {"insert_helper": False},
-    "Assets/Scripts/05_UI/SeedBank.cs": {"insert_helper": False},
-    "Assets/Scripts/01_Gameplay/World/GoOtherMap.cs": {"insert_helper": False},
-    "Assets/Scripts/01_Gameplay/Plants/Magnetshroom.cs": {"insert_helper": False},
-    "Assets/Scripts/01_Gameplay/Plants/GoldMagnet.cs": {"insert_helper": False},
-}
+HELPER_MARKER = "    private bool TryWriteSaveFile("
 HELPER = '''    public static bool TryRecordStat(StatsEnum stat, int amount = 1)
     {
         GameManager manager = Instance;
@@ -42,6 +33,7 @@ HELPER = '''    public static bool TryRecordStat(StatsEnum stat, int amount = 1)
     }
 
 '''
+
 REPLACEMENTS = {
     "Assets/Scripts/05_UI/Shovel.cs": [
         (r"StatsManager\.Instance\.AddStatsNum\(StatsEnum\.ShovelOffNum\);",
@@ -54,6 +46,8 @@ REPLACEMENTS = {
          "GameManager.TryRecordStat(StatsEnum.NutFirstAidNum);", 3),
     ],
     "Assets/Scripts/01_Gameplay/World/GoOtherMap.cs": [
+        (r"GameManager\.Instance\.StatsManager\.AddStatsNum\(StatsEnum\.ChangeMapNum\);",
+         "GameManager.TryRecordStat(StatsEnum.ChangeMapNum);", 1),
         (r"StatsManager\.Instance\.AddStatsNum\(StatsEnum\.ChangeMapNum\);",
          "GameManager.TryRecordStat(StatsEnum.ChangeMapNum);", 1),
     ],
@@ -65,36 +59,89 @@ REPLACEMENTS = {
         (r"StatsManager\.Instance\.AddStatsNum\(StatsEnum\.AbsorbEquipNum,\s*Equips\.Count\);",
          "GameManager.TryRecordStat(StatsEnum.AbsorbEquipNum, Equips.Count);", 1),
     ],
+    "Assets/Scripts/03_Multiplayer/PlayerManager.cs": [
+        (r"(?m)^([ \t]*)if \(GameManager\.Instance != null && GameManager\.Instance\.StatsManager != null\)\n\1[ \t]+GameManager\.Instance\.StatsManager\.AddStatsNum\(\s*StatsEnum\.EarnMoney,\s*clampedValue - money\s*\);",
+         r"\1GameManager.TryRecordStat(StatsEnum.EarnMoney, clampedValue - money);", 1),
+    ],
+    "Assets/Scripts/00_Core/GameManager.cs": [
+        (r"(?m)^([ \t]*)if \(StatsManager\.Instance != null\)\n\1\{\n\1[ \t]+StatsManager\.Instance\.AddStatsNum\(\s*StatsEnum\.GameOpenNum\s*\);\n\1\}",
+         r"\1TryRecordStat(StatsEnum.GameOpenNum);", 1),
+    ],
+    "Assets/Scripts/00_Core/Sun.cs": [
+        (r"(?m)^([ \t]*)if \(StatsManager\.Instance != null\)\n\1\{\n\1[ \t]+StatsManager\.Instance\.AddStatsNum\(\s*StatsEnum\.ClickSunNum\s*\);\n\1\}",
+         r"\1GameManager.TryRecordStat(StatsEnum.ClickSunNum);", 2),
+    ],
+    "Assets/Scripts/00_Core/Allcoin.cs": [
+        (r"(?m)^([ \t]*)if \(GameManager\.Instance != null &&\n\1[ \t]+GameManager\.Instance\.StatsManager != null\)\n\1\{\n\1[ \t]+GameManager\.Instance\.StatsManager\.AddStatsNum\(StatsEnum\.ClickMoney\);\n\1\}",
+         r"\1GameManager.TryRecordStat(StatsEnum.ClickMoney);", 1),
+    ],
+    "Assets/Scripts/05_UI/AcvmentManager.cs": [
+        (r"(?m)^([ \t]*)if \(StatsManager\.Instance != null\)\n\1\{\n\1[ \t]+StatsManager\.Instance\.AddStatsNum\(\s*StatsEnum\.OverAcvNum\s*\);\n\1\}",
+         r"\1GameManager.TryRecordStat(StatsEnum.OverAcvNum);", 1),
+    ],
+    "Assets/Scripts/02_StartScene/StoreGoods.cs": [
+        (r"(?m)^([ \t]*)if \(StatsManager\.Instance != null\)\n\1[ \t]+StatsManager\.Instance\.AddStatsNum\(StatsEnum\.SpendMoney, Price\);",
+         r"\1GameManager.TryRecordStat(StatsEnum.SpendMoney, Price);", 1),
+    ],
+    "Assets/Scripts/01_Gameplay/World/LVManager.cs": [
+        (r"(?m)^([ \t]*)if \(StatsManager\.Instance != null\)\n\1\{\n\1[ \t]+StatsManager\.Instance\.AddStatsNum\(\s*StatsEnum\.ReStartNum\s*\);\n\1\}",
+         r"\1GameManager.TryRecordStat(StatsEnum.ReStartNum);", 1),
+        (r"(?m)^([ \t]*)if \(StatsManager\.Instance != null\)\n\1\{\n\1[ \t]+StatsManager\.Instance\.AddStatsNum\(\s*StatsEnum\.FailNum\s*\);\n\1\}",
+         r"\1GameManager.TryRecordStat(StatsEnum.FailNum);", 1),
+        (r"(?m)^([ \t]*)if \(StatsManager\.Instance != null\)\n\1[ \t]+StatsManager\.Instance\.AddStatsNum\(StatsEnum\.WinNum\);",
+         r"\1GameManager.TryRecordStat(StatsEnum.WinNum);", 1),
+    ],
+    "Assets/Scripts/01_Gameplay/World/Vase.cs": [
+        (r"(?m)^([ \t]*)if \(StatsManager\.Instance != null\)\n\1[ \t]+StatsManager\.Instance\.AddStatsNum\(StatsEnum\.VaseBreakNum\);",
+         r"\1GameManager.TryRecordStat(StatsEnum.VaseBreakNum);", 1),
+    ],
+    "Assets/Scripts/01_Gameplay/World/LawnMower.cs": [
+        (r"(?m)^([ \t]*)if \(StatsManager\.Instance != null\)\n\1[ \t]+StatsManager\.Instance\.AddStatsNum\(StatsEnum\.MowerStartNum\);",
+         r"\1GameManager.TryRecordStat(StatsEnum.MowerStartNum);", 1),
+    ],
+    "Assets/Scripts/01_Gameplay/World/SkyManager.cs": [
+        (r"(?m)^([ \t]*)if \(statsManager != null\)\n\1[ \t]+statsManager\.AddStatsNum\(StatsEnum\.GameTime\);",
+         r"\1GameManager.TryRecordStat(StatsEnum.GameTime);", 1),
+    ],
 }
+
+FILES = ["Assets/Scripts/00_Core/GameManager.cs", *REPLACEMENTS.keys()]
 
 
 def transform(files: dict[str, str]):
     updated = dict(files)
     errors = []
     game_manager = updated["Assets/Scripts/00_Core/GameManager.cs"]
-    marker = FILES["Assets/Scripts/00_Core/GameManager.cs"]["helper_marker"]
     if "TryRecordStat(" in game_manager:
         errors.append("GameManager already contains TryRecordStat")
-    if game_manager.count(marker) != 1:
+    if game_manager.count(HELPER_MARKER) != 1:
         errors.append("GameManager helper insertion marker must occur exactly once")
     if "public StatsManager StatsManager;" not in game_manager:
         errors.append("GameManager serialized StatsManager field not found")
     if not errors:
         updated["Assets/Scripts/00_Core/GameManager.cs"] = game_manager.replace(
-            marker, HELPER + marker, 1
+            HELPER_MARKER, HELPER + HELPER_MARKER, 1
         )
 
-    for path, operations in REPLACEMENTS.items():
-        source = updated[path]
+    total = 0
+    for relative, operations in REPLACEMENTS.items():
+        source = updated[relative]
         for pattern, replacement, expected in operations:
-            matches = list(re.finditer(pattern, source))
-            if len(matches) != expected:
+            count = len(list(re.finditer(pattern, source)))
+            if count != expected:
                 errors.append(
-                    f"{path}: expected {expected} matches for {pattern}, found {len(matches)}"
+                    f"{relative}: expected {expected} matches for pattern, found {count}"
                 )
                 continue
-            source = re.sub(pattern, replacement, source)
-        updated[path] = source
+            source, replaced = re.subn(pattern, replacement, source)
+            if replaced != expected:
+                errors.append(
+                    f"{relative}: replacement count changed during transform ({replaced}/{expected})"
+                )
+            total += replaced
+        updated[relative] = source
+    if total != 22:
+        errors.append(f"expected 22 total callsite replacements, found {total}")
     return updated, errors
 
 
@@ -114,17 +161,16 @@ def main():
         for error in errors:
             print("ERROR:", error, file=sys.stderr)
         return 2
-    for relative, content in updated.items():
-        if content != sources[relative]:
-            print(f"{relative}: prepared")
-    print("Summary: 8 AddStatsNum callsites + 1 central helper validated")
+    changed = [p for p in FILES if updated[p] != sources[p]]
+    for relative in changed:
+        print(f"{relative}: prepared")
+    print("Summary: 22 AddStatsNum callsites + 1 central helper validated")
     if not args.apply:
         print("DRY RUN: no gameplay source files written.")
         return 0
-    for relative, content in updated.items():
-        if content != sources[relative]:
-            (ROOT / relative).write_text(content, encoding="utf-8", newline="")
-    print("APPLIED: updated 6 C# files.")
+    for relative in changed:
+        (ROOT / relative).write_text(updated[relative], encoding="utf-8", newline="")
+    print(f"APPLIED: updated {len(changed)} C# files.")
     return 0
 
 
