@@ -881,7 +881,8 @@ for _path, _src in _source_by_path.items():
         _class_body = _extract_braced_body(_src, _class_body_open) if _class_body_open >= 0 else ""
         _fields = []
         for _fm in _field_re.finditer(_class_body):
-            if _fm.group("vis") != "public": continue
+            if _fm.group("vis") != "public" or "NonSerialized" in _fm.group("attrs"):
+                continue
             _fields.append("%s:%s" % (_fm.group("name"), _fm.group("type")))
         _contract_rows.append([
             _path, _class_name, "Serializable" if _serializable else "MISSING-Serializable-attribute",
