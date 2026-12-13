@@ -312,3 +312,40 @@ La implementación nueva debe centralizar `CommandPermissionPolicy` y validar ta
 `GameConf` es un `ScriptableObject` (`[CreateAssetMenu]`) sin métodos, con referencias serializadas a prefabs de mapas, plantas, zombis, efectos/ítems y UI. Es la fuente de prefab usada por `PlantManager`, `ZombieManager`, `MapManager` y otros factories.
 
 **Destino propuesto:** dividir por dominio en `MapCatalog`, `PlantCatalog`, `ZombieCatalog`, `WorldItemCatalog`, `EffectCatalog` y `UiAssetCatalog`, conservando un `GameConf` facade temporal que exponga las referencias antiguas. Mantener el GUID del asset y migrar referencias de escena/prefab con validación de null; no duplicar prefabs ni cambiar aliases de tipo. La separación debe hacer que un diseñador edite un catálogo de dominio sin recorrer un asset monolítico.
+
+
+## 3.27 AudioManager — música, clima y efectos en una sola fachada
+
+**Tamaño observado:** 19 métodos, 5 dependencias singleton. Gestiona volumen BGM/SFX, crossfade y fade coroutines, música por `BgmType`, speed de BGM, sonidos de lluvia/granizo/viento, lista de `EFAudio` activos, deduplicación por nombre y cambio/reset de mapa. Mantiene varios AudioSource serializados y coroutines por canal.
+
+**Destino propuesto:** `AudioService` (play/stop/volume), `MusicStateController` (BgmType/transiciones), `WeatherAudioController` (lluvia/viento/granizo), `AudioEffectPool` y `AudioCueCatalog`. Conservar volumen guardado y el orden de fade; evitar que cada gameplay script tenga AudioSource propio o llame directamente al mixer. Probar fade interrumpido, cambio de mapa, pausa/reanudar y dos efectos del mismo nombre.
+
+## 3.28 SetPanel — pausa, configuración, cheats y navegación de páginas
+
+**Tamaño observado:** 52 métodos, 13 dependencias singleton. Mezcla pausa/continuar, reiniciar/volver al menú/salir cliente, opciones de audio, rendimiento, resolución, frame rate, fullscreen, VSync, velocidad de juego, opciones de batalla (CD, rayos, sol, lluvia/niebla), quick chat, StatisticsPage y páginas de MoreOption. `SaveInit/VolumeChange/MoreOptionRead` conectan directamente con `SettingSave` y `GameManager`.
+
+**Destino propuesto:** `PauseMenuPresenter`, `SettingsPresenter`, `GraphicsSettingsService`, `GameplayOptionsPresenter`, `QuickChatPresenter` y `PanelNavigation`. Los botones deben emitir comandos tipados; no llamar 13 managers desde una sola vista. Mantener los valores de `SettingSave`, sus defaults y la compatibilidad de campos serializados; el control Maximum Performance debe conservar la relación con `PerformanceMode`.
+
+## 3.29 SeedChooser — selección de mazo y preparación de partida
+
+**Tamaño observado:** 20 métodos, 8 dependencias singleton y referencias serializadas a GameManager/LV/LVManager/OnlineNetworkClient/BattlePlayerList/SpectatorList/SeedBank/CameraControl. Gestiona páginas y tarjetas, navegación animada, búsqueda por PlantType/cardId, selección/deselección, prepare online, apertura para modo Create, start de nivel y cierre de selección.
+
+**Destino propuesto:** `DeckSelectionService` (reglas/max slots/duplicados), `SeedSelectionView` (páginas y animación), `DeckNetworkAdapter` (SelectCard/SelectPrepare) y `BattleReadyCoordinator`. Preservar el orden de cartas, `cardId`, `isBack/noAnim`, espectadores y estado PvP. No mover el input a `SeedBank` ni duplicar selección en el cliente y servidor.
+
+## 3.30 AcvmentManager — progreso y presentación de logros
+
+**Tamaño observado:** 10 métodos, 5 dependencias singleton. Mantiene catálogo de logros en una lista, carga/guarda `AcvSave`, desbloquea/actualiza contadores, crea objetos UI con prefab/iconos y actualiza textos/overlays; `GetAchivName/GetAchivContent` contienen presentación/localización en código.
+
+**Destino propuesto:** `AchievementCatalog` (ID, thresholds, icon, localization keys), `AchievementService` (progreso/unlock/persistencia), `AchievementPresenter` (lista/overlay) y `AchievementNetworkAdapter` (notificación host). Mantener `Acvname` IDs y reglas de unlock; evitar dependencia circular StatsManager↔AcvmentManager.
+
+## 3.31 StoreGoods — cada ítem de tienda ejecuta compra y presentación
+
+**Tamaño observado:** 6 métodos por componente. `Start` resuelve precio/renderer/sold-out; `OnMouseEnter/Exit/Down` manejan hover y compra, consultando `GameManager.LocalPlayerSave`, saldo, `StoreScence`, `StatsManager` y `AcvmentManager`.
+
+**Destino propuesto:** `StoreItemView` (hover, precio, sold-out), `StoreCatalog` (GoodsType/precio/discount/unlock) y `StorePurchaseService` (validación, débito, save y logros). La vista no debe modificar saldo directamente. Probar compra válida, saldo insuficiente, compra repetida, sold-out y carga de save anterior.
+
+## 3.32 Timetable — presenter de tiempo/clima con réplica
+
+**Tamaño observado:** 10 métodos. Mantiene referencias serializadas a SkyManager/LV/GameManager/OnlineNetworkServer/NormalSprite/CameraControl; `Update` calcula shake, `UpdateTime/UpdateWeather/UpdateWeatherReport/UpdateTempt` construyen texto/iconos y `ClientSyn(TimetableSyn)` aplica la agenda recibida.
+
+**Destino propuesto:** `WeatherScheduleService` (agenda y datos), `TimetableView` (texto/iconos/animación) y `TimetableNetworkAdapter` (DTO `TimetableSyn`). La vista no debe decidir clima ni alterar hora. Conservar los dos pares `WeatherType/WeSc` y la serialización del DTO.
