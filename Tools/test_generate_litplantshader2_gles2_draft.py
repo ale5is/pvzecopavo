@@ -82,6 +82,14 @@ class LitPlantGLES2DraftTests(unittest.TestCase):
         self.assertIn("#pragma exclude_renderers gles", high_quality)
         self.assertIn("#pragma multi_compile _ DEBUG_DISPLAY", high_quality)
 
+    def test_marks_mechanical_copy_as_not_gles2_compilable(self):
+        draft = TOOL.generate(SAMPLE)
+        self.assertIn("NOT GLES2-COMPILABLE", draft)
+        fallback = draft.split("EXPERIMENTAL DRAFT ONLY", 1)[1]
+        self.assertIn("Core.hlsl", fallback)
+        self.assertIn("CombinedShapeLightShared.hlsl", fallback)
+        self.assertIn("NormalsRenderingShared.hlsl", fallback)
+
     def test_rejects_unexpected_source_structure(self):
         with self.assertRaises(ValueError):
             TOOL.generate('Shader "Bad" { SubShader { Pass {} } }')
