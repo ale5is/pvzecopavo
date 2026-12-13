@@ -30,6 +30,7 @@ Shader "Unlit/GameUnitShader"
             Tags { "LightMode" = "SRPDefaultUnlit" }
 
             HLSLPROGRAM
+            #pragma target 2.0
             #pragma vertex vert
             #pragma fragment frag
 
