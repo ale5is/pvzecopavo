@@ -215,20 +215,11 @@ Cada GUID se reutiliza con distintos `m_Script.fileID`; por tanto, no se puede r
 
 ### 11.3 Causa resuelta del error de LoadPrefabContents
 
-Se inspeccionaron los tres archivos actuales que produjeron `prefab-load-error`:
+Los tres YAML (EFObj.prefab, Heronsbill.prefab, Zombie_digger.prefab) contienen una sola raíz y las relaciones m_Father/m_Children son consistentes. Unity inicialmente reportó dos roots porque FTRuntime.SwfClip y SwfClipController tienen ExecuteInEditMode; sus OnEnable() llaman SwfManager.GetInstance(true), que crea un nuevo GameObject raíz cuando no hay singleton durante la carga aislada de prefab.
 
-| Prefab | GameObjects YAML | Transforms YAML | Transform raíz (`m_Father: 0`) |
-|---|---:|---:|---:|
-| `EFObj.prefab` | 1 | 1 | 1 |
-| `Heronsbill.prefab` | 21 | 21 | 1 |
-| `Zombie_digger.prefab` | 33 | 33 | 1 |
+ProjectAuditRunner instala un singleton SWF temporal inactivo en una escena auxiliar, lo usa para que los callbacks registren los componentes sin crear un segundo root, y restaura/destruye el guard en finally. Unity Editor run 49029333543 attempt 3 confirmó que la solución funciona: los tres prefabs se cargaron y el recorrido alcanzó 250/250. No se reparentó ni se modificó ningún prefab. El runner actual añade además un gate que hace fallar el job si no recorre el 100% y conserva CSV diagnósticos al fallar; ese nuevo gate debe validarse en una nueva ejecución con la licencia compartida.
 
-En los tres archivos, las demás relaciones `m_Father` apuntan a Transform existentes y la jerarquía enlaza con la raíz identificada. No se encontraron bloques `PrefabInstance` en estos YAML. Esto contradice el mensaje de Unity `Prefabs should have exactly 1 root GameObject, 2 was found`.
-
-Por tanto, el mensaje no se debe traducir todavía a “hay que reparentar un segundo objeto”: el YAML versionado muestra una sola raíz. Antes de editar los prefabs hay que reproducir el import en Editor, registrar `GetRootGameObjects()` en una escena temporal y comparar el resultado con el YAML y los GUID/fileIDs. También hay que comprobar si `LoadPrefabContents` deja una escena temporal parcialmente abierta cuando lanza la excepción; el runner actual solo llama a `UnloadPrefabContents` si recibió un `root` no nulo. Se debe añadir una ruta de auditoría alternativa que permita contar componentes sin modificar ni guardar los prefabs.
-
-**Resultado de este tramo:** se conoce el remapeo exacto de los seis Light2D y los 195 Missing Scripts DebugUI. El workflow [49038159560](https://github.com/ale5is/pvzecopavo/actions/runs/49038159560) validó el mapa 195/195. Unity Editor attempt 3 confirmó 250/250 y los seis Light2D. La restauración de los componentes sigue sin aplicar; falta ejecutar el remapeo conservando fileIDs y validar visualmente/funcionalmente en Unity. La causa de `LoadPrefabContents` quedó resuelta por el guard SWF temporal, no por reparentar prefabs.
-
+**Resultado de este tramo:** se conoce el remapeo exacto de los seis Light2D y los 195 Missing Scripts DebugUI. El workflow 49038159560 validó el mapa 195/195. Unity Editor attempt 3 confirmó 250/250 y seis Light2D faltantes; la restauración de componentes sigue sin aplicar.
 
 ## 12. Efecto funcional de las referencias Light2D perdidas
 
@@ -239,9 +230,9 @@ La pérdida no es solo visual en todos los casos:
 - `Assets/Scripts/01_Gameplay/CombatEffects/Star.cs`: declara `public Light2D light2` y `Init(...)` ejecuta `light2.enabled = !isCheck` sin null-check. La referencia perdida en `Star.prefab` puede producir `NullReferenceException` al inicializar el proyectil estrella. Debe restaurarse la referencia al componente del GameObject hijo `Light 2D`, no crear otra luz arbitraria.
 - `Assets/Scripts/01_Gameplay/Zombies/JacksonZombie.cs`: declara `SpotLight` y `CircleLight`; la coroutine `StartSpotlight()` cambia sus colores por etapas. Si se dispara esa rutina con cualquiera de las referencias nulas, falla la presentación de baile/spotlight y la coroutine se interrumpe con excepción. Restaurar cada campo al Light2D correcto según el objeto/forma y conservar los colores/valores existentes.
 - `Assets/Scripts/01_Gameplay/World/Portal.cs`: no consume directamente Light2D; los dos prefabs de portal conservan una luz serializada como presentación. No debe asignarse esa luz a un campo de gameplay inventado.
-- `Zombie_digger.prefab`: el Light2D del hijo `Light 2D` tiene valores visuales serializados; se debe preservar y volver a comprobar en Editor al desbloquear el recorrido del prefab.
+- `Assets/Scripts/01_Gameplay/Zombies/DiggerZombie.cs`: declara `public Light2D HatLight`; `InitZombieHpState()` ejecuta `HatLight.enabled = true` y `SpriteChangeEvent()` puede ejecutar `HatLight.enabled = false`, sin null guard. La referencia perdida `Zombie_digger.HatLight` puede lanzar `NullReferenceException` al inicializar el zombi o cambiar su sombrero. Restaurar el campo al Light2D correcto del prefab, conservando fileID y valores.
 
-**El GUID no necesita remapeo:** `073797afb82c5a1438f328866b10b3f0` ya es el GUID real de `Light2D.cs.meta` en URP 14.0.12 y coincide con los dos prefabs funcionales. En Star y Jackson, los campos serializados siguen apuntando a los component fileIDs originales (Star `114044625135789424`; Jackson `114009931292380359` y `114799762105739359`); no están en cero. Cuando Unity resuelva el script del paquete, esas referencias deben volver a enlazarse sin reasignarlas. Por tanto, primero se debe verificar la restauración/importación de `com.unity.render-pipelines.universal@14.0.12`, el PackageCache y los errores de compilación del Editor. No cambiar el GUID ni crear un script sustituto. Si el paquete está correctamente cargado y el componente sigue Missing, investigar la versión efectiva del paquete y la importación antes de tocar YAML.
+**El GUID no necesita remapeo:** `073797afb82c5a1438f328866b10b3f0` ya es el GUID real de `Light2D.cs.meta` en URP 14.0.12 y coincide con los dos prefabs funcionales. En Star, Jackson y Digger, los campos serializados apuntan a componentes originales identificables; el informe Editor confirma que las referencias de campo están perdidas aunque los component fileIDs originales siguen en YAML. No crear luces sustitutas ni cambiar los fileIDs: restaurar `m_Script` al GUID real y comprobar que `light2`, `SpotLight`, `CircleLight` y `HatLight` vuelven a enlazarse. Por tanto, primero se debe verificar la restauración/importación de `com.unity.render-pipelines.universal@14.0.12`, el PackageCache y los errores de compilación del Editor. No cambiar el GUID ni crear un script sustituto. Si el paquete está correctamente cargado y el componente sigue Missing, investigar la versión efectiva del paquete y la importación antes de tocar YAML.
 
 Los seis componentes conservan sus propios `m_LightType`, color, intensidad, forma, vértices, cookie, sorting layers y propiedades de sombra. No copiar la configuración visual de otro prefab. Los portales y Zombie_digger también conservan componentes Light2D serializados, aunque no tienen los campos de gameplay de Star/Jackson.
 
