@@ -752,3 +752,6 @@ La escena `level0.unity` muestra que `HostPassword` (GameObject 1430) tiene `m_I
 ### R-15/R-19 — CI de contratos estáticos
 
 El run [49121097464](https://github.com/ale5is/pvzecopavo/actions/runs/49121097464) terminó `success`: pasó `test_legacy_host_password_event.py`, el test del contrato FrozenEvolution y el escaneo de 30 informes. Artefacto [16678579945](https://github.com/ale5is/pvzecopavo/actions/runs/49121097464/artifacts/16678579945), SHA-256 `f8146e119ceb7162409b7eaf5e1740577028cb31a6a712ece67df8d19a0dca2e`. La ejecución no aplicó el parche ni ejecutó Unity/Play Mode.
+### R-09 — Preparación del parche de loopback y test estático (13-12-2026)
+
+Se añadieron `Tools/prepare_host_loopback_fix.py` y `Tools/test_prepare_host_loopback_fix.py`. El preparador valida el productor `SendMsg → ReceiveClientMessage(ServerClientId)`, la inicialización de `hostPlayer`, el receptor local `ReceiveMessage(byte,byte,string)` y la ruta remota existente. Genera dos cambios en `OnlineNetworkServer.cs`: resolver el host desde `hostPlayer` sin insertarlo en `clientPlayers`, y entregar respuestas dirigidas a `ServerClientId` directamente al `OnlineNetworkClient` local antes de consultar `ConnectedClientsIds`. Rate limits y validaciones permanecen después de resolver identidad. No se aplicó runtime; CI y pruebas host/cliente siguen pendientes.
