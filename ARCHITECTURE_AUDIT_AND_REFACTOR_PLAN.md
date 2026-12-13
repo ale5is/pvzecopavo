@@ -197,7 +197,7 @@ El único UnityEvent interno que no encuentra método en su script destino es `C
 
 Se agregó `REFACTOR_EXECUTION_BLUEPRINT.md` con los reemplazos concretos por componente, las fachadas temporales para conservar APIs, el orden de integración, los contratos que no deben cambiar y los tests de aceptación por fase. La matriz de responsabilidades de scripts se puede reconstruir desde `AuditReports/01-script-index.csv` y `02-script-call-sites.csv` del artefacto del workflow; los conteos estáticos no se presentan como grafo semántico de ejecución.
 
-**Estado preciso (corregido por la ejecución posterior):** la auditoría estática de scripts/assets/referencias quedó completada para el commit cubierto por su artefacto. El run anterior `49028159822` omitió Unity Editor por falta de `UNITY_LICENSE`, pero la ejecución posterior [49029333543](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543) sí ejecutó `ProjectAuditRunner.RunBatch` con Unity 2022.3.62f3 y generó los informes estructurales. Esa ejecución cubrió 2/2 escenas y 247/250 prefabs; los tres prefabs fallidos siguen pendientes. No se ejecutaron EditMode/PlayMode, render, física, input real, save/load en runtime, pooling en ciclos reales, host/cliente, reconexión ni builds de Windows/Android. No se declara código muerto ni se integra el PR.
+**Estado preciso (corregido por la ejecución posterior):** la auditoría estática de scripts/assets/referencias quedó completada para el commit cubierto por su artefacto. El run anterior `49028159822` omitió Unity Editor por falta de `UNITY_LICENSE`, pero la ejecución posterior [49029333543](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543) sí ejecutó `ProjectAuditRunner.RunBatch` con Unity 2022.3.62f3 y generó los informes estructurales. Esa ejecución inicial cubrió 2/2 escenas y 247/250 prefabs; la pasada posterior attempt 3 cubrió 250/250 tras instalar el guard SWF temporal. No se ejecutaron EditMode/PlayMode, render, física, input real, save/load en runtime, pooling en ciclos reales, host/cliente, reconexión ni builds de Windows/Android. No se declara código muerto ni se integra el PR.
 
 
 ## Addendum: ejecución real de Unity Editor (12-12-2026)
@@ -205,10 +205,10 @@ Se agregó `REFACTOR_EXECUTION_BLUEPRINT.md` con los reemplazos concretos por co
 La auditoría de Editor ya se ejecutó correctamente usando los secretos existentes en `ale5is/clickINTELINTE`, sin copiarlos ni exponerlos. Workflow [PvZ Unity Editor Audit](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543), run **49029333543**, job completado con `success`; Unity **2022.3.62f3** ejecutó `ProjectAuditRunner.RunBatch` y subió el artefacto `pvz-unity-editor-audit` (ID **16640288412**, SHA-256 `7a09fe5b9de0926b88fe14ea3abe76eba0a806f943c58937c220175748c4b380`). Fue una auditoría de solo lectura: no modificó assets y no produjo un EXE/APK del juego.
 
 ### Resultados de Editor confirmados
-- Inventario Unity Editor: 472 MonoScripts, 416 AnimationClips, 155 AnimatorControllers, 250 prefabs, 165 objetos cargados como Material, 58 shaders y 2 escenas. El cruce exacto confirma 155 archivos `.mat` + 10 assets de fuente/TMP expuestos como Material por AssetDatabase. Se pudieron recorrer **247/250 prefabs**; tres fallaron al abrirse.
-- **200 componentes Missing Script en 23 prefabs** dentro de los 247 que Unity pudo recorrer. Los 195 DebugUI ya tienen mapeo estático exacto de GUID/clase: 195/195 `mapped`, validado por el workflow 49038159560 y el informe `27-debugui-script-remap.csv`; no se aplicó aún la reparación. Los cinco restantes corresponden a Light2D en `Star.prefab` (1), `Zombie_jackson.prefab` (2), `RhombusPortal.prefab` (1) y `SquarePortal.prefab` (1); el GUID correcto `073797afb82c5a1438f328866b10b3f0` está respaldado por el historial y prefabs de referencia. Restauración y validación Unity siguen pendientes. La ausencia de un paquete DebugUI en `Packages/manifest.json` no basta por sí sola para eliminar o reemplazar componentes.
-- Tres prefabs no pudieron recorrerse: `Assets/GameObject/EFObj.prefab`, `Assets/GameObject/Heronsbill.prefab` y `Assets/GameObject/Zombie_digger.prefab`. Unity informa que cada uno contiene dos GameObjects raíz y esperaba exactamente uno. Sus jerarquías internas quedan fuera de los 247 recorridos.
-- Cuatro referencias de objeto serializadas no resuelven: `Star.light2`; `Zombie_jackson.SpotLight`; `Zombie_jackson.CircleLight`; y `Assets/Scenes/level0.unity`, objeto `New/Zombie_boss.fla._Stage_`, componente `FTRuntime.SwfClip`, campo `_clip`.
+- Inventario Unity Editor actualizado: 472 MonoScripts, 416 AnimationClips, 155 AnimatorControllers, 250/250 prefabs, 165 objetos cargados como Material, 58 shaders y 2 escenas. El cruce confirma 155 archivos `.mat` + 10 assets de fuente/TMP expuestos como Material por AssetDatabase.
+- **201 componentes Missing Script en 24 prefabs** en la pasada 250/250: 195 DebugUI y seis Light2D (Star 1, Zombie_jackson 2, RhombusPortal 1, SquarePortal 1, Zombie_digger 1). El mapa DebugUI está validado 195/195; el GUID URP 14.0.12 para los seis Light2D está identificado. La restauración no se ha aplicado.
+- Los tres prefabs que inicialmente no se podían recorrer (`EFObj`, `Heronsbill`, `Zombie_digger`) se abrieron con el guard SWF temporal; la pasada final confirmó 250/250.
+- Seis referencias de objeto serializadas no resuelven: `Star.light2`; `Zombie_jackson.SpotLight/CircleLight`; `Zombie_digger.HatLight`; y los clips `SwfClip._clip` de `Zombie_digger/Digger_rising_dirt` y `level0/New/Zombie_boss.fla._Stage_`.
 - 170 UnityEvent persistentes fueron inspeccionados; uno no encuentra método público en el destino: `UIManager.ConfirmPassword`, botón `Confirm` en `Canvas/HostPassword/HostPassword/Confirm` de `level0.unity`. El comportamiento previsto sigue sin inferirse ni reasignarse.
 - Los 427 AnimationEvents inspeccionados tienen al menos un nombre candidato C#; esto no demuestra receiver/overload válido ni ejecución real.
 
@@ -220,13 +220,13 @@ La auditoría de Editor ya se ejecutó correctamente usando los secretos existen
 5. Reejecutar el auditor y exigir cero Missing Script no clasificados, cero referencias perdidas no justificadas y apertura de los 250 prefabs antes de declarar completa la auditoría de assets.
 
 ### Estado real
-La auditoría estática y la ejecución del auditor de Unity Editor ya se completaron con éxito, pero el resultado del Editor **no es limpio**: los problemas anteriores quedan abiertos y registrados. El auditor no ejecutó Play Mode ni pruebas funcionales de input, render, física, pooling, guardado, multijugador, reconexión o dispositivos. No se compiló un producto final de juego, no se modificó gameplay y el PR #4 sigue Draft/sin merge.
+La auditoría estática y el recorrido Unity Editor 250/250 se completaron con éxito, pero el resultado **no es limpio**: 201 Missing Script, seis referencias perdidas y un UnityEvent no resuelto siguen abiertos. El auditor no ejecutó Play Mode ni pruebas funcionales de input, render, física, pooling, guardado, multijugador, reconexión o dispositivos. No se compiló un producto final de juego, no se modificó gameplay y el PR #4 sigue Draft/sin merge.
 
 ## Addendum: trazabilidad por método, escena y prefab (12-12-2026)
 
 El auditor amplió el índice para preparar la reconstrucción de escenas:
-- 3.607 declaraciones de método aproximadas en 351 scripts: AuditReports/17-script-method-reference-map.csv.
-- 4.874 aristas heurísticas entre scripts (1.326 singleton, 177 component lookup, 176 static type call y 3.195 type reference): AuditReports/18-script-dependency-edges.csv.
+- 3.611 declaraciones de método aproximadas en 472 scripts: AuditReports/17-script-method-reference-map.csv.
+- 4.883 aristas heurísticas entre scripts (1.326 singleton, 177 component lookup, 176 static type call y 3.195 type reference): AuditReports/18-script-dependency-edges.csv.
 - 4.966 filas de objetos/componentes por escena con raíz, padre, profundidad y script: AuditReports/19-scene-object-script-map.csv.
 - 983 componentes MonoBehaviour en 226 prefabs: AuditReports/20-prefab-script-usage.csv.
 - Matriz de cruce de los 472 scripts con instancias en escenas y prefabs: AuditReports/21-script-scene-prefab-crossref.csv.
@@ -262,7 +262,7 @@ El cuarto missing-object-reference es independiente: level0.unity → New/Zombie
 
 ### Sexto componente Light2D y discrepancia de carga de prefabs
 
-El inventario YAML completo encuentra **seis** componentes con GUID c88ab... (no cinco): Star (1), Zombie_jackson (2), RhombusPortal (1), SquarePortal (1) y Zombie_digger (1). El auditor de Unity confirmó cinco Missing Script en los cuatro primeros prefabs; Zombie_digger es uno de los tres prefabs que no pudo abrir, por lo que su componente Light 2D es un candidato adicional aún no confirmado por PrefabUtility. La versión histórica de Zombie_digger también usaba el GUID válido 073797... para Light2D.
+El inventario YAML completo encuentra **seis** componentes con GUID c88ab... (no cinco): Star (1), Zombie_jackson (2), RhombusPortal (1), SquarePortal (1) y Zombie_digger (1). Unity Editor attempt 3 confirmó los seis Missing Script Light2D, incluido Zombie_digger, después de cargar los 250 prefabs. La versión histórica de Zombie_digger también usaba el GUID válido 073797... para Light2D.
 
 Unity Editor registró que EFObj, Heronsbill y Zombie_digger no se pueden cargar porque detecta dos GameObjects raíz. El índice YAML actual/histórico identifica un único Transform raíz visible en cada archivo; por tanto existe una discrepancia entre el recorrido YAML y PrefabUtility que aún no está explicada. No combinar ni reparentar objetos a ciegas: capturar la jerarquía desde Unity Prefab Mode y determinar cuál es el segundo root que Unity está contando.
 
@@ -273,9 +273,9 @@ El alcance confirmado de Missing Script en los 247 prefabs que sí abrió Unity 
 
 La correspondencia de los 195 componentes DebugUI ya está completa y validada estáticamente: 195 filas mapeadas, cero GUID sintéticos sin correspondencia y cero discrepancias de conteo (run 49038159560). El reemplazo preparado toca exclusivamente `m_Script`; se conservan fileID, GameObject, campos, layout y eventos. Falta aplicar el lote y verificar importación/funcionamiento en Unity.
 
-El GUID correcto de Light2D para los cinco componentes Missing Script de gameplay también está identificado por comparación histórica: `073797afb82c5a1438f328866b10b3f0`. El sexto componente en Zombie_digger sigue como candidato estático, porque Unity no pudo abrir ese prefab. Ningún GUID se ha cambiado en prefabs todavía.
+El GUID correcto de Light2D para los cinco componentes Missing Script de gameplay también está identificado por comparación histórica: `073797afb82c5a1438f328866b10b3f0`. El sexto componente en Zombie_digger está confirmado por Unity Editor. Ningún GUID se ha cambiado en prefabs todavía.
 
-La inspección YAML actual de EFObj, Heronsbill y Zombie_digger confirma un solo Transform con `m_Father: {fileID: 0}` por archivo, pero Unity Editor informó dos raíces al cargar cada uno. La discrepancia sigue abierta: falta reproducir el mensaje exacto desde Prefab Mode/Editor y determinar qué raíz adicional detecta Unity. No envolver ni reparentar hasta demostrar la causa.
+La inspección YAML de EFObj, Heronsbill y Zombie_digger confirma una raíz por archivo. La causa de la segunda raíz reportada por `LoadPrefabContents` quedó resuelta: los callbacks ExecuteInEditMode de SWF crean SwfManager cuando no existe singleton. El guard SWF temporal permitió 250/250 sin reparentar ni modificar assets.
 
 
 ### Catálogo unificado por script (informe 28)
