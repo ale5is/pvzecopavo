@@ -426,3 +426,11 @@ Se corrigió `Assets/Editor/GLES2ShaderBuildProbe.cs` y se ejecutó con Unity `2
 - `Tools/test_gles2_shader_build_probe.py` valida los siete shaders, las variantes TMP, la restauración de settings, el escenario sin escena guardada, el include y la limpieza.
 
 Este resultado demuestra que las variantes incluidas en la escena del probe compilan para el backend GLES2 de Unity. No demuestra compatibilidad visual en hardware real, no ejecuta Play Mode, no prueba todos los shaders/materiales del juego y no sustituye un build Android completo del proyecto. El renderer real, luces, sorting, normal maps, máscara, clipping y comportamiento de TMP deben validarse en dispositivo/emulador GLES2.
+
+## 4.19 Corrección de rutas TMP obsoletas en la validación CI (13-12-2026)
+
+Las secciones 4.16–4.17 describen una pasada anterior y quedaron obsoletas después de retirar los assets DummyShaderTextExporter ubicados en `Assets/Shader/`. Los paths `Assets/Shader/TextMeshPro_Mobile_Distance Field.shader` y `Assets/Shader/TextMeshPro_Sprite.shader` ya no son fuentes activas; por tanto, su antiguo generador de borradores no debe ejecutarse ni tratarse como gate vigente.
+
+Las fuentes TMP activas son `Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader` y `TMP_Sprite.shader`. Ambas declaran explícitamente `#pragma target 2.0` y usan muestreo `tex2D`; SDF mantiene variantes `OUTLINE_ON`, `UNDERLAY_ON`, `UNDERLAY_INNER`, `UNITY_UI_CLIP_RECT` y `UNITY_UI_ALPHACLIP`, mientras Sprite conserva clipping y alpha clip. `Tools/test_tmp_shader_material_references.py` ahora verifica esas propiedades y los GUID de los materiales consumidores.
+
+El workflow `pvz-static-audit.yml` se actualizó para ejecutar esa prueba sobre las fuentes reales y se retiró el generador/test/drafts cuyo origen ya no existe. Esto corrige una falla de CI causada por rutas obsoletas; no cambia los shaders activos ni amplía la afirmación de compatibilidad más allá de la compilación GLES2 ya documentada. La validación visual en dispositivo sigue pendiente.

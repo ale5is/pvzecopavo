@@ -36,8 +36,19 @@ class TMPShaderMaterialReferenceTests(unittest.TestCase):
     def test_mobile_sdf_and_sprite_shaders_are_explicitly_gles2_compatible(self):
         sdf = (ROOT / "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader").read_text(encoding="utf-8")
         sprite = (ROOT / "Assets/TextMesh Pro/Shaders/TMP_Sprite.shader").read_text(encoding="utf-8")
-        self.assertIn("#pragma target 2.0", sdf)
-        self.assertIn("#pragma target 2.0", sprite)
+        for shader_name, source in (("TMP SDF Mobile", sdf), ("TMP Sprite", sprite)):
+            with self.subTest(shader=shader_name):
+                self.assertIn("#pragma target 2.0", source)
+                self.assertIn("tex2D(", source)
+                self.assertNotIn("Texture2D", source)
+                self.assertNotIn("SamplerState", source)
+                self.assertNotIn(".Sample(", source)
+        self.assertIn("OUTLINE_ON", sdf)
+        self.assertIn("UNDERLAY_ON UNDERLAY_INNER", sdf)
+        self.assertIn("UNITY_UI_CLIP_RECT", sdf)
+        self.assertIn("UNITY_UI_ALPHACLIP", sdf)
+        self.assertIn("UNITY_UI_CLIP_RECT", sprite)
+        self.assertIn("UNITY_UI_ALPHACLIP", sprite)
 
     def test_orphan_smiley_font_material_no_longer_references_deleted_shader(self):
         source = (ROOT / "Assets/Font/SmileySans-Oblique SDF.asset").read_text(encoding="utf-8")

@@ -142,7 +142,7 @@ Esta sección supersede únicamente las afirmaciones históricas anteriores que 
 - Unity Editor 2022.3.62f3: 656 componentes inspeccionados en las cuatro raíces, 0 Missing Scripts; cuatro raíces presentes solo en la escena nueva; Build Settings habilitado; migración 0 fallos. `ProjectAuditRunner.RunBatch` terminó con exit code 0.
 - `FrontendCatalogSceneBootstrap` carga la escena aditivamente al cargar `level0`; `GameManager` espera a que la escena esté lista antes de cargar ajustes/perfil y bloquea el inicio si el loader informa un error.
 - `Assets/SCRIPT_MAP.csv` se regeneró desde el árbol actual: 480/480 scripts, 0 GUID `.meta` ausentes, 0 filas obsoletas y 0 scripts sin fila. La coincidencia de basename `SwampStone.cs` se conserva como dos rutas/GUID y dos tipos distintos (`SwampStone` y `StartScene.SwampStone`); no se fusiona ni se mueve por nombre.
-- Pruebas Python vigentes: 124/124 PASS, incluida `Tools/test_frontend_catalog_migration.py`. `git diff --check`: PASS; solo advertencias de conversión LF/CRLF de Git.
+- Pruebas Python vigentes: 121/121 PASS, incluida `Tools/test_frontend_catalog_migration.py` y el gate de shaders TMP activos. `git diff --check`: PASS; solo advertencias de conversión LF/CRLF de Git.
 
 ### Límites de esta primera migración
 

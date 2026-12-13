@@ -2176,7 +2176,7 @@ Esta sección actualiza el estado de las secciones 55.5 y 55.7, que describían 
 
 - `Tools/generate_script_map.py` regeneró `Assets/SCRIPT_MAP.csv` desde el árbol actual: 480/480 archivos C#, cero GUID `.meta` ausentes, cero filas obsoletas y cero scripts sin fila. Incluye los nuevos scripts Editor/runtime y los índices de ownership/dependencias disponibles.
 - La coincidencia de basename `SwampStone.cs` no representa una colisión de tipo C#: las rutas tienen GUID distintos y las clases son `SwampStone` y `StartScene.SwampStone`. El mapa conserva ambas entradas; no se fusionaron ni renombraron para forzar una coincidencia por nombre.
-- Suite Python: 124/124 PASS, incluida la prueba específica de escena. `git diff --check`: PASS; permanecen únicamente avisos informativos de conversión LF/CRLF.
+- Suite Python: 121/121 PASS, incluida la prueba específica de escena. `git diff --check`: PASS; permanecen únicamente avisos informativos de conversión LF/CRLF.
 - El inventario estático actual registra 480 scripts, 416 clips, 155 controllers, 250 prefabs, tres escenas, 155 materiales, 55 shaders, 3.371 registros de callsites, 1.633 GameObjects de escena, 17.332 referencias GUID, cero GUID duplicados, seis Animator states sin motion y 38 candidatos de coste por frame.
 
 ### 56.3 Alcance que sigue abierto
@@ -2186,3 +2186,12 @@ Esta sección actualiza el estado de las secciones 55.5 y 55.7, que describían 
 - Permanecen seis estados Animator sin motion y dos referencias SWF ausentes; no se inventaron recursos.
 - El cifrado LAN/Relay requiere handshake real, pinning/MITM y sesión Relay remota; la reconexión requiere pruebas host/cliente de replay, RNG fault, TTL, carreras y desconexión NGO. La migración Windows aún requiere Player bajo `Program Files`, ACL y procesos concurrentes reales.
 - La auditoría y esta migración se publican en la rama del PR #4. El PR permanece Draft y no se fusiona como parte de esta tarea.
+
+## 57. Corrección de gate CI TMP GLES2 obsoleto (13-12-2026)
+
+El workflow estático del commit `c3254203` falló en el paso de verificación de borradores TMP porque `Tools/generate_tmp_gles2_drafts.py` esperaba dos fuentes bajo `Assets/Shader/` que ya habían sido retiradas como DummyShaderTextExporter. El fallo no era causado por la escena nueva ni por el mapa; las pruebas unitarias del transformador pasaban, pero la verificación de sus inputs era inválida.
+
+- Se contrastaron las rutas activas y los materiales consumidores. Las fuentes vigentes son `Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader` y `TMP_Sprite.shader`; ambas ya declaran target 2.0 y usan `tex2D`.
+- El workflow dejó de invocar el generador obsoleto y ahora ejecuta `Tools/test_tmp_shader_material_references.py`, que valida target, muestreo GLES2, variantes SDF (outline/underlay), clipping/alpha clip y GUID de materiales.
+- Se retiraron los dos drafts TMP y el generador/test que dependían de fuentes inexistentes. El historial de la transformación anterior queda documentado en `GLES2_RENDERING_COMPATIBILITY_AUDIT.md`; no se modificaron los shaders activos.
+- La corrección debe considerarse validada por CI solo cuando el nuevo run de GitHub Actions termine `success`. No sustituye el probe Unity ya ejecutado ni la validación visual en dispositivo.
