@@ -183,7 +183,7 @@ Preservar temporalmente `UIManager.InitializeBattleUIOnSceneStart()` porque acti
 
 ### Gate de migración: StatsService separado de StatisticsPage
 
-No alojar el único owner de estadísticas dentro de `Canvas/MoreOption/StatisticsPage`. La vista inicia inactiva y su `Awake` es el único setter de `StatsManager.Instance`, mientras siete llamadas de gameplay en cinco scripts lo usan sin guardas. Extraer `StatsService` al bootstrap persistente, conservar los datos/orden de guardado actuales y dejar `StatisticsPageView` como consumidor visual. En el mismo lote, reemplazar las siete llamadas por `GameManager.TryAddStat`/referencia de servicio segura; no duplicar el conteo en host y cliente. Probar los cinco escenarios detallados en el informe de cierre antes de aceptar.
+No alojar el único owner de estadísticas dentro de `Canvas/MoreOption/StatisticsPage`. La vista inicia inactiva y su `Awake` es el único setter de `StatsManager.Instance`, mientras siete llamadas de gameplay en cinco scripts lo usan sin guardas y nueve rutas protegidas omiten el incremento cuando el singleton es null. Extraer `StatsService` al bootstrap persistente, conservar los datos/orden de guardado actuales y dejar `StatisticsPageView` como consumidor visual. En el mismo lote, reemplazar las siete llamadas por `GameManager.TryAddStat`/referencia de servicio segura y enrutar las nueve rutas protegidas al mismo servicio para que no pierdan datos; no duplicar el conteo en host y cliente. Probar los cinco escenarios detallados en el informe de cierre antes de aceptar.
 
 ### Gate de migración: LevelCatalog sin reflexión
 
