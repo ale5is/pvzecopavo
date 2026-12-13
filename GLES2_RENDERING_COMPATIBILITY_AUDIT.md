@@ -291,3 +291,27 @@ Se actualizó `Tools/generate_unlit_renderer2d_drafts.py`:
 - rechaza targets superiores o múltiples, y exige un único pragma vertex para insertar.
 
 El test actualizado cubre fuentes con target existente, sin target, target 3.0 y tags ausentes/duplicados. El borrador continúa fuera de `Assets`; el shader original no se modificó. **La ejecución CI posterior al cambio está pendiente**, y aun cuando pase solo valida la transformación textual; falta compilación real del shader en Unity para GLES2/GLES3/Vulkan.
+
+
+## 4.11 Instalación reproducible de Renderer2D y orden de APIs Android
+
+Se añadió el borrador no importado `Tools/MigrationDrafts/ConfigureRenderer2DAndGLES2.cs`. No toca archivos hasta que un desarrollador lo copie a `Assets/Editor` y ejecute el menú explícito. El menú de Renderer2D:
+1. exige que la escena activa sea `Assets/Scenes/level0.unity`;
+2. exige exactamente una cámara `MainCamera` y su `UniversalAdditionalCameraData`;
+3. valida que los seis URP assets tengan un `UniversalRendererData` en índice 0 y `m_DefaultRendererIndex == 0`;
+4. aborta si hay renderer personalizado inesperado en índice 1 o más de dos renderers;
+5. crea un único `Renderer2DData` compartido en `Assets/Settings/Gameplay_Renderer2DData.asset`, exige al menos el blend style 0 y lo añade como índice 1 a los seis perfiles;
+6. cambia únicamente `m_RendererIndex` de la cámara gameplay a 1; Boot, el renderer Universal por defecto y el índice 0 se conservan.
+
+El segundo menú añade `GraphicsDeviceType.OpenGLES2` al final de la lista Android existente, conservando el orden actual Vulkan→OpenGLES3; si la lista no está disponible, usa exactamente ese orden auditado como base. Desactiva Auto Graphics API para que Unity respete la lista explícita. No se cambia el orden para priorizar GLES2 en dispositivos modernos.
+
+El script realiza preflight antes de la confirmación, no sobrescribe una entrada 1 existente y no aplica cambios al cancelar. El test `Tools/test_renderer2d_migration_draft.py` valida estáticamente los seis perfiles, los índices, el asset y el orden de APIs. **No valida compilación C# de Editor ni ejecución real en Unity.** El borrador sigue fuera de `Assets`; ningún pipeline, cámara ni ProjectSettings fue modificado.
+
+**Orden de migración final propuesto:**
+1. Reemplazar shaders activos por los borradores revisados (LitPlantShader2, CausticEffect y los tres unlit) y compilar para GLES2/GLES3/Vulkan.
+2. Ejecutar el menú Renderer2D, conservar UniversalRenderer como índice 0 y asignar Renderer2D a la cámara gameplay como índice 1.
+3. Aplicar los seis remapeos Light2D solo cuando el renderer 2D exista y el importador URP haya validado los componentes.
+4. Validar iluminación blend style 0, normales, sorting layers, transparencias, UI, partículas, cámaras y escena Boot.
+5. Añadir GLES2 como último API Android y validar en dispositivo GLES2 real; repetir en GLES3 y Vulkan para asegurar que el fallback no altera los caminos modernos.
+
+No aplicar el paso 2 antes de tener los cinco shaders convertidos: el Renderer2D puede dejar de dibujar materiales que solo tengan `UniversalForward`.
