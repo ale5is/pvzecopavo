@@ -349,3 +349,16 @@ Se cotejó además el GUID de `Assets/Material/FogMaterial.mat` (`51462253da225b
 El borrador `ConfigureRenderer2DAndGLES2.cs` ahora valida `Renderer2DData.lightBlendStyles` por la propiedad pública y selecciona el renderer con `UniversalAdditionalCameraData.SetRenderer(1)`; mantiene la inspección serializada solo para verificar el índice actual y el array de renderers del pipeline. Así se evita depender del nombre interno `m_LightBlendStyles` para la comprobación del estilo.
 
 El run [49092816251](https://github.com/ale5is/pvzecopavo/actions/runs/49092816251) terminó `success`: el test del instalador, los tres generadores unlit, los dos generadores GLES2 y las 30 salidas estáticas pasaron. Artefacto [16667058613](https://github.com/ale5is/pvzecopavo/actions/runs/49092816251/artifacts/16667058613). Sigue siendo una validación estructural Python; el C# Editor debe compilarse en Unity 2022.3.62f3 antes de ejecutar el menú.
+
+
+## 4.15 FlashTools: shaders/materiales generados sin consumidor en el árbol actual
+
+Se amplió la trazabilidad del subsistema SWF:
+- `SwfClipAsset.cs.meta` tiene GUID `b81fe925196120246486013f4073d19b`; ese GUID aparece cero veces en el grafo de 17.304 referencias serializadas. No hay ningún ScriptableObject `SwfClipAsset` presente/referenciado en el proyecto actual.
+- Los GUID de los materiales de `Assets/Resources/materials/generated` no aparecen como destino de referencias de otros assets. El informe registra 134 materiales de shaders FlashTools (7 SwfSimple, 5 SwfSimpleGrab, 50 SwfMaskedGrab, 1 SwfIncrMask, 1 SwfDecrMask y 70 SwfMasked).
+- El informe 30 no encuentra `Resources.Load<Material>`, `Shader.Find`, Addressables ni AssetBundle runtime que los cargue. El inventario de llamadas `Resources.Load` solo encuentra GameConf y AudioConf.
+- Las únicas dos referencias de `SwfClip._clip` en prefab/escena siguen siendo los dos GUID ausentes documentados en la sección 38.
+
+**Conclusión:** los shaders/materiales FlashTools están huérfanos en el árbol actual; no se consideran parte de la ruta GLES2 activa ni se deben migrar a ciegas. La ausencia de los dos clips sigue siendo un bloqueo de recuperación/funcionalidad SWF, no una prueba de que el subsistema esté operativo. Si se recuperan clips originales, primero habrá que recuperar sus referencias/materiales y entonces auditar `SwfSimpleGrab/SwfMaskedGrab`, sorting-layer texture y stencil antes de habilitarlo.
+
+No borrar los 134 materiales ni los shaders: pueden ser necesarios para restaurar los clips originales.
