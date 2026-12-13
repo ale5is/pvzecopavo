@@ -1273,3 +1273,17 @@ En los nueve modelos de `Assets/Scripts/04_Save/Models`, todos aparecen con `[Se
 **Pruebas mínimas:** fixtures reales anonimizados de cada versión publicada, archivo canónico válido, backup válido, legacy válido, JSON vacío/truncado, campo ausente, lista nula, enum fuera de rango, volumen 0, cambio de perfil, interrupción entre temporal y reemplazo, y carga de mapa/nivel custom. Comparar antes/después el árbol completo de valores y volver a guardar/cargar.
 
 **Estado:** R-10 tiene reemplazo mecánico exacto listo para fase de corrección. R-11 queda como deuda de evolución del formato; no introducir SchemaVersion hasta obtener fixtures de saves históricos y fijar versión inicial de cada raíz. No se modificó código runtime ni archivos de guardado.
+
+
+## 51. R-01 entrada: fuente duplicable identificada, reproducción aún pendiente (13-12-2026)
+
+Se revisaron los dos scripts y el ajuste de PlayerSettings:
+- `ProjectSettings.asset` contiene `activeInputHandler: 2` (Both).
+- `InputCompat` lee `Mouse.current` y `Touchscreen.current` del Input System nuevo.
+- `SceneInputCompat.Update` usa esas lecturas para hacer raycast 2D/3D y enviar manualmente `OnMouseDown`, `OnMouseUp`, `OnMouseEnter`, `OnMouseExit` y `OnMouseOver` mediante `SendMessage`.
+- El shim no limita el envío manual a touch: también lo ejecuta cuando el puntero activo es mouse.
+- Con Both, la ruta legacy del motor sigue habilitada; por tanto, el mismo objeto con Collider puede recibir el callback nativo y el manual. Esto es una condición de duplicación demostrable por arquitectura, pero la cantidad/orden de callbacks depende del backend y plataforma y no se declara como bug reproducido sin Play Mode.
+
+**Candidato de corrección de menor alcance:** reservar el shim para el puntero táctil y dejar que la ruta legacy nativa procese mouse en escritorio; no desactivar Both ni quitar el shim hasta probar touch real. La condición debe distinguir un contacto activo de un `lastPointerWasTouch` retenido, y no puede cambiar la semántica de `OnMouseUp` cuando el dedo se levanta fuera del collider. Antes de aplicar, instrumentar contadores en un collider 2D y otro 3D, con UI superpuesta, y verificar exactamente un Down/Up por interacción en Windows, Android mouse y Android touch.
+
+**No aplicar un guard simple basado solo en `isTouch` sin la prueba anterior:** `InputCompat.IsTouchPointer` conserva `lastPointerWasTouch` para elegir posición, pero el shim ya limpia hover al terminar el contacto; el parche debe basarse en estado real del contacto, no solo en el último dispositivo usado. No se modificó código.
