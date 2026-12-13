@@ -13,6 +13,7 @@ SPEC.loader.exec_module(TOOL)
 def fixtures():
     return {
         "Assets/Scripts/00_Core/GameManager.cs":
+            "public StatsAndAcvSave StatsAcvSave;\n"
             "public StatsManager StatsManager;\n\n"
             "        if (StatsManager.Instance != null)\n        {\n"
             "            StatsManager.Instance.AddStatsNum(\n"
@@ -87,6 +88,8 @@ class StatsCentralizationTests(unittest.TestCase):
         updated, errors = TOOL.transform(fixtures())
         self.assertFalse(errors, errors)
         self.assertIn("public static bool TryRecordStat", updated["Assets/Scripts/00_Core/GameManager.cs"])
+        self.assertIn("if (manager.StatsAcvSave == null)", updated["Assets/Scripts/00_Core/GameManager.cs"])
+        self.assertIn("Stats save is not initialized", updated["Assets/Scripts/00_Core/GameManager.cs"])
         all_changed = "\n".join(updated.values())
         self.assertEqual(all_changed.count("GameManager.TryRecordStat("), 21)
         self.assertIn(
