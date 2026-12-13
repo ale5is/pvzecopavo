@@ -518,3 +518,14 @@ Los callers gameplay pasan a `GameManager.Instance?.TryAddStat(StatsEnum.X)` y l
 La modificación del runner pasó el workflow estático del repositorio en [run 49040278078](https://github.com/ale5is/pvzecopavo/actions/runs/49040278078), conclusión `success`. Ese gate valida los informes y el generador; la compilación/ejecución real del C# del Editor se valida por separado en el run Click Inteligente indicado arriba.
 
 **Estado de validación tras la corrección Batch Mode:** el análisis estático posterior al cambio pasó en [run 49042285442](https://github.com/ale5is/pvzecopavo/actions/runs/49042285442), conclusión `success`. El workflow Unity Editor automático del repo PvZ [run 49042285246](https://github.com/ale5is/pvzecopavo/actions/runs/49042285246) solo comprobó el secreto y omitió el job de Editor por no tener credencial en ese repo; no cuenta como validación Unity. La ejecución válida con la licencia de Click Inteligente está en [run 49029333543, attempt 3](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543), ya iniciada.
+
+## 30. Cierre de inventario de DTO de red (25 tipos y 48 archivos)
+
+Se revisaron directamente los 48 archivos de Assets/Scripts/03_Multiplayer/Messages/ en la rama de código base. Resultado: 25 clases sin [Serializable] y 23 clases con el atributo como controles positivos. NETWORK_DTO_SERIALIZATION_FINDING.md ahora contiene los campos públicos exactos de cada una de las 25 clases y la matriz de consumo por router.
+
+- 23 tipos se consumen mediante JsonUtility.FromJson<T> en OnlineNetworkClient o OnlineNetworkServer.
+- SlotMchBag se serializa en el cliente (SendSlotMBag, type1/type2 (1,14)), pero el servidor rechaza deliberadamente ese mensaje antes de deserializarlo por falta de una transacción autoritativa por jugador.
+- WaitReconnectBag no aparece en los routers actuales ni tiene un consumidor localizado; conservar como legacy hasta completar el rastreo dinámico.
+- Se mapearon emisores server→client para AddCardBag, PvPTeamList, PvPModeSyn, SpectList, FlagMeterSyn, TimetableSyn, PortalSpawn, SynGrid, SynBooty, VaseSpawn, CardSpawn, MeltSpawn, FallHailSpawn, GetAcvment, además de ConnectInfo, ReConnectInfo y PrivateChatMsg. Se conservaron los pares type1/type2 existentes.
+
+**Parche mínimo listo para la migración:** añadir [System.Serializable] inmediatamente antes de la declaración de cada una de las 25 clases, sin cambiar campos, inicializadores, enums, direcciones ni códigos. No se aplicó en este PR. La aceptación exige round-trip por tipo, payload legacy con campos ausentes y pruebas host/cliente en Unity 2022.3.62f3.
