@@ -32,7 +32,10 @@ class ServerPlacementGridFixTests(unittest.TestCase):
 
     def test_rejects_changed_or_ambiguous_placement_source(self):
         with self.assertRaises(ValueError):
-            TOOL.transform(self.server.replace("spawn.GridPos", "spawn.OtherPos", 1))
+            start, end = TOOL.method_span(self.server, "private void PlacePlant(")
+            place_plant = self.server[start:end].replace("spawn.GridPos", "spawn.OtherPos")
+            altered = self.server[:start] + place_plant + self.server[end:]
+            TOOL.transform(altered)
         with self.assertRaises(ValueError):
             TOOL.transform(self.server + self.server)
 
