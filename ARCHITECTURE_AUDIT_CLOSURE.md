@@ -910,3 +910,10 @@ La implementación actual centraliza y ordena:
 - Verificar red: host valida card/propietario/posición; cliente solo aplica `PlantSpawn` recibido; cliente no vuelve a emitir spawn.
 
 **Estado:** caller map y contrato de colocación rastreados con precisión; no se movió `PlantConfirm`, `SetGridInfo`, `PlantBase.MoveToGrid` ni ningún caller. Esta extracción requiere caracterización y pruebas de red antes de refactorizar.
+
+
+### Dependencias de escena implícitas en el branch PvP
+
+En la ruta de envío del host, si `LV.CurrLVType == PvP`, `PlantConfirm` llama `PvPSelector.Instance.IsSameTeam(PlacePlayer)` sin null-check. `IsSameTeam` a su vez usa `GameManager.Instance` y `SpectatorList.Instance`. Se verificó que `level0.unity` contiene los componentes activos `PvPSelector` (component fileID `6292`, GameObject `1466`) y `SpectatorList` (component fileID `5671`, GameObject `819`); ambos establecen sus singletons en `Awake`.
+
+Esto es una precondición de composición real, no una dependencia opcional. El futuro servicio debe recibir una política/adapter PvP o validar explícitamente esa composición antes de emitir el spawn. No sustituir el null-check por un fallback que coloque plantas en coordenadas no reflejadas: la inversión horizontal de la posición en equipos opuestos forma parte del protocolo PvP.
