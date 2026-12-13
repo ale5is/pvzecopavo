@@ -112,6 +112,7 @@ Los puntos 2 y 5 anteriores quedan actualizados por esta sección; el resto de p
 - Resultado: 476/476 scripts, 0 `.meta`/GUID ausentes, 0 filas obsoletas del catálogo y 0 scripts actuales sin fila. La colisión de basename `SwampStone.cs` queda preservada como dos rutas y GUIDs distintos; no se fusionan ni se elige un destino por nombre.
 - Cada fila incluye ruta, GUID, namespace, declaraciones/herencia, área y destino candidato, riesgo, adjuntos de escena/prefab, IDs de GameObject/componente, campos serializados candidatos, firmas/métodos, callers textuales candidatos y aristas de dependencias entrantes/salientes. Las referencias serializadas asociadas solo a ruta de GameObject se marcan explícitamente como candidatas ambiguas, no como binding exacto a un componente.
 - La asignación semántica final de ownership de los 21 pares entre raíces y 12 cruces Canvas sigue abierta; el mapa evita perder información, pero no autoriza movimientos automáticos. Los 19 basenames no representados por el CSV antiguo quedan cubiertos por el mapa del árbol actual.
+- `SCENE_REBUILD_DEPENDENCY_MATRIX.md` detalla los 21 pares de raíces (75 aristas) y el recálculo por propiedades de 17 pares Canvas (48 aristas, incluyendo `<CanvasRoot>` como owner); resuelve la discrepancia con el recuento previo de 12. Incluye las ambigüedades de TMP/input/player labels y contratos de extracción por dominio.
 - Suite Python completa tras estos cambios: 109/109 PASS.
 
 ### Seguridad de transporte: decisión técnica respaldada por UTP instalado

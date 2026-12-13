@@ -332,3 +332,7 @@ El CSV es un índice de navegación, no una orden de movimiento. Antes de trasla
 7. `CustomContent` y `EditorOnly`: repositorios/editores de niveles separados del mundo activo.
 
 Los 21 cruces entre raíces y 12 cruces Canvas siguen siendo puertas de revisión obligatorias; no se han declarado cerrados por tener un mapa. Tampoco se ha trasladado aún ninguna escena/prefab/script: faltan decisiones de ownership por instancia, contratos de extracción y pruebas de regresión de todos los modos. Los seis Animator `New State` sin motion y los dos clips SWF ausentes se preservan sin inventar animaciones/recursos.
+
+### Matriz exacta de dependencias para reconstrucción
+
+`SCENE_REBUILD_DEPENDENCY_MATRIX.md` desarrolla los 21 pares de raíz con 75 aristas y las referencias por subárbol Canvas. El recálculo por `40-canvas-script-field-dependency-audit.csv` da 17 pares dirigidos/48 aristas al contar `<CanvasRoot>` como owner, no 12; la matriz registra la diferencia y las ambigüedades de bindings por nombre que impiden mover grupos con seguridad.
