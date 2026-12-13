@@ -59,15 +59,31 @@ def matching_brace(source: str, opening: int) -> int:
     raise ValueError("Unbalanced C# braces")
 
 
-def method_body(source: str, signature: str) -> str:
+def method_span(source: str, signature: str) -> tuple[int, int]:
     if source.count(signature) != 1:
         raise ValueError(f"Expected exactly one method signature {signature!r}")
     start = source.index(signature)
     opening = source.find("{", start)
     if opening < 0:
         raise ValueError(f"Method {signature!r} has no body")
-    closing = matching_brace(source, opening)
-    return source[start:closing + 1]
+    return start, matching_brace(source, opening) + 1
+
+
+def method_body(source: str, signature: str) -> str:
+    start, end = method_span(source, signature)
+    return source[start:end]
+
+
+def replace_in_method(
+    source: str,
+    signature: str,
+    pattern: re.Pattern[str],
+    replacement,
+) -> tuple[str, int]:
+    start, end = method_span(source, signature)
+    body = source[start:end]
+    updated, count = pattern.subn(replacement, body)
+    return source[:start] + updated + source[end:]
 
 
 def validate_contract(server_source: str, client_source: str) -> None:
@@ -128,10 +144,15 @@ def transform(server_source: str) -> str:
             f"{indent}}}"
         )
 
-    result, identity_count = identity_pattern.subn(replace_identity, server_source)
+    result, identity_count = replace_in_method(
+        server_source,
+        "private void HandleClientMessage(",
+        identity_pattern,
+        replace_identity,
+    )
     if identity_count != 1:
         raise ValueError(
-            f"Expected exactly one remote-only player lookup in HandleClientMessage, found {identity_count}"
+            f"Expected one remote-only player lookup in HandleClientMessage, found {identity_count}"
         )
 
     send_pattern = re.compile(
@@ -160,10 +181,15 @@ def transform(server_source: str) -> str:
             f"{inner}NetworkManager.Singleton;"
         )
 
-    result, send_count = send_pattern.subn(replace_send, result)
+    result, send_count = replace_in_method(
+        result,
+        "private void SendMessageToClient(",
+        send_pattern,
+        replace_send,
+    )
     if send_count != 1:
         raise ValueError(
-            f"Expected exactly one SendMessageToClient server guard, found {send_count}"
+            f"Expected one SendMessageToClient server guard, found {send_count}"
         )
     return result
 
