@@ -888,7 +888,7 @@ for _path, _src in _source_by_path.items():
                 continue
             break
         _serializable = any(
-            re.search(r"(?<![\\w.])(?:global::)?(?:System\\.)?Serializable(?:Attribute)?(?!\\w)", _line)
+            re.search(r"(?<![\w.])(?:global::)?(?:System\.)?Serializable(?:Attribute)?(?!\w)", _line)
             for _line in _attribute_lines
         )
         _class_name = _cm.group(1)
