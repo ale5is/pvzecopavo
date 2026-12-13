@@ -1006,3 +1006,18 @@ La herramienta ahora aborta si falta cualquiera de las 22 coincidencias; conserv
 El workflow [49049667926](https://github.com/ale5is/pvzecopavo/actions/runs/49049667926) terminó `success`. En logs se verificó explícitamente: `Summary: 22 AddStatsNum callsites + 1 central helper validated` y `DRY RUN: no gameplay source files written.` También pasaron las pruebas unitarias, el dry-run DTO, el dry-run 195+6 remaps, el escaneo y los 29 reportes.
 
 **Corrección de estado:** la sección 49 describe la primera versión limitada a ocho callsites y queda supersedida por esta ampliación. El parche completo sigue sin aplicarse a los scripts runtime; solo está validado como transformación textual.
+
+
+## 42. UnityEvent Confirm: jerarquía y flujo de contraseña rastreados (13-12-2026)
+
+Se siguió el destino exacto en `Assets/Scenes/level0.unity`:
+- El botón `Confirm` es GameObject `191`, dentro del `RectTransform 4802`.
+- `4802` es hijo de `4126`, que pertenece al GameObject `429` llamado `HostPassword`; ese padre está serializado con `m_IsActive: 0`.
+- El GameObject `1430`, también llamado `HostPassword`, contiene los controles internos y es hijo del panel inactivo.
+- El botón tiene un único listener persistente: destino `UIManager` del Canvas (`fileID 5764`), método `ConfirmPassword`, modo `Void`.
+- El componente destino es el `UIManager` real (GUID `8fee9c72e836bc0b2aee6c80f9b602fb`). Su clase y su historial disponible no contienen `ConfirmPassword`, ni campos de contraseña. El método tampoco aparece en la búsqueda del repositorio.
+- La UI de red actual está separada en `MultiplayerUI`: sus cuatro inputs host/join local/relay se leen directamente en `HostGame`, `JoinGame`, `HostRelay` y `JoinRelay`. `HostGame` pasa la contraseña a `OnlineNetworkServer.StartServer`; Relay usa `StartRelayServer`. Ninguno de esos métodos depende de `HostPassword` ni de `UIManager.ConfirmPassword`.
+
+Esto confirma que el listener es huérfano y que no se debe redirigir automáticamente a `MultiplayerUI.HostGame`: hacerlo iniciaría un servidor con un flujo de UI diferente y podría saltarse campos/validaciones. También se buscó el nombre `HostPassword` en el repositorio sin hallar código que active ese panel. El panel está inactivo en el YAML actual.
+
+**Decisión de auditoría:** clasificar el panel `HostPassword` como UI heredada sin consumidor de código encontrado y el listener `ConfirmPassword` como referencia obsoleta. La reparación segura probable es quitar solo el listener persistente del botón (dejar el panel/objetos intactos hasta confirmar que el panel ya no se usa), pero no se aplica todavía porque la validación final de Unity debe confirmar que ningún prefab/escena externa o carga dinámica activa el panel. Si Unity confirma que es inalcanzable, eliminar el listener es preferible a inventar un método vacío o reintroducir un flujo de contraseña paralelo.
