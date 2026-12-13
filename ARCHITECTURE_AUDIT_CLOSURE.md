@@ -1235,3 +1235,41 @@ La respuesta local se procesa por la misma lógica de cliente que una respuesta 
 **Pruebas obligatorias:** host LAN, host Relay, cliente remoto LAN/Relay, chat público/privado, pala/guante, acciones de gameplay, respuestas de rechazo y cooldown, rate limit independiente host/cliente, host que inicia la partida y host tras reinicio de sesión. Verificar que el host no se registra como jugador remoto ni aparece duplicado en listas, y que un mensaje remoto nunca puede suplantar `hostPlayer`.
 
 **Estado:** defecto de loopback confirmado por control de flujo y jerarquía de escena; código de reemplazo listo para aplicar en fase de corrección. No se modificó runtime ni protocolo.
+
+
+## 50. R-10/R-11: firma de carga y semántica real de VersionCode (13-12-2026)
+
+### R-10 — parámetro `file` no usado
+
+Se confirmó que `TryLoadSaveFile(string file, string directory)` nunca lee `file`; llama a `TryReadUserProfile(directory, out save)`. Este último construye por sí mismo la lista canónica `Player.config`, `Player.config.bak`, archivo legacy y backup legacy. Por lo tanto, el parámetro no selecciona el archivo real y las rutas que construyen `TryLoadLastSave` y `TryLoadFirstAvailableSave` son código redundante.
+
+Reemplazo exacto propuesto:
+
+```csharp
+private bool TryLoadSaveFile(string directory)
+{
+    if (!TryReadUserProfile(directory, out var save))
+        return false;
+
+    LoadSaveInternal(save, directory, true);
+    return LocalPlayerSave != null;
+}
+```
+
+En `TryLoadLastSave`, eliminar la variable local `file` y devolver `TryLoadSaveFile(lastSavePath)`. En `TryLoadFirstAvailableSave`, eliminar la variable local `file` y llamar `TryLoadSaveFile(directory.FullName)`. La selección de backups/legacy queda exclusivamente en `TryReadUserProfile`; no se cambia el orden de candidatos ni el fallback.
+
+### R-11 — VersionCode no es versión de esquema
+
+En los nueve modelos de `Assets/Scripts/04_Save/Models`, todos aparecen con `[Serializable]`. `UserSave.VersionCode` se escribe desde `GameManager.VersionCode` en `SaveUserInfo`, pero la lectura del código no lo consulta para migrar campos o formatos. La cadena es versión de juego/cliente, no un migrador de esquema. `SettingSave`, `LvSeries`, `StatsAndAcvSave`, `CustomMapSave` y `CustomLevelSave` se serializan en archivos separados; no hay un único pipeline versionado para esos contratos.
+
+**Arquitectura de migración propuesta:**
+- Añadir `SchemaVersion` numérico solo a cada raíz JSON persistida (UserSave, SettingSave, LvSeries, StatsAndAcvSave, CustomMapSave y CustomLevelSave); no a cada submodelo/lista. El valor ausente de saves antiguos se interpreta como versión 0.
+- Crear migradores explícitos `MigrateUserSave`, `MigrateSettingSave`, `MigrateLvSeries`, `MigrateStatsAndAcvSave`, `MigrateCustomMapSave` y `MigrateCustomLevelSave`, cada uno con pasos deterministas `vN -> vN+1`. No usar `VersionCode` para decidir el esquema.
+- Leer primero a un objeto temporal, migrar y validar invariantes; escribir el archivo canónico con la estrategia temp/backup existente solo después de una migración válida. Conservar el original/backup si falla.
+- Mantener exactamente nombres, tipos y valores actuales de todos los campos públicos. No renombrar `playerName`, `MoneyNum`, `MoreOptions`, `LvSaves`, etc. durante la extracción.
+- Las listas nulas/campos ausentes se normalizan en migradores con defaults documentados; no sobrescribir valores válidos como volumen 0 ni opciones false.
+- `SpItem`, `LvSave`, `PlantStats`, `ZombieStats`, `MapSeries` y colecciones anidadas se mantienen serializables y sin cambios de identidad hasta que se compruebe cada JSON histórico.
+
+**Pruebas mínimas:** fixtures reales anonimizados de cada versión publicada, archivo canónico válido, backup válido, legacy válido, JSON vacío/truncado, campo ausente, lista nula, enum fuera de rango, volumen 0, cambio de perfil, interrupción entre temporal y reemplazo, y carga de mapa/nivel custom. Comparar antes/después el árbol completo de valores y volver a guardar/cargar.
+
+**Estado:** R-10 tiene reemplazo mecánico exacto listo para fase de corrección. R-11 queda como deuda de evolución del formato; no introducir SchemaVersion hasta obtener fixtures de saves históricos y fijar versión inicial de cada raíz. No se modificó código runtime ni archivos de guardado.
