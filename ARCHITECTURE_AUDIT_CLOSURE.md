@@ -1535,3 +1535,10 @@ Se amplió `Tools/audit_static.py` con el informe `30-shader-material-lookup-cal
 Se verificó el GUID de `FogMaterial.mat` contra el índice completo de referencias: no existe ningún asset que lo referencie. Esto refuerza la clasificación de `RollingFog` como material huérfano; `LitPlantShader` y cinco variantes TMP marcadas BLOCKER tampoco tienen materiales ni cargas runtime conocidas. Los dos shaders con migración GLES2 activa demostrada siguen siendo CausticEffect y LitPlantShader2.
 
 **Cobertura actual del informe:** 30 reportes, con validación CI de la lista completa. El escáner sigue siendo estático: no excluye reflexión, código nativo ni AssetBundles externos.
+
+
+## 59. Instalador Renderer2D endurecido y workflow completo en verde (13-12-2026)
+
+Se cambió el borrador de configuración para usar las APIs públicas `Renderer2DData.lightBlendStyles` y `UniversalAdditionalCameraData.SetRenderer(1)`, manteniendo preflight del índice serializado. El workflow [49092816251](https://github.com/ale5is/pvzecopavo/actions/runs/49092816251) terminó `success`: tests de Renderer2D/GLES2, generadores shader, pruebas de DTO, remapeos, StatsManager, escáner de 472 scripts y validación de los 30 informes. Artefacto [16667058613](https://github.com/ale5is/pvzecopavo/actions/runs/49092816251/artifacts/16667058613).
+
+El informe 30 confirma cero lookups runtime Shader/Material y dos llamadas Editor del runner. **No se ha compilado C# dentro de Unity, no se han importado shaders y no se ha cambiado el renderer ni las APIs Android.**
