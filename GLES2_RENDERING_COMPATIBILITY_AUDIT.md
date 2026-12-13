@@ -383,3 +383,16 @@ El generador `Tools/generate_tmp_gles2_drafts.py` exige una sola pasada, un úni
 - `Assets/Shader/TextMeshPro_Distance Field.shader` es una copia desktop con materiales huérfanos: sus materiales no tienen referencias entrantes y no se migra hasta que un font asset los vuelva a referenciar.
 
 Los dos borradores TMP permanecen fuera de `Assets`; no se reemplazaron fuentes originales ni materiales.
+
+
+## 4.17 Scanner GLES2 afinado: HLSL object samplers e instancing macro/variant separados
+
+Se amplió `10-gles2-shader-compatibility.csv` con tres contadores: declaraciones `Texture2D/TextureCube`, `SamplerState` y llamadas `.Sample()`. También se separaron `#pragma multi_compile_instancing/instancing_options` de macros condicionales `UNITY_VERTEX_INPUT_INSTANCE_ID/SETUP...`; los macros solos no se etiquetan como variante GPU-instancing.
+
+El run [49093429221](https://github.com/ale5is/pvzecopavo/actions/runs/49093429221) terminó `success` y validó los 30 informes. Artefacto [16667621333](https://github.com/ale5is/pvzecopavo/actions/runs/49093429221/artifacts/16667621333). Resultados relevantes:
+- Los dos shaders TMP exportados activos quedan marcados con `hlsl-texture-sampler-object-syntax`; los dos borradores nuevos convierten esas llamadas a `sampler2D/tex2D`.
+- `TextMeshPro_Distance Field.shader` también usa object samplers, pero sus cuatro materiales no tienen referencias entrantes; se mantiene como huérfano.
+- El shader oficial `TMP_SDF-Mobile.shader` tiene 0 variantes `multi_compile_instancing` y 4 macros condicionales; por tanto el camino no instanciado existe. Sigue en REVIEW por stencil y target no explícito, no como bloqueo confirmado.
+- El resto de los 5 borradores previos (LitPlantShader2, CausticEffect, MyBaseShader, LitBaseShader y Unlit_GameUnitShader) siguen validados por sus generadores.
+
+El conjunto de borradores GLES2 activos asciende a **7 shaders**. No se modificaron los originales y no se ejecutó compilación Unity.
