@@ -105,7 +105,7 @@ def generate(source: str):
         raise ValueError("GLES2 renderer restriction missing from one or more passes")
     if len(re.findall(r"(?m)^\s*#pragma target 2\.0\s*$", gles2)) != 3:
         raise ValueError("GLES2 target missing from one or more passes")
-    comment = "\n\n    // GLES2 fallback: style 0 only (all six serialized Light2D components use blendStyleIndex 0).\n"
+    comment = "\n\n    // EXPERIMENTAL DRAFT ONLY — NOT GLES2-COMPILABLE OR APPROVED FOR MIGRATION.\n    // This mechanical copy still contains URP Core.hlsl, Core2D.hlsl, LightingUtility.hlsl,\n    // CombinedShapeLightShared.hlsl and NormalsRenderingShared.hlsl dependencies.\n    // A real GLES2 implementation must replace these passes with audited CGPROGRAM/UnityCG\n    // code and explicitly preserve or formally account for Light2D and normal rendering.\n    // Do not import this draft into Assets or assign it to materials.\n"
     return source[:start] + high_quality + comment + gles2 + source[end:]
 
 
