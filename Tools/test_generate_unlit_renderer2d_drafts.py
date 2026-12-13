@@ -13,8 +13,30 @@ SPEC.loader.exec_module(TOOL)
 class UnlitRenderer2DDraftTests(unittest.TestCase):
     def test_existing_target_2_is_preserved_and_pass_tag_changes(self):
         samples = {
-            "MyBaseShader": 'Shader "MyBaseShader" { SubShader { Pass { Tags { "LightMode" = "UniversalForward" } HLSLPROGRAM\n#pragma target 2.0\n#pragma vertex vert\n#pragma fragment frag\nENDHLSL } } }',
-            "LitBaseShader": 'Shader "LitBaseShader" { SubShader { Pass { Tags { "LightMode" = "UniversalForward" } HLSLPROGRAM\n#pragma target 2.0\n#pragma vertex vert\n#pragma fragment frag\nENDHLSL } } }',
+            "MyBaseShader": """Shader "MyBaseShader"
+{
+    Pass
+    {
+        Tags { "LightMode" = "UniversalForward" }
+        HLSLPROGRAM
+        #pragma target 2.0
+        #pragma vertex vert
+        #pragma fragment frag
+        ENDHLSL
+    }
+}""",
+            "LitBaseShader": """Shader "LitBaseShader"
+{
+    Pass
+    {
+        Tags { "LightMode" = "UniversalForward" }
+        HLSLPROGRAM
+        #pragma target 2.0
+        #pragma vertex vert
+        #pragma fragment frag
+        ENDHLSL
+    }
+}""",
         }
         for key, source in samples.items():
             with self.subTest(shader=key):
@@ -26,23 +48,47 @@ class UnlitRenderer2DDraftTests(unittest.TestCase):
                 self.assertEqual(draft.count("#pragma vertex vert"), 1)
 
     def test_missing_target_2_is_inserted_for_game_unit_shader(self):
-        source = 'Shader "Unlit/GameUnitShader" { SubShader { Pass { Tags { "LightMode" = "UniversalForward" } HLSLPROGRAM\n#pragma vertex vert\n#pragma fragment frag\nENDHLSL } } }'
+        source = """Shader "Unlit/GameUnitShader"
+{
+    Pass
+    {
+        Tags { "LightMode" = "UniversalForward" }
+        HLSLPROGRAM
+        #pragma vertex vert
+        #pragma fragment frag
+        ENDHLSL
+    }
+}"""
         draft = TOOL.transform(source, "Unlit/GameUnitShader")
-        self.assertIn("#pragma target 2.0\n#pragma vertex vert", draft)
+        self.assertIn("#pragma target 2.0\n        #pragma vertex vert", draft)
         self.assertEqual(draft.count("#pragma target 2.0"), 1)
         self.assertEqual(draft.count('"LightMode" = "SRPDefaultUnlit"'), 1)
 
     def test_rejects_non_gles2_target_and_missing_or_duplicate_pass_tag(self):
         with self.assertRaises(ValueError):
             TOOL.transform(
-                'Shader "MyBaseShader" { SubShader { Pass { Tags { "LightMode" = "UniversalForward" } HLSLPROGRAM\n#pragma target 3.0\n#pragma vertex vert\nENDHLSL } } }',
+                """Shader "MyBaseShader"
+{
+    Pass
+    {
+        Tags { "LightMode" = "UniversalForward" }
+        HLSLPROGRAM
+        #pragma target 3.0
+        #pragma vertex vert
+        ENDHLSL
+    }
+}""",
                 "MyBaseShader",
             )
         with self.assertRaises(ValueError):
             TOOL.transform('Shader "MyBaseShader" { SubShader {} }', "MyBaseShader")
         with self.assertRaises(ValueError):
             TOOL.transform(
-                'Shader "MyBaseShader" { SubShader { Pass { Tags { "LightMode" = "UniversalForward" } Pass { Tags { "LightMode" = "UniversalForward" } } } }',
+                """Shader "MyBaseShader"
+{
+    Pass { Tags { "LightMode" = "UniversalForward" } }
+    Pass { Tags { "LightMode" = "UniversalForward" } }
+}""",
                 "MyBaseShader",
             )
 
