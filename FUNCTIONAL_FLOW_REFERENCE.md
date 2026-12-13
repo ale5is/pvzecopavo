@@ -9,7 +9,7 @@ Esta referencia conecta los hallazgos de código con los mapas generados por el 
 Ejecución estática: [run 49039567034](https://github.com/ale5is/pvzecopavo/actions/runs/49039567034), conclusión success, head del escaneo ad4522727003e57ac0890ec816418d319ea32e4f. Artefacto: [pvz-static-full-project-audit](https://github.com/ale5is/pvzecopavo/actions/runs/49039567034/artifacts/16644727009), ID 16644727009, SHA-256 690bd143d2689de3cd7e11862c5cbdfcd5f602febf79fc7ba264029e0146a264.
 
 Informes nuevos:
-- 17-script-method-reference-map.csv: 3.607 declaraciones de método aproximadas en 351 scripts. Registra firma, clase contenedora aproximada, línea, dependencias singleton, búsquedas de componentes, llamadas de tipo, dispatch por string, coroutines, red, Animator y persistencia.
+- 17-script-method-reference-map.csv: 3.611 declaraciones de método aproximadas en 472 scripts. Registra firma, clase contenedora aproximada, línea, dependencias singleton, búsquedas de componentes, llamadas de tipo, dispatch por string, coroutines, red, Animator y persistencia.
 - 18-script-dependency-edges.csv: 4.874 aristas heurísticas entre scripts: 1.326 referencias singleton, 177 búsquedas de componentes, 176 llamadas estáticas y 3.195 menciones de tipo. 304 scripts origen y 383 scripts destino participan en estas aristas.
 - 19-scene-object-script-map.csv: 4.966 filas de objeto/componente para las dos escenas, con raíz, padre, profundidad, componente y script.
 - 20-prefab-script-usage.csv: 983 componentes MonoBehaviour indexados en 226 prefabs, con GUID y ruta cuando se resuelve dentro de Assets.
@@ -21,7 +21,7 @@ Cobertura de escenas en el mapa:
 - level0: 1.621 GameObjects, 29 raíces y 114 scripts propios adjuntos.
 - El índice de cruce encuentra 115 scripts usados directamente en escenas y 206 usados en prefabs. Muchos scripts son instanciados por código, eventos, recursos o herencia y no aparecen adjuntos a una escena; eso no los convierte en código muerto.
 
-**Límite:** las 3.607 firmas y 4.874 aristas son análisis estático por patrones. No resuelven de forma completa dispatch virtual, overloads, interfaces, delegates, reflection, SendMessage, llamadas de Unity serializadas ni creación dinámica. Los archivos 17–21 sirven para localizar relaciones, no para borrar código automáticamente.
+**Límite:** las 3.611 firmas y 4.883 aristas son análisis estático por patrones. No resuelven de forma completa dispatch virtual, overloads, interfaces, delegates, reflection, SendMessage, llamadas de Unity serializadas ni creación dinámica. Los archivos 17–21 sirven para localizar relaciones, no para borrar código automáticamente.
 
 ## Flujos funcionales comprobados en fuentes
 
@@ -261,3 +261,6 @@ if (UIManager.Instance != null &&
 ```
 
 Si el diseño exige que `isOpenMapFade=true` siempre produzca transición, el servicio de fade debe pasar a bootstrap explícito y la ausencia debe ser un error de inicialización visible; no crear silenciosamente el panel desde `GoOtherMap`. El guard mostrado es el comportamiento seguro para el estado actual, donde el flag está desactivado por defecto.
+### Conteos reconciliados con el último artefacto (run 49043809338)
+
+El artefacto actual confirma 3.611 filas de métodos en el informe 17, 4.883 aristas en el 18, 4.966 filas objeto/componente/script en el 19, 983 adjuntos de scripts a prefabs en el 20, 472 scripts en el cruce 21, 2.152 campos serializados candidatos en el 22, 2.237 callsites públicos/protegidos en el 23, 449 declaraciones de herencia en el 24, 38 candidatos frame en el 25, 195 mapeos DebugUI en el 27 y 472 filas del catálogo de migración 28. Estos números reemplazan los conteos aproximados anteriores cuando difieran.
