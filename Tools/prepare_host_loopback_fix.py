@@ -99,15 +99,15 @@ def validate_contract(server_source: str, client_source: str) -> None:
 
     broadcast = method_body(server_source, "private void SendMessage(")
     if (
-        "clientId == NetworkManager.ServerClientId" not in broadcast
+        not re.search(r"clientId\\s*==\\s*NetworkManager\\.ServerClientId", broadcast)
         or "continue;" not in broadcast
     ):
         raise ValueError("Broadcast must continue excluding the authoritative host")
 
     except_send = method_body(server_source, "private void SendMessageExcept(")
     if (
-        "clientId == NetworkManager.ServerClientId" not in except_send
-        or "clientId == excludedClientId" not in except_send
+        not re.search(r"clientId\\s*==\\s*NetworkManager\\.ServerClientId", except_send)
+        or not re.search(r"clientId\\s*==\\s*excludedClientId", except_send)
         or "continue;" not in except_send
     ):
         raise ValueError("SendMessageExcept host/excluded-client behavior changed")
