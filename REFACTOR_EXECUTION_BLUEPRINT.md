@@ -230,3 +230,9 @@ Todos los seis componentes tienen el mismo script roto (`fileID 796348501`, GUID
 | `SquarePortal.prefab` | `114336590748365959` | Sin campo de gameplay; presentación | — |
 
 Las referencias de campo conservan el component fileID en YAML; Unity las marca perdidas porque el script GUID no resuelve al tipo Light2D. Al restaurar el GUID correcto, comprobar que las cuatro referencias consumidoras vuelven a enlazarse sin editar sus valores. Los dos portales conservan la luz como presentación.
+### Estado de reproducción de los clips perdidos
+
+- `Zombie_digger/Digger_rising_dirt`: GameObject activo; `SwfClip._sequence = Default`, `_currentFrame = 12`; el `SwfClipController` tiene `_autoPlay = 1`, `_rateScale = 1.5`, `_loopMode = 1`. El clip faltante afecta la animación de tierra al excavar, no es un recurso decorativo opcional.
+- `level0.unity/New/Zombie_boss.fla._Stage_`: GameObject inactivo al inicio; `SwfClip._sequence = spawn`, `_currentFrame = 0`; su controlador tiene `_autoPlay = 1`, `_rateScale = 1.5`, `_loopMode = 1`. El clip se requiere cuando se activa la presentación/spawn del jefe.
+
+Al recuperar cada SwfClipAsset, validar que incluya las secuencias exactas (`Default` y `spawn` respectivamente), labels, frame count/rate y materiales. No inferir secuencias desde los atlas.
