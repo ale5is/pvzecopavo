@@ -1816,3 +1816,21 @@ La validación especial de Imitater ya está antes del envío y no debe retroced
 **Pruebas de aceptación:** inyectar fallo controlado antes de InitForPlace, dentro de SetGridInfo y durante el cobro; verificar que host y cliente terminan con el mismo número de plantas, misma Grid, mismo OnlineId, mismo saldo y mismo CurrOrderNum. Verificar también que una confirmación rechazada no emite PlantSpawn y que una confirmación exitosa emite exactamente uno.
 
 No se modificó runtime ni se cambió el orden de llamadas.
+
+
+## 65. Confirmación de interacción crítica: StatsManager puede abortar SetGridInfo después de mutar Grid y publicar PlantSpawn (13-12-2026)
+
+Se revisaron los tres callsites de `StatsManager.Instance.AddStatsNum(StatsEnum.NutFirstAidNum)` dentro de `SeedBank.SetGridInfo` (líneas 2143, 2168 y 2194). Corresponden a:
+1. reemplazar una planta base dañada del mismo tipo, preservando su `ProtectPlant`;
+2. reemplazar una planta del mismo tipo en `CarryPlant`;
+3. reemplazar una planta del mismo tipo en `ProtectPlant`.
+
+En cada rama, el código primero destruye la entidad anterior y asigna la nueva en Grid/Carry/Protect; después ejecuta `StatsManager.Instance.AddStatsNum`. La página Statistics está inactiva por defecto y `StatsManager.Awake` es el único setter de `StatsManager.Instance`. Si el jugador no abrió Statistics, el singleton puede ser null: se lanza NullReferenceException **después de mutar el grid**, antes de que `PlantConfirm` termine de incrementar `CurrOrderNum`, cobrar el recurso y ejecutar `PlaceOverEvent`.
+
+La secuencia completa agrava el efecto: `PlantConfirm` ya envió `PlantSpawn` al cliente y añadió la planta al manager antes de llamar `InitForPlace/SetGridInfo`. Así, el host puede quedar con el reemplazo aplicado pero sin coste/evento final, mientras el cliente ya recibió el spawn. No es solo una estadística perdida: es una ruta concreta de estado parcial.
+
+**Corrección necesaria antes de refactorizar PlantPlacementService:** reemplazar las tres llamadas por `GameManager.TryRecordStat(StatsEnum.NutFirstAidNum)` manteniendo exactamente el guard `PlacePlayer == LocalPlayerSave.playerName`. La API usa `GameManager.Instance.StatsManager` serializado, que existe aunque la vista esté inactiva; si falta, registra el error y permite que la colocación continúe sin NRE.
+
+**Prueba de aceptación prioritaria:** iniciar partida sin abrir Statistics; ejecutar las tres formas de FirstAidNut (base, carry y protect) en host y offline; confirmar que no hay excepción, la Grid queda coherente, el recurso se cobra una sola vez, se ejecuta PlaceOverEvent, el cliente recibe una sola planta y el contador aumenta exactamente una vez cuando la ruta de datos está disponible.
+
+**Estado:** orden de mutaciones y causa de NRE demostrados estáticamente; el parche de ocho callsites sigue preparado y no aplicado. La reproducción Play Mode está pendiente.
