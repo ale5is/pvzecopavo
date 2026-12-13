@@ -958,3 +958,26 @@ Mantener temporalmente `SeedBank.CheckPlant` y `SeedBank.PlantConfirm` como wrap
 - Los spawns internos que omiten `CheckPlant` deben quedar listados como operaciones privilegiadas con precondiciones propias, no heredar una excepción genérica sin pruebas.
 
 **Estado:** contrato de validación separado y 18 callers mapeados; no se modificó `CheckPlant` ni `PlantConfirm`. La extracción debe conservar explícitamente la separación entre validar y confirmar.
+
+
+## 49. Parche StatsManager preparado y validado en CI (13-12-2026)
+
+Se añadió `Tools/centralize_stats_recording.py` como parche opt-in para centralizar los ocho callsites que dependen del singleton de la página de estadísticas. La herramienta:
+- Inserta en `GameManager` un único `TryRecordStat(StatsEnum stat, int amount=1)`, usando la referencia serializada `GameManager.StatsManager` en lugar de `StatsManager.Instance`.
+- Sustituye los dos callsites de `Shovel` (incluido el que accedía directamente a `GameManager.Instance.StatsManager`), tres de FirstAidNut en `SeedBank.SetGridInfo`, uno de `GoOtherMap`, uno de `Magnetshroom` y uno de `GoldMagnet` conservando `Equips.Count`.
+- Exige coincidencia exacta de todos los patrones y aborta si el helper ya existe o si un conteo cambió.
+- Por defecto hace dry-run; solo `--apply` escribe los seis archivos C#. No cambia las condiciones de los callers ni la lógica de estadísticas.
+
+Se añadieron tres pruebas unitarias que validan las ocho sustituciones, el parámetro de cantidad, la inserción única del helper y el rechazo de inventario incompleto/duplicado.
+
+El workflow [49049253622](https://github.com/ale5is/pvzecopavo/actions/runs/49049253622) terminó `success`:
+- compilación de las tres herramientas opt-in;
+- cuatro pruebas de remapeo YAML;
+- tres pruebas de `[System.Serializable]`;
+- tres pruebas de centralización StatsManager;
+- dry-run de los 25 DTO, 201 componentes y ocho callsites de estadísticas;
+- escaneo del proyecto, validación de los 29 reportes y subida del artefacto [16648696291](https://github.com/ale5is/pvzecopavo/actions/runs/49049253622/artifacts/16648696291).
+
+El artefacto confirma que el inventario sigue en 472 scripts, 250 prefabs, 2 escenas, 416 clips, 155 controladores, 155 materiales y 58 shaders; los 57 contratos siguen mostrando 25 clases sin atributo porque no se aplicó el parche.
+
+**Estado:** el reemplazo de StatsManager está preparado y probado como transformación textual; no se modificó `GameManager`, `SeedBank`, `Shovel`, `GoOtherMap`, `Magnetshroom` ni `GoldMagnet`. Falta validar el comportamiento en Unity con la página de estadísticas inactiva y en los escenarios de FirstAidNut/GoldMagnet.
