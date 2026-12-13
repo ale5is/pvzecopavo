@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for the non-imported CausticEffect GLES2 draft generator."""
+"""Unit tests for the non-imported CausticEffect GLES2 fallback draft."""
 import importlib.util
 import unittest
 from pathlib import Path
@@ -23,6 +23,7 @@ SAMPLE = '''Shader "Shader Graphs/CausticEffect"
     SubShader
     {
         Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" }
+        LOD 200
         Pass
         {
             HLSLPROGRAM
@@ -46,9 +47,10 @@ class CausticGLES2DraftTests(unittest.TestCase):
         self.assertIn("#pragma exclude_renderers gles", draft)
         self.assertIn("#pragma target 2.0", draft)
         self.assertIn("#pragma only_renderers gles", draft)
-        self.assertIn('Fallback Off', draft)
+        self.assertEqual(draft.count("LOD 200"), 2)
+        self.assertIn("FallBack Off", draft)
 
-    def test_removes_unused_array_properties_and_uses_two_2d_samplers(self):
+    def test_removes_array_properties_and_uses_two_2d_samplers(self):
         draft = TOOL.generate(SAMPLE)
         self.assertNotIn("2DArray", draft)
         self.assertIn("sampler2D _MainTex;", draft)
