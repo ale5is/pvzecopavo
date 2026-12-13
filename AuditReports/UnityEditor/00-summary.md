@@ -1,11 +1,11 @@
 ﻿# PvZ full project audit
 
-Generated UTC: 2026-12-13T18:54:35.8109168Z
+Generated UTC: 2026-12-13T19:06:52.8798382Z
 Unity: 2022.3.62f3
 Read-only: yes. No project assets are modified.
 
 ## Inventory
-- MonoScripts: 476
+- MonoScripts: 477
 - AnimationClips: 416
 - AnimatorControllers: 155
 - Prefabs: 250
@@ -14,7 +14,7 @@ Read-only: yes. No project assets are modified.
 - Scenes: 2
 
 ## Script static index
-- C# files indexed: 476
+- C# files indexed: 477
 - Static index includes declarations, Unity lifecycle callbacks, reflection, dynamic dispatch and serialization attributes.
 
 - Animation clips inspected for AnimationEvents: 416
@@ -101,11 +101,21 @@ Read-only: yes. No project assets are modified.
 - custom content sentinel level id: PASS
 - Total cases: 15; failures: 0.
 
+## Windows legacy storage migration service
+- copy verifies saves/custom and preserves source: PASS
+- conflicts are preserved and manifest is idempotent: PASS
+- incomplete migration can retry to complete without losing source: PASS
+- interrupted orphan temp is retained while retry uses unique temp: PASS
+- exclusive lock prevents concurrent migration: PASS
+- directory junction is rejected without following target: PASS
+- Total service cases: 6; failures: 0; skips: 0.
+
 ## FTRuntime generated mesh lifetime test
 - DestroyImmediate(asset) released the generated frame mesh: PASS.
 
 - DTO round-trip failures (strict gate): 0; serializable DTO failures: 0.
 - LoadLVBag validation failures: 0.
+- Windows storage migration service failures: 0; skipped environment-dependent cases: 0.
 - FTRuntime generated-mesh cleanup failures: 0.
 - Renderer2D configuration failures: 0.
 - TextMesh Pro resource failures: 0.

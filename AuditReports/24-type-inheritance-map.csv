@@ -22,6 +22,8 @@ Assets/Scripts/00_Core/GameManager.cs,GameManager,MonoBehaviour,9
 Assets/Scripts/00_Core/GobalEffManager.cs,GobalEffManager,MonoBehaviour,5
 Assets/Scripts/00_Core/Goldcoin.cs,Goldcoin,Allcoin,3
 Assets/Scripts/00_Core/InputCompat.cs,InputCompat,,5
+Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,LegacyWindowsStorageMigrator,,9
+Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,MigrationResult,,11
 Assets/Scripts/00_Core/MyTool.cs,MyTool,,8
 Assets/Scripts/00_Core/NormalSprite.cs,NormalSprite,MonoBehaviour,4
 Assets/Scripts/00_Core/PerformanceMode.cs,PerformanceMode,,9

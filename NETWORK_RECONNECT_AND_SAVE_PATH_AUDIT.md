@@ -182,7 +182,9 @@ El Editor auditó 15 fixtures con 15 PASS y 0 fallos. La evidencia se guarda en 
 - El manifiesto deduplica entradas. Si alguna rama falla, el estado queda incompleto, se escribe `legacy-migration-incomplete.txt` y `InitializeStartup` se detiene antes de cargar/crear perfiles en el destino.
 - `Tools/restore_legacy_conflict.ps1` restaura conflictos por copia temporal + SHA-256 y no pisa contenido diferente. Se ejecutó un test temporal que restauró un archivo y rechazó un overwrite distinto: PASS.
 
-`Tools/test_windows_save_migration.py` pasa 10/10. Falta ejecutar el binario Windows bajo instalación protegida, ACL reales, junctions reales, interrupción abrupta y dos procesos concurrentes; las pruebas fuente y el test del script PowerShell no simulan esos escenarios de Player.
+`Tools/test_windows_save_migration.py` pasa 11/11. Falta ejecutar el binario Windows bajo instalación protegida, ACL reales, interrupción abrupta y dos procesos Player concurrentes; las pruebas fuente y los fixtures temporales del Editor no simulan esos escenarios de Player.
+
+La implementación filesystem fue extraída a `LegacyWindowsStorageMigrator`, independiente de `GameManager`/UnityEngine. El Editor ejecutó seis pruebas sobre directorios temporales reales: copia y retención de origen; conflicto y deduplicación de manifest; recuperación tras una copia fallida; preservación de temporal huérfano; lock exclusivo; y rechazo de junction real. Resultado: 6 PASS, 0 fallos, 0 skips. La prueba de junction sí pudo crear `mklink /J` en el entorno actual. La suite Python completa quedó en 113/113 PASS. El despliegue Windows protegido y la concurrencia de dos procesos Player siguen pendientes.
 
 ### Seguridad LAN/Relay: estado basado en API de UTP 1.5.0
 

@@ -43,6 +43,8 @@ public static class ProjectAuditRunner
     private static int dtoRoundTripFailures;
     private static int dtoSerializableRoundTripFailures;
     private static int loadLVBagValidationFailures;
+    private static int windowsMigrationTestFailures;
+    private static int windowsMigrationTestSkips;
     private static int swfMeshCleanupFailures;
     private static int renderer2DConfigurationFailures;
     private static int tmpResourceFailures;
@@ -99,6 +101,8 @@ public static class ProjectAuditRunner
         dtoRoundTripFailures = 0;
         dtoSerializableRoundTripFailures = 0;
         loadLVBagValidationFailures = 0;
+        windowsMigrationTestFailures = 0;
+        windowsMigrationTestSkips = 0;
         swfMeshCleanupFailures = 0;
         renderer2DConfigurationFailures = 0;
         tmpResourceFailures = 0;
@@ -182,10 +186,13 @@ public static class ProjectAuditRunner
         AuditRenderer2DConfiguration();
         AuditDtoJsonRoundTrips();
         AuditLoadLVBagValidation();
+        AuditWindowsStorageMigrationService();
         AuditSwfRuntimeMeshCleanup();
         Summary.AppendLine("- DTO round-trip failures (strict gate): " + dtoRoundTripFailures +
             "; serializable DTO failures: " + dtoSerializableRoundTripFailures + ".");
         Summary.AppendLine("- LoadLVBag validation failures: " + loadLVBagValidationFailures + ".");
+        Summary.AppendLine("- Windows storage migration service failures: " + windowsMigrationTestFailures +
+            "; skipped environment-dependent cases: " + windowsMigrationTestSkips + ".");
         Summary.AppendLine("- FTRuntime generated-mesh cleanup failures: " + swfMeshCleanupFailures + ".");
         Summary.AppendLine("- Renderer2D configuration failures: " + renderer2DConfigurationFailures + ".");
         Summary.AppendLine("- TextMesh Pro resource failures: " + tmpResourceFailures + ".");
@@ -222,6 +229,7 @@ public static class ProjectAuditRunner
         // Reports are written first so the failed workflow can still upload diagnostics.
         if (dtoRoundTripFailures > 0 ||
             loadLVBagValidationFailures > 0 ||
+            windowsMigrationTestFailures > 0 ||
             swfMeshCleanupFailures > 0 ||
             renderer2DConfigurationFailures > 0 ||
             tmpResourceFailures > 0)
@@ -230,6 +238,7 @@ public static class ProjectAuditRunner
                 "PvZ audit failed: DTO round-trip failures=" + dtoRoundTripFailures +
                 " (serializable failures=" + dtoSerializableRoundTripFailures + ")" +
                 ", LoadLVBag validation failures=" + loadLVBagValidationFailures +
+                ", Windows migration service failures=" + windowsMigrationTestFailures +
                 ", FTRuntime mesh cleanup failures=" + swfMeshCleanupFailures +
                 ", Renderer2D configuration failures=" + renderer2DConfigurationFailures +
                 ", TextMesh Pro resource failures=" + tmpResourceFailures +
@@ -434,6 +443,192 @@ public static class ProjectAuditRunner
         bag.LvId = -1;
         RecordLoadLVBagValidationCase("custom content sentinel level id", bag, true);
         Summary.AppendLine("- Total cases: 15; failures: " + loadLVBagValidationFailures + ".");
+        Summary.AppendLine();
+    }
+
+    private static void RecordWindowsMigrationCase(string name, bool passed, string detail = null)
+    {
+        if (!passed)
+            windowsMigrationTestFailures++;
+        Summary.AppendLine("- " + name + ": " + (passed ? "PASS" : "FAIL") +
+            (string.IsNullOrEmpty(detail) ? "" : "; " + detail));
+    }
+
+    private static void AuditWindowsStorageMigrationService()
+    {
+        Summary.AppendLine("## Windows legacy storage migration service");
+        string testRoot = Path.Combine(
+            Path.GetTempPath(),
+            "PvZLegacyMigrationAudit-" + Guid.NewGuid().ToString("N"));
+        string junctionPath = null;
+        try
+        {
+            string legacy = Path.Combine(testRoot, "legacy");
+            string persistent = Path.Combine(testRoot, "persistent");
+            string legacyProfile = Path.Combine(legacy, "saves", "ProfileA", "Player.config");
+            string legacyMap = Path.Combine(legacy, "custom", "maps", "map.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(legacyProfile));
+            Directory.CreateDirectory(Path.GetDirectoryName(legacyMap));
+            File.WriteAllText(legacyProfile, "legacy-profile-payload");
+            File.WriteAllText(legacyMap, "legacy-map-payload");
+
+            LegacyWindowsStorageMigrator.MigrationResult result =
+                LegacyWindowsStorageMigrator.Migrate(legacy, persistent, null, null);
+            string copiedProfile = Path.Combine(persistent, "saves", "ProfileA", "Player.config");
+            string copiedMap = Path.Combine(persistent, "custom", "maps", "map.json");
+            RecordWindowsMigrationCase(
+                "copy verifies saves/custom and preserves source",
+                result.Success && File.Exists(copiedProfile) && File.Exists(copiedMap) &&
+                File.ReadAllText(copiedProfile) == "legacy-profile-payload" &&
+                File.ReadAllText(copiedMap) == "legacy-map-payload" &&
+                File.Exists(legacyProfile) && File.Exists(legacyMap) &&
+                File.Exists(Path.Combine(persistent, "legacy-migration-complete.txt")));
+
+            string conflictLegacy = Path.Combine(testRoot, "conflict-legacy");
+            string conflictPersistent = Path.Combine(testRoot, "conflict-persistent");
+            string conflictSource = Path.Combine(conflictLegacy, "saves", "P", "Player.config");
+            string conflictDestination = Path.Combine(conflictPersistent, "saves", "P", "Player.config");
+            Directory.CreateDirectory(Path.GetDirectoryName(conflictSource));
+            Directory.CreateDirectory(Path.GetDirectoryName(conflictDestination));
+            File.WriteAllText(conflictSource, "legacy-version");
+            File.WriteAllText(conflictDestination, "newer-version");
+            result = LegacyWindowsStorageMigrator.Migrate(conflictLegacy, conflictPersistent, null, null);
+            string conflictCopy = conflictDestination + ".legacy-conflict";
+            string manifest = Path.Combine(conflictPersistent, "legacy-migration-conflicts.txt");
+            bool conflictPreserved = result.Success &&
+                File.ReadAllText(conflictDestination) == "newer-version" &&
+                File.ReadAllText(conflictCopy) == "legacy-version" &&
+                File.ReadAllLines(manifest).Length == 1;
+            LegacyWindowsStorageMigrator.Migrate(conflictLegacy, conflictPersistent, null, null);
+            conflictPreserved &= File.ReadAllLines(manifest).Length == 1 &&
+                !File.Exists(conflictDestination + ".legacy-conflict-1");
+            RecordWindowsMigrationCase("conflicts are preserved and manifest is idempotent", conflictPreserved);
+
+            string retryLegacy = Path.Combine(testRoot, "retry-legacy");
+            string retryPersistent = Path.Combine(testRoot, "retry-persistent");
+            string retrySource = Path.Combine(retryLegacy, "saves", "P", "Player.config");
+            string blockedDestination = Path.Combine(retryPersistent, "saves", "P", "Player.config");
+            Directory.CreateDirectory(Path.GetDirectoryName(retrySource));
+            Directory.CreateDirectory(blockedDestination);
+            File.WriteAllText(retrySource, "retry-payload");
+            result = LegacyWindowsStorageMigrator.Migrate(retryLegacy, retryPersistent, null, null);
+            bool firstAttemptBlocked = !result.Success &&
+                File.Exists(Path.Combine(retryPersistent, "legacy-migration-incomplete.txt")) &&
+                File.Exists(retrySource);
+            Directory.Delete(blockedDestination);
+            result = LegacyWindowsStorageMigrator.Migrate(retryLegacy, retryPersistent, null, null);
+            bool retryCompleted = result.Success && File.Exists(blockedDestination) &&
+                !File.Exists(Path.Combine(retryPersistent, "legacy-migration-incomplete.txt")) &&
+                File.Exists(Path.Combine(retryPersistent, "legacy-migration-complete.txt"));
+            RecordWindowsMigrationCase("incomplete migration can retry to complete without losing source", firstAttemptBlocked && retryCompleted);
+
+            string orphanLegacy = Path.Combine(testRoot, "orphan-legacy");
+            string orphanPersistent = Path.Combine(testRoot, "orphan-persistent");
+            string orphanSource = Path.Combine(orphanLegacy, "custom", "maps", "asset.bin");
+            string orphanPath = Path.Combine(orphanPersistent, "custom", "maps", "asset.bin.legacy-migration-orphan.tmp");
+            Directory.CreateDirectory(Path.GetDirectoryName(orphanSource));
+            Directory.CreateDirectory(Path.GetDirectoryName(orphanPath));
+            File.WriteAllText(orphanSource, "asset-payload");
+            File.WriteAllText(orphanPath, "interrupted-temp-sentinel");
+            result = LegacyWindowsStorageMigrator.Migrate(orphanLegacy, orphanPersistent, null, null);
+            RecordWindowsMigrationCase(
+                "interrupted orphan temp is retained while retry uses unique temp",
+                result.Success && File.Exists(Path.Combine(orphanPersistent, "custom", "maps", "asset.bin")) &&
+                File.ReadAllText(orphanPath) == "interrupted-temp-sentinel");
+
+            string lockLegacy = Path.Combine(testRoot, "lock-legacy");
+            string lockPersistent = Path.Combine(testRoot, "lock-persistent");
+            string lockSource = Path.Combine(lockLegacy, "saves", "P", "Player.config");
+            Directory.CreateDirectory(Path.GetDirectoryName(lockSource));
+            Directory.CreateDirectory(lockPersistent);
+            File.WriteAllText(lockSource, "locked-payload");
+            bool lockRejected;
+            using (new FileStream(
+                Path.Combine(lockPersistent, ".legacy-migration.lock"),
+                FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+            {
+                result = LegacyWindowsStorageMigrator.Migrate(lockLegacy, lockPersistent, null, null);
+                lockRejected = !result.Success && File.Exists(lockSource) &&
+                    !File.Exists(Path.Combine(lockPersistent, "saves", "P", "Player.config"));
+            }
+            RecordWindowsMigrationCase("exclusive lock prevents concurrent migration", lockRejected);
+
+            string junctionLegacy = Path.Combine(testRoot, "junction-legacy");
+            string junctionPersistent = Path.Combine(testRoot, "junction-persistent");
+            string externalDirectory = Path.Combine(testRoot, "external-target");
+            junctionPath = Path.Combine(junctionLegacy, "custom", "external");
+            Directory.CreateDirectory(Path.GetDirectoryName(junctionPath));
+            Directory.CreateDirectory(externalDirectory);
+            File.WriteAllText(Path.Combine(externalDirectory, "outside.txt"), "outside-data");
+            try
+            {
+                using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(
+                    new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = "cmd.exe",
+                        Arguments = "/c mklink /J \"" + junctionPath + "\" \"" + externalDirectory + "\"",
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    }))
+                {
+                    process.WaitForExit();
+                    if (process.ExitCode == 0 && Directory.Exists(junctionPath))
+                    {
+                        result = LegacyWindowsStorageMigrator.Migrate(junctionLegacy, junctionPersistent, null, null);
+                        RecordWindowsMigrationCase(
+                            "directory junction is rejected without following target",
+                            !result.Success && File.Exists(Path.Combine(externalDirectory, "outside.txt")) &&
+                            !File.Exists(Path.Combine(junctionPersistent, "custom", "external", "outside.txt")));
+                    }
+                    else
+                    {
+                        windowsMigrationTestSkips++;
+                        Summary.AppendLine("- directory junction rejection: SKIP (OS refused mklink /J in this environment).");
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                windowsMigrationTestSkips++;
+                Summary.AppendLine("- directory junction rejection: SKIP (" + exception.Message + ").");
+            }
+        }
+        catch (Exception exception)
+        {
+            RecordWindowsMigrationCase("filesystem service fixture setup/execution", false, exception.Message);
+        }
+        finally
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(junctionPath) && Directory.Exists(junctionPath))
+                {
+                    using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(
+                        new System.Diagnostics.ProcessStartInfo
+                        {
+                            FileName = "cmd.exe",
+                            Arguments = "/c rmdir \"" + junctionPath + "\"",
+                            UseShellExecute = false,
+                            CreateNoWindow = true
+                        }))
+                    {
+                        process.WaitForExit();
+                    }
+                }
+                if (!string.IsNullOrEmpty(junctionPath) && Directory.Exists(junctionPath))
+                    throw new IOException("Junction cleanup did not complete; refusing recursive cleanup of its parent tree.");
+                if (Directory.Exists(testRoot))
+                    Directory.Delete(testRoot, true);
+            }
+            catch (Exception exception)
+            {
+                windowsMigrationTestFailures++;
+                Summary.AppendLine("- Temporary migration fixture cleanup: FAIL; " + exception.Message);
+            }
+        }
+
+        Summary.AppendLine("- Total service cases: 6; failures: " + windowsMigrationTestFailures +
+            "; skips: " + windowsMigrationTestSkips + ".");
         Summary.AppendLine();
     }
 

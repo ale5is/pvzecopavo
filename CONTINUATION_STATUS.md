@@ -104,16 +104,17 @@ Los puntos 2 y 5 anteriores quedan actualizados por esta sección; el resto de p
 - El manifiesto de conflictos deduplica pares origen/destino. Un árbol incompleto escribe `legacy-migration-incomplete.txt` y bloquea el inicio/carga de perfiles para no crear un árbol nuevo parcial mientras conserva intactos los originales.
 - `Tools/restore_legacy_conflict.ps1` permite recuperar un `.legacy-conflict` o `.legacy-conflict-N` solo si el destino no existe o ya coincide; verifica SHA-256 y nunca sobrescribe datos distintos. Prueba reproducible temporal: restauración correcta y bloqueo de overwrite, PASS.
 - `Tools/test_restore_legacy_conflict.ps1` reproduce restauración, reintento idempotente y rechazo de overwrite diferente; PASS.
-- `Tools/test_windows_save_migration.py`: 10/10 PASS. La ejecución real bajo `Program Files`, ACL restringidas, junctions reales, interrupción de proceso y dos instancias todavía requiere Windows Player/runtime; la prueba fuente no sustituye esa validación.
+- `Tools/test_windows_save_migration.py`: 11/11 PASS. La ejecución real bajo `Program Files`, ACL restringidas, interrupción de proceso y dos instancias Player todavía requiere Windows Player/runtime; la prueba fuente no sustituye esa validación.
+- La lógica de filesystem se extrajo de `GameManager` a `LegacyWindowsStorageMigrator`, sin dependencia de Unity. El Editor ejecutó seis fixtures con filesystem temporal real: copia saves/custom preservando origen, conflicto + manifest idempotente, migración incompleta + retry, temporal huérfano por interrupción, lock exclusivo y junction real rechazada; 6 PASS, 0 fallos, 0 skips. El binario bajo `Program Files`/ACL y dos procesos Player completos sigue pendiente.
 
 ### Mapa vigente para reconstruir la escena
 
-- `Assets/SCRIPT_MAP.csv` se regeneró desde los 476 `.cs` actuales y los índices de auditoría. `Tools/generate_script_map.py` reproduce el CSV y `Tools/test_generate_script_map.py` valida cobertura, GUIDs y colisiones.
-- Resultado: 476/476 scripts, 0 `.meta`/GUID ausentes, 0 filas obsoletas del catálogo y 0 scripts actuales sin fila. La colisión de basename `SwampStone.cs` queda preservada como dos rutas y GUIDs distintos; no se fusionan ni se elige un destino por nombre.
+- `Assets/SCRIPT_MAP.csv` se regeneró desde los 477 `.cs` actuales y los índices de auditoría. `Tools/generate_script_map.py` reproduce el CSV y `Tools/test_generate_script_map.py` valida cobertura, GUIDs y colisiones.
+- Resultado: 477/477 scripts, 0 `.meta`/GUID ausentes, 0 filas obsoletas del catálogo y 0 scripts actuales sin fila. La colisión de basename `SwampStone.cs` queda preservada como dos rutas y GUIDs distintos; no se fusionan ni se elige un destino por nombre.
 - Cada fila incluye ruta, GUID, namespace, declaraciones/herencia, área y destino candidato, riesgo, adjuntos de escena/prefab, IDs de GameObject/componente, campos serializados candidatos, firmas/métodos, callers textuales candidatos y aristas de dependencias entrantes/salientes. Las referencias serializadas asociadas solo a ruta de GameObject se marcan explícitamente como candidatas ambiguas, no como binding exacto a un componente.
 - La asignación semántica final de ownership de los 21 pares entre raíces y 12 cruces Canvas sigue abierta; el mapa evita perder información, pero no autoriza movimientos automáticos. Los 19 basenames no representados por el CSV antiguo quedan cubiertos por el mapa del árbol actual.
 - `SCENE_REBUILD_DEPENDENCY_MATRIX.md` detalla los 21 pares de raíces (75 aristas) y el recálculo por propiedades de 17 pares Canvas (48 aristas, incluyendo `<CanvasRoot>` como owner); resuelve la discrepancia con el recuento previo de 12. Incluye las ambigüedades de TMP/input/player labels y contratos de extracción por dominio.
-- Suite Python completa tras estos cambios: 109/109 PASS.
+- Suite Python completa tras estos cambios: 113/113 PASS.
 
 ### Seguridad de transporte: decisión técnica respaldada por UTP instalado
 

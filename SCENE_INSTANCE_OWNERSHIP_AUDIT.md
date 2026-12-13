@@ -299,16 +299,18 @@ Los nombres `StartScenes`, `MoregameScene`, `AlmanacScence`, `StoreScence`, `Acv
 El `Assets/SCRIPT_MAP.csv` histórico no es autoridad para migrar: provenía de un árbol previo, tenía destinos obsoletos y colisionaba por basename. Se regeneró desde el árbol actual mediante `Tools/generate_script_map.py`, usando como entradas el catálogo de migración, ownership, campos serializados, llamadas/candidatos API, dependencias de código, referencias de componentes de escena y uso en prefabs.
 
 Resultado reproducible:
-- 476 archivos C# actuales, cada uno con una fila única.
-- 476 GUID `.meta` presentes y únicos; cero metas/GUID ausentes.
+- 477 archivos C# actuales, cada uno con una fila única.
+- 477 GUID `.meta` presentes y únicos; cero metas/GUID ausentes.
 - Cero filas obsoletas y cero scripts actuales fuera del catálogo de auditoría.
 - La colisión `SwampStone.cs` queda representada como dos rutas/GUID distintos: `Assets/Scripts/01_Gameplay/World/SwampStone.cs` y `Assets/Scripts/02_StartScene/SwampStone.cs`. No se fusionan ni se escoge destino por basename.
 - El mapa contiene namespace, tipos/base types, área/destino candidato, riesgo, adjuntos, IDs de GameObject/componente en escena/prefab, campos serializados candidatos, firmas/métodos, callers textuales candidatos y dependencias entrantes/salientes.
 - Las referencias serializadas cuyo informe fuente solo identifica el GameObject se etiquetan como candidatas a nivel de GameObject; no se presentan como binding exacto a un MonoBehaviour cuando el fileID del componente no está resuelto.
 
-`Tools/test_generate_script_map.py` valida cobertura del árbol, GUIDs únicos, presencia de columnas de evidencia y conservación de la colisión. Suite Python completa: 109/109 PASS.
+`Tools/test_generate_script_map.py` valida cobertura del árbol, GUIDs únicos, presencia de columnas de evidencia y conservación de la colisión. Suite Python completa: 113/113 PASS.
 
 El validador puro `LoadLVBagValidator` se separó de `LVManager` y se ubica en `Assets/Scripts/03_Multiplayer/Validation`; las fronteras de red y gameplay llaman directamente al servicio. `LVManager.TryValidateLoadLVBag` queda como fachada de compatibilidad. Unity Editor conserva su evidencia independiente en `AuditReports/UnityEditor/`, sin pisar los CSV estáticos.
+
+La migración de almacenamiento también se extrajo de `GameManager` a `LegacyWindowsStorageMigrator`, un servicio filesystem-only. Seis pruebas de Editor ejercitaron copia, conflicto repetido, recuperación tras fallo, temporal huérfano, lock y junction real (6 PASS, 0 skips), manteniendo el GameManager como orquestador de startup.
 
 ### Matriz mínima antes de cada movimiento
 

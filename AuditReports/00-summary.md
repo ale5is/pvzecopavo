@@ -3,16 +3,16 @@
 Read-only Python audit; no Unity Editor or project assets modified.
 
 ## Inventory
-- C# scripts: 476
+- C# scripts: 477
 - Animation clips: 416
 - Animator controllers: 155
 - Prefabs: 250
 - Scenes: 2
 - Materials: 155
 - Shader files: 55
-- Meta files: 6600
-- C# source files indexed: 476
-- Script call-site records: 3272
+- Meta files: 6601
+- C# source files indexed: 477
+- Script call-site records: 3275
 - AnimationEvent count: 427
 - AnimationEvent names without same-name method candidate: 0
 - Prefab GameObjects mapped: 4060
@@ -48,9 +48,9 @@ Read-only Python audit; no Unity Editor or project assets modified.
 - GLES2 shader compatibility report: 10-gles2-shader-compatibility.csv
 
 ## Additional architecture closure indexes
-- Unity serialized field candidates: 2158
-- Public/protected method callsite candidates: 2244
-- Type inheritance/interface declarations: 454
+- Unity serialized field candidates: 2161
+- Public/protected method callsite candidates: 2245
+- Type inheritance/interface declarations: 456
 - Potential expensive operations inside Update/FixedUpdate/LateUpdate: 38
 - These are static navigation aids; public call counts do not prove dead code and frame candidates do not prove performance regressions.
 - Save/network contract classes indexed: 57

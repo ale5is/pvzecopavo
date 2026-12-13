@@ -450,6 +450,9 @@ Assets/Scripts/00_Core/GameManager.cs,isClient,bool,public,,public-field-candida
 Assets/Scripts/00_Core/GameManager.cs,SelectedStone,MapStoneBase,public,,public-field-candidate,254,
 Assets/Scripts/00_Core/GobalEffManager.cs,EffImages,List<Image>,public,,public-field-candidate,9,
 Assets/Scripts/00_Core/GobalEffManager.cs,CurrEffects,List<GobalEffect>,private,,SerializeField,11,[SerializeField]
+Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,Success,bool,public,,public-field-candidate,13,
+Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,Required,bool,public,,public-field-candidate,14,
+Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,Error,string,public,,public-field-candidate,15,
 Assets/Scripts/00_Core/NormalSprite.cs,SpriteDisplay,GameObject,public,,public-field-candidate,8,
 Assets/Scripts/00_Core/NormalSprite.cs,CheckBox,Sprite,public,,public-field-candidate,10,
 Assets/Scripts/00_Core/NormalSprite.cs,CheckBox2,Sprite,public,,public-field-candidate,12,
