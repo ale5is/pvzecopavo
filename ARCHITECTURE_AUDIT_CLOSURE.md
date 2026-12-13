@@ -1515,3 +1515,14 @@ Después, las dos llamadas de daño deben usar `grid.Point.y` en lugar de derefe
 La ruta autoritativa de creación `ZombieManager.OutBungiSky` sí resuelve Grid antes de crear el bungee y llama `component.Init(..., grid.Position)`; en ese flujo, `SpawnGrid` debería poder reconstruirse desde `SpawnPos`. El riesgo restante es el momento de recepción del paquete `ServerInitInfo/OnlineSyn` en cliente si MapManager/GridList aún no está lista. `BungiZombie.InitZombieHpState`, `ServerInitInfo`, `SpecialAnimEvent1` y las coroutines `MoveDown/MoveUp` usan `SpawnGrid` sin guard en varias líneas. No aplicar un `DirectDead` inmediato en cliente: podría desincronizar una entidad ya registrada. La solución correcta debe diferir la aplicación del estado hasta que la Grid esté disponible o descartar el mensaje de spawn completo antes de registrar el zombie; eso requiere probar el orden de LoadLV, creación de mapas y sincronización NGO.
 
 **Estado:** los tres primeros tienen snippets de guard/fallback sin cambiar la línea de gameplay; Bungi requiere solución de orden de sincronización. No se modificó runtime.
+
+
+## 57. CI estática de los borradores GLES2/Renderer2D corregida y aprobada (13-12-2026)
+
+Se detectaron y corrigieron dos defectos reales en las herramientas de migración:
+- El generador CausticEffect comprobaba el número de tags `UniversalForward` después de haberlo sustituido, por lo que su test fallaba siempre. Se corrigió el orden de validación/sustitución.
+- El generador de los tres shaders unlit no fijaba target para `Unlit_GameUnitShader`; se amplió para insertar `#pragma target 2.0` cuando falta y rechazar targets incompatibles. Se corrigieron además los fixtures de prueba para usar líneas reales de shader.
+
+El workflow [49092150393](https://github.com/ale5is/pvzecopavo/actions/runs/49092150393) terminó `success` y validó los generadores, los cinco borradores de shader, el instalador Renderer2D/GLES2, los parches opt-in de DTO/DebugUI/Light2D/StatsManager y el escaneo integral de 29 informes. Artefacto [16666572312](https://github.com/ale5is/pvzecopavo/actions/runs/49092150393/artifacts/16666572312).
+
+**Importante:** esta aprobación es Python/estructura textual. No equivale a compilación C# del Editor, importación de shaders, compilación de shader variants ni ejecución en dispositivo. Los borradores siguen fuera de `Assets`; no se modificaron shaders originales, pipelines, cámara, APIs ni componentes Light2D.
