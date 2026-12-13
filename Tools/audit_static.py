@@ -915,14 +915,21 @@ summary += [
 (OUT / "00-summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
 
 
-# Runtime shader/material lookup index. This complements serialized material references:
-# a shader with no material GUID can still be loaded by code at runtime.
+# Shader/material lookup index. This complements serialized material references:
+# a shader with no material GUID can still be loaded dynamically by code.
 _shader_lookup_patterns = {
     "Shader.Find": re.compile(r'\bShader\.Find\s*\(\s*(?P<argument>[^,)]+)'),
     "Resources.Load<Shader>": re.compile(r'\bResources\.Load\s*<\s*Shader\s*>\s*\(\s*(?P<argument>[^,)]+)'),
     "Resources.Load<Material>": re.compile(r'\bResources\.Load\s*<\s*Material\s*>\s*\(\s*(?P<argument>[^,)]+)'),
+    "Resources.Load(Type=Shader)": re.compile(r'\bResources\.Load\s*\(\s*(?P<argument>[^,)]+)\s*,\s*typeof\s*\(\s*Shader\s*\)\s*\)'),
+    "Resources.Load(Type=Material)": re.compile(r'\bResources\.Load\s*\(\s*(?P<argument>[^,)]+)\s*,\s*typeof\s*\(\s*Material\s*\)\s*\)'),
+    "Resources.LoadAll<Shader>": re.compile(r'\bResources\.LoadAll\s*<\s*Shader\s*>\s*\(\s*(?P<argument>[^,)]+)'),
     "Addressables.LoadAssetAsync<Shader>": re.compile(r'\bAddressables\.LoadAssetAsync\s*<\s*Shader\s*>\s*\(\s*(?P<argument>[^,)]+)'),
+    "Addressables.LoadAssetAsync<Material>": re.compile(r'\bAddressables\.LoadAssetAsync\s*<\s*Material\s*>\s*\(\s*(?P<argument>[^,)]+)'),
+    "AssetBundle.LoadAsset<Shader>": re.compile(r'\bAssetBundle\.LoadAsset\s*<\s*Shader\s*>\s*\(\s*(?P<argument>[^,)]+)'),
+    "AssetBundle.LoadAsset<Material>": re.compile(r'\bAssetBundle\.LoadAsset\s*<\s*Material\s*>\s*\(\s*(?P<argument>[^,)]+)'),
     "AssetDatabase.LoadAssetAtPath<Shader>": re.compile(r'\bAssetDatabase\.LoadAssetAtPath\s*<\s*Shader\s*>\s*\(\s*(?P<argument>[^,)]+)'),
+    "AssetDatabase.LoadAssetAtPath<Material>": re.compile(r'\bAssetDatabase\.LoadAssetAtPath\s*<\s*Material\s*>\s*\(\s*(?P<argument>[^,)]+)'),
 }
 _shader_lookup_rows = []
 for _cs_path in cs_files:
@@ -940,16 +947,25 @@ for _cs_path in cs_files:
                 "literal" if _literal else "dynamic-or-expression",
             ])
 
-write_csv("30-runtime-shader-lookups.csv", [
+write_csv("30-shader-material-lookup-calls.csv", [
     "script_path", "line", "api", "argument", "literal_lookup", "lookup_kind"
 ], _shader_lookup_rows)
+_runtime_shader_lookup_rows = [
+    _r for _r in _shader_lookup_rows
+    if not _r[2].startswith("AssetDatabase.")
+]
+_editor_shader_lookup_rows = [
+    _r for _r in _shader_lookup_rows
+    if _r[2].startswith("AssetDatabase.")
+]
 summary += [
-    "- Runtime Shader/Material lookup callsites: %s" % len(_shader_lookup_rows),
-    "- Literal Shader.Find/Resources/Addressables lookups: %s" %
-        sum(1 for _r in _shader_lookup_rows if _r[5] == "literal"),
-    "- Dynamic shader/material lookup expressions: %s" %
-        sum(1 for _r in _shader_lookup_rows if _r[5] != "literal"),
-    "- Runtime shader lookup report: 30-runtime-shader-lookups.csv",
+    "- Runtime Shader/Material lookup callsites: %s" % len(_runtime_shader_lookup_rows),
+    "- Literal runtime shader/material lookups: %s" %
+        sum(1 for _r in _runtime_shader_lookup_rows if _r[5] == "literal"),
+    "- Dynamic runtime shader/material lookups: %s" %
+        sum(1 for _r in _runtime_shader_lookup_rows if _r[5] != "literal"),
+    "- Editor AssetDatabase shader/material lookups: %s" % len(_editor_shader_lookup_rows),
+    "- Shader/material lookup report: 30-shader-material-lookup-calls.csv",
 ]
 (OUT / "00-summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
 
