@@ -721,3 +721,15 @@ El workflow estático actualizado terminó correctamente en el commit de herrami
 - El dry-run también verificó los seis objetivos Light2D con GUID/fileID de origen exactos y no escribió cambios en los prefabs.
 
 **Alcance de este éxito:** valida el scanner, la lógica de transformación YAML y los conteos contra los archivos versionados. No significa que el remapeo se haya aplicado ni que Unity haya importado los componentes reemplazados. Los 195 DebugUI y seis Light2D siguen intactos hasta la fase de migración controlada y validación Editor.
+
+
+## 40. CI del parche DTO: dry-run y pruebas completados (13-12-2026)
+
+El workflow [49048138218](https://github.com/ale5is/pvzecopavo/actions/runs/49048138218) terminó `success` en el commit `724c3a539e8df63a4eb85f8298b0bef99ed1809a`. Pasaron:
+- compilación Python de scanner y ambas herramientas de parche;
+- cuatro pruebas del remapeo YAML;
+- tres pruebas del parche `[System.Serializable]` (incluye las 25 declaraciones);
+- dry-run de los 25 DTO y dry-run de los 201 componentes;
+- escaneo del proyecto y validación/subida de los 29 reportes.
+
+Este run confirma que ambos parches opt-in están bien formados, que el inventario de objetivos coincide y que no se escriben cambios en modo predeterminado. No ejecutó Unity ni aplicó cambios C# o YAML. Los 25 DTO, 195 DebugUI y seis Light2D siguen sin modificarse.
