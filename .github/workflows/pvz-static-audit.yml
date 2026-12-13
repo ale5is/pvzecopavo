@@ -23,6 +23,8 @@ on:
       - "Tools/MigrationDrafts/MyBaseShader_SRPDefaultUnlit.shader"
       - "Tools/MigrationDrafts/LitBaseShader_SRPDefaultUnlit.shader"
       - "Tools/MigrationDrafts/Unlit_GameUnitShader_SRPDefaultUnlit.shader"
+      - "Tools/MigrationDrafts/ConfigureRenderer2DAndGLES2.cs"
+      - "Tools/test_renderer2d_migration_draft.py"
       - "Assets/**"
       - ".github/workflows/pvz-static-audit.yml"
   workflow_dispatch:
@@ -49,6 +51,9 @@ jobs:
 
       - name: Compile audit script
         run: python -m py_compile Tools/audit_static.py
+
+      - name: Test opt-in Renderer2D/GLES2 migration draft
+        run: python -m unittest Tools/test_renderer2d_migration_draft.py
 
       - name: Compile migration preparation tool
         run: python -m py_compile Tools/apply_unity_script_remaps.py
