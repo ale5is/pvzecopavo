@@ -1863,3 +1863,21 @@ Se corrigió el riesgo documental:
 - `GLES2_RENDERING_COMPATIBILITY_AUDIT.md` ahora clasifica el archivo como experimento no aprobado y describe el subshader CGPROGRAM/UnityCG real que falta, incluyendo el contrato pendiente de Light2D/BlendStyle 0 y normales.
 
 Esto es una corrección de la auditoría, no una solución de shader. No se tocó el shader original, materiales, escenas ni prefabs. El Renderer2D configurator permanece como borrador y no debe ejecutarse hasta que el shader real compile y las escenas se validen.
+
+
+## 43. UnityEvent huérfano: HostPassword/ConfirmPassword (13-12-2026)
+
+El reporte CI más reciente `15-unityevent-target-resolution.csv` tiene 187 eventos persistentes:
+- 167 métodos encontrados en el script objetivo.
+- 19 eventos apuntan a los scripts DebugUI con GUID sintético no resuelto; coinciden con el grupo de 195 componentes que tiene remapeo preparado.
+- **1 evento real no resuelto:** `Assets/Scenes/level0.unity:155509`, botón `Confirm` (GameObject fileID 191), dentro de `HostPassword` (GameObject fileID 1430), invoca `UIManager.ConfirmPassword` en el componente UIManager fileID 5764.
+
+La revisión exacta confirma:
+- `Assets/Scripts/00_Core/UIManager.cs` no declara `ConfirmPassword`; solo conserva una referencia a `ConfirmPanel`.
+- `HostPassword` tiene un botón hijo `Confirm`; su evento está habilitado (`m_CallState: 2`) y el target es el UIManager de la escena.
+- El flujo de red actual vive en `MultiplayerUI`: el componente está en el GameObject fileID 914 y tiene campos asignados `hostCanvas`, `hostPasswordInput`, `joinPasswordInput`, `relayHostPasswordInput` y `relayJoinPasswordInput`. Su método `StartHost()` toma directamente `hostPasswordInput` y arranca `OnlineNetworkServer.StartServer`.
+- El botón legado `HostPassword/Confirm` no está enlazado a `MultiplayerUI`; tampoco hay una prueba de que el panel legado siga siendo el flujo activo. Reasignarlo directamente a `StartHost` podría iniciar un servidor al confirmar un diálogo antiguo o duplicar el flujo del canvas nuevo.
+
+**Corrección segura aún no decidida:** comprobar en Unity Editor si `HostPassword` es alcanzable/visible en runtime y si hay scripts que activan ese panel. Si está obsoleto, retirar el listener persistente (o eliminar el panel solo tras confirmar que no hay referencias) manteniendo el flujo de `MultiplayerUI`. Si sigue siendo parte del flujo activo, implementar un método de confirmación explícito que valide el estado/entrada y delegue una sola vez a `MultiplayerUI.StartHost()`, con protección contra doble clic. No cambiar el destino del evento por suposición.
+
+**Estado:** único UnityEvent no resuelto fuera de los eventos DebugUI; requiere comprobación funcional en Editor. No se modificó escena ni runtime.
