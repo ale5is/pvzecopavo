@@ -236,3 +236,28 @@ La escena ya asigna `GameManager.StatsManager` al componente de `Canvas/MoreOpti
 Siete llamadas no protegidas dependen hoy de `StatsManager.Instance`: `Shovel.Update` (línea 134), tres ramas de `SeedBank.SetGridInfo` (2143/2168/2194), `GoOtherMap.GoOtherYard2` (124), `Magnetshroom.GetIron` (97) y `GoldMagnet.GetIron` (140). Si el usuario no abrió Statistics, estas rutas pueden acceder a null. Otros consumidores (`Sun`, `Vase`, `AcvmentManager`, `LVManager`, `LawnMower`, `StoreGoods`) ya usan guardas.
 
 **Destino de arquitectura:** separar `StatsService` (mutaciones/persistencia, siempre inicializado por CoreServices) de `StatisticsPageView` (ScrollView, filas y navegación). Como parche de migración, unificar las siete llamadas en `GameManager.TryAddStat(StatsEnum, amount)` o en la referencia serializada `GameManager.Instance.StatsManager` con guardas. Probar todos los eventos desde una partida nueva sin abrir MoreOption/Statistics y confirmar que cada contador se suma una sola vez.
+
+**Parche exacto para las dos rutas de mapa (preparado, no aplicado):**
+
+En `GoOtherYard()` y `GoOtherYard2()`, sustituir la escritura de estadísticas por la referencia serializada segura:
+
+```csharp
+if (GameManager.Instance != null && GameManager.Instance.StatsManager != null)
+{
+    GameManager.Instance.StatsManager.AddStatsNum(StatsEnum.ChangeMapNum);
+}
+```
+
+En ambos métodos, mantener el flag de UI pero no depender de un singleton inactivo:
+
+```csharp
+if (UIManager.Instance != null &&
+    UIManager.Instance.SetPanel != null &&
+    UIManager.Instance.SetPanel.isOpenMapFade &&
+    FadeEffPanel.Instance != null)
+{
+    FadeEffPanel.Instance.FadeIn();
+}
+```
+
+Si el diseño exige que `isOpenMapFade=true` siempre produzca transición, el servicio de fade debe pasar a bootstrap explícito y la ausencia debe ser un error de inicialización visible; no crear silenciosamente el panel desde `GoOtherMap`. El guard mostrado es el comportamiento seguro para el estado actual, donde el flag está desactivado por defecto.
