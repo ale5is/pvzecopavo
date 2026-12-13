@@ -733,3 +733,19 @@ El workflow [49048138218](https://github.com/ale5is/pvzecopavo/actions/runs/4904
 - escaneo del proyecto y validación/subida de los 29 reportes.
 
 Este run confirma que ambos parches opt-in están bien formados, que el inventario de objetivos coincide y que no se escriben cambios en modo predeterminado. No ejecutó Unity ni aplicó cambios C# o YAML. Los 25 DTO, 195 DebugUI y seis Light2D siguen sin modificarse.
+
+
+## 41. Seis estados Animator sin Motion: revisión contextual, no son seis fallos (13-12-2026)
+
+Se cotejaron los seis estados `m_Motion: {fileID: 0}` del índice estático con capas, transiciones y llamadas de los scripts:
+
+| Controller / state | Capa | Contexto confirmado | Clasificación |
+|---|---|---|---|
+| `Squash_Controller` / `New State` | Eye Layer | La capa ocular tiene peso 1; `Squash.SetEyeTex(100)` llama `PlayAnim("anim_blink", 1)`; el clip `anim_blink` vuelve al estado vacío | Estado neutral de ojos, intencional |
+| `ScaredyShroom_Controller` / `New State` | Eye Layer | `ScaredyShroom.SetEyeTex(100)` reproduce `anim_blink` en layer 1; el estado vacío es el reposo ocular | Estado neutral de ojos, intencional |
+| `FrontYardLeaf` / `New State` | Base Layer | `FrontYard.WindScaleReset`/actualización establece `Change=0` sin viento, `1` o `2` según dirección; las transiciones de controlador usan esos valores | Reposo sin viento, intencional |
+| `BackYardLeaf` / `New State` | Base Layer | `BackYard` establece `Change=0` sin viento y `1/2` según dirección; coincide con las transiciones | Reposo sin viento, intencional |
+| `Cage_Controller` / `New State` | Base Layer | `Cage.HurtThis` ejecuta `Animator.Play("CageSplit")` al romperse; el clip/estado no requiere transición desde el estado base | Reposo previo a ruptura, intencional |
+| `SlotMachine_Controller` / `New State` | Base Layer | `SlotMachine` reproduce `down` al iniciar, `up` durante el giro y `New State` al cerrar/ocultar la máquina | Reposo de máquina cerrada, intencional |
+
+**Conclusión:** no agregar clips vacíos ni crear transiciones automáticas. El informe estático los marca como candidatos porque ve `fileID: 0`, pero el contexto confirma estados neutrales o estados activados por código. Se mantienen los seis controladores sin cambios. La validación visual de cada animación sigue pendiente de Unity/Play Mode, pero estos seis registros no deben contarse como defectos confirmados ni repararse mecánicamente.
