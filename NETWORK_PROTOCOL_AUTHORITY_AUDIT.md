@@ -255,3 +255,16 @@ The command parser in `ChatInput` is not the authority boundary by itself. Gamep
 ## SynGrid serialization finding
 
 `SocketSave.SynGrid` is a public class with `Vector2 GridPos`, `bool isHave`, and `int[4] SynCode`, but its source has no `[Serializable]` attribute. It is sent by `OnlineNetworkServer.SendGridState` through `JsonUtility.ToJson` (message `3/7`) and received by `OnlineNetworkClient` through `JsonUtility.FromJson<SynGrid>` (message `3/7`). `Grid.HaveLeftLadder/HaveRightLadder` construct it with `SynCode[0]=2`, `SynCode[1]=1|2` and `isHave`; `Snow.DirctClear` also sends `SynCode[0]=1`, `SynCode[1]=lvl`. The client `Grid.ClientSynState` applies snow clear or ladder create/remove and reverses left/right for the opposing PvP team. This is a confirmed missing-attribute/callsite combination; the exact JSON payload and round-trip behavior still need to be captured in Unity Editor because the static check is source-based. Prepared fix: add `[System.Serializable]` to `SynGrid`, then round-trip test `GridPos`, `isHave`, and all four `SynCode` values and verify left/right ladder create/remove on host and client. Do not change message IDs or array code semantics.
+
+
+## 12. Desajuste productor/receptor en spawn de FrozenEvolution (13-12-2026)
+
+Se rastreó el camino completo de evolución:
+- `PlantBase.Frozen` activa `SeedBank.ReplacePlant`.
+- `ReplacePlant` confirma la nueva planta con `SPcode=3` y `NeedSun=-2`.
+- `PlantConfirm` publica ese valor en `PlantSpawn` y omite el efecto de colocación cuando el código es 3.
+- `OnlineNetworkClient.ProcessSpawn` solo acepta códigos 0 y 2; descarta 3 antes de crear la instancia.
+
+El servidor, por tanto, publica un código que el cliente rechaza. El cliente procesa la muerte de la instancia antigua, pero no recibe la nueva evolución. La corrección de receptor propuesta es permitir exactamente `0, 2, 3` y pasar `NeedSun=-2` al `PlantConfirm` del cliente cuando el código sea 3; no abrir el filtro a códigos desconocidos.
+
+La evidencia y el parche exacto están en R-19 de `STATIC_REGRESSION_RISK_MATRIX.md`. Falta prueba host/cliente en Play Mode. No se modificó runtime.
