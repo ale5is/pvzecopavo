@@ -1167,3 +1167,20 @@ Se siguió `SlotMachine.OnMouseDown`: si `GameManager.Instance.isOnline` es true
 **Conclusión:** la máquina tragamonedas online está deshabilitada explícitamente, no es una función online activa que se haya roto accidentalmente por el rechazo. El paquete tipo 14, `SendSlotMBag` y `ClientSyn(SlotMchBag)` son compatibilidad/residuos sin productor activo encontrado. La función online solo debe volver cuando exista una transacción servidor-autoritativa por jugador: coste cobrado una sola vez, RNG ejecutado en servidor, premio calculado en servidor, identidad ligada a la conexión, ID anti-replay, resultado replicado y persistencia/reconexión coherentes. No usar el payload de cliente para elegir premio, tipo de carta, cantidad ni posición de spawn.
 
 **Estado:** R-06/R-07 pasan de “regresión activa probable” a “ruta legacy explícitamente deshabilitada, sin productor activo en el inventario estático”. La experiencia online de la máquina tragamonedas sigue sin estar disponible por diseño. No se modificó el protocolo ni el runtime.
+
+
+## 48. R-08 reconexión: ciclo real del token y límites de la propuesta (13-12-2026)
+
+El flujo exacto del servidor:
+- `LoadLv` genera un entero de seis dígitos por cada conexión de cliente, único entre los valores actualmente guardados en `reconnectCodes`, y lo envía en `LoadLVBag.ReCntCode`.
+- `ValidatePlayer` solo exige el token si `CanReConnect(info)` encuentra el nombre en `reConnectPlayer`; si el nombre no está en esa lista, el código no habilita una reconexión.
+- Al reconectar correctamente, `AddNewPlayer` quita `reconnectCodes[player.Name]`.
+- Al desconectar durante partida, `RemovePlayer` mueve el jugador a `reConnectPlayer`; no borra el token.
+- Al abandonar/expulsar definitivamente, `RemoveDone` actualiza UI/equipo/espectador, pero no elimina el token. `GiveUpReConnect` vacía `reConnectPlayer` después de `RemoveDone`, pero tampoco limpia los códigos individuales.
+- `ClearServerState` sí vacía todo el diccionario. Los códigos huérfanos no permiten entrar por sí solos porque `CanReConnect` depende de la lista; sí permanecen ocupando valores hasta nuevo ingreso con el mismo nombre o cierre de sesión.
+
+**Riesgos confirmados:** espacio de 900.000 códigos, generador `UnityEngine.Random` no criptográfico, ausencia de expiración explícita por credencial y entradas obsoletas tras `GiveUpReConnect/RemoveDone`. No se encontró evidencia de que un código obsoleto sea aceptado si el nombre ya no está en `reConnectPlayer`. No afirmar que exista explotación remota sin conocer el rate limit efectivo de la ruta de conexión y la exposición de ese mensaje.
+
+**Parche de limpieza de bajo riesgo para una fase posterior:** cuando `RemoveDone(player)` finalice la elegibilidad de reconexión, retirar `reconnectCodes.Remove(player.Name)`; no hacerlo en la desconexión recuperable ni antes de que `ValidatePlayer` compare el código. `GiveUpReConnect` debe retirar cada nombre de forma explícita y luego limpiar la lista. La generación de credenciales debe migrar a `System.Security.Cryptography.RandomNumberGenerator` manteniendo inicialmente el tipo `int`/rango wire actual para compatibilidad, y después versionar el protocolo si se decide aumentar entropía a token opaco largo. Una migración de tipo int→string no es compatible con clientes antiguos y no debe hacerse en silencio.
+
+**Pruebas:** desconexión recuperable, reconexión correcta/incorrecta, abandono voluntario, expulsión, GiveUpReConnect, nueva sesión con el mismo nombre, dos jugadores con tokens distintos, token expirado y reinicio del servidor. Verificar que un código antiguo nunca autorice a un nombre fuera de `reConnectPlayer`. No se modificó el protocolo.
