@@ -240,6 +240,7 @@ public static class ProjectAuditRunner
     private static void AuditDtoJsonRoundTrips()
     {
         Summary.AppendLine("## JsonUtility DTO round-trip smoke tests");
+        Summary.AppendLine("- Diagnostic only: FAIL/ERROR records a serialization finding and does not abort the read-only audit.");
 
         SocketSave.SynGrid grid = new SocketSave.SynGrid
         {
