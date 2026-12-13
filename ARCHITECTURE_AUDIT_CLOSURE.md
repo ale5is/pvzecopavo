@@ -992,3 +992,17 @@ La inspección YAML de `Assets/Scenes/level0.unity` confirmó la causa del fallo
 - La referencia serializada de `GameManager.StatsManager` sí existe aunque el GameObject del componente esté inactivo; el método de instancia `AddStatsNum` se puede invocar por esa referencia sin depender de `StatsManager.Instance`.
 
 Esto valida el diseño de `GameManager.TryRecordStat` propuesto: resolver el servicio por la referencia estable del GameManager activo, no por el singleton de una vista/página inactiva. No se activó StatisticsPage ni se alteró el Canvas.
+
+
+## 51. Corrección del alcance StatsManager: inventario completo de 22 llamadas, no solo las ocho iniciales (13-12-2026)
+
+Al cruzar el CSV completo de callers de `StatsManager.AddStatsNum` se detectaron 22 llamadas en 15 ubicaciones, no solo las ocho primeras que cubría la versión inicial del parche. La herramienta se amplió y ahora valida **22 reemplazos en 14 archivos**, todos hacia `GameManager.TryRecordStat`:
+- Las 7 llamadas directas vía `StatsManager.Instance` y las llamadas directas vía `GameManager.Instance.StatsManager`.
+- Los bloques con null-check que antes omitían silenciosamente la estadística si la página estaba inactiva: `GameManager`, `Sun` (2), `Allcoin`, `AcvmentManager`, `StoreGoods`, `LVManager` (3), `Vase`, `LawnMower` y `PlayerManager`.
+- `SkyManager` también usaba su referencia serializada privada `statsManager`; en `level0.unity` esa referencia apunta al mismo componente `5721` que `GameManager.StatsManager`, por lo que la herramienta lo centraliza sin quitar ni alterar el campo serializado de la escena.
+
+La herramienta ahora aborta si falta cualquiera de las 22 coincidencias; conserva las condiciones externas de gameplay (p. ej. `!IsClicked`, incremento real de dinero, lado servidor, etc.) y conserva `Equips.Count` como cantidad. El helper se inserta una sola vez en `GameManager`.
+
+El workflow [49049667926](https://github.com/ale5is/pvzecopavo/actions/runs/49049667926) terminó `success`. En logs se verificó explícitamente: `Summary: 22 AddStatsNum callsites + 1 central helper validated` y `DRY RUN: no gameplay source files written.` También pasaron las pruebas unitarias, el dry-run DTO, el dry-run 195+6 remaps, el escaneo y los 29 reportes.
+
+**Corrección de estado:** la sección 49 describe la primera versión limitada a ocho callsites y queda supersedida por esta ampliación. El parche completo sigue sin aplicarse a los scripts runtime; solo está validado como transformación textual.
