@@ -167,10 +167,8 @@ internal static class ConfigureRenderer2DAndGLES2
             createdRendererAsset = true;
         }
 
-        SerializedObject rendererSerialized = new SerializedObject(renderer2D);
-        SerializedProperty blendStyles =
-            rendererSerialized.FindProperty("m_LightBlendStyles");
-        if (blendStyles == null || blendStyles.arraySize < 1)
+        if (renderer2D.lightBlendStyles == null ||
+            renderer2D.lightBlendStyles.Length < 1)
         {
             if (createdRendererAsset)
                 AssetDatabase.DeleteAsset(Renderer2DAssetPath);
@@ -196,8 +194,7 @@ internal static class ConfigureRenderer2DAndGLES2
             EditorUtility.SetDirty(pipeline);
         }
 
-        cameraRendererIndex.intValue = 1;
-        serializedCamera.ApplyModifiedPropertiesWithoutUndo();
+        cameraData.SetRenderer(1);
         EditorUtility.SetDirty(cameraData);
         EditorSceneManager.MarkSceneDirty(activeScene);
         AssetDatabase.SaveAssets();
