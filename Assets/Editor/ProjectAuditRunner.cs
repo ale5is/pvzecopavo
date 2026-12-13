@@ -247,8 +247,7 @@ public static class ProjectAuditRunner
             isHave = true,
             SynCode = new[] { 1, 2, 3, 4 }
         };
-        RecordDtoRoundTrip("SynGrid", JsonUtility.ToJson(grid),
-            JsonUtility.FromJson<SocketSave.SynGrid>(JsonUtility.ToJson(grid)),
+        RecordDtoRoundTrip("SynGrid", grid,
             copy => copy != null && copy.GridPos == grid.GridPos && copy.isHave == grid.isHave &&
                 copy.SynCode != null && copy.SynCode.Length == 4 &&
                 copy.SynCode[0] == 1 && copy.SynCode[1] == 2 &&
@@ -259,8 +258,7 @@ public static class ProjectAuditRunner
             PlayerName = "audit-player",
             Pos = new Vector2(2.5f, 7.25f)
         };
-        RecordDtoRoundTrip("PlayerMap", JsonUtility.ToJson(playerMap),
-            JsonUtility.FromJson<SocketSave.PlayerMap>(JsonUtility.ToJson(playerMap)),
+        RecordDtoRoundTrip("PlayerMap", playerMap,
             copy => copy != null && copy.PlayerName == playerMap.PlayerName && copy.Pos == playerMap.Pos);
 
         SocketSave.FallHailSpawn hail = new SocketSave.FallHailSpawn
@@ -269,8 +267,7 @@ public static class ProjectAuditRunner
             pos = new Vector2(4.5f, 8.25f),
             scale = 1.5f
         };
-        RecordDtoRoundTrip("FallHailSpawn", JsonUtility.ToJson(hail),
-            JsonUtility.FromJson<SocketSave.FallHailSpawn>(JsonUtility.ToJson(hail)),
+        RecordDtoRoundTrip("FallHailSpawn", hail,
             copy => copy != null && copy.type == hail.type && copy.pos == hail.pos &&
                 Mathf.Approximately(copy.scale, hail.scale));
 
@@ -280,8 +277,7 @@ public static class ProjectAuditRunner
             line = 4,
             Pos = new Vector2(5.5f, 9.25f)
         };
-        RecordDtoRoundTrip("MeltSpawn", JsonUtility.ToJson(melt),
-            JsonUtility.FromJson<SocketSave.MeltSpawn>(JsonUtility.ToJson(melt)),
+        RecordDtoRoundTrip("MeltSpawn", melt,
             copy => copy != null && copy.Type == melt.Type && copy.line == melt.line && copy.Pos == melt.Pos);
 
         SocketSave.VaseSpawn vase = new SocketSave.VaseSpawn
@@ -290,8 +286,7 @@ public static class ProjectAuditRunner
             vaseType = (VaseType)1,
             GridPos = new Vector2(6.5f, 10.25f)
         };
-        RecordDtoRoundTrip("VaseSpawn", JsonUtility.ToJson(vase),
-            JsonUtility.FromJson<SocketSave.VaseSpawn>(JsonUtility.ToJson(vase)),
+        RecordDtoRoundTrip("VaseSpawn", vase,
             copy => copy != null && copy.OnlineId == vase.OnlineId &&
                 copy.vaseType == vase.vaseType && copy.GridPos == vase.GridPos);
 
@@ -302,20 +297,22 @@ public static class ProjectAuditRunner
             type2 = (WeatherType)2,
             WeSc2 = 23
         };
-        RecordDtoRoundTrip("TimetableSyn", JsonUtility.ToJson(timetable),
-            JsonUtility.FromJson<SocketSave.TimetableSyn>(JsonUtility.ToJson(timetable)),
+        RecordDtoRoundTrip("TimetableSyn", timetable,
             copy => copy != null && copy.type == timetable.type && copy.WeSc == timetable.WeSc &&
                 copy.type2 == timetable.type2 && copy.WeSc2 == timetable.WeSc2);
 
         Summary.AppendLine();
     }
 
-    private static void RecordDtoRoundTrip<T>(string name, string json, T copy, Func<T, bool> verify)
+    private static void RecordDtoRoundTrip<T>(string name, T source, Func<T, bool> verify)
     {
         bool passed = false;
+        string json = "";
         string error = "";
         try
         {
+            json = JsonUtility.ToJson(source);
+            T copy = JsonUtility.FromJson<T>(json);
             passed = verify(copy);
         }
         catch (Exception exception)
