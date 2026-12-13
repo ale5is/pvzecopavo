@@ -120,7 +120,7 @@ El evento de level0.unity apunta al componente UIManager en Canvas y declara Con
 
 ## Elementos que no se deben declarar resueltos por análisis estático
 
-La auditoría estructural de Unity Editor sí se ejecutó el 12-12-2026 con Unity 2022.3.62f3 y `ProjectAuditRunner.RunBatch` (run [49029333543](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543), artefacto 16640288412). Recorrió 247/250 prefabs y 2/2 escenas; los tres prefabs restantes fallan al cargarse por estructura multi-root. La ejecución fue de solo lectura y no realizó Play Mode ni build de juego. La validación funcional real de input, rendering, física, pooling, save/load, multiplayer, reconexión, shaders, rendimiento y Android/Windows sigue requiriendo pruebas de Editor/Play Mode y dispositivos/plataformas.
+La auditoría estructural de Unity Editor se ejecutó el 13-12-2026 con Unity 2022.3.62f3 y `ProjectAuditRunner.RunBatch` (run [49029333543, attempt 3](https://github.com/ale5is/clickINTELINTE/actions/runs/49029333543), artefacto 16646082732). Recorrió 250/250 prefabs y 2/2 escenas con guard SWF temporal, en modo read-only; no ejecutó Play Mode ni build de juego. El runner actual incluye un gate estricto y reset de estado posteriores al attempt 3; se requiere nueva ejecución manual para validar esos cambios. La validación funcional real de input, rendering, física, pooling, save/load, multiplayer, reconexión, shaders, rendimiento y Android/Windows sigue requiriendo pruebas de Editor/Play Mode y dispositivos/plataformas.
 
 
 ## Addendum: bloqueo de integridad de assets detectado en Unity (12-12-2026)
