@@ -762,3 +762,4 @@ Se añadió `Tools/prepare_server_placement_grid_fix.py` y `Tools/test_prepare_s
 ### FrozenEvolution — resultado de reemplazo y sync obsoleto
 
 Se preparó `Tools/prepare_frozen_replace_result_fix.py` con tests. Añade resultado `NotStarted/Replaced/OldPlantRemoved`, mantiene el wrapper `ReplacePlant` por compatibilidad, comprueba dependencias PvP antes de consumir la planta antigua y evita enviar `SynCode[1]=3` con el OnlineId retirado. El camino `NotStarted` conserva el sync del objeto antiguo. El nuevo prefab continúa iniciándose con `FrozenLevel=0`, comportamiento actual pendiente de confirmar en Play Mode. Esto no cierra R-63/R-64/R-65 ni aplica runtime.
+**Límite R-62:** el preparador cubre el flujo FrozenEvolution y el guard `RatThis` offline. No añade aún un `return false` general en `PlantConfirm`, porque R-63 demuestra nueve callers que ignoran ese retorno; esa preflight debe introducirse al migrar coordinadamente los 14 callers a un resultado tipado.
