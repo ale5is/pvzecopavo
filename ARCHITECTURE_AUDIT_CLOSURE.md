@@ -1425,3 +1425,93 @@ if (gridByWorldPos == null)
 ```
 
 **Pruebas:** mover una planta y un zombi desde una Grid válida hasta fuera del mapa; volver a entrar; pasar por encima de UI con el preview activo; probar PvP remoto y host; probar selección tipo columna; cancelar con botón derecho. Verificar que los previews remotos reciben `PlantType.Nope/ZombieType.Nope` y que no se borra el preview al cruzar UI. No se modificó runtime.
+
+
+## 56. R-13 consumidores de Grid en AnimationEvents: fallback seguro y límites de gameplay (13-12-2026)
+
+Se cotejaron los tres consumidores más directos de la matriz espacial con sus métodos completos:
+
+### DolphinriderZombie.SpecialAnimEvent4
+
+`GetFarestGrid` puede devolver null; si la distancia excede 4.2, la segunda búsqueda también puede devolver null. Ambas rutas dereferencian `grid.Position`. El propio método ya contempla `CheckHigh()` con movimiento a la posición actual, por lo que el fallback menos invasivo cuando no hay Grid es mantener la posición actual y continuar la rutina de entrada al agua, sin elegir otra línea:
+
+```csharp
+Grid grid = MapManager.Instance != null
+    ? MapManager.Instance.GetFarestGrid(
+        base.transform.position,
+        base.IsFacingLeft,
+        base.CurrLine)
+    : null;
+
+if (grid == null)
+{
+    StartCoroutine(MoveTo(base.transform.position));
+    return;
+}
+
+if (Vector2.Distance(base.transform.position, grid.Position) > 4.2f)
+{
+    Grid fallback = MapManager.Instance.GetGridByWorldPos(
+        base.transform.position + new Vector3(-4.2f, 0f),
+        base.CurrLine);
+
+    if (fallback != null)
+        grid = fallback;
+}
+
+Vector2 position = grid.Position;
+position.x -= 0.3f;
+StartCoroutine(MoveTo(position));
+```
+
+Si la segunda consulta falla, se conserva la Grid original, en vez de sustituirla por null.
+
+### Polevaulter.SpecialAnimEvent6
+
+La consulta desplazada 2.4 unidades puede quedar fuera del mapa. El fallback debe mantener la línea actual y no seleccionar una Grid de otra línea:
+
+```csharp
+Grid landingGrid = MapManager.Instance != null
+    ? MapManager.Instance.GetGridByWorldPos(
+        base.transform.position + new Vector3(-2.4f, 0f, 0f),
+        base.CurrLine)
+    : null;
+
+float landingY = landingGrid != null
+    ? landingGrid.Position.y
+    : (base.CurrGrid != null
+        ? base.CurrGrid.Position.y
+        : base.transform.position.y);
+
+StartCoroutine(MoveDown(landingY));
+```
+
+### SquashZombie.DoDown
+
+La coroutine dereferencia la Grid al inicio y vuelve a depender de `base.CurrGrid` para el daño por línea. El fallback coherente es usar la Grid actual del zombi si la consulta por posición no resuelve; si tampoco existe, no aplicar daño ni continuar con accesos a línea:
+
+```csharp
+Grid grid = MapManager.Instance != null
+    ? MapManager.Instance.GetGridByWorldPos(
+        base.transform.position,
+        base.CurrLine)
+    : null;
+
+if (grid == null)
+    grid = base.CurrGrid;
+
+if (grid == null)
+{
+    Debug.LogWarning(
+        "[SquashZombie] Impact aborted: no valid grid for landing.");
+    yield break;
+}
+```
+
+Después, las dos llamadas de daño deben usar `grid.Point.y` en lugar de dereferenciar `base.CurrGrid.Point.y` sin protección. El daño solo se ejecuta cuando existe una línea válida.
+
+### BungiZombie
+
+La ruta autoritativa de creación `ZombieManager.OutBungiSky` sí resuelve Grid antes de crear el bungee y llama `component.Init(..., grid.Position)`; en ese flujo, `SpawnGrid` debería poder reconstruirse desde `SpawnPos`. El riesgo restante es el momento de recepción del paquete `ServerInitInfo/OnlineSyn` en cliente si MapManager/GridList aún no está lista. `BungiZombie.InitZombieHpState`, `ServerInitInfo`, `SpecialAnimEvent1` y las coroutines `MoveDown/MoveUp` usan `SpawnGrid` sin guard en varias líneas. No aplicar un `DirectDead` inmediato en cliente: podría desincronizar una entidad ya registrada. La solución correcta debe diferir la aplicación del estado hasta que la Grid esté disponible o descartar el mensaje de spawn completo antes de registrar el zombie; eso requiere probar el orden de LoadLV, creación de mapas y sincronización NGO.
+
+**Estado:** los tres primeros tienen snippets de guard/fallback sin cambiar la línea de gameplay; Bungi requiere solución de orden de sincronización. No se modificó runtime.
