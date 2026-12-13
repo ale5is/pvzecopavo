@@ -1703,19 +1703,24 @@ En el bloque final que aplica `RatThis`, añadir `SpectatorList.Instance != null
 **Pruebas obligatorias:** host PvP con ambos singletons presentes; host PvP sin PvPSelector; host PvP sin SpectatorList; offline PvP sin SpectatorList; evolución congelada con dependencia ausente (la planta antigua permanece activa y conserva Grid/FrozenLevel); ninguna llamada a SpawnPlant ni cobro cuando el preflight falla. No se modificó runtime.
 
 
-### 62.1 Dependencia SpectatorList: CheckPlant también la usa sin preflight
+### 62.1 Dependencia SpectatorList y sobrecargas distintas de IsSameTeam
 
-La lectura completa de `SeedBank.CheckPlant` (líneas 1580–1884) confirmó que comprueba `PvPSelector.Instance != null`, pero acto seguido llama `PvPSelector.Instance.IsSameTeam(...)` sin comprobar `SpectatorList.Instance`. `PlantConfirm` tiene la misma dependencia en su bloque de publicación y su bloque final `RatThis`. `PvPSelector.IsSameTeam` desreferencia `GameManager.Instance` y `SpectatorList.Instance` internamente.
+La lectura completa corrigió una distinción importante:
+- \`PvPSelector.IsSameTeam(string PlayerName)\` usa \`GameManager.Instance\` y \`SpectatorList.Instance\` para tratar espectadores; no tiene null-check interno.
+- \`PvPSelector.IsSameTeam(string PlayerName, string Name2)\` solo compara \`RedTeamNames/BlueTeamNames\`; no consulta \`SpectatorList\`.
+- \`SeedBank.CheckPlant\` usa la sobrecarga de dos argumentos para comparar al dueño de la planta ocupante; ya comprueba \`PvPSelector.Instance\` antes. No necesita \`SpectatorList\` para ese callsite.
+- \`SeedBank.PlantConfirm\` usa la sobrecarga de un argumento en la publicación host y en el bloque final \`RatThis\`; esos dos lugares sí requieren \`PvPSelector\` y \`SpectatorList\`.
+- \`Shovel.ClearPlant\` y \`Glove.GetTarget\` llaman a ambas sobrecargas sin comprobar \`PvPSelector.Instance\`; además, sus guards de entrada leen \`SpectatorList.Instance.LocalIsSpectator\` sin null-check. Los handlers de red de Glove sí comprueban \`PvPSelector.Instance\` antes de llamar a la sobrecarga de dos argumentos, por lo que no dependen de SpectatorList.
 
-Por tanto, el preflight debe aplicarse en los tres puntos:
-1. `CheckPlant`: si LV es PvP y falta `PvPSelector` o `SpectatorList`, devolver false antes de `IsSameTeam`.
-2. `PlantConfirm`: si se va a publicar en PvP y falta cualquiera de los dos, devolver false antes de Imitater/SpawnPlant/InitForPlace/cobro; el bloque final `RatThis` también requiere ambos.
-3. `TryReplacePlant`: misma condición antes de instanciar y, sobre todo, antes de `plant.Dead()`.
+Por tanto, ajustar el preflight así:
+1. \`CheckPlant\`: mantener el guard actual de \`PvPSelector.Instance\`; no añadir una dependencia SpectatorList que esa sobrecarga no usa.
+2. \`PlantConfirm\`: en PvP host, comprobar \`PvPSelector.Instance != null && SpectatorList.Instance != null\` antes de Imitater/SpawnPlant/InitForPlace/cobro. El bloque final \`RatThis\` solo llama a la sobrecarga de un argumento si ambos están presentes.
+3. \`TryReplacePlant\`: misma condición antes de instanciar y antes de \`plant.Dead()\`.
+4. \`Shovel.ClearPlant\` y \`Glove.GetTarget\`: cancelar la acción si falta \`PvPSelector\` o \`SpectatorList\`; sus guards de entrada también deben ser null-safe.
 
-No basta con hacer que `IsSameTeam` devuelva false silenciosamente: varios callers interpretan false como "equipo contrario" y pueden invertir coordenadas o aplicar comportamiento enemigo. La solución arquitectónica correcta es introducir `TryIsSameTeam(..., out bool sameTeam)` con resultado separado de "dependencias no disponibles", y actualizar todos los callers para cancelar la operación ante ese tercer estado. Hasta entonces, los preflights explícitos en CheckPlant/PlantConfirm/TryReplacePlant son el parche seguro.
+No basta con hacer que \`IsSameTeam(string)\` devuelva false silenciosamente: algunos callers interpretan false como "equipo contrario" y pueden invertir coordenadas o aplicar comportamiento enemigo. La solución arquitectónica correcta es introducir \`TryIsSameTeam(..., out bool sameTeam)\` con resultado separado de "dependencias no disponibles", y actualizar callers para cancelar la operación ante ese tercer estado.
 
-Pruebas adicionales: CheckPlant PvP con PvPSelector presente pero SpectatorList ausente debe devolver false sin excepción; IsSameTeam no debe convertir dependencias faltantes en una decisión de equipo; Shovel/Glove deben cancelar la acción ante contexto PvP incompleto en lugar de asumir equipo contrario.
-
+Pruebas adicionales: CheckPlant PvP con PvPSelector ausente devuelve false sin excepción; PlantConfirm PvP con PvPSelector presente pero SpectatorList ausente devuelve false antes de SpawnPlant; Shovel/Glove cancelan la acción ante contexto PvP incompleto; los handlers de red de Glove siguen funcionando con la sobrecarga de dos argumentos sin depender de SpectatorList.
 
 ## 63. PlantConfirm: nueve de catorce callers ignoran el resultado (13-12-2026)
 
