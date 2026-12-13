@@ -64,7 +64,7 @@ class LitPlantGLES2DraftTests(unittest.TestCase):
 
     def test_gles2_subshader_removes_instancing_and_styles_1_to_3(self):
         draft = TOOL.generate(SAMPLE)
-        fallback = draft.split("GLES2 fallback:", 1)[1]
+        fallback = draft.split("EXPERIMENTAL DRAFT ONLY", 1)[1]
         self.assertNotIn("#pragma multi_compile_instancing", fallback)
         for style in (1, 2, 3):
             self.assertNotIn(f"#pragma multi_compile USE_SHAPE_LIGHT_TYPE_{style}", fallback)
