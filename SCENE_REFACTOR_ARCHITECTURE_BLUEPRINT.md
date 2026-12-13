@@ -101,12 +101,12 @@ Una dependencia no se considera inexistente porque no aparezca como llamada dire
 
 ## Hallazgos de integridad que bloquean el movimiento
 
-La última ejecución Unity del Editor identificó 200 componentes Missing Script en prefabs inspeccionados, cuatro referencias de objeto perdidas, tres prefabs que no pudieron abrirse y un UnityEvent que no resuelve `UIManager.ConfirmPassword`. Hay 195 Missing Script agrupados en prefabs DebugUI y cinco en Star, Zombie_jackson, RhombusPortal y SquarePortal. También falta clasificar la referencia SWF del jefe. No se debe mover ni eliminar ninguno de estos componentes hasta recuperar GUID, clase, asignación y uso.
+La primera ejecución Unity identificó 200 Missing Script y recorrió 247/250 prefabs; la pasada completa posterior (run 49029333543 attempt 3) recorrió 250/250 y actualizó el total a **201 Missing Script**: 195 DebugUI + 6 Light2D (Star 1, Zombie_jackson 2, RhombusPortal 1, SquarePortal 1, Zombie_digger 1). Confirmó **6 referencias perdidas**: cuatro referencias de luz (Star.light2, DiggerZombie.HatLight, Jackson SpotLight/CircleLight) y dos clips SWF (Zombie_boss y Zombie_digger). Persiste un UnityEvent sin método: `UIManager.ConfirmPassword`. No mover ni eliminar componentes hasta restaurar GUID/clase/clip y validar su uso.
 
 ## Estado
 
 - Esta es una propuesta de destino, no una escena nueva ya creada.
-- El auditor CI ya genera los informes estáticos 01–28, y el runner Unity Editor produjo los informes estructurales de jerarquía y referencias para 2/2 escenas y 247/250 prefabs. El inventario por método/dependencias es estático; los tres prefabs multi-root aún requieren una ruta de inspección segura y no se deben declarar cubiertos.
+- El auditor CI genera los informes estáticos 01–28. El runner Unity Editor ya produjo informes estructurales de 2/2 escenas y 250/250 prefabs mediante el guard SWF temporal; el nuevo gate estricto para fallar en recorridos parciales debe repetirse con licencia. El inventario por método/dependencias sigue siendo estático y no sustituye Play Mode.
 - No se modificaron escenas, prefabs, gameplay ni protocolos.
 - No se ejecutó compilación del juego.
 - PR #4 permanece Draft y `main` no se toca.
@@ -114,7 +114,7 @@ La última ejecución Unity del Editor identificó 200 componentes Missing Scrip
 
 ### Actualización de preparación de integridad (12-12-2026)
 
-Los 195 Missing Script DebugUI ya tienen un mapa de GUID/clase exacto y validado estáticamente (195/195, cero sin mapear; run 49038159560). Los cinco componentes gameplay también tienen GUID Light2D histórico identificado. Esto prepara una reparación acotada, pero no equivale a haber modificado o validado los prefabs en Unity. La inspección YAML de EFObj, Heronsbill y Zombie_digger muestra un Transform raíz cada uno. La causa del segundo root del Editor está identificada en `FTRuntime.SwfClip/SwfClipController` (`ExecuteInEditMode` → `OnEnable` → `SwfManager.GetInstance(true)` → `new GameObject("SwfManager")`). `ProjectAuditRunner` incorpora un singleton temporal inactivo en una escena auxiliar para evitar esa raíz adicional sin tocar assets/runtime; el run 49029333543, attempt 2, falló antes del recorrido porque Batch Mode no permite crear una escena aditiva sobre una escena untitled/unsaved; el runner ya usa `NewSceneMode.Single` en ese caso. Attempt 3 debe confirmar 250/250 antes de cerrar el hallazgo. El inventario de escenas ya está generado para las 2/2 escenas; no queda pendiente su extracción, sino su clasificación arquitectónica y la validación de referencias cruzadas.
+Los 195 Missing Script DebugUI tienen mapa GUID/clase validado 195/195 (run 49038159560). Los seis Light2D también tienen GUID URP 14.0.12 identificado; Unity Editor attempt 3 confirmó los seis y las referencias perdidas de Star, Jackson y Digger. La restauración no se ha aplicado. EFObj, Heronsbill y Zombie_digger ya se cargan con el guard SWF temporal y el recorrido confirmó 250/250. El runner actual añade un gate estricto de cobertura 100% y conserva los CSV aunque falle; debe repetirse con la licencia para validar ese nuevo gate. El inventario de escenas está completo para 2/2; falta la clasificación semántica de ownership y referencias cruzadas por instancia.
 
 
 El informe `28-script-migration-catalog.csv` reúne los 472 scripts en una fila por ruta y cruza su dirección de refactor con cada escena/prefab donde está adjunto. Se validó 472/472 contra las matrices 16 y 21; se debe usar como índice de trabajo para asignar owner y destino a cada script antes de dividir escenas.
