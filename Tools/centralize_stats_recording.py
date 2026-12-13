@@ -105,7 +105,7 @@ REPLACEMENTS = {
     ],
 }
 
-FILES = ["Assets/Scripts/00_Core/GameManager.cs", *REPLACEMENTS.keys()]
+FILES = list(dict.fromkeys(["Assets/Scripts/00_Core/GameManager.cs", *REPLACEMENTS.keys()]))
 
 
 def transform(files: dict[str, str]):
