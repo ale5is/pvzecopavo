@@ -761,3 +761,32 @@ Se amplió el rastreo del evento en `Assets/Scenes/level0.unity`:
 - El flujo actual de `MultiplayerUI` toma la contraseña desde `hostPasswordInput` y ejecuta `CreateGame()`/`OnlineNetworkServer.StartServer(..., password)`; Relay usa `CreateRelayGame()`. No depende de `UIManager.ConfirmPassword`.
 
 **Diagnóstico actualizado:** el listener roto está dentro de un panel legacy que no forma parte de los cuatro canvas conectados al flujo actual de `MultiplayerUI`. Es muy probable que sea UI obsoleta, no una interrupción del flujo de host vigente. Aun así, no se elimina el panel ni se redirige el botón en auditoría: antes de migrar se debe comprobar que ningún código lo activa por nombre/reflexión y que ningún evento externo depende de él. Si se confirma que no tiene consumidores, el reemplazo más conservador es retirar solo el listener inválido (o el panel legacy completo en un cambio separado), conservando los cuatro canvas y sus campos de contraseña actuales. No añadir un método vacío ni conectar a `CreateGame` sin cambiar el contexto de formulario.
+
+
+## 43. ReplacePlant: ruta real de FrozenEvolution y contrato de replicación (13-12-2026)
+
+El índice de callers confirma que `SeedBank.ReplacePlant(PlantBase, PlantType)` tiene un único caller textual: `PlantBase.Frozen()` (línea base 1181). No es un reemplazo genérico de plantas.
+
+### Secuencia observada en código
+
+1. `PlantBase.Frozen()` incrementa `FrozenLevel`. En el branch de evolución, el servidor emite primero un `SynItem` de tipo Plant con `SynCode[1]=6` para reproducir el efecto de congelación en el cliente.
+2. Obtiene el prefab de efecto `FrozenEvolutionParticle` y llama `SeedBank.Instance.ReplacePlant(this, FrozenEvolution)`.
+3. `ReplacePlant` instancia el nuevo tipo, copia `PlacePlayer`, guarda `currGrid`, ejecuta `plant.Dead()` sobre la entidad antigua y llama `PlantConfirm(newPlant, currGrid, -2, 3, newPlant.PlacePlayer)`.
+4. `Dead()` limpia relaciones/grid y, en servidor, envía el mensaje de muerte para el `OnlineId` antiguo.
+5. `PlantConfirm` asigna un nuevo `OnlineId` en servidor, emite `PlantSpawn` (type1/type2 = 2/0), inicializa con `SPcode != 3` igual a false y usa `NeedSun=-2` para no cobrar soles.
+6. Al volver de `ReplacePlant`, `Frozen()` envía el mensaje `SynItem` de estado congelado (type1/type2 = 1/6) con `SynCode[1]=3` y el `OnlineId` del objeto antiguo. El handler cliente busca por ese ID y llama `OnlineSynPlant`; si el orden fiable de mensajes ya procesó muerte + spawn, el objeto antiguo ya no está y este último estado no encontrará entidad.
+
+### Punto que requiere caracterización, no parche especulativo
+
+El nuevo objeto nace con el estado por defecto de `PlantBase`; `ReplacePlant` no copia `FrozenLevel`, `isFrozen`, ni el `OnlineId` anterior. El último mensaje de congelación usa el ID anterior. Esto puede ser intencional si la evolución reinicia el estado de congelación; también puede ser una sincronización redundante/obsoleta. No cambiarlo sin definir el comportamiento de diseño.
+
+Además, `Dead()` llama a `ClearGrid`, que también procesa `CarryPlant` y `ProtectPlant`; la sustitución no es una asignación simple de tipo y debe probarse con plantas base, protectoras y portadoras. El caller de `Frozen()` propaga el congelamiento a algunas relaciones, pero no en todos los vectores/estados.
+
+### Pruebas requeridas antes de extraer o refactorizar
+
+- Host + un cliente: evolucionar cada tipo que declare `FrozenEvolution`; confirmar un único death del ID anterior, un spawn del nuevo ID, misma celda, propietario, coste cero y sin duplicados.
+- Confirmar si el nuevo tipo debe iniciar con `FrozenLevel=0` o heredar el valor; comprobar el comportamiento en el servidor y en el cliente después de la secuencia completa.
+- Ejecutar con `ProtectPlant`, `CarryPlant`, plantas protectoras y plantas portadoras; verificar que ninguna entidad desaparezca, quede huérfana o cambie de padre incorrectamente.
+- Verificar la entrega/orden de mensajes Netcode y que el `SynItem` final con ID anterior no deje estado divergente.
+
+**Estado:** mapa de caller y secuencia de red documentados; no se modificó `PlantBase`, `SeedBank`, DTO ni protocolo. Este flujo debe quedar caracterizado antes de extraer un `PlantReplacementService` o tocar el orden de replicación.
