@@ -1053,3 +1053,26 @@ Se cotejó `PerformanceMode.ApplyToScene` con `ApplyTo`, los cuatro tipos de efe
 - Los tres efectos de caída son cosméticos; sus llamadas actuales quedan protegidas antes de solicitar el objeto.
 
 **Conclusión corregida:** la diferencia entre `ApplyToScene` y `ApplyTo` es una asimetría estática, pero con los productores encontrados no demuestra que aparezcan efectos nuevos durante Maximum Performance. No se confirma R-02 como regresión funcional en las rutas actuales. La refactorización puede unificar el registro para reducir divergencia, pero no es una corrección urgente ni debe ampliar supresión a animadores de gameplay. Falta comprobar cualquier productor externo por búsqueda global en Unity Editor y una prueba Play Mode que active/desactive el modo mientras mueren zombis y se destruyen jaulas.
+
+
+## 45. R-04/R-05: trazabilidad completa del camino autoritativo de colocación (13-12-2026)
+
+Se siguió `OnlineNetworkServer.PlacePlant` hasta `SeedBank.CheckPlant`, `PlantConfirm` y `PlantBase.PlaceOn`.
+
+### R-05 — PvPSelector
+
+El camino de red actual llama `CheckPlant(plant, grid, -1, player.Name)` antes de `PlantConfirm`. `CheckPlant` sí exige `PvPSelector.Instance != null` cuando `LVType.PvP` y rechaza si falta. Por eso el camino normal autoritativo de colocación online no llega a la desreferencia insegura de `PlantConfirm` con selector ausente.
+
+Sin embargo, `PlantConfirm` es público y no declara esa precondición en su entrada. En su rama `sendOnlineSpawn && PvP` desreferencia `PvPSelector.Instance` antes de inicializar la planta y consumir recursos; la comprobación posterior al coste sí usa null-check. `ReplacePlant` llama a `PlantConfirm` directamente con `SPcode=3` sin ejecutar `CheckPlant`. Aunque la búsqueda estática no ha demostrado un consumidor runtime de `ReplacePlant`, la API queda frágil ante futuras llamadas o dependencias destruidas.
+
+**Conclusión:** R-05 no se reproduce en el flujo normal servidor→CheckPlant→PlantConfirm; sigue siendo un defecto de contrato interno/guard defensivo. El reemplazo exacto futuro debe comprobar `LVType.PvP && PvPSelector.Instance == null` al inicio de `PlantConfirm`, antes de publicar `PlantSpawn`, y devolver false sin efectos laterales.
+
+### R-04 — mapa dueño de Grid
+
+`MapManager.GetCurrMap(pos)` devuelve un mapa solo si `pos` cae estrictamente dentro de sus límites; si no, devuelve null. `PlantBase.PlaceOn` asigna `currGrid`, intenta resolver `CurrMap` y, si es null, solo registra error: continúa con posición, sorting, sombra, `InitForPlace`, `SetGridInfo`, descuento de sol y `PlaceOverEvent`.
+
+El flujo de servidor obtiene Grid con `GetGridByWorldPos(spawn.GridPos)`, que elige primero el mapa más cercano y luego la Grid más cercana, sin validar que la posición recibida esté dentro de los límites ni a distancia razonable. En ese camino, la Grid devuelta suele tener una posición válida dentro del mapa, así que no prueba por sí sola el caso de `CurrMap == null`; pero el servidor sí acepta coordenadas remotas arbitrariamente alejadas y las convierte en una Grid válida cercana. Ese es el riesgo de autoridad R-13, separado de R-04.
+
+**Contrato que falta en la refactorización:** antes de confirmar una planta, validar que `grid` pertenece por referencia a un `MapBase.GridList` activo y que `MapManager.GetCurrMap(grid.Position)` devuelve ese mismo mapa. En el handler online, validar además que la posición solicitada está dentro de un mapa permitido y dentro de una distancia máxima respecto de la Grid resuelta. Rechazar antes de `SpawnPlant`, registro, colocación o consumo de recursos. No cambiar `GetGridByWorldPos` globalmente, porque UI y gameplay local también la usan.
+
+**Pruebas requeridas:** Grid válida de cada mapa, borde exacto de mapa, Grid retirada/destruida, posición remota muy alejada, NaN/Infinity, múltiples mapas próximos, host y cliente, modo PvP y cambio de mapa. No se modificó runtime.
