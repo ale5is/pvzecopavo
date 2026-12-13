@@ -64,6 +64,37 @@ public static class ProjectAuditRunner
         }
     }
 
+    private static void ResetAuditState()
+    {
+        Summary.Length = 0;
+        Scripts.Length = 0;
+        ScriptDetails.Length = 0;
+        ShaderDetails.Length = 0;
+        Clips.Length = 0;
+        Controllers.Length = 0;
+        Prefabs.Length = 0;
+        Scenes.Length = 0;
+        Materials.Length = 0;
+        References.Length = 0;
+
+        missingScripts = 0;
+        missingReferences = 0;
+        unresolvedAnimationEvents = 0;
+        animationEventCount = 0;
+        persistentEvents = 0;
+        unresolvedPersistentEvents = 0;
+        prefabCount = 0;
+        sceneCount = 0;
+
+        swfManagerInstanceField = null;
+        previousSwfManagerInstance = null;
+        swfManagerAuditObject = null;
+        swfManagerAuditScene = default(Scene);
+        previousActiveScene = default(Scene);
+        swfManagerAuditSceneIsMain = false;
+        swfManagerAuditGuardInstalled = false;
+    }
+
     private static string GetOutputDirectory()
     {
         return Path.GetFullPath(Path.Combine(Application.dataPath, "..", "AuditReports"));
@@ -71,6 +102,7 @@ public static class ProjectAuditRunner
 
     private static void RunAudit()
     {
+        ResetAuditState();
         Summary.AppendLine("# PvZ full project audit");
         Summary.AppendLine();
         Summary.AppendLine("Generated UTC: " + DateTime.UtcNow.ToString("O"));
