@@ -17,6 +17,8 @@ on:
       - "Tools/test_legacy_host_password_event.py"
       - "Tools/prepare_host_loopback_fix.py"
       - "Tools/test_prepare_host_loopback_fix.py"
+      - "Tools/prepare_server_placement_grid_fix.py"
+      - "Tools/test_prepare_server_placement_grid_fix.py"
       - "Tools/generate_litplantshader2_gles2_draft.py"
       - "Tools/test_generate_litplantshader2_gles2_draft.py"
       - "Tools/MigrationDrafts/LitPlantShader2_GLES2.shader"
@@ -138,6 +140,15 @@ jobs:
 
       - name: Validate host loopback receiver/server patch
         run: python Tools/prepare_host_loopback_fix.py
+
+      - name: Compile server placement-grid patch generator
+        run: python -m py_compile Tools/prepare_server_placement_grid_fix.py
+
+      - name: Test map-bounded server placement contract
+        run: python -m unittest Tools/test_prepare_server_placement_grid_fix.py
+
+      - name: Validate server placement-grid patch
+        run: python Tools/prepare_server_placement_grid_fix.py
 
       - name: Verify StatsManager patch in dry-run mode
         run: python Tools/centralize_stats_recording.py
