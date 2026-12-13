@@ -817,3 +817,18 @@ El inventario estático registra 427 AnimationEvents. Todos encuentran al menos 
 4. Reproducir los clips con eventos representativos: movimiento, ataque, muerte, `SpecialEvent1..6`, `WaitAnim`, `DropHead` y `DirectDead`. Comprobar que el evento llega una sola vez al receptor correcto y que el servidor/cliente conserva su autoridad.
 
 **Estado:** dependencias y patrones de wiring identificados; no se movieron componentes ni se alteró ningún AnimationClip. El mapa de nombres de eventos es estático; la aceptación final requiere instanciación y Play Mode en Unity.
+
+
+## 45. Búsqueda de recuperación de los clips en todas las ramas y Releases (13-12-2026)
+
+Se amplió la recuperación de los dos `SwfClipAsset` a todas las ramas remotas listadas por GitHub:
+- `main`
+- `fix/android-touch-placement`
+- `refactor/architecture-audit`
+- `repair/full-project-audit`
+- `repair/mobile-pc-audit`
+- `repair/sun-coin-shader-animation-audit`
+
+En las seis ramas aparecen el runtime `FTRuntime/SwfClip*.cs`, los atlas `Digger_rising_dirt.fla._Atlas_.asset` y `Zombie_boss.fla._Atlas_.asset` y sus PNG, pero no aparecen los ScriptableObjects de clip, los fuentes `.fla` ni archivos `.swf` que puedan regenerarlos. La API de Releases del repositorio no devuelve releases ni assets adjuntos.
+
+**Resultado de recuperación:** no hay copia recuperable en las ramas o Releases del repositorio actual. La recuperación requiere un backup/proyecto original externo o los fuentes FLA. No se fabrican placeholders ni se reasignan atlas.
