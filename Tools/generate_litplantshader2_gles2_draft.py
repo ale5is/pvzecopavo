@@ -117,7 +117,7 @@ def main():
         print(f"ERROR: missing source {SOURCE.relative_to(ROOT)}", file=sys.stderr)
         return 2
     try:
-        draft = generate(SOURCE.read_text(encoding="utf-8"))
+        draft = generate(SOURCE.read_text(encoding="cp1252"))
     except ValueError as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 2
