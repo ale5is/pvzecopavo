@@ -246,3 +246,32 @@ Los drafts preparados están en Tools/MigrationDrafts, fuera de Assets y no se i
 Se inspeccionó la lista de ShaderTagId de URP 14. La pasada de dibujo del Renderer2D acepta SRPDefaultUnlit y Universal2D; no acepta UniversalForward. El DrawObjectsPass del UniversalRenderer también acepta SRPDefaultUnlit junto con UniversalForward/UniversalForwardOnly. Como CausticEffect es un efecto opaco no iluminado (no usa Light2D), el draft cambia su único LightMode de UniversalForward a SRPDefaultUnlit en ambos subshaders: el original de alta calidad y el fallback GLES2. Así se puede dibujar con Renderer2D sin duplicar la lógica del fragment y se conserva compatibilidad con UniversalRenderer. El draft conserva Queue=Geometry, RenderType=Opaque, Cull Back, ZWrite On, ZTest LEqual y LOD 200.
 
 No cambiar el pass a Universal2D: eso implicaría contrato de iluminación 2D que CausticEffect no usa. No dejarlo como UniversalForward si se selecciona Renderer2D, porque el Renderer2D no lo dibujaría. La selección de Renderer2D como renderer de la cámara sigue siendo una decisión separada y debe validarse junto con los prefabs/escena; el shader draft por sí solo no cambia el pipeline asset.
+
+
+## 4.9 Renderer2D no se puede activar sin migrar los shaders UniversalForward activos
+
+La fuente oficial URP 14/Unity 2022.3 confirma que Render2DLightingPass usa los ShaderTagId SRPDefaultUnlit y Universal2D; no dibuja UniversalForward. DrawObjectsPass de UniversalRenderer sí acepta SRPDefaultUnlit y UniversalForward. Se revisaron los shaders que el inventario de materiales demuestra activos:
+
+| Shader activo | Materiales | LightMode actual | Resultado si level0 pasa a Renderer2D |
+|---|---:|---|---|
+| MyBaseShader | 1 | UniversalForward | No se dibuja; fragment es unlit y se puede migrar a SRPDefaultUnlit conservando código |
+| LitBaseShader | 3 | UniversalForward | No se dibuja; su fragment declara expresamente que es unlit y no consume mask/normal para iluminación; se puede migrar a SRPDefaultUnlit conservando salida |
+| Unlit/GameUnitShader | 1 | UniversalForward | No se dibuja; es unlit y puede migrar a SRPDefaultUnlit |
+| LitPlantShader2 | 1 | Universal2D + NormalsRendering + UniversalForward | Compatible con Renderer2D por sus pases 2D; necesita el Renderer2D para recibir Light2D |
+| CausticEffect | 1 | UniversalForward original | El draft cambia a SRPDefaultUnlit, tag aceptado por ambos renderers |
+| FlashTools/SwfSimpleGrab | 5 | UniversalForward | No se dibuja; además samplea _CameraOpaqueTexture |
+| FlashTools/SwfMaskedGrab | 50 | UniversalForward | No se dibuja; además samplea _CameraOpaqueTexture |
+
+Los shaders TMP y otros FlashTools sin LightMode explícito usan el pass por defecto SRPDefaultUnlit; se mantienen en la lista de prueba de SWF/TMP. RollingFog no tiene uso en escena/prefab demostrado y no debe condicionar el renderer.
+
+### Por qué los dos shaders Grab necesitan una adaptación distinta
+
+Renderer2DData no usa el CopyColor/opaque texture path de UniversalRenderer. Su captura específica se llama _CameraSortingLayerTexture y se activa con m_UseCameraSortingLayersTexture; m_CameraSortingLayersTextureBound define hasta qué sorting layer se copia. El código de Render2DLightingPass hace la copia en el límite de esa sorting layer. Por tanto, no basta con cambiar UniversalForward a SRPDefaultUnlit en SwfSimpleGrab/SwfMaskedGrab: también hay que reemplazar la lectura de _CameraOpaqueTexture por _CameraSortingLayerTexture y configurar el límite de sorting layer para que el fondo capturado sea el mismo que espera el efecto SWF.
+
+### Estado de pipeline y decisión segura
+
+- Los seis URP PipelineAsset tienen una sola entrada en m_RendererDataList, default index 0, y apuntan a UniversalRendererData.
+- level0.unity tiene una cámara principal con UniversalAdditionalCameraData.m_RendererIndex = -1, por lo que usa el renderer por defecto; no hay Renderer2DData en el proyecto.
+- Los seis Light2D serializados usan blend style 0, pero hoy no existe Renderer2DData que ejecute sus luces. Corregir los GUID de esos componentes no activa la iluminación por sí solo.
+
+**No cambiar todavía el renderer por defecto ni agregar Renderer2DData a la cámara.** Primero preparar y probar SRPDefaultUnlit en MyBaseShader/LitBaseShader/Unlit_GameUnitShader, una variante de sorting-layer texture para los dos shaders Grab, y una prueba de SWF/TMP con los clips originales. Mantener UniversalRendererData como renderer actual hasta que el inventario de todos los materiales activos tenga un pass compatible con Renderer2D. Una migración segura podría añadir Renderer2DData como índice secundario en los seis PipelineAsset y asignarlo explícitamente a la cámara de gameplay; Boot/menús seguirían usando el renderer 0. La asignación de cámara se decide solo después de validar los materiales y la composición de capas.
