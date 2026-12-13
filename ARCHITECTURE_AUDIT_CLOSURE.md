@@ -709,3 +709,15 @@ Se comparó el árbol de `repair/full-project-audit` y el árbol de la rama de a
 **Recuperación requerida:** localizar en el proyecto original/backup los dos ScriptableObjects y sus archivos `.meta` correspondientes, o recuperar los SWF originales junto con la versión compatible del importador FlashTools y regenerar los clips. Al recuperar, verificar que los GUID enlacen exactamente y comparar sprite, frame rate, nombres/cantidad de secuencias, cantidad de frames, etiquetas, vértices/índices, UVs, colores y materiales. Después probar la animación del casco de Zombie Digger y el efecto `spawn` de `level0`.
 
 **Estado:** el remapeo de los 201 Missing Scripts está preparado con una herramienta opt-in y pruebas; sigue sin aplicarse ni validarse en Unity Editor. Los dos clips SWF permanecen bloqueantes para una migración que preserve comportamiento.
+
+
+## 39. Validación CI del remapeo y recuento real (13-12-2026)
+
+El workflow estático actualizado terminó correctamente en el commit de herramienta `287e7a9b2f8fe53e4f1f0f3f85f0709bbe16b633`:
+- Run [49047890504](https://github.com/ale5is/pvzecopavo/actions/runs/49047890504): `success`.
+- Se completaron `py_compile` del scanner y de la herramienta, cuatro pruebas unitarias, dry-run del remapeo, escaneo de los 472 scripts/activos, validación de los 29 informes y subida del artefacto.
+- Artefacto [16648565225](https://github.com/ale5is/pvzecopavo/actions/runs/49047890504/artifacts/16648565225).
+- Se descargó y revisó `27-debugui-script-remap.csv`: 195 filas de componentes, las 195 con estado `mapped`; cero GUID sintéticos sin mapa y cero discrepancias de conteo.
+- El dry-run también verificó los seis objetivos Light2D con GUID/fileID de origen exactos y no escribió cambios en los prefabs.
+
+**Alcance de este éxito:** valida el scanner, la lógica de transformación YAML y los conteos contra los archivos versionados. No significa que el remapeo se haya aplicado ni que Unity haya importado los componentes reemplazados. Los 195 DebugUI y seis Light2D siguen intactos hasta la fase de migración controlada y validación Editor.
