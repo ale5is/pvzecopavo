@@ -740,3 +740,8 @@ No aceptar otros valores de `SPcode`; mantener el filtro cerrado a `0, 2, 3`. No
 - Probar los códigos inválidos (por ejemplo 1, 4, negativos) y confirmar que siguen rechazados.
 
 **Estado:** defecto de protocolo confirmado por incompatibilidad productor/receptor; reemplazo y pruebas documentados. No se modificó código runtime ni se ejecutó Unity.
+
+
+### R-19 — Actualización de preparación de parche (13-12-2026)
+
+La herramienta `Tools/prepare_frozen_evolution_spawn_fix.py` valida el productor, el contrato de coste de `PlantConfirm`, el receptor cliente y la validación autoritativa de `OnlineNetworkServer.PlacePlant`. La prueba `Tools/test_prepare_frozen_evolution_spawn_fix.py` y el workflow estático cubren la transformación receiver-only. El parche acepta `SPcode=3` solo en el consumidor de mensajes del host y pasa `NeedSun=-2`; el servidor sigue rechazando `SPcode=3` como solicitud entrante de cliente. No se aplicó ningún cambio runtime. La ejecución CI y Play Mode host/cliente siguen siendo gates separados.
