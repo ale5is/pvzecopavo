@@ -1526,3 +1526,12 @@ Se detectaron y corrigieron dos defectos reales en las herramientas de migració
 El workflow [49092150393](https://github.com/ale5is/pvzecopavo/actions/runs/49092150393) terminó `success` y validó los generadores, los cinco borradores de shader, el instalador Renderer2D/GLES2, los parches opt-in de DTO/DebugUI/Light2D/StatsManager y el escaneo integral de 29 informes. Artefacto [16666572312](https://github.com/ale5is/pvzecopavo/actions/runs/49092150393/artifacts/16666572312).
 
 **Importante:** esta aprobación es Python/estructura textual. No equivale a compilación C# del Editor, importación de shaders, compilación de shader variants ni ejecución en dispositivo. Los borradores siguen fuera de `Assets`; no se modificaron shaders originales, pipelines, cámara, APIs ni componentes Light2D.
+
+
+## 58. Barrido de carga dinámica de shaders/materiales añadido y validado (13-12-2026)
+
+Se amplió `Tools/audit_static.py` con el informe `30-shader-material-lookup-calls.csv`, que indexa `Shader.Find`, `Resources.Load` tipado y overloads con `typeof`, `Resources.LoadAll<Shader>`, Addressables y AssetBundle. El workflow [49092627317](https://github.com/ale5is/pvzecopavo/actions/runs/49092627317) terminó `success`; el informe encontró 0 llamadas runtime y solo 2 consultas Editor de `ProjectAuditRunner` (`AssetDatabase.LoadAssetAtPath<Shader/Material>`). El artefacto se publicó como [16666624504](https://github.com/ale5is/pvzecopavo/actions/runs/49092627317/artifacts/16666624504).
+
+Se verificó el GUID de `FogMaterial.mat` contra el índice completo de referencias: no existe ningún asset que lo referencie. Esto refuerza la clasificación de `RollingFog` como material huérfano; `LitPlantShader` y cinco variantes TMP marcadas BLOCKER tampoco tienen materiales ni cargas runtime conocidas. Los dos shaders con migración GLES2 activa demostrada siguen siendo CausticEffect y LitPlantShader2.
+
+**Cobertura actual del informe:** 30 reportes, con validación CI de la lista completa. El escáner sigue siendo estático: no excluye reflexión, código nativo ni AssetBundles externos.
