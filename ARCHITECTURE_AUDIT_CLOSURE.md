@@ -1294,3 +1294,17 @@ Se revisaron los dos scripts y el ajuste de PlayerSettings:
 Se inspeccionaron los árboles Git de las seis ramas visibles del repositorio: `main`, `fix/android-touch-placement`, `refactor/architecture-audit`, `repair/full-project-audit`, `repair/mobile-pc-audit` y `repair/sun-coin-shader-animation-audit`. Ninguna contiene archivos `.swf`, los dos GUID ausentes no aparecen como archivos `.meta`, y no se encontró un `SwfClipAsset` serializado recuperable por nombre. El código runtime `SwfClipAsset.cs` está presente, pero eso no contiene las mallas/frames de esos dos clips.
 
 Esto amplía la búsqueda a todas las ramas visibles actuales, pero no prueba que el asset nunca haya existido en el historial Git ni en backups externos. La recuperación sigue requiriendo el proyecto original, un backup o los SWF fuente.
+
+
+## 52. Runner Editor ampliado: 25 fixtures JsonUtility, todavía sin ejecución Unity (13-12-2026)
+
+Se amplió `Assets/Editor/ProjectAuditRunner.cs` para que `AuditDtoJsonRoundTrips` cubra los 25 DTO que el escáner marcó sin `[Serializable]`, no solo seis ejemplos. La prueba crea fixtures no-default mediante reflexión para cada campo público:
+- strings, bool, int, float, enum y Vector2;
+- arrays y listas con dos elementos;
+- tipos anidados como `SlotMachineCard` dentro de `SlotMchBag`.
+
+Después serializa con `JsonUtility.ToJson`, deserializa con `JsonUtility.FromJson(json, dtoType)` y compara recursivamente todos los campos públicos. Un payload vacío ya no pasa solo porque el objeto exista: la comparación de valores debe coincidir. Los errores se contabilizan en `dtoRoundTripFailures` y se escriben en el resumen del Editor.
+
+Por ahora sigue siendo diagnóstico (no aborta el recorrido), porque los 25 atributos todavía no se han aplicado al runtime y se espera que los DTO afectados fallen. Tras aplicar el parche opt-in de `Tools/add_network_dto_serializable.py --apply`, el criterio será 25/25 PASS y 0 fallos; entonces se puede convertir en gate estricto.
+
+**Validación pendiente:** el cambio de C# Editor no se ha compilado ni ejecutado en Unity 2022.3.62f3. No declarar estas 25 pruebas como pasadas. El workflow Python estático no compila este runner; se requiere una ejecución Editor real con licencia desde Click Inteligente.
