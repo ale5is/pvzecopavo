@@ -2043,3 +2043,14 @@ El parche mantiene `clientPlayers` exclusivamente para conexiones remotas y cons
 El generador valida también que el overload local `ReceiveMessage(byte, byte, string)` siga delegando en `ProcessMessage`; no confunde ese overload con el callback NGO que rechaza mensajes entrantes cuando el propio NetworkManager es servidor.
 
 **Estado:** parche de servidor preparado y tests estáticos integrados en `pvz-static-audit.yml`; no se modificó `OnlineNetworkServer.cs` ni `OnlineNetworkClient.cs`. La validación final exige CI verde y Play Mode host LAN/Relay + cliente remoto, incluyendo chat, acciones, respuestas unicast, rate limits y ausencia de host duplicado en listas.
+## 52. R-13: preparador de resolución de Grid dentro del mapa añadido (13-12-2026)
+
+Se añadió `Tools/prepare_server_placement_grid_fix.py` con pruebas en `Tools/test_prepare_server_placement_grid_fix.py`. El preparador comprueba las APIs reales `MapManager.GetCurrMap(Vector3)`, `MapManager.GetGridByWorldPos(MapBase, Vector2)` y `MapBase.GridList`, y genera un diff receiver/server-only para `OnlineNetworkServer.cs`.
+
+El cambio reemplaza la resolución global por mapa más cercano en `PlacePlant` y `PlaceZombie` por `TryResolveServerPlacementGrid`. La función exige posición finita, mapa que contenga la posición según `GetCurrMap`, lista de Grid disponible y pertenencia de la Grid resuelta a ese `MapBase.GridList`. Ambos handlers resuelven antes de llamar a `GetNewPlant/GetNewZombie`, evitando crear una instancia temporal cuando la coordenada queda fuera de todos los mapas.
+
+Se conserva `ReversePvP` antes de resolver, el snapping actual a la Grid más cercana dentro del mapa que contiene la posición, las validaciones de carta/terreno y el resto del protocolo. No se cambia `MapManager.GetGridByWorldPos(Vector2)`, porque otras rutas locales pueden depender deliberadamente de la búsqueda del mapa más cercano.
+
+**Límite geométrico:** `GetCurrMap` define pertenencia mediante el rectángulo `MapHalfLengthWidth`; mapas custom con geometría no rectangular requieren una comprobación adicional de ocupación si su contrato real lo exige.
+
+**Estado:** código de reemplazo y tests estáticos preparados; workflow CI actualizado. No se modificó `OnlineNetworkServer.cs` ni gameplay. La aceptación final requiere CI verde y pruebas host/cliente con mapas múltiples, bordes, posiciones fuera de mapa, mapas custom, PvP y coordenadas no finitas.
