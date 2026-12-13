@@ -135,7 +135,7 @@ Shader "Shader Graphs/CausticEffect"
             "Queue" = "Geometry"
         }
 
-        LOD 100
+        LOD 200
         Cull Back
         ZWrite On
         ZTest LEqual
