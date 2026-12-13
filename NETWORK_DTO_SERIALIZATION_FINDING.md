@@ -148,3 +148,18 @@ Los callsites se verificaron leyendo los dos routers de la rama base `repair/sun
 | `WaitReconnectBag` | No se deserializa en los routers actuales | No sender directo localizado |
 
 Los emisores server→client de los 14 DTO de estado listados arriba se localizaron en `OnlineNetworkServer.cs`; se preservan método, destino, dirección y par type1/type2. Los handshakes `ConnectInfo`/`ReConnectInfo` y el ciclo completo de chat privado requieren conservarse según los flujos ya descritos en `NETWORK_PROTOCOL_AUTHORITY_AUDIT.md`. Para la migración, el cambio seguro es solo añadir el atributo en las 25 declaraciones y conservar cada callsite/payload exactamente. No se debe activar el mensaje `SlotMchBag` en el servidor ni añadir un handler para `WaitReconnectBag`.
+
+## 8. Smoke tests JsonUtility incluidos en el auditor Unity
+
+`Assets/Editor/ProjectAuditRunner.cs` incorpora `AuditDtoJsonRoundTrips()` y registra seis pruebas diagnósticas (no bloquean el recorrido):
+
+| Tipo | Valores que compara tras ToJson/FromJson |
+|---|---|
+| SynGrid | GridPos, isHave, SynCode[4] |
+| PlayerMap | PlayerName, Pos |
+| FallHailSpawn | type, pos, scale |
+| MeltSpawn | Type, line, Pos |
+| VaseSpawn | OnlineId, vaseType, GridPos |
+| TimetableSyn | type, WeSc, type2, WeSc2 |
+
+Estas seis pruebas cubren primitivas, Vector2, enums y array/lista simple. El intento Unity Editor 49029333543 attempt 3 fue anterior a su incorporación y no las ejecutó. La siguiente pasada con licencia debe revisar los seis resultados en el resumen; para cerrar compatibilidad completa faltan round-trip de los otros 19 DTO sin atributo, fixtures JSON legacy con campos ausentes y validación host/cliente.
