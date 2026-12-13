@@ -501,6 +501,12 @@ public static bool TryRecordStat(StatsEnum stat, int amount = 1)
         return false;
     }
 
+    if (Instance.StatsAcvSave == null)
+    {
+        Debug.LogError("[Stats] Stats save is not initialized; statistic was not recorded: " + stat);
+        return false;
+    }
+
     Instance.StatsManager.AddStatsNum(stat, amount);
     return true;
 }
@@ -599,6 +605,12 @@ public static bool TryRecordStat(StatsEnum stat, int amount = 1)
     if (Instance.StatsManager == null)
     {
         Debug.LogError("[Stats] StatsManager reference is missing; statistic was not recorded: " + stat);
+        return false;
+    }
+
+    if (Instance.StatsAcvSave == null)
+    {
+        Debug.LogError("[Stats] Stats save is not initialized; statistic was not recorded: " + stat);
         return false;
     }
 
