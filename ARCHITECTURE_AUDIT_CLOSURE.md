@@ -1990,3 +1990,8 @@ El hallazgo queda clasificado como **listener huérfano en una jerarquía legacy
 Se recorrieron recursivamente las seis ramas publicadas (`main`, `refactor/architecture-audit`, `repair/full-project-audit`, `repair/mobile-pc-audit`, `repair/sun-coin-shader-animation-audit` y `fix/android-touch-placement`). Ninguna contiene los `.fla` fuente ni una instancia `SwfClipAsset` para los GUID perdidos de Zombie Boss o Digger. Solo están los atlas/texturas, sprites relacionados y la implementación `SwfClipAsset.cs`. Por tanto, no existe una copia recuperable en las ramas actuales; la recuperación necesita los assets originales/exportaciones Flash y el importer compatible. Esto no descarta objetos en historial Git no alcanzable o copias externas.
 
 **Estado R-18:** referencias exactas y dependencia de datos documentadas; recuperación bloqueada por ausencia del origen, sin sustitutos válidos. No se modificaron clips, atlas, prefabs ni escenas.
+### Validación automatizada de R-15 y R-19
+
+El workflow estático [49121097464](https://github.com/ale5is/pvzecopavo/actions/runs/49121097464) terminó `success` en el commit `9667e985400acd38bfd41dbde50048791261e9da`. Pasaron el test de jerarquía/evento legacy HostPassword, los cuatro tests del contrato FrozenEvolution, el dry-run de los generadores de migración y el escaneo integral. Artefacto de 30 informes: [16678579945](https://github.com/ale5is/pvzecopavo/actions/runs/49121097464/artifacts/16678579945), SHA-256 `f8146e119ceb7162409b7eaf5e1740577028cb31a6a712ece67df8d19a0dca2e`.
+
+Esta ejecución valida las comprobaciones estáticas y los preparadores de parche; no abre Unity, no aplica cambios a escenas/runtime y no sustituye Play Mode.
