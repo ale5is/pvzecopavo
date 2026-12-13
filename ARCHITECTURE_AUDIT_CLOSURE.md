@@ -530,3 +530,10 @@ Se revisaron directamente los 48 archivos de Assets/Scripts/03_Multiplayer/Messa
 - Se mapearon emisores server→client para AddCardBag, PvPTeamList, PvPModeSyn, SpectList, FlagMeterSyn, TimetableSyn, PortalSpawn, SynGrid, SynBooty, VaseSpawn, CardSpawn, MeltSpawn, FallHailSpawn, GetAcvment, además de ConnectInfo, ReConnectInfo y PrivateChatMsg. Se conservaron los pares type1/type2 existentes.
 
 **Parche mínimo listo para la migración:** añadir [System.Serializable] inmediatamente antes de la declaración de cada una de las 25 clases, sin cambiar campos, inicializadores, enums, direcciones ni códigos. No se aplicó en este PR. La aceptación exige round-trip por tipo, payload legacy con campos ausentes y pruebas host/cliente en Unity 2022.3.62f3.
+## 31. Gate de cobertura estricta del auditor Unity Editor
+
+Se endureció `ProjectAuditRunner.RunAudit`: el resumen ahora registra cantidad inspeccionada/esperada de prefabs y escenas y el estado del guard SWF. Después de escribir los CSV, el runner lanza `InvalidOperationException` si el guard no quedó instalado/reutilizado o si no se recorrieron todos los prefabs/escenas. Así, un resultado 247/250 no puede quedar como job success ni confundirse con auditoría completa; los informes parciales se escriben antes del error para permitir diagnóstico.
+
+El workflow `pvz-project-audit.yml` sube `AuditReports` con `if: always()`, incluso si falla el gate de cobertura. También se añadió `ResetAuditState()` para que ejecutar el menú dos veces en la misma sesión de Editor no acumule filas ni contadores de una pasada anterior.
+
+**Validación pendiente:** el cambio de runner/workflow está en el head actual, pero la ejecución real con la licencia de Click Inteligente debe repetirse contra este head. El run 49029333543 attempt 3 comenzó antes de estos cambios y no valida el nuevo gate; sigue en ejecución al momento de esta actualización. El workflow automático del repo PvZ no tiene UNITY_LICENSE y solo valida/omite el job de Editor.
