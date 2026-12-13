@@ -640,3 +640,7 @@ El informe de Editor vuelve a encontrar una llamada persistente sin método púb
 6. Solo después iniciar la refactorización por fases.
 
 Los archivos fuente de juego, escenas, prefabs, shaders y configuración no fueron cambiados por esta ejecución.
+
+### Reevaluación de R-02 (13-12-2026)
+
+La lectura de los productores cerró la aparente brecha para los callsites encontrados: `ZombieBase.DropEquip/DropArm/DropHead` y `ZombieHeadParticle.InitCreate` omiten o devuelven al pool esos efectos cuando `PerformanceMode.IsMaximumPerformance` está activo. `Cage.SetMaximumPerformance` solo completa la transición de una jaula ya rota, no elimina una jaula sana. Por tanto, R-02 queda **sin regresión funcional confirmada**; la diferencia de cobertura entre `ApplyToScene` y `ApplyTo` es una deuda de consistencia, no una corrección demostrada. Falta búsqueda global de productores en Editor y Play Mode al cambiar el ajuste durante la partida.
