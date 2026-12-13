@@ -93,7 +93,7 @@ PLANT_FROZEN_REPLACEMENT = """\t\t\t\tif (SeedBank.Instance != null)
 \t\t\t\t}
 \t\t\t\telse
 \t\t\t\t{
-\t\t\t\t\tDebug.LogWarning(\"[PlantBase] Cannot replace frozen plant because SeedBank is unavailable.\", this);
+        r'Debug\.LogWarning\("\[PlantBase\] Cannot replace frozen plant because SeedBank is unavailable\.", this\);'
 \t\t\t\t}"""
 
 def matching_brace(source: str, opening: int) -> int:
