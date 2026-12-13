@@ -25,6 +25,10 @@ on:
       - "Tools/MigrationDrafts/Unlit_GameUnitShader_SRPDefaultUnlit.shader"
       - "Tools/MigrationDrafts/ConfigureRenderer2DAndGLES2.cs"
       - "Tools/test_renderer2d_migration_draft.py"
+      - "Tools/generate_tmp_gles2_drafts.py"
+      - "Tools/test_generate_tmp_gles2_drafts.py"
+      - "Tools/MigrationDrafts/TMP_Mobile_DistanceField_GLES2.shader"
+      - "Tools/MigrationDrafts/TMP_Sprite_GLES2.shader"
       - "Assets/**"
       - ".github/workflows/pvz-static-audit.yml"
   workflow_dispatch:
@@ -87,6 +91,15 @@ jobs:
 
       - name: Verify committed CausticEffect GLES2 draft
         run: python Tools/generate_caustic_effect_gles2_draft.py
+
+      - name: Compile TMP GLES2 draft generator
+        run: python -m py_compile Tools/generate_tmp_gles2_drafts.py
+
+      - name: Test TMP GLES2 draft generator
+        run: python -m unittest Tools/test_generate_tmp_gles2_drafts.py
+
+      - name: Verify committed TMP GLES2 drafts
+        run: python Tools/generate_tmp_gles2_drafts.py
 
       - name: Compile unlit Renderer2D draft generator
         run: python -m py_compile Tools/generate_unlit_renderer2d_drafts.py
