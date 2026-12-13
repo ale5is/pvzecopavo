@@ -667,17 +667,18 @@ Se releyó el código actual de `Assets/Editor/ProjectAuditRunner.cs` (blob `25d
 
 ## 37. UnityEvent persistente sin método receptor: ConfirmPassword (13-12-2026)
 
-Se cotejó el único UnityEvent sin método público coincidente que informó el recorrido Editor: objeto `Canvas/HostPassword/HostPassword/Confirm`, destino nominal `UIManager.ConfirmPassword`. El script real está en `Assets/Scripts/00_Core/UIManager.cs` (blob base `b1a80e456dfc2ad8340db47046b792a9526a952a)); la búsqueda literal en su código no encuentra ninguna declaración ni referencia a `ConfirmPassword`.
+Se cotejó el único UnityEvent sin método público coincidente: objeto \`Canvas/HostPassword/HostPassword/Confirm\`, destino \`UIManager.ConfirmPassword\`. El método no existe en \`UIManager.cs\`. Luego se rastreó el árbol serializado: el botón \`Confirm\` (GO fileID 191) está dentro de \`HostPassword\` GO 1430, cuyo padre GO 429 tiene \`m_IsActive: 0\`; por tanto, el panel legado completo está inactivo en la jerarquía y el botón no puede recibir input en el flujo actual.
 
-Esto confirma que el evento persistente no tiene actualmente un método con ese nombre en `UIManager`. No confirma cuál era el comportamiento previsto ni si la confirmación de contraseña debe guardar, validar, cerrar el panel o iniciar la partida. Por tanto:
+Se comprobó el flujo multiplayer vigente:
+- \`MultiplayerUI.InitializeFields()\` desactiva los canvas al iniciar.
+- El objeto de escena \`HostLocButton\` (GO 594) tiene \`StartScene.HostButton\`; su \`OnMouseDown\` llama \`MultiplayerUI.Instance.OpenHostCanvas()\`.
+- El canvas \`HostGameC\` contiene el campo \`hostPasswordInput\` enlazado a \`MultiplayerUI\`.
+- El botón activo de creación tiene UnityEvent a \`MultiplayerUI.CreateGame\`; ese método lee \`hostPasswordInput.text\` y llama \`OnlineNetworkServer.StartServer(..., password)\`.
+- Join y Relay tienen sus propios métodos/canvas en \`MultiplayerUI\`.
 
-- No crear un método vacío para silenciar el diagnóstico.
-- No enlazar el botón a otro método por similitud de nombre.
-- Antes de reparar, rastrear el flujo HostPassword: quién muestra el panel, quién almacena/valida la contraseña y qué acción debe ocurrir después de pulsar Confirm.
-- El reemplazo debe conservar la validación de contraseña y el flujo de host; probar contraseña correcta, incorrecta, vacía y cancelación.
+Por tanto, \`ConfirmPassword\` pertenece a una UI de host antigua desactivada; no es el botón del flujo multiplayer actual. No crear un método vacío ni enlazarlo a \`CreateGame\`: eso conectaría un panel legado a un flujo distinto y podría duplicar la entrada. La acción correcta para esta auditoría es conservarlo como evento roto dormido, marcar el panel para limpieza futura y eliminarlo solo después de confirmar que ningún prefab/animator lo reactiva.
 
-**Estado:** evento roto confirmado; intención funcional y reemplazo exacto todavía no demostrados. No se modificó el prefab ni el script.
-
+**Estado:** evento inexistente confirmado y clasificado como legacy inactivo; flujo multiplayer actual rastreado hasta \`HostButton → OpenHostCanvas → CreateGame → StartServer\`. No se modificó escena, prefab ni script.
 
 ## 38. Remapeo determinista preparado y contrato de los dos SwfClipAsset ausentes (13-12-2026)
 
