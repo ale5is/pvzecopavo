@@ -298,3 +298,10 @@ El artefacto estático más reciente validado, run `49047890504`, contiene 29 in
 **Corrección de interpretación de conteos anteriores:** los valores 1.621 GameObjects/29 raíces corresponden solo a `level0.unity`; 1.633/32 es la suma de `Boot.unity` y `level0.unity`. No son cifras incompatibles.
 
 El catálogo `28-script-migration-catalog.csv` contiene una fila por cada uno de los 472 scripts y cruza área, bytes, métodos aproximados, callbacks, reflexión, coroutines, pooling, red, consultas espaciales, Animator, persistencia, búsquedas de componentes, contratos de strings, instancias en escenas y prefabs, y dirección de refactor. Esto cierra el inventario de navegación, **no** la revisión semántica de cada método ni la validación funcional. El PR permanece Draft hasta completar esos cruces y las pruebas de Unity.
+
+
+### Actualización del escáner de uso dinámico de shaders (13-12-2026)
+
+Se agregó el informe 30 `30-shader-material-lookup-calls.csv` y se actualizó la validación CI a 30 reportes. El escáner busca `Shader.Find`, `Resources.Load` de Shader/Material, `Resources.LoadAll<Shader>`, Addressables y AssetBundle. El run [49092627317](https://github.com/ale5is/pvzecopavo/actions/runs/49092627317) terminó `success`: 0 lookups runtime y 2 llamadas Editor desde `ProjectAuditRunner`. El GUID de `FogMaterial.mat` no aparece en ninguna referencia de asset.
+
+Esto permite clasificar `RollingFog`, `LitPlantShader` y cinco variantes TMP bloqueantes como sin uso runtime demostrado; no se eliminan por ahora. Los dos shaders bloqueantes con material y uso de escena/prefab confirmado son `CausticEffect` y `LitPlantShader2`. El resto de shaders activos de UI/TMP/SWF siguen en categoría REVIEW, y los clips FlashTools ausentes impiden certificar el subsistema SWF.
