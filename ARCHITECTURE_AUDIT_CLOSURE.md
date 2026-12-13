@@ -1021,3 +1021,22 @@ Se siguió el destino exacto en `Assets/Scenes/level0.unity`:
 Esto confirma que el listener es huérfano y que no se debe redirigir automáticamente a `MultiplayerUI.HostGame`: hacerlo iniciaría un servidor con un flujo de UI diferente y podría saltarse campos/validaciones. También se buscó el nombre `HostPassword` en el repositorio sin hallar código que active ese panel. El panel está inactivo en el YAML actual.
 
 **Decisión de auditoría:** clasificar el panel `HostPassword` como UI heredada sin consumidor de código encontrado y el listener `ConfirmPassword` como referencia obsoleta. La reparación segura probable es quitar solo el listener persistente del botón (dejar el panel/objetos intactos hasta confirmar que el panel ya no se usa), pero no se aplica todavía porque la validación final de Unity debe confirmar que ningún prefab/escena externa o carga dinámica activa el panel. Si Unity confirma que es inalcanzable, eliminar el listener es preferible a inventar un método vacío o reintroducir un flujo de contraseña paralelo.
+
+
+## 43. SeedBank.ReplacePlant: validación del supuesto borrado de planta (13-12-2026)
+
+Se revisó `SeedBank.ReplacePlant(PlantBase plant, PlantType type)` junto con `PlantConfirm`, `PlantBase.Dead`, `ClearGrid` e `InitForPlace`.
+
+Flujo exacto:
+1. `ReplacePlant` exige `plant`, `plant.currGrid`, `PlantManager`, `PlayerManager`, `LV`, `GameManager` y `MapManager`.
+2. Crea la nueva instancia con `PlantManager.GetNewPlant(type)`; si falla, retorna y conserva la original.
+3. Copia `PlacePlayer` y conserva la referencia a la cuadrícula.
+4. Llama `plant.Dead()`, que ejecuta `ClearGrid`, reduce HP, emite `DeadEvent`/red y programa `WaitDead`; no destruye el objeto de forma inmediata en ese método.
+5. Llama `PlantConfirm(newPlant, currGrid, -2, 3, newPlant.PlacePlayer)`. `-2` evita coste de sol; `SPcode=3` evita el efecto de colocación normal.
+6. Si `PlantConfirm` devuelve false, destruye la nueva instancia.
+
+La primera condición de retorno false de `PlantConfirm` vuelve a comprobar exactamente las referencias singleton/objetos ya verificadas al principio de `ReplacePlant`. La rama Imitater solo corre con `SPcode == 2`, no con el 3 de reemplazo. Por lo tanto, no hay evidencia estática de que el camino normal actual pierda la planta por un fallo ordinario de validación: no se invoca `CheckPlant` para el reemplazo y el método presupone que sustituir una planta conserva la legalidad de la casilla.
+
+**Riesgo residual:** el orden es no transaccional. Si un `DeadEvent`/callback ejecutado durante `plant.Dead()` altera una dependencia global o si la inicialización del nuevo objeto dispara una excepción, la antigua ya fue retirada. El método tampoco comprueba que `PlantConfirm` haya completado efectos laterales antes de salir por excepción. No se debe cambiar el orden a ciegas: `SetGridInfo` usa el estado actual de `Grid.CurrPlantBase`, por lo que intentar colocar primero puede modificar la semántica de plantas base, protectoras y transportadoras.
+
+**Resultado de auditoría:** no se confirma un bug reproducible de pérdida de planta en el flujo ordinario. Se clasifica como reemplazo no transaccional con riesgo ante callbacks/excepciones. Recomendación para la futura refactorización: separar una operación de reemplazo que prepare la nueva instancia y valide invariantes, preserve `PlacePlayer`, `OnlineId`, vínculos Carry/Protect y orden de red, y solo entonces confirme el cambio en Grid; añadir pruebas para planta normal, base/carry, protectora, PvP, host/cliente y fallo de creación. No se modificó el script.
