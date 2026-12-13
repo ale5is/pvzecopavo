@@ -62,6 +62,12 @@ def matching_brace(text: str, opening: int) -> int:
 def generate(source: str):
     if source.count('Shader "Shader Graphs/CausticEffect"') != 1:
         raise ValueError("Unexpected shader name")
+    light_mode_old = 'Tags { "LightMode" = "UniversalForward" }'
+    light_mode_new = 'Tags { "LightMode" = "SRPDefaultUnlit" }'
+    light_mode_count = source.count(light_mode_old)
+    if light_mode_count != 1:
+        raise ValueError(f"Expected one original UniversalForward pass, found {light_mode_count}")
+    source = source.replace(light_mode_old, light_mode_new, 1)
     source, light_mode_count = source.replace(
         'Tags { "LightMode" = "SRPDefaultUnlit" }',
         'Tags { "LightMode" = "SRPDefaultUnlit" }',
