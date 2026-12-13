@@ -41,6 +41,8 @@ El informe 26 detectó 25 clases simples de `Assets/Scripts/03_Multiplayer/Messa
 - SelectPrepare
 - SynBooty
 
+**Caso crítico SynGrid (callsites exactos):** `Grid.HaveLeftLadder/HaveRightLadder` envía `SynCode[0]=2` y `[1]=1|2` con `isHave`; `Snow.DirctClear` envía `SynCode[0]=1` y `[1]=lvl`. El servidor usa `SendGridState` (mensaje `3/7`, `JsonUtility.ToJson`); el cliente `ProcessWorld` deserializa `JsonUtility.FromJson<SynGrid>` y `Grid.ClientSynState` aplica clear de nieve o creación/eliminación de ladder, con inversión izquierda/derecha en PvP para el equipo opuesto. Mantener los cuatro elementos de `SynCode` aunque solo se utilicen los dos primeros hoy.
+
 **Otros dos casos:**
 - `SlotMchBag`: el cliente conserva `SendSlotMBag` y serializa el objeto para enviar type1/type2 1/14; el servidor actualmente rechaza esa operación sin deserializar el contenido. El tipo sigue necesitando `[Serializable]` para la ruta ToJson, aunque el servidor no lo acepte.
 - `WaitReconnectBag`: no apareció en los dos routers de red inspeccionados. Tratar como legacy/posible consumidor externo; no eliminar sin buscar en todo el proyecto y assets.
