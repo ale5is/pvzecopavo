@@ -216,3 +216,17 @@ El informe 26 identifica 25 clases de `Assets/Scripts/03_Multiplayer/Messages/` 
 | `Zombie_digger.prefab` → `Digger_rising_dirt` → `SwfClip._clip` | 11400000 | `86d6e12196d2cea418c30c84446ebf2b` | El asset clip no está en el árbol actual; recuperar `.asset` + `.meta` original |
 
 `Assets/Sprite/Digger_rising_dirt.fla._Atlas_.asset` existe con GUID `7cb741e3713262847b04fbbd1a828376`, pero es un atlas y no el SwfClipAsset requerido. No asignarlo como reemplazo. Validar nombre de secuencia, cantidad/orden de frames, labels y materiales al recuperar el clip correcto.
+### FileID exacto de los seis componentes Light2D
+
+Todos los seis componentes tienen el mismo script roto (`fileID 796348501`, GUID `c88ab7b37c4f350242674d2efd621c19`) y deben apuntar a URP 14.0.12 (`fileID 11500000`, GUID `073797afb82c5a1438f328866b10b3f0`). Conservar el fileID del componente y todos sus valores `m_LightType`, intensidad, color, falloff, sorting layers y cookie:
+
+| Prefab | Component fileID | Campo consumidor | Referencia YAML del campo |
+|---|---:|---|---:|
+| `Star.prefab` | `114044625135789424` | `Star.light2` | `114044625135789424` |
+| `Zombie_jackson.prefab` | `114009931292380359` | `JacksonZombie.SpotLight` | `114009931292380359` |
+| `Zombie_jackson.prefab` | `114799762105739359` | `JacksonZombie.CircleLight` | `114799762105739359` |
+| `Zombie_digger.prefab` | `114808113985169905` | `DiggerZombie.HatLight` | `114808113985169905` |
+| `RhombusPortal.prefab` | `114336590748365959` | Sin campo de gameplay; presentación | — |
+| `SquarePortal.prefab` | `114336590748365959` | Sin campo de gameplay; presentación | — |
+
+Las referencias de campo conservan el component fileID en YAML; Unity las marca perdidas porque el script GUID no resuelve al tipo Light2D. Al restaurar el GUID correcto, comprobar que las cuatro referencias consumidoras vuelven a enlazarse sin editar sus valores. Los dos portales conservan la luz como presentación.
