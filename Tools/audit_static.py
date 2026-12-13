@@ -914,4 +914,43 @@ summary += [
 ]
 (OUT / "00-summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
 
+
+# Runtime shader/material lookup index. This complements serialized material references:
+# a shader with no material GUID can still be loaded by code at runtime.
+_shader_lookup_patterns = {
+    "Shader.Find": re.compile(r'\bShader\.Find\s*\(\s*(?P<argument>[^,)]+)'),
+    "Resources.Load<Shader>": re.compile(r'\bResources\.Load\s*<\s*Shader\s*>\s*\(\s*(?P<argument>[^,)]+)'),
+    "Resources.Load<Material>": re.compile(r'\bResources\.Load\s*<\s*Material\s*>\s*\(\s*(?P<argument>[^,)]+)'),
+    "Addressables.LoadAssetAsync<Shader>": re.compile(r'\bAddressables\.LoadAssetAsync\s*<\s*Shader\s*>\s*\(\s*(?P<argument>[^,)]+)'),
+    "AssetDatabase.LoadAssetAtPath<Shader>": re.compile(r'\bAssetDatabase\.LoadAssetAtPath\s*<\s*Shader\s*>\s*\(\s*(?P<argument>[^,)]+)'),
+}
+_shader_lookup_rows = []
+for _cs_path in cs_files:
+    _cs_text = read(_cs_path)
+    for _api, _rx in _shader_lookup_patterns.items():
+        for _match in _rx.finditer(_cs_text):
+            _argument = _match.group("argument").strip()
+            _literal = _argument if string_re.fullmatch(_argument) else ""
+            _shader_lookup_rows.append([
+                rel(_cs_path),
+                _cs_text.count("\n", 0, _match.start()) + 1,
+                _api,
+                _argument,
+                _literal,
+                "literal" if _literal else "dynamic-or-expression",
+            ])
+
+write_csv("30-runtime-shader-lookups.csv", [
+    "script_path", "line", "api", "argument", "literal_lookup", "lookup_kind"
+], _shader_lookup_rows)
+summary += [
+    "- Runtime Shader/Material lookup callsites: %s" % len(_shader_lookup_rows),
+    "- Literal Shader.Find/Resources/Addressables lookups: %s" %
+        sum(1 for _r in _shader_lookup_rows if _r[5] == "literal"),
+    "- Dynamic shader/material lookup expressions: %s" %
+        sum(1 for _r in _shader_lookup_rows if _r[5] != "literal"),
+    "- Runtime shader lookup report: 30-runtime-shader-lookups.csv",
+]
+(OUT / "00-summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
+
 print("\n".join(summary[-10:]))
