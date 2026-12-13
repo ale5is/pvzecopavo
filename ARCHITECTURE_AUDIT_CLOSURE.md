@@ -749,3 +749,15 @@ Se cotejaron los seis estados `m_Motion: {fileID: 0}` del índice estático con 
 | `SlotMachine_Controller` / `New State` | Base Layer | `SlotMachine` reproduce `down` al iniciar, `up` durante el giro y `New State` al cerrar/ocultar la máquina | Reposo de máquina cerrada, intencional |
 
 **Conclusión:** no agregar clips vacíos ni crear transiciones automáticas. El informe estático los marca como candidatos porque ve `fileID: 0`, pero el contexto confirma estados neutrales o estados activados por código. Se mantienen los seis controladores sin cambios. La validación visual de cada animación sigue pendiente de Unity/Play Mode, pero estos seis registros no deben contarse como defectos confirmados ni repararse mecánicamente.
+
+
+## 42. ConfirmPassword: el botón pertenece a un panel legacy inactivo, no al flujo de host actual (13-12-2026)
+
+Se amplió el rastreo del evento en `Assets/Scenes/level0.unity`:
+- El botón está en `Canvas/HostPassword/HostPassword/Confirm` (GameObject fileID `191`); el listener apunta al componente `5764` del Canvas, assembly type `UIManager`, método inexistente `ConfirmPassword`.
+- El componente `5764` usa GUID `8fee9c72e836bc0b2aee6c80f9b602fb`, que coincide con `Assets/Scripts/00_Core/UIManager.cs.meta`. El script no declara el método.
+- El padre exterior `Canvas/HostPassword` (GameObject fileID `429`) está guardado inactivo. El objeto interior `HostPassword` (fileID `1430`) está activo solo dentro de ese padre inactivo.
+- El componente `MultiplayerUI` está en el mismo Canvas, pero sus campos serializados apuntan a `HostGameC`, `JoinGameLoc`, `HostGameOnline` y `JoinGameOnline`, no al panel legacy `HostPassword`.
+- El flujo actual de `MultiplayerUI` toma la contraseña desde `hostPasswordInput` y ejecuta `CreateGame()`/`OnlineNetworkServer.StartServer(..., password)`; Relay usa `CreateRelayGame()`. No depende de `UIManager.ConfirmPassword`.
+
+**Diagnóstico actualizado:** el listener roto está dentro de un panel legacy que no forma parte de los cuatro canvas conectados al flujo actual de `MultiplayerUI`. Es muy probable que sea UI obsoleta, no una interrupción del flujo de host vigente. Aun así, no se elimina el panel ni se redirige el botón en auditoría: antes de migrar se debe comprobar que ningún código lo activa por nombre/reflexión y que ningún evento externo depende de él. Si se confirma que no tiene consumidores, el reemplazo más conservador es retirar solo el listener inválido (o el panel legacy completo en un cambio separado), conservando los cuatro canvas y sus campos de contraseña actuales. No añadir un método vacío ni conectar a `CreateGame` sin cambiar el contexto de formulario.
