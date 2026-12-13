@@ -396,3 +396,26 @@ El run [49093429221](https://github.com/ale5is/pvzecopavo/actions/runs/490934292
 - El resto de los 5 borradores previos (LitPlantShader2, CausticEffect, MyBaseShader, LitBaseShader y Unlit_GameUnitShader) siguen validados por sus generadores.
 
 El conjunto de borradores GLES2 activos asciende a **7 shaders**. No se modificaron los originales y no se ejecutó compilación Unity.
+
+
+## 8. Revisión crítica de los drafts GLES2: LitPlantShader2 todavía NO es un fallback válido
+
+En la revisión del archivo generado `Tools/MigrationDrafts/LitPlantShader2_GLES2.shader` se detectó que el generador actual duplica mecánicamente el SubShader original y cambia los pragmas a `target 2.0` / `only_renderers gles`, pero conserva dependencias que impiden considerarlo una implementación GLES2:
+- `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`
+- `Core2D.hlsl`, `LightingUtility.hlsl`
+- `CombinedShapeLightShared.hlsl`
+- `NormalsRenderingShared.hlsl`
+- macros y tipos de URP/HLSL usados por los tres pases.
+
+Por tanto, el target 2.0 por sí solo no demuestra compatibilidad. Los tests anteriores verificaban la transformación de texto y la presencia de pragmas, no la compilación del lenguaje HLSL ni la disponibilidad de esos includes/funciones en GLES2. **El draft queda expresamente clasificado como no compilable/no aprobado para migración**, no como fallback listo. Se añadió esa advertencia al generador y al archivo generado, y una prueba que evita volver a etiquetarlo como listo mientras conserve esas dependencias.
+
+### Reemplazo real que falta
+
+Hay que escribir un subshader GLES2 independiente con `CGPROGRAM` + `UnityCG.cginc` y muestreo `sampler2D/tex2D`, no copiar los tres pases URP:
+1. Pase de color con transformaciones de vértice equivalentes (`_ScaleX/Y`, `_Flip`, `_AngleX/Y`), tintes, máscara, escala de grises, brillo, ojos, alpha externo y `_IsVisible`.
+2. Decidir y demostrar el contrato de `Light2D`: el fallback puramente unlit no conserva iluminación 2D; no se puede declarar equivalencia visual si se elimina. Hace falta un camino GLES2 compatible con Renderer2D/BlendStyle 0 o una decisión documentada de degradación, con comparación visual aceptada.
+3. Determinar si `NormalsRendering` tiene consumidores reales y, si los tiene, implementar el pase de normales compatible o documentar exactamente qué efectos se pierden.
+4. Mantener los pases URP originales para GLES3/Vulkan y restringirlos fuera de GLES2.
+5. Compilar el shader en Unity 2022.3.62f3 para ShaderCompilerPlatform GLES20 y validar materiales reales `AMaterial_P2Lit2.mat` de SplitPea y GloomShroom, además de sus animaciones de transformación/ojos.
+
+**No copiar el draft actual a Assets, no asignarlo a materiales y no aplicar el configurador Renderer2D/GLES2.** El configurador también es un borrador no ejecutado: solo se podrá usar tras validar el renderer, los shaders y el contenido de ambas escenas. El script de configuración no sustituye esta validación.
