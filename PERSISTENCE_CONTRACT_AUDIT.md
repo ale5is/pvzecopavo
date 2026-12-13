@@ -88,3 +88,23 @@ Los hooks `OnApplicationPause` y `OnApplicationQuit` guardan perfil, estadístic
 - El inventario de los 25 DTO sin `[Serializable]` ya está completado en `NETWORK_DTO_SERIALIZATION_FINDING.md`, con los campos públicos de cada tipo y el cruce de los 48 archivos de mensajes (25 faltantes, 23 controles positivos). Se identificaron 23 usos en `FromJson`, un uso cliente en `ToJson` (`SlotMchBag`) y `WaitReconnectBag` sin consumidor en los routers. Sigue pendiente recorrer todos los consumidores indirectos/dinámicos de cada modelo, verificar los esquemas completos de los modelos de guardado y ejecutar round-trip/compatibilidad en Unity.
 
 **Estado:** contrato de persistencia documentado desde el código fuente. No se modificaron datos ni formatos, no se ejecutaron pruebas de I/O y no se compiló el juego.
+
+## 8. Inventario exacto de los nueve modelos de guardado
+
+Se leyeron directamente los nueve archivos de Assets/Scripts/04_Save/Models/. Esta tabla fija el contrato de campos antes de extraer repositorios; no se deben renombrar, cambiar tipos ni eliminar inicializadores:
+
+| Modelo | Campos serializados actuales | Campo excluido / detalle |
+|---|---|---|
+| UserSave | playerName:string; VersionCode:string; CmdEnable:bool; LastAdventureId:int; LastMiniGameId:int; LastPuzzleId:int; MoneyNum:int; CardSlotNum:int; ShovelUnLock:bool; AlmanacUnLock:bool; StoreLvl:int; SpItems:List<SpItem>; SwampOpen:bool; UnlockedPlants:List<PlantType>; MoreOptions:List<bool>; LastSelectedCard:List<CardType>; OpenQuickChat:bool; QuickChat:List<string> | No se detecta campo NonSerialized |
+| SettingSave | lastLoadSavePath:string; bgmVolume:float; soundVolume:float; isFullScreen:bool; isF1080P:bool; FrameType:int; isDisFrame:bool; isVsync:bool; isRainFog:bool; isCardSelector:bool; isMaxPerformance:bool; normalQualityLevel:int | No se detecta campo NonSerialized |
+| StatsAndAcvSave | OverAcvNum:List<int>; OtherStats:List<int> | No se detecta campo NonSerialized |
+| LvSeries | LvSaves:List<LvSave>; LvSavesMiniGame:List<LvSave>; LvSavesPuzzle:List<LvSave> | Tres listas separadas: no fusionar en una sola colección sin migración |
+| LvSave | LvId:int; PassTime:int; PassNum:int; HardPTime:int; HardPNum:int | Mantener el significado de cada progreso normal/difícil |
+| PlantStats | PlaceNum:int; LossNum:int | Modelo de estadísticas |
+| ZombieStats | PlaceNum:int; LossNum:int | Modelo de estadísticas |
+| CustomMapSave | MapName:string; MapBrief:string; mapType:MapType; VerticalNum:int; HorizontalNum:int; HouseType:int; FenceType:int; FenceBackType:int; tileTypes:List<TileType> | SavePath:string lleva [NonSerialized] y no viaja al JSON; tileTypes inicializa lista vacía |
+| CustomLevelSave | LvName:string; LvBrief:string; lVType:LVType; series:MapSeries; mapTypes:List<MapType>; customMapFiles:List<string> | SavePath:string lleva [NonSerialized]; customMapFiles alinea por slot con mapTypes y entradas vacías preservan mapas built-in |
+
+Enums de estos modelos también son contrato numérico: LVType (Normal=0, PvP=1, IZombie=2, VaseBreaker=3); MapSeries (Nope=0, Yard=1, Swamp=2, CustomYard=3); MapType (Nope=0, FrontYard=1, BackYard=2, Roof=3, FrontSwamp=4, BackSwamp=5, Basement=6, PvPYard=7, CustomYard=8); SpItem (StoreCardSlot=0, PoolCleaner=1, Rack=2, RoofCleaner=3, FirstAidNut=4); TileType (Nope=0, Grass=1, Water=2, Stone=3). No reordenar ni renumerar enums: forman parte de datos guardados y contenido.
+
+**Pruebas de compatibilidad para extraer:** fixture JSON por cada modelo con todos los campos no-default; round-trip y comparación por campo; JSON antiguo con campos ausentes; SavePath debe quedar null/no serializado y volver a asignarse desde el repositorio; tres listas LvSeries deben conservarse independientes; customMapFiles debe conservar longitud/índices respecto a mapTypes; y enum values deben mantener los números actuales.
