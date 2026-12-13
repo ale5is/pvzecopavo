@@ -163,3 +163,34 @@ Los emisores server→client de los 14 DTO de estado listados arriba se localiza
 | TimetableSyn | type, WeSc, type2, WeSc2 |
 
 Estas seis pruebas cubren primitivas, Vector2, enums y array/lista simple. El intento Unity Editor 49029333543 attempt 3 fue anterior a su incorporación y no las ejecutó. La siguiente pasada con licencia debe revisar los seis resultados en el resumen; para cerrar compatibilidad completa faltan round-trip de los otros 19 DTO sin atributo, fixtures JSON legacy con campos ausentes y validación host/cliente.
+
+## 9. Reemplazo exacto preparado para los 25 DTO (13-12-2026)
+
+La corrección de código es exclusivamente un atributo por declaración; se debe escribir `[System.Serializable]` inmediatamente encima de la clase, sin cambiar campos, inicializadores, nombres, enums, namespaces, constructores ni routers. Ejemplo:
+
+```csharp
+namespace SocketSave
+{
+    [System.Serializable]
+    public class AddCardBag
+    {
+        public List<CardType> CardTypes;
+    }
+}
+```
+
+El mismo atributo se agrega a las 25 declaraciones enumeradas en la sección 6. Se usa el nombre completamente calificado para no introducir un `using System;` ni alterar los imports de los 25 archivos.
+
+**Contrato anidado:** `SlotMachineCard` está declarado en `Assets/Scripts/05_UI/SlotMachineCard.cs` y ya contiene `[Serializable]`; sus campos son `otherType:int`, `plantType:PlantType`, `zombieType:ZombieType`. No agregar otro tipo wrapper ni cambiar la propiedad `SlotMchBag.card`.
+
+Se añadió `Tools/add_network_dto_serializable.py` como parche opt-in: el modo por defecto es dry-run; `--apply` inserta solo el atributo en los 25 archivos enumerados, exige una única declaración por archivo y aborta si encuentra una clase faltante, duplicada o ya marcada. La prueba `Tools/test_add_network_dto_serializable.py` verifica los 25 tipos, que el cuerpo/campos no cambien y que los casos ambiguos se rechacen. El workflow estático compila, prueba y ejecuta el dry-run. No se ejecutó `--apply`; los 25 archivos runtime siguen sin modificaciones.
+
+### Criterio de aceptación después de aplicar el atributo
+
+1. El escáner debe pasar de 25 clases sin atributo a 0, conservando las 57 clases de contrato (48 mensajes + 9 modelos).
+2. Ampliar los round-trip Editor de 6 a los 25 DTO. Cada fixture debe usar valores no-default para todos los campos públicos, incluyendo dos elementos en listas/arrays y los campos anidados de `SlotMachineCard`.
+3. Verificar que el JSON contiene cada clave esperada y que cada campo vuelve con el mismo valor/tipo. No aceptar `{}`, ni una prueba que solo compare que `FromJson` no lanzó excepción.
+4. Probar payloads históricos con campos omitidos contra el comportamiento real de Unity 2022.3.62f3; no asumir que los inicializadores de listas se ejecutan durante `FromJson`.
+5. Confirmar el intercambio host→cliente y cliente→host para los mensajes de cada familia, conservando type1/type2, direcciones, IDs y límites de autoridad ya fijados en `NETWORK_PROTOCOL_AUTHORITY_AUDIT.md`.
+
+**Estado:** reemplazo de fuente y herramienta de parche listos; falta aplicar y ejecutar en Unity. R-16 no se cierra por la prueba Python: esta solo verifica el parche textual, no el serializador Unity.
