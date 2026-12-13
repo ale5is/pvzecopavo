@@ -10,9 +10,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SHADERS = {
-    "MyBaseShader": "Assets/Shader/MyBaseShader.shader",
-    "LitBaseShader": "Assets/Shader/LitBaseShader.shader",
-    "Unlit_GameUnitShader": "Assets/Shader/Unlit_GameUnitShader.shader",
+    "MyBaseShader": ("Assets/Shader/MyBaseShader.shader", "MyBaseShader"),
+    "LitBaseShader": ("Assets/Shader/LitBaseShader.shader", "LitBaseShader"),
+    "Unlit_GameUnitShader": ("Assets/Shader/Unlit_GameUnitShader.shader", "Unlit/GameUnitShader"),
 }
 OUTPUTS = {
     name: ROOT / "Tools/MigrationDrafts" / f"{name}_SRPDefaultUnlit.shader"
@@ -36,14 +36,14 @@ def main():
     parser.add_argument("--write", action="store_true", help="write drafts under Tools/MigrationDrafts")
     args = parser.parse_args()
     drafts = {}
-    for name, relative in SHADERS.items():
+    for name, (relative, shader_name) in SHADERS.items():
         source_path = ROOT / relative
         if not source_path.is_file():
             print(f"ERROR: missing source {relative}", file=sys.stderr)
             return 2
         try:
             source = source_path.read_text(encoding="cp1252")
-            drafts[name] = transform(source, name)
+            drafts[name] = transform(source, shader_name)
         except (UnicodeError, ValueError) as error:
             print(f"ERROR: {relative}: {error}", file=sys.stderr)
             return 2
