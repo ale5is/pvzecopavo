@@ -1789,3 +1789,30 @@ Mantener `SeedBank.PlantConfirm(...): bool` como fachada transitoria, pero migra
 - Host y cliente: una sola emisión PlantSpawn, un solo cobro, y el cliente no reemite.
 
 **Estado:** los 14 callers están mapeados y 9 contratos de retorno incompletos identificados. No se modificó runtime. Esta corrección debe formar parte de la extracción PlantPlacementService, no parchearse caller por caller antes de tener pruebas de equivalencia.
+
+
+## 64. PlantConfirm: orden de efectos y ventana de desincronización host/cliente (13-12-2026)
+
+La lectura exacta de `SeedBank.PlantConfirm` (líneas 1884–2040) confirma este orden en host:
+
+1. Valida referencias base.
+2. Si `SPcode==2`, instancia Imitater, verifica su componente y copia datos; solo después continúa. El comentario del código explica que esto evita publicar una planta que el host ya rechazó. Esta garantía debe conservarse.
+3. Calcula `sendOnlineSpawn`; asigna `OnlineId`, construye `PlantSpawn` y llama `OnlineNetworkServer.SpawnPlant`.
+4. Después del envío, añade la entidad a `PlantManager.plants`.
+5. Resuelve `NeedSun==-1` y FreeDay.
+6. Ejecuta `plant.InitForPlace` y `SetGridInfo`.
+7. Incrementa `CurrOrderNum`, normaliza `NeedSun==-2`, cobra con `PlayerManager.AddSunNum`.
+8. Aplica blanco/negro, `RatThis` y `PlaceOverEvent`; retorna true.
+
+La validación especial de Imitater ya está antes del envío y no debe retroceder. Sin embargo, el mensaje de red sale antes de que el host termine `PlantManager.plants.Add`, `InitForPlace`, `SetGridInfo` y el cobro. Si cualquiera de esas operaciones lanza una excepción o falla parcialmente, el cliente ya recibió `PlantSpawn` mientras el host puede quedar sin grid, sin registro o sin cobro. No existe rollback/compensación visible en `PlantConfirm`.
+
+**Esto es un riesgo transaccional, no una desincronización reproducida.** No mover `SpawnPlant` a ciegas: `InitForPlace` y `SetGridInfo` pueden contener eventos o RPCs que requieren un orden concreto. La extracción `PlantPlacementService` debe:
+- separar preflight puro, preparación local, commit de Grid/Manager, coste y publicación;
+- definir qué operaciones pueden fallar y qué mutaciones ya ocurrieron en cada punto;
+- publicar `PlantSpawn` solo cuando el host haya alcanzado un estado local confirmado, o implementar un mensaje compensatorio/rollback explícito si se conserva el orden actual;
+- conservar la regla de Imitater: no publicar antes de validar su componente y copiar la identidad/datos;
+- evitar doble cobro y doble emisión al aplicar el mismo contrato en cliente, host, invitado, Roof, custom map y FrozenEvolution.
+
+**Pruebas de aceptación:** inyectar fallo controlado antes de InitForPlace, dentro de SetGridInfo y durante el cobro; verificar que host y cliente terminan con el mismo número de plantas, misma Grid, mismo OnlineId, mismo saldo y mismo CurrOrderNum. Verificar también que una confirmación rechazada no emite PlantSpawn y que una confirmación exitosa emite exactamente uno.
+
+No se modificó runtime ni se cambió el orden de llamadas.
