@@ -165,7 +165,7 @@ Cada lote debe incluir mapa de callers, miembros públicos/serializados afectado
 
 ## 3.10 MapManager — dueño de mapas, grids y consultas espaciales
 
-**Tamaño observado:** 60 métodos. Responsabilidades actuales: `MapType→GameConf prefab`, create/reset de mapas, mower/brain, IZombie/VaseBreaker, portales, registro de obstáculos, lookup de mapa por posición, índice/nearest map, grid por mouse/world/map/line, columnas/filas/vecinos, búsquedas de plantas, agua/hielo, coordenadas Y/posición, tumbas/cráteres, clima/iluminación de grids y limpieza de zombis por ambiente.
+**Tamaño observado:** 60 métodos. `MapType` tiene 9 valores: 8 tienen prefab en `GetMapPrefab`; `Nope` es sentinel. `Basement` reutiliza `GameConf.BackSwamp` de forma explícita. Responsabilidades actuales: `MapType→GameConf prefab`, create/reset de mapas, mower/brain, IZombie/VaseBreaker, portales, registro de obstáculos, lookup de mapa por posición, índice/nearest map, grid por mouse/world/map/line, columnas/filas/vecinos, búsquedas de plantas, agua/hielo, coordenadas Y/posición, tumbas/cráteres, clima/iluminación de grids y limpieza de zombis por ambiente.
 
 **Orden crítico:** `CreateMap` instancia cada prefab, exige `MapBase`, coloca cada mapa a `y = 30 * (firstMapIndex + createdMaps.Count)`, agrega la instancia y ejecuta `BaseInitMap` solo sobre mapas nuevos. `ResetScence` limpia caminos de hielo, puddles, grids, mapas, portales y obstáculos; no borrar el registro antes de que los objetos puedan ejecutar su cleanup. `GetMapPrefab(Basement)` actualmente devuelve `GameConf.BackSwamp`; verificar contra configuración/historial antes de cambiar.
 
