@@ -672,3 +672,71 @@ Preflight exacto recomendado antes de `plant.Dead()` en `ReplacePlant`:
 Ese preflight reduce fallos conocidos, pero **no hace atómica la operación**: siguen existiendo callbacks, muerte de plantas asociadas y envío de red. Para una garantía real hay que separar preparación de commit y definir cómo migrar relaciones `CarryPlant/ProtectPlant`, Grid, mapa/temperatura, ownership, sorting, callbacks y estado online sin disparar la muerte irreversible antes de aceptar el reemplazo. No introducir rollback parcial que reactive el GameObject sin reconstruir estos efectos.
 
 No se modificó `SeedBank.cs`, `PlantBase.cs`, prefabs ni escenas.
+
+
+## R-19 — El cliente descarta el spawn de evolución por congelación (SPcode 3)
+**Prioridad: crítica — la evolución del host no se replica a clientes.**
+
+Evidencia cotejada en la misma rama:
+1. `PlantBase.Frozen` (línea aproximada 1180) llama `SeedBank.ReplacePlant(this, FrozenEvolution)` cuando `FrozenLevel > 6`, y después continúa enviando el estado de congelación de la instancia anterior.
+2. `SeedBank.ReplacePlant` llama `PlantConfirm(newPlant, currGrid, -2, 3, ...)`.
+3. `SeedBank.PlantConfirm` crea y publica `PlantSpawn` con `SPcode = 3`; además inicializa el host con `PlaceEff = (SPcode != 3)`, es decir, sin efecto normal de colocación y con coste `NeedSun = -2` convertido a cero.
+4. `OnlineNetworkClient.ProcessSpawn` acepta únicamente `SPcode == 0` o `SPcode == 2`:
+   ```csharp
+   (plant.SPcode != 0 && plant.SPcode != 2)
+   ```
+   Para `SPcode == 3` ejecuta `return` antes de crear la nueva planta.
+
+**Resultado lógico confirmado:** en una partida online, el host reemplaza la planta por la evolución congelada y envía un spawn que el cliente descarta. El cliente sí recibe la muerte de la planta antigua, pero no crea la nueva; por tanto, host y cliente divergen. No requiere profiling para confirmar el rechazo del mensaje; falta una prueba Play Mode host/cliente para observar el síntoma completo.
+
+### Reemplazo exacto propuesto en el receptor
+
+En `OnlineNetworkClient.ProcessSpawn`, ampliar la validación para aceptar el tercer código:
+```csharp
+bool validSpawnCode =
+    plant != null &&
+    (plant.SPcode == 0 ||
+     plant.SPcode == 2 ||
+     plant.SPcode == 3);
+
+if (!validSpawnCode ||
+    plant.OnlineId <= 0 ||
+    float.IsNaN(plant.GridPos.x) ||
+    float.IsInfinity(plant.GridPos.x) ||
+    float.IsNaN(plant.GridPos.y) ||
+    float.IsInfinity(plant.GridPos.y) ||
+    PlantManager.Instance == null ||
+    SeedBank.Instance == null ||
+    MapManager.Instance == null)
+{
+    return;
+}
+```
+
+Y al invocar `PlantConfirm`, reflejar el coste nulo que usa el host para evolución:
+```csharp
+int needSun = plant.SPcode == 3 ? -2 : -1;
+
+if (!SeedBank.Instance.PlantConfirm(
+        obj,
+        grid,
+        needSun,
+        plant.SPcode,
+        plant.PlacePlayer) &&
+    obj != null)
+{
+    Destroy(obj.gameObject);
+}
+```
+
+No aceptar otros valores de `SPcode`; mantener el filtro cerrado a `0, 2, 3`. No cambiar el comportamiento de Imitater (`2`) ni la colocación normal (`0`).
+
+### Pruebas obligatorias
+- Host y cliente conectados: congelar una planta con `FrozenEvolution` hasta disparar el reemplazo; verificar misma especie evolucionada, misma Grid y un solo objeto por `OnlineId`.
+- Verificar que ambos reciben muerte de la instancia anterior y spawn de la nueva, sin planta desaparecida en el cliente.
+- Confirmar que la evolución no consume soles en host ni cliente (el host usa `NeedSun=-2`).
+- Verificar `PlaceEff=false` en ambos lados, sin sonido/partícula de colocación duplicada.
+- Probar PvP en ambos equipos y mapas custom.
+- Probar los códigos inválidos (por ejemplo 1, 4, negativos) y confirmar que siguen rechazados.
+
+**Estado:** defecto de protocolo confirmado por incompatibilidad productor/receptor; reemplazo y pruebas documentados. No se modificó código runtime ni se ejecutó Unity.
