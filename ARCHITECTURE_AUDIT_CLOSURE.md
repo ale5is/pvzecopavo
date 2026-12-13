@@ -1715,14 +1715,13 @@ Se releyeron los 14 callsites y el comportamiento posterior a cada llamada. Solo
 - **Ignoran:** `ChatInput`, `PlantManager`, los dos caminos multi-grid de `PlantCard`, `SeedBank.LikeColumnPlace`, `GuestPlayerManager`, `Roof`, `RottenImitater` e `Imitater`.
 
 Los riesgos concretos son:
-1. `GuestPlayerManager` llama a `PlantConfirm` y, sin comprobar el resultado, elimina la carta del belt, inicia cooldown y envía `PlantPlacementStatus(true)`. Si la confirmación falla (por ejemplo Imitater sin componente o contexto PvP incompleto), el invitado consume la carta sin plantar.
-2. `PlantCard` en multi-grid ignora los resultados. `PlantOver()` limpia los previews, pero los `newPlant` creados para grids secundarios no se guardan en `plantInGrids`; si `PlantConfirm` falla antes de registrarlos, esas instancias pueden quedar activas sin Grid/Manager. No se afirma que `PlantOver()` consuma la carta: el comportamiento correcto debe contar confirmaciones exitosas, conservar la carta si hubo cero y definir si la operación permite colocación parcial.
-3. `SeedBank.LikeColumnPlace` ignora el resultado y no destruye explícitamente `newPlant` cuando falla el guard inicial de PlantConfirm.
-4. `ChatInput` incrementa `num` antes de confirmar; el mensaje de debug puede contar una planta no creada.
-5. `PlantManager` y `Roof` no limpian la instancia si PlantConfirm devuelve false por una precondición; pueden dejar objetos sin registrar.
-6. `Imitater` y `RottenImitater` ejecutan acciones posteriores (Hypno/RatThis y muerte de la entidad anterior) sin comprobar que la nueva planta fue confirmada.
-7. El branch `SPcode==2` de PlantConfirm destruye internamente `imitater` y `plant` si falta el componente `Imitater`, y devuelve false; los callers no tienen un contrato uniforme sobre quién es dueño de esos objetos.
-
+1. \`GuestPlayerManager\` sí comprueba \`CheckPlant\` y retorna sin consumir si esa validación falla; pero después ignora el bool de \`PlantConfirm\`. Si el branch \`SPcode==2\` falla porque falta el componente \`Imitater\`, \`PlantConfirm\` destruye sus objetos y devuelve false, y el invitado igualmente elimina la carta del belt, inicia cooldown y no envía un estado de rechazo.
+2. \`PlantCard\` multi-grid ignora los resultados. \`PlantOver()\` limpia los previews, pero los \`newPlant\` creados para grids secundarios no se guardan en \`plantInGrids\`; si \`PlantConfirm\` falla antes de registrarlos, esas instancias pueden quedar activas sin Grid/Manager. No se afirma que \`PlantOver()\` consuma la carta: el comportamiento correcto debe contar confirmaciones exitosas, conservar la carta si hubo cero y definir si la operación permite colocación parcial.
+3. \`SeedBank.LikeColumnPlace\` comprueba \`CheckPlant\`, pero ignora \`PlantConfirm\`; si el contexto cambia o el nuevo preflight rechaza, no destruye explícitamente \`newPlant\`.
+4. \`ChatInput\` incrementa \`num\` antes de confirmar; si la confirmación falla, el mensaje de debug puede contar una planta no creada.
+5. \`PlantManager\` comprueba \`CheckPlant\`, pero ignora el resultado final; \`Roof\` llama directamente a \`PlantConfirm\` sin ese validador. En ambos casos, un rechazo temprano puede dejar una instancia creada sin registrar ni limpiar.
+6. \`Imitater\` y \`RottenImitater\` matan la entidad anterior antes o independientemente de confirmar la nueva; además ejecutan Hypno/RatThis sin comprobar el resultado. Si el nuevo contexto PvP/manager falla, la transformación no es atómica.
+7. El branch \`SPcode==2\` de PlantConfirm destruye internamente \`imitater\` y \`plant\` si falta el componente \`Imitater\`, y devuelve false; los callers no tienen un contrato uniforme sobre quién es dueño de esos objetos.
 La ruta de red normal suele llamar primero a `CheckPlant`, pero eso no resuelve el contrato de retorno: PlantConfirm tiene guards propios y el branch Imitater puede fallar después de CheckPlant. La nueva guarda PvP también aumentará las rutas de false, por lo que no debe añadirse aislada dejando callers que consumen recursos.
 
 ### Contrato destino recomendado
