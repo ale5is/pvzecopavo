@@ -156,6 +156,7 @@ public static class ProjectAuditRunner
         AuditMaterials(materials);
         AuditShaders(shaders);
         AuditBuildSettings();
+        AuditDtoJsonRoundTrips();
 
         Summary.AppendLine("## Validation counters");
         AddCount("Missing scripts in inspected prefabs/scenes", missingScripts);
@@ -234,6 +235,96 @@ public static class ProjectAuditRunner
                 Csv(path), Csv(category), Csv(symbol), LineNumber(source, match.Index).ToString(), Csv(excerpt)
             }));
         }
+    }
+
+    private static void AuditDtoJsonRoundTrips()
+    {
+        Summary.AppendLine("## JsonUtility DTO round-trip smoke tests");
+
+        SocketSave.SynGrid grid = new SocketSave.SynGrid
+        {
+            GridPos = new Vector2(12.5f, 3.25f),
+            isHave = true,
+            SynCode = new[] { 1, 2, 3, 4 }
+        };
+        RecordDtoRoundTrip("SynGrid", JsonUtility.ToJson(grid),
+            JsonUtility.FromJson<SocketSave.SynGrid>(JsonUtility.ToJson(grid)),
+            copy => copy != null && copy.GridPos == grid.GridPos && copy.isHave == grid.isHave &&
+                copy.SynCode != null && copy.SynCode.Length == 4 &&
+                copy.SynCode[0] == 1 && copy.SynCode[1] == 2 &&
+                copy.SynCode[2] == 3 && copy.SynCode[3] == 4);
+
+        SocketSave.PlayerMap playerMap = new SocketSave.PlayerMap
+        {
+            PlayerName = "audit-player",
+            Pos = new Vector2(2.5f, 7.25f)
+        };
+        RecordDtoRoundTrip("PlayerMap", JsonUtility.ToJson(playerMap),
+            JsonUtility.FromJson<SocketSave.PlayerMap>(JsonUtility.ToJson(playerMap)),
+            copy => copy != null && copy.PlayerName == playerMap.PlayerName && copy.Pos == playerMap.Pos);
+
+        SocketSave.FallHailSpawn hail = new SocketSave.FallHailSpawn
+        {
+            type = 7,
+            pos = new Vector2(4.5f, 8.25f),
+            scale = 1.5f
+        };
+        RecordDtoRoundTrip("FallHailSpawn", JsonUtility.ToJson(hail),
+            JsonUtility.FromJson<SocketSave.FallHailSpawn>(JsonUtility.ToJson(hail)),
+            copy => copy != null && copy.type == hail.type && copy.pos == hail.pos &&
+                Mathf.Approximately(copy.scale, hail.scale));
+
+        SocketSave.MeltSpawn melt = new SocketSave.MeltSpawn
+        {
+            Type = 3,
+            line = 4,
+            Pos = new Vector2(5.5f, 9.25f)
+        };
+        RecordDtoRoundTrip("MeltSpawn", JsonUtility.ToJson(melt),
+            JsonUtility.FromJson<SocketSave.MeltSpawn>(JsonUtility.ToJson(melt)),
+            copy => copy != null && copy.Type == melt.Type && copy.line == melt.line && copy.Pos == melt.Pos);
+
+        SocketSave.VaseSpawn vase = new SocketSave.VaseSpawn
+        {
+            OnlineId = 42,
+            vaseType = (VaseType)1,
+            GridPos = new Vector2(6.5f, 10.25f)
+        };
+        RecordDtoRoundTrip("VaseSpawn", JsonUtility.ToJson(vase),
+            JsonUtility.FromJson<SocketSave.VaseSpawn>(JsonUtility.ToJson(vase)),
+            copy => copy != null && copy.OnlineId == vase.OnlineId &&
+                copy.vaseType == vase.vaseType && copy.GridPos == vase.GridPos);
+
+        SocketSave.TimetableSyn timetable = new SocketSave.TimetableSyn
+        {
+            type = (WeatherType)1,
+            WeSc = 17,
+            type2 = (WeatherType)2,
+            WeSc2 = 23
+        };
+        RecordDtoRoundTrip("TimetableSyn", JsonUtility.ToJson(timetable),
+            JsonUtility.FromJson<SocketSave.TimetableSyn>(JsonUtility.ToJson(timetable)),
+            copy => copy != null && copy.type == timetable.type && copy.WeSc == timetable.WeSc &&
+                copy.type2 == timetable.type2 && copy.WeSc2 == timetable.WeSc2);
+
+        Summary.AppendLine();
+    }
+
+    private static void RecordDtoRoundTrip<T>(string name, string json, T copy, Func<T, bool> verify)
+    {
+        bool passed = false;
+        string error = "";
+        try
+        {
+            passed = verify(copy);
+        }
+        catch (Exception exception)
+        {
+            error = exception.GetType().Name + ": " + exception.Message;
+        }
+
+        Summary.AppendLine("- " + name + ": " + (passed ? "PASS" : "FAIL") +
+            "; payload=" + json + (string.IsNullOrEmpty(error) ? "" : "; error=" + error));
     }
 
     private static void AuditScripts(string[] guids)
