@@ -1851,3 +1851,15 @@ La secuencia completa agrava el efecto: `PlantConfirm` ya envió `PlantSpawn` al
 ### 65.1 Guard adicional de persistencia
 
 Se inspeccionó `StatsManager.AddStatsNum`: `EnsureStatsCapacity` retorna silenciosamente cuando `StatsSave` (que delega a `GameManager.Instance.StatsAcvSave`) es null; luego `AddStatsNum` también retorna sin registrar. Por eso el helper no debe devolver true solo por encontrar el componente `StatsManager`. El parche `Tools/centralize_stats_recording.py` ahora valida además `manager.StatsAcvSave != null`, registra un error explícito y devuelve false si el save aún no está inicializado. La prueba `Tools/test_centralize_stats_recording.py` comprueba este guard. El estado de save ausente no debe cancelar la acción de juego: solo omite la estadística con diagnóstico visible.
+
+
+## 42. Corrección del estado de compatibilidad GLES2 de LitPlantShader2 (13-12-2026)
+
+La inspección del draft reveló un defecto de criterio en el generador: cambiar `#pragma target 3.0` por `2.0` y quitar variantes de instancing no convierte automáticamente los pases URP en GLES2. El supuesto fallback seguía incluyendo `Core.hlsl`, `Core2D.hlsl`, `LightingUtility.hlsl`, `CombinedShapeLightShared.hlsl` y `NormalsRenderingShared.hlsl`. Los tests anteriores no detectaban esa incompatibilidad porque solo comprobaban la transformación textual.
+
+Se corrigió el riesgo documental:
+- Generador y shader generado llevan advertencia explícita `NOT GLES2-COMPILABLE`.
+- Se añadió una prueba que exige esa advertencia y verifica que las dependencias URP incompatibles siguen identificadas.
+- `GLES2_RENDERING_COMPATIBILITY_AUDIT.md` ahora clasifica el archivo como experimento no aprobado y describe el subshader CGPROGRAM/UnityCG real que falta, incluyendo el contrato pendiente de Light2D/BlendStyle 0 y normales.
+
+Esto es una corrección de la auditoría, no una solución de shader. No se tocó el shader original, materiales, escenas ni prefabs. El Renderer2D configurator permanece como borrador y no debe ejecutarse hasta que el shader real compile y las escenas se validen.
