@@ -6,6 +6,7 @@ on:
       - refactor/architecture-audit
     paths:
       - "Tools/audit_static.py"
+      - "Tools/apply_unity_script_remaps.py"
       - "Assets/**"
       - ".github/workflows/pvz-static-audit.yml"
   workflow_dispatch:
@@ -32,6 +33,12 @@ jobs:
 
       - name: Compile audit script
         run: python -m py_compile Tools/audit_static.py
+
+      - name: Compile migration preparation tool
+        run: python -m py_compile Tools/apply_unity_script_remaps.py
+
+      - name: Verify script remaps in dry-run mode
+        run: python Tools/apply_unity_script_remaps.py
 
       - name: Scan complete Unity project
         run: python Tools/audit_static.py
