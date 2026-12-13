@@ -981,3 +981,14 @@ El workflow [49049253622](https://github.com/ale5is/pvzecopavo/actions/runs/4904
 El artefacto confirma que el inventario sigue en 472 scripts, 250 prefabs, 2 escenas, 416 clips, 155 controladores, 155 materiales y 58 shaders; los 57 contratos siguen mostrando 25 clases sin atributo porque no se aplicó el parche.
 
 **Estado:** el reemplazo de StatsManager está preparado y probado como transformación textual; no se modificó `GameManager`, `SeedBank`, `Shovel`, `GoOtherMap`, `Magnetshroom` ni `GoldMagnet`. Falta validar el comportamiento en Unity con la página de estadísticas inactiva y en los escenarios de FirstAidNut/GoldMagnet.
+
+
+## 50. Confirmación de por qué StatsManager.Instance puede ser null en la escena real (13-12-2026)
+
+La inspección YAML de `Assets/Scenes/level0.unity` confirmó la causa del fallo, no solo la hipótesis:
+- `GameManager` está activo en la raíz (`GameObject 1776070180`) y su campo serializado `StatsManager` apunta al componente `5721`.
+- El componente `StatsManager` (`GameObject 867`, nombre `StatisticsPage`) está habilitado, pero su ruta jerárquica es `Canvas[active=1]/MoreOption[active=0]/StatisticsPage[active=1]`.
+- Como `MoreOption` está inactivo, `StatisticsPage` está inactivo en jerarquía; por tanto su `Awake()` no se ejecuta hasta abrir esa página, y el setter de `StatsManager.Instance` aún no ocurrió.
+- La referencia serializada de `GameManager.StatsManager` sí existe aunque el GameObject del componente esté inactivo; el método de instancia `AddStatsNum` se puede invocar por esa referencia sin depender de `StatsManager.Instance`.
+
+Esto valida el diseño de `GameManager.TryRecordStat` propuesto: resolver el servicio por la referencia estable del GameManager activo, no por el singleton de una vista/página inactiva. No se activó StatisticsPage ni se alteró el Canvas.
