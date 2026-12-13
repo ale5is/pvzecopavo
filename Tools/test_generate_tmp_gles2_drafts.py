@@ -59,6 +59,9 @@ class TmpGles2DraftTests(unittest.TestCase):
                 self.assertNotIn("Texture2D", draft)
                 self.assertNotIn("SamplerState", draft)
                 self.assertNotIn(".Sample(", draft)
+                self.assertEqual(draft.count("Stencil"), source.count("Stencil"))
+                self.assertEqual(draft.count("Blend"), source.count("Blend"))
+                self.assertEqual(draft.count("ZWrite"), source.count("ZWrite"))
 
     def test_existing_target_two_is_preserved(self):
         source = self.make_source(
