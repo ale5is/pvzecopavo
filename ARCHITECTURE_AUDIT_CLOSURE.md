@@ -1878,7 +1878,7 @@ La revisión exacta confirma:
 - El flujo de red actual vive en `MultiplayerUI`: el componente está en el GameObject fileID 914 y tiene campos asignados `hostCanvas`, `hostPasswordInput`, `joinPasswordInput`, `relayHostPasswordInput` y `relayJoinPasswordInput`. Su método `StartHost()` toma directamente `hostPasswordInput` y arranca `OnlineNetworkServer.StartServer`.
 - El botón legado `HostPassword/Confirm` no está enlazado a `MultiplayerUI`; tampoco hay una prueba de que el panel legado siga siendo el flujo activo. Reasignarlo directamente a `StartHost` podría iniciar un servidor al confirmar un diálogo antiguo o duplicar el flujo del canvas nuevo.
 
-**Corrección segura aún no decidida:** comprobar en Unity Editor si `HostPassword` es alcanzable/visible en runtime y si hay scripts que activan ese panel. Si está obsoleto, retirar el listener persistente (o eliminar el panel solo tras confirmar que no hay referencias) manteniendo el flujo de `MultiplayerUI`. Si sigue siendo parte del flujo activo, implementar un método de confirmación explícito que valide el estado/entrada y delegue una sola vez a `MultiplayerUI.StartHost()`, con protección contra doble clic. No cambiar el destino del evento por suposición.
+**Corrección segura aún no decidida:** comprobar en Unity Editor si `HostPassword` es alcanzable/visible en runtime y si hay scripts que activan ese panel. Si está obsoleto, retirar el listener persistente (o eliminar el panel solo tras confirmar que no hay referencias) manteniendo el flujo de `MultiplayerUI`. Si sigue siendo parte del flujo activo, implementar un método de confirmación explícito que valide el estado/entrada y delegue una sola vez a `MultiplayerUI.CreateGame()`, con protección contra doble clic. No cambiar el destino del evento por suposición.
 
 **Estado:** único UnityEvent no resuelto fuera de los eventos DebugUI; requiere comprobación funcional en Editor. No se modificó escena ni runtime.
 
@@ -1965,3 +1965,23 @@ El generador produce el diff exacto con `python Tools/prepare_frozen_evolution_s
 - La validación es estática y de transformación fuente. No demuestra todavía sincronización real host/cliente, ausencia de duplicados por `OnlineId`, PvP ni efectos visuales.
 
 **Estado:** parche preparado fuera de `Assets`; no se modificó `OnlineNetworkClient.cs` ni ningún archivo runtime. La aceptación final requiere CI verde y una prueba Play Mode host/cliente que confirme misma especie, Grid, coste cero y un solo objeto por `OnlineId`.
+
+## 49. UnityEvent ConfirmPassword: jerarquía legacy inactiva y flujo MultiplayerUI actual (13-12-2026)
+
+Se amplió el rastreo desde el evento hasta la jerarquía de escena y el flujo de entrada actual:
+
+- El botón `Confirm` (GameObject fileID `191`) tiene el listener persistente `UIManager.ConfirmPassword` dirigido al componente UIManager fileID `5764`.
+- El GameObject `HostPassword` fileID `1430` tiene `m_IsActive: 1`, pero su padre inmediato `HostPassword` fileID `429` tiene `m_IsActive: 0`. El padre está bajo el Canvas activo. Por tanto, el botón está inactivo en la jerarquía efectiva al cargar la escena, aunque su propio `activeSelf` sea true.
+- El padre inactivo no tiene un `UIManager` ni un componente de red. La instancia `UIManager` sigue en Canvas y no declara `ConfirmPassword`.
+- La instancia actual de `MultiplayerUI` está en Canvas (componente fileID `196579827`) y apunta a `hostCanvas` GameObject fileID `160702175` (`HostGameC`), no al panel legacy `HostPassword`.
+- `MultiplayerUI.InitializeFields()` desactiva los canvas de host/join/relay al iniciar; `OpenHostCanvas()` activa el canvas local actual. `StartScene.HostButton.OnMouseDown()` llama a `MultiplayerUI.Instance?.OpenHostCanvas()`, y el botón de ese flujo debe ejecutar `MultiplayerUI.CreateGame()` para iniciar el servidor con los campos actuales.
+
+### Corrección de precisión
+
+Una nota anterior de esta auditoría nombraba `MultiplayerUI.StartHost()`; el método que existe en la fuente actual es `MultiplayerUI.CreateGame()`. No reasignar el listener antiguo a `CreateGame()`: son paneles distintos y no se ha demostrado que el panel legacy sea una ruta de usuario válida.
+
+### Decisión segura
+
+El hallazgo queda clasificado como **listener huérfano en una jerarquía legacy inactiva**, no como un flujo actual confirmado que esté rompiendo el host online en cada sesión. El saneamiento mínimo, cuando se autorice modificar escenas, es retirar solo el listener persistente `ConfirmPassword` del botón legacy, conservar el panel inactivo y no tocar el flujo actual `MultiplayerUI`. Antes de borrar el panel completo, comprobar que ningún sistema externo/reactivo lo activa por nombre o reflexión.
+
+**Estado:** la causa de la referencia inválida está localizada y la ruta actual de host está identificada. No se modificó `level0.unity` ni runtime. La limpieza de escena y la comprobación Play Mode siguen pendientes.
