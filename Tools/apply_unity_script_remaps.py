@@ -18,7 +18,7 @@ MAP_PATH = ROOT / "Tools" / "debugui-script-guid-map.json"
 LIGHT2D_GUID = "073797afb82c5a1438f328866b10b3f0"
 OLD_LIGHT2D_GUID = "c88ab7b37c4f350242674d2efd621c19"
 OLD_LIGHT2D_FILE_ID = "796348501"
-SCRIPT_LINE = re.compile(r"(?m)^(\s*m_Script:\s*\{fileID:\s*)(-?\d+)(,\s*guid:\s*)([0-9a-fA-F]{32})(,\s*type:\s*\d+\s*\})\s*$")
+SCRIPT_LINE = re.compile(r"(?m)^([ \t]*m_Script:[ \t]*\{fileID:[ \t]*)(-?\d+)(,[ \t]*guid:[ \t]*)([0-9a-fA-F]{32})(,[ \t]*type:[ \t]*\d+[ \t]*\})[ \t]*$")
 BLOCKS = re.compile(r"(?m)^--- !u!114 &(-?\d+)(?: stripped)?\s*$")
 
 LIGHT2D_TARGETS = {
