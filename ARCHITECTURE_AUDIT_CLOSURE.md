@@ -832,3 +832,32 @@ Se amplió la recuperación de los dos `SwfClipAsset` a todas las ramas remotas 
 En las seis ramas aparecen el runtime `FTRuntime/SwfClip*.cs`, los atlas `Digger_rising_dirt.fla._Atlas_.asset` y `Zombie_boss.fla._Atlas_.asset` y sus PNG, pero no aparecen los ScriptableObjects de clip, los fuentes `.fla` ni archivos `.swf` que puedan regenerarlos. La API de Releases del repositorio no devuelve releases ni assets adjuntos.
 
 **Resultado de recuperación:** no hay copia recuperable en las ramas o Releases del repositorio actual. La recuperación requiere un backup/proyecto original externo o los fuentes FLA. No se fabrican placeholders ni se reasignan atlas.
+
+
+## 46. Persistencia de CustomMap/CustomLevel: SavePath es runtime-only y se reconstruye al cargar (13-12-2026)
+
+Se revisaron los nueve modelos de guardado del inventario y sus tipos anidados. Los nueve modelos de `Assets/Scripts/04_Save/Models` tienen `[Serializable]`; el faltante de 25 atributos pertenece a DTO de red, no a los modelos de guardado identificados. En `UserSave`, `SpItem` es enum (no una clase anidada que requiera `[Serializable]`); `MapSeries` y `TileType` también son enums.
+
+Dos modelos tienen metadatos de ruta explícitamente excluidos del JSON:
+- `CustomMapSave.SavePath` tiene `[NonSerialized]`.
+- `CustomLevelSave.SavePath` tiene `[NonSerialized]`.
+
+El ciclo actual reconstruye esa propiedad después de deserializar:
+- `LoadCustomMapFileInternal` valida dimensiones, normaliza el nombre, inicializa `tileTypes` si es null, asigna `map.SavePath = canonicalPath` y luego admite la ruta en la lista cargada.
+- `LoadCustomLevelFileInternal` valida que el nivel no esté vacío, normaliza nombre/lista `mapTypes`, asigna `level.SavePath = canonicalPath` y luego lo agrega.
+- Las cargas enumeran `.config`, `.config.bak`, extensión legacy y backup legacy; una copia corrupta/inválida no bloquea que una alternativa válida se recupere.
+- `SaveCustomMapFile` y `SaveCustomLevelFile` exigen que la ruta esté directamente dentro del directorio administrado `custom/maps` o `custom/levels` y que termine en `.config`; después escriben JSON cifrado mediante `TryWriteSaveFile`.
+- `TryWriteSaveFile` escribe primero `.tmp`, usa `File.Replace` o fallback con backup y restauración en error.
+
+**Conclusión de migración:** no serializar `SavePath` ni convertirlo en un campo persistente. Es metadato runtime derivado del archivo validado. La extracción futura debe conservar la asignación posterior a deserialización, canonicalización, recuperación legacy/backup, validación de directorio y escritura temporal; mover solo el DTO sin mover este ciclo rompería SaveCustomMap/SaveCustomLevel.
+
+### Pruebas de caracterización necesarias
+
+- Cargar un `.config` válido y comprobar que `SavePath` se reconstruye con ruta canónica.
+- Recuperar desde `.config.bak`, extensión legacy y backup legacy cuando la copia primaria esté corrupta o inválida.
+- Rechazar dimensiones inválidas de mapa y niveles vacíos sin marcar el path como cargado, permitiendo fallback.
+- Rechazar rutas fuera de `custom/maps` y `custom/levels`, rutas de otro perfil y extensiones distintas de `.config`.
+- Simular fallo entre escritura temporal, replace/copy/delete/move y comprobar que queda una copia recuperable.
+- Verificar que el JSON no contiene `SavePath` y que cargarlo siempre lo vuelve a asignar.
+
+**Estado:** contrato estático y flujo de recuperación rastreados; no se modificaron los modelos ni el código de persistencia. Falta ejecutar pruebas de archivos/IO en Unity/entorno objetivo.
