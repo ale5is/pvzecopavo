@@ -200,3 +200,23 @@ Antes de certificar GLES2 para FlashTools:
 ## Android Graphics API baseline (ProjectSettings cross-check)
 
 `ProjectSettings/ProjectSettings.asset` has `m_BuildTargetGraphicsAPIs` for Android with automatic selection enabled and serialized API IDs `21` and `11` (Unity `GraphicsDeviceType.Vulkan` and `OpenGLES3`). `OpenGLES2` (ID `8`) is not present in the stored list. Therefore the shader audit is a **GLES2 compatibility target**, not proof that the current Android player is configured to launch on GLES2. If GLES2 support is required, explicitly enable it in Player Settings after resolving the shader blockers, then validate on an actual GLES2 device/emulator; do not infer runtime support from a static shader scan.
+
+
+## 4.6 Refinamiento del presupuesto GLES2 de LitPlantShader2 y remapeo Light2D
+
+Se contrastó el código HLSL con la fuente oficial de URP 14 en la rama Unity 2022.3:
+- Core2D.hlsl solo añade las propiedades instanciadas del SpriteRenderer bajo UNITY_INSTANCING_ENABLED; no declara texturas array.
+- LightingUtility.hlsl declara cada _ShapeLightTexture0..3 como TEXTURE2D + sampler separado.
+- CombinedShapeLightShared.hlsl muestrea cada textura con SAMPLE_TEXTURE2D; no usa TEXTURE2D_ARRAY ni tex2Dlod.
+- El GUID oficial de Light2D.cs.meta para URP 14/Unity 2022.3 es 073797afb82c5a1438f328866b10b3f0, que coincide con el destino del mapa de remapeo de los seis componentes.
+
+Se inspeccionaron los seis componentes Light2D que el Editor había reportado como missing script: ambos portales, Star, dos luces de Zombie_jackson y una de Zombie_digger. Los seis tienen m_BlendStyleIndex: 0. Los scripts revisados (GobalLight, Lightning) cambian intensidad/efectos, no cambian el blend style. El pase Universal2D de LitPlantShader2 declara cuatro texturas propias (_MainTex, _MaskTex, _EyeTex, _AlphaTex) más las shape lights; con el único estilo observado, el uso efectivo de texturas sería cinco (4 material + 1 luz), en vez del peor caso de ocho (4+4). El pase NormalsRendering usa _MainTex y _NormalMap.
+
+**Variante GLES2 candidata, pendiente de compilación real:**
+- Mantener los tres pases Universal2D, NormalsRendering y UniversalForward.
+- Cambiar #pragma target 3.0 a #pragma target 2.0 en cada pase GLES2.
+- Omitir #pragma multi_compile_instancing en GLES2; no hay propiedades de material personalizadas instanciadas y Core2D solo usa instancing para color/flip del SpriteRenderer.
+- Para el subshader GLES2, compilar solo USE_SHAPE_LIGHT_TYPE_0 después de verificar que no hay luces dinámicas con estilos 1–3. Mantener la variante de alta calidad de GLES3/Vulkan con los cuatro estilos si se desea.
+- Conservar máscara, ojos, alpha externo, normal map, sorting, blend y todos los nombres/valores de material. No reemplazar por un shader unlit.
+
+Esta reducción del presupuesto es una hipótesis de trabajo fundada en los seis Light2D serializados y los scripts de iluminación revisados; no es certificación. Antes de retirar variantes 1–3, un escaneo final debe recorrer prefabs/escenas cargadas y cualquier factory de luces en runtime. Después, compilar GLES20 y validar Star, Zombie_jackson, portales, SplitPea y GloomShroom en el Renderer2D real. La documentación de Unity confirma que las luces 2D y los renderers 2D no afectan a renderers 3D y requieren el 2D Renderer.
