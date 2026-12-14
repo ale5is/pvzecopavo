@@ -28,6 +28,7 @@ This file records verified ownership and migration state. It does not represent 
 | Camera map-focus ports | `CameraControl` now notifies `MapFocusRegistry` instead of calling `Timetable` and `SkyManager` directly. The active `Timetable` registers as map-focus presentation; the active `SkyManager` registers as world-state handler. Notification order remains temperature presentation, global-effect refresh, then sun-click reset. Registrations unregister by identity on disable; no scene objects or serialized bindings changed. |
 | SeedBank placement transaction | `PlantPlacementService.TryPlacePlant` now owns map-membership preflight, PvP dependency checks, Imitater replacement/OnlineId preservation, `InitForPlace`, plant-manager membership, grid commit, resource debit, order advancement, PvP effects, placement event and authoritative network spawn. `SeedBank.PlantConfirm` remains a compatibility facade and implements `IPlantPlacementContext` only for card-cost resolution and legacy render-order state. Existing consumers keep their call signatures. |
 | SeedBank zombie placement | `ZombiePlacementService` now owns `CheckZombie` validation and `ZombieConfirm` commit, including moon-cost lookup through `IZombiePlacementContext`, Bungi placement exception, PvP team/grid rules, manager update, rat effects and currency debit. `SeedBank` keeps its public methods as facades; PlantCard, RottenImitater and OnlineNetworkServer callers are unchanged. |
+| FrozenEvolution replacement | `PlantPlacementService.TryReplacePlant` now owns replacement preflight, PvP dependency checks, prefab creation, old-plant consumption and the free `SPcode=3` replacement transaction. `SeedBank.PlantReplaceResult`, `ReplacePlant` and `TryReplacePlant` remain compatibility facades that map gameplay results; `PlantBase.Frozen` callers are unchanged. FrozenEvolution patch generators now validate the service owner. |
 
 ## Scene ownership still pending
 
@@ -52,7 +53,7 @@ This file records verified ownership and migration state. It does not represent 
 
 ## Validation actually executed
 
-- Python static suite: **253/253 passed**.
+- Python static suite: **256/256 passed**.
 - Python `compileall`: passed.
 - Unity 2022.3.62f3 batchmode script compilation: passed after the extraction; one unrelated existing `CS0219` warning remains in `ZombieManager.cs`.
 - `git diff --check`: passed for source, tests, workflows, tools and reports. `level0.unity` retains Unity's canonical empty serialized scalars (which Git flags as trailing whitespace); it was checked through Unity save/reopen and scene-identity validation instead of mass-normalizing YAML.
@@ -62,6 +63,7 @@ This file records verified ownership and migration state. It does not represent 
 - Plant/grid compatibility extraction passed five focused source-contract tests; the existing plant-placement transaction tests also passed. Unity Play Mode behavior for these placement rules has not yet been exercised in this slice.
 - Plant/grid mutation extraction passed six focused tests for base/carry/protect/FirstAidNut branches, statistics/cost side effects, UI facade delegation, direct `PlantBase.MoveToGrid` service use and a normalized baseline hash proving the extracted mutation body matches the original logic. Play Mode plant stacking/replacement remains untested.
 - `PlantConfirm` transaction extraction passed six focused tests for map ownership preflight, Imitater identity, cost/order callbacks, grid commit/resource order, PvP validation and post-commit network publication. All existing `PlantConfirm` callers retain their public facade and failure handling; end-to-end multiplayer placement remains untested in Play Mode.
+- FrozenEvolution replacement extraction passed three additional tests proving PvP/prefab preflight before consuming the old plant, free `SPcode=3` delegation, result mapping and compatibility facade behavior. The existing client/server FrozenEvolution contract generators remain idempotent.
 - FrozenEvolution patch-preparation tools now validate the `PlantPlacementService` transaction owner (including SPcode=3/no-cost and `SpectatorList` safety) instead of searching for implementation inside the `SeedBank` facade; both generators remain idempotent.
 - Zombie placement extraction passed six focused tests for card-cost preflight, Bungi/team rules, PvP initialization, manager update failure cleanup, rat behavior, resource debit and compatible SeedBank facade dispatch. No live multiplayer or Play Mode zombie placement test has been run.
 - Camera map-focus extraction is guarded by six focused tests covering registry order, identity-safe unregistration, subsystem reset, enabled-component registration and preserved `UpdateTempt` guards. No Play Mode map-switch test has been run yet.

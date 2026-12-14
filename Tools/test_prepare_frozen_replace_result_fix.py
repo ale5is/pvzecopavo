@@ -19,8 +19,8 @@ class FrozenReplaceResultTests(unittest.TestCase):
         cls.placement_service = (root / "Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs").read_text(encoding="utf-8")
 
     def test_real_source_is_migrated_and_generator_is_idempotent(self):
-        seed = TOOL.transform_seed_bank(self.seed_bank, self.placement_service)
         service = TOOL.transform_placement_service(self.placement_service)
+        seed = TOOL.transform_seed_bank(self.seed_bank, service)
         plant = TOOL.transform_plant_base(self.plant_base)
         self.assertEqual(seed, self.seed_bank)
         self.assertEqual(service, self.placement_service)
@@ -45,8 +45,9 @@ class FrozenReplaceResultTests(unittest.TestCase):
         )
 
     def test_pvp_preflight_occurs_before_old_plant_is_consumed(self):
-        seed = TOOL.transform_seed_bank(self.seed_bank, self.placement_service)
-        method = TOOL.method_body(seed, "public PlantReplaceResult TryReplacePlant(")
+        service = TOOL.transform_placement_service(self.placement_service)
+        seed = TOOL.transform_seed_bank(self.seed_bank, service)
+        method = TOOL.method_body(service, "public static PlantReplaceResult TryReplacePlant(")
         self.assertLess(method.index("SpectatorList.Instance == null"), method.index("plant.Dead();"))
         self.assertLess(method.index("GetNewPlant(type)"), method.index("plant.Dead();"))
         plant_confirm = TOOL.method_body(self.placement_service, "public static bool TryPlacePlant(")

@@ -16,7 +16,14 @@ PLANT_BASE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs"
 SEED_BANK = ROOT / "Assets/Scripts/05_UI/SeedBank.cs"
 PLANT_PLACEMENT_SERVICE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs"
 
-SEED_REPLACEMENT = """    public void ReplacePlant(
+SEED_REPLACEMENT = """    public enum PlantReplaceResult
+    {
+        NotStarted,
+        Replaced,
+        OldPlantRemoved
+    }
+
+    public void ReplacePlant(
         PlantBase plant,
         PlantType type)
     {
@@ -27,9 +34,36 @@ SEED_REPLACEMENT = """    public void ReplacePlant(
         PlantBase plant,
         PlantType type)
     {
+        PlantPlacementService.PlantReplaceResult result =
+            PlantPlacementService.TryReplacePlant(plant, type, this);
+
+        switch (result)
+        {
+            case PlantPlacementService.PlantReplaceResult.Replaced:
+                return PlantReplaceResult.Replaced;
+            case PlantPlacementService.PlantReplaceResult.OldPlantRemoved:
+                return PlantReplaceResult.OldPlantRemoved;
+            default:
+                return PlantReplaceResult.NotStarted;
+        }
+    }"""
+
+SERVICE_REPLACEMENT = """    public enum PlantReplaceResult
+    {
+        NotStarted,
+        Replaced,
+        OldPlantRemoved
+    }
+
+    public static PlantReplaceResult TryReplacePlant(
+        PlantBase plant,
+        PlantType type,
+        IPlantPlacementContext placementContext)
+    {
         if (plant == null ||
             !plant.gameObject.activeInHierarchy ||
             plant.currGrid == null ||
+            placementContext == null ||
             PlantManager.Instance == null ||
             PlayerManager.Instance == null ||
             LV.Instance == null ||
@@ -45,37 +79,23 @@ SEED_REPLACEMENT = """    public void ReplacePlant(
 
         if (sendOnlineSpawn &&
             LV.Instance.CurrLVType == LVType.PvP &&
-            (PvPSelector.Instance == null ||
-             SpectatorList.Instance == null))
+            (PvPSelector.Instance == null || SpectatorList.Instance == null))
         {
             return PlantReplaceResult.NotStarted;
         }
 
-        PlantBase newPlant =
-            PlantManager.Instance.GetNewPlant(type);
-
+        PlantBase newPlant = PlantManager.Instance.GetNewPlant(type);
         if (newPlant == null)
             return PlantReplaceResult.NotStarted;
 
         newPlant.PlacePlayer = plant.PlacePlayer;
-        Grid currGrid = plant.currGrid;
-
-        // From this point the old plant is consumed, even if placement later fails.
+        Grid currentGrid = plant.currGrid;
         plant.Dead();
 
-        if (!PlantConfirm(
-                newPlant,
-                currGrid,
-                -2,
-                3,
-                newPlant.PlacePlayer))
+        if (!TryPlacePlant(newPlant, currentGrid, -2, 3, newPlant.PlacePlayer, placementContext))
         {
             if (newPlant != null)
                 Object.Destroy(newPlant.gameObject);
-
-            Debug.LogError(
-                "[SeedBank] Frozen evolution removed the old plant but failed to place its replacement.",
-                this);
             return PlantReplaceResult.OldPlantRemoved;
         }
 
@@ -162,10 +182,12 @@ def transform_seed_bank(source: str, placement_service_source: str) -> str:
             raise ValueError("PlantReplaceResult/TryReplacePlant is partial or duplicated")
         wrapper = method_body(source, "public void ReplacePlant(")
         try_replace = method_body(source, "public PlantReplaceResult TryReplacePlant(")
+        service_replace = method_body(placement_service_source, "public static PlantReplaceResult TryReplacePlant(")
         plant_confirm = method_body(placement_service_source, "public static bool TryPlacePlant(")
         if (
             "TryReplacePlant(plant, type);" not in wrapper or
-            "PlantReplaceResult.OldPlantRemoved" not in try_replace or
+            "PlantPlacementService.TryReplacePlant(plant, type, this)" not in try_replace or
+            "PlantReplaceResult.OldPlantRemoved" not in service_replace or
             "SpectatorList.Instance != null" not in plant_confirm
         ):
             raise ValueError("Existing FrozenEvolution replacement does not satisfy the current contract")
@@ -228,23 +250,32 @@ def transform_placement_service(source: str) -> str:
         r"SpectatorList\.Instance != null &&\s*"
         r"!\s*PvPSelector\.Instance\.IsSameTeam\(placePlayer\)\)"
     )
-    if len(safe_guard.findall(body)) == 1:
-        return source
-    old_guard = re.compile(
-        r"if \(LV\.Instance\.CurrLVType == LVType\.PvP &&\s*"
-        r"PvPSelector\.Instance != null &&\s*"
-        r"!\s*PvPSelector\.Instance\.IsSameTeam\(placePlayer\)\)"
-    )
-    updated, count = old_guard.subn(
-        "if (LV.Instance.CurrLVType == LVType.PvP &&\n"
-        "            PvPSelector.Instance != null &&\n"
-        "            SpectatorList.Instance != null &&\n"
-        "            !PvPSelector.Instance.IsSameTeam(placePlayer))",
-        body,
-    )
-    if count != 1:
-        raise ValueError(f"Expected one PlantPlacementService PvP RatThis guard, found {count}")
-    return source[:start] + updated + source[end:]
+    if len(safe_guard.findall(body)) != 1:
+        old_guard = re.compile(
+            r"if \(LV\.Instance\.CurrLVType == LVType\.PvP &&\s*"
+            r"PvPSelector\.Instance != null &&\s*"
+            r"!\s*PvPSelector\.Instance\.IsSameTeam\(placePlayer\)\)"
+        )
+        updated, count = old_guard.subn(
+            "if (LV.Instance.CurrLVType == LVType.PvP &&\n"
+            "            PvPSelector.Instance != null &&\n"
+            "            SpectatorList.Instance != null &&\n"
+            "            !PvPSelector.Instance.IsSameTeam(placePlayer))",
+            body,
+        )
+        if count != 1:
+            raise ValueError(f"Expected one PlantPlacementService PvP RatThis guard, found {count}")
+        source = source[:start] + updated + source[end:]
+
+    replacement_signature = "public static PlantReplaceResult TryReplacePlant("
+    if replacement_signature not in source:
+        anchor = "    public static void ApplyGridInfo("
+        if source.count(anchor) != 1:
+            raise ValueError("Expected one PlantPlacementService ApplyGridInfo insertion point")
+        source = source.replace(anchor, SERVICE_REPLACEMENT + "\n\n" + anchor, 1)
+    elif source.count(replacement_signature) != 1:
+        raise ValueError("PlantPlacementService replacement transaction is duplicated")
+    return source
 
 
 def transform_plant_base(source: str) -> str:
@@ -278,30 +309,33 @@ def validate_contract(plant_base: str, seed_bank: str, placement_service: str) -
         raise ValueError("ReplacePlant compatibility wrapper is missing")
 
     try_replace = method_body(seed_bank, "public PlantReplaceResult TryReplacePlant(")
+    service_replace = method_body(placement_service, "public static PlantReplaceResult TryReplacePlant(")
     required = (
         "plant.gameObject.activeInHierarchy",
         "plant.currGrid == null",
         "PvPSelector.Instance == null",
         "SpectatorList.Instance == null",
         "plant.Dead();",
-        "PlantConfirm(",
+        "TryPlacePlant(",
         "PlantReplaceResult.OldPlantRemoved",
         "PlantReplaceResult.Replaced",
     )
     for token in required:
-        if token not in try_replace:
-            raise ValueError(f"TryReplacePlant missing required contract: {token}")
-    if try_replace.index("GetNewPlant(type)") > try_replace.index("plant.Dead();"):
+        if token not in service_replace:
+            raise ValueError(f"PlantPlacementService.TryReplacePlant missing required contract: {token}")
+    if service_replace.index("GetNewPlant(type)") > service_replace.index("plant.Dead();"):
         raise ValueError("The replacement prefab must be obtained before consuming the old plant")
-    if try_replace.index("SpectatorList.Instance == null") > try_replace.index("plant.Dead();"):
+    if service_replace.index("SpectatorList.Instance == null") > service_replace.index("plant.Dead();"):
         raise ValueError("PvP preflight must run before the old plant is killed")
+    if "PlantPlacementService.TryReplacePlant(plant, type, this)" not in try_replace:
+        raise ValueError("SeedBank TryReplacePlant compatibility facade is missing")
     plant_confirm = method_body(placement_service, "public static bool TryPlacePlant(")
     if "SpectatorList.Instance != null" not in plant_confirm:
         raise ValueError("PlantPlacementService RatThis guard must be safe when SpectatorList is unavailable")
 
     if not re.search(
-        r"PlantConfirm\s*\(\s*newPlant\s*,\s*currGrid\s*,\s*-2\s*,\s*3\s*,",
-        try_replace,
+        r"TryPlacePlant\s*\(\s*newPlant\s*,\s*currentGrid\s*,\s*-2\s*,\s*3\s*,\s*newPlant\.PlacePlayer\s*,\s*placementContext\s*\)",
+        service_replace,
         re.S,
     ):
         raise ValueError("Frozen replacement must remain cost-free SPcode=3")
@@ -332,8 +366,8 @@ def main() -> int:
         plant_base = PLANT_BASE.read_text(encoding="utf-8")
         seed_bank = SEED_BANK.read_text(encoding="utf-8")
         placement_service = PLANT_PLACEMENT_SERVICE.read_text(encoding="utf-8")
-        new_seed_bank = transform_seed_bank(seed_bank, placement_service)
         new_placement_service = transform_placement_service(placement_service)
+        new_seed_bank = transform_seed_bank(seed_bank, new_placement_service)
         new_plant_base = transform_plant_base(plant_base)
         validate_contract(new_plant_base, new_seed_bank, new_placement_service)
     except (OSError, ValueError) as exc:

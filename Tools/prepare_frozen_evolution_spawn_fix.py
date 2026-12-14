@@ -93,16 +93,18 @@ def validate_producer_and_authority(
 
     replace_plant = method_body(seed_bank_source, "public void ReplacePlant(")
     result_api = "public PlantReplaceResult TryReplacePlant(" in seed_bank_source
-    publish_source = (
-        method_body(seed_bank_source, "public PlantReplaceResult TryReplacePlant(")
-        if result_api else replace_plant
+    if not result_api or "TryReplacePlant(plant, type);" not in replace_plant:
+        raise ValueError("SeedBank replacement compatibility facade is missing")
+    replacement_transaction = method_body(
+        placement_service_source,
+        "public static PlantReplaceResult TryReplacePlant(",
     )
     if not re.search(
-        r"PlantConfirm\s*\(\s*newPlant\s*,\s*currGrid\s*,\s*-2\s*,\s*3\s*,\s*newPlant\.PlacePlayer\s*\)",
-        publish_source,
+        r"TryPlacePlant\s*\(\s*newPlant\s*,\s*currentGrid\s*,\s*-2\s*,\s*3\s*,\s*newPlant\.PlacePlayer\s*,\s*placementContext\s*\)",
+        replacement_transaction,
         re.S,
     ):
-        raise ValueError("ReplacePlant no longer publishes SPcode=3 with NeedSun=-2")
+        raise ValueError("PlantPlacementService replacement no longer uses SPcode=3 with NeedSun=-2")
 
     plant_confirm = method_body(placement_service_source, "public static bool TryPlacePlant(")
     if "spCode != 3" not in plant_confirm or not re.search(

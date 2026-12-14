@@ -11,6 +11,13 @@ public static class PlantPlacementService
 {
     private const int NoBasePlantExtra = 50;
 
+    public enum PlantReplaceResult
+    {
+        NotStarted,
+        Replaced,
+        OldPlantRemoved
+    }
+
     public static bool TryPlacePlant(
         PlantBase plant,
         Grid grid,
@@ -153,6 +160,65 @@ public static class PlantPlacementService
         }
 
         return true;
+    }
+
+    public static PlantReplaceResult TryReplacePlant(
+        PlantBase plant,
+        PlantType type,
+        IPlantPlacementContext placementContext)
+    {
+        if (plant == null ||
+            !plant.gameObject.activeInHierarchy ||
+            plant.currGrid == null ||
+            placementContext == null ||
+            PlantManager.Instance == null ||
+            PlayerManager.Instance == null ||
+            LV.Instance == null ||
+            GameManager.Instance == null ||
+            MapManager.Instance == null)
+        {
+            return PlantReplaceResult.NotStarted;
+        }
+
+        bool sendOnlineSpawn =
+            GameManager.Instance.isServer &&
+            OnlineNetworkServer.Instance != null;
+
+        if (sendOnlineSpawn &&
+            LV.Instance.CurrLVType == LVType.PvP &&
+            (PvPSelector.Instance == null || SpectatorList.Instance == null))
+        {
+            return PlantReplaceResult.NotStarted;
+        }
+
+        PlantBase newPlant = PlantManager.Instance.GetNewPlant(type);
+        if (newPlant == null)
+            return PlantReplaceResult.NotStarted;
+
+        newPlant.PlacePlayer = plant.PlacePlayer;
+        Grid currentGrid = plant.currGrid;
+
+        // From this point the old plant is consumed, even if placement later fails.
+        plant.Dead();
+
+        if (!TryPlacePlant(
+                newPlant,
+                currentGrid,
+                -2,
+                3,
+                newPlant.PlacePlayer,
+                placementContext))
+        {
+            if (newPlant != null)
+                Object.Destroy(newPlant.gameObject);
+
+            Debug.LogError(
+                "[PlantPlacement] Frozen evolution removed the old plant but failed to place its replacement.",
+                plant);
+            return PlantReplaceResult.OldPlantRemoved;
+        }
+
+        return PlantReplaceResult.Replaced;
     }
 
     public static void ApplyGridInfo(

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard the gameplay-owned authoritative plant placement transaction."""
 from pathlib import Path
+import re
 import unittest
 
 
@@ -79,6 +80,39 @@ class PlantPlacementTransactionServiceTests(unittest.TestCase):
         self.assertLess(initialize, placed_event)
         self.assertLess(placed_event, spawn)
         self.assertIn("new Vector2(-grid.Position.x, grid.Position.y)", body)
+
+    def test_frozen_replacement_preflights_pvp_and_prefab_before_consuming_old_plant(self):
+        body = method_body(self.service, "public static PlantReplaceResult TryReplacePlant(")
+        pvp_guard = body.index("SpectatorList.Instance == null")
+        get_new = body.index("PlantManager.Instance.GetNewPlant(type)")
+        consume_old = body.index("plant.Dead()")
+        self.assertLess(pvp_guard, consume_old)
+        self.assertLess(get_new, consume_old)
+        self.assertIn("!plant.gameObject.activeInHierarchy", body)
+        self.assertIn("plant.currGrid == null", body)
+
+    def test_frozen_replacement_uses_free_spcode_three_and_reports_old_plant_removal(self):
+        body = method_body(self.service, "public static PlantReplaceResult TryReplacePlant(")
+        match = re.search(
+            r"TryPlacePlant\(\s*newPlant,\s*currentGrid,\s*-2,\s*3,\s*newPlant\.PlacePlayer,\s*placementContext\s*\)",
+            body,
+        )
+        self.assertIsNotNone(match)
+        call = match.start()
+        failure = body.index("PlantReplaceResult.OldPlantRemoved")
+        success = body.index("PlantReplaceResult.Replaced")
+        destroy = body.index("Object.Destroy(newPlant.gameObject)")
+        self.assertLess(call, failure)
+        self.assertLess(destroy, failure)
+        self.assertLess(failure, success)
+
+    def test_seed_bank_replacement_api_maps_gameplay_results_without_owning_transaction(self):
+        wrapper = method_body(self.seed_bank, "public PlantReplaceResult TryReplacePlant(")
+        self.assertIn("PlantPlacementService.TryReplacePlant(plant, type, this)", wrapper)
+        self.assertIn("PlantPlacementService.PlantReplaceResult.OldPlantRemoved", wrapper)
+        self.assertNotIn("plant.Dead()", wrapper)
+        replace_compatibility = method_body(self.seed_bank, "public void ReplacePlant(")
+        self.assertIn("TryReplacePlant(plant, type)", replace_compatibility)
 
     def test_seed_bank_facade_and_context_retain_card_lookup_and_order_ownership(self):
         self.assertIn("MonoBehaviour, IPlantPlacementContext", self.seed_bank)

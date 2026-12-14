@@ -1852,59 +1852,18 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
         PlantBase plant,
         PlantType type)
     {
-        if (plant == null ||
-            !plant.gameObject.activeInHierarchy ||
-            plant.currGrid == null ||
-            PlantManager.Instance == null ||
-            PlayerManager.Instance == null ||
-            LV.Instance == null ||
-            GameManager.Instance == null ||
-            MapManager.Instance == null)
+        PlantPlacementService.PlantReplaceResult result =
+            PlantPlacementService.TryReplacePlant(plant, type, this);
+
+        switch (result)
         {
-            return PlantReplaceResult.NotStarted;
+            case PlantPlacementService.PlantReplaceResult.Replaced:
+                return PlantReplaceResult.Replaced;
+            case PlantPlacementService.PlantReplaceResult.OldPlantRemoved:
+                return PlantReplaceResult.OldPlantRemoved;
+            default:
+                return PlantReplaceResult.NotStarted;
         }
-
-        bool sendOnlineSpawn =
-            GameManager.Instance.isServer &&
-            OnlineNetworkServer.Instance != null;
-
-        if (sendOnlineSpawn &&
-            LV.Instance.CurrLVType == LVType.PvP &&
-            (PvPSelector.Instance == null ||
-             SpectatorList.Instance == null))
-        {
-            return PlantReplaceResult.NotStarted;
-        }
-
-        PlantBase newPlant =
-            PlantManager.Instance.GetNewPlant(type);
-
-        if (newPlant == null)
-            return PlantReplaceResult.NotStarted;
-
-        newPlant.PlacePlayer = plant.PlacePlayer;
-        Grid currGrid = plant.currGrid;
-
-        // From this point the old plant is consumed, even if placement later fails.
-        plant.Dead();
-
-        if (!PlantConfirm(
-                newPlant,
-                currGrid,
-                -2,
-                3,
-                newPlant.PlacePlayer))
-        {
-            if (newPlant != null)
-                Object.Destroy(newPlant.gameObject);
-
-            Debug.LogError(
-                "[SeedBank] Frozen evolution removed the old plant but failed to place its replacement.",
-                this);
-            return PlantReplaceResult.OldPlantRemoved;
-        }
-
-        return PlantReplaceResult.Replaced;
     }
 
     public void StartMove(SeedBankType type)
