@@ -99,26 +99,13 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
 
         set
         {
-            if (!CardSelector ||
-                Time.timeScale == 0f ||
-                slotList.Count == 0)
-            {
+            int resolvedIndex;
+            if (!SeedBankCardSelectionService.TryResolveNavigationIndex(
+                slotList, currSelectedId, value, CardSelector,
+                Time.timeScale == 0f, out resolvedIndex))
                 return;
-            }
 
-            if (HaveSelect())
-            {
-                currSelectedId = value;
-
-                if (currSelectedId > slotList.Count - 1)
-                    currSelectedId = 0;
-
-                if (currSelectedId < 0)
-                    currSelectedId = slotList.Count - 1;
-
-                if (currSelectedId < 0)
-                    currSelectedId = 0;
-            }
+            currSelectedId = resolvedIndex;
 
             if (Selector != null)
                 Selector.transform.localScale = Vector3.one;
@@ -144,20 +131,6 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
                 }
             }
         }
-    }
-
-    private bool HaveSelect()
-    {
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null &&
-                slotList[i].SelectorSelected)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private void Awake()
@@ -785,20 +758,8 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
         PlantType plantType,
         ZombieType zombieType)
     {
-        for (int i = slotList.Count - 1; i >= 0; i--)
-        {
-            PlantCard card = slotList[i];
-            if (card != null &&
-                card.isChoosed &&
-                card.MyPlantCard != null &&
-                card.MyPlantCard.CardPlantType == plantType &&
-                card.MyPlantCard.CardZombieType == zombieType)
-            {
-                return card.CardId;
-            }
-        }
-
-        return -1;
+        return SeedBankCardSelectionService.FindSelectedCardId(
+            slotList, plantType, zombieType);
     }
 
     private void SendSelect(
@@ -1013,17 +974,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
             return false;
         }
 
-        int freeSlot = -1;
-
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null &&
-                !slotList[i].isChoosed)
-            {
-                freeSlot = i;
-                break;
-            }
-        }
+        int freeSlot = SeedBankCardSelectionService.FindFirstAvailableIndex(slotList);
 
         if (freeSlot < 0)
             return false;
@@ -1137,20 +1088,11 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
         int cardId,
         bool needAnimation)
     {
-        PlantCard card = null;
-
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null &&
-                slotList[i].CardId == cardId)
-            {
-                card = slotList[i];
-                break;
-            }
-        }
-
-        if (card == null)
+        int cardIndex = SeedBankCardSelectionService.FindIndexByCardId(slotList, cardId);
+        if (cardIndex < 0)
             return;
+
+        PlantCard card = slotList[cardIndex];
 
         PlantType plantType =
             card.CardPlantType;
