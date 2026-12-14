@@ -324,4 +324,4 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Inventario tras regeneración: 543 scripts, 6.670 `.meta`, 0 GUID faltantes, 0 filas de catálogo ausentes/obsoletas; permanece la colisión preexistente `SwampStone.cs` de dos rutas distintas.
 - Suite Python completa: **306/306 PASS**; `compileall Tools` y `git diff --check` PASS. Unity 2022.3.62f3: `Tundra build success`; `ProjectAuditRunner.RunBatch` completado. Persiste solo el warning CS0219 preexistente de `ZombieManager.cs(1629,7)`.
 - Límite funcional: la validación de payload/dispatch es Editor y estática; no se ejecutó Play Mode ni una sesión host/cliente real para verificar el comportamiento de las tres variantes en red. No se movieron la autoridad, el transporte, las coroutines de lluvia/cinta, la instanciación ni los GameObjects.
-- Estado de publicación de este lote: pendiente hasta que se confirme el commit/push correspondiente. PR #4 debe permanecer Draft y sin merge.
+- Estado de publicación de este lote: commit `4c5bfa21a942e361fbeaef7f0d588a9433572baf` publicado y sincronizado con `origin/refactor/architecture-audit`. PR #4 permanece Draft y sin merge.
