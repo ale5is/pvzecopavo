@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementContext
+public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -28,6 +28,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
 
     private List<PlantCard> slotList = new List<PlantCard>();
     private readonly DropCardRegistryService dropCards = new DropCardRegistryService();
+    private readonly DropCardSpawnService dropCardSpawns = new DropCardSpawnService();
     public IReadOnlyList<PlantCard> SlotCards => slotList;
 
     public Sprite NoCardSprite;
@@ -361,26 +362,26 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
 
     public void ClientSpawnCard(CardSpawn cardSpawn)
     {
-        if (cardSpawn == null || cardSpawn.cardType == null) return;
+        dropCardSpawns.Receive(cardSpawn, this);
+    }
 
-        PlantCard card = null;
-        if (cardSpawn.spawnType == SpawnCardType.Drop)
-        {
-            card = SpawnDropCard(cardSpawn.cardType.plantType, cardSpawn.cardType.zombieType,
-                cardSpawn.SpaPos, cardSpawn.TwoFloat.x == 0f, cardSpawn.TwoFloat.y);
-        }
-        else if (cardSpawn.spawnType == SpawnCardType.FromSky)
-        {
-            card = SpawnSkyCard(cardSpawn.cardType.plantType, cardSpawn.cardType.zombieType,
-                cardSpawn.SpaPos);
-        }
-        else if (cardSpawn.spawnType == SpawnCardType.ConveyerBelt)
-        {
-            card = SpawnBeltCard(cardSpawn.cardType.plantType, cardSpawn.cardType.zombieType, true);
-        }
+    IDropCardSpawnedCard IDropCardSpawnReceiver.SpawnReplicatedDrop(
+        PlantType plantType, ZombieType zombieType, Vector2 position,
+        bool isLeft, float jumpOffset)
+    {
+        return SpawnDropCard(plantType, zombieType, position, isLeft, jumpOffset);
+    }
 
-        if (card != null)
-            card.OnlineId = cardSpawn.OnlineId;
+    IDropCardSpawnedCard IDropCardSpawnReceiver.SpawnReplicatedSky(
+        PlantType plantType, ZombieType zombieType, Vector2 position)
+    {
+        return SpawnSkyCard(plantType, zombieType, position);
+    }
+
+    IDropCardSpawnedCard IDropCardSpawnReceiver.SpawnReplicatedConveyor(
+        PlantType plantType, ZombieType zombieType)
+    {
+        return SpawnBeltCard(plantType, zombieType, true);
     }
 
     public void RemoveDropCard(PlantCard card)
@@ -409,14 +410,9 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
         if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
         {
             card.OnlineId = OnlineNetworkServer.Instance.ItemId;
-            OnlineNetworkServer.Instance.SpawnDropCard(new CardSpawn
-            {
-                OnlineId = card.OnlineId,
-                spawnType = SpawnCardType.Drop,
-                cardType = new CardType(type, zombieType),
-                SpaPos = pos,
-                TwoFloat = new Vector2(isLeft ? 0f : 1f, x)
-            });
+            OnlineNetworkServer.Instance.SpawnDropCard(
+                dropCardSpawns.CreateDropSpawn(card.OnlineId,
+                    new CardType(type, zombieType), pos, isLeft, x));
         }
     }
 
@@ -480,13 +476,9 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
         if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
         {
             card.OnlineId = OnlineNetworkServer.Instance.ItemId;
-            OnlineNetworkServer.Instance.SpawnDropCard(new CardSpawn
-            {
-                OnlineId = card.OnlineId,
-                spawnType = SpawnCardType.FromSky,
-                cardType = new CardType(type, zombieType),
-                SpaPos = position
-            });
+            OnlineNetworkServer.Instance.SpawnDropCard(
+                dropCardSpawns.CreateSkySpawn(card.OnlineId,
+                    new CardType(type, zombieType), position));
         }
     }
 
@@ -565,12 +557,9 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
         if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
         {
             card.OnlineId = OnlineNetworkServer.Instance.ItemId;
-            OnlineNetworkServer.Instance.SpawnDropCard(new CardSpawn
-            {
-                OnlineId = card.OnlineId,
-                spawnType = SpawnCardType.ConveyerBelt,
-                cardType = new CardType(type, zombieType)
-            });
+            OnlineNetworkServer.Instance.SpawnDropCard(
+                dropCardSpawns.CreateConveyorSpawn(card.OnlineId,
+                    new CardType(type, zombieType)));
         }
 
         return card;
