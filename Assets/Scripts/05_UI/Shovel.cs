@@ -131,7 +131,7 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 					toolApply2.Sound = 2;
 					OnlineNetworkServer.Instance.SendShovelAnim(toolApply2);
 				}
-				StatsManager.Instance.AddStatsNum(StatsEnum.ShovelOffNum);
+                StatsRecorder.AddStatsNum(StatsEnum.ShovelOffNum);
 				IsShovel = false;
 			}
 			else if (gridPointByMouse.CurrPlantBase != null && !gridPointByMouse.CurrPlantBase.isHypno && Vector2.Distance(vector, gridPointByMouse.Position) < 1f)
@@ -156,7 +156,7 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 					toolApply4.Sound = 1;
 					OnlineNetworkServer.Instance.SendShovelAnim(toolApply4);
 				}
-                GameManager.Instance.StatsManager.AddStatsNum(StatsEnum.ShovelOffNum);
+                StatsRecorder.AddStatsNum(StatsEnum.ShovelOffNum);
 				IsShovel = false;
 			}
 			else if (Vector2.Distance(vector, gridPointByMouse.Position) > 1.6f)

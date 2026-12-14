@@ -1,6 +1,6 @@
 # Exact component bindings for scene reconstruction
 
-Date: 2026-12-13
+Date: 2026-12-14
 Source: refreshed Unity `GlobalObjectId` graph (`AuditReports/42-scene-reference-graph.csv`)
 Scene: `Assets/Scenes/level0.unity`
 
@@ -18,7 +18,7 @@ Root GameObject local fileID: `597`. The serialized component order is part of t
 | 4 | `LV` | 5455 | `Assets/Scripts/01_Gameplay/World/LV.cs` | 0 |
 | 5 | `LV2` | 5459 | `Assets/Scripts/01_Gameplay/World/LV2.cs` | 0 |
 | 6 | `LVManager` | 5454 | `Assets/Scripts/01_Gameplay/World/LVManager.cs` | 0 |
-| 7 | `SkyManager` | 5456 | `Assets/Scripts/01_Gameplay/World/SkyManager.cs` | 20 |
+| 7 | `SkyManager` | 5456 | `Assets/Scripts/01_Gameplay/World/SkyManager.cs` | 19 |
 | 8 | `NormalSprite` | 5457 | `Assets/Scripts/00_Core/NormalSprite.cs` | 1 |
 | 9 | `LvItemManager` | 5458 | `Assets/Scripts/01_Gameplay/World/LvItemManager.cs` | 0 |
 
@@ -27,7 +27,7 @@ The table follows the exact component fileIDs and the order from Unity's current
 ### Serialized field breakdown
 
 - `LVManager` (component `5454`) no longer serializes any direct HUD object reference. Its former `battlePlayerList` dependency now crosses `IBattlePlayerRosterPresentation` and `BattlePlayerRosterPresentationRegistry`; `BattlePlayerListPresentationAdapter` on the always-active `Canvas` root owns the exact reference to `Canvas/Battle/PlayerList`, component fileID `5914`. The unused `FlagMeterui` field was removed after a repository-wide code search found no reads; active FlagMeter calls still use `FlagMeter.Instance`.
-- `SkyManager` (component `5456`): 20 exact bindings. Four are presentation/UI (`statsManager` → `Canvas/MoreOption/StatisticsPage`, `StatsManager` fileID `5721`; `timetable` → `Canvas/Battle/Timetable`, fileID `6193`; `gobalEffManager` → `Canvas/Battle/EffPanel`, fileID `5086`; `pvpSelector` → `Canvas/PvPSelector`, fileID `6292`).
+- `SkyManager` (component `5456`): 19 exact bindings. The `statsManager` reference to `Canvas/MoreOption/StatisticsPage` (component `5721`) was removed; game-time recording now uses the static `StatsRecorder` service and no longer depends on the inactive statistics view. Three direct Canvas references remain: `timetable` → `Canvas/Battle/Timetable`, fileID `6193`; `gobalEffManager` → `Canvas/Battle/EffPanel`, fileID `5086`; `pvpSelector` → `Canvas/PvPSelector`, fileID `6292`.
 - `SkyManager` also binds core/world/session components: `gameManager` → `GameManager` fileID `1776070181`; `lvManager` → `Managers`/`LVManager` fileID `5454`; `lv` → `Managers`/`LV` fileID `5455`; `audioManager` → `AudioManager` fileID `6149`; `mapManager` → `MapManager` fileID `6191`; `gobalLight` → `GobalLight` fileID `6312`; `lvItemManager` → `Managers`/`LvItemManager` fileID `5458`; `socketServer` → `ServerOnlineHost`/`OnlineNetworkServer` fileID `1604552144`; `plantManager` → `Managers`/`PlantManager` fileID `5452`; `spectatorList` → `MultiplayerScene/SpectatorList` fileID `5671`; and `lightning` → `Lightning` fileID `5228`.
 - `SkyManager`'s remaining environment presentation references are `NormalLightning` (GameObject under `Main Camera`), `ScrollFog` (SpriteRenderer fileID `2807`), `RainParticle` (ParticleSystem `2384`), `SnowParticle` (`2386`) and `HailParticle` (`2385`). They belong to a world-presentation adapter, not to a UI scene root.
 - `NormalSprite` (component `5457`) now has one serialized binding to `Assets/Data/NormalSpriteCatalog.asset`. Its former 75 direct asset bindings (74 sprites and the `SpriteDis` prefab) were migrated into that `ScriptableObject`; the exact before/after GUID/local-fileID map is `AuditReports/UnityEditor/NormalSpriteCatalog-migration-map.csv`. The original list order and repeated sprite entries are retained. `NormalSprite` is now a compatibility singleton/facade with read-only properties; the component script GUID and local fileID `5457` remain unchanged.
@@ -57,23 +57,22 @@ These are static index records, not runtime call counts. `type-reference` rows a
 
 Root GameObject local fileID: `1776070180`; `GameManager` component fileID `1776070181`; `ChooseSave` component fileID `1776070183`. `GameManager.Awake` calls `DontDestroyOnLoad`, so this root outlives `level0` while its current serialized UI targets do not necessarily do so.
 
-Six exact serialized bindings are listed in `AuditReports/51-persistent-game-manager-binding-inventory.csv`:
+Five exact serialized bindings are listed in `AuditReports/51-persistent-game-manager-binding-inventory.csv`:
 
-1. `GameManager.StatsManager` → `Canvas/MoreOption/StatisticsPage`, `StatsManager` component fileID `5721`.
-2. `ChooseSave.SaveOption` → prefab `Assets/GameObject/SaveOption.prefab`, GUID `b4fb95f620e442b43bb75532b577e204`, local fileID `1709254077376921`.
-3. `ChooseSave.Content` → `Canvas/ChooseSaveUI/ChooseSave/Scroll View/Viewport/Content` GameObject fileID `1075`.
-4. `ChooseSave.AddUser` → `Canvas/AddUser`, `AddUser` component fileID `5290`.
-5. `ChooseSave.EditUser` → `Canvas/EditUser`, `EditUser` component fileID `5904`.
-6. `ChooseSave.ShowCanvas` → `Canvas/ChooseSaveUI` GameObject fileID `383`.
+1. `ChooseSave.SaveOption` → prefab `Assets/GameObject/SaveOption.prefab`, GUID `b4fb95f620e442b43bb75532b577e204`, local fileID `1709254077376921`.
+2. `ChooseSave.Content` → `Canvas/ChooseSaveUI/ChooseSave/Scroll View/Viewport/Content` GameObject fileID `1075`.
+3. `ChooseSave.AddUser` → `Canvas/AddUser`, `AddUser` component fileID `5290`.
+4. `ChooseSave.EditUser` → `Canvas/EditUser`, `EditUser` component fileID `5904`.
+5. `ChooseSave.ShowCanvas` → `Canvas/ChooseSaveUI` GameObject fileID `383`.
 
-The persistent application/profile service must not own these view objects. Keep `GameManager` as a compatibility facade while extracting `IProfileSession`, `ISettingsStore`, `IProgressStore` and `IStatisticsService`; move `ChooseSave` into a Frontend presenter/adapter only after the profile API and navigation lifecycle are explicit. The statistics view is initially inactive, so a serialized component reference must not be mistaken for proof that `StatsManager.Awake` already ran.
+The persistent application/profile service must not own these view objects. The `GameManager.StatsManager` binding was removed together with the `SkyManager.statsManager` binding; `StatsRecorder` now records directly into the profile save while `StatsManager` remains a UI view. Keep `GameManager` as a compatibility facade while extracting `IProfileSession`, `ISettingsStore` and `IProgressStore`; move `ChooseSave` into a Frontend presenter/adapter only after the profile API and navigation lifecycle are explicit.
 
 ## Extraction order and gates
 
 1. **Applied:** split `NormalSprite` content into `NormalSpriteCatalog` (assets only, preserve all GUID/local fileIDs and array order); keep the `Managers` root in place.
 2. **Applied:** remove LVManager's direct `BattlePlayerList` reference and route roster loading through `IBattlePlayerRosterPresentation`; remove unused `FlagMeterui`. The adapter is on the always-active Canvas root and owns the old component binding. Continue extracting the remaining Battle UI/FlagMeter interactions behind narrow contracts before moving `GameplayHUD`.
-3. Split `SkyManager` into weather simulation/state, weather/world presentation, audio commands and multiplayer synchronization. Use ports for the four UI targets, `AudioManager`, `OnlineNetworkServer` and `SpectatorList`.
-4. Separate `GameManager` application/profile persistence from `ChooseSave` and `StatsManager` views; keep the legacy facade and serialization/save contracts stable during migration.
+3. **Applied:** extract statistics mutation/capacity initialization into `StatsRecorder`; gameplay code no longer needs `StatsManager.Instance` to record stats, and `SkyManager` no longer serializes the inactive StatisticsPage component. `StatsManager` remains the statistics view and a compatibility facade. Next, split `SkyManager` into weather simulation/state, world presentation, audio commands and multiplayer synchronization; the remaining direct targets are `Timetable`, `GobalEffManager`, `PvPSelector`, `AudioManager`, `OnlineNetworkServer` and `SpectatorList`.
+4. Separate `GameManager` application/profile persistence from the remaining `ChooseSave` views; its `StatsManager` view binding has already been removed and stats writes now use `StatsRecorder`. Keep the legacy facade and serialization/save contracts stable during migration.
 5. Only then split the remaining `Managers` components by lifetime: entity registries, level definition/runtime, wave director and item lifecycle. Preserve component fileIDs in the source scene until every consumer has a replacement binding.
 
 For every batch, re-run the exact scene graph, regenerate reports 45–47 and 50–52, preserve GUID/fileID maps, validate all UnityEvents/AnimationEvents and run EditMode plus PlayMode. The current audit does not yet prove runtime behavior after any of these future extractions.
@@ -83,7 +82,7 @@ For every batch, re-run the exact scene graph, regenerate reports 45–47 and 50
 - Catalog: `Assets/Data/NormalSpriteCatalog.asset`, GUID `c931f6cb3e6eae740aa6d21bdaca7f24`, local fileID `11400000`.
 - 38 serialized data fields and 75 asset references were copied and verified after disk reload: 74 `Sprite` references and one `GameObject` prefab reference; zero target GUID/local-fileID changes.
 - `NormalSprite` component GlobalObjectId remains `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5457-0`; only its `catalog` field remains serialized on the component. Existing consumers continue using the same property names through read-only getters.
-- At the catalog-only stage, `Managers` had 23 direct serialized bindings. The later roster-port batch removes the two former LVManager fields, leaving 21 current bindings (LVManager 0, SkyManager 20, NormalSprite catalog 1); the six persistent GameManager bindings are unchanged.
+- At the catalog-only stage, `Managers` had 23 direct serialized bindings. The later roster-port batch removes the two former LVManager fields, leaving 21; the StatsRecorder batch then removes `SkyManager.statsManager`, leaving 20 current bindings (LVManager 0, SkyManager 19, NormalSprite catalog 1). The persistent GameManager inventory has likewise moved from six to five after removal of its StatsManager view binding.
 - Unity Editor batch migration and post-save/disk-reload verification: PASS. Python migration checks: 4 tests. This does not replace Play Mode validation of the consumers.
 
 ## Applied batch — battle roster presentation port
@@ -92,7 +91,7 @@ For every batch, re-run the exact scene graph, regenerate reports 45–47 and 50
 - `LVManager` no longer stores a direct reference to `BattlePlayerList`; it asks the registry for the port. The adapter lives on the active `Canvas` root, so it registers while `Canvas/Battle` and `PlayerList` are inactive. It preserves the old behavior of activating `PlayerList` before calling `LoadAllSeedBank`.
 - The old `FlagMeterui` field was not read by code and was removed. Other active `FlagMeter.Instance` calls are untouched.
 - Editor migration preserved LVManager fileID `5454`, BattlePlayerList fileID `5914` and Canvas root fileID `914`; new adapter component fileID `196579828`. It saved/reopened `level0` and verified that only the adapter owns the `BattlePlayerList` serialized binding.
-- Current exact `Managers` inventory: 21 bindings (SkyManager 20, NormalSprite catalog 1, LVManager 0); `GameManager` remains 6. The adapter binding is separately recorded in report 53.
+- Current exact `Managers` inventory: 20 bindings (SkyManager 19, NormalSprite catalog 1, LVManager 0); `GameManager` has 5 ChooseSave bindings. The battle roster adapter binding is separately recorded in report 53.
 - Exact adapter binding: `AuditReports/53-battle-player-roster-presentation-binding.csv` records `Canvas` component `196579828` → `Canvas/Battle/PlayerList` / `BattlePlayerList` component `5914`.
 - Unity project audit with integrated exact scene graph: exit code 0; 3 scenes, 1,633 GameObjects, 4,970 components, 166 persistent UnityEvents. Python checks for the new port are in `Tools/test_battle_roster_presentation_port.py`.
 - Runtime Play Mode and PvP host/client behavior remain unverified; the Editor migration verifies wiring and identity, not actual multiplayer presentation.

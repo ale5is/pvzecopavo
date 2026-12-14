@@ -92012,7 +92012,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   clickedSunNum: 0
   gameManager: {fileID: 1776070181}
-  statsManager: {fileID: 5721}
   lvManager: {fileID: 5454}
   lv: {fileID: 5455}
   audioManager: {fileID: 6149}
@@ -137034,7 +137033,6 @@ MonoBehaviour:
   StatsAcvSave:
     OverAcvNum:
     OtherStats:
-  StatsManager: {fileID: 5721}
 --- !u!4 &1776070182
 Transform:
   m_ObjectHideFlags: 0

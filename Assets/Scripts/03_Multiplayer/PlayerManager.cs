@@ -155,11 +155,10 @@ public class PlayerManager : MonoBehaviour
 			int clampedValue = Mathf.Clamp(value, 0, 9999999);
 			if (clampedValue > money)
 			{
-                if (GameManager.Instance != null && GameManager.Instance.StatsManager != null)
-                    GameManager.Instance.StatsManager.AddStatsNum(
-                        StatsEnum.EarnMoney,
-                        clampedValue - money
-                    );
+                StatsRecorder.AddStatsNum(
+                    StatsEnum.EarnMoney,
+                    clampedValue - money
+                );
 			}
 			SetMoney(clampedValue);
 		}

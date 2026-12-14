@@ -392,3 +392,14 @@ La actualización del grafo no es validación Play Mode. El arranque aditivo y l
 - Evidencia del port: `AuditReports/UnityEditor/LevelPresentationAdapter-migration-summary.md`, `LevelPresentationAdapter-migration-map.csv`, `AuditReports/53-battle-player-roster-presentation-binding.csv` y `Tools/test_battle_roster_presentation_port.py`.
 - Pendiente: Play Mode de activación de Canvas/Battle, carga del roster, cambio de escena y flujos host/cliente PvP. El batch verifica compilación, binding serializado y persistencia de identidad, no ejecución real del multiplayer.
 - Validación de cierre estático del bloque: ProjectAuditRunner/SceneOwnershipReferenceAudit exit code 0, suite Python 139/139 PASS y `git diff --check` PASS. Esto no equivale a Play Mode ni a una sesión PvP real.
+
+## Addendum — servicio de estadísticas independiente de la vista (14-12-2026)
+
+- Se extrajo `StatsRecorder` como servicio estático sobre `GameManager.Instance.StatsAcvSave`; centraliza capacidad, suma saturada, clear y los dos umbrales de logros. `StatsManager` conserva la UI y delega en el servicio para compatibilidad.
+- Se migraron 22 callsites de escritura y se eliminó toda dependencia de `StatsManager.Instance.AddStatsNum` y `GameManager.Instance.StatsManager` en `Assets/Scripts`. `GameManager` inicializa capacidad directamente; ni `SkyManager` ni el GameManager persistente serializan `StatsManager`.
+- `SkyManager` component GlobalObjectId/fileID `5456` y `StatsManager` UI component `5721` se preservaron. El binding `SkyManager.statsManager` desapareció de `level0`; la vista sigue en escena para sus funciones UI.
+- Migrador `Pavo.EditorAudit.StatsRecorderMigration.RunBatch`: exit code 0 y `StatsRecorderMigration: PASS`; guardado/reapertura y verificación de identidad. Mapas en `AuditReports/UnityEditor/StatsRecorder-migration-map.csv` y resumen correspondiente.
+- Auditoría Unity posterior: 3 escenas, 1.633 GameObjects, 4.970 componentes, 12.884 referencias y 166 UnityEvents; 1 referencia missing conocida/no atribuida. Grafo 42: 12.885 filas (incluye missing), 9.155 scene-object edges, 3.726 asset refs, 3 built-in y 1 missing.
+- Cross-root `level0`: 21 pares/71 edges. `Managers`: 20 bindings (LVManager 0, SkyManager 19, NormalSprite 1); GameManager conserva 5 bindings de ChooseSave. Índice de dependencias de los nueve scripts Managers: 517 edges.
+- Inventario estático: 488 scripts, 6.615 metas, 0 GUID duplicados, 0 meta GUID ausentes, 0 filas SCRIPT_MAP faltantes/obsoletas. Play Mode de persistencia, cambio de perfil y logros sigue pendiente.
+- Cierre de validación estática: suite Python 147/147 PASS, `git diff --check` PASS y ProjectAuditRunner/SceneOwnershipReferenceAudit exit code 0.

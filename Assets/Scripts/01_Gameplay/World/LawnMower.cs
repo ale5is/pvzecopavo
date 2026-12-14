@@ -223,8 +223,7 @@ public class LawnMower : MonoBehaviour
 
 		if (!GameManager.Instance.isClient || synClient)
 		{
-			if (StatsManager.Instance != null)
-				StatsManager.Instance.AddStatsNum(StatsEnum.MowerStartNum);
+            StatsRecorder.AddStatsNum(StatsEnum.MowerStartNum);
 
 			IsRun = true;
 			if (animator != null)

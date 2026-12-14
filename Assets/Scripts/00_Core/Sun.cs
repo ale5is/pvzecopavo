@@ -114,12 +114,7 @@ public class Sun : MonoBehaviour
             {
                 if (!IsClicked)
                 {
-                    if (StatsManager.Instance != null)
-                    {
-                        StatsManager.Instance.AddStatsNum(
-                            StatsEnum.ClickSunNum
-                        );
-                    }
+                    StatsRecorder.AddStatsNum(StatsEnum.ClickSunNum);
                 }
 
                 CollectSun();
@@ -129,12 +124,7 @@ public class Sun : MonoBehaviour
         {
             if (!IsClicked)
             {
-                if (StatsManager.Instance != null)
-                {
-                    StatsManager.Instance.AddStatsNum(
-                        StatsEnum.ClickSunNum
-                    );
-                }
+                StatsRecorder.AddStatsNum(StatsEnum.ClickSunNum);
             }
 
             CollectSun();

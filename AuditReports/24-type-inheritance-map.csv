@@ -10,6 +10,7 @@ Assets/Editor/NormalSpriteCatalogMigration.cs,NormalSpriteCatalogMigration,,13
 Assets/Editor/NormalSpriteCatalogMigration.cs,ReferenceRecord,,33
 Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
 Assets/Editor/SceneOwnershipReferenceAudit.cs,SceneOwnershipReferenceAudit,,17
+Assets/Editor/StatsRecorderMigration.cs,StatsRecorderMigration,,11
 Assets/Scripts/00_Core/AddUser.cs,AddUser,MonoBehaviour,7
 Assets/Scripts/00_Core/Allcoin.cs,Allcoin,MonoBehaviour,5
 Assets/Scripts/00_Core/AudioConf.cs,AudioConf,ScriptableObject,4
@@ -41,6 +42,7 @@ Assets/Scripts/00_Core/PlantManager.cs,PlantManager,MonoBehaviour,5
 Assets/Scripts/00_Core/SceneInputCompat.cs,SceneInputCompat,MonoBehaviour,9
 Assets/Scripts/00_Core/StartSceneManager.cs,StartSceneManager,MonoBehaviour,3
 Assets/Scripts/00_Core/StatsManager.cs,StatsManager,MonoBehaviour,7
+Assets/Scripts/00_Core/StatsRecorder.cs,StatsRecorder,,9
 Assets/Scripts/00_Core/Sun.cs,Sun,MonoBehaviour,8
 Assets/Scripts/00_Core/SunPlantBase.cs,SunPlantBase,MonoBehaviour,3
 Assets/Scripts/00_Core/TransformUtility.cs,TransformUtility,MonoBehaviour,3

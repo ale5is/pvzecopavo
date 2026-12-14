@@ -84,8 +84,7 @@ public class Vase : MonoBehaviour
 		isClicked = true;
 		if (Shovel.Instance != null)
 			Shovel.Instance.CancelShovel();
-		if (StatsManager.Instance != null)
-			StatsManager.Instance.AddStatsNum(StatsEnum.VaseBreakNum);
+        StatsRecorder.AddStatsNum(StatsEnum.VaseBreakNum);
 
 		if (GameManager.Instance.isClient)
 		{

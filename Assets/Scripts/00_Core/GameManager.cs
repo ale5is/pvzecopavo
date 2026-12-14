@@ -31,7 +31,6 @@ public class GameManager : MonoBehaviour
     public GameConf GameConf { get; private set; }
     public AudioConf AudioConf { get; private set; }
 
-    public StatsManager StatsManager;
 
     public bool IsStartupReady { get; private set; }
     public float StartupProgress { get; private set; }
@@ -603,12 +602,7 @@ public class GameManager : MonoBehaviour
 
         SaveUserInfo();
 
-        if (StatsManager.Instance != null)
-        {
-            StatsManager.Instance.AddStatsNum(
-                StatsEnum.GameOpenNum
-            );
-        }
+        StatsRecorder.AddStatsNum(StatsEnum.GameOpenNum);
 
         yield return null;
 
@@ -700,10 +694,7 @@ public class GameManager : MonoBehaviour
         StatsAcvSave = new StatsAndAcvSave();
         lastSavePath = "";
 
-        if (StatsManager.Instance != null)
-        {
-            StatsManager.Instance.LoadStatsSave();
-        }
+        StatsRecorder.EnsureStatsCapacity();
 
         if (AcvmentManager.Instance != null)
         {
@@ -721,10 +712,7 @@ public class GameManager : MonoBehaviour
             StatsAcvSave =
                 new StatsAndAcvSave();
 
-            if (StatsManager.Instance != null)
-            {
-                StatsManager.Instance.LoadStatsSave();
-            }
+            StatsRecorder.EnsureStatsCapacity();
 
             if (AcvmentManager.Instance != null)
             {
@@ -810,10 +798,7 @@ public class GameManager : MonoBehaviour
                 new StatsAndAcvSave();
         }
 
-        if (StatsManager.Instance != null)
-        {
-            StatsManager.Instance.LoadStatsSave();
-        }
+        StatsRecorder.EnsureStatsCapacity();
 
         if (AcvmentManager.Instance != null)
         {

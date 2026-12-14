@@ -94,7 +94,7 @@ public class Magnetshroom : PlantBase
 				zombies[i].GetEquipSprite(needClearEquip: true);
 				if (PlacePlayer == GameManager.Instance.LocalPlayerSave.playerName)
 				{
-					StatsManager.Instance.AddStatsNum(StatsEnum.AbsorbEquipNum);
+                    StatsRecorder.AddStatsNum(StatsEnum.AbsorbEquipNum);
 				}
 				SetAnimChange(15);
 				StartActionCD(15f, isOver: false);

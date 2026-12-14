@@ -62,21 +62,7 @@ public class StatsManager : MonoBehaviour
 
     private void EnsureStatsCapacity()
     {
-        if (GameManager.Instance == null)
-            return;
-
-        if (StatsSave == null)
-            return;
-
-        int requiredLength = Enum.GetValues(typeof(StatsEnum)).Length;
-
-        if (StatsSave.OtherStats == null)
-            StatsSave.OtherStats = new List<int>();
-
-        while (StatsSave.OtherStats.Count < requiredLength)
-        {
-            StatsSave.OtherStats.Add(0);
-        }
+        StatsRecorder.EnsureStatsCapacity();
     }
 
     public void LoadStatsSave()
@@ -86,75 +72,12 @@ public class StatsManager : MonoBehaviour
 
     public void AddStatsNum(StatsEnum stats, int addNum = 1)
     {
-        EnsureStatsCapacity();
-
-        if (StatsSave == null ||
-            StatsSave.OtherStats == null)
-        {
-            return;
-        }
-
-        int index = (int)stats;
-
-        if (index < 0 ||
-            index >= StatsSave.OtherStats.Count)
-        {
-            return;
-        }
-
-        int num = StatsSave.OtherStats[index];
-        long updatedValue = (long)num + addNum;
-
-        StatsSave.OtherStats[index] =
-            updatedValue > int.MaxValue
-                ? int.MaxValue
-                : updatedValue < int.MinValue
-                    ? int.MinValue
-                    : (int)updatedValue;
-
-        if (stats == StatsEnum.EarnMoney &&
-            StatsSave.OtherStats[index] >= 1000000)
-        {
-            if (AcvmentManager.Instance != null)
-            {
-                AcvmentManager.Instance.GetAchievement(
-                    Acvname.Money100w
-                );
-            }
-        }
-
-        if (stats == StatsEnum.ClickMoney &&
-            StatsSave.OtherStats[index] >= 100 &&
-            num < 100)
-        {
-            if (AcvmentManager.Instance != null)
-            {
-                AcvmentManager.Instance.GetAchievement(
-                    Acvname.ClickMoney100
-                );
-            }
-        }
+        StatsRecorder.AddStatsNum(stats, addNum);
     }
 
     public void ClearStatsNum(StatsEnum stats)
     {
-        EnsureStatsCapacity();
-
-        if (StatsSave == null ||
-            StatsSave.OtherStats == null)
-        {
-            return;
-        }
-
-        int index = (int)stats;
-
-        if (index < 0 ||
-            index >= StatsSave.OtherStats.Count)
-        {
-            return;
-        }
-
-        StatsSave.OtherStats[index] = 0;
+        StatsRecorder.ClearStatsNum(stats);
     }
 
     public void LoadStats()

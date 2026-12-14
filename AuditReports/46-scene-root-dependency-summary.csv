@@ -20,7 +20,7 @@ Assets/Scenes/level0.unity,Canvas,Assets/Scenes/level0.unity,StartScenes,1,0,1,1
 Assets/Scenes/level0.unity,CobCannonTarget,Assets/Scenes/level0.unity,CobCannonTarget,4,0,1,4,CobCannonTarget,CobCannonTarget,m_GameObject
 Assets/Scenes/level0.unity,CustomScence,Assets/Scenes/level0.unity,Canvas,2,0,1,1,CustomScence,CustomLevel;CustomMap,levelPanel;mapPanel
 Assets/Scenes/level0.unity,CustomScence,Assets/Scenes/level0.unity,CustomScence,114,0,26,59,CustomScence,CustomScence,m_Children.Array.data[0];m_Children.Array.data[10];m_Children.Array.data[11];m_Children.Array.data[12];m_Children.Array.data[1];m_Children.Array.data[2];m_Children.Array.data[3];m_Children.Array.data[4];m_Children.Array.data[5];m_Children.Array.data[6];m_Children.Array.data[7];m_Children.Array.data[8];m_Children.Array.data[9];m_Father;m_GameObject;Plantern;REnderer;Selector
-Assets/Scenes/level0.unity,GameManager,Assets/Scenes/level0.unity,Canvas,5,0,1,2,GameManager,AddUser;ChooseSaveUI;EditUser;MoreOption,AddUser;Content;EditUser;ShowCanvas;StatsManager
+Assets/Scenes/level0.unity,GameManager,Assets/Scenes/level0.unity,Canvas,4,0,1,1,GameManager,AddUser;ChooseSaveUI;EditUser,AddUser;Content;EditUser;ShowCanvas
 Assets/Scenes/level0.unity,GameManager,Assets/Scenes/level0.unity,GameManager,3,0,1,3,GameManager,GameManager,m_GameObject
 Assets/Scenes/level0.unity,GameObject,Assets/Scenes/level0.unity,GameObject,2,0,1,2,GameObject,GameObject,m_GameObject
 Assets/Scenes/level0.unity,GameObject,Assets/Scenes/level0.unity,MultiplayerScene,8,0,1,1,GameObject,MultiplayerScene,slots.Array.data[0].cursorText;slots.Array.data[0].cursorVisual;slots.Array.data[1].cursorText;slots.Array.data[1].cursorVisual;slots.Array.data[2].cursorText;slots.Array.data[2].cursorVisual;slots.Array.data[3].cursorText;slots.Array.data[3].cursorVisual
@@ -31,7 +31,7 @@ Assets/Scenes/level0.unity,Lightning,Assets/Scenes/level0.unity,Lightning,35,0,6
 Assets/Scenes/level0.unity,Mailbox_table,Assets/Scenes/level0.unity,Mailbox_table,71,0,12,44,Mailbox_table,Mailbox_table,m_Children.Array.data[0];m_Children.Array.data[1];m_Children.Array.data[2];m_Children.Array.data[3];m_Children.Array.data[4];m_Children.Array.data[5];m_Father;m_GameObject;REnderer
 Assets/Scenes/level0.unity,Main Camera,Assets/Scenes/level0.unity,Main Camera,221,0,47,113,Main Camera,Main Camera,Belt;Card1;Card2;Card3;CardSub1;CardSub2;CardSub3;m_Children.Array.data[0];m_Children.Array.data[10];m_Children.Array.data[1];m_Children.Array.data[2];m_Children.Array.data[3];m_Children.Array.data[4];m_Children.Array.data[5];m_Children.Array.data[6];m_Children.Array.data[7];m_Children.Array.data[8];m_Children.Array.data[9];m_Father;m_GameObject;MoonBank;moonNumText;MoonPos;Selector;SelectorOff;SlotAnimator;SlotText;sunNumText;SunPos
 Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,AudioManager,1,0,1,1,Managers,AudioManager,audioManager
-Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,Canvas,4,0,1,1,Managers,Battle;MoreOption;PvPSelector,gobalEffManager;pvpSelector;statsManager;timetable
+Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,Canvas,3,0,1,1,Managers,Battle;PvPSelector,gobalEffManager;pvpSelector;timetable
 Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,GameManager,1,0,1,1,Managers,GameManager,gameManager
 Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,GobalLight,1,0,1,1,Managers,GobalLight,gobalLight
 Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,Lightning,1,0,1,1,Managers,Lightning,lightning

@@ -45,6 +45,7 @@ on:
       - "Tools/test_normal_sprite_catalog_migration.py"
       - "Tools/generate_battle_roster_presentation_report.py"
       - "Tools/test_battle_roster_presentation_port.py"
+      - "Tools/test_stats_recorder_service.py"
       - "AuditReports/**"
       - "SCENE_REBUILD_DEPENDENCY_MATRIX.md"
       - "SCENE_REBUILD_COMPONENT_BINDINGS.md"
@@ -78,19 +79,19 @@ jobs:
         run: python -m py_compile Tools/audit_static.py
 
       - name: Test opt-in Renderer2D/GLES2 migration draft
-        run: python -m unittest Tools/test_renderer2d_migration_draft.py
+        run: python Tools/test_renderer2d_migration_draft.py
 
       - name: Compile migration preparation tool
         run: python -m py_compile Tools/apply_unity_script_remaps.py
 
       - name: Test deterministic remap transformations
-        run: python -m unittest Tools/test_apply_unity_script_remaps.py
+        run: python Tools/test_apply_unity_script_remaps.py
 
       - name: Compile DTO migration preparation tool
         run: python -m py_compile Tools/add_network_dto_serializable.py
 
       - name: Test DTO attribute patch
-        run: python -m unittest Tools/test_add_network_dto_serializable.py
+        run: python Tools/test_add_network_dto_serializable.py
 
       - name: Compile StatsManager migration preparation tool
         run: python -m py_compile Tools/centralize_stats_recording.py
@@ -99,7 +100,7 @@ jobs:
         run: python -m py_compile Tools/generate_litplantshader2_gles2_draft.py
 
       - name: Test LitPlantShader2 GLES2 draft generator
-        run: python -m unittest Tools/test_generate_litplantshader2_gles2_draft.py
+        run: python Tools/test_generate_litplantshader2_gles2_draft.py
 
       - name: Verify committed LitPlantShader2 GLES2 draft
         run: python Tools/generate_litplantshader2_gles2_draft.py
@@ -108,7 +109,7 @@ jobs:
         run: python -m py_compile Tools/generate_caustic_effect_gles2_draft.py
 
       - name: Test CausticEffect GLES2 draft generator
-        run: python -m unittest Tools/test_generate_caustic_effect_gles2_draft.py
+        run: python Tools/test_generate_caustic_effect_gles2_draft.py
 
       - name: Verify committed CausticEffect GLES2 draft
         run: python Tools/generate_caustic_effect_gles2_draft.py
@@ -120,19 +121,19 @@ jobs:
         run: python -m py_compile Tools/generate_unlit_renderer2d_drafts.py
 
       - name: Test unlit Renderer2D draft generator
-        run: python -m unittest Tools/test_generate_unlit_renderer2d_drafts.py
+        run: python Tools/test_generate_unlit_renderer2d_drafts.py
 
       - name: Verify committed unlit Renderer2D drafts
         run: python Tools/generate_unlit_renderer2d_drafts.py
 
-      - name: Test StatsManager callsite patch
-        run: python -m unittest Tools/test_centralize_stats_recording.py
+      - name: Test StatsRecorder service and gameplay callsite contract
+        run: python Tools/test_centralize_stats_recording.py
 
       - name: Compile FrozenEvolution receiver patch generator
         run: python -m py_compile Tools/prepare_frozen_evolution_spawn_fix.py
 
       - name: Test FrozenEvolution producer/receiver contract
-        run: python -m unittest Tools/test_prepare_frozen_evolution_spawn_fix.py
+        run: python Tools/test_prepare_frozen_evolution_spawn_fix.py
 
       - name: Validate FrozenEvolution receiver-only patch
         run: python Tools/prepare_frozen_evolution_spawn_fix.py
@@ -141,19 +142,19 @@ jobs:
         run: python -m py_compile Tools/prepare_frozen_replace_result_fix.py
 
       - name: Test FrozenEvolution replacement-result contract
-        run: python -m unittest Tools/test_prepare_frozen_replace_result_fix.py
+        run: python Tools/test_prepare_frozen_replace_result_fix.py
 
       - name: Validate FrozenEvolution replacement-result patch
         run: python Tools/prepare_frozen_replace_result_fix.py
 
       - name: Test legacy HostPassword UnityEvent and current multiplayer flow
-        run: python -m unittest Tools/test_legacy_host_password_event.py
+        run: python Tools/test_legacy_host_password_event.py
 
       - name: Compile host loopback patch generator
         run: python -m py_compile Tools/prepare_host_loopback_fix.py
 
       - name: Test authoritative host loopback contract
-        run: python -m unittest Tools/test_prepare_host_loopback_fix.py
+        run: python Tools/test_prepare_host_loopback_fix.py
 
       - name: Validate host loopback receiver/server patch
         run: python Tools/prepare_host_loopback_fix.py
@@ -162,12 +163,12 @@ jobs:
         run: python -m py_compile Tools/prepare_server_placement_grid_fix.py
 
       - name: Test map-bounded server placement contract
-        run: python -m unittest Tools/test_prepare_server_placement_grid_fix.py
+        run: python Tools/test_prepare_server_placement_grid_fix.py
 
       - name: Validate server placement-grid patch
         run: python Tools/prepare_server_placement_grid_fix.py
 
-      - name: Verify StatsManager patch in dry-run mode
+      - name: Verify StatsRecorder extraction and 22 gameplay callsites
         run: python Tools/centralize_stats_recording.py
 
       - name: Verify DTO attribute patch in dry-run mode
@@ -199,6 +200,7 @@ jobs:
           python Tools/test_generate_script_map.py
           python Tools/test_normal_sprite_catalog_migration.py
           python Tools/test_battle_roster_presentation_port.py
+          python Tools/test_stats_recorder_service.py
 
       - name: Validate audit reports
         shell: bash

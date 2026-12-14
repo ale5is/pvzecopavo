@@ -190,4 +190,20 @@ Esta sección supersede únicamente las afirmaciones históricas anteriores que 
 - Los reportes 45–47/50–52/53 se regeneraron: 21 pares cross-root/73 edges; Managers 21 bindings (LVManager 0, SkyManager 20, NormalSprite 1); GameManager 6; adapter 1 binding a BattlePlayerList; 517 edges estáticos entre los nueve scripts Managers.
 - `Assets/SCRIPT_MAP.csv` actualizado a 486 scripts, 0 GUID ausentes, 0 filas faltantes/obsoletas. `Tools/test_battle_roster_presentation_port.py` añade seis checks sobre contrato, registro, lifecycle, secuencia de activación y binding exacto.
 - Pendiente: Play Mode de activación/visibilidad, carga del roster y prueba PvP host/cliente. El batch de Editor confirma wiring/compilación, no comportamiento runtime.
-- Validación final de este bloque: ProjectAuditRunner + SceneOwnershipReferenceAudit exit code 0; suite Python completa **139/139 PASS**; `git diff --check` PASS. Inventario script: 486/486 con GUID meta completos; los cambios siguen locales hasta el commit/push verificado.
+- Validación final de este bloque: ProjectAuditRunner + SceneOwnershipReferenceAudit exit code 0; suite Python **139/139 PASS** en ese momento; `git diff --check` PASS. El bloque fue publicado en `556a2423`; el conteo posterior de pruebas incluye los tests nuevos de StatsRecorder.
+
+## Continuación: extracción de StatsRecorder (14-12-2026)
+
+- Se creó `StatsRecorder` como servicio estático para `EnsureStatsCapacity`, `AddStatsNum` y `ClearStatsNum`, usando `GameManager.Instance.StatsAcvSave`. Conserva saturación `int`, umbrales de logros `Money100w`/`ClickMoney100` y guardas de save/index.
+- `StatsManager` sigue siendo la vista de estadísticas y mantiene métodos públicos compatibles que delegan en `StatsRecorder`; no se movió ni se eliminó el componente UI.
+- Se migraron las 22 llamadas de escritura distribuidas por GameManager, Sun, StoreGoods, AcvmentManager, SeedBank, Shovel, Allcoin, PlayerManager, GoldMagnet, Magnetshroom, GoOtherMap, LawnMower, LVManager, Vase y SkyManager. No queda ninguna llamada `StatsManager.Instance.AddStatsNum` ni `GameManager.Instance.StatsManager` en `Assets/Scripts`.
+- `GameManager` inicializa la capacidad de estadísticas directamente con `StatsRecorder`; ya no depende de que `StatsManager.Awake` haya ocurrido para registrar ni dimensionar los datos.
+- `SkyManager` y `GameManager` ya no serializan `StatsManager`; las dos referencias al componente UI fueron eliminadas. Se preservaron SkyManager fileID `5456`, GameManager fileID `1776070181` y StatsManager UI fileID `5721`.
+- Migración Editor `Pavo.EditorAudit.StatsRecorderMigration.RunBatch`: exit code 0; `StatsRecorderMigration: PASS`; guardado/reapertura de `level0` y GlobalObjectIds preservados. Evidencia: `AuditReports/UnityEditor/StatsRecorder-migration-map.csv` y `StatsRecorder-migration-summary.md`.
+- ProjectAuditRunner + SceneOwnershipReferenceAudit posteriores: exit code 0; 3 escenas, 1.633 GameObjects, 4.970 componentes, 12.884 referencias y 166 UnityEvents persistentes; 1 missing reference conocida/no atribuida. Grafo 42: 12.885 filas incluyendo missing; 9.155 scene-object edges; 21 pares/71 edges cross-root.
+- Managers queda en 20 bindings directos (LVManager 0, SkyManager 19, NormalSprite 1); GameManager conserva 5 bindings a ChooseSave. Los nueve scripts de Managers mantienen 517 edges estáticos de dependencia.
+- El inventario actualizado contiene 488 scripts y 6.615 metas; 0 GUID meta ausentes, 0 filas faltantes/obsoletas.
+- Pendiente: prueba funcional de persistencia de estadísticas en Play Mode, cambio de perfil y logro thresholds; la auditoría actual es estática/Editor, no una sesión runtime.
+- Validación de cierre estático: suite Python completa **147/147 PASS** y `git diff --check` PASS. Unity ProjectAuditRunner + SceneOwnershipReferenceAudit terminaron con exit code 0 después de la migración.
+- El validador histórico `Tools/centralize_stats_recording.py` fue convertido en verificación read-only del nuevo contrato: 22 callsites, cero dependencias de escritura en `StatsManager` y cero archivos escritos incluso con `--apply`.
+- Este bloque StatsRecorder está validado localmente y pendiente de commit/push; no se ha afirmado publicación remota.

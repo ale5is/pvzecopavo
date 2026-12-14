@@ -479,8 +479,7 @@ namespace StartScene
 						return;
 				}
 
-				if (StatsManager.Instance != null)
-					StatsManager.Instance.AddStatsNum(StatsEnum.SpendMoney, Price);
+                StatsRecorder.AddStatsNum(StatsEnum.SpendMoney, Price);
 
 				InitGoods();
 				GameManager.Instance.SaveUserInfo();

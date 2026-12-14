@@ -1246,12 +1246,7 @@ public class LVManager : MonoBehaviour
 
     public void ReStartGame()
     {
-        if (StatsManager.Instance != null)
-        {
-            StatsManager.Instance.AddStatsNum(
-                StatsEnum.ReStartNum
-            );
-        }
+        StatsRecorder.AddStatsNum(StatsEnum.ReStartNum);
 
         if (GameManager.Instance != null && GameManager.Instance.isServer &&
             OnlineNetworkServer.Instance != null)
@@ -1446,12 +1441,7 @@ public class LVManager : MonoBehaviour
             );
         }
 
-        if (StatsManager.Instance != null)
-        {
-            StatsManager.Instance.AddStatsNum(
-                StatsEnum.FailNum
-            );
-        }
+        StatsRecorder.AddStatsNum(StatsEnum.FailNum);
 
         StopAllCoroutines();
 
@@ -2331,8 +2321,7 @@ public class LVManager : MonoBehaviour
             AcvmentManager.Instance.GetAchievement(Acvname.UnitAsOne);
         }
 
-        if (StatsManager.Instance != null)
-            StatsManager.Instance.AddStatsNum(StatsEnum.WinNum);
+        StatsRecorder.AddStatsNum(StatsEnum.WinNum);
 
         if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
         {

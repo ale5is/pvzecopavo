@@ -20,7 +20,6 @@ public class SkyManager : MonoBehaviour
 
     [Header("Managers")]
     [SerializeField] private GameManager gameManager;
-    [SerializeField] private StatsManager statsManager;
     [SerializeField] private LVManager lvManager;
     [SerializeField] private LV lv;
     [SerializeField] private AudioManager audioManager;
@@ -89,8 +88,7 @@ public class SkyManager : MonoBehaviour
                 num = time;
             }
 
-            if (statsManager != null)
-                statsManager.AddStatsNum(StatsEnum.GameTime);
+            StatsRecorder.AddStatsNum(StatsEnum.GameTime);
 
             if (lvManager != null && lvManager.GameIsStart && lv != null)
             {

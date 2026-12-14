@@ -31211,7 +31211,6 @@
 "Assets/Scenes/level0.unity","GameManager","GameManager","Assets/Scripts/00_Core/GameManager.cs",false
 "Assets/Scenes/level0.unity","GameManager","GameManager","m_GameObject","GameManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","GameManager","GameManager","m_Script","GameManager","UnityEditor.MonoScript","Assets/Scripts/00_Core/GameManager.cs","fa3f1a2d47bf9479853f992a9cd99dc9",11500000,serialized-reference
-"Assets/Scenes/level0.unity","GameManager","GameManager","StatsManager","StatisticsPage","StatsManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","GameManager","ChooseSave","Assets/Scripts/00_Core/ChooseSave.cs",false
 "Assets/Scenes/level0.unity","GameManager","ChooseSave","m_GameObject","GameManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","GameManager","ChooseSave","m_Script","ChooseSave","UnityEditor.MonoScript","Assets/Scripts/00_Core/ChooseSave.cs","2d2a9f5717819d1e64d9df4f0ecf43de",11500000,serialized-reference
@@ -31866,7 +31865,6 @@
 "Assets/Scenes/level0.unity","Managers","SkyManager","m_GameObject","Managers","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","m_Script","SkyManager","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/SkyManager.cs","9cc84f2eaa7700f6eabf17343878d242",11500000,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","gameManager","GameManager","GameManager","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/level0.unity","Managers","SkyManager","statsManager","StatisticsPage","StatsManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","lvManager","Managers","LVManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","lv","Managers","LV","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","audioManager","AudioManager","AudioManager","","00000000000000000000000000000000",0,serialized-reference

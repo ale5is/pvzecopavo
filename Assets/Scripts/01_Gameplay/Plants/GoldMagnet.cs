@@ -137,7 +137,7 @@ public class GoldMagnet : PlantBase
 			DoFly();
 			if (PlacePlayer == GameManager.Instance.LocalPlayerSave.playerName)
 			{
-				StatsManager.Instance.AddStatsNum(StatsEnum.AbsorbEquipNum, Equips.Count);
+                StatsRecorder.AddStatsNum(StatsEnum.AbsorbEquipNum, Equips.Count);
 			}
 		}
 	}

@@ -2169,7 +2169,7 @@ public class SeedBank : MonoBehaviour
                         .LocalPlayerSave
                         .playerName)
                 {
-                    StatsManager.Instance.AddStatsNum(
+                    StatsRecorder.AddStatsNum(
                         StatsEnum.NutFirstAidNum
                     );
                 }
@@ -2194,7 +2194,7 @@ public class SeedBank : MonoBehaviour
                         .LocalPlayerSave
                         .playerName)
                 {
-                    StatsManager.Instance.AddStatsNum(
+                    StatsRecorder.AddStatsNum(
                         StatsEnum.NutFirstAidNum
                     );
                 }
@@ -2220,7 +2220,7 @@ public class SeedBank : MonoBehaviour
                         .LocalPlayerSave
                         .playerName)
                 {
-                    StatsManager.Instance.AddStatsNum(
+                    StatsRecorder.AddStatsNum(
                         StatsEnum.NutFirstAidNum
                     );
                 }
