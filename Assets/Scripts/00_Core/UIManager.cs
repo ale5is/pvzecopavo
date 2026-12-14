@@ -105,6 +105,8 @@ public class UIManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        if (SetPanel != null && SeedBank.Instance != null)
+            SetPanel.BindSeedBankSettingsContext(SeedBank.Instance);
     }
 
     private void Start()

@@ -6,6 +6,8 @@ using UnityEngine.UI;
 
 public class SetPanel : MonoBehaviour
 {
+    [System.NonSerialized] private ISeedBankSettingsContext seedBankSettingsContext;
+
     [Header("Audio")]
     public Slider MusicSlider;
     public Slider SoundSlider;
@@ -81,6 +83,17 @@ public class SetPanel : MonoBehaviour
     {
         normalQualityLevel = QualitySettings.GetQualityLevel();
         CreateMaximumPerformanceControl();
+    }
+
+    public void BindSeedBankSettingsContext(ISeedBankSettingsContext context)
+    {
+        seedBankSettingsContext = context;
+    }
+
+    public void UnbindSeedBankSettingsContext(ISeedBankSettingsContext context)
+    {
+        if (ReferenceEquals(seedBankSettingsContext, context))
+            seedBankSettingsContext = null;
     }
 
     private void Start()
@@ -433,15 +446,15 @@ public class SetPanel : MonoBehaviour
 
         if (SkyManager.Instance != null)
             SkyManager.Instance.isRainFog = save.isRainFog;
-        if (SeedBank.Instance != null)
-            SeedBank.Instance.CardSelector = save.isCardSelector;
+        if (seedBankSettingsContext != null)
+            seedBankSettingsContext.CardSelector = save.isCardSelector;
 
         SetCheck(FullScreen, isFullScreen);
         SetCheck(VsyncBt, isVsync);
         RefreshMaximumPerformanceUI();
         SetCheck(RainFogBt, SkyManager.Instance != null && SkyManager.Instance.isRainFog);
         SetCheck(FrameDisplayBt, isDisFrame);
-        SetCheck(CardSlectorBt, SeedBank.Instance != null && SeedBank.Instance.CardSelector);
+        SetCheck(CardSlectorBt, seedBankSettingsContext != null && seedBankSettingsContext.CardSelector);
 
         QualitySettings.vSyncCount = isVsync ? 1 : 0;
         Application.targetFrameRate = SetFrameType(FrameType);
@@ -703,8 +716,8 @@ public class SetPanel : MonoBehaviour
         if (bools.Count > 0 && GobalLight.Instance != null)
             GobalLight.Instance.LightingNotDark = bools[0];
 
-        if (bools.Count > 1 && SeedBank.Instance != null)
-            SeedBank.Instance.IsCdDown = bools[1];
+        if (bools.Count > 1 && seedBankSettingsContext != null)
+            seedBankSettingsContext.IsCooldownDown = bools[1];
 
         if (bools.Count > 2 && PlayerManager.Instance != null)
             PlayerManager.Instance.NormalSunUp = bools[2];
@@ -715,7 +728,7 @@ public class SetPanel : MonoBehaviour
         if (bools.Count > 4 && SkyManager.Instance != null)
             SkyManager.Instance.SlowSunAutoCollect = bools[4];
 
-        SetCheck(CdDownBt, SeedBank.Instance != null && SeedBank.Instance.IsCdDown);
+        SetCheck(CdDownBt, seedBankSettingsContext != null && seedBankSettingsContext.IsCooldownDown);
         SetCheck(LightningBt, GobalLight.Instance != null && GobalLight.Instance.LightingNotDark);
         SetCheck(NormalSunBt, PlayerManager.Instance != null && PlayerManager.Instance.NormalSunUp);
         SetCheck(SunUpBt, PlayerManager.Instance != null && PlayerManager.Instance.GetSunUp);
@@ -734,11 +747,11 @@ public class SetPanel : MonoBehaviour
 
     public void CDDownBtn()
     {
-        if (SeedBank.Instance == null)
+        if (seedBankSettingsContext == null)
             return;
 
-        SeedBank.Instance.IsCdDown = !SeedBank.Instance.IsCdDown;
-        SetCheck(CdDownBt, SeedBank.Instance.IsCdDown);
+        seedBankSettingsContext.IsCooldownDown = !seedBankSettingsContext.IsCooldownDown;
+        SetCheck(CdDownBt, seedBankSettingsContext.IsCooldownDown);
         PlayButtonSound();
     }
 
@@ -879,11 +892,11 @@ public class SetPanel : MonoBehaviour
 
     public void CardSlectorBtn()
     {
-        if (SeedBank.Instance == null)
+        if (seedBankSettingsContext == null)
             return;
 
-        SeedBank.Instance.CardSelector = !SeedBank.Instance.CardSelector;
-        SetCheck(CardSlectorBt, SeedBank.Instance.CardSelector);
+        seedBankSettingsContext.CardSelector = !seedBankSettingsContext.CardSelector;
+        SetCheck(CardSlectorBt, seedBankSettingsContext.CardSelector);
         PlayButtonSound();
     }
 

@@ -2242,3 +2242,25 @@ Se completó el siguiente consumidor de `SeedBank` sin cambiar la lógica de niv
 ### 59.2 Siguiente consumidor
 
 Los 18 accesos previos de `PlayerManager` quedan reducidos al binding de composición (dos menciones al singleton dentro de `Awake`); las escrituras de HUD usan ahora el contrato de presentación. El siguiente frente acotado es `SetPanel` (12 accesos), que debe mantener los ajustes de selector y cooldown sin cambiar el formato de `SettingSave`. `OnlineNetworkServer` (12) queda después por su mayor sensibilidad de autoridad y protocolo.
+
+## 60. Desacoplamiento de SetPanel del singleton SeedBank (14-12-2026)
+
+`SetPanel` ya no accede a `SeedBank.Instance` para cargar/guardar el selector de cartas ni para controlar el cooldown reducido:
+
+- Nuevo contrato mínimo `ISeedBankSettingsContext`, limitado a `CardSelector` e `IsCooldownDown`.
+- `SeedBank` implementa ambos miembros explícitamente, conservando sus campos públicos legacy y su propiedad `IsCdDown`; no se renombraron campos ni se cambió su serialización.
+- `SetPanel` mantiene una referencia `[NonSerialized]` al contrato. `UIManager` hace el binding desde su referencia serializada existente a `SetPanel`, y `SeedBank` completa el orden inverso cuando `UIManager` ya está disponible. `SeedBank.OnDestroy` desregistra por identidad.
+- Se preservan `SettingSave.isCardSelector`, el orden de `MoreOptionRead`, los valores de cooldown y la UI de los botones. `GameManager.LoadSetting/SaveSetting` y el JSON de ajustes no se modificaron.
+- `SetPanelSeedBankSettingsContextMigration` prueba la inicialización UI-first y SeedBank-first, además de la desvinculación. Está incluida en `ProjectAuditRunner.RunBatch`.
+
+### 60.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success`; permanece la advertencia previa `ZombieManager.cs(1629,7)` por variable asignada y no usada.
+- `ProjectAuditRunner.RunBatch`: exit code 0; las cuatro migraciones Editor de `PlantCard`, `LVManager`, `PlayerManager` y `SetPanel` informaron `PASS`.
+- Suite Python: 348/348 PASS; `compileall Tools`: PASS; `git diff --check`: PASS.
+- Auditoría estática: 557 scripts, 6.684 `.meta`, cero GUID duplicados. `Assets/SCRIPT_MAP.csv` contiene 557 filas, cero GUID faltantes, cero filas faltantes/obsoletas y conserva la única colisión de basename conocida `SwampStone.cs`.
+- Se regeneraron los informes de callsites, dependencias, catálogo, mapa y bindings de managers.
+
+### 60.2 Siguiente consumidor
+
+Los 12 accesos directos de `SetPanel` quedan eliminados. Los siguientes consumidores con mayor número de referencias son `OnlineNetworkServer` (12), `ChatInput` (9), `GameManager` (8) y `CreatePanel` (8). `OnlineNetworkServer` debe abordarse con un contrato que no mueva autoridad ni cambie los paquetes de red; `GameManager.SaveSetting` conserva por ahora su lectura legacy de `CardSelector`, fuera del alcance de este lote.

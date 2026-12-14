@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, IDropCardSpawnReceiver
+public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -50,6 +50,16 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
     bool IPlantCardSeedBankContext.IsNoCooldown => isNoCD;
     bool IPlantCardSeedBankContext.IsCooldownDown => IsCdDown;
     bool IPlantCardSeedBankContext.IsCardClickEnabled => isCanClick;
+    bool ISeedBankSettingsContext.CardSelector
+    {
+        get => CardSelector;
+        set => CardSelector = value;
+    }
+    bool ISeedBankSettingsContext.IsCooldownDown
+    {
+        get => IsCdDown;
+        set => IsCdDown = value;
+    }
 
     void IPlantCardSeedBankContext.SetDropCardCollidersEnabled(bool enabled) => AllDropBox(enabled);
     void IPlantCardSeedBankContext.RemoveDropCard(PlantCard card) => RemoveDropCard(card);
@@ -228,6 +238,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             LVManager.Instance.BindSeedBankContext(this);
         if (PlayerManager.Instance != null)
             PlayerManager.Instance.BindSeedBankResourcePresentation(ResourceCounterPresentation);
+        if (UIManager.Instance != null && UIManager.Instance.SetPanel != null)
+            UIManager.Instance.SetPanel.BindSeedBankSettingsContext(this);
     }
 
     private void OnDestroy()
@@ -236,6 +248,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             LVManager.Instance.UnbindSeedBankContext(this);
         if (PlayerManager.Instance != null)
             PlayerManager.Instance.UnbindSeedBankResourcePresentation(ResourceCounterPresentation);
+        if (UIManager.Instance != null && UIManager.Instance.SetPanel != null)
+            UIManager.Instance.SetPanel.UnbindSeedBankSettingsContext(this);
     }
 
     private void Start()

@@ -18,7 +18,7 @@ Assets/Editor/NormalSpriteCatalogMigration.cs,Editor tooling,20113,2,15,3,3,0,0,
 Assets/Editor/PlantCardPlacementContextMigration.cs,Editor tooling,2593,2,13,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,Editor tooling,4833,1,2,0,5,6,0,0,0,0,0,0,0,0,0,0,0,0,0,9,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/ProfileStorageServiceMigration.cs,Editor tooling,6947,1,4,0,0,0,0,0,0,0,9,0,0,0,0,0,0,9,0,0,persistence,Keep editor-only; do not include in runtime assemblies.
-Assets/Editor/ProjectAuditRunner.cs,Editor tooling,98154,1,45,2,16,0,0,3,0,0,42,1,0,3,0,0,0,42,1,110,large-file;network-contract;persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
+Assets/Editor/ProjectAuditRunner.cs,Editor tooling,98250,1,45,2,16,0,0,3,0,0,42,1,0,3,0,0,0,42,1,110,large-file;network-contract;persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/SceneOwnershipReferenceAudit.cs,Editor tooling,16350,1,9,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,Editor tooling,28638,2,16,0,1,0,0,0,0,0,1,14,0,0,0,0,0,1,14,20,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/SeedBankCardSelectionServiceMigration.cs,Editor tooling,4748,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,Keep editor-only; do not include in runtime assemblies.
@@ -27,6 +27,7 @@ Assets/Editor/SeedBankCooldownServiceMigration.cs,Editor tooling,3404,2,1,0,0,0,
 Assets/Editor/SeedBankResourceRulesMigration.cs,Editor tooling,2277,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs,Editor tooling,2902,1,1,0,0,0,0,0,0,0,2,0,0,0,0,0,0,2,0,0,persistence,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,Editor tooling,4002,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,string-contract,Keep editor-only; do not include in runtime assemblies.
+Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,Editor tooling,4883,1,2,0,5,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,reflection-dynamic,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,Editor tooling,4429,1,5,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,2,2,string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/StatsRecorderMigration.cs,Editor tooling,11055,1,9,0,2,0,0,0,0,0,3,4,0,0,0,0,0,3,4,6,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/UIFocusOverlayMigration.cs,Editor tooling,14098,1,7,0,0,0,0,0,0,0,1,12,0,0,0,0,0,1,12,5,persistence;string-contract,Keep editor-only; do not include in runtime assemblies.
@@ -68,6 +69,7 @@ Assets/Scripts/00_Core/IPvpTeamResolver.cs,Core/global services,266,1,0,0,0,0,0,
 Assets/Scripts/00_Core/ISeedBankAuxiliaryPresentation.cs,Core/global services,390,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/00_Core/ISeedBankCardSelectionPresentation.cs,Core/global services,556,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs,Core/global services,126,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
+Assets/Scripts/00_Core/ISeedBankSettingsContext.cs,Core/global services,218,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/00_Core/IUIFocusOverlay.cs,Core/global services,198,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/00_Core/IWeatherPresentation.cs,Core/global services,218,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/00_Core/IWeatherStateProvider.cs,Core/global services,402,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
@@ -87,7 +89,7 @@ Assets/Scripts/00_Core/StatsRecorder.cs,Core/global services,2379,1,3,0,0,0,0,0,
 Assets/Scripts/00_Core/Sun.cs,Core/global services,14450,1,18,3,0,11,0,0,2,0,0,1,0,0,0,2,0,0,1,0,grid-spatial;Unity-callback,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/00_Core/SunPlantBase.cs,Core/global services,66,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/00_Core/TransformUtility.cs,Core/global services,1404,1,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
-Assets/Scripts/00_Core/UIManager.cs,Core/global services,10936,1,22,4,0,1,0,0,0,0,0,0,21,0,0,0,0,0,0,0,Unity-callback,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
+Assets/Scripts/00_Core/UIManager.cs,Core/global services,11064,1,22,4,0,1,0,0,0,0,0,0,21,0,0,0,0,0,0,0,Unity-callback,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/00_Core/WeatherStateRegistry.cs,Core/global services,607,1,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/00_Core/ZombieManager.cs,Core/global services,79413,1,55,2,0,0,4,0,18,0,0,5,2,0,4,18,0,0,5,13,large-file;pool-lifecycle;grid-spatial;string-contract;Unity-callback,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/01_Gameplay/DropCardRegistryService.cs,Other/manual review,2227,2,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,Inspect runtime entry points and serialized references before moving or deleting.
@@ -166,11 +168,11 @@ Assets/Scripts/05_UI/NextWaveBtn.cs,UI/presentation,1161,1,6,2,0,1,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/OverPanel.cs,UI/presentation,350,1,2,0,0,0,0,0,0,1,0,1,0,0,0,0,1,0,1,0,,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/PlantCard.cs,UI/presentation,43832,1,36,2,0,7,0,0,2,0,0,4,2,0,0,2,0,0,4,0,large-file;grid-spatial;Unity-callback,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/SaveOption.cs,UI/presentation,3136,1,6,0,0,0,0,0,0,0,12,0,0,0,0,0,0,12,0,0,persistence,"Separate views, presenters and navigation from gameplay rules and persistence."
-Assets/Scripts/05_UI/SeedBank.cs,UI/presentation,44641,2,54,4,0,4,0,0,3,0,3,7,2,0,0,3,0,3,7,7,large-file;grid-spatial;persistence;string-contract;Unity-callback,"Separate views, presenters and navigation from gameplay rules and persistence."
+Assets/Scripts/05_UI/SeedBank.cs,UI/presentation,45221,2,54,4,0,4,0,0,3,0,3,7,2,0,0,3,0,3,7,7,large-file;grid-spatial;persistence;string-contract;Unity-callback,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,UI/presentation,5692,1,14,0,0,0,2,0,0,0,0,2,4,0,2,0,0,0,2,0,pool-lifecycle,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/SeedCChangePage.cs,UI/presentation,1029,1,4,1,0,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,persistence;Unity-callback,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/SeedChooser.cs,UI/presentation,13996,1,20,4,0,0,0,0,0,0,0,2,8,0,0,0,0,0,2,1,string-contract;Unity-callback,"Separate views, presenters and navigation from gameplay rules and persistence."
-Assets/Scripts/05_UI/SetPanel.cs,UI/presentation,25342,1,52,2,0,1,0,0,0,0,6,7,0,0,0,0,0,6,7,0,persistence;Unity-callback,"Separate views, presenters and navigation from gameplay rules and persistence."
+Assets/Scripts/05_UI/SetPanel.cs,UI/presentation,25889,1,54,2,0,1,0,0,0,0,6,7,0,0,0,0,0,6,7,0,persistence;Unity-callback,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/Shovel.cs,UI/presentation,7511,1,10,3,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,grid-spatial;Unity-callback,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/SkipRestBtn.cs,UI/presentation,1041,1,6,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,Unity-callback,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,UI/presentation,647,1,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,,"Separate views, presenters and navigation from gameplay rules and persistence."
