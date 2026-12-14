@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class SkyManager : MonoBehaviour, IWeatherStateProvider
 {
@@ -25,7 +26,9 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider
     [SerializeField] private AudioManager audioManager;
     [SerializeField] private MonoBehaviour weatherPresentationComponent;
     private IWeatherPresentation WeatherPresentation => weatherPresentationComponent as IWeatherPresentation;
-    [SerializeField] private GobalEffManager gobalEffManager;
+    [FormerlySerializedAs("gobalEffManager")]
+    [SerializeField] private MonoBehaviour globalEffectPresentationComponent;
+    private IGlobalEffectPresentation GlobalEffects => globalEffectPresentationComponent as IGlobalEffectPresentation;
     [SerializeField] private MapManager mapManager;
     [SerializeField] private GobalLight gobalLight;
     [SerializeField] private LvItemManager lvItemManager;
@@ -33,7 +36,9 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider
     [SerializeField] private PlantManager plantManager;
 
     [SerializeField] private SpectatorList spectatorList;
-    [SerializeField] private PvPSelector pvpSelector;
+    [FormerlySerializedAs("pvpSelector")]
+    [SerializeField] private MonoBehaviour pvpTeamResolverComponent;
+    private IPvpTeamResolver PvpTeams => pvpTeamResolverComponent as IPvpTeamResolver;
     public Lightning lightning;
 
     public GameObject NormalLightning;
@@ -112,8 +117,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider
 
             WeatherPresentation?.UpdateTime(Time);
 
-            if (gobalEffManager != null)
-                gobalEffManager.RefreshEffect();
+            RefreshGlobalEffects();
 
             if (!isClient && lv != null && lvManager != null)
             {
@@ -508,6 +512,11 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider
     public void UpdateWeatherReport()
     {
         WeatherPresentation?.UpdateWeatherReport();
+    }
+
+    public void RefreshGlobalEffects()
+    {
+        GlobalEffects?.RefreshEffect(this);
     }
 
     private void Start()
@@ -1826,8 +1835,8 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider
                     lv.CurrLVType == LVType.PvP &&
                     (string.IsNullOrWhiteSpace(requestingPlayerName) ||
                      string.IsNullOrWhiteSpace(target.OwnerPlayer) ||
-                     pvpSelector == null ||
-                     !pvpSelector.IsSameTeam(
+                     PvpTeams == null ||
+                     !PvpTeams.IsSameTeam(
                          target.OwnerPlayer,
                          requestingPlayerName)))
                 {
@@ -1852,7 +1861,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider
             return;
 
         if (!spawn.isSkySun &&
-            (spectatorList == null || lv == null || pvpSelector == null))
+            (spectatorList == null || lv == null || PvpTeams == null))
         {
             Debug.LogError("[SkyManager] Cannot spawn a plant sun without player and level services.");
             return;
@@ -1931,7 +1940,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider
         {
             if (!spectatorList.LocalIsSpectator &&
                 lv.CurrLVType == LVType.PvP &&
-                !pvpSelector.IsSameTeam(
+                !PvpTeams.IsSameTeam(
                     gameManager.HostName
                 ))
             {

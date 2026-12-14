@@ -413,3 +413,12 @@ La actualización del grafo no es validación Play Mode. El arranque aditivo y l
 - Inventario actual: 493 scripts, 6.620 metas, 0 GUID duplicados/meta ausentes, 520 dependencias estáticas entre los nueve scripts Managers. Managers 20 bindings; GameManager 5.
 - Evidencia: `AuditReports/UnityEditor/WeatherPresentationPort-migration-map.csv`, `WeatherPresentationPort-migration-summary.md` y `AuditReports/54-weather-presentation-port-bindings.csv`. Play Mode de iconos/indicadores, panel inactivo, cambios de escena y sincronización real aún pendiente.
 - Cierre de validación estática: suite Python 154/154 PASS, `git diff --check` PASS y ProjectAuditRunner/SceneOwnershipReferenceAudit exit code 0.
+
+## Addendum — puertos de gameplay de SkyManager (14-12-2026)
+
+- `SkyManager` consume `IGlobalEffectPresentation` e `IPvpTeamResolver` en vez de los tipos concretos `GobalEffManager` y `PvPSelector`; `FormerlySerializedAs` migró los bindings existentes.
+- `GobalEffManager.RefreshEffect` recibe `IWeatherStateProvider` y ya no depende de `SkyManager.Instance`; `CameraControl` solicita el refresh a `SkyManager`. `PvPSelector` implementa los dos métodos de `IPvpTeamResolver`.
+- Identidades preservadas: SkyManager `5456`, GobalEffManager `5086`, PvPSelector `6292`. Reporte exacto 55 y mapa Editor documentan los campos y GlobalObjectIds.
+- ProjectAuditRunner exit code 0; grafo 12.887 filas incluyendo missing, 12.886 refs, 9.156 scene-object edges, 4.971 componentes, 1.633 GameObjects, 166 UnityEvents, 21 pares/70 cross-root edges. Inventario 496 scripts/6.623 metas; 520 dependencias de código en Managers.
+- Las consultas de estado `GobalEffManager.Instance.IsHaveThisEff` en plantas/zombis siguen existentes y no se presentan como migradas. Play Mode PvP/effects pendiente.
+- Cierre de validación estática del batch: Python 161/161 PASS, `git diff --check` PASS, ProjectAuditRunner exit code 0 y Editor migration PASS.

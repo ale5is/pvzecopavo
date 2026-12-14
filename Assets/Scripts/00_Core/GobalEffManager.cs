@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class GobalEffManager : MonoBehaviour
+public class GobalEffManager : MonoBehaviour, IGlobalEffectPresentation
 {
 	public static GobalEffManager Instance;
 
@@ -69,9 +69,9 @@ public class GobalEffManager : MonoBehaviour
 		}
 	}
 
-	public void RefreshEffect()
+	public void RefreshEffect(IWeatherStateProvider weatherState)
 	{
-		if (SkyManager.Instance == null ||
+		if (weatherState == null ||
 			CameraControl.Instance == null ||
 			MapManager.Instance == null)
 		{
@@ -79,9 +79,9 @@ public class GobalEffManager : MonoBehaviour
 		}
 
 		RefreshGet = false;
-		int rainScale = SkyManager.Instance.RainScale;
-		int snowScale = SkyManager.Instance.SnowScale;
-		int time = SkyManager.Instance.Time;
+		int rainScale = weatherState.RainScale;
+		int snowScale = weatherState.SnowScale;
+		int time = weatherState.Time;
 		MapBase currMap = CameraControl.Instance.CurrMap;
 		if (currMap == null)
 		{

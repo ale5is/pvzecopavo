@@ -92017,14 +92017,14 @@ MonoBehaviour:
   lv: {fileID: 5455}
   audioManager: {fileID: 6149}
   weatherPresentationComponent: {fileID: 196579829}
-  gobalEffManager: {fileID: 5086}
+  globalEffectPresentationComponent: {fileID: 5086}
   mapManager: {fileID: 6191}
   gobalLight: {fileID: 6312}
   lvItemManager: {fileID: 5458}
   socketServer: {fileID: 1604552144}
   plantManager: {fileID: 5452}
   spectatorList: {fileID: 5671}
-  pvpSelector: {fileID: 6292}
+  pvpTeamResolverComponent: {fileID: 6292}
   lightning: {fileID: 5228}
   NormalLightning: {fileID: 308}
   ScrollFog: {fileID: 2807}

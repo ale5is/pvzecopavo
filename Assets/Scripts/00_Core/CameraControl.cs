@@ -187,10 +187,11 @@ public class CameraControl : MonoBehaviour
 
 		if (Timetable.Instance != null)
 			Timetable.Instance.UpdateTempt(CurrMap);
-		if (GobalEffManager.Instance != null)
-			GobalEffManager.Instance.RefreshEffect();
 		if (SkyManager.Instance != null)
+		{
+			SkyManager.Instance.RefreshGlobalEffects();
 			SkyManager.Instance.clickedSunNum = 0;
+		}
 
 		if (ShakeCoroutine != null)
 		{

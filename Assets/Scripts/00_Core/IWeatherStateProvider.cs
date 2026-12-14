@@ -3,6 +3,7 @@
 /// </summary>
 public interface IWeatherStateProvider
 {
+    int Time { get; }
     int RainScale { get; }
     int SnowScale { get; }
     int HailScale { get; }

@@ -31869,14 +31869,14 @@
 "Assets/Scenes/level0.unity","Managers","SkyManager","lv","Managers","LV","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","audioManager","AudioManager","AudioManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","weatherPresentationComponent","Canvas","WeatherPresentationAdapter","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/level0.unity","Managers","SkyManager","gobalEffManager","EffPanel","GobalEffManager","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Managers","SkyManager","globalEffectPresentationComponent","EffPanel","GobalEffManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","mapManager","MapManager","MapManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","gobalLight","GobalLight","GobalLight","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","lvItemManager","Managers","LvItemManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","socketServer","ServerOnlineHost","OnlineNetworkServer","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","plantManager","Managers","PlantManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","spectatorList","SpectatorList","SpectatorList","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/level0.unity","Managers","SkyManager","pvpSelector","PvPSelector","PvPSelector","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Managers","SkyManager","pvpTeamResolverComponent","PvPSelector","PvPSelector","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","lightning","Lightning","Lightning","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","NormalLightning","NormalLightning","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","ScrollFog","ScrollFog","UnityEngine.SpriteRenderer","","00000000000000000000000000000000",0,serialized-reference

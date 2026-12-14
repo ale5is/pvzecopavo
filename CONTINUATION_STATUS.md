@@ -221,3 +221,14 @@ Esta sección supersede únicamente las afirmaciones históricas anteriores que 
 - Pendiente: Play Mode de iconos/indicadores de clima, activación del panel inactivo, cambios de escena y sincronización weather en host/cliente. El Editor audit verifica wiring/compilación, no comportamiento visual/runtime.
 - Validación de cierre estático: suite Python **154/154 PASS**, `git diff --check` PASS, ProjectAuditRunner exit code 0 y los generadores 45–47/50–54 sincronizados con el grafo exacto.
 - Este batch de puertos de clima está validado localmente y pendiente de commit/push; el Play Mode visual y la sincronización host/cliente siguen explícitamente abiertos.
+
+## Continuación: puertos de gameplay de SkyManager (14-12-2026)
+
+- Se añadieron `IGlobalEffectPresentation` e `IPvpTeamResolver`; `SkyManager` reemplazó sus campos concretos por `MonoBehaviour` serialized ports y `FormerlySerializedAs` conserva las referencias existentes.
+- `GobalEffManager` implementa `IGlobalEffectPresentation`; `RefreshEffect(IWeatherStateProvider)` recibe el estado de clima y ya no lee `SkyManager.Instance`. `CameraControl` solicita el refresh mediante `SkyManager.RefreshGlobalEffects()`.
+- `PvPSelector` implementa `IPvpTeamResolver` para las dos sobrecargas de `IsSameTeam`; `SkyManager` ya no depende del tipo concreto.
+- Se preservaron SkyManager fileID `5456`, GobalEffManager `5086` y PvPSelector `6292`. Los bindings ahora se llaman `globalEffectPresentationComponent` y `pvpTeamResolverComponent`.
+- `SkyManagerGameplayPortsMigration.RunBatch`: PASS; FormerlySerializedAs, interfaces, save/reopen y GlobalObjectIds verificados. Evidencia: `AuditReports/UnityEditor/SkyManagerGameplayPorts-migration-map.csv`, resumen y `AuditReports/55-sky-manager-gameplay-port-bindings.csv`.
+- ProjectAuditRunner posterior: exit code 0; grafo 12.887 filas/12.886 refs, 9.156 scene-object edges, 4.971 componentes, 1.633 GameObjects y 166 UnityEvents; 21 pares/70 cross-root edges. Inventario: 496 scripts, 6.623 metas, 3.456 callsite records, 14.369 component records; Managers 20 bindings, GameManager 5; 520 dependencias estáticas en los nueve scripts Managers.
+- El estado estático de `GobalEffManager` sigue consultándose por `GobalEffManager.Instance` en scripts de plantas/zombis; no se declara extraído por este batch. Falta una extracción independiente de ese estado y pruebas Play Mode para los puertos PvP/effects.
+- Validación local de este batch: suite Python **161/161 PASS**, `git diff --check` PASS, ProjectAuditRunner exit code 0 y Editor migration `SkyManagerGameplayPortsMigration` PASS. El batch permanece local hasta commit/push.

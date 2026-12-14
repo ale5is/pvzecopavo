@@ -71,7 +71,7 @@ jobs:
           for report in 42-scene-reference-graph.csv 43-scene-component-fileid-index.csv 44-scene-unityevent-exact-index.csv; do
             test -s "AuditReports/$report"
           done
-          for report in StatsRecorder-migration-map.csv StatsRecorder-migration-summary.md WeatherPresentationPort-migration-map.csv WeatherPresentationPort-migration-summary.md; do
+          for report in StatsRecorder-migration-map.csv StatsRecorder-migration-summary.md WeatherPresentationPort-migration-map.csv WeatherPresentationPort-migration-summary.md SkyManagerGameplayPorts-migration-map.csv SkyManagerGameplayPorts-migration-summary.md; do
             test -s "AuditReports/UnityEditor/$report"
           done
 
