@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
-public class Timetable : MonoBehaviour
+public class Timetable : MonoBehaviour, IMapFocusPresentation
 {
     public static Timetable Instance;
 
@@ -49,6 +49,22 @@ public class Timetable : MonoBehaviour
 
         if (volume != null && volume.profile != null)
             volume.profile.TryGet(out whiteBalance);
+    }
+
+    private void OnEnable()
+    {
+        Instance = this;
+        MapFocusRegistry.RegisterPresentation(this);
+    }
+
+    private void OnDisable()
+    {
+        MapFocusRegistry.UnregisterPresentation(this);
+    }
+
+    public void UpdateFocusedMap(MapBase map)
+    {
+        UpdateTempt(map);
     }
 
     private void Update()

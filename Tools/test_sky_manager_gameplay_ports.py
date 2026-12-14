@@ -77,7 +77,9 @@ class SkyManagerGameplayPortTests(unittest.TestCase):
 
     def test_camera_and_sky_manager_refresh_world_state_without_ui_dependency(self):
         self.assertIn("GlobalEffectStateRegistry.RefreshFromWeather(this)", self.sky)
-        self.assertIn("SkyManager.Instance.RefreshGlobalEffects()", self.camera)
+        self.assertIn("MapFocusRegistry.NotifyMapFocused(CurrMap)", self.camera)
+        self.assertNotIn("Timetable.Instance", self.camera)
+        self.assertNotIn("SkyManager.Instance", self.camera)
         self.assertNotIn("GobalEffManager.Instance.RefreshEffect", self.camera)
 
     def test_scene_preserves_existing_ports_and_has_one_managers_state_owner(self):

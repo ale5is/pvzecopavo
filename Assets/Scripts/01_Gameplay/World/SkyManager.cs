@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SkyManager : MonoBehaviour, IWeatherStateProvider
+public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldState
 {
     private int onlineSunId;
 
@@ -511,11 +511,13 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider
     {
         Instance = this;
         WeatherStateRegistry.Register(this);
+        MapFocusRegistry.RegisterWorldState(this);
     }
 
     private void OnDisable()
     {
         WeatherStateRegistry.Unregister(this);
+        MapFocusRegistry.UnregisterWorldState(this);
         if (Instance == this)
             Instance = null;
     }
@@ -528,6 +530,12 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider
     public void RefreshGlobalEffects()
     {
         GlobalEffectStateRegistry.RefreshFromWeather(this);
+    }
+
+    public void OnFocusedMapChanged()
+    {
+        RefreshGlobalEffects();
+        clickedSunNum = 0;
     }
 
     private void Start()

@@ -54,6 +54,9 @@ Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs,IBattlePlayerRosterPre
 Assets/Scripts/00_Core/IGlobalEffectPresentation.cs,IGlobalEffectPresentation,,4
 Assets/Scripts/00_Core/IGlobalEffectState.cs,IGlobalEffectState,,6
 Assets/Scripts/00_Core/IGlobalEffectStateUpdater.cs,IGlobalEffectStateUpdater,,4
+Assets/Scripts/00_Core/IMapFocusPorts.cs,IMapFocusPresentation,,6
+Assets/Scripts/00_Core/IMapFocusPorts.cs,IMapFocusWorldState,,14
+Assets/Scripts/00_Core/IMapFocusPorts.cs,MapFocusRegistry,,23
 Assets/Scripts/00_Core/IMultiplayerCodePresentation.cs,IMultiplayerCodePresentation,,4
 Assets/Scripts/00_Core/IMultiplayerConnectionFeedback.cs,IMultiplayerConnectionFeedback,,4
 Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,LocalHostConnectionInput,,11
@@ -331,14 +334,14 @@ Assets/Scripts/01_Gameplay/World/PortalController.cs,PortalController,MonoBehavi
 Assets/Scripts/01_Gameplay/World/Puddle.cs,Puddle,MonoBehaviour,6
 Assets/Scripts/01_Gameplay/World/Roof.cs,Roof,MapBase,6
 Assets/Scripts/01_Gameplay/World/Silvercoin.cs,Silvercoin,Allcoin,3
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,SkyManager,"MonoBehaviour, IWeatherStateProvider",6
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,SkyManager,"MonoBehaviour, IWeatherStateProvider, IMapFocusWorldState",6
 Assets/Scripts/01_Gameplay/World/Sled.cs,Sled,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/Snow.cs,Snow,MonoBehaviour,5
 Assets/Scripts/01_Gameplay/World/SteelWheel.cs,SteelWheel,Obstacle,4
 Assets/Scripts/01_Gameplay/World/SubLv.cs,SubLv,,4
 Assets/Scripts/01_Gameplay/World/SwampFront.cs,SwampFront,MapBase,6
 Assets/Scripts/01_Gameplay/World/SwampStone.cs,SwampStone,MonoBehaviour,3
-Assets/Scripts/01_Gameplay/World/Timetable.cs,Timetable,MonoBehaviour,7
+Assets/Scripts/01_Gameplay/World/Timetable.cs,Timetable,"MonoBehaviour, IMapFocusPresentation",7
 Assets/Scripts/01_Gameplay/World/Vase.cs,Vase,MonoBehaviour,6
 Assets/Scripts/01_Gameplay/Zombies/BalloonZombie.cs,BalloonZombie,ZombieBase,4
 Assets/Scripts/01_Gameplay/Zombies/BloverZombie.cs,BloverZombie,PlantZombie,4

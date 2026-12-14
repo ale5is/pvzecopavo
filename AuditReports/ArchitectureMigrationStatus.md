@@ -25,6 +25,7 @@ This file records verified ownership and migration state. It does not represent 
 | Level progress | `LevelProgressStore` owns Wsave recovery, legacy migration, list/ID normalization, category routing and easy/hard result rules. `GameManager` still owns the active profile and SelectMap/LV integration. |
 | SeedBank auxiliary presentation | `SeedBank` now uses `ISeedBankAuxiliaryPresentation`; its adapter on the existing `SeedBankOffline` object serializes the existing ConveyorBelt/SlotMachine. Both view components serialize their SeedBank dependency. Resource counters are now behind `ISeedBankResourcePresentation`; the adapter owns the original Sun/Moon TextMesh references and the old `UpdateSunNum`/`UpdateMoonNum` facade methods remain. No GameObjects were moved or recreated. |
 | SeedBank plant-grid rules | Occupied/empty-grid compatibility rules moved from the UI-facing `SeedBank.NormalCheck` into the gameplay-owned, stateless `PlantPlacementRules`. SeedBank now only resolves the player's First Aid Nut permission and delegates the rule evaluation. Card selection, costs, plant creation/commit, network synchronization and the broader SeedBank facade remain in place for later slices. |
+| Camera map-focus ports | `CameraControl` now notifies `MapFocusRegistry` instead of calling `Timetable` and `SkyManager` directly. The active `Timetable` registers as map-focus presentation; the active `SkyManager` registers as world-state handler. Notification order remains temperature presentation, global-effect refresh, then sun-click reset. Registrations unregister by identity on disable; no scene objects or serialized bindings changed. |
 
 ## Scene ownership still pending
 
@@ -38,7 +39,7 @@ This file records verified ownership and migration state. It does not represent 
 
 ## Current static inventory
 
-- 527 C# scripts; 6,654 `.meta` files; `SCRIPT_MAP` has no missing or stale rows.
+- 528 C# scripts; 6,655 `.meta` files; `SCRIPT_MAP` has no missing or stale rows.
 - 3 scenes, 250 prefabs, 1,633 scene GameObjects, 14,377 component records.
 - 17,344 serialized GUID references; 0 duplicate GUIDs.
 - 427 AnimationEvents; 0 names without same-name method candidates.
@@ -49,7 +50,7 @@ This file records verified ownership and migration state. It does not represent 
 
 ## Validation actually executed
 
-- Python static suite: **229/229 passed**.
+- Python static suite: **235/235 passed**.
 - Python `compileall`: passed.
 - Unity 2022.3.62f3 batchmode script compilation: passed after the extraction; one unrelated existing `CS0219` warning remains in `ZombieManager.cs`.
 - `git diff --check`: passed for source, tests, workflows, tools and reports. `level0.unity` retains Unity's canonical empty serialized scalars (which Git flags as trailing whitespace); it was checked through Unity save/reopen and scene-identity validation instead of mass-normalizing YAML.
@@ -57,6 +58,7 @@ This file records verified ownership and migration state. It does not represent 
 - Editor integration checks passed for multiplayer presentation/session, global effect state/presenter, profile filesystem storage, settings persistence/normalization, level progress recovery/result rules, and SeedBank auxiliary presentation dispatch.
 - SeedBank resource-counter migration passed Editor save/reopen; original Sun/Moon TextMesh component fileIDs `2334` and `2335` remain bound on the adapter. Preview Scene verified both counter updates through `ISeedBankResourcePresentation`.
 - Plant/grid compatibility extraction passed five focused source-contract tests; the existing plant-placement transaction tests also passed. Unity Play Mode behavior for these placement rules has not yet been exercised in this slice.
+- Camera map-focus extraction is guarded by six focused tests covering registry order, identity-safe unregistration, subsystem reset, enabled-component registration and preserved `UpdateTempt` guards. No Play Mode map-switch test has been run yet.
 - Scene migration checks verified existing GlobalObjectIds, component identities, serialized bindings, and the unchanged GameObject count/Transform/sibling state for the SeedBank auxiliary adapter migration.
 
 ## Not yet validated
@@ -71,7 +73,7 @@ This file records verified ownership and migration state. It does not represent 
 ## Next coherent work
 
 1. Continue SeedBank ownership separation: its many external callers still use `SeedBank.Instance`; extract the authoritative plant placement/commit service separately from card UI, and preserve the now gameplay-owned grid compatibility rules.
-2. Audit `CameraControl` and camera-following weather effects against Canvas/Managers references and lifecycle. Do not move camera children until renderer ordering and scene transitions are verified.
+2. Continue auditing camera-following weather effects against Canvas/Managers references and lifecycle. Do not move camera children until renderer ordering and scene transitions are verified.
 3. Continue `GameManager` extraction for active profile state and presentation orchestration; keep its facade until every caller has migrated.
 4. Extract remaining Canvas coordination only after persistent UnityEvent and serialized-field contracts are mapped.
 5. Build the Gameplay scene incrementally from ownership-resolved groups; keep `level0` as the reference until Play Mode parity passes.

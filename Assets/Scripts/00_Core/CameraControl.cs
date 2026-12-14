@@ -185,13 +185,7 @@ public class CameraControl : MonoBehaviour
 		);
 		CurrMap = MapManager.Instance.GetCurrMap(base.transform.position);
 
-		if (Timetable.Instance != null)
-			Timetable.Instance.UpdateTempt(CurrMap);
-		if (SkyManager.Instance != null)
-		{
-			SkyManager.Instance.RefreshGlobalEffects();
-			SkyManager.Instance.clickedSunNum = 0;
-		}
+			MapFocusRegistry.NotifyMapFocused(CurrMap);
 
 		if (ShakeCoroutine != null)
 		{
