@@ -81,6 +81,7 @@ public static class ProjectAuditRunner
             GameSettingsStoreMigration.ValidateCurrentProject();
             LevelProgressStoreMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SeedBankAuxiliaryPresentationMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.MapFocusRegistryMigration.ValidateCurrentProject();
             Debug.Log("[PvZ Audit] Completed. Reports: " + GetOutputDirectory());
         }
         catch (Exception exception)

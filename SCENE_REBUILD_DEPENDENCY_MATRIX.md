@@ -4,13 +4,13 @@ Generated from the current exact Unity scene-reference graph for `Assets/Scenes/
 
 ## Root-to-root dependencies
 
-The refreshed exact graph contains **53 root-to-root groups** across the three loaded scenes. Of these, **21 directed cross-root pairs and 69 serialized edges** remain in `level0.unity`; no serialized object-reference edges cross scene boundaries between Boot, level0 and FrontendCatalog. Self-edges and same-root groups are excluded from the cross-root table below. The four roots moved to FrontendCatalog have only internal edges in the current graph; the battle roster port removed two former Managers-to-Canvas bindings, the StatsRecorder migration removed one Managers-to-Canvas and one GameManager-to-Canvas binding, the weather port removed the direct Timetable-to-SkyManager cycle, and the gameplay ports adapter consolidated two Managers-to-Canvas bindings into one.
+The refreshed exact graph contains **53 root-to-root groups** across the three loaded scenes. Of these, **21 directed cross-root pairs and 68 serialized edges** remain in `level0.unity`; no serialized object-reference edges cross scene boundaries between Boot, level0 and FrontendCatalog. Self-edges and same-root groups are excluded from the cross-root table below. The four roots moved to FrontendCatalog have only internal edges in the current graph; the battle roster port removed two former Managers-to-Canvas bindings, the StatsRecorder migration removed one Managers-to-Canvas and one GameManager-to-Canvas binding, the weather port removed the direct Timetable-to-SkyManager cycle, and the gameplay ports adapter consolidated two Managers-to-Canvas bindings into one.
 
 | Source root | Target root | Edges | Required boundary before migration |
 |---|---|---:|---|
 | Canvas | AudioManager | 1 | Audio port/service; no scene-root reference |
 | Canvas | GameManager | 7 | Application/session facade; UI must consume profile/session state via ports |
-| Canvas | Main Camera | 5 | Camera presentation/input port; avoid direct camera owner refs from UI root |
+| Canvas | Main Camera | 4 | Camera presentation/input port; avoid direct camera owner refs from UI root |
 | Canvas | Managers | 7 | Gameplay-session API; do not make UI depend on the manager aggregate |
 | Canvas | MultiplayerScene | 17 | Multiplayer presentation/session contract, separate from battle HUD |
 | Canvas | ServerOnlineClient | 1 | Network-client session facade, not a direct UI component reference |

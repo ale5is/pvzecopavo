@@ -9040,7 +9040,6 @@ MonoBehaviour:
   targetTempt: 0
   fadeTempt: 0
   entityTempt: 0
-  timetable: {fileID: 0}
   skyManager: {fileID: 0}
   lv: {fileID: 0}
   gobalLight: {fileID: 0}

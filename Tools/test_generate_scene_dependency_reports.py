@@ -31,7 +31,7 @@ class SceneDependencyReportTests(unittest.TestCase):
         self.assertEqual(53, len(roots))
         cross_root = [row for row in roots if row["source_scene"] == row["target_scene"] and row["source_root"] != row["target_root"]]
         self.assertEqual(21, len(cross_root))
-        self.assertEqual(69, sum(int(row["edge_count"]) for row in cross_root))
+        self.assertEqual(68, sum(int(row["edge_count"]) for row in cross_root))
         self.assertEqual(39, len(canvas))
         scenes = {row["scene_path"] for row in graph}
         self.assertEqual({"Assets/Scenes/Boot.unity", "Assets/Scenes/level0.unity", "Assets/Scenes/FrontendCatalog.unity"}, scenes)

@@ -25,6 +25,13 @@ public static class MapFocusRegistry
     private static IMapFocusPresentation presentation;
     private static IMapFocusWorldState worldState;
 
+    public static MapBase FocusedMap { get; private set; }
+
+    public static void SetFocusedMap(MapBase map)
+    {
+        FocusedMap = map;
+    }
+
     public static void RegisterPresentation(IMapFocusPresentation candidate)
     {
         if (candidate != null)
@@ -51,8 +58,21 @@ public static class MapFocusRegistry
 
     public static void NotifyMapFocused(MapBase map)
     {
+        FocusedMap = map;
         presentation?.UpdateFocusedMap(map);
         worldState?.OnFocusedMapChanged();
+    }
+
+    public static void NotifyTemperatureChanged(MapBase map)
+    {
+        if (map != null && ReferenceEquals(FocusedMap, map))
+            presentation?.UpdateFocusedMap(map);
+    }
+
+    public static void RefreshFocusedMapPresentation()
+    {
+        if (FocusedMap != null)
+            presentation?.UpdateFocusedMap(FocusedMap);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -60,5 +80,6 @@ public static class MapFocusRegistry
     {
         presentation = null;
         worldState = null;
+        FocusedMap = null;
     }
 }

@@ -37852,7 +37852,6 @@
 "Assets/Scenes/level0.unity","Canvas/Battle/Timetable","Timetable","gameManager","GameManager","GameManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas/Battle/Timetable","Timetable","socketServer","ServerOnlineHost","OnlineNetworkServer","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas/Battle/Timetable","Timetable","normalSprite","Managers","NormalSprite","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/level0.unity","Canvas/Battle/Timetable","Timetable","cameraControl","Main Camera","CameraControl","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas/Battle/Timetable","Timetable","TimeText","Time","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas/Battle/Timetable","Timetable","WeatherText","Weather","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas/Battle/Timetable","Timetable","TemperatureText","Temperature","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference

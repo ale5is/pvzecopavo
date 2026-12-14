@@ -13,7 +13,6 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
     [SerializeField] private GameManager gameManager;
     [SerializeField] private OnlineNetworkServer socketServer;
     [SerializeField] private NormalSprite normalSprite;
-    [SerializeField] private CameraControl cameraControl;
 
     [Header("UI")]
     [SerializeField] private Text TimeText;
@@ -276,8 +275,7 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
     public void UpdateTempt(MapBase tempt)
     {
         if (tempt == null ||
-            cameraControl == null ||
-            tempt != cameraControl.CurrMap ||
+            tempt != MapFocusRegistry.FocusedMap ||
             TemptMeter == null ||
             TemperatureText == null ||
             whiteBalance == null)

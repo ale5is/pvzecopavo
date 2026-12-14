@@ -32,6 +32,10 @@ class CameraMapFocusPortTests(unittest.TestCase):
         cls.camera = source("Assets/Scripts/00_Core/CameraControl.cs")
         cls.timetable = source("Assets/Scripts/01_Gameplay/World/Timetable.cs")
         cls.sky = source("Assets/Scripts/01_Gameplay/World/SkyManager.cs")
+        cls.map_base = source("Assets/Scripts/01_Gameplay/World/MapBase.cs")
+        cls.lv_manager = source("Assets/Scripts/01_Gameplay/World/LVManager.cs")
+        cls.editor_runner = source("Assets/Editor/ProjectAuditRunner.cs")
+        cls.editor_migration = source("Assets/Editor/MapFocusRegistryMigration.cs")
 
     def test_camera_notifies_ports_without_concrete_ui_or_world_dependencies(self):
         body = method_body(self.camera, "public bool GoOtherYard(")
@@ -41,6 +45,7 @@ class CameraMapFocusPortTests(unittest.TestCase):
 
     def test_registry_notifies_presentation_before_world_state(self):
         body = method_body(self.ports, "public static void NotifyMapFocused(")
+        self.assertLess(body.index("FocusedMap = map"), body.index("presentation?.UpdateFocusedMap(map)"))
         self.assertLess(
             body.index("presentation?.UpdateFocusedMap(map)"),
             body.index("worldState?.OnFocusedMapChanged()"),
@@ -63,6 +68,59 @@ class CameraMapFocusPortTests(unittest.TestCase):
         reset = method_body(self.ports, "private static void ResetForSubsystemRegistration(")
         self.assertIn("presentation = null", reset)
         self.assertIn("worldState = null", reset)
+        self.assertIn("FocusedMap = null", reset)
+
+    def test_camera_current_map_property_updates_the_registry_without_serialized_ownership(self):
+        prop = self.camera[self.camera.index("public MapBase CurrMap"):self.camera.index("private Coroutine ShakeCoroutine")]
+        self.assertIn("MapFocusRegistry.SetFocusedMap(value)", prop)
+        self.assertNotIn("public MapBase CurrMap;", self.camera)
+
+    def test_temperature_changes_only_refresh_the_focused_map_presentation(self):
+        body = method_body(self.ports, "public static void NotifyTemperatureChanged(")
+        self.assertIn("ReferenceEquals(FocusedMap, map)", body)
+        self.assertIn("presentation?.UpdateFocusedMap(map)", body)
+        self.assertIn("MapFocusRegistry.NotifyTemperatureChanged(this)", method_body(self.map_base, "private set"))
+        self.assertNotIn("Timetable", self.map_base)
+
+    def test_timetable_and_sky_manager_no_longer_depend_on_camera_control(self):
+        self.assertNotIn("CameraControl", self.timetable)
+        update_tempt = method_body(self.timetable, "public void UpdateTempt(")
+        self.assertIn("tempt != MapFocusRegistry.FocusedMap", update_tempt)
+        self.assertNotIn("CameraControl", self.sky)
+        temperature = method_body(self.sky, "public bool TryGetCurrentTemperature(")
+        self.assertIn("MapFocusRegistry.FocusedMap", temperature)
+
+    def test_level_start_refreshes_presentation_after_its_activation_state_is_applied(self):
+        body = method_body(self.lv_manager, "private bool TryFinalizeLevelStart(")
+        activate = body.index("Timetable.Instance.gameObject.SetActive(")
+        refresh = body.index("MapFocusRegistry.RefreshFocusedMapPresentation()")
+        self.assertLess(activate, refresh)
+
+    def test_unity_editor_audit_executes_real_prefab_map_focus_routing_validation(self):
+        self.assertIn("MapFocusRegistryMigration.ValidateCurrentProject()", self.editor_runner)
+        for expected in (
+            'Assets/GameObject/FrontYard.prefab',
+            'Assets/GameObject/BackYard.prefab',
+            'MapFocusRegistry.NotifyTemperatureChanged(backMap)',
+            'MapFocusRegistry.NotifyTemperatureChanged(frontMap)',
+            'MapFocusRegistry.NotifyMapFocused(backMap)',
+            'MapFocusRegistry.RefreshFocusedMapPresentation()',
+            'events[0] != "presentation"',
+            'events[1] != "world"',
+        ):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, self.editor_migration)
+
+    def test_map_focus_scene_bindings_no_longer_serialize_concrete_camera_or_timetable_links(self):
+        scene = source("Assets/Scenes/level0.unity")
+        camera_component = scene[scene.index("--- !u!114 &5182"):scene.index("--- !u!114 &5183")]
+        self.assertNotIn("  CurrMap:", camera_component)
+        timetable_component = scene[scene.index("--- !u!114 &6193"):scene.index("--- !u!114 &6194")]
+        self.assertNotIn("  cameraControl:", timetable_component)
+        weather_adapter = scene[scene.index("--- !u!114 &196579829"):scene.index("--- !u!114 &196579830")]
+        self.assertIn("  timetable: {fileID: 6193}", weather_adapter)
+        for prefab in ("BackYard", "CustomYard", "FrontSwamp", "FrontYard", "Roof"):
+            self.assertNotIn("  timetable: {fileID: 0}", source(f"Assets/GameObject/{prefab}.prefab"))
 
     def test_timetable_registers_only_while_enabled_and_preserves_temperature_guards(self):
         self.assertIn("MonoBehaviour, IMapFocusPresentation", self.timetable)
@@ -75,7 +133,7 @@ class CameraMapFocusPortTests(unittest.TestCase):
         forwarder = method_body(self.timetable, "public void UpdateFocusedMap(")
         self.assertIn("UpdateTempt(map)", forwarder)
         update_tempt = method_body(self.timetable, "public void UpdateTempt(")
-        for guard in ("tempt == null", "cameraControl == null", "tempt != cameraControl.CurrMap"):
+        for guard in ("tempt == null", "tempt != MapFocusRegistry.FocusedMap"):
             self.assertIn(guard, update_tempt)
 
     def test_sky_manager_registers_world_state_and_preserves_focus_side_effect_order(self):

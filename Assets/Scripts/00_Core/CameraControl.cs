@@ -6,7 +6,16 @@ public class CameraControl : MonoBehaviour
 {
 	public static CameraControl Instance;
 
-	public MapBase CurrMap;
+	private MapBase currMap;
+	public MapBase CurrMap
+	{
+		get => currMap;
+		private set
+		{
+			currMap = value;
+			MapFocusRegistry.SetFocusedMap(value);
+		}
+	}
 
 	private Coroutine ShakeCoroutine;
 

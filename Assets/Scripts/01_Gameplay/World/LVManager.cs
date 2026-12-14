@@ -370,14 +370,13 @@ public class LVManager : MonoBehaviour
                 CameraControl.Instance != null &&
                 LV.Instance != null)
             {
-                Timetable.Instance.UpdateTempt(
-                    CameraControl.Instance.CurrMap
-                );
-
                 Timetable.Instance.gameObject.SetActive(
                     LV.Instance.CurrLVType != LVType.IZombie &&
                     LV.Instance.CurrLVType != LVType.VaseBreaker
                 );
+
+                if (Timetable.Instance.gameObject.activeInHierarchy)
+                    MapFocusRegistry.RefreshFocusedMapPresentation();
             }
 
             return true;

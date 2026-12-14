@@ -307,7 +307,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
     public bool TryGetCurrentTemperature(out float temperature)
     {
-        MapBase currentMap = CameraControl.Instance != null ? CameraControl.Instance.CurrMap : null;
+        MapBase currentMap = MapFocusRegistry.FocusedMap;
         if (currentMap == null && mapManager != null)
             currentMap = mapManager.GetCurrMap(Vector3.zero);
 

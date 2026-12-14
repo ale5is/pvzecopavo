@@ -90422,7 +90422,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ff762bd1b15420f8e5002248479b78ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  CurrMap: {fileID: 0}
   InAcvment: 0
   targetY: 0
 --- !u!114 &5183
@@ -97379,7 +97378,6 @@ MonoBehaviour:
   gameManager: {fileID: 1776070181}
   socketServer: {fileID: 1604552144}
   normalSprite: {fileID: 5457}
-  cameraControl: {fileID: 5182}
   TimeText: {fileID: 4790}
   WeatherText: {fileID: 1370891949}
   TemperatureText: {fileID: 1251857427}
