@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantPlacementContext
+public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementContext
 {
     public int CardNum = 4;
 
@@ -1802,74 +1802,12 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext
         int NeedMoon,
         string PlacePlayer)
     {
-        if (grid == null || PlayerManager.Instance == null || LV.Instance == null)
-            return false;
-
-        if (NeedMoon == -1)
-        {
-            UIPlantCardNC card =
-                GetZombieNc(type2);
-
-            if (card == null)
-                return false;
-
-            NeedMoon = card.NeedNum;
-        }
-
-        if (PlayerManager.Instance.GetSunNum(
-                false,
-                PlacePlayer) < NeedMoon)
-        {
-            return false;
-        }
-
-        if (!grid.CanPlaceZombie &&
-            type2 != ZombieType.BungiZombie)
-        {
-            return false;
-        }
-
-        if (LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance == null)
-            return false;
-
-        if (LV.Instance.CurrLVType == LVType.PvP &&
-            grid.CurrGridType != TeamType.Normal &&
-            PlacePlayer != null)
-        {
-            bool flag =
-                PvPSelector.Instance.RedTeamNames.Contains(
-                    PlacePlayer
-                );
-
-            if (type2 == ZombieType.BungiZombie)
-            {
-                if (!flag &&
-                    grid.CurrGridType == TeamType.BlueTeam)
-                    return false;
-
-                if (flag &&
-                    grid.CurrGridType == TeamType.RedTeam)
-                    return false;
-
-                if (grid.CurrGridType == TeamType.AllTeam)
-                    return false;
-            }
-            else
-            {
-                if (flag &&
-                    grid.CurrGridType == TeamType.BlueTeam)
-                    return false;
-
-                if (!flag &&
-                    grid.CurrGridType == TeamType.RedTeam)
-                    return false;
-
-                if (grid.CurrGridType == TeamType.AllTeam)
-                    return false;
-            }
-        }
-
-        return true;
+        return ZombiePlacementService.CanPlaceZombie(
+            type2,
+            grid,
+            NeedMoon,
+            PlacePlayer,
+            this);
     }
 
     public bool ZombieConfirm(
@@ -1880,54 +1818,20 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext
         string PlacePlayer,
         bool ratZombie)
     {
-        if (zombie == null || grid == null || ZombieManager.Instance == null ||
-            PlayerManager.Instance == null || LV.Instance == null ||
-            (LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance == null))
-            return false;
+        return ZombiePlacementService.TryPlaceZombie(
+            type,
+            zombie,
+            grid,
+            NeedMoon,
+            PlacePlayer,
+            ratZombie,
+            this);
+    }
 
-        if (NeedMoon == -1)
-        {
-            UIPlantCardNC card =
-                GetZombieNc(type);
-
-            if (card == null)
-                return false;
-
-            NeedMoon = card.NeedNum;
-        }
-
-        zombie.PlacePlayer = PlacePlayer;
-
-        if (!ZombieManager.Instance.UpdateZombie(
-                type,
-                zombie,
-                grid.Position,
-                grid.Point.y))
-        {
-            Object.Destroy(zombie.gameObject);
-            return false;
-        }
-
-        if (LV.Instance.CurrLVType == LVType.PvP)
-        {
-            if (PvPSelector.Instance == null) return false;
-            if (PvPSelector.Instance.IsSameTeam(
-                    PlacePlayer))
-            {
-                zombie.RatThis(true);
-            }
-        }
-        else if (ratZombie)
-        {
-            zombie.RatThis();
-        }
-
-        PlayerManager.Instance.AddSunNum(
-            -NeedMoon,
-            false,
-            PlacePlayer
-        );
-        return true;
+    int? IZombiePlacementContext.ResolveZombieCost(ZombieType zombieType)
+    {
+        UIPlantCardNC card = GetZombieNc(zombieType);
+        return card != null ? (int?)card.NeedNum : null;
     }
 
     public enum PlantReplaceResult

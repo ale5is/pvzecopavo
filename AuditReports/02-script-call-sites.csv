@@ -1737,16 +1737,16 @@ Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,112," } public void On
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,114,"PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( byte.MaxValue, byte.MaxValue,"
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,127," } public void OnPointerExit( PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( 250,"
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,129,"PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( 250, 220, 80,"
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,2015,ate.RainPlant)) { if (!GameManager.Instance.isClient) StartCoroutine(RainCardSpawner()); return; } if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,2028,"edBankType(type); transform.localScale = new Vector3(1.1f, 1.1f); StartCoroutine(DoMove(5.1f)); } if (LV.Instance.CurrBankType == BankType.SlotMachine && AuxiliaryPresentat"
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StopAllCoroutines(,2048,aryPresentation.StartConveyorMoveBack(fade); } else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { tr
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,2050, else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { transform.localPosition = new Vector3(
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1919,ate.RainPlant)) { if (!GameManager.Instance.isClient) StartCoroutine(RainCardSpawner()); return; } if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1932,"edBankType(type); transform.localScale = new Vector3(1.1f, 1.1f); StartCoroutine(DoMove(5.1f)); } if (LV.Instance.CurrBankType == BankType.SlotMachine && AuxiliaryPresentat"
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StopAllCoroutines(,1952,aryPresentation.StartConveyorMoveBack(fade); } else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { tr
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1954, else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { transform.localPosition = new Vector3(
 Assets/Scripts/05_UI/SeedBank.cs,pooling,GetObj(,1221,null) return true; GameObject animationObject = PoolManager.Instance.GetObj( GameManager.Instance.GameConf.CardSlotAnimation ); UIPlantCardAnimation animation = animati
 Assets/Scripts/05_UI/SeedBank.cs,pooling,GetObj(,1365,n == null) return; GameObject animationObject = PoolManager.Instance.GetObj( GameManager.Instance.GameConf.CardSlotAnimation ); UIPlantCardAnimation animation = animati
 Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1509," -1, Name)) { if (!PlantConfirm( newPlant, candidateGrid, -1,"
 Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1751," plant, grid, allowFirstAidNut); } public bool PlantConfirm( PlantBase plant, Grid grid, int NeedSun, int SPcode, string PlacePlayer) {"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,ReplacePlant(,1940," { NotStarted, Replaced, OldPlantRemoved } public void ReplacePlant( PlantBase plant, PlantType type) { TryReplacePlant(plant, type); } public PlantRep"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1987,"old plant is consumed, even if placement later fails. plant.Dead(); if (!PlantConfirm( newPlant, currGrid, -2, 3, newPlant.Pla"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,ReplacePlant(,1844," { NotStarted, Replaced, OldPlantRemoved } public void ReplacePlant( PlantBase plant, PlantType type) { TryReplacePlant(plant, type); } public PlantRep"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1891,"old plant is consumed, even if placement later fails. plant.Dead(); if (!PlantConfirm( newPlant, currGrid, -2, 3, newPlant.Pla"
 Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveSelectedCard,743,transform.localScale = Vector3.zero; } } public void SaveSelectedCard() { LastSelectCard.Clear(); if (GameManager.Instance == null) return; for (int
 Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveUserInfo,780, ); } } } GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) r
 Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,783, } } GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) return; for (int i = 0; i < Las
@@ -1769,7 +1769,7 @@ Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot create car
 Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",695,
 Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot add a card slot: CardSlot prefab is missing.""",1051,
 Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",1060,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Frozen evolution removed the old plant but failed to place its replacement.""",1998,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Frozen evolution removed the old plant but failed to place its replacement.""",1902,
 Assets/Scripts/05_UI/SeedCChangePage.cs,save-load,LoadLastCard,40,nstance.CurrPage--; } else if (BtnType != 3 && BtnType == 4) { SeedBank.Instance.LoadLastCard(); } } }
 Assets/Scripts/05_UI/SeedCChangePage.cs,component-lookup,GetComponent<Image>(,13,"public int BtnType; private void Awake() { LightImage = base.transform.Find(""Light"").GetComponent<Image>(); LightImage.transform.localScale = Vector3.zero; } public void OnPointerEnter(PointerEventData eventData) { Li"
 Assets/Scripts/05_UI/SeedCChangePage.cs,unity-callback,Awake,11,
