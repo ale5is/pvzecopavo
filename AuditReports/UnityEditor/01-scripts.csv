@@ -159,9 +159,10 @@
 "Assets/Scripts/01_Gameplay/Plants/MoonTombStone.cs",1970,1,8,0,0,2,0
 "Assets/Scripts/01_Gameplay/Plants/PeaShooter.cs",2215,1,7,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/PlantAnimEvent.cs",621,1,5,1,0,0,0
-"Assets/Scripts/01_Gameplay/Plants/PlantBase.cs",52944,1,100,0,0,25,1
+"Assets/Scripts/01_Gameplay/Plants/PlantBase.cs",53151,1,100,0,0,25,1
 "Assets/Scripts/01_Gameplay/Plants/Plantern.cs",1746,1,6,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/PlantPlacementRules.cs",3584,1,2,0,0,0,0
+"Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs",6426,1,1,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/PlantZombieAnimEvent.cs",533,1,6,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/Pot.cs",477,1,0,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/PotatoMine.cs",3184,1,9,0,0,0,0
@@ -448,7 +449,7 @@
 "Assets/Scripts/05_UI/OverPanel.cs",368,1,2,0,0,0,0
 "Assets/Scripts/05_UI/PlantCard.cs",41914,1,31,2,0,7,2
 "Assets/Scripts/05_UI/SaveOption.cs",3273,1,6,0,0,0,0
-"Assets/Scripts/05_UI/SeedBank.cs",72260,2,53,3,0,3,2
+"Assets/Scripts/05_UI/SeedBank.cs",64932,2,53,3,0,3,2
 "Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs",2030,1,9,0,0,0,4
 "Assets/Scripts/05_UI/SeedCChangePage.cs",1072,1,4,1,0,0,0
 "Assets/Scripts/05_UI/SeedChooser.cs",14567,1,20,4,0,0,8

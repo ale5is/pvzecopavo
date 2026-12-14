@@ -1332,7 +1332,10 @@ public abstract class PlantBase : MonoBehaviour
 			ClearGrid(isFlat: false);
 				if (!PlaceOn(grid, targetMap, SortingOrder % 200, PlaceEff: true))
 					return;
-			if (SeedBank.Instance != null) SeedBank.Instance.SetGridInfo(this, grid, -2, PlacePlayer);
+				GameManager gameManager = GameManager.Instance;
+				var localSave = gameManager != null ? gameManager.LocalPlayerSave : null;
+				bool isLocalPlayer = localSave != null && PlacePlayer == localSave.playerName;
+				PlantPlacementService.ApplyGridInfo(this, grid, -2, PlacePlayer, isLocalPlayer);
 			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
