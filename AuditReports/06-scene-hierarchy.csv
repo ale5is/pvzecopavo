@@ -936,7 +936,7 @@ Assets/Scenes/level0.unity,910,AlmanacOpen,0,1,Transform;UnityClassID:60;SpriteR
 Assets/Scenes/level0.unity,911,LVEF,5,1,Animator;CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/CombatEffects/LVStartEF.cs;MonoBehaviour,4619,4455,
 Assets/Scenes/level0.unity,912,MapBtn1,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3900,4456,3914
 Assets/Scenes/level0.unity,913,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3963,4457,
-Assets/Scenes/level0.unity,914,Canvas,5,1,Canvas;RectTransform;MonoBehaviour:Assets/Scripts/00_Core/UIManager.cs;MonoBehaviour;MonoBehaviour;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,0,4458,4676;1888747817;4619;4581;4127;4202;4047;4359;3920;4766;4280;4347;4186;4045;4826;4095;4808;4556;4136;4814;1450873266;160702176;1910760106;4126;4174;4638;4660;4487;205016630;1389646740
+Assets/Scenes/level0.unity,914,Canvas,5,1,Canvas;RectTransform;MonoBehaviour:Assets/Scripts/00_Core/UIManager.cs;MonoBehaviour;MonoBehaviour;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs;MonoBehaviour:Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,0,4458,4676;1888747817;4619;4581;4127;4202;4047;4359;3920;4766;4280;4347;4186;4045;4826;4095;4808;4556;4136;4814;1450873266;160702176;1910760106;4126;4174;4638;4660;4487;205016630;1389646740
 Assets/Scenes/level0.unity,915,CustomLvInfo,5,1,RectTransform,4127,4459,4730;1567241260;1531529302;4813
 Assets/Scenes/level0.unity,916,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4705,4460,
 Assets/Scenes/level0.unity,917,Coinimage,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4316,4461,

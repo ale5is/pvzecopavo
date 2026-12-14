@@ -35,6 +35,21 @@ on:
       - "Tools/MigrationDrafts/ConfigureRenderer2DAndGLES2.cs"
       - "Tools/test_renderer2d_migration_draft.py"
       - "Tools/test_tmp_shader_material_references.py"
+      - "Tools/generate_scene_dependency_reports.py"
+      - "Tools/test_generate_scene_dependency_reports.py"
+      - "Tools/generate_scene_component_binding_reports.py"
+      - "Tools/test_generate_scene_component_binding_reports.py"
+      - "Tools/test_scene_rebuild_dependency_matrix.py"
+      - "Tools/generate_script_map.py"
+      - "Tools/test_generate_script_map.py"
+      - "Tools/test_normal_sprite_catalog_migration.py"
+      - "Tools/generate_battle_roster_presentation_report.py"
+      - "Tools/test_battle_roster_presentation_port.py"
+      - "AuditReports/**"
+      - "SCENE_REBUILD_DEPENDENCY_MATRIX.md"
+      - "SCENE_REBUILD_COMPONENT_BINDINGS.md"
+      - "SCENE_INSTANCE_OWNERSHIP_AUDIT.md"
+      - "CONTINUATION_STATUS.md"
       - "Assets/**"
       - ".github/workflows/pvz-static-audit.yml"
   workflow_dispatch:
@@ -164,11 +179,32 @@ jobs:
       - name: Scan complete Unity project
         run: python Tools/audit_static.py
 
+      - name: Rebuild exact scene dependency summaries from Unity GlobalObjectIds
+        run: python Tools/generate_scene_dependency_reports.py
+
+      - name: Rebuild exact Managers and persistent GameManager component bindings
+        run: python Tools/generate_scene_component_binding_reports.py
+
+      - name: Rebuild the exact script ownership map
+        run: python Tools/generate_script_map.py
+
+      - name: Verify the exact Canvas battle roster presentation adapter binding
+        run: python Tools/generate_battle_roster_presentation_report.py
+
+      - name: Test scene dependency report generators and rebuild matrix
+        run: |
+          python Tools/test_generate_scene_dependency_reports.py
+          python Tools/test_generate_scene_component_binding_reports.py
+          python Tools/test_scene_rebuild_dependency_matrix.py
+          python Tools/test_generate_script_map.py
+          python Tools/test_normal_sprite_catalog_migration.py
+          python Tools/test_battle_roster_presentation_port.py
+
       - name: Validate audit reports
         shell: bash
         run: |
           set -euo pipefail
-          for report in 00-summary.md 01-script-index.csv 02-script-call-sites.csv 03-animation-events.csv 04-controller-graph.csv 05-prefab-components.csv 06-scene-hierarchy.csv 07-asset-guid-references.csv 08-materials.csv 09-shaders.csv 10-gles2-shader-compatibility.csv 11-unresolved-script-guid-references.csv 12-duplicate-guids.csv 13-component-inventory.csv 14-animation-event-method-candidates.csv 15-unityevent-target-resolution.csv 16-script-responsibility-matrix.csv 17-script-method-reference-map.csv 18-script-dependency-edges.csv 19-scene-object-script-map.csv 20-prefab-script-usage.csv 21-script-scene-prefab-crossref.csv 22-unity-serialized-field-candidates.csv 23-public-api-callsite-candidates.csv 24-type-inheritance-map.csv 25-frame-callback-cost-candidates.csv 26-save-and-network-contract-schema.csv 27-debugui-script-remap.csv 28-script-migration-catalog.csv 30-shader-material-lookup-calls.csv; do
+          for report in 00-summary.md 01-script-index.csv 02-script-call-sites.csv 03-animation-events.csv 04-controller-graph.csv 05-prefab-components.csv 06-scene-hierarchy.csv 07-asset-guid-references.csv 08-materials.csv 09-shaders.csv 10-gles2-shader-compatibility.csv 11-unresolved-script-guid-references.csv 12-duplicate-guids.csv 13-component-inventory.csv 14-animation-event-method-candidates.csv 15-unityevent-target-resolution.csv 16-script-responsibility-matrix.csv 17-script-method-reference-map.csv 18-script-dependency-edges.csv 19-scene-object-script-map.csv 20-prefab-script-usage.csv 21-script-scene-prefab-crossref.csv 22-unity-serialized-field-candidates.csv 23-public-api-callsite-candidates.csv 24-type-inheritance-map.csv 25-frame-callback-cost-candidates.csv 26-save-and-network-contract-schema.csv 27-debugui-script-remap.csv 28-script-migration-catalog.csv 30-shader-material-lookup-calls.csv 42-scene-reference-graph.csv 43-scene-component-fileid-index.csv 44-scene-unityevent-exact-index.csv 45-scene-object-reference-edges.csv 46-scene-root-dependency-summary.csv 47-canvas-subtree-exact-dependency-summary.csv 49-current-scene-dependency-refresh.md 50-manager-component-binding-inventory.csv 51-persistent-game-manager-binding-inventory.csv 52-manager-script-dependency-edges.csv 53-battle-player-roster-presentation-binding.csv; do
             test -s "AuditReports/$report"
           done
 

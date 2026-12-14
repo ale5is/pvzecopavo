@@ -10,10 +10,6 @@ public class LVManager : MonoBehaviour
 {
     public static LVManager Instance;
 
-    [Header("Battle UI")]
-    [SerializeField] private BattlePlayerList battlePlayerList;
-    [SerializeField] private FlagMeter FlagMeterui;
-
     public bool LvSpawnisOver;
     public bool BootyIsAppeared;
     public Booty OnlyBooty;
@@ -187,12 +183,6 @@ public class LVManager : MonoBehaviour
     {
         Instance = this;
 
-        if (battlePlayerList == null)
-        {
-            Debug.LogWarning(
-                "LVManager: BattlePlayerList no está asignado en el Inspector."
-            );
-        }
     }
 
     public string LvTypeName(LVType type)
@@ -974,21 +964,18 @@ public class LVManager : MonoBehaviour
         List<string> players,
         List<int> cardNums)
     {
-        if (battlePlayerList == null)
+        IBattlePlayerRosterPresentation presentation =
+            BattlePlayerRosterPresentationRegistry.Current;
+
+        if (presentation == null)
         {
             Debug.LogError(
-                "LVManager: BattlePlayerList no está asignado en el Inspector."
+                "LVManager: no hay una presentación de roster de batalla registrada."
             );
             return;
         }
 
-        GameObject battleObject =
-            battlePlayerList.gameObject;
-
-        if (!battleObject.activeSelf)
-            battleObject.SetActive(true);
-
-        battlePlayerList.LoadAllSeedBank(
+        presentation.LoadAllSeedBank(
             players,
             cardNums
         );

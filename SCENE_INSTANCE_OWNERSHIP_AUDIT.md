@@ -5,6 +5,8 @@ Repositorio: `ale5is/pvzecopavo`
 Rama: `refactor/architecture-audit`
 HEAD de referencia: `054aad1091980b102c75b7eadd98b0dcb5581fcf`
 
+> **Estado histórico:** las métricas y el inventario de 29 raíces de las secciones iniciales describen el checkout anterior a la migración `FrontendCatalog`. La composición y los índices exactos vigentes están en el addendum final y en `AuditReports/49-current-scene-dependency-refresh.md`.
+
 ## Propósito
 
 Convertir el inventario de escenas en un mapa utilizable para reconstruir el proyecto en escenas nuevas. Este pase añade rutas completas y correlación por `GameObject fileID`; no mueve objetos, no cambia prefabs ni altera scripts de runtime. Los destinos indicados son candidatos de ownership, no autorización para mover un subárbol sin comprobar sus dependencias y ciclo de vida.
@@ -132,17 +134,17 @@ El destino por área es un primer corte, no una decisión clase por clase. En pa
 
 ### Descomposición del GameObject `Managers`
 
-`AuditReports/38-managers-component-reference-audit.csv` registra **97 referencias serializadas de campos** de los nueve componentes de la raíz `Managers`, excluyendo `m_GameObject` y `m_Script`. La correlación por nombre y tipo encontró 18 destinos únicos por tipo, siete por nombre único, 71 referencias a assets externos y un nombre ambiguo (`Shovel`). Orden serializado actual de componentes:
+`AuditReports/38-managers-component-reference-audit.csv` registra **97 referencias serializadas de campos** de los nueve componentes de la raíz `Managers`, excluyendo `m_GameObject` y `m_Script`. La correlación por nombre y tipo encontró 18 destinos únicos por tipo, siete por nombre único, 71 referencias a assets externos y un nombre ambiguo (`Shovel`). Orden serializado vigente según el índice exacto regenerado (component fileIDs):
 
-1. `PlayerManager`
-2. `PlantManager`
-3. `ZombieManager`
-4. `LVManager`
-5. `LV`
-6. `SkyManager`
-7. `NormalSprite`
-8. `LvItemManager`
-9. `LV2`
+1. `PlayerManager` (`5451`)
+2. `PlantManager` (`5452`)
+3. `ZombieManager` (`5453`)
+4. `LV` (`5455`)
+5. `LV2` (`5459`)
+6. `LVManager` (`5454`)
+7. `SkyManager` (`5456`)
+8. `NormalSprite` (`5457`)
+9. `LvItemManager` (`5458`)
 
 Los `Awake()` revisados asignan principalmente su `Instance`; `PlantManager` también prepara su catálogo de `PlantType`, y `LVManager` comprueba que `BattlePlayerList` esté asignado. `ZombieManager.Start()` prepara tipos de zombi y `SkyManager.Start()` inicializa el estado/partículas del clima. Aun cuando el trabajo de `Awake` sea pequeño, no se debe cambiar la raíz completa ni perder las referencias del Inspector.
 
@@ -335,8 +337,58 @@ El CSV es un índice de navegación, no una orden de movimiento. Antes de trasla
 6. `MultiplayerSession`: transporte, autoridad, DTO/protocolo y reconexión, independiente del lobby/HUD. Mantener el handler host local como ruta separada de pruebas.
 7. `CustomContent` y `EditorOnly`: repositorios/editores de niveles separados del mundo activo.
 
-Los 21 cruces entre raíces y 17 cruces Canvas siguen siendo puertas de revisión obligatorias; no se han declarado cerrados por tener un mapa. Tampoco se ha trasladado aún ninguna escena/prefab/script: faltan decisiones de ownership por instancia, contratos de extracción y pruebas de regresión de todos los modos. Los seis Animator `New State` sin motion y los dos clips SWF ausentes se preservan sin inventar animaciones/recursos.
+En el momento de esta pasada inicial, los 21 cruces entre raíces y 17 cruces Canvas eran puertas de revisión obligatorias y no se había trasladado ninguna escena/prefab/script. Ese estado histórico queda supersedido por los addenda posteriores: la migración `FrontendCatalog` ya se aplicó y su grafo exacto se regeneró. Los cruces restantes siguen abiertos; los seis Animator `New State` sin motion y los dos clips SWF ausentes se preservan sin inventar animaciones/recursos.
 
 ### Matriz exacta de dependencias para reconstrucción
 
 `SCENE_REBUILD_DEPENDENCY_MATRIX.md` desarrolla los 21 pares de raíz con 75 aristas y las referencias por subárbol Canvas. El recálculo por `40-canvas-script-field-dependency-audit.csv` da 17 pares dirigidos/48 aristas al contar `<CanvasRoot>` como owner, no 12; la matriz registra la diferencia y las ambigüedades de bindings por nombre que impiden mover grupos con seguridad.
+
+## Addendum — grafo exacto posterior a FrontendCatalog (13-12-2026)
+
+Este addendum supersede las afirmaciones anteriores de que todavía no se había movido ninguna escena y los conteos de composición de las dos escenas originales.
+
+- `Pavo.EditorAudit.SceneOwnershipReferenceAudit.Run` se volvió a ejecutar en Unity 2022.3.62f3 después de la migración. Los reportes 42, 43 y 44 reflejan ahora las tres escenas actuales: `Boot`, `level0` y `FrontendCatalog`.
+- Composición actual: `Boot` 3 raíces/12 GameObjects/33 componentes; `level0` 25 raíces/1.373 GameObjects/4.280 componentes; `FrontendCatalog` 4 raíces/248 GameObjects/656 componentes. Total: 32 raíces, 1.633 GameObjects y 4.969 componentes; cero Missing Scripts.
+- El grafo exacto contiene 12.960 referencias: 9.157 a objetos de escena, 3.799 a assets, tres built-in/no persistentes y una referencia ausente. No hay edges serializados entre escenas.
+- Los 166 UnityEvents persistentes de escena resuelven sus targets/métodos (166/166).
+- `Tools/generate_scene_dependency_reports.py` reconstruye determinísticamente 45–47 desde el grafo 42: 9.157 edges, 53 grupos de raíces y 39 grupos Canvas/subárbol. El grafo de `level0` mantiene 21 pares cross-root/75 edges; los cuatro grupos migrados tienen referencias internas en `FrontendCatalog`.
+- El índice de 39 grupos Canvas/subárbol incluye todos los edges estructurales/funcionales agrupados y el Canvas de Boot. No debe confundirse con el subconjunto de campos de scripts Canvas de la matriz (17 pares/48 edges), que sigue siendo válido porque no se modificó el Canvas.
+- Pruebas nuevas: `Tools/test_generate_scene_dependency_reports.py` (4/4 PASS); suite completa tras añadirlas: 125/125 PASS.
+- Evidencia consolidada: `AuditReports/49-current-scene-dependency-refresh.md`. Antes de elegir el próximo lote de migración, volver a ejecutar la auditoría exacta y regenerar 45–47 con el script; nunca reutilizar el resumen pre-migración como grafo actual.
+
+La actualización del grafo no es validación Play Mode. El arranque aditivo y la navegación del catálogo siguen pendientes de prueba funcional runtime.
+
+## Addendum — bindings exactos de Managers y GameManager
+
+- `Tools/generate_scene_component_binding_reports.py` deriva informes 50–52 del grafo exacto 42 y del índice de dependencias de scripts 18.
+- `Managers` (GameObject local fileID `597`) tiene nueve scripts con component fileIDs actuales: PlayerManager `5451`, PlantManager `5452`, ZombieManager `5453`, LV `5455`, LV2 `5459`, LVManager `5454`, SkyManager `5456`, NormalSprite `5457`, LvItemManager `5458`. Esto actualiza la lista de orden histórica de la sección 133–156.
+- En el estado de ese índice inicial, los 97 bindings se repartían en LVManager 2, SkyManager 20 y NormalSprite 75. La extracción posterior del catálogo reduce los bindings directos de `Managers` a 23: LVManager 2, SkyManager 20 y NormalSprite 1 (referencia al asset). Ver addendum siguiente.
+- La raíz persistente GameManager (GO `1776070180`, GameManager component `1776070181`, ChooseSave component `1776070183`) tiene seis bindings serializados a estadísticas, prefab SaveOption y vistas Frontend/ChooseSave.
+- El índice previo tenía 515 registros estáticos; la extracción agrega un edge de tipo `NormalSpriteCatalog`, para 516 en el grafo actualizado. Estos números no se presentan como runtime call counts.
+- Tests de bindings: 4/4 PASS; suite completa tras este bloque: 129/129 PASS. Evidencia: `AuditReports/50-manager-component-binding-inventory.csv`, `51-persistent-game-manager-binding-inventory.csv`, `52-manager-script-dependency-edges.csv` y `SCENE_REBUILD_COMPONENT_BINDINGS.md`.
+
+## Addendum — extracción aplicada de NormalSpriteCatalog (14-12-2026)
+
+- Se creó `Assets/Data/NormalSpriteCatalog.asset` (GUID `c931f6cb3e6eae740aa6d21bdaca7f24`, local fileID `11400000`) y `NormalSpriteCatalog : ScriptableObject` con 38 campos de contenido.
+- Migración Editor ejecutada con exit code 0. Copió 75 referencias (74 Sprite y un prefab) y comparó GUID/local fileID por cada property path después de guardar y reabrir la escena; 0 cambios.
+- `NormalSprite` conserva script GUID `a2017131364695492a8721a2a4ba9f6a`, component local fileID `5457` y singleton `Instance`. Sus 38 nombres públicos ahora son propiedades de solo lectura que devuelven valores del catálogo. La escena serializa únicamente `catalog`; las 75 referencias duplicadas ya no están en el componente.
+- Consumidores: 69 referencias textuales a los miembros catalogados en el código; no se encontraron escrituras/asignaciones ni mutaciones directas en los scripts indexados. El API de lectura conserva los mismos nombres y los tipos de lista existentes.
+- Se regeneró `SceneOwnershipReferenceAudit.Run` con Unity 2022.3.62f3 después de la migración: 3 escenas, 1.633 GameObjects, 4.969 componentes, 12.885 referencias y 166 UnityEvents persistentes; 1 referencia ausente ya existente, sin afirmar que sea causada por este batch. El grafo 42 actualizado tiene 12.886 filas incluyendo cabecera.
+- Los informes 45–47 y 50–52 se reconstruyeron desde ese grafo. `Managers` baja de 97 a 23 bindings directos: LVManager 2, SkyManager 20, NormalSprite 1 (catálogo). GameManager permanece en 6.
+- El índice de código 18 contiene 516 edges (antes 515), incluido el edge `NormalSprite` → `NormalSpriteCatalog`.
+- Evidencia: `AuditReports/UnityEditor/NormalSpriteCatalog-migration-summary.md`, `NormalSpriteCatalog-migration-map.csv`, `AuditReports/50-manager-component-binding-inventory.csv` y `AuditReports/52-manager-script-dependency-edges.csv`.
+- Validación Python del catálogo y del mapa script: añadidos cuatro checks; pendiente repetir suite completa tras actualizar los conteos. Play Mode/visual de los 69 consumidores sigue pendiente.
+
+## Addendum — puerto de presentación del roster de batalla (14-12-2026)
+
+- Se creó el contrato puro `IBattlePlayerRosterPresentation`, el registro de ciclo de vida `BattlePlayerRosterPresentationRegistry` y el adaptador `BattlePlayerListPresentationAdapter` en `Assets/Scripts/05_UI`.
+- `LVManager` ya no serializa `BattlePlayerList` ni `FlagMeterui`. La primera dependencia se consume por el contrato/registro; el adaptador del root activo `Canvas` conserva la referencia exacta a `BattlePlayerList` en `Canvas/Battle/PlayerList` y mantiene el orden de activar el GameObject antes de invocar `LoadAllSeedBank`.
+- `FlagMeterui` no tenía lecturas en código y fue eliminado; el resto de `FlagMeter.Instance` permanece intacto. El método `LoadBattlePlayerList` tiene dos callsites en los flujos existentes de cliente/servidor, ahora atendidos por el puerto.
+- Migración Editor `Pavo.EditorAudit.LevelPresentationAdapterMigration.RunBatch`: exit code 0 y `LevelPresentationAdapterMigration: PASS`. Se preservaron LVManager `5454`, BattlePlayerList `5914` y Canvas root `914`; el adaptador nuevo es `196579828`. Save/reopen verificó la referencia exacta y la ausencia de los dos campos en LVManager.
+- Grafo Unity refrescado mediante el ProjectAuditRunner integrado: 3 escenas, 1.633 GameObjects, 4.970 componentes, 12.886 referencias y 166 UnityEvents persistentes; 1 missing reference conocida/no atribuida.
+- El grafo 42 contiene 12.887 filas (incluida la fila missing-reference). Los edges scene-object permanecen en 9.157; asset references 3.726; built-in 3; missing 1. El grafo cross-root de `level0` baja de 75 a 73 edges en los mismos 21 pares.
+- `Managers` tiene ahora 21 bindings directos: LVManager 0, SkyManager 20, NormalSprite 1. `GameManager` permanece en 6. El único binding del adaptador a BattlePlayerList está en `AuditReports/53-battle-player-roster-presentation-binding.csv`.
+- El índice de dependencias de código para los nueve scripts Managers queda en 517 edges; `LVManager` 115. `Assets/SCRIPT_MAP.csv` cubre 486/486 scripts, 0 GUID meta ausentes, 0 filas faltantes/obsoletas.
+- Evidencia del port: `AuditReports/UnityEditor/LevelPresentationAdapter-migration-summary.md`, `LevelPresentationAdapter-migration-map.csv`, `AuditReports/53-battle-player-roster-presentation-binding.csv` y `Tools/test_battle_roster_presentation_port.py`.
+- Pendiente: Play Mode de activación de Canvas/Battle, carga del roster, cambio de escena y flujos host/cliente PvP. El batch verifica compilación, binding serializado y persistencia de identidad, no ejecución real del multiplayer.
+- Validación de cierre estático del bloque: ProjectAuditRunner/SceneOwnershipReferenceAudit exit code 0, suite Python 139/139 PASS y `git diff --check` PASS. Esto no equivale a Play Mode ni a una sesión PvP real.

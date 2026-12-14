@@ -73,6 +73,7 @@ public static class ProjectAuditRunner
         try
         {
             RunAudit();
+            Pavo.EditorAudit.SceneOwnershipReferenceAudit.RunForCurrentProject();
             Debug.Log("[PvZ Audit] Completed. Reports: " + GetOutputDirectory());
         }
         catch (Exception exception)

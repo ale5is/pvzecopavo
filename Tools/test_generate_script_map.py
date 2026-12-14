@@ -45,7 +45,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_legacy_missing_19_script_gap_is_closed_by_exact_current_tree_coverage(self):
-        self.assertEqual(480, len(self.rows))
+        self.assertEqual(486, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
@@ -53,6 +53,12 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs", self.by_path)
         self.assertIn("Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs", self.by_path)
         self.assertIn("Assets/Editor/FrontendCatalogSceneMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/NormalSpriteCatalog.cs", self.by_path)
+        self.assertIn("Assets/Editor/NormalSpriteCatalogMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs", self.by_path)
+        self.assertIn("Assets/Editor/LevelPresentationAdapterMigration.cs", self.by_path)
 
 
 if __name__ == "__main__":

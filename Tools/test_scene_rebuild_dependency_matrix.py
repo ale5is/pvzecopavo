@@ -24,13 +24,13 @@ class SceneRebuildDependencyMatrixTests(unittest.TestCase):
 
     def test_root_cross_pairs_and_edge_counts_match_audit(self):
         rows = read_csv("46-scene-root-dependency-summary.csv")
-        cross = [row for row in rows if row["source_root"] != row["target_root"]]
+        cross = [row for row in rows if row["source_scene"] == row["target_scene"] and row["source_root"] != row["target_root"]]
         expected = {
             (row["source_root"], row["target_root"]): int(row["edge_count"])
             for row in cross
         }
         self.assertEqual(21, len(expected))
-        self.assertEqual(75, sum(expected.values()))
+        self.assertEqual(73, sum(expected.values()))
         for (source, target), count in expected.items():
             line = f"| {source} | {target} | {count} |"
             with self.subTest(pair=(source, target)):

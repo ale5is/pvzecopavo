@@ -49,7 +49,7 @@ jobs:
       - name: Checkout audit branch
         uses: actions/checkout@v4
 
-      - name: Run read-only Unity audit
+      - name: Run Unity project audit and exact scene ownership graph
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -66,6 +66,9 @@ jobs:
         run: |
           set -euo pipefail
           for report in 00-summary.md 01-scripts.csv 01b-script-details.csv 02-animation-events.csv 03-controller-graph.csv 04-prefab-components.csv 05-scene-hierarchy.csv 06-material-shaders.csv 07-missing-references.csv 09-shader-source-audit.csv; do
+            test -s "AuditReports/$report"
+          done
+          for report in 42-scene-reference-graph.csv 43-scene-component-fileid-index.csv 44-scene-unityevent-exact-index.csv; do
             test -s "AuditReports/$report"
           done
 

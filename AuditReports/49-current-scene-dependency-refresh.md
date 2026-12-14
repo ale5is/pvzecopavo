@@ -1,0 +1,52 @@
+# Current scene dependency graph refresh
+
+Date: 2026-12-14
+Repository: `ale5is/pvzecopavo`
+Branch at generation: `refactor/architecture-audit`
+Unity: 2022.3.62f3
+
+This report supersedes the pre-migration scene counts in `SCENE_INSTANCE_OWNERSHIP_AUDIT.md` and the pre-migration root summary. The exact Unity graph was regenerated after the `FrontendCatalog` move and again after the `NormalSpriteCatalog` extraction by `Pavo.EditorAudit.SceneOwnershipReferenceAudit.Run`; reports 45–47 were then rebuilt from that exact graph using `Tools/generate_scene_dependency_reports.py`.
+
+## Exact graph
+
+| Evidence | Current result |
+|---|---:|
+| `42-scene-reference-graph.csv` data rows (includes the missing-reference row) | 12,887 |
+| Scene-object reference edges | 9,157 |
+| Asset references | 3,726 |
+| Built-in/non-persistent references | 3 |
+| Missing references | 1 |
+| `43-scene-component-fileid-index.csv` component rows | 4,970 |
+| GameObjects | 1,633 |
+| Missing scripts | 0 |
+| `44-scene-unityevent-exact-index.csv` persistent UnityEvents | 166 |
+| UnityEvent targets/methods found | 166/166 |
+
+## Current scene composition
+
+| Scene | Root groups | GameObjects | Components |
+|---|---:|---:|---:|
+| `Boot.unity` | 3 | 12 | 33 |
+| `level0.unity` | 25 | 1,373 | 4,280 |
+| `FrontendCatalog.unity` | 4 | 248 | 656 |
+| **Total** | **32** | **1,633** | **4,970** |
+
+`FrontendCatalog` contains exactly the four migrated roots: `AcvmentScence`, `AlmanacScence`, `AwardScene`, and `StoreScence`. The scene graph reports zero serialized reference edges crossing between any of the three scenes.
+
+## Regenerated dependency summaries
+
+- `45-scene-object-reference-edges.csv`: 9,157 exact scene-object edges, classified as component ownership, hierarchy, or functional serialized reference.
+- `46-scene-root-dependency-summary.csv`: 53 root-to-root groups across all three scenes. The current `level0` graph has 21 directed cross-root pairs and 73 cross-root edges; all are intra-scene. The four moved roots have only internal references in `FrontendCatalog`.
+- `47-canvas-subtree-exact-dependency-summary.csv`: 39 source-subtree/target-root groups, including the Boot loader Canvas. This is a complete grouping index, not the curated 17-pair/48-edge script-field subset in the rebuild matrix.
+- At the intermediate state after `NormalSpriteCatalog` extraction, `Managers` had 23 direct serialized bindings; the 75 former component asset bindings now live on `Assets/Data/NormalSpriteCatalog.asset` and are mapped in `AuditReports/UnityEditor/NormalSpriteCatalog-migration-map.csv`.
+- Current state after the battle roster port: `Managers` has 21 direct serialized bindings (LVManager 0, SkyManager 20, NormalSprite 1 catalog pointer). The `Canvas` root adapter's one `BattlePlayerList` binding is recorded in `53-battle-player-roster-presentation-binding.csv`.
+- After the battle roster port, `Managers` has 21 direct bindings (LVManager 0, SkyManager 20, NormalSprite 1); the `Canvas` root adapter owns the one `BattlePlayerList` binding recorded in `53-battle-player-roster-presentation-binding.csv`. The unused `LVManager.FlagMeterui` binding was removed.
+- `SCENE_REBUILD_DEPENDENCY_MATRIX.md` continues to use the 17-pair/48-edge Canvas script-field subset from report 40; that Canvas hierarchy was not changed by the catalog move. It is explicitly distinguished from the broader exact reference index.
+
+## Reproduction
+
+1. Run Unity Editor batchmode with `-executeMethod Pavo.EditorAudit.SceneOwnershipReferenceAudit.Run` to refresh reports 42–44.
+2. Run `python Tools/generate_scene_dependency_reports.py` to rebuild reports 45–47 from report 42.
+3. Run `python Tools/test_generate_scene_dependency_reports.py` and `python -m unittest discover -s Tools -p 'test_*.py'`.
+
+The report generator does not modify scenes or assets; it only derives CSV summaries from the current exact Unity graph. The single missing reference remains the known `Zombie_boss.fla._Stage_` SWF clip reference in `level0`; the second global SWF issue is in the `Zombie_digger` prefab and is not part of this scene-only graph.

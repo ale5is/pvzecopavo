@@ -31,12 +31,39 @@ namespace Pavo.EditorAudit
         {
             try
             {
-                Components.AppendLine("scene_path,root_name,gameobject_path,gameobject_file_id,parent_gameobject_file_id,active_self,active_in_hierarchy,component_order,component_type,component_file_id,script_path,prefab_instance");
-                References.AppendLine("scene_path,source_root,source_gameobject_path,source_gameobject_file_id,source_component_order,source_component_type,source_component_file_id,source_script_path,property_path,target_kind,target_name,target_type,target_scene_path,target_gameobject_path,target_gameobject_file_id,target_component_file_id,target_global_object_id,target_asset_path,target_asset_guid,target_local_file_id,target_prefab_instance");
-                Events.AppendLine("scene_path,source_gameobject_path,source_gameobject_file_id,source_component_type,source_component_file_id,event_property_path,method_name,target_name,target_type,target_scene_path,target_gameobject_path,target_gameobject_file_id,target_component_file_id,method_found,method_signatures");
+                RunCore();
+                EditorApplication.Exit(0);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                EditorApplication.Exit(1);
+            }
+        }
 
-                string outputDirectory = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "AuditReports"));
-                Directory.CreateDirectory(outputDirectory);
+        public static void RunForCurrentProject()
+        {
+            RunCore();
+        }
+
+        private static void RunCore()
+        {
+            Components.Length = 0;
+            References.Length = 0;
+            Events.Length = 0;
+            sceneCount = 0;
+            gameObjectCount = 0;
+            componentCount = 0;
+            referenceCount = 0;
+            missingReferenceCount = 0;
+            eventCount = 0;
+
+            Components.AppendLine("scene_path,root_name,gameobject_path,gameobject_file_id,parent_gameobject_file_id,active_self,active_in_hierarchy,component_order,component_type,component_file_id,script_path,prefab_instance");
+            References.AppendLine("scene_path,source_root,source_gameobject_path,source_gameobject_file_id,source_component_order,source_component_type,source_component_file_id,source_script_path,property_path,target_kind,target_name,target_type,target_scene_path,target_gameobject_path,target_gameobject_file_id,target_component_file_id,target_global_object_id,target_asset_path,target_asset_guid,target_local_file_id,target_prefab_instance");
+            Events.AppendLine("scene_path,source_gameobject_path,source_gameobject_file_id,source_component_type,source_component_file_id,event_property_path,method_name,target_name,target_type,target_scene_path,target_gameobject_path,target_gameobject_file_id,target_component_file_id,method_found,method_signatures");
+
+            string outputDirectory = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "AuditReports"));
+            Directory.CreateDirectory(outputDirectory);
 
                 string[] sceneGuids = AssetDatabase.FindAssets("t:Scene", new[] { "Assets" });
                 for (int i = 0; i < sceneGuids.Length; i++)
@@ -66,17 +93,10 @@ namespace Pavo.EditorAudit
                 File.WriteAllText(Path.Combine(outputDirectory, "43-scene-component-fileid-index.csv"), Components.ToString(), new UTF8Encoding(false));
                 File.WriteAllText(Path.Combine(outputDirectory, "44-scene-unityevent-exact-index.csv"), Events.ToString(), new UTF8Encoding(false));
 
-                Debug.Log("[SceneOwnershipReferenceAudit] scenes=" + sceneCount +
-                    " gameObjects=" + gameObjectCount + " components=" + componentCount +
-                    " references=" + referenceCount + " missingReferences=" + missingReferenceCount +
-                    " persistentEvents=" + eventCount + " output=" + outputDirectory);
-                EditorApplication.Exit(0);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
-                EditorApplication.Exit(1);
-            }
+            Debug.Log("[SceneOwnershipReferenceAudit] scenes=" + sceneCount +
+                " gameObjects=" + gameObjectCount + " components=" + componentCount +
+                " references=" + referenceCount + " missingReferences=" + missingReferenceCount +
+                " persistentEvents=" + eventCount + " output=" + outputDirectory);
         }
 
         private static void InspectHierarchy(string scenePath, GameObject gameObject)

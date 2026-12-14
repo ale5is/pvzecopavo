@@ -1,10 +1,10 @@
 # Scene rebuild dependency matrix
 
-Generated from the current scene-reference indexes for `Assets/Scenes/Boot.unity` and `Assets/Scenes/level0.unity` (13-12-2026). This matrix is a migration gate, not a move script. Source evidence: `AuditReports/40-canvas-script-field-dependency-audit.csv`, `41-canvas-cross-subtree-dependency-summary.csv`, `45-scene-object-reference-edges.csv`, `46-scene-root-dependency-summary.csv` and `47-canvas-subtree-exact-dependency-summary.csv`.
+Generated from the current exact Unity scene-reference graph for `Assets/Scenes/Boot.unity`, `Assets/Scenes/level0.unity` and `Assets/Scenes/FrontendCatalog.unity` (14-12-2026, refreshed after the NormalSprite catalog and battle roster port migrations). This matrix is a migration gate, not a move script. Source evidence: `AuditReports/40-canvas-script-field-dependency-audit.csv`, `41-canvas-cross-subtree-dependency-summary.csv`, `42-scene-reference-graph.csv`, `43-scene-component-fileid-index.csv`, `44-scene-unityevent-exact-index.csv`, `45-scene-object-reference-edges.csv`, `46-scene-root-dependency-summary.csv` and `47-canvas-subtree-exact-dependency-summary.csv`.
 
 ## Root-to-root dependencies
 
-The current graph contains **21 directed cross-root pairs and 75 serialized edges**. Every listed edge is within `level0.unity`; the static graph found zero cross-scene edges between Boot and level0. Self-edges are excluded from this table.
+The refreshed exact graph contains **53 root-to-root groups** across the three loaded scenes. Of these, **21 directed cross-root pairs and 73 serialized edges** remain in `level0.unity`; no serialized object-reference edges cross scene boundaries between Boot, level0 and FrontendCatalog. Self-edges and same-root groups are excluded from the cross-root table below. The four roots moved to FrontendCatalog have only internal edges in the current graph; the battle roster port removed two former Managers-to-Canvas bindings.
 
 | Source root | Target root | Edges | Required boundary before migration |
 |---|---|---:|---|
@@ -20,7 +20,7 @@ The current graph contains **21 directed cross-root pairs and 75 serialized edge
 | GameManager | Canvas | 5 | Remove direct view ownership from persistent profile/application service |
 | GameObject | MultiplayerScene | 8 | Identify exact runtime owner and replace cross-root serialized link with session API |
 | Managers | AudioManager | 1 | Audio service interface |
-| Managers | Canvas | 6 | Remove manager-to-view coupling; publish state/events |
+| Managers | Canvas | 4 | Remove manager-to-view coupling; publish state/events |
 | Managers | GameManager | 1 | Application/profile port |
 | Managers | GobalLight | 1 | World-lighting service |
 | Managers | Lightning | 1 | Weather/effect service |
@@ -34,7 +34,7 @@ The current graph contains **21 directed cross-root pairs and 75 serialized edge
 
 ## Canvas subtree crossings
 
-The property-level field audit currently resolves **17 unique directed subtree pairs and 48 candidate edges** (including `<CanvasRoot>` as the source owner). This is a more precise current count than the earlier coarse 12-crossing summary; use the rows below and the source CSV for migration decisions.
+The property-level field audit resolves **17 unique directed subtree pairs and 48 candidate edges** (including `<CanvasRoot>` as the source owner). This audit concerns the unchanged `level0/Canvas` hierarchy; the refreshed exact scene graph also regenerates the complete 39-group Canvas-to-root index, including Boot's loader. The 17/48 figure is the script-owned cross-subtree field subset, not the total number of serialized hierarchy edges. Use the instance-level CSVs for migration decisions.
 
 | Source subtree | Target subtree | Candidate edges | Migration concern |
 |---|---|---:|---|
@@ -73,6 +73,10 @@ The ambiguity rows are recorded in `40-canvas-script-field-dependency-audit.csv`
 
 ## Target ownership and extraction contracts
 
+Los bindings exactos por componente de `Managers` y la raíz persistente `GameManager`, incluidos sus fileIDs actuales y los contratos que deben sustituirlos, están en `SCENE_REBUILD_COMPONENT_BINDINGS.md` y los CSV 50–52. No usar los nombres de componentes de la matriz como reemplazo del binding exacto.
+
+El primer límite de contenido de `Managers` ya se extrajo: `NormalSprite` conserva su componente y API de lectura, pero los recursos viven en `NormalSpriteCatalog`. El grafo exacto registra un solo binding `NormalSprite.catalog`; los 75 asset references se verifican en el mapa de migración del catálogo. El acceso de `LVManager` al roster también se movió a `IBattlePlayerRosterPresentation`; el único binding al `BattlePlayerList` ahora está en el adaptador del root `Canvas` (informe 53).
+
 | Current owner | Destination responsibility | Contract to introduce before moving |
 |---|---|---|
 | GameManager | CoreServices / application | `IProfileSession`, `ISettingsStore`, `IProgressStore`, `IStatisticsService`; no UI references in persistent service |
@@ -106,6 +110,14 @@ On 2026-12-13, the first bounded migration was applied using `Assets/Editor/Fron
 - 1,099 non-null serialized object references inside the moved roots were checked in memory and again after disk reload. No prefab or script asset was moved.
 - `AuditReports/UnityEditor/FrontendCatalog-migration-map.csv` contains the per-object old/new GlobalObjectId and persistent GUID/fileID mapping; `FrontendCatalog-migration-summary.md` records the counts. `Tools/test_frontend_catalog_migration.py` protects the resulting scene ownership and mapping.
 - `FrontendCatalogSceneBootstrap` loads the new scene additively when `level0` loads. `GameManager` waits for the catalog before profile/settings startup and fails closed if the additive load reports an error.
-- Unity Editor batch audit: 656 components inspected in the four moved roots, 0 Missing Scripts, Build Settings enabled, migration failures 0. Python suite: 124/124 PASS. Play Mode and visual behavior remain unverified.
+- Unity Editor batch audit: 656 components inspected in the four moved roots, 0 Missing Scripts, Build Settings enabled, migration failures 0. Python suite at migration time: 124/124 PASS; after the graph-refresh generator/tests it is 125/125 PASS. Play Mode and visual behavior remain unverified.
 
-This batch is only the first reusable frontend boundary. It does not extract the shared `Canvas` root, `Managers`, `GameManager`, MultiplayerSession, world/camera services or the ambiguous Canvas subtrees. Those groups still require instance-level component bindings and explicit ports before migration. The root graph above is the pre-migration baseline; regenerate it after any subsequent scene/code changes before choosing another batch.
+This batch is only the first reusable frontend boundary. It does not extract the shared `Canvas` root, `Managers`, `GameManager`, MultiplayerSession, world/camera services or the ambiguous Canvas subtrees. Those groups still require instance-level component bindings and explicit ports before migration. The exact graph and root/subtree reports have since been regenerated after this batch; run `Tools/generate_scene_dependency_reports.py` after every new `SceneOwnershipReferenceAudit.Run` to keep reports 45–47 synchronized with report 42.
+
+## Applied migration batch 2: NormalSprite catalog
+
+On 2026-12-14, the 75 serialized content references on `Managers/NormalSprite` were moved into `Assets/Data/NormalSpriteCatalog.asset`. The component remains on `Managers` with its original script GUID, local fileID and singleton API; 38 public member names are retained as read-only getters. The Editor migration saved/reopened `level0`, verified all 75 target GUID/local-fileID pairs, then saved/reopened again to prove that only the catalog reference remains serialized on the component. The root `Managers` itself was not moved. This extraction is not yet covered by Play Mode/visual tests of the 69 code consumers.
+
+## Applied migration batch 3: battle roster presentation port
+
+On 2026-12-14, `LVManager` stopped owning a direct serialized `BattlePlayerList` reference. It now consumes `IBattlePlayerRosterPresentation` through `BattlePlayerRosterPresentationRegistry`; `BattlePlayerListPresentationAdapter` on the always-active `Canvas` root owns the exact reference to the inactive `Canvas/Battle/PlayerList` object and preserves activation-before-load behavior. The unused `LVManager.FlagMeterui` field was removed (no code reads); existing `FlagMeter.Instance` calls remain. The Editor migration preserved LVManager fileID `5454`, BattlePlayerList fileID `5914` and Canvas root fileID `914`, and assigned adapter component fileID `196579828`. Current cross-root graph: 21 pairs/73 edges (two former LVManager-to-Canvas edges removed); current Managers bindings: 21. This port still needs Play Mode and real PvP host/client verification.

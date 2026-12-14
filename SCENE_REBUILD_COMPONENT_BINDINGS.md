@@ -1,0 +1,98 @@
+# Exact component bindings for scene reconstruction
+
+Date: 2026-12-13
+Source: refreshed Unity `GlobalObjectId` graph (`AuditReports/42-scene-reference-graph.csv`)
+Scene: `Assets/Scenes/level0.unity`
+
+This is the next migration gate after `FrontendCatalog`. It resolves the serialized fields on the `Managers` and persistent `GameManager` roots to exact component fileIDs and assets. It does not authorize moving either root as a block.
+
+## `Managers` root: exact component ownership
+
+Root GameObject local fileID: `597`. The serialized component order is part of the existing initialization contract and must not be changed casually.
+
+| Order | Component | Component local fileID | Script | Serialized binding rows |
+|---:|---|---:|---|---:|
+| 1 | `PlayerManager` | 5451 | `Assets/Scripts/03_Multiplayer/PlayerManager.cs` | 0 |
+| 2 | `PlantManager` | 5452 | `Assets/Scripts/00_Core/PlantManager.cs` | 0 |
+| 3 | `ZombieManager` | 5453 | `Assets/Scripts/00_Core/ZombieManager.cs` | 0 |
+| 4 | `LV` | 5455 | `Assets/Scripts/01_Gameplay/World/LV.cs` | 0 |
+| 5 | `LV2` | 5459 | `Assets/Scripts/01_Gameplay/World/LV2.cs` | 0 |
+| 6 | `LVManager` | 5454 | `Assets/Scripts/01_Gameplay/World/LVManager.cs` | 0 |
+| 7 | `SkyManager` | 5456 | `Assets/Scripts/01_Gameplay/World/SkyManager.cs` | 20 |
+| 8 | `NormalSprite` | 5457 | `Assets/Scripts/00_Core/NormalSprite.cs` | 1 |
+| 9 | `LvItemManager` | 5458 | `Assets/Scripts/01_Gameplay/World/LvItemManager.cs` | 0 |
+
+The table follows the exact component fileIDs and the order from Unity's current scene index; the human-readable component order labels above are one-based for readability. The CSV preserves the actual zero-based `component_order` in the exact graph's corresponding component index.
+
+### Serialized field breakdown
+
+- `LVManager` (component `5454`) no longer serializes any direct HUD object reference. Its former `battlePlayerList` dependency now crosses `IBattlePlayerRosterPresentation` and `BattlePlayerRosterPresentationRegistry`; `BattlePlayerListPresentationAdapter` on the always-active `Canvas` root owns the exact reference to `Canvas/Battle/PlayerList`, component fileID `5914`. The unused `FlagMeterui` field was removed after a repository-wide code search found no reads; active FlagMeter calls still use `FlagMeter.Instance`.
+- `SkyManager` (component `5456`): 20 exact bindings. Four are presentation/UI (`statsManager` → `Canvas/MoreOption/StatisticsPage`, `StatsManager` fileID `5721`; `timetable` → `Canvas/Battle/Timetable`, fileID `6193`; `gobalEffManager` → `Canvas/Battle/EffPanel`, fileID `5086`; `pvpSelector` → `Canvas/PvPSelector`, fileID `6292`).
+- `SkyManager` also binds core/world/session components: `gameManager` → `GameManager` fileID `1776070181`; `lvManager` → `Managers`/`LVManager` fileID `5454`; `lv` → `Managers`/`LV` fileID `5455`; `audioManager` → `AudioManager` fileID `6149`; `mapManager` → `MapManager` fileID `6191`; `gobalLight` → `GobalLight` fileID `6312`; `lvItemManager` → `Managers`/`LvItemManager` fileID `5458`; `socketServer` → `ServerOnlineHost`/`OnlineNetworkServer` fileID `1604552144`; `plantManager` → `Managers`/`PlantManager` fileID `5452`; `spectatorList` → `MultiplayerScene/SpectatorList` fileID `5671`; and `lightning` → `Lightning` fileID `5228`.
+- `SkyManager`'s remaining environment presentation references are `NormalLightning` (GameObject under `Main Camera`), `ScrollFog` (SpriteRenderer fileID `2807`), `RainParticle` (ParticleSystem `2384`), `SnowParticle` (`2386`) and `HailParticle` (`2385`). They belong to a world-presentation adapter, not to a UI scene root.
+- `NormalSprite` (component `5457`) now has one serialized binding to `Assets/Data/NormalSpriteCatalog.asset`. Its former 75 direct asset bindings (74 sprites and the `SpriteDis` prefab) were migrated into that `ScriptableObject`; the exact before/after GUID/local-fileID map is `AuditReports/UnityEditor/NormalSpriteCatalog-migration-map.csv`. The original list order and repeated sprite entries are retained. `NormalSprite` is now a compatibility singleton/facade with read-only properties; the component script GUID and local fileID `5457` remain unchanged.
+- `PlayerManager`, `PlantManager`, `ZombieManager`, `LV`, `LV2` and `LvItemManager` have no direct serialized object/asset fields on this scene instance in the exact graph. This does **not** mean they are independent: their code-level dependency index contains extensive type, singleton, component-lookup and static-call relationships.
+
+The exact row-level mapping is `AuditReports/50-manager-component-binding-inventory.csv`. It stores both the full `GlobalObjectId` and local fileID for source and target components, property paths, target scene/path, asset GUID/local fileID and a suggested migration boundary.
+
+## Code-level dependency edges of the nine scripts
+
+`AuditReports/18-script-dependency-edges.csv` contains 517 static dependency records across all nine scripts. Counts are:
+
+| Script | Static dependency records | Main concern |
+|---|---:|---|
+| `PlayerManager` | 13 | Economy/player state, LV, store and online seed-bank types |
+| `PlantManager` | 78 | Plant catalogue/registry and many concrete plant types |
+| `ZombieManager` | 98 | Zombie catalogue/registry, audio and GameManager singleton use |
+| `LVManager` | 115 | Level lifecycle, application, audio, camera, pooling and network session; roster UI access now goes through the presentation contract |
+| `LV` | 140 | Large level catalogue/runtime controller; do not move wholesale or convert wholesale to ScriptableObject |
+| `SkyManager` | 19 | Weather state, effects, GameManager and presentation hooks |
+| `NormalSprite` | 1 | Type reference to `NormalSpriteCatalog`; its 75 content references now live on the catalog asset |
+| `LvItemManager` | 34 | Vase/brain item lifecycle, GameManager, ZombieManager and pooling |
+| `LV2` | 19 | Sublevel/mode-specific plant and zombie type dependencies |
+
+These are static index records, not runtime call counts. `type-reference` rows are not proof of a method invocation; use the relationship, symbol and source-line columns for navigation. Dynamic reflection, serialized fields, `Resources`, `SendMessage` and runtime factories may add dependencies not represented by direct source edges.
+
+## Persistent `GameManager` root
+
+Root GameObject local fileID: `1776070180`; `GameManager` component fileID `1776070181`; `ChooseSave` component fileID `1776070183`. `GameManager.Awake` calls `DontDestroyOnLoad`, so this root outlives `level0` while its current serialized UI targets do not necessarily do so.
+
+Six exact serialized bindings are listed in `AuditReports/51-persistent-game-manager-binding-inventory.csv`:
+
+1. `GameManager.StatsManager` → `Canvas/MoreOption/StatisticsPage`, `StatsManager` component fileID `5721`.
+2. `ChooseSave.SaveOption` → prefab `Assets/GameObject/SaveOption.prefab`, GUID `b4fb95f620e442b43bb75532b577e204`, local fileID `1709254077376921`.
+3. `ChooseSave.Content` → `Canvas/ChooseSaveUI/ChooseSave/Scroll View/Viewport/Content` GameObject fileID `1075`.
+4. `ChooseSave.AddUser` → `Canvas/AddUser`, `AddUser` component fileID `5290`.
+5. `ChooseSave.EditUser` → `Canvas/EditUser`, `EditUser` component fileID `5904`.
+6. `ChooseSave.ShowCanvas` → `Canvas/ChooseSaveUI` GameObject fileID `383`.
+
+The persistent application/profile service must not own these view objects. Keep `GameManager` as a compatibility facade while extracting `IProfileSession`, `ISettingsStore`, `IProgressStore` and `IStatisticsService`; move `ChooseSave` into a Frontend presenter/adapter only after the profile API and navigation lifecycle are explicit. The statistics view is initially inactive, so a serialized component reference must not be mistaken for proof that `StatsManager.Awake` already ran.
+
+## Extraction order and gates
+
+1. **Applied:** split `NormalSprite` content into `NormalSpriteCatalog` (assets only, preserve all GUID/local fileIDs and array order); keep the `Managers` root in place.
+2. **Applied:** remove LVManager's direct `BattlePlayerList` reference and route roster loading through `IBattlePlayerRosterPresentation`; remove unused `FlagMeterui`. The adapter is on the always-active Canvas root and owns the old component binding. Continue extracting the remaining Battle UI/FlagMeter interactions behind narrow contracts before moving `GameplayHUD`.
+3. Split `SkyManager` into weather simulation/state, weather/world presentation, audio commands and multiplayer synchronization. Use ports for the four UI targets, `AudioManager`, `OnlineNetworkServer` and `SpectatorList`.
+4. Separate `GameManager` application/profile persistence from `ChooseSave` and `StatsManager` views; keep the legacy facade and serialization/save contracts stable during migration.
+5. Only then split the remaining `Managers` components by lifetime: entity registries, level definition/runtime, wave director and item lifecycle. Preserve component fileIDs in the source scene until every consumer has a replacement binding.
+
+For every batch, re-run the exact scene graph, regenerate reports 45–47 and 50–52, preserve GUID/fileID maps, validate all UnityEvents/AnimationEvents and run EditMode plus PlayMode. The current audit does not yet prove runtime behavior after any of these future extractions.
+
+## Applied batch — NormalSprite catalog extraction
+
+- Catalog: `Assets/Data/NormalSpriteCatalog.asset`, GUID `c931f6cb3e6eae740aa6d21bdaca7f24`, local fileID `11400000`.
+- 38 serialized data fields and 75 asset references were copied and verified after disk reload: 74 `Sprite` references and one `GameObject` prefab reference; zero target GUID/local-fileID changes.
+- `NormalSprite` component GlobalObjectId remains `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5457-0`; only its `catalog` field remains serialized on the component. Existing consumers continue using the same property names through read-only getters.
+- At the catalog-only stage, `Managers` had 23 direct serialized bindings. The later roster-port batch removes the two former LVManager fields, leaving 21 current bindings (LVManager 0, SkyManager 20, NormalSprite catalog 1); the six persistent GameManager bindings are unchanged.
+- Unity Editor batch migration and post-save/disk-reload verification: PASS. Python migration checks: 4 tests. This does not replace Play Mode validation of the consumers.
+
+## Applied batch — battle roster presentation port
+
+- Added `IBattlePlayerRosterPresentation`, `BattlePlayerRosterPresentationRegistry` and `BattlePlayerListPresentationAdapter`.
+- `LVManager` no longer stores a direct reference to `BattlePlayerList`; it asks the registry for the port. The adapter lives on the active `Canvas` root, so it registers while `Canvas/Battle` and `PlayerList` are inactive. It preserves the old behavior of activating `PlayerList` before calling `LoadAllSeedBank`.
+- The old `FlagMeterui` field was not read by code and was removed. Other active `FlagMeter.Instance` calls are untouched.
+- Editor migration preserved LVManager fileID `5454`, BattlePlayerList fileID `5914` and Canvas root fileID `914`; new adapter component fileID `196579828`. It saved/reopened `level0` and verified that only the adapter owns the `BattlePlayerList` serialized binding.
+- Current exact `Managers` inventory: 21 bindings (SkyManager 20, NormalSprite catalog 1, LVManager 0); `GameManager` remains 6. The adapter binding is separately recorded in report 53.
+- Exact adapter binding: `AuditReports/53-battle-player-roster-presentation-binding.csv` records `Canvas` component `196579828` → `Canvas/Battle/PlayerList` / `BattlePlayerList` component `5914`.
+- Unity project audit with integrated exact scene graph: exit code 0; 3 scenes, 1,633 GameObjects, 4,970 components, 166 persistent UnityEvents. Python checks for the new port are in `Tools/test_battle_roster_presentation_port.py`.
+- Runtime Play Mode and PvP host/client behavior remain unverified; the Editor migration verifies wiring and identity, not actual multiplayer presentation.

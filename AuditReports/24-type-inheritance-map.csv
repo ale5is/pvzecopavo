@@ -5,12 +5,16 @@ Assets/Editor/FrontendCatalogSceneMigration.cs,FrontendCatalogSceneMigration,,18
 Assets/Editor/FrontendCatalogSceneMigration.cs,ObjectSnapshot,,33
 Assets/Editor/FrontendCatalogSceneMigration.cs,ReferenceSnapshot,,46
 Assets/Editor/GLES2ShaderBuildProbe.cs,GLES2ShaderBuildProbe,,18
+Assets/Editor/LevelPresentationAdapterMigration.cs,LevelPresentationAdapterMigration,,11
+Assets/Editor/NormalSpriteCatalogMigration.cs,NormalSpriteCatalogMigration,,13
+Assets/Editor/NormalSpriteCatalogMigration.cs,ReferenceRecord,,33
 Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
 Assets/Editor/SceneOwnershipReferenceAudit.cs,SceneOwnershipReferenceAudit,,17
 Assets/Scripts/00_Core/AddUser.cs,AddUser,MonoBehaviour,7
 Assets/Scripts/00_Core/Allcoin.cs,Allcoin,MonoBehaviour,5
 Assets/Scripts/00_Core/AudioConf.cs,AudioConf,ScriptableObject,4
 Assets/Scripts/00_Core/AudioManager.cs,AudioManager,MonoBehaviour,6
+Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs,BattlePlayerRosterPresentationRegistry,,3
 Assets/Scripts/00_Core/Booty.cs,Booty,MonoBehaviour,5
 Assets/Scripts/00_Core/CameraControl.cs,CameraControl,MonoBehaviour,5
 Assets/Scripts/00_Core/ChangeUser.cs,ChangeUser,MonoBehaviour,3
@@ -24,11 +28,13 @@ Assets/Scripts/00_Core/GameConf.cs,GameConf,ScriptableObject,4
 Assets/Scripts/00_Core/GameManager.cs,GameManager,MonoBehaviour,9
 Assets/Scripts/00_Core/GobalEffManager.cs,GobalEffManager,MonoBehaviour,5
 Assets/Scripts/00_Core/Goldcoin.cs,Goldcoin,Allcoin,3
+Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs,IBattlePlayerRosterPresentation,,7
 Assets/Scripts/00_Core/InputCompat.cs,InputCompat,,5
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,LegacyWindowsStorageMigrator,,9
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,MigrationResult,,11
 Assets/Scripts/00_Core/MyTool.cs,MyTool,,8
 Assets/Scripts/00_Core/NormalSprite.cs,NormalSprite,MonoBehaviour,4
+Assets/Scripts/00_Core/NormalSpriteCatalog.cs,NormalSpriteCatalog,ScriptableObject,5
 Assets/Scripts/00_Core/PerformanceMode.cs,PerformanceMode,,9
 Assets/Scripts/00_Core/PerformanceMode.cs,ParticleState,,11
 Assets/Scripts/00_Core/PlantManager.cs,PlantManager,MonoBehaviour,5
@@ -81,6 +87,7 @@ Assets/Scripts/03_Multiplayer/ReConnect.cs,ReConnect,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/SpectatorList.cs,SpectatorList,MonoBehaviour,5
 Assets/Scripts/05_UI/AcvmentManager.cs,AcvmentManager,MonoBehaviour,6
 Assets/Scripts/05_UI/AwardScence.cs,AwardScence,MonoBehaviour,4
+Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,BattlePlayerListPresentationAdapter,"MonoBehaviour, IBattlePlayerRosterPresentation",5
 Assets/Scripts/05_UI/BigTitle.cs,BigTitle,MonoBehaviour,6
 Assets/Scripts/05_UI/ConfirmPanel.cs,ConfirmPanel,MonoBehaviour,5
 Assets/Scripts/05_UI/ConveyorBelt.cs,ConveyorBelt,MonoBehaviour,5
