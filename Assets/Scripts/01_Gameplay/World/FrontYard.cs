@@ -203,13 +203,13 @@ public class FrontYard : MapBase
 			}
 			if (LVManager.Instance.GameIsStart && SkyManager.Instance.RainScale < 6 && SkyManager.Instance.SnowScale < 6 && SkyManager.Instance.HailScale < 3)
 			{
-				if (SkyManager.Instance.GetIsDay() && SeedBank.Instance.NeedSummonSun)
+                    if (SkyManager.Instance.GetIsDay() && SeedBankResourceRules.NeedsSun(LV.Instance))
 				{
 					float downY = Random.Range(-4.4f, 2.6f) + base.transform.position.y;
 					float x = Random.Range(-6f, 4.5f);
 					SkyManager.Instance.CreateSkySun(new Vector3(x, 7.2f + base.transform.position.y), downY, SunType.Normal);
 				}
-				else if (!SkyManager.Instance.GetIsDay() && SeedBank.Instance.NeedSummonMoon)
+                    else if (!SkyManager.Instance.GetIsDay() && SeedBankResourceRules.NeedsMoon(LV.Instance))
 				{
 					float downY2 = Random.Range(-4.4f, 2.6f) + base.transform.position.y;
 					float x2 = Random.Range(-6f, 4.5f);

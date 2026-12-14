@@ -54,46 +54,12 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
 
     public bool NeedSummonSun
     {
-        get
-        {
-            if (LV.Instance == null) return false;
-
-            if (LV.Instance.CurrBankType == BankType.Normal ||
-                LV.Instance.CurrBankType == BankType.SlotMachine)
-            {
-                if (LV.Instance.CurrSeedBankType != SeedBankType.SunBank)
-                {
-                    return LV.Instance.CurrSeedBankType ==
-                           SeedBankType.SunAndMoonBank;
-                }
-
-                return true;
-            }
-
-            return false;
-        }
+        get => SeedBankResourceRules.NeedsSun(LV.Instance);
     }
 
     public bool NeedSummonMoon
     {
-        get
-        {
-            if (LV.Instance == null) return false;
-
-            if (LV.Instance.CurrBankType == BankType.Normal ||
-                LV.Instance.CurrBankType == BankType.SlotMachine)
-            {
-                if (LV.Instance.CurrSeedBankType != SeedBankType.MoonBank)
-                {
-                    return LV.Instance.CurrSeedBankType ==
-                           SeedBankType.SunAndMoonBank;
-                }
-
-                return true;
-            }
-
-            return false;
-        }
+        get => SeedBankResourceRules.NeedsMoon(LV.Instance);
     }
 
     public int noBasePlantExtra => 50;

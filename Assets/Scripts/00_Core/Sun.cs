@@ -192,12 +192,12 @@ public class Sun : MonoBehaviour
             vector = SeedBank.Instance.MoonPos.transform.position;
         }
 
-        if (IsSunType() && !SeedBank.Instance.NeedSummonSun)
+        if (IsSunType() && !SeedBankResourceRules.NeedsSun(LV.Instance))
         {
             vector = base.transform.position;
         }
         else if (sunType == SunType.Moon &&
-            !SeedBank.Instance.NeedSummonMoon)
+            !SeedBankResourceRules.NeedsMoon(LV.Instance))
         {
             vector = base.transform.position;
         }

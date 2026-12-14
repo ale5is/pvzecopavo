@@ -29,6 +29,7 @@ Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,SeedBankAuxiliaryPresent
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,TransformSnapshot,,22
 Assets/Editor/SeedBankCooldownServiceMigration.cs,SeedBankCooldownServiceMigration,,11
 Assets/Editor/SeedBankCooldownServiceMigration.cs,TestCard,ISeedBankCooldownCard,13
+Assets/Editor/SeedBankResourceRulesMigration.cs,SeedBankResourceRulesMigration,,10
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,SeedBankSelectionPersistenceMigration,,11
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,TestCard,ISeedBankSelectedCard,13
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,SkyManagerGameplayPortsMigration,,14
@@ -103,6 +104,7 @@ Assets/Scripts/00_Core/WeatherStateRegistry.cs,WeatherStateRegistry,,3
 Assets/Scripts/00_Core/ZombieManager.cs,ZombieManager,MonoBehaviour,8
 Assets/Scripts/01_Gameplay/SeedBankCooldownService.cs,ISeedBankCooldownCard,,8
 Assets/Scripts/01_Gameplay/SeedBankCooldownService.cs,SeedBankCooldownService,,20
+Assets/Scripts/01_Gameplay/SeedBankResourceRules.cs,SeedBankResourceRules,,5
 Assets/Scripts/01_Gameplay/SeedBankSelectionPersistenceService.cs,ISeedBankSelectedCard,,8
 Assets/Scripts/01_Gameplay/SeedBankSelectionPersistenceService.cs,SeedBankSelectionPersistenceService,,16
 Assets/Scripts/02_StartScene/AcvmentBackBtn.cs,AcvmentBackBtn,MonoBehaviour,5
