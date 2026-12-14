@@ -24,22 +24,27 @@ def local_id(global_id):
 def build_report(rows):
     scene_rows = [row for row in rows if row["scene_path"] == "Assets/Scenes/level0.unity"]
     expected = [
-        ("globalEffectPresentationComponent", "GobalEffManager", "5086", "IGlobalEffectPresentation"),
-        ("pvpTeamResolverComponent", "PvPSelector", "6292", "IPvpTeamResolver"),
+        ("SkyManager", "gameplayPortsComponent", "SkyManagerGameplayPortsAdapter", "", "IGlobalEffectPresentation+IPvpTeamResolver"),
+        ("SkyManagerGameplayPortsAdapter", "globalEffectManager", "GobalEffManager", "5086", "IGlobalEffectPresentation"),
+        ("SkyManagerGameplayPortsAdapter", "pvpSelector", "PvPSelector", "6292", "IPvpTeamResolver"),
     ]
     output = []
-    for property_path, target_type, target_id, contract in expected:
+    for source_type, property_path, target_type, target_id, contract in expected:
         matches = [
             row for row in scene_rows
-            if row["source_component_type"] == "SkyManager" and row["property_path"] == property_path
+            if row["source_component_type"] == source_type and row["property_path"] == property_path
         ]
         if len(matches) != 1:
-            raise ValueError("Expected exactly one SkyManager.%s binding; found %d" % (property_path, len(matches)))
+            raise ValueError("Expected exactly one %s.%s binding; found %d" % (source_type, property_path, len(matches)))
         row = matches[0]
-        if row["target_type"] != target_type or local_id(row["target_component_file_id"]) != target_id:
-            raise ValueError("SkyManager.%s target identity changed" % property_path)
-        if local_id(row["source_component_file_id"]) != "5456":
-            raise ValueError("SkyManager component identity changed")
+        if row["target_type"] != target_type or (target_id and local_id(row["target_component_file_id"]) != target_id):
+            raise ValueError("%s.%s target identity changed" % (source_type, property_path))
+        expected_source_id = "5456" if source_type == "SkyManager" else local_id(next(
+            item["target_component_file_id"] for item in scene_rows
+            if item["source_component_type"] == "SkyManager" and item["property_path"] == "gameplayPortsComponent"
+        ))
+        if local_id(row["source_component_file_id"]) != expected_source_id:
+            raise ValueError("%s component identity changed" % source_type)
         output.append({
             "scene_path": row["scene_path"],
             "source_root": row["source_root"],
@@ -58,7 +63,9 @@ def build_report(rows):
 
     legacy = [
         row for row in scene_rows
-        if row["source_component_type"] == "SkyManager" and row["property_path"] in {"gobalEffManager", "pvpSelector"}
+        if row["source_component_type"] == "SkyManager" and row["property_path"] in {
+            "gobalEffManager", "pvpSelector", "globalEffectPresentationComponent", "pvpTeamResolverComponent"
+        }
     ]
     if legacy:
         raise ValueError("Legacy concrete SkyManager fields remain in the exact scene graph")

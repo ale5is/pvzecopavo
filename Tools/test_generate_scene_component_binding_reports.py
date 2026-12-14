@@ -22,7 +22,7 @@ class SceneComponentBindingReportTests(unittest.TestCase):
     def test_exact_component_bindings_match_scene_graph(self):
         manager = [row for row in self.bindings if row["source_root"] == "Managers"]
         game_manager = [row for row in self.bindings if row["source_root"] == "GameManager"]
-        self.assertEqual(20, len(manager))
+        self.assertEqual(19, len(manager))
         self.assertEqual(5, len(game_manager))
         self.assertEqual({"SkyManager", "NormalSprite"}, {row["source_component_type"] for row in manager})
         catalog_binding = [row for row in manager if row["source_component_type"] == "NormalSprite"]
@@ -53,7 +53,7 @@ class SceneComponentBindingReportTests(unittest.TestCase):
         self.assertEqual(set(), {row["source_component_local_file_id"] for row in lv})
         self.assertEqual(set(), {row["property_path"] for row in lv})
         sky_ui = [row for row in manager if row["source_component_type"] == "SkyManager" and row["target_root"] == "Canvas"]
-        self.assertEqual({"weatherPresentationComponent", "globalEffectPresentationComponent", "pvpTeamResolverComponent"}, {row["property_path"] for row in sky_ui})
+        self.assertEqual({"weatherPresentationComponent", "gameplayPortsComponent"}, {row["property_path"] for row in sky_ui})
         game_manager = [row for row in self.bindings if row["source_root"] == "GameManager"]
         self.assertEqual({"SaveOption", "Content", "AddUser", "EditUser", "ShowCanvas"}, {row["property_path"] for row in game_manager})
 

@@ -12305,6 +12305,7 @@ GameObject:
   - component: {fileID: 196579827}
   - component: {fileID: 196579828}
   - component: {fileID: 196579829}
+  - component: {fileID: 196579830}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -92017,14 +92018,13 @@ MonoBehaviour:
   lv: {fileID: 5455}
   audioManager: {fileID: 6149}
   weatherPresentationComponent: {fileID: 196579829}
-  globalEffectPresentationComponent: {fileID: 5086}
   mapManager: {fileID: 6191}
   gobalLight: {fileID: 6312}
   lvItemManager: {fileID: 5458}
   socketServer: {fileID: 1604552144}
   plantManager: {fileID: 5452}
   spectatorList: {fileID: 5671}
-  pvpTeamResolverComponent: {fileID: 6292}
+  gameplayPortsComponent: {fileID: 196579830}
   lightning: {fileID: 5228}
   NormalLightning: {fileID: 308}
   ScrollFog: {fileID: 2807}
@@ -102186,6 +102186,20 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   timetable: {fileID: 6193}
+--- !u!114 &196579830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b978ed5465d346218c81384933619c03, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  globalEffectManager: {fileID: 5086}
+  pvpSelector: {fileID: 6292}
 --- !u!108 &201784854
 Light:
   m_ObjectHideFlags: 0

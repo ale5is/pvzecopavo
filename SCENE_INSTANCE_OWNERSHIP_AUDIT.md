@@ -414,11 +414,12 @@ La actualización del grafo no es validación Play Mode. El arranque aditivo y l
 - Evidencia: `AuditReports/UnityEditor/WeatherPresentationPort-migration-map.csv`, `WeatherPresentationPort-migration-summary.md` y `AuditReports/54-weather-presentation-port-bindings.csv`. Play Mode de iconos/indicadores, panel inactivo, cambios de escena y sincronización real aún pendiente.
 - Cierre de validación estática: suite Python 154/154 PASS, `git diff --check` PASS y ProjectAuditRunner/SceneOwnershipReferenceAudit exit code 0.
 
-## Addendum — puertos de gameplay de SkyManager (14-12-2026)
+## Addendum — adapter de gameplay SkyManager y registry de efectos (14-12-2026)
 
-- `SkyManager` consume `IGlobalEffectPresentation` e `IPvpTeamResolver` en vez de los tipos concretos `GobalEffManager` y `PvPSelector`; `FormerlySerializedAs` migró los bindings existentes.
-- `GobalEffManager.RefreshEffect` recibe `IWeatherStateProvider` y ya no depende de `SkyManager.Instance`; `CameraControl` solicita el refresh a `SkyManager`. `PvPSelector` implementa los dos métodos de `IPvpTeamResolver`.
-- Identidades preservadas: SkyManager `5456`, GobalEffManager `5086`, PvPSelector `6292`. Reporte exacto 55 y mapa Editor documentan los campos y GlobalObjectIds.
-- ProjectAuditRunner exit code 0; grafo 12.887 filas incluyendo missing, 12.886 refs, 9.156 scene-object edges, 4.971 componentes, 1.633 GameObjects, 166 UnityEvents, 21 pares/70 cross-root edges. Inventario 496 scripts/6.623 metas; 520 dependencias de código en Managers.
-- Las consultas de estado `GobalEffManager.Instance.IsHaveThisEff` en plantas/zombis siguen existentes y no se presentan como migradas. Play Mode PvP/effects pendiente.
-- Cierre de validación estática del batch: Python 161/161 PASS, `git diff --check` PASS, ProjectAuditRunner exit code 0 y Editor migration PASS.
+- `SkyManager` (fileID `5456`) ahora conserva un único binding `gameplayPortsComponent` al adaptador `Canvas/SkyManagerGameplayPortsAdapter` (fileID `196579830`). El adaptador es owner de `GobalEffManager` `5086` y `PvPSelector` `6292`; ambos targets conservan sus GlobalObjectIds. El adapter meteorológico `196579829` permanece separado.
+- La extracción reduce `Managers` de 20 a 19 bindings exactos (SkyManager 18, NormalSprite catalog 1) y el grafo de `level0` de 70 a 69 edges cross-root (21 pares). Canvas mantiene 17 pares/48 campos de scripts en la matriz; esta cifra no incluye los edges estructurales ni los refs internos que aparecen en report 47.
+- `IGlobalEffectState`/`GlobalEffectStateRegistry` desacoplan seis consultas de plantas/zombis del singleton UI `GobalEffManager.Instance`; el estado `CurrEffects` todavía vive en `GobalEffManager`, por lo que la responsabilidad de estado no se declara extraída completamente. Registro en OnEnable, unregister en OnDisable/OnDestroy y reset por SubsystemRegistration.
+- ProjectAuditRunner: 3 escenas, 1.633 GameObjects, 4.972 componentes, 12.890 filas de grafo (incluye missing), 9.158 scene-object edges, 166 UnityEvents y una referencia missing conocida/no atribuida. Inventario estático: 499 scripts, 6.626 metas, 0 GUID duplicados/meta ausentes.
+- Evidencia: `AuditReports/UnityEditor/SkyManagerGameplayPorts-migration-map.csv`, `SkyManagerGameplayPorts-migration-summary.md`, `AuditReports/55-sky-manager-gameplay-port-bindings.csv`, `AuditReports/49-current-scene-dependency-refresh.md`.
+- Validación funcional pendiente: Play Mode de iconos/efectos, PvP team checks, desactivación/re-activación del Canvas y scene transitions; no se ejecutó sesión host/cliente real.
+- Validación de cierre estático: `ProjectAuditRunner.RunBatch` exit code 0, suite Python **168/168 PASS** y `git diff --check` PASS.

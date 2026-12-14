@@ -714,7 +714,7 @@ public abstract class ZombieBase : MonoBehaviour
 	{
 		float num = (float)(-FrozenLevel) * 0.05f;
 		float num2 = 0f;
-		if (GobalEffManager.Instance.IsHaveThisEff(GobalEffect.RainCool))
+		if (GlobalEffectStateRegistry.IsActive(GobalEffect.RainCool))
 		{
 			num2 = 0.1f;
 		}

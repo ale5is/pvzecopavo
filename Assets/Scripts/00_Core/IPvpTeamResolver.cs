@@ -3,6 +3,7 @@
 /// </summary>
 public interface IPvpTeamResolver
 {
+    bool IsReady { get; }
     bool IsSameTeam(string playerName);
     bool IsSameTeam(string playerName, string otherPlayerName);
 }

@@ -30,10 +30,12 @@ Assets/Scripts/00_Core/EFAudio.cs,EFAudio,MonoBehaviour,3
 Assets/Scripts/00_Core/FixedInfo.cs,FixedInfo,,1
 Assets/Scripts/00_Core/GameConf.cs,GameConf,ScriptableObject,4
 Assets/Scripts/00_Core/GameManager.cs,GameManager,MonoBehaviour,9
-Assets/Scripts/00_Core/GobalEffManager.cs,GobalEffManager,"MonoBehaviour, IGlobalEffectPresentation",5
+Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs,GlobalEffectStateRegistry,,3
+Assets/Scripts/00_Core/GobalEffManager.cs,GobalEffManager,"MonoBehaviour, IGlobalEffectPresentation, IGlobalEffectState",5
 Assets/Scripts/00_Core/Goldcoin.cs,Goldcoin,Allcoin,3
 Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs,IBattlePlayerRosterPresentation,,7
 Assets/Scripts/00_Core/IGlobalEffectPresentation.cs,IGlobalEffectPresentation,,4
+Assets/Scripts/00_Core/IGlobalEffectState.cs,IGlobalEffectState,,4
 Assets/Scripts/00_Core/InputCompat.cs,InputCompat,,5
 Assets/Scripts/00_Core/IPvpTeamResolver.cs,IPvpTeamResolver,,4
 Assets/Scripts/00_Core/IWeatherPresentation.cs,IWeatherPresentation,,4
@@ -91,7 +93,7 @@ Assets/Scripts/03_Multiplayer/PlayerList.cs,PlayerList,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/PlayerManager.cs,PlayerManager,MonoBehaviour,8
 Assets/Scripts/03_Multiplayer/PlayerShow.cs,PlayerShow,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler",5
 Assets/Scripts/03_Multiplayer/PvPButton.cs,PvPButton,MonoBehaviour,3
-Assets/Scripts/03_Multiplayer/PvPSelector.cs,PvPSelector,"MonoBehaviour, IPvpTeamResolver",6
+Assets/Scripts/03_Multiplayer/PvPSelector.cs,PvPSelector,MonoBehaviour,6
 Assets/Scripts/03_Multiplayer/PvpYard.cs,PvpYard,MapBase,5
 Assets/Scripts/03_Multiplayer/ReConnect.cs,ReConnect,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/SpectatorList.cs,SpectatorList,MonoBehaviour,5
@@ -125,6 +127,7 @@ Assets/Scripts/05_UI/SeedChooser.cs,SeedChooser,MonoBehaviour,5
 Assets/Scripts/05_UI/SetPanel.cs,SetPanel,MonoBehaviour,7
 Assets/Scripts/05_UI/Shovel.cs,Shovel,"MonoBehaviour, IPointerClickHandler, IEventSystemHandler, IPointerEnterHandler, IPointerExitHandler",5
 Assets/Scripts/05_UI/SkipRestBtn.cs,SkipRestBtn,MonoBehaviour,4
+Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,SkyManagerGameplayPortsAdapter,"MonoBehaviour, IGlobalEffectPresentation, IPvpTeamResolver",7
 Assets/Scripts/05_UI/SlotMachine.cs,SlotMachine,MonoBehaviour,6
 Assets/Scripts/05_UI/SlotMachineCard.cs,SlotMachineCard,,4
 Assets/Scripts/05_UI/StartButton.cs,StartButton,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",5
@@ -291,7 +294,7 @@ Assets/Scripts/01_Gameplay/World/PortalController.cs,PortalController,MonoBehavi
 Assets/Scripts/01_Gameplay/World/Puddle.cs,Puddle,MonoBehaviour,6
 Assets/Scripts/01_Gameplay/World/Roof.cs,Roof,MapBase,6
 Assets/Scripts/01_Gameplay/World/Silvercoin.cs,Silvercoin,Allcoin,3
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,SkyManager,"MonoBehaviour, IWeatherStateProvider",7
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,SkyManager,"MonoBehaviour, IWeatherStateProvider",6
 Assets/Scripts/01_Gameplay/World/Sled.cs,Sled,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/Snow.cs,Snow,MonoBehaviour,5
 Assets/Scripts/01_Gameplay/World/SteelWheel.cs,SteelWheel,Obstacle,4

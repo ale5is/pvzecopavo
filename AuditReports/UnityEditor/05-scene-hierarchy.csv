@@ -1505,6 +1505,7 @@
 "Assets/Scenes/level0.unity",22,"Canvas",True,True,5,"Untagged","(320, 240, 0)","(0, 0, 0)","(0.333333343, 0.333333343, 0.333333343)","MultiplayerUI","Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs"
 "Assets/Scenes/level0.unity",22,"Canvas",True,True,5,"Untagged","(320, 240, 0)","(0, 0, 0)","(0.333333343, 0.333333343, 0.333333343)","BattlePlayerListPresentationAdapter","Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs"
 "Assets/Scenes/level0.unity",22,"Canvas",True,True,5,"Untagged","(320, 240, 0)","(0, 0, 0)","(0.333333343, 0.333333343, 0.333333343)","WeatherPresentationAdapter","Assets/Scripts/05_UI/WeatherPresentationAdapter.cs"
+"Assets/Scenes/level0.unity",22,"Canvas",True,True,5,"Untagged","(320, 240, 0)","(0, 0, 0)","(0.333333343, 0.333333343, 0.333333343)","SkyManagerGameplayPortsAdapter","Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs"
 "Assets/Scenes/level0.unity",22,"Canvas/BackPanel",False,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(0, 1, 1)","UnityEngine.RectTransform",""
 "Assets/Scenes/level0.unity",22,"Canvas/BackPanel",False,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(0, 1, 1)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/level0.unity",22,"Canvas/BackPanel",False,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(0, 1, 1)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"

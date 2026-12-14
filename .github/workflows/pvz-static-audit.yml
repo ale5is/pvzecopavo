@@ -43,6 +43,7 @@ on:
       - "Tools/test_weather_presentation_port.py"
       - "Tools/generate_sky_manager_gameplay_port_report.py"
       - "Tools/test_sky_manager_gameplay_ports.py"
+      - "Tools/test_global_effect_state_registry.py"
       - "Tools/test_scene_rebuild_dependency_matrix.py"
       - "Tools/generate_script_map.py"
       - "Tools/test_generate_script_map.py"
@@ -213,6 +214,7 @@ jobs:
           python Tools/test_stats_recorder_service.py
           python Tools/test_weather_presentation_port.py
           python Tools/test_sky_manager_gameplay_ports.py
+          python Tools/test_global_effect_state_registry.py
 
       - name: Validate audit reports
         shell: bash

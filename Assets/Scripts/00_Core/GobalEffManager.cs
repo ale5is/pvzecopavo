@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class GobalEffManager : MonoBehaviour, IGlobalEffectPresentation
+public class GobalEffManager : MonoBehaviour, IGlobalEffectPresentation, IGlobalEffectState
 {
 	public static GobalEffManager Instance;
 
@@ -16,6 +16,23 @@ public class GobalEffManager : MonoBehaviour, IGlobalEffectPresentation
 	private void Awake()
 	{
 		Instance = this;
+	}
+
+	private void OnEnable()
+	{
+		GlobalEffectStateRegistry.Register(this);
+	}
+
+	private void OnDisable()
+	{
+		GlobalEffectStateRegistry.Unregister(this);
+	}
+
+	private void OnDestroy()
+	{
+		GlobalEffectStateRegistry.Unregister(this);
+		if (Instance == this)
+			Instance = null;
 	}
 
 	private void Start()

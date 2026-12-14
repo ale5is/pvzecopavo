@@ -30,7 +30,7 @@ class SceneRebuildDependencyMatrixTests(unittest.TestCase):
             for row in cross
         }
         self.assertEqual(21, len(expected))
-        self.assertEqual(70, sum(expected.values()))
+        self.assertEqual(69, sum(expected.values()))
         for (source, target), count in expected.items():
             line = f"| {source} | {target} | {count} |"
             with self.subTest(pair=(source, target)):

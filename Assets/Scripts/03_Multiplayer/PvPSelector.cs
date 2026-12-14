@@ -3,7 +3,7 @@ using SocketSave;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class PvPSelector : MonoBehaviour, IPvpTeamResolver
+public class PvPSelector : MonoBehaviour
 {
 	public static PvPSelector Instance;
 

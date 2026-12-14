@@ -617,7 +617,6 @@ public abstract class PlantBase : MonoBehaviour
 		float num = 0f;
 		float num2 = 0f;
 		float num3 = (float)(-FrozenLevel) * 0.05f;
-		GobalEffManager.Instance.IsHaveThisEff(GobalEffect.RainCool);
 		if (CurrMap != null)
 		{
 			if (CurrMap.CurrTempt > FavoriteTempt + 10f)
