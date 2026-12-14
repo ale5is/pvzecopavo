@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PLANT_BASE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs"
 SEED_BANK = ROOT / "Assets/Scripts/05_UI/SeedBank.cs"
+PLANT_PLACEMENT_SERVICE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs"
 
 SEED_REPLACEMENT = """    public void ReplacePlant(
         PlantBase plant,
@@ -153,7 +154,7 @@ def method_body(source: str, signature: str) -> str:
     return source[start:end]
 
 
-def transform_seed_bank(source: str) -> str:
+def transform_seed_bank(source: str, placement_service_source: str) -> str:
     has_result = "public enum PlantReplaceResult" in source
     has_try_replace = "public PlantReplaceResult TryReplacePlant(" in source
     if has_result or has_try_replace:
@@ -161,7 +162,7 @@ def transform_seed_bank(source: str) -> str:
             raise ValueError("PlantReplaceResult/TryReplacePlant is partial or duplicated")
         wrapper = method_body(source, "public void ReplacePlant(")
         try_replace = method_body(source, "public PlantReplaceResult TryReplacePlant(")
-        plant_confirm = method_body(source, "public bool PlantConfirm(")
+        plant_confirm = method_body(placement_service_source, "public static bool TryPlacePlant(")
         if (
             "TryReplacePlant(plant, type);" not in wrapper or
             "PlantReplaceResult.OldPlantRemoved" not in try_replace or
@@ -217,6 +218,35 @@ def transform_seed_bank(source: str) -> str:
     return source.replace(enum_anchor, enum_text + enum_anchor, 1)
 
 
+def transform_placement_service(source: str) -> str:
+    signature = "public static bool TryPlacePlant("
+    start, end = method_span(source, signature)
+    body = source[start:end]
+    safe_guard = re.compile(
+        r"if \(LV\.Instance\.CurrLVType == LVType\.PvP &&\s*"
+        r"PvPSelector\.Instance != null &&\s*"
+        r"SpectatorList\.Instance != null &&\s*"
+        r"!\s*PvPSelector\.Instance\.IsSameTeam\(placePlayer\)\)"
+    )
+    if len(safe_guard.findall(body)) == 1:
+        return source
+    old_guard = re.compile(
+        r"if \(LV\.Instance\.CurrLVType == LVType\.PvP &&\s*"
+        r"PvPSelector\.Instance != null &&\s*"
+        r"!\s*PvPSelector\.Instance\.IsSameTeam\(placePlayer\)\)"
+    )
+    updated, count = old_guard.subn(
+        "if (LV.Instance.CurrLVType == LVType.PvP &&\n"
+        "            PvPSelector.Instance != null &&\n"
+        "            SpectatorList.Instance != null &&\n"
+        "            !PvPSelector.Instance.IsSameTeam(placePlayer))",
+        body,
+    )
+    if count != 1:
+        raise ValueError(f"Expected one PlantPlacementService PvP RatThis guard, found {count}")
+    return source[:start] + updated + source[end:]
+
+
 def transform_plant_base(source: str) -> str:
     signature = "public void Frozen(Vector2 dirction, bool isAudio = true, int frozenLvl = 1)"
     start, end = method_span(source, signature)
@@ -242,7 +272,7 @@ def transform_plant_base(source: str) -> str:
     return source[:start] + updated + source[end:]
 
 
-def validate_contract(plant_base: str, seed_bank: str) -> None:
+def validate_contract(plant_base: str, seed_bank: str, placement_service: str) -> None:
     replace = method_body(seed_bank, "public void ReplacePlant(")
     if "TryReplacePlant(plant, type);" not in replace:
         raise ValueError("ReplacePlant compatibility wrapper is missing")
@@ -265,9 +295,9 @@ def validate_contract(plant_base: str, seed_bank: str) -> None:
         raise ValueError("The replacement prefab must be obtained before consuming the old plant")
     if try_replace.index("SpectatorList.Instance == null") > try_replace.index("plant.Dead();"):
         raise ValueError("PvP preflight must run before the old plant is killed")
-    plant_confirm = method_body(seed_bank, "public bool PlantConfirm(")
+    plant_confirm = method_body(placement_service, "public static bool TryPlacePlant(")
     if "SpectatorList.Instance != null" not in plant_confirm:
-        raise ValueError("PlantConfirm RatThis guard must be safe when SpectatorList is unavailable")
+        raise ValueError("PlantPlacementService RatThis guard must be safe when SpectatorList is unavailable")
 
     if not re.search(
         r"PlantConfirm\s*\(\s*newPlant\s*,\s*currGrid\s*,\s*-2\s*,\s*3\s*,",
@@ -301,9 +331,11 @@ def main() -> int:
     try:
         plant_base = PLANT_BASE.read_text(encoding="utf-8")
         seed_bank = SEED_BANK.read_text(encoding="utf-8")
-        new_seed_bank = transform_seed_bank(seed_bank)
+        placement_service = PLANT_PLACEMENT_SERVICE.read_text(encoding="utf-8")
+        new_seed_bank = transform_seed_bank(seed_bank, placement_service)
+        new_placement_service = transform_placement_service(placement_service)
         new_plant_base = transform_plant_base(plant_base)
-        validate_contract(new_plant_base, new_seed_bank)
+        validate_contract(new_plant_base, new_seed_bank, new_placement_service)
     except (OSError, ValueError) as exc:
         print(f"FrozenEvolution replacement-result validation failed: {exc}", file=sys.stderr)
         return 1
@@ -322,6 +354,14 @@ def main() -> int:
             new_plant_base.splitlines(keepends=True),
             fromfile="a/Assets/Scripts/01_Gameplay/Plants/PlantBase.cs",
             tofile="b/Assets/Scripts/01_Gameplay/Plants/PlantBase.cs",
+        )
+    )
+    patch += "".join(
+        difflib.unified_diff(
+            placement_service.splitlines(keepends=True),
+            new_placement_service.splitlines(keepends=True),
+            fromfile="a/Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs",
+            tofile="b/Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs",
         )
     )
     if not patch:

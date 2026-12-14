@@ -30,16 +30,17 @@ class PlantPlacementTransactionTests(unittest.TestCase):
     def setUpClass(cls):
         cls.seed_bank = source("Assets/Scripts/05_UI/SeedBank.cs")
         cls.plant_base = source("Assets/Scripts/01_Gameplay/Plants/PlantBase.cs")
+        cls.placement_service = source("Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs")
 
     def test_plant_confirm_rejects_unowned_grid_before_mutating_or_publishing(self):
-        body = method_body(self.seed_bank, "public bool PlantConfirm(")
+        body = method_body(self.placement_service, "public static bool TryPlacePlant(")
         map_check = body.index("placementMap.GridList.Contains(grid)")
-        first_mutation = body.index("plant.PlacePlayer = PlacePlayer")
+        first_mutation = body.index("plant.PlacePlayer = placePlayer")
         self.assertLess(map_check, first_mutation)
         self.assertIn("MapManager.Instance.GetCurrMap(grid.Position)", body)
 
     def test_online_pvp_dependencies_are_checked_before_initialization_and_spawn(self):
-        body = method_body(self.seed_bank, "public bool PlantConfirm(")
+        body = method_body(self.placement_service, "public static bool TryPlacePlant(")
         guard = body.index("PvPSelector.Instance == null || SpectatorList.Instance == null")
         init = body.index("plant.InitForPlace(")
         spawn = body.index("OnlineNetworkServer.Instance.SpawnPlant(plantSpawn)")
@@ -47,9 +48,9 @@ class PlantPlacementTransactionTests(unittest.TestCase):
         self.assertLess(init, spawn)
 
     def test_network_spawn_is_published_only_after_grid_commit(self):
-        body = method_body(self.seed_bank, "public bool PlantConfirm(")
+        body = method_body(self.placement_service, "public static bool TryPlacePlant(")
         init = body.index("plant.InitForPlace(")
-        grid_commit = body.index("SetGridInfo(")
+        grid_commit = body.index("ApplyGridInfo(")
         placed_event = body.index("plant.PlaceOverEvent()")
         spawn = body.index("OnlineNetworkServer.Instance.SpawnPlant(plantSpawn)")
         self.assertLess(init, grid_commit)

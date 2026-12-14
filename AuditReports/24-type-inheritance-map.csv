@@ -66,6 +66,7 @@ Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,IMultiplayerConnectionForm
 Assets/Scripts/00_Core/IMultiplayerSessionService.cs,MultiplayerSessionResult,,5
 Assets/Scripts/00_Core/IMultiplayerSessionService.cs,IMultiplayerSessionService,,25
 Assets/Scripts/00_Core/InputCompat.cs,InputCompat,,5
+Assets/Scripts/00_Core/IPlantPlacementContext.cs,IPlantPlacementContext,,5
 Assets/Scripts/00_Core/IPvpTeamResolver.cs,IPvpTeamResolver,,4
 Assets/Scripts/00_Core/ISeedBankAuxiliaryPresentation.cs,ISeedBankAuxiliaryPresentation,,1
 Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs,ISeedBankResourcePresentation,,1
@@ -158,7 +159,7 @@ Assets/Scripts/05_UI/NextWaveBtn.cs,NextWaveBtn,MonoBehaviour,4
 Assets/Scripts/05_UI/OverPanel.cs,OverPanel,MonoBehaviour,3
 Assets/Scripts/05_UI/PlantCard.cs,PlantCard,MonoBehaviour,7
 Assets/Scripts/05_UI/SaveOption.cs,SaveOption,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",7
-Assets/Scripts/05_UI/SeedBank.cs,SeedBank,MonoBehaviour,6
+Assets/Scripts/05_UI/SeedBank.cs,SeedBank,"MonoBehaviour, IPlantPlacementContext",6
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,SeedBankAuxiliaryPresentationAdapter,"MonoBehaviour, ISeedBankAuxiliaryPresentation, ISeedBankResourcePresentation",8
 Assets/Scripts/05_UI/SeedCChangePage.cs,SeedCChangePage,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",5
 Assets/Scripts/05_UI/SeedChooser.cs,SeedChooser,MonoBehaviour,5
@@ -265,7 +266,7 @@ Assets/Scripts/01_Gameplay/Plants/PlantAnimEvent.cs,PlantAnimEvent,MonoBehaviour
 Assets/Scripts/01_Gameplay/Plants/PlantBase.cs,PlantBase,MonoBehaviour,8
 Assets/Scripts/01_Gameplay/Plants/Plantern.cs,Plantern,PlantBase,4
 Assets/Scripts/01_Gameplay/Plants/PlantPlacementRules.cs,PlantPlacementRules,,5
-Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs,PlantPlacementService,,8
+Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs,PlantPlacementService,,10
 Assets/Scripts/01_Gameplay/Plants/PlantZombieAnimEvent.cs,PlantZombieAnimEvent,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/Plants/Pot.cs,Pot,PlantBase,3
 Assets/Scripts/01_Gameplay/Plants/PotatoMine.cs,PotatoMine,PlantBase,5

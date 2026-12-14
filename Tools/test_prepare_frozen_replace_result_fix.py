@@ -16,13 +16,16 @@ class FrozenReplaceResultTests(unittest.TestCase):
         root = MODULE_PATH.resolve().parents[1]
         cls.plant_base = (root / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs").read_text(encoding="utf-8")
         cls.seed_bank = (root / "Assets/Scripts/05_UI/SeedBank.cs").read_text(encoding="utf-8")
+        cls.placement_service = (root / "Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs").read_text(encoding="utf-8")
 
     def test_real_source_is_migrated_and_generator_is_idempotent(self):
-        seed = TOOL.transform_seed_bank(self.seed_bank)
+        seed = TOOL.transform_seed_bank(self.seed_bank, self.placement_service)
+        service = TOOL.transform_placement_service(self.placement_service)
         plant = TOOL.transform_plant_base(self.plant_base)
         self.assertEqual(seed, self.seed_bank)
+        self.assertEqual(service, self.placement_service)
         self.assertEqual(plant, self.plant_base)
-        TOOL.validate_contract(plant, seed)
+        TOOL.validate_contract(plant, seed, service)
 
         wrapper = TOOL.method_body(seed, "public void ReplacePlant(")
         self.assertIn("TryReplacePlant(plant, type);", wrapper)
@@ -42,11 +45,11 @@ class FrozenReplaceResultTests(unittest.TestCase):
         )
 
     def test_pvp_preflight_occurs_before_old_plant_is_consumed(self):
-        seed = TOOL.transform_seed_bank(self.seed_bank)
+        seed = TOOL.transform_seed_bank(self.seed_bank, self.placement_service)
         method = TOOL.method_body(seed, "public PlantReplaceResult TryReplacePlant(")
         self.assertLess(method.index("SpectatorList.Instance == null"), method.index("plant.Dead();"))
         self.assertLess(method.index("GetNewPlant(type)"), method.index("plant.Dead();"))
-        plant_confirm = TOOL.method_body(seed, "public bool PlantConfirm(")
+        plant_confirm = TOOL.method_body(self.placement_service, "public static bool TryPlacePlant(")
         self.assertIn("SpectatorList.Instance != null", plant_confirm)
 
     def test_rejects_unexpected_frozen_callsite(self):
@@ -60,9 +63,9 @@ class FrozenReplaceResultTests(unittest.TestCase):
 
     def test_rejects_duplicate_or_preexisting_result_api(self):
         with self.assertRaises(ValueError):
-            TOOL.transform_seed_bank(self.seed_bank + self.seed_bank)
+            TOOL.transform_seed_bank(self.seed_bank + self.seed_bank, self.placement_service)
         with self.assertRaises(ValueError):
-            TOOL.transform_seed_bank(self.seed_bank + "\npublic enum PlantReplaceResult { Replaced }")
+            TOOL.transform_seed_bank(self.seed_bank + "\npublic enum PlantReplaceResult { Replaced }", self.placement_service)
 
 
 if __name__ == "__main__":

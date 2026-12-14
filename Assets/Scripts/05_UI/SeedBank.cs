@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour
+public class SeedBank : MonoBehaviour, IPlantPlacementContext
 {
     public int CardNum = 4;
 
@@ -1755,167 +1755,26 @@ public class SeedBank : MonoBehaviour
         int SPcode,
         string PlacePlayer)
     {
-        if (plant == null || grid == null || PlantManager.Instance == null ||
-            PlayerManager.Instance == null || LV.Instance == null ||
-            GameManager.Instance == null || MapManager.Instance == null)
-            return false;
-
-        MapBase placementMap = MapManager.Instance.GetCurrMap(grid.Position);
-        if (placementMap == null || placementMap.GridList == null ||
-            !placementMap.GridList.Contains(grid))
-        {
-            Debug.LogWarning(
-                "[SeedBank] PlantConfirm rejected a grid that is not owned by the map resolved from its world position.",
-                this);
-            return false;
-        }
-
-        plant.PlacePlayer = PlacePlayer;
-
-        bool sendOnlineSpawn =
-            GameManager.Instance.isServer &&
-            OnlineNetworkServer.Instance != null;
-        if (sendOnlineSpawn && LV.Instance.CurrLVType == LVType.PvP &&
-            (PvPSelector.Instance == null || SpectatorList.Instance == null))
-        {
-            Debug.LogError(
-                "[SeedBank] Refusing online PvP plant placement because PvPSelector or SpectatorList is not initialized.",
-                this);
-            return false;
-        }
-
-        int onlineId = sendOnlineSpawn
-            ? OnlineNetworkServer.Instance.ItemId
-            : 0;
-        PlantType spawnedPlantType = plant.GetPlantType();
-
-        if (SPcode == 2)
-        {
-            PlantBase imitaterBase = PlantManager.Instance.GetNewPlant(PlantType.Imitater);
-            Imitater component = imitaterBase != null ? imitaterBase.GetComponent<Imitater>() : null;
-            if (component == null)
-            {
-                if (imitaterBase != null) Object.Destroy(imitaterBase.gameObject);
-                Object.Destroy(plant.gameObject);
-                return false;
-            }
-
-            component.CopyPlantInfo(plant);
-            component.PlacePlayer = PlacePlayer;
-            // Preserve the network identity when the temporary selected plant
-            // is replaced by the Imitater instance on host and remote clients.
-            component.OnlineId = plant.OnlineId;
-
-            plant.Dead(
-                false,
-                0f,
-                true,
-                false
-            );
-
-            plant = component;
-        }
-
-        if (sendOnlineSpawn)
-            plant.OnlineId = onlineId;
-
-        if (NeedSun == -1)
-        {
-            UIPlantCardNC card =
-                GetPlantNc(
-                    plant.GetPlantType()
-                );
-
-            if (card != null)
-                NeedSun = card.NeedNum;
-        }
-
-        if (LV.Instance.LvSpStates != null &&
-            LV.Instance.LvSpStates.Contains(LVSpState.FreeDay))
-            NeedSun = 0;
-
-        if (!plant.InitForPlace(
-            grid,
-            CurrOrderNum,
-            SPcode != 3
-        ))
-        {
-            Debug.LogWarning(
-                "[SeedBank] Plant initialization failed; the placement was not committed or published.",
-                plant);
-            return false;
-        }
-
-        if (PlantManager.Instance.plants == null)
-            PlantManager.Instance.plants = new List<PlantBase>();
-        if (!PlantManager.Instance.plants.Contains(plant))
-            PlantManager.Instance.plants.Add(plant);
-
-        SetGridInfo(
+        return PlantPlacementService.TryPlacePlant(
             plant,
             grid,
             NeedSun,
-            PlacePlayer
-        );
+            SPcode,
+            PlacePlayer,
+            this);
+    }
 
+    int IPlantPlacementContext.CurrentOrderNum => CurrOrderNum;
+
+    int? IPlantPlacementContext.ResolvePlantCost(PlantType plantType)
+    {
+        UIPlantCardNC card = GetPlantNc(plantType);
+        return card != null ? (int?)card.NeedNum : null;
+    }
+
+    void IPlantPlacementContext.AdvanceOrder()
+    {
         CurrOrderNum++;
-
-        if (NeedSun == -2)
-            NeedSun = 0;
-
-        if (plant.IsZombiePlant)
-        {
-            PlayerManager.Instance.AddSunNum(
-                -NeedSun,
-                false,
-                PlacePlayer
-            );
-        }
-        else
-        {
-            PlayerManager.Instance.AddSunNum(
-                -NeedSun,
-                true,
-                PlacePlayer
-            );
-        }
-
-        if (SPcode == 1)
-            plant.OpenBlackAndWhite(true);
-
-        if (LV.Instance.CurrLVType == LVType.PvP &&
-            PvPSelector.Instance != null &&
-            SpectatorList.Instance != null &&
-            !PvPSelector.Instance.IsSameTeam(PlacePlayer))
-        {
-            plant.RatThis(true);
-        }
-
-        plant.PlaceOverEvent();
-
-        // Publish only after map membership, plant initialization and grid
-        // ownership have all succeeded on the authoritative host.
-        if (sendOnlineSpawn)
-        {
-            PlantSpawn plantSpawn = new PlantSpawn
-            {
-                OnlineId = onlineId,
-                plantType = spawnedPlantType,
-                PlacePlayer = PlacePlayer,
-                GridPos = grid.Position,
-                SPcode = SPcode
-            };
-
-            if (LV.Instance.CurrLVType == LVType.PvP &&
-                !PvPSelector.Instance.IsSameTeam(PlacePlayer))
-            {
-                plantSpawn.GridPos = new Vector2(-grid.Position.x, grid.Position.y);
-            }
-
-            OnlineNetworkServer.Instance.SpawnPlant(plantSpawn);
-        }
-
-        return true;
     }
 
     public void SetGridInfo(

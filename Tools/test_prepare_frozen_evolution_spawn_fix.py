@@ -68,11 +68,12 @@ class FrozenEvolutionSpawnFixTests(unittest.TestCase):
         root = MODULE_PATH.resolve().parents[1]
         plant_base = (root / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs").read_text(encoding="utf-8")
         seed_bank = (root / "Assets/Scripts/05_UI/SeedBank.cs").read_text(encoding="utf-8")
+        placement_service = (root / "Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs").read_text(encoding="utf-8")
         client = (root / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs").read_text(encoding="utf-8")
         server = (root / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")
-        TOOL.validate_producer_and_authority(plant_base, seed_bank, client, server)
+        TOOL.validate_producer_and_authority(plant_base, seed_bank, placement_service, client, server)
         fixed = TOOL.transform(client)
-        TOOL.validate_producer_and_authority(plant_base, seed_bank, fixed, server)
+        TOOL.validate_producer_and_authority(plant_base, seed_bank, placement_service, fixed, server)
         self.assertEqual(TOOL.transform(fixed), fixed)
 
 

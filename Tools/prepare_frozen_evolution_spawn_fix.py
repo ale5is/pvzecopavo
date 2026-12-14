@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CLIENT = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs"
 PLANT_BASE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs"
 SEED_BANK = ROOT / "Assets/Scripts/05_UI/SeedBank.cs"
+PLANT_PLACEMENT_SERVICE = ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs"
 SERVER = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs"
 
 
@@ -76,6 +77,7 @@ def method_body(source: str, signature: str) -> str:
 def validate_producer_and_authority(
     plant_base_source: str,
     seed_bank_source: str,
+    placement_service_source: str,
     client_source: str,
     server_source: str,
 ) -> None:
@@ -102,9 +104,9 @@ def validate_producer_and_authority(
     ):
         raise ValueError("ReplacePlant no longer publishes SPcode=3 with NeedSun=-2")
 
-    plant_confirm = method_body(seed_bank_source, "public bool PlantConfirm(")
-    if "SPcode != 3" not in plant_confirm or not re.search(
-        r"if\s*\(NeedSun\s*==\s*-2\)\s*NeedSun\s*=\s*0\s*;",
+    plant_confirm = method_body(placement_service_source, "public static bool TryPlacePlant(")
+    if "spCode != 3" not in plant_confirm or not re.search(
+        r"if\s*\(needSun\s*==\s*-2\)\s*needSun\s*=\s*0\s*;",
         plant_confirm,
     ):
         raise ValueError("PlantConfirm no longer preserves the SPcode=3/no-cost contract")
@@ -176,11 +178,12 @@ def main() -> int:
     try:
         plant_base = PLANT_BASE.read_text(encoding="utf-8")
         seed_bank = SEED_BANK.read_text(encoding="utf-8")
+        placement_service = PLANT_PLACEMENT_SERVICE.read_text(encoding="utf-8")
         client = CLIENT.read_text(encoding="utf-8")
         server = SERVER.read_text(encoding="utf-8")
-        validate_producer_and_authority(plant_base, seed_bank, client, server)
+        validate_producer_and_authority(plant_base, seed_bank, placement_service, client, server)
         updated = transform(client)
-        validate_producer_and_authority(plant_base, seed_bank, updated, server)
+        validate_producer_and_authority(plant_base, seed_bank, placement_service, updated, server)
     except (OSError, ValueError) as exc:
         print(f"FrozenEvolution contract validation failed: {exc}", file=sys.stderr)
         return 1
