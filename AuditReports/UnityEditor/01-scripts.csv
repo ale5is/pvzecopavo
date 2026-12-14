@@ -164,7 +164,7 @@
 "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs",53151,1,100,0,0,25,1
 "Assets/Scripts/01_Gameplay/Plants/Plantern.cs",1746,1,6,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/PlantPlacementRules.cs",3584,1,2,0,0,0,0
-"Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs",13582,2,3,0,0,0,0
+"Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs",17829,2,5,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/PlantZombieAnimEvent.cs",533,1,6,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/Pot.cs",477,1,0,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/PotatoMine.cs",3184,1,9,0,0,0,0
@@ -452,7 +452,7 @@
 "Assets/Scripts/05_UI/OverPanel.cs",368,1,2,0,0,0,0
 "Assets/Scripts/05_UI/PlantCard.cs",41914,1,31,2,0,7,2
 "Assets/Scripts/05_UI/SaveOption.cs",3273,1,6,0,0,0,0
-"Assets/Scripts/05_UI/SeedBank.cs",56518,2,53,3,0,3,2
+"Assets/Scripts/05_UI/SeedBank.cs",51433,2,52,3,0,3,2
 "Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs",2030,1,9,0,0,0,4
 "Assets/Scripts/05_UI/SeedCChangePage.cs",1072,1,4,1,0,0,0
 "Assets/Scripts/05_UI/SeedChooser.cs",14567,1,20,4,0,0,8

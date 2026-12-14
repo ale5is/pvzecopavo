@@ -3,9 +3,9 @@ using SocketSave;
 using UnityEngine;
 
 /// <summary>
-/// Applies the gameplay relationships between a plant and the other plants
-/// already occupying its grid. UI-facing components remain compatibility
-/// facades, while the actual grid mutation lives in gameplay.
+/// Owns plant placement validation, transaction, replacement and grid mutation.
+/// UI-facing components remain compatibility facades and supply only the
+/// legacy card-cost and render-order context through IPlantPlacementContext.
 /// </summary>
 public static class PlantPlacementService
 {
@@ -16,6 +16,143 @@ public static class PlantPlacementService
         NotStarted,
         Replaced,
         OldPlantRemoved
+    }
+
+    public static bool CanPlacePlant(
+        PlantBase plant,
+        Grid grid,
+        int needSun,
+        string placePlayer,
+        IPlantPlacementContext placementContext)
+    {
+        if (plant == null || grid == null || LV.Instance == null ||
+            PlayerManager.Instance == null)
+            return false;
+
+        if (needSun == -1)
+        {
+            int? resolvedCost = placementContext != null
+                ? placementContext.ResolvePlantCost(plant.GetPlantType())
+                : null;
+            if (!resolvedCost.HasValue)
+                return false;
+
+            needSun = resolvedCost.Value;
+        }
+
+        if (LV.Instance.LvSpStates != null &&
+            LV.Instance.LvSpStates.Contains(LVSpState.FreeDay))
+        {
+            needSun = 0;
+        }
+
+        if (plant.IsZombiePlant)
+        {
+            if (PlayerManager.Instance.GetSunNum(false, placePlayer) < needSun)
+            {
+                return false;
+            }
+        }
+        else if (PlayerManager.Instance.GetSunNum(true, placePlayer) < needSun)
+        {
+            return false;
+        }
+
+        if (LV.Instance.CurrLVType == LVType.PvP)
+        {
+            if (PvPSelector.Instance == null)
+                return false;
+
+            if (grid.CurrGridType != TeamType.Normal)
+            {
+                bool isRedTeam = PvPSelector.Instance.RedTeamNames.Contains(placePlayer);
+                if (isRedTeam && grid.CurrGridType == TeamType.BlueTeam)
+                {
+                    return false;
+                }
+
+                if (!isRedTeam && grid.CurrGridType == TeamType.RedTeam)
+                {
+                    return false;
+                }
+            }
+
+            if (grid.CurrPlantBase != null &&
+                !PvPSelector.Instance.IsSameTeam(placePlayer, grid.CurrPlantBase.PlacePlayer))
+            {
+                return false;
+            }
+        }
+
+        if (grid.IceRoadNum > 0 ||
+            (grid.Vases != null && grid.Vases.Count > 0) ||
+            grid.HaveCrater ||
+            grid.isOccupied ||
+            grid.isEmpty)
+        {
+            return false;
+        }
+
+        if (plant.GetPlantType() == PlantType.Gravebuster)
+        {
+            return grid.HaveGraveStone && grid.CurrPlantBase == null;
+        }
+
+        if (grid.HaveGraveStone)
+            return false;
+
+        if (!plant.isHaveSpecialCheck)
+        {
+            if (plant.BasePlant == PlantType.Nope)
+                return CanPlaceOnGridWithPlayerPermission(plant, grid, placePlayer);
+
+            if (grid.CurrPlantBase != null)
+            {
+                if (grid.CurrPlantBase.GetPlantType() == plant.BasePlant &&
+                    grid.CurrPlantBase.CarryPlant == null)
+                {
+                    return true;
+                }
+
+                if (grid.CurrPlantBase.CarryPlant != null &&
+                    grid.CurrPlantBase.CarryPlant.GetPlantType() == plant.BasePlant)
+                {
+                    return true;
+                }
+            }
+
+            if (plant.BasePlantSunNum < 0 || needSun == -2)
+            {
+                return CanPlaceOnGridWithPlayerPermission(plant, grid, placePlayer);
+            }
+
+            int requiredSun = needSun + plant.BasePlantSunNum + NoBasePlantExtra;
+            if (PlayerManager.Instance.GetSunNum(true, placePlayer) >= requiredSun)
+            {
+                return CanPlaceOnGridWithPlayerPermission(plant, grid, placePlayer);
+            }
+        }
+        else if (plant.SpecialPlantCheck(grid, needSun, placePlayer))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool CanPlaceOnGridWithPlayerPermission(
+        PlantBase plant,
+        Grid grid,
+        string placePlayer)
+    {
+        GameManager gameManager = GameManager.Instance;
+        var localSave = gameManager != null ? gameManager.LocalPlayerSave : null;
+        bool allowFirstAidNut = localSave != null &&
+            ((localSave.SpItems != null &&
+              localSave.SpItems.Contains(SpItem.FirstAidNut)) ||
+             placePlayer != localSave.playerName);
+
+        return PlantPlacementRules.CanPlaceOnGrid(plant, grid, allowFirstAidNut);
     }
 
     public static bool TryPlacePlant(
