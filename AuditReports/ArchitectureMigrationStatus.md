@@ -30,6 +30,7 @@ This file records verified ownership and migration state. It does not represent 
 | SeedBank zombie placement | `ZombiePlacementService` now owns `CheckZombie` validation and `ZombieConfirm` commit, including moon-cost lookup through `IZombiePlacementContext`, Bungi placement exception, PvP team/grid rules, manager update, rat effects and currency debit. `SeedBank` keeps its public methods as facades; PlantCard, RottenImitater and OnlineNetworkServer callers are unchanged. |
 | FrozenEvolution replacement | `PlantPlacementService.TryReplacePlant` now owns replacement preflight, PvP dependency checks, prefab creation, old-plant consumption and the free `SPcode=3` replacement transaction. `SeedBank.PlantReplaceResult`, `ReplacePlant` and `TryReplacePlant` remain compatibility facades that map gameplay results; `PlantBase.Frozen` callers are unchanged. FrozenEvolution patch generators now validate the service owner. |
 | Camera focus ownership completion | `MapFocusRegistry.FocusedMap` is the shared read boundary for current temperature and weather context. `MapBase` has no concrete UI field, and the current-map value is no longer serialized as a mutable field on `CameraControl`. Existing scene/prefab object identities and the separate weather-adapter binding are preserved. The Editor audit now exercises the registry with real FrontYard/BackYard prefab components. |
+| SeedBank cooldown service | `SeedBankCooldownService` owns first-match cooldown reset, client-authority rejection, failed-card reset by CardId, bulk start and bulk clear. It consumes `ISeedBankCooldownCard`; `PlantCard` adapts its existing timer and `CanPlace` property without changing serialized fields. `SeedBank` retains `ClearCD`, `PlantFailClearCD`, `StartAllCD` and `ClearAllCD` as compatibility facades; the host publication callback remains supplied by SeedBank and is invoked only after a successful reset. |
 
 ## Scene ownership still pending
 
@@ -43,7 +44,7 @@ This file records verified ownership and migration state. It does not represent 
 
 ## Current static inventory
 
-- 533 C# scripts; 6,660 `.meta` files; `SCRIPT_MAP` has no missing or stale rows.
+- 535 C# scripts; 6,662 `.meta` files; `SCRIPT_MAP` has no missing or stale rows.
 - 3 scenes, 250 prefabs, 1,633 scene GameObjects, 14,377 component records.
 - 17,344 serialized GUID references; 0 duplicate GUIDs.
 - 427 AnimationEvents; 0 names without same-name method candidates.
@@ -54,12 +55,13 @@ This file records verified ownership and migration state. It does not represent 
 
 ## Validation actually executed
 
-- Python static suite: **268/268 passed**.
+- Python static suite: **276/276 passed**.
 - Python `compileall`: passed.
 - Unity 2022.3.62f3 batchmode script compilation: passed after the extraction; one unrelated existing `CS0219` warning remains in `ZombieManager.cs`.
 - `git diff --check`: passed for source, tests, workflows, tools and reports. `level0.unity` retains Unity's canonical empty serialized scalars (which Git flags as trailing whitespace); it was checked through Unity save/reopen and scene-identity validation instead of mass-normalizing YAML.
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: completed successfully.
 - `MapFocusRegistryMigration.ValidateCurrentProject`: PASS against loaded FrontYard and BackYard prefab components; verifies focused/unfocused temperature dispatch, focused-map refresh, focused-map ownership and presentation-before-world ordering. `ProjectAuditRunner.RunBatch` completed after this integration.
+- `SeedBankCooldownServiceMigration.ValidateCurrentProject`: PASS with fake card contracts; verifies client rejection before mutation/publication, first matching host reset, post-reset server callback, CardId-scoped failed reset, and the distinct bulk `CanPlace`/timer operations.
 - Editor integration checks passed for multiplayer presentation/session, global effect state/presenter, profile filesystem storage, settings persistence/normalization, level progress recovery/result rules, and SeedBank auxiliary presentation dispatch.
 - SeedBank resource-counter migration passed Editor save/reopen; original Sun/Moon TextMesh component fileIDs `2334` and `2335` remain bound on the adapter. Preview Scene verified both counter updates through `ISeedBankResourcePresentation`.
 - Plant/grid compatibility extraction passed five focused source-contract tests; the existing plant-placement transaction tests also passed. Unity Play Mode behavior for these placement rules has not yet been exercised in this slice.
@@ -70,6 +72,7 @@ This file records verified ownership and migration state. It does not represent 
 - FrozenEvolution patch-preparation tools now validate the `PlantPlacementService` transaction owner (including SPcode=3/no-cost and `SpectatorList` safety) instead of searching for implementation inside the `SeedBank` facade; both generators remain idempotent.
 - Zombie placement extraction passed six focused tests for card-cost preflight, Bungi/team rules, PvP initialization, manager update failure cleanup, rat behavior, resource debit and compatible SeedBank facade dispatch. No live multiplayer or Play Mode zombie placement test has been run.
 - Camera map-focus extraction and completion are guarded by twelve focused tests covering registry order, focused-map ownership, temperature notifications, identity-safe unregistration, subsystem reset, enabled-component registration, scene/prefab binding removal, Editor integration invocation, and the preserved `UpdateTempt` guards. No Play Mode map-switch test has been run yet.
+- SeedBank cooldown extraction passed eight focused tests for interface boundaries, client authority, first-match host reset/publication, CardId failure reset, bulk operation semantics, PlantCard adapter mapping and SeedBank compatibility facades. The Editor migration also executed those operations against fake cards. Live network publication and Play Mode coroutine timing remain untested.
 - Scene migration checks verified existing GlobalObjectIds, component identities, serialized bindings, and the unchanged GameObject count/Transform/sibling state for the SeedBank auxiliary adapter migration.
 
 ## Not yet validated
@@ -83,7 +86,7 @@ This file records verified ownership and migration state. It does not represent 
 
 ## Next coherent work
 
-1. Continue SeedBank ownership separation: many callers still use `SeedBank.Instance` for card selection, resource UI and auxiliary behavior; move those remaining contracts incrementally while preserving the gameplay-owned placement rules, grid mutation and transaction services.
+1. Continue SeedBank ownership separation: many callers still use `SeedBank.Instance` for card selection, resource UI and auxiliary behavior; move those remaining contracts incrementally while preserving the gameplay-owned placement rules, grid mutation, transaction and cooldown services.
 2. Continue auditing camera-following weather effects against Canvas/Managers references and lifecycle. Do not move camera children until renderer ordering and scene transitions are verified.
 3. Continue `GameManager` extraction for active profile state and presentation orchestration; keep its facade until every caller has migrated.
 4. Extract remaining Canvas coordination only after persistent UnityEvent and serialized-field contracts are mapped.

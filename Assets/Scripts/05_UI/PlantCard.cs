@@ -4,7 +4,7 @@ using SocketSave;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public class PlantCard : MonoBehaviour
+public class PlantCard : MonoBehaviour, ISeedBankCooldownCard
 {
     public int OnlineId;
 
@@ -31,6 +31,19 @@ public class PlantCard : MonoBehaviour
     public ZombieType CardZombieType;
 
     public float currTimeForCd;
+
+    int ISeedBankCooldownCard.CooldownCardId => CardId;
+    PlantType ISeedBankCooldownCard.CooldownPlantType => CardPlantType;
+    float ISeedBankCooldownCard.RemainingCooldown
+    {
+        get => currTimeForCd;
+        set => currTimeForCd = value;
+    }
+    bool ISeedBankCooldownCard.CanPlace
+    {
+        get => CanPlace;
+        set => CanPlace = value;
+    }
 
     private bool canPlace;
 

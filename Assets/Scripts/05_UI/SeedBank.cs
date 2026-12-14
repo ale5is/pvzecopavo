@@ -867,14 +867,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
 
     public void PlantFailClearCD(int cardID)
     {
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null && slotList[i].CardId == cardID)
-            {
-                slotList[i].currTimeForCd = 0f;
-                break;
-            }
-        }
+        SeedBankCooldownService.ClearFailedCooldown(slotList, cardID);
     }
 
     public void ChangeCard(
@@ -1404,58 +1397,33 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
 
     public bool ClearCD(PlantType type)
     {
-        if (GameManager.Instance == null)
+        GameManager manager = GameManager.Instance;
+        if (manager == null)
             return false;
 
         // A client cannot authoritatively clear a multiplayer cooldown. The
         // old type-8 packet carried only a card ID and a client-chosen bool,
         // so a modified client could instantly ready any selected card.
-        if (GameManager.Instance != null &&
-            GameManager.Instance.isClient)
-        {
-            return false;
-        }
-
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null &&
-                slotList[i].CardPlantType == type &&
-                slotList[i].currTimeForCd > 0f)
-            {
-                slotList[i].currTimeForCd = 0f;
-
-                if (GameManager.Instance.isServer &&
-                    OnlineNetworkServer.Instance != null)
-                {
-                    OnlineNetworkServer.Instance.SendHostCD(
-                        slotList[i].CardId,
-                        true
-                    );
-                }
-
-                return true;
-            }
-        }
-
-        return false;
+        OnlineNetworkServer server = manager.isServer
+            ? OnlineNetworkServer.Instance
+            : null;
+        return SeedBankCooldownService.ClearCooldown(
+            slotList,
+            type,
+            manager.isClient,
+            server != null
+                ? (System.Action<int>)(cardId => server.SendHostCD(cardId, true))
+                : null);
     }
 
     public void StartAllCD()
     {
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null)
-                slotList[i].CanPlace = false;
-        }
+        SeedBankCooldownService.StartAllCooldowns(slotList);
     }
 
     public void ClearAllCD()
     {
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null)
-                slotList[i].currTimeForCd = 0f;
-        }
+        SeedBankCooldownService.ClearAllCooldowns(slotList);
     }
 
     public void LikeColumnPlace(
