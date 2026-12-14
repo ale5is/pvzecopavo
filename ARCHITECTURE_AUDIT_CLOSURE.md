@@ -2219,3 +2219,26 @@ Se completó el siguiente consumidor de `SeedBank` sin cambiar la lógica de niv
 ### 58.2 Siguiente consumidor
 
 `LVManager` queda desacoplado salvo su binding de composición en `Awake`. Los siguientes consumidores directos con más referencias son `PlayerManager` (18), `SetPanel` (12) y `OnlineNetworkServer` (12). El siguiente lote debe separar `PlayerManager` según su responsabilidad de presentación de recursos, manteniendo la distinción entre jugador local/equipo y los caminos de host/cliente. PR #4 permanece Draft y sin merge.
+
+## 59. Desacoplamiento de PlayerManager de la fachada SeedBank (14-12-2026)
+
+`PlayerManager` dejó de llamar a `SeedBank.Instance.UpdateSunNum/UpdateMoonNum` en sus rutas de recursos. Se reutilizó el contrato de presentación existente `ISeedBankResourcePresentation`; no se creó un segundo contrato con las mismas operaciones:
+
+- `PlayerManager` conserva una referencia `[NonSerialized]` al contrato y escribe los contadores mediante `SetSunAmount`/`SetMoonAmount`.
+- `SeedBank` expone `ResourceCounterPresentation` como punto de composición sobre el adaptador ya serializado en escena. Ambos componentes se enlazan desde `Awake`, de modo que se cubren los dos órdenes de inicialización.
+- `SeedBank.OnDestroy` desvincula la referencia por identidad; una instancia antigua no borra una referencia distinta ya inyectada.
+- Se preservaron las condiciones de visualización para el jugador local, equipo rojo/azul y PvP; la actualización de los pools de recursos y los mensajes `SunNumBag` de red permanecen en `PlayerManager` sin cambios.
+- El único uso restante de `SeedBank.Instance` en `PlayerManager` es el binding de composición de `Awake`. No se alteraron campos serializados, DTO, códigos de mensaje, autoridad, transporte ni referencias de escena.
+- `PlayerManagerSeedBankPresentationMigration` valida los dos órdenes de `Awake` y el unbind al destruir `SeedBank`; está integrado en `ProjectAuditRunner.RunBatch`.
+
+### 59.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success`; se mantiene únicamente la advertencia previa `ZombieManager.cs(1629,7)` por variable asignada y no usada.
+- `ProjectAuditRunner.RunBatch`: exit code 0; las pruebas Editor de `PlantCard`, `LVManager` y `PlayerManager` informaron `PASS`.
+- Suite Python: 344/344 PASS; `compileall Tools`: PASS; `git diff --check`: PASS.
+- Auditoría estática: 555 scripts, 6.682 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas del catálogo. `Assets/SCRIPT_MAP.csv` tiene 555 filas y conserva la única colisión conocida `SwampStone.cs`.
+- Los informes de callsites, dependencias, catálogo, mapa y bindings de managers se regeneraron desde el árbol actualizado.
+
+### 59.2 Siguiente consumidor
+
+Los 18 accesos previos de `PlayerManager` quedan reducidos al binding de composición (dos menciones al singleton dentro de `Awake`); las escrituras de HUD usan ahora el contrato de presentación. El siguiente frente acotado es `SetPanel` (12 accesos), que debe mantener los ajustes de selector y cooldown sin cambiar el formato de `SettingSave`. `OnlineNetworkServer` (12) queda después por su mayor sensibilidad de autoridad y protocolo.

@@ -30,6 +30,7 @@ Assets/Editor/NormalSpriteCatalogMigration.cs,NormalSpriteCatalogMigration,,13
 Assets/Editor/NormalSpriteCatalogMigration.cs,ReferenceRecord,,33
 Assets/Editor/PlantCardPlacementContextMigration.cs,PlantCardPlacementContextMigration,,7
 Assets/Editor/PlantCardPlacementContextMigration.cs,TestContext,IPlantCardSeedBankContext,9
+Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,PlayerManagerSeedBankPresentationMigration,,7
 Assets/Editor/ProfileStorageServiceMigration.cs,ProfileStorageServiceMigration,,12
 Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
 Assets/Editor/SceneOwnershipReferenceAudit.cs,SceneOwnershipReferenceAudit,,17

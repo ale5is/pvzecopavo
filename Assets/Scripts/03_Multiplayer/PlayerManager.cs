@@ -9,6 +9,8 @@ public class PlayerManager : MonoBehaviour
 {
 	private UnityAction SunNumUpdateAction;
 
+    [System.NonSerialized] private ISeedBankResourcePresentation seedBankResourcePresentation;
+
 	public static PlayerManager Instance;
 
 	public bool IsDebug;
@@ -45,8 +47,8 @@ public class PlayerManager : MonoBehaviour
             bool showForLocalPlayer = LV.Instance == null ||
                 LV.Instance.CurrLVType != LVType.PvP ||
                 (PvPSelector.Instance != null && PvPSelector.Instance.LocalIsRedTeam);
-            if (showForLocalPlayer && SeedBank.Instance != null)
-                SeedBank.Instance.UpdateSunNum(sunNum.ToString());
+            if (showForLocalPlayer)
+                seedBankResourcePresentation?.SetSunAmount(sunNum.ToString());
 
             SunNumUpdateAction?.Invoke();
             if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
@@ -73,8 +75,8 @@ public class PlayerManager : MonoBehaviour
             bool showForLocalPlayer = LV.Instance == null ||
                 LV.Instance.CurrLVType != LVType.PvP ||
                 (PvPSelector.Instance != null && PvPSelector.Instance.LocalIsRedTeam);
-            if (showForLocalPlayer && SeedBank.Instance != null)
-                SeedBank.Instance.UpdateMoonNum(moonNum.ToString());
+            if (showForLocalPlayer)
+                seedBankResourcePresentation?.SetMoonAmount(moonNum.ToString());
 
             SunNumUpdateAction?.Invoke();
             if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
@@ -99,9 +101,8 @@ public class PlayerManager : MonoBehaviour
 
             sunNumTeam = Mathf.Clamp(value, 0f, value == 1000000f ? 1000000f : 10000f);
             if (LV.Instance != null && LV.Instance.CurrLVType == LVType.PvP &&
-                PvPSelector.Instance != null && PvPSelector.Instance.LocalIsBlueTeam &&
-                SeedBank.Instance != null)
-                SeedBank.Instance.UpdateSunNum(sunNumTeam.ToString());
+                PvPSelector.Instance != null && PvPSelector.Instance.LocalIsBlueTeam)
+                seedBankResourcePresentation?.SetSunAmount(sunNumTeam.ToString());
 
             SunNumUpdateAction?.Invoke();
             if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
@@ -126,9 +127,8 @@ public class PlayerManager : MonoBehaviour
 
             moonNumTeam = Mathf.Clamp(value, 0f, value == 1000000f ? 1000000f : 10000f);
             if (LV.Instance != null && LV.Instance.CurrLVType == LVType.PvP &&
-                PvPSelector.Instance != null && PvPSelector.Instance.LocalIsBlueTeam &&
-                SeedBank.Instance != null)
-                SeedBank.Instance.UpdateMoonNum(moonNumTeam.ToString());
+                PvPSelector.Instance != null && PvPSelector.Instance.LocalIsBlueTeam)
+                seedBankResourcePresentation?.SetMoonAmount(moonNumTeam.ToString());
 
             SunNumUpdateAction?.Invoke();
             if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
@@ -182,11 +182,8 @@ public class PlayerManager : MonoBehaviour
                     SunNum = MoonNum = SunNumTeam = MoonNumTeam = 1000000f;
                 }
 
-                if (SeedBank.Instance != null)
-                {
-                    SeedBank.Instance.UpdateSunNum("无限");
-                    SeedBank.Instance.UpdateMoonNum("无限");
-                }
+                seedBankResourcePresentation?.SetSunAmount("无限");
+                seedBankResourcePresentation?.SetMoonAmount("无限");
                 sunInfinite = true;
                 SunNumUpdateAction?.Invoke();
             }
@@ -202,15 +199,12 @@ public class PlayerManager : MonoBehaviour
                         PvPSelector.Instance != null &&
                         PvPSelector.Instance.LocalIsBlueTeam;
 
-                    if (SeedBank.Instance != null)
-                    {
-                        SeedBank.Instance.UpdateSunNum(
-                            (showBlueTeam ? sunNumTeam : sunNum).ToString()
-                        );
-                        SeedBank.Instance.UpdateMoonNum(
-                            (showBlueTeam ? moonNumTeam : moonNum).ToString()
-                        );
-                    }
+                    seedBankResourcePresentation?.SetSunAmount(
+                        (showBlueTeam ? sunNumTeam : sunNum).ToString()
+                    );
+                    seedBankResourcePresentation?.SetMoonAmount(
+                        (showBlueTeam ? moonNumTeam : moonNum).ToString()
+                    );
 
                     SunNumUpdateAction?.Invoke();
                 }
@@ -236,7 +230,20 @@ public class PlayerManager : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+        if (SeedBank.Instance != null)
+            BindSeedBankResourcePresentation(SeedBank.Instance.ResourceCounterPresentation);
 	}
+
+    public void BindSeedBankResourcePresentation(ISeedBankResourcePresentation presentation)
+    {
+        seedBankResourcePresentation = presentation;
+    }
+
+    public void UnbindSeedBankResourcePresentation(ISeedBankResourcePresentation presentation)
+    {
+        if (ReferenceEquals(seedBankResourcePresentation, presentation))
+            seedBankResourcePresentation = null;
+    }
 
 	private void SetMoney(int money2)
 	{
@@ -359,16 +366,16 @@ public class PlayerManager : MonoBehaviour
             if (useTeamPool) sunNumTeam = receivedValue;
             else sunNum = receivedValue;
 
-            if (isLocalTeam && SeedBank.Instance != null)
-                SeedBank.Instance.UpdateSunNum((useTeamPool ? sunNumTeam : sunNum).ToString());
+            if (isLocalTeam)
+                seedBankResourcePresentation?.SetSunAmount((useTeamPool ? sunNumTeam : sunNum).ToString());
         }
         else
         {
             if (useTeamPool) moonNumTeam = receivedValue;
             else moonNum = receivedValue;
 
-            if (isLocalTeam && SeedBank.Instance != null)
-                SeedBank.Instance.UpdateMoonNum((useTeamPool ? moonNumTeam : moonNum).ToString());
+            if (isLocalTeam)
+                seedBankResourcePresentation?.SetMoonAmount((useTeamPool ? moonNumTeam : moonNum).ToString());
         }
 
         SunNumUpdateAction?.Invoke();

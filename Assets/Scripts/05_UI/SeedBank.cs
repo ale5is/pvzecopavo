@@ -39,6 +39,7 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
     private ISeedBankAuxiliaryPresentation AuxiliaryPresentation => auxiliaryPresentationComponent as ISeedBankAuxiliaryPresentation;
     private ISeedBankResourcePresentation ResourcePresentation => auxiliaryPresentationComponent as ISeedBankResourcePresentation;
     private ISeedBankCardSelectionPresentation CardSelectionPresentation => auxiliaryPresentationComponent as ISeedBankCardSelectionPresentation;
+    public ISeedBankResourcePresentation ResourceCounterPresentation => ResourcePresentation;
 
     private int currOrderNum = 14;
 
@@ -225,12 +226,16 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         Instance = this;
         if (LVManager.Instance != null)
             LVManager.Instance.BindSeedBankContext(this);
+        if (PlayerManager.Instance != null)
+            PlayerManager.Instance.BindSeedBankResourcePresentation(ResourceCounterPresentation);
     }
 
     private void OnDestroy()
     {
         if (LVManager.Instance != null)
             LVManager.Instance.UnbindSeedBankContext(this);
+        if (PlayerManager.Instance != null)
+            PlayerManager.Instance.UnbindSeedBankResourcePresentation(ResourceCounterPresentation);
     }
 
     private void Start()
