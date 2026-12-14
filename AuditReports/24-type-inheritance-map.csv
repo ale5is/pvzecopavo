@@ -12,6 +12,7 @@ Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
 Assets/Editor/SceneOwnershipReferenceAudit.cs,SceneOwnershipReferenceAudit,,17
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,SkyManagerGameplayPortsMigration,,11
 Assets/Editor/StatsRecorderMigration.cs,StatsRecorderMigration,,12
+Assets/Editor/UIFocusOverlayMigration.cs,UIFocusOverlayMigration,,12
 Assets/Editor/WeatherPresentationPortMigration.cs,WeatherPresentationPortMigration,,11
 Assets/Editor/WeatherPresentationPortMigration.cs,IWeatherPresentation,,148
 Assets/Scripts/00_Core/AddUser.cs,AddUser,MonoBehaviour,7
@@ -38,6 +39,7 @@ Assets/Scripts/00_Core/IGlobalEffectPresentation.cs,IGlobalEffectPresentation,,4
 Assets/Scripts/00_Core/IGlobalEffectState.cs,IGlobalEffectState,,4
 Assets/Scripts/00_Core/InputCompat.cs,InputCompat,,5
 Assets/Scripts/00_Core/IPvpTeamResolver.cs,IPvpTeamResolver,,4
+Assets/Scripts/00_Core/IUIFocusOverlay.cs,IUIFocusOverlay,,4
 Assets/Scripts/00_Core/IWeatherPresentation.cs,IWeatherPresentation,,4
 Assets/Scripts/00_Core/IWeatherStateProvider.cs,IWeatherStateProvider,,4
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,LegacyWindowsStorageMigrator,,9
@@ -131,6 +133,7 @@ Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,SkyManagerGameplayPortsAd
 Assets/Scripts/05_UI/SlotMachine.cs,SlotMachine,MonoBehaviour,6
 Assets/Scripts/05_UI/SlotMachineCard.cs,SlotMachineCard,,4
 Assets/Scripts/05_UI/StartButton.cs,StartButton,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",5
+Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,UIFocusOverlayAdapter,"MonoBehaviour, IUIFocusOverlay",8
 Assets/Scripts/05_UI/UIPlantCard.cs,UIPlantCard,MonoBehaviour,5
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,UIPlantCardAnimation,MonoBehaviour,6
 Assets/Scripts/05_UI/UIPlantCardNC.cs,UIPlantCardNC,"MonoBehaviour, IPointerDownHandler, IEventSystemHandler",6

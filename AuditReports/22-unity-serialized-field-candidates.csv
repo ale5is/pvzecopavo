@@ -583,9 +583,8 @@ Assets/Scripts/00_Core/UIManager.cs,BattlePlayerList,BattlePlayerList,public,,pu
 Assets/Scripts/00_Core/UIManager.cs,shovel,Shovel,private,,SerializeField,20,[SerializeField]
 Assets/Scripts/00_Core/UIManager.cs,glove,Glove,private,,SerializeField,21,[SerializeField]
 Assets/Scripts/00_Core/UIManager.cs,createPanel,CreatePanel,private,,SerializeField,22,[SerializeField]
-Assets/Scripts/00_Core/UIManager.cs,UIBackground,GameObject,public,,SerializeField,24,"[Header(""UI Principal"")]
+Assets/Scripts/00_Core/UIManager.cs,focusOverlayComponent,MonoBehaviour,private,,SerializeField,24,"[Header(""UI Principal"")]
     [SerializeField]"
-Assets/Scripts/00_Core/UIManager.cs,UIBackgroundImage,Image,public,,SerializeField,26,[SerializeField]
 Assets/Scripts/00_Core/UIManager.cs,LogPanel,LogPanel,public,,SerializeField,27,[SerializeField]
 Assets/Scripts/00_Core/UIManager.cs,ConfirmPanel,ConfirmPanel,public,,SerializeField,28,[SerializeField]
 Assets/Scripts/00_Core/UIManager.cs,BattleUI,GameObject,public,,SerializeField,30,"[Header(""Battle UI"")]
@@ -989,6 +988,8 @@ Assets/Scripts/05_UI/SlotMachineCard.cs,otherType,int,public,,public-field-candi
 Assets/Scripts/05_UI/SlotMachineCard.cs,plantType,PlantType,public,,public-field-candidate,8,
 Assets/Scripts/05_UI/SlotMachineCard.cs,zombieType,ZombieType,public,,public-field-candidate,10,
 Assets/Scripts/05_UI/StartButton.cs,StartText,Text,public,,public-field-candidate,7,
+Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,overlayRoot,GameObject,private,,SerializeField,10,[SerializeField]
+Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,overlayImage,Image,private,,SerializeField,11,[SerializeField]
 Assets/Scripts/05_UI/UIPlantCard.cs,CardId,int,public,,public-field-candidate,7,"[Header(""Card"")]"
 Assets/Scripts/05_UI/UIPlantCard.cs,NeedSun,int,public,,public-field-candidate,9,
 Assets/Scripts/05_UI/UIPlantCard.cs,isNeedSun,bool,public,,public-field-candidate,10,

@@ -34262,7 +34262,7 @@
 "Assets/Scenes/level0.unity","Canvas","UIManager","shovel","Shovel","Shovel","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas","UIManager","glove","Glove","Glove","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas","UIManager","createPanel","CreatePanel","CreatePanel","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/level0.unity","Canvas","UIManager","UIBackground","BackPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Canvas","UIManager","focusOverlayComponent","Canvas","UIFocusOverlayAdapter","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas","UIManager","LogPanel","logPanel","LogPanel","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas","UIManager","ConfirmPanel","ConfirmPanel","ConfirmPanel","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas","UIManager","BattleUI","Battle","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
@@ -34305,6 +34305,10 @@
 "Assets/Scenes/level0.unity","Canvas","SkyManagerGameplayPortsAdapter","m_Script","SkyManagerGameplayPortsAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs","b978ed5465d346218c81384933619c03",11500000,serialized-reference
 "Assets/Scenes/level0.unity","Canvas","SkyManagerGameplayPortsAdapter","globalEffectManager","EffPanel","GobalEffManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas","SkyManagerGameplayPortsAdapter","pvpSelector","PvPSelector","PvPSelector","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Canvas","UIFocusOverlayAdapter","Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs",false
+"Assets/Scenes/level0.unity","Canvas","UIFocusOverlayAdapter","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Canvas","UIFocusOverlayAdapter","m_Script","UIFocusOverlayAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs","839d81c53cbd428b852f39520f9870f6",11500000,serialized-reference
+"Assets/Scenes/level0.unity","Canvas","UIFocusOverlayAdapter","overlayRoot","BackPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas/BackPanel","UnityEngine.RectTransform","",false
 "Assets/Scenes/level0.unity","Canvas/BackPanel","UnityEngine.RectTransform","m_GameObject","BackPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas/BackPanel","UnityEngine.RectTransform","m_Father","Canvas","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

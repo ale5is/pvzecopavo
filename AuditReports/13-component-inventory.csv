@@ -13081,6 +13081,7 @@ Assets/Scenes/level0.unity,914,Canvas,196579827,114,MonoBehaviour,Assets/Scripts
 Assets/Scenes/level0.unity,914,Canvas,196579828,114,MonoBehaviour,Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,9058301c3b7ca984ba7b6d33f65f9ee0
 Assets/Scenes/level0.unity,914,Canvas,196579829,114,MonoBehaviour,Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,d7393c2378713444a90241373789ad0b
 Assets/Scenes/level0.unity,914,Canvas,196579830,114,MonoBehaviour,Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,b978ed5465d346218c81384933619c03
+Assets/Scenes/level0.unity,914,Canvas,196579831,114,MonoBehaviour,Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,839d81c53cbd428b852f39520f9870f6
 Assets/Scenes/level0.unity,79,LightLightning,201784854,108,Light,,
 Assets/Scenes/level0.unity,79,LightLightning,201784855,114,MonoBehaviour,,073797afb82c5a1438f328866b10b3f0
 Assets/Scenes/level0.unity,79,LightLightning,201784856,114,MonoBehaviour,,474bcb49853aa07438625e644c072ee6

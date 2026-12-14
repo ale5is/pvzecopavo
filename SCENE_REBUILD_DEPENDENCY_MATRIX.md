@@ -1,6 +1,6 @@
 # Scene rebuild dependency matrix
 
-Generated from the current exact Unity scene-reference graph for `Assets/Scenes/Boot.unity`, `Assets/Scenes/level0.unity` and `Assets/Scenes/FrontendCatalog.unity` (14-12-2026, refreshed after the NormalSprite catalog, battle roster, StatsRecorder, weather ports and Canvas-owned SkyManager gameplay adapter migrations). This matrix is a migration gate, not a move script. Source evidence: `AuditReports/40-canvas-script-field-dependency-audit.csv`, `41-canvas-cross-subtree-dependency-summary.csv`, `42-scene-reference-graph.csv`, `43-scene-component-fileid-index.csv`, `44-scene-unityevent-exact-index.csv`, `45-scene-object-reference-edges.csv`, `46-scene-root-dependency-summary.csv` and `47-canvas-subtree-exact-dependency-summary.csv`.
+Generated from the current exact Unity scene-reference graph for `Assets/Scenes/Boot.unity`, `Assets/Scenes/level0.unity` and `Assets/Scenes/FrontendCatalog.unity` (14-12-2026, refreshed after the NormalSprite catalog, battle roster, StatsRecorder, weather ports, Canvas-owned SkyManager gameplay adapter and UI focus overlay migrations). This matrix is a migration gate, not a move script. Source evidence: `AuditReports/40-canvas-script-field-dependency-audit.csv`, `41-canvas-cross-subtree-dependency-summary.csv`, `42-scene-reference-graph.csv`, `43-scene-component-fileid-index.csv`, `44-scene-unityevent-exact-index.csv`, `45-scene-object-reference-edges.csv`, `46-scene-root-dependency-summary.csv` and `47-canvas-subtree-exact-dependency-summary.csv`.
 
 ## Root-to-root dependencies
 
@@ -38,7 +38,7 @@ The property-level field audit resolves **17 unique directed subtree pairs and 4
 
 | Source subtree | Target subtree | Candidate edges | Migration concern |
 |---|---|---:|---|
-| `<CanvasRoot>` | BackPanel | 1 | Global background/presentation lifetime |
+| `<CanvasRoot>` | BackPanel | 1 | `IUIFocusOverlay` adapter owns activation/sibling order; BackPanel remains an inactive Canvas child |
 | `<CanvasRoot>` | Battle | 8 | Root UI manager directly owns battle controls |
 | `<CanvasRoot>` | Chatbox | 2 | Chat presentation/session contract |
 | `<CanvasRoot>` | CodeButton | 1 | Relay join-code presentation |
@@ -73,9 +73,9 @@ The ambiguity rows are recorded in `40-canvas-script-field-dependency-audit.csv`
 
 ## Target ownership and extraction contracts
 
-Los bindings exactos por componente de `Managers` y la raíz persistente `GameManager`, incluidos sus fileIDs actuales y los contratos que deben sustituirlos, están en `SCENE_REBUILD_COMPONENT_BINDINGS.md` y los CSV 50–52. El puerto de clima se registra en `54-weather-presentation-port-bindings.csv`; el adaptador combinado de efectos globales/PvP está en `55-sky-manager-gameplay-port-bindings.csv`. No usar los nombres de componentes de la matriz como reemplazo del binding exacto.
+Los bindings exactos por componente de `Managers` y la raíz persistente `GameManager`, incluidos sus fileIDs actuales y los contratos que deben sustituirlos, están en `SCENE_REBUILD_COMPONENT_BINDINGS.md` y los CSV 50–52. El puerto de clima se registra en `54-weather-presentation-port-bindings.csv`; el adaptador combinado de efectos globales/PvP está en `55-sky-manager-gameplay-port-bindings.csv`; el overlay se registra en `56-ui-focus-overlay-port-bindings.csv`. No usar los nombres de componentes de la matriz como reemplazo del binding exacto.
 
-El primer límite de contenido de `Managers` ya se extrajo: `NormalSprite` conserva su componente y API de lectura, pero los recursos viven en `NormalSpriteCatalog`. El grafo exacto registra un solo binding `NormalSprite.catalog`; los 75 asset references se verifican en el mapa de migración del catálogo. El acceso de `LVManager` al roster también se movió a `IBattlePlayerRosterPresentation`; el único binding al `BattlePlayerList` ahora está en el adaptador del root `Canvas` (informe 53). El ciclo concreto `SkyManager`↔`Timetable` se sustituyó por `IWeatherPresentation`/`IWeatherStateProvider`; el adaptador de clima vive en `Canvas` (informe 54). `SkyManager` ahora conserva un solo binding de gameplay hacia `SkyManagerGameplayPortsAdapter`, que es owner de los targets concretos `GobalEffManager` y `PvPSelector` (informe 55).
+El primer límite de contenido de `Managers` ya se extrajo: `NormalSprite` conserva su componente y API de lectura, pero los recursos viven en `NormalSpriteCatalog`. El grafo exacto registra un solo binding `NormalSprite.catalog`; los 75 asset references se verifican en el mapa de migración del catálogo. El acceso de `LVManager` al roster también se movió a `IBattlePlayerRosterPresentation`; el único binding al `BattlePlayerList` ahora está en el adaptador del root `Canvas` (informe 53). El ciclo concreto `SkyManager`↔`Timetable` se sustituyó por `IWeatherPresentation`/`IWeatherStateProvider`; el adaptador de clima vive en `Canvas` (informe 54). `SkyManager` ahora conserva un solo binding de gameplay hacia `SkyManagerGameplayPortsAdapter`, que es owner de los targets concretos `GobalEffManager` y `PvPSelector` (informe 55). `UIManager` ya no conserva la referencia a BackPanel; `UIFocusOverlayAdapter` la posee y expone `IUIFocusOverlay`, sin cambiar los métodos públicos que llama `Adventure` (informe 56).
 
 | Current owner | Destination responsibility | Contract to introduce before moving |
 |---|---|---|

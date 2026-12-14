@@ -423,3 +423,13 @@ La actualización del grafo no es validación Play Mode. El arranque aditivo y l
 - Evidencia: `AuditReports/UnityEditor/SkyManagerGameplayPorts-migration-map.csv`, `SkyManagerGameplayPorts-migration-summary.md`, `AuditReports/55-sky-manager-gameplay-port-bindings.csv`, `AuditReports/49-current-scene-dependency-refresh.md`.
 - Validación funcional pendiente: Play Mode de iconos/efectos, PvP team checks, desactivación/re-activación del Canvas y scene transitions; no se ejecutó sesión host/cliente real.
 - Validación de cierre estático: `ProjectAuditRunner.RunBatch` exit code 0, suite Python **168/168 PASS** y `git diff --check` PASS.
+
+## Addendum — contrato de overlay BackPanel (14-12-2026)
+
+- `UIManager` fileID `5764` delega `OpenAndFocusUI(bool)`/`CloseUI()` mediante `IUIFocusOverlay`; el único caller externo sigue siendo `Adventure`. El adaptador `UIFocusOverlayAdapter` en Canvas es fileID `196579831` y posee BackPanel GO `1243`; `UIManager` ya no serializa los campos `UIBackground`/`UIBackgroundImage`.
+- GlobalObjectIds conservados: Canvas `914`, UIManager `5764`, BackPanel `1243`, RectTransform `4676`, CanvasRenderer `3666`, Image `4677`. Parent Canvas transform `4458`, inactive, sibling 0, localScale `(0,1,1)`, BlockSprite GUID `46eff2bfa5ff457479bd977946ae1287`, alpha `0.4509804`, raycast true. El antiguo `UIBackgroundImage` null permanece null.
+- BackPanel no contiene Animator ni listeners persistentes; sus tres componentes son RectTransform, CanvasRenderer e Image. El migrador Editor guarda/reabre y verifica todos los GlobalObjectIds; ejecutado dos veces, incluyendo verificación tras eliminar campos antiguos.
+- ProjectAuditRunner: 3 escenas, 1.633 GameObjects, 4.973 componentes, 12.893 filas de grafo (incluye missing), 9.160 scene-object edges, 3.729 asset refs y 166 UnityEvents; una referencia missing conocida/no atribuida. Cross-root 21/69.
+- Inventario: 502 scripts, 6.629 metas, 0 GUID duplicados/meta ausentes, 17.338 GUID refs y 38 frame-cost candidates no medidos. Reporte exacto `AuditReports/56-ui-focus-overlay-port-bindings.csv`.
+- Play Mode de apertura/cierre, alpha, raycast y transición Adventure permanece pendiente; no se movió BackPanel fuera de Canvas ni se modificó su transform.
+- Validación de cierre estático: suite Python **175/175 PASS**, `ProjectAuditRunner.RunBatch` exit code 0, migrador `UIFocusOverlayMigration.RunBatch` PASS e `git diff --check` PASS.

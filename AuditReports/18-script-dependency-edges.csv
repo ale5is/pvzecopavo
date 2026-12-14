@@ -91,6 +91,11 @@ Assets/Editor/StatsRecorderMigration.cs,Assets/Scripts/01_Gameplay/World/SkyMana
 Assets/Editor/StatsRecorderMigration.cs,Assets/Scripts/01_Gameplay/World/SkyManager.cs,type-reference,SkyManager,2,
 Assets/Editor/StatsRecorderMigration.cs,Assets/Scripts/04_Save/Models/StatsAndAcvSave.cs,type-reference,StatsAndAcvSave,1,
 Assets/Editor/StatsRecorderMigration.cs,Assets/Scripts/06_Types/StatsEnum.cs,type-reference,StatsEnum,2,
+Assets/Editor/UIFocusOverlayMigration.cs,Assets/Scripts/00_Core/IUIFocusOverlay.cs,type-reference,IUIFocusOverlay,1,
+Assets/Editor/UIFocusOverlayMigration.cs,Assets/Scripts/00_Core/UIManager.cs,component-lookup,UIManager,1,40
+Assets/Editor/UIFocusOverlayMigration.cs,Assets/Scripts/00_Core/UIManager.cs,type-reference,UIManager,2,
+Assets/Editor/UIFocusOverlayMigration.cs,Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,component-lookup,UIFocusOverlayAdapter,1,40
+Assets/Editor/UIFocusOverlayMigration.cs,Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,type-reference,UIFocusOverlayAdapter,1,
 Assets/Editor/WeatherPresentationPortMigration.cs,Assets/Scripts/00_Core/IWeatherPresentation.cs,type-reference,IWeatherPresentation,2,
 Assets/Editor/WeatherPresentationPortMigration.cs,Assets/Scripts/00_Core/IWeatherStateProvider.cs,type-reference,IWeatherStateProvider,2,
 Assets/Editor/WeatherPresentationPortMigration.cs,Assets/Scripts/00_Core/WeatherStateRegistry.cs,type-reference,WeatherStateRegistry,1,

@@ -35,6 +35,14 @@ The table follows the exact component fileIDs and the order from Unity's current
 
 The exact row-level mapping is `AuditReports/50-manager-component-binding-inventory.csv`. It stores both the full `GlobalObjectId` and local fileID for source and target components, property paths, target scene/path, asset GUID/local fileID and a suggested migration boundary.
 
+## Canvas focus overlay: BackPanel ownership
+
+- `UIManager` component `5764` no longer serializes `UIBackground` or `UIBackgroundImage`. Its only overlay binding is `focusOverlayComponent` → `Canvas/UIFocusOverlayAdapter`, component `196579831`, implementing `IUIFocusOverlay`.
+- `UIFocusOverlayAdapter.overlayRoot` owns the original BackPanel GameObject `1243`. Its composition is unchanged: RectTransform `4676`, CanvasRenderer `3666`, Image `4677`; parent remains Canvas transform `4458`, and BackPanel remains inactive and first in sibling order.
+- `UIManager.OpenAndFocusUI(bool)` and `UIManager.CloseUI()` remain public compatibility methods and delegate to the port. `Adventure` remains the only caller of those methods. The Image field formerly named `UIBackgroundImage` was null; adapter `overlayImage` remains null, so no alpha behavior was introduced. BackPanel Image retains BlockSprite GUID `46eff2bfa5ff457479bd977946ae1287`, alpha `0.4509804`, and raycast target enabled.
+- BackPanel has no Animator or persistent UnityEvent listeners. The migration preserves UIManager `5764`, BackPanel `1243`, RectTransform `4676`, CanvasRenderer `3666` and Image `4677` GlobalObjectIds through scene save/reopen. Evidence: `AuditReports/UnityEditor/UIFocusOverlay-migration-map.csv`, `UIFocusOverlay-migration-summary.md` and `AuditReports/56-ui-focus-overlay-port-bindings.csv`.
+- This is an ownership boundary extraction, not a relocation of BackPanel outside Canvas. Its transform, parent, sibling order, sprite, color, active state and raycast behavior remain unchanged. Runtime overlay appearance and Adventure transition timing still require Play Mode verification.
+
 ## Code-level dependency edges of the nine scripts
 
 `AuditReports/18-script-dependency-edges.csv` contains 520 static dependency records across all nine scripts. Counts are:

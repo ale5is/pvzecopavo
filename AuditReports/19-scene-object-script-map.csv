@@ -2828,6 +2828,7 @@ Assets/Scenes/level0.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Script
 Assets/Scenes/level0.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,1,5
 Assets/Scenes/level0.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,1,5
 Assets/Scenes/level0.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,1,5
+Assets/Scenes/level0.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,1,5
 Assets/Scenes/level0.unity,914,Canvas,915,CustomLvInfo,2,4127,RectTransform,,1,5
 Assets/Scenes/level0.unity,914,Canvas,916,CardSunNumText,5,4705,CanvasRenderer,,1,5
 Assets/Scenes/level0.unity,914,Canvas,916,CardSunNumText,5,4705,RectTransform,,1,5
