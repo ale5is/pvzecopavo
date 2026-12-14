@@ -31868,7 +31868,7 @@
 "Assets/Scenes/level0.unity","Managers","SkyManager","lvManager","Managers","LVManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","lv","Managers","LV","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","audioManager","AudioManager","AudioManager","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/level0.unity","Managers","SkyManager","timetable","Timetable","Timetable","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Managers","SkyManager","weatherPresentationComponent","Canvas","WeatherPresentationAdapter","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","gobalEffManager","EffPanel","GobalEffManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","mapManager","MapManager","MapManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","gobalLight","GobalLight","GobalLight","","00000000000000000000000000000000",0,serialized-reference
@@ -34297,6 +34297,10 @@
 "Assets/Scenes/level0.unity","Canvas","BattlePlayerListPresentationAdapter","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas","BattlePlayerListPresentationAdapter","m_Script","BattlePlayerListPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs","9058301c3b7ca984ba7b6d33f65f9ee0",11500000,serialized-reference
 "Assets/Scenes/level0.unity","Canvas","BattlePlayerListPresentationAdapter","battlePlayerList","PlayerList","BattlePlayerList","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Canvas","WeatherPresentationAdapter","Assets/Scripts/05_UI/WeatherPresentationAdapter.cs",false
+"Assets/Scenes/level0.unity","Canvas","WeatherPresentationAdapter","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Canvas","WeatherPresentationAdapter","m_Script","WeatherPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/WeatherPresentationAdapter.cs","d7393c2378713444a90241373789ad0b",11500000,serialized-reference
+"Assets/Scenes/level0.unity","Canvas","WeatherPresentationAdapter","timetable","Timetable","Timetable","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas/BackPanel","UnityEngine.RectTransform","",false
 "Assets/Scenes/level0.unity","Canvas/BackPanel","UnityEngine.RectTransform","m_GameObject","BackPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas/BackPanel","UnityEngine.RectTransform","m_Father","Canvas","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -37808,7 +37812,6 @@
 "Assets/Scenes/level0.unity","Canvas/Battle/Timetable","Timetable","Assets/Scripts/01_Gameplay/World/Timetable.cs",false
 "Assets/Scenes/level0.unity","Canvas/Battle/Timetable","Timetable","m_GameObject","Timetable","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas/Battle/Timetable","Timetable","m_Script","Timetable","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/Timetable.cs","8d2be01024b744008df5d54305a69549",11500000,serialized-reference
-"Assets/Scenes/level0.unity","Canvas/Battle/Timetable","Timetable","skyManager","Managers","SkyManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas/Battle/Timetable","Timetable","lv","Managers","LV","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas/Battle/Timetable","Timetable","gameManager","GameManager","GameManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas/Battle/Timetable","Timetable","socketServer","ServerOnlineHost","OnlineNetworkServer","","00000000000000000000000000000000",0,serialized-reference

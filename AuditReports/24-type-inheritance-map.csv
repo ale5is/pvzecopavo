@@ -10,7 +10,9 @@ Assets/Editor/NormalSpriteCatalogMigration.cs,NormalSpriteCatalogMigration,,13
 Assets/Editor/NormalSpriteCatalogMigration.cs,ReferenceRecord,,33
 Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
 Assets/Editor/SceneOwnershipReferenceAudit.cs,SceneOwnershipReferenceAudit,,17
-Assets/Editor/StatsRecorderMigration.cs,StatsRecorderMigration,,11
+Assets/Editor/StatsRecorderMigration.cs,StatsRecorderMigration,,12
+Assets/Editor/WeatherPresentationPortMigration.cs,WeatherPresentationPortMigration,,11
+Assets/Editor/WeatherPresentationPortMigration.cs,IWeatherPresentation,,148
 Assets/Scripts/00_Core/AddUser.cs,AddUser,MonoBehaviour,7
 Assets/Scripts/00_Core/Allcoin.cs,Allcoin,MonoBehaviour,5
 Assets/Scripts/00_Core/AudioConf.cs,AudioConf,ScriptableObject,4
@@ -31,6 +33,8 @@ Assets/Scripts/00_Core/GobalEffManager.cs,GobalEffManager,MonoBehaviour,5
 Assets/Scripts/00_Core/Goldcoin.cs,Goldcoin,Allcoin,3
 Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs,IBattlePlayerRosterPresentation,,7
 Assets/Scripts/00_Core/InputCompat.cs,InputCompat,,5
+Assets/Scripts/00_Core/IWeatherPresentation.cs,IWeatherPresentation,,4
+Assets/Scripts/00_Core/IWeatherStateProvider.cs,IWeatherStateProvider,,4
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,LegacyWindowsStorageMigrator,,9
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,MigrationResult,,11
 Assets/Scripts/00_Core/MyTool.cs,MyTool,,8
@@ -47,6 +51,7 @@ Assets/Scripts/00_Core/Sun.cs,Sun,MonoBehaviour,8
 Assets/Scripts/00_Core/SunPlantBase.cs,SunPlantBase,MonoBehaviour,3
 Assets/Scripts/00_Core/TransformUtility.cs,TransformUtility,MonoBehaviour,3
 Assets/Scripts/00_Core/UIManager.cs,UIManager,MonoBehaviour,5
+Assets/Scripts/00_Core/WeatherStateRegistry.cs,WeatherStateRegistry,,3
 Assets/Scripts/00_Core/ZombieManager.cs,ZombieManager,MonoBehaviour,8
 Assets/Scripts/02_StartScene/AcvmentBackBtn.cs,AcvmentBackBtn,MonoBehaviour,5
 Assets/Scripts/02_StartScene/AcvmentBtn.cs,AcvmentBtn,MonoBehaviour,5
@@ -123,6 +128,7 @@ Assets/Scripts/05_UI/StartButton.cs,StartButton,"MonoBehaviour, IPointerEnterHan
 Assets/Scripts/05_UI/UIPlantCard.cs,UIPlantCard,MonoBehaviour,5
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,UIPlantCardAnimation,MonoBehaviour,6
 Assets/Scripts/05_UI/UIPlantCardNC.cs,UIPlantCardNC,"MonoBehaviour, IPointerDownHandler, IEventSystemHandler",6
+Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,WeatherPresentationAdapter,"MonoBehaviour, IWeatherPresentation",4
 Assets/Scripts/05_UI/ZombieChooser.cs,ZombieChooser,MonoBehaviour,5
 Assets/Scripts/06_Types/CardType.cs,CardType,,4
 Assets/Scripts/06_Types/VaseType.cs,VaseType,,4
@@ -282,7 +288,7 @@ Assets/Scripts/01_Gameplay/World/PortalController.cs,PortalController,MonoBehavi
 Assets/Scripts/01_Gameplay/World/Puddle.cs,Puddle,MonoBehaviour,6
 Assets/Scripts/01_Gameplay/World/Roof.cs,Roof,MapBase,6
 Assets/Scripts/01_Gameplay/World/Silvercoin.cs,Silvercoin,Allcoin,3
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,SkyManager,MonoBehaviour,6
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,SkyManager,"MonoBehaviour, IWeatherStateProvider",6
 Assets/Scripts/01_Gameplay/World/Sled.cs,Sled,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/Snow.cs,Snow,MonoBehaviour,5
 Assets/Scripts/01_Gameplay/World/SteelWheel.cs,SteelWheel,Obstacle,4

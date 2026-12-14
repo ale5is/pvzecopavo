@@ -1,0 +1,4 @@
+source_component,source_global_object_id,removed_property,previous_target_global_object_id,new_owner_component,new_owner_global_object_id,new_property
+"SkyManager","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5456-0","timetable","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-6193-0","WeatherPresentationAdapter","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-196579829-0","weatherPresentationComponent (interface IWeatherPresentation)"
+"Timetable","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-6193-0","skyManager","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5456-0","WeatherStateRegistry","","IWeatherStateProvider.Current"
+"Canvas","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-914-0","new adapter component","","WeatherPresentationAdapter","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-196579829-0","timetable"

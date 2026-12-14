@@ -300,8 +300,7 @@ public class LV : MonoBehaviour
 			SkyManager.Instance.PlayWeather(LoadWeathers[0]);
 			MyTool.MoveFirstToLast(LoadWeathers);
 		}
-		if (SkyManager.Instance.timetable != null)
-			SkyManager.Instance.timetable.UpdateWeatherReport();
+			SkyManager.Instance.UpdateWeatherReport();
 		if (MapOverAction != null)
 		{
 			MapOverAction();

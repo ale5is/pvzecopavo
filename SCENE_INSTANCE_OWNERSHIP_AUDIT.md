@@ -403,3 +403,13 @@ La actualización del grafo no es validación Play Mode. El arranque aditivo y l
 - Cross-root `level0`: 21 pares/71 edges. `Managers`: 20 bindings (LVManager 0, SkyManager 19, NormalSprite 1); GameManager conserva 5 bindings de ChooseSave. Índice de dependencias de los nueve scripts Managers: 517 edges.
 - Inventario estático: 488 scripts, 6.615 metas, 0 GUID duplicados, 0 meta GUID ausentes, 0 filas SCRIPT_MAP faltantes/obsoletas. Play Mode de persistencia, cambio de perfil y logros sigue pendiente.
 - Cierre de validación estática: suite Python 147/147 PASS, `git diff --check` PASS y ProjectAuditRunner/SceneOwnershipReferenceAudit exit code 0.
+
+## Addendum — puertos de clima SkyManager/Timetable (14-12-2026)
+
+- Se eliminó el ciclo concreto `SkyManager.timetable` ↔ `Timetable.skyManager`. `SkyManager` implementa `IWeatherStateProvider` y `Timetable` consulta `WeatherStateRegistry`; `SkyManager` consume `IWeatherPresentation` mediante `WeatherPresentationAdapter` en el root activo `Canvas`.
+- El adapter conserva el binding al componente `Timetable` inactivo; `LV.cs` usa `SkyManager.UpdateWeatherReport()` y no llega a la implementación concreta.
+- GlobalObjectIds preservados: SkyManager fileID `5456`, Timetable `6193`, Canvas root `914`; nuevo adapter `196579829`. La escena también conserva los IDs de los adapters NormalSprite/roster y StatsRecorder.
+- Migración Editor y ProjectAuditRunner: exit code 0. Grafo actual: 12.887 filas incluyendo missing, 12.886 referencias, 9.156 scene-object edges, 3.726 asset refs, 4.971 componentes, 1.633 GameObjects, 166 UnityEvents y 1 missing reference conocida/no atribuida. Cross-root: 21 pares/70 edges.
+- Inventario actual: 493 scripts, 6.620 metas, 0 GUID duplicados/meta ausentes, 520 dependencias estáticas entre los nueve scripts Managers. Managers 20 bindings; GameManager 5.
+- Evidencia: `AuditReports/UnityEditor/WeatherPresentationPort-migration-map.csv`, `WeatherPresentationPort-migration-summary.md` y `AuditReports/54-weather-presentation-port-bindings.csv`. Play Mode de iconos/indicadores, panel inactivo, cambios de escena y sincronización real aún pendiente.
+- Cierre de validación estática: suite Python 154/154 PASS, `git diff --check` PASS y ProjectAuditRunner/SceneOwnershipReferenceAudit exit code 0.

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SkyManager : MonoBehaviour
+public class SkyManager : MonoBehaviour, IWeatherStateProvider
 {
     private int onlineSunId;
 
@@ -23,7 +23,8 @@ public class SkyManager : MonoBehaviour
     [SerializeField] private LVManager lvManager;
     [SerializeField] private LV lv;
     [SerializeField] private AudioManager audioManager;
-    public Timetable timetable;
+    [SerializeField] private MonoBehaviour weatherPresentationComponent;
+    private IWeatherPresentation WeatherPresentation => weatherPresentationComponent as IWeatherPresentation;
     [SerializeField] private GobalEffManager gobalEffManager;
     [SerializeField] private MapManager mapManager;
     [SerializeField] private GobalLight gobalLight;
@@ -109,8 +110,7 @@ public class SkyManager : MonoBehaviour
                 time = 0;
             }
 
-            if (timetable != null)
-                timetable.UpdateTime(Time);
+            WeatherPresentation?.UpdateTime(Time);
 
             if (gobalEffManager != null)
                 gobalEffManager.RefreshEffect();
@@ -131,8 +131,7 @@ public class SkyManager : MonoBehaviour
                     {
                         PlayWeather(lv.LoadWeathers[0]);
                         MyTool.MoveFirstToLast(lv.LoadWeathers);
-                        if (timetable != null)
-                            timetable.UpdateWeatherReport();
+                        WeatherPresentation?.UpdateWeatherReport();
                     }
                 }
 
@@ -330,8 +329,7 @@ public class SkyManager : MonoBehaviour
         {
             rainScale = value;
 
-            if (timetable != null)
-                timetable.UpdateWeather();
+            WeatherPresentation?.UpdateWeather();
 
             if (mapManager != null && mapManager.mapList != null)
             {
@@ -361,8 +359,7 @@ public class SkyManager : MonoBehaviour
                 if (gobalLight != null)
                     gobalLight.ThunderChange();
 
-                if (timetable != null)
-                    timetable.UpdateWeather();
+                WeatherPresentation?.UpdateWeather();
 
                 if (gameManager != null && gameManager.isServer && socketServer != null)
                 {
@@ -396,8 +393,7 @@ public class SkyManager : MonoBehaviour
         {
             snowScale = value;
 
-            if (timetable != null)
-                timetable.UpdateWeather();
+            WeatherPresentation?.UpdateWeather();
 
             if (mapManager != null && mapManager.mapList != null)
             {
@@ -478,8 +474,7 @@ public class SkyManager : MonoBehaviour
         {
             hailScale = value;
 
-            if (timetable != null)
-                timetable.UpdateWeather();
+            WeatherPresentation?.UpdateWeather();
 
             if (mapManager != null && mapManager.mapList != null)
             {
@@ -495,6 +490,24 @@ public class SkyManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+    }
+
+    private void OnEnable()
+    {
+        Instance = this;
+        WeatherStateRegistry.Register(this);
+    }
+
+    private void OnDisable()
+    {
+        WeatherStateRegistry.Unregister(this);
+        if (Instance == this)
+            Instance = null;
+    }
+
+    public void UpdateWeatherReport()
+    {
+        WeatherPresentation?.UpdateWeatherReport();
     }
 
     private void Start()
@@ -699,8 +712,7 @@ public class SkyManager : MonoBehaviour
 
     private void WindScaleReSet()
     {
-        if (timetable != null)
-            timetable.UpdateWeather();
+        WeatherPresentation?.UpdateWeather();
 
         if (mapManager != null && mapManager.mapList != null)
         {

@@ -207,3 +207,17 @@ Esta sección supersede únicamente las afirmaciones históricas anteriores que 
 - Validación de cierre estático: suite Python completa **147/147 PASS** y `git diff --check` PASS. Unity ProjectAuditRunner + SceneOwnershipReferenceAudit terminaron con exit code 0 después de la migración.
 - El validador histórico `Tools/centralize_stats_recording.py` fue convertido en verificación read-only del nuevo contrato: 22 callsites, cero dependencias de escritura en `StatsManager` y cero archivos escritos incluso con `--apply`.
 - El código y la evidencia principal de StatsRecorder ya están publicados en `e01f80cd`; este addendum completa la guía de bindings/validación en `SCENE_REBUILD_COMPONENT_BINDINGS.md`.
+
+## Continuación: puertos de estado y presentación del clima (14-12-2026)
+
+- Se añadieron `IWeatherStateProvider`, `WeatherStateRegistry`, `IWeatherPresentation` y `WeatherPresentationAdapter`.
+- `SkyManager` implementa el proveedor de estado y registra/desregistra su ciclo enabled. `Timetable` ya no serializa ni llama al tipo concreto `SkyManager`; consulta el estado por `WeatherStateRegistry`.
+- `SkyManager` reemplazó el campo concreto `Timetable` por un `MonoBehaviour` serializado consumido como `IWeatherPresentation`. El adaptador del root activo `Canvas` conserva el binding al `Timetable` inactivo y delega `UpdateTime`, `UpdateWeather` y `UpdateWeatherReport`.
+- `LV.cs` ya no accede a `SkyManager.Instance.timetable`; llama `SkyManager.Instance.UpdateWeatherReport()`.
+- Se eliminó el ciclo serializado `SkyManager.timetable` ↔ `Timetable.skyManager`. Identidades preservadas: SkyManager `5456`, Timetable `6193`, Canvas root `914`; el adaptador nuevo es `196579829`. Los adapters previos permanecen intactos.
+- Editor migration `Pavo.EditorAudit.WeatherPresentationPortMigration.RunBatch`: exit code 0, `WeatherPresentationPortMigration: PASS`, save/reopen e identidad GlobalObjectId verificados. Evidencia: `AuditReports/UnityEditor/WeatherPresentationPort-migration-map.csv`, resumen y `AuditReports/54-weather-presentation-port-bindings.csv`.
+- ProjectAuditRunner posterior: exit code 0; 3 escenas, 1.633 GameObjects, 4.971 componentes, 12.886 referencias, 166 UnityEvents persistentes y 1 referencia missing conocida/no atribuida. Grafo 42: 12.887 filas, 9.156 scene-object edges, 21 pares/70 cross-root edges.
+- Inventario estático: 493 scripts, 6.620 metas, 3.446 callsite records, 14.369 component records, 0 GUID duplicados y 0 meta GUID ausentes. Managers sigue con 20 bindings; GameManager con 5; los nueve scripts Managers tienen 520 edges de dependencia estática.
+- Pendiente: Play Mode de iconos/indicadores de clima, activación del panel inactivo, cambios de escena y sincronización weather en host/cliente. El Editor audit verifica wiring/compilación, no comportamiento visual/runtime.
+- Validación de cierre estático: suite Python **154/154 PASS**, `git diff --check` PASS, ProjectAuditRunner exit code 0 y los generadores 45–47/50–54 sincronizados con el grafo exacto.
+- Este batch de puertos de clima está validado localmente y pendiente de commit/push; el Play Mode visual y la sincronización host/cliente siguen explícitamente abiertos.

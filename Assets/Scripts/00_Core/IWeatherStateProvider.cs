@@ -1,0 +1,12 @@
+/// <summary>
+/// Read-only weather state consumed by presentation and world-view components.
+/// </summary>
+public interface IWeatherStateProvider
+{
+    int RainScale { get; }
+    int SnowScale { get; }
+    int HailScale { get; }
+    int WindScale { get; }
+    bool WindTowardRight { get; }
+    bool IsThunder { get; }
+}

@@ -5,18 +5,18 @@ Repository: `ale5is/pvzecopavo`
 Branch at generation: `refactor/architecture-audit`
 Unity: 2022.3.62f3
 
-This report supersedes the pre-migration scene counts in `SCENE_INSTANCE_OWNERSHIP_AUDIT.md` and the pre-migration root summary. The exact Unity graph was regenerated after the `FrontendCatalog` move and again after the `NormalSpriteCatalog`, battle roster presentation and `StatsRecorder` migrations by `Pavo.EditorAudit.SceneOwnershipReferenceAudit.Run`; reports 45–47 were then rebuilt from that exact graph using `Tools/generate_scene_dependency_reports.py`.
+This report supersedes the pre-migration scene counts in `SCENE_INSTANCE_OWNERSHIP_AUDIT.md` and the pre-migration root summary. The exact Unity graph was regenerated after the `FrontendCatalog` move and again after the `NormalSpriteCatalog`, battle roster presentation, `StatsRecorder` and weather presentation port migrations by `Pavo.EditorAudit.SceneOwnershipReferenceAudit.Run`; reports 45–47 were then rebuilt from that exact graph using `Tools/generate_scene_dependency_reports.py`.
 
 ## Exact graph
 
 | Evidence | Current result |
 |---|---:|
-| `42-scene-reference-graph.csv` data rows (includes the missing-reference row) | 12,885 |
-| Scene-object reference edges | 9,155 |
+| `42-scene-reference-graph.csv` data rows (includes the missing-reference row) | 12,887 |
+| Scene-object reference edges | 9,156 |
 | Asset references | 3,726 |
 | Built-in/non-persistent references | 3 |
 | Missing references | 1 |
-| `43-scene-component-fileid-index.csv` component rows | 4,970 |
+| `43-scene-component-fileid-index.csv` component rows | 4,971 |
 | GameObjects | 1,633 |
 | Missing scripts | 0 |
 | `44-scene-unityevent-exact-index.csv` persistent UnityEvents | 166 |
@@ -27,21 +27,22 @@ This report supersedes the pre-migration scene counts in `SCENE_INSTANCE_OWNERSH
 | Scene | Root groups | GameObjects | Components |
 |---|---:|---:|---:|
 | `Boot.unity` | 3 | 12 | 33 |
-| `level0.unity` | 25 | 1,373 | 4,280 |
+| `level0.unity` | 25 | 1,373 | 4,281 |
 | `FrontendCatalog.unity` | 4 | 248 | 656 |
-| **Total** | **32** | **1,633** | **4,970** |
+| **Total** | **32** | **1,633** | **4,971** |
 
 `FrontendCatalog` contains exactly the four migrated roots: `AcvmentScence`, `AlmanacScence`, `AwardScene`, and `StoreScence`. The scene graph reports zero serialized reference edges crossing between any of the three scenes.
 
 ## Regenerated dependency summaries
 
-- `45-scene-object-reference-edges.csv`: 9,155 exact scene-object edges, classified as component ownership, hierarchy, or functional serialized reference.
-- `46-scene-root-dependency-summary.csv`: 53 root-to-root groups across all three scenes. The current `level0` graph has 21 directed cross-root pairs and 71 cross-root edges; all are intra-scene. The four moved roots have only internal references in `FrontendCatalog`.
+- `45-scene-object-reference-edges.csv`: 9,156 exact scene-object edges, classified as component ownership, hierarchy, or functional serialized reference.
+- `46-scene-root-dependency-summary.csv`: 53 root-to-root groups across all three scenes. The current `level0` graph has 21 directed cross-root pairs and 70 cross-root edges; all are intra-scene. The four moved roots have only internal references in `FrontendCatalog`.
 - `47-canvas-subtree-exact-dependency-summary.csv`: 39 source-subtree/target-root groups, including the Boot loader Canvas. This is a complete grouping index, not the curated 17-pair/48-edge script-field subset in the rebuild matrix.
 - At the intermediate state after `NormalSpriteCatalog` extraction, `Managers` had 23 direct serialized bindings; the 75 former component asset bindings now live on `Assets/Data/NormalSpriteCatalog.asset` and are mapped in `AuditReports/UnityEditor/NormalSpriteCatalog-migration-map.csv`.
 - Current state after the StatsRecorder extraction: `Managers` has 20 direct serialized bindings (LVManager 0, SkyManager 19, NormalSprite 1). The `Canvas` root adapter's one `BattlePlayerList` binding is recorded in `53-battle-player-roster-presentation-binding.csv`.
 - `SkyManager.statsManager` was removed; the inactive StatisticsPage no longer has a direct serialized binding from `Managers`. `StatsRecorder` records directly into the current profile save, while `StatsManager` remains the UI presenter. Migration evidence is in `AuditReports/UnityEditor/StatsRecorder-migration-map.csv` and `StatsRecorder-migration-summary.md`.
 - `GameManager.StatsManager` was also removed from the persistent root; its five remaining serialized bindings belong to `ChooseSave`. The StatsRecorder migration map records both removed fields and preserves all three component GlobalObjectIds.
+- The concrete `SkyManager.timetable`/`Timetable.skyManager` cycle was replaced by `IWeatherPresentation` and `IWeatherStateProvider`; the only serialized bridge is `SkyManager.weatherPresentationComponent` → Canvas adapter `196579829`, which owns the same-root `Timetable` binding `6193`. Exact binding report: `54-weather-presentation-port-bindings.csv`.
 - `SCENE_REBUILD_DEPENDENCY_MATRIX.md` continues to use the 17-pair/48-edge Canvas script-field subset from report 40; that Canvas hierarchy was not changed by the catalog move. It is explicitly distinguished from the broader exact reference index.
 
 ## Reproduction

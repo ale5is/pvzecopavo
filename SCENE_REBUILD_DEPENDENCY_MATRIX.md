@@ -1,17 +1,17 @@
 # Scene rebuild dependency matrix
 
-Generated from the current exact Unity scene-reference graph for `Assets/Scenes/Boot.unity`, `Assets/Scenes/level0.unity` and `Assets/Scenes/FrontendCatalog.unity` (14-12-2026, refreshed after the NormalSprite catalog, battle roster port and StatsRecorder migrations). This matrix is a migration gate, not a move script. Source evidence: `AuditReports/40-canvas-script-field-dependency-audit.csv`, `41-canvas-cross-subtree-dependency-summary.csv`, `42-scene-reference-graph.csv`, `43-scene-component-fileid-index.csv`, `44-scene-unityevent-exact-index.csv`, `45-scene-object-reference-edges.csv`, `46-scene-root-dependency-summary.csv` and `47-canvas-subtree-exact-dependency-summary.csv`.
+Generated from the current exact Unity scene-reference graph for `Assets/Scenes/Boot.unity`, `Assets/Scenes/level0.unity` and `Assets/Scenes/FrontendCatalog.unity` (14-12-2026, refreshed after the NormalSprite catalog, battle roster, StatsRecorder and weather presentation port migrations). This matrix is a migration gate, not a move script. Source evidence: `AuditReports/40-canvas-script-field-dependency-audit.csv`, `41-canvas-cross-subtree-dependency-summary.csv`, `42-scene-reference-graph.csv`, `43-scene-component-fileid-index.csv`, `44-scene-unityevent-exact-index.csv`, `45-scene-object-reference-edges.csv`, `46-scene-root-dependency-summary.csv` and `47-canvas-subtree-exact-dependency-summary.csv`.
 
 ## Root-to-root dependencies
 
-The refreshed exact graph contains **53 root-to-root groups** across the three loaded scenes. Of these, **21 directed cross-root pairs and 71 serialized edges** remain in `level0.unity`; no serialized object-reference edges cross scene boundaries between Boot, level0 and FrontendCatalog. Self-edges and same-root groups are excluded from the cross-root table below. The four roots moved to FrontendCatalog have only internal edges in the current graph; the battle roster port removed two former Managers-to-Canvas bindings and the StatsRecorder migration removed one Managers-to-Canvas and one GameManager-to-Canvas binding.
+The refreshed exact graph contains **53 root-to-root groups** across the three loaded scenes. Of these, **21 directed cross-root pairs and 70 serialized edges** remain in `level0.unity`; no serialized object-reference edges cross scene boundaries between Boot, level0 and FrontendCatalog. Self-edges and same-root groups are excluded from the cross-root table below. The four roots moved to FrontendCatalog have only internal edges in the current graph; the battle roster port removed two former Managers-to-Canvas bindings, the StatsRecorder migration removed one Managers-to-Canvas and one GameManager-to-Canvas binding, and the weather port removed the direct Timetable-to-SkyManager binding.
 
 | Source root | Target root | Edges | Required boundary before migration |
 |---|---|---:|---|
 | Canvas | AudioManager | 1 | Audio port/service; no scene-root reference |
 | Canvas | GameManager | 7 | Application/session facade; UI must consume profile/session state via ports |
 | Canvas | Main Camera | 5 | Camera presentation/input port; avoid direct camera owner refs from UI root |
-| Canvas | Managers | 8 | Gameplay-session API; do not make UI depend on the manager aggregate |
+| Canvas | Managers | 7 | Gameplay-session API; do not make UI depend on the manager aggregate |
 | Canvas | MultiplayerScene | 17 | Multiplayer presentation/session contract, separate from battle HUD |
 | Canvas | ServerOnlineClient | 1 | Network-client session facade, not a direct UI component reference |
 | Canvas | ServerOnlineHost | 1 | Network-host session facade, not a direct UI component reference |
@@ -73,9 +73,9 @@ The ambiguity rows are recorded in `40-canvas-script-field-dependency-audit.csv`
 
 ## Target ownership and extraction contracts
 
-Los bindings exactos por componente de `Managers` y la raíz persistente `GameManager`, incluidos sus fileIDs actuales y los contratos que deben sustituirlos, están en `SCENE_REBUILD_COMPONENT_BINDINGS.md` y los CSV 50–52. No usar los nombres de componentes de la matriz como reemplazo del binding exacto.
+Los bindings exactos por componente de `Managers` y la raíz persistente `GameManager`, incluidos sus fileIDs actuales y los contratos que deben sustituirlos, están en `SCENE_REBUILD_COMPONENT_BINDINGS.md` y los CSV 50–52. El puerto de clima se registra aparte en `54-weather-presentation-port-bindings.csv`. No usar los nombres de componentes de la matriz como reemplazo del binding exacto.
 
-El primer límite de contenido de `Managers` ya se extrajo: `NormalSprite` conserva su componente y API de lectura, pero los recursos viven en `NormalSpriteCatalog`. El grafo exacto registra un solo binding `NormalSprite.catalog`; los 75 asset references se verifican en el mapa de migración del catálogo. El acceso de `LVManager` al roster también se movió a `IBattlePlayerRosterPresentation`; el único binding al `BattlePlayerList` ahora está en el adaptador del root `Canvas` (informe 53).
+El primer límite de contenido de `Managers` ya se extrajo: `NormalSprite` conserva su componente y API de lectura, pero los recursos viven en `NormalSpriteCatalog`. El grafo exacto registra un solo binding `NormalSprite.catalog`; los 75 asset references se verifican en el mapa de migración del catálogo. El acceso de `LVManager` al roster también se movió a `IBattlePlayerRosterPresentation`; el único binding al `BattlePlayerList` ahora está en el adaptador del root `Canvas` (informe 53). El ciclo concreto `SkyManager`↔`Timetable` se sustituyó por `IWeatherPresentation`/`IWeatherStateProvider`; el adaptador de clima vive en `Canvas` (informe 54).
 
 | Current owner | Destination responsibility | Contract to introduce before moving |
 |---|---|---|
@@ -125,3 +125,7 @@ On 2026-12-14, `LVManager` stopped owning a direct serialized `BattlePlayerList`
 ## Applied migration batch 4: StatsRecorder
 
 On 2026-12-14, statistics mutation was extracted from the inactive StatisticsPage component into the static `StatsRecorder` service. It writes directly to the active profile's `StatsAcvSave`, initializes list capacity, preserves saturating arithmetic and achievement thresholds, and leaves `StatsManager` as the UI presenter/compatibility facade. All 22 gameplay write callsites now use `StatsRecorder`; `GameManager` also initializes capacity without waiting for the view. Both `SkyManager.statsManager` and `GameManager.StatsManager` were removed from the scene while preserving SkyManager fileID `5456`, GameManager fileID `1776070181` and StatsManager fileID `5721`. The current graph is 21 cross-root pairs/71 edges; Managers has 20 serialized bindings and GameManager has 5. Migration and Unity audit pass, but profile-switch/stat persistence and achievement thresholds still require Play Mode tests.
+
+## Applied migration batch 5: weather presentation/state ports
+
+On 2026-12-14, the concrete `SkyManager.timetable` and `Timetable.skyManager` cycle was removed. `SkyManager` now implements `IWeatherStateProvider` and registers through `WeatherStateRegistry`; `Timetable` reads the weather state contract instead of holding a concrete world-manager reference. `SkyManager` consumes `IWeatherPresentation` through the serialized `MonoBehaviour` port, implemented by `WeatherPresentationAdapter` on the always-active `Canvas` root; the adapter owns the existing inactive `Canvas/Battle/Timetable` reference. `LV.cs` now calls `SkyManager.UpdateWeatherReport()` rather than reaching through the concrete Timetable field. Existing SkyManager fileID `5456`, Timetable `6193`, Canvas root `914` and all previous adapter IDs are preserved; new weather adapter fileID is `196579829`. Current graph: 21 cross-root pairs/70 edges; `Managers` remains at 20 serialized bindings. The adapter and registry compile and the Editor migration save/reopen passed; Python suite 154/154 PASS and `git diff --check` PASS. Weather visuals, activation ordering and scene-transition behavior still require Play Mode validation.

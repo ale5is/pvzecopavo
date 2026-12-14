@@ -12304,6 +12304,7 @@ GameObject:
   - component: {fileID: 5764}
   - component: {fileID: 196579827}
   - component: {fileID: 196579828}
+  - component: {fileID: 196579829}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -92015,7 +92016,7 @@ MonoBehaviour:
   lvManager: {fileID: 5454}
   lv: {fileID: 5455}
   audioManager: {fileID: 6149}
-  timetable: {fileID: 6193}
+  weatherPresentationComponent: {fileID: 196579829}
   gobalEffManager: {fileID: 5086}
   mapManager: {fileID: 6191}
   gobalLight: {fileID: 6312}
@@ -97337,7 +97338,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8d2be01024b744008df5d54305a69549, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  skyManager: {fileID: 5456}
   lv: {fileID: 5455}
   gameManager: {fileID: 1776070181}
   socketServer: {fileID: 1604552144}
@@ -102173,6 +102173,19 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   battlePlayerList: {fileID: 5914}
+--- !u!114 &196579829
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7393c2378713444a90241373789ad0b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  timetable: {fileID: 6193}
 --- !u!108 &201784854
 Light:
   m_ObjectHideFlags: 0

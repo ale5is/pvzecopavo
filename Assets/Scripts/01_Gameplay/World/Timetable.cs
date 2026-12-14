@@ -9,7 +9,6 @@ public class Timetable : MonoBehaviour
     public static Timetable Instance;
 
     [Header("Managers")]
-    [SerializeField] private SkyManager skyManager;
     [SerializeField] private LV lv;
     [SerializeField] private GameManager gameManager;
     [SerializeField] private OnlineNetworkServer socketServer;
@@ -40,7 +39,9 @@ public class Timetable : MonoBehaviour
     private float baseAngle;
 
     private float WindStrength =>
-        skyManager != null ? skyManager.WindScale * 0.4f : 0f;
+        WeatherStateRegistry.Current != null
+            ? WeatherStateRegistry.Current.WindScale * 0.4f
+            : 0f;
 
     private void Awake()
     {
@@ -52,10 +53,11 @@ public class Timetable : MonoBehaviour
 
     private void Update()
     {
-        if (skyManager == null || WindPointer == null)
+        IWeatherStateProvider weatherState = WeatherStateRegistry.Current;
+        if (weatherState == null || WindPointer == null)
             return;
 
-        float target = skyManager.WindTowardRight ? 0f : 180f;
+        float target = weatherState.WindTowardRight ? 0f : 180f;
 
         if (baseAngle != target)
             baseAngle = Mathf.MoveTowards(
@@ -96,15 +98,16 @@ public class Timetable : MonoBehaviour
 
     public void UpdateWeather()
     {
-        if (skyManager == null || normalSprite == null ||
+        IWeatherStateProvider weatherState = WeatherStateRegistry.Current;
+        if (weatherState == null || normalSprite == null ||
             WeatherText == null || WindText == null || CurrWeather == null)
             return;
 
-        int rain = skyManager.RainScale;
-        int snow = skyManager.SnowScale;
-        int hail = skyManager.HailScale;
+        int rain = weatherState.RainScale;
+        int snow = weatherState.SnowScale;
+        int hail = weatherState.HailScale;
 
-        if (skyManager.IsThunder)
+        if (weatherState.IsThunder)
         {
             WeatherText.text = "雷雨";
             CurrWeather.sprite = normalSprite.ThunderRain;
@@ -140,7 +143,7 @@ public class Timetable : MonoBehaviour
             CurrWeather.sprite = normalSprite.Clear;
         }
 
-        WindText.text = skyManager.WindScale.ToString();
+        WindText.text = weatherState.WindScale.ToString();
     }
 
     public void UpdateWeatherReport()
