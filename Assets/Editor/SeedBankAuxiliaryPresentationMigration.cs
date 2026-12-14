@@ -4,6 +4,7 @@ using System.Text;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 namespace Pavo.EditorAudit
@@ -261,10 +262,67 @@ namespace Pavo.EditorAudit
                 ISeedBankCardSelectionPresentation selectionPresentation = adapter;
                 selectionPresentation.PlayChooseAnimation(null, null, false);
                 selectionPresentation.PlayClearChooseAnimation(null, null, false);
+                ValidateRemoteCardAnimationInitialization(preview);
             }
             finally
             {
                 EditorSceneManager.ClosePreviewScene(preview);
+            }
+        }
+
+        private static void ValidateRemoteCardAnimationInitialization(Scene preview)
+        {
+            SeedBank previousSeedBank = SeedBank.Instance;
+            SeedChooser previousSeedChooser = SeedChooser.Instance;
+            GameObject bankObject = null;
+            GameObject chooserObject = null;
+            GameObject cardInfoObject = null;
+            GameObject animationObject = null;
+
+            try
+            {
+                bankObject = new GameObject("Remote Card Animation SeedBank Preview");
+                chooserObject = new GameObject("Remote Card Animation SeedChooser Preview");
+                cardInfoObject = new GameObject("Remote Card Animation Card Info Preview");
+                animationObject = new GameObject("Remote Card Animation Preview", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                SceneManager.MoveGameObjectToScene(bankObject, preview);
+                SceneManager.MoveGameObjectToScene(chooserObject, preview);
+                SceneManager.MoveGameObjectToScene(cardInfoObject, preview);
+                SceneManager.MoveGameObjectToScene(animationObject, preview);
+
+                SeedBank bank = bankObject.AddComponent<SeedBank>();
+                SeedChooser chooser = chooserObject.AddComponent<SeedChooser>();
+                UIPlantCardNC cardInfo = cardInfoObject.AddComponent<UIPlantCardNC>();
+                UIPlantCardAnimation animation = animationObject.AddComponent<UIPlantCardAnimation>();
+                animation.image = animationObject.GetComponent<Image>();
+                cardInfo.NeedNum = 42;
+                chooser.ForGetSizeNc = cardInfo;
+                SeedBank.Instance = bank;
+                SeedChooser.Instance = chooser;
+
+                // OnlineSeedBank deliberately supplies no local PlantCard target.
+                animation.CreateInit(Vector2.one, cardInfo, null);
+                if (bank.uICardAnims == null || !bank.uICardAnims.Contains(animation) || animation.NeedSun != 42)
+                    throw new InvalidOperationException("Remote card animation initialization rejected a null local PlantCard target.");
+            }
+            finally
+            {
+                if (bankObject != null)
+                {
+                    SeedBank bank = bankObject.GetComponent<SeedBank>();
+                    UIPlantCardAnimation animation = animationObject != null
+                        ? animationObject.GetComponent<UIPlantCardAnimation>()
+                        : null;
+                    if (bank != null && bank.uICardAnims != null && animation != null)
+                        bank.uICardAnims.Remove(animation);
+                }
+
+                SeedBank.Instance = previousSeedBank;
+                SeedChooser.Instance = previousSeedChooser;
+                if (animationObject != null) UnityEngine.Object.DestroyImmediate(animationObject);
+                if (cardInfoObject != null) UnityEngine.Object.DestroyImmediate(cardInfoObject);
+                if (chooserObject != null) UnityEngine.Object.DestroyImmediate(chooserObject);
+                if (bankObject != null) UnityEngine.Object.DestroyImmediate(bankObject);
             }
         }
 

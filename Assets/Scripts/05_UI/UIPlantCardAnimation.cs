@@ -27,7 +27,7 @@ public class UIPlantCardAnimation : MonoBehaviour
 	public void CreateInit(Vector2 initPos, UIPlantCardNC nC, PlantCard pC)
 	{
 		isPooled = false;
-		if (nC == null || pC == null ||
+		if (nC == null ||
 			SeedBank.Instance == null ||
 			SeedChooser.Instance == null ||
 			SeedChooser.Instance.ForGetSizeNc == null ||

@@ -1,4 +1,5 @@
 import unittest
+import re
 from pathlib import Path
 
 
@@ -29,6 +30,8 @@ class SeedBankCardSelectionPresentationTests(unittest.TestCase):
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCardSelectionPresentation.cs")
         cls.adapter = read("Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.animation = read("Assets/Scripts/05_UI/UIPlantCardAnimation.cs")
+        cls.online_seed_bank = read("Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs")
         cls.editor = read("Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs")
 
     def test_presentation_contract_is_small_and_adapter_implements_it(self):
@@ -80,6 +83,18 @@ class SeedBankCardSelectionPresentationTests(unittest.TestCase):
         self.assertIn("selectionPresentation.PlayChooseAnimation(null, null, false)", self.editor)
         self.assertIn("selectionPresentation.PlayClearChooseAnimation(null, null, false)", self.editor)
         self.assertIn("RequireReference(new SerializedObject(seedBank), \"auxiliaryPresentationComponent\", adapter)", self.editor)
+
+    def test_remote_card_animation_accepts_missing_local_plant_card_target(self):
+        init = method_body(self.animation, "public void CreateInit(")
+        self.assertIn("if (nC == null", init)
+        self.assertNotIn("pC == null", init)
+        self.assertIn("PlantCard = pC", init)
+        self.assertIn("if (PlantCard != null)", method_body(self.animation, "private IEnumerator ChooseAnimation(Vector3 target, bool isBack)"))
+        self.assertGreaterEqual(self.online_seed_bank.count("component.CreateInit("), 2)
+        self.assertGreaterEqual(len(re.findall(r"component\.CreateInit\(\s*[^;]*?\bnull\b\s*\)", self.online_seed_bank)), 2)
+        self.assertIn("ValidateRemoteCardAnimationInitialization(preview)", self.editor)
+        self.assertIn("animation.CreateInit(Vector2.one, cardInfo, null)", self.editor)
+        self.assertIn("bank.uICardAnims.Contains(animation)", self.editor)
 
 
 if __name__ == "__main__":
