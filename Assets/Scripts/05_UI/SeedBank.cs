@@ -54,6 +54,51 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
     public List<CardType> LastSelectCard =
         new List<CardType>();
 
+    public void RegisterCardAnimation(UIPlantCardAnimation animation)
+    {
+        if (animation == null)
+            return;
+
+        if (uICardAnims == null)
+            uICardAnims = new List<UIPlantCardAnimation>();
+
+        if (CardSelectionPresentation != null)
+            CardSelectionPresentation.RegisterAnimation(uICardAnims, animation);
+        else if (!uICardAnims.Contains(animation))
+            uICardAnims.Add(animation);
+    }
+
+    public void UnregisterCardAnimation(UIPlantCardAnimation animation)
+    {
+        if (uICardAnims == null || animation == null)
+            return;
+
+        if (CardSelectionPresentation != null)
+            CardSelectionPresentation.UnregisterAnimation(uICardAnims, animation);
+        else
+            uICardAnims.Remove(animation);
+    }
+
+    public void ClearCardAnimations()
+    {
+        if (uICardAnims == null)
+            uICardAnims = new List<UIPlantCardAnimation>();
+
+        if (CardSelectionPresentation != null)
+        {
+            CardSelectionPresentation.ClearAnimations(uICardAnims);
+            return;
+        }
+
+        for (int i = uICardAnims.Count - 1; i >= 0; i--)
+        {
+            if (uICardAnims[i] != null)
+                uICardAnims[i].DestroyThis();
+        }
+
+        uICardAnims.Clear();
+    }
+
     public bool NeedSummonSun
     {
         get => SeedBankResourceRules.NeedsSun(LV.Instance);
@@ -909,17 +954,12 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
 
         dropCards.DestroyAll();
 
-        for (int i = uICardAnims.Count - 1; i >= 0; i--)
-        {
-            if (uICardAnims[i] != null)
-                uICardAnims[i].DestroyThis();
-        }
+        ClearCardAnimations();
 
         AuxiliaryPresentation?.ClearConveyorCards();
 
         ChoosedNum = 0;
 
-        uICardAnims.Clear();
         slotList.Clear();
 
         isFull = false;

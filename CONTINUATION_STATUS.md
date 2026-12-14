@@ -362,3 +362,13 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Inventario: 546 scripts, 6.673 `.meta`, 0 GUID faltantes, 0 filas ausentes/obsoletas en `SCRIPT_MAP` y catálogo; se conserva la colisión conocida `SwampStone.cs`.
 - Límite funcional: no se ejecutó Play Mode para comprobar animaciones visibles, comportamiento de pooling ni transiciones PvP/cliente remoto. La validación Editor verifica la integración del adapter y la inicialización remota, no el aspecto runtime ni la trayectoria de las coroutines.
 - Estado de publicación: pendiente de commit/push de este lote. PR #4 debe permanecer Draft y sin merge.
+
+## Continuación: registro de UIPlantCardAnimation detrás del adapter (14-12-2026)
+
+- Se extendió `ISeedBankCardSelectionPresentation` con `RegisterAnimation`, `UnregisterAnimation` y `ClearAnimations`. El `SeedBankAuxiliaryPresentationAdapter` ahora ejecuta el registro idempotente, la retirada y el teardown de animaciones; `UIPlantCardAnimation` ya no toca directamente la lista global.
+- `SeedBank` conserva el campo público/serializado `uICardAnims` y añade fachadas compatibles `RegisterCardAnimation`, `UnregisterCardAnimation` y `ClearCardAnimations`. Las fachadas delegan en el adapter existente y tienen fallback si no hay adapter. `ClearCardSlot` conserva el mismo punto/orden de limpieza, pero ya no recorre la lista directamente.
+- `UIPlantCardAnimation.CreateInit` y `DestroyThis` usan las fachadas de SeedBank; `OnlineSeedBank` mantiene el registro global compartido y el caso `PlantCard=null`. No se renombró ni eliminó `uICardAnims`, no se añadieron campos serializados, componentes ni GameObjects.
+- La Preview Scene verifica el mismo binding serializado del adapter, inicialización remota, registro idempotente, unregister y limpieza de entradas nulas. Las pruebas Python verifican que el adapter posee las operaciones y que el componente de animación ya no accede a `SeedBank.uICardAnims` directamente.
+- Validación local: suite Python **325/325 PASS**, `compileall Tools` y `git diff --check` PASS. Unity 2022.3.62f3 `Tundra build success`; `SeedBankAuxiliaryPresentationMigration`, `SeedBankSelectionMessageFactoryMigration`, `SeedBankCardSelectionServiceMigration`, `DropCardSpawnServiceMigration` y `DropCardRegistryServiceMigration` PASS; `ProjectAuditRunner.RunBatch` completado. Solo persiste el warning CS0219 preexistente de `ZombieManager.cs(1629,7)`.
+- Límite funcional: no se ejecutó Play Mode para observar animaciones pooled reales, ni una sesión PvP remota. La prueba Preview verifica registro/fachadas/teardown de referencias nulas; no mide el ciclo de vida visual en ejecución.
+- Estado de publicación: pendiente de commit/push de este lote. PR #4 debe permanecer Draft y sin merge.

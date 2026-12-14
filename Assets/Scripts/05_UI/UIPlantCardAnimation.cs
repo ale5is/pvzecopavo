@@ -38,9 +38,7 @@ public class UIPlantCardAnimation : MonoBehaviour
 			return;
 		}
 
-		if (SeedBank.Instance.uICardAnims == null)
-			SeedBank.Instance.uICardAnims = new System.Collections.Generic.List<UIPlantCardAnimation>();
-		SeedBank.Instance.uICardAnims.Add(this);
+		SeedBank.Instance.RegisterCardAnimation(this);
 		transform.position = initPos;
 		transform.localScale = SeedChooser.Instance.ForGetSizeNc.transform.localScale;
 		image.sprite = nC.OwnerSprite;
@@ -103,8 +101,8 @@ public class UIPlantCardAnimation : MonoBehaviour
 
 		isPooled = true;
 		StopAllCoroutines();
-		if (SeedBank.Instance != null && SeedBank.Instance.uICardAnims != null)
-			SeedBank.Instance.uICardAnims.Remove(this);
+		if (SeedBank.Instance != null)
+			SeedBank.Instance.UnregisterCardAnimation(this);
 
 		uIPlantCardNC = null;
 		PlantCard = null;

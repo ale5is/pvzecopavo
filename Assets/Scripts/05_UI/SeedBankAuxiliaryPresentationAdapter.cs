@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -144,5 +145,34 @@ public sealed class SeedBankAuxiliaryPresentationAdapter : MonoBehaviour, ISeedB
         Vector2 initialScreenPosition = Camera.main.WorldToScreenPoint(target.transform.position);
         animation.CreateInit(initialScreenPosition, cardInfo, target);
         animation.PlayChooseAnimation(cardInfo.transform.position, true);
+    }
+
+    public void RegisterAnimation(IList<UIPlantCardAnimation> registry, UIPlantCardAnimation animation)
+    {
+        if (registry != null && animation != null && !registry.Contains(animation))
+            registry.Add(animation);
+    }
+
+    public void UnregisterAnimation(IList<UIPlantCardAnimation> registry, UIPlantCardAnimation animation)
+    {
+        if (registry != null && animation != null)
+            registry.Remove(animation);
+    }
+
+    public void ClearAnimations(IList<UIPlantCardAnimation> registry)
+    {
+        if (registry == null)
+            return;
+
+        for (int i = registry.Count - 1; i >= 0; i--)
+        {
+            UIPlantCardAnimation animation = registry[i];
+            if (animation != null)
+                animation.DestroyThis();
+            else
+                registry.RemoveAt(i);
+        }
+
+        registry.Clear();
     }
 }

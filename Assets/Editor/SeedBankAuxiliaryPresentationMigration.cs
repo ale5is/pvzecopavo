@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEditor;
@@ -291,6 +292,8 @@ namespace Pavo.EditorAudit
                 SceneManager.MoveGameObjectToScene(animationObject, preview);
 
                 SeedBank bank = bankObject.AddComponent<SeedBank>();
+                SeedBankAuxiliaryPresentationAdapter bankAdapter =
+                    bankObject.AddComponent<SeedBankAuxiliaryPresentationAdapter>();
                 SeedChooser chooser = chooserObject.AddComponent<SeedChooser>();
                 UIPlantCardNC cardInfo = cardInfoObject.AddComponent<UIPlantCardNC>();
                 UIPlantCardAnimation animation = animationObject.AddComponent<UIPlantCardAnimation>();
@@ -299,11 +302,27 @@ namespace Pavo.EditorAudit
                 chooser.ForGetSizeNc = cardInfo;
                 SeedBank.Instance = bank;
                 SeedChooser.Instance = chooser;
+                SerializedObject serializedBank = new SerializedObject(bank);
+                serializedBank.FindProperty("auxiliaryPresentationComponent").objectReferenceValue = bankAdapter;
+                serializedBank.ApplyModifiedPropertiesWithoutUndo();
 
                 // OnlineSeedBank deliberately supplies no local PlantCard target.
                 animation.CreateInit(Vector2.one, cardInfo, null);
                 if (bank.uICardAnims == null || !bank.uICardAnims.Contains(animation) || animation.NeedSun != 42)
                     throw new InvalidOperationException("Remote card animation initialization rejected a null local PlantCard target.");
+
+                bank.RegisterCardAnimation(animation);
+                if (bank.uICardAnims.Count != 1)
+                    throw new InvalidOperationException("Card animation registration was not idempotent.");
+
+                bank.UnregisterCardAnimation(animation);
+                if (bank.uICardAnims.Count != 0)
+                    throw new InvalidOperationException("Card animation unregistration did not update the compatibility list.");
+
+                bank.uICardAnims.Add(null);
+                bank.ClearCardAnimations();
+                if (bank.uICardAnims.Count != 0)
+                    throw new InvalidOperationException("Card animation teardown did not remove null/stale registry entries.");
             }
             finally
             {

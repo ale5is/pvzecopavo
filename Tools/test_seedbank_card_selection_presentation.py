@@ -31,6 +31,7 @@ class SeedBankCardSelectionPresentationTests(unittest.TestCase):
         cls.adapter = read("Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.animation = read("Assets/Scripts/05_UI/UIPlantCardAnimation.cs")
+        cls.aux_editor = read("Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs")
         cls.online_seed_bank = read("Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs")
         cls.editor = read("Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs")
 
@@ -38,7 +39,10 @@ class SeedBankCardSelectionPresentationTests(unittest.TestCase):
         self.assertIn("public interface ISeedBankCardSelectionPresentation", self.contract)
         self.assertIn("PlayChooseAnimation", self.contract)
         self.assertIn("PlayClearChooseAnimation", self.contract)
-        self.assertIn("ISeedBankCardSelectionPresentation", self.adapter.split("\n", 12)[7])
+        self.assertIn("RegisterAnimation", self.contract)
+        self.assertIn("UnregisterAnimation", self.contract)
+        self.assertIn("ClearAnimations", self.contract)
+        self.assertRegex(self.adapter, r"public sealed class SeedBankAuxiliaryPresentationAdapter[^\n]*ISeedBankCardSelectionPresentation")
         self.assertEqual(4, self.adapter.count("[SerializeField]"))
 
     def test_choose_animation_keeps_original_pool_camera_parent_and_callback_flow(self):
@@ -95,6 +99,31 @@ class SeedBankCardSelectionPresentationTests(unittest.TestCase):
         self.assertIn("ValidateRemoteCardAnimationInitialization(preview)", self.editor)
         self.assertIn("animation.CreateInit(Vector2.one, cardInfo, null)", self.editor)
         self.assertIn("bank.uICardAnims.Contains(animation)", self.editor)
+
+    def test_animation_registry_operations_are_owned_by_adapter_and_seedbank_facade(self):
+        register = method_body(self.adapter, "public void RegisterAnimation(")
+        unregister = method_body(self.adapter, "public void UnregisterAnimation(")
+        clear = method_body(self.adapter, "public void ClearAnimations(")
+        self.assertIn("registry.Contains(animation)", register)
+        self.assertIn("registry.Remove(animation)", unregister)
+        self.assertIn("animation.DestroyThis()", clear)
+        self.assertIn("registry.RemoveAt(i)", clear)
+
+        self.assertIn("public List<UIPlantCardAnimation> uICardAnims", self.seed_bank)
+        self.assertIn("CardSelectionPresentation.RegisterAnimation(uICardAnims, animation)", method_body(self.seed_bank, "public void RegisterCardAnimation("))
+        self.assertIn("CardSelectionPresentation.UnregisterAnimation(uICardAnims, animation)", method_body(self.seed_bank, "public void UnregisterCardAnimation("))
+        self.assertIn("CardSelectionPresentation.ClearAnimations(uICardAnims)", method_body(self.seed_bank, "public void ClearCardAnimations("))
+        clear_slot = method_body(self.seed_bank, "public void ClearCardSlot(")
+        self.assertIn("ClearCardAnimations()", clear_slot)
+        self.assertNotIn("uICardAnims[i]", clear_slot)
+
+        self.assertIn("SeedBank.Instance.RegisterCardAnimation(this)", method_body(self.animation, "public void CreateInit("))
+        self.assertIn("SeedBank.Instance.UnregisterCardAnimation(this)", method_body(self.animation, "public void DestroyThis()"))
+        self.assertNotIn("SeedBank.Instance.uICardAnims", self.animation)
+
+        self.assertIn("bank.RegisterCardAnimation(animation)", self.aux_editor)
+        self.assertIn("bank.UnregisterCardAnimation(animation)", self.aux_editor)
+        self.assertIn("bank.ClearCardAnimations()", self.aux_editor)
 
 
 if __name__ == "__main__":
