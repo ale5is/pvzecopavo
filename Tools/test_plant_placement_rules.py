@@ -32,6 +32,7 @@ class PlantPlacementRulesTests(unittest.TestCase):
         cls.rules = source("Assets/Scripts/01_Gameplay/Plants/PlantPlacementRules.cs")
         cls.service = source("Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs")
         cls.seed_bank = source("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.cob_cannon = source("Assets/Scripts/01_Gameplay/Plants/CobCannon.cs")
 
     def test_gameplay_rules_have_no_ui_or_singleton_dependency(self):
         self.assertNotIn("SeedBank", self.rules)
@@ -143,6 +144,12 @@ class PlantPlacementRulesTests(unittest.TestCase):
         for plant_type in ("WallNut", "Tallnut", "Pumpkin", "Garlic"):
             self.assertIn(f"PlantType.{plant_type}", body)
         self.assertEqual(body.count("PlantType."), 4)
+
+    def test_cob_cannon_uses_the_gameplay_owned_base_plant_extra_cost(self):
+        self.assertIn("public const int NoBasePlantExtra = 50", self.service)
+        self.assertIn("noBasePlantExtra => PlantPlacementService.NoBasePlantExtra", self.seed_bank)
+        self.assertEqual(self.cob_cannon.count("PlantPlacementService.NoBasePlantExtra"), 2)
+        self.assertNotIn("SeedBank.Instance.noBasePlantExtra", self.cob_cannon)
 
 
 if __name__ == "__main__":

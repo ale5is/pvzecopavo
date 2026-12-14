@@ -62,7 +62,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
         get => SeedBankResourceRules.NeedsMoon(LV.Instance);
     }
 
-    public int noBasePlantExtra => 50;
+    public int noBasePlantExtra => PlantPlacementService.NoBasePlantExtra;
 
     public int ChoosedNum
     {

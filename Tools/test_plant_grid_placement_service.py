@@ -61,7 +61,7 @@ class PlantGridPlacementServiceTests(unittest.TestCase):
         self.assertIn("if (isLocalPlayer)", body)
         self.assertIn("plant.BasePlantSunNum >= 0 && needSun != -2", body)
         self.assertIn("plant.BasePlantSunNum + NoBasePlantExtra", body)
-        self.assertIn("private const int NoBasePlantExtra = 50;", self.service)
+        self.assertIn("public const int NoBasePlantExtra = 50;", self.service)
 
     def test_service_body_matches_the_baselined_original_grid_mutation_logic(self):
         body = method_body(self.service, "public static void ApplyGridInfo(")

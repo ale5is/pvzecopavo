@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 public static class PlantPlacementService
 {
-    private const int NoBasePlantExtra = 50;
+    public const int NoBasePlantExtra = 50;
 
     public enum PlantReplaceResult
     {

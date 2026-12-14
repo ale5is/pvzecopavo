@@ -1450,6 +1450,7 @@ Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/01_Gameplay/Combat
 Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/01_Gameplay/CombatEffects/CobCannonTarget.cs,type-reference,CobCannonTarget,1,
 Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/01_Gameplay/Plants/CannonCob.cs,component-lookup,CannonCob,1,304
 Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/01_Gameplay/Plants/CannonCob.cs,type-reference,CannonCob,1,
+Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs,type-reference,PlantPlacementService,2,
 Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/01_Gameplay/World/Grid.cs,type-reference,Grid,1,
 Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/01_Gameplay/World/LV.cs,singleton-reference,LV,4,51;130;293;342
 Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/01_Gameplay/World/LV.cs,type-reference,LV,4,
@@ -1466,8 +1467,6 @@ Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/03_Multiplayer/PvP
 Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/03_Multiplayer/PvPSelector.cs,type-reference,PvPSelector,4,
 Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/03_Multiplayer/SpectatorList.cs,singleton-reference,SpectatorList,1,293
 Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/03_Multiplayer/SpectatorList.cs,type-reference,SpectatorList,1,
-Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/05_UI/SeedBank.cs,singleton-reference,SeedBank,2,51;130
-Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/05_UI/SeedBank.cs,type-reference,SeedBank,2,
 Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/06_Types/LVType.cs,type-reference,LVType,4,
 Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/06_Types/SynItemType.cs,type-reference,SynItemType,1,
 Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,Assets/Scripts/06_Types/TeamType.cs,type-reference,TeamType,1,
