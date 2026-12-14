@@ -60,6 +60,10 @@ namespace Pavo.EditorAudit
                 string seedBankId = Id(seedBank);
                 string conveyorId = Id(conveyorBelt);
                 string slotMachineId = Id(slotMachine);
+                TextMesh sunAmountText = FindTextMesh(seedBankObject.transform, "SunNumText");
+                TextMesh moonAmountText = FindTextMesh(seedBankObject.transform, "zombieHalfSunBank/MoonNumText");
+                string sunAmountTextId = Id(sunAmountText);
+                string moonAmountTextId = Id(moonAmountText);
                 TransformSnapshot seedBankTransform = Capture(seedBankObject.transform);
                 TransformSnapshot conveyorTransform = Capture(conveyorObject.transform);
                 TransformSnapshot slotTransform = Capture(slotMachineObject.transform);
@@ -76,6 +80,8 @@ namespace Pavo.EditorAudit
 
                 AssignReference(new SerializedObject(adapter), "conveyorBelt", conveyorBelt);
                 AssignReference(new SerializedObject(adapter), "slotMachine", slotMachine);
+                AssignReference(new SerializedObject(adapter), "sunNumText", sunAmountText);
+                AssignReference(new SerializedObject(adapter), "moonNumText", moonAmountText);
                 AssignReference(new SerializedObject(seedBank), "auxiliaryPresentationComponent", adapter);
                 AssignReference(new SerializedObject(conveyorBelt), "seedBank", seedBank);
                 AssignReference(new SerializedObject(slotMachine), "seedBank", seedBank);
@@ -94,12 +100,13 @@ namespace Pavo.EditorAudit
                 }
 
                 ValidateSceneBindings(scene, mainCameraId, seedBankObjectId, conveyorObjectId, slotMachineObjectId,
-                    seedBankId, conveyorId, slotMachineId, adapterId, seedBankTransform, conveyorTransform, slotTransform,
+                    seedBankId, conveyorId, slotMachineId, adapterId, sunAmountTextId, moonAmountTextId,
+                    seedBankTransform, conveyorTransform, slotTransform,
                     objectCount, componentCount + (addedAdapter ? 1 : 0));
                 ValidatePreviewDispatch();
                 GameObject reloadedSeedBankObject = FindDirectChild(FindRoot(scene, "Main Camera").transform, "SeedBankOffline");
                 WriteSummary(scene, reloadedSeedBankObject.GetComponent<SeedBankAuxiliaryPresentationAdapter>());
-                Debug.Log("SeedBankAuxiliaryPresentationMigration: PASS (existing identities/transforms preserved; five explicit scene bindings validated).");
+                Debug.Log("SeedBankAuxiliaryPresentationMigration: PASS (existing identities/transforms preserved; conveyor, slot-machine and resource-counter presentation bindings validated).");
             }
             finally
             {
@@ -120,7 +127,7 @@ namespace Pavo.EditorAudit
 
             try
             {
-                ValidateSceneBindings(scene, null, null, null, null, null, null, null, null, null, null, null, -1, -1);
+                ValidateSceneBindings(scene, null, null, null, null, null, null, null, null, null, null, null, null, null, -1, -1);
                 ValidatePreviewDispatch();
                 GameObject seedBankObject = FindDirectChild(FindRoot(scene, "Main Camera").transform, "SeedBankOffline");
                 WriteSummary(scene, seedBankObject.GetComponent<SeedBankAuxiliaryPresentationAdapter>());
@@ -143,6 +150,8 @@ namespace Pavo.EditorAudit
             string expectedConveyorId,
             string expectedSlotId,
             string expectedAdapterId,
+            string expectedSunAmountTextId,
+            string expectedMoonAmountTextId,
             TransformSnapshot expectedSeedBankTransform,
             TransformSnapshot expectedConveyorTransform,
             TransformSnapshot expectedSlotTransform,
@@ -167,6 +176,13 @@ namespace Pavo.EditorAudit
             RequireReference(new SerializedObject(seedBank), "auxiliaryPresentationComponent", adapter);
             RequireReference(new SerializedObject(adapter), "conveyorBelt", conveyor);
             RequireReference(new SerializedObject(adapter), "slotMachine", slot);
+            TextMesh sunAmountText = FindTextMesh(seedBankObject.transform, "SunNumText");
+            TextMesh moonAmountText = FindTextMesh(seedBankObject.transform, "zombieHalfSunBank/MoonNumText");
+            RequireReference(new SerializedObject(adapter), "sunNumText", sunAmountText);
+            RequireReference(new SerializedObject(adapter), "moonNumText", moonAmountText);
+            if (new SerializedObject(seedBank).FindProperty("sunNumText") != null ||
+                new SerializedObject(seedBank).FindProperty("moonNumText") != null)
+                throw new InvalidOperationException("SeedBank still owns serialized resource-counter presentation fields.");
             RequireReference(new SerializedObject(conveyor), "seedBank", seedBank);
             RequireReference(new SerializedObject(slot), "seedBank", seedBank);
 
@@ -178,6 +194,8 @@ namespace Pavo.EditorAudit
             if (expectedConveyorId != null && Id(conveyor) != expectedConveyorId) throw new InvalidOperationException("ConveyorBelt component identity changed.");
             if (expectedSlotId != null && Id(slot) != expectedSlotId) throw new InvalidOperationException("SlotMachine component identity changed.");
             if (expectedAdapterId != null && Id(adapter) != expectedAdapterId) throw new InvalidOperationException("SeedBank auxiliary adapter identity changed after save/reopen.");
+            if (expectedSunAmountTextId != null && Id(sunAmountText) != expectedSunAmountTextId) throw new InvalidOperationException("Sun counter TextMesh identity changed after save/reopen.");
+            if (expectedMoonAmountTextId != null && Id(moonAmountText) != expectedMoonAmountTextId) throw new InvalidOperationException("Moon counter TextMesh identity changed after save/reopen.");
 
             if (expectedSeedBankTransform != null) ValidateTransform(seedBankObject.transform, expectedSeedBankTransform, "SeedBankOffline");
             if (expectedConveyorTransform != null) ValidateTransform(conveyorObject.transform, expectedConveyorTransform, "ConveyorBelt");
@@ -197,18 +215,26 @@ namespace Pavo.EditorAudit
                 GameObject slotObject = new GameObject("SlotMachine Preview");
                 GameObject adapterObject = new GameObject("SeedBank Auxiliary Presentation Preview");
                 GameObject cardObject = new GameObject("Belt Card Preview");
+                GameObject sunTextObject = new GameObject("Sun Counter Preview");
+                GameObject moonTextObject = new GameObject("Moon Counter Preview");
                 SceneManager.MoveGameObjectToScene(conveyorObject, preview);
                 SceneManager.MoveGameObjectToScene(slotObject, preview);
                 SceneManager.MoveGameObjectToScene(adapterObject, preview);
                 SceneManager.MoveGameObjectToScene(cardObject, preview);
+                SceneManager.MoveGameObjectToScene(sunTextObject, preview);
+                SceneManager.MoveGameObjectToScene(moonTextObject, preview);
 
                 ConveyorBelt conveyor = conveyorObject.AddComponent<ConveyorBelt>();
                 SlotMachine slot = slotObject.AddComponent<SlotMachine>();
                 PlantCard card = cardObject.AddComponent<PlantCard>();
                 SeedBankAuxiliaryPresentationAdapter adapter = adapterObject.AddComponent<SeedBankAuxiliaryPresentationAdapter>();
+                TextMesh sunText = sunTextObject.AddComponent<TextMesh>();
+                TextMesh moonText = moonTextObject.AddComponent<TextMesh>();
                 SerializedObject serialized = new SerializedObject(adapter);
                 serialized.FindProperty("conveyorBelt").objectReferenceValue = conveyor;
                 serialized.FindProperty("slotMachine").objectReferenceValue = slot;
+                serialized.FindProperty("sunNumText").objectReferenceValue = sunText;
+                serialized.FindProperty("moonNumText").objectReferenceValue = moonText;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
 
                 if (!adapter.HasConveyorBelt || !adapter.HasSlotMachine || !adapter.AddConveyorCard(card))
@@ -224,6 +250,11 @@ namespace Pavo.EditorAudit
                     throw new InvalidOperationException("Preview adapter did not clear the conveyor's existing card collection.");
                 adapter.StartConveyorMove();
                 adapter.StartConveyorMoveBack(false);
+                ISeedBankResourcePresentation resourcePresentation = adapter;
+                resourcePresentation.SetSunAmount("125");
+                resourcePresentation.SetMoonAmount("75");
+                if (sunText.text != "125" || moonText.text != "75")
+                    throw new InvalidOperationException("Preview adapter did not route resource updates to the original TextMesh presentation contract.");
             }
             finally
             {
@@ -245,6 +276,7 @@ namespace Pavo.EditorAudit
             summary.AppendLine("- ConveyorBelt and SlotMachine now serialize their existing SeedBank dependency instead of looking it up through `SeedBank.Instance`.");
             summary.AppendLine("- No GameObjects were created, deleted or reparented. Existing Transform values, sibling indices and GlobalObjectIds were checked across the migration.");
             summary.AppendLine("- Preview integration exercised conveyor card add/remove/clear and safe move dispatch.");
+            summary.AppendLine("- Sun/Moon counter TextMesh components retain their original GlobalObjectIds and are now owned by the adapter through `ISeedBankResourcePresentation`; SeedBank keeps compatible `UpdateSunNum`/`UpdateMoonNum` facades.");
             summary.AppendLine("- Scene: `" + ScenePath + "`; adapter GlobalObjectId: `" + Id(adapter) + "`.");
             File.WriteAllText(SummaryPath, summary.ToString(), new UTF8Encoding(false));
         }
@@ -334,6 +366,15 @@ namespace Pavo.EditorAudit
             if (found == null)
                 throw new InvalidOperationException("Direct child not found under " + parent.name + ": " + name);
             return found;
+        }
+
+        private static TextMesh FindTextMesh(Transform root, string relativePath)
+        {
+            Transform target = root.Find(relativePath);
+            TextMesh textMesh = target != null ? target.GetComponent<TextMesh>() : null;
+            if (textMesh == null)
+                throw new InvalidOperationException("Expected existing TextMesh at SeedBank path: " + relativePath);
+            return textMesh;
         }
 
         private static string Id(UnityEngine.Object target)

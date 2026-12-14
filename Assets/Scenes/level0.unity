@@ -93594,8 +93594,6 @@ MonoBehaviour:
   SunBankSpite: {fileID: 21300000, guid: 61aaded8734e7cc44b78fdc8c471e028, type: 2}
   MoonBankSpite: {fileID: 21300000, guid: 8d24754da7896ea41abcc5ef5e799012, type: 2}
   SunAndMoonBankSpite: {fileID: 21300000, guid: c36b0ccec8dec06419d4ec68fedf1d2a, type: 2}
-  sunNumText: {fileID: 2334}
-  moonNumText: {fileID: 2335}
   NoCardSprite: {fileID: 21300000, guid: 26c4ec5f426e2ce4cb3181aeac44550e, type: 2}
   auxiliaryPresentationComponent: {fileID: 5674}
   IsCdDown: 0
@@ -93617,6 +93615,8 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   conveyorBelt: {fileID: 5834}
   slotMachine: {fileID: 6066}
+  sunNumText: {fileID: 2334}
+  moonNumText: {fileID: 2335}
 --- !u!114 &5679
 MonoBehaviour:
   m_ObjectHideFlags: 0

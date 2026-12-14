@@ -23,7 +23,7 @@ This file records verified ownership and migration state. It does not represent 
 | Profile storage | `ProfileStorageService` owns encrypted profile IO, managed-path validation, atomic writes, backup recovery and legacy filename migration. `GameManager` retains the public profile facade and active-profile lifecycle. |
 | Settings persistence | `GameSettingsStore` owns settings file IO, backup fallback, empty-file rejection and legacy value normalization. `GameManager` still applies settings to SetPanel, Screen, audio, weather and gameplay. |
 | Level progress | `LevelProgressStore` owns Wsave recovery, legacy migration, list/ID normalization, category routing and easy/hard result rules. `GameManager` still owns the active profile and SelectMap/LV integration. |
-| SeedBank auxiliary presentation | `SeedBank` now uses `ISeedBankAuxiliaryPresentation`; its adapter on the existing `SeedBankOffline` object serializes the existing ConveyorBelt/SlotMachine. Both view components serialize their SeedBank dependency. No GameObjects were moved or recreated. |
+| SeedBank auxiliary presentation | `SeedBank` now uses `ISeedBankAuxiliaryPresentation`; its adapter on the existing `SeedBankOffline` object serializes the existing ConveyorBelt/SlotMachine. Both view components serialize their SeedBank dependency. Resource counters are now behind `ISeedBankResourcePresentation`; the adapter owns the original Sun/Moon TextMesh references and the old `UpdateSunNum`/`UpdateMoonNum` facade methods remain. No GameObjects were moved or recreated. |
 
 ## Scene ownership still pending
 
@@ -37,7 +37,7 @@ This file records verified ownership and migration state. It does not represent 
 
 ## Current static inventory
 
-- 525 C# scripts; 6,652 `.meta` files; `SCRIPT_MAP` has no missing or stale rows.
+- 526 C# scripts; 6,653 `.meta` files; `SCRIPT_MAP` has no missing or stale rows.
 - 3 scenes, 250 prefabs, 1,633 scene GameObjects, 14,377 component records.
 - 17,344 serialized GUID references; 0 duplicate GUIDs.
 - 427 AnimationEvents; 0 names without same-name method candidates.
@@ -48,11 +48,12 @@ This file records verified ownership and migration state. It does not represent 
 
 ## Validation actually executed
 
-- Python static suite: **223/223 passed**.
+- Python static suite: **224/224 passed**.
 - Python `compileall`: passed.
 - `git diff --check`: passed for source, tests, workflows, tools and reports. `level0.unity` retains Unity's canonical empty serialized scalars (which Git flags as trailing whitespace); it was checked through Unity save/reopen and scene-identity validation instead of mass-normalizing YAML.
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: completed successfully.
 - Editor integration checks passed for multiplayer presentation/session, global effect state/presenter, profile filesystem storage, settings persistence/normalization, level progress recovery/result rules, and SeedBank auxiliary presentation dispatch.
+- SeedBank resource-counter migration passed Editor save/reopen; original Sun/Moon TextMesh component fileIDs `2334` and `2335` remain bound on the adapter. Preview Scene verified both counter updates through `ISeedBankResourcePresentation`.
 - Scene migration checks verified existing GlobalObjectIds, component identities, serialized bindings, and the unchanged GameObject count/Transform/sibling state for the SeedBank auxiliary adapter migration.
 
 ## Not yet validated

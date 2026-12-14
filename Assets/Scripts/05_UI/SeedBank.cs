@@ -26,9 +26,6 @@ public class SeedBank : MonoBehaviour
 
     private SpriteRenderer seedBank;
 
-    public TextMesh sunNumText;
-    public TextMesh moonNumText;
-
     private List<PlantCard> slotList = new List<PlantCard>();
     private List<PlantCard> DropCards = new List<PlantCard>();
     public IReadOnlyList<PlantCard> SlotCards => slotList;
@@ -39,6 +36,7 @@ public class SeedBank : MonoBehaviour
 
     [SerializeField] private MonoBehaviour auxiliaryPresentationComponent;
     private ISeedBankAuxiliaryPresentation AuxiliaryPresentation => auxiliaryPresentationComponent as ISeedBankAuxiliaryPresentation;
+    private ISeedBankResourcePresentation ResourcePresentation => auxiliaryPresentationComponent as ISeedBankResourcePresentation;
 
     private int currOrderNum = 14;
 
@@ -205,12 +203,6 @@ public class SeedBank : MonoBehaviour
         seedBank =
             transform.GetComponent<SpriteRenderer>();
 
-        Transform sunText =
-            transform.Find("SunNumText");
-
-        if (sunText != null)
-            sunNumText = sunText.GetComponent<TextMesh>();
-
         isFull = false;
         isCanClick = true;
     }
@@ -325,14 +317,12 @@ public class SeedBank : MonoBehaviour
 
     public void UpdateSunNum(string sunNum)
     {
-        if (sunNumText != null)
-            sunNumText.text = sunNum;
+        ResourcePresentation?.SetSunAmount(sunNum);
     }
 
     public void UpdateMoonNum(string moonNum)
     {
-        if (moonNumText != null)
-            moonNumText.text = moonNum;
+        ResourcePresentation?.SetMoonAmount(moonNum);
     }
 
     public UIPlantCardNC GetPlantNc(PlantType type)

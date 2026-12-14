@@ -7,6 +7,7 @@ SEED_BANK = (ROOT / "Assets/Scripts/05_UI/SeedBank.cs").read_text(encoding="utf-
 CONVEYOR = (ROOT / "Assets/Scripts/05_UI/ConveyorBelt.cs").read_text(encoding="utf-8")
 SLOT = (ROOT / "Assets/Scripts/05_UI/SlotMachine.cs").read_text(encoding="utf-8")
 CONTRACT = (ROOT / "Assets/Scripts/00_Core/ISeedBankAuxiliaryPresentation.cs").read_text(encoding="utf-8")
+RESOURCE_CONTRACT = (ROOT / "Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs").read_text(encoding="utf-8")
 ADAPTER = (ROOT / "Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs").read_text(encoding="utf-8")
 MIGRATION = (ROOT / "Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs").read_text(encoding="utf-8")
 RUNNER = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
@@ -37,11 +38,25 @@ class SeedBankAuxiliaryPresentationTests(unittest.TestCase):
         self.assertIn("[SerializeField] private ConveyorBelt conveyorBelt", ADAPTER)
         self.assertIn("[SerializeField] private SlotMachine slotMachine", ADAPTER)
 
+    def test_resource_counter_presentation_is_owned_by_the_adapter(self):
+        self.assertNotIn("TextMesh sunNumText", SEED_BANK)
+        self.assertNotIn("TextMesh moonNumText", SEED_BANK)
+        self.assertIn("ISeedBankResourcePresentation", SEED_BANK)
+        self.assertIn("ResourcePresentation?.SetSunAmount(sunNum)", SEED_BANK)
+        self.assertIn("ResourcePresentation?.SetMoonAmount(moonNum)", SEED_BANK)
+        for method in ("SetSunAmount", "SetMoonAmount"):
+            with self.subTest(method=method):
+                self.assertIn(method, RESOURCE_CONTRACT)
+                self.assertIn(method, ADAPTER)
+        self.assertIn("[SerializeField] private TextMesh sunNumText", ADAPTER)
+        self.assertIn("[SerializeField] private TextMesh moonNumText", ADAPTER)
+
     def test_editor_migration_preserves_existing_scene_identity_and_bindings(self):
         for token in (
             "GlobalObjectId", "ValidateTransform", "CountGameObjects", "CountComponents",
             "auxiliaryPresentationComponent", "conveyorBelt", "slotMachine", "seedBank",
             "ValidatePreviewDispatch", "No GameObjects were created, deleted or reparented",
+            "ISeedBankResourcePresentation", "FindTextMesh", "sunAmountTextId", "moonAmountTextId",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, MIGRATION)

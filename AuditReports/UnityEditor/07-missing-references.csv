@@ -31429,8 +31429,6 @@
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBank","SunBankSpite","MainPanel","UnityEngine.Sprite","Assets/Sprite/MainPanel.asset","61aaded8734e7cc44b78fdc8c471e028",21300000,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBank","MoonBankSpite","zombieSeedBank","UnityEngine.Sprite","Assets/Sprite/zombieSeedBank.asset","8d24754da7896ea41abcc5ef5e799012",21300000,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBank","SunAndMoonBankSpite","TwoSeedBank","UnityEngine.Sprite","Assets/Sprite/TwoSeedBank.asset","c36b0ccec8dec06419d4ec68fedf1d2a",21300000,serialized-reference
-"Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBank","sunNumText","SunNumText","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBank","moonNumText","MoonNumText","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBank","NoCardSprite","noPlant","UnityEngine.Sprite","Assets/Sprite/noPlant.asset","26c4ec5f426e2ce4cb3181aeac44550e",21300000,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBank","auxiliaryPresentationComponent","SeedBankOffline","SeedBankAuxiliaryPresentationAdapter","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","UnityEngine.Rendering.SortingGroup","",false
@@ -31440,6 +31438,8 @@
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBankAuxiliaryPresentationAdapter","m_Script","SeedBankAuxiliaryPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs","69b42b99e0c930b45b8930268babc351",11500000,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBankAuxiliaryPresentationAdapter","conveyorBelt","ConveyorBelt","ConveyorBelt","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBankAuxiliaryPresentationAdapter","slotMachine","SlotMachine","SlotMachine","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBankAuxiliaryPresentationAdapter","sunNumText","SunNumText","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBankAuxiliaryPresentationAdapter","moonNumText","MoonNumText","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline/Selector","UnityEngine.Transform","",false
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline/Selector","UnityEngine.Transform","m_GameObject","Selector","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline/Selector","UnityEngine.Transform","m_Children.Array.data[0]","board_selector_0","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
