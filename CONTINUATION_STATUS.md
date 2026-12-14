@@ -382,3 +382,14 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Inventario: 550 scripts, 6.677 `.meta`, 0 GUID faltantes, 0 filas ausentes/obsoletas en `SCRIPT_MAP` y catálogo; la colisión histórica `SwampStone.cs` continúa siendo la única de basename.
 - Límite funcional: no se ejecutó Play Mode para comprobar la animación/instanciación real de slots ni la ruta de `OnlineSeedBank` que restaura selecciones. La prueba Editor valida reglas y referencias, no el flujo visual de runtime.
 - Estado de publicación: pendiente de commit/push de este lote. PR #4 debe permanecer Draft y sin merge.
+
+## Continuacion: PlantCard usa los contextos de placement inyectados (14-12-2026)
+
+- `PlantCard` ya no llama directamente a `SeedBank.Instance.CheckPlant`, `PlantConfirm`, `CheckZombie` ni `ZombieConfirm`. Sus helpers `CanPlacePlant`, `ConfirmPlant`, `CanPlaceZombie` y `ConfirmZombie` llaman a `PlantPlacementService`/`ZombiePlacementService` con los contextos existentes `IPlantPlacementContext` e `IZombiePlacementContext`.
+- Se anadieron referencias runtime `[NonSerialized]` y `BindPlacementContexts`. `SeedBank` inyecta ambos puertos antes de inicializar PlantCard en los cinco caminos de creacion: slots iniciales, slots anadidos, Drop, FromSky y Conveyor. El contexto es el mismo `SeedBank` que ya implementa ambos contratos.
+- Se mantienen las fachadas publicas `SeedBank.CheckPlant/PlantConfirm/CheckZombie/ZombieConfirm` para los demas consumidores. No se movieron validacion, autoridad, transacciones, grid mutation, costos, preview online ni transporte; solo `PlantCard` consume los servicios directamente.
+- `PlantCardPlacementContextMigration` comprueba que ambos contextos se inyectan y conservan sin campos serializados; el test Python verifica el binding antes de `CardSlotInit`/`InitFor...` en los cinco caminos y que no queden llamadas de placement a SeedBank desde PlantCard.
+- Validacion local: suite Python **335/335 PASS**, `compileall Tools` y `git diff --check` PASS. Unity 2022.3.62f3 `Tundra build success`; `PlantCardPlacementContextMigration`, `SeedBankCardSlotAllocationServiceMigration`, `SeedBankSelectionMessageFactoryMigration`, `SeedBankAuxiliaryPresentationMigration`, `SeedBankCardSelectionServiceMigration`, `DropCardSpawnServiceMigration` y `DropCardRegistryServiceMigration` PASS; `ProjectAuditRunner.RunBatch` completado. Solo permanece el warning CS0219 preexistente de `ZombieManager.cs(1629,7)`.
+- Inventario: 551 scripts, 6.678 `.meta`, 0 GUID faltantes, 0 filas ausentes/obsoletas; colision de basename `SwampStone.cs` conocida.
+- Limite funcional: no se ejecuto Play Mode para probar colocacion real de plantas/zombies en modo local, cliente y host; el test Editor verifica la inyeccion y los contratos, no una partida.
+- Publicado en `refactor/architecture-audit`; PR #4 permanece Draft y sin merge.

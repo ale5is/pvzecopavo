@@ -14,8 +14,9 @@
 "Assets/Editor/MultiplayerConnectionArchitectureMigration.cs",101362,3,48,0,22,20,0
 "Assets/Editor/MultiplayerSessionServiceTestDouble.cs",3761,3,17,0,0,4,0
 "Assets/Editor/NormalSpriteCatalogMigration.cs",20113,2,15,3,3,0,0
+"Assets/Editor/PlantCardPlacementContextMigration.cs",2020,3,4,0,2,0,0
 "Assets/Editor/ProfileStorageServiceMigration.cs",6947,1,4,0,0,0,0
-"Assets/Editor/ProjectAuditRunner.cs",99797,1,45,2,16,0,0
+"Assets/Editor/ProjectAuditRunner.cs",99888,1,45,2,16,0,0
 "Assets/Editor/SceneOwnershipReferenceAudit.cs",16350,1,9,0,7,0,0
 "Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs",28638,2,16,0,1,0,0
 "Assets/Editor/SeedBankCardSelectionServiceMigration.cs",4748,2,1,0,0,0,0
@@ -468,9 +469,9 @@
 "Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs",7884,1,16,0,0,0,19
 "Assets/Scripts/05_UI/NextWaveBtn.cs",1226,1,6,2,0,1,0
 "Assets/Scripts/05_UI/OverPanel.cs",368,1,2,0,0,0,0
-"Assets/Scripts/05_UI/PlantCard.cs",44044,1,31,2,0,7,2
+"Assets/Scripts/05_UI/PlantCard.cs",45193,1,36,2,0,7,2
 "Assets/Scripts/05_UI/SaveOption.cs",3273,1,6,0,0,0,0
-"Assets/Scripts/05_UI/SeedBank.cs",42979,2,53,3,0,3,2
+"Assets/Scripts/05_UI/SeedBank.cs",43248,2,53,3,0,3,2
 "Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs",5692,1,14,0,0,0,4
 "Assets/Scripts/05_UI/SeedCChangePage.cs",1072,1,4,1,0,0,0
 "Assets/Scripts/05_UI/SeedChooser.cs",14567,1,20,4,0,0,8

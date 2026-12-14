@@ -455,6 +455,8 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
             return null;
         }
 
+        card.BindPlacementContexts(this, this);
+
         UIPlantCardNC cardInfo = type != PlantType.Nope
             ? GetPlantNc(type)
             : GetZombieNc(zombieType);
@@ -519,6 +521,8 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
             return null;
         }
 
+        card.BindPlacementContexts(this, this);
+
         UIPlantCardNC cardInfo = type != PlantType.Nope
             ? GetPlantNc(type)
             : GetZombieNc(zombieType);
@@ -557,6 +561,8 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
             Debug.LogError("[SeedBank] CardSlot prefab is missing PlantCard.");
             return null;
         }
+
+        card.BindPlacementContexts(this, this);
 
         UIPlantCardNC cardInfo = type != PlantType.Nope
             ? GetPlantNc(type)
@@ -645,6 +651,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
                 continue;
             }
 
+            component.BindPlacementContexts(this, this);
             component.CardSlotInit();
             component.transform.SetParent(transform);
 
@@ -900,6 +907,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
                 return;
             }
 
+            component.BindPlacementContexts(this, this);
             component.CardSlotInit();
             component.transform.SetParent(transform);
 

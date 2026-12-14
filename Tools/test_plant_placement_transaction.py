@@ -78,7 +78,7 @@ class PlantPlacementTransactionTests(unittest.TestCase):
             "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs": "!SeedBank.Instance.PlantConfirm(",
             "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs": "!SeedBank.Instance.PlantConfirm(",
             "Assets/Scripts/05_UI/CreatePanel.cs": "bool placed =",
-            "Assets/Scripts/05_UI/PlantCard.cs": "!SeedBank.Instance.PlantConfirm(",
+            "Assets/Scripts/05_UI/PlantCard.cs": "!ConfirmPlant(",
             "Assets/Scripts/05_UI/SeedBank.cs": "if (!PlantConfirm(",
         }
         for path, expected in expectations.items():
