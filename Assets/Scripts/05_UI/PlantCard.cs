@@ -1257,23 +1257,17 @@ public class PlantCard : MonoBehaviour, ISeedBankCooldownCard, ISeedBankSelected
 
         if (GameManager.Instance.isClient)
         {
-            SelectCard selectCard = new SelectCard();
-            selectCard.plantType = CardPlantType;
-            selectCard.zombieType = CardZombieType;
-            selectCard.isBack = true;
-            selectCard.cardId = CardId;
-            OnlineNetworkClient.Instance.SelectCard(selectCard);
+            OnlineNetworkClient.Instance.SelectCard(
+                SeedBankSelectionMessageFactory.CreateClientMessage(
+                    CardPlantType, CardZombieType, true, false, CardId));
         }
 
         if (GameManager.Instance.isServer)
         {
-            SelectCard selectCard2 = new SelectCard();
-            selectCard2.PlayerName = GameManager.Instance.LocalPlayerSave.playerName;
-            selectCard2.plantType = CardPlantType;
-            selectCard2.zombieType = CardZombieType;
-            selectCard2.isBack = true;
-            selectCard2.cardId = CardId;
-            OnlineNetworkServer.Instance.SelectCard(selectCard2);
+            OnlineNetworkServer.Instance.SelectCard(
+                SeedBankSelectionMessageFactory.CreateHostMessage(
+                    GameManager.Instance.LocalPlayerSave.playerName,
+                    CardPlantType, CardZombieType, true, false, CardId));
         }
     }
 

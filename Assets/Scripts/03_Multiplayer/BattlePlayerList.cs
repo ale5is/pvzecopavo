@@ -895,19 +895,9 @@ public class BattlePlayerList : MonoBehaviour
         if (IsLocalHostPlayer(playerName) &&
             OnlineNetworkServer.Instance != null)
         {
-            SelectCard selectCard =
-                new SelectCard
-                {
-                    PlayerName = playerName,
-                    plantType = plantType,
-                    zombieType = zombieType,
-                    isBack = false,
-                    noAnim = noAnim,
-                    cardId = cardId
-                };
-
             OnlineNetworkServer.Instance.SelectCard(
-                selectCard
+                SeedBankSelectionMessageFactory.CreateHostMessage(
+                    playerName, plantType, zombieType, false, noAnim, cardId)
             );
         }
     }
@@ -974,13 +964,9 @@ public class BattlePlayerList : MonoBehaviour
             OnlineNetworkServer.Instance != null)
         {
             OnlineNetworkServer.Instance.SelectCard(
-                new SelectCard
-                {
-                    PlayerName = playerName,
-                    cardId = cardId,
-                    isBack = true,
-                    noAnim = !needAnim
-                }
+                SeedBankSelectionMessageFactory.CreateHostMessage(
+                    playerName, default(PlantType), default(ZombieType),
+                    true, !needAnim, cardId)
             );
         }
     }

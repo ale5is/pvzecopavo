@@ -773,14 +773,8 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
             OnlineNetworkClient.Instance != null)
         {
             OnlineNetworkClient.Instance.SelectCard(
-                new SelectCard
-                {
-                    plantType = CardPlantType,
-                    zombieType = CardZombieType,
-                    isBack = false,
-                    noAnim = true,
-                    cardId = cardId
-                }
+                SeedBankSelectionMessageFactory.CreateClientMessage(
+                    CardPlantType, CardZombieType, false, true, cardId)
             );
         }
 
@@ -790,18 +784,9 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
             GameManager.Instance.LocalPlayerSave != null)
         {
             OnlineNetworkServer.Instance.SelectCard(
-                new SelectCard
-                {
-                    PlayerName =
-                        GameManager.Instance
-                            .LocalPlayerSave
-                            .playerName,
-
-                    plantType = CardPlantType,
-                    zombieType = CardZombieType,
-                    isBack = false,
-                    noAnim = true
-                }
+                SeedBankSelectionMessageFactory.CreateHostMessage(
+                    GameManager.Instance.LocalPlayerSave.playerName,
+                    CardPlantType, CardZombieType, false, true, 0)
             );
         }
     }

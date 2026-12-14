@@ -338,6 +338,17 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Límite funcional: no se ejecutó Play Mode para navegación real con teclado/touch, transición de selección remota, PvP ni animaciones; las pruebas de Editor verifican reglas y contratos, no el input/render runtime.
 - Estado de publicación: pendiente de commit/push de este lote. PR #4 debe permanecer Draft y sin merge.
 
+## Continuación: SeedBankSelectionMessageFactory (14-12-2026)
+
+- Se añadió `SeedBankSelectionMessageFactory` como owner único de construcción del DTO `SocketSave.SelectCard`, con rutas explícitas client/host. Se migraron todos los productores existentes: `SeedBank.SendSelect`, `UIPlantCardNC.ClickThis`, `PlantCard.ClearChoose`, `BattlePlayerList.SelectCard` y `BattlePlayerList.CancelCard`.
+- Se conservaron exactamente los valores previos de cada productor: selección local/client con `PlayerName=null`, `noAnim` según el callsite y `cardId`; host con `PlayerName`; liberación PvP de `BattlePlayerList` mantiene los enum por defecto y usa `noAnim = !needAnim`; el host `SeedBank.SendSelect` mantiene `cardId=0` (antes campo no asignado). No se movieron checks de autoridad, `BattlePlayerList` ni los transportes `OnlineNetworkClient.SelectCard` / `OnlineNetworkServer.SelectCard`.
+- `SelectCard.cs` y el JSON no cambiaron. La búsqueda global confirma que los únicos `new SelectCard` restantes están dentro de las dos fábricas.
+- `SeedBankSelectionMessageFactoryMigration` prueba selección/liberación client/host y round-trip JSON; se integra en `ProjectAuditRunner.RunBatch`.
+- Validación local: suite Python **324/324 PASS**, `compileall Tools` y `git diff --check` PASS. Unity 2022.3.62f3 `Tundra build success`; `SeedBankSelectionMessageFactoryMigration`, `SeedBankAuxiliaryPresentationMigration`, `SeedBankCardSelectionServiceMigration`, `DropCardSpawnServiceMigration` y `DropCardRegistryServiceMigration` PASS; `ProjectAuditRunner.RunBatch` completado. Solo permanece el warning CS0219 preexistente en `ZombieManager.cs(1629,7)`.
+- Inventario: 548 scripts, 6.675 `.meta`, 0 GUID faltantes, 0 filas ausentes/obsoletas en `SCRIPT_MAP` y catálogo; la colisión `SwampStone.cs` sigue siendo la única colisión de basename conocida.
+- Límite funcional: no se ejecutó una sesión multiplayer host/cliente real. La prueba verifica los DTOs y JSON, no el comportamiento de servidor, el orden de paquetes ni la sincronización de UI en vivo.
+- Estado de publicación: pendiente de commit/push de este lote. PR #4 debe permanecer Draft y sin merge.
+
 ## Continuación: SeedBank card-selection presentation adapter (14-12-2026)
 
 - Se añadió `ISeedBankCardSelectionPresentation` y se extendió el `SeedBankAuxiliaryPresentationAdapter` que ya estaba unido a `Main Camera/SeedBankOffline`. El mismo componente ahora presenta las animaciones de elegir y liberar cartas; no se añadió otro GameObject, componente, campo serializado ni binding.

@@ -203,16 +203,9 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
             if (GameManager.Instance.isClient &&
                 OnlineNetworkClient.Instance != null)
             {
-                SelectCard selectCard = new SelectCard
-                {
-                    plantType = CardPlantType,
-                    zombieType = CardZombieType,
-                    isBack = false,
-                    cardId = localCardId
-                };
-
                 OnlineNetworkClient.Instance.SelectCard(
-                    selectCard
+                    SeedBankSelectionMessageFactory.CreateClientMessage(
+                        CardPlantType, CardZombieType, false, false, localCardId)
                 );
             }
 
