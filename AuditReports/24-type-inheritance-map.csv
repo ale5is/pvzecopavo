@@ -261,6 +261,7 @@ Assets/Scripts/01_Gameplay/Plants/PeaShooter.cs,PeaShooter,PlantBase,3
 Assets/Scripts/01_Gameplay/Plants/PlantAnimEvent.cs,PlantAnimEvent,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/Plants/PlantBase.cs,PlantBase,MonoBehaviour,8
 Assets/Scripts/01_Gameplay/Plants/Plantern.cs,Plantern,PlantBase,4
+Assets/Scripts/01_Gameplay/Plants/PlantPlacementRules.cs,PlantPlacementRules,,5
 Assets/Scripts/01_Gameplay/Plants/PlantZombieAnimEvent.cs,PlantZombieAnimEvent,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/Plants/Pot.cs,Pot,PlantBase,3
 Assets/Scripts/01_Gameplay/Plants/PotatoMine.cs,PotatoMine,PlantBase,5

@@ -44,8 +44,8 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len(matches))
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
-    def test_legacy_missing_19_script_gap_is_closed_by_exact_current_tree_coverage(self):
-        self.assertEqual(526, len(self.rows))
+    def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
+        self.assertEqual(527, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
@@ -98,6 +98,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Scripts/00_Core/ISeedBankAuxiliaryPresentation.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs", self.by_path)
         self.assertIn("Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs", self.by_path)
+        self.assertIn("Assets/Scripts/01_Gameplay/Plants/PlantPlacementRules.cs", self.by_path)
         self.assertIn("Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs", self.by_path)
 
 

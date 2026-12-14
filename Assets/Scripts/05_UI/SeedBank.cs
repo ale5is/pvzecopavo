@@ -1735,145 +1735,17 @@ public class SeedBank : MonoBehaviour
         Grid grid,
         string PlacePlayer)
     {
-        if (grid.CurrPlantBase != null)
-        {
-            if (grid.CurrPlantBase.isHypno)
-                return false;
+        GameManager gameManager = GameManager.Instance;
+        var localSave = gameManager != null ? gameManager.LocalPlayerSave : null;
+        bool allowFirstAidNut = localSave != null &&
+            ((localSave.SpItems != null &&
+              localSave.SpItems.Contains(SpItem.FirstAidNut)) ||
+             PlacePlayer != localSave.playerName);
 
-            if (CanUseFirstAidNut(
-                    plant.GetPlantType()) &&
-                (
-                    GameManager.Instance
-                        .LocalPlayerSave
-                        .SpItems
-                        .Contains(SpItem.FirstAidNut) ||
-                    PlacePlayer !=
-                    GameManager.Instance
-                        .LocalPlayerSave
-                        .playerName
-                ))
-            {
-                if (grid.CurrPlantBase.GetPlantType() ==
-                    plant.GetPlantType() &&
-                    grid.CurrPlantBase.Hp <=
-                    grid.CurrPlantBase.MaxHp / 3f * 2f)
-                {
-                    return true;
-                }
-
-                if (grid.CurrPlantBase.CarryPlant != null &&
-                    grid.CurrPlantBase.CarryPlant.GetPlantType() ==
-                    plant.GetPlantType() &&
-                    grid.CurrPlantBase.CarryPlant.Hp <=
-                    grid.CurrPlantBase.CarryPlant.MaxHp / 3f * 2f)
-                {
-                    return true;
-                }
-
-                if (grid.CurrPlantBase.ProtectPlant != null &&
-                    grid.CurrPlantBase.ProtectPlant.GetPlantType() ==
-                    plant.GetPlantType() &&
-                    grid.CurrPlantBase.ProtectPlant.Hp <=
-                    grid.CurrPlantBase.ProtectPlant.MaxHp / 3f * 2f)
-                {
-                    return true;
-                }
-            }
-
-            if (!plant.CanCarryed &&
-                !plant.isProtectPlant)
-            {
-                return false;
-            }
-
-            if (grid.CurrPlantBase.CanPlaceOnWater &&
-                grid.CurrPlantBase.CanCarryOtherPlant &&
-                !plant.CanPlaceOnWaterCarry)
-            {
-                return false;
-            }
-
-            if (grid.CurrPlantBase.CanCarryOtherPlant &&
-                !plant.CanCarryOtherPlant &&
-                grid.CurrPlantBase.CarryPlant == null &&
-                !plant.isProtectPlant)
-            {
-                return true;
-            }
-
-            if (plant.isProtectPlant &&
-                grid.CurrPlantBase.CanProtect &&
-                grid.CurrPlantBase.ProtectPlant == null &&
-                (
-                    grid.CurrPlantBase.CarryPlant == null ||
-                    grid.CurrPlantBase.CarryPlant.CanProtect
-                ))
-            {
-                return true;
-            }
-
-            if (grid.CurrPlantBase.isProtectPlant &&
-                plant.CanProtect &&
-                plant.CanPlaceOnGrass)
-            {
-                return true;
-            }
-
-            if (!grid.CurrPlantBase.CanCarryOtherPlant &&
-                plant.CanCarryOtherPlant &&
-                grid.CurrPlantBase.CanCarryed &&
-                grid.CurrPlantBase.GetPlantType() !=
-                    PlantType.CobCannon)
-            {
-                if (plant.CanPlaceOnWater &&
-                    (grid.isHavePuddle ||
-                     grid.isWaterGrid) &&
-                    !grid.CurrPlantBase.CanPlaceOnWater &&
-                    grid.CurrPlantBase.GetPlantType() !=
-                        PlantType.PotatoMine)
-                {
-                    return true;
-                }
-
-                if (plant.CanPlaceOnGrass &&
-                    !grid.isWaterGrid)
-                {
-                    return true;
-                }
-            }
-        }
-        else
-        {
-            if (!grid.isWaterGrid &&
-                !grid.isHavePuddle &&
-                !grid.isHardGrid &&
-                plant.CanPlaceOnGrass)
-            {
-                return true;
-            }
-
-            if (grid.isWaterGrid &&
-                !grid.IsIce &&
-                plant.CanPlaceOnWater)
-            {
-                return true;
-            }
-
-            if ((grid.isHardGrid ||
-                 (grid.isWaterGrid && grid.IsIce)) &&
-                plant.CanPlaceOnHardGround)
-            {
-                return true;
-            }
-
-            if (grid.isHavePuddle &&
-                plant.CanPlaceOnPuddle)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return PlantPlacementRules.CanPlaceOnGrid(
+            plant,
+            grid,
+            allowFirstAidNut);
     }
 
     public bool PlantConfirm(
@@ -2138,7 +2010,7 @@ public class SeedBank : MonoBehaviour
         }
         else if (grid.CurrPlantBase != null)
         {
-            if (CanUseFirstAidNut(
+            if (PlantPlacementRules.CanUseFirstAidNut(
                     plant.GetPlantType()) &&
                 grid.CurrPlantBase.GetPlantType() ==
                     plant.GetPlantType())
@@ -2167,7 +2039,7 @@ public class SeedBank : MonoBehaviour
                 }
             }
             else if (
-                CanUseFirstAidNut(
+                PlantPlacementRules.CanUseFirstAidNut(
                     plant.GetPlantType()) &&
                 grid.CurrPlantBase.CarryPlant != null &&
                 grid.CurrPlantBase.CarryPlant.GetPlantType() ==
@@ -2193,7 +2065,7 @@ public class SeedBank : MonoBehaviour
             }
             else if (
                 plant.isProtectPlant &&
-                CanUseFirstAidNut(
+                PlantPlacementRules.CanUseFirstAidNut(
                     plant.GetPlantType()) &&
                 grid.CurrPlantBase.ProtectPlant != null &&
                 grid.CurrPlantBase.ProtectPlant.GetPlantType() ==
@@ -2500,14 +2372,6 @@ public class SeedBank : MonoBehaviour
         }
 
         return PlantReplaceResult.Replaced;
-    }
-
-    private bool CanUseFirstAidNut(PlantType type)
-    {
-        return type == PlantType.WallNut ||
-               type == PlantType.Tallnut ||
-               type == PlantType.Pumpkin ||
-               type == PlantType.Garlic;
     }
 
     public void StartMove(SeedBankType type)
