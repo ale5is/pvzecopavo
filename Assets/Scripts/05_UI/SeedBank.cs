@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, IDropCardSpawnReceiver
+public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -60,6 +60,7 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         get => IsCdDown;
         set => IsCdDown = value;
     }
+    bool ISeedBankNetworkContext.IsNoCooldown => isNoCD;
 
     void IPlantCardSeedBankContext.SetDropCardCollidersEnabled(bool enabled) => AllDropBox(enabled);
     void IPlantCardSeedBankContext.RemoveDropCard(PlantCard card) => RemoveDropCard(card);
@@ -96,6 +97,20 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
     void ILevelSeedBankContext.AddCards(List<CardType> cardTypes, bool canAddSlot) => AddCards(cardTypes, canAddSlot);
     void ILevelSeedBankContext.StartAllCooldowns() => StartAllCD();
     void ILevelSeedBankContext.ClearAllCooldowns() => ClearAllCD();
+
+    bool ISeedBankNetworkContext.CheckPlant(PlantBase plant, Grid grid, int needSun, string playerName) =>
+        CheckPlant(plant, grid, needSun, playerName);
+    bool ISeedBankNetworkContext.PlantConfirm(PlantBase plant, Grid grid, int needSun,
+        int spCode, string playerName) =>
+        PlantConfirm(plant, grid, needSun, spCode, playerName);
+    void ISeedBankNetworkContext.PlaceLikeColumn(Grid grid, PlantType plantType,
+        ZombieType zombieType, int spCode, string playerName, bool isRat) =>
+        LikeColumnPlace(grid, plantType, zombieType, spCode, playerName, isRat);
+    bool ISeedBankNetworkContext.CheckZombie(ZombieType type, Grid grid, int needMoon, string playerName) =>
+        CheckZombie(type, grid, needMoon, playerName);
+    bool ISeedBankNetworkContext.ZombieConfirm(ZombieType type, ZombieBase zombie, Grid grid,
+        int needMoon, string playerName, bool isRat) =>
+        ZombieConfirm(type, zombie, grid, needMoon, playerName, isRat);
 
     [SerializeField]
     private int currSelectedId;
@@ -240,6 +255,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             PlayerManager.Instance.BindSeedBankResourcePresentation(ResourceCounterPresentation);
         if (UIManager.Instance != null && UIManager.Instance.SetPanel != null)
             UIManager.Instance.SetPanel.BindSeedBankSettingsContext(this);
+        if (OnlineNetworkServer.Instance != null)
+            OnlineNetworkServer.Instance.BindSeedBankNetworkContext(this);
     }
 
     private void OnDestroy()
@@ -250,6 +267,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             PlayerManager.Instance.UnbindSeedBankResourcePresentation(ResourceCounterPresentation);
         if (UIManager.Instance != null && UIManager.Instance.SetPanel != null)
             UIManager.Instance.SetPanel.UnbindSeedBankSettingsContext(this);
+        if (OnlineNetworkServer.Instance != null)
+            OnlineNetworkServer.Instance.UnbindSeedBankNetworkContext(this);
     }
 
     private void Start()

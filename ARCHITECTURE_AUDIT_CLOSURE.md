@@ -2264,3 +2264,26 @@ Los 18 accesos previos de `PlayerManager` quedan reducidos al binding de composi
 ### 60.2 Siguiente consumidor
 
 Los 12 accesos directos de `SetPanel` quedan eliminados. Los siguientes consumidores con mayor número de referencias son `OnlineNetworkServer` (12), `ChatInput` (9), `GameManager` (8) y `CreatePanel` (8). `OnlineNetworkServer` debe abordarse con un contrato que no mueva autoridad ni cambie los paquetes de red; `GameManager.SaveSetting` conserva por ahora su lectura legacy de `CardSelector`, fuera del alcance de este lote.
+
+## 61. Desacoplamiento de OnlineNetworkServer de SeedBank (14-12-2026)
+
+`OnlineNetworkServer` dejó de usar `SeedBank.Instance` para colocar plantas/zombis, sincronizar cartas Drop y generar el estado de cooldown de `CommandBag`:
+
+- Nuevo contrato `ISeedBankNetworkContext`, que expone únicamente las operaciones de colocación autoritativa, coste de planta, colocación en columna, sincronización de DropCard y estado `IsNoCooldown` que consume el servidor.
+- `SeedBank` adapta el contrato a sus métodos existentes (`CheckPlant`, `PlantConfirm`, `LikeColumnPlace`, `CheckZombie`, `ZombieConfirm`, `SynDropCard`) y a `IPlantPlacementContext`/`IZombiePlacementContext`. Las fachadas públicas permanecen disponibles para los demás consumidores.
+- El binding se realiza desde `OnlineNetworkServer.Awake` si `SeedBank` ya existe y desde `SeedBank.Awake` en el orden inverso; la destrucción de SeedBank desregistra solo la instancia correspondiente.
+- La resolución del coste de imitater ahora usa `ResolvePlantCost`, que delega al mismo `GetPlantNc(...).NeedNum`; si no existe coste, el servidor sigue destruyendo la instancia provisional y abortando la colocación.
+- El servidor conserva la autoridad, validaciones de mapa/equipo/carta, `PlantPlacementService`/`ZombiePlacementService`, destrucción de instancias fallidas, actualización de cooldown y orden de envío. No se cambiaron IDs de mensajes, DTO, campos serializados ni transporte.
+- `OnlineNetworkServerSeedBankContextMigration` verifica ambos órdenes de `Awake` y el unbind; está integrado en `ProjectAuditRunner.RunBatch`.
+
+### 61.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success`; la única advertencia de compilación sigue siendo la previa `ZombieManager.cs(1629,7)` por variable asignada y no usada.
+- `ProjectAuditRunner.RunBatch`: exit code 0; las cinco pruebas Editor de contexto (`PlantCard`, `LVManager`, `PlayerManager`, `SetPanel` y `OnlineNetworkServer`) informaron `PASS`.
+- Suite Python: 353/353 PASS; `compileall Tools`: PASS; `git diff --check`: PASS.
+- Auditoría estática: 559 scripts, 6.686 `.meta`, cero GUID duplicados. `Assets/SCRIPT_MAP.csv` contiene 559 filas, cero GUID faltantes, cero filas faltantes/obsoletas y conserva la única colisión de basename conocida `SwampStone.cs`.
+- Se regeneraron el catálogo, el mapa y los informes de callsites/dependencias/bindings de managers.
+
+### 61.2 Siguiente consumidor
+
+Los 12 accesos de `OnlineNetworkServer` quedan reducidos al binding de composición en `Awake`. El siguiente consumidor de red es `OnlineNetworkClient` (8 referencias), que debe reutilizar el contrato de sincronización de DropCard sin mover recepción ni cambiar los códigos de paquete. Después siguen `ChatInput` (9), `GameManager` (8) y `CreatePanel` (8); el recuento es por callsites y no por tamaño del frente.

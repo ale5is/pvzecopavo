@@ -20,6 +20,8 @@ public class OnlineNetworkServer : NetworkBehaviour
 {
     public static OnlineNetworkServer Instance;
 
+    [NonSerialized] private ISeedBankNetworkContext seedBankNetworkContext;
+
     private const string MessageName = "PVZ_ONLINE_MESSAGE";
     private const int MaxPacket = 1048576;
     private const int MaxChatCharacters = 512;
@@ -87,8 +89,22 @@ public class OnlineNetworkServer : NetworkBehaviour
     {
         Instance = this;
 
+        if (SeedBank.Instance != null)
+            BindSeedBankNetworkContext(SeedBank.Instance);
+
         battlePlayerList ??= BattlePlayerList.Instance;
         playerList ??= PlayerList.Instance;
+    }
+
+    public void BindSeedBankNetworkContext(ISeedBankNetworkContext context)
+    {
+        seedBankNetworkContext = context;
+    }
+
+    public void UnbindSeedBankNetworkContext(ISeedBankNetworkContext context)
+    {
+        if (ReferenceEquals(seedBankNetworkContext, context))
+            seedBankNetworkContext = null;
     }
 
     public override void OnNetworkSpawn()
@@ -1535,7 +1551,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             player == null ||
             PlantManager.Instance == null ||
             MapManager.Instance == null ||
-            SeedBank.Instance == null ||
+            seedBankNetworkContext == null ||
             !IsFinitePosition(spawn.GridPos))
         {
             return;
@@ -1582,7 +1598,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (plant == null)
             return;
 
-        if (SeedBank.Instance.CheckPlant(
+        if (seedBankNetworkContext.CheckPlant(
                 plant,
                 grid,
                 -1,
@@ -1598,16 +1614,16 @@ public class OnlineNetworkServer : NetworkBehaviour
                     null,
                     false);
 
-                var plantCard = SeedBank.Instance.GetPlantNc(plant.GetPlantType());
-                if (plantCard == null)
+                int? plantCost = seedBankNetworkContext.ResolvePlantCost(plant.GetPlantType());
+                if (!plantCost.HasValue)
                 {
                     Destroy(plant.gameObject);
                     return;
                 }
-                needSun = plantCard.NeedNum;
+                needSun = plantCost.Value;
             }
 
-            if (!SeedBank.Instance.PlantConfirm(
+            if (!seedBankNetworkContext.PlantConfirm(
                     plant,
                     grid,
                     needSun,
@@ -1634,7 +1650,7 @@ public class OnlineNetworkServer : NetworkBehaviour
                     cd.CardId,
                     cd.OK);
 
-            SeedBank.Instance.LikeColumnPlace(
+            seedBankNetworkContext.PlaceLikeColumn(
                 grid,
                 spawn.plantType,
                 ZombieType.Nope,
@@ -1665,7 +1681,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             player == null ||
             ZombieManager.Instance == null ||
             MapManager.Instance == null ||
-            SeedBank.Instance == null ||
+            seedBankNetworkContext == null ||
             !IsFinitePosition(spawn.GridPos))
         {
             return;
@@ -1709,7 +1725,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (zombie == null)
             return;
 
-        if (SeedBank.Instance.CheckZombie(
+        if (seedBankNetworkContext.CheckZombie(
                 spawn.Type,
                 grid,
                 -1,
@@ -1717,7 +1733,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         {
             cd.OK = false;
 
-            if (!SeedBank.Instance.ZombieConfirm(
+            if (!seedBankNetworkContext.ZombieConfirm(
                     spawn.Type,
                     zombie,
                     grid,
@@ -1745,7 +1761,7 @@ public class OnlineNetworkServer : NetworkBehaviour
                     cd.CardId,
                     cd.OK);
 
-            SeedBank.Instance.LikeColumnPlace(
+            seedBankNetworkContext.PlaceLikeColumn(
                 grid,
                 PlantType.Nope,
                 spawn.Type,
@@ -2414,7 +2430,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (syn.Type == SynItemType.AllItem ||
             syn.Type == SynItemType.Card)
         {
-            SeedBank.Instance?.SynDropCard(syn);
+            seedBankNetworkContext?.SynDropCard(syn);
         }
     }
 
@@ -3098,7 +3114,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             ZombieManager.Instance == null ||
             SkyManager.Instance == null ||
             PlayerManager.Instance == null ||
-            SeedBank.Instance == null ||
+            seedBankNetworkContext == null ||
             LvItemManager.Instance == null)
             return;
 
@@ -3109,7 +3125,7 @@ public class OnlineNetworkServer : NetworkBehaviour
                 Zinv = ZombieManager.Instance.ZombieInvincible,
                 DLiCy = SkyManager.Instance.DayLightCycle,
                 SnInf = PlayerManager.Instance.SunInfinite,
-                CdCle = SeedBank.Instance.isNoCD,
+                CdCle = seedBankNetworkContext.IsNoCooldown,
                 ZomStop = ZombieManager.Instance.ZombieDontMove,
                 VaseXray = LvItemManager.Instance.VaseAlwaysLight
             };

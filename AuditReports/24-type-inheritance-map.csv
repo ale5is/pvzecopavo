@@ -28,6 +28,7 @@ Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerConnectionFeedba
 Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerCodePresentationTestDouble,IMultiplayerCodePresentation,86
 Assets/Editor/NormalSpriteCatalogMigration.cs,NormalSpriteCatalogMigration,,13
 Assets/Editor/NormalSpriteCatalogMigration.cs,ReferenceRecord,,33
+Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs,OnlineNetworkServerSeedBankContextMigration,,8
 Assets/Editor/PlantCardPlacementContextMigration.cs,PlantCardPlacementContextMigration,,7
 Assets/Editor/PlantCardPlacementContextMigration.cs,TestContext,IPlantCardSeedBankContext,9
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,PlayerManagerSeedBankPresentationMigration,,7
@@ -94,6 +95,7 @@ Assets/Scripts/00_Core/IPlantPlacementContext.cs,IPlantPlacementContext,,5
 Assets/Scripts/00_Core/IPvpTeamResolver.cs,IPvpTeamResolver,,4
 Assets/Scripts/00_Core/ISeedBankAuxiliaryPresentation.cs,ISeedBankAuxiliaryPresentation,,1
 Assets/Scripts/00_Core/ISeedBankCardSelectionPresentation.cs,ISeedBankCardSelectionPresentation,,3
+Assets/Scripts/00_Core/ISeedBankNetworkContext.cs,ISeedBankNetworkContext,"IPlantPlacementContext, IZombiePlacementContext",7
 Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs,ISeedBankResourcePresentation,,1
 Assets/Scripts/00_Core/ISeedBankSettingsContext.cs,ISeedBankSettingsContext,,4
 Assets/Scripts/00_Core/IUIFocusOverlay.cs,IUIFocusOverlay,,4
@@ -202,7 +204,7 @@ Assets/Scripts/05_UI/NextWaveBtn.cs,NextWaveBtn,MonoBehaviour,4
 Assets/Scripts/05_UI/OverPanel.cs,OverPanel,MonoBehaviour,3
 Assets/Scripts/05_UI/PlantCard.cs,PlantCard,"MonoBehaviour, ISeedBankCooldownCard, ISeedBankSelectedCard, IDropCardLifecycleItem, IDropCardSpawnedCard, ISeedBankCardSelectionSlot, ISeedBankCardSlotAvailability",7
 Assets/Scripts/05_UI/SaveOption.cs,SaveOption,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",7
-Assets/Scripts/05_UI/SeedBank.cs,SeedBank,"MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, IDropCardSpawnReceiver",6
+Assets/Scripts/05_UI/SeedBank.cs,SeedBank,"MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, IDropCardSpawnReceiver",6
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,SeedBankAuxiliaryPresentationAdapter,"MonoBehaviour, ISeedBankAuxiliaryPresentation, ISeedBankResourcePresentation, ISeedBankCardSelectionPresentation",9
 Assets/Scripts/05_UI/SeedCChangePage.cs,SeedCChangePage,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",5
 Assets/Scripts/05_UI/SeedChooser.cs,SeedChooser,MonoBehaviour,5
@@ -518,8 +520,8 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,MultiplayerUI,MonoB
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,OnlineMessage,INetworkSerializable,3
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,OnlineNetworkClient,MonoBehaviour,15
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,OnlineNetworkServer,NetworkBehaviour,19
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ReconnectCredential,,61
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,MessageRateWindow,,69
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ReconnectCredential,,63
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,MessageRateWindow,,71
 Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,UnityServicesInitializer,MonoBehaviour,6
 Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,LoadLVBagValidator,,9
 Assets/Scripts/03_Multiplayer/local/Control/GuestControlProfile.cs,GuestControlProfile,,13
