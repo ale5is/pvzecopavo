@@ -438,6 +438,10 @@ Assets/Editor/NormalSpriteCatalogMigration.cs,contract-string,"""- Serialized re
 Assets/Editor/NormalSpriteCatalogMigration.cs,contract-string,"""**; prefab references: **""",369,
 Assets/Editor/NormalSpriteCatalogMigration.cs,contract-string,"""- Duplicate serialized asset fields removed from the scene component; only the catalog asset reference remains.\n""",374,
 Assets/Editor/NormalSpriteCatalogMigration.cs,contract-string,"""- Scene/component GlobalObjectId preserved after facade-only save and disk reload.\n""",375,
+Assets/Editor/PlantCardPlacementContextMigration.cs,reflection,GetField(,40,"BindSeedBankContext(context); FieldInfo contextField = typeof(PlantCard).GetField( ""seedBankContext"", BindingFlags.Instance | BindingFlags.NonPublic); if (!typeof(IP"
+Assets/Editor/PlantCardPlacementContextMigration.cs,contract-string,"""PlantCard Placement Context Preview""",33,
+Assets/Editor/PlantCardPlacementContextMigration.cs,contract-string,"""PlantCard/SeedBank context contract is not injected as a non-serialized runtime dependency.""",46,
+Assets/Editor/PlantCardPlacementContextMigration.cs,contract-string,"""[PlantCardPlacementContextMigration] PASS: PlantCard receives the selection/lifecycle/placement context without serialized dependencies.""",48,
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,SaveClass,4,using System; using System.IO; using System.Text; using SaveClass; using UnityEditor; using UnityEngine; /// <summary> /// Validates the profile-storage boundary with real temporary fi
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,SaveUserProfile,40,"gates to ProfileStorageService.""); Require(source.Contains(""ProfileStorageService.SaveUserProfile(save, profileDirectory, SavePath, keyChars)""), ""GameManager.SaveUserProfile no longer delegates to ProfileS"
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,SavePath,40," Require(source.Contains(""ProfileStorageService.SaveUserProfile(save, profileDirectory, SavePath, keyChars)""), ""GameManager.SaveUserProfile no longer delegates to ProfileStorageService.""); Require"
@@ -447,162 +451,162 @@ Assets/Editor/ProfileStorageServiceMigration.cs,save-load,SaveUserProfile,62,"rS
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,JsonUtility,71," File.WriteAllText(canonical + "".bak"", ProfileStorageService.Encrypt(JsonUtility.ToJson(backup), GameManager.keyChars)); File.WriteAllText(canonical, ""not-json""); Require(Profi"
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,JsonUtility,81,"rofileDirectory, FixedInfo.PlayerInfoName), ProfileStorageService.Encrypt(JsonUtility.ToJson(legacy), GameManager.keyChars)); Require(ProfileStorageService.TryReadUserProfile(profileDirectory,"
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,SaveUserProfile,91," a directory outside the managed save root.""); Require(!ProfileStorageService.SaveUserProfile(new UserSave(), outsideDirectory, saveRoot, GameManager.keyChars), ""Profile storage wrote a profile out"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,343,"i++) { string name = dtoNames[i]; Type dtoType = assembly.GetType(""SocketSave."" + name); if (dtoType == null) { dtoRoundTripFailures++;"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,375,"0); } catch (Exception exception) { error = exception.GetType().Name + "": "" + exception.Message; } if (!passed) { dtoRoundTripFailures++;"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,753,"es++; Summary.AppendLine(""- Generated frame mesh cleanup: FAIL; "" + exception.GetType().Name + "": "" + exception.Message); } finally { if (asset != null) U"
-Assets/Editor/ProjectAuditRunner.cs,reflection,Activator.CreateInstance(,1040,"s()[0] : typeof(object); var list = (System.Collections.IList)Activator.CreateInstance(type); list.Add(CreateDtoFixture(elementType, seed, depth + 1)); list.Add(CreateDtoFixture(eleme"
-Assets/Editor/ProjectAuditRunner.cs,reflection,Activator.CreateInstance(,1047,1)); return list; } if (type.IsValueType) return Activator.CreateInstance(type); if (type.IsClass) { // JsonUtility materializes serializable data classes without ca
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1400,"target.AppendLine(string.Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(scriptPath), ""false"" })); SerializedObject serialized; try { serialized = new Serializ"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1420,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), Csv(reference.name), Csv(reference.GetType().FullName),"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1421,"), Csv(property.propertyPath), Csv(reference.name), Csv(reference.GetType().FullName), Csv(referencePath), Csv(referenceGuid), localId.ToString(), ""serialized-reference"""
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1429,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), """", """", """", """", """", ""missing-object-reference"""
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1451, { System.Reflection.MethodInfo[] methods = eventTarget.GetType().GetMethods( System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Publi
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1468,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), Csv(property.stringValue), Csv("
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1470,"property.stringValue), Csv(eventTarget == null ? """" : eventTarget.GetType().FullName), Csv(eventTarget == null ? """" : AssetDatabase.GetAssetPath(eventTarget)),"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1502," < assemblies.Length && managerType == null; i++) managerType = assemblies[i].GetType(""FTRuntime.SwfManager"", false); if (managerType == null) { Summary.AppendLine(""- SWF prefab"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetField(,1510,"nstalled.""); return; } swfManagerInstanceField = managerType.GetField(""_instance"", BindingFlags.Static | BindingFlags.NonPublic); if (swfManagerInstanceField == null) {"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1768,"+; Summary.AppendLine(""- FrontendCatalog migration audit: FAIL; "" + exception.GetType().Name + "": "" + exception.Message); } finally { if (closeTarget && targetScene.IsVal"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1835,"Scale.ToString(""R"")), Csv(component == null ? ""MissingScript"" : component.GetType().FullName), Csv(scriptPath) })); InspectComponent(scenePath, hierarchyPath, component, Referenc"
-Assets/Editor/ProjectAuditRunner.cs,network,ServerRpc,1151,"estroy|GetGridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\"""");"
-Assets/Editor/ProjectAuditRunner.cs,network,ClientRpc,1151,"GridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\""""); for (i"
-Assets/Editor/ProjectAuditRunner.cs,network,ProcessGameMessage,1151,"dPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\""""); for (int i = 0; i < guids"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,212," DTO failures: "" + dtoSerializableRoundTripFailures + "".""); Summary.AppendLine(""- LoadLVBag validation failures: "" + loadLVBagValidationFailures + "".""); Summary.AppendLine(""- Windows storage migration se"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,263," "" (serializable failures="" + dtoSerializableRoundTripFailures + "")"" + "", LoadLVBag validation failures="" + loadLVBagValidationFailures + "", Windows migration service failures="" + windows"
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,324," } private static void AuditDtoJsonRoundTrips() { Summary.AppendLine(""## JsonUtility DTO round-trip tests""); Summary.AppendLine(""- Strict JsonUtility round-trip gate: every public field in each of"
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,325,"y.AppendLine(""## JsonUtility DTO round-trip tests""); Summary.AppendLine(""- Strict JsonUtility round-trip gate: every public field in each of the 28 network DTOs is populated with a non-default fixture and compared"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,331,"n"", ""CardSpawn"", ""ClickedSun"", ""JoinTeamApply"", ""ConnectInfo"", ""PlayerInfo"", ""LoadLVBag"", ""OnlinePlayerInfo"", ""SlotMchBag"", ""SynGrid"", ""AddCardBag"", ""SelectCard"", ""VaseSpawn"", ""Portal"
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,368," { object source = CreateDtoFixture(dtoType, seed, 0); json = JsonUtility.ToJson(source); object copy = JsonUtility.FromJson(json, dtoType); passed = source != null && c"
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,369,"oType, seed, 0); json = JsonUtility.ToJson(source); object copy = JsonUtility.FromJson(json, dtoType); passed = source != null && copy != null && AreDtoValuesEquivalent("
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,389,"ng.IsNullOrEmpty(error) ? """" : ""; error="" + error)); } private static SocketSave.LoadLVBag CreateValidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0,"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,391,"ic SocketSave.LoadLVBag CreateValidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0, LvName = ""Audit fixture"", LvId = 1, NameList ="
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,393,"lidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0, LvName = ""Audit fixture"", LvId = 1, NameList = new List<string> { ""AuditPlayer"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadMapTypes,403," BankType = BankType.Normal, SeedBankType = SeedBankType.SunBank, LoadMapTypes = new List<MapType> { MapType.FrontYard }, LvSpStates = new List<LVSpState>(), ZTypesSplit = ne"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,410," }; } private static void RecordLoadLVBagValidationCase(string name, SocketSave.LoadLVBag bag, bool expectedValid) { string error; bool actualValid = LoadLVBagValidator.TryValidate(bag, out"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBagValidator,413,"LoadLVBag bag, bool expectedValid) { string error; bool actualValid = LoadLVBagValidator.TryValidate(bag, out error); bool passed = actualValid == expectedValid; if (!passed) loadL"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,424," private static void AuditLoadLVBagValidation() { Summary.AppendLine(""## LoadLVBag preflight validation""); RecordLoadLVBagValidationCase(""valid regular level payload"", CreateValidLoadLVBagFixtur"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,427,"(""valid regular level payload"", CreateValidLoadLVBagFixture(), true); SocketSave.LoadLVBag bag = CreateValidLoadLVBagFixture(); bag.ZTypesSplit.Clear(); RecordLoadLVBagValidationCase(""valid spec"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,433,"se(""null payload"", null, false); bag = CreateValidLoadLVBagFixture(); bag.LoadType = 1; RecordLoadLVBagValidationCase(""non-start LoadType"", bag, false); bag = CreateValidLoadLVBagFixture"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,434,"VBagFixture(); bag.LoadType = 1; RecordLoadLVBagValidationCase(""non-start LoadType"", bag, false); bag = CreateValidLoadLVBagFixture(); bag.NameList = null; RecordLoadLVBagValidat"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadMapTypes,445,"omplete BoolTypes"", bag, false); bag = CreateValidLoadLVBagFixture(); bag.LoadMapTypes[0] = MapType.Nope; RecordLoadLVBagValidationCase(""empty map enum"", bag, false); bag = CreateValidLoadLV"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,777,(guid); UniversalRenderPipelineAsset pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path); if (pipeline == null) { renderer2DConfigur
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,890,"y.AppendLine(""## TextMesh Pro Resources""); TMP_Settings settings = AssetDatabase.LoadAssetAtPath<TMP_Settings>( ""Assets/Resources/TMP Settings.asset""); TMP_FontAsset font = AssetDatabase.LoadAsset"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,892," ""Assets/Resources/TMP Settings.asset""); TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>( ""Assets/Resources/fonts & materials/LiberationSans SDF.asset""); TMP_SpriteAsset spr"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,894,"s & materials/LiberationSans SDF.asset""); TMP_SpriteAsset sprites = AssetDatabase.LoadAssetAtPath<TMP_SpriteAsset>( ""Assets/Resources/sprite assets/EmojiOne.asset""); TMP_FontAsset[] fontAssets = Lo"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,896," ""Assets/Resources/sprite assets/EmojiOne.asset""); TMP_FontAsset[] fontAssets = LoadAssetsByType<TMP_FontAsset>(); TMP_SpriteAsset[] spriteAssets = LoadAssetsByType<TMP_SpriteAsset>(); if (settings ="
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,897, fontAssets = LoadAssetsByType<TMP_FontAsset>(); TMP_SpriteAsset[] spriteAssets = LoadAssetsByType<TMP_SpriteAsset>(); if (settings == null || font == null || sprites == null || fontAssets.Length =
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,964," "" imports and declares GLES2 target 2.0: PASS.""); } private static T[] LoadAssetsByType<T>() where T : UnityEngine.Object { string[] guids = AssetDatabase.FindAssets(""t:"" + typeof(T).Name, new[]"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,970,>(); foreach (string guid in guids) { T asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid)); if (asset != null) assets.Add(asset); }
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,1051,eturn Activator.CreateInstance(type); if (type.IsClass) { // JsonUtility materializes serializable data classes without calling // user-defined constructors. Match that behavior so
-Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1146,"(GetMethod|GetField|GetProperty|GetType|Type\.GetType|Activator\.CreateInstance|Assembly\.Load|GetCustomAttributes)\s*\(""); Regex dispatchPattern = new Regex(@""\b(SendMessage|BroadcastMessage|Invoke|InvokeR"
-Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1147,"ndMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\(""); Regex seri"
-Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1151,ndMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfTyp
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAsync,1151,Message|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType|Instantiate|Destroy|GetGrid
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1157," string path = PathFor(guids[i]); MonoScript asset = AssetDatabase.LoadAssetAtPath<MonoScript>(path); if (asset == null || !path.EndsWith("".cs"", StringComparison.OrdinalIgnoreCase)) continue"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1209, string path = PathFor(guids[i]); AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path); if (clip == null) continue; EditorCurveBinding[] floatBindings = Animatio
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1348,rrideGuids[i]); AnimatorOverrideController overrideController = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(overridePath); if (overrideController == null) continue; List<KeyVa
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1366,tring path = PathFor(guids[i]); AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path); if (controller == null) continue; AnimatorControllerParameter[] para
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadPrefabContents,1494,"rue), which creates a second root GameObject when // no manager exists. PrefabUtility.LoadPrefabContents then rejects otherwise // valid one-root prefabs. Prime the private singleton with an inactive, // non-persiste"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadPrefabContents,1578,ameObject root = null; try { root = PrefabUtility.LoadPrefabContents(path); if (root != null) { prefabCount++; WalkH
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSetting,1752,"red"", StringComparison.Ordinal); int settingsIndex = gameManager.IndexOf(""LoadSetting()"", StringComparison.Ordinal); bootstrapValid = bootstrap.Contains(""RuntimeInitializeOnLoadMethod(Runti"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSceneAsync,1755,"er.sceneLoaded += OnSceneLoaded"") && bootstrap.Contains(""SceneManager.LoadSceneAsync("") && bootstrap.Contains(""CatalogSceneName,"") && bootstrap.Contains(""LoadSceneM"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSceneMode,1757," bootstrap.Contains(""CatalogSceneName,"") && bootstrap.Contains(""LoadSceneMode.Additive"") && waitIndex >= 0 && settingsIndex > waitIndex; } if (!bootstrap"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1851, string path = PathFor(guids[i]); Material material = AssetDatabase.LoadAssetAtPath<Material>(path); if (material == null) continue; string shaderPath = material.shader == null ?
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1892, { string path = PathFor(guids[i]); Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(path); string fullPath = Path.GetFullPath(path); string source = File.Exists(fullPath)
-Assets/Editor/ProjectAuditRunner.cs,component-lookup,GetComponent<UniversalAdditionalCameraData>(,855, UniversalAdditionalCameraData cameraData = cameras[0].GetComponent<UniversalAdditionalCameraData>(); var serializedCamera = cameraData != null ? new SerializedObject(cameraData) : null;
-Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,590,
-Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,631,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""shader_path,shader_name,lines,grabpass,sample_scene_color,opaque_texture,stencil,blend,zwrite,keywords""",158,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""record_type,clip_path,event_time,function_name,string_parameter,object_parameter,binding_path,binding_type,property_name,key_count""",159,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""prefab_path,game_object_path,component_type,script_path,missing_script""",161,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""scene_path,root_index,game_object_path,active_self,active_in_hierarchy,layer,tag,local_position,local_rotation,local_scale,component_type,script_path""",162,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""material_path,shader_name,shader_path,render_queue,keywords,shader_properties,texture_bindings""",163,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimationClip""",167,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimatorController""",168,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Prefab""",169,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Material""",170,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Shader""",171,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Scene""",172,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AnimationClips""",176,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AnimatorControllers""",177,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs""",178,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Materials""",179,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Shaders""",180,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes""",181,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- TextMesh Pro resource failures: """,219,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Missing scripts in inspected prefabs/scenes""",222,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Animation events""",224,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Animation event function names without a matching indexed C# method""",225,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Persistent UnityEvent calls""",226,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Persistent UnityEvent calls with no matching public target method""",227,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs inspected""",228,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs expected""",229,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes inspected""",230,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes expected""",231,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard ready: """,232,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""09-shader-source-audit.csv""",241,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""02-animation-events.csv""",242,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""04-prefab-components.csv""",244,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""05-scene-hierarchy.csv""",245,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""06-material-shaders.csv""",246,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""", TextMesh Pro resource failures=""",269,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""", prefabs=""",277,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""", scenes=""",278,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Strict JsonUtility round-trip gate: every public field in each of the 28 network DTOs is populated with a non-default fixture and compared after deserialization.""",325,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SynGrid""",332,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""valid special-mode payload with no regular zombie splits""",429,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""negative zombie split""",449,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unknown zombie enum""",453,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""exclusive lock prevents concurrent migration""",579,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/level0.unity""",841,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""## TextMesh Pro Resources""",888,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/TMP Settings.asset""",891,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/fonts & materials/LiberationSans SDF.asset""",893,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/sprite assets/EmojiOne.asset""",895,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: one or more TMP Settings, TMP_FontAsset or TMP_SpriteAsset resources could not be loaded by their current package types.""",903,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader""",930,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/TextMesh Pro/Shaders/TMP_Sprite.shader""",933,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: required GLES2 TMP shader source is missing: """,946,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: TMP shader """,955,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- TMP shader """,960,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""material""",979,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""" has no resolvable material/shader.""",986,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Mobile_Distance Field.shader""",991,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Sprite.shader""",992,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Distance Field.shader""",993,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""" still references a DummyShaderTextExporter shader.""",996,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""" material resolves to """,1000,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(Awake|OnEnable|Start|Update|FixedUpdate|LateUpdate|OnDisable|OnDestroy|OnValidate|Reset|OnAnimatorMove|OnMouseDown|OnMouseUp|OnMouseEnter|OnMouseExit|OnMouseOver)\s*\(""",1145,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\(""",1147,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType|Instantiate|Destroy|GetGridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""",1151,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""dynamic-dispatch/gameplay/network/pooling""",1175,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""(anim|prefab|resource|scene|event|rpc|network|shader|material|pool|grid|plant|zombie)""",1180,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""event""",1240,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Animation clips inspected for AnimationEvents: """,1246,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimatorOverrideController""",1344,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Animator controller layers, states, blend-tree motions, transitions and conditions indexed: """,1382,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-null-target""",1472,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-method-candidate:""",1473,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-method-not-found""",1473,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: FTRuntime.SwfManager type not found; no guard installed.""",1506,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: private _instance field not found; no guard installed.""",1513,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: existing manager instance reused.""",1522,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: inactive temporary singleton installed to prevent Edit Mode callbacks from creating extra prefab roots.""",1542,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""prefab-load-error: """,1587,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Prefabs traversed with component and serialized-reference inspection: """,1594,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""scene-load-error: """,1615,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Scenes opened and traversed: """,1623,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""## FrontendCatalog additive scene migration""",1629,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/level0.unity""",1630,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/FrontendCatalog.unity""",1631,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AwardScene""",1632,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Four catalog roots moved to additive scene; no duplicates in level0: """,1679,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs""",1744,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""while (FrontendCatalogSceneBootstrap.IsRequired""",1751,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)""",1753,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SceneManager.sceneLoaded += OnSceneLoaded""",1754,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SceneManager.LoadSceneAsync(""",1755,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""CatalogSceneName,""",1756,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""LoadSceneMode.Additive""",1757,
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,349,"i++) { string name = dtoNames[i]; Type dtoType = assembly.GetType(""SocketSave."" + name); if (dtoType == null) { dtoRoundTripFailures++;"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,381,"0); } catch (Exception exception) { error = exception.GetType().Name + "": "" + exception.Message; } if (!passed) { dtoRoundTripFailures++;"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,759,"es++; Summary.AppendLine(""- Generated frame mesh cleanup: FAIL; "" + exception.GetType().Name + "": "" + exception.Message); } finally { if (asset != null) U"
+Assets/Editor/ProjectAuditRunner.cs,reflection,Activator.CreateInstance(,1046,"s()[0] : typeof(object); var list = (System.Collections.IList)Activator.CreateInstance(type); list.Add(CreateDtoFixture(elementType, seed, depth + 1)); list.Add(CreateDtoFixture(eleme"
+Assets/Editor/ProjectAuditRunner.cs,reflection,Activator.CreateInstance(,1053,1)); return list; } if (type.IsValueType) return Activator.CreateInstance(type); if (type.IsClass) { // JsonUtility materializes serializable data classes without ca
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1406,"target.AppendLine(string.Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(scriptPath), ""false"" })); SerializedObject serialized; try { serialized = new Serializ"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1426,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), Csv(reference.name), Csv(reference.GetType().FullName),"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1427,"), Csv(property.propertyPath), Csv(reference.name), Csv(reference.GetType().FullName), Csv(referencePath), Csv(referenceGuid), localId.ToString(), ""serialized-reference"""
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1435,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), """", """", """", """", """", ""missing-object-reference"""
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1457, { System.Reflection.MethodInfo[] methods = eventTarget.GetType().GetMethods( System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Publi
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1474,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), Csv(property.stringValue), Csv("
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1476,"property.stringValue), Csv(eventTarget == null ? """" : eventTarget.GetType().FullName), Csv(eventTarget == null ? """" : AssetDatabase.GetAssetPath(eventTarget)),"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1508," < assemblies.Length && managerType == null; i++) managerType = assemblies[i].GetType(""FTRuntime.SwfManager"", false); if (managerType == null) { Summary.AppendLine(""- SWF prefab"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetField(,1516,"nstalled.""); return; } swfManagerInstanceField = managerType.GetField(""_instance"", BindingFlags.Static | BindingFlags.NonPublic); if (swfManagerInstanceField == null) {"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1774,"+; Summary.AppendLine(""- FrontendCatalog migration audit: FAIL; "" + exception.GetType().Name + "": "" + exception.Message); } finally { if (closeTarget && targetScene.IsVal"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1841,"Scale.ToString(""R"")), Csv(component == null ? ""MissingScript"" : component.GetType().FullName), Csv(scriptPath) })); InspectComponent(scenePath, hierarchyPath, component, Referenc"
+Assets/Editor/ProjectAuditRunner.cs,network,ServerRpc,1157,"estroy|GetGridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\"""");"
+Assets/Editor/ProjectAuditRunner.cs,network,ClientRpc,1157,"GridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\""""); for (i"
+Assets/Editor/ProjectAuditRunner.cs,network,ProcessGameMessage,1157,"dPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\""""); for (int i = 0; i < guids"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,218," DTO failures: "" + dtoSerializableRoundTripFailures + "".""); Summary.AppendLine(""- LoadLVBag validation failures: "" + loadLVBagValidationFailures + "".""); Summary.AppendLine(""- Windows storage migration se"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,269," "" (serializable failures="" + dtoSerializableRoundTripFailures + "")"" + "", LoadLVBag validation failures="" + loadLVBagValidationFailures + "", Windows migration service failures="" + windows"
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,330," } private static void AuditDtoJsonRoundTrips() { Summary.AppendLine(""## JsonUtility DTO round-trip tests""); Summary.AppendLine(""- Strict JsonUtility round-trip gate: every public field in each of"
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,331,"y.AppendLine(""## JsonUtility DTO round-trip tests""); Summary.AppendLine(""- Strict JsonUtility round-trip gate: every public field in each of the 28 network DTOs is populated with a non-default fixture and compared"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,337,"n"", ""CardSpawn"", ""ClickedSun"", ""JoinTeamApply"", ""ConnectInfo"", ""PlayerInfo"", ""LoadLVBag"", ""OnlinePlayerInfo"", ""SlotMchBag"", ""SynGrid"", ""AddCardBag"", ""SelectCard"", ""VaseSpawn"", ""Portal"
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,374," { object source = CreateDtoFixture(dtoType, seed, 0); json = JsonUtility.ToJson(source); object copy = JsonUtility.FromJson(json, dtoType); passed = source != null && c"
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,375,"oType, seed, 0); json = JsonUtility.ToJson(source); object copy = JsonUtility.FromJson(json, dtoType); passed = source != null && copy != null && AreDtoValuesEquivalent("
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,395,"ng.IsNullOrEmpty(error) ? """" : ""; error="" + error)); } private static SocketSave.LoadLVBag CreateValidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0,"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,397,"ic SocketSave.LoadLVBag CreateValidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0, LvName = ""Audit fixture"", LvId = 1, NameList ="
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,399,"lidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0, LvName = ""Audit fixture"", LvId = 1, NameList = new List<string> { ""AuditPlayer"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadMapTypes,409," BankType = BankType.Normal, SeedBankType = SeedBankType.SunBank, LoadMapTypes = new List<MapType> { MapType.FrontYard }, LvSpStates = new List<LVSpState>(), ZTypesSplit = ne"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,416," }; } private static void RecordLoadLVBagValidationCase(string name, SocketSave.LoadLVBag bag, bool expectedValid) { string error; bool actualValid = LoadLVBagValidator.TryValidate(bag, out"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBagValidator,419,"LoadLVBag bag, bool expectedValid) { string error; bool actualValid = LoadLVBagValidator.TryValidate(bag, out error); bool passed = actualValid == expectedValid; if (!passed) loadL"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,430," private static void AuditLoadLVBagValidation() { Summary.AppendLine(""## LoadLVBag preflight validation""); RecordLoadLVBagValidationCase(""valid regular level payload"", CreateValidLoadLVBagFixtur"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,433,"(""valid regular level payload"", CreateValidLoadLVBagFixture(), true); SocketSave.LoadLVBag bag = CreateValidLoadLVBagFixture(); bag.ZTypesSplit.Clear(); RecordLoadLVBagValidationCase(""valid spec"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,439,"se(""null payload"", null, false); bag = CreateValidLoadLVBagFixture(); bag.LoadType = 1; RecordLoadLVBagValidationCase(""non-start LoadType"", bag, false); bag = CreateValidLoadLVBagFixture"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,440,"VBagFixture(); bag.LoadType = 1; RecordLoadLVBagValidationCase(""non-start LoadType"", bag, false); bag = CreateValidLoadLVBagFixture(); bag.NameList = null; RecordLoadLVBagValidat"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadMapTypes,451,"omplete BoolTypes"", bag, false); bag = CreateValidLoadLVBagFixture(); bag.LoadMapTypes[0] = MapType.Nope; RecordLoadLVBagValidationCase(""empty map enum"", bag, false); bag = CreateValidLoadLV"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,783,(guid); UniversalRenderPipelineAsset pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path); if (pipeline == null) { renderer2DConfigur
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,896,"y.AppendLine(""## TextMesh Pro Resources""); TMP_Settings settings = AssetDatabase.LoadAssetAtPath<TMP_Settings>( ""Assets/Resources/TMP Settings.asset""); TMP_FontAsset font = AssetDatabase.LoadAsset"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,898," ""Assets/Resources/TMP Settings.asset""); TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>( ""Assets/Resources/fonts & materials/LiberationSans SDF.asset""); TMP_SpriteAsset spr"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,900,"s & materials/LiberationSans SDF.asset""); TMP_SpriteAsset sprites = AssetDatabase.LoadAssetAtPath<TMP_SpriteAsset>( ""Assets/Resources/sprite assets/EmojiOne.asset""); TMP_FontAsset[] fontAssets = Lo"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,902," ""Assets/Resources/sprite assets/EmojiOne.asset""); TMP_FontAsset[] fontAssets = LoadAssetsByType<TMP_FontAsset>(); TMP_SpriteAsset[] spriteAssets = LoadAssetsByType<TMP_SpriteAsset>(); if (settings ="
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,903, fontAssets = LoadAssetsByType<TMP_FontAsset>(); TMP_SpriteAsset[] spriteAssets = LoadAssetsByType<TMP_SpriteAsset>(); if (settings == null || font == null || sprites == null || fontAssets.Length =
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,970," "" imports and declares GLES2 target 2.0: PASS.""); } private static T[] LoadAssetsByType<T>() where T : UnityEngine.Object { string[] guids = AssetDatabase.FindAssets(""t:"" + typeof(T).Name, new[]"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,976,>(); foreach (string guid in guids) { T asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid)); if (asset != null) assets.Add(asset); }
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,1057,eturn Activator.CreateInstance(type); if (type.IsClass) { // JsonUtility materializes serializable data classes without calling // user-defined constructors. Match that behavior so
+Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1152,"(GetMethod|GetField|GetProperty|GetType|Type\.GetType|Activator\.CreateInstance|Assembly\.Load|GetCustomAttributes)\s*\(""); Regex dispatchPattern = new Regex(@""\b(SendMessage|BroadcastMessage|Invoke|InvokeR"
+Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1153,"ndMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\(""); Regex seri"
+Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1157,ndMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfTyp
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAsync,1157,Message|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType|Instantiate|Destroy|GetGrid
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1163," string path = PathFor(guids[i]); MonoScript asset = AssetDatabase.LoadAssetAtPath<MonoScript>(path); if (asset == null || !path.EndsWith("".cs"", StringComparison.OrdinalIgnoreCase)) continue"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1215, string path = PathFor(guids[i]); AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path); if (clip == null) continue; EditorCurveBinding[] floatBindings = Animatio
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1354,rrideGuids[i]); AnimatorOverrideController overrideController = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(overridePath); if (overrideController == null) continue; List<KeyVa
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1372,tring path = PathFor(guids[i]); AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path); if (controller == null) continue; AnimatorControllerParameter[] para
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadPrefabContents,1500,"rue), which creates a second root GameObject when // no manager exists. PrefabUtility.LoadPrefabContents then rejects otherwise // valid one-root prefabs. Prime the private singleton with an inactive, // non-persiste"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadPrefabContents,1584,ameObject root = null; try { root = PrefabUtility.LoadPrefabContents(path); if (root != null) { prefabCount++; WalkH
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSetting,1758,"red"", StringComparison.Ordinal); int settingsIndex = gameManager.IndexOf(""LoadSetting()"", StringComparison.Ordinal); bootstrapValid = bootstrap.Contains(""RuntimeInitializeOnLoadMethod(Runti"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSceneAsync,1761,"er.sceneLoaded += OnSceneLoaded"") && bootstrap.Contains(""SceneManager.LoadSceneAsync("") && bootstrap.Contains(""CatalogSceneName,"") && bootstrap.Contains(""LoadSceneM"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSceneMode,1763," bootstrap.Contains(""CatalogSceneName,"") && bootstrap.Contains(""LoadSceneMode.Additive"") && waitIndex >= 0 && settingsIndex > waitIndex; } if (!bootstrap"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1857, string path = PathFor(guids[i]); Material material = AssetDatabase.LoadAssetAtPath<Material>(path); if (material == null) continue; string shaderPath = material.shader == null ?
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1898, { string path = PathFor(guids[i]); Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(path); string fullPath = Path.GetFullPath(path); string source = File.Exists(fullPath)
+Assets/Editor/ProjectAuditRunner.cs,component-lookup,GetComponent<UniversalAdditionalCameraData>(,861, UniversalAdditionalCameraData cameraData = cameras[0].GetComponent<UniversalAdditionalCameraData>(); var serializedCamera = cameraData != null ? new SerializedObject(cameraData) : null;
+Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,596,
+Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,637,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""shader_path,shader_name,lines,grabpass,sample_scene_color,opaque_texture,stencil,blend,zwrite,keywords""",164,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""record_type,clip_path,event_time,function_name,string_parameter,object_parameter,binding_path,binding_type,property_name,key_count""",165,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""prefab_path,game_object_path,component_type,script_path,missing_script""",167,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""scene_path,root_index,game_object_path,active_self,active_in_hierarchy,layer,tag,local_position,local_rotation,local_scale,component_type,script_path""",168,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""material_path,shader_name,shader_path,render_queue,keywords,shader_properties,texture_bindings""",169,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimationClip""",173,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimatorController""",174,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Prefab""",175,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Material""",176,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Shader""",177,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Scene""",178,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AnimationClips""",182,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AnimatorControllers""",183,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs""",184,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Materials""",185,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Shaders""",186,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes""",187,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- TextMesh Pro resource failures: """,225,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Missing scripts in inspected prefabs/scenes""",228,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Animation events""",230,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Animation event function names without a matching indexed C# method""",231,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Persistent UnityEvent calls""",232,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Persistent UnityEvent calls with no matching public target method""",233,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs inspected""",234,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs expected""",235,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes inspected""",236,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes expected""",237,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard ready: """,238,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""09-shader-source-audit.csv""",247,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""02-animation-events.csv""",248,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""04-prefab-components.csv""",250,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""05-scene-hierarchy.csv""",251,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""06-material-shaders.csv""",252,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""", TextMesh Pro resource failures=""",275,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""", prefabs=""",283,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""", scenes=""",284,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Strict JsonUtility round-trip gate: every public field in each of the 28 network DTOs is populated with a non-default fixture and compared after deserialization.""",331,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SynGrid""",338,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""valid special-mode payload with no regular zombie splits""",435,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""negative zombie split""",455,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unknown zombie enum""",459,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""exclusive lock prevents concurrent migration""",585,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/level0.unity""",847,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""## TextMesh Pro Resources""",894,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/TMP Settings.asset""",897,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/fonts & materials/LiberationSans SDF.asset""",899,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/sprite assets/EmojiOne.asset""",901,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: one or more TMP Settings, TMP_FontAsset or TMP_SpriteAsset resources could not be loaded by their current package types.""",909,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader""",936,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/TextMesh Pro/Shaders/TMP_Sprite.shader""",939,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: required GLES2 TMP shader source is missing: """,952,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: TMP shader """,961,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- TMP shader """,966,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""material""",985,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""" has no resolvable material/shader.""",992,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Mobile_Distance Field.shader""",997,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Sprite.shader""",998,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Distance Field.shader""",999,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""" still references a DummyShaderTextExporter shader.""",1002,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""" material resolves to """,1006,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(Awake|OnEnable|Start|Update|FixedUpdate|LateUpdate|OnDisable|OnDestroy|OnValidate|Reset|OnAnimatorMove|OnMouseDown|OnMouseUp|OnMouseEnter|OnMouseExit|OnMouseOver)\s*\(""",1151,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\(""",1153,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType|Instantiate|Destroy|GetGridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""",1157,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""dynamic-dispatch/gameplay/network/pooling""",1181,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""(anim|prefab|resource|scene|event|rpc|network|shader|material|pool|grid|plant|zombie)""",1186,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""event""",1246,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Animation clips inspected for AnimationEvents: """,1252,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimatorOverrideController""",1350,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Animator controller layers, states, blend-tree motions, transitions and conditions indexed: """,1388,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-null-target""",1478,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-method-candidate:""",1479,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-method-not-found""",1479,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: FTRuntime.SwfManager type not found; no guard installed.""",1512,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: private _instance field not found; no guard installed.""",1519,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: existing manager instance reused.""",1528,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: inactive temporary singleton installed to prevent Edit Mode callbacks from creating extra prefab roots.""",1548,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""prefab-load-error: """,1593,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Prefabs traversed with component and serialized-reference inspection: """,1600,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""scene-load-error: """,1621,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Scenes opened and traversed: """,1629,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""## FrontendCatalog additive scene migration""",1635,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/level0.unity""",1636,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/FrontendCatalog.unity""",1637,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AwardScene""",1638,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Four catalog roots moved to additive scene; no duplicates in level0: """,1685,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs""",1750,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""while (FrontendCatalogSceneBootstrap.IsRequired""",1757,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)""",1759,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SceneManager.sceneLoaded += OnSceneLoaded""",1760,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SceneManager.LoadSceneAsync(""",1761,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""CatalogSceneName,""",1762,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""LoadSceneMode.Additive""",1763,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,"""');
                     i++;
                 }
@@ -631,7 +635,7 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,"""');
         for (int i = 0; i < components.Length; i++)
         {
             Component component = components[i];
-            string scriptPath = """,1794,
+            string scriptPath = """,1800,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""";
             MonoBehaviour behaviour = component as MonoBehaviour;
             if (behaviour != null)
@@ -639,11 +643,11 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,""";
                 MonoScript script = MonoScript.FromMonoBehaviour(behaviour);
                 if (script != null) scriptPath = AssetDatabase.GetAssetPath(script);
             }
-            Scenes.AppendLine(string.Join(""",1822,
+            Scenes.AppendLine(string.Join(""",1828,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", new[] {
                 Csv(scenePath), rootIndex.ToString(), Csv(hierarchyPath),
                 root.activeSelf.ToString(), root.activeInHierarchy.ToString(), root.layer.ToString(),
-                Csv(root.tag), Csv(root.transform.localPosition.ToString(""",1829,
+                Csv(root.tag), Csv(root.transform.localPosition.ToString(""",1835,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : component.GetType().FullName), Csv(scriptPath)
             }));
             InspectComponent(scenePath, hierarchyPath, component, References, true, scenePath, rootIndex);
@@ -651,7 +655,7 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : component.GetType().Fu
         for (int i = 0; i < root.transform.childCount; i++)
         {
             Transform child = root.transform.GetChild(i);
-            WalkSceneObject(child.gameObject, scenePath, rootIndex, hierarchyPath + """,1835,
+            WalkSceneObject(child.gameObject, scenePath, rootIndex, hierarchyPath + """,1841,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + child.name);
         }
     }
@@ -663,7 +667,7 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + child.name);
             string path = PathFor(guids[i]);
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null) continue;
-            string shaderPath = material.shader == null ? """,1842,
+            string shaderPath = material.shader == null ? """,1848,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : AssetDatabase.GetAssetPath(material.shader);
             List<string> properties = new List<string>();
             List<string> textures = new List<string>();
@@ -674,51 +678,51 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : AssetDatabase.GetAsset
                 {
                     string propertyName = ShaderUtil.GetPropertyName(material.shader, p);
                     ShaderUtil.ShaderPropertyType propertyType = ShaderUtil.GetPropertyType(material.shader, p);
-                    properties.Add(propertyName + """,1853,
+                    properties.Add(propertyName + """,1859,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + propertyType);
                     if (propertyType == ShaderUtil.ShaderPropertyType.TexEnv)
                     {
                         Texture texture = material.GetTexture(propertyName);
-                        textures.Add(propertyName + """,1863,
+                        textures.Add(propertyName + """,1869,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : AssetDatabase.GetAssetPath(texture)));
                     }
                 }
             }
-            Materials.AppendLine(string.Join(""",1867,
+            Materials.AppendLine(string.Join(""",1873,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", new[] {
-                Csv(path), Csv(material.shader == null ? """,1871,
+                Csv(path), Csv(material.shader == null ? """,1877,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : material.shader.name), Csv(shaderPath),
-                material.renderQueue.ToString(), Csv(string.Join(""",1872,
+                material.renderQueue.ToString(), Csv(string.Join(""",1878,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", material.shaderKeywords)),
-                Csv(string.Join(""",1873,
+                Csv(string.Join(""",1879,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + guids.Length);
         Summary.AppendLine();
     }
 
     private static void AuditShaders(string[] guids)
     {
-        Regex grab = new Regex(@""",1877,
+        Regex grab = new Regex(@""",1883,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", RegexOptions.Multiline);
         for (int i = 0; i < guids.Length; i++)
         {
             string path = PathFor(guids[i]);
             Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
             string fullPath = Path.GetFullPath(path);
-            string source = File.Exists(fullPath) ? File.ReadAllText(fullPath) : """,1888,
+            string source = File.Exists(fullPath) ? File.ReadAllText(fullPath) : """,1894,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""";
-            ShaderDetails.AppendLine(string.Join(""",1894,
+            ShaderDetails.AppendLine(string.Join(""",1900,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", new[] {
-                Csv(path), Csv(shader == null ? """,1895,
+                Csv(path), Csv(shader == null ? """,1901,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : shader.name),
                 source.Split('\n').Length.ToString(), grab.Matches(source).Count.ToString(),
                 sample.Matches(source).Count.ToString(), opaque.Matches(source).Count.ToString(),
                 stencil.Matches(source).Count.ToString(), blend.Matches(source).Count.ToString(),
-                zwrite.Matches(source).Count.ToString(), Csv(""",1896,
+                zwrite.Matches(source).Count.ToString(), Csv(""",1902,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""");
         EditorBuildSettingsScene[] buildScenes = EditorBuildSettings.scenes;
         for (int i = 0; i < buildScenes.Length; i++)
-            Summary.AppendLine(""",1909,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + (buildScenes[i].enabled ? """,1912,
+            Summary.AppendLine(""",1915,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + (buildScenes[i].enabled ? """,1918,
 Assets/Editor/SceneOwnershipReferenceAudit.cs,reflection,GetType(,137," gameObject.activeInHierarchy.ToString(), i.ToString(), Csv(component.GetType().FullName), Csv(componentId), Csv(scriptPath), PrefabUtility.IsPartOfPrefabInstance(component).ToSt"
 Assets/Editor/SceneOwnershipReferenceAudit.cs,reflection,GetType(,187,", Csv(gameObjectId), componentOrder.ToString(), Csv(component.GetType().FullName), Csv(componentId), Csv(scriptPath), Csv(property.propertyPath), targetKind, Csv("
 Assets/Editor/SceneOwnershipReferenceAudit.cs,reflection,GetType(,188,"perty.propertyPath), targetKind, Csv(target.name), Csv(target.GetType().FullName), Csv(targetScenePath), Csv(targetPath), Csv(targetGameObjectId), Csv(targetCompo"
@@ -737,33 +741,47 @@ Assets/Editor/SceneOwnershipReferenceAudit.cs,contract-string,"""44-scene-unitye
 Assets/Editor/SceneOwnershipReferenceAudit.cs,contract-string,"""[SceneOwnershipReferenceAudit] scenes=""",96,
 Assets/Editor/SceneOwnershipReferenceAudit.cs,contract-string,""" persistentEvents=""",99,
 Assets/Editor/SceneOwnershipReferenceAudit.cs,contract-string,"""scene-object""",182,
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,reflection,GetType(,302,"w new InvalidOperationException(""Serialized binding mismatch: "" + serialized.targetObject.GetType().Name + ""."" + propertyName); } private static TransformSnapshot Capture(Transform transform) {"
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,save-load,SaveScene,93," EditorUtility.SetDirty(slotMachine); if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException(""Could not save level0 after assigning the explicit pre"
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SeedBank>(,50,"(mainCamera.transform, ""SlotMachine""); SeedBank seedBank = seedBankObject.GetComponent<SeedBank>(); ConveyorBelt conveyorBelt = conveyorObject.GetComponent<ConveyorBelt>(); SlotMachine"
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<ConveyorBelt>(,51,ject.GetComponent<SeedBank>(); ConveyorBelt conveyorBelt = conveyorObject.GetComponent<ConveyorBelt>(); SlotMachine slotMachine = slotMachineObject.GetComponent<SlotMachine>(); if (seedBank
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SlotMachine>(,52,GetComponent<ConveyorBelt>(); SlotMachine slotMachine = slotMachineObject.GetComponent<SlotMachine>(); if (seedBank == null || conveyorBelt == null || slotMachine == null) throw new In
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SeedBankAuxiliaryPresentationAdapter>(,73,ts(scene); SeedBankAuxiliaryPresentationAdapter adapter = seedBankObject.GetComponent<SeedBankAuxiliaryPresentationAdapter>(); bool addedAdapter = adapter == null; if (adapter == null) adapter
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SeedBankAuxiliaryPresentationAdapter>(,108,"transform, ""SeedBankOffline""); WriteSummary(scene, reloadedSeedBankObject.GetComponent<SeedBankAuxiliaryPresentationAdapter>()); Debug.Log(""SeedBankAuxiliaryPresentationMigration: PASS (existing identities/transforms preserved; c"
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SeedBankAuxiliaryPresentationAdapter>(,133,"amera"").transform, ""SeedBankOffline""); WriteSummary(scene, seedBankObject.GetComponent<SeedBankAuxiliaryPresentationAdapter>()); Debug.Log(""SeedBankAuxiliaryPresentation validation: PASS (scene ownership, serialized bindings and"
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SeedBank>(,165,"hild(mainCamera.transform, ""SlotMachine""); SeedBank seedBank = seedBankObject.GetComponent<SeedBank>(); ConveyorBelt conveyor = conveyorObject.GetComponent<ConveyorBelt>(); SlotMachine slot = slotO"
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<ConveyorBelt>(,166,edBankObject.GetComponent<SeedBank>(); ConveyorBelt conveyor = conveyorObject.GetComponent<ConveyorBelt>(); SlotMachine slot = slotObject.GetComponent<SlotMachine>(); SeedBankAuxiliaryPresentationAdapt
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SlotMachine>(,167, = conveyorObject.GetComponent<ConveyorBelt>(); SlotMachine slot = slotObject.GetComponent<SlotMachine>(); SeedBankAuxiliaryPresentationAdapter adapter = seedBankObject.GetComponent<SeedBankAuxiliaryPresentationA
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SeedBankAuxiliaryPresentationAdapter>(,168,SlotMachine>(); SeedBankAuxiliaryPresentationAdapter adapter = seedBankObject.GetComponent<SeedBankAuxiliaryPresentationAdapter>(); if (seedBank == null || conveyor == null || slot == null || adapter == null || seedBankO
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<TextMesh>(,374,"target = root.Find(relativePath); TextMesh textMesh = target != null ? target.GetComponent<TextMesh>() : null; if (textMesh == null) throw new InvalidOperationException(""Expected existing TextM"
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Assets/Scenes/level0.unity""",18,
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""zombieHalfSunBank/MoonNumText""",64,
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""SeedBankAuxiliaryPresentationMigration: PASS (existing identities/transforms preserved; conveyor, slot-machine and resource-counter presentation bindings validated).""",109,
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""SeedBankAuxiliaryPresentation validation: PASS (scene ownership, serialized bindings and preview dispatch).""",134,
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""zombieHalfSunBank/MoonNumText""",180,
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""SeedBank still owns serialized resource-counter presentation fields.""",185,
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Preview adapter did not route resource updates to the original TextMesh presentation contract.""",257,
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Cannot write the battle-card migration report without the scene adapter.""",268,
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""- Sun/Moon counter TextMesh components retain their original GlobalObjectIds and are now owned by the adapter through `ISeedBankResourcePresentation`; SeedBank keeps compatible `UpdateSunNum`/`UpdateMoonNum` facades.""",279,
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""- Scene: `""",280,
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Scene root not found: """,351,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,reflection,GetType(,385,"w new InvalidOperationException(""Serialized binding mismatch: "" + serialized.targetObject.GetType().Name + ""."" + propertyName); } private static TransformSnapshot Capture(Transform transform) {"
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,save-load,SaveScene,95," EditorUtility.SetDirty(slotMachine); if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException(""Could not save level0 after assigning the explicit pre"
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SeedBank>(,52,"(mainCamera.transform, ""SlotMachine""); SeedBank seedBank = seedBankObject.GetComponent<SeedBank>(); ConveyorBelt conveyorBelt = conveyorObject.GetComponent<ConveyorBelt>(); SlotMachine"
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<ConveyorBelt>(,53,ject.GetComponent<SeedBank>(); ConveyorBelt conveyorBelt = conveyorObject.GetComponent<ConveyorBelt>(); SlotMachine slotMachine = slotMachineObject.GetComponent<SlotMachine>(); if (seedBank
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SlotMachine>(,54,GetComponent<ConveyorBelt>(); SlotMachine slotMachine = slotMachineObject.GetComponent<SlotMachine>(); if (seedBank == null || conveyorBelt == null || slotMachine == null) throw new In
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SeedBankAuxiliaryPresentationAdapter>(,75,ts(scene); SeedBankAuxiliaryPresentationAdapter adapter = seedBankObject.GetComponent<SeedBankAuxiliaryPresentationAdapter>(); bool addedAdapter = adapter == null; if (adapter == null) adapter
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SeedBankAuxiliaryPresentationAdapter>(,110,"transform, ""SeedBankOffline""); WriteSummary(scene, reloadedSeedBankObject.GetComponent<SeedBankAuxiliaryPresentationAdapter>()); Debug.Log(""SeedBankAuxiliaryPresentationMigration: PASS (existing identities/transforms preserved; c"
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SeedBankAuxiliaryPresentationAdapter>(,135,"amera"").transform, ""SeedBankOffline""); WriteSummary(scene, seedBankObject.GetComponent<SeedBankAuxiliaryPresentationAdapter>()); Debug.Log(""SeedBankAuxiliaryPresentation validation: PASS (scene ownership, serialized bindings and"
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SeedBank>(,167,"hild(mainCamera.transform, ""SlotMachine""); SeedBank seedBank = seedBankObject.GetComponent<SeedBank>(); ConveyorBelt conveyor = conveyorObject.GetComponent<ConveyorBelt>(); SlotMachine slot = slotO"
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<ConveyorBelt>(,168,edBankObject.GetComponent<SeedBank>(); ConveyorBelt conveyor = conveyorObject.GetComponent<ConveyorBelt>(); SlotMachine slot = slotObject.GetComponent<SlotMachine>(); SeedBankAuxiliaryPresentationAdapt
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SlotMachine>(,169, = conveyorObject.GetComponent<ConveyorBelt>(); SlotMachine slot = slotObject.GetComponent<SlotMachine>(); SeedBankAuxiliaryPresentationAdapter adapter = seedBankObject.GetComponent<SeedBankAuxiliaryPresentationA
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SeedBankAuxiliaryPresentationAdapter>(,170,SlotMachine>(); SeedBankAuxiliaryPresentationAdapter adapter = seedBankObject.GetComponent<SeedBankAuxiliaryPresentationAdapter>(); if (seedBank == null || conveyor == null || slot == null || adapter == null || seedBankO
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<Image>(,300,t.AddComponent<UIPlantCardAnimation>(); animation.image = animationObject.GetComponent<Image>(); cardInfo.NeedNum = 42; chooser.ForGetSizeNc = cardInfo; SeedBank.Inst
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<SeedBank>(,331, if (bankObject != null) { SeedBank bank = bankObject.GetComponent<SeedBank>(); UIPlantCardAnimation animation = animationObject != null ? animationObjec
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<UIPlantCardAnimation>(,333,rdAnimation animation = animationObject != null ? animationObject.GetComponent<UIPlantCardAnimation>() : null; if (bank != null && bank.uICardAnims != null && animation != null)
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,component-lookup,GetComponent<TextMesh>(,457,"target = root.Find(relativePath); TextMesh textMesh = target != null ? target.GetComponent<TextMesh>() : null; if (textMesh == null) throw new InvalidOperationException(""Expected existing TextM"
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Assets/Scenes/level0.unity""",20,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""zombieHalfSunBank/MoonNumText""",66,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""SeedBankAuxiliaryPresentationMigration: PASS (existing identities/transforms preserved; conveyor, slot-machine and resource-counter presentation bindings validated).""",111,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""SeedBankAuxiliaryPresentation validation: PASS (scene ownership, serialized bindings and preview dispatch).""",136,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""The existing SeedBank adapter does not expose card-selection animation presentation.""",176,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""zombieHalfSunBank/MoonNumText""",184,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""SeedBank still owns serialized resource-counter presentation fields.""",189,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Preview adapter did not route resource updates to the original TextMesh presentation contract.""",261,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Remote Card Animation SeedBank Preview""",285,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Remote Card Animation SeedChooser Preview""",286,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Remote Card Animation Card Info Preview""",287,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Remote Card Animation Preview""",288,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Remote card animation initialization rejected a null local PlantCard target.""",312,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Card animation registration was not idempotent.""",316,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Card animation unregistration did not update the compatibility list.""",320,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Card animation teardown did not remove null/stale registry entries.""",325,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Cannot write the battle-card migration report without the scene adapter.""",351,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""- Sun/Moon counter TextMesh components retain their original GlobalObjectIds and are now owned by the adapter through `ISeedBankResourcePresentation`; SeedBank keeps compatible `UpdateSunNum`/`UpdateMoonNum` facades.""",362,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""- Scene: `""",363,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Scene root not found: """,434,
 Assets/Editor/SeedBankResourceRulesMigration.cs,contract-string,"""Resource summon rule mismatch for """,45,
 Assets/Editor/SeedBankResourceRulesMigration.cs,contract-string,"""Null LV must preserve the legacy false resource-summon behavior.""",54,
 Assets/Editor/SeedBankResourceRulesMigration.cs,contract-string,"""[SeedBankResourceRulesMigration] PASS: all bank/seed-bank combinations and null-level compatibility.""",57,
+Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs,save-load,JsonUtility,41,"perationException(""Host SelectCard release payload changed.""); string json = JsonUtility.ToJson(hostBack); SelectCard roundTrip = JsonUtility.FromJson<SelectCard>(json); if (roundTrip"
+Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs,save-load,JsonUtility,42, string json = JsonUtility.ToJson(hostBack); SelectCard roundTrip = JsonUtility.FromJson<SelectCard>(json); if (roundTrip == null || roundTrip.PlayerName != hostBack.PlayerName ||
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,contract-string,"""SunBank restore did not filter to plant selections.""",76,
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,contract-string,"""MoonBank restore did not filter to zombie selections.""",85,
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,component-lookup,GetComponent<SkyManager>(,54," GameObject canvas = FindRoot(scene, ""Canvas""); SkyManager sky = managers.GetComponent<SkyManager>(); SkyManagerGameplayPortsAdapter adapter = canvas.GetComponent<SkyManagerGameplayPortsAdapter>();"
@@ -1440,7 +1458,7 @@ Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,spatial,GetGridByWorldPos(,501
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,spatial,GetGridByWorldPos(,670,"nstance == null) return; Grid grid = MapManager.Instance.GetGridByWorldPos(pos); if (grid == null) return; ShowGridSelector(show, grid); } public void PlayS"
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,spatial,GetGridByWorldPos(,691, { return; } Grid grid = MapManager.Instance.GetGridByWorldPos( gridPos ); if (grid == null) return; Animator anim =
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,spatial,GetGridByWorldPos(,789,"nims.Count == 0) { return; } if (MapManager.Instance.GetGridByWorldPos(pos) == null) return; Animator anim = GetNextAnimator( HammerAnims,"
-Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,spatial,GetCurrMap(,1032,tance == null) return; MapBase map = MapManager.Instance.GetCurrMap(pos); if (map == null) return; PlayerShow show = GetPlayerShow(playerName);
+Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,spatial,GetCurrMap(,1018,tance == null) return; MapBase map = MapManager.Instance.GetCurrMap(pos); if (map == null) return; PlayerShow show = GetPlayerShow(playerName);
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,animator,Play(,711,"position = grid.Position + new Vector2(0.5f, 0.5f); anim.Play( ""Shovel"", 0, 0f ); PlayShovelSound( anim.transform.pos"
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,animator,Play(,805,"nsform.position = pos + new Vector2(0.24f, -0.45f); anim.Play( type == 1 ? ""anim_open_pot"" : ""anim_whack_zombie"", 0,"
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,save-load,LoadAllSeedBankInternal,41,"hasPendingPlayerData) return; hasPendingPlayerData = false; LoadAllSeedBankInternal( pendingPlayers, pendingCardNum ); pendingPlayers = null; pendingCardN"
@@ -1722,24 +1740,21 @@ Assets/Scripts/05_UI/NextWaveBtn.cs,unity-callback,Awake,10,
 Assets/Scripts/05_UI/NextWaveBtn.cs,unity-callback,Start,15,
 Assets/Scripts/05_UI/OverPanel.cs,animator,Play(,10,"rue); Animator animator = GetComponent<Animator>(); if (animator != null) animator.Play(""OverPanel"", 0, 0f); } public void AnimtionOver() { if (LVManager.Instance != null) LVManager.Instance.OverPane"
 Assets/Scripts/05_UI/OverPanel.cs,component-lookup,GetComponent<Animator>(,8," { public void Over() { base.gameObject.SetActive(value: true); Animator animator = GetComponent<Animator>(); if (animator != null) animator.Play(""OverPanel"", 0, 0f); } public void AnimtionOver() { if (LVManager.Inst"
-Assets/Scripts/05_UI/PlantCard.cs,coroutine,StartCoroutine(,293,"3(mask.localScale.x, 2.2f); currTimeForCd = CDTime; CdCoroutine = StartCoroutine(CalCD()); } } private IEnumerator CalCD() { float i = 1f; if (SeedBank.Instance.IsC"
-Assets/Scripts/05_UI/PlantCard.cs,coroutine,StartCoroutine(,379,this.downTargetPosY = downTargetPosY; base.transform.position = SpawnPos; StartCoroutine(SkyDown(downTargetPosY)); StartCoroutine(Disappear()); } public void InitForBelt() { InitFo
-Assets/Scripts/05_UI/PlantCard.cs,coroutine,StartCoroutine(,380,e.transform.position = SpawnPos; StartCoroutine(SkyDown(downTargetPosY)); StartCoroutine(Disappear()); } public void InitForBelt() { InitForAll(); IsDropType = true; grayIm
-Assets/Scripts/05_UI/PlantCard.cs,coroutine,StartCoroutine(,397," InitForAll(); IsDropType = true; base.transform.position = pos; StartCoroutine(DoJump(isLeft, x)); StartCoroutine(Disappear()); } private IEnumerator SkyDown(float downTargetPosY)"
-Assets/Scripts/05_UI/PlantCard.cs,coroutine,StartCoroutine(,398," base.transform.position = pos; StartCoroutine(DoJump(isLeft, x)); StartCoroutine(Disappear()); } private IEnumerator SkyDown(float downTargetPosY) { while (base.transform.position."
-Assets/Scripts/05_UI/PlantCard.cs,coroutine,StopCoroutine(,1071, public void CDTo(float cd) { if (CdCoroutine != null) { StopCoroutine(CdCoroutine); } CdCoroutine = null; CanPlace = false; currTimeForCd = cd; } pri
-Assets/Scripts/05_UI/PlantCard.cs,coroutine,StopCoroutine(,1286,arInGrid(); CancelPlace(); if (CdCoroutine != null) { StopCoroutine(CdCoroutine); } Object.Destroy(base.gameObject); } }
-Assets/Scripts/05_UI/PlantCard.cs,spatial,GetGridByWorldPos(,536, return; } Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(vector); if (gridByWorldPos == null) { return; }
-Assets/Scripts/05_UI/PlantCard.cs,spatial,GetGridByWorldPos(,633, { return; } Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(syn.Twofloat); if (gridByWorldPos == null) return; bool placementSucceeded = false;
-Assets/Scripts/05_UI/PlantCard.cs,spatial,PlantConfirm(,659," return; } placementSucceeded = SeedBank.Instance.PlantConfirm( plant, gridByWorldPos, NeedSun, isImitater ? 2 : 0,"
-Assets/Scripts/05_UI/PlantCard.cs,spatial,PlantConfirm(,909," if (grid == InGridGrids[k]) { if (!SeedBank.Instance.PlantConfirm(plant, grid, NeedSun, isImitater ? 2 : 0, GameManager.Instance.LocalPlayerSave.playerName)) {"
-Assets/Scripts/05_UI/PlantCard.cs,spatial,PlantConfirm(,919,"ant(CardPlantType); if (additionalPlant != null && !SeedBank.Instance.PlantConfirm(additionalPlant, InGridGrids[k], NeedSun, isImitater ? 2 : 0, GameManager.Instance.LocalPlayerSave.playerName))"
-Assets/Scripts/05_UI/PlantCard.cs,component-lookup,GetComponent<SortingGroup>(,251,if (!DropNeedDes && SeedBank.Instance.CardSelector) { GetComponent<SortingGroup>().sortingOrder = 2002; } } else { ImgRenderer.color
-Assets/Scripts/05_UI/PlantCard.cs,component-lookup,GetComponent<SortingGroup>(,259, if (SeedBank.Instance.CardSelector) { GetComponent<SortingGroup>().sortingOrder = 2001; } } } } private void InstantiatePlantZombie() {
-Assets/Scripts/05_UI/PlantCard.cs,component-lookup,GetComponent<BoxCollider2D>(,357,"opNeedDes = false; SelectorSelected = false; boxCollider = base.transform.GetComponent<BoxCollider2D>(); WantSunText = base.transform.Find(""SunNumText"").GetComponent<TextMesh>(); sprite = ImgRenderer.sprite"
-Assets/Scripts/05_UI/PlantCard.cs,component-lookup,GetComponent<TextMesh>(,358,"rm.GetComponent<BoxCollider2D>(); WantSunText = base.transform.Find(""SunNumText"").GetComponent<TextMesh>(); sprite = ImgRenderer.sprite; grayImg.enabled = true; mask.gameObject.SetActive(value: true);"
-Assets/Scripts/05_UI/PlantCard.cs,unity-callback,Update,508,
-Assets/Scripts/05_UI/PlantCard.cs,unity-callback,OnMouseOver,1078,
+Assets/Scripts/05_UI/PlantCard.cs,coroutine,StartCoroutine(,358,"3(mask.localScale.x, 2.2f); currTimeForCd = CDTime; CdCoroutine = StartCoroutine(CalCD()); } } private IEnumerator CalCD() { float i = 1f; if (seedBankContext.IsCoo"
+Assets/Scripts/05_UI/PlantCard.cs,coroutine,StartCoroutine(,444,this.downTargetPosY = downTargetPosY; base.transform.position = SpawnPos; StartCoroutine(SkyDown(downTargetPosY)); StartCoroutine(Disappear()); } public void InitForBelt() { InitFo
+Assets/Scripts/05_UI/PlantCard.cs,coroutine,StartCoroutine(,445,e.transform.position = SpawnPos; StartCoroutine(SkyDown(downTargetPosY)); StartCoroutine(Disappear()); } public void InitForBelt() { InitForAll(); IsDropType = true; grayIm
+Assets/Scripts/05_UI/PlantCard.cs,coroutine,StartCoroutine(,462," InitForAll(); IsDropType = true; base.transform.position = pos; StartCoroutine(DoJump(isLeft, x)); StartCoroutine(Disappear()); } private IEnumerator SkyDown(float downTargetPosY)"
+Assets/Scripts/05_UI/PlantCard.cs,coroutine,StartCoroutine(,463," base.transform.position = pos; StartCoroutine(DoJump(isLeft, x)); StartCoroutine(Disappear()); } private IEnumerator SkyDown(float downTargetPosY) { while (base.transform.position."
+Assets/Scripts/05_UI/PlantCard.cs,coroutine,StopCoroutine(,1136, public void CDTo(float cd) { if (CdCoroutine != null) { StopCoroutine(CdCoroutine); } CdCoroutine = null; CanPlace = false; currTimeForCd = cd; } pri
+Assets/Scripts/05_UI/PlantCard.cs,coroutine,StopCoroutine(,1345,arInGrid(); CancelPlace(); if (CdCoroutine != null) { StopCoroutine(CdCoroutine); } Object.Destroy(base.gameObject); } }
+Assets/Scripts/05_UI/PlantCard.cs,spatial,GetGridByWorldPos(,601, return; } Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(vector); if (gridByWorldPos == null) { return; }
+Assets/Scripts/05_UI/PlantCard.cs,spatial,GetGridByWorldPos(,698, { return; } Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(syn.Twofloat); if (gridByWorldPos == null) return; bool placementSucceeded = false;
+Assets/Scripts/05_UI/PlantCard.cs,component-lookup,GetComponent<SortingGroup>(,316, if (!DropNeedDes && seedBankContext.CardSelector) { GetComponent<SortingGroup>().sortingOrder = 2002; } } else { ImgRenderer.color
+Assets/Scripts/05_UI/PlantCard.cs,component-lookup,GetComponent<SortingGroup>(,324,; if (seedBankContext.CardSelector) { GetComponent<SortingGroup>().sortingOrder = 2001; } } } } private void InstantiatePlantZombie() {
+Assets/Scripts/05_UI/PlantCard.cs,component-lookup,GetComponent<BoxCollider2D>(,422,"opNeedDes = false; SelectorSelected = false; boxCollider = base.transform.GetComponent<BoxCollider2D>(); WantSunText = base.transform.Find(""SunNumText"").GetComponent<TextMesh>(); sprite = ImgRenderer.sprite"
+Assets/Scripts/05_UI/PlantCard.cs,component-lookup,GetComponent<TextMesh>(,423,"rm.GetComponent<BoxCollider2D>(); WantSunText = base.transform.Find(""SunNumText"").GetComponent<TextMesh>(); sprite = ImgRenderer.sprite; grayImg.enabled = true; mask.gameObject.SetActive(value: true);"
+Assets/Scripts/05_UI/PlantCard.cs,unity-callback,Update,573,
+Assets/Scripts/05_UI/PlantCard.cs,unity-callback,OnMouseOver,1143,
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveClass,2,"using System.IO; using SaveClass; using UnityEngine; using UnityEngine.EventSystems; using UnityEngine.UI; public class SaveOption : MonoBehaviour, IPo"
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveOption,7,"s; using UnityEngine; using UnityEngine.EventSystems; using UnityEngine.UI; public class SaveOption : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler { public Text"
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,9,"Handler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler { public Text SaveNameText; public Image BackGround; public UserSave userSave; public DirectoryInfo Path; public void GetSavei"
@@ -1752,37 +1767,37 @@ Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,112," } public void On
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,114,"PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( byte.MaxValue, byte.MaxValue,"
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,127," } public void OnPointerExit( PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( 250,"
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,129,"PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( 250, 220, 80,"
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1570,ate.RainPlant)) { if (!GameManager.Instance.isClient) StartCoroutine(RainCardSpawner()); return; } if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1583,"edBankType(type); transform.localScale = new Vector3(1.1f, 1.1f); StartCoroutine(DoMove(5.1f)); } if (LV.Instance.CurrBankType == BankType.SlotMachine && AuxiliaryPresentat"
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StopAllCoroutines(,1603,aryPresentation.StartConveyorMoveBack(fade); } else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { tr
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1605, else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { transform.localPosition = new Vector3(
-Assets/Scripts/05_UI/SeedBank.cs,pooling,GetObj(,1108,null) return true; GameObject animationObject = PoolManager.Instance.GetObj( GameManager.Instance.GameConf.CardSlotAnimation ); UIPlantCardAnimation animation = animati
-Assets/Scripts/05_UI/SeedBank.cs,pooling,GetObj(,1252,n == null) return; GameObject animationObject = PoolManager.Instance.GetObj( GameManager.Instance.GameConf.CardSlotAnimation ); UIPlantCardAnimation animation = animati
-Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1371," -1, Name)) { if (!PlantConfirm( newPlant, candidateGrid, -1,"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1443," NeedSun, PlacePlayer, this); } public bool PlantConfirm( PlantBase plant, Grid grid, int NeedSun, int SPcode, string PlacePlayer) {"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,ReplacePlant(,1536," { NotStarted, Replaced, OldPlantRemoved } public void ReplacePlant( PlantBase plant, PlantType type) { TryReplacePlant(plant, type); } public PlantRep"
-Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveSelectedCard,709,"transform.localScale = Vector3.zero; } } public void SaveSelectedCard() { SeedBankSelectionPersistenceService.Capture(slotList, LastSelectCard); if (GameManager.Instance"
-Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveUserInfo,715, if (GameManager.Instance == null) return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) r
-Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,718, return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) return; SeedBankSelectionPersis
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,170,ce = this; } private void Start() { seedBank = transform.GetComponent<SpriteRenderer>(); isFull = false; isCanClick = true; } private void Update() { if (Time.timeScale
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,457,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,526,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,566,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,612, = false; if (seedBank == null) seedBank = transform.GetComponent<SpriteRenderer>(); if (seedBank != null) { if (CardNum == 0) { isFull = true;
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,657,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,943,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<UIPlantCardAnimation>(,1112, UIPlantCardAnimation animation = animationObject != null ? animationObject.GetComponent<UIPlantCardAnimation>() : null; if (animation == null) { if (animationObject != null)
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<UIPlantCardAnimation>(,1256, UIPlantCardAnimation animation = animationObject != null ? animationObject.GetComponent<UIPlantCardAnimation>() : null; if (animation == null) { if (animationObject != null)
-Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Awake,162,
-Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Start,167,
-Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Update,176,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",461,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",530,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",570,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot create card slots: CardSlot prefab is missing.""",649,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",661,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot add a card slot: CardSlot prefab is missing.""",938,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",947,
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1403,ate.RainPlant)) { if (!GameManager.Instance.isClient) StartCoroutine(RainCardSpawner()); return; } if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1416,"edBankType(type); transform.localScale = new Vector3(1.1f, 1.1f); StartCoroutine(DoMove(5.1f)); } if (LV.Instance.CurrBankType == BankType.SlotMachine && AuxiliaryPresentat"
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StopAllCoroutines(,1436,aryPresentation.StartConveyorMoveBack(fade); } else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { tr
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1438, else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { transform.localPosition = new Vector3(
+Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1204," -1, Name)) { if (!PlantConfirm( newPlant, candidateGrid, -1,"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1276," NeedSun, PlacePlayer, this); } public bool PlantConfirm( PlantBase plant, Grid grid, int NeedSun, int SPcode, string PlacePlayer) {"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,ReplacePlant(,1369," { NotStarted, Replaced, OldPlantRemoved } public void ReplacePlant( PlantBase plant, PlantType type) { TryReplacePlant(plant, type); } public PlantRep"
+Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveSelectedCard,718,"transform.localScale = Vector3.zero; } } public void SaveSelectedCard() { SeedBankSelectionPersistenceService.Capture(slotList, LastSelectCard); if (GameManager.Instance"
+Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveUserInfo,724, if (GameManager.Instance == null) return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) r
+Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,727, return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) return; SeedBankSelectionPersis
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,209,ce = this; } private void Start() { seedBank = transform.GetComponent<SpriteRenderer>(); isFull = false; isCanClick = true; } private void Update() { if (Time.timeScale
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,469,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,535,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,576,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,620, = false; if (seedBank == null) seedBank = transform.GetComponent<SpriteRenderer>(); if (seedBank != null) { if (CardNum == 0) { isFull = true;
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,665,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,921,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
+Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Awake,201,
+Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Start,206,
+Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Update,215,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",473,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",539,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",580,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot create card slots: CardSlot prefab is missing.""",657,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",669,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot add a card slot: CardSlot prefab is missing.""",916,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",925,
+Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,pooling,GetObj(,94,n == null) return; GameObject animationObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CardSlotAnimation); UIPlantCardAnimation animation = animationObject != null
+Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,pooling,GetObj(,127,n == null) return; GameObject animationObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CardSlotAnimation); UIPlantCardAnimation animation = animationObject != null
+Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,component-lookup,GetComponent<UIPlantCardAnimation>(,96, UIPlantCardAnimation animation = animationObject != null ? animationObject.GetComponent<UIPlantCardAnimation>() : null; if (animation == null) { if (animationObject != null)
+Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,component-lookup,GetComponent<UIPlantCardAnimation>(,129, UIPlantCardAnimation animation = animationObject != null ? animationObject.GetComponent<UIPlantCardAnimation>() : null; if (animation == null) { if (animationObject != null)
 Assets/Scripts/05_UI/SeedCChangePage.cs,save-load,LoadLastCard,40,nstance.CurrPage--; } else if (BtnType != 3 && BtnType == 4) { SeedBank.Instance.LoadLastCard(); } } }
 Assets/Scripts/05_UI/SeedCChangePage.cs,component-lookup,GetComponent<Image>(,13,"public int BtnType; private void Awake() { LightImage = base.transform.Find(""Light"").GetComponent<Image>(); LightImage.transform.localScale = Vector3.zero; } public void OnPointerEnter(PointerEventData eventData) { Li"
 Assets/Scripts/05_UI/SeedCChangePage.cs,unity-callback,Awake,11,
@@ -1843,10 +1858,10 @@ Assets/Scripts/05_UI/UIPlantCard.cs,unity-callback,Awake,146,
 Assets/Scripts/05_UI/UIPlantCard.cs,unity-callback,Start,181,
 Assets/Scripts/05_UI/UIPlantCard.cs,contract-string,"""UIPlantCard.AddChoose: """,350,
 Assets/Scripts/05_UI/UIPlantCard.cs,contract-string,"""UIPlantCard.AddChoose: """,361,
-Assets/Scripts/05_UI/UIPlantCardAnimation.cs,dynamic-dispatch,Invoke(,148,dUpdate(); base.transform.Translate(dir * 2000f * Time.deltaTime); } } action?.Invoke(); DestroyThis(); } }
-Assets/Scripts/05_UI/UIPlantCardAnimation.cs,coroutine,StartCoroutine(,58,"oid PlayChooseAnimation(Vector3 target, UnityAction action = null) { if (!isPooled) StartCoroutine(ChooseAnimation(target, action)); } public void PlayChooseAnimation(Vector3 target, bool isBack) { if (!isPooled)"
-Assets/Scripts/05_UI/UIPlantCardAnimation.cs,coroutine,StartCoroutine(,64," } public void PlayChooseAnimation(Vector3 target, bool isBack) { if (!isPooled) StartCoroutine(ChooseAnimation(target, isBack)); } private IEnumerator ChooseAnimation(Vector3 target, bool isBack) { Vector2 dir"
-Assets/Scripts/05_UI/UIPlantCardAnimation.cs,coroutine,StopAllCoroutines(,105,his(); } public void DestroyThis() { if (isPooled) return; isPooled = true; StopAllCoroutines(); if (SeedBank.Instance != null && SeedBank.Instance.uICardAnims != null) SeedBank.Instance.uICardAnims.Remove(thi
+Assets/Scripts/05_UI/UIPlantCardAnimation.cs,dynamic-dispatch,Invoke(,146,dUpdate(); base.transform.Translate(dir * 2000f * Time.deltaTime); } } action?.Invoke(); DestroyThis(); } }
+Assets/Scripts/05_UI/UIPlantCardAnimation.cs,coroutine,StartCoroutine(,56,"oid PlayChooseAnimation(Vector3 target, UnityAction action = null) { if (!isPooled) StartCoroutine(ChooseAnimation(target, action)); } public void PlayChooseAnimation(Vector3 target, bool isBack) { if (!isPooled)"
+Assets/Scripts/05_UI/UIPlantCardAnimation.cs,coroutine,StartCoroutine(,62," } public void PlayChooseAnimation(Vector3 target, bool isBack) { if (!isPooled) StartCoroutine(ChooseAnimation(target, isBack)); } private IEnumerator ChooseAnimation(Vector3 target, bool isBack) { Vector2 dir"
+Assets/Scripts/05_UI/UIPlantCardAnimation.cs,coroutine,StopAllCoroutines(,103,his(); } public void DestroyThis() { if (isPooled) return; isPooled = true; StopAllCoroutines(); if (SeedBank.Instance != null) SeedBank.Instance.UnregisterCardAnimation(this); uIPlantCardNC = null; Plant
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,component-lookup,GetComponent<Text>(,23,"orm sunText = transform.Find(""CardSunNumText""); WantSunText = sunText != null ? sunText.GetComponent<Text>() : null; image = GetComponent<Image>(); } public void CreateInit(Vector2 initPos, UIPlantCardNC nC, PlantCard pC)"
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,component-lookup,GetComponent<Image>(,24,"mText""); WantSunText = sunText != null ? sunText.GetComponent<Text>() : null; image = GetComponent<Image>(); } public void CreateInit(Vector2 initPos, UIPlantCardNC nC, PlantCard pC) { isPooled = false; if (nC == null"
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,unity-callback,Awake,20,

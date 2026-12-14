@@ -31,12 +31,12 @@ class PlantCardPlacementContextTests(unittest.TestCase):
         cls.editor = read("Assets/Editor/PlantCardPlacementContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
-    def test_plantcard_uses_nonserialized_injected_placement_ports(self):
-        self.assertIn("[System.NonSerialized] private IPlantPlacementContext plantPlacementContext", self.card)
-        self.assertIn("[System.NonSerialized] private IZombiePlacementContext zombiePlacementContext", self.card)
-        bind = method_body(self.card, "public void BindPlacementContexts(")
-        self.assertIn("plantPlacementContext = plantContext", bind)
-        self.assertIn("zombiePlacementContext = zombieContext", bind)
+    def test_plantcard_uses_one_nonserialized_seedbank_context(self):
+        self.assertIn("[System.NonSerialized] private IPlantCardSeedBankContext seedBankContext", self.card)
+        bind = method_body(self.card, "public void BindSeedBankContext(")
+        self.assertIn("seedBankContext = context", bind)
+        self.assertIn("private IPlantPlacementContext plantPlacementContext => seedBankContext", self.card)
+        self.assertIn("private IZombiePlacementContext zombiePlacementContext => seedBankContext", self.card)
 
     def test_plantcard_placement_checks_and_commits_use_gameplay_services(self):
         for member in ("CanPlacePlant", "ConfirmPlant", "CanPlaceZombie", "ConfirmZombie"):
@@ -45,20 +45,16 @@ class PlantCardPlacementContextTests(unittest.TestCase):
         self.assertIn("PlantPlacementService.TryPlacePlant(", method_body(self.card, "private bool ConfirmPlant("))
         self.assertIn("ZombiePlacementService.CanPlaceZombie(", method_body(self.card, "private bool CanPlaceZombie("))
         self.assertIn("ZombiePlacementService.TryPlaceZombie(", method_body(self.card, "private bool ConfirmZombie("))
-        for forbidden in (
-            "SeedBank.Instance.CheckPlant(", "SeedBank.Instance.PlantConfirm(",
-            "SeedBank.Instance.CheckZombie(", "SeedBank.Instance.ZombieConfirm(",
-        ):
-            self.assertNotIn(forbidden, self.card)
+        self.assertNotIn("SeedBank.Instance", self.card)
 
-    def test_seedbank_binds_both_contexts_before_every_plantcard_initialization(self):
-        self.assertIn("public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementContext, IDropCardSpawnReceiver", self.seed_bank)
+    def test_seedbank_binds_context_before_every_plantcard_initialization(self):
+        self.assertIn("public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, IDropCardSpawnReceiver", self.seed_bank)
         paths = (
-            ("private PlantCard SpawnDropCard(", "card.BindPlacementContexts(this, this)", "card.InitForDrop("),
-            ("private PlantCard SpawnSkyCard(", "card.BindPlacementContexts(this, this)", "card.InitForSky("),
-            ("public PlantCard SpawnBeltCard(", "card.BindPlacementContexts(this, this)", "card.InitForBelt()"),
-            ("public void SpawnCardSlot(", "component.BindPlacementContexts(this, this)", "component.CardSlotInit()"),
-            ("public void AddCard(", "component.BindPlacementContexts(this, this)", "component.CardSlotInit()"),
+            ("private PlantCard SpawnDropCard(", "card.BindSeedBankContext(this)", "card.InitForDrop("),
+            ("private PlantCard SpawnSkyCard(", "card.BindSeedBankContext(this)", "card.InitForSky("),
+            ("public PlantCard SpawnBeltCard(", "card.BindSeedBankContext(this)", "card.InitForBelt()"),
+            ("public void SpawnCardSlot(", "component.BindSeedBankContext(this)", "component.CardSlotInit()"),
+            ("public void AddCard(", "component.BindSeedBankContext(this)", "component.CardSlotInit()"),
         )
         for signature, binding, init in paths:
             body = method_body(self.seed_bank, signature)
@@ -66,9 +62,8 @@ class PlantCardPlacementContextTests(unittest.TestCase):
 
     def test_editor_migration_verifies_the_injected_port_instances(self):
         self.assertIn("PlantCardPlacementContextMigration.ValidateCurrentProject()", self.runner)
-        self.assertIn("card.BindPlacementContexts(plantContext, zombieContext)", self.editor)
-        self.assertIn("ReferenceEquals(plantField.GetValue(card), plantContext)", self.editor)
-        self.assertIn("ReferenceEquals(zombieField.GetValue(card), zombieContext)", self.editor)
+        self.assertIn("card.BindSeedBankContext(context)", self.editor)
+        self.assertIn("ReferenceEquals(contextField.GetValue(card), context)", self.editor)
 
 
 if __name__ == "__main__":

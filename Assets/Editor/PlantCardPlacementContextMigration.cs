@@ -6,16 +6,26 @@ namespace Pavo.EditorAudit
 {
     public static class PlantCardPlacementContextMigration
     {
-        private sealed class TestPlantContext : IPlantPlacementContext
+        private sealed class TestContext : IPlantCardSeedBankContext
         {
             public int CurrentOrderNum => 17;
             public int? ResolvePlantCost(PlantType plantType) => 25;
             public void AdvanceOrder() { }
-        }
-
-        private sealed class TestZombieContext : IZombiePlacementContext
-        {
             public int? ResolveZombieCost(ZombieType zombieType) => 35;
+            public bool CardSelector => true;
+            public bool IsNoCooldown => false;
+            public bool IsCooldownDown => false;
+            public bool IsCardClickEnabled => true;
+            public void SetDropCardCollidersEnabled(bool enabled) { }
+            public void RemoveDropCard(PlantCard card) { }
+            public void CancelCardSelection() { }
+            public void PlaceLikeColumn(Grid grid, PlantType plantType, ZombieType zombieType,
+                int spCode, string playerName, bool isRat) { }
+            public void CancelAllCardPlacement(bool cancelSelection) { }
+            public void SelectCard(PlantCard card) { }
+            public PlantCard GetPreviousCard(PlantCard card) => null;
+            public UIPlantCardNC GetPlantCardInfo(PlantType type) => null;
+            public void ClearCardChoice(UIPlantCardNC cardInfo, PlantCard card) { }
         }
 
         public static void ValidateCurrentProject()
@@ -24,21 +34,18 @@ namespace Pavo.EditorAudit
             try
             {
                 PlantCard card = cardObject.AddComponent<PlantCard>();
-                TestPlantContext plantContext = new TestPlantContext();
-                TestZombieContext zombieContext = new TestZombieContext();
-                card.BindPlacementContexts(plantContext, zombieContext);
+                TestContext context = new TestContext();
+                card.BindSeedBankContext(context);
 
-                FieldInfo plantField = typeof(PlantCard).GetField(
-                    "plantPlacementContext", BindingFlags.Instance | BindingFlags.NonPublic);
-                FieldInfo zombieField = typeof(PlantCard).GetField(
-                    "zombiePlacementContext", BindingFlags.Instance | BindingFlags.NonPublic);
+                FieldInfo contextField = typeof(PlantCard).GetField(
+                    "seedBankContext", BindingFlags.Instance | BindingFlags.NonPublic);
 
-                if (plantField == null || zombieField == null ||
-                    !ReferenceEquals(plantField.GetValue(card), plantContext) ||
-                    !ReferenceEquals(zombieField.GetValue(card), zombieContext))
-                    throw new InvalidOperationException("PlantCard did not retain both injected placement context ports.");
+                if (!typeof(IPlantCardSeedBankContext).IsAssignableFrom(typeof(SeedBank)) ||
+                    contextField == null || !contextField.IsNotSerialized ||
+                    !ReferenceEquals(contextField.GetValue(card), context))
+                    throw new InvalidOperationException("PlantCard/SeedBank context contract is not injected as a non-serialized runtime dependency.");
 
-                Debug.Log("[PlantCardPlacementContextMigration] PASS: PlantCard receives plant/zombie placement ports without serialized dependencies.");
+                Debug.Log("[PlantCardPlacementContextMigration] PASS: PlantCard receives the selection/lifecycle/placement context without serialized dependencies.");
             }
             finally
             {

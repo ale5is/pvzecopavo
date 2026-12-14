@@ -1,6 +1,8 @@
 ﻿script_path,scene_component_instances,scene_count,scene_usage,prefab_component_instances,prefab_count,prefab_usage
 Assets/Editor/BuildCI.cs,0,0,,0,0,
 Assets/Editor/ConfigurePvZRenderer2D.cs,0,0,,0,0,
+Assets/Editor/DropCardRegistryServiceMigration.cs,0,0,,0,0,
+Assets/Editor/DropCardSpawnServiceMigration.cs,0,0,,0,0,
 Assets/Editor/FrontendCatalogSceneMigration.cs,0,0,,0,0,
 Assets/Editor/GLES2ShaderBuildProbe.cs,0,0,,0,0,
 Assets/Editor/GameSettingsStoreMigration.cs,0,0,,0,0,
@@ -12,12 +14,16 @@ Assets/Editor/MultiplayerCodePresentationMigration.cs,0,0,,0,0,
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,0,0,,0,0,
 Assets/Editor/MultiplayerSessionServiceTestDouble.cs,0,0,,0,0,
 Assets/Editor/NormalSpriteCatalogMigration.cs,0,0,,0,0,
+Assets/Editor/PlantCardPlacementContextMigration.cs,0,0,,0,0,
 Assets/Editor/ProfileStorageServiceMigration.cs,0,0,,0,0,
 Assets/Editor/ProjectAuditRunner.cs,0,0,,0,0,
 Assets/Editor/SceneOwnershipReferenceAudit.cs,0,0,,0,0,
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,0,0,,0,0,
+Assets/Editor/SeedBankCardSelectionServiceMigration.cs,0,0,,0,0,
+Assets/Editor/SeedBankCardSlotAllocationServiceMigration.cs,0,0,,0,0,
 Assets/Editor/SeedBankCooldownServiceMigration.cs,0,0,,0,0,
 Assets/Editor/SeedBankResourceRulesMigration.cs,0,0,,0,0,
+Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs,0,0,,0,0,
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,0,0,,0,0,
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,0,0,,0,0,
 Assets/Editor/StatsRecorderMigration.cs,0,0,,0,0,
@@ -57,6 +63,7 @@ Assets/Scripts/00_Core/IMultiplayerSessionService.cs,0,0,,0,0,
 Assets/Scripts/00_Core/IPlantPlacementContext.cs,0,0,,0,0,
 Assets/Scripts/00_Core/IPvpTeamResolver.cs,0,0,,0,0,
 Assets/Scripts/00_Core/ISeedBankAuxiliaryPresentation.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankCardSelectionPresentation.cs,0,0,,0,0,
 Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs,0,0,,0,0,
 Assets/Scripts/00_Core/IUIFocusOverlay.cs,0,0,,0,0,
 Assets/Scripts/00_Core/IWeatherPresentation.cs,0,0,,0,0,
@@ -127,6 +134,8 @@ Assets/Scripts/01_Gameplay/CombatEffects/Thron.cs,0,0,,1,1,Assets/GameObject/Tho
 Assets/Scripts/01_Gameplay/CombatEffects/TrackBullet.cs,0,0,,1,1,Assets/GameObject/TrackBullet.prefab (1)
 Assets/Scripts/01_Gameplay/CombatEffects/WintermelonParticle.cs,0,0,,1,1,Assets/GameObject/WintermelonParticle.prefab (1)
 Assets/Scripts/01_Gameplay/CombatEffects/ZombieHeadParticle.cs,0,0,,1,1,Assets/GameObject/ZombieHeadParticle.prefab (1)
+Assets/Scripts/01_Gameplay/DropCardRegistryService.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/DropCardSpawnService.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/Plants/Blover.cs,0,0,,1,1,Assets/GameObject/Blover.prefab (1)
 Assets/Scripts/01_Gameplay/Plants/Cabbage.cs,0,0,,1,1,Assets/GameObject/Cabbage.prefab (1)
 Assets/Scripts/01_Gameplay/Plants/Cabbagepult.cs,0,0,,1,1,Assets/GameObject/Cabbagepult.prefab (1)
@@ -197,8 +206,11 @@ Assets/Scripts/01_Gameplay/Plants/Umbrellaleaf.cs,0,0,,1,1,Assets/GameObject/Umb
 Assets/Scripts/01_Gameplay/Plants/WallNut.cs,0,0,,1,1,Assets/GameObject/Wallnut.prefab (1)
 Assets/Scripts/01_Gameplay/Plants/WinterMelonpult.cs,0,0,,1,1,Assets/GameObject/WinterMelon.prefab (1)
 Assets/Scripts/01_Gameplay/Plants/Wintermelon.cs,0,0,,1,1,Assets/GameObject/WinterMelon_0.prefab (1)
+Assets/Scripts/01_Gameplay/SeedBankCardSelectionService.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/SeedBankCardSlotAllocationService.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/SeedBankCooldownService.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/SeedBankResourceRules.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/SeedBankSelectionMessageFactory.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/SeedBankSelectionPersistenceService.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/World/BackSwamp.cs,0,0,,1,1,Assets/GameObject/BackSwamp.prefab (1)
 Assets/Scripts/01_Gameplay/World/BackYard.cs,0,0,,1,1,Assets/GameObject/BackYard.prefab (1)
@@ -446,6 +458,7 @@ Assets/Scripts/05_UI/EffectPanel.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
 Assets/Scripts/05_UI/FadeEffPanel.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
 Assets/Scripts/05_UI/FpsDisplay.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
 Assets/Scripts/05_UI/Glove.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,0,0,,0,0,
 Assets/Scripts/05_UI/LevelDisPlay.cs,4,1,Assets/Scenes/level0.unity (4),0,0,
 Assets/Scripts/05_UI/LevelSelector.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
 Assets/Scripts/05_UI/LogPanel.cs,1,1,Assets/Scenes/level0.unity (1),0,0,

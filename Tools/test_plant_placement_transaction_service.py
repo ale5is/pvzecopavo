@@ -32,6 +32,7 @@ class PlantPlacementTransactionServiceTests(unittest.TestCase):
         cls.service = source("Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs")
         cls.seed_bank = source("Assets/Scripts/05_UI/SeedBank.cs")
         cls.context = source("Assets/Scripts/00_Core/IPlantPlacementContext.cs")
+        cls.card_context = source("Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs")
 
     def test_transaction_is_gameplay_owned_and_uses_only_a_small_context_port(self):
         self.assertIn("public static bool TryPlacePlant(", self.service)
@@ -115,7 +116,8 @@ class PlantPlacementTransactionServiceTests(unittest.TestCase):
         self.assertIn("TryReplacePlant(plant, type)", replace_compatibility)
 
     def test_seed_bank_facade_and_context_retain_card_lookup_and_order_ownership(self):
-        self.assertIn("MonoBehaviour, IPlantPlacementContext", self.seed_bank)
+        self.assertIn("MonoBehaviour, IPlantCardSeedBankContext", self.seed_bank)
+        self.assertIn("IPlantCardSeedBankContext : IPlantPlacementContext, IZombiePlacementContext", self.card_context)
         facade = method_body(self.seed_bank, "public bool PlantConfirm(")
         self.assertIn("PlantPlacementService.TryPlacePlant(", facade)
         self.assertNotIn("plant.InitForPlace", facade)

@@ -1,6 +1,11 @@
 ﻿script_path,type,base_types_or_interfaces_approx,line
 Assets/Editor/BuildCI.cs,BuildCI,,17
 Assets/Editor/ConfigurePvZRenderer2D.cs,ConfigurePvZRenderer2D,,12
+Assets/Editor/DropCardRegistryServiceMigration.cs,DropCardRegistryServiceMigration,,7
+Assets/Editor/DropCardRegistryServiceMigration.cs,TestCard,IDropCardLifecycleItem,9
+Assets/Editor/DropCardSpawnServiceMigration.cs,DropCardSpawnServiceMigration,,7
+Assets/Editor/DropCardSpawnServiceMigration.cs,TestCard,IDropCardSpawnedCard,9
+Assets/Editor/DropCardSpawnServiceMigration.cs,TestReceiver,IDropCardSpawnReceiver,14
 Assets/Editor/FrontendCatalogSceneMigration.cs,FrontendCatalogSceneMigration,,18
 Assets/Editor/FrontendCatalogSceneMigration.cs,ObjectSnapshot,,33
 Assets/Editor/FrontendCatalogSceneMigration.cs,ReferenceSnapshot,,46
@@ -22,14 +27,21 @@ Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerConnectionFeedba
 Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerCodePresentationTestDouble,IMultiplayerCodePresentation,86
 Assets/Editor/NormalSpriteCatalogMigration.cs,NormalSpriteCatalogMigration,,13
 Assets/Editor/NormalSpriteCatalogMigration.cs,ReferenceRecord,,33
+Assets/Editor/PlantCardPlacementContextMigration.cs,PlantCardPlacementContextMigration,,7
+Assets/Editor/PlantCardPlacementContextMigration.cs,TestContext,IPlantCardSeedBankContext,9
 Assets/Editor/ProfileStorageServiceMigration.cs,ProfileStorageServiceMigration,,12
 Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
 Assets/Editor/SceneOwnershipReferenceAudit.cs,SceneOwnershipReferenceAudit,,17
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,SeedBankAuxiliaryPresentationMigration,,16
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,TransformSnapshot,,22
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,SeedBankAuxiliaryPresentationMigration,,18
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,TransformSnapshot,,24
+Assets/Editor/SeedBankCardSelectionServiceMigration.cs,SeedBankCardSelectionServiceMigration,,6
+Assets/Editor/SeedBankCardSelectionServiceMigration.cs,TestSlot,ISeedBankCardSelectionSlot,8
+Assets/Editor/SeedBankCardSlotAllocationServiceMigration.cs,SeedBankCardSlotAllocationServiceMigration,,6
+Assets/Editor/SeedBankCardSlotAllocationServiceMigration.cs,TestSlot,ISeedBankCardSlotAvailability,8
 Assets/Editor/SeedBankCooldownServiceMigration.cs,SeedBankCooldownServiceMigration,,11
 Assets/Editor/SeedBankCooldownServiceMigration.cs,TestCard,ISeedBankCooldownCard,13
 Assets/Editor/SeedBankResourceRulesMigration.cs,SeedBankResourceRulesMigration,,10
+Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs,SeedBankSelectionMessageFactoryMigration,,7
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,SeedBankSelectionPersistenceMigration,,11
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,TestCard,ISeedBankSelectedCard,13
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,SkyManagerGameplayPortsMigration,,14
@@ -77,6 +89,7 @@ Assets/Scripts/00_Core/InputCompat.cs,InputCompat,,5
 Assets/Scripts/00_Core/IPlantPlacementContext.cs,IPlantPlacementContext,,5
 Assets/Scripts/00_Core/IPvpTeamResolver.cs,IPvpTeamResolver,,4
 Assets/Scripts/00_Core/ISeedBankAuxiliaryPresentation.cs,ISeedBankAuxiliaryPresentation,,1
+Assets/Scripts/00_Core/ISeedBankCardSelectionPresentation.cs,ISeedBankCardSelectionPresentation,,3
 Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs,ISeedBankResourcePresentation,,1
 Assets/Scripts/00_Core/IUIFocusOverlay.cs,IUIFocusOverlay,,4
 Assets/Scripts/00_Core/IWeatherPresentation.cs,IWeatherPresentation,,4
@@ -102,9 +115,19 @@ Assets/Scripts/00_Core/TransformUtility.cs,TransformUtility,MonoBehaviour,3
 Assets/Scripts/00_Core/UIManager.cs,UIManager,MonoBehaviour,5
 Assets/Scripts/00_Core/WeatherStateRegistry.cs,WeatherStateRegistry,,3
 Assets/Scripts/00_Core/ZombieManager.cs,ZombieManager,MonoBehaviour,8
+Assets/Scripts/01_Gameplay/DropCardRegistryService.cs,IDropCardLifecycleItem,,8
+Assets/Scripts/01_Gameplay/DropCardRegistryService.cs,DropCardRegistryService,,22
+Assets/Scripts/01_Gameplay/DropCardSpawnService.cs,IDropCardSpawnedCard,,7
+Assets/Scripts/01_Gameplay/DropCardSpawnService.cs,IDropCardSpawnReceiver,,15
+Assets/Scripts/01_Gameplay/DropCardSpawnService.cs,DropCardSpawnService,,28
+Assets/Scripts/01_Gameplay/SeedBankCardSelectionService.cs,ISeedBankCardSelectionSlot,,6
+Assets/Scripts/01_Gameplay/SeedBankCardSelectionService.cs,SeedBankCardSelectionService,,21
+Assets/Scripts/01_Gameplay/SeedBankCardSlotAllocationService.cs,ISeedBankCardSlotAvailability,,6
+Assets/Scripts/01_Gameplay/SeedBankCardSlotAllocationService.cs,SeedBankCardSlotAllocationService,,15
 Assets/Scripts/01_Gameplay/SeedBankCooldownService.cs,ISeedBankCooldownCard,,8
 Assets/Scripts/01_Gameplay/SeedBankCooldownService.cs,SeedBankCooldownService,,20
 Assets/Scripts/01_Gameplay/SeedBankResourceRules.cs,SeedBankResourceRules,,5
+Assets/Scripts/01_Gameplay/SeedBankSelectionMessageFactory.cs,SeedBankSelectionMessageFactory,,7
 Assets/Scripts/01_Gameplay/SeedBankSelectionPersistenceService.cs,ISeedBankSelectedCard,,8
 Assets/Scripts/01_Gameplay/SeedBankSelectionPersistenceService.cs,SeedBankSelectionPersistenceService,,16
 Assets/Scripts/02_StartScene/AcvmentBackBtn.cs,AcvmentBackBtn,MonoBehaviour,5
@@ -160,6 +183,7 @@ Assets/Scripts/05_UI/EffectPanel.cs,EffectPanel,MonoBehaviour,5
 Assets/Scripts/05_UI/FadeEffPanel.cs,FadeEffPanel,MonoBehaviour,6
 Assets/Scripts/05_UI/FpsDisplay.cs,FpsDisplay,MonoBehaviour,4
 Assets/Scripts/05_UI/Glove.cs,Glove,"MonoBehaviour, IPointerClickHandler, IEventSystemHandler, IPointerEnterHandler, IPointerExitHandler",6
+Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,IPlantCardSeedBankContext,"IPlantPlacementContext, IZombiePlacementContext",5
 Assets/Scripts/05_UI/LevelDisPlay.cs,LevelDisPlay,"MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler",6
 Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,MonoBehaviour,7
 Assets/Scripts/05_UI/LogPanel.cs,LogPanel,MonoBehaviour,5
@@ -171,10 +195,10 @@ Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,MultiplayerConnecti
 Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,MultiplayerConnectionFormsAdapter,"MonoBehaviour, IMultiplayerConnectionForms",9
 Assets/Scripts/05_UI/NextWaveBtn.cs,NextWaveBtn,MonoBehaviour,4
 Assets/Scripts/05_UI/OverPanel.cs,OverPanel,MonoBehaviour,3
-Assets/Scripts/05_UI/PlantCard.cs,PlantCard,"MonoBehaviour, ISeedBankCooldownCard, ISeedBankSelectedCard",7
+Assets/Scripts/05_UI/PlantCard.cs,PlantCard,"MonoBehaviour, ISeedBankCooldownCard, ISeedBankSelectedCard, IDropCardLifecycleItem, IDropCardSpawnedCard, ISeedBankCardSelectionSlot, ISeedBankCardSlotAvailability",7
 Assets/Scripts/05_UI/SaveOption.cs,SaveOption,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",7
-Assets/Scripts/05_UI/SeedBank.cs,SeedBank,"MonoBehaviour, IPlantPlacementContext, IZombiePlacementContext",6
-Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,SeedBankAuxiliaryPresentationAdapter,"MonoBehaviour, ISeedBankAuxiliaryPresentation, ISeedBankResourcePresentation",8
+Assets/Scripts/05_UI/SeedBank.cs,SeedBank,"MonoBehaviour, IPlantCardSeedBankContext, IDropCardSpawnReceiver",6
+Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,SeedBankAuxiliaryPresentationAdapter,"MonoBehaviour, ISeedBankAuxiliaryPresentation, ISeedBankResourcePresentation, ISeedBankCardSelectionPresentation",9
 Assets/Scripts/05_UI/SeedCChangePage.cs,SeedCChangePage,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",5
 Assets/Scripts/05_UI/SeedChooser.cs,SeedChooser,MonoBehaviour,5
 Assets/Scripts/05_UI/SetPanel.cs,SetPanel,MonoBehaviour,7

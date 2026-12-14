@@ -45,7 +45,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(551, len(self.rows))
+        self.assertEqual(552, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
@@ -53,6 +53,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs", self.by_path)
         self.assertIn("Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs", self.by_path)
         self.assertIn("Assets/Editor/FrontendCatalogSceneMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/NormalSpriteCatalog.cs", self.by_path)
         self.assertIn("Assets/Editor/NormalSpriteCatalogMigration.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs", self.by_path)

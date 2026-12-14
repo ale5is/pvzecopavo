@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementContext, IDropCardSpawnReceiver
+public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -44,6 +44,25 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
 
     public bool IsCdDown;
     public bool CardSelector = true;
+
+    bool IPlantCardSeedBankContext.CardSelector => CardSelector;
+    bool IPlantCardSeedBankContext.IsNoCooldown => isNoCD;
+    bool IPlantCardSeedBankContext.IsCooldownDown => IsCdDown;
+    bool IPlantCardSeedBankContext.IsCardClickEnabled => isCanClick;
+
+    void IPlantCardSeedBankContext.SetDropCardCollidersEnabled(bool enabled) => AllDropBox(enabled);
+    void IPlantCardSeedBankContext.RemoveDropCard(PlantCard card) => RemoveDropCard(card);
+    void IPlantCardSeedBankContext.CancelCardSelection() => CancelSelect();
+    void IPlantCardSeedBankContext.PlaceLikeColumn(Grid grid, PlantType plantType,
+        ZombieType zombieType, int spCode, string playerName, bool isRat) =>
+        LikeColumnPlace(grid, plantType, zombieType, spCode, playerName, isRat);
+    void IPlantCardSeedBankContext.CancelAllCardPlacement(bool cancelSelection) =>
+        AllCancelPlace(cancelSelection);
+    void IPlantCardSeedBankContext.SelectCard(PlantCard card) => ClickSelect(card);
+    PlantCard IPlantCardSeedBankContext.GetPreviousCard(PlantCard card) => GetPreCard(card);
+    UIPlantCardNC IPlantCardSeedBankContext.GetPlantCardInfo(PlantType type) => GetPlantNc(type);
+    void IPlantCardSeedBankContext.ClearCardChoice(UIPlantCardNC cardInfo, PlantCard card) =>
+        ClearChoose(cardInfo, card);
 
     [SerializeField]
     private int currSelectedId;
@@ -455,7 +474,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
             return null;
         }
 
-        card.BindPlacementContexts(this, this);
+        card.BindSeedBankContext(this);
 
         UIPlantCardNC cardInfo = type != PlantType.Nope
             ? GetPlantNc(type)
@@ -521,7 +540,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
             return null;
         }
 
-        card.BindPlacementContexts(this, this);
+        card.BindSeedBankContext(this);
 
         UIPlantCardNC cardInfo = type != PlantType.Nope
             ? GetPlantNc(type)
@@ -562,7 +581,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
             return null;
         }
 
-        card.BindPlacementContexts(this, this);
+        card.BindSeedBankContext(this);
 
         UIPlantCardNC cardInfo = type != PlantType.Nope
             ? GetPlantNc(type)
@@ -651,7 +670,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
                 continue;
             }
 
-            component.BindPlacementContexts(this, this);
+            component.BindSeedBankContext(this);
             component.CardSlotInit();
             component.transform.SetParent(transform);
 
@@ -907,7 +926,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
                 return;
             }
 
-            component.BindPlacementContexts(this, this);
+            component.BindSeedBankContext(this);
             component.CardSlotInit();
             component.transform.SetParent(transform);
 
