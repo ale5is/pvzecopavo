@@ -96,6 +96,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.SetPanelSeedBankSettingsContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.OnlineNetworkServerSeedBankContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.OnlineNetworkClientSeedBankContextMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.ChatInputSeedBankCommandContextMigration.ValidateCurrentProject();
             Debug.Log("[PvZ Audit] Completed. Reports: " + GetOutputDirectory());
         }
         catch (Exception exception)

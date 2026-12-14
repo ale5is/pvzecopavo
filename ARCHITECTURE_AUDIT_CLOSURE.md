@@ -2310,3 +2310,25 @@ Los 12 accesos de `OnlineNetworkServer` quedan reducidos al binding de composici
 ### 62.2 Siguiente consumidor
 
 Los ocho accesos previos de `OnlineNetworkClient` quedan reducidos al binding de composición en `Awake`. El siguiente frente es `ChatInput` (9 referencias), que mezcla confirmación de colocación, selección de cartas y controles de chat; habrá que separar únicamente sus operaciones de SeedBank sin alterar comandos ni mensajes. Después siguen `GameManager` (8) y `CreatePanel` (8).
+
+## 63. Desacoplamiento de ChatInput de SeedBank (14-12-2026)
+
+`ChatInput` ya no usa `SeedBank.Instance` para ejecutar comandos de juego:
+
+- Nuevo contrato `ISeedBankCommandContext`, limitado al estado no-cooldown, limpieza de cooldowns, validación/confirmación de plantas y cambio de carta.
+- `SeedBank` implementa el contrato con adaptadores explícitos a sus métodos existentes y enlaza `ChatInput` desde `Awake`; `ChatInput.Awake` realiza el binding inverso si `SeedBank` ya existe. `SeedBank.OnDestroy` elimina solo la vinculación coincidente.
+- `ResetAllCmd`, `/cd clear`, `/cd infinite`, `/fill` y `/card` conservan sus acciones y orden. Si falta el contexto en un comando que lo necesita, se responde con `CommandError` en lugar de dereferenciar un singleton ausente.
+- Se conservan los mensajes de chat, permisos, condiciones de modo/partida, `SendCommandBag`, las llamadas de colocación y el orden de argumentos de `ChangeCard`. No se cambiaron códigos de chat, DTO, transporte ni campos serializados.
+- `ChatInputSeedBankCommandContextMigration` verifica ambos órdenes de `Awake` y la desvinculación; está integrada en `ProjectAuditRunner.RunBatch`.
+
+### 63.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success` (6.25 s); permanece la advertencia previa `ZombieManager.cs(1629,7)` por variable asignada y no usada.
+- `ProjectAuditRunner.RunBatch`: exit code 0; las siete pruebas Editor de contexto (`PlantCard`, `LVManager`, `PlayerManager`, `SetPanel`, `OnlineNetworkServer`, `OnlineNetworkClient` y `ChatInput`) informaron `PASS`.
+- Suite Python: 362/362 PASS; `compileall Tools`: PASS; `git diff --check`: PASS.
+- Auditoría estática: 562 scripts, 6.689 `.meta`, cero GUID duplicados. `Assets/SCRIPT_MAP.csv` contiene 562 filas, cero GUID faltantes, cero filas faltantes/obsoletas y conserva la única colisión de basename conocida `SwampStone.cs`.
+- Catálogo, mapa e informes de callsites/dependencias/bindings regenerados desde el árbol actual.
+
+### 63.2 Siguiente consumidor
+
+Las nueve referencias de `ChatInput` quedan reducidas al binding de composición en `Awake`. Los siguientes consumidores con mayor número de accesos son `GameManager` (8) y `CreatePanel` (8). `GameManager` debe tratarse con especial cuidado para conservar el formato de `SettingSave` y la persistencia de recursos; no se modificó en este lote.

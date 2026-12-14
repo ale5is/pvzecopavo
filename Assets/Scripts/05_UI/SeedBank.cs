@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, IDropCardSpawnReceiver
+public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -119,6 +119,19 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         AddCards(cardTypes, canAddSlot);
     void ISeedBankNetworkContext.PlantFailClearCD(int cardId) => PlantFailClearCD(cardId);
     void ISeedBankNetworkContext.ClientSpawnCard(CardSpawn cardSpawn) => ClientSpawnCard(cardSpawn);
+
+    bool ISeedBankCommandContext.IsNoCooldown
+    {
+        get => isNoCD;
+        set => isNoCD = value;
+    }
+    void ISeedBankCommandContext.ClearAllCooldowns() => ClearAllCD();
+    bool ISeedBankCommandContext.CheckPlant(PlantBase plant, Grid grid, int needSun, string playerName) =>
+        CheckPlant(plant, grid, needSun, playerName);
+    bool ISeedBankCommandContext.PlantConfirm(PlantBase plant, Grid grid, int needSun,
+        int spCode, string playerName) =>
+        PlantConfirm(plant, grid, needSun, spCode, playerName);
+    void ISeedBankCommandContext.ChangeCard(int plantId, int cardId) => ChangeCard(plantId, cardId);
 
     [SerializeField]
     private int currSelectedId;
@@ -267,6 +280,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             OnlineNetworkServer.Instance.BindSeedBankNetworkContext(this);
         if (OnlineNetworkClient.Instance != null)
             OnlineNetworkClient.Instance.BindSeedBankNetworkContext(this);
+        if (ChatInput.Instance != null)
+            ChatInput.Instance.BindSeedBankCommandContext(this);
     }
 
     private void OnDestroy()
@@ -281,6 +296,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             OnlineNetworkServer.Instance.UnbindSeedBankNetworkContext(this);
         if (OnlineNetworkClient.Instance != null)
             OnlineNetworkClient.Instance.UnbindSeedBankNetworkContext(this);
+        if (ChatInput.Instance != null)
+            ChatInput.Instance.UnbindSeedBankCommandContext(this);
     }
 
     private void Start()
