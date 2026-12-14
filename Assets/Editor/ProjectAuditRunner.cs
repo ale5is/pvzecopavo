@@ -85,6 +85,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.SeedBankCooldownServiceMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SeedBankSelectionPersistenceMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SeedBankResourceRulesMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.DropCardRegistryServiceMigration.ValidateCurrentProject();
             Debug.Log("[PvZ Audit] Completed. Reports: " + GetOutputDirectory());
         }
         catch (Exception exception)

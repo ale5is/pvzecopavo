@@ -27,7 +27,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
     private SpriteRenderer seedBank;
 
     private List<PlantCard> slotList = new List<PlantCard>();
-    private List<PlantCard> DropCards = new List<PlantCard>();
+    private readonly DropCardRegistryService dropCards = new DropCardRegistryService();
     public IReadOnlyList<PlantCard> SlotCards => slotList;
 
     public Sprite NoCardSprite;
@@ -268,17 +268,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
 
     public void AllDropBox(bool enable)
     {
-        if (DropCards == null)
-            return;
-
-        for (int i = 0; i < DropCards.Count; i++)
-        {
-            if (DropCards[i] != null &&
-                DropCards[i].boxCollider != null)
-            {
-                DropCards[i].boxCollider.enabled = enable;
-            }
-        }
+        dropCards.SetCollidersEnabled(enable);
     }
 
     public void UpdateSunNum(string sunNum)
@@ -311,18 +301,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
 
     public void SynDropCard(SynItem syn)
     {
-        if (syn == null || DropCards == null)
-            return;
-
-        for (int i = 0; i < DropCards.Count; i++)
-        {
-            if (DropCards[i] != null &&
-                DropCards[i].OnlineId == syn.OnlineId)
-            {
-                DropCards[i].OnlineSyn(syn);
-                break;
-            }
-        }
+        dropCards.Synchronize(syn);
     }
 
     private IEnumerator RainCardSpawner()
@@ -408,8 +387,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
     {
         if (card == null) return;
         AuxiliaryPresentation?.RemoveConveyorCard(card);
-        if (DropCards != null)
-            DropCards.Remove(card);
+        dropCards.Remove(card);
         card.DestroyCardSlot();
     }
 
@@ -475,8 +453,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
         card.InitForDrop(pos, isLeft, x);
         card.AddChoose(cardInfo);
         card.transform.position = new Vector3(pos.x, pos.y, -1f);
-        if (DropCards == null) DropCards = new List<PlantCard>();
-        DropCards.Add(card);
+        dropCards.Register(card);
         return card;
     }
 
@@ -544,8 +521,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
         card.InitForSky(gridPos.y,
             new Vector3(gridPos.x, MapManager.Instance.GetMapYHighest(gridPos)));
         card.AddChoose(cardInfo);
-        if (DropCards == null) DropCards = new List<PlantCard>();
-        DropCards.Add(card);
+        dropCards.Register(card);
         return card;
     }
 
@@ -583,8 +559,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
 
         card.InitForBelt();
         card.AddChoose(cardInfo);
-        if (DropCards == null) DropCards = new List<PlantCard>();
-        DropCards.Add(card);
+        dropCards.Register(card);
         presentation.AddConveyorCard(card);
 
         if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
@@ -978,7 +953,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
     public void ClearCardSlot()
     {
         if (slotList == null) slotList = new List<PlantCard>();
-        if (DropCards == null) DropCards = new List<PlantCard>();
+        dropCards.DestroyAll();
         if (uICardAnims == null) uICardAnims = new List<UIPlantCardAnimation>();
 
         for (int i = 0; i < slotList.Count; i++)
@@ -997,12 +972,6 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
             }
         }
 
-        for (int i = DropCards.Count - 1; i >= 0; i--)
-        {
-            if (DropCards[i] != null)
-                DropCards[i].DestroyCardSlot();
-        }
-
         for (int i = uICardAnims.Count - 1; i >= 0; i--)
         {
             if (uICardAnims[i] != null)
@@ -1015,7 +984,6 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
 
         uICardAnims.Clear();
         slotList.Clear();
-        DropCards.Clear();
 
         isFull = false;
         currSelectedId = 0;
@@ -1032,11 +1000,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
                 slotList[i].CancelPlace();
         }
 
-        for (int i = 0; DropCards != null && i < DropCards.Count; i++)
-        {
-            if (DropCards[i] != null)
-                DropCards[i].CancelPlace();
-        }
+        dropCards.CancelAllPlacement();
 
         if (NoSelect)
             CancelSelect();
