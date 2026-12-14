@@ -2196,3 +2196,26 @@ El workflow estático del commit `c3254203` falló en el paso de verificación d
 - Se retiraron los dos drafts TMP y el generador/test que dependían de fuentes inexistentes. El historial de la transformación anterior queda documentado en `GLES2_RENDERING_COMPATIBILITY_AUDIT.md`; no se modificaron los shaders activos.
 - La corrección debe considerarse validada por CI solo cuando el nuevo run de GitHub Actions termine `success`. No sustituye el probe Unity ya ejecutado ni la validación visual en dispositivo.
 - El siguiente run encontró otro gate de migración de una sola vez: `add_network_dto_serializable.py` rechazaba los 25 DTO porque ya tenían `[System.Serializable]`. El patcher ahora es idempotente: valida los 25, informa cero cambios requeridos y no reescribe fuentes ya migradas. `Tools/add_network_dto_serializable.py` (dry-run), su test unitario y la suite completa (121/121) pasan localmente. La CI debe volver a confirmar este arreglo.
+
+## 58. Desacoplamiento de LVManager respecto de SeedBank (14-12-2026)
+
+Se completó el siguiente consumidor de `SeedBank` sin cambiar la lógica de niveles ni los contratos serializados:
+
+- Nuevo contrato `ILevelSeedBankContext` en `Assets/Scripts/00_Core/`: expone únicamente el número/lista de cartas, habilitación de clicks, creación/limpieza de slots, movimiento del banco, cancelación de colocación, incorporación de cartas y cooldowns requeridos por `LVManager`.
+- `SeedBank` implementa el contrato mediante adaptadores explícitos hacia sus APIs existentes. No se renombraron ni eliminaron los métodos públicos legacy.
+- `LVManager` mantiene el contexto en un campo `[NonSerialized]` y ya no usa `SeedBank.Instance` en la orquestación. El único acceso restante está en `Awake`, como punto de composición para el orden en que `LVManager` se inicialice después de `SeedBank`.
+- `SeedBank.Awake` cubre el orden inverso; `SeedBank.OnDestroy` desregistra solo la instancia que corresponde, sin borrar una vinculación posterior.
+- `LVManagerSeedBankContextMigration` prueba en Unity Editor ambos órdenes de `Awake` y la desvinculación. El runner principal incluye esta prueba.
+- No se modificaron campos serializados, jerarquías, GUID existentes, DTO, autoridad de red, transporte ni comportamiento de oleadas.
+
+### 58.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success`; la única advertencia de compilador observada es la ya existente `ZombieManager.cs(1629,7)`, variable local `num` asignada y no usada.
+- `ProjectAuditRunner.RunBatch`: exit code 0; `PlantCardPlacementContextMigration` y `LVManagerSeedBankContextMigration` informaron `PASS`.
+- Suite Python: 340/340 PASS; `compileall Tools`: PASS; `git diff --check`: PASS.
+- Auditoría estática: 554 scripts, 6.681 `.meta`, cero GUID duplicados, cero scripts sin GUID y cero filas faltantes/obsoletas del catálogo. `Assets/SCRIPT_MAP.csv` contiene 554 filas; la única colisión de basename conocida sigue siendo `SwampStone.cs`.
+- El inventario vigente incluye 416 clips, 155 controllers, 250 prefabs y tres escenas. Los informes 00–30, el mapa y las aristas de managers se regeneraron desde el árbol actual.
+
+### 58.2 Siguiente consumidor
+
+`LVManager` queda desacoplado salvo su binding de composición en `Awake`. Los siguientes consumidores directos con más referencias son `PlayerManager` (18), `SetPanel` (12) y `OnlineNetworkServer` (12). El siguiente lote debe separar `PlayerManager` según su responsabilidad de presentación de recursos, manteniendo la distinción entre jugador local/equipo y los caminos de host/cliente. PR #4 permanece Draft y sin merge.

@@ -10,6 +10,8 @@ public class LVManager : MonoBehaviour
 {
     public static LVManager Instance;
 
+    [System.NonSerialized] private ILevelSeedBankContext seedBankContext;
+
     public bool LvSpawnisOver;
     public bool BootyIsAppeared;
     public Booty OnlyBooty;
@@ -182,7 +184,19 @@ public class LVManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        if (SeedBank.Instance != null)
+            BindSeedBankContext(SeedBank.Instance);
+    }
 
+    public void BindSeedBankContext(ILevelSeedBankContext context)
+    {
+        seedBankContext = context;
+    }
+
+    public void UnbindSeedBankContext(ILevelSeedBankContext context)
+    {
+        if (ReferenceEquals(seedBankContext, context))
+            seedBankContext = null;
     }
 
     public string LvTypeName(LVType type)
@@ -402,7 +416,7 @@ public class LVManager : MonoBehaviour
                 UIManager.Instance != null;
 
             bool seedBankReady =
-                SeedBank.Instance != null;
+                seedBankContext != null;
 
             bool flagReady =
                 FlagMeter.Instance != null;
@@ -424,7 +438,7 @@ public class LVManager : MonoBehaviour
             "UIManager=" +
             (UIManager.Instance != null) +
             ", SeedBank=" +
-            (SeedBank.Instance != null) +
+            (seedBankContext != null) +
             ", FlagMeter=" +
             (FlagMeter.Instance != null)
         );
@@ -456,7 +470,7 @@ public class LVManager : MonoBehaviour
         // before reading player data or mutating the level state.
         if (UIManager.Instance == null ||
             FlagMeter.Instance == null ||
-            SeedBank.Instance == null ||
+            seedBankContext == null ||
             GameManager.Instance == null ||
             LV.Instance == null ||
             SpectatorList.Instance == null ||
@@ -477,10 +491,10 @@ public class LVManager : MonoBehaviour
             yield break;
         }
 
-        if (SeedBank.Instance == null)
+        if (seedBankContext == null)
         {
             Debug.LogError(
-                "LVManager: SeedBank.Instance sigue siendo null después de esperar BattleUI."
+                "LVManager: seedBankContext sigue siendo null después de esperar BattleUI."
             );
             yield break;
         }
@@ -521,7 +535,7 @@ public class LVManager : MonoBehaviour
 
             if (SpectatorList.Instance.LocalIsSpectator)
             {
-                SeedBank.Instance.CardNum = 0;
+                seedBankContext.CardNum = 0;
             }
             else
             {
@@ -547,7 +561,7 @@ public class LVManager : MonoBehaviour
                         continue;
                     }
 
-                    SeedBank.Instance.CardNum =
+                    seedBankContext.CardNum =
                         loadBag.CardNumList[i];
 
                     break;
@@ -626,7 +640,7 @@ public class LVManager : MonoBehaviour
             }
 
             if (SpectatorList.Instance.LocalIsSpectator)
-                SeedBank.Instance.CardNum = 0;
+                seedBankContext.CardNum = 0;
 
             LoadLVBag bag =
                 CreateLoadLVBag(
@@ -666,7 +680,7 @@ public class LVManager : MonoBehaviour
             {
                 if (LV.Instance.CardNum >= 0)
                 {
-                    SeedBank.Instance.CardNum =
+                    seedBankContext.CardNum =
                         LV.Instance.CardNum;
                 }
                 else
@@ -687,7 +701,7 @@ public class LVManager : MonoBehaviour
                             )
                             .Count;
 
-                    SeedBank.Instance.CardNum =
+                    seedBankContext.CardNum =
                         GameManager.Instance.LocalPlayerSave
                             .CardSlotNum +
                         extraCards;
@@ -799,13 +813,13 @@ public class LVManager : MonoBehaviour
             );
         }
 
-        if (SeedBank.Instance == null)
+        if (seedBankContext == null)
         {
             Debug.LogError("LVManager: SeedBank desapareció antes de crear los espacios de cartas.");
             yield break;
         }
 
-        SeedBank.Instance.SpawnCardSlot();
+        seedBankContext.SpawnCardSlot();
 
         if (CurrSubLv == 0 ||
             CurrSubLv > 0 &&
@@ -916,7 +930,7 @@ public class LVManager : MonoBehaviour
             );
 
             LoadFixedCard(
-                SeedBank.Instance.LastSelectCard,
+                seedBankContext.LastSelectCard,
                 false
             );
 
@@ -1050,7 +1064,7 @@ public class LVManager : MonoBehaviour
             }
         }
 
-        SeedBank.Instance.CardNum = 0;
+        seedBankContext.CardNum = 0;
 
         if (GameManager.Instance.LocalPlayerSave == null)
             return;
@@ -1062,7 +1076,7 @@ public class LVManager : MonoBehaviour
                 GameManager.Instance.LocalPlayerSave.playerName
             )
             {
-                SeedBank.Instance.CardNum =
+                seedBankContext.CardNum =
                     cardNums[i];
 
                 break;
@@ -1076,7 +1090,7 @@ public class LVManager : MonoBehaviour
     {
         if (GameManager.Instance.LocalPlayerSave == null)
         {
-            SeedBank.Instance.CardNum = 0;
+            seedBankContext.CardNum = 0;
             return;
         }
 
@@ -1095,7 +1109,7 @@ public class LVManager : MonoBehaviour
 
         if (players.Count == 0)
         {
-            SeedBank.Instance.CardNum = 0;
+            seedBankContext.CardNum = 0;
             return;
         }
 
@@ -1114,7 +1128,7 @@ public class LVManager : MonoBehaviour
         foreach (List<int> list in split)
             cardNums.Add(list.Count);
 
-        SeedBank.Instance.CardNum =
+        seedBankContext.CardNum =
             split.Count > 0
                 ? split[0].Count
                 : 0;
@@ -1294,8 +1308,8 @@ public class LVManager : MonoBehaviour
 
         if (AudioManager.Instance != null)
             AudioManager.Instance.ChangeMapReset();
-        if (SeedBank.Instance != null)
-            SeedBank.Instance.isCanClick = true;
+        if (seedBankContext != null)
+            seedBankContext.IsCardClickEnabled = true;
         if (UIManager.Instance != null)
         {
             UIManager.Instance.StopLVStartEF();
@@ -1367,10 +1381,10 @@ public class LVManager : MonoBehaviour
         if (Shovel.Instance != null)
             Shovel.Instance.CancelShovel();
 
-        if (SeedBank.Instance != null)
+        if (seedBankContext != null)
         {
-            SeedBank.Instance.ClearCardSlot();
-            SeedBank.Instance.StartMoveBack(false);
+            seedBankContext.ClearCardSlot();
+            seedBankContext.StartMoveBack(false);
         }
 
         SetChoosers(
@@ -1461,7 +1475,7 @@ public class LVManager : MonoBehaviour
         if (PlantManager.Instance != null) PlantManager.Instance.GameOverPause();
         if (ZombieManager.Instance != null) ZombieManager.Instance.GameOverPause();
         if (AudioManager.Instance != null) AudioManager.Instance.StopBgAudio();
-        if (SeedBank.Instance != null) SeedBank.Instance.AllCancelPlace(true);
+        if (seedBankContext != null) seedBankContext.CancelAllCardPlacement(true);
 
         if (GameManager.Instance != null &&
             GameManager.Instance.AudioConf != null)
@@ -1488,7 +1502,7 @@ public class LVManager : MonoBehaviour
         if (PlantManager.Instance != null) PlantManager.Instance.GameOverPause();
         if (ZombieManager.Instance != null) ZombieManager.Instance.GameOverPause();
         if (AudioManager.Instance != null) AudioManager.Instance.StopBgAudio();
-        if (SeedBank.Instance != null) SeedBank.Instance.AllCancelPlace(true);
+        if (seedBankContext != null) seedBankContext.CancelAllCardPlacement(true);
 
         if (GameManager.Instance != null &&
             GameManager.Instance.AudioConf != null)
@@ -1537,7 +1551,7 @@ public class LVManager : MonoBehaviour
         if (PlantManager.Instance != null) PlantManager.Instance.GameOverPause();
         if (ZombieManager.Instance != null) ZombieManager.Instance.GameOverPause();
         if (AudioManager.Instance != null) AudioManager.Instance.StopBgAudio();
-        if (SeedBank.Instance != null) SeedBank.Instance.AllCancelPlace(true);
+        if (seedBankContext != null) seedBankContext.CancelAllCardPlacement(true);
 
         if (GameManager.Instance.AudioConf != null)
         {
@@ -1674,7 +1688,7 @@ public class LVManager : MonoBehaviour
         if (runStartRequested || GameIsStart || levelStarting)
             return;
 
-        if (SeedBank.Instance == null || LV.Instance == null)
+        if (seedBankContext == null || LV.Instance == null)
         {
             Debug.LogError("LVManager: no se puede iniciar la animación de comienzo; falta SeedBank o LV.");
             return;
@@ -1690,7 +1704,7 @@ public class LVManager : MonoBehaviour
         // The host and clients can receive repeated start clicks/messages.
         // Only one delayed camera/start transition may be scheduled per level.
         runStartRequested = true;
-        SeedBank.Instance.isCanClick = false;
+        seedBankContext.IsCardClickEnabled = false;
 
         if (LV.Instance.CurrLVType == LVType.PvP)
         {
@@ -1711,13 +1725,13 @@ public class LVManager : MonoBehaviour
 
     public void LVStartCameraAction()
     {
-        if (SeedBank.Instance == null || LV.Instance == null)
+        if (seedBankContext == null || LV.Instance == null)
         {
             Debug.LogError("LVManager: no se puede mostrar el banco inicial; falta SeedBank o LV.");
             return;
         }
 
-        SeedBank.Instance.StartMove(
+        seedBankContext.StartMove(
             LV.Instance.CurrSeedBankType
         );
 
@@ -1747,7 +1761,7 @@ public class LVManager : MonoBehaviour
         List<CardType> cards,
         bool canAddSlot = true)
     {
-        if (GameManager.Instance == null || SeedBank.Instance == null)
+        if (GameManager.Instance == null || seedBankContext == null)
         {
             Debug.LogWarning("LVManager: se omite la carga de cartas porque GameManager o SeedBank no está disponible.");
             return;
@@ -1758,7 +1772,7 @@ public class LVManager : MonoBehaviour
 
         if (!GameManager.Instance.isOnline)
         {
-            SeedBank.Instance.AddCards(
+            seedBankContext.AddCards(
                 cards,
                 true
             );
@@ -1802,7 +1816,7 @@ public class LVManager : MonoBehaviour
             );
         }
 
-        SeedBank.Instance.AddCards(
+        seedBankContext.AddCards(
             splitCards[0],
             canAddSlot
         );
@@ -1835,12 +1849,12 @@ public class LVManager : MonoBehaviour
     public void LVStartEFOver()
     {
         if (LV.Instance == null ||
-            SeedBank.Instance == null)
+            seedBankContext == null)
             return;
 
         startRunLV();
 
-        SeedBank.Instance.isCanClick = true;
+        seedBankContext.IsCardClickEnabled = true;
         CurrLVState = LVState.Fighting;
 
         if (AudioManager.Instance != null)
@@ -1901,7 +1915,7 @@ public class LVManager : MonoBehaviour
     public void StartLastStand()
     {
         if (GameManager.Instance == null ||
-            SeedBank.Instance == null ||
+            seedBankContext == null ||
             UIManager.Instance == null ||
             UIManager.Instance.LastStandBtn == null)
             return;
@@ -1910,7 +1924,7 @@ public class LVManager : MonoBehaviour
 
         LastStandNoCd = false;
 
-        SeedBank.Instance.StartAllCD();
+        seedBankContext.StartAllCooldowns();
 
         UIManager.Instance.LastStandBtn.gameObject
             .SetActive(false);
@@ -1931,7 +1945,7 @@ public class LVManager : MonoBehaviour
     {
         if (LV.Instance == null ||
             GameManager.Instance == null ||
-            SeedBank.Instance == null)
+            seedBankContext == null)
             return;
 
         if (LV.Instance.CurrLVType == LVType.PvP)
@@ -1958,7 +1972,7 @@ public class LVManager : MonoBehaviour
         {
             LastStandNoCd = true;
 
-            SeedBank.Instance.ClearAllCD();
+            seedBankContext.ClearAllCooldowns();
 
             if (ChatInput.Instance != null)
                 ChatInput.Instance.AddMessage("开始建造你的阵型！！");
@@ -2554,8 +2568,8 @@ public class LVManager : MonoBehaviour
         else if (bigWave.WaveType == 6)
         {
             LastStandNoCd = false;
-            if (SeedBank.Instance != null)
-                SeedBank.Instance.StartAllCD();
+            if (seedBankContext != null)
+                seedBankContext.StartAllCooldowns();
         }
     }
 

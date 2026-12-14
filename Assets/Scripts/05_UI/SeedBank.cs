@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, IDropCardSpawnReceiver
+public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -63,6 +63,28 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, IDropCardSpawn
     UIPlantCardNC IPlantCardSeedBankContext.GetPlantCardInfo(PlantType type) => GetPlantNc(type);
     void IPlantCardSeedBankContext.ClearCardChoice(UIPlantCardNC cardInfo, PlantCard card) =>
         ClearChoose(cardInfo, card);
+
+    int ILevelSeedBankContext.CardNum
+    {
+        get => CardNum;
+        set => CardNum = value;
+    }
+
+    List<CardType> ILevelSeedBankContext.LastSelectCard => LastSelectCard;
+    bool ILevelSeedBankContext.IsCardClickEnabled
+    {
+        get => isCanClick;
+        set => isCanClick = value;
+    }
+
+    void ILevelSeedBankContext.SpawnCardSlot() => SpawnCardSlot();
+    void ILevelSeedBankContext.ClearCardSlot() => ClearCardSlot();
+    void ILevelSeedBankContext.StartMoveBack(bool fade) => StartMoveBack(fade);
+    void ILevelSeedBankContext.CancelAllCardPlacement(bool cancelSelection) => AllCancelPlace(cancelSelection);
+    void ILevelSeedBankContext.StartMove(SeedBankType type) => StartMove(type);
+    void ILevelSeedBankContext.AddCards(List<CardType> cardTypes, bool canAddSlot) => AddCards(cardTypes, canAddSlot);
+    void ILevelSeedBankContext.StartAllCooldowns() => StartAllCD();
+    void ILevelSeedBankContext.ClearAllCooldowns() => ClearAllCD();
 
     [SerializeField]
     private int currSelectedId;
@@ -201,6 +223,14 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, IDropCardSpawn
     private void Awake()
     {
         Instance = this;
+        if (LVManager.Instance != null)
+            LVManager.Instance.BindSeedBankContext(this);
+    }
+
+    private void OnDestroy()
+    {
+        if (LVManager.Instance != null)
+            LVManager.Instance.UnbindSeedBankContext(this);
     }
 
     private void Start()
