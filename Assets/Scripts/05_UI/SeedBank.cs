@@ -953,7 +953,6 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
     public void ClearCardSlot()
     {
         if (slotList == null) slotList = new List<PlantCard>();
-        dropCards.DestroyAll();
         if (uICardAnims == null) uICardAnims = new List<UIPlantCardAnimation>();
 
         for (int i = 0; i < slotList.Count; i++)
@@ -971,6 +970,8 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
                 card.DestroyCardSlot();
             }
         }
+
+        dropCards.DestroyAll();
 
         for (int i = uICardAnims.Count - 1; i >= 0; i--)
         {

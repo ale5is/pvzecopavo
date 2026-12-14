@@ -80,6 +80,12 @@ class DropCardRegistryServiceTests(unittest.TestCase):
             self.assertIn(call, method_body(self.seed_bank, signature))
         self.assertNotIn("DropCards", self.seed_bank)
 
+    def test_clear_preserves_selected_card_then_drop_card_teardown_order(self):
+        body = method_body(self.seed_bank, "public void ClearCardSlot(")
+        selected_teardown = body.index("card.DestroyCardSlot()")
+        drop_teardown = body.index("dropCards.DestroyAll()")
+        self.assertLess(selected_teardown, drop_teardown)
+
     def test_all_three_spawn_paths_register_and_plantcard_adapts_contract(self):
         self.assertEqual(self.seed_bank.count("dropCards.Register(card)"), 3)
         self.assertIn("IDropCardLifecycleItem", self.plant_card)
