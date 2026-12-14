@@ -30,6 +30,8 @@ class UIFocusOverlayPortTests(unittest.TestCase):
             cls.mapping = list(csv.DictReader(stream))
         with (ROOT / "AuditReports/44-scene-unityevent-exact-index.csv").open(encoding="utf-8-sig", newline="") as stream:
             cls.events = list(csv.DictReader(stream))
+        with (ROOT / "AuditReports/40-canvas-script-field-dependency-audit.csv").open(encoding="utf-8-sig", newline="") as stream:
+            cls.canvas_fields = list(csv.DictReader(stream))
         adapter_match = re.search(r"New Canvas adapter identity: `[^`]+-(\d+)-0`", cls.summary)
         if adapter_match is None:
             raise AssertionError("migration summary has no adapter GlobalObjectId")
@@ -116,6 +118,16 @@ class UIFocusOverlayPortTests(unittest.TestCase):
         self.assertEqual({"focusOverlayComponent", "overlayRoot"}, {row["property_path"] for row in rows})
         self.assertEqual({"IUIFocusOverlay"}, {row["port_contract"] for row in rows})
         self.assertEqual({"5764", str(self.adapter_id)}, {row["source_component_local_file_id"] for row in rows})
+
+    def test_curated_canvas_field_inventory_uses_the_new_backpanel_owner(self):
+        old = [row for row in self.canvas_fields
+               if row["source_component"] == "UIManager" and row["source_property"] == "UIBackground"]
+        new = [row for row in self.canvas_fields
+               if row["source_component"] == "UIFocusOverlayAdapter" and row["source_property"] == "overlayRoot"]
+        self.assertEqual([], old)
+        self.assertEqual(1, len(new))
+        self.assertEqual("914", new[0]["source_gameobject_file_id"])
+        self.assertEqual("1243", new[0]["target_fileids"])
 
 
 if __name__ == "__main__":

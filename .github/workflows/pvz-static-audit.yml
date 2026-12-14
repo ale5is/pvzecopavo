@@ -37,6 +37,7 @@ on:
       - "Tools/test_tmp_shader_material_references.py"
       - "Tools/generate_scene_dependency_reports.py"
       - "Tools/test_generate_scene_dependency_reports.py"
+      - "Tools/refresh_canvas_field_inventory.py"
       - "Tools/generate_scene_component_binding_reports.py"
       - "Tools/test_generate_scene_component_binding_reports.py"
       - "Tools/generate_weather_presentation_port_report.py"
@@ -189,6 +190,9 @@ jobs:
 
       - name: Rebuild exact scene dependency summaries from Unity GlobalObjectIds
         run: python Tools/generate_scene_dependency_reports.py
+
+      - name: Refresh curated Canvas field inventory from exact scene graph
+        run: python Tools/refresh_canvas_field_inventory.py
 
       - name: Rebuild exact Managers and persistent GameManager component bindings
         run: python Tools/generate_scene_component_binding_reports.py

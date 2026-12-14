@@ -46,12 +46,13 @@ This report supersedes the pre-migration scene counts in `SCENE_INSTANCE_OWNERSH
 - `SkyManager.gobalEffManager` and `SkyManager.pvpSelector` were moved to `Canvas/SkyManagerGameplayPortsAdapter` (component `196579830`), retaining target component fileIDs `5086` and `6292`. `SkyManager` now has one port binding; exact report: `55-sky-manager-gameplay-port-bindings.csv`.
 - Six plant/zombie state queries now use `GlobalEffectStateRegistry`/`IGlobalEffectState` rather than `GobalEffManager.Instance`. `GobalEffManager` remains the state owner and UI presenter; the state data itself is not yet fully extracted.
 - `UIManager.UIBackground` moved to `Canvas/UIFocusOverlayAdapter` (component `196579831`), preserving BackPanel GameObject `1243`, RectTransform `4676`, CanvasRenderer `3666`, Image `4677`, BlockSprite GUID `46eff2bfa5ff457479bd977946ae1287`, inactive state, sibling order, alpha and raycast state. The old `UIBackgroundImage` field was null and remains null as `overlayImage`. Exact report: `56-ui-focus-overlay-port-bindings.csv`.
-- `SCENE_REBUILD_DEPENDENCY_MATRIX.md` continues to use the 17-pair/48-edge Canvas script-field subset from report 40; that Canvas hierarchy was not changed by the catalog move. It is explicitly distinguished from the broader exact reference index.
+- `SCENE_REBUILD_DEPENDENCY_MATRIX.md` continues to use the 17-pair/48-edge Canvas script-field subset from report 40. The BackPanel owner row now identifies `UIFocusOverlayAdapter.overlayRoot`; `Tools/refresh_canvas_field_inventory.py` updates that curated field row from report 42 without changing the pair/edge counts. This subset remains distinct from the broader exact reference index.
 
 ## Reproduction
 
 1. Run Unity Editor batchmode with `-executeMethod Pavo.EditorAudit.SceneOwnershipReferenceAudit.Run` to refresh reports 42–44.
 2. Run `python Tools/generate_scene_dependency_reports.py` to rebuild reports 45–47 from report 42.
-3. Run `python Tools/test_generate_scene_dependency_reports.py` and `python -m unittest discover -s Tools -p 'test_*.py'`.
+3. Run `python Tools/refresh_canvas_field_inventory.py` to reconcile the curated BackPanel owner row in report 40 with the exact graph.
+4. Run `python Tools/test_generate_scene_dependency_reports.py` and `python -m unittest discover -s Tools -p 'test_*.py'`.
 
 The report generator does not modify scenes or assets; it only derives CSV summaries from the current exact Unity graph. The single missing reference remains the known `Zombie_boss.fla._Stage_` SWF clip reference in `level0`; the second global SWF issue is in the `Zombie_digger` prefab and is not part of this scene-only graph.

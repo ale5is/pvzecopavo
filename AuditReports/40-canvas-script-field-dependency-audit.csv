@@ -8,7 +8,7 @@
 "Assets/Scenes/level0.unity","<CanvasRoot>","914","Canvas","UIManager","shovel","Shovel","Shovel","","Canvas/Battle/Shovel","44","Canvas","Battle","1","2","unique type match","other Canvas subtree"
 "Assets/Scenes/level0.unity","<CanvasRoot>","914","Canvas","UIManager","glove","Glove","Glove","","Canvas/Inicio/Glove","158","Canvas","Inicio","1","2","unique type match","other Canvas subtree"
 "Assets/Scenes/level0.unity","<CanvasRoot>","914","Canvas","UIManager","createPanel","CreatePanel","CreatePanel","","Canvas/CreatePanel","430","Canvas","CreatePanel","1","1","unique type match","other Canvas subtree"
-"Assets/Scenes/level0.unity","<CanvasRoot>","914","Canvas","UIManager","UIBackground","BackPanel","UnityEngine.GameObject","","Canvas/BackPanel","1243","Canvas","BackPanel","1","1","unique type match","other Canvas subtree"
+"Assets/Scenes/level0.unity","<CanvasRoot>","914","Canvas","UIFocusOverlayAdapter","overlayRoot","BackPanel","UnityEngine.GameObject","","Canvas/BackPanel","1243","Canvas","BackPanel","1","1","unique type match","other Canvas subtree"
 "Assets/Scenes/level0.unity","<CanvasRoot>","914","Canvas","UIManager","LogPanel","logPanel","LogPanel","","Canvas/logPanel","1181","Canvas","logPanel","1","2","unique type match","other Canvas subtree"
 "Assets/Scenes/level0.unity","<CanvasRoot>","914","Canvas","UIManager","ConfirmPanel","ConfirmPanel","ConfirmPanel","","Canvas/ConfirmPanel","498","Canvas","ConfirmPanel","1","2","unique type match","other Canvas subtree"
 "Assets/Scenes/level0.unity","<CanvasRoot>","914","Canvas","UIManager","BattleUI","Battle","UnityEngine.GameObject","","Canvas/Battle","1153","Canvas","Battle","1","1","unique type match","other Canvas subtree"
