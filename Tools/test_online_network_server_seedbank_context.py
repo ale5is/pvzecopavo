@@ -34,7 +34,7 @@ class OnlineNetworkServerSeedBankContextTests(unittest.TestCase):
 
     def test_contract_covers_authoritative_placement_sync_and_command_state(self):
         for member in (
-            "bool IsNoCooldown { get; }",
+            "bool IsNoCooldown { get; set; }",
             "bool CheckPlant(",
             "bool PlantConfirm(",
             "void PlaceLikeColumn(",

@@ -157,7 +157,7 @@ def transform(client_source: str) -> str:
     if count == 0:
         migrated = re.compile(
             r"int needSun = plant\.SPcode == 3 \? -2 : -1;\s*"
-            r"if \(!SeedBank\.Instance\.PlantConfirm\(\s*"
+            r"if \(!(?:SeedBank\.Instance|seedBankNetworkContext)\.PlantConfirm\(\s*"
             r"obj,\s*grid,\s*needSun,\s*plant\.SPcode,\s*plant\.PlacePlayer\) &&",
             re.S,
         )

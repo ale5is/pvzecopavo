@@ -3,16 +3,16 @@
 Read-only Python audit; no Unity Editor or project assets modified.
 
 ## Inventory
-- C# scripts: 559
+- C# scripts: 560
 - Animation clips: 416
 - Animator controllers: 155
 - Prefabs: 250
 - Scenes: 3
 - Materials: 155
 - Shader files: 55
-- Meta files: 6686
-- C# source files indexed: 559
-- Script call-site records: 3899
+- Meta files: 6687
+- C# source files indexed: 560
+- Script call-site records: 3920
 - AnimationEvent count: 427
 - AnimationEvent names without same-name method candidate: 0
 - Prefab GameObjects mapped: 4060
@@ -49,8 +49,8 @@ Read-only Python audit; no Unity Editor or project assets modified.
 
 ## Additional architecture closure indexes
 - Unity serialized field candidates: 2307
-- Public/protected method callsite candidates: 2477
-- Type inheritance/interface declarations: 571
+- Public/protected method callsite candidates: 2480
+- Type inheritance/interface declarations: 572
 - Potential expensive operations inside Update/FixedUpdate/LateUpdate: 38
 - These are static navigation aids; public call counts do not prove dead code and frame candidates do not prove performance regressions.
 - Save/network contract classes indexed: 57

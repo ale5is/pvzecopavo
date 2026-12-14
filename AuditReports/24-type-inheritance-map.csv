@@ -28,6 +28,7 @@ Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerConnectionFeedba
 Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerCodePresentationTestDouble,IMultiplayerCodePresentation,86
 Assets/Editor/NormalSpriteCatalogMigration.cs,NormalSpriteCatalogMigration,,13
 Assets/Editor/NormalSpriteCatalogMigration.cs,ReferenceRecord,,33
+Assets/Editor/OnlineNetworkClientSeedBankContextMigration.cs,OnlineNetworkClientSeedBankContextMigration,,7
 Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs,OnlineNetworkServerSeedBankContextMigration,,8
 Assets/Editor/PlantCardPlacementContextMigration.cs,PlantCardPlacementContextMigration,,7
 Assets/Editor/PlantCardPlacementContextMigration.cs,TestContext,IPlantCardSeedBankContext,9
@@ -95,7 +96,7 @@ Assets/Scripts/00_Core/IPlantPlacementContext.cs,IPlantPlacementContext,,5
 Assets/Scripts/00_Core/IPvpTeamResolver.cs,IPvpTeamResolver,,4
 Assets/Scripts/00_Core/ISeedBankAuxiliaryPresentation.cs,ISeedBankAuxiliaryPresentation,,1
 Assets/Scripts/00_Core/ISeedBankCardSelectionPresentation.cs,ISeedBankCardSelectionPresentation,,3
-Assets/Scripts/00_Core/ISeedBankNetworkContext.cs,ISeedBankNetworkContext,"IPlantPlacementContext, IZombiePlacementContext",7
+Assets/Scripts/00_Core/ISeedBankNetworkContext.cs,ISeedBankNetworkContext,"IPlantPlacementContext, IZombiePlacementContext",9
 Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs,ISeedBankResourcePresentation,,1
 Assets/Scripts/00_Core/ISeedBankSettingsContext.cs,ISeedBankSettingsContext,,4
 Assets/Scripts/00_Core/IUIFocusOverlay.cs,IUIFocusOverlay,,4

@@ -60,7 +60,11 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         get => IsCdDown;
         set => IsCdDown = value;
     }
-    bool ISeedBankNetworkContext.IsNoCooldown => isNoCD;
+    bool ISeedBankNetworkContext.IsNoCooldown
+    {
+        get => isNoCD;
+        set => isNoCD = value;
+    }
 
     void IPlantCardSeedBankContext.SetDropCardCollidersEnabled(bool enabled) => AllDropBox(enabled);
     void IPlantCardSeedBankContext.RemoveDropCard(PlantCard card) => RemoveDropCard(card);
@@ -111,6 +115,10 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
     bool ISeedBankNetworkContext.ZombieConfirm(ZombieType type, ZombieBase zombie, Grid grid,
         int needMoon, string playerName, bool isRat) =>
         ZombieConfirm(type, zombie, grid, needMoon, playerName, isRat);
+    void ISeedBankNetworkContext.AddCards(List<CardType> cardTypes, bool canAddSlot) =>
+        AddCards(cardTypes, canAddSlot);
+    void ISeedBankNetworkContext.PlantFailClearCD(int cardId) => PlantFailClearCD(cardId);
+    void ISeedBankNetworkContext.ClientSpawnCard(CardSpawn cardSpawn) => ClientSpawnCard(cardSpawn);
 
     [SerializeField]
     private int currSelectedId;
@@ -257,6 +265,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             UIManager.Instance.SetPanel.BindSeedBankSettingsContext(this);
         if (OnlineNetworkServer.Instance != null)
             OnlineNetworkServer.Instance.BindSeedBankNetworkContext(this);
+        if (OnlineNetworkClient.Instance != null)
+            OnlineNetworkClient.Instance.BindSeedBankNetworkContext(this);
     }
 
     private void OnDestroy()
@@ -269,6 +279,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             UIManager.Instance.SetPanel.UnbindSeedBankSettingsContext(this);
         if (OnlineNetworkServer.Instance != null)
             OnlineNetworkServer.Instance.UnbindSeedBankNetworkContext(this);
+        if (OnlineNetworkClient.Instance != null)
+            OnlineNetworkClient.Instance.UnbindSeedBankNetworkContext(this);
     }
 
     private void Start()

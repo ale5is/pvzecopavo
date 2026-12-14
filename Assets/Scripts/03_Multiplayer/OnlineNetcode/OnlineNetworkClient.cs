@@ -16,6 +16,8 @@ public class OnlineNetworkClient : MonoBehaviour
 {
     public static OnlineNetworkClient Instance;
 
+    [NonSerialized] private ISeedBankNetworkContext seedBankNetworkContext;
+
     public event Action ConnectionEstablished;
     public event Action<string, bool> ConnectionMessageRequested;
     public event Action ConnectionConfirmRequested;
@@ -50,7 +52,20 @@ public class OnlineNetworkClient : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        if (SeedBank.Instance != null)
+            BindSeedBankNetworkContext(SeedBank.Instance);
         Application.runInBackground = true;
+    }
+
+    public void BindSeedBankNetworkContext(ISeedBankNetworkContext context)
+    {
+        seedBankNetworkContext = context;
+    }
+
+    public void UnbindSeedBankNetworkContext(ISeedBankNetworkContext context)
+    {
+        if (ReferenceEquals(seedBankNetworkContext, context))
+            seedBankNetworkContext = null;
     }
 
     private void Update()
@@ -1052,7 +1067,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
             if (add != null)
             {
-                SeedBank.Instance?.AddCards(
+                seedBankNetworkContext?.AddCards(
                     add.CardTypes,
                     true);
             }
@@ -1095,7 +1110,7 @@ public class OnlineNetworkClient : MonoBehaviour
                 float.IsNaN(plant.GridPos.y) ||
                 float.IsInfinity(plant.GridPos.y) ||
                 PlantManager.Instance == null ||
-                SeedBank.Instance == null ||
+                seedBankNetworkContext == null ||
                 MapManager.Instance == null)
                 return;
 
@@ -1132,7 +1147,7 @@ public class OnlineNetworkClient : MonoBehaviour
             }
 
             int needSun = plant.SPcode == 3 ? -2 : -1;
-            if (!SeedBank.Instance.PlantConfirm(
+            if (!seedBankNetworkContext.PlantConfirm(
                     obj,
                     grid,
                     needSun,
@@ -1190,7 +1205,7 @@ public class OnlineNetworkClient : MonoBehaviour
             {
                 if (cd.OK)
                 {
-                    SeedBank.Instance?.PlantFailClearCD(
+                    seedBankNetworkContext?.PlantFailClearCD(
                         cd.CardId);
                 }
             }
@@ -1385,7 +1400,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
         if (type == 10)
         {
-            SeedBank.Instance?.ClientSpawnCard(
+            seedBankNetworkContext?.ClientSpawnCard(
                 JsonUtility.FromJson<CardSpawn>(
                     content));
 
@@ -1578,8 +1593,8 @@ public class OnlineNetworkClient : MonoBehaviour
                 PlayerManager.Instance.SunInfinite =
                     cmd.SnInf;
 
-            if (SeedBank.Instance != null)
-                SeedBank.Instance.isNoCD =
+            if (seedBankNetworkContext != null)
+                seedBankNetworkContext.IsNoCooldown =
                     cmd.CdCle;
 
             if (LvItemManager.Instance != null)
@@ -1755,7 +1770,7 @@ public class OnlineNetworkClient : MonoBehaviour
         if (syn.Type == SynItemType.AllItem ||
             syn.Type == SynItemType.Card)
         {
-            SeedBank.Instance?.SynDropCard(syn);
+            seedBankNetworkContext?.SynDropCard(syn);
         }
     }
 

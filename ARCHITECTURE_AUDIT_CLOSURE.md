@@ -2287,3 +2287,26 @@ Los 12 accesos directos de `SetPanel` quedan eliminados. Los siguientes consumid
 ### 61.2 Siguiente consumidor
 
 Los 12 accesos de `OnlineNetworkServer` quedan reducidos al binding de composición en `Awake`. El siguiente consumidor de red es `OnlineNetworkClient` (8 referencias), que debe reutilizar el contrato de sincronización de DropCard sin mover recepción ni cambiar los códigos de paquete. Después siguen `ChatInput` (9), `GameManager` (8) y `CreatePanel` (8); el recuento es por callsites y no por tamaño del frente.
+
+## 62. Desacoplamiento de OnlineNetworkClient de SeedBank (14-12-2026)
+
+`OnlineNetworkClient` dejó de acceder a `SeedBank.Instance` al aplicar mensajes recibidos:
+
+- Se amplió `ISeedBankNetworkContext` para cubrir ambos sentidos del protocolo: el servidor conserva sus operaciones de colocación autoritativa y el cliente recibe `AddCards`, `PlantConfirm`, `PlantFailClearCD`, `ClientSpawnCard`, `SynDropCard` y el setter de `IsNoCooldown`.
+- `SeedBank` implementa estos miembros mediante adaptadores explícitos a las mismas APIs públicas; `isNoCD` continúa siendo el estado subyacente.
+- `OnlineNetworkClient.Awake` enlaza si `SeedBank` ya existe; `SeedBank.Awake` enlaza en el orden inverso. `SeedBank.OnDestroy` desregistra el contexto coincidente.
+- Se conservaron el parseo y despacho de mensajes, los tipos de mensaje (incluidos AddCard, PlantSpawn, UpdateCardCD, CardSpawn y CommandBag), la validación de spawn, la destrucción de plantas cuya confirmación falla y el flujo de cooldown. No se modificaron DTO, códigos, transporte, autoridad ni campos serializados.
+- El parcheador histórico `prepare_frozen_evolution_spawn_fix.py` ahora reconoce también el receptor `seedBankNetworkContext`, de modo que sigue siendo idempotente sobre el cliente migrado.
+- `OnlineNetworkClientSeedBankContextMigration` prueba ambos órdenes de `Awake` y el unbind, restaurando además el valor previo de `Application.runInBackground`; está integrado en `ProjectAuditRunner.RunBatch`.
+
+### 62.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success`; persiste únicamente la advertencia previa `ZombieManager.cs(1629,7)` por variable asignada y no usada.
+- `ProjectAuditRunner.RunBatch`: exit code 0; las seis pruebas Editor de contexto (`PlantCard`, `LVManager`, `PlayerManager`, `SetPanel`, `OnlineNetworkServer` y `OnlineNetworkClient`) informaron `PASS`.
+- Suite Python: 357/357 PASS; `compileall Tools`: PASS; `git diff --check`: PASS.
+- Auditoría estática: 560 scripts, 6.687 `.meta`, cero GUID duplicados. `Assets/SCRIPT_MAP.csv` contiene 560 filas, cero GUID faltantes, cero filas faltantes/obsoletas y conserva la única colisión de basename conocida `SwampStone.cs`.
+- Catálogo, mapa e informes de callsites/dependencias/bindings regenerados desde el árbol actual.
+
+### 62.2 Siguiente consumidor
+
+Los ocho accesos previos de `OnlineNetworkClient` quedan reducidos al binding de composición en `Awake`. El siguiente frente es `ChatInput` (9 referencias), que mezcla confirmación de colocación, selección de cartas y controles de chat; habrá que separar únicamente sus operaciones de SeedBank sin alterar comandos ni mensajes. Después siguen `GameManager` (8) y `CreatePanel` (8).

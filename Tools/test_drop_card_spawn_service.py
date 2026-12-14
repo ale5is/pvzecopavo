@@ -98,7 +98,7 @@ class DropCardSpawnServiceTests(unittest.TestCase):
     def test_existing_network_transport_and_client_entrypoint_remain_unchanged(self):
         send = method_body(self.server, "public void SpawnDropCard(")
         self.assertIn("SendJson(3, 10, spawn)", send)
-        self.assertIn("SeedBank.Instance?.ClientSpawnCard(", self.client)
+        self.assertIn("seedBankNetworkContext?.ClientSpawnCard(", self.client)
         self.assertIn("JsonUtility.FromJson<CardSpawn>(", self.client)
 
 
