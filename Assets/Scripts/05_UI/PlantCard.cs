@@ -4,7 +4,7 @@ using SocketSave;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public class PlantCard : MonoBehaviour, ISeedBankCooldownCard
+public class PlantCard : MonoBehaviour, ISeedBankCooldownCard, ISeedBankSelectedCard
 {
     public int OnlineId;
 
@@ -44,6 +44,12 @@ public class PlantCard : MonoBehaviour, ISeedBankCooldownCard
         get => CanPlace;
         set => CanPlace = value;
     }
+
+    bool ISeedBankSelectedCard.HasSelection =>
+        CardPlantType != PlantType.Nope || CardZombieType != ZombieType.Nope;
+    bool ISeedBankSelectedCard.IsImitaterSelection => isImitater;
+    PlantType ISeedBankSelectedCard.SelectedPlantType => CardPlantType;
+    ZombieType ISeedBankSelectedCard.SelectedZombieType => CardZombieType;
 
     private bool canPlace;
 

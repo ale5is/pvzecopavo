@@ -742,40 +742,9 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
 
     public void SaveSelectedCard()
     {
-        LastSelectCard.Clear();
+        SeedBankSelectionPersistenceService.Capture(slotList, LastSelectCard);
         if (GameManager.Instance == null)
             return;
-
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            PlantCard card = slotList[i];
-
-            if (card == null)
-                continue;
-
-            if (card.CardPlantType != PlantType.Nope ||
-                card.CardZombieType != ZombieType.Nope)
-            {
-                if (card.isImitater)
-                {
-                    LastSelectCard.Add(
-                        new CardType(
-                            PlantType.Imitater,
-                            card.CardZombieType
-                        )
-                    );
-                }
-                else
-                {
-                    LastSelectCard.Add(
-                        new CardType(
-                            card.CardPlantType,
-                            card.CardZombieType
-                        )
-                    );
-                }
-            }
-        }
 
         GameManager.Instance.SaveUserInfo();
     }
@@ -785,52 +754,11 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
         if (LV.Instance == null || LastSelectCard == null)
             return;
 
-        for (int i = 0; i < LastSelectCard.Count; i++)
-        {
-            CardType card = LastSelectCard[i];
-
-            if (card.plantType != PlantType.Nope)
-            {
-                if (LV.Instance.CurrSeedBankType ==
-                    SeedBankType.SunBank)
-                {
-                    UIPlantCardNC cardInfo = GetPlantNc(card.plantType);
-
-                    if (cardInfo != null)
-                        cardInfo.ClickThis(false);
-                }
-                else if (
-                    LV.Instance.CurrSeedBankType ==
-                    SeedBankType.SunAndMoonBank)
-                {
-                    GetPlantNc(
-                        card.plantType
-                    )?.ClickThis(false);
-                }
-            }
-            else
-            {
-                if (card.zombieType == ZombieType.Nope)
-                    continue;
-
-                if (LV.Instance.CurrSeedBankType ==
-                    SeedBankType.MoonBank)
-                {
-                    UIPlantCardNC cardInfo = GetZombieNc(card.zombieType);
-
-                    if (cardInfo != null)
-                        cardInfo.ClickThis(false);
-                }
-                else if (
-                    LV.Instance.CurrSeedBankType ==
-                    SeedBankType.SunAndMoonBank)
-                {
-                    GetZombieNc(
-                        card.zombieType
-                    )?.ClickThis(false);
-                }
-            }
-        }
+        SeedBankSelectionPersistenceService.Restore(
+            LastSelectCard,
+            LV.Instance.CurrSeedBankType,
+            plantType => GetPlantNc(plantType)?.ClickThis(false),
+            zombieType => GetZombieNc(zombieType)?.ClickThis(false));
     }
 
     public void ClickSelect(PlantCard card)

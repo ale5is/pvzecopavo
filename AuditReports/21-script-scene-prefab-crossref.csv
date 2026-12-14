@@ -17,6 +17,7 @@ Assets/Editor/ProjectAuditRunner.cs,0,0,,0,0,
 Assets/Editor/SceneOwnershipReferenceAudit.cs,0,0,,0,0,
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,0,0,,0,0,
 Assets/Editor/SeedBankCooldownServiceMigration.cs,0,0,,0,0,
+Assets/Editor/SeedBankSelectionPersistenceMigration.cs,0,0,,0,0,
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,0,0,,0,0,
 Assets/Editor/StatsRecorderMigration.cs,0,0,,0,0,
 Assets/Editor/UIFocusOverlayMigration.cs,0,0,,0,0,
@@ -196,6 +197,7 @@ Assets/Scripts/01_Gameplay/Plants/WallNut.cs,0,0,,1,1,Assets/GameObject/Wallnut.
 Assets/Scripts/01_Gameplay/Plants/WinterMelonpult.cs,0,0,,1,1,Assets/GameObject/WinterMelon.prefab (1)
 Assets/Scripts/01_Gameplay/Plants/Wintermelon.cs,0,0,,1,1,Assets/GameObject/WinterMelon_0.prefab (1)
 Assets/Scripts/01_Gameplay/SeedBankCooldownService.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/SeedBankSelectionPersistenceService.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/World/BackSwamp.cs,0,0,,1,1,Assets/GameObject/BackSwamp.prefab (1)
 Assets/Scripts/01_Gameplay/World/BackYard.cs,0,0,,1,1,Assets/GameObject/BackYard.prefab (1)
 Assets/Scripts/01_Gameplay/World/Cloud.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
