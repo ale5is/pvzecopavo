@@ -337,3 +337,15 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Inventario regenerado: 545 scripts, 6.672 `.meta`, 0 GUID faltantes, 0 filas de catálogo ausentes/obsoletas; sigue documentada la colisión preexistente `SwampStone.cs` entre dos rutas.
 - Límite funcional: no se ejecutó Play Mode para navegación real con teclado/touch, transición de selección remota, PvP ni animaciones; las pruebas de Editor verifican reglas y contratos, no el input/render runtime.
 - Estado de publicación: pendiente de commit/push de este lote. PR #4 debe permanecer Draft y sin merge.
+
+## Continuación: SeedBank card-selection presentation adapter (14-12-2026)
+
+- Se añadió `ISeedBankCardSelectionPresentation` y se extendió el `SeedBankAuxiliaryPresentationAdapter` que ya estaba unido a `Main Camera/SeedBankOffline`. El mismo componente ahora presenta las animaciones de elegir y liberar cartas; no se añadió otro GameObject, componente, campo serializado ni binding.
+- `SeedBank.ChooseCard` conserva la búsqueda de slot, `AddChoose`, `isChoosed`, `ChoosedNum` y el resultado público; solo delega la animación. Ambas fachadas `ClearChoose` conservan sus mutaciones/contadores y delegan la presentación. `SeedBank` ya no contiene las dependencias de `Camera.main`, `PoolManager`, `UIManager` ni la construcción de `UIPlantCardAnimation` dentro de esos métodos.
+- El adapter conserva los guards de `needAnimation`, cámara, pool, configuración, UI, prefab de animación y componente; mantiene parent, `CreateInit` y dirección/posición de `PlayChooseAnimation` para elección (`false`) y liberación (`true`). Si falta la presentación, la selección/liberación de gameplay continúa sin animación.
+- `SeedBankAuxiliaryPresentationMigration` verifica que el componente de escena existente implemente el contrato y prueba las rutas de early-out sin animación en Preview Scene; sus comprobaciones de GlobalObjectId, jerarquía y bindings serializados siguen pasando.
+- `Tools/test_seedbank_card_selection_presentation.py` protege el contrato, la implementación, los guards, las llamadas y que el adapter conserve exactamente sus cuatro campos `[SerializeField]` previos.
+- Validación local: suite Python **318/318 PASS**, `compileall Tools` y `git diff --check` PASS. Unity 2022.3.62f3 `Tundra build success`; `SeedBankAuxiliaryPresentationMigration`, `SeedBankCardSelectionServiceMigration`, `DropCardSpawnServiceMigration` y `DropCardRegistryServiceMigration` PASS; `ProjectAuditRunner.RunBatch` completado. Solo persiste el warning CS0219 preexistente en `ZombieManager.cs(1629,7)`.
+- Inventario: 546 scripts, 6.673 `.meta`, 0 GUID faltantes, 0 filas ausentes/obsoletas en `SCRIPT_MAP` y catálogo; se conserva la colisión conocida `SwampStone.cs`.
+- Límite funcional: no se ejecutó Play Mode para comprobar animaciones visibles, comportamiento de pooling ni transiciones PvP/cliente remoto. La validación Editor verifica la integración del adapter y early-outs, no el aspecto runtime.
+- Estado de publicación: pendiente de commit/push de este lote. PR #4 debe permanecer Draft y sin merge.

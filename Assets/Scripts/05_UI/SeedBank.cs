@@ -38,6 +38,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
     [SerializeField] private MonoBehaviour auxiliaryPresentationComponent;
     private ISeedBankAuxiliaryPresentation AuxiliaryPresentation => auxiliaryPresentationComponent as ISeedBankAuxiliaryPresentation;
     private ISeedBankResourcePresentation ResourcePresentation => auxiliaryPresentationComponent as ISeedBankResourcePresentation;
+    private ISeedBankCardSelectionPresentation CardSelectionPresentation => auxiliaryPresentationComponent as ISeedBankCardSelectionPresentation;
 
     private int currOrderNum = 14;
 
@@ -992,52 +993,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
 
         ChoosedNum++;
 
-        if (!needAnimation ||
-            Camera.main == null ||
-            PoolManager.Instance == null ||
-            GameManager.Instance == null ||
-            GameManager.Instance.GameConf == null ||
-            UIManager.Instance == null)
-        {
-            return true;
-        }
-
-        Vector2 vector =
-            Camera.main.WorldToScreenPoint(
-                target.transform.position
-            );
-
-        if (GameManager.Instance.GameConf.CardSlotAnimation == null)
-            return true;
-
-        GameObject animationObject = PoolManager.Instance.GetObj(
-            GameManager.Instance.GameConf.CardSlotAnimation
-        );
-        UIPlantCardAnimation animation = animationObject != null
-            ? animationObject.GetComponent<UIPlantCardAnimation>()
-            : null;
-
-        if (animation == null)
-        {
-            if (animationObject != null)
-                Object.Destroy(animationObject);
-            return true;
-        }
-
-        animation.transform.SetParent(
-            UIManager.Instance.transform
-        );
-
-        animation.CreateInit(
-            nC.transform.position,
-            nC,
-            target
-        );
-
-        animation.PlayChooseAnimation(
-            vector,
-            false
-        );
+        CardSelectionPresentation?.PlayChooseAnimation(nC, target, needAnimation);
 
         return true;
     }
@@ -1070,10 +1026,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
         if (pC.isChoosed)
             pC.ClearChoose(true);
 
-        PlayClearChooseAnimation(
-            nC,
-            pC
-        );
+        CardSelectionPresentation?.PlayClearChooseAnimation(nC, pC);
     }
 
     /*
@@ -1118,71 +1071,7 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
                 ChoosedNum--;
         }
 
-        PlayClearChooseAnimation(
-            nC,
-            card,
-            needAnimation
-        );
-    }
-
-    private void PlayClearChooseAnimation(
-        UIPlantCardNC nC,
-        PlantCard pC,
-        bool needAnimation = true)
-    {
-        if (!needAnimation ||
-            nC == null ||
-            pC == null ||
-            Camera.main == null ||
-            PoolManager.Instance == null ||
-            GameManager.Instance == null ||
-            GameManager.Instance.GameConf == null ||
-            UIManager.Instance == null)
-        {
-            return;
-        }
-
-        if (GameManager.Instance.GameConf.CardSlotAnimation == null)
-            return;
-
-        GameObject animationObject = PoolManager.Instance.GetObj(
-            GameManager.Instance.GameConf.CardSlotAnimation
-        );
-        UIPlantCardAnimation animation = animationObject != null
-            ? animationObject.GetComponent<UIPlantCardAnimation>()
-            : null;
-        if (animation == null)
-        {
-            if (animationObject != null)
-                Object.Destroy(animationObject);
-            return;
-        }
-
-        if (UIManager.Instance == null)
-        {
-            animation.DestroyThis();
-            return;
-        }
-
-        animation.transform.SetParent(
-            UIManager.Instance.transform
-        );
-
-        Vector2 initPos =
-            Camera.main.WorldToScreenPoint(
-                pC.transform.position
-            );
-
-        animation.CreateInit(
-            initPos,
-            nC,
-            pC
-        );
-
-        animation.PlayChooseAnimation(
-            nC.transform.position,
-            true
-        );
+        CardSelectionPresentation?.PlayClearChooseAnimation(nC, card, needAnimation);
     }
 
     public bool ClearCD(PlantType type)

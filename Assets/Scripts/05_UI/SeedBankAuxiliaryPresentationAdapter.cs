@@ -5,7 +5,7 @@ using UnityEngine;
 /// and world-space resource-counter views. Legacy facades remain available to
 /// older callers while SeedBank no longer owns those presentation references.
 /// </summary>
-public sealed class SeedBankAuxiliaryPresentationAdapter : MonoBehaviour, ISeedBankAuxiliaryPresentation, ISeedBankResourcePresentation
+public sealed class SeedBankAuxiliaryPresentationAdapter : MonoBehaviour, ISeedBankAuxiliaryPresentation, ISeedBankResourcePresentation, ISeedBankCardSelectionPresentation
 {
     [SerializeField] private ConveyorBelt conveyorBelt;
     [SerializeField] private SlotMachine slotMachine;
@@ -70,5 +70,79 @@ public sealed class SeedBankAuxiliaryPresentationAdapter : MonoBehaviour, ISeedB
     {
         if (slotMachine != null)
             slotMachine.StartMoveBack(fade);
+    }
+
+    public void PlayChooseAnimation(UIPlantCardNC cardInfo, PlantCard target, bool needAnimation = true)
+    {
+        if (!needAnimation ||
+            cardInfo == null ||
+            target == null ||
+            Camera.main == null ||
+            PoolManager.Instance == null ||
+            GameManager.Instance == null ||
+            GameManager.Instance.GameConf == null ||
+            UIManager.Instance == null)
+        {
+            return;
+        }
+
+        Vector2 targetScreenPosition = Camera.main.WorldToScreenPoint(target.transform.position);
+        if (GameManager.Instance.GameConf.CardSlotAnimation == null)
+            return;
+
+        GameObject animationObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CardSlotAnimation);
+        UIPlantCardAnimation animation = animationObject != null
+            ? animationObject.GetComponent<UIPlantCardAnimation>()
+            : null;
+        if (animation == null)
+        {
+            if (animationObject != null)
+                Object.Destroy(animationObject);
+            return;
+        }
+
+        animation.transform.SetParent(UIManager.Instance.transform);
+        animation.CreateInit(cardInfo.transform.position, cardInfo, target);
+        animation.PlayChooseAnimation(targetScreenPosition, false);
+    }
+
+    public void PlayClearChooseAnimation(UIPlantCardNC cardInfo, PlantCard target, bool needAnimation = true)
+    {
+        if (!needAnimation ||
+            cardInfo == null ||
+            target == null ||
+            Camera.main == null ||
+            PoolManager.Instance == null ||
+            GameManager.Instance == null ||
+            GameManager.Instance.GameConf == null ||
+            UIManager.Instance == null)
+        {
+            return;
+        }
+
+        if (GameManager.Instance.GameConf.CardSlotAnimation == null)
+            return;
+
+        GameObject animationObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CardSlotAnimation);
+        UIPlantCardAnimation animation = animationObject != null
+            ? animationObject.GetComponent<UIPlantCardAnimation>()
+            : null;
+        if (animation == null)
+        {
+            if (animationObject != null)
+                Object.Destroy(animationObject);
+            return;
+        }
+
+        if (UIManager.Instance == null)
+        {
+            animation.DestroyThis();
+            return;
+        }
+
+        animation.transform.SetParent(UIManager.Instance.transform);
+        Vector2 initialScreenPosition = Camera.main.WorldToScreenPoint(target.transform.position);
+        animation.CreateInit(initialScreenPosition, cardInfo, target);
+        animation.PlayChooseAnimation(cardInfo.transform.position, true);
     }
 }

@@ -170,6 +170,8 @@ namespace Pavo.EditorAudit
             if (seedBank == null || conveyor == null || slot == null || adapter == null ||
                 seedBankObject.GetComponents<SeedBankAuxiliaryPresentationAdapter>().Length != 1)
                 throw new InvalidOperationException("The Main Camera battle-card subtree is missing a unique adapter or one of its existing components.");
+            if (!(adapter is ISeedBankCardSelectionPresentation))
+                throw new InvalidOperationException("The existing SeedBank adapter does not expose card-selection animation presentation.");
             if (seedBank.transform.parent != mainCamera.transform || conveyor.transform.parent != mainCamera.transform || slot.transform.parent != mainCamera.transform)
                 throw new InvalidOperationException("The migration must not reparent the existing camera-owned card systems.");
 
@@ -255,6 +257,10 @@ namespace Pavo.EditorAudit
                 resourcePresentation.SetMoonAmount("75");
                 if (sunText.text != "125" || moonText.text != "75")
                     throw new InvalidOperationException("Preview adapter did not route resource updates to the original TextMesh presentation contract.");
+
+                ISeedBankCardSelectionPresentation selectionPresentation = adapter;
+                selectionPresentation.PlayChooseAnimation(null, null, false);
+                selectionPresentation.PlayClearChooseAnimation(null, null, false);
             }
             finally
             {
