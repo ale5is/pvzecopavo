@@ -95,3 +95,13 @@ For every batch, re-run the exact scene graph, regenerate reports 45–47 and 50
 - Exact adapter binding: `AuditReports/53-battle-player-roster-presentation-binding.csv` records `Canvas` component `196579828` → `Canvas/Battle/PlayerList` / `BattlePlayerList` component `5914`.
 - Unity project audit with integrated exact scene graph: exit code 0; 3 scenes, 1,633 GameObjects, 4,970 components, 166 persistent UnityEvents. Python checks for the new port are in `Tools/test_battle_roster_presentation_port.py`.
 - Runtime Play Mode and PvP host/client behavior remain unverified; the Editor migration verifies wiring and identity, not actual multiplayer presentation.
+
+## Applied batch — StatsRecorder service extraction
+
+- Added `Assets/Scripts/00_Core/StatsRecorder.cs` as a UI-independent service over `GameManager.Instance.StatsAcvSave`. It owns capacity initialization, saturating addition and clear operations; achievement thresholds remain unchanged.
+- `StatsManager` stays in `Canvas/MoreOption/StatisticsPage` as the view and a compatibility facade. Its public `AddStatsNum`/`ClearStatsNum` methods delegate to `StatsRecorder`.
+- All 22 gameplay stat-write callsites now call `StatsRecorder`; no `StatsManager.Instance.AddStatsNum` or `GameManager.Instance.StatsManager` source references remain. `GameManager` initializes statistics capacity without requiring the view to have awakened.
+- `SkyManager.statsManager` and `GameManager.StatsManager` serialized bindings were removed. Their component fileIDs remain `5456` and `1776070181`; `StatsManager` view component remains `5721`. The persistent GameManager root now owns only five `ChooseSave` bindings.
+- Editor migration `Pavo.EditorAudit.StatsRecorderMigration.RunBatch` verifies both removed fields, saves/reopens the scene, preserves all three component GlobalObjectIds and executes service behavior checks against a temporary in-memory save: list capacity, addition, positive/negative saturation, clear and null-GameManager guards. The original save object and static singleton are restored before exit.
+- Evidence: `AuditReports/UnityEditor/StatsRecorder-migration-map.csv` and `StatsRecorder-migration-summary.md`; Python contract tests: `Tools/test_stats_recorder_service.py` and `Tools/test_centralize_stats_recording.py`.
+- Local validation: Unity migration PASS, ProjectAuditRunner PASS, Python suite 147/147 PASS, `git diff --check` PASS. Play Mode profile-switch persistence and actual achievement unlocks remain pending.

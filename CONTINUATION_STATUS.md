@@ -206,4 +206,4 @@ Esta sección supersede únicamente las afirmaciones históricas anteriores que 
 - Pendiente: prueba funcional de persistencia de estadísticas en Play Mode, cambio de perfil y logro thresholds; la auditoría actual es estática/Editor, no una sesión runtime.
 - Validación de cierre estático: suite Python completa **147/147 PASS** y `git diff --check` PASS. Unity ProjectAuditRunner + SceneOwnershipReferenceAudit terminaron con exit code 0 después de la migración.
 - El validador histórico `Tools/centralize_stats_recording.py` fue convertido en verificación read-only del nuevo contrato: 22 callsites, cero dependencias de escritura en `StatsManager` y cero archivos escritos incluso con `--apply`.
-- Este bloque StatsRecorder está validado localmente y pendiente de commit/push; no se ha afirmado publicación remota.
+- El código y la evidencia principal de StatsRecorder ya están publicados en `e01f80cd`; este addendum completa la guía de bindings/validación en `SCENE_REBUILD_COMPONENT_BINDINGS.md`.
