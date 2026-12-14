@@ -4,8 +4,12 @@ Assets/Editor/ConfigurePvZRenderer2D.cs,ConfigurePvZRenderer2D,,12
 Assets/Editor/FrontendCatalogSceneMigration.cs,FrontendCatalogSceneMigration,,18
 Assets/Editor/FrontendCatalogSceneMigration.cs,ObjectSnapshot,,33
 Assets/Editor/FrontendCatalogSceneMigration.cs,ReferenceSnapshot,,46
+Assets/Editor/GameSettingsStoreMigration.cs,GameSettingsStoreMigration,,11
 Assets/Editor/GLES2ShaderBuildProbe.cs,GLES2ShaderBuildProbe,,18
+Assets/Editor/GlobalEffectStateServiceMigration.cs,GlobalEffectStateServiceMigration,,16
+Assets/Editor/GlobalEffectStateServiceMigration.cs,WeatherStateTestDouble,IWeatherStateProvider,664
 Assets/Editor/LevelPresentationAdapterMigration.cs,LevelPresentationAdapterMigration,,11
+Assets/Editor/LevelProgressStoreMigration.cs,LevelProgressStoreMigration,,11
 Assets/Editor/MultiplayerCodePresentationMigration.cs,MultiplayerCodePresentationMigration,,13
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,MultiplayerConnectionArchitectureMigration,,17
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindings,,23
@@ -15,9 +19,12 @@ Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerConnectionFeedba
 Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerCodePresentationTestDouble,IMultiplayerCodePresentation,86
 Assets/Editor/NormalSpriteCatalogMigration.cs,NormalSpriteCatalogMigration,,13
 Assets/Editor/NormalSpriteCatalogMigration.cs,ReferenceRecord,,33
+Assets/Editor/ProfileStorageServiceMigration.cs,ProfileStorageServiceMigration,,12
 Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
 Assets/Editor/SceneOwnershipReferenceAudit.cs,SceneOwnershipReferenceAudit,,17
-Assets/Editor/SkyManagerGameplayPortsMigration.cs,SkyManagerGameplayPortsMigration,,11
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,SeedBankAuxiliaryPresentationMigration,,16
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,TransformSnapshot,,22
+Assets/Editor/SkyManagerGameplayPortsMigration.cs,SkyManagerGameplayPortsMigration,,14
 Assets/Editor/StatsRecorderMigration.cs,StatsRecorderMigration,,12
 Assets/Editor/UIFocusOverlayMigration.cs,UIFocusOverlayMigration,,12
 Assets/Editor/WeatherPresentationPortMigration.cs,WeatherPresentationPortMigration,,11
@@ -38,12 +45,15 @@ Assets/Scripts/00_Core/EFAudio.cs,EFAudio,MonoBehaviour,3
 Assets/Scripts/00_Core/FixedInfo.cs,FixedInfo,,1
 Assets/Scripts/00_Core/GameConf.cs,GameConf,ScriptableObject,4
 Assets/Scripts/00_Core/GameManager.cs,GameManager,MonoBehaviour,9
-Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs,GlobalEffectStateRegistry,,3
-Assets/Scripts/00_Core/GobalEffManager.cs,GobalEffManager,"MonoBehaviour, IGlobalEffectPresentation, IGlobalEffectState",5
+Assets/Scripts/00_Core/GameSettingsStore.cs,GameSettingsStore,,9
+Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs,GlobalEffectStateRegistry,,4
+Assets/Scripts/00_Core/GlobalEffectStateService.cs,GlobalEffectStateService,"MonoBehaviour, IGlobalEffectState, IGlobalEffectStateUpdater",9
+Assets/Scripts/00_Core/GobalEffManager.cs,GobalEffManager,"MonoBehaviour, IGlobalEffectPresentation",5
 Assets/Scripts/00_Core/Goldcoin.cs,Goldcoin,Allcoin,3
 Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs,IBattlePlayerRosterPresentation,,7
 Assets/Scripts/00_Core/IGlobalEffectPresentation.cs,IGlobalEffectPresentation,,4
-Assets/Scripts/00_Core/IGlobalEffectState.cs,IGlobalEffectState,,4
+Assets/Scripts/00_Core/IGlobalEffectState.cs,IGlobalEffectState,,6
+Assets/Scripts/00_Core/IGlobalEffectStateUpdater.cs,IGlobalEffectStateUpdater,,4
 Assets/Scripts/00_Core/IMultiplayerCodePresentation.cs,IMultiplayerCodePresentation,,4
 Assets/Scripts/00_Core/IMultiplayerConnectionFeedback.cs,IMultiplayerConnectionFeedback,,4
 Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,LocalHostConnectionInput,,11
@@ -54,17 +64,20 @@ Assets/Scripts/00_Core/IMultiplayerSessionService.cs,MultiplayerSessionResult,,5
 Assets/Scripts/00_Core/IMultiplayerSessionService.cs,IMultiplayerSessionService,,25
 Assets/Scripts/00_Core/InputCompat.cs,InputCompat,,5
 Assets/Scripts/00_Core/IPvpTeamResolver.cs,IPvpTeamResolver,,4
+Assets/Scripts/00_Core/ISeedBankAuxiliaryPresentation.cs,ISeedBankAuxiliaryPresentation,,1
 Assets/Scripts/00_Core/IUIFocusOverlay.cs,IUIFocusOverlay,,4
 Assets/Scripts/00_Core/IWeatherPresentation.cs,IWeatherPresentation,,4
 Assets/Scripts/00_Core/IWeatherStateProvider.cs,IWeatherStateProvider,,4
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,LegacyWindowsStorageMigrator,,9
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,MigrationResult,,11
+Assets/Scripts/00_Core/LevelProgressStore.cs,LevelProgressStore,,10
 Assets/Scripts/00_Core/MyTool.cs,MyTool,,8
 Assets/Scripts/00_Core/NormalSprite.cs,NormalSprite,MonoBehaviour,4
 Assets/Scripts/00_Core/NormalSpriteCatalog.cs,NormalSpriteCatalog,ScriptableObject,5
 Assets/Scripts/00_Core/PerformanceMode.cs,PerformanceMode,,9
 Assets/Scripts/00_Core/PerformanceMode.cs,ParticleState,,11
 Assets/Scripts/00_Core/PlantManager.cs,PlantManager,MonoBehaviour,5
+Assets/Scripts/00_Core/ProfileStorageService.cs,ProfileStorageService,,9
 Assets/Scripts/00_Core/SceneInputCompat.cs,SceneInputCompat,MonoBehaviour,9
 Assets/Scripts/00_Core/StartSceneManager.cs,StartSceneManager,MonoBehaviour,3
 Assets/Scripts/00_Core/StatsManager.cs,StatsManager,MonoBehaviour,7
@@ -142,12 +155,13 @@ Assets/Scripts/05_UI/OverPanel.cs,OverPanel,MonoBehaviour,3
 Assets/Scripts/05_UI/PlantCard.cs,PlantCard,MonoBehaviour,7
 Assets/Scripts/05_UI/SaveOption.cs,SaveOption,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",7
 Assets/Scripts/05_UI/SeedBank.cs,SeedBank,MonoBehaviour,6
+Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,SeedBankAuxiliaryPresentationAdapter,"MonoBehaviour, ISeedBankAuxiliaryPresentation",8
 Assets/Scripts/05_UI/SeedCChangePage.cs,SeedCChangePage,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",5
 Assets/Scripts/05_UI/SeedChooser.cs,SeedChooser,MonoBehaviour,5
 Assets/Scripts/05_UI/SetPanel.cs,SetPanel,MonoBehaviour,7
 Assets/Scripts/05_UI/Shovel.cs,Shovel,"MonoBehaviour, IPointerClickHandler, IEventSystemHandler, IPointerEnterHandler, IPointerExitHandler",5
 Assets/Scripts/05_UI/SkipRestBtn.cs,SkipRestBtn,MonoBehaviour,4
-Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,SkyManagerGameplayPortsAdapter,"MonoBehaviour, IGlobalEffectPresentation, IPvpTeamResolver",7
+Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,SkyManagerGameplayPortsAdapter,"MonoBehaviour, IPvpTeamResolver",7
 Assets/Scripts/05_UI/SlotMachine.cs,SlotMachine,MonoBehaviour,6
 Assets/Scripts/05_UI/SlotMachineCard.cs,SlotMachineCard,,4
 Assets/Scripts/05_UI/StartButton.cs,StartButton,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",5

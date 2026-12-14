@@ -37,6 +37,9 @@ public class SeedBank : MonoBehaviour
 
     public static SeedBank Instance;
 
+    [SerializeField] private MonoBehaviour auxiliaryPresentationComponent;
+    private ISeedBankAuxiliaryPresentation AuxiliaryPresentation => auxiliaryPresentationComponent as ISeedBankAuxiliaryPresentation;
+
     private int currOrderNum = 14;
 
     public bool IsCdDown;
@@ -448,8 +451,7 @@ public class SeedBank : MonoBehaviour
     public void RemoveDropCard(PlantCard card)
     {
         if (card == null) return;
-        if (ConveyorBelt.Instance != null)
-            ConveyorBelt.Instance.RemoveCard(card);
+        AuxiliaryPresentation?.RemoveConveyorCard(card);
         if (DropCards != null)
             DropCards.Remove(card);
         card.DestroyCardSlot();
@@ -596,11 +598,12 @@ public class SeedBank : MonoBehaviour
         ZombieType zombieType,
         bool synClient = false)
     {
+        ISeedBankAuxiliaryPresentation presentation = AuxiliaryPresentation;
         if (GameManager.Instance == null ||
             (GameManager.Instance.isClient && !synClient) ||
             GameManager.Instance.GameConf == null ||
             GameManager.Instance.GameConf.CardSlot == null ||
-            ConveyorBelt.Instance == null)
+            presentation == null || !presentation.HasConveyorBelt)
             return null;
 
         GameObject cardObject = Object.Instantiate(GameManager.Instance.GameConf.CardSlot);
@@ -626,7 +629,7 @@ public class SeedBank : MonoBehaviour
         card.AddChoose(cardInfo);
         if (DropCards == null) DropCards = new List<PlantCard>();
         DropCards.Add(card);
-        ConveyorBelt.Instance.AddCard(card);
+        presentation.AddConveyorCard(card);
 
         if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
         {
@@ -1129,8 +1132,7 @@ public class SeedBank : MonoBehaviour
                 uICardAnims[i].DestroyThis();
         }
 
-        if (ConveyorBelt.Instance != null)
-            ConveyorBelt.Instance.BeltCards.Clear();
+        AuxiliaryPresentation?.ClearConveyorCards();
 
         ChoosedNum = 0;
 
@@ -2533,8 +2535,8 @@ public class SeedBank : MonoBehaviour
 
         if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
         {
-            if (ConveyorBelt.Instance != null)
-                ConveyorBelt.Instance.StartMove();
+            if (AuxiliaryPresentation != null && AuxiliaryPresentation.HasConveyorBelt)
+                AuxiliaryPresentation.StartConveyorMove();
         }
         else
         {
@@ -2544,8 +2546,8 @@ public class SeedBank : MonoBehaviour
         }
 
         if (LV.Instance.CurrBankType == BankType.SlotMachine &&
-            SlotMachine.Instance != null)
-            SlotMachine.Instance.StartMove();
+            AuxiliaryPresentation != null && AuxiliaryPresentation.HasSlotMachine)
+            AuxiliaryPresentation.StartSlotMachineMove();
     }
 
     public void StartMoveBack(bool fade)
@@ -2555,8 +2557,8 @@ public class SeedBank : MonoBehaviour
 
         if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
         {
-            if (ConveyorBelt.Instance != null)
-                ConveyorBelt.Instance.StartMoveBack(fade);
+            if (AuxiliaryPresentation != null && AuxiliaryPresentation.HasConveyorBelt)
+                AuxiliaryPresentation.StartConveyorMoveBack(fade);
         }
         else
         {
@@ -2574,8 +2576,8 @@ public class SeedBank : MonoBehaviour
         }
 
         if (LV.Instance.CurrBankType == BankType.SlotMachine &&
-            SlotMachine.Instance != null)
-            SlotMachine.Instance.StartMoveBack(fade);
+            AuxiliaryPresentation != null && AuxiliaryPresentation.HasSlotMachine)
+            AuxiliaryPresentation.StartSlotMachineMoveBack(fade);
     }
 
     private IEnumerator DoMove(float targetPosY)

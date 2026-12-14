@@ -45,7 +45,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_legacy_missing_19_script_gap_is_closed_by_exact_current_tree_coverage(self):
-        self.assertEqual(513, len(self.rows))
+        self.assertEqual(525, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
@@ -86,6 +86,18 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Editor/MultiplayerSessionServiceTestDouble.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/IGlobalEffectState.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/GlobalEffectStateService.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IGlobalEffectStateUpdater.cs", self.by_path)
+        self.assertIn("Assets/Editor/GlobalEffectStateServiceMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ProfileStorageService.cs", self.by_path)
+        self.assertIn("Assets/Editor/ProfileStorageServiceMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/GameSettingsStore.cs", self.by_path)
+        self.assertIn("Assets/Editor/GameSettingsStoreMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/LevelProgressStore.cs", self.by_path)
+        self.assertIn("Assets/Editor/LevelProgressStoreMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankAuxiliaryPresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs", self.by_path)
+        self.assertIn("Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs", self.by_path)
 
 
 if __name__ == "__main__":

@@ -7899,6 +7899,7 @@ GameObject:
   - component: {fileID: 5456}
   - component: {fileID: 5457}
   - component: {fileID: 5458}
+  - component: {fileID: 5460}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -10946,6 +10947,7 @@ GameObject:
   - component: {fileID: 2686}
   - component: {fileID: 5673}
   - component: {fileID: 2455}
+  - component: {fileID: 5674}
   m_Layer: 0
   m_Name: SeedBankOffline
   m_TagString: Untagged
@@ -89813,7 +89815,6 @@ MonoBehaviour:
   - {fileID: 4600}
   - {fileID: 1196264698}
   - {fileID: 1170117393}
-  CurrEffects: 
 --- !u!114 &5087
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -92081,6 +92082,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3a8a91f3eda4edbbe4d6e3fc634acc4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &5460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08b56b4999cf41fab7d9a445cb7c8209, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  activeEffects:
+  plantManager: {fileID: 5452}
+  zombieManager: {fileID: 5453}
 --- !u!114 &5461
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -93581,11 +93597,26 @@ MonoBehaviour:
   sunNumText: {fileID: 2334}
   moonNumText: {fileID: 2335}
   NoCardSprite: {fileID: 21300000, guid: 26c4ec5f426e2ce4cb3181aeac44550e, type: 2}
+  auxiliaryPresentationComponent: {fileID: 5674}
   IsCdDown: 0
   CardSelector: 1
   currSelectedId: 0
   uICardAnims: []
   LastSelectCard: []
+--- !u!114 &5674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 821}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69b42b99e0c930b45b8930268babc351, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  conveyorBelt: {fileID: 5834}
+  slotMachine: {fileID: 6066}
 --- !u!114 &5679
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -94661,6 +94692,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Belt: {fileID: 1922}
+  seedBank: {fileID: 5673}
   BeltCards: []
 --- !u!114 &5839
 MonoBehaviour:
@@ -96384,6 +96416,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb62952776cc2bd57c49ec45e9db1f9f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  seedBank: {fileID: 5673}
   SlotAnimator: {fileID: 2283}
   SunCardSpite: {fileID: 21300000, guid: 74b85b78a6cef104eac9805372fbb887, type: 2}
   DiamondCardSpite: {fileID: 21300000, guid: 752f94af847655d479389f4010635cde, type: 2}
@@ -102185,7 +102218,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b978ed5465d346218c81384933619c03, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  globalEffectManager: {fileID: 5086}
   pvpSelector: {fileID: 6292}
 --- !u!114 &196579831
 MonoBehaviour:
@@ -102226,6 +102258,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6881b5f75db54439a556a49af71020ff, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  relayMaxConnections: 3
 --- !u!114 &196579834
 MonoBehaviour:
   m_ObjectHideFlags: 0

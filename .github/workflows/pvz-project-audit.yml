@@ -71,7 +71,7 @@ jobs:
           for report in 42-scene-reference-graph.csv 43-scene-component-fileid-index.csv 44-scene-unityevent-exact-index.csv; do
             test -s "AuditReports/$report"
           done
-          for report in StatsRecorder-migration-map.csv StatsRecorder-migration-summary.md WeatherPresentationPort-migration-map.csv WeatherPresentationPort-migration-summary.md SkyManagerGameplayPorts-migration-map.csv SkyManagerGameplayPorts-migration-summary.md UIFocusOverlay-migration-map.csv UIFocusOverlay-migration-summary.md MultiplayerCodePresentation-migration-map.csv MultiplayerCodePresentation-migration-summary.md MultiplayerConnectionArchitecture-migration-map.csv MultiplayerConnectionArchitecture-migration-summary.md MultiplayerConnectionStatus-TMP-inventory.csv; do
+          for report in StatsRecorder-migration-map.csv StatsRecorder-migration-summary.md WeatherPresentationPort-migration-map.csv WeatherPresentationPort-migration-summary.md SkyManagerGameplayPorts-migration-map.csv SkyManagerGameplayPorts-migration-summary.md GlobalEffectStateService-migration-map.csv GlobalEffectStateService-migration-summary.md ProfileStorageService-migration-summary.md GameSettingsStore-migration-summary.md LevelProgressStore-migration-summary.md SeedBankAuxiliaryPresentation-migration-summary.md UIFocusOverlay-migration-map.csv UIFocusOverlay-migration-summary.md MultiplayerCodePresentation-migration-map.csv MultiplayerCodePresentation-migration-summary.md MultiplayerConnectionArchitecture-migration-map.csv MultiplayerConnectionArchitecture-migration-summary.md MultiplayerConnectionStatus-TMP-inventory.csv; do
             test -s "AuditReports/UnityEditor/$report"
           done
 

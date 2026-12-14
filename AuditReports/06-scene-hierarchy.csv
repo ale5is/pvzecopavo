@@ -693,7 +693,7 @@ Assets/Scenes/level0.unity,588,card 14,5,1,CanvasRenderer;RectTransform;MonoBeha
 Assets/Scenes/level0.unity,593,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4033,4241,
 Assets/Scenes/level0.unity,594,HostLocButton,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/03_Multiplayer/lan/HostButton.cs,1886,1764,
 Assets/Scenes/level0.unity,595,ClearPlantBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4435,4242,4571
-Assets/Scenes/level0.unity,597,Managers,0,1,Transform;MonoBehaviour:Assets/Scripts/03_Multiplayer/PlayerManager.cs;MonoBehaviour:Assets/Scripts/00_Core/PlantManager.cs;MonoBehaviour:Assets/Scripts/00_Core/ZombieManager.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LVManager.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LV.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/SkyManager.cs;MonoBehaviour:Assets/Scripts/00_Core/NormalSprite.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LvItemManager.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LV2.cs,0,1765,
+Assets/Scenes/level0.unity,597,Managers,0,1,Transform;MonoBehaviour:Assets/Scripts/03_Multiplayer/PlayerManager.cs;MonoBehaviour:Assets/Scripts/00_Core/PlantManager.cs;MonoBehaviour:Assets/Scripts/00_Core/ZombieManager.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LVManager.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LV.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/SkyManager.cs;MonoBehaviour:Assets/Scripts/00_Core/NormalSprite.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LvItemManager.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LV2.cs;MonoBehaviour:Assets/Scripts/00_Core/GlobalEffectStateService.cs,0,1765,
 Assets/Scenes/level0.unity,598,Zombie_boss_lowerbody,0,1,Transform;SpriteRenderer,1692,1766,
 Assets/Scenes/level0.unity,599,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3989,4244,
 Assets/Scenes/level0.unity,600,card (13),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4245,4258
@@ -861,7 +861,7 @@ Assets/Scenes/level0.unity,816,Zombie_boss_innerleg_upper,0,1,Transform;SpriteRe
 Assets/Scenes/level0.unity,817,Text (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4802,4392,
 Assets/Scenes/level0.unity,818,HAMMER_2,0,1,Transform;SpriteRenderer,1881,1837,
 Assets/Scenes/level0.unity,819,SpectatorList,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/03_Multiplayer/SpectatorList.cs,1886,1838,1930;1711;1779;1717;1632;1672
-Assets/Scenes/level0.unity,821,SeedBankOffline,0,1,Transform;UnityClassID:210;SpriteRenderer;MonoBehaviour:Assets/Scripts/05_UI/SeedBank.cs,1683,1839,1715;1847;1755;1646;1909
+Assets/Scenes/level0.unity,821,SeedBankOffline,0,1,Transform;UnityClassID:210;SpriteRenderer;MonoBehaviour:Assets/Scripts/05_UI/SeedBank.cs;MonoBehaviour:Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,1683,1839,1715;1847;1755;1646;1909
 Assets/Scenes/level0.unity,822,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4836,4394,
 Assets/Scenes/level0.unity,823,ShovelAnim (3),0,1,Transform;Animator,1896,1840,1994
 Assets/Scenes/level0.unity,825,InfoButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4391,4395,4349

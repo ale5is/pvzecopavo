@@ -38,6 +38,8 @@ class WeatherPresentationPortTests(unittest.TestCase):
 
     def test_weather_state_contract_matches_sky_manager_properties(self):
         self.assertIn("public interface IWeatherStateProvider", self.provider)
+        self.assertIn("bool TryGetCurrentTemperature(out float temperature)", self.provider)
+        self.assertIn("public bool TryGetCurrentTemperature(out float temperature)", self.sky)
         for name in ("RainScale", "SnowScale", "HailScale", "WindScale", "WindTowardRight", "IsThunder"):
             self.assertRegex(self.provider, r"\b" + name + r"\s*\{\s*get;\s*\}")
             self.assertIsNotNone(re.search(r"\b" + name + r"\s*\{[\s\S]*?\bget\b", self.sky))

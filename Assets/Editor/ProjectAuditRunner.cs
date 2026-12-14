@@ -76,6 +76,11 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.SceneOwnershipReferenceAudit.RunForCurrentProject();
             Pavo.EditorAudit.MultiplayerCodePresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.MultiplayerConnectionArchitectureMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.GlobalEffectStateServiceMigration.ValidateCurrentProject();
+            ProfileStorageServiceMigration.ValidateCurrentProject();
+            GameSettingsStoreMigration.ValidateCurrentProject();
+            LevelProgressStoreMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.SeedBankAuxiliaryPresentationMigration.ValidateCurrentProject();
             Debug.Log("[PvZ Audit] Completed. Reports: " + GetOutputDirectory());
         }
         catch (Exception exception)

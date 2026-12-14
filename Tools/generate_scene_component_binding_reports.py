@@ -13,7 +13,7 @@ SCENE_GRAPH = REPORTS / "42-scene-reference-graph.csv"
 SCRIPT_EDGES = REPORTS / "18-script-dependency-edges.csv"
 MANAGER_SCRIPTS = {
     "PlayerManager", "PlantManager", "ZombieManager", "LVManager", "LV",
-    "SkyManager", "NormalSprite", "LvItemManager", "LV2",
+    "SkyManager", "NormalSprite", "LvItemManager", "LV2", "GlobalEffectStateService",
 }
 FIELDS = [
     "source_scene", "source_root", "source_gameobject_path", "source_gameobject_file_id",
@@ -128,7 +128,7 @@ def main():
     write_csv(REPORTS / "52-manager-script-dependency-edges.csv", CODE_FIELDS, dependencies)
     print("Managers exact serialized bindings:", len(manager))
     print("GameManager/ChooseSave exact serialized bindings:", len(game_manager))
-    print("Nine Managers scripts code dependency edges:", len(dependencies))
+    print("Ten Managers scripts code dependency edges:", len(dependencies))
 
 
 if __name__ == "__main__":

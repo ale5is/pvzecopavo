@@ -24,8 +24,7 @@ def local_id(global_id):
 def build_report(rows):
     scene_rows = [row for row in rows if row["scene_path"] == "Assets/Scenes/level0.unity"]
     expected = [
-        ("SkyManager", "gameplayPortsComponent", "SkyManagerGameplayPortsAdapter", "", "IGlobalEffectPresentation+IPvpTeamResolver"),
-        ("SkyManagerGameplayPortsAdapter", "globalEffectManager", "GobalEffManager", "5086", "IGlobalEffectPresentation"),
+        ("SkyManager", "gameplayPortsComponent", "SkyManagerGameplayPortsAdapter", "", "IPvpTeamResolver"),
         ("SkyManagerGameplayPortsAdapter", "pvpSelector", "PvPSelector", "6292", "IPvpTeamResolver"),
     ]
     output = []
@@ -69,6 +68,14 @@ def build_report(rows):
     ]
     if legacy:
         raise ValueError("Legacy concrete SkyManager fields remain in the exact scene graph")
+
+    adapter_effect_bindings = [
+        row for row in scene_rows
+        if row["source_component_type"] == "SkyManagerGameplayPortsAdapter"
+        and row["property_path"] == "globalEffectManager"
+    ]
+    if adapter_effect_bindings:
+        raise ValueError("Canvas PvP adapter still owns a serialized global-effect presenter reference")
     return output
 
 

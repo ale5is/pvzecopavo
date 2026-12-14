@@ -2066,6 +2066,7 @@ Assets/Scenes/level0.unity,597,Managers,597,Managers,0,0,MonoBehaviour,Assets/Sc
 Assets/Scenes/level0.unity,597,Managers,597,Managers,0,0,MonoBehaviour,Assets/Scripts/00_Core/NormalSprite.cs,1,0
 Assets/Scenes/level0.unity,597,Managers,597,Managers,0,0,MonoBehaviour,Assets/Scripts/01_Gameplay/World/LvItemManager.cs,1,0
 Assets/Scenes/level0.unity,597,Managers,597,Managers,0,0,MonoBehaviour,Assets/Scripts/01_Gameplay/World/LV2.cs,1,0
+Assets/Scenes/level0.unity,597,Managers,597,Managers,0,0,MonoBehaviour,Assets/Scripts/00_Core/GlobalEffectStateService.cs,1,0
 Assets/Scenes/level0.unity,1219,New,598,Zombie_boss_lowerbody,2,1692,Transform,,1,0
 Assets/Scenes/level0.unity,1219,New,598,Zombie_boss_lowerbody,2,1692,SpriteRenderer,,1,0
 Assets/Scenes/level0.unity,914,Canvas,599,CardSunNumText,5,3989,CanvasRenderer,,1,5
@@ -2593,6 +2594,7 @@ Assets/Scenes/level0.unity,335,Main Camera,821,SeedBankOffline,1,1683,Transform,
 Assets/Scenes/level0.unity,335,Main Camera,821,SeedBankOffline,1,1683,UnityClassID:210,,1,0
 Assets/Scenes/level0.unity,335,Main Camera,821,SeedBankOffline,1,1683,SpriteRenderer,,1,0
 Assets/Scenes/level0.unity,335,Main Camera,821,SeedBankOffline,1,1683,MonoBehaviour,Assets/Scripts/05_UI/SeedBank.cs,1,0
+Assets/Scenes/level0.unity,335,Main Camera,821,SeedBankOffline,1,1683,MonoBehaviour,Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,1,0
 Assets/Scenes/level0.unity,914,Canvas,822,CardSunNumText,5,4836,CanvasRenderer,,1,5
 Assets/Scenes/level0.unity,914,Canvas,822,CardSunNumText,5,4836,RectTransform,,1,5
 Assets/Scenes/level0.unity,914,Canvas,822,CardSunNumText,5,4836,MonoBehaviour,,1,5

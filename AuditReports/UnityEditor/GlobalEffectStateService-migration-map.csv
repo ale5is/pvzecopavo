@@ -1,0 +1,6 @@
+source_owner,source_component_global_object_id,source_field,target_owner,target_component_global_object_id,target_field,contract_or_relationship
+"Canvas/Battle/EffPanel","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5086-0","CurrEffects (serialized legacy state)","Managers","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5460-0","activeEffects","IGlobalEffectState + IGlobalEffectStateUpdater"
+"SkyManager","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5456-0","RefreshGlobalEffects","GlobalEffectStateRegistry","static registry","RefreshFromWeather","world state command; no Canvas dependency"
+"Canvas","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-196579830-0","globalEffectManager","GlobalEffectStateRegistry","static event","StateChanged","event-driven icon presentation; no serialized UI-to-state reference"
+"Managers","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5460-0","plantManager","Managers","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5452-0","PlantManager","explicit Inspector dependency for RainCool speed reset"
+"Managers","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5460-0","zombieManager","Managers","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5453-0","ZombieManager","explicit Inspector dependency for ZombieHotRestless speed reset"

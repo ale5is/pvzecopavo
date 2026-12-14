@@ -7,6 +7,8 @@ public class SlotMachine : MonoBehaviour
 {
 	public static SlotMachine Instance;
 
+	[SerializeField] private SeedBank seedBank;
+
 	public Animator SlotAnimator;
 
 	public Sprite SunCardSpite;
@@ -187,7 +189,7 @@ public class SlotMachine : MonoBehaviour
 				else if (num2 == 1)
 				{
 					SlotText.text = "两个图案相同，一株免费植物！";
-					SeedBank.Instance.SpawnDropCard(plantType, ZombieType.Nope, GetSpawnPos());
+					seedBank.SpawnDropCard(plantType, ZombieType.Nope, GetSpawnPos());
 					SendMsg("抽到了一株<color=#41FF00>[免费植物]</color>！");
 				}
 				else if (num2 > 1)
@@ -195,7 +197,7 @@ public class SlotMachine : MonoBehaviour
 					SlotText.text = "三个图案相同，三株免费植物！";
 					for (int i = 0; i < 3; i++)
 					{
-						SeedBank.Instance.SpawnDropCard(plantType, ZombieType.Nope, GetSpawnPos());
+						seedBank.SpawnDropCard(plantType, ZombieType.Nope, GetSpawnPos());
 					}
 					SendMsg("抽到了三株<color=#41FF00>[免费植物]</color>！！！");
 				}
@@ -388,11 +390,11 @@ public class SlotMachine : MonoBehaviour
 		}
 		else if (cardType.plantType != PlantType.Nope)
 		{
-			cardSub.sprite = SeedBank.Instance.GetPlantNc(cardType.plantType).OwnerSprite;
+			cardSub.sprite = seedBank.GetPlantNc(cardType.plantType).OwnerSprite;
 		}
 		else if (cardType.zombieType != ZombieType.Nope)
 		{
-			cardSub.sprite = SeedBank.Instance.GetZombieNc(cardType.zombieType).OwnerSprite;
+			cardSub.sprite = seedBank.GetZombieNc(cardType.zombieType).OwnerSprite;
 		}
 	}
 
@@ -563,7 +565,7 @@ public class SlotMachine : MonoBehaviour
 		SlotText.text = "开始抽奖吧！";
 		base.transform.localScale = new Vector3(1.6f, 1.6f);
 		StartCoroutine(DoMove(5.1f));
-		Sprite ownerSprite = SeedBank.Instance.GetPlantNc(PlantType.SunFlower).OwnerSprite;
+		Sprite ownerSprite = seedBank.GetPlantNc(PlantType.SunFlower).OwnerSprite;
 		Card1.sprite = ownerSprite;
 		Card2.sprite = ownerSprite;
 		Card3.sprite = ownerSprite;

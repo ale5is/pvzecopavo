@@ -33,7 +33,6 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider
 
     [SerializeField] private SpectatorList spectatorList;
     [SerializeField] private MonoBehaviour gameplayPortsComponent;
-    private IGlobalEffectPresentation GlobalEffects => gameplayPortsComponent as IGlobalEffectPresentation;
     private IPvpTeamResolver PvpTeams => gameplayPortsComponent as IPvpTeamResolver;
     public Lightning lightning;
 
@@ -306,6 +305,22 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider
         }
     }
 
+    public bool TryGetCurrentTemperature(out float temperature)
+    {
+        MapBase currentMap = CameraControl.Instance != null ? CameraControl.Instance.CurrMap : null;
+        if (currentMap == null && mapManager != null)
+            currentMap = mapManager.GetCurrMap(Vector3.zero);
+
+        if (currentMap == null)
+        {
+            temperature = 0f;
+            return false;
+        }
+
+        temperature = currentMap.CurrTempt;
+        return true;
+    }
+
     public int OnlineSunId
     {
         get
@@ -512,7 +527,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider
 
     public void RefreshGlobalEffects()
     {
-        GlobalEffects?.RefreshEffect(this);
+        GlobalEffectStateRegistry.RefreshFromWeather(this);
     }
 
     private void Start()

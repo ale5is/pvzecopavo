@@ -1,22 +1,15 @@
 using UnityEngine;
 
 /// <summary>
-/// Canvas-owned adapter between the world simulation and its global-effect/PvP presenters.
+/// Canvas-owned adapter for the PvP team-selection view boundary.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class SkyManagerGameplayPortsAdapter : MonoBehaviour,
-    IGlobalEffectPresentation,
     IPvpTeamResolver
 {
-    [SerializeField] private GobalEffManager globalEffectManager;
     [SerializeField] private PvPSelector pvpSelector;
 
     public bool IsReady => pvpSelector != null;
-
-    public void RefreshEffect(IWeatherStateProvider weatherState)
-    {
-        globalEffectManager?.RefreshEffect(weatherState);
-    }
 
     public bool IsSameTeam(string playerName)
     {

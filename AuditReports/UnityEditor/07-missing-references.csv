@@ -31432,8 +31432,14 @@
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBank","sunNumText","SunNumText","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBank","moonNumText","MoonNumText","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBank","NoCardSprite","noPlant","UnityEngine.Sprite","Assets/Sprite/noPlant.asset","26c4ec5f426e2ce4cb3181aeac44550e",21300000,serialized-reference
+"Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBank","auxiliaryPresentationComponent","SeedBankOffline","SeedBankAuxiliaryPresentationAdapter","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","UnityEngine.Rendering.SortingGroup","",false
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","UnityEngine.Rendering.SortingGroup","m_GameObject","SeedBankOffline","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBankAuxiliaryPresentationAdapter","Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs",false
+"Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBankAuxiliaryPresentationAdapter","m_GameObject","SeedBankOffline","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBankAuxiliaryPresentationAdapter","m_Script","SeedBankAuxiliaryPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs","69b42b99e0c930b45b8930268babc351",11500000,serialized-reference
+"Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBankAuxiliaryPresentationAdapter","conveyorBelt","ConveyorBelt","ConveyorBelt","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Main Camera/SeedBankOffline","SeedBankAuxiliaryPresentationAdapter","slotMachine","SlotMachine","SlotMachine","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline/Selector","UnityEngine.Transform","",false
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline/Selector","UnityEngine.Transform","m_GameObject","Selector","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SeedBankOffline/Selector","UnityEngine.Transform","m_Children.Array.data[0]","board_selector_0","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
@@ -31554,6 +31560,7 @@
 "Assets/Scenes/level0.unity","Main Camera/ConveyorBelt","ConveyorBelt","m_GameObject","ConveyorBelt","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/ConveyorBelt","ConveyorBelt","m_Script","ConveyorBelt","UnityEditor.MonoScript","Assets/Scripts/05_UI/ConveyorBelt.cs","7c6c841f7fa9c9ccc71b10bdd1b001b7",11500000,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/ConveyorBelt","ConveyorBelt","Belt","ConveyorBelt_belt","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Main Camera/ConveyorBelt","ConveyorBelt","seedBank","SeedBankOffline","SeedBank","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/ConveyorBelt/ConveyorBelt_belt","UnityEngine.Transform","",false
 "Assets/Scenes/level0.unity","Main Camera/ConveyorBelt/ConveyorBelt_belt","UnityEngine.Transform","m_GameObject","ConveyorBelt_belt","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/ConveyorBelt/ConveyorBelt_belt","UnityEngine.Transform","m_Children.Array.data[0]","ConveyorBelt_belt2","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
@@ -31602,6 +31609,7 @@
 "Assets/Scenes/level0.unity","Main Camera/SlotMachine","SlotMachine","Assets/Scripts/05_UI/SlotMachine.cs",false
 "Assets/Scenes/level0.unity","Main Camera/SlotMachine","SlotMachine","m_GameObject","SlotMachine","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SlotMachine","SlotMachine","m_Script","SlotMachine","UnityEditor.MonoScript","Assets/Scripts/05_UI/SlotMachine.cs","fb62952776cc2bd57c49ec45e9db1f9f",11500000,serialized-reference
+"Assets/Scenes/level0.unity","Main Camera/SlotMachine","SlotMachine","seedBank","SeedBankOffline","SeedBank","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SlotMachine","SlotMachine","SlotAnimator","SlotAnim","UnityEngine.Animator","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SlotMachine","SlotMachine","SunCardSpite","SunCard","UnityEngine.Sprite","Assets/Sprite/SunCard.asset","74b85b78a6cef104eac9805372fbb887",21300000,serialized-reference
 "Assets/Scenes/level0.unity","Main Camera/SlotMachine","SlotMachine","DiamondCardSpite","DiamondCard","UnityEngine.Sprite","Assets/Sprite/DiamondCard.asset","752f94af847655d479389f4010635cde",21300000,serialized-reference
@@ -31889,6 +31897,11 @@
 "Assets/Scenes/level0.unity","Managers","LvItemManager","Assets/Scripts/01_Gameplay/World/LvItemManager.cs",false
 "Assets/Scenes/level0.unity","Managers","LvItemManager","m_GameObject","Managers","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","LvItemManager","m_Script","LvItemManager","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/LvItemManager.cs","c1de2f24be828097176826e66a201505",11500000,serialized-reference
+"Assets/Scenes/level0.unity","Managers","GlobalEffectStateService","Assets/Scripts/00_Core/GlobalEffectStateService.cs",false
+"Assets/Scenes/level0.unity","Managers","GlobalEffectStateService","m_GameObject","Managers","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Managers","GlobalEffectStateService","m_Script","GlobalEffectStateService","UnityEditor.MonoScript","Assets/Scripts/00_Core/GlobalEffectStateService.cs","08b56b4999cf41fab7d9a445cb7c8209",11500000,serialized-reference
+"Assets/Scenes/level0.unity","Managers","GlobalEffectStateService","plantManager","Managers","PlantManager","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/level0.unity","Managers","GlobalEffectStateService","zombieManager","Managers","ZombieManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","CustomScence","UnityEngine.Transform","",false
 "Assets/Scenes/level0.unity","CustomScence","UnityEngine.Transform","m_GameObject","CustomScence","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","CustomScence","UnityEngine.Transform","m_Children.Array.data[0]","CustomBack","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
@@ -34293,7 +34306,6 @@
 "Assets/Scenes/level0.unity","Canvas","SkyManagerGameplayPortsAdapter","Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs",false
 "Assets/Scenes/level0.unity","Canvas","SkyManagerGameplayPortsAdapter","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas","SkyManagerGameplayPortsAdapter","m_Script","SkyManagerGameplayPortsAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs","b978ed5465d346218c81384933619c03",11500000,serialized-reference
-"Assets/Scenes/level0.unity","Canvas","SkyManagerGameplayPortsAdapter","globalEffectManager","EffPanel","GobalEffManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas","SkyManagerGameplayPortsAdapter","pvpSelector","PvPSelector","PvPSelector","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Canvas","UIFocusOverlayAdapter","Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs",false
 "Assets/Scenes/level0.unity","Canvas","UIFocusOverlayAdapter","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference

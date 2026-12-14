@@ -12709,6 +12709,7 @@ Assets/Scenes/level0.unity,597,Managers,5456,114,MonoBehaviour,Assets/Scripts/01
 Assets/Scenes/level0.unity,597,Managers,5457,114,MonoBehaviour,Assets/Scripts/00_Core/NormalSprite.cs,a2017131364695492a8721a2a4ba9f6a
 Assets/Scenes/level0.unity,597,Managers,5458,114,MonoBehaviour,Assets/Scripts/01_Gameplay/World/LvItemManager.cs,c1de2f24be828097176826e66a201505
 Assets/Scenes/level0.unity,597,Managers,5459,114,MonoBehaviour,Assets/Scripts/01_Gameplay/World/LV2.cs,f3a8a91f3eda4edbbe4d6e3fc634acc4
+Assets/Scenes/level0.unity,597,Managers,5460,114,MonoBehaviour,Assets/Scripts/00_Core/GlobalEffectStateService.cs,08b56b4999cf41fab7d9a445cb7c8209
 Assets/Scenes/level0.unity,600,card (13),5461,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardNC.cs,9b65038fc415d893e0795e6792e1a6ab
 Assets/Scenes/level0.unity,600,card (13),5462,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/level0.unity,611,card (19),5470,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardNC.cs,9b65038fc415d893e0795e6792e1a6ab
@@ -12770,6 +12771,7 @@ Assets/Scenes/level0.unity,807,card (14),5663,114,MonoBehaviour,Assets/Scripts/0
 Assets/Scenes/level0.unity,807,card (14),5664,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/level0.unity,819,SpectatorList,5671,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/SpectatorList.cs,f7cb590214efa13fdd57418704622e3f
 Assets/Scenes/level0.unity,821,SeedBankOffline,5673,114,MonoBehaviour,Assets/Scripts/05_UI/SeedBank.cs,521882e2892b98f1c31eef96045ac7ba
+Assets/Scenes/level0.unity,821,SeedBankOffline,5674,114,MonoBehaviour,Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,69b42b99e0c930b45b8930268babc351
 Assets/Scenes/level0.unity,825,InfoButton,5679,114,MonoBehaviour,,4e29b1a8efbd4b44bb3f3716e73f07ff
 Assets/Scenes/level0.unity,825,InfoButton,5680,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/level0.unity,838,card 47,5688,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardNC.cs,9b65038fc415d893e0795e6792e1a6ab
