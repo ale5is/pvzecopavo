@@ -4,7 +4,7 @@ using SocketSave;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public class PlantCard : MonoBehaviour, ISeedBankCooldownCard, ISeedBankSelectedCard, IDropCardLifecycleItem, IDropCardSpawnedCard, ISeedBankCardSelectionSlot
+public class PlantCard : MonoBehaviour, ISeedBankCooldownCard, ISeedBankSelectedCard, IDropCardLifecycleItem, IDropCardSpawnedCard, ISeedBankCardSelectionSlot, ISeedBankCardSlotAvailability
 {
     public int OnlineId;
 
@@ -66,6 +66,10 @@ public class PlantCard : MonoBehaviour, ISeedBankCooldownCard, ISeedBankSelected
         MyPlantCard != null ? MyPlantCard.CardPlantType : PlantType.Nope;
     ZombieType ISeedBankCardSelectionSlot.SelectionZombieType =>
         MyPlantCard != null ? MyPlantCard.CardZombieType : ZombieType.Nope;
+
+    bool ISeedBankCardSlotAvailability.IsCardSlotAlive => this != null;
+    bool ISeedBankCardSlotAvailability.IsCardSlotEmpty =>
+        CardPlantType == PlantType.Nope && CardZombieType == ZombieType.Nope;
 
     bool IDropCardLifecycleItem.IsDropCardAlive => this != null;
     int IDropCardLifecycleItem.DropOnlineId => OnlineId;

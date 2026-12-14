@@ -859,23 +859,19 @@ public class SeedBank : MonoBehaviour, IPlantPlacementContext, IZombiePlacementC
         if (isNoCD)
             CurrCd = 0f;
 
-        for (int i = 0; i < slotList.Count; i++)
+        int emptySlot = SeedBankCardSlotAllocationService.FindFirstEmptySlot(slotList);
+        if (emptySlot >= 0)
         {
-            if (slotList[i] != null &&
-                slotList[i].CardPlantType == PlantType.Nope &&
-                slotList[i].CardZombieType == ZombieType.Nope)
-            {
-                slotList[i].AddChoose(card);
-                slotList[i].CDTo(CurrCd);
-                slotList[i].CanUnChoose = CanUnChoose;
-                card.IsChoosed = true;
-                ChoosedNum++;
-                return;
-            }
+            PlantCard slot = slotList[emptySlot];
+            slot.AddChoose(card);
+            slot.CDTo(CurrCd);
+            slot.CanUnChoose = CanUnChoose;
+            card.IsChoosed = true;
+            ChoosedNum++;
+            return;
         }
 
-        if (canAddSlot &&
-            slotList.Count < 15)
+        if (SeedBankCardSlotAllocationService.CanCreateSlot(canAddSlot, slotList.Count, 15))
         {
             if (seedBank != null)
             {
