@@ -13082,6 +13082,10 @@ Assets/Scenes/level0.unity,914,Canvas,196579828,114,MonoBehaviour,Assets/Scripts
 Assets/Scenes/level0.unity,914,Canvas,196579829,114,MonoBehaviour,Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,d7393c2378713444a90241373789ad0b
 Assets/Scenes/level0.unity,914,Canvas,196579830,114,MonoBehaviour,Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,b978ed5465d346218c81384933619c03
 Assets/Scenes/level0.unity,914,Canvas,196579831,114,MonoBehaviour,Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,839d81c53cbd428b852f39520f9870f6
+Assets/Scenes/level0.unity,914,Canvas,196579832,114,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs,eb7190fce3fa4fc6b231bacd2008c4cb
+Assets/Scenes/level0.unity,914,Canvas,196579833,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,6881b5f75db54439a556a49af71020ff
+Assets/Scenes/level0.unity,914,Canvas,196579834,114,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,9d09936ba1a142bdb90ac55a2ed1f241
+Assets/Scenes/level0.unity,914,Canvas,196579835,114,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,982a798bc4a4e164e8501376d59a8413
 Assets/Scenes/level0.unity,79,LightLightning,201784854,108,Light,,
 Assets/Scenes/level0.unity,79,LightLightning,201784855,114,MonoBehaviour,,073797afb82c5a1438f328866b10b3f0
 Assets/Scenes/level0.unity,79,LightLightning,201784856,114,MonoBehaviour,,474bcb49853aa07438625e644c072ee6

@@ -74,6 +74,8 @@ public static class ProjectAuditRunner
         {
             RunAudit();
             Pavo.EditorAudit.SceneOwnershipReferenceAudit.RunForCurrentProject();
+            Pavo.EditorAudit.MultiplayerCodePresentationMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.MultiplayerConnectionArchitectureMigration.ValidateCurrentProject();
             Debug.Log("[PvZ Audit] Completed. Reports: " + GetOutputDirectory());
         }
         catch (Exception exception)

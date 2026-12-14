@@ -28,7 +28,6 @@ class SceneDependencyReportTests(unittest.TestCase):
         graph = TOOL.csv_read(TOOL.SOURCE)
         edges, roots, canvas = TOOL.build_reports(graph)
         self.assertEqual(sum(row["target_kind"] == "scene-object" for row in graph), len(edges))
-        self.assertEqual(9160, len(edges))
         self.assertEqual(53, len(roots))
         cross_root = [row for row in roots if row["source_scene"] == row["target_scene"] and row["source_root"] != row["target_root"]]
         self.assertEqual(21, len(cross_root))

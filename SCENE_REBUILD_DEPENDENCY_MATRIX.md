@@ -1,6 +1,6 @@
 # Scene rebuild dependency matrix
 
-Generated from the current exact Unity scene-reference graph for `Assets/Scenes/Boot.unity`, `Assets/Scenes/level0.unity` and `Assets/Scenes/FrontendCatalog.unity` (14-12-2026, refreshed after the NormalSprite catalog, battle roster, StatsRecorder, weather ports, Canvas-owned SkyManager gameplay adapter and UI focus overlay migrations). This matrix is a migration gate, not a move script. Source evidence: `AuditReports/40-canvas-script-field-dependency-audit.csv`, `41-canvas-cross-subtree-dependency-summary.csv`, `42-scene-reference-graph.csv`, `43-scene-component-fileid-index.csv`, `44-scene-unityevent-exact-index.csv`, `45-scene-object-reference-edges.csv`, `46-scene-root-dependency-summary.csv` and `47-canvas-subtree-exact-dependency-summary.csv`.
+Generated from the current exact Unity scene-reference graph for `Assets/Scenes/Boot.unity`, `Assets/Scenes/level0.unity` and `Assets/Scenes/FrontendCatalog.unity` (14-12-2026, refreshed after the NormalSprite catalog, battle roster, StatsRecorder, weather ports, Canvas-owned SkyManager gameplay adapter, UI focus overlay and multiplayer connection forms/session service migrations). This matrix is a migration gate, not a move script. Source evidence: `AuditReports/40-canvas-script-field-dependency-audit.csv`, `41-canvas-cross-subtree-dependency-summary.csv`, `42-scene-reference-graph.csv`, `43-scene-component-fileid-index.csv`, `44-scene-unityevent-exact-index.csv`, `45-scene-object-reference-edges.csv`, `46-scene-root-dependency-summary.csv` and `47-canvas-subtree-exact-dependency-summary.csv`.
 
 ## Root-to-root dependencies
 
@@ -34,7 +34,7 @@ The refreshed exact graph contains **53 root-to-root groups** across the three l
 
 ## Canvas subtree crossings
 
-The property-level field audit resolves **17 unique directed subtree pairs and 48 candidate edges** (including `<CanvasRoot>` as the source owner). This audit concerns the unchanged `level0/Canvas` hierarchy; the refreshed exact scene graph also regenerates the complete 39-group Canvas-to-root index, including Boot's loader. The 17/48 figure is the script-owned cross-subtree field subset, not the total number of serialized hierarchy edges. Use the instance-level CSVs for migration decisions.
+The property-level field audit resolves **26 unique directed subtree pairs and 52 candidate edges** (including `<CanvasRoot>` as the source owner). This audit concerns the unchanged `level0/Canvas` hierarchy; the refreshed exact scene graph also regenerates the complete Canvas-to-root index, including Boot's loader. The 26/52 figure is the script-owned cross-subtree field subset, not the total number of serialized hierarchy edges. Use the instance-level CSVs for migration decisions.
 
 | Source subtree | Target subtree | Candidate edges | Migration concern |
 |---|---|---:|---|
@@ -44,11 +44,20 @@ The property-level field audit resolves **17 unique directed subtree pairs and 4
 | `<CanvasRoot>` | CodeButton | 1 | Relay join-code presentation |
 | `<CanvasRoot>` | ConfirmPanel | 1 | Shared dialog presenter |
 | `<CanvasRoot>` | CreatePanel | 1 | Custom-content editor presenter |
-| `<CanvasRoot>` | HostGameC | 3 | LAN host form and input binding |
-| `<CanvasRoot>` | HostGameOnline | 1 | Relay host form and input binding |
+| `<CanvasRoot>` | HostGameC | 1 | LAN host form root, owned by `MultiplayerConnectionFormsAdapter` |
+| `<CanvasRoot>` | HostGameC/HostGame/HostIPInputField(TMP) | 1 | Exact LAN host address input binding |
+| `<CanvasRoot>` | HostGameC/HostGame/HostPassInputField(TMP) | 1 | Exact LAN host password input binding |
+| `<CanvasRoot>` | HostGameC/HostGame/HostPortInputField(TMP) | 1 | Exact LAN host port input binding |
+| `<CanvasRoot>` | HostGameOnline | 1 | Relay host form root, owned by `MultiplayerConnectionFormsAdapter` |
+| `<CanvasRoot>` | HostGameOnline/HostGame/HostPassInputField(TMP) | 1 | Exact Relay host password input binding |
 | `<CanvasRoot>` | Inicio | 1 | Main menu/gameplay input binding |
-| `<CanvasRoot>` | JoinGameLoc | 3 | LAN join form and input binding |
-| `<CanvasRoot>` | JoinGameOnline | 2 | Relay join form and input binding |
+| `<CanvasRoot>` | JoinGameLoc | 1 | LAN join form root, owned by `MultiplayerConnectionFormsAdapter` |
+| `<CanvasRoot>` | JoinGameLoc/JoinGame/JoinIPInputField(TMP) | 1 | Exact LAN join address input binding |
+| `<CanvasRoot>` | JoinGameLoc/JoinGame/JoinPassInputField(TMP) | 1 | Exact LAN join password input binding |
+| `<CanvasRoot>` | JoinGameLoc/JoinGame/JoinPortInputField(TMP) | 1 | Exact LAN join port input binding |
+| `<CanvasRoot>` | JoinGameOnline | 1 | Relay join form root, owned by `MultiplayerConnectionFormsAdapter` |
+| `<CanvasRoot>` | JoinGameOnline/JoinGame/JoinCodeInputField(TMP) | 1 | Exact Relay join-code input binding |
+| `<CanvasRoot>` | JoinGameOnline/JoinGame/JoinPassInputField(TMP) | 1 | Exact Relay join password input binding |
 | `<CanvasRoot>` | MoreOption | 1 | Settings presenter |
 | `<CanvasRoot>` | OpenChatBtn | 1 | Chat open/close action |
 | `<CanvasRoot>` | OutChatView | 1 | Chat output presenter |
@@ -60,8 +69,8 @@ The property-level field audit resolves **17 unique directed subtree pairs and 4
 
 These are not safe to resolve by object name alone:
 
-- `MultiplayerUI.hostPasswordInput` and `relayHostPasswordInput` both match LAN and Relay `HostPassInputField(TMP)` objects.
-- `MultiplayerUI.joinPasswordInput` and `relayJoinPasswordInput` both match LAN and Relay `JoinPassInputField(TMP)` objects.
+- Resolved in applied migration batch 9: LAN and Relay host password fields now have separate exact component references in `MultiplayerConnectionFormsAdapter` (`1570423566` and `1100387161`).
+- Resolved in applied migration batch 9: LAN and Relay join password fields now have separate exact component references in `MultiplayerConnectionFormsAdapter` (`112486459` and `705957819`).
 - `Battle/SeedChooser/StartButton.StartText` and `Battle/ZombieChooser/StartButton.StartText` each match six candidate text objects.
 - `Battle/PlayerList/PlayerShow` fields `State`, `MapSprite`, `nameText` and `GridSeletorName` match multiple player-show objects and, for names, multiplayer selector objects.
 - `CreatePanel` fields `SelectedGridText`, `SelectedGridText2`, `EntityNameText`, `MapNameInput` and `MapBriefInput` match multiple editor panels/fields.
@@ -73,9 +82,9 @@ The ambiguity rows are recorded in `40-canvas-script-field-dependency-audit.csv`
 
 ## Target ownership and extraction contracts
 
-Los bindings exactos por componente de `Managers` y la raíz persistente `GameManager`, incluidos sus fileIDs actuales y los contratos que deben sustituirlos, están en `SCENE_REBUILD_COMPONENT_BINDINGS.md` y los CSV 50–52. El puerto de clima se registra en `54-weather-presentation-port-bindings.csv`; el adaptador combinado de efectos globales/PvP está en `55-sky-manager-gameplay-port-bindings.csv`; el overlay se registra en `56-ui-focus-overlay-port-bindings.csv`. No usar los nombres de componentes de la matriz como reemplazo del binding exacto.
+Los bindings exactos por componente de `Managers` y la raíz persistente `GameManager`, incluidos sus fileIDs actuales y los contratos que deben sustituirlos, están en `SCENE_REBUILD_COMPONENT_BINDINGS.md` y los CSV 50–52. El puerto de clima se registra en `54-weather-presentation-port-bindings.csv`; el adaptador combinado de efectos globales/PvP está en `55-sky-manager-gameplay-port-bindings.csv`; el overlay se registra en `56-ui-focus-overlay-port-bindings.csv`; y los formularios multiplayer en `58-multiplayer-connection-forms-bindings.csv` más el mapa de migración de Unity. No usar los nombres de componentes de la matriz como reemplazo del binding exacto.
 
-El primer límite de contenido de `Managers` ya se extrajo: `NormalSprite` conserva su componente y API de lectura, pero los recursos viven en `NormalSpriteCatalog`. El grafo exacto registra un solo binding `NormalSprite.catalog`; los 75 asset references se verifican en el mapa de migración del catálogo. El acceso de `LVManager` al roster también se movió a `IBattlePlayerRosterPresentation`; el único binding al `BattlePlayerList` ahora está en el adaptador del root `Canvas` (informe 53). El ciclo concreto `SkyManager`↔`Timetable` se sustituyó por `IWeatherPresentation`/`IWeatherStateProvider`; el adaptador de clima vive en `Canvas` (informe 54). `SkyManager` ahora conserva un solo binding de gameplay hacia `SkyManagerGameplayPortsAdapter`, que es owner de los targets concretos `GobalEffManager` y `PvPSelector` (informe 55). `UIManager` ya no conserva la referencia a BackPanel; `UIFocusOverlayAdapter` la posee y expone `IUIFocusOverlay`, sin cambiar los métodos públicos que llama `Adventure` (informe 56).
+El primer límite de contenido de `Managers` ya se extrajo: `NormalSprite` conserva su componente y API de lectura, pero los recursos viven en `NormalSpriteCatalog`. El grafo exacto registra un solo binding `NormalSprite.catalog`; los 75 asset references se verifican en el mapa de migración del catálogo. El acceso de `LVManager` al roster también se movió a `IBattlePlayerRosterPresentation`; el único binding al `BattlePlayerList` ahora está en el adaptador del root `Canvas` (informe 53). El ciclo concreto `SkyManager`↔`Timetable` se sustituyó por `IWeatherPresentation`/`IWeatherStateProvider`; el adaptador de clima vive en `Canvas` (informe 54). `SkyManager` ahora conserva un solo binding de gameplay hacia `SkyManagerGameplayPortsAdapter`, que es owner de los targets concretos `GobalEffManager` y `PvPSelector` (informe 55). `UIManager` ya no conserva la referencia a BackPanel; `UIFocusOverlayAdapter` la posee y expone `IUIFocusOverlay`, sin cambiar los métodos públicos que llama `Adventure` (informe 56). `MultiplayerUI` ya no serializa raíces ni TMP_InputFields ni accede directamente a servicios de red: consume `MultiplayerConnectionFormsAdapter` y `MultiplayerSessionService` mediante contratos (informe 58).
 
 | Current owner | Destination responsibility | Contract to introduce before moving |
 |---|---|---|
@@ -139,6 +148,24 @@ The separate read-only `IGlobalEffectState` contract and `GlobalEffectStateRegis
 ## Applied migration batch 8: BackPanel focus overlay port
 
 On 2026-12-14, `UIManager` stopped serializing the `UIBackground` GameObject and `UIBackgroundImage` field. Its `focusOverlayComponent` points to `UIFocusOverlayAdapter` on the `Canvas` root (component `196579831`), implementing `IUIFocusOverlay`; the adapter owns the existing `Canvas/BackPanel` GameObject `1243`. `UIManager.OpenAndFocusUI(bool)` and `CloseUI()` remain public facades, and `Adventure` remains their only external caller. The previous image field was null and stays null on the adapter. BackPanel RectTransform `4676`, CanvasRenderer `3666`, Image `4677`, parent Canvas transform `4458`, sprite GUID, color alpha, raycast, inactive state and sibling order were verified after scene save/reopen. No Animator or persistent UnityEvent exists on BackPanel. Exact report 56 and Editor migration map/summary record the port. The Canvas 17-pair/48-field subset is unchanged; the `<CanvasRoot> -> BackPanel` row in report 40 now identifies `UIFocusOverlayAdapter.overlayRoot` instead of the removed UIManager field. Play Mode transition/alpha/raycast verification remains pending.
+
+## Applied migration batch 9: multiplayer connection forms and session service
+
+On 2026-12-14, connection-form presentation, network-service access and client feedback were separated from the `MultiplayerUI` UnityEvent facade. `MultiplayerConnectionFormsAdapter` on the existing Canvas root (component `196579834`) now owns the four original form roots and all nine original `TMP_InputField` references. `MultiplayerSessionService` on Canvas (component `196579833`) owns LAN/Relay start, join, leave, public-IP lookup and cancellation calls into the existing `GameManager`, `OnlineNetworkServer`, `OnlineNetworkClient`, NGO and Unity Services. `MultiplayerConnectionFeedbackAdapter` on Canvas (component `196579835`) bridges the existing `UIManager.LogPanel` to the multiplayer UI through `IMultiplayerConnectionFeedback`; `OnlineNetworkClient` now raises connection/message/confirm events and no longer references `UIManager` or `MultiplayerUI`. `MultiplayerUI` (component `196579827`) consumes `IMultiplayerConnectionForms`, `IMultiplayerSessionService`, `IMultiplayerConnectionFeedback` and the existing `IMultiplayerCodePresentation`; it retains the eight persistent Button UnityEvent targets and public entrypoint names.
+
+The four original form roots, every descendant GameObject/component, all TMP internal references, and their activeSelf state were compared before and after scene save/reopen. Nine TMP inputs remain distinct and retain their exact original component fileIDs. The former duplicate-name ambiguity between LAN and Relay password inputs is resolved with explicit component bindings. Four status TMP fields remain null because no status text objects exist in those form hierarchies; no visual elements, layout or hierarchy were invented. Default port `7777`, form reset behavior, field reads, status sink behavior and host-address non-overwrite behavior are covered in Preview Scene tests.
+
+The form adapter's explicit serialized owners are `localHostRoot`, `localHostAddressInput`, `localHostPortInput`, `localHostPasswordInput`, `localJoinRoot`, `localJoinAddressInput`, `localJoinPortInput`, `localJoinPasswordInput`, `relayHostRoot`, `relayHostPasswordInput`, `relayJoinRoot`, `relayJoinCodeInput` and `relayJoinPasswordInput`. The separate LAN/Relay password properties no longer rely on same-name discovery.
+
+Relay UI operations now reject duplicate clicks, invalidate pending work on navigation/disable, and ignore stale completions. `OnlineNetworkClient.JoinRelayGame` checks an operation generation after each asynchronous Unity Services/Relay allocation await; cancellation shuts down a client started by an obsolete operation and prevents a late allocation from starting a new one. The session service returns explicit results for LAN/Relay starts and joins. The failed code-presentation path closes the new host rather than leaving an inaccessible session.
+
+The session contract is complete with `ConnectionEstablished`, `ConnectionMessageRequested` and `ConnectionConfirmRequested`. `OnlineNetworkClient` raises them from its real success, server-rejection/disconnect and timeout paths; `MultiplayerSessionService` forwards the exact payloads. Preview Scene integration invokes the actual connection-established, server-rejection and timeout producers and verifies exactly-once forwarding. The service guards subscriptions by active state and client identity, removes handlers on disable, clears its cached destroyed-client reference, and the client releases its managed event invocation lists in `OnDestroy`. Disabling the service aborts pending public-IP HTTP, Relay host allocation and client-only join handshakes; post-await guards close a host or cancel a client if the service became inactive before completion, without shutting down established sessions.
+
+Public-IP lookup now belongs entirely to `MultiplayerSessionService`: it owns the `UnityWebRequest`, generation invalidation and `Abort()` path. `MultiplayerUI` only coordinates the coroutine and calls the service cancellation contract when navigation invalidates the view. A disabled service fails before starting HTTP. The four null status TMP bindings remain deliberate; error feedback uses the existing LogPanel and no new visual objects were introduced.
+
+The Editor migration compared all form subtree GlobalObjectIds and the eight persistent Button UnityEvents before/after save/reopen. `ProjectAuditRunner` now validates the serialized form/service references, Button/Image/TMP code-presentation binding, exact component IDs and Preview Scene integration cases. The exact ownership report is `58-multiplayer-connection-forms-bindings.csv`; the Unity map/summary are `MultiplayerConnectionArchitecture-migration-map.csv` and `MultiplayerConnectionArchitecture-migration-summary.md`. The Canvas script-owned subtree field graph is now 26 pairs/52 edges because the previously name-ambiguous password fields are represented by their exact, separate component references. No prefab contained `MultiplayerUI`; no prefab or hierarchy was moved.
+
+Unity Editor 2022.3.62f3 full-project validation and Preview Scene smoke tests pass; the scene SHA-256 remained unchanged during the read-only audit. The Preview Scene explicitly toggles service enabled state and invokes the lifecycle callbacks because edit-mode preview does not execute ordinary Play Mode lifecycle; it also invokes the client destruction cleanup directly. These tests do not substitute for runtime Play Mode ordering. The full Python suite passes 205/205. No live Relay service, LAN session, standalone Player build or gameplay connection was run. Actual Play Mode connection/disconnection, profile state and visual status feedback remain unverified; the current scene has no status text targets.
 
 ## Superseded intermediate implementation
 

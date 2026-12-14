@@ -46,8 +46,8 @@ class SceneRebuildDependencyMatrixTests(unittest.TestCase):
                 if target:
                     counts[(row["source_subtree"], target)] += 1
 
-        self.assertEqual(17, len(counts))
-        self.assertEqual(48, sum(counts.values()))
+        self.assertEqual(26, len(counts))
+        self.assertEqual(52, sum(counts.values()))
         for (source, target), count in counts.items():
             source_label = f"`{source}`" if source.startswith("<") else source
             line = f"| {source_label} | {target} | {count} |"
@@ -56,7 +56,8 @@ class SceneRebuildDependencyMatrixTests(unittest.TestCase):
 
     def test_matrix_calls_out_ambiguous_bindings_and_refuses_automatic_moves(self):
         for required in (
-            "hostPasswordInput", "joinPasswordInput", "StartButton.StartText",
+            "localHostPasswordInput", "relayHostPasswordInput", "localJoinPasswordInput",
+            "relayJoinPasswordInput", "StartButton.StartText",
             "PlayerShow", "TMP_InputField", "No scene or prefab is moved by this matrix",
         ):
             with self.subTest(required=required):

@@ -670,6 +670,12 @@ public class OnlineNetworkServer : NetworkBehaviour
         ClearServerState(true);
     }
 
+    public void CancelRelayStart()
+    {
+        if (relayServerStarting)
+            CloseServer();
+    }
+
     private void OnApplicationQuit()
     {
         try

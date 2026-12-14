@@ -58,7 +58,9 @@ class LegacyHostPasswordEventTests(unittest.TestCase):
         component = yaml_document(self.scene, "196579827")
         self.assertIn(f"guid: {guid_match.group(1)}", component)
         self.assertIn("m_GameObject: {fileID: 914}", component)
-        self.assertIn("hostCanvas: {fileID: 160702175}", component)
+        self.assertIn("connectionFormsComponent: {fileID: 196579834}", component)
+        forms = yaml_document(self.scene, "196579834")
+        self.assertIn("localHostRoot: {fileID: 160702175}", forms)
         host_canvas = yaml_document(self.scene, "160702175")
         self.assertIn("m_Name: HostGameC", host_canvas)
 

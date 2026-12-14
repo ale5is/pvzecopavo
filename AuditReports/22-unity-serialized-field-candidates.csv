@@ -14,6 +14,54 @@ Assets/Editor/FrontendCatalogSceneMigration.cs,TargetAssetGuid,string,public,,pu
 Assets/Editor/FrontendCatalogSceneMigration.cs,TargetLocalFileId,long,public,,public-field-candidate,51,
 Assets/Editor/FrontendCatalogSceneMigration.cs,SourceComponent,Component,public,,public-field-candidate,52,
 Assets/Editor/FrontendCatalogSceneMigration.cs,TargetObject,UnityEngine.Object,public,,public-field-candidate,53,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,LocalHostRoot,GameObject,public,,public-field-candidate,25,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,LocalHostAddress,TMP_InputField,public,,public-field-candidate,26,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,LocalHostPort,TMP_InputField,public,,public-field-candidate,27,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,LocalHostPassword,TMP_InputField,public,,public-field-candidate,28,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,LocalJoinRoot,GameObject,public,,public-field-candidate,29,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,LocalJoinAddress,TMP_InputField,public,,public-field-candidate,30,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,LocalJoinPort,TMP_InputField,public,,public-field-candidate,31,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,LocalJoinPassword,TMP_InputField,public,,public-field-candidate,32,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,RelayHostRoot,GameObject,public,,public-field-candidate,33,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,RelayHostPassword,TMP_InputField,public,,public-field-candidate,34,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,RelayJoinRoot,GameObject,public,,public-field-candidate,35,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,RelayJoinCode,TMP_InputField,public,,public-field-candidate,36,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,RelayJoinPassword,TMP_InputField,public,,public-field-candidate,37,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,LocalHost,GameObject,public,,public-field-candidate,1155,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,LocalJoin,GameObject,public,,public-field-candidate,1156,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,RelayHost,GameObject,public,,public-field-candidate,1157,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,RelayJoin,GameObject,public,,public-field-candidate,1158,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,HostAddress,TMP_InputField,public,,public-field-candidate,1159,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,HostPort,TMP_InputField,public,,public-field-candidate,1160,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,HostPassword,TMP_InputField,public,,public-field-candidate,1161,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,JoinAddress,TMP_InputField,public,,public-field-candidate,1162,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,JoinPort,TMP_InputField,public,,public-field-candidate,1163,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,JoinPassword,TMP_InputField,public,,public-field-candidate,1164,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,RelayHostPassword,TMP_InputField,public,,public-field-candidate,1165,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,RelayCode,TMP_InputField,public,,public-field-candidate,1166,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,RelayPassword,TMP_InputField,public,,public-field-candidate,1167,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,RelayStatus,TMP_Text,public,,public-field-candidate,1168,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,RelayHostCompletion,TaskCompletionSource<MultiplayerSessionResult>,public,,public-field-candidate,10,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,RelayJoinCompletion,TaskCompletionSource<MultiplayerSessionResult>,public,,public-field-candidate,11,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,RelayHostResult,MultiplayerSessionResult,public,,public-field-candidate,12,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,RelayJoinResult,MultiplayerSessionResult,public,,public-field-candidate,13,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,StartLocalHostCalls,int,public,,public-field-candidate,14,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,JoinLocalCalls,int,public,,public-field-candidate,15,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,JoinLocalResult,bool,public,,public-field-candidate,16,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,StartRelayHostCalls,int,public,,public-field-candidate,17,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,JoinRelayCalls,int,public,,public-field-candidate,18,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,CancelRelayHostCalls,int,public,,public-field-candidate,19,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,CancelPublicIpAddressCalls,int,public,,public-field-candidate,20,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,CancelPendingClientJoinCalls,int,public,,public-field-candidate,21,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,LeaveCalls,int,public,,public-field-candidate,22,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,IsOnline,bool,public,,public-field-candidate,28,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,CanStartSession,bool,public,,public-field-candidate,29,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,LastMessage,string,public,,public-field-candidate,70,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,LastReconnectOnConfirm,bool,public,,public-field-candidate,71,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MessageCalls,int,public,,public-field-candidate,72,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,ConfirmCalls,int,public,,public-field-candidate,73,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,ShowCalls,int,public,,public-field-candidate,88,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,HideCalls,int,public,,public-field-candidate,89,
 Assets/Editor/NormalSpriteCatalogMigration.cs,PropertyPath,string,public,,public-field-candidate,35,
 Assets/Editor/NormalSpriteCatalogMigration.cs,TargetName,string,public,,public-field-candidate,36,
 Assets/Editor/NormalSpriteCatalogMigration.cs,TargetType,string,public,,public-field-candidate,37,
@@ -470,6 +518,17 @@ Assets/Scripts/00_Core/GameManager.cs,isClient,bool,public,,public-field-candida
 Assets/Scripts/00_Core/GameManager.cs,SelectedStone,MapStoneBase,public,,public-field-candidate,253,
 Assets/Scripts/00_Core/GobalEffManager.cs,EffImages,List<Image>,public,,public-field-candidate,9,
 Assets/Scripts/00_Core/GobalEffManager.cs,CurrEffects,List<GobalEffect>,private,,SerializeField,11,[SerializeField]
+Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,Address,string,public,,public-field-candidate,13,
+Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,Port,string,public,,public-field-candidate,14,
+Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,Password,string,public,,public-field-candidate,15,
+Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,Address,string,public,,public-field-candidate,20,
+Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,Port,string,public,,public-field-candidate,21,
+Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,Password,string,public,,public-field-candidate,22,
+Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,Code,string,public,,public-field-candidate,27,
+Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,Password,string,public,,public-field-candidate,28,
+Assets/Scripts/00_Core/IMultiplayerSessionService.cs,Success,bool,public,,public-field-candidate,7,
+Assets/Scripts/00_Core/IMultiplayerSessionService.cs,ErrorMessage,string,public,,public-field-candidate,8,
+Assets/Scripts/00_Core/IMultiplayerSessionService.cs,JoinCode,string,public,,public-field-candidate,9,
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,Success,bool,public,,public-field-candidate,13,
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,Required,bool,public,,public-field-candidate,14,
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,Error,string,public,,public-field-candidate,15,
@@ -867,6 +926,32 @@ Assets/Scripts/05_UI/MoreGameBackButton.cs,Normal,Sprite,public,,public-field-ca
 Assets/Scripts/05_UI/MoreGameBackButton.cs,Light,Sprite,public,,public-field-candidate,7,
 Assets/Scripts/05_UI/MoreGameBackButton.cs,REnderer,SpriteRenderer,public,,public-field-candidate,9,
 Assets/Scripts/05_UI/MoreGameButton.cs,REnderer,Renderer,public,,public-field-candidate,5,
+Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs,codeUI,CodeUI,private,,SerializeField,9,[SerializeField]
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,localHostRoot,GameObject,private,,SerializeField,11,"[Header(""Local host form"")]
+    [SerializeField]"
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,localHostAddressInput,TMP_InputField,private,,SerializeField,13,[SerializeField]
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,localHostPortInput,TMP_InputField,private,,SerializeField,14,[SerializeField]
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,localHostPasswordInput,TMP_InputField,private,,SerializeField,15,[SerializeField]
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,localHostStatusText,TMP_Text,private,,SerializeField,16,[SerializeField]
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,localJoinRoot,GameObject,private,,SerializeField,18,"[Header(""Local join form"")]
+    [SerializeField]"
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,localJoinAddressInput,TMP_InputField,private,,SerializeField,20,[SerializeField]
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,localJoinPortInput,TMP_InputField,private,,SerializeField,21,[SerializeField]
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,localJoinPasswordInput,TMP_InputField,private,,SerializeField,22,[SerializeField]
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,localJoinStatusText,TMP_Text,private,,SerializeField,23,[SerializeField]
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,relayHostRoot,GameObject,private,,SerializeField,25,"[Header(""Relay host form"")]
+    [SerializeField]"
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,relayHostPasswordInput,TMP_InputField,private,,SerializeField,27,[SerializeField]
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,relayHostStatusText,TMP_Text,private,,SerializeField,28,[SerializeField]
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,relayJoinRoot,GameObject,private,,SerializeField,30,"[Header(""Relay join form"")]
+    [SerializeField]"
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,relayJoinCodeInput,TMP_InputField,private,,SerializeField,32,[SerializeField]
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,relayJoinPasswordInput,TMP_InputField,private,,SerializeField,33,[SerializeField]
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,relayJoinStatusText,TMP_Text,private,,SerializeField,34,[SerializeField]
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,defaultPort,int,private,,SerializeField,36,"[Header(""Connection defaults"")]
+    [SerializeField]"
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,DefaultPort,int,public,,public-field-candidate,39,
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,IsLocalHostAddressEmpty,bool,public,,public-field-candidate,159,
 Assets/Scripts/05_UI/PlantCard.cs,OnlineId,int,public,,public-field-candidate,9,
 Assets/Scripts/05_UI/PlantCard.cs,CardId,int,public,,public-field-candidate,11,
 Assets/Scripts/05_UI/PlantCard.cs,mask,Transform,public,,public-field-candidate,17,
@@ -2074,33 +2159,17 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,codeText,TMP_Text,private,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,copyButton,Button,private,,SerializeField,9,[SerializeField]
 Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,copiedText,string,private,,SerializeField,10,[SerializeField]
 Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,copiedDuration,float,private,,SerializeField,11,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,hostCanvas,GameObject,private,,SerializeField,12,"[Header(""Canvas"")]
+Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,relayMaxConnections,int,private,,SerializeField,16,"[Header(""Relay configuration"")]
+    [SerializeField, Range(1, 100)]"
+Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,IsOnline,bool,public,,public-field-candidate,27,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,CanStartSession,bool,public,,public-field-candidate,28,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,connectionFormsComponent,MonoBehaviour,private,,SerializeField,10,"[Header(""Connection forms"")]
     [SerializeField]"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,joinCanvas,GameObject,private,,SerializeField,14,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,relayHostCanvas,GameObject,private,,SerializeField,15,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,relayJoinCanvas,GameObject,private,,SerializeField,16,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,hostIPInput,TMP_InputField,private,,SerializeField,18,"[Header(""Local Host"")]
+Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,sessionServiceComponent,MonoBehaviour,private,,SerializeField,13,"[Header(""Session services"")]
     [SerializeField]"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,hostPortInput,TMP_InputField,private,,SerializeField,20,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,hostPasswordInput,TMP_InputField,private,,SerializeField,21,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,hostStatusText,TMP_Text,private,,SerializeField,22,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,joinIPInput,TMP_InputField,private,,SerializeField,24,"[Header(""Local Join"")]
+Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,connectionFeedbackComponent,MonoBehaviour,private,,SerializeField,16,"[Header(""Connection feedback"")]
     [SerializeField]"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,joinPortInput,TMP_InputField,private,,SerializeField,26,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,joinPasswordInput,TMP_InputField,private,,SerializeField,27,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,joinStatusText,TMP_Text,private,,SerializeField,28,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,relayHostPasswordInput,TMP_InputField,private,,SerializeField,30,"[Header(""Relay Host"")]
-    [SerializeField]"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,relayJoinCodeText,TMP_Text,private,,SerializeField,32,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,relayHostStatusText,TMP_Text,private,,SerializeField,33,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,relayMaxConnections,int,private,,SerializeField,34,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,relayJoinCodeInput,TMP_InputField,private,,SerializeField,36,"[Header(""Relay Join"")]
-    [SerializeField]"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,relayJoinPasswordInput,TMP_InputField,private,,SerializeField,38,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,relayJoinStatusText,TMP_Text,private,,SerializeField,39,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,codeUI,CodeUI,private,,SerializeField,41,"[Header(""Code UI"")]
-    [SerializeField]"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,defaultPort,int,private,,SerializeField,44,"[Header(""Connection"")]
+Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,codePresentationComponent,MonoBehaviour,private,,SerializeField,19,"[Header(""Code UI"")]
     [SerializeField]"
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,Type1,byte,public,,public-field-candidate,5,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,Type2,byte,public,,public-field-candidate,6,

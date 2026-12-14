@@ -6,6 +6,13 @@ Assets/Editor/FrontendCatalogSceneMigration.cs,ObjectSnapshot,,33
 Assets/Editor/FrontendCatalogSceneMigration.cs,ReferenceSnapshot,,46
 Assets/Editor/GLES2ShaderBuildProbe.cs,GLES2ShaderBuildProbe,,18
 Assets/Editor/LevelPresentationAdapterMigration.cs,LevelPresentationAdapterMigration,,11
+Assets/Editor/MultiplayerCodePresentationMigration.cs,MultiplayerCodePresentationMigration,,13
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,MultiplayerConnectionArchitectureMigration,,17
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindings,,23
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindingsPreview,,1153
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerSessionServiceTestDouble,IMultiplayerSessionService,5
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerConnectionFeedbackTestDouble,IMultiplayerConnectionFeedback,67
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerCodePresentationTestDouble,IMultiplayerCodePresentation,86
 Assets/Editor/NormalSpriteCatalogMigration.cs,NormalSpriteCatalogMigration,,13
 Assets/Editor/NormalSpriteCatalogMigration.cs,ReferenceRecord,,33
 Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
@@ -37,6 +44,14 @@ Assets/Scripts/00_Core/Goldcoin.cs,Goldcoin,Allcoin,3
 Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs,IBattlePlayerRosterPresentation,,7
 Assets/Scripts/00_Core/IGlobalEffectPresentation.cs,IGlobalEffectPresentation,,4
 Assets/Scripts/00_Core/IGlobalEffectState.cs,IGlobalEffectState,,4
+Assets/Scripts/00_Core/IMultiplayerCodePresentation.cs,IMultiplayerCodePresentation,,4
+Assets/Scripts/00_Core/IMultiplayerConnectionFeedback.cs,IMultiplayerConnectionFeedback,,4
+Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,LocalHostConnectionInput,,11
+Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,LocalJoinConnectionInput,,18
+Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,RelayJoinConnectionInput,,25
+Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,IMultiplayerConnectionForms,,35
+Assets/Scripts/00_Core/IMultiplayerSessionService.cs,MultiplayerSessionResult,,5
+Assets/Scripts/00_Core/IMultiplayerSessionService.cs,IMultiplayerSessionService,,25
 Assets/Scripts/00_Core/InputCompat.cs,InputCompat,,5
 Assets/Scripts/00_Core/IPvpTeamResolver.cs,IPvpTeamResolver,,4
 Assets/Scripts/00_Core/IUIFocusOverlay.cs,IUIFocusOverlay,,4
@@ -119,6 +134,9 @@ Assets/Scripts/05_UI/LogPanel.cs,LogPanel,MonoBehaviour,5
 Assets/Scripts/05_UI/MailboxTable.cs,MailboxTable,MonoBehaviour,4
 Assets/Scripts/05_UI/MoreGameBackButton.cs,MoreGameBackButton,MonoBehaviour,3
 Assets/Scripts/05_UI/MoreGameButton.cs,MoreGameButton,MonoBehaviour,3
+Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs,MultiplayerCodePresentationAdapter,"MonoBehaviour, IMultiplayerCodePresentation",7
+Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,MultiplayerConnectionFeedbackAdapter,"MonoBehaviour, IMultiplayerConnectionFeedback",9
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,MultiplayerConnectionFormsAdapter,"MonoBehaviour, IMultiplayerConnectionForms",9
 Assets/Scripts/05_UI/NextWaveBtn.cs,NextWaveBtn,MonoBehaviour,4
 Assets/Scripts/05_UI/OverPanel.cs,OverPanel,MonoBehaviour,3
 Assets/Scripts/05_UI/PlantCard.cs,PlantCard,MonoBehaviour,7
@@ -430,7 +448,8 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/EditorNullReferenceDetector.cs,Edito
 Assets/Scripts/03_Multiplayer/OnlineNetcode/HostButtonOnline.cs,HostButtonOnline,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/OnlineNetcode/JoinButtonOnline.cs,JoinButtonOnline,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,LanTransportSecurity,,11
-Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,MultiplayerUI,MonoBehaviour,8
+Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,MultiplayerSessionService,"MonoBehaviour, IMultiplayerSessionService",14
+Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,MultiplayerUI,MonoBehaviour,6
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,OnlineMessage,INetworkSerializable,3
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,OnlineNetworkClient,MonoBehaviour,15
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,OnlineNetworkServer,NetworkBehaviour,19

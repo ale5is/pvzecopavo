@@ -12307,6 +12307,10 @@ GameObject:
   - component: {fileID: 196579829}
   - component: {fileID: 196579830}
   - component: {fileID: 196579831}
+  - component: {fileID: 196579832}
+  - component: {fileID: 196579834}
+  - component: {fileID: 196579833}
+  - component: {fileID: 196579835}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -102139,27 +102143,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9748ec54d7a6ba24ba61dfececd7376a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hostCanvas: {fileID: 160702175}
-  joinCanvas: {fileID: 1451}
-  relayHostCanvas: {fileID: 1910760105}
-  relayJoinCanvas: {fileID: 1450873265}
-  hostIPInput: {fileID: 2118488488}
-  hostPortInput: {fileID: 1339219824}
-  hostPasswordInput: {fileID: 1570423566}
-  hostStatusText: {fileID: 0}
-  joinIPInput: {fileID: 1994178970}
-  joinPortInput: {fileID: 1855897975}
-  joinPasswordInput: {fileID: 112486459}
-  joinStatusText: {fileID: 0}
-  relayHostPasswordInput: {fileID: 1100387161}
-  relayJoinCodeText: {fileID: 0}
-  relayHostStatusText: {fileID: 0}
-  relayMaxConnections: 3
-  relayJoinCodeInput: {fileID: 1303685558}
-  relayJoinPasswordInput: {fileID: 705957819}
-  relayJoinStatusText: {fileID: 0}
-  codeUI: {fileID: 205016629}
-  defaultPort: 7777
+  connectionFormsComponent: {fileID: 196579834}
+  sessionServiceComponent: {fileID: 196579833}
+  connectionFeedbackComponent: {fileID: 196579835}
+  codePresentationComponent: {fileID: 196579832}
 --- !u!114 &196579828
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -102214,6 +102201,73 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   overlayRoot: {fileID: 1243}
   overlayImage: {fileID: 0}
+--- !u!114 &196579832
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb7190fce3fa4fc6b231bacd2008c4cb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  codeUI: {fileID: 205016629}
+--- !u!114 &196579833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6881b5f75db54439a556a49af71020ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &196579834
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d09936ba1a142bdb90ac55a2ed1f241, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  localHostRoot: {fileID: 160702175}
+  localHostAddressInput: {fileID: 2118488488}
+  localHostPortInput: {fileID: 1339219824}
+  localHostPasswordInput: {fileID: 1570423566}
+  localHostStatusText: {fileID: 0}
+  localJoinRoot: {fileID: 1451}
+  localJoinAddressInput: {fileID: 1994178970}
+  localJoinPortInput: {fileID: 1855897975}
+  localJoinPasswordInput: {fileID: 112486459}
+  localJoinStatusText: {fileID: 0}
+  relayHostRoot: {fileID: 1910760105}
+  relayHostPasswordInput: {fileID: 1100387161}
+  relayHostStatusText: {fileID: 0}
+  relayJoinRoot: {fileID: 1450873265}
+  relayJoinCodeInput: {fileID: 1303685558}
+  relayJoinPasswordInput: {fileID: 705957819}
+  relayJoinStatusText: {fileID: 0}
+  defaultPort: 7777
+--- !u!114 &196579835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982a798bc4a4e164e8501376d59a8413, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!108 &201784854
 Light:
   m_ObjectHideFlags: 0

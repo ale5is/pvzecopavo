@@ -251,3 +251,63 @@ La etapa que dejó dos referencias directas en `SkyManager` se consolidó en el 
 - `AuditReports/40-canvas-script-field-dependency-audit.csv` también se actualizó: el binding `<CanvasRoot> → BackPanel` ahora identifica `UIFocusOverlayAdapter.overlayRoot`. El nuevo `Tools/refresh_canvas_field_inventory.py` deriva esa fila desde el grafo 42 y es idempotente; la matriz 17/48 no cambia.
 - Validación de cierre estático: suite Python **176/176 PASS**, `ProjectAuditRunner.RunBatch` exit code 0, migrador `UIFocusOverlayMigration.RunBatch` PASS e `git diff --check` PASS.
 - Pendiente: Play Mode de transición Adventure, alpha cuando haya Image asignado, raycast/sibling ordering y activación/desactivación del overlay. No se afirma validación visual/runtime.
+
+## Continuación: MultiplayerCodePresentation y arquitectura de conexión (14-12-2026)
+
+### Estado de entrada y preservación
+
+- Checkout: `ale5is/pvzecopavo`, rama `refactor/architecture-audit`, HEAD `c731f578`; `git fetch origin` confirma `0 ahead / 0 behind` respecto a `origin/refactor/architecture-audit`.
+- Se conservaron todos los cambios locales existentes y el trabajo adicional de esta pasada. Estado final: 47 archivos tracked modificados, 34 archivos nuevos sin tracking, 0 staged. No se hizo commit, push ni merge.
+- `CONTINUATION_RULES.md` se volvió a leer completo. No se usó reset, checkout, restore ni limpieza de archivos ajenos.
+
+### Responsabilidades separadas
+
+- `MultiplayerUI` (`level0` component fileID `196579827`) queda como coordinador/fachada compatible de los ocho UnityEvents persistentes; ya no accede directamente a `GameManager`, `OnlineNetworkServer`, `OnlineNetworkClient`, `NetworkManager`, TMP ni `UnityWebRequest`.
+- Puertos consumidos por MultiplayerUI: `IMultiplayerConnectionForms`, `IMultiplayerSessionService`, `IMultiplayerConnectionFeedback` e `IMultiplayerCodePresentation`.
+- Adaptadores/servicio en el Canvas root `914`: `MultiplayerCodePresentationAdapter` `196579832`, `MultiplayerSessionService` `196579833`, `MultiplayerConnectionFormsAdapter` `196579834` y `MultiplayerConnectionFeedbackAdapter` `196579835`.
+- `MultiplayerConnectionFormsAdapter` es owner de los cuatro form roots originales y nueve TMP_InputFields; conserva default port `7777`, visibilidad/reset y escritura de IP pública solo cuando el campo está vacío.
+- `MultiplayerSessionService` es owner de LAN/Relay start/join/leave, cancelación, validación IP/puerto y acceso a los servicios de red. `relayMaxConnections` vive como campo serializado del componente con default efectivo `3`; al coincidir con el inicializador Unity no escribe un override YAML redundante, pero el campo permanece editable en Inspector.
+- `MultiplayerConnectionFeedbackAdapter` presenta errores mediante el `UIManager.LogPanel` existente. `OnlineNetworkClient` emite eventos sin depender de UIManager/MultiplayerUI; `MultiplayerSessionService` los reenvía y administra subscriptions idempotentes.
+- `MultiplayerCodePresentationAdapter` conserva el `CodeUI` existente. Se mantienen las operaciones protegidas de creación/cierre Relay, navegación, cancelación por generación y restauración temporizada de “Copied”.
+
+### Integridad de escena y UnityEvents
+
+- No se movieron los cuatro form roots ni sus hijos; no se alteraron jerarquías, RectTransforms, Buttons, Images, TMP, sprites ni layouts. No se añadieron GameObjects visuales ni se modificaron prefabs.
+- El migrador compara antes/después los GlobalObjectIds y el estado serializado completo de los cuatro form trees y del CodeButton: activeSelf, Transform/RectTransform, Button, Image, TMP, referencias a sprites y datos persistentes de UnityEvents.
+- Los ocho UnityEvents mantienen source Button fileID, form root, listener index, target MultiplayerUI y método exactos. La migración verifica cada identidad y listener, además de comparar el snapshot previo/posterior.
+- Los cuatro status TMP fields siguen null deliberadamente: el inventario de 39 TMP_Text bajo los cuatro roots no encontró un objeto dedicado status/error/message. Los errores usan el LogPanel existente, cuyo enlace UIManager `5764` → LogPanel `6016` → Text `2092101504` y Confirm Button `1554633400` se validó. El progreso/éxito no se muestra inline hasta que exista un diseño de status view; no se inventaron elementos visuales.
+- La revisión de 250 prefabs no encontró los cuatro form roots ni referencias a los nuevos adapters; los formularios actuales son scene-owned y no justifican conversión a prefabs.
+- La escena `level0.unity` tiene un diff de 96 líneas (75 inserciones/21 eliminaciones), solo por nuevos componentes/referencias y transferencia de bindings. La segunda ejecución del migrador preservó el SHA-256 exacto de la escena; no hubo normalización masiva YAML.
+
+### Ciclo de vida y validación
+
+- Relay host/client awaits tienen generación/cancelación; navegación invalida operaciones pendientes y evita iniciar un cliente obsoleto. Las subscriptions del servicio son idempotentes y se retiran en disable/destroy. Al destruir un cliente conectado se cierra el cliente-only session sin apagar un host/server.
+- Preview Scene: PASS para reset/visibilidad/lectura de formularios, clicks duplicados, navegación durante operaciones asíncronas, cancelación LAN/Relay, errores de servicio, presentación fallida y cierre del host, destrucción/disable, forwarding de eventos exactamente una vez, re-suscripción y LogPanel Confirm/reconnect.
+- `MultiplayerConnectionArchitectureMigration.RunBatch`: PASS; `MultiplayerCodePresentation` y `MultiplayerConnectionArchitecture` validation integradas en `ProjectAuditRunner.RunBatch`.
+- Unity Editor `2022.3.62f3`: ProjectAuditRunner PASS, 3/3 escenas y 250/250 prefabs inspeccionados, 0 Missing Scripts, 186 UnityEvents persistentes con 0 métodos sin resolver, 427 AnimationEvents con 0 candidatos sin resolver. Persisten dos referencias FTRuntime.SwfClip `_clip` ajenas a este trabajo: `Zombie_digger/Digger_rising_dirt` y `level0/New/Zombie_boss.fla._Stage_`.
+- Auditoría estática: 513 scripts, 416 clips, 155 controllers, 250 prefabs, 3 escenas, 6.640 metas, 0 GUID duplicados. Generadores de informes ejecutados y `Assets/SCRIPT_MAP.csv` actualizado.
+- Suite Python completa: **205/205 PASS**; `py_compile` de herramientas afectadas PASS; `git diff --check` PASS (solo avisos Git de normalización LF/CRLF, sin errores de whitespace).
+
+### Pendientes explícitos
+
+1. Ejecutar Play Mode con host LAN, host Relay y cliente remoto para comprobar conexión real, timeout, desconexión, reconexión y presentación visual. No se ejecutó una conexión Relay real ni se construyó un Player standalone.
+2. Si se desea mostrar progreso/éxito dentro de los formularios, diseñar primero un status view; no existen TMP targets actuales. Los errores ya usan el LogPanel existente.
+3. Recuperar los dos clips SWF ausentes indicados arriba; no crear placeholders ni asignar assets inventados.
+4. Revisar el diff completo y mantener los cambios locales sin publicar hasta autorización expresa.
+
+## Actualización de integración de sesión y eventos (14-12-2026)
+
+Esta actualización supersede el estado de validación y ciclo de vida descrito en las secciones inmediatamente anteriores; no altera los pendientes de Play Mode ni los hallazgos SWF ajenos al PR.
+
+- `MultiplayerSessionService` implementa los tres eventos del contrato (`ConnectionEstablished`, `ConnectionMessageRequested`, `ConnectionConfirmRequested`) y reenvía los eventos del `OnlineNetworkClient` con payload y flag de reconexión intactos. No se añadieron accessors/eventos artificiales.
+- `EnsureClientEventSubscription` solo suscribe mientras el servicio está activo, evita duplicados por identidad CLR, cambia correctamente de instancia cliente y limpia referencias de clientes destruidos. `OnlineNetworkClient.OnDestroy` libera sus tres listas de invocación; `MultiplayerUI` y el servicio retiran sus listeners en disable/destroy.
+- El Preview Scene ejecuta los productores reales: `ConnectSuccess`, `ProcessConnection` con rechazo del servidor y `WaitLog` con timeout. Verifica forwarding exactamente una vez, estado online del productor de éxito, mensaje/flag de reconexión, confirmación de timeout, reemplazo de cliente y re-suscripción tras enable/disable.
+- `MultiplayerSessionService.OnDisable` aborta únicamente operaciones pendientes: consulta HTTP de IP pública, asignación Relay y handshake de cliente-only. Los guards posteriores a cada `await` cierran un host o cancelan un cliente si el servicio quedó inactivo antes de completar. No apaga sesiones ya establecidas. `FetchPublicIpAddress` no inicia HTTP si el servicio está deshabilitado; la cancelación invalida la generación y ejecuta `UnityWebRequest.Abort()` cuando hay una solicitud activa. `MultiplayerUI` coordina la cancelación al invalidar la navegación y ya no posee acceso HTTP.
+- El feedback sigue el recorrido real `OnlineNetworkClient` → `MultiplayerSessionService` → `MultiplayerUI` → `MultiplayerConnectionFeedbackAdapter` → `UIManager.LogPanel`. Los errores de formulario sin status TMP también usan LogPanel; progreso/éxito inline continúa sin mostrarse porque no existe un status view diseñado.
+- `ProjectAuditRunner.RunBatch` se ejecutó de nuevo con Unity 2022.3.62f3: compilación de scripts sin errores, `MultiplayerCodePresentation validation: PASS`, `MultiplayerConnectionArchitecture validation: PASS`, auditoría completa finalizada y exit code 0. La escena permaneció byte por byte igual durante la auditoría: SHA-256 `98BD5BEF4484B6042FBB45F7C5D6705208933EB43209DCBAF277A1134F57E316` antes y después.
+- La auditoría Editor inspeccionó 3/3 escenas y 250/250 prefabs, encontró 0 Missing Scripts, 186 UnityEvents persistentes sin métodos no resueltos y 427 AnimationEvents sin candidatos faltantes. Persisten dos referencias `_clip` de FTRuntime: sus GUID no tienen `.meta` en `Assets` y ambas referencias ya existen en `HEAD` (`Zombie_digger/Digger_rising_dirt` y `level0/New/Zombie_boss.fla._Stage_`); no se modificaron.
+- La única advertencia de compilación observada es preexistente y ajena a este trabajo: `ZombieManager.cs(1629,7)`, CS0219 (`num` asignada pero no usada). No hubo errores C#.
+- Generadores estáticos, inventarios, mapa de scripts e informes se regeneraron; `Assets/SCRIPT_MAP.csv` cubre 513 scripts, 0 metas/GUID faltantes, 0 filas obsoletas y conserva la única colisión histórica de basename `SwampStone.cs` sin fusionarla. Prefabs: no contienen los cuatro roots ni referencias a los adapters nuevos.
+- `python -m py_compile` de herramientas afectadas: PASS. Suite Python completa: **205/205 PASS**. `git diff --check`: PASS; Git solo avisa de normalización LF/CRLF en archivos preexistentes, sin errores de whitespace.
+- Estado Git final contrastado con `git fetch origin`: rama `refactor/architecture-audit`, HEAD `c731f578b994ec5c864a2f6d4b830e516f458b43`, upstream `origin/refactor/architecture-audit`, divergencia `0/0`, commits locales pendientes `0`, 47 archivos tracked modificados, 34 archivos nuevos, 0 eliminados y 0 staged. No se hizo commit, push ni merge; todo el trabajo local permanece sin publicar.
+- Límite funcional: no se ejecutó Play Mode, una conexión LAN/Relay real ni un Player standalone. Las pruebas Preview Scene no sustituyen la verificación de transporte con peers reales ni el orden de callbacks en runtime.
