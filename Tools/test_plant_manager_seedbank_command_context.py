@@ -35,10 +35,10 @@ class PlantManagerSeedBankCommandContextTests(unittest.TestCase):
     def test_manager_context_is_runtime_only_and_singleton_is_used_only_for_composition(self):
         self.assertIn("[NonSerialized] private ISeedBankPlantTransformationContext seedBankPlantTransformationContext", self.manager)
         awake = method_body(self.manager, "private void Awake()")
-        self.assertIn("BindExistingSeedBankPlantTransformationContext()", awake)
-        binding = method_body(self.manager, "private void BindExistingSeedBankPlantTransformationContext()")
+        self.assertIn("BindExistingSeedBankContexts()", awake)
+        binding = method_body(self.manager, "private void BindExistingSeedBankContexts()")
         self.assertIn("BindSeedBankPlantTransformationContext(SeedBank.Instance)", binding)
-        self.assertEqual(2, self.manager.count("SeedBank.Instance"))
+        self.assertEqual(3, self.manager.count("SeedBank.Instance"))
         self.assertNotIn("SeedBank.Instance", self.manager.replace(awake, "").replace(binding, ""))
 
     def test_start_plant_placement_uses_plant_transformation_context(self):

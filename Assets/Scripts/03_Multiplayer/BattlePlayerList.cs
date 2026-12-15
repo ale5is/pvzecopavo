@@ -841,6 +841,27 @@ public class BattlePlayerList : MonoBehaviour
                PvPSelector.Instance.IsSameTeam(playerName);
     }
 
+    private static UIPlantCardNC ResolveSelectedCardInfo(
+        PlantType plantType,
+        ZombieType zombieType)
+    {
+        UIPlantCardNC card = SeedChooser.Instance != null
+            ? SeedChooser.Instance.GetCardInfo(plantType)
+            : null;
+
+        if (card == null && ZombieChooser.Instance != null)
+            card = ZombieChooser.Instance.GetCardInfo(plantType);
+
+        if (card == null &&
+            zombieType != ZombieType.Nope &&
+            ZombieChooser.Instance != null)
+        {
+            card = ZombieChooser.Instance.GetCardInfo(zombieType);
+        }
+
+        return card;
+    }
+
     public void SelectCard(
         string playerName,
         PlantType plantType,
@@ -856,24 +877,7 @@ public class BattlePlayerList : MonoBehaviour
             return;
         }
 
-        UIPlantCardNC card = null;
-
-        if (SeedBank.Instance != null)
-        {
-            card =
-                SeedBank.Instance.GetPlantNc(
-                    plantType
-                );
-
-            if (card == null &&
-                zombieType != ZombieType.Nope)
-            {
-                card =
-                    SeedBank.Instance.GetZombieNc(
-                        zombieType
-                    );
-            }
-        }
+        UIPlantCardNC card = ResolveSelectedCardInfo(plantType, zombieType);
 
         if (card == null)
             return;

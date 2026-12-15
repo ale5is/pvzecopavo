@@ -2551,4 +2551,25 @@ Los dos consumidores dejaron de acceder directamente a `SeedBank.Instance`:
 
 ### 73.2 Siguiente consumidor
 
-Auditar `Mint` y `BattlePlayerList` por separado. No extraer un contrato común si uno requiere recursos/presentación y el otro estado/red. La escena Gameplay y las pruebas LAN/Relay reales siguen pendientes. PR #4 permanece abierto, Draft y sin merge.
+`Mint` y `BattlePlayerList` se completaron en la sección 74 usando contratos separados. La escena Gameplay y las pruebas LAN/Relay reales siguen pendientes. PR #4 permanece abierto, Draft y sin merge.
+
+## 74. Contexto de cooldown para Mint y lookup de carta para BattlePlayerList (15-12-2026)
+
+Los dos consumidores dejaron de acceder directamente a `SeedBank.Instance`, pero conservan responsabilidades separadas:
+
+- Nuevo `ISeedBankCooldownContext.ClearCooldown(PlantType)`. `SeedBank` lo adapta explícitamente a `ClearCD`, conservando `SeedBankCooldownService`, la validación de autoridad y el envío `SendHostCD`.
+- `PlantManager` enlaza el contexto de cooldown junto al de transformación en un único punto de composición. `SeedBank.Awake` y `OnDestroy` cubren el orden inverso y limpian ambos contratos por identidad. `PlantManagerSeedBankContextMigration` ahora verifica ambos campos, propiedades y órdenes de Awake.
+- `Mint.OverAwake` usa el contexto de cooldown para las tres prioridades originales: `CarryPlant`, planta principal y `ProtectPlant`. Se conserva el orden y el sonido de despertar cuando `ClearCD` devuelve true.
+- `BattlePlayerList` resuelve la vista de carta directamente mediante `SeedChooser.GetCardInfo(PlantType)`, fallback a `ZombieChooser.GetCardInfo(PlantType)` y luego `GetCardInfo(ZombieType)`. El orden coincide con `SeedBank.GetPlantNc`/`GetZombieNc`; no se movió lógica de red al selector.
+- No se cambiaron prefabs, escenas, campos serializados, payloads de red ni la autoridad de cooldown.
+
+### 74.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success` (5.09 s); `ProjectAuditRunner.RunBatch` terminó con código 0 y 24 migraciones Editor `PASS`, incluida la verificación de los dos contextos de PlantManager.
+- Suite Python: 420/420 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS.
+- Inventario: 578 scripts, 6.705 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas en `Assets/SCRIPT_MAP.csv`; `SwampStone.cs` sigue como única colisión de basename.
+- `SeedBank.Instance` bajó de 52 a 47 apariciones; `Mint` y `BattlePlayerList` quedaron en cero. `PlantManager` conserva tres usos en un único punto de composición para ambos contratos.
+
+### 74.2 Siguiente consumidor
+
+Los siguientes consumidores con dos referencias son `OnlineNetworkClient`, `OnlineNetworkServer`, `GuestPlayerManager`, `PlayerManager`, `OnlineSeedBank`, `UIPlantCardNC`, `ZombieChooser`, `StartButton` y `CreatePanel`. Auditar por responsabilidad y evitar agrupar contratos de red, UI y lifecycle. PR #4 permanece abierto, Draft y sin merge.

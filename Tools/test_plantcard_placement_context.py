@@ -48,7 +48,7 @@ class PlantCardPlacementContextTests(unittest.TestCase):
         self.assertNotIn("SeedBank.Instance", self.card)
 
     def test_seedbank_binds_context_before_every_plantcard_initialization(self):
-        self.assertIn("public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, ISeedBankPlantTransformationContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, IDropCardSpawnReceiver", self.seed_bank)
+        self.assertIn("public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, ISeedBankPlantTransformationContext, ISeedBankCooldownContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, IDropCardSpawnReceiver", self.seed_bank)
         paths = (
             ("private PlantCard SpawnDropCard(", "card.BindSeedBankContext(this)", "card.InitForDrop("),
             ("private PlantCard SpawnSkyCard(", "card.BindSeedBankContext(this)", "card.InitForSky("),

@@ -516,7 +516,7 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Suite Python: 410/410 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS. Inventario: 577 scripts, 6.704 `.meta`, cero GUID duplicados/faltantes, mapa completo; `SwampStone.cs` sigue como única colisión de basename.
 - `SeedBank.Instance` bajó de 61 a 55 apariciones; `UIPlantCard` y `Vase` quedaron en cero. `LvItemManager` conserva dos apariciones en un solo punto de composición para cubrir ambos órdenes de Awake.
 - Se publicó el lote en `66a2dba2304a143f4068fa320b72c6efcbe3aa8d` (`Decouple vase and remote card views from SeedBank singleton`). GitHub confirma PR #4 abierto, Draft, sin merge y con ese `head`; las auditorías Actions 183 (estática) y 74 (Unity) están en ejecución al registrar esta nota.
-- Siguiente consumidor: `PlantBase`, `Mint` y `BattlePlayerList` (3 referencias cada uno). `PlantBase` quedó completado en la actualización siguiente.
+- Siguiente consumidor: `Mint` y `BattlePlayerList` (3 referencias cada uno). Ambos quedaron completados en la actualización siguiente.
 
 ## Actualización de continuidad: PlantBase y contexto de placement (15-12-2026)
 
@@ -526,5 +526,17 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Unity 2022.3.62f3: `Tundra build success` (5.51 s), batch exit code 0 y 24 migraciones Editor `PASS`.
 - Suite Python: 415/415 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS. Inventario: 577 scripts, 6.704 `.meta`, cero GUID duplicados/faltantes y mapa completo.
 - `SeedBank.Instance` bajó de 55 a 52 apariciones; `PlantBase` quedó en cero. Los mayores consumidores restantes son `Mint` y `BattlePlayerList` (3 cada uno).
+- Se publicó el lote en `ceb9be16c7af5d7df57fc72a03d4123b0a60ff62` (`Route PlantBase placement through shared context`). GitHub confirma PR #4 abierto, Draft y sin merge. Actions run 184 (estática) terminó `success`; run 75 omitió el job Unity por la compuerta de licencia. La validación Unity confirmada es la ejecución local descrita arriba.
+- Siguiente: `Mint` y `BattlePlayerList`, completados en la actualización siguiente.
+
+## Actualización de continuidad: Mint y BattlePlayerList (15-12-2026)
+
+- Nuevo `ISeedBankCooldownContext.ClearCooldown(PlantType)`. `SeedBank` lo adapta a `ClearCD`, manteniendo `SeedBankCooldownService`, validación de autoridad y `SendHostCD`.
+- `PlantManager` enlaza el contexto de cooldown junto al de transformación en el mismo punto de composición; `SeedBank.Awake`/`OnDestroy` cubren el orden inverso y limpian ambos contratos por identidad. La migración Editor comprueba los dos contextos, propiedades y órdenes de Awake.
+- `Mint.OverAwake` consume el contexto para `CarryPlant`, planta principal y `ProtectPlant`, manteniendo prioridad, resultado de `ClearCD` y audio.
+- `BattlePlayerList` resuelve el preview mediante `SeedChooser.GetCardInfo(PlantType)`, fallback a `ZombieChooser.GetCardInfo(PlantType)` y después `GetCardInfo(ZombieType)`. No contiene `SeedBank.Instance` ni mezcla lookup de UI con la lógica de red.
+- Unity 2022.3.62f3: `Tundra build success` (5.09 s), batch exit code 0 y 24 migraciones Editor `PASS`.
+- Suite Python: 420/420 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS. Inventario: 578 scripts, 6.705 `.meta`, cero GUID duplicados/faltantes y mapa completo.
+- `SeedBank.Instance` bajó de 52 a 47 apariciones; `Mint` y `BattlePlayerList` quedaron en cero. `PlantManager` conserva tres usos en un solo punto de composición.
 - Este lote está local y pendiente de commit/push. PR #4 permanece abierto, Draft y sin merge.
-- Siguiente: auditar `Mint` y `BattlePlayerList` por separado, sin mezclar recursos/presentación con estado/red.
+- Siguiente: auditar los consumidores restantes con dos referencias (`OnlineNetworkClient`, `OnlineNetworkServer`, `GuestPlayerManager`, `PlayerManager`, `OnlineSeedBank`, `UIPlantCardNC`, `ZombieChooser`, `StartButton`, `CreatePanel`) sin agrupar responsabilidades distintas.

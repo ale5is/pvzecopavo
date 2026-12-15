@@ -7,9 +7,13 @@ public class PlantManager : MonoBehaviour
 	public static PlantManager Instance;
 
 	[NonSerialized] private ISeedBankPlantTransformationContext seedBankPlantTransformationContext;
+	[NonSerialized] private ISeedBankCooldownContext seedBankCooldownContext;
 
 	public ISeedBankPlantTransformationContext SeedBankPlantTransformationContext =>
 		seedBankPlantTransformationContext;
+
+	public ISeedBankCooldownContext SeedBankCooldownContext =>
+		seedBankCooldownContext;
 
 	public List<PlantBase> plants = new List<PlantBase>();
 
@@ -26,14 +30,17 @@ public class PlantManager : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
-		BindExistingSeedBankPlantTransformationContext();
+		BindExistingSeedBankContexts();
 		InitializePlantTypes();
 	}
 
-	private void BindExistingSeedBankPlantTransformationContext()
+	private void BindExistingSeedBankContexts()
 	{
 		if (SeedBank.Instance != null)
+		{
 			BindSeedBankPlantTransformationContext(SeedBank.Instance);
+			BindSeedBankCooldownContext(SeedBank.Instance);
+		}
 	}
 
 	public void BindSeedBankPlantTransformationContext(ISeedBankPlantTransformationContext context)
@@ -45,6 +52,17 @@ public class PlantManager : MonoBehaviour
 	{
 		if (ReferenceEquals(seedBankPlantTransformationContext, context))
 			seedBankPlantTransformationContext = null;
+	}
+
+	public void BindSeedBankCooldownContext(ISeedBankCooldownContext context)
+	{
+		seedBankCooldownContext = context;
+	}
+
+	public void UnbindSeedBankCooldownContext(ISeedBankCooldownContext context)
+	{
+		if (ReferenceEquals(seedBankCooldownContext, context))
+			seedBankCooldownContext = null;
 	}
 
 	private void InitializePlantTypes()
