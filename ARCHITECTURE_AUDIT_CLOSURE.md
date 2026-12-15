@@ -2441,7 +2441,7 @@ El siguiente bloque de mayor volumen es `UIPlantCardNC` (6 referencias). `GuestP
 
 ### 68.2 Siguiente consumidor
 
-Tras las migraciones de `PlantManager`, `Glove`, `GuestPlayerManager` y `UIPlantCardNC`/`ZombieChooser`, quedan 70 apariciones de `SeedBank.Instance` en el árbol; varias son puntos de composición de consumidores ya desacoplados. Los mayores consumidores funcionales pendientes son `RottenImitater` (5), `UIPlantCardAnimation`, `UIPlantCard` y `Vase` (4 cada uno), además de `PlantBase`, `Mint` y `BattlePlayerList` (3 cada uno). Mantener separado el trabajo de escena Gameplay y las pruebas LAN/Relay. PR #4 permanece Draft y sin merge.
+Tras las migraciones de `PlantManager`, `Glove`, `GuestPlayerManager` y `UIPlantCardNC`/`ZombieChooser`, quedaban 70 apariciones de `SeedBank.Instance`; `RottenImitater` se desacopla en la siguiente ampliación del contexto de PlantManager. PR #4 permanece Draft y sin merge.
 
 ## 69. Desacoplamiento de UIPlantCardNC respecto de SeedBank (15-12-2026)
 
@@ -2463,4 +2463,49 @@ Tras las migraciones de `PlantManager`, `Glove`, `GuestPlayerManager` y `UIPlant
 
 ### 69.2 Siguiente consumidor
 
-Los siguientes candidatos son `RottenImitater` (5), `UIPlantCardAnimation`, `UIPlantCard` y `Vase` (4 cada uno). PR #4 permanece Draft y sin merge.
+Los siguientes candidatos son `UIPlantCardAnimation`, `UIPlantCard` y `Vase` (4 cada uno), seguidos por `PlantBase`, `Mint` y `BattlePlayerList` (3 cada uno). PR #4 permanece Draft y sin merge.
+
+## 70. Contexto de transformaciones de plantas y desacoplamiento de RottenImitater (15-12-2026)
+
+Se consolidó el acceso runtime de `PlantManager` en un contrato de gameplay específico y se eliminó el uso directo de `SeedBank.Instance` en `RottenImitater`:
+
+- Nuevo `ISeedBankPlantTransformationContext` reúne `CheckPlant`, `PlantConfirm`, `CheckZombie` y `ZombieConfirm`, las cuatro operaciones que comparten la carga de plantas iniciales y las transformaciones de RottenImitater.
+- `PlantManager` expone `SeedBankPlantTransformationContext` y enlaza/desenlaza el contrato en ambos órdenes de Awake. `SeedBank` implementa el contrato y mantiene el binding por identidad. `PlantManager.LoadLvStartPlant` conserva sus argumentos y su cleanup; no depende del contrato de comandos de ChatInput/CreatePanel.
+- `RottenImitater.SpecialAnimEvent2` usa el contexto para elegir/validar/confirmar la planta y conserva `needSun=-2`, `spCode=0`, la exclusión de zombis, el comportamiento Hypno/Rat y la destrucción si falla. `SpecialAnimEvent3` conserva `needMoon=-2` y `ratZombie=false` al confirmar el zombi.
+- Si el contexto no está disponible, ambos eventos terminan el imitador de forma segura en vez de intentar una llamada a un singleton inexistente. El cliente continúa sin ejecutar la transformación autoritativa.
+- La migración Editor de PlantManager se renombró a `PlantManagerSeedBankContextMigration`; ahora comprueba el contrato compartido, la propiedad pública y el unbind por identidad en ambos órdenes.
+- No se cambiaron payloads de sincronización, RNG, selección de tipo, reglas PvP, autoridad del host ni campos serializados.
+
+### 70.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success` (3.65 s); `ProjectAuditRunner.RunBatch` terminó con código 0 y 22 migraciones `PASS`.
+- Suite Python: 398/398 PASS; `compileall Tools`: PASS; `git diff --check`: PASS (avisos LF/CRLF informativos).
+- Auditoría estática regenerada: 573 scripts, 6.700 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas en `Assets/SCRIPT_MAP.csv`; permanece `SwampStone.cs` como única colisión de basename.
+- Quedan 65 apariciones de `SeedBank.Instance` en el árbol, varias de ellas puntos de composición. Los siguientes consumidores funcionales más numerosos son `UIPlantCardAnimation`, `UIPlantCard` y `Vase` (4 cada uno); `PlantBase`, `Mint` y `BattlePlayerList` (3 cada uno).
+
+### 70.2 Siguiente paso
+
+Auditar `UIPlantCardAnimation` y el contrato `ISeedBankCardSelectionPresentation`, que ya centraliza el registro de animaciones, antes de modificar el lifecycle de esas vistas. Después revisar `UIPlantCard` y `Vase`. La escena Gameplay y la validación funcional LAN/Relay siguen pendientes; PR #4 debe permanecer Draft y sin merge.
+
+## 70. Contexto de transformaciones para PlantManager y RottenImitater (15-12-2026)
+
+`RottenImitater` dejó de acceder directamente a `SeedBank.Instance` para validar y confirmar las transformaciones que generan una planta o un zombi:
+
+- Se añadió `ISeedBankPlantTransformationContext`, limitado a `CheckPlant`, `PlantConfirm`, `CheckZombie` y `ZombieConfirm`. `SeedBank` implementa los cuatro miembros explícitamente mediante las APIs actuales; no se duplicaron reglas de placement.
+- `PlantManager` reemplaza su dependencia anterior de `ISeedBankCommandContext` por el contrato de transformación, lo expone como referencia runtime y enlaza/desenlaza por identidad. `SeedBank.Awake`/`OnDestroy` cubren el orden inverso.
+- `PlantManager.LoadLvStartPlant` mantiene el guard de host, el recorrido de `StartPlants`, shuffle IZombie, coste `-2`, `spCode=3` y destrucción de instancias rechazadas. `RottenImitater.SpecialAnimEvent2/3` conserva la autoridad del host, el coste `-2`, `spCode=0` para plantas, el player, y el comportamiento Hypno/Rat; el argumento `isRat=false` mantiene la llamada zombi original.
+- La nueva `PlantManagerSeedBankContextMigration` sustituye la prueba del contrato genérico anterior y comprueba ambos órdenes de Awake, la referencia expuesta y el unbind al destruir SeedBank. Está integrada en `ProjectAuditRunner.RunBatch`.
+- No se cambiaron campos serializados, prefabs, DTO, IDs de mensajes, transporte, autoridad ni estructura de escenas.
+
+### 70.1 Validación
+
+- Primera compilación: detectó `CS1739` por el nombre de argumento `ratZombie`, que no coincide con la firma `isRat` del contrato. Se corrigió la llamada a argumento posicional y se repitió la ejecución.
+- Unity 2022.3.62f3: `Tundra build success` (3.65 s); `ProjectAuditRunner.RunBatch` terminó con código 0 y las 22 migraciones Editor informaron `PASS`, incluidas `PlantManagerSeedBankContextMigration` y `UIPlantCardNCSeedBankContextMigration`.
+- Suite Python: 398/398 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS.
+- Inventario: 573 scripts, 6.700 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas en `Assets/SCRIPT_MAP.csv`; `SwampStone.cs` sigue como única colisión de basename.
+- Las referencias `SeedBank.Instance` bajaron de 70 a 65; `RottenImitater` ya no tiene ninguna. Los consumidores con más referencias restantes son `UIPlantCardAnimation`, `UIPlantCard` y `Vase` (4 cada uno).
+- Los CSV/logs regenerados en `AuditReports` y `Temp` se mantienen fuera del commit como artefactos de validación. El resumen reproducible queda registrado en esta sección y `CONTINUATION_STATUS.md`.
+
+### 70.2 Siguiente consumidor
+
+Auditar `UIPlantCardAnimation`, `UIPlantCard` y `Vase` por separado, comprobando si cada referencia es composición, presentación o una operación de gameplay. No ampliar el contrato de transformaciones para cubrir responsabilidades ajenas. PR #4 permanece abierto, Draft y sin merge.

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, IDropCardSpawnReceiver
+public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, ISeedBankPlantTransformationContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -339,7 +339,7 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         if (Glove.Instance != null)
             Glove.Instance.BindSeedBankContext(this);
         if (PlantManager.Instance != null)
-            PlantManager.Instance.BindSeedBankCommandContext(this);
+            PlantManager.Instance.BindSeedBankPlantTransformationContext(this);
         if (LVManager.Instance != null)
             LVManager.Instance.BindSeedBankContext(this);
         if (PlayerManager.Instance != null)
@@ -366,7 +366,7 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         if (Glove.Instance != null)
             Glove.Instance.UnbindSeedBankContext(this);
         if (PlantManager.Instance != null)
-            PlantManager.Instance.UnbindSeedBankCommandContext(this);
+            PlantManager.Instance.UnbindSeedBankPlantTransformationContext(this);
         if (LVManager.Instance != null)
             LVManager.Instance.UnbindSeedBankContext(this);
         if (PlayerManager.Instance != null)
