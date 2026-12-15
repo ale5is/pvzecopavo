@@ -2478,7 +2478,7 @@ Se consolidó el acceso runtime de `PlantManager` en un contrato de gameplay esp
 
 ### 70.1 Validación
 
-- Unity 2022.3.62f3: `Tundra build success` (3.65 s); `ProjectAuditRunner.RunBatch` terminó con código 0 y 22 migraciones `PASS`.
+- Unity 2022.3.62f3: `Tundra build success` (0.28 s, incremental); `ProjectAuditRunner.RunBatch` terminó con código 0 y 22 migraciones `PASS`.
 - Suite Python: 398/398 PASS; `compileall Tools`: PASS; `git diff --check`: PASS (avisos LF/CRLF informativos).
 - Auditoría estática regenerada: 573 scripts, 6.700 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas en `Assets/SCRIPT_MAP.csv`; permanece `SwampStone.cs` como única colisión de basename.
 - Quedan 65 apariciones de `SeedBank.Instance` en el árbol, varias de ellas puntos de composición. Los siguientes consumidores funcionales más numerosos son `UIPlantCardAnimation`, `UIPlantCard` y `Vase` (4 cada uno); `PlantBase`, `Mint` y `BattlePlayerList` (3 cada uno).

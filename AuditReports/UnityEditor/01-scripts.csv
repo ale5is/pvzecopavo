@@ -23,10 +23,10 @@
 "Assets/Editor/OnlineNetworkClientSeedBankContextMigration.cs",4294,1,2,0,4,6,0
 "Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs",4367,1,3,0,4,5,0
 "Assets/Editor/PlantCardPlacementContextMigration.cs",2593,2,13,0,1,0,0
-"Assets/Editor/PlantManagerSeedBankCommandContextMigration.cs",4616,1,2,0,5,6,0
+"Assets/Editor/PlantManagerSeedBankContextMigration.cs",5582,1,2,0,5,6,0
 "Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs",4833,1,2,0,5,6,0
 "Assets/Editor/ProfileStorageServiceMigration.cs",6947,1,4,0,0,0,0
-"Assets/Editor/ProjectAuditRunner.cs",101052,1,45,2,16,0,0
+"Assets/Editor/ProjectAuditRunner.cs",101045,1,45,2,16,0,0
 "Assets/Editor/SceneOwnershipReferenceAudit.cs",16350,1,9,0,7,0,0
 "Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs",28638,2,16,0,1,0,0
 "Assets/Editor/SeedBankCardSelectionServiceMigration.cs",4748,2,1,0,0,0,0
@@ -84,6 +84,7 @@
 "Assets/Scripts/00_Core/ISeedBankCommandContext.cs",436,1,0,0,0,0,0
 "Assets/Scripts/00_Core/ISeedBankNetworkContext.cs",1127,1,0,0,0,0,0
 "Assets/Scripts/00_Core/ISeedBankPersistenceContext.cs",327,1,0,0,0,0,0
+"Assets/Scripts/00_Core/ISeedBankPlantTransformationContext.cs",552,1,0,0,0,0,0
 "Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs",126,1,0,0,0,0,0
 "Assets/Scripts/00_Core/ISeedBankSettingsContext.cs",218,1,0,0,0,0,0
 "Assets/Scripts/00_Core/IUIFocusOverlay.cs",198,1,0,0,0,0,0
@@ -96,7 +97,7 @@
 "Assets/Scripts/00_Core/NormalSprite.cs",3456,1,2,2,0,0,1
 "Assets/Scripts/00_Core/NormalSpriteCatalog.cs",1461,1,0,0,0,0,0
 "Assets/Scripts/00_Core/PerformanceMode.cs",11938,2,6,0,0,0,0
-"Assets/Scripts/00_Core/PlantManager.cs",15565,1,19,1,0,0,0
+"Assets/Scripts/00_Core/PlantManager.cs",15871,1,19,1,0,0,0
 "Assets/Scripts/00_Core/ProfileStorageService.cs",7890,1,7,0,0,0,0
 "Assets/Scripts/00_Core/SceneInputCompat.cs",6208,1,12,3,0,6,0
 "Assets/Scripts/00_Core/StartSceneManager.cs",2499,1,5,2,0,1,0
@@ -204,7 +205,7 @@
 "Assets/Scripts/01_Gameplay/Plants/PuffShroom.cs",2132,1,5,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/Pumpkin.cs",3446,1,11,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/Repeater.cs",2466,1,7,0,0,0,0
-"Assets/Scripts/01_Gameplay/Plants/RottenImitater.cs",3595,1,7,0,0,0,0
+"Assets/Scripts/01_Gameplay/Plants/RottenImitater.cs",4015,1,7,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/ScaredyShroom.cs",3411,1,10,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/SeaShroom.cs",2382,1,5,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/SnowpeaShooter.cs",2135,1,6,0,0,0,0
@@ -492,7 +493,7 @@
 "Assets/Scripts/05_UI/OverPanel.cs",368,1,2,0,0,0,0
 "Assets/Scripts/05_UI/PlantCard.cs",45181,1,36,2,0,7,2
 "Assets/Scripts/05_UI/SaveOption.cs",3273,1,6,0,0,0,0
-"Assets/Scripts/05_UI/SeedBank.cs",53339,2,56,4,0,3,2
+"Assets/Scripts/05_UI/SeedBank.cs",53400,2,56,4,0,3,2
 "Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs",5692,1,14,0,0,0,4
 "Assets/Scripts/05_UI/SeedCChangePage.cs",1072,1,4,1,0,0,0
 "Assets/Scripts/05_UI/SeedChooser.cs",15155,1,21,4,0,0,8
