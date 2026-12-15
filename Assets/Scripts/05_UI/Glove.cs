@@ -7,6 +7,8 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 {
 	public static Glove Instance;
 
+	[System.NonSerialized] private IGloveSeedBankContext seedBankContext;
+
 	public Transform Indicator;
 
 	public Sprite AllGlove1;
@@ -67,7 +69,7 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 			{
 				return;
 			}
-			SeedBank.Instance.AllCancelPlace(NoSelect: true);
+			seedBankContext?.CancelAllCardPlacement(cancelSelection: true);
 			CobCannonTarget.Instance.StopAim();
 			isGlove = value;
 			if (IsGlove)
@@ -97,6 +99,25 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 	private void Awake()
 	{
 		Instance = this;
+		if (SeedBank.Instance != null)
+			BindSeedBankContext(SeedBank.Instance);
+	}
+
+	private void OnDestroy()
+	{
+		if (ReferenceEquals(Instance, this))
+			Instance = null;
+	}
+
+	public void BindSeedBankContext(IGloveSeedBankContext context)
+	{
+		seedBankContext = context;
+	}
+
+	public void UnbindSeedBankContext(IGloveSeedBankContext context)
+	{
+		if (ReferenceEquals(seedBankContext, context))
+			seedBankContext = null;
 	}
 
 	public void CancelShovel()
@@ -168,7 +189,8 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 		{
 			if (currPlant != null)
 			{
-				if (SeedBank.Instance.CheckPlant(currPlant, gridPointByMouse, -2, currPlant.PlacePlayer))
+				if (seedBankContext != null &&
+					seedBankContext.CheckPlant(currPlant, gridPointByMouse, -2, currPlant.PlacePlayer))
 				{
 					if (GameManager.Instance.isClient)
 					{
@@ -368,8 +390,8 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 			}
 
 			if (!isPlantGrove ||
-				SeedBank.Instance == null ||
-				!SeedBank.Instance.CheckPlant(
+				seedBankContext == null ||
+				!seedBankContext.CheckPlant(
 					plantBase,
 					gridByWorldPos,
 					-2,
@@ -410,8 +432,8 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 				return;
 			}
 
-			if (SeedBank.Instance == null ||
-				!SeedBank.Instance.CheckZombie(
+			if (seedBankContext == null ||
+				!seedBankContext.CheckZombie(
 					zombieBase.zombieType,
 					gridByWorldPos,
 					-2,

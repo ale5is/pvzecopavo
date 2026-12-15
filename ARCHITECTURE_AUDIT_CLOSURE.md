@@ -2398,4 +2398,25 @@ Las nueve referencias de `ChatInput` quedan reducidas al binding de composición
 
 ### 66.2 Siguiente auditoría de consumidores
 
-El inventario global registró 83 apariciones de `SeedBank.Instance` antes de esta migración; varias son puntos de composición ya protegidos por contratos. Los consumidores directos restantes con más referencias incluyen `Glove`, `UIPlantCardNC` y `GuestPlayerManager` (6 cada uno), `RottenImitater` (5), y `Vase`, `UIPlantCardAnimation` y `UIPlantCard` (4 cada uno). Deben revisarse por responsabilidad y autoridad antes de elegir el siguiente contrato; no se deben eliminar accesos de composición necesarios. PR #4 permanece Draft y sin merge.
+El inventario global registró 83 apariciones de `SeedBank.Instance` antes de las migraciones de `PlantManager` y `Glove`; varias son puntos de composición ya protegidos por contratos. Tras esas dos migraciones quedan 78 apariciones en el árbol, incluyendo puntos de composición de los componentes ya desacoplados. Los consumidores funcionales restantes con más referencias incluyen `UIPlantCardNC` y `GuestPlayerManager` (6 cada uno), `RottenImitater` (5), y `Vase`, `UIPlantCardAnimation` y `UIPlantCard` (4 cada uno). Deben revisarse por responsabilidad y autoridad antes de elegir el siguiente contrato; no se deben eliminar accesos de composición necesarios. PR #4 permanece Draft y sin merge.
+
+## 67. Desacoplamiento del control Glove respecto de SeedBank (15-12-2026)
+
+`Glove` dejó de consultar directamente `SeedBank.Instance` para cancelar la colocación y validar destinos de plantas/zombis:
+
+- Nuevo contrato mínimo `IGloveSeedBankContext`: `CancelAllCardPlacement`, `CheckPlant` y `CheckZombie`. `SeedBank` lo implementa sin duplicar reglas de validación.
+- `Glove` enlaza el contexto en `Awake` si `SeedBank` ya existe; `SeedBank.Awake` cubre el orden inverso y `SeedBank.OnDestroy` desvincula por identidad. `Glove.OnDestroy` limpia su singleton solo cuando corresponde.
+- El setter `IsGlove` conserva la cancelación completa con `NoSelect=true`; la comprobación local de movimiento de plantas y las revalidaciones host de `SynClient` usan el mismo contrato. Se conserva el rechazo por permisos de modo/equipo, ID, destino inválido y reglas de placement.
+- `GloveSeedBankContextMigration` valida ambos órdenes de Awake y el unbind al destruir SeedBank; está integrada en `ProjectAuditRunner.RunBatch`.
+- No se cambiaron payloads de `ToolApply`, IDs, autoridad host, reglas PvP, ni la ejecución de `MoveToGrid`/`TeleportTo`.
+
+### 67.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success` (4.79 s); `ProjectAuditRunner.RunBatch` terminó con código 0.
+- `GloveSeedBankContextMigration` informó `PASS`; las 20 migraciones Editor registradas completaron sin errores.
+- Suite Python: 381/381 PASS; `compileall Tools`: PASS; `git diff --check`: PASS (avisos LF/CRLF informativos).
+- Auditoría estática regenerada: 568 scripts, 6.695 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas en `Assets/SCRIPT_MAP.csv`; permanece `SwampStone.cs` como única colisión de basename.
+
+### 67.2 Siguiente consumidor
+
+El siguiente bloque de mayor volumen es `UIPlantCardNC` (6 referencias) y `GuestPlayerManager` (6). Deben analizarse por separado: el primero combina presentación y selección de cartas; el segundo combina selección de cartas locales, placement y ciclo de cartas de cinta. Reutilizar `IPlantCardSeedBankContext` o `ISeedBankNetworkContext` solo si cubren exactamente el contrato requerido, sin ampliar dependencias ajenas. PR #4 permanece Draft y sin merge.
