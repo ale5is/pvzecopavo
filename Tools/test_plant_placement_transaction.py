@@ -74,7 +74,7 @@ class PlantPlacementTransactionTests(unittest.TestCase):
             "Assets/Scripts/01_Gameplay/Plants/RottenImitater.cs": "bool placed = SeedBank.Instance.PlantConfirm(",
             "Assets/Scripts/01_Gameplay/World/Roof.cs": "!SeedBank.Instance.PlantConfirm(",
             "Assets/Scripts/03_Multiplayer/ChatInput.cs": "if (seedBankCommandContext.PlantConfirm(",
-            "Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs": "bool placed = SeedBank.Instance.PlantConfirm(",
+            "Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs": "bool placed = seedBankContext.PlantConfirm(",
             "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs": "!seedBankNetworkContext.PlantConfirm(",
             "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs": "!seedBankNetworkContext.PlantConfirm(",
             "Assets/Scripts/05_UI/CreatePanel.cs": "bool placed =",

@@ -1976,30 +1976,30 @@ Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,controls,GuestControlP
 Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,color,Color,public,,public-field-candidate,26,"[Header(""Visual"")]"
 Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,cursorVisual,GameObject,public,,public-field-candidate,29,
 Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,cursorText,TextMesh,public,,public-field-candidate,31,
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,slots,List<Slot>,public,,public-field-candidate,36,"[Header(""Jugadores locales 1 a 4"")]"
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,defaultCursorVisual,GameObject,public,,public-field-candidate,45,"[Header(""Cursor"")]"
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,defaultCursorText,TextMesh,public,,public-field-candidate,48,
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,cursorSizeFactor,float,public,,public-field-candidate,50,"[Range(0.2f, 1.5f)]"
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,cursorOffset,Vector2,public,,public-field-candidate,53,
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,tintTextWithPlayerColor,bool,public,,public-field-candidate,56,
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,showPlayerName,bool,public,,public-field-candidate,59,
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,guestCanCollect,bool,public,,public-field-candidate,62,"[Header(""Recoleccion"")]"
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,collectRadius,float,public,,public-field-candidate,66,"[Range(0.05f, 1.5f)]"
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,includeTriggerColliders,bool,public,,public-field-candidate,70,
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,input,AutoJoinInput,public,,public-field-candidate,83,
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,activateKey,KeyCode,public,,public-field-candidate,84,
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,deactivateKey,KeyCode,public,,public-field-candidate,85,
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,enabled,bool,public,,public-field-candidate,86,
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,autoAssignGuests,bool,public,,public-field-candidate,89,"[Header(""Asignacion automatica de Guest"")]
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,slots,List<Slot>,public,,public-field-candidate,38,"[Header(""Jugadores locales 1 a 4"")]"
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,defaultCursorVisual,GameObject,public,,public-field-candidate,47,"[Header(""Cursor"")]"
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,defaultCursorText,TextMesh,public,,public-field-candidate,50,
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,cursorSizeFactor,float,public,,public-field-candidate,52,"[Range(0.2f, 1.5f)]"
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,cursorOffset,Vector2,public,,public-field-candidate,55,
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,tintTextWithPlayerColor,bool,public,,public-field-candidate,58,
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,showPlayerName,bool,public,,public-field-candidate,61,
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,guestCanCollect,bool,public,,public-field-candidate,64,"[Header(""Recoleccion"")]"
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,collectRadius,float,public,,public-field-candidate,68,"[Range(0.05f, 1.5f)]"
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,includeTriggerColliders,bool,public,,public-field-candidate,72,
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,input,AutoJoinInput,public,,public-field-candidate,85,
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,activateKey,KeyCode,public,,public-field-candidate,86,
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,deactivateKey,KeyCode,public,,public-field-candidate,87,
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,enabled,bool,public,,public-field-candidate,88,
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,autoAssignGuests,bool,public,,public-field-candidate,91,"[Header(""Asignacion automatica de Guest"")]
     [Tooltip(""Todos los Guest empiezan desactivados. El primer input que pulse su boton de activar toma el siguiente slot libre de Jugador 2 a 4."")]"
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,gamepadBinding,AutoJoinBinding,public,,public-field-candidate,93,
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,wasdBinding,AutoJoinBinding,public,,public-field-candidate,101,
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,arrowsBinding,AutoJoinBinding,public,,public-field-candidate,109,
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,autoJoinDefaultsApplied,bool,private,,SerializeField,122,[SerializeField]
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,dontDestroyOnLoad,bool,public,,public-field-candidate,125,"[Header(""General"")]"
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,guestsUseConveyorBelt,bool,private,,SerializeField,162,"[Header(""Conveyor belt"")]
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,gamepadBinding,AutoJoinBinding,public,,public-field-candidate,95,
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,wasdBinding,AutoJoinBinding,public,,public-field-candidate,103,
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,arrowsBinding,AutoJoinBinding,public,,public-field-candidate,111,
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,autoJoinDefaultsApplied,bool,private,,SerializeField,124,[SerializeField]
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,dontDestroyOnLoad,bool,public,,public-field-candidate,127,"[Header(""General"")]"
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,guestsUseConveyorBelt,bool,private,,SerializeField,164,"[Header(""Conveyor belt"")]
     [SerializeField]"
-Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,beltMaxSelectableLocalX,float,private,,SerializeField,168,[SerializeField]
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,beltMaxSelectableLocalX,float,private,,SerializeField,170,[SerializeField]
 Assets/Scripts/03_Multiplayer/Messages/AddCardBag.cs,CardTypes,List<CardType>,public,,public-field-candidate,8,
 Assets/Scripts/03_Multiplayer/Messages/CardSpawn.cs,OnlineId,int,public,,public-field-candidate,8,
 Assets/Scripts/03_Multiplayer/Messages/CardSpawn.cs,spawnType,SpawnCardType,public,,public-field-candidate,10,

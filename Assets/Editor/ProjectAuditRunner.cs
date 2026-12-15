@@ -100,6 +100,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.ChatInputSeedBankCommandContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.CreatePanelSeedBankCommandContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GloveSeedBankContextMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.GuestPlayerManagerSeedBankContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GameManagerSeedBankPersistenceContextMigration.ValidateCurrentProject();
             Debug.Log("[PvZ Audit] Completed. Reports: " + GetOutputDirectory());
         }

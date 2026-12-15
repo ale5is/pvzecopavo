@@ -2419,4 +2419,26 @@ El inventario global registró 83 apariciones de `SeedBank.Instance` antes de la
 
 ### 67.2 Siguiente consumidor
 
-El siguiente bloque de mayor volumen es `UIPlantCardNC` (6 referencias) y `GuestPlayerManager` (6). Deben analizarse por separado: el primero combina presentación y selección de cartas; el segundo combina selección de cartas locales, placement y ciclo de cartas de cinta. Reutilizar `IPlantCardSeedBankContext` o `ISeedBankNetworkContext` solo si cubren exactamente el contrato requerido, sin ampliar dependencias ajenas. PR #4 permanece Draft y sin merge.
+El siguiente bloque de mayor volumen es `UIPlantCardNC` (6 referencias). `GuestPlayerManager` (6 referencias al iniciar esta auditoría) se desacopla en el lote siguiente con un contrato local específico. `UIPlantCardNC` combina presentación y selección de cartas; revisar si se puede reutilizar `IPlantCardSeedBankContext` sin ampliar dependencias ajenas. PR #4 permanece Draft y sin merge.
+
+## 68. Desacoplamiento de GuestPlayerManager respecto de SeedBank (15-12-2026)
+
+`GuestPlayerManager` dejó de consultar directamente `SeedBank.Instance` para colocar plantas con los jugadores locales y recorrer las cartas activas:
+
+- Nuevo contrato mínimo `IGuestPlayerSeedBankContext`: `SlotCards`, `CheckPlant`, `PlantConfirm` y `RemoveDropCard`. `SeedBank` implementa el contrato usando los miembros públicos ya existentes.
+- `GuestPlayerManager.Awake` delega la composición en `BindExistingSeedBankContext`; `SeedBank.Awake` enlaza el orden inverso y `SeedBank.OnDestroy` desvincula por identidad. La referencia es `[NonSerialized]`.
+- `PlaceGuestPlant` conserva los guards, el cálculo de `needSun` (carta de cinta frente a carta normal), el código `2` para Imitater, la secuencia CheckPlant/PlantConfirm y la destrucción de la planta provisional si la colocación falla.
+- Para cartas de cinta, la eliminación sigue ocurriendo solo después de confirmar la colocación: se elimina de `beltCardSet`, se limpia la selección del jugador y se retira la carta mediante `RemoveDropCard`.
+- `ShouldRun` y la recopilación de slots leen el contexto inyectado. `GuestPlayerManagerSeedBankContextMigration` verifica ambos órdenes de inicialización y el unbind; está integrada en `ProjectAuditRunner.RunBatch`.
+- No se cambiaron perfiles de controles, asignación automática de mandos, slots serializados, autoridad host, payloads de red ni ciclo de vida de los jugadores invitados.
+
+### 68.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success` (5.07 s); `ProjectAuditRunner.RunBatch` terminó con código 0.
+- `GuestPlayerManagerSeedBankContextMigration` informó `PASS`; las 21 migraciones Editor registradas completaron.
+- Suite Python: 386/386 PASS; `compileall Tools`: PASS; `git diff --check`: PASS (avisos LF/CRLF informativos).
+- Auditoría estática regenerada: 570 scripts, 6.697 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas en `Assets/SCRIPT_MAP.csv`; permanece `SwampStone.cs` como única colisión de basename.
+
+### 68.2 Siguiente consumidor
+
+Tras las migraciones de `PlantManager`, `Glove` y `GuestPlayerManager`, quedan 74 apariciones de `SeedBank.Instance` en el árbol; varias son puntos de composición de consumidores ya desacoplados. Los mayores consumidores funcionales pendientes son `UIPlantCardNC` (6), `RottenImitater` (5), `Vase`, `UIPlantCardAnimation` y `UIPlantCard` (4 cada uno), además de `PlantBase`, `Mint` y `BattlePlayerList` (3 cada uno). Priorizar `UIPlantCardNC` tras revisar su relación con `SeedChooser`/`ZombieChooser`; mantener separado el trabajo de escena Gameplay y las pruebas LAN/Relay. PR #4 permanece Draft y sin merge.

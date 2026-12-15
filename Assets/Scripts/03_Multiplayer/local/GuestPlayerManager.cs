@@ -33,6 +33,8 @@ public class GuestPlayerManager : MonoBehaviour
 
     public static GuestPlayerManager Instance;
 
+    [NonSerialized] private IGuestPlayerSeedBankContext seedBankContext;
+
     [Header("Jugadores locales 1 a 4")]
     public List<Slot> slots = new List<Slot>
     {
@@ -294,6 +296,7 @@ public class GuestPlayerManager : MonoBehaviour
         }
 
         Instance = this;
+        BindExistingSeedBankContext();
 
         EnsureFourSlots();
 
@@ -322,6 +325,23 @@ public class GuestPlayerManager : MonoBehaviour
         }
 
         BuildPlayers();
+    }
+
+    private void BindExistingSeedBankContext()
+    {
+        if (SeedBank.Instance != null)
+            BindSeedBankContext(SeedBank.Instance);
+    }
+
+    public void BindSeedBankContext(IGuestPlayerSeedBankContext context)
+    {
+        seedBankContext = context;
+    }
+
+    public void UnbindSeedBankContext(IGuestPlayerSeedBankContext context)
+    {
+        if (ReferenceEquals(seedBankContext, context))
+            seedBankContext = null;
     }
 
     private void EnsureFourSlots()
@@ -863,7 +883,7 @@ public class GuestPlayerManager : MonoBehaviour
                 ? card.NeedSun
                 : -1;
 
-        if (SeedBank.Instance == null)
+        if (seedBankContext == null)
             return;
 
         if (PlantManager.Instance == null)
@@ -889,7 +909,7 @@ public class GuestPlayerManager : MonoBehaviour
             return;
 
         bool valid =
-            SeedBank.Instance.CheckPlant(
+            seedBankContext.CheckPlant(
                 plant,
                 grid,
                 needSun,
@@ -910,7 +930,7 @@ public class GuestPlayerManager : MonoBehaviour
                 ? 2
                 : 0;
 
-        bool placed = SeedBank.Instance.PlantConfirm(
+        bool placed = seedBankContext.PlantConfirm(
             plant,
             grid,
             needSun,
@@ -934,7 +954,7 @@ public class GuestPlayerManager : MonoBehaviour
 
             player.ClearSelectedCard();
 
-            SeedBank.Instance.RemoveDropCard(
+            seedBankContext.RemoveDropCard(
                 card
             );
         }
@@ -1192,7 +1212,7 @@ public class GuestPlayerManager : MonoBehaviour
         }
 
         if (
-            SeedBank.Instance == null ||
+            seedBankContext == null ||
             LV.Instance == null
         )
         {
@@ -1271,7 +1291,7 @@ public class GuestPlayerManager : MonoBehaviour
         cardBuffer.Clear();
 
         IReadOnlyList<PlantCard> cards =
-            SeedBank.Instance.SlotCards;
+            seedBankContext.SlotCards;
 
         for (
             int i = 0;

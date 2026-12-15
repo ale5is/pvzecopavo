@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IGloveSeedBankContext, IDropCardSpawnReceiver
+public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -284,6 +284,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
     private void Awake()
     {
         Instance = this;
+        if (GuestPlayerManager.Instance != null)
+            GuestPlayerManager.Instance.BindSeedBankContext(this);
         if (Glove.Instance != null)
             Glove.Instance.BindSeedBankContext(this);
         if (PlantManager.Instance != null)
@@ -308,6 +310,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
 
     private void OnDestroy()
     {
+        if (GuestPlayerManager.Instance != null)
+            GuestPlayerManager.Instance.UnbindSeedBankContext(this);
         if (Glove.Instance != null)
             Glove.Instance.UnbindSeedBankContext(this);
         if (PlantManager.Instance != null)
