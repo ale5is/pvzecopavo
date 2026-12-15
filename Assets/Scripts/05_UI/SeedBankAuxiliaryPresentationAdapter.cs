@@ -6,12 +6,14 @@ using UnityEngine;
 /// and world-space resource-counter views. Legacy facades remain available to
 /// older callers while SeedBank no longer owns those presentation references.
 /// </summary>
-public sealed class SeedBankAuxiliaryPresentationAdapter : MonoBehaviour, ISeedBankAuxiliaryPresentation, ISeedBankResourcePresentation, ISeedBankCardSelectionPresentation
+public sealed class SeedBankAuxiliaryPresentationAdapter : MonoBehaviour, ISeedBankAuxiliaryPresentation, ISeedBankResourcePresentation, ISeedBankCardSelectionPresentation, ISeedBankCardAnimationRegistry
 {
     [SerializeField] private ConveyorBelt conveyorBelt;
     [SerializeField] private SlotMachine slotMachine;
     [SerializeField] private TextMesh sunNumText;
     [SerializeField] private TextMesh moonNumText;
+
+    private readonly List<UIPlantCardAnimation> activeCardAnimations = new List<UIPlantCardAnimation>();
 
     public bool HasConveyorBelt => conveyorBelt != null;
     public bool HasSlotMachine => slotMachine != null;
@@ -103,7 +105,7 @@ public sealed class SeedBankAuxiliaryPresentationAdapter : MonoBehaviour, ISeedB
         }
 
         animation.transform.SetParent(UIManager.Instance.transform);
-        animation.CreateInit(cardInfo.transform.position, cardInfo, target);
+        animation.CreateInit(cardInfo.transform.position, cardInfo, target, this);
         animation.PlayChooseAnimation(targetScreenPosition, false);
     }
 
@@ -143,7 +145,7 @@ public sealed class SeedBankAuxiliaryPresentationAdapter : MonoBehaviour, ISeedB
 
         animation.transform.SetParent(UIManager.Instance.transform);
         Vector2 initialScreenPosition = Camera.main.WorldToScreenPoint(target.transform.position);
-        animation.CreateInit(initialScreenPosition, cardInfo, target);
+        animation.CreateInit(initialScreenPosition, cardInfo, target, this);
         animation.PlayChooseAnimation(cardInfo.transform.position, true);
     }
 
@@ -151,6 +153,18 @@ public sealed class SeedBankAuxiliaryPresentationAdapter : MonoBehaviour, ISeedB
     {
         if (registry != null && animation != null && !registry.Contains(animation))
             registry.Add(animation);
+    }
+
+    public void RegisterCardAnimation(UIPlantCardAnimation animation)
+    {
+        if (animation != null && !activeCardAnimations.Contains(animation))
+            activeCardAnimations.Add(animation);
+    }
+
+    public void UnregisterCardAnimation(UIPlantCardAnimation animation)
+    {
+        if (animation != null)
+            activeCardAnimations.Remove(animation);
     }
 
     public void UnregisterAnimation(IList<UIPlantCardAnimation> registry, UIPlantCardAnimation animation)
@@ -161,6 +175,17 @@ public sealed class SeedBankAuxiliaryPresentationAdapter : MonoBehaviour, ISeedB
 
     public void ClearAnimations(IList<UIPlantCardAnimation> registry)
     {
+        for (int i = activeCardAnimations.Count - 1; i >= 0; i--)
+        {
+            UIPlantCardAnimation animation = activeCardAnimations[i];
+            if (animation != null)
+                animation.DestroyThis();
+            else
+                activeCardAnimations.RemoveAt(i);
+        }
+
+        activeCardAnimations.Clear();
+
         if (registry == null)
             return;
 

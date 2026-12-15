@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, ISeedBankPlantTransformationContext, IDropCardSpawnReceiver
+public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, ISeedBankPlantTransformationContext, ISeedBankCardAnimationRegistry, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -170,7 +170,11 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             uICardAnims = new List<UIPlantCardAnimation>();
 
         if (CardSelectionPresentation != null)
+        {
             CardSelectionPresentation.RegisterAnimation(uICardAnims, animation);
+            if (CardSelectionPresentation is ISeedBankCardAnimationRegistry registry)
+                registry.RegisterCardAnimation(animation);
+        }
         else if (!uICardAnims.Contains(animation))
             uICardAnims.Add(animation);
     }
@@ -181,7 +185,11 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             return;
 
         if (CardSelectionPresentation != null)
+        {
             CardSelectionPresentation.UnregisterAnimation(uICardAnims, animation);
+            if (CardSelectionPresentation is ISeedBankCardAnimationRegistry registry)
+                registry.UnregisterCardAnimation(animation);
+        }
         else
             uICardAnims.Remove(animation);
     }

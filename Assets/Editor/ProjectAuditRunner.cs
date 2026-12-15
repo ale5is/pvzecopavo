@@ -100,6 +100,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.ChatInputSeedBankCommandContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.CreatePanelSeedBankCommandContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.UIPlantCardNCSeedBankContextMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.UIPlantCardAnimationRegistryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GloveSeedBankContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GuestPlayerManagerSeedBankContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GameManagerSeedBankPersistenceContextMigration.ValidateCurrentProject();

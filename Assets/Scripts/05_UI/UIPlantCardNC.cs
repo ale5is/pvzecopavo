@@ -16,6 +16,9 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
 
     [System.NonSerialized] private ISeedBankCardChooserContext seedBankContext;
 
+    public ISeedBankCardAnimationRegistry CardAnimationRegistry =>
+        seedBankContext as ISeedBankCardAnimationRegistry;
+
     public bool isNeedSun;
     public int NeedNum;
     public float CDTime;

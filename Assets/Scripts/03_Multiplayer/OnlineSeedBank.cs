@@ -455,7 +455,8 @@ public class OnlineSeedBank : MonoBehaviour
                     component.CreateInit(
                         nC.transform.position,
                         nC,
-                        null
+                        null,
+                        nC.CardAnimationRegistry
                     );
 
                     component.PlayChooseAnimation(
@@ -584,7 +585,8 @@ public class OnlineSeedBank : MonoBehaviour
         component.CreateInit(
             uIPlantCard.transform.position,
             sourceCard,
-            null
+            null,
+            sourceCard.CardAnimationRegistry
         );
 
         component.PlayChooseAnimation(
