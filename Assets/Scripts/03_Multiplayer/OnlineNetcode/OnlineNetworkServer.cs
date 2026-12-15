@@ -1365,7 +1365,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             var preview =
                 JsonUtility.FromJson<PlantPreview>(msg);
 
-            if (preview != null)
+            if (preview != null && IsFinitePosition(preview.GridPos))
             {
                 // The display name is connection-bound; never trust a client-supplied name.
                 preview.PlayerName = player.Name;
@@ -1391,7 +1391,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             var preview =
                 JsonUtility.FromJson<ShovelPreview>(msg);
 
-            if (preview != null)
+            if (preview != null && IsFinitePosition(preview.GridPos))
             {
                 // Prevent one client from drawing or clearing another player's preview.
                 preview.PlayerName = player.Name;
@@ -1424,7 +1424,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             var preview =
                 JsonUtility.FromJson<ZombiePreview>(msg);
 
-            if (preview != null)
+            if (preview != null && IsFinitePosition(preview.GridPos))
             {
                 // Bind the preview to the authenticated connection identity.
                 preview.PlayerName = player.Name;
@@ -1911,7 +1911,8 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
         PlayerInfo player)
     {
         if (map == null ||
-            player == null)
+            player == null ||
+            !IsFinitePosition(map.Pos))
             return;
 
         map.PlayerName = player.Name;

@@ -42,13 +42,13 @@ En solicitudes de juego, `type2` es:
 | 5 | `SelectPrepare` | Estado de preparación |
 | 6 | `SynItem` | Solo permite recoger/use de carta caída; rechaza otros tipos/códigos |
 | 7 | `PlantPreview` | Sobrescribe PlayerName con identidad autenticada |
-| 8 | `UpdateCardCD` | Rechazado: cliente no puede declarar cooldown listo |
+| 8 | solicitud legacy de cooldown | Rechazado: cliente no puede declarar cooldown listo; no se encontró un emisor actual en `OnlineNetworkClient` ni en los callsites de `SendMsg` |
 | 9 | `ShovelPreview` | PlayerName se fuerza a identidad autenticada |
 | 10 | `ZombieSpawnApply` | Validación/creación en servidor |
 | 11 | `ZombiePreview` | PlayerName se fuerza a identidad autenticada |
 | 12 | `JoinTeamApply` | Solo lobby; bloquea cambio con partida iniciada |
 | 13 | `JoinSpecApply` | Controla transición a espectador; restringe salida durante partida |
-| 14 | `SlotMchBag` | Rechazado: resultado de slot machine controlado por cliente |
+| 14 | solicitud legacy de slot machine | Rechazado: resultado de slot machine controlado por cliente; no se encontró un emisor actual |
 
 Los espectadores PvP no pueden enviar operaciones de gameplay/preview/team/cooldown; el tipo 13 es la excepción para gestionar su modo espectador. La comprobación está en el dispatcher antes de procesar el tipo.
 
@@ -188,7 +188,7 @@ Se inspeccionaron los métodos de emisión pública del servidor y cliente. Esto
 | Seleccionar/cancelar carta | (1,4) | Game: SelectCard |
 | Marcar preparación | (1,5) | Game: SelectPrepare |
 | Aplicar herramienta | (1,1) | Game: ToolApply |
-| Actualizar cooldown | (1,8) | Game: UpdateCardCD; actualmente rechazado en servidor |
+| Solicitud legacy de cooldown | (1,8) | No hay emisor actual; el servidor la rechaza. `UpdateCardCD` real es servidor→cliente `(2,4)`. |
 | Recoger sol | (1,2) | Game: ClickedSun |
 | Solicitar planta | (1,0) | Game: PlantSpawn |
 | Solicitar zombi | (1,10) | Game: ZombieSpawnApply |
@@ -199,9 +199,9 @@ Se inspeccionaron los métodos de emisión pública del servidor y cliente. Esto
 | Solicitud de espectador | (1,13) | Game: JoinSpecApply |
 | Sincronización de item | (1,6) | Game: SynItem |
 | Enviar chat público | (2,0) | Chat |
-| Enviar chat privado | (2,2) | Chat |
+| Enviar chat privado | (2,1) | Chat |
 
-**Hallazgo:** existe un emisor cliente para cooldown (1,8), pero el servidor lo rechaza explícitamente por no poder demostrar que el evento de juego que limpia el cooldown ocurrió. Esto es una asimetría deliberada de seguridad, no una ruta que deba reactivarse automáticamente. También existe solicitud cliente de zombi; su autorización depende del handler servidor y del modo/fase.
+**Corrección de callsites:** la búsqueda recursiva de todos los `SendMsg` confirmó que no existe un emisor actual para `(1,8)` ni `(1,14)`. Ambos son handlers legacy/rechazados en servidor. `SlotMchBag` y `WaitReconnectBag` tampoco tienen callsites activos en los routers actuales. La política de rechazo de cooldown sigue siendo necesaria para clientes antiguos o paquetes construidos manualmente; `UpdateCardCD` de servidor→cliente es `(2,4)`. También existe solicitud cliente de zombi; su autorización depende del handler servidor y del modo/fase.
 
 ### Servidor → cliente
 
@@ -216,6 +216,12 @@ Los métodos públicos de servidor emiten los pares siguientes (además de mensa
 Los pares se deben leer con su dirección: por ejemplo (1,0) cliente→servidor significa solicitud PlantSpawn, mientras (1,0) servidor→cliente significa LoadLVBag. No existe un significado global único para (type1,type2).
 
 ## 8. Reglas concretas para migrar el protocolo
+
+La tabla exhaustiva actual de emisores, receptores, DTO, autoridad y host loopback está en `NETWORK_MESSAGE_FLOW_MATRIX.md`. Incluye los 18 pares cliente→servidor activos, los 46 pares servidor→cliente activos, y los handlers legacy sin emisor. La matriz no autoriza cambios de protocolo.
+
+La revisión del chat confirmó que `ChatText.prefab` tenía `m_RichText: 1` y `ChatText.GetContent` asignaba contenido remoto sin escape a `UnityEngine.UI.Text`. Se deshabilitó rich text en el prefab y en ambos overloads de `GetContent`; el transporte y los DTO no cambiaron. `Tools/test_chat_text_rich_text_safety.py` cubre la regresión.
+
+La matriz también encontró que `PlayerMap.Pos` y los tres DTO de preview aceptaban coordenadas no finitas en el dispatcher. El servidor ahora aplica `IsFinitePosition` antes de actualizar el roster/map marker o ejecutar/reenviar previews. No se añadió un límite de tablero para previews porque el cursor puede estar fuera de una celda válida; tampoco se cambiaron los pares de mensajes.
 
 - Mantener temporalmente los bytes y los DTO actuales. Si se incorpora un enum, que sea doble (dirección + canal + código), con valores explícitos y pruebas de serialización.
 - Registrar una tabla de cobertura bidireccional para cada par: emisor, receptor, DTO, validación, efecto, réplica y modo (host/cliente).

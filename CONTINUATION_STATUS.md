@@ -42,18 +42,18 @@ Unity Editor 2022.3.62f3, `ProjectAuditRunner.RunBatch`:
 
 ## Pendientes comprobables
 
-1. Ejecutar Play Mode host LAN/Relay + cliente remoto para reconexión, chat, loopback, rate limits, FrozenEvolution, placement, mapas múltiples y PvP; comprobar que el replay se rechaza y que el fallo RNG no consume el token anterior.
+1. Ejecutar Play Mode host LAN/Relay + cliente remoto para reconexión, chat, loopback, rate limits, FrozenEvolution, placement, mapas múltiples y PvP; comprobar que el replay se rechaza y que el fallo RNG no consume el token anterior. La matriz estática completa de mensajes (18 pares cliente→servidor y 46 servidor→cliente) ya está en `NETWORK_MESSAGE_FLOW_MATRIX.md`; no sustituye una partida real con dos Players.
 2. **Cerrado 15-12-2026:** `LoadLVBagValidator.TryValidate` es puro y se ejecuta como preflight antes de cualquier mutación de UI/estado en `StartGame`, `LV.StartLv` y `OnlineNetworkClient.ProcessGame`; la fachada anterior se conserva.
 3. **Cerrado 15-12-2026:** compatibilidad de `AuthProtocolVersion` documentada en `MULTIPLAYER_AUTH_PROTOCOL.md`; versión 0 permite solo joins frescos, versión 1 habilita reconexión por token y versiones negativas/futuras se rechazan.
 4. **Cerrado estáticamente 13-12-2026:** `LanTransportSecurity` configura DTLS en UTP para LAN directa, el host carga certificado + clave privada local, los clientes fijan el certificado PEM y el Common Name `pavo-lan-host`, y ambos lados fallan antes de iniciar la red si falta material o no se puede configurar. Relay usa `RelayConnectionType = "dtls"` y `UseEncryption = true`. `Tools/test_lan_transport_security.py` protege estos contratos. Sigue pendiente probar el handshake/certificado en dos Players reales y verificar la configuración del firewall; no capturar ni registrar secretos.
 5. **Cerrado en código y filesystem de prueba 15-12-2026:** la migración rechaza reparse points/junctions, usa lock exclusivo, copia atómicamente con verificación byte a byte, deduplica el manifiesto, conserva originales, escribe marcador incompleto y bloquea startup si falla. `Tools/test_windows_storage_acl.ps1` acaba de pasar con denegación ACL real de lectura del origen y escritura del destino. Pendiente únicamente la ejecución del Windows Player real bajo `Program Files`, interrupción del proceso Player y dos instancias Player completas.
-6. Recuperar los dos clips SWF originales o su fuente verificable; no asignar atlas ni crear placeholders.
+6. Recuperar los dos clips SWF originales o su fuente verificable; no asignar atlas ni crear placeholders. Búsqueda recursiva en repo/workspace/Downloads no encontró `.swf`, `.fla` ni `.unitypackage`; el historial Git tampoco contiene `.swf`, solo las referencias rotas. Se necesita el source original o un paquete legítimo que lo incluya.
 7. Validar Renderer2D/TMP/GLES2 visualmente en Play Mode y en dispositivo; ejecutar el build Android completo del juego (el probe no lo sustituye).
 8. Continuar la migración de escenas por ownership. Ya se movieron `ChooseSave` a Canvas y los consumidores de `SkyManager`/`GameManager` a puertos; el grafo actual tiene 52 grupos de raíz, 20 pares cross-root/60 edges y 38 grupos de Canvas. Todavía no se dividieron escenas ni se completó la migración de todos los managers.
 9. Revisar los seis Animator states con motion vacío y los 38 candidatos de coste por frame; medir rendimiento con Profiler antes de optimizar.
 10. Revisar el diff completo y mantener logs temporales fuera de commits. El usuario autorizó commits/push de lotes verificados a `refactor/architecture-audit`; no hacer merge sin autorización explícita.
 
-Los lotes verificados están publicados en `origin/refactor/architecture-audit`; los commits recientes son `74fa69b6` (map-series/auth protocol) y `db0db6f6` (limpieza de documentación). No hacer merge sin autorización explícita.
+Los lotes verificados están publicados en `origin/refactor/architecture-audit`; commits recientes: `3218b3ff` (registries SeedBank), `0848a8b3` (ACL Windows) y `9cdfe18` (últimos consumidores recursivos). No hacer merge sin autorización explícita.
 
 ## Nueva pasada de ownership de escenas (13-12-2026)
 
@@ -687,4 +687,14 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Unity 2022.3.62f3: Tundra build success (6.41 s); LVManager, Vase, GuestPlayerManager, OnlineNetworkClient y OnlineNetworkServer migrations PASS; ProjectAuditRunner completado. Python **484/484 PASS**, `compileall`, generadores y `git diff --check` PASS.
 - Resultado recursivo actual: **0 referencias `SeedBank.Instance` en 560 C# files**, 607 scripts indexados, 6.734 `.meta`, 0 GUID duplicados/faltantes, 0 filas SCRIPT_MAP faltantes/obsoletas. El inventario de dependencias de managers pasó de 534 a 533 edges y su test/report se actualizó.
 - No se cambiaron escenas, prefabs ni campos serializados. Las pruebas Editor validan binding/lifecycle, no gameplay. Siguen pendientes Play Mode de vases, selección de cartas, comandos, invitados locales y conexiones host/client.
-- Esta corrección y sus cuatro registries están locales después del commit publicado `0848a8b3`; aún no tienen commit/push. No hacer merge sin autorización explícita.
+- La corrección recursiva y sus cuatro registries se publicaron en `9cdfe18da99c8e08975aea74d2d48a6f24d0b68b`; GitHub Actions static audit run 204 y Unity Editor audit run 91 terminaron SUCCESS.
+
+## Matriz de mensajes multiplayer y hardening de frontera (15-12-2026)
+
+- `NETWORK_MESSAGE_FLOW_MATRIX.md` documenta envelope, callbacks, emisores, receptores, DTO, validación, autoridad y host loopback. Las pruebas confirman **18 pares cliente→servidor** y **46 pares servidor→cliente**; también identifican `(1,8)` y `(1,14)` como handlers legacy rechazados en cliente→servidor y `(4,99)` como receiver diagnóstico sin emisor.
+- Se corrigieron afirmaciones viejas del protocolo: `PrivateChatMsg` cliente→servidor usa `(2,1)` (no `(2,2)`); `UpdateCardCD` real es servidor→cliente `(2,4)`; no hay sender actual para `(1,8)` ni `(1,14)`; `SlotMchBag` no tiene callsite activo. Los pares son direccionales y el host local usa loopback distinto del broadcast remoto.
+- Se confirmó y corrigió chat rich-text injection: `ChatText.prefab` tenía `m_RichText: 1` y `ChatText.GetContent` asignaba contenido remoto directamente. Se cambió a texto plano en el prefab y ambos overloads. También se añadieron `IsFinitePosition` guards para `PlantPreview`, `ShovelPreview`, `ZombiePreview` y `PlayerMap.Pos`; no se cambiaron wire codes ni DTOs.
+- Pruebas nuevas: matriz 3/3, límites de mensajes 3/3, chat plain-text 2/2. Suite completa **492/492 PASS**, `compileall`, static audit, generadores y `git diff --check` PASS. ACL Windows sigue **2/2 PASS**.
+- Unity 2022.3.62f3: Tundra build success (4.78 s), ProjectAuditRunner completado y migraciones de red/SeedBank PASS. Único warning observado: CS0219 preexistente en `ZombieManager.cs:1629`.
+- Inventario: 607 scripts, 6.734 `.meta`, 0 GUID duplicados/faltantes, 0 filas SCRIPT_MAP faltantes/obsoletas; 0 `SeedBank.Instance` en el escaneo recursivo de 560 C# files. No hubo cambios de escenas; `ChatText.prefab` es el único prefab modificado (`m_RichText` deshabilitado).
+- La matriz, los guards y el hardening de chat están locales después de `9cdfe18`; todavía sin commit/push. No hacer merge sin autorización explícita.

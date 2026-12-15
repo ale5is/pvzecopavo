@@ -44,7 +44,7 @@ El informe 26 detectó 25 clases simples de `Assets/Scripts/03_Multiplayer/Messa
 **Caso crítico SynGrid (callsites exactos):** `Grid.HaveLeftLadder/HaveRightLadder` envía `SynCode[0]=2` y `[1]=1|2` con `isHave`; `Snow.DirctClear` envía `SynCode[0]=1` y `[1]=lvl`. El servidor usa `SendGridState` (mensaje `3/7`, `JsonUtility.ToJson`); el cliente `ProcessWorld` deserializa `JsonUtility.FromJson<SynGrid>` y `Grid.ClientSynState` aplica clear de nieve o creación/eliminación de ladder, con inversión izquierda/derecha en PvP para el equipo opuesto. Mantener los cuatro elementos de `SynCode` aunque solo se utilicen los dos primeros hoy.
 
 **Otros dos casos:**
-- `SlotMchBag`: el cliente conserva `SendSlotMBag` y serializa el objeto para enviar type1/type2 1/14; el servidor actualmente rechaza esa operación sin deserializar el contenido. El tipo sigue necesitando `[Serializable]` para la ruta ToJson, aunque el servidor no lo acepte.
+- `SlotMchBag`: el tipo existe y conserva `[Serializable]`, pero no tiene sender runtime ni `JsonUtility.ToJson` desde gameplay; solo aparece en el smoke test Editor de serialización. El servidor mantiene el handler `(1,14)` de rechazo legacy sin deserializar el contenido.
 - `WaitReconnectBag`: no apareció en los dos routers de red inspeccionados. Tratar como legacy/posible consumidor externo; no eliminar sin buscar en todo el proyecto y assets.
 
 ## 3. Cambio mínimo recomendado
@@ -113,7 +113,7 @@ Se cotejaron los 47 archivos `.cs` de `Assets/Scripts/03_Multiplayer/Messages/` 
 
 **Control de cobertura:** los otros 23 archivos de mensajes tienen atributo Serializable o no son parte de este hallazgo. Entre ellos, `CommandBag`, `PlantSpawn`, `ZombieSpawn`, `GameOver`, `GraveStoneSpawn`, `LightingSpawn`, `LoadLVBag`, `OnlinePlayerInfo`, `PlantPreview`, `PlayerInfo`, `PuddleSpawn`, `ShovelPreview`, `SunNumBag`, `SunSpawn`, `SynItem`, `SynMap`, `TimeCmd`, `ToolApply`, `UpdateCardCD`, `WaveComing`, `WeatherChange`, `ZombiePreview` y `ZombieSpawnApply` ya llevan el atributo. El directorio contiene 48 archivos; esta cuenta incluye los 25 faltantes y 23 controles positivos.
 
-**Clasificación de uso:** 23 de los 25 faltantes están referenciados por `JsonUtility.FromJson<T>` en los routers; `SlotMchBag` tiene uso cliente en `JsonUtility.ToJson`; `WaitReconnectBag` no aparece en esos routers y queda como legacy/no consumidor identificado. No eliminarlo sin una búsqueda completa de referencias dinámicas/serializadas.
+**Clasificación de uso:** 23 de los 25 faltantes están referenciados por `JsonUtility.FromJson<T>` en los routers; `SlotMchBag` y `WaitReconnectBag` no tienen sender runtime ni callsites de gameplay tras la búsqueda recursiva. Ambos aparecen en el smoke test Editor de serialización. Mantenerlos como legacy hasta revisar referencias Unity serializadas/reflexión, no eliminarlos en el cambio de protocolo.
 
 ## 7. Matriz de consumo directa (routers actuales)
 
@@ -144,10 +144,10 @@ Los callsites se verificaron leyendo los dos routers de la rama base `repair/sun
 | `GetAcvment` | Client: 1563 | Server: `SendAcvmentGet`, `(4,6)` a un cliente |
 | `JoinTeamApply` | Server: 1334 | Client: `ApplyJoinTeam`, `(1,12)` |
 | `JoinSpecApply` | Server: 1351 | Client: `ApplyJoinSpect`, `(1,13)` |
-| `SlotMchBag` | No se deserializa en los routers actuales | Client: `SendSlotMBag`, `(1,14)`; Server: handler `(1,14)` rechaza intencionalmente el payload sin parsearlo por la frontera de autoridad |
+| `SlotMchBag` | No se deserializa en los routers actuales | Sin sender runtime; solo smoke test Editor de serialización. Server conserva el handler `(1,14)` de rechazo legacy sin parsear el payload |
 | `WaitReconnectBag` | No se deserializa en los routers actuales | No sender directo localizado |
 
-Los emisores server→client de los 14 DTO de estado listados arriba se localizaron en `OnlineNetworkServer.cs`; se preservan método, destino, dirección y par type1/type2. Los handshakes `ConnectInfo`/`ReConnectInfo` y el ciclo completo de chat privado requieren conservarse según los flujos ya descritos en `NETWORK_PROTOCOL_AUTHORITY_AUDIT.md`. Para la migración, el cambio seguro es solo añadir el atributo en las 25 declaraciones y conservar cada callsite/payload exactamente. No se debe activar el mensaje `SlotMchBag` en el servidor ni añadir un handler para `WaitReconnectBag`.
+Los emisores server→client de los DTO de estado listados arriba se localizaron en `OnlineNetworkServer.cs`; se preservan método, destino, dirección y par type1/type2. Los handshakes `ConnectInfo`/`ReConnectInfo` y el ciclo completo de chat privado requieren conservarse según los flujos ya descritos en `NETWORK_PROTOCOL_AUTHORITY_AUDIT.md`. Para la migración, el cambio seguro fue solo añadir el atributo en las 25 declaraciones y conservar cada callsite/payload existente. No se debe activar el mensaje `SlotMchBag` en el servidor ni añadir un handler para `WaitReconnectBag`.
 
 ## 8. Smoke tests JsonUtility incluidos en el auditor Unity
 
