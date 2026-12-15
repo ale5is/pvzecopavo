@@ -29,7 +29,9 @@ class SkyManagerGameplayPortTests(unittest.TestCase):
         cls.effects_port = (ROOT / "Assets/Scripts/00_Core/IGlobalEffectPresentation.cs").read_text(encoding="utf-8")
         cls.pvp_port = (ROOT / "Assets/Scripts/00_Core/IPvpTeamResolver.cs").read_text(encoding="utf-8")
         cls.network_port = (ROOT / "Assets/Scripts/00_Core/ISkyManagerNetworkCommands.cs").read_text(encoding="utf-8")
+        cls.spectator_port = (ROOT / "Assets/Scripts/00_Core/ISkySpectatorState.cs").read_text(encoding="utf-8")
         cls.network_server = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")
+        cls.spectator_list = (ROOT / "Assets/Scripts/03_Multiplayer/SpectatorList.cs").read_text(encoding="utf-8")
         cls.migration = (ROOT / "Assets/Editor/SkyManagerGameplayPortsMigration.cs").read_text(encoding="utf-8")
         cls.camera = (ROOT / "Assets/Scripts/00_Core/CameraControl.cs").read_text(encoding="utf-8")
         cls.scene = (ROOT / "Assets/Scenes/level0.unity").read_text(encoding="utf-8")
@@ -49,6 +51,10 @@ class SkyManagerGameplayPortTests(unittest.TestCase):
         self.assertIn("MonoBehaviour networkCommandsComponent", self.sky)
         self.assertIn("ISkyManagerNetworkCommands NetworkCommands", self.sky)
         self.assertNotRegex(self.sky, r"\bsocketServer\s*(?:\.|!=|==)")
+        self.assertIn('[FormerlySerializedAs("spectatorList")]', self.sky)
+        self.assertIn("MonoBehaviour spectatorStateComponent", self.sky)
+        self.assertIn("ISkySpectatorState SpectatorState", self.sky)
+        self.assertNotIn("SpectatorList", self.sky)
 
     def test_network_commands_port_preserves_the_server_command_contract(self):
         self.assertIn("public interface ISkyManagerNetworkCommands", self.network_port)
@@ -67,6 +73,9 @@ class SkyManagerGameplayPortTests(unittest.TestCase):
         self.assertIn("networkCommands.objectReferenceValue != server", self.migration)
         for method in ("SpawnLightning", "SpawnSun", "SendWeatherCmd", "SendTimeCmd"):
             self.assertRegex(self.network_server, r"public void\s+" + method + r"\s*\(")
+        self.assertIn("public interface ISkySpectatorState", self.spectator_port)
+        self.assertIn("MonoBehaviour, ISkySpectatorState", self.spectator_list)
+        self.assertIn("SpectatorState.LocalIsSpectator", self.sky)
 
     def test_canvas_adapter_owns_only_the_existing_pvp_selector(self):
         self.assertNotIn("IGlobalEffectPresentation", self.adapter)
@@ -114,7 +123,9 @@ class SkyManagerGameplayPortTests(unittest.TestCase):
         presenter = component_block(self.scene, 5086)
         self.assertIn("gameplayPortsComponent: {fileID: 196579830}", sky)
         self.assertIn("networkCommandsComponent: {fileID: 1604552144}", sky)
+        self.assertIn("spectatorStateComponent: {fileID: 5671}", sky)
         self.assertNotRegex(sky, r"(?m)^  socketServer:")
+        self.assertNotRegex(sky, r"(?m)^  spectatorList:")
         self.assertIn("m_GameObject: {fileID: 914}", adapter)
         self.assertIn("pvpSelector: {fileID: 6292}", adapter)
         self.assertNotIn("globalEffectManager", adapter)
@@ -134,12 +145,13 @@ class SkyManagerGameplayPortTests(unittest.TestCase):
         self.assertNotIn("globalEffectManager:", self.scene)
 
     def test_current_port_report_and_migration_summary_record_the_new_boundary(self):
-        self.assertEqual(3, len(self.report))
+        self.assertEqual(4, len(self.report))
         self.assertEqual(
-            {"gameplayPortsComponent", "pvpSelector", "networkCommandsComponent"},
+            {"gameplayPortsComponent", "pvpSelector", "networkCommandsComponent", "spectatorStateComponent"},
             {row["property_path"] for row in self.report},
         )
         self.assertEqual("ISkyManagerNetworkCommands", next(row for row in self.report if row["property_path"] == "networkCommandsComponent")["port_contract"])
+        self.assertEqual("ISkySpectatorState", next(row for row in self.report if row["property_path"] == "spectatorStateComponent")["port_contract"])
         self.assertIn("GlobalEffectStateService", self.summary)
         self.assertIn("no Canvas dependency", self.summary)
 

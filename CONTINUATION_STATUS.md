@@ -613,3 +613,11 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - La primera regeneración dejó obsoleto el grafo exacto de Unity; se ejecutó `ProjectAuditRunner.RunBatch` otra vez y se regeneraron los reportes 42, 45–47, 50–52 y 55 desde la escena actual. La prueba de reportes detectó la discrepancia antigua y pasó después de regenerar el grafo.
 - Validación local: `Tundra build success` (5.42 s), `ProjectAuditRunner.RunBatch` exit 0, suite Python 454/454 PASS, `compileall Tools` y `git diff --check` PASS. Auditoría estática: 583 scripts, 6.710 `.meta`, cero GUID duplicados/faltantes, cero filas de catálogo ausentes/obsoletas; `SwampStone.cs` continúa como única colisión de basename.
 - Pendiente publicar este segundo lote local. La validación Editor confirma compilación y cableado serializado; no sustituye una sesión Play Mode con host/cliente real para comprobar sincronización de clima, tiempo, rayos y soles.
+
+## Puerto de estado de espectador para SkyManager (15-12-2026)
+
+- Nuevo `ISkySpectatorState` de solo lectura; `SpectatorList` lo implementa. `SkyManager` ya no conserva ni consulta el tipo concreto `SpectatorList`: consume `spectatorStateComponent` como `MonoBehaviour` + interfaz para decidir el desplazamiento visual de soles de plantas PvP.
+- `[FormerlySerializedAs("spectatorList")]` preserva el componente original; `level0.unity` mantiene el mismo `SpectatorList` `5671` bajo `MultiplayerScene/SpectatorList`. Se corrigió el YAML solo en el componente SkyManager `5456`; no se cambió el campo `spectatorList` de `PlayerManager`.
+- La validación Editor de SkyManager ahora exige los tres límites: adapter PvP `196579830`/`6292`, OnlineNetworkServer `1604552144` y SpectatorList `5671`, con los contratos correctos. El `ProjectAuditRunner.RunBatch` terminó con exit code 0 y `Tundra build success` (4.60 s).
+- Grafo y reportes regenerados desde Unity: 12.914 referencias exactas; el binding de `spectatorStateComponent` apunta al GlobalObjectId original `5671`. Inventario: 584 scripts, 6.711 `.meta`, cero GUID duplicados/faltantes, cero filas ausentes/obsoletas y una colisión conocida `SwampStone.cs`.
+- Este lote aún está local al registrar esta sección. La lógica de inversión de posición y el estado LocalIsSpectator no se alteraron; falta validar su comportamiento en Play Mode con clientes PvP reales.

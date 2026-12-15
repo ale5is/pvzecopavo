@@ -36,7 +36,9 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
     private ISkyManagerNetworkCommands NetworkCommands => networkCommandsComponent as ISkyManagerNetworkCommands;
     [SerializeField] private PlantManager plantManager;
 
-    [SerializeField] private SpectatorList spectatorList;
+    [FormerlySerializedAs("spectatorList")]
+    [SerializeField] private MonoBehaviour spectatorStateComponent;
+    private ISkySpectatorState SpectatorState => spectatorStateComponent as ISkySpectatorState;
     [SerializeField] private MonoBehaviour gameplayPortsComponent;
     private IPvpTeamResolver PvpTeams => gameplayPortsComponent as IPvpTeamResolver;
     public Lightning lightning;
@@ -1881,7 +1883,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             return;
 
         if (!spawn.isSkySun &&
-            (spectatorList == null || lv == null || PvpTeams == null || !PvpTeams.IsReady))
+            (SpectatorState == null || lv == null || PvpTeams == null || !PvpTeams.IsReady))
         {
             Debug.LogError("[SkyManager] Cannot spawn a plant sun without player and level services.");
             return;
@@ -1958,7 +1960,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
         }
         else
         {
-            if (!spectatorList.LocalIsSpectator &&
+            if (!SpectatorState.LocalIsSpectator &&
                 lv.CurrLVType == LVType.PvP &&
                 !PvpTeams.IsSameTeam(
                     gameManager.HostName

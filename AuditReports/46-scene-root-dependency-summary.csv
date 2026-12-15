@@ -38,7 +38,7 @@ Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,Lightning,1,0,1,1
 Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,Main Camera,5,0,1,1,Managers,Main Camera,HailParticle;NormalLightning;RainParticle;ScrollFog;SnowParticle
 Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,Managers,17,0,1,11,Managers,Managers,lv;lvItemManager;lvManager;m_GameObject;plantManager;zombieManager
 Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,MapManager,1,0,1,1,Managers,MapManager,mapManager
-Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,MultiplayerScene,1,0,1,1,Managers,MultiplayerScene,spectatorList
+Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,MultiplayerScene,1,0,1,1,Managers,MultiplayerScene,spectatorStateComponent
 Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,ServerOnlineHost,1,0,1,1,Managers,ServerOnlineHost,networkCommandsComponent
 Assets/Scenes/level0.unity,MapManager,Assets/Scenes/level0.unity,MapManager,2,0,1,2,MapManager,MapManager,m_GameObject
 Assets/Scenes/level0.unity,MoregameScene,Assets/Scenes/level0.unity,MoregameScene,54,0,10,30,MoregameScene,MoregameScene,Lock;m_Children.Array.data[0];m_Children.Array.data[1];m_Children.Array.data[2];m_Children.Array.data[3];m_Children.Array.data[4];m_Father;m_GameObject;MapSprite;REnderer;Stones.Array.data[0];Stones.Array.data[1];Text

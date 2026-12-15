@@ -56,7 +56,7 @@ Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs,SeedBankSelectionMessa
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,SeedBankSelectionPersistenceMigration,,11
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,TestCard,ISeedBankSelectedCard,13
 Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,SetPanelSeedBankSettingsContextMigration,,7
-Assets/Editor/SkyManagerGameplayPortsMigration.cs,SkyManagerGameplayPortsMigration,,14
+Assets/Editor/SkyManagerGameplayPortsMigration.cs,SkyManagerGameplayPortsMigration,,12
 Assets/Editor/StatsRecorderMigration.cs,StatsRecorderMigration,,12
 Assets/Editor/UIFocusOverlayMigration.cs,UIFocusOverlayMigration,,12
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,UIPlantCardAnimationRegistryMigration,,8
@@ -123,6 +123,7 @@ Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs,ISeedBankResourcePresent
 Assets/Scripts/00_Core/ISeedBankSettingsContext.cs,ISeedBankSettingsContext,,4
 Assets/Scripts/00_Core/ISeedBankVaseContext.cs,ISeedBankVaseContext,,6
 Assets/Scripts/00_Core/ISkyManagerNetworkCommands.cs,ISkyManagerNetworkCommands,,6
+Assets/Scripts/00_Core/ISkySpectatorState.cs,ISkySpectatorState,,4
 Assets/Scripts/00_Core/ISkyWeatherAudioCommands.cs,ISkyWeatherAudioCommands,,8
 Assets/Scripts/00_Core/IUIFocusOverlay.cs,IUIFocusOverlay,,4
 Assets/Scripts/00_Core/IWeatherPresentation.cs,IWeatherPresentation,,4
@@ -201,7 +202,7 @@ Assets/Scripts/03_Multiplayer/PvPButton.cs,PvPButton,MonoBehaviour,3
 Assets/Scripts/03_Multiplayer/PvPSelector.cs,PvPSelector,MonoBehaviour,6
 Assets/Scripts/03_Multiplayer/PvpYard.cs,PvpYard,MapBase,5
 Assets/Scripts/03_Multiplayer/ReConnect.cs,ReConnect,MonoBehaviour,5
-Assets/Scripts/03_Multiplayer/SpectatorList.cs,SpectatorList,MonoBehaviour,5
+Assets/Scripts/03_Multiplayer/SpectatorList.cs,SpectatorList,"MonoBehaviour, ISkySpectatorState",5
 Assets/Scripts/05_UI/AcvmentManager.cs,AcvmentManager,MonoBehaviour,6
 Assets/Scripts/05_UI/AwardScence.cs,AwardScence,MonoBehaviour,4
 Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,BattlePlayerListPresentationAdapter,"MonoBehaviour, IBattlePlayerRosterPresentation",5

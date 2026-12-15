@@ -92028,7 +92028,7 @@ MonoBehaviour:
   lvItemManager: {fileID: 5458}
   networkCommandsComponent: {fileID: 1604552144}
   plantManager: {fileID: 5452}
-  spectatorList: {fileID: 5671}
+  spectatorStateComponent: {fileID: 5671}
   gameplayPortsComponent: {fileID: 196579830}
   lightning: {fileID: 5228}
   NormalLightning: {fileID: 308}

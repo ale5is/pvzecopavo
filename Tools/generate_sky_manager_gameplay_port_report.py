@@ -27,6 +27,7 @@ def build_report(rows):
         ("SkyManager", "gameplayPortsComponent", "SkyManagerGameplayPortsAdapter", "", "IPvpTeamResolver"),
         ("SkyManagerGameplayPortsAdapter", "pvpSelector", "PvPSelector", "6292", "IPvpTeamResolver"),
         ("SkyManager", "networkCommandsComponent", "OnlineNetworkServer", "1604552144", "ISkyManagerNetworkCommands"),
+        ("SkyManager", "spectatorStateComponent", "SpectatorList", "5671", "ISkySpectatorState"),
     ]
     output = []
     for source_type, property_path, target_type, target_id, contract in expected:
@@ -65,7 +66,7 @@ def build_report(rows):
         row for row in scene_rows
         if row["source_component_type"] == "SkyManager" and row["property_path"] in {
             "gobalEffManager", "pvpSelector", "globalEffectPresentationComponent",
-            "pvpTeamResolverComponent", "socketServer"
+            "pvpTeamResolverComponent", "socketServer", "spectatorList"
         }
     ]
     if legacy:
