@@ -168,15 +168,6 @@ The direct-field approach in the previous intermediate batch was consolidated in
 
 ## Applied migration batch 11: GameManager map-series selection context
 
-- Added `IMapSeriesSelectionContext` and `MapSeriesSelectionRegistry`. `SelectMap` implements the contract and registers/unregisters by identity; the registry resets on subsystem registration and does not let an older scene instance clear a newer owner.
-- `GameManager` no longer references `SelectMap` or `MapStoneBase`. `FirstLoadLvSeries` selects by one-based series ID through the context; `LoadLvInfo` obtains Adventure/MiniGame/Puzzle counts through `TryGetSelectedSeriesCounts`. `Booty` and `LVManager` use the facade instead of `GameManager.SelectedStone`.
-- `level0` serialization is unchanged: SelectMap component `4890` on GameObject `21`; its two `Stones` references remain MapStoneBase components `5289` and `5821`; `SelectedStone` remains initially null. Editor validation checks these identities and registry replacement/unregister semantics.
-- The progress-store Editor validator was updated to require the new context rather than the removed concrete `SelectMap.Instance.SelectedStone` expression. `ProjectAuditRunner` runs both map-selection and progress-store validations.
-- Code dependency report 52 decreased from 535 to **534** edges; no scene root or serialized field was moved. Current inventory: 591 scripts and 6,718 `.meta`; zero GUID duplicates/missing meta GUIDs, zero missing/stale SCRIPT_MAP rows and one known basename collision `SwampStone.cs`.
-- Unity 2022.3.62f3: `Tundra build success` (1.95 s), `GameManager map-series selection port: PASS`, `LevelProgressStore integration validation: PASS`, ProjectAuditRunner completed. Python suite: **475/475 PASS**; `compileall Tools`, all report generators and `git diff --check` PASS. Play Mode series switching, profile reload and first-level progression remain pending.
-
-## Applied migration batch 11: GameManager map-series selection context
-
 - `GameManager` no longer reads `SelectMap.Instance.SelectedStone` or references `MapStoneBase`. `IMapSeriesSelectionContext` exposes only series count, one-based selection and the three selected-series level counts. `MapSeriesSelectionRegistry` provides a scene-lifetime endpoint with identity-safe unregister and SubsystemRegistration reset.
 - `SelectMap` remains the owner of the original scene data and implements the contract. Its component GlobalObjectId/fileID remains `4890`, GameObject `21`, and the two `Stones` entries remain `5289` and `5821`; no scene hierarchy or serialized list change was needed.
 - `GameManager.FirstLoadLvSeries` and `LoadLvInfo` use the registry. `Booty` and `LVManager` now obtain the selected adventure count through `GameManager.TryGetSelectedSeriesCounts`; there are no remaining `GameManager.Instance.SelectedStone` call sites.
