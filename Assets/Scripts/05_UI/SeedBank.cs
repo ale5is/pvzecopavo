@@ -294,6 +294,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             OnlineNetworkClient.Instance.BindSeedBankNetworkContext(this);
         if (ChatInput.Instance != null)
             ChatInput.Instance.BindSeedBankCommandContext(this);
+        if (CreatePanel.Instance != null)
+            CreatePanel.Instance.BindSeedBankCommandContext(this);
         if (GameManager.Instance != null)
             GameManager.Instance.BindSeedBankPersistenceContext(this);
     }
@@ -312,6 +314,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             OnlineNetworkClient.Instance.UnbindSeedBankNetworkContext(this);
         if (ChatInput.Instance != null)
             ChatInput.Instance.UnbindSeedBankCommandContext(this);
+        if (CreatePanel.Instance != null)
+            CreatePanel.Instance.UnbindSeedBankCommandContext(this);
         if (GameManager.Instance != null)
             GameManager.Instance.UnbindSeedBankPersistenceContext(this);
     }

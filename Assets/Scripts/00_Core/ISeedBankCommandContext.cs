@@ -1,5 +1,5 @@
 /// <summary>
-/// SeedBank operations required by in-game command handling.
+/// SeedBank operations required by in-game commands and editor controls.
 /// </summary>
 public interface ISeedBankCommandContext
 {

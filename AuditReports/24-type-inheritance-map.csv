@@ -2,6 +2,7 @@
 Assets/Editor/BuildCI.cs,BuildCI,,17
 Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,ChatInputSeedBankCommandContextMigration,,7
 Assets/Editor/ConfigurePvZRenderer2D.cs,ConfigurePvZRenderer2D,,12
+Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,CreatePanelSeedBankCommandContextMigration,,7
 Assets/Editor/DropCardRegistryServiceMigration.cs,DropCardRegistryServiceMigration,,7
 Assets/Editor/DropCardRegistryServiceMigration.cs,TestCard,IDropCardLifecycleItem,9
 Assets/Editor/DropCardSpawnServiceMigration.cs,DropCardSpawnServiceMigration,,7

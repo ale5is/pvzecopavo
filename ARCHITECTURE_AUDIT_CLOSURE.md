@@ -2354,4 +2354,27 @@ Las nueve referencias de `ChatInput` quedan reducidas al binding de composición
 
 ### 64.2 Siguiente consumidor
 
-`GameManager` conserva únicamente el acceso de composición a `SeedBank.Instance` dentro de `BindExistingSeedBankPersistenceContext`, llamado desde `Awake`. El siguiente consumidor acotado es `CreatePanel` (8 referencias); antes de migrarlo se deben separar sus usos por responsabilidad y confirmar si ya existe un contrato adecuado. PR #4 permanece abierto, en Draft y sin fusionar.
+`GameManager` conserva únicamente el acceso de composición a `SeedBank.Instance` dentro de `BindExistingSeedBankPersistenceContext`, llamado desde `Awake`. El siguiente consumidor acotado es `CreatePanel` (9 referencias directas al iniciar este lote); se reutiliza el contrato `ISeedBankCommandContext` para sus controles y colocación de plantas. PR #4 permanece abierto, en Draft y sin fusionar.
+
+## 65. Desacoplamiento de CreatePanel del singleton SeedBank (15-12-2026)
+
+`CreatePanel` dejó de acceder directamente a `SeedBank.Instance` para los controles de cooldown y la colocación de plantas del editor:
+
+- Se reutilizó `ISeedBankCommandContext`, que ya cubre `IsNoCooldown`, `CheckPlant` y `PlantConfirm`; no se duplicó el contrato ni se movieron las reglas de colocación.
+- `CreatePanel` mantiene una referencia runtime `[NonSerialized]`. Su `Awake` enlaza si `SeedBank` ya existe; `SeedBank.Awake` completa el orden inverso. `SeedBank.OnDestroy` desvincula por identidad y `CreatePanel.OnDestroy` limpia su singleton solo si corresponde.
+- `RefreshNormalPage` consulta `IsNoCooldown`; `CDInfiniteBtnEvent` conserva el toggle, el envío de `CommandBag` cuando el servidor es autoridad y la actualización del checkbox.
+- `PlacePlant` conserva los argumentos y el orden de `CheckPlant(newPlant, grid, -2, null)` seguido de `PlantConfirm(newPlant, grid, -2, 3, null)`. Si falla, continúa destruyendo la instancia provisional. No se cambió el servicio de placement, el coste ni la autoridad.
+- `CreatePanelSeedBankCommandContextMigration` comprueba ambos órdenes de inicialización y el unbind por destrucción; está integrada en `ProjectAuditRunner.RunBatch`. Se amplió la descripción del contrato compartido para documentar también los controles del editor.
+- No se cambiaron campos serializados, DTO, códigos de mensaje, transporte, jerarquías, prefabs ni referencias de escena.
+
+### 65.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success` (2.74 s); `ProjectAuditRunner.RunBatch` terminó con código 0.
+- `CreatePanelSeedBankCommandContextMigration` y `GameManagerSeedBankPersistenceContextMigration` informaron `PASS`; el runner también completó las migraciones previas de contexto.
+- Suite Python: 372/372 PASS; `compileall Tools`: PASS; `git diff --check`: PASS (solo avisos informativos LF/CRLF).
+- Auditoría estática regenerada: 565 scripts, 6.692 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas en `Assets/SCRIPT_MAP.csv`; permanece la colisión conocida `SwampStone.cs`.
+- Se regeneraron los informes de auditoría, callsites, dependencias, bindings de managers y el mapa de scripts.
+
+### 65.2 Siguiente paso
+
+`CreatePanel` ya no tiene referencias directas a `SeedBank.Instance` fuera del punto de composición de `Awake`. Continuar con una auditoría global de los consumidores restantes de SeedBank y con los frentes de escena Gameplay y validación funcional LAN/Relay; no declarar completada la reconstrucción integral a partir de esta migración acotada. PR #4 permanece Draft y sin merge.

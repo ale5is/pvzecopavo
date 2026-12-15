@@ -7,6 +7,8 @@ public class CreatePanel : MonoBehaviour
 {
 	public static CreatePanel Instance;
 
+	[System.NonSerialized] private ISeedBankCommandContext seedBankCommandContext;
+
 	public Transform OpenBtn;
 
 	public Transform BtnPage;
@@ -100,6 +102,25 @@ public class CreatePanel : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+		if (SeedBank.Instance != null)
+			BindSeedBankCommandContext(SeedBank.Instance);
+	}
+
+	private void OnDestroy()
+	{
+		if (ReferenceEquals(Instance, this))
+			Instance = null;
+	}
+
+	public void BindSeedBankCommandContext(ISeedBankCommandContext context)
+	{
+		seedBankCommandContext = context;
+	}
+
+	public void UnbindSeedBankCommandContext(ISeedBankCommandContext context)
+	{
+		if (ReferenceEquals(seedBankCommandContext, context))
+			seedBankCommandContext = null;
 	}
 
 	private void PruneGridSelections()
@@ -400,7 +421,7 @@ public class CreatePanel : MonoBehaviour
 			NormalPageBoxList == null ||
 			NormalPageBoxList.Count < 8 ||
 			PlayerManager.Instance == null ||
-			SeedBank.Instance == null ||
+			seedBankCommandContext == null ||
 			PlantManager.Instance == null ||
 			ZombieManager.Instance == null ||
 			LVManager.Instance == null ||
@@ -424,7 +445,7 @@ public class CreatePanel : MonoBehaviour
 		{
 			NormalPageBoxList[0].sprite = NormalSprite.Instance.CheckBox2;
 		}
-		if (SeedBank.Instance.isNoCD)
+		if (seedBankCommandContext.IsNoCooldown)
 		{
 			NormalPageBoxList[1].sprite = NormalSprite.Instance.CheckBoxYes2;
 		}
@@ -494,10 +515,12 @@ public class CreatePanel : MonoBehaviour
 	public void CDInfiniteBtnEvent()
 	{
 		BtnSound();
-		if (SeedBank.Instance == null) return;
-				SeedBank.Instance.isNoCD = !SeedBank.Instance.isNoCD;
-				SendEditorCommandIfServer();
-				SetNormalCheckbox(1, SeedBank.Instance.isNoCD);
+		if (seedBankCommandContext == null)
+			return;
+
+		seedBankCommandContext.IsNoCooldown = !seedBankCommandContext.IsNoCooldown;
+		SendEditorCommandIfServer();
+		SetNormalCheckbox(1, seedBankCommandContext.IsNoCooldown);
 	}
 
 	public void PlantDontSleepBtnEvent()
@@ -941,7 +964,7 @@ public class CreatePanel : MonoBehaviour
 
 	private void PlacePlant(PlantType type)
 	{
-		if (PlantManager.Instance == null || SeedBank.Instance == null)
+		if (PlantManager.Instance == null || seedBankCommandContext == null)
 			return;
 
 		for (int i = 0; i < gridSelectors.Count; i++)
@@ -956,8 +979,8 @@ public class CreatePanel : MonoBehaviour
 			if (newPlant != null)
 			{
 				bool placed =
-					SeedBank.Instance.CheckPlant(newPlant, grid, -2, null) &&
-					SeedBank.Instance.PlantConfirm(newPlant, grid, -2, 3, null);
+					seedBankCommandContext.CheckPlant(newPlant, grid, -2, null) &&
+					seedBankCommandContext.PlantConfirm(newPlant, grid, -2, 3, null);
 
 				if (!placed && newPlant != null)
 					Object.Destroy(newPlant.gameObject);

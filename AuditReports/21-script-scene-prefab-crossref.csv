@@ -2,6 +2,7 @@
 Assets/Editor/BuildCI.cs,0,0,,0,0,
 Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,0,0,,0,0,
 Assets/Editor/ConfigurePvZRenderer2D.cs,0,0,,0,0,
+Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,0,0,,0,0,
 Assets/Editor/DropCardRegistryServiceMigration.cs,0,0,,0,0,
 Assets/Editor/DropCardSpawnServiceMigration.cs,0,0,,0,0,
 Assets/Editor/FrontendCatalogSceneMigration.cs,0,0,,0,0,
