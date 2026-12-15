@@ -31,7 +31,9 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
     [SerializeField] private MapManager mapManager;
     [SerializeField] private GobalLight gobalLight;
     [SerializeField] private LvItemManager lvItemManager;
-    [SerializeField] private OnlineNetworkServer socketServer;
+    [FormerlySerializedAs("socketServer")]
+    [SerializeField] private MonoBehaviour networkCommandsComponent;
+    private ISkyManagerNetworkCommands NetworkCommands => networkCommandsComponent as ISkyManagerNetworkCommands;
     [SerializeField] private PlantManager plantManager;
 
     [SerializeField] private SpectatorList spectatorList;
@@ -278,7 +280,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
                         lightingSpawn.Pos = grid.Position;
 
-                        socketServer.SpawnLightning(
+                        NetworkCommands?.SpawnLightning(
                             lightingSpawn
                         );
                     }
@@ -379,7 +381,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
                 WeatherPresentation?.UpdateWeather();
 
-                if (gameManager != null && gameManager.isServer && socketServer != null)
+                if (gameManager != null && gameManager.isServer && NetworkCommands != null)
                 {
                     WeatherChange weatherChange =
                         new WeatherChange();
@@ -393,7 +395,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                     weatherChange.isTud =
                         IsThunder;
 
-                    socketServer.SendWeatherCmd(
+                    NetworkCommands.SendWeatherCmd(
                         weatherChange
                     );
                 }
@@ -448,7 +450,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
                 if (gameManager != null &&
                     gameManager.isServer &&
-                    socketServer != null)
+                    NetworkCommands != null)
                 {
                     WeatherChange weatherChange =
                         new WeatherChange();
@@ -462,7 +464,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                     weatherChange.isTud =
                         WindTowardRight;
 
-                    socketServer.SendWeatherCmd(
+                    NetworkCommands.SendWeatherCmd(
                         weatherChange
                     );
                 }
@@ -643,11 +645,11 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                 if (!gameManager.isClient)
                     Time++;
 
-                if (gameManager.isServer && socketServer != null)
+                if (gameManager.isServer && NetworkCommands != null)
                 {
                     TimeCmd timeCmd = new TimeCmd();
                     timeCmd.time = Time;
-                    socketServer.SendTimeCmd(timeCmd);
+                    NetworkCommands.SendTimeCmd(timeCmd);
                 }
             }
 
@@ -716,7 +718,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                 }
             }
 
-            if (gameManager.isServer && socketServer != null)
+            if (gameManager.isServer && NetworkCommands != null)
             {
                 WeatherChange weatherChange =
                     new WeatherChange();
@@ -730,7 +732,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                 weatherChange.isTud =
                     WindTowardRight;
 
-                socketServer.SendWeatherCmd(
+                NetworkCommands.SendWeatherCmd(
                     weatherChange
                 );
             }
@@ -1023,7 +1025,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
         if (gobalLight != null)
             gobalLight.RainScaleChange(!isDirect);
 
-        if (gameManager.isServer && socketServer != null)
+        if (gameManager.isServer && NetworkCommands != null)
         {
             WeatherChange weatherChange =
                 new WeatherChange();
@@ -1040,7 +1042,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             weatherChange.isNoFade =
                 isDirect;
 
-            socketServer.SendWeatherCmd(
+            NetworkCommands.SendWeatherCmd(
                 weatherChange
             );
         }
@@ -1239,7 +1241,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                 );
         }
 
-        if (gameManager.isServer && socketServer != null)
+        if (gameManager.isServer && NetworkCommands != null)
         {
             WeatherChange weatherChange =
                 new WeatherChange();
@@ -1256,7 +1258,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             weatherChange.isNoFade =
                 isDirect;
 
-            socketServer.SendWeatherCmd(
+            NetworkCommands.SendWeatherCmd(
                 weatherChange
             );
         }
@@ -1434,7 +1436,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
         if (gobalLight != null)
             gobalLight.HailScaleChange(!isDirect);
 
-        if (gameManager.isServer && socketServer != null)
+        if (gameManager.isServer && NetworkCommands != null)
         {
             WeatherChange weatherChange =
                 new WeatherChange();
@@ -1448,7 +1450,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             weatherChange.isNoFade =
                 isDirect;
 
-            socketServer.SendWeatherCmd(
+            NetworkCommands.SendWeatherCmd(
                 weatherChange
             );
         }
@@ -1552,7 +1554,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             DayLightCycle =
                 dayLightCycle;
 
-            if (gameManager.isServer && socketServer != null)
+            if (gameManager.isServer && NetworkCommands != null)
             {
                 TimeCmd timeCmd =
                     new TimeCmd();
@@ -1560,7 +1562,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                 timeCmd.time =
                     10000 + num;
 
-                socketServer.SendTimeCmd(
+                NetworkCommands.SendTimeCmd(
                     timeCmd
                 );
             }
@@ -2075,7 +2077,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
         if (gameManager.isServer)
         {
-            if (socketServer == null)
+            if (NetworkCommands == null)
             {
                 Debug.LogError(
                     "SkyManager: OnlineNetworkServer no est asignado."
@@ -2106,7 +2108,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             sunSpawn.Afloat =
                 DownY;
 
-            socketServer.SpawnSun(
+            NetworkCommands.SpawnSun(
                 sunSpawn
             );
         }
@@ -2194,7 +2196,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
         if (gameManager.isServer)
         {
-            if (socketServer == null)
+            if (NetworkCommands == null)
             {
                 Debug.LogError(
                     "SkyManager: OnlineNetworkServer no est asignado."
@@ -2226,7 +2228,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             sunSpawn.Afloat =
                 SunNum;
 
-            socketServer.SpawnSun(
+            NetworkCommands.SpawnSun(
                 sunSpawn
             );
         }

@@ -7,19 +7,17 @@ using UnityEngine.SceneManagement;
 namespace Pavo.EditorAudit
 {
     /// <summary>
-    /// Retained entry point for the historical SkyManager port migration.
-    /// Global effects have since moved to GlobalEffectStateService; this validator now
-    /// checks only the remaining Canvas-owned PvP resolver boundary.
+    /// Validates the remaining SkyManager gameplay ports without changing scene ownership.
     /// </summary>
     public static class SkyManagerGameplayPortsMigration
     {
         private const string ScenePath = "Assets/Scenes/level0.unity";
 
-        [MenuItem("Tools/PvZ/Validate SkyManager PvP Resolver Port")]
+        [MenuItem("Tools/PvZ/Validate SkyManager Gameplay Ports")]
         public static void RunFromMenu()
         {
             ValidateCurrentProject();
-            Debug.Log("SkyManager PvP resolver port: PASS");
+            Debug.Log("SkyManager gameplay ports: PASS");
         }
 
         public static void RunBatch()
@@ -27,7 +25,7 @@ namespace Pavo.EditorAudit
             try
             {
                 ValidateCurrentProject();
-                Debug.Log("SkyManager PvP resolver port: PASS");
+                Debug.Log("SkyManager gameplay ports: PASS");
                 EditorApplication.Exit(0);
             }
             catch (Exception exception)
@@ -51,18 +49,23 @@ namespace Pavo.EditorAudit
             {
                 GameObject managers = FindRoot(scene, "Managers");
                 GameObject canvas = FindRoot(scene, "Canvas");
+                GameObject serverRoot = FindRoot(scene, "ServerOnlineHost");
                 SkyManager sky = managers.GetComponent<SkyManager>();
                 SkyManagerGameplayPortsAdapter adapter = canvas.GetComponent<SkyManagerGameplayPortsAdapter>();
+                OnlineNetworkServer server = serverRoot.GetComponent<OnlineNetworkServer>();
                 if (sky == null || adapter == null || managers.GetComponents<SkyManager>().Length != 1 ||
-                    canvas.GetComponents<SkyManagerGameplayPortsAdapter>().Length != 1)
-                    throw new InvalidOperationException("Expected one SkyManager and one Canvas PvP adapter.");
+                    canvas.GetComponents<SkyManagerGameplayPortsAdapter>().Length != 1 || server == null)
+                    throw new InvalidOperationException("Expected one SkyManager, one Canvas PvP adapter and the scene OnlineNetworkServer.");
 
                 SerializedObject skySerialized = new SerializedObject(sky);
                 SerializedProperty ports = skySerialized.FindProperty("gameplayPortsComponent");
+                SerializedProperty networkCommands = skySerialized.FindProperty("networkCommandsComponent");
                 SerializedObject adapterSerialized = new SerializedObject(adapter);
                 SerializedProperty pvp = adapterSerialized.FindProperty("pvpSelector");
-                if (ports == null || ports.objectReferenceValue != adapter || pvp == null || pvp.objectReferenceValue == null)
-                    throw new InvalidOperationException("SkyManager PvP resolver binding is missing or redirected.");
+                if (ports == null || ports.objectReferenceValue != adapter || pvp == null || pvp.objectReferenceValue == null ||
+                    networkCommands == null || networkCommands.objectReferenceValue != server ||
+                    !(server is ISkyManagerNetworkCommands))
+                    throw new InvalidOperationException("SkyManager PvP resolver or network command binding is missing, redirected or incompatible.");
                 if (adapterSerialized.FindProperty("globalEffectManager") != null ||
                     skySerialized.FindProperty("globalEffectPresentationComponent") != null)
                     throw new InvalidOperationException("Legacy Canvas-owned global-effect presentation bindings remain.");
@@ -70,6 +73,7 @@ namespace Pavo.EditorAudit
                 RequireLocalFileId(GlobalObjectId.GetGlobalObjectIdSlow(sky).ToString(), 5456, "SkyManager");
                 RequireLocalFileId(GlobalObjectId.GetGlobalObjectIdSlow(adapter).ToString(), 196579830, "SkyManagerGameplayPortsAdapter");
                 RequireLocalFileId(GlobalObjectId.GetGlobalObjectIdSlow(pvp.objectReferenceValue).ToString(), 6292, "PvPSelector");
+                RequireLocalFileId(GlobalObjectId.GetGlobalObjectIdSlow(server).ToString(), 1604552144, "OnlineNetworkServer");
             }
             finally
             {

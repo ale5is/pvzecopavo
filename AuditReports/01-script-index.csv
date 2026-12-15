@@ -26,7 +26,7 @@ Assets/Editor/PlantCardPlacementContextMigration.cs,2593,2,13,0,1,0,0,0,0,0,0,0,
 Assets/Editor/PlantManagerSeedBankContextMigration.cs,7502,1,3,0,6,6,0,0,0,0,0,0,0
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,6343,1,3,0,6,6,0,0,0,0,0,0,0
 Assets/Editor/ProfileStorageServiceMigration.cs,6947,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,99289,1,45,2,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,99377,1,45,2,16,0,0,3,0,0,42,1,0
 Assets/Editor/SceneOwnershipReferenceAudit.cs,16350,1,9,0,7,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,29256,2,16,0,2,0,0,0,0,0,1,14,0
 Assets/Editor/SeedBankCardSelectionServiceMigration.cs,4748,2,1,0,0,0,0,0,0,0,0,0,0
@@ -36,7 +36,7 @@ Assets/Editor/SeedBankResourceRulesMigration.cs,2277,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs,2902,1,1,0,0,0,0,0,0,0,2,0,0
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,4002,2,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,4883,1,2,0,5,8,0,0,0,0,0,0,0
-Assets/Editor/SkyManagerGameplayPortsMigration.cs,4429,1,5,0,0,0,0,0,0,0,0,2,0
+Assets/Editor/SkyManagerGameplayPortsMigration.cs,5078,1,5,0,0,0,0,0,0,0,0,3,0
 Assets/Editor/StatsRecorderMigration.cs,11055,1,9,0,2,0,0,0,0,0,3,4,0
 Assets/Editor/UIFocusOverlayMigration.cs,14098,1,7,0,0,0,0,0,0,0,1,12,0
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,4662,1,1,0,3,0,0,0,0,0,0,0,0
@@ -94,6 +94,7 @@ Assets/Scripts/00_Core/ISeedBankResourceAnchorContext.cs,239,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs,126,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/ISeedBankSettingsContext.cs,218,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/ISeedBankVaseContext.cs,305,1,0,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/00_Core/ISkyManagerNetworkCommands.cs,347,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/ISkyWeatherAudioCommands.cs,688,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IUIFocusOverlay.cs,198,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IWeatherPresentation.cs,218,1,0,0,0,0,0,0,0,0,0,0,0
@@ -404,7 +405,7 @@ Assets/Scripts/01_Gameplay/World/PortalController.cs,7463,1,8,0,0,1,0,0,2,0,0,2,
 Assets/Scripts/01_Gameplay/World/Puddle.cs,4168,1,6,0,0,7,0,0,1,0,0,0,0
 Assets/Scripts/01_Gameplay/World/Roof.cs,15587,1,14,0,0,12,5,0,2,0,0,10,0
 Assets/Scripts/01_Gameplay/World/Silvercoin.cs,609,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,54294,1,42,4,0,13,6,0,2,3,9,3,14
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,54517,1,42,4,0,13,6,0,2,3,9,3,15
 Assets/Scripts/01_Gameplay/World/Sled.cs,2483,1,6,0,0,4,0,0,0,6,0,0,0
 Assets/Scripts/01_Gameplay/World/Snow.cs,6010,1,8,0,0,11,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/World/SteelWheel.cs,2660,1,5,1,0,0,0,0,4,0,0,1,0
@@ -540,7 +541,7 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,12518,1
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,18422,1,34,4,0,2,0,0,0,0,0,0,4
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,561,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,51836,1,60,3,0,13,0,23,8,0,63,3,0
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,82034,4,121,4,0,15,0,32,8,0,25,2,2
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,82062,4,121,4,0,15,0,32,8,0,25,2,2
 Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,3159,1,3,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,5968,1,2,0,0,0,0,0,0,0,18,0,0
 Assets/Scripts/03_Multiplayer/local/Control/GuestControlProfile.cs,2915,2,8,0,0,0,0,0,0,0,0,0,0

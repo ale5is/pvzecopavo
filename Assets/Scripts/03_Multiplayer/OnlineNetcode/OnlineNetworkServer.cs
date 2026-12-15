@@ -16,7 +16,7 @@ using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
 
-public class OnlineNetworkServer : NetworkBehaviour
+public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
 {
     public static OnlineNetworkServer Instance;
 

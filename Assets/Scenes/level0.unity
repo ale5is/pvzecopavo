@@ -92026,7 +92026,7 @@ MonoBehaviour:
   mapManager: {fileID: 6191}
   gobalLight: {fileID: 6312}
   lvItemManager: {fileID: 5458}
-  socketServer: {fileID: 1604552144}
+  networkCommandsComponent: {fileID: 1604552144}
   plantManager: {fileID: 5452}
   spectatorList: {fileID: 5671}
   gameplayPortsComponent: {fileID: 196579830}
