@@ -489,5 +489,19 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Suite Python: 398/398 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS. Inventario: 573 scripts, 6.700 `.meta`, cero GUID duplicados, cero GUID faltantes/filas obsoletas. `SwampStone.cs` sigue siendo la única colisión de basename.
 - `SeedBank.Instance` bajó de 70 a 65 apariciones en scripts; las cinco de `RottenImitater` se eliminaron. Los consumidores con más apariciones ahora son `UIPlantCardAnimation`, `UIPlantCard` y `Vase` (4 cada uno), seguidos por `PlantBase`, `BattlePlayerList` y `Mint` (3 cada uno). `PlantManager` conserva únicamente composición del contexto en `Awake`.
 - Los CSV/logs generados bajo `AuditReports` y `Temp` son artefactos de validación y no se agregan al commit. La evidencia resumida queda registrada aquí y en `ARCHITECTURE_AUDIT_CLOSURE.md`.
-- Pendiente de publicación al registrar esta nota: revisar diff final, publicar el lote y verificar SHA remoto. PR #4 debe seguir abierto, Draft y sin merge.
-- Siguiente consumidor: `UIPlantCardAnimation`, `UIPlantCard` y `Vase` (4 referencias cada uno). Auditar sus dependencias antes de decidir si son composición o consumo funcional.
+- Se publicó el lote de transformaciones en `ccd589fe` y la corrección de codificación en `52f104ed`; `fdabd225` registró los informes y `6c701f79` registró esta continuidad. `PlantManager.cs` conserva sus cadenas chinas originales; el diff funcional frente al estado anterior es de 15 inserciones y 12 eliminaciones.
+- GitHub confirma PR #4 abierto, Draft, sin merge y con `head` `6c701f790c5c8a207dea013656b7acb334c0748a`. Auditoría estática run 179: success. Unity run 71 fue omitido por la compuerta de licencia; la validación Unity de este lote es la ejecución local confirmada.
+- Siguiente consumidor: `UIPlantCard` y `Vase` (4 referencias cada uno). `UIPlantCardAnimation` quedó completado en la actualización siguiente.
+
+## Actualización de continuidad: UIPlantCardAnimation (15-12-2026)
+
+- `UIPlantCardAnimation` dejó de leer `SeedBank.Instance`. Nuevo `ISeedBankCardAnimationRegistry`; el adapter de presentación mantiene su lista runtime y registra/desregistra por identidad. `CreateInit` recibe explícitamente el registry y `DestroyThis` lo libera antes de devolver al pool o destruir el objeto.
+- Las animaciones locales reciben el adapter desde `PlayChooseAnimation` y `PlayClearChooseAnimation`. `SeedBank` implementa el contrato para compatibilidad con animaciones remotas y mantiene `uICardAnims`; `UIPlantCardNC.CardAnimationRegistry` permite que `OnlineSeedBank` pase el contexto a animaciones remotas sin `PlantCard` local.
+- `ClearAnimations` vacía tanto la lista runtime del adapter como la lista legacy de SeedBank. En Editor, `DestroyThis` usa `DestroyImmediate` fuera de Play Mode y `Destroy` durante el juego.
+- `SeedBankAuxiliaryPresentationMigration` verifica la ruta remota y el cleanup de ambas listas. Nueva `UIPlantCardAnimationRegistryMigration` verifica registro idempotente, unregister, clear del adapter y limpieza legacy; integrada en `ProjectAuditRunner.RunBatch`.
+- Unity 2022.3.62f3: `Tundra build success` (4.58 s), Editor batch exit code 0 y 23 migraciones `PASS`, sin warnings de `Destroy` en Edit Mode.
+- Suite Python: 405/405 PASS; `compileall Tools` y `git diff --check` PASS. Inventario: 575 scripts, 6.702 `.meta`, cero GUID duplicados/faltantes, mapa completo; `SwampStone.cs` sigue como única colisión de basename.
+- Las referencias `SeedBank.Instance` bajaron de 65 a 61; `UIPlantCardAnimation` quedó en cero. Restan 61 en total; mayores consumidores `UIPlantCard` y `Vase` (4 cada uno), seguidos por `PlantBase`, `Mint` y `BattlePlayerList` (3 cada uno).
+- Se publicó el lote de código en `ec0afa6c` (`Decouple UIPlantCardAnimation from SeedBank singleton`) y el registro de continuidad en `2015dd54`. GitHub confirma PR #4 abierto, Draft, sin merge y con `head` `2015dd54e41d976a15b1ef80eeee18b22ebdeb1a`.
+- Auditoría estática GitHub run 181: success. El workflow Unity no se ejecutó en este commit; la validación Unity confirmada es la local descrita arriba (batch exit 0, 23 migraciones PASS).
+- Siguiente consumidor: `UIPlantCard` y `Vase`; separar presentación, composición y placement antes de escoger el siguiente contrato.

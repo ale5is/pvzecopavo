@@ -2486,7 +2486,7 @@ Los siguientes candidatos son `UIPlantCardAnimation`, `UIPlantCard` y `Vase` (4 
 
 ### 70.2 Siguiente consumidor
 
-Auditar `UIPlantCardAnimation`, `UIPlantCard` y `Vase` por separado, comprobando si cada referencia es composición, presentación o una operación de gameplay. No ampliar el contrato de transformaciones para cubrir responsabilidades ajenas. PR #4 permanece abierto, Draft y sin merge.
+`UIPlantCardAnimation` se completó en la sección 71. Los siguientes candidatos son `UIPlantCard` y `Vase`; comprobar si cada referencia es composición, presentación o una operación de gameplay. No ampliar el contrato de transformaciones para cubrir responsabilidades ajenas. PR #4 permanece abierto, Draft y sin merge.
 
 ## 71. Registro de ciclo de vida de UIPlantCardAnimation (15-12-2026)
 
@@ -2501,7 +2501,7 @@ Auditar `UIPlantCardAnimation`, `UIPlantCard` y `Vase` por separado, comprobando
 
 ### 71.1 Validación
 
-- Unity 2022.3.62f3: `Tundra build success` (3.30 s); `ProjectAuditRunner.RunBatch` terminó con código 0 y 23 migraciones `PASS`, incluida `UIPlantCardAnimationRegistryMigration`.
+- Unity 2022.3.62f3: `Tundra build success` (4.58 s); `ProjectAuditRunner.RunBatch` terminó con código 0 y 23 migraciones `PASS`, incluida `UIPlantCardAnimationRegistryMigration`.
 - Suite Python: 405/405 PASS; `compileall Tools`: PASS; `git diff --check`: PASS (avisos LF/CRLF informativos).
 - Auditoría estática: 575 scripts, 6.702 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas en `Assets/SCRIPT_MAP.csv`; `SwampStone.cs` continúa como única colisión de basename.
 - Quedan 61 apariciones de `SeedBank.Instance` en el árbol; `UIPlantCardAnimation` ya no tiene ninguna. Los consumidores funcionales más numerosos son `UIPlantCard` y `Vase` (4 cada uno), seguidos por `PlantBase`, `Mint` y `BattlePlayerList` (3 cada uno).
