@@ -102,19 +102,21 @@ SERVICE_REPLACEMENT = """    public enum PlantReplaceResult
         return PlantReplaceResult.Replaced;
     }"""
 
-PLANT_FROZEN_REPLACEMENT = """\t\t\t\tif (SeedBank.Instance != null)
+PLANT_FROZEN_REPLACEMENT = """\t\t\t\tif (PlantManager.Instance != null &&
+\t\t\t\t\tPlantManager.Instance.SeedBankPlantTransformationContext != null)
 \t\t\t\t{
-\t\t\t\t\tSeedBank.PlantReplaceResult result =
-\t\t\t\t\t\tSeedBank.Instance.TryReplacePlant(
+\t\t\t\t\tPlantPlacementService.PlantReplaceResult result =
+\t\t\t\t\t\tPlantPlacementService.TryReplacePlant(
 \t\t\t\t\t\t\tthis,
-\t\t\t\t\t\t\tFrozenEvolution);
+\t\t\t\t\t\t\tFrozenEvolution,
+\t\t\t\t\t\t\tPlantManager.Instance.SeedBankPlantTransformationContext);
 
-\t\t\t\t\tif (result != SeedBank.PlantReplaceResult.NotStarted)
+\t\t\t\t\tif (result != PlantPlacementService.PlantReplaceResult.NotStarted)
 \t\t\t\t\t\treturn;
 \t\t\t\t}
 \t\t\t\telse
 \t\t\t\t{
-					Debug.LogWarning("[PlantBase] Cannot replace frozen plant because SeedBank is unavailable.", this);
+					Debug.LogWarning("[PlantBase] Cannot replace frozen plant because the placement context is unavailable.", this);
 \t\t\t\t}"""
 
 def matching_brace(source: str, opening: int) -> int:
@@ -283,10 +285,13 @@ def transform_plant_base(source: str) -> str:
     start, end = method_span(source, signature)
     body = source[start:end]
     if "TryReplacePlant(" in body and "FrozenEvolution" in body:
+        result_guard = "result != PlantPlacementService.PlantReplaceResult.NotStarted"
         if (
-            "result != SeedBank.PlantReplaceResult.NotStarted" in body and
+            result_guard in body and
+            "PlantManager.Instance.SeedBankPlantTransformationContext" in body and
+            "PlantPlacementService.TryReplacePlant(" in body and
             "synItem2.SynCode[1] = 3" in body and
-            body.index("result != SeedBank.PlantReplaceResult.NotStarted") < body.index("synItem2.SynCode[1] = 3")
+            body.index(result_guard) < body.index("synItem2.SynCode[1] = 3")
         ):
             return source
         raise ValueError("Existing FrozenEvolution replacement result handling is incomplete")
@@ -344,9 +349,14 @@ def validate_contract(plant_base: str, seed_bank: str, placement_service: str) -
         plant_base,
         "public void Frozen(Vector2 dirction, bool isAudio = true, int frozenLvl = 1)",
     )
-    result_guard = "result != SeedBank.PlantReplaceResult.NotStarted"
+    result_guard = "result != PlantPlacementService.PlantReplaceResult.NotStarted"
     if result_guard not in frozen or "return;" not in frozen:
         raise ValueError("Frozen must return after Replaced/OldPlantRemoved")
+    if (
+        "PlantManager.Instance.SeedBankPlantTransformationContext" not in frozen or
+        "PlantPlacementService.TryReplacePlant(" not in frozen
+    ):
+        raise ValueError("Frozen replacement must use the bound placement context")
     stale_sync = frozen.find("synItem2.SynCode[1] = 3")
     guard = frozen.find(result_guard)
     if stale_sync < 0 or guard < 0 or guard > stale_sync:

@@ -2530,4 +2530,25 @@ Los dos consumidores dejaron de acceder directamente a `SeedBank.Instance`:
 
 ### 72.2 Siguiente consumidor
 
-Los mayores consumidores restantes son `PlantBase`, `Mint` y `BattlePlayerList` (3 referencias cada uno). Continuar con el que tenga la responsabilidad más acotada tras revisar sus callsites; no mezclar placement con presentación ni con red. La escena Gameplay y las pruebas LAN/Relay reales siguen pendientes. PR #4 permanece abierto, Draft y sin merge.
+`PlantBase` se completó en la sección 73. Los siguientes consumidores son `Mint` y `BattlePlayerList` (3 referencias cada uno); revisar sus callsites y separar placement, presentación y red. La escena Gameplay y las pruebas LAN/Relay reales siguen pendientes. PR #4 permanece abierto, Draft y sin merge.
+
+## 73. PlantBase consume el contexto de placement compartido (15-12-2026)
+
+`PlantBase` dejó de consultar directamente `SeedBank.Instance` para la evolución congelada y la validación de colocación:
+
+- `ISeedBankPlantTransformationContext` ahora hereda `IPlantPlacementContext`, además de conservar `CheckPlant`, `PlantConfirm`, `CheckZombie` y `ZombieConfirm`. `SeedBank` ya implementaba ambos contratos; no se añadió un segundo proveedor ni se duplicó lógica.
+- `PlantManager.SeedBankPlantTransformationContext` expone el contexto runtime ya enlazado. `PlantBase.Frozen` llama a `PlantPlacementService.TryReplacePlant` y conserva el tratamiento de `NotStarted`, `Replaced` y `OldPlantRemoved` antes de enviar el sync de FrozenLevel.
+- `PlantBase.MoveToGrid` llama a `PlantPlacementService.CanPlacePlant` con el mismo `grid`, coste `-2`, `PlacePlayer` y contexto. Se conserva el bypass de cliente y la validación de mapa.
+- Los generadores/verificadores `prepare_frozen_evolution_spawn_fix.py` y `prepare_frozen_replace_result_fix.py` se actualizaron para reconocer la ruta nueva por `PlantManager` y el enum de `PlantPlacementService`; siguen validando la autoridad host, SPcode 3 y el reemplazo result-aware.
+- No se cambiaron los DTO de sincronización, `SynCode[1]`, autoridad, prefabs ni datos serializados.
+
+### 73.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success` (5.51 s); `ProjectAuditRunner.RunBatch` terminó con código 0 y 24 migraciones Editor `PASS`, incluida la comprobación de que el contexto de transformación hereda `IPlantPlacementContext`.
+- Suite Python: 415/415 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS.
+- Inventario: 577 scripts, 6.704 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas en `Assets/SCRIPT_MAP.csv`; `SwampStone.cs` continúa como única colisión de basename.
+- `SeedBank.Instance` bajó de 55 a 52 apariciones; `PlantBase` quedó en cero. Los mayores consumidores ahora son `Mint` y `BattlePlayerList` (3 cada uno).
+
+### 73.2 Siguiente consumidor
+
+Auditar `Mint` y `BattlePlayerList` por separado. No extraer un contrato común si uno requiere recursos/presentación y el otro estado/red. La escena Gameplay y las pruebas LAN/Relay reales siguen pendientes. PR #4 permanece abierto, Draft y sin merge.

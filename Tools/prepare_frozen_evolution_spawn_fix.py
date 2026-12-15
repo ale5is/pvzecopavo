@@ -84,9 +84,15 @@ def validate_producer_and_authority(
     frozen = method_body(plant_base_source, "public void Frozen(")
     legacy_replace = "SeedBank.Instance.ReplacePlant(this, FrozenEvolution);" in frozen
     result_replace = (
-        "SeedBank.Instance.TryReplacePlant(" in frozen and
+        (
+            "SeedBank.Instance.TryReplacePlant(" in frozen or
+            "PlantPlacementService.TryReplacePlant(" in frozen
+        ) and
         "FrozenEvolution" in frozen and
-        "result != SeedBank.PlantReplaceResult.NotStarted" in frozen
+        (
+            "result != SeedBank.PlantReplaceResult.NotStarted" in frozen or
+            "result != PlantPlacementService.PlantReplaceResult.NotStarted" in frozen
+        )
     )
     if not (legacy_replace or result_replace):
         raise ValueError("FrozenEvolution producer no longer calls SeedBank.ReplacePlant")

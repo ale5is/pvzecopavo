@@ -1194,19 +1194,21 @@ public abstract class PlantBase : MonoBehaviour
 				GameObject frozenEffect = GetPooledPlantEffect(frozenPrefab, "plant frozen-evolution particle");
 				if (frozenEffect != null)
 					frozenEffect.transform.position = base.transform.position + new Vector3(0f, 0.1f);
-				if (SeedBank.Instance != null)
+				if (PlantManager.Instance != null &&
+					PlantManager.Instance.SeedBankPlantTransformationContext != null)
 				{
-					SeedBank.PlantReplaceResult result =
-						SeedBank.Instance.TryReplacePlant(
+					PlantPlacementService.PlantReplaceResult result =
+						PlantPlacementService.TryReplacePlant(
 							this,
-							FrozenEvolution);
+							FrozenEvolution,
+							PlantManager.Instance.SeedBankPlantTransformationContext);
 
-					if (result != SeedBank.PlantReplaceResult.NotStarted)
+					if (result != PlantPlacementService.PlantReplaceResult.NotStarted)
 						return;
 				}
 				else
 				{
-					Debug.LogWarning("[PlantBase] Cannot replace frozen plant because SeedBank is unavailable.", this);
+					Debug.LogWarning("[PlantBase] Cannot replace frozen plant because the placement context is unavailable.", this);
 				}
 			}
 			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
@@ -1327,7 +1329,14 @@ public abstract class PlantBase : MonoBehaviour
 				TryResolveMapForGrid(grid, out MapBase targetMap) &&
 				(synClient || GameManager.Instance == null || !GameManager.Instance.isClient) &&
 				((GameManager.Instance != null && GameManager.Instance.isClient) ||
-				 (SeedBank.Instance != null && SeedBank.Instance.CheckPlant(this, grid, -2, PlacePlayer))))
+				 (PlantManager.Instance != null &&
+				  PlantManager.Instance.SeedBankPlantTransformationContext != null &&
+				  PlantPlacementService.CanPlacePlant(
+					  this,
+					  grid,
+					  -2,
+					  PlacePlayer,
+					  PlantManager.Instance.SeedBankPlantTransformationContext))))
 		{
 			ClearGrid(isFlat: false);
 				if (!PlaceOn(grid, targetMap, SortingOrder % 200, PlaceEff: true))

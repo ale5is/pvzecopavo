@@ -19,7 +19,8 @@ namespace Pavo.EditorAudit
 
             if (contextField == null || !contextField.IsNotSerialized || managerAwake == null ||
                 bindExisting == null || seedBankAwake == null || seedBankOnDestroy == null ||
-                !typeof(ISeedBankPlantTransformationContext).IsAssignableFrom(typeof(SeedBank)))
+                !typeof(ISeedBankPlantTransformationContext).IsAssignableFrom(typeof(SeedBank)) ||
+                !typeof(IPlantPlacementContext).IsAssignableFrom(typeof(ISeedBankPlantTransformationContext)))
             {
                 throw new InvalidOperationException("PlantManager/SeedBank plant transformation context contract is incomplete.");
             }

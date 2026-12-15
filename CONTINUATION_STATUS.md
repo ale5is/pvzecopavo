@@ -515,5 +515,16 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Unity 2022.3.62f3: `Tundra build success` (4.63 s), batch exit code 0 y 24 migraciones Editor `PASS`, incluida `VaseSeedBankContextMigration`.
 - Suite Python: 410/410 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS. Inventario: 577 scripts, 6.704 `.meta`, cero GUID duplicados/faltantes, mapa completo; `SwampStone.cs` sigue como única colisión de basename.
 - `SeedBank.Instance` bajó de 61 a 55 apariciones; `UIPlantCard` y `Vase` quedaron en cero. `LvItemManager` conserva dos apariciones en un solo punto de composición para cubrir ambos órdenes de Awake.
+- Se publicó el lote en `66a2dba2304a143f4068fa320b72c6efcbe3aa8d` (`Decouple vase and remote card views from SeedBank singleton`). GitHub confirma PR #4 abierto, Draft, sin merge y con ese `head`; las auditorías Actions 183 (estática) y 74 (Unity) están en ejecución al registrar esta nota.
+- Siguiente consumidor: `PlantBase`, `Mint` y `BattlePlayerList` (3 referencias cada uno). `PlantBase` quedó completado en la actualización siguiente.
+
+## Actualización de continuidad: PlantBase y contexto de placement (15-12-2026)
+
+- `ISeedBankPlantTransformationContext` hereda ahora `IPlantPlacementContext`. `PlantManager` ya expone ese contexto; `PlantBase.Frozen` usa `PlantPlacementService.TryReplacePlant` y `MoveToGrid` usa `PlantPlacementService.CanPlacePlant` con el mismo coste `-2`, `PlacePlayer`, contexto y bypass cliente.
+- `PlantBase` no contiene referencias a `SeedBank.Instance`. Se mantiene el resultado `NotStarted` antes de sincronizar FrozenLevel y no se modifican `SynCode`, SPcode, autoridad host/cliente ni datos serializados.
+- Se actualizaron `prepare_frozen_evolution_spawn_fix.py` y `prepare_frozen_replace_result_fix.py` para reconocer el contrato de contexto nuevo sin perder validaciones de SPcode 3, autoridad y reemplazo result-aware.
+- Unity 2022.3.62f3: `Tundra build success` (5.51 s), batch exit code 0 y 24 migraciones Editor `PASS`.
+- Suite Python: 415/415 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS. Inventario: 577 scripts, 6.704 `.meta`, cero GUID duplicados/faltantes y mapa completo.
+- `SeedBank.Instance` bajó de 55 a 52 apariciones; `PlantBase` quedó en cero. Los mayores consumidores restantes son `Mint` y `BattlePlayerList` (3 cada uno).
 - Este lote está local y pendiente de commit/push. PR #4 permanece abierto, Draft y sin merge.
-- Siguiente consumidor: `PlantBase`, `Mint` y `BattlePlayerList` (3 referencias cada uno). Revisar sus callsites y separar placement, presentación y red.
+- Siguiente: auditar `Mint` y `BattlePlayerList` por separado, sin mezclar recursos/presentación con estado/red.

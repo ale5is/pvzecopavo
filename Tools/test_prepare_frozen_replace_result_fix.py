@@ -35,12 +35,12 @@ class FrozenReplaceResultTests(unittest.TestCase):
             "public void Frozen(Vector2 dirction, bool isAudio = true, int frozenLvl = 1)",
         )
         self.assertIn(
-            'Debug.LogWarning("[PlantBase] Cannot replace frozen plant because SeedBank is unavailable.", this);',
+            'Debug.LogWarning("[PlantBase] Cannot replace frozen plant because the placement context is unavailable.", this);',
             frozen,
         )
         self.assertNotIn("r'Debug\\.", frozen)
         self.assertLess(
-            frozen.index("result != SeedBank.PlantReplaceResult.NotStarted"),
+            frozen.index("result != PlantPlacementService.PlantReplaceResult.NotStarted"),
             frozen.index("synItem2.SynCode[1] = 3"),
         )
 
@@ -55,8 +55,8 @@ class FrozenReplaceResultTests(unittest.TestCase):
 
     def test_rejects_unexpected_frozen_callsite(self):
         altered = self.plant_base.replace(
-            "SeedBank.Instance.TryReplacePlant(",
-            "SeedBank.Instance.OtherMethod(",
+            "PlantPlacementService.TryReplacePlant(",
+            "PlantPlacementService.OtherMethod(",
             1,
         )
         with self.assertRaises(ValueError):
