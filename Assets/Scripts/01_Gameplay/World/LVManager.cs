@@ -1677,13 +1677,13 @@ public class LVManager : MonoBehaviour
                     return;
                 }
 
-                StartScene.MapStoneBase selectedStone =
-                    GameManager.Instance.SelectedStone;
-
-                if (selectedStone != null &&
+                if (GameManager.Instance.TryGetSelectedSeriesCounts(
+                        out int adventureCount,
+                        out _,
+                        out _) &&
                     LevelSelector.Instance != null &&
                     LV.Instance.CurrLvId % 10000 <
-                    selectedStone.AdventureLvNum)
+                    adventureCount)
                 {
                     LevelSelector.Instance.LoadLastLv();
 

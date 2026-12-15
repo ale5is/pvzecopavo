@@ -390,7 +390,6 @@ Assets/Scripts/01_Gameplay/World/LVManager.cs,Assets/Scripts/01_Gameplay/World/T
 Assets/Scripts/01_Gameplay/World/LVManager.cs,Assets/Scripts/01_Gameplay/World/Timetable.cs,type-reference,Timetable,2,
 Assets/Scripts/01_Gameplay/World/LVManager.cs,Assets/Scripts/02_StartScene/AlmanacScence.cs,singleton-reference,AlmanacScence,1,264
 Assets/Scripts/01_Gameplay/World/LVManager.cs,Assets/Scripts/02_StartScene/AlmanacScence.cs,type-reference,AlmanacScence,1,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,Assets/Scripts/02_StartScene/MapStoneBase.cs,type-reference,MapStoneBase,1,
 Assets/Scripts/01_Gameplay/World/LVManager.cs,Assets/Scripts/03_Multiplayer/ChatInput.cs,singleton-reference,ChatInput,1,1961
 Assets/Scripts/01_Gameplay/World/LVManager.cs,Assets/Scripts/03_Multiplayer/ChatInput.cs,type-reference,ChatInput,1,
 Assets/Scripts/01_Gameplay/World/LVManager.cs,Assets/Scripts/03_Multiplayer/Messages/AddCardBag.cs,type-reference,AddCardBag,1,

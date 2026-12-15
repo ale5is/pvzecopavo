@@ -30,7 +30,6 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
     private const string DiscoveryRequest = "PVZ_DISCOVERY_REQUEST";
     private const string DiscoveryResponse = "PVZ_DISCOVERY_RESPONSE";
     private const string RelayConnectionType = "dtls";
-    private const int ReconnectAuthProtocolVersion = 1;
     private const float ReconnectTokenLifetimeSeconds = 300f;
 
     [Header("UI")]
@@ -1017,8 +1016,8 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             return false;
         }
 
-        if (info.AuthProtocolVersion < 0 ||
-            info.AuthProtocolVersion > ReconnectAuthProtocolVersion)
+        if (info.AuthProtocolVersion < OnlineAuthProtocol.LegacyVersion ||
+            info.AuthProtocolVersion > OnlineAuthProtocol.CurrentVersion)
         {
             SendFailConnectMsg(
                 "Protocolo de autenticación no compatible con este servidor.",
@@ -2571,7 +2570,8 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             CmdEnable = source.CmdEnable,
             Heartbeat = source.Heartbeat,
             ReCntCode = 0,
-            Password = string.Empty
+            Password = string.Empty,
+            ReconnectToken = string.Empty
         };
     }
 
@@ -2665,7 +2665,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
     private bool HasValidReconnectToken(PlayerInfo info)
     {
         if (info == null ||
-            info.AuthProtocolVersion != ReconnectAuthProtocolVersion ||
+            info.AuthProtocolVersion != OnlineAuthProtocol.CurrentVersion ||
             string.IsNullOrEmpty(info.ReconnectToken))
         {
             return false;

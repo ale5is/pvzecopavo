@@ -14,6 +14,7 @@ Assets/Editor/FrontendCatalogSceneMigration.cs,TargetAssetGuid,string,public,,pu
 Assets/Editor/FrontendCatalogSceneMigration.cs,TargetLocalFileId,long,public,,public-field-candidate,51,
 Assets/Editor/FrontendCatalogSceneMigration.cs,SourceComponent,Component,public,,public-field-candidate,52,
 Assets/Editor/FrontendCatalogSceneMigration.cs,TargetObject,UnityEngine.Object,public,,public-field-candidate,53,
+Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,SeriesCount,int,public,,public-field-candidate,21,
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,CardSelector,bool,public,,public-field-candidate,14,
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,LocalHostRoot,GameObject,public,,public-field-candidate,25,
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,LocalHostAddress,TMP_InputField,public,,public-field-candidate,26,
@@ -525,7 +526,6 @@ Assets/Scripts/00_Core/GameManager.cs,CurrLvSeries,LvSeries,public,,public-field
 Assets/Scripts/00_Core/GameManager.cs,StatsAcvSave,StatsAndAcvSave,public,,public-field-candidate,25,
 Assets/Scripts/00_Core/GameManager.cs,isServer,bool,public,,public-field-candidate,71,
 Assets/Scripts/00_Core/GameManager.cs,isClient,bool,public,,public-field-candidate,76,
-Assets/Scripts/00_Core/GameManager.cs,SelectedStone,MapStoneBase,public,,public-field-candidate,82,
 Assets/Scripts/00_Core/GlobalEffectStateService.cs,activeEffects,List<GobalEffect>,private,,SerializeField,11,[SerializeField]
 Assets/Scripts/00_Core/GlobalEffectStateService.cs,plantManager,PlantManager,private,,SerializeField,12,[SerializeField]
 Assets/Scripts/00_Core/GlobalEffectStateService.cs,zombieManager,ZombieManager,private,,SerializeField,13,[SerializeField]
@@ -743,6 +743,7 @@ Assets/Scripts/02_StartScene/SelectMap.cs,Stones,List<MapStoneBase>,public,,publ
 Assets/Scripts/02_StartScene/SelectMap.cs,SelectedStone,MapStoneBase,public,,public-field-candidate,13,
 Assets/Scripts/02_StartScene/SelectMap.cs,Lock,Transform,public,,public-field-candidate,14,
 Assets/Scripts/02_StartScene/SelectMap.cs,CurrLvSeriesId,int,public,,public-field-candidate,16,
+Assets/Scripts/02_StartScene/SelectMap.cs,SeriesCount,int,public,,public-field-candidate,18,
 Assets/Scripts/02_StartScene/Store.cs,REnderer,Renderer,public,,public-field-candidate,7,
 Assets/Scripts/02_StartScene/StoreButton.cs,BtnType,int,public,,public-field-candidate,7,
 Assets/Scripts/02_StartScene/StoreButton.cs,REnderer,Renderer,public,,public-field-candidate,9,
@@ -2082,8 +2083,8 @@ Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs,CmdEnable,bool,public,,publ
 Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs,Heartbeat,bool,public,,public-field-candidate,14,
 Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs,ReCntCode,int,public,,public-field-candidate,16,
 Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs,Password,string,public,,public-field-candidate,18,
-Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs,AuthProtocolVersion,int,public,,public-field-candidate,22,
-Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs,ReconnectToken,string,public,,public-field-candidate,24,
+Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs,AuthProtocolVersion,int,public,,public-field-candidate,23,
+Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs,ReconnectToken,string,public,,public-field-candidate,25,
 Assets/Scripts/03_Multiplayer/Messages/PlayerMap.cs,PlayerName,string,public,,public-field-candidate,8,
 Assets/Scripts/03_Multiplayer/Messages/PlayerMap.cs,Pos,Vector2,public,,public-field-candidate,10,
 Assets/Scripts/03_Multiplayer/Messages/PortalSpawn.cs,OnlineId,int,public,,public-field-candidate,9,
@@ -2200,16 +2201,16 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,codePresentationCom
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,Type1,byte,public,,public-field-candidate,5,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,Type2,byte,public,,public-field-candidate,6,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,Content,string,public,,public-field-candidate,7,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,battlePlayerList,BattlePlayerList,private,,SerializeField,36,"[Header(""UI"")]
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,battlePlayerList,BattlePlayerList,private,,SerializeField,35,"[Header(""UI"")]
     [SerializeField]"
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,playerList,PlayerList,private,,SerializeField,38,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,isServerOpen,bool,public,,public-field-candidate,40,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,TokenHash,string,public,,public-field-candidate,65,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ExpiresAt,float,public,,public-field-candidate,66,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,WindowStarted,float,public,,public-field-candidate,73,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Count,int,public,,public-field-candidate,74,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,noHostPlayerNum,int,public,,public-field-candidate,85,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ItemId,int,public,,public-field-candidate,86,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,playerList,PlayerList,private,,SerializeField,37,[SerializeField]
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,isServerOpen,bool,public,,public-field-candidate,39,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,TokenHash,string,public,,public-field-candidate,64,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ExpiresAt,float,public,,public-field-candidate,65,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,WindowStarted,float,public,,public-field-candidate,72,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,Count,int,public,,public-field-candidate,73,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,noHostPlayerNum,int,public,,public-field-candidate,84,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ItemId,int,public,,public-field-candidate,85,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,IsAuthenticated,bool,public,,public-field-candidate,12,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,PlayerId,string,public,,public-field-candidate,16,
 Assets/Scripts/03_Multiplayer/local/Control/GuestControlProfile.cs,enabled,bool,public,,public-field-candidate,15,"[Tooltip(""Activa o desactiva este jugador local."")]"

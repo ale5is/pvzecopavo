@@ -172,7 +172,7 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         self.assertIn("Time.realtimeSinceStartup + ReconnectTokenLifetimeSeconds", expiry)
 
         validate = method_body(self.server, "private bool HasValidReconnectToken(")
-        self.assertIn("info.AuthProtocolVersion != ReconnectAuthProtocolVersion", validate)
+        self.assertIn("info.AuthProtocolVersion != OnlineAuthProtocol.CurrentVersion", validate)
         self.assertIn("info.ReconnectToken", validate)
         self.assertIn("credential.ExpiresAt", validate)
         self.assertIn("FixedTimeEquals", validate)
@@ -190,7 +190,8 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
 
         validate_player = method_body(self.server, "private bool ValidatePlayer(")
         self.assertIn("info.VersionCode != gm.VersionCode", validate_player)
-        self.assertIn("info.AuthProtocolVersion > ReconnectAuthProtocolVersion", validate_player)
+        self.assertIn("info.AuthProtocolVersion < OnlineAuthProtocol.LegacyVersion", validate_player)
+        self.assertIn("info.AuthProtocolVersion > OnlineAuthProtocol.CurrentVersion", validate_player)
 
     def test_relay_connections_use_transport_dtls_endpoints(self):
         self.assertIn('RelayConnectionType = "dtls"', self.server)
@@ -213,7 +214,7 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
 
     def test_client_sends_protocol_v1_and_rotates_token_from_private_server_responses(self):
         send = method_body(self.client, "private void SendConnectionInfo()")
-        self.assertIn("AuthProtocolVersion = 1", send)
+        self.assertIn("AuthProtocolVersion = OnlineAuthProtocol.CurrentVersion", send)
         self.assertIn("ReconnectToken = reconnectToken", send)
         self.assertIn("ReCntCode = reconnectCode", send)
         receive = method_body(self.client, "private void ProcessGame(")

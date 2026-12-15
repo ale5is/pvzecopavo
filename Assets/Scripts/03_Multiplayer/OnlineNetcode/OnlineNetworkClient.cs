@@ -513,7 +513,7 @@ public class OnlineNetworkClient : MonoBehaviour
             CmdEnable = gm.LocalPlayerSave.CmdEnable,
             ReCntCode = reconnectCode,
             Password = pendingPassword,
-            AuthProtocolVersion = 1,
+            AuthProtocolVersion = OnlineAuthProtocol.CurrentVersion,
             ReconnectToken = reconnectToken
         };
 

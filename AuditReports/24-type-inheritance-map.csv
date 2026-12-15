@@ -12,7 +12,9 @@ Assets/Editor/FrontendCatalogSceneMigration.cs,FrontendCatalogSceneMigration,,18
 Assets/Editor/FrontendCatalogSceneMigration.cs,ObjectSnapshot,,33
 Assets/Editor/FrontendCatalogSceneMigration.cs,ReferenceSnapshot,,46
 Assets/Editor/GameManagerChooseSavePresentationMigration.cs,GameManagerChooseSavePresentationMigration,,16
-Assets/Editor/GameManagerChooseSavePresentationMigration.cs,contract,,59
+Assets/Editor/GameManagerChooseSavePresentationMigration.cs,contract,,78
+Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,GameManagerMapSeriesSelectionMigration,,15
+Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,FakeContext,IMapSeriesSelectionContext,19
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,GameManagerSeedBankPersistenceContextMigration,,8
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,TestPersistenceContext,ISeedBankPersistenceContext,10
 Assets/Editor/GameSettingsStoreMigration.cs,GameSettingsStoreMigration,,11
@@ -98,6 +100,7 @@ Assets/Scripts/00_Core/ILevelSeedBankContext.cs,ILevelSeedBankContext,,7
 Assets/Scripts/00_Core/IMapFocusPorts.cs,IMapFocusPresentation,,6
 Assets/Scripts/00_Core/IMapFocusPorts.cs,IMapFocusWorldState,,14
 Assets/Scripts/00_Core/IMapFocusPorts.cs,MapFocusRegistry,,23
+Assets/Scripts/00_Core/IMapSeriesSelectionContext.cs,IMapSeriesSelectionContext,,5
 Assets/Scripts/00_Core/IMultiplayerCodePresentation.cs,IMultiplayerCodePresentation,,4
 Assets/Scripts/00_Core/IMultiplayerConnectionFeedback.cs,IMultiplayerConnectionFeedback,,4
 Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,LocalHostConnectionInput,,11
@@ -135,6 +138,7 @@ Assets/Scripts/00_Core/IZombiePlacementContext.cs,IZombiePlacementContext,,4
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,LegacyWindowsStorageMigrator,,9
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,MigrationResult,,11
 Assets/Scripts/00_Core/LevelProgressStore.cs,LevelProgressStore,,10
+Assets/Scripts/00_Core/MapSeriesSelectionRegistry.cs,MapSeriesSelectionRegistry,,6
 Assets/Scripts/00_Core/MyTool.cs,MyTool,,8
 Assets/Scripts/00_Core/NormalSprite.cs,NormalSprite,MonoBehaviour,4
 Assets/Scripts/00_Core/NormalSpriteCatalog.cs,NormalSpriteCatalog,ScriptableObject,5
@@ -185,7 +189,7 @@ Assets/Scripts/02_StartScene/MapStoneBase.cs,MapStoneBase,MonoBehaviour,5
 Assets/Scripts/02_StartScene/MultiplayerBackButton.cs,MultiplayerBackButton,MonoBehaviour,5
 Assets/Scripts/02_StartScene/Options.cs,Options,MonoBehaviour,5
 Assets/Scripts/02_StartScene/Quit.cs,Quit,MonoBehaviour,5
-Assets/Scripts/02_StartScene/SelectMap.cs,SelectMap,MonoBehaviour,6
+Assets/Scripts/02_StartScene/SelectMap.cs,SelectMap,"MonoBehaviour, IMapSeriesSelectionContext",6
 Assets/Scripts/02_StartScene/Store.cs,Store,MonoBehaviour,5
 Assets/Scripts/02_StartScene/StoreButton.cs,StoreButton,MonoBehaviour,5
 Assets/Scripts/02_StartScene/StoreGoods.cs,StoreGoods,MonoBehaviour,6
@@ -508,6 +512,7 @@ Assets/Scripts/03_Multiplayer/Messages/JoinTeamApply.cs,JoinTeamApply,,4
 Assets/Scripts/03_Multiplayer/Messages/LightingSpawn.cs,LightingSpawn,,7
 Assets/Scripts/03_Multiplayer/Messages/LoadLVBag.cs,LoadLVBag,,7
 Assets/Scripts/03_Multiplayer/Messages/MeltSpawn.cs,MeltSpawn,,6
+Assets/Scripts/03_Multiplayer/Messages/OnlineAuthProtocol.cs,OnlineAuthProtocol,,7
 Assets/Scripts/03_Multiplayer/Messages/OnlinePlayerInfo.cs,OnlinePlayerInfo,,7
 Assets/Scripts/03_Multiplayer/Messages/PlantPreview.cs,PlantPreview,,7
 Assets/Scripts/03_Multiplayer/Messages/PlantSpawn.cs,PlantSpawn,,7
@@ -551,8 +556,8 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,MultiplayerUI,MonoB
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,OnlineMessage,INetworkSerializable,3
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,OnlineNetworkClient,MonoBehaviour,15
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands",19
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ReconnectCredential,,63
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,MessageRateWindow,,71
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ReconnectCredential,,62
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,MessageRateWindow,,70
 Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,UnityServicesInitializer,MonoBehaviour,6
 Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,LoadLVBagValidator,,9
 Assets/Scripts/03_Multiplayer/local/Control/GuestControlProfile.cs,GuestControlProfile,,13

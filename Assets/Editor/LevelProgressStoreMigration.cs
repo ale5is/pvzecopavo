@@ -21,7 +21,7 @@ public static class LevelProgressStoreMigration
         File.WriteAllText(SummaryPath,
             "# Level progress store extraction\n\n" +
             "- `LevelProgressStore` owns Wsave file recovery, legacy filename migration, list normalization, level ID generation, level-category selection and easy/hard result-recording rules.\n" +
-            "- `GameManager` retains the public progress facade and owns active profile selection, SelectMap integration and current-level lifecycle.\n" +
+            "- `GameManager` retains the public progress facade and current-level lifecycle; selected map-series counts and selection are supplied through `IMapSeriesSelectionContext`.\n" +
             "- `LvSeries`/`LvSave` serialized schemas and `Wsave{series}.config` encryption/format remain unchanged.\n" +
             "- Real temporary-filesystem validation: canonical load/save, backup and legacy recovery, empty-save fallback, list sizing/IDs, result best-times/counters and cleanup: PASS.\n" +
             "- No user progress file or live level state was changed.\n",
@@ -38,7 +38,8 @@ public static class LevelProgressStoreMigration
         Require(source.Contains("LevelProgressStore.Save(file, CurrLvSeries, keyChars)"), "GameManager.SaveLvInfo no longer delegates progress persistence.");
         Require(source.Contains("LevelProgressStore.RecordLevelResult("), "GameManager no longer delegates result-recording rules.");
         Require(source.Contains("LevelProgressStore.GetSaves(CurrLvSeries, LVid)"), "GameManager.GetLvSave no longer uses the progress data service.");
-        Require(source.Contains("SelectMap.Instance.SelectedStone.AdventureLvNum"), "GameManager no longer owns scene-specific level-count integration.");
+        Require(source.Contains("TryGetSelectedSeriesCounts("), "GameManager no longer obtains scene-specific level counts through the map-series context.");
+        Require(!source.Contains("SelectMap.Instance") && !source.Contains("MapStoneBase"), "GameManager still depends on concrete map-selection presentation types.");
     }
 
     private static void ValidateProgressRoundTrips()

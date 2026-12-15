@@ -17,8 +17,9 @@ namespace SocketSave
 
 		public string Password;
 
-		// Versioned reconnect authentication. ReCntCode remains only for
-		// interoperability with older servers; new servers require this token.
+		// 0 = legacy fresh-join only; 1 = current token-based reconnect.
+		// New servers reject unknown future versions and never use ReCntCode
+		// as reconnect authentication.
 		public int AuthProtocolVersion;
 
 		public string ReconnectToken;

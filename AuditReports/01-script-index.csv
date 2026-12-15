@@ -6,7 +6,8 @@ Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,4556,1,2,0,5,7,0,0,0
 Assets/Editor/DropCardRegistryServiceMigration.cs,3759,2,5,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/DropCardSpawnServiceMigration.cs,5537,3,4,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/FrontendCatalogSceneMigration.cs,30214,3,21,0,7,0,0,0,0,0,4,0,0
-Assets/Editor/GameManagerChooseSavePresentationMigration.cs,7345,2,5,0,0,0,0,0,0,0,3,2,0
+Assets/Editor/GameManagerChooseSavePresentationMigration.cs,8139,2,5,0,0,0,0,0,0,0,3,2,0
+Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,6778,2,7,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,6578,2,4,0,6,6,0,0,0,0,12,0,0
 Assets/Editor/GameSettingsStoreMigration.cs,5824,1,4,0,0,0,0,0,0,0,9,0,0
 Assets/Editor/GLES2ShaderBuildProbe.cs,27627,1,9,0,0,0,0,0,0,5,9,7,0
@@ -14,7 +15,7 @@ Assets/Editor/GlobalEffectStateServiceMigration.cs,42809,3,25,0,4,1,0,0,0,0,1,13
 Assets/Editor/GloveSeedBankContextMigration.cs,9593,1,4,0,11,13,0,0,0,0,0,0,0
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,4722,1,2,0,4,6,0,0,0,0,0,0,0
 Assets/Editor/LevelPresentationAdapterMigration.cs,9738,1,8,0,2,0,0,0,0,0,1,4,0
-Assets/Editor/LevelProgressStoreMigration.cs,7158,1,4,0,0,0,0,0,0,0,14,0,0
+Assets/Editor/LevelProgressStoreMigration.cs,7364,1,4,0,0,0,0,0,0,0,14,0,0
 Assets/Editor/LVManagerSeedBankContextMigration.cs,5297,1,3,0,7,6,0,0,0,0,0,0,0
 Assets/Editor/MapFocusRegistryMigration.cs,5077,3,3,0,0,0,0,0,0,0,2,2,0
 Assets/Editor/MultiplayerCodePresentationMigration.cs,27094,1,9,0,0,0,0,0,0,0,1,36,0
@@ -27,7 +28,7 @@ Assets/Editor/PlantCardPlacementContextMigration.cs,2593,2,13,0,1,0,0,0,0,0,0,0,
 Assets/Editor/PlantManagerSeedBankContextMigration.cs,7502,1,3,0,6,6,0,0,0,0,0,0,0
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,6343,1,3,0,6,6,0,0,0,0,0,0,0
 Assets/Editor/ProfileStorageServiceMigration.cs,6947,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,99475,1,45,2,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,99569,1,45,2,16,0,0,3,0,0,42,1,0
 Assets/Editor/SceneOwnershipReferenceAudit.cs,16350,1,9,0,7,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,29256,2,16,0,2,0,0,0,0,0,1,14,0
 Assets/Editor/SeedBankCardSelectionServiceMigration.cs,4748,2,1,0,0,0,0,0,0,0,0,0,0
@@ -49,7 +50,7 @@ Assets/Scripts/00_Core/Allcoin.cs,7181,1,12,1,0,7,0,0,1,1,0,2,0
 Assets/Scripts/00_Core/AudioConf.cs,5575,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/AudioManager.cs,21630,1,20,1,0,11,2,0,1,2,0,3,0
 Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs,692,1,3,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/00_Core/Booty.cs,6350,1,12,1,0,1,1,0,1,2,3,2,0
+Assets/Scripts/00_Core/Booty.cs,6420,1,12,1,0,1,1,0,1,2,3,2,0
 Assets/Scripts/00_Core/CameraControl.cs,5977,1,13,2,0,8,0,0,5,0,0,0,0
 Assets/Scripts/00_Core/ChangeUser.cs,2551,1,5,3,0,0,0,0,0,1,2,0,0
 Assets/Scripts/00_Core/ChooseSave.cs,8672,1,15,3,0,0,0,0,0,0,21,3,0
@@ -59,7 +60,7 @@ Assets/Scripts/00_Core/EditUser.cs,4576,1,7,1,0,0,0,0,0,0,5,0,0
 Assets/Scripts/00_Core/EFAudio.cs,1241,1,3,1,0,0,0,0,0,0,0,1,0
 Assets/Scripts/00_Core/FixedInfo.cs,848,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/GameConf.cs,11808,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/00_Core/GameManager.cs,54026,1,55,2,0,1,0,5,0,0,99,0,0
+Assets/Scripts/00_Core/GameManager.cs,54119,1,56,2,0,1,0,5,0,0,99,0,0
 Assets/Scripts/00_Core/GameSettingsStore.cs,4115,1,3,0,0,0,0,0,0,0,4,0,0
 Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs,1642,1,6,0,0,3,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/GlobalEffectStateService.cs,3433,1,9,4,0,0,0,0,0,0,0,0,4
@@ -73,6 +74,7 @@ Assets/Scripts/00_Core/IGloveSeedBankContext.cs,405,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IGuestPlayerSeedBankContext.cs,463,1,0,0,0,0,0,0,1,0,0,0,0
 Assets/Scripts/00_Core/ILevelSeedBankContext.cs,678,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IMapFocusPorts.cs,2270,3,9,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/00_Core/IMapSeriesSelectionContext.cs,451,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IMultiplayerCodePresentation.cs,210,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IMultiplayerConnectionFeedback.cs,271,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,1239,5,0,0,0,0,0,0,0,0,0,0,0
@@ -105,6 +107,7 @@ Assets/Scripts/00_Core/IWeatherStateProvider.cs,402,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IZombiePlacementContext.cs,204,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,12353,2,10,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/LevelProgressStore.cs,5700,1,5,0,0,0,0,0,0,0,4,0,0
+Assets/Scripts/00_Core/MapSeriesSelectionRegistry.cs,724,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/MyTool.cs,5772,1,8,1,0,1,0,0,0,0,2,0,0
 Assets/Scripts/00_Core/NormalSprite.cs,3386,1,2,2,0,0,0,0,0,0,0,0,1
 Assets/Scripts/00_Core/NormalSpriteCatalog.cs,1461,1,0,0,0,0,0,0,0,0,0,0,0
@@ -148,7 +151,7 @@ Assets/Scripts/02_StartScene/MapStoneBase.cs,1884,1,5,3,0,0,0,0,0,0,0,4,0
 Assets/Scripts/02_StartScene/MultiplayerBackButton.cs,1758,1,3,3,0,0,0,0,0,2,0,0,0
 Assets/Scripts/02_StartScene/Options.cs,1433,1,4,4,0,0,0,0,0,0,0,0,0
 Assets/Scripts/02_StartScene/Quit.cs,1572,1,4,4,0,0,0,0,0,0,0,0,0
-Assets/Scripts/02_StartScene/SelectMap.cs,3931,1,5,4,0,0,0,0,0,0,3,2,0
+Assets/Scripts/02_StartScene/SelectMap.cs,5193,1,8,5,0,0,0,0,0,0,3,2,0
 Assets/Scripts/02_StartScene/Store.cs,1251,1,3,3,0,0,0,0,0,2,0,0,0
 Assets/Scripts/02_StartScene/StoreButton.cs,1417,1,3,3,0,0,0,0,0,2,1,0,0
 Assets/Scripts/02_StartScene/StoreGoods.cs,11278,1,6,4,0,0,0,0,0,2,3,3,0
@@ -395,7 +398,7 @@ Assets/Scripts/01_Gameplay/World/LV2.cs,5243,1,3,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/World/LVFlag.cs,825,1,4,0,0,1,0,0,0,0,0,2,0
 Assets/Scripts/01_Gameplay/World/LVInfo.cs,405,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/World/LvItemManager.cs,10314,1,23,2,0,0,6,0,2,0,0,6,0
-Assets/Scripts/01_Gameplay/World/LVManager.cs,86110,1,60,1,0,24,0,0,3,0,46,1,2
+Assets/Scripts/01_Gameplay/World/LVManager.cs,86120,1,60,1,0,24,0,0,3,0,46,1,2
 Assets/Scripts/01_Gameplay/World/MapBase.cs,18356,1,29,0,0,1,0,0,0,0,1,0,10
 Assets/Scripts/01_Gameplay/World/MapCloud.cs,2737,1,6,1,0,0,0,0,0,0,0,1,0
 Assets/Scripts/01_Gameplay/World/MapInfoIcon.cs,376,1,1,0,0,0,0,0,0,0,0,0,0
@@ -503,10 +506,11 @@ Assets/Scripts/03_Multiplayer/Messages/JoinTeamApply.cs,103,1,0,0,0,0,0,0,0,0,0,
 Assets/Scripts/03_Multiplayer/Messages/LightingSpawn.cs,131,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/Messages/LoadLVBag.cs,635,1,0,0,0,0,0,0,0,0,3,0,0
 Assets/Scripts/03_Multiplayer/Messages/MeltSpawn.cs,160,1,0,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/03_Multiplayer/Messages/OnlineAuthProtocol.cs,370,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/Messages/OnlinePlayerInfo.cs,378,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/Messages/PlantPreview.cs,218,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/Messages/PlantSpawn.cs,261,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs,453,1,0,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs,485,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/Messages/PlayerMap.cs,149,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/Messages/PortalSpawn.cs,228,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/Messages/PrivateChatMsg.cs,137,1,0,0,0,0,0,0,0,0,0,0,0
@@ -544,8 +548,8 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,5652,1,7,0,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,12518,1,18,3,0,6,0,7,0,0,0,0,2
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,18422,1,34,4,0,2,0,0,0,0,0,0,4
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,561,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,51836,1,60,3,0,13,0,23,8,0,63,3,0
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,82062,4,121,4,0,15,0,32,8,0,25,2,2
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,51868,1,60,3,0,13,0,23,8,0,63,3,0
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,82090,4,121,4,0,15,0,32,8,0,25,2,2
 Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,3159,1,3,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,5968,1,2,0,0,0,0,0,0,0,18,0,0
 Assets/Scripts/03_Multiplayer/local/Control/GuestControlProfile.cs,2915,2,8,0,0,0,0,0,0,0,0,0,0

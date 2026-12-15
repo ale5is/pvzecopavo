@@ -29,12 +29,23 @@ class LevelProgressStoreTests(unittest.TestCase):
         save = method_body(GAME_MANAGER, "public void SaveLvInfo(")
         lookup = method_body(GAME_MANAGER, "public LvSave GetLvSave(")
         self.assertIn("IsValidProfileDirectory(lastSavePath)", load)
-        self.assertIn("SelectMap.Instance.SelectedStone.AdventureLvNum", load)
+        self.assertIn("TryGetSelectedSeriesCounts(", load)
+        self.assertIn("out int adventure", load)
+        self.assertNotIn("SelectMap.Instance.SelectedStone", load)
         self.assertIn("LevelProgressStore.Load(", load)
         self.assertIn("LevelProgressStore.Save(file, CurrLvSeries, keyChars)", save)
         self.assertIn("LevelProgressStore.RecordLevelResult(", save)
         self.assertIn("LevelProgressStore.GetFirstSeries(CurrLvSeries)", lookup)
         self.assertIn("LevelProgressStore.GetSaves(CurrLvSeries, LVid)", lookup)
+
+    def test_game_manager_uses_scene_owned_map_series_context(self):
+        first_load = method_body(GAME_MANAGER, "private void FirstLoadLvSeries(")
+        counts = method_body(GAME_MANAGER, "public bool TryGetSelectedSeriesCounts(")
+        self.assertIn("MapSeriesSelectionRegistry.Current", first_load)
+        self.assertIn("mapSelection.TrySelectSeries(series)", first_load)
+        self.assertIn("MapSeriesSelectionRegistry.Current", counts)
+        self.assertIn("mapSelection.TryGetSelectedSeriesCounts(", counts)
+        self.assertNotIn("SelectMap.Instance", GAME_MANAGER)
 
     def test_progress_store_has_no_scene_singleton_or_ui_dependency(self):
         for forbidden in (
@@ -68,6 +79,8 @@ class LevelProgressStoreTests(unittest.TestCase):
             with self.subTest(case=case):
                 self.assertIn(case, EDITOR_TEST)
         self.assertIn("LevelProgressStoreMigration.ValidateCurrentProject();", RUNNER)
+        self.assertIn("IMapSeriesSelectionContext", EDITOR_TEST)
+        self.assertNotIn("SelectMap.Instance.SelectedStone.AdventureLvNum", EDITOR_TEST)
 
 
 if __name__ == "__main__":

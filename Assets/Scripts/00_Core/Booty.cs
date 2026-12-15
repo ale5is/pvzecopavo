@@ -149,7 +149,11 @@ public class Booty : MonoBehaviour
 		{
 			LV.Instance.FirstBootyEvent();
 		}
-		if (LV.Instance.CurrLvId % 10000 < GameManager.Instance.SelectedStone.AdventureLvNum)
+		if (GameManager.Instance.TryGetSelectedSeriesCounts(
+				out int adventureCount,
+				out _,
+				out _) &&
+			LV.Instance.CurrLvId % 10000 < adventureCount)
 		{
 			GameManager.Instance.LocalPlayerSave.LastAdventureId = LV.Instance.CurrLvId + 1;
 		}

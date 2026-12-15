@@ -45,7 +45,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(587, len(self.rows))
+        self.assertEqual(591, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
@@ -60,6 +60,10 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Scripts/00_Core/IProfileSelectionPresentation.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/ProfileSelectionPresentationRegistry.cs", self.by_path)
         self.assertIn("Assets/Editor/GameManagerChooseSavePresentationMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IMapSeriesSelectionContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/MapSeriesSelectionRegistry.cs", self.by_path)
+        self.assertIn("Assets/Editor/GameManagerMapSeriesSelectionMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/03_Multiplayer/Messages/OnlineAuthProtocol.cs", self.by_path)
         self.assertIn("Assets/Editor/LVManagerSeedBankContextMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs", self.by_path)

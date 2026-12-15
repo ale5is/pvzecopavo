@@ -79,11 +79,6 @@ public class GameManager : MonoBehaviour
         Unity.Netcode.NetworkManager.Singleton.IsClient &&
         !Unity.Netcode.NetworkManager.Singleton.IsServer;
 
-    public MapStoneBase SelectedStone =>
-        SelectMap.Instance != null
-            ? SelectMap.Instance.SelectedStone
-            : null;
-
     private bool IsMobilePlatform =>
         Application.platform == RuntimePlatform.Android ||
         Application.platform == RuntimePlatform.IPhonePlayer;
@@ -689,9 +684,8 @@ public class GameManager : MonoBehaviour
         if (LocalPlayerSave == null)
             return;
 
-        if (SelectMap.Instance == null ||
-            SelectMap.Instance.Stones == null ||
-            SelectMap.Instance.Stones.Count == 0)
+        IMapSeriesSelectionContext mapSelection = MapSeriesSelectionRegistry.Current;
+        if (mapSelection == null || mapSelection.SeriesCount == 0)
         {
             return;
         }
@@ -699,18 +693,12 @@ public class GameManager : MonoBehaviour
         int series =
             LocalPlayerSave.LastAdventureId / 10000;
 
-        if (series > 0 &&
-            series <= SelectMap.Instance.Stones.Count)
+        if (series > 0 && mapSelection.TrySelectSeries(series))
         {
-            SelectMap.Instance.Stones[
-                series - 1
-            ].SelectThis();
-
             LoadLvInfo(series);
         }
-        else
+        else if (mapSelection.TrySelectSeries(1))
         {
-            SelectMap.Instance.Stones[0].SelectThis();
             LoadLvInfo(1);
         }
 
@@ -1077,8 +1065,10 @@ public class GameManager : MonoBehaviour
 
     public void LoadLvInfo(int SeriesId)
     {
-        if (SelectMap.Instance == null ||
-            SelectMap.Instance.SelectedStone == null)
+        if (!TryGetSelectedSeriesCounts(
+                out int adventure,
+                out int miniGame,
+                out int puzzle))
         {
             return;
         }
@@ -1091,14 +1081,6 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        int adventure =
-            SelectMap.Instance.SelectedStone.AdventureLvNum;
-
-        int miniGame =
-            SelectMap.Instance.SelectedStone.MiniGameLvNum;
-
-        int puzzle =
-            SelectMap.Instance.SelectedStone.PuzzleLvNum;
         string file = Path.Combine(lastSavePath, "Wsave" + SeriesId + ".config");
         string legacyFile = Path.Combine(lastSavePath, "Wsave" + SeriesId + FixedInfo.FileExtension);
         CurrLvSeries = LevelProgressStore.Load(
@@ -1117,6 +1099,26 @@ public class GameManager : MonoBehaviour
 
         if (migratedAlternateFile)
             LevelProgressStore.Save(file, CurrLvSeries, keyChars, "Migrated level progress");
+    }
+
+    public bool TryGetSelectedSeriesCounts(
+        out int adventureCount,
+        out int miniGameCount,
+        out int puzzleCount)
+    {
+        IMapSeriesSelectionContext mapSelection = MapSeriesSelectionRegistry.Current;
+        if (mapSelection != null)
+        {
+            return mapSelection.TryGetSelectedSeriesCounts(
+                out adventureCount,
+                out miniGameCount,
+                out puzzleCount);
+        }
+
+        adventureCount = 0;
+        miniGameCount = 0;
+        puzzleCount = 0;
+        return false;
     }
 
     public void SaveLvInfo(bool saveCurrLv)

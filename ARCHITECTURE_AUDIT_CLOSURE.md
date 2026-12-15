@@ -2594,3 +2594,25 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 ### 75.2 Siguiente consumidor
 
 Auditar `Imitater`, `Booty`, `Roof`, `Shovel`, `SeedCChangePage` y `Sun`. Los primeros tres usan placement o lookup de cartas; `Shovel` cancela selección; `SeedCChangePage` restaura selección persistida; `Sun` necesita anchors de presentación de recursos. Mantener esos contratos separados.
+
+## 76. GameManager desacopla la selección de series del componente SelectMap (15-12-2026)
+
+- Nuevo `IMapSeriesSelectionContext`: expone solo `SeriesCount`, `TrySelectSeries(oneBasedSeriesId)` y `TryGetSelectedSeriesCounts(Adventure, MiniGame, Puzzle)`. No expone `UnityEngine`, `MapStoneBase`, listas mutables ni componentes de escena.
+- `SelectMap` implementa el contrato y registra el contexto en `MapSeriesSelectionRegistry`; el registro es identity-safe, se limpia en `OnDestroy` y se resetea al iniciar el subsistema. Se preservan el singleton legado y el comportamiento de `SelectStone`/`SelectThis` para los consumidores de presentación.
+- `GameManager` deja de referenciar `SelectMap`/`MapStoneBase` y elimina su propiedad `SelectedStone`. `FirstLoadLvSeries` selecciona por la interfaz; `LoadLvInfo` recibe los tres límites de niveles por el mismo contrato. `Booty` y `LVManager` usan `TryGetSelectedSeriesCounts`.
+- `level0` no cambia: SelectMap component `4890`, GameObject `21`, Stones `5289` y `5821`, `SelectedStone` null inicial. `GameManagerMapSeriesSelectionMigration` valida IDs, referencias, interfaz y reemplazo/desregistro por identidad del registry. `LevelProgressStoreMigration` se actualizó para comprobar el nuevo contrato.
+
+### 76.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success` (1.95 s), `GameManager map-series selection port: PASS`, `LevelProgressStore integration validation: PASS`, ProjectAuditRunner completado.
+- Python: 475/475 PASS; `compileall Tools`, generadores de reportes y `git diff --check` PASS. Inventario: 591 scripts, 6.718 `.meta`, cero GUID duplicados/faltantes, cero filas SCRIPT_MAP faltantes/obsoletas; una colisión conocida `SwampStone.cs`.
+- El grafo de escena mantiene 52 grupos raíz, 20 pares cross-root/60 edges; las dependencias de los diez scripts Managers bajan de 535 a 534 edges al quitar la referencia a `MapStoneBase`.
+- Falta Play Mode: selección de serie inicial/alternativa, recarga de progreso, serie bloqueada y progreso de `LastAdventureId` al recoger recompensas.
+
+## 77. Versionado explícito del protocolo de autenticación multijugador (15-12-2026)
+
+- `OnlineAuthProtocol` centraliza `LegacyVersion = 0` y `CurrentVersion = 1`. El cliente actual envía la versión 1; el servidor acepta 0 y 1 para entradas nuevas y rechaza valores negativos o versiones futuras desconocidas.
+- Versión 0 es solo fresh-join: si el nombre está reservado para reconexión, el servidor exige exactamente versión 1 y el token privado vigente. El antiguo `ReCntCode` ya no autentica reconexiones.
+- Los tokens aleatorios de 32 bytes se almacenan como SHA-256, se entregan solo por mensajes privados por cliente (`LoadLVBag` inicial y respuesta de reconexión), se dejan vacíos en los listados públicos y rotan al reconectar. La ventana de cinco minutos comienza al desconectarse, no mientras el jugador sigue conectado.
+- La política y matriz de compatibilidad están en `MULTIPLAYER_AUTH_PROTOCOL.md`; pruebas en `Tools/test_auth_protocol_compatibility.py` y `Tools/test_online_network_lifecycle.py`. No se cambió el `VersionCode` del juego ni se introdujo negociación automática.
+- La compilación Unity y la suite estática pasan; falta probar en red real cliente legacy/new, fresh join, reconexión válida/expirada, token repetido y versión futura. No declarar validada la interoperabilidad de red hasta esa sesión.
