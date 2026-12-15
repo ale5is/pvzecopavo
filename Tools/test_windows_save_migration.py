@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GAME_MANAGER = ROOT / "Assets/Scripts/00_Core/GameManager.cs"
 MIGRATOR = ROOT / "Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs"
 RUNNER = ROOT / "Assets/Editor/ProjectAuditRunner.cs"
+ACL_TEST = ROOT / "Tools/test_windows_storage_acl.ps1"
 
 
 def method_body(source: str, signature: str) -> str:
@@ -131,6 +132,15 @@ class WindowsSaveMigrationTests(unittest.TestCase):
                 self.assertIn(case, body)
         self.assertIn("mklink /J", body)
         self.assertIn("windowsMigrationTestFailures > 0", self.runner)
+
+    def test_windows_acl_probe_checks_read_and_write_denials_without_losing_sources(self):
+        source = ACL_TEST.read_text(encoding="utf-8")
+        self.assertIn("Set-DenyRule $legacySaves 'RX'", source)
+        self.assertIn("Set-DenyRule $persistentWriteDenied 'W'", source)
+        self.assertIn("legacy-migration-incomplete.txt", source)
+        self.assertIn("readSourcePreserved", source)
+        self.assertIn("writeSourcePreserved", source)
+        self.assertIn("Remove-DenyRule", source)
 
 
 if __name__ == "__main__":
