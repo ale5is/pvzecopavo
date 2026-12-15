@@ -24,8 +24,8 @@ public class ReConnect : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        if (SeedBank.Instance != null)
-            BindSeedBankContext(SeedBank.Instance);
+        if (SeedBankCardPlacementCancellationRegistry.Current != null)
+            BindSeedBankContext(SeedBankCardPlacementCancellationRegistry.Current);
     }
 
     private void OnDestroy()
@@ -61,6 +61,7 @@ public class ReConnect : MonoBehaviour
 
         if (!IsOpening)
         {
+            seedBankPlacementContext = SeedBankCardPlacementCancellationRegistry.Current;
             if (seedBankPlacementContext != null)
                 seedBankPlacementContext.CancelAllCardPlacement(cancelSelection: true);
             else

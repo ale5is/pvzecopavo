@@ -80,6 +80,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.SkyManagerGameplayPortsMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GameManagerChooseSavePresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GameManagerMapSeriesSelectionMigration.ValidateCurrentProject();
+            SeedBankCardPlacementCancellationMigration.ValidateCurrentProject();
             ProfileStorageServiceMigration.ValidateCurrentProject();
             GameSettingsStoreMigration.ValidateCurrentProject();
             LevelProgressStoreMigration.ValidateCurrentProject();

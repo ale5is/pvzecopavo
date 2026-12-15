@@ -2593,7 +2593,7 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 
 ### 75.2 Siguiente consumidor
 
-Auditar `Imitater`, `Booty`, `Roof`, `Shovel`, `SeedCChangePage` y `Sun`. Los primeros tres usan placement o lookup de cartas; `Shovel` cancela selección; `SeedCChangePage` restaura selección persistida; `Sun` necesita anchors de presentación de recursos. Mantener esos contratos separados.
+`Imitater` usa `ISeedBankPlantTransformationContext`; `Booty` usa `ISeedBankCardChooserContext`; `Roof` y `SeedCChangePage` ya no tienen acceso directo a `SeedBank.Instance`. `Shovel` y `ReConnect` completan el contrato de cancelación en la sección 78. El siguiente consumidor de esta lista es `Sun`, que aún resuelve directamente el resource anchor del SeedBank; mantener ese contrato separado de selección/cancelación.
 
 ## 76. GameManager desacopla la selección de series del componente SelectMap (15-12-2026)
 
@@ -2616,3 +2616,17 @@ Auditar `Imitater`, `Booty`, `Roof`, `Shovel`, `SeedCChangePage` y `Sun`. Los pr
 - Los tokens aleatorios de 32 bytes se almacenan como SHA-256, se entregan solo por mensajes privados por cliente (`LoadLVBag` inicial y respuesta de reconexión), se dejan vacíos en los listados públicos y rotan al reconectar. La ventana de cinco minutos comienza al desconectarse, no mientras el jugador sigue conectado.
 - La política y matriz de compatibilidad están en `MULTIPLAYER_AUTH_PROTOCOL.md`; pruebas en `Tools/test_auth_protocol_compatibility.py` y `Tools/test_online_network_lifecycle.py`. No se cambió el `VersionCode` del juego ni se introdujo negociación automática.
 - La compilación Unity y la suite estática pasan; falta probar en red real cliente legacy/new, fresh join, reconexión válida/expirada, token repetido y versión futura. No declarar validada la interoperabilidad de red hasta esa sesión.
+
+## 78. Shovel y ReConnect usan el contexto de cancelación de SeedBank (15-12-2026)
+
+- `SeedBankCardPlacementCancellationRegistry` publica el contrato existente `ISeedBankCardPlacementCancellationContext`. `SeedBank.Awake` registra y sigue enlazando consumidores que ya despertaron; `OnDestroy` desregistra por identidad, deshace los bindings y limpia `SeedBank.Instance` solo si pertenece a esa instancia.
+- `Shovel` y `ReConnect` resuelven el contexto desde el registry, no desde `SeedBank.Instance`. Si despiertan antes de SeedBank, SeedBank los enlaza; si despiertan después, leen el registro. El HostPassword `ReConnect` inactivo usa el mismo registry cuando se activa más tarde.
+- No se cambiaron firmas de los consumidores ni el comportamiento: ambos siguen llamando `CancelAllCardPlacement(cancelSelection: true)`. Glove conserva su contrato más amplio `IGloveSeedBankContext` y sus checks de destino; no se mezclaron en el contrato estrecho.
+- La escena no se modificó: SeedBank component `5673`/GO `821`, Shovel `4912`/GO `44`, ReConnect activo `6263`/GO `1438` e instancia inactiva HostPassword `5271`/GO `429` preservados. `SeedBankCardPlacementCancellationMigration` verifica esas identidades y el reemplazo/desregistro por identidad del registry.
+
+### 78.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success` (3.94 s), `SeedBank placement cancellation registry: PASS`; las validaciones ChooseSave, map-series y LevelProgressStore también pasan; ProjectAuditRunner completado.
+- Python: **479/479 PASS**; `compileall Tools`, `audit_static.py`, generadores de dependencias/bindings/script map y `git diff --check` PASS. Inventario: 593 scripts, 6.720 `.meta`, cero GUID duplicados/faltantes y cero filas faltantes/obsoletas en SCRIPT_MAP.
+- Play Mode pendiente: alternar pala/cancelación durante placement local/online, abrir/cerrar reconexión y destruir/recrear SeedBank/Canvas durante una escena activa. El Editor valida contrato, identidad y wiring, no el comportamiento de partida.
+- Siguiente: `Sun` aún obtiene `ISeedBankResourceAnchorContext` desde `SeedBank.Instance`; extraer ese lookup sin mezclarlo con el contrato de cancelación.

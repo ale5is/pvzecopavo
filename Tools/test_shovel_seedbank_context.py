@@ -40,13 +40,16 @@ class ShovelSeedBankContextTests(unittest.TestCase):
 
     def test_shovel_binds_and_unbinds_by_identity_in_both_lifecycle_orders(self):
         awake = method_body(self.shovel, "private void Awake()")
-        self.assertIn("BindSeedBankContext(SeedBank.Instance)", awake)
+        self.assertIn("SeedBankCardPlacementCancellationRegistry.Current", awake)
+        self.assertIn("BindSeedBankContext(SeedBankCardPlacementCancellationRegistry.Current)", awake)
         unbind = method_body(self.shovel, "public void UnbindSeedBankContext(")
         self.assertIn("ReferenceEquals(seedBankPlacementContext, context)", unbind)
         seed_bank_awake = method_body(self.seed_bank, "private void Awake()")
         seed_bank_destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("Shovel.Instance.BindSeedBankContext(this)", seed_bank_awake)
         self.assertIn("Shovel.Instance.UnbindSeedBankContext(this)", seed_bank_destroy)
+        self.assertIn("SeedBankCardPlacementCancellationRegistry.Register(this)", seed_bank_awake)
+        self.assertIn("SeedBankCardPlacementCancellationRegistry.Unregister(this)", seed_bank_destroy)
 
     def test_editor_migration_exercises_shovel_with_glove_and_seedbank(self):
         self.assertIn("GloveSeedBankContextMigration.ValidateCurrentProject()", self.runner)
@@ -54,6 +57,7 @@ class ShovelSeedBankContextTests(unittest.TestCase):
         self.assertIn("SeedBank Awake before Shovel Awake", self.editor)
         self.assertIn("Shovel retained the destroyed SeedBank placement context", self.editor)
         self.assertIn("Shovel did not unbind the matching SeedBank placement context", self.editor)
+        self.assertIn("SeedBankCardPlacementCancellationMigration.ValidateCurrentProject()", self.runner)
 
 
 if __name__ == "__main__":

@@ -49,6 +49,8 @@ Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
 Assets/Editor/SceneOwnershipReferenceAudit.cs,SceneOwnershipReferenceAudit,,17
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,SeedBankAuxiliaryPresentationMigration,,19
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,TransformSnapshot,,25
+Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,SeedBankCardPlacementCancellationMigration,,8
+Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,FakeContext,ISeedBankCardPlacementCancellationContext,12
 Assets/Editor/SeedBankCardSelectionServiceMigration.cs,SeedBankCardSelectionServiceMigration,,6
 Assets/Editor/SeedBankCardSelectionServiceMigration.cs,TestSlot,ISeedBankCardSelectionSlot,8
 Assets/Editor/SeedBankCardSlotAllocationServiceMigration.cs,SeedBankCardSlotAllocationServiceMigration,,6
@@ -148,6 +150,7 @@ Assets/Scripts/00_Core/PlantManager.cs,PlantManager,MonoBehaviour,5
 Assets/Scripts/00_Core/ProfileSelectionPresentationRegistry.cs,ProfileSelectionPresentationRegistry,,4
 Assets/Scripts/00_Core/ProfileStorageService.cs,ProfileStorageService,,9
 Assets/Scripts/00_Core/SceneInputCompat.cs,SceneInputCompat,MonoBehaviour,9
+Assets/Scripts/00_Core/SeedBankCardPlacementCancellationRegistry.cs,SeedBankCardPlacementCancellationRegistry,,6
 Assets/Scripts/00_Core/StartSceneManager.cs,StartSceneManager,MonoBehaviour,3
 Assets/Scripts/00_Core/StatsManager.cs,StatsManager,MonoBehaviour,7
 Assets/Scripts/00_Core/StatsRecorder.cs,StatsRecorder,,9

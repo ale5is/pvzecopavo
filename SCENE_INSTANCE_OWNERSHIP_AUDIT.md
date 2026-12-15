@@ -455,3 +455,10 @@ La actualización del grafo no es validación Play Mode. El arranque aditivo y l
 - `Booty` y `LVManager` consultan los recuentos de serie por el facade `GameManager.TryGetSelectedSeriesCounts`. El registro se limpia por identidad al destruir la vista y se reinicia en `SubsystemRegistration`.
 - Inventario actual: 591 scripts, 6.718 `.meta`, cero GUID duplicados/faltantes y cero filas faltantes/obsoletas de SCRIPT_MAP. Grafo de escena: 12.914 referencias exactas, 9.175 scene-object edges, 52 grupos raíz, 20 pares cross-root/60 edges y 38 grupos Canvas. Reporte de dependencias de los diez scripts Managers: 534 edges.
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: `Tundra build success`; las validaciones de ChooseSave, map-series y LevelProgressStore pasaron. Suite Python 475/475 PASS. Perfil/serie/escena todavía requieren Play Mode; el Editor valida contrato y wiring, no el comportamiento visual/runtime.
+
+## Addendum — cancelación de placement SeedBank para Shovel/ReConnect (15-12-2026)
+
+- `Shovel` y `ReConnect` ya no obtienen `SeedBank` desde el singleton; usan `SeedBankCardPlacementCancellationRegistry` con el contrato estrecho `ISeedBankCardPlacementCancellationContext`.
+- `SeedBank` registra y limpia el provider por identidad. Mantiene los bind/unbind directos a consumidores que ya despertaron para cubrir el orden inverso; los consumidores que despiertan más tarde consultan el registry. El panel HostPassword contiene una segunda instancia ReConnect inactiva, que se valida por separado.
+- Se preservan SeedBank `5673`/GO `821`, Shovel `4912`/GO `44`, ReConnect activo `6263`/GO `1438` y ReConnect inactivo `5271`/GO `429`. Ningún objeto, campo serializado o prefab cambió.
+- `ProjectAuditRunner` valida las cuatro identidades y el registry con contextos fake; Unity 2022.3.62f3 Tundra build success y migration PASS. Suite Python 479/479 PASS. El uso real de pala/reconexión y destrucción de escena sigue pendiente de Play Mode.

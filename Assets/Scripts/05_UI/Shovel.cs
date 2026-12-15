@@ -24,7 +24,8 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 		{
 			if (LV.Instance.CurrLVType != LVType.IZombie && GameManager.Instance.LocalPlayerSave.ShovelUnLock && LVManager.Instance.GameIsStart && !SpectatorList.Instance.LocalIsSpectator)
 			{
-				if (seedBankPlacementContext == null)
+					seedBankPlacementContext = SeedBankCardPlacementCancellationRegistry.Current;
+					if (seedBankPlacementContext == null)
 				{
 					Debug.LogWarning("Shovel: SeedBank placement cancellation context is unavailable.");
 					return;
@@ -50,8 +51,8 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 	private void Awake()
 	{
 		Instance = this;
-		if (SeedBank.Instance != null)
-			BindSeedBankContext(SeedBank.Instance);
+		if (SeedBankCardPlacementCancellationRegistry.Current != null)
+			BindSeedBankContext(SeedBankCardPlacementCancellationRegistry.Current);
 	}
 
 	private void OnDestroy()
