@@ -2593,7 +2593,7 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 
 ### 75.2 Siguiente consumidor
 
-`Imitater` usa `ISeedBankPlantTransformationContext`; `Booty` usa `ISeedBankCardChooserContext`; `Roof` y `SeedCChangePage` ya no tienen acceso directo a `SeedBank.Instance`. `Shovel` y `ReConnect` completan el contrato de cancelación en la sección 78. El siguiente consumidor de esta lista es `Sun`, que aún resuelve directamente el resource anchor del SeedBank; mantener ese contrato separado de selección/cancelación.
+`Imitater` usa `ISeedBankPlantTransformationContext`; `Booty` usa `ISeedBankCardChooserContext`; `Roof` y `SeedCChangePage` ya no tienen acceso directo a `SeedBank.Instance`. `Shovel`/`ReConnect`, `Sun` y `Glove` ahora usan sus contextos/registries específicos en las secciones 78–80. Este conjunto de seis consumidores está cerrado; los siguientes singleton callers deben auditarse por su propio contrato, sin combinar selección, cancelación, anchors y validación de destino.
 
 ## 76. GameManager desacopla la selección de series del componente SelectMap (15-12-2026)
 
@@ -2629,4 +2629,18 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Unity 2022.3.62f3: `Tundra build success` (3.94 s), `SeedBank placement cancellation registry: PASS`; las validaciones ChooseSave, map-series y LevelProgressStore también pasan; ProjectAuditRunner completado.
 - Python: **479/479 PASS**; `compileall Tools`, `audit_static.py`, generadores de dependencias/bindings/script map y `git diff --check` PASS. Inventario: 593 scripts, 6.720 `.meta`, cero GUID duplicados/faltantes y cero filas faltantes/obsoletas en SCRIPT_MAP.
 - Play Mode pendiente: alternar pala/cancelación durante placement local/online, abrir/cerrar reconexión y destruir/recrear SeedBank/Canvas durante una escena activa. El Editor valida contrato, identidad y wiring, no el comportamiento de partida.
-- Siguiente: `Sun` aún obtiene `ISeedBankResourceAnchorContext` desde `SeedBank.Instance`; extraer ese lookup sin mezclarlo con el contrato de cancelación.
+- Siguiente: auditar los 17 callers restantes de `SeedBank.Instance` por límites propios; priorizar `PlantManager` (3 usos) y luego los consumers de UI/command que aún componen directamente con el singleton.
+
+## 79. Sun resuelve los anchors de recursos mediante SeedBankResourceAnchorRegistry (15-12-2026)
+
+- `SeedBankResourceAnchorRegistry` publica el contrato existente `ISeedBankResourceAnchorContext`; `SeedBank` registra/desregistra por identidad y limpia el contexto al destruirse.
+- `Sun` ya no referencia `SeedBank.Instance`. `ResolveSeedBankResourceAnchorContext` consulta el registry tanto en `Awake` como justo antes de resolver el destino de Sun/Moon al recogerlos. Si el provider destruido se invalida, limpia la referencia y vuelve a consultar el registro.
+- No se cambió el comportamiento espacial: Sun/Moon siguen usando `SunPos`/`MoonPos` del SeedBank; si el anchor no está disponible, conservan el destino previo en lugar de lanzar NullReference.
+- `SeedBankCardPlacementCancellationMigration` valida ambos transforms con contextos fake, reemplazo de owner, unregister identity-safe y limpieza de objetos temporales. Unity 2022.3.62f3: Tundra build success (4.11 s), resource anchor registry PASS y ProjectAuditRunner completado. Python suite: **484/484 PASS** antes del siguiente registro de Glove; inventario estático 594 scripts/6.721 `.meta`.
+
+## 80. Glove resuelve la validación de destino mediante GloveSeedBankContextRegistry (15-12-2026)
+
+- `GloveSeedBankContextRegistry` publica el contrato especializado `IGloveSeedBankContext` (cancelación + `CheckPlant` + `CheckZombie`). `SeedBank` registra/desregistra por identidad; `Glove.Awake` resuelve el provider desde el registry y no usa `SeedBank.Instance`.
+- Se mantienen los bind/unbind de `SeedBank` hacia `Glove.Instance` para el orden inverso de Awake. `GloveSeedBankContextMigration` ahora prueba ambos órdenes, registro/desregistro y limpieza del provider; el contrato de Glove sigue separado del de cancelación simple.
+- `SeedBank.Instance` baja a **17 apariciones** en `Assets/Scripts`; las restantes pertenecen a PlantManager, CreatePanel, UIPlantCardNC, ZombieChooser, GameManager, UIManager, ChatInput, PlayerManager y SeedChooser y requieren auditorías independientes.
+- Unity 2022.3.62f3: Tundra build success (5.51 s), `GloveSeedBankContextMigration` PASS, resource-anchor/cancellation/map-series/ChooseSave/LevelProgressStore PASS. Python suite actual: **481/481 PASS**; static audit 595 scripts/6.722 `.meta`, cero GUID duplicados/faltantes, cero filas SCRIPT_MAP faltantes/obsoletas. Play Mode de uso real de guante y recolección de recursos sigue pendiente.

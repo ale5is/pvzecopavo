@@ -77,8 +77,8 @@ public class Sun : MonoBehaviour
         if (seedBankResourceAnchorContext is UnityEngine.Object contextObject && contextObject == null)
             seedBankResourceAnchorContext = null;
 
-        if (seedBankResourceAnchorContext == null && SeedBank.Instance != null)
-            seedBankResourceAnchorContext = SeedBank.Instance;
+        if (seedBankResourceAnchorContext == null)
+            seedBankResourceAnchorContext = SeedBankResourceAnchorRegistry.Current;
     }
 
     private void Update()

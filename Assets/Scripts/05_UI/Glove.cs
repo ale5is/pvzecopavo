@@ -99,8 +99,8 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 	private void Awake()
 	{
 		Instance = this;
-		if (SeedBank.Instance != null)
-			BindSeedBankContext(SeedBank.Instance);
+		if (GloveSeedBankContextRegistry.Current != null)
+			BindSeedBankContext(GloveSeedBankContextRegistry.Current);
 	}
 
 	private void OnDestroy()

@@ -182,3 +182,17 @@ The direct-field approach in the previous intermediate batch was consolidated in
 - No serialized fields, scene objects, UI layout or public cancellation method signatures changed. Preserved SeedBank `5673`/GO `821`, Shovel `4912`/GO `44`, active ReConnect `6263`/GO `1438`, and inactive HostPassword ReConnect `5271`/GO `429`.
 - `SeedBankCardPlacementCancellationMigration` is part of `ProjectAuditRunner.RunBatch` and validates all four component/GameObject identities plus registry replacement, identity-safe unregister and `cancelSelection=true` forwarding. Glove's richer `IGloveSeedBankContext` remains separate.
 - Unity 2022.3.62f3: Tundra build success (3.94 s), cancellation registry migration PASS, ProjectAuditRunner completed. Python suite: **479/479 PASS**; static audit: 593 scripts, 6.720 `.meta`, zero GUID duplicates/missing meta GUIDs and zero SCRIPT_MAP missing/stale rows. Play Mode cancellation/reconnect flows remain pending.
+
+## Applied migration batch 13: Sun resource anchors
+
+- Added `SeedBankResourceAnchorRegistry` for the existing `ISeedBankResourceAnchorContext`. `SeedBank` registers/unregisters the provider by identity; `Sun` resolves the context from the registry in `Awake` and again immediately before selecting the Sun/Moon collection destination.
+- Removed the remaining `SeedBank.Instance` access from `Sun`. If a cached Unity provider has been destroyed, Sun clears it and re-resolves; if an anchor is unavailable, it retains its previous target position.
+- No serialized scene/prefab field or component identity changed. The existing `SeedBank.SunPos` and `MoonPos` remain the anchor source.
+- The Editor registry validation now checks both Transform anchors, replacement of the current provider, stale-owner unregister and cleanup of temporary objects. Unity 2022.3.62f3 Tundra build success (4.11 s), resource anchor registry PASS; Python suite at that point 484/484 PASS.
+
+## Applied migration batch 14: Glove-specific SeedBank context
+
+- Added `GloveSeedBankContextRegistry` for the richer `IGloveSeedBankContext` (placement cancellation plus plant/zombie destination checks). `SeedBank` registers/unregisters by identity; `Glove.Awake` resolves from the registry rather than `SeedBank.Instance`.
+- `SeedBank` retains the reverse bind/unbind to `Glove.Instance`, so both Awake orders work. `GloveSeedBankContextMigration` exercises both orders, verifies registration and teardown, and preserves the existing `CheckPlant`, `CheckZombie` and cancellation behavior.
+- The three contracts remain separate: cancellation-only for Shovel/ReConnect, resource anchors for Sun/Moon, and plant/zombie validation for Glove. No scene serialization changed.
+- Latest audit: Unity 2022.3.62f3 Tundra build success (5.51 s), Glove/anchor/cancellation/map-series/ChooseSave/LevelProgressStore validations PASS; Python suite **481/481 PASS**; 595 scripts and 6.722 `.meta`, no duplicate/missing GUIDs or missing/stale SCRIPT_MAP rows. Play Mode use of glove and collection targets remains pending.

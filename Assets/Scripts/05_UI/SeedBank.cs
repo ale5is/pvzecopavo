@@ -325,6 +325,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
     {
         Instance = this;
         SeedBankCardPlacementCancellationRegistry.Register(this);
+        SeedBankResourceAnchorRegistry.Register(this);
+        GloveSeedBankContextRegistry.Register(this);
         BindCardChooserContexts(this);
         if (GuestPlayerManager.Instance != null)
             GuestPlayerManager.Instance.BindSeedBankContext(this);
@@ -368,6 +370,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
     private void OnDestroy()
     {
         SeedBankCardPlacementCancellationRegistry.Unregister(this);
+        SeedBankResourceAnchorRegistry.Unregister(this);
+        GloveSeedBankContextRegistry.Unregister(this);
         UnbindCardChooserContexts(this);
         if (GuestPlayerManager.Instance != null)
             GuestPlayerManager.Instance.UnbindSeedBankContext(this);

@@ -267,19 +267,19 @@ Assets/Editor/GlobalEffectStateServiceMigration.cs,contract-string,"""- `GlobalE
 Assets/Editor/GlobalEffectStateServiceMigration.cs,contract-string,"""- PlantManager and ZombieManager are explicit serialized Inspector dependencies; state evaluation no longer looks up those owners through static singletons.""",650,
 Assets/Editor/GlobalEffectStateServiceMigration.cs,contract-string,"""- Preview Scene state-transition, duplicate-owner, event notification and icon-visibility checks: PASS.""",654,
 Assets/Editor/GlobalEffectStateServiceMigration.cs,contract-string,"""- Scene save/reopen, existing GlobalObjectIds, six Image visual bindings and removal of legacy YAML fields: PASS.""",655,
-Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,52," Glove gloveFirst = gloveFirstObject.AddComponent<Glove>(); gloveAwake.Invoke(gloveFirst, null); Shovel shovelFirst = shovelFirstObject.AddComponent<Shovel>(); shovel"
-Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,54,"hovel shovelFirst = shovelFirstObject.AddComponent<Shovel>(); shovelAwake.Invoke(shovelFirst, null); ReConnect reconnectFirst = reconnectFirstObject.AddComponent<ReConnect>();"
-Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,56,"ectFirst = reconnectFirstObject.AddComponent<ReConnect>(); reconnectAwake.Invoke(reconnectFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>();"
-Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,58,"ank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankSecond, null); AssertBoundContext(contextField, gloveFirst, bankSecond, ""Glove A"
-Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,66," ""ReConnect Awake before SeedBank Awake""); seedBankOnDestroy.Invoke(bankSecond, null); UnityEngine.Object.DestroyImmediate(bankSecondObject); if (contextFie"
-Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,75,"ect retained the destroyed SeedBank placement context.""); gloveOnDestroy.Invoke(gloveFirst, null); UnityEngine.Object.DestroyImmediate(gloveFirstObject); shovelOnDestro"
-Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,77," UnityEngine.Object.DestroyImmediate(gloveFirstObject); shovelOnDestroy.Invoke(shovelFirst, null); UnityEngine.Object.DestroyImmediate(shovelFirstObject); reconnectOnD"
-Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,79,"nityEngine.Object.DestroyImmediate(shovelFirstObject); reconnectOnDestroy.Invoke(reconnectFirst, null); UnityEngine.Object.DestroyImmediate(reconnectFirstObject); Glove"
-Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,87,"dBank bankFirst = bankFirstObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankFirst, null); Glove gloveSecond = gloveSecondObject.AddComponent<Glove>(); gloveAwak"
-Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,89," Glove gloveSecond = gloveSecondObject.AddComponent<Glove>(); gloveAwake.Invoke(gloveSecond, null); Shovel shovelSecond = shovelSecondObject.AddComponent<Shovel>(); sho"
-Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,91,"vel shovelSecond = shovelSecondObject.AddComponent<Shovel>(); shovelAwake.Invoke(shovelSecond, null); ReConnect reconnectSecond = reconnectSecondObject.AddComponent<ReConnect>();"
-Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,93,"tSecond = reconnectSecondObject.AddComponent<ReConnect>(); reconnectAwake.Invoke(reconnectSecond, null); AssertBoundContext(contextField, gloveSecond, bankFirst, ""Se"
-Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,101," ""SeedBank Awake before ReConnect Awake""); seedBankOnDestroy.Invoke(bankFirst, null); UnityEngine.Object.DestroyImmediate(bankFirstObject); if (contextField"
+Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,54," Glove gloveFirst = gloveFirstObject.AddComponent<Glove>(); gloveAwake.Invoke(gloveFirst, null); Shovel shovelFirst = shovelFirstObject.AddComponent<Shovel>(); shovel"
+Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,56,"hovel shovelFirst = shovelFirstObject.AddComponent<Shovel>(); shovelAwake.Invoke(shovelFirst, null); ReConnect reconnectFirst = reconnectFirstObject.AddComponent<ReConnect>();"
+Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,58,"ectFirst = reconnectFirstObject.AddComponent<ReConnect>(); reconnectAwake.Invoke(reconnectFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>();"
+Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,60,"ank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankSecond, null); if (!ReferenceEquals(GloveSeedBankContextRegistry.Current, bankSecond))"
+Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,70," ""ReConnect Awake before SeedBank Awake""); seedBankOnDestroy.Invoke(bankSecond, null); if (GloveSeedBankContextRegistry.Current != null) throw new Inval"
+Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,81,"ect retained the destroyed SeedBank placement context.""); gloveOnDestroy.Invoke(gloveFirst, null); UnityEngine.Object.DestroyImmediate(gloveFirstObject); shovelOnDestro"
+Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,83," UnityEngine.Object.DestroyImmediate(gloveFirstObject); shovelOnDestroy.Invoke(shovelFirst, null); UnityEngine.Object.DestroyImmediate(shovelFirstObject); reconnectOnD"
+Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,85,"nityEngine.Object.DestroyImmediate(shovelFirstObject); reconnectOnDestroy.Invoke(reconnectFirst, null); UnityEngine.Object.DestroyImmediate(reconnectFirstObject); Glove"
+Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,93,"dBank bankFirst = bankFirstObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankFirst, null); if (!ReferenceEquals(GloveSeedBankContextRegistry.Current, bankFirst))"
+Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,97," Glove gloveSecond = gloveSecondObject.AddComponent<Glove>(); gloveAwake.Invoke(gloveSecond, null); Shovel shovelSecond = shovelSecondObject.AddComponent<Shovel>(); sho"
+Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,99,"vel shovelSecond = shovelSecondObject.AddComponent<Shovel>(); shovelAwake.Invoke(shovelSecond, null); ReConnect reconnectSecond = reconnectSecondObject.AddComponent<ReConnect>();"
+Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,101,"tSecond = reconnectSecondObject.AddComponent<ReConnect>(); reconnectAwake.Invoke(reconnectSecond, null); AssertBoundContext(contextField, gloveSecond, bankFirst, ""Se"
+Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,109," ""SeedBank Awake before ReConnect Awake""); seedBankOnDestroy.Invoke(bankFirst, null); if (GloveSeedBankContextRegistry.Current != null) throw new Invali"
 Assets/Editor/GloveSeedBankContextMigration.cs,reflection,GetField(,12,"ags.Instance | BindingFlags.NonPublic; FieldInfo contextField = typeof(Glove).GetField(""seedBankContext"", privateInstance); FieldInfo shovelContextField = typeof(Shovel).GetField(""seedBankPlaceme"
 Assets/Editor/GloveSeedBankContextMigration.cs,reflection,GetField(,13,"BankContext"", privateInstance); FieldInfo shovelContextField = typeof(Shovel).GetField(""seedBankPlacementContext"", privateInstance); FieldInfo reconnectContextField = typeof(ReConnect).GetField("""
 Assets/Editor/GloveSeedBankContextMigration.cs,reflection,GetField(,14,"ntext"", privateInstance); FieldInfo reconnectContextField = typeof(ReConnect).GetField(""seedBankPlacementContext"", privateInstance); MethodInfo gloveAwake = typeof(Glove).GetMethod(""Awake"", priva"
@@ -291,7 +291,7 @@ Assets/Editor/GloveSeedBankContextMigration.cs,reflection,GetMethod(,19,"(""OnDe
 Assets/Editor/GloveSeedBankContextMigration.cs,reflection,GetMethod(,20,"(""Awake"", privateInstance); MethodInfo reconnectOnDestroy = typeof(ReConnect).GetMethod(""OnDestroy"", privateInstance); MethodInfo seedBankAwake = typeof(SeedBank).GetMethod(""Awake"", privateInstanc"
 Assets/Editor/GloveSeedBankContextMigration.cs,reflection,GetMethod(,21,"od(""OnDestroy"", privateInstance); MethodInfo seedBankAwake = typeof(SeedBank).GetMethod(""Awake"", privateInstance); MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod(""OnDestroy"", privateIns"
 Assets/Editor/GloveSeedBankContextMigration.cs,reflection,GetMethod(,22,"od(""Awake"", privateInstance); MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod(""OnDestroy"", privateInstance); if (contextField == null || !contextField.IsNotSerialized ||"
-Assets/Editor/GloveSeedBankContextMigration.cs,contract-string,"""[GloveSeedBankContextMigration] PASS: Glove/Shovel/ReConnect placement contexts and Glove plant/zombie validation contexts bind in either Awake order and unbind the matching SeedBank.""",110,
+Assets/Editor/GloveSeedBankContextMigration.cs,contract-string,"""[GloveSeedBankContextMigration] PASS: Glove/Shovel/ReConnect placement contexts and Glove plant/zombie validation contexts bind in either Awake order and unbind the matching SeedBank.""",120,
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,37," GuestPlayerManager.Instance = managerFirst; bindExisting.Invoke(managerFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); se"
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,39,"ank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankSecond, null); AssertBoundContext(contextField, managerFirst, bankSecond, ""Guest"
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,43,"uestPlayerManager composition before SeedBank Awake""); seedBankOnDestroy.Invoke(bankSecond, null); UnityEngine.Object.DestroyImmediate(bankSecondObject); if (contextFie"
@@ -983,6 +983,12 @@ Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""- Sun
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""- Scene: `""",371,
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,contract-string,"""Scene root not found: """,442,
 Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,contract-string,"""Assets/Scenes/level0.unity""",10,
+Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,contract-string,"""SeedBank resource anchor registry: PASS""",84,
+Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,contract-string,"""SeedBank resource anchor registry did not register the first context.""",141,
+Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,contract-string,"""SeedBank resource anchor registry did not replace the current context.""",144,
+Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,contract-string,"""An old SeedBank resource context cleared a newer registration.""",147,
+Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,contract-string,"""SeedBank resource anchor registry did not preserve both anchor transforms.""",150,
+Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,contract-string,"""SeedBank resource anchor registry did not clear its owner by identity.""",153,
 Assets/Editor/SeedBankResourceRulesMigration.cs,contract-string,"""Resource summon rule mismatch for """,45,
 Assets/Editor/SeedBankResourceRulesMigration.cs,contract-string,"""Null LV must preserve the legacy false resource-summon behavior.""",54,
 Assets/Editor/SeedBankResourceRulesMigration.cs,contract-string,"""[SeedBankResourceRulesMigration] PASS: all bank/seed-bank combinations and null-level compatibility.""",57,
@@ -1842,7 +1848,7 @@ Assets/Scripts/03_Multiplayer/PvpYard.cs,component-lookup,GetComponent<SpriteRen
 Assets/Scripts/03_Multiplayer/PvpYard.cs,component-lookup,GetComponent<SpriteRenderer>(,165,rride void TimeInitMap(int time) { if (time > 300 && time < 900) { base.transform.GetComponent<SpriteRenderer>().sprite = Night; ChangeSprite.sprite = Day; } else if (time > 900 && time < 1020) { base.transform.GetCompo
 Assets/Scripts/03_Multiplayer/PvpYard.cs,component-lookup,GetComponent<SpriteRenderer>(,170,hangeSprite.sprite = Day; } else if (time > 900 && time < 1020) { base.transform.GetComponent<SpriteRenderer>().sprite = Day; ChangeSprite.sprite = Sunset; } else { base.transform.GetComponent<SpriteRenderer>().sprite
 Assets/Scripts/03_Multiplayer/PvpYard.cs,component-lookup,GetComponent<SpriteRenderer>(,175,"nderer>().sprite = Day; ChangeSprite.sprite = Sunset; } else { base.transform.GetComponent<SpriteRenderer>().sprite = Sunset; ChangeSprite.sprite = Night; puddleColor = new Color(0.7f, 0.7f, 1f); } ChangeSprite.color"
-Assets/Scripts/03_Multiplayer/ReConnect.cs,save-load,LoadPlayerList,78," Time.timeScale = 1f; transform.localScale = Vector3.zero; } public void LoadPlayerList(List<string> names) { NameText.text = """"; AnimText.gameObject.SetActive(true); for (int i"
+Assets/Scripts/03_Multiplayer/ReConnect.cs,save-load,LoadPlayerList,79," Time.timeScale = 1f; transform.localScale = Vector3.zero; } public void LoadPlayerList(List<string> names) { NameText.text = """"; AnimText.gameObject.SetActive(true); for (int i"
 Assets/Scripts/03_Multiplayer/ReConnect.cs,unity-callback,Awake,24,
 Assets/Scripts/03_Multiplayer/ReConnect.cs,unity-callback,OnDestroy,31,
 Assets/Scripts/03_Multiplayer/SpectatorList.cs,unity-callback,Awake,31,
@@ -2080,40 +2086,40 @@ Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,112," } public void On
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,114,"PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( byte.MaxValue, byte.MaxValue,"
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,127," } public void OnPointerExit( PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( 250,"
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,129,"PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( 250, 220, 80,"
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1610,ate.RainPlant)) { if (!GameManager.Instance.isClient) StartCoroutine(RainCardSpawner()); return; } if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1623,"edBankType(type); transform.localScale = new Vector3(1.1f, 1.1f); StartCoroutine(DoMove(5.1f)); } if (LV.Instance.CurrBankType == BankType.SlotMachine && AuxiliaryPresentat"
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StopAllCoroutines(,1643,aryPresentation.StartConveyorMoveBack(fade); } else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { tr
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1645, else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { transform.localPosition = new Vector3(
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1614,ate.RainPlant)) { if (!GameManager.Instance.isClient) StartCoroutine(RainCardSpawner()); return; } if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1627,"edBankType(type); transform.localScale = new Vector3(1.1f, 1.1f); StartCoroutine(DoMove(5.1f)); } if (LV.Instance.CurrBankType == BankType.SlotMachine && AuxiliaryPresentat"
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StopAllCoroutines(,1647,aryPresentation.StartConveyorMoveBack(fade); } else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { tr
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1649, else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { transform.localPosition = new Vector3(
 Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,107,"=> CheckPlant(plant, grid, needSun, playerName); bool ISeedBankNetworkContext.PlantConfirm(PlantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, nee"
 Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,109,"lantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, needSun, spCode, playerName); void ISeedBankNetworkContext.PlaceLikeColumn(Grid grid, PlantType plantTy"
 Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,131,"=> CheckPlant(plant, grid, needSun, playerName); bool ISeedBankCommandContext.PlantConfirm(PlantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, nee"
 Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,133,"lantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, needSun, spCode, playerName); void ISeedBankCommandContext.ChangeCard(int plantId, int cardId) => Chang"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1411," -1, Name)) { if (!PlantConfirm( newPlant, candidateGrid, -1,"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1483," NeedSun, PlacePlayer, this); } public bool PlantConfirm( PlantBase plant, Grid grid, int NeedSun, int SPcode, string PlacePlayer) {"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,ReplacePlant(,1576," { NotStarted, Replaced, OldPlantRemoved } public void ReplacePlant( PlantBase plant, PlantType type) { TryReplacePlant(plant, type); } public PlantRep"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1415," -1, Name)) { if (!PlantConfirm( newPlant, candidateGrid, -1,"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1487," NeedSun, PlacePlayer, this); } public bool PlantConfirm( PlantBase plant, Grid grid, int NeedSun, int SPcode, string PlacePlayer) {"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,ReplacePlant(,1580," { NotStarted, Replaced, OldPlantRemoved } public void ReplacePlant( PlantBase plant, PlantType type) { TryReplacePlant(plant, type); } public PlantRep"
 Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,162,BankPersistenceContext.CardSelector => CardSelector; void ISeedBankPersistenceContext.LoadLastCard() => LoadLastCard(); [SerializeField] private int currSelectedId; public List<UIPlantCardAnimation> uICar
 Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,162,text.CardSelector => CardSelector; void ISeedBankPersistenceContext.LoadLastCard() => LoadLastCard(); [SerializeField] private int currSelectedId; public List<UIPlantCardAnimation> uICardAnims = n
-Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveSelectedCard,925,"transform.localScale = Vector3.zero; } } public void SaveSelectedCard() { SeedBankSelectionPersistenceService.Capture(slotList, LastSelectCard); if (GameManager.Instance"
-Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveUserInfo,931, if (GameManager.Instance == null) return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) r
-Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,934, return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) return; SeedBankSelectionPersis
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,416,ce = null; } private void Start() { seedBank = transform.GetComponent<SpriteRenderer>(); isFull = false; isCanClick = true; } private void Update() { if (Time.timeScale
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,676,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,742,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,783,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,827, = false; if (seedBank == null) seedBank = transform.GetComponent<SpriteRenderer>(); if (seedBank != null) { if (CardNum == 0) { isFull = true;
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,872,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,1128,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
+Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveSelectedCard,929,"transform.localScale = Vector3.zero; } } public void SaveSelectedCard() { SeedBankSelectionPersistenceService.Capture(slotList, LastSelectCard); if (GameManager.Instance"
+Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveUserInfo,935, if (GameManager.Instance == null) return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) r
+Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,938, return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) return; SeedBankSelectionPersis
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,420,ce = null; } private void Start() { seedBank = transform.GetComponent<SpriteRenderer>(); isFull = false; isCanClick = true; } private void Update() { if (Time.timeScale
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,680,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,746,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,787,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,831, = false; if (seedBank == null) seedBank = transform.GetComponent<SpriteRenderer>(); if (seedBank != null) { if (CardNum == 0) { isFull = true;
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,876,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,1132,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
 Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Awake,324,
-Assets/Scripts/05_UI/SeedBank.cs,unity-callback,OnDestroy,368,
-Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Start,413,
-Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Update,422,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",680,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",746,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",787,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot create card slots: CardSlot prefab is missing.""",864,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",876,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot add a card slot: CardSlot prefab is missing.""",1123,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",1132,
+Assets/Scripts/05_UI/SeedBank.cs,unity-callback,OnDestroy,370,
+Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Start,417,
+Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Update,426,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",684,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",750,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",791,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot create card slots: CardSlot prefab is missing.""",868,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",880,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot add a card slot: CardSlot prefab is missing.""",1127,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",1136,
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,pooling,GetObj(,96,n == null) return; GameObject animationObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CardSlotAnimation); UIPlantCardAnimation animation = animationObject != null
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,pooling,GetObj(,129,n == null) return; GameObject animationObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CardSlotAnimation); UIPlantCardAnimation animation = animationObject != null
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,component-lookup,GetComponent<UIPlantCardAnimation>(,98, UIPlantCardAnimation animation = animationObject != null ? animationObject.GetComponent<UIPlantCardAnimation>() : null; if (animation == null) { if (animationObject != null)
@@ -2144,11 +2150,11 @@ Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponentInChildren<Text>(,
 Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponent<Text>(,171,"Object.name = ""MaximumPerformanceLabel""; MaximumPerformanceText = labelObject.GetComponent<Text>(); if (MaximumPerformanceText != null) { MaximumPerformanceText.text = ""Máximo r"
 Assets/Scripts/05_UI/SetPanel.cs,unity-callback,Awake,82,
 Assets/Scripts/05_UI/SetPanel.cs,unity-callback,Start,99,
-Assets/Scripts/05_UI/Shovel.cs,spatial,GetGridByWorldPos(,242,{ if (!PvPSelector.Instance.IsSameTeam(applicant)) { grid = MapManager.Instance.GetGridByWorldPos(MyTool.ReverseX(grid.Position)); ClickedPos = MyTool.ReverseX(ClickedPos); } if (grid.CurrPlantBase != null &&
-Assets/Scripts/05_UI/Shovel.cs,unity-callback,Awake,50,
-Assets/Scripts/05_UI/Shovel.cs,unity-callback,OnDestroy,57,
-Assets/Scripts/05_UI/Shovel.cs,unity-callback,Start,98,
-Assets/Scripts/05_UI/Shovel.cs,unity-callback,Update,103,
+Assets/Scripts/05_UI/Shovel.cs,spatial,GetGridByWorldPos(,243,{ if (!PvPSelector.Instance.IsSameTeam(applicant)) { grid = MapManager.Instance.GetGridByWorldPos(MyTool.ReverseX(grid.Position)); ClickedPos = MyTool.ReverseX(ClickedPos); } if (grid.CurrPlantBase != null &&
+Assets/Scripts/05_UI/Shovel.cs,unity-callback,Awake,51,
+Assets/Scripts/05_UI/Shovel.cs,unity-callback,OnDestroy,58,
+Assets/Scripts/05_UI/Shovel.cs,unity-callback,Start,99,
+Assets/Scripts/05_UI/Shovel.cs,unity-callback,Update,104,
 Assets/Scripts/05_UI/SkipRestBtn.cs,coroutine,StartCoroutine(,37,"nt() { if (FirstClick && GameManager.Instance.isAndroid) { FirstClick = false; StartCoroutine(WaitDoubleClick()); } else { CloseBtn(); LVManager.Instance.SkipRest(); } if (Random.Range(0, 2) == 1)"
 Assets/Scripts/05_UI/SkipRestBtn.cs,unity-callback,Awake,10,
 Assets/Scripts/05_UI/SkipRestBtn.cs,unity-callback,Start,15,

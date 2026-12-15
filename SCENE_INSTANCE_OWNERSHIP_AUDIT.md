@@ -462,3 +462,10 @@ La actualización del grafo no es validación Play Mode. El arranque aditivo y l
 - `SeedBank` registra y limpia el provider por identidad. Mantiene los bind/unbind directos a consumidores que ya despertaron para cubrir el orden inverso; los consumidores que despiertan más tarde consultan el registry. El panel HostPassword contiene una segunda instancia ReConnect inactiva, que se valida por separado.
 - Se preservan SeedBank `5673`/GO `821`, Shovel `4912`/GO `44`, ReConnect activo `6263`/GO `1438` y ReConnect inactivo `5271`/GO `429`. Ningún objeto, campo serializado o prefab cambió.
 - `ProjectAuditRunner` valida las cuatro identidades y el registry con contextos fake; Unity 2022.3.62f3 Tundra build success y migration PASS. Suite Python 479/479 PASS. El uso real de pala/reconexión y destrucción de escena sigue pendiente de Play Mode.
+
+## Addendum — resource anchors y Glove-specific context de SeedBank (15-12-2026)
+
+- `Sun` ya no consulta `SeedBank.Instance`; resuelve `ISeedBankResourceAnchorContext` mediante `SeedBankResourceAnchorRegistry` al inicializar y al recoger Sun/Moon. `SeedBank` sigue siendo owner de `SunPos`/`MoonPos`; no se cambió ningún objeto ni campo serializado.
+- `Glove` ya no consulta `SeedBank.Instance`; usa `GloveSeedBankContextRegistry` con `IGloveSeedBankContext`, que mantiene sus dos operaciones de validación de destino además de cancelación. `SeedBank` registra/desregistra por identidad y conserva el bind inverso para el otro orden de Awake.
+- Las migraciones Editor validan replacement/unregister por identidad, ambos Transform anchors y los dos órdenes de Awake de Glove. Unity 2022.3.62f3 Tundra build success; Python 481/481 PASS. Play Mode de recolección Sun/Moon, uso de Glove y transiciones de escena sigue pendiente.
+- `SeedBank.Instance` queda en 17 usos de código; los restantes son composición de otros consumers y se auditarán individualmente, no se reemplazarán con un registry genérico.

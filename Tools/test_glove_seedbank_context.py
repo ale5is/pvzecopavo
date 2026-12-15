@@ -30,15 +30,17 @@ class GloveSeedBankContextTests(unittest.TestCase):
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.contract = read("Assets/Scripts/00_Core/IGloveSeedBankContext.cs")
         cls.cancellation_contract = read("Assets/Scripts/00_Core/ISeedBankCardPlacementCancellationContext.cs")
+        cls.registry = read("Assets/Scripts/00_Core/GloveSeedBankContextRegistry.cs")
         cls.editor = read("Assets/Editor/GloveSeedBankContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
-    def test_glove_context_is_nonserialized_and_only_composed_from_singleton_in_awake(self):
+    def test_glove_context_is_nonserialized_and_resolved_from_registry_in_awake(self):
         self.assertIn("[System.NonSerialized] private IGloveSeedBankContext seedBankContext", self.glove)
         awake = method_body(self.glove, "private void Awake()")
-        self.assertIn("BindSeedBankContext(SeedBank.Instance)", awake)
-        self.assertEqual(2, self.glove.count("SeedBank.Instance"))
-        self.assertNotIn("SeedBank.Instance", self.glove.replace(awake, ""))
+        self.assertIn("GloveSeedBankContextRegistry.Current", awake)
+        self.assertIn("BindSeedBankContext(GloveSeedBankContextRegistry.Current)", awake)
+        self.assertNotIn("SeedBank.Instance", self.glove)
+        self.assertIn("ReferenceEquals(Current, context)", self.registry)
 
     def test_glove_cancels_placement_and_validates_both_entity_types_through_context(self):
         setter = method_body(self.glove, "private set")
@@ -62,6 +64,8 @@ class GloveSeedBankContextTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("Glove.Instance.BindSeedBankContext(this)", awake)
         self.assertIn("Glove.Instance.UnbindSeedBankContext(this)", destroy)
+        self.assertIn("GloveSeedBankContextRegistry.Register(this)", awake)
+        self.assertIn("GloveSeedBankContextRegistry.Unregister(this)", destroy)
         unbind = method_body(self.glove, "public void UnbindSeedBankContext(")
         self.assertIn("ReferenceEquals(seedBankContext, context)", unbind)
 
@@ -69,6 +73,7 @@ class GloveSeedBankContextTests(unittest.TestCase):
         self.assertIn("GloveSeedBankContextMigration.ValidateCurrentProject()", self.runner)
         self.assertIn("Glove Awake before SeedBank Awake", self.editor)
         self.assertIn("SeedBank Awake before Glove Awake", self.editor)
+        self.assertIn("GloveSeedBankContextRegistry.Current", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankSecond, null)", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankFirst, null)", self.editor)
 

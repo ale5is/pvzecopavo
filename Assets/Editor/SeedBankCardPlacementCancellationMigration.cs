@@ -9,10 +9,12 @@ public static class SeedBankCardPlacementCancellationMigration
 {
     private const string ScenePath = "Assets/Scenes/level0.unity";
 
-    private sealed class FakeContext : ISeedBankCardPlacementCancellationContext
+    private sealed class FakeContext : ISeedBankCardPlacementCancellationContext, ISeedBankResourceAnchorContext
     {
         public bool WasCancelled { get; private set; }
         public bool LastCancelSelection { get; private set; }
+        public Transform SunAnchor { get; set; }
+        public Transform MoonAnchor { get; set; }
 
         public void CancelAllCardPlacement(bool cancelSelection)
         {
@@ -77,7 +79,9 @@ public static class SeedBankCardPlacementCancellationMigration
             RequireLocalFileId(GlobalObjectId.GetGlobalObjectIdSlow(inactiveReconnect).ToString(), 5271, "inactive HostPassword ReConnect");
 
             ValidateRegistryIdentity();
+            ValidateResourceAnchorRegistryIdentity();
             Debug.Log("SeedBank placement cancellation registry: PASS");
+            Debug.Log("SeedBank resource anchor registry: PASS");
         }
         finally
         {
@@ -115,6 +119,47 @@ public static class SeedBankCardPlacementCancellationMigration
             SeedBankCardPlacementCancellationRegistry.Unregister(second);
             if (previous != null)
                 SeedBankCardPlacementCancellationRegistry.Register(previous);
+        }
+    }
+
+    private static void ValidateResourceAnchorRegistryIdentity()
+    {
+        ISeedBankResourceAnchorContext previous = SeedBankResourceAnchorRegistry.Current;
+        GameObject sunAnchor = new GameObject("SeedBankAuditSunAnchor");
+        GameObject moonAnchor = new GameObject("SeedBankAuditMoonAnchor");
+        FakeContext first = new FakeContext();
+        FakeContext second = new FakeContext
+        {
+            SunAnchor = sunAnchor.transform,
+            MoonAnchor = moonAnchor.transform
+        };
+
+        try
+        {
+            SeedBankResourceAnchorRegistry.Register(first);
+            Require(ReferenceEquals(SeedBankResourceAnchorRegistry.Current, first),
+                "SeedBank resource anchor registry did not register the first context.");
+            SeedBankResourceAnchorRegistry.Register(second);
+            Require(ReferenceEquals(SeedBankResourceAnchorRegistry.Current, second),
+                "SeedBank resource anchor registry did not replace the current context.");
+            SeedBankResourceAnchorRegistry.Unregister(first);
+            Require(ReferenceEquals(SeedBankResourceAnchorRegistry.Current, second),
+                "An old SeedBank resource context cleared a newer registration.");
+            Require(SeedBankResourceAnchorRegistry.Current.SunAnchor == sunAnchor.transform &&
+                SeedBankResourceAnchorRegistry.Current.MoonAnchor == moonAnchor.transform,
+                "SeedBank resource anchor registry did not preserve both anchor transforms.");
+            SeedBankResourceAnchorRegistry.Unregister(second);
+            Require(SeedBankResourceAnchorRegistry.Current == null,
+                "SeedBank resource anchor registry did not clear its owner by identity.");
+        }
+        finally
+        {
+            SeedBankResourceAnchorRegistry.Unregister(first);
+            SeedBankResourceAnchorRegistry.Unregister(second);
+            if (previous != null)
+                SeedBankResourceAnchorRegistry.Register(previous);
+            UnityEngine.Object.DestroyImmediate(sunAnchor);
+            UnityEngine.Object.DestroyImmediate(moonAnchor);
         }
     }
 

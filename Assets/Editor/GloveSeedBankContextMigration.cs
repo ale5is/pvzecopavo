@@ -41,9 +41,11 @@ namespace Pavo.EditorAudit
             GameObject gloveSecondObject = new GameObject("Glove SeedBank Glove Second");
             GameObject shovelSecondObject = new GameObject("Shovel SeedBank Shovel Second");
             GameObject reconnectSecondObject = new GameObject("ReConnect SeedBank ReConnect Second");
+            IGloveSeedBankContext previousContext = GloveSeedBankContextRegistry.Current;
 
             try
             {
+                GloveSeedBankContextRegistry.Unregister(previousContext);
                 Glove.Instance = null;
                 Shovel.Instance = null;
                 ReConnect.Instance = null;
@@ -56,6 +58,8 @@ namespace Pavo.EditorAudit
                 reconnectAwake.Invoke(reconnectFirst, null);
                 SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>();
                 seedBankAwake.Invoke(bankSecond, null);
+                if (!ReferenceEquals(GloveSeedBankContextRegistry.Current, bankSecond))
+                    throw new InvalidOperationException("SeedBank did not register the Glove context when it awakened after Glove.");
                 AssertBoundContext(contextField, gloveFirst, bankSecond,
                     "Glove Awake before SeedBank Awake");
                 AssertBoundShovelContext(shovelContextField, shovelFirst, bankSecond,
@@ -64,6 +68,8 @@ namespace Pavo.EditorAudit
                     "ReConnect Awake before SeedBank Awake");
 
                 seedBankOnDestroy.Invoke(bankSecond, null);
+                if (GloveSeedBankContextRegistry.Current != null)
+                    throw new InvalidOperationException("SeedBank did not unregister the Glove context on destruction.");
                 UnityEngine.Object.DestroyImmediate(bankSecondObject);
                 if (contextField.GetValue(gloveFirst) != null)
                     throw new InvalidOperationException("Glove retained the destroyed SeedBank context.");
@@ -85,6 +91,8 @@ namespace Pavo.EditorAudit
                 SeedBank.Instance = null;
                 SeedBank bankFirst = bankFirstObject.AddComponent<SeedBank>();
                 seedBankAwake.Invoke(bankFirst, null);
+                if (!ReferenceEquals(GloveSeedBankContextRegistry.Current, bankFirst))
+                    throw new InvalidOperationException("SeedBank did not register the Glove context before Glove awakened.");
                 Glove gloveSecond = gloveSecondObject.AddComponent<Glove>();
                 gloveAwake.Invoke(gloveSecond, null);
                 Shovel shovelSecond = shovelSecondObject.AddComponent<Shovel>();
@@ -99,6 +107,8 @@ namespace Pavo.EditorAudit
                     "SeedBank Awake before ReConnect Awake");
 
                 seedBankOnDestroy.Invoke(bankFirst, null);
+                if (GloveSeedBankContextRegistry.Current != null)
+                    throw new InvalidOperationException("SeedBank did not unregister the second Glove context on destruction.");
                 UnityEngine.Object.DestroyImmediate(bankFirstObject);
                 if (contextField.GetValue(gloveSecond) != null)
                     throw new InvalidOperationException("Glove did not unbind the matching SeedBank context.");
@@ -115,6 +125,11 @@ namespace Pavo.EditorAudit
                 Shovel.Instance = null;
                 ReConnect.Instance = null;
                 SeedBank.Instance = null;
+                GloveSeedBankContextRegistry.Unregister(GloveSeedBankContextRegistry.Current);
+                if (previousContext is UnityEngine.Object previousObject && previousObject == null)
+                    previousContext = null;
+                if (previousContext != null)
+                    GloveSeedBankContextRegistry.Register(previousContext);
                 if (gloveFirstObject != null) UnityEngine.Object.DestroyImmediate(gloveFirstObject);
                 if (shovelFirstObject != null) UnityEngine.Object.DestroyImmediate(shovelFirstObject);
                 if (reconnectFirstObject != null) UnityEngine.Object.DestroyImmediate(reconnectFirstObject);

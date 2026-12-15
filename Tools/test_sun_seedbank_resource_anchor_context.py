@@ -29,12 +29,16 @@ class SunSeedBankResourceAnchorContextTests(unittest.TestCase):
         cls.sun = read("Assets/Scripts/00_Core/Sun.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankResourceAnchorContext.cs")
+        cls.registry = read("Assets/Scripts/00_Core/SeedBankResourceAnchorRegistry.cs")
+        cls.migration = read("Assets/Editor/SeedBankCardPlacementCancellationMigration.cs")
 
     def test_sun_resolves_anchors_through_a_nonserialized_context(self):
+        self.assertNotIn("SeedBank.Instance", self.sun)
         self.assertIn("[System.NonSerialized] private ISeedBankResourceAnchorContext seedBankResourceAnchorContext", self.sun)
         resolve = method_body(self.sun, "private void ResolveSeedBankResourceAnchorContext()")
-        self.assertIn("SeedBank.Instance", resolve)
+        self.assertIn("SeedBankResourceAnchorRegistry.Current", resolve)
         self.assertIn("contextObject == null", resolve)
+        self.assertNotIn("SeedBank.Instance", resolve)
         self.assertNotIn("SeedBank.Instance", method_body(self.sun, "public void CollectSun("))
 
     def test_sun_and_moon_anchor_lookup_fails_back_to_the_current_position(self):
@@ -51,6 +55,22 @@ class SunSeedBankResourceAnchorContextTests(unittest.TestCase):
         self.assertIn("ISeedBankResourceAnchorContext.SunAnchor => SunPos != null ? SunPos.transform : null", self.seed_bank)
         self.assertIn("ISeedBankResourceAnchorContext.MoonAnchor => MoonPos != null ? MoonPos.transform : null", self.seed_bank)
         self.assertNotIn("SeedBank.Instance", method_body(self.sun, "public void CollectSun("))
+
+    def test_seedbank_registers_and_unregisters_the_anchor_provider(self):
+        awake = method_body(self.seed_bank, "private void Awake()")
+        destroy = method_body(self.seed_bank, "private void OnDestroy()")
+        self.assertIn("SeedBankResourceAnchorRegistry.Register(this)", awake)
+        self.assertIn("SeedBankResourceAnchorRegistry.Unregister(this)", destroy)
+        self.assertIn("ISeedBankResourceAnchorContext", self.seed_bank.split("public class SeedBank", 1)[1].split("\n{", 1)[0])
+        self.assertIn("RuntimeInitializeLoadType.SubsystemRegistration", self.registry)
+        self.assertIn("ReferenceEquals(Current, context)", self.registry)
+
+    def test_editor_migration_validates_anchor_registry_replacement_and_cleanup(self):
+        self.assertIn("ValidateResourceAnchorRegistryIdentity()", self.migration)
+        self.assertIn("SeedBankResourceAnchorRegistry.Current.SunAnchor", self.migration)
+        self.assertIn("SeedBankResourceAnchorRegistry.Current.MoonAnchor", self.migration)
+        self.assertIn("An old SeedBank resource context cleared a newer registration", self.migration)
+        self.assertIn("SeedBank resource anchor registry: PASS", self.migration)
 
 
 if __name__ == "__main__":
