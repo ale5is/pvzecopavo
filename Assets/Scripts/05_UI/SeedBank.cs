@@ -135,6 +135,7 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
     void IGloveSeedBankContext.CancelAllCardPlacement(bool cancelSelection) =>
         AllCancelPlace(cancelSelection);
     Sprite ISeedBankCardChooserContext.NoCardSprite => NoCardSprite;
+    Vector3 ISeedBankCardChooserContext.WorldPosition => transform.position;
     bool ISeedBankCardChooserContext.IsFull => isFull;
     bool ISeedBankCardChooserContext.ChooseCard(UIPlantCardNC card) => ChooseCard(card);
     int ISeedBankCardChooserContext.LastChosenCardId => LastChosenCardId;
@@ -303,21 +304,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             }
         }
 
-        if (ZombieChooser.Instance != null && ZombieChooser.Instance.Pages != null)
-        {
-            for (int pageIndex = 0; pageIndex < ZombieChooser.Instance.Pages.Count; pageIndex++)
-            {
-                UIPlantCardNC[] cards = ZombieChooser.Instance.GetCardInfos(pageIndex);
-                if (cards == null)
-                    continue;
-
-                for (int i = 0; i < cards.Length; i++)
-                {
-                    if (cards[i] != null)
-                        cards[i].BindSeedBankContext(context);
-                }
-            }
-        }
+        if (ZombieChooser.Instance != null)
+            ZombieChooser.Instance.BindSeedBankContext(context);
     }
 
     private void UnbindCardChooserContexts(ISeedBankCardChooserContext context)
@@ -338,21 +326,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             }
         }
 
-        if (ZombieChooser.Instance != null && ZombieChooser.Instance.Pages != null)
-        {
-            for (int pageIndex = 0; pageIndex < ZombieChooser.Instance.Pages.Count; pageIndex++)
-            {
-                UIPlantCardNC[] cards = ZombieChooser.Instance.GetCardInfos(pageIndex);
-                if (cards == null)
-                    continue;
-
-                for (int i = 0; i < cards.Length; i++)
-                {
-                    if (cards[i] != null)
-                        cards[i].UnbindSeedBankContext(context);
-                }
-            }
-        }
+        if (ZombieChooser.Instance != null)
+            ZombieChooser.Instance.UnbindSeedBankContext(context);
     }
 
     private void Awake()

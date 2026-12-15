@@ -57,7 +57,17 @@ class UIPlantCardNCSeedBankContextTests(unittest.TestCase):
         seed_awake = method_body(self.seed_chooser, "private void Awake()")
         zombie_awake = method_body(self.zombie_chooser, "private void Awake()")
         self.assertIn("BindCardChooserContext(seedBank)", seed_awake)
-        self.assertIn("BindCardChooserContext(SeedBank.Instance)", zombie_awake)
+        self.assertIn("BindSeedBankContext(SeedBank.Instance)", zombie_awake)
+
+    def test_zombie_chooser_uses_context_for_card_views_and_seedbank_world_position(self):
+        start_move = method_body(self.zombie_chooser, "public void StartMove()")
+        bind = method_body(self.zombie_chooser, "public void BindSeedBankContext(")
+        unbind = method_body(self.zombie_chooser, "public void UnbindSeedBankContext(")
+        self.assertIn("seedBankContext == null", start_move)
+        self.assertIn("seedBankContext.WorldPosition", start_move)
+        self.assertNotIn("SeedBank.Instance", start_move)
+        self.assertIn("ReferenceEquals(seedBankContext, context)", unbind)
+        self.assertIn("seedBankContext = context", bind)
 
     def test_seedbank_binds_and_unbinds_existing_plant_and_zombie_chooser_cards(self):
         bind = method_body(self.seed_bank, "private void BindCardChooserContexts(")
@@ -67,11 +77,12 @@ class UIPlantCardNCSeedBankContextTests(unittest.TestCase):
         self.assertIn("BindCardChooserContexts(this)", awake)
         self.assertIn("UnbindCardChooserContexts(this)", destroy)
         self.assertIn("SeedChooser.Instance.GetCardInfos(pageIndex)", bind)
-        self.assertIn("ZombieChooser.Instance.GetCardInfos(pageIndex)", bind)
-        self.assertIn("UnbindSeedBankContext(context)", unbind)
+        self.assertIn("ZombieChooser.Instance.BindSeedBankContext(context)", bind)
+        self.assertIn("ZombieChooser.Instance.UnbindSeedBankContext(context)", unbind)
 
     def test_contract_and_editor_migration_cover_both_initialization_orders(self):
         self.assertIn("Sprite NoCardSprite { get; }", self.contract)
+        self.assertIn("Vector3 WorldPosition { get; }", self.contract)
         self.assertIn("bool IsFull { get; }", self.contract)
         self.assertIn("bool ChooseCard(UIPlantCardNC card)", self.contract)
         self.assertIn("int LastChosenCardId { get; }", self.contract)

@@ -2441,14 +2441,15 @@ El siguiente bloque de mayor volumen es `UIPlantCardNC` (6 referencias). `GuestP
 
 ### 68.2 Siguiente consumidor
 
-Tras las migraciones de `PlantManager`, `Glove`, `GuestPlayerManager` y `UIPlantCardNC`, quedan 72 apariciones de `SeedBank.Instance` en el árbol; varias son puntos de composición de consumidores ya desacoplados. Los mayores consumidores funcionales pendientes son `RottenImitater` (5), `UIPlantCardAnimation`, `UIPlantCard`, `ZombieChooser` y `Vase` (4 cada uno), además de `PlantBase`, `Mint` y `BattlePlayerList` (3 cada uno). Mantener separado el trabajo de escena Gameplay y las pruebas LAN/Relay. PR #4 permanece Draft y sin merge.
+Tras las migraciones de `PlantManager`, `Glove`, `GuestPlayerManager` y `UIPlantCardNC`/`ZombieChooser`, quedan 70 apariciones de `SeedBank.Instance` en el árbol; varias son puntos de composición de consumidores ya desacoplados. Los mayores consumidores funcionales pendientes son `RottenImitater` (5), `UIPlantCardAnimation`, `UIPlantCard` y `Vase` (4 cada uno), además de `PlantBase`, `Mint` y `BattlePlayerList` (3 cada uno). Mantener separado el trabajo de escena Gameplay y las pruebas LAN/Relay. PR #4 permanece Draft y sin merge.
 
 ## 69. Desacoplamiento de UIPlantCardNC respecto de SeedBank (15-12-2026)
 
 `UIPlantCardNC` dejó de acceder directamente a `SeedBank.Instance` para mostrar el sprite de carta bloqueada y seleccionar cartas de planta/zombi:
 
-- Nuevo contrato mínimo `ISeedBankCardChooserContext`: `NoCardSprite`, `IsFull`, `ChooseCard` y `LastChosenCardId`. `SeedBank` adapta sus miembros existentes sin cambiar la selección ni la autoridad de red.
-- `UIPlantCardNC.Awake` enlaza si `SeedBank` ya existe. `SeedBank.Awake` enlaza todas las cartas ya registradas en `SeedChooser` y `ZombieChooser`; ambos selectores también enlazan sus cartas al inicializarse si el banco ya existe. Así se cubren los dos órdenes incluso cuando Awake de los objetos de escena ocurre en distinto orden.
+- Nuevo contrato mínimo `ISeedBankCardChooserContext`: `NoCardSprite`, `WorldPosition`, `IsFull`, `ChooseCard` y `LastChosenCardId`. `SeedBank` adapta sus miembros existentes sin cambiar la selección ni la autoridad de red.
+- `UIPlantCardNC.Awake` enlaza si `SeedBank` ya existe. `SeedBank.Awake` enlaza las cartas ya registradas en `SeedChooser` y el contexto completo de `ZombieChooser`; ambos selectores también enlazan sus cartas al inicializarse si el banco ya existe. Así se cubren los dos órdenes incluso cuando Awake de los objetos de escena ocurre en distinto orden.
+- `ZombieChooser.StartMove` usa `WorldPosition` del contexto en vez de leer `SeedBank.Instance.transform.position`; su binding también cubre las cartas zombi y se limpia por identidad al destruir el banco.
 - `SeedBank.OnDestroy` recorre ambos selectores y desvincula cada tarjeta solo si conserva el contexto exacto. Las referencias inyectadas son `[NonSerialized]` y no se alteraron prefabs ni campos serializados.
 - `IsUnLock` conserva el sprite de reemplazo; `ClickThis` mantiene el guard de capacidad, la llamada `ChooseCard`, el sonido, el registro en `BattlePlayerList`, el envío al cliente y el uso del `LastChosenCardId` devuelto por el banco.
 - `UIPlantCardNCSeedBankContextMigration` crea cartas de planta y zombi y comprueba ambos órdenes de inicialización más la limpieza al destruir SeedBank; está integrada en `ProjectAuditRunner.RunBatch`.
@@ -2457,9 +2458,9 @@ Tras las migraciones de `PlantManager`, `Glove`, `GuestPlayerManager` y `UIPlant
 
 - Unity 2022.3.62f3: `Tundra build success` (5.33 s); `ProjectAuditRunner.RunBatch` terminó con código 0.
 - `UIPlantCardNCSeedBankContextMigration` informó `PASS`; las 22 migraciones Editor registradas completaron.
-- Suite Python: 392/392 PASS; `compileall Tools`: PASS; `git diff --check`: PASS (avisos LF/CRLF informativos).
+- Suite Python: 393/393 PASS; `compileall Tools`: PASS; `git diff --check`: PASS (avisos LF/CRLF informativos).
 - Auditoría estática regenerada: 572 scripts, 6.699 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas en `Assets/SCRIPT_MAP.csv`; permanece `SwampStone.cs` como única colisión de basename.
 
 ### 69.2 Siguiente consumidor
 
-Los siguientes candidatos son `RottenImitater` (5) y `UIPlantCardAnimation`, `UIPlantCard`, `ZombieChooser` y `Vase` (4 cada uno). `ZombieChooser` comparte parte de la presentación del selector ya cubierta aquí, por lo que conviene revisar si sus referencias restantes son solo composición/posición antes de extraer otro contrato. PR #4 permanece Draft y sin merge.
+Los siguientes candidatos son `RottenImitater` (5), `UIPlantCardAnimation`, `UIPlantCard` y `Vase` (4 cada uno). PR #4 permanece Draft y sin merge.

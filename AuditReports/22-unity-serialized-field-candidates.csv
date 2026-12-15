@@ -1005,10 +1005,10 @@ Assets/Scripts/05_UI/SeedBank.cs,auxiliaryPresentationComponent,MonoBehaviour,pr
 Assets/Scripts/05_UI/SeedBank.cs,ResourceCounterPresentation,ISeedBankResourcePresentation,public,,public-field-candidate,42,
 Assets/Scripts/05_UI/SeedBank.cs,IsCdDown,bool,public,,public-field-candidate,46,
 Assets/Scripts/05_UI/SeedBank.cs,CardSelector,bool,public,,public-field-candidate,47,
-Assets/Scripts/05_UI/SeedBank.cs,currSelectedId,int,private,,SerializeField,154,[SerializeField]
-Assets/Scripts/05_UI/SeedBank.cs,uICardAnims,List<UIPlantCardAnimation>,public,,public-field-candidate,157,
-Assets/Scripts/05_UI/SeedBank.cs,LastSelectCard,List<CardType>,public,,public-field-candidate,160,
-Assets/Scripts/05_UI/SeedBank.cs,noBasePlantExtra,int,public,,public-field-candidate,218,
+Assets/Scripts/05_UI/SeedBank.cs,currSelectedId,int,private,,SerializeField,155,[SerializeField]
+Assets/Scripts/05_UI/SeedBank.cs,uICardAnims,List<UIPlantCardAnimation>,public,,public-field-candidate,158,
+Assets/Scripts/05_UI/SeedBank.cs,LastSelectCard,List<CardType>,public,,public-field-candidate,161,
+Assets/Scripts/05_UI/SeedBank.cs,noBasePlantExtra,int,public,,public-field-candidate,219,
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,conveyorBelt,ConveyorBelt,private,,SerializeField,11,[SerializeField]
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,slotMachine,SlotMachine,private,,SerializeField,12,[SerializeField]
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,sunNumText,TextMesh,private,,SerializeField,13,[SerializeField]

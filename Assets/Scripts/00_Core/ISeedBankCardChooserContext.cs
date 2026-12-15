@@ -6,6 +6,7 @@ using UnityEngine;
 public interface ISeedBankCardChooserContext
 {
     Sprite NoCardSprite { get; }
+    Vector3 WorldPosition { get; }
     bool IsFull { get; }
     bool ChooseCard(UIPlantCardNC card);
     int LastChosenCardId { get; }

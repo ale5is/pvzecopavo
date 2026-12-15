@@ -12,13 +12,16 @@ namespace Pavo.EditorAudit
             const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
             FieldInfo contextField = typeof(UIPlantCardNC).GetField(
                 "seedBankContext", privateInstance);
+            FieldInfo zombieChooserContextField = typeof(ZombieChooser).GetField(
+                "seedBankContext", privateInstance);
             MethodInfo cardAwake = typeof(UIPlantCardNC).GetMethod("Awake", privateInstance);
             MethodInfo seedChooserAwake = typeof(SeedChooser).GetMethod("Awake", privateInstance);
             MethodInfo zombieChooserAwake = typeof(ZombieChooser).GetMethod("Awake", privateInstance);
             MethodInfo seedBankAwake = typeof(SeedBank).GetMethod("Awake", privateInstance);
             MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod("OnDestroy", privateInstance);
 
-            if (contextField == null || !contextField.IsNotSerialized || cardAwake == null ||
+            if (contextField == null || !contextField.IsNotSerialized ||
+                zombieChooserContextField == null || !zombieChooserContextField.IsNotSerialized || cardAwake == null ||
                 seedChooserAwake == null || zombieChooserAwake == null ||
                 seedBankAwake == null || seedBankOnDestroy == null ||
                 !typeof(ISeedBankCardChooserContext).IsAssignableFrom(typeof(SeedBank)))
@@ -40,6 +43,8 @@ namespace Pavo.EditorAudit
 
                 SeedBank bankSecond = CreateSeedBank("UIPlantCardNC SeedBank Second", objects);
                 seedBankAwake.Invoke(bankSecond, null);
+                AssertBoundContext(zombieChooserContextField, ZombieChooser.Instance, bankSecond,
+                    "chooser Awake before SeedBank Awake (zombie chooser)");
                 AssertBoundContext(contextField, seedCardFirst, bankSecond,
                     "chooser Awake before SeedBank Awake (plant card)");
                 AssertBoundContext(contextField, zombieCardFirst, bankSecond,
@@ -47,6 +52,8 @@ namespace Pavo.EditorAudit
 
                 seedBankOnDestroy.Invoke(bankSecond, null);
                 UnityEngine.Object.DestroyImmediate(bankSecond.gameObject);
+                AssertUnboundContext(zombieChooserContextField, ZombieChooser.Instance,
+                    "zombie chooser after SeedBank destruction");
                 AssertUnboundContext(contextField, seedCardFirst, "plant card after SeedBank destruction");
                 AssertUnboundContext(contextField, zombieCardFirst, "zombie card after SeedBank destruction");
 
@@ -60,6 +67,8 @@ namespace Pavo.EditorAudit
                 UIPlantCardNC zombieCardSecond;
                 CreateChooserSet("Second", objects, cardAwake, seedChooserAwake,
                     zombieChooserAwake, out seedCardSecond, out zombieCardSecond);
+                AssertBoundContext(zombieChooserContextField, ZombieChooser.Instance, bankFirst,
+                    "SeedBank Awake before chooser Awake (zombie chooser)");
                 AssertBoundContext(contextField, seedCardSecond, bankFirst,
                     "SeedBank Awake before chooser Awake (plant card)");
                 AssertBoundContext(contextField, zombieCardSecond, bankFirst,
@@ -67,6 +76,8 @@ namespace Pavo.EditorAudit
 
                 seedBankOnDestroy.Invoke(bankFirst, null);
                 UnityEngine.Object.DestroyImmediate(bankFirst.gameObject);
+                AssertUnboundContext(zombieChooserContextField, ZombieChooser.Instance,
+                    "zombie chooser after SeedBank destruction");
                 AssertUnboundContext(contextField, seedCardSecond, "plant card after SeedBank destruction");
                 AssertUnboundContext(contextField, zombieCardSecond, "zombie card after SeedBank destruction");
 
@@ -147,6 +158,25 @@ namespace Pavo.EditorAudit
         {
             if (contextField.GetValue(card) != null)
                 throw new InvalidOperationException("UIPlantCardNC retained SeedBank context for " + scenario + ".");
+        }
+
+        private static void AssertBoundContext(
+            FieldInfo contextField,
+            ZombieChooser chooser,
+            SeedBank seedBank,
+            string scenario)
+        {
+            if (chooser == null || !ReferenceEquals(contextField.GetValue(chooser), seedBank))
+                throw new InvalidOperationException("ZombieChooser did not receive SeedBank context for " + scenario + ".");
+        }
+
+        private static void AssertUnboundContext(
+            FieldInfo contextField,
+            ZombieChooser chooser,
+            string scenario)
+        {
+            if (chooser != null && contextField.GetValue(chooser) != null)
+                throw new InvalidOperationException("ZombieChooser retained SeedBank context for " + scenario + ".");
         }
     }
 }

@@ -981,40 +981,49 @@ Assets/Editor/UIFocusOverlayMigration.cs,contract-string,"""Level scene is missi
 Assets/Editor/UIFocusOverlayMigration.cs,contract-string,"""Expected active scene """,187,
 Assets/Editor/UIFocusOverlayMigration.cs,contract-string,"""Scene root not found: """,193,
 Assets/Editor/UIFocusOverlayMigration.cs,contract-string,"""- Scene save/reopen and all GlobalObjectId checks: PASS\n""",223,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,42,"= CreateSeedBank(""UIPlantCardNC SeedBank Second"", objects); seedBankAwake.Invoke(bankSecond, null); AssertBoundContext(contextField, seedCardFirst, bankSecond, ""choo"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,48," ""chooser Awake before SeedBank Awake (zombie card)""); seedBankOnDestroy.Invoke(bankSecond, null); UnityEngine.Object.DestroyImmediate(bankSecond.gameObject); AssertUnb"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,58," = CreateSeedBank(""UIPlantCardNC SeedBank First"", objects); seedBankAwake.Invoke(bankFirst, null); UIPlantCardNC seedCardSecond; UIPlantCardNC zombieCardSecond;"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,68," ""SeedBank Awake before chooser Awake (zombie card)""); seedBankOnDestroy.Invoke(bankFirst, null); UnityEngine.Object.DestroyImmediate(bankFirst.gameObject); AssertUnbou"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,114," seedCard = seedCardObject.AddComponent<UIPlantCardNC>(); cardAwake.Invoke(seedCard, null); seedChooser.Pages.Add(seedPage.transform); seedChooserAwake.Invoke(seedChooser,"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,116,"ull); seedChooser.Pages.Add(seedPage.transform); seedChooserAwake.Invoke(seedChooser, null); GameObject zombieChooserObject = new GameObject(""ZombieChooser "" + suffix);"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,128," zombieCard = zombieCardObject.AddComponent<UIPlantCardNC>(); cardAwake.Invoke(zombieCard, null); zombieChooser.Pages.Add(zombiePage.transform); zombieChooserAwake.Invoke(zomb"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,130," zombieChooser.Pages.Add(zombiePage.transform); zombieChooserAwake.Invoke(zombieChooser, null); } private static void AssertBoundContext( FieldInfo contextField,"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetField(,13,"ance | BindingFlags.NonPublic; FieldInfo contextField = typeof(UIPlantCardNC).GetField( ""seedBankContext"", privateInstance); MethodInfo cardAwake = typeof(UIPlantCardNC).GetMethod"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,15,"dBankContext"", privateInstance); MethodInfo cardAwake = typeof(UIPlantCardNC).GetMethod(""Awake"", privateInstance); MethodInfo seedChooserAwake = typeof(SeedChooser).GetMethod(""Awake"", privateInsta"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,16,"(""Awake"", privateInstance); MethodInfo seedChooserAwake = typeof(SeedChooser).GetMethod(""Awake"", privateInstance); MethodInfo zombieChooserAwake = typeof(ZombieChooser).GetMethod(""Awake"", privateI"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,17,"ake"", privateInstance); MethodInfo zombieChooserAwake = typeof(ZombieChooser).GetMethod(""Awake"", privateInstance); MethodInfo seedBankAwake = typeof(SeedBank).GetMethod(""Awake"", privateInstance);"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,18,"Method(""Awake"", privateInstance); MethodInfo seedBankAwake = typeof(SeedBank).GetMethod(""Awake"", privateInstance); MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod(""OnDestroy"", privateIns"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,19,"od(""Awake"", privateInstance); MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod(""OnDestroy"", privateInstance); if (contextField == null || !contextField.IsNotSerialized || cardAwake == nu"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,44,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,46,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,64,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,66,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC/SeedBank chooser context contract is incomplete.""",26,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC SeedBank Second""",41,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""chooser Awake before SeedBank Awake (plant card)""",44,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""chooser Awake before SeedBank Awake (zombie card)""",46,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""plant card after SeedBank destruction""",50,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""zombie card after SeedBank destruction""",51,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC SeedBank First""",57,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before chooser Awake (plant card)""",64,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before chooser Awake (zombie card)""",66,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""plant card after SeedBank destruction""",70,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""zombie card after SeedBank destruction""",71,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""[UIPlantCardNCSeedBankContextMigration] PASS: plant and zombie chooser cards bind in either initialization order and unbind on SeedBank destruction.""",73,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""ZombieChooser """,118,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""Zombie Page """,121,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""Zombie Card """,124,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC retained SeedBank context for """,149,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,45,"= CreateSeedBank(""UIPlantCardNC SeedBank Second"", objects); seedBankAwake.Invoke(bankSecond, null); AssertBoundContext(zombieChooserContextField, ZombieChooser.Instance, bankSecond,"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,53," ""chooser Awake before SeedBank Awake (zombie card)""); seedBankOnDestroy.Invoke(bankSecond, null); UnityEngine.Object.DestroyImmediate(bankSecond.gameObject); AssertUnb"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,65," = CreateSeedBank(""UIPlantCardNC SeedBank First"", objects); seedBankAwake.Invoke(bankFirst, null); UIPlantCardNC seedCardSecond; UIPlantCardNC zombieCardSecond;"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,77," ""SeedBank Awake before chooser Awake (zombie card)""); seedBankOnDestroy.Invoke(bankFirst, null); UnityEngine.Object.DestroyImmediate(bankFirst.gameObject); AssertUnbou"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,125," seedCard = seedCardObject.AddComponent<UIPlantCardNC>(); cardAwake.Invoke(seedCard, null); seedChooser.Pages.Add(seedPage.transform); seedChooserAwake.Invoke(seedChooser,"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,127,"ull); seedChooser.Pages.Add(seedPage.transform); seedChooserAwake.Invoke(seedChooser, null); GameObject zombieChooserObject = new GameObject(""ZombieChooser "" + suffix);"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,139," zombieCard = zombieCardObject.AddComponent<UIPlantCardNC>(); cardAwake.Invoke(zombieCard, null); zombieChooser.Pages.Add(zombiePage.transform); zombieChooserAwake.Invoke(zomb"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,141," zombieChooser.Pages.Add(zombiePage.transform); zombieChooserAwake.Invoke(zombieChooser, null); } private static void AssertBoundContext( FieldInfo contextField,"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetField(,13,"ance | BindingFlags.NonPublic; FieldInfo contextField = typeof(UIPlantCardNC).GetField( ""seedBankContext"", privateInstance); FieldInfo zombieChooserContextField = typeof(ZombieCho"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetField(,15,"privateInstance); FieldInfo zombieChooserContextField = typeof(ZombieChooser).GetField( ""seedBankContext"", privateInstance); MethodInfo cardAwake = typeof(UIPlantCardNC).GetMethod"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,17,"dBankContext"", privateInstance); MethodInfo cardAwake = typeof(UIPlantCardNC).GetMethod(""Awake"", privateInstance); MethodInfo seedChooserAwake = typeof(SeedChooser).GetMethod(""Awake"", privateInsta"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,18,"(""Awake"", privateInstance); MethodInfo seedChooserAwake = typeof(SeedChooser).GetMethod(""Awake"", privateInstance); MethodInfo zombieChooserAwake = typeof(ZombieChooser).GetMethod(""Awake"", privateI"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,19,"ake"", privateInstance); MethodInfo zombieChooserAwake = typeof(ZombieChooser).GetMethod(""Awake"", privateInstance); MethodInfo seedBankAwake = typeof(SeedBank).GetMethod(""Awake"", privateInstance);"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,20,"Method(""Awake"", privateInstance); MethodInfo seedBankAwake = typeof(SeedBank).GetMethod(""Awake"", privateInstance); MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod(""OnDestroy"", privateIns"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,21,"od(""Awake"", privateInstance); MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod(""OnDestroy"", privateInstance); if (contextField == null || !contextField.IsNotSerialized ||"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,47,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,49,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,51,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,71,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,73,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,75,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC/SeedBank chooser context contract is incomplete.""",29,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC SeedBank Second""",44,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""chooser Awake before SeedBank Awake (zombie chooser)""",47,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""chooser Awake before SeedBank Awake (plant card)""",49,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""chooser Awake before SeedBank Awake (zombie card)""",51,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""zombie chooser after SeedBank destruction""",56,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""plant card after SeedBank destruction""",57,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""zombie card after SeedBank destruction""",58,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC SeedBank First""",64,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before chooser Awake (zombie chooser)""",71,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before chooser Awake (plant card)""",73,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before chooser Awake (zombie card)""",75,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""zombie chooser after SeedBank destruction""",80,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""plant card after SeedBank destruction""",81,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""zombie card after SeedBank destruction""",82,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""[UIPlantCardNCSeedBankContextMigration] PASS: plant and zombie chooser cards bind in either initialization order and unbind on SeedBank destruction.""",84,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""ZombieChooser """,129,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""Zombie Page """,132,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""Zombie Card """,135,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC retained SeedBank context for """,160,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""ZombieChooser did not receive SeedBank context for """,170,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""ZombieChooser retained SeedBank context for """,179,
 Assets/Editor/WeatherPresentationPortMigration.cs,save-load,SaveScene,81,"s are not implemented by the expected components.""); if (!EditorSceneManager.SaveScene(scene)) throw new IOException(""Could not save level0 after assigning the weather presentation port."");"
 Assets/Editor/WeatherPresentationPortMigration.cs,component-lookup,GetComponent<SkyManager>(,45,"h, OpenSceneMode.Single); SkyManager skyManager = FindRoot(scene, ""Managers"").GetComponent<SkyManager>(); GameObject canvasRoot = FindRoot(scene, ""Canvas""); Timetable timetable = FindSingleTimetable("
 Assets/Editor/WeatherPresentationPortMigration.cs,component-lookup,GetComponent<WeatherPresentationAdapter>(,56,"nvasId, 914, ""Canvas root""); WeatherPresentationAdapter adapter = canvasRoot.GetComponent<WeatherPresentationAdapter>(); if (adapter == null) adapter = Undo.AddComponent<WeatherPresentationAdapter>(canvasRoot);"
@@ -1966,38 +1975,38 @@ Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,112," } public void On
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,114,"PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( byte.MaxValue, byte.MaxValue,"
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,127," } public void OnPointerExit( PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( 250,"
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,129,"PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( 250, 220, 80,"
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1610,ate.RainPlant)) { if (!GameManager.Instance.isClient) StartCoroutine(RainCardSpawner()); return; } if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1623,"edBankType(type); transform.localScale = new Vector3(1.1f, 1.1f); StartCoroutine(DoMove(5.1f)); } if (LV.Instance.CurrBankType == BankType.SlotMachine && AuxiliaryPresentat"
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StopAllCoroutines(,1643,aryPresentation.StartConveyorMoveBack(fade); } else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { tr
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1645, else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { transform.localPosition = new Vector3(
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1585,ate.RainPlant)) { if (!GameManager.Instance.isClient) StartCoroutine(RainCardSpawner()); return; } if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1598,"edBankType(type); transform.localScale = new Vector3(1.1f, 1.1f); StartCoroutine(DoMove(5.1f)); } if (LV.Instance.CurrBankType == BankType.SlotMachine && AuxiliaryPresentat"
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StopAllCoroutines(,1618,aryPresentation.StartConveyorMoveBack(fade); } else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { tr
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1620, else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { transform.localPosition = new Vector3(
 Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,107,"=> CheckPlant(plant, grid, needSun, playerName); bool ISeedBankNetworkContext.PlantConfirm(PlantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, nee"
 Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,109,"lantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, needSun, spCode, playerName); void ISeedBankNetworkContext.PlaceLikeColumn(Grid grid, PlantType plantTy"
 Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,131,"=> CheckPlant(plant, grid, needSun, playerName); bool ISeedBankCommandContext.PlantConfirm(PlantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, nee"
 Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,133,"lantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, needSun, spCode, playerName); void ISeedBankCommandContext.ChangeCard(int plantId, int cardId) => Chang"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1411," -1, Name)) { if (!PlantConfirm( newPlant, candidateGrid, -1,"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1483," NeedSun, PlacePlayer, this); } public bool PlantConfirm( PlantBase plant, Grid grid, int NeedSun, int SPcode, string PlacePlayer) {"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,ReplacePlant(,1576," { NotStarted, Replaced, OldPlantRemoved } public void ReplacePlant( PlantBase plant, PlantType type) { TryReplacePlant(plant, type); } public PlantRep"
-Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveSelectedCard,925,"transform.localScale = Vector3.zero; } } public void SaveSelectedCard() { SeedBankSelectionPersistenceService.Capture(slotList, LastSelectCard); if (GameManager.Instance"
-Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveUserInfo,931, if (GameManager.Instance == null) return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) r
-Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,934, return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) return; SeedBankSelectionPersis
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,416,ext(this); } private void Start() { seedBank = transform.GetComponent<SpriteRenderer>(); isFull = false; isCanClick = true; } private void Update() { if (Time.timeScale
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,676,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,742,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,783,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,827, = false; if (seedBank == null) seedBank = transform.GetComponent<SpriteRenderer>(); if (seedBank != null) { if (CardNum == 0) { isFull = true;
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,872,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,1128,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
-Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Awake,358,
-Assets/Scripts/05_UI/SeedBank.cs,unity-callback,OnDestroy,386,
-Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Start,413,
-Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Update,422,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",680,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",746,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",787,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot create card slots: CardSlot prefab is missing.""",864,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",876,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot add a card slot: CardSlot prefab is missing.""",1123,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",1132,
+Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1386," -1, Name)) { if (!PlantConfirm( newPlant, candidateGrid, -1,"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1458," NeedSun, PlacePlayer, this); } public bool PlantConfirm( PlantBase plant, Grid grid, int NeedSun, int SPcode, string PlacePlayer) {"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,ReplacePlant(,1551," { NotStarted, Replaced, OldPlantRemoved } public void ReplacePlant( PlantBase plant, PlantType type) { TryReplacePlant(plant, type); } public PlantRep"
+Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveSelectedCard,900,"transform.localScale = Vector3.zero; } } public void SaveSelectedCard() { SeedBankSelectionPersistenceService.Capture(slotList, LastSelectCard); if (GameManager.Instance"
+Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveUserInfo,906, if (GameManager.Instance == null) return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) r
+Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,909, return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) return; SeedBankSelectionPersis
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,391,ext(this); } private void Start() { seedBank = transform.GetComponent<SpriteRenderer>(); isFull = false; isCanClick = true; } private void Update() { if (Time.timeScale
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,651,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,717,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,758,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,802, = false; if (seedBank == null) seedBank = transform.GetComponent<SpriteRenderer>(); if (seedBank != null) { if (CardNum == 0) { isFull = true;
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,847,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,1103,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
+Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Awake,333,
+Assets/Scripts/05_UI/SeedBank.cs,unity-callback,OnDestroy,361,
+Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Start,388,
+Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Update,397,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",655,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",721,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",762,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot create card slots: CardSlot prefab is missing.""",839,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",851,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot add a card slot: CardSlot prefab is missing.""",1098,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",1107,
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,pooling,GetObj(,94,n == null) return; GameObject animationObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CardSlotAnimation); UIPlantCardAnimation animation = animationObject != null
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,pooling,GetObj(,127,n == null) return; GameObject animationObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CardSlotAnimation); UIPlantCardAnimation animation = animationObject != null
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,component-lookup,GetComponent<UIPlantCardAnimation>(,96, UIPlantCardAnimation animation = animationObject != null ? animationObject.GetComponent<UIPlantCardAnimation>() : null; if (animation == null) { if (animationObject != null)
@@ -2074,15 +2083,15 @@ Assets/Scripts/05_UI/UIPlantCardNC.cs,component-lookup,GetComponent<Image>(,92, 
 Assets/Scripts/05_UI/UIPlantCardNC.cs,component-lookup,GetComponentInChildren<Text>(,95, cardImage = GetComponent<Image>(); if (needText == null) needText = GetComponentInChildren<Text>(true); if (cardImage != null) OwnerSprite = cardImage.sprite; if (SeedBank.Instance != nul
 Assets/Scripts/05_UI/UIPlantCardNC.cs,unity-callback,Awake,89,
 Assets/Scripts/05_UI/UIPlantCardNC.cs,unity-callback,Start,115,
-Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StopAllCoroutines(,274,Choosed = false; } } } public void ResetThis() { StopAllCoroutines(); if (Pages != null && Pages.Count > 0) { CurrPage = 0; } if (startButton
-Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StartCoroutine(,390,| SeedBank.Instance == null) { return; } StartCoroutine( DoMove( ( (Vector2)Camera.main.WorldToScreenPoint(
-Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StartCoroutine(,415," } if (!GameManager.Instance.isClient || synClient) { StartCoroutine(DoMove(-800f, true)); } } public void Prepare() { isPrepare = !isPrepare; if (star"
-Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StopAllCoroutines(,552, } } } } public void ChooseOver() { StopAllCoroutines(); ClearAllChoose(); gameObject.SetActive(false); ResetThis(); } }
-Assets/Scripts/05_UI/ZombieChooser.cs,component-lookup,GetComponent<RectTransform>(,74,} } private void Awake() { Instance = this; rectTransform = GetComponent<RectTransform>(); if (SeedBank.Instance != null) BindCardChooserContext(SeedBank.Instance); } private voi
-Assets/Scripts/05_UI/ZombieChooser.cs,component-lookup,GetComponent<RectTransform>(,381, } } if (rectTransform == null) { rectTransform = GetComponent<RectTransform>(); } if (Camera.main == null || SeedBank.Instance == null) { return;
-Assets/Scripts/05_UI/ZombieChooser.cs,component-lookup,GetComponent<RectTransform>(,442,ool isOut) { if (rectTransform == null) { rectTransform = GetComponent<RectTransform>(); } if (rectTransform == null) yield break; Vector3 vector = new Vect
-Assets/Scripts/05_UI/ZombieChooser.cs,unity-callback,Awake,70,
-Assets/Scripts/05_UI/ZombieChooser.cs,unity-callback,Start,99,
+Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StopAllCoroutines(,300,Choosed = false; } } } public void ResetThis() { StopAllCoroutines(); if (Pages != null && Pages.Count > 0) { CurrPage = 0; } if (startButton
+Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StartCoroutine(,416, || seedBankContext == null) { return; } StartCoroutine( DoMove( ( (Vector2)Camera.main.WorldToScreenPoint(
+Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StartCoroutine(,441," } if (!GameManager.Instance.isClient || synClient) { StartCoroutine(DoMove(-800f, true)); } } public void Prepare() { isPrepare = !isPrepare; if (star"
+Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StopAllCoroutines(,578, } } } } public void ChooseOver() { StopAllCoroutines(); ClearAllChoose(); gameObject.SetActive(false); ResetThis(); } }
+Assets/Scripts/05_UI/ZombieChooser.cs,component-lookup,GetComponent<RectTransform>(,76,} } private void Awake() { Instance = this; rectTransform = GetComponent<RectTransform>(); if (SeedBank.Instance != null) BindSeedBankContext(SeedBank.Instance); } public void Bi
+Assets/Scripts/05_UI/ZombieChooser.cs,component-lookup,GetComponent<RectTransform>(,407, } } if (rectTransform == null) { rectTransform = GetComponent<RectTransform>(); } if (Camera.main == null || seedBankContext == null) { return;
+Assets/Scripts/05_UI/ZombieChooser.cs,component-lookup,GetComponent<RectTransform>(,468,ool isOut) { if (rectTransform == null) { rectTransform = GetComponent<RectTransform>(); } if (rectTransform == null) yield break; Vector3 vector = new Vect
+Assets/Scripts/05_UI/ZombieChooser.cs,unity-callback,Awake,72,
+Assets/Scripts/05_UI/ZombieChooser.cs,unity-callback,Start,125,
 Assets/Scripts/00_Core/BootLoader/BootLoader.cs,save-load,LoadSceneAsync,39, if (!string.IsNullOrWhiteSpace(firstScene)) operation = SceneManager.LoadSceneAsync(firstScene); } catch (System.Exception exception) { Debug.LogError(
 Assets/Scripts/00_Core/BootLoader/BootLoader.cs,unity-callback,Start,26,
 Assets/Scripts/00_Core/BootLoader/BootLoader.cs,contract-string,"""[BootLoader] Could not start loading scene '""",44,
