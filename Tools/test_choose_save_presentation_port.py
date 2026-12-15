@@ -1,0 +1,102 @@
+import csv
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def component_block(scene_text, file_id):
+    match = re.search(
+        rf"(?ms)^--- !u!114 &{file_id}\nMonoBehaviour:\n(.*?)(?=^--- !u!|\Z)",
+        scene_text,
+    )
+    if not match:
+        raise AssertionError(f"Missing MonoBehaviour component {file_id}")
+    return match.group(1)
+
+
+def game_object_block(scene_text, file_id):
+    match = re.search(
+        rf"(?ms)^--- !u!1 &{file_id}\nGameObject:\n(.*?)(?=^--- !u!|\Z)",
+        scene_text,
+    )
+    if not match:
+        raise AssertionError(f"Missing GameObject {file_id}")
+    return match.group(1)
+
+
+class ChooseSavePresentationPortTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.game_manager = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+        cls.choose_save = (ROOT / "Assets/Scripts/00_Core/ChooseSave.cs").read_text(encoding="utf-8")
+        cls.add_user = (ROOT / "Assets/Scripts/00_Core/AddUser.cs").read_text(encoding="utf-8")
+        cls.edit_user = (ROOT / "Assets/Scripts/00_Core/EditUser.cs").read_text(encoding="utf-8")
+        cls.contract = (ROOT / "Assets/Scripts/00_Core/IProfileSelectionPresentation.cs").read_text(encoding="utf-8")
+        cls.registry = (ROOT / "Assets/Scripts/00_Core/ProfileSelectionPresentationRegistry.cs").read_text(encoding="utf-8")
+        cls.migration = (ROOT / "Assets/Editor/GameManagerChooseSavePresentationMigration.cs").read_text(encoding="utf-8")
+        cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
+        cls.scene = (ROOT / "Assets/Scenes/level0.unity").read_text(encoding="utf-8")
+        with (ROOT / "AuditReports/51-persistent-game-manager-binding-inventory.csv").open(encoding="utf-8-sig", newline="") as stream:
+            cls.game_manager_bindings = list(csv.DictReader(stream))
+        with (ROOT / "AuditReports/56-choose-save-presentation-bindings.csv").open(encoding="utf-8-sig", newline="") as stream:
+            cls.presentation_bindings = list(csv.DictReader(stream))
+
+    def test_game_manager_depends_only_on_profile_selection_contract(self):
+        self.assertIn("IProfileSelectionPresentation", self.game_manager)
+        self.assertIn("ProfileSelectionPresentationRegistry.Current", self.game_manager)
+        self.assertIn("profileSelectionPresentation?.ShowFirstAddUser()", self.game_manager)
+        self.assertNotIn("ChooseSave", self.game_manager)
+        self.assertIn("public interface IProfileSelectionPresentation", self.contract)
+
+    def test_registry_and_canvas_presenter_handle_both_awake_orders_and_destruction(self):
+        self.assertIn("ProfileSelectionPresentationRegistry.Register(this)", self.choose_save)
+        self.assertIn("BindProfileSelectionPresentation(this)", self.choose_save)
+        self.assertIn("ProfileSelectionPresentationRegistry.Unregister(this)", self.choose_save)
+        self.assertIn("UnbindProfileSelectionPresentation(this)", self.choose_save)
+        self.assertIn("ReferenceEquals(Current, presentation)", self.registry)
+        self.assertIn("public class ChooseSave : MonoBehaviour, IProfileSelectionPresentation", self.choose_save)
+
+    def test_profile_ui_reopens_its_panel_without_activating_the_canvas_controller(self):
+        self.assertIn("public void ShowPanel()", self.choose_save)
+        self.assertIn("ShowCanvas.SetActive(true)", self.choose_save)
+        self.assertIn("ChooseSave.Instance.ShowPanel()", self.add_user)
+        self.assertIn("ChooseSave.Instance.ShowPanel()", self.edit_user)
+        self.assertNotIn("ChooseSave.Instance.gameObject.SetActive", self.add_user + self.edit_user)
+        self.assertNotIn("ChooseSave.Instance.transform.localScale", self.edit_user)
+
+    def test_scene_moves_the_same_component_to_canvas_and_preserves_all_bindings(self):
+        game_manager_root = game_object_block(self.scene, 1776070180)
+        canvas_root = game_object_block(self.scene, 914)
+        game_manager_component = component_block(self.scene, 1776070181)
+        choose_save_component = component_block(self.scene, 1776070183)
+        self.assertNotIn("component: {fileID: 1776070183}", game_manager_root)
+        self.assertIn("component: {fileID: 1776070183}", canvas_root)
+        self.assertIn("m_GameObject: {fileID: 1776070180}", game_manager_component)
+        self.assertIn("m_GameObject: {fileID: 914}", choose_save_component)
+        for binding in (
+            "SaveOption: {fileID: 1709254077376921, guid: b4fb95f620e442b43bb75532b577e204, type: 3}",
+            "Content: {fileID: 1075}",
+            "AddUser: {fileID: 5290}",
+            "EditUser: {fileID: 5904}",
+            "ShowCanvas: {fileID: 383}",
+        ):
+            self.assertIn(binding, choose_save_component)
+
+        self.assertEqual([], self.game_manager_bindings)
+        self.assertEqual(5, len(self.presentation_bindings))
+        self.assertEqual(
+            {"SaveOption", "Content", "AddUser", "EditUser", "ShowCanvas"},
+            {row["property_path"] for row in self.presentation_bindings},
+        )
+        self.assertEqual({"Canvas"}, {row["source_root"] for row in self.presentation_bindings})
+
+    def test_editor_migration_guards_identity_and_unity_event_targets(self):
+        self.assertIn("RequireLocalFileId(GlobalObjectId.GetGlobalObjectIdSlow(chooseSave).ToString(), 1776070183", self.migration)
+        self.assertIn("button.onClick.GetPersistentTarget(callIndex) != chooseSave", self.migration)
+        self.assertIn("GameManagerChooseSavePresentationMigration.ValidateCurrentProject()", self.runner)
+
+
+if __name__ == "__main__":
+    unittest.main()

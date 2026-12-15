@@ -72,8 +72,7 @@ public class EditUser : MonoBehaviour
 	{
 		if (ChooseSave.Instance != null)
 		{
-			ChooseSave.Instance.transform.localScale = Vector3.one;
-			ChooseSave.Instance.gameObject.SetActive(true);
+            ChooseSave.Instance.ShowPanel();
 			ChooseSave.Instance.LoadSavegroup();
 		}
 

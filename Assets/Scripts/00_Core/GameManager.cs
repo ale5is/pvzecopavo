@@ -11,6 +11,7 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance;
 
     [NonSerialized] private ISeedBankPersistenceContext seedBankPersistenceContext;
+    [NonSerialized] private IProfileSelectionPresentation profileSelectionPresentation;
 
     public string SavePath;
     public string lastSavePath;
@@ -222,6 +223,7 @@ public class GameManager : MonoBehaviour
         Instance = this;
 
         BindExistingSeedBankPersistenceContext();
+        BindExistingProfileSelectionPresentation();
 
         MigrateLegacyWindowsStorage();
         SavePath = SaveRootPath;
@@ -261,6 +263,23 @@ public class GameManager : MonoBehaviour
     {
         if (ReferenceEquals(seedBankPersistenceContext, context))
             seedBankPersistenceContext = null;
+    }
+
+    public void BindProfileSelectionPresentation(IProfileSelectionPresentation presentation)
+    {
+        profileSelectionPresentation = presentation;
+    }
+
+    private void BindExistingProfileSelectionPresentation()
+    {
+        if (ProfileSelectionPresentationRegistry.Current != null)
+            BindProfileSelectionPresentation(ProfileSelectionPresentationRegistry.Current);
+    }
+
+    public void UnbindProfileSelectionPresentation(IProfileSelectionPresentation presentation)
+    {
+        if (ReferenceEquals(profileSelectionPresentation, presentation))
+            profileSelectionPresentation = null;
     }
 
     public bool TrySaveSelectedCard()
@@ -406,11 +425,7 @@ public class GameManager : MonoBehaviour
 
             yield return null;
 
-            if (ChooseSave.Instance != null &&
-                ChooseSave.Instance.AddUser != null)
-            {
-                ChooseSave.Instance.AddUser.Display(false);
-            }
+            profileSelectionPresentation?.ShowFirstAddUser();
 
             yield break;
         }

@@ -78,6 +78,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.MultiplayerConnectionArchitectureMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GlobalEffectStateServiceMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SkyManagerGameplayPortsMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.GameManagerChooseSavePresentationMigration.ValidateCurrentProject();
             ProfileStorageServiceMigration.ValidateCurrentProject();
             GameSettingsStoreMigration.ValidateCurrentProject();
             LevelProgressStoreMigration.ValidateCurrentProject();

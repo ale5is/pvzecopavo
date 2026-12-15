@@ -3,7 +3,7 @@ using System.IO;
 using SaveClass;
 using UnityEngine;
 
-public class ChooseSave : MonoBehaviour
+public class ChooseSave : MonoBehaviour, IProfileSelectionPresentation
 {
     public static ChooseSave Instance;
 
@@ -20,6 +20,21 @@ public class ChooseSave : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        ProfileSelectionPresentationRegistry.Register(this);
+
+        if (GameManager.Instance != null)
+            GameManager.Instance.BindProfileSelectionPresentation(this);
+    }
+
+    private void OnDestroy()
+    {
+        ProfileSelectionPresentationRegistry.Unregister(this);
+
+        if (GameManager.Instance != null)
+            GameManager.Instance.UnbindProfileSelectionPresentation(this);
+
+        if (Instance == this)
+            Instance = null;
     }
 
     private void Start()
@@ -37,6 +52,12 @@ public class ChooseSave : MonoBehaviour
 
         if (EditUser != null)
             EditUser.gameObject.SetActive(false);
+    }
+
+    public void ShowPanel()
+    {
+        if (ShowCanvas != null)
+            ShowCanvas.SetActive(true);
     }
 
     public bool CheckNameRepeat(string Name)
@@ -64,8 +85,7 @@ public class ChooseSave : MonoBehaviour
             return;
         }
 
-        if (ShowCanvas != null)
-            ShowCanvas.SetActive(true);
+        ShowPanel();
 
         if (AddUser != null)
             AddUser.gameObject.SetActive(false);
@@ -85,8 +105,7 @@ public class ChooseSave : MonoBehaviour
         if (AddUser == null)
             return;
 
-        if (ShowCanvas != null)
-            ShowCanvas.SetActive(true);
+        ShowPanel();
 
         if (EditUser != null)
             EditUser.gameObject.SetActive(false);
@@ -98,8 +117,7 @@ public class ChooseSave : MonoBehaviour
     {
         ClearOptions();
 
-        if (ShowCanvas != null)
-            ShowCanvas.SetActive(true);
+        ShowPanel();
 
         if (EditUser != null)
             EditUser.gameObject.SetActive(false);
@@ -170,8 +188,7 @@ public class ChooseSave : MonoBehaviour
 
     public void LoadSavegroup()
     {
-        if (ShowCanvas != null)
-            ShowCanvas.SetActive(true);
+        ShowPanel();
 
         if (AddUser != null)
             AddUser.gameObject.SetActive(false);

@@ -11,6 +11,8 @@ Assets/Editor/DropCardSpawnServiceMigration.cs,TestReceiver,IDropCardSpawnReceiv
 Assets/Editor/FrontendCatalogSceneMigration.cs,FrontendCatalogSceneMigration,,18
 Assets/Editor/FrontendCatalogSceneMigration.cs,ObjectSnapshot,,33
 Assets/Editor/FrontendCatalogSceneMigration.cs,ReferenceSnapshot,,46
+Assets/Editor/GameManagerChooseSavePresentationMigration.cs,GameManagerChooseSavePresentationMigration,,16
+Assets/Editor/GameManagerChooseSavePresentationMigration.cs,contract,,59
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,GameManagerSeedBankPersistenceContextMigration,,8
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,TestPersistenceContext,ISeedBankPersistenceContext,10
 Assets/Editor/GameSettingsStoreMigration.cs,GameSettingsStoreMigration,,11
@@ -73,7 +75,7 @@ Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs,BattlePlayerRos
 Assets/Scripts/00_Core/Booty.cs,Booty,MonoBehaviour,5
 Assets/Scripts/00_Core/CameraControl.cs,CameraControl,MonoBehaviour,5
 Assets/Scripts/00_Core/ChangeUser.cs,ChangeUser,MonoBehaviour,3
-Assets/Scripts/00_Core/ChooseSave.cs,ChooseSave,MonoBehaviour,6
+Assets/Scripts/00_Core/ChooseSave.cs,ChooseSave,"MonoBehaviour, IProfileSelectionPresentation",6
 Assets/Scripts/00_Core/Coinbank.cs,Coinbank,MonoBehaviour,4
 Assets/Scripts/00_Core/Diamond.cs,Diamond,Allcoin,3
 Assets/Scripts/00_Core/EditUser.cs,EditUser,MonoBehaviour,5
@@ -106,6 +108,7 @@ Assets/Scripts/00_Core/IMultiplayerSessionService.cs,MultiplayerSessionResult,,5
 Assets/Scripts/00_Core/IMultiplayerSessionService.cs,IMultiplayerSessionService,,25
 Assets/Scripts/00_Core/InputCompat.cs,InputCompat,,5
 Assets/Scripts/00_Core/IPlantPlacementContext.cs,IPlantPlacementContext,,5
+Assets/Scripts/00_Core/IProfileSelectionPresentation.cs,IProfileSelectionPresentation,,4
 Assets/Scripts/00_Core/IPvpTeamResolver.cs,IPvpTeamResolver,,4
 Assets/Scripts/00_Core/ISeedBankAuxiliaryPresentation.cs,ISeedBankAuxiliaryPresentation,,1
 Assets/Scripts/00_Core/ISeedBankCardAnimationRegistry.cs,ISeedBankCardAnimationRegistry,,4
@@ -138,6 +141,7 @@ Assets/Scripts/00_Core/NormalSpriteCatalog.cs,NormalSpriteCatalog,ScriptableObje
 Assets/Scripts/00_Core/PerformanceMode.cs,PerformanceMode,,9
 Assets/Scripts/00_Core/PerformanceMode.cs,ParticleState,,11
 Assets/Scripts/00_Core/PlantManager.cs,PlantManager,MonoBehaviour,5
+Assets/Scripts/00_Core/ProfileSelectionPresentationRegistry.cs,ProfileSelectionPresentationRegistry,,4
 Assets/Scripts/00_Core/ProfileStorageService.cs,ProfileStorageService,,9
 Assets/Scripts/00_Core/SceneInputCompat.cs,SceneInputCompat,MonoBehaviour,9
 Assets/Scripts/00_Core/StartSceneManager.cs,StartSceneManager,MonoBehaviour,3

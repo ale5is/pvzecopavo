@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build exact serialized binding inventories for the Managers and GameManager roots."""
+"""Build exact serialized binding inventories for Managers, GameManager and Canvas-owned ChooseSave."""
 
 import csv
 from collections import defaultdict
@@ -10,6 +10,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "AuditReports"
 SCENE_GRAPH = REPORTS / "42-scene-reference-graph.csv"
+SCENE_PATH = ROOT / "Assets/Scenes/level0.unity"
 SCRIPT_EDGES = REPORTS / "18-script-dependency-edges.csv"
 MANAGER_SCRIPTS = {
     "PlayerManager", "PlantManager", "ZombieManager", "LVManager", "LV",
@@ -43,6 +44,29 @@ def local_file_id(global_object_id):
     return match.group(1) if match else ""
 
 
+def scene_component_owner(scene_text, component_file_id):
+    component = re.search(
+        rf"(?ms)^--- !u!114 &{re.escape(str(component_file_id))}\nMonoBehaviour:\n(.*?)(?=^--- !u!|\Z)",
+        scene_text,
+    )
+    if not component:
+        raise ValueError(f"Scene component {component_file_id} is missing.")
+    owner = re.search(r"(?m)^  m_GameObject: \{fileID: (\d+)\}$", component.group(1))
+    if not owner:
+        raise ValueError(f"Scene component {component_file_id} has no GameObject owner.")
+    owner_id = owner.group(1)
+    game_object = re.search(
+        rf"(?ms)^--- !u!1 &{re.escape(owner_id)}\nGameObject:\n(.*?)(?=^--- !u!|\Z)",
+        scene_text,
+    )
+    if not game_object:
+        raise ValueError(f"Scene GameObject {owner_id} for component {component_file_id} is missing.")
+    name = re.search(r"(?m)^  m_Name: (.+)$", game_object.group(1))
+    if not name:
+        raise ValueError(f"Scene GameObject {owner_id} has no name.")
+    return owner_id, name.group(1).strip()
+
+
 def target_root(path):
     return path.split("/", 1)[0] if path else ""
 
@@ -66,23 +90,34 @@ def migration_boundary(row):
     return "EXACT_SCENE_BINDING: resolve component fileID and lifecycle before moving"
 
 
-def build_scene_bindings(graph_rows):
+def build_scene_bindings(graph_rows, scene_text=None):
+    if scene_text is None:
+        scene_text = SCENE_PATH.read_text(encoding="utf-8")
+    choose_save_owner = scene_component_owner(scene_text, 1776070183)
+    if choose_save_owner != ("914", "Canvas"):
+        raise ValueError(f"ChooseSave scene owner changed unexpectedly: {choose_save_owner}")
     result = []
     for row in graph_rows:
         if row["scene_path"] != "Assets/Scenes/level0.unity":
             continue
-        if row["source_root"] not in {"Managers", "GameManager"}:
+        if row["source_root"] not in {"Managers", "GameManager"} and row["source_component_type"] != "ChooseSave":
             continue
         if row["property_path"] in {"m_GameObject", "m_Script", "m_Father"}:
             continue
         if row["property_path"].startswith("m_Children.Array.data["):
             continue
         target_path = row["target_gameobject_path"]
+        source_root = row["source_root"]
+        source_path = row["source_gameobject_path"]
+        source_gameobject_id = local_file_id(row["source_gameobject_file_id"])
+        if row["source_component_type"] == "ChooseSave":
+            source_gameobject_id, source_root = choose_save_owner
+            source_path = choose_save_owner[1]
         result.append({
             "source_scene": row["scene_path"],
-            "source_root": row["source_root"],
-            "source_gameobject_path": row["source_gameobject_path"],
-            "source_gameobject_file_id": local_file_id(row["source_gameobject_file_id"]),
+            "source_root": source_root,
+            "source_gameobject_path": source_path,
+            "source_gameobject_file_id": source_gameobject_id,
             "source_component_type": row["source_component_type"],
             "source_component_file_id": row["source_component_file_id"],
             "source_component_local_file_id": local_file_id(row["source_component_file_id"]),
@@ -123,11 +158,14 @@ def main():
     dependencies = build_code_edges(code_edges)
     manager = [row for row in bindings if row["source_root"] == "Managers"]
     game_manager = [row for row in bindings if row["source_root"] == "GameManager"]
+    choose_save = [row for row in bindings if row["source_component_type"] == "ChooseSave"]
     write_csv(REPORTS / "50-manager-component-binding-inventory.csv", FIELDS, manager)
     write_csv(REPORTS / "51-persistent-game-manager-binding-inventory.csv", FIELDS, game_manager)
     write_csv(REPORTS / "52-manager-script-dependency-edges.csv", CODE_FIELDS, dependencies)
+    write_csv(REPORTS / "56-choose-save-presentation-bindings.csv", FIELDS, choose_save)
     print("Managers exact serialized bindings:", len(manager))
-    print("GameManager/ChooseSave exact serialized bindings:", len(game_manager))
+    print("Persistent GameManager exact serialized bindings:", len(game_manager))
+    print("Canvas-owned ChooseSave presentation bindings:", len(choose_save))
     print("Ten Managers scripts code dependency edges:", len(dependencies))
 
 

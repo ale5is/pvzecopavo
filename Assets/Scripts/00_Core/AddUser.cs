@@ -25,7 +25,7 @@ public class AddUser : MonoBehaviour
         CanCancel = canCancel;
 
         if (ChooseSave.Instance != null)
-            ChooseSave.Instance.gameObject.SetActive(true);
+            ChooseSave.Instance.ShowPanel();
 
         gameObject.SetActive(true);
 
@@ -194,7 +194,7 @@ public class AddUser : MonoBehaviour
             gameObject.SetActive(false);
 
             if (ChooseSave.Instance != null)
-                ChooseSave.Instance.gameObject.SetActive(true);
+                ChooseSave.Instance.ShowPanel();
         }
         else
         {

@@ -14116,7 +14116,7 @@ Assets/Scenes/level0.unity,1393,FenceTypeText,1774049812,114,MonoBehaviour,,5f72
 Assets/Scenes/level0.unity,1437,WindPointer,1774845017,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/level0.unity,1776070180,GameManager,1776070181,114,MonoBehaviour,Assets/Scripts/00_Core/GameManager.cs,fa3f1a2d47bf9479853f992a9cd99dc9
 Assets/Scenes/level0.unity,1776070180,GameManager,1776070182,4,Transform,,
-Assets/Scenes/level0.unity,1776070180,GameManager,1776070183,114,MonoBehaviour,Assets/Scripts/00_Core/ChooseSave.cs,2d2a9f5717819d1e64d9df4f0ecf43de
+Assets/Scenes/level0.unity,914,Canvas,1776070183,114,MonoBehaviour,Assets/Scripts/00_Core/ChooseSave.cs,2d2a9f5717819d1e64d9df4f0ecf43de
 Assets/Scenes/level0.unity,1048,TitleText,1782866734,114,MonoBehaviour,,5f7201a12d95ffc409449d95f23cf332
 Assets/Scenes/level0.unity,654,Text  (1),1787316714,114,MonoBehaviour,,5f7201a12d95ffc409449d95f23cf332
 Assets/Scenes/level0.unity,1789396817,Level2,1789396818,224,RectTransform,,

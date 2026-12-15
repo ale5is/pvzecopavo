@@ -12313,6 +12313,7 @@ GameObject:
   - component: {fileID: 196579834}
   - component: {fileID: 196579833}
   - component: {fileID: 196579835}
+  - component: {fileID: 1776070183}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -137107,7 +137108,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1776070182}
   - component: {fileID: 1776070181}
-  - component: {fileID: 1776070183}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -137180,7 +137180,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1776070180}
+  m_GameObject: {fileID: 914}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2d2a9f5717819d1e64d9df4f0ecf43de, type: 3}

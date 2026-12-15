@@ -1,15 +1,15 @@
 # Scene rebuild dependency matrix
 
-Generated from the current exact Unity scene-reference graph for `Assets/Scenes/Boot.unity`, `Assets/Scenes/level0.unity` and `Assets/Scenes/FrontendCatalog.unity` (14-12-2026, refreshed after the NormalSprite catalog, battle roster, StatsRecorder, weather ports, Canvas-owned SkyManager gameplay adapter, UI focus overlay and multiplayer connection forms/session service migrations). This matrix is a migration gate, not a move script. Source evidence: `AuditReports/40-canvas-script-field-dependency-audit.csv`, `41-canvas-cross-subtree-dependency-summary.csv`, `42-scene-reference-graph.csv`, `43-scene-component-fileid-index.csv`, `44-scene-unityevent-exact-index.csv`, `45-scene-object-reference-edges.csv`, `46-scene-root-dependency-summary.csv` and `47-canvas-subtree-exact-dependency-summary.csv`.
+Generated from the current exact Unity scene-reference graph for `Assets/Scenes/Boot.unity`, `Assets/Scenes/level0.unity` and `Assets/Scenes/FrontendCatalog.unity` (15-12-2026, refreshed after the Canvas-owned profile-selection presenter). This matrix is a migration gate, not a move script. Source evidence: `AuditReports/40-canvas-script-field-dependency-audit.csv`, `41-canvas-cross-subtree-dependency-summary.csv`, `42-scene-reference-graph.csv`, `43-scene-component-fileid-index.csv`, `44-scene-unityevent-exact-index.csv`, `45-scene-object-reference-edges.csv`, `46-scene-root-dependency-summary.csv` and `47-canvas-subtree-exact-dependency-summary.csv`.
 
 ## Root-to-root dependencies
 
-The refreshed exact graph contains **53 root-to-root groups** across the three loaded scenes. Of these, **21 directed cross-root pairs and 68 serialized edges** remain in `level0.unity`; no serialized object-reference edges cross scene boundaries between Boot, level0 and FrontendCatalog. Self-edges and same-root groups are excluded from the cross-root table below. The four roots moved to FrontendCatalog have only internal edges in the current graph; the battle roster port removed two former Managers-to-Canvas bindings, the StatsRecorder migration removed one Managers-to-Canvas and one GameManager-to-Canvas binding, the weather port removed the direct Timetable-to-SkyManager cycle, and the gameplay ports adapter consolidated two Managers-to-Canvas bindings into one.
+The refreshed exact graph contains **52 root-to-root groups** across the three loaded scenes. Of these, **20 directed cross-root pairs and 60 serialized edges** remain in `level0.unity`; no serialized object-reference edges cross scene boundaries between Boot, level0 and FrontendCatalog. Self-edges and same-root groups are excluded from the cross-root table below. The four roots moved to FrontendCatalog have only internal edges in the current graph; the battle roster port removed two former Managers-to-Canvas bindings, the StatsRecorder migration removed one Managers-to-Canvas and one GameManager-to-Canvas binding, the weather port removed the direct Timetable-to-SkyManager cycle, the gameplay ports adapter consolidated two Managers-to-Canvas bindings into one, and moving ChooseSave from the persistent GameManager root to Canvas removed its persistent-root-to-view ownership edges.
 
 | Source root | Target root | Edges | Required boundary before migration |
 |---|---|---:|---|
 | Canvas | AudioManager | 1 | Audio port/service; no scene-root reference |
-| Canvas | GameManager | 7 | Application/session facade; UI must consume profile/session state via ports |
+| Canvas | GameManager | 3 | Application/session facade; UI must consume profile/session state via ports |
 | Canvas | Main Camera | 4 | Camera presentation/input port; avoid direct camera owner refs from UI root |
 | Canvas | Managers | 7 | Gameplay-session API; do not make UI depend on the manager aggregate |
 | Canvas | MultiplayerScene | 17 | Multiplayer presentation/session contract, separate from battle HUD |
@@ -17,7 +17,6 @@ The refreshed exact graph contains **53 root-to-root groups** across the three l
 | Canvas | ServerOnlineHost | 1 | Network-host session facade, not a direct UI component reference |
 | Canvas | StartScenes | 1 | Navigation/scene-transition port |
 | CustomScence | Canvas | 2 | Custom-content editor presenter contract |
-| GameManager | Canvas | 4 | Remove direct view ownership from persistent profile/application service |
 | GameObject | MultiplayerScene | 8 | Identify exact runtime owner and replace cross-root serialized link with session API |
 | Managers | AudioManager | 1 | Audio service interface |
 | Managers | Canvas | 2 | One weather adapter and one combined global-effect/PvP adapter remain; continue moving view ownership to Canvas |

@@ -2835,6 +2835,7 @@ Assets/Scenes/level0.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Script
 Assets/Scenes/level0.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,1,5
 Assets/Scenes/level0.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,1,5
 Assets/Scenes/level0.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,1,5
+Assets/Scenes/level0.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/00_Core/ChooseSave.cs,1,5
 Assets/Scenes/level0.unity,914,Canvas,915,CustomLvInfo,2,4127,RectTransform,,1,5
 Assets/Scenes/level0.unity,914,Canvas,916,CardSunNumText,5,4705,CanvasRenderer,,1,5
 Assets/Scenes/level0.unity,914,Canvas,916,CardSunNumText,5,4705,RectTransform,,1,5
@@ -4828,7 +4829,6 @@ Assets/Scenes/level0.unity,914,Canvas,1773168762,MapType,3,1165928229,MonoBehavi
 Assets/Scenes/level0.unity,914,Canvas,1773168762,MapType,3,1165928229,CanvasRenderer,,1,5
 Assets/Scenes/level0.unity,1776070180,GameManager,1776070180,GameManager,0,0,MonoBehaviour,Assets/Scripts/00_Core/GameManager.cs,1,0
 Assets/Scenes/level0.unity,1776070180,GameManager,1776070180,GameManager,0,0,Transform,,1,0
-Assets/Scenes/level0.unity,1776070180,GameManager,1776070180,GameManager,0,0,MonoBehaviour,Assets/Scripts/00_Core/ChooseSave.cs,1,0
 Assets/Scenes/level0.unity,914,Canvas,1789396817,Level2,2,4347,RectTransform,,1,5
 Assets/Scenes/level0.unity,914,Canvas,1789396817,Level2,2,4347,MonoBehaviour,Assets/Scripts/05_UI/LevelDisPlay.cs,1,5
 Assets/Scenes/level0.unity,914,Canvas,1789396817,Level2,2,4347,MonoBehaviour,,1,5
