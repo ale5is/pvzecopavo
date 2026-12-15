@@ -436,3 +436,13 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Push verificado; `HEAD` y `origin/refactor/architecture-audit` coinciden en `2ceb857c`. GitHub confirma PR #4 abierto, Draft, sin merge y con ese `head`.
 - Actions del commit: auditoría estática run 169 en progreso y auditoría Unity run 66 en cola al registrar este estado; no asumir resultados.
 - Siguiente trabajo: auditar `UIPlantCardNC` y `GuestPlayerManager` por separado. `UIPlantCardNC` mezcla presentación y selección; `GuestPlayerManager` mezcla selección local, placement y lifecycle de cartas de cinta. Reutilizar contratos existentes solo cuando cubran exactamente cada responsabilidad.
+
+## Actualización de continuidad: UIPlantCardNC (15-12-2026)
+
+- Se publicó `03709f65f2982c2f49c330886bcdc271b35608e6` (`Decouple UIPlantCardNC from SeedBank singleton`). `UIPlantCardNC` usa `ISeedBankCardChooserContext` para sprite de carta bloqueada, capacidad, selección y `LastChosenCardId`.
+- `SeedBank` enlaza las cartas existentes de ambos selectores y `SeedChooser`/`ZombieChooser` enlazan las cartas cuando aparecen después del banco. `SeedBank.OnDestroy` limpia ambas listas por identidad. La migración Editor comprueba ambos órdenes con cartas reales de planta y zombi.
+- Validación local: Unity 2022.3.62f3 `Tundra build success` (5.33 s), Editor batch exit code 0, 22 migraciones `PASS`; suite Python 392/392 PASS, `compileall Tools` y `git diff --check` PASS.
+- Inventario: 572 scripts, 6.699 `.meta`, cero GUID duplicados/faltantes y mapa de scripts completo. Quedan 72 apariciones de `SeedBank.Instance`, incluidas referencias de composición.
+- Push verificado; `HEAD` y `origin/refactor/architecture-audit` coinciden en `03709f65`. GitHub confirma PR #4 abierto, Draft, sin merge y con ese `head`.
+- GitHub Actions: auditoría estática run 172 en progreso. Unity run 68 terminó `success` a nivel de workflow, pero el job `Unity read-only asset and reference audit` quedó `skipped` por la compuerta de licencia; no contar ese workflow como ejecución de auditoría Unity. La validación Editor confirmada es la local.
+- Siguiente consumidor: `RottenImitater` (5 referencias); después `UIPlantCardAnimation`, `UIPlantCard`, `ZombieChooser` y `Vase` (4 cada uno). Revisar los usos por responsabilidad antes de elegir contratos nuevos.
