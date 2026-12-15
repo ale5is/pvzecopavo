@@ -10,4 +10,5 @@ public interface ISeedBankCardChooserContext
     bool IsFull { get; }
     bool ChooseCard(UIPlantCardNC card);
     int LastChosenCardId { get; }
+    UIPlantCardNC GetPlantCardInfo(PlantType plantType);
 }

@@ -67,12 +67,20 @@ class PlantPlacementTransactionTests(unittest.TestCase):
         move = method_body(self.plant_base, "public void MoveToGrid(")
         self.assertLess(move.index("TryResolveMapForGrid"), move.index("ClearGrid("))
 
+    def test_roof_initial_pots_use_the_plant_manager_context_and_clean_up_failed_placements(self):
+        roof = source("Assets/Scripts/01_Gameplay/World/Roof.cs")
+        self.assertNotIn("SeedBank.Instance", roof)
+        init = method_body(roof, "protected override void InitMap()")
+        self.assertIn("plantManager.SeedBankPlantTransformationContext", init)
+        self.assertIn("placementContext.PlantConfirm(newPlant, grid, 0, 3, null)", init)
+        self.assertIn("Object.Destroy(newPlant.gameObject)", init)
+
     def test_all_plant_confirm_consumers_handle_failed_placement(self):
         expectations = {
             "Assets/Scripts/00_Core/PlantManager.cs": "!seedBankPlantTransformationContext.PlantConfirm(",
             "Assets/Scripts/01_Gameplay/Plants/Imitater.cs": "bool placed = placementContext.PlantConfirm(",
             "Assets/Scripts/01_Gameplay/Plants/RottenImitater.cs": "bool placed = seedBankContext.PlantConfirm(",
-            "Assets/Scripts/01_Gameplay/World/Roof.cs": "!SeedBank.Instance.PlantConfirm(",
+            "Assets/Scripts/01_Gameplay/World/Roof.cs": "!placementContext.PlantConfirm(",
             "Assets/Scripts/03_Multiplayer/ChatInput.cs": "if (seedBankCommandContext.PlantConfirm(",
             "Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs": "bool placed = seedBankContext.PlantConfirm(",
             "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs": "!seedBankNetworkContext.PlantConfirm(",

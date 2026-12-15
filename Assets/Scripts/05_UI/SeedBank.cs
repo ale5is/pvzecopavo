@@ -139,6 +139,7 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
     bool ISeedBankCardChooserContext.IsFull => isFull;
     bool ISeedBankCardChooserContext.ChooseCard(UIPlantCardNC card) => ChooseCard(card);
     int ISeedBankCardChooserContext.LastChosenCardId => LastChosenCardId;
+    UIPlantCardNC ISeedBankCardChooserContext.GetPlantCardInfo(PlantType plantType) => GetPlantNc(plantType);
     bool ISeedBankCooldownContext.ClearCooldown(PlantType plantType) => ClearCD(plantType);
     UIPlantCardNC ISeedBankVaseContext.GetPlantCardInfo(PlantType plantType) => GetPlantNc(plantType);
     void ISeedBankVaseContext.SpawnDropCard(PlantType plantType, ZombieType zombieType, Vector2 position) =>
@@ -358,7 +359,10 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         if (LvItemManager.Instance != null)
             LvItemManager.Instance.BindSeedBankVaseContext(this);
         if (LVManager.Instance != null)
+        {
             LVManager.Instance.BindSeedBankContext(this);
+            LVManager.Instance.BindSeedBankCardChooserContext(this);
+        }
         if (PlayerManager.Instance != null)
         {
             PlayerManager.Instance.BindSeedBankResourcePresentation(ResourceCounterPresentation);
@@ -393,7 +397,10 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         if (LvItemManager.Instance != null)
             LvItemManager.Instance.UnbindSeedBankVaseContext(this);
         if (LVManager.Instance != null)
+        {
             LVManager.Instance.UnbindSeedBankContext(this);
+            LVManager.Instance.UnbindSeedBankCardChooserContext(this);
+        }
         if (PlayerManager.Instance != null)
         {
             PlayerManager.Instance.UnbindSeedBankResourcePresentation(ResourceCounterPresentation);

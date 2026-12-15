@@ -53,7 +53,7 @@ class LevelSeedBankContextTests(unittest.TestCase):
         self.assertIn("[System.NonSerialized] private ILevelSeedBankContext seedBankContext", self.level)
         awake = method_body(self.level, "private void Awake()")
         self.assertIn("BindSeedBankContext(SeedBank.Instance)", awake)
-        self.assertEqual(2, self.level.count("SeedBank.Instance"))
+        self.assertEqual(3, self.level.count("SeedBank.Instance"))
         self.assertNotIn("SeedBank.Instance", self.level.replace(awake, ""))
         self.assertIn("if (ReferenceEquals(seedBankContext, context))", method_body(self.level, "public void UnbindSeedBankContext("))
 
@@ -61,14 +61,17 @@ class LevelSeedBankContextTests(unittest.TestCase):
         self.assertIn("IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, ISeedBankPlantTransformationContext, ISeedBankCooldownContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, IDropCardSpawnReceiver", self.seed_bank)
         awake = method_body(self.seed_bank, "private void Awake()")
         self.assertIn("LVManager.Instance.BindSeedBankContext(this)", awake)
+        self.assertIn("LVManager.Instance.BindSeedBankCardChooserContext(this)", awake)
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("LVManager.Instance.UnbindSeedBankContext(this)", destroy)
+        self.assertIn("LVManager.Instance.UnbindSeedBankCardChooserContext(this)", destroy)
 
     def test_editor_audit_exercises_both_awake_orders_and_unbinding(self):
         self.assertIn("LVManagerSeedBankContextMigration.ValidateCurrentProject()", self.runner)
         self.assertIn("LVManager Awake before SeedBank Awake", self.editor)
         self.assertIn("SeedBank Awake before LVManager Awake", self.editor)
-        self.assertIn("managerFirst.UnbindSeedBankContext(bankSecond)", self.editor)
+        self.assertIn("seedBankOnDestroy.Invoke(bankSecond, null)", self.editor)
+        self.assertIn("SeedBank card chooser context was not injected", self.editor)
 
     def test_lvmanager_no_longer_depends_on_concrete_seedbank_api(self):
         self.assertNotIn("SeedBank.Instance", self.level.replace(method_body(self.level, "private void Awake()"), ""))

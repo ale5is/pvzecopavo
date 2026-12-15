@@ -563,3 +563,14 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Unity 2022.3.62f3: `Tundra build success` (4.48 s); `ProjectAuditRunner.RunBatch` terminó con exit code 0. `PlantManagerSeedBankContextMigration` y las 24 migraciones Editor registradas pasaron; 250 prefabs y 3 escenas inspeccionados, cero Missing Scripts. Persisten las dos referencias SWF ausentes ya documentadas y la validación funcional Play Mode sigue pendiente.
 - Los CSV/logs generados por las auditorías se restauraron y permanecen fuera del cambio; se conserva únicamente código, pruebas y este registro.
 - Próximo consumidor: `Booty` (dos lookups de carta), seguido por `Roof` (placement inicial de macetas), `Shovel`, `SeedCChangePage` y `Sun`. Separar explícitamente lookup de carta, placement, cancelación y anchors de recursos; no mover responsabilidades de gameplay sin revisar sus consumidores.
+
+## Actualización de continuidad: Booty y Roof (15-12-2026)
+
+- El cambio de `Imitater` quedó publicado en `88a6e65e` (`Decouple Imitater plant transformation context`) en `origin/refactor/architecture-audit`.
+- `Booty` ya recibe `ISeedBankCardChooserContext` desde `LVManager` para los premios locales y sincronizados; el contrato expone lookup de carta sin que Booty dependa de `SeedBank.Instance`.
+- `LVManager` enlaza el contexto de lookup tanto si `LVManager.Awake` ocurre antes como después de `SeedBank.Awake`; `SeedBank.OnDestroy` libera ambos contextos por identidad. La migración Editor ahora prueba ambas órdenes y la liberación real desde `OnDestroy`.
+- Si faltan los datos visuales de una carta de premio, `Booty` oculta la previsualización y registra advertencia, sin alterar la lógica de `CollectBooty` ni el premio.
+- `Roof.InitMap` utiliza `PlantManager.SeedBankPlantTransformationContext` para las macetas iniciales, preserva `needSun=0`, `SPcode=3` y destruye la planta si `PlantConfirm` falla. Si falta el contexto, falla de forma explícita en vez de acceder a un singleton nulo.
+- Pruebas locales: suite Python 434/434 PASS; `compileall Tools` y `git diff --check` PASS. Unity 2022.3.62f3: `Tundra build success` (4.54 s), `ProjectAuditRunner.RunBatch` exit 0 y `LVManagerSeedBankContextMigration` PASS.
+- Los reportes Unity y `ProjectSettings` modificados por la ejecución se restauraron; no se incluyen artefactos generados.
+- Siguiente: `Shovel` (cancelación de placement), `SeedCChangePage` (restauración de cartas guardadas) y `Sun` (anchors Sun/Moon). Reutilizar contextos existentes cuando el contrato sea correcto y mantener separación entre cancelación, persistencia y presentación de recursos.

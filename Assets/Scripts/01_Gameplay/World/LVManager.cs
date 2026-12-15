@@ -11,6 +11,7 @@ public class LVManager : MonoBehaviour
     public static LVManager Instance;
 
     [System.NonSerialized] private ILevelSeedBankContext seedBankContext;
+    [System.NonSerialized] private ISeedBankCardChooserContext seedBankCardChooserContext;
 
     public bool LvSpawnisOver;
     public bool BootyIsAppeared;
@@ -185,7 +186,10 @@ public class LVManager : MonoBehaviour
     {
         Instance = this;
         if (SeedBank.Instance != null)
+        {
             BindSeedBankContext(SeedBank.Instance);
+            BindSeedBankCardChooserContext(SeedBank.Instance);
+        }
     }
 
     public void BindSeedBankContext(ILevelSeedBankContext context)
@@ -197,6 +201,19 @@ public class LVManager : MonoBehaviour
     {
         if (ReferenceEquals(seedBankContext, context))
             seedBankContext = null;
+    }
+
+    public ISeedBankCardChooserContext SeedBankCardChooserContext => seedBankCardChooserContext;
+
+    public void BindSeedBankCardChooserContext(ISeedBankCardChooserContext context)
+    {
+        seedBankCardChooserContext = context;
+    }
+
+    public void UnbindSeedBankCardChooserContext(ISeedBankCardChooserContext context)
+    {
+        if (ReferenceEquals(seedBankCardChooserContext, context))
+            seedBankCardChooserContext = null;
     }
 
     public string LvTypeName(LVType type)
@@ -2294,11 +2311,11 @@ public class LVManager : MonoBehaviour
                     syn1.info3
                 );
             }
-            booty.InitThis(syn1);
+            booty.InitThis(syn1, seedBankCardChooserContext);
         }
         else
         {
-            booty.InitThis();
+            booty.InitThis(seedBankCardChooserContext);
         }
 
         Grid grid = MapManager.Instance.GetGridByWorldPos(booty.transform.position);

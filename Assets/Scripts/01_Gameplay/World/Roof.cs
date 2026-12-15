@@ -63,18 +63,29 @@ public class Roof : MapBase
 		TimeChange(SkyManager.Instance.Time);
 		StartCoroutine(RenewWeatherEff());
 		StartCoroutine(SpawnSkySun());
-		if (!GameManager.Instance.isClient)
-		{
-			for (int k = 0; k < GridList.Count; k++)
+			if (!GameManager.Instance.isClient)
 			{
-				if (GridList[k].Point.x == 0 || GridList[k].Point.x == 1 || GridList[k].Point.x == 2)
+				PlantManager plantManager = PlantManager.Instance;
+				ISeedBankPlantTransformationContext placementContext =
+					plantManager != null ? plantManager.SeedBankPlantTransformationContext : null;
+				if (placementContext == null)
 				{
-					PlantBase newPlant = PlantManager.Instance.GetNewPlant(PlantType.Pot);
-						if (newPlant != null && !SeedBank.Instance.PlantConfirm(newPlant, GridList[k], 0, 3, null))
+					Debug.LogError("Roof: SeedBank plant placement context is unavailable; initial pots were not created.");
+				}
+				else
+				{
+					for (int k = 0; k < GridList.Count; k++)
+					{
+						Grid grid = GridList[k];
+						if (grid == null || (grid.Point.x != 0 && grid.Point.x != 1 && grid.Point.x != 2))
+							continue;
+
+						PlantBase newPlant = plantManager.GetNewPlant(PlantType.Pot);
+						if (newPlant != null && !placementContext.PlantConfirm(newPlant, grid, 0, 3, null))
 							Object.Destroy(newPlant.gameObject);
+					}
 				}
 			}
-		}
 		ParticleSystem.EmissionModule emission = FlyGrassRight.emission;
 		ParticleSystem.EmissionModule emission2 = FlyLeafRight.emission;
 		emission.rateOverTime = new ParticleSystem.MinMaxCurve(0f);
