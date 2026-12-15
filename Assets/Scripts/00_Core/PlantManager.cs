@@ -329,15 +329,15 @@ public class PlantManager : MonoBehaviour
 					PlantBase newPlant = GetNewPlant(list[j][k]);
 					if (newPlant != null)
 					{
-					if (seedBankPlantTransformationContext.CheckPlant(newPlant, thisGrid, -2, null))
-					{
-						if (!seedBankPlantTransformationContext.PlantConfirm(newPlant, thisGrid, -2, 3, null) && newPlant != null)
+							if (seedBankPlantTransformationContext.CheckPlant(newPlant, thisGrid, -2, null))
+						{
+								if (!seedBankPlantTransformationContext.PlantConfirm(newPlant, thisGrid, -2, 3, null) && newPlant != null)
+								UnityEngine.Object.Destroy(newPlant.gameObject);
+						}
+						else
+						{
 							UnityEngine.Object.Destroy(newPlant.gameObject);
-					}
-					else
-					{
-							UnityEngine.Object.Destroy(newPlant.gameObject);
-					}
+						}
 					}
 				}
 			}
@@ -350,190 +350,190 @@ public class PlantManager : MonoBehaviour
 		switch (plantType)
 		{
 		case PlantType.SunFlower:
-			result = "å‘æ—¥è‘µ";
+			result = "向日葵";
 			break;
 		case PlantType.PeaShooter:
-			result = "è±Œè±†å°„æ‰‹";
+			result = "豌豆射手";
 			break;
 		case PlantType.WallNut:
-			result = "åšæžœå¢™";
+			result = "坚果墙";
 			break;
 		case PlantType.Cherry:
-			result = "æ¨±æ¡ƒç‚¸å¼¹";
+			result = "樱桃炸弹";
 			break;
 		case PlantType.Tallnut:
-			result = "é«˜åšæžœ";
+			result = "高坚果";
 			break;
 		case PlantType.Lilypad:
-			result = "ç¡èŽ²";
+			result = "睡莲";
 			break;
 		case PlantType.Spike:
-			result = "åœ°åˆº";
+			result = "地刺";
 			break;
 		case PlantType.Repeater:
-			result = "åŒå‘å°„æ‰‹";
+			result = "双发射手";
 			break;
 		case PlantType.Torchwood:
-			result = "ç«ç‚¬æ ‘æ¡©";
+			result = "火炬树桩";
 			break;
 		case PlantType.Jalapeno:
-			result = "ç«çˆ†è¾£æ¤’";
+			result = "火爆辣椒";
 			break;
 		case PlantType.SnowPea:
-			result = "å¯’å†°å°„æ‰‹";
+			result = "寒冰射手";
 			break;
 		case PlantType.PotatoMine:
-			result = "åœŸè±†é›·";
+			result = "土豆雷";
 			break;
 		case PlantType.Squash:
-			result = "çªç“œ";
+			result = "窝瓜";
 			break;
 		case PlantType.Chomper:
-			result = "å¤§å˜´èŠ±";
+			result = "大嘴花";
 			break;
 		case PlantType.Tanglekelp:
-			result = "ç¼ ç»•æµ·è‰";
+			result = "缠绕海草";
 			break;
 		case PlantType.ThreePeater:
-			result = "ä¸‰çº¿å°„æ‰‹";
+			result = "三线射手";
 			break;
 		case PlantType.PuffShroom:
-			result = "å°å–·è‡";
+			result = "小喷菇";
 			break;
 		case PlantType.SunShroom:
-			result = "é˜³å…‰è‡";
+			result = "阳光菇";
 			break;
 		case PlantType.FumeShroom:
-			result = "å¤§å–·è‡";
+			result = "大喷菇";
 			break;
 		case PlantType.Gravebuster:
-			result = "å¢“ç¢‘åžå™¬è€…";
+			result = "墓碑吞噬者";
 			break;
 		case PlantType.HypnoShroom:
-			result = "é­…æƒ‘è‡";
+			result = "魅惑菇";
 			break;
 		case PlantType.ScaredyShroom:
-			result = "èƒ†å°è‡";
+			result = "胆小菇";
 			break;
 		case PlantType.IceShroom:
-			result = "å¯’å†°è‡";
+			result = "寒冰菇";
 			break;
 		case PlantType.DoomShroom:
-			result = "æ¯ç­è‡";
+			result = "毁灭菇";
 			break;
 		case PlantType.Blover:
-			result = "ä¸‰å¶è‰";
+			result = "三叶草";
 			break;
 		case PlantType.SeaShroom:
-			result = "æµ·å…µè‡";
+			result = "海兵菇";
 			break;
 		case PlantType.Pot:
-			result = "èŠ±ç›†";
+			result = "花盆";
 			break;
 		case PlantType.Plantern:
-			result = "è·¯ç¯èŠ±";
+			result = "路灯花";
 			break;
 		case PlantType.GatlingPea:
-			result = "æœºæžªå°„æ‰‹";
+			result = "机枪射手";
 			break;
 		case PlantType.TwinSunflower:
-			result = "åŒå­å‘æ—¥è‘µ";
+			result = "双子向日葵";
 			break;
 		case PlantType.SpikeRock:
-			result = "åœ°åˆºçŽ‹";
+			result = "地刺王";
 			break;
 		case PlantType.Marigold:
-			result = "é‡‘ç›èŠ±";
+			result = "金盏花";
 			break;
 		case PlantType.SplitPea:
-			result = "è£‚èšå°„æ‰‹";
+			result = "裂荚射手";
 			break;
 		case PlantType.Cabbagepult:
-			result = "å·å¿ƒèœæŠ•æ‰‹";
+			result = "卷心菜投手";
 			break;
 		case PlantType.Cornpult:
-			result = "çŽ‰ç±³æŠ•æ‰‹";
+			result = "玉米投手";
 			break;
 		case PlantType.Melonpult:
-			result = "è¥¿ç“œæŠ•æ‰‹";
+			result = "西瓜投手";
 			break;
 		case PlantType.Wintermelonpult:
-			result = "å†°ç“œæŠ•æ‰‹";
+			result = "冰瓜投手";
 			break;
 		case PlantType.GloomShroom:
-			result = "å¿§éƒè‡";
+			result = "忧郁菇";
 			break;
 		case PlantType.Magnetshroom:
-			result = "ç£åŠ›è‡";
+			result = "磁力菇";
 			break;
 		case PlantType.GoldMagnet:
-			result = "å¸é‡‘ç£";
+			result = "吸金磁";
 			break;
 		case PlantType.Coffeebean:
-			result = "å’–å•¡è±†";
+			result = "咖啡豆";
 			break;
 		case PlantType.Pumpkin:
-			result = "å—ç“œå¤´";
+			result = "南瓜头";
 			break;
 		case PlantType.Cactus:
-			result = "ä»™äººæŽŒ";
+			result = "仙人掌";
 			break;
 		case PlantType.Starfruit:
-			result = "æ¨æ¡ƒ";
+			result = "杨桃";
 			break;
 		case PlantType.Umbrellaleaf:
-			result = "å¶å­ä¿æŠ¤ä¼ž";
+			result = "叶子保护伞";
 			break;
 		case PlantType.Garlic:
-			result = "å¤§è’œ";
+			result = "大蒜";
 			break;
 		case PlantType.Cattail:
-			result = "çŒ«å°¾è‰";
+			result = "猫尾草";
 			break;
 		case PlantType.CobCannon:
-			result = "çŽ‰ç±³åŠ å†œç‚®";
+			result = "玉米加农炮";
 			break;
 		case PlantType.Mint:
-			result = "è–„è·";
+			result = "薄荷";
 			break;
 		case PlantType.Heronsbill:
-			result = "å¤ªé˜³èŠ±";
+			result = "太阳花";
 			break;
 		case PlantType.SnowRepeater:
-			result = "æžå†»å°„æ‰‹";
+			result = "极冻射手";
 			break;
 		case PlantType.Hepatica:
-			result = "é›ªå‰²è‰";
+			result = "雪割草";
 			break;
 		case PlantType.Imitater:
-			result = "æ¨¡ä»¿è€…";
+			result = "模仿者";
 			break;
 		case PlantType.MoonTombStone:
-			result = "æœˆå…‰å¢“ç¢‘";
+			result = "月光墓碑";
 			break;
 		case PlantType.Clematis:
-			result = "é“çº¿èŽ²";
+			result = "铁线莲";
 			break;
 		case PlantType.Glowstarfruit:
-			result = "è§å…‰æ¨æ¡ƒ";
+			result = "荧光杨桃";
 			break;
 		case PlantType.RottenImitater:
-			result = "è…çƒ‚æ¨¡ä»¿è€…";
+			result = "腐烂模仿者";
 			break;
 		case PlantType.ExplodeNut:
-			result = "çˆ†ç‚¸åšæžœ";
+			result = "爆炸坚果";
 			break;
 		case PlantType.HugeNut:
-			result = "å·¨åž‹åšæžœ";
+			result = "巨型坚果";
 			break;
 		case PlantType.RepeaterReverse:
-			result = "åå‘åŒå‘å°„æ‰‹";
+			result = "反向双发射手";
 			break;
 		case PlantType.MeltTorch:
-			result = "ç†”èžæ ‘æ¡©";
+			result = "熔融树桩";
 			break;
 		case PlantType.JellyShroom:
-			result = "å†»å†»è‡";
+			result = "冻冻菇";
 			break;
 		}
 		return result;
