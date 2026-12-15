@@ -6,6 +6,8 @@ public class PlantManager : MonoBehaviour
 {
 	public static PlantManager Instance;
 
+	[NonSerialized] private ISeedBankCommandContext seedBankCommandContext;
+
 	public List<PlantBase> plants = new List<PlantBase>();
 
 	public bool PlantInvincible;
@@ -21,7 +23,25 @@ public class PlantManager : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+		BindExistingSeedBankCommandContext();
 		InitializePlantTypes();
+	}
+
+	private void BindExistingSeedBankCommandContext()
+	{
+		if (SeedBank.Instance != null)
+			BindSeedBankCommandContext(SeedBank.Instance);
+	}
+
+	public void BindSeedBankCommandContext(ISeedBankCommandContext context)
+	{
+		seedBankCommandContext = context;
+	}
+
+	public void UnbindSeedBankCommandContext(ISeedBankCommandContext context)
+	{
+		if (ReferenceEquals(seedBankCommandContext, context))
+			seedBankCommandContext = null;
 	}
 
 	private void InitializePlantTypes()
@@ -276,7 +296,7 @@ public class PlantManager : MonoBehaviour
 		if (GameManager.Instance == null || GameManager.Instance.isClient ||
 		    LV.Instance == null || LV.Instance.StartPlants == null ||
 		    LV.Instance.StartPlants.Count == 0 || MapManager.Instance == null ||
-		    MapManager.Instance.mapList == null || SeedBank.Instance == null)
+		    MapManager.Instance.mapList == null || seedBankCommandContext == null)
 			return;
 
 		for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
@@ -306,10 +326,10 @@ public class PlantManager : MonoBehaviour
 					PlantBase newPlant = GetNewPlant(list[j][k]);
 					if (newPlant != null)
 					{
-						if (SeedBank.Instance.CheckPlant(newPlant, thisGrid, -2, null))
+						if (seedBankCommandContext.CheckPlant(newPlant, thisGrid, -2, null))
 						{
-								if (!SeedBank.Instance.PlantConfirm(newPlant, thisGrid, -2, 3, null) && newPlant != null)
-									UnityEngine.Object.Destroy(newPlant.gameObject);
+							if (!seedBankCommandContext.PlantConfirm(newPlant, thisGrid, -2, 3, null) && newPlant != null)
+								UnityEngine.Object.Destroy(newPlant.gameObject);
 						}
 						else
 						{

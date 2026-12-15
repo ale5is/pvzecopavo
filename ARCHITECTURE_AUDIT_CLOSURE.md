@@ -2378,3 +2378,24 @@ Las nueve referencias de `ChatInput` quedan reducidas al binding de composición
 ### 65.2 Siguiente paso
 
 `CreatePanel` ya no tiene referencias directas a `SeedBank.Instance` fuera del punto de composición de `Awake`. Continuar con una auditoría global de los consumidores restantes de SeedBank y con los frentes de escena Gameplay y validación funcional LAN/Relay; no declarar completada la reconstrucción integral a partir de esta migración acotada. PR #4 permanece Draft y sin merge.
+
+## 66. Desacoplamiento de PlantManager al cargar plantas iniciales (15-12-2026)
+
+`PlantManager.LoadLvStartPlant` dejó de consultar directamente `SeedBank.Instance`:
+
+- Se reutilizó `ISeedBankCommandContext` para `CheckPlant` y `PlantConfirm`, sin introducir una interfaz paralela ni trasladar reglas de gameplay.
+- `PlantManager` mantiene un campo `[NonSerialized]` y enlaza desde `Awake` si `SeedBank` ya existe; `SeedBank.Awake` completa el orden inverso. `SeedBank.OnDestroy` desvincula el contexto por identidad.
+- Se conservaron los guards de cliente/servidor, la copia y mezcla de `StartPlants`, la resolución de grids y los argumentos de colocación (`needSun=-2`, `spCode=3`, `playerName=null`). Se mantiene la destrucción del objeto provisional tanto si falla `CheckPlant` como si falla `PlantConfirm`.
+- `PlantManagerSeedBankCommandContextMigration` verifica ambos órdenes de inicialización y la limpieza al destruir SeedBank; está integrada en `ProjectAuditRunner.RunBatch`.
+- No se modificaron campos serializados, configuración de prefabs, DTO, red, orden de spawn ni datos de escenas.
+
+### 66.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success` (2.91 s); `ProjectAuditRunner.RunBatch` terminó con código 0.
+- `PlantManagerSeedBankCommandContextMigration` y `CreatePanelSeedBankCommandContextMigration` informaron `PASS`; el runner completó las migraciones registradas.
+- Suite Python: 376/376 PASS; `compileall Tools`: PASS; `git diff --check`: PASS (avisos LF/CRLF informativos).
+- Auditoría estática regenerada: 566 scripts, 6.693 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas en `Assets/SCRIPT_MAP.csv`; permanece la colisión conocida `SwampStone.cs`.
+
+### 66.2 Siguiente auditoría de consumidores
+
+El inventario global registró 83 apariciones de `SeedBank.Instance` antes de esta migración; varias son puntos de composición ya protegidos por contratos. Los consumidores directos restantes con más referencias incluyen `Glove`, `UIPlantCardNC` y `GuestPlayerManager` (6 cada uno), `RottenImitater` (5), y `Vase`, `UIPlantCardAnimation` y `UIPlantCard` (4 cada uno). Deben revisarse por responsabilidad y autoridad antes de elegir el siguiente contrato; no se deben eliminar accesos de composición necesarios. PR #4 permanece Draft y sin merge.

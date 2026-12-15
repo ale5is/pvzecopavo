@@ -91,6 +91,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.SeedBankSelectionMessageFactoryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SeedBankCardSlotAllocationServiceMigration.ValidateCurrentProject();
             Pavo.EditorAudit.PlantCardPlacementContextMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.PlantManagerSeedBankCommandContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.LVManagerSeedBankContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.PlayerManagerSeedBankPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SetPanelSeedBankSettingsContextMigration.ValidateCurrentProject();

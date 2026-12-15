@@ -282,6 +282,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
     private void Awake()
     {
         Instance = this;
+        if (PlantManager.Instance != null)
+            PlantManager.Instance.BindSeedBankCommandContext(this);
         if (LVManager.Instance != null)
             LVManager.Instance.BindSeedBankContext(this);
         if (PlayerManager.Instance != null)
@@ -302,6 +304,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
 
     private void OnDestroy()
     {
+        if (PlantManager.Instance != null)
+            PlantManager.Instance.UnbindSeedBankCommandContext(this);
         if (LVManager.Instance != null)
             LVManager.Instance.UnbindSeedBankContext(this);
         if (PlayerManager.Instance != null)

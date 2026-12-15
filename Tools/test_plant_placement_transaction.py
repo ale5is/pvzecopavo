@@ -69,7 +69,7 @@ class PlantPlacementTransactionTests(unittest.TestCase):
 
     def test_all_plant_confirm_consumers_handle_failed_placement(self):
         expectations = {
-            "Assets/Scripts/00_Core/PlantManager.cs": "!SeedBank.Instance.PlantConfirm(",
+            "Assets/Scripts/00_Core/PlantManager.cs": "!seedBankCommandContext.PlantConfirm(",
             "Assets/Scripts/01_Gameplay/Plants/Imitater.cs": "bool placed = SeedBank.Instance.PlantConfirm(",
             "Assets/Scripts/01_Gameplay/Plants/RottenImitater.cs": "bool placed = SeedBank.Instance.PlantConfirm(",
             "Assets/Scripts/01_Gameplay/World/Roof.cs": "!SeedBank.Instance.PlantConfirm(",
