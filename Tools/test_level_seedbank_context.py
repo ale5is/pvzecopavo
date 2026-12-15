@@ -58,7 +58,7 @@ class LevelSeedBankContextTests(unittest.TestCase):
         self.assertIn("if (ReferenceEquals(seedBankContext, context))", method_body(self.level, "public void UnbindSeedBankContext("))
 
     def test_seedbank_implements_context_and_binds_in_either_awake_order(self):
-        self.assertIn("IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, ISeedBankPlantTransformationContext, ISeedBankCardAnimationRegistry, IDropCardSpawnReceiver", self.seed_bank)
+        self.assertIn("IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, ISeedBankPlantTransformationContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, IDropCardSpawnReceiver", self.seed_bank)
         awake = method_body(self.seed_bank, "private void Awake()")
         self.assertIn("LVManager.Instance.BindSeedBankContext(this)", awake)
         destroy = method_body(self.seed_bank, "private void OnDestroy()")

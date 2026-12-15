@@ -2508,4 +2508,26 @@ Los siguientes candidatos son `UIPlantCardAnimation`, `UIPlantCard` y `Vase` (4 
 
 ### 71.2 Siguiente consumidor
 
-Auditar `UIPlantCard` y `Vase` por separado. Mantener separados los contratos de presentación/animación, placement y persistencia. La nueva escena Gameplay y las pruebas funcionales LAN/Relay siguen pendientes; PR #4 permanece abierto, Draft y sin merge.
+`UIPlantCard` y `Vase` se completaron en la sección 72. Mantener separados los contratos de presentación/animación, placement y persistencia. La nueva escena Gameplay y las pruebas funcionales LAN/Relay siguen pendientes; PR #4 permanece abierto, Draft y sin merge.
+
+## 72. Desacoplamiento de UIPlantCard y Vase (15-12-2026)
+
+Los dos consumidores dejaron de acceder directamente a `SeedBank.Instance`:
+
+- `UIPlantCard` resuelve los datos de la planta imitada a través de `SeedChooser.GetCardInfo(PlantType)` y, si no encuentra la carta, `ZombieChooser.GetCardInfo(PlantType)`. Este es el mismo orden de búsqueda de `SeedBank.GetPlantNc`; se conserva el caso de `preCard` ausente y la restauración de la carta Imitater.
+- Nuevo `ISeedBankVaseContext` con lookup de la carta de planta y `SpawnDropCard`. `SeedBank` implementa el contrato mediante `GetPlantNc` y el método público actual de spawn; no se duplicó creación de cartas, RNG, autoridad ni sincronización.
+- `LvItemManager` es el composition root: enlaza/desenlaza el contexto con `SeedBank` en ambos órdenes de Awake, pasa el contexto a `Vase.CreateInit` y actualiza las vasijas existentes de `AllVase` cuando cambia el contexto. `OnDestroy` limpia el contexto de las vasijas.
+- `Vase` recibe el contexto como argumento runtime no serializado; lo utiliza para mostrar el sprite de la planta y para generar la carta al romper la vasija. Ya no consulta `SeedBank.Instance`.
+- `VaseSeedBankContextMigration` verifica ambos órdenes de inicialización, el enlace de vasijas existentes y el unbind al destruir SeedBank. Está integrada en `ProjectAuditRunner.RunBatch`.
+- No se modificaron campos serializados, prefabs, escenas, DTO, mensajes de red ni la autoridad host/cliente.
+
+### 72.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success` (4.63 s); `ProjectAuditRunner.RunBatch` terminó con código 0 y 24 migraciones Editor `PASS`, incluida `VaseSeedBankContextMigration`.
+- Suite Python: 410/410 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS.
+- Inventario: 577 scripts, 6.704 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas en `Assets/SCRIPT_MAP.csv`; `SwampStone.cs` continúa como única colisión de basename.
+- `SeedBank.Instance` bajó de 61 a 55 apariciones; `UIPlantCard` y `Vase` quedaron en cero. `LvItemManager` conserva dos apariciones en un único punto de composición que cubre el orden inverso de Awake.
+
+### 72.2 Siguiente consumidor
+
+Los mayores consumidores restantes son `PlantBase`, `Mint` y `BattlePlayerList` (3 referencias cada uno). Continuar con el que tenga la responsabilidad más acotada tras revisar sus callsites; no mezclar placement con presentación ni con red. La escena Gameplay y las pruebas LAN/Relay reales siguen pendientes. PR #4 permanece abierto, Draft y sin merge.

@@ -505,3 +505,15 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Se publicó el lote de código en `ec0afa6c` (`Decouple UIPlantCardAnimation from SeedBank singleton`) y el registro de continuidad en `2015dd54`. GitHub confirma PR #4 abierto, Draft, sin merge y con `head` `2015dd54e41d976a15b1ef80eeee18b22ebdeb1a`.
 - Auditoría estática GitHub run 181: success. El workflow Unity no se ejecutó en este commit; la validación Unity confirmada es la local descrita arriba (batch exit 0, 23 migraciones PASS).
 - Siguiente consumidor: `UIPlantCard` y `Vase`; separar presentación, composición y placement antes de escoger el siguiente contrato.
+
+## Actualización de continuidad: UIPlantCard y Vase (15-12-2026)
+
+- `UIPlantCard` ya no consulta `SeedBank.Instance`; resuelve la carta de Imitater mediante `SeedChooser.GetCardInfo` y fallback a `ZombieChooser.GetCardInfo`, en el mismo orden de `SeedBank.GetPlantNc`.
+- Nuevo `ISeedBankVaseContext` para lookup de carta y spawn de drop card. `SeedBank` implementa el contrato; `LvItemManager` es el composition root y enlaza/desenlaza en ambos órdenes de Awake, propaga el contexto a las vasijas existentes y limpia referencias en `OnDestroy`.
+- `LvItemManager.CreateVase` pasa el contexto runtime a `Vase.CreateInit`. `Vase` utiliza el contexto para el sprite de planta y para generar la carta al romperse; no contiene `SeedBank.Instance`.
+- `VaseSeedBankContextMigration` prueba ambos órdenes de Awake, binding de vasijas existentes y unbind al destruir SeedBank. Está integrada en `ProjectAuditRunner.RunBatch`.
+- Unity 2022.3.62f3: `Tundra build success` (4.63 s), batch exit code 0 y 24 migraciones Editor `PASS`, incluida `VaseSeedBankContextMigration`.
+- Suite Python: 410/410 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS. Inventario: 577 scripts, 6.704 `.meta`, cero GUID duplicados/faltantes, mapa completo; `SwampStone.cs` sigue como única colisión de basename.
+- `SeedBank.Instance` bajó de 61 a 55 apariciones; `UIPlantCard` y `Vase` quedaron en cero. `LvItemManager` conserva dos apariciones en un solo punto de composición para cubrir ambos órdenes de Awake.
+- Este lote está local y pendiente de commit/push. PR #4 permanece abierto, Draft y sin merge.
+- Siguiente consumidor: `PlantBase`, `Mint` y `BattlePlayerList` (3 referencias cada uno). Revisar sus callsites y separar placement, presentación y red.

@@ -428,13 +428,9 @@ public class UIPlantCard : MonoBehaviour
                             .GetCardInfo(1);
                 }
             }
-            else if (SeedBank.Instance != null)
+            else
             {
-                myPlantCard =
-                    SeedBank.Instance
-                        .GetPlantNc(
-                            preCard.CardPlantType
-                        );
+                myPlantCard = ResolvePlantCardInfo(preCard.CardPlantType);
             }
         }
 
@@ -474,14 +470,9 @@ public class UIPlantCard : MonoBehaviour
                 NeedSun.ToString();
         }
 
-        if (isImitater &&
-            SeedBank.Instance != null)
+        if (isImitater)
         {
-            myPlantCard =
-                SeedBank.Instance
-                    .GetPlantNc(
-                        PlantType.Imitater
-                    );
+            myPlantCard = ResolvePlantCardInfo(PlantType.Imitater);
         }
 
         if (LV.Instance != null &&
@@ -496,6 +487,16 @@ public class UIPlantCard : MonoBehaviour
                 WantSunText.text = "0";
             }
         }
+    }
+
+    private static UIPlantCardNC ResolvePlantCardInfo(PlantType plantType)
+    {
+        UIPlantCardNC card = SeedChooser.Instance != null
+            ? SeedChooser.Instance.GetCardInfo(plantType)
+            : null;
+        if (card == null && ZombieChooser.Instance != null)
+            card = ZombieChooser.Instance.GetCardInfo(plantType);
+        return card;
     }
 
     public void ClearChoose()
