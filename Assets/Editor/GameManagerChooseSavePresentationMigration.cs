@@ -19,7 +19,26 @@ namespace Pavo.EditorAudit
 
         public static void ValidateCurrentProject()
         {
-            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            Scene scene = SceneManager.GetSceneByPath(ScenePath);
+            bool closeAfterValidation = false;
+            if (!scene.IsValid() || !scene.isLoaded)
+            {
+                bool hasOtherLoadedScene = false;
+                for (int i = 0; i < SceneManager.sceneCount; i++)
+                {
+                    Scene loaded = SceneManager.GetSceneAt(i);
+                    if (loaded.IsValid() && loaded.isLoaded && loaded.path != ScenePath)
+                    {
+                        hasOtherLoadedScene = true;
+                        break;
+                    }
+                }
+
+                scene = EditorSceneManager.OpenScene(
+                    ScenePath,
+                    hasOtherLoadedScene ? OpenSceneMode.Additive : OpenSceneMode.Single);
+                closeAfterValidation = hasOtherLoadedScene;
+            }
             try
             {
                 GameObject gameManagerRoot = FindRoot(scene, "GameManager");
@@ -101,7 +120,7 @@ namespace Pavo.EditorAudit
             }
             finally
             {
-                if (scene.IsValid() && scene.isLoaded)
+                if (closeAfterValidation && scene.IsValid() && scene.isLoaded)
                     EditorSceneManager.CloseScene(scene, true);
             }
         }

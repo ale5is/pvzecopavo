@@ -95,6 +95,10 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
     def test_editor_migration_guards_identity_and_unity_event_targets(self):
         self.assertIn("RequireLocalFileId(GlobalObjectId.GetGlobalObjectIdSlow(chooseSave).ToString(), 1776070183", self.migration)
         self.assertIn("button.onClick.GetPersistentTarget(callIndex) != chooseSave", self.migration)
+        self.assertIn("SceneManager.GetSceneByPath(ScenePath)", self.migration)
+        self.assertIn("bool hasOtherLoadedScene = false", self.migration)
+        self.assertIn("hasOtherLoadedScene ? OpenSceneMode.Additive : OpenSceneMode.Single", self.migration)
+        self.assertIn("if (closeAfterValidation && scene.IsValid() && scene.isLoaded)", self.migration)
         self.assertIn("GameManagerChooseSavePresentationMigration.ValidateCurrentProject()", self.runner)
 
 
