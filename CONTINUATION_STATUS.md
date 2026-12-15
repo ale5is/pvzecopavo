@@ -550,5 +550,16 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Suite Python: 427/427 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS. Inventario: 579 scripts, 6.706 `.meta`, cero GUID duplicados/faltantes y mapa completo.
 - `SeedBank.Instance` bajó de 47 a 42 apariciones; `StartButton` y `OnlineSeedBank` quedaron en cero. `PlayerManager` conserva una referencia en su punto de composición.
 - GitHub: auditoría estática run 185 `success`; run Unity 76 terminó `success`, pero su job de auditoría Unity fue `skipped` por la compuerta de licencia. La validación Unity confirmada es la local descrita arriba.
-- Este lote está local y pendiente de commit/push. PR #4 permanece abierto, Draft y sin merge.
+- Se publicó el lote en `7293edb4eddf4e3eb6c3d15dc46f5e5a3acde758` (`Decouple StartButton persistence and online card inventory`). GitHub confirma PR #4 abierto, Draft, sin merge y con ese `head`. Actions run 186 (estática) y run 77 (Unity) están en ejecución al registrar esta nota.
 - Siguiente: auditar `Imitater`, `Booty`, `Roof`, `Shovel`, `SeedCChangePage` y `Sun`; separar placement, lookup de cartas, cancelación, persistencia y anchors de presentación.
+
+## Actualización de continuidad: Imitater (15-12-2026)
+
+- `Imitater.SpecialAnimEvent2` ya no llama a `SeedBank.Instance`; obtiene `ISeedBankPlantTransformationContext` desde `PlantManager`, comprueba la disponibilidad del contexto antes de transformar y utiliza `CheckPlant`/`PlantConfirm` conservando coste `-2`, `SPcode=1`, `PlacePlayer`, autoridad host/cliente y comportamiento Hypno/Rat.
+- Si `PlantManager` o el contexto no están disponibles, el imitador termina sin lanzar una referencia nula. Si falla la creación, validación o confirmación, el objeto de planta creado se destruye cuando existe.
+- Se agregó `Tools/test_imitater_seedbank_context.py` (3 pruebas) y se actualizó `Tools/test_plant_placement_transaction.py` para exigir el nuevo contrato en lugar de la llamada singleton anterior.
+- Se corrigió el conteo esperado del inventario de dependencias de Managers de 535 a 533, coincidiendo con las 533 filas reales del CSV versionado `AuditReports/52-manager-script-dependency-edges.csv` (534 líneas contando encabezado); no se regeneraron ni agregaron reportes al commit.
+- Validación local: suite Python 430/430 PASS; `compileall Tools` PASS; `Tools/audit_static.py` exit 0 (579 scripts, 6.706 `.meta`, cero GUID duplicados); `git diff --check` PASS.
+- Unity 2022.3.62f3: `Tundra build success` (4.48 s); `ProjectAuditRunner.RunBatch` terminó con exit code 0. `PlantManagerSeedBankContextMigration` y las 24 migraciones Editor registradas pasaron; 250 prefabs y 3 escenas inspeccionados, cero Missing Scripts. Persisten las dos referencias SWF ausentes ya documentadas y la validación funcional Play Mode sigue pendiente.
+- Los CSV/logs generados por las auditorías se restauraron y permanecen fuera del cambio; se conserva únicamente código, pruebas y este registro.
+- Próximo consumidor: `Booty` (dos lookups de carta), seguido por `Roof` (placement inicial de macetas), `Shovel`, `SeedCChangePage` y `Sun`. Separar explícitamente lookup de carta, placement, cancelación y anchors de recursos; no mover responsabilidades de gameplay sin revisar sus consumidores.
