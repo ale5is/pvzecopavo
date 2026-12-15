@@ -57,6 +57,14 @@ class GameManagerSeedBankPersistenceContextTests(unittest.TestCase):
         self.assertIn("GameSettingsStore.Save(", self.game)
         self.assertIn("if (seedBankPersistenceContext != null)", self.game)
 
+    def test_page_restore_is_forwarded_through_the_bound_persistence_context(self):
+        load = method_body(self.game, "public bool TryLoadLastCard()")
+        self.assertIn("seedBankPersistenceContext == null", load)
+        self.assertIn("seedBankPersistenceContext.LoadLastCard()", load)
+        self.assertIn("void LoadLastCard()", self.contract)
+        self.assertIn("ISeedBankPersistenceContext.LoadLastCard() => LoadLastCard()", self.seed_bank)
+        self.assertIn('"TryLoadLastCard"', self.editor)
+
     def test_seedbank_binds_and_unbinds_persistence_context(self):
         self.assertIn("ISeedBankPersistenceContext", self.seed_bank.split("public class SeedBank", 1)[1].split("{", 1)[0])
         awake = method_body(self.seed_bank, "private void Awake()")

@@ -272,6 +272,15 @@ public class GameManager : MonoBehaviour
         return true;
     }
 
+    public bool TryLoadLastCard()
+    {
+        if (seedBankPersistenceContext == null)
+            return false;
+
+        seedBankPersistenceContext.LoadLastCard();
+        return true;
+    }
+
     private void Start()
     {
         StartCoroutine(InitializeStartup());

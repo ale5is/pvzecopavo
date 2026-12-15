@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, ISeedBankPlantTransformationContext, ISeedBankCooldownContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, IDropCardSpawnReceiver
+public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, ISeedBankPlantTransformationContext, ISeedBankCooldownContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, ISeedBankResourceAnchorContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -132,14 +132,17 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         int spCode, string playerName) =>
         PlantConfirm(plant, grid, needSun, spCode, playerName);
     void ISeedBankCommandContext.ChangeCard(int plantId, int cardId) => ChangeCard(plantId, cardId);
-    void IGloveSeedBankContext.CancelAllCardPlacement(bool cancelSelection) =>
+    void ISeedBankCardPlacementCancellationContext.CancelAllCardPlacement(bool cancelSelection) =>
         AllCancelPlace(cancelSelection);
+    bool ISeedBankCardInventoryContext.AllNoSunPlace() => AllNoSunPlace();
     Sprite ISeedBankCardChooserContext.NoCardSprite => NoCardSprite;
     Vector3 ISeedBankCardChooserContext.WorldPosition => transform.position;
     bool ISeedBankCardChooserContext.IsFull => isFull;
     bool ISeedBankCardChooserContext.ChooseCard(UIPlantCardNC card) => ChooseCard(card);
     int ISeedBankCardChooserContext.LastChosenCardId => LastChosenCardId;
     UIPlantCardNC ISeedBankCardChooserContext.GetPlantCardInfo(PlantType plantType) => GetPlantNc(plantType);
+    Transform ISeedBankResourceAnchorContext.SunAnchor => SunPos != null ? SunPos.transform : null;
+    Transform ISeedBankResourceAnchorContext.MoonAnchor => MoonPos != null ? MoonPos.transform : null;
     bool ISeedBankCooldownContext.ClearCooldown(PlantType plantType) => ClearCD(plantType);
     UIPlantCardNC ISeedBankVaseContext.GetPlantCardInfo(PlantType plantType) => GetPlantNc(plantType);
     void ISeedBankVaseContext.SpawnDropCard(PlantType plantType, ZombieType zombieType, Vector2 position) =>
@@ -156,6 +159,7 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         set => IsCdDown = value;
     }
     bool ISeedBankPersistenceContext.CardSelector => CardSelector;
+    void ISeedBankPersistenceContext.LoadLastCard() => LoadLastCard();
 
     [SerializeField]
     private int currSelectedId;
@@ -301,21 +305,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
 
     private void BindCardChooserContexts(ISeedBankCardChooserContext context)
     {
-        if (SeedChooser.Instance != null && SeedChooser.Instance.Pages != null)
-        {
-            for (int pageIndex = 0; pageIndex < SeedChooser.Instance.Pages.Count; pageIndex++)
-            {
-                UIPlantCardNC[] cards = SeedChooser.Instance.GetCardInfos(pageIndex);
-                if (cards == null)
-                    continue;
-
-                for (int i = 0; i < cards.Length; i++)
-                {
-                    if (cards[i] != null)
-                        cards[i].BindSeedBankContext(context);
-                }
-            }
-        }
+        if (SeedChooser.Instance != null)
+            SeedChooser.Instance.BindSeedBankContext(context);
 
         if (ZombieChooser.Instance != null)
             ZombieChooser.Instance.BindSeedBankContext(context);
@@ -323,21 +314,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
 
     private void UnbindCardChooserContexts(ISeedBankCardChooserContext context)
     {
-        if (SeedChooser.Instance != null && SeedChooser.Instance.Pages != null)
-        {
-            for (int pageIndex = 0; pageIndex < SeedChooser.Instance.Pages.Count; pageIndex++)
-            {
-                UIPlantCardNC[] cards = SeedChooser.Instance.GetCardInfos(pageIndex);
-                if (cards == null)
-                    continue;
-
-                for (int i = 0; i < cards.Length; i++)
-                {
-                    if (cards[i] != null)
-                        cards[i].UnbindSeedBankContext(context);
-                }
-            }
-        }
+        if (SeedChooser.Instance != null)
+            SeedChooser.Instance.UnbindSeedBankContext(context);
 
         if (ZombieChooser.Instance != null)
             ZombieChooser.Instance.UnbindSeedBankContext(context);
@@ -351,6 +329,10 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             GuestPlayerManager.Instance.BindSeedBankContext(this);
         if (Glove.Instance != null)
             Glove.Instance.BindSeedBankContext(this);
+        if (Shovel.Instance != null)
+            Shovel.Instance.BindSeedBankContext(this);
+        if (ReConnect.Instance != null)
+            ReConnect.Instance.BindSeedBankContext(this);
         if (PlantManager.Instance != null)
         {
             PlantManager.Instance.BindSeedBankPlantTransformationContext(this);
@@ -389,6 +371,10 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             GuestPlayerManager.Instance.UnbindSeedBankContext(this);
         if (Glove.Instance != null)
             Glove.Instance.UnbindSeedBankContext(this);
+        if (Shovel.Instance != null)
+            Shovel.Instance.UnbindSeedBankContext(this);
+        if (ReConnect.Instance != null)
+            ReConnect.Instance.UnbindSeedBankContext(this);
         if (PlantManager.Instance != null)
         {
             PlantManager.Instance.UnbindSeedBankPlantTransformationContext(this);

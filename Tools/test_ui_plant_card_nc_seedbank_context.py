@@ -56,7 +56,7 @@ class UIPlantCardNCSeedBankContextTests(unittest.TestCase):
     def test_both_chooser_components_bind_cards_when_created_after_seedbank(self):
         seed_awake = method_body(self.seed_chooser, "private void Awake()")
         zombie_awake = method_body(self.zombie_chooser, "private void Awake()")
-        self.assertIn("BindCardChooserContext(seedBank)", seed_awake)
+        self.assertIn("BindSeedBankContext(seedBank)", seed_awake)
         self.assertIn("BindSeedBankContext(SeedBank.Instance)", zombie_awake)
 
     def test_zombie_chooser_uses_context_for_card_views_and_seedbank_world_position(self):
@@ -76,7 +76,8 @@ class UIPlantCardNCSeedBankContextTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("BindCardChooserContexts(this)", awake)
         self.assertIn("UnbindCardChooserContexts(this)", destroy)
-        self.assertIn("SeedChooser.Instance.GetCardInfos(pageIndex)", bind)
+        self.assertIn("SeedChooser.Instance.BindSeedBankContext(context)", bind)
+        self.assertIn("SeedChooser.Instance.UnbindSeedBankContext(context)", unbind)
         self.assertIn("ZombieChooser.Instance.BindSeedBankContext(context)", bind)
         self.assertIn("ZombieChooser.Instance.UnbindSeedBankContext(context)", unbind)
 

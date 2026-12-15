@@ -35,9 +35,10 @@ public class SeedCChangePage : MonoBehaviour, IPointerEnterHandler, IEventSystem
 		{
 			SeedChooser.Instance.CurrPage--;
 		}
-		else if (BtnType != 3 && BtnType == 4)
+		else if (BtnType == 4 && GameManager.Instance != null)
 		{
-			SeedBank.Instance.LoadLastCard();
+			if (!GameManager.Instance.TryLoadLastCard())
+				Debug.LogWarning("SeedCChangePage: SeedBank persistence context is unavailable; saved cards were not restored.");
 		}
 	}
 }

@@ -574,3 +574,17 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Pruebas locales: suite Python 434/434 PASS; `compileall Tools` y `git diff --check` PASS. Unity 2022.3.62f3: `Tundra build success` (4.54 s), `ProjectAuditRunner.RunBatch` exit 0 y `LVManagerSeedBankContextMigration` PASS.
 - Los reportes Unity y `ProjectSettings` modificados por la ejecución se restauraron; no se incluyen artefactos generados.
 - Siguiente: `Shovel` (cancelación de placement), `SeedCChangePage` (restauración de cartas guardadas) y `Sun` (anchors Sun/Moon). Reutilizar contextos existentes cuando el contrato sea correcto y mantener separación entre cancelación, persistencia y presentación de recursos.
+
+## Actualización de continuidad: consumidores restantes de SeedBank (15-12-2026)
+
+- El lote `Booty`/`Roof` quedó publicado en `2550b8ba` (`Decouple Booty and Roof from SeedBank singleton`) en `origin/refactor/architecture-audit`.
+- `SeedCChangePage` ahora restaura la selección guardada mediante `GameManager.TryLoadLastCard` y `ISeedBankPersistenceContext.LoadLastCard`; la migración Editor comprueba el forwarding con y sin contexto.
+- `Shovel` y `ReConnect` utilizan `ISeedBankCardPlacementCancellationContext`; `IGloveSeedBankContext` hereda el contrato común y conserva sus validaciones de planta/zombi. La migración Editor verifica Glove, Shovel y ReConnect en ambos órdenes de `Awake` y el unbind real al destruir SeedBank.
+- `Sun` consume `ISeedBankResourceAnchorContext` para los destinos de Sol/Luna, resuelve/reemplaza referencias destruidas y mantiene la posición actual como fallback si falta un anchor.
+- `ZombieManager` consulta `AllNoSunPlace` a través de `PlayerManager.SeedBankCardInventoryContext`, no desde el singleton.
+- `SeedChooser` mantiene el campo serializado `seedBank` para preservar la referencia de `level0.unity`, pero limita su uso a composición en `Awake`; `StartMove` usa `ISeedBankCardChooserContext.WorldPosition` y el contexto se enlaza/desenlaza desde SeedBank.
+- Auditoría global: quedan 25 apariciones de `SeedBank.Instance` en 13 archivos; todas son puntos de composición/enlace (`Awake` o resolución lazy de contexto). Los consumidores de gameplay revisados ya no llaman directamente a `SeedBank.Instance`.
+- `Assets/SCRIPT_MAP.csv` actualizado a 581 scripts: cero GUID `.meta` ausentes, cero filas de catálogo obsoletas y cuatro scripts anteriores aún sin fila de catálogo; se añadió clasificación para los dos contratos nuevos. Persiste una colisión de basename `SwampStone.cs` ya conocida.
+- Validación local: suite Python 451/451 PASS; `compileall Tools`, `generate_script_map.py` y `git diff --check` PASS. Unity 2022.3.62f3: `Tundra build success` (4.52 s), `ProjectAuditRunner.RunBatch` exit 0; migraciones PlantManager, LVManager, Glove/Shovel/ReConnect y GameManager persistence PASS.
+- Los informes temporales de Unity y `ProjectSettings` se restauraron; solo se conservan el mapa/catálogo versionados, código, pruebas y este registro.
+- Próximo: revisar el resto de pendientes arquitectónicos del PR #4 después de esta limpieza de consumidores; no quedan usos directos de `SeedBank.Instance` en lógica de gameplay entre los archivos auditados.

@@ -10,6 +10,8 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 
 	private bool isShovel;
 
+	[System.NonSerialized] private ISeedBankCardPlacementCancellationContext seedBankPlacementContext;
+
 	private Grid CurrGrid;
 
 	public bool IsShovel
@@ -22,7 +24,12 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 		{
 			if (LV.Instance.CurrLVType != LVType.IZombie && GameManager.Instance.LocalPlayerSave.ShovelUnLock && LVManager.Instance.GameIsStart && !SpectatorList.Instance.LocalIsSpectator)
 			{
-				SeedBank.Instance.AllCancelPlace(NoSelect: true);
+				if (seedBankPlacementContext == null)
+				{
+					Debug.LogWarning("Shovel: SeedBank placement cancellation context is unavailable.");
+					return;
+				}
+				seedBankPlacementContext.CancelAllCardPlacement(cancelSelection: true);
 				CobCannonTarget.Instance.StopAim();
 				isShovel = value;
 				if (IsShovel)
@@ -43,6 +50,26 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 	private void Awake()
 	{
 		Instance = this;
+		if (SeedBank.Instance != null)
+			BindSeedBankContext(SeedBank.Instance);
+	}
+
+	private void OnDestroy()
+	{
+		if (ReferenceEquals(Instance, this))
+			Instance = null;
+		seedBankPlacementContext = null;
+	}
+
+	public void BindSeedBankContext(ISeedBankCardPlacementCancellationContext context)
+	{
+		seedBankPlacementContext = context;
+	}
+
+	public void UnbindSeedBankContext(ISeedBankCardPlacementCancellationContext context)
+	{
+		if (ReferenceEquals(seedBankPlacementContext, context))
+			seedBankPlacementContext = null;
 	}
 
 	public void CancelShovel()

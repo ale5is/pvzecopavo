@@ -3,6 +3,7 @@
 /// </summary>
 public interface ISeedBankCardInventoryContext
 {
+    bool AllNoSunPlace();
     void AddCard(
         PlantType type,
         ZombieType type1,

@@ -6,6 +6,8 @@ public class ReConnect : MonoBehaviour
 {
     public static ReConnect Instance;
 
+    [System.NonSerialized] private ISeedBankCardPlacementCancellationContext seedBankPlacementContext;
+
     public Text BtnText;
     public Text NameText;
     public Text AnimText;
@@ -22,6 +24,26 @@ public class ReConnect : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        if (SeedBank.Instance != null)
+            BindSeedBankContext(SeedBank.Instance);
+    }
+
+    private void OnDestroy()
+    {
+        if (ReferenceEquals(Instance, this))
+            Instance = null;
+        seedBankPlacementContext = null;
+    }
+
+    public void BindSeedBankContext(ISeedBankCardPlacementCancellationContext context)
+    {
+        seedBankPlacementContext = context;
+    }
+
+    public void UnbindSeedBankContext(ISeedBankCardPlacementCancellationContext context)
+    {
+        if (ReferenceEquals(seedBankPlacementContext, context))
+            seedBankPlacementContext = null;
     }
 
     public void OpenInit(bool needCnt)
@@ -39,7 +61,10 @@ public class ReConnect : MonoBehaviour
 
         if (!IsOpening)
         {
-            SeedBank.Instance.AllCancelPlace(NoSelect: true);
+            if (seedBankPlacementContext != null)
+                seedBankPlacementContext.CancelAllCardPlacement(cancelSelection: true);
+            else
+                Debug.LogWarning("ReConnect: SeedBank placement cancellation context is unavailable.");
             transform.localScale = Vector3.one;
         }
     }

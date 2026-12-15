@@ -30,6 +30,7 @@ class StartButtonSeedBankPersistenceContextTests(unittest.TestCase):
         cls.game_manager = read("Assets/Scripts/00_Core/GameManager.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankPersistenceContext.cs")
         cls.editor = read("Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs")
+        cls.page_button = read("Assets/Scripts/05_UI/SeedCChangePage.cs")
 
     def test_start_button_saves_selected_cards_through_game_manager_context(self):
         self.assertNotIn("SeedBank.Instance", self.button)
@@ -47,6 +48,15 @@ class StartButtonSeedBankPersistenceContextTests(unittest.TestCase):
 
     def test_editor_migration_requires_the_save_forwarder(self):
         self.assertIn('"TrySaveSelectedCard"', self.editor)
+
+    def test_seed_card_page_button_loads_saved_selection_through_game_manager(self):
+        self.assertNotIn("SeedBank.Instance", self.page_button)
+        click = method_body(self.page_button, "public void OnPointerClick(")
+        self.assertIn("GameManager.Instance.TryLoadLastCard()", click)
+        self.assertIn("SeedBank persistence context is unavailable", click)
+        self.assertIn("void LoadLastCard()", self.contract)
+        self.assertIn("ISeedBankPersistenceContext.LoadLastCard() => LoadLastCard()", read("Assets/Scripts/05_UI/SeedBank.cs"))
+        self.assertIn("TryLoadLastCard", self.editor)
 
 
 if __name__ == "__main__":

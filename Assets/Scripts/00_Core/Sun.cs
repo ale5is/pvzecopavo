@@ -27,6 +27,8 @@ public class Sun : MonoBehaviour
 
     private SunType sunType;
 
+    [System.NonSerialized] private ISeedBankResourceAnchorContext seedBankResourceAnchorContext;
+
     public List<Sprite> SunSprites = new List<Sprite>();
 
     public List<Sprite> MoonSprites = new List<Sprite>();
@@ -67,6 +69,16 @@ public class Sun : MonoBehaviour
     private void Awake()
     {
         sphereCollider = GetComponent<SphereCollider>();
+        ResolveSeedBankResourceAnchorContext();
+    }
+
+    private void ResolveSeedBankResourceAnchorContext()
+    {
+        if (seedBankResourceAnchorContext is UnityEngine.Object contextObject && contextObject == null)
+            seedBankResourceAnchorContext = null;
+
+        if (seedBankResourceAnchorContext == null && SeedBank.Instance != null)
+            seedBankResourceAnchorContext = SeedBank.Instance;
     }
 
     private void Update()
@@ -181,15 +193,25 @@ public class Sun : MonoBehaviour
 
         StopAllCoroutines();
 
-        Vector3 vector = default;
+        Vector3 vector = base.transform.position;
 
         if (IsSunType())
         {
-            vector = SeedBank.Instance.SunPos.transform.position;
+            ResolveSeedBankResourceAnchorContext();
+            Transform sunAnchor = seedBankResourceAnchorContext != null
+                ? seedBankResourceAnchorContext.SunAnchor
+                : null;
+            if (sunAnchor != null)
+                vector = sunAnchor.position;
         }
         else if (sunType == SunType.Moon)
         {
-            vector = SeedBank.Instance.MoonPos.transform.position;
+            ResolveSeedBankResourceAnchorContext();
+            Transform moonAnchor = seedBankResourceAnchorContext != null
+                ? seedBankResourceAnchorContext.MoonAnchor
+                : null;
+            if (moonAnchor != null)
+                vector = moonAnchor.position;
         }
 
         if (IsSunType() && !SeedBankResourceRules.NeedsSun(LV.Instance))

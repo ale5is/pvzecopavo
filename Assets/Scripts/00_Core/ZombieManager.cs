@@ -2053,7 +2053,9 @@ case ZombieType.StoolZombie:
 			return;
 		if (LV.Instance.CurrLVType == LVType.IZombie && zombies.Count == 0 &&
 		    LvItemManager.Instance != null && LvItemManager.Instance.GetIZbrainNum() > 0 &&
-		    SeedBank.Instance != null && SeedBank.Instance.AllNoSunPlace())
+		    PlayerManager.Instance != null &&
+		    PlayerManager.Instance.SeedBankCardInventoryContext != null &&
+		    PlayerManager.Instance.SeedBankCardInventoryContext.AllNoSunPlace())
 		{
 			LVManager.Instance.GameOver2();
 		}

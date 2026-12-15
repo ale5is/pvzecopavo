@@ -45,7 +45,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(579, len(self.rows))
+        self.assertEqual(581, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
@@ -74,6 +74,8 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Scripts/00_Core/IGuestPlayerSeedBankContext.cs", self.by_path)
         self.assertIn("Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/ISeedBankCardChooserContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankCardPlacementCancellationContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankResourceAnchorContext.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/ISeedBankPlantTransformationContext.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/ISeedBankCardAnimationRegistry.cs", self.by_path)
         self.assertIn("Assets/Editor/UIPlantCardAnimationRegistryMigration.cs", self.by_path)

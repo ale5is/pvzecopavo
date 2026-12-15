@@ -29,6 +29,7 @@ class GloveSeedBankContextTests(unittest.TestCase):
         cls.glove = read("Assets/Scripts/05_UI/Glove.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.contract = read("Assets/Scripts/00_Core/IGloveSeedBankContext.cs")
+        cls.cancellation_contract = read("Assets/Scripts/00_Core/ISeedBankCardPlacementCancellationContext.cs")
         cls.editor = read("Assets/Editor/GloveSeedBankContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
@@ -50,10 +51,11 @@ class GloveSeedBankContextTests(unittest.TestCase):
         self.assertNotIn("SeedBank.Instance", setter + update + sync)
 
     def test_contract_contains_only_glove_operations(self):
-        self.assertIn("void CancelAllCardPlacement(bool cancelSelection)", self.contract)
+        self.assertIn("IGloveSeedBankContext : ISeedBankCardPlacementCancellationContext", self.contract)
+        self.assertIn("void CancelAllCardPlacement(bool cancelSelection)", self.cancellation_contract)
         self.assertIn("bool CheckPlant(PlantBase plant, Grid grid, int needSun, string playerName)", self.contract)
         self.assertIn("bool CheckZombie(ZombieType type, Grid grid, int needMoon, string playerName)", self.contract)
-        self.assertEqual(3, sum(1 for line in self.contract.splitlines() if line.strip().endswith(";")))
+        self.assertEqual(2, sum(1 for line in self.contract.splitlines() if line.strip().endswith(";")))
 
     def test_seedbank_binds_and_unbinds_glove_by_identity(self):
         awake = method_body(self.seed_bank, "private void Awake()")

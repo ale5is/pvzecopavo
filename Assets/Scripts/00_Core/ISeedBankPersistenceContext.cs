@@ -9,4 +9,5 @@ public interface ISeedBankPersistenceContext
     bool IsCooldownDown { get; set; }
     bool CardSelector { get; }
     void SaveSelectedCard();
+    void LoadLastCard();
 }
