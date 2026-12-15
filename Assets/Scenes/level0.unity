@@ -92025,7 +92025,6 @@ MonoBehaviour:
   weatherAudioCommandsComponent: {fileID: 6149}
   weatherPresentationComponent: {fileID: 196579829}
   mapManager: {fileID: 6191}
-  gobalLight: {fileID: 6312}
   lvItemManager: {fileID: 5458}
   networkCommandsComponent: {fileID: 1604552144}
   plantManager: {fileID: 5452}

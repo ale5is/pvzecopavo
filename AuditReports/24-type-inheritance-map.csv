@@ -21,6 +21,7 @@ Assets/Editor/GameSettingsStoreMigration.cs,GameSettingsStoreMigration,,11
 Assets/Editor/GLES2ShaderBuildProbe.cs,GLES2ShaderBuildProbe,,18
 Assets/Editor/GlobalEffectStateServiceMigration.cs,GlobalEffectStateServiceMigration,,16
 Assets/Editor/GlobalEffectStateServiceMigration.cs,WeatherStateTestDouble,IWeatherStateProvider,664
+Assets/Editor/GlobalLightContextMigration.cs,GlobalLightContextMigration,,8
 Assets/Editor/GloveSeedBankContextMigration.cs,GloveSeedBankContextMigration,,7
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,GuestPlayerManagerSeedBankContextMigration,,7
 Assets/Editor/LevelPresentationAdapterMigration.cs,LevelPresentationAdapterMigration,,11
@@ -90,6 +91,7 @@ Assets/Scripts/00_Core/GameManager.cs,GameManager,MonoBehaviour,9
 Assets/Scripts/00_Core/GameSettingsStore.cs,GameSettingsStore,,9
 Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs,GlobalEffectStateRegistry,,4
 Assets/Scripts/00_Core/GlobalEffectStateService.cs,GlobalEffectStateService,"MonoBehaviour, IGlobalEffectState, IGlobalEffectStateUpdater",9
+Assets/Scripts/00_Core/GlobalLightContextRegistry.cs,GlobalLightContextRegistry,,6
 Assets/Scripts/00_Core/GloveSeedBankContextRegistry.cs,GloveSeedBankContextRegistry,,6
 Assets/Scripts/00_Core/GobalEffManager.cs,GobalEffManager,"MonoBehaviour, IGlobalEffectPresentation",5
 Assets/Scripts/00_Core/Goldcoin.cs,Goldcoin,Allcoin,3
@@ -98,6 +100,7 @@ Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs,IBattlePlayerRosterPre
 Assets/Scripts/00_Core/IGlobalEffectPresentation.cs,IGlobalEffectPresentation,,4
 Assets/Scripts/00_Core/IGlobalEffectState.cs,IGlobalEffectState,,6
 Assets/Scripts/00_Core/IGlobalEffectStateUpdater.cs,IGlobalEffectStateUpdater,,4
+Assets/Scripts/00_Core/IGlobalLightContext.cs,IGlobalLightContext,,4
 Assets/Scripts/00_Core/IGloveSeedBankContext.cs,IGloveSeedBankContext,ISeedBankCardPlacementCancellationContext,5
 Assets/Scripts/00_Core/IGuestPlayerSeedBankContext.cs,IGuestPlayerSeedBankContext,,6
 Assets/Scripts/00_Core/ILevelSeedBankContext.cs,ILevelSeedBankContext,,7
@@ -405,7 +408,7 @@ Assets/Scripts/01_Gameplay/World/Fog.cs,Fog,MonoBehaviour,5
 Assets/Scripts/01_Gameplay/World/Fog.cs,SubFrog,,7
 Assets/Scripts/01_Gameplay/World/FrontYard.cs,FrontYard,MapBase,6
 Assets/Scripts/01_Gameplay/World/FutureWeather.cs,FutureWeather,,5
-Assets/Scripts/01_Gameplay/World/GobalLight.cs,GobalLight,MonoBehaviour,5
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,GobalLight,"MonoBehaviour, IGlobalLightContext",5
 Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,GoOtherMap,MonoBehaviour,6
 Assets/Scripts/01_Gameplay/World/GraveStone.cs,GraveStone,MonoBehaviour,6
 Assets/Scripts/01_Gameplay/World/Grid.cs,Grid,,5

@@ -517,6 +517,10 @@ def _responsibility_area(_path):
     _p = _path.replace("Assets/Scripts/", "")
     if _path.startswith("Assets/Editor/"):
         return ("Editor tooling", "Keep editor-only; do not include in runtime assemblies.")
+    if _p == "00_Core/IGlobalLightContext.cs":
+        return ("Core contracts", "Expose global-light presentation operations through a narrow runtime capability contract.")
+    if _p == "00_Core/GlobalLightContextRegistry.cs":
+        return ("Core scene registries", "Resolve the scene-owned global-light provider through identity-safe registration and teardown.")
     if _p.startswith("00_Core/"):
         return ("Core/global services", "Extract startup, persistence, settings, audio and registries behind compatibility facades.")
     if _p.startswith("01_Gameplay/Plants/"):
@@ -557,6 +561,8 @@ for _r in script_rows:
     if _counts["reflection"]: _tags.append("reflection-dynamic")
     if _counts["contract-string"]: _tags.append("string-contract")
     if _counts["unity-callback"]: _tags.append("Unity-callback")
+    if _path == "Assets/Scripts/00_Core/IGlobalLightContext.cs": _tags.append("interface-contract")
+    if _path == "Assets/Scripts/00_Core/GlobalLightContextRegistry.cs": _tags.append("scene-lifetime-registry")
     _responsibility_rows.append([
         _path, _area, _r[1], _r[2], _r[3], _r[4], _r[5], _r[6], _r[7],
         _r[8], _r[9], _r[10], _r[11], _r[12], _r[13],

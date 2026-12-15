@@ -906,10 +906,11 @@ public class GameManager : MonoBehaviour
             LocalPlayerSave.MoreOptions.Add(false);
         }
 
-        if (GobalLight.Instance != null)
+        IGlobalLightContext globalLightContext = GlobalLightContextRegistry.Current;
+        if (globalLightContext != null)
         {
             LocalPlayerSave.MoreOptions[0] =
-                GobalLight.Instance.LightingNotDark;
+                globalLightContext.LightingNotDark;
         }
 
         if (seedBankPersistenceContext != null)

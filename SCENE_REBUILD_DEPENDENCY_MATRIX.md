@@ -4,7 +4,7 @@ Generated from the current exact Unity scene-reference graph for `Assets/Scenes/
 
 ## Root-to-root dependencies
 
-The refreshed exact graph contains **52 root-to-root groups** across the three loaded scenes. Of these, **20 directed cross-root pairs and 60 serialized edges** remain in `level0.unity`; no serialized object-reference edges cross scene boundaries between Boot, level0 and FrontendCatalog. Self-edges and same-root groups are excluded from the cross-root table below. The four roots moved to FrontendCatalog have only internal edges in the current graph; the battle roster port removed two former Managers-to-Canvas bindings, the StatsRecorder migration removed one Managers-to-Canvas and one GameManager-to-Canvas binding, the weather port removed the direct Timetable-to-SkyManager cycle, the gameplay ports adapter consolidated two Managers-to-Canvas bindings into one, and moving ChooseSave from the persistent GameManager root to Canvas removed its persistent-root-to-view ownership edges.
+The refreshed exact graph contains **51 root-to-root groups** across the three loaded scenes. Of these, **19 directed cross-root pairs and 59 serialized edges** remain in `level0.unity`; no serialized object-reference edges cross scene boundaries between Boot, level0 and FrontendCatalog. Self-edges and same-root groups are excluded from the cross-root table below. The four roots moved to FrontendCatalog have only internal edges in the current graph; the battle roster port removed two former Managers-to-Canvas bindings, the StatsRecorder migration removed one Managers-to-Canvas and one GameManager-to-Canvas binding, the weather port removed the direct Timetable-to-SkyManager cycle, the gameplay ports adapter consolidated two Managers-to-Canvas bindings into one, moving ChooseSave from the persistent GameManager root to Canvas removed its persistent-root-to-view ownership edges, and the global-light capability removed the final direct Managers-to-GobalLight binding.
 
 | Source root | Target root | Edges | Required boundary before migration |
 |---|---|---:|---|
@@ -21,7 +21,6 @@ The refreshed exact graph contains **52 root-to-root groups** across the three l
 | Managers | AudioManager | 1 | Audio service interface |
 | Managers | Canvas | 2 | One weather adapter and one combined global-effect/PvP adapter remain; continue moving view ownership to Canvas |
 | Managers | GameManager | 1 | Application/profile port |
-| Managers | GobalLight | 1 | World-lighting service |
 | Managers | Lightning | 1 | Weather/effect service |
 | Managers | Main Camera | 5 | Camera/world-view port |
 | Managers | MapManager | 1 | World-map/grid interface |

@@ -29,7 +29,6 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
     [SerializeField] private MonoBehaviour weatherPresentationComponent;
     private IWeatherPresentation WeatherPresentation => weatherPresentationComponent as IWeatherPresentation;
     [SerializeField] private MapManager mapManager;
-    [SerializeField] private GobalLight gobalLight;
     [SerializeField] private LvItemManager lvItemManager;
     [FormerlySerializedAs("socketServer")]
     [SerializeField] private MonoBehaviour networkCommandsComponent;
@@ -160,8 +159,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                 }
             }
 
-            if (gobalLight != null)
-                gobalLight.TimeChange();
+            GlobalLightContextRegistry.Current?.TimeChange();
 
             UpdateWind();
 
@@ -378,8 +376,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
                 canLightning = true;
 
-                if (gobalLight != null)
-                    gobalLight.ThunderChange();
+                GlobalLightContextRegistry.Current?.ThunderChange();
 
                 WeatherPresentation?.UpdateWeather();
 
@@ -1024,8 +1021,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
         WindScaleReSet();
 
-        if (gobalLight != null)
-            gobalLight.RainScaleChange(!isDirect);
+        GlobalLightContextRegistry.Current?.RainScaleChange(!isDirect);
 
         if (gameManager.isServer && NetworkCommands != null)
         {
@@ -1195,8 +1191,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             }
         }
 
-        if (gobalLight != null)
-            gobalLight.SnowScaleChange(!isDirect);
+        GlobalLightContextRegistry.Current?.SnowScaleChange(!isDirect);
 
         if (SnowScale == 0 &&
             isDirect)
@@ -1435,8 +1430,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                 );
         }
 
-        if (gobalLight != null)
-            gobalLight.HailScaleChange(!isDirect);
+        GlobalLightContextRegistry.Current?.HailScaleChange(!isDirect);
 
         if (gameManager.isServer && NetworkCommands != null)
         {
@@ -1550,8 +1544,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                 }
             }
 
-            if (gobalLight != null)
-                gobalLight.InitIntensity();
+            GlobalLightContextRegistry.Current?.InitIntensity();
 
             DayLightCycle =
                 dayLightCycle;
@@ -1771,8 +1764,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
         SnowChangeCoroutine = null;
         HailChangeCoroutine = null;
 
-        if (gobalLight != null)
-            gobalLight.ResetAll();
+        GlobalLightContextRegistry.Current?.ResetAll();
     }
 
     public void RemoveSun(Sun sun)

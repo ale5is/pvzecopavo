@@ -331,8 +331,7 @@ public class LVManager : MonoBehaviour
         if (AlmanacScence.Instance != null)
             AlmanacScence.Instance.BackMenu();
 
-        if (GobalLight.Instance != null)
-            GobalLight.Instance.InitIntensity();
+        GlobalLightContextRegistry.Current?.InitIntensity();
 
         StartGameCoroutine = StartCoroutine(
             StartGameRoutine(
@@ -1327,8 +1326,9 @@ public class LVManager : MonoBehaviour
         levelStarting = false;
         startLvSucceeded = false;
 
-        if (GobalLight.Instance != null && GobalLight.Instance.gobalLight != null)
-            GobalLight.Instance.gobalLight.intensity = 1f;
+        IGlobalLightContext globalLightContext = GlobalLightContextRegistry.Current;
+        if (globalLightContext != null && globalLightContext.HasLight)
+            globalLightContext.Intensity = 1f;
 
         if (AudioManager.Instance != null)
             AudioManager.Instance.ChangeMapReset();

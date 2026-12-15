@@ -29,8 +29,8 @@ class SceneRebuildDependencyMatrixTests(unittest.TestCase):
             (row["source_root"], row["target_root"]): int(row["edge_count"])
             for row in cross
         }
-        self.assertEqual(20, len(expected))
-        self.assertEqual(60, sum(expected.values()))
+        self.assertEqual(19, len(expected))
+        self.assertEqual(59, sum(expected.values()))
         for (source, target), count in expected.items():
             line = f"| {source} | {target} | {count} |"
             with self.subTest(pair=(source, target)):

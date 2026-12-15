@@ -713,8 +713,9 @@ public class SetPanel : MonoBehaviour
         if (bools == null) bools = new List<bool>();
         if (chats == null) chats = new List<string>();
 
-        if (bools.Count > 0 && GobalLight.Instance != null)
-            GobalLight.Instance.LightingNotDark = bools[0];
+        IGlobalLightContext globalLightContext = GlobalLightContextRegistry.Current;
+        if (bools.Count > 0 && globalLightContext != null)
+            globalLightContext.LightingNotDark = bools[0];
 
         if (bools.Count > 1 && seedBankSettingsContext != null)
             seedBankSettingsContext.IsCooldownDown = bools[1];
@@ -729,7 +730,7 @@ public class SetPanel : MonoBehaviour
             SkyManager.Instance.SlowSunAutoCollect = bools[4];
 
         SetCheck(CdDownBt, seedBankSettingsContext != null && seedBankSettingsContext.IsCooldownDown);
-        SetCheck(LightningBt, GobalLight.Instance != null && GobalLight.Instance.LightingNotDark);
+        SetCheck(LightningBt, globalLightContext != null && globalLightContext.LightingNotDark);
         SetCheck(NormalSunBt, PlayerManager.Instance != null && PlayerManager.Instance.NormalSunUp);
         SetCheck(SunUpBt, PlayerManager.Instance != null && PlayerManager.Instance.GetSunUp);
         SetCheck(SlowSunBt, SkyManager.Instance != null && SkyManager.Instance.SlowSunAutoCollect);
@@ -757,11 +758,12 @@ public class SetPanel : MonoBehaviour
 
     public void LightningBtn()
     {
-        if (GobalLight.Instance == null)
+        IGlobalLightContext globalLightContext = GlobalLightContextRegistry.Current;
+        if (globalLightContext == null)
             return;
 
-        GobalLight.Instance.LightingNotDark = !GobalLight.Instance.LightingNotDark;
-        SetCheck(LightningBt, GobalLight.Instance.LightingNotDark);
+        globalLightContext.LightingNotDark = !globalLightContext.LightingNotDark;
+        SetCheck(LightningBt, globalLightContext.LightingNotDark);
         PlayButtonSound();
     }
 

@@ -23,7 +23,7 @@ class SceneComponentBindingReportTests(unittest.TestCase):
         manager = [row for row in self.bindings if row["source_root"] == "Managers"]
         game_manager = [row for row in self.bindings if row["source_root"] == "GameManager"]
         choose_save = [row for row in self.bindings if row["source_component_type"] == "ChooseSave"]
-        self.assertEqual(21, len(manager))
+        self.assertEqual(20, len(manager))
         self.assertEqual(0, len(game_manager))
         self.assertEqual(5, len(choose_save))
         self.assertEqual({"SkyManager", "NormalSprite", "GlobalEffectStateService"}, {row["source_component_type"] for row in manager})
@@ -70,7 +70,7 @@ class SceneComponentBindingReportTests(unittest.TestCase):
         scripts = {Path(row["source_script"]).stem for row in self.dependencies}
         self.assertEqual(10, len(TOOL.MANAGER_SCRIPTS))
         self.assertEqual(TOOL.MANAGER_SCRIPTS, scripts)
-        self.assertEqual(533, len(self.dependencies))
+        self.assertEqual(534, len(self.dependencies))
         catalog_edges = [row for row in self.dependencies if Path(row["source_script"]).stem == "NormalSprite"]
         self.assertEqual(1, len(catalog_edges))
         self.assertEqual("NormalSpriteCatalog", catalog_edges[0]["symbol"])

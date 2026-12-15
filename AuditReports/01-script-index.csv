@@ -12,6 +12,7 @@ Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,7570,2,4,0,6,6,0
 Assets/Editor/GameSettingsStoreMigration.cs,5824,1,4,0,0,0,0,0,0,0,9,0,0
 Assets/Editor/GLES2ShaderBuildProbe.cs,27627,1,9,0,0,0,0,0,0,5,9,7,0
 Assets/Editor/GlobalEffectStateServiceMigration.cs,42809,3,25,0,4,1,0,0,0,0,1,13,0
+Assets/Editor/GlobalLightContextMigration.cs,5095,1,1,0,4,4,0,0,0,0,0,0,0
 Assets/Editor/GloveSeedBankContextMigration.cs,10936,1,4,0,11,13,0,0,0,0,0,0,0
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,5906,1,2,0,4,6,0,0,0,0,0,0,0
 Assets/Editor/LevelPresentationAdapterMigration.cs,9738,1,8,0,2,0,0,0,0,0,1,4,0
@@ -28,7 +29,7 @@ Assets/Editor/PlantCardPlacementContextMigration.cs,2593,2,13,0,1,0,0,0,0,0,0,0,
 Assets/Editor/PlantManagerSeedBankContextMigration.cs,9041,1,3,0,6,6,0,0,0,0,0,0,0
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,7337,1,3,0,6,6,0,0,0,0,0,0,0
 Assets/Editor/ProfileStorageServiceMigration.cs,6947,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,99650,1,45,2,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,99733,1,45,2,16,0,0,3,0,0,42,1,0
 Assets/Editor/SceneOwnershipReferenceAudit.cs,16350,1,9,0,7,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,29256,2,16,0,2,0,0,0,0,0,1,14,0
 Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,8680,2,6,0,0,0,0,0,0,0,0,0,0
@@ -61,10 +62,11 @@ Assets/Scripts/00_Core/EditUser.cs,4576,1,7,1,0,0,0,0,0,0,5,0,0
 Assets/Scripts/00_Core/EFAudio.cs,1241,1,3,1,0,0,0,0,0,0,0,1,0
 Assets/Scripts/00_Core/FixedInfo.cs,848,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/GameConf.cs,11808,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/00_Core/GameManager.cs,54101,1,56,2,0,1,0,5,0,0,99,0,0
+Assets/Scripts/00_Core/GameManager.cs,54184,1,56,2,0,1,0,5,0,0,99,0,0
 Assets/Scripts/00_Core/GameSettingsStore.cs,4115,1,3,0,0,0,0,0,0,0,4,0,0
 Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs,1642,1,6,0,0,3,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/GlobalEffectStateService.cs,3433,1,9,4,0,0,0,0,0,0,0,0,4
+Assets/Scripts/00_Core/GlobalLightContextRegistry.cs,703,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/GloveSeedBankContextRegistry.cs,718,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/GobalEffManager.cs,2173,1,9,4,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/Goldcoin.cs,605,1,0,0,0,0,0,0,0,0,0,0,0
@@ -73,6 +75,7 @@ Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs,350,1,0,0,0,0,0,0,0,0,
 Assets/Scripts/00_Core/IGlobalEffectPresentation.cs,215,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IGlobalEffectState.cs,268,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IGlobalEffectStateUpdater.cs,237,1,0,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/00_Core/IGlobalLightContext.cs,464,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IGloveSeedBankContext.cs,405,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IGuestPlayerSeedBankContext.cs,463,1,0,0,0,0,0,0,1,0,0,0,0
 Assets/Scripts/00_Core/ILevelSeedBankContext.cs,678,1,0,0,0,0,0,0,0,0,0,0,0
@@ -221,7 +224,7 @@ Assets/Scripts/05_UI/SeedBank.cs,54964,2,56,4,0,4,0,0,7,0,5,7,2
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,6557,1,16,0,0,0,2,0,0,0,0,2,4
 Assets/Scripts/05_UI/SeedCChangePage.cs,1174,1,4,1,0,0,0,0,0,0,0,1,0
 Assets/Scripts/05_UI/SeedChooser.cs,15652,1,23,5,0,0,0,0,0,0,0,2,8
-Assets/Scripts/05_UI/SetPanel.cs,25889,1,54,2,0,1,0,0,0,0,6,7,0
+Assets/Scripts/05_UI/SetPanel.cs,26051,1,54,2,0,1,0,0,0,0,6,7,0
 Assets/Scripts/05_UI/Shovel.cs,8458,1,13,4,0,0,0,0,1,0,0,0,0
 Assets/Scripts/05_UI/SkipRestBtn.cs,1041,1,6,2,0,1,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,647,1,2,0,0,0,0,0,0,0,0,0,2
@@ -400,7 +403,7 @@ Assets/Scripts/01_Gameplay/World/FlagMeter.cs,13952,1,12,2,0,0,0,0,0,0,0,0,17
 Assets/Scripts/01_Gameplay/World/Fog.cs,7600,2,15,1,0,11,0,0,0,0,0,3,0
 Assets/Scripts/01_Gameplay/World/FrontYard.cs,21620,1,19,0,0,12,5,0,4,3,0,11,0
 Assets/Scripts/01_Gameplay/World/FutureWeather.cs,878,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/01_Gameplay/World/GobalLight.cs,4810,1,15,1,0,10,0,0,0,0,0,0,0
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,5513,1,17,2,0,10,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,3919,1,6,2,0,0,0,0,0,0,1,0,0
 Assets/Scripts/01_Gameplay/World/GraveStone.cs,2410,1,4,0,0,1,0,0,0,1,0,1,0
 Assets/Scripts/01_Gameplay/World/Grid.cs,10763,1,6,0,0,0,1,0,0,0,0,4,0
@@ -414,7 +417,7 @@ Assets/Scripts/01_Gameplay/World/LV2.cs,5243,1,3,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/World/LVFlag.cs,825,1,4,0,0,1,0,0,0,0,0,2,0
 Assets/Scripts/01_Gameplay/World/LVInfo.cs,405,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/World/LvItemManager.cs,10342,1,23,2,0,0,6,0,2,0,0,6,0
-Assets/Scripts/01_Gameplay/World/LVManager.cs,86409,1,61,2,0,24,0,0,3,0,46,1,2
+Assets/Scripts/01_Gameplay/World/LVManager.cs,86441,1,61,2,0,24,0,0,3,0,46,1,2
 Assets/Scripts/01_Gameplay/World/MapBase.cs,18356,1,29,0,0,1,0,0,0,0,1,0,10
 Assets/Scripts/01_Gameplay/World/MapCloud.cs,2737,1,6,1,0,0,0,0,0,0,0,1,0
 Assets/Scripts/01_Gameplay/World/MapInfoIcon.cs,376,1,1,0,0,0,0,0,0,0,0,0,0
@@ -428,7 +431,7 @@ Assets/Scripts/01_Gameplay/World/PortalController.cs,7463,1,8,0,0,1,0,0,2,0,0,2,
 Assets/Scripts/01_Gameplay/World/Puddle.cs,4168,1,6,0,0,7,0,0,1,0,0,0,0
 Assets/Scripts/01_Gameplay/World/Roof.cs,15587,1,14,0,0,12,5,0,2,0,0,10,0
 Assets/Scripts/01_Gameplay/World/Silvercoin.cs,609,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,54673,1,42,4,0,13,6,0,2,3,9,3,16
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,54528,1,42,4,0,13,6,0,2,3,9,3,15
 Assets/Scripts/01_Gameplay/World/Sled.cs,2483,1,6,0,0,4,0,0,0,6,0,0,0
 Assets/Scripts/01_Gameplay/World/Snow.cs,6010,1,8,0,0,11,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/World/SteelWheel.cs,2660,1,5,1,0,0,0,0,4,0,0,1,0

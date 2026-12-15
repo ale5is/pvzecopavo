@@ -45,7 +45,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(607, len(self.rows))
+        self.assertEqual(610, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
@@ -63,6 +63,9 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Scripts/00_Core/IMapSeriesSelectionContext.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/MapSeriesSelectionRegistry.cs", self.by_path)
         self.assertIn("Assets/Editor/GameManagerMapSeriesSelectionMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IGlobalLightContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/GlobalLightContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Editor/GlobalLightContextMigration.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Messages/OnlineAuthProtocol.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/SeedBankCardPlacementCancellationRegistry.cs", self.by_path)
         self.assertIn("Assets/Editor/SeedBankCardPlacementCancellationMigration.cs", self.by_path)

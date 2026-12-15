@@ -492,3 +492,12 @@ La actualización del grafo no es validación Play Mode. El arranque aditivo y l
 - `LVManager` usa `LevelSeedBankContextRegistry` + `SeedBankCardChooserContextRegistry`; `LV.SpSeedBankMove` delega al context de nivel. `LvItemManager`, `GuestPlayerManager`, `OnlineNetworkClient` y `OnlineNetworkServer` usan registries específicos de vase, guest y red.
 - SeedBank conserva las vinculaciones inversas y los métodos de gameplay/autoridad; cada registry limpia por identidad. Los nuevos OnDestroy limpian referencias del consumer sin cambiar datos serializados.
 - Unity 2022.3.62f3 Tundra build success (6.41 s), cinco migraciones Editor PASS, Python 484/484 PASS. Escaneo recursivo final: 0 referencias a `SeedBank.Instance`; 607 scripts indexados y 6.734 `.meta`, sin GUID duplicados/faltantes. Play Mode sigue pendiente.
+
+## Addendum — extracción de GlobalLight a capacidad de escena (15-12-2026)
+
+- `IGlobalLightContext` concentra las operaciones de iluminación que necesitan `SkyManager`, `LVManager`, `GameManager` y `SetPanel`; `GlobalLightContextRegistry` registra/desregistra el provider por identidad y se reinicia en `SubsystemRegistration`.
+- `GobalLight` implementa el contrato y conserva su API/objeto de escena. Los consumidores resuelven el registry y `SkyManager` ya no conserva el componente concreto. Se eliminó solo el binding serializado `SkyManager.gobalLight`; `GobalLight` y su `Light2D` no se movieron ni alteraron.
+- `GlobalLightContextMigration` verifica ausencia del binding, registro, reemplazo, destrucción de provider obsoleto y limpieza del singleton; queda integrado en `ProjectAuditRunner.RunBatch`.
+- Grafo actualizado: 51 grupos de raíz, 19 pares cross-root/59 edges y 38 grupos Canvas; desaparece el edge directo `Managers -> GobalLight`. `Managers` conserva 20 bindings exactos y los diez scripts Managers suman 534 dependencias estáticas.
+- Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: todas las migraciones PASS, incluida GlobalLight; exit code 0 y cero errores C#. Suite Python actualizada: 499 tests; el primer pase encontró cuatro expectativas de recuentos anteriores en los tests del grafo/ownership, corregidas para reflejar el edge retirado. El nuevo test de contrato/registry pasó 7/7.
+- Play Mode y Player build no ejecutados: falta verificar visualmente iluminación/lluvia/nieve/granizo/tormenta en partida. Los tests Editor validan wiring y lifecycle, no gameplay visual.

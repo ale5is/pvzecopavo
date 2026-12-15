@@ -267,6 +267,15 @@ Assets/Editor/GlobalEffectStateServiceMigration.cs,contract-string,"""- `GlobalE
 Assets/Editor/GlobalEffectStateServiceMigration.cs,contract-string,"""- PlantManager and ZombieManager are explicit serialized Inspector dependencies; state evaluation no longer looks up those owners through static singletons.""",650,
 Assets/Editor/GlobalEffectStateServiceMigration.cs,contract-string,"""- Preview Scene state-transition, duplicate-owner, event notification and icon-visibility checks: PASS.""",654,
 Assets/Editor/GlobalEffectStateServiceMigration.cs,contract-string,"""- Scene save/reopen, existing GlobalObjectIds, six Image visual bindings and removal of legacy YAML fields: PASS.""",655,
+Assets/Editor/GlobalLightContextMigration.cs,dynamic-dispatch,Invoke(,48," GobalLight first = firstObject.AddComponent<GobalLight>(); awake.Invoke(first, null); if (!ReferenceEquals(GlobalLightContextRegistry.Current, first)) throw"
+Assets/Editor/GlobalLightContextMigration.cs,dynamic-dispatch,Invoke(,53," GobalLight second = secondObject.AddComponent<GobalLight>(); awake.Invoke(second, null); if (!ReferenceEquals(GlobalLightContextRegistry.Current, second)) thr"
+Assets/Editor/GlobalLightContextMigration.cs,dynamic-dispatch,Invoke(,57," replacement GobalLight did not become the current context.""); onDestroy.Invoke(first, null); UnityEngine.Object.DestroyImmediate(firstObject); firstObject = null;"
+Assets/Editor/GlobalLightContextMigration.cs,dynamic-dispatch,Invoke(,63,"troying a stale GobalLight cleared the replacement context.""); onDestroy.Invoke(second, null); UnityEngine.Object.DestroyImmediate(secondObject); secondObject = null;"
+Assets/Editor/GlobalLightContextMigration.cs,reflection,GetField(,13," { Type skyManagerType = typeof(SkyManager); if (skyManagerType.GetField(""gobalLight"", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) != null) throw new I"
+Assets/Editor/GlobalLightContextMigration.cs,reflection,GetMethod(,39,"meObject(""GlobalLight Context Second""); MethodInfo awake = typeof(GobalLight).GetMethod(""Awake"", BindingFlags.Instance | BindingFlags.NonPublic); MethodInfo onDestroy = typeof(GobalLight).GetMetho"
+Assets/Editor/GlobalLightContextMigration.cs,reflection,GetMethod(,40,"Instance | BindingFlags.NonPublic); MethodInfo onDestroy = typeof(GobalLight).GetMethod(""OnDestroy"", BindingFlags.Instance | BindingFlags.NonPublic); if (awake == null || onDestroy == null)"
+Assets/Editor/GlobalLightContextMigration.cs,reflection,GetField(,85,".Register(previousContext); FieldInfo instanceField = typeof(GobalLight).GetField(""Instance"", BindingFlags.Public | BindingFlags.Static); instanceField?.SetValue(null"
+Assets/Editor/GlobalLightContextMigration.cs,contract-string,"""Assets/Scenes/level0.unity""",19,
 Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,54," Glove gloveFirst = gloveFirstObject.AddComponent<Glove>(); gloveAwake.Invoke(gloveFirst, null); Shovel shovelFirst = shovelFirstObject.AddComponent<Shovel>(); shovel"
 Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,56,"hovel shovelFirst = shovelFirstObject.AddComponent<Shovel>(); shovelAwake.Invoke(shovelFirst, null); ReConnect reconnectFirst = reconnectFirstObject.AddComponent<ReConnect>();"
 Assets/Editor/GloveSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,58,"ectFirst = reconnectFirstObject.AddComponent<ReConnect>(); reconnectAwake.Invoke(reconnectFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>();"
@@ -663,162 +672,162 @@ Assets/Editor/ProfileStorageServiceMigration.cs,save-load,SaveUserProfile,62,"rS
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,JsonUtility,71," File.WriteAllText(canonical + "".bak"", ProfileStorageService.Encrypt(JsonUtility.ToJson(backup), GameManager.keyChars)); File.WriteAllText(canonical, ""not-json""); Require(Profi"
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,JsonUtility,81,"rofileDirectory, FixedInfo.PlayerInfoName), ProfileStorageService.Encrypt(JsonUtility.ToJson(legacy), GameManager.keyChars)); Require(ProfileStorageService.TryReadUserProfile(profileDirectory,"
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,SaveUserProfile,91," a directory outside the managed save root.""); Require(!ProfileStorageService.SaveUserProfile(new UserSave(), outsideDirectory, saveRoot, GameManager.keyChars), ""Profile storage wrote a profile out"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,367,"i++) { string name = dtoNames[i]; Type dtoType = assembly.GetType(""SocketSave."" + name); if (dtoType == null) { dtoRoundTripFailures++;"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,399,"0); } catch (Exception exception) { error = exception.GetType().Name + "": "" + exception.Message; } if (!passed) { dtoRoundTripFailures++;"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,777,"es++; Summary.AppendLine(""- Generated frame mesh cleanup: FAIL; "" + exception.GetType().Name + "": "" + exception.Message); } finally { if (asset != null) U"
-Assets/Editor/ProjectAuditRunner.cs,reflection,Activator.CreateInstance(,1064,"s()[0] : typeof(object); var list = (System.Collections.IList)Activator.CreateInstance(type); list.Add(CreateDtoFixture(elementType, seed, depth + 1)); list.Add(CreateDtoFixture(eleme"
-Assets/Editor/ProjectAuditRunner.cs,reflection,Activator.CreateInstance(,1071,1)); return list; } if (type.IsValueType) return Activator.CreateInstance(type); if (type.IsClass) { // JsonUtility materializes serializable data classes without ca
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1424,"target.AppendLine(string.Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(scriptPath), ""false"" })); SerializedObject serialized; try { serialized = new Serializ"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1444,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), Csv(reference.name), Csv(reference.GetType().FullName),"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1445,"), Csv(property.propertyPath), Csv(reference.name), Csv(reference.GetType().FullName), Csv(referencePath), Csv(referenceGuid), localId.ToString(), ""serialized-reference"""
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1453,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), """", """", """", """", """", ""missing-object-reference"""
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1475, { System.Reflection.MethodInfo[] methods = eventTarget.GetType().GetMethods( System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Publi
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1492,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), Csv(property.stringValue), Csv("
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1494,"property.stringValue), Csv(eventTarget == null ? """" : eventTarget.GetType().FullName), Csv(eventTarget == null ? """" : AssetDatabase.GetAssetPath(eventTarget)),"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1526," < assemblies.Length && managerType == null; i++) managerType = assemblies[i].GetType(""FTRuntime.SwfManager"", false); if (managerType == null) { Summary.AppendLine(""- SWF prefab"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetField(,1534,"nstalled.""); return; } swfManagerInstanceField = managerType.GetField(""_instance"", BindingFlags.Static | BindingFlags.NonPublic); if (swfManagerInstanceField == null) {"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1792,"+; Summary.AppendLine(""- FrontendCatalog migration audit: FAIL; "" + exception.GetType().Name + "": "" + exception.Message); } finally { if (closeTarget && targetScene.IsVal"
-Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1859,"Scale.ToString(""R"")), Csv(component == null ? ""MissingScript"" : component.GetType().FullName), Csv(scriptPath) })); InspectComponent(scenePath, hierarchyPath, component, Referenc"
-Assets/Editor/ProjectAuditRunner.cs,network,ServerRpc,1175,"estroy|GetGridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\"""");"
-Assets/Editor/ProjectAuditRunner.cs,network,ClientRpc,1175,"GridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\""""); for (i"
-Assets/Editor/ProjectAuditRunner.cs,network,ProcessGameMessage,1175,"dPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\""""); for (int i = 0; i < guids"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,236," DTO failures: "" + dtoSerializableRoundTripFailures + "".""); Summary.AppendLine(""- LoadLVBag validation failures: "" + loadLVBagValidationFailures + "".""); Summary.AppendLine(""- Windows storage migration se"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,287," "" (serializable failures="" + dtoSerializableRoundTripFailures + "")"" + "", LoadLVBag validation failures="" + loadLVBagValidationFailures + "", Windows migration service failures="" + windows"
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,348," } private static void AuditDtoJsonRoundTrips() { Summary.AppendLine(""## JsonUtility DTO round-trip tests""); Summary.AppendLine(""- Strict JsonUtility round-trip gate: every public field in each of"
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,349,"y.AppendLine(""## JsonUtility DTO round-trip tests""); Summary.AppendLine(""- Strict JsonUtility round-trip gate: every public field in each of the 28 network DTOs is populated with a non-default fixture and compared"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,355,"n"", ""CardSpawn"", ""ClickedSun"", ""JoinTeamApply"", ""ConnectInfo"", ""PlayerInfo"", ""LoadLVBag"", ""OnlinePlayerInfo"", ""SlotMchBag"", ""SynGrid"", ""AddCardBag"", ""SelectCard"", ""VaseSpawn"", ""Portal"
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,392," { object source = CreateDtoFixture(dtoType, seed, 0); json = JsonUtility.ToJson(source); object copy = JsonUtility.FromJson(json, dtoType); passed = source != null && c"
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,393,"oType, seed, 0); json = JsonUtility.ToJson(source); object copy = JsonUtility.FromJson(json, dtoType); passed = source != null && copy != null && AreDtoValuesEquivalent("
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,413,"ng.IsNullOrEmpty(error) ? """" : ""; error="" + error)); } private static SocketSave.LoadLVBag CreateValidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0,"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,415,"ic SocketSave.LoadLVBag CreateValidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0, LvName = ""Audit fixture"", LvId = 1, NameList ="
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,417,"lidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0, LvName = ""Audit fixture"", LvId = 1, NameList = new List<string> { ""AuditPlayer"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadMapTypes,427," BankType = BankType.Normal, SeedBankType = SeedBankType.SunBank, LoadMapTypes = new List<MapType> { MapType.FrontYard }, LvSpStates = new List<LVSpState>(), ZTypesSplit = ne"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,434," }; } private static void RecordLoadLVBagValidationCase(string name, SocketSave.LoadLVBag bag, bool expectedValid) { string error; bool actualValid = LoadLVBagValidator.TryValidate(bag, out"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBagValidator,437,"LoadLVBag bag, bool expectedValid) { string error; bool actualValid = LoadLVBagValidator.TryValidate(bag, out error); bool passed = actualValid == expectedValid; if (!passed) loadL"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,448," private static void AuditLoadLVBagValidation() { Summary.AppendLine(""## LoadLVBag preflight validation""); RecordLoadLVBagValidationCase(""valid regular level payload"", CreateValidLoadLVBagFixtur"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,451,"(""valid regular level payload"", CreateValidLoadLVBagFixture(), true); SocketSave.LoadLVBag bag = CreateValidLoadLVBagFixture(); bag.ZTypesSplit.Clear(); RecordLoadLVBagValidationCase(""valid spec"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,457,"se(""null payload"", null, false); bag = CreateValidLoadLVBagFixture(); bag.LoadType = 1; RecordLoadLVBagValidationCase(""non-start LoadType"", bag, false); bag = CreateValidLoadLVBagFixture"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,458,"VBagFixture(); bag.LoadType = 1; RecordLoadLVBagValidationCase(""non-start LoadType"", bag, false); bag = CreateValidLoadLVBagFixture(); bag.NameList = null; RecordLoadLVBagValidat"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadMapTypes,469,"omplete BoolTypes"", bag, false); bag = CreateValidLoadLVBagFixture(); bag.LoadMapTypes[0] = MapType.Nope; RecordLoadLVBagValidationCase(""empty map enum"", bag, false); bag = CreateValidLoadLV"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,801,(guid); UniversalRenderPipelineAsset pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path); if (pipeline == null) { renderer2DConfigur
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,914,"y.AppendLine(""## TextMesh Pro Resources""); TMP_Settings settings = AssetDatabase.LoadAssetAtPath<TMP_Settings>( ""Assets/Resources/TMP Settings.asset""); TMP_FontAsset font = AssetDatabase.LoadAsset"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,916," ""Assets/Resources/TMP Settings.asset""); TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>( ""Assets/Resources/fonts & materials/LiberationSans SDF.asset""); TMP_SpriteAsset spr"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,918,"s & materials/LiberationSans SDF.asset""); TMP_SpriteAsset sprites = AssetDatabase.LoadAssetAtPath<TMP_SpriteAsset>( ""Assets/Resources/sprite assets/EmojiOne.asset""); TMP_FontAsset[] fontAssets = Lo"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,920," ""Assets/Resources/sprite assets/EmojiOne.asset""); TMP_FontAsset[] fontAssets = LoadAssetsByType<TMP_FontAsset>(); TMP_SpriteAsset[] spriteAssets = LoadAssetsByType<TMP_SpriteAsset>(); if (settings ="
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,921, fontAssets = LoadAssetsByType<TMP_FontAsset>(); TMP_SpriteAsset[] spriteAssets = LoadAssetsByType<TMP_SpriteAsset>(); if (settings == null || font == null || sprites == null || fontAssets.Length =
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,988," "" imports and declares GLES2 target 2.0: PASS.""); } private static T[] LoadAssetsByType<T>() where T : UnityEngine.Object { string[] guids = AssetDatabase.FindAssets(""t:"" + typeof(T).Name, new[]"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,994,>(); foreach (string guid in guids) { T asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid)); if (asset != null) assets.Add(asset); }
-Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,1075,eturn Activator.CreateInstance(type); if (type.IsClass) { // JsonUtility materializes serializable data classes without calling // user-defined constructors. Match that behavior so
-Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1170,"(GetMethod|GetField|GetProperty|GetType|Type\.GetType|Activator\.CreateInstance|Assembly\.Load|GetCustomAttributes)\s*\(""); Regex dispatchPattern = new Regex(@""\b(SendMessage|BroadcastMessage|Invoke|InvokeR"
-Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1171,"ndMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\(""); Regex seri"
-Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1175,ndMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfTyp
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAsync,1175,Message|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType|Instantiate|Destroy|GetGrid
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1181," string path = PathFor(guids[i]); MonoScript asset = AssetDatabase.LoadAssetAtPath<MonoScript>(path); if (asset == null || !path.EndsWith("".cs"", StringComparison.OrdinalIgnoreCase)) continue"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1233, string path = PathFor(guids[i]); AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path); if (clip == null) continue; EditorCurveBinding[] floatBindings = Animatio
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1372,rrideGuids[i]); AnimatorOverrideController overrideController = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(overridePath); if (overrideController == null) continue; List<KeyVa
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1390,tring path = PathFor(guids[i]); AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path); if (controller == null) continue; AnimatorControllerParameter[] para
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadPrefabContents,1518,"rue), which creates a second root GameObject when // no manager exists. PrefabUtility.LoadPrefabContents then rejects otherwise // valid one-root prefabs. Prime the private singleton with an inactive, // non-persiste"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadPrefabContents,1602,ameObject root = null; try { root = PrefabUtility.LoadPrefabContents(path); if (root != null) { prefabCount++; WalkH
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSetting,1776,"red"", StringComparison.Ordinal); int settingsIndex = gameManager.IndexOf(""LoadSetting()"", StringComparison.Ordinal); bootstrapValid = bootstrap.Contains(""RuntimeInitializeOnLoadMethod(Runti"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSceneAsync,1779,"er.sceneLoaded += OnSceneLoaded"") && bootstrap.Contains(""SceneManager.LoadSceneAsync("") && bootstrap.Contains(""CatalogSceneName,"") && bootstrap.Contains(""LoadSceneM"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSceneMode,1781," bootstrap.Contains(""CatalogSceneName,"") && bootstrap.Contains(""LoadSceneMode.Additive"") && waitIndex >= 0 && settingsIndex > waitIndex; } if (!bootstrap"
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1875, string path = PathFor(guids[i]); Material material = AssetDatabase.LoadAssetAtPath<Material>(path); if (material == null) continue; string shaderPath = material.shader == null ?
-Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1916, { string path = PathFor(guids[i]); Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(path); string fullPath = Path.GetFullPath(path); string source = File.Exists(fullPath)
-Assets/Editor/ProjectAuditRunner.cs,component-lookup,GetComponent<UniversalAdditionalCameraData>(,879, UniversalAdditionalCameraData cameraData = cameras[0].GetComponent<UniversalAdditionalCameraData>(); var serializedCamera = cameraData != null ? new SerializedObject(cameraData) : null;
-Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,614,
-Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,655,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""shader_path,shader_name,lines,grabpass,sample_scene_color,opaque_texture,stencil,blend,zwrite,keywords""",182,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""record_type,clip_path,event_time,function_name,string_parameter,object_parameter,binding_path,binding_type,property_name,key_count""",183,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""prefab_path,game_object_path,component_type,script_path,missing_script""",185,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""scene_path,root_index,game_object_path,active_self,active_in_hierarchy,layer,tag,local_position,local_rotation,local_scale,component_type,script_path""",186,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""material_path,shader_name,shader_path,render_queue,keywords,shader_properties,texture_bindings""",187,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimationClip""",191,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimatorController""",192,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Prefab""",193,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Material""",194,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Shader""",195,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Scene""",196,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AnimationClips""",200,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AnimatorControllers""",201,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs""",202,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Materials""",203,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Shaders""",204,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes""",205,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- TextMesh Pro resource failures: """,243,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Missing scripts in inspected prefabs/scenes""",246,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Animation events""",248,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Animation event function names without a matching indexed C# method""",249,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Persistent UnityEvent calls""",250,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Persistent UnityEvent calls with no matching public target method""",251,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs inspected""",252,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs expected""",253,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes inspected""",254,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes expected""",255,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard ready: """,256,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""09-shader-source-audit.csv""",265,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""02-animation-events.csv""",266,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""04-prefab-components.csv""",268,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""05-scene-hierarchy.csv""",269,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""06-material-shaders.csv""",270,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""", TextMesh Pro resource failures=""",293,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""", prefabs=""",301,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""", scenes=""",302,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Strict JsonUtility round-trip gate: every public field in each of the 28 network DTOs is populated with a non-default fixture and compared after deserialization.""",349,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SynGrid""",356,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""valid special-mode payload with no regular zombie splits""",453,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""negative zombie split""",473,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unknown zombie enum""",477,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""exclusive lock prevents concurrent migration""",603,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/level0.unity""",865,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""## TextMesh Pro Resources""",912,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/TMP Settings.asset""",915,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/fonts & materials/LiberationSans SDF.asset""",917,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/sprite assets/EmojiOne.asset""",919,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: one or more TMP Settings, TMP_FontAsset or TMP_SpriteAsset resources could not be loaded by their current package types.""",927,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader""",954,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/TextMesh Pro/Shaders/TMP_Sprite.shader""",957,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: required GLES2 TMP shader source is missing: """,970,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: TMP shader """,979,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- TMP shader """,984,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""material""",1003,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""" has no resolvable material/shader.""",1010,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Mobile_Distance Field.shader""",1015,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Sprite.shader""",1016,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Distance Field.shader""",1017,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""" still references a DummyShaderTextExporter shader.""",1020,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""" material resolves to """,1024,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(Awake|OnEnable|Start|Update|FixedUpdate|LateUpdate|OnDisable|OnDestroy|OnValidate|Reset|OnAnimatorMove|OnMouseDown|OnMouseUp|OnMouseEnter|OnMouseExit|OnMouseOver)\s*\(""",1169,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\(""",1171,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType|Instantiate|Destroy|GetGridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""",1175,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""dynamic-dispatch/gameplay/network/pooling""",1199,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""(anim|prefab|resource|scene|event|rpc|network|shader|material|pool|grid|plant|zombie)""",1204,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""event""",1264,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Animation clips inspected for AnimationEvents: """,1270,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimatorOverrideController""",1368,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Animator controller layers, states, blend-tree motions, transitions and conditions indexed: """,1406,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-null-target""",1496,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-method-candidate:""",1497,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-method-not-found""",1497,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: FTRuntime.SwfManager type not found; no guard installed.""",1530,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: private _instance field not found; no guard installed.""",1537,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: existing manager instance reused.""",1546,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: inactive temporary singleton installed to prevent Edit Mode callbacks from creating extra prefab roots.""",1566,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""prefab-load-error: """,1611,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Prefabs traversed with component and serialized-reference inspection: """,1618,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""scene-load-error: """,1639,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Scenes opened and traversed: """,1647,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""## FrontendCatalog additive scene migration""",1653,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/level0.unity""",1654,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/FrontendCatalog.unity""",1655,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AwardScene""",1656,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Four catalog roots moved to additive scene; no duplicates in level0: """,1703,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs""",1768,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""while (FrontendCatalogSceneBootstrap.IsRequired""",1775,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)""",1777,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SceneManager.sceneLoaded += OnSceneLoaded""",1778,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SceneManager.LoadSceneAsync(""",1779,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""CatalogSceneName,""",1780,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,"""LoadSceneMode.Additive""",1781,
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,368,"i++) { string name = dtoNames[i]; Type dtoType = assembly.GetType(""SocketSave."" + name); if (dtoType == null) { dtoRoundTripFailures++;"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,400,"0); } catch (Exception exception) { error = exception.GetType().Name + "": "" + exception.Message; } if (!passed) { dtoRoundTripFailures++;"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,778,"es++; Summary.AppendLine(""- Generated frame mesh cleanup: FAIL; "" + exception.GetType().Name + "": "" + exception.Message); } finally { if (asset != null) U"
+Assets/Editor/ProjectAuditRunner.cs,reflection,Activator.CreateInstance(,1065,"s()[0] : typeof(object); var list = (System.Collections.IList)Activator.CreateInstance(type); list.Add(CreateDtoFixture(elementType, seed, depth + 1)); list.Add(CreateDtoFixture(eleme"
+Assets/Editor/ProjectAuditRunner.cs,reflection,Activator.CreateInstance(,1072,1)); return list; } if (type.IsValueType) return Activator.CreateInstance(type); if (type.IsClass) { // JsonUtility materializes serializable data classes without ca
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1425,"target.AppendLine(string.Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(scriptPath), ""false"" })); SerializedObject serialized; try { serialized = new Serializ"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1445,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), Csv(reference.name), Csv(reference.GetType().FullName),"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1446,"), Csv(property.propertyPath), Csv(reference.name), Csv(reference.GetType().FullName), Csv(referencePath), Csv(referenceGuid), localId.ToString(), ""serialized-reference"""
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1454,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), """", """", """", """", """", ""missing-object-reference"""
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1476, { System.Reflection.MethodInfo[] methods = eventTarget.GetType().GetMethods( System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Publi
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1493,".Join("","", new[] { Csv(assetPath), Csv(objectPath), Csv(component.GetType().FullName), Csv(property.propertyPath), Csv(property.stringValue), Csv("
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1495,"property.stringValue), Csv(eventTarget == null ? """" : eventTarget.GetType().FullName), Csv(eventTarget == null ? """" : AssetDatabase.GetAssetPath(eventTarget)),"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1527," < assemblies.Length && managerType == null; i++) managerType = assemblies[i].GetType(""FTRuntime.SwfManager"", false); if (managerType == null) { Summary.AppendLine(""- SWF prefab"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetField(,1535,"nstalled.""); return; } swfManagerInstanceField = managerType.GetField(""_instance"", BindingFlags.Static | BindingFlags.NonPublic); if (swfManagerInstanceField == null) {"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1793,"+; Summary.AppendLine(""- FrontendCatalog migration audit: FAIL; "" + exception.GetType().Name + "": "" + exception.Message); } finally { if (closeTarget && targetScene.IsVal"
+Assets/Editor/ProjectAuditRunner.cs,reflection,GetType(,1860,"Scale.ToString(""R"")), Csv(component == null ? ""MissingScript"" : component.GetType().FullName), Csv(scriptPath) })); InspectComponent(scenePath, hierarchyPath, component, Referenc"
+Assets/Editor/ProjectAuditRunner.cs,network,ServerRpc,1176,"estroy|GetGridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\"""");"
+Assets/Editor/ProjectAuditRunner.cs,network,ClientRpc,1176,"GridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\""""); for (i"
+Assets/Editor/ProjectAuditRunner.cs,network,ProcessGameMessage,1176,"dPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""); Regex stringDetailPattern = new Regex(""\""([^\""\\\\]|\\\\.){2,}\""""); for (int i = 0; i < guids"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,237," DTO failures: "" + dtoSerializableRoundTripFailures + "".""); Summary.AppendLine(""- LoadLVBag validation failures: "" + loadLVBagValidationFailures + "".""); Summary.AppendLine(""- Windows storage migration se"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,288," "" (serializable failures="" + dtoSerializableRoundTripFailures + "")"" + "", LoadLVBag validation failures="" + loadLVBagValidationFailures + "", Windows migration service failures="" + windows"
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,349," } private static void AuditDtoJsonRoundTrips() { Summary.AppendLine(""## JsonUtility DTO round-trip tests""); Summary.AppendLine(""- Strict JsonUtility round-trip gate: every public field in each of"
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,350,"y.AppendLine(""## JsonUtility DTO round-trip tests""); Summary.AppendLine(""- Strict JsonUtility round-trip gate: every public field in each of the 28 network DTOs is populated with a non-default fixture and compared"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,356,"n"", ""CardSpawn"", ""ClickedSun"", ""JoinTeamApply"", ""ConnectInfo"", ""PlayerInfo"", ""LoadLVBag"", ""OnlinePlayerInfo"", ""SlotMchBag"", ""SynGrid"", ""AddCardBag"", ""SelectCard"", ""VaseSpawn"", ""Portal"
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,393," { object source = CreateDtoFixture(dtoType, seed, 0); json = JsonUtility.ToJson(source); object copy = JsonUtility.FromJson(json, dtoType); passed = source != null && c"
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,394,"oType, seed, 0); json = JsonUtility.ToJson(source); object copy = JsonUtility.FromJson(json, dtoType); passed = source != null && copy != null && AreDtoValuesEquivalent("
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,414,"ng.IsNullOrEmpty(error) ? """" : ""; error="" + error)); } private static SocketSave.LoadLVBag CreateValidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0,"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,416,"ic SocketSave.LoadLVBag CreateValidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0, LvName = ""Audit fixture"", LvId = 1, NameList ="
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,418,"lidLoadLVBagFixture() { return new SocketSave.LoadLVBag { LoadType = 0, LvName = ""Audit fixture"", LvId = 1, NameList = new List<string> { ""AuditPlayer"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadMapTypes,428," BankType = BankType.Normal, SeedBankType = SeedBankType.SunBank, LoadMapTypes = new List<MapType> { MapType.FrontYard }, LvSpStates = new List<LVSpState>(), ZTypesSplit = ne"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,435," }; } private static void RecordLoadLVBagValidationCase(string name, SocketSave.LoadLVBag bag, bool expectedValid) { string error; bool actualValid = LoadLVBagValidator.TryValidate(bag, out"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBagValidator,438,"LoadLVBag bag, bool expectedValid) { string error; bool actualValid = LoadLVBagValidator.TryValidate(bag, out error); bool passed = actualValid == expectedValid; if (!passed) loadL"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,449," private static void AuditLoadLVBagValidation() { Summary.AppendLine(""## LoadLVBag preflight validation""); RecordLoadLVBagValidationCase(""valid regular level payload"", CreateValidLoadLVBagFixtur"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadLVBag,452,"(""valid regular level payload"", CreateValidLoadLVBagFixture(), true); SocketSave.LoadLVBag bag = CreateValidLoadLVBagFixture(); bag.ZTypesSplit.Clear(); RecordLoadLVBagValidationCase(""valid spec"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,458,"se(""null payload"", null, false); bag = CreateValidLoadLVBagFixture(); bag.LoadType = 1; RecordLoadLVBagValidationCase(""non-start LoadType"", bag, false); bag = CreateValidLoadLVBagFixture"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadType,459,"VBagFixture(); bag.LoadType = 1; RecordLoadLVBagValidationCase(""non-start LoadType"", bag, false); bag = CreateValidLoadLVBagFixture(); bag.NameList = null; RecordLoadLVBagValidat"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadMapTypes,470,"omplete BoolTypes"", bag, false); bag = CreateValidLoadLVBagFixture(); bag.LoadMapTypes[0] = MapType.Nope; RecordLoadLVBagValidationCase(""empty map enum"", bag, false); bag = CreateValidLoadLV"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,802,(guid); UniversalRenderPipelineAsset pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path); if (pipeline == null) { renderer2DConfigur
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,915,"y.AppendLine(""## TextMesh Pro Resources""); TMP_Settings settings = AssetDatabase.LoadAssetAtPath<TMP_Settings>( ""Assets/Resources/TMP Settings.asset""); TMP_FontAsset font = AssetDatabase.LoadAsset"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,917," ""Assets/Resources/TMP Settings.asset""); TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>( ""Assets/Resources/fonts & materials/LiberationSans SDF.asset""); TMP_SpriteAsset spr"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,919,"s & materials/LiberationSans SDF.asset""); TMP_SpriteAsset sprites = AssetDatabase.LoadAssetAtPath<TMP_SpriteAsset>( ""Assets/Resources/sprite assets/EmojiOne.asset""); TMP_FontAsset[] fontAssets = Lo"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,921," ""Assets/Resources/sprite assets/EmojiOne.asset""); TMP_FontAsset[] fontAssets = LoadAssetsByType<TMP_FontAsset>(); TMP_SpriteAsset[] spriteAssets = LoadAssetsByType<TMP_SpriteAsset>(); if (settings ="
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,922, fontAssets = LoadAssetsByType<TMP_FontAsset>(); TMP_SpriteAsset[] spriteAssets = LoadAssetsByType<TMP_SpriteAsset>(); if (settings == null || font == null || sprites == null || fontAssets.Length =
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetsByType,989," "" imports and declares GLES2 target 2.0: PASS.""); } private static T[] LoadAssetsByType<T>() where T : UnityEngine.Object { string[] guids = AssetDatabase.FindAssets(""t:"" + typeof(T).Name, new[]"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,995,>(); foreach (string guid in guids) { T asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid)); if (asset != null) assets.Add(asset); }
+Assets/Editor/ProjectAuditRunner.cs,save-load,JsonUtility,1076,eturn Activator.CreateInstance(type); if (type.IsClass) { // JsonUtility materializes serializable data classes without calling // user-defined constructors. Match that behavior so
+Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1171,"(GetMethod|GetField|GetProperty|GetType|Type\.GetType|Activator\.CreateInstance|Assembly\.Load|GetCustomAttributes)\s*\(""); Regex dispatchPattern = new Regex(@""\b(SendMessage|BroadcastMessage|Invoke|InvokeR"
+Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1172,"ndMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\(""); Regex seri"
+Assets/Editor/ProjectAuditRunner.cs,save-load,Load,1176,ndMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfTyp
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAsync,1176,Message|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType|Instantiate|Destroy|GetGrid
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1182," string path = PathFor(guids[i]); MonoScript asset = AssetDatabase.LoadAssetAtPath<MonoScript>(path); if (asset == null || !path.EndsWith("".cs"", StringComparison.OrdinalIgnoreCase)) continue"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1234, string path = PathFor(guids[i]); AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path); if (clip == null) continue; EditorCurveBinding[] floatBindings = Animatio
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1373,rrideGuids[i]); AnimatorOverrideController overrideController = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(overridePath); if (overrideController == null) continue; List<KeyVa
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1391,tring path = PathFor(guids[i]); AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path); if (controller == null) continue; AnimatorControllerParameter[] para
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadPrefabContents,1519,"rue), which creates a second root GameObject when // no manager exists. PrefabUtility.LoadPrefabContents then rejects otherwise // valid one-root prefabs. Prime the private singleton with an inactive, // non-persiste"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadPrefabContents,1603,ameObject root = null; try { root = PrefabUtility.LoadPrefabContents(path); if (root != null) { prefabCount++; WalkH
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSetting,1777,"red"", StringComparison.Ordinal); int settingsIndex = gameManager.IndexOf(""LoadSetting()"", StringComparison.Ordinal); bootstrapValid = bootstrap.Contains(""RuntimeInitializeOnLoadMethod(Runti"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSceneAsync,1780,"er.sceneLoaded += OnSceneLoaded"") && bootstrap.Contains(""SceneManager.LoadSceneAsync("") && bootstrap.Contains(""CatalogSceneName,"") && bootstrap.Contains(""LoadSceneM"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadSceneMode,1782," bootstrap.Contains(""CatalogSceneName,"") && bootstrap.Contains(""LoadSceneMode.Additive"") && waitIndex >= 0 && settingsIndex > waitIndex; } if (!bootstrap"
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1876, string path = PathFor(guids[i]); Material material = AssetDatabase.LoadAssetAtPath<Material>(path); if (material == null) continue; string shaderPath = material.shader == null ?
+Assets/Editor/ProjectAuditRunner.cs,save-load,LoadAssetAtPath,1917, { string path = PathFor(guids[i]); Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(path); string fullPath = Path.GetFullPath(path); string source = File.Exists(fullPath)
+Assets/Editor/ProjectAuditRunner.cs,component-lookup,GetComponent<UniversalAdditionalCameraData>(,880, UniversalAdditionalCameraData cameraData = cameras[0].GetComponent<UniversalAdditionalCameraData>(); var serializedCamera = cameraData != null ? new SerializedObject(cameraData) : null;
+Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,615,
+Assets/Editor/ProjectAuditRunner.cs,unity-callback,Start,656,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""shader_path,shader_name,lines,grabpass,sample_scene_color,opaque_texture,stencil,blend,zwrite,keywords""",183,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""record_type,clip_path,event_time,function_name,string_parameter,object_parameter,binding_path,binding_type,property_name,key_count""",184,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""prefab_path,game_object_path,component_type,script_path,missing_script""",186,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""scene_path,root_index,game_object_path,active_self,active_in_hierarchy,layer,tag,local_position,local_rotation,local_scale,component_type,script_path""",187,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""material_path,shader_name,shader_path,render_queue,keywords,shader_properties,texture_bindings""",188,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimationClip""",192,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimatorController""",193,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Prefab""",194,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Material""",195,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Shader""",196,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:Scene""",197,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AnimationClips""",201,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AnimatorControllers""",202,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs""",203,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Materials""",204,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Shaders""",205,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes""",206,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- TextMesh Pro resource failures: """,244,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Missing scripts in inspected prefabs/scenes""",247,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Animation events""",249,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Animation event function names without a matching indexed C# method""",250,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Persistent UnityEvent calls""",251,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Persistent UnityEvent calls with no matching public target method""",252,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs inspected""",253,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Prefabs expected""",254,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes inspected""",255,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Scenes expected""",256,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard ready: """,257,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""09-shader-source-audit.csv""",266,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""02-animation-events.csv""",267,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""04-prefab-components.csv""",269,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""05-scene-hierarchy.csv""",270,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""06-material-shaders.csv""",271,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""", TextMesh Pro resource failures=""",294,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""", prefabs=""",302,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""", scenes=""",303,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Strict JsonUtility round-trip gate: every public field in each of the 28 network DTOs is populated with a non-default fixture and compared after deserialization.""",350,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SynGrid""",357,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""valid special-mode payload with no regular zombie splits""",454,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""negative zombie split""",474,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unknown zombie enum""",478,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""exclusive lock prevents concurrent migration""",604,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/level0.unity""",866,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""## TextMesh Pro Resources""",913,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/TMP Settings.asset""",916,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/fonts & materials/LiberationSans SDF.asset""",918,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Resources/sprite assets/EmojiOne.asset""",920,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: one or more TMP Settings, TMP_FontAsset or TMP_SpriteAsset resources could not be loaded by their current package types.""",928,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader""",955,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/TextMesh Pro/Shaders/TMP_Sprite.shader""",958,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: required GLES2 TMP shader source is missing: """,971,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- FAIL: TMP shader """,980,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- TMP shader """,985,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""material""",1004,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""" has no resolvable material/shader.""",1011,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Mobile_Distance Field.shader""",1016,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Sprite.shader""",1017,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Shader/TextMeshPro_Distance Field.shader""",1018,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""" still references a DummyShaderTextExporter shader.""",1021,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""" material resolves to """,1025,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(Awake|OnEnable|Start|Update|FixedUpdate|LateUpdate|OnDisable|OnDestroy|OnValidate|Reset|OnAnimatorMove|OnMouseDown|OnMouseUp|OnMouseEnter|OnMouseExit|OnMouseOver)\s*\(""",1170,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType)\s*\(""",1172,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""\b(SendMessage|BroadcastMessage|Invoke|InvokeRepeating|StartCoroutine|StopCoroutine|Resources\.Load|Addressables\.LoadAssetAsync|GetComponent|GetComponentInChildren|GetComponentInParent|FindObjectOfType|FindObjectsOfType|Instantiate|Destroy|GetGridByWorldPos|GetFarestGrid|PlantConfirm|ReplacePlant|PlaceOn|GetObj|ReturnObj|ServerRpc|ClientRpc|ProcessGameMessage)\s*\(""",1176,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""dynamic-dispatch/gameplay/network/pooling""",1200,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""(anim|prefab|resource|scene|event|rpc|network|shader|material|pool|grid|plant|zombie)""",1205,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""event""",1265,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Animation clips inspected for AnimationEvents: """,1271,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""t:AnimatorOverrideController""",1369,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Animator controller layers, states, blend-tree motions, transitions and conditions indexed: """,1407,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-null-target""",1497,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-method-candidate:""",1498,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""unityevent-method-not-found""",1498,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: FTRuntime.SwfManager type not found; no guard installed.""",1531,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: private _instance field not found; no guard installed.""",1538,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: existing manager instance reused.""",1547,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- SWF prefab-load guard: inactive temporary singleton installed to prevent Edit Mode callbacks from creating extra prefab roots.""",1567,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""prefab-load-error: """,1612,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Prefabs traversed with component and serialized-reference inspection: """,1619,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""scene-load-error: """,1640,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Scenes opened and traversed: """,1648,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""## FrontendCatalog additive scene migration""",1654,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/level0.unity""",1655,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scenes/FrontendCatalog.unity""",1656,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""AwardScene""",1657,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""- Four catalog roots moved to additive scene; no duplicates in level0: """,1704,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs""",1769,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""while (FrontendCatalogSceneBootstrap.IsRequired""",1776,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)""",1778,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SceneManager.sceneLoaded += OnSceneLoaded""",1779,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""SceneManager.LoadSceneAsync(""",1780,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""CatalogSceneName,""",1781,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,"""LoadSceneMode.Additive""",1782,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,"""');
                     i++;
                 }
@@ -847,7 +856,7 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,"""');
         for (int i = 0; i < components.Length; i++)
         {
             Component component = components[i];
-            string scriptPath = """,1818,
+            string scriptPath = """,1819,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""";
             MonoBehaviour behaviour = component as MonoBehaviour;
             if (behaviour != null)
@@ -855,11 +864,11 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,""";
                 MonoScript script = MonoScript.FromMonoBehaviour(behaviour);
                 if (script != null) scriptPath = AssetDatabase.GetAssetPath(script);
             }
-            Scenes.AppendLine(string.Join(""",1846,
+            Scenes.AppendLine(string.Join(""",1847,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", new[] {
                 Csv(scenePath), rootIndex.ToString(), Csv(hierarchyPath),
                 root.activeSelf.ToString(), root.activeInHierarchy.ToString(), root.layer.ToString(),
-                Csv(root.tag), Csv(root.transform.localPosition.ToString(""",1853,
+                Csv(root.tag), Csv(root.transform.localPosition.ToString(""",1854,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : component.GetType().FullName), Csv(scriptPath)
             }));
             InspectComponent(scenePath, hierarchyPath, component, References, true, scenePath, rootIndex);
@@ -867,7 +876,7 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : component.GetType().Fu
         for (int i = 0; i < root.transform.childCount; i++)
         {
             Transform child = root.transform.GetChild(i);
-            WalkSceneObject(child.gameObject, scenePath, rootIndex, hierarchyPath + """,1859,
+            WalkSceneObject(child.gameObject, scenePath, rootIndex, hierarchyPath + """,1860,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + child.name);
         }
     }
@@ -879,7 +888,7 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + child.name);
             string path = PathFor(guids[i]);
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null) continue;
-            string shaderPath = material.shader == null ? """,1866,
+            string shaderPath = material.shader == null ? """,1867,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : AssetDatabase.GetAssetPath(material.shader);
             List<string> properties = new List<string>();
             List<string> textures = new List<string>();
@@ -890,51 +899,51 @@ Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : AssetDatabase.GetAsset
                 {
                     string propertyName = ShaderUtil.GetPropertyName(material.shader, p);
                     ShaderUtil.ShaderPropertyType propertyType = ShaderUtil.GetPropertyType(material.shader, p);
-                    properties.Add(propertyName + """,1877,
+                    properties.Add(propertyName + """,1878,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + propertyType);
                     if (propertyType == ShaderUtil.ShaderPropertyType.TexEnv)
                     {
                         Texture texture = material.GetTexture(propertyName);
-                        textures.Add(propertyName + """,1887,
+                        textures.Add(propertyName + """,1888,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : AssetDatabase.GetAssetPath(texture)));
                     }
                 }
             }
-            Materials.AppendLine(string.Join(""",1891,
+            Materials.AppendLine(string.Join(""",1892,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", new[] {
-                Csv(path), Csv(material.shader == null ? """,1895,
+                Csv(path), Csv(material.shader == null ? """,1896,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : material.shader.name), Csv(shaderPath),
-                material.renderQueue.ToString(), Csv(string.Join(""",1896,
+                material.renderQueue.ToString(), Csv(string.Join(""",1897,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", material.shaderKeywords)),
-                Csv(string.Join(""",1897,
+                Csv(string.Join(""",1898,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + guids.Length);
         Summary.AppendLine();
     }
 
     private static void AuditShaders(string[] guids)
     {
-        Regex grab = new Regex(@""",1901,
+        Regex grab = new Regex(@""",1902,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", RegexOptions.Multiline);
         for (int i = 0; i < guids.Length; i++)
         {
             string path = PathFor(guids[i]);
             Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
             string fullPath = Path.GetFullPath(path);
-            string source = File.Exists(fullPath) ? File.ReadAllText(fullPath) : """,1912,
+            string source = File.Exists(fullPath) ? File.ReadAllText(fullPath) : """,1913,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""";
-            ShaderDetails.AppendLine(string.Join(""",1918,
+            ShaderDetails.AppendLine(string.Join(""",1919,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""", new[] {
-                Csv(path), Csv(shader == null ? """,1919,
+                Csv(path), Csv(shader == null ? """,1920,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""" : shader.name),
                 source.Split('\n').Length.ToString(), grab.Matches(source).Count.ToString(),
                 sample.Matches(source).Count.ToString(), opaque.Matches(source).Count.ToString(),
                 stencil.Matches(source).Count.ToString(), blend.Matches(source).Count.ToString(),
-                zwrite.Matches(source).Count.ToString(), Csv(""",1920,
+                zwrite.Matches(source).Count.ToString(), Csv(""",1921,
 Assets/Editor/ProjectAuditRunner.cs,contract-string,""");
         EditorBuildSettingsScene[] buildScenes = EditorBuildSettings.scenes;
         for (int i = 0; i < buildScenes.Length; i++)
-            Summary.AppendLine(""",1933,
-Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + (buildScenes[i].enabled ? """,1936,
+            Summary.AppendLine(""",1934,
+Assets/Editor/ProjectAuditRunner.cs,contract-string,""" + (buildScenes[i].enabled ? """,1937,
 Assets/Editor/SceneOwnershipReferenceAudit.cs,reflection,GetType(,137," gameObject.activeInHierarchy.ToString(), i.ToString(), Csv(component.GetType().FullName), Csv(componentId), Csv(scriptPath), PrefabUtility.IsPartOfPrefabInstance(component).ToSt"
 Assets/Editor/SceneOwnershipReferenceAudit.cs,reflection,GetType(,187,", Csv(gameObjectId), componentOrder.ToString(), Csv(component.GetType().FullName), Csv(componentId), Csv(scriptPath), Csv(property.propertyPath), targetKind, Csv("
 Assets/Editor/SceneOwnershipReferenceAudit.cs,reflection,GetType(,188,"perty.propertyPath), targetKind, Csv(target.name), Csv(target.GetType().FullName), Csv(targetScenePath), Csv(targetPath), Csv(targetGameObjectId), Csv(targetCompo"
@@ -1327,53 +1336,53 @@ Assets/Scripts/00_Core/GameManager.cs,save-load,LoadStartScence,865, if (StartSc
 Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,870,stance.LoadStartScence(false); } if (!startupLoad) { SaveUserInfo(); FirstLoadLvSeries(); LoadStatsAndAchievements(); } } public void SaveUser
 Assets/Scripts/00_Core/GameManager.cs,save-load,LoadStatsAndAchievements,874,oad) { SaveUserInfo(); FirstLoadLvSeries(); LoadStatsAndAchievements(); } } public void SaveUserInfo() { if (LocalPlayerSave == null || !IsValidPro
 Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,878,LoadLvSeries(); LoadStatsAndAchievements(); } } public void SaveUserInfo() { if (LocalPlayerSave == null || !IsValidProfileDirectory(lastSavePath)) {
-Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,980,"eFileName ); TryWriteSaveFile( file, Encrypt(JsonUtility.ToJson(LocalPlayerSave)), ""Player save"" ); } public void SaveSAInfo() { if (St"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSAInfo,985,"ity.ToJson(LocalPlayerSave)), ""Player save"" ); } public void SaveSAInfo() { if (StatsAcvSave == null || !IsValidProfileDirectory(lastSavePath)) { r"
-Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1001,"eFileName ); TryWriteSaveFile( file, Encrypt(JsonUtility.ToJson(StatsAcvSave)), ""Statistics and achievements save"" ); } public void AddNewPlant("
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,1030, } LocalPlayerSave.UnlockedPlants.Add( plantType ); SaveUserInfo(); if (LocalPlayerSave.UnlockedPlants.Count >= 49 && AcvmentManager.Instance != null) {
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLvInfo,1049,"ies(CurrLvSeries); if (currentSeries == 0 || series != currentSeries) LoadLvInfo(series); List<LvSave> targetSaves = LevelProgressStore.GetSaves(CurrLvSeries, LVid); if (targetSaves ="
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLvInfo,1065,"LVid) return save; } return null; } public void LoadLvInfo(int SeriesId) { if (!TryGetSelectedSeriesCounts( out int adventure, out int"
-Assets/Scripts/00_Core/GameManager.cs,save-load,Load,1085," ""Wsave"" + SeriesId + FixedInfo.FileExtension); CurrLvSeries = LevelProgressStore.Load( file, legacyFile, SeriesId, adventure, miniGame,"
-Assets/Scripts/00_Core/GameManager.cs,save-load,Save,1100,": "" + loadedFromPath); if (migratedAlternateFile) LevelProgressStore.Save(file, CurrLvSeries, keyChars, ""Migrated level progress""); } public bool TryGetSelectedSeriesCounts( ou"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveLvInfo,1123, miniGameCount = 0; puzzleCount = 0; return false; } public void SaveLvInfo(bool saveCurrLv) { if (CurrLvSeries == null || LV.Instance == null || !IsValidProfi
-Assets/Scripts/00_Core/GameManager.cs,save-load,Save,1158,", ""Wsave"" + series + "".config"" ); LevelProgressStore.Save(file, CurrLvSeries, keyChars); } private bool IsValidProfileDirectory(string path) { return Profil"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1163,"ory(string path) { return ProfileStorageService.IsValidProfileDirectory(path, SavePath); } private void LoadSetting() { string file = Path.Combine( SavePath,"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadSetting,1166,"rn ProfileStorageService.IsValidProfileDirectory(path, SavePath); } private void LoadSetting() { string file = Path.Combine( SavePath, FixedInfo.SettingInfo"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1170," void LoadSetting() { string file = Path.Combine( SavePath, FixedInfo.SettingInfoName ); int qualityLevelCount = QualitySettings.names != null"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveInit,1191,e != null && UIManager.Instance.SetPanel != null) UIManager.Instance.SetPanel.SaveInit(setting); lastSavePath = ResolveSavedProfilePath(setting.lastLoadSavePath); if (!string.IsNullOrWhiteS
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSetting,1202,"d.""); } Screen.fullScreen = setting.isFullScreen; } public void SaveSetting() { if (string.IsNullOrEmpty(SavePath)) return; var setPanel = UIManager.Instance != n"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1204,isFullScreen; } public void SaveSetting() { if (string.IsNullOrEmpty(SavePath)) return; var setPanel = UIManager.Instance != null ? UIManager.Instance.SetPanel
-Assets/Scripts/00_Core/GameManager.cs,save-load,Save,1253,"stenceContext.CardSelector; currentSetting = setting; GameSettingsStore.Save( Path.Combine(SavePath, FixedInfo.SettingInfoName), setting ); } private bool"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1254," currentSetting = setting; GameSettingsStore.Save( Path.Combine(SavePath, FixedInfo.SettingInfoName), setting ); } private bool IsManagedCustomContentFile(string f"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomMapFile,1291," path: "" + exception.Message); return false; } } public bool SaveCustomMapFile(CustomMapSave map) { if (map == null || !IsManagedCustomContentFile(map.SavePath, ""maps"")) retu"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1293,"pFile(CustomMapSave map) { if (map == null || !IsManagedCustomContentFile(map.SavePath, ""maps"")) return false; return TryWriteSaveFile( map.SavePath, Encrypt(Jso"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1297,"ath, ""maps"")) return false; return TryWriteSaveFile( map.SavePath, Encrypt(JsonUtility.ToJson(map)), ""Custom map"" ); } public bool SaveCustomLev"
-Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1298,"rn false; return TryWriteSaveFile( map.SavePath, Encrypt(JsonUtility.ToJson(map)), ""Custom map"" ); } public bool SaveCustomLevelFile(CustomLevelSave level)"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomLevelFile,1303,"rypt(JsonUtility.ToJson(map)), ""Custom map"" ); } public bool SaveCustomLevelFile(CustomLevelSave level) { if (level == null || !IsManagedCustomContentFile(level.SavePath, ""levels""))"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1305,"stomLevelSave level) { if (level == null || !IsManagedCustomContentFile(level.SavePath, ""levels"")) return false; return TryWriteSaveFile( level.SavePath, Encrypt"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1309," ""levels"")) return false; return TryWriteSaveFile( level.SavePath, Encrypt(JsonUtility.ToJson(level)), ""Custom level"" ); } private bool DeleteMa"
-Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1310," false; return TryWriteSaveFile( level.SavePath, Encrypt(JsonUtility.ToJson(level)), ""Custom level"" ); } private bool DeleteManagedCustomContentFile( s"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1359,ference(CustomMapSave map) { if (map == null || string.IsNullOrWhiteSpace(map.SavePath)) return string.Empty; string mapFileName = Path.GetFileName(map.SavePath); if (string.IsN
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1362,ath)) return string.Empty; string mapFileName = Path.GetFileName(map.SavePath); if (string.IsNullOrEmpty(mapFileName)) return string.Empty; List<CustomLevelSave> levels
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1366,ty(mapFileName)) return string.Empty; List<CustomLevelSave> levels = LoadCustomLevelFileInternal(false); if (levels == null) return string.Empty; for (int i = 0; i < levels.Count; i++)
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1429," return false; } return DeleteManagedCustomContentFile( map.SavePath, ""maps"", ""custom map"" ); } public bool DeleteCustomLevelFile(CustomLevelSave l"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1439,"return level != null && DeleteManagedCustomContentFile( level.SavePath, ""levels"", ""custom level"" ); } public List<CustomMapSave> LoadCust"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFile,1445,"els"", ""custom level"" ); } public List<CustomMapSave> LoadCustomMapFile() { return LoadCustomMapFileInternal(true); } public List<CustomMapSave> LoadCustomMapFile(bool cr"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1447, ); } public List<CustomMapSave> LoadCustomMapFile() { return LoadCustomMapFileInternal(true); } public List<CustomMapSave> LoadCustomMapFile(bool createDefault) { return LoadCustomMapFi
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFile,1450, { return LoadCustomMapFileInternal(true); } public List<CustomMapSave> LoadCustomMapFile(bool createDefault) { return LoadCustomMapFileInternal(createDefault); } private List<CustomMapSav
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1452, public List<CustomMapSave> LoadCustomMapFile(bool createDefault) { return LoadCustomMapFileInternal(createDefault); } private List<CustomMapSave> LoadCustomMapFileInternal(bool createDefault) { List
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1455, return LoadCustomMapFileInternal(createDefault); } private List<CustomMapSave> LoadCustomMapFileInternal(bool createDefault) { List<CustomMapSave> list = new List<CustomMapSave>(); string pat
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1542,l) map.tileTypes = new List<TileType>(); map.SavePath = canonicalPath; loadedCanonicalPaths.Add(canonicalPath); if (isLegacyFile ||
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomMapFile,1547," if (isLegacyFile || isBackupFile) { SaveCustomMapFile(map); Debug.Log( ""[GameManager] Recovered custom map from "" +"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1571," try { CreateNewCustomMap(); return LoadCustomMapFileInternal(false); } catch (System.Exception exception) { Debug.LogError(""[Gam"
-Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1637," TryWriteSaveFile( Path.Combine(path, name + "".config""), Encrypt(JsonUtility.ToJson(map)), ""Default custom map"" ); } public List<CustomLevelSave> LoadCustomLevelFile()"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFile,1642,"ap)), ""Default custom map"" ); } public List<CustomLevelSave> LoadCustomLevelFile() { return LoadCustomLevelFileInternal(true); } private List<CustomLevelSave> LoadCustomLevelFileI"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1644, ); } public List<CustomLevelSave> LoadCustomLevelFile() { return LoadCustomLevelFileInternal(true); } private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault) { List<Cust
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1647, return LoadCustomLevelFileInternal(true); } private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault) { List<CustomLevelSave> list = new List<CustomLevelSave>(); string
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1733, level.mapTypes = new List<MapType>(); level.SavePath = canonicalPath; loadedCanonicalPaths.Add(canonicalPath); if (isLegacyFile ||
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomLevelFile,1738," if (isLegacyFile || isBackupFile) { SaveCustomLevelFile(level); Debug.Log( ""[GameManager] Recovered custom level from "" +"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1762," try { CreateNewCustomLv(); return LoadCustomLevelFileInternal(false); } catch (System.Exception exception) { Debug.LogError(""[Gam"
-Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1833," TryWriteSaveFile( Path.Combine(path, name + "".config""), Encrypt(JsonUtility.ToJson(level)), ""Default custom level"" ); } }"
+Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,981,"eFileName ); TryWriteSaveFile( file, Encrypt(JsonUtility.ToJson(LocalPlayerSave)), ""Player save"" ); } public void SaveSAInfo() { if (St"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSAInfo,986,"ity.ToJson(LocalPlayerSave)), ""Player save"" ); } public void SaveSAInfo() { if (StatsAcvSave == null || !IsValidProfileDirectory(lastSavePath)) { r"
+Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1002,"eFileName ); TryWriteSaveFile( file, Encrypt(JsonUtility.ToJson(StatsAcvSave)), ""Statistics and achievements save"" ); } public void AddNewPlant("
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,1031, } LocalPlayerSave.UnlockedPlants.Add( plantType ); SaveUserInfo(); if (LocalPlayerSave.UnlockedPlants.Count >= 49 && AcvmentManager.Instance != null) {
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLvInfo,1050,"ies(CurrLvSeries); if (currentSeries == 0 || series != currentSeries) LoadLvInfo(series); List<LvSave> targetSaves = LevelProgressStore.GetSaves(CurrLvSeries, LVid); if (targetSaves ="
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLvInfo,1066,"LVid) return save; } return null; } public void LoadLvInfo(int SeriesId) { if (!TryGetSelectedSeriesCounts( out int adventure, out int"
+Assets/Scripts/00_Core/GameManager.cs,save-load,Load,1086," ""Wsave"" + SeriesId + FixedInfo.FileExtension); CurrLvSeries = LevelProgressStore.Load( file, legacyFile, SeriesId, adventure, miniGame,"
+Assets/Scripts/00_Core/GameManager.cs,save-load,Save,1101,": "" + loadedFromPath); if (migratedAlternateFile) LevelProgressStore.Save(file, CurrLvSeries, keyChars, ""Migrated level progress""); } public bool TryGetSelectedSeriesCounts( ou"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveLvInfo,1124, miniGameCount = 0; puzzleCount = 0; return false; } public void SaveLvInfo(bool saveCurrLv) { if (CurrLvSeries == null || LV.Instance == null || !IsValidProfi
+Assets/Scripts/00_Core/GameManager.cs,save-load,Save,1159,", ""Wsave"" + series + "".config"" ); LevelProgressStore.Save(file, CurrLvSeries, keyChars); } private bool IsValidProfileDirectory(string path) { return Profil"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1164,"ory(string path) { return ProfileStorageService.IsValidProfileDirectory(path, SavePath); } private void LoadSetting() { string file = Path.Combine( SavePath,"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadSetting,1167,"rn ProfileStorageService.IsValidProfileDirectory(path, SavePath); } private void LoadSetting() { string file = Path.Combine( SavePath, FixedInfo.SettingInfo"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1171," void LoadSetting() { string file = Path.Combine( SavePath, FixedInfo.SettingInfoName ); int qualityLevelCount = QualitySettings.names != null"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveInit,1192,e != null && UIManager.Instance.SetPanel != null) UIManager.Instance.SetPanel.SaveInit(setting); lastSavePath = ResolveSavedProfilePath(setting.lastLoadSavePath); if (!string.IsNullOrWhiteS
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSetting,1203,"d.""); } Screen.fullScreen = setting.isFullScreen; } public void SaveSetting() { if (string.IsNullOrEmpty(SavePath)) return; var setPanel = UIManager.Instance != n"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1205,isFullScreen; } public void SaveSetting() { if (string.IsNullOrEmpty(SavePath)) return; var setPanel = UIManager.Instance != null ? UIManager.Instance.SetPanel
+Assets/Scripts/00_Core/GameManager.cs,save-load,Save,1254,"stenceContext.CardSelector; currentSetting = setting; GameSettingsStore.Save( Path.Combine(SavePath, FixedInfo.SettingInfoName), setting ); } private bool"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1255," currentSetting = setting; GameSettingsStore.Save( Path.Combine(SavePath, FixedInfo.SettingInfoName), setting ); } private bool IsManagedCustomContentFile(string f"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomMapFile,1292," path: "" + exception.Message); return false; } } public bool SaveCustomMapFile(CustomMapSave map) { if (map == null || !IsManagedCustomContentFile(map.SavePath, ""maps"")) retu"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1294,"pFile(CustomMapSave map) { if (map == null || !IsManagedCustomContentFile(map.SavePath, ""maps"")) return false; return TryWriteSaveFile( map.SavePath, Encrypt(Jso"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1298,"ath, ""maps"")) return false; return TryWriteSaveFile( map.SavePath, Encrypt(JsonUtility.ToJson(map)), ""Custom map"" ); } public bool SaveCustomLev"
+Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1299,"rn false; return TryWriteSaveFile( map.SavePath, Encrypt(JsonUtility.ToJson(map)), ""Custom map"" ); } public bool SaveCustomLevelFile(CustomLevelSave level)"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomLevelFile,1304,"rypt(JsonUtility.ToJson(map)), ""Custom map"" ); } public bool SaveCustomLevelFile(CustomLevelSave level) { if (level == null || !IsManagedCustomContentFile(level.SavePath, ""levels""))"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1306,"stomLevelSave level) { if (level == null || !IsManagedCustomContentFile(level.SavePath, ""levels"")) return false; return TryWriteSaveFile( level.SavePath, Encrypt"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1310," ""levels"")) return false; return TryWriteSaveFile( level.SavePath, Encrypt(JsonUtility.ToJson(level)), ""Custom level"" ); } private bool DeleteMa"
+Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1311," false; return TryWriteSaveFile( level.SavePath, Encrypt(JsonUtility.ToJson(level)), ""Custom level"" ); } private bool DeleteManagedCustomContentFile( s"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1360,ference(CustomMapSave map) { if (map == null || string.IsNullOrWhiteSpace(map.SavePath)) return string.Empty; string mapFileName = Path.GetFileName(map.SavePath); if (string.IsN
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1363,ath)) return string.Empty; string mapFileName = Path.GetFileName(map.SavePath); if (string.IsNullOrEmpty(mapFileName)) return string.Empty; List<CustomLevelSave> levels
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1367,ty(mapFileName)) return string.Empty; List<CustomLevelSave> levels = LoadCustomLevelFileInternal(false); if (levels == null) return string.Empty; for (int i = 0; i < levels.Count; i++)
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1430," return false; } return DeleteManagedCustomContentFile( map.SavePath, ""maps"", ""custom map"" ); } public bool DeleteCustomLevelFile(CustomLevelSave l"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1440,"return level != null && DeleteManagedCustomContentFile( level.SavePath, ""levels"", ""custom level"" ); } public List<CustomMapSave> LoadCust"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFile,1446,"els"", ""custom level"" ); } public List<CustomMapSave> LoadCustomMapFile() { return LoadCustomMapFileInternal(true); } public List<CustomMapSave> LoadCustomMapFile(bool cr"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1448, ); } public List<CustomMapSave> LoadCustomMapFile() { return LoadCustomMapFileInternal(true); } public List<CustomMapSave> LoadCustomMapFile(bool createDefault) { return LoadCustomMapFi
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFile,1451, { return LoadCustomMapFileInternal(true); } public List<CustomMapSave> LoadCustomMapFile(bool createDefault) { return LoadCustomMapFileInternal(createDefault); } private List<CustomMapSav
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1453, public List<CustomMapSave> LoadCustomMapFile(bool createDefault) { return LoadCustomMapFileInternal(createDefault); } private List<CustomMapSave> LoadCustomMapFileInternal(bool createDefault) { List
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1456, return LoadCustomMapFileInternal(createDefault); } private List<CustomMapSave> LoadCustomMapFileInternal(bool createDefault) { List<CustomMapSave> list = new List<CustomMapSave>(); string pat
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1543,l) map.tileTypes = new List<TileType>(); map.SavePath = canonicalPath; loadedCanonicalPaths.Add(canonicalPath); if (isLegacyFile ||
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomMapFile,1548," if (isLegacyFile || isBackupFile) { SaveCustomMapFile(map); Debug.Log( ""[GameManager] Recovered custom map from "" +"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1572," try { CreateNewCustomMap(); return LoadCustomMapFileInternal(false); } catch (System.Exception exception) { Debug.LogError(""[Gam"
+Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1638," TryWriteSaveFile( Path.Combine(path, name + "".config""), Encrypt(JsonUtility.ToJson(map)), ""Default custom map"" ); } public List<CustomLevelSave> LoadCustomLevelFile()"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFile,1643,"ap)), ""Default custom map"" ); } public List<CustomLevelSave> LoadCustomLevelFile() { return LoadCustomLevelFileInternal(true); } private List<CustomLevelSave> LoadCustomLevelFileI"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1645, ); } public List<CustomLevelSave> LoadCustomLevelFile() { return LoadCustomLevelFileInternal(true); } private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault) { List<Cust
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1648, return LoadCustomLevelFileInternal(true); } private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault) { List<CustomLevelSave> list = new List<CustomLevelSave>(); string
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1734, level.mapTypes = new List<MapType>(); level.SavePath = canonicalPath; loadedCanonicalPaths.Add(canonicalPath); if (isLegacyFile ||
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomLevelFile,1739," if (isLegacyFile || isBackupFile) { SaveCustomLevelFile(level); Debug.Log( ""[GameManager] Recovered custom level from "" +"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1763," try { CreateNewCustomLv(); return LoadCustomLevelFileInternal(false); } catch (System.Exception exception) { Debug.LogError(""[Gam"
+Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1834," TryWriteSaveFile( Path.Combine(path, name + "".config""), Encrypt(JsonUtility.ToJson(level)), ""Default custom level"" ); } }"
 Assets/Scripts/00_Core/GameManager.cs,unity-callback,Awake,210,
 Assets/Scripts/00_Core/GameManager.cs,unity-callback,Start,297,
 Assets/Scripts/00_Core/GameManager.cs,contract-string,"""[GameManager] Resources/GameConf is missing. Gameplay prefab creation will be unavailable.""",238,
@@ -2926,17 +2935,18 @@ Assets/Scripts/01_Gameplay/World/FrontYard.cs,component-lookup,GetComponent<Pudd
 Assets/Scripts/01_Gameplay/World/FrontYard.cs,component-lookup,GetComponent<Snow>(,589,"ount; j++) { Snow component = Object.Instantiate(GameManager.Instance.GameConf.Snow).GetComponent<Snow>(); component.transform.position = gridList[j].Position; component.CreateInit(gridList[j], Fade); component.tran"
 Assets/Scripts/01_Gameplay/World/FrontYard.cs,component-lookup,GetComponent<MapCloud>(,661,nstance.GameConf.MapCloud); MapCloud component = cloudObject != null ? cloudObject.GetComponent<MapCloud>() : null; if (component == null) { if (cloudObject != null) Object.Destroy(cloudObject); return;
 Assets/Scripts/01_Gameplay/World/FrontYard.cs,component-lookup,GetComponent<LawnMower>(,694,"awnMower component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.LawnMover).GetComponent<LawnMower>(); component.Init(farestGrid, new Vector2(farestGrid.Position.x - 1.2f, farestGrid.Position.y - 0.2f)); component."
-Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StopAllCoroutines(,30,ingNotDark; private void Awake() { Instance = this; } public void ResetAll() { StopAllCoroutines(); if (gobalLight != null) gobalLight.intensity = 1f; } private float GetWeatherIntensity() { if (SkyManager.
-Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StopAllCoroutines(,58,imeIntensity + WeatherIntensity + ThunderIntensity; } public void InitIntensity() { StopAllCoroutines(); if (SkyManager.Instance == null || gobalLight == null) return; int time = SkyManager.Instance.Time; if (tim
-Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StopCoroutine(,93,nstance.InGame && SkyManager.Instance != null) { if (RainCoroutine != null) { StopCoroutine(RainCoroutine); } if (fade) { RainCoroutine = StartCoroutine(RainFade()); return; } WeatherIntens
-Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StartCoroutine(,97,= null) { StopCoroutine(RainCoroutine); } if (fade) { RainCoroutine = StartCoroutine(RainFade()); return; } WeatherIntensity = GetWeatherIntensity(); ResetGobalLight(); } } private IEnume
-Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StopCoroutine(,134,me || SkyManager.Instance == null) { return; } if (RainCoroutine != null) StopCoroutine(RainCoroutine); if (fade) { RainCoroutine = StartCoroutine(SnowFade()); } else { WeatherIntensity = Get
-Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StartCoroutine(,138,inCoroutine != null) StopCoroutine(RainCoroutine); if (fade) { RainCoroutine = StartCoroutine(SnowFade()); } else { WeatherIntensity = GetWeatherIntensity(); ResetGobalLight(); } } private IEnumera
-Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StopCoroutine(,167,nstance.InGame && SkyManager.Instance != null) { if (RainCoroutine != null) { StopCoroutine(RainCoroutine); } if (fade) { RainCoroutine = StartCoroutine(HailFade()); return; } WeatherIntens
-Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StartCoroutine(,171,= null) { StopCoroutine(RainCoroutine); } if (fade) { RainCoroutine = StartCoroutine(HailFade()); return; } WeatherIntensity = GetWeatherIntensity(); ResetGobalLight(); } } private IEnume
-Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StopCoroutine(,199,ance.InGame && SkyManager.Instance != null) { if (ThunderCoroutine != null) { StopCoroutine(ThunderCoroutine); } ThunderCoroutine = StartCoroutine(ThunderFade()); } } private IEnumerator ThunderFade()
-Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StartCoroutine(,201,erCoroutine != null) { StopCoroutine(ThunderCoroutine); } ThunderCoroutine = StartCoroutine(ThunderFade()); } } private IEnumerator ThunderFade() { float goal = 0.3f; if (SkyManager.Instance.IsThunder)
-Assets/Scripts/01_Gameplay/World/GobalLight.cs,unity-callback,Awake,23,
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StopAllCoroutines(,62,ister(this); if (Instance == this) Instance = null; } public void ResetAll() { StopAllCoroutines(); if (gobalLight != null) gobalLight.intensity = 1f; } private float GetWeatherIntensity() { if (SkyManager.
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StopAllCoroutines(,90,imeIntensity + WeatherIntensity + ThunderIntensity; } public void InitIntensity() { StopAllCoroutines(); if (SkyManager.Instance == null || gobalLight == null) return; int time = SkyManager.Instance.Time; if (tim
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StopCoroutine(,125,nstance.InGame && SkyManager.Instance != null) { if (RainCoroutine != null) { StopCoroutine(RainCoroutine); } if (fade) { RainCoroutine = StartCoroutine(RainFade()); return; } WeatherIntens
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StartCoroutine(,129,= null) { StopCoroutine(RainCoroutine); } if (fade) { RainCoroutine = StartCoroutine(RainFade()); return; } WeatherIntensity = GetWeatherIntensity(); ResetGobalLight(); } } private IEnume
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StopCoroutine(,166,me || SkyManager.Instance == null) { return; } if (RainCoroutine != null) StopCoroutine(RainCoroutine); if (fade) { RainCoroutine = StartCoroutine(SnowFade()); } else { WeatherIntensity = Get
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StartCoroutine(,170,inCoroutine != null) StopCoroutine(RainCoroutine); if (fade) { RainCoroutine = StartCoroutine(SnowFade()); } else { WeatherIntensity = GetWeatherIntensity(); ResetGobalLight(); } } private IEnumera
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StopCoroutine(,199,nstance.InGame && SkyManager.Instance != null) { if (RainCoroutine != null) { StopCoroutine(RainCoroutine); } if (fade) { RainCoroutine = StartCoroutine(HailFade()); return; } WeatherIntens
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StartCoroutine(,203,= null) { StopCoroutine(RainCoroutine); } if (fade) { RainCoroutine = StartCoroutine(HailFade()); return; } WeatherIntensity = GetWeatherIntensity(); ResetGobalLight(); } } private IEnume
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StopCoroutine(,231,ance.InGame && SkyManager.Instance != null) { if (ThunderCoroutine != null) { StopCoroutine(ThunderCoroutine); } ThunderCoroutine = StartCoroutine(ThunderFade()); } } private IEnumerator ThunderFade()
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,coroutine,StartCoroutine(,233,erCoroutine != null) { StopCoroutine(ThunderCoroutine); } ThunderCoroutine = StartCoroutine(ThunderFade()); } } private IEnumerator ThunderFade() { float goal = 0.3f; if (SkyManager.Instance.IsThunder)
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,unity-callback,Awake,47,
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,unity-callback,OnDestroy,53,
 Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,save-load,LoadInit,38,putCompat.GetKeyDown(KeyCode.Keypad3)) { GoOtherYard2(); } } } public void LoadInit() { MapIds.Clear(); for (int i = 0; i < MapManager.Instance.mapList.Count; i++) { MapIds.Add(i); } GotoMa
 Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,unity-callback,Awake,18,
 Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,unity-callback,Update,23,
@@ -3223,11 +3233,11 @@ Assets/Scripts/01_Gameplay/World/LVManager.cs,dynamic-dispatch,Invoke(,1903,yBgA
 Assets/Scripts/01_Gameplay/World/LVManager.cs,dynamic-dispatch,Invoke(,1904, } } LV.Instance.StartAction?.Invoke(); LvStartAction?.Invoke(); } public void AddLVStartActionListenr( UnityAction action) { LvStartAction =
 Assets/Scripts/01_Gameplay/World/LVManager.cs,dynamic-dispatch,Invoke(,2228, float time) { yield return new WaitForSeconds(time); action?.Invoke(); } public void ZombieNumChange(int num) { if (!IsRestTime || SkipRestBtn.Instance ==
 Assets/Scripts/01_Gameplay/World/LVManager.cs,dynamic-dispatch,Invoke(,2878, ); } } LV.Instance.BigWaveAction?.Invoke(); MapManager.Instance.AllGraveOutZombie(); MapManager.Instance.AllMapWaterOutZombie();
-Assets/Scripts/01_Gameplay/World/LVManager.cs,coroutine,StartCoroutine(,337,"e != null) GobalLight.Instance.InitIntensity(); StartGameCoroutine = StartCoroutine( StartGameRoutine( loadBag, LVId ) ); } private"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,coroutine,StartCoroutine(,361,"yield break; } if (!startLvSucceeded) { yield return StartCoroutine( StartLv( loadBag, LVId, true"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,coroutine,StartCoroutine(,864,"nstance.SetPosition( Vector2.zero ); StartCoroutine( WaitTimeDo( LVStartCameraAction, 1f"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,coroutine,StartCoroutine(,1229," return; } if (GameManager.Instance.isClient) { StartCoroutine( WaitTimeDo( PLayChooseCard, 0.1f )"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,coroutine,StopAllCoroutines(,1307,d // observe the new levelReady state as if it belonged to the old level. StopAllCoroutines(); StartGameCoroutine = null; StartSubLevelCoroutine = null; RestSpawnCoroutine = null;
+Assets/Scripts/01_Gameplay/World/LVManager.cs,coroutine,StartCoroutine(,336," GlobalLightContextRegistry.Current?.InitIntensity(); StartGameCoroutine = StartCoroutine( StartGameRoutine( loadBag, LVId ) ); } private"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,coroutine,StartCoroutine(,360,"yield break; } if (!startLvSucceeded) { yield return StartCoroutine( StartLv( loadBag, LVId, true"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,coroutine,StartCoroutine(,863,"nstance.SetPosition( Vector2.zero ); StartCoroutine( WaitTimeDo( LVStartCameraAction, 1f"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,coroutine,StartCoroutine(,1228," return; } if (GameManager.Instance.isClient) { StartCoroutine( WaitTimeDo( PLayChooseCard, 0.1f )"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,coroutine,StopAllCoroutines(,1306,d // observe the new levelReady state as if it belonged to the old level. StopAllCoroutines(); StartGameCoroutine = null; StartSubLevelCoroutine = null; RestSpawnCoroutine = null;
 Assets/Scripts/01_Gameplay/World/LVManager.cs,coroutine,StopAllCoroutines(,1440, { if (SeedChooser.Instance != null) { SeedChooser.Instance.StopAllCoroutines(); SeedChooser.Instance.ResetThis(); SeedChooser.Instance.gameObject.SetActive(
 Assets/Scripts/01_Gameplay/World/LVManager.cs,coroutine,StopAllCoroutines(,1453, if (ZombieChooser.Instance != null) { ZombieChooser.Instance.StopAllCoroutines(); ZombieChooser.Instance.ResetThis(); ZombieChooser.Instance.gameObject.SetActive(
 Assets/Scripts/01_Gameplay/World/LVManager.cs,coroutine,StopAllCoroutines(,1483, ); } StatsRecorder.AddStatsNum(StatsEnum.FailNum); StopAllCoroutines(); if (CameraControl.Instance != null && MapManager.Instance != null && MapManager.Inst
@@ -3251,42 +3261,42 @@ Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBagValidator,268,"
 Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,272,"LVBagValidator.TryValidate(loadBag, out error); } public void StartGame( LoadLVBag loadBag, int LVId) { if (levelStarting) return; if (InGame) return"
 Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBagValidator,290," return; } if (GameManager.Instance.isClient && !LoadLVBagValidator.TryValidate(loadBag, out string validationError)) { Debug.LogError( ""LVManager: Loa"
 Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,293,"tring validationError)) { Debug.LogError( ""LVManager: LoadLVBag rechazado antes de modificar la interfaz o el estado: "" + validationError ); re"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,346," LVId ) ); } private IEnumerator StartGameRoutine( LoadLVBag loadBag, int LVId) { yield return null; if (!GameManager.Instance) { F"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadInit,402,nNum(); if (GoOtherMap.Instance != null) GoOtherMap.Instance.LoadInit(); if (PlantManager.Instance != null) PlantManager.Instance.LoadLvStartPlant();
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLvStartPlant,405,(); if (PlantManager.Instance != null) PlantManager.Instance.LoadLvStartPlant(); if (Timetable.Instance != null && CameraControl.Instance != null && LV.
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,472," (FlagMeter.Instance != null) ); } private IEnumerator StartLv( LoadLVBag loadBag, int LVId, bool needloadLv) { startLvSucceeded = false; if (GameManager.In"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBagValidator,542," GameManager.Instance.isServer; if (isClient) { if (!LoadLVBagValidator.TryValidate(loadBag, out string validationError)) { Debug.LogError( ""LV"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,545,"tionError)) { Debug.LogError( ""LVManager: LoadLVBag dejó de ser válido antes de aplicarse: "" + validationError ); yield"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadBattlePlayerList,595,".CardNumList[i]; break; } } LoadBattlePlayerList( loadBag.NameList, loadBag.CardNumList ); if (FlagMeter.Instan"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLV,635," ); yield break; } LV.Instance.LoadLV( LVId, LevelSelector.Instance.IsEasy, onlyInfo: false,"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,669,"List.Instance.LocalIsSpectator) seedBankContext.CardNum = 0; LoadLVBag bag = CreateLoadLVBag( LVId, lvSeed, player"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLv,679,etworkServer.Instance != null) { OnlineNetworkServer.Instance.LoadLv(bag); } } if (!isClient) { if (needloadLv) {
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLV,695," ); yield break; } LV.Instance.LoadLV( LVId, LevelSelector.Instance.IsEasy, onlyInfo: false,"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadMapTypes,747,figured world. if (MapManager.Instance.mapList == null || LV.Instance.LoadMapTypes == null || MapManager.Instance.mapList.Count != LV.Instance.LoadMapTypes.Count) { Debug
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadMapTypes,748,"ance.LoadMapTypes == null || MapManager.Instance.mapList.Count != LV.Instance.LoadMapTypes.Count) { Debug.LogError( ""LVManager: el número de mapas creados no coincide con los"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadBattlePlayerList,787,"k; } } } if (isServer) { LoadBattlePlayerList( players, cardNums ); } yield return null; if (UI"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadFixedCard,877, LV.Instance.CurrLVType == LVType.IZombie) { LoadFixedCard( LV.Instance.FixedCard ); LVStartEFOver(); LV.Inst
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadIZombieMap,885, MapManager.Instance.CreateAllBrain(); MapManager.Instance.LoadIZombieMap(); CameraControl.Instance.SetPosition( position ); }
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadFixedCard,895,.Instance.CurrLVType == LVType.VaseBreaker) { LoadFixedCard( LV.Instance.FixedCard ); LVStartEFOver(); if (LV
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadVaseBreaker,904,0) LV.Instance.SpSeedBankMove(); MapManager.Instance.LoadVaseBreaker(); CameraControl.Instance.SetPosition( position ); }
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadFixedCard,921, LVSpState.RainPlant ) ) { LoadFixedCard( LV.Instance.FixedCard ); CameraControl.Instance.SetPosition(
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadFixedCard,952, } if (CurrSubLv > 0 && LvTotalTime == 0) { LoadFixedCard( LV.Instance.FixedCard ); LoadFixedCard( seedBankContext.LastS
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadFixedCard,956," LoadFixedCard( LV.Instance.FixedCard ); LoadFixedCard( seedBankContext.LastSelectCard, false ); LVStartEFOver();"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadBattlePlayerList,1000,"needsCleanup) QuitBattleGame(StartScenceAnim: false); } private void LoadBattlePlayerList( List<string> players, List<int> cardNums) { IBattlePlayerRosterPresentation presentation ="
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadAllSeedBank,1015,"e batalla registrada."" ); return; } presentation.LoadAllSeedBank( players, cardNums ); } private void CalculatePvPCardNumbers( List<str"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,1161," split.Count > 0 ? split[0].Count : 0; } private LoadLVBag CreateLoadLVBag( int LVId, int lvSeed, List<string> players, List<int> cardNums) {"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,1167," int lvSeed, List<string> players, List<int> cardNums) { LoadLVBag bag = new LoadLVBag { LvId = LVId, LvSeed = lvSeed, LvName = LV.Instance.Lv"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,1167," List<string> players, List<int> cardNums) { LoadLVBag bag = new LoadLVBag { LvId = LVId, LvSeed = lvSeed, LvName = LV.Instance.LvName, da"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadMapTypes,1176,"stance.CurrBankType, SeedBankType = LV.Instance.CurrSeedBankType, LoadMapTypes = LV.Instance.LoadMapTypes, LvSpStates = LV.Instance.LvSpStates, CardNumList = cardNums,"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadMapTypes,1176," SeedBankType = LV.Instance.CurrSeedBankType, LoadMapTypes = LV.Instance.LoadMapTypes, LvSpStates = LV.Instance.LvSpStates, CardNumList = cardNums, NameList = players,"
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLv,1263, OnlineNetworkServer.Instance != null) { OnlineNetworkServer.Instance.LoadLv( new LoadLVBag { LoadType = 2 } ); } ResetScence(); if (LevelSele
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,1264,e != null) { OnlineNetworkServer.Instance.LoadLv( new LoadLVBag { LoadType = 2 } ); } ResetScence(); if (LevelSelector.Instance != null)
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadType,1264, { OnlineNetworkServer.Instance.LoadLv( new LoadLVBag { LoadType = 2 } ); } ResetScence(); if (LevelSelector.Instance != null) LevelSe
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLastLv,1271,Scence(); if (LevelSelector.Instance != null) LevelSelector.Instance.LoadLastLv(); if (PvPSelector.Instance != null) PvPSelector.Instance.ResetPvPInfo(); if (CreatePanel.I
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadStartScence,1281,); if (StartSceneManager.Instance != null) StartSceneManager.Instance.LoadStartScence(StartScenceAnim); } public void ReStartGame() { StatsRecorder.AddStatsNum(StatsEnum.ReStartNum);
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLv,1291, OnlineNetworkServer.Instance != null) { OnlineNetworkServer.Instance.LoadLv( new LoadLVBag { LoadType = 1 } ); } ResetScence(); if (LevelSelec
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,1292,e != null) { OnlineNetworkServer.Instance.LoadLv( new LoadLVBag { LoadType = 1 } ); } ResetScence(); if (LevelSelector.Instance != null)
-Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadType,1292, { OnlineNetworkServer.Instance.LoadLv( new LoadLVBag { LoadType = 1 } ); } ResetScence(); if (LevelSelector.Instance != null) LevelSel
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,345," LVId ) ); } private IEnumerator StartGameRoutine( LoadLVBag loadBag, int LVId) { yield return null; if (!GameManager.Instance) { F"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadInit,401,nNum(); if (GoOtherMap.Instance != null) GoOtherMap.Instance.LoadInit(); if (PlantManager.Instance != null) PlantManager.Instance.LoadLvStartPlant();
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLvStartPlant,404,(); if (PlantManager.Instance != null) PlantManager.Instance.LoadLvStartPlant(); if (Timetable.Instance != null && CameraControl.Instance != null && LV.
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,471," (FlagMeter.Instance != null) ); } private IEnumerator StartLv( LoadLVBag loadBag, int LVId, bool needloadLv) { startLvSucceeded = false; if (GameManager.In"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBagValidator,541," GameManager.Instance.isServer; if (isClient) { if (!LoadLVBagValidator.TryValidate(loadBag, out string validationError)) { Debug.LogError( ""LV"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,544,"tionError)) { Debug.LogError( ""LVManager: LoadLVBag dejó de ser válido antes de aplicarse: "" + validationError ); yield"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadBattlePlayerList,594,".CardNumList[i]; break; } } LoadBattlePlayerList( loadBag.NameList, loadBag.CardNumList ); if (FlagMeter.Instan"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLV,634," ); yield break; } LV.Instance.LoadLV( LVId, LevelSelector.Instance.IsEasy, onlyInfo: false,"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,668,"List.Instance.LocalIsSpectator) seedBankContext.CardNum = 0; LoadLVBag bag = CreateLoadLVBag( LVId, lvSeed, player"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLv,678,etworkServer.Instance != null) { OnlineNetworkServer.Instance.LoadLv(bag); } } if (!isClient) { if (needloadLv) {
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLV,694," ); yield break; } LV.Instance.LoadLV( LVId, LevelSelector.Instance.IsEasy, onlyInfo: false,"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadMapTypes,746,figured world. if (MapManager.Instance.mapList == null || LV.Instance.LoadMapTypes == null || MapManager.Instance.mapList.Count != LV.Instance.LoadMapTypes.Count) { Debug
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadMapTypes,747,"ance.LoadMapTypes == null || MapManager.Instance.mapList.Count != LV.Instance.LoadMapTypes.Count) { Debug.LogError( ""LVManager: el número de mapas creados no coincide con los"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadBattlePlayerList,786,"k; } } } if (isServer) { LoadBattlePlayerList( players, cardNums ); } yield return null; if (UI"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadFixedCard,876, LV.Instance.CurrLVType == LVType.IZombie) { LoadFixedCard( LV.Instance.FixedCard ); LVStartEFOver(); LV.Inst
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadIZombieMap,884, MapManager.Instance.CreateAllBrain(); MapManager.Instance.LoadIZombieMap(); CameraControl.Instance.SetPosition( position ); }
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadFixedCard,894,.Instance.CurrLVType == LVType.VaseBreaker) { LoadFixedCard( LV.Instance.FixedCard ); LVStartEFOver(); if (LV
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadVaseBreaker,903,0) LV.Instance.SpSeedBankMove(); MapManager.Instance.LoadVaseBreaker(); CameraControl.Instance.SetPosition( position ); }
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadFixedCard,920, LVSpState.RainPlant ) ) { LoadFixedCard( LV.Instance.FixedCard ); CameraControl.Instance.SetPosition(
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadFixedCard,951, } if (CurrSubLv > 0 && LvTotalTime == 0) { LoadFixedCard( LV.Instance.FixedCard ); LoadFixedCard( seedBankContext.LastS
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadFixedCard,955," LoadFixedCard( LV.Instance.FixedCard ); LoadFixedCard( seedBankContext.LastSelectCard, false ); LVStartEFOver();"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadBattlePlayerList,999,"needsCleanup) QuitBattleGame(StartScenceAnim: false); } private void LoadBattlePlayerList( List<string> players, List<int> cardNums) { IBattlePlayerRosterPresentation presentation ="
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadAllSeedBank,1014,"e batalla registrada."" ); return; } presentation.LoadAllSeedBank( players, cardNums ); } private void CalculatePvPCardNumbers( List<str"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,1160," split.Count > 0 ? split[0].Count : 0; } private LoadLVBag CreateLoadLVBag( int LVId, int lvSeed, List<string> players, List<int> cardNums) {"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,1166," int lvSeed, List<string> players, List<int> cardNums) { LoadLVBag bag = new LoadLVBag { LvId = LVId, LvSeed = lvSeed, LvName = LV.Instance.Lv"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,1166," List<string> players, List<int> cardNums) { LoadLVBag bag = new LoadLVBag { LvId = LVId, LvSeed = lvSeed, LvName = LV.Instance.LvName, da"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadMapTypes,1175,"stance.CurrBankType, SeedBankType = LV.Instance.CurrSeedBankType, LoadMapTypes = LV.Instance.LoadMapTypes, LvSpStates = LV.Instance.LvSpStates, CardNumList = cardNums,"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadMapTypes,1175," SeedBankType = LV.Instance.CurrSeedBankType, LoadMapTypes = LV.Instance.LoadMapTypes, LvSpStates = LV.Instance.LvSpStates, CardNumList = cardNums, NameList = players,"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLv,1262, OnlineNetworkServer.Instance != null) { OnlineNetworkServer.Instance.LoadLv( new LoadLVBag { LoadType = 2 } ); } ResetScence(); if (LevelSele
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,1263,e != null) { OnlineNetworkServer.Instance.LoadLv( new LoadLVBag { LoadType = 2 } ); } ResetScence(); if (LevelSelector.Instance != null)
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadType,1263, { OnlineNetworkServer.Instance.LoadLv( new LoadLVBag { LoadType = 2 } ); } ResetScence(); if (LevelSelector.Instance != null) LevelSe
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLastLv,1270,Scence(); if (LevelSelector.Instance != null) LevelSelector.Instance.LoadLastLv(); if (PvPSelector.Instance != null) PvPSelector.Instance.ResetPvPInfo(); if (CreatePanel.I
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadStartScence,1280,); if (StartSceneManager.Instance != null) StartSceneManager.Instance.LoadStartScence(StartScenceAnim); } public void ReStartGame() { StatsRecorder.AddStatsNum(StatsEnum.ReStartNum);
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLv,1290, OnlineNetworkServer.Instance != null) { OnlineNetworkServer.Instance.LoadLv( new LoadLVBag { LoadType = 1 } ); } ResetScence(); if (LevelSelec
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLVBag,1291,e != null) { OnlineNetworkServer.Instance.LoadLv( new LoadLVBag { LoadType = 1 } ); } ResetScence(); if (LevelSelector.Instance != null)
+Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadType,1291, { OnlineNetworkServer.Instance.LoadLv( new LoadLVBag { LoadType = 1 } ); } ResetScence(); if (LevelSelector.Instance != null) LevelSel
 Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,SaveSAInfo,1381,Coroutines(); if (GameManager.Instance != null) GameManager.Instance.SaveSAInfo(); if (LvItemManager.Instance != null) LvItemManager.Instance.LvReset(); if (BigTitle.Inst
 Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadLastLv,1695," adventureCount) { LevelSelector.Instance.LoadLastLv(); StartGame( null, LV.Instance.CurrLvId"
 Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadFixedCard,1779," useSeedChooser, useZombieChooser, true ); LoadFixedCard( LV.Instance.FixedCard ); } private void LoadFixedCard( List<CardType> cards,"
@@ -3295,8 +3305,8 @@ Assets/Scripts/01_Gameplay/World/LVManager.cs,save-load,LoadText,2315," if (Awar
 Assets/Scripts/01_Gameplay/World/LVManager.cs,component-lookup,GetComponent<Booty>(,2300,ager.Instance.GameConf.Moneybag); Booty booty = bootyObject != null ? bootyObject.GetComponent<Booty>() : null; if (booty == null) { if (bootyObject != null) Destroy(bootyObject)
 Assets/Scripts/01_Gameplay/World/LVManager.cs,unity-callback,Awake,185,
 Assets/Scripts/01_Gameplay/World/LVManager.cs,unity-callback,OnDestroy,192,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,contract-string,"""LVManager: se creó un mapa sin una lista de grids válida.""",766,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,contract-string,"""LVManager: se encontró un grid nulo en un mapa recién creado.""",778,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,contract-string,"""LVManager: se creó un mapa sin una lista de grids válida.""",765,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,contract-string,"""LVManager: se encontró un grid nulo en un mapa recién creado.""",777,
 Assets/Scripts/01_Gameplay/World/LVManager.cs,contract-string,"""LVManager: no se puede iniciar la animación de comienzo; falta SeedBank o LV.""",1717,
 Assets/Scripts/01_Gameplay/World/LVManager.cs,contract-string,"""LVManager: Moneybag prefab is missing the Booty component.""",2305,
 Assets/Scripts/01_Gameplay/World/MapBase.cs,coroutine,StartCoroutine(,164,rature(); RefreshManmadeTemperature(); CurrTempt = targetTempt; StartCoroutine(GoTargetTempt()); } public void BaseTimeChange(int time) { TimeChange(time); RefreshNatureT
@@ -3439,58 +3449,58 @@ Assets/Scripts/01_Gameplay/World/Roof.cs,component-lookup,GetComponent<Snow>(,41
 Assets/Scripts/01_Gameplay/World/Roof.cs,component-lookup,GetComponent<MapCloud>(,491,nstance.GameConf.MapCloud); MapCloud component = cloudObject != null ? cloudObject.GetComponent<MapCloud>() : null; if (component == null) { if (cloudObject != null) Object.Destroy(cloudObject); return;
 Assets/Scripts/01_Gameplay/World/Roof.cs,component-lookup,GetComponent<LawnMower>(,524,"nMower component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.RoofCleaner).GetComponent<LawnMower>(); component.Init(farestGrid, new Vector2(farestGrid.Position.x - 1.1f - (float)j * 0.08f, farestGrid.Position.y - 0."
 Assets/Scripts/01_Gameplay/World/Roof.cs,contract-string,"""Roof: SeedBank plant placement context is unavailable; initial pots were not created.""",73,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,dynamic-dispatch,Invoke(,148,.TimeAction.ContainsKey(Time)) { lv.TimeAction[Time]?.Invoke(); } } clickedSunNum = 0; if (mapManager != null && mapManager.map
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,276," } lightning.LightGrid(grid, plantBase); StartCoroutine(WaitLightning()); if (gameManager.isServer) { LightingS"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,616, public void StartTime() { if (TimeCoroutine != null) { StopCoroutine(TimeCoroutine); } TimeCoroutine = StartCoroutine(TimeAdd()); } public void StopTim
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,620, StopCoroutine(TimeCoroutine); } TimeCoroutine = StartCoroutine(TimeAdd()); } public void StopTime() { if (TimeCoroutine != null) { StopCorouti
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,627, public void StopTime() { if (TimeCoroutine != null) { StopCoroutine(TimeCoroutine); TimeCoroutine = null; } } private IEnumerator TimeAdd() { WaitF
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,873, isAll: true ); } StartCoroutine( NormalLightningLight() ); } } canLightning = true;
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,1014,else { if (RainChangeCoroutine != null) { StopCoroutine( RainChangeCoroutine ); } RainChangeCoroutine =
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,1020,utine ); } RainChangeCoroutine = StartCoroutine( ChangeRain(scale) ); } WindScaleReSet(); if (gobalLight !
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,1233,else { if (SnowChangeCoroutine != null) { StopCoroutine( SnowChangeCoroutine ); } SnowChangeCoroutine =
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,1239,"utine ); } SnowChangeCoroutine = StartCoroutine( ChangeSnow( Mathf.Max(0, (snowScale - 1) * 30) )"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,1427,else { if (HailChangeCoroutine != null) { StopCoroutine( HailChangeCoroutine ); } HailChangeCoroutine =
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,1433,utine ); } HailChangeCoroutine = StartCoroutine( ChangeHail(num) ); } if (gobalLight != null) gobalLigh
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopAllCoroutines(,1767,"arAllWeather( isDirect: true, synClient: true ); StopAllCoroutines(); TimeCoroutine = null; RainChangeCoroutine = null; SnowChangeCoroutine = null; HailCh"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,1925, return; } GameObject sunObject = PoolManager.Instance.GetObj( gameManager.GameConf.Sun ); if (sunObject == null) { Debug.Log
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,1932,"t == null) { Debug.LogError( ""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."" ); return; } Sun component = sun"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2045, return; } GameObject sunObject = PoolManager.Instance.GetObj( gameManager.GameConf.Sun ); if (sunObject == null) { Debug.Log
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2052,"t == null) { Debug.LogError( ""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."" ); return; } Sun component = sun"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2163, return; } GameObject sunObject = PoolManager.Instance.GetObj( gameManager.GameConf.Sun ); if (sunObject == null) { Debug.Log
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2170,"t == null) { Debug.LogError( ""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."" ); return; } Sun component = sun"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,spatial,GetCurrMap(,319, if (currentMap == null && mapManager != null) currentMap = mapManager.GetCurrMap(Vector3.zero); if (currentMap == null) { temperature = 0f; return false;
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,spatial,GetCurrMap(,1804, continue; } if (mapManager == null || mapManager.GetCurrMap( sun.transform.position) != map) { continue; }
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,animator,SetFloat(,996," ScrollFog.enabled = true; ScrollFog.material.SetFloat( ""_FogIntensity"", (scale - 6) * 0.05f -"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,animator,SetFloat(,1073," { if (!ScrollFog.enabled) { ScrollFog.material.SetFloat( ""_FogIntensity"", -0.2f ); } ScrollFog."
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,animator,SetFloat(,1148," 0.01f ); ScrollFog.material.SetFloat( ""_FogIntensity"", fog ); } } RainCh"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,126, if (!isClient && lv != null && lvManager != null) { if (lv.LoadWeathers != null) { while (lv.LoadWeathers.Count > 0 && lv.LoadWeath
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,128, if (lv.LoadWeathers != null) { while (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0] == null) { lv.LoadW
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,129, { while (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0] == null) { lv.LoadWeathers.RemoveAt(0); }
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,131, lv.LoadWeathers[0] == null) { lv.LoadWeathers.RemoveAt(0); } if (lv.LoadWeathers.Count > 0 && lv.Loa
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,134, lv.LoadWeathers.RemoveAt(0); } if (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0].appearTime != 0 && lv.LoadWeathers[0].a
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,135, } if (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0].appearTime != 0 && lv.LoadWeathers[0].appearTime == lvManager.PassTime)
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,136, lv.LoadWeathers[0].appearTime != 0 && lv.LoadWeathers[0].appearTime == lvManager.PassTime) { PlayWeather(lv.LoadWeathers[0]);
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,138,rTime == lvManager.PassTime) { PlayWeather(lv.LoadWeathers[0]); MyTool.MoveFirstToLast(lv.LoadWeathers); WeatherPresentation?.Upda
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,139, PlayWeather(lv.LoadWeathers[0]); MyTool.MoveFirstToLast(lv.LoadWeathers); WeatherPresentation?.UpdateWeatherReport(); } }
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,component-lookup,GetComponent<Sun>(,1938," ); return; } Sun component = sunObject.GetComponent<Sun>(); if (component == null) { Debug.LogError( ""SkyManager: el prefab GameConf"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,component-lookup,GetComponent<Sun>(,2058," ); return; } Sun component = sunObject.GetComponent<Sun>(); if (component == null) { Debug.LogError( ""SkyManager: el prefab GameConf"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,component-lookup,GetComponent<Sun>(,2176," ); return; } Sun component = sunObject.GetComponent<Sun>(); if (component == null) { Debug.LogError( ""SkyManager: el prefab GameConf"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,Awake,512,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,OnEnable,517,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,OnDisable,524,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,Start,548,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""[SkyManager] Cannot spawn a plant sun without player and level services.""",1888,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager no est asignado.""",1895,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun.""",1932,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: el prefab GameConf.Sun no tiene componente Sun.""",1943,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager no est asignado.""",2023,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun.""",2052,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: el prefab GameConf.Sun no tiene componente Sun.""",2063,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: OnlineNetworkServer no est asignado.""",2085,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager no est asignado.""",2141,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun.""",2170,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: el prefab GameConf.Sun no tiene componente Sun.""",2181,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: OnlineNetworkServer no est asignado.""",2204,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,dynamic-dispatch,Invoke(,147,.TimeAction.ContainsKey(Time)) { lv.TimeAction[Time]?.Invoke(); } } clickedSunNum = 0; if (mapManager != null && mapManager.map
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,274," } lightning.LightGrid(grid, plantBase); StartCoroutine(WaitLightning()); if (gameManager.isServer) { LightingS"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,613, public void StartTime() { if (TimeCoroutine != null) { StopCoroutine(TimeCoroutine); } TimeCoroutine = StartCoroutine(TimeAdd()); } public void StopTim
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,617, StopCoroutine(TimeCoroutine); } TimeCoroutine = StartCoroutine(TimeAdd()); } public void StopTime() { if (TimeCoroutine != null) { StopCorouti
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,624, public void StopTime() { if (TimeCoroutine != null) { StopCoroutine(TimeCoroutine); TimeCoroutine = null; } } private IEnumerator TimeAdd() { WaitF
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,870, isAll: true ); } StartCoroutine( NormalLightningLight() ); } } canLightning = true;
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,1011,else { if (RainChangeCoroutine != null) { StopCoroutine( RainChangeCoroutine ); } RainChangeCoroutine =
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,1017,utine ); } RainChangeCoroutine = StartCoroutine( ChangeRain(scale) ); } WindScaleReSet(); GlobalLightConte
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,1228,else { if (SnowChangeCoroutine != null) { StopCoroutine( SnowChangeCoroutine ); } SnowChangeCoroutine =
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,1234,"utine ); } SnowChangeCoroutine = StartCoroutine( ChangeSnow( Mathf.Max(0, (snowScale - 1) * 30) )"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,1422,else { if (HailChangeCoroutine != null) { StopCoroutine( HailChangeCoroutine ); } HailChangeCoroutine =
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,1428,utine ); } HailChangeCoroutine = StartCoroutine( ChangeHail(num) ); } GlobalLightContextRegistry.Current?.HailScale
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopAllCoroutines(,1760,"arAllWeather( isDirect: true, synClient: true ); StopAllCoroutines(); TimeCoroutine = null; RainChangeCoroutine = null; SnowChangeCoroutine = null; HailCh"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,1917, return; } GameObject sunObject = PoolManager.Instance.GetObj( gameManager.GameConf.Sun ); if (sunObject == null) { Debug.Log
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,1924,"t == null) { Debug.LogError( ""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."" ); return; } Sun component = sun"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2037, return; } GameObject sunObject = PoolManager.Instance.GetObj( gameManager.GameConf.Sun ); if (sunObject == null) { Debug.Log
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2044,"t == null) { Debug.LogError( ""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."" ); return; } Sun component = sun"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2155, return; } GameObject sunObject = PoolManager.Instance.GetObj( gameManager.GameConf.Sun ); if (sunObject == null) { Debug.Log
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2162,"t == null) { Debug.LogError( ""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."" ); return; } Sun component = sun"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,spatial,GetCurrMap(,317, if (currentMap == null && mapManager != null) currentMap = mapManager.GetCurrMap(Vector3.zero); if (currentMap == null) { temperature = 0f; return false;
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,spatial,GetCurrMap(,1796, continue; } if (mapManager == null || mapManager.GetCurrMap( sun.transform.position) != map) { continue; }
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,animator,SetFloat(,993," ScrollFog.enabled = true; ScrollFog.material.SetFloat( ""_FogIntensity"", (scale - 6) * 0.05f -"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,animator,SetFloat(,1069," { if (!ScrollFog.enabled) { ScrollFog.material.SetFloat( ""_FogIntensity"", -0.2f ); } ScrollFog."
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,animator,SetFloat(,1144," 0.01f ); ScrollFog.material.SetFloat( ""_FogIntensity"", fog ); } } RainCh"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,125, if (!isClient && lv != null && lvManager != null) { if (lv.LoadWeathers != null) { while (lv.LoadWeathers.Count > 0 && lv.LoadWeath
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,127, if (lv.LoadWeathers != null) { while (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0] == null) { lv.LoadW
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,128, { while (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0] == null) { lv.LoadWeathers.RemoveAt(0); }
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,130, lv.LoadWeathers[0] == null) { lv.LoadWeathers.RemoveAt(0); } if (lv.LoadWeathers.Count > 0 && lv.Loa
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,133, lv.LoadWeathers.RemoveAt(0); } if (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0].appearTime != 0 && lv.LoadWeathers[0].a
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,134, } if (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0].appearTime != 0 && lv.LoadWeathers[0].appearTime == lvManager.PassTime)
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,135, lv.LoadWeathers[0].appearTime != 0 && lv.LoadWeathers[0].appearTime == lvManager.PassTime) { PlayWeather(lv.LoadWeathers[0]);
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,137,rTime == lvManager.PassTime) { PlayWeather(lv.LoadWeathers[0]); MyTool.MoveFirstToLast(lv.LoadWeathers); WeatherPresentation?.Upda
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,138, PlayWeather(lv.LoadWeathers[0]); MyTool.MoveFirstToLast(lv.LoadWeathers); WeatherPresentation?.UpdateWeatherReport(); } }
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,component-lookup,GetComponent<Sun>(,1930," ); return; } Sun component = sunObject.GetComponent<Sun>(); if (component == null) { Debug.LogError( ""SkyManager: el prefab GameConf"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,component-lookup,GetComponent<Sun>(,2050," ); return; } Sun component = sunObject.GetComponent<Sun>(); if (component == null) { Debug.LogError( ""SkyManager: el prefab GameConf"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,component-lookup,GetComponent<Sun>(,2168," ); return; } Sun component = sunObject.GetComponent<Sun>(); if (component == null) { Debug.LogError( ""SkyManager: el prefab GameConf"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,Awake,509,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,OnEnable,514,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,OnDisable,521,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,Start,545,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""[SkyManager] Cannot spawn a plant sun without player and level services.""",1880,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager no est asignado.""",1887,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun.""",1924,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: el prefab GameConf.Sun no tiene componente Sun.""",1935,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager no est asignado.""",2015,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun.""",2044,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: el prefab GameConf.Sun no tiene componente Sun.""",2055,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: OnlineNetworkServer no est asignado.""",2077,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager no est asignado.""",2133,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun.""",2162,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: el prefab GameConf.Sun no tiene componente Sun.""",2173,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: OnlineNetworkServer no est asignado.""",2196,
 Assets/Scripts/01_Gameplay/World/Sled.cs,coroutine,StopCoroutine(,32,rn hp; } set { if (value <= hp) { if (BrightCoroutine != null) { StopCoroutine(BrightCoroutine); } BrightCoroutine = StartCoroutine(BrightnessEffect(1.5f)); } hp = value; if (hp < 10
 Assets/Scripts/01_Gameplay/World/Sled.cs,coroutine,StartCoroutine(,34,"Coroutine != null) { StopCoroutine(BrightCoroutine); } BrightCoroutine = StartCoroutine(BrightnessEffect(1.5f)); } hp = value; if (hp < 100) { SledInn.transform.position += new Vector3(0f, -0."
 Assets/Scripts/01_Gameplay/World/Sled.cs,coroutine,StartCoroutine(,77,"""_Brightness"", 1f); BrightCoroutine = null; } public void SledDead(bool isBoom) { StartCoroutine(DeadEffect(isBoom)); } private IEnumerator DeadEffect(bool isBoom) { if (isBoom) { SledOut.color = Color.blac"

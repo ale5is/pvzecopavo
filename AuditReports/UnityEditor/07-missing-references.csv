@@ -31870,7 +31870,6 @@
 "Assets/Scenes/level0.unity","Managers","SkyManager","weatherAudioCommandsComponent","AudioManager","AudioManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","weatherPresentationComponent","Canvas","WeatherPresentationAdapter","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","mapManager","MapManager","MapManager","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/level0.unity","Managers","SkyManager","gobalLight","GobalLight","GobalLight","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","lvItemManager","Managers","LvItemManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","networkCommandsComponent","ServerOnlineHost","OnlineNetworkServer","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/level0.unity","Managers","SkyManager","plantManager","Managers","PlantManager","","00000000000000000000000000000000",0,serialized-reference

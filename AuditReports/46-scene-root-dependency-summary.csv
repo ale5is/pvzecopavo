@@ -32,7 +32,6 @@ Assets/Scenes/level0.unity,Main Camera,Assets/Scenes/level0.unity,Main Camera,22
 Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,AudioManager,1,0,1,1,Managers,AudioManager,weatherAudioCommandsComponent
 Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,Canvas,2,0,1,1,Managers,Canvas,gameplayPortsComponent;weatherPresentationComponent
 Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,GameManager,1,0,1,1,Managers,GameManager,gameManager
-Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,GobalLight,1,0,1,1,Managers,GobalLight,gobalLight
 Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,Lightning,1,0,1,1,Managers,Lightning,lightning
 Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,Main Camera,5,0,1,1,Managers,Main Camera,HailParticle;NormalLightning;RainParticle;ScrollFog;SnowParticle
 Assets/Scenes/level0.unity,Managers,Assets/Scenes/level0.unity,Managers,17,0,1,11,Managers,Managers,lv;lvItemManager;lvManager;m_GameObject;plantManager;zombieManager
