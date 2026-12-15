@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, IDropCardSpawnReceiver
+public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -132,6 +132,18 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         int spCode, string playerName) =>
         PlantConfirm(plant, grid, needSun, spCode, playerName);
     void ISeedBankCommandContext.ChangeCard(int plantId, int cardId) => ChangeCard(plantId, cardId);
+
+    List<CardType> ISeedBankPersistenceContext.LastSelectCard
+    {
+        get => LastSelectCard;
+        set => LastSelectCard = value;
+    }
+    bool ISeedBankPersistenceContext.IsCooldownDown
+    {
+        get => IsCdDown;
+        set => IsCdDown = value;
+    }
+    bool ISeedBankPersistenceContext.CardSelector => CardSelector;
 
     [SerializeField]
     private int currSelectedId;
@@ -282,6 +294,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             OnlineNetworkClient.Instance.BindSeedBankNetworkContext(this);
         if (ChatInput.Instance != null)
             ChatInput.Instance.BindSeedBankCommandContext(this);
+        if (GameManager.Instance != null)
+            GameManager.Instance.BindSeedBankPersistenceContext(this);
     }
 
     private void OnDestroy()
@@ -298,6 +312,8 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
             OnlineNetworkClient.Instance.UnbindSeedBankNetworkContext(this);
         if (ChatInput.Instance != null)
             ChatInput.Instance.UnbindSeedBankCommandContext(this);
+        if (GameManager.Instance != null)
+            GameManager.Instance.UnbindSeedBankPersistenceContext(this);
     }
 
     private void Start()

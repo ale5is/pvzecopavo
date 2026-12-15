@@ -34,7 +34,7 @@ class GameSettingsStoreTests(unittest.TestCase):
         self.assertIn("GameSettingsStore.Save(", save)
         self.assertIn("AudioManager.Instance.BgmVolume", save)
         self.assertIn("SkyManager.Instance.isRainFog", save)
-        self.assertIn("SeedBank.Instance.CardSelector", save)
+        self.assertIn("seedBankPersistenceContext.CardSelector", save)
 
     def test_settings_store_has_no_presentation_or_scene_singleton_dependency(self):
         for forbidden in (

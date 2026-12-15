@@ -10,6 +10,8 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
 
+    [NonSerialized] private ISeedBankPersistenceContext seedBankPersistenceContext;
+
     public string SavePath;
     public string lastSavePath;
     public bool isOnline;
@@ -219,6 +221,8 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
 
+        BindExistingSeedBankPersistenceContext();
+
         MigrateLegacyWindowsStorage();
         SavePath = SaveRootPath;
 
@@ -240,6 +244,23 @@ public class GameManager : MonoBehaviour
 
         IsStartupReady = false;
         StartupProgress = 0f;
+    }
+
+    public void BindSeedBankPersistenceContext(ISeedBankPersistenceContext context)
+    {
+        seedBankPersistenceContext = context;
+    }
+
+    private void BindExistingSeedBankPersistenceContext()
+    {
+        if (SeedBank.Instance != null)
+            BindSeedBankPersistenceContext(SeedBank.Instance);
+    }
+
+    public void UnbindSeedBankPersistenceContext(ISeedBankPersistenceContext context)
+    {
+        if (ReferenceEquals(seedBankPersistenceContext, context))
+            seedBankPersistenceContext = null;
     }
 
     private void Start()
@@ -813,9 +834,9 @@ public class GameManager : MonoBehaviour
             );
         }
 
-        if (SeedBank.Instance != null)
+        if (seedBankPersistenceContext != null)
         {
-            SeedBank.Instance.LastSelectCard =
+            seedBankPersistenceContext.LastSelectCard =
                 LocalPlayerSave.LastSelectedCard;
         }
 
@@ -871,14 +892,14 @@ public class GameManager : MonoBehaviour
                 GobalLight.Instance.LightingNotDark;
         }
 
-        if (SeedBank.Instance != null)
+        if (seedBankPersistenceContext != null)
         {
             LocalPlayerSave.MoreOptions[1] =
-                SeedBank.Instance.IsCdDown;
+                seedBankPersistenceContext.IsCooldownDown;
 
             LocalPlayerSave.LastSelectedCard =
-                SeedBank.Instance.LastSelectCard != null
-                    ? new List<CardType>(SeedBank.Instance.LastSelectCard)
+                seedBankPersistenceContext.LastSelectCard != null
+                    ? new List<CardType>(seedBankPersistenceContext.LastSelectCard)
                     : new List<CardType>();
         }
 
@@ -1190,8 +1211,8 @@ public class GameManager : MonoBehaviour
         if (SkyManager.Instance != null)
             setting.isRainFog = SkyManager.Instance.isRainFog;
 
-        if (SeedBank.Instance != null)
-            setting.isCardSelector = SeedBank.Instance.CardSelector;
+        if (seedBankPersistenceContext != null)
+            setting.isCardSelector = seedBankPersistenceContext.CardSelector;
 
         currentSetting = setting;
 

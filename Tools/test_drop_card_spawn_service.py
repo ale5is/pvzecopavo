@@ -66,7 +66,7 @@ class DropCardSpawnServiceTests(unittest.TestCase):
         self.assertLess(body.index("card.OnlineId = spawn.OnlineId"), body.index("return true"))
 
     def test_seedbank_keeps_public_facade_and_owns_only_creation_adapter(self):
-        self.assertIn("public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, IDropCardSpawnReceiver", self.seed_bank)
+        self.assertIn("public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IDropCardSpawnReceiver", self.seed_bank)
         self.assertIn("dropCardSpawns.Receive(cardSpawn, this)", method_body(self.seed_bank, "public void ClientSpawnCard("))
         self.assertIn("SpawnBeltCard(plantType, zombieType, true)", self.seed_bank)
         self.assertIn("CreateDropSpawn(card.OnlineId", self.seed_bank)

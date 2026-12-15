@@ -39,7 +39,7 @@ public static class GameSettingsStoreMigration
         Require(source.Contains("UIManager.Instance.SetPanel.SaveInit(setting)"), "GameManager no longer applies loaded settings through the existing UI facade.");
         Require(source.Contains("Screen.fullScreen = setting.isFullScreen"), "GameManager no longer applies the saved fullscreen state.");
         Require(source.Contains("setting.isRainFog = SkyManager.Instance.isRainFog"), "GameManager no longer captures the current weather setting.");
-        Require(source.Contains("setting.isCardSelector = SeedBank.Instance.CardSelector"), "GameManager no longer captures the card-selector setting.");
+        Require(source.Contains("setting.isCardSelector = seedBankPersistenceContext.CardSelector"), "GameManager no longer captures the card-selector setting through its persistence context.");
     }
 
     private static void ValidateSettingsRoundTrips()

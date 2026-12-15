@@ -2332,3 +2332,26 @@ Los ocho accesos previos de `OnlineNetworkClient` quedan reducidos al binding de
 ### 63.2 Siguiente consumidor
 
 Las nueve referencias de `ChatInput` quedan reducidas al binding de composición en `Awake`. Los siguientes consumidores con mayor número de accesos son `GameManager` (8) y `CreatePanel` (8). `GameManager` debe tratarse con especial cuidado para conservar el formato de `SettingSave` y la persistencia de recursos; no se modificó en este lote.
+
+## 64. Desacoplamiento de persistencia de GameManager respecto de SeedBank (15-12-2026)
+
+`GameManager` ya no consulta directamente `SeedBank.Instance` al cargar o guardar el estado persistido del banco:
+
+- Nuevo contrato mínimo `ISeedBankPersistenceContext`, limitado a `LastSelectCard`, `IsCooldownDown` y `CardSelector`. La interfaz no introduce estado serializado ni depende de `SettingSave`.
+- `SeedBank` implementa el contrato mediante adaptadores explícitos a sus campos y propiedades existentes. Su `Awake` enlaza el contexto con `GameManager` cuando este ya existe; `OnDestroy` lo desvincula por identidad.
+- `GameManager.Awake` delega la composición al método `BindExistingSeedBankPersistenceContext`; si `SeedBank` aparece después, el `Awake` de `SeedBank` completa el enlace. La migración Editor comprueba ambos órdenes y la limpieza al destruir el banco sin ejecutar `DontDestroyOnLoad` fuera de Play Mode.
+- La carga de perfil restaura `LastSelectedCard` mediante el contrato. El guardado conserva `MoreOptions[1]` para el cooldown y copia la lista de selección, y `SaveSetting` conserva `SettingSave.isCardSelector` mediante el mismo contexto.
+- No se modificaron los campos serializados existentes, el JSON, el orden de opciones, las rutas de guardado, los DTO, la autoridad de red ni el transporte. La lectura del singleton queda confinada al punto de composición de `GameManager.Awake`.
+- `GameManagerSeedBankPersistenceContextMigration` se integró en `ProjectAuditRunner.RunBatch`; `GameSettingsStoreMigration` se actualizó para verificar el nuevo límite sin cambiar el round-trip de ajustes.
+
+### 64.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success` (4.52 s); `ProjectAuditRunner.RunBatch` finalizó con código de salida 0.
+- Las 17 migraciones Editor registradas en el runner informaron `PASS`, incluida `GameManagerSeedBankPersistenceContextMigration` (dos órdenes de binding y unbind por destrucción).
+- Suite Python: 367/367 PASS; `compileall Tools`: PASS; `git diff --check`: PASS. Se mantienen únicamente avisos informativos LF/CRLF.
+- Auditoría estática regenerada: 564 scripts, 6.691 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas en `Assets/SCRIPT_MAP.csv`; la única colisión de basename conocida sigue siendo `SwampStone.cs`.
+- Se regeneraron los informes de auditoría, callsites, dependencias, bindings de managers y el mapa de scripts desde el árbol actual.
+
+### 64.2 Siguiente consumidor
+
+`GameManager` conserva únicamente el acceso de composición a `SeedBank.Instance` dentro de `BindExistingSeedBankPersistenceContext`, llamado desde `Awake`. El siguiente consumidor acotado es `CreatePanel` (8 referencias); antes de migrarlo se deben separar sus usos por responsabilidad y confirmar si ya existe un contrato adecuado. PR #4 permanece abierto, en Draft y sin fusionar.
