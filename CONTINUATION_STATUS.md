@@ -415,3 +415,13 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Checkout y `origin/refactor/architecture-audit` están sincronizados en `39b2cab3`; `git status` limpio. GitHub confirma PR #4 abierto, Draft, sin merge, con `head` `39b2cab3`.
 - GitHub Actions del commit `39b2cab3`: `PvZ static full-project audit` run 165 y `PvZ Unity Editor asset audit` run 64 estaban en ejecución al registrar esta actualización; no anticipar sus conclusiones.
 - Siguiente trabajo: inventariar todos los `SeedBank.Instance` restantes fuera de `PlantCard`, `GameManager` y `CreatePanel`, agrupar por responsabilidad/owner y reutilizar contratos existentes antes de introducir nuevos. Después continuar la reconstrucción de Gameplay y las pruebas funcionales LAN/Relay. El PR debe permanecer Draft y sin merge.
+
+## Actualización de continuidad: PlantManager (15-12-2026)
+
+- Se publicó `476a51aa3e09a7abad6ffb33e531e05acc9a98f1` (`Decouple PlantManager from SeedBank singleton`). `PlantManager.LoadLvStartPlant` consume `ISeedBankCommandContext` para `CheckPlant`/`PlantConfirm`; mantiene guards de autoridad, argumentos de coste/código, orden de validación y cleanup de plantas fallidas.
+- `PlantManagerSeedBankCommandContextMigration` está integrado en `ProjectAuditRunner.RunBatch` y valida ambos órdenes de Awake más el unbind identity-safe.
+- Validación local: Unity 2022.3.62f3 `Tundra build success` (2.91 s), Editor batch exit code 0, 19 migraciones con `PASS`; suite Python 376/376 PASS, `compileall Tools` y `git diff --check` PASS.
+- Inventario regenerado: 566 scripts, 6.693 `.meta`, cero GUID duplicados y mapa completo. Se mantiene `SwampStone.cs` como única colisión de basename.
+- Push verificado; `HEAD` y `origin/refactor/architecture-audit` coinciden en `476a51aa`. GitHub confirma PR #4 abierto, Draft, sin merge y con ese `head`.
+- Actions del commit: auditoría estática run 167 en progreso y auditoría Unity run 65 en cola al registrar este estado; no asumir resultados.
+- Siguiente paso: revisar los consumidores funcionales restantes, empezando por `Glove`, `UIPlantCardNC` y `GuestPlayerManager`; separar input/selección, autoridad de red, placement y lifecycle antes de extraer contratos. Continuar manteniendo el PR Draft y sin merge.
