@@ -468,6 +468,17 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - GitHub Actions: auditoría estática run 178 en progreso al registrar este estado. La validación Unity confirmada para este lote es la local; no contar un workflow cuyo job de Unity esté `skipped` por la compuerta de licencia.
 - Siguiente consumidor: `UIPlantCardAnimation` (4 referencias) y `ISeedBankCardSelectionPresentation`, que ya centraliza el registro de animaciones. Después revisar `UIPlantCard` y `Vase` (4 cada uno). La escena Gameplay y las pruebas LAN/Relay siguen pendientes.
 
+## Actualización de continuidad: UIPlantCardAnimation (15-12-2026)
+
+- Se publicó `ec0afa6c07b80c1b95684c5fbc63a87f21d5930c` (`Decouple UIPlantCardAnimation from SeedBank singleton`). `UIPlantCardAnimation` recibe `ISeedBankCardAnimationRegistry` en `CreateInit` y se desregistra en `DestroyThis`; no contiene referencias a `SeedBank.Instance`.
+- `SeedBankAuxiliaryPresentationAdapter` administra una lista runtime de animaciones activas, con registro idempotente y cleanup. `SeedBank` implementa la misma interfaz y delega en el adapter más su lista legacy; `UIPlantCardNC.CardAnimationRegistry` permite que `OnlineSeedBank` entregue el contexto para animaciones remotas con `PlantCard` local nulo.
+- `ClearAnimations` limpia tanto la lista activa del adapter como la lista legacy de `SeedBank`. Las pruebas Editor cubren la ruta remota y la limpieza de ambos registros.
+- Validación local: Unity 2022.3.62f3 `Tundra build success` (3.30 s), `ProjectAuditRunner.RunBatch` exit code 0 y 23 migraciones `PASS`; suite Python 405/405 PASS, `compileall Tools` y `git diff --check` PASS.
+- Inventario: 575 scripts, 6.702 `.meta`, cero GUID duplicados/faltantes, mapa de scripts completo y una colisión de basename conocida (`SwampStone.cs`). Quedan 61 apariciones de `SeedBank.Instance`; `UIPlantCardAnimation` ya no tiene ninguna.
+- Push verificado; `HEAD` y `origin/refactor/architecture-audit` coinciden en `ec0afa6c`. PR #4 sigue abierto, Draft y sin merge.
+- GitHub Actions: Unity asset audit run 72 en progreso y auditoría estática run 180 en cola al registrar este estado; los resultados locales anteriores ya están confirmados, pero no anticipar resultados de Actions.
+- Siguientes consumidores: `UIPlantCard` y `Vase` (4 referencias cada uno); después `PlantBase`, `Mint` y `BattlePlayerList` (3 cada uno). La escena Gameplay y las pruebas funcionales LAN/Relay siguen pendientes.
+
 ## Actualización de continuidad: RottenImitater y transformaciones de planta/zombi (15-12-2026)
 
 - Se preparó el contrato acotado `ISeedBankPlantTransformationContext` con `CheckPlant`, `PlantConfirm`, `CheckZombie` y `ZombieConfirm`. `SeedBank` lo implementa explícitamente y enlaza/desenlaza `PlantManager` en su ciclo de vida.
