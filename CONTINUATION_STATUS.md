@@ -425,3 +425,14 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Push verificado; `HEAD` y `origin/refactor/architecture-audit` coinciden en `476a51aa`. GitHub confirma PR #4 abierto, Draft, sin merge y con ese `head`.
 - Actions del commit: auditoría estática run 167 en progreso y auditoría Unity run 65 en cola al registrar este estado; no asumir resultados.
 - Siguiente paso: revisar los consumidores funcionales restantes, empezando por `Glove`, `UIPlantCardNC` y `GuestPlayerManager`; separar input/selección, autoridad de red, placement y lifecycle antes de extraer contratos. Continuar manteniendo el PR Draft y sin merge.
+
+## Actualización de continuidad: Glove (15-12-2026)
+
+- Se publicó `2ceb857c7f60b4f2686e11ecbcd676cff7489886` (`Decouple Glove from SeedBank singleton`). `Glove` consume `IGloveSeedBankContext` para cancelación, validación local de plantas y revalidación host de plantas/zombis. Se conservan el bool `NoSelect=true`, el protocolo `ToolApply`, las validaciones PvP y la autoridad del host.
+- `GloveSeedBankContextMigration` está integrado en `ProjectAuditRunner.RunBatch`; comprueba ambos órdenes de Awake y el unbind identity-safe.
+- Validación local: Unity 2022.3.62f3 `Tundra build success` (4.79 s), Editor batch exit code 0, 20 migraciones `PASS`; suite Python 381/381 PASS, `compileall Tools` y `git diff --check` PASS.
+- Inventario: 568 scripts, 6.695 `.meta`, cero GUID duplicados/faltantes, `Assets/SCRIPT_MAP.csv` completo y la colisión única `SwampStone.cs` conservada.
+- Quedan 78 apariciones de `SeedBank.Instance` en scripts; varias son puntos de composición ya aislados. Los siguientes consumidores funcionales de mayor tamaño son `UIPlantCardNC` y `GuestPlayerManager` (6 cada uno), luego `RottenImitater` (5), `Vase`, `UIPlantCardAnimation` y `UIPlantCard` (4 cada uno).
+- Push verificado; `HEAD` y `origin/refactor/architecture-audit` coinciden en `2ceb857c`. GitHub confirma PR #4 abierto, Draft, sin merge y con ese `head`.
+- Actions del commit: auditoría estática run 169 en progreso y auditoría Unity run 66 en cola al registrar este estado; no asumir resultados.
+- Siguiente trabajo: auditar `UIPlantCardNC` y `GuestPlayerManager` por separado. `UIPlantCardNC` mezcla presentación y selección; `GuestPlayerManager` mezcla selección local, placement y lifecycle de cartas de cinta. Reutilizar contratos existentes solo cuando cubran exactamente cada responsabilidad.
