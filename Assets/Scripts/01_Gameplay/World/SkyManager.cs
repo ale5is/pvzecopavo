@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldState
 {
@@ -22,7 +23,9 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
     [SerializeField] private GameManager gameManager;
     [SerializeField] private LVManager lvManager;
     [SerializeField] private LV lv;
-    [SerializeField] private AudioManager audioManager;
+    [FormerlySerializedAs("audioManager")]
+    [SerializeField] private MonoBehaviour weatherAudioCommandsComponent;
+    private ISkyWeatherAudioCommands WeatherAudio => weatherAudioCommandsComponent as ISkyWeatherAudioCommands;
     [SerializeField] private MonoBehaviour weatherPresentationComponent;
     private IWeatherPresentation WeatherPresentation => weatherPresentationComponent as IWeatherPresentation;
     [SerializeField] private MapManager mapManager;
@@ -95,11 +98,11 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             {
                 if (GetIsDay(time) && !GetIsDay(num))
                 {
-                    if (audioManager != null) audioManager.FadeBgAndPlayNew(lv.NightBgm);
+                    WeatherAudio?.FadeBgAndPlayNew(lv.NightBgm);
                 }
                 else if (!GetIsDay(time) && GetIsDay(num))
                 {
-                    if (audioManager != null) audioManager.FadeBgAndPlayNew(lv.DayBgm);
+                    WeatherAudio?.FadeBgAndPlayNew(lv.DayBgm);
                 }
             }
 
@@ -565,11 +568,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                 new ParticleSystem.MinMaxCurve(0f);
         }
 
-        if (audioManager != null &&
-            audioManager.weatherAudio != null)
-        {
-            audioManager.weatherAudio.enabled = false;
-        }
+        WeatherAudio?.DisableWeatherAudio();
 
         PerformanceMode.RefreshScene();
     }
@@ -751,13 +750,11 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             }
         }
 
-        if (audioManager != null)
-        {
-            audioManager.SetWindVolume(
-                WindScale > 0,
-                needFade: true
-            );
-        }
+        WeatherAudio?.SetWindVolume(
+            WindScale > 0,
+            true,
+            WindScale
+        );
     }
 
     public void AffectWind(
@@ -854,7 +851,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
                 if (Random.Range(0, 2) == 0)
                 {
-                    audioManager.PlayEFAudio(
+                    WeatherAudio?.PlayEFAudio(
                         gameManager.AudioConf.Thunder3,
                         transform.position,
                         isAll: true
@@ -862,7 +859,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                 }
                 else
                 {
-                    audioManager.PlayEFAudio(
+                    WeatherAudio?.PlayEFAudio(
                         gameManager.AudioConf.Thunder4,
                         transform.position,
                         isAll: true
@@ -925,7 +922,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
         if (gameManager == null || lvManager == null)
             return;
 
-        if (RainParticle == null || audioManager == null)
+        if (RainParticle == null || WeatherAudio == null)
         {
             Debug.LogWarning("[SkyManager] Rain cannot be changed because its particle or audio reference is missing.");
             return;
@@ -972,9 +969,10 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                 .SetActive(true);
         }
 
-        audioManager.SetRainVolume(
+        WeatherAudio.SetRainVolume(
             scale > 0,
-            !isDirect
+            !isDirect,
+            RainScale
         );
 
         if (isDirect)
@@ -1330,7 +1328,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             return;
         }
 
-        if (HailParticle == null || RainParticle == null || audioManager == null)
+        if (HailParticle == null || RainParticle == null || WeatherAudio == null)
         {
             Debug.LogWarning("[SkyManager] Hail cannot be changed because its particle or audio references are missing.");
             return;
@@ -1377,9 +1375,10 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                 .SetActive(true);
         }
 
-        audioManager.SetHailVolume(
+        WeatherAudio.SetHailVolume(
             scale > 0,
-            !isDirect
+            !isDirect,
+            HailScale
         );
 
         ParticleSystem.MainModule main =

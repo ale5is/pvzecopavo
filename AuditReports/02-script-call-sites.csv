@@ -1100,17 +1100,19 @@ Assets/Editor/VaseSeedBankContextMigration.cs,reflection,GetMethod(,18,"Awake"",
 Assets/Editor/VaseSeedBankContextMigration.cs,reflection,GetMethod(,19,"od(""OnDestroy"", privateInstance); MethodInfo seedBankAwake = typeof(SeedBank).GetMethod(""Awake"", privateInstance); MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod(""OnDestroy"", privateIns"
 Assets/Editor/VaseSeedBankContextMigration.cs,reflection,GetMethod(,20,"od(""Awake"", privateInstance); MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod(""OnDestroy"", privateInstance); MethodInfo vaseCreateInit = typeof(Vase).GetMethod(""CreateInit"", BindingFlags"
 Assets/Editor/VaseSeedBankContextMigration.cs,reflection,GetMethod(,21,"ethod(""OnDestroy"", privateInstance); MethodInfo vaseCreateInit = typeof(Vase).GetMethod(""CreateInit"", BindingFlags.Instance | BindingFlags.Public); if (managerContextField == null || !managerCont"
-Assets/Editor/WeatherPresentationPortMigration.cs,save-load,SaveScene,81,"s are not implemented by the expected components.""); if (!EditorSceneManager.SaveScene(scene)) throw new IOException(""Could not save level0 after assigning the weather presentation port."");"
-Assets/Editor/WeatherPresentationPortMigration.cs,component-lookup,GetComponent<SkyManager>(,45,"h, OpenSceneMode.Single); SkyManager skyManager = FindRoot(scene, ""Managers"").GetComponent<SkyManager>(); GameObject canvasRoot = FindRoot(scene, ""Canvas""); Timetable timetable = FindSingleTimetable("
-Assets/Editor/WeatherPresentationPortMigration.cs,component-lookup,GetComponent<WeatherPresentationAdapter>(,56,"nvasId, 914, ""Canvas root""); WeatherPresentationAdapter adapter = canvasRoot.GetComponent<WeatherPresentationAdapter>(); if (adapter == null) adapter = Undo.AddComponent<WeatherPresentationAdapter>(canvasRoot);"
-Assets/Editor/WeatherPresentationPortMigration.cs,component-lookup,GetComponent<SkyManager>(,86,"ene = SceneManager.GetActiveScene(); skyManager = FindRoot(scene, ""Managers"").GetComponent<SkyManager>(); canvasRoot = FindRoot(scene, ""Canvas""); timetable = FindSingleTimetable(scene); a"
-Assets/Editor/WeatherPresentationPortMigration.cs,component-lookup,GetComponent<WeatherPresentationAdapter>(,89,"s""); timetable = FindSingleTimetable(scene); adapter = canvasRoot.GetComponent<WeatherPresentationAdapter>(); if (adapter == null || adapter.BoundTimetable != timetable) throw new InvalidOperationEx"
+Assets/Editor/WeatherPresentationPortMigration.cs,save-load,SaveScene,91,"s are not implemented by the expected components.""); if (!EditorSceneManager.SaveScene(scene)) throw new IOException(""Could not save level0 after assigning the weather presentation port."");"
+Assets/Editor/WeatherPresentationPortMigration.cs,component-lookup,GetComponent<SkyManager>(,45,"h, OpenSceneMode.Single); SkyManager skyManager = FindRoot(scene, ""Managers"").GetComponent<SkyManager>(); AudioManager audioManager = FindRoot(scene, ""AudioManager"").GetComponent<AudioManager>(); Gam"
+Assets/Editor/WeatherPresentationPortMigration.cs,component-lookup,GetComponent<AudioManager>(,46,"nt<SkyManager>(); AudioManager audioManager = FindRoot(scene, ""AudioManager"").GetComponent<AudioManager>(); GameObject canvasRoot = FindRoot(scene, ""Canvas""); Timetable timetable = FindSingleTimetable("
+Assets/Editor/WeatherPresentationPortMigration.cs,component-lookup,GetComponent<WeatherPresentationAdapter>(,59,"nvasId, 914, ""Canvas root""); WeatherPresentationAdapter adapter = canvasRoot.GetComponent<WeatherPresentationAdapter>(); if (adapter == null) adapter = Undo.AddComponent<WeatherPresentationAdapter>(canvasRoot);"
+Assets/Editor/WeatherPresentationPortMigration.cs,component-lookup,GetComponent<SkyManager>(,96,"ene = SceneManager.GetActiveScene(); skyManager = FindRoot(scene, ""Managers"").GetComponent<SkyManager>(); audioManager = FindRoot(scene, ""AudioManager"").GetComponent<AudioManager>(); canvasRoot = Fin"
+Assets/Editor/WeatherPresentationPortMigration.cs,component-lookup,GetComponent<AudioManager>(,97,""").GetComponent<SkyManager>(); audioManager = FindRoot(scene, ""AudioManager"").GetComponent<AudioManager>(); canvasRoot = FindRoot(scene, ""Canvas""); timetable = FindSingleTimetable(scene); a"
+Assets/Editor/WeatherPresentationPortMigration.cs,component-lookup,GetComponent<WeatherPresentationAdapter>(,100,"s""); timetable = FindSingleTimetable(scene); adapter = canvasRoot.GetComponent<WeatherPresentationAdapter>(); if (adapter == null || adapter.BoundTimetable != timetable) throw new InvalidOperationEx"
 Assets/Editor/WeatherPresentationPortMigration.cs,contract-string,"""Assets/Scenes/level0.unity""",13,
 Assets/Editor/WeatherPresentationPortMigration.cs,contract-string,"""Level scene is missing.""",41,
-Assets/Editor/WeatherPresentationPortMigration.cs,contract-string,"""Expected active scene """,111,
-Assets/Editor/WeatherPresentationPortMigration.cs,contract-string,"""Scene root not found: """,117,
-Assets/Editor/WeatherPresentationPortMigration.cs,contract-string,"""- Scene: `""",155,
-Assets/Editor/WeatherPresentationPortMigration.cs,contract-string,"""- Scene save/reopen and existing GlobalObjectId checks: PASS\n""",163,
+Assets/Editor/WeatherPresentationPortMigration.cs,contract-string,"""Expected active scene """,125,
+Assets/Editor/WeatherPresentationPortMigration.cs,contract-string,"""Scene root not found: """,131,
+Assets/Editor/WeatherPresentationPortMigration.cs,contract-string,"""- Scene: `""",170,
+Assets/Editor/WeatherPresentationPortMigration.cs,contract-string,"""- Scene save/reopen and existing GlobalObjectId checks: PASS\n""",180,
 Assets/Scripts/00_Core/AddUser.cs,coroutine,StopCoroutine(,55, playerName)) { if (ErrortextCoroutine != null) StopCoroutine(ErrortextCoroutine); ErrortextCoroutine = StartCoroutine(RepeatLog()); return;
 Assets/Scripts/00_Core/AddUser.cs,coroutine,StartCoroutine(,58, StopCoroutine(ErrortextCoroutine); ErrortextCoroutine = StartCoroutine(RepeatLog()); return; } if (string.IsNullOrEmpty( GameManager.Instance.SavePat
 Assets/Scripts/00_Core/AddUser.cs,coroutine,StopCoroutine(,186, if (CanCancel) { if (ErrortextCoroutine != null) StopCoroutine(ErrortextCoroutine); if (Errortext != null) Errortext.gameObject.SetActive(false);
@@ -1143,21 +1145,21 @@ Assets/Scripts/00_Core/AudioManager.cs,coroutine,StopCoroutine(,224,= null)) ret
 Assets/Scripts/00_Core/AudioManager.cs,coroutine,StopCoroutine(,233,topping the weather layer. if (WeatherMixCoroutine != null) { StopCoroutine(WeatherMixCoroutine); WeatherMixCoroutine = null; } AudioSource secondaryWeatherAudio =
 Assets/Scripts/00_Core/AudioManager.cs,coroutine,StartCoroutine(,255," if (needFade) { WeatherCoroutine = StartCoroutine( AudioFade( isStart, currWeatherAudio"
 Assets/Scripts/00_Core/AudioManager.cs,coroutine,StartCoroutine(,312," nextAudio.enabled = true; WeatherMixCoroutine = StartCoroutine( CrossFadeRoutine( oldAudio, nextAudio,"
-Assets/Scripts/00_Core/AudioManager.cs,coroutine,StopCoroutine(,334,nf == null) return; if (WindCoroutine != null) { StopCoroutine(WindCoroutine); WindCoroutine = null; } // Prevent an interrupted wind cross-fade from leav
-Assets/Scripts/00_Core/AudioManager.cs,coroutine,StopCoroutine(,342,the active layer has changed. if (WindMixCoroutine != null) { StopCoroutine(WindMixCoroutine); WindMixCoroutine = null; } AudioSource secondaryWindAudio =
-Assets/Scripts/00_Core/AudioManager.cs,coroutine,StartCoroutine(,371," if (needFade) { WindCoroutine = StartCoroutine( AudioFade( isStart, currWindAudio"
-Assets/Scripts/00_Core/AudioManager.cs,coroutine,StartCoroutine(,427,"o; nextAudio.enabled = true; WindMixCoroutine = StartCoroutine( CrossFadeRoutine( oldAudio, nextAudio,"
-Assets/Scripts/00_Core/AudioManager.cs,coroutine,StopCoroutine(,758,Source.clip != music) { if (BgmFadeCoroutine != null) StopCoroutine(BgmFadeCoroutine); BgmFadeCoroutine = StartCoroutine( FadeBg(
-Assets/Scripts/00_Core/AudioManager.cs,coroutine,StartCoroutine(,761," StopCoroutine(BgmFadeCoroutine); BgmFadeCoroutine = StartCoroutine( FadeBg( music, faster )"
-Assets/Scripts/00_Core/AudioManager.cs,coroutine,StopCoroutine(,808,== null) return; if (BgmFadeCoroutine != null) { StopCoroutine(BgmFadeCoroutine); BgmFadeCoroutine = null; audioSource.volume = BgmVolume; } a
-Assets/Scripts/00_Core/AudioManager.cs,pooling,GetObj(,617, if (isAll) { GameObject effectObject = PoolManager.Instance.GetObj(GameManager.Instance.AudioConf.EFAudio); eFAudio = effectObject != null ? effectObject.GetComponent<EFAudio>
-Assets/Scripts/00_Core/AudioManager.cs,pooling,GetObj(,649,ol.Instance.CurrMap) { GameObject effectObject = PoolManager.Instance.GetObj(GameManager.Instance.AudioConf.EFAudio); eFAudio = effectObject != null ? effectObject.GetComponent<EFAudio>
-Assets/Scripts/00_Core/AudioManager.cs,spatial,GetCurrMap(,646, transform ); } else if ( MapManager.Instance.GetCurrMap(Pos) == CameraControl.Instance.CurrMap) { GameObject effectObject = PoolManager.Instance
-Assets/Scripts/00_Core/AudioManager.cs,animator,Play(,735, } audioSource.Stop(); audioSource.clip = music; audioSource.Play(); } public void ResumeBgAudio() { if (audioSource == null) return; audioSourc
-Assets/Scripts/00_Core/AudioManager.cs,animator,Play(,795, if (clip != null) { audioSource.clip = clip; audioSource.Play(); } BgmFadeCoroutine = null; } public void StopBgAudio() { if (audioSource == nul
+Assets/Scripts/00_Core/AudioManager.cs,coroutine,StopCoroutine(,335,nf == null) return; if (WindCoroutine != null) { StopCoroutine(WindCoroutine); WindCoroutine = null; } // Prevent an interrupted wind cross-fade from leav
+Assets/Scripts/00_Core/AudioManager.cs,coroutine,StopCoroutine(,343,the active layer has changed. if (WindMixCoroutine != null) { StopCoroutine(WindMixCoroutine); WindMixCoroutine = null; } AudioSource secondaryWindAudio =
+Assets/Scripts/00_Core/AudioManager.cs,coroutine,StartCoroutine(,372," if (needFade) { WindCoroutine = StartCoroutine( AudioFade( isStart, currWindAudio"
+Assets/Scripts/00_Core/AudioManager.cs,coroutine,StartCoroutine(,428,"o; nextAudio.enabled = true; WindMixCoroutine = StartCoroutine( CrossFadeRoutine( oldAudio, nextAudio,"
+Assets/Scripts/00_Core/AudioManager.cs,coroutine,StopCoroutine(,765,Source.clip != music) { if (BgmFadeCoroutine != null) StopCoroutine(BgmFadeCoroutine); BgmFadeCoroutine = StartCoroutine( FadeBg(
+Assets/Scripts/00_Core/AudioManager.cs,coroutine,StartCoroutine(,768," StopCoroutine(BgmFadeCoroutine); BgmFadeCoroutine = StartCoroutine( FadeBg( music, faster )"
+Assets/Scripts/00_Core/AudioManager.cs,coroutine,StopCoroutine(,815,== null) return; if (BgmFadeCoroutine != null) { StopCoroutine(BgmFadeCoroutine); BgmFadeCoroutine = null; audioSource.volume = BgmVolume; } a
+Assets/Scripts/00_Core/AudioManager.cs,pooling,GetObj(,618, if (isAll) { GameObject effectObject = PoolManager.Instance.GetObj(GameManager.Instance.AudioConf.EFAudio); eFAudio = effectObject != null ? effectObject.GetComponent<EFAudio>
+Assets/Scripts/00_Core/AudioManager.cs,pooling,GetObj(,650,ol.Instance.CurrMap) { GameObject effectObject = PoolManager.Instance.GetObj(GameManager.Instance.AudioConf.EFAudio); eFAudio = effectObject != null ? effectObject.GetComponent<EFAudio>
+Assets/Scripts/00_Core/AudioManager.cs,spatial,GetCurrMap(,647, transform ); } else if ( MapManager.Instance.GetCurrMap(Pos) == CameraControl.Instance.CurrMap) { GameObject effectObject = PoolManager.Instance
+Assets/Scripts/00_Core/AudioManager.cs,animator,Play(,742, } audioSource.Stop(); audioSource.clip = music; audioSource.Play(); } public void ResumeBgAudio() { if (audioSource == null) return; audioSourc
+Assets/Scripts/00_Core/AudioManager.cs,animator,Play(,802, if (clip != null) { audioSource.clip = clip; audioSource.Play(); } BgmFadeCoroutine = null; } public void StopBgAudio() { if (audioSource == nul
 Assets/Scripts/00_Core/AudioManager.cs,component-lookup,GetComponent<AudioSource>(,56, { Destroy(gameObject); return; } audioSource = GetComponent<AudioSource>(); currWindAudio = windAudio != null ? windAudio : windAudio2; currWeatherAudio = weatherAudio != null
-Assets/Scripts/00_Core/AudioManager.cs,component-lookup,GetComponent<EFAudio>(,618,er.Instance.AudioConf.EFAudio); eFAudio = effectObject != null ? effectObject.GetComponent<EFAudio>() : null; if (eFAudio == null) { if (effectObject != null) Object.Destroy(effect
-Assets/Scripts/00_Core/AudioManager.cs,component-lookup,GetComponent<EFAudio>(,650,er.Instance.AudioConf.EFAudio); eFAudio = effectObject != null ? effectObject.GetComponent<EFAudio>() : null; if (eFAudio == null) { if (effectObject != null) Object.Destroy(effect
+Assets/Scripts/00_Core/AudioManager.cs,component-lookup,GetComponent<EFAudio>(,619,er.Instance.AudioConf.EFAudio); eFAudio = effectObject != null ? effectObject.GetComponent<EFAudio>() : null; if (eFAudio == null) { if (effectObject != null) Object.Destroy(effect
+Assets/Scripts/00_Core/AudioManager.cs,component-lookup,GetComponent<EFAudio>(,651,er.Instance.AudioConf.EFAudio); eFAudio = effectObject != null ? effectObject.GetComponent<EFAudio>() : null; if (eFAudio == null) { if (effectObject != null) Object.Destroy(effect
 Assets/Scripts/00_Core/AudioManager.cs,unity-callback,Awake,43,
 Assets/Scripts/00_Core/Booty.cs,coroutine,StartCoroutine(,128,"rol.Instance.transform.position.y, 0f); vector = new Vector3(vector.x, vector.y, 0f); StartCoroutine(DoFly(vector)); PoolManager.Instance.GetObj(GameManager.Instance.GameConf.BootyParticle).transform.position = base.tra"
 Assets/Scripts/00_Core/Booty.cs,pooling,GetObj(,129," Vector3(vector.x, vector.y, 0f); StartCoroutine(DoFly(vector)); PoolManager.Instance.GetObj(GameManager.Instance.GameConf.BootyParticle).transform.position = base.transform.position; if (LV.Instance.BootyEvent"
@@ -3398,58 +3400,58 @@ Assets/Scripts/01_Gameplay/World/Roof.cs,component-lookup,GetComponent<Snow>(,41
 Assets/Scripts/01_Gameplay/World/Roof.cs,component-lookup,GetComponent<MapCloud>(,491,nstance.GameConf.MapCloud); MapCloud component = cloudObject != null ? cloudObject.GetComponent<MapCloud>() : null; if (component == null) { if (cloudObject != null) Object.Destroy(cloudObject); return;
 Assets/Scripts/01_Gameplay/World/Roof.cs,component-lookup,GetComponent<LawnMower>(,524,"nMower component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.RoofCleaner).GetComponent<LawnMower>(); component.Init(farestGrid, new Vector2(farestGrid.Position.x - 1.1f - (float)j * 0.08f, farestGrid.Position.y - 0."
 Assets/Scripts/01_Gameplay/World/Roof.cs,contract-string,"""Roof: SeedBank plant placement context is unavailable; initial pots were not created.""",73,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,dynamic-dispatch,Invoke(,141,.TimeAction.ContainsKey(Time)) { lv.TimeAction[Time]?.Invoke(); } } clickedSunNum = 0; if (mapManager != null && mapManager.map
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,269," } lightning.LightGrid(grid, plantBase); StartCoroutine(WaitLightning()); if (gameManager.isServer) { LightingS"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,613, public void StartTime() { if (TimeCoroutine != null) { StopCoroutine(TimeCoroutine); } TimeCoroutine = StartCoroutine(TimeAdd()); } public void StopTim
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,617, StopCoroutine(TimeCoroutine); } TimeCoroutine = StartCoroutine(TimeAdd()); } public void StopTime() { if (TimeCoroutine != null) { StopCorouti
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,624, public void StopTime() { if (TimeCoroutine != null) { StopCoroutine(TimeCoroutine); TimeCoroutine = null; } } private IEnumerator TimeAdd() { WaitF
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,872, isAll: true ); } StartCoroutine( NormalLightningLight() ); } } canLightning = true;
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,1012,else { if (RainChangeCoroutine != null) { StopCoroutine( RainChangeCoroutine ); } RainChangeCoroutine =
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,1018,utine ); } RainChangeCoroutine = StartCoroutine( ChangeRain(scale) ); } WindScaleReSet(); if (gobalLight !
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,1231,else { if (SnowChangeCoroutine != null) { StopCoroutine( SnowChangeCoroutine ); } SnowChangeCoroutine =
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,1237,"utine ); } SnowChangeCoroutine = StartCoroutine( ChangeSnow( Mathf.Max(0, (snowScale - 1) * 30) )"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,1424,else { if (HailChangeCoroutine != null) { StopCoroutine( HailChangeCoroutine ); } HailChangeCoroutine =
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,1430,utine ); } HailChangeCoroutine = StartCoroutine( ChangeHail(num) ); } if (gobalLight != null) gobalLigh
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopAllCoroutines(,1764,"arAllWeather( isDirect: true, synClient: true ); StopAllCoroutines(); TimeCoroutine = null; RainChangeCoroutine = null; SnowChangeCoroutine = null; HailCh"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,1922, return; } GameObject sunObject = PoolManager.Instance.GetObj( gameManager.GameConf.Sun ); if (sunObject == null) { Debug.Log
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,1929,"t == null) { Debug.LogError( ""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."" ); return; } Sun component = sun"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2042, return; } GameObject sunObject = PoolManager.Instance.GetObj( gameManager.GameConf.Sun ); if (sunObject == null) { Debug.Log
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2049,"t == null) { Debug.LogError( ""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."" ); return; } Sun component = sun"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2160, return; } GameObject sunObject = PoolManager.Instance.GetObj( gameManager.GameConf.Sun ); if (sunObject == null) { Debug.Log
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2167,"t == null) { Debug.LogError( ""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."" ); return; } Sun component = sun"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,spatial,GetCurrMap(,312, if (currentMap == null && mapManager != null) currentMap = mapManager.GetCurrMap(Vector3.zero); if (currentMap == null) { temperature = 0f; return false;
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,spatial,GetCurrMap(,1801, continue; } if (mapManager == null || mapManager.GetCurrMap( sun.transform.position) != map) { continue; }
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,animator,SetFloat(,994," ScrollFog.enabled = true; ScrollFog.material.SetFloat( ""_FogIntensity"", (scale - 6) * 0.05f -"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,animator,SetFloat(,1071," { if (!ScrollFog.enabled) { ScrollFog.material.SetFloat( ""_FogIntensity"", -0.2f ); } ScrollFog."
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,animator,SetFloat(,1146," 0.01f ); ScrollFog.material.SetFloat( ""_FogIntensity"", fog ); } } RainCh"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,119, if (!isClient && lv != null && lvManager != null) { if (lv.LoadWeathers != null) { while (lv.LoadWeathers.Count > 0 && lv.LoadWeath
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,121, if (lv.LoadWeathers != null) { while (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0] == null) { lv.LoadW
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,122, { while (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0] == null) { lv.LoadWeathers.RemoveAt(0); }
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,124, lv.LoadWeathers[0] == null) { lv.LoadWeathers.RemoveAt(0); } if (lv.LoadWeathers.Count > 0 && lv.Loa
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,127, lv.LoadWeathers.RemoveAt(0); } if (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0].appearTime != 0 && lv.LoadWeathers[0].a
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,128, } if (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0].appearTime != 0 && lv.LoadWeathers[0].appearTime == lvManager.PassTime)
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,129, lv.LoadWeathers[0].appearTime != 0 && lv.LoadWeathers[0].appearTime == lvManager.PassTime) { PlayWeather(lv.LoadWeathers[0]);
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,131,rTime == lvManager.PassTime) { PlayWeather(lv.LoadWeathers[0]); MyTool.MoveFirstToLast(lv.LoadWeathers); WeatherPresentation?.Upda
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,132, PlayWeather(lv.LoadWeathers[0]); MyTool.MoveFirstToLast(lv.LoadWeathers); WeatherPresentation?.UpdateWeatherReport(); } }
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,component-lookup,GetComponent<Sun>(,1935," ); return; } Sun component = sunObject.GetComponent<Sun>(); if (component == null) { Debug.LogError( ""SkyManager: el prefab GameConf"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,component-lookup,GetComponent<Sun>(,2055," ); return; } Sun component = sunObject.GetComponent<Sun>(); if (component == null) { Debug.LogError( ""SkyManager: el prefab GameConf"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,component-lookup,GetComponent<Sun>(,2173," ); return; } Sun component = sunObject.GetComponent<Sun>(); if (component == null) { Debug.LogError( ""SkyManager: el prefab GameConf"
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,Awake,505,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,OnEnable,510,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,OnDisable,517,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,Start,541,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""[SkyManager] Cannot spawn a plant sun without player and level services.""",1885,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager no est asignado.""",1892,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun.""",1929,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: el prefab GameConf.Sun no tiene componente Sun.""",1940,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager no est asignado.""",2020,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun.""",2049,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: el prefab GameConf.Sun no tiene componente Sun.""",2060,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: OnlineNetworkServer no est asignado.""",2082,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager no est asignado.""",2138,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun.""",2167,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: el prefab GameConf.Sun no tiene componente Sun.""",2178,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: OnlineNetworkServer no est asignado.""",2201,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,dynamic-dispatch,Invoke(,144,.TimeAction.ContainsKey(Time)) { lv.TimeAction[Time]?.Invoke(); } } clickedSunNum = 0; if (mapManager != null && mapManager.map
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,272," } lightning.LightGrid(grid, plantBase); StartCoroutine(WaitLightning()); if (gameManager.isServer) { LightingS"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,612, public void StartTime() { if (TimeCoroutine != null) { StopCoroutine(TimeCoroutine); } TimeCoroutine = StartCoroutine(TimeAdd()); } public void StopTim
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,616, StopCoroutine(TimeCoroutine); } TimeCoroutine = StartCoroutine(TimeAdd()); } public void StopTime() { if (TimeCoroutine != null) { StopCorouti
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,623, public void StopTime() { if (TimeCoroutine != null) { StopCoroutine(TimeCoroutine); TimeCoroutine = null; } } private IEnumerator TimeAdd() { WaitF
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,869, isAll: true ); } StartCoroutine( NormalLightningLight() ); } } canLightning = true;
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,1010,else { if (RainChangeCoroutine != null) { StopCoroutine( RainChangeCoroutine ); } RainChangeCoroutine =
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,1016,utine ); } RainChangeCoroutine = StartCoroutine( ChangeRain(scale) ); } WindScaleReSet(); if (gobalLight !
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,1229,else { if (SnowChangeCoroutine != null) { StopCoroutine( SnowChangeCoroutine ); } SnowChangeCoroutine =
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,1235,"utine ); } SnowChangeCoroutine = StartCoroutine( ChangeSnow( Mathf.Max(0, (snowScale - 1) * 30) )"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopCoroutine(,1423,else { if (HailChangeCoroutine != null) { StopCoroutine( HailChangeCoroutine ); } HailChangeCoroutine =
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StartCoroutine(,1429,utine ); } HailChangeCoroutine = StartCoroutine( ChangeHail(num) ); } if (gobalLight != null) gobalLigh
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,coroutine,StopAllCoroutines(,1763,"arAllWeather( isDirect: true, synClient: true ); StopAllCoroutines(); TimeCoroutine = null; RainChangeCoroutine = null; SnowChangeCoroutine = null; HailCh"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,1921, return; } GameObject sunObject = PoolManager.Instance.GetObj( gameManager.GameConf.Sun ); if (sunObject == null) { Debug.Log
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,1928,"t == null) { Debug.LogError( ""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."" ); return; } Sun component = sun"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2041, return; } GameObject sunObject = PoolManager.Instance.GetObj( gameManager.GameConf.Sun ); if (sunObject == null) { Debug.Log
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2048,"t == null) { Debug.LogError( ""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."" ); return; } Sun component = sun"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2159, return; } GameObject sunObject = PoolManager.Instance.GetObj( gameManager.GameConf.Sun ); if (sunObject == null) { Debug.Log
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,pooling,GetObj(,2166,"t == null) { Debug.LogError( ""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."" ); return; } Sun component = sun"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,spatial,GetCurrMap(,315, if (currentMap == null && mapManager != null) currentMap = mapManager.GetCurrMap(Vector3.zero); if (currentMap == null) { temperature = 0f; return false;
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,spatial,GetCurrMap(,1800, continue; } if (mapManager == null || mapManager.GetCurrMap( sun.transform.position) != map) { continue; }
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,animator,SetFloat(,992," ScrollFog.enabled = true; ScrollFog.material.SetFloat( ""_FogIntensity"", (scale - 6) * 0.05f -"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,animator,SetFloat(,1069," { if (!ScrollFog.enabled) { ScrollFog.material.SetFloat( ""_FogIntensity"", -0.2f ); } ScrollFog."
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,animator,SetFloat(,1144," 0.01f ); ScrollFog.material.SetFloat( ""_FogIntensity"", fog ); } } RainCh"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,122, if (!isClient && lv != null && lvManager != null) { if (lv.LoadWeathers != null) { while (lv.LoadWeathers.Count > 0 && lv.LoadWeath
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,124, if (lv.LoadWeathers != null) { while (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0] == null) { lv.LoadW
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,125, { while (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0] == null) { lv.LoadWeathers.RemoveAt(0); }
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,127, lv.LoadWeathers[0] == null) { lv.LoadWeathers.RemoveAt(0); } if (lv.LoadWeathers.Count > 0 && lv.Loa
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,130, lv.LoadWeathers.RemoveAt(0); } if (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0].appearTime != 0 && lv.LoadWeathers[0].a
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,131, } if (lv.LoadWeathers.Count > 0 && lv.LoadWeathers[0].appearTime != 0 && lv.LoadWeathers[0].appearTime == lvManager.PassTime)
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,132, lv.LoadWeathers[0].appearTime != 0 && lv.LoadWeathers[0].appearTime == lvManager.PassTime) { PlayWeather(lv.LoadWeathers[0]);
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,134,rTime == lvManager.PassTime) { PlayWeather(lv.LoadWeathers[0]); MyTool.MoveFirstToLast(lv.LoadWeathers); WeatherPresentation?.Upda
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,save-load,LoadWeathers,135, PlayWeather(lv.LoadWeathers[0]); MyTool.MoveFirstToLast(lv.LoadWeathers); WeatherPresentation?.UpdateWeatherReport(); } }
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,component-lookup,GetComponent<Sun>(,1934," ); return; } Sun component = sunObject.GetComponent<Sun>(); if (component == null) { Debug.LogError( ""SkyManager: el prefab GameConf"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,component-lookup,GetComponent<Sun>(,2054," ); return; } Sun component = sunObject.GetComponent<Sun>(); if (component == null) { Debug.LogError( ""SkyManager: el prefab GameConf"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,component-lookup,GetComponent<Sun>(,2172," ); return; } Sun component = sunObject.GetComponent<Sun>(); if (component == null) { Debug.LogError( ""SkyManager: el prefab GameConf"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,Awake,508,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,OnEnable,513,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,OnDisable,520,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,unity-callback,Start,544,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""[SkyManager] Cannot spawn a plant sun without player and level services.""",1884,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager no est asignado.""",1891,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun.""",1928,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: el prefab GameConf.Sun no tiene componente Sun.""",1939,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager no est asignado.""",2019,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun.""",2048,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: el prefab GameConf.Sun no tiene componente Sun.""",2059,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: OnlineNetworkServer no est asignado.""",2081,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager no est asignado.""",2137,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun.""",2166,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: el prefab GameConf.Sun no tiene componente Sun.""",2177,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,contract-string,"""SkyManager: OnlineNetworkServer no est asignado.""",2200,
 Assets/Scripts/01_Gameplay/World/Sled.cs,coroutine,StopCoroutine(,32,rn hp; } set { if (value <= hp) { if (BrightCoroutine != null) { StopCoroutine(BrightCoroutine); } BrightCoroutine = StartCoroutine(BrightnessEffect(1.5f)); } hp = value; if (hp < 10
 Assets/Scripts/01_Gameplay/World/Sled.cs,coroutine,StartCoroutine(,34,"Coroutine != null) { StopCoroutine(BrightCoroutine); } BrightCoroutine = StartCoroutine(BrightnessEffect(1.5f)); } hp = value; if (hp < 100) { SledInn.transform.position += new Vector3(0f, -0."
 Assets/Scripts/01_Gameplay/World/Sled.cs,coroutine,StartCoroutine(,77,"""_Brightness"", 1f); BrightCoroutine = null; } public void SledDead(bool isBoom) { StartCoroutine(DeadEffect(isBoom)); } private IEnumerator DeadEffect(bool isBoom) { if (isBoom) { SledOut.color = Color.blac"

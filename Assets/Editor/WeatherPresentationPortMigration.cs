@@ -43,13 +43,16 @@ namespace Pavo.EditorAudit
             Directory.CreateDirectory("AuditReports/UnityEditor");
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             SkyManager skyManager = FindRoot(scene, "Managers").GetComponent<SkyManager>();
+            AudioManager audioManager = FindRoot(scene, "AudioManager").GetComponent<AudioManager>();
             GameObject canvasRoot = FindRoot(scene, "Canvas");
             Timetable timetable = FindSingleTimetable(scene);
 
             string skyManagerId = GlobalObjectId.GetGlobalObjectIdSlow(skyManager).ToString();
+            string audioManagerId = GlobalObjectId.GetGlobalObjectIdSlow(audioManager).ToString();
             string timetableId = GlobalObjectId.GetGlobalObjectIdSlow(timetable).ToString();
             string canvasId = GlobalObjectId.GetGlobalObjectIdSlow(canvasRoot).ToString();
             RequireLocalFileId(skyManagerId, 5456, "SkyManager");
+            RequireLocalFileId(audioManagerId, 6149, "AudioManager");
             RequireLocalFileId(timetableId, 6193, "Timetable");
             RequireLocalFileId(canvasId, 914, "Canvas root");
 
@@ -68,6 +71,12 @@ namespace Pavo.EditorAudit
             EditorUtility.SetDirty(adapter);
 
             SerializedObject skyObject = new SerializedObject(skyManager);
+            SerializedProperty audioProperty = skyObject.FindProperty("weatherAudioCommandsComponent");
+            if (audioProperty == null || audioProperty.propertyType != SerializedPropertyType.ObjectReference)
+                throw new InvalidOperationException("SkyManager weatherAudioCommandsComponent serialized field was not found.");
+            if (audioProperty.objectReferenceValue != audioManager)
+                throw new InvalidOperationException("FormerlySerializedAs did not preserve the existing AudioManager component reference.");
+
             SerializedProperty presentationProperty = skyObject.FindProperty("weatherPresentationComponent");
             if (presentationProperty == null || presentationProperty.propertyType != SerializedPropertyType.ObjectReference)
                 throw new InvalidOperationException("SkyManager weatherPresentationComponent serialized field was not found.");
@@ -75,8 +84,9 @@ namespace Pavo.EditorAudit
             skyObject.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(skyManager);
 
-            if (!(skyManager is IWeatherStateProvider) || !(adapter is IWeatherPresentation))
-                throw new InvalidOperationException("Weather provider/presentation interfaces are not implemented by the expected components.");
+            if (!(skyManager is IWeatherStateProvider) || !(adapter is IWeatherPresentation) ||
+                !(audioManager is ISkyWeatherAudioCommands))
+                throw new InvalidOperationException("Weather state, presentation or audio command ports are not implemented by the expected components.");
 
             if (!EditorSceneManager.SaveScene(scene))
                 throw new IOException("Could not save level0 after assigning the weather presentation port.");
@@ -84,6 +94,7 @@ namespace Pavo.EditorAudit
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             scene = SceneManager.GetActiveScene();
             skyManager = FindRoot(scene, "Managers").GetComponent<SkyManager>();
+            audioManager = FindRoot(scene, "AudioManager").GetComponent<AudioManager>();
             canvasRoot = FindRoot(scene, "Canvas");
             timetable = FindSingleTimetable(scene);
             adapter = canvasRoot.GetComponent<WeatherPresentationAdapter>();
@@ -95,14 +106,17 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("Legacy concrete SkyManager/Timetable bindings remain serialized.");
             if (new SerializedObject(skyManager).FindProperty("weatherPresentationComponent").objectReferenceValue != adapter)
                 throw new InvalidOperationException("SkyManager does not reference the verified presentation adapter after disk reload.");
+            if (new SerializedObject(skyManager).FindProperty("weatherAudioCommandsComponent").objectReferenceValue != audioManager)
+                throw new InvalidOperationException("SkyManager does not reference the verified audio command port after disk reload.");
 
             string adapterId = GlobalObjectId.GetGlobalObjectIdSlow(adapter).ToString();
             if (GlobalObjectId.GetGlobalObjectIdSlow(skyManager).ToString() != skyManagerId ||
+                GlobalObjectId.GetGlobalObjectIdSlow(audioManager).ToString() != audioManagerId ||
                 GlobalObjectId.GetGlobalObjectIdSlow(timetable).ToString() != timetableId ||
                 GlobalObjectId.GetGlobalObjectIdSlow(canvasRoot).ToString() != canvasId)
                 throw new InvalidOperationException("Existing SkyManager, Timetable or Canvas root identity changed.");
 
-            WriteReports(skyManagerId, timetableId, canvasId, adapterId);
+            WriteReports(skyManagerId, audioManagerId, timetableId, canvasId, adapterId);
         }
 
         private static GameObject FindRoot(Scene scene, string rootName)
@@ -141,11 +155,12 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException(label + " identity changed: " + globalId);
         }
 
-        private static void WriteReports(string skyManagerId, string timetableId, string canvasId, string adapterId)
+        private static void WriteReports(string skyManagerId, string audioManagerId, string timetableId, string canvasId, string adapterId)
         {
             StringBuilder map = new StringBuilder();
             map.AppendLine("source_component,source_global_object_id,removed_property,previous_target_global_object_id,new_owner_component,new_owner_global_object_id,new_property");
             map.AppendLine(Csv("SkyManager") + "," + Csv(skyManagerId) + "," + Csv("timetable") + "," + Csv(timetableId) + "," + Csv("WeatherPresentationAdapter") + "," + Csv(adapterId) + "," + Csv("weatherPresentationComponent (interface IWeatherPresentation)"));
+            map.AppendLine(Csv("SkyManager") + "," + Csv(skyManagerId) + "," + Csv("audioManager") + "," + Csv(audioManagerId) + "," + Csv("AudioManager") + "," + Csv(audioManagerId) + "," + Csv("weatherAudioCommandsComponent (interface ISkyWeatherAudioCommands)"));
             map.AppendLine(Csv("Timetable") + "," + Csv(timetableId) + "," + Csv("skyManager") + "," + Csv(skyManagerId) + "," + Csv("WeatherStateRegistry") + "," + Csv("") + "," + Csv("IWeatherStateProvider.Current"));
             map.AppendLine(Csv("Canvas") + "," + Csv(canvasId) + "," + Csv("new adapter component") + "," + Csv("") + "," + Csv("WeatherPresentationAdapter") + "," + Csv(adapterId) + "," + Csv("timetable"));
             File.WriteAllText(MapPath, map.ToString(), new UTF8Encoding(false));
@@ -154,10 +169,12 @@ namespace Pavo.EditorAudit
                 "# Weather presentation port migration\n\n" +
                 "- Scene: `" + ScenePath + "`\n" +
                 "- SkyManager identity preserved: `" + skyManagerId + "`\n" +
+                "- AudioManager identity preserved: `" + audioManagerId + "`\n" +
                 "- Timetable identity preserved: `" + timetableId + "`\n" +
                 "- Canvas root identity preserved: `" + canvasId + "`\n" +
                 "- New WeatherPresentationAdapter: `" + adapterId + "` on the always-active Canvas root\n" +
                 "- SkyManager now consumes `IWeatherPresentation`; it no longer references the concrete Timetable type.\n" +
+                "- SkyManager consumes `ISkyWeatherAudioCommands` through a serialized MonoBehaviour port; `FormerlySerializedAs` preserved the existing AudioManager component reference. AudioManager receives weather intensity values and no longer reads SkyManager state.\n" +
                 "- Timetable consumes `IWeatherStateProvider` from `WeatherStateRegistry`; it no longer references the concrete SkyManager type.\n" +
                 "- The adapter owns the existing inactive Canvas/Battle/Timetable component reference and delegates time/weather/report updates.\n" +
                 "- Scene save/reopen and existing GlobalObjectId checks: PASS\n";

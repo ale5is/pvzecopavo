@@ -30,6 +30,7 @@ def build_report(rows):
     scene_rows = [row for row in rows if row["scene_path"] == "Assets/Scenes/level0.unity"]
     expected = [
         ("SkyManager", "weatherPresentationComponent", "WeatherPresentationAdapter", "196579829", "IWeatherPresentation"),
+        ("SkyManager", "weatherAudioCommandsComponent", "AudioManager", "6149", "ISkyWeatherAudioCommands"),
         ("WeatherPresentationAdapter", "timetable", "Timetable", "6193", "IWeatherPresentation adapter target"),
     ]
     output = []
@@ -66,7 +67,8 @@ def build_report(rows):
     legacy = [
         row for row in scene_rows
         if (row["source_component_type"], row["property_path"]) in {
-            ("SkyManager", "timetable"), ("Timetable", "skyManager")
+            ("SkyManager", "timetable"), ("Timetable", "skyManager"),
+            ("SkyManager", "audioManager")
         }
     ]
     if legacy:

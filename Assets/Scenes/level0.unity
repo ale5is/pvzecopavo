@@ -92021,7 +92021,7 @@ MonoBehaviour:
   gameManager: {fileID: 1776070181}
   lvManager: {fileID: 5454}
   lv: {fileID: 5455}
-  audioManager: {fileID: 6149}
+  weatherAudioCommandsComponent: {fileID: 6149}
   weatherPresentationComponent: {fileID: 196579829}
   mapManager: {fileID: 6191}
   gobalLight: {fileID: 6312}

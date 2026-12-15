@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
-public class AudioManager : MonoBehaviour
+public class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands
 {
     public static AudioManager Instance;
 
@@ -171,16 +171,16 @@ public class AudioManager : MonoBehaviour
             Mathf.Clamp(speed, 0.1f, 3f);
     }
 
-    public void SetRainVolume(bool isStart, bool needFade)
+    public void SetRainVolume(bool isStart, bool needFade, int rainScale)
     {
-        if (SkyManager.Instance == null || GameManager.Instance == null ||
+        if (GameManager.Instance == null ||
             GameManager.Instance.AudioConf == null)
             return;
 
         AudioClip newClip =
-            SkyManager.Instance.RainScale <= 4
+            rainScale <= 4
                 ? GameManager.Instance.AudioConf.Rain1
-                : SkyManager.Instance.RainScale > 7
+                : rainScale > 7
                     ? GameManager.Instance.AudioConf.Rain3
                     : GameManager.Instance.AudioConf.Rain2;
 
@@ -191,14 +191,14 @@ public class AudioManager : MonoBehaviour
         );
     }
 
-    public void SetHailVolume(bool isStart, bool needFade)
+    public void SetHailVolume(bool isStart, bool needFade, int hailScale)
     {
-        if (SkyManager.Instance == null || GameManager.Instance == null ||
+        if (GameManager.Instance == null ||
             GameManager.Instance.AudioConf == null)
             return;
 
         AudioClip newClip =
-            SkyManager.Instance.HailScale > 6
+            hailScale > 6
                 ? GameManager.Instance.AudioConf.BigHail
                 : GameManager.Instance.AudioConf.SmallHail;
 
@@ -321,12 +321,13 @@ public class AudioManager : MonoBehaviour
 
     public void SetWindVolume(
         bool isStart,
-        bool needFade)
+        bool needFade,
+        int windScale)
     {
         if (currWindAudio == null)
             currWindAudio = windAudio;
-        if (currWindAudio == null || SkyManager.Instance == null ||
-            GameManager.Instance == null || GameManager.Instance.AudioConf == null)
+        if (currWindAudio == null || GameManager.Instance == null ||
+            GameManager.Instance.AudioConf == null)
             return;
 
         if (WindCoroutine != null)
@@ -354,7 +355,7 @@ public class AudioManager : MonoBehaviour
         }
 
         AudioClip audioClip =
-            SkyManager.Instance.WindScale >= 3
+            windScale >= 3
                 ? GameManager.Instance.AudioConf.BigWind
                 : GameManager.Instance.AudioConf.SmallWind;
         if (isStart && audioClip == null)
@@ -685,6 +686,12 @@ public class AudioManager : MonoBehaviour
         }
 
         return eFAudio;
+    }
+
+    public void DisableWeatherAudio()
+    {
+        if (weatherAudio != null)
+            weatherAudio.enabled = false;
     }
 
     public void RemoveEFAudio(

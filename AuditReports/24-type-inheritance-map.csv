@@ -63,11 +63,12 @@ Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,UIPlantCardAnimationRegis
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,UIPlantCardNCSeedBankContextMigration,,8
 Assets/Editor/VaseSeedBankContextMigration.cs,VaseSeedBankContextMigration,,8
 Assets/Editor/WeatherPresentationPortMigration.cs,WeatherPresentationPortMigration,,11
-Assets/Editor/WeatherPresentationPortMigration.cs,IWeatherPresentation,,148
+Assets/Editor/WeatherPresentationPortMigration.cs,IWeatherPresentation,,162
+Assets/Editor/WeatherPresentationPortMigration.cs,ISkyWeatherAudioCommands,,163
 Assets/Scripts/00_Core/AddUser.cs,AddUser,MonoBehaviour,7
 Assets/Scripts/00_Core/Allcoin.cs,Allcoin,MonoBehaviour,5
 Assets/Scripts/00_Core/AudioConf.cs,AudioConf,ScriptableObject,4
-Assets/Scripts/00_Core/AudioManager.cs,AudioManager,MonoBehaviour,6
+Assets/Scripts/00_Core/AudioManager.cs,AudioManager,"MonoBehaviour, ISkyWeatherAudioCommands",6
 Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs,BattlePlayerRosterPresentationRegistry,,3
 Assets/Scripts/00_Core/Booty.cs,Booty,MonoBehaviour,5
 Assets/Scripts/00_Core/CameraControl.cs,CameraControl,MonoBehaviour,5
@@ -121,6 +122,7 @@ Assets/Scripts/00_Core/ISeedBankResourceAnchorContext.cs,ISeedBankResourceAnchor
 Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs,ISeedBankResourcePresentation,,1
 Assets/Scripts/00_Core/ISeedBankSettingsContext.cs,ISeedBankSettingsContext,,4
 Assets/Scripts/00_Core/ISeedBankVaseContext.cs,ISeedBankVaseContext,,6
+Assets/Scripts/00_Core/ISkyWeatherAudioCommands.cs,ISkyWeatherAudioCommands,,8
 Assets/Scripts/00_Core/IUIFocusOverlay.cs,IUIFocusOverlay,,4
 Assets/Scripts/00_Core/IWeatherPresentation.cs,IWeatherPresentation,,4
 Assets/Scripts/00_Core/IWeatherStateProvider.cs,IWeatherStateProvider,,4
@@ -404,7 +406,7 @@ Assets/Scripts/01_Gameplay/World/PortalController.cs,PortalController,MonoBehavi
 Assets/Scripts/01_Gameplay/World/Puddle.cs,Puddle,MonoBehaviour,6
 Assets/Scripts/01_Gameplay/World/Roof.cs,Roof,MapBase,6
 Assets/Scripts/01_Gameplay/World/Silvercoin.cs,Silvercoin,Allcoin,3
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,SkyManager,"MonoBehaviour, IWeatherStateProvider, IMapFocusWorldState",6
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,SkyManager,"MonoBehaviour, IWeatherStateProvider, IMapFocusWorldState",7
 Assets/Scripts/01_Gameplay/World/Sled.cs,Sled,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/Snow.cs,Snow,MonoBehaviour,5
 Assets/Scripts/01_Gameplay/World/SteelWheel.cs,SteelWheel,Obstacle,4
