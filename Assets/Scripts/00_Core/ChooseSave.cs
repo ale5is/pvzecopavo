@@ -196,10 +196,18 @@ public class ChooseSave : MonoBehaviour
             return;
         }
 
-        if (!Directory.Exists(savePath))
+        try
         {
-            Directory.CreateDirectory(savePath);
-            ShowFirstAddUser();
+            if (!Directory.Exists(savePath))
+            {
+                Directory.CreateDirectory(savePath);
+                ShowFirstAddUser();
+                return;
+            }
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError("[ChooseSave] Could not access the save directory: " + exception.Message);
             return;
         }
 
@@ -209,59 +217,60 @@ public class ChooseSave : MonoBehaviour
             return;
         }
 
-        DirectoryInfo[] directories =
-            new DirectoryInfo(savePath).GetDirectories();
+        DirectoryInfo[] directories;
+        try
+        {
+            directories = new DirectoryInfo(savePath).GetDirectories();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError("[ChooseSave] Could not enumerate profiles: " + exception.Message);
+            return;
+        }
 
         for (int i = 0; i < directories.Length; i++)
         {
             DirectoryInfo directory =
                 directories[i];
 
-            string file =
-                Path.Combine(
-                    directory.FullName,
-                    FixedInfo.PlayerInfoName
-                );
-
-            if (!File.Exists(file))
+            if (!GameManager.Instance.TryReadUserProfile(
+                directory.FullName,
+                out UserSave saveUser))
+            {
                 continue;
+            }
 
+            GameObject optionObject = null;
             try
             {
-                string json =
-                    GameManager.Decrypt(
-                        File.ReadAllText(file)
-                    );
-
-                UserSave saveUser =
-                    JsonUtility.FromJson<UserSave>(json);
-
-                if (saveUser == null)
-                    continue;
-
-                SaveOption component =
-                    Instantiate(SaveOption)
-                        .GetComponent<SaveOption>();
+                optionObject = Instantiate(SaveOption);
+                SaveOption component = optionObject != null
+                    ? optionObject.GetComponent<SaveOption>()
+                    : null;
 
                 if (component == null)
+                {
+                    if (optionObject != null)
+                        Destroy(optionObject);
+
+                    Debug.LogError("[ChooseSave] Save option prefab is missing its SaveOption component.");
                     continue;
+                }
 
-                component.GetSaveinfo(
-                    saveUser,
-                    directory
-                );
-
-                component.transform.SetParent(
-                    Content.transform,
-                    false
-                );
-
+                component.GetSaveinfo(saveUser, directory);
+                component.transform.SetParent(Content.transform, false);
                 component.gameObject.SetActive(true);
-
                 saveOptions.Add(component);
             }
-            catch
+            catch (System.Exception exception)
             {
+                if (optionObject != null)
+                    Destroy(optionObject);
+
+                Debug.LogWarning(
+                    "[ChooseSave] Skipping unreadable profile '" +
+                    directory.Name + "': " + exception.Message
+                );
                 continue;
             }
         }

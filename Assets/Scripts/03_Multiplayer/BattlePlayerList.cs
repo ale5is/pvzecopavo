@@ -912,6 +912,31 @@ public class BattlePlayerList : MonoBehaviour
         }
     }
 
+
+
+    public bool CanUsePlantCard(
+        string playerName,
+        int cardId,
+        PlantType plantType,
+        bool isImitater)
+    {
+        PlayerShow show = GetPlayerShow(playerName);
+        return show != null &&
+               show.SeedBank != null &&
+               show.SeedBank.CanUsePlantCard(cardId, plantType, isImitater);
+    }
+
+    public bool CanUseZombieCard(
+        string playerName,
+        int cardId,
+        ZombieType zombieType)
+    {
+        PlayerShow show = GetPlayerShow(playerName);
+        return show != null &&
+               show.SeedBank != null &&
+               show.SeedBank.CanUseZombieCard(cardId, zombieType);
+    }
+
     public void CancelCard(
         string playerName,
         int cardId)

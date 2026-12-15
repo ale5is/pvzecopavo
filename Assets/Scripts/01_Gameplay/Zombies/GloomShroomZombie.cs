@@ -45,7 +45,9 @@ public class GloomShroomZombie : PlantZombie
 
 	private void HurtZombie()
 	{
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CircleFumeParticle).transform.position = base.transform.position;
+		GameObject particlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CircleFumeParticle : null;
+		GameObject particle = GetPooledEffectObject(particlePrefab, "gloom shroom particle");
+		if (particle != null) particle.transform.position = base.transform.position;
 		List<ZombieBase> zombies = ZombieManager.Instance.GetZombies(base.transform.position, 2.6f, !isHypno, needCapsule: true);
 		for (int i = 0; i < zombies.Count; i++)
 		{

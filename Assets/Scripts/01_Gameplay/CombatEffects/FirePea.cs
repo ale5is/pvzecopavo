@@ -145,12 +145,43 @@ public class FirePea : BulletBase
 		}
 	}
 
+	private bool hasSavedFireAnimatorState;
+	private bool originalFireAnimatorEnabled;
+	private bool originalFireAnimatorActive;
+
+	public void SetMaximumPerformance(bool enabled)
+	{
+		if (fireAnimator == null)
+			return;
+
+		if (enabled)
+		{
+			if (!hasSavedFireAnimatorState)
+			{
+				originalFireAnimatorEnabled = fireAnimator.enabled;
+				originalFireAnimatorActive = fireAnimator.gameObject.activeSelf;
+				hasSavedFireAnimatorState = true;
+			}
+			fireAnimator.gameObject.SetActive(false);
+			fireAnimator.enabled = false;
+		}
+		else if (hasSavedFireAnimatorState)
+		{
+			fireAnimator.enabled = originalFireAnimatorEnabled;
+			fireAnimator.gameObject.SetActive(originalFireAnimatorActive);
+			hasSavedFireAnimatorState = false;
+		}
+	}
+
 	private IEnumerator Fire()
 	{
-		animator.Play("FirePeaDead");
+		if (!PerformanceMode.IsMaximumPerformance)
+		{
+			animator.Play("FirePeaDead");
+			fireAnimator.gameObject.SetActive(value: true);
+		}
 		Shadow.gameObject.SetActive(value: false);
 		peaAnimator.gameObject.SetActive(value: false);
-		fireAnimator.gameObject.SetActive(value: true);
 		base.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
 		yield return new WaitForSeconds(1f);
 		DestoryBullet();

@@ -10,12 +10,12 @@ public class GridSelector : MonoBehaviour
 
 	private void Awake()
 	{
-		REnderer = base.transform.GetComponent<SpriteRenderer>();
+		REnderer = GetComponent<SpriteRenderer>();
 	}
 
 	private void OnMouseDown()
 	{
-		if (!MyTool.IsPointerOverGameObject())
+		if (!MyTool.IsPointerOverGameObject() && CreatePanel.Instance != null && grid != null)
 		{
 			if (isSelected)
 			{
@@ -31,23 +31,33 @@ public class GridSelector : MonoBehaviour
 
 	private void OnMouseUp()
 	{
-		if (!MyTool.IsPointerOverGameObject())
-		{
+		if (CreatePanel.Instance == null)
+			return;
+
+		if (MyTool.IsPointerOverGameObject())
+			CreatePanel.Instance.CancelSelectorDrag();
+		else
 			CreatePanel.Instance.SelectorMouseUp();
-		}
 	}
 
 	public void SelectThis()
 	{
+		if (grid == null)
+			return;
+
 		isSelected = true;
-		REnderer.color = Color.green;
-		CreatePanel.Instance.AddGridSelection(this);
+		if (REnderer != null)
+			REnderer.color = Color.green;
+		if (CreatePanel.Instance != null)
+			CreatePanel.Instance.AddGridSelection(this);
 	}
 
 	public void CancelSelect()
 	{
 		isSelected = false;
-		REnderer.color = Color.white;
-		CreatePanel.Instance.RemoveGridSelection(this);
+		if (REnderer != null)
+			REnderer.color = Color.white;
+		if (CreatePanel.Instance != null)
+			CreatePanel.Instance.RemoveGridSelection(this);
 	}
 }

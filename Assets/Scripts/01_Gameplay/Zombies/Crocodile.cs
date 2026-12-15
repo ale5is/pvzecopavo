@@ -276,8 +276,12 @@ public class Crocodile : ZombieBase
 			base.dontChangeState = true;
 			base.transform.position = new Vector3(AttackGrid.Position.x, base.transform.position.y);
 		}
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash).GetComponent<Splash>().CreateInit(new Vector3(base.transform.position.x, base.CurrGrid.Position.y), base.CurrGrid.Point.y);
-		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, base.transform.position);
+		GameObject splashPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Splash : null;
+		Splash splash = GetPooledEffect<Splash>(splashPrefab, "crocodile water splash");
+		if (splash != null && base.CurrGrid != null)
+			splash.CreateInit(new Vector3(base.transform.position.x, base.CurrGrid.Position.y), base.CurrGrid.Point.y);
+		if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, base.transform.position);
 	}
 
 	public override void SpecialAnimEvent5()

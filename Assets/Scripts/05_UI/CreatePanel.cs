@@ -102,18 +102,77 @@ public class CreatePanel : MonoBehaviour
 		Instance = this;
 	}
 
+	private void PruneGridSelections()
+	{
+		for (int i = gridSelectors.Count - 1; i >= 0; i--)
+		{
+			if (gridSelectors[i] == null || gridSelectors[i].grid == null)
+				gridSelectors.RemoveAt(i);
+		}
+	}
+
+	private void SetNormalCheckbox(int index, bool enabled)
+	{
+		if (NormalSprite.Instance == null ||
+			NormalPageBoxList == null ||
+			index < 0 ||
+			index >= NormalPageBoxList.Count ||
+			NormalPageBoxList[index] == null)
+		{
+			return;
+		}
+
+		NormalPageBoxList[index].sprite = enabled
+			? NormalSprite.Instance.CheckBoxYes2
+			: NormalSprite.Instance.CheckBox2;
+	}
+
+	private void SendEditorCommandIfServer()
+	{
+		if (GameManager.Instance != null &&
+			GameManager.Instance.isServer &&
+			OnlineNetworkServer.Instance != null)
+		{
+			OnlineNetworkServer.Instance.SendCommandBag();
+		}
+	}
+
+	private bool TryGetCustomMapEditor(out CustomMapSave save, out MapBase map)
+	{
+		save = null;
+		map = null;
+		if (CustomScence.Instance == null ||
+			CustomScence.Instance.mapPanel == null ||
+			MapManager.Instance == null ||
+			MapManager.Instance.mapList == null ||
+			MapManager.Instance.mapList.Count == 0 ||
+			MapManager.Instance.mapList[0] == null)
+			return false;
+
+		save = CustomScence.Instance.mapPanel.CurrMapSave;
+		map = MapManager.Instance.mapList[0];
+		return save != null;
+	}
+
+
+
 	private void Start()
 	{
 		isOpen = false;
 		IsCustomMode = false;
 		base.transform.localScale = Vector3.zero;
-		SelectedPlantText.text = PlantManager.Instance.GetPlantName(SelectedPlantType);
-		SelectedZombieText.text = ZombieManager.Instance.GetZombieName(SelectedZombieType);
+
+		if (SelectedPlantText != null && PlantManager.Instance != null)
+			SelectedPlantText.text = PlantManager.Instance.GetPlantName(SelectedPlantType);
+		if (SelectedZombieText != null && ZombieManager.Instance != null)
+			SelectedZombieText.text = ZombieManager.Instance.GetZombieName(SelectedZombieType);
 	}
 
 	private void Update()
 	{
-		if (!InputCompat.GetMouseButtonDown(0))
+		if (!InputCompat.GetMouseButtonDown(0) ||
+			MapManager.Instance == null ||
+			Camera.main == null)
 		{
 			return;
 		}
@@ -138,16 +197,17 @@ public class CreatePanel : MonoBehaviour
 		{
 			return;
 		}
-		if (PlayerManager.Instance.EnableCreate)
+		if (PlayerManager.Instance != null && PlayerManager.Instance.EnableCreate)
 		{
-			OpenBtn.transform.localScale = Vector3.one;
+			if (OpenBtn != null) OpenBtn.transform.localScale = Vector3.one;
 			return;
 		}
 		if (isOpen)
 		{
 			Openthis();
 		}
-		OpenBtn.transform.localScale = Vector3.zero;
+		if (OpenBtn != null)
+			OpenBtn.transform.localScale = Vector3.zero;
 	}
 
 	public void Openthis()
@@ -155,13 +215,13 @@ public class CreatePanel : MonoBehaviour
 		isOpen = !isOpen;
 		if (IsCustomMode)
 		{
-			CustomBtnPage.localScale = Vector3.one;
-			BtnPage.localScale = Vector3.zero;
+			if (CustomBtnPage != null) CustomBtnPage.localScale = Vector3.one;
+			if (BtnPage != null) BtnPage.localScale = Vector3.zero;
 		}
 		else
 		{
-			BtnPage.localScale = Vector3.one;
-			CustomBtnPage.localScale = Vector3.zero;
+			if (BtnPage != null) BtnPage.localScale = Vector3.one;
+			if (CustomBtnPage != null) CustomBtnPage.localScale = Vector3.zero;
 		}
 		if (isOpen)
 		{
@@ -173,52 +233,67 @@ public class CreatePanel : MonoBehaviour
 		else
 		{
 			if (IsCustomMode)
-			{
 				OpenCustomInfoPage();
-			}
 			else
-			{
 				OpenNormalPage();
-			}
 			base.transform.localScale = Vector3.zero;
 		}
 	}
 
 	public void OpenCustomMode()
 	{
+		if (CustomScence.Instance == null ||
+			CustomScence.Instance.mapPanel == null ||
+			CustomScence.Instance.mapPanel.CurrMapSave == null)
+		{
+			Debug.LogError("[CreatePanel] Cannot open custom mode without an active custom map.");
+			return;
+		}
+
 		CustomMapSave currMapSave = CustomScence.Instance.mapPanel.CurrMapSave;
 		IsCustomMode = true;
-		MapNameInput.text = currMapSave.MapName;
-		MapBriefInput.text = currMapSave.MapBrief;
-		HouseTypeText.text = (currMapSave.HouseType + 1).ToString();
-		FenceTypeText.text = (currMapSave.FenceType + 1).ToString();
-		FenceBackTypeText.text = (currMapSave.FenceBackType + 1).ToString();
-		OpenBtn.transform.localScale = Vector3.one;
+		if (MapNameInput != null) MapNameInput.text = currMapSave.MapName;
+		if (MapBriefInput != null) MapBriefInput.text = currMapSave.MapBrief;
+		if (HouseTypeText != null) HouseTypeText.text = (currMapSave.HouseType + 1).ToString();
+		if (FenceTypeText != null) FenceTypeText.text = (currMapSave.FenceType + 1).ToString();
+		if (FenceBackTypeText != null) FenceBackTypeText.text = (currMapSave.FenceBackType + 1).ToString();
+		if (OpenBtn != null) OpenBtn.transform.localScale = Vector3.one;
 		OpenCustomInfoPage();
 	}
 
 	public void CloseAll()
 	{
-		for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
+		LastSelector = null;
+
+		if (MapManager.Instance != null && MapManager.Instance.mapList != null)
 		{
-			MapManager.Instance.mapList[i].HideGridSelector();
+			for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
+			{
+				if (MapManager.Instance.mapList[i] != null)
+					MapManager.Instance.mapList[i].HideGridSelector();
+			}
 		}
+
 		isPlantPage = false;
 		isZombiePage = false;
-		NormalPage.localScale = Vector3.zero;
-		TimePage.localScale = Vector3.zero;
-		MapPage.localScale = Vector3.zero;
-		EntityPage.localScale = Vector3.zero;
-		InfoPage.localScale = Vector3.zero;
-		TilePage.localScale = Vector3.zero;
-		DecorationPage.localScale = Vector3.zero;
+		if (NormalPage != null) NormalPage.localScale = Vector3.zero;
+		if (TimePage != null) TimePage.localScale = Vector3.zero;
+		if (MapPage != null) MapPage.localScale = Vector3.zero;
+		if (EntityPage != null) EntityPage.localScale = Vector3.zero;
+		if (InfoPage != null) InfoPage.localScale = Vector3.zero;
+		if (TilePage != null) TilePage.localScale = Vector3.zero;
+		if (DecorationPage != null) DecorationPage.localScale = Vector3.zero;
 		SelectedPlant = null;
 		SelectedZombie = null;
 	}
 
 	public void BattleUIOpen()
 	{
-		if (PlayerManager.Instance.EnableCreate && !GameManager.Instance.isClient)
+		if (PlayerManager.Instance != null &&
+			GameManager.Instance != null &&
+			PlayerManager.Instance.EnableCreate &&
+			!GameManager.Instance.isClient &&
+			OpenBtn != null)
 		{
 			OpenBtn.transform.localScale = Vector3.one;
 		}
@@ -231,74 +306,116 @@ public class CreatePanel : MonoBehaviour
 		{
 			Openthis();
 		}
-		OpenBtn.transform.localScale = Vector3.zero;
+		if (OpenBtn != null)
+			OpenBtn.transform.localScale = Vector3.zero;
 		gridSelectors.Clear();
+		LastSelector = null;
 	}
 
 	public void OpenNormalPage()
 	{
+		if (NormalPage == null)
+			return;
 		CloseAll();
 		NormalPage.localScale = Vector3.one;
 	}
 
 	public void OpenTimePage()
 	{
+		if (TimePage == null)
+			return;
 		CloseAll();
 		TimePage.localScale = Vector3.one;
 	}
 
 	public void OpenMapPage()
 	{
+		if (MapPage == null || MapManager.Instance == null || MapManager.Instance.mapList == null)
+			return;
+
 		CloseAll();
 		MapPage.localScale = Vector3.one;
 		for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
 		{
-			MapManager.Instance.mapList[i].DisplayGridSelector();
+			if (MapManager.Instance.mapList[i] != null)
+				MapManager.Instance.mapList[i].DisplayGridSelector();
 		}
 	}
 
 	public void OpenPlantPage()
 	{
+		if (EntityPage == null)
+			return;
 		CloseAll();
 		isPlantPage = true;
-		EntityNameText.text = "未选中植物";
-		EntityHpText.text = "???";
+		if (EntityNameText != null) EntityNameText.text = "未选中植物";
+		if (EntityHpText != null) EntityHpText.text = "???";
 		EntityPage.localScale = Vector3.one;
 	}
 
 	public void OpenZombiePage()
 	{
+		if (EntityPage == null)
+			return;
 		CloseAll();
 		isZombiePage = true;
-		EntityNameText.text = "未选中僵尸";
-		EntityHpText.text = "???";
+		if (EntityNameText != null) EntityNameText.text = "未选中僵尸";
+		if (EntityHpText != null) EntityHpText.text = "???";
 		EntityPage.localScale = Vector3.one;
 	}
 
 	public void OpenCustomInfoPage()
 	{
+		if (InfoPage == null)
+			return;
 		CloseAll();
 		InfoPage.localScale = Vector3.one;
 	}
 
 	public void OpenCustomTilePage()
 	{
+		if (TilePage == null || MapManager.Instance == null || MapManager.Instance.mapList == null)
+			return;
+
 		CloseAll();
 		TilePage.localScale = Vector3.one;
 		for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
 		{
-			MapManager.Instance.mapList[i].DisplayGridSelector();
+			if (MapManager.Instance.mapList[i] != null)
+				MapManager.Instance.mapList[i].DisplayGridSelector();
 		}
 	}
 
 	public void OpenCustomDecorationPage()
 	{
+		if (DecorationPage == null)
+			return;
 		CloseAll();
 		DecorationPage.localScale = Vector3.one;
 	}
 
 	public void RefreshNormalPage()
 	{
+		if (NormalSprite.Instance == null ||
+			NormalPageBoxList == null ||
+			NormalPageBoxList.Count < 8 ||
+			PlayerManager.Instance == null ||
+			SeedBank.Instance == null ||
+			PlantManager.Instance == null ||
+			ZombieManager.Instance == null ||
+			LVManager.Instance == null ||
+			LvItemManager.Instance == null)
+		{
+			Debug.LogWarning("[CreatePanel] Normal control page is missing required managers or checkbox images.");
+			return;
+		}
+
+		for (int i = 0; i < 8; i++)
+		{
+			if (NormalPageBoxList[i] == null)
+				return;
+		}
+
 		if (PlayerManager.Instance.SunInfinite)
 		{
 			NormalPageBoxList[0].sprite = NormalSprite.Instance.CheckBoxYes2;
@@ -368,183 +485,119 @@ public class CreatePanel : MonoBehaviour
 	public void SunInfiniteBtnEvent()
 	{
 		BtnSound();
-		PlayerManager.Instance.SunInfinite = !PlayerManager.Instance.SunInfinite;
-		if (GameManager.Instance.isServer)
-		{
-			OnlineNetworkServer.Instance.SendCommandBag();
-		}
-		if (PlayerManager.Instance.SunInfinite)
-		{
-			NormalPageBoxList[0].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[0].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (PlayerManager.Instance == null) return;
+				PlayerManager.Instance.SunInfinite = !PlayerManager.Instance.SunInfinite;
+				SendEditorCommandIfServer();
+				SetNormalCheckbox(0, PlayerManager.Instance.SunInfinite);
 	}
 
 	public void CDInfiniteBtnEvent()
 	{
 		BtnSound();
-		SeedBank.Instance.isNoCD = !SeedBank.Instance.isNoCD;
-		if (GameManager.Instance.isServer)
-		{
-			OnlineNetworkServer.Instance.SendCommandBag();
-		}
-		if (SeedBank.Instance.isNoCD)
-		{
-			NormalPageBoxList[1].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[1].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (SeedBank.Instance == null) return;
+				SeedBank.Instance.isNoCD = !SeedBank.Instance.isNoCD;
+				SendEditorCommandIfServer();
+				SetNormalCheckbox(1, SeedBank.Instance.isNoCD);
 	}
 
 	public void PlantDontSleepBtnEvent()
 	{
 		BtnSound();
-		PlantManager.Instance.PlantDontSleep = !PlantManager.Instance.PlantDontSleep;
-		if (PlantManager.Instance.PlantDontSleep)
-		{
-			NormalPageBoxList[2].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[2].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (PlantManager.Instance == null) return;
+				PlantManager.Instance.PlantDontSleep = !PlantManager.Instance.PlantDontSleep;
+				SetNormalCheckbox(2, PlantManager.Instance.PlantDontSleep);
 	}
 
 	public void PlantInvincibleBtnEvent()
 	{
 		BtnSound();
-		PlantManager.Instance.PlantInvincible = !PlantManager.Instance.PlantInvincible;
-		if (GameManager.Instance.isServer)
-		{
-			OnlineNetworkServer.Instance.SendCommandBag();
-		}
-		if (PlantManager.Instance.PlantInvincible)
-		{
-			NormalPageBoxList[3].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[3].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (PlantManager.Instance == null) return;
+				PlantManager.Instance.PlantInvincible = !PlantManager.Instance.PlantInvincible;
+				SendEditorCommandIfServer();
+				SetNormalCheckbox(3, PlantManager.Instance.PlantInvincible);
 	}
 
 	public void ZombieInvincibleBtnEvent()
 	{
 		BtnSound();
-		ZombieManager.Instance.ZombieInvincible = !ZombieManager.Instance.ZombieInvincible;
-		if (GameManager.Instance.isServer)
-		{
-			OnlineNetworkServer.Instance.SendCommandBag();
-		}
-		if (ZombieManager.Instance.ZombieInvincible)
-		{
-			NormalPageBoxList[4].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[4].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (ZombieManager.Instance == null) return;
+				ZombieManager.Instance.ZombieInvincible = !ZombieManager.Instance.ZombieInvincible;
+				SendEditorCommandIfServer();
+				SetNormalCheckbox(4, ZombieManager.Instance.ZombieInvincible);
 	}
 
 	public void StopSpawnBtnEvent()
 	{
 		BtnSound();
-		LVManager.Instance.StopSpawn = !LVManager.Instance.StopSpawn;
-		if (LVManager.Instance.StopSpawn)
-		{
-			NormalPageBoxList[5].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[5].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (LVManager.Instance == null) return;
+				LVManager.Instance.StopSpawn = !LVManager.Instance.StopSpawn;
+				SetNormalCheckbox(5, LVManager.Instance.StopSpawn);
 	}
 
 	public void ZombieMoveBtnEvent()
 	{
 		BtnSound();
-		ZombieManager.Instance.ZombieDontMove = !ZombieManager.Instance.ZombieDontMove;
-		if (GameManager.Instance.isServer)
-		{
-			OnlineNetworkServer.Instance.SendCommandBag();
-		}
-		if (ZombieManager.Instance.ZombieDontMove)
-		{
-			NormalPageBoxList[6].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[6].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (ZombieManager.Instance == null) return;
+				ZombieManager.Instance.ZombieDontMove = !ZombieManager.Instance.ZombieDontMove;
+				SendEditorCommandIfServer();
+				SetNormalCheckbox(6, ZombieManager.Instance.ZombieDontMove);
 	}
 
 	public void VaseXRayBtnEvent()
 	{
 		BtnSound();
-		LvItemManager.Instance.VaseAlwaysLight = !LvItemManager.Instance.VaseAlwaysLight;
-		if (GameManager.Instance.isServer)
-		{
-			OnlineNetworkServer.Instance.SendCommandBag();
-		}
-		if (LvItemManager.Instance.VaseAlwaysLight)
-		{
-			NormalPageBoxList[7].sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			NormalPageBoxList[7].sprite = NormalSprite.Instance.CheckBox2;
-		}
+		if (LvItemManager.Instance == null) return;
+				LvItemManager.Instance.VaseAlwaysLight = !LvItemManager.Instance.VaseAlwaysLight;
+				SendEditorCommandIfServer();
+				SetNormalCheckbox(7, LvItemManager.Instance.VaseAlwaysLight);
 	}
 
 	public void TimeSetDay()
 	{
 		BtnSound();
-		SkyManager.Instance.DirectSetTime(360);
+		if (SkyManager.Instance != null) SkyManager.Instance.DirectSetTime(360);
 	}
 
 	public void TimeSetNoon()
 	{
 		BtnSound();
-		SkyManager.Instance.DirectSetTime(720);
+		if (SkyManager.Instance != null) SkyManager.Instance.DirectSetTime(720);
 	}
 
 	public void TimeSetNight()
 	{
 		BtnSound();
-		SkyManager.Instance.DirectSetTime(1080);
+		if (SkyManager.Instance != null) SkyManager.Instance.DirectSetTime(1080);
 	}
 
 	public void TimeSetMidnight()
 	{
 		BtnSound();
-		SkyManager.Instance.DirectSetTime(0);
+		if (SkyManager.Instance != null) SkyManager.Instance.DirectSetTime(0);
 	}
 
 	public void ChangeStopTime()
 	{
 		BtnSound();
+		if (SkyManager.Instance == null)
+			return;
+
 		SkyManager.Instance.DayLightCycle = !SkyManager.Instance.DayLightCycle;
-		if (GameManager.Instance.isServer)
+		SendEditorCommandIfServer();
+
+		if (StopTimeBox != null && NormalSprite.Instance != null)
 		{
-			OnlineNetworkServer.Instance.SendCommandBag();
-		}
-		if (SkyManager.Instance.DayLightCycle)
-		{
-			StopTimeBox.sprite = NormalSprite.Instance.CheckBoxYes2;
-		}
-		else
-		{
-			StopTimeBox.sprite = NormalSprite.Instance.CheckBox2;
+			StopTimeBox.sprite = SkyManager.Instance.DayLightCycle
+				? NormalSprite.Instance.CheckBoxYes2
+				: NormalSprite.Instance.CheckBox2;
 		}
 	}
 
 	public void RefreshDayCycle()
 	{
+		if (SkyManager.Instance == null || StopTimeBox == null || NormalSprite.Instance == null)
+			return;
+
 		if (SkyManager.Instance.DayLightCycle)
 		{
 			StopTimeBox.sprite = NormalSprite.Instance.CheckBoxYes2;
@@ -587,6 +640,8 @@ public class CreatePanel : MonoBehaviour
 
 	public void WeatherScaleChange()
 	{
+		if (WeatherSlider == null || WeatherScaleText == null)
+			return;
 		if (WeatherSlider.value == 0f)
 		{
 			WeatherScaleText.text = "小";
@@ -604,6 +659,9 @@ public class CreatePanel : MonoBehaviour
 	public void ConfirmWeather()
 	{
 		BtnSound();
+		if (WeatherSlider == null || SkyManager.Instance == null)
+			return;
+
 		int scale = 0;
 		if (WeatherSlider.value == 0f)
 		{
@@ -642,33 +700,39 @@ public class CreatePanel : MonoBehaviour
 
 	public void WindScaleChange()
 	{
-		WindScaleText.text = WindSlider.value.ToString();
+		if (WindSlider == null || SkyManager.Instance == null)
+			return;
+		if (WindScaleText != null)
+			WindScaleText.text = WindSlider.value.ToString();
 		SkyManager.Instance.SetWindScale((int)WindSlider.value);
 	}
 
 	private void RefreshWeatherBox(WeatherType type)
 	{
 		SelectedWeather = type;
+		if (NormalSprite.Instance == null || WeatherBoxList == null || WeatherBoxList.Count < 5)
+			return;
 		for (int i = 0; i < WeatherBoxList.Count; i++)
 		{
-			WeatherBoxList[i].sprite = NormalSprite.Instance.CheckBox2;
+			if (WeatherBoxList[i] != null)
+				WeatherBoxList[i].sprite = NormalSprite.Instance.CheckBox2;
 		}
 		switch (SelectedWeather)
 		{
 		case WeatherType.Clear:
-			WeatherBoxList[0].sprite = NormalSprite.Instance.CheckBoxYes2;
+			if (WeatherBoxList[0] != null) WeatherBoxList[0].sprite = NormalSprite.Instance.CheckBoxYes2;
 			break;
 		case WeatherType.Rain:
-			WeatherBoxList[1].sprite = NormalSprite.Instance.CheckBoxYes2;
+			if (WeatherBoxList[1] != null) WeatherBoxList[1].sprite = NormalSprite.Instance.CheckBoxYes2;
 			break;
 		case WeatherType.Thunder:
-			WeatherBoxList[4].sprite = NormalSprite.Instance.CheckBoxYes2;
+			if (WeatherBoxList[4] != null) WeatherBoxList[4].sprite = NormalSprite.Instance.CheckBoxYes2;
 			break;
 		case WeatherType.Snow:
-			WeatherBoxList[2].sprite = NormalSprite.Instance.CheckBoxYes2;
+			if (WeatherBoxList[2] != null) WeatherBoxList[2].sprite = NormalSprite.Instance.CheckBoxYes2;
 			break;
 		case WeatherType.Hail:
-			WeatherBoxList[3].sprite = NormalSprite.Instance.CheckBoxYes2;
+			if (WeatherBoxList[3] != null) WeatherBoxList[3].sprite = NormalSprite.Instance.CheckBoxYes2;
 			break;
 		case WeatherType.Wind:
 			break;
@@ -677,11 +741,16 @@ public class CreatePanel : MonoBehaviour
 
 	public void AddGridSelection(GridSelector selector)
 	{
+		if (selector == null || selector.grid == null)
+			return;
+
 		if (!gridSelectors.Contains(selector))
 		{
 			gridSelectors.Add(selector);
-			SelectedGridText.text = "已选中" + gridSelectors.Count + "个格子";
-			SelectedGridText2.text = "已选中" + gridSelectors.Count + "个格子";
+			if (SelectedGridText != null)
+				SelectedGridText.text = "已选中" + gridSelectors.Count + "个格子";
+			if (SelectedGridText2 != null)
+				SelectedGridText2.text = "已选中" + gridSelectors.Count + "个格子";
 		}
 	}
 
@@ -689,118 +758,150 @@ public class CreatePanel : MonoBehaviour
 	{
 		if (gridSelectors.Remove(selector))
 		{
-			SelectedGridText.text = "已选中" + gridSelectors.Count + "个格子";
-			SelectedGridText2.text = "已选中" + gridSelectors.Count + "个格子";
+			if (SelectedGridText != null)
+				SelectedGridText.text = "已选中" + gridSelectors.Count + "个格子";
+			if (SelectedGridText2 != null)
+				SelectedGridText2.text = "已选中" + gridSelectors.Count + "个格子";
 		}
 	}
 
 	public void SelectorMouseDown(GridSelector selector)
 	{
-		LastSelector = selector;
+		LastSelector = selector != null && selector.grid != null
+			? selector
+			: null;
+	}
+
+	public void CancelSelectorDrag()
+	{
+		LastSelector = null;
 	}
 
 	public void SelectorMouseUp()
 	{
-		if (LastSelector != null)
-		{
-			Grid gridPointByMouse = MapManager.Instance.GetGridPointByMouse();
-			Vector2Int point = LastSelector.grid.Point;
-			Vector2Int point2 = gridPointByMouse.Point;
-			MapBase currMap = MapManager.Instance.GetCurrMap(LastSelector.grid.Position);
-			MapBase currMap2 = MapManager.Instance.GetCurrMap(gridPointByMouse.Position);
-			if (currMap == currMap2)
-			{
-				int x = point2.x;
-				int x2 = point.x;
-				if (point.x > point2.x)
-				{
-					x = point.x;
-					x2 = point2.x;
-				}
-				int y = point2.y;
-				int y2 = point.y;
-				if (point.y > point2.y)
-				{
-					y = point.y;
-					y2 = point2.y;
-				}
-				List<GridSelector> gridSelector = currMap.GetGridSelector();
-				for (int i = 0; i < gridSelector.Count; i++)
-				{
-					if (gridSelector[i].grid.Point.x <= x && gridSelector[i].grid.Point.x >= x2 && gridSelector[i].grid.Point.y <= y && gridSelector[i].grid.Point.y >= y2)
-					{
-						if (gridSelectors.Contains(LastSelector))
-						{
-							gridSelector[i].SelectThis();
-						}
-						else
-						{
-							gridSelector[i].CancelSelect();
-						}
-					}
-				}
-			}
-		}
+		GridSelector originSelector = LastSelector;
 		LastSelector = null;
+
+		if (originSelector == null ||
+			originSelector.grid == null ||
+			MapManager.Instance == null)
+		{
+			return;
+		}
+
+		// Releasing a drag outside the map produces no target grid.
+		// Treat that as a cancelled selection instead of dereferencing null.
+		Grid targetGrid = MapManager.Instance.GetGridPointByMouse();
+		if (targetGrid == null)
+			return;
+
+		Vector2Int point = originSelector.grid.Point;
+		Vector2Int point2 = targetGrid.Point;
+		MapBase originMap = MapManager.Instance.GetCurrMap(originSelector.grid.Position);
+		MapBase targetMap = MapManager.Instance.GetCurrMap(targetGrid.Position);
+
+		if (originMap == null || targetMap == null || originMap != targetMap)
+			return;
+
+		int minX = Mathf.Min(point.x, point2.x);
+		int maxX = Mathf.Max(point.x, point2.x);
+		int minY = Mathf.Min(point.y, point2.y);
+		int maxY = Mathf.Max(point.y, point2.y);
+
+		List<GridSelector> selectors = originMap.GetGridSelector();
+		if (selectors == null)
+			return;
+
+		bool selecting = gridSelectors.Contains(originSelector);
+		for (int i = 0; i < selectors.Count; i++)
+		{
+			GridSelector selector = selectors[i];
+			if (selector == null || selector.grid == null)
+				continue;
+
+			Vector2Int gridPoint = selector.grid.Point;
+			if (gridPoint.x < minX || gridPoint.x > maxX ||
+				gridPoint.y < minY || gridPoint.y > maxY)
+			{
+				continue;
+			}
+
+			if (selecting)
+				selector.SelectThis();
+			else
+				selector.CancelSelect();
+		}
 	}
 
 	public void SelectCard(PlantType plantType, ZombieType zombieType)
 	{
-		if (plantType != PlantType.Nope)
+		if (plantType != PlantType.Nope && PlantManager.Instance != null)
 		{
 			if (PlantManager.Instance.IsZombiePlant(plantType))
 			{
 				SelectedZombiePlantType = plantType;
 				SelectedZombieType = ZombieType.Nope;
-				SelectedZombieText.text = PlantManager.Instance.GetPlantName(plantType);
+				if (SelectedZombieText != null)
+					SelectedZombieText.text = PlantManager.Instance.GetPlantName(plantType);
 			}
 			else
 			{
 				SelectedPlantType = plantType;
-				SelectedPlantText.text = PlantManager.Instance.GetPlantName(plantType);
+				if (SelectedPlantText != null)
+					SelectedPlantText.text = PlantManager.Instance.GetPlantName(plantType);
 			}
 		}
-		if (zombieType != ZombieType.Nope)
+		if (zombieType != ZombieType.Nope && ZombieManager.Instance != null)
 		{
 			SelectedZombieType = zombieType;
-			SelectedZombieText.text = ZombieManager.Instance.GetZombieName(zombieType);
+			if (SelectedZombieText != null)
+				SelectedZombieText.text = ZombieManager.Instance.GetZombieName(zombieType);
 		}
 	}
 
 	public void LeftLadderBtnEvent()
 	{
+		PruneGridSelections();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.SetLadder(isLeft: true, !gridSelectors[i].grid.HaveLeftLadder);
+			Grid grid = gridSelectors[i].grid;
+			grid.SetLadder(isLeft: true, !grid.HaveLeftLadder);
 		}
 	}
 
 	public void RightLadderBtnEvent()
 	{
+		PruneGridSelections();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.SetLadder(isLeft: false, !gridSelectors[i].grid.HaveRightLadder);
+			Grid grid = gridSelectors[i].grid;
+			grid.SetLadder(isLeft: false, !grid.HaveRightLadder);
 		}
 	}
 
 	public void TombBtnEvent()
 	{
+		PruneGridSelections();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.HaveGraveStone = !gridSelectors[i].grid.HaveGraveStone;
+			Grid grid = gridSelectors[i].grid;
+			grid.HaveGraveStone = !grid.HaveGraveStone;
 		}
 	}
 
 	public void CraterBtnEvent()
 	{
+		PruneGridSelections();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.HaveCrater = !gridSelectors[i].grid.HaveCrater;
+			Grid grid = gridSelectors[i].grid;
+			grid.HaveCrater = !grid.HaveCrater;
 		}
 	}
 
 	public void ClearPlantBtnEvent()
 	{
+		PruneGridSelections();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
 			Grid grid = gridSelectors[i].grid;
@@ -818,16 +919,19 @@ public class CreatePanel : MonoBehaviour
 	public void ClearGridBtnEvent()
 	{
 		BtnSound();
+		PruneGridSelections();
 		List<GridSelector> list = new List<GridSelector>(gridSelectors);
 		for (int i = 0; i < list.Count; i++)
 		{
-			list[i].CancelSelect();
+			if (list[i] != null)
+				list[i].CancelSelect();
 		}
 	}
 
 	public void ChoosePlantBtnEvent()
 	{
-		SeedChooser.Instance.OpenForCreate();
+		if (SeedChooser.Instance != null)
+			SeedChooser.Instance.OpenForCreate();
 	}
 
 	public void PlacePlantBtnEvent()
@@ -837,9 +941,13 @@ public class CreatePanel : MonoBehaviour
 
 	private void PlacePlant(PlantType type)
 	{
+		if (PlantManager.Instance == null || SeedBank.Instance == null)
+			return;
+
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			Grid grid = gridSelectors[i].grid;
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
 			if (grid == null)
 			{
 				continue;
@@ -847,30 +955,33 @@ public class CreatePanel : MonoBehaviour
 			PlantBase newPlant = PlantManager.Instance.GetNewPlant(type);
 			if (newPlant != null)
 			{
-				if (SeedBank.Instance.CheckPlant(newPlant, grid, -2, null))
-				{
+				bool placed =
+					SeedBank.Instance.CheckPlant(newPlant, grid, -2, null) &&
 					SeedBank.Instance.PlantConfirm(newPlant, grid, -2, 3, null);
-				}
-				else
-				{
+
+				if (!placed && newPlant != null)
 					Object.Destroy(newPlant.gameObject);
-				}
 			}
 		}
 	}
 
 	public void ChooseZombieBtnEvent()
 	{
-		ZombieChooser.Instance.OpenForCreate();
+		if (ZombieChooser.Instance != null)
+			ZombieChooser.Instance.OpenForCreate();
 	}
 
 	public void PlaceZombieBtnEvent()
 	{
 		if (SelectedZombieType != ZombieType.Nope)
 		{
+			if (ZombieManager.Instance == null)
+				return;
+
 			for (int i = 0; i < gridSelectors.Count; i++)
 			{
-				Grid grid = gridSelectors[i].grid;
+				GridSelector selector = gridSelectors[i];
+				Grid grid = selector != null ? selector.grid : null;
 				if (grid != null)
 				{
 					ZombieManager.Instance.UpdateZombie(SelectedZombieType, grid.Position);
@@ -885,6 +996,9 @@ public class CreatePanel : MonoBehaviour
 
 	public void SelectPlant(Grid grid)
 	{
+		if (grid == null || PlantManager.Instance == null)
+			return;
+
 		PlantBase plantBase = null;
 		if (grid.CurrPlantBase != null)
 		{
@@ -915,13 +1029,18 @@ public class CreatePanel : MonoBehaviour
 		if (plantBase != null)
 		{
 			SelectedPlant = plantBase;
-			EntityNameText.text = PlantManager.Instance.GetPlantName(SelectedPlant.GetPlantType());
-			EntityHpText.text = SelectedPlant.Hp.ToString();
+			if (EntityNameText != null)
+				EntityNameText.text = PlantManager.Instance.GetPlantName(SelectedPlant.GetPlantType());
+			if (EntityHpText != null)
+				EntityHpText.text = SelectedPlant.Hp.ToString();
 		}
 	}
 
 	public void SelectZombie(Grid grid, Vector2 ClickedPos)
 	{
+		if (grid == null || ZombieManager.Instance == null)
+			return;
+
 		ZombieBase zombieBase = null;
 		ZombieBase zombieByLineMinDisNoDir = ZombieManager.Instance.GetZombieByLineMinDisNoDir(grid.Point.y, ClickedPos, getHyp: false);
 		ZombieBase zombieByLineMinDisNoDir2 = ZombieManager.Instance.GetZombieByLineMinDisNoDir(grid.Point.y, ClickedPos, getHyp: true);
@@ -936,13 +1055,18 @@ public class CreatePanel : MonoBehaviour
 		if (zombieBase != null && Vector2.Distance(zombieBase.transform.position, ClickedPos) < 1.5f)
 		{
 			SelectedZombie = zombieBase;
-			EntityNameText.text = ZombieManager.Instance.GetZombieName(SelectedZombie.zombieType);
-			EntityHpText.text = SelectedZombie.Hp.ToString();
+			if (EntityNameText != null)
+				EntityNameText.text = ZombieManager.Instance.GetZombieName(SelectedZombie.zombieType);
+			if (EntityHpText != null)
+				EntityHpText.text = SelectedZombie.Hp.ToString();
 		}
 	}
 
 	public void ChangeHp(PlantBase plant, ZombieBase zombie)
 	{
+		if (EntityHpText == null)
+			return;
+
 		int num = -10000;
 		if (plant != null && plant == SelectedPlant)
 		{
@@ -966,8 +1090,8 @@ public class CreatePanel : MonoBehaviour
 	{
 		if (plant == SelectedPlant)
 		{
-			EntityNameText.text = "未选中植物";
-			EntityHpText.text = "???";
+			if (EntityNameText != null) EntityNameText.text = "未选中植物";
+			if (EntityHpText != null) EntityHpText.text = "???";
 			SelectedPlant = null;
 		}
 	}
@@ -976,15 +1100,15 @@ public class CreatePanel : MonoBehaviour
 	{
 		if (zombie == SelectedZombie)
 		{
-			EntityNameText.text = "未选中僵尸";
-			EntityHpText.text = "???";
+			if (EntityNameText != null) EntityNameText.text = "未选中僵尸";
+			if (EntityHpText != null) EntityHpText.text = "???";
 			SelectedZombie = null;
 		}
 	}
 
 	public void ChangeHpBtnEvent()
 	{
-		if (int.TryParse(EntityHpInput.text, out var result))
+		if (EntityHpInput != null && int.TryParse(EntityHpInput.text, out var result))
 		{
 			if (SelectedPlant != null)
 			{
@@ -1047,6 +1171,9 @@ public class CreatePanel : MonoBehaviour
 
 	public void SpeedSliderEvent()
 	{
+		if (SpeedSlider == null)
+			return;
+
 		int num = (int)SpeedSlider.value;
 		float speed = 1f;
 		switch (num)
@@ -1070,7 +1197,8 @@ public class CreatePanel : MonoBehaviour
 			speed = 10f;
 			break;
 		}
-		EntitySpeedText.text = speed + "x";
+		if (EntitySpeedText != null)
+			EntitySpeedText.text = speed + "x";
 		if (SelectedPlant != null)
 		{
 			SelectedPlant.CustomSpeed(speed);
@@ -1083,6 +1211,9 @@ public class CreatePanel : MonoBehaviour
 
 	public void AttackSliderEvent()
 	{
+		if (AttackSlider == null)
+			return;
+
 		int num = (int)AttackSlider.value;
 		float value = 1f;
 		switch (num)
@@ -1112,7 +1243,8 @@ public class CreatePanel : MonoBehaviour
 			value = 50f;
 			break;
 		}
-		EntityAttackText.text = value + "x";
+		if (EntityAttackText != null)
+			EntityAttackText.text = value + "x";
 		if (SelectedPlant != null)
 		{
 			SelectedPlant.CustomAttack(value);
@@ -1125,15 +1257,32 @@ public class CreatePanel : MonoBehaviour
 
 	public void CustomSaveClose()
 	{
+		if (CustomScence.Instance == null ||
+			CustomScence.Instance.mapPanel == null ||
+			CustomScence.Instance.mapPanel.CurrMapSave == null)
+		{
+			Debug.LogError("[CreatePanel] Cannot save custom map because its editor state is missing.");
+			return;
+		}
+
 		BtnSound();
 		CustomMapSave currMapSave = CustomScence.Instance.mapPanel.CurrMapSave;
-		currMapSave.MapName = MapNameInput.text;
-		currMapSave.MapBrief = MapBriefInput.text;
-		currMapSave.tileTypes.Clear();
-		CustomScence.Instance.mapPanel.SaveCurrMap();
-		LVManager.Instance.QuitBattleGame(StartScenceAnim: false);
+		currMapSave.MapName = MapNameInput != null ? MapNameInput.text : currMapSave.MapName;
+		currMapSave.MapBrief = MapBriefInput != null ? MapBriefInput.text : currMapSave.MapBrief;
+		if (currMapSave.tileTypes != null)
+			currMapSave.tileTypes.Clear();
+
+		if (!CustomScence.Instance.mapPanel.SaveCurrMap())
+		{
+			Debug.LogError("[CreatePanel] Custom map save failed; keeping the editor open so the user can retry.");
+			return;
+		}
+
+		if (LVManager.Instance != null)
+			LVManager.Instance.QuitBattleGame(StartScenceAnim: false);
 		CustomScence.Instance.OpenInit();
-		CameraControl.Instance.SetPosition(new Vector2(-25f, -80f));
+		if (CameraControl.Instance != null)
+			CameraControl.Instance.SetPosition(new Vector2(-25f, -80f));
 	}
 
 	public void SetNopeGrid()
@@ -1141,7 +1290,10 @@ public class CreatePanel : MonoBehaviour
 		BtnSound();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.customTile.SetType(TileType.Nope, gridSelectors[i].grid);
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
+			if (grid != null && grid.customTile != null)
+				grid.customTile.SetType(TileType.Nope, grid);
 		}
 	}
 
@@ -1150,7 +1302,10 @@ public class CreatePanel : MonoBehaviour
 		BtnSound();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.customTile.SetType(TileType.Grass, gridSelectors[i].grid);
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
+			if (grid != null && grid.customTile != null)
+				grid.customTile.SetType(TileType.Grass, grid);
 		}
 	}
 
@@ -1159,7 +1314,10 @@ public class CreatePanel : MonoBehaviour
 		BtnSound();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.customTile.SetType(TileType.Water, gridSelectors[i].grid);
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
+			if (grid != null && grid.customTile != null)
+				grid.customTile.SetType(TileType.Water, grid);
 		}
 	}
 
@@ -1168,40 +1326,55 @@ public class CreatePanel : MonoBehaviour
 		BtnSound();
 		for (int i = 0; i < gridSelectors.Count; i++)
 		{
-			gridSelectors[i].grid.customTile.SetType(TileType.Stone, gridSelectors[i].grid);
+			GridSelector selector = gridSelectors[i];
+			Grid grid = selector != null ? selector.grid : null;
+			if (grid != null && grid.customTile != null)
+				grid.customTile.SetType(TileType.Stone, grid);
 		}
 	}
 
 	public void ChangeHouseTypeBtn()
 	{
 		BtnSound();
-		CustomScence.Instance.mapPanel.CurrMapSave.HouseType = MapManager.Instance.mapList[0].ChangeDecoration(0);
-		HouseTypeText.text = (CustomScence.Instance.mapPanel.CurrMapSave.HouseType + 1).ToString();
+		if (!TryGetCustomMapEditor(out CustomMapSave save, out MapBase map)) return;
+		save.HouseType = map.ChangeDecoration(0);
+		if (HouseTypeText != null) HouseTypeText.text = (save.HouseType + 1).ToString();
 	}
 
 	public void ChangeFenceTypeBtn()
 	{
 		BtnSound();
-		CustomScence.Instance.mapPanel.CurrMapSave.FenceType = MapManager.Instance.mapList[0].ChangeDecoration(1);
-		FenceTypeText.text = (CustomScence.Instance.mapPanel.CurrMapSave.FenceType + 1).ToString();
+		if (!TryGetCustomMapEditor(out CustomMapSave save, out MapBase map)) return;
+		save.FenceType = map.ChangeDecoration(1);
+		if (FenceTypeText != null) FenceTypeText.text = (save.FenceType + 1).ToString();
 	}
 
 	public void ChangeFenceBackTypeBtn()
 	{
 		BtnSound();
-		CustomScence.Instance.mapPanel.CurrMapSave.FenceBackType = MapManager.Instance.mapList[0].ChangeDecoration(2);
-		FenceBackTypeText.text = (CustomScence.Instance.mapPanel.CurrMapSave.FenceBackType + 1).ToString();
+		if (!TryGetCustomMapEditor(out CustomMapSave save, out MapBase map)) return;
+		save.FenceBackType = map.ChangeDecoration(2);
+		if (FenceBackTypeText != null) FenceBackTypeText.text = (save.FenceBackType + 1).ToString();
 	}
 
 	private void BtnSound()
 	{
-		if (Random.Range(0, 2) == 1)
+		if (AudioManager.Instance == null ||
+			GameManager.Instance == null ||
+			GameManager.Instance.AudioConf == null)
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Tap, base.transform.position, isAll: true);
+			return;
 		}
-		else
-		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Tap2, base.transform.position, isAll: true);
-		}
+
+		AudioClip clip = Random.Range(0, 2) == 1
+			? GameManager.Instance.AudioConf.Tap
+			: GameManager.Instance.AudioConf.Tap2;
+
+		if (clip != null)
+			AudioManager.Instance.PlayEFAudio(
+				clip,
+				base.transform.position,
+				isAll: true
+			);
 	}
 }

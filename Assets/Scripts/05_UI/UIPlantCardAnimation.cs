@@ -15,33 +15,53 @@ public class UIPlantCardAnimation : MonoBehaviour
 
 	private PlantCard PlantCard;
 
+	private bool isPooled;
+
 	private void Awake()
 	{
-		WantSunText = base.transform.Find("CardSunNumText").GetComponent<Text>();
-		image = base.transform.GetComponent<Image>();
+		Transform sunText = transform.Find("CardSunNumText");
+		WantSunText = sunText != null ? sunText.GetComponent<Text>() : null;
+		image = GetComponent<Image>();
 	}
 
 	public void CreateInit(Vector2 initPos, UIPlantCardNC nC, PlantCard pC)
 	{
+		isPooled = false;
+		if (nC == null || pC == null ||
+			SeedBank.Instance == null ||
+			SeedChooser.Instance == null ||
+			SeedChooser.Instance.ForGetSizeNc == null ||
+			image == null)
+		{
+			Debug.LogWarning("[UIPlantCardAnimation] Cannot initialize card animation with missing references.");
+			DestroyThis();
+			return;
+		}
+
+		if (SeedBank.Instance.uICardAnims == null)
+			SeedBank.Instance.uICardAnims = new System.Collections.Generic.List<UIPlantCardAnimation>();
 		SeedBank.Instance.uICardAnims.Add(this);
-		base.transform.position = initPos;
-		base.transform.localScale = SeedChooser.Instance.ForGetSizeNc.transform.localScale;
+		transform.position = initPos;
+		transform.localScale = SeedChooser.Instance.ForGetSizeNc.transform.localScale;
 		image.sprite = nC.OwnerSprite;
-		WantSunText.text = nC.NeedNum.ToString();
+		if (WantSunText != null)
+			WantSunText.text = nC.NeedNum.ToString();
 		NeedSun = nC.NeedNum;
 		uIPlantCardNC = nC;
 		PlantCard = pC;
-		base.transform.SetParent(SeedChooser.Instance.transform.parent);
+		transform.SetParent(SeedChooser.Instance.transform.parent);
 	}
 
 	public void PlayChooseAnimation(Vector3 target, UnityAction action = null)
 	{
-		StartCoroutine(ChooseAnimation(target, action));
+		if (!isPooled)
+			StartCoroutine(ChooseAnimation(target, action));
 	}
 
 	public void PlayChooseAnimation(Vector3 target, bool isBack)
 	{
-		StartCoroutine(ChooseAnimation(target, isBack));
+		if (!isPooled)
+			StartCoroutine(ChooseAnimation(target, isBack));
 	}
 
 	private IEnumerator ChooseAnimation(Vector3 target, bool isBack)
@@ -63,21 +83,46 @@ public class UIPlantCardAnimation : MonoBehaviour
 				base.transform.Translate(dir * 2000f * Time.deltaTime);
 			}
 		}
-		if (isBack)
+		if (isPooled)
+			yield break;
+
+		if (PlantCard != null)
 		{
-			PlantCard.ClearChooseOk();
+			if (isBack)
+				PlantCard.ClearChooseOk();
+			else if (uIPlantCardNC != null)
+				PlantCard.AddChoose(uIPlantCardNC);
 		}
-		else
-		{
-			PlantCard.AddChoose(uIPlantCardNC);
-		}
-		SeedBank.Instance.uICardAnims.Remove(this);
 		DestroyThis();
 	}
 
 	public void DestroyThis()
 	{
-		PoolManager.Instance.PushObj(GameManager.Instance.GameConf.CardSlotAnimation, base.gameObject);
+		if (isPooled)
+			return;
+
+		isPooled = true;
+		StopAllCoroutines();
+		if (SeedBank.Instance != null && SeedBank.Instance.uICardAnims != null)
+			SeedBank.Instance.uICardAnims.Remove(this);
+
+		uIPlantCardNC = null;
+		PlantCard = null;
+
+		if (PoolManager.Instance != null &&
+			GameManager.Instance != null &&
+			GameManager.Instance.GameConf != null &&
+			GameManager.Instance.GameConf.CardSlotAnimation != null)
+		{
+			PoolManager.Instance.PushObj(
+				GameManager.Instance.GameConf.CardSlotAnimation,
+				base.gameObject
+			);
+		}
+		else
+		{
+			Object.Destroy(base.gameObject);
+		}
 	}
 
 	private IEnumerator ChooseAnimation(Vector3 target, UnityAction action)
@@ -101,6 +146,6 @@ public class UIPlantCardAnimation : MonoBehaviour
 			}
 		}
 		action?.Invoke();
-		PoolManager.Instance.PushObj(GameManager.Instance.GameConf.CardSlotAnimation, base.gameObject);
+		DestroyThis();
 	}
 }

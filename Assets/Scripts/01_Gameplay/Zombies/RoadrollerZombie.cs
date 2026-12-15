@@ -160,11 +160,19 @@ public class RoadrollerZombie : ZombieBase
 
 	private void GoDead()
 	{
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CarParticle).transform.position = base.transform.position;
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CloudParticle).transform.position = base.transform.position;
-		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.explosion, base.transform.position);
+		GameObject carParticlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CarParticle : null;
+		GameObject carParticle = GetPooledEffectObject(carParticlePrefab, "roadroller car particle");
+		if (carParticle != null) carParticle.transform.position = base.transform.position;
+		GameObject cloudParticlePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CloudParticle : null;
+		GameObject cloudParticle = GetPooledEffectObject(cloudParticlePrefab, "roadroller cloud particle");
+		if (cloudParticle != null) cloudParticle.transform.position = base.transform.position;
+		if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.explosion, base.transform.position);
 		DirectDead(canDropItem: true, 0.1f);
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Steelwheel).GetComponent<SteelWheel>().CreateInit(Wheel, Wheel2, base.CurrLine, Sorting.sortingOrder);
+		GameObject wheelPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Steelwheel : null;
+		SteelWheel wheelEffect = GetPooledEffect<SteelWheel>(wheelPrefab, "roadroller steel wheel");
+		if (wheelEffect != null)
+			wheelEffect.CreateInit(Wheel, Wheel2, base.CurrLine, Sorting.sortingOrder);
 	}
 
 	public override void SpecialAnimEvent1()

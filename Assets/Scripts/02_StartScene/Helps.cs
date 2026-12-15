@@ -2,48 +2,57 @@ using UnityEngine;
 
 namespace StartScene
 {
-	public class Helps : MonoBehaviour
-	{
-		public Sprite EnterGreen;
+    public class Helps : MonoBehaviour
+    {
+        public Sprite EnterGreen;
+        private Sprite ExitSprite;
+        public SpriteRenderer spriteRenderer;
 
-		private Sprite ExitSprite;
+        private void Start()
+        {
+            if (spriteRenderer != null)
+                ExitSprite = spriteRenderer.sprite;
+        }
 
-		public SpriteRenderer spriteRenderer;
+        private void OnMouseEnter()
+        {
+            if (MyTool.IsPointerOverGameObject())
+                return;
 
-		private void Start()
-		{
-			ExitSprite = spriteRenderer.sprite;
-		}
+            if (spriteRenderer != null && EnterGreen != null)
+                spriteRenderer.sprite = EnterGreen;
 
-		private void OnMouseEnter()
-		{
-			if (!MyTool.IsPointerOverGameObject())
-			{
-				spriteRenderer.sprite = EnterGreen;
-				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Bleep, base.transform.position, isAll: true);
-			}
-		}
+            PlayAudio(GameManager.Instance != null && GameManager.Instance.AudioConf != null
+                ? GameManager.Instance.AudioConf.Bleep
+                : null);
+        }
 
-		private void OnMouseExit()
-		{
-			spriteRenderer.sprite = ExitSprite;
-		}
+        private void OnMouseExit()
+        {
+            if (spriteRenderer != null)
+                spriteRenderer.sprite = ExitSprite;
+        }
 
-		private void OnMouseDown()
-		{
-			if (!MyTool.IsPointerOverGameObject())
-			{
-				if (Random.Range(0, 2) == 1)
-				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Tap, base.transform.position, isAll: true);
-				}
-				else
-				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Tap2, base.transform.position, isAll: true);
-				}
-				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Paper, base.transform.position, isAll: true);
-				CameraControl.Instance.SetPosition(new Vector2(25f, -50f));
-			}
-		}
-	}
+        private void OnMouseDown()
+        {
+            if (MyTool.IsPointerOverGameObject())
+                return;
+
+            if (GameManager.Instance != null && GameManager.Instance.AudioConf != null)
+            {
+                AudioConf audio = GameManager.Instance.AudioConf;
+                PlayAudio(Random.Range(0, 2) == 1 ? audio.Tap : audio.Tap2);
+                PlayAudio(audio.Paper);
+            }
+
+            if (CameraControl.Instance != null)
+                CameraControl.Instance.SetPosition(new Vector2(25f, -50f));
+        }
+
+        private void PlayAudio(AudioClip clip)
+        {
+            if (clip != null && AudioManager.Instance != null)
+                AudioManager.Instance.PlayEFAudio(clip, transform.position, isAll: true);
+        }
+    }
 }

@@ -15,6 +15,7 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     private LevelSelector levelSelector;
     private LV lv;
+    private bool isLocked;
 
     private static readonly Color32 LockedColor = new Color32(100, 100, 100, 255);
     private static readonly Color32 SelectedColor = new Color32(150, 150, 150, 255);
@@ -29,6 +30,10 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     public void OpenInit(LvSave info, LvSave lastInfo)
     {
         lVInfo = info;
+        isLocked = info != null &&
+            lastInfo != null &&
+            lastInfo.PassNum <= 0 &&
+            lastInfo.HardPNum <= 0;
 
         if (LockImg != null)
             LockImg.localScale = Vector3.one;
@@ -80,6 +85,7 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             if (categoryId == 1 &&
                 seriesId == 1 &&
                 NormalSprite.Instance != null &&
+                NormalSprite.Instance.YardMiniGame != null &&
                 levelId >= 0 &&
                 levelId < NormalSprite.Instance.YardMiniGame.Count)
             {
@@ -88,12 +94,10 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             }
         }
 
-        if (lv.BootyPlant == PlantType.Nope)
-        {
-            if (LvCard != null)
-                LvCard.transform.localScale = Vector3.zero;
-        }
-        else
+        if (LvCard != null)
+            LvCard.transform.localScale = Vector3.zero;
+
+        if (lv.BootyPlant != PlantType.Nope)
         {
             if (LvCard != null && SeedChooser.Instance != null)
             {
@@ -126,9 +130,7 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             REnderer.color = WhiteColor;
         }
 
-        if (lastInfo == null ||
-            lastInfo.PassNum > 0 ||
-            lastInfo.HardPNum > 0)
+        if (!isLocked)
         {
             if (LockImg != null)
                 LockImg.localScale = Vector3.zero;
@@ -152,8 +154,7 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         if (levelSelector == null)
             return;
 
-        if (LockImg != null &&
-            LockImg.localScale.x > 0f &&
+        if (isLocked &&
             levelSelector.transform.localScale.x > 0f)
         {
             if (GameManager.Instance != null &&
@@ -184,9 +185,7 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (lVInfo != null &&
-            LockImg != null &&
-            LockImg.localScale.x <= 0f)
+        if (lVInfo != null && !isLocked)
         {
             if (REnderer != null)
                 REnderer.color = SelectedColor;

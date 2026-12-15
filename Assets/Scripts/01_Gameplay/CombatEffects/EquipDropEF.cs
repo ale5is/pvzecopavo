@@ -66,4 +66,16 @@ public class EquipDropEF : MonoBehaviour
 		EquipRE.color = equipRE.color;
 		EquipRE.sortingOrder = sort + 1;
 	}
+
+	public void SetMaximumPerformance(bool enabled)
+	{
+		if (!enabled || !base.gameObject.activeInHierarchy ||
+			PoolManager.Instance == null || GameManager.Instance == null ||
+			GameManager.Instance.GameConf == null)
+			return;
+
+		GameObject prefab = GameManager.Instance.GameConf.EquipDropEF;
+		if (prefab != null)
+			PoolManager.Instance.PushObj(prefab, base.gameObject);
+	}
 }

@@ -83,41 +83,85 @@ public class BobsledZombie : ZombieBase
 			E1HpStateSprite = new List<Sprite> { helmet1, helmet2, helmet3, null };
 			break;
 		case BobsledType.Sled:
-			xxx(BobsledType.Normal);
-			BanAllInmobilize = true;
+			if (xxx(BobsledType.Normal))
+				BanAllInmobilize = true;
 			break;
 		case BobsledType.HelmetAndSled:
 			HpState = new List<int> { 1370, 1000, 640, 270 };
 			E1HpStateSprite = new List<Sprite> { helmet1, helmet2, helmet3, null };
-			xxx(BobsledType.Helmet);
-			BanAllInmobilize = true;
+			if (xxx(BobsledType.Helmet))
+				BanAllInmobilize = true;
 			break;
 		case BobsledType.Normal:
 			break;
 		}
 	}
 
-	private void xxx(BobsledType type)
+	private void AbortSledSetup()
+	{
+		if (sled != null)
+			Object.Destroy(sled.gameObject);
+		sled = null;
+		OnSled = false;
+		base.dontChangeState = false;
+		onlineIdNum = 1;
+		defSpeed = 4f;
+		AnTospeed = 6f;
+		base.Speed = defSpeed;
+		anCanMove = true;
+	}
+
+	private bool xxx(BobsledType type)
 	{
 		OnSled = true;
 		base.dontChangeState = true;
 		onlineIdNum = 4;
 		defSpeed = 1.5f;
 		AnTospeed = 3f;
-		if (LVManager.Instance.CurrLVState != LVState.Fighting)
+		if (LVManager.Instance == null)
 		{
-			return;
+			Debug.LogWarning("[BobsledZombie] LVManager is unavailable; using the normal walking state.");
+			AbortSledSetup();
+			return false;
 		}
-		sled = Object.Instantiate(GameManager.Instance.GameConf.Sled).GetComponent<Sled>();
+		if (LVManager.Instance.CurrLVState != LVState.Fighting)
+			return true;
+
+		GameObject sledPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Sled : null;
+		if (sledPrefab == null)
+		{
+			Debug.LogError("[BobsledZombie] Sled prefab is not configured; using the normal walking state.");
+			AbortSledSetup();
+			return false;
+		}
+
+		GameObject sledObject = Object.Instantiate(sledPrefab);
+		sled = sledObject != null ? sledObject.GetComponent<Sled>() : null;
+		if (sled == null)
+		{
+			if (sledObject != null)
+				Object.Destroy(sledObject);
+			Debug.LogError("[BobsledZombie] Sled prefab is missing its Sled component; using the normal walking state.");
+			AbortSledSetup();
+			return false;
+		}
+
 		sled.transform.SetParent(base.transform);
 		sled.transform.localPosition = new Vector3(0f, 0.05f);
 		sled.CreateInit(base.SortOrder);
 		animator.Play("push", 0, 0f);
-		base.collider2d.GetComponent<CapsuleCollider2D>().size = new Vector2(4.16f, 1.4f);
-		base.collider2d.GetComponent<CapsuleCollider2D>().direction = CapsuleDirection2D.Horizontal;
+		CapsuleCollider2D capsule = base.collider2d != null ? base.collider2d.GetComponent<CapsuleCollider2D>() : null;
+		if (capsule != null)
+		{
+			capsule.size = new Vector2(4.16f, 1.4f);
+			capsule.direction = CapsuleDirection2D.Horizontal;
+		}
+
 		for (int i = 0; i < 3; i++)
 		{
 			int num = base.SortOrder % 100 + 1;
+			if (ZombieManager.Instance == null || GameManager.Instance == null || GameManager.Instance.GameConf == null)
+				break;
 			_ = ZombieManager.Instance.CurrOrderNum;
 			Vector2 pos = base.transform.position + new Vector3(1.92f, 0f);
 			Vector2 target = new Vector2(1.4f, 0f);
@@ -134,14 +178,37 @@ public class BobsledZombie : ZombieBase
 				pos = base.transform.position + new Vector3(1.14f, -0.2f);
 				break;
 			}
-			BobsledZombie component = ZombieManager.Instance.CreateOneZombie(GameManager.Instance.GameConf.BobsledZombie).GetComponent<BobsledZombie>();
+			GameObject passengerObject = ZombieManager.Instance.CreateOneZombie(GameManager.Instance.GameConf.BobsledZombie);
+			BobsledZombie component = passengerObject != null ? passengerObject.GetComponent<BobsledZombie>() : null;
+			if (component == null)
+			{
+				if (passengerObject != null)
+				{
+					ZombieBase baseComponent = passengerObject.GetComponent<ZombieBase>();
+					if (baseComponent != null)
+						ZombieManager.Instance.RemoveZombie(baseComponent);
+					Object.Destroy(passengerObject);
+				}
+				Debug.LogWarning("[BobsledZombie] Could not create a sled passenger; continuing with the available passengers.");
+				continue;
+			}
 			component.Type = type;
 			component.Init(base.CurrLine, num, pos);
 			component.transform.SetParent(base.transform);
-			component.OnlineId = OnlineId - i - 1;
+			component.OnlineId = OnlineId - bobsleds.Count - 1;
 			component.SetPassenger(target, this);
 			bobsleds.Add(component);
 		}
+
+		if (bobsleds.Count == 0)
+		{
+			Debug.LogError("[BobsledZombie] No sled passengers could be created; using the normal walking state.");
+			AbortSledSetup();
+			return false;
+		}
+
+		onlineIdNum = bobsleds.Count + 1;
+		return true;
 	}
 
 	protected override void UpdateThis()

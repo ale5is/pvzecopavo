@@ -1,63 +1,136 @@
-Shader "FlashTools/SwfMaskedGrab" {
-	Properties {
-		[PerRendererData] _MainTex ("Main Texture", 2D) = "white" {}
-		[PerRendererData] _AlphaTex ("Alpha Texture", 2D) = "white" {}
-		[PerRendererData] _ExternalAlpha ("External Alpha", Float) = 0
-		[PerRendererData] _Tint ("Tint", Vector) = (1,1,1,1)
-		_StencilID ("Stencil ID", Float) = 0
-		[Enum(UnityEngine.Rendering.BlendOp  )] _BlendOp ("BlendOp", Float) = 0
-		[Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("SrcBlend", Float) = 1
-		[Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("DstBlend", Float) = 10
-	}
-	//DummyShaderTextExporter
-	SubShader{
-		Tags { "RenderType"="Opaque" }
-		LOD 200
+Shader "FlashTools/SwfMaskedGrab"
+{
+    Properties
+    {
+        [PerRendererData] _MainTex ("Main Texture", 2D) = "white" {}
+        [PerRendererData] _AlphaTex ("Alpha Texture", 2D) = "white" {}
+        [PerRendererData] _ExternalAlpha ("External Alpha", Float) = 0
+        [PerRendererData] _Tint ("Tint", Color) = (1,1,1,1)
+        _StencilID ("Stencil ID", Int) = 0
+        [Enum(UnityEngine.Rendering.BlendOp)] _BlendOp ("BlendOp", Int) = 0
+        [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("SrcBlend", Int) = 1
+        [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("DstBlend", Int) = 10
+    }
 
-		Pass
-		{
-			HLSLPROGRAM
-			#pragma vertex vert
-			#pragma fragment frag
+    SubShader
+    {
+        Tags
+        {
+            "RenderPipeline" = "UniversalPipeline"
+            "Queue" = "Transparent"
+            "IgnoreProjector" = "True"
+            "RenderType" = "Transparent"
+            "PreviewType" = "Plane"
+            "CanUseSpriteAtlas" = "True"
+        }
 
-			float4x4 unity_ObjectToWorld;
-			float4x4 unity_MatrixVP;
-			float4 _MainTex_ST;
+        Cull Off
+        ZWrite Off
+        BlendOp [_BlendOp]
+        Blend [_SrcBlend] [_DstBlend]
 
-			struct Vertex_Stage_Input
-			{
-				float4 pos : POSITION;
-				float2 uv : TEXCOORD0;
-			};
+        Pass
+        {
+            Name "SwfMaskedGrab"
+            Tags { "LightMode" = "UniversalForward" }
 
-			struct Vertex_Stage_Output
-			{
-				float2 uv : TEXCOORD0;
-				float4 pos : SV_POSITION;
-			};
+            Stencil
+            {
+                Ref [_StencilID]
+                Comp Equal
+            }
 
-			Vertex_Stage_Output vert(Vertex_Stage_Input input)
-			{
-				Vertex_Stage_Output output;
-				output.uv = (input.uv.xy * _MainTex_ST.xy) + _MainTex_ST.zw;
-				output.pos = mul(unity_MatrixVP, mul(unity_ObjectToWorld, input.pos));
-				return output;
-			}
+            HLSLPROGRAM
+            #pragma target 2.0
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile _ SWF_DARKEN_BLEND SWF_DIFFERENCE_BLEND SWF_INVERT_BLEND SWF_OVERLAY_BLEND SWF_HARDLIGHT_BLEND
 
-			Texture2D<float4> _MainTex;
-			SamplerState sampler_MainTex;
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
 
-			struct Fragment_Stage_Input
-			{
-				float2 uv : TEXCOORD0;
-			};
+            TEXTURE2D(_MainTex);
+            SAMPLER(sampler_MainTex);
+            TEXTURE2D(_AlphaTex);
+            SAMPLER(sampler_AlphaTex);
 
-			float4 frag(Fragment_Stage_Input input) : SV_TARGET
-			{
-				return _MainTex.Sample(sampler_MainTex, input.uv.xy);
-			}
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+                float4 _Tint;
+                float _ExternalAlpha;
+                int _StencilID;
+            CBUFFER_END
 
-			ENDHLSL
-		}
-	}
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float2 uv : TEXCOORD0;
+                float4 mulcolor : COLOR;
+                float4 addcolor : TEXCOORD1;
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                half4 mulcolor : COLOR;
+                half4 addcolor : TEXCOORD1;
+                float2 screenUV : TEXCOORD2;
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings output = (Varyings)0;
+                VertexPositionInputs positionInputs = GetVertexPositionInputs(input.positionOS.xyz);
+                output.positionCS = positionInputs.positionCS;
+                output.uv = TRANSFORM_TEX(input.uv, _MainTex);
+                output.mulcolor = input.mulcolor * _Tint;
+                output.addcolor = input.addcolor;
+                output.screenUV = GetNormalizedScreenSpaceUV(positionInputs.positionCS);
+                return output;
+            }
+
+            half4 BlendSceneColor(half4 sceneColor, half4 spriteColor)
+            {
+                half4 result = spriteColor;
+                #if defined(SWF_DARKEN_BLEND)
+                    result.rgb = min(sceneColor.rgb, spriteColor.rgb);
+                #elif defined(SWF_DIFFERENCE_BLEND)
+                    result.rgb = abs(sceneColor.rgb - spriteColor.rgb);
+                #elif defined(SWF_INVERT_BLEND)
+                    result.rgb = 1.0h - sceneColor.rgb;
+                #elif defined(SWF_OVERLAY_BLEND)
+                    result.rgb = lerp(
+                        2.0h * sceneColor.rgb * spriteColor.rgb,
+                        1.0h - 2.0h * (1.0h - sceneColor.rgb) * (1.0h - spriteColor.rgb),
+                        step(0.5h, sceneColor.rgb)
+                    );
+                #elif defined(SWF_HARDLIGHT_BLEND)
+                    result.rgb = lerp(
+                        2.0h * sceneColor.rgb * spriteColor.rgb,
+                        1.0h - 2.0h * (1.0h - sceneColor.rgb) * (1.0h - spriteColor.rgb),
+                        step(0.5h, spriteColor.rgb)
+                    );
+                #endif
+                result.a = spriteColor.a;
+                return result;
+            }
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                half4 color = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
+                half alpha = SAMPLE_TEXTURE2D(_AlphaTex, sampler_AlphaTex, input.uv).r;
+                color.a = lerp(color.a, alpha, _ExternalAlpha);
+                color = color * input.mulcolor + step(0.01h, color.a) * input.addcolor;
+
+                half4 sceneColor = half4(SampleSceneColor(input.screenUV), 1.0h);
+                color = BlendSceneColor(sceneColor, color);
+                color.rgb *= color.a;
+                return color;
+            }
+            ENDHLSL
+        }
+    }
+
+    Fallback "Sprites/Default"
 }

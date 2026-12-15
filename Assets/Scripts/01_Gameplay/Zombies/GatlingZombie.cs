@@ -63,7 +63,10 @@ public class GatlingZombie : PlantZombie
 			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Throw2, base.transform.position);
 			}
-			Pea component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Pea).GetComponent<Pea>();
+			GameObject projectilePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Pea : null;
+		Pea component = GetPooledEffect<Pea>(projectilePrefab, "gatling pea projectile");
+		if (component == null)
+			return;
 			component.transform.SetParent(null);
 			if (base.IsFacingLeft)
 			{

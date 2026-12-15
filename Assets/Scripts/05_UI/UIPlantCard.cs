@@ -289,9 +289,6 @@ public class UIPlantCard : MonoBehaviour
 
     public void CDEnter()
     {
-        if (maskImg == null)
-            return;
-
         if (CDCoroutine != null)
         {
             StopCoroutine(
@@ -300,7 +297,9 @@ public class UIPlantCard : MonoBehaviour
         }
 
         CanPlace = false;
-        maskImg.fillAmount = 1f;
+
+        if (maskImg != null)
+            maskImg.fillAmount = 1f;
 
         CDCoroutine =
             StartCoroutine(

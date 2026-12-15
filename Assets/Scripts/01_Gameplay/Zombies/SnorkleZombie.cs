@@ -191,14 +191,16 @@ public class SnorkleZombie : ZombieBase
 		{
 			base.transform.position -= new Vector3(-0.48f, 0f);
 		}
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash).GetComponent<Splash>().CreateInit(base.transform.position + new Vector3(0f, 0f), base.CurrGrid.Point.y);
-		if (Random.Range(1, 3) == 1)
+		GameObject splashPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Splash : null;
+		Splash splash = GetPooledEffect<Splash>(splashPrefab, "snorkel water splash");
+		if (splash != null && base.CurrGrid != null)
+			splash.CreateInit(base.transform.position, base.CurrGrid.Point.y);
+		if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, base.transform.position);
-		}
-		else
-		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, base.transform.position);
+			if (Random.Range(1, 3) == 1)
+				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, base.transform.position);
+			else
+				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, base.transform.position);
 		}
 		if (base.IsCriticalState)
 		{

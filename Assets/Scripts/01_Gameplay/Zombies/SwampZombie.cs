@@ -447,7 +447,10 @@ public class SwampZombie : ZombieBase
 
 	protected override void PlaceCharred()
 	{
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CharredZombie).GetComponent<CharredZombie>().CreateInit(base.transform.position, new Vector3(0f, TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale);
+		GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CharredZombie : null;
+		CharredZombie effect = GetPooledEffect<CharredZombie>(prefab, "charred swamp zombie");
+		if (effect != null)
+			effect.CreateInit(base.transform.position, new Vector3(0f, TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale);
 		DirectDead(canDropItem: true, 0f, synClient: true);
 	}
 

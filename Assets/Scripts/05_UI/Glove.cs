@@ -327,24 +327,105 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 		return false;
 	}
 
-	public void SynClient(int id, Vector2 pos)
+	public void SynClient(
+        int id,
+        Vector2 pos,
+        string requesterName)
 	{
-		Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(pos);
-		PlantBase plantBase = PlantManager.Instance.OnlineGetPlant(id);
+		if (id <= 0 ||
+			MapManager.Instance == null ||
+			PlayerManager.Instance == null ||
+			LV.Instance == null)
+		{
+			return;
+		}
+
+		Grid gridByWorldPos =
+			MapManager.Instance.GetGridByWorldPos(pos);
+
+		// A malformed or out-of-map destination must never reach TeleportTo.
+		if (gridByWorldPos == null)
+		{
+			return;
+		}
+
+		PlantBase plantBase =
+			PlantManager.Instance != null
+				? PlantManager.Instance.OnlineGetPlant(id)
+				: null;
+
 		if (plantBase != null)
 		{
-			if (isPlantGrove && gridByWorldPos != null)
+			if (LV.Instance.CurrLVType == LVType.PvP &&
+				(PvPSelector.Instance == null ||
+				 string.IsNullOrEmpty(requesterName) ||
+				 string.IsNullOrEmpty(plantBase.PlacePlayer) ||
+				 !PvPSelector.Instance.IsSameTeam(
+					 plantBase.PlacePlayer,
+					 requesterName)))
 			{
-				plantBase.MoveToGrid(gridByWorldPos);
+				return;
 			}
+
+			if (!isPlantGrove ||
+				SeedBank.Instance == null ||
+				!SeedBank.Instance.CheckPlant(
+					plantBase,
+					gridByWorldPos,
+					-2,
+					plantBase.PlacePlayer))
+			{
+				return;
+			}
+
+			// Re-run the normal glove placement legality check on the host.
+			// A modified client must not move a plant onto an illegal or
+			// occupied cell by skipping its local CheckPlant call.
+			plantBase.MoveToGrid(gridByWorldPos);
+			return;
 		}
-		else if (isZombieGrove)
+
+		if (!isZombieGrove ||
+			ZombieManager.Instance == null)
 		{
-			ZombieBase zombieBase = ZombieManager.Instance.OnlineGetZombie(id);
-			if (zombieBase != null)
+			return;
+		}
+
+		ZombieBase zombieBase =
+			ZombieManager.Instance.OnlineGetZombie(id);
+
+		if (zombieBase != null)
+		{
+			if (zombieBase.GetDead())
+				return;
+
+			if (LV.Instance.CurrLVType == LVType.PvP &&
+				(PvPSelector.Instance == null ||
+				 string.IsNullOrEmpty(requesterName) ||
+				 string.IsNullOrEmpty(zombieBase.PlacePlayer) ||
+				 !PvPSelector.Instance.IsSameTeam(
+					 zombieBase.PlacePlayer,
+					 requesterName)))
 			{
-				zombieBase.TeleportTo(new Vector2(pos.x, gridByWorldPos.Position.y));
+				return;
 			}
+
+			if (SeedBank.Instance == null ||
+				!SeedBank.Instance.CheckZombie(
+					zombieBase.zombieType,
+					gridByWorldPos,
+					-2,
+					zombieBase.PlacePlayer))
+			{
+				return;
+			}
+
+			// Validate destination lane/team on the host; the legacy request
+			// contains only an entity ID and a destination point.
+			zombieBase.TeleportTo(
+				new Vector2(
+					pos.x,
+					gridByWorldPos.Position.y));
 		}
 	}
 

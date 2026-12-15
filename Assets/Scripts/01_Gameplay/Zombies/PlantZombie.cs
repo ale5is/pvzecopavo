@@ -73,19 +73,20 @@ public abstract class PlantZombie : ZombieBase
 			if (IsStaticState())
 			{
 				CDTimeScale = 0f;
-				PlantHeadAnimator.speed = 0f;
+				if (PlantHeadAnimator != null) PlantHeadAnimator.speed = 0f;
 			}
 			else
 			{
 				CDTimeScale = base.SpeedRate;
-				PlantHeadAnimator.speed = base.SpeedRate * baseAnimSpeed;
+				if (PlantHeadAnimator != null) PlantHeadAnimator.speed = base.SpeedRate * baseAnimSpeed;
 			}
 		}
 	}
 
 	protected override void AnimatorSpeedChange(float speed)
 	{
-		PlantHeadAnimator.speed = speed * baseAnimSpeed;
+		if (PlantHeadAnimator != null)
+			PlantHeadAnimator.speed = speed * baseAnimSpeed;
 	}
 
 	private int GetTypeHp()
@@ -97,10 +98,25 @@ public abstract class PlantZombie : ZombieBase
 	{
 		needDropDoor = true;
 		ArmorHpAbsorb = 20;
+		// A pooled plant-zombie may have raised its head/attack animation
+		// speed before dying. Reset the shared cooldown/animator multiplier
+		// before variant-specific initialization applies its own settings.
+		BaseAnimSpeed = 1f;
 		PlantZombieInit();
 		bool isDoorArm = DoorHpState.Count > 0;
 		IsDoorArm(isDoorArm);
-		PlantHeadAnimator.GetComponent<PlantZombieAnimEvent>().zombie = this;
+		if (PlantHeadAnimator != null)
+		{
+			PlantZombieAnimEvent animationEvents = PlantHeadAnimator.GetComponent<PlantZombieAnimEvent>();
+			if (animationEvents != null)
+				animationEvents.zombie = this;
+			else
+				Debug.LogWarning("[PlantZombie] Plant head animator is missing PlantZombieAnimEvent on " + base.gameObject.name + ".");
+		}
+		else
+		{
+			Debug.LogError("[PlantZombie] PlantHeadAnimator is not assigned on " + base.gameObject.name + ".");
+		}
 	}
 
 	protected abstract void PlantZombieInit();
@@ -259,20 +275,14 @@ public abstract class PlantZombie : ZombieBase
 		{
 			DropArm();
 		}
-		if (HitSound)
+		if (HitSound && AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
 		{
 			if (Random.Range(0, 3) == 0)
-			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.splat1, base.transform.position);
-			}
 			else if (Random.Range(1, 3) == 1)
-			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.splat2, base.transform.position);
-			}
 			else
-			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.splat3, base.transform.position);
-			}
 		}
 		HpReduceEventPZombie();
 	}
@@ -284,32 +294,24 @@ public abstract class PlantZombie : ZombieBase
 
 	protected bool NormalDontAttackCondition()
 	{
-		if (LVManager.Instance.GameIsStart)
-		{
+		if (LVManager.Instance != null && LVManager.Instance.GameIsStart)
 			return false;
-		}
 		return true;
 	}
 
 	protected bool NormalProduceCondition()
 	{
-		if (!LVManager.Instance.GameIsStart)
-		{
-			return false;
-		}
-		return true;
+		return LVManager.Instance != null && LVManager.Instance.GameIsStart;
 	}
 
 	protected override void DoorHpReduceEvent()
 	{
+		if (AudioManager.Instance == null || GameManager.Instance == null || GameManager.Instance.AudioConf == null)
+			return;
 		if (Random.Range(1, 3) == 1)
-		{
 			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.woodHit1, base.transform.position);
-		}
 		else
-		{
 			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.woodHit2, base.transform.position);
-		}
 	}
 
 	protected override void CheckState()
@@ -359,15 +361,30 @@ public abstract class PlantZombie : ZombieBase
 
 	public override void OutInWaterEvent()
 	{
-		WhiteWaterDoor.gameObject.SetActive(value: false);
+		if (WhiteWaterDoor != null)
+			WhiteWaterDoor.gameObject.SetActive(value: false);
+		if (Seaweeds == null || Seaweeds.Count == 0)
+			return;
+
+		NormalSprite normalSprite = NormalSprite.Instance;
+		if (normalSprite == null || normalSprite.SeaweedSprites == null || normalSprite.SeaweedSprites.Count == 0)
+		{
+			for (int i = 0; i < Seaweeds.Count; i++)
+			{
+				if (Seaweeds[i] != null) Seaweeds[i].enabled = false;
+			}
+			Debug.LogWarning("[PlantZombie] Seaweed sprites are unavailable for " + base.gameObject.name + ".");
+			return;
+		}
+
 		int num = Random.Range(0, Seaweeds.Count);
 		for (int i = 0; i < Seaweeds.Count; i++)
 		{
+			if (Seaweeds[i] == null)
+				continue;
 			if (i != num)
-			{
 				Seaweeds[i].enabled = true;
-			}
-			Seaweeds[i].sprite = NormalSprite.Instance.SeaweedSprites[Random.Range(0, NormalSprite.Instance.SeaweedSprites.Count)];
+			Seaweeds[i].sprite = normalSprite.SeaweedSprites[Random.Range(0, normalSprite.SeaweedSprites.Count)];
 		}
 	}
 
@@ -375,7 +392,8 @@ public abstract class PlantZombie : ZombieBase
 	{
 		for (int i = 0; i < Seaweeds.Count; i++)
 		{
-			Seaweeds[i].enabled = false;
+			if (Seaweeds[i] != null)
+				Seaweeds[i].enabled = false;
 		}
 	}
 

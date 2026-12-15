@@ -10,6 +10,12 @@ public class ZombieHeadParticle : MonoBehaviour
 
 	public void InitCreate(Vector2 pos, int sortorder, Sprite head, bool inWater, float scale)
 	{
+		if (PerformanceMode.IsMaximumPerformance)
+		{
+			PoolManager.Instance.PushObj(GameManager.Instance.GameConf.ZombieHeadParticle, base.gameObject);
+			return;
+		}
+
 		PsMain = Ps.main;
 		Ps.textureSheetAnimation.SetSprite(0, head);
 		base.transform.position = pos;
@@ -43,5 +49,19 @@ public class ZombieHeadParticle : MonoBehaviour
 			yield return new WaitForSeconds(0.5f);
 		}
 		PoolManager.Instance.PushObj(GameManager.Instance.GameConf.ZombieHeadParticle, base.gameObject);
+	}
+
+	public void SetMaximumPerformance(bool enabled)
+	{
+		if (!enabled || !base.gameObject.activeInHierarchy ||
+			PoolManager.Instance == null || GameManager.Instance == null ||
+			GameManager.Instance.GameConf == null)
+			return;
+
+		StopAllCoroutines();
+		PoolManager.Instance.PushObj(
+			GameManager.Instance.GameConf.ZombieHeadParticle,
+			base.gameObject
+		);
 	}
 }

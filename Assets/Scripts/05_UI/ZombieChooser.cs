@@ -107,7 +107,7 @@ public class ZombieChooser : MonoBehaviour
 
     public UIPlantCardNC GetCardInfo(PlantType plantType)
     {
-        if (plantType == PlantType.Nope)
+        if (Pages == null || plantType == PlantType.Nope)
         {
             return null;
         }
@@ -136,7 +136,7 @@ public class ZombieChooser : MonoBehaviour
 
     public UIPlantCardNC GetCardInfo(ZombieType zombieType)
     {
-        if (zombieType == ZombieType.Nope)
+        if (Pages == null || zombieType == ZombieType.Nope)
         {
             return null;
         }
@@ -165,6 +165,9 @@ public class ZombieChooser : MonoBehaviour
 
     public UIPlantCardNC GetCardInfo(int cardId)
     {
+        if (Pages == null || cardId <= 0)
+            return null;
+
         int num = 0;
 
         for (int i = 0; i < Pages.Count; i++)
@@ -193,6 +196,9 @@ public class ZombieChooser : MonoBehaviour
 
     public PlantType GetCardType(int cardId)
     {
+        if (Pages == null || cardId <= 0)
+            return PlantType.Nope;
+
         int num = 0;
 
         for (int i = 0; i < Pages.Count; i++)
@@ -221,6 +227,9 @@ public class ZombieChooser : MonoBehaviour
 
     public void ClearAllChoose()
     {
+        if (Pages == null)
+            return;
+
         for (int i = 0; i < Pages.Count; i++)
         {
             if (Pages[i] == null)
@@ -291,6 +300,9 @@ public class ZombieChooser : MonoBehaviour
 
     public void StartMove()
     {
+        if (GameManager.Instance == null)
+            return;
+
         // El objeto debe estar activo antes de iniciar la coroutine.
         if (!gameObject.activeSelf)
         {
@@ -299,11 +311,11 @@ public class ZombieChooser : MonoBehaviour
 
         if (GameManager.Instance.isClient)
         {
-            if (SpectatorList.Instance.LocalIsSpectator)
+            if (SpectatorList.Instance != null && SpectatorList.Instance.LocalIsSpectator)
             {
                 isPrepare = true;
 
-                if (startButton != null)
+                if (startButton != null && startButton.StartText != null)
                 {
                     startButton.StartText.text = "旁观中";
                 }
@@ -312,7 +324,7 @@ public class ZombieChooser : MonoBehaviour
             {
                 isPrepare = false;
 
-                if (startButton != null)
+                if (startButton != null && startButton.StartText != null)
                 {
                     if (isPrepare)
                     {
@@ -327,7 +339,7 @@ public class ZombieChooser : MonoBehaviour
         }
         else
         {
-            if (SpectatorList.Instance.LocalIsSpectator)
+            if (SpectatorList.Instance != null && SpectatorList.Instance.LocalIsSpectator)
             {
                 isPrepare = true;
             }
@@ -336,7 +348,7 @@ public class ZombieChooser : MonoBehaviour
                 isPrepare = false;
             }
 
-            if (startButton != null)
+            if (startButton != null && startButton.StartText != null)
             {
                 startButton.StartText.text = "开始战斗";
             }
@@ -368,6 +380,9 @@ public class ZombieChooser : MonoBehaviour
 
     public void StartRunLv(bool synClient = false)
     {
+        if (GameManager.Instance == null)
+            return;
+
         if (!gameObject.activeSelf)
         {
             gameObject.SetActive(true);
@@ -383,7 +398,7 @@ public class ZombieChooser : MonoBehaviour
     {
         isPrepare = !isPrepare;
 
-        if (startButton == null)
+        if (startButton == null || startButton.StartText == null)
         {
             return;
         }
@@ -404,6 +419,9 @@ public class ZombieChooser : MonoBehaviour
         {
             rectTransform = GetComponent<RectTransform>();
         }
+
+        if (rectTransform == null)
+            yield break;
 
         Vector3 vector =
             new Vector3(
@@ -446,7 +464,7 @@ public class ZombieChooser : MonoBehaviour
 
     public void OpenForCreate()
     {
-        if (!LVManager.Instance.GameIsStart)
+        if (LVManager.Instance == null || !LVManager.Instance.GameIsStart || Pages == null)
         {
             return;
         }

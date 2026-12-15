@@ -226,17 +226,20 @@ public class Gargantuar : ZombieBase
 
 	private void CreateWaterSplah(Grid grid)
 	{
-		if (grid.isNoIceWater)
+		if (grid == null || !grid.isNoIceWater)
+			return;
+
+		GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Splash : null;
+		Splash splash = GetPooledEffect<Splash>(prefab, "gargantuar water splash");
+		if (splash != null)
+			splash.CreateInit(grid.Position, base.CurrGrid != null ? base.CurrGrid.Point.y : grid.Point.y);
+
+		if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
 		{
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash).GetComponent<Splash>().CreateInit(grid.Position, base.CurrGrid.Point.y);
 			if (Random.Range(1, 3) == 1)
-			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, base.transform.position);
-			}
 			else
-			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, base.transform.position);
-			}
 		}
 	}
 
@@ -393,7 +396,10 @@ public class Gargantuar : ZombieBase
 
 	protected override void PlaceCharred()
 	{
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CharredZombieGargantuar).GetComponent<CharredZombie>().CreateInit(base.transform.position, new Vector3(0f, TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale, (!isNoImp) ? 1 : 0);
+		GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CharredZombieGargantuar : null;
+		CharredZombie effect = GetPooledEffect<CharredZombie>(prefab, "charred gargantuar");
+		if (effect != null)
+			effect.CreateInit(base.transform.position, new Vector3(0f, TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale, (!isNoImp) ? 1 : 0);
 		DirectDead(canDropItem: true, 0f, synClient: true);
 	}
 
@@ -454,8 +460,28 @@ public class Gargantuar : ZombieBase
 		{
 			num = -1;
 		}
-		ImpZombie component = ZombieManager.Instance.CreateOneZombie(GameManager.Instance.GameConf.ImpZombie, base.CurrLine, base.transform.position + new Vector3(-3.5f * (float)num, 1.3f)).GetComponent<ImpZombie>();
+		if (ZombieManager.Instance == null || GameManager.Instance == null || GameManager.Instance.GameConf == null || MapManager.Instance == null)
+			return;
+		GameObject impObject = ZombieManager.Instance.CreateOneZombie(GameManager.Instance.GameConf.ImpZombie, base.CurrLine, base.transform.position + new Vector3(-3.5f * (float)num, 1.3f));
+		ImpZombie component = impObject != null ? impObject.GetComponent<ImpZombie>() : null;
+		if (component == null)
+		{
+			if (impObject != null)
+			{
+				ZombieBase baseComponent = impObject.GetComponent<ZombieBase>();
+				if (baseComponent != null) ZombieManager.Instance.RemoveZombie(baseComponent);
+				Object.Destroy(impObject);
+			}
+			Debug.LogWarning("[Gargantuar] Could not create the thrown imp; skipping this animation event.");
+			return;
+		}
 		Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(base.transform.position + new Vector3(-5.5f * (float)num, 0f), base.CurrLine);
+		if (gridByWorldPos == null)
+		{
+			ZombieManager.Instance.RemoveZombie(component);
+			Object.Destroy(component.gameObject);
+			return;
+		}
 		Vector2 goal = new Vector2(base.transform.position.x - 5.5f * (float)num, gridByWorldPos.Position.y);
 		if (isHypno)
 		{

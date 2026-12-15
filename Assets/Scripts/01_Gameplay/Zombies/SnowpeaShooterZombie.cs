@@ -54,7 +54,10 @@ public class SnowpeaShooterZombie : PlantZombie
 			{
 				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Throw2, base.transform.position);
 			}
-			SnowPea component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SnowPea).GetComponent<SnowPea>();
+			GameObject projectilePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.SnowPea : null;
+		SnowPea component = GetPooledEffect<SnowPea>(projectilePrefab, "snow pea projectile");
+		if (component == null)
+			return;
 			component.transform.SetParent(null);
 			if (base.IsFacingLeft)
 			{

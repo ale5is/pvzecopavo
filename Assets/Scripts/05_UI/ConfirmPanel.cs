@@ -19,27 +19,37 @@ public class ConfirmPanel : MonoBehaviour
 		focusOn = focus;
 		Action = action;
 		base.transform.localScale = Vector3.one;
-		TitleText.text = Title;
-		ContentText.text = Content;
-		WarnText.text = Warn;
+		if (TitleText != null)
+			TitleText.text = Title;
+		if (ContentText != null)
+			ContentText.text = Content;
+		if (WarnText != null)
+			WarnText.text = Warn;
 		base.gameObject.SetActive(value: true);
 	}
 
 	public void Confirm()
 	{
-		if (Action != null)
-		{
-			Action();
-		}
+		UnityAction action = Action;
+		Action = null;
+		focusOn = null;
 		base.transform.localScale = Vector3.zero;
+
+		// Confirmation callbacks are one-shot. Clear the stored delegate before
+		// invoking it so duplicate UI events cannot repeat purchases/deletions.
+		action?.Invoke();
 	}
 
 	public void Cancel()
 	{
+		Action = null;
 		base.transform.localScale = Vector3.zero;
-		if (focusOn != null)
+
+		Transform previousFocus = focusOn;
+		focusOn = null;
+		if (previousFocus != null)
 		{
-			focusOn.gameObject.SetActive(value: true);
+			previousFocus.gameObject.SetActive(value: true);
 		}
 	}
 }

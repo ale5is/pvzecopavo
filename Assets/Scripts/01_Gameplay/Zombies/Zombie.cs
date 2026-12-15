@@ -557,7 +557,9 @@ public class Zombie : ZombieBase
 			base.PlaceCharred();
 			return;
 		}
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CharredZombie).GetComponent<CharredZombie>().CreateInit(base.transform.position, new Vector3(0f, 0f + TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale);
+		GameObject charredPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CharredZombie : null;
+		CharredZombie charredEffect = GetPooledEffect<CharredZombie>(charredPrefab, "charred zombie effect");
+		if (charredEffect != null) charredEffect.CreateInit(base.transform.position, new Vector3(0f, 0f + TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale);
 		DirectDead(canDropItem: true, 0f, synClient: true);
 	}
 

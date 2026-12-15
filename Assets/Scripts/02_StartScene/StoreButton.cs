@@ -10,43 +10,50 @@ namespace StartScene
 
 		private void OnMouseEnter()
 		{
-			if (!MyTool.IsPointerOverGameObject())
-			{
+			if (!MyTool.IsPointerOverGameObject() && REnderer != null)
 				REnderer.material.SetFloat("_Brightness", 1.3f);
-			}
 		}
 
 		private void OnMouseExit()
 		{
-			REnderer.material.SetFloat("_Brightness", 1f);
+			if (REnderer != null)
+				REnderer.material.SetFloat("_Brightness", 1f);
 		}
 
 		private void OnMouseDown()
 		{
-			if (!MyTool.IsPointerOverGameObject())
+			if (MyTool.IsPointerOverGameObject())
+				return;
+
+			if (AudioManager.Instance != null &&
+				GameManager.Instance != null &&
+				GameManager.Instance.AudioConf != null)
 			{
-				if (Random.Range(0, 2) == 1)
-				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Tap, base.transform.position, isAll: true);
-				}
-				else
-				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Tap2, base.transform.position, isAll: true);
-				}
-				switch (BtnType)
-				{
+				AudioClip clip = Random.Range(0, 2) == 1
+					? GameManager.Instance.AudioConf.Tap
+					: GameManager.Instance.AudioConf.Tap2;
+				if (clip != null)
+					AudioManager.Instance.PlayEFAudio(clip, transform.position, isAll: true);
+			}
+
+			switch (BtnType)
+			{
 				case 1:
-					CameraControl.Instance.SetPosition(new Vector2(0f, -30f));
-					StartSceneManager.Instance.LoadStartScence(PlayAnim: true);
-					StoreScence.Instance.Close();
+					if (CameraControl.Instance != null)
+						CameraControl.Instance.SetPosition(new Vector2(0f, -30f));
+					if (StartSceneManager.Instance != null)
+						StartSceneManager.Instance.LoadStartScence(PlayAnim: true);
+					if (StoreScence.Instance != null)
+						StoreScence.Instance.Close();
 					break;
 				case 2:
-					StoreScence.Instance.PrevPage();
+					if (StoreScence.Instance != null)
+						StoreScence.Instance.PrevPage();
 					break;
 				case 3:
-					StoreScence.Instance.NextPage();
+					if (StoreScence.Instance != null)
+						StoreScence.Instance.NextPage();
 					break;
-				}
 			}
 		}
 	}

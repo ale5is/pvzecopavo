@@ -12,6 +12,7 @@ namespace StartScene
 
 		private void Start()
 		{
+			if (spriteRenderer != null)
 			ExitSprite = spriteRenderer.sprite;
 		}
 
@@ -19,29 +20,49 @@ namespace StartScene
 		{
 			if (!MyTool.IsPointerOverGameObject())
 			{
-				spriteRenderer.sprite = EnterGreen;
-				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Bleep, base.transform.position, isAll: true);
+				if (spriteRenderer != null && EnterGreen != null)
+					spriteRenderer.sprite = EnterGreen;
+
+				if (AudioManager.Instance != null &&
+					GameManager.Instance != null &&
+					GameManager.Instance.AudioConf != null)
+				{
+					AudioManager.Instance.PlayEFAudio(
+						GameManager.Instance.AudioConf.Bleep,
+						base.transform.position,
+						isAll: true
+					);
+				}
 			}
 		}
 
 		private void OnMouseExit()
 		{
-			spriteRenderer.sprite = ExitSprite;
+			if (spriteRenderer != null)
+				spriteRenderer.sprite = ExitSprite;
 		}
 
 		private void OnMouseDown()
 		{
 			if (!MyTool.IsPointerOverGameObject())
 			{
-				if (Random.Range(0, 2) == 1)
+				if (AudioManager.Instance != null &&
+					GameManager.Instance != null &&
+					GameManager.Instance.AudioConf != null)
 				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Tap, base.transform.position, isAll: true);
+					AudioClip clip = Random.Range(0, 2) == 1
+						? GameManager.Instance.AudioConf.Tap
+						: GameManager.Instance.AudioConf.Tap2;
+					if (clip != null)
+						AudioManager.Instance.PlayEFAudio(
+							clip,
+						base.transform.position,
+						isAll: true
+						);
 				}
-				else
-				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Tap2, base.transform.position, isAll: true);
-				}
-				UIManager.Instance.ShowSetPanel();
+
+				if (UIManager.Instance != null)
+					UIManager.Instance.ShowSetPanel();
 			}
 		}
 	}

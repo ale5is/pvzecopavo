@@ -221,7 +221,9 @@ public class CatapultZombie : ZombieBase
 
 	protected override void PlaceCharred()
 	{
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CharredZombieCatapult).GetComponent<CharredZombie>().CreateInit(base.transform.position, new Vector2(0f, TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale);
+		GameObject charredPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CharredZombieCatapult : null;
+		CharredZombie charredEffect = GetPooledEffect<CharredZombie>(charredPrefab, "charred zombie effect");
+		if (charredEffect != null) charredEffect.CreateInit(base.transform.position, new Vector2(0f, TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale);
 		DirectDead(canDropItem: true, 0f, synClient: true);
 	}
 
@@ -267,7 +269,10 @@ public class CatapultZombie : ZombieBase
 		{
 			num2 = 300f;
 		}
-		Basketball component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Basketball).GetComponent<Basketball>();
+		GameObject basketballPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Basketball : null;
+		Basketball component = GetPooledEffect<Basketball>(basketballPrefab, "catapult basketball");
+		if (component == null)
+			return;
 		BasketGrid = MapManager.Instance.GetLastPlantGrid(base.transform.position, base.CurrLine, base.IsFacingLeft, isHypno);
 		if (BasketGrid != null)
 		{
@@ -387,7 +392,9 @@ public class CatapultZombie : ZombieBase
 	public override void SpecialAnimEvent4()
 	{
 		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.explosion, base.transform.position);
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CloudParticle).transform.position = base.transform.position;
+		GameObject cloudPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CloudParticle : null;
+		GameObject cloud = GetPooledEffectObject(cloudPrefab, "catapult cloud particle");
+		if (cloud != null) cloud.transform.position = base.transform.position;
 		DirectDead(canDropItem: true, 0.1f);
 	}
 }

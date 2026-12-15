@@ -45,6 +45,9 @@ public class DiggerZombie : ZombieBase
 	public override void InitZombieHpState()
 	{
 		canIce = false;
+		// A pooled digger can die underground. Do not carry that state into a
+		// new spawn on water, where the land-only branch never sets it false.
+		isDigging = false;
 		ownerAnToSpeed = 1.2f;
 		ownerSpeed = 1.2f;
 		mask.enabled = false;
@@ -197,7 +200,10 @@ public class DiggerZombie : ZombieBase
 	{
 		if (!isDigging)
 		{
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CharredZombieDigger).GetComponent<CharredZombie>().CreateInit(base.transform.position, new Vector3(0f, TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale, (!pickaxe.enabled) ? 1 : 0);
+			GameObject prefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CharredZombieDigger : null;
+			CharredZombie effect = GetPooledEffect<CharredZombie>(prefab, "charred digger zombie");
+			if (effect != null)
+				effect.CreateInit(base.transform.position, new Vector3(0f, TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale, (!pickaxe.enabled) ? 1 : 0);
 		}
 		DirectDead(canDropItem: true, 0f, synClient: true);
 	}

@@ -189,14 +189,16 @@ public class DolphinriderZombie : ZombieBase
 		{
 			Dolphins[i].enabled = false;
 		}
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Splash).GetComponent<Splash>().CreateInit(base.transform.position + new Vector3(-1.1f, -0.04f), base.CurrGrid.Point.y);
-		if (Random.Range(1, 3) == 1)
+		GameObject splashPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Splash : null;
+		Splash splash = GetPooledEffect<Splash>(splashPrefab, "dolphin rider water splash");
+		if (splash != null && base.CurrGrid != null)
+			splash.CreateInit(base.transform.position + new Vector3(-1.1f, -0.04f), base.CurrGrid.Point.y);
+		if (AudioManager.Instance != null && GameManager.Instance != null && GameManager.Instance.AudioConf != null)
 		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, base.transform.position);
-		}
-		else
-		{
-			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, base.transform.position);
+			if (Random.Range(1, 3) == 1)
+				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.DropWater, base.transform.position);
+			else
+				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.ZombieEnteringWater, base.transform.position);
 		}
 	}
 

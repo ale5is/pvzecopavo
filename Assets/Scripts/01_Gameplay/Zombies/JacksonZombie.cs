@@ -118,8 +118,8 @@ public class JacksonZombie : ZombieBase
 
 	private void ToTurn()
 	{
-		anim.localScale = new Vector3(0f - anim.localScale.x, anim.localScale.y);
-		anim.localPosition = new Vector3(0f - anim.localPosition.x, anim.localPosition.y);
+		anim.localScale = new Vector3(0f - anim.localScale.x, anim.localScale.y, anim.localScale.z);
+		anim.localPosition = new Vector3(0f - anim.localPosition.x, anim.localPosition.y, anim.localPosition.z);
 	}
 
 	private void ToTurn(bool isLeft)
@@ -134,8 +134,8 @@ public class JacksonZombie : ZombieBase
 		{
 			num = 0f - num;
 		}
-		anim.localScale = new Vector3(num, anim.localScale.y);
-		anim.localPosition = new Vector3(num2, anim.localPosition.y);
+		anim.localScale = new Vector3(num, anim.localScale.y, anim.localScale.z);
+		anim.localPosition = new Vector3(num2, anim.localPosition.y, anim.localPosition.z);
 	}
 
 	private void StopMoonWalk()
@@ -247,7 +247,9 @@ public class JacksonZombie : ZombieBase
 
 	protected override void PlaceCharred()
 	{
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CharredZombie).GetComponent<CharredZombie>().CreateInit(base.transform.position, new Vector3(0f, TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale);
+		GameObject charredPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.CharredZombie : null;
+		CharredZombie charredEffect = GetPooledEffect<CharredZombie>(charredPrefab, "charred zombie effect");
+		if (charredEffect != null) charredEffect.CreateInit(base.transform.position, new Vector3(0f, TargetBaseY), Sorting.sortingOrder, base.IsFacingLeft, BaseTransform.localScale);
 		DirectDead(canDropItem: true, 0f, synClient: true);
 	}
 

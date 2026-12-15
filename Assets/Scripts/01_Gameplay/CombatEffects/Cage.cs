@@ -26,9 +26,12 @@ public class Cage : Obstacle
 
 	private Grid CurrGrid;
 
+	private bool isSplit;
+
 	public void PlaceInit(Grid grid)
 	{
 		Hp = MaxHp;
+		isSplit = false;
 		CurrGrid = grid;
 		state1 = (int)MaxHp / 3 * 2;
 		state2 = (int)MaxHp / 3;
@@ -92,12 +95,38 @@ public class Cage : Obstacle
 		}
 	}
 
+	public void SetMaximumPerformance(bool enabled)
+	{
+		if (!enabled)
+			return;
+
+		if (BrightCoroutine != null)
+		{
+			StopCoroutine(BrightCoroutine);
+			BrightCoroutine = null;
+		}
+
+		if (FrontCage != null && FrontCage.material != null)
+			FrontCage.material.SetFloat("_Brightness", 1f);
+
+		// CageSplit normally removes the obstacle through an animation event.
+		// Complete that gameplay transition immediately when the animation is skipped.
+		// A freshly instantiated cage has its collider disabled in Obstacle.Awake
+		// until PlaceInit assigns CurrGrid. Do not treat that pre-placement state
+		// as a completed CageSplit animation.
+		if (collider2d != null && !collider2d.enabled && CurrGrid != null)
+			SplitAnim();
+	}
+
 	public void SplitAnim()
 	{
-		if (CurrGrid.Cage == this)
-		{
+		if (isSplit)
+			return;
+
+		isSplit = true;
+		if (CurrGrid != null && CurrGrid.Cage == this)
 			CurrGrid.Cage = null;
-		}
+
 		DestroyThis();
 	}
 

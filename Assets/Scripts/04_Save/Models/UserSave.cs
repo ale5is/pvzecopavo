@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 
 namespace SaveClass
 {
+	[Serializable]
 	public class UserSave
 	{
 		public string playerName;

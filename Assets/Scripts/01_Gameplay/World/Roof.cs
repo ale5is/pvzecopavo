@@ -455,16 +455,44 @@ public class Roof : MapBase
 
 	protected override void OwnerSynMap(SynMap Syn)
 	{
+		if (Syn == null || Syn.SynCode == null || Syn.SynCode.Length == 0)
+			return;
+
 		if (Syn.SynCode[0] == 2)
 		{
-			SpMower();
+			if (Syn.SynCode.Length >= 2)
+				SpMower();
 		}
 		else if (Syn.SynCode[0] == 3)
 		{
-			MapCloud component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.MapCloud).GetComponent<MapCloud>();
+			if (Syn.SynCode.Length < 3 ||
+				PoolManager.Instance == null ||
+				GameManager.Instance == null ||
+				GameManager.Instance.GameConf == null ||
+				GameManager.Instance.GameConf.MapCloud == null)
+			{
+				return;
+			}
+
+			GameObject cloudObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.MapCloud);
+			MapCloud component = cloudObject != null
+				? cloudObject.GetComponent<MapCloud>()
+				: null;
+			if (component == null)
+			{
+				if (cloudObject != null)
+					Object.Destroy(cloudObject);
+				return;
+			}
+
 			component.transform.position = Syn.pos;
 			component.ClientInit(Syn.SynCode[1] == 1, this, Syn.TwoFloat.x, Syn.SynCode[2]);
+			if (component.CurrMap == null)
+				return;
+
 			component.transform.SetParent(base.transform);
+			if (mapClouds == null)
+				mapClouds = new List<MapCloud>();
 			mapClouds.Add(component);
 		}
 	}

@@ -459,6 +459,17 @@ public class OnlineNetworkClient : MonoBehaviour
         ulong senderClientId,
         FastBufferReader reader)
     {
+        var manager = NetworkManager.Singleton;
+
+        if (manager == null ||
+            manager.IsServer ||
+            senderClientId != NetworkManager.ServerClientId)
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkClient] Ignored a named message that did not originate from the server.");
+            return;
+        }
+
         try
         {
             reader.ReadValueSafe(
@@ -470,10 +481,19 @@ public class OnlineNetworkClient : MonoBehaviour
             reader.ReadValueSafe(
                 out string content);
 
+            content ??= "";
+
+            if (Encoding.UTF8.GetByteCount(content) > MaxPacket)
+            {
+                Debug.LogWarning(
+                    "[OnlineNetworkClient] Rejected an oversized server message.");
+                return;
+            }
+
             ProcessMessage(
                 type1,
                 type2,
-                content ?? "");
+                content);
         }
         catch (Exception ex)
         {
@@ -551,6 +571,8 @@ public class OnlineNetworkClient : MonoBehaviour
         byte type2,
         string content)
     {
+        try
+        {
         if (type1 == 0)
         {
             ProcessConnection(
@@ -592,6 +614,11 @@ public class OnlineNetworkClient : MonoBehaviour
             ProcessCommand(
                 type2,
                 content);
+        }
+            }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[OnlineNetworkClient] Rejected malformed server message: " + exception.Message);
         }
     }
 
@@ -996,6 +1023,12 @@ public class OnlineNetworkClient : MonoBehaviour
                     content);
 
             if (plant == null ||
+                plant.OnlineId <= 0 ||
+                (plant.SPcode != 0 && plant.SPcode != 2) ||
+                float.IsNaN(plant.GridPos.x) ||
+                float.IsInfinity(plant.GridPos.x) ||
+                float.IsNaN(plant.GridPos.y) ||
+                float.IsInfinity(plant.GridPos.y) ||
                 PlantManager.Instance == null ||
                 SeedBank.Instance == null ||
                 MapManager.Instance == null)
@@ -1027,14 +1060,21 @@ public class OnlineNetworkClient : MonoBehaviour
                 MapManager.Instance.GetGridByWorldPos(
                     plant.GridPos);
 
-            if (grid != null)
+            if (grid == null)
             {
-                SeedBank.Instance.PlantConfirm(
+                Destroy(obj.gameObject);
+                return;
+            }
+
+            if (!SeedBank.Instance.PlantConfirm(
                     obj,
                     grid,
                     -1,
                     plant.SPcode,
-                    plant.PlacePlayer);
+                    plant.PlacePlayer) &&
+                obj != null)
+            {
+                Destroy(obj.gameObject);
             }
 
             return;
@@ -1327,18 +1367,39 @@ public class OnlineNetworkClient : MonoBehaviour
                 grids.Add(grid);
         }
 
-        var puddle =
+        GameObject puddleObject =
             Instantiate(
-                GameManager.Instance.GameConf.Puddle)
-            .GetComponent<Puddle>();
+                GameManager.Instance.GameConf.Puddle);
 
-        if (puddle == null)
+        if (puddleObject == null)
             return;
+
+        var puddle =
+            puddleObject.GetComponent<Puddle>();
+
+        var owningMap =
+            MapManager.Instance.GetCurrMap(
+                spawn.InitPos);
+
+        if (puddle == null ||
+            puddle.spriteRenderer == null ||
+            owningMap == null ||
+            grids.Count == 0)
+        {
+            Debug.LogError(
+                "[OnlineNetworkClient] Puddle spawn rejected: prefab components, map, or grid list are incomplete.");
+
+            Destroy(puddleObject);
+            return;
+        }
 
         puddle.CreateInit(
             grids,
             spawn.InitPos,
             spawn.OnlineId);
+
+        if (MapManager.Instance.puddles == null)
+            MapManager.Instance.puddles = new List<Puddle>();
 
         MapManager.Instance.puddles.Add(
             puddle);

@@ -79,7 +79,10 @@ public class MelonpultZombie : PlantZombie
 		}
 		if (zombieBase != null || plantBase != null)
 		{
-			Melon component = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Melon).GetComponent<Melon>();
+			GameObject projectilePrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.Melon : null;
+		Melon component = GetPooledEffect<Melon>(projectilePrefab, "melon projectile");
+		if (component == null)
+			return;
 			component.transform.SetParent(null);
 			Vector3 position;
 			if (base.IsFacingLeft)

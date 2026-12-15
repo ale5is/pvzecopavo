@@ -13,18 +13,28 @@ public class Obstacle : MonoBehaviour
 
 	private void Awake()
 	{
-		collider2d = base.transform.GetComponent<Collider2D>();
-		collider2d.enabled = false;
+		collider2d = GetComponent<Collider2D>();
+		if (collider2d != null)
+			collider2d.enabled = false;
+		else
+			Debug.LogWarning("[Obstacle] Missing Collider2D component.");
 	}
 
 	private void Start()
 	{
-		MapManager.Instance.AddObstacle(this);
+		if (MapManager.Instance != null)
+			MapManager.Instance.AddObstacle(this);
+	}
+
+	private void OnDestroy()
+	{
+		if (MapManager.Instance != null)
+			MapManager.Instance.RemoveObstacle(this);
 	}
 
 	public bool ContainLine(int line)
 	{
-		return InLines.Contains(line);
+		return InLines != null && InLines.Contains(line);
 	}
 
 	public virtual void HurtThis(float hurt)
@@ -33,7 +43,8 @@ public class Obstacle : MonoBehaviour
 
 	public void DestroyThis()
 	{
-		MapManager.Instance.RemoveObstacle(this);
+		if (MapManager.Instance != null)
+			MapManager.Instance.RemoveObstacle(this);
 		Object.Destroy(base.gameObject);
 	}
 }

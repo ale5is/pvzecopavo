@@ -8,31 +8,48 @@ namespace StartScene
 
 		private void OnMouseEnter()
 		{
-			if (!MyTool.IsPointerOverGameObject())
-			{
+			if (MyTool.IsPointerOverGameObject())
+				return;
+
+			if (REnderer != null)
 				REnderer.material.SetFloat("_Brightness", 1.3f);
-				AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Bleep, base.transform.position, isAll: true);
+
+			if (AudioManager.Instance != null &&
+				GameManager.Instance != null &&
+				GameManager.Instance.AudioConf != null &&
+				GameManager.Instance.AudioConf.Bleep != null)
+			{
+				AudioManager.Instance.PlayEFAudio(
+					GameManager.Instance.AudioConf.Bleep,
+					transform.position,
+					isAll: true
+				);
 			}
 		}
 
 		private void OnMouseExit()
 		{
-			REnderer.material.SetFloat("_Brightness", 1f);
+			if (REnderer != null)
+				REnderer.material.SetFloat("_Brightness", 1f);
 		}
 
 		private void OnMouseDown()
 		{
-			if (!MyTool.IsPointerOverGameObject())
-			{
+			if (MyTool.IsPointerOverGameObject())
+				return;
+
+			if (StoreScence.Instance != null)
 				StoreScence.Instance.OpenAndInitStore();
-				if (Random.Range(0, 2) == 1)
-				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Tap, base.transform.position, isAll: true);
-				}
-				else
-				{
-					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Tap2, base.transform.position, isAll: true);
-				}
+
+			if (AudioManager.Instance != null &&
+				GameManager.Instance != null &&
+				GameManager.Instance.AudioConf != null)
+			{
+				AudioClip clip = Random.Range(0, 2) == 1
+					? GameManager.Instance.AudioConf.Tap
+					: GameManager.Instance.AudioConf.Tap2;
+				if (clip != null)
+					AudioManager.Instance.PlayEFAudio(clip, transform.position, isAll: true);
 			}
 		}
 	}

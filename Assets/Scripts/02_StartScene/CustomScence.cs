@@ -19,31 +19,37 @@ public class CustomScence : MonoBehaviour
 
 	private void Start()
 	{
-		Plantern.SetActive(value: false);
+		if (Plantern != null)
+			Plantern.SetActive(false);
 	}
 
 	public void OpenInit()
 	{
-		Plantern.SetActive(value: true);
+		if (Plantern != null)
+			Plantern.SetActive(true);
 	}
 
 	public void Close()
 	{
-		Plantern.SetActive(value: false);
+		if (Plantern != null)
+			Plantern.SetActive(false);
 	}
 
 	public void SetSelectorPos(Vector2 pos)
 	{
-		Selector.position = pos;
+		if (Selector != null)
+			Selector.position = pos;
 	}
 
 	public void OpenCustomMap()
 	{
-		mapPanel.OpenInit();
+		if (mapPanel != null)
+			mapPanel.OpenInit();
 	}
 
 	public void OpenCustomLevel()
 	{
-		levelPanel.OpenInit();
+		if (levelPanel != null)
+			levelPanel.OpenInit();
 	}
 }

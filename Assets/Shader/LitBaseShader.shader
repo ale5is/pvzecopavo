@@ -175,8 +175,11 @@ Shader "LitBaseShader"
                     )
                 );
 
-                color.rgb *= lerp(1.0h, saturate(mask.rgb), 0.0h);
-                color.rgb *= lerp(1.0h, saturate(normalTS.z), 0.0h);
+                // This pass is an unlit sprite pass: mask and normal maps are not
+                // lighting inputs here. Multiplying RGB by either texture darkens
+                // the sprite (especially normal-map edges) and breaks sun/effect art.
+                // Keep sampling disabled until a matching 2D-lighting implementation
+                // consumes these maps; preserve the serialized material properties.
 
                 if (_OpenGray > 0.5)
                 {
