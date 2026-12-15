@@ -14,6 +14,8 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
     private bool isChoosed;
     private bool isUnLock = true;
 
+    [System.NonSerialized] private ISeedBankCardChooserContext seedBankContext;
+
     public bool isNeedSun;
     public int NeedNum;
     public float CDTime;
@@ -75,8 +77,8 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
                 isChoosed = false;
                 cardImage.color = Color.white;
 
-                if (SeedBank.Instance != null)
-                    cardImage.sprite = SeedBank.Instance.NoCardSprite;
+                if (seedBankContext != null)
+                    cardImage.sprite = seedBankContext.NoCardSprite;
 
                 if (needText != null)
                     needText.text = "";
@@ -94,6 +96,20 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
 
         if (cardImage != null)
             OwnerSprite = cardImage.sprite;
+
+        if (SeedBank.Instance != null)
+            BindSeedBankContext(SeedBank.Instance);
+    }
+
+    public void BindSeedBankContext(ISeedBankCardChooserContext context)
+    {
+        seedBankContext = context;
+    }
+
+    public void UnbindSeedBankContext(ISeedBankCardChooserContext context)
+    {
+        if (ReferenceEquals(seedBankContext, context))
+            seedBankContext = null;
     }
 
     private void Start()
@@ -147,12 +163,12 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
         if (!IsChoosed &&
             (CardPlantType != PlantType.Nope ||
              CardZombieType != ZombieType.Nope) &&
-            SeedBank.Instance != null &&
-            !SeedBank.Instance.isFull &&
+            seedBankContext != null &&
+            !seedBankContext.IsFull &&
             SeedChooser.Instance != null &&
             !SeedChooser.Instance.isPrepare)
         {
-            if (!SeedBank.Instance.ChooseCard(this))
+            if (!seedBankContext.ChooseCard(this))
                 return;
 
             IsChoosed = true;
@@ -187,7 +203,7 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
                 return;
 
             int localCardId =
-                SeedBank.Instance.LastChosenCardId;
+                seedBankContext.LastChosenCardId;
 
             if (BattlePlayerList.Instance != null)
             {

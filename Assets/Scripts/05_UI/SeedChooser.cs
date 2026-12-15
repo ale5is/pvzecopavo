@@ -83,7 +83,27 @@ public class SeedChooser : MonoBehaviour
         ResolveDependencies();
 
         InitializeCards();
+        BindCardChooserContext(seedBank);
         InitializePages();
+    }
+
+    private void BindCardChooserContext(ISeedBankCardChooserContext context)
+    {
+        if (context == null || cards == null)
+            return;
+
+        for (int i = 0; i < cards.Length; i++)
+        {
+            UIPlantCardNC[] pageCards = cards[i];
+            if (pageCards == null)
+                continue;
+
+            for (int j = 0; j < pageCards.Length; j++)
+            {
+                if (pageCards[j] != null)
+                    pageCards[j].BindSeedBankContext(context);
+            }
+        }
     }
 
     private void ResolveDependencies()

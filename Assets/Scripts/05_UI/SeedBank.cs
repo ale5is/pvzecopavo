@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, IDropCardSpawnReceiver
+public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -134,6 +134,10 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
     void ISeedBankCommandContext.ChangeCard(int plantId, int cardId) => ChangeCard(plantId, cardId);
     void IGloveSeedBankContext.CancelAllCardPlacement(bool cancelSelection) =>
         AllCancelPlace(cancelSelection);
+    Sprite ISeedBankCardChooserContext.NoCardSprite => NoCardSprite;
+    bool ISeedBankCardChooserContext.IsFull => isFull;
+    bool ISeedBankCardChooserContext.ChooseCard(UIPlantCardNC card) => ChooseCard(card);
+    int ISeedBankCardChooserContext.LastChosenCardId => LastChosenCardId;
 
     List<CardType> ISeedBankPersistenceContext.LastSelectCard
     {
@@ -281,9 +285,80 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         }
     }
 
+    private void BindCardChooserContexts(ISeedBankCardChooserContext context)
+    {
+        if (SeedChooser.Instance != null && SeedChooser.Instance.Pages != null)
+        {
+            for (int pageIndex = 0; pageIndex < SeedChooser.Instance.Pages.Count; pageIndex++)
+            {
+                UIPlantCardNC[] cards = SeedChooser.Instance.GetCardInfos(pageIndex);
+                if (cards == null)
+                    continue;
+
+                for (int i = 0; i < cards.Length; i++)
+                {
+                    if (cards[i] != null)
+                        cards[i].BindSeedBankContext(context);
+                }
+            }
+        }
+
+        if (ZombieChooser.Instance != null && ZombieChooser.Instance.Pages != null)
+        {
+            for (int pageIndex = 0; pageIndex < ZombieChooser.Instance.Pages.Count; pageIndex++)
+            {
+                UIPlantCardNC[] cards = ZombieChooser.Instance.GetCardInfos(pageIndex);
+                if (cards == null)
+                    continue;
+
+                for (int i = 0; i < cards.Length; i++)
+                {
+                    if (cards[i] != null)
+                        cards[i].BindSeedBankContext(context);
+                }
+            }
+        }
+    }
+
+    private void UnbindCardChooserContexts(ISeedBankCardChooserContext context)
+    {
+        if (SeedChooser.Instance != null && SeedChooser.Instance.Pages != null)
+        {
+            for (int pageIndex = 0; pageIndex < SeedChooser.Instance.Pages.Count; pageIndex++)
+            {
+                UIPlantCardNC[] cards = SeedChooser.Instance.GetCardInfos(pageIndex);
+                if (cards == null)
+                    continue;
+
+                for (int i = 0; i < cards.Length; i++)
+                {
+                    if (cards[i] != null)
+                        cards[i].UnbindSeedBankContext(context);
+                }
+            }
+        }
+
+        if (ZombieChooser.Instance != null && ZombieChooser.Instance.Pages != null)
+        {
+            for (int pageIndex = 0; pageIndex < ZombieChooser.Instance.Pages.Count; pageIndex++)
+            {
+                UIPlantCardNC[] cards = ZombieChooser.Instance.GetCardInfos(pageIndex);
+                if (cards == null)
+                    continue;
+
+                for (int i = 0; i < cards.Length; i++)
+                {
+                    if (cards[i] != null)
+                        cards[i].UnbindSeedBankContext(context);
+                }
+            }
+        }
+    }
+
     private void Awake()
     {
         Instance = this;
+        BindCardChooserContexts(this);
         if (GuestPlayerManager.Instance != null)
             GuestPlayerManager.Instance.BindSeedBankContext(this);
         if (Glove.Instance != null)
@@ -310,6 +385,7 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
 
     private void OnDestroy()
     {
+        UnbindCardChooserContexts(this);
         if (GuestPlayerManager.Instance != null)
             GuestPlayerManager.Instance.UnbindSeedBankContext(this);
         if (Glove.Instance != null)

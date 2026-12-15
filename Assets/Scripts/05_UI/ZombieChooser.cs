@@ -72,6 +72,28 @@ public class ZombieChooser : MonoBehaviour
         Instance = this;
 
         rectTransform = GetComponent<RectTransform>();
+
+        if (SeedBank.Instance != null)
+            BindCardChooserContext(SeedBank.Instance);
+    }
+
+    private void BindCardChooserContext(ISeedBankCardChooserContext context)
+    {
+        if (context == null || Pages == null)
+            return;
+
+        for (int i = 0; i < Pages.Count; i++)
+        {
+            if (Pages[i] == null)
+                continue;
+
+            UIPlantCardNC[] cards = Pages[i].GetComponentsInChildren<UIPlantCardNC>(true);
+            for (int j = 0; j < cards.Length; j++)
+            {
+                if (cards[j] != null)
+                    cards[j].BindSeedBankContext(context);
+            }
+        }
     }
 
     private void Start()
