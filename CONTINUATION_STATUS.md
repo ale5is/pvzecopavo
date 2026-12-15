@@ -457,6 +457,17 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Actions: auditoría estática run 174 en progreso; Unity run 69 terminó `success` a nivel de workflow, pero el job de auditoría de assets quedó `skipped` por la compuerta de licencia. La validación Editor confirmada es la local.
 - Siguiente consumidor: `RottenImitater` (5 referencias), que usa validación/confirmación de planta y zombi; revisar si puede recibir un contexto gameplay desde `PlantManager` o si requiere una interfaz de placement específica. Después `UIPlantCardAnimation`, `UIPlantCard` y `Vase` (4 cada uno).
 
+## Actualización de continuidad: PlantManager y RottenImitater (15-12-2026)
+
+- Se publicó `ccd589fe` (`Decouple plant transformations from SeedBank singleton`) y después `52f104ed` (`Restore PlantManager source encoding`). `PlantManager` usa `ISeedBankPlantTransformationContext` y expone la propiedad runtime para `RottenImitater`; `SeedBank` enlaza/desenlaza por identidad.
+- `RottenImitater` ya no contiene `SeedBank.Instance`: `SpecialAnimEvent2` y `SpecialAnimEvent3` consumen el contexto del `PlantManager` para las cuatro operaciones de placement de planta/zombi. Se conservaron argumentos, RNG, comportamiento Hypno/Rat, `ratZombie=false` y autoridad del cliente/host; el contexto ausente termina el imitador sin una llamada nula.
+- La migración Editor de PlantManager se renombró a `PlantManagerSeedBankContextMigration`; comprueba el contrato compartido y la propiedad pública en ambos órdenes de Awake y tras unbind.
+- Validación local verificada: Unity 2022.3.62f3 `Tundra build success` (0.28 s incremental), `ProjectAuditRunner.RunBatch` exit code 0, 22 migraciones `PASS`; suite Python 398/398 PASS, `compileall Tools` y `git diff --check` PASS.
+- Inventario regenerado: 573 scripts, 6.700 `.meta`, cero GUID duplicados/faltantes, mapa completo; permanece `SwampStone.cs` como única colisión de basename. Quedan 65 apariciones de `SeedBank.Instance`, varias son composición.
+- Commit documental y de informes `fdabd225` publicado; `HEAD` y `origin/refactor/architecture-audit` están sincronizados en `fdabd225`. GitHub confirma PR #4 abierto, Draft, sin merge y con ese `head`.
+- GitHub Actions: auditoría estática run 178 en progreso al registrar este estado. La validación Unity confirmada para este lote es la local; no contar un workflow cuyo job de Unity esté `skipped` por la compuerta de licencia.
+- Siguiente consumidor: `UIPlantCardAnimation` (4 referencias) y `ISeedBankCardSelectionPresentation`, que ya centraliza el registro de animaciones. Después revisar `UIPlantCard` y `Vase` (4 cada uno). La escena Gameplay y las pruebas LAN/Relay siguen pendientes.
+
 ## Actualización de continuidad: RottenImitater y transformaciones de planta/zombi (15-12-2026)
 
 - Se preparó el contrato acotado `ISeedBankPlantTransformationContext` con `CheckPlant`, `PlantConfirm`, `CheckZombie` y `ZombieConfirm`. `SeedBank` lo implementa explícitamente y enlaza/desenlaza `PlantManager` en su ciclo de vida.
