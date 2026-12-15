@@ -334,6 +334,10 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         SeedBankPersistenceContextRegistry.Register(this);
         SeedBankSettingsContextRegistry.Register(this);
         PlayerManagerSeedBankContextRegistry.Register(this);
+        LevelSeedBankContextRegistry.Register(this);
+        SeedBankVaseContextRegistry.Register(this);
+        GuestPlayerSeedBankContextRegistry.Register(this);
+        SeedBankNetworkContextRegistry.Register(this);
         BindCardChooserContexts(this);
         if (GuestPlayerManager.Instance != null)
             GuestPlayerManager.Instance.BindSeedBankContext(this);
@@ -385,6 +389,10 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         SeedBankPersistenceContextRegistry.Unregister(this);
         SeedBankSettingsContextRegistry.Unregister(this);
         PlayerManagerSeedBankContextRegistry.Unregister(this);
+        LevelSeedBankContextRegistry.Unregister(this);
+        SeedBankVaseContextRegistry.Unregister(this);
+        GuestPlayerSeedBankContextRegistry.Unregister(this);
+        SeedBankNetworkContextRegistry.Unregister(this);
         UnbindCardChooserContexts(this);
         if (GuestPlayerManager.Instance != null)
             GuestPlayerManager.Instance.UnbindSeedBankContext(this);

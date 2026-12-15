@@ -28,7 +28,9 @@ class LevelSeedBankContextTests(unittest.TestCase):
     def setUpClass(cls):
         cls.context = read("Assets/Scripts/00_Core/ILevelSeedBankContext.cs")
         cls.level = read("Assets/Scripts/01_Gameplay/World/LVManager.cs")
+        cls.lv = read("Assets/Scripts/01_Gameplay/World/LV.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.registry = read("Assets/Scripts/00_Core/LevelSeedBankContextRegistry.cs")
         cls.editor = read("Assets/Editor/LVManagerSeedBankContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
@@ -49,12 +51,13 @@ class LevelSeedBankContextTests(unittest.TestCase):
             with self.subTest(member=member):
                 self.assertIn(member, self.context)
 
-    def test_lvmanager_uses_nonserialized_context_and_only_composes_with_singleton_in_awake(self):
+    def test_lvmanager_uses_nonserialized_contexts_resolved_from_registries(self):
         self.assertIn("[System.NonSerialized] private ILevelSeedBankContext seedBankContext", self.level)
         awake = method_body(self.level, "private void Awake()")
-        self.assertIn("BindSeedBankContext(SeedBank.Instance)", awake)
-        self.assertEqual(3, self.level.count("SeedBank.Instance"))
-        self.assertNotIn("SeedBank.Instance", self.level.replace(awake, ""))
+        self.assertIn("BindSeedBankContext(LevelSeedBankContextRegistry.Current)", awake)
+        self.assertIn("BindSeedBankCardChooserContext(SeedBankCardChooserContextRegistry.Current)", awake)
+        self.assertNotIn("SeedBank.Instance", self.level)
+        self.assertIn("ReferenceEquals(Current, context)", self.registry)
         self.assertIn("if (ReferenceEquals(seedBankContext, context))", method_body(self.level, "public void UnbindSeedBankContext("))
 
     def test_seedbank_implements_context_and_binds_in_either_awake_order(self):
@@ -65,16 +68,19 @@ class LevelSeedBankContextTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("LVManager.Instance.UnbindSeedBankContext(this)", destroy)
         self.assertIn("LVManager.Instance.UnbindSeedBankCardChooserContext(this)", destroy)
+        self.assertIn("LevelSeedBankContextRegistry.Register(this)", awake)
+        self.assertIn("LevelSeedBankContextRegistry.Unregister(this)", destroy)
 
     def test_editor_audit_exercises_both_awake_orders_and_unbinding(self):
         self.assertIn("LVManagerSeedBankContextMigration.ValidateCurrentProject()", self.runner)
         self.assertIn("LVManager Awake before SeedBank Awake", self.editor)
         self.assertIn("SeedBank Awake before LVManager Awake", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankSecond, null)", self.editor)
+        self.assertIn("LevelSeedBankContextRegistry.Current", self.editor)
         self.assertIn("SeedBank card chooser context was not injected", self.editor)
 
     def test_lvmanager_no_longer_depends_on_concrete_seedbank_api(self):
-        self.assertNotIn("SeedBank.Instance", self.level.replace(method_body(self.level, "private void Awake()"), ""))
+        self.assertNotIn("SeedBank.Instance", self.level)
         for member in (
             "seedBankContext.CardNum",
             "seedBankContext.LastSelectCard",
@@ -90,6 +96,18 @@ class LevelSeedBankContextTests(unittest.TestCase):
         ):
             with self.subTest(member=member):
                 self.assertIn(member, self.level)
+
+    def test_lv_seedbank_move_is_forwarded_through_level_context(self):
+        move = method_body(self.lv, "public void SpSeedBankMove()")
+        self.assertIn("LevelSeedBankContextRegistry.Current?.StartMove(CurrSeedBankType)", move)
+        self.assertNotIn("SeedBank.Instance", move)
+
+    def test_lvmanager_destroy_clears_its_runtime_contexts_and_singleton(self):
+        destroy = method_body(self.level, "private void OnDestroy()")
+        self.assertIn("UnbindSeedBankContext(seedBankContext)", destroy)
+        self.assertIn("UnbindSeedBankCardChooserContext(seedBankCardChooserContext)", destroy)
+        self.assertIn("if (Instance == this)", destroy)
+        self.assertIn("Instance = null", destroy)
 
 
 if __name__ == "__main__":

@@ -93,6 +93,7 @@ Assets/Scripts/00_Core/GlobalEffectStateService.cs,GlobalEffectStateService,"Mon
 Assets/Scripts/00_Core/GloveSeedBankContextRegistry.cs,GloveSeedBankContextRegistry,,6
 Assets/Scripts/00_Core/GobalEffManager.cs,GobalEffManager,"MonoBehaviour, IGlobalEffectPresentation",5
 Assets/Scripts/00_Core/Goldcoin.cs,Goldcoin,Allcoin,3
+Assets/Scripts/00_Core/GuestPlayerSeedBankContextRegistry.cs,GuestPlayerSeedBankContextRegistry,,6
 Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs,IBattlePlayerRosterPresentation,,7
 Assets/Scripts/00_Core/IGlobalEffectPresentation.cs,IGlobalEffectPresentation,,4
 Assets/Scripts/00_Core/IGlobalEffectState.cs,IGlobalEffectState,,6
@@ -143,6 +144,7 @@ Assets/Scripts/00_Core/IZombiePlacementContext.cs,IZombiePlacementContext,,4
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,LegacyWindowsStorageMigrator,,9
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,MigrationResult,,11
 Assets/Scripts/00_Core/LevelProgressStore.cs,LevelProgressStore,,10
+Assets/Scripts/00_Core/LevelSeedBankContextRegistry.cs,LevelSeedBankContextRegistry,,6
 Assets/Scripts/00_Core/MapSeriesSelectionRegistry.cs,MapSeriesSelectionRegistry,,6
 Assets/Scripts/00_Core/MyTool.cs,MyTool,,8
 Assets/Scripts/00_Core/NormalSprite.cs,NormalSprite,MonoBehaviour,4
@@ -158,9 +160,11 @@ Assets/Scripts/00_Core/SceneInputCompat.cs,SceneInputCompat,MonoBehaviour,9
 Assets/Scripts/00_Core/SeedBankCardChooserContextRegistry.cs,SeedBankCardChooserContextRegistry,,6
 Assets/Scripts/00_Core/SeedBankCardPlacementCancellationRegistry.cs,SeedBankCardPlacementCancellationRegistry,,6
 Assets/Scripts/00_Core/SeedBankCommandContextRegistry.cs,SeedBankCommandContextRegistry,,6
+Assets/Scripts/00_Core/SeedBankNetworkContextRegistry.cs,SeedBankNetworkContextRegistry,,6
 Assets/Scripts/00_Core/SeedBankPersistenceContextRegistry.cs,SeedBankPersistenceContextRegistry,,6
 Assets/Scripts/00_Core/SeedBankResourceAnchorRegistry.cs,SeedBankResourceAnchorRegistry,,6
 Assets/Scripts/00_Core/SeedBankSettingsContextRegistry.cs,SeedBankSettingsContextRegistry,,6
+Assets/Scripts/00_Core/SeedBankVaseContextRegistry.cs,SeedBankVaseContextRegistry,,6
 Assets/Scripts/00_Core/StartSceneManager.cs,StartSceneManager,MonoBehaviour,3
 Assets/Scripts/00_Core/StatsManager.cs,StatsManager,MonoBehaviour,7
 Assets/Scripts/00_Core/StatsRecorder.cs,StatsRecorder,,9

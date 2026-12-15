@@ -468,7 +468,7 @@ La actualización del grafo no es validación Play Mode. El arranque aditivo y l
 - `Sun` ya no consulta `SeedBank.Instance`; resuelve `ISeedBankResourceAnchorContext` mediante `SeedBankResourceAnchorRegistry` al inicializar y al recoger Sun/Moon. `SeedBank` sigue siendo owner de `SunPos`/`MoonPos`; no se cambió ningún objeto ni campo serializado.
 - `Glove` ya no consulta `SeedBank.Instance`; usa `GloveSeedBankContextRegistry` con `IGloveSeedBankContext`, que mantiene sus dos operaciones de validación de destino además de cancelación. `SeedBank` registra/desregistra por identidad y conserva el bind inverso para el otro orden de Awake.
 - Las migraciones Editor validan replacement/unregister por identidad, ambos Transform anchors y los dos órdenes de Awake de Glove. Unity 2022.3.62f3 Tundra build success; Python 481/481 PASS. Play Mode de recolección Sun/Moon, uso de Glove y transiciones de escena sigue pendiente.
-- `SeedBank.Instance` queda en 17 usos de código; los restantes son composición de otros consumers y se auditarán individualmente, no se reemplazarán con un registry genérico.
+- La búsqueda superficial de ese momento dejó 17 usos visibles, pero omitió consumidores en directorios anidados; el addendum recursivo posterior identifica los 13 callsites adicionales y los migra por capacidad.
 
 ## Addendum — PlantManager usa un contrato compuesto SeedBank (15-12-2026)
 
@@ -483,5 +483,12 @@ La actualización del grafo no es validación Play Mode. El arranque aditivo y l
 - `GameManager` consume `ISeedBankPersistenceContext` desde `SeedBankPersistenceContextRegistry`; `UIManager` conecta `SetPanel` con `SeedBankSettingsContextRegistry`.
 - `PlayerManager` resuelve `IPlayerManagerSeedBankContext`, que compone el inventario de cartas y la presentación de recursos opcional. El adapter visual sigue siendo independiente y puede no existir.
 - SeedBank conserva los bind/unbind inversos para consumidores que despiertan antes del provider; los registries son identity-safe y se limpian en `SubsystemRegistration`. Las migraciones Editor validan ambos órdenes y destrucción para cada grupo.
-- No se alteraron campos serializados ni la jerarquía de `level0`. `SeedBank.Instance` queda en cero referencias dentro de `Assets/Scripts`; la propiedad singleton pública permanece como fachada compatible.
+- No se alteraron campos serializados ni la jerarquía de `level0`. La búsqueda superficial indicó cero referencias, pero el addendum recursivo posterior corrige ese recuento y documenta los 13 callsites omitidos.
 - Unity 2022.3.62f3 Tundra build success, todas las migraciones Editor del grupo PASS, Python 481/481 PASS; 603 scripts y 6.730 `.meta`, cero GUID duplicados/faltantes. Play Mode de comandos, card selection, persistencia, settings y HUD de recursos pendiente.
+
+## Addendum — cierre recursivo de SeedBank en LV, vases y multiplayer (15-12-2026)
+
+- La cifra anterior de cero usos de `SeedBank.Instance` era incompleta: el glob de PowerShell omitía directorios anidados. El escaneo recursivo de 560 archivos C# encontró 13 usos en seis consumidores y ya fueron migrados.
+- `LVManager` usa `LevelSeedBankContextRegistry` + `SeedBankCardChooserContextRegistry`; `LV.SpSeedBankMove` delega al context de nivel. `LvItemManager`, `GuestPlayerManager`, `OnlineNetworkClient` y `OnlineNetworkServer` usan registries específicos de vase, guest y red.
+- SeedBank conserva las vinculaciones inversas y los métodos de gameplay/autoridad; cada registry limpia por identidad. Los nuevos OnDestroy limpian referencias del consumer sin cambiar datos serializados.
+- Unity 2022.3.62f3 Tundra build success (6.41 s), cinco migraciones Editor PASS, Python 484/484 PASS. Escaneo recursivo final: 0 referencias a `SeedBank.Instance`; 607 scripts indexados y 6.734 `.meta`, sin GUID duplicados/faltantes. Play Mode sigue pendiente.

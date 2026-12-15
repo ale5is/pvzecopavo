@@ -27,6 +27,7 @@ class OnlineNetworkServerSeedBankContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankNetworkContext.cs")
+        cls.registry = read("Assets/Scripts/00_Core/SeedBankNetworkContextRegistry.cs")
         cls.server = read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.editor = read("Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs")
@@ -46,13 +47,16 @@ class OnlineNetworkServerSeedBankContextTests(unittest.TestCase):
             with self.subTest(member=member):
                 self.assertIn(member, self.contract)
 
-    def test_server_has_only_a_composition_root_seedbank_reference(self):
+    def test_server_resolves_seedbank_network_context_from_registry(self):
         self.assertIn("[NonSerialized] private ISeedBankNetworkContext seedBankNetworkContext", self.server)
         awake = method_body(self.server, "private void Awake()")
-        self.assertIn("BindSeedBankNetworkContext(SeedBank.Instance)", awake)
-        self.assertEqual(2, self.server.count("SeedBank.Instance"))
-        self.assertNotIn("SeedBank.Instance", self.server.replace(awake, ""))
+        self.assertIn("BindSeedBankNetworkContext(SeedBankNetworkContextRegistry.Current)", awake)
+        self.assertNotIn("SeedBank.Instance", self.server)
+        self.assertIn("ReferenceEquals(Current, context)", self.registry)
         self.assertIn("if (ReferenceEquals(seedBankNetworkContext, context))", method_body(self.server, "public void UnbindSeedBankNetworkContext("))
+        destroy = method_body(self.server, "public override void OnDestroy()")
+        self.assertIn("seedBankNetworkContext = null", destroy)
+        self.assertIn("Instance = null", destroy)
 
     def test_seedbank_adapts_existing_authoritative_operations_without_changing_their_facades(self):
         self.assertIn("ISeedBankNetworkContext", self.seed_bank.split("public class SeedBank", 1)[1].split("{", 1)[0])
@@ -67,6 +71,8 @@ class OnlineNetworkServerSeedBankContextTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("OnlineNetworkServer.Instance.BindSeedBankNetworkContext(this)", awake)
         self.assertIn("OnlineNetworkServer.Instance.UnbindSeedBankNetworkContext(this)", destroy)
+        self.assertIn("SeedBankNetworkContextRegistry.Register(this)", awake)
+        self.assertIn("SeedBankNetworkContextRegistry.Unregister(this)", destroy)
 
     def test_placement_authority_and_wire_actions_remain_in_the_server(self):
         for member in (
@@ -85,6 +91,7 @@ class OnlineNetworkServerSeedBankContextTests(unittest.TestCase):
         self.assertIn("SeedBank Awake before OnlineNetworkServer Awake", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankSecond, null)", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankFirst, null)", self.editor)
+        self.assertIn("SeedBankNetworkContextRegistry.Current", self.editor)
 
 
 if __name__ == "__main__":

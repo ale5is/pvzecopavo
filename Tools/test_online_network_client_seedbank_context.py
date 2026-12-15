@@ -29,15 +29,17 @@ class OnlineNetworkClientSeedBankContextTests(unittest.TestCase):
         cls.client = read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankNetworkContext.cs")
+        cls.registry = read("Assets/Scripts/00_Core/SeedBankNetworkContextRegistry.cs")
         cls.editor = read("Assets/Editor/OnlineNetworkClientSeedBankContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
-    def test_client_uses_nonserialized_context_with_only_awake_singleton_composition(self):
+    def test_client_uses_nonserialized_context_resolved_from_registry(self):
         self.assertIn("[NonSerialized] private ISeedBankNetworkContext seedBankNetworkContext", self.client)
         awake = method_body(self.client, "private void Awake()")
-        self.assertIn("BindSeedBankNetworkContext(SeedBank.Instance)", awake)
-        self.assertEqual(2, self.client.count("SeedBank.Instance"))
-        self.assertNotIn("SeedBank.Instance", self.client.replace(awake, ""))
+        self.assertIn("BindSeedBankNetworkContext(SeedBankNetworkContextRegistry.Current)", awake)
+        self.assertNotIn("SeedBank.Instance", self.client)
+        self.assertIn("ReferenceEquals(Current, context)", self.registry)
+        self.assertIn("seedBankNetworkContext = null", method_body(self.client, "private void OnDestroy()"))
 
     def test_all_client_seedbank_operations_use_the_network_context(self):
         for member in (
@@ -70,9 +72,12 @@ class OnlineNetworkClientSeedBankContextTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("OnlineNetworkClient.Instance.BindSeedBankNetworkContext(this)", awake)
         self.assertIn("OnlineNetworkClient.Instance.UnbindSeedBankNetworkContext(this)", destroy)
+        self.assertIn("SeedBankNetworkContextRegistry.Register(this)", awake)
+        self.assertIn("SeedBankNetworkContextRegistry.Unregister(this)", destroy)
         self.assertIn("OnlineNetworkClientSeedBankContextMigration.ValidateCurrentProject()", self.runner)
         self.assertIn("OnlineNetworkClient Awake before SeedBank Awake", self.editor)
         self.assertIn("SeedBank Awake before OnlineNetworkClient Awake", self.editor)
+        self.assertIn("SeedBankNetworkContextRegistry.Current", self.editor)
 
 
 if __name__ == "__main__":

@@ -31,6 +31,7 @@ class UIPlantCardVaseSeedBankContextTests(unittest.TestCase):
         cls.manager = read("Assets/Scripts/01_Gameplay/World/LvItemManager.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankVaseContext.cs")
+        cls.registry = read("Assets/Scripts/00_Core/SeedBankVaseContextRegistry.cs")
         cls.editor = read("Assets/Editor/VaseSeedBankContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
@@ -61,6 +62,8 @@ class UIPlantCardVaseSeedBankContextTests(unittest.TestCase):
         self.assertIn("seedBankVaseContext = context", bind)
         self.assertIn("ReferenceEquals(seedBankVaseContext, context)", unbind)
         self.assertIn("UnbindSeedBankVaseContext(seedBankVaseContext)", destroy)
+        self.assertIn("if (Instance == this)", destroy)
+        self.assertIn("Instance = null", destroy)
         create = method_body(self.manager, "public Vase CreateVase(")
         self.assertIn("component.CreateInit(grid, type, seedBankVaseContext)", create)
 
@@ -70,7 +73,11 @@ class UIPlantCardVaseSeedBankContextTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("LvItemManager.Instance.BindSeedBankVaseContext(this)", awake)
         self.assertIn("LvItemManager.Instance.UnbindSeedBankVaseContext(this)", destroy)
-        self.assertIn("SeedBank.Instance", method_body(self.manager, "private void Awake()"))
+        self.assertIn("SeedBankVaseContextRegistry.Register(this)", awake)
+        self.assertIn("SeedBankVaseContextRegistry.Unregister(this)", destroy)
+        self.assertIn("BindSeedBankVaseContext(SeedBankVaseContextRegistry.Current)", method_body(self.manager, "private void Awake()"))
+        self.assertNotIn("SeedBank.Instance", self.manager)
+        self.assertIn("ReferenceEquals(Current, context)", self.registry)
 
     def test_contract_and_editor_migration_cover_binding_orders_and_cleanup(self):
         self.assertIn("UIPlantCardNC GetPlantCardInfo(PlantType plantType)", self.contract)
@@ -79,6 +86,7 @@ class UIPlantCardVaseSeedBankContextTests(unittest.TestCase):
         self.assertIn("LvItemManager Awake before SeedBank Awake", self.editor)
         self.assertIn("SeedBank Awake before LvItemManager Awake", self.editor)
         self.assertIn("AssertUnbound", self.editor)
+        self.assertIn("SeedBankVaseContextRegistry.Current", self.editor)
 
 
 if __name__ == "__main__":

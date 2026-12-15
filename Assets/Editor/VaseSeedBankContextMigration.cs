@@ -33,9 +33,11 @@ namespace Pavo.EditorAudit
             LvItemManager previousManager = LvItemManager.Instance;
             SeedChooser previousSeedChooser = SeedChooser.Instance;
             ZombieChooser previousZombieChooser = ZombieChooser.Instance;
+            ISeedBankVaseContext previousVaseContext = SeedBankVaseContextRegistry.Current;
             List<GameObject> objects = new List<GameObject>();
             try
             {
+                SeedBankVaseContextRegistry.Unregister(previousVaseContext);
                 SeedBank.Instance = null;
                 LvItemManager.Instance = null;
                 SeedChooser.Instance = null;
@@ -47,6 +49,8 @@ namespace Pavo.EditorAudit
                 Vase vaseFirst = vaseFirstObject.AddComponent<Vase>();
                 managerFirst.AllVase.Add(vaseFirst);
                 SeedBank bankSecond = CreateSeedBank("Vase Context SeedBank Second", objects, seedBankAwake);
+                if (!ReferenceEquals(SeedBankVaseContextRegistry.Current, bankSecond))
+                    throw new InvalidOperationException("SeedBank did not register the vase context.");
                 AssertContext(managerContextField, managerFirst, bankSecond,
                     "LvItemManager Awake before SeedBank Awake");
                 AssertVaseContext(vaseContextField, vaseFirst, bankSecond,
@@ -54,12 +58,16 @@ namespace Pavo.EditorAudit
                 seedBankOnDestroy.Invoke(bankSecond, null);
                 AssertUnbound(managerContextField, managerFirst, "SeedBank destruction after manager-first Awake");
                 AssertVaseUnbound(vaseContextField, vaseFirst, "existing vase after SeedBank destruction");
+                if (SeedBankVaseContextRegistry.Current != null)
+                    throw new InvalidOperationException("SeedBank vase context registry was not cleared on destruction.");
                 managerOnDestroy.Invoke(managerFirst, null);
 
                 LvItemManager.Instance = null;
                 SeedBank.Instance = null;
 
                 SeedBank bankFirst = CreateSeedBank("Vase Context SeedBank First", objects, seedBankAwake);
+                if (!ReferenceEquals(SeedBankVaseContextRegistry.Current, bankFirst))
+                    throw new InvalidOperationException("SeedBank-first Awake did not register the vase context.");
                 LvItemManager managerSecond = CreateManager("Vase Context Manager Second", objects, managerAwake);
                 AssertContext(managerContextField, managerSecond, bankFirst,
                     "SeedBank Awake before LvItemManager Awake");
@@ -79,6 +87,11 @@ namespace Pavo.EditorAudit
             }
             finally
             {
+                SeedBankVaseContextRegistry.Unregister(SeedBankVaseContextRegistry.Current);
+                if (previousVaseContext is UnityEngine.Object previousVaseObject && previousVaseObject == null)
+                    previousVaseContext = null;
+                if (previousVaseContext != null)
+                    SeedBankVaseContextRegistry.Register(previousVaseContext);
                 SeedBank.Instance = previousSeedBank;
                 LvItemManager.Instance = previousManager;
                 SeedChooser.Instance = previousSeedChooser;

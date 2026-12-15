@@ -25,15 +25,22 @@ namespace Pavo.EditorAudit
             GameObject bankSecondObject = new GameObject("LVManager SeedBank Context Bank Second");
             GameObject bankFirstObject = new GameObject("LVManager SeedBank Context Bank First");
             GameObject managerSecondObject = new GameObject("LVManager SeedBank Context Manager Second");
+            ILevelSeedBankContext previousLevelContext = LevelSeedBankContextRegistry.Current;
+            ISeedBankCardChooserContext previousCardChooserContext = SeedBankCardChooserContextRegistry.Current;
 
             try
             {
+                LevelSeedBankContextRegistry.Unregister(previousLevelContext);
+                SeedBankCardChooserContextRegistry.Unregister(previousCardChooserContext);
                 LVManager managerFirst = managerFirstObject.AddComponent<LVManager>();
                 typeof(LVManager).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(managerFirst, null);
                 SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>();
                 typeof(SeedBank).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(bankSecond, null);
+                if (!ReferenceEquals(LevelSeedBankContextRegistry.Current, bankSecond) ||
+                    !ReferenceEquals(SeedBankCardChooserContextRegistry.Current, bankSecond))
+                    throw new InvalidOperationException("SeedBank did not register both LVManager capabilities.");
                 AssertBoundContext(contextField, managerFirst, bankSecond, "LVManager Awake before SeedBank Awake");
                 AssertBoundCardChooserContext(cardChooserContextField, managerFirst, bankSecond,
                     "LVManager Awake before SeedBank Awake");
@@ -43,10 +50,15 @@ namespace Pavo.EditorAudit
                     throw new InvalidOperationException("LVManager did not release the destroyed SeedBank context.");
                 if (cardChooserContextField.GetValue(managerFirst) != null)
                     throw new InvalidOperationException("LVManager did not release the destroyed SeedBank card chooser context.");
+                if (LevelSeedBankContextRegistry.Current != null || SeedBankCardChooserContextRegistry.Current != null)
+                    throw new InvalidOperationException("SeedBank did not unregister the LVManager registries on destruction.");
 
                 SeedBank bankFirst = bankFirstObject.AddComponent<SeedBank>();
                 typeof(SeedBank).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(bankFirst, null);
+                if (!ReferenceEquals(LevelSeedBankContextRegistry.Current, bankFirst) ||
+                    !ReferenceEquals(SeedBankCardChooserContextRegistry.Current, bankFirst))
+                    throw new InvalidOperationException("SeedBank-first Awake did not register both LVManager capabilities.");
                 LVManager managerSecond = managerSecondObject.AddComponent<LVManager>();
                 typeof(LVManager).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(managerSecond, null);
@@ -63,6 +75,16 @@ namespace Pavo.EditorAudit
             }
             finally
             {
+                LevelSeedBankContextRegistry.Unregister(LevelSeedBankContextRegistry.Current);
+                SeedBankCardChooserContextRegistry.Unregister(SeedBankCardChooserContextRegistry.Current);
+                if (previousLevelContext is UnityEngine.Object previousLevelObject && previousLevelObject == null)
+                    previousLevelContext = null;
+                if (previousCardChooserContext is UnityEngine.Object previousCardObject && previousCardObject == null)
+                    previousCardChooserContext = null;
+                if (previousLevelContext != null)
+                    LevelSeedBankContextRegistry.Register(previousLevelContext);
+                if (previousCardChooserContext != null)
+                    SeedBankCardChooserContextRegistry.Register(previousCardChooserContext);
                 UnityEngine.Object.DestroyImmediate(bankSecondObject);
                 UnityEngine.Object.DestroyImmediate(managerFirstObject);
                 UnityEngine.Object.DestroyImmediate(bankFirstObject);

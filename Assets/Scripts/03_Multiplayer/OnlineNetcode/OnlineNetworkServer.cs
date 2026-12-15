@@ -87,9 +87,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
     private void Awake()
     {
         Instance = this;
-
-        if (SeedBank.Instance != null)
-            BindSeedBankNetworkContext(SeedBank.Instance);
+        BindSeedBankNetworkContext(SeedBankNetworkContextRegistry.Current);
 
         battlePlayerList ??= BattlePlayerList.Instance;
         playerList ??= PlayerList.Instance;
@@ -723,6 +721,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
         }
         finally
         {
+            seedBankNetworkContext = null;
             if (Instance == this)
                 Instance = null;
 

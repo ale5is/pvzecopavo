@@ -29,17 +29,18 @@ class GuestPlayerManagerSeedBankContextTests(unittest.TestCase):
         cls.manager = read("Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.contract = read("Assets/Scripts/00_Core/IGuestPlayerSeedBankContext.cs")
+        cls.registry = read("Assets/Scripts/00_Core/GuestPlayerSeedBankContextRegistry.cs")
         cls.editor = read("Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
-    def test_manager_context_is_runtime_only_and_composed_in_awake(self):
+    def test_manager_context_is_runtime_only_and_resolved_from_registry(self):
         self.assertIn("[NonSerialized] private IGuestPlayerSeedBankContext seedBankContext", self.manager)
         awake = method_body(self.manager, "private void Awake()")
         self.assertIn("BindExistingSeedBankContext()", awake)
         binding = method_body(self.manager, "private void BindExistingSeedBankContext()")
-        self.assertIn("BindSeedBankContext(SeedBank.Instance)", binding)
-        self.assertEqual(2, self.manager.count("SeedBank.Instance"))
-        self.assertNotIn("SeedBank.Instance", self.manager.replace(awake, "").replace(binding, ""))
+        self.assertIn("BindSeedBankContext(GuestPlayerSeedBankContextRegistry.Current)", binding)
+        self.assertNotIn("SeedBank.Instance", self.manager)
+        self.assertIn("ReferenceEquals(Current, context)", self.registry)
 
     def test_guest_plant_placement_preserves_validation_confirmation_and_belt_cleanup(self):
         place = method_body(self.manager, "private void PlaceGuestPlant(")
@@ -56,6 +57,7 @@ class GuestPlayerManagerSeedBankContextTests(unittest.TestCase):
         should_run = method_body(self.manager, "private bool ShouldRun()")
         update = method_body(self.manager, "private void Update()")
         self.assertIn("seedBankContext == null", should_run)
+        self.assertIn("seedBankContext = null", method_body(self.manager, "private void OnDestroy()"))
         self.assertIn("seedBankContext.SlotCards", update)
         self.assertNotIn("SeedBank.Instance", should_run + update)
 
@@ -64,6 +66,8 @@ class GuestPlayerManagerSeedBankContextTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("GuestPlayerManager.Instance.BindSeedBankContext(this)", awake)
         self.assertIn("GuestPlayerManager.Instance.UnbindSeedBankContext(this)", destroy)
+        self.assertIn("GuestPlayerSeedBankContextRegistry.Register(this)", awake)
+        self.assertIn("GuestPlayerSeedBankContextRegistry.Unregister(this)", destroy)
         unbind = method_body(self.manager, "public void UnbindSeedBankContext(")
         self.assertIn("ReferenceEquals(seedBankContext, context)", unbind)
 
@@ -73,6 +77,7 @@ class GuestPlayerManagerSeedBankContextTests(unittest.TestCase):
         self.assertIn("SeedBank Awake before GuestPlayerManager composition", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankSecond, null)", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankFirst, null)", self.editor)
+        self.assertIn("GuestPlayerSeedBankContextRegistry.Current", self.editor)
 
 
 if __name__ == "__main__":

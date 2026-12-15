@@ -216,5 +216,14 @@ The direct-field approach in the previous intermediate batch was consolidated in
 - Added `SeedBankPersistenceContextRegistry` for `GameManager` and `SeedBankSettingsContextRegistry` for `UIManager`/`SetPanel`; both retain the original reverse binding from SeedBank and unregister by identity.
 - Added `IPlayerManagerSeedBankContext` and `PlayerManagerSeedBankContextRegistry` to compose card-inventory operations with the optional resource-presentation adapter. PlayerManager resolves both through the composite interface; the adapter can remain null as before.
 - Editor migrations validate both Awake orders, registry ownership, teardown and existing persistence forwarding. Save format, selected-card data, settings, card slots, cooldown and HUD presentation behavior remain unchanged.
-- Final static inventory: **603 C# scripts**, 6.730 `.meta`, zero duplicate/missing GUIDs, zero missing/stale SCRIPT_MAP rows. `SeedBank.Instance` has **zero references** in `Assets/Scripts`. The existing public singleton declaration remains for compatibility; no runtime source in the scanned tree consumes it directly.
+- The first shallow scan reported **zero `SeedBank.Instance` references**, but omitted nested source directories. Batch 18 records the complete recursive scan, the 13 missed callsites and their migration; do not treat this batch-17 count as final.
 - Unity 2022.3.62f3 Tundra build success (5.89 s), all relevant ProjectAuditRunner migrations PASS; Python **481/481 PASS**, `compileall`, audit generators and `git diff --check` PASS. Play Mode flows remain pending.
+
+## Applied migration batch 18: final recursive SeedBank consumers (world and multiplayer)
+
+- A complete recursive scan corrected the earlier shallow-glob count: it found 13 additional callsites in `LV`, `LVManager`, `LvItemManager`, `GuestPlayerManager`, `OnlineNetworkClient` and `OnlineNetworkServer`.
+- Added four capability registries for level orchestration, vase operations, local guest placement and network peer operations. `SeedBank` owns their registration and identity-safe teardown; the existing reverse bindings remain for both Awake orders.
+- `LV.SpSeedBankMove` now resolves `ILevelSeedBankContext` from `LevelSeedBankContextRegistry`; the other consumers resolve their existing interfaces from their respective registries. Existing SeedBank server authority, guest validation, vase spawn and peer message operations were not changed.
+- Added lifecycle cleanup for `LVManager`, `LvItemManager`, `GuestPlayerManager`, `OnlineNetworkClient`, and the existing `OnlineNetworkServer.OnDestroy` override.
+- Full recursive scan: **560 C# files, 0 `SeedBank.Instance` callsites**. Unity 2022.3.62f3 Tundra build success (6.41 s); all five new/updated Editor migrations PASS; Python **484/484 PASS**. Static inventory: 607 scripts, 6.734 `.meta`, zero missing/duplicate GUIDs and zero missing/stale SCRIPT_MAP rows. Manager dependency edges are now 533 after the new level-registry edge, with generated reports and assertions updated.
+- No serialized scene/prefab data changed. Runtime multiplayer, vase spawning, level transitions and card selection still require Play Mode.

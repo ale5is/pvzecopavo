@@ -473,8 +473,7 @@ public class LV : MonoBehaviour
 
 	public void SpSeedBankMove()
 	{
-		if (SeedBank.Instance != null)
-			SeedBank.Instance.StartMove(CurrSeedBankType);
+		LevelSeedBankContextRegistry.Current?.StartMove(CurrSeedBankType);
 	}
 
 	private void LVTest()

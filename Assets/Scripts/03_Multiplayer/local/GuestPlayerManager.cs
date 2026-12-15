@@ -329,8 +329,7 @@ public class GuestPlayerManager : MonoBehaviour
 
     private void BindExistingSeedBankContext()
     {
-        if (SeedBank.Instance != null)
-            BindSeedBankContext(SeedBank.Instance);
+        BindSeedBankContext(GuestPlayerSeedBankContextRegistry.Current);
     }
 
     public void BindSeedBankContext(IGuestPlayerSeedBankContext context)
@@ -1572,6 +1571,7 @@ public class GuestPlayerManager : MonoBehaviour
         }
 
         Players.Clear();
+        seedBankContext = null;
 
         if (Instance == this)
             Instance = null;

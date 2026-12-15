@@ -27,9 +27,11 @@ namespace Pavo.EditorAudit
             GameObject bankSecondObject = new GameObject("GuestPlayerManager SeedBank Bank Second");
             GameObject bankFirstObject = new GameObject("GuestPlayerManager SeedBank Bank First");
             GameObject managerSecondObject = new GameObject("GuestPlayerManager SeedBank Manager Second");
+            IGuestPlayerSeedBankContext previousContext = GuestPlayerSeedBankContextRegistry.Current;
 
             try
             {
+                GuestPlayerSeedBankContextRegistry.Unregister(previousContext);
                 GuestPlayerManager.Instance = null;
                 SeedBank.Instance = null;
                 GuestPlayerManager managerFirst = managerFirstObject.AddComponent<GuestPlayerManager>();
@@ -37,6 +39,8 @@ namespace Pavo.EditorAudit
                 bindExisting.Invoke(managerFirst, null);
                 SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>();
                 seedBankAwake.Invoke(bankSecond, null);
+                if (!ReferenceEquals(GuestPlayerSeedBankContextRegistry.Current, bankSecond))
+                    throw new InvalidOperationException("SeedBank did not register the guest-player context.");
                 AssertBoundContext(contextField, managerFirst, bankSecond,
                     "GuestPlayerManager composition before SeedBank Awake");
 
@@ -44,6 +48,8 @@ namespace Pavo.EditorAudit
                 UnityEngine.Object.DestroyImmediate(bankSecondObject);
                 if (contextField.GetValue(managerFirst) != null)
                     throw new InvalidOperationException("GuestPlayerManager retained the destroyed SeedBank context.");
+                if (GuestPlayerSeedBankContextRegistry.Current != null)
+                    throw new InvalidOperationException("SeedBank did not unregister the guest-player context on destruction.");
 
                 GuestPlayerManager.Instance = null;
                 SeedBank.Instance = null;
@@ -51,6 +57,8 @@ namespace Pavo.EditorAudit
 
                 SeedBank bankFirst = bankFirstObject.AddComponent<SeedBank>();
                 seedBankAwake.Invoke(bankFirst, null);
+                if (!ReferenceEquals(GuestPlayerSeedBankContextRegistry.Current, bankFirst))
+                    throw new InvalidOperationException("SeedBank-first Awake did not register the guest-player context.");
                 GuestPlayerManager managerSecond = managerSecondObject.AddComponent<GuestPlayerManager>();
                 GuestPlayerManager.Instance = managerSecond;
                 bindExisting.Invoke(managerSecond, null);
@@ -66,6 +74,11 @@ namespace Pavo.EditorAudit
             }
             finally
             {
+                GuestPlayerSeedBankContextRegistry.Unregister(GuestPlayerSeedBankContextRegistry.Current);
+                if (previousContext is UnityEngine.Object previousObject && previousObject == null)
+                    previousContext = null;
+                if (previousContext != null)
+                    GuestPlayerSeedBankContextRegistry.Register(previousContext);
                 GuestPlayerManager.Instance = null;
                 SeedBank.Instance = null;
                 if (managerFirstObject != null) UnityEngine.Object.DestroyImmediate(managerFirstObject);

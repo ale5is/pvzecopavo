@@ -185,11 +185,18 @@ public class LVManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        if (SeedBank.Instance != null)
-        {
-            BindSeedBankContext(SeedBank.Instance);
-            BindSeedBankCardChooserContext(SeedBank.Instance);
-        }
+        BindSeedBankContext(LevelSeedBankContextRegistry.Current);
+        BindSeedBankCardChooserContext(SeedBankCardChooserContextRegistry.Current);
+    }
+
+    private void OnDestroy()
+    {
+        if (seedBankContext != null)
+            UnbindSeedBankContext(seedBankContext);
+        if (seedBankCardChooserContext != null)
+            UnbindSeedBankCardChooserContext(seedBankCardChooserContext);
+        if (Instance == this)
+            Instance = null;
     }
 
     public void BindSeedBankContext(ILevelSeedBankContext context)

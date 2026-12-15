@@ -1540,7 +1540,7 @@ Assets/Scripts/01_Gameplay/World/LVManager.cs,CurrSubLv,int,private,,SerializeFi
 Assets/Scripts/01_Gameplay/World/LVManager.cs,lvTotalTime,int,private,,SerializeField,32,[SerializeField]
 Assets/Scripts/01_Gameplay/World/LVManager.cs,InGame,bool,public,,public-field-candidate,48,
 Assets/Scripts/01_Gameplay/World/LVManager.cs,GameIsStart,bool,public,,public-field-candidate,53,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,SeedBankCardChooserContext,ISeedBankCardChooserContext,public,,public-field-candidate,206,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,SeedBankCardChooserContext,ISeedBankCardChooserContext,public,,public-field-candidate,213,
 Assets/Scripts/01_Gameplay/World/MapBase.cs,fog,Fog,public,,public-field-candidate,9,
 Assets/Scripts/01_Gameplay/World/MapBase.cs,ChangeSprite,SpriteRenderer,public,,public-field-candidate,11,
 Assets/Scripts/01_Gameplay/World/MapBase.cs,Day,Sprite,public,,public-field-candidate,13,

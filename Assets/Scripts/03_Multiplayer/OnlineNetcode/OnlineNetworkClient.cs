@@ -52,8 +52,7 @@ public class OnlineNetworkClient : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        if (SeedBank.Instance != null)
-            BindSeedBankNetworkContext(SeedBank.Instance);
+        BindSeedBankNetworkContext(SeedBankNetworkContextRegistry.Current);
         Application.runInBackground = true;
     }
 
@@ -99,6 +98,7 @@ public class OnlineNetworkClient : MonoBehaviour
         ConnectionEstablished = null;
         ConnectionMessageRequested = null;
         ConnectionConfirmRequested = null;
+        seedBankNetworkContext = null;
 
         if (Instance == this)
             Instance = null;

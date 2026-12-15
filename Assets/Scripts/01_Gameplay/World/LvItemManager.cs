@@ -74,13 +74,14 @@ public class LvItemManager : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
-		if (SeedBank.Instance != null)
-			BindSeedBankVaseContext(SeedBank.Instance);
+		BindSeedBankVaseContext(SeedBankVaseContextRegistry.Current);
 	}
 
 	private void OnDestroy()
 	{
 		UnbindSeedBankVaseContext(seedBankVaseContext);
+		if (Instance == this)
+			Instance = null;
 	}
 
 	private float GetMeltZ()
