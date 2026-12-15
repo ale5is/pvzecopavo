@@ -83,10 +83,12 @@ public class SeedChooser : MonoBehaviour
         rectTransform = GetComponent<RectTransform>();
         ResolveDependencies();
         if (seedBank == null)
-            seedBank = SeedBank.Instance;
+            seedBank = SeedBankCardChooserContextRegistry.Current as SeedBank;
 
         InitializeCards();
-        BindSeedBankContext(seedBank);
+        BindSeedBankContext(seedBank != null
+            ? (ISeedBankCardChooserContext)seedBank
+            : SeedBankCardChooserContextRegistry.Current);
         InitializePages();
     }
 
@@ -221,9 +223,10 @@ public class SeedChooser : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (seedBankContext != null)
+            UnbindSeedBankContext(seedBankContext);
         if (ReferenceEquals(Instance, this))
             Instance = null;
-        seedBankContext = null;
     }
 
     private void Update()

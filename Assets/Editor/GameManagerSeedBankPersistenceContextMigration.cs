@@ -49,9 +49,11 @@ namespace Pavo.EditorAudit
             GameObject bankSecondObject = new GameObject("GameManager SeedBank Bank Second");
             GameObject bankFirstObject = new GameObject("GameManager SeedBank Bank First");
             GameObject gameSecondObject = new GameObject("GameManager SeedBank Game Second");
+            ISeedBankPersistenceContext previousContext = SeedBankPersistenceContextRegistry.Current;
 
             try
             {
+                SeedBankPersistenceContextRegistry.Unregister(previousContext);
                 GameManager.Instance = null;
                 SeedBank.Instance = null;
                 GameManager gameFirst = gameFirstObject.AddComponent<GameManager>();
@@ -59,6 +61,8 @@ namespace Pavo.EditorAudit
                 bindExisting.Invoke(gameFirst, null);
                 SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>();
                 seedBankAwake.Invoke(bankSecond, null);
+                if (!ReferenceEquals(SeedBankPersistenceContextRegistry.Current, bankSecond))
+                    throw new InvalidOperationException("SeedBank did not register the persistence context.");
                 AssertBoundContext(contextField, gameFirst, bankSecond,
                     "GameManager composition before SeedBank Awake");
 
@@ -76,6 +80,8 @@ namespace Pavo.EditorAudit
                 GameManager gameSecond = gameSecondObject.AddComponent<GameManager>();
                 GameManager.Instance = gameSecond;
                 bindExisting.Invoke(gameSecond, null);
+                if (!ReferenceEquals(SeedBankPersistenceContextRegistry.Current, bankFirst))
+                    throw new InvalidOperationException("GameManager composition changed the current SeedBank persistence context.");
                 AssertBoundContext(contextField, gameSecond, bankFirst,
                     "SeedBank Awake before GameManager composition");
 
@@ -102,6 +108,11 @@ namespace Pavo.EditorAudit
             {
                 GameManager.Instance = null;
                 SeedBank.Instance = null;
+                SeedBankPersistenceContextRegistry.Unregister(SeedBankPersistenceContextRegistry.Current);
+                if (previousContext is UnityEngine.Object previousObject && previousObject == null)
+                    previousContext = null;
+                if (previousContext != null)
+                    SeedBankPersistenceContextRegistry.Register(previousContext);
                 if (bankSecondObject != null) UnityEngine.Object.DestroyImmediate(bankSecondObject);
                 if (gameFirstObject != null) UnityEngine.Object.DestroyImmediate(gameFirstObject);
                 if (bankFirstObject != null) UnityEngine.Object.DestroyImmediate(bankFirstObject);

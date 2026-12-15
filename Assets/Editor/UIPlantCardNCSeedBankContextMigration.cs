@@ -30,8 +30,10 @@ namespace Pavo.EditorAudit
             }
 
             List<GameObject> objects = new List<GameObject>();
+            ISeedBankCardChooserContext previousContext = SeedBankCardChooserContextRegistry.Current;
             try
             {
+                SeedBankCardChooserContextRegistry.Unregister(previousContext);
                 SeedBank.Instance = null;
                 SeedChooser.Instance = null;
                 ZombieChooser.Instance = null;
@@ -43,6 +45,8 @@ namespace Pavo.EditorAudit
 
                 SeedBank bankSecond = CreateSeedBank("UIPlantCardNC SeedBank Second", objects);
                 seedBankAwake.Invoke(bankSecond, null);
+                if (!ReferenceEquals(SeedBankCardChooserContextRegistry.Current, bankSecond))
+                    throw new InvalidOperationException("SeedBank did not register the card chooser context.");
                 AssertBoundContext(zombieChooserContextField, ZombieChooser.Instance, bankSecond,
                     "chooser Awake before SeedBank Awake (zombie chooser)");
                 AssertBoundContext(contextField, seedCardFirst, bankSecond,
@@ -67,6 +71,8 @@ namespace Pavo.EditorAudit
                 UIPlantCardNC zombieCardSecond;
                 CreateChooserSet("Second", objects, cardAwake, seedChooserAwake,
                     zombieChooserAwake, out seedCardSecond, out zombieCardSecond);
+                if (!ReferenceEquals(SeedBankCardChooserContextRegistry.Current, bankFirst))
+                    throw new InvalidOperationException("Chooser Awake changed the current SeedBank card chooser context.");
                 AssertBoundContext(zombieChooserContextField, ZombieChooser.Instance, bankFirst,
                     "SeedBank Awake before chooser Awake (zombie chooser)");
                 AssertBoundContext(contextField, seedCardSecond, bankFirst,
@@ -88,6 +94,11 @@ namespace Pavo.EditorAudit
                 SeedBank.Instance = null;
                 SeedChooser.Instance = null;
                 ZombieChooser.Instance = null;
+                SeedBankCardChooserContextRegistry.Unregister(SeedBankCardChooserContextRegistry.Current);
+                if (previousContext is UnityEngine.Object previousObject && previousObject == null)
+                    previousContext = null;
+                if (previousContext != null)
+                    SeedBankCardChooserContextRegistry.Register(previousContext);
                 for (int i = objects.Count - 1; i >= 0; i--)
                 {
                     if (objects[i] != null)

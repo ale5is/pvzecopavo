@@ -29,6 +29,7 @@ class ChatInputSeedBankCommandContextTests(unittest.TestCase):
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCommandContext.cs")
         cls.chat = read("Assets/Scripts/03_Multiplayer/ChatInput.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.registry = read("Assets/Scripts/00_Core/SeedBankCommandContextRegistry.cs")
         cls.editor = read("Assets/Editor/ChatInputSeedBankCommandContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
@@ -43,12 +44,13 @@ class ChatInputSeedBankCommandContextTests(unittest.TestCase):
             with self.subTest(member=member):
                 self.assertIn(member, self.contract)
 
-    def test_chatinput_uses_only_awake_as_singleton_composition_root(self):
+    def test_chatinput_resolves_the_command_context_from_the_registry(self):
         self.assertIn("[NonSerialized] private ISeedBankCommandContext seedBankCommandContext", self.chat)
         awake = method_body(self.chat, "private void Awake()")
-        self.assertIn("BindSeedBankCommandContext(SeedBank.Instance)", awake)
-        self.assertEqual(2, self.chat.count("SeedBank.Instance"))
-        self.assertNotIn("SeedBank.Instance", self.chat.replace(awake, ""))
+        self.assertIn("BindSeedBankCommandContext(SeedBankCommandContextRegistry.Current)", awake)
+        self.assertNotIn("SeedBank.Instance", self.chat)
+        self.assertIn("ReferenceEquals(Current, context)", self.registry)
+        self.assertIn("SubsystemRegistration", self.registry)
 
     def test_reset_cd_plant_and_change_commands_use_context_without_changing_actions(self):
         reset = method_body(self.chat, "public void ResetAllCmd()")
@@ -69,6 +71,8 @@ class ChatInputSeedBankCommandContextTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("ChatInput.Instance.BindSeedBankCommandContext(this)", awake)
         self.assertIn("ChatInput.Instance.UnbindSeedBankCommandContext(this)", destroy)
+        self.assertIn("SeedBankCommandContextRegistry.Register(this)", awake)
+        self.assertIn("SeedBankCommandContextRegistry.Unregister(this)", destroy)
         self.assertIn("if (ReferenceEquals(seedBankCommandContext, context))", method_body(self.chat, "public void UnbindSeedBankCommandContext("))
 
     def test_editor_migration_covers_both_orders_and_cleanup(self):
@@ -77,6 +81,7 @@ class ChatInputSeedBankCommandContextTests(unittest.TestCase):
         self.assertIn("SeedBank Awake before ChatInput Awake", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankSecond, null)", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankFirst, null)", self.editor)
+        self.assertIn("SeedBankCommandContextRegistry.Current", self.editor)
 
 
 if __name__ == "__main__":

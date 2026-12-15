@@ -28,6 +28,8 @@ class PlayerManagerSeedBankResourcePresentationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.player = read("Assets/Scripts/03_Multiplayer/PlayerManager.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.composite = read("Assets/Scripts/00_Core/IPlayerManagerSeedBankContext.cs")
+        cls.registry = read("Assets/Scripts/00_Core/PlayerManagerSeedBankContextRegistry.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs")
         cls.adapter = read("Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs")
         cls.editor = read("Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs")
@@ -38,12 +40,14 @@ class PlayerManagerSeedBankResourcePresentationTests(unittest.TestCase):
             "[System.NonSerialized] private ISeedBankResourcePresentation seedBankResourcePresentation",
             self.player,
         )
-        self.assertEqual(1, self.player.count("SeedBank.Instance"))
         awake = method_body(self.player, "private void Awake()")
-        self.assertIn("SeedBank seedBank = SeedBank.Instance", awake)
-        self.assertIn("BindSeedBankResourcePresentation(seedBank.ResourceCounterPresentation)", awake)
-        self.assertIn("BindSeedBankCardInventoryContext(seedBank)", awake)
-        self.assertNotIn("SeedBank.Instance", self.player.replace(awake, ""))
+        self.assertIn("IPlayerManagerSeedBankContext context = PlayerManagerSeedBankContextRegistry.Current", awake)
+        self.assertIn("context.ResourcePresentation", awake)
+        self.assertIn("BindSeedBankCardInventoryContext(context)", awake)
+        self.assertNotIn("SeedBank.Instance", self.player)
+        self.assertIn("ISeedBankCardInventoryContext", self.composite)
+        self.assertIn("ISeedBankResourcePresentation ResourcePresentation", self.composite)
+        self.assertIn("ReferenceEquals(Current, context)", self.registry)
 
     def test_all_resource_hud_writes_use_the_existing_presentation_contract(self):
         self.assertNotIn("SeedBank.Instance.UpdateSunNum(", self.player)
@@ -62,6 +66,9 @@ class PlayerManagerSeedBankResourcePresentationTests(unittest.TestCase):
         )
         awake = method_body(self.seed_bank, "private void Awake()")
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
+        self.assertIn("IPlayerManagerSeedBankContext", self.seed_bank.split("public class SeedBank", 1)[1].split("{", 1)[0])
+        self.assertIn("PlayerManagerSeedBankContextRegistry.Register(this)", awake)
+        self.assertIn("PlayerManagerSeedBankContextRegistry.Unregister(this)", destroy)
         self.assertIn("PlayerManager.Instance.BindSeedBankResourcePresentation(ResourceCounterPresentation)", awake)
         self.assertIn("PlayerManager.Instance.UnbindSeedBankResourcePresentation(ResourceCounterPresentation)", destroy)
         self.assertIn("PlayerManager.Instance.BindSeedBankCardInventoryContext(this)", awake)
@@ -75,6 +82,7 @@ class PlayerManagerSeedBankResourcePresentationTests(unittest.TestCase):
         self.assertIn("seedBankOnDestroy.Invoke(bankSecond, null)", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankFirst, null)", self.editor)
         self.assertIn("AssertBoundCardInventoryContext", self.editor)
+        self.assertIn("PlayerManagerSeedBankContextRegistry.Current", self.editor)
 
 
 if __name__ == "__main__":

@@ -58,7 +58,8 @@ class RottenImitaterSeedBankContextTests(unittest.TestCase):
 
     def test_seedbank_implements_and_binds_the_transformation_context(self):
         self.assertIn("public class SeedBank :", self.seed_bank)
-        self.assertIn("ISeedBankPlantTransformationContext", self.seed_bank)
+        self.assertIn("IPlantManagerSeedBankContext", self.seed_bank)
+        self.assertIn("ISeedBankPlantTransformationContext", (ROOT / "Assets/Scripts/00_Core/IPlantManagerSeedBankContext.cs").read_text(encoding="utf-8"))
         self.assertIn("bool CheckPlant(PlantBase plant, Grid grid, int needSun, string playerName);", self.contract)
         self.assertIn("bool CheckZombie(ZombieType type, Grid grid, int needMoon, string playerName);", self.contract)
         awake = method_body(self.seed_bank, "private void Awake()")

@@ -102,12 +102,12 @@ public class CreatePanel : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
-		if (SeedBank.Instance != null)
-			BindSeedBankCommandContext(SeedBank.Instance);
+		BindSeedBankCommandContext(SeedBankCommandContextRegistry.Current);
 	}
 
 	private void OnDestroy()
 	{
+		seedBankCommandContext = null;
 		if (ReferenceEquals(Instance, this))
 			Instance = null;
 	}

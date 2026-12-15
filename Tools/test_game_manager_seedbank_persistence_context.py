@@ -29,6 +29,7 @@ class GameManagerSeedBankPersistenceContextTests(unittest.TestCase):
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankPersistenceContext.cs")
         cls.game = read("Assets/Scripts/00_Core/GameManager.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
+        cls.registry = read("Assets/Scripts/00_Core/SeedBankPersistenceContextRegistry.cs")
         cls.editor = read("Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
@@ -38,14 +39,14 @@ class GameManagerSeedBankPersistenceContextTests(unittest.TestCase):
         self.assertIn("bool CardSelector { get; }", self.contract)
         self.assertNotIn("SettingSave", self.contract)
 
-    def test_gamemanager_uses_context_and_only_composes_with_singleton_in_awake(self):
+    def test_gamemanager_uses_context_and_resolves_it_from_the_registry(self):
         self.assertIn("[NonSerialized] private ISeedBankPersistenceContext seedBankPersistenceContext", self.game)
         awake = method_body(self.game, "private void Awake()")
         self.assertIn("BindExistingSeedBankPersistenceContext()", awake)
         binding = method_body(self.game, "private void BindExistingSeedBankPersistenceContext()")
-        self.assertIn("BindSeedBankPersistenceContext(SeedBank.Instance)", binding)
-        self.assertEqual(2, self.game.count("SeedBank.Instance"))
-        self.assertNotIn("SeedBank.Instance", self.game.replace(awake, "").replace(binding, ""))
+        self.assertIn("BindSeedBankPersistenceContext(SeedBankPersistenceContextRegistry.Current)", binding)
+        self.assertNotIn("SeedBank.Instance", self.game)
+        self.assertIn("ReferenceEquals(Current, context)", self.registry)
 
     def test_load_save_and_setting_flows_keep_existing_persistence_shape(self):
         self.assertIn("seedBankPersistenceContext.LastSelectCard =", self.game)
@@ -71,6 +72,8 @@ class GameManagerSeedBankPersistenceContextTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("GameManager.Instance.BindSeedBankPersistenceContext(this)", awake)
         self.assertIn("GameManager.Instance.UnbindSeedBankPersistenceContext(this)", destroy)
+        self.assertIn("SeedBankPersistenceContextRegistry.Register(this)", awake)
+        self.assertIn("SeedBankPersistenceContextRegistry.Unregister(this)", destroy)
         self.assertIn("if (ReferenceEquals(seedBankPersistenceContext, context))", method_body(self.game, "public void UnbindSeedBankPersistenceContext("))
 
     def test_editor_migration_covers_both_initialization_orders_and_cleanup(self):
@@ -80,6 +83,7 @@ class GameManagerSeedBankPersistenceContextTests(unittest.TestCase):
         self.assertIn("DestroyImmediate(bankSecondObject)", self.editor)
         self.assertIn("DestroyImmediate(bankFirstObject)", self.editor)
         self.assertNotIn("BindSeedBankPersistenceContext(bankFirst)", self.editor)
+        self.assertIn("SeedBankPersistenceContextRegistry.Current", self.editor)
 
 
 if __name__ == "__main__":

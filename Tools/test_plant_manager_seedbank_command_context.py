@@ -29,17 +29,23 @@ class PlantManagerSeedBankCommandContextTests(unittest.TestCase):
         cls.manager = read("Assets/Scripts/00_Core/PlantManager.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankPlantTransformationContext.cs")
+        cls.composite = read("Assets/Scripts/00_Core/IPlantManagerSeedBankContext.cs")
+        cls.registry = read("Assets/Scripts/00_Core/PlantManagerSeedBankContextRegistry.cs")
         cls.editor = read("Assets/Editor/PlantManagerSeedBankContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
-    def test_manager_context_is_runtime_only_and_singleton_is_used_only_for_composition(self):
+    def test_manager_context_is_runtime_only_and_resolved_from_the_composite_registry(self):
         self.assertIn("[NonSerialized] private ISeedBankPlantTransformationContext seedBankPlantTransformationContext", self.manager)
         awake = method_body(self.manager, "private void Awake()")
         self.assertIn("BindExistingSeedBankContexts()", awake)
         binding = method_body(self.manager, "private void BindExistingSeedBankContexts()")
-        self.assertIn("BindSeedBankPlantTransformationContext(SeedBank.Instance)", binding)
-        self.assertEqual(3, self.manager.count("SeedBank.Instance"))
-        self.assertNotIn("SeedBank.Instance", self.manager.replace(awake, "").replace(binding, ""))
+        self.assertIn("IPlantManagerSeedBankContext context = PlantManagerSeedBankContextRegistry.Current", binding)
+        self.assertIn("BindSeedBankPlantTransformationContext(context)", binding)
+        self.assertIn("BindSeedBankCooldownContext(context)", binding)
+        self.assertNotIn("SeedBank.Instance", self.manager)
+        self.assertIn("ISeedBankPlantTransformationContext", self.composite)
+        self.assertIn("ISeedBankCooldownContext", self.composite)
+        self.assertIn("ReferenceEquals(Current, context)", self.registry)
 
     def test_start_plant_placement_uses_plant_transformation_context(self):
         load = method_body(self.manager, "public void LoadLvStartPlant()")
@@ -54,6 +60,8 @@ class PlantManagerSeedBankCommandContextTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("PlantManager.Instance.BindSeedBankPlantTransformationContext(this)", awake)
         self.assertIn("PlantManager.Instance.UnbindSeedBankPlantTransformationContext(this)", destroy)
+        self.assertIn("PlantManagerSeedBankContextRegistry.Register(this)", awake)
+        self.assertIn("PlantManagerSeedBankContextRegistry.Unregister(this)", destroy)
         unbind = method_body(self.manager, "public void UnbindSeedBankPlantTransformationContext(")
         self.assertIn("ReferenceEquals(seedBankPlantTransformationContext, context)", unbind)
 
@@ -61,6 +69,7 @@ class PlantManagerSeedBankCommandContextTests(unittest.TestCase):
         self.assertIn("PlantManagerSeedBankContextMigration.ValidateCurrentProject()", self.runner)
         self.assertIn("PlantManager Awake before SeedBank Awake", self.editor)
         self.assertIn("SeedBank Awake before PlantManager Awake", self.editor)
+        self.assertIn("PlantManagerSeedBankContextRegistry.Current", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankSecond, null)", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankFirst, null)", self.editor)
 

@@ -31,15 +31,16 @@ class UIPlantCardNCSeedBankContextTests(unittest.TestCase):
         cls.seed_chooser = read("Assets/Scripts/05_UI/SeedChooser.cs")
         cls.zombie_chooser = read("Assets/Scripts/05_UI/ZombieChooser.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCardChooserContext.cs")
+        cls.registry = read("Assets/Scripts/00_Core/SeedBankCardChooserContextRegistry.cs")
         cls.editor = read("Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
-    def test_card_context_is_runtime_only_and_singleton_is_used_only_for_awake_composition(self):
+    def test_card_context_is_runtime_only_and_resolved_from_registry(self):
         self.assertIn("[System.NonSerialized] private ISeedBankCardChooserContext seedBankContext", self.card)
         awake = method_body(self.card, "private void Awake()")
-        self.assertIn("BindSeedBankContext(SeedBank.Instance)", awake)
-        self.assertEqual(2, self.card.count("SeedBank.Instance"))
-        self.assertNotIn("SeedBank.Instance", self.card.replace(awake, ""))
+        self.assertIn("BindSeedBankContext(SeedBankCardChooserContextRegistry.Current)", awake)
+        self.assertNotIn("SeedBank.Instance", self.card)
+        self.assertIn("ReferenceEquals(Current, context)", self.registry)
 
     def test_unlock_state_uses_injected_placeholder_sprite(self):
         unlock = method_body(self.card, "public bool IsUnLock")
@@ -56,8 +57,11 @@ class UIPlantCardNCSeedBankContextTests(unittest.TestCase):
     def test_both_chooser_components_bind_cards_when_created_after_seedbank(self):
         seed_awake = method_body(self.seed_chooser, "private void Awake()")
         zombie_awake = method_body(self.zombie_chooser, "private void Awake()")
-        self.assertIn("BindSeedBankContext(seedBank)", seed_awake)
-        self.assertIn("BindSeedBankContext(SeedBank.Instance)", zombie_awake)
+        zombie_destroy = method_body(self.zombie_chooser, "private void OnDestroy()")
+        self.assertIn("SeedBankCardChooserContextRegistry.Current as SeedBank", seed_awake)
+        self.assertIn("BindSeedBankContext(seedBank != null", seed_awake)
+        self.assertIn("BindSeedBankContext(SeedBankCardChooserContextRegistry.Current)", zombie_awake)
+        self.assertIn("UnbindSeedBankContext(seedBankContext)", zombie_destroy)
 
     def test_zombie_chooser_uses_context_for_card_views_and_seedbank_world_position(self):
         start_move = method_body(self.zombie_chooser, "public void StartMove()")
@@ -76,6 +80,8 @@ class UIPlantCardNCSeedBankContextTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("BindCardChooserContexts(this)", awake)
         self.assertIn("UnbindCardChooserContexts(this)", destroy)
+        self.assertIn("SeedBankCardChooserContextRegistry.Register(this)", awake)
+        self.assertIn("SeedBankCardChooserContextRegistry.Unregister(this)", destroy)
         self.assertIn("SeedChooser.Instance.BindSeedBankContext(context)", bind)
         self.assertIn("SeedChooser.Instance.UnbindSeedBankContext(context)", unbind)
         self.assertIn("ZombieChooser.Instance.BindSeedBankContext(context)", bind)
@@ -91,6 +97,7 @@ class UIPlantCardNCSeedBankContextTests(unittest.TestCase):
         self.assertIn("chooser Awake before SeedBank Awake", self.editor)
         self.assertIn("SeedBank Awake before chooser Awake", self.editor)
         self.assertIn("AssertUnboundContext", self.editor)
+        self.assertIn("SeedBankCardChooserContextRegistry.Current", self.editor)
 
 
 if __name__ == "__main__":

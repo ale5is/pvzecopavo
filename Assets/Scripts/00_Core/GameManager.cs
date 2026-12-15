@@ -250,8 +250,7 @@ public class GameManager : MonoBehaviour
 
     private void BindExistingSeedBankPersistenceContext()
     {
-        if (SeedBank.Instance != null)
-            BindSeedBankPersistenceContext(SeedBank.Instance);
+        BindSeedBankPersistenceContext(SeedBankPersistenceContextRegistry.Current);
     }
 
     public void UnbindSeedBankPersistenceContext(ISeedBankPersistenceContext context)

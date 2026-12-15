@@ -45,7 +45,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(595, len(self.rows))
+        self.assertEqual(603, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
@@ -68,6 +68,14 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Editor/SeedBankCardPlacementCancellationMigration.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/SeedBankResourceAnchorRegistry.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/GloveSeedBankContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IPlantManagerSeedBankContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/PlantManagerSeedBankContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/SeedBankCommandContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/SeedBankCardChooserContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/SeedBankPersistenceContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/SeedBankSettingsContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IPlayerManagerSeedBankContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/PlayerManagerSeedBankContextRegistry.cs", self.by_path)
         self.assertIn("Assets/Editor/LVManagerSeedBankContextMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs", self.by_path)

@@ -2644,3 +2644,29 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Se mantienen los bind/unbind de `SeedBank` hacia `Glove.Instance` para el orden inverso de Awake. `GloveSeedBankContextMigration` ahora prueba ambos órdenes, registro/desregistro y limpieza del provider; el contrato de Glove sigue separado del de cancelación simple.
 - `SeedBank.Instance` baja a **17 apariciones** en `Assets/Scripts`; las restantes pertenecen a PlantManager, CreatePanel, UIPlantCardNC, ZombieChooser, GameManager, UIManager, ChatInput, PlayerManager y SeedChooser y requieren auditorías independientes.
 - Unity 2022.3.62f3: Tundra build success (5.51 s), `GloveSeedBankContextMigration` PASS, resource-anchor/cancellation/map-series/ChooseSave/LevelProgressStore PASS. Python suite actual: **481/481 PASS**; static audit 595 scripts/6.722 `.meta`, cero GUID duplicados/faltantes, cero filas SCRIPT_MAP faltantes/obsoletas. Play Mode de uso real de guante y recolección de recursos sigue pendiente.
+
+## 81. PlantManager compone transformación y cooldown desde un contrato SeedBank único (15-12-2026)
+
+- `IPlantManagerSeedBankContext` compone `ISeedBankPlantTransformationContext` + `ISeedBankCooldownContext`; `SeedBank` implementa el contrato compuesto y registra/desregistra `PlantManagerSeedBankContextRegistry` por identidad.
+- `PlantManager.BindExistingSeedBankContexts` resuelve el provider desde el registry y enlaza ambos contextos. `PlantManager` ya no contiene referencias a `SeedBank.Instance`; `SeedBank` mantiene el bind inverso para el caso en que PlantManager despierte primero.
+- `PlantManagerSeedBankContextMigration` comprueba ambos órdenes de Awake, ambos contratos, el owner actual del registry y el unbind al destruir SeedBank. Mint, Imitater y el placement inicial siguen usando los contratos específicos sin cambios de lógica.
+- `SeedBank.Instance` baja a **14 apariciones** en código. Restantes: `CreatePanel` (2), `ChatInput` (2), `ZombieChooser` (2), `UIPlantCardNC` (2), `GameManager` (2), `UIManager` (2), `PlayerManager` (1), `SeedChooser` (1).
+- Unity 2022.3.62f3: `Tundra build success` (6.81 s), `PlantManagerSeedBankContextMigration` PASS y ProjectAuditRunner completado. Python **481/481 PASS**; 597 scripts, 6.724 `.meta`, cero GUID duplicados/faltantes y cero filas SCRIPT_MAP faltantes/obsoletas. Hay un warning CS0219 preexistente en `ZombieManager.cs:1629`; no hubo errores de compilación.
+- Play Mode pendiente: Imitater, Mint cooldown, placement inicial y recreación de SeedBank/PlantManager. Siguiente: `CreatePanel` y `ChatInput`, que comparten `ISeedBankCommandContext`.
+
+## 82. ChatInput y CreatePanel resuelven comandos desde SeedBankCommandContextRegistry (15-12-2026)
+
+- `SeedBankCommandContextRegistry` publica `ISeedBankCommandContext`; `SeedBank` registra/desregistra por identidad y limpia el registro al destruirse.
+- `ChatInput` y `CreatePanel` consultan el registry en `Awake`; no contienen referencias a `SeedBank.Instance`. SeedBank conserva los bind/unbind inversos para consumers que despiertan antes del provider. `ChatInput.OnDestroy` limpia su singleton por identidad.
+- Las migraciones Editor de ambos consumers comprueban ambos órdenes de Awake, owner actual, teardown y unregister. Se preservan las cinco operaciones del contrato (cooldown, clear, placement, confirm y cambio de carta) y los argumentos/acciones de los comandos.
+- No se modificó ningún campo serializado ni UnityEvent de escena. Los contratos permanecen no serializados en runtime.
+
+## 83. SeedBank card chooser, persistencia, settings y PlayerManager pasan a registries por capacidad (15-12-2026)
+
+- `SeedBankCardChooserContextRegistry` sirve `ISeedBankCardChooserContext` a `UIPlantCardNC`, `ZombieChooser` y `SeedChooser`. `SeedChooser` conserva su referencia serializada `SeedBank` como preferencia anterior; cuando no está asignada, resuelve el provider por registry. `ZombieChooser.OnDestroy` limpia su singleton/contexto. Los bind/unbind de SeedBank hacia los choosers y sus 120 cards siguen cubriendo el orden inverso y destrucción.
+- `SeedBankPersistenceContextRegistry` sirve `ISeedBankPersistenceContext` a `GameManager`; `SeedBankSettingsContextRegistry` sirve `ISeedBankSettingsContext` a `UIManager`/`SetPanel`.
+- `IPlayerManagerSeedBankContext` compone `ISeedBankCardInventoryContext` y la presentación de recursos opcional. `PlayerManagerSeedBankContextRegistry` permite que `PlayerManager` resuelva ambas capacidades sin conocer el MonoBehaviour `SeedBank`; el adapter visual sigue siendo opcional y el binding inverso permanece.
+- Los tres grupos de migración Editor validan ambos órdenes de Awake, selección del owner, unregister y forwarding. No se cambiaron datos serializados ni el formato de guardado, slots, cooldown o HUD.
+- Resultado consolidado: `SeedBank.Instance` queda en **0 referencias** dentro de `Assets/Scripts`. El singleton público `SeedBank.Instance` se conserva para compatibilidad con callers externos/editor; se eliminó su consumo directo del código runtime inspeccionado.
+- Unity 2022.3.62f3: Tundra build success (5.89 s), ProjectAuditRunner completado; `PlantManager`, `PlayerManager`, `SetPanel`, `ChatInput`, `CreatePanel`, `UIPlantCardNC` y `GameManager` migration PASS. Python **481/481 PASS**, `compileall`, generadores y `git diff --check` PASS. Inventario: 603 scripts, 6.730 `.meta`, cero GUID duplicados/faltantes, cero filas SCRIPT_MAP faltantes/obsoletas y una colisión conocida de basename `SwampStone.cs`.
+- Play Mode sigue pendiente para selección de cartas, comandos, persistencia de selección, toggles de settings, HUD de recursos e inventario multiplayer. Las migraciones Editor prueban wiring y lifecycle, no el flujo real de partida.

@@ -33,7 +33,8 @@ class SeedChooserSeedBankContextTests(unittest.TestCase):
         self.assertIn("[SerializeField] private SeedBank seedBank", self.chooser)
         self.assertIn("[System.NonSerialized] private ISeedBankCardChooserContext seedBankContext", self.chooser)
         awake = method_body(self.chooser, "private void Awake()")
-        self.assertIn("seedBank = SeedBank.Instance", awake)
+        self.assertIn("seedBank = SeedBankCardChooserContextRegistry.Current as SeedBank", awake)
+        self.assertNotIn("SeedBank.Instance", awake)
         resolve = method_body(self.chooser, "private void ResolveDependencies()")
         self.assertNotIn("SeedBank.Instance", resolve)
 
@@ -47,9 +48,13 @@ class SeedChooserSeedBankContextTests(unittest.TestCase):
         self.assertIn("pageCards[j].BindSeedBankContext(context)", bind)
         self.assertIn("ReferenceEquals(seedBankContext, context)", unbind)
         self.assertIn("pageCards[j].UnbindSeedBankContext(context)", unbind)
+        destroy = method_body(self.chooser, "private void OnDestroy()")
+        self.assertIn("UnbindSeedBankContext(seedBankContext)", destroy)
 
     def test_seedbank_composes_seedchooser_context_in_both_lifecycle_orders(self):
-        self.assertIn("BindSeedBankContext(seedBank)", method_body(self.chooser, "private void Awake()"))
+        awake = method_body(self.chooser, "private void Awake()")
+        self.assertIn("BindSeedBankContext(seedBank != null", awake)
+        self.assertIn("SeedBankCardChooserContextRegistry.Current", awake)
         awake = method_body(self.seed_bank, "private void Awake()")
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("SeedChooser.Instance.BindSeedBankContext(context)", method_body(self.seed_bank, "private void BindCardChooserContexts("))

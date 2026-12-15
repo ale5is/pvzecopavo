@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, ISeedBankPlantTransformationContext, ISeedBankCooldownContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, ISeedBankResourceAnchorContext, IDropCardSpawnReceiver
+public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IPlayerManagerSeedBankContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, IPlantManagerSeedBankContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, ISeedBankResourceAnchorContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -40,6 +40,7 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
     private ISeedBankResourcePresentation ResourcePresentation => auxiliaryPresentationComponent as ISeedBankResourcePresentation;
     private ISeedBankCardSelectionPresentation CardSelectionPresentation => auxiliaryPresentationComponent as ISeedBankCardSelectionPresentation;
     public ISeedBankResourcePresentation ResourceCounterPresentation => ResourcePresentation;
+    ISeedBankResourcePresentation IPlayerManagerSeedBankContext.ResourcePresentation => ResourcePresentation;
 
     private int currOrderNum = 14;
 
@@ -327,6 +328,12 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         SeedBankCardPlacementCancellationRegistry.Register(this);
         SeedBankResourceAnchorRegistry.Register(this);
         GloveSeedBankContextRegistry.Register(this);
+        PlantManagerSeedBankContextRegistry.Register(this);
+        SeedBankCommandContextRegistry.Register(this);
+        SeedBankCardChooserContextRegistry.Register(this);
+        SeedBankPersistenceContextRegistry.Register(this);
+        SeedBankSettingsContextRegistry.Register(this);
+        PlayerManagerSeedBankContextRegistry.Register(this);
         BindCardChooserContexts(this);
         if (GuestPlayerManager.Instance != null)
             GuestPlayerManager.Instance.BindSeedBankContext(this);
@@ -372,6 +379,12 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         SeedBankCardPlacementCancellationRegistry.Unregister(this);
         SeedBankResourceAnchorRegistry.Unregister(this);
         GloveSeedBankContextRegistry.Unregister(this);
+        PlantManagerSeedBankContextRegistry.Unregister(this);
+        SeedBankCommandContextRegistry.Unregister(this);
+        SeedBankCardChooserContextRegistry.Unregister(this);
+        SeedBankPersistenceContextRegistry.Unregister(this);
+        SeedBankSettingsContextRegistry.Unregister(this);
+        PlayerManagerSeedBankContextRegistry.Unregister(this);
         UnbindCardChooserContexts(this);
         if (GuestPlayerManager.Instance != null)
             GuestPlayerManager.Instance.UnbindSeedBankContext(this);

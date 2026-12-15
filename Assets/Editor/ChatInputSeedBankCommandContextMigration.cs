@@ -23,13 +23,19 @@ namespace Pavo.EditorAudit
             GameObject bankSecondObject = new GameObject("ChatInput SeedBank Bank Second");
             GameObject bankFirstObject = new GameObject("ChatInput SeedBank Bank First");
             GameObject chatSecondObject = new GameObject("ChatInput SeedBank Chat Second");
+            ISeedBankCommandContext previousContext = SeedBankCommandContextRegistry.Current;
 
             try
             {
+                SeedBankCommandContextRegistry.Unregister(previousContext);
+                ChatInput.Instance = null;
+                SeedBank.Instance = null;
                 ChatInput chatFirst = chatFirstObject.AddComponent<ChatInput>();
                 chatAwake.Invoke(chatFirst, null);
                 SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>();
                 seedBankAwake.Invoke(bankSecond, null);
+                if (!ReferenceEquals(SeedBankCommandContextRegistry.Current, bankSecond))
+                    throw new InvalidOperationException("SeedBank did not register the ChatInput command context.");
                 AssertBoundContext(contextField, chatFirst, bankSecond,
                     "ChatInput Awake before SeedBank Awake");
 
@@ -44,6 +50,8 @@ namespace Pavo.EditorAudit
                 seedBankAwake.Invoke(bankFirst, null);
                 ChatInput chatSecond = chatSecondObject.AddComponent<ChatInput>();
                 chatAwake.Invoke(chatSecond, null);
+                if (!ReferenceEquals(SeedBankCommandContextRegistry.Current, bankFirst))
+                    throw new InvalidOperationException("ChatInput Awake changed the current SeedBank command context.");
                 AssertBoundContext(contextField, chatSecond, bankFirst,
                     "SeedBank Awake before ChatInput Awake");
 
@@ -55,6 +63,13 @@ namespace Pavo.EditorAudit
             }
             finally
             {
+                ChatInput.Instance = null;
+                SeedBank.Instance = null;
+                SeedBankCommandContextRegistry.Unregister(SeedBankCommandContextRegistry.Current);
+                if (previousContext is UnityEngine.Object previousObject && previousObject == null)
+                    previousContext = null;
+                if (previousContext != null)
+                    SeedBankCommandContextRegistry.Register(previousContext);
                 if (bankSecondObject != null) UnityEngine.Object.DestroyImmediate(bankSecondObject);
                 if (chatFirstObject != null) UnityEngine.Object.DestroyImmediate(chatFirstObject);
                 if (bankFirstObject != null) UnityEngine.Object.DestroyImmediate(bankFirstObject);

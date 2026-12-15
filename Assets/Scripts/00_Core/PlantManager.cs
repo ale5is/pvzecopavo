@@ -36,10 +36,11 @@ public class PlantManager : MonoBehaviour
 
 	private void BindExistingSeedBankContexts()
 	{
-		if (SeedBank.Instance != null)
+		IPlantManagerSeedBankContext context = PlantManagerSeedBankContextRegistry.Current;
+		if (context != null)
 		{
-			BindSeedBankPlantTransformationContext(SeedBank.Instance);
-			BindSeedBankCooldownContext(SeedBank.Instance);
+			BindSeedBankPlantTransformationContext(context);
+			BindSeedBankCooldownContext(context);
 		}
 	}
 

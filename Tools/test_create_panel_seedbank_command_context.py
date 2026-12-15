@@ -29,15 +29,16 @@ class CreatePanelSeedBankCommandContextTests(unittest.TestCase):
         cls.panel = read("Assets/Scripts/05_UI/CreatePanel.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCommandContext.cs")
+        cls.registry = read("Assets/Scripts/00_Core/SeedBankCommandContextRegistry.cs")
         cls.editor = read("Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
-    def test_panel_context_is_runtime_only_and_composed_in_awake(self):
+    def test_panel_context_is_runtime_only_and_resolved_from_registry_in_awake(self):
         self.assertIn("[System.NonSerialized] private ISeedBankCommandContext seedBankCommandContext", self.panel)
         awake = method_body(self.panel, "private void Awake()")
-        self.assertIn("BindSeedBankCommandContext(SeedBank.Instance)", awake)
-        self.assertEqual(2, self.panel.count("SeedBank.Instance"))
-        self.assertNotIn("SeedBank.Instance", self.panel.replace(awake, ""))
+        self.assertIn("BindSeedBankCommandContext(SeedBankCommandContextRegistry.Current)", awake)
+        self.assertNotIn("SeedBank.Instance", self.panel)
+        self.assertIn("ReferenceEquals(Current, context)", self.registry)
         self.assertIn("CreatePanelSeedBankCommandContextMigration.ValidateCurrentProject()", self.runner)
 
     def test_seedbank_completes_binding_when_panel_is_initialized_first(self):
@@ -45,6 +46,8 @@ class CreatePanelSeedBankCommandContextTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("CreatePanel.Instance.BindSeedBankCommandContext(this)", awake)
         self.assertIn("CreatePanel.Instance.UnbindSeedBankCommandContext(this)", destroy)
+        self.assertIn("SeedBankCommandContextRegistry.Register(this)", awake)
+        self.assertIn("SeedBankCommandContextRegistry.Unregister(this)", destroy)
 
     def test_normal_page_and_cooldown_button_use_existing_command_contract(self):
         self.assertIn("bool IsNoCooldown { get; set; }", self.contract)
@@ -66,6 +69,7 @@ class CreatePanelSeedBankCommandContextTests(unittest.TestCase):
         self.assertIn("SeedBank Awake before CreatePanel Awake", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankSecond, null)", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankFirst, null)", self.editor)
+        self.assertIn("SeedBankCommandContextRegistry.Current", self.editor)
         self.assertIn("if (ReferenceEquals(seedBankCommandContext, context))", method_body(self.panel, "public void UnbindSeedBankCommandContext("))
 
 

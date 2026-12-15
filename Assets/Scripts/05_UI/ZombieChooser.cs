@@ -75,8 +75,15 @@ public class ZombieChooser : MonoBehaviour
 
         rectTransform = GetComponent<RectTransform>();
 
-        if (SeedBank.Instance != null)
-            BindSeedBankContext(SeedBank.Instance);
+        BindSeedBankContext(SeedBankCardChooserContextRegistry.Current);
+    }
+
+    private void OnDestroy()
+    {
+        if (seedBankContext != null)
+            UnbindSeedBankContext(seedBankContext);
+        if (ReferenceEquals(Instance, this))
+            Instance = null;
     }
 
     public void BindSeedBankContext(ISeedBankCardChooserContext context)

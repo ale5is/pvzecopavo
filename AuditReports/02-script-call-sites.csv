@@ -1,12 +1,12 @@
 ﻿script,category,symbol,line,context
 Assets/Editor/BuildCI.cs,contract-string,"""No enabled scenes are configured in EditorBuildSettings.""",27,
 Assets/Editor/BuildCI.cs,contract-string,"""An enabled build scene is missing.""",32,
-Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,30,"hatInput chatFirst = chatFirstObject.AddComponent<ChatInput>(); chatAwake.Invoke(chatFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedB"
-Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,32,"ank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankSecond, null); AssertBoundContext(contextField, chatFirst, bankSecond, ""ChatInpu"
-Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,36," ""ChatInput Awake before SeedBank Awake""); seedBankOnDestroy.Invoke(bankSecond, null); if (contextField.GetValue(chatFirst) != null) throw new InvalidOp"
-Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,44,"dBank bankFirst = bankFirstObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankFirst, null); ChatInput chatSecond = chatSecondObject.AddComponent<ChatInput>(); cha"
-Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,46,"tInput chatSecond = chatSecondObject.AddComponent<ChatInput>(); chatAwake.Invoke(chatSecond, null); AssertBoundContext(contextField, chatSecond, bankFirst, ""SeedBank"
-Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,50," ""SeedBank Awake before ChatInput Awake""); seedBankOnDestroy.Invoke(bankFirst, null); if (contextField.GetValue(chatSecond) != null) throw new InvalidOp"
+Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,34,"hatInput chatFirst = chatFirstObject.AddComponent<ChatInput>(); chatAwake.Invoke(chatFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedB"
+Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,36,"ank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankSecond, null); if (!ReferenceEquals(SeedBankCommandContextRegistry.Current, bankSecond))"
+Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,42," ""ChatInput Awake before SeedBank Awake""); seedBankOnDestroy.Invoke(bankSecond, null); if (contextField.GetValue(chatFirst) != null) throw new InvalidOp"
+Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,50,"dBank bankFirst = bankFirstObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankFirst, null); ChatInput chatSecond = chatSecondObject.AddComponent<ChatInput>(); cha"
+Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,52,"tInput chatSecond = chatSecondObject.AddComponent<ChatInput>(); chatAwake.Invoke(chatSecond, null); if (!ReferenceEquals(SeedBankCommandContextRegistry.Current, bankFirst))"
+Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,58," ""SeedBank Awake before ChatInput Awake""); seedBankOnDestroy.Invoke(bankFirst, null); if (contextField.GetValue(chatSecond) != null) throw new InvalidOp"
 Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,reflection,GetField(,12,"Instance | BindingFlags.NonPublic; FieldInfo contextField = typeof(ChatInput).GetField(""seedBankCommandContext"", privateInstance); MethodInfo chatAwake = typeof(ChatInput).GetMethod(""Awake"", priv"
 Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,reflection,GetMethod(,13,"nkCommandContext"", privateInstance); MethodInfo chatAwake = typeof(ChatInput).GetMethod(""Awake"", privateInstance); MethodInfo seedBankAwake = typeof(SeedBank).GetMethod(""Awake"", privateInstance);"
 Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,reflection,GetMethod(,14,"Method(""Awake"", privateInstance); MethodInfo seedBankAwake = typeof(SeedBank).GetMethod(""Awake"", privateInstance); MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod(""OnDestroy"", privateIns"
@@ -20,13 +20,13 @@ Assets/Editor/ConfigurePvZRenderer2D.cs,save-load,SaveAssets,101," InvalidOperat
 Assets/Editor/ConfigurePvZRenderer2D.cs,component-lookup,FindObjectsOfType<Camera>(,78,"enePath, OpenSceneMode.Single); Camera[] cameras = UnityEngine.Object.FindObjectsOfType<Camera>(true); if (cameras.Length != 1) throw new InvalidOperationException( ""Expected one g"
 Assets/Editor/ConfigurePvZRenderer2D.cs,component-lookup,GetComponent<UniversalAdditionalCameraData>(,84,"Length + "".""); UniversalAdditionalCameraData cameraData = cameras[0].GetComponent<UniversalAdditionalCameraData>(); if (cameraData == null) throw new InvalidOperationException( ""Gameplay camera has"
 Assets/Editor/ConfigurePvZRenderer2D.cs,contract-string,"""Assets/Scenes/level0.unity""",15,
-Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,36,"nel panelFirst = panelFirstObject.AddComponent<CreatePanel>(); panelAwake.Invoke(panelFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seed"
-Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,38,"ank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankSecond, null); AssertBoundContext(contextField, panelFirst, bankSecond, ""CreateP"
-Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,42," ""CreatePanel Awake before SeedBank Awake""); seedBankOnDestroy.Invoke(bankSecond, null); UnityEngine.Object.DestroyImmediate(bankSecondObject); if (contextFie"
-Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,47,"Panel retained the destroyed SeedBank command context.""); panelOnDestroy.Invoke(panelFirst, null); UnityEngine.Object.DestroyImmediate(panelFirstObject); CreatePanel.I"
-Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,53,"dBank bankFirst = bankFirstObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankFirst, null); CreatePanel panelSecond = panelSecondObject.AddComponent<CreatePanel>();"
-Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,55,"l panelSecond = panelSecondObject.AddComponent<CreatePanel>(); panelAwake.Invoke(panelSecond, null); AssertBoundContext(contextField, panelSecond, bankFirst, ""SeedBa"
-Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,59," ""SeedBank Awake before CreatePanel Awake""); seedBankOnDestroy.Invoke(bankFirst, null); UnityEngine.Object.DestroyImmediate(bankFirstObject); if (contextField"
+Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,38,"nel panelFirst = panelFirstObject.AddComponent<CreatePanel>(); panelAwake.Invoke(panelFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seed"
+Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,40,"ank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankSecond, null); if (!ReferenceEquals(SeedBankCommandContextRegistry.Current, bankSecond))"
+Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,46," ""CreatePanel Awake before SeedBank Awake""); seedBankOnDestroy.Invoke(bankSecond, null); UnityEngine.Object.DestroyImmediate(bankSecondObject); if (contextFie"
+Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,51,"Panel retained the destroyed SeedBank command context.""); panelOnDestroy.Invoke(panelFirst, null); UnityEngine.Object.DestroyImmediate(panelFirstObject); CreatePanel.I"
+Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,57,"dBank bankFirst = bankFirstObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankFirst, null); CreatePanel panelSecond = panelSecondObject.AddComponent<CreatePanel>();"
+Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,59,"l panelSecond = panelSecondObject.AddComponent<CreatePanel>(); panelAwake.Invoke(panelSecond, null); if (!ReferenceEquals(SeedBankCommandContextRegistry.Current, bankFirst))"
+Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,65," ""SeedBank Awake before CreatePanel Awake""); seedBankOnDestroy.Invoke(bankFirst, null); UnityEngine.Object.DestroyImmediate(bankFirstObject); if (contextField"
 Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,reflection,GetField(,12,"stance | BindingFlags.NonPublic; FieldInfo contextField = typeof(CreatePanel).GetField( ""seedBankCommandContext"", privateInstance); MethodInfo panelAwake = typeof(CreatePanel).Get"
 Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,reflection,GetMethod(,14,"ommandContext"", privateInstance); MethodInfo panelAwake = typeof(CreatePanel).GetMethod(""Awake"", privateInstance); MethodInfo panelOnDestroy = typeof(CreatePanel).GetMethod(""OnDestroy"", privateIns"
 Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,reflection,GetMethod(,15,"od(""Awake"", privateInstance); MethodInfo panelOnDestroy = typeof(CreatePanel).GetMethod(""OnDestroy"", privateInstance); MethodInfo seedBankAwake = typeof(SeedBank).GetMethod(""Awake"", privateInstanc"
@@ -82,12 +82,12 @@ Assets/Editor/GameManagerChooseSavePresentationMigration.cs,contract-string,"""C
 Assets/Editor/GameManagerChooseSavePresentationMigration.cs,contract-string,"""ChooseSave persistent UnityEvent listeners are incomplete.""",117,
 Assets/Editor/GameManagerChooseSavePresentationMigration.cs,contract-string,"""Missing scene root: """,137,
 Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,contract-string,"""Assets/Scenes/level0.unity""",17,
-Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,dynamic-dispatch,Invoke(,59,"anager>(); GameManager.Instance = gameFirst; bindExisting.Invoke(gameFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedB"
-Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,dynamic-dispatch,Invoke(,61,"ank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankSecond, null); AssertBoundContext(contextField, gameFirst, bankSecond, ""GameMana"
-Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,dynamic-dispatch,Invoke(,65," ""GameManager composition before SeedBank Awake""); seedBankOnDestroy.Invoke(bankSecond, null); UnityEngine.Object.DestroyImmediate(bankSecondObject); if (contextFie"
-Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,dynamic-dispatch,Invoke(,75,"dBank bankFirst = bankFirstObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankFirst, null); GameManager gameSecond = gameSecondObject.AddComponent<GameManager>();"
-Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,dynamic-dispatch,Invoke(,78,"nager>(); GameManager.Instance = gameSecond; bindExisting.Invoke(gameSecond, null); AssertBoundContext(contextField, gameSecond, bankFirst, ""SeedBank"
-Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,dynamic-dispatch,Invoke(,82," ""SeedBank Awake before GameManager composition""); seedBankOnDestroy.Invoke(bankFirst, null); UnityEngine.Object.DestroyImmediate(bankFirstObject); if (contextField"
+Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,dynamic-dispatch,Invoke(,61,"anager>(); GameManager.Instance = gameFirst; bindExisting.Invoke(gameFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedB"
+Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,dynamic-dispatch,Invoke(,63,"ank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankSecond, null); if (!ReferenceEquals(SeedBankPersistenceContextRegistry.Current, bankSecond))"
+Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,dynamic-dispatch,Invoke(,69," ""GameManager composition before SeedBank Awake""); seedBankOnDestroy.Invoke(bankSecond, null); UnityEngine.Object.DestroyImmediate(bankSecondObject); if (contextFie"
+Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,dynamic-dispatch,Invoke(,79,"dBank bankFirst = bankFirstObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankFirst, null); GameManager gameSecond = gameSecondObject.AddComponent<GameManager>();"
+Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,dynamic-dispatch,Invoke(,82,"nager>(); GameManager.Instance = gameSecond; bindExisting.Invoke(gameSecond, null); if (!ReferenceEquals(SeedBankPersistenceContextRegistry.Current, bankFirst))"
+Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,dynamic-dispatch,Invoke(,88," ""SeedBank Awake before GameManager composition""); seedBankOnDestroy.Invoke(bankFirst, null); UnityEngine.Object.DestroyImmediate(bankFirstObject); if (contextField"
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,reflection,GetField(,32,"stance | BindingFlags.NonPublic; FieldInfo contextField = typeof(GameManager).GetField( ""seedBankPersistenceContext"", privateInstance); MethodInfo trySaveSelectedCard = typeof(Gam"
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,reflection,GetMethod(,34,"text"", privateInstance); MethodInfo trySaveSelectedCard = typeof(GameManager).GetMethod( ""TrySaveSelectedCard"", BindingFlags.Instance | BindingFlags.Public); MethodInfo tryLoadLast"
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,reflection,GetMethod(,36,"ance | BindingFlags.Public); MethodInfo tryLoadLastCard = typeof(GameManager).GetMethod( ""TryLoadLastCard"", BindingFlags.Instance | BindingFlags.Public); MethodInfo bindExisting ="
@@ -100,12 +100,12 @@ Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,SaveSe
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,SaveCalls,20, private set; } public void SaveSelectedCard() { SaveCalls++; } public void LoadLastCard() { LoadCalls++; }
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,LoadLastCard,23,dCard() { SaveCalls++; } public void LoadLastCard() { LoadCalls++; } } public static void ValidateCurrentProject
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,LoadCalls,25,ls++; } public void LoadLastCard() { LoadCalls++; } } public static void ValidateCurrentProject() { const BindingFlag
-Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,SaveCalls,89,"econd, testContext); if (!gameSecond.TrySaveSelectedCard() || testContext.SaveCalls != 1) throw new InvalidOperationException(""GameManager did not forward SaveSelectedCard to the boun"
-Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,SaveSelectedCard,90,"= 1) throw new InvalidOperationException(""GameManager did not forward SaveSelectedCard to the bound context.""); if (!gameSecond.TryLoadLastCard() || testContext.LoadCalls != 1)"
-Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,LoadCalls,91,"to the bound context.""); if (!gameSecond.TryLoadLastCard() || testContext.LoadCalls != 1) throw new InvalidOperationException(""GameManager did not forward LoadLastCard to the bound co"
-Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,LoadLastCard,92,"= 1) throw new InvalidOperationException(""GameManager did not forward LoadLastCard to the bound context.""); contextField.SetValue(gameSecond, null); if (gameSecond.TrySav"
-Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,SaveSelectedCard,99,"sistence context binds in either Awake order, unbinds the matching SeedBank, and forwards SaveSelectedCard/LoadLastCard only when bound.""); } finally { GameManager.Instance ="
-Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,LoadLastCard,99,"binds in either Awake order, unbinds the matching SeedBank, and forwards SaveSelectedCard/LoadLastCard only when bound.""); } finally { GameManager.Instance = null;"
+Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,SaveCalls,95,"econd, testContext); if (!gameSecond.TrySaveSelectedCard() || testContext.SaveCalls != 1) throw new InvalidOperationException(""GameManager did not forward SaveSelectedCard to the boun"
+Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,SaveSelectedCard,96,"= 1) throw new InvalidOperationException(""GameManager did not forward SaveSelectedCard to the bound context.""); if (!gameSecond.TryLoadLastCard() || testContext.LoadCalls != 1)"
+Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,LoadCalls,97,"to the bound context.""); if (!gameSecond.TryLoadLastCard() || testContext.LoadCalls != 1) throw new InvalidOperationException(""GameManager did not forward LoadLastCard to the bound co"
+Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,LoadLastCard,98,"= 1) throw new InvalidOperationException(""GameManager did not forward LoadLastCard to the bound context.""); contextField.SetValue(gameSecond, null); if (gameSecond.TrySav"
+Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,SaveSelectedCard,105,"sistence context binds in either Awake order, unbinds the matching SeedBank, and forwards SaveSelectedCard/LoadLastCard only when bound.""); } finally { GameManager.Instance ="
+Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,save-load,LoadLastCard,105,"binds in either Awake order, unbinds the matching SeedBank, and forwards SaveSelectedCard/LoadLastCard only when bound.""); } finally { GameManager.Instance = null;"
 Assets/Editor/GameSettingsStoreMigration.cs,save-load,SaveClass,4,using System; using System.IO; using System.Text; using SaveClass; using UnityEngine; /// <summary> /// Exercises settings persistence and legacy normalization with temporary files. //
 Assets/Editor/GameSettingsStoreMigration.cs,save-load,LoadSetting,24,"tion, legacy defaults and value normalization.\n"" + ""- `GameManager` retains `LoadSetting`/`SaveSetting` and continues to apply settings to SetPanel, Screen, profile selection, audio and gameplay systems.\n"" +"
 Assets/Editor/GameSettingsStoreMigration.cs,save-load,SaveSetting,24,"efaults and value normalization.\n"" + ""- `GameManager` retains `LoadSetting`/`SaveSetting` and continues to apply settings to SetPanel, Screen, profile selection, audio and gameplay systems.\n"" + """
@@ -589,12 +589,12 @@ Assets/Editor/PlantCardPlacementContextMigration.cs,reflection,GetField(,40,"Bin
 Assets/Editor/PlantCardPlacementContextMigration.cs,contract-string,"""PlantCard Placement Context Preview""",33,
 Assets/Editor/PlantCardPlacementContextMigration.cs,contract-string,"""PlantCard/SeedBank context contract is not injected as a non-serialized runtime dependency.""",46,
 Assets/Editor/PlantCardPlacementContextMigration.cs,contract-string,"""[PlantCardPlacementContextMigration] PASS: PlantCard receives the selection/lifecycle/placement context without serialized dependencies.""",48,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,42,"agerFirst = managerFirstObject.AddComponent<PlantManager>(); managerAwake.Invoke(managerFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); se"
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,44,"ank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankSecond, null); AssertBoundContext(contextField, managerFirst, bankSecond, ""Plant"
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,54,"tManager did not expose the bound cooldown context.""); seedBankOnDestroy.Invoke(bankSecond, null); UnityEngine.Object.DestroyImmediate(bankSecondObject); if (contextFie"
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,68,"dBank bankFirst = bankFirstObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankFirst, null); PlantManager managerSecond = managerSecondObject.AddComponent<PlantManager>();"
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,70,"erSecond = managerSecondObject.AddComponent<PlantManager>(); managerAwake.Invoke(managerSecond, null); AssertBoundContext(contextField, managerSecond, bankFirst, ""Se"
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,80,"did not expose the SeedBank-first cooldown context.""); seedBankOnDestroy.Invoke(bankFirst, null); UnityEngine.Object.DestroyImmediate(bankFirstObject); if (contextField"
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,45,"agerFirst = managerFirstObject.AddComponent<PlantManager>(); managerAwake.Invoke(managerFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); se"
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,47,"ank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankSecond, null); if (!ReferenceEquals(PlantManagerSeedBankContextRegistry.Current, bankSecond))"
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,59,"tManager did not expose the bound cooldown context.""); seedBankOnDestroy.Invoke(bankSecond, null); if (PlantManagerSeedBankContextRegistry.Current != null) throw ne"
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,75,"dBank bankFirst = bankFirstObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankFirst, null); if (!ReferenceEquals(PlantManagerSeedBankContextRegistry.Current, bankFirst))"
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,79,"erSecond = managerSecondObject.AddComponent<PlantManager>(); managerAwake.Invoke(managerSecond, null); AssertBoundContext(contextField, managerSecond, bankFirst, ""Se"
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,89,"did not expose the SeedBank-first cooldown context.""); seedBankOnDestroy.Invoke(bankFirst, null); if (PlantManagerSeedBankContextRegistry.Current != null) throw new"
 Assets/Editor/PlantManagerSeedBankContextMigration.cs,reflection,GetField(,12,"tance | BindingFlags.NonPublic; FieldInfo contextField = typeof(PlantManager).GetField( ""seedBankPlantTransformationContext"", privateInstance); FieldInfo cooldownContextField = ty"
 Assets/Editor/PlantManagerSeedBankContextMigration.cs,reflection,GetField(,14,"ext"", privateInstance); FieldInfo cooldownContextField = typeof(PlantManager).GetField( ""seedBankCooldownContext"", privateInstance); MethodInfo managerAwake = typeof(PlantManager)"
 Assets/Editor/PlantManagerSeedBankContextMigration.cs,reflection,GetMethod(,16,"ownContext"", privateInstance); MethodInfo managerAwake = typeof(PlantManager).GetMethod(""Awake"", privateInstance); MethodInfo bindExisting = typeof(PlantManager).GetMethod( ""BindEx"
@@ -602,33 +602,37 @@ Assets/Editor/PlantManagerSeedBankContextMigration.cs,reflection,GetMethod(,17,"
 Assets/Editor/PlantManagerSeedBankContextMigration.cs,reflection,GetMethod(,19,"dBankContexts"", privateInstance); MethodInfo seedBankAwake = typeof(SeedBank).GetMethod(""Awake"", privateInstance); MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod(""OnDestroy"", privateIns"
 Assets/Editor/PlantManagerSeedBankContextMigration.cs,reflection,GetMethod(,20,"od(""Awake"", privateInstance); MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod(""OnDestroy"", privateInstance); if (contextField == null || !contextField.IsNotSerialized ||"
 Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""seedBankPlantTransformationContext""",13,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager/SeedBank plant transformation context contract is incomplete.""",29,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager SeedBank Manager First""",32,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager SeedBank Bank Second""",33,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager SeedBank Bank First""",34,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager SeedBank Manager Second""",35,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager Awake before SeedBank Awake""",46,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager Awake before SeedBank Awake""",48,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager did not expose the bound plant transformation context.""",50,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager did not expose the bound cooldown context.""",52,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager retained the destroyed SeedBank plant transformation context.""",57,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager retained the destroyed SeedBank cooldown context.""",59,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager exposed a destroyed SeedBank plant transformation context.""",61,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before PlantManager Awake""",72,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before PlantManager Awake""",74,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager did not expose the SeedBank-first plant transformation context.""",76,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager did not expose the SeedBank-first cooldown context.""",78,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager did not unbind the matching SeedBank plant transformation context.""",83,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager did not unbind the matching SeedBank cooldown context.""",85,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager exposed the unbound SeedBank plant transformation context.""",87,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""[PlantManagerSeedBankContextMigration] PASS: plant transformation and cooldown contexts bind in either Awake order and unbind the matching SeedBank.""",89,
-Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""SeedBank plant transformation context was not injected for """,109,
-Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,dynamic-dispatch,Invoke(,37,"agerFirst = managerFirstObject.AddComponent<PlayerManager>(); playerAwake.Invoke(managerFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); Se"
-Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,dynamic-dispatch,Invoke(,42," adapterField.SetValue(bankSecond, adapterSecond); seedBankAwake.Invoke(bankSecond, null); AssertBoundContext(contextField, managerFirst, adapterSecond, ""Pl"
-Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,dynamic-dispatch,Invoke(,48," ""PlayerManager Awake before SeedBank Awake""); seedBankOnDestroy.Invoke(bankSecond, null); if (contextField.GetValue(managerFirst) != null) throw new Invali"
-Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,dynamic-dispatch,Invoke(,61," adapterField.SetValue(bankFirst, adapterFirst); seedBankAwake.Invoke(bankFirst, null); PlayerManager managerSecond = managerSecondObject.AddComponent<PlayerManager>();"
-Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,dynamic-dispatch,Invoke(,63,"erSecond = managerSecondObject.AddComponent<PlayerManager>(); playerAwake.Invoke(managerSecond, null); AssertBoundContext(contextField, managerSecond, adapterFirst,"
-Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,dynamic-dispatch,Invoke(,69," ""SeedBank Awake before PlayerManager Awake""); seedBankOnDestroy.Invoke(bankFirst, null); if (contextField.GetValue(managerSecond) != null) throw new Invali"
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager/SeedBank plant transformation context contract is incomplete.""",30,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager SeedBank Manager First""",33,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager SeedBank Bank Second""",34,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager SeedBank Bank First""",35,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager SeedBank Manager Second""",36,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""SeedBank did not register the PlantManager context after PlantManager awakened.""",49,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager Awake before SeedBank Awake""",51,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager Awake before SeedBank Awake""",53,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager did not expose the bound plant transformation context.""",55,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager did not expose the bound cooldown context.""",57,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""SeedBank did not unregister the PlantManager context on destruction.""",61,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager retained the destroyed SeedBank plant transformation context.""",64,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager retained the destroyed SeedBank cooldown context.""",66,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager exposed a destroyed SeedBank plant transformation context.""",68,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""SeedBank did not register the PlantManager context before PlantManager awakened.""",77,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before PlantManager Awake""",81,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before PlantManager Awake""",83,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager did not expose the SeedBank-first plant transformation context.""",85,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager did not expose the SeedBank-first cooldown context.""",87,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""SeedBank did not unregister the second PlantManager context on destruction.""",91,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager did not unbind the matching SeedBank plant transformation context.""",94,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager did not unbind the matching SeedBank cooldown context.""",96,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""PlantManager exposed the unbound SeedBank plant transformation context.""",98,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""[PlantManagerSeedBankContextMigration] PASS: plant transformation and cooldown contexts bind in either Awake order and unbind the matching SeedBank.""",100,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,contract-string,"""SeedBank plant transformation context was not injected for """,125,
+Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,dynamic-dispatch,Invoke(,39,"agerFirst = managerFirstObject.AddComponent<PlayerManager>(); playerAwake.Invoke(managerFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); Se"
+Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,dynamic-dispatch,Invoke(,44," adapterField.SetValue(bankSecond, adapterSecond); seedBankAwake.Invoke(bankSecond, null); if (!ReferenceEquals(PlayerManagerSeedBankContextRegistry.Current, bankSecond))"
+Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,dynamic-dispatch,Invoke(,52," ""PlayerManager Awake before SeedBank Awake""); seedBankOnDestroy.Invoke(bankSecond, null); if (contextField.GetValue(managerFirst) != null) throw new Invali"
+Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,dynamic-dispatch,Invoke(,65," adapterField.SetValue(bankFirst, adapterFirst); seedBankAwake.Invoke(bankFirst, null); PlayerManager managerSecond = managerSecondObject.AddComponent<PlayerManager>();"
+Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,dynamic-dispatch,Invoke(,67,"erSecond = managerSecondObject.AddComponent<PlayerManager>(); playerAwake.Invoke(managerSecond, null); if (!ReferenceEquals(PlayerManagerSeedBankContextRegistry.Current, bankFirst))"
+Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,dynamic-dispatch,Invoke(,75," ""SeedBank Awake before PlayerManager Awake""); seedBankOnDestroy.Invoke(bankFirst, null); if (contextField.GetValue(managerSecond) != null) throw new Invali"
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,reflection,GetField(,12,"ance | BindingFlags.NonPublic; FieldInfo contextField = typeof(PlayerManager).GetField( ""seedBankResourcePresentation"", privateInstance); FieldInfo cardInventoryContextField = typ"
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,reflection,GetField(,14,"privateInstance); FieldInfo cardInventoryContextField = typeof(PlayerManager).GetField( ""seedBankCardInventoryContext"", privateInstance); FieldInfo adapterField = typeof(SeedBank)"
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,reflection,GetField(,16,"nventoryContext"", privateInstance); FieldInfo adapterField = typeof(SeedBank).GetField( ""auxiliaryPresentationComponent"", privateInstance); MethodInfo playerAwake = typeof(PlayerM"
@@ -641,9 +645,9 @@ Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,contract-string,"""P
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,contract-string,"""PlayerManager Resource Presentation Bank Second""",30,
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,contract-string,"""PlayerManager Resource Presentation Bank First""",31,
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,contract-string,"""PlayerManager Resource Presentation Manager Second""",32,
-Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,contract-string,"""PlayerManager did not unbind the matching resource presentation.""",71,
-Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,contract-string,"""[PlayerManagerSeedBankPresentationMigration] PASS: resource HUD and card inventory contexts bind in either Awake order and unbind on SeedBank destruction.""",75,
-Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,contract-string,"""SeedBank resource presentation was not injected for """,93,
+Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,contract-string,"""PlayerManager did not unbind the matching resource presentation.""",77,
+Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,contract-string,"""[PlayerManagerSeedBankPresentationMigration] PASS: resource HUD and card inventory contexts bind in either Awake order and unbind on SeedBank destruction.""",81,
+Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,contract-string,"""SeedBank resource presentation was not injected for """,104,
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,SaveClass,4,using System; using System.IO; using System.Text; using SaveClass; using UnityEditor; using UnityEngine; /// <summary> /// Validates the profile-storage boundary with real temporary fi
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,SaveUserProfile,40,"gates to ProfileStorageService.""); Require(source.Contains(""ProfileStorageService.SaveUserProfile(save, profileDirectory, SavePath, keyChars)""), ""GameManager.SaveUserProfile no longer delegates to ProfileS"
 Assets/Editor/ProfileStorageServiceMigration.cs,save-load,SavePath,40," Require(source.Contains(""ProfileStorageService.SaveUserProfile(save, profileDirectory, SavePath, keyChars)""), ""GameManager.SaveUserProfile no longer delegates to ProfileStorageService.""); Require"
@@ -996,14 +1000,14 @@ Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs,save-load,JsonUtility,
 Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs,save-load,JsonUtility,42, string json = JsonUtility.ToJson(hostBack); SelectCard roundTrip = JsonUtility.FromJson<SelectCard>(json); if (roundTrip == null || roundTrip.PlayerName != hostBack.PlayerName ||
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,contract-string,"""SunBank restore did not filter to plant selections.""",76,
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,contract-string,"""MoonBank restore did not filter to zombie selections.""",85,
-Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,35,"t<UIManager>(); uiFirst.SetPanel = panelFirst; panelAwake.Invoke(panelFirst, null); uiAwake.Invoke(uiFirst, null); SeedBank bankSecond = bankSecondObjec"
-Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,36," panelFirst; panelAwake.Invoke(panelFirst, null); uiAwake.Invoke(uiFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); bankAw"
-Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,39,"eedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); bankAwake.Invoke(bankSecond, null); AssertBoundContext(contextField, panelFirst, bankSecond, ""UIManag"
-Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,43," ""UIManager/SetPanel Awake before SeedBank Awake""); bankOnDestroy.Invoke(bankSecond, null); if (contextField.GetValue(panelFirst) != null) throw new InvalidO"
-Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,52," SeedBank bankFirst = bankFirstObject.AddComponent<SeedBank>(); bankAwake.Invoke(bankFirst, null); SetPanel panelSecond = panelSecondObject.AddComponent<SetPanel>(); UIM"
-Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,56,"UIManager>(); uiSecond.SetPanel = panelSecond; panelAwake.Invoke(panelSecond, null); uiAwake.Invoke(uiSecond, null); AssertBoundContext(contextField, pan"
-Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,57,"anelSecond; panelAwake.Invoke(panelSecond, null); uiAwake.Invoke(uiSecond, null); AssertBoundContext(contextField, panelSecond, bankFirst, ""SeedBank"
-Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,61," ""SeedBank Awake before UIManager/SetPanel Awake""); bankOnDestroy.Invoke(bankFirst, null); if (contextField.GetValue(panelSecond) != null) throw new InvalidO"
+Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,37,"t<UIManager>(); uiFirst.SetPanel = panelFirst; panelAwake.Invoke(panelFirst, null); uiAwake.Invoke(uiFirst, null); SeedBank bankSecond = bankSecondObjec"
+Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,38," panelFirst; panelAwake.Invoke(panelFirst, null); uiAwake.Invoke(uiFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); bankAw"
+Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,41,"eedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); bankAwake.Invoke(bankSecond, null); if (!ReferenceEquals(SeedBankSettingsContextRegistry.Current, bankSecond))"
+Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,47," ""UIManager/SetPanel Awake before SeedBank Awake""); bankOnDestroy.Invoke(bankSecond, null); if (contextField.GetValue(panelFirst) != null) throw new InvalidO"
+Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,56," SeedBank bankFirst = bankFirstObject.AddComponent<SeedBank>(); bankAwake.Invoke(bankFirst, null); SetPanel panelSecond = panelSecondObject.AddComponent<SetPanel>(); UIM"
+Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,60,"UIManager>(); uiSecond.SetPanel = panelSecond; panelAwake.Invoke(panelSecond, null); uiAwake.Invoke(uiSecond, null); if (!ReferenceEquals(SeedBankSetting"
+Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,61,"anelSecond; panelAwake.Invoke(panelSecond, null); uiAwake.Invoke(uiSecond, null); if (!ReferenceEquals(SeedBankSettingsContextRegistry.Current, bankFirst))"
+Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,dynamic-dispatch,Invoke(,67," ""SeedBank Awake before UIManager/SetPanel Awake""); bankOnDestroy.Invoke(bankFirst, null); if (contextField.GetValue(panelSecond) != null) throw new InvalidO"
 Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,reflection,GetField(,12,".Instance | BindingFlags.NonPublic; FieldInfo contextField = typeof(SetPanel).GetField(""seedBankSettingsContext"", privateInstance); MethodInfo uiAwake = typeof(UIManager).GetMethod(""Awake"", priva"
 Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,reflection,GetMethod(,13,"ankSettingsContext"", privateInstance); MethodInfo uiAwake = typeof(UIManager).GetMethod(""Awake"", privateInstance); MethodInfo panelAwake = typeof(SetPanel).GetMethod(""Awake"", privateInstance);"
 Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,reflection,GetMethod(,14,"GetMethod(""Awake"", privateInstance); MethodInfo panelAwake = typeof(SetPanel).GetMethod(""Awake"", privateInstance); MethodInfo bankAwake = typeof(SeedBank).GetMethod(""Awake"", privateInstance);"
@@ -1068,14 +1072,14 @@ Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,contract-string,"""Adapte
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,contract-string,"""Animation destruction did not unregister and clear its registry context.""",52,
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,contract-string,"""Adapter clear did not destroy and unregister active animations.""",61,
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,contract-string,"""[UIPlantCardAnimationRegistryMigration] PASS: adapter registry deduplicates, animation destruction unregisters, and bulk clear handles active plus legacy registries.""",71,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,45,"= CreateSeedBank(""UIPlantCardNC SeedBank Second"", objects); seedBankAwake.Invoke(bankSecond, null); AssertBoundContext(zombieChooserContextField, ZombieChooser.Instance, bankSecond,"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,53," ""chooser Awake before SeedBank Awake (zombie card)""); seedBankOnDestroy.Invoke(bankSecond, null); UnityEngine.Object.DestroyImmediate(bankSecond.gameObject); AssertUnb"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,65," = CreateSeedBank(""UIPlantCardNC SeedBank First"", objects); seedBankAwake.Invoke(bankFirst, null); UIPlantCardNC seedCardSecond; UIPlantCardNC zombieCardSecond;"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,77," ""SeedBank Awake before chooser Awake (zombie card)""); seedBankOnDestroy.Invoke(bankFirst, null); UnityEngine.Object.DestroyImmediate(bankFirst.gameObject); AssertUnbou"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,125," seedCard = seedCardObject.AddComponent<UIPlantCardNC>(); cardAwake.Invoke(seedCard, null); seedChooser.Pages.Add(seedPage.transform); seedChooserAwake.Invoke(seedChooser,"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,127,"ull); seedChooser.Pages.Add(seedPage.transform); seedChooserAwake.Invoke(seedChooser, null); GameObject zombieChooserObject = new GameObject(""ZombieChooser "" + suffix);"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,139," zombieCard = zombieCardObject.AddComponent<UIPlantCardNC>(); cardAwake.Invoke(zombieCard, null); zombieChooser.Pages.Add(zombiePage.transform); zombieChooserAwake.Invoke(zomb"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,141," zombieChooser.Pages.Add(zombiePage.transform); zombieChooserAwake.Invoke(zombieChooser, null); } private static void AssertBoundContext( FieldInfo contextField,"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,47,"= CreateSeedBank(""UIPlantCardNC SeedBank Second"", objects); seedBankAwake.Invoke(bankSecond, null); if (!ReferenceEquals(SeedBankCardChooserContextRegistry.Current, bankSecond))"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,57," ""chooser Awake before SeedBank Awake (zombie card)""); seedBankOnDestroy.Invoke(bankSecond, null); UnityEngine.Object.DestroyImmediate(bankSecond.gameObject); AssertUnb"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,69," = CreateSeedBank(""UIPlantCardNC SeedBank First"", objects); seedBankAwake.Invoke(bankFirst, null); UIPlantCardNC seedCardSecond; UIPlantCardNC zombieCardSecond;"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,83," ""SeedBank Awake before chooser Awake (zombie card)""); seedBankOnDestroy.Invoke(bankFirst, null); UnityEngine.Object.DestroyImmediate(bankFirst.gameObject); AssertUnbou"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,136," seedCard = seedCardObject.AddComponent<UIPlantCardNC>(); cardAwake.Invoke(seedCard, null); seedChooser.Pages.Add(seedPage.transform); seedChooserAwake.Invoke(seedChooser,"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,138,"ull); seedChooser.Pages.Add(seedPage.transform); seedChooserAwake.Invoke(seedChooser, null); GameObject zombieChooserObject = new GameObject(""ZombieChooser "" + suffix);"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,150," zombieCard = zombieCardObject.AddComponent<UIPlantCardNC>(); cardAwake.Invoke(zombieCard, null); zombieChooser.Pages.Add(zombiePage.transform); zombieChooserAwake.Invoke(zomb"
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,152," zombieChooser.Pages.Add(zombiePage.transform); zombieChooserAwake.Invoke(zombieChooser, null); } private static void AssertBoundContext( FieldInfo contextField,"
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetField(,13,"ance | BindingFlags.NonPublic; FieldInfo contextField = typeof(UIPlantCardNC).GetField( ""seedBankContext"", privateInstance); FieldInfo zombieChooserContextField = typeof(ZombieCho"
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetField(,15,"privateInstance); FieldInfo zombieChooserContextField = typeof(ZombieChooser).GetField( ""seedBankContext"", privateInstance); MethodInfo cardAwake = typeof(UIPlantCardNC).GetMethod"
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,17,"dBankContext"", privateInstance); MethodInfo cardAwake = typeof(UIPlantCardNC).GetMethod(""Awake"", privateInstance); MethodInfo seedChooserAwake = typeof(SeedChooser).GetMethod(""Awake"", privateInsta"
@@ -1083,34 +1087,34 @@ Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,18,
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,19,"ake"", privateInstance); MethodInfo zombieChooserAwake = typeof(ZombieChooser).GetMethod(""Awake"", privateInstance); MethodInfo seedBankAwake = typeof(SeedBank).GetMethod(""Awake"", privateInstance);"
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,20,"Method(""Awake"", privateInstance); MethodInfo seedBankAwake = typeof(SeedBank).GetMethod(""Awake"", privateInstance); MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod(""OnDestroy"", privateIns"
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,reflection,GetMethod(,21,"od(""Awake"", privateInstance); MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod(""OnDestroy"", privateInstance); if (contextField == null || !contextField.IsNotSerialized ||"
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,47,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,49,
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,51,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,71,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,73,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,75,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,53,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,55,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,77,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,79,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,unity-callback,Awake,81,
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC/SeedBank chooser context contract is incomplete.""",29,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC SeedBank Second""",44,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""chooser Awake before SeedBank Awake (zombie chooser)""",47,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""chooser Awake before SeedBank Awake (plant card)""",49,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""chooser Awake before SeedBank Awake (zombie card)""",51,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""zombie chooser after SeedBank destruction""",56,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""plant card after SeedBank destruction""",57,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""zombie card after SeedBank destruction""",58,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC SeedBank First""",64,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before chooser Awake (zombie chooser)""",71,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before chooser Awake (plant card)""",73,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before chooser Awake (zombie card)""",75,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""zombie chooser after SeedBank destruction""",80,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""plant card after SeedBank destruction""",81,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""zombie card after SeedBank destruction""",82,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""[UIPlantCardNCSeedBankContextMigration] PASS: plant and zombie chooser cards bind in either initialization order and unbind on SeedBank destruction.""",84,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""ZombieChooser """,129,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""Zombie Page """,132,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""Zombie Card """,135,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC retained SeedBank context for """,160,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""ZombieChooser did not receive SeedBank context for """,170,
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""ZombieChooser retained SeedBank context for """,179,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC SeedBank Second""",46,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""chooser Awake before SeedBank Awake (zombie chooser)""",51,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""chooser Awake before SeedBank Awake (plant card)""",53,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""chooser Awake before SeedBank Awake (zombie card)""",55,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""zombie chooser after SeedBank destruction""",60,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""plant card after SeedBank destruction""",61,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""zombie card after SeedBank destruction""",62,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC SeedBank First""",68,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before chooser Awake (zombie chooser)""",77,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before chooser Awake (plant card)""",79,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""SeedBank Awake before chooser Awake (zombie card)""",81,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""zombie chooser after SeedBank destruction""",86,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""plant card after SeedBank destruction""",87,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""zombie card after SeedBank destruction""",88,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""[UIPlantCardNCSeedBankContextMigration] PASS: plant and zombie chooser cards bind in either initialization order and unbind on SeedBank destruction.""",90,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""ZombieChooser """,140,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""Zombie Page """,143,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""Zombie Card """,146,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC retained SeedBank context for """,171,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""ZombieChooser did not receive SeedBank context for """,181,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""ZombieChooser retained SeedBank context for """,190,
 Assets/Editor/VaseSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,54," ""existing vase after SeedBank Awake""); seedBankOnDestroy.Invoke(bankSecond, null); AssertUnbound(managerContextField, managerFirst, ""SeedBank destruction after manager-"
 Assets/Editor/VaseSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,57," vaseFirst, ""existing vase after SeedBank destruction""); managerOnDestroy.Invoke(managerFirst, null); LvItemManager.Instance = null; SeedBank.Instance = null;"
 Assets/Editor/VaseSeedBankContextMigration.cs,dynamic-dispatch,Invoke(,73," ""vase bound after LvItemManager Awake""); seedBankOnDestroy.Invoke(bankFirst, null); AssertUnbound(managerContextField, managerSecond, ""SeedBank destruction after SeedBank"
@@ -1259,7 +1263,7 @@ Assets/Scripts/00_Core/EditUser.cs,save-load,SaveOption,122,"s without allowing 
 Assets/Scripts/00_Core/EditUser.cs,unity-callback,Start,11,
 Assets/Scripts/00_Core/EFAudio.cs,component-lookup,GetComponent<AudioSource>(,15,"clip, float Volume) { isClosed = false; PlayClipName = string.Empty; audioSource = GetComponent<AudioSource>(); if (audioSource == null || clip == null) { Debug.LogError(""[EFAudio] Cannot initialize an effect instance wit"
 Assets/Scripts/00_Core/EFAudio.cs,unity-callback,Update,52,
-Assets/Scripts/00_Core/GameManager.cs,coroutine,StartCoroutine(,300,ontext.LoadLastCard(); return true; } private void Start() { StartCoroutine(InitializeStartup()); } private void OnApplicationPause(bool pauseStatus) { if (!pauseStatus || str
+Assets/Scripts/00_Core/GameManager.cs,coroutine,StartCoroutine(,299,ontext.LoadLastCard(); return true; } private void Start() { StartCoroutine(InitializeStartup()); } private void OnApplicationPause(bool pauseStatus) { if (!pauseStatus || str
 Assets/Scripts/00_Core/GameManager.cs,network,NetworkManager,73,", SavePath); } public bool isServer => isOnline && Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsServer; public bool isClient => isOn"
 Assets/Scripts/00_Core/GameManager.cs,network,NetworkManager,74,Online && Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsServer; public bool isClient => isOnline && Unity.Netcode.NetworkManager.Singleton !=
 Assets/Scripts/00_Core/GameManager.cs,network,NetworkManager,78,ingleton.IsServer; public bool isClient => isOnline && Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsClient && !Unity.Netcode.NetworkManager.S
@@ -1279,93 +1283,93 @@ Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,224,ndExistingProfileSe
 Assets/Scripts/00_Core/GameManager.cs,save-load,SaveRootPath,224,rofileSelectionPresentation(); MigrateLegacyWindowsStorage(); SavePath = SaveRootPath; isAndroid = Application.platform == RuntimePlatform.Android; DontDestroyOnLoad(gameObjec
 Assets/Scripts/00_Core/GameManager.cs,save-load,Load,232,"ndroid; DontDestroyOnLoad(gameObject); GameConf = Resources.Load<GameConf>(""GameConf""); AudioConf = Resources.Load<AudioConf>(""AudioConf""); if (GameConf ="
 Assets/Scripts/00_Core/GameManager.cs,save-load,Load,235," Resources.Load<GameConf>(""GameConf""); AudioConf = Resources.Load<AudioConf>(""AudioConf""); if (GameConf == null) Debug.LogError(""[GameManager] Resources/GameConf is"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSelectedCard,285,PersistenceContext == null) return false; seedBankPersistenceContext.SaveSelectedCard(); return true; } public bool TryLoadLastCard() { if (seedBankPersistenceContext == null)
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLastCard,294,PersistenceContext == null) return false; seedBankPersistenceContext.LoadLastCard(); return true; } private void Start() { StartCoroutine(InitializeStartup()); } p
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,308, if (!pauseStatus || string.IsNullOrEmpty(lastSavePath)) return; SaveUserInfo(); SaveSAInfo(); SaveSetting(); } private void OnApplicationQuit() { if (string.Is
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSAInfo,309, string.IsNullOrEmpty(lastSavePath)) return; SaveUserInfo(); SaveSAInfo(); SaveSetting(); } private void OnApplicationQuit() { if (string.IsNullOrEmpty(lastSavePa
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSetting,310,lastSavePath)) return; SaveUserInfo(); SaveSAInfo(); SaveSetting(); } private void OnApplicationQuit() { if (string.IsNullOrEmpty(lastSavePath)) return
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,318,Quit() { if (string.IsNullOrEmpty(lastSavePath)) return; SaveUserInfo(); SaveSAInfo(); SaveSetting(); } private IEnumerator InitializeStartup() { Startu
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSAInfo,319,(string.IsNullOrEmpty(lastSavePath)) return; SaveUserInfo(); SaveSAInfo(); SaveSetting(); } private IEnumerator InitializeStartup() { StartupProgress = 0.05f;
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSetting,320,lastSavePath)) return; SaveUserInfo(); SaveSAInfo(); SaveSetting(); } private IEnumerator InitializeStartup() { StartupProgress = 0.05f; while (FrontendCa
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadError,329,eneBootstrap.IsReady && string.IsNullOrEmpty(FrontendCatalogSceneBootstrap.LoadError)) { yield return null; } if (FrontendCatalogSceneBootstrap.IsRequired &&
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadError,339,"d because FrontendCatalog did not load: "" + FrontendCatalogSceneBootstrap.LoadError); StartupProgress = 1f; yield break; } if (!legacyStorageMigrationReady)"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadSetting,355,"artupProgress = 1f; yield break; } try { LoadSetting(); } catch (System.Exception exception) { Debug.LogError( ""[GameMan"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadStatsAndAchievements,448," StartupProgress = 0.75f; yield return null; try { LoadStatsAndAchievements(); } catch (System.Exception exception) { Debug.LogError( ""[GameMan"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,466,tupProgress = 0.95f; IsStartupReady = true; yield return null; SaveUserInfo(); StatsRecorder.AddStatsNum(StatsEnum.GameOpenNum); yield return null; SaveSAInfo();
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSAInfo,472," StatsRecorder.AddStatsNum(StatsEnum.GameOpenNum); yield return null; SaveSAInfo(); StartupProgress = 1f; } private bool TryLoadSaveFile( string file, string director"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadSaveInternal,484," if (!TryReadUserProfile(directory, out var save)) return false; LoadSaveInternal(save, directory, true); return LocalPlayerSave != null; } private bool TryLoadLastSave() {"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,506,"yLoadFirstAvailableSave() { lastSavePath = """"; if (!Directory.Exists(SavePath)) { try { Directory.CreateDirectory(SavePath); }"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,510,"ePath)) { try { Directory.CreateDirectory(SavePath); } catch (System.Exception exception) { Debug.LogError(""[GameManag"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,514," { Debug.LogError(""[GameManager] Could not create save directory '"" + SavePath + ""': "" + exception.Message); return false; } return false; }"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,525,ories; try { directories = new DirectoryInfo(SavePath).GetDirectories(); } catch (System.Exception exception) { Debug.LogError(
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,531," ""[GameManager] Could not enumerate save directories '"" + SavePath + ""': "" + exception.Message); return false; } for (int i = 0; i < directories.Length; i++)"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadAcvSave,564, if (AcvmentManager.Instance != null) { AcvmentManager.Instance.LoadAcvSave(); } } private void LoadStatsAndAchievements() { // A profile switch must never inherit th
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadStatsAndAchievements,568, { AcvmentManager.Instance.LoadAcvSave(); } } private void LoadStatsAndAchievements() { // A profile switch must never inherit the previous player's statistics. StatsAcvSave = new Sta
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadAcvSave,582,f (AcvmentManager.Instance != null) { AcvmentManager.Instance.LoadAcvSave(); } return; } string file = Path.Combine( lastSa
-Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,642," TryWriteSaveFile( file, Encrypt(JsonUtility.ToJson(StatsAcvSave)), ""Migrated statistics and achievements"" );"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadAcvSave,668, if (AcvmentManager.Instance != null) { AcvmentManager.Instance.LoadAcvSave(); } if (LocalPlayerSave != null && LocalPlayerSave.UnlockedPlants != null &&
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLvInfo,698,0; if (series > 0 && mapSelection.TrySelectSeries(series)) { LoadLvInfo(series); } else if (mapSelection.TrySelectSeries(1)) { LoadLvInfo(1); }
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLvInfo,702,eries); } else if (mapSelection.TrySelectSeries(1)) { LoadLvInfo(1); } if (LevelSelector.Instance != null) { LevelSelector.Instance.LoadLastLv();
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLastLv,707," if (LevelSelector.Instance != null) { LevelSelector.Instance.LoadLastLv(); } } public void LoadSave( UserSave save, string path) { if (save == nul"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadSave,711," { LevelSelector.Instance.LoadLastLv(); } } public void LoadSave( UserSave save, string path) { if (save == null || string.IsNullOrWhiteSpace(sa"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadSaveInternal,725,"utside the managed save directory."" ); return; } LoadSaveInternal( save, Path.GetFullPath(path), false ); } private void LoadSaveInt"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadSaveInternal,732," Path.GetFullPath(path), false ); } private void LoadSaveInternal( UserSave save, string path, bool startupLoad) { if (save == null) retu"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,745,e. if (!startupLoad && LocalPlayerSave != null) { SaveUserInfo(); SaveSAInfo(); } lastSavePath = path; if (!startupLoad)
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSAInfo,746,&& LocalPlayerSave != null) { SaveUserInfo(); SaveSAInfo(); } lastSavePath = path; if (!startupLoad) { SaveSet
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSetting,753, lastSavePath = path; if (!startupLoad) { SaveSetting(); } } LocalPlayerSave = save; if (ChatInput.Instance != null) {
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadStartScence,866, if (StartSceneManager.Instance != null) { StartSceneManager.Instance.LoadStartScence(false); } if (!startupLoad) { SaveUserInfo(); FirstLoadLvSeries();
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,871,stance.LoadStartScence(false); } if (!startupLoad) { SaveUserInfo(); FirstLoadLvSeries(); LoadStatsAndAchievements(); } } public void SaveUser
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadStatsAndAchievements,875,oad) { SaveUserInfo(); FirstLoadLvSeries(); LoadStatsAndAchievements(); } } public void SaveUserInfo() { if (LocalPlayerSave == null || !IsValidPro
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,879,LoadLvSeries(); LoadStatsAndAchievements(); } } public void SaveUserInfo() { if (LocalPlayerSave == null || !IsValidProfileDirectory(lastSavePath)) {
-Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,981,"eFileName ); TryWriteSaveFile( file, Encrypt(JsonUtility.ToJson(LocalPlayerSave)), ""Player save"" ); } public void SaveSAInfo() { if (St"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSAInfo,986,"ity.ToJson(LocalPlayerSave)), ""Player save"" ); } public void SaveSAInfo() { if (StatsAcvSave == null || !IsValidProfileDirectory(lastSavePath)) { r"
-Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1002,"eFileName ); TryWriteSaveFile( file, Encrypt(JsonUtility.ToJson(StatsAcvSave)), ""Statistics and achievements save"" ); } public void AddNewPlant("
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,1031, } LocalPlayerSave.UnlockedPlants.Add( plantType ); SaveUserInfo(); if (LocalPlayerSave.UnlockedPlants.Count >= 49 && AcvmentManager.Instance != null) {
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLvInfo,1050,"ies(CurrLvSeries); if (currentSeries == 0 || series != currentSeries) LoadLvInfo(series); List<LvSave> targetSaves = LevelProgressStore.GetSaves(CurrLvSeries, LVid); if (targetSaves ="
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLvInfo,1066,"LVid) return save; } return null; } public void LoadLvInfo(int SeriesId) { if (!TryGetSelectedSeriesCounts( out int adventure, out int"
-Assets/Scripts/00_Core/GameManager.cs,save-load,Load,1086," ""Wsave"" + SeriesId + FixedInfo.FileExtension); CurrLvSeries = LevelProgressStore.Load( file, legacyFile, SeriesId, adventure, miniGame,"
-Assets/Scripts/00_Core/GameManager.cs,save-load,Save,1101,": "" + loadedFromPath); if (migratedAlternateFile) LevelProgressStore.Save(file, CurrLvSeries, keyChars, ""Migrated level progress""); } public bool TryGetSelectedSeriesCounts( ou"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveLvInfo,1124, miniGameCount = 0; puzzleCount = 0; return false; } public void SaveLvInfo(bool saveCurrLv) { if (CurrLvSeries == null || LV.Instance == null || !IsValidProfi
-Assets/Scripts/00_Core/GameManager.cs,save-load,Save,1159,", ""Wsave"" + series + "".config"" ); LevelProgressStore.Save(file, CurrLvSeries, keyChars); } private bool IsValidProfileDirectory(string path) { return Profil"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1164,"ory(string path) { return ProfileStorageService.IsValidProfileDirectory(path, SavePath); } private void LoadSetting() { string file = Path.Combine( SavePath,"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadSetting,1167,"rn ProfileStorageService.IsValidProfileDirectory(path, SavePath); } private void LoadSetting() { string file = Path.Combine( SavePath, FixedInfo.SettingInfo"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1171," void LoadSetting() { string file = Path.Combine( SavePath, FixedInfo.SettingInfoName ); int qualityLevelCount = QualitySettings.names != null"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveInit,1192,e != null && UIManager.Instance.SetPanel != null) UIManager.Instance.SetPanel.SaveInit(setting); lastSavePath = ResolveSavedProfilePath(setting.lastLoadSavePath); if (!string.IsNullOrWhiteS
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSetting,1203,"d.""); } Screen.fullScreen = setting.isFullScreen; } public void SaveSetting() { if (string.IsNullOrEmpty(SavePath)) return; var setPanel = UIManager.Instance != n"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1205,isFullScreen; } public void SaveSetting() { if (string.IsNullOrEmpty(SavePath)) return; var setPanel = UIManager.Instance != null ? UIManager.Instance.SetPanel
-Assets/Scripts/00_Core/GameManager.cs,save-load,Save,1254,"stenceContext.CardSelector; currentSetting = setting; GameSettingsStore.Save( Path.Combine(SavePath, FixedInfo.SettingInfoName), setting ); } private bool"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1255," currentSetting = setting; GameSettingsStore.Save( Path.Combine(SavePath, FixedInfo.SettingInfoName), setting ); } private bool IsManagedCustomContentFile(string f"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomMapFile,1292," path: "" + exception.Message); return false; } } public bool SaveCustomMapFile(CustomMapSave map) { if (map == null || !IsManagedCustomContentFile(map.SavePath, ""maps"")) retu"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1294,"pFile(CustomMapSave map) { if (map == null || !IsManagedCustomContentFile(map.SavePath, ""maps"")) return false; return TryWriteSaveFile( map.SavePath, Encrypt(Jso"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1298,"ath, ""maps"")) return false; return TryWriteSaveFile( map.SavePath, Encrypt(JsonUtility.ToJson(map)), ""Custom map"" ); } public bool SaveCustomLev"
-Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1299,"rn false; return TryWriteSaveFile( map.SavePath, Encrypt(JsonUtility.ToJson(map)), ""Custom map"" ); } public bool SaveCustomLevelFile(CustomLevelSave level)"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomLevelFile,1304,"rypt(JsonUtility.ToJson(map)), ""Custom map"" ); } public bool SaveCustomLevelFile(CustomLevelSave level) { if (level == null || !IsManagedCustomContentFile(level.SavePath, ""levels""))"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1306,"stomLevelSave level) { if (level == null || !IsManagedCustomContentFile(level.SavePath, ""levels"")) return false; return TryWriteSaveFile( level.SavePath, Encrypt"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1310," ""levels"")) return false; return TryWriteSaveFile( level.SavePath, Encrypt(JsonUtility.ToJson(level)), ""Custom level"" ); } private bool DeleteMa"
-Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1311," false; return TryWriteSaveFile( level.SavePath, Encrypt(JsonUtility.ToJson(level)), ""Custom level"" ); } private bool DeleteManagedCustomContentFile( s"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1360,ference(CustomMapSave map) { if (map == null || string.IsNullOrWhiteSpace(map.SavePath)) return string.Empty; string mapFileName = Path.GetFileName(map.SavePath); if (string.IsN
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1363,ath)) return string.Empty; string mapFileName = Path.GetFileName(map.SavePath); if (string.IsNullOrEmpty(mapFileName)) return string.Empty; List<CustomLevelSave> levels
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1367,ty(mapFileName)) return string.Empty; List<CustomLevelSave> levels = LoadCustomLevelFileInternal(false); if (levels == null) return string.Empty; for (int i = 0; i < levels.Count; i++)
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1430," return false; } return DeleteManagedCustomContentFile( map.SavePath, ""maps"", ""custom map"" ); } public bool DeleteCustomLevelFile(CustomLevelSave l"
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1440,"return level != null && DeleteManagedCustomContentFile( level.SavePath, ""levels"", ""custom level"" ); } public List<CustomMapSave> LoadCust"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFile,1446,"els"", ""custom level"" ); } public List<CustomMapSave> LoadCustomMapFile() { return LoadCustomMapFileInternal(true); } public List<CustomMapSave> LoadCustomMapFile(bool cr"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1448, ); } public List<CustomMapSave> LoadCustomMapFile() { return LoadCustomMapFileInternal(true); } public List<CustomMapSave> LoadCustomMapFile(bool createDefault) { return LoadCustomMapFi
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFile,1451, { return LoadCustomMapFileInternal(true); } public List<CustomMapSave> LoadCustomMapFile(bool createDefault) { return LoadCustomMapFileInternal(createDefault); } private List<CustomMapSav
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1453, public List<CustomMapSave> LoadCustomMapFile(bool createDefault) { return LoadCustomMapFileInternal(createDefault); } private List<CustomMapSave> LoadCustomMapFileInternal(bool createDefault) { List
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1456, return LoadCustomMapFileInternal(createDefault); } private List<CustomMapSave> LoadCustomMapFileInternal(bool createDefault) { List<CustomMapSave> list = new List<CustomMapSave>(); string pat
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1543,l) map.tileTypes = new List<TileType>(); map.SavePath = canonicalPath; loadedCanonicalPaths.Add(canonicalPath); if (isLegacyFile ||
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomMapFile,1548," if (isLegacyFile || isBackupFile) { SaveCustomMapFile(map); Debug.Log( ""[GameManager] Recovered custom map from "" +"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1572," try { CreateNewCustomMap(); return LoadCustomMapFileInternal(false); } catch (System.Exception exception) { Debug.LogError(""[Gam"
-Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1638," TryWriteSaveFile( Path.Combine(path, name + "".config""), Encrypt(JsonUtility.ToJson(map)), ""Default custom map"" ); } public List<CustomLevelSave> LoadCustomLevelFile()"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFile,1643,"ap)), ""Default custom map"" ); } public List<CustomLevelSave> LoadCustomLevelFile() { return LoadCustomLevelFileInternal(true); } private List<CustomLevelSave> LoadCustomLevelFileI"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1645, ); } public List<CustomLevelSave> LoadCustomLevelFile() { return LoadCustomLevelFileInternal(true); } private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault) { List<Cust
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1648, return LoadCustomLevelFileInternal(true); } private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault) { List<CustomLevelSave> list = new List<CustomLevelSave>(); string
-Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1734, level.mapTypes = new List<MapType>(); level.SavePath = canonicalPath; loadedCanonicalPaths.Add(canonicalPath); if (isLegacyFile ||
-Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomLevelFile,1739," if (isLegacyFile || isBackupFile) { SaveCustomLevelFile(level); Debug.Log( ""[GameManager] Recovered custom level from "" +"
-Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1763," try { CreateNewCustomLv(); return LoadCustomLevelFileInternal(false); } catch (System.Exception exception) { Debug.LogError(""[Gam"
-Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1834," TryWriteSaveFile( Path.Combine(path, name + "".config""), Encrypt(JsonUtility.ToJson(level)), ""Default custom level"" ); } }"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSelectedCard,284,PersistenceContext == null) return false; seedBankPersistenceContext.SaveSelectedCard(); return true; } public bool TryLoadLastCard() { if (seedBankPersistenceContext == null)
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLastCard,293,PersistenceContext == null) return false; seedBankPersistenceContext.LoadLastCard(); return true; } private void Start() { StartCoroutine(InitializeStartup()); } p
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,307, if (!pauseStatus || string.IsNullOrEmpty(lastSavePath)) return; SaveUserInfo(); SaveSAInfo(); SaveSetting(); } private void OnApplicationQuit() { if (string.Is
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSAInfo,308, string.IsNullOrEmpty(lastSavePath)) return; SaveUserInfo(); SaveSAInfo(); SaveSetting(); } private void OnApplicationQuit() { if (string.IsNullOrEmpty(lastSavePa
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSetting,309,lastSavePath)) return; SaveUserInfo(); SaveSAInfo(); SaveSetting(); } private void OnApplicationQuit() { if (string.IsNullOrEmpty(lastSavePath)) return
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,317,Quit() { if (string.IsNullOrEmpty(lastSavePath)) return; SaveUserInfo(); SaveSAInfo(); SaveSetting(); } private IEnumerator InitializeStartup() { Startu
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSAInfo,318,(string.IsNullOrEmpty(lastSavePath)) return; SaveUserInfo(); SaveSAInfo(); SaveSetting(); } private IEnumerator InitializeStartup() { StartupProgress = 0.05f;
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSetting,319,lastSavePath)) return; SaveUserInfo(); SaveSAInfo(); SaveSetting(); } private IEnumerator InitializeStartup() { StartupProgress = 0.05f; while (FrontendCa
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadError,328,eneBootstrap.IsReady && string.IsNullOrEmpty(FrontendCatalogSceneBootstrap.LoadError)) { yield return null; } if (FrontendCatalogSceneBootstrap.IsRequired &&
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadError,338,"d because FrontendCatalog did not load: "" + FrontendCatalogSceneBootstrap.LoadError); StartupProgress = 1f; yield break; } if (!legacyStorageMigrationReady)"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadSetting,354,"artupProgress = 1f; yield break; } try { LoadSetting(); } catch (System.Exception exception) { Debug.LogError( ""[GameMan"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadStatsAndAchievements,447," StartupProgress = 0.75f; yield return null; try { LoadStatsAndAchievements(); } catch (System.Exception exception) { Debug.LogError( ""[GameMan"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,465,tupProgress = 0.95f; IsStartupReady = true; yield return null; SaveUserInfo(); StatsRecorder.AddStatsNum(StatsEnum.GameOpenNum); yield return null; SaveSAInfo();
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSAInfo,471," StatsRecorder.AddStatsNum(StatsEnum.GameOpenNum); yield return null; SaveSAInfo(); StartupProgress = 1f; } private bool TryLoadSaveFile( string file, string director"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadSaveInternal,483," if (!TryReadUserProfile(directory, out var save)) return false; LoadSaveInternal(save, directory, true); return LocalPlayerSave != null; } private bool TryLoadLastSave() {"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,505,"yLoadFirstAvailableSave() { lastSavePath = """"; if (!Directory.Exists(SavePath)) { try { Directory.CreateDirectory(SavePath); }"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,509,"ePath)) { try { Directory.CreateDirectory(SavePath); } catch (System.Exception exception) { Debug.LogError(""[GameManag"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,513," { Debug.LogError(""[GameManager] Could not create save directory '"" + SavePath + ""': "" + exception.Message); return false; } return false; }"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,524,ories; try { directories = new DirectoryInfo(SavePath).GetDirectories(); } catch (System.Exception exception) { Debug.LogError(
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,530," ""[GameManager] Could not enumerate save directories '"" + SavePath + ""': "" + exception.Message); return false; } for (int i = 0; i < directories.Length; i++)"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadAcvSave,563, if (AcvmentManager.Instance != null) { AcvmentManager.Instance.LoadAcvSave(); } } private void LoadStatsAndAchievements() { // A profile switch must never inherit th
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadStatsAndAchievements,567, { AcvmentManager.Instance.LoadAcvSave(); } } private void LoadStatsAndAchievements() { // A profile switch must never inherit the previous player's statistics. StatsAcvSave = new Sta
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadAcvSave,581,f (AcvmentManager.Instance != null) { AcvmentManager.Instance.LoadAcvSave(); } return; } string file = Path.Combine( lastSa
+Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,641," TryWriteSaveFile( file, Encrypt(JsonUtility.ToJson(StatsAcvSave)), ""Migrated statistics and achievements"" );"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadAcvSave,667, if (AcvmentManager.Instance != null) { AcvmentManager.Instance.LoadAcvSave(); } if (LocalPlayerSave != null && LocalPlayerSave.UnlockedPlants != null &&
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLvInfo,697,0; if (series > 0 && mapSelection.TrySelectSeries(series)) { LoadLvInfo(series); } else if (mapSelection.TrySelectSeries(1)) { LoadLvInfo(1); }
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLvInfo,701,eries); } else if (mapSelection.TrySelectSeries(1)) { LoadLvInfo(1); } if (LevelSelector.Instance != null) { LevelSelector.Instance.LoadLastLv();
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLastLv,706," if (LevelSelector.Instance != null) { LevelSelector.Instance.LoadLastLv(); } } public void LoadSave( UserSave save, string path) { if (save == nul"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadSave,710," { LevelSelector.Instance.LoadLastLv(); } } public void LoadSave( UserSave save, string path) { if (save == null || string.IsNullOrWhiteSpace(sa"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadSaveInternal,724,"utside the managed save directory."" ); return; } LoadSaveInternal( save, Path.GetFullPath(path), false ); } private void LoadSaveInt"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadSaveInternal,731," Path.GetFullPath(path), false ); } private void LoadSaveInternal( UserSave save, string path, bool startupLoad) { if (save == null) retu"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,744,e. if (!startupLoad && LocalPlayerSave != null) { SaveUserInfo(); SaveSAInfo(); } lastSavePath = path; if (!startupLoad)
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSAInfo,745,&& LocalPlayerSave != null) { SaveUserInfo(); SaveSAInfo(); } lastSavePath = path; if (!startupLoad) { SaveSet
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSetting,752, lastSavePath = path; if (!startupLoad) { SaveSetting(); } } LocalPlayerSave = save; if (ChatInput.Instance != null) {
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadStartScence,865, if (StartSceneManager.Instance != null) { StartSceneManager.Instance.LoadStartScence(false); } if (!startupLoad) { SaveUserInfo(); FirstLoadLvSeries();
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,870,stance.LoadStartScence(false); } if (!startupLoad) { SaveUserInfo(); FirstLoadLvSeries(); LoadStatsAndAchievements(); } } public void SaveUser
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadStatsAndAchievements,874,oad) { SaveUserInfo(); FirstLoadLvSeries(); LoadStatsAndAchievements(); } } public void SaveUserInfo() { if (LocalPlayerSave == null || !IsValidPro
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,878,LoadLvSeries(); LoadStatsAndAchievements(); } } public void SaveUserInfo() { if (LocalPlayerSave == null || !IsValidProfileDirectory(lastSavePath)) {
+Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,980,"eFileName ); TryWriteSaveFile( file, Encrypt(JsonUtility.ToJson(LocalPlayerSave)), ""Player save"" ); } public void SaveSAInfo() { if (St"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSAInfo,985,"ity.ToJson(LocalPlayerSave)), ""Player save"" ); } public void SaveSAInfo() { if (StatsAcvSave == null || !IsValidProfileDirectory(lastSavePath)) { r"
+Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1001,"eFileName ); TryWriteSaveFile( file, Encrypt(JsonUtility.ToJson(StatsAcvSave)), ""Statistics and achievements save"" ); } public void AddNewPlant("
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveUserInfo,1030, } LocalPlayerSave.UnlockedPlants.Add( plantType ); SaveUserInfo(); if (LocalPlayerSave.UnlockedPlants.Count >= 49 && AcvmentManager.Instance != null) {
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLvInfo,1049,"ies(CurrLvSeries); if (currentSeries == 0 || series != currentSeries) LoadLvInfo(series); List<LvSave> targetSaves = LevelProgressStore.GetSaves(CurrLvSeries, LVid); if (targetSaves ="
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadLvInfo,1065,"LVid) return save; } return null; } public void LoadLvInfo(int SeriesId) { if (!TryGetSelectedSeriesCounts( out int adventure, out int"
+Assets/Scripts/00_Core/GameManager.cs,save-load,Load,1085," ""Wsave"" + SeriesId + FixedInfo.FileExtension); CurrLvSeries = LevelProgressStore.Load( file, legacyFile, SeriesId, adventure, miniGame,"
+Assets/Scripts/00_Core/GameManager.cs,save-load,Save,1100,": "" + loadedFromPath); if (migratedAlternateFile) LevelProgressStore.Save(file, CurrLvSeries, keyChars, ""Migrated level progress""); } public bool TryGetSelectedSeriesCounts( ou"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveLvInfo,1123, miniGameCount = 0; puzzleCount = 0; return false; } public void SaveLvInfo(bool saveCurrLv) { if (CurrLvSeries == null || LV.Instance == null || !IsValidProfi
+Assets/Scripts/00_Core/GameManager.cs,save-load,Save,1158,", ""Wsave"" + series + "".config"" ); LevelProgressStore.Save(file, CurrLvSeries, keyChars); } private bool IsValidProfileDirectory(string path) { return Profil"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1163,"ory(string path) { return ProfileStorageService.IsValidProfileDirectory(path, SavePath); } private void LoadSetting() { string file = Path.Combine( SavePath,"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadSetting,1166,"rn ProfileStorageService.IsValidProfileDirectory(path, SavePath); } private void LoadSetting() { string file = Path.Combine( SavePath, FixedInfo.SettingInfo"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1170," void LoadSetting() { string file = Path.Combine( SavePath, FixedInfo.SettingInfoName ); int qualityLevelCount = QualitySettings.names != null"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveInit,1191,e != null && UIManager.Instance.SetPanel != null) UIManager.Instance.SetPanel.SaveInit(setting); lastSavePath = ResolveSavedProfilePath(setting.lastLoadSavePath); if (!string.IsNullOrWhiteS
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveSetting,1202,"d.""); } Screen.fullScreen = setting.isFullScreen; } public void SaveSetting() { if (string.IsNullOrEmpty(SavePath)) return; var setPanel = UIManager.Instance != n"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1204,isFullScreen; } public void SaveSetting() { if (string.IsNullOrEmpty(SavePath)) return; var setPanel = UIManager.Instance != null ? UIManager.Instance.SetPanel
+Assets/Scripts/00_Core/GameManager.cs,save-load,Save,1253,"stenceContext.CardSelector; currentSetting = setting; GameSettingsStore.Save( Path.Combine(SavePath, FixedInfo.SettingInfoName), setting ); } private bool"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1254," currentSetting = setting; GameSettingsStore.Save( Path.Combine(SavePath, FixedInfo.SettingInfoName), setting ); } private bool IsManagedCustomContentFile(string f"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomMapFile,1291," path: "" + exception.Message); return false; } } public bool SaveCustomMapFile(CustomMapSave map) { if (map == null || !IsManagedCustomContentFile(map.SavePath, ""maps"")) retu"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1293,"pFile(CustomMapSave map) { if (map == null || !IsManagedCustomContentFile(map.SavePath, ""maps"")) return false; return TryWriteSaveFile( map.SavePath, Encrypt(Jso"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1297,"ath, ""maps"")) return false; return TryWriteSaveFile( map.SavePath, Encrypt(JsonUtility.ToJson(map)), ""Custom map"" ); } public bool SaveCustomLev"
+Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1298,"rn false; return TryWriteSaveFile( map.SavePath, Encrypt(JsonUtility.ToJson(map)), ""Custom map"" ); } public bool SaveCustomLevelFile(CustomLevelSave level)"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomLevelFile,1303,"rypt(JsonUtility.ToJson(map)), ""Custom map"" ); } public bool SaveCustomLevelFile(CustomLevelSave level) { if (level == null || !IsManagedCustomContentFile(level.SavePath, ""levels""))"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1305,"stomLevelSave level) { if (level == null || !IsManagedCustomContentFile(level.SavePath, ""levels"")) return false; return TryWriteSaveFile( level.SavePath, Encrypt"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1309," ""levels"")) return false; return TryWriteSaveFile( level.SavePath, Encrypt(JsonUtility.ToJson(level)), ""Custom level"" ); } private bool DeleteMa"
+Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1310," false; return TryWriteSaveFile( level.SavePath, Encrypt(JsonUtility.ToJson(level)), ""Custom level"" ); } private bool DeleteManagedCustomContentFile( s"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1359,ference(CustomMapSave map) { if (map == null || string.IsNullOrWhiteSpace(map.SavePath)) return string.Empty; string mapFileName = Path.GetFileName(map.SavePath); if (string.IsN
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1362,ath)) return string.Empty; string mapFileName = Path.GetFileName(map.SavePath); if (string.IsNullOrEmpty(mapFileName)) return string.Empty; List<CustomLevelSave> levels
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1366,ty(mapFileName)) return string.Empty; List<CustomLevelSave> levels = LoadCustomLevelFileInternal(false); if (levels == null) return string.Empty; for (int i = 0; i < levels.Count; i++)
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1429," return false; } return DeleteManagedCustomContentFile( map.SavePath, ""maps"", ""custom map"" ); } public bool DeleteCustomLevelFile(CustomLevelSave l"
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1439,"return level != null && DeleteManagedCustomContentFile( level.SavePath, ""levels"", ""custom level"" ); } public List<CustomMapSave> LoadCust"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFile,1445,"els"", ""custom level"" ); } public List<CustomMapSave> LoadCustomMapFile() { return LoadCustomMapFileInternal(true); } public List<CustomMapSave> LoadCustomMapFile(bool cr"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1447, ); } public List<CustomMapSave> LoadCustomMapFile() { return LoadCustomMapFileInternal(true); } public List<CustomMapSave> LoadCustomMapFile(bool createDefault) { return LoadCustomMapFi
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFile,1450, { return LoadCustomMapFileInternal(true); } public List<CustomMapSave> LoadCustomMapFile(bool createDefault) { return LoadCustomMapFileInternal(createDefault); } private List<CustomMapSav
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1452, public List<CustomMapSave> LoadCustomMapFile(bool createDefault) { return LoadCustomMapFileInternal(createDefault); } private List<CustomMapSave> LoadCustomMapFileInternal(bool createDefault) { List
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1455, return LoadCustomMapFileInternal(createDefault); } private List<CustomMapSave> LoadCustomMapFileInternal(bool createDefault) { List<CustomMapSave> list = new List<CustomMapSave>(); string pat
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1542,l) map.tileTypes = new List<TileType>(); map.SavePath = canonicalPath; loadedCanonicalPaths.Add(canonicalPath); if (isLegacyFile ||
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomMapFile,1547," if (isLegacyFile || isBackupFile) { SaveCustomMapFile(map); Debug.Log( ""[GameManager] Recovered custom map from "" +"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomMapFileInternal,1571," try { CreateNewCustomMap(); return LoadCustomMapFileInternal(false); } catch (System.Exception exception) { Debug.LogError(""[Gam"
+Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1637," TryWriteSaveFile( Path.Combine(path, name + "".config""), Encrypt(JsonUtility.ToJson(map)), ""Default custom map"" ); } public List<CustomLevelSave> LoadCustomLevelFile()"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFile,1642,"ap)), ""Default custom map"" ); } public List<CustomLevelSave> LoadCustomLevelFile() { return LoadCustomLevelFileInternal(true); } private List<CustomLevelSave> LoadCustomLevelFileI"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1644, ); } public List<CustomLevelSave> LoadCustomLevelFile() { return LoadCustomLevelFileInternal(true); } private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault) { List<Cust
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1647, return LoadCustomLevelFileInternal(true); } private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault) { List<CustomLevelSave> list = new List<CustomLevelSave>(); string
+Assets/Scripts/00_Core/GameManager.cs,save-load,SavePath,1733, level.mapTypes = new List<MapType>(); level.SavePath = canonicalPath; loadedCanonicalPaths.Add(canonicalPath); if (isLegacyFile ||
+Assets/Scripts/00_Core/GameManager.cs,save-load,SaveCustomLevelFile,1738," if (isLegacyFile || isBackupFile) { SaveCustomLevelFile(level); Debug.Log( ""[GameManager] Recovered custom level from "" +"
+Assets/Scripts/00_Core/GameManager.cs,save-load,LoadCustomLevelFileInternal,1762," try { CreateNewCustomLv(); return LoadCustomLevelFileInternal(false); } catch (System.Exception exception) { Debug.LogError(""[Gam"
+Assets/Scripts/00_Core/GameManager.cs,save-load,JsonUtility,1833," TryWriteSaveFile( Path.Combine(path, name + "".config""), Encrypt(JsonUtility.ToJson(level)), ""Default custom level"" ); } }"
 Assets/Scripts/00_Core/GameManager.cs,unity-callback,Awake,210,
-Assets/Scripts/00_Core/GameManager.cs,unity-callback,Start,298,
+Assets/Scripts/00_Core/GameManager.cs,unity-callback,Start,297,
 Assets/Scripts/00_Core/GameManager.cs,contract-string,"""[GameManager] Resources/GameConf is missing. Gameplay prefab creation will be unavailable.""",238,
 Assets/Scripts/00_Core/GameManager.cs,contract-string,"""[GameManager] Resources/AudioConf is missing. Audio configuration will use component defaults.""",240,
 Assets/Scripts/00_Core/GameSettingsStore.cs,save-load,SaveClass,2,"using System.IO; using SaveClass; using UnityEngine; /// <summary> /// Loads, normalizes and persists the settings data contract without applying /// p"
@@ -1409,18 +1413,18 @@ Assets/Scripts/00_Core/PerformanceMode.cs,component-lookup,GetComponentInParent<
 Assets/Scripts/00_Core/PerformanceMode.cs,component-lookup,GetComponentInParent<ZombieBase>(,255, = system.GetComponentInParent<PlantBase>(true) != null || system.GetComponentInParent<ZombieBase>(true) != null || system.GetComponentInParent<BulletBase>(true) != null; if (!belongsToGameplayObjec
 Assets/Scripts/00_Core/PerformanceMode.cs,component-lookup,GetComponentInParent<BulletBase>(,256,| system.GetComponentInParent<ZombieBase>(true) != null || system.GetComponentInParent<BulletBase>(true) != null; if (!belongsToGameplayObject) { Animator particleAnimator = system.GetCompon
 Assets/Scripts/00_Core/PerformanceMode.cs,component-lookup,GetComponent<Animator>(,260, if (!belongsToGameplayObject) { Animator particleAnimator = system.GetComponent<Animator>(); if (particleAnimator != null && !particleAnimatorStates.ContainsKey(particleAnimator))
-Assets/Scripts/00_Core/PlantManager.cs,pooling,GetObj(,201,"ant type: "" + type); return null; } GameObject plantObject = PoolManager.Instance.GetObj(prefab); if (plantObject == null) return null; PlantBase component = plantObject.GetComponent<PlantBase>(); if"
-Assets/Scripts/00_Core/PlantManager.cs,spatial,GetCurrMap(,161,"nt; i++) { if (list[i] != null && MapManager.Instance != null && MapManager.Instance.GetCurrMap(list[i].transform.position) == map) { num++; list[i].Dead(isFlat: false, 0f, synClient: true, deadRattle: fal"
-Assets/Scripts/00_Core/PlantManager.cs,spatial,PlantConfirm(,352,"nt(newPlant, thisGrid, -2, null)) { if (!seedBankPlantTransformationContext.PlantConfirm(newPlant, thisGrid, -2, 3, null) && newPlant != null) UnityEngine.Object.Destroy(newPlant.gameObject); }"
-Assets/Scripts/00_Core/PlantManager.cs,save-load,LoadLvStartPlant,315,"one => GameManager.Instance.GameConf.MoonTombStone, _ => null, }; } public void LoadLvStartPlant() { if (GameManager.Instance == null || GameManager.Instance.isClient || LV.Instance == null || LV.Instance.St"
-Assets/Scripts/00_Core/PlantManager.cs,component-lookup,GetComponent<PlantBase>(,205,"(prefab); if (plantObject == null) return null; PlantBase component = plantObject.GetComponent<PlantBase>(); if (component == null) { Debug.LogError(""[PlantManager] Plant prefab has no PlantBase component: "" + prefab.na"
-Assets/Scripts/00_Core/PlantManager.cs,component-lookup,GetComponent<WallNut>(,215,"ype == PlantType.HugeNut || type == PlantType.WallNut) { WallNut wallNut = component.GetComponent<WallNut>(); if (wallNut == null) { Debug.LogError(""[PlantManager] WallNut prefab is missing WallNut component: "" + pref"
-Assets/Scripts/00_Core/PlantManager.cs,component-lookup,GetComponent<Repeater>(,226,"tType.Repeater || type == PlantType.RepeaterReverse) { Repeater repeater = component.GetComponent<Repeater>(); if (repeater == null) { Debug.LogError(""[PlantManager] Repeater prefab is missing Repeater component: "" + p"
+Assets/Scripts/00_Core/PlantManager.cs,pooling,GetObj(,202,"ant type: "" + type); return null; } GameObject plantObject = PoolManager.Instance.GetObj(prefab); if (plantObject == null) return null; PlantBase component = plantObject.GetComponent<PlantBase>(); if"
+Assets/Scripts/00_Core/PlantManager.cs,spatial,GetCurrMap(,162,"nt; i++) { if (list[i] != null && MapManager.Instance != null && MapManager.Instance.GetCurrMap(list[i].transform.position) == map) { num++; list[i].Dead(isFlat: false, 0f, synClient: true, deadRattle: fal"
+Assets/Scripts/00_Core/PlantManager.cs,spatial,PlantConfirm(,353,"nt(newPlant, thisGrid, -2, null)) { if (!seedBankPlantTransformationContext.PlantConfirm(newPlant, thisGrid, -2, 3, null) && newPlant != null) UnityEngine.Object.Destroy(newPlant.gameObject); }"
+Assets/Scripts/00_Core/PlantManager.cs,save-load,LoadLvStartPlant,316,"one => GameManager.Instance.GameConf.MoonTombStone, _ => null, }; } public void LoadLvStartPlant() { if (GameManager.Instance == null || GameManager.Instance.isClient || LV.Instance == null || LV.Instance.St"
+Assets/Scripts/00_Core/PlantManager.cs,component-lookup,GetComponent<PlantBase>(,206,"(prefab); if (plantObject == null) return null; PlantBase component = plantObject.GetComponent<PlantBase>(); if (component == null) { Debug.LogError(""[PlantManager] Plant prefab has no PlantBase component: "" + prefab.na"
+Assets/Scripts/00_Core/PlantManager.cs,component-lookup,GetComponent<WallNut>(,216,"ype == PlantType.HugeNut || type == PlantType.WallNut) { WallNut wallNut = component.GetComponent<WallNut>(); if (wallNut == null) { Debug.LogError(""[PlantManager] WallNut prefab is missing WallNut component: "" + pref"
+Assets/Scripts/00_Core/PlantManager.cs,component-lookup,GetComponent<Repeater>(,227,"tType.Repeater || type == PlantType.RepeaterReverse) { Repeater repeater = component.GetComponent<Repeater>(); if (repeater == null) { Debug.LogError(""[PlantManager] Repeater prefab is missing Repeater component: "" + p"
 Assets/Scripts/00_Core/PlantManager.cs,unity-callback,Awake,30,
-Assets/Scripts/00_Core/PlantManager.cs,contract-string,"""[PlantManager] No prefab configured for plant type: """,197,
-Assets/Scripts/00_Core/PlantManager.cs,contract-string,"""[PlantManager] Plant prefab has no PlantBase component: """,208,
-Assets/Scripts/00_Core/PlantManager.cs,contract-string,"""[PlantManager] WallNut prefab is missing WallNut component: """,218,
-Assets/Scripts/00_Core/PlantManager.cs,contract-string,"""[PlantManager] Repeater prefab is missing Repeater component: """,229,
+Assets/Scripts/00_Core/PlantManager.cs,contract-string,"""[PlantManager] No prefab configured for plant type: """,198,
+Assets/Scripts/00_Core/PlantManager.cs,contract-string,"""[PlantManager] Plant prefab has no PlantBase component: """,209,
+Assets/Scripts/00_Core/PlantManager.cs,contract-string,"""[PlantManager] WallNut prefab is missing WallNut component: """,219,
+Assets/Scripts/00_Core/PlantManager.cs,contract-string,"""[PlantManager] Repeater prefab is missing Repeater component: """,230,
 Assets/Scripts/00_Core/ProfileStorageService.cs,save-load,SaveClass,2,"using System.IO; using SaveClass; using UnityEngine; /// <summary> /// Owns profile-file validation, encryption and durable file operations. /// GameMa"
 Assets/Scripts/00_Core/ProfileStorageService.cs,save-load,Save,72,".Exception recoveryException) { Debug.LogError(""[GameManager] Save recovery also failed for '"" + path + ""': "" + recoveryException.Message); } Debug.LogError(""[Ga"
 Assets/Scripts/00_Core/ProfileStorageService.cs,save-load,SaveUserProfile,80,""" + exception.Message); return false; } } public static bool SaveUserProfile(UserSave save, string profileDirectory, string saveRoot, char[] keyChars) { if (save == null ||"
@@ -1785,22 +1789,23 @@ Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,unity-callback,Awake,24,
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,unity-callback,OnEnable,31,
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,contract-string,"""anim_open_pot""",807,
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,contract-string,"""anim_whack_zombie""",808,
-Assets/Scripts/03_Multiplayer/ChatInput.cs,coroutine,StartCoroutine(,138,"); } } UIManager.Instance.IsChatBoxOpen = false; } public void SlashOpen() { StartCoroutine(Slash()); } private IEnumerator Slash() { yield return new WaitForFixedUpdate(); InputField.text = ""/""; InputF"
-Assets/Scripts/03_Multiplayer/ChatInput.cs,spatial,PlantConfirm(,670,"heckPlant(newPlant, gridList[i], -2, null)) { if (seedBankCommandContext.PlantConfirm(newPlant, gridList[i], -2, 0, null)) num++; else if (newPlant != null) UnityEngine.Object.D"
-Assets/Scripts/03_Multiplayer/ChatInput.cs,save-load,SaveUserInfo,335,"antType))) { GameManager.Instance.AddNewPlant(value); } GameManager.Instance.SaveUserInfo(); AddMessage(""植物已全部解锁"", new Color32(123, 123, 123, byte.MaxValue)); } else if (str[1].ToLower() == ""level"") {"
-Assets/Scripts/03_Multiplayer/ChatInput.cs,save-load,SaveLvInfo,361,"er.Instance.CurrLvSeries.LvSavesPuzzle[k].PassNum = 1; } } GameManager.Instance.SaveLvInfo(saveCurrLv: false); AddMessage(""当前系列关卡已全部解锁"", new Color32(123, 123, 123, byte.MaxValue)); } else if (str[1].ToLo"
-Assets/Scripts/03_Multiplayer/ChatInput.cs,save-load,SaveUserInfo,370,"rue; GameManager.Instance.LocalPlayerSave.ShovelUnLock = true; GameManager.Instance.SaveUserInfo(); StartSceneManager.Instance.LoadStartScence(PlayAnim: false); AddMessage(""商店图鉴沼泽已全部解锁"", new Color32(123, 123, 1"
-Assets/Scripts/03_Multiplayer/ChatInput.cs,save-load,LoadStartScence,371,"hovelUnLock = true; GameManager.Instance.SaveUserInfo(); StartSceneManager.Instance.LoadStartScence(PlayAnim: false); AddMessage(""商店图鉴沼泽已全部解锁"", new Color32(123, 123, 123, byte.MaxValue)); } else { CommandErr"
-Assets/Scripts/03_Multiplayer/ChatInput.cs,save-load,SaveUserInfo,956,"lse { GameManager.Instance.LocalPlayerSave.CmdEnable = true; GameManager.Instance.SaveUserInfo(); AddMessage(""指令已启用"", new Color32(123, 123, 123, byte.MaxValue)); } } private void MoneyCommand(string[] str)"
+Assets/Scripts/03_Multiplayer/ChatInput.cs,coroutine,StartCoroutine(,144,"); } } UIManager.Instance.IsChatBoxOpen = false; } public void SlashOpen() { StartCoroutine(Slash()); } private IEnumerator Slash() { yield return new WaitForFixedUpdate(); InputField.text = ""/""; InputF"
+Assets/Scripts/03_Multiplayer/ChatInput.cs,spatial,PlantConfirm(,676,"heckPlant(newPlant, gridList[i], -2, null)) { if (seedBankCommandContext.PlantConfirm(newPlant, gridList[i], -2, 0, null)) num++; else if (newPlant != null) UnityEngine.Object.D"
+Assets/Scripts/03_Multiplayer/ChatInput.cs,save-load,SaveUserInfo,341,"antType))) { GameManager.Instance.AddNewPlant(value); } GameManager.Instance.SaveUserInfo(); AddMessage(""植物已全部解锁"", new Color32(123, 123, 123, byte.MaxValue)); } else if (str[1].ToLower() == ""level"") {"
+Assets/Scripts/03_Multiplayer/ChatInput.cs,save-load,SaveLvInfo,367,"er.Instance.CurrLvSeries.LvSavesPuzzle[k].PassNum = 1; } } GameManager.Instance.SaveLvInfo(saveCurrLv: false); AddMessage(""当前系列关卡已全部解锁"", new Color32(123, 123, 123, byte.MaxValue)); } else if (str[1].ToLo"
+Assets/Scripts/03_Multiplayer/ChatInput.cs,save-load,SaveUserInfo,376,"rue; GameManager.Instance.LocalPlayerSave.ShovelUnLock = true; GameManager.Instance.SaveUserInfo(); StartSceneManager.Instance.LoadStartScence(PlayAnim: false); AddMessage(""商店图鉴沼泽已全部解锁"", new Color32(123, 123, 1"
+Assets/Scripts/03_Multiplayer/ChatInput.cs,save-load,LoadStartScence,377,"hovelUnLock = true; GameManager.Instance.SaveUserInfo(); StartSceneManager.Instance.LoadStartScence(PlayAnim: false); AddMessage(""商店图鉴沼泽已全部解锁"", new Color32(123, 123, 123, byte.MaxValue)); } else { CommandErr"
+Assets/Scripts/03_Multiplayer/ChatInput.cs,save-load,SaveUserInfo,962,"lse { GameManager.Instance.LocalPlayerSave.CmdEnable = true; GameManager.Instance.SaveUserInfo(); AddMessage(""指令已启用"", new Color32(123, 123, 123, byte.MaxValue)); } } private void MoneyCommand(string[] str)"
 Assets/Scripts/03_Multiplayer/ChatInput.cs,unity-callback,Awake,39,
-Assets/Scripts/03_Multiplayer/ChatInput.cs,unity-callback,Update,56,
-Assets/Scripts/03_Multiplayer/ChatInput.cs,unity-callback,Start,279,
-Assets/Scripts/03_Multiplayer/ChatInput.cs,contract-string,"""plant""",329,
-Assets/Scripts/03_Multiplayer/ChatInput.cs,contract-string,"""plant""",801,
-Assets/Scripts/03_Multiplayer/ChatInput.cs,contract-string,"""zombie""",817,
-Assets/Scripts/03_Multiplayer/ChatInput.cs,contract-string,"""plantinvincible""",852,
-Assets/Scripts/03_Multiplayer/ChatInput.cs,contract-string,"""zombieinvincible""",869,
-Assets/Scripts/03_Multiplayer/ChatInput.cs,contract-string,"""plantdontsleep""",886,
+Assets/Scripts/03_Multiplayer/ChatInput.cs,unity-callback,OnDestroy,45,
+Assets/Scripts/03_Multiplayer/ChatInput.cs,unity-callback,Update,62,
+Assets/Scripts/03_Multiplayer/ChatInput.cs,unity-callback,Start,285,
+Assets/Scripts/03_Multiplayer/ChatInput.cs,contract-string,"""plant""",335,
+Assets/Scripts/03_Multiplayer/ChatInput.cs,contract-string,"""plant""",807,
+Assets/Scripts/03_Multiplayer/ChatInput.cs,contract-string,"""zombie""",823,
+Assets/Scripts/03_Multiplayer/ChatInput.cs,contract-string,"""plantinvincible""",858,
+Assets/Scripts/03_Multiplayer/ChatInput.cs,contract-string,"""zombieinvincible""",875,
+Assets/Scripts/03_Multiplayer/ChatInput.cs,contract-string,"""plantdontsleep""",892,
 Assets/Scripts/03_Multiplayer/ChatTextGroup.cs,component-lookup,GetComponent<ChatText>(,64,n; ChatText component = Instantiate(ChatTextPrefab) .GetComponent<ChatText>(); if (component == null) { Destroy(component != null ? component.gameObjec
 Assets/Scripts/03_Multiplayer/ChatTextGroup.cs,unity-callback,Awake,21,
 Assets/Scripts/03_Multiplayer/ChatTextGroup.cs,unity-callback,Update,29,
@@ -1826,7 +1831,7 @@ Assets/Scripts/03_Multiplayer/PlayerManager.cs,dynamic-dispatch,Invoke(,108,sour
 Assets/Scripts/03_Multiplayer/PlayerManager.cs,dynamic-dispatch,Invoke(,134,urcePresentation?.SetMoonAmount(moonNumTeam.ToString()); SunNumUpdateAction?.Invoke(); if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null) {
 Assets/Scripts/03_Multiplayer/PlayerManager.cs,dynamic-dispatch,Invoke(,189,"MoonAmount(""无限""); sunInfinite = true; SunNumUpdateAction?.Invoke(); } else { sunInfinite = false; if (GameManager.Ins"
 Assets/Scripts/03_Multiplayer/PlayerManager.cs,dynamic-dispatch,Invoke(,210,eam : moonNum).ToString() ); SunNumUpdateAction?.Invoke(); } else { SunNum = MoonNum = SunNumTeam = MoonNumT
-Assets/Scripts/03_Multiplayer/PlayerManager.cs,dynamic-dispatch,Invoke(,400,(useTeamPool ? moonNumTeam : moonNum).ToString()); } SunNumUpdateAction?.Invoke(); } public void ClearCardUpdateEvent() { SunNumUpdateAction = null; } public void ResetSunNum() {
+Assets/Scripts/03_Multiplayer/PlayerManager.cs,dynamic-dispatch,Invoke(,397,(useTeamPool ? moonNumTeam : moonNum).ToString()); } SunNumUpdateAction?.Invoke(); } public void ClearCardUpdateEvent() { SunNumUpdateAction = null; } public void ResetSunNum() {
 Assets/Scripts/03_Multiplayer/PlayerManager.cs,unity-callback,Awake,231,
 Assets/Scripts/03_Multiplayer/PvPButton.cs,animator,SetFloat(,14,".isOnline) { REnderer.enabled = true; MyRenderer.material.SetFloat(""_Brightness"", 1.3f); AudioManager.Instance.PlayEFAudio( GameManager.Instance.AudioConf.Ble"
 Assets/Scripts/03_Multiplayer/PvPButton.cs,animator,SetFloat(,27,"te void OnMouseExit() { REnderer.enabled = false; MyRenderer.material.SetFloat(""_Brightness"", 1f); } private void OnMouseDown() { if (!MyTool.IsPointerOverGameObject() && GameMan"
@@ -1933,7 +1938,7 @@ Assets/Scripts/05_UI/CreatePanel.cs,spatial,PlacePlant(,1016,id.Position); } } }
 Assets/Scripts/05_UI/CreatePanel.cs,save-load,SaveClass,2,using System.Collections.Generic; using SaveClass; using UnityEngine; using UnityEngine.UI; public class CreatePanel : MonoBehaviour { public static CreatePanel Instan
 Assets/Scripts/05_UI/CreatePanel.cs,save-load,SaveCurrMap,1298,"leTypes != null) currMapSave.tileTypes.Clear(); if (!CustomScence.Instance.mapPanel.SaveCurrMap()) { Debug.LogError(""[CreatePanel] Custom map save failed; keeping the editor open so the user can retry.""); re"
 Assets/Scripts/05_UI/CreatePanel.cs,unity-callback,Awake,102,
-Assets/Scripts/05_UI/CreatePanel.cs,unity-callback,OnDestroy,109,
+Assets/Scripts/05_UI/CreatePanel.cs,unity-callback,OnDestroy,108,
 Assets/Scripts/05_UI/CreatePanel.cs,unity-callback,Start,180,
 Assets/Scripts/05_UI/CreatePanel.cs,unity-callback,Update,192,
 Assets/Scripts/05_UI/CustomLevelPanel.cs,save-load,SaveClass,3,using System.Collections.Generic; using System.IO; using SaveClass; using UnityEngine; using UnityEngine.UI; public class CustomLevelPanel : MonoBehaviour { public Transform ListConten
@@ -2086,54 +2091,54 @@ Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,112," } public void On
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,114,"PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( byte.MaxValue, byte.MaxValue,"
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,127," } public void OnPointerExit( PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( 250,"
 Assets/Scripts/05_UI/SaveOption.cs,save-load,SaveNameText,129,"PointerEventData eventData) { if (SaveNameText != null) { SaveNameText.color = new Color32( 250, 220, 80,"
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1614,ate.RainPlant)) { if (!GameManager.Instance.isClient) StartCoroutine(RainCardSpawner()); return; } if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1627,"edBankType(type); transform.localScale = new Vector3(1.1f, 1.1f); StartCoroutine(DoMove(5.1f)); } if (LV.Instance.CurrBankType == BankType.SlotMachine && AuxiliaryPresentat"
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StopAllCoroutines(,1647,aryPresentation.StartConveyorMoveBack(fade); } else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { tr
-Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1649, else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { transform.localPosition = new Vector3(
-Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,107,"=> CheckPlant(plant, grid, needSun, playerName); bool ISeedBankNetworkContext.PlantConfirm(PlantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, nee"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,109,"lantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, needSun, spCode, playerName); void ISeedBankNetworkContext.PlaceLikeColumn(Grid grid, PlantType plantTy"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,131,"=> CheckPlant(plant, grid, needSun, playerName); bool ISeedBankCommandContext.PlantConfirm(PlantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, nee"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,133,"lantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, needSun, spCode, playerName); void ISeedBankCommandContext.ChangeCard(int plantId, int cardId) => Chang"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1415," -1, Name)) { if (!PlantConfirm( newPlant, candidateGrid, -1,"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1487," NeedSun, PlacePlayer, this); } public bool PlantConfirm( PlantBase plant, Grid grid, int NeedSun, int SPcode, string PlacePlayer) {"
-Assets/Scripts/05_UI/SeedBank.cs,spatial,ReplacePlant(,1580," { NotStarted, Replaced, OldPlantRemoved } public void ReplacePlant( PlantBase plant, PlantType type) { TryReplacePlant(plant, type); } public PlantRep"
-Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,162,BankPersistenceContext.CardSelector => CardSelector; void ISeedBankPersistenceContext.LoadLastCard() => LoadLastCard(); [SerializeField] private int currSelectedId; public List<UIPlantCardAnimation> uICar
-Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,162,text.CardSelector => CardSelector; void ISeedBankPersistenceContext.LoadLastCard() => LoadLastCard(); [SerializeField] private int currSelectedId; public List<UIPlantCardAnimation> uICardAnims = n
-Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveSelectedCard,929,"transform.localScale = Vector3.zero; } } public void SaveSelectedCard() { SeedBankSelectionPersistenceService.Capture(slotList, LastSelectCard); if (GameManager.Instance"
-Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveUserInfo,935, if (GameManager.Instance == null) return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) r
-Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,938, return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) return; SeedBankSelectionPersis
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,420,ce = null; } private void Start() { seedBank = transform.GetComponent<SpriteRenderer>(); isFull = false; isCanClick = true; } private void Update() { if (Time.timeScale
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,680,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,746,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,787,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,831, = false; if (seedBank == null) seedBank = transform.GetComponent<SpriteRenderer>(); if (seedBank != null) { if (CardNum == 0) { isFull = true;
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,876,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
-Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,1132,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
-Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Awake,324,
-Assets/Scripts/05_UI/SeedBank.cs,unity-callback,OnDestroy,370,
-Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Start,417,
-Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Update,426,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",684,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",750,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",791,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot create card slots: CardSlot prefab is missing.""",868,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",880,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot add a card slot: CardSlot prefab is missing.""",1127,
-Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",1136,
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1627,ate.RainPlant)) { if (!GameManager.Instance.isClient) StartCoroutine(RainCardSpawner()); return; } if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1640,"edBankType(type); transform.localScale = new Vector3(1.1f, 1.1f); StartCoroutine(DoMove(5.1f)); } if (LV.Instance.CurrBankType == BankType.SlotMachine && AuxiliaryPresentat"
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StopAllCoroutines(,1660,aryPresentation.StartConveyorMoveBack(fade); } else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { tr
+Assets/Scripts/05_UI/SeedBank.cs,coroutine,StartCoroutine(,1662, else { StopAllCoroutines(); if (fade) StartCoroutine(DoMove(6.8f)); else { transform.localPosition = new Vector3(
+Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,108,"=> CheckPlant(plant, grid, needSun, playerName); bool ISeedBankNetworkContext.PlantConfirm(PlantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, nee"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,110,"lantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, needSun, spCode, playerName); void ISeedBankNetworkContext.PlaceLikeColumn(Grid grid, PlantType plantTy"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,132,"=> CheckPlant(plant, grid, needSun, playerName); bool ISeedBankCommandContext.PlantConfirm(PlantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, nee"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,134,"lantBase plant, Grid grid, int needSun, int spCode, string playerName) => PlantConfirm(plant, grid, needSun, spCode, playerName); void ISeedBankCommandContext.ChangeCard(int plantId, int cardId) => Chang"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1428," -1, Name)) { if (!PlantConfirm( newPlant, candidateGrid, -1,"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,PlantConfirm(,1500," NeedSun, PlacePlayer, this); } public bool PlantConfirm( PlantBase plant, Grid grid, int NeedSun, int SPcode, string PlacePlayer) {"
+Assets/Scripts/05_UI/SeedBank.cs,spatial,ReplacePlant(,1593," { NotStarted, Replaced, OldPlantRemoved } public void ReplacePlant( PlantBase plant, PlantType type) { TryReplacePlant(plant, type); } public PlantRep"
+Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,163,BankPersistenceContext.CardSelector => CardSelector; void ISeedBankPersistenceContext.LoadLastCard() => LoadLastCard(); [SerializeField] private int currSelectedId; public List<UIPlantCardAnimation> uICar
+Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,163,text.CardSelector => CardSelector; void ISeedBankPersistenceContext.LoadLastCard() => LoadLastCard(); [SerializeField] private int currSelectedId; public List<UIPlantCardAnimation> uICardAnims = n
+Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveSelectedCard,942,"transform.localScale = Vector3.zero; } } public void SaveSelectedCard() { SeedBankSelectionPersistenceService.Capture(slotList, LastSelectCard); if (GameManager.Instance"
+Assets/Scripts/05_UI/SeedBank.cs,save-load,SaveUserInfo,948, if (GameManager.Instance == null) return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) r
+Assets/Scripts/05_UI/SeedBank.cs,save-load,LoadLastCard,951, return; GameManager.Instance.SaveUserInfo(); } public void LoadLastCard() { if (LV.Instance == null || LastSelectCard == null) return; SeedBankSelectionPersis
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,433,ce = null; } private void Start() { seedBank = transform.GetComponent<SpriteRenderer>(); isFull = false; isCanClick = true; } private void Update() { if (Time.timeScale
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,693,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,759,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,800,ger.Instance.GameConf.CardSlot); PlantCard card = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (card == null) { if (cardObject != null) Object.Destroy(cardObject);
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<SpriteRenderer>(,844, = false; if (seedBank == null) seedBank = transform.GetComponent<SpriteRenderer>(); if (seedBank != null) { if (CardNum == 0) { isFull = true;
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,889,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
+Assets/Scripts/05_UI/SeedBank.cs,component-lookup,GetComponent<PlantCard>(,1145,nce.GameConf.CardSlot); PlantCard component = cardObject != null ? cardObject.GetComponent<PlantCard>() : null; if (component == null) { if (cardObject != null) Object.Destroy(cardOb
+Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Awake,325,
+Assets/Scripts/05_UI/SeedBank.cs,unity-callback,OnDestroy,377,
+Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Start,430,
+Assets/Scripts/05_UI/SeedBank.cs,unity-callback,Update,439,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",697,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",763,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",804,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot create card slots: CardSlot prefab is missing.""",881,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",893,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] Cannot add a card slot: CardSlot prefab is missing.""",1140,
+Assets/Scripts/05_UI/SeedBank.cs,contract-string,"""[SeedBank] CardSlot prefab is missing PlantCard.""",1149,
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,pooling,GetObj(,96,n == null) return; GameObject animationObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CardSlotAnimation); UIPlantCardAnimation animation = animationObject != null
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,pooling,GetObj(,129,n == null) return; GameObject animationObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CardSlotAnimation); UIPlantCardAnimation animation = animationObject != null
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,component-lookup,GetComponent<UIPlantCardAnimation>(,98, UIPlantCardAnimation animation = animationObject != null ? animationObject.GetComponent<UIPlantCardAnimation>() : null; if (animation == null) { if (animationObject != null)
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,component-lookup,GetComponent<UIPlantCardAnimation>(,131, UIPlantCardAnimation animation = animationObject != null ? animationObject.GetComponent<UIPlantCardAnimation>() : null; if (animation == null) { if (animationObject != null)
 Assets/Scripts/05_UI/SeedCChangePage.cs,component-lookup,GetComponent<Image>(,13,"public int BtnType; private void Awake() { LightImage = base.transform.Find(""Light"").GetComponent<Image>(); LightImage.transform.localScale = Vector3.zero; } public void OnPointerEnter(PointerEventData eventData) { Li"
 Assets/Scripts/05_UI/SeedCChangePage.cs,unity-callback,Awake,11,
-Assets/Scripts/05_UI/SeedChooser.cs,component-lookup,GetComponent<RectTransform>(,83,} } private void Awake() { Instance = this; rectTransform = GetComponent<RectTransform>(); ResolveDependencies(); if (seedBank == null) seedBank = SeedBank.Instance; Initi
-Assets/Scripts/05_UI/SeedChooser.cs,component-lookup,GetComponent<RectTransform>(,490," return; } if (rectTransform == null) rectTransform = GetComponent<RectTransform>(); if (rectTransform == null) { Debug.LogError( ""[SeedChooser] StartMove bl"
+Assets/Scripts/05_UI/SeedChooser.cs,component-lookup,GetComponent<RectTransform>(,83,} } private void Awake() { Instance = this; rectTransform = GetComponent<RectTransform>(); ResolveDependencies(); if (seedBank == null) seedBank = SeedBankCardChooserContextRegistr
+Assets/Scripts/05_UI/SeedChooser.cs,component-lookup,GetComponent<RectTransform>(,493," return; } if (rectTransform == null) rectTransform = GetComponent<RectTransform>(); if (rectTransform == null) { Debug.LogError( ""[SeedChooser] StartMove bl"
 Assets/Scripts/05_UI/SeedChooser.cs,unity-callback,Awake,79,
-Assets/Scripts/05_UI/SeedChooser.cs,unity-callback,OnEnable,212,
-Assets/Scripts/05_UI/SeedChooser.cs,unity-callback,OnDisable,217,
-Assets/Scripts/05_UI/SeedChooser.cs,unity-callback,OnDestroy,222,
-Assets/Scripts/05_UI/SeedChooser.cs,unity-callback,Update,229,
-Assets/Scripts/05_UI/SeedChooser.cs,contract-string,"""[SeedChooser] Prepare blocked: required network, profile, or UI references are missing.""",540,
+Assets/Scripts/05_UI/SeedChooser.cs,unity-callback,OnEnable,214,
+Assets/Scripts/05_UI/SeedChooser.cs,unity-callback,OnDisable,219,
+Assets/Scripts/05_UI/SeedChooser.cs,unity-callback,OnDestroy,224,
+Assets/Scripts/05_UI/SeedChooser.cs,unity-callback,Update,232,
+Assets/Scripts/05_UI/SeedChooser.cs,contract-string,"""[SeedChooser] Prepare blocked: required network, profile, or UI references are missing.""",543,
 Assets/Scripts/05_UI/SetPanel.cs,coroutine,StartCoroutine(,635,"rEmpty(text) && ChatInput.Instance != null) { StartCoroutine(WaitLimit()); ChatInput.Instance.SendMessageToAll( text, true"
 Assets/Scripts/05_UI/SetPanel.cs,save-load,SaveClass,3,using System.Collections; using System.Collections.Generic; using SaveClass; using UnityEngine; using UnityEngine.UI; public class SetPanel : MonoBehaviour { [System.NonSerialized] private I
 Assets/Scripts/05_UI/SetPanel.cs,save-load,SaveSetting,223,uttonSound(); if (GameManager.Instance != null) GameManager.Instance.SaveSetting(); } private void PlayButtonSound() { if (AudioManager.Instance == null || GameManager
@@ -2193,18 +2198,19 @@ Assets/Scripts/05_UI/UIPlantCardAnimation.cs,component-lookup,GetComponent<Image
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,unity-callback,Awake,22,
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,contract-string,"""[UIPlantCardAnimation] Cannot initialize card animation with missing references.""",42,
 Assets/Scripts/05_UI/UIPlantCardNC.cs,component-lookup,GetComponent<Image>(,95, } private void Awake() { if (cardImage == null) cardImage = GetComponent<Image>(); if (needText == null) needText = GetComponentInChildren<Text>(true); if (cardImage != n
-Assets/Scripts/05_UI/UIPlantCardNC.cs,component-lookup,GetComponentInChildren<Text>(,98, cardImage = GetComponent<Image>(); if (needText == null) needText = GetComponentInChildren<Text>(true); if (cardImage != null) OwnerSprite = cardImage.sprite; if (SeedBank.Instance != nul
+Assets/Scripts/05_UI/UIPlantCardNC.cs,component-lookup,GetComponentInChildren<Text>(,98, cardImage = GetComponent<Image>(); if (needText == null) needText = GetComponentInChildren<Text>(true); if (cardImage != null) OwnerSprite = cardImage.sprite; BindSeedBankContext(SeedBank
 Assets/Scripts/05_UI/UIPlantCardNC.cs,unity-callback,Awake,92,
-Assets/Scripts/05_UI/UIPlantCardNC.cs,unity-callback,Start,118,
-Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StopAllCoroutines(,300,Choosed = false; } } } public void ResetThis() { StopAllCoroutines(); if (Pages != null && Pages.Count > 0) { CurrPage = 0; } if (startButton
-Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StartCoroutine(,416, || seedBankContext == null) { return; } StartCoroutine( DoMove( ( (Vector2)Camera.main.WorldToScreenPoint(
-Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StartCoroutine(,441," } if (!GameManager.Instance.isClient || synClient) { StartCoroutine(DoMove(-800f, true)); } } public void Prepare() { isPrepare = !isPrepare; if (star"
-Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StopAllCoroutines(,578, } } } } public void ChooseOver() { StopAllCoroutines(); ClearAllChoose(); gameObject.SetActive(false); ResetThis(); } }
-Assets/Scripts/05_UI/ZombieChooser.cs,component-lookup,GetComponent<RectTransform>(,76,} } private void Awake() { Instance = this; rectTransform = GetComponent<RectTransform>(); if (SeedBank.Instance != null) BindSeedBankContext(SeedBank.Instance); } public void Bi
-Assets/Scripts/05_UI/ZombieChooser.cs,component-lookup,GetComponent<RectTransform>(,407, } } if (rectTransform == null) { rectTransform = GetComponent<RectTransform>(); } if (Camera.main == null || seedBankContext == null) { return;
-Assets/Scripts/05_UI/ZombieChooser.cs,component-lookup,GetComponent<RectTransform>(,468,ool isOut) { if (rectTransform == null) { rectTransform = GetComponent<RectTransform>(); } if (rectTransform == null) yield break; Vector3 vector = new Vect
+Assets/Scripts/05_UI/UIPlantCardNC.cs,unity-callback,Start,117,
+Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StopAllCoroutines(,307,Choosed = false; } } } public void ResetThis() { StopAllCoroutines(); if (Pages != null && Pages.Count > 0) { CurrPage = 0; } if (startButton
+Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StartCoroutine(,423, || seedBankContext == null) { return; } StartCoroutine( DoMove( ( (Vector2)Camera.main.WorldToScreenPoint(
+Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StartCoroutine(,448," } if (!GameManager.Instance.isClient || synClient) { StartCoroutine(DoMove(-800f, true)); } } public void Prepare() { isPrepare = !isPrepare; if (star"
+Assets/Scripts/05_UI/ZombieChooser.cs,coroutine,StopAllCoroutines(,585, } } } } public void ChooseOver() { StopAllCoroutines(); ClearAllChoose(); gameObject.SetActive(false); ResetThis(); } }
+Assets/Scripts/05_UI/ZombieChooser.cs,component-lookup,GetComponent<RectTransform>(,76,} } private void Awake() { Instance = this; rectTransform = GetComponent<RectTransform>(); BindSeedBankContext(SeedBankCardChooserContextRegistry.Current); } private void OnDestroy() {
+Assets/Scripts/05_UI/ZombieChooser.cs,component-lookup,GetComponent<RectTransform>(,414, } } if (rectTransform == null) { rectTransform = GetComponent<RectTransform>(); } if (Camera.main == null || seedBankContext == null) { return;
+Assets/Scripts/05_UI/ZombieChooser.cs,component-lookup,GetComponent<RectTransform>(,475,ool isOut) { if (rectTransform == null) { rectTransform = GetComponent<RectTransform>(); } if (rectTransform == null) yield break; Vector3 vector = new Vect
 Assets/Scripts/05_UI/ZombieChooser.cs,unity-callback,Awake,72,
-Assets/Scripts/05_UI/ZombieChooser.cs,unity-callback,Start,125,
+Assets/Scripts/05_UI/ZombieChooser.cs,unity-callback,OnDestroy,81,
+Assets/Scripts/05_UI/ZombieChooser.cs,unity-callback,Start,132,
 Assets/Scripts/00_Core/BootLoader/BootLoader.cs,save-load,LoadSceneAsync,39, if (!string.IsNullOrWhiteSpace(firstScene)) operation = SceneManager.LoadSceneAsync(firstScene); } catch (System.Exception exception) { Debug.LogError(
 Assets/Scripts/00_Core/BootLoader/BootLoader.cs,unity-callback,Start,26,
 Assets/Scripts/00_Core/BootLoader/BootLoader.cs,contract-string,"""[BootLoader] Could not start loading scene '""",44,

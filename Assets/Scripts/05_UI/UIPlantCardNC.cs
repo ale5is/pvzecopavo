@@ -100,8 +100,7 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
         if (cardImage != null)
             OwnerSprite = cardImage.sprite;
 
-        if (SeedBank.Instance != null)
-            BindSeedBankContext(SeedBank.Instance);
+        BindSeedBankContext(SeedBankCardChooserContextRegistry.Current);
     }
 
     public void BindSeedBankContext(ISeedBankCardChooserContext context)

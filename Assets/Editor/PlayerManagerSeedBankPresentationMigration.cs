@@ -30,9 +30,11 @@ namespace Pavo.EditorAudit
             GameObject bankSecondObject = new GameObject("PlayerManager Resource Presentation Bank Second");
             GameObject bankFirstObject = new GameObject("PlayerManager Resource Presentation Bank First");
             GameObject managerSecondObject = new GameObject("PlayerManager Resource Presentation Manager Second");
+            IPlayerManagerSeedBankContext previousContext = PlayerManagerSeedBankContextRegistry.Current;
 
             try
             {
+                PlayerManagerSeedBankContextRegistry.Unregister(previousContext);
                 PlayerManager managerFirst = managerFirstObject.AddComponent<PlayerManager>();
                 playerAwake.Invoke(managerFirst, null);
                 SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>();
@@ -40,6 +42,8 @@ namespace Pavo.EditorAudit
                     bankSecondObject.AddComponent<SeedBankAuxiliaryPresentationAdapter>();
                 adapterField.SetValue(bankSecond, adapterSecond);
                 seedBankAwake.Invoke(bankSecond, null);
+                if (!ReferenceEquals(PlayerManagerSeedBankContextRegistry.Current, bankSecond))
+                    throw new InvalidOperationException("SeedBank did not register the PlayerManager context.");
                 AssertBoundContext(contextField, managerFirst, adapterSecond,
                     "PlayerManager Awake before SeedBank Awake");
                 AssertBoundCardInventoryContext(cardInventoryContextField, managerFirst, bankSecond,
@@ -61,6 +65,8 @@ namespace Pavo.EditorAudit
                 seedBankAwake.Invoke(bankFirst, null);
                 PlayerManager managerSecond = managerSecondObject.AddComponent<PlayerManager>();
                 playerAwake.Invoke(managerSecond, null);
+                if (!ReferenceEquals(PlayerManagerSeedBankContextRegistry.Current, bankFirst))
+                    throw new InvalidOperationException("PlayerManager Awake changed the current SeedBank context.");
                 AssertBoundContext(contextField, managerSecond, adapterFirst,
                     "SeedBank Awake before PlayerManager Awake");
                 AssertBoundCardInventoryContext(cardInventoryContextField, managerSecond, bankFirst,
@@ -76,6 +82,11 @@ namespace Pavo.EditorAudit
             }
             finally
             {
+                PlayerManagerSeedBankContextRegistry.Unregister(PlayerManagerSeedBankContextRegistry.Current);
+                if (previousContext is UnityEngine.Object previousObject && previousObject == null)
+                    previousContext = null;
+                if (previousContext != null)
+                    PlayerManagerSeedBankContextRegistry.Register(previousContext);
                 if (bankSecondObject != null) UnityEngine.Object.DestroyImmediate(bankSecondObject);
                 if (managerFirstObject != null) UnityEngine.Object.DestroyImmediate(managerFirstObject);
                 if (bankFirstObject != null) UnityEngine.Object.DestroyImmediate(bankFirstObject);

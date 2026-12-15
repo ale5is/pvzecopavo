@@ -26,9 +26,11 @@ namespace Pavo.EditorAudit
             GameObject bankFirstObject = new GameObject("SetPanel SeedBank Settings Bank First");
             GameObject panelSecondObject = new GameObject("SetPanel SeedBank Settings Panel Second");
             GameObject uiSecondObject = new GameObject("SetPanel SeedBank Settings UI Second");
+            ISeedBankSettingsContext previousContext = SeedBankSettingsContextRegistry.Current;
 
             try
             {
+                SeedBankSettingsContextRegistry.Unregister(previousContext);
                 SetPanel panelFirst = panelFirstObject.AddComponent<SetPanel>();
                 UIManager uiFirst = uiFirstObject.AddComponent<UIManager>();
                 uiFirst.SetPanel = panelFirst;
@@ -37,6 +39,8 @@ namespace Pavo.EditorAudit
 
                 SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>();
                 bankAwake.Invoke(bankSecond, null);
+                if (!ReferenceEquals(SeedBankSettingsContextRegistry.Current, bankSecond))
+                    throw new InvalidOperationException("SeedBank did not register the settings context.");
                 AssertBoundContext(contextField, panelFirst, bankSecond,
                     "UIManager/SetPanel Awake before SeedBank Awake");
 
@@ -55,6 +59,8 @@ namespace Pavo.EditorAudit
                 uiSecond.SetPanel = panelSecond;
                 panelAwake.Invoke(panelSecond, null);
                 uiAwake.Invoke(uiSecond, null);
+                if (!ReferenceEquals(SeedBankSettingsContextRegistry.Current, bankFirst))
+                    throw new InvalidOperationException("UIManager Awake changed the current SeedBank settings context.");
                 AssertBoundContext(contextField, panelSecond, bankFirst,
                     "SeedBank Awake before UIManager/SetPanel Awake");
 
@@ -66,6 +72,11 @@ namespace Pavo.EditorAudit
             }
             finally
             {
+                SeedBankSettingsContextRegistry.Unregister(SeedBankSettingsContextRegistry.Current);
+                if (previousContext is UnityEngine.Object previousObject && previousObject == null)
+                    previousContext = null;
+                if (previousContext != null)
+                    SeedBankSettingsContextRegistry.Register(previousContext);
                 if (bankSecondObject != null) UnityEngine.Object.DestroyImmediate(bankSecondObject);
                 if (uiFirstObject != null) UnityEngine.Object.DestroyImmediate(uiFirstObject);
                 if (panelFirstObject != null) UnityEngine.Object.DestroyImmediate(panelFirstObject);

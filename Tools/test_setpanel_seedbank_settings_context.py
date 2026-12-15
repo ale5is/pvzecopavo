@@ -30,6 +30,7 @@ class SetPanelSeedBankSettingsContextTests(unittest.TestCase):
         cls.panel = read("Assets/Scripts/05_UI/SetPanel.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.ui_manager = read("Assets/Scripts/00_Core/UIManager.cs")
+        cls.registry = read("Assets/Scripts/00_Core/SeedBankSettingsContextRegistry.cs")
         cls.editor = read("Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
 
@@ -57,7 +58,11 @@ class SetPanelSeedBankSettingsContextTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("UIManager.Instance.SetPanel.BindSeedBankSettingsContext(this)", awake)
         self.assertIn("UIManager.Instance.SetPanel.UnbindSeedBankSettingsContext(this)", destroy)
-        self.assertIn("SetPanel.BindSeedBankSettingsContext(SeedBank.Instance)", method_body(self.ui_manager, "private void Awake()"))
+        self.assertIn("SetPanel.BindSeedBankSettingsContext(SeedBankSettingsContextRegistry.Current)", method_body(self.ui_manager, "private void Awake()"))
+        self.assertNotIn("SeedBank.Instance", self.ui_manager)
+        self.assertIn("ReferenceEquals(Current, context)", self.registry)
+        self.assertIn("SeedBankSettingsContextRegistry.Register(this)", method_body(self.seed_bank, "private void Awake()"))
+        self.assertIn("SeedBankSettingsContextRegistry.Unregister(this)", method_body(self.seed_bank, "private void OnDestroy()"))
         self.assertIn("if (ReferenceEquals(seedBankSettingsContext, context))", method_body(self.panel, "public void UnbindSeedBankSettingsContext("))
 
     def test_editor_migration_exercises_both_initialization_orders_and_cleanup(self):

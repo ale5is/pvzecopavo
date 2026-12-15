@@ -27,15 +27,19 @@ namespace Pavo.EditorAudit
             GameObject bankSecondObject = new GameObject("CreatePanel SeedBank Bank Second");
             GameObject bankFirstObject = new GameObject("CreatePanel SeedBank Bank First");
             GameObject panelSecondObject = new GameObject("CreatePanel SeedBank Panel Second");
+            ISeedBankCommandContext previousContext = SeedBankCommandContextRegistry.Current;
 
             try
             {
+                SeedBankCommandContextRegistry.Unregister(previousContext);
                 CreatePanel.Instance = null;
                 SeedBank.Instance = null;
                 CreatePanel panelFirst = panelFirstObject.AddComponent<CreatePanel>();
                 panelAwake.Invoke(panelFirst, null);
                 SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>();
                 seedBankAwake.Invoke(bankSecond, null);
+                if (!ReferenceEquals(SeedBankCommandContextRegistry.Current, bankSecond))
+                    throw new InvalidOperationException("SeedBank did not register the CreatePanel command context.");
                 AssertBoundContext(contextField, panelFirst, bankSecond,
                     "CreatePanel Awake before SeedBank Awake");
 
@@ -53,6 +57,8 @@ namespace Pavo.EditorAudit
                 seedBankAwake.Invoke(bankFirst, null);
                 CreatePanel panelSecond = panelSecondObject.AddComponent<CreatePanel>();
                 panelAwake.Invoke(panelSecond, null);
+                if (!ReferenceEquals(SeedBankCommandContextRegistry.Current, bankFirst))
+                    throw new InvalidOperationException("CreatePanel Awake changed the current SeedBank command context.");
                 AssertBoundContext(contextField, panelSecond, bankFirst,
                     "SeedBank Awake before CreatePanel Awake");
 
@@ -67,6 +73,11 @@ namespace Pavo.EditorAudit
             {
                 CreatePanel.Instance = null;
                 SeedBank.Instance = null;
+                SeedBankCommandContextRegistry.Unregister(SeedBankCommandContextRegistry.Current);
+                if (previousContext is UnityEngine.Object previousObject && previousObject == null)
+                    previousContext = null;
+                if (previousContext != null)
+                    SeedBankCommandContextRegistry.Register(previousContext);
                 if (bankSecondObject != null) UnityEngine.Object.DestroyImmediate(bankSecondObject);
                 if (panelFirstObject != null) UnityEngine.Object.DestroyImmediate(panelFirstObject);
                 if (bankFirstObject != null) UnityEngine.Object.DestroyImmediate(bankFirstObject);

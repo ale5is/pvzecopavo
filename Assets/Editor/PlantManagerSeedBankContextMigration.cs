@@ -22,6 +22,7 @@ namespace Pavo.EditorAudit
             if (contextField == null || !contextField.IsNotSerialized ||
                 cooldownContextField == null || !cooldownContextField.IsNotSerialized || managerAwake == null ||
                 bindExisting == null || seedBankAwake == null || seedBankOnDestroy == null ||
+                !typeof(IPlantManagerSeedBankContext).IsAssignableFrom(typeof(SeedBank)) ||
                 !typeof(ISeedBankPlantTransformationContext).IsAssignableFrom(typeof(SeedBank)) ||
                 !typeof(ISeedBankCooldownContext).IsAssignableFrom(typeof(SeedBank)) ||
                 !typeof(IPlantPlacementContext).IsAssignableFrom(typeof(ISeedBankPlantTransformationContext)))
@@ -33,15 +34,19 @@ namespace Pavo.EditorAudit
             GameObject bankSecondObject = new GameObject("PlantManager SeedBank Bank Second");
             GameObject bankFirstObject = new GameObject("PlantManager SeedBank Bank First");
             GameObject managerSecondObject = new GameObject("PlantManager SeedBank Manager Second");
+            IPlantManagerSeedBankContext previousContext = PlantManagerSeedBankContextRegistry.Current;
 
             try
             {
+                PlantManagerSeedBankContextRegistry.Unregister(previousContext);
                 PlantManager.Instance = null;
                 SeedBank.Instance = null;
                 PlantManager managerFirst = managerFirstObject.AddComponent<PlantManager>();
                 managerAwake.Invoke(managerFirst, null);
                 SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>();
                 seedBankAwake.Invoke(bankSecond, null);
+                if (!ReferenceEquals(PlantManagerSeedBankContextRegistry.Current, bankSecond))
+                    throw new InvalidOperationException("SeedBank did not register the PlantManager context after PlantManager awakened.");
                 AssertBoundContext(contextField, managerFirst, bankSecond,
                     "PlantManager Awake before SeedBank Awake");
                 AssertCooldownContext(cooldownContextField, managerFirst, bankSecond,
@@ -52,6 +57,8 @@ namespace Pavo.EditorAudit
                     throw new InvalidOperationException("PlantManager did not expose the bound cooldown context.");
 
                 seedBankOnDestroy.Invoke(bankSecond, null);
+                if (PlantManagerSeedBankContextRegistry.Current != null)
+                    throw new InvalidOperationException("SeedBank did not unregister the PlantManager context on destruction.");
                 UnityEngine.Object.DestroyImmediate(bankSecondObject);
                 if (contextField.GetValue(managerFirst) != null)
                     throw new InvalidOperationException("PlantManager retained the destroyed SeedBank plant transformation context.");
@@ -66,6 +73,8 @@ namespace Pavo.EditorAudit
 
                 SeedBank bankFirst = bankFirstObject.AddComponent<SeedBank>();
                 seedBankAwake.Invoke(bankFirst, null);
+                if (!ReferenceEquals(PlantManagerSeedBankContextRegistry.Current, bankFirst))
+                    throw new InvalidOperationException("SeedBank did not register the PlantManager context before PlantManager awakened.");
                 PlantManager managerSecond = managerSecondObject.AddComponent<PlantManager>();
                 managerAwake.Invoke(managerSecond, null);
                 AssertBoundContext(contextField, managerSecond, bankFirst,
@@ -78,6 +87,8 @@ namespace Pavo.EditorAudit
                     throw new InvalidOperationException("PlantManager did not expose the SeedBank-first cooldown context.");
 
                 seedBankOnDestroy.Invoke(bankFirst, null);
+                if (PlantManagerSeedBankContextRegistry.Current != null)
+                    throw new InvalidOperationException("SeedBank did not unregister the second PlantManager context on destruction.");
                 UnityEngine.Object.DestroyImmediate(bankFirstObject);
                 if (contextField.GetValue(managerSecond) != null)
                     throw new InvalidOperationException("PlantManager did not unbind the matching SeedBank plant transformation context.");
@@ -92,6 +103,11 @@ namespace Pavo.EditorAudit
             {
                 PlantManager.Instance = null;
                 SeedBank.Instance = null;
+                PlantManagerSeedBankContextRegistry.Unregister(PlantManagerSeedBankContextRegistry.Current);
+                if (previousContext is UnityEngine.Object previousObject && previousObject == null)
+                    previousContext = null;
+                if (previousContext != null)
+                    PlantManagerSeedBankContextRegistry.Register(previousContext);
                 if (managerFirstObject != null) UnityEngine.Object.DestroyImmediate(managerFirstObject);
                 if (bankSecondObject != null) UnityEngine.Object.DestroyImmediate(bankSecondObject);
                 if (bankFirstObject != null) UnityEngine.Object.DestroyImmediate(bankFirstObject);

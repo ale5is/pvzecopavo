@@ -231,12 +231,9 @@ public class PlayerManager : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
-		SeedBank seedBank = SeedBank.Instance;
-		if (seedBank != null)
-		{
-			BindSeedBankResourcePresentation(seedBank.ResourceCounterPresentation);
-			BindSeedBankCardInventoryContext(seedBank);
-		}
+		IPlayerManagerSeedBankContext context = PlayerManagerSeedBankContextRegistry.Current;
+		BindSeedBankResourcePresentation(context != null ? context.ResourcePresentation : null);
+		BindSeedBankCardInventoryContext(context);
 	}
 
     public void BindSeedBankResourcePresentation(ISeedBankResourcePresentation presentation)

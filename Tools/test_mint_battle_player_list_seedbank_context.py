@@ -29,6 +29,7 @@ class MintBattlePlayerListSeedBankContextTests(unittest.TestCase):
         cls.mint = read("Assets/Scripts/01_Gameplay/Plants/Mint.cs")
         cls.battle = read("Assets/Scripts/03_Multiplayer/BattlePlayerList.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCooldownContext.cs")
+        cls.composite = read("Assets/Scripts/00_Core/IPlantManagerSeedBankContext.cs")
         cls.manager = read("Assets/Scripts/00_Core/PlantManager.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.editor = read("Assets/Editor/PlantManagerSeedBankContextMigration.cs")
@@ -43,7 +44,8 @@ class MintBattlePlayerListSeedBankContextTests(unittest.TestCase):
 
     def test_cooldown_contract_delegates_to_existing_seedbank_authority(self):
         self.assertIn("bool ClearCooldown(PlantType plantType)", self.contract)
-        self.assertIn("ISeedBankCooldownContext", self.seed_bank.splitlines()[5])
+        self.assertIn("IPlantManagerSeedBankContext", self.seed_bank.splitlines()[5])
+        self.assertIn("ISeedBankCooldownContext", self.composite)
         self.assertIn("ISeedBankCooldownContext.ClearCooldown(PlantType plantType) => ClearCD(plantType)", self.seed_bank)
         clear_cd = method_body(self.seed_bank, "public bool ClearCD(")
         self.assertIn("SeedBankCooldownService.ClearCooldown(", clear_cd)
@@ -56,7 +58,9 @@ class MintBattlePlayerListSeedBankContextTests(unittest.TestCase):
         unbind = method_body(self.manager, "public void UnbindSeedBankCooldownContext(")
         self.assertIn("seedBankCooldownContext = context", bind)
         self.assertIn("ReferenceEquals(seedBankCooldownContext, context)", unbind)
-        self.assertIn("BindSeedBankCooldownContext(SeedBank.Instance)", method_body(self.manager, "private void BindExistingSeedBankContexts()"))
+        binding = method_body(self.manager, "private void BindExistingSeedBankContexts()")
+        self.assertIn("IPlantManagerSeedBankContext context = PlantManagerSeedBankContextRegistry.Current", binding)
+        self.assertIn("BindSeedBankCooldownContext(context)", binding)
 
     def test_seedbank_awake_and_destroy_bind_both_plant_manager_contexts(self):
         awake = method_body(self.seed_bank, "private void Awake()")

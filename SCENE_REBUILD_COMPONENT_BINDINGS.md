@@ -196,3 +196,25 @@ The direct-field approach in the previous intermediate batch was consolidated in
 - `SeedBank` retains the reverse bind/unbind to `Glove.Instance`, so both Awake orders work. `GloveSeedBankContextMigration` exercises both orders, verifies registration and teardown, and preserves the existing `CheckPlant`, `CheckZombie` and cancellation behavior.
 - The three contracts remain separate: cancellation-only for Shovel/ReConnect, resource anchors for Sun/Moon, and plant/zombie validation for Glove. No scene serialization changed.
 - Latest audit: Unity 2022.3.62f3 Tundra build success (5.51 s), Glove/anchor/cancellation/map-series/ChooseSave/LevelProgressStore validations PASS; Python suite **481/481 PASS**; 595 scripts and 6.722 `.meta`, no duplicate/missing GUIDs or missing/stale SCRIPT_MAP rows. Play Mode use of glove and collection targets remains pending.
+
+## Applied migration batch 15: PlantManager composite SeedBank context
+
+- Added `IPlantManagerSeedBankContext`, composing only the existing plant-transformation and cooldown contracts, plus `PlantManagerSeedBankContextRegistry`. `SeedBank` registers/unregisters by identity and implements the composite without changing either public service contract.
+- `PlantManager` resolves the provider from the registry and binds both existing runtime-only context fields. It no longer references `SeedBank.Instance`; SeedBank retains reverse binding for the other Awake order.
+- `PlantManagerSeedBankContextMigration` validates both Awake orders, both context fields, registry ownership and cleanup. Mint/Imitater and the initial plant placement continue to use the same specialized methods.
+- No serialized fields, scene objects or prefab bindings changed. Latest Unity 2022.3.62f3 audit: Tundra build success (6.81 s), PlantManager migration PASS; Python **481/481 PASS**; static inventory 597 scripts/6.724 `.meta`, zero GUID duplicates/missing meta GUIDs and zero SCRIPT_MAP missing/stale rows. One pre-existing CS0219 warning remains in `ZombieManager.cs:1629`; no compilation errors.
+
+## Applied migration batch 16: command and card chooser registries
+
+- Added `SeedBankCommandContextRegistry` for `ISeedBankCommandContext`; `ChatInput` and `CreatePanel` now resolve from it instead of `SeedBank.Instance`. The reverse SeedBank bind/unbind remains to support Awake order where the consumers start first.
+- Added `SeedBankCardChooserContextRegistry` for `ISeedBankCardChooserContext`; `UIPlantCardNC` and `ZombieChooser` resolve from it. `SeedChooser` uses it only when its existing serialized `SeedBank` reference is absent, preserving the serialized field and precedence. SeedBank continues binding existing chooser/card hierarchies and unbinding them on teardown.
+- Editor migrations verify both initialization orders and destruction for all four components plus SeedChooser/card views. No serialized scene/prefab fields were changed. `ZombieChooser.OnDestroy` now clears its singleton by identity.
+- Unity 2022.3.62f3 ProjectAuditRunner: ChatInput, CreatePanel and UIPlantCardNC migrations PASS; suite remains 481/481 after updating the existing source-contract tests.
+
+## Applied migration batch 17: persistence, settings and PlayerManager composite context
+
+- Added `SeedBankPersistenceContextRegistry` for `GameManager` and `SeedBankSettingsContextRegistry` for `UIManager`/`SetPanel`; both retain the original reverse binding from SeedBank and unregister by identity.
+- Added `IPlayerManagerSeedBankContext` and `PlayerManagerSeedBankContextRegistry` to compose card-inventory operations with the optional resource-presentation adapter. PlayerManager resolves both through the composite interface; the adapter can remain null as before.
+- Editor migrations validate both Awake orders, registry ownership, teardown and existing persistence forwarding. Save format, selected-card data, settings, card slots, cooldown and HUD presentation behavior remain unchanged.
+- Final static inventory: **603 C# scripts**, 6.730 `.meta`, zero duplicate/missing GUIDs, zero missing/stale SCRIPT_MAP rows. `SeedBank.Instance` has **zero references** in `Assets/Scripts`. The existing public singleton declaration remains for compatibility; no runtime source in the scanned tree consumes it directly.
+- Unity 2022.3.62f3 Tundra build success (5.89 s), all relevant ProjectAuditRunner migrations PASS; Python **481/481 PASS**, `compileall`, audit generators and `git diff --check` PASS. Play Mode flows remain pending.
