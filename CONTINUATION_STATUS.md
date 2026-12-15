@@ -446,3 +446,13 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Push verificado; `HEAD` y `origin/refactor/architecture-audit` coinciden en `03709f65`. GitHub confirma PR #4 abierto, Draft, sin merge y con ese `head`.
 - GitHub Actions: auditoría estática run 172 en progreso. Unity run 68 terminó `success` a nivel de workflow, pero el job `Unity read-only asset and reference audit` quedó `skipped` por la compuerta de licencia; no contar ese workflow como ejecución de auditoría Unity. La validación Editor confirmada es la local.
 - Siguiente consumidor: `RottenImitater` (5 referencias); después `UIPlantCardAnimation`, `UIPlantCard`, `ZombieChooser` y `Vase` (4 cada uno). Revisar los usos por responsabilidad antes de elegir contratos nuevos.
+
+## Actualización de continuidad: ZombieChooser y posición del banco (15-12-2026)
+
+- Se publicó `14a9b8f8c3d5a9d8c7906e19a0ec75dee64d3a83` (`Route ZombieChooser through card chooser context`). Se amplió `ISeedBankCardChooserContext` con `WorldPosition`; `ZombieChooser` mantiene el contexto, enlaza/desenlaza sus cartas por identidad y `StartMove` obtiene la posición del banco a través del contrato.
+- `SeedBank` delega el binding/unbinding de las cartas zombi al propio `ZombieChooser`, mientras mantiene el recorrido de las cartas de `SeedChooser`. La migración Editor de UIPlantCardNC ahora también verifica el contexto y la limpieza de `ZombieChooser` en ambos órdenes.
+- Validación local del árbol final de este lote: Unity 2022.3.62f3 `Tundra build success` (4.85 s), 22 migraciones `PASS`; suite Python 393/393 PASS, `compileall Tools` y `git diff --check` PASS.
+- Inventario sigue en 572 scripts y 6.699 `.meta`, sin GUID duplicados/faltantes ni filas de mapa faltantes/obsoletas. Quedan 70 apariciones de `SeedBank.Instance`; las dos de `ZombieChooser` están confinadas al binding de `Awake`.
+- Push verificado; `HEAD` y `origin/refactor/architecture-audit` coinciden en `14a9b8f8`. PR #4 sigue abierto, Draft, sin merge y con ese `head`.
+- Actions: auditoría estática run 174 en progreso; Unity run 69 terminó `success` a nivel de workflow, pero el job de auditoría de assets quedó `skipped` por la compuerta de licencia. La validación Editor confirmada es la local.
+- Siguiente consumidor: `RottenImitater` (5 referencias), que usa validación/confirmación de planta y zombi; revisar si puede recibir un contexto gameplay desde `PlantManager` o si requiere una interfaz de placement específica. Después `UIPlantCardAnimation`, `UIPlantCard` y `Vase` (4 cada uno).
