@@ -2572,4 +2572,25 @@ Los dos consumidores dejaron de acceder directamente a `SeedBank.Instance`, pero
 
 ### 74.2 Siguiente consumidor
 
-Los siguientes consumidores con dos referencias son `OnlineNetworkClient`, `OnlineNetworkServer`, `GuestPlayerManager`, `PlayerManager`, `OnlineSeedBank`, `UIPlantCardNC`, `ZombieChooser`, `StartButton` y `CreatePanel`. Auditar por responsabilidad y evitar agrupar contratos de red, UI y lifecycle. PR #4 permanece abierto, Draft y sin merge.
+`StartButton` y `OnlineSeedBank` se completaron en la sección 75. Entre los consumidores restantes, los candidatos funcionales son `Imitater`, `Booty`, `Roof`, `Shovel`, `SeedCChangePage` y `Sun`; `OnlineNetworkClient`, `OnlineNetworkServer`, `GuestPlayerManager`, `PlayerManager`, `UIPlantCardNC`, `ZombieChooser`, `CreatePanel` y otros conservan referencias de composición. Auditar por responsabilidad y evitar agrupar contratos de red, UI y lifecycle. PR #4 permanece abierto, Draft y sin merge.
+
+## 75. StartButton y OnlineSeedBank usan contextos de GameManager/PlayerManager (15-12-2026)
+
+Se eliminaron los dos últimos accesos funcionales directos de estos consumidores:
+
+- `ISeedBankPersistenceContext` expone `SaveSelectedCard`. `GameManager.TrySaveSelectedCard` devuelve false si no hay contexto y delega el guardado al contexto enlazado. `StartButton` usa ese método; conserva el guard de disponibilidad antes del audio y del flujo de inicio de partida.
+- Nuevo `ISeedBankCardInventoryContext.AddCard`, implementado por `SeedBank` mediante su método público existente. `PlayerManager` mantiene el contexto runtime no serializado, lo enlaza en Awake en ambos órdenes y lo limpia por identidad.
+- `OnlineSeedBank` devuelve las cartas seleccionadas al banco mediante `PlayerManager.SeedBankCardInventoryContext`; conserva los parámetros de cooldown, `CanUnChoose` y `canAddSlot`, así como los guards de servidor y nivel.
+- `PlayerManagerSeedBankPresentationMigration` valida ambos órdenes para el contexto de inventario además del HUD. `GameManagerSeedBankPersistenceContextMigration` ejecuta un fake del contrato y verifica forwarding, retorno true con contexto y false sin contexto.
+- No se alteraron los slots, el cálculo de cooldown, los mensajes de red ni campos serializados.
+
+### 75.1 Validación
+
+- Unity 2022.3.62f3: `Tundra build success` (4.58 s); `ProjectAuditRunner.RunBatch` terminó con código 0 y 24 migraciones Editor `PASS`. Queda un warning no relacionado `CS0219` por variable local `num` sin usar en `ZombieManager.cs:1629`.
+- Suite Python: 427/427 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS.
+- Inventario: 579 scripts, 6.706 `.meta`, cero GUID duplicados, cero GUID faltantes y cero filas faltantes/obsoletas en `Assets/SCRIPT_MAP.csv`; `SwampStone.cs` sigue como única colisión de basename.
+- `SeedBank.Instance` bajó de 47 a 42 apariciones. `StartButton` y `OnlineSeedBank` quedaron en cero; `PlayerManager` conserva una referencia en su único punto de composición.
+
+### 75.2 Siguiente consumidor
+
+Auditar `Imitater`, `Booty`, `Roof`, `Shovel`, `SeedCChangePage` y `Sun`. Los primeros tres usan placement o lookup de cartas; `Shovel` cancela selección; `SeedCChangePage` restaura selección persistida; `Sun` necesita anchors de presentación de recursos. Mantener esos contratos separados.

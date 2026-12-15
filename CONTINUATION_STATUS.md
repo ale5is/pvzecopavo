@@ -538,5 +538,17 @@ Esta sección actualiza el estado de la rama después del lote 24; las notas ant
 - Unity 2022.3.62f3: `Tundra build success` (5.09 s), batch exit code 0 y 24 migraciones Editor `PASS`.
 - Suite Python: 420/420 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS. Inventario: 578 scripts, 6.705 `.meta`, cero GUID duplicados/faltantes y mapa completo.
 - `SeedBank.Instance` bajó de 52 a 47 apariciones; `Mint` y `BattlePlayerList` quedaron en cero. `PlantManager` conserva tres usos en un solo punto de composición.
+- Se publicó el lote en `30bc43405f6bdc6d57049608072f7ad0e7d8defd` (`Decouple Mint cooldown and battle card lookup`). GitHub confirma PR #4 abierto, Draft, sin merge y con ese `head`. Actions run 185 (estática) está en ejecución; run 76 (Unity) terminó `success`, pero el job de auditoría Unity fue omitido por la compuerta de licencia. La validación Unity confirmada es la ejecución local descrita arriba.
+- Siguiente: `StartButton` y `OnlineSeedBank`, completados en la actualización siguiente.
+
+## Actualización de continuidad: StartButton y OnlineSeedBank (15-12-2026)
+
+- `ISeedBankPersistenceContext` incorpora `SaveSelectedCard`; `GameManager.TrySaveSelectedCard` reenvía la operación al contexto y devuelve false si no existe. `StartButton` ya no usa `SeedBank.Instance`.
+- Nuevo `ISeedBankCardInventoryContext.AddCard`, implementado por `SeedBank`. `PlayerManager` mantiene el contexto runtime, lo enlaza con la presentación de recursos en ambos órdenes de Awake y lo limpia por identidad. `OnlineSeedBank` devuelve los slots al banco mediante `PlayerManager.SeedBankCardInventoryContext`.
+- `PlayerManagerSeedBankPresentationMigration` verifica el binding/unbinding de presentación y card inventory en ambos órdenes. `GameManagerSeedBankPersistenceContextMigration` verifica el forwarding de SaveSelectedCard con un fake, el éxito con contexto y el false sin contexto.
+- Unity 2022.3.62f3: `Tundra build success` (4.58 s), batch exit code 0 y 24 migraciones Editor `PASS`. Queda un warning ajeno a este lote: `CS0219`, variable `num` sin usar en `ZombieManager.cs:1629`.
+- Suite Python: 427/427 PASS; `compileall Tools`, `git diff --check` y auditoría estática PASS. Inventario: 579 scripts, 6.706 `.meta`, cero GUID duplicados/faltantes y mapa completo.
+- `SeedBank.Instance` bajó de 47 a 42 apariciones; `StartButton` y `OnlineSeedBank` quedaron en cero. `PlayerManager` conserva una referencia en su punto de composición.
+- GitHub: auditoría estática run 185 `success`; run Unity 76 terminó `success`, pero su job de auditoría Unity fue `skipped` por la compuerta de licencia. La validación Unity confirmada es la local descrita arriba.
 - Este lote está local y pendiente de commit/push. PR #4 permanece abierto, Draft y sin merge.
-- Siguiente: auditar los consumidores restantes con dos referencias (`OnlineNetworkClient`, `OnlineNetworkServer`, `GuestPlayerManager`, `PlayerManager`, `OnlineSeedBank`, `UIPlantCardNC`, `ZombieChooser`, `StartButton`, `CreatePanel`) sin agrupar responsabilidades distintas.
+- Siguiente: auditar `Imitater`, `Booty`, `Roof`, `Shovel`, `SeedCChangePage` y `Sun`; separar placement, lookup de cartas, cancelación, persistencia y anchors de presentación.

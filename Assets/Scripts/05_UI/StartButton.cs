@@ -33,12 +33,6 @@ public class StartButton : MonoBehaviour, IPointerEnterHandler, IEventSystemHand
 
         public void OnPointerClick(PointerEventData eventData)
     {
-        if (SeedBank.Instance == null)
-        {
-            Debug.LogError("[StartButton] SeedBank is unavailable.");
-            return;
-        }
-
         GameManager gameManager = GameManager.Instance;
         if (gameManager == null)
         {
@@ -46,7 +40,11 @@ public class StartButton : MonoBehaviour, IPointerEnterHandler, IEventSystemHand
             return;
         }
 
-        SeedBank.Instance.SaveSelectedCard();
+        if (!gameManager.TrySaveSelectedCard())
+        {
+            Debug.LogError("[StartButton] SeedBank persistence context is unavailable.");
+            return;
+        }
 
         if (AudioManager.Instance != null &&
             gameManager.AudioConf != null &&

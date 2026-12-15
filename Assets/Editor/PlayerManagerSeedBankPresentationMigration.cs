@@ -11,15 +11,19 @@ namespace Pavo.EditorAudit
             const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
             FieldInfo contextField = typeof(PlayerManager).GetField(
                 "seedBankResourcePresentation", privateInstance);
+            FieldInfo cardInventoryContextField = typeof(PlayerManager).GetField(
+                "seedBankCardInventoryContext", privateInstance);
             FieldInfo adapterField = typeof(SeedBank).GetField(
                 "auxiliaryPresentationComponent", privateInstance);
             MethodInfo playerAwake = typeof(PlayerManager).GetMethod("Awake", privateInstance);
             MethodInfo seedBankAwake = typeof(SeedBank).GetMethod("Awake", privateInstance);
             MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod("OnDestroy", privateInstance);
 
-            if (contextField == null || !contextField.IsNotSerialized || adapterField == null ||
+            if (contextField == null || !contextField.IsNotSerialized ||
+                cardInventoryContextField == null || !cardInventoryContextField.IsNotSerialized || adapterField == null ||
                 playerAwake == null || seedBankAwake == null || seedBankOnDestroy == null ||
-                !typeof(ISeedBankResourcePresentation).IsAssignableFrom(typeof(SeedBankAuxiliaryPresentationAdapter)))
+                !typeof(ISeedBankResourcePresentation).IsAssignableFrom(typeof(SeedBankAuxiliaryPresentationAdapter)) ||
+                !typeof(ISeedBankCardInventoryContext).IsAssignableFrom(typeof(SeedBank)))
                 throw new InvalidOperationException("PlayerManager/SeedBank resource-presentation contract is incomplete.");
 
             GameObject managerFirstObject = new GameObject("PlayerManager Resource Presentation Manager First");
@@ -38,10 +42,14 @@ namespace Pavo.EditorAudit
                 seedBankAwake.Invoke(bankSecond, null);
                 AssertBoundContext(contextField, managerFirst, adapterSecond,
                     "PlayerManager Awake before SeedBank Awake");
+                AssertBoundCardInventoryContext(cardInventoryContextField, managerFirst, bankSecond,
+                    "PlayerManager Awake before SeedBank Awake");
 
                 seedBankOnDestroy.Invoke(bankSecond, null);
                 if (contextField.GetValue(managerFirst) != null)
                     throw new InvalidOperationException("PlayerManager retained the destroyed SeedBank presentation.");
+                if (cardInventoryContextField.GetValue(managerFirst) != null)
+                    throw new InvalidOperationException("PlayerManager retained the destroyed SeedBank card inventory context.");
 
                 UnityEngine.Object.DestroyImmediate(bankSecondObject);
                 UnityEngine.Object.DestroyImmediate(managerFirstObject);
@@ -55,12 +63,16 @@ namespace Pavo.EditorAudit
                 playerAwake.Invoke(managerSecond, null);
                 AssertBoundContext(contextField, managerSecond, adapterFirst,
                     "SeedBank Awake before PlayerManager Awake");
+                AssertBoundCardInventoryContext(cardInventoryContextField, managerSecond, bankFirst,
+                    "SeedBank Awake before PlayerManager Awake");
 
                 seedBankOnDestroy.Invoke(bankFirst, null);
                 if (contextField.GetValue(managerSecond) != null)
                     throw new InvalidOperationException("PlayerManager did not unbind the matching resource presentation.");
+                if (cardInventoryContextField.GetValue(managerSecond) != null)
+                    throw new InvalidOperationException("PlayerManager did not unbind the matching card inventory context.");
 
-                Debug.Log("[PlayerManagerSeedBankPresentationMigration] PASS: resource HUD presentation binds in either Awake order and unbinds on SeedBank destruction.");
+                Debug.Log("[PlayerManagerSeedBankPresentationMigration] PASS: resource HUD and card inventory contexts bind in either Awake order and unbind on SeedBank destruction.");
             }
             finally
             {
@@ -79,6 +91,16 @@ namespace Pavo.EditorAudit
         {
             if (!ReferenceEquals(contextField.GetValue(manager), presentation))
                 throw new InvalidOperationException("SeedBank resource presentation was not injected for " + order + ".");
+        }
+
+        private static void AssertBoundCardInventoryContext(
+            FieldInfo contextField,
+            PlayerManager manager,
+            SeedBank seedBank,
+            string order)
+        {
+            if (!ReferenceEquals(contextField.GetValue(manager), seedBank))
+                throw new InvalidOperationException("SeedBank card inventory context was not injected for " + order + ".");
         }
     }
 }

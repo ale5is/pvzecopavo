@@ -301,9 +301,10 @@ public class OnlineSeedBank : MonoBehaviour
                     LVManager.Instance != null &&
                     LVManager.Instance.GameIsStart)
                 {
-                    if (SeedBank.Instance != null)
+                    if (PlayerManager.Instance != null &&
+                        PlayerManager.Instance.SeedBankCardInventoryContext != null)
                     {
-                        SeedBank.Instance.AddCard(
+                        PlayerManager.Instance.SeedBankCardInventoryContext.AddCard(
                             card.CardPlantType,
                             card.CardZombieType,
                             card.currTimeForCd,

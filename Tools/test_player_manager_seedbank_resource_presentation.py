@@ -38,9 +38,11 @@ class PlayerManagerSeedBankResourcePresentationTests(unittest.TestCase):
             "[System.NonSerialized] private ISeedBankResourcePresentation seedBankResourcePresentation",
             self.player,
         )
-        self.assertEqual(2, self.player.count("SeedBank.Instance"))
+        self.assertEqual(1, self.player.count("SeedBank.Instance"))
         awake = method_body(self.player, "private void Awake()")
-        self.assertIn("SeedBank.Instance.ResourceCounterPresentation", awake)
+        self.assertIn("SeedBank seedBank = SeedBank.Instance", awake)
+        self.assertIn("BindSeedBankResourcePresentation(seedBank.ResourceCounterPresentation)", awake)
+        self.assertIn("BindSeedBankCardInventoryContext(seedBank)", awake)
         self.assertNotIn("SeedBank.Instance", self.player.replace(awake, ""))
 
     def test_all_resource_hud_writes_use_the_existing_presentation_contract(self):
@@ -62,6 +64,8 @@ class PlayerManagerSeedBankResourcePresentationTests(unittest.TestCase):
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("PlayerManager.Instance.BindSeedBankResourcePresentation(ResourceCounterPresentation)", awake)
         self.assertIn("PlayerManager.Instance.UnbindSeedBankResourcePresentation(ResourceCounterPresentation)", destroy)
+        self.assertIn("PlayerManager.Instance.BindSeedBankCardInventoryContext(this)", awake)
+        self.assertIn("PlayerManager.Instance.UnbindSeedBankCardInventoryContext(this)", destroy)
         self.assertIn("if (ReferenceEquals(seedBankResourcePresentation, presentation))", method_body(self.player, "public void UnbindSeedBankResourcePresentation("))
 
     def test_editor_migration_covers_both_awake_orders_and_cleanup(self):
@@ -70,6 +74,7 @@ class PlayerManagerSeedBankResourcePresentationTests(unittest.TestCase):
         self.assertIn("SeedBank Awake before PlayerManager Awake", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankSecond, null)", self.editor)
         self.assertIn("seedBankOnDestroy.Invoke(bankFirst, null)", self.editor)
+        self.assertIn("AssertBoundCardInventoryContext", self.editor)
 
 
 if __name__ == "__main__":

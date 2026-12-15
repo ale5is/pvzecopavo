@@ -10,6 +10,7 @@ public class PlayerManager : MonoBehaviour
 	private UnityAction SunNumUpdateAction;
 
     [System.NonSerialized] private ISeedBankResourcePresentation seedBankResourcePresentation;
+    [System.NonSerialized] private ISeedBankCardInventoryContext seedBankCardInventoryContext;
 
 	public static PlayerManager Instance;
 
@@ -230,8 +231,12 @@ public class PlayerManager : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
-        if (SeedBank.Instance != null)
-            BindSeedBankResourcePresentation(SeedBank.Instance.ResourceCounterPresentation);
+		SeedBank seedBank = SeedBank.Instance;
+		if (seedBank != null)
+		{
+			BindSeedBankResourcePresentation(seedBank.ResourceCounterPresentation);
+			BindSeedBankCardInventoryContext(seedBank);
+		}
 	}
 
     public void BindSeedBankResourcePresentation(ISeedBankResourcePresentation presentation)
@@ -243,6 +248,20 @@ public class PlayerManager : MonoBehaviour
     {
         if (ReferenceEquals(seedBankResourcePresentation, presentation))
             seedBankResourcePresentation = null;
+    }
+
+    public ISeedBankCardInventoryContext SeedBankCardInventoryContext =>
+        seedBankCardInventoryContext;
+
+    public void BindSeedBankCardInventoryContext(ISeedBankCardInventoryContext context)
+    {
+        seedBankCardInventoryContext = context;
+    }
+
+    public void UnbindSeedBankCardInventoryContext(ISeedBankCardInventoryContext context)
+    {
+        if (ReferenceEquals(seedBankCardInventoryContext, context))
+            seedBankCardInventoryContext = null;
     }
 
 	private void SetMoney(int money2)

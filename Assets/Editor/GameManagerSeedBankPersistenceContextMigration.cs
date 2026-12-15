@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 
@@ -6,16 +7,31 @@ namespace Pavo.EditorAudit
 {
     public static class GameManagerSeedBankPersistenceContextMigration
     {
+        private sealed class TestPersistenceContext : ISeedBankPersistenceContext
+        {
+            public List<CardType> LastSelectCard { get; set; } = new List<CardType>();
+            public bool IsCooldownDown { get; set; }
+            public bool CardSelector => false;
+            public int SaveCalls { get; private set; }
+
+            public void SaveSelectedCard()
+            {
+                SaveCalls++;
+            }
+        }
+
         public static void ValidateCurrentProject()
         {
             const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
             FieldInfo contextField = typeof(GameManager).GetField(
                 "seedBankPersistenceContext", privateInstance);
+            MethodInfo trySaveSelectedCard = typeof(GameManager).GetMethod(
+                "TrySaveSelectedCard", BindingFlags.Instance | BindingFlags.Public);
             MethodInfo bindExisting = typeof(GameManager).GetMethod(
                 "BindExistingSeedBankPersistenceContext", privateInstance);
             MethodInfo seedBankAwake = typeof(SeedBank).GetMethod("Awake", privateInstance);
             MethodInfo seedBankOnDestroy = typeof(SeedBank).GetMethod("OnDestroy", privateInstance);
-            if (contextField == null || !contextField.IsNotSerialized || bindExisting == null ||
+            if (contextField == null || !contextField.IsNotSerialized || trySaveSelectedCard == null || bindExisting == null ||
                 seedBankAwake == null || seedBankOnDestroy == null ||
                 !typeof(ISeedBankPersistenceContext).IsAssignableFrom(typeof(SeedBank)))
                 throw new InvalidOperationException("GameManager/SeedBank persistence context contract is incomplete.");
@@ -59,7 +75,15 @@ namespace Pavo.EditorAudit
                 if (contextField.GetValue(gameSecond) != null)
                     throw new InvalidOperationException("GameManager did not unbind the matching SeedBank persistence context.");
 
-                Debug.Log("[GameManagerSeedBankPersistenceContextMigration] PASS: persistence context binds in either Awake order and unbinds the matching SeedBank.");
+                TestPersistenceContext testContext = new TestPersistenceContext();
+                contextField.SetValue(gameSecond, testContext);
+                if (!gameSecond.TrySaveSelectedCard() || testContext.SaveCalls != 1)
+                    throw new InvalidOperationException("GameManager did not forward SaveSelectedCard to the bound context.");
+                contextField.SetValue(gameSecond, null);
+                if (gameSecond.TrySaveSelectedCard())
+                    throw new InvalidOperationException("GameManager reported a successful save without a bound context.");
+
+                Debug.Log("[GameManagerSeedBankPersistenceContextMigration] PASS: persistence context binds in either Awake order, unbinds the matching SeedBank, and forwards SaveSelectedCard only when bound.");
             }
             finally
             {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, ISeedBankPlantTransformationContext, ISeedBankCooldownContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, IDropCardSpawnReceiver
+public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, ISeedBankPlantTransformationContext, ISeedBankCooldownContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -360,7 +360,10 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         if (LVManager.Instance != null)
             LVManager.Instance.BindSeedBankContext(this);
         if (PlayerManager.Instance != null)
+        {
             PlayerManager.Instance.BindSeedBankResourcePresentation(ResourceCounterPresentation);
+            PlayerManager.Instance.BindSeedBankCardInventoryContext(this);
+        }
         if (UIManager.Instance != null && UIManager.Instance.SetPanel != null)
             UIManager.Instance.SetPanel.BindSeedBankSettingsContext(this);
         if (OnlineNetworkServer.Instance != null)
@@ -392,7 +395,10 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
         if (LVManager.Instance != null)
             LVManager.Instance.UnbindSeedBankContext(this);
         if (PlayerManager.Instance != null)
+        {
             PlayerManager.Instance.UnbindSeedBankResourcePresentation(ResourceCounterPresentation);
+            PlayerManager.Instance.UnbindSeedBankCardInventoryContext(this);
+        }
         if (UIManager.Instance != null && UIManager.Instance.SetPanel != null)
             UIManager.Instance.SetPanel.UnbindSeedBankSettingsContext(this);
         if (OnlineNetworkServer.Instance != null)

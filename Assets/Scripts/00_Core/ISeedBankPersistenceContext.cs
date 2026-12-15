@@ -8,4 +8,5 @@ public interface ISeedBankPersistenceContext
     List<CardType> LastSelectCard { get; set; }
     bool IsCooldownDown { get; set; }
     bool CardSelector { get; }
+    void SaveSelectedCard();
 }

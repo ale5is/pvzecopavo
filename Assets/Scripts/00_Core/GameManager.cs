@@ -263,6 +263,15 @@ public class GameManager : MonoBehaviour
             seedBankPersistenceContext = null;
     }
 
+    public bool TrySaveSelectedCard()
+    {
+        if (seedBankPersistenceContext == null)
+            return false;
+
+        seedBankPersistenceContext.SaveSelectedCard();
+        return true;
+    }
+
     private void Start()
     {
         StartCoroutine(InitializeStartup());
