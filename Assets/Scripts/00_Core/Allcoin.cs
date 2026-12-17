@@ -62,11 +62,7 @@ public abstract class Allcoin : MonoBehaviour
 			Debug.LogWarning("[Allcoin] Coin bank UI is unavailable; collecting the coin without its fly-to UI animation.");
 		}
 
-		if (GameManager.Instance != null &&
-			GameManager.Instance.StatsManager != null)
-		{
-			GameManager.Instance.StatsManager.AddStatsNum(StatsEnum.ClickMoney);
-		}
+            StatsRecorder.AddStatsNum(StatsEnum.ClickMoney);
 
 		FlyAnimation(new Vector3(target.x, target.y, 0f));
 

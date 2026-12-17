@@ -56,7 +56,6 @@ public abstract class MapBase : MonoBehaviour
     // =========================================================
 
     [Header("Managers")]
-    [SerializeField] private Timetable timetable;
     [SerializeField] private SkyManager skyManager;
     [SerializeField] private LV lv;
     [SerializeField] private GobalLight gobalLight;
@@ -103,10 +102,7 @@ public abstract class MapBase : MonoBehaviour
         {
             currTempt = Mathf.Clamp(value, -50f, 50f);
 
-            if (timetable != null)
-            {
-                timetable.UpdateTempt(this);
-            }
+            MapFocusRegistry.NotifyTemperatureChanged(this);
         }
     }
 

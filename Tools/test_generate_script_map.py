@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Validate the generated script map covers the current Unity script tree."""
+import csv
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "Assets"
+MAP = ASSETS / "SCRIPT_MAP.csv"
+
+
+class ScriptMapTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with MAP.open("r", encoding="utf-8-sig", newline="") as stream:
+            cls.rows = list(csv.DictReader(stream))
+        cls.by_path = {row["script_path"]: row for row in cls.rows}
+
+    def test_every_current_csharp_file_has_exactly_one_map_row(self):
+        current = {path.relative_to(ROOT).as_posix() for path in ASSETS.rglob("*.cs")}
+        self.assertEqual(current, set(self.by_path))
+        self.assertEqual(len(self.rows), len(current))
+
+    def test_every_script_has_a_stable_meta_guid(self):
+        self.assertTrue(all(row["meta_status"] == "present" for row in self.rows))
+        self.assertTrue(all(len(row["guid"]) == 32 for row in self.rows))
+        self.assertEqual(len({row["guid"] for row in self.rows}), len(self.rows))
+
+    def test_map_contains_ownership_dependencies_and_serialized_reference_evidence(self):
+        required = (
+            "destination_candidate", "migration_risk", "exact_scene_component_instances_fileids",
+            "exact_prefab_component_instances_fileids", "serialized_fields_candidates",
+            "method_signatures_and_lines", "public_api_callers_textual_candidates",
+            "outgoing_dependency_edges", "incoming_dependency_edges",
+            "scene_serialized_reference_edges_gameobject_scoped_candidates",
+        )
+        for field in required:
+            with self.subTest(field=field):
+                self.assertIn(field, self.rows[0])
+
+    def test_swamp_stone_basename_collision_is_preserved_as_two_distinct_paths(self):
+        matches = [path for path in self.by_path if Path(path).name == "SwampStone.cs"]
+        self.assertEqual(2, len(matches))
+        self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
+
+    def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
+        self.assertEqual(610, len(self.rows))
+        self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
+        self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
+        self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs", self.by_path)
+        self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs", self.by_path)
+        self.assertIn("Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs", self.by_path)
+        self.assertIn("Assets/Editor/FrontendCatalogSceneMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ILevelSeedBankContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/NormalSpriteCatalog.cs", self.by_path)
+        self.assertIn("Assets/Editor/NormalSpriteCatalogMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IProfileSelectionPresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ProfileSelectionPresentationRegistry.cs", self.by_path)
+        self.assertIn("Assets/Editor/GameManagerChooseSavePresentationMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IMapSeriesSelectionContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/MapSeriesSelectionRegistry.cs", self.by_path)
+        self.assertIn("Assets/Editor/GameManagerMapSeriesSelectionMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IGlobalLightContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/GlobalLightContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Editor/GlobalLightContextMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/03_Multiplayer/Messages/OnlineAuthProtocol.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/SeedBankCardPlacementCancellationRegistry.cs", self.by_path)
+        self.assertIn("Assets/Editor/SeedBankCardPlacementCancellationMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/SeedBankResourceAnchorRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/GloveSeedBankContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IPlantManagerSeedBankContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/PlantManagerSeedBankContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/SeedBankCommandContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/SeedBankCardChooserContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/SeedBankPersistenceContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/SeedBankSettingsContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IPlayerManagerSeedBankContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/PlayerManagerSeedBankContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/LevelSeedBankContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/SeedBankVaseContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/GuestPlayerSeedBankContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/SeedBankNetworkContextRegistry.cs", self.by_path)
+        self.assertIn("Assets/Editor/LVManagerSeedBankContextMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankSettingsContext.cs", self.by_path)
+        self.assertIn("Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/OnlineNetworkClientSeedBankContextMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/ChatInputSeedBankCommandContextMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankCommandContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankPersistenceContext.cs", self.by_path)
+        self.assertIn("Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/PlantManagerSeedBankContextMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IGloveSeedBankContext.cs", self.by_path)
+        self.assertIn("Assets/Editor/GloveSeedBankContextMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IGuestPlayerSeedBankContext.cs", self.by_path)
+        self.assertIn("Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankCardChooserContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankCardPlacementCancellationContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankResourceAnchorContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankPlantTransformationContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankCardAnimationRegistry.cs", self.by_path)
+        self.assertIn("Assets/Editor/UIPlantCardAnimationRegistryMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankVaseContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankCooldownContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankCardInventoryContext.cs", self.by_path)
+        self.assertIn("Assets/Editor/VaseSeedBankContextMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs", self.by_path)
+        self.assertIn("Assets/Editor/LevelPresentationAdapterMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/StatsRecorder.cs", self.by_path)
+        self.assertIn("Assets/Editor/StatsRecorderMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IWeatherStateProvider.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IWeatherPresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/WeatherStateRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/WeatherPresentationAdapter.cs", self.by_path)
+        self.assertIn("Assets/Editor/WeatherPresentationPortMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IGlobalEffectPresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IPvpTeamResolver.cs", self.by_path)
+        self.assertIn("Assets/Editor/SkyManagerGameplayPortsMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IUIFocusOverlay.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs", self.by_path)
+        self.assertIn("Assets/Editor/UIFocusOverlayMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IMultiplayerCodePresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs", self.by_path)
+        self.assertIn("Assets/Editor/MultiplayerCodePresentationMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IMultiplayerSessionService.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IMultiplayerConnectionFeedback.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs", self.by_path)
+        self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs", self.by_path)
+        self.assertIn("Assets/Editor/MultiplayerConnectionArchitectureMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/MultiplayerSessionServiceTestDouble.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IGlobalEffectState.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/GlobalEffectStateService.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IGlobalEffectStateUpdater.cs", self.by_path)
+        self.assertIn("Assets/Editor/GlobalEffectStateServiceMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ProfileStorageService.cs", self.by_path)
+        self.assertIn("Assets/Editor/ProfileStorageServiceMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/GameSettingsStore.cs", self.by_path)
+        self.assertIn("Assets/Editor/GameSettingsStoreMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/LevelProgressStore.cs", self.by_path)
+        self.assertIn("Assets/Editor/LevelProgressStoreMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankAuxiliaryPresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs", self.by_path)
+        self.assertIn("Assets/Scripts/01_Gameplay/Plants/PlantPlacementRules.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IMapFocusPorts.cs", self.by_path)
+        self.assertIn("Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IPlantPlacementContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IZombiePlacementContext.cs", self.by_path)
+        self.assertIn("Assets/Scripts/01_Gameplay/Zombies/ZombiePlacementService.cs", self.by_path)
+        self.assertIn("Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs", self.by_path)
+
+
+if __name__ == "__main__":
+    unittest.main()

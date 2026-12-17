@@ -1,0 +1,274 @@
+name: PvZ static full-project audit
+
+on:
+  push:
+    branches:
+      - refactor/architecture-audit
+    paths:
+      - "Tools/audit_static.py"
+      - "Tools/apply_unity_script_remaps.py"
+      - "Tools/test_apply_unity_script_remaps.py"
+      - "Tools/add_network_dto_serializable.py"
+      - "Tools/test_add_network_dto_serializable.py"
+      - "Tools/centralize_stats_recording.py"
+      - "Tools/test_centralize_stats_recording.py"
+      - "Tools/prepare_frozen_evolution_spawn_fix.py"
+      - "Tools/test_prepare_frozen_evolution_spawn_fix.py"
+      - "Tools/prepare_frozen_replace_result_fix.py"
+      - "Tools/test_prepare_frozen_replace_result_fix.py"
+      - "Tools/test_legacy_host_password_event.py"
+      - "Tools/prepare_host_loopback_fix.py"
+      - "Tools/test_prepare_host_loopback_fix.py"
+      - "Tools/prepare_server_placement_grid_fix.py"
+      - "Tools/test_prepare_server_placement_grid_fix.py"
+      - "Tools/generate_litplantshader2_gles2_draft.py"
+      - "Tools/test_generate_litplantshader2_gles2_draft.py"
+      - "Tools/MigrationDrafts/LitPlantShader2_GLES2.shader"
+      - "Tools/generate_caustic_effect_gles2_draft.py"
+      - "Tools/test_generate_caustic_effect_gles2_draft.py"
+      - "Tools/MigrationDrafts/CausticEffect_GLES2.shader"
+      - "Tools/generate_unlit_renderer2d_drafts.py"
+      - "Tools/test_generate_unlit_renderer2d_drafts.py"
+      - "Tools/MigrationDrafts/MyBaseShader_SRPDefaultUnlit.shader"
+      - "Tools/MigrationDrafts/LitBaseShader_SRPDefaultUnlit.shader"
+      - "Tools/MigrationDrafts/Unlit_GameUnitShader_SRPDefaultUnlit.shader"
+      - "Tools/MigrationDrafts/ConfigureRenderer2DAndGLES2.cs"
+      - "Tools/test_renderer2d_migration_draft.py"
+      - "Tools/test_tmp_shader_material_references.py"
+      - "Tools/generate_scene_dependency_reports.py"
+      - "Tools/test_generate_scene_dependency_reports.py"
+      - "Tools/refresh_canvas_field_inventory.py"
+      - "Tools/generate_scene_component_binding_reports.py"
+      - "Tools/test_generate_scene_component_binding_reports.py"
+      - "Tools/generate_weather_presentation_port_report.py"
+      - "Tools/test_weather_presentation_port.py"
+      - "Tools/generate_sky_manager_gameplay_port_report.py"
+      - "Tools/test_sky_manager_gameplay_ports.py"
+      - "Tools/test_global_effect_state_registry.py"
+      - "Tools/generate_global_effect_state_service_report.py"
+      - "Tools/test_global_effect_state_service_report.py"
+      - "Tools/test_profile_storage_service.py"
+      - "Tools/test_game_settings_store.py"
+      - "Tools/test_level_progress_store.py"
+      - "Tools/test_seedbank_auxiliary_presentation.py"
+      - "Tools/generate_ui_focus_overlay_port_report.py"
+      - "Tools/test_ui_focus_overlay_port.py"
+      - "Tools/generate_multiplayer_code_presentation_report.py"
+      - "Tools/test_multiplayer_code_presentation_port.py"
+      - "Tools/generate_multiplayer_connection_architecture_report.py"
+      - "Tools/test_multiplayer_connection_architecture.py"
+      - "Tools/test_online_network_lifecycle.py"
+      - "Tools/test_scene_rebuild_dependency_matrix.py"
+      - "Tools/generate_script_map.py"
+      - "Tools/test_generate_script_map.py"
+      - "Tools/test_normal_sprite_catalog_migration.py"
+      - "Tools/generate_battle_roster_presentation_report.py"
+      - "Tools/test_battle_roster_presentation_port.py"
+      - "Tools/test_stats_recorder_service.py"
+      - "AuditReports/**"
+      - "SCENE_REBUILD_DEPENDENCY_MATRIX.md"
+      - "SCENE_REBUILD_COMPONENT_BINDINGS.md"
+      - "SCENE_INSTANCE_OWNERSHIP_AUDIT.md"
+      - "CONTINUATION_STATUS.md"
+      - "Assets/**"
+      - ".github/workflows/pvz-static-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pvz-static-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  static-audit:
+    name: Python static audit of all Unity assets
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile audit script
+        run: python -m py_compile Tools/audit_static.py
+
+      - name: Test opt-in Renderer2D/GLES2 migration draft
+        run: python Tools/test_renderer2d_migration_draft.py
+
+      - name: Compile migration preparation tool
+        run: python -m py_compile Tools/apply_unity_script_remaps.py
+
+      - name: Test deterministic remap transformations
+        run: python Tools/test_apply_unity_script_remaps.py
+
+      - name: Compile DTO migration preparation tool
+        run: python -m py_compile Tools/add_network_dto_serializable.py
+
+      - name: Test DTO attribute patch
+        run: python Tools/test_add_network_dto_serializable.py
+
+      - name: Compile StatsManager migration preparation tool
+        run: python -m py_compile Tools/centralize_stats_recording.py
+
+      - name: Compile LitPlantShader2 GLES2 draft generator
+        run: python -m py_compile Tools/generate_litplantshader2_gles2_draft.py
+
+      - name: Test LitPlantShader2 GLES2 draft generator
+        run: python Tools/test_generate_litplantshader2_gles2_draft.py
+
+      - name: Verify committed LitPlantShader2 GLES2 draft
+        run: python Tools/generate_litplantshader2_gles2_draft.py
+
+      - name: Compile CausticEffect GLES2 draft generator
+        run: python -m py_compile Tools/generate_caustic_effect_gles2_draft.py
+
+      - name: Test CausticEffect GLES2 draft generator
+        run: python Tools/test_generate_caustic_effect_gles2_draft.py
+
+      - name: Verify committed CausticEffect GLES2 draft
+        run: python Tools/generate_caustic_effect_gles2_draft.py
+
+      - name: Verify active TMP GLES2 shaders and material references
+        run: python Tools/test_tmp_shader_material_references.py
+
+      - name: Compile unlit Renderer2D draft generator
+        run: python -m py_compile Tools/generate_unlit_renderer2d_drafts.py
+
+      - name: Test unlit Renderer2D draft generator
+        run: python Tools/test_generate_unlit_renderer2d_drafts.py
+
+      - name: Verify committed unlit Renderer2D drafts
+        run: python Tools/generate_unlit_renderer2d_drafts.py
+
+      - name: Test StatsRecorder service and gameplay callsite contract
+        run: python Tools/test_centralize_stats_recording.py
+
+      - name: Compile FrozenEvolution receiver patch generator
+        run: python -m py_compile Tools/prepare_frozen_evolution_spawn_fix.py
+
+      - name: Test FrozenEvolution producer/receiver contract
+        run: python Tools/test_prepare_frozen_evolution_spawn_fix.py
+
+      - name: Validate FrozenEvolution receiver-only patch
+        run: python Tools/prepare_frozen_evolution_spawn_fix.py
+
+      - name: Compile FrozenEvolution replacement-result generator
+        run: python -m py_compile Tools/prepare_frozen_replace_result_fix.py
+
+      - name: Test FrozenEvolution replacement-result contract
+        run: python Tools/test_prepare_frozen_replace_result_fix.py
+
+      - name: Validate FrozenEvolution replacement-result patch
+        run: python Tools/prepare_frozen_replace_result_fix.py
+
+      - name: Test legacy HostPassword UnityEvent and current multiplayer flow
+        run: python Tools/test_legacy_host_password_event.py
+
+      - name: Compile host loopback patch generator
+        run: python -m py_compile Tools/prepare_host_loopback_fix.py
+
+      - name: Test authoritative host loopback contract
+        run: python Tools/test_prepare_host_loopback_fix.py
+
+      - name: Validate host loopback receiver/server patch
+        run: python Tools/prepare_host_loopback_fix.py
+
+      - name: Compile server placement-grid patch generator
+        run: python -m py_compile Tools/prepare_server_placement_grid_fix.py
+
+      - name: Test map-bounded server placement contract
+        run: python Tools/test_prepare_server_placement_grid_fix.py
+
+      - name: Validate server placement-grid patch
+        run: python Tools/prepare_server_placement_grid_fix.py
+
+      - name: Verify StatsRecorder extraction and 22 gameplay callsites
+        run: python Tools/centralize_stats_recording.py
+
+      - name: Verify DTO attribute patch in dry-run mode
+        run: python Tools/add_network_dto_serializable.py
+
+      - name: Verify script remaps in dry-run mode
+        run: python Tools/apply_unity_script_remaps.py
+
+      - name: Scan complete Unity project
+        run: python Tools/audit_static.py
+
+      - name: Rebuild exact scene dependency summaries from Unity GlobalObjectIds
+        run: python Tools/generate_scene_dependency_reports.py
+
+      - name: Refresh curated Canvas field inventory from exact scene graph
+        run: python Tools/refresh_canvas_field_inventory.py
+
+      - name: Rebuild exact Managers and persistent GameManager component bindings
+        run: python Tools/generate_scene_component_binding_reports.py
+
+      - name: Rebuild exact SkyManager weather presentation port bindings
+        run: python Tools/generate_weather_presentation_port_report.py
+
+      - name: Rebuild exact SkyManager gameplay service port bindings
+        run: python Tools/generate_sky_manager_gameplay_port_report.py
+
+      - name: Rebuild exact global effect state and HUD presenter ownership
+        run: python Tools/generate_global_effect_state_service_report.py
+
+      - name: Rebuild exact UIManager focus overlay port bindings
+        run: python Tools/generate_ui_focus_overlay_port_report.py
+
+      - name: Rebuild exact multiplayer join-code presentation port bindings
+        run: python Tools/generate_multiplayer_code_presentation_report.py
+
+      - name: Rebuild exact multiplayer connection-form ownership bindings
+        run: python Tools/generate_multiplayer_connection_architecture_report.py
+
+      - name: Compile multiplayer presentation and connection architecture audit tools
+        run: python -m py_compile Tools/generate_multiplayer_code_presentation_report.py Tools/test_multiplayer_code_presentation_port.py Tools/generate_multiplayer_connection_architecture_report.py Tools/test_multiplayer_connection_architecture.py Tools/test_online_network_lifecycle.py
+
+      - name: Rebuild the exact script ownership map
+        run: python Tools/generate_script_map.py
+
+      - name: Verify the exact Canvas battle roster presentation adapter binding
+        run: python Tools/generate_battle_roster_presentation_report.py
+
+      - name: Test scene dependency report generators and rebuild matrix
+        run: |
+          python Tools/test_generate_scene_dependency_reports.py
+          python Tools/test_generate_scene_component_binding_reports.py
+          python Tools/test_scene_rebuild_dependency_matrix.py
+          python Tools/test_generate_script_map.py
+          python Tools/test_normal_sprite_catalog_migration.py
+          python Tools/test_battle_roster_presentation_port.py
+          python Tools/test_stats_recorder_service.py
+          python Tools/test_weather_presentation_port.py
+          python Tools/test_sky_manager_gameplay_ports.py
+          python Tools/test_global_effect_state_registry.py
+          python Tools/test_global_effect_state_service_report.py
+          python Tools/test_profile_storage_service.py
+          python Tools/test_game_settings_store.py
+          python Tools/test_level_progress_store.py
+          python Tools/test_seedbank_auxiliary_presentation.py
+          python Tools/test_ui_focus_overlay_port.py
+          python Tools/test_multiplayer_code_presentation_port.py
+          python Tools/test_multiplayer_connection_architecture.py
+          python Tools/test_online_network_lifecycle.py
+
+      - name: Validate audit reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          for report in 00-summary.md 01-script-index.csv 02-script-call-sites.csv 03-animation-events.csv 04-controller-graph.csv 05-prefab-components.csv 06-scene-hierarchy.csv 07-asset-guid-references.csv 08-materials.csv 09-shaders.csv 10-gles2-shader-compatibility.csv 11-unresolved-script-guid-references.csv 12-duplicate-guids.csv 13-component-inventory.csv 14-animation-event-method-candidates.csv 15-unityevent-target-resolution.csv 16-script-responsibility-matrix.csv 17-script-method-reference-map.csv 18-script-dependency-edges.csv 19-scene-object-script-map.csv 20-prefab-script-usage.csv 21-script-scene-prefab-crossref.csv 22-unity-serialized-field-candidates.csv 23-public-api-callsite-candidates.csv 24-type-inheritance-map.csv 25-frame-callback-cost-candidates.csv 26-save-and-network-contract-schema.csv 27-debugui-script-remap.csv 28-script-migration-catalog.csv 30-shader-material-lookup-calls.csv 42-scene-reference-graph.csv 43-scene-component-fileid-index.csv 44-scene-unityevent-exact-index.csv 45-scene-object-reference-edges.csv 46-scene-root-dependency-summary.csv 47-canvas-subtree-exact-dependency-summary.csv 49-current-scene-dependency-refresh.md 50-manager-component-binding-inventory.csv 51-persistent-game-manager-binding-inventory.csv 52-manager-script-dependency-edges.csv 53-battle-player-roster-presentation-binding.csv 54-weather-presentation-port-bindings.csv 55-sky-manager-gameplay-port-bindings.csv 56-ui-focus-overlay-port-bindings.csv 57-multiplayer-code-presentation-port-bindings.csv 58-multiplayer-connection-forms-bindings.csv 59-multiplayer-connection-service-bindings.csv 60-global-effect-state-service-ownership.csv; do
+            test -s "AuditReports/$report"
+          done
+
+      - name: Upload static audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: pvz-static-full-project-audit
+          path: AuditReports/**
+          if-no-files-found: error
+          retention-days: 14

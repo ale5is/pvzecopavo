@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace SocketSave
 {
+	[System.Serializable]
 	public class SynGrid
 	{
 		public Vector2 GridPos;

@@ -9,6 +9,8 @@ public class ChatInput : MonoBehaviour
 {
 	public static ChatInput Instance;
 
+    [NonSerialized] private ISeedBankCommandContext seedBankCommandContext;
+
 	public InputField InputField;
 
 	private List<string> oldChat = new List<string>();
@@ -37,7 +39,26 @@ public class ChatInput : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+		BindSeedBankCommandContext(SeedBankCommandContextRegistry.Current);
 	}
+
+	private void OnDestroy()
+	{
+		seedBankCommandContext = null;
+		if (ReferenceEquals(Instance, this))
+			Instance = null;
+	}
+
+    public void BindSeedBankCommandContext(ISeedBankCommandContext context)
+    {
+        seedBankCommandContext = context;
+    }
+
+    public void UnbindSeedBankCommandContext(ISeedBankCommandContext context)
+    {
+        if (ReferenceEquals(seedBankCommandContext, context))
+            seedBankCommandContext = null;
+    }
 private void Update()
 	{
 		if (!UIManager.Instance.IsChatBoxOpen)
@@ -72,7 +93,8 @@ private void Update()
 	{
 		PlayerManager.Instance.SunInfinite = false;
 		PlayerManager.Instance.EnableCreate = false;
-		SeedBank.Instance.isNoCD = false;
+		if (seedBankCommandContext != null)
+			seedBankCommandContext.IsNoCooldown = false;
 		PlantManager.Instance.PlantInvincible = false;
 		ZombieManager.Instance.ZombieInvincible = false;
 		PlantManager.Instance.PlantDontSleep = false;
@@ -82,7 +104,8 @@ private void Update()
 		if (PlayerManager.Instance.IsDebug)
 		{
 			PlayerManager.Instance.SunInfinite = true;
-			SeedBank.Instance.isNoCD = true;
+				if (seedBankCommandContext != null)
+					seedBankCommandContext.IsNoCooldown = true;
 			LVManager.Instance.LvDontFail = true;
 			PlantManager.Instance.PlantDontSleep = true;
 		}
@@ -533,21 +556,31 @@ private void Update()
 		}
 		else if (str[1].ToLower() == "clear")
 		{
-			SeedBank.Instance.ClearAllCD();
+			if (seedBankCommandContext == null)
+			{
+				CommandError();
+				return;
+			}
+			seedBankCommandContext.ClearAllCooldowns();
 			AddMessage("已清除自己的CD", new Color32(123, 123, 123, byte.MaxValue));
 		}
 		else if (str[1].ToLower() == "infinite")
 		{
-			SeedBank.Instance.isNoCD = !SeedBank.Instance.isNoCD;
+			if (seedBankCommandContext == null)
+			{
+				CommandError();
+				return;
+			}
+			seedBankCommandContext.IsNoCooldown = !seedBankCommandContext.IsNoCooldown;
 			CreatePanel.Instance.RefreshNormalPage();
 			if (GameManager.Instance.isServer)
 			{
 				OnlineNetworkServer.Instance.SendCommandBag();
 			}
-			if (SeedBank.Instance.isNoCD)
+			if (seedBankCommandContext.IsNoCooldown)
 			{
 				AddMessage("无CD已开启", new Color32(123, 123, 123, byte.MaxValue));
-				SeedBank.Instance.ClearAllCD();
+				seedBankCommandContext.ClearAllCooldowns();
 			}
 			else
 			{
@@ -617,44 +650,51 @@ private void Update()
 		}
 		else if (int.TryParse(str[1], out result))
 		{
-			PlantType cardType = SeedChooser.Instance.GetCardType(result);
-			if (cardType != PlantType.Nope && CameraControl.Instance.CurrMap != null)
-			{
-				if (int.TryParse(str[2], out var result2) && int.TryParse(str[3], out var result3) && int.TryParse(str[4], out var result4) && int.TryParse(str[5], out var result5))
+				if (seedBankCommandContext == null)
 				{
-					int num = 0;
-					List<Grid> gridList = CameraControl.Instance.CurrMap.GridList;
-					int num2 = ((result2 < result4) ? result2 : result4);
-					int num3 = ((result2 > result4) ? result2 : result4);
-					int num4 = ((result3 < result5) ? result3 : result5);
-					int num5 = ((result3 > result5) ? result3 : result5);
-					for (int i = 0; i < gridList.Count; i++)
+					CommandError();
+					return;
+				}
+				PlantType cardType = SeedChooser.Instance.GetCardType(result);
+				if (cardType != PlantType.Nope && CameraControl.Instance.CurrMap != null)
+				{
+					if (int.TryParse(str[2], out var result2) && int.TryParse(str[3], out var result3) && int.TryParse(str[4], out var result4) && int.TryParse(str[5], out var result5))
 					{
-						if (gridList[i].Point.x >= num2 - 1 && gridList[i].Point.x < num3 && gridList[i].Point.y >= num4 - 1 && gridList[i].Point.y < num5)
+						int num = 0;
+						List<Grid> gridList = CameraControl.Instance.CurrMap.GridList;
+						int num2 = ((result2 < result4) ? result2 : result4);
+						int num3 = ((result2 > result4) ? result2 : result4);
+						int num4 = ((result3 < result5) ? result3 : result5);
+						int num5 = ((result3 > result5) ? result3 : result5);
+						for (int i = 0; i < gridList.Count; i++)
 						{
-							PlantBase newPlant = PlantManager.Instance.GetNewPlant(cardType);
-							if (SeedBank.Instance.CheckPlant(newPlant, gridList[i], -2, null))
+							if (gridList[i].Point.x >= num2 - 1 && gridList[i].Point.x < num3 && gridList[i].Point.y >= num4 - 1 && gridList[i].Point.y < num5)
 							{
-								num++;
-								SeedBank.Instance.PlantConfirm(newPlant, gridList[i], -2, 0, null);
-							}
-							else
-							{
-								UnityEngine.Object.Destroy(newPlant.gameObject);
+								PlantBase newPlant = PlantManager.Instance.GetNewPlant(cardType);
+								if (seedBankCommandContext.CheckPlant(newPlant, gridList[i], -2, null))
+								{
+									if (seedBankCommandContext.PlantConfirm(newPlant, gridList[i], -2, 0, null))
+										num++;
+									else if (newPlant != null)
+										UnityEngine.Object.Destroy(newPlant.gameObject);
+								}
+								else
+								{
+									UnityEngine.Object.Destroy(newPlant.gameObject);
+								}
 							}
 						}
+						AddMessage("已种植" + num + "个植物", new Color32(123, 123, 123, byte.MaxValue));
 					}
-					AddMessage("已种植" + num + "个植物", new Color32(123, 123, 123, byte.MaxValue));
+					else
+					{
+						CommandError();
+					}
 				}
 				else
 				{
 					CommandError();
 				}
-			}
-			else
-			{
-				CommandError();
-			}
 		}
 		else
 		{
@@ -737,7 +777,12 @@ private void Update()
 		}
 		else if (int.TryParse(str[1], out result) && int.TryParse(str[2], out result2))
 		{
-			SeedBank.Instance.ChangeCard(result2, result);
+			if (seedBankCommandContext == null)
+			{
+				CommandError();
+				return;
+			}
+			seedBankCommandContext.ChangeCard(result2, result);
 		}
 		else
 		{

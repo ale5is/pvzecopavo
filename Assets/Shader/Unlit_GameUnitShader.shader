@@ -27,9 +27,10 @@ Shader "Unlit/GameUnitShader"
         Pass
         {
             Name "GameUnitForward"
-            Tags { "LightMode" = "UniversalForward" }
+            Tags { "LightMode" = "SRPDefaultUnlit" }
 
             HLSLPROGRAM
+            #pragma target 2.0
             #pragma vertex vert
             #pragma fragment frag
 

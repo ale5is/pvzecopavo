@@ -51,6 +51,8 @@ public class Vase : MonoBehaviour
 
 	private bool isLighted;
 
+	[System.NonSerialized] private ISeedBankVaseContext seedBankContext;
+
 	private void OnMouseEnter()
 	{
 		if (!MyTool.IsPointerOverGameObject())
@@ -84,8 +86,7 @@ public class Vase : MonoBehaviour
 		isClicked = true;
 		if (Shovel.Instance != null)
 			Shovel.Instance.CancelShovel();
-		if (StatsManager.Instance != null)
-			StatsManager.Instance.AddStatsNum(StatsEnum.VaseBreakNum);
+        StatsRecorder.AddStatsNum(StatsEnum.VaseBreakNum);
 
 		if (GameManager.Instance.isClient)
 		{
@@ -151,8 +152,9 @@ public class Vase : MonoBehaviour
 		}
 	}
 
-	public void CreateInit(Grid grid, VaseType type)
-	{
+		public void CreateInit(Grid grid, VaseType type, ISeedBankVaseContext context)
+		{
+		BindSeedBankContext(context);
 		SortingGroup sortingGroup = GetComponent<SortingGroup>();
 		if (grid == null || sortingGroup == null ||
 			REnderer == null || REnderer2 == null ||
@@ -186,9 +188,9 @@ public class Vase : MonoBehaviour
 		{
 			plantType = type.plantType;
 			CardREnderer.enabled = true;
-			UIPlantCardNC card = SeedBank.Instance != null
-				? SeedBank.Instance.GetPlantNc(type.plantType)
-				: null;
+				UIPlantCardNC card = seedBankContext != null
+					? seedBankContext.GetPlantCardInfo(type.plantType)
+					: null;
 			CardREnderer.sprite = card != null ? card.OwnerSprite : null;
 		}
 		else if (type.zombieType != ZombieType.Nope)
@@ -208,6 +210,17 @@ public class Vase : MonoBehaviour
 			}
 			CardREnderer.enabled = false;
 		}
+	}
+
+	public void BindSeedBankContext(ISeedBankVaseContext context)
+	{
+		seedBankContext = context;
+	}
+
+	public void UnbindSeedBankContext(ISeedBankVaseContext context)
+	{
+		if (ReferenceEquals(seedBankContext, context))
+			seedBankContext = null;
 	}
 
 	private IEnumerator Break()
@@ -258,9 +271,9 @@ public class Vase : MonoBehaviour
 
 		if (!GameManager.Instance.isClient)
 		{
-			if (plantType != PlantType.Nope && SeedBank.Instance != null)
+			if (plantType != PlantType.Nope && seedBankContext != null)
 			{
-				SeedBank.Instance.SpawnDropCard(
+				seedBankContext.SpawnDropCard(
 					plantType,
 					ZombieType.Nope,
 					transform.position

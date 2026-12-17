@@ -148,12 +148,7 @@ public class AcvmentManager : MonoBehaviour
 
         if (save[index] == 0)
         {
-            if (StatsManager.Instance != null)
-            {
-                StatsManager.Instance.AddStatsNum(
-                    StatsEnum.OverAcvNum
-                );
-            }
+            StatsRecorder.AddStatsNum(StatsEnum.OverAcvNum);
 
             if (ChatInput.Instance != null &&
                 GameManager.Instance.LocalPlayerSave != null)

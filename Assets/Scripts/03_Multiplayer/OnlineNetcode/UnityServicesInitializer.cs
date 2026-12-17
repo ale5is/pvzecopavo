@@ -8,6 +8,7 @@ public class UnityServicesInitializer : MonoBehaviour
     public static UnityServicesInitializer Instance;
 
     public bool IsInitialized { get; private set; }
+    private System.Threading.Tasks.Task<bool> initializationTask;
     public bool IsAuthenticated =>
         AuthenticationService.Instance != null &&
         AuthenticationService.Instance.IsSignedIn;
@@ -31,15 +32,29 @@ public class UnityServicesInitializer : MonoBehaviour
         await InitializeServices();
     }
 
-    public async System.Threading.Tasks.Task<bool> InitializeServices()
+    public System.Threading.Tasks.Task<bool> InitializeServices()
     {
         if (IsInitialized &&
             AuthenticationService.Instance != null &&
             AuthenticationService.Instance.IsSignedIn)
         {
-            return true;
+            return System.Threading.Tasks.Task.FromResult(true);
         }
 
+        if (initializationTask != null)
+            return initializationTask;
+
+        var completion = new System.Threading.Tasks.TaskCompletionSource<bool>();
+        System.Threading.Tasks.Task<bool> task = completion.Task;
+        initializationTask = task;
+        _ = InitializeServicesCore(completion);
+        return task;
+    }
+
+    private async System.Threading.Tasks.Task InitializeServicesCore(
+        System.Threading.Tasks.TaskCompletionSource<bool> completion)
+    {
+        bool initialized = false;
         try
         {
             if (UnityServices.State != ServicesInitializationState.Initialized)
@@ -53,7 +68,7 @@ public class UnityServicesInitializer : MonoBehaviour
                     .SignInAnonymouslyAsync();
             }
 
-            IsInitialized = true;
+            initialized = true;
 
             Debug.Log(
                 "[UnityServicesInitializer] " +
@@ -63,40 +78,36 @@ public class UnityServicesInitializer : MonoBehaviour
                 "[UnityServicesInitializer] PlayerId: " +
                 AuthenticationService.Instance.PlayerId);
 
-            return true;
         }
         catch (AuthenticationException ex)
         {
-            IsInitialized = false;
-
             Debug.LogError(
                 "[UnityServicesInitializer] " +
                 "Error de Authentication: " +
                 ex);
 
-            return false;
         }
         catch (RequestFailedException ex)
         {
-            IsInitialized = false;
-
             Debug.LogError(
                 "[UnityServicesInitializer] " +
                 "Error de Unity Services: " +
                 ex);
 
-            return false;
         }
         catch (Exception ex)
         {
-            IsInitialized = false;
-
             Debug.LogError(
                 "[UnityServicesInitializer] " +
                 "Error inicializando Unity Services: " +
                 ex);
 
-            return false;
+        }
+        finally
+        {
+            IsInitialized = initialized;
+            initializationTask = null;
+            completion.TrySetResult(initialized);
         }
     }
 }

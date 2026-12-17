@@ -24,19 +24,31 @@ public class CodeUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        CancelRestoreCoroutine();
+
         if (copyButton != null)
             copyButton.onClick.RemoveListener(CopyCode);
     }
 
-    public void Show(
+    private void OnDisable()
+    {
+        CancelRestoreCoroutine();
+    }
+
+    public bool Show(
         string code)
     {
+        CancelRestoreCoroutine();
+
         currentCode =
             (code ?? "").Trim();
 
-        if (codeText != null)
-            codeText.text =
-                currentCode;
+        if (codeText == null || string.IsNullOrEmpty(currentCode))
+            return false;
+
+        codeText.text =
+            currentCode;
+        return true;
     }
 
     public void CopyCode()
@@ -57,11 +69,7 @@ public class CodeUI : MonoBehaviour
         GUIUtility.systemCopyBuffer =
             code;
 
-        if (restoreCoroutine != null)
-        {
-            StopCoroutine(
-                restoreCoroutine);
-        }
+        CancelRestoreCoroutine();
 
         codeText.text =
             copiedText;
@@ -85,6 +93,15 @@ public class CodeUI : MonoBehaviour
         currentCode =
             code;
 
+        restoreCoroutine = null;
+    }
+
+    private void CancelRestoreCoroutine()
+    {
+        if (restoreCoroutine == null)
+            return;
+
+        StopCoroutine(restoreCoroutine);
         restoreCoroutine = null;
     }
 }

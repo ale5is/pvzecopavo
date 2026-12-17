@@ -16,6 +16,37 @@ public class LvItemManager : MonoBehaviour
 
 	private bool vaseAlwaysLight;
 
+	[System.NonSerialized] private ISeedBankVaseContext seedBankVaseContext;
+
+	public void BindSeedBankVaseContext(ISeedBankVaseContext context)
+	{
+		seedBankVaseContext = context;
+		if (AllVase == null)
+			return;
+
+		for (int i = 0; i < AllVase.Count; i++)
+		{
+			if (AllVase[i] != null)
+				AllVase[i].BindSeedBankContext(context);
+		}
+	}
+
+	public void UnbindSeedBankVaseContext(ISeedBankVaseContext context)
+	{
+		if (ReferenceEquals(seedBankVaseContext, context))
+		{
+			seedBankVaseContext = null;
+			if (AllVase == null)
+				return;
+
+			for (int i = 0; i < AllVase.Count; i++)
+			{
+				if (AllVase[i] != null)
+					AllVase[i].UnbindSeedBankContext(context);
+			}
+		}
+	}
+
 	public bool VaseAlwaysLight
 	{
 		get
@@ -43,6 +74,14 @@ public class LvItemManager : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+		BindSeedBankVaseContext(SeedBankVaseContextRegistry.Current);
+	}
+
+	private void OnDestroy()
+	{
+		UnbindSeedBankVaseContext(seedBankVaseContext);
+		if (Instance == this)
+			Instance = null;
 	}
 
 	private float GetMeltZ()
@@ -128,7 +167,7 @@ public class LvItemManager : MonoBehaviour
 			return null;
 		}
 
-		component.CreateInit(grid, type);
+		component.CreateInit(grid, type, seedBankVaseContext);
 		component.transform.SetParent(transform);
 		if (AllVase == null) AllVase = new List<Vase>();
 		AllVase.Add(component);

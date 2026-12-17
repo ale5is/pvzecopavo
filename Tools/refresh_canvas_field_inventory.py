@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Refresh extracted Canvas view-owner rows from Unity's exact scene-reference graph."""
+
+import csv
+import io
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+GRAPH = ROOT / "AuditReports/42-scene-reference-graph.csv"
+INVENTORY = ROOT / "AuditReports/40-canvas-script-field-dependency-audit.csv"
+FIELDS = [
+    "scene", "source_subtree", "source_gameobject_file_id", "source_gameobject_path",
+    "source_component", "source_property", "reference_name", "reference_type",
+    "reference_path", "target_paths", "target_fileids", "target_root_candidates",
+    "target_canvas_subtree_candidates", "target_type_match_count", "target_name_match_count",
+    "target_match_status", "dependency_class",
+]
+MIGRATIONS = [
+    {
+        "old_source": ("UIManager", "UIBackground"),
+        "new_source": ("UIFocusOverlayAdapter", "overlayRoot"),
+        "target_type": "UnityEngine.GameObject",
+        "target_path": "Canvas/BackPanel",
+        "target_local_id": "1243",
+    },
+    {
+        "old_source": ("MultiplayerUI", "codeUI"),
+        "new_source": ("MultiplayerCodePresentationAdapter", "codeUI"),
+        "target_type": "CodeUI",
+        "target_path": "Canvas/CodeButton",
+        "target_local_id": "205016629",
+    },
+    {
+        "old_source": ("MultiplayerUI", "hostCanvas"),
+        "new_source": ("MultiplayerConnectionFormsAdapter", "localHostRoot"),
+        "target_type": "UnityEngine.GameObject", "target_path": "Canvas/HostGameC", "target_local_id": "160702175",
+    },
+    {
+        "old_source": ("MultiplayerUI", "hostIPInput"),
+        "new_source": ("MultiplayerConnectionFormsAdapter", "localHostAddressInput"),
+        "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/HostGameC/HostGame/HostIPInputField(TMP)", "target_local_id": "2118488488",
+    },
+    {
+        "old_source": ("MultiplayerUI", "hostPortInput"),
+        "new_source": ("MultiplayerConnectionFormsAdapter", "localHostPortInput"),
+        "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/HostGameC/HostGame/HostPortInputField(TMP)", "target_local_id": "1339219824",
+    },
+    {
+        "old_source": ("MultiplayerUI", "hostPasswordInput"),
+        "new_source": ("MultiplayerConnectionFormsAdapter", "localHostPasswordInput"),
+        "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/HostGameC/HostGame/HostPassInputField(TMP)", "target_local_id": "1570423566",
+    },
+    {
+        "old_source": ("MultiplayerUI", "joinCanvas"),
+        "new_source": ("MultiplayerConnectionFormsAdapter", "localJoinRoot"),
+        "target_type": "UnityEngine.GameObject", "target_path": "Canvas/JoinGameLoc", "target_local_id": "1451",
+    },
+    {
+        "old_source": ("MultiplayerUI", "joinIPInput"),
+        "new_source": ("MultiplayerConnectionFormsAdapter", "localJoinAddressInput"),
+        "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/JoinGameLoc/JoinGame/JoinIPInputField(TMP)", "target_local_id": "1994178970",
+    },
+    {
+        "old_source": ("MultiplayerUI", "joinPortInput"),
+        "new_source": ("MultiplayerConnectionFormsAdapter", "localJoinPortInput"),
+        "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/JoinGameLoc/JoinGame/JoinPortInputField(TMP)", "target_local_id": "1855897975",
+    },
+    {
+        "old_source": ("MultiplayerUI", "joinPasswordInput"),
+        "new_source": ("MultiplayerConnectionFormsAdapter", "localJoinPasswordInput"),
+        "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/JoinGameLoc/JoinGame/JoinPassInputField(TMP)", "target_local_id": "112486459",
+    },
+    {
+        "old_source": ("MultiplayerUI", "relayHostCanvas"),
+        "new_source": ("MultiplayerConnectionFormsAdapter", "relayHostRoot"),
+        "target_type": "UnityEngine.GameObject", "target_path": "Canvas/HostGameOnline", "target_local_id": "1910760105",
+    },
+    {
+        "old_source": ("MultiplayerUI", "relayHostPasswordInput"),
+        "new_source": ("MultiplayerConnectionFormsAdapter", "relayHostPasswordInput"),
+        "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/HostGameOnline/HostGame/HostPassInputField(TMP)", "target_local_id": "1100387161",
+    },
+    {
+        "old_source": ("MultiplayerUI", "relayJoinCanvas"),
+        "new_source": ("MultiplayerConnectionFormsAdapter", "relayJoinRoot"),
+        "target_type": "UnityEngine.GameObject", "target_path": "Canvas/JoinGameOnline", "target_local_id": "1450873265",
+    },
+    {
+        "old_source": ("MultiplayerUI", "relayJoinCodeInput"),
+        "new_source": ("MultiplayerConnectionFormsAdapter", "relayJoinCodeInput"),
+        "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/JoinGameOnline/JoinGame/JoinCodeInputField(TMP)", "target_local_id": "1303685558",
+    },
+    {
+        "old_source": ("MultiplayerUI", "relayJoinPasswordInput"),
+        "new_source": ("MultiplayerConnectionFormsAdapter", "relayJoinPasswordInput"),
+        "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/JoinGameOnline/JoinGame/JoinPassInputField(TMP)", "target_local_id": "705957819",
+    },
+]
+
+
+def local_id(global_id):
+    parts = (global_id or "").split("-")
+    return parts[-2] if len(parts) >= 3 else ""
+
+
+def refreshed_row(graph_row, migration):
+    if (graph_row["scene_path"] != "Assets/Scenes/level0.unity" or
+            graph_row["source_root"] != "Canvas" or
+            graph_row["source_gameobject_path"] != "Canvas" or
+            graph_row["source_component_type"] != migration["new_source"][0] or
+            graph_row["property_path"] != migration["new_source"][1] or
+            graph_row["target_type"] != migration["target_type"] or
+            graph_row["target_gameobject_path"] != migration["target_path"]):
+        raise ValueError("Exact Unity graph no longer describes the expected Canvas view binding: %r" % (migration["new_source"],))
+    target_local_id = local_id(graph_row["target_component_file_id"]) or local_id(graph_row["target_gameobject_file_id"])
+    if target_local_id != migration["target_local_id"]:
+        raise ValueError("Canvas view target component/GameObject identity changed: %r" % (migration["new_source"],))
+    target_subtree = migration["target_path"].split("/", 1)[1]
+    return {
+        "scene": graph_row["scene_path"],
+        "source_subtree": "<CanvasRoot>",
+        "source_gameobject_file_id": local_id(graph_row["source_gameobject_file_id"]),
+        "source_gameobject_path": graph_row["source_gameobject_path"],
+        "source_component": graph_row["source_component_type"],
+        "source_property": graph_row["property_path"],
+        "reference_name": graph_row["target_name"],
+        "reference_type": graph_row["target_type"],
+        "reference_path": graph_row["target_asset_path"],
+        "target_paths": graph_row["target_gameobject_path"],
+        "target_fileids": target_local_id,
+        "target_root_candidates": "Canvas",
+        "target_canvas_subtree_candidates": target_subtree,
+        "target_type_match_count": "1",
+        "target_name_match_count": "1",
+        "target_match_status": "unique type match",
+        "dependency_class": "other Canvas subtree",
+    }
+
+
+def refresh_text(raw_inventory, graph_rows):
+    has_bom = raw_inventory.startswith(b"\xef\xbb\xbf")
+    text = raw_inventory.decode("utf-8-sig")
+    lines = text.splitlines(keepends=True)
+    if not lines:
+        raise ValueError("Canvas field inventory is empty")
+    header = next(csv.reader([lines[0]]))
+    if header != FIELDS:
+        raise ValueError("Canvas field inventory schema changed")
+
+    parsed_rows = {}
+    for index, line in enumerate(lines[1:], start=1):
+        values = next(csv.reader([line]))
+        if len(values) != len(FIELDS):
+            raise ValueError("Canvas field inventory row has an unexpected column count at line %d" % (index + 1))
+        parsed_rows[index] = dict(zip(FIELDS, values))
+
+    replacements = {}
+    for migration in MIGRATIONS:
+        old_source = migration["old_source"]
+        new_source = migration["new_source"]
+        old_indices = [i for i, row in parsed_rows.items()
+                       if (row["source_component"], row["source_property"]) == old_source]
+        new_indices = [i for i, row in parsed_rows.items()
+                       if (row["source_component"], row["source_property"]) == new_source]
+        exact = [row for row in graph_rows
+                 if row["scene_path"] == "Assets/Scenes/level0.unity"
+                 and row["source_component_type"] == new_source[0]
+                 and row["property_path"] == new_source[1]]
+        if len(exact) != 1:
+            raise ValueError("Expected exactly one exact graph binding for %r" % (new_source,))
+        expected = refreshed_row(exact[0], migration)
+        if len(old_indices) == 1 and not new_indices:
+            replacements[old_indices[0]] = expected
+        elif not old_indices and len(new_indices) == 1:
+            if parsed_rows[new_indices[0]] != expected:
+                raise ValueError("Canvas field inventory has a stale extracted-owner row: %r" % (new_source,))
+        else:
+            raise ValueError("Canvas field inventory has duplicate, missing or mixed ownership rows: %r" % (new_source,))
+
+    if not replacements:
+        return raw_inventory, False
+
+    for index, expected in replacements.items():
+        ending = "\r\n" if lines[index].endswith("\r\n") else "\n"
+        buffer = io.StringIO()
+        writer = csv.writer(buffer, quoting=csv.QUOTE_ALL, lineterminator=ending)
+        writer.writerow([expected[field] for field in FIELDS])
+        lines[index] = buffer.getvalue()
+
+    output = "".join(lines).encode("utf-8")
+    if has_bom:
+        output = b"\xef\xbb\xbf" + output
+    return output, True
+
+
+def main():
+    with GRAPH.open("r", encoding="utf-8-sig", newline="") as stream:
+        graph_rows = list(csv.DictReader(stream))
+    updated, changed = refresh_text(INVENTORY.read_bytes(), graph_rows)
+    if changed:
+        INVENTORY.write_bytes(updated)
+    print("Canvas extracted view-owner rows:", "updated" if changed else "already current")
+
+
+if __name__ == "__main__":
+    main()

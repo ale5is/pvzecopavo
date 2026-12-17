@@ -1,0 +1,1634 @@
+﻿scene,game_object_file_id,name,layer,active,mono_behaviours,parent_transform_file_id,transform_file_id,child_transform_file_ids
+Assets/Scenes/Boot.unity,104012755,EventSystem,0,1,MonoBehaviour;MonoBehaviour;Transform,0,104012758,
+Assets/Scenes/Boot.unity,258481160,Text (TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,857628845,258481161,
+Assets/Scenes/Boot.unity,594084518,Image,5,1,RectTransform;MonoBehaviour;CanvasRenderer,857628845,594084519,
+Assets/Scenes/Boot.unity,630249987,Handle Slide Area,5,1,RectTransform,1716867506,630249988,1803160856
+Assets/Scenes/Boot.unity,827892168,Fill,5,1,RectTransform;MonoBehaviour;CanvasRenderer,2115990456,827892169,
+Assets/Scenes/Boot.unity,857628844,loader,5,1,RectTransform;MonoBehaviour;CanvasRenderer;MonoBehaviour:Assets/Scripts/00_Core/BootLoader/BootLoader.cs,982973673,857628845,594084519;1716867506;258481161
+Assets/Scenes/Boot.unity,982973669,Canvas,5,1,MonoBehaviour;MonoBehaviour;Canvas;RectTransform,0,982973673,857628845
+Assets/Scenes/Boot.unity,987125981,Main Camera,0,1,AudioListener;Camera;Transform,0,987125984,
+Assets/Scenes/Boot.unity,1161219030,Background,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1716867506,1161219031,
+Assets/Scenes/Boot.unity,1716867505,Slider,5,1,RectTransform;MonoBehaviour,857628845,1716867506,1161219031;2115990456;630249988
+Assets/Scenes/Boot.unity,1803160855,Handle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,630249988,1803160856,
+Assets/Scenes/Boot.unity,2115990455,Fill Area,5,1,RectTransform,1716867506,2115990456,827892169
+Assets/Scenes/FrontendCatalog.unity,24,CrazyDave_foot2,0,1,Transform;SpriteRenderer,1897,1576,
+Assets/Scenes/FrontendCatalog.unity,26,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1927,1577,
+Assets/Scenes/FrontendCatalog.unity,33,Store_Car,0,1,Transform;SpriteRenderer,2043,1579,
+Assets/Scenes/FrontendCatalog.unity,47,Store_PriceTag,0,1,Transform;SpriteRenderer,1763,1582,1623
+Assets/Scenes/FrontendCatalog.unity,61,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1703,1587,
+Assets/Scenes/FrontendCatalog.unity,63,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1820,1588,
+Assets/Scenes/FrontendCatalog.unity,73,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1911,1589,
+Assets/Scenes/FrontendCatalog.unity,77,AlmanacBoxWeather,0,1,Transform;SpriteRenderer,1615,1591,1635
+Assets/Scenes/FrontendCatalog.unity,92,NextPageButton,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/AlmanacAllBtn.cs,1726,1596,1827
+Assets/Scenes/FrontendCatalog.unity,123,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1643,1601,
+Assets/Scenes/FrontendCatalog.unity,125,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1655,1602,
+Assets/Scenes/FrontendCatalog.unity,135,CrazyDave_foot1,0,1,Transform;SpriteRenderer,1897,1606,
+Assets/Scenes/FrontendCatalog.unity,137,CrazyDave_head,0,1,Transform;SpriteRenderer,1897,1607,
+Assets/Scenes/FrontendCatalog.unity,143,AwardPos,0,1,Transform,2024,1610,
+Assets/Scenes/FrontendCatalog.unity,145,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1789,1611,
+Assets/Scenes/FrontendCatalog.unity,146,SpikeRock,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,1630,1612,1910;1691
+Assets/Scenes/FrontendCatalog.unity,147,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1638,1613,
+Assets/Scenes/FrontendCatalog.unity,149,Menu,0,1,Transform,1829,1615,1985;1969;1873;1782;1591;1809
+Assets/Scenes/FrontendCatalog.unity,150,Shadow,0,1,Transform;SpriteRenderer,2112,1616,
+Assets/Scenes/FrontendCatalog.unity,155,CrazyDave_innerfinger3,0,1,Transform;SpriteRenderer,1897,1620,
+Assets/Scenes/FrontendCatalog.unity,157,TwinSunflower,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,2040,1622,1742;1786
+Assets/Scenes/FrontendCatalog.unity,159,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1582,1623,
+Assets/Scenes/FrontendCatalog.unity,160,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1924,1624,
+Assets/Scenes/FrontendCatalog.unity,173,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1967,1629,
+Assets/Scenes/FrontendCatalog.unity,177,Page2,0,1,Transform,1890,1630,1612;1883;1731;1913;1740;1924;1655
+Assets/Scenes/FrontendCatalog.unity,188,TitleShadow,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1645,1633,
+Assets/Scenes/FrontendCatalog.unity,192,button,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/AlmanacAllBtn.cs,1591,1635,1941
+Assets/Scenes/FrontendCatalog.unity,196,CrazyDave_innerfinger1,0,1,Transform;SpriteRenderer,1897,1636,
+Assets/Scenes/FrontendCatalog.unity,197,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1832,1637,
+Assets/Scenes/FrontendCatalog.unity,199,icon_poolcleaner,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,2040,1638,1955;1613
+Assets/Scenes/FrontendCatalog.unity,203,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1955,1639,
+Assets/Scenes/FrontendCatalog.unity,208,CrazyDave_pot,0,1,Transform;SpriteRenderer,1897,1640,
+Assets/Scenes/FrontendCatalog.unity,210,Store_CarClosed,0,1,Transform;SpriteRenderer,2043,1641,
+Assets/Scenes/FrontendCatalog.unity,222,Store_PriceTag,0,1,Transform;SpriteRenderer,1655,1643,1601
+Assets/Scenes/FrontendCatalog.unity,226,AlmanacBar3,0,1,Transform;SpriteRenderer,2024,1645,1776;1633
+Assets/Scenes/FrontendCatalog.unity,268,Store_FirstAidWallnutIcon,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,1630,1655,1643;1602
+Assets/Scenes/FrontendCatalog.unity,278,Tip (1),0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1934,1661,
+Assets/Scenes/FrontendCatalog.unity,280,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1843,1662,
+Assets/Scenes/FrontendCatalog.unity,283,SeedChooser_Button,0,1,Transform;SpriteRenderer,2024,1664,1737;2018
+Assets/Scenes/FrontendCatalog.unity,288,GatlingPea,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,2040,1666,1748;1749
+Assets/Scenes/FrontendCatalog.unity,294,acvmentBack,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/AcvmentBackBtn.cs,1800,1668,
+Assets/Scenes/FrontendCatalog.unity,295,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1797,1669,
+Assets/Scenes/FrontendCatalog.unity,300,CrazyDave_body1,0,1,Transform;SpriteRenderer,1897,1671,
+Assets/Scenes/FrontendCatalog.unity,319,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1841,1677,
+Assets/Scenes/FrontendCatalog.unity,326,CrazyDave_innerarm,0,1,Transform;SpriteRenderer,1897,1679,
+Assets/Scenes/FrontendCatalog.unity,328,CmdPage,0,1,Transform,1829,1680,1813;2003
+Assets/Scenes/FrontendCatalog.unity,332,Store_PriceTag,0,1,Transform;SpriteRenderer,1740,1682,1990
+Assets/Scenes/FrontendCatalog.unity,336,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1748,1684,
+Assets/Scenes/FrontendCatalog.unity,339,WeatherPage,0,1,Transform,1829,1686,1889;1860
+Assets/Scenes/FrontendCatalog.unity,340,RottenImitater,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,1777,1687,1739;1923
+Assets/Scenes/FrontendCatalog.unity,350,Text3,0,1,MeshRenderer;UnityClassID:210;RectTransform;MonoBehaviour,1770,4072,
+Assets/Scenes/FrontendCatalog.unity,358,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1612,1691,
+Assets/Scenes/FrontendCatalog.unity,377,Store_PriceTag,0,1,Transform;SpriteRenderer,1913,1698,2051
+Assets/Scenes/FrontendCatalog.unity,387,Cattail,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,2040,1703,2025;1587
+Assets/Scenes/FrontendCatalog.unity,390,CrazyDave_innerhand,0,1,Transform;SpriteRenderer,1897,1705,
+Assets/Scenes/FrontendCatalog.unity,403,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1739,1707,
+Assets/Scenes/FrontendCatalog.unity,432,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1758,1716,
+Assets/Scenes/FrontendCatalog.unity,443,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1731,1722,
+Assets/Scenes/FrontendCatalog.unity,453,PlantPage,0,1,Transform,1829,1726,1919;1596
+Assets/Scenes/FrontendCatalog.unity,472,CrazyDave_outerhand,0,1,Transform;SpriteRenderer,1897,1730,
+Assets/Scenes/FrontendCatalog.unity,474,WinterMelon,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,1630,1731,1942;1722
+Assets/Scenes/FrontendCatalog.unity,492,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1883,1734,
+Assets/Scenes/FrontendCatalog.unity,497,GloomShroom,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,2040,1735,1744;1819
+Assets/Scenes/FrontendCatalog.unity,502,Button,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/AlmanacAllBtn.cs,1873,1736,1818
+Assets/Scenes/FrontendCatalog.unity,504,SeedChooser_Button_Glow,0,1,Transform;SpriteRenderer,1664,1737,
+Assets/Scenes/FrontendCatalog.unity,511,Store_PriceTag,0,1,Transform;SpriteRenderer,1687,1739,1707
+Assets/Scenes/FrontendCatalog.unity,514,SnowRepeater,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,1630,1740,1682;2044
+Assets/Scenes/FrontendCatalog.unity,521,Store_PriceTag,0,1,Transform;SpriteRenderer,1622,1742,1831
+Assets/Scenes/FrontendCatalog.unity,529,Store_PriceTag,0,1,Transform;SpriteRenderer,1735,1744,1807
+Assets/Scenes/FrontendCatalog.unity,537,Store_PriceTag,0,1,Transform;SpriteRenderer,1666,1748,1684
+Assets/Scenes/FrontendCatalog.unity,542,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1666,1749,
+Assets/Scenes/FrontendCatalog.unity,548,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1763,1752,
+Assets/Scenes/FrontendCatalog.unity,552,Tip (1),0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1986,1753,
+Assets/Scenes/FrontendCatalog.unity,565,icon_rake,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,2040,1756,1861;1851
+Assets/Scenes/FrontendCatalog.unity,572,Store_MainMenuButton,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreButton.cs,2043,1758,1716
+Assets/Scenes/FrontendCatalog.unity,580,Store_SpeechBubble,0,1,Transform;SpriteRenderer,1890,1761,1940
+Assets/Scenes/FrontendCatalog.unity,589,acvmentDown (2),0,1,Transform;SpriteRenderer,1800,1762,
+Assets/Scenes/FrontendCatalog.unity,591,Store_PacketUpgrade,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,2040,1763,1582;1752
+Assets/Scenes/FrontendCatalog.unity,607,Almanac_Loader,0,1,Transform;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/AlmcPlantLoader.cs,1987,1770,1947;4624;4536;4072;1996;1879
+Assets/Scenes/FrontendCatalog.unity,609,acvmentDown,0,1,Transform;SpriteRenderer,1800,1772,
+Assets/Scenes/FrontendCatalog.unity,623,Title,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1645,1776,
+Assets/Scenes/FrontendCatalog.unity,626,Page3,0,1,Transform,1890,1777,1789;1687;1911
+Assets/Scenes/FrontendCatalog.unity,627,acvment,0,1,Transform;SpriteRenderer,1800,1778,
+Assets/Scenes/FrontendCatalog.unity,648,AlmanacBoxZombie,0,1,Transform;SpriteRenderer,1615,1782,2110;2001
+Assets/Scenes/FrontendCatalog.unity,664,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1622,1786,
+Assets/Scenes/FrontendCatalog.unity,666,CrazyDave_outerfinger3,0,1,Transform;SpriteRenderer,1897,1787,
+Assets/Scenes/FrontendCatalog.unity,680,Glowstarfruit,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,1777,1789,1950;1611
+Assets/Scenes/FrontendCatalog.unity,686,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1960,1790,
+Assets/Scenes/FrontendCatalog.unity,691,CrazyDave_body2,0,1,Transform;SpriteRenderer,1897,1793,
+Assets/Scenes/FrontendCatalog.unity,700,AlmanacBar2,0,1,Transform;SpriteRenderer,1829,1797,1669;1844
+Assets/Scenes/FrontendCatalog.unity,707,AcvmentScence,0,1,Transform;MonoBehaviour:Assets/Scripts/05_UI/AcvmentManager.cs,0,1800,1668;1778;1772;1859;1762;2045;1945
+Assets/Scenes/FrontendCatalog.unity,719,Store_Sign-high,0,1,Transform;SpriteRenderer,2043,1804,
+Assets/Scenes/FrontendCatalog.unity,727,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1744,1807,
+Assets/Scenes/FrontendCatalog.unity,728,CrazyDave_eyebrow,0,1,Transform;SpriteRenderer,1897,1808,
+Assets/Scenes/FrontendCatalog.unity,730,AlmanacBoxOther,0,1,Transform;SpriteRenderer,1615,1809,1843
+Assets/Scenes/FrontendCatalog.unity,733,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1861,1810,
+Assets/Scenes/FrontendCatalog.unity,742,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1680,1813,
+Assets/Scenes/FrontendCatalog.unity,746,Store_PriceTag,0,1,Transform;SpriteRenderer,1960,1814,1853
+Assets/Scenes/FrontendCatalog.unity,755,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1736,1818,
+Assets/Scenes/FrontendCatalog.unity,760,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1735,1819,
+Assets/Scenes/FrontendCatalog.unity,761,Store_PriceTag,0,1,Transform;SpriteRenderer,1911,1820,1588
+Assets/Scenes/FrontendCatalog.unity,769,bgImg,0,1,Transform;SpriteRenderer,1986,1823,
+Assets/Scenes/FrontendCatalog.unity,783,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1596,1827,
+Assets/Scenes/FrontendCatalog.unity,788,CrazyDave_mouth6,0,1,Transform;SpriteRenderer,1897,1828,
+Assets/Scenes/FrontendCatalog.unity,794,AlmanacScence,0,1,Transform;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/AlmanacScence.cs,0,1829,1797;1967;1927;1987;1615;1726;1898;1680;1686;1934;1852
+Assets/Scenes/FrontendCatalog.unity,796,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1742,1831,
+Assets/Scenes/FrontendCatalog.unity,805,Button,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/AlmanacAllBtn.cs,1969,1832,1637
+Assets/Scenes/FrontendCatalog.unity,812,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,2001,1834,
+Assets/Scenes/FrontendCatalog.unity,824,Button,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/AlmanacAllBtn.cs,1985,1841,1677
+Assets/Scenes/FrontendCatalog.unity,830,button,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/AlmanacAllBtn.cs,1809,1843,1662
+Assets/Scenes/FrontendCatalog.unity,833,Tip (1),0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1797,1844,
+Assets/Scenes/FrontendCatalog.unity,850,CrazyDave_innerfinger4,0,1,Transform;SpriteRenderer,1897,1849,
+Assets/Scenes/FrontendCatalog.unity,858,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1756,1851,
+Assets/Scenes/FrontendCatalog.unity,873,MapPage,0,1,Transform,1829,1852,2027;2049
+Assets/Scenes/FrontendCatalog.unity,874,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1814,1853,
+Assets/Scenes/FrontendCatalog.unity,889,CrazyDave_innerfinger2,0,1,Transform;SpriteRenderer,1897,1857,
+Assets/Scenes/FrontendCatalog.unity,897,acvmentDown (1),0,1,Transform;SpriteRenderer,1800,1859,
+Assets/Scenes/FrontendCatalog.unity,900,Tip (1),0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1686,1860,
+Assets/Scenes/FrontendCatalog.unity,901,Store_PriceTag,0,1,Transform;SpriteRenderer,1756,1861,1810
+Assets/Scenes/FrontendCatalog.unity,906,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1986,1864,
+Assets/Scenes/FrontendCatalog.unity,937,AlmanacBoxCmd,0,1,Transform;SpriteRenderer,1615,1873,1736
+Assets/Scenes/FrontendCatalog.unity,940,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1892,1874,
+Assets/Scenes/FrontendCatalog.unity,957,bgImg,0,1,Transform;SpriteRenderer,1770,1879,
+Assets/Scenes/FrontendCatalog.unity,964,GoldMagnet,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,1630,1883,2026;1734
+Assets/Scenes/FrontendCatalog.unity,987,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1686,1889,
+Assets/Scenes/FrontendCatalog.unity,989,StoreScence,0,1,Transform;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreScence.cs,0,1890,2040;1630;1777;1897;1892;2043;1761
+Assets/Scenes/FrontendCatalog.unity,991,CrazyDave_outerfinger4,0,1,Transform;SpriteRenderer,1897,1891,
+Assets/Scenes/FrontendCatalog.unity,993,coinbank,0,1,Transform;SpriteRenderer,1890,1892,1874
+Assets/Scenes/FrontendCatalog.unity,1001,CrazyDave,0,1,Transform;Animator;UnityClassID:210;MonoBehaviour:Assets/Scripts/05_UI/CrazyDave.cs,1890,1897,1640;1808;2021;1828;2033;1607;1671;1730;1916;1956;1787;1891;2031;1705;1636;1857;1620;1849;1679;1793;1606;1576
+Assets/Scenes/FrontendCatalog.unity,1009,ZombiePage,0,1,Transform,1829,1898,1991
+Assets/Scenes/FrontendCatalog.unity,1030,Text2,0,1,MeshRenderer;UnityClassID:210;RectTransform;MonoBehaviour,1770,4536,
+Assets/Scenes/FrontendCatalog.unity,1040,Store_PriceTag,0,1,Transform;SpriteRenderer,1612,1910,1912
+Assets/Scenes/FrontendCatalog.unity,1046,MeltTorch,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,1777,1911,1820;1589
+Assets/Scenes/FrontendCatalog.unity,1047,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1910,1912,
+Assets/Scenes/FrontendCatalog.unity,1051,CobCannon,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,1630,1913,1698;2046
+Assets/Scenes/FrontendCatalog.unity,1057,CrazyDave_outerfinger1,0,1,Transform;SpriteRenderer,1897,1916,
+Assets/Scenes/FrontendCatalog.unity,1062,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,2026,1917,
+Assets/Scenes/FrontendCatalog.unity,1070,Almanac_Plant,0,1,Transform;SpriteRenderer,1726,1919,
+Assets/Scenes/FrontendCatalog.unity,1082,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1687,1923,
+Assets/Scenes/FrontendCatalog.unity,1084,Imitater,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,1630,1924,1943;1624
+Assets/Scenes/FrontendCatalog.unity,1097,Almanac_CloseButton,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/AlmanacAllBtn.cs,1829,1927,1577
+Assets/Scenes/FrontendCatalog.unity,1122,OtherPage,0,1,Transform,1829,1934,1948;1661
+Assets/Scenes/FrontendCatalog.unity,1125,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1950,1935,
+Assets/Scenes/FrontendCatalog.unity,1126,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,2025,1936,
+Assets/Scenes/FrontendCatalog.unity,1138,Text,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1761,1940,
+Assets/Scenes/FrontendCatalog.unity,1143,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1635,1941,
+Assets/Scenes/FrontendCatalog.unity,1144,Store_PriceTag,0,1,Transform;SpriteRenderer,1731,1942,2036
+Assets/Scenes/FrontendCatalog.unity,1146,Store_PriceTag,0,1,Transform;SpriteRenderer,1924,1943,1999
+Assets/Scenes/FrontendCatalog.unity,1150,acvmentDown (4),0,1,Transform;SpriteRenderer,1800,1945,
+Assets/Scenes/FrontendCatalog.unity,1159,Text1,0,1,MeshRenderer;UnityClassID:210;RectTransform;MonoBehaviour,1770,4624,
+Assets/Scenes/FrontendCatalog.unity,1165,NameText,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1770,1947,
+Assets/Scenes/FrontendCatalog.unity,1167,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1934,1948,
+Assets/Scenes/FrontendCatalog.unity,1168,Store_PrevButton,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreButton.cs,2043,1949,
+Assets/Scenes/FrontendCatalog.unity,1169,Store_PriceTag,0,1,Transform;SpriteRenderer,1789,1950,1935
+Assets/Scenes/FrontendCatalog.unity,1182,Store_PriceTag,0,1,Transform;SpriteRenderer,1638,1955,1639
+Assets/Scenes/FrontendCatalog.unity,1186,CrazyDave_outerfinger2,0,1,Transform;SpriteRenderer,1897,1956,
+Assets/Scenes/FrontendCatalog.unity,1203,icon_roofcleaner,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreGoods.cs,2040,1960,1814;1790
+Assets/Scenes/FrontendCatalog.unity,1221,Almanac_IndexButton,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/AlmanacAllBtn.cs,1829,1967,1629
+Assets/Scenes/FrontendCatalog.unity,1226,AlmanacBoxMap,0,1,Transform;SpriteRenderer,1615,1969,1832
+Assets/Scenes/FrontendCatalog.unity,1239,Store_NextButton,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/StoreButton.cs,2043,1977,
+Assets/Scenes/FrontendCatalog.unity,1258,AlmanacBoxPlant,0,1,Transform;SpriteRenderer,1615,1985,2112;1841
+Assets/Scenes/FrontendCatalog.unity,1264,AwardBack,0,1,Transform;SpriteRenderer,2024,1986,1864;1753;2010;1823
+Assets/Scenes/FrontendCatalog.unity,1267,CardPage,0,1,Transform,1829,1987,1770
+Assets/Scenes/FrontendCatalog.unity,1277,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1682,1990,
+Assets/Scenes/FrontendCatalog.unity,1283,Almanac_Zombie,0,1,Transform;SpriteRenderer,1898,1991,
+Assets/Scenes/FrontendCatalog.unity,1286,Store_HatchbackOpen,0,1,Transform;SpriteRenderer,2043,1993,
+Assets/Scenes/FrontendCatalog.unity,1300,Mask,0,1,Transform;UnityClassID:331,1770,1996,
+Assets/Scenes/FrontendCatalog.unity,1309,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1943,1999,
+Assets/Scenes/FrontendCatalog.unity,1313,button,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/AlmanacAllBtn.cs,1782,2001,1834
+Assets/Scenes/FrontendCatalog.unity,1316,Tip (1),0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1680,2003,
+Assets/Scenes/FrontendCatalog.unity,1340,Mask,0,1,Transform;UnityClassID:331,1986,2010,
+Assets/Scenes/FrontendCatalog.unity,1366,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1664,2018,
+Assets/Scenes/FrontendCatalog.unity,1377,CrazyDave_eye,0,1,Transform;SpriteRenderer,1897,2021,
+Assets/Scenes/FrontendCatalog.unity,1386,AwardScene,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/05_UI/AwardScence.cs,0,2024,1645;1986;1664;1610
+Assets/Scenes/FrontendCatalog.unity,1392,Store_PriceTag,0,1,Transform;SpriteRenderer,1703,2025,1936
+Assets/Scenes/FrontendCatalog.unity,1394,Store_PriceTag,0,1,Transform;SpriteRenderer,1883,2026,1917
+Assets/Scenes/FrontendCatalog.unity,1395,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1852,2027,
+Assets/Scenes/FrontendCatalog.unity,1403,CrazyDave_outerarm,0,1,Transform;SpriteRenderer,1897,2031,
+Assets/Scenes/FrontendCatalog.unity,1416,CrazyDave_beard,0,1,Transform;SpriteRenderer,1897,2033,
+Assets/Scenes/FrontendCatalog.unity,1423,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1942,2036,
+Assets/Scenes/FrontendCatalog.unity,1435,Page1,0,1,Transform,1890,2040,1763;1638;1756;1960;1666;1622;1735;1703
+Assets/Scenes/FrontendCatalog.unity,1442,StoreCar,0,1,Transform;Animator,1890,2043,1804;1993;1641;1579;1949;1977;1758
+Assets/Scenes/FrontendCatalog.unity,1443,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1740,2044,
+Assets/Scenes/FrontendCatalog.unity,1445,acvmentDown (3),0,1,Transform;SpriteRenderer,1800,2045,
+Assets/Scenes/FrontendCatalog.unity,1446,Store_SoldOutLabel,0,1,Transform;SpriteRenderer,1913,2046,
+Assets/Scenes/FrontendCatalog.unity,1460,Tip (1),0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1852,2049,
+Assets/Scenes/FrontendCatalog.unity,1464,Price,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1698,2051,
+Assets/Scenes/FrontendCatalog.unity,1489,SUNFLOWER_RIGHTPETAL3,0,1,Transform;SpriteRenderer,2117,2107,
+Assets/Scenes/FrontendCatalog.unity,1491,SUNFLOWER_RIGHTPETAL5,0,1,Transform;SpriteRenderer,2117,2070,
+Assets/Scenes/FrontendCatalog.unity,1492,Animation,0,1,Transform;Animator;UnityClassID:210;MonoBehaviour:Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/Plants/PlantAnimEvent.cs,2112,2117,2119;2066;2064;2068;2071;2101;2073;2118;2100;2065;2115;2072;2114;2067;2069;2063;2120;2058;2062;2061;2116;2070;2113;2107;2109;2105;2106;2099
+Assets/Scenes/FrontendCatalog.unity,1493,SUNFLOWER_RIGHTPETAL4,0,1,Transform;SpriteRenderer,2117,2113,
+Assets/Scenes/FrontendCatalog.unity,1494,SUNFLOWER_LEFTPETAL8,0,1,Transform;SpriteRenderer,2117,2100,
+Assets/Scenes/FrontendCatalog.unity,1497,PEASHOOTER_STALK_BOTTOM,0,1,Transform;SpriteRenderer,2117,2068,
+Assets/Scenes/FrontendCatalog.unity,1498,SUNFLOWER_HEAD,0,1,Transform;SpriteRenderer,2117,2099,
+Assets/Scenes/FrontendCatalog.unity,1499,SUNFLOWER_LEFTPETAL2,0,1,Transform;SpriteRenderer,2117,2069,
+Assets/Scenes/FrontendCatalog.unity,1500,SUNFLOWER_RIGHTPETAL6,0,1,Transform;SpriteRenderer,2117,2116,
+Assets/Scenes/FrontendCatalog.unity,1502,SUNFLOWER_LEFTPETAL4,0,1,Transform;SpriteRenderer,2117,2114,
+Assets/Scenes/FrontendCatalog.unity,1503,PEASHOOTER_FRONTLEAF,0,1,Transform;SpriteRenderer,2117,2101,
+Assets/Scenes/FrontendCatalog.unity,1516,Cornpult_butter_splat,0,1,Transform;SpriteRenderer,2094,2108,
+Assets/Scenes/FrontendCatalog.unity,1517,SUNFLOWER_RIGHTPETAL2,0,1,Transform;SpriteRenderer,2117,2109,
+Assets/Scenes/FrontendCatalog.unity,1518,SUNFLOWER_RIGHTPETAL8,0,1,Transform;SpriteRenderer,2117,2062,
+Assets/Scenes/FrontendCatalog.unity,1519,SUNFLOWER_RIGHTPETAL9,0,1,Transform;SpriteRenderer,2117,2058,
+Assets/Scenes/FrontendCatalog.unity,1520,SUNFLOWER_LEFTPETAL1,0,1,Transform;SpriteRenderer,2117,2063,
+Assets/Scenes/FrontendCatalog.unity,1521,SUNFLOWER_TOPPETALS,0,1,Transform;SpriteRenderer,2117,2106,
+Assets/Scenes/FrontendCatalog.unity,1522,Zombie_outerleg_lower,0,1,Transform;SpriteRenderer,2090,2074,
+Assets/Scenes/FrontendCatalog.unity,1523,Zombie_outerarm_hand,0,1,Transform;SpriteRenderer,2090,2075,
+Assets/Scenes/FrontendCatalog.unity,1524,Zombie_outerleg_upper,0,1,Transform;SpriteRenderer,2090,2076,
+Assets/Scenes/FrontendCatalog.unity,1525,Zombie_outerarm_upper,0,1,Transform;SpriteRenderer,2090,2077,
+Assets/Scenes/FrontendCatalog.unity,1526,Zombie_hair,0,1,Transform;SpriteRenderer,2090,2078,
+Assets/Scenes/FrontendCatalog.unity,1527,Zombie_innerarm_screendoor,0,0,Transform;SpriteRenderer,2090,2079,
+Assets/Scenes/FrontendCatalog.unity,1528,Zombie_innerleg_lower,0,1,Transform;SpriteRenderer,2090,2080,
+Assets/Scenes/FrontendCatalog.unity,1529,Zombie_outerarm_lower,0,1,Transform;SpriteRenderer,2090,2081,
+Assets/Scenes/FrontendCatalog.unity,1530,Zombie_jaw,0,1,Transform;SpriteRenderer,2090,2082,
+Assets/Scenes/FrontendCatalog.unity,1531,Zombie_innerarm_upper,0,1,Transform;SpriteRenderer,2090,2083,
+Assets/Scenes/FrontendCatalog.unity,1532,Zombie_innerleg_foot,0,1,Transform;SpriteRenderer,2090,2084,
+Assets/Scenes/FrontendCatalog.unity,1533,Zombie_neck,0,1,Transform;SpriteRenderer,2090,2085,
+Assets/Scenes/FrontendCatalog.unity,1534,Zombie_cone1,0,0,Transform;SpriteRenderer,2090,2086,
+Assets/Scenes/FrontendCatalog.unity,1535,Zombie_Atlas_body,0,1,Transform;SpriteRenderer,2090,2087,
+Assets/Scenes/FrontendCatalog.unity,1536,Zombie_innerarm_hand,0,1,Transform;SpriteRenderer,2090,2088,
+Assets/Scenes/FrontendCatalog.unity,1537,Zombie_screendoor1,0,0,Transform;SpriteRenderer,2090,2089,
+Assets/Scenes/FrontendCatalog.unity,1538,Animation,0,1,Transform;Animator;UnityClassID:210,2110,2090,2086;2098;2094;2078;2082;2085;2087;2083;2091;2088;2077;2081;2075;2097;2074;2076;2080;2084;2095;2093;2096;2079;2092;2089;2102;2103;2104
+Assets/Scenes/FrontendCatalog.unity,1539,Zombie_innerarm_lower,0,1,Transform;SpriteRenderer,2090,2091,
+Assets/Scenes/FrontendCatalog.unity,1540,Zombie_innerarm_screendoor_hand,0,0,Transform;SpriteRenderer,2090,2092,
+Assets/Scenes/FrontendCatalog.unity,1541,Zombie_Atlas_tie,0,1,Transform;SpriteRenderer,2090,2093,
+Assets/Scenes/FrontendCatalog.unity,1542,Zombie_head,0,1,Transform;SpriteRenderer,2090,2094,2108
+Assets/Scenes/FrontendCatalog.unity,1543,Zombie_innerleg_upper,0,1,Transform;SpriteRenderer,2090,2095,
+Assets/Scenes/FrontendCatalog.unity,1544,Zombie_outerarm_screendoor,0,0,Transform;SpriteRenderer,2090,2096,
+Assets/Scenes/FrontendCatalog.unity,1545,Zombie_outerleg_foot,0,1,Transform;SpriteRenderer,2090,2097,
+Assets/Scenes/FrontendCatalog.unity,1546,Zombie_bucket1,0,0,Transform;SpriteRenderer,2090,2098,
+Assets/Scenes/FrontendCatalog.unity,1547,SUNFLOWER_LEFTPETAL3,0,1,Transform;SpriteRenderer,2117,2067,
+Assets/Scenes/FrontendCatalog.unity,1548,SUNFLOWER_LEFTPETAL5,0,1,Transform;SpriteRenderer,2117,2072,
+Assets/Scenes/FrontendCatalog.unity,1549,PEASHOOTER_BACKLEAF_LEFTTIP,0,1,Transform;SpriteRenderer,2117,2066,
+Assets/Scenes/FrontendCatalog.unity,1551,SUNFLOWER_RIGHTPETAL1,0,1,Transform;SpriteRenderer,2117,2105,
+Assets/Scenes/FrontendCatalog.unity,1552,Zombie_FlagHand,0,0,Transform;SpriteRenderer,2090,2102,
+Assets/Scenes/FrontendCatalog.unity,1553,Zombie_FlagStick,0,0,Transform;SpriteRenderer,2090,2103,
+Assets/Scenes/FrontendCatalog.unity,1554,Zombie_Flag,0,0,Transform;SpriteRenderer,2090,2104,
+Assets/Scenes/FrontendCatalog.unity,1557,PEASHOOTER_STALK_TOP,0,1,Transform;SpriteRenderer,2117,2071,
+Assets/Scenes/FrontendCatalog.unity,1558,SUNFLOWER_RIGHTPETAL7,0,1,Transform;SpriteRenderer,2117,2061,
+Assets/Scenes/FrontendCatalog.unity,1559,Zombie,8,1,Transform,1782,2110,2090;2111
+Assets/Scenes/FrontendCatalog.unity,1560,Shadow,8,1,Transform;SpriteRenderer,2110,2111,
+Assets/Scenes/FrontendCatalog.unity,1561,PEASHOOTER_BACKLEAF_RIGHTTIP,0,1,Transform;SpriteRenderer,2117,2064,
+Assets/Scenes/FrontendCatalog.unity,1562,Sunflower,0,1,Transform,1985,2112,2117;1616
+Assets/Scenes/FrontendCatalog.unity,1563,SUNFLOWER_LEFTPETAL6,0,1,Transform;SpriteRenderer,2117,2115,
+Assets/Scenes/FrontendCatalog.unity,1564,SUNFLOWER_LEFTPETAL7,0,1,Transform;SpriteRenderer,2117,2065,
+Assets/Scenes/FrontendCatalog.unity,1565,PEASHOOTER_BACKLEAF,0,1,Transform;SpriteRenderer,2117,2119,
+Assets/Scenes/FrontendCatalog.unity,1566,PEASHOOTER_FRONTLEAF_RIGHTTIP,0,1,Transform;SpriteRenderer,2117,2073,
+Assets/Scenes/FrontendCatalog.unity,1567,SUNFLOWER_BOTTOMPETALS,0,1,Transform;SpriteRenderer,2117,2120,
+Assets/Scenes/FrontendCatalog.unity,1568,PEASHOOTER_FRONTLEAF_LEFTTIP,0,1,Transform;SpriteRenderer,2117,2118,
+Assets/Scenes/level0.unity,1,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,3946,3844,
+Assets/Scenes/level0.unity,3,SpeedValueText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4296,3846,
+Assets/Scenes/level0.unity,4,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4603,3847,
+Assets/Scenes/level0.unity,5,Light,0,1,Transform;SpriteRenderer,2056,1569,
+Assets/Scenes/level0.unity,6,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4681,3848,
+Assets/Scenes/level0.unity,7,Pot,0,1,Transform;SpriteRenderer,2056,1570,
+Assets/Scenes/level0.unity,8,TimeText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4336,3849,1394429945
+Assets/Scenes/level0.unity,10,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4260,3851,
+Assets/Scenes/level0.unity,11,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4284,3852,
+Assets/Scenes/level0.unity,12,card (43),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,3853,4063
+Assets/Scenes/level0.unity,13,buttonMe,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/01_Gameplay/CombatEffects/EdgeJump.cs,2047,1571,1856
+Assets/Scenes/level0.unity,15,Text (Legacy),5,0,CanvasRenderer;RectTransform;MonoBehaviour,4589,3855,
+Assets/Scenes/level0.unity,16,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4575,3856,
+Assets/Scenes/level0.unity,17,AttackValueText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4296,3857,
+Assets/Scenes/level0.unity,18,CustomMapIcon,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/CustomBtn.cs,1798,1572,1995
+Assets/Scenes/level0.unity,19,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4356,3858,
+Assets/Scenes/level0.unity,20,BeltMask,0,1,Transform;UnityClassID:331,1888,1573,
+Assets/Scenes/level0.unity,21,SelectMap,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/SelectMap.cs,1676,1574,2006;1578
+Assets/Scenes/level0.unity,22,card 13,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,3859,4775
+Assets/Scenes/level0.unity,23,text,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1614,1575,
+Assets/Scenes/level0.unity,25,JoinGame,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4814,3860,1017847343;1294090224;960693762;33940029;1994178969;1855897972;112486458;388361119;1029397677
+Assets/Scenes/level0.unity,28,StartText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4117,3862,
+Assets/Scenes/level0.unity,29,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4646,3863,
+Assets/Scenes/level0.unity,30,lvCard,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4714,3864,
+Assets/Scenes/level0.unity,31,MapPreview,0,1,Transform;SpriteRenderer,1574,1578,1944;1608
+Assets/Scenes/level0.unity,32,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4249,3865,
+Assets/Scenes/level0.unity,35,CDInfiniteBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4490,3867,
+Assets/Scenes/level0.unity,36,2xSpeed,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4766,3868,1021543791
+Assets/Scenes/level0.unity,37,image,0,1,Transform;SpriteRenderer,2034,1580,1850
+Assets/Scenes/level0.unity,38,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3991,3869,
+Assets/Scenes/level0.unity,39,LevelDown,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4347,3870,4109
+Assets/Scenes/level0.unity,40,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3968,3871,
+Assets/Scenes/level0.unity,41,ZombieHand,0,1,Transform;Animator;UnityClassID:210;MonoBehaviour:Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs;MonoBehaviour:Assets/Scripts/02_StartScene/AdventureHand.cs,1604,1581,1619;2057;1824;1688;1801;1866;1974;1628;1706;1689;1904;1732;1846;1650;1938;1634;1937;2009;1674;1803;1795;1690;1757;1663
+Assets/Scenes/level0.unity,42,card 35,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,3872,4220
+Assets/Scenes/level0.unity,43,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4657,3873,
+Assets/Scenes/level0.unity,44,Shovel,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/Shovel.cs;MonoBehaviour,4619,3874,4111;4355
+Assets/Scenes/level0.unity,45,card,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,3875,4059
+Assets/Scenes/level0.unity,46,JoinBlueBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4137,3876,4028
+Assets/Scenes/level0.unity,48,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3979,3877,
+Assets/Scenes/level0.unity,49,lock,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4714,3878,
+Assets/Scenes/level0.unity,50,MapBtn2,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3900,3879,4517
+Assets/Scenes/level0.unity,51,SELECTORSCREEN_LEAF1,0,1,Transform;SpriteRenderer,1647,1583,
+Assets/Scenes/level0.unity,52,BackGroung,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4826,3880,
+Assets/Scenes/level0.unity,54,card (3),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,3882,4718
+Assets/Scenes/level0.unity,55,NextPageButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/SeedCChangePage.cs;MonoBehaviour,3916,3883,4075;4785
+Assets/Scenes/level0.unity,56,ZvZButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3924,3884,4397
+Assets/Scenes/level0.unity,57,PlayerName2,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1933,1584,
+Assets/Scenes/level0.unity,58,WindAudio2,0,1,Transform;AudioSource,2008,1585,
+Assets/Scenes/level0.unity,59,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4448,3885,
+Assets/Scenes/level0.unity,60,PlayerList,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210;MonoBehaviour:Assets/Scripts/03_Multiplayer/PlayerList.cs,1886,1586,1670;1785;1652
+Assets/Scenes/level0.unity,62,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4553,3886,
+Assets/Scenes/level0.unity,66,PZvPZButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3924,3889,3922
+Assets/Scenes/level0.unity,68,NextWeather2,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,3891,
+Assets/Scenes/level0.unity,69,QuickChatPage,5,1,RectTransform,4280,3892,4815;4079;3979;3972;4008
+Assets/Scenes/level0.unity,70,card 33,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,3893,4650
+Assets/Scenes/level0.unity,71,Mark2,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LVFlag.cs;MonoBehaviour,4227,3894,
+Assets/Scenes/level0.unity,72,SpeedText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4296,3895,
+Assets/Scenes/level0.unity,74,Handmask,0,1,Transform;UnityClassID:331,1604,1590,1894
+Assets/Scenes/level0.unity,75,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4679,3896,
+Assets/Scenes/level0.unity,78,GobalEffIcon1,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3996,3898,
+Assets/Scenes/level0.unity,79,LightLightning,0,1,Transform;Light;MonoBehaviour;MonoBehaviour,1699,1592,
+Assets/Scenes/level0.unity,81,Panel,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4045,3900,4773;4761;4277;4698;4469;4482;4269;4456;3879;4125;4181;4267;4371;4218;4332;4018;4275;4574;4160
+Assets/Scenes/level0.unity,82,Cloud2,0,1,Transform;SpriteRenderer,1745,1593,
+Assets/Scenes/level0.unity,83,SelectorScreen_Quit1,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/Quit.cs,1604,1594,
+Assets/Scenes/level0.unity,85,NameText (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4462,3902,
+Assets/Scenes/level0.unity,86,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4114,3903,
+Assets/Scenes/level0.unity,87,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4588,3904,
+Assets/Scenes/level0.unity,89,StopButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4593,3906,
+Assets/Scenes/level0.unity,91,userName,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1914,1595,
+Assets/Scenes/level0.unity,93,ZombieMoveText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4490,3908,
+Assets/Scenes/level0.unity,94,card 22,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,3909,4169
+Assets/Scenes/level0.unity,95,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3930,3910,
+Assets/Scenes/level0.unity,96,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4174,3911,
+Assets/Scenes/level0.unity,98,card (20),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,3913,4122
+Assets/Scenes/level0.unity,99,Sunflower_trophy_0,0,0,Transform;SpriteRenderer,1970,1597,
+Assets/Scenes/level0.unity,100,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4456,3914,
+Assets/Scenes/level0.unity,101,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3938,3915,
+Assets/Scenes/level0.unity,102,ZombieChooser,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/ZombieChooser.cs;MonoBehaviour,4619,3916,4794;4689;3883;4117;3993;4834;4097
+Assets/Scenes/level0.unity,103,Stem,0,1,Transform;SpriteRenderer,2056,1598,
+Assets/Scenes/level0.unity,104,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4377,3917,
+Assets/Scenes/level0.unity,105,board_selector_arrows_3,0,1,Transform;SpriteRenderer,2011,1599,1822
+Assets/Scenes/level0.unity,106,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3983,3918,
+Assets/Scenes/level0.unity,108,EffPanel,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/EffectPanel.cs;MonoBehaviour,4458,3920,
+Assets/Scenes/level0.unity,109,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4077,3921,
+Assets/Scenes/level0.unity,110,Text4,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3889,3922,
+Assets/Scenes/level0.unity,111,card 7,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,3923,4314
+Assets/Scenes/level0.unity,112,StartPage,5,1,RectTransform,4826,3924,4462;4137;4324;4499;4071;3884;3889;4132;4248
+Assets/Scenes/level0.unity,113,Card3,0,1,Transform;UnityClassID:210;SpriteRenderer,1975,1600,1704
+Assets/Scenes/level0.unity,114,card (46),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,3925,4415
+Assets/Scenes/level0.unity,115,PassNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4260,3926,
+Assets/Scenes/level0.unity,116,Light,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4578,3927,
+Assets/Scenes/level0.unity,117,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4190,3928,
+Assets/Scenes/level0.unity,118,CardNumText2,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4360,3929,
+Assets/Scenes/level0.unity,119,card (21),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,3930,3910
+Assets/Scenes/level0.unity,121,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4704,3932,
+Assets/Scenes/level0.unity,122,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4149,3933,
+Assets/Scenes/level0.unity,124,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4654,3934,
+Assets/Scenes/level0.unity,126,ShovelAnim (2),0,1,Transform;Animator,1896,1603,1678
+Assets/Scenes/level0.unity,128,startBackRight,0,1,Transform;Animator;SpriteRenderer,2014,1604,1590;1581;1614;2038;2022;2023;2015;1594;1867;1751;1647;1805
+Assets/Scenes/level0.unity,129,WindScale,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,3936,
+Assets/Scenes/level0.unity,130,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4200,3937,
+Assets/Scenes/level0.unity,131,card 43,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,3938,3915
+Assets/Scenes/level0.unity,133,SunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4221,3940,
+Assets/Scenes/level0.unity,134,HAMMER_3,0,1,Transform;SpriteRenderer,1979,1605,
+Assets/Scenes/level0.unity,138,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4781,3942,
+Assets/Scenes/level0.unity,139,SunSlowAuto,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4149,3943,4017
+Assets/Scenes/level0.unity,140,lock,0,1,Transform;SpriteRenderer,1578,1608,
+Assets/Scenes/level0.unity,141,userName,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,2034,1609,
+Assets/Scenes/level0.unity,142,card (33),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,3944,4440
+Assets/Scenes/level0.unity,144,card (7),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,3945,4225
+Assets/Scenes/level0.unity,148,Adventure_button,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/Adventure.cs,1604,1614,1575
+Assets/Scenes/level0.unity,152,InfoButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4444,3946,3844
+Assets/Scenes/level0.unity,153,board_selector_2,0,1,Transform;SpriteRenderer,1715,1618,
+Assets/Scenes/level0.unity,154,ZOMBIE_HAND_ARM,0,1,Transform;SpriteRenderer,1581,1619,
+Assets/Scenes/level0.unity,156,Face,0,1,Transform;SpriteRenderer,2056,1621,
+Assets/Scenes/level0.unity,158,Glove,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/Glove.cs;MonoBehaviour,1888747817,3947,4475;4726
+Assets/Scenes/level0.unity,161,ThunderBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4593,3948,
+Assets/Scenes/level0.unity,162,board_selector_0,0,1,Transform;SpriteRenderer,1760,1625,
+Assets/Scenes/level0.unity,163,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4442,3949,
+Assets/Scenes/level0.unity,164,MainLight,0,1,Transform;ParticleSystemRenderer;UnityClassID:199;UnityClassID:210,1710,1626,
+Assets/Scenes/level0.unity,165,card (4),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,3950,4050
+Assets/Scenes/level0.unity,167,BlockSprite (3),0,1,Transform;SpriteRenderer,1712,1627,
+Assets/Scenes/level0.unity,168,ZOMBIE_HAND_FINGER3_1,0,1,Transform;SpriteRenderer,1581,1628,
+Assets/Scenes/level0.unity,169,Handle,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4795,3952,
+Assets/Scenes/level0.unity,170,StartText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4368,3953,
+Assets/Scenes/level0.unity,171,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4557,3954,
+Assets/Scenes/level0.unity,172,Cancel,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4556,3955,4832
+Assets/Scenes/level0.unity,174,SetPanel,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4766,3956,
+Assets/Scenes/level0.unity,176,card (12),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,3958,4068
+Assets/Scenes/level0.unity,179,BackGround (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4160,3960,
+Assets/Scenes/level0.unity,180,QuickChatBtn3,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4772,3961,4417;4828
+Assets/Scenes/level0.unity,181,BackGround,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4160,3962,
+Assets/Scenes/level0.unity,183,card 10,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,3963,4457
+Assets/Scenes/level0.unity,184,Name2,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1838,1632,
+Assets/Scenes/level0.unity,186,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4341,3965,
+Assets/Scenes/level0.unity,187,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4335,3966,
+Assets/Scenes/level0.unity,190,ZOMBIE_HAND_ROCK6(rock6),0,1,Transform;SpriteRenderer,1581,1634,
+Assets/Scenes/level0.unity,191,Confirm,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4802,3968,3871
+Assets/Scenes/level0.unity,193,Image,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4202,3969,
+Assets/Scenes/level0.unity,194,image,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4218,3970,
+Assets/Scenes/level0.unity,195,CustomMapInfo,5,1,RectTransform,4127,3971,4164;1886078026;4492;986700554
+Assets/Scenes/level0.unity,198,Chat2,5,1,RectTransform,3892,3972,1880183768;517833926
+Assets/Scenes/level0.unity,201,image,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4269,3974,
+Assets/Scenes/level0.unity,204,BigTitle,5,1,RectTransform;MonoBehaviour:Assets/Scripts/05_UI/BigTitle.cs,4619,3976,4577;4203;4410
+Assets/Scenes/level0.unity,205,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4583,3977,
+Assets/Scenes/level0.unity,207,Chat1,5,1,RectTransform,3892,3979,3877;1249337654
+Assets/Scenes/level0.unity,209,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4419,3980,
+Assets/Scenes/level0.unity,211,Image,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4801,3981,
+Assets/Scenes/level0.unity,212,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4037,3982,
+Assets/Scenes/level0.unity,213,AddUser,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,1981642468,3983,3918
+Assets/Scenes/level0.unity,214,card (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,3984,4163
+Assets/Scenes/level0.unity,215,Panel,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4280,3985,
+Assets/Scenes/level0.unity,216,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4125,3986,
+Assets/Scenes/level0.unity,217,group,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4221,3987,4844;4851;4848;4853
+Assets/Scenes/level0.unity,218,QuickChatBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4522,3988,4691
+Assets/Scenes/level0.unity,219,card (2),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,3989,4244
+Assets/Scenes/level0.unity,220,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4400,3990,
+Assets/Scenes/level0.unity,221,Multiplayer_BackLeft,0,1,Transform;SpriteRenderer,1886,1642,
+Assets/Scenes/level0.unity,223,card 27,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,3991,3869
+Assets/Scenes/level0.unity,224,Hammer (2),0,1,Transform;Animator;UnityClassID:210;MonoBehaviour:Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs,1896,1644,1920;1659;2052
+Assets/Scenes/level0.unity,227,GoPlantButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3916,3993,4752
+Assets/Scenes/level0.unity,228,SunPos,0,1,Transform,1839,1646,
+Assets/Scenes/level0.unity,229,card (13),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,3994,4310
+Assets/Scenes/level0.unity,230,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4118,3995,
+Assets/Scenes/level0.unity,231,EffPanel,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/00_Core/GobalEffManager.cs;MonoBehaviour,4619,3996,3898;4495;4669;4596;4643;4299
+Assets/Scenes/level0.unity,232,StatisticsBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4522,3997,4270
+Assets/Scenes/level0.unity,233,PlantInvicibleBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4490,3998,
+Assets/Scenes/level0.unity,234,card 23,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,3999,4219
+Assets/Scenes/level0.unity,237,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4004,4002,
+Assets/Scenes/level0.unity,238,SelectorScreenGrass,0,1,Transform;Animator;UnityClassID:210;MonoBehaviour:Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/Plants/PlantAnimEvent.cs,1604,1647,1759;1685;1754;1721;1729;1976;1583
+Assets/Scenes/level0.unity,239,Weather,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,4003,
+Assets/Scenes/level0.unity,240,Icecone,0,0,Transform;Rigidbody2D;UnityClassID:70;SpriteRenderer;MonoBehaviour:Assets/Scripts/01_Gameplay/CombatEffects/Icecone.cs,1966,1648,1982
+Assets/Scenes/level0.unity,241,card 30,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4004,4002
+Assets/Scenes/level0.unity,242,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4556,4005,
+Assets/Scenes/level0.unity,244,Name,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1954,1649,
+Assets/Scenes/level0.unity,246,Chat3,5,1,RectTransform,3892,4008,1389858496;527937617
+Assets/Scenes/level0.unity,247,ZOMBIE_HAND_ROCK1,0,1,Transform;SpriteRenderer,1581,1650,
+Assets/Scenes/level0.unity,248,AttackText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4296,4009,
+Assets/Scenes/level0.unity,249,PuzzleBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4347,4010,4821
+Assets/Scenes/level0.unity,250,Multiplayer_Back,0,1,Transform;SpriteRenderer,1886,1651,
+Assets/Scenes/level0.unity,251,Name (2),0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1586,1652,
+Assets/Scenes/level0.unity,252,HardChange,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4260,4011,4465
+Assets/Scenes/level0.unity,254,board_selector_0,0,1,Transform;SpriteRenderer,1980,1653,
+Assets/Scenes/level0.unity,255,Multiplayer_BackStick,0,1,Transform;SpriteRenderer,1886,1654,
+Assets/Scenes/level0.unity,256,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4191,4013,
+Assets/Scenes/level0.unity,257,NameText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4808,4014,
+Assets/Scenes/level0.unity,259,ChatTextGroup,5,1,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/ChatTextGroup.cs;MonoBehaviour;MonoBehaviour,4630,4016,
+Assets/Scenes/level0.unity,260,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3943,4017,
+Assets/Scenes/level0.unity,261,Notes,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3900,4018,
+Assets/Scenes/level0.unity,262,logPanel,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4638,4019,
+Assets/Scenes/level0.unity,263,UpButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4360,4020,
+Assets/Scenes/level0.unity,264,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4449,4021,
+Assets/Scenes/level0.unity,266,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4830,4023,
+Assets/Scenes/level0.unity,269,CustomBack,0,1,Transform;SpriteRenderer,1798,1656,
+Assets/Scenes/level0.unity,270,Panel,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4808,4025,
+Assets/Scenes/level0.unity,271,card (17),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4026,4474
+Assets/Scenes/level0.unity,272,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4149,4027,
+Assets/Scenes/level0.unity,273,PlayerName3,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1719,1657,
+Assets/Scenes/level0.unity,274,BlockSprite (2),0,1,Transform;SpriteRenderer,1712,1658,
+Assets/Scenes/level0.unity,275,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,3876,4028,
+Assets/Scenes/level0.unity,276,HAMMER_2,0,1,Transform;SpriteRenderer,1644,1659,
+Assets/Scenes/level0.unity,277,Multiplayer_BackDeep,0,1,Transform;SpriteRenderer,1886,1660,
+Assets/Scenes/level0.unity,279,JoinRedBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4462,4029,4711
+Assets/Scenes/level0.unity,281,ZOMBIE_HAND_ROCK5(rock5.5),0,1,Transform;SpriteRenderer,1581,1663,
+Assets/Scenes/level0.unity,284,card (36),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4031,4155
+Assets/Scenes/level0.unity,285,Card1,0,1,Transform;UnityClassID:210;SpriteRenderer,1975,1665,1700
+Assets/Scenes/level0.unity,286,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4238,4032,
+Assets/Scenes/level0.unity,287,card (7),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4033,4241
+Assets/Scenes/level0.unity,289,Text2,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4479,4034,
+Assets/Scenes/level0.unity,290,button,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/01_Gameplay/CombatEffects/EdgeJump.cs,2047,1667,1992
+Assets/Scenes/level0.unity,291,HpText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4296,4035,
+Assets/Scenes/level0.unity,292,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4378,4036,
+Assets/Scenes/level0.unity,293,card (12),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4037,3982
+Assets/Scenes/level0.unity,296,Light,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4368,4038,
+Assets/Scenes/level0.unity,298,GoOtherMap2,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4555,4040,4566;4523;4439
+Assets/Scenes/level0.unity,299,Name,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1586,1670,
+Assets/Scenes/level0.unity,301,Name3,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1838,1672,
+Assets/Scenes/level0.unity,302,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4348,4041,
+Assets/Scenes/level0.unity,303,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4728,4042,
+Assets/Scenes/level0.unity,306,CustomLevel,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/CustomLevelPanel.cs;MonoBehaviour,4458,4045,4734;3900
+Assets/Scenes/level0.unity,307,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4222,4046,
+Assets/Scenes/level0.unity,308,NormalLightning,0,0,Transform;MonoBehaviour,1683,1673,
+Assets/Scenes/level0.unity,309,ZOMBIE_HAND_ROCK6(rock6.2_part1),0,1,Transform;SpriteRenderer,1581,1674,
+Assets/Scenes/level0.unity,310,Chatbox,5,1,RectTransform,4458,4047,4630;2015389940
+Assets/Scenes/level0.unity,311,Leaf2,0,1,Transform;SpriteRenderer,2056,1675,
+Assets/Scenes/level0.unity,312,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4576,4048,
+Assets/Scenes/level0.unity,313,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4755,4049,
+Assets/Scenes/level0.unity,314,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3950,4050,
+Assets/Scenes/level0.unity,316,HardBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4522,4052,4817
+Assets/Scenes/level0.unity,317,MoregameScene,0,1,Transform;SpriteRenderer,0,1676,1830;1724;1887;1574;2032
+Assets/Scenes/level0.unity,318,LvText2,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4056,4053,
+Assets/Scenes/level0.unity,321,BtnDown,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4639,4055,4387
+Assets/Scenes/level0.unity,322,LvText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4619,4056,4053;4307
+Assets/Scenes/level0.unity,323,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4124,4057,
+Assets/Scenes/level0.unity,324,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4468,4058,
+Assets/Scenes/level0.unity,325,Shovel_hi_res,0,1,Transform;SpriteRenderer,1603,1678,
+Assets/Scenes/level0.unity,327,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3875,4059,
+Assets/Scenes/level0.unity,329,card 29,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4060,4396
+Assets/Scenes/level0.unity,330,board_selector_3,0,1,Transform;SpriteRenderer,1847,1681,
+Assets/Scenes/level0.unity,331,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4375,4061,
+Assets/Scenes/level0.unity,333,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4725,4062,
+Assets/Scenes/level0.unity,334,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3853,4063,
+Assets/Scenes/level0.unity,335,Main Camera,0,1,Transform;Camera;AudioListener;MonoBehaviour:Assets/Scripts/00_Core/CameraControl.cs;MonoBehaviour;MonoBehaviour,0,1683,1741;1953;1871;1839;1888;1975;2012;1981;1968;1673;1712
+Assets/Scenes/level0.unity,337,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4275,4064,
+Assets/Scenes/level0.unity,338,SELECTORSCREEN_LEAF2(leaf2),0,1,Transform;SpriteRenderer,1647,1685,
+Assets/Scenes/level0.unity,341,PlantButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4618,4065,4305
+Assets/Scenes/level0.unity,342,Scrollbar Vertical,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4683,4066,4795
+Assets/Scenes/level0.unity,343,ZOMBIE_HAND_FINGER1_1,0,1,Transform;SpriteRenderer,1581,1688,
+Assets/Scenes/level0.unity,344,FenceBackAddBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4441,4067,4598
+Assets/Scenes/level0.unity,345,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3958,4068,
+Assets/Scenes/level0.unity,346,ZOMBIE_HAND_FINGER4_1,0,1,Transform;SpriteRenderer,1581,1689,
+Assets/Scenes/level0.unity,347,ZombieText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4435,4069,
+Assets/Scenes/level0.unity,348,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4700,4070,
+Assets/Scenes/level0.unity,349,PvZButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3924,4071,4590
+Assets/Scenes/level0.unity,352,ZOMBIE_HAND_ROCK5(rock5.4),0,1,Transform;SpriteRenderer,1581,1690,
+Assets/Scenes/level0.unity,353,FrameText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4363,4074,
+Assets/Scenes/level0.unity,354,Light,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3883,4075,
+Assets/Scenes/level0.unity,356,card 38,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4077,3921
+Assets/Scenes/level0.unity,357,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4251,4078,
+Assets/Scenes/level0.unity,359,Enable,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3892,4079,4228
+Assets/Scenes/level0.unity,360,Zombie_boss,0,0,Transform;Animator,1966,1692,1907;1792;1855;1963;2029;2041;1738;1702;1725;2039;2054;1876;1802;2042;1766;1836;1720;1806;1746;1884;1951;1964;1870
+Assets/Scenes/level0.unity,362,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4268,4080,
+Assets/Scenes/level0.unity,364,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4266,4082,
+Assets/Scenes/level0.unity,365,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4761,4083,
+Assets/Scenes/level0.unity,367,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1886,1694,
+Assets/Scenes/level0.unity,368,Light,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4794,4085,
+Assets/Scenes/level0.unity,369,SlotMachine_base,0,1,Transform;SpriteRenderer,1796,1695,
+Assets/Scenes/level0.unity,371,SunButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4336,4087,
+Assets/Scenes/level0.unity,372,card (15),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4088,4584
+Assets/Scenes/level0.unity,373,ZombieSmoke,0,1,Transform;ParticleSystemRenderer;UnityClassID:199;UnityClassID:210,1863,1696,
+Assets/Scenes/level0.unity,374,CustomZombieIcon,0,1,Transform;SpriteRenderer,1798,1697,1780;1902
+Assets/Scenes/level0.unity,378,Delete,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4556,4091,4210
+Assets/Scenes/level0.unity,379,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4166,4092,
+Assets/Scenes/level0.unity,380,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4743,4093,
+Assets/Scenes/level0.unity,381,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4819,4094,
+Assets/Scenes/level0.unity,382,Lightning,0,0,Transform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/Lightning.cs;MonoBehaviour,0,1699,1710;2000;1592
+Assets/Scenes/level0.unity,383,ChooseSaveUI,5,0,CanvasRenderer;RectTransform;MonoBehaviour,4458,4095,1981642468
+Assets/Scenes/level0.unity,384,Card1sub,0,1,Transform;SpriteRenderer,1665,1700,
+Assets/Scenes/level0.unity,385,BlockSprite (1),0,1,Transform;SpriteRenderer,1712,1701,
+Assets/Scenes/level0.unity,386,Zombie_boss_outerarm_finger2,0,1,Transform;SpriteRenderer,1692,1702,
+Assets/Scenes/level0.unity,389,Card3sub,0,1,Transform;SpriteRenderer,1600,1704,
+Assets/Scenes/level0.unity,391,ReSelect,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/SeedCChangePage.cs;MonoBehaviour,3916,4097,4252;4774
+Assets/Scenes/level0.unity,392,NoAndroid,5,1,RectTransform,4273,4098,4639
+Assets/Scenes/level0.unity,394,card (19),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4100,4516
+Assets/Scenes/level0.unity,395,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4226,4101,
+Assets/Scenes/level0.unity,396,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4182,4102,
+Assets/Scenes/level0.unity,397,FenceBackTitle,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4441,4103,
+Assets/Scenes/level0.unity,398,SeletedNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4435,4104,
+Assets/Scenes/level0.unity,399,Level1,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4714,4105,
+Assets/Scenes/level0.unity,400,Text  (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4800,4106,
+Assets/Scenes/level0.unity,401,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4701,4107,
+Assets/Scenes/level0.unity,402,ZOMBIE_HAND_FINGER4_2,0,1,Transform;SpriteRenderer,1581,1706,
+Assets/Scenes/level0.unity,404,ScaleText2,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4593,4108,
+Assets/Scenes/level0.unity,405,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,3870,4109,
+Assets/Scenes/level0.unity,406,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4428,4110,
+Assets/Scenes/level0.unity,407,shovel,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3874,4111,
+Assets/Scenes/level0.unity,408,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4543,4112,
+Assets/Scenes/level0.unity,409,GraphicsBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4522,4113,4424
+Assets/Scenes/level0.unity,410,DisplayGround,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/SeedCChangePage.cs;MonoBehaviour,4165,4114,4664;3903
+Assets/Scenes/level0.unity,411,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4563,4115,
+Assets/Scenes/level0.unity,413,LastPageButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/SeedCChangePage.cs;MonoBehaviour,3916,4117,4259;3862
+Assets/Scenes/level0.unity,414,ConveyorBelt_belt2,0,1,Transform;SpriteRenderer,1922,1708,
+Assets/Scenes/level0.unity,415,FlyGrass,0,0,Transform;ParticleSystemRenderer;UnityClassID:199;UnityClassID:210,1886,1709,
+Assets/Scenes/level0.unity,416,Confirm,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4136,4118,3995
+Assets/Scenes/level0.unity,417,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4328,4119,
+Assets/Scenes/level0.unity,418,SmallLight,0,1,Transform;MonoBehaviour,1699,1710,1626
+Assets/Scenes/level0.unity,419,HouseTitle,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4441,4120,
+Assets/Scenes/level0.unity,420,Tip,0,1,RectTransform;MeshRenderer;UnityClassID:102;UnityClassID:210;CanvasRenderer,1838,1711,
+Assets/Scenes/level0.unity,422,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3913,4122,
+Assets/Scenes/level0.unity,423,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4385,4123,
+Assets/Scenes/level0.unity,424,MapButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4444,4124,4057
+Assets/Scenes/level0.unity,425,Black,0,0,Transform,1683,1712,1973;1701;1658;1627
+Assets/Scenes/level0.unity,426,SlotMachine_ball,0,1,Transform;SpriteRenderer,1796,1713,
+Assets/Scenes/level0.unity,427,MapBtn3,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3900,4125,3986
+Assets/Scenes/level0.unity,428,board_selector_0,0,1,Transform;SpriteRenderer,2011,1714,
+Assets/Scenes/level0.unity,429,HostPassword,5,0,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/ReConnect.cs;MonoBehaviour,4458,4126,4802
+Assets/Scenes/level0.unity,430,CreatePanel,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/CreatePanel.cs;MonoBehaviour,4458,4127,4618;4490;4593;4435;4296;4391;3971;4333;4441;4444;4459
+Assets/Scenes/level0.unity,431,Selector,0,1,Transform,1839,1715,1815;1915;1618;1939
+Assets/Scenes/level0.unity,433,Name1,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1838,1717,
+Assets/Scenes/level0.unity,434,NopeBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4593,4128,
+Assets/Scenes/level0.unity,435,BackBtn,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/CustomBtn.cs,1798,1718,
+Assets/Scenes/level0.unity,436,CDInfiniteText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4490,4129,
+Assets/Scenes/level0.unity,437,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4286,4130,
+Assets/Scenes/level0.unity,438,board_selector_arrows_3,0,1,Transform;SpriteRenderer,1980,1719,1657
+Assets/Scenes/level0.unity,440,Zombie_boss_innerleg_bits,0,1,Transform;SpriteRenderer,1692,1720,
+Assets/Scenes/level0.unity,441,SettingBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3924,4132,4183
+Assets/Scenes/level0.unity,442,SELECTORSCREEN_LEAVES,0,1,Transform;SpriteRenderer,1647,1721,
+Assets/Scenes/level0.unity,445,Text1,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4808,4134,
+Assets/Scenes/level0.unity,446,CustomSelector,0,1,Transform;SpriteRenderer,1798,1723,
+Assets/Scenes/level0.unity,447,PChooseButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4435,4135,4611
+Assets/Scenes/level0.unity,448,YardStone,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/MapStoneBase.cs,1676,1724,
+Assets/Scenes/level0.unity,449,AddUser,5,0,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/00_Core/AddUser.cs;MonoBehaviour,4458,4136,4602;4796;4702;4750;1952922999;4118;4472
+Assets/Scenes/level0.unity,450,Zombie_boss_outerarm_finger12,0,1,Transform;SpriteRenderer,1692,1725,
+Assets/Scenes/level0.unity,451,BlueList,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3924,4137,3876;4429;4402;4620
+Assets/Scenes/level0.unity,452,card (30),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4138,4171
+Assets/Scenes/level0.unity,454,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4414,4139,
+Assets/Scenes/level0.unity,456,ButterBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4296,4141,4768
+Assets/Scenes/level0.unity,457,BlackPanel,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4763,4142,
+Assets/Scenes/level0.unity,458,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4483,4143,
+Assets/Scenes/level0.unity,459,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4180,4144,
+Assets/Scenes/level0.unity,460,card (8),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4145,4170
+Assets/Scenes/level0.unity,462,LvText2 (2),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4298,4147,
+Assets/Scenes/level0.unity,463,CustomNail,0,1,Transform;SpriteRenderer,1805,1727,
+Assets/Scenes/level0.unity,464,JoinLocButton,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/03_Multiplayer/lan/JoinButton.cs,1886,1728,
+Assets/Scenes/level0.unity,466,HardPage,5,1,RectTransform,4280,4149,3933;4262;4480;4027;4497;4288;3943
+Assets/Scenes/level0.unity,468,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4663,4151,
+Assets/Scenes/level0.unity,469,SELECTORSCREEN_LEAF4,0,1,Transform;SpriteRenderer,1647,1729,
+Assets/Scenes/level0.unity,471,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4366,4153,
+Assets/Scenes/level0.unity,475,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4031,4155,
+Assets/Scenes/level0.unity,476,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4820,4156,
+Assets/Scenes/level0.unity,479,card,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4159,4690
+Assets/Scenes/level0.unity,480,MapListPanel,5,0,CanvasRenderer;RectTransform;MonoBehaviour,3900,4160,3962;3960;4175;845052065
+Assets/Scenes/level0.unity,481,FenceTitle,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4441,4161,
+Assets/Scenes/level0.unity,482,WetherContent,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4260,4162,
+Assets/Scenes/level0.unity,483,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3984,4163,
+Assets/Scenes/level0.unity,484,NameText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3971,4164,
+Assets/Scenes/level0.unity,485,ZOMBIE_HAND_ROCK5(rock5),0,1,Transform;SpriteRenderer,1581,1732,
+Assets/Scenes/level0.unity,486,SeedChooser,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/SeedChooser.cs;MonoBehaviour,4619,4165,4578;4295;4605;4368;4719;4599;4114;4656
+Assets/Scenes/level0.unity,487,Confirm,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4556,4166,4092
+Assets/Scenes/level0.unity,488,LadderButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4435,4167,4640
+Assets/Scenes/level0.unity,489,DownButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4360,4168,
+Assets/Scenes/level0.unity,490,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3909,4169,
+Assets/Scenes/level0.unity,491,Achievements_pedestal_press,0,1,Transform;SpriteRenderer,1970,1733,
+Assets/Scenes/level0.unity,493,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4145,4170,
+Assets/Scenes/level0.unity,494,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4138,4171,
+Assets/Scenes/level0.unity,496,HardText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4260,4173,
+Assets/Scenes/level0.unity,498,ConfirmPanel,5,0,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/ConfirmPanel.cs;MonoBehaviour,4458,4174,4633;3911;4289;4537;4412;4438
+Assets/Scenes/level0.unity,499,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4160,4175,
+Assets/Scenes/level0.unity,501,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4187,4177,
+Assets/Scenes/level0.unity,503,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4199,4178,
+Assets/Scenes/level0.unity,505,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4181,4179,
+Assets/Scenes/level0.unity,506,card 34,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4180,4144
+Assets/Scenes/level0.unity,507,ClearBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3900,4181,4179
+Assets/Scenes/level0.unity,508,DizzyBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4296,4182,4102
+Assets/Scenes/level0.unity,509,Zombie_boss_outerarm_finger1,0,1,Transform;SpriteRenderer,1692,1738,
+Assets/Scenes/level0.unity,510,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4132,4183,
+Assets/Scenes/level0.unity,512,HouseAddBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4441,4184,4236
+Assets/Scenes/level0.unity,515,CustomMap,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs;MonoBehaviour,4458,4186,2115166159;1165928229
+Assets/Scenes/level0.unity,516,card 42,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4187,4177
+Assets/Scenes/level0.unity,517,Rain,0,1,Transform;ParticleSystemRenderer;UnityClassID:199;UnityClassID:210,1683,1741,
+Assets/Scenes/level0.unity,518,Bg,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4639,4188,4735
+Assets/Scenes/level0.unity,519,card 39,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4189,4804
+Assets/Scenes/level0.unity,520,FrameDisplay,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4522,4190,3928
+Assets/Scenes/level0.unity,522,ConfirmButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4593,4191,4013
+Assets/Scenes/level0.unity,523,board_selector_2,0,1,Transform;SpriteRenderer,1760,1743,
+Assets/Scenes/level0.unity,525,GoOtherMap,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4555,4193,4699;4362;4494
+Assets/Scenes/level0.unity,527,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4530,4195,
+Assets/Scenes/level0.unity,528,Vsync,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4273,4196,4398
+Assets/Scenes/level0.unity,532,card (10),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4199,4178
+Assets/Scenes/level0.unity,533,card 2,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4200,3937
+Assets/Scenes/level0.unity,534,Cloud,0,1,Transform;Animator;SpriteRenderer;MonoBehaviour:Assets/Scripts/01_Gameplay/World/Cloud.cs,2014,1745,1593
+Assets/Scenes/level0.unity,535,Zombie_boss_rightfoot,0,1,Transform;SpriteRenderer,1692,1746,
+Assets/Scenes/level0.unity,536,HAMMER_1,0,1,Transform;SpriteRenderer,1979,1747,
+Assets/Scenes/level0.unity,539,OpenChatBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4458,4202,4433;3969
+Assets/Scenes/level0.unity,540,Blacktext,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3976,4203,
+Assets/Scenes/level0.unity,541,NormalButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4618,4204,4217
+Assets/Scenes/level0.unity,543,ConveyorBelt_belt3,0,1,Transform;SpriteRenderer,1922,1750,
+Assets/Scenes/level0.unity,544,SelectorScreen_Store,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/Store.cs,1604,1751,
+Assets/Scenes/level0.unity,547,PlantDontSleepBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4490,4207,
+Assets/Scenes/level0.unity,550,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4656,4209,
+Assets/Scenes/level0.unity,551,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4091,4210,
+Assets/Scenes/level0.unity,554,card 25,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4212,4531
+Assets/Scenes/level0.unity,555,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4780,4213,
+Assets/Scenes/level0.unity,556,card (35),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4214,4716
+Assets/Scenes/level0.unity,557,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4216,4215,
+Assets/Scenes/level0.unity,558,SELECTORSCREEN_LEAF2(leaf22),0,1,Transform;SpriteRenderer,1647,1754,
+Assets/Scenes/level0.unity,559,card (38),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4216,4215
+Assets/Scenes/level0.unity,560,SunNumText,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1839,1755,
+Assets/Scenes/level0.unity,561,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4204,4217,
+Assets/Scenes/level0.unity,562,TypeChangeBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3900,4218,3970
+Assets/Scenes/level0.unity,563,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3999,4219,
+Assets/Scenes/level0.unity,564,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3872,4220,
+Assets/Scenes/level0.unity,566,SeedBank,5,0,CanvasRenderer;RectTransform;MonoBehaviour,4619,4221,3987;3940
+Assets/Scenes/level0.unity,567,ZOMBIE_HAND_ROCK6(rock6.2_part2),0,1,Transform;SpriteRenderer,1581,1757,
+Assets/Scenes/level0.unity,568,TimeButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4618,4222,4046
+Assets/Scenes/level0.unity,569,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4273,4223,
+Assets/Scenes/level0.unity,570,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4404,4224,
+Assets/Scenes/level0.unity,571,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3945,4225,
+Assets/Scenes/level0.unity,573,QuitButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4391,4226,4101
+Assets/Scenes/level0.unity,574,FlagMeter,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/FlagMeter.cs;MonoBehaviour,4619,4227,4797;4682;4827;4454;4298;4858;3894;4321;4403
+Assets/Scenes/level0.unity,575,SELECTORSCREEN_LEAF3,0,1,Transform;SpriteRenderer,1647,1759,
+Assets/Scenes/level0.unity,576,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4079,4228,
+Assets/Scenes/level0.unity,577,Gridselector4,0,1,Transform;Animator,1896,1760,1625;1825;1743;2005;1978
+Assets/Scenes/level0.unity,578,EditUser,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4556,4229,
+Assets/Scenes/level0.unity,579,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4770,4230,
+Assets/Scenes/level0.unity,583,card 41,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4233,4769
+Assets/Scenes/level0.unity,584,WindScaleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4593,4234,
+Assets/Scenes/level0.unity,585,CardSlector,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4522,4235,4703
+Assets/Scenes/level0.unity,586,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4184,4236,
+Assets/Scenes/level0.unity,587,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4591,4237,
+Assets/Scenes/level0.unity,588,card 14,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4238,4032
+Assets/Scenes/level0.unity,593,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4033,4241,
+Assets/Scenes/level0.unity,594,HostLocButton,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/03_Multiplayer/lan/HostButton.cs,1886,1764,
+Assets/Scenes/level0.unity,595,ClearPlantBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4435,4242,4571
+Assets/Scenes/level0.unity,597,Managers,0,1,Transform;MonoBehaviour:Assets/Scripts/03_Multiplayer/PlayerManager.cs;MonoBehaviour:Assets/Scripts/00_Core/PlantManager.cs;MonoBehaviour:Assets/Scripts/00_Core/ZombieManager.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LVManager.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LV.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/SkyManager.cs;MonoBehaviour:Assets/Scripts/00_Core/NormalSprite.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LvItemManager.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LV2.cs;MonoBehaviour:Assets/Scripts/00_Core/GlobalEffectStateService.cs,0,1765,
+Assets/Scenes/level0.unity,598,Zombie_boss_lowerbody,0,1,Transform;SpriteRenderer,1692,1766,
+Assets/Scenes/level0.unity,599,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3989,4244,
+Assets/Scenes/level0.unity,600,card (13),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4245,4258
+Assets/Scenes/level0.unity,602,board_selector_2,0,1,Transform;SpriteRenderer,2011,1767,
+Assets/Scenes/level0.unity,603,GrassButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4333,4247,4313
+Assets/Scenes/level0.unity,604,HelpPage,0,1,Transform;SpriteRenderer,2047,1768,
+Assets/Scenes/level0.unity,605,StartButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3924,4248,27189912
+Assets/Scenes/level0.unity,608,board_selector_1,0,1,Transform;SpriteRenderer,2037,1771,
+Assets/Scenes/level0.unity,610,MoonNumText,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1909,1773,
+Assets/Scenes/level0.unity,611,card (19),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4249,3865
+Assets/Scenes/level0.unity,613,Hammer (3),0,1,Transform;Animator;UnityClassID:210;MonoBehaviour:Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs,1896,1774,2016;1833;1961
+Assets/Scenes/level0.unity,614,AdventureBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4347,4251,4078
+Assets/Scenes/level0.unity,615,Light,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4097,4252,
+Assets/Scenes/level0.unity,616,Zombie_boss.fla._Stage_,0,0,Transform;MeshRenderer;MeshFilter;UnityClassID:210;MonoBehaviour:Assets/Scripts/07_Framework/FTRuntime/SwfClipController.cs;MonoBehaviour:Assets/Scripts/07_Framework/FTRuntime/SwfClip.cs,1966,1775,
+Assets/Scenes/level0.unity,618,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4733,4254,
+Assets/Scenes/level0.unity,620,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4771,4256,
+Assets/Scenes/level0.unity,622,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4245,4258,
+Assets/Scenes/level0.unity,624,Light,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4117,4259,
+Assets/Scenes/level0.unity,625,Top,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4347,4260,3851;4601;4319;4498;4162;4173;4011;3926;4520;4564;4825
+Assets/Scenes/level0.unity,628,BtnUp,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4663,4261,4361
+Assets/Scenes/level0.unity,629,Lightning,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4149,4262,4278
+Assets/Scenes/level0.unity,631,Tip2,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1838,1779,
+Assets/Scenes/level0.unity,632,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4634,4264,
+Assets/Scenes/level0.unity,633,card (26),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4265,4687
+Assets/Scenes/level0.unity,634,MidnightButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4593,4266,4082
+Assets/Scenes/level0.unity,635,QuestionMark,0,1,Transform;SpriteRenderer,1697,1780,
+Assets/Scenes/level0.unity,636,TypeTitle,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3900,4267,
+Assets/Scenes/level0.unity,637,card (18),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4268,4080
+Assets/Scenes/level0.unity,638,TypeBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3900,4269,3974
+Assets/Scenes/level0.unity,639,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,3997,4270,
+Assets/Scenes/level0.unity,641,ZPlantBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4435,4272,4477
+Assets/Scenes/level0.unity,642,GraphicsPage,5,1,RectTransform,4280,4273,4223;4375;4196;4663;4098
+Assets/Scenes/level0.unity,643,PlayerName,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1978,1781,
+Assets/Scenes/level0.unity,645,DeleteBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3900,4275,4064
+Assets/Scenes/level0.unity,646,NameText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4462,4276,
+Assets/Scenes/level0.unity,647,LevelName,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3900,4277,
+Assets/Scenes/level0.unity,649,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4262,4278,
+Assets/Scenes/level0.unity,650,LvText2 (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4298,4279,
+Assets/Scenes/level0.unity,651,Zombie_boss_RVwheel,0,0,Transform;SpriteRenderer,1966,1783,
+Assets/Scenes/level0.unity,652,board_selector_2,0,1,Transform;SpriteRenderer,2037,1784,
+Assets/Scenes/level0.unity,653,MoreOption,5,0,CanvasRenderer;RectTransform;MonoBehaviour,4458,4280,3985;4428;4522;4149;4273;3892;4427
+Assets/Scenes/level0.unity,654,Text  (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4525,4281,
+Assets/Scenes/level0.unity,655,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4715,4282,
+Assets/Scenes/level0.unity,656,card (14),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4283,4731
+Assets/Scenes/level0.unity,657,BackBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4826,4284,3852
+Assets/Scenes/level0.unity,658,Name (1),0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1586,1785,
+Assets/Scenes/level0.unity,659,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4540,4285,
+Assets/Scenes/level0.unity,660,card (44),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4286,4130
+Assets/Scenes/level0.unity,661,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4714,4287,
+Assets/Scenes/level0.unity,662,SunUp,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4149,4288,4294
+Assets/Scenes/level0.unity,663,Text (2),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4174,4289,
+Assets/Scenes/level0.unity,665,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4798,4290,
+Assets/Scenes/level0.unity,669,WeatherTable,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,4293,
+Assets/Scenes/level0.unity,670,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4288,4294,
+Assets/Scenes/level0.unity,671,group1,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4165,4295,3875;4657;3989;3882;4377;4836;4776;3945;4145;4357;4591;4449;4037;3994;4283;4088;4733;4693;4268;4249;4358;3930;4338;4309;4473;4419;4265;4753;4535;4728;4138;4745;4700;3944;4720;4214;4031;4588;4216;4829;4328;4780;4553;3853;4286;4646;3925;4603
+Assets/Scenes/level0.unity,672,Multiplayer_PvpStatueGrass,0,1,Transform;SpriteRenderer,1984,1788,
+Assets/Scenes/level0.unity,673,Entity,5,1,RectTransform,4127,4296,4478;4035;4534;2114400729;4380;3895;1991241121;3846;4009;1622776008;3857;4337;4820;4141;4182
+Assets/Scenes/level0.unity,674,CurrWeather,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,4297,
+Assets/Scenes/level0.unity,675,SpLvText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4227,4298,4279;4147
+Assets/Scenes/level0.unity,676,GobalEffIcon6,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3996,4299,
+Assets/Scenes/level0.unity,677,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4635,4300,
+Assets/Scenes/level0.unity,678,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4565,4301,
+Assets/Scenes/level0.unity,679,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4671,4302,
+Assets/Scenes/level0.unity,681,MapButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4618,4303,4666
+Assets/Scenes/level0.unity,683,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4065,4305,
+Assets/Scenes/level0.unity,684,Text  (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4343,4306,
+Assets/Scenes/level0.unity,685,LvText1,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4056,4307,
+Assets/Scenes/level0.unity,687,board_selector_3,0,1,Transform;SpriteRenderer,1980,1791,
+Assets/Scenes/level0.unity,688,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4525,4308,
+Assets/Scenes/level0.unity,689,Zombie_boss_arm_upper2,0,1,Transform;SpriteRenderer,1692,1792,
+Assets/Scenes/level0.unity,690,card (23),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4309,4670
+Assets/Scenes/level0.unity,693,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3994,4310,
+Assets/Scenes/level0.unity,694,ZOMBIE_HAND_ROCK5(rock5.3),0,1,Transform;SpriteRenderer,1581,1795,
+Assets/Scenes/level0.unity,695,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4472,4311,
+Assets/Scenes/level0.unity,696,SlotAnim,0,1,Transform;Animator,1975,1796,1695;1989;1713
+Assets/Scenes/level0.unity,697,Cancel,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,1981642468,4312,4518
+Assets/Scenes/level0.unity,698,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4247,4313,
+Assets/Scenes/level0.unity,699,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3923,4314,
+Assets/Scenes/level0.unity,701,StopSpawnBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4490,4315,
+Assets/Scenes/level0.unity,702,Coinbank,5,1,RectTransform;MonoBehaviour:Assets/Scripts/00_Core/Coinbank.cs,1888747817,4316,4461;4747
+Assets/Scenes/level0.unity,703,TimeText2,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4593,4317,
+Assets/Scenes/level0.unity,704,CustomScence,0,1,Transform;MonoBehaviour:Assets/Scripts/02_StartScene/CustomScence.cs,0,1798,1656;1572;1899;1697;1723;2053;2056;1718
+Assets/Scenes/level0.unity,705,Multiplayer_Right,0,1,Transform;SpriteRenderer,1886,1799,
+Assets/Scenes/level0.unity,706,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4486,4318,
+Assets/Scenes/level0.unity,708,MapInfo,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4260,4319,
+Assets/Scenes/level0.unity,709,Image,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4581,4320,
+Assets/Scenes/level0.unity,710,Mark3,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LVFlag.cs;MonoBehaviour,4227,4321,
+Assets/Scenes/level0.unity,712,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4829,4323,
+Assets/Scenes/level0.unity,713,ZOMBIE_HAND_FINGER2_2,0,1,Transform;SpriteRenderer,1581,1801,
+Assets/Scenes/level0.unity,714,Vs,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3924,4324,
+Assets/Scenes/level0.unity,715,Zombie_boss_outerarm_finger14,0,1,Transform;SpriteRenderer,1692,1802,
+Assets/Scenes/level0.unity,716,ZOMBIE_HAND_ROCK4(rock4.2),0,1,Transform;SpriteRenderer,1581,1803,
+Assets/Scenes/level0.unity,718,card 21,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4326,4350
+Assets/Scenes/level0.unity,720,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4800,4327,
+Assets/Scenes/level0.unity,721,card (40),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4328,4119
+Assets/Scenes/level0.unity,722,card (18),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4329,4662
+Assets/Scenes/level0.unity,724,CustomPaper,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/CustomBtn.cs,1604,1805,1727
+Assets/Scenes/level0.unity,725,Zombie_boss_innerleg_lower,0,1,Transform;SpriteRenderer,1692,1806,
+Assets/Scenes/level0.unity,726,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4612,4331,
+Assets/Scenes/level0.unity,729,NotesTitle,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3900,4332,
+Assets/Scenes/level0.unity,731,CustomMapTile,5,1,RectTransform,4127,4333,4812;4369;4247;4563;4701;4635
+Assets/Scenes/level0.unity,734,PlantButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4435,4335,3966
+Assets/Scenes/level0.unity,735,SettingPage,5,1,RectTransform,4826,4336,3849;4732;4360;4372;4446;4087;4740
+Assets/Scenes/level0.unity,736,HypnoBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4296,4337,4406
+Assets/Scenes/level0.unity,737,SELECTORSCREEN_WOODSIGN2,0,1,Transform;SpriteRenderer,1914,1811,
+Assets/Scenes/level0.unity,738,card (22),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4338,4376
+Assets/Scenes/level0.unity,739,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4438,4339,
+Assets/Scenes/level0.unity,740,QuitButton,0,0,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/03_Multiplayer/lan/LeaveGameButton.cs,1886,1812,1997
+Assets/Scenes/level0.unity,741,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4581,4340,
+Assets/Scenes/level0.unity,743,card 28,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4341,3965
+Assets/Scenes/level0.unity,744,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4369,4342,
+Assets/Scenes/level0.unity,745,BackMenu,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4766,4343,4306;4765
+Assets/Scenes/level0.unity,747,board_selector_0,0,1,Transform;SpriteRenderer,1715,1815,
+Assets/Scenes/level0.unity,748,BackMain,0,1,Transform;SpriteRenderer,2047,1816,1921
+Assets/Scenes/level0.unity,749,card 17,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4344,4407
+Assets/Scenes/level0.unity,750,DEbug,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,2014,1817,
+Assets/Scenes/level0.unity,752,card 11,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4346,4712
+Assets/Scenes/level0.unity,753,LevelSelect,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LevelSelector.cs;MonoBehaviour,4458,4347,4617;4260;4681;3870;4714;1789396818;937330541;744667143;4743;4589;4251;4671;4010
+Assets/Scenes/level0.unity,754,ZChooseBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4435,4348,4041
+Assets/Scenes/level0.unity,756,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4395,4349,
+Assets/Scenes/level0.unity,757,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4326,4350,
+Assets/Scenes/level0.unity,758,TemptMeter2,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,4351,
+Assets/Scenes/level0.unity,759,Light,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4834,4352,
+Assets/Scenes/level0.unity,762,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4480,4353,
+Assets/Scenes/level0.unity,764,Mask,0,1,Transform;UnityClassID:331,1975,1821,
+Assets/Scenes/level0.unity,765,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3874,4355,
+Assets/Scenes/level0.unity,766,MapButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4391,4356,3858
+Assets/Scenes/level0.unity,767,PlayerName,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1599,1822,
+Assets/Scenes/level0.unity,768,card (9),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4357,4418
+Assets/Scenes/level0.unity,770,card (20),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4358,4621
+Assets/Scenes/level0.unity,771,OutChatView,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4458,4359,4652
+Assets/Scenes/level0.unity,772,CardNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4336,4360,3929;4168;4020
+Assets/Scenes/level0.unity,773,text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4261,4361,
+Assets/Scenes/level0.unity,774,HotKey (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4193,4362,
+Assets/Scenes/level0.unity,775,Bg,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4663,4363,4074
+Assets/Scenes/level0.unity,778,card (22),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4366,4153
+Assets/Scenes/level0.unity,779,card 37,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4367,4496
+Assets/Scenes/level0.unity,780,ZOMBIE_HAND_FINGER1_2,0,1,Transform;SpriteRenderer,1581,1824,
+Assets/Scenes/level0.unity,781,board_selector_1,0,1,Transform;SpriteRenderer,1760,1825,
+Assets/Scenes/level0.unity,782,Shadow,0,1,Transform;SpriteRenderer,2056,1826,
+Assets/Scenes/level0.unity,784,NextPageButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/SeedCChangePage.cs;MonoBehaviour,4165,4368,4038;3953
+Assets/Scenes/level0.unity,785,EmptyButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4333,4369,4342
+Assets/Scenes/level0.unity,787,LevelType,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3900,4371,
+Assets/Scenes/level0.unity,789,SunText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4336,4372,
+Assets/Scenes/level0.unity,790,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4745,4373,
+Assets/Scenes/level0.unity,791,ThunderText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4593,4374,
+Assets/Scenes/level0.unity,792,RainFog,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4273,4375,4061
+Assets/Scenes/level0.unity,793,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4338,4376,
+Assets/Scenes/level0.unity,795,mainmenuback_highlight,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/05_UI/MoreGameBackButton.cs,1676,1830,
+Assets/Scenes/level0.unity,797,card (4),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4377,3917
+Assets/Scenes/level0.unity,798,card (16),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4378,4036
+Assets/Scenes/level0.unity,799,Text1,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4499,4379,
+Assets/Scenes/level0.unity,800,HpConfirmBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4296,4380,4818
+Assets/Scenes/level0.unity,802,CreateBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4734,4382,4833
+Assets/Scenes/level0.unity,804,Light,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4719,4384,
+Assets/Scenes/level0.unity,806,HAMMER_2,0,1,Transform;SpriteRenderer,1774,1833,
+Assets/Scenes/level0.unity,807,card (14),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4385,4123
+Assets/Scenes/level0.unity,808,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4493,4386,
+Assets/Scenes/level0.unity,809,text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4055,4387,
+Assets/Scenes/level0.unity,810,Light,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4656,4388,
+Assets/Scenes/level0.unity,813,Zombie_boss_RVwheel (1),0,0,Transform;SpriteRenderer,1966,1835,
+Assets/Scenes/level0.unity,814,text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4809,4390,
+Assets/Scenes/level0.unity,815,CustomMapBtn===,5,1,RectTransform,4127,4391,4395;4468;4356;4226
+Assets/Scenes/level0.unity,816,Zombie_boss_innerleg_upper,0,1,Transform;SpriteRenderer,1692,1836,
+Assets/Scenes/level0.unity,817,Text (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4802,4392,
+Assets/Scenes/level0.unity,818,HAMMER_2,0,1,Transform;SpriteRenderer,1881,1837,
+Assets/Scenes/level0.unity,819,SpectatorList,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/03_Multiplayer/SpectatorList.cs,1886,1838,1930;1711;1779;1717;1632;1672
+Assets/Scenes/level0.unity,821,SeedBankOffline,0,1,Transform;UnityClassID:210;SpriteRenderer;MonoBehaviour:Assets/Scripts/05_UI/SeedBank.cs;MonoBehaviour:Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,1683,1839,1715;1847;1755;1646;1909
+Assets/Scenes/level0.unity,822,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4836,4394,
+Assets/Scenes/level0.unity,823,ShovelAnim (3),0,1,Transform;Animator,1896,1840,1994
+Assets/Scenes/level0.unity,825,InfoButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4391,4395,4349
+Assets/Scenes/level0.unity,826,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4060,4396,
+Assets/Scenes/level0.unity,827,Text3,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3884,4397,
+Assets/Scenes/level0.unity,828,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4196,4398,
+Assets/Scenes/level0.unity,829,Card2,0,1,Transform;UnityClassID:210;SpriteRenderer,1975,1842,1972
+Assets/Scenes/level0.unity,831,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4526,4399,
+Assets/Scenes/level0.unity,832,Confirm,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4715,4400,3990
+Assets/Scenes/level0.unity,834,Text (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4556,4401,
+Assets/Scenes/level0.unity,835,board_selector_0,0,1,Transform;SpriteRenderer,1847,1845,
+Assets/Scenes/level0.unity,836,NameText (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4137,4402,
+Assets/Scenes/level0.unity,837,RestBrand,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4227,4403,4609
+Assets/Scenes/level0.unity,838,card 47,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4404,4224
+Assets/Scenes/level0.unity,839,RightImg,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4826,4405,
+Assets/Scenes/level0.unity,840,ZOMBIE_HAND_ROCK2(rock2.2),0,1,Transform;SpriteRenderer,1581,1846,
+Assets/Scenes/level0.unity,841,SelectorOff,0,1,Transform,1839,1847,1845;1928;2030;1681
+Assets/Scenes/level0.unity,842,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4337,4406,
+Assets/Scenes/level0.unity,843,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4344,4407,
+Assets/Scenes/level0.unity,846,text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3976,4410,
+Assets/Scenes/level0.unity,848,HAMMER_1,0,1,Transform;SpriteRenderer,1881,1848,
+Assets/Scenes/level0.unity,849,Confirm,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4174,4412,4784
+Assets/Scenes/level0.unity,851,SkipRestBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/SkipRestBtn.cs;MonoBehaviour;MonoBehaviour,4619,4413,4710
+Assets/Scenes/level0.unity,852,Edit,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,1981642468,4414,4139
+Assets/Scenes/level0.unity,853,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3925,4415,
+Assets/Scenes/level0.unity,854,MorningButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4593,4416,4604
+Assets/Scenes/level0.unity,855,spriteMask,0,1,Transform;UnityClassID:331,1580,1850,
+Assets/Scenes/level0.unity,856,Image,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3961,4417,
+Assets/Scenes/level0.unity,857,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4357,4418,
+Assets/Scenes/level0.unity,859,card (25),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4419,3980
+Assets/Scenes/level0.unity,860,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4437,4420,
+Assets/Scenes/level0.unity,861,NextWeather,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,4421,
+Assets/Scenes/level0.unity,862,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4426,4422,
+Assets/Scenes/level0.unity,863,PlantDontSleepText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4490,4423,
+Assets/Scenes/level0.unity,864,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4113,4424,
+Assets/Scenes/level0.unity,866,card 3,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4426,4422
+Assets/Scenes/level0.unity,867,StatisticsPage,5,1,RectTransform;MonoBehaviour:Assets/Scripts/00_Core/StatsManager.cs,4280,4427,4778;1275728462
+Assets/Scenes/level0.unity,868,Back,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4280,4428,4110
+Assets/Scenes/level0.unity,869,NameText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4137,4429,
+Assets/Scenes/level0.unity,871,Confirm,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,1981642468,4431,4500
+Assets/Scenes/level0.unity,872,HailText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4593,4432,
+Assets/Scenes/level0.unity,875,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4202,4433,
+Assets/Scenes/level0.unity,876,NopeText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4593,4434,
+Assets/Scenes/level0.unity,877,Map,5,1,RectTransform,4127,4435,4104;4437;4486;4167;4546;4242;4570;4751;4135;4335;4069;4348;4272
+Assets/Scenes/level0.unity,878,NextWeather2Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,4436,
+Assets/Scenes/level0.unity,879,TombButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4435,4437,4420
+Assets/Scenes/level0.unity,880,SELECTORSCREEN_WOODSIGN1,0,1,Transform;SpriteRenderer,1914,1854,
+Assets/Scenes/level0.unity,881,Cancel,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4174,4438,4339
+Assets/Scenes/level0.unity,882,Zombie_boss_outerarm_lower,0,1,Transform;SpriteRenderer,1692,1855,
+Assets/Scenes/level0.unity,883,HotKey,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4040,4439,
+Assets/Scenes/level0.unity,884,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3944,4440,
+Assets/Scenes/level0.unity,885,Name,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1571,1856,
+Assets/Scenes/level0.unity,886,CustomMapDecoration,5,1,RectTransform,4127,4441,4120;4161;4103;4713;4779;4692;4184;4756;4067
+Assets/Scenes/level0.unity,887,card 45,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4442,3949
+Assets/Scenes/level0.unity,888,NextWeatherText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,4443,
+Assets/Scenes/level0.unity,890,CustomLvBtn===,5,1,RectTransform,4127,4444,3946;4799;4124;4688;4764;4754;4805
+Assets/Scenes/level0.unity,891,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4595,4445,
+Assets/Scenes/level0.unity,892,MoonText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4336,4446,
+Assets/Scenes/level0.unity,893,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4541,4447,
+Assets/Scenes/level0.unity,894,Leaf6,0,1,Transform;SpriteRenderer,2056,1858,
+Assets/Scenes/level0.unity,895,card 26,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4448,3885
+Assets/Scenes/level0.unity,896,card (11),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4449,4021
+Assets/Scenes/level0.unity,898,Image,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4763,4450,
+Assets/Scenes/level0.unity,899,card (15),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4451,4782
+Assets/Scenes/level0.unity,902,board_selector_1,0,1,Transform;SpriteRenderer,1980,1862,
+Assets/Scenes/level0.unity,904,card (23),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4453,4506
+Assets/Scenes/level0.unity,905,BackCenter,0,1,Transform;Animator;SpriteRenderer,2014,1863,1696
+Assets/Scenes/level0.unity,907,Leaf3,0,1,Transform;SpriteRenderer,2056,1865,
+Assets/Scenes/level0.unity,908,ZOMBIE_HAND_FINGER2_1,0,1,Transform;SpriteRenderer,1581,1866,
+Assets/Scenes/level0.unity,909,brand,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4227,4454,
+Assets/Scenes/level0.unity,910,AlmanacOpen,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/Almanac.cs,1604,1867,
+Assets/Scenes/level0.unity,911,LVEF,5,1,Animator;CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/CombatEffects/LVStartEF.cs;MonoBehaviour,4619,4455,
+Assets/Scenes/level0.unity,912,MapBtn1,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3900,4456,3914
+Assets/Scenes/level0.unity,913,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3963,4457,
+Assets/Scenes/level0.unity,914,Canvas,5,1,Canvas;RectTransform;MonoBehaviour:Assets/Scripts/00_Core/UIManager.cs;MonoBehaviour;MonoBehaviour;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs;MonoBehaviour:Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs;MonoBehaviour:Assets/Scripts/05_UI/WeatherPresentationAdapter.cs;MonoBehaviour:Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs;MonoBehaviour:Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs;MonoBehaviour:Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs;MonoBehaviour:Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs;MonoBehaviour:Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs;MonoBehaviour:Assets/Scripts/00_Core/ChooseSave.cs,0,4458,4676;1888747817;4619;4581;4127;4202;4047;4359;3920;4766;4280;4347;4186;4045;4826;4095;4808;4556;4136;4814;1450873266;160702176;1910760106;4126;4174;4638;4660;4487;205016630;1389646740
+Assets/Scenes/level0.unity,915,CustomLvInfo,5,1,RectTransform,4127,4459,4730;1567241260;1531529302;4813
+Assets/Scenes/level0.unity,916,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4705,4460,
+Assets/Scenes/level0.unity,917,Coinimage,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4316,4461,
+Assets/Scenes/level0.unity,918,RedList,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3924,4462,4029;4276;3902;4632
+Assets/Scenes/level0.unity,920,BlockSprite,0,1,Transform;SpriteRenderer,0,1868,
+Assets/Scenes/level0.unity,922,HardChanceText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4011,4465,
+Assets/Scenes/level0.unity,923,RainText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4593,4466,
+Assets/Scenes/level0.unity,924,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4688,4467,
+Assets/Scenes/level0.unity,925,TileButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4391,4468,4058
+Assets/Scenes/level0.unity,926,ThemeTitle,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3900,4469,
+Assets/Scenes/level0.unity,927,board_selector_3,0,1,Transform;SpriteRenderer,2011,1869,
+Assets/Scenes/level0.unity,928,Zombie_boss_leftfoot,0,1,Transform;SpriteRenderer,1692,1870,
+Assets/Scenes/level0.unity,929,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4579,4470,
+Assets/Scenes/level0.unity,930,Text (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4715,4471,
+Assets/Scenes/level0.unity,931,Hail,0,1,Transform;ParticleSystemRenderer;UnityClassID:199;UnityClassID:210,1683,1871,
+Assets/Scenes/level0.unity,932,Cancel,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4136,4472,4311
+Assets/Scenes/level0.unity,933,card (24),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4473,4510
+Assets/Scenes/level0.unity,934,Achievements_pedestal,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/AcvmentBtn.cs,1970,1872,
+Assets/Scenes/level0.unity,935,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4026,4474,
+Assets/Scenes/level0.unity,936,glove,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3947,4475,
+Assets/Scenes/level0.unity,939,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4272,4477,
+Assets/Scenes/level0.unity,941,NameText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4296,4478,
+Assets/Scenes/level0.unity,942,Name,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1957,1875,
+Assets/Scenes/level0.unity,943,Continue,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4766,4479,4707;4034
+Assets/Scenes/level0.unity,944,CdDown,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4149,4480,4353
+Assets/Scenes/level0.unity,945,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4554,4481,
+Assets/Scenes/level0.unity,946,MapThemeText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3900,4482,
+Assets/Scenes/level0.unity,947,card 5,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4483,4143
+Assets/Scenes/level0.unity,948,Zombie_boss_outerarm_finger23,0,1,Transform;SpriteRenderer,1692,1876,
+Assets/Scenes/level0.unity,949,VaseXRayBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4490,4484,
+Assets/Scenes/level0.unity,950,Zombie_boss_head2,0,0,Transform;SpriteRenderer,1966,1877,
+Assets/Scenes/level0.unity,951,Zombie_boss_rv,0,0,Transform;SpriteRenderer,1966,1878,
+Assets/Scenes/level0.unity,952,SunInfiniteBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4490,4485,
+Assets/Scenes/level0.unity,953,CraterButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4435,4486,4318
+Assets/Scenes/level0.unity,954,FrameDisplay,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/FpsDisplay.cs;MonoBehaviour,4458,4487,
+Assets/Scenes/level0.unity,956,Image,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4599,4489,
+Assets/Scenes/level0.unity,958,Leaf4,0,1,Transform;SpriteRenderer,2056,1880,
+Assets/Scenes/level0.unity,959,Hammer (1),0,1,Transform;Animator;UnityClassID:210;MonoBehaviour:Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs,1896,1881,1848;1837;1882
+Assets/Scenes/level0.unity,960,Normal,5,1,RectTransform,4127,4490,4597;4485;4129;3867;4423;4207;4665;3998;4515;4824;4572;4315;3908;4831;4607;4484
+Assets/Scenes/level0.unity,961,HAMMER_3,0,1,Transform;SpriteRenderer,1881,1882,
+Assets/Scenes/level0.unity,963,BriefText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3971,4492,
+Assets/Scenes/level0.unity,965,Zombie_boss_outerleg_upper,0,1,Transform;SpriteRenderer,1692,1884,
+Assets/Scenes/level0.unity,966,TryConnect,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4808,4493,4386;4587
+Assets/Scenes/level0.unity,967,HotKey,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4193,4494,
+Assets/Scenes/level0.unity,968,GobalEffIcon2,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3996,4495,
+Assets/Scenes/level0.unity,969,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4367,4496,
+Assets/Scenes/level0.unity,970,board_selector_0,0,1,Transform;SpriteRenderer,2037,1885,
+Assets/Scenes/level0.unity,971,NormalSun,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4149,4497,4547
+Assets/Scenes/level0.unity,972,WetherText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4260,4498,
+Assets/Scenes/level0.unity,973,PvPButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3924,4499,4379
+Assets/Scenes/level0.unity,974,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4431,4500,
+Assets/Scenes/level0.unity,975,MultiplayerScene,0,1,Transform;SpriteRenderer,0,1886,1660;2007;1642;1799;1764;1728;1895;1176956571;727704544;2014806295;1694;1984;1586;1838;1651;1654;2034;1812;1896;1709
+Assets/Scenes/level0.unity,977,SwampStone,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/MapStoneBase.cs,1676,1887,
+Assets/Scenes/level0.unity,979,HailBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4593,4503,
+Assets/Scenes/level0.unity,981,Placeholder,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4557,4505,
+Assets/Scenes/level0.unity,982,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4453,4506,
+Assets/Scenes/level0.unity,984,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4834,4508,
+Assets/Scenes/level0.unity,985,card 4,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4509,4533
+Assets/Scenes/level0.unity,986,ConveyorBelt,0,1,Transform;SpriteRenderer;MonoBehaviour:Assets/Scripts/05_UI/ConveyorBelt.cs,1683,1888,1922;1573
+Assets/Scenes/level0.unity,988,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4473,4510,
+Assets/Scenes/level0.unity,990,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4753,4511,
+Assets/Scenes/level0.unity,992,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4535,4512,
+Assets/Scenes/level0.unity,994,CobCannonTarget,0,1,Transform;UnityClassID:70;SpriteRenderer;MonoBehaviour:Assets/Scripts/01_Gameplay/CombatEffects/CobCannonTarget.cs,0,1893,
+Assets/Scenes/level0.unity,995,CardPanel,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs;MonoBehaviour,4741,4513,4791
+Assets/Scenes/level0.unity,997,ZombieInvicibleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4490,4515,
+Assets/Scenes/level0.unity,998,mask (1),0,1,Transform;UnityClassID:331,1590,1894,
+Assets/Scenes/level0.unity,999,MultiplayerLocStick,0,1,Transform;SpriteRenderer,1886,1895,
+Assets/Scenes/level0.unity,1000,SomeItem,0,1,Transform,1886,1896,2011;2037;1980;1760;2060;1929;1603;1840;2048;1881;1644;1774
+Assets/Scenes/level0.unity,1002,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4100,4516,
+Assets/Scenes/level0.unity,1003,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,3879,4517,
+Assets/Scenes/level0.unity,1004,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4312,4518,
+Assets/Scenes/level0.unity,1006,PassNumContent,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4260,4520,
+Assets/Scenes/level0.unity,1007,InputField (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4802,4521,4672;4678
+Assets/Scenes/level0.unity,1008,MainPage,5,1,RectTransform,4280,4522,4532;4113;4052;3988;3997;4190;4235
+Assets/Scenes/level0.unity,1010,HotKey (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4040,4523,
+Assets/Scenes/level0.unity,1011,CustomLvIcon,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/CustomBtn.cs,1798,1899,1971
+Assets/Scenes/level0.unity,1012,Multiplayer_NameEdit,0,1,Transform;SpriteRenderer,2034,1900,
+Assets/Scenes/level0.unity,1013,WetherAudio2,0,1,Transform;AudioSource,2008,1901,
+Assets/Scenes/level0.unity,1014,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4801,4524,
+Assets/Scenes/level0.unity,1015,ZombieTitle,0,1,Transform;SpriteRenderer,1697,1902,
+Assets/Scenes/level0.unity,1016,Restart,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4766,4525,4281;4308
+Assets/Scenes/level0.unity,1017,card 44,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4526,4399
+Assets/Scenes/level0.unity,1018,board_selector_2,0,1,Transform;SpriteRenderer,1980,1903,
+Assets/Scenes/level0.unity,1019,Viewport,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4683,4527,4567
+Assets/Scenes/level0.unity,1020,Image,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4540,4528,
+Assets/Scenes/level0.unity,1021,card 16,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4529,4674
+Assets/Scenes/level0.unity,1022,LastStandBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4619,4530,4195
+Assets/Scenes/level0.unity,1023,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4212,4531,
+Assets/Scenes/level0.unity,1024,ZOMBIE_HAND_ROCK2(rock2),0,1,Transform;SpriteRenderer,1581,1904,
+Assets/Scenes/level0.unity,1025,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4522,4532,
+Assets/Scenes/level0.unity,1026,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4509,4533,
+Assets/Scenes/level0.unity,1027,SelectorScreen_WoodSign3,0,1,Transform;SpriteRenderer,1914,1905,
+Assets/Scenes/level0.unity,1028,HpValueText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4296,4534,
+Assets/Scenes/level0.unity,1029,card (28),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4535,4512
+Assets/Scenes/level0.unity,1031,Multiplayer_PvpStatueLight,0,1,Transform;SpriteRenderer,1984,1906,
+Assets/Scenes/level0.unity,1032,WarnText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4174,4537,
+Assets/Scenes/level0.unity,1034,Zombie_boss_outerarm_upper,0,1,Transform;SpriteRenderer,1692,1907,
+Assets/Scenes/level0.unity,1035,Temperature,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,4539,
+Assets/Scenes/level0.unity,1036,QuickChatBtn1,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4772,4540,4528;4285
+Assets/Scenes/level0.unity,1037,Zombie_boss_upperbody,0,0,Transform;SpriteRenderer,1966,1908,
+Assets/Scenes/level0.unity,1038,zombieHalfSunBank,0,1,Transform;SpriteRenderer,1839,1909,1773;1931
+Assets/Scenes/level0.unity,1039,card (3),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4541,4447
+Assets/Scenes/level0.unity,1041,NameText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4715,4542,
+Assets/Scenes/level0.unity,1042,card 46,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4543,4112
+Assets/Scenes/level0.unity,1043,'Text ',5,0,CanvasRenderer;RectTransform;MonoBehaviour,4823,4544,
+Assets/Scenes/level0.unity,1045,LeftLadderButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4435,4546,4647
+Assets/Scenes/level0.unity,1048,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4497,4547,
+Assets/Scenes/level0.unity,1049,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4758,4548,
+Assets/Scenes/level0.unity,1052,WoodSign,0,1,Transform;UnityClassID:60;Animator;UnityClassID:210;MonoBehaviour:Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs;MonoBehaviour:Assets/Scripts/00_Core/ChangeUser.cs,2014,1914,1595;1854;1811;1918;1905
+Assets/Scenes/level0.unity,1054,board_selector_1,0,1,Transform;SpriteRenderer,1715,1915,
+Assets/Scenes/level0.unity,1055,SetButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4619,4551,4685
+Assets/Scenes/level0.unity,1058,card (42),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4553,3886
+Assets/Scenes/level0.unity,1059,NightButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4593,4554,4481
+Assets/Scenes/level0.unity,1060,GotoOtherMap,5,1,RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,4619,4555,4193;4040
+Assets/Scenes/level0.unity,1061,EditUser,5,0,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/00_Core/EditUser.cs;MonoBehaviour,4458,4556,4229;4401;4005;4557;4166;3955;4091;4715
+Assets/Scenes/level0.unity,1063,InputField,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4556,4557,4505;3954
+Assets/Scenes/level0.unity,1065,WindText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4593,4559,
+Assets/Scenes/level0.unity,1068,SELECTORSCREEN_WOODSIGN3,0,1,Transform;SpriteRenderer,1914,1918,
+Assets/Scenes/level0.unity,1069,PlayerList,5,0,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/BattlePlayerList.cs;MonoBehaviour,4619,4562,4843;475705162;1549315574;968704166
+Assets/Scenes/level0.unity,1071,WaterButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4333,4563,4115
+Assets/Scenes/level0.unity,1072,PassTimeText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4260,4564,
+Assets/Scenes/level0.unity,1073,Back,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4808,4565,4301
+Assets/Scenes/level0.unity,1074,Image,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4040,4566,
+Assets/Scenes/level0.unity,1075,Content,5,1,RectTransform;MonoBehaviour,4527,4567,
+Assets/Scenes/level0.unity,1076,HAMMER_1,0,1,Transform;SpriteRenderer,1644,1920,
+Assets/Scenes/level0.unity,1078,Name,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1816,1921,
+Assets/Scenes/level0.unity,1079,Border,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4698,4569,
+Assets/Scenes/level0.unity,1080,ConveyorBelt_belt,0,1,Transform;SpriteRenderer,1888,1922,1708;1750
+Assets/Scenes/level0.unity,1081,ClearGridBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4435,4570,4694
+Assets/Scenes/level0.unity,1083,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4242,4571,
+Assets/Scenes/level0.unity,1085,StopSpawnText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4490,4572,
+Assets/Scenes/level0.unity,1087,EditBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3900,4574,4783
+Assets/Scenes/level0.unity,1088,card (5),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4575,3856
+Assets/Scenes/level0.unity,1089,card (9),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4576,4048
+Assets/Scenes/level0.unity,1090,Body,0,1,Transform;SpriteRenderer,2056,1925,
+Assets/Scenes/level0.unity,1091,TitleBack,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3976,4577,
+Assets/Scenes/level0.unity,1092,StartButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/StartButton.cs;MonoBehaviour,4165,4578,3927;4777
+Assets/Scenes/level0.unity,1093,card 6,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4579,4470
+Assets/Scenes/level0.unity,1094,Eye,0,1,Transform;SpriteRenderer,2056,1926,
+Assets/Scenes/level0.unity,1096,CreateBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4458,4581,4320;4340
+Assets/Scenes/level0.unity,1098,TemptMeter,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,4582,
+Assets/Scenes/level0.unity,1099,NoonButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4593,4583,3977
+Assets/Scenes/level0.unity,1100,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4088,4584,
+Assets/Scenes/level0.unity,1102,board_selector_1,0,1,Transform;SpriteRenderer,1847,1928,
+Assets/Scenes/level0.unity,1103,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4653,4586,
+Assets/Scenes/level0.unity,1104,Text (Legacy) (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4493,4587,
+Assets/Scenes/level0.unity,1105,card (37),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4588,3904
+Assets/Scenes/level0.unity,1106,ShovelAnim (1),0,1,Transform;Animator,1896,1929,1965
+Assets/Scenes/level0.unity,1107,Back,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4347,4589,3855
+Assets/Scenes/level0.unity,1108,cloud2,0,1,Transform;SpriteRenderer,1838,1930,
+Assets/Scenes/level0.unity,1109,Text2,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4071,4590,
+Assets/Scenes/level0.unity,1110,card (10),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4591,4237
+Assets/Scenes/level0.unity,1112,TimeWeather,5,1,RectTransform,4127,4593,4416;4583;4554;4266;4317;3906;4434;4128;4466;4727;4696;4697;4432;4503;4374;3948;4191;4641;4108;1154229532;4559;194762228;4234
+Assets/Scenes/level0.unity,1113,MoonPos,0,1,Transform,1909,1931,
+Assets/Scenes/level0.unity,1114,card 15,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4594,4810
+Assets/Scenes/level0.unity,1115,card 31,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4595,4445
+Assets/Scenes/level0.unity,1116,GobalEffIcon4,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3996,4596,
+Assets/Scenes/level0.unity,1117,SunInfiniteText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4490,4597,
+Assets/Scenes/level0.unity,1118,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4067,4598,
+Assets/Scenes/level0.unity,1119,Leaf1,0,1,Transform;SpriteRenderer,2056,1932,
+Assets/Scenes/level0.unity,1120,GoZombieButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4165,4599,4489
+Assets/Scenes/level0.unity,1121,board_selector_arrows_3,0,1,Transform;SpriteRenderer,2037,1933,1584
+Assets/Scenes/level0.unity,1124,MapText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4260,4601,
+Assets/Scenes/level0.unity,1127,AddUser,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4136,4602,
+Assets/Scenes/level0.unity,1128,card (47),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4603,3847
+Assets/Scenes/level0.unity,1129,ZOMBIE_HAND_ROCK5(rock5.2),0,1,Transform;SpriteRenderer,1581,1937,
+Assets/Scenes/level0.unity,1130,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4416,4604,
+Assets/Scenes/level0.unity,1131,ZOMBIE_HAND_ROCK3,0,1,Transform;SpriteRenderer,1581,1938,
+Assets/Scenes/level0.unity,1132,group2,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4165,4605,4159;3984;4819;4541;3950;4575;4704;4199;4612;4033;4606;4576;3958;4245;4385;4451;4378;4026;4329;4100;3913;4679;4366;4453
+Assets/Scenes/level0.unity,1133,board_selector_3,0,1,Transform;SpriteRenderer,1715,1939,
+Assets/Scenes/level0.unity,1134,card (8),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4606,4622
+Assets/Scenes/level0.unity,1135,VaseXRayText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4490,4607,
+Assets/Scenes/level0.unity,1136,StartText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4719,4608,
+Assets/Scenes/level0.unity,1137,NextSubLv,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4403,4609,
+Assets/Scenes/level0.unity,1139,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4805,4610,
+Assets/Scenes/level0.unity,1140,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4135,4611,
+Assets/Scenes/level0.unity,1141,card (11),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4612,4331
+Assets/Scenes/level0.unity,1142,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4693,4613,
+Assets/Scenes/level0.unity,1148,YardPreview,0,1,Transform;SpriteRenderer,1578,1944,
+Assets/Scenes/level0.unity,1151,Background,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4347,4617,
+Assets/Scenes/level0.unity,1152,MainBtn===,5,1,RectTransform,4127,4618,4204;4222;4303;4065;4781
+Assets/Scenes/level0.unity,1153,Battle,5,0,RectTransform,4458,4619,4165;3916;4221;4760;4555;3874;4455;4772;4056;4823;4530;4227;4763;4551;3996;3976;4413;4562
+Assets/Scenes/level0.unity,1154,NameText (2),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4137,4620,
+Assets/Scenes/level0.unity,1155,HAMMER_2,0,1,Transform;SpriteRenderer,1979,1946,
+Assets/Scenes/level0.unity,1156,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4358,4621,
+Assets/Scenes/level0.unity,1157,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4606,4622,
+Assets/Scenes/level0.unity,1158,Text  (1),5,0,CanvasRenderer;RectTransform;MonoBehaviour,4675,4623,
+Assets/Scenes/level0.unity,1160,text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4737,4625,
+Assets/Scenes/level0.unity,1161,card 12,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4626,4645
+Assets/Scenes/level0.unity,1164,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4816,4629,
+Assets/Scenes/level0.unity,1166,ViewPort,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4047,4630,4016
+Assets/Scenes/level0.unity,1171,Zombie_boss_outerleg_bits,0,1,Transform;SpriteRenderer,1692,1951,
+Assets/Scenes/level0.unity,1172,NameText (2),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4462,4632,
+Assets/Scenes/level0.unity,1173,TallNut_1,0,1,Transform;SpriteRenderer,0,1952,
+Assets/Scenes/level0.unity,1174,ConfirmPanel,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4174,4633,
+Assets/Scenes/level0.unity,1175,Snow,0,1,Transform;ParticleSystemRenderer;UnityClassID:199;UnityClassID:210,1683,1953,
+Assets/Scenes/level0.unity,1176,Cancel,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4715,4634,4264
+Assets/Scenes/level0.unity,1177,ClearGridBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4333,4635,4300
+Assets/Scenes/level0.unity,1180,buttonTianle,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/01_Gameplay/CombatEffects/EdgeJump.cs,2047,1954,1649
+Assets/Scenes/level0.unity,1181,logPanel,5,0,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LogPanel.cs;MonoBehaviour,4458,4638,4019;4841;4771
+Assets/Scenes/level0.unity,1183,Resolution,5,1,RectTransform,4098,4639,4839;4188;4055;4809
+Assets/Scenes/level0.unity,1184,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4167,4640,
+Assets/Scenes/level0.unity,1185,ScaleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4593,4641,
+Assets/Scenes/level0.unity,1187,button (3),0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/01_Gameplay/CombatEffects/EdgeJump.cs,2047,1957,1875
+Assets/Scenes/level0.unity,1188,Global Volume,0,1,Transform;MonoBehaviour,0,1958,
+Assets/Scenes/level0.unity,1189,card 48,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4642,4822
+Assets/Scenes/level0.unity,1190,GobalEffIcon5,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3996,4643,
+Assets/Scenes/level0.unity,1192,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4626,4645,
+Assets/Scenes/level0.unity,1193,card (45),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4646,3863
+Assets/Scenes/level0.unity,1194,Zombie_boss_head,0,0,Transform;SpriteRenderer,1966,1959,
+Assets/Scenes/level0.unity,1195,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4546,4647,
+Assets/Scenes/level0.unity,1198,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3893,4650,
+Assets/Scenes/level0.unity,1200,ChatTextGroup,5,1,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OutChatTextGroup.cs;MonoBehaviour;MonoBehaviour,4359,4652,
+Assets/Scenes/level0.unity,1201,card 32,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4653,4586
+Assets/Scenes/level0.unity,1202,card 40,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4654,3934
+Assets/Scenes/level0.unity,1205,HAMMER_3,0,1,Transform;SpriteRenderer,1774,1961,
+Assets/Scenes/level0.unity,1206,ReSelect,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/SeedCChangePage.cs;MonoBehaviour,4165,4656,4388;4209
+Assets/Scenes/level0.unity,1207,card (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4657,3873
+Assets/Scenes/level0.unity,1208,SlotText,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1975,1962,
+Assets/Scenes/level0.unity,1209,StartText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4794,4658,
+Assets/Scenes/level0.unity,1211,FadeEffPanel,5,0,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/FadeEffPanel.cs;MonoBehaviour,4458,4660,
+Assets/Scenes/level0.unity,1212,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4754,4661,
+Assets/Scenes/level0.unity,1213,Zombie_boss_outerarm_hand,0,1,Transform;SpriteRenderer,1692,1963,
+Assets/Scenes/level0.unity,1214,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4329,4662,
+Assets/Scenes/level0.unity,1215,Zombie_boss_outerleg_lower,0,1,Transform;SpriteRenderer,1692,1964,
+Assets/Scenes/level0.unity,1216,Shovel_hi_res,0,1,Transform;SpriteRenderer,1929,1965,
+Assets/Scenes/level0.unity,1217,Frame,5,1,RectTransform,4273,4663,4151;4363;4737;4261
+Assets/Scenes/level0.unity,1218,Light,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4114,4664,
+Assets/Scenes/level0.unity,1219,New,0,1,Transform,0,1966,1648;1959;1877;1998;1908;1878;1783;1835;1775;1692
+Assets/Scenes/level0.unity,1220,PlantInvicibleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4490,4665,
+Assets/Scenes/level0.unity,1222,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4303,4666,
+Assets/Scenes/level0.unity,1225,Particle System Force Field,0,1,Transform;UnityClassID:330,1683,1968,
+Assets/Scenes/level0.unity,1227,BackLeft,0,1,Transform;Animator;SpriteRenderer,2014,1970,1872;1733;1597
+Assets/Scenes/level0.unity,1228,LvTitle,0,1,Transform;SpriteRenderer,1899,1971,
+Assets/Scenes/level0.unity,1229,GobalEffIcon3,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3996,4669,
+Assets/Scenes/level0.unity,1230,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4309,4670,
+Assets/Scenes/level0.unity,1231,MiniGameBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4347,4671,4302
+Assets/Scenes/level0.unity,1232,Placeholder,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4521,4672,
+Assets/Scenes/level0.unity,1233,Card2sub,0,1,Transform;SpriteRenderer,1842,1972,
+Assets/Scenes/level0.unity,1234,BlockSprite,0,1,Transform;SpriteRenderer,1712,1973,
+Assets/Scenes/level0.unity,1236,ZOMBIE_HAND_FINGER3_2,0,1,Transform;SpriteRenderer,1581,1974,
+Assets/Scenes/level0.unity,1237,SlotMachine,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/05_UI/SlotMachine.cs,1683,1975,1796;1821;1665;1842;1600;1962
+Assets/Scenes/level0.unity,1238,SELECTORSCREEN_LEAF5,0,1,Transform;SpriteRenderer,1647,1976,
+Assets/Scenes/level0.unity,1240,board_selector_arrows_3,0,1,Transform;SpriteRenderer,1760,1978,1781
+Assets/Scenes/level0.unity,1241,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4529,4674,
+Assets/Scenes/level0.unity,1242,MoreOptionBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4766,4675,4623;4842
+Assets/Scenes/level0.unity,1243,BackPanel,5,0,CanvasRenderer;RectTransform;MonoBehaviour,4458,4676,
+Assets/Scenes/level0.unity,1245,Hammer,0,1,Transform;Animator;UnityClassID:210;MonoBehaviour:Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs,0,1979,1747;1946;1605
+Assets/Scenes/level0.unity,1246,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4521,4678,
+Assets/Scenes/level0.unity,1247,card (21),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4679,3896
+Assets/Scenes/level0.unity,1248,Gridselector3,0,1,Transform;Animator,1896,1980,1653;1862;1903;1791;1719
+Assets/Scenes/level0.unity,1249,LeftImg,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4826,4680,
+Assets/Scenes/level0.unity,1250,LevelUp,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4347,4681,3848
+Assets/Scenes/level0.unity,1251,FullMeter,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4227,4682,
+Assets/Scenes/level0.unity,1252,startBackground,0,1,Transform;SpriteRenderer,1683,1981,
+Assets/Scenes/level0.unity,1253,Scroll View,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,1981642468,4683,4527;4066
+Assets/Scenes/level0.unity,1254,Ice,0,1,Transform;SpriteRenderer,1648,1982,
+Assets/Scenes/level0.unity,1255,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4799,4684,
+Assets/Scenes/level0.unity,1256,WetherAudio,0,1,Transform;AudioSource,2008,1983,
+Assets/Scenes/level0.unity,1257,Multiplayer_PvpStatue,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/03_Multiplayer/PvPButton.cs,1886,1984,1788;1906
+Assets/Scenes/level0.unity,1259,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4551,4685,
+Assets/Scenes/level0.unity,1261,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4265,4687,
+Assets/Scenes/level0.unity,1262,InfoButton (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4444,4688,4467
+Assets/Scenes/level0.unity,1263,group1,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3916,4689,4725;4200;4426;4509;4483;4579;3923;4758;4755;3963;4346;4626;3859;4238;4594;4529;4344;4816;4798;4705;4326;3909;3999;4770;4212;4448;3991;4341;4060;4004;4595;4653;3893;4180;3872;4830;4367;4077;4189;4654;4233;4187;3938;4526;4442;4543;4404;4642
+Assets/Scenes/level0.unity,1265,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4159,4690,
+Assets/Scenes/level0.unity,1266,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,3988,4691,
+Assets/Scenes/level0.unity,1268,FenceBackTypeText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4441,4692,
+Assets/Scenes/level0.unity,1269,card (17),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4693,4613
+Assets/Scenes/level0.unity,1270,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4570,4694,
+Assets/Scenes/level0.unity,1271,Leaf5,0,1,Transform;SpriteRenderer,2056,1988,
+Assets/Scenes/level0.unity,1273,SnowText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4593,4696,
+Assets/Scenes/level0.unity,1274,SnowBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4593,4697,
+Assets/Scenes/level0.unity,1275,Preview,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3900,4698,4569
+Assets/Scenes/level0.unity,1276,SlotMachine_shaft,0,1,Transform;SpriteRenderer,1796,1989,
+Assets/Scenes/level0.unity,1278,Image,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4193,4699,
+Assets/Scenes/level0.unity,1279,card (32),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4700,4070
+Assets/Scenes/level0.unity,1280,StoneButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4333,4701,4107
+Assets/Scenes/level0.unity,1281,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4136,4702,
+Assets/Scenes/level0.unity,1282,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4235,4703,
+Assets/Scenes/level0.unity,1284,card (6),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4704,3932
+Assets/Scenes/level0.unity,1285,Name,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1667,1992,
+Assets/Scenes/level0.unity,1287,card 20,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4705,4460
+Assets/Scenes/level0.unity,1289,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4479,4707,
+Assets/Scenes/level0.unity,1290,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4764,4708,
+Assets/Scenes/level0.unity,1292,'Text ',5,0,CanvasRenderer;RectTransform;MonoBehaviour,4413,4710,
+Assets/Scenes/level0.unity,1293,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4029,4711,
+Assets/Scenes/level0.unity,1294,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4346,4712,
+Assets/Scenes/level0.unity,1295,HouseTypeText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4441,4713,
+Assets/Scenes/level0.unity,1296,Level1,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LevelDisPlay.cs;MonoBehaviour,4347,4714,4105;4287;3864;3878
+Assets/Scenes/level0.unity,1297,Shovel_hi_res,0,1,Transform;SpriteRenderer,1840,1994,
+Assets/Scenes/level0.unity,1298,ConfirmDelete,5,0,CanvasRenderer;RectTransform;MonoBehaviour,4556,4715,4471;4282;4542;4400;4634
+Assets/Scenes/level0.unity,1299,MapTitle,0,1,Transform;SpriteRenderer,1572,1995,
+Assets/Scenes/level0.unity,1301,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4214,4716,
+Assets/Scenes/level0.unity,1302,Text (2),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4802,4717,
+Assets/Scenes/level0.unity,1303,text,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1812,1997,
+Assets/Scenes/level0.unity,1304,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3882,4718,
+Assets/Scenes/level0.unity,1305,LastPageButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/SeedCChangePage.cs;MonoBehaviour,4165,4719,4384;4608
+Assets/Scenes/level0.unity,1306,Zombie_boss_jaw,0,0,Transform;SpriteRenderer,1966,1998,
+Assets/Scenes/level0.unity,1307,card (34),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4720,4746
+Assets/Scenes/level0.unity,1311,Lightning,0,1,Transform;ParticleSystemRenderer;UnityClassID:199;UnityClassID:210,1699,2000,2013
+Assets/Scenes/level0.unity,1314,board_selector_1,0,1,Transform;SpriteRenderer,2011,2002,
+Assets/Scenes/level0.unity,1317,card 1,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4725,4062
+Assets/Scenes/level0.unity,1318,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3947,4726,
+Assets/Scenes/level0.unity,1319,RainBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4593,4727,
+Assets/Scenes/level0.unity,1320,card (29),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4728,4042
+Assets/Scenes/level0.unity,1321,HAMMER_3,0,1,Transform;SpriteRenderer,2048,2004,
+Assets/Scenes/level0.unity,1323,board_selector_3,0,1,Transform;SpriteRenderer,1760,2005,
+Assets/Scenes/level0.unity,1324,NameText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4459,4730,
+Assets/Scenes/level0.unity,1325,Name,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1574,2006,
+Assets/Scenes/level0.unity,1326,Multiplayer_back,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/MultiplayerBackButton.cs,1886,2007,
+Assets/Scenes/level0.unity,1327,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4283,4731,
+Assets/Scenes/level0.unity,1328,AudioManager,0,1,Transform;AudioSource;MonoBehaviour:Assets/Scripts/00_Core/AudioManager.cs,0,2008,2028;1585;1983;1901
+Assets/Scenes/level0.unity,1329,StartSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4336,4732,633980989
+Assets/Scenes/level0.unity,1330,card (16),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4733,4254
+Assets/Scenes/level0.unity,1331,ListPanel,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4045,4734,4382;1662221648
+Assets/Scenes/level0.unity,1332,1080,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4188,4735,
+Assets/Scenes/level0.unity,1334,BtnDown,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4663,4737,4625
+Assets/Scenes/level0.unity,1337,MoonButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4336,4740,
+Assets/Scenes/level0.unity,1338,ZOMBIE_HAND_ROCK4(rock4),0,1,Transform;SpriteRenderer,1581,2009,
+Assets/Scenes/level0.unity,1339,group,5,1,RectTransform;MonoBehaviour,4843,4741,4513
+Assets/Scenes/level0.unity,1342,StartGame,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4347,4743,4093
+Assets/Scenes/level0.unity,1343,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4776,4744,
+Assets/Scenes/level0.unity,1344,card (31),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4745,4373
+Assets/Scenes/level0.unity,1345,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4720,4746,
+Assets/Scenes/level0.unity,1346,Gridselector1,0,1,Transform;Animator,1896,2011,1714;2002;1767;1869;1599
+Assets/Scenes/level0.unity,1347,ScrollFog,0,1,Transform;SpriteRenderer,1683,2012,
+Assets/Scenes/level0.unity,1348,Cointext,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4316,4747,
+Assets/Scenes/level0.unity,1351,Errortext,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4136,4750,
+Assets/Scenes/level0.unity,1352,PlantText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4435,4751,
+Assets/Scenes/level0.unity,1353,Image,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3993,4752,
+Assets/Scenes/level0.unity,1354,card (27),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4753,4511
+Assets/Scenes/level0.unity,1355,MapButton (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4444,4754,4661
+Assets/Scenes/level0.unity,1356,Small,0,1,Transform;ParticleSystemRenderer;UnityClassID:199;UnityClassID:210,2000,2013,
+Assets/Scenes/level0.unity,1357,StartScenes,0,1,Transform;MonoBehaviour:Assets/Scripts/00_Core/StartSceneManager.cs,0,2014,1914;1604;1863;1970;1745;1817
+Assets/Scenes/level0.unity,1358,card 9,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4755,4049
+Assets/Scenes/level0.unity,1359,FenceAddBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4441,4756,4806
+Assets/Scenes/level0.unity,1361,SelectorScreen_Help1,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/Helps.cs,1604,2015,
+Assets/Scenes/level0.unity,1362,card 8,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4758,4548
+Assets/Scenes/level0.unity,1363,HAMMER_1,0,1,Transform;SpriteRenderer,1774,2016,
+Assets/Scenes/level0.unity,1364,MapManager,0,1,Transform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/MapManager.cs,0,2017,
+Assets/Scenes/level0.unity,1365,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4808,4759,
+Assets/Scenes/level0.unity,1367,Timetable,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/Timetable.cs;MonoBehaviour,4619,4760,4788;4293;4003;4539;4582;4351;3936;4297;4421;4443;3891;4436;4807
+Assets/Scenes/level0.unity,1368,CloseBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3900,4761,4083
+Assets/Scenes/level0.unity,1370,SwfManager,0,1,Transform;MonoBehaviour:Assets/Scripts/07_Framework/FTRuntime/SwfManager.cs,0,2019,
+Assets/Scenes/level0.unity,1371,HAMMER_1,0,1,Transform;SpriteRenderer,2048,2020,
+Assets/Scenes/level0.unity,1372,OverPanel,5,0,Animator;CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/OverPanel.cs,4619,4763,4142;4450
+Assets/Scenes/level0.unity,1373,CardButton (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4444,4764,4708
+Assets/Scenes/level0.unity,1374,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4343,4765,
+Assets/Scenes/level0.unity,1375,SetPanel,5,0,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/SetPanel.cs;MonoBehaviour,4458,4766,3956;4479;4343;4800;4525;1535995652;570697297;4792;3868;4675
+Assets/Scenes/level0.unity,1378,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4141,4768,
+Assets/Scenes/level0.unity,1379,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4233,4769,
+Assets/Scenes/level0.unity,1380,card 24,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4770,4230
+Assets/Scenes/level0.unity,1381,MoreGame_button,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/05_UI/MoreGameButton.cs,1604,2022,
+Assets/Scenes/level0.unity,1382,Confirm,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4638,4771,4256
+Assets/Scenes/level0.unity,1383,SelectorScreen_Options1,0,1,Transform;BoxCollider;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/Options.cs,1604,2023,
+Assets/Scenes/level0.unity,1384,QuickChat,5,0,RectTransform,4619,4772,4540;4801;3961
+Assets/Scenes/level0.unity,1385,Title,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3900,4773,
+Assets/Scenes/level0.unity,1387,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4097,4774,
+Assets/Scenes/level0.unity,1388,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3859,4775,
+Assets/Scenes/level0.unity,1389,card (6),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4776,4744
+Assets/Scenes/level0.unity,1390,StartText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4578,4777,
+Assets/Scenes/level0.unity,1391,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4427,4778,
+Assets/Scenes/level0.unity,1393,FenceTypeText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4441,4779,
+Assets/Scenes/level0.unity,1396,card (41),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4780,4213
+Assets/Scenes/level0.unity,1397,WindAudio,0,1,Transform;AudioSource,2008,2028,
+Assets/Scenes/level0.unity,1398,ZombieButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4618,4781,3942
+Assets/Scenes/level0.unity,1399,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4451,4782,
+Assets/Scenes/level0.unity,1400,Zombie_boss_outerarm_thumb1,0,1,Transform;SpriteRenderer,1692,2029,
+Assets/Scenes/level0.unity,1401,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4574,4783,
+Assets/Scenes/level0.unity,1402,board_selector_2,0,1,Transform;SpriteRenderer,1847,2030,
+Assets/Scenes/level0.unity,1404,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4412,4784,
+Assets/Scenes/level0.unity,1405,StartText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3883,4785,
+Assets/Scenes/level0.unity,1408,Time,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,4788,
+Assets/Scenes/level0.unity,1410,fu,0,1,Transform;SpriteRenderer,1676,2032,
+Assets/Scenes/level0.unity,1412,group,5,1,RectTransform;MonoBehaviour,4513,4791,
+Assets/Scenes/level0.unity,1413,Fullscreen,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4766,4792,
+Assets/Scenes/level0.unity,1415,StartButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/StartButton.cs;MonoBehaviour,3916,4794,4085;4658
+Assets/Scenes/level0.unity,1417,Multiplayer_NameBoard,0,1,Transform;SpriteRenderer,1886,2034,1580;1609;1900
+Assets/Scenes/level0.unity,1418,Sliding Area,5,1,RectTransform,4066,4795,3952
+Assets/Scenes/level0.unity,1419,HAMMER_2,0,1,Transform;SpriteRenderer,2048,2035,
+Assets/Scenes/level0.unity,1420,Text (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4136,4796,
+Assets/Scenes/level0.unity,1421,Flag,5,1,RectTransform,4227,4797,
+Assets/Scenes/level0.unity,1422,card 19,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4798,4290
+Assets/Scenes/level0.unity,1424,CardButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4444,4799,4684
+Assets/Scenes/level0.unity,1425,ClientQuit,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4766,4800,4106;4327
+Assets/Scenes/level0.unity,1426,Gridselector2,0,1,Transform;Animator,1896,2037,1885;1771;1784;2050;1933
+Assets/Scenes/level0.unity,1427,MultiPlayer_button,0,1,Transform;UnityClassID:60;SpriteRenderer;MonoBehaviour:Assets/Scripts/03_Multiplayer/MultiplayerButton.cs,1604,2038,
+Assets/Scenes/level0.unity,1428,Zombie_boss_outerarm_finger22,0,1,Transform;SpriteRenderer,1692,2039,
+Assets/Scenes/level0.unity,1429,QuickChatBtn2,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4772,4801,3981;4524
+Assets/Scenes/level0.unity,1430,HostPassword,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4126,4802,4392;4717;4521;3968
+Assets/Scenes/level0.unity,1432,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4189,4804,
+Assets/Scenes/level0.unity,1433,QuitButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4444,4805,4610
+Assets/Scenes/level0.unity,1434,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4756,4806,
+Assets/Scenes/level0.unity,1436,Zombie_boss_outerarm_thumb2,0,1,Transform;SpriteRenderer,1692,2041,
+Assets/Scenes/level0.unity,1437,WindPointer,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,4807,
+Assets/Scenes/level0.unity,1438,ReConnect,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/ReConnect.cs;MonoBehaviour,4458,4808,4025;4759;4134;4014;4493;4565
+Assets/Scenes/level0.unity,1439,Zombie_boss_outerarm_finger24,0,1,Transform;SpriteRenderer,1692,2042,
+Assets/Scenes/level0.unity,1440,BtnUp,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4639,4809,4390
+Assets/Scenes/level0.unity,1441,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4594,4810,
+Assets/Scenes/level0.unity,1447,Mailbox_table,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/05_UI/MailboxTable.cs,0,2047,1816;1768;1667;1571;1957;1954
+Assets/Scenes/level0.unity,1448,SeletedNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4333,4812,
+Assets/Scenes/level0.unity,1449,Hammer,0,1,Transform;Animator;UnityClassID:210;MonoBehaviour:Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs,1896,2048,2020;2035;2004
+Assets/Scenes/level0.unity,1450,BriefText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4459,4813,
+Assets/Scenes/level0.unity,1451,JoinGameLoc,5,0,CanvasRenderer;RectTransform;MonoBehaviour,4458,4814,3860
+Assets/Scenes/level0.unity,1452,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3892,4815,
+Assets/Scenes/level0.unity,1453,card 18,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4816,4629
+Assets/Scenes/level0.unity,1454,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4052,4817,
+Assets/Scenes/level0.unity,1455,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4380,4818,
+Assets/Scenes/level0.unity,1456,card (2),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4819,4094
+Assets/Scenes/level0.unity,1457,IceBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4296,4820,4156
+Assets/Scenes/level0.unity,1458,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4010,4821,
+Assets/Scenes/level0.unity,1459,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4642,4822,
+Assets/Scenes/level0.unity,1461,NextWaveBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/NextWaveBtn.cs;MonoBehaviour;MonoBehaviour,4619,4823,4544
+Assets/Scenes/level0.unity,1462,ZombieInvicibleBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4490,4824,
+Assets/Scenes/level0.unity,1463,board_selector_3,0,1,Transform;SpriteRenderer,2037,2050,
+Assets/Scenes/level0.unity,1465,PassTimeContent,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4260,4825,
+Assets/Scenes/level0.unity,1466,PvPSelector,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/PvPSelector.cs;MonoBehaviour,4458,4826,3880;4680;4405;4284;3924;4336
+Assets/Scenes/level0.unity,1467,Head,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4227,4827,
+Assets/Scenes/level0.unity,1468,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,3961,4828,
+Assets/Scenes/level0.unity,1469,card (39),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4829,4323
+Assets/Scenes/level0.unity,1470,card 36,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4830,4023
+Assets/Scenes/level0.unity,1471,HAMMER_3,0,1,Transform;SpriteRenderer,1644,2052,
+Assets/Scenes/level0.unity,1472,ZombieMoveBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4490,4831,
+Assets/Scenes/level0.unity,1473,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3955,4832,
+Assets/Scenes/level0.unity,1474,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4382,4833,
+Assets/Scenes/level0.unity,1475,DisplayGround,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/SeedCChangePage.cs;MonoBehaviour,3916,4834,4352;4508
+Assets/Scenes/level0.unity,1477,card (5),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4836,4394
+Assets/Scenes/level0.unity,1478,CustomTitle,0,1,Transform;SpriteRenderer,1798,2053,
+Assets/Scenes/level0.unity,1479,Zombie_boss_outerarm_finger13,0,1,Transform;SpriteRenderer,1692,2054,
+Assets/Scenes/level0.unity,1482,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4639,4839,
+Assets/Scenes/level0.unity,1484,GobalLight,0,1,Transform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/GobalLight.cs;MonoBehaviour,0,2055,
+Assets/Scenes/level0.unity,1485,Plantern,0,1,Transform;Animator;UnityClassID:210,1798,2056,1932;1675;1865;1880;1988;1858;1925;1621;1926;1569;1598;1570;1826
+Assets/Scenes/level0.unity,1486,Text (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4638,4841,
+Assets/Scenes/level0.unity,1487,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4675,4842,
+Assets/Scenes/level0.unity,1488,ZOMBIE_HAND_HAND,0,1,Transform;SpriteRenderer,1581,2057,
+Assets/Scenes/level0.unity,1490,MapSprite,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4843,4859,
+Assets/Scenes/level0.unity,1495,Shovel_hi_res,0,1,Transform;SpriteRenderer,2060,2059,
+Assets/Scenes/level0.unity,1496,ShovelAnim,0,1,Transform;Animator,1896,2060,2059
+Assets/Scenes/level0.unity,1501,Mark1,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LVFlag.cs;MonoBehaviour,4227,4858,
+Assets/Scenes/level0.unity,1504,card,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCard.cs;MonoBehaviour,3987,4844,4849;4846
+Assets/Scenes/level0.unity,1505,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4848,4845,
+Assets/Scenes/level0.unity,1506,mask,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4844,4846,
+Assets/Scenes/level0.unity,1507,mask,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4848,4847,
+Assets/Scenes/level0.unity,1508,card (2),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCard.cs;MonoBehaviour,3987,4848,4845;4847
+Assets/Scenes/level0.unity,1509,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4844,4849,
+Assets/Scenes/level0.unity,1510,mask,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4851,4850,
+Assets/Scenes/level0.unity,1511,card (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCard.cs;MonoBehaviour,3987,4851,4854;4850
+Assets/Scenes/level0.unity,1512,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4853,4852,
+Assets/Scenes/level0.unity,1513,card (3),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCard.cs;MonoBehaviour,3987,4853,4852;4855
+Assets/Scenes/level0.unity,1514,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4851,4854,
+Assets/Scenes/level0.unity,1515,mask,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4853,4855,
+Assets/Scenes/level0.unity,1550,State,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4843,4857,
+Assets/Scenes/level0.unity,1555,PlayerName,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4843,4856,
+Assets/Scenes/level0.unity,1556,PlayerShow,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/PlayerShow.cs;MonoBehaviour,4562,4843,4856;4857;4859;4741
+Assets/Scenes/level0.unity,11852964,lock,5,1,RectTransform;MonoBehaviour;CanvasRenderer,937330541,11852965,
+Assets/Scenes/level0.unity,16992747,Viewport,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1662221648,16992748,422254599
+Assets/Scenes/level0.unity,27189911,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,4248,27189912,
+Assets/Scenes/level0.unity,33940028,Pass(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,3860,33940029,
+Assets/Scenes/level0.unity,38828876,Sliding Area,5,1,RectTransform,2118072418,38828877,708346076
+Assets/Scenes/level0.unity,38996091,JoinGame,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1450873266,38996092,1791157663;733560501;139392729;1303685557;705957816;1977520010;1286702587
+Assets/Scenes/level0.unity,40639366,Background,5,1,RectTransform;MonoBehaviour;CanvasRenderer,570697297,40639367,
+Assets/Scenes/level0.unity,53438937,lvCard,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1789396818,53438938,
+Assets/Scenes/level0.unity,67384562,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,633980989,67384563,
+Assets/Scenes/level0.unity,71418993,CardPanel,5,1,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs;MonoBehaviour;CanvasRenderer,1577302940,71418994,1437136681
+Assets/Scenes/level0.unity,112486457,JoinPassInputField(TMP),5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,3860,112486458,1653227561
+Assets/Scenes/level0.unity,116768483,Placeholder,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,850963363,116768484,
+Assets/Scenes/level0.unity,121129311,Text (TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,1257705015,121129312,
+Assets/Scenes/level0.unity,131003757,Placeholder,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,725053344,131003758,
+Assets/Scenes/level0.unity,139392728,Pass(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,38996092,139392729,
+Assets/Scenes/level0.unity,160702175,HostGameC,5,0,RectTransform;MonoBehaviour;CanvasRenderer,4458,160702176,321318970
+Assets/Scenes/level0.unity,173019035,debug,0,0,MonoBehaviour:Assets/Scripts/03_Multiplayer/local/Control/GuestInputDebug.cs;Transform,0,173019037,
+Assets/Scenes/level0.unity,186501225,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,986700554,186501226,
+Assets/Scenes/level0.unity,190285483,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1886078026,190285484,
+Assets/Scenes/level0.unity,194762227,WindSlider,5,1,RectTransform;MonoBehaviour,4593,194762228,1086432946;1993570333
+Assets/Scenes/level0.unity,204584416,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,2015389940,204584417,
+Assets/Scenes/level0.unity,205016628,CodeButton,5,1,MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs;RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,4458,205016630,1173420131
+Assets/Scenes/level0.unity,216450489,Handle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1993570333,216450490,
+Assets/Scenes/level0.unity,254279877,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,1394429945,254279878,
+Assets/Scenes/level0.unity,272001477,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,1886078026,272001478,
+Assets/Scenes/level0.unity,286900438,Text,5,1,MonoBehaviour;CanvasRenderer;RectTransform,1750732878,286900441,
+Assets/Scenes/level0.unity,295660527,Vertical,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1165928229,295660528,2103029750;1333318902;1327788481
+Assets/Scenes/level0.unity,296298497,Level1,5,1,RectTransform;MonoBehaviour;CanvasRenderer,937330541,296298498,
+Assets/Scenes/level0.unity,296570512,Background,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1154229532,296570513,
+Assets/Scenes/level0.unity,308557083,Content,5,1,RectTransform,478170580,308557084,
+Assets/Scenes/level0.unity,313557439,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,527937617,313557440,
+Assets/Scenes/level0.unity,321318969,HostGame,5,1,RectTransform;MonoBehaviour;CanvasRenderer,160702176,321318970,2145071482;767647189;1038671334;1005256549;2118488485;1339219825;1570423565;431953533;1874130444
+Assets/Scenes/level0.unity,321367875,Handle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1719886223,321367876,
+Assets/Scenes/level0.unity,331585915,Horizontal,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1396667621,331585916,
+Assets/Scenes/level0.unity,333521968,Content,5,1,RectTransform,1197826313,333521969,
+Assets/Scenes/level0.unity,345211204,group,5,1,RectTransform;MonoBehaviour,1341827511,345211205,
+Assets/Scenes/level0.unity,350426398,lvCard,5,1,RectTransform;MonoBehaviour;CanvasRenderer,937330541,350426399,
+Assets/Scenes/level0.unity,354437074,Preview,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1165928229,354437075,1166056918
+Assets/Scenes/level0.unity,387955282,Handle Slide Area,5,1,RectTransform,1535995652,387955283,691948342
+Assets/Scenes/level0.unity,388361118,ConfirmButton,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,3860,388361119,667954199
+Assets/Scenes/level0.unity,407161383,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,986700554,407161384,
+Assets/Scenes/level0.unity,414755173,Level1,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1789396818,414755174,
+Assets/Scenes/level0.unity,422254598,Content,5,1,RectTransform,16992748,422254599,
+Assets/Scenes/level0.unity,431953532,ConfirmButton,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,321318970,431953533,821331036
+Assets/Scenes/level0.unity,444202857,Placeholder,5,1,MonoBehaviour;CanvasRenderer;RectTransform,2114400729,444202860,
+Assets/Scenes/level0.unity,475705161,PlayerShow2,5,1,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/PlayerShow.cs;MonoBehaviour;CanvasRenderer,4562,475705162,1606813770;1437482178;1202553516;1577302940
+Assets/Scenes/level0.unity,478170579,Viewport,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1857844046,478170580,308557084
+Assets/Scenes/level0.unity,480316387,group,5,1,RectTransform;MonoBehaviour,968704166,480316388,1341827511
+Assets/Scenes/level0.unity,517833925,InputField2,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,3972,517833926,1007306277;706844583
+Assets/Scenes/level0.unity,519275058,lock,5,1,RectTransform;MonoBehaviour;CanvasRenderer,744667143,519275059,
+Assets/Scenes/level0.unity,527937616,InputField3,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,4008,527937617,313557440;2137062863
+Assets/Scenes/level0.unity,535625020,DeleteBtn,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1165928229,535625021,650552429
+Assets/Scenes/level0.unity,539926467,Handle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1117339559,539926468,
+Assets/Scenes/level0.unity,555271661,Text (Legacy),5,1,MonoBehaviour;CanvasRenderer;RectTransform,1952922999,555271664,
+Assets/Scenes/level0.unity,563522230,Text,5,1,RectTransform;MonoBehaviour;CanvasRenderer,744667143,563522231,
+Assets/Scenes/level0.unity,570697296,SoundSlider,5,1,RectTransform;MonoBehaviour,4766,570697297,40639367;1719886223
+Assets/Scenes/level0.unity,571732474,Scrollbar Vertical,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1857844046,571732475,2123467758
+Assets/Scenes/level0.unity,606294462,'Text ',5,1,RectTransform;MonoBehaviour;CanvasRenderer,1703677659,606294463,
+Assets/Scenes/level0.unity,633980988,SunNumInput,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,4732,633980989,67384563;1495539153
+Assets/Scenes/level0.unity,649222830,HorizontalUpBtn,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1396667621,649222831,1276678354
+Assets/Scenes/level0.unity,650552428,'Text ',5,1,RectTransform;MonoBehaviour;CanvasRenderer,535625021,650552429,
+Assets/Scenes/level0.unity,652174168,Handle Slide Area,5,1,RectTransform,1991241121,652174169,1311802394
+Assets/Scenes/level0.unity,652383177,Text (TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,1286702587,652383178,
+Assets/Scenes/level0.unity,667954198,Text (TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,388361119,667954199,
+Assets/Scenes/level0.unity,674367369,Text,5,1,RectTransform;MonoBehaviour;CanvasRenderer,937330541,674367370,
+Assets/Scenes/level0.unity,674607385,Placeholder,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1022832153,674607386,
+Assets/Scenes/level0.unity,676225516,ThemeTitle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1165928229,676225517,
+Assets/Scenes/level0.unity,685088041,group,5,1,RectTransform;MonoBehaviour,1549315574,685088042,953539085
+Assets/Scenes/level0.unity,691948341,Handle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,387955283,691948342,
+Assets/Scenes/level0.unity,705957815,JoinPassInputField(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer;MonoBehaviour,38996092,705957816,725053344
+Assets/Scenes/level0.unity,706844582,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,517833926,706844583,
+Assets/Scenes/level0.unity,708346075,Handle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,38828877,708346076,
+Assets/Scenes/level0.unity,725053343,Text Area,5,1,RectTransform;MonoBehaviour,705957816,725053344,131003758;1192240673
+Assets/Scenes/level0.unity,727704543,JoinOnlineButton,0,1,Transform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/JoinButtonOnline.cs;UnityClassID:60;SpriteRenderer,1886,727704544,
+Assets/Scenes/level0.unity,733560500,Code(TMP),5,1,RectTransform;CanvasRenderer;MonoBehaviour,38996092,733560501,
+Assets/Scenes/level0.unity,744667142,Level4,5,1,RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LevelDisPlay.cs;MonoBehaviour;CanvasRenderer,4347,744667143,780291575;563522231;837006134;519275059
+Assets/Scenes/level0.unity,746762246,EditBtn,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1165928229,746762247,2056492763
+Assets/Scenes/level0.unity,751340030,Handle Slide Area,5,1,RectTransform,1622776008,751340031,1209849711
+Assets/Scenes/level0.unity,760892951,HostGame,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1910760106,760892952,1317397493;1623688282;1100387160;1257705015;1247638895
+Assets/Scenes/level0.unity,767647188,Ip(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,321318970,767647189,
+Assets/Scenes/level0.unity,769108207,PlayerName,5,1,RectTransform;MonoBehaviour;CanvasRenderer,968704166,769108208,
+Assets/Scenes/level0.unity,780291574,Level1,5,1,RectTransform;MonoBehaviour;CanvasRenderer,744667143,780291575,
+Assets/Scenes/level0.unity,821331035,Text (TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,431953533,821331036,
+Assets/Scenes/level0.unity,837006133,lvCard,5,1,RectTransform;MonoBehaviour;CanvasRenderer,744667143,837006134,
+Assets/Scenes/level0.unity,837419572,Handle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1544851342,837419573,
+Assets/Scenes/level0.unity,845052064,Scroll View,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,4160,845052065,861269918;2118072418
+Assets/Scenes/level0.unity,850963362,Text Area,5,1,RectTransform;MonoBehaviour,1855897972,850963363,116768484;1882875060
+Assets/Scenes/level0.unity,861269917,Viewport,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,845052065,861269918,1560642239
+Assets/Scenes/level0.unity,870493603,Text Area,5,1,RectTransform;MonoBehaviour,1100387160,870493604,1985310856;1468176669
+Assets/Scenes/level0.unity,891658938,Handle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1145358035,891658939,
+Assets/Scenes/level0.unity,937330540,Level3,5,1,RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LevelDisPlay.cs;MonoBehaviour;CanvasRenderer,4347,937330541,296298498;674367370;350426399;11852965
+Assets/Scenes/level0.unity,939135167,State,5,1,RectTransform;MonoBehaviour;CanvasRenderer,968704166,939135168,
+Assets/Scenes/level0.unity,947790163,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1249337654,947790164,
+Assets/Scenes/level0.unity,953539084,CardPanel,5,1,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs;MonoBehaviour;CanvasRenderer,685088042,953539085,1607288483
+Assets/Scenes/level0.unity,960693761,Port(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,3860,960693762,
+Assets/Scenes/level0.unity,968704165,PlayerShow4,5,1,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/PlayerShow.cs;MonoBehaviour;CanvasRenderer,4562,968704166,769108208;939135168;1063993272;480316388
+Assets/Scenes/level0.unity,986700553,BriefInputField,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,3971,986700554,186501226;407161384
+Assets/Scenes/level0.unity,999894892,lock,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1789396818,999894893,
+Assets/Scenes/level0.unity,1005256548,Pass(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,321318970,1005256549,
+Assets/Scenes/level0.unity,1007306276,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,517833926,1007306277,
+Assets/Scenes/level0.unity,1017847342,Join(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,3860,1017847343,
+Assets/Scenes/level0.unity,1021295785,Text Area,5,1,RectTransform;MonoBehaviour,1303685557,1021295786,1505709417;1924587812
+Assets/Scenes/level0.unity,1021543790,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,3868,1021543791,
+Assets/Scenes/level0.unity,1022832152,Text Area,5,1,RectTransform;MonoBehaviour,1570423565,1022832153,674607386;1618544564
+Assets/Scenes/level0.unity,1029397676,CancelButton,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,3860,1029397677,2055756254
+Assets/Scenes/level0.unity,1038671333,Port(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,321318970,1038671334,
+Assets/Scenes/level0.unity,1041138375,Placeholder,5,1,MonoBehaviour;CanvasRenderer;RectTransform,1952922999,1041138378,
+Assets/Scenes/level0.unity,1059807493,image,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1333318902,1059807494,
+Assets/Scenes/level0.unity,1063993271,MapSprite,5,1,RectTransform;MonoBehaviour;CanvasRenderer,968704166,1063993272,
+Assets/Scenes/level0.unity,1075056878,NotesTitle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1165928229,1075056879,
+Assets/Scenes/level0.unity,1086432945,Background,5,1,RectTransform;MonoBehaviour;CanvasRenderer,194762228,1086432946,
+Assets/Scenes/level0.unity,1100387159,HostPassInputField(TMP),5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,760892952,1100387160,870493604
+Assets/Scenes/level0.unity,1117339558,Sliding Area,5,1,RectTransform,1559032829,1117339559,539926468
+Assets/Scenes/level0.unity,1127142104,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1531529302,1127142105,
+Assets/Scenes/level0.unity,1136481867,Text (Legacy),5,1,RectTransform;CanvasRenderer;MonoBehaviour,2114400729,1136481868,
+Assets/Scenes/level0.unity,1138238812,Placeholder,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1653227561,1138238813,
+Assets/Scenes/level0.unity,1145358034,Sliding Area,5,1,RectTransform,1492246721,1145358035,891658939
+Assets/Scenes/level0.unity,1154229531,WeatherSlider,5,1,RectTransform;MonoBehaviour,4593,1154229532,296570513;1544851342
+Assets/Scenes/level0.unity,1165928228,Panel,5,1,RectTransform;MonoBehaviour;CanvasRenderer,4186,1165928229,1912986479;2134449845;535625021;746762247;354437075;1881414278;1396667621;295660528;676225517;1773168763;1075056879;2041548126;1703677659
+Assets/Scenes/level0.unity,1166056917,Border,5,1,RectTransform;MonoBehaviour;CanvasRenderer,354437075,1166056918,
+Assets/Scenes/level0.unity,1173420128,Code(TMP),5,1,MonoBehaviour;CanvasRenderer;RectTransform,205016630,1173420131,
+Assets/Scenes/level0.unity,1176956570,HostOnlineButton,0,1,Transform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/HostButtonOnline.cs;UnityClassID:60;SpriteRenderer,1886,1176956571,
+Assets/Scenes/level0.unity,1183225678,ServerOnlineClient,0,1,MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs;Transform,0,1183225680,
+Assets/Scenes/level0.unity,1192240672,Text,5,1,RectTransform;MonoBehaviour;CanvasRenderer,725053344,1192240673,
+Assets/Scenes/level0.unity,1197826312,Viewport,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1275728462,1197826313,333521969
+Assets/Scenes/level0.unity,1202553515,MapSprite,5,1,RectTransform;MonoBehaviour;CanvasRenderer,475705162,1202553516,
+Assets/Scenes/level0.unity,1209849710,Handle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,751340031,1209849711,
+Assets/Scenes/level0.unity,1232374506,image,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1881414278,1232374507,
+Assets/Scenes/level0.unity,1247638894,CancelButton,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,760892952,1247638895,1591240195
+Assets/Scenes/level0.unity,1249337653,InputField,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,3979,1249337654,947790164;1445684949
+Assets/Scenes/level0.unity,1257705014,ConfirmButton,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,760892952,1257705015,121129312
+Assets/Scenes/level0.unity,1275728461,Scroll View,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,4427,1275728462,1197826313;1559032829
+Assets/Scenes/level0.unity,1276678353,image,5,1,RectTransform;MonoBehaviour;CanvasRenderer,649222831,1276678354,
+Assets/Scenes/level0.unity,1276894784,Background,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1535995652,1276894785,
+Assets/Scenes/level0.unity,1286702586,CancelButton,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,38996092,1286702587,652383178
+Assets/Scenes/level0.unity,1294090223,Ip(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,3860,1294090224,
+Assets/Scenes/level0.unity,1303685556,JoinCodeInputField(TMP),5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,38996092,1303685557,1021295786
+Assets/Scenes/level0.unity,1310687646,image,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1327788481,1310687647,
+Assets/Scenes/level0.unity,1311802393,Handle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,652174169,1311802394,
+Assets/Scenes/level0.unity,1317397492,Host(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,760892952,1317397493,
+Assets/Scenes/level0.unity,1324607853,State,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1549315574,1324607854,
+Assets/Scenes/level0.unity,1327788480,VerticalDownBtn,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,295660528,1327788481,1310687647
+Assets/Scenes/level0.unity,1333318901,VerticalUpBtn,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,295660528,1333318902,1059807494
+Assets/Scenes/level0.unity,1339219823,HostPortInputField(TMP),5,1,MonoBehaviour;RectTransform;MonoBehaviour;CanvasRenderer,321318970,1339219825,1750732878
+Assets/Scenes/level0.unity,1341827510,CardPanel,5,1,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs;MonoBehaviour;CanvasRenderer,480316388,1341827511,345211205
+Assets/Scenes/level0.unity,1384790684,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,2015389940,1384790685,
+Assets/Scenes/level0.unity,1389646739,EventSystem,5,1,Transform;MonoBehaviour;MonoBehaviour,4458,1389646740,
+Assets/Scenes/level0.unity,1389858495,TitleText (2),5,1,RectTransform;MonoBehaviour;CanvasRenderer,4008,1389858496,
+Assets/Scenes/level0.unity,1393331808,Text Area,5,1,RectTransform;MonoBehaviour,1994178969,1393331809,1664551215;1640444560
+Assets/Scenes/level0.unity,1394429944,HourInput,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,3849,1394429945,1981503086;254279878
+Assets/Scenes/level0.unity,1396667620,Horizontal,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1165928229,1396667621,331585916;649222831;2081336995
+Assets/Scenes/level0.unity,1402848065,'Text ',5,1,RectTransform;MonoBehaviour;CanvasRenderer,1617098949,1402848066,
+Assets/Scenes/level0.unity,1427477829,Text (TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,1874130444,1427477830,
+Assets/Scenes/level0.unity,1437136680,group,5,1,RectTransform;MonoBehaviour,71418994,1437136681,
+Assets/Scenes/level0.unity,1437482177,State,5,1,RectTransform;MonoBehaviour;CanvasRenderer,475705162,1437482178,
+Assets/Scenes/level0.unity,1445684948,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,1249337654,1445684949,
+Assets/Scenes/level0.unity,1450873265,JoinGameOnline,5,0,RectTransform;MonoBehaviour;CanvasRenderer,4458,1450873266,38996092
+Assets/Scenes/level0.unity,1468176668,Text,5,1,RectTransform;MonoBehaviour;CanvasRenderer,870493604,1468176669,
+Assets/Scenes/level0.unity,1482706693,PlayerName,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1549315574,1482706694,
+Assets/Scenes/level0.unity,1489434737,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,1567241260,1489434738,
+Assets/Scenes/level0.unity,1492246720,Scrollbar Vertical,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1662221648,1492246721,1145358035
+Assets/Scenes/level0.unity,1495539152,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,633980989,1495539153,
+Assets/Scenes/level0.unity,1505709416,Placeholder,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1021295786,1505709417,
+Assets/Scenes/level0.unity,1526479256,Background,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1991241121,1526479257,
+Assets/Scenes/level0.unity,1531529301,BriefInputField,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,4459,1531529302,1127142105;1658472822
+Assets/Scenes/level0.unity,1535995651,MusicSlider,5,1,RectTransform;MonoBehaviour,4766,1535995652,1276894785;387955283
+Assets/Scenes/level0.unity,1537126557,Text,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1789396818,1537126558,
+Assets/Scenes/level0.unity,1544851341,Handle Slide Area,5,1,RectTransform,1154229532,1544851342,837419573
+Assets/Scenes/level0.unity,1549315573,PlayerShow3,5,1,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/PlayerShow.cs;MonoBehaviour;CanvasRenderer,4562,1549315574,1482706694;1324607854;2067683583;685088042
+Assets/Scenes/level0.unity,1559032828,Scrollbar Vertical,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1275728462,1559032829,1117339559
+Assets/Scenes/level0.unity,1560642238,Content,5,1,RectTransform,861269918,1560642239,
+Assets/Scenes/level0.unity,1567241259,NameInputField,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,4459,1567241260,1760007166;1489434738
+Assets/Scenes/level0.unity,1570423564,HostPassInputField(TMP),5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,321318970,1570423565,1022832153
+Assets/Scenes/level0.unity,1577302939,group,5,1,RectTransform;MonoBehaviour,475705162,1577302940,71418994
+Assets/Scenes/level0.unity,1591240194,Text (TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,1247638895,1591240195,
+Assets/Scenes/level0.unity,1604552142,ServerOnlineHost,0,1,MonoBehaviour;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs;Transform,0,1604552145,
+Assets/Scenes/level0.unity,1606813769,PlayerName,5,1,RectTransform;MonoBehaviour;CanvasRenderer,475705162,1606813770,
+Assets/Scenes/level0.unity,1607288482,group,5,1,RectTransform;MonoBehaviour,953539085,1607288483,
+Assets/Scenes/level0.unity,1617098948,CreateBtn,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,2115166159,1617098949,1402848066
+Assets/Scenes/level0.unity,1618544563,Text,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1022832153,1618544564,
+Assets/Scenes/level0.unity,1622776007,AttackSlider,5,1,RectTransform;MonoBehaviour,4296,1622776008,1658044811;751340031
+Assets/Scenes/level0.unity,1623688281,Pass(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,760892952,1623688282,
+Assets/Scenes/level0.unity,1640444559,Text,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1393331809,1640444560,
+Assets/Scenes/level0.unity,1653227560,Text Area,5,1,RectTransform;MonoBehaviour,112486458,1653227561,1138238813;1860251327
+Assets/Scenes/level0.unity,1658044810,Background,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1622776008,1658044811,
+Assets/Scenes/level0.unity,1658472821,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,1531529302,1658472822,
+Assets/Scenes/level0.unity,1662221647,Scroll View,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,4734,1662221648,16992748;1492246721
+Assets/Scenes/level0.unity,1664551214,Placeholder,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1393331809,1664551215,
+Assets/Scenes/level0.unity,1703677658,CloseBtn,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1165928229,1703677659,606294463
+Assets/Scenes/level0.unity,1712034318,Placeholder,5,1,MonoBehaviour;MonoBehaviour;CanvasRenderer;RectTransform,1750732878,1712034322,
+Assets/Scenes/level0.unity,1719886222,Handle Slide Area,5,1,RectTransform,570697297,1719886223,321367876
+Assets/Scenes/level0.unity,1750732877,Text Area,5,1,RectTransform;MonoBehaviour,1339219825,1750732878,1712034322;286900441
+Assets/Scenes/level0.unity,1760007165,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1567241260,1760007166,
+Assets/Scenes/level0.unity,1773168762,MapType,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1165928229,1773168763,
+Assets/Scenes/level0.unity,1776070180,GameManager,0,1,MonoBehaviour:Assets/Scripts/00_Core/GameManager.cs;Transform,0,1776070182,
+Assets/Scenes/level0.unity,1789396817,Level2,5,1,RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LevelDisPlay.cs;MonoBehaviour;CanvasRenderer,4347,1789396818,414755174;1537126558;53438938;999894893
+Assets/Scenes/level0.unity,1791157662,Join(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,38996092,1791157663,
+Assets/Scenes/level0.unity,1855897971,JoinPortInputField(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer;MonoBehaviour,3860,1855897972,850963363
+Assets/Scenes/level0.unity,1857844045,Scroll View,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,2115166159,1857844046,478170580;571732475
+Assets/Scenes/level0.unity,1860251326,Text,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1653227561,1860251327,
+Assets/Scenes/level0.unity,1874130443,CancelButton,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,321318970,1874130444,1427477830
+Assets/Scenes/level0.unity,1880183767,TitleText (1),5,1,RectTransform;MonoBehaviour;CanvasRenderer,3972,1880183768,
+Assets/Scenes/level0.unity,1881414277,TypeBtn,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1165928229,1881414278,1232374507
+Assets/Scenes/level0.unity,1882875059,Text,5,1,RectTransform;MonoBehaviour;CanvasRenderer,850963363,1882875060,
+Assets/Scenes/level0.unity,1884215629,Placeholder,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1976348339,1884215630,
+Assets/Scenes/level0.unity,1886078025,NameInputField,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,3971,1886078026,190285484;272001478
+Assets/Scenes/level0.unity,1888747816,Inicio,5,1,RectTransform,4458,1888747817,3947;4316
+Assets/Scenes/level0.unity,1910760105,HostGameOnline,5,0,RectTransform;MonoBehaviour;CanvasRenderer,4458,1910760106,760892952
+Assets/Scenes/level0.unity,1912986478,Title,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1165928229,1912986479,
+Assets/Scenes/level0.unity,1924587811,Text,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1021295786,1924587812,
+Assets/Scenes/level0.unity,1952922995,InputField,5,1,MonoBehaviour;MonoBehaviour;CanvasRenderer;RectTransform,4136,1952922999,1041138378;555271664
+Assets/Scenes/level0.unity,1976348338,Text Area,5,1,RectTransform;MonoBehaviour,2118488485,1976348339,1884215630;1979057044
+Assets/Scenes/level0.unity,1977095056,image,5,1,RectTransform;MonoBehaviour;CanvasRenderer,2081336995,1977095057,
+Assets/Scenes/level0.unity,1977520009,ConfirmButton,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,38996092,1977520010,2007728085
+Assets/Scenes/level0.unity,1979057043,Text,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1976348339,1979057044,
+Assets/Scenes/level0.unity,1981503085,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1394429945,1981503086,
+Assets/Scenes/level0.unity,1981642467,ChooseSave,5,1,RectTransform;MonoBehaviour;CanvasRenderer,4095,1981642468,3983;4414;4431;4312;4683
+Assets/Scenes/level0.unity,1985310855,Placeholder,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,870493604,1985310856,
+Assets/Scenes/level0.unity,1991241120,SpeedSlider,5,1,RectTransform;MonoBehaviour,4296,1991241121,1526479257;652174169
+Assets/Scenes/level0.unity,1993570332,Handle Slide Area,5,1,RectTransform,194762228,1993570333,216450490
+Assets/Scenes/level0.unity,1994178968,JoinIPInputField(TMP),5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,3860,1994178969,1393331809
+Assets/Scenes/level0.unity,2007728084,Text (TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,1977520010,2007728085,
+Assets/Scenes/level0.unity,2011623054,GameObject,0,1,MonoBehaviour:Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs;Transform,0,2011623056,
+Assets/Scenes/level0.unity,2014806294,MultiplayerOnlineStick,0,1,Transform;SpriteRenderer,1886,2014806295,
+Assets/Scenes/level0.unity,2015389939,InputField,5,1,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/ChatInput.cs;MonoBehaviour;MonoBehaviour;CanvasRenderer,4047,2015389940,1384790685;204584417
+Assets/Scenes/level0.unity,2041548125,Notes,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1165928229,2041548126,
+Assets/Scenes/level0.unity,2055756253,Text (TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,1029397677,2055756254,
+Assets/Scenes/level0.unity,2056492762,'Text ',5,1,RectTransform;MonoBehaviour;CanvasRenderer,746762247,2056492763,
+Assets/Scenes/level0.unity,2067683582,MapSprite,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1549315574,2067683583,
+Assets/Scenes/level0.unity,2079240340,Handle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,2123467758,2079240341,
+Assets/Scenes/level0.unity,2081336994,HorizontalDownBtn,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1396667621,2081336995,1977095057
+Assets/Scenes/level0.unity,2103029749,Vertical,5,1,RectTransform;MonoBehaviour;CanvasRenderer,295660528,2103029750,
+Assets/Scenes/level0.unity,2114400727,HpInputField,5,1,MonoBehaviour;RectTransform;MonoBehaviour;CanvasRenderer,4296,2114400729,444202860;1136481868
+Assets/Scenes/level0.unity,2115166158,ListPanel,5,1,RectTransform;MonoBehaviour;CanvasRenderer,4186,2115166159,1617098949;1857844046
+Assets/Scenes/level0.unity,2117112843,ServerOnlineManager,0,1,Transform;MonoBehaviour;MonoBehaviour;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,0,2117112845,
+Assets/Scenes/level0.unity,2118072417,Scrollbar Vertical,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,845052065,2118072418,38828877
+Assets/Scenes/level0.unity,2118488484,HostIPInputField(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer;MonoBehaviour,321318970,2118488485,1976348339
+Assets/Scenes/level0.unity,2123467757,Sliding Area,5,1,RectTransform,571732475,2123467758,2079240341
+Assets/Scenes/level0.unity,2134449844,MapName,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1165928229,2134449845,
+Assets/Scenes/level0.unity,2137062862,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,527937617,2137062863,
+Assets/Scenes/level0.unity,2145071481,Host(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,321318970,2145071482,

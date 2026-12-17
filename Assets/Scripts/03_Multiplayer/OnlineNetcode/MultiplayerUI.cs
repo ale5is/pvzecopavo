@@ -1,48 +1,44 @@
 using System;
 using System.Collections;
-using System.Net;
-using TMPro;
+using System.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class MultiplayerUI : MonoBehaviour
 {
     public static MultiplayerUI Instance;
 
-    [Header("Canvas")]
-    [SerializeField] private GameObject hostCanvas;
-    [SerializeField] private GameObject joinCanvas;
-    [SerializeField] private GameObject relayHostCanvas;
-    [SerializeField] private GameObject relayJoinCanvas;
+    [Header("Connection forms")]
+    [SerializeField] private MonoBehaviour connectionFormsComponent;
 
-    [Header("Local Host")]
-    [SerializeField] private TMP_InputField hostIPInput;
-    [SerializeField] private TMP_InputField hostPortInput;
-    [SerializeField] private TMP_InputField hostPasswordInput;
-    [SerializeField] private TMP_Text hostStatusText;
+    [Header("Session services")]
+    [SerializeField] private MonoBehaviour sessionServiceComponent;
 
-    [Header("Local Join")]
-    [SerializeField] private TMP_InputField joinIPInput;
-    [SerializeField] private TMP_InputField joinPortInput;
-    [SerializeField] private TMP_InputField joinPasswordInput;
-    [SerializeField] private TMP_Text joinStatusText;
-
-    [Header("Relay Host")]
-    [SerializeField] private TMP_InputField relayHostPasswordInput;
-    [SerializeField] private TMP_Text relayJoinCodeText;
-    [SerializeField] private TMP_Text relayHostStatusText;
-    [SerializeField] private int relayMaxConnections = 3;
-
-    [Header("Relay Join")]
-    [SerializeField] private TMP_InputField relayJoinCodeInput;
-    [SerializeField] private TMP_InputField relayJoinPasswordInput;
-    [SerializeField] private TMP_Text relayJoinStatusText;
+    [Header("Connection feedback")]
+    [SerializeField] private MonoBehaviour connectionFeedbackComponent;
 
     [Header("Code UI")]
-    [SerializeField] private CodeUI codeUI;
+    [SerializeField] private MonoBehaviour codePresentationComponent;
 
-    [Header("Connection")]
-    [SerializeField] private int defaultPort = 7777;
+    [System.NonSerialized] private IMultiplayerSessionService sessionServiceOverride;
+    [System.NonSerialized] private IMultiplayerConnectionFeedback connectionFeedbackOverride;
+    [System.NonSerialized] private IMultiplayerCodePresentation codePresentationOverride;
+    private IMultiplayerConnectionForms Forms => connectionFormsComponent != null
+        ? connectionFormsComponent as IMultiplayerConnectionForms : null;
+    private IMultiplayerSessionService SessionService => sessionServiceOverride ??
+        (sessionServiceComponent != null ? sessionServiceComponent as IMultiplayerSessionService : null);
+    private IMultiplayerConnectionFeedback ConnectionFeedback => connectionFeedbackOverride ??
+        (connectionFeedbackComponent != null ? connectionFeedbackComponent as IMultiplayerConnectionFeedback : null);
+    private IMultiplayerCodePresentation CodePresentation => codePresentationOverride ??
+        (codePresentationComponent != null ? codePresentationComponent as IMultiplayerCodePresentation : null);
+
+    private bool isCreatingLocalGame;
+    private bool isJoiningLocalGame;
+    private bool isCreatingRelayGame;
+    private bool isJoiningRelayGame;
+    private int connectionViewGeneration;
+    private int relayHostAttemptGeneration;
+    private int relayJoinAttemptGeneration;
+    private Coroutine publicIpCoroutine;
 
     private void Awake()
     {
@@ -61,497 +57,366 @@ public class MultiplayerUI : MonoBehaviour
 
     private void InitializeFields()
     {
-        if (hostPortInput != null)
-            hostPortInput.text = defaultPort.ToString();
+        if (Forms == null)
+            Debug.LogError("[MultiplayerUI] MultiplayerConnectionFormsAdapter is not assigned.", this);
+        else
+            Forms.Initialize();
 
-        if (joinPortInput != null)
-            joinPortInput.text = defaultPort.ToString();
+        if (SessionService == null)
+            Debug.LogError("[MultiplayerUI] MultiplayerSessionService is not assigned.", this);
+        if (ConnectionFeedback == null)
+            Debug.LogError("[MultiplayerUI] MultiplayerConnectionFeedbackAdapter is not assigned.", this);
+        if (CodePresentation == null)
+            Debug.LogError("[MultiplayerUI] MultiplayerCodePresentationAdapter is not assigned.", this);
+        else
+            CodePresentation.Hide();
+    }
 
-        if (hostIPInput != null)
-            hostIPInput.text = "";
+    private void OnDisable()
+    {
+        UnsubscribeConnectionEvents();
+        InvalidatePendingViewOperations();
+    }
 
-        if (joinIPInput != null)
-            joinIPInput.text = "";
+    private void OnEnable()
+    {
+        SubscribeConnectionEvents();
+    }
 
-        if (hostPasswordInput != null)
-            hostPasswordInput.text = "";
-
-        if (joinPasswordInput != null)
-            joinPasswordInput.text = "";
-
-        if (relayHostPasswordInput != null)
-            relayHostPasswordInput.text = "";
-
-        if (relayJoinPasswordInput != null)
-            relayJoinPasswordInput.text = "";
-
-        if (relayJoinCodeInput != null)
-            relayJoinCodeInput.text = "";
-
-        if (relayJoinCodeText != null)
-            relayJoinCodeText.text = "";
-
-        ShowHostStatus("");
-        ShowJoinStatus("");
-        ShowRelayHostStatus("");
-        ShowRelayJoinStatus("");
-
-        if (hostCanvas != null)
-            hostCanvas.SetActive(false);
-
-        if (joinCanvas != null)
-            joinCanvas.SetActive(false);
-
-        if (relayHostCanvas != null)
-            relayHostCanvas.SetActive(false);
-
-        if (relayJoinCanvas != null)
-            relayJoinCanvas.SetActive(false);
-
-        if (codeUI != null)
-            codeUI.gameObject.SetActive(false);
+    private void OnDestroy()
+    {
+        UnsubscribeConnectionEvents();
+        InvalidatePendingViewOperations();
+        if (Instance == this)
+            Instance = null;
     }
 
     public void OpenHostCanvas()
     {
-        if (hostCanvas != null)
-            hostCanvas.SetActive(true);
+        InvalidatePendingViewOperations();
+        Forms?.Show(MultiplayerConnectionForm.LocalHost);
 
-        if (joinCanvas != null)
-            joinCanvas.SetActive(false);
+        CodePresentation?.Hide();
 
-        if (relayHostCanvas != null)
-            relayHostCanvas.SetActive(false);
-
-        if (relayJoinCanvas != null)
-            relayJoinCanvas.SetActive(false);
-
-        if (codeUI != null)
-            codeUI.gameObject.SetActive(false);
-
-        if (hostPortInput != null &&
-            string.IsNullOrWhiteSpace(hostPortInput.text))
-        {
-            hostPortInput.text =
-                defaultPort.ToString();
-        }
-
-        if (hostIPInput != null &&
-            string.IsNullOrWhiteSpace(hostIPInput.text))
-        {
-            StartCoroutine(GetPublicIP());
-        }
+        if (Forms != null && Forms.IsLocalHostAddressEmpty)
+            publicIpCoroutine = StartCoroutine(GetPublicIP(connectionViewGeneration));
     }
 
     public void CloseHostCanvas()
     {
-        if (hostCanvas != null)
-            hostCanvas.SetActive(false);
+        InvalidatePendingViewOperations();
+        Forms?.Hide(MultiplayerConnectionForm.LocalHost);
     }
 
     public void OpenJoinCanvas()
     {
-        if (joinCanvas != null)
-            joinCanvas.SetActive(true);
+        InvalidatePendingViewOperations();
+        Forms?.Show(MultiplayerConnectionForm.LocalJoin);
 
-        if (hostCanvas != null)
-            hostCanvas.SetActive(false);
-
-        if (relayHostCanvas != null)
-            relayHostCanvas.SetActive(false);
-
-        if (relayJoinCanvas != null)
-            relayJoinCanvas.SetActive(false);
-
-        if (codeUI != null)
-            codeUI.gameObject.SetActive(false);
-
-        if (joinIPInput != null)
-            joinIPInput.text = "";
-
-        if (joinPortInput != null)
-            joinPortInput.text =
-                defaultPort.ToString();
-
-        if (joinPasswordInput != null)
-            joinPasswordInput.text = "";
-
-        ShowJoinStatus("");
+        CodePresentation?.Hide();
     }
 
     public void CloseJoinCanvas()
     {
-        if (joinCanvas != null)
-            joinCanvas.SetActive(false);
+        InvalidatePendingViewOperations();
+        Forms?.Hide(MultiplayerConnectionForm.LocalJoin);
     }
 
     public void OpenRelayHostCanvas()
     {
-        if (relayHostCanvas != null)
-            relayHostCanvas.SetActive(true);
+        InvalidatePendingViewOperations();
+        Forms?.Show(MultiplayerConnectionForm.RelayHost);
 
-        if (hostCanvas != null)
-            hostCanvas.SetActive(false);
-
-        if (joinCanvas != null)
-            joinCanvas.SetActive(false);
-
-        if (relayJoinCanvas != null)
-            relayJoinCanvas.SetActive(false);
-
-        if (codeUI != null)
-            codeUI.gameObject.SetActive(false);
-
-        ShowRelayHostStatus("");
-
-        if (relayJoinCodeText != null)
-            relayJoinCodeText.text = "";
+        CodePresentation?.Hide();
     }
 
     public void CloseRelayHostCanvas()
     {
-        if (relayHostCanvas != null)
-            relayHostCanvas.SetActive(false);
+        InvalidatePendingViewOperations();
+        Forms?.Hide(MultiplayerConnectionForm.RelayHost);
     }
 
     public void OpenRelayJoinCanvas()
     {
-        if (relayJoinCanvas != null)
-            relayJoinCanvas.SetActive(true);
+        InvalidatePendingViewOperations();
+        Forms?.Show(MultiplayerConnectionForm.RelayJoin);
 
-        if (hostCanvas != null)
-            hostCanvas.SetActive(false);
-
-        if (joinCanvas != null)
-            joinCanvas.SetActive(false);
-
-        if (relayHostCanvas != null)
-            relayHostCanvas.SetActive(false);
-
-        if (codeUI != null)
-            codeUI.gameObject.SetActive(false);
-
-        if (relayJoinCodeInput != null)
-            relayJoinCodeInput.text = "";
-
-        if (relayJoinPasswordInput != null)
-            relayJoinPasswordInput.text = "";
-
-        ShowRelayJoinStatus("");
+        CodePresentation?.Hide();
     }
 
     public void CloseRelayJoinCanvas()
     {
-        if (relayJoinCanvas != null)
-            relayJoinCanvas.SetActive(false);
+        InvalidatePendingViewOperations();
+        Forms?.Hide(MultiplayerConnectionForm.RelayJoin);
     }
 
-    public void CreateGame()
+    public async void CreateGame()
     {
-        if (GameManager.Instance == null)
+        if (isCreatingLocalGame)
+            return;
+
+        IMultiplayerConnectionForms forms = Forms;
+        IMultiplayerSessionService sessions = SessionService;
+        if (forms == null || sessions == null)
         {
-            ShowHostStatus(
-                "GameManager no encontrado.");
+            ShowHostStatus("Los formularios o el servicio de sesión no están configurados.", true);
             return;
         }
 
-        if (GameManager.Instance.isOnline)
+        LocalHostConnectionInput input = forms.ReadLocalHost();
+        if (!forms.TryGetPort(MultiplayerConnectionForm.LocalHost, out int port))
         {
-            ShowHostStatus(
-                "Ya estás conectado.");
+            ShowHostStatus("Puerto inválido.", true);
             return;
         }
 
-        if (OnlineNetworkServer.Instance == null)
-        {
-            ShowHostStatus(
-                "Servidor de red no encontrado.");
-            return;
-        }
-
-        if (!TryGetPort(
-                hostPortInput,
-                out int port))
-        {
-            ShowHostStatus(
-                "Puerto inválido.");
-            return;
-        }
-
-        string password =
-            hostPasswordInput != null
-                ? hostPasswordInput.text.Trim()
-                : "";
-
+        int viewGeneration = connectionViewGeneration;
+        isCreatingLocalGame = true;
         try
         {
-            OnlineNetworkServer.Instance.StartServer(
-                IPAddress.Parse("0.0.0.0"),
-                port,
-                password);
+            MultiplayerSessionResult result = await sessions.StartLocalHostAsync(port, input.Password.Trim());
+            if (this == null)
+            {
+                if (result.Success)
+                    sessions.Leave();
+                return;
+            }
 
-            GameManager.Instance.isOnline = true;
+            if (viewGeneration != connectionViewGeneration)
+            {
+                if (result.Success)
+                    sessions.Leave();
+                return;
+            }
 
-            ShowHostStatus(
-                "Servidor iniciado. IP: " +
-                (hostIPInput != null
-                    ? hostIPInput.text
-                    : "") +
-                " Puerto: " +
-                port);
+            if (!result.Success)
+            {
+                ShowHostStatus(result.ErrorMessage, true);
+                return;
+            }
 
+            ShowHostStatus("Servidor iniciado. IP: " + input.Address + " Puerto: " + port);
             CloseHostCanvas();
         }
         catch (Exception ex)
         {
-            ShowHostStatus(
-                "No se pudo iniciar el servidor: " +
-                ex.Message);
+            if (this != null && viewGeneration == connectionViewGeneration)
+                ShowHostStatus("No se pudo iniciar el servidor: " + ex.Message, true);
+        }
+        finally
+        {
+            if (this != null)
+                isCreatingLocalGame = false;
         }
     }
 
     public void JoinGame()
     {
-        if (GameManager.Instance == null)
+        if (isJoiningLocalGame)
+            return;
+
+        IMultiplayerConnectionForms forms = Forms;
+        IMultiplayerSessionService sessions = SessionService;
+        if (forms == null || sessions == null)
         {
-            ShowJoinStatus(
-                "GameManager no encontrado.");
+            ShowJoinStatus("Los formularios o el servicio de sesión no están configurados.", true);
             return;
         }
 
-        if (GameManager.Instance.isOnline)
+        LocalJoinConnectionInput input = forms.ReadLocalJoin();
+        if (!forms.TryGetPort(MultiplayerConnectionForm.LocalJoin, out int port))
         {
-            ShowJoinStatus(
-                "Ya estás conectado.");
+            ShowJoinStatus("Puerto inválido.", true);
             return;
         }
-
-        if (OnlineNetworkClient.Instance == null)
-        {
-            ShowJoinStatus(
-                "Cliente de red no encontrado.");
-            return;
-        }
-
-        string ipText =
-            joinIPInput != null
-                ? joinIPInput.text.Trim()
-                : "";
-
-        if (string.IsNullOrWhiteSpace(ipText))
-        {
-            ShowJoinStatus(
-                "Ingrese la IP del host.");
-            return;
-        }
-
-        if (!IPAddress.TryParse(
-                ipText,
-                out IPAddress ip))
-        {
-            ShowJoinStatus(
-                "La IP ingresada no es válida.");
-            return;
-        }
-
-        if (!TryGetPort(
-                joinPortInput,
-                out int port))
-        {
-            ShowJoinStatus(
-                "Puerto inválido.");
-            return;
-        }
-
-        string password =
-            joinPasswordInput != null
-                ? joinPasswordInput.text.Trim()
-                : "";
 
         try
         {
-            OnlineNetworkClient.Instance.JoinGame(
-                ip,
-                port,
-                password);
+            isJoiningLocalGame = true;
+            if (!sessions.TryJoinLocal(input.Address.Trim(), port, input.Password.Trim(), out string errorMessage))
+            {
+                isJoiningLocalGame = false;
+                ShowJoinStatus(errorMessage, true);
+                return;
+            }
 
-            ShowJoinStatus(
-                "Conectando a " +
-                ip +
-                ":" +
-                port +
-                "...");
-
-            CloseJoinCanvas();
+            ShowJoinStatus("Conectando a " + input.Address.Trim() + ":" + port + "...");
+            // StartClient has only accepted the request; keep it cancellable
+            // while NGO performs the connection handshake.
+            forms.Hide(MultiplayerConnectionForm.LocalJoin);
         }
         catch (Exception ex)
         {
+            isJoiningLocalGame = false;
             ShowJoinStatus(
                 "No se pudo conectar: " +
-                ex.Message);
+                ex.Message, true);
         }
     }
 
     public void CreateRelayGame()
     {
-        _ = CreateRelayGameAsync();
+        if (isCreatingRelayGame)
+            return;
+
+        IMultiplayerConnectionForms forms = Forms;
+        IMultiplayerSessionService sessions = SessionService;
+        if (forms == null || sessions == null)
+        {
+            ShowRelayHostStatus("Los formularios o el servicio de sesión no están configurados.", true);
+            return;
+        }
+
+        string password = forms.ReadRelayHostPassword().Trim();
+        isCreatingRelayGame = true;
+        int attemptGeneration = ++relayHostAttemptGeneration;
+        _ = CreateRelayGameAsync(connectionViewGeneration, attemptGeneration, password, sessions);
     }
 
-    private async System.Threading.Tasks.Task CreateRelayGameAsync()
+    private async Task CreateRelayGameAsync(int viewGeneration, int attemptGeneration, string password,
+        IMultiplayerSessionService sessions)
     {
-        if (GameManager.Instance == null)
+        try
         {
             ShowRelayHostStatus(
-                "GameManager no encontrado.");
-            return;
+                "Creando partida...");
+
+            MultiplayerSessionResult result = await sessions.StartRelayHostAsync(password);
+
+            if (this == null)
+            {
+                if (result.Success)
+                    sessions.Leave();
+                return;
+            }
+
+            if (viewGeneration != connectionViewGeneration || attemptGeneration != relayHostAttemptGeneration)
+            {
+                if (result.Success)
+                    sessions.Leave();
+                return;
+            }
+
+            if (!result.Success)
+            {
+                ShowRelayHostStatus(result.ErrorMessage, true);
+                return;
+            }
+
+            IMultiplayerCodePresentation presentation = CodePresentation;
+            bool presentationReady = false;
+            try
+            {
+                presentationReady = presentation != null && presentation.Show(result.JoinCode);
+            }
+            catch (Exception presentationException)
+            {
+                Debug.LogException(presentationException, this);
+            }
+
+            if (!presentationReady)
+            {
+                Debug.LogError("[MultiplayerUI] Relay host started, but the join-code presentation is unavailable. Closing the host to avoid an inaccessible session.", this);
+                sessions.Leave();
+                ShowRelayHostStatus("No se pudo mostrar el código de la partida. Se cerró el servidor.", true);
+                return;
+            }
+
+            isCreatingRelayGame = false;
+            CloseRelayHostCanvas();
         }
-
-        if (GameManager.Instance.isOnline)
+        catch (Exception ex)
         {
-            ShowRelayHostStatus(
-                "Ya estás conectado.");
-            return;
+            if (this != null && viewGeneration == connectionViewGeneration &&
+                attemptGeneration == relayHostAttemptGeneration)
+                ShowRelayHostStatus("No se pudo crear la partida Relay: " + ex.Message, true);
         }
-
-        if (OnlineNetworkServer.Instance == null)
+        finally
         {
-            ShowRelayHostStatus(
-                "Servidor de red no encontrado.");
-            return;
-        }
-
-        string password =
-            relayHostPasswordInput != null
-                ? relayHostPasswordInput.text.Trim()
-                : "";
-
-        ShowRelayHostStatus(
-            "Creando partida...");
-
-        string joinCode =
-            await OnlineNetworkServer.Instance
-                .StartRelayServer(
-                    relayMaxConnections,
-                    password);
-
-        if (string.IsNullOrEmpty(joinCode))
-        {
-            ShowRelayHostStatus(
-                "No se pudo crear la partida Relay.");
-            return;
-        }
-
-        if (relayJoinCodeText != null)
-            relayJoinCodeText.text =
-                joinCode;
-
-        CloseRelayHostCanvas();
-
-        if (codeUI != null)
-        {
-            codeUI.Show(
-                joinCode);
-
-            codeUI.gameObject.SetActive(true);
+            if (this != null && attemptGeneration == relayHostAttemptGeneration)
+                isCreatingRelayGame = false;
         }
     }
 
     public void JoinRelayGame()
     {
-        _ = JoinRelayGameAsync();
-    }
+        if (isJoiningRelayGame)
+            return;
 
-    private async System.Threading.Tasks.Task JoinRelayGameAsync()
-    {
-        if (GameManager.Instance == null)
+        IMultiplayerConnectionForms forms = Forms;
+        IMultiplayerSessionService sessions = SessionService;
+        if (forms == null || sessions == null)
         {
-            ShowRelayJoinStatus(
-                "GameManager no encontrado.");
+            ShowRelayJoinStatus("Los formularios o el servicio de sesión no están configurados.", true);
             return;
         }
 
-        if (GameManager.Instance.isOnline)
-        {
-            ShowRelayJoinStatus(
-                "Ya estás conectado.");
-            return;
-        }
-
-        if (OnlineNetworkClient.Instance == null)
-        {
-            ShowRelayJoinStatus(
-                "Cliente de red no encontrado.");
-            return;
-        }
-
-        string joinCode =
-            relayJoinCodeInput != null
-                ? relayJoinCodeInput.text.Trim()
-                : "";
-
+        RelayJoinConnectionInput input = forms.ReadRelayJoin();
+        string joinCode = input.Code.Trim();
         if (string.IsNullOrWhiteSpace(joinCode))
         {
-            ShowRelayJoinStatus(
-                "Ingrese el código de partida.");
+            ShowRelayJoinStatus("Ingrese el código de partida.", true);
             return;
         }
 
-        string password =
-            relayJoinPasswordInput != null
-                ? relayJoinPasswordInput.text.Trim()
-                : "";
-
-        ShowRelayJoinStatus(
-            "Conectando...");
-
-        bool started =
-            await OnlineNetworkClient.Instance
-                .JoinRelayGame(
-                    joinCode,
-                    password);
-
-        if (!started)
-        {
-            ShowRelayJoinStatus(
-                "No se pudo conectar a la partida.");
-            return;
-        }
-
-        ShowRelayJoinStatus(
-            "Conectando mediante Relay...");
+        isJoiningRelayGame = true;
+        int attemptGeneration = ++relayJoinAttemptGeneration;
+        _ = JoinRelayGameAsync(connectionViewGeneration, attemptGeneration, joinCode,
+            input.Password.Trim(), sessions);
     }
 
-    private bool TryGetPort(
-        TMP_InputField input,
-        out int port)
+    private async Task JoinRelayGameAsync(int viewGeneration, int attemptGeneration, string joinCode,
+        string password, IMultiplayerSessionService sessions)
     {
-        port = defaultPort;
-
-        if (input == null)
-            return true;
-
-        if (string.IsNullOrWhiteSpace(
-                input.text))
+        bool clientStartAccepted = false;
+        try
         {
-            input.text =
-                defaultPort.ToString();
+            ShowRelayJoinStatus("Conectando...");
+            MultiplayerSessionResult result = await sessions.JoinRelayAsync(joinCode, password);
 
-            return true;
+            if (this == null)
+            {
+                if (result.Success)
+                    sessions.CancelPendingClientJoin();
+                return;
+            }
+
+            if (viewGeneration != connectionViewGeneration || attemptGeneration != relayJoinAttemptGeneration)
+            {
+                if (result.Success)
+                    sessions.CancelPendingClientJoin();
+                return;
+            }
+
+            if (!result.Success)
+            {
+                ShowRelayJoinStatus(result.ErrorMessage, true);
+                return;
+            }
+
+            // StartClient returning true only means NGO began connecting. Keep
+            // the join operation cancellable until the connection is accepted,
+            // rejected or times out.
+            clientStartAccepted = true;
+            ShowRelayJoinStatus("Conectando mediante Relay...");
         }
-
-        if (!int.TryParse(
-                input.text,
-                out port))
+        catch (Exception exception)
         {
-            return false;
+            if (this != null && viewGeneration == connectionViewGeneration &&
+                attemptGeneration == relayJoinAttemptGeneration)
+                ShowRelayJoinStatus("No se pudo conectar a la partida Relay: " + exception.Message, true);
         }
-
-        return port >= 1 &&
-               port <= 65535;
+        finally
+        {
+            if (this != null && attemptGeneration == relayJoinAttemptGeneration && !clientStartAccepted)
+                isJoiningRelayGame = false;
+        }
     }
 
     public void ConnectSuccess()
     {
+        isJoiningLocalGame = false;
+        isJoiningRelayGame = false;
         ShowJoinStatus(
             "Conectado correctamente.");
 
@@ -569,102 +434,142 @@ public class MultiplayerUI : MonoBehaviour
 
     public void LeaveGame()
     {
-        var manager =
-            Unity.Netcode.NetworkManager.Singleton;
-
-        if (manager == null ||
-            (!manager.IsClient &&
-             !manager.IsServer))
-        {
-            return;
-        }
-
-        if (manager.IsServer)
-        {
-            manager.Shutdown();
-
-            if (GameManager.Instance != null)
-                GameManager.Instance.isOnline = false;
-
-            if (codeUI != null)
-                codeUI.gameObject.SetActive(false);
-
-            return;
-        }
-
-        if (OnlineNetworkClient.Instance != null)
-        {
-            OnlineNetworkClient.Instance.CloseClient();
-            return;
-        }
-
-        manager.Shutdown();
-
-        if (GameManager.Instance != null)
-            GameManager.Instance.isOnline = false;
-
-        if (codeUI != null)
-            codeUI.gameObject.SetActive(false);
+        InvalidatePendingViewOperations();
+        CodePresentation?.Hide();
+        SessionService?.Leave();
     }
 
-    private IEnumerator GetPublicIP()
+    private IEnumerator GetPublicIP(int viewGeneration)
     {
-        using UnityWebRequest request =
-            UnityWebRequest.Get(
-                "https://api.ipify.org");
-
-        yield return request.SendWebRequest();
-
-        if (request.result !=
-            UnityWebRequest.Result.Success)
-        {
-            ShowHostStatus(
-                "No se pudo obtener la IP pública.");
-
+        IMultiplayerSessionService sessions = SessionService;
+        if (sessions == null)
             yield break;
-        }
 
-        string publicIP =
-            request.downloadHandler.text.Trim();
+        yield return sessions.FetchPublicIpAddress(
+            publicIP =>
+            {
+                if (this == null || viewGeneration != connectionViewGeneration)
+                    return;
+                Forms?.SetLocalHostAddressIfEmpty(publicIP);
+                ShowHostStatus("IP pública: " + publicIP);
+            },
+            errorMessage =>
+            {
+                if (this != null && viewGeneration == connectionViewGeneration)
+                    ShowHostStatus(errorMessage, true);
+            });
 
-        if (hostIPInput != null &&
-            string.IsNullOrWhiteSpace(
-                hostIPInput.text))
+        if (this != null && viewGeneration == connectionViewGeneration)
+            publicIpCoroutine = null;
+    }
+
+    private void ShowHostStatus(string message, bool isError = false)
+    {
+        ShowFormStatus(MultiplayerConnectionForm.LocalHost, message, isError);
+    }
+
+    private void ShowJoinStatus(string message, bool isError = false)
+    {
+        ShowFormStatus(MultiplayerConnectionForm.LocalJoin, message, isError);
+    }
+
+    private void ShowRelayHostStatus(string message, bool isError = false)
+    {
+        ShowFormStatus(MultiplayerConnectionForm.RelayHost, message, isError);
+    }
+
+    private void ShowRelayJoinStatus(string message, bool isError = false)
+    {
+        ShowFormStatus(MultiplayerConnectionForm.RelayJoin, message, isError);
+    }
+
+    private void ShowFormStatus(MultiplayerConnectionForm form, string message, bool isError)
+    {
+        if (Forms?.SetStatus(form, message) != true && isError)
+            ConnectionFeedback?.ShowMessage(message, false);
+    }
+
+    private void SubscribeConnectionEvents()
+    {
+        UnsubscribeConnectionEvents();
+
+        IMultiplayerSessionService sessions = SessionService;
+        if (sessions != null)
         {
-            hostIPInput.text =
-                publicIP;
+            sessions.ConnectionEstablished += ConnectSuccess;
+            sessions.ConnectionMessageRequested += HandleConnectionMessageRequested;
+            sessions.ConnectionConfirmRequested += HandleConnectionConfirmRequested;
         }
 
-        ShowHostStatus(
-            "IP pública: " +
-            publicIP);
+        IMultiplayerConnectionFeedback feedback = ConnectionFeedback;
+        if (feedback != null)
+            feedback.ReconnectRequested += HandleReconnectRequested;
     }
 
-    private void ShowHostStatus(
-        string message)
+    private void UnsubscribeConnectionEvents()
     {
-        if (hostStatusText != null)
-            hostStatusText.text = message;
+        IMultiplayerSessionService sessions = SessionService;
+        if (sessions != null)
+        {
+            sessions.ConnectionEstablished -= ConnectSuccess;
+            sessions.ConnectionMessageRequested -= HandleConnectionMessageRequested;
+            sessions.ConnectionConfirmRequested -= HandleConnectionConfirmRequested;
+        }
+
+        IMultiplayerConnectionFeedback feedback = ConnectionFeedback;
+        if (feedback != null)
+            feedback.ReconnectRequested -= HandleReconnectRequested;
     }
 
-    private void ShowJoinStatus(
-        string message)
+    private void HandleConnectionMessageRequested(string message, bool reconnectOnConfirm)
     {
-        if (joinStatusText != null)
-            joinStatusText.text = message;
+        isJoiningLocalGame = false;
+        isJoiningRelayGame = false;
+        ConnectionFeedback?.ShowMessage(message, reconnectOnConfirm);
     }
 
-    private void ShowRelayHostStatus(
-        string message)
+    private void HandleConnectionConfirmRequested()
     {
-        if (relayHostStatusText != null)
-            relayHostStatusText.text = message;
+        isJoiningLocalGame = false;
+        isJoiningRelayGame = false;
+        ConnectionFeedback?.Confirm();
     }
 
-    private void ShowRelayJoinStatus(
-        string message)
+    private void HandleReconnectRequested()
     {
-        if (relayJoinStatusText != null)
-            relayJoinStatusText.text = message;
+        if (SessionService?.CanStartSession == true)
+            OpenJoinCanvas();
+    }
+
+    private void InvalidatePendingViewOperations()
+    {
+        connectionViewGeneration++;
+
+        if (publicIpCoroutine != null)
+        {
+            SessionService?.CancelPublicIpAddress();
+            StopCoroutine(publicIpCoroutine);
+            publicIpCoroutine = null;
+        }
+
+        if (isJoiningLocalGame)
+        {
+            isJoiningLocalGame = false;
+            SessionService?.CancelPendingClientJoin();
+        }
+
+        if (isCreatingRelayGame)
+        {
+            isCreatingRelayGame = false;
+            relayHostAttemptGeneration++;
+            SessionService?.CancelPendingRelayHost();
+        }
+
+        if (isJoiningRelayGame)
+        {
+            isJoiningRelayGame = false;
+            relayJoinAttemptGeneration++;
+            SessionService?.CancelPendingClientJoin();
+        }
     }
 }

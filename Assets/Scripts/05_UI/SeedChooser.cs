@@ -28,6 +28,7 @@ public class SeedChooser : MonoBehaviour
 
     private RectTransform rectTransform;
     private UIPlantCardNC[][] cards;
+    [System.NonSerialized] private ISeedBankCardChooserContext seedBankContext;
     private int currPage;
 
     private bool isMoving;
@@ -81,9 +82,57 @@ public class SeedChooser : MonoBehaviour
 
         rectTransform = GetComponent<RectTransform>();
         ResolveDependencies();
+        if (seedBank == null)
+            seedBank = SeedBankCardChooserContextRegistry.Current as SeedBank;
 
         InitializeCards();
+        BindSeedBankContext(seedBank != null
+            ? (ISeedBankCardChooserContext)seedBank
+            : SeedBankCardChooserContextRegistry.Current);
         InitializePages();
+    }
+
+    public void BindSeedBankContext(ISeedBankCardChooserContext context)
+    {
+        seedBankContext = context;
+        if (context == null || cards == null)
+            return;
+
+        for (int i = 0; i < cards.Length; i++)
+        {
+            UIPlantCardNC[] pageCards = cards[i];
+            if (pageCards == null)
+                continue;
+
+            for (int j = 0; j < pageCards.Length; j++)
+            {
+                if (pageCards[j] != null)
+                    pageCards[j].BindSeedBankContext(context);
+            }
+        }
+    }
+
+    public void UnbindSeedBankContext(ISeedBankCardChooserContext context)
+    {
+        if (!ReferenceEquals(seedBankContext, context))
+            return;
+
+        seedBankContext = null;
+        if (cards == null)
+            return;
+
+        for (int i = 0; i < cards.Length; i++)
+        {
+            UIPlantCardNC[] pageCards = cards[i];
+            if (pageCards == null)
+                continue;
+
+            for (int j = 0; j < pageCards.Length; j++)
+            {
+                if (pageCards[j] != null)
+                    pageCards[j].UnbindSeedBankContext(context);
+            }
+        }
     }
 
     private void ResolveDependencies()
@@ -105,9 +154,6 @@ public class SeedChooser : MonoBehaviour
 
         if (spectatorList == null)
             spectatorList = SpectatorList.Instance;
-
-        if (seedBank == null)
-            seedBank = SeedBank.Instance;
 
         if (cameraControl == null)
             cameraControl = CameraControl.Instance;
@@ -173,6 +219,14 @@ public class SeedChooser : MonoBehaviour
     private void OnDisable()
     {
         isMoving = false;
+    }
+
+    private void OnDestroy()
+    {
+        if (seedBankContext != null)
+            UnbindSeedBankContext(seedBankContext);
+        if (ReferenceEquals(Instance, this))
+            Instance = null;
     }
 
     private void Update()
@@ -404,7 +458,7 @@ public class SeedChooser : MonoBehaviour
         if (gameManager == null ||
             startButton == null ||
             startButton.StartText == null ||
-            seedBank == null)
+            seedBankContext == null)
         {
             Debug.LogError(
                 "[SeedChooser] StartMove blocked: required game/UI references are missing."
@@ -448,7 +502,7 @@ public class SeedChooser : MonoBehaviour
 
         float targetX =
             Camera.main.WorldToScreenPoint(
-                seedBank.transform.position +
+                seedBankContext.WorldPosition +
                 new Vector3(5f, 0f)
             ).x;
 

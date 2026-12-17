@@ -10,6 +10,8 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 
 	private bool isShovel;
 
+	[System.NonSerialized] private ISeedBankCardPlacementCancellationContext seedBankPlacementContext;
+
 	private Grid CurrGrid;
 
 	public bool IsShovel
@@ -22,7 +24,13 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 		{
 			if (LV.Instance.CurrLVType != LVType.IZombie && GameManager.Instance.LocalPlayerSave.ShovelUnLock && LVManager.Instance.GameIsStart && !SpectatorList.Instance.LocalIsSpectator)
 			{
-				SeedBank.Instance.AllCancelPlace(NoSelect: true);
+					seedBankPlacementContext = SeedBankCardPlacementCancellationRegistry.Current;
+					if (seedBankPlacementContext == null)
+				{
+					Debug.LogWarning("Shovel: SeedBank placement cancellation context is unavailable.");
+					return;
+				}
+				seedBankPlacementContext.CancelAllCardPlacement(cancelSelection: true);
 				CobCannonTarget.Instance.StopAim();
 				isShovel = value;
 				if (IsShovel)
@@ -43,6 +51,26 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 	private void Awake()
 	{
 		Instance = this;
+		if (SeedBankCardPlacementCancellationRegistry.Current != null)
+			BindSeedBankContext(SeedBankCardPlacementCancellationRegistry.Current);
+	}
+
+	private void OnDestroy()
+	{
+		if (ReferenceEquals(Instance, this))
+			Instance = null;
+		seedBankPlacementContext = null;
+	}
+
+	public void BindSeedBankContext(ISeedBankCardPlacementCancellationContext context)
+	{
+		seedBankPlacementContext = context;
+	}
+
+	public void UnbindSeedBankContext(ISeedBankCardPlacementCancellationContext context)
+	{
+		if (ReferenceEquals(seedBankPlacementContext, context))
+			seedBankPlacementContext = null;
 	}
 
 	public void CancelShovel()
@@ -131,7 +159,7 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 					toolApply2.Sound = 2;
 					OnlineNetworkServer.Instance.SendShovelAnim(toolApply2);
 				}
-				StatsManager.Instance.AddStatsNum(StatsEnum.ShovelOffNum);
+                StatsRecorder.AddStatsNum(StatsEnum.ShovelOffNum);
 				IsShovel = false;
 			}
 			else if (gridPointByMouse.CurrPlantBase != null && !gridPointByMouse.CurrPlantBase.isHypno && Vector2.Distance(vector, gridPointByMouse.Position) < 1f)
@@ -156,7 +184,7 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 					toolApply4.Sound = 1;
 					OnlineNetworkServer.Instance.SendShovelAnim(toolApply4);
 				}
-                GameManager.Instance.StatsManager.AddStatsNum(StatsEnum.ShovelOffNum);
+                StatsRecorder.AddStatsNum(StatsEnum.ShovelOffNum);
 				IsShovel = false;
 			}
 			else if (Vector2.Distance(vector, gridPointByMouse.Position) > 1.6f)

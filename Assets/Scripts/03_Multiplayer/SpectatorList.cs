@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SpectatorList : MonoBehaviour
+public class SpectatorList : MonoBehaviour, ISkySpectatorState
 {
     public static SpectatorList Instance;
 

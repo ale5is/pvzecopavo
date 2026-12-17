@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Ensure pooled cosmetic effects inherit the active performance mode."""
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def method_body(source, signature):
+    start = source.index(signature)
+    opening = source.index("{", start)
+    depth = 0
+    for index in range(opening, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return source[opening:index + 1]
+    raise AssertionError(f"Unclosed method: {signature}")
+
+
+class PerformanceModePoolingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.performance = (ROOT / "Assets/Scripts/00_Core/PerformanceMode.cs").read_text(encoding="utf-8")
+        cls.pool = (ROOT / "Assets/Scripts/01_Gameplay/World/PoolManager.cs").read_text(encoding="utf-8")
+
+    def test_pooled_effects_are_reduced_when_reactivated_during_maximum_performance(self):
+        apply_to = method_body(self.performance, "public static void ApplyTo(GameObject root)")
+        components = {
+            "ArmDropEF": "armDrop",
+            "EquipDropEF": "equipDrop",
+            "HeadDropEF": "headDrop",
+            "ZombieHeadParticle": "zombieHead",
+        }
+        for component, variable in components.items():
+            with self.subTest(component=component):
+                self.assertIn(f"root.GetComponentsInChildren<{component}>(true)", apply_to)
+                self.assertIn(f"{variable}.SetMaximumPerformance(true)", apply_to)
+
+    def test_pool_applies_performance_mode_after_activation(self):
+        get_obj = method_body(self.pool, "public GameObject GetObj(")
+        self.assertLess(get_obj.index("instanceObject.SetActive(true)"), get_obj.index("PerformanceMode.ApplyTo(instanceObject)"))
+
+
+if __name__ == "__main__":
+    unittest.main()

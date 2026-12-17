@@ -24,6 +24,8 @@ public class ZombieChooser : MonoBehaviour
 
     private RectTransform rectTransform;
 
+    [System.NonSerialized] private ISeedBankCardChooserContext seedBankContext;
+
     public int CurrPage
     {
         get
@@ -72,6 +74,59 @@ public class ZombieChooser : MonoBehaviour
         Instance = this;
 
         rectTransform = GetComponent<RectTransform>();
+
+        BindSeedBankContext(SeedBankCardChooserContextRegistry.Current);
+    }
+
+    private void OnDestroy()
+    {
+        if (seedBankContext != null)
+            UnbindSeedBankContext(seedBankContext);
+        if (ReferenceEquals(Instance, this))
+            Instance = null;
+    }
+
+    public void BindSeedBankContext(ISeedBankCardChooserContext context)
+    {
+        seedBankContext = context;
+        if (context == null || Pages == null)
+            return;
+
+        for (int i = 0; i < Pages.Count; i++)
+        {
+            if (Pages[i] == null)
+                continue;
+
+            UIPlantCardNC[] cards = Pages[i].GetComponentsInChildren<UIPlantCardNC>(true);
+            for (int j = 0; j < cards.Length; j++)
+            {
+                if (cards[j] != null)
+                    cards[j].BindSeedBankContext(context);
+            }
+        }
+    }
+
+    public void UnbindSeedBankContext(ISeedBankCardChooserContext context)
+    {
+        if (!ReferenceEquals(seedBankContext, context))
+            return;
+
+        seedBankContext = null;
+        if (Pages == null)
+            return;
+
+        for (int i = 0; i < Pages.Count; i++)
+        {
+            if (Pages[i] == null)
+                continue;
+
+            UIPlantCardNC[] cards = Pages[i].GetComponentsInChildren<UIPlantCardNC>(true);
+            for (int j = 0; j < cards.Length; j++)
+            {
+                if (cards[j] != null)
+                    cards[j].UnbindSeedBankContext(context);
+            }
+        }
     }
 
     private void Start()
@@ -360,7 +415,7 @@ public class ZombieChooser : MonoBehaviour
         }
 
         if (Camera.main == null ||
-            SeedBank.Instance == null)
+            seedBankContext == null)
         {
             return;
         }
@@ -369,7 +424,7 @@ public class ZombieChooser : MonoBehaviour
             DoMove(
                 (
                     (Vector2)Camera.main.WorldToScreenPoint(
-                        SeedBank.Instance.transform.position +
+                        seedBankContext.WorldPosition +
                         new Vector3(5f, 0f)
                     )
                 ).x,

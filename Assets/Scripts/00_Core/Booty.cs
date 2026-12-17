@@ -14,16 +14,14 @@ public class Booty : MonoBehaviour
 
 	private bool IsFirstPass;
 
-	public void InitThis()
+	public void InitThis(ISeedBankCardChooserContext cardChooserContext)
 	{
 		isClicked = false;
 		IsFirstPass = LV.Instance.CurrLvInfo != null && LV.Instance.CurrLvInfo.PassNum == 0 && LV.Instance.CurrLvInfo.HardPNum == 0;
 		if (IsFirstPass && LV.Instance.BootyPlant != PlantType.Nope)
 		{
 			MoneyREderer.transform.localScale = Vector3.zero;
-			UIPlantCardNC plantNc = SeedBank.Instance.GetPlantNc(LV.Instance.BootyPlant);
-			CardREderer.sprite = plantNc.OwnerSprite;
-			SunNumText.text = plantNc.NeedNum.ToString();
+			SetPlantRewardCard(LV.Instance.BootyPlant, cardChooserContext);
 		}
 		else
 		{
@@ -39,16 +37,14 @@ public class Booty : MonoBehaviour
 		}
 	}
 
-	public void InitThis(SynBooty syn)
+	public void InitThis(SynBooty syn, ISeedBankCardChooserContext cardChooserContext)
 	{
 		isClicked = false;
 		IsFirstPass = LV.Instance.CurrLvInfo != null && LV.Instance.CurrLvInfo.PassNum == 0 && LV.Instance.CurrLvInfo.HardPNum == 0;
 		if (IsFirstPass && syn.BootyPlant != PlantType.Nope)
 		{
 			MoneyREderer.transform.localScale = Vector3.zero;
-			UIPlantCardNC plantNc = SeedBank.Instance.GetPlantNc(syn.BootyPlant);
-			CardREderer.sprite = plantNc.OwnerSprite;
-			SunNumText.text = plantNc.NeedNum.ToString();
+			SetPlantRewardCard(syn.BootyPlant, cardChooserContext);
 		}
 		else
 		{
@@ -62,6 +58,24 @@ public class Booty : MonoBehaviour
 				MoneyREderer.sprite = NormalSprite.Instance.MoneyBag;
 			}
 		}
+	}
+
+	private void SetPlantRewardCard(PlantType plantType, ISeedBankCardChooserContext cardChooserContext)
+	{
+		UIPlantCardNC plantCard = cardChooserContext != null
+			? cardChooserContext.GetPlantCardInfo(plantType)
+			: null;
+		if (plantCard == null)
+		{
+			CardREderer.transform.localScale = Vector3.zero;
+			MoneyREderer.transform.localScale = Vector3.zero;
+			Debug.LogWarning("Booty: plant reward card data is unavailable; hiding the card preview.");
+			return;
+		}
+
+		MoneyREderer.transform.localScale = Vector3.zero;
+		CardREderer.sprite = plantCard.OwnerSprite;
+		SunNumText.text = plantCard.NeedNum.ToString();
 	}
 
 	public Sprite GetBootySprite(BootySprite booty)
@@ -135,7 +149,11 @@ public class Booty : MonoBehaviour
 		{
 			LV.Instance.FirstBootyEvent();
 		}
-		if (LV.Instance.CurrLvId % 10000 < GameManager.Instance.SelectedStone.AdventureLvNum)
+		if (GameManager.Instance.TryGetSelectedSeriesCounts(
+				out int adventureCount,
+				out _,
+				out _) &&
+			LV.Instance.CurrLvId % 10000 < adventureCount)
 		{
 			GameManager.Instance.LocalPlayerSave.LastAdventureId = LV.Instance.CurrLvId + 1;
 		}

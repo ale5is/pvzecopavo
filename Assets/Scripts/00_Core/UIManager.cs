@@ -22,8 +22,8 @@ public class UIManager : MonoBehaviour
     [SerializeField] private CreatePanel createPanel;
 
     [Header("UI Principal")]
-    [SerializeField] public GameObject UIBackground;
-    [SerializeField] public Image UIBackgroundImage;
+    [SerializeField] private MonoBehaviour focusOverlayComponent;
+    private IUIFocusOverlay FocusOverlay => focusOverlayComponent as IUIFocusOverlay;
     [SerializeField] public LogPanel LogPanel;
     [SerializeField] public ConfirmPanel ConfirmPanel;
 
@@ -105,6 +105,8 @@ public class UIManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        if (SetPanel != null)
+            SetPanel.BindSeedBankSettingsContext(SeedBankSettingsContextRegistry.Current);
     }
 
     private void Start()
@@ -380,33 +382,12 @@ public class UIManager : MonoBehaviour
 
     public void OpenAndFocusUI(bool isBlack = true)
     {
-        if (UIBackground == null)
-        {
-            return;
-        }
-
-        if (UIBackgroundImage != null)
-        {
-            UIBackgroundImage.color = new Color(
-                0f,
-                0f,
-                0f,
-                isBlack ? 0.4f : 0f
-            );
-        }
-
-        UIBackground.SetActive(true);
+        FocusOverlay?.Open(isBlack);
     }
 
     public void CloseUI()
     {
-        if (UIBackground == null)
-        {
-            return;
-        }
-
-        UIBackground.SetActive(false);
-        UIBackground.transform.SetSiblingIndex(0);
+        FocusOverlay?.Close();
     }
 
     // =========================================================

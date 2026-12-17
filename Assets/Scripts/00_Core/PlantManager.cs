@@ -6,6 +6,15 @@ public class PlantManager : MonoBehaviour
 {
 	public static PlantManager Instance;
 
+	[NonSerialized] private ISeedBankPlantTransformationContext seedBankPlantTransformationContext;
+	[NonSerialized] private ISeedBankCooldownContext seedBankCooldownContext;
+
+	public ISeedBankPlantTransformationContext SeedBankPlantTransformationContext =>
+		seedBankPlantTransformationContext;
+
+	public ISeedBankCooldownContext SeedBankCooldownContext =>
+		seedBankCooldownContext;
+
 	public List<PlantBase> plants = new List<PlantBase>();
 
 	public bool PlantInvincible;
@@ -21,7 +30,40 @@ public class PlantManager : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+		BindExistingSeedBankContexts();
 		InitializePlantTypes();
+	}
+
+	private void BindExistingSeedBankContexts()
+	{
+		IPlantManagerSeedBankContext context = PlantManagerSeedBankContextRegistry.Current;
+		if (context != null)
+		{
+			BindSeedBankPlantTransformationContext(context);
+			BindSeedBankCooldownContext(context);
+		}
+	}
+
+	public void BindSeedBankPlantTransformationContext(ISeedBankPlantTransformationContext context)
+	{
+		seedBankPlantTransformationContext = context;
+	}
+
+	public void UnbindSeedBankPlantTransformationContext(ISeedBankPlantTransformationContext context)
+	{
+		if (ReferenceEquals(seedBankPlantTransformationContext, context))
+			seedBankPlantTransformationContext = null;
+	}
+
+	public void BindSeedBankCooldownContext(ISeedBankCooldownContext context)
+	{
+		seedBankCooldownContext = context;
+	}
+
+	public void UnbindSeedBankCooldownContext(ISeedBankCooldownContext context)
+	{
+		if (ReferenceEquals(seedBankCooldownContext, context))
+			seedBankCooldownContext = null;
 	}
 
 	private void InitializePlantTypes()
@@ -276,7 +318,7 @@ public class PlantManager : MonoBehaviour
 		if (GameManager.Instance == null || GameManager.Instance.isClient ||
 		    LV.Instance == null || LV.Instance.StartPlants == null ||
 		    LV.Instance.StartPlants.Count == 0 || MapManager.Instance == null ||
-		    MapManager.Instance.mapList == null || SeedBank.Instance == null)
+		    MapManager.Instance.mapList == null || seedBankPlantTransformationContext == null)
 			return;
 
 		for (int i = 0; i < MapManager.Instance.mapList.Count; i++)
@@ -306,9 +348,10 @@ public class PlantManager : MonoBehaviour
 					PlantBase newPlant = GetNewPlant(list[j][k]);
 					if (newPlant != null)
 					{
-						if (SeedBank.Instance.CheckPlant(newPlant, thisGrid, -2, null))
+							if (seedBankPlantTransformationContext.CheckPlant(newPlant, thisGrid, -2, null))
 						{
-							SeedBank.Instance.PlantConfirm(newPlant, thisGrid, -2, 3, null);
+								if (!seedBankPlantTransformationContext.PlantConfirm(newPlant, thisGrid, -2, 3, null) && newPlant != null)
+								UnityEngine.Object.Destroy(newPlant.gameObject);
 						}
 						else
 						{

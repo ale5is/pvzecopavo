@@ -65,6 +65,13 @@ public class RottenImitater : PlantBase
 		{
 			return;
 		}
+		ISeedBankPlantTransformationContext seedBankContext =
+			PlantManager.Instance != null ? PlantManager.Instance.SeedBankPlantTransformationContext : null;
+		if (seedBankContext == null)
+		{
+			Dead();
+			return;
+		}
 		int num = 0;
 		Dead(isFlat: false, 1f);
 		PlantBase plantBase = null;
@@ -81,7 +88,7 @@ public class RottenImitater : PlantBase
 				if (Ptype != PlantType.Imitater && Ptype != PlantType.RottenImitater)
 				{
 					plantBase = PlantManager.Instance.GetNewPlant(Ptype);
-					if (SeedBank.Instance.CheckPlant(plantBase, base.currGrid, -2, PlacePlayer) && !plantBase.IsZombiePlant)
+					if (seedBankContext.CheckPlant(plantBase, base.currGrid, -2, PlacePlayer) && !plantBase.IsZombiePlant)
 					{
 						break;
 					}
@@ -94,10 +101,15 @@ public class RottenImitater : PlantBase
 		{
 			plantBase = PlantManager.Instance.GetNewPlant(Ptype);
 		}
-		if (SeedBank.Instance.CheckPlant(plantBase, base.currGrid, -2, PlacePlayer))
+		if (seedBankContext.CheckPlant(plantBase, base.currGrid, -2, PlacePlayer))
 		{
-			SeedBank.Instance.PlantConfirm(plantBase, base.currGrid, -2, 0, PlacePlayer);
-			if (isHypno && LV.Instance.CurrLVType != LVType.PvP)
+			bool placed = seedBankContext.PlantConfirm(plantBase, base.currGrid, -2, 0, PlacePlayer);
+			if (!placed)
+			{
+				if (plantBase != null)
+					Object.Destroy(plantBase.gameObject);
+			}
+			else if (isHypno && LV.Instance.CurrLVType != LVType.PvP)
 			{
 				if (needHypnoPurple)
 				{
@@ -123,6 +135,13 @@ public class RottenImitater : PlantBase
 		{
 			return;
 		}
+		ISeedBankPlantTransformationContext seedBankContext =
+			PlantManager.Instance != null ? PlantManager.Instance.SeedBankPlantTransformationContext : null;
+		if (seedBankContext == null)
+		{
+			Dead();
+			return;
+		}
 		int num = 0;
 		ZombieType zombieType = ZombieType.Nope;
 		ZombieBase zombieBase = null;
@@ -136,9 +155,9 @@ public class RottenImitater : PlantBase
 			}
 			zombieBase = ZombieManager.Instance.GetNewZombie(zombieType);
 		}
-		if (SeedBank.Instance.CheckZombie(zombieType, base.currGrid, -2, PlacePlayer))
+		if (seedBankContext.CheckZombie(zombieType, base.currGrid, -2, PlacePlayer))
 		{
-			SeedBank.Instance.ZombieConfirm(zombieType, zombieBase, base.currGrid, -2, PlacePlayer, ratZombie: false);
+			seedBankContext.ZombieConfirm(zombieType, zombieBase, base.currGrid, -2, PlacePlayer, false);
 		}
 		else
 		{

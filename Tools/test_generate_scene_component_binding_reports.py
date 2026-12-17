@@ -1,0 +1,90 @@
+import csv
+import importlib.util
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "scene_component_binding_reports", ROOT / "Tools/generate_scene_component_binding_reports.py"
+)
+TOOL = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(TOOL)
+
+
+class SceneComponentBindingReportTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.graph = TOOL.read_csv(TOOL.SCENE_GRAPH)
+        cls.code = TOOL.read_csv(TOOL.SCRIPT_EDGES)
+        cls.bindings = TOOL.build_scene_bindings(cls.graph)
+        cls.dependencies = TOOL.build_code_edges(cls.code)
+
+    def test_exact_component_bindings_match_scene_graph(self):
+        manager = [row for row in self.bindings if row["source_root"] == "Managers"]
+        game_manager = [row for row in self.bindings if row["source_root"] == "GameManager"]
+        choose_save = [row for row in self.bindings if row["source_component_type"] == "ChooseSave"]
+        self.assertEqual(20, len(manager))
+        self.assertEqual(0, len(game_manager))
+        self.assertEqual(5, len(choose_save))
+        self.assertEqual({"SkyManager", "NormalSprite", "GlobalEffectStateService"}, {row["source_component_type"] for row in manager})
+        catalog_binding = [row for row in manager if row["source_component_type"] == "NormalSprite"]
+        self.assertEqual(1, len(catalog_binding))
+        self.assertEqual("catalog", catalog_binding[0]["property_path"])
+        self.assertEqual("Assets/Data/NormalSpriteCatalog.asset", catalog_binding[0]["target_asset_path"])
+        effect_bindings = [row for row in manager if row["source_component_type"] == "GlobalEffectStateService"]
+        self.assertEqual({"plantManager", "zombieManager"}, {row["property_path"] for row in effect_bindings})
+        self.assertEqual({"PlantManager", "ZombieManager"}, {row["target_type"] for row in effect_bindings})
+        self.assertTrue(all(row["target_root"] == "Managers" for row in effect_bindings))
+        self.assertEqual({"ChooseSave"}, {row["source_component_type"] for row in choose_save})
+        self.assertEqual({"Canvas"}, {row["source_root"] for row in choose_save})
+
+    def test_component_fileids_and_known_ui_edges_are_exact(self):
+        manager = [row for row in self.bindings if row["source_root"] == "Managers"]
+        self.assertTrue(all(row["source_component_local_file_id"] for row in manager))
+        with (ROOT / "AuditReports/43-scene-component-fileid-index.csv").open(encoding="utf-8-sig", newline="") as stream:
+            components = list(csv.DictReader(stream))
+        actual_ids = {
+            row["component_type"]: row["component_file_id"].rsplit("-", 2)[-2]
+            for row in components
+            if row["scene_path"] == "Assets/Scenes/level0.unity"
+            and row["root_name"] == "Managers"
+            and row["gameobject_path"] == "Managers"
+            and row["component_type"] != "UnityEngine.Transform"
+        }
+        self.assertEqual({
+            "PlayerManager": "5451", "PlantManager": "5452", "ZombieManager": "5453",
+            "LV": "5455", "LV2": "5459", "LVManager": "5454", "SkyManager": "5456",
+            "NormalSprite": "5457", "LvItemManager": "5458", "GlobalEffectStateService": "5460",
+        }, actual_ids)
+        lv = [row for row in manager if row["source_component_type"] == "LVManager"]
+        self.assertEqual(set(), {row["source_component_local_file_id"] for row in lv})
+        self.assertEqual(set(), {row["property_path"] for row in lv})
+        sky_ports = [row for row in manager if row["source_component_type"] == "SkyManager" and row["target_root"] in {"Canvas", "ServerOnlineHost", "MultiplayerScene", "AudioManager"}]
+        self.assertEqual({"weatherPresentationComponent", "gameplayPortsComponent", "weatherAudioCommandsComponent", "networkCommandsComponent", "spectatorStateComponent"}, {row["property_path"] for row in sky_ports})
+        game_manager = [row for row in self.bindings if row["source_root"] == "GameManager"]
+        self.assertEqual(set(), {row["property_path"] for row in game_manager})
+        choose_save = [row for row in self.bindings if row["source_component_type"] == "ChooseSave"]
+        self.assertEqual({"SaveOption", "Content", "AddUser", "EditUser", "ShowCanvas"}, {row["property_path"] for row in choose_save})
+
+    def test_ten_manager_scripts_keep_their_code_dependency_edges(self):
+        scripts = {Path(row["source_script"]).stem for row in self.dependencies}
+        self.assertEqual(10, len(TOOL.MANAGER_SCRIPTS))
+        self.assertEqual(TOOL.MANAGER_SCRIPTS, scripts)
+        self.assertEqual(534, len(self.dependencies))
+        catalog_edges = [row for row in self.dependencies if Path(row["source_script"]).stem == "NormalSprite"]
+        self.assertEqual(1, len(catalog_edges))
+        self.assertEqual("NormalSpriteCatalog", catalog_edges[0]["symbol"])
+
+    def test_written_binding_reports_match_exact_graph(self):
+        for name, expected in (
+            ("50-manager-component-binding-inventory.csv", [r for r in self.bindings if r["source_root"] == "Managers"]),
+            ("51-persistent-game-manager-binding-inventory.csv", [r for r in self.bindings if r["source_root"] == "GameManager"]),
+            ("52-manager-script-dependency-edges.csv", self.dependencies),
+            ("56-choose-save-presentation-bindings.csv", [r for r in self.bindings if r["source_component_type"] == "ChooseSave"]),
+        ):
+            with (ROOT / "AuditReports" / name).open(encoding="utf-8-sig", newline="") as stream:
+                self.assertEqual(expected, list(csv.DictReader(stream)), name)
+
+
+if __name__ == "__main__":
+    unittest.main()

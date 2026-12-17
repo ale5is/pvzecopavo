@@ -8,6 +8,8 @@ public class ConveyorBelt : MonoBehaviour
 
 	public Transform Belt;
 
+	[SerializeField] private SeedBank seedBank;
+
 	public List<Transform> BeltCards = new List<Transform>();
 
 	private void Awake()
@@ -101,14 +103,14 @@ public class ConveyorBelt : MonoBehaviour
 				if (LV.Instance == null ||
 					LVManager.Instance == null ||
 					LVManager.Instance.BootyIsAppeared ||
-					SeedBank.Instance == null)
+						seedBank == null)
 				{
 					yield break;
 				}
 
 				if (BeltCards.Count < 10)
 				{
-					SeedBank.Instance.SpawnBeltCard(
+						seedBank.SpawnBeltCard(
 						cards[j].plantType,
 						cards[j].zombieType
 					);

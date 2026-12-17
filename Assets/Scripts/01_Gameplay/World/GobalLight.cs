@@ -2,11 +2,35 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-public class GobalLight : MonoBehaviour
+public class GobalLight : MonoBehaviour, IGlobalLightContext
 {
 	public Light2D gobalLight;
 
 	public static GobalLight Instance;
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetInstanceForSubsystemRegistration()
+	{
+		Instance = null;
+	}
+
+	bool IGlobalLightContext.LightingNotDark
+	{
+		get => LightingNotDark;
+		set => LightingNotDark = value;
+	}
+
+	bool IGlobalLightContext.HasLight => gobalLight != null;
+
+	float IGlobalLightContext.Intensity
+	{
+		get => gobalLight != null ? gobalLight.intensity : 0f;
+		set
+		{
+			if (gobalLight != null)
+				gobalLight.intensity = value;
+		}
+	}
 
 	public float TimeIntensity;
 
@@ -23,6 +47,14 @@ public class GobalLight : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+		GlobalLightContextRegistry.Register(this);
+	}
+
+	private void OnDestroy()
+	{
+		GlobalLightContextRegistry.Unregister(this);
+		if (Instance == this)
+			Instance = null;
 	}
 
 	public void ResetAll()

@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Protect the remaining SkyManager-to-PvP port after effect-state extraction."""
+
+import csv
+from pathlib import Path
+import re
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def component_block(scene, file_id):
+    match = re.search(r"(?m)^--- !u!\d+ &" + str(file_id) + r"\n.*?(?=^--- !u!|\Z)", scene, re.S)
+    if match is None:
+        raise AssertionError("scene component fileID not found: " + str(file_id))
+    return match.group(0)
+
+
+class SkyManagerGameplayPortTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.sky = (ROOT / "Assets/Scripts/01_Gameplay/World/SkyManager.cs").read_text(encoding="utf-8")
+        cls.adapter = (ROOT / "Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs").read_text(encoding="utf-8")
+        cls.effects = (ROOT / "Assets/Scripts/00_Core/GobalEffManager.cs").read_text(encoding="utf-8")
+        cls.state_service = (ROOT / "Assets/Scripts/00_Core/GlobalEffectStateService.cs").read_text(encoding="utf-8")
+        cls.pvp = (ROOT / "Assets/Scripts/03_Multiplayer/PvPSelector.cs").read_text(encoding="utf-8")
+        cls.weather_provider = (ROOT / "Assets/Scripts/00_Core/IWeatherStateProvider.cs").read_text(encoding="utf-8")
+        cls.effects_port = (ROOT / "Assets/Scripts/00_Core/IGlobalEffectPresentation.cs").read_text(encoding="utf-8")
+        cls.pvp_port = (ROOT / "Assets/Scripts/00_Core/IPvpTeamResolver.cs").read_text(encoding="utf-8")
+        cls.network_port = (ROOT / "Assets/Scripts/00_Core/ISkyManagerNetworkCommands.cs").read_text(encoding="utf-8")
+        cls.spectator_port = (ROOT / "Assets/Scripts/00_Core/ISkySpectatorState.cs").read_text(encoding="utf-8")
+        cls.network_server = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")
+        cls.spectator_list = (ROOT / "Assets/Scripts/03_Multiplayer/SpectatorList.cs").read_text(encoding="utf-8")
+        cls.migration = (ROOT / "Assets/Editor/SkyManagerGameplayPortsMigration.cs").read_text(encoding="utf-8")
+        cls.camera = (ROOT / "Assets/Scripts/00_Core/CameraControl.cs").read_text(encoding="utf-8")
+        cls.scene = (ROOT / "Assets/Scenes/level0.unity").read_text(encoding="utf-8")
+        cls.summary = (ROOT / "AuditReports/UnityEditor/GlobalEffectStateService-migration-summary.md").read_text(encoding="utf-8")
+        with (ROOT / "AuditReports/55-sky-manager-gameplay-port-bindings.csv").open(encoding="utf-8-sig", newline="") as stream:
+            cls.report = list(csv.DictReader(stream))
+
+    def test_sky_manager_uses_canvas_only_for_the_pvp_resolver(self):
+        self.assertIn("MonoBehaviour gameplayPortsComponent", self.sky)
+        self.assertIn("IPvpTeamResolver PvpTeams => gameplayPortsComponent as IPvpTeamResolver", self.sky)
+        self.assertNotIn("IGlobalEffectPresentation", self.sky)
+        self.assertNotIn("GobalEffManager", self.sky)
+        self.assertNotIn("PvPSelector", self.sky)
+        self.assertIn("PvpTeams == null || !PvpTeams.IsReady", self.sky)
+        self.assertIn("GlobalEffectStateRegistry.RefreshFromWeather(this)", self.sky)
+        self.assertIn('[FormerlySerializedAs("socketServer")]', self.sky)
+        self.assertIn("MonoBehaviour networkCommandsComponent", self.sky)
+        self.assertIn("ISkyManagerNetworkCommands NetworkCommands", self.sky)
+        self.assertNotRegex(self.sky, r"\bsocketServer\s*(?:\.|!=|==)")
+        self.assertIn('[FormerlySerializedAs("spectatorList")]', self.sky)
+        self.assertIn("MonoBehaviour spectatorStateComponent", self.sky)
+        self.assertIn("ISkySpectatorState SpectatorState", self.sky)
+        self.assertNotIn("SpectatorList", self.sky)
+
+    def test_network_commands_port_preserves_the_server_command_contract(self):
+        self.assertIn("public interface ISkyManagerNetworkCommands", self.network_port)
+        self.assertIn("NetworkBehaviour, ISkyManagerNetworkCommands", self.network_server)
+        for signature in (
+            "SpawnLightning(LightingSpawn spawn)",
+            "SpawnSun(SunSpawn spawn)",
+            "SendWeatherCmd(WeatherChange command)",
+            "SendTimeCmd(TimeCmd command)",
+        ):
+            self.assertIn(signature, self.network_port)
+        self.assertIn("NetworkCommands?.SpawnLightning(", self.sky)
+        self.assertIn("NetworkCommands.SpawnSun(", self.sky)
+        self.assertIn("NetworkCommands.SendWeatherCmd(", self.sky)
+        self.assertIn("NetworkCommands.SendTimeCmd(", self.sky)
+        self.assertIn("networkCommands.objectReferenceValue != server", self.migration)
+        for method in ("SpawnLightning", "SpawnSun", "SendWeatherCmd", "SendTimeCmd"):
+            self.assertRegex(self.network_server, r"public void\s+" + method + r"\s*\(")
+        self.assertIn("public interface ISkySpectatorState", self.spectator_port)
+        self.assertIn("MonoBehaviour, ISkySpectatorState", self.spectator_list)
+        self.assertIn("SpectatorState.LocalIsSpectator", self.sky)
+
+    def test_canvas_adapter_owns_only_the_existing_pvp_selector(self):
+        self.assertNotIn("IGlobalEffectPresentation", self.adapter)
+        self.assertIn("IPvpTeamResolver", self.adapter)
+        self.assertNotIn("GobalEffManager", self.adapter)
+        self.assertNotIn("globalEffectManager", self.adapter)
+        self.assertIn("[SerializeField] private PvPSelector pvpSelector", self.adapter)
+        self.assertIn("public bool IsReady => pvpSelector != null", self.adapter)
+
+    def test_global_effect_state_and_presentation_are_separate(self):
+        self.assertIn("MonoBehaviour, IGlobalEffectState, IGlobalEffectStateUpdater", self.state_service)
+        self.assertIn("RefreshFromWeather(IWeatherStateProvider weatherState)", self.state_service)
+        self.assertIn("weatherState.TryGetCurrentTemperature(out float temperature)", self.state_service)
+        self.assertNotIn("CameraControl.Instance", self.state_service)
+        self.assertNotIn("MapManager.Instance", self.state_service)
+        self.assertIn("MonoBehaviour, IGlobalEffectPresentation", self.effects)
+        self.assertIn("GlobalEffectStateRegistry.StateChanged", self.effects)
+        self.assertIn("GlobalEffectStateRegistry.RefreshFromWeather(weatherState)", self.effects)
+        self.assertNotIn("CameraControl", self.effects)
+        self.assertNotIn("CurrEffects", self.effects)
+        self.assertIn("void RefreshEffect(IWeatherStateProvider weatherState)", self.effects_port)
+        self.assertIn("int Time { get; }", self.weather_provider)
+        self.assertIn("bool TryGetCurrentTemperature(out float temperature)", self.weather_provider)
+        self.assertIn("public bool TryGetCurrentTemperature(out float temperature)", self.sky)
+
+    def test_pvp_selector_methods_are_delegated_by_the_adapter(self):
+        self.assertIn("bool IsReady { get; }", self.pvp_port)
+        self.assertIn("bool IsSameTeam(string playerName)", self.pvp_port)
+        self.assertIn("bool IsSameTeam(string playerName, string otherPlayerName)", self.pvp_port)
+        self.assertIn("bool IsSameTeam(string PlayerName)", self.pvp)
+        self.assertIn("bool IsSameTeam(string PlayerName, string Name2)", self.pvp)
+        self.assertIn("return pvpSelector != null && pvpSelector.IsSameTeam(playerName)", self.adapter)
+
+    def test_camera_and_sky_manager_refresh_world_state_without_ui_dependency(self):
+        self.assertIn("GlobalEffectStateRegistry.RefreshFromWeather(this)", self.sky)
+        self.assertIn("MapFocusRegistry.NotifyMapFocused(CurrMap)", self.camera)
+        self.assertNotIn("Timetable.Instance", self.camera)
+        self.assertNotIn("SkyManager.Instance", self.camera)
+        self.assertNotIn("GobalEffManager.Instance.RefreshEffect", self.camera)
+
+    def test_scene_preserves_existing_ports_and_has_one_managers_state_owner(self):
+        sky = component_block(self.scene, 5456)
+        canvas = component_block(self.scene, 914)
+        adapter = component_block(self.scene, 196579830)
+        presenter = component_block(self.scene, 5086)
+        self.assertIn("gameplayPortsComponent: {fileID: 196579830}", sky)
+        self.assertIn("networkCommandsComponent: {fileID: 1604552144}", sky)
+        self.assertIn("spectatorStateComponent: {fileID: 5671}", sky)
+        self.assertNotRegex(sky, r"(?m)^  socketServer:")
+        self.assertNotRegex(sky, r"(?m)^  spectatorList:")
+        self.assertIn("m_GameObject: {fileID: 914}", adapter)
+        self.assertIn("pvpSelector: {fileID: 6292}", adapter)
+        self.assertNotIn("globalEffectManager", adapter)
+        self.assertIn("- component: {fileID: 196579830}", canvas)
+        self.assertIn("EffImages:", presenter)
+        self.assertEqual(6, len(re.findall(r"(?m)^  - \{fileID: \d+\}$", presenter.split("EffImages:", 1)[1].split("--- !u!", 1)[0])))
+        component_blocks = re.findall(r"(?ms)^--- !u!114 &(\d+)\n(?P<body>.*?)(?=^--- !u!|\Z)", self.scene)
+        manager_services = [
+            (file_id, body) for file_id, body in component_blocks
+            if "guid: 08b56b4999cf41fab7d9a445cb7c8209" in body
+        ]
+        self.assertEqual(1, len(manager_services))
+        self.assertIn("m_GameObject: {fileID: 597}", manager_services[0][1])
+        self.assertIn("plantManager: {fileID: 5452}", manager_services[0][1])
+        self.assertIn("zombieManager: {fileID: 5453}", manager_services[0][1])
+        self.assertNotIn("CurrEffects:", presenter)
+        self.assertNotIn("globalEffectManager:", self.scene)
+
+    def test_current_port_report_and_migration_summary_record_the_new_boundary(self):
+        self.assertEqual(4, len(self.report))
+        self.assertEqual(
+            {"gameplayPortsComponent", "pvpSelector", "networkCommandsComponent", "spectatorStateComponent"},
+            {row["property_path"] for row in self.report},
+        )
+        self.assertEqual("ISkyManagerNetworkCommands", next(row for row in self.report if row["property_path"] == "networkCommandsComponent")["port_contract"])
+        self.assertEqual("ISkySpectatorState", next(row for row in self.report if row["property_path"] == "spectatorStateComponent")["port_contract"])
+        self.assertIn("GlobalEffectStateService", self.summary)
+        self.assertIn("no Canvas dependency", self.summary)
+
+
+if __name__ == "__main__":
+    unittest.main()

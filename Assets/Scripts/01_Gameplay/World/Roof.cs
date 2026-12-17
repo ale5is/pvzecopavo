@@ -63,17 +63,29 @@ public class Roof : MapBase
 		TimeChange(SkyManager.Instance.Time);
 		StartCoroutine(RenewWeatherEff());
 		StartCoroutine(SpawnSkySun());
-		if (!GameManager.Instance.isClient)
-		{
-			for (int k = 0; k < GridList.Count; k++)
+			if (!GameManager.Instance.isClient)
 			{
-				if (GridList[k].Point.x == 0 || GridList[k].Point.x == 1 || GridList[k].Point.x == 2)
+				PlantManager plantManager = PlantManager.Instance;
+				ISeedBankPlantTransformationContext placementContext =
+					plantManager != null ? plantManager.SeedBankPlantTransformationContext : null;
+				if (placementContext == null)
 				{
-					PlantBase newPlant = PlantManager.Instance.GetNewPlant(PlantType.Pot);
-					SeedBank.Instance.PlantConfirm(newPlant, GridList[k], 0, 3, null);
+					Debug.LogError("Roof: SeedBank plant placement context is unavailable; initial pots were not created.");
+				}
+				else
+				{
+					for (int k = 0; k < GridList.Count; k++)
+					{
+						Grid grid = GridList[k];
+						if (grid == null || (grid.Point.x != 0 && grid.Point.x != 1 && grid.Point.x != 2))
+							continue;
+
+						PlantBase newPlant = plantManager.GetNewPlant(PlantType.Pot);
+						if (newPlant != null && !placementContext.PlantConfirm(newPlant, grid, 0, 3, null))
+							Object.Destroy(newPlant.gameObject);
+					}
 				}
 			}
-		}
 		ParticleSystem.EmissionModule emission = FlyGrassRight.emission;
 		ParticleSystem.EmissionModule emission2 = FlyLeafRight.emission;
 		emission.rateOverTime = new ParticleSystem.MinMaxCurve(0f);
@@ -314,13 +326,13 @@ public class Roof : MapBase
 			}
 			if (LVManager.Instance.GameIsStart && SkyManager.Instance.RainScale < 6)
 			{
-				if (SkyManager.Instance.GetIsDay() && SeedBank.Instance.NeedSummonSun)
+                    if (SkyManager.Instance.GetIsDay() && SeedBankResourceRules.NeedsSun(LV.Instance))
 				{
 					float downY = Random.Range(-4.4f, 2.6f) + base.transform.position.y;
 					float x = Random.Range(-6f, 4.5f);
 					SkyManager.Instance.CreateSkySun(new Vector3(x, 7.2f + base.transform.position.y), downY, SunType.Normal);
 				}
-				else if (!SkyManager.Instance.GetIsDay() && SeedBank.Instance.NeedSummonMoon)
+                    else if (!SkyManager.Instance.GetIsDay() && SeedBankResourceRules.NeedsMoon(LV.Instance))
 				{
 					float downY2 = Random.Range(-4.4f, 2.6f) + base.transform.position.y;
 					float x2 = Random.Range(-6f, 4.5f);

@@ -4,17 +4,15 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
-public class Timetable : MonoBehaviour
+public class Timetable : MonoBehaviour, IMapFocusPresentation
 {
     public static Timetable Instance;
 
     [Header("Managers")]
-    [SerializeField] private SkyManager skyManager;
     [SerializeField] private LV lv;
     [SerializeField] private GameManager gameManager;
     [SerializeField] private OnlineNetworkServer socketServer;
     [SerializeField] private NormalSprite normalSprite;
-    [SerializeField] private CameraControl cameraControl;
 
     [Header("UI")]
     [SerializeField] private Text TimeText;
@@ -40,7 +38,9 @@ public class Timetable : MonoBehaviour
     private float baseAngle;
 
     private float WindStrength =>
-        skyManager != null ? skyManager.WindScale * 0.4f : 0f;
+        WeatherStateRegistry.Current != null
+            ? WeatherStateRegistry.Current.WindScale * 0.4f
+            : 0f;
 
     private void Awake()
     {
@@ -50,12 +50,29 @@ public class Timetable : MonoBehaviour
             volume.profile.TryGet(out whiteBalance);
     }
 
+    private void OnEnable()
+    {
+        Instance = this;
+        MapFocusRegistry.RegisterPresentation(this);
+    }
+
+    private void OnDisable()
+    {
+        MapFocusRegistry.UnregisterPresentation(this);
+    }
+
+    public void UpdateFocusedMap(MapBase map)
+    {
+        UpdateTempt(map);
+    }
+
     private void Update()
     {
-        if (skyManager == null || WindPointer == null)
+        IWeatherStateProvider weatherState = WeatherStateRegistry.Current;
+        if (weatherState == null || WindPointer == null)
             return;
 
-        float target = skyManager.WindTowardRight ? 0f : 180f;
+        float target = weatherState.WindTowardRight ? 0f : 180f;
 
         if (baseAngle != target)
             baseAngle = Mathf.MoveTowards(
@@ -96,15 +113,16 @@ public class Timetable : MonoBehaviour
 
     public void UpdateWeather()
     {
-        if (skyManager == null || normalSprite == null ||
+        IWeatherStateProvider weatherState = WeatherStateRegistry.Current;
+        if (weatherState == null || normalSprite == null ||
             WeatherText == null || WindText == null || CurrWeather == null)
             return;
 
-        int rain = skyManager.RainScale;
-        int snow = skyManager.SnowScale;
-        int hail = skyManager.HailScale;
+        int rain = weatherState.RainScale;
+        int snow = weatherState.SnowScale;
+        int hail = weatherState.HailScale;
 
-        if (skyManager.IsThunder)
+        if (weatherState.IsThunder)
         {
             WeatherText.text = "雷雨";
             CurrWeather.sprite = normalSprite.ThunderRain;
@@ -140,7 +158,7 @@ public class Timetable : MonoBehaviour
             CurrWeather.sprite = normalSprite.Clear;
         }
 
-        WindText.text = skyManager.WindScale.ToString();
+        WindText.text = weatherState.WindScale.ToString();
     }
 
     public void UpdateWeatherReport()
@@ -257,8 +275,7 @@ public class Timetable : MonoBehaviour
     public void UpdateTempt(MapBase tempt)
     {
         if (tempt == null ||
-            cameraControl == null ||
-            tempt != cameraControl.CurrMap ||
+            tempt != MapFocusRegistry.FocusedMap ||
             TemptMeter == null ||
             TemperatureText == null ||
             whiteBalance == null)

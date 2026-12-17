@@ -1,0 +1,611 @@
+﻿script_path,scene_component_instances,scene_count,scene_usage,prefab_component_instances,prefab_count,prefab_usage
+Assets/Editor/BuildCI.cs,0,0,,0,0,
+Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,0,0,,0,0,
+Assets/Editor/ConfigurePvZRenderer2D.cs,0,0,,0,0,
+Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,0,0,,0,0,
+Assets/Editor/DropCardRegistryServiceMigration.cs,0,0,,0,0,
+Assets/Editor/DropCardSpawnServiceMigration.cs,0,0,,0,0,
+Assets/Editor/FrontendCatalogSceneMigration.cs,0,0,,0,0,
+Assets/Editor/GLES2ShaderBuildProbe.cs,0,0,,0,0,
+Assets/Editor/GameManagerChooseSavePresentationMigration.cs,0,0,,0,0,
+Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,0,0,,0,0,
+Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,0,0,,0,0,
+Assets/Editor/GameSettingsStoreMigration.cs,0,0,,0,0,
+Assets/Editor/GlobalEffectStateServiceMigration.cs,0,0,,0,0,
+Assets/Editor/GlobalLightContextMigration.cs,0,0,,0,0,
+Assets/Editor/GloveSeedBankContextMigration.cs,0,0,,0,0,
+Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,0,0,,0,0,
+Assets/Editor/LVManagerSeedBankContextMigration.cs,0,0,,0,0,
+Assets/Editor/LevelPresentationAdapterMigration.cs,0,0,,0,0,
+Assets/Editor/LevelProgressStoreMigration.cs,0,0,,0,0,
+Assets/Editor/MapFocusRegistryMigration.cs,0,0,,0,0,
+Assets/Editor/MultiplayerCodePresentationMigration.cs,0,0,,0,0,
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,0,0,,0,0,
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,0,0,,0,0,
+Assets/Editor/NormalSpriteCatalogMigration.cs,0,0,,0,0,
+Assets/Editor/OnlineNetworkClientSeedBankContextMigration.cs,0,0,,0,0,
+Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs,0,0,,0,0,
+Assets/Editor/PlantCardPlacementContextMigration.cs,0,0,,0,0,
+Assets/Editor/PlantManagerSeedBankContextMigration.cs,0,0,,0,0,
+Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,0,0,,0,0,
+Assets/Editor/ProfileStorageServiceMigration.cs,0,0,,0,0,
+Assets/Editor/ProjectAuditRunner.cs,0,0,,0,0,
+Assets/Editor/SceneOwnershipReferenceAudit.cs,0,0,,0,0,
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,0,0,,0,0,
+Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,0,0,,0,0,
+Assets/Editor/SeedBankCardSelectionServiceMigration.cs,0,0,,0,0,
+Assets/Editor/SeedBankCardSlotAllocationServiceMigration.cs,0,0,,0,0,
+Assets/Editor/SeedBankCooldownServiceMigration.cs,0,0,,0,0,
+Assets/Editor/SeedBankResourceRulesMigration.cs,0,0,,0,0,
+Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs,0,0,,0,0,
+Assets/Editor/SeedBankSelectionPersistenceMigration.cs,0,0,,0,0,
+Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,0,0,,0,0,
+Assets/Editor/SkyManagerGameplayPortsMigration.cs,0,0,,0,0,
+Assets/Editor/StatsRecorderMigration.cs,0,0,,0,0,
+Assets/Editor/UIFocusOverlayMigration.cs,0,0,,0,0,
+Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,0,0,,0,0,
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,0,0,,0,0,
+Assets/Editor/VaseSeedBankContextMigration.cs,0,0,,0,0,
+Assets/Editor/WeatherPresentationPortMigration.cs,0,0,,0,0,
+Assets/Scripts/00_Core/AddUser.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/Allcoin.cs,0,0,,0,0,
+Assets/Scripts/00_Core/AudioConf.cs,0,0,,0,0,
+Assets/Scripts/00_Core/AudioManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/BootLoader/BootLoader.cs,1,1,Assets/Scenes/Boot.unity (1),0,0,
+Assets/Scripts/00_Core/Booty.cs,0,0,,1,1,Assets/GameObject/Booty.prefab (1)
+Assets/Scripts/00_Core/CameraControl.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/ChangeUser.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/ChooseSave.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/Coinbank.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/Diamond.cs,0,0,,1,1,Assets/GameObject/Diamond.prefab (1)
+Assets/Scripts/00_Core/EFAudio.cs,0,0,,1,1,Assets/GameObject/EFAudio.prefab (1)
+Assets/Scripts/00_Core/EditUser.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/FixedInfo.cs,0,0,,0,0,
+Assets/Scripts/00_Core/GameConf.cs,0,0,,0,0,
+Assets/Scripts/00_Core/GameManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/GameSettingsStore.cs,0,0,,0,0,
+Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/GlobalEffectStateService.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/GlobalLightContextRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/GloveSeedBankContextRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/GobalEffManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/Goldcoin.cs,0,0,,1,1,Assets/GameObject/Goldcoin.prefab (1)
+Assets/Scripts/00_Core/GuestPlayerSeedBankContextRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IGlobalEffectPresentation.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IGlobalEffectState.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IGlobalEffectStateUpdater.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IGlobalLightContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IGloveSeedBankContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IGuestPlayerSeedBankContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ILevelSeedBankContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IMapFocusPorts.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IMapSeriesSelectionContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IMultiplayerCodePresentation.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IMultiplayerConnectionFeedback.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IMultiplayerSessionService.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IPlantManagerSeedBankContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IPlantPlacementContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IPlayerManagerSeedBankContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IProfileSelectionPresentation.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IPvpTeamResolver.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankAuxiliaryPresentation.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankCardAnimationRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankCardChooserContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankCardInventoryContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankCardPlacementCancellationContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankCardSelectionPresentation.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankCommandContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankCooldownContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankNetworkContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankPersistenceContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankPlantTransformationContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankResourceAnchorContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankResourcePresentation.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankSettingsContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISeedBankVaseContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISkyManagerNetworkCommands.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISkySpectatorState.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ISkyWeatherAudioCommands.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IUIFocusOverlay.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IWeatherPresentation.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IWeatherStateProvider.cs,0,0,,0,0,
+Assets/Scripts/00_Core/IZombiePlacementContext.cs,0,0,,0,0,
+Assets/Scripts/00_Core/InputCompat.cs,0,0,,0,0,
+Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,0,0,,0,0,
+Assets/Scripts/00_Core/LevelProgressStore.cs,0,0,,0,0,
+Assets/Scripts/00_Core/LevelSeedBankContextRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/MapSeriesSelectionRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/MyTool.cs,0,0,,0,0,
+Assets/Scripts/00_Core/NormalSprite.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/NormalSpriteCatalog.cs,0,0,,0,0,
+Assets/Scripts/00_Core/PerformanceMode.cs,0,0,,0,0,
+Assets/Scripts/00_Core/PlantManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/PlantManagerSeedBankContextRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/PlayerManagerSeedBankContextRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ProfileSelectionPresentationRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ProfileStorageService.cs,0,0,,0,0,
+Assets/Scripts/00_Core/SceneInputCompat.cs,0,0,,0,0,
+Assets/Scripts/00_Core/SeedBankCardChooserContextRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/SeedBankCardPlacementCancellationRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/SeedBankCommandContextRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/SeedBankNetworkContextRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/SeedBankPersistenceContextRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/SeedBankResourceAnchorRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/SeedBankSettingsContextRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/SeedBankVaseContextRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/StartSceneManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/StatsManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/StatsRecorder.cs,0,0,,0,0,
+Assets/Scripts/00_Core/Sun.cs,0,0,,1,1,Assets/GameObject/Sun.prefab (1)
+Assets/Scripts/00_Core/SunPlantBase.cs,0,0,,0,0,
+Assets/Scripts/00_Core/TransformUtility.cs,0,0,,0,0,
+Assets/Scripts/00_Core/UIManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/00_Core/WeatherStateRegistry.cs,0,0,,0,0,
+Assets/Scripts/00_Core/ZombieManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/CombatEffects/ArmDropEF.cs,0,0,,1,1,Assets/GameObject/ArmDropEF.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/ArmDropParticle.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/CombatEffects/Basketball.cs,0,0,,1,1,Assets/GameObject/catapult_basketball.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/BigGreenStar.cs,0,0,,1,1,Assets/GameObject/BigGreenStar.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/BulletBase.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/CombatEffects/BulletPult.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/CombatEffects/Butter.cs,0,0,,1,1,Assets/GameObject/Butter.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/Cage.cs,0,0,,1,1,Assets/GameObject/Cage.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/CobCannonTarget.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/CombatEffects/Doom.cs,0,0,,1,1,Assets/GameObject/Doom.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/EFObj.cs,0,0,,1,1,Assets/GameObject/EFObj.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/EdgeJump.cs,4,1,Assets/Scenes/level0.unity (4),0,0,
+Assets/Scripts/01_Gameplay/CombatEffects/EnergyBall.cs,0,0,,1,1,Assets/GameObject/EnergyBall.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/EquipDropEF.cs,0,0,,1,1,Assets/GameObject/EquipDropEF.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/EquipDropParticle.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/CombatEffects/FirePea.cs,0,0,,1,1,Assets/GameObject/FirePea.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/Fume.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/CombatEffects/FumeParticle.cs,0,0,,1,1,Assets/GameObject/ShroomFumeParticle.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/GreenStar.cs,0,0,,1,1,Assets/GameObject/GreenStar.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/HailParticle.cs,0,0,,1,1,Assets/GameObject/HailParticle.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/HeadDropEF.cs,0,0,,1,1,Assets/GameObject/HeadDropEF.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/Icecone.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/CombatEffects/JalapenoBoom.cs,0,0,,1,1,Assets/GameObject/JalapenoBoom.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/JalapenoFire.cs,0,0,,1,1,Assets/GameObject/Jalapenofire.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/LVStartEF.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/CombatEffects/MelonParticle.cs,0,0,,1,1,Assets/GameObject/MelonParticle.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/Melt.cs,0,0,,1,1,Assets/GameObject/Melt.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/MeltPea.cs,0,0,,1,1,Assets/GameObject/MeltPea.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/NutParticle.cs,0,0,,1,1,Assets/GameObject/NutParticle.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/Pea.cs,0,0,,1,1,Assets/GameObject/Pea.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/PeaParticle.cs,0,0,,1,1,Assets/GameObject/PeaParticle.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/PotatoParticle.cs,0,0,,1,1,Assets/GameObject/PotatoParticle.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/PuffPaticle.cs,0,0,,1,1,Assets/GameObject/PuffParticle.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/RainCircle.cs,0,0,,1,1,Assets/GameObject/Rain_circle.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/RainSplash.cs,0,0,,1,1,Assets/GameObject/Rain_splash.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/ShroomPuff.cs,0,0,,1,1,Assets/GameObject/ShroomPuff.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/ShrromCircleParticle.cs,0,0,,1,1,Assets/GameObject/ShroomCircleParticle.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/SnowPea.cs,0,0,,1,1,Assets/GameObject/SnowPea.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/SnowpeaParticle.cs,0,0,,1,1,Assets/GameObject/SnowpeaParticle.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/Splash.cs,0,0,,1,1,Assets/GameObject/Splash.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/Star.cs,0,0,,1,1,Assets/GameObject/Star.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/StarParticle.cs,0,0,,1,1,Assets/GameObject/StarParticle.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/Thron.cs,0,0,,1,1,Assets/GameObject/Thorn.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/TrackBullet.cs,0,0,,1,1,Assets/GameObject/TrackBullet.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/WintermelonParticle.cs,0,0,,1,1,Assets/GameObject/WintermelonParticle.prefab (1)
+Assets/Scripts/01_Gameplay/CombatEffects/ZombieHeadParticle.cs,0,0,,1,1,Assets/GameObject/ZombieHeadParticle.prefab (1)
+Assets/Scripts/01_Gameplay/DropCardRegistryService.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/DropCardSpawnService.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/Plants/Blover.cs,0,0,,1,1,Assets/GameObject/Blover.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Cabbage.cs,0,0,,1,1,Assets/GameObject/Cabbage.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Cabbagepult.cs,0,0,,1,1,Assets/GameObject/Cabbagepult.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Cactus.cs,0,0,,1,1,Assets/GameObject/Cactus.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/CannonCob.cs,0,0,,1,1,Assets/GameObject/CannonCob.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Cattail.cs,0,0,,1,1,Assets/GameObject/Cattail.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Cherry.cs,0,0,,1,1,Assets/GameObject/CherryBomb.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Chomper.cs,0,0,,1,1,Assets/GameObject/Chomper.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Clematis.cs,0,0,,1,1,Assets/GameObject/Clematis.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/CobCannon.cs,0,0,,1,1,Assets/GameObject/CobCannon.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Coffeebean.cs,0,0,,1,1,Assets/GameObject/Coffeebean.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Cornpult.cs,0,0,,1,1,Assets/GameObject/Cornpult.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/DoomShroom.cs,0,0,,1,1,Assets/GameObject/DoomShroom.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/FumeShroom.cs,0,0,,1,1,Assets/GameObject/FumeShroom.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Garlic.cs,0,0,,1,1,Assets/GameObject/Garlic.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/GatlingPea.cs,0,0,,1,1,Assets/GameObject/GatlingPea.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/GloomShroom.cs,0,0,,1,1,Assets/GameObject/GloomShroom.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Glowstarfruit.cs,0,0,,1,1,Assets/GameObject/Glowstarfruit.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/GoldMagnet.cs,0,0,,1,1,Assets/GameObject/GoldMagnet.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Gravebuster.cs,0,0,,1,1,Assets/GameObject/Gravebuster.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Hepatica.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/Plants/Heronsbill.cs,0,0,,1,1,Assets/GameObject/Heronsbill.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/HypnoShroom.cs,0,0,,1,1,Assets/GameObject/HypnoShroom.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/IceShroom.cs,0,0,,1,1,Assets/GameObject/IceShroom.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Imitater.cs,0,0,,1,1,Assets/GameObject/Imitater.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Jalapeno.cs,0,0,,1,1,Assets/GameObject/Jalapeno.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/JellyShroom.cs,0,0,,1,1,Assets/GameObject/JellyShroom.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Kernal.cs,0,0,,1,1,Assets/GameObject/Kernal.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Lilypad.cs,0,0,,1,1,Assets/GameObject/LilyPad.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Magnetshroom.cs,0,0,,1,1,Assets/GameObject/Magnetshroom.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Marigold.cs,0,0,,1,1,Assets/GameObject/Marigold.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Melon.cs,0,0,,1,1,Assets/GameObject/Melon.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Melonpult.cs,0,0,,1,1,Assets/GameObject/Melonpult.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/MeltTorch.cs,0,0,,1,1,Assets/GameObject/MeltTorch.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Mint.cs,0,0,,1,1,Assets/GameObject/Mint.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/MoonTombStone.cs,0,0,,1,1,Assets/GameObject/MoonTmobStone.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/PeaShooter.cs,0,0,,1,1,Assets/GameObject/Peashooter.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/PlantAnimEvent.cs,2,2,Assets/Scenes/FrontendCatalog.unity (1);Assets/Scenes/level0.unity (1),66,61,Assets/GameObject/Blover.prefab (2);Assets/GameObject/Cabbagepult.prefab (1);Assets/GameObject/Cactus.prefab (1);Assets/GameObject/Caltrop.prefab (1);Assets/GameObject/Cattail.prefab (1);Assets/GameObject/CherryBomb.prefab (1);Assets/GameObject/Chomper.prefab (1);Assets/GameObject/Clematis.prefab (1);Assets/GameObject/CobCannon.prefab (1);Assets/GameObject/Coffeebean.prefab (1);Assets/GameObject/Cornpult.prefab (1);Assets/GameObject/Diamond.prefab (1);Assets/GameObject/DoomShroom.prefab (1);Assets/GameObject/FumeShroom.prefab (2);Assets/GameObject/Garlic.prefab (1);Assets/GameObject/GatlingPea.prefab (1);Assets/GameObject/GloomShroom.prefab (1);Assets/GameObject/Glowstarfruit.prefab (1);Assets/GameObject/GoldMagnet.prefab (1);Assets/GameObject/Gravebuster.prefab (1);Assets/GameObject/Heronsbill.prefab (1);Assets/GameObject/HypnoShroom.prefab (2);Assets/GameObject/IceShroom.prefab (2);Assets/GameObject/Imitater.prefab (1);Assets/GameObject/Jalapeno.prefab (1);Assets/GameObject/JellyShroom.prefab (1);Assets/GameObject/LilyPad.prefab (1);Assets/GameObject/Magnetshroom.prefab (1);Assets/GameObject/Marigold.prefab (1);Assets/GameObject/Melonpult.prefab (1);Assets/GameObject/MeltTorch.prefab (1);Assets/GameObject/Mint.prefab (1);Assets/GameObject/MoonTmobStone.prefab (1);Assets/GameObject/Peashooter.prefab (1);Assets/GameObject/Plantern.prefab (1);Assets/GameObject/Pot.prefab (1);Assets/GameObject/PotatoMine.prefab (1);Assets/GameObject/PuffShroom.prefab (1);Assets/GameObject/Pumpkin.prefab (2);Assets/GameObject/Repeater.prefab (1);Assets/GameObject/RottenImitater.prefab (1);Assets/GameObject/ScaredyShroom.prefab (1);Assets/GameObject/SeaShroom.prefab (1);Assets/GameObject/Silvercoin.prefab (1);Assets/GameObject/SnowPeaShooter.prefab (1);Assets/GameObject/SnowRepeater.prefab (1);Assets/GameObject/SpikeRock.prefab (1);Assets/GameObject/SplitPea.prefab (1);Assets/GameObject/Squash.prefab (1);Assets/GameObject/Starfruit.prefab (1);Assets/GameObject/Sun.prefab (1);Assets/GameObject/SunShroom.prefab (1);Assets/GameObject/Sunflower.prefab (1);Assets/GameObject/Tallnut.prefab (1);Assets/GameObject/Tanglekelp.prefab (1);Assets/GameObject/ThreePeater.prefab (1);Assets/GameObject/Torchwood.prefab (1);Assets/GameObject/TwinSunflower.prefab (1);Assets/GameObject/Umbrellaleaf.prefab (1);Assets/GameObject/Wallnut.prefab (1);Assets/GameObject/WinterMelon.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/PlantBase.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/Plants/PlantPlacementRules.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/Plants/PlantZombieAnimEvent.cs,0,0,,21,21,Assets/GameObject/CabbagepultZombie.prefab (1);Assets/GameObject/DoomShroomZombie.prefab (1);Assets/GameObject/FumeShroomZombie.prefab (1);Assets/GameObject/GatlingZombie.prefab (1);Assets/GameObject/GloomShroomZombie.prefab (1);Assets/GameObject/HypnoShroomZombie.prefab (1);Assets/GameObject/IceShroomZombie.prefab (1);Assets/GameObject/JalapenoZombie.prefab (1);Assets/GameObject/MelonpultZombie.prefab (1);Assets/GameObject/PeaShooterZombie.prefab (1);Assets/GameObject/RepeatertZombie.prefab (1);Assets/GameObject/SnowRepeaterZombie.prefab (1);Assets/GameObject/SnowpeaShooterZombie.prefab (1);Assets/GameObject/SquashZombie.prefab (1);Assets/GameObject/StarfruitZombie.prefab (1);Assets/GameObject/SunflowerZombie.prefab (1);Assets/GameObject/TallnutZombie.prefab (1);Assets/GameObject/TorchwoodZombie.prefab (1);Assets/GameObject/UmbrellaleafZombie.prefab (1);Assets/GameObject/WallnutZombie.prefab (1);Assets/GameObject/WinterMelonZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Plantern.cs,0,0,,1,1,Assets/GameObject/Plantern.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Pot.cs,0,0,,1,1,Assets/GameObject/Pot.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/PotatoMine.cs,0,0,,1,1,Assets/GameObject/PotatoMine.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/PuffShroom.cs,0,0,,1,1,Assets/GameObject/PuffShroom.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Pumpkin.cs,0,0,,1,1,Assets/GameObject/Pumpkin.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Repeater.cs,0,0,,1,1,Assets/GameObject/Repeater.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/RottenImitater.cs,0,0,,1,1,Assets/GameObject/RottenImitater.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/ScaredyShroom.cs,0,0,,1,1,Assets/GameObject/ScaredyShroom.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/SeaShroom.cs,0,0,,1,1,Assets/GameObject/SeaShroom.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/SnowRepeater.cs,0,0,,1,1,Assets/GameObject/SnowRepeater.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/SnowpeaShooter.cs,0,0,,1,1,Assets/GameObject/SnowPeaShooter.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Spike.cs,0,0,,1,1,Assets/GameObject/Caltrop.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/SpikeRock.cs,0,0,,1,1,Assets/GameObject/SpikeRock.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/SplitPea.cs,0,0,,1,1,Assets/GameObject/SplitPea.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Squash.cs,0,0,,1,1,Assets/GameObject/Squash.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Starfruit.cs,0,0,,1,1,Assets/GameObject/Starfruit.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/SunFlower.cs,0,0,,1,1,Assets/GameObject/Sunflower.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/SunShroom.cs,0,0,,1,1,Assets/GameObject/SunShroom.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Tallnut.cs,0,0,,1,1,Assets/GameObject/Tallnut.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Tanglekelp.cs,0,0,,1,1,Assets/GameObject/Tanglekelp.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Tanglekelpgrab.cs,0,0,,1,1,Assets/GameObject/Tanglekelpgrab.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/ThreePeater.cs,0,0,,1,1,Assets/GameObject/ThreePeater.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Torchwood.cs,0,0,,1,1,Assets/GameObject/Torchwood.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/TwinSunflower.cs,0,0,,1,1,Assets/GameObject/TwinSunflower.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Umbrellaleaf.cs,0,0,,1,1,Assets/GameObject/Umbrellaleaf.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/WallNut.cs,0,0,,1,1,Assets/GameObject/Wallnut.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/WinterMelonpult.cs,0,0,,1,1,Assets/GameObject/WinterMelon.prefab (1)
+Assets/Scripts/01_Gameplay/Plants/Wintermelon.cs,0,0,,1,1,Assets/GameObject/WinterMelon_0.prefab (1)
+Assets/Scripts/01_Gameplay/SeedBankCardSelectionService.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/SeedBankCardSlotAllocationService.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/SeedBankCooldownService.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/SeedBankResourceRules.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/SeedBankSelectionMessageFactory.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/SeedBankSelectionPersistenceService.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/World/BackSwamp.cs,0,0,,1,1,Assets/GameObject/BackSwamp.prefab (1)
+Assets/Scripts/01_Gameplay/World/BackYard.cs,0,0,,1,1,Assets/GameObject/BackYard.prefab (1)
+Assets/Scripts/01_Gameplay/World/Cloud.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/World/Crater.cs,0,0,,1,1,Assets/GameObject/Crater.prefab (1)
+Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/World/CustomTile.cs,0,0,,1,1,Assets/GameObject/CustomTile.prefab (1)
+Assets/Scripts/01_Gameplay/World/CustomYard.cs,0,0,,1,1,Assets/GameObject/CustomYard.prefab (1)
+Assets/Scripts/01_Gameplay/World/FallHail.cs,0,0,,1,1,Assets/GameObject/FallHail.prefab (1)
+Assets/Scripts/01_Gameplay/World/FlagMeter.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/World/Fog.cs,0,0,,7,7,Assets/GameObject/BackSwamp.prefab (1);Assets/GameObject/BackYard.prefab (1);Assets/GameObject/CustomYard.prefab (1);Assets/GameObject/FrontSwamp.prefab (1);Assets/GameObject/FrontYard.prefab (1);Assets/GameObject/PvPYard.prefab (1);Assets/GameObject/Roof.prefab (1)
+Assets/Scripts/01_Gameplay/World/FrontYard.cs,0,0,,1,1,Assets/GameObject/FrontYard.prefab (1)
+Assets/Scripts/01_Gameplay/World/FutureWeather.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/World/GobalLight.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/World/GraveStone.cs,0,0,,1,1,Assets/GameObject/GraveStone.prefab (1)
+Assets/Scripts/01_Gameplay/World/Grid.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/World/GridSelector.cs,0,0,,1,1,Assets/GameObject/GridSelector.prefab (1)
+Assets/Scripts/01_Gameplay/World/Iceroad.cs,0,0,,1,1,Assets/GameObject/Iceroad.prefab (1)
+Assets/Scripts/01_Gameplay/World/LV.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/World/LV2.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/World/LVFlag.cs,3,1,Assets/Scenes/level0.unity (3),1,1,Assets/GameObject/LVFlag.prefab (1)
+Assets/Scripts/01_Gameplay/World/LVInfo.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/World/Ladder.cs,0,0,,1,1,Assets/GameObject/Ladder.prefab (1)
+Assets/Scripts/01_Gameplay/World/LawnMower.cs,0,0,,2,2,Assets/GameObject/LawnMower.prefab (1);Assets/GameObject/RoofCleaner.prefab (1)
+Assets/Scripts/01_Gameplay/World/Lightning.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/World/LvItemManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/World/MapBase.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/World/MapCloud.cs,0,0,,1,1,Assets/GameObject/MapCloud.prefab (1)
+Assets/Scripts/01_Gameplay/World/MapInfoIcon.cs,0,0,,1,1,Assets/GameObject/MapInfoIcon.prefab (1)
+Assets/Scripts/01_Gameplay/World/MapManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/World/MapWall.cs,0,0,,15,6,Assets/GameObject/BackSwamp.prefab (1);Assets/GameObject/BackYard.prefab (2);Assets/GameObject/CustomYard.prefab (2);Assets/GameObject/FrontSwamp.prefab (2);Assets/GameObject/FrontYard.prefab (2);Assets/GameObject/Roof.prefab (6)
+Assets/Scripts/01_Gameplay/World/Obstacle.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/World/PoolCleaner.cs,0,0,,1,1,Assets/GameObject/PoolCleaner.prefab (1)
+Assets/Scripts/01_Gameplay/World/PoolManager.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/World/Portal.cs,0,0,,3,3,Assets/GameObject/CirclePortal.prefab (1);Assets/GameObject/RhombusPortal.prefab (1);Assets/GameObject/SquarePortal.prefab (1)
+Assets/Scripts/01_Gameplay/World/PortalController.cs,0,0,,1,1,Assets/GameObject/PortalController.prefab (1)
+Assets/Scripts/01_Gameplay/World/Puddle.cs,0,0,,1,1,Assets/GameObject/Puddle.prefab (1)
+Assets/Scripts/01_Gameplay/World/Roof.cs,0,0,,1,1,Assets/GameObject/Roof.prefab (1)
+Assets/Scripts/01_Gameplay/World/Silvercoin.cs,0,0,,1,1,Assets/GameObject/Silvercoin.prefab (1)
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/World/Sled.cs,0,0,,1,1,Assets/GameObject/Zombie_Sled.prefab (1)
+Assets/Scripts/01_Gameplay/World/Snow.cs,0,0,,2,1,Assets/GameObject/Snows.prefab (2)
+Assets/Scripts/01_Gameplay/World/SteelWheel.cs,0,0,,1,1,Assets/GameObject/Steelwheel.prefab (1)
+Assets/Scripts/01_Gameplay/World/SubLv.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/World/SwampFront.cs,0,0,,1,1,Assets/GameObject/FrontSwamp.prefab (1)
+Assets/Scripts/01_Gameplay/World/SwampStone.cs,0,0,,2,2,Assets/GameObject/BackSwamp.prefab (1);Assets/GameObject/FrontSwamp.prefab (1)
+Assets/Scripts/01_Gameplay/World/Timetable.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/01_Gameplay/World/Vase.cs,0,0,,1,1,Assets/GameObject/ScaryPot.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/BalloonZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_balloon.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/BloverZombie.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/Zombies/BobsledZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_bobsled.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/BungiZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_bungi.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/CabbagepultZombie.cs,0,0,,1,1,Assets/GameObject/CabbagepultZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/CatapultZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_catapult.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/CharredCatapult.cs,0,0,,1,1,Assets/GameObject/Zombie_charred_catapult.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/CharredDigger.cs,0,0,,1,1,Assets/GameObject/Zombie_charred_digger.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/CharredGargantuar.cs,0,0,,1,1,Assets/GameObject/Zombie_charred_gargantuar.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/CharredImp.cs,0,0,,1,1,Assets/GameObject/Zombie_charred_imp.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/CharredNormal.cs,0,0,,1,1,Assets/GameObject/Zombie_charred.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/CharredZombie.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/Zombies/CharredZombie1.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/Zombies/CharredZomboni.cs,0,0,,1,1,Assets/GameObject/Zombie_charred_Zomboni.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/CornpultZombie.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/Zombies/Crocodile.cs,0,0,,1,1,Assets/GameObject/Swamp_crocodile.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/DancerZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_dancer.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/DiggerZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_digger.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/DolphinriderZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_dolphinrider.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/DoomShroomZombie.cs,0,0,,1,1,Assets/GameObject/DoomShroomZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/FootballZombie.cs,0,0,,2,2,Assets/GameObject/Zombie_blackFootball.prefab (1);Assets/GameObject/Zombie_football.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/FumeShroomZombie.cs,0,0,,1,1,Assets/GameObject/FumeShroomZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/Gargantuar.cs,0,0,,1,1,Assets/GameObject/Zombie_gargantuar.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/GatlingZombie.cs,0,0,,1,1,Assets/GameObject/GatlingZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/Ghost.cs,0,0,,1,1,Assets/GameObject/Swamp_ghost.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/GloomShroomZombie.cs,0,0,,1,1,Assets/GameObject/GloomShroomZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/HypnoShroomZombie.cs,0,0,,1,1,Assets/GameObject/HypnoShroomZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/IZombieBrain.cs,0,0,,1,1,Assets/GameObject/IZombieBrain.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/IceShroomZombie.cs,0,0,,1,1,Assets/GameObject/IceShroomZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/ImpZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_imp.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/JackboxZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_jackbox.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/JacksonZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_jackson.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/JalapenoZombie.cs,0,0,,1,1,Assets/GameObject/JalapenoZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/LadderZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_ladder.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/MelonpultZombie.cs,0,0,,1,1,Assets/GameObject/MelonpultZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/PaperZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_paper.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/PeaShooterZombie.cs,0,0,,1,1,Assets/GameObject/PeaShooterZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/PlantZombie.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/Zombies/PogoZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_pogo.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/Polevaulter.cs,0,0,,1,1,Assets/GameObject/Zombie_polevaulter.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/PvPTarget.cs,0,0,,1,1,Assets/GameObject/PvPTarget.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/RepeaterZombie.cs,0,0,,1,1,Assets/GameObject/RepeatertZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/RoadrollerZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_roadroller.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/SlimeZombie.cs,0,0,,1,1,Assets/GameObject/Swamp_slime.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/SnorkleZombie.cs,0,0,,1,1,Assets/GameObject/Zombie_snorkle.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/SnowRepeaterZombie.cs,0,0,,1,1,Assets/GameObject/SnowRepeaterZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/SnowpeaShooterZombie.cs,0,0,,1,1,Assets/GameObject/SnowpeaShooterZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/SquashZombie.cs,0,0,,1,1,Assets/GameObject/SquashZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/StarfruitZombie.cs,0,0,,1,1,Assets/GameObject/StarfruitZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/StarveZombie.cs,0,0,,1,1,Assets/GameObject/Swamp_starve.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/SunflowerZombie.cs,0,0,,1,1,Assets/GameObject/SunflowerZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/SwampGargantuar.cs,0,0,,1,1,Assets/GameObject/Swamp_gargantuar.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/SwampZombie.cs,0,0,,1,1,Assets/GameObject/Swamp_zombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/TallnutZombie.cs,0,0,,1,1,Assets/GameObject/TallnutZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/TorchwoodZombie.cs,0,0,,1,1,Assets/GameObject/TorchwoodZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/UmbrellaleafZombie.cs,0,0,,1,1,Assets/GameObject/UmbrellaleafZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/WallnutZombie.cs,0,0,,1,1,Assets/GameObject/WallnutZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/WintermelonZombie.cs,0,0,,1,1,Assets/GameObject/WinterMelonZombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/Yeti.cs,0,0,,1,1,Assets/GameObject/Zombie_yeti.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/Zamboni.cs,0,0,,1,1,Assets/GameObject/Zombie_zamboni.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/Zombie.cs,0,0,,1,1,Assets/GameObject/Zombie.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/ZombieAnimEvent.cs,0,0,,51,51,Assets/GameObject/CabbagepultZombie.prefab (1);Assets/GameObject/DoomShroomZombie.prefab (1);Assets/GameObject/FumeShroomZombie.prefab (1);Assets/GameObject/GatlingZombie.prefab (1);Assets/GameObject/GloomShroomZombie.prefab (1);Assets/GameObject/HypnoShroomZombie.prefab (1);Assets/GameObject/IZombieBrain.prefab (1);Assets/GameObject/IceShroomZombie.prefab (1);Assets/GameObject/JalapenoZombie.prefab (1);Assets/GameObject/MelonpultZombie.prefab (1);Assets/GameObject/PeaShooterZombie.prefab (1);Assets/GameObject/PvPTarget.prefab (1);Assets/GameObject/RepeatertZombie.prefab (1);Assets/GameObject/SnowRepeaterZombie.prefab (1);Assets/GameObject/SnowpeaShooterZombie.prefab (1);Assets/GameObject/SquashZombie.prefab (1);Assets/GameObject/StarfruitZombie.prefab (1);Assets/GameObject/SunflowerZombie.prefab (1);Assets/GameObject/Swamp_crocodile.prefab (1);Assets/GameObject/Swamp_gargantuar.prefab (1);Assets/GameObject/Swamp_ghost.prefab (1);Assets/GameObject/Swamp_slime.prefab (1);Assets/GameObject/Swamp_starve.prefab (1);Assets/GameObject/Swamp_zombie.prefab (1);Assets/GameObject/TallnutZombie.prefab (1);Assets/GameObject/TorchwoodZombie.prefab (1);Assets/GameObject/UmbrellaleafZombie.prefab (1);Assets/GameObject/WallnutZombie.prefab (1);Assets/GameObject/WinterMelonZombie.prefab (1);Assets/GameObject/Zombie.prefab (1);Assets/GameObject/Zombie_balloon.prefab (1);Assets/GameObject/Zombie_blackFootball.prefab (1);Assets/GameObject/Zombie_bobsled.prefab (1);Assets/GameObject/Zombie_bungi.prefab (1);Assets/GameObject/Zombie_catapult.prefab (1);Assets/GameObject/Zombie_dancer.prefab (1);Assets/GameObject/Zombie_digger.prefab (1);Assets/GameObject/Zombie_dolphinrider.prefab (1);Assets/GameObject/Zombie_football.prefab (1);Assets/GameObject/Zombie_gargantuar.prefab (1);Assets/GameObject/Zombie_imp.prefab (1);Assets/GameObject/Zombie_jackbox.prefab (1);Assets/GameObject/Zombie_jackson.prefab (1);Assets/GameObject/Zombie_ladder.prefab (1);Assets/GameObject/Zombie_paper.prefab (1);Assets/GameObject/Zombie_pogo.prefab (1);Assets/GameObject/Zombie_polevaulter.prefab (1);Assets/GameObject/Zombie_roadroller.prefab (1);Assets/GameObject/Zombie_snorkle.prefab (1);Assets/GameObject/Zombie_yeti.prefab (1);Assets/GameObject/Zombie_zamboni.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/ZombieBase.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/Zombies/ZombieOutGround.cs,0,0,,1,1,Assets/GameObject/ZombieOutGround.prefab (1)
+Assets/Scripts/01_Gameplay/Zombies/ZombiePlacementService.cs,0,0,,0,0,
+Assets/Scripts/02_StartScene/AcvmentBackBtn.cs,1,1,Assets/Scenes/FrontendCatalog.unity (1),0,0,
+Assets/Scripts/02_StartScene/AcvmentBtn.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/02_StartScene/Adventure.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/02_StartScene/AdventureHand.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/02_StartScene/Almanac.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/02_StartScene/AlmanacAllBtn.cs,9,1,Assets/Scenes/FrontendCatalog.unity (9),0,0,
+Assets/Scripts/02_StartScene/AlmanacCardSlot.cs,0,0,,1,1,Assets/GameObject/AlmanacCard.prefab (1)
+Assets/Scripts/02_StartScene/AlmanacScence.cs,1,1,Assets/Scenes/FrontendCatalog.unity (1),0,0,
+Assets/Scripts/02_StartScene/AlmcPlantLoader.cs,1,1,Assets/Scenes/FrontendCatalog.unity (1),0,0,
+Assets/Scripts/02_StartScene/CustomBtn.cs,4,1,Assets/Scenes/level0.unity (4),0,0,
+Assets/Scripts/02_StartScene/CustomScence.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs,0,0,,0,0,
+Assets/Scripts/02_StartScene/GoodsType.cs,0,0,,0,0,
+Assets/Scripts/02_StartScene/Helps.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/02_StartScene/MapStoneBase.cs,2,1,Assets/Scenes/level0.unity (2),0,0,
+Assets/Scripts/02_StartScene/MultiplayerBackButton.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/02_StartScene/Options.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/02_StartScene/Quit.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/02_StartScene/SelectMap.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/02_StartScene/Store.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/02_StartScene/StoreButton.cs,3,1,Assets/Scenes/FrontendCatalog.unity (3),0,0,
+Assets/Scripts/02_StartScene/StoreGoods.cs,18,1,Assets/Scenes/FrontendCatalog.unity (18),0,0,
+Assets/Scripts/02_StartScene/StoreScence.cs,1,1,Assets/Scenes/FrontendCatalog.unity (1),0,0,
+Assets/Scripts/02_StartScene/SwampStone.cs,0,0,,0,0,
+Assets/Scripts/02_StartScene/YardStone.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/ChatInput.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/ChatText.cs,0,0,,1,1,Assets/GameObject/ChatText.prefab (1)
+Assets/Scripts/03_Multiplayer/ChatTextGroup.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/Messages/AddCardBag.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/CardSpawn.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/ClickedSun.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/CommandBag.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/ConnectInfo.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/FallHailSpawn.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/FlagMeterSyn.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/GameOver.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/GetAcvment.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/GraveStoneSpawn.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/JoinSpecApply.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/JoinTeamApply.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/LightingSpawn.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/LoadLVBag.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/MeltSpawn.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/OnlineAuthProtocol.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/OnlinePlayerInfo.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/PlantPreview.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/PlantSpawn.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/PlayerMap.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/PortalSpawn.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/PrivateChatMsg.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/PuddleSpawn.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/PvPModeSyn.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/PvPTeamList.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/ReConnectInfo.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/SelectCard.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/SelectPrepare.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/ShovelPreview.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/SlotMchBag.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/SpectList.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/SunNumBag.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/SunSpawn.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/SynBooty.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/SynGrid.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/SynItem.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/SynMap.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/TimeCmd.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/TimetableSyn.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/ToolApply.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/UpdateCardCD.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/VaseSpawn.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/WaitReconnectBag.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/WaveComing.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/WeatherChange.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/ZombiePreview.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/ZombieSpawn.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/Messages/ZombieSpawnApply.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/MultiplayerButton.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/EditorNullReferenceDetector.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/HostButtonOnline.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/JoinButtonOnline.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs,4,1,Assets/Scenes/level0.unity (4),0,0,
+Assets/Scripts/03_Multiplayer/OutChatTextGroup.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/PlayerList.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/PlayerManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/PlayerShow.cs,4,1,Assets/Scenes/level0.unity (4),0,0,
+Assets/Scripts/03_Multiplayer/PvPButton.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/PvPSelector.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/PvpYard.cs,0,0,,1,1,Assets/GameObject/PvPYard.prefab (1)
+Assets/Scripts/03_Multiplayer/ReConnect.cs,2,1,Assets/Scenes/level0.unity (2),0,0,
+Assets/Scripts/03_Multiplayer/SpectatorList.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/lan/HostButton.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/lan/JoinButton.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/lan/LeaveGameButton.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/local/Control/GuestControlProfile.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/local/Control/GuestControlsOptions.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/local/Control/GuestInput.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/local/Control/GuestInputDebug.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/03_Multiplayer/local/GuestPlayer.cs,0,0,,0,0,
+Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/04_Save/Models/CustomLevelSave.cs,0,0,,0,0,
+Assets/Scripts/04_Save/Models/CustomMapSave.cs,0,0,,0,0,
+Assets/Scripts/04_Save/Models/LvSave.cs,0,0,,0,0,
+Assets/Scripts/04_Save/Models/LvSeries.cs,0,0,,0,0,
+Assets/Scripts/04_Save/Models/PlantStats.cs,0,0,,0,0,
+Assets/Scripts/04_Save/Models/SettingSave.cs,0,0,,0,0,
+Assets/Scripts/04_Save/Models/StatsAndAcvSave.cs,0,0,,0,0,
+Assets/Scripts/04_Save/Models/UserSave.cs,0,0,,0,0,
+Assets/Scripts/04_Save/Models/ZombieStats.cs,0,0,,0,0,
+Assets/Scripts/05_UI/AcvmentManager.cs,1,1,Assets/Scenes/FrontendCatalog.unity (1),0,0,
+Assets/Scripts/05_UI/AwardScence.cs,1,1,Assets/Scenes/FrontendCatalog.unity (1),0,0,
+Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/BigTitle.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/ConfirmPanel.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/ConveyorBelt.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/CrazyDave.cs,1,1,Assets/Scenes/FrontendCatalog.unity (1),0,0,
+Assets/Scripts/05_UI/CreatePanel.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/CustomLevelPanel.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/CustomSaveOption.cs,0,0,,1,1,Assets/GameObject/CustomMapOption.prefab (1)
+Assets/Scripts/05_UI/EffectPanel.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/FadeEffPanel.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/FpsDisplay.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/Glove.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,0,0,,0,0,
+Assets/Scripts/05_UI/LevelDisPlay.cs,4,1,Assets/Scenes/level0.unity (4),0,0,
+Assets/Scripts/05_UI/LevelSelector.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/LogPanel.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/MailboxTable.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/MoreGameBackButton.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/MoreGameButton.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/NextWaveBtn.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/OverPanel.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/PlantCard.cs,0,0,,1,1,Assets/GameObject/card.prefab (1)
+Assets/Scripts/05_UI/SaveOption.cs,0,0,,1,1,Assets/GameObject/SaveOption.prefab (1)
+Assets/Scripts/05_UI/SeedBank.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/SeedCChangePage.cs,8,1,Assets/Scenes/level0.unity (8),0,0,
+Assets/Scripts/05_UI/SeedChooser.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/SetPanel.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/Shovel.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/SkipRestBtn.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/SlotMachine.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/SlotMachineCard.cs,0,0,,0,0,
+Assets/Scripts/05_UI/StartButton.cs,2,1,Assets/Scenes/level0.unity (2),0,0,
+Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/UIPlantCard.cs,4,1,Assets/Scenes/level0.unity (4),1,1,Assets/GameObject/UICard.prefab (1)
+Assets/Scripts/05_UI/UIPlantCardAnimation.cs,0,0,,1,1,Assets/GameObject/cardAnimation.prefab (1)
+Assets/Scripts/05_UI/UIPlantCardNC.cs,120,1,Assets/Scenes/level0.unity (120),0,0,
+Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/05_UI/ZombieChooser.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/06_Types/Acvname.cs,0,0,,0,0,
+Assets/Scripts/06_Types/BankType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/BgmType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/BobsledType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/BootySprite.cs,0,0,,0,0,
+Assets/Scripts/06_Types/BungiZombieType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/CardState.cs,0,0,,0,0,
+Assets/Scripts/06_Types/CardType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/CatapultZombieType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/FootballZombieType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/GargantuarType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/GobalEffect.cs,0,0,,0,0,
+Assets/Scripts/06_Types/LVSpState.cs,0,0,,0,0,
+Assets/Scripts/06_Types/LVState.cs,0,0,,0,0,
+Assets/Scripts/06_Types/LVType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/LikeTmptType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/MapSeries.cs,0,0,,0,0,
+Assets/Scripts/06_Types/MapType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/NormalZombieType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/PlantType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/PvPMode.cs,0,0,,0,0,
+Assets/Scripts/06_Types/SeedBankType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/SnorkleType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/SpItem.cs,0,0,,0,0,
+Assets/Scripts/06_Types/SpawnCardType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/StatsEnum.cs,0,0,,0,0,
+Assets/Scripts/06_Types/SunType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/SwampGargantuarType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/SwampZombieType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/SynItemType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/TeamType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/TileType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/ToolType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/VaseType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/WeatherType.cs,0,0,,0,0,
+Assets/Scripts/06_Types/ZombieState.cs,0,0,,0,0,
+Assets/Scripts/06_Types/ZombieType.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfAsset.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfAssocList.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfClip.cs,1,1,Assets/Scenes/level0.unity (1),4,4,Assets/GameObject/Clematis.prefab (1);Assets/GameObject/EFObj.prefab (1);Assets/GameObject/Heronsbill.prefab (1);Assets/GameObject/Zombie_digger.prefab (1)
+Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfClipController.cs,1,1,Assets/Scenes/level0.unity (1),4,4,Assets/GameObject/Clematis.prefab (1);Assets/GameObject/EFObj.prefab (1);Assets/GameObject/Heronsbill.prefab (1);Assets/GameObject/Zombie_digger.prefab (1)
+Assets/Scripts/07_Framework/FTRuntime/SwfDisplayNameAttribute.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfFloatRangeAttribute.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfIntRangeAttribute.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfList.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfManager.cs,1,1,Assets/Scenes/level0.unity (1),0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfPowerOfTwoIfAttribute.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfReadOnlyAttribute.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfSettings.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfSettingsData.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfSortingLayerAttribute.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfUtils.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfVersion.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfWaitExtensions.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfWaitPlayStopped.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfWaitRewindPlaying.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfWaitStopOrRewindPlaying.cs,0,0,,0,0,
+Assets/Scripts/07_Framework/FTRuntime/SwfWaitStopPlaying.cs,0,0,,0,0,
+Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs,9,2,Assets/Scenes/FrontendCatalog.unity (1);Assets/Scenes/level0.unity (8),158,94,Assets/GameObject/Blover.prefab (2);Assets/GameObject/Cabbagepult.prefab (2);Assets/GameObject/CabbagepultZombie.prefab (1);Assets/GameObject/Cactus.prefab (2);Assets/GameObject/Caltrop.prefab (2);Assets/GameObject/Cattail.prefab (2);Assets/GameObject/CherryBomb.prefab (3);Assets/GameObject/Chomper.prefab (2);Assets/GameObject/Clematis.prefab (2);Assets/GameObject/CobCannon.prefab (2);Assets/GameObject/Coffeebean.prefab (2);Assets/GameObject/Cornpult.prefab (2);Assets/GameObject/Diamond.prefab (1);Assets/GameObject/DoomShroom.prefab (2);Assets/GameObject/DoomShroomZombie.prefab (1);Assets/GameObject/FirePea.prefab (2);Assets/GameObject/FumeShroom.prefab (2);Assets/GameObject/FumeShroomZombie.prefab (1);Assets/GameObject/Garlic.prefab (2);Assets/GameObject/GatlingPea.prefab (2);Assets/GameObject/GatlingZombie.prefab (1);Assets/GameObject/GloomShroom.prefab (2);Assets/GameObject/GloomShroomZombie.prefab (1);Assets/GameObject/Glowstarfruit.prefab (2);Assets/GameObject/GoldMagnet.prefab (2);Assets/GameObject/Goldcoin.prefab (1);Assets/GameObject/Gravebuster.prefab (2);Assets/GameObject/Heronsbill.prefab (1);Assets/GameObject/HypnoShroom.prefab (2);Assets/GameObject/HypnoShroomZombie.prefab (1);Assets/GameObject/IceShroom.prefab (2);Assets/GameObject/IceShroomZombie.prefab (1);Assets/GameObject/Imitater.prefab (2);Assets/GameObject/Jalapeno.prefab (2);Assets/GameObject/JalapenoZombie.prefab (1);Assets/GameObject/Jalapenofire.prefab (1);Assets/GameObject/JellyShroom.prefab (2);Assets/GameObject/LilyPad.prefab (2);Assets/GameObject/Magnetshroom.prefab (2);Assets/GameObject/Marigold.prefab (2);Assets/GameObject/Melonpult.prefab (2);Assets/GameObject/MelonpultZombie.prefab (1);Assets/GameObject/MeltPea.prefab (1);Assets/GameObject/MeltTorch.prefab (2);Assets/GameObject/Mint.prefab (2);Assets/GameObject/MoonTmobStone.prefab (2);Assets/GameObject/PeaShooterZombie.prefab (1);Assets/GameObject/Peashooter.prefab (2);Assets/GameObject/Plantern.prefab (2);Assets/GameObject/Pot.prefab (2);Assets/GameObject/PotatoMine.prefab (2);Assets/GameObject/PuffShroom.prefab (2);Assets/GameObject/Pumpkin.prefab (3);Assets/GameObject/Rain_circle.prefab (1);Assets/GameObject/Rain_splash.prefab (1);Assets/GameObject/Repeater.prefab (2);Assets/GameObject/RepeatertZombie.prefab (1);Assets/GameObject/RottenImitater.prefab (2);Assets/GameObject/ScaredyShroom.prefab (2);Assets/GameObject/SeaShroom.prefab (2);Assets/GameObject/Silvercoin.prefab (1);Assets/GameObject/SnowPeaShooter.prefab (2);Assets/GameObject/SnowRepeater.prefab (2);Assets/GameObject/SnowRepeaterZombie.prefab (1);Assets/GameObject/SnowpeaShooterZombie.prefab (1);Assets/GameObject/SpikeRock.prefab (2);Assets/GameObject/Splash.prefab (1);Assets/GameObject/SplitPea.prefab (3);Assets/GameObject/Squash.prefab (2);Assets/GameObject/SquashZombie.prefab (1);Assets/GameObject/Starfruit.prefab (2);Assets/GameObject/StarfruitZombie.prefab (1);Assets/GameObject/Sun.prefab (1);Assets/GameObject/SunShroom.prefab (2);Assets/GameObject/Sunflower.prefab (2);Assets/GameObject/SunflowerZombie.prefab (1);Assets/GameObject/Tallnut.prefab (2);Assets/GameObject/TallnutZombie.prefab (1);Assets/GameObject/Tanglekelp.prefab (2);Assets/GameObject/ThreePeater.prefab (4);Assets/GameObject/Torchwood.prefab (2);Assets/GameObject/TorchwoodZombie.prefab (1);Assets/GameObject/TwinSunflower.prefab (3);Assets/GameObject/Umbrellaleaf.prefab (2);Assets/GameObject/UmbrellaleafZombie.prefab (1);Assets/GameObject/Wallnut.prefab (2);Assets/GameObject/WallnutZombie.prefab (1);Assets/GameObject/WinterMelon.prefab (2);Assets/GameObject/WinterMelonZombie.prefab (1);Assets/GameObject/Zombie_charred_Zomboni.prefab (1);Assets/GameObject/Zombie_charred_catapult.prefab (1);Assets/GameObject/Zombie_charred_digger.prefab (1);Assets/GameObject/Zombie_charred_gargantuar.prefab (1);Assets/GameObject/Zombie_charred_imp.prefab (1)
+Assets/Scripts/09_Framework/FlashTools/PurpleFlowerLogic.cs,0,0,,0,0,
+Assets/Scripts/99_Meta/Properties/AssemblyInfo.cs,0,0,,0,0,

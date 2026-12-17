@@ -1,0 +1,31 @@
+# Multiplayer connection architecture migration
+
+- Canvas identity preserved: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-914-0`
+- MultiplayerUI identity preserved as the UnityEvent compatibility facade: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-196579827-0`
+- New connection forms adapter identity: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-196579834-0`
+- New session service identity: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-196579833-0`
+- New connection feedback adapter identity: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-196579835-0`
+- Existing code presentation adapter identity preserved: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-196579832-0`
+- Before/after migration, form and CodeButton GameObjects, component GlobalObjectIds, activeSelf, serialized RectTransform, Button, Image, TMP, sprite references and nested persistent UnityEvent data are compared exactly.
+- Nine original TMP_InputField component references moved from MultiplayerUI to the form adapter; all nine remain distinct and in their original form roots.
+- Four status TMP fields remain explicitly null because level0 contains no dedicated status text objects. Errors fall back to the existing LogPanel through the feedback adapter; progress/success text is not surfaced until a designed inline status view exists. No visual elements or layout were invented.
+- A TMP_Text inventory of all four connection form roots found no dedicated status/error/message text object; input labels/placeholders are recorded in `MultiplayerConnectionStatus-TMP-inventory.csv`.
+- Existing error display chain is preserved and validated: UIManager `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5764-0` -> LogPanel `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-6016-0` -> Text `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-2092101504-0` and Confirm Button `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-1554633400-0`; the button still targets LogPanel.Confirm.
+- The default port remains 7777 and all existing form reset/default behaviors are covered by the Preview Scene test.
+- MultiplayerUI now consumes IMultiplayerConnectionForms, IMultiplayerSessionService, IMultiplayerConnectionFeedback and IMultiplayerCodePresentation; it no longer references GameManager, OnlineNetworkServer, OnlineNetworkClient, NetworkManager, TMP or UnityWebRequest.
+- MultiplayerSessionService owns LAN/Relay start/join/leave and cancellation access to existing network services.
+- Disabling/destroying the session service aborts pending public-IP HTTP, Relay host allocation and client-only join handshakes before releasing event subscriptions; post-await guards close a host or cancel a client if the service became inactive before completion. Established sessions are not shut down by this lifecycle cleanup.
+- Public-IP HTTP lookup is owned by MultiplayerSessionService, with request-generation invalidation and UnityWebRequest.Abort on navigation or service disable; MultiplayerUI no longer owns HTTP/network access.
+- Relay max-connections configuration moved from MultiplayerUI to MultiplayerSessionService without changing its effective value: 3.
+- Port defaults/range parsing live in the forms adapter; IP parsing and local connection validation live in the session service.
+- OnlineNetworkClient raises connection/message/confirm events; the session service forwards them and MultiplayerConnectionFeedbackAdapter presents them through the existing UIManager.LogPanel. The client no longer references UIManager or MultiplayerUI.
+- OnlineNetworkClient Relay allocation awaits are generation-guarded; navigation/destruction cancellation prevents a stale allocation from starting a client.
+- OnlineNetworkClient destruction cancels pending client-only joins or closes a connected client-only session without shutting down a host/server role.
+- Eight persistent Button UnityEvents remain on the original MultiplayerUI component; each source Button fileID, owning form root, listener index, target and method are validated exactly: CloseJoinCanvas, CloseRelayHostCanvas, CreateRelayGame, CloseRelayJoinCanvas, CloseHostCanvas, JoinRelayGame, JoinGame, CreateGame.
+- Preview Scene tests cover form data/reset/visibility, duplicate LAN/Relay join clicks, LAN/Relay handshake cancellation on navigation, public-IP cancellation state, UI disable/destroy cancellation handler, service errors and failed code presentation.
+- Preview Scene integration verifies OnlineNetworkClient-to-session event forwarding exactly once, duplicate-subscription prevention, client-instance replacement, disabled/destroyed-client cleanup, and the actual connection-established, server-rejection and timeout event producers.
+- Feedback Preview Scene verifies actual LogPanel display/confirmation and reconnect gating; MultiplayerUI integration verifies feedback routing and form closure on connection-established events.
+- Scene identity and persistent UnityEvent before/after migration comparison: PASS
+- Migration rollback restores the exact original scene bytes and reloads the asset if any post-save validation fails.
+- Unity YAML whitespace suffixes are restored from the pre-migration byte snapshot; newly inserted adapter blocks remain whitespace-clean.
+- No live Relay service or Play Mode connection was executed by this Editor audit.
