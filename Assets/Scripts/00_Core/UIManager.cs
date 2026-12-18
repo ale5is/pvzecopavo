@@ -14,8 +14,8 @@ public class UIManager : MonoBehaviour
     private GameManager gameManager => GameManager.Instance;
     private LVManager lvManager => LVManager.Instance;
     private AudioManager audioManager => AudioManager.Instance;
-    [SerializeField] public SeedChooser seedChooser;
-    [SerializeField] public ZombieChooser zombieChooser;
+    private IChooserPresentation chooserPresentationOwner;
+    public IChooserPresentation ChooserPresentation => chooserPresentationOwner;
     private IBattleEntryPresentation battleEntryPresentationOwner;
 
     [Header("UI Principal")]
@@ -106,6 +106,16 @@ public class UIManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        IChooserPresentation[] chooserPresentations = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IChooserPresentation>().ToArray();
+        if (chooserPresentations.Length > 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one chooser presentation provider in the Canvas hierarchy.", this);
+        }
+        else if (chooserPresentations.Length == 1)
+        {
+            chooserPresentationOwner = chooserPresentations[0];
+        }
         IBattleEntryPresentation[] battleEntryPresentations = GetComponentsInChildren<MonoBehaviour>(true)
             .OfType<IBattleEntryPresentation>().ToArray();
         if (battleEntryPresentations.Length > 1)
@@ -274,6 +284,7 @@ public class UIManager : MonoBehaviour
         outChatMessagePresentationOwner = null;
         ChatTextHistoryPresentationRegistry.Unregister(chatTextHistoryPresentationOwner);
         chatTextHistoryPresentationOwner = null;
+        chooserPresentationOwner = null;
         battleEntryPresentationOwner = null;
         if (Instance == this)
         {
@@ -287,52 +298,12 @@ public class UIManager : MonoBehaviour
 
     public void SetChooserType(SeedBankType type)
     {
-        if (seedChooser == null || zombieChooser == null)
-        {
-            return;
-        }
-
-        if (type == SeedBankType.SunBank)
-        {
-            seedChooser.gameObject.SetActive(true);
-            zombieChooser.gameObject.SetActive(false);
-
-            if (seedChooser.ChangeChooserBtn != null)
-                seedChooser.ChangeChooserBtn.gameObject.SetActive(false);
-            if (zombieChooser.ChangeChooserBtn != null)
-                zombieChooser.ChangeChooserBtn.gameObject.SetActive(false);
-        }
-        else if (type == SeedBankType.MoonBank)
-        {
-            seedChooser.gameObject.SetActive(false);
-            zombieChooser.gameObject.SetActive(true);
-
-            seedChooser.ChangeChooserBtn.gameObject.SetActive(false);
-            zombieChooser.ChangeChooserBtn.gameObject.SetActive(false);
-        }
-        else if (type == SeedBankType.SunAndMoonBank)
-        {
-            seedChooser.gameObject.SetActive(true);
-            zombieChooser.gameObject.SetActive(false);
-
-            if (seedChooser.ChangeChooserBtn != null)
-                seedChooser.ChangeChooserBtn.gameObject.SetActive(true);
-            if (zombieChooser.ChangeChooserBtn != null)
-                zombieChooser.ChangeChooserBtn.gameObject.SetActive(true);
-        }
+        chooserPresentationOwner?.SetChooserType(type);
     }
 
     public void ChangeChooser()
     {
-        if (seedChooser == null || zombieChooser == null)
-        {
-            return;
-        }
-
-        bool seed = !seedChooser.gameObject.activeSelf;
-
-        seedChooser.gameObject.SetActive(seed);
-        zombieChooser.gameObject.SetActive(!seed);
+        chooserPresentationOwner?.ChangeChooser();
     }
 
     // =========================================================

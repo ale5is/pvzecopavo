@@ -1011,3 +1011,13 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - `Assets/SCRIPT_MAP.csv` covers 670 C# files with 0 missing GUIDs, 0 missing catalog rows and 0 stale catalog rows.
 - Python suite: **644/644 PASS** with ResourceWarning treated as error. `compileall Tools`: PASS. `git diff --check`: PASS after normalizing the two empty YAML scalar lines emitted by Unity.
 - No Player build or broad gameplay Play Mode session was run. Existing OutChat/ChatText PlayMode smoke tests remain prior verified evidence; the full 11-scene readiness smoke remains pending.
+
+## Chooser and MoreOption presentation ports — 2026-12-18 23:52 UTC
+
+- `UIManager` component `5764` no longer serializes the concrete `SeedChooser`/`ZombieChooser` fields. Canvas component `196579837` implements `IChooserPresentation` and owns the original chooser components `5330` and `4972`. `AlmanacScence` uses the narrow contract for card/page data; the two persistent `ChangeChooser` Button events still target `UIManager.ChangeChooser`.
+- `SetPanel` component `6204` no longer serializes the 22 MoreOption view fields. Adapter component `196579838` on the existing inactive MoreOption GO `653` implements `IMoreOptionPresentation` and retains all 22 original exact references. `FrameDisObj` remains on SetPanel and still points to GO `954`; all 19 persistent MoreOption Button events still target SetPanel.
+- `GameManager.SaveUserInfo` reads QuickChat1/2 through `SetPanel.TryGetQuickChatText`, preserving null handling and the prior behavior that QuickChat3 is not persisted.
+- `ChooserPresentationMigration` and `MoreOptionPresentationMigration` are registered in `ProjectAuditRunner`. Both passed Unity 2022.3.62f3 save/close/reopen validation. Full `ProjectAuditRunner.RunBatch`: PASS; 13 scenes, 250 prefabs, zero Missing Scripts, two known unresolved original SWF references.
+- Focused tests: chooser 6/6, MoreOption 13/13, SetPanel 7/7, GameplayUI scene 5/5, SCRIPT_MAP 10/10. Full Python suite: **672/672 PASS**; `compileall Tools`: PASS. SCRIPT_MAP: 676 C# paths, zero missing metadata GUIDs.
+- Evidence: `AuditReports/69-chooser-presentation.md`, `AuditReports/70-more-option-presentation.md`, and `AuditReports/UnityEditor/Chooser-MoreOption-current-validation.log`.
+- No Play Mode visual-parity validation or Player build was run. Existing runtime blockers remain: two missing source SWF clips, Hammer activation/material cleanup, prototype ownership/trigger/sprite issues, and full gameplay parity. No local backup or unrelated project file was deleted.

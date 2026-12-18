@@ -121,11 +121,14 @@ namespace StartScene
 
 		public void OpenPlantPage()
 		{
-			if (UIManager.Instance == null || UIManager.Instance.seedChooser == null ||
+			IChooserPresentation chooserPresentation = UIManager.Instance != null
+				? UIManager.Instance.ChooserPresentation
+				: null;
+			if (chooserPresentation == null ||
 				CardPage == null || cardSlots.Count == 0)
 				return;
 
-			UIPlantCardNC[] cardInfos = UIManager.Instance.seedChooser.GetCardInfos(0);
+			UIPlantCardNC[] cardInfos = chooserPresentation.GetPlantCardInfos(0);
 			if (cardInfos == null || cardInfos.Length == 0)
 				return;
 
@@ -156,24 +159,23 @@ namespace StartScene
 
 		public void NextPage()
 		{
-			if (UIManager.Instance == null)
+			IChooserPresentation chooserPresentation = UIManager.Instance != null
+				? UIManager.Instance.ChooserPresentation
+				: null;
+			if (chooserPresentation == null)
 				return;
 
-			List<Transform> pages = isZombiePage
-				? UIManager.Instance.zombieChooser != null
-					? UIManager.Instance.zombieChooser.Pages
-					: null
-				: UIManager.Instance.seedChooser != null
-					? UIManager.Instance.seedChooser.Pages
-					: null;
+			int pageCount = isZombiePage
+				? chooserPresentation.GetZombiePageCount()
+				: chooserPresentation.GetPlantPageCount();
 
-			if (pages == null || pages.Count == 0)
+			if (pageCount == 0)
 				return;
 
-			PageNum = (PageNum + 1) % pages.Count;
+			PageNum = (PageNum + 1) % pageCount;
 			UIPlantCardNC[] cardInfos = isZombiePage
-				? UIManager.Instance.zombieChooser.GetCardInfos(PageNum)
-				: UIManager.Instance.seedChooser.GetCardInfos(PageNum);
+				? chooserPresentation.GetZombieCardInfos(PageNum)
+				: chooserPresentation.GetPlantCardInfos(PageNum);
 			if (cardInfos == null)
 				return;
 
@@ -190,11 +192,14 @@ namespace StartScene
 
 		public void OpenZombiePage()
 		{
-			if (UIManager.Instance == null || UIManager.Instance.zombieChooser == null ||
+			IChooserPresentation chooserPresentation = UIManager.Instance != null
+				? UIManager.Instance.ChooserPresentation
+				: null;
+			if (chooserPresentation == null ||
 				CardPage == null || cardSlots.Count == 0)
 				return;
 
-			UIPlantCardNC[] cardInfos = UIManager.Instance.zombieChooser.GetCardInfos(0);
+			UIPlantCardNC[] cardInfos = chooserPresentation.GetZombieCardInfos(0);
 			if (cardInfos == null || cardInfos.Length == 0)
 				return;
 

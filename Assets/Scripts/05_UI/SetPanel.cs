@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public class SetPanel : MonoBehaviour
 {
     [System.NonSerialized] private ISeedBankSettingsContext seedBankSettingsContext;
+    private IMoreOptionPresentation moreOptionPresentation;
 
     [Header("Audio")]
     public Slider MusicSlider;
@@ -15,8 +16,6 @@ public class SetPanel : MonoBehaviour
     [Header("Textos")]
     public Text ContinueText;
     public Text ContinueText2;
-    public Text FrameText;
-    public Text ResolutionText;
 
     [Header("Opciones de batalla")]
     public GameObject BackMenu;
@@ -24,38 +23,14 @@ public class SetPanel : MonoBehaviour
     public GameObject ClientQuit;
     public GameObject MoreOption;
 
-    [Header("Más opciones")]
-    public GameObject AllMoreOptionPage;
-    public GameObject MOMainPage;
-    public GameObject MOHardPage;
-    public GameObject MOGraphicsPage;
-    public GameObject MOQuickChatPage;
-    public GameObject MOStatisticsPage;
-
     [Header("Gráficos")]
-    public GameObject GrapNoAndroid;
     public GameObject FrameDisObj;
 
     [Header("Indicadores")]
-    public Image RainFogBt;
-    public Image VsyncBt;
     private Image MaximumPerformanceBt;
     private Text MaximumPerformanceText;
-    public Image SunUpBt;
-    public Image NormalSunBt;
-    public Image CdDownBt;
-    public Image LightningBt;
-    public Image SlowSunBt;
-    public Image CardSlectorBt;
-    public Image FrameDisplayBt;
-    public Image OpenQChatBt;
     public Image FullScreen;
     public Image X2Speed;
-
-    [Header("Chat rápido")]
-    public InputField QuickChat1;
-    public InputField QuickChat2;
-    public InputField QuickChat3;
 
     [Header("Estado")]
     public bool isOpen;
@@ -82,7 +57,72 @@ public class SetPanel : MonoBehaviour
     private void Awake()
     {
         normalQualityLevel = QualitySettings.GetQualityLevel();
+        MonoBehaviour[] descendants = transform.root.GetComponentsInChildren<MonoBehaviour>(true);
+        for (int i = 0; i < descendants.Length; i++)
+        {
+            IMoreOptionPresentation candidate = descendants[i] as IMoreOptionPresentation;
+            if (candidate == null)
+                continue;
+
+            moreOptionPresentation = candidate;
+            break;
+        }
+
         CreateMaximumPerformanceControl();
+    }
+
+    private GameObject AllMoreOptionPage => moreOptionPresentation != null ? moreOptionPresentation.AllMoreOptionPage : null;
+    private GameObject MOMainPage => moreOptionPresentation != null ? moreOptionPresentation.MOMainPage : null;
+    private GameObject MOHardPage => moreOptionPresentation != null ? moreOptionPresentation.MOHardPage : null;
+    private GameObject MOGraphicsPage => moreOptionPresentation != null ? moreOptionPresentation.MOGraphicsPage : null;
+    private GameObject MOQuickChatPage => moreOptionPresentation != null ? moreOptionPresentation.MOQuickChatPage : null;
+    private GameObject MOStatisticsPage => moreOptionPresentation != null ? moreOptionPresentation.MOStatisticsPage : null;
+    private GameObject GrapNoAndroid => moreOptionPresentation != null ? moreOptionPresentation.GrapNoAndroid : null;
+    private Text FrameText => moreOptionPresentation != null ? moreOptionPresentation.FrameText : null;
+    private Text ResolutionText => moreOptionPresentation != null ? moreOptionPresentation.ResolutionText : null;
+    private Image RainFogBt => moreOptionPresentation != null ? moreOptionPresentation.RainFogBt : null;
+    private Image VsyncBt => moreOptionPresentation != null ? moreOptionPresentation.VsyncBt : null;
+    private Image SunUpBt => moreOptionPresentation != null ? moreOptionPresentation.SunUpBt : null;
+    private Image NormalSunBt => moreOptionPresentation != null ? moreOptionPresentation.NormalSunBt : null;
+    private Image CdDownBt => moreOptionPresentation != null ? moreOptionPresentation.CdDownBt : null;
+    private Image LightningBt => moreOptionPresentation != null ? moreOptionPresentation.LightningBt : null;
+    private Image SlowSunBt => moreOptionPresentation != null ? moreOptionPresentation.SlowSunBt : null;
+    private Image CardSlectorBt => moreOptionPresentation != null ? moreOptionPresentation.CardSlectorBt : null;
+    private Image FrameDisplayBt => moreOptionPresentation != null ? moreOptionPresentation.FrameDisplayBt : null;
+    private Image OpenQChatBt => moreOptionPresentation != null ? moreOptionPresentation.OpenQChatBt : null;
+    private InputField QuickChat1 => moreOptionPresentation != null ? moreOptionPresentation.QuickChat1 : null;
+    private InputField QuickChat2 => moreOptionPresentation != null ? moreOptionPresentation.QuickChat2 : null;
+    private InputField QuickChat3 => moreOptionPresentation != null ? moreOptionPresentation.QuickChat3 : null;
+
+    public bool TryGetQuickChatText(int slot, out string text)
+    {
+        switch (slot)
+        {
+            case 1:
+                if (QuickChat1 != null)
+                {
+                    text = QuickChat1.text;
+                    return true;
+                }
+                break;
+            case 2:
+                if (QuickChat2 != null)
+                {
+                    text = QuickChat2.text;
+                    return true;
+                }
+                break;
+            case 3:
+                if (QuickChat3 != null)
+                {
+                    text = QuickChat3.text;
+                    return true;
+                }
+                break;
+        }
+
+        text = null;
+        return false;
     }
 
     public void BindSeedBankSettingsContext(ISeedBankSettingsContext context)

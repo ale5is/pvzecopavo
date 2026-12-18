@@ -241,7 +241,9 @@ El subárbol `Battle` tiene 117 campos: 27 cruces resueltos hacia otros sistemas
 - `FlagMeter` enlaza `LVManager` y `LV`; `LVManager` a su vez referencia `BattlePlayerList` y `FlagMeter`.
 - `BattlePlayerList` mantiene arrays de Animator para palas/martillos y los `PlayerShow` contienen selectores de grid.
 
-Esto confirma que `Battle` mezcla vista, selección, tiempo/estado, red y referencias al mundo. Debe migrarse como varias vistas/presenters con interfaces de sesión y mundo, no como un panel único acoplado a singletons. `HostGameC` y `JoinGameLoc` tienen 39 campos cada uno; `LevelSelect` 35; `SetPanel` 33 y `CreatePanel` 31. Los índices conservan cada campo para poder reconstruir bindings sin adivinar.
+Esto confirma que `Battle` mezcla vista, selección, tiempo/estado, red y referencias al mundo. Debe migrarse como varias vistas/presenters con interfaces de sesión y mundo, no como un panel único acoplado a singletons. `HostGameC` y `JoinGameLoc` tienen 39 campos cada uno; `LevelSelect` 35; `SetPanel` tenía 33 campos y ahora conserva 11 bindings de su controller: sus 22 referencias a `MoreOption` pertenecen a `MoreOptionPresentationAdapter` en GO653. `CreatePanel` tiene 31. Los índices conservan cada campo para poder reconstruir bindings sin adivinar.
+
+`SetPanel` mantiene los métodos públicos usados por los 19 `Button.onClick` persistentes de `MoreOption`; no se movieron eventos ni objetos visuales. `IMoreOptionPresentation`/`MoreOptionPresentationAdapter` poseen los 22 bindings tipados del subtree. Como `MoreOption` GO653 está inicialmente inactivo y es hermano de `Canvas/SetPanel`, `SetPanel.Awake()` resuelve el provider desde `transform.root.GetComponentsInChildren<MonoBehaviour>(true)` antes de ejecutar `CreateMaximumPerformanceControl()`. `FrameDisObj` permanece en `SetPanel` porque su destino es el GO954 externo a `MoreOption`.
 
 ### Acoplamiento persistente entre `GameManager` y UI de `level0`
 

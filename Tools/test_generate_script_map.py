@@ -62,13 +62,38 @@ class ScriptMapTests(unittest.TestCase):
             with self.subTest(field=field):
                 self.assertFalse(any(candidate.startswith(field + ":") for candidate in candidates))
 
+    def test_setpanel_more_option_bindings_are_owned_by_the_new_adapter(self):
+        row = self.by_path["Assets/Scripts/05_UI/SetPanel.cs"]
+        candidates = set(filter(None, row["serialized_fields_candidates"].split(";")))
+        removed = {
+            "AllMoreOptionPage", "GrapNoAndroid", "MOMainPage", "MOHardPage",
+            "MOGraphicsPage", "MOQuickChatPage", "MOStatisticsPage", "CardSlectorBt",
+            "CdDownBt", "LightningBt", "NormalSunBt", "OpenQChatBt", "RainFogBt",
+            "SlowSunBt", "SunUpBt", "VsyncBt", "FrameDisplayBt", "FrameText",
+            "ResolutionText", "QuickChat1", "QuickChat2", "QuickChat3",
+        }
+        for field in removed:
+            with self.subTest(field=field):
+                self.assertFalse(any(candidate.startswith(field + ":") for candidate in candidates))
+        self.assertIn("FrameDisObj:GameObject:public-field-candidate:37", candidates)
+        adapter = self.by_path["Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs"]
+        adapter_fields = set(filter(None, adapter["serialized_fields_candidates"].split(";")))
+        self.assertEqual(22, len(adapter_fields))
+
+    def test_uimanager_chooser_and_battle_entry_fields_are_not_stale_candidates(self):
+        row = self.by_path["Assets/Scripts/00_Core/UIManager.cs"]
+        candidates = set(filter(None, row["serialized_fields_candidates"].split(";")))
+        for field in ("shovel", "glove", "createPanel", "seedChooser", "zombieChooser"):
+            with self.subTest(field=field):
+                self.assertFalse(any(candidate.startswith(field + ":") for candidate in candidates))
+
     def test_swamp_stone_basename_collision_is_preserved_as_two_distinct_paths(self):
         matches = [path for path in self.by_path if Path(path).name == "SwampStone.cs"]
         self.assertEqual(2, len(matches))
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(670, len(self.rows))
+        self.assertEqual(676, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
@@ -79,6 +104,9 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Scripts/00_Core/ICustomContentPanels.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/CustomContentPanelRegistry.cs", self.by_path)
         self.assertIn("Assets/Scripts/05_UI/CustomContentPanelsAdapter.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/IMoreOptionPresentation.cs", self.by_path)
+        self.assertIn("Assets/Editor/MoreOptionPresentationMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs", self.by_path)
         self.assertIn("Assets/Editor/CustomContentPanelsMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/LVStartEffectPresentationMigration.cs", self.by_path)

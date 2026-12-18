@@ -6421,6 +6421,7 @@ GameObject:
   - component: {fileID: 4280}
   - component: {fileID: 3302}
   - component: {fileID: 1952474514}
+  - component: {fileID: 196579838}
   m_Layer: 5
   m_Name: MoreOption
   m_TagString: Untagged
@@ -9285,6 +9286,7 @@ GameObject:
   - component: {fileID: 1776070184}
   - component: {fileID: 196579836}
   - component: {fileID: 1776070185}
+  - component: {fileID: 196579837}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -48403,8 +48405,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fee9c72e836bc0b2aee6c80f9b602fb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  seedChooser: {fileID: 5330}
-  zombieChooser: {fileID: 4972}
   focusOverlayComponent: {fileID: 196579831}
   BattleUI: {fileID: 0}
   SetPanel: {fileID: 0}
@@ -51253,35 +51253,13 @@ MonoBehaviour:
   SoundSlider: {fileID: 570697298}
   ContinueText: {fileID: 800631389}
   ContinueText2: {fileID: 73222524}
-  FrameText: {fileID: 748999067}
-  ResolutionText: {fileID: 1250268743}
   BackMenu: {fileID: 745}
   Restart: {fileID: 1016}
   ClientQuit: {fileID: 1425}
   MoreOption: {fileID: 1242}
-  AllMoreOptionPage: {fileID: 653}
-  MOMainPage: {fileID: 1008}
-  MOHardPage: {fileID: 466}
-  MOGraphicsPage: {fileID: 642}
-  MOQuickChatPage: {fileID: 69}
-  MOStatisticsPage: {fileID: 867}
-  GrapNoAndroid: {fileID: 392}
   FrameDisObj: {fileID: 954}
-  RainFogBt: {fileID: 681113992}
-  VsyncBt: {fileID: 1188742768}
-  SunUpBt: {fileID: 856049969}
-  NormalSunBt: {fileID: 2090933633}
-  CdDownBt: {fileID: 1748352746}
-  LightningBt: {fileID: 1195925874}
-  SlowSunBt: {fileID: 397420664}
-  CardSlectorBt: {fileID: 527426272}
-  FrameDisplayBt: {fileID: 604851318}
-  OpenQChatBt: {fileID: 1091118306}
   FullScreen: {fileID: 1904560102}
   X2Speed: {fileID: 217569509}
-  QuickChat1: {fileID: 1249337655}
-  QuickChat2: {fileID: 517833927}
-  QuickChat3: {fileID: 527937618}
   isOpen: 0
   FrameType: 0
   is1080P: 0
@@ -55977,6 +55955,54 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   lvStartEf: {fileID: 5758}
+--- !u!114 &196579837
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7e9a4c1b6f4380a5c2e8d1f7093b64, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  seedChooser: {fileID: 5330}
+  zombieChooser: {fileID: 4972}
+--- !u!114 &196579838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 653}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c3f851ad25c4b5d93e9eda795ba442a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  AllMoreOptionPage: {fileID: 653}
+  GrapNoAndroid: {fileID: 392}
+  MOMainPage: {fileID: 1008}
+  MOHardPage: {fileID: 466}
+  MOGraphicsPage: {fileID: 642}
+  MOQuickChatPage: {fileID: 69}
+  MOStatisticsPage: {fileID: 867}
+  CardSlectorBt: {fileID: 527426272}
+  CdDownBt: {fileID: 1748352746}
+  LightningBt: {fileID: 1195925874}
+  NormalSunBt: {fileID: 2090933633}
+  OpenQChatBt: {fileID: 1091118306}
+  RainFogBt: {fileID: 681113992}
+  SlowSunBt: {fileID: 397420664}
+  SunUpBt: {fileID: 856049969}
+  VsyncBt: {fileID: 1188742768}
+  FrameDisplayBt: {fileID: 604851318}
+  FrameText: {fileID: 748999067}
+  ResolutionText: {fileID: 1250268743}
+  QuickChat1: {fileID: 1249337655}
+  QuickChat2: {fileID: 517833927}
+  QuickChat3: {fileID: 527937618}
 --- !u!114 &203046035
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -90047,8 +90073,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 287a9ac6352748fe9b8923b9a1cb4f08, type: 3}
-  m_Name: ''
-  m_EditorClassIdentifier: ''
+  m_Name:
+  m_EditorClassIdentifier:
   shovel: {fileID: 4912}
   glove: {fileID: 5019}
   createPanel: {fileID: 5274}

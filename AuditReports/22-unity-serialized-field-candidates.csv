@@ -665,11 +665,6 @@ Assets/Scripts/00_Core/Sun.cs,MoonSprites,List<Sprite>,public,,public-field-cand
 Assets/Scripts/00_Core/Sun.cs,RedSprites,List<Sprite>,public,,public-field-candidate,36,
 Assets/Scripts/00_Core/Sun.cs,renderers,List<SpriteRenderer>,public,,public-field-candidate,38,
 Assets/Scripts/00_Core/Sun.cs,light2d,Light2D,public,,public-field-candidate,40,
-Assets/Scripts/00_Core/UIManager.cs,seedChooser,SeedChooser,public,,SerializeField,17,[SerializeField]
-Assets/Scripts/00_Core/UIManager.cs,zombieChooser,ZombieChooser,public,,SerializeField,18,[SerializeField]
-Assets/Scripts/00_Core/UIManager.cs,shovel,Shovel,private,,SerializeField,19,[SerializeField]
-Assets/Scripts/00_Core/UIManager.cs,glove,Glove,private,,SerializeField,20,[SerializeField]
-Assets/Scripts/00_Core/UIManager.cs,createPanel,CreatePanel,private,,SerializeField,21,[SerializeField]
 Assets/Scripts/00_Core/UIManager.cs,focusOverlayComponent,MonoBehaviour,private,,SerializeField,23,"[Header(""UI Principal"")]
     [SerializeField]"
 Assets/Scripts/00_Core/UIManager.cs,LogPanel,ILogPanelPresentation,public,,public-field-candidate,31,
@@ -1044,35 +1039,13 @@ Assets/Scripts/05_UI/SetPanel.cs,MusicSlider,Slider,public,,public-field-candida
 Assets/Scripts/05_UI/SetPanel.cs,SoundSlider,Slider,public,,public-field-candidate,13,
 Assets/Scripts/05_UI/SetPanel.cs,ContinueText,Text,public,,public-field-candidate,15,"[Header(""Textos"")]"
 Assets/Scripts/05_UI/SetPanel.cs,ContinueText2,Text,public,,public-field-candidate,17,
-Assets/Scripts/05_UI/SetPanel.cs,FrameText,Text,public,,public-field-candidate,18,
-Assets/Scripts/05_UI/SetPanel.cs,ResolutionText,Text,public,,public-field-candidate,19,
 Assets/Scripts/05_UI/SetPanel.cs,BackMenu,GameObject,public,,public-field-candidate,21,"[Header(""Opciones de batalla"")]"
 Assets/Scripts/05_UI/SetPanel.cs,Restart,GameObject,public,,public-field-candidate,23,
 Assets/Scripts/05_UI/SetPanel.cs,ClientQuit,GameObject,public,,public-field-candidate,24,
 Assets/Scripts/05_UI/SetPanel.cs,MoreOption,GameObject,public,,public-field-candidate,25,
-Assets/Scripts/05_UI/SetPanel.cs,AllMoreOptionPage,GameObject,public,,public-field-candidate,27,"[Header(""Más opciones"")]"
-Assets/Scripts/05_UI/SetPanel.cs,MOMainPage,GameObject,public,,public-field-candidate,29,
-Assets/Scripts/05_UI/SetPanel.cs,MOHardPage,GameObject,public,,public-field-candidate,30,
-Assets/Scripts/05_UI/SetPanel.cs,MOGraphicsPage,GameObject,public,,public-field-candidate,31,
-Assets/Scripts/05_UI/SetPanel.cs,MOQuickChatPage,GameObject,public,,public-field-candidate,32,
-Assets/Scripts/05_UI/SetPanel.cs,MOStatisticsPage,GameObject,public,,public-field-candidate,33,
-Assets/Scripts/05_UI/SetPanel.cs,GrapNoAndroid,GameObject,public,,public-field-candidate,35,"[Header(""Gráficos"")]"
 Assets/Scripts/05_UI/SetPanel.cs,FrameDisObj,GameObject,public,,public-field-candidate,37,
-Assets/Scripts/05_UI/SetPanel.cs,RainFogBt,Image,public,,public-field-candidate,39,"[Header(""Indicadores"")]"
-Assets/Scripts/05_UI/SetPanel.cs,VsyncBt,Image,public,,public-field-candidate,41,
-Assets/Scripts/05_UI/SetPanel.cs,SunUpBt,Image,public,,public-field-candidate,44,
-Assets/Scripts/05_UI/SetPanel.cs,NormalSunBt,Image,public,,public-field-candidate,45,
-Assets/Scripts/05_UI/SetPanel.cs,CdDownBt,Image,public,,public-field-candidate,46,
-Assets/Scripts/05_UI/SetPanel.cs,LightningBt,Image,public,,public-field-candidate,47,
-Assets/Scripts/05_UI/SetPanel.cs,SlowSunBt,Image,public,,public-field-candidate,48,
-Assets/Scripts/05_UI/SetPanel.cs,CardSlectorBt,Image,public,,public-field-candidate,49,
-Assets/Scripts/05_UI/SetPanel.cs,FrameDisplayBt,Image,public,,public-field-candidate,50,
-Assets/Scripts/05_UI/SetPanel.cs,OpenQChatBt,Image,public,,public-field-candidate,51,
 Assets/Scripts/05_UI/SetPanel.cs,FullScreen,Image,public,,public-field-candidate,52,
 Assets/Scripts/05_UI/SetPanel.cs,X2Speed,Image,public,,public-field-candidate,53,
-Assets/Scripts/05_UI/SetPanel.cs,QuickChat1,InputField,public,,public-field-candidate,55,"[Header(""Chat rápido"")]"
-Assets/Scripts/05_UI/SetPanel.cs,QuickChat2,InputField,public,,public-field-candidate,57,
-Assets/Scripts/05_UI/SetPanel.cs,QuickChat3,InputField,public,,public-field-candidate,58,
 Assets/Scripts/05_UI/SetPanel.cs,isOpen,bool,public,,public-field-candidate,60,"[Header(""Estado"")]"
 Assets/Scripts/05_UI/SetPanel.cs,FrameType,int,public,,public-field-candidate,62,
 Assets/Scripts/05_UI/SetPanel.cs,is1080P,bool,public,,public-field-candidate,63,
@@ -2337,3 +2310,27 @@ Assets/Scripts/07_Framework/FTRuntime/SwfSettingsData.cs,AtlasForceSquare,bool,p
 Assets/Scripts/07_Framework/FTRuntime/SwfSettingsData.cs,AtlasTextureFilter,AtlasFilter,public,,public-field-candidate,40,
 Assets/Scripts/07_Framework/FTRuntime/SwfSettingsData.cs,AtlasTextureFormat,AtlasFormat,public,,public-field-candidate,42,
 Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs,spriteRenderers,SpriteRenderer[],public,,public-field-candidate,7,
+Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,seedChooser,SeedChooser,private,,SerializeField,6,[SerializeField]
+Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,zombieChooser,ZombieChooser,private,,SerializeField,7,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,AllMoreOptionPage,GameObject,private,,SerializeField,13,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,GrapNoAndroid,GameObject,private,,SerializeField,14,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,MOMainPage,GameObject,private,,SerializeField,15,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,MOHardPage,GameObject,private,,SerializeField,16,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,MOGraphicsPage,GameObject,private,,SerializeField,17,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,MOQuickChatPage,GameObject,private,,SerializeField,18,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,MOStatisticsPage,GameObject,private,,SerializeField,19,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,CardSlectorBt,Image,private,,SerializeField,22,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,CdDownBt,Image,private,,SerializeField,23,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,LightningBt,Image,private,,SerializeField,24,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,NormalSunBt,Image,private,,SerializeField,25,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,OpenQChatBt,Image,private,,SerializeField,26,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,RainFogBt,Image,private,,SerializeField,27,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,SlowSunBt,Image,private,,SerializeField,28,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,SunUpBt,Image,private,,SerializeField,29,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,VsyncBt,Image,private,,SerializeField,30,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,FrameDisplayBt,Image,private,,SerializeField,31,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,FrameText,Text,private,,SerializeField,34,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,ResolutionText,Text,private,,SerializeField,35,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,QuickChat1,InputField,private,,SerializeField,38,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,QuickChat2,InputField,private,,SerializeField,39,[SerializeField]
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,QuickChat3,InputField,private,,SerializeField,40,[SerializeField]

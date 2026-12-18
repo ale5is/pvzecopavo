@@ -964,18 +964,14 @@ public class GameManager : MonoBehaviour
 
             LocalPlayerSave.QuickChat.Clear();
 
-            if (UIManager.Instance.SetPanel.QuickChat1 != null)
+            if (UIManager.Instance.SetPanel.TryGetQuickChatText(1, out string quickChat1))
             {
-                LocalPlayerSave.QuickChat.Add(
-                    UIManager.Instance.SetPanel.QuickChat1.text
-                );
+                LocalPlayerSave.QuickChat.Add(quickChat1);
             }
 
-            if (UIManager.Instance.SetPanel.QuickChat2 != null)
+            if (UIManager.Instance.SetPanel.TryGetQuickChatText(2, out string quickChat2))
             {
-                LocalPlayerSave.QuickChat.Add(
-                    UIManager.Instance.SetPanel.QuickChat2.text
-                );
+                LocalPlayerSave.QuickChat.Add(quickChat2);
             }
         }
 
