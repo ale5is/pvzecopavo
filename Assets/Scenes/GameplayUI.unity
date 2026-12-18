@@ -9284,6 +9284,7 @@ GameObject:
   - component: {fileID: 1776070183}
   - component: {fileID: 1776070184}
   - component: {fileID: 196579836}
+  - component: {fileID: 1776070185}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -48404,9 +48405,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   seedChooser: {fileID: 5330}
   zombieChooser: {fileID: 4972}
-  shovel: {fileID: 4912}
-  glove: {fileID: 5019}
-  createPanel: {fileID: 5274}
   focusOverlayComponent: {fileID: 196579831}
   BattleUI: {fileID: 0}
   SetPanel: {fileID: 0}
@@ -90039,6 +90037,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11a400a92dd14c11bf548b7c2dce476b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1776070185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 287a9ac6352748fe9b8923b9a1cb4f08, type: 3}
+  m_Name: ''
+  m_EditorClassIdentifier: ''
+  shovel: {fileID: 4912}
+  glove: {fileID: 5019}
+  createPanel: {fileID: 5274}
 --- !u!114 &1782866734
 MonoBehaviour:
   m_ObjectHideFlags: 0

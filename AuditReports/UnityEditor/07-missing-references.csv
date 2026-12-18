@@ -32932,9 +32932,6 @@
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","m_Script","UIManager","UnityEditor.MonoScript","Assets/Scripts/00_Core/UIManager.cs","8fee9c72e836bc0b2aee6c80f9b602fb",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","seedChooser","SeedChooser","SeedChooser","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","zombieChooser","ZombieChooser","ZombieChooser","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","UIManager","shovel","Shovel","Shovel","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","UIManager","glove","Glove","Glove","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","UIManager","createPanel","CreatePanel","CreatePanel","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","focusOverlayComponent","Canvas","UIFocusOverlayAdapter","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","MultiplayerUI","Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas","MultiplayerUI","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
@@ -32999,6 +32996,12 @@
 "Assets/Scenes/GameplayUI.unity","Canvas","LVStartEffectPresentationAdapter","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","LVStartEffectPresentationAdapter","m_Script","LVStartEffectPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs","c3eeb4f0cc4341ee801ae93ce4e20db6",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","LVStartEffectPresentationAdapter","lvStartEf","LVEF","LVStartEF","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas","BattleEntryPresentationAdapter","Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas","BattleEntryPresentationAdapter","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas","BattleEntryPresentationAdapter","m_Script","BattleEntryPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs","287a9ac6352748fe9b8923b9a1cb4f08",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas","BattleEntryPresentationAdapter","shovel","Shovel","Shovel","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas","BattleEntryPresentationAdapter","glove","Glove","Glove","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas","BattleEntryPresentationAdapter","createPanel","CreatePanel","CreatePanel","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/BackPanel","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/BackPanel","UnityEngine.RectTransform","m_GameObject","BackPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/BackPanel","UnityEngine.RectTransform","m_Father","Canvas","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

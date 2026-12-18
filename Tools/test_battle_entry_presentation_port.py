@@ -1,0 +1,121 @@
+import re
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "Assets"
+
+
+class BattleEntryPresentationPortTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.manager = (ASSETS / "Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        cls.adapter = (ASSETS / "Scripts/05_UI/BattleEntryPresentationAdapter.cs").read_text(encoding="utf-8")
+        cls.contract = (ASSETS / "Scripts/00_Core/IBattleEntryPresentation.cs").read_text(encoding="utf-8")
+        cls.migration = (ASSETS / "Editor/BattleEntryPresentationMigration.cs").read_text(encoding="utf-8")
+        cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
+        cls.lv_manager = (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+        cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")
+        headers = list(re.finditer(r"(?m)^--- !u!(\d+) &(\d+)\s*$", cls.scene))
+        cls.yaml_blocks = {}
+        for index, header in enumerate(headers):
+            end = headers[index + 1].start() if index + 1 < len(headers) else len(cls.scene)
+            cls.yaml_blocks[(header.group(1), header.group(2))] = cls.scene[header.start():end]
+
+    @classmethod
+    def yaml_block(cls, class_id, file_id):
+        key = (str(class_id), str(file_id))
+        if key not in cls.yaml_blocks:
+            raise AssertionError(f"Missing YAML block {class_id}/{file_id}")
+        return cls.yaml_blocks[key]
+
+    def test_contract_discovery_and_compatibility_wrapper(self):
+        self.assertIn("interface IBattleEntryPresentation", self.contract)
+        self.assertIn("void OpenBattleUI();", self.contract)
+        self.assertIn("IBattleEntryPresentation battleEntryPresentationOwner", self.manager)
+        self.assertIn("GetComponentsInChildren<MonoBehaviour>(true)", self.manager)
+        self.assertIn("OfType<IBattleEntryPresentation>()", self.manager)
+        self.assertIn("battleEntryPresentationOwner?.OpenBattleUI()", self.manager)
+        self.assertIn("public void OpenBattleUI()", self.manager)
+        self.assertIn("battleEntryPresentationOwner = null", self.manager)
+
+    def test_editor_preview_without_canvas_adapter_is_not_reported_as_runtime_error(self):
+        awake = self.manager[self.manager.index("private void Awake()"):self.manager.index("private void Start()") ]
+        self.assertIn("battleEntryPresentations.Length > 1", awake)
+        self.assertIn("else if (battleEntryPresentations.Length == 1)", awake)
+        self.assertNotIn("Expected exactly one battle-entry presentation provider", awake)
+        self.assertIn("providers.Length != 1", self.migration)
+
+    def test_adapter_preserves_original_null_guards_and_call_order(self):
+        self.assertIn("MonoBehaviour, IBattleEntryPresentation", self.adapter)
+        self.assertIn("[SerializeField] private Shovel shovel", self.adapter)
+        self.assertIn("[SerializeField] private Glove glove", self.adapter)
+        self.assertIn("[SerializeField] private CreatePanel createPanel", self.adapter)
+        shovel = self.adapter.index("shovel.LvStart()")
+        glove = self.adapter.index("glove.LvStart()")
+        create = self.adapter.index("createPanel.BattleUIOpen()")
+        self.assertLess(shovel, glove)
+        self.assertLess(glove, create)
+        self.assertIn("if (shovel != null)", self.adapter)
+        self.assertIn("if (glove != null)", self.adapter)
+        self.assertIn("if (createPanel != null)", self.adapter)
+        open_battle = self.manager.index("public void OpenBattleUI()")
+        close_battle = self.manager.index("public void CloseBattleUI()", open_battle)
+        body = self.manager[open_battle:close_battle]
+        delegation = body.index("battleEntryPresentationOwner?.OpenBattleUI()")
+        quick_chat = body.index("QuickChatGroup.SetActive(SetPanel.OpenQuickChat)")
+        battle_ui = body.index("BattleUI.SetActive(true)")
+        self.assertLess(delegation, quick_chat)
+        self.assertLess(quick_chat, battle_ui)
+
+    def test_exact_scene_targets_and_inactive_shovel_are_preserved(self):
+        manager = self.yaml_block(114, 5764)
+        canvas = self.yaml_block(1, 914)
+        shovel = self.yaml_block(1, 44)
+        glove = self.yaml_block(1, 158)
+        create_panel = self.yaml_block(1, 430)
+        adapter_script_guid = re.search(
+            r"guid: ([0-9a-f]{32})", (ASSETS / "Scripts/05_UI/BattleEntryPresentationAdapter.cs.meta").read_text()
+        ).group(1)
+        adapter_blocks = re.findall(r"(?ms)^--- !u!114 &(\d+)\n.*?(?=^--- !u!|\Z)", self.scene)
+        adapter_id = next(
+            file_id for file_id in adapter_blocks
+            if f"guid: {adapter_script_guid}, type: 3}}" in self.yaml_block(114, file_id)
+        )
+        adapter = self.yaml_block(114, adapter_id)
+        self.assertNotRegex(manager, r"(?m)^  (shovel|glove|createPanel):")
+        self.assertIn(f"- component: {{fileID: {adapter_id}}}", canvas)
+        self.assertIn("shovel: {fileID: 4912}", adapter)
+        self.assertIn("glove: {fileID: 5019}", adapter)
+        self.assertIn("createPanel: {fileID: 5274}", adapter)
+        self.assertIn("m_Name: Shovel", shovel)
+        self.assertIn("m_IsActive: 1", shovel)
+        self.assertIn("m_Name: Glove", glove)
+        self.assertIn("m_IsActive: 1", glove)
+        self.assertIn("m_Name: CreatePanel", create_panel)
+        self.assertIn("m_IsActive: 1", create_panel)
+        battle_parent = self.yaml_block(1, 1153)
+        self.assertIn("m_Name: Battle", battle_parent)
+        self.assertIn("m_IsActive: 0", battle_parent)
+
+    def test_only_lvmanager_calls_the_preserved_open_battle_ui_wrapper(self):
+        self.assertEqual(2, self.lv_manager.count("UIManager.Instance.OpenBattleUI();"))
+        for path in (ASSETS / "Scripts").rglob("*.cs"):
+            if path.name == "UIManager.cs":
+                continue
+            source = path.read_text(encoding="utf-8", errors="replace")
+            self.assertNotRegex(source, r"UIManager\s*\.\s*Instance\s*\.\s*(shovel|glove|createPanel)\b")
+
+    def test_editor_validator_is_wired_and_checks_inactive_reference(self):
+        self.assertIn("BattleEntryPresentationMigration.ValidateCurrentProject()", self.runner)
+        self.assertIn("shovel.gameObject.activeSelf", self.migration)
+        self.assertIn("shovel.gameObject.activeInHierarchy", self.migration)
+        self.assertIn("adapter.BoundShovel != shovel", self.migration)
+        self.assertIn("adapter.BoundGlove != glove", self.migration)
+        self.assertIn("adapter.BoundCreatePanel != createPanel", self.migration)
+        self.assertIn("UIManager.Instance.OpenBattleUI();", self.migration)
+
+
+if __name__ == "__main__":
+    unittest.main()

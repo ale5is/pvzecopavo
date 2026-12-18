@@ -22,36 +22,31 @@ Main Camera remains one scene root with its original 47-GameObject camera-relati
 
 ## Canvas subtree crossings
 
-The property-level field audit resolves **26 unique directed subtree pairs and 52 candidate edges** (including `<CanvasRoot>` as the source owner). This audit concerns the unchanged `level0/Canvas` hierarchy; the refreshed exact scene graph also regenerates the complete Canvas-to-root index, including Boot's loader. The 26/52 figure is the script-owned cross-subtree field subset, not the total number of serialized hierarchy edges. Use the instance-level CSVs for migration decisions.
+The current property-level field audit resolves **21 unique directed subtree pairs and 41 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
 
 | Source subtree | Target subtree | Candidate edges | Migration concern |
 |---|---|---:|---|
-| `<CanvasRoot>` | BackPanel | 1 | `IUIFocusOverlay` adapter owns activation/sibling order; BackPanel remains an inactive Canvas child |
-| `<CanvasRoot>` | Battle | 8 | Root UI manager directly owns battle controls |
-| `<CanvasRoot>` | Chatbox | 2 | Chat presentation/session contract |
-| `<CanvasRoot>` | CodeButton | 1 | Relay join-code presentation |
-| `<CanvasRoot>` | ConfirmPanel | 1 | Shared dialog presenter |
-| `<CanvasRoot>` | CreatePanel | 1 | Custom-content editor presenter |
-| `<CanvasRoot>` | HostGameC | 1 | LAN host form root, owned by `MultiplayerConnectionFormsAdapter` |
-| `<CanvasRoot>` | HostGameC/HostGame/HostIPInputField(TMP) | 1 | Exact LAN host address input binding |
-| `<CanvasRoot>` | HostGameC/HostGame/HostPassInputField(TMP) | 1 | Exact LAN host password input binding |
-| `<CanvasRoot>` | HostGameC/HostGame/HostPortInputField(TMP) | 1 | Exact LAN host port input binding |
-| `<CanvasRoot>` | HostGameOnline | 1 | Relay host form root, owned by `MultiplayerConnectionFormsAdapter` |
-| `<CanvasRoot>` | HostGameOnline/HostGame/HostPassInputField(TMP) | 1 | Exact Relay host password input binding |
-| `<CanvasRoot>` | Inicio | 1 | Main menu/gameplay input binding |
-| `<CanvasRoot>` | JoinGameLoc | 1 | LAN join form root, owned by `MultiplayerConnectionFormsAdapter` |
-| `<CanvasRoot>` | JoinGameLoc/JoinGame/JoinIPInputField(TMP) | 1 | Exact LAN join address input binding |
-| `<CanvasRoot>` | JoinGameLoc/JoinGame/JoinPassInputField(TMP) | 1 | Exact LAN join password input binding |
-| `<CanvasRoot>` | JoinGameLoc/JoinGame/JoinPortInputField(TMP) | 1 | Exact LAN join port input binding |
-| `<CanvasRoot>` | JoinGameOnline | 1 | Relay join form root, owned by `MultiplayerConnectionFormsAdapter` |
-| `<CanvasRoot>` | JoinGameOnline/JoinGame/JoinCodeInputField(TMP) | 1 | Exact Relay join-code input binding |
-| `<CanvasRoot>` | JoinGameOnline/JoinGame/JoinPassInputField(TMP) | 1 | Exact Relay join password input binding |
-| `<CanvasRoot>` | MoreOption | 1 | Settings presenter |
-| `<CanvasRoot>` | OpenChatBtn | 1 | Chat open/close action |
-| `<CanvasRoot>` | OutChatView | 1 | Chat output presenter |
-| `<CanvasRoot>` | SetPanel | 1 | Pause/settings presenter |
-| `<CanvasRoot>` | logPanel | 1 | Shared notification/dialog presenter |
-| SetPanel | MoreOption | 19 | Settings panel is coupled to pause/continue UI; extract settings state/actions |
+| `<CanvasRoot>` | BackPanel | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | Battle | 3 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | Battle/PlayerList | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | Battle/Shovel | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | CodeButton | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | CreatePanel | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | HostGameC | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | HostGameC/HostGame/HostIPInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | HostGameC/HostGame/HostPassInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | HostGameC/HostGame/HostPortInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | HostGameOnline | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | HostGameOnline/HostGame/HostPassInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | Inicio/Glove | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | JoinGameLoc | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | JoinGameLoc/JoinGame/JoinIPInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | JoinGameLoc/JoinGame/JoinPassInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | JoinGameLoc/JoinGame/JoinPortInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | JoinGameOnline | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | JoinGameOnline/JoinGame/JoinCodeInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | JoinGameOnline/JoinGame/JoinPassInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| SetPanel | MoreOption | 19 | Resolve the exact component instance and lifecycle before changing ownership. |
 
 ## Ambiguous field bindings that block safe moves
 

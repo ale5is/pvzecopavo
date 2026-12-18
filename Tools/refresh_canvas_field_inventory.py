@@ -25,6 +25,7 @@ MIGRATIONS = [
         "target_type": "LVStartEF",
         "target_path": "Canvas/Battle/LVEF",
         "target_local_id": "5758",
+        "target_subtree": "Battle",
     },
     {
         "old_source": ("UIManager", "UIBackground"),
@@ -105,10 +106,43 @@ MIGRATIONS = [
         "new_source": ("MultiplayerConnectionFormsAdapter", "relayJoinPasswordInput"),
         "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/JoinGameOnline/JoinGame/JoinPassInputField(TMP)", "target_local_id": "705957819",
     },
+    {
+        "old_source": ("UIManager", "BattlePlayerList"),
+        "new_source": ("BattlePlayerListPresentationAdapter", "battlePlayerList"),
+        "target_type": "BattlePlayerList", "target_path": "Canvas/Battle/PlayerList", "target_local_id": "5914",
+    },
+    {
+        "old_source": ("UIManager", "shovel"),
+        "new_source": ("BattleEntryPresentationAdapter", "shovel"),
+        "target_type": "Shovel", "target_path": "Canvas/Battle/Shovel", "target_local_id": "4912",
+    },
+    {
+        "old_source": ("UIManager", "glove"),
+        "new_source": ("BattleEntryPresentationAdapter", "glove"),
+        "target_type": "Glove", "target_path": "Canvas/Inicio/Glove", "target_local_id": "5019",
+    },
+    {
+        "old_source": ("UIManager", "createPanel"),
+        "new_source": ("BattleEntryPresentationAdapter", "createPanel"),
+        "target_type": "CreatePanel", "target_path": "Canvas/CreatePanel", "target_local_id": "5274",
+    },
 ]
 
 REMOVED_FIELDS = {
     ("UIManager", "lvManager"),
+    ("UIManager", "BattleUI"),
+    ("UIManager", "ChatBox"),
+    ("UIManager", "ConfirmPanel"),
+    ("UIManager", "LastStandBtn"),
+    ("UIManager", "LogPanel"),
+    ("UIManager", "OpenChatButton"),
+    ("UIManager", "OutChatBox"),
+    ("UIManager", "OverPanel"),
+    ("UIManager", "QuickChatGroup"),
+    ("UIManager", "SetPanel"),
+    ("UIManager", "audioManager"),
+    ("UIManager", "chatInput"),
+    ("UIManager", "gameManager"),
     ("SeedChooser", "lv"),
     ("SeedChooser", "lvManager"),
     ("Timetable", "lv"),
@@ -140,7 +174,7 @@ def refreshed_row(graph_row, migration):
     target_local_id = local_id(graph_row["target_component_file_id"]) or local_id(graph_row["target_gameobject_file_id"])
     if target_local_id != migration["target_local_id"]:
         raise ValueError("Canvas view target component/GameObject identity changed: %r" % (migration["new_source"],))
-    target_subtree = migration["target_path"].split("/", 1)[1]
+    target_subtree = migration.get("target_subtree", migration["target_path"].split("/", 1)[1])
     return {
         "scene": graph_row["scene_path"],
         "source_subtree": "<CanvasRoot>",
@@ -181,6 +215,14 @@ def refresh_text(raw_inventory, graph_rows):
 
     replacements = {}
     removed_indices = set()
+    # The complete Canvas hierarchy was moved from level0 into GameplayUI with
+    # persistent fileIDs preserved. Keep this extracted inventory on its real owner scene.
+    for index, row in parsed_rows.items():
+        if row["scene"] == "Assets/Scenes/level0.unity":
+            refreshed = dict(row)
+            refreshed["scene"] = "Assets/Scenes/GameplayUI.unity"
+            replacements[index] = refreshed
+
     for source_component, source_property in REMOVED_FIELDS:
         old_indices = [
             i for i, row in parsed_rows.items()

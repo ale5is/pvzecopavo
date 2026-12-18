@@ -16,9 +16,7 @@ public class UIManager : MonoBehaviour
     private AudioManager audioManager => AudioManager.Instance;
     [SerializeField] public SeedChooser seedChooser;
     [SerializeField] public ZombieChooser zombieChooser;
-    [SerializeField] private Shovel shovel;
-    [SerializeField] private Glove glove;
-    [SerializeField] private CreatePanel createPanel;
+    private IBattleEntryPresentation battleEntryPresentationOwner;
 
     [Header("UI Principal")]
     [SerializeField] private MonoBehaviour focusOverlayComponent;
@@ -108,6 +106,16 @@ public class UIManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        IBattleEntryPresentation[] battleEntryPresentations = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IBattleEntryPresentation>().ToArray();
+        if (battleEntryPresentations.Length > 1)
+        {
+            Debug.LogError("[UIManager] Found more than one battle-entry presentation provider in the Canvas hierarchy.", this);
+        }
+        else if (battleEntryPresentations.Length == 1)
+        {
+            battleEntryPresentationOwner = battleEntryPresentations[0];
+        }
         ILogPanelPresentation[] presentations = GetComponentsInChildren<MonoBehaviour>(true)
             .OfType<ILogPanelPresentation>().ToArray();
         if (presentations.Length != 1 || !LogPanelPresentationRegistry.Register(presentations.SingleOrDefault()))
@@ -266,6 +274,7 @@ public class UIManager : MonoBehaviour
         outChatMessagePresentationOwner = null;
         ChatTextHistoryPresentationRegistry.Unregister(chatTextHistoryPresentationOwner);
         chatTextHistoryPresentationOwner = null;
+        battleEntryPresentationOwner = null;
         if (Instance == this)
         {
             Instance = null;
@@ -447,20 +456,7 @@ public class UIManager : MonoBehaviour
 
     public void OpenBattleUI()
     {
-        if (shovel != null)
-        {
-            shovel.LvStart();
-        }
-
-        if (glove != null)
-        {
-            glove.LvStart();
-        }
-
-        if (createPanel != null)
-        {
-            createPanel.BattleUIOpen();
-        }
+        battleEntryPresentationOwner?.OpenBattleUI();
 
         if (QuickChatGroup != null && SetPanel != null)
         {
