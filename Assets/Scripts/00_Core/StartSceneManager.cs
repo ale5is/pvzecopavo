@@ -13,9 +13,17 @@ public class StartSceneManager : MonoBehaviour
     public Transform AlmanacTransform;
     public Transform StoreTransform;
 
+    [SerializeField] private TextMesh adventureText;
+
     private void Awake()
     {
         Instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void Start()
@@ -79,6 +87,12 @@ public class StartSceneManager : MonoBehaviour
 
         if (changeUser != null)
             changeUser.PlayAnimation();
+    }
+
+    public void SetAdventureLevelText(string value)
+    {
+        if (adventureText != null)
+            adventureText.text = value;
     }
 
     public void GoEndLess()

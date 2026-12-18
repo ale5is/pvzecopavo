@@ -24,7 +24,7 @@ class UIFocusOverlayPortTests(unittest.TestCase):
         cls.manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs").read_text(encoding="utf-8")
         cls.adventure = (ROOT / "Assets/Scripts/02_StartScene/Adventure.cs").read_text(encoding="utf-8")
-        cls.scene = (ROOT / "Assets/Scenes/level0.unity").read_text(encoding="utf-8")
+        cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.summary = (ROOT / "AuditReports/UnityEditor/UIFocusOverlay-migration-summary.md").read_text(encoding="utf-8")
         with (ROOT / "AuditReports/UnityEditor/UIFocusOverlay-migration-map.csv").open(encoding="utf-8-sig", newline="") as stream:
             cls.mapping = list(csv.DictReader(stream))

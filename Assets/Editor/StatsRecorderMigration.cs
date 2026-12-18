@@ -12,6 +12,7 @@ namespace Pavo.EditorAudit
     public static class StatsRecorderMigration
     {
         private const string ScenePath = "Assets/Scenes/level0.unity";
+        private const string ManagersScenePath = "Assets/Scenes/GameplayWorld.unity";
         private const string MapPath = "AuditReports/UnityEditor/StatsRecorder-migration-map.csv";
         private const string SummaryPath = "AuditReports/UnityEditor/StatsRecorder-migration-summary.md";
 
@@ -43,7 +44,8 @@ namespace Pavo.EditorAudit
 
             Directory.CreateDirectory("AuditReports/UnityEditor");
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            GameObject managers = FindRoot(scene, "Managers");
+            Scene managersScene = EditorSceneManager.OpenScene(ManagersScenePath, OpenSceneMode.Additive);
+            GameObject managers = FindRootInScene(managersScene, "Managers");
             SkyManager skyManager = managers.GetComponent<SkyManager>();
             GameManager gameManager = FindRoot(scene, "GameManager").GetComponent<GameManager>();
             StatsManager statsManager = FindStatsManager(scene);
@@ -64,12 +66,16 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("GameManager still contains its legacy serialized StatsManager field.");
 
             EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.MarkSceneDirty(managersScene);
             if (!EditorSceneManager.SaveScene(scene))
-                throw new IOException("Could not save level0 after removing the obsolete StatsManager field.");
+                throw new IOException("Could not save level0 after removing the obsolete GameManager StatsManager field.");
+            if (!EditorSceneManager.SaveScene(managersScene))
+                throw new IOException("Could not save GameplayWorld after removing the obsolete SkyManager StatsManager field.");
 
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             scene = SceneManager.GetActiveScene();
-            skyManager = FindRoot(scene, "Managers").GetComponent<SkyManager>();
+            managersScene = EditorSceneManager.OpenScene(ManagersScenePath, OpenSceneMode.Additive);
+            skyManager = FindRootInScene(managersScene, "Managers").GetComponent<SkyManager>();
             gameManager = FindRoot(scene, "GameManager").GetComponent<GameManager>();
             statsManager = FindStatsManager(scene);
             if (GlobalObjectId.GetGlobalObjectIdSlow(skyManager).ToString() != skyManagerId ||
@@ -128,6 +134,16 @@ namespace Pavo.EditorAudit
                 gameManager.StatsAcvSave = previousSave;
                 GameManager.Instance = previousInstance;
             }
+        }
+
+        private static GameObject FindRootInScene(Scene scene, string rootName)
+        {
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                if (root.name == rootName)
+                    return root;
+            }
+            throw new InvalidOperationException("Scene root not found: " + rootName + " in " + scene.path);
         }
 
         private static GameObject FindRoot(Scene scene, string rootName)

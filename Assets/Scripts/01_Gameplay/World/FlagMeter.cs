@@ -11,11 +11,10 @@ public class FlagMeter : MonoBehaviour
     // REFERENCIAS - INSPECTOR
     // =========================================================
 
-    [Header("Managers")]
-    [SerializeField] private GameManager gameManager;
-    [SerializeField] private LVManager lvManager;
-    [SerializeField] private LV lv;
-    [SerializeField] private OnlineNetworkServer socketServer;
+    private GameManager gameManager => GameManager.Instance;
+    private LVManager lvManager => LVManager.Instance;
+    private LV lv => LV.Instance;
+    private OnlineNetworkServer socketServer => OnlineNetworkServer.Instance;
 
     [Header("Prefabs")]
     [SerializeField] private LVFlag lvFlagPrefab;

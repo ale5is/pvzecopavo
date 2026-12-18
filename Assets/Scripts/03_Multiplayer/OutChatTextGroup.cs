@@ -1,21 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class OutChatTextGroup : MonoBehaviour
+public class OutChatTextGroup : MonoBehaviour, IOutChatMessagePresentation
 {
-    public static OutChatTextGroup Instance;
-
     public GameObject ChatTextPrefab;
 
     private readonly List<ChatText> chatTexts = new List<ChatText>();
 
     private const int MaxMessages = 5;
     private const float MessageLifetime = 5f;
-
-    private void Awake()
-    {
-        Instance = this;
-    }
 
     public void InputContent(string content)
     {

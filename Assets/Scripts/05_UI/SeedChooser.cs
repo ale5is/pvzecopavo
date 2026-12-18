@@ -6,15 +6,13 @@ public class SeedChooser : MonoBehaviour
 {
     public static SeedChooser Instance;
 
-    [Header("Managers")]
-    [SerializeField] private GameManager gameManager;
-    [SerializeField] private LV lv;
-    [SerializeField] private LVManager lvManager;
-    [SerializeField] private OnlineNetworkClient socketClient;
+    private GameManager gameManager => GameManager.Instance;
+    private LV lv => LV.Instance;
+    private LVManager lvManager => LVManager.Instance;
+    private OnlineNetworkClient socketClient => OnlineNetworkClient.Instance;
     [SerializeField] private BattlePlayerList battlePlayerList;
-    [SerializeField] private SpectatorList spectatorList;
-    [SerializeField] private SeedBank seedBank;
-    [SerializeField] private CameraControl cameraControl;
+    private SpectatorList spectatorList => SpectatorList.Instance;
+    private CameraControl cameraControl => CameraControl.Instance;
 
     [Header("UI")]
     public StartButton startButton;
@@ -82,13 +80,8 @@ public class SeedChooser : MonoBehaviour
 
         rectTransform = GetComponent<RectTransform>();
         ResolveDependencies();
-        if (seedBank == null)
-            seedBank = SeedBankCardChooserContextRegistry.Current as SeedBank;
-
         InitializeCards();
-        BindSeedBankContext(seedBank != null
-            ? (ISeedBankCardChooserContext)seedBank
-            : SeedBankCardChooserContextRegistry.Current);
+        BindSeedBankContext(SeedBankCardChooserContextRegistry.Current);
         InitializePages();
     }
 
@@ -137,26 +130,9 @@ public class SeedChooser : MonoBehaviour
 
     private void ResolveDependencies()
     {
-        if (gameManager == null)
-            gameManager = GameManager.Instance;
-
-        if (lv == null)
-            lv = LV.Instance;
-
-        if (lvManager == null)
-            lvManager = LVManager.Instance;
-
-        if (socketClient == null)
-            socketClient = OnlineNetworkClient.Instance;
-
         if (battlePlayerList == null)
             battlePlayerList = BattlePlayerList.Instance;
 
-        if (spectatorList == null)
-            spectatorList = SpectatorList.Instance;
-
-        if (cameraControl == null)
-            cameraControl = CameraControl.Instance;
     }
 
     private void InitializeCards()

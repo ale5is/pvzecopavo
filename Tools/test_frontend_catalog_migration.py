@@ -7,7 +7,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ROOT_NAMES = {"AcvmentScence", "AlmanacScence", "AwardScene", "StoreScence"}
+ROOT_NAMES = {"AcvmentScence", "AlmanacScence", "AwardScene", "StoreScence", "MoregameScene", "Mailbox_table", "StartScenes", "CustomScence"}
 TARGET_SCENE = ROOT / "Assets/Scenes/FrontendCatalog.unity"
 SOURCE_SCENE = ROOT / "Assets/Scenes/level0.unity"
 MAPPING = ROOT / "AuditReports/UnityEditor/FrontendCatalog-migration-map.csv"
@@ -30,13 +30,21 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         cls.source_text = SOURCE_SCENE.read_text(encoding="utf-8")
         cls.bootstrap = (ROOT / "Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs").read_text(encoding="utf-8")
         cls.game_manager = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+        cls.change_user = (ROOT / "Assets/Scripts/00_Core/ChangeUser.cs").read_text(encoding="utf-8")
+        cls.start_scene_manager = (ROOT / "Assets/Scripts/00_Core/StartSceneManager.cs").read_text(encoding="utf-8")
+        cls.level_selector = (ROOT / "Assets/Scripts/05_UI/LevelSelector.cs").read_text(encoding="utf-8")
+        cls.custom_scene = (ROOT / "Assets/Scripts/02_StartScene/CustomScence.cs").read_text(encoding="utf-8")
+        cls.custom_panels_adapter = (ROOT / "Assets/Scripts/05_UI/CustomContentPanelsAdapter.cs").read_text(encoding="utf-8")
+        cls.custom_panels_registry = (ROOT / "Assets/Scripts/00_Core/CustomContentPanelRegistry.cs").read_text(encoding="utf-8")
+        cls.custom_panels_migration = (ROOT / "Assets/Editor/CustomContentPanelsMigration.cs").read_text(encoding="utf-8")
+        cls.project_audit = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
 
-    def test_four_catalog_roots_exist_only_in_additive_scene(self):
+    def test_eight_frontend_roots_exist_only_in_additive_scene(self):
         for name in ROOT_NAMES:
             with self.subTest(root=name):
                 self.assertIn("m_Name: " + name, self.target_text)
                 self.assertNotIn("m_Name: " + name, self.source_text)
-        self.assertEqual(4, len(re.findall(r"m_Father: \{fileID: 0\}", self.target_text)))
+        self.assertEqual(8, self.target_text.count("m_Father: {fileID: 0}"))
         build_settings = (ROOT / "ProjectSettings/EditorBuildSettings.asset").read_text(encoding="utf-8")
         self.assertIn("Assets/Scenes/FrontendCatalog.unity", build_settings)
 
@@ -44,16 +52,60 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         self.assertIn("RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)", self.bootstrap)
         self.assertIn("SceneManager.sceneLoaded += OnSceneLoaded", self.bootstrap)
         self.assertIn("SceneManager.LoadSceneAsync(", self.bootstrap)
-        self.assertIn("CatalogSceneName,", self.bootstrap)
+        self.assertIn("EnsureRequiredSceneLoaded(CatalogSceneName)", self.bootstrap)
+        self.assertIn("EnsureRequiredSceneLoaded(CameraPresentationSceneName,", self.bootstrap)
+        self.assertIn("EnsureRequiredSceneLoaded(GameplayEffectsSceneName,", self.bootstrap)
+        self.assertIn("EnsureRequiredSceneLoaded(MultiplayerSceneName)", self.bootstrap)
+        self.assertIn("EnsureRequiredSceneLoaded(WorldLightingSceneName)", self.bootstrap)
+        self.assertIn("catalog.IsValid() && catalog.isLoaded", self.bootstrap)
+        self.assertIn("multiplayer.IsValid() && multiplayer.isLoaded", self.bootstrap)
+        self.assertIn("worldLighting.IsValid() && worldLighting.isLoaded", self.bootstrap)
+        self.assertIn("cameraPresentation.IsValid() && cameraPresentation.isLoaded", self.bootstrap)
+        self.assertIn("gameplayEffects.IsValid() && gameplayEffects.isLoaded", self.bootstrap)
         self.assertIn("LoadSceneMode.Additive", self.bootstrap)
+        build_settings = (ROOT / "ProjectSettings/EditorBuildSettings.asset").read_text(encoding="utf-8")
+        self.assertIn("Assets/Scenes/Multiplayer.unity", build_settings)
+        self.assertIn("Assets/Scenes/WorldLighting.unity", build_settings)
         wait = self.game_manager.index("while (FrontendCatalogSceneBootstrap.IsRequired")
         load_settings = self.game_manager.index("LoadSetting()")
         self.assertLess(wait, load_settings)
+        self.assertIn('IsSceneLoaded("Boot")', self.bootstrap)
+        self.assertIn('isRequired || IsSceneLoaded("Boot")', self.bootstrap)
 
-    def test_migration_report_preserves_all_901_persistent_fileids(self):
+    def test_start_scenes_no_longer_serializes_unused_canvas_profile_reference(self):
+        self.assertNotIn("ChooseSaveObject", self.change_user)
+        self.assertNotIn("ChooseSaveObject", self.source_text)
+        self.assertIn("ChooseSave.Instance", self.change_user)
+        self.assertIn("if (Instance == this)", self.start_scene_manager)
+        self.assertIn("Instance = null;", self.start_scene_manager)
+
+    def test_adventure_label_is_owned_by_start_scene_manager(self):
+        self.assertNotIn("public TextMesh AdventureText", self.level_selector)
+        self.assertIn("SetAdventureLevelText", self.level_selector)
+        self.assertIn("[SerializeField] private TextMesh adventureText", self.start_scene_manager)
+        self.assertIn("SetAdventureLevelText(string value)", self.start_scene_manager)
+        self.assertIn("adventureText: {fileID: 2303}", self.target_text)
+        self.assertNotIn("AdventureText: {fileID: 2303}", self.source_text)
+        self.assertNotIn("AdventureText: {fileID: 2303}", self.target_text)
+
+    def test_custom_panels_are_owned_by_canvas_registry_adapter(self):
+        self.assertNotIn("public CustomMapPanel mapPanel;", self.custom_scene)
+        self.assertNotIn("public CustomLevelPanel levelPanel;", self.custom_scene)
+        self.assertIn("CustomContentPanelRegistry.Current", self.custom_scene)
+        self.assertIn("GetComponentsInChildren<CustomMapPanel>(true)", self.custom_panels_adapter)
+        self.assertIn("GetComponentsInChildren<CustomLevelPanel>(true)", self.custom_panels_adapter)
+        self.assertIn("CustomContentPanelRegistry.Register(this)", self.custom_panels_adapter)
+        self.assertIn("CustomContentPanelRegistry.Unregister(this)", self.custom_panels_adapter)
+        self.assertIn("ReferenceEquals(Current, panels)", self.custom_panels_registry)
+        self.assertIn("CustomContentPanelsMigration.ValidateCurrentProject()", self.project_audit)
+        self.assertIn("CustomContentPanelsMigration.RunBatch", self.custom_panels_migration)
+        self.assertNotIn("mapPanel: {fileID: 5363}", self.source_text)
+        self.assertNotIn("levelPanel: {fileID: 5158}", self.source_text)
+
+    def test_migration_report_preserves_all_1314_persistent_fileids(self):
         with MAPPING.open(encoding="utf-8-sig", newline="") as stream:
             rows = list(csv.DictReader(stream))
-        self.assertEqual(901, len(rows))
+        self.assertEqual(1314, len(rows))
         source_guid = meta_guid(SOURCE_SCENE)
         target_guid = meta_guid(TARGET_SCENE)
         for row in rows:
@@ -69,11 +121,11 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
             if old_owner:
                 self.assertEqual(new_owner, old_owner.replace(source_guid, target_guid))
 
-    def test_1099_serialized_references_were_verified_and_no_external_root_edges_exist(self):
+    def test_1656_serialized_references_were_verified_and_no_external_root_edges_exist(self):
         summary = MIGRATION_SUMMARY.read_text(encoding="utf-8")
-        self.assertIn("Persistent asset GUID/local fileIDs checked and preserved: 901", summary)
+        self.assertIn("Persistent asset GUID/local fileIDs checked and preserved: 1314", summary)
         self.assertIn("Transient non-persistent MeshFilter components skipped (not serialized): 3", summary)
-        self.assertIn("serialized object references verified before and after disk reload: 1099", summary)
+        self.assertIn("serialized object references verified before and after disk reload: 1656", summary)
         with ROOT_EDGES.open(encoding="utf-8-sig", newline="") as stream:
             for row in csv.DictReader(stream):
                 source = row["source_root"]

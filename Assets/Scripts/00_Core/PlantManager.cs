@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class PlantManager : MonoBehaviour
+public class PlantManager : MonoBehaviour, IPlantWeatherEffects
 {
 	public static PlantManager Instance;
 
@@ -32,6 +32,25 @@ public class PlantManager : MonoBehaviour
 		Instance = this;
 		BindExistingSeedBankContexts();
 		InitializePlantTypes();
+	}
+
+	private void OnDestroy()
+	{
+		PlantWeatherEffectsRegistry.Unregister(this);
+		UnbindSeedBankPlantTransformationContext(seedBankPlantTransformationContext);
+		UnbindSeedBankCooldownContext(seedBankCooldownContext);
+		if (Instance == this)
+			Instance = null;
+	}
+
+	private void OnEnable()
+	{
+		PlantWeatherEffectsRegistry.Register(this);
+	}
+
+	private void OnDisable()
+	{
+		PlantWeatherEffectsRegistry.Unregister(this);
 	}
 
 	private void BindExistingSeedBankContexts()

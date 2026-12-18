@@ -46,6 +46,18 @@ public class CameraControl : MonoBehaviour
 		Instance = this;
 	}
 
+	private void OnDestroy()
+	{
+		if (Instance == this)
+			Instance = null;
+	}
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetInstance()
+	{
+		Instance = null;
+	}
+
 	public void MoveToAcvment()
 	{
 		MoveTo(new Vector2(0f, -42f), () =>

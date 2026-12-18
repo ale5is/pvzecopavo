@@ -15,7 +15,8 @@ namespace Pavo.EditorAudit
     /// </summary>
     public static class GameManagerChooseSavePresentationMigration
     {
-        private const string ScenePath = "Assets/Scenes/level0.unity";
+        private const string ScenePath = "Assets/Scenes/GameplayUI.unity";
+        private const string BootScenePath = "Assets/Scenes/Boot.unity";
 
         public static void ValidateCurrentProject()
         {
@@ -39,9 +40,16 @@ namespace Pavo.EditorAudit
                     hasOtherLoadedScene ? OpenSceneMode.Additive : OpenSceneMode.Single);
                 closeAfterValidation = hasOtherLoadedScene;
             }
+            Scene bootScene = SceneManager.GetSceneByPath(BootScenePath);
+            bool closeBootAfterValidation = false;
+            if (!bootScene.IsValid() || !bootScene.isLoaded)
+            {
+                bootScene = EditorSceneManager.OpenScene(BootScenePath, OpenSceneMode.Additive);
+                closeBootAfterValidation = true;
+            }
             try
             {
-                GameObject gameManagerRoot = FindRoot(scene, "GameManager");
+                GameObject gameManagerRoot = FindRoot(bootScene, "GameManager");
                 GameObject canvasRoot = FindRoot(scene, "Canvas");
                 GameObject chooseSavePanel = FindRootChild(canvasRoot, "ChooseSaveUI");
                 GameManager gameManager = gameManagerRoot.GetComponent<GameManager>();
@@ -49,6 +57,7 @@ namespace Pavo.EditorAudit
 
                 if (gameManager == null || chooseSave == null ||
                     gameManagerRoot.GetComponents<ChooseSave>().Length != 0 ||
+                    scene.GetRootGameObjects().Any(root => root.name == "GameManager") ||
                     canvasRoot.GetComponents<ChooseSave>().Length != 1 ||
                     scene.GetRootGameObjects()
                         .SelectMany(root => root.GetComponentsInChildren<ChooseSave>(true))
@@ -122,6 +131,8 @@ namespace Pavo.EditorAudit
             {
                 if (closeAfterValidation && scene.IsValid() && scene.isLoaded)
                     EditorSceneManager.CloseScene(scene, true);
+                if (closeBootAfterValidation && bootScene.IsValid() && bootScene.isLoaded)
+                    EditorSceneManager.CloseScene(bootScene, true);
             }
         }
 

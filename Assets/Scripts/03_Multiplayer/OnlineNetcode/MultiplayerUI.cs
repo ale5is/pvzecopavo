@@ -16,9 +16,6 @@ public class MultiplayerUI : MonoBehaviour
     [Header("Connection feedback")]
     [SerializeField] private MonoBehaviour connectionFeedbackComponent;
 
-    [Header("Code UI")]
-    [SerializeField] private MonoBehaviour codePresentationComponent;
-
     [System.NonSerialized] private IMultiplayerSessionService sessionServiceOverride;
     [System.NonSerialized] private IMultiplayerConnectionFeedback connectionFeedbackOverride;
     [System.NonSerialized] private IMultiplayerCodePresentation codePresentationOverride;
@@ -29,7 +26,7 @@ public class MultiplayerUI : MonoBehaviour
     private IMultiplayerConnectionFeedback ConnectionFeedback => connectionFeedbackOverride ??
         (connectionFeedbackComponent != null ? connectionFeedbackComponent as IMultiplayerConnectionFeedback : null);
     private IMultiplayerCodePresentation CodePresentation => codePresentationOverride ??
-        (codePresentationComponent != null ? codePresentationComponent as IMultiplayerCodePresentation : null);
+        MultiplayerCodePresentationRegistry.Current;
 
     private bool isCreatingLocalGame;
     private bool isJoiningLocalGame;
@@ -66,10 +63,6 @@ public class MultiplayerUI : MonoBehaviour
             Debug.LogError("[MultiplayerUI] MultiplayerSessionService is not assigned.", this);
         if (ConnectionFeedback == null)
             Debug.LogError("[MultiplayerUI] MultiplayerConnectionFeedbackAdapter is not assigned.", this);
-        if (CodePresentation == null)
-            Debug.LogError("[MultiplayerUI] MultiplayerCodePresentationAdapter is not assigned.", this);
-        else
-            CodePresentation.Hide();
     }
 
     private void OnDisable()

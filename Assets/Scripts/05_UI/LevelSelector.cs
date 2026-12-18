@@ -22,8 +22,6 @@ public class LevelSelector : MonoBehaviour
     public GameObject IconPrefab;
     public Transform IconGroup;
 
-    public TextMesh AdventureText;
-
     public Image AdvcBtn;
     public Image MiniGBtn;
     public Image PuzzBtn;
@@ -361,12 +359,10 @@ public class LevelSelector : MonoBehaviour
         {
             CurrAdvcId = info.LvId;
 
-            if (AdventureText != null)
+            if (StartSceneManager.Instance != null)
             {
-                AdventureText.text =
-                    info.LvId / 10000 +
-                    "-" +
-                    info.LvId % 10000;
+                StartSceneManager.Instance.SetAdventureLevelText(
+                    info.LvId / 10000 + "-" + info.LvId % 10000);
             }
         }
     }

@@ -7,7 +7,8 @@ using UnityEngine.SceneManagement;
 
 public static class SeedBankCardPlacementCancellationMigration
 {
-    private const string ScenePath = "Assets/Scenes/level0.unity";
+    private const string CameraScenePath = "Assets/Scenes/CameraPresentation.unity";
+    private const string UiScenePath = "Assets/Scenes/GameplayUI.unity";
 
     private sealed class FakeContext : ISeedBankCardPlacementCancellationContext, ISeedBankResourceAnchorContext
     {
@@ -25,36 +26,18 @@ public static class SeedBankCardPlacementCancellationMigration
 
     public static void ValidateCurrentProject()
     {
-        Scene scene = SceneManager.GetSceneByPath(ScenePath);
-        bool closeAfterValidation = false;
-        if (!scene.IsValid() || !scene.isLoaded)
-        {
-            bool hasOtherLoadedScene = false;
-            for (int i = 0; i < SceneManager.sceneCount; i++)
-            {
-                Scene loaded = SceneManager.GetSceneAt(i);
-                if (loaded.IsValid() && loaded.isLoaded && loaded.path != ScenePath)
-                {
-                    hasOtherLoadedScene = true;
-                    break;
-                }
-            }
-
-            scene = EditorSceneManager.OpenScene(
-                ScenePath,
-                hasOtherLoadedScene ? OpenSceneMode.Additive : OpenSceneMode.Single);
-            closeAfterValidation = hasOtherLoadedScene;
-        }
+        Scene cameraScene = GetOrOpenScene(CameraScenePath, out bool closeCameraAfterValidation);
+        Scene uiScene = GetOrOpenScene(UiScenePath, out bool closeUiAfterValidation);
 
         try
         {
-            SeedBank[] seedBanks = scene.GetRootGameObjects()
+            SeedBank[] seedBanks = cameraScene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<SeedBank>(true))
                 .ToArray();
-            Shovel[] shovels = scene.GetRootGameObjects()
+            Shovel[] shovels = uiScene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<Shovel>(true))
                 .ToArray();
-            ReConnect[] reconnects = scene.GetRootGameObjects()
+            ReConnect[] reconnects = uiScene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<ReConnect>(true))
                 .ToArray();
 
@@ -85,9 +68,18 @@ public static class SeedBankCardPlacementCancellationMigration
         }
         finally
         {
-            if (closeAfterValidation && scene.IsValid() && scene.isLoaded)
-                EditorSceneManager.CloseScene(scene, true);
+            if (closeUiAfterValidation && uiScene.IsValid() && uiScene.isLoaded)
+                EditorSceneManager.CloseScene(uiScene, true);
+            if (closeCameraAfterValidation && cameraScene.IsValid() && cameraScene.isLoaded)
+                EditorSceneManager.CloseScene(cameraScene, true);
         }
+    }
+
+    private static Scene GetOrOpenScene(string path, out bool opened)
+    {
+        Scene scene = SceneManager.GetSceneByPath(path);
+        opened = !scene.IsValid() || !scene.isLoaded;
+        return opened ? EditorSceneManager.OpenScene(path, OpenSceneMode.Additive) : scene;
     }
 
     private static void ValidateRegistryIdentity()

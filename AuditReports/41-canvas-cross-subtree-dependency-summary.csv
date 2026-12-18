@@ -1,23 +1,23 @@
-﻿"source_subtree","field_references","unique_type_matches","unique_name_only","internal_same_subtree","internal_other_subtree","cross_root","external_assets","ambiguous","unresolved","target_roots"
-"<CanvasRoot>","36","27","5","0","29","3","0","4","0","GameManager;Managers;AudioManager;Canvas"
-"Inicio","6","0","0","0","0","0","6","0","0",""
-"Battle","117","43","29","45","0","27","4","41","0","GameManager;Managers;ServerOnlineClient;Canvas;MultiplayerScene;Main Camera;ServerOnlineHost;StartScenes | Canvas | StoreScence | MultiplayerScene;Hammer | MultiplayerScene;MultiplayerScene | Canvas"
-"CreatePanel","31","9","16","25","0","0","0","6","0","Canvas;Canvas | AlmanacScence"
-"Chatbox","3","0","0","0","0","0","1","2","0","Canvas"
-"OutChatView","1","0","0","0","0","0","1","0","0",""
-"SetPanel","33","11","16","8","19","0","0","6","0","Canvas;Canvas | AlmanacScence;Lightning | Canvas"
-"MoreOption","3","0","0","0","0","0","1","2","0","Canvas"
-"LevelSelect","35","5","7","12","0","0","1","22","0","Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene"
-"CustomMap","7","0","2","2","0","0","1","4","0","Canvas"
-"CustomLevel","12","1","3","4","0","0","1","7","0","Canvas"
-"PvPSelector","24","3","8","11","0","0","3","10","0","Canvas;Canvas | AlmanacScence;AlmanacScence | Canvas"
-"ReConnect","3","0","0","0","0","0","0","3","0","Canvas;Canvas | AlmanacScence"
-"EditUser","2","1","0","1","0","0","0","1","0","Canvas"
-"AddUser","2","0","1","1","0","0","0","1","0","Canvas"
-"JoinGameLoc","39","0","2","2","0","0","27","10","0","Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene"
-"JoinGameOnline","28","0","1","1","0","0","20","7","0","Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene"
-"HostGameC","39","0","2","2","0","0","27","10","0","Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene"
-"HostGameOnline","17","0","0","0","0","0","13","4","0","Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene"
-"ConfirmPanel","3","0","1","1","0","0","0","2","0","Canvas"
-"logPanel","3","0","0","0","0","0","0","3","0","Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene"
-"CodeButton","3","0","0","0","0","0","2","1","0","Canvas"
+source_subtree,field_references,unique_type_matches,unique_name_only,internal_same_subtree,internal_other_subtree,cross_root,external_assets,ambiguous,unresolved,target_roots
+<CanvasRoot>,35,35,0,0,33,2,0,0,0,AudioManager;Canvas;GameManager
+AddUser,2,0,1,1,0,0,0,1,0,Canvas
+Battle,108,35,28,45,0,18,4,41,0,Canvas;GameManager;Hammer | MultiplayerScene;Main Camera;Managers;MultiplayerScene;MultiplayerScene | Canvas;ServerOnlineClient;ServerOnlineHost;StartScenes | Canvas | StoreScence | MultiplayerScene
+Chatbox,3,0,0,0,0,0,1,2,0,Canvas
+CodeButton,3,0,0,0,0,0,2,1,0,Canvas
+ConfirmPanel,3,0,1,1,0,0,0,2,0,Canvas
+CreatePanel,31,9,16,25,0,0,0,6,0,Canvas;Canvas | AlmanacScence
+CustomLevel,12,1,3,4,0,0,1,7,0,Canvas
+CustomMap,7,0,2,2,0,0,1,4,0,Canvas
+EditUser,2,1,0,1,0,0,0,1,0,Canvas
+HostGameC,39,0,2,2,0,0,27,10,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
+HostGameOnline,17,0,0,0,0,0,13,4,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
+Inicio,6,0,0,0,0,0,6,0,0,
+JoinGameLoc,39,0,2,2,0,0,27,10,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
+JoinGameOnline,28,0,1,1,0,0,20,7,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
+LevelSelect,34,5,7,12,0,0,1,21,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
+MoreOption,3,0,0,0,0,0,1,2,0,Canvas
+OutChatView,1,0,0,0,0,0,1,0,0,
+PvPSelector,24,3,8,11,0,0,3,10,0,AlmanacScence | Canvas;Canvas;Canvas | AlmanacScence
+ReConnect,3,0,0,0,0,0,0,3,0,Canvas;Canvas | AlmanacScence
+SetPanel,33,11,16,8,19,0,0,6,0,Canvas;Canvas | AlmanacScence;Lightning | Canvas
+logPanel,3,0,0,0,0,0,0,3,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene

@@ -1,10 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ChatTextGroup : MonoBehaviour
+public class ChatTextGroup : MonoBehaviour, IChatTextHistoryPresentation
 {
-    public static ChatTextGroup Instance;
-
     public RectTransform rectTransform;
     public GameObject ChatTextPrefab;
 
@@ -20,8 +18,6 @@ public class ChatTextGroup : MonoBehaviour
 
     private void Awake()
     {
-        Instance = this;
-
         if (rectTransform == null)
             rectTransform = transform as RectTransform;
     }

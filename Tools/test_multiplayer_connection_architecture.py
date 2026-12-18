@@ -14,8 +14,12 @@ SESSION_PATH = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSe
 SESSION_CONTRACT_PATH = ROOT / "Assets/Scripts/00_Core/IMultiplayerSessionService.cs"
 FEEDBACK_PATH = ROOT / "Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs"
 FEEDBACK_CONTRACT_PATH = ROOT / "Assets/Scripts/00_Core/IMultiplayerConnectionFeedback.cs"
+UI_MANAGER_PATH = ROOT / "Assets/Scripts/00_Core/UIManager.cs"
+LOG_PANEL_PATH = ROOT / "Assets/Scripts/05_UI/LogPanel.cs"
+LOG_PANEL_CONTRACT_PATH = ROOT / "Assets/Scripts/00_Core/ILogPanelPresentation.cs"
+LOG_PANEL_REGISTRY_PATH = ROOT / "Assets/Scripts/00_Core/LogPanelPresentationRegistry.cs"
 CLIENT_PATH = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs"
-SCENE_PATH = ROOT / "Assets/Scenes/level0.unity"
+SCENE_PATH = ROOT / "Assets/Scenes/GameplayUI.unity"
 
 
 def method_body(source: str, signature: str) -> str:
@@ -42,6 +46,10 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         cls.session_contract = SESSION_CONTRACT_PATH.read_text(encoding="utf-8")
         cls.feedback = FEEDBACK_PATH.read_text(encoding="utf-8")
         cls.feedback_contract = FEEDBACK_CONTRACT_PATH.read_text(encoding="utf-8")
+        cls.ui_manager = UI_MANAGER_PATH.read_text(encoding="utf-8")
+        cls.log_panel = LOG_PANEL_PATH.read_text(encoding="utf-8")
+        cls.log_panel_contract = LOG_PANEL_CONTRACT_PATH.read_text(encoding="utf-8")
+        cls.log_panel_registry = LOG_PANEL_REGISTRY_PATH.read_text(encoding="utf-8")
         cls.client = CLIENT_PATH.read_text(encoding="utf-8")
         cls.scene = SCENE_PATH.read_text(encoding="utf-8")
 
@@ -62,7 +70,8 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         self.assertIn("MultiplayerConnectionFormsAdapter is not assigned", initialize)
         self.assertIn("MultiplayerSessionService is not assigned", initialize)
         self.assertIn("MultiplayerConnectionFeedbackAdapter is not assigned", initialize)
-        self.assertIn("MultiplayerCodePresentationAdapter is not assigned", initialize)
+        self.assertIn("MultiplayerCodePresentationRegistry.Current", self.ui)
+        self.assertNotIn("codePresentationComponent", self.ui)
 
     def test_forms_adapter_owns_four_roots_nine_inputs_and_optional_status_targets(self):
         for field in ("localHostRoot", "localHostAddressInput", "localHostPortInput", "localHostPasswordInput",
@@ -139,6 +148,21 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         self.assertIn("SubscribeConnectionEvents", self.ui)
         self.assertIn("HandleReconnectRequested", self.ui)
         self.assertIn("SessionService?.CanStartSession == true", self.ui)
+
+    def test_log_panel_feedback_is_interface_composed_even_while_the_view_is_inactive(self):
+        self.assertIn("public ILogPanelPresentation LogPanel => LogPanelPresentationRegistry.Current", self.ui_manager)
+        self.assertIn("GetComponentsInChildren<MonoBehaviour>(true)", self.ui_manager)
+        self.assertIn("OfType<ILogPanelPresentation>()", self.ui_manager)
+        self.assertIn("LogPanelPresentationRegistry.Register", self.ui_manager)
+        self.assertIn("LogPanelPresentationRegistry.Unregister", self.ui_manager)
+        self.assertNotIn("[SerializeField] public LogPanel LogPanel", self.ui_manager)
+        self.assertIn("MonoBehaviour, ILogPanelPresentation", self.log_panel)
+        self.assertIn("Action confirmAction", self.log_panel)
+        self.assertIn("void SetButtonText(string text)", self.log_panel_contract)
+        self.assertIn("void SetButtonVisible(bool visible)", self.log_panel_contract)
+        self.assertIn("RuntimeInitializeLoadType.SubsystemRegistration", self.log_panel_registry)
+        self.assertIn("ILogPanelPresentation panel", self.feedback)
+        self.assertNotIn("LogPanel panel", self.feedback)
 
     def test_multiplayer_adapters_are_scene_owned_not_duplicated_in_prefabs(self):
         script_paths = (
@@ -261,7 +285,8 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         self.assertEqual({
             "sessionServiceComponent": ("MultiplayerSessionService", "196579833", "", "IMultiplayerSessionService"),
             "connectionFeedbackComponent": ("MultiplayerConnectionFeedbackAdapter", "196579835", "", "IMultiplayerConnectionFeedback"),
-            "codePresentationComponent": ("MultiplayerCodePresentationAdapter", "196579832", "", "IMultiplayerCodePresentation"),
+            "codePresentationProvider": ("MultiplayerCodePresentationRegistry", "", "runtime registration", "IMultiplayerCodePresentation"),
+            "logPanelProvider": ("LogPanelPresentationRegistry", "", "runtime registration from inactive child hierarchy", "ILogPanelPresentation"),
             "relayMaxConnections": ("serialized Relay capacity", "", "3", "int range 1..100 (scene override or component default)"),
         }, {row["property_path"]: (row["target_component"], row["target_file_id"], row["configuration_value"], row["contract"]) for row in rows})
         for component_id in ("196579832", "196579833", "196579834", "196579835"):

@@ -85,7 +85,7 @@ public class EditUser : MonoBehaviour
 			ChooseSave.Instance.SelectedSaveOption == null ||
 			ChooseSave.Instance.SelectedSaveOption.userSave == null ||
 			UIManager.Instance == null ||
-			UIManager.Instance.ConfirmPanel == null)
+			UIManager.Instance.ConfirmPanelPresentation == null)
 		{
 			Debug.LogWarning("[EditUser] Delete confirmation is unavailable.");
 			return;
@@ -96,7 +96,7 @@ public class EditUser : MonoBehaviour
 		SaveOption target = ChooseSave.Instance.SelectedSaveOption;
 		string targetName = target.userSave.playerName;
 
-		UIManager.Instance.ConfirmPanel.InitEvent(() =>
+		UIManager.Instance.ConfirmPanelPresentation.InitEvent(() =>
 		{
 			if (AudioManager.Instance != null &&
 				GameManager.Instance != null &&
@@ -136,9 +136,9 @@ public class EditUser : MonoBehaviour
 			GameManager.Instance.IsCurrentProfileDirectory(selected.Path.FullName))
 		{
 			if (UIManager.Instance != null &&
-				UIManager.Instance.ConfirmPanel != null)
+				UIManager.Instance.ConfirmPanelPresentation != null)
 			{
-				UIManager.Instance.ConfirmPanel.InitEvent(
+				UIManager.Instance.ConfirmPanelPresentation.InitEvent(
 					() => { },
 					"No se puede eliminar el perfil activo",
 					"Cambia primero a otro perfil y vuelve a intentar eliminar este.",
@@ -155,9 +155,9 @@ public class EditUser : MonoBehaviour
 		if (!selected.DeleteSave())
 		{
 			if (UIManager.Instance != null &&
-				UIManager.Instance.ConfirmPanel != null)
+				UIManager.Instance.ConfirmPanelPresentation != null)
 			{
-				UIManager.Instance.ConfirmPanel.InitEvent(
+				UIManager.Instance.ConfirmPanelPresentation.InitEvent(
 					() => { },
 					"No se pudo eliminar el perfil",
 					"Comprueba los permisos de la carpeta e inténtalo de nuevo.",

@@ -58,8 +58,7 @@ class UIPlantCardNCSeedBankContextTests(unittest.TestCase):
         seed_awake = method_body(self.seed_chooser, "private void Awake()")
         zombie_awake = method_body(self.zombie_chooser, "private void Awake()")
         zombie_destroy = method_body(self.zombie_chooser, "private void OnDestroy()")
-        self.assertIn("SeedBankCardChooserContextRegistry.Current as SeedBank", seed_awake)
-        self.assertIn("BindSeedBankContext(seedBank != null", seed_awake)
+        self.assertIn("BindSeedBankContext(SeedBankCardChooserContextRegistry.Current)", seed_awake)
         self.assertIn("BindSeedBankContext(SeedBankCardChooserContextRegistry.Current)", zombie_awake)
         self.assertIn("UnbindSeedBankContext(seedBankContext)", zombie_destroy)
 

@@ -14,4 +14,28 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/FrontendCatalog.unity
     guid: d834ccba8b0082b4cb28f8553cdaa9e9
+  - enabled: 1
+    path: Assets/Scenes/Multiplayer.unity
+    guid: e4edfec633e6859449cc2347d8475652
+  - enabled: 1
+    path: Assets/Scenes/WorldLighting.unity
+    guid: 99104bb52416d1e4db2e9a7cf968bc83
+  - enabled: 1
+    path: Assets/Scenes/CoreServices.unity
+    guid: 0957b0451bebc5145b505c7c78028072
+  - enabled: 1
+    path: Assets/Scenes/WorldRuntime.unity
+    guid: fa57772aa23569b4baf6e23c7119f0af
+  - enabled: 1
+    path: Assets/Scenes/GameplayWorld.unity
+    guid: 687f4fc9ce56b984fb80e4914e3d4344
+  - enabled: 1
+    path: Assets/Scenes/GameplayEffects.unity
+    guid: b828537897c34754284262a80beceb07
+  - enabled: 1
+    path: Assets/Scenes/CameraPresentation.unity
+    guid: 41e120f4e7f39da45afe440109b91417
+  - enabled: 1
+    path: Assets/Scenes/GameplayUI.unity
+    guid: 8798e6ff2052ff34b93b3f0afa08e010
   m_configObjects: {}

@@ -33,4 +33,15 @@ public sealed class BattlePlayerListPresentationAdapter : MonoBehaviour, IBattle
         battlePlayerList.LoadAllSeedBank(players, cardNumbers);
         return true;
     }
+
+    public void PlayShovelAnimation(Vector2 gridPos, int sound, string playerName)
+    {
+        if (battlePlayerList == null)
+        {
+            Debug.LogError("BattlePlayerListPresentationAdapter: BattlePlayerList no está asignado.", this);
+            return;
+        }
+
+        battlePlayerList.PlayShovelAnimation(gridPos, sound, playerName);
+    }
 }

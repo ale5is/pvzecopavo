@@ -16,9 +16,13 @@ public class PlayerShow : MonoBehaviour, IPointerEnterHandler, IEventSystemHandl
 
     public ZombieBase zombieInGrid;
 
-    public Animator GridSeletor;
+    public Animator GridSeletor => MultiplayerScenePresentationRegistry.Current != null
+        ? MultiplayerScenePresentationRegistry.Current.GridSelector
+        : null;
 
-    public TextMesh GridSeletorName;
+    public TextMesh GridSeletorName => MultiplayerScenePresentationRegistry.Current != null
+        ? MultiplayerScenePresentationRegistry.Current.GridSelectorName
+        : null;
 
     private bool isPrepare;
 

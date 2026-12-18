@@ -10,11 +10,12 @@ namespace Pavo.EditorAudit
 {
     /// <summary>
     /// Verifies that GameManager consumes map-series data through a narrow
-    /// context while SelectMap remains the owner of its existing scene data.
+    /// context while SelectMap remains the owner of its existing frontend scene data.
     /// </summary>
     public static class GameManagerMapSeriesSelectionMigration
     {
-        private const string ScenePath = "Assets/Scenes/level0.unity";
+        private const string GameplayScenePath = "Assets/Scenes/level0.unity";
+        private const string FrontendScenePath = "Assets/Scenes/FrontendCatalog.unity";
 
         private sealed class FakeContext : IMapSeriesSelectionContext
         {
@@ -39,40 +40,39 @@ namespace Pavo.EditorAudit
 
         public static void ValidateCurrentProject()
         {
-            Scene scene = SceneManager.GetSceneByPath(ScenePath);
-            bool closeAfterValidation = false;
-            if (!scene.IsValid() || !scene.isLoaded)
+            Scene previousActiveScene = SceneManager.GetActiveScene();
+            Scene gameplayScene = SceneManager.GetSceneByPath(GameplayScenePath);
+            Scene frontendScene = SceneManager.GetSceneByPath(FrontendScenePath);
+            bool closeGameplayAfterValidation = false;
+            bool closeFrontendAfterValidation = false;
+            if (!gameplayScene.IsValid() || !gameplayScene.isLoaded)
             {
-                bool hasOtherLoadedScene = false;
-                for (int i = 0; i < SceneManager.sceneCount; i++)
-                {
-                    Scene loaded = SceneManager.GetSceneAt(i);
-                    if (loaded.IsValid() && loaded.isLoaded && loaded.path != ScenePath)
-                    {
-                        hasOtherLoadedScene = true;
-                        break;
-                    }
-                }
-
-                scene = EditorSceneManager.OpenScene(
-                    ScenePath,
+                bool hasOtherLoadedScene = HasOtherLoadedScene(GameplayScenePath);
+                gameplayScene = EditorSceneManager.OpenScene(
+                    GameplayScenePath,
                     hasOtherLoadedScene ? OpenSceneMode.Additive : OpenSceneMode.Single);
-                closeAfterValidation = hasOtherLoadedScene;
+                closeGameplayAfterValidation = hasOtherLoadedScene;
+            }
+            if (!frontendScene.IsValid() || !frontendScene.isLoaded)
+            {
+                frontendScene = EditorSceneManager.OpenScene(FrontendScenePath, OpenSceneMode.Additive);
+                closeFrontendAfterValidation = true;
             }
 
             try
             {
-                SelectMap[] selectors = Array.ConvertAll(
-                    scene.GetRootGameObjects(),
-                    root => root.GetComponentsInChildren<SelectMap>(true))
-                    .SelectMany(items => items)
+                SelectMap[] selectors = new[] { gameplayScene, frontendScene }
+                    .SelectMany(scene => scene.GetRootGameObjects())
+                    .SelectMany(root => root.GetComponentsInChildren<SelectMap>(true))
                     .ToArray();
 
                 if (selectors.Length != 1 || selectors[0] == null ||
                     selectors[0].gameObject.name != "SelectMap" ||
+                    selectors[0].gameObject.scene.path != FrontendScenePath ||
+                    selectors[0].transform.root.name != "MoregameScene" ||
                     !(selectors[0] is IMapSeriesSelectionContext))
                 {
-                    throw new InvalidOperationException("Expected exactly one SelectMap implementing IMapSeriesSelectionContext in level0.");
+                    throw new InvalidOperationException("Expected exactly one SelectMap implementing IMapSeriesSelectionContext under MoregameScene in FrontendCatalog, with none left in level0.");
                 }
 
                 SelectMap selector = selectors[0];
@@ -83,6 +83,9 @@ namespace Pavo.EditorAudit
 
                 RequireReference(stones.GetArrayElementAtIndex(0), 5289, "SelectMap.Stones[0]");
                 RequireReference(stones.GetArrayElementAtIndex(1), 5821, "SelectMap.Stones[1]");
+                if (((MapStoneBase)stones.GetArrayElementAtIndex(0).objectReferenceValue).gameObject.scene.path != FrontendScenePath ||
+                    ((MapStoneBase)stones.GetArrayElementAtIndex(1).objectReferenceValue).gameObject.scene.path != FrontendScenePath)
+                    throw new InvalidOperationException("Both original map stones must remain in the same additive frontend scene as SelectMap.");
                 RequireLocalFileId(GlobalObjectId.GetGlobalObjectIdSlow(selector).ToString(), 4890, "SelectMap");
                 RequireLocalFileId(GlobalObjectId.GetGlobalObjectIdSlow(selector.gameObject).ToString(), 21, "SelectMap GameObject");
 
@@ -91,9 +94,25 @@ namespace Pavo.EditorAudit
             }
             finally
             {
-                if (closeAfterValidation && scene.IsValid() && scene.isLoaded)
-                    EditorSceneManager.CloseScene(scene, true);
+                if (closeFrontendAfterValidation && frontendScene.IsValid() && frontendScene.isLoaded)
+                    EditorSceneManager.CloseScene(frontendScene, true);
+                if (closeGameplayAfterValidation && gameplayScene.IsValid() && gameplayScene.isLoaded)
+                    EditorSceneManager.CloseScene(gameplayScene, true);
+                if (previousActiveScene.IsValid() && previousActiveScene.isLoaded)
+                    SceneManager.SetActiveScene(previousActiveScene);
             }
+        }
+
+        private static bool HasOtherLoadedScene(string excludedPath)
+        {
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene loaded = SceneManager.GetSceneAt(i);
+                if (loaded.IsValid() && loaded.isLoaded && loaded.path != excludedPath)
+                    return true;
+            }
+
+            return false;
         }
 
         private static void ValidateRegistryIdentity()

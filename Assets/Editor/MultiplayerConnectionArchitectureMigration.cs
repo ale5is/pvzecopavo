@@ -16,7 +16,7 @@ namespace Pavo.EditorAudit
 {
     public static class MultiplayerConnectionArchitectureMigration
     {
-        private const string ScenePath = "Assets/Scenes/level0.unity";
+        private const string ScenePath = "Assets/Scenes/GameplayUI.unity";
         private const string MapPath = "AuditReports/UnityEditor/MultiplayerConnectionArchitecture-migration-map.csv";
         private const string SummaryPath = "AuditReports/UnityEditor/MultiplayerConnectionArchitecture-migration-summary.md";
 
@@ -213,7 +213,13 @@ namespace Pavo.EditorAudit
             RequireReference(managerSerialized, "connectionFormsComponent", formsAdapter);
             RequireReference(managerSerialized, "sessionServiceComponent", sessionService);
             RequireReference(managerSerialized, "connectionFeedbackComponent", feedbackAdapter);
-            RequireReference(managerSerialized, "codePresentationComponent", codeAdapter);
+            const BindingFlags presentationFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            PropertyInfo presentationProperty = typeof(MultiplayerUI).GetProperty("CodePresentation", presentationFlags);
+            if (managerSerialized.FindProperty("codePresentationComponent") != null ||
+                typeof(MultiplayerUI).GetField("codePresentationComponent", presentationFlags) != null ||
+                presentationProperty == null || presentationProperty.PropertyType != typeof(IMultiplayerCodePresentation) ||
+                !typeof(IMultiplayerCodePresentation).IsAssignableFrom(typeof(MultiplayerCodePresentationAdapter)))
+                throw new InvalidOperationException("MultiplayerUI must resolve IMultiplayerCodePresentation from its runtime registry, not a serialized component reference.");
             if (managerSerialized.FindProperty("hostCanvas") != null ||
                 managerSerialized.FindProperty("hostIPInput") != null ||
                 managerSerialized.FindProperty("relayJoinCodeInput") != null ||
@@ -225,6 +231,8 @@ namespace Pavo.EditorAudit
                 @"(?ms)^--- !u!114 &196579827\n.*?(?=^--- !u!|\Z)").Value;
             if (System.Text.RegularExpressions.Regex.IsMatch(managerYamlBlock, @"(?m)^  relayMaxConnections:"))
                 throw new InvalidOperationException("level0 still serializes relayMaxConnections on MultiplayerUI instead of the session service.");
+            if (System.Text.RegularExpressions.Regex.IsMatch(managerYamlBlock, @"(?m)^  codePresentationComponent:"))
+                throw new InvalidOperationException("level0 still serializes the code presentation provider on MultiplayerUI instead of using the runtime registry.");
 
             SerializedObject serviceSerialized = new SerializedObject(sessionService);
             int relayMaxConnections = serviceSerialized.FindProperty("relayMaxConnections")?.intValue ?? 0;
@@ -328,9 +336,8 @@ namespace Pavo.EditorAudit
         private static string[] CaptureCodePresentationState(Scene scene)
         {
             GameObject canvas = FindRoot(scene, "Canvas");
-            MultiplayerUI multiplayerUI = RequireSingle<MultiplayerUI>(canvas, "MultiplayerUI");
-            SerializedObject manager = new SerializedObject(multiplayerUI);
-            MultiplayerCodePresentationAdapter adapter = manager.FindProperty("codePresentationComponent")?.objectReferenceValue as MultiplayerCodePresentationAdapter;
+            RequireSingle<MultiplayerUI>(canvas, "MultiplayerUI");
+            MultiplayerCodePresentationAdapter adapter = RequireSingle<MultiplayerCodePresentationAdapter>(canvas, "MultiplayerCodePresentationAdapter");
             if (adapter == null)
                 throw new InvalidOperationException("Code presentation adapter is missing while capturing its serialized state.");
             SerializedObject adapterSerialized = new SerializedObject(adapter);
@@ -555,7 +562,13 @@ namespace Pavo.EditorAudit
         private static void ValidateCodePresentationBinding(MultiplayerUI multiplayerUI, MultiplayerCodePresentationAdapter codeAdapter)
         {
             SerializedObject manager = new SerializedObject(multiplayerUI);
-            RequireReference(manager, "codePresentationComponent", codeAdapter);
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            PropertyInfo provider = typeof(MultiplayerUI).GetProperty("CodePresentation", flags);
+            if (manager.FindProperty("codePresentationComponent") != null ||
+                typeof(MultiplayerUI).GetField("codePresentationComponent", flags) != null ||
+                provider == null || provider.PropertyType != typeof(IMultiplayerCodePresentation) ||
+                !(codeAdapter is IMultiplayerCodePresentation))
+                throw new InvalidOperationException("MultiplayerUI code presentation must resolve through the runtime registry.");
             SerializedObject adapter = new SerializedObject(codeAdapter);
             CodeUI codeUI = adapter.FindProperty("codeUI")?.objectReferenceValue as CodeUI;
             if (codeUI == null || codeUI.gameObject.name != "CodeButton" || codeUI.GetComponent<Button>() == null ||
@@ -569,10 +582,18 @@ namespace Pavo.EditorAudit
             UIManager[] managers = scene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<UIManager>(true)).ToArray();
             if (managers.Length != 1 || !managers[0].isActiveAndEnabled)
-                throw new InvalidOperationException("Expected one enabled UIManager to own the existing error LogPanel.");
+                throw new InvalidOperationException("Expected one enabled UIManager to compose the existing error LogPanel.");
 
             UIManager manager = managers[0];
-            LogPanel panel = manager.LogPanel;
+            LogPanel panel = manager.GetComponentsInChildren<MonoBehaviour>(true).OfType<LogPanel>().SingleOrDefault();
+            ILogPanelPresentation provider = manager.GetComponentsInChildren<MonoBehaviour>(true)
+                .OfType<ILogPanelPresentation>().SingleOrDefault();
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            PropertyInfo presentationProperty = typeof(UIManager).GetProperty("LogPanel", flags);
+            if (typeof(UIManager).GetField("LogPanel", flags) != null ||
+                presentationProperty == null || presentationProperty.PropertyType != typeof(ILogPanelPresentation) ||
+                !ReferenceEquals(provider, panel))
+                throw new InvalidOperationException("UIManager must resolve the inactive LogPanel view through ILogPanelPresentation composition.");
             if (panel == null || panel.logText == null || panel.Button == null ||
                 !panel.logText.transform.IsChildOf(panel.transform) ||
                 !panel.Button.transform.IsChildOf(panel.transform))
@@ -886,6 +907,7 @@ namespace Pavo.EditorAudit
         {
             Scene previewScene = EditorSceneManager.NewPreviewScene();
             UIManager previousUiManager = UIManager.Instance;
+            ILogPanelPresentation previousLogPanelPresentation = LogPanelPresentationRegistry.Current;
             GameObject managerObject = null;
             GameObject logObject = null;
             GameObject adapterObject = null;
@@ -893,15 +915,16 @@ namespace Pavo.EditorAudit
             {
                 managerObject = new GameObject("UIManagerFeedbackPreview");
                 logObject = new GameObject("LogPanelFeedbackPreview");
+                logObject.transform.SetParent(managerObject.transform, false);
+                logObject.SetActive(false);
                 adapterObject = new GameObject("ConnectionFeedbackAdapterPreview");
                 SceneManager.MoveGameObjectToScene(managerObject, previewScene);
-                SceneManager.MoveGameObjectToScene(logObject, previewScene);
                 SceneManager.MoveGameObjectToScene(adapterObject, previewScene);
 
                 LogPanel panel = logObject.AddComponent<LogPanel>();
                 UIManager manager = managerObject.AddComponent<UIManager>();
-                manager.LogPanel = panel;
                 UIManager.Instance = manager;
+                typeof(UIManager).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(manager, null);
                 MultiplayerConnectionFeedbackAdapter adapter = adapterObject.AddComponent<MultiplayerConnectionFeedbackAdapter>();
 
                 int reconnectCalls = 0;
@@ -926,6 +949,9 @@ namespace Pavo.EditorAudit
             finally
             {
                 UIManager.Instance = previousUiManager;
+                LogPanelPresentationRegistry.Unregister(LogPanelPresentationRegistry.Current);
+                if (previousLogPanelPresentation != null)
+                    LogPanelPresentationRegistry.Register(previousLogPanelPresentation);
                 if (adapterObject != null)
                     UnityEngine.Object.DestroyImmediate(adapterObject);
                 if (logObject != null)
@@ -954,7 +980,7 @@ namespace Pavo.EditorAudit
                 SceneManager.MoveGameObjectToScene(uiObject, previewScene);
                 MultiplayerConnectionFormsAdapter forms = uiObject.AddComponent<MultiplayerConnectionFormsAdapter>();
                 AssignPreviewForms(forms, previewForms);
-                MultiplayerCodePresentationAdapter presentation = uiObject.AddComponent<MultiplayerCodePresentationAdapter>();
+                uiObject.AddComponent<MultiplayerCodePresentationAdapter>();
                 MultiplayerSessionService actualSessionService = uiObject.AddComponent<MultiplayerSessionService>();
                 MultiplayerConnectionFeedbackAdapter actualFeedback = uiObject.AddComponent<MultiplayerConnectionFeedbackAdapter>();
                 bool invalidAddressAccepted = actualSessionService.TryJoinLocal(
@@ -972,7 +998,6 @@ namespace Pavo.EditorAudit
                 Assign(uiSerialized, "connectionFormsComponent", forms);
                 Assign(uiSerialized, "sessionServiceComponent", actualSessionService);
                 Assign(uiSerialized, "connectionFeedbackComponent", actualFeedback);
-                Assign(uiSerialized, "codePresentationComponent", presentation);
                 uiSerialized.ApplyModifiedPropertiesWithoutUndo();
                 fake = new MultiplayerSessionServiceTestDouble();
                 SetSessionServiceOverride(ui, fake);
@@ -1395,14 +1420,14 @@ namespace Pavo.EditorAudit
             AddMap(map, "MultiplayerUI", managerId, "relayJoinCanvas", bindings.RelayJoinRoot, "MultiplayerConnectionFormsAdapter", formsId, "relayJoinRoot", "IMultiplayerConnectionForms");
             AddMap(map, "MultiplayerUI", managerId, "relayJoinCodeInput", bindings.RelayJoinCode, "MultiplayerConnectionFormsAdapter", formsId, "relayJoinCodeInput", "IMultiplayerConnectionForms");
             AddMap(map, "MultiplayerUI", managerId, "relayJoinPasswordInput", bindings.RelayJoinPassword, "MultiplayerConnectionFormsAdapter", formsId, "relayJoinPasswordInput", "IMultiplayerConnectionForms");
-            UIManager uiManager = scene.GetRootGameObjects()
-                .SelectMany(root => root.GetComponentsInChildren<UIManager>(true)).Single();
-            LogPanel logPanel = uiManager.LogPanel;
+            LogPanel logPanel = canvas.GetComponentsInChildren<LogPanel>(true).SingleOrDefault();
+            if (logPanel == null)
+                throw new InvalidOperationException("Expected exactly one LogPanel view in the Canvas hierarchy.");
             MultiplayerConnectionFeedbackAdapter feedbackAdapter = RequireSingle<MultiplayerConnectionFeedbackAdapter>(canvas, "MultiplayerConnectionFeedbackAdapter");
             if (feedbackId != GlobalObjectId.GetGlobalObjectIdSlow(feedbackAdapter).ToString())
                 throw new InvalidOperationException("Connection feedback adapter identity changed while writing reports.");
             string[] logPanelIds = ValidateLogPanelFeedbackBinding(scene);
-            AddMap(map, "UIManager", logPanelIds[0], "LogPanel", logPanel, "MultiplayerConnectionFeedbackAdapter", feedbackId, "UIManager.Instance.LogPanel", "IMultiplayerConnectionFeedback");
+            AddMap(map, "UIManager", logPanelIds[0], "LogPanelProvider", logPanel, "MultiplayerConnectionFeedbackAdapter", feedbackId, "UIManager.Instance.LogPanel", "ILogPanelPresentation via registry");
             AddMap(map, "LogPanel", logPanelIds[1], "logText", logPanel.logText, "MultiplayerConnectionFeedbackAdapter", feedbackId, "DisplayLog(message)", "existing error text");
             AddMap(map, "LogPanel", logPanelIds[1], "Button", logPanel.Button, "MultiplayerConnectionFeedbackAdapter", feedbackId, "Confirm()", "existing LogPanel close action");
             Directory.CreateDirectory("AuditReports/UnityEditor");
@@ -1426,15 +1451,16 @@ namespace Pavo.EditorAudit
                 "- Nine original TMP_InputField component references moved from MultiplayerUI to the form adapter; all nine remain distinct and in their original form roots.\n" +
                 "- Four status TMP fields remain explicitly null because level0 contains no dedicated status text objects. Errors fall back to the existing LogPanel through the feedback adapter; progress/success text is not surfaced until a designed inline status view exists. No visual elements or layout were invented.\n" +
                 "- A TMP_Text inventory of all four connection form roots found no dedicated status/error/message text object; input labels/placeholders are recorded in `MultiplayerConnectionStatus-TMP-inventory.csv`.\n" +
-                "- Existing error display chain is preserved and validated: UIManager `" + logPanelIds[0] + "` -> LogPanel `" + logPanelIds[1] + "` -> Text `" + logPanelIds[2] + "` and Confirm Button `" + logPanelIds[3] + "`; the button still targets LogPanel.Confirm.\n" +
+                "- Existing error display chain is preserved and validated through ILogPanelPresentation composition: UIManager registry owner `" + logPanelIds[0] + "` -> inactive LogPanel view `" + logPanelIds[1] + "` -> Text `" + logPanelIds[2] + "` and Confirm Button `" + logPanelIds[3] + "`; the button still targets LogPanel.Confirm.\n" +
                 "- The default port remains 7777 and all existing form reset/default behaviors are covered by the Preview Scene test.\n" +
                 "- MultiplayerUI now consumes IMultiplayerConnectionForms, IMultiplayerSessionService, IMultiplayerConnectionFeedback and IMultiplayerCodePresentation; it no longer references GameManager, OnlineNetworkServer, OnlineNetworkClient, NetworkManager, TMP or UnityWebRequest.\n" +
+                "- MultiplayerUI resolves IMultiplayerCodePresentation from MultiplayerCodePresentationRegistry; the Canvas adapter registers on enable, unregisters on disable, and hides CodeButton on enable without a serialized provider edge.\n" +
                 "- MultiplayerSessionService owns LAN/Relay start/join/leave and cancellation access to existing network services.\n" +
                 "- Disabling/destroying the session service aborts pending public-IP HTTP, Relay host allocation and client-only join handshakes before releasing event subscriptions; post-await guards close a host or cancel a client if the service became inactive before completion. Established sessions are not shut down by this lifecycle cleanup.\n" +
                 "- Public-IP HTTP lookup is owned by MultiplayerSessionService, with request-generation invalidation and UnityWebRequest.Abort on navigation or service disable; MultiplayerUI no longer owns HTTP/network access.\n" +
                 "- Relay max-connections configuration moved from MultiplayerUI to MultiplayerSessionService without changing its effective value: " + relayMaxConnections + ".\n" +
                 "- Port defaults/range parsing live in the forms adapter; IP parsing and local connection validation live in the session service.\n" +
-                "- OnlineNetworkClient raises connection/message/confirm events; the session service forwards them and MultiplayerConnectionFeedbackAdapter presents them through the existing UIManager.LogPanel. The client no longer references UIManager or MultiplayerUI.\n" +
+                "- OnlineNetworkClient raises connection/message/confirm events; the session service forwards them and MultiplayerConnectionFeedbackAdapter presents them through the existing ILogPanelPresentation registry. The client no longer references UIManager or MultiplayerUI.\n" +
                 "- OnlineNetworkClient Relay allocation awaits are generation-guarded; navigation/destruction cancellation prevents a stale allocation from starting a client.\n" +
                 "- OnlineNetworkClient destruction cancels pending client-only joins or closes a connected client-only session without shutting down a host/server role.\n" +
                 "- Eight persistent Button UnityEvents remain on the original MultiplayerUI component; each source Button fileID, owning form root, listener index, target and method are validated exactly: " + string.Join(", ", events.Select(value => value.Substring(value.LastIndexOf('|') + 1))) + ".\n" +

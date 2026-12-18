@@ -202,6 +202,12 @@ public class LV : MonoBehaviour
 		Instance = this;
 	}
 
+	private void OnDestroy()
+	{
+		if (Instance == this)
+			Instance = null;
+	}
+
 	public void LoadLV(int LVId, bool isEasy, bool onlyInfo, bool isRun)
 	{
 		if (LVManager.Instance != null && LVManager.Instance.InGame)
@@ -591,7 +597,7 @@ public class LV : MonoBehaviour
 				};
 			}
 			BigWaveNum = new List<int> { 1 };
-			SubLvs = LV2.Instance.GetLvSubs();
+			SubLvs = LevelDefinitionCatalog.GetLvSubs();
 		}
 	}
 

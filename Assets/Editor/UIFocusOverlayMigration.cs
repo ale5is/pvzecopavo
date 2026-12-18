@@ -11,7 +11,7 @@ namespace Pavo.EditorAudit
 {
     public static class UIFocusOverlayMigration
     {
-        private const string ScenePath = "Assets/Scenes/level0.unity";
+        private const string ScenePath = "Assets/Scenes/GameplayUI.unity";
         private const string MapPath = "AuditReports/UnityEditor/UIFocusOverlay-migration-map.csv";
         private const string SummaryPath = "AuditReports/UnityEditor/UIFocusOverlay-migration-summary.md";
         private const string BlockSpriteGuid = "46eff2bfa5ff457479bd977946ae1287";

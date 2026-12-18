@@ -29,6 +29,35 @@ namespace FTRuntime
 
 		private static SwfManager _instance;
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetInstance()
+		{
+			_instance = null;
+		}
+
+		private void Awake()
+		{
+			if (_instance != null && _instance != this)
+			{
+				enabled = false;
+				if (Application.isPlaying)
+					Destroy(gameObject);
+				else
+					DestroyImmediate(gameObject);
+				return;
+			}
+
+			_instance = this;
+			if (Application.isPlaying)
+				DontDestroyOnLoad(gameObject);
+		}
+
+		private void OnDestroy()
+		{
+			if (_instance == this)
+				_instance = null;
+		}
+
 		public int clipCount => _clips.Count;
 
 		public int controllerCount => _controllers.Count;
@@ -86,7 +115,7 @@ namespace FTRuntime
 			if (!_instance)
 			{
 				_instance = Object.FindObjectOfType<SwfManager>();
-				if (allow_create && !_instance)
+					if (allow_create && !_instance && Application.isPlaying)
 				{
 					_instance = new GameObject("SwfManager").AddComponent<SwfManager>();
 				}

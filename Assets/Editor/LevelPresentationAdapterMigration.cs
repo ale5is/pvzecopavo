@@ -10,7 +10,8 @@ namespace Pavo.EditorAudit
 {
     public static class LevelPresentationAdapterMigration
     {
-        private const string ScenePath = "Assets/Scenes/level0.unity";
+        private const string ScenePath = "Assets/Scenes/GameplayUI.unity";
+        private const string ManagersScenePath = "Assets/Scenes/GameplayWorld.unity";
         private const string MapPath = "AuditReports/UnityEditor/LevelPresentationAdapter-migration-map.csv";
         private const string SummaryPath = "AuditReports/UnityEditor/LevelPresentationAdapter-migration-summary.md";
 
@@ -42,7 +43,8 @@ namespace Pavo.EditorAudit
 
             Directory.CreateDirectory("AuditReports/UnityEditor");
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            LVManager levelManager = FindRoot(scene, "Managers").GetComponent<LVManager>();
+            Scene managersScene = EditorSceneManager.OpenScene(ManagersScenePath, OpenSceneMode.Additive);
+            LVManager levelManager = FindRootInScene(managersScene, "Managers").GetComponent<LVManager>();
             BattlePlayerList playerList = FindSinglePlayerList(scene);
             GameObject canvasRoot = FindRoot(scene, "Canvas");
 
@@ -72,7 +74,8 @@ namespace Pavo.EditorAudit
 
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             scene = SceneManager.GetActiveScene();
-            levelManager = FindRoot(scene, "Managers").GetComponent<LVManager>();
+            managersScene = EditorSceneManager.OpenScene(ManagersScenePath, OpenSceneMode.Additive);
+            levelManager = FindRootInScene(managersScene, "Managers").GetComponent<LVManager>();
             playerList = FindSinglePlayerList(scene);
             canvasRoot = FindRoot(scene, "Canvas");
             adapter = canvasRoot.GetComponent<BattlePlayerListPresentationAdapter>();
@@ -94,6 +97,16 @@ namespace Pavo.EditorAudit
 
             string adapterGlobalId = GlobalObjectId.GetGlobalObjectIdSlow(adapter).ToString();
             WriteReports(levelManagerGlobalId, playerListGlobalId, canvasGlobalId, adapterGlobalId);
+        }
+
+        private static GameObject FindRootInScene(Scene scene, string rootName)
+        {
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                if (root.name == rootName)
+                    return root;
+            }
+            throw new InvalidOperationException("Scene root not found: " + rootName + " in " + scene.path);
         }
 
         private static GameObject FindRoot(Scene scene, string rootName)
@@ -123,12 +136,12 @@ namespace Pavo.EditorAudit
                 foreach (BattlePlayerList component in components)
                 {
                     if (match != null)
-                        throw new InvalidOperationException("Expected one BattlePlayerList in level0.");
+                throw new InvalidOperationException("Expected one BattlePlayerList in GameplayUI.");
                     match = component;
                 }
             }
             if (match == null)
-                throw new InvalidOperationException("BattlePlayerList was not found in level0.");
+                throw new InvalidOperationException("BattlePlayerList was not found in GameplayUI.");
             return match;
         }
 

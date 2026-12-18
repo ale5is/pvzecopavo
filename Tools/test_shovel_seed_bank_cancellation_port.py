@@ -16,7 +16,8 @@ class ShovelSeedBankCancellationPortTests(unittest.TestCase):
         cls.contract = (ROOT / "Assets/Scripts/00_Core/ISeedBankCardPlacementCancellationContext.cs").read_text(encoding="utf-8")
         cls.migration = (ROOT / "Assets/Editor/SeedBankCardPlacementCancellationMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
-        cls.scene = (ROOT / "Assets/Scenes/level0.unity").read_text(encoding="utf-8")
+        cls.camera_scene = (ROOT / "Assets/Scenes/CameraPresentation.unity").read_text(encoding="utf-8")
+        cls.ui_scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
 
     def test_shovel_and_reconnect_resolve_only_the_cancellation_contract(self):
         for source in (self.shovel, self.reconnect):
@@ -45,16 +46,16 @@ class ShovelSeedBankCancellationPortTests(unittest.TestCase):
 
     def test_scene_keeps_original_seedbank_shovel_and_reconnect_components(self):
         expected = {
-            5673: ("521882e2892b98f1c31eef96045ac7ba", 821),
-            4912: ("c7b430c469db0421764b70ff9c06bc0d", 44),
-            5271: ("a85f2be13042bcf885a2af3a6339d210", 429),
-            6263: ("a85f2be13042bcf885a2af3a6339d210", 1438),
+            5673: (self.camera_scene, "521882e2892b98f1c31eef96045ac7ba", 821),
+            4912: (self.ui_scene, "c7b430c469db0421764b70ff9c06bc0d", 44),
+            5271: (self.ui_scene, "a85f2be13042bcf885a2af3a6339d210", 429),
+            6263: (self.ui_scene, "a85f2be13042bcf885a2af3a6339d210", 1438),
         }
-        for component_id, (guid, game_object_id) in expected.items():
+        for component_id, (scene, guid, game_object_id) in expected.items():
             with self.subTest(component_id=component_id):
                 match = re.search(
                     rf"(?ms)^--- !u!114 &{component_id}\nMonoBehaviour:\n(.*?)(?=^--- !u!|\Z)",
-                    self.scene,
+                    scene,
                 )
                 self.assertIsNotNone(match)
                 block = match.group(1)

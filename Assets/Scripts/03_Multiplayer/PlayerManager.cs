@@ -236,6 +236,14 @@ public class PlayerManager : MonoBehaviour
 		BindSeedBankCardInventoryContext(context);
 	}
 
+	private void OnDestroy()
+	{
+		UnbindSeedBankResourcePresentation(seedBankResourcePresentation);
+		UnbindSeedBankCardInventoryContext(seedBankCardInventoryContext);
+		if (Instance == this)
+			Instance = null;
+	}
+
     public void BindSeedBankResourcePresentation(ISeedBankResourcePresentation presentation)
     {
         seedBankResourcePresentation = presentation;

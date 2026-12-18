@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-public class ConfirmPanel : MonoBehaviour
+public class ConfirmPanel : MonoBehaviour, IConfirmPanelPresentation
 {
 	private UnityAction Action;
 

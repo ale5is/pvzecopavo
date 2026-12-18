@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldState
 {
@@ -19,38 +18,31 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
     private Coroutine SnowChangeCoroutine;
     private Coroutine HailChangeCoroutine;
 
-    [Header("Managers")]
-    [SerializeField] private GameManager gameManager;
-    [SerializeField] private LVManager lvManager;
-    [SerializeField] private LV lv;
-    [FormerlySerializedAs("audioManager")]
-    [SerializeField] private MonoBehaviour weatherAudioCommandsComponent;
-    private ISkyWeatherAudioCommands WeatherAudio => weatherAudioCommandsComponent as ISkyWeatherAudioCommands;
-    [SerializeField] private MonoBehaviour weatherPresentationComponent;
-    private IWeatherPresentation WeatherPresentation => weatherPresentationComponent as IWeatherPresentation;
-    [SerializeField] private MapManager mapManager;
-    [SerializeField] private LvItemManager lvItemManager;
-    [FormerlySerializedAs("socketServer")]
-    [SerializeField] private MonoBehaviour networkCommandsComponent;
-    private ISkyManagerNetworkCommands NetworkCommands => networkCommandsComponent as ISkyManagerNetworkCommands;
-    [SerializeField] private PlantManager plantManager;
+    private GameManager gameManager => GameManager.Instance;
+    private LVManager lvManager => LVManager.Instance;
+    private LV lv => LV.Instance;
+    private ISkyWeatherAudioCommands WeatherAudio => AudioManager.Instance;
+    private IWeatherPresentation WeatherPresentation => WeatherPresentationRegistry.Current;
 
-    [FormerlySerializedAs("spectatorList")]
-    [SerializeField] private MonoBehaviour spectatorStateComponent;
-    private ISkySpectatorState SpectatorState => spectatorStateComponent as ISkySpectatorState;
-    [SerializeField] private MonoBehaviour gameplayPortsComponent;
-    private IPvpTeamResolver PvpTeams => gameplayPortsComponent as IPvpTeamResolver;
-    public Lightning lightning;
+    private MapManager mapManager => MapManager.Instance;
+    private LvItemManager lvItemManager => LvItemManager.Instance;
+    private ISkyManagerNetworkCommands NetworkCommands => OnlineNetworkServer.Instance;
+    private IPlantWeatherEffects PlantWeatherEffects => PlantWeatherEffectsRegistry.Current;
 
-    public GameObject NormalLightning;
+    private ISkySpectatorState SpectatorState => SpectatorList.Instance;
+    private IPvpTeamResolver PvpTeams => SkyManagerGameplayPortsRegistry.Current;
 
-    public SpriteRenderer ScrollFog;
+    public Lightning lightning => WorldLightingPresentationRegistry.Current?.Lightning;
 
-    public ParticleSystem RainParticle;
+    private GameObject NormalLightning => WeatherWorldPresentationRegistry.Current?.NormalLightning;
 
-    public ParticleSystem SnowParticle;
+    private SpriteRenderer ScrollFog => WeatherWorldPresentationRegistry.Current?.ScrollFog;
 
-    public ParticleSystem HailParticle;
+    private ParticleSystem RainParticle => WeatherWorldPresentationRegistry.Current?.RainParticle;
+
+    private ParticleSystem SnowParticle => WeatherWorldPresentationRegistry.Current?.SnowParticle;
+
+    private ParticleSystem HailParticle => WeatherWorldPresentationRegistry.Current?.HailParticle;
 
     public bool DayLightCycle;
 
@@ -163,16 +155,17 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
             UpdateWind();
 
+            Lightning lightningPresentation = lightning;
             if (IsThunder && !isClient &&
                 mapManager != null && mapManager.mapList != null &&
-                mapManager.mapList.Count > 0 && lvItemManager != null && lightning != null)
+                mapManager.mapList.Count > 0 && lvItemManager != null && lightningPresentation != null)
             {
                 if (canLightning &&
                     (Random.Range(0, 15) > 13 || LightningTime > 5))
                 {
                     LightningTime = 0;
 
-                    lightning.gameObject.SetActive(true);
+                    lightningPresentation.gameObject.SetActive(true);
 
                     Grid grid = mapManager.GetRandomGrid();
 
@@ -269,7 +262,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                         }
                     }
 
-                    lightning.LightGrid(grid, plantBase);
+                    lightningPresentation.LightGrid(grid, plantBase);
 
                     StartCoroutine(WaitLightning());
 
@@ -878,19 +871,25 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
     private IEnumerator NormalLightningLight()
     {
-        NormalLightning.SetActive(true);
+        GameObject lightning = NormalLightning;
+        if (lightning == null)
+            yield break;
+
+        lightning.SetActive(true);
 
         yield return new WaitForSeconds(0.8f);
 
-        NormalLightning.SetActive(false);
+        if (lightning == null) yield break;
+        lightning.SetActive(false);
 
         yield return new WaitForSeconds(0.6f);
 
-        NormalLightning.SetActive(true);
+        if (lightning == null) yield break;
+        lightning.SetActive(true);
 
         yield return new WaitForSeconds(0.6f);
 
-        NormalLightning.SetActive(false);
+        if (lightning != null) lightning.SetActive(false);
     }
 
     public int GetWeatherTempt()
@@ -1061,22 +1060,18 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             direction = -1;
         }
 
-        if (scale > 6 &&
-            !isRainFog)
+        if (ScrollFog != null && ScrollFog.material != null)
         {
-            if (!ScrollFog.enabled)
+            if (scale > 6 && !isRainFog)
             {
-                ScrollFog.material.SetFloat(
-                    "_FogIntensity",
-                    -0.2f
-                );
+                if (!ScrollFog.enabled)
+                    ScrollFog.material.SetFloat("_FogIntensity", -0.2f);
+                ScrollFog.enabled = true;
             }
-
-            ScrollFog.enabled = true;
-        }
-        else
-        {
-            ScrollFog.enabled = false;
+            else
+            {
+                ScrollFog.enabled = false;
+            }
         }
 
         WaitForSeconds wait =
@@ -1115,12 +1110,9 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                 );
         }
 
-        if (!isRainFog)
+        if (!isRainFog && ScrollFog != null && ScrollFog.material != null)
         {
-            float fog =
-                ScrollFog.material.GetFloat(
-                    "_FogIntensity"
-                );
+            float fog = ScrollFog.material.GetFloat("_FogIntensity");
 
             float goal =
                 (scale - 6) *
@@ -1396,8 +1388,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
                 scale * 20
             );
 
-        if (plantManager != null)
-            plantManager.AllCheckWeather();
+        PlantWeatherEffects?.AllCheckWeather();
 
         if (isDirect)
         {
@@ -1567,10 +1558,14 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
     public void ClientLightningThis(
         Grid grid)
     {
-        lightning.gameObject
+        Lightning lightningPresentation = lightning;
+        if (lightningPresentation == null)
+            return;
+
+        lightningPresentation.gameObject
             .SetActive(true);
 
-        lightning.LightGrid(
+        lightningPresentation.LightGrid(
             grid,
             null
         );

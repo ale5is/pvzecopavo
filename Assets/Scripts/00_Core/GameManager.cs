@@ -243,6 +243,18 @@ public class GameManager : MonoBehaviour
         StartupProgress = 0f;
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetInstance()
+    {
+        Instance = null;
+    }
+
     public void BindSeedBankPersistenceContext(ISeedBankPersistenceContext context)
     {
         seedBankPersistenceContext = context;
@@ -334,7 +346,7 @@ public class GameManager : MonoBehaviour
             !FrontendCatalogSceneBootstrap.IsReady)
         {
             Debug.LogError(
-                "[GameManager] Startup blocked because FrontendCatalog did not load: " +
+                "[GameManager] Startup blocked because a required additive scene did not load: " +
                 FrontendCatalogSceneBootstrap.LoadError);
             StartupProgress = 1f;
             yield break;

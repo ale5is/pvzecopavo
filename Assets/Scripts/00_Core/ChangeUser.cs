@@ -9,8 +9,6 @@ public class ChangeUser : MonoBehaviour
     public Collider2D Collider;
     public SpriteRenderer SignRe;
 
-    public GameObject ChooseSaveObject;
-
     public void AnimAction()
     {
         if (Collider != null)

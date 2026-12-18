@@ -346,7 +346,7 @@ namespace StartScene
 				PlayerSave == null ||
 				PlayerManager.Instance == null ||
 				UIManager.Instance == null ||
-				UIManager.Instance.ConfirmPanel == null)
+				UIManager.Instance.ConfirmPanelPresentation == null)
 			{
 				return;
 			}
@@ -364,7 +364,7 @@ namespace StartScene
 
 			if (PlayerManager.Instance.Money < Price)
 			{
-				UIManager.Instance.ConfirmPanel.InitEvent(
+				UIManager.Instance.ConfirmPanelPresentation.InitEvent(
 					() => { },
 					"无法购买物品",
 					"你的金钱不足以购买这件物品。",
@@ -373,7 +373,7 @@ namespace StartScene
 				return;
 			}
 
-			UIManager.Instance.ConfirmPanel.InitEvent(() =>
+			UIManager.Instance.ConfirmPanelPresentation.InitEvent(() =>
 			{
 				if (PlayerSave == null ||
 					PlayerManager.Instance == null ||
@@ -390,9 +390,9 @@ namespace StartScene
 				if (PlayerManager.Instance.Money < Price)
 				{
 					if (UIManager.Instance != null &&
-						UIManager.Instance.ConfirmPanel != null)
+						UIManager.Instance.ConfirmPanelPresentation != null)
 					{
-						UIManager.Instance.ConfirmPanel.InitEvent(
+						UIManager.Instance.ConfirmPanelPresentation.InitEvent(
 							() => { },
 							"无法购买物品",
 							"你的金钱不足以购买这件物品。",

@@ -1337,8 +1337,7 @@ public class LVManager : MonoBehaviour
         if (UIManager.Instance != null)
         {
             UIManager.Instance.StopLVStartEF();
-            if (UIManager.Instance.OverPanel != null)
-                UIManager.Instance.OverPanel.gameObject.SetActive(false);
+            UIManager.Instance.OverPanelPresentation?.Hide();
             if (UIManager.Instance.LogPanel != null)
                 UIManager.Instance.LogPanel.Close();
             if (UIManager.Instance.BattleUI != null)
@@ -1508,9 +1507,7 @@ public class LVManager : MonoBehaviour
             PlayEffect(GameManager.Instance.AudioConf.EatPlant1);
         }
 
-        if (UIManager.Instance != null &&
-            UIManager.Instance.OverPanel != null)
-            UIManager.Instance.OverPanel.Over();
+        UIManager.Instance?.OverPanelPresentation?.Over();
     }
 
     public void GameOver2()
@@ -1589,11 +1586,11 @@ public class LVManager : MonoBehaviour
             );
         }
 
-        if (UIManager.Instance == null ||
-            UIManager.Instance.LogPanel == null)
+        ILogPanelPresentation logPanel = UIManager.Instance != null ? UIManager.Instance.LogPanel : null;
+        if (logPanel == null)
             return;
 
-        UIManager.Instance.LogPanel.DisplayLog(
+        logPanel.DisplayLog(
             isRedFail
                 ? "蓝方获得胜利！"
                 : "红方获得胜利！",
@@ -1605,25 +1602,19 @@ public class LVManager : MonoBehaviour
             }
         );
 
-        if (UIManager.Instance.LogPanel.ButtonText != null)
-            UIManager.Instance.LogPanel.ButtonText.text = "返回主界面";
+        logPanel.SetButtonText("返回主界面");
 
-        if (GameManager.Instance.isClient &&
-            UIManager.Instance.LogPanel.Button != null)
-        {
-            UIManager.Instance.LogPanel.Button.gameObject.SetActive(false);
-        }
+        if (GameManager.Instance.isClient)
+            logPanel.SetButtonVisible(false);
     }
 
     public void OverPanelEvent()
     {
-        if (GameManager.Instance == null ||
-            GameManager.Instance.isClient ||
-            UIManager.Instance == null ||
-            UIManager.Instance.LogPanel == null)
+        ILogPanelPresentation logPanel = UIManager.Instance != null ? UIManager.Instance.LogPanel : null;
+        if (GameManager.Instance == null || GameManager.Instance.isClient || logPanel == null)
             return;
 
-        UIManager.Instance.LogPanel.DisplayLog(
+        logPanel.DisplayLog(
             "游戏结束。",
             () =>
             {
@@ -1635,8 +1626,7 @@ public class LVManager : MonoBehaviour
             }
         );
 
-        if (UIManager.Instance.LogPanel.ButtonText != null)
-            UIManager.Instance.LogPanel.ButtonText.text = "重新开始";
+        logPanel.SetButtonText("重新开始");
     }
 
     public void GameWin(Booty booty)

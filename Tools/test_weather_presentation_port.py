@@ -1,21 +1,16 @@
 #!/usr/bin/env python3
-"""Protect the SkyManager/Timetable weather port and its serialized identities."""
+"""Protect runtime weather capabilities and their camera/Canvas-owned presentation bindings."""
 
 import csv
 from pathlib import Path
 import re
 import unittest
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def component_block(scene, file_id):
-    match = re.search(
-        r"(?m)^--- !u!\d+ &" + str(file_id) + r"\n.*?(?=^--- !u!|\Z)",
-        scene,
-        re.S,
-    )
+    match = re.search(r"(?m)^--- !u!\d+ &" + str(file_id) + r"\n.*?(?=^--- !u!|\Z)", scene, re.S)
     if match is None:
         raise AssertionError("scene component fileID not found: " + str(file_id))
     return match.group(0)
@@ -27,6 +22,10 @@ class WeatherPresentationPortTests(unittest.TestCase):
         cls.provider = (ROOT / "Assets/Scripts/00_Core/IWeatherStateProvider.cs").read_text(encoding="utf-8")
         cls.presentation = (ROOT / "Assets/Scripts/00_Core/IWeatherPresentation.cs").read_text(encoding="utf-8")
         cls.registry = (ROOT / "Assets/Scripts/00_Core/WeatherStateRegistry.cs").read_text(encoding="utf-8")
+        cls.presentation_registry = (ROOT / "Assets/Scripts/00_Core/WeatherPresentationRegistry.cs").read_text(encoding="utf-8")
+        cls.world_interface = (ROOT / "Assets/Scripts/00_Core/IWeatherWorldPresentation.cs").read_text(encoding="utf-8")
+        cls.world_registry = (ROOT / "Assets/Scripts/00_Core/WeatherWorldPresentationRegistry.cs").read_text(encoding="utf-8")
+        cls.world_adapter = (ROOT / "Assets/Scripts/01_Gameplay/World/WeatherWorldPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/WeatherPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.audio_contract = (ROOT / "Assets/Scripts/00_Core/ISkyWeatherAudioCommands.cs").read_text(encoding="utf-8")
         cls.audio_manager = (ROOT / "Assets/Scripts/00_Core/AudioManager.cs").read_text(encoding="utf-8")
@@ -34,10 +33,10 @@ class WeatherPresentationPortTests(unittest.TestCase):
         cls.migration = (ROOT / "Assets/Editor/WeatherPresentationPortMigration.cs").read_text(encoding="utf-8")
         cls.timetable = (ROOT / "Assets/Scripts/01_Gameplay/World/Timetable.cs").read_text(encoding="utf-8")
         cls.lv = (ROOT / "Assets/Scripts/01_Gameplay/World/LV.cs").read_text(encoding="utf-8")
-        cls.scene = (ROOT / "Assets/Scenes/level0.unity").read_text(encoding="utf-8")
+        cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
+        cls.camera_scene = (ROOT / "Assets/Scenes/CameraPresentation.unity").read_text(encoding="utf-8")
+        cls.managers_scene = (ROOT / "Assets/Scenes/GameplayWorld.unity").read_text(encoding="utf-8")
         cls.summary = (ROOT / "AuditReports/UnityEditor/WeatherPresentationPort-migration-summary.md").read_text(encoding="utf-8")
-        with (ROOT / "AuditReports/UnityEditor/WeatherPresentationPort-migration-map.csv").open(encoding="utf-8-sig", newline="") as stream:
-            cls.mapping = list(csv.DictReader(stream))
         with (ROOT / "AuditReports/54-weather-presentation-port-bindings.csv").open(encoding="utf-8-sig", newline="") as stream:
             cls.port_bindings = list(csv.DictReader(stream))
 
@@ -50,27 +49,35 @@ class WeatherPresentationPortTests(unittest.TestCase):
             self.assertIsNotNone(re.search(r"\b" + name + r"\s*\{[\s\S]*?\bget\b", self.sky))
         self.assertIn("MonoBehaviour, IWeatherStateProvider", self.sky)
 
-    def test_weather_presentation_port_and_adapter_delegate_all_commands(self):
+    def test_canvas_weather_adapter_registers_its_timetable_capability(self):
         self.assertIn("public interface IWeatherPresentation", self.presentation)
         for method in ("UpdateTime(int time)", "UpdateWeather()", "UpdateWeatherReport()"):
             self.assertIn(method, self.presentation)
             self.assertIn("timetable." + method.split("(")[0], self.adapter)
         self.assertIn("MonoBehaviour, IWeatherPresentation", self.adapter)
         self.assertIn("[SerializeField] private Timetable timetable", self.adapter)
+        self.assertIn("WeatherPresentationRegistry.Register(this)", self.adapter)
+        self.assertIn("WeatherPresentationRegistry.Unregister(this)", self.adapter)
+        self.assertIn("ReferenceEquals(Current, presentation)", self.presentation_registry)
 
-    def test_sky_manager_uses_port_and_registers_weather_state_lifecycle(self):
-        self.assertIn("private IWeatherPresentation WeatherPresentation", self.sky)
-        self.assertIn("Instance = this;\n        WeatherStateRegistry.Register(this);", self.sky)
-        self.assertIn("WeatherStateRegistry.Register(this)", self.sky)
-        self.assertIn("WeatherStateRegistry.Unregister(this)", self.sky)
-        self.assertIn("public void UpdateWeatherReport()", self.sky)
-        self.assertNotRegex(self.sky, r"\b(?:public|private|protected)\s+Timetable\s+timetable\b")
-        self.assertNotIn("timetable.", self.sky)
-        self.assertIn('[FormerlySerializedAs("audioManager")]', self.sky)
-        self.assertIn("[SerializeField] private MonoBehaviour weatherAudioCommandsComponent", self.sky)
-        self.assertIn("private ISkyWeatherAudioCommands WeatherAudio", self.sky)
-        self.assertNotRegex(self.sky, r"\b(?:public|private|protected)\s+AudioManager\s+audioManager\b")
-        self.assertNotIn("audioManager.", self.sky)
+    def test_camera_weather_adapter_owns_the_five_original_camera_visuals(self):
+        self.assertIn("public interface IWeatherWorldPresentation", self.world_interface)
+        self.assertIn("MonoBehaviour, IWeatherWorldPresentation", self.world_adapter)
+        self.assertIn("WeatherWorldPresentationRegistry.Register(this)", self.world_adapter)
+        self.assertIn("WeatherWorldPresentationRegistry.Unregister(this)", self.world_adapter)
+        self.assertIn("ReferenceEquals(Current, presentation)", self.world_registry)
+        for field, property_name in (("normalLightning", "NormalLightning"), ("scrollFog", "ScrollFog"), ("rainParticle", "RainParticle"), ("snowParticle", "SnowParticle"), ("hailParticle", "HailParticle")):
+            self.assertIn(field, self.world_adapter)
+            self.assertIn(property_name, self.world_interface)
+        self.assertIn("WeatherWorldPresentationRegistry.Current", self.sky)
+
+    def test_sky_manager_uses_runtime_presentation_and_audio_capabilities(self):
+        self.assertIn("private IWeatherPresentation WeatherPresentation => WeatherPresentationRegistry.Current", self.sky)
+        self.assertIn("WeatherPresentationPortMigration.ValidateCurrentProject()", (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8"))
+        self.assertIn("GameplayWorldScenePath", self.migration)
+        for field in ("weatherPresentationComponent", "timetable", "audioManager", "weatherAudioCommandsComponent"):
+            self.assertNotIn(field, self.sky)
+        self.assertIn("private ISkyWeatherAudioCommands WeatherAudio => AudioManager.Instance", self.sky)
 
     def test_weather_audio_commands_port_breaks_the_sky_manager_audio_cycle(self):
         self.assertIn("public interface ISkyWeatherAudioCommands", self.audio_contract)
@@ -84,12 +91,13 @@ class WeatherPresentationPortTests(unittest.TestCase):
         self.assertIn("hailScale > 6", self.audio_manager)
         self.assertIn("WeatherAudio.SetRainVolume(", self.sky)
         self.assertIn("WeatherAudio.SetHailVolume(", self.sky)
-        self.assertIn("WindScale", self.sky)
-        self.assertIn("FormerlySerializedAs did not preserve the existing AudioManager component reference", self.migration)
+        self.assertIn("CoreServicesSceneMigration.ValidateCurrentProject()", (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8"))
 
-    def test_timetable_reads_weather_state_without_sky_manager_reference(self):
+    def test_timetable_reads_weather_state_and_manager_singletons_without_sky_manager_reference(self):
         self.assertNotRegex(self.timetable, r"\b(?:public|private|protected)\s+SkyManager\s+skyManager\b")
         self.assertIn("WeatherStateRegistry.Current", self.timetable)
+        self.assertIn("private LV lv => LV.Instance", self.timetable)
+        self.assertIn("private NormalSprite normalSprite => NormalSprite.Instance", self.timetable)
         for name in ("RainScale", "SnowScale", "HailScale", "WindScale", "WindTowardRight", "IsThunder"):
             self.assertIn("weatherState." + name, self.timetable)
 
@@ -101,38 +109,37 @@ class WeatherPresentationPortTests(unittest.TestCase):
             with self.subTest(path=path.relative_to(ROOT)):
                 self.assertNotIn("SkyManager.Instance.timetable", source)
 
-    def test_scene_uses_adapter_and_preserves_existing_component_ids(self):
-        sky = component_block(self.scene, 5456)
+    def test_scene_uses_two_runtime_adapters_and_preserves_original_targets(self):
+        sky = component_block(self.managers_scene, 5456)
         timetable = component_block(self.scene, 6193)
-        adapter = component_block(self.scene, 196579829)
+        canvas_adapter = component_block(self.scene, 196579829)
+        camera_adapter = component_block(self.camera_scene, 5185)
         canvas = component_block(self.scene, 914)
-        self.assertIn("weatherPresentationComponent: {fileID: 196579829}", sky)
-        self.assertIn("weatherAudioCommandsComponent: {fileID: 6149}", sky)
-        self.assertNotRegex(sky, r"(?m)^  audioManager:")
-        self.assertNotRegex(sky, r"(?m)^  timetable:")
-        self.assertNotRegex(timetable, r"(?m)^  skyManager:")
-        self.assertIn("timetable: {fileID: 6193}", adapter)
-        self.assertIn("m_GameObject: {fileID: 914}", adapter)
+        camera = component_block(self.camera_scene, 335)
+        self.assertNotIn("weatherPresentationComponent:", sky)
+        self.assertNotIn("gameplayPortsComponent:", sky)
+        self.assertNotIn("timetable:", sky)
+        self.assertNotIn("skyManager:", timetable)
+        self.assertIn("timetable: {fileID: 6193}", canvas_adapter)
+        self.assertIn("m_GameObject: {fileID: 914}", canvas_adapter)
         self.assertIn("- component: {fileID: 196579829}", canvas)
-        self.assertEqual(4, len(self.mapping))
-        self.assertIn("GlobalObjectId", self.summary)
+        for field, file_id in (("normalLightning", 308), ("scrollFog", 2807), ("rainParticle", 2384), ("snowParticle", 2386), ("hailParticle", 2385)):
+            self.assertIn(field + ": {fileID: " + str(file_id) + "}", camera_adapter)
+        self.assertIn("m_GameObject: {fileID: 335}", camera_adapter)
+        self.assertIn("- component: {fileID: 5185}", camera)
+        self.assertIn("volume: {fileID: 5183}", camera_adapter)
+        self.assertNotIn("weatherPresentationComponent", self.managers_scene)
+        self.assertNotIn("gameplayPortsComponent", self.managers_scene)
 
-    def test_migration_map_records_both_ports_and_adapter_ownership(self):
-        rows = {(row["source_component"], row["removed_property"]): row for row in self.mapping}
-        self.assertIn(("SkyManager", "timetable"), rows)
-        self.assertIn(("Timetable", "skyManager"), rows)
-        self.assertIn(("Canvas", "new adapter component"), rows)
-        self.assertIn(("SkyManager", "audioManager"), rows)
-        self.assertTrue(rows[("SkyManager", "timetable")]["previous_target_global_object_id"].endswith("-6193-0"))
-        self.assertTrue(rows[("Timetable", "skyManager")]["previous_target_global_object_id"].endswith("-5456-0"))
-        self.assertTrue(rows[("SkyManager", "audioManager")]["previous_target_global_object_id"].endswith("-6149-0"))
-
-    def test_scene_binding_report_records_the_audio_port_target(self):
-        self.assertEqual(3, len(self.port_bindings))
-        audio = next(row for row in self.port_bindings if row["property_path"] == "weatherAudioCommandsComponent")
-        self.assertEqual("AudioManager", audio["target_type"])
-        self.assertEqual("6149", audio["target_component_local_file_id"])
-        self.assertEqual("ISkyWeatherAudioCommands", audio["port_contract"])
+    def test_scene_binding_report_contains_only_same_scene_presentation_targets(self):
+        self.assertEqual(7, len(self.port_bindings))
+        self.assertEqual(
+            {"timetable", "normalLightning", "scrollFog", "rainParticle", "snowParticle", "hailParticle", "volume"},
+            {row["property_path"] for row in self.port_bindings},
+        )
+        self.assertEqual({"IWeatherPresentation", "IWeatherWorldPresentation"}, {row["port_contract"] for row in self.port_bindings})
+        self.assertEqual({"Assets/Scenes/GameplayUI.unity", "Assets/Scenes/CameraPresentation.unity"}, {row["scene_path"] for row in self.port_bindings})
+        self.assertIn("WeatherWorldPresentationRegistry", self.summary)
 
 
 if __name__ == "__main__":

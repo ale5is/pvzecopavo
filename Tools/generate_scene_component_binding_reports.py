@@ -10,11 +10,11 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "AuditReports"
 SCENE_GRAPH = REPORTS / "42-scene-reference-graph.csv"
-SCENE_PATH = ROOT / "Assets/Scenes/level0.unity"
+SCENE_PATH = ROOT / "Assets/Scenes/GameplayUI.unity"
 SCRIPT_EDGES = REPORTS / "18-script-dependency-edges.csv"
 MANAGER_SCRIPTS = {
     "PlayerManager", "PlantManager", "ZombieManager", "LVManager", "LV",
-    "SkyManager", "NormalSprite", "LvItemManager", "LV2", "GlobalEffectStateService",
+    "SkyManager", "NormalSprite", "LvItemManager", "GlobalEffectStateService",
 }
 FIELDS = [
     "source_scene", "source_root", "source_gameobject_path", "source_gameobject_file_id",
@@ -98,7 +98,15 @@ def build_scene_bindings(graph_rows, scene_text=None):
         raise ValueError(f"ChooseSave scene owner changed unexpectedly: {choose_save_owner}")
     result = []
     for row in graph_rows:
-        if row["scene_path"] != "Assets/Scenes/level0.unity":
+        if row["source_component_type"] == "SkyManager" and row["property_path"] in {"lv", "lvManager"}:
+            # These same-root dependencies are now resolved from the LV singletons.
+            # Ignore stale Editor graph rows until the next Unity inventory refresh.
+            continue
+        if row["source_root"] == "Managers" and row["scene_path"] != "Assets/Scenes/GameplayWorld.unity":
+            continue
+        if row["source_root"] == "GameManager" and row["scene_path"] != "Assets/Scenes/Boot.unity":
+            continue
+        if row["source_component_type"] == "ChooseSave" and row["scene_path"] != "Assets/Scenes/GameplayUI.unity":
             continue
         if row["source_root"] not in {"Managers", "GameManager"} and row["source_component_type"] != "ChooseSave":
             continue
@@ -166,7 +174,7 @@ def main():
     print("Managers exact serialized bindings:", len(manager))
     print("Persistent GameManager exact serialized bindings:", len(game_manager))
     print("Canvas-owned ChooseSave presentation bindings:", len(choose_save))
-    print("Ten Managers scripts code dependency edges:", len(dependencies))
+    print("Nine Managers scripts code dependency edges:", len(dependencies))
 
 
 if __name__ == "__main__":

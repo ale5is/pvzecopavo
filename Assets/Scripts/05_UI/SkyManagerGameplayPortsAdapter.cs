@@ -10,6 +10,24 @@ public sealed class SkyManagerGameplayPortsAdapter : MonoBehaviour,
     [SerializeField] private PvPSelector pvpSelector;
 
     public bool IsReady => pvpSelector != null;
+    private void OnEnable()
+    {
+        if (!SkyManagerGameplayPortsRegistry.Register(this))
+        {
+            Debug.LogError("A second SkyManagerGameplayPortsAdapter was enabled. Only one active PvP team resolver is supported.", this);
+            enabled = false;
+        }
+    }
+
+    private void OnDisable()
+    {
+        SkyManagerGameplayPortsRegistry.Unregister(this);
+    }
+
+    private void OnDestroy()
+    {
+        SkyManagerGameplayPortsRegistry.Unregister(this);
+    }
 
     public bool IsSameTeam(string playerName)
     {

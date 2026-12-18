@@ -2,6 +2,7 @@
 """Refresh extracted Canvas view-owner rows from Unity's exact scene-reference graph."""
 
 import csv
+from collections import defaultdict
 import io
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GRAPH = ROOT / "AuditReports/42-scene-reference-graph.csv"
 INVENTORY = ROOT / "AuditReports/40-canvas-script-field-dependency-audit.csv"
+SUMMARY = ROOT / "AuditReports/41-canvas-cross-subtree-dependency-summary.csv"
 FIELDS = [
     "scene", "source_subtree", "source_gameobject_file_id", "source_gameobject_path",
     "source_component", "source_property", "reference_name", "reference_type",
@@ -17,6 +19,13 @@ FIELDS = [
     "target_match_status", "dependency_class",
 ]
 MIGRATIONS = [
+    {
+        "old_source": ("UIManager", "LVStartEF"),
+        "new_source": ("LVStartEffectPresentationAdapter", "lvStartEf"),
+        "target_type": "LVStartEF",
+        "target_path": "Canvas/Battle/LVEF",
+        "target_local_id": "5758",
+    },
     {
         "old_source": ("UIManager", "UIBackground"),
         "new_source": ("UIFocusOverlayAdapter", "overlayRoot"),
@@ -98,6 +107,21 @@ MIGRATIONS = [
     },
 ]
 
+REMOVED_FIELDS = {
+    ("UIManager", "lvManager"),
+    ("SeedChooser", "lv"),
+    ("SeedChooser", "lvManager"),
+    ("Timetable", "lv"),
+    ("Timetable", "normalSprite"),
+    ("Timetable", "volume"),
+    ("SeedChooser", "seedBank"),
+    ("SeedChooser", "cameraControl"),
+    ("FlagMeter", "gameManager"),
+    ("FlagMeter", "lvManager"),
+    ("FlagMeter", "lv"),
+    ("FlagMeter", "socketServer"),
+}
+
 
 def local_id(global_id):
     parts = (global_id or "").split("-")
@@ -105,7 +129,7 @@ def local_id(global_id):
 
 
 def refreshed_row(graph_row, migration):
-    if (graph_row["scene_path"] != "Assets/Scenes/level0.unity" or
+    if (graph_row["scene_path"] != "Assets/Scenes/GameplayUI.unity" or
             graph_row["source_root"] != "Canvas" or
             graph_row["source_gameobject_path"] != "Canvas" or
             graph_row["source_component_type"] != migration["new_source"][0] or
@@ -156,6 +180,24 @@ def refresh_text(raw_inventory, graph_rows):
         parsed_rows[index] = dict(zip(FIELDS, values))
 
     replacements = {}
+    removed_indices = set()
+    for source_component, source_property in REMOVED_FIELDS:
+        old_indices = [
+            i for i, row in parsed_rows.items()
+            if (row["source_component"], row["source_property"]) == (source_component, source_property)
+        ]
+        exact = [
+            row for row in graph_rows
+            if row["scene_path"] == "Assets/Scenes/GameplayUI.unity"
+            and row["source_component_type"] == source_component
+            and row["property_path"] == source_property
+        ]
+        if exact:
+            raise ValueError("A removed runtime property still has a serialized scene binding: %r" % ((source_component, source_property),))
+        if len(old_indices) > 1:
+            raise ValueError("Canvas field inventory contains duplicate removed-owner rows: %r" % ((source_component, source_property),))
+        removed_indices.update(old_indices)
+
     for migration in MIGRATIONS:
         old_source = migration["old_source"]
         new_source = migration["new_source"]
@@ -164,7 +206,7 @@ def refresh_text(raw_inventory, graph_rows):
         new_indices = [i for i, row in parsed_rows.items()
                        if (row["source_component"], row["source_property"]) == new_source]
         exact = [row for row in graph_rows
-                 if row["scene_path"] == "Assets/Scenes/level0.unity"
+                 if row["scene_path"] == "Assets/Scenes/GameplayUI.unity"
                  and row["source_component_type"] == new_source[0]
                  and row["property_path"] == new_source[1]]
         if len(exact) != 1:
@@ -174,11 +216,16 @@ def refresh_text(raw_inventory, graph_rows):
             replacements[old_indices[0]] = expected
         elif not old_indices and len(new_indices) == 1:
             if parsed_rows[new_indices[0]] != expected:
-                raise ValueError("Canvas field inventory has a stale extracted-owner row: %r" % (new_source,))
+                existing = dict(parsed_rows[new_indices[0]])
+                existing["scene"] = expected["scene"]
+                if existing == expected:
+                    replacements[new_indices[0]] = expected
+                else:
+                    raise ValueError("Canvas field inventory has a stale extracted-owner row: %r" % (new_source,))
         else:
             raise ValueError("Canvas field inventory has duplicate, missing or mixed ownership rows: %r" % (new_source,))
 
-    if not replacements:
+    if not replacements and not removed_indices:
         return raw_inventory, False
 
     for index, expected in replacements.items():
@@ -188,10 +235,48 @@ def refresh_text(raw_inventory, graph_rows):
         writer.writerow([expected[field] for field in FIELDS])
         lines[index] = buffer.getvalue()
 
+    lines = [line for index, line in enumerate(lines) if index not in removed_indices]
     output = "".join(lines).encode("utf-8")
     if has_bom:
         output = b"\xef\xbb\xbf" + output
     return output, True
+
+
+
+def write_summary():
+    with INVENTORY.open("r", encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    groups = defaultdict(list)
+    for row in rows:
+        groups[row["source_subtree"]].append(row)
+
+    fields = [
+        "source_subtree", "field_references", "unique_type_matches", "unique_name_only",
+        "internal_same_subtree", "internal_other_subtree", "cross_root", "external_assets",
+        "ambiguous", "unresolved", "target_roots",
+    ]
+    with SUMMARY.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        for source in sorted(groups, key=lambda value: (value.casefold(), value)):
+            group = groups[source]
+            roots = sorted(
+                {value for row in group for value in row["target_root_candidates"].split(";") if value},
+                key=lambda value: (value.casefold(), value),
+            )
+            writer.writerow({
+                "source_subtree": source,
+                "field_references": len(group),
+                "unique_type_matches": sum(row["target_match_status"] == "unique type match" for row in group),
+                "unique_name_only": sum(row["target_match_status"] == "unique name only" for row in group),
+                "internal_same_subtree": sum(row["dependency_class"] == "same Canvas subtree" for row in group),
+                "internal_other_subtree": sum(row["dependency_class"] == "other Canvas subtree" for row in group),
+                "cross_root": sum(row["dependency_class"] == "cross-root scene dependency" for row in group),
+                "external_assets": sum(row["dependency_class"] == "external asset" for row in group),
+                "ambiguous": sum(row["dependency_class"] == "ambiguous" for row in group),
+                "unresolved": sum(row["dependency_class"] == "unresolved" for row in group),
+                "target_roots": ";".join(roots),
+            })
 
 
 def main():
@@ -200,6 +285,7 @@ def main():
     updated, changed = refresh_text(INVENTORY.read_bytes(), graph_rows)
     if changed:
         INVENTORY.write_bytes(updated)
+    write_summary()
     print("Canvas extracted view-owner rows:", "updated" if changed else "already current")
 
 

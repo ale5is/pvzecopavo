@@ -149,7 +149,7 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 				}
 				else if (ClearPlant(gridPointByMouse, vector, GameManager.Instance.LocalPlayerSave.playerName))
 				{
-					BattlePlayerList.Instance.PlayShovelAnimation(gridPointByMouse.Position, 2, GameManager.Instance.LocalPlayerSave.playerName);
+						BattlePlayerRosterPresentationRegistry.Current.PlayShovelAnimation(gridPointByMouse.Position, 2, GameManager.Instance.LocalPlayerSave.playerName);
 				}
 				if (GameManager.Instance.isServer)
 				{
@@ -174,7 +174,7 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 				}
 				else if (ClearPlant(gridPointByMouse, vector, GameManager.Instance.LocalPlayerSave.playerName))
 				{
-                    UIManager.Instance.BattlePlayerList.PlayShovelAnimation(gridPointByMouse.Position, 1, GameManager.Instance.LocalPlayerSave.playerName);
+						BattlePlayerRosterPresentationRegistry.Current.PlayShovelAnimation(gridPointByMouse.Position, 1, GameManager.Instance.LocalPlayerSave.playerName);
 				}
 				if (GameManager.Instance.isServer)
 				{

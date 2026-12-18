@@ -47,21 +47,7 @@ public abstract class MapBase : MonoBehaviour
     [SerializeField]
     private float entityTempt;
 
-    private int mapTemptDiff = 15;
-
     protected List<CustomTile> tiles = new List<CustomTile>();
-
-    // =========================================================
-    // REFERENCIAS ASIGNADAS DESDE EL INSPECTOR
-    // =========================================================
-
-    [Header("Managers")]
-    [SerializeField] private SkyManager skyManager;
-    [SerializeField] private LV lv;
-    [SerializeField] private GobalLight gobalLight;
-    [SerializeField] private SeedBank seedBank;
-    [SerializeField] private PlayerManager playerManager;
-    [SerializeField] private GameManager gameManager;
 
     [Header("Prefabs")]
     [SerializeField] private GridSelector gridSelectorPrefab;
@@ -214,14 +200,15 @@ public abstract class MapBase : MonoBehaviour
 
     public void LightOpenClose()
     {
-        if (MapLights == null || MapLights.Count == 0 || gobalLight == null || gobalLight.gobalLight == null)
+        IGlobalLightContext globalLightContext = GlobalLightContextRegistry.Current;
+        if (MapLights == null || MapLights.Count == 0 || globalLightContext == null || !globalLightContext.HasLight)
         {
             return;
         }
 
         bool shouldOpen =
             !GetIsDay() ||
-            gobalLight.gobalLight.intensity < 0.5f;
+            globalLightContext.Intensity < 0.5f;
 
         GameObject firstValidLight = null;
         for (int i = 0; i < MapLights.Count; i++)
@@ -254,14 +241,9 @@ public abstract class MapBase : MonoBehaviour
 
     public bool GetIsDay()
     {
-        if (skyManager == null)
-        {
-            return false;
-        }
-
-        return
-            skyManager.Time < 1140 &&
-            skyManager.Time > 360;
+        // The removed serialized SkyManager reference was null on every map prefab.
+        // Preserve the resulting legacy behavior; this does not restore day/night.
+        return false;
     }
 
     // =========================================================
@@ -435,57 +417,6 @@ public abstract class MapBase : MonoBehaviour
         }
     }
 
-    private float GetTimeTempt()
-    {
-        if (skyManager == null)
-        {
-            return 0f;
-        }
-
-        float time = skyManager.Time;
-        float value = 0f;
-
-        if (time >= 0f && time < 360f)
-        {
-            value =
-                0.1f -
-                time / 360f * 0.1f;
-        }
-        else if (time >= 360f && time < 600f)
-        {
-            value =
-                (time - 360f) /
-                240f *
-                0.7f;
-        }
-        else if (time >= 600f && time < 840f)
-        {
-            value =
-                (time - 600f) /
-                240f *
-                0.3f +
-                0.7f;
-        }
-        else if (time >= 840f && time < 1200f)
-        {
-            value =
-                1f -
-                (time - 840f) /
-                360f *
-                0.6f;
-        }
-        else if (time >= 1200f && time < 1440f)
-        {
-            value =
-                0.4f -
-                (time - 1200f) /
-                240f *
-                0.3f;
-        }
-
-        return mapTemptDiff * value;
-    }
-
     public void RefreshManmadeTemperature()
     {
         float fadeTemperature = CalculateTemperature(FadeTempt, true);
@@ -575,20 +506,8 @@ public abstract class MapBase : MonoBehaviour
 
     public void RefreshNatureTemperature()
     {
-        if (skyManager == null || lv == null)
-        {
-            return;
-        }
-
-        natureTempt =
-            skyManager.GetWeatherTempt() +
-            GetTimeTempt() +
-            mapTempt +
-            lv.LvTemperature;
-
-        targetTempt =
-            manmadeTempt +
-            natureTempt;
+        // The removed serialized SkyManager/LV references were null on every map
+        // prefab, so the former implementation always returned before any writes.
     }
 
     // =========================================================
@@ -597,25 +516,9 @@ public abstract class MapBase : MonoBehaviour
 
     protected bool SkySunCondition()
     {
-        if (
-            seedBank != null &&
-            playerManager != null &&
-            seedBank.isNoCD &&
-            playerManager.SunInfinite
-        )
-        {
-            return false;
-        }
-
-        if (
-            lv != null &&
-            lv.LvSpStates != null &&
-            lv.LvSpStates.Contains(LVSpState.LastStand)
-        )
-        {
-            return false;
-        }
-
+        // All four removed serialized manager references were null on every map
+        // prefab; preserve the former branch result (true) without activating
+        // infinite-sun or LastStand suppression.
         return true;
     }
 

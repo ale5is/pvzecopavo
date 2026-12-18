@@ -22,7 +22,7 @@ def local_id(global_id):
 
 
 def build_report(rows):
-    scene_rows = [row for row in rows if row["scene_path"] == "Assets/Scenes/level0.unity"]
+    scene_rows = [row for row in rows if row["scene_path"] == "Assets/Scenes/GameplayUI.unity"]
     adapter_rows = [
         row for row in scene_rows
         if row["source_component_type"] == "UIManager" and row["property_path"] == "focusOverlayComponent"

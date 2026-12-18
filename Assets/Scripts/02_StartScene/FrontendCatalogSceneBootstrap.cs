@@ -3,23 +3,32 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Loads the extracted catalog/presentation roots additively with level0.
-/// GameManager waits for this scene before loading profile-dependent state so
-/// legacy singleton consumers cannot observe a partially loaded frontend.
+/// Loads gameplay services/world/presentation first, then the extracted frontend,
+/// multiplayer and lighting scenes additively with level0. GameManager waits for all before startup.
 /// </summary>
 public static class FrontendCatalogSceneBootstrap
 {
     public const string GameplaySceneName = "level0";
+    public const string CoreServicesSceneName = "CoreServices";
+    public const string WorldRuntimeSceneName = "WorldRuntime";
+    public const string GameplayWorldSceneName = "GameplayWorld";
+    public const string GameplayEffectsSceneName = "GameplayEffects";
+    public const string CameraPresentationSceneName = "CameraPresentation";
+    public const string GameplayUISceneName = "GameplayUI";
     public const string CatalogSceneName = "FrontendCatalog";
+    public const string MultiplayerSceneName = "Multiplayer";
+    public const string WorldLightingSceneName = "WorldLighting";
 
-    public static bool IsRequired { get; private set; }
+    private static bool isRequired;
+    public static bool IsRequired =>
+        isRequired || IsSceneLoaded("Boot") || IsSceneLoaded(GameplaySceneName);
     public static bool IsReady { get; private set; }
     public static string LoadError { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void RegisterSceneLifecycle()
     {
-        IsRequired = false;
+        isRequired = false;
         IsReady = false;
         LoadError = string.Empty;
         SceneManager.sceneLoaded -= OnSceneLoaded;
@@ -30,64 +39,126 @@ public static class FrontendCatalogSceneBootstrap
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name == CatalogSceneName)
+        if (scene.name == CoreServicesSceneName || scene.name == WorldRuntimeSceneName || scene.name == GameplayWorldSceneName || scene.name == GameplayEffectsSceneName || scene.name == CameraPresentationSceneName || scene.name == GameplayUISceneName || scene.name == CatalogSceneName ||
+            scene.name == MultiplayerSceneName || scene.name == WorldLightingSceneName)
         {
-            IsReady = true;
-            LoadError = string.Empty;
+            UpdateReadiness();
             return;
         }
 
         if (scene.name != GameplaySceneName)
             return;
 
-        IsRequired = true;
-        Scene existingCatalog = SceneManager.GetSceneByName(CatalogSceneName);
-        if (existingCatalog.IsValid() && existingCatalog.isLoaded)
+        isRequired = true;
+        IsReady = false;
+        LoadError = string.Empty;
+        EnsureRequiredSceneLoaded(CoreServicesSceneName, () =>
         {
-            IsReady = true;
+            EnsureRequiredSceneLoaded(WorldRuntimeSceneName, () =>
+            {
+                EnsureRequiredSceneLoaded(GameplayWorldSceneName, () =>
+                {
+                    EnsureRequiredSceneLoaded(GameplayEffectsSceneName, () =>
+                    {
+                        EnsureRequiredSceneLoaded(CameraPresentationSceneName, () =>
+                        {
+                            EnsureRequiredSceneLoaded(GameplayUISceneName, () =>
+                            {
+                                EnsureRequiredSceneLoaded(CatalogSceneName);
+                                EnsureRequiredSceneLoaded(MultiplayerSceneName);
+                                EnsureRequiredSceneLoaded(WorldLightingSceneName);
+                                UpdateReadiness();
+                            });
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    private static void EnsureRequiredSceneLoaded(string sceneName, Action onCompleted = null)
+    {
+        Scene existing = SceneManager.GetSceneByName(sceneName);
+        if (existing.IsValid() && existing.isLoaded)
+        {
+            onCompleted?.Invoke();
             return;
         }
 
         try
         {
-            AsyncOperation operation = SceneManager.LoadSceneAsync(
-                CatalogSceneName,
-                LoadSceneMode.Additive);
+            AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
             if (operation == null)
             {
-                LoadError = "SceneManager.LoadSceneAsync returned null for " + CatalogSceneName + ".";
-                Debug.LogError("[FrontendCatalogSceneBootstrap] " + LoadError);
+                SetLoadError("SceneManager.LoadSceneAsync returned null for " + sceneName + ".");
                 return;
             }
 
             operation.completed += _ =>
             {
-                Scene loadedCatalog = SceneManager.GetSceneByName(CatalogSceneName);
-                IsReady = loadedCatalog.IsValid() && loadedCatalog.isLoaded;
-                if (!IsReady)
-                {
-                    LoadError = "The additive catalog scene did not become loaded.";
-                    Debug.LogError("[FrontendCatalogSceneBootstrap] " + LoadError);
-                }
+                Scene loaded = SceneManager.GetSceneByName(sceneName);
+                if (!loaded.IsValid() || !loaded.isLoaded)
+                    SetLoadError("The additive " + sceneName + " scene did not become loaded.");
+                onCompleted?.Invoke();
+                UpdateReadiness();
             };
         }
         catch (Exception exception)
         {
-            LoadError = exception.Message;
-            Debug.LogError("[FrontendCatalogSceneBootstrap] Could not load catalog scene: " + exception.Message);
+            SetLoadError("Could not load " + sceneName + ": " + exception.Message);
         }
+    }
+
+    private static void UpdateReadiness()
+    {
+        if (!IsRequired)
+            return;
+
+        Scene coreServices = SceneManager.GetSceneByName(CoreServicesSceneName);
+        Scene worldRuntime = SceneManager.GetSceneByName(WorldRuntimeSceneName);
+        Scene gameplayWorld = SceneManager.GetSceneByName(GameplayWorldSceneName);
+        Scene gameplayEffects = SceneManager.GetSceneByName(GameplayEffectsSceneName);
+        Scene cameraPresentation = SceneManager.GetSceneByName(CameraPresentationSceneName);
+        Scene gameplayUI = SceneManager.GetSceneByName(GameplayUISceneName);
+        Scene catalog = SceneManager.GetSceneByName(CatalogSceneName);
+        Scene multiplayer = SceneManager.GetSceneByName(MultiplayerSceneName);
+        Scene worldLighting = SceneManager.GetSceneByName(WorldLightingSceneName);
+        IsReady = coreServices.IsValid() && coreServices.isLoaded &&
+                  worldRuntime.IsValid() && worldRuntime.isLoaded &&
+                  gameplayWorld.IsValid() && gameplayWorld.isLoaded &&
+                  gameplayEffects.IsValid() && gameplayEffects.isLoaded &&
+                  cameraPresentation.IsValid() && cameraPresentation.isLoaded &&
+                  gameplayUI.IsValid() && gameplayUI.isLoaded &&
+                  catalog.IsValid() && catalog.isLoaded &&
+                  multiplayer.IsValid() && multiplayer.isLoaded &&
+                  worldLighting.IsValid() && worldLighting.isLoaded;
+        if (IsReady)
+            LoadError = string.Empty;
+    }
+
+    private static void SetLoadError(string error)
+    {
+        LoadError = error;
+        Debug.LogError("[FrontendCatalogSceneBootstrap] " + LoadError);
     }
 
     private static void OnSceneUnloaded(Scene scene)
     {
-        if (scene.name == CatalogSceneName)
+        if (scene.name == CoreServicesSceneName || scene.name == WorldRuntimeSceneName || scene.name == GameplayWorldSceneName || scene.name == GameplayEffectsSceneName || scene.name == CameraPresentationSceneName || scene.name == GameplayUISceneName || scene.name == CatalogSceneName ||
+            scene.name == MultiplayerSceneName || scene.name == WorldLightingSceneName)
             IsReady = false;
 
         if (scene.name == GameplaySceneName)
         {
-            IsRequired = false;
+            isRequired = false;
             IsReady = false;
             LoadError = string.Empty;
         }
+    }
+
+    private static bool IsSceneLoaded(string sceneName)
+    {
+        Scene scene = SceneManager.GetSceneByName(sceneName);
+        return scene.IsValid() && scene.isLoaded;
     }
 }

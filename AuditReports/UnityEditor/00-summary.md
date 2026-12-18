@@ -1,20 +1,20 @@
 ﻿# PvZ full project audit
 
-Generated UTC: 2026-12-15T20:35:30.2842775Z
+Generated UTC: 2026-12-18T22:33:22.3915916Z
 Unity: 2022.3.62f3
 Read-only: yes. No project assets are modified.
 
 ## Inventory
-- MonoScripts: 610
+- MonoScripts: 667
 - AnimationClips: 416
 - AnimatorControllers: 155
 - Prefabs: 250
 - Materials: 165
 - Shaders: 55
-- Scenes: 3
+- Scenes: 13
 
 ## Script static index
-- C# files indexed: 610
+- C# files indexed: 667
 - Static index includes declarations, Unity lifecycle callbacks, reflection, dynamic dispatch and serialization attributes.
 
 - Animation clips inspected for AnimationEvents: 416
@@ -24,13 +24,13 @@ Read-only: yes. No project assets are modified.
 - SWF prefab-load guard: inactive temporary singleton installed to prevent Edit Mode callbacks from creating extra prefab roots.
 - Prefabs traversed with component and serialized-reference inspection: 250
 
-- Scenes opened and traversed: 3
+- Scenes opened and traversed: 13
 
 ## FrontendCatalog additive scene migration
-- Four catalog roots moved to additive scene; no duplicates in level0: PASS.
-- Components inspected in moved roots: 656; Missing Scripts: 0.
+- Eight frontend roots moved to additive scene; no duplicates in level0: PASS.
+- Components inspected in moved roots: 958; Missing Scripts: 0.
 - FrontendCatalog is enabled in Build Settings: PASS.
-- 901 persistent fileIDs, 3 transient MeshFilters and 1,099 serialized references verified across disk reload: PASS.
+- 1,314 persistent fileIDs, 3 transient MeshFilters and 1,656 serialized references verified across disk reload: PASS.
 - Runtime additive loader and GameManager startup gate: PASS.
 - FrontendCatalog migration failures: 0.
 
@@ -55,9 +55,17 @@ Read-only: yes. No project assets are modified.
 - [enabled] Assets/Scenes/Boot.unity
 - [enabled] Assets/Scenes/level0.unity
 - [enabled] Assets/Scenes/FrontendCatalog.unity
+- [enabled] Assets/Scenes/Multiplayer.unity
+- [enabled] Assets/Scenes/WorldLighting.unity
+- [enabled] Assets/Scenes/CoreServices.unity
+- [enabled] Assets/Scenes/WorldRuntime.unity
+- [enabled] Assets/Scenes/GameplayWorld.unity
+- [enabled] Assets/Scenes/GameplayEffects.unity
+- [enabled] Assets/Scenes/CameraPresentation.unity
+- [enabled] Assets/Scenes/GameplayUI.unity
 
 ## URP Renderer2D configuration
-- level0 gameplay camera selects Renderer2DData index 1: PASS.
+- CameraPresentation gameplay camera selects Renderer2DData index 1: PASS.
 - Six quality pipelines share the same secondary Renderer2DData; UniversalRenderer remains default: PASS.
 
 ## JsonUtility DTO round-trip tests
@@ -146,8 +154,8 @@ Read-only: yes. No project assets are modified.
 - Persistent UnityEvent calls with no matching public target method: 0
 - Prefabs inspected: 250
 - Prefabs expected: 250
-- Scenes inspected: 3
-- Scenes expected: 3
+- Scenes inspected: 13
+- Scenes expected: 13
 - SWF prefab-load guard ready: yes
 
 Important: a matching method name is only a static candidate. Reflection, inherited/private methods, generated code, Unity message dispatch, and runtime wiring still require manual review and Play Mode validation.

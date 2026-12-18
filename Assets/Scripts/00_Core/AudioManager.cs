@@ -74,6 +74,18 @@ public class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands
             audioSource.pitch = 1f;
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetInstance()
+    {
+        Instance = null;
+    }
+
     private AudioClip GetMusic(BgmType type)
     {
         if (GameManager.Instance == null || GameManager.Instance.AudioConf == null)

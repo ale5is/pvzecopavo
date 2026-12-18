@@ -18,7 +18,7 @@ class Renderer2DConfigurationTests(unittest.TestCase):
         self.assertIn("m_DefaultRendererIndex", source)
         self.assertIn("defaultIndex.intValue != 0", source)
         self.assertIn("rendererIndex.intValue = 1", source)
-        self.assertIn('"Assets/Scenes/level0.unity"', source)
+        self.assertIn('"Assets/Scenes/CameraPresentation.unity"', source)
         self.assertIn('renderer2D.lightBlendStyles[0].name != "Multiply"', source)
         self.assertIn("blendMode.enumValueIndex != 1", source)
 
@@ -28,6 +28,7 @@ class Renderer2DConfigurationTests(unittest.TestCase):
         self.assertIn("renderer2DConfigurationFailures > 0", source)
         self.assertIn("Renderer2DData", source)
         self.assertIn("rendererIndex.intValue != 1", source)
+        self.assertIn('"Assets/Scenes/CameraPresentation.unity"', source)
 
 
 if __name__ == "__main__":

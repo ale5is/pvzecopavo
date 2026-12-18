@@ -6,4 +6,4 @@
 - No GameObjects were created, deleted or reparented. Existing Transform values, sibling indices and GlobalObjectIds were checked across the migration.
 - Preview integration exercised conveyor card add/remove/clear and safe move dispatch.
 - Sun/Moon counter TextMesh components retain their original GlobalObjectIds and are now owned by the adapter through `ISeedBankResourcePresentation`; SeedBank keeps compatible `UpdateSunNum`/`UpdateMoonNum` facades.
-- Scene: `Assets/Scenes/level0.unity`; adapter GlobalObjectId: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5674-0`.
+- Scene: `Assets/Scenes/CameraPresentation.unity`; adapter GlobalObjectId: `GlobalObjectId_V1-2-41e120f4e7f39da45afe440109b91417-5674-0`.

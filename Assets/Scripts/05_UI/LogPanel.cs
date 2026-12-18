@@ -1,8 +1,8 @@
 using UnityEngine;
-using UnityEngine.Events;
+using System;
 using UnityEngine.UI;
 
-public class LogPanel : MonoBehaviour
+public class LogPanel : MonoBehaviour, ILogPanelPresentation
 {
 	public Text logText;
 
@@ -10,9 +10,9 @@ public class LogPanel : MonoBehaviour
 
 	public Button Button;
 
-	private UnityAction action;
+    private Action action;
 
-	public void DisplayLog(string logContent, UnityAction confirmAction)
+    public void DisplayLog(string logContent, Action confirmAction)
 	{
 		base.gameObject.SetActive(value: true);
 		if (Button != null)
@@ -37,7 +37,7 @@ public class LogPanel : MonoBehaviour
 			);
 		}
 
-		UnityAction callback = action;
+            Action callback = action;
 		action = null;
 		Close();
 		callback?.Invoke();
@@ -55,4 +55,16 @@ public class LogPanel : MonoBehaviour
 		action = null;
 		base.gameObject.SetActive(value: false);
 	}
+
+    public void SetButtonText(string text)
+    {
+        if (ButtonText != null)
+            ButtonText.text = text ?? string.Empty;
+    }
+
+    public void SetButtonVisible(bool visible)
+    {
+        if (Button != null)
+            Button.gameObject.SetActive(visible);
+    }
 }

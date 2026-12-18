@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -7,11 +8,13 @@ using UnityEngine.SceneManagement;
 namespace Pavo.EditorAudit
 {
     /// <summary>
-    /// Validates the remaining SkyManager gameplay ports without changing scene ownership.
+    /// Validates the extracted SkyManager gameplay ports and its Multiplayer providers.
     /// </summary>
     public static class SkyManagerGameplayPortsMigration
     {
-        private const string ScenePath = "Assets/Scenes/level0.unity";
+        private const string GameplayScenePath = "Assets/Scenes/GameplayUI.unity";
+        private const string GameplayWorldScenePath = "Assets/Scenes/GameplayWorld.unity";
+        private const string MultiplayerScenePath = "Assets/Scenes/Multiplayer.unity";
 
         [MenuItem("Tools/PvZ/Validate SkyManager Gameplay Ports")]
         public static void RunFromMenu()
@@ -37,20 +40,15 @@ namespace Pavo.EditorAudit
 
         public static void ValidateCurrentProject()
         {
-            Scene scene = SceneManager.GetSceneByPath(ScenePath);
-            bool opened = false;
-            if (!scene.IsValid() || !scene.isLoaded)
-            {
-                scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
-                opened = true;
-            }
-
+            Scene gameplay = GetOrOpenScene(GameplayScenePath, out bool openedGameplay);
+            Scene gameplayWorld = GetOrOpenScene(GameplayWorldScenePath, out bool openedGameplayWorld);
+            Scene multiplayer = GetOrOpenScene(MultiplayerScenePath, out bool openedMultiplayer);
             try
             {
-                GameObject managers = FindRoot(scene, "Managers");
-                GameObject canvas = FindRoot(scene, "Canvas");
-                GameObject serverRoot = FindRoot(scene, "ServerOnlineHost");
-                GameObject multiplayerRoot = FindRoot(scene, "MultiplayerScene");
+                GameObject managers = FindRoot(gameplayWorld, "Managers");
+                GameObject canvas = FindRoot(gameplay, "Canvas");
+                GameObject multiplayerRoot = FindRoot(multiplayer, "MultiplayerScene");
+                GameObject serverRoot = FindRoot(multiplayer, "ServerOnlineHost");
                 SkyManager sky = managers.GetComponent<SkyManager>();
                 SkyManagerGameplayPortsAdapter adapter = canvas.GetComponent<SkyManagerGameplayPortsAdapter>();
                 OnlineNetworkServer server = serverRoot.GetComponent<OnlineNetworkServer>();
@@ -58,22 +56,25 @@ namespace Pavo.EditorAudit
                 SpectatorList spectatorList = spectatorLists.Length == 1 ? spectatorLists[0] : null;
                 if (sky == null || adapter == null || managers.GetComponents<SkyManager>().Length != 1 ||
                     canvas.GetComponents<SkyManagerGameplayPortsAdapter>().Length != 1 || server == null || spectatorList == null)
-                    throw new InvalidOperationException("Expected one SkyManager, one Canvas PvP adapter, the scene OnlineNetworkServer and one SpectatorList.");
+                    throw new InvalidOperationException("Expected one GameplayWorld SkyManager, one GameplayUI Canvas PvP adapter, the scene OnlineNetworkServer and one SpectatorList.");
 
-                SerializedObject skySerialized = new SerializedObject(sky);
-                SerializedProperty ports = skySerialized.FindProperty("gameplayPortsComponent");
-                SerializedProperty networkCommands = skySerialized.FindProperty("networkCommandsComponent");
-                SerializedProperty spectatorState = skySerialized.FindProperty("spectatorStateComponent");
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                PropertyInfo ports = typeof(SkyManager).GetProperty("PvpTeams", flags);
+                PropertyInfo networkCommands = typeof(SkyManager).GetProperty("NetworkCommands", flags);
+                PropertyInfo spectatorState = typeof(SkyManager).GetProperty("SpectatorState", flags);
+                if (ports == null || ports.PropertyType != typeof(IPvpTeamResolver) ||
+                    networkCommands == null || networkCommands.PropertyType != typeof(ISkyManagerNetworkCommands) ||
+                    spectatorState == null || !typeof(ISkySpectatorState).IsAssignableFrom(spectatorState.PropertyType) ||
+                    typeof(SkyManager).GetField("gameplayPortsComponent", flags) != null ||
+                    typeof(SkyManager).GetField("networkCommandsComponent", flags) != null ||
+                    typeof(SkyManager).GetField("spectatorStateComponent", flags) != null ||
+                    !(server is ISkyManagerNetworkCommands) || !(spectatorList is ISkySpectatorState))
+                    throw new InvalidOperationException("SkyManager must resolve PvP, network and spectator capabilities without serialized cross-scene references.");
+
                 SerializedObject adapterSerialized = new SerializedObject(adapter);
                 SerializedProperty pvp = adapterSerialized.FindProperty("pvpSelector");
-                if (ports == null || ports.objectReferenceValue != adapter || pvp == null || pvp.objectReferenceValue == null ||
-                    networkCommands == null || networkCommands.objectReferenceValue != server ||
-                    !(server is ISkyManagerNetworkCommands) || spectatorState == null ||
-                    spectatorState.objectReferenceValue != spectatorList || !(spectatorList is ISkySpectatorState))
-                    throw new InvalidOperationException("SkyManager PvP, network command or spectator-state binding is missing, redirected or incompatible.");
-                if (adapterSerialized.FindProperty("globalEffectManager") != null ||
-                    skySerialized.FindProperty("globalEffectPresentationComponent") != null)
-                    throw new InvalidOperationException("Legacy Canvas-owned global-effect presentation bindings remain.");
+                if (pvp == null || pvp.objectReferenceValue == null || adapterSerialized.FindProperty("globalEffectManager") != null)
+                    throw new InvalidOperationException("Canvas PvP adapter must retain its PvPSelector and must not own global-effect presentation.");
 
                 RequireLocalFileId(GlobalObjectId.GetGlobalObjectIdSlow(sky).ToString(), 5456, "SkyManager");
                 RequireLocalFileId(GlobalObjectId.GetGlobalObjectIdSlow(adapter).ToString(), 196579830, "SkyManagerGameplayPortsAdapter");
@@ -83,20 +84,30 @@ namespace Pavo.EditorAudit
             }
             finally
             {
-                if (opened && scene.IsValid() && scene.isLoaded)
-                    EditorSceneManager.CloseScene(scene, true);
+                if (openedMultiplayer && multiplayer.IsValid() && multiplayer.isLoaded)
+                    EditorSceneManager.CloseScene(multiplayer, true);
+                if (openedGameplayWorld && gameplayWorld.IsValid() && gameplayWorld.isLoaded)
+                    EditorSceneManager.CloseScene(gameplayWorld, true);
+                if (openedGameplay && gameplay.IsValid() && gameplay.isLoaded)
+                    EditorSceneManager.CloseScene(gameplay, true);
             }
+        }
+
+        private static Scene GetOrOpenScene(string path, out bool opened)
+        {
+            Scene scene = SceneManager.GetSceneByPath(path);
+            opened = !scene.IsValid() || !scene.isLoaded;
+            return opened ? EditorSceneManager.OpenScene(path, OpenSceneMode.Additive) : scene;
         }
 
         private static GameObject FindRoot(Scene scene, string name)
         {
-            GameObject[] roots = scene.GetRootGameObjects();
-            for (int i = 0; i < roots.Length; i++)
+            foreach (GameObject root in scene.GetRootGameObjects())
             {
-                if (roots[i].name == name)
-                    return roots[i];
+                if (root.name == name)
+                    return root;
             }
-            throw new InvalidOperationException("Scene root not found: " + name);
+            throw new InvalidOperationException("Scene root not found: " + name + " in " + scene.path + ".");
         }
 
         private static void RequireLocalFileId(string globalId, long expected, string label)

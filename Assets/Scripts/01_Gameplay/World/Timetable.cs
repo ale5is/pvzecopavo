@@ -8,11 +8,10 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
 {
     public static Timetable Instance;
 
-    [Header("Managers")]
-    [SerializeField] private LV lv;
-    [SerializeField] private GameManager gameManager;
-    [SerializeField] private OnlineNetworkServer socketServer;
-    [SerializeField] private NormalSprite normalSprite;
+    private LV lv => LV.Instance;
+    private GameManager gameManager => GameManager.Instance;
+    private OnlineNetworkServer socketServer => OnlineNetworkServer.Instance;
+    private NormalSprite normalSprite => NormalSprite.Instance;
 
     [Header("UI")]
     [SerializeField] private Text TimeText;
@@ -26,9 +25,6 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
     [SerializeField] private Text NextWeatherText;
     [SerializeField] private Image NextWeather2;
     [SerializeField] private Text NextWeather2Text;
-
-    [Header("Camera Post Processing")]
-    [SerializeField] private Volume volume;
 
     [Header("Wind")]
     [SerializeField] private float maxShakeAngle = 30f;
@@ -46,19 +42,33 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
     {
         Instance = this;
 
-        if (volume != null && volume.profile != null)
-            volume.profile.TryGet(out whiteBalance);
+        TryBindCameraVolume();
     }
 
     private void OnEnable()
     {
         Instance = this;
         MapFocusRegistry.RegisterPresentation(this);
+        WeatherWorldPresentationRegistry.Changed += TryBindCameraVolume;
+        TryBindCameraVolume();
     }
 
     private void OnDisable()
     {
         MapFocusRegistry.UnregisterPresentation(this);
+        WeatherWorldPresentationRegistry.Changed -= TryBindCameraVolume;
+    }
+
+    private void TryBindCameraVolume()
+    {
+        if (whiteBalance != null)
+            return;
+
+        Volume volume = WeatherWorldPresentationRegistry.Current != null
+            ? WeatherWorldPresentationRegistry.Current.Volume
+            : null;
+        if (volume != null && volume.profile != null)
+            volume.profile.TryGet(out whiteBalance);
     }
 
     public void UpdateFocusedMap(MapBase map)

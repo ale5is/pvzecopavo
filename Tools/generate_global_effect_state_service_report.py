@@ -13,7 +13,8 @@ FIELDS = [
     "scene_path", "owner", "owner_component_type", "owner_component_file_id", "owner_gameobject_path",
     "relationship", "target_component_type", "target_component_file_id", "target_gameobject_path", "contract_or_evidence",
 ]
-SCENE = "Assets/Scenes/level0.unity"
+HUD_SCENE = "Assets/Scenes/GameplayUI.unity"
+MANAGERS_SCENE = "Assets/Scenes/GameplayWorld.unity"
 
 
 def local_id(global_id):
@@ -21,10 +22,11 @@ def local_id(global_id):
     return match.group(1) if match else ""
 
 
-def component_owner(rows, component_type):
+def component_owner(rows, component_type, scene_path=None):
     matches = [
         row for row in rows
         if row["source_component_type"] == component_type and row["property_path"] == "m_GameObject"
+        and (scene_path is None or row["scene_path"] == scene_path)
     ]
     if len(matches) != 1:
         raise ValueError("Expected exactly one scene-owned %s component; found %d" % (component_type, len(matches)))
@@ -38,14 +40,14 @@ def component_owner(rows, component_type):
 
 
 def build_report(graph_rows):
-    rows = [row for row in graph_rows if row["scene_path"] == SCENE]
-    service = component_owner(rows, "GlobalEffectStateService")
-    presenter = component_owner(rows, "GobalEffManager")
-    sky = component_owner(rows, "SkyManager")
-    adapter = component_owner(rows, "SkyManagerGameplayPortsAdapter")
+    rows = graph_rows
+    service = component_owner(rows, "GlobalEffectStateService", MANAGERS_SCENE)
+    presenter = component_owner(rows, "GobalEffManager", HUD_SCENE)
+    sky = component_owner(rows, "SkyManager", MANAGERS_SCENE)
+    adapter = component_owner(rows, "SkyManagerGameplayPortsAdapter", HUD_SCENE)
 
-    if service["gameobject_path"] != "Managers" or service["gameobject_id"] != "597":
-        raise ValueError("GlobalEffectStateService is not owned by the existing Managers root")
+    if service["gameobject_path"] != "GlobalEffectStateService":
+        raise ValueError("GlobalEffectStateService must own its independent GameplayWorld root")
     if presenter["gameobject_path"] != "Canvas/Battle/EffPanel" or presenter["component_id"] != "5086":
         raise ValueError("GobalEffManager presenter identity or hierarchy changed")
     if adapter["gameobject_path"] != "Canvas" or adapter["component_id"] != "196579830":
@@ -53,7 +55,7 @@ def build_report(graph_rows):
 
     image_refs = [
         row for row in rows
-        if row["source_component_type"] == "GobalEffManager"
+        if row["scene_path"] == HUD_SCENE and row["source_component_type"] == "GobalEffManager"
         and re.fullmatch(r"EffImages\.Array\.data\[\d+\]", row["property_path"])
     ]
     image_refs.sort(key=lambda row: int(re.search(r"\[(\d+)\]", row["property_path"]).group(1)))
@@ -84,9 +86,9 @@ def build_report(graph_rows):
 
     output = []
 
-    def add(owner, owner_type, owner_id, owner_path, relationship, target_type, target_id, target_path, evidence):
+    def add(owner, owner_type, owner_id, owner_path, relationship, target_type, target_id, target_path, evidence, scene_path):
         output.append({
-            "scene_path": SCENE,
+            "scene_path": scene_path,
             "owner": owner,
             "owner_component_type": owner_type,
             "owner_component_file_id": owner_id,
@@ -98,9 +100,9 @@ def build_report(graph_rows):
             "contract_or_evidence": evidence,
         })
 
-    add("Managers", service["component_type"], service["component_id"], service["gameobject_path"],
+    add("GlobalEffectStateService", service["component_type"], service["component_id"], service["gameobject_path"],
         "owns-active-world-effect-state-and-rules", "IGlobalEffectState + IGlobalEffectStateUpdater", "", "",
-        "Serialized activeEffects; weather thresholds; plant/zombie speed reset")
+        "Serialized activeEffects; weather thresholds; plant/zombie speed reset", MANAGERS_SCENE)
     for property_path, target_type in (("plantManager", "PlantManager"), ("zombieManager", "ZombieManager")):
         matches = [
             row for row in rows
@@ -109,22 +111,22 @@ def build_report(graph_rows):
         if len(matches) != 1 or matches[0]["target_type"] != target_type or matches[0]["target_gameobject_path"] != "Managers":
             raise ValueError("GlobalEffectStateService.%s must reference the existing Managers-owned %s" % (property_path, target_type))
         target = matches[0]
-        add("Managers", service["component_type"], service["component_id"], service["gameobject_path"],
+        add("GlobalEffectStateService", service["component_type"], service["component_id"], service["gameobject_path"],
             "serializes-manager-dependency", target_type, local_id(target["target_component_file_id"]),
-            target["target_gameobject_path"], property_path)
+            target["target_gameobject_path"], property_path, MANAGERS_SCENE)
     add("Canvas/Battle/EffPanel", presenter["component_type"], presenter["component_id"], presenter["gameobject_path"],
         "subscribes-to-state-change-event", "GlobalEffectStateRegistry.StateChanged", "", "",
-        "Event-driven presentation; no serialized state-service reference")
+        "Event-driven presentation; no serialized state-service reference", HUD_SCENE)
     for row in image_refs:
         add("Canvas/Battle/EffPanel", presenter["component_type"], presenter["component_id"], presenter["gameobject_path"],
             "serializes-icon-image", row["target_type"], local_id(row["target_component_file_id"]), row["target_gameobject_path"],
-            row["property_path"])
+            row["property_path"], HUD_SCENE)
     add("Managers", sky["component_type"], sky["component_id"], sky["gameobject_path"],
         "refreshes-world-effect-state", "GlobalEffectStateRegistry", "", "",
-        "SkyManager.RefreshGlobalEffects -> RefreshFromWeather(this); no Canvas effect port")
+        "SkyManager.RefreshGlobalEffects -> RefreshFromWeather(this); no Canvas effect port", MANAGERS_SCENE)
     add("Canvas", adapter["component_type"], adapter["component_id"], adapter["gameobject_path"],
         "retains-pvp-only-boundary", "PvPSelector", "6292", "Canvas/PvPSelector",
-        "IPvpTeamResolver; globalEffectManager removed")
+        "IPvpTeamResolver; globalEffectManager removed", HUD_SCENE)
 
     consumer_count = 0
     for folder in (ROOT / "Assets/Scripts/01_Gameplay/Plants", ROOT / "Assets/Scripts/01_Gameplay/Zombies"):
@@ -134,8 +136,8 @@ def build_report(graph_rows):
             if calls:
                 consumer_count += calls
                 add(path.relative_to(ROOT).as_posix(), "Gameplay consumer", "", path.parent.name,
-                    "queries-active-effect-state", "IGlobalEffectState", service["component_id"], "Managers",
-                    "GlobalEffectStateRegistry.IsActive; %d callsite(s)" % calls)
+                    "queries-active-effect-state", "IGlobalEffectState", service["component_id"], "GlobalEffectStateService",
+                    "GlobalEffectStateRegistry.IsActive; %d callsite(s)" % calls, MANAGERS_SCENE)
     if consumer_count != 6:
         raise ValueError("Expected six plant/zombie state queries; found %d" % consumer_count)
 

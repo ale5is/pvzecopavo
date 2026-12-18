@@ -37,10 +37,11 @@ class MultiplayerCodePresentationPortTests(unittest.TestCase):
         cls.contract = (ROOT / "Assets/Scripts/00_Core/IMultiplayerCodePresentation.cs").read_text(encoding="utf-8")
         cls.manager = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs").read_text(encoding="utf-8")
+        cls.registry = (ROOT / "Assets/Scripts/00_Core/MultiplayerCodePresentationRegistry.cs").read_text(encoding="utf-8")
         cls.migration = (ROOT / "Assets/Editor/MultiplayerCodePresentationMigration.cs").read_text(encoding="utf-8")
         cls.project_audit = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
         cls.code_ui = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs").read_text(encoding="utf-8")
-        cls.scene = (ROOT / "Assets/Scenes/level0.unity").read_text(encoding="utf-8")
+        cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.summary = (ROOT / "AuditReports/UnityEditor/MultiplayerCodePresentation-migration-summary.md").read_text(encoding="utf-8")
         with (ROOT / "AuditReports/UnityEditor/MultiplayerCodePresentation-migration-map.csv").open(encoding="utf-8-sig", newline="") as stream:
             cls.mapping = list(csv.DictReader(stream))
@@ -57,12 +58,13 @@ class MultiplayerCodePresentationPortTests(unittest.TestCase):
         self.assertIn("public interface IMultiplayerCodePresentation", self.contract)
         self.assertIn("bool Show(string joinCode)", self.contract)
         self.assertIn("void Hide()", self.contract)
-        self.assertIn("MonoBehaviour codePresentationComponent", self.manager)
+        self.assertNotIn("codePresentationComponent", self.manager)
         self.assertIn("IMultiplayerCodePresentation CodePresentation", self.manager)
+        self.assertIn("MultiplayerCodePresentationRegistry.Current", self.manager)
         self.assertNotIn("CodeUI", self.manager)
         self.assertNotIn("codeUI", self.manager)
         self.assertNotIn("relayJoinCodeText", self.manager)
-        self.assertEqual(6, self.manager.count("CodePresentation?.Hide()") + self.manager.count("CodePresentation.Hide()"))
+        self.assertEqual(5, self.manager.count("CodePresentation?.Hide()") + self.manager.count("CodePresentation.Hide()"))
         self.assertEqual(1, self.manager.count("presentation.Show(result.JoinCode)"))
 
     def test_adapter_preserves_code_text_and_activation_order(self):
@@ -75,6 +77,16 @@ class MultiplayerCodePresentationPortTests(unittest.TestCase):
         self.assertIn("if(codeUI==null||!codeUI.Show(joinCode))returnfalse;", compact)
         self.assertIn("returntrue;", compact)
         self.assertIn("codeUI.gameObject.SetActive(false)", compact)
+        self.assertIn("MultiplayerCodePresentationRegistry.Register(this)", self.adapter)
+        self.assertIn("MultiplayerCodePresentationRegistry.Unregister(this)", self.adapter)
+
+    def test_registry_owns_one_active_provider_and_resets_between_play_sessions(self):
+        self.assertIn("public static IMultiplayerCodePresentation Current", self.registry)
+        self.assertIn("ReferenceEquals(Current, presentation)", self.registry)
+        self.assertIn("RuntimeInitializeLoadType.SubsystemRegistration", self.registry)
+        self.assertIn("Current = null", self.registry)
+        self.assertIn("private void OnEnable()", self.adapter)
+        self.assertIn("private void OnDisable()", self.adapter)
 
     def test_migration_can_recover_the_legacy_view_from_the_scene_hierarchy(self):
         compact = re.sub(r"\s+", "", self.migration)
@@ -91,6 +103,9 @@ class MultiplayerCodePresentationPortTests(unittest.TestCase):
         self.assertIn('presentation.Show("TEST-RELAY-CODE")', compact)
         self.assertIn("if(!presentation.Show(", compact)
         self.assertIn("presentation.Hide();", compact)
+        self.assertIn("VerifyRegistryContract();", compact)
+        self.assertIn("MultiplayerCodePresentationRegistry.Register(first)", compact)
+        self.assertIn("ResetForSubsystemRegistration", compact)
         self.assertIn('codeSerialized.FindProperty("codeText").objectReferenceValue=codeText;', compact)
         self.assertIn('adapterSerialized.FindProperty("codeUI").objectReferenceValue=codeUI;', compact)
 
@@ -140,7 +155,7 @@ class MultiplayerCodePresentationPortTests(unittest.TestCase):
         code_button = component_block(self.scene, 205016628)
         code_ui = component_block(self.scene, 205016629)
         button = component_block(self.scene, 205016631)
-        self.assertIn("codePresentationComponent: {fileID: " + str(self.adapter_id) + "}", manager)
+        self.assertNotRegex(manager, r"(?m)^  codePresentationComponent:")
         self.assertNotRegex(manager, r"(?m)^  codeUI:")
         self.assertIn("m_GameObject: {fileID: 914}", adapter)
         self.assertIn("codeUI: {fileID: 205016629}", adapter)
@@ -188,8 +203,8 @@ class MultiplayerCodePresentationPortTests(unittest.TestCase):
         self.assertIn("hostStatusText, joinStatusText, relayHostStatusText and relayJoinStatusText are null", self.summary)
         with (ROOT / "AuditReports/57-multiplayer-code-presentation-port-bindings.csv").open(encoding="utf-8-sig", newline="") as stream:
             exact = list(csv.DictReader(stream))
-        self.assertEqual(2, len(exact))
-        self.assertEqual({"codePresentationComponent", "codeUI"}, {item["property_path"] for item in exact})
+        self.assertEqual(1, len(exact))
+        self.assertEqual({"codeUI"}, {item["property_path"] for item in exact})
         self.assertEqual({"IMultiplayerCodePresentation"}, {item["port_contract"] for item in exact})
 
     def test_canvas_field_inventory_uses_adapter_not_multiplayerui(self):

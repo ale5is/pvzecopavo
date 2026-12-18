@@ -1,34 +1,24 @@
 # Scene rebuild dependency matrix
 
-Generated from the current exact Unity scene-reference graph for `Assets/Scenes/Boot.unity`, `Assets/Scenes/level0.unity` and `Assets/Scenes/FrontendCatalog.unity` (15-12-2026, refreshed after the Canvas-owned profile-selection presenter and map-series context extraction). This matrix is a migration gate, not a move script. Source evidence: `AuditReports/40-canvas-script-field-dependency-audit.csv`, `41-canvas-cross-subtree-dependency-summary.csv`, `42-scene-reference-graph.csv`, `43-scene-component-fileid-index.csv`, `44-scene-unityevent-exact-index.csv`, `45-scene-object-reference-edges.csv`, `46-scene-root-dependency-summary.csv` and `47-canvas-subtree-exact-dependency-summary.csv`.
+Generated from the current exact Unity scene-reference graph for all 13 scene files (18-12-2026, refreshed after extracting every original level0 root and splitting shared manager-service ownership). The graph covers the 12 nonempty scenes; level0 is intentionally empty and remains enabled as the compatibility/entry scene. This matrix is a migration gate, not a move script. Source evidence: AuditReports/40-canvas-script-field-dependency-audit.csv, 41-canvas-cross-subtree-dependency-summary.csv, 42-scene-reference-graph.csv, 43-scene-component-fileid-index.csv, 44-scene-unityevent-exact-index.csv, 45-scene-object-reference-edges.csv, 46-scene-root-dependency-summary.csv and 47-canvas-subtree-exact-dependency-summary.csv.
 
 ## Root-to-root dependencies
 
-The refreshed exact graph contains **51 root-to-root groups** across the three loaded scenes. Of these, **19 directed cross-root pairs and 59 serialized edges** remain in `level0.unity`; no serialized object-reference edges cross scene boundaries between Boot, level0 and FrontendCatalog. Self-edges and same-root groups are excluded from the cross-root table below. The four roots moved to FrontendCatalog have only internal edges in the current graph; the battle roster port removed two former Managers-to-Canvas bindings, the StatsRecorder migration removed one Managers-to-Canvas and one GameManager-to-Canvas binding, the weather port removed the direct Timetable-to-SkyManager cycle, the gameplay ports adapter consolidated two Managers-to-Canvas bindings into one, moving ChooseSave from the persistent GameManager root to Canvas removed its persistent-root-to-view ownership edges, and the global-light capability removed the final direct Managers-to-GobalLight binding.
+The refreshed exact graph contains **38 root-to-root dependency groups** across 12 nonempty scenes. It has **3 directed cross-root pairs and 11 serialized edges**. There are **35 scene roots, 1,636 GameObjects and 4,986 component records** across those scenes. No serialized object-reference edges cross scene boundaries. All 29 original level0 roots are extracted (**29/29, 100%**); level0 has no remaining GameObjects and is retained only as an enabled compatibility/entry scene. Eleven scenes are enabled in Build Settings; PrototypeStaging and InputDebugTools are non-runtime support scenes.
 
-| Source root | Target root | Edges | Required boundary before migration |
+Current ownership: Boot owns GameManager, SwfManager and the persistent loading Canvas; CoreServices owns AudioManager and the shared NormalSprite catalog facade; WorldRuntime owns MapManager, CobCannonTarget and LvItemManager; GameplayWorld owns the six-component Managers gameplay composition root, BlockSprite and the independent GlobalEffectStateService; CameraPresentation owns Main Camera and its camera-relative presentation subtree; GameplayUI owns Canvas/HUD; GameplayEffects owns Hammer; PrototypeStaging owns New and TallNut_1; InputDebugTools owns debug; FrontendCatalog, Multiplayer and WorldLighting retain their extracted domains.
+
+The remaining directed cross-root edges are explicit same-scene dependencies, not cross-scene leaks:
+
+| Source root | Target root | Edges | Required boundary |
 |---|---|---:|---|
-| Canvas | AudioManager | 1 | Audio port/service; no scene-root reference |
-| Canvas | GameManager | 3 | Application/session facade; UI must consume profile/session state via ports |
-| Canvas | Main Camera | 4 | Camera presentation/input port; avoid direct camera owner refs from UI root |
-| Canvas | Managers | 7 | Gameplay-session API; do not make UI depend on the manager aggregate |
-| Canvas | MultiplayerScene | 17 | Multiplayer presentation/session contract, separate from battle HUD |
-| Canvas | ServerOnlineClient | 1 | Network-client session facade, not a direct UI component reference |
-| Canvas | ServerOnlineHost | 1 | Network-host session facade, not a direct UI component reference |
-| Canvas | StartScenes | 1 | Navigation/scene-transition port |
-| CustomScence | Canvas | 2 | Custom-content editor presenter contract |
-| GameObject | MultiplayerScene | 8 | Identify exact runtime owner and replace cross-root serialized link with session API |
-| Managers | AudioManager | 1 | Audio service interface |
-| Managers | Canvas | 2 | One weather adapter and one combined global-effect/PvP adapter remain; continue moving view ownership to Canvas |
-| Managers | GameManager | 1 | Application/profile port |
-| Managers | Lightning | 1 | Weather/effect service |
-| Managers | Main Camera | 5 | Camera/world-view port |
-| Managers | MapManager | 1 | World-map/grid interface |
-| Managers | MultiplayerScene | 1 | Multiplayer-session authority boundary |
-| Managers | ServerOnlineHost | 1 | Host-session API |
-| StartScenes | Canvas | 1 | Frontend navigation/view contract |
+| GlobalEffectStateService | Managers | 2 | Explicit PlantManager and ZombieManager dependencies for weather-effect speed reset |
+| GameObject | MultiplayerScene | 8 | GuestPlayerManager owns the four cursor visual/text pairs inside Multiplayer |
+| GobalLight | Lightning | 1 | Same-scene WorldLighting presentation adapter; preserves Lightning's inactive state |
 
-`Managers` is the highest-value decomposition target: it is coupled to eight other roots, including both presentation and session/network roots. `Canvas` is also a composition root with direct links to gameplay, camera, audio, application and network owners. Neither root should be moved wholesale.
+Managers no longer carries the sprite catalog facade, world item spawner or global-effect state service. Its root identity remains fileID 597 and it retains six tightly-coupled gameplay manager components. SkyManager resolves LV and LVManager through their live singleton properties; GlobalEffectStateService is a separate GameplayWorld root with two explicit serialized references back to Managers (PlantManager and ZombieManager). NormalSprite is a CoreServices root and LvItemManager is a WorldRuntime root. This keeps scene initialization ordered CoreServices, then WorldRuntime, then GameplayWorld.
+
+Main Camera remains one scene root with its original 47-GameObject camera-relative subtree (114 non-Transform components). Weather, SeedBank, ConveyorBelt and SlotMachine presentation remain parented to the camera because detaching those children would require a new transform/presentation contract; no speculative child move was made. Canvas remains the GameplayUI composition root. New and TallNut_1 stay in PrototypeStaging. Two FTRuntime.SwfClip _clip references remain missing: Zombie_digger/Digger_rising_dirt GUID 86d6e12196d2cea418c30c84446ebf2b and New/Zombie_boss.fla._Stage_ GUID e30b2d486f58dfc4f80a90d78687a533. No atlas or substitute was used. Hammer is isolated in GameplayEffects but its activation path/material cleanup still needs a dedicated functional validation. debug remains isolated in InputDebugTools.
 
 ## Canvas subtree crossings
 
@@ -73,25 +63,26 @@ These are not safe to resolve by object name alone:
 - `Battle/PlayerList/PlayerShow` fields `State`, `MapSprite`, `nameText` and `GridSeletorName` match multiple player-show objects and, for names, multiplayer selector objects.
 - `CreatePanel` fields `SelectedGridText`, `SelectedGridText2`, `EntityNameText`, `MapNameInput` and `MapBriefInput` match multiple editor panels/fields.
 - `SetPanel.ContinueText` matches a broad set of unrelated labels; `ContinueText2`, `LightningBt`, `FrameDisplayBt` and `QuickChat1` also cross subtree boundaries.
-- `LevelSelector.Title`, `AdventureText` and `LevelDisPlay` fields have broad same-name candidates.
+- `LevelSelector.Title` and `LevelDisPlay` fields have broad same-name candidates. The old `LevelSelector.AdventureText` serialized field was moved to `StartSceneManager.adventureText`; the exact Canvas field row was removed from report 40.
 - TMP_InputField internal `m_TextComponent`/`m_Placeholder` fields naturally repeat names; they must be resolved by component fileID/instance, not global name search.
 
 The ambiguity rows are recorded in `40-canvas-script-field-dependency-audit.csv` with source component, property path, target candidate paths/fileIDs and match status. Before moving any of these groups, add an explicit instance-level binding inventory and verify component fileIDs against `43-scene-component-fileid-index.csv` and `44-scene-unityevent-exact-index.csv`.
 
 ## Target ownership and extraction contracts
 
-Los bindings exactos por componente de `Managers` y la raíz persistente `GameManager`, incluidos sus fileIDs actuales y los contratos que deben sustituirlos, están en `SCENE_REBUILD_COMPONENT_BINDINGS.md` y los CSV 50–52. El puerto de clima se registra en `54-weather-presentation-port-bindings.csv`; el adaptador combinado de efectos globales/PvP está en `55-sky-manager-gameplay-port-bindings.csv`; el overlay se registra en `56-ui-focus-overlay-port-bindings.csv`; y los formularios multiplayer en `58-multiplayer-connection-forms-bindings.csv` más el mapa de migración de Unity. No usar los nombres de componentes de la matriz como reemplazo del binding exacto.
+Los bindings exactos por componente de `Managers` y la raíz persistente `GameManager` en Boot, incluidos sus fileIDs actuales y los contratos que deben sustituirlos, están en `SCENE_REBUILD_COMPONENT_BINDINGS.md` y los CSV 50–52. El puerto de clima se registra en `54-weather-presentation-port-bindings.csv`; el adaptador combinado de efectos globales/PvP está en `55-sky-manager-gameplay-port-bindings.csv`; el overlay se registra en `56-ui-focus-overlay-port-bindings.csv`; y los formularios multiplayer en `58-multiplayer-connection-forms-bindings.csv` más el mapa de migración de Unity. No usar los nombres de componentes de la matriz como reemplazo del binding exacto.
 
-El primer límite de contenido de `Managers` ya se extrajo: `NormalSprite` conserva su componente y API de lectura, pero los recursos viven en `NormalSpriteCatalog`. El grafo exacto registra un solo binding `NormalSprite.catalog`; los 75 asset references se verifican en el mapa de migración del catálogo. El acceso de `LVManager` al roster también se movió a `IBattlePlayerRosterPresentation`; el único binding al `BattlePlayerList` ahora está en el adaptador del root `Canvas` (informe 53). El ciclo concreto `SkyManager`↔`Timetable` se sustituyó por `IWeatherPresentation`/`IWeatherStateProvider`; el adaptador de clima vive en `Canvas` (informe 54). `SkyManager` ahora conserva un solo binding de gameplay hacia `SkyManagerGameplayPortsAdapter`, que es owner de los targets concretos `GobalEffManager` y `PvPSelector` (informe 55). `UIManager` ya no conserva la referencia a BackPanel; `UIFocusOverlayAdapter` la posee y expone `IUIFocusOverlay`, sin cambiar los métodos públicos que llama `Adventure` (informe 56). `MultiplayerUI` ya no serializa raíces ni TMP_InputFields ni accede directamente a servicios de red: consume `MultiplayerConnectionFormsAdapter` y `MultiplayerSessionService` mediante contratos (informe 58). `GameManager` dejó de depender de `SelectMap`/`MapStoneBase`: consume `IMapSeriesSelectionContext`, con el componente `SelectMap` y los dos MapStoneBase originales intactos; las 534 dependencias de los diez scripts Managers están en el reporte 52.
+El primer límite de contenido de `Managers` ya se extrajo: `NormalSprite` conserva su componente y API de lectura, pero los recursos viven en `NormalSpriteCatalog`. El grafo exacto registra un solo binding `NormalSprite.catalog`; los 75 asset references se verifican en el mapa de migración del catálogo. El acceso de `LVManager` al roster también se movió a `IBattlePlayerRosterPresentation`; el único binding al `BattlePlayerList` ahora está en el adaptador del root `Canvas` (informe 53). El ciclo concreto `SkyManager`↔`Timetable` se sustituyó por `IWeatherPresentation`/`IWeatherStateProvider`; el adaptador de clima vive en `Canvas` (informe 54). `SkyManager` ahora conserva un solo binding de gameplay hacia `SkyManagerGameplayPortsAdapter`, que es owner de los targets concretos `GobalEffManager` y `PvPSelector` (informe 55). `UIManager` ya no conserva la referencia a BackPanel; `UIFocusOverlayAdapter` la posee y expone `IUIFocusOverlay`, sin cambiar los métodos públicos que llama `Adventure` (informe 56). `MultiplayerUI` ya no serializa raíces ni TMP_InputFields ni accede directamente a servicios de red: consume `MultiplayerConnectionFormsAdapter` y `MultiplayerSessionService` mediante contratos (informe 58). `GameManager` dejó de depender de `SelectMap`/`MapStoneBase`: consume `IMapSeriesSelectionContext`, con el componente `SelectMap` y los dos MapStoneBase originales intactos; las 535 dependencias de los diez scripts Managers están en el reporte 52.
 
 | Current owner | Destination responsibility | Contract to introduce before moving |
 |---|---|---|
-| GameManager | CoreServices / application | `IProfileSession`, `ISettingsStore`, `IProgressStore`, `IStatisticsService`; no UI references in persistent service |
-| Managers + MapManager + LV/LVManager | GameplayWorld | `ILevelSession`, `IWorldMap`, `IGridQuery`, `IWaveDirector`, `IActorRegistry` |
+| GameManager | Boot / application lifetime | `IProfileSession`, `ISettingsStore`, `IProgressStore`, `IStatisticsService`; no UI references in persistent service |
+| GameplayWorld/Managers (completed) | GameplayWorld | Extracted as one owner; 17 internal object-reference edges, zero external scene-object bindings; runtime ports supply UI/camera presentation |
 | Canvas + its subtrees | Frontend and GameplayHUD | Presenter/view-model ports; actions/events rather than serialized references to managers/camera/network components |
-| MultiplayerScene + ServerOnlineHost/Client | MultiplayerSession | `IMultiplayerSession`, `INetworkAuthority`, transport/session lifecycle and protocol DTOs |
-| AudioManager | CoreServices | `IAudioService` commands/events; no UI-owned audio object lifecycle |
-| Main Camera + GobalLight + Lightning | GameplayWorld presentation | `ICameraRig`, `IWorldLighting`, `IWeatherPresentation` |
+| `Multiplayer.unity` (`MultiplayerScene`, `GuestPlayerManager`, `ServerOnlineManager`, `ServerOnlineHost`, `ServerOnlineClient`) | MultiplayerSession | `IMultiplayerSession`, `INetworkAuthority`, transport/session lifecycle and protocol DTOs |
+| `CoreServices.unity` (`AudioManager`) | CoreServices | `IAudioService` commands/events; no UI-owned audio object lifecycle |
+| `WorldRuntime.unity` (`MapManager`) | WorldRuntime | Map/grid queries; `SkyManager` resolves the live MapManager singleton |
+| Main Camera weather/camera effects (retained in level0) | GameplayWorld presentation | `WeatherWorldPresentationAdapter` exposes the five camera-owned weather objects through `IWeatherWorldPresentation`; Canvas adapters provide `IWeatherPresentation` and gameplay ports; GobalLight, Lightning and Global Volume remain in `WorldLighting` |
 | CustomScence + CreatePanel/CustomMap/CustomLevel | CustomContent | `ICustomMapRepository`, `ICustomLevelRepository`, editor-only authoring API |
 
 ## Safe migration sequence
@@ -168,3 +159,118 @@ Unity Editor 2022.3.62f3 full-project validation and Preview Scene smoke tests p
 ## Superseded intermediate implementation
 
 The direct `SkyManager` fields for `GobalEffManager` and `PvPSelector` described in the intermediate batch 6 were consolidated into the Canvas-owned `SkyManagerGameplayPortsAdapter` in batch 7. Use batch 7 and report 55 as the authoritative current design; do not reintroduce the direct serialized fields.
+
+## Applied migration batch 19: MoregameScene joins FrontendCatalog
+
+On 2026-12-17, the existing additive scene migration was extended to move the complete `MoregameScene` root from `level0` into `FrontendCatalog`. The moved hierarchy contains 10 GameObjects and 30 components, with 56 non-null serialized references, all internal to that root, and no persistent UnityEvents targeting or originating outside it. The migrator now requires five roots and validates 941 persistent GlobalObjectIds plus 1,155 serialized object references after a disk reload.
+
+The `SelectMap` component and both `MapStoneBase` objects move together, preserving local fileIDs `4890`, `21`, `5289` and `5821`. `GameManagerMapSeriesSelectionMigration` now searches both scenes, requires exactly one `SelectMap` under `MoregameScene` in `FrontendCatalog`, and rejects a leftover copy in `level0`. `MoreGameBackButton` still calls `CameraControl`, `AudioManager` and `GameManager`; those owners remain available because `level0` is loaded concurrently by the existing additive bootstrap. Moving or unloading the camera owner later requires a frontend presentation contract.
+
+Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch` passes with Tundra compilation and all integrated Editor validations. The exact graph is regenerated: 12,913 rows, 9,174 scene-object edges, 51 root groups, 19 cross-root pairs/59 edges and 38 Canvas groups. The scene split is currently additive; Play Mode navigation, map selection and scene unload behavior remain unverified.
+
+## Applied migration batch 20: Mailbox_table joins FrontendCatalog
+
+On 2026-12-17, the `Mailbox_table` root moved from `level0` into FrontendCatalog. It contains 12 GameObjects and 44 serialized components; all 55 non-null serialized references (27 scene-object references and 28 asset references) remain internal to the root or point to assets. The root has no cross-root serialized edges and no persistent UnityEvents. `MailboxTable.REnderer` still points to `BackMain`, and all four `EdgeJump` components retain their renderer bindings.
+
+`MailboxTable` continues to call `CameraControl` and `StartSceneManager` by singleton from code. Both remain in level0 during this additive stage; `EventSystem.current` remains supplied by Boot. Unloading those owners later requires explicit frontend contracts and runtime verification. The migration map now contains 997 persistent identities and verifies 1,210 serialized references after disk reload.
+
+Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch` passes with Tundra compilation and all integrated Editor validations. FrontendCatalog now has six roots/270 GameObjects; level0 has 23 roots/1,351 GameObjects. The exact scene graph remains 12,913 rows, 9,174 scene-object edges, 51 root groups, 19 cross-root pairs/59 edges and 38 Canvas groups. Play Mode and Player build remain pending.
+
+## Applied migration batch 21: StartScenes joins FrontendCatalog
+
+On 2026-12-17, the complete `StartScenes` root moved to FrontendCatalog with 63 GameObjects and 169 serialized component records. The root had no persistent UnityEvents. Its former outgoing Canvas edge was an unused `ChangeUser.ChooseSaveObject` field, which was removed from the script and scene YAML. Its incoming Canvas edge was `LevelSelector.AdventureText`; ownership moved to a private serialized `StartSceneManager.adventureText` field pointing to the same TextMesh local fileID `2303`, and `LevelSelector` now calls `SetAdventureLevelText`.
+
+`StartSceneManager.OnDestroy` clears its static `Instance` only when it still owns the registry slot. `FrontendCatalogSceneBootstrap` already loads this scene before `GameManager` loads profile/settings, so `StartSceneManager` is available before menu/profile actions. Runtime code still uses `GameManager`, `AudioManager`, `CameraControl` and `ChooseSave`; those owners remain available through Boot, CoreServices, level0 and Canvas during this additive stage. Boot continues to supply `EventSystem.current`.
+
+
+## Applied migration batch 22: CustomScence joins FrontendCatalog
+
+On 2026-12-17, the `CustomScence` root moved to FrontendCatalog with 26 GameObjects and 59 component-index records. Its former two serialized links to `Canvas/CustomMap` and `Canvas/CustomLevel` were removed from the scene component. `CustomScence.mapPanel` and `.levelPanel` are now compatibility properties backed by `CustomContentPanelRegistry`.
+
+`CustomContentPanelsAdapter` is attached to the Canvas root. It resolves exactly one `CustomMapPanel` and one `CustomLevelPanel` under that root, registers itself in `Awake`, and unregisters only if it still owns the registry slot in `OnDestroy`. The Editor migration binds the adapter to the Canvas hierarchy and validates the two targets, the moved root, and registry replacement/cleanup. Existing consumers (`CustomLevelPanel`, `CustomSaveOption`, `CreatePanel`) keep the same property access; the custom map/level panels remain in Canvas during this additive phase.
+
+The migration map now contains 1,314 persistent identities and verifies 1,656 serialized references after disk reload. Exact graph: 12,912 rows, 9,172 scene-object edges, 48 root groups, 16 cross-root pairs/55 edges and 37 Canvas groups. FrontendCatalog has eight roots/359 GameObjects; level0 has 21 roots/1,262 GameObjects. ProjectAuditRunner validates the custom panel adapter; Play Mode and Player build remain pending.
+
+## Applied migration batch 23: Multiplayer moves to its own additive scene
+
+On 2026-12-17, the `MultiplayerScene` root (89 GameObjects) and the `GameObject` root containing `GuestPlayerManager` (one GameObject) moved from `level0` into `Assets/Scenes/Multiplayer.unity`. The new scene is enabled in Build Settings and is loaded additively with FrontendCatalog; `GameManager` waits until both scenes are loaded before continuing profile startup.
+
+The 16 serialized Canvas-to-MultiplayerScene links were removed from `BattlePlayerList` and `PlayerShow`. `MultiplayerScenePresentationAdapter` on the moved root resolves the four Shovel animators, four Hammer animators, and the original Gridselector1/PlayerName pair. `MultiplayerScenePresentationRegistry` registers/unregisters the provider by identity and resets at subsystem registration. The public `BattlePlayerList` and `PlayerShow` accessors remain available as runtime properties. `GuestPlayerManager` moved with its eight cursor visual/text references, so those references remain internal to Multiplayer.
+
+`SeedChooser` and `SkyManager` now resolve `SpectatorList` through `SpectatorList.Instance`; their serialized cross-scene fields were removed. `SpectatorList.OnDestroy` clears the singleton only when it still owns the slot. `SkyManagerGameplayPortsMigration` now verifies the runtime provider in Multiplayer and the remaining serialized gameplay/network/PvP ports in level0.
+
+Unity 2022.3.62f3 `MultiplayerSceneMigration.RunBatch` and `ProjectAuditRunner.RunBatch` passed; the Editor audit inspected four scenes, reported zero Missing Scripts and zero frontend migration failures, and completed with exit code 0. The regenerated graph has 12,896 rows, 9,155 scene-object edges, 3,737 asset references, 46 root groups, 14 cross-root pairs/37 edges and 36 Canvas groups. There are **zero serialized references crossing scene boundaries**. Composition is Boot 3/12 GameObjects, FrontendCatalog 8/359, level0 19/1,172 and Multiplayer 2/90 (32 roots/1,633 GameObjects total). Play Mode and Player build remain pending.
+
+## Applied migration batch 24: GobalLight pasa a WorldLighting
+
+On 2026-12-17, the active `GobalLight` root (GameObject fileID `1484`, Transform `2055`, GobalLight component `6312`, Light2D component `718916993`) moved from `level0` into `Assets/Scenes/WorldLighting.unity`. Its active state and internal `GobalLight.gobalLight` → `Light2D` reference were preserved. The new scene is enabled in Build Settings.
+
+`MapBase` no longer serializes a concrete `GobalLight` field. `LightOpenClose` now reads `IGlobalLightContext` through `GlobalLightContextRegistry`, so map-light behavior uses the same scene capability as `SkyManager`, `LVManager`, `GameManager` and `SetPanel`. All existing MapBase prefab fields were null and had no assignments; the direct type dependency is now removed.
+
+`FrontendCatalogSceneBootstrap` loads FrontendCatalog, Multiplayer and WorldLighting additively. `GameManager` waits until all three are loaded before profile/settings startup. `WorldLightingSceneMigration` validates root ownership, the Light2D binding, MapBase's capability use, Build Settings and bootstrap readiness; `ProjectAuditRunner` invokes that gate.
+
+Unity 2022.3.62f3 `WorldLightingSceneMigration.RunBatch` and `ProjectAuditRunner.RunBatch` passed. The five-scene graph has 12,896 rows, 9,155 scene-object edges, 3,737 asset references, 46 root groups, 14 cross-root pairs/37 edges and 36 Canvas groups. It contains zero serialized references crossing scene boundaries. Composition is Boot 3/12, FrontendCatalog 8/359, level0 18/1,171, Multiplayer 2/90 and WorldLighting 1/1 (32 roots/1,633 GameObjects total). `Global Volume` and `Lightning` remained in level0 at this batch; Lightning still had a Managers binding and the main camera had postprocessing disabled.
+
+Play Mode and Player build remain pending. The next gameplay scene boundary still needs an ownership pass over Canvas, Managers and Main Camera; the global light now has its own additive owner.
+
+## Applied migration batch 25: Lightning pasa a WorldLighting
+
+The inactive `Lightning` root (GameObject fileID `382`, Transform `1699`, Lightning component `5228`, Light2D `580820954`) moved from `level0` into `WorldLighting.unity`. Its six-GameObject subtree, enabled component, inactive root state and references to `MainLightning`, `SubLightning`, `MainSpotLight` and `AllLight` were preserved.
+
+`WorldLightingPresentationAdapter` on active `GobalLight` owns the same-scene reference to Lightning. `WorldLightingPresentationRegistry` registers and unregisters the provider by identity and resets at subsystem registration. `SkyManager.lightning` is now a read-only compatibility property; the serialized field is gone. The `Managers -> Lightning` edge was replaced by `GobalLight -> Lightning` inside WorldLighting.
+
+The exact graph remains at 46 root groups and 14 cross-root pairs/37 edges: 12 pairs/28 edges in level0, one pair/eight edges in Multiplayer and one pair/one edge in WorldLighting. Managers now has 18 serialized bindings. Play Mode and Player build remain pending.
+
+## Applied migration batch 26: Global Volume pasa a WorldLighting
+
+The active `Global Volume` root (GameObject fileID `1188`, Transform `1958`, Volume component `1401087722`) moved from `level0` to `WorldLighting.unity`. The global flag, weight `1`, priority `0` and shared profile GUID `47f94f6665a7ec24ba0af7e94a6bb15f` were preserved. It has no serialized references to other scene objects, code consumers or UnityEvents.
+
+WorldLighting now contains three roots/eight GameObjects: GobalLight, Lightning and Global Volume. `level0` has 16 roots/1,164 GameObjects. The five-scene graph has 12,898 rows, 9,156 scene-object edges, 3,738 asset references, three built-in/non-persistent references and one missing scene reference; it still has 46 root groups, 14 cross-root pairs/37 edges, 36 Canvas groups and zero references crossing scene boundaries.
+
+Main Camera retains its own Volume component and `m_RenderPostProcessing=0`; the moved global volume remains available if postprocessing is enabled later. `WorldLightingSceneMigration` validates the active global volume and its profile/weight/priority. Unity audit, Python suite and compileall results are recorded in `AuditReports/49-current-scene-dependency-refresh.md`; Play Mode and Player build remain pending.
+
+## Applied migration batch 27: SwfManager y BootLoader se consolidan en Boot
+
+The `SwfManager` root (GameObject fileID `1370`, Transform `2019`, component `6198`) moved from `level0` to `Boot`. It has no incoming serialized references or UnityEvents. Its `Awake` now establishes one singleton and calls `DontDestroyOnLoad` in Play Mode; `OnDestroy` clears by identity, `SubsystemRegistration` resets the static reference, and the existing lazy `GetInstance(true)` fallback remains. `SwfClip` and `SwfClipController` register/unregister as they are enabled/disabled, so clips loaded after Boot continue to work.
+
+The `BootLoader` component moved from child `Canvas/loader` to the root `Canvas`, preserving its `level0` target, Slider/Text references, progress speed and final delay. `DontDestroyOnLoad(gameObject)` now applies to a root and persists the loading Canvas through the Single scene transition; the Canvas is destroyed after `GameManager.IsStartupReady`.
+
+The exact graph remains at 46 root groups and 14 cross-root pairs/37 edges, with zero references crossing scene boundaries. Composition is Boot 4/13, FrontendCatalog 8/359, level0 15/1,163, Multiplayer 2/90 and WorldLighting 3/8 (32 roots/1,633 GameObjects). ProjectAuditRunner verifies the SWF singleton lifecycle, self-registration, Boot scene order and root BootLoader ownership. Play Mode and Player build remain pending.
+
+## Applied migration batch 28: NetworkManager y Unity Services pasan a Multiplayer
+
+The `ServerOnlineManager` root (GameObject fileID `2117112843`, Transform `2117112845`) moved from `level0` into `Multiplayer.unity`. It retains the `NetworkManager` component `2117112848`, `UnityTransport` component `2117112847` and `UnityServicesInitializer` component `2117112849`; the NetworkManager's serialized `NetworkConfig.NetworkTransport` binding still points to that same UnityTransport, and its `DefaultNetworkPrefabs` asset reference is unchanged.
+
+The root is active and has no incoming serialized references or UnityEvents. `NetworkManager.OnEnable` establishes `NetworkManager.Singleton` and persists the root with `DontDestroyOnLoad`; `UnityServicesInitializer.Awake` sets its singleton, persists the same root and starts the existing asynchronous Services initialization. `FrontendCatalogSceneBootstrap` already loads Multiplayer additively and waits for the scene before GameManager startup proceeds, so the network runtime is initialized before the multiplayer UI becomes ready. `OnlineNetworkServer` and `OnlineNetworkClient` remain in level0 with their existing UI/session ownership.
+
+The refreshed exact graph contains 12,898 rows, 9,156 scene-object edges, 3,738 asset references, three built-in/non-persistent references and one existing missing SWF clip reference. It has 46 root groups, 14 cross-root pairs/37 edges, 36 Canvas groups, zero serialized cross-scene references and zero Missing Scripts. Composition: Boot 4/13, FrontendCatalog 8/359, level0 14/1,162, Multiplayer 3/91 and WorldLighting 3/8 (32 roots/1,633 GameObjects). `MultiplayerSceneMigration.RunBatch` and `ProjectAuditRunner.RunBatch` pass under Unity 2022.3.62f3. Play Mode and Player build remain pending.
+
+## Applied migration batch 29: ServerOnlineHost y ServerOnlineClient se incorporan a Multiplayer
+
+The `ServerOnlineHost` root (GameObject `1604552142`, NetworkObject `1604552143`, OnlineNetworkServer `1604552144`) and `ServerOnlineClient` root (GameObject `1183225678`, OnlineNetworkClient `1183225679`) moved from `level0` to `Multiplayer.unity`, alongside the already extracted NetworkManager/UnityTransport/UnityServices runtime.
+
+Their three incoming serialized references were removed through live singleton-backed compatibility properties: `SeedChooser.socketClient` resolves `OnlineNetworkClient.Instance`, `Timetable.socketServer` resolves `OnlineNetworkServer.Instance`, and `SkyManager.NetworkCommands` resolves the server through the existing `ISkyManagerNetworkCommands` contract. The former `networkCommandsComponent` field and the serialized socket client/server fields are gone. Both network components clear their singleton by identity in `OnDestroy`, so the properties stop resolving when Multiplayer is unloaded. Their existing UI and gameplay consumers keep their call sites.
+
+The exact graph now has 12,895 rows, 9,153 scene-object edges, 3,738 asset references, three built-in/non-persistent references and one existing missing SWF clip reference. It has 43 root groups, 11 cross-root pairs/34 edges, 34 Canvas groups, zero serialized cross-scene references and zero Missing Scripts. Composition: Boot 4/13, FrontendCatalog 8/359, level0 12/1,160, Multiplayer 5/93 and WorldLighting 3/8 (32 roots/1,633 GameObjects). The 17 direct Managers bindings include 14 on SkyManager; the old SkyManager→OnlineNetworkServer edge is removed. Play Mode and Player build remain pending.
+
+## Applied migration batch 30: AudioManager pasa a CoreServices
+
+The `AudioManager` root (GameObject fileID `1328`, Transform `2008`, AudioManager component `6149`, root AudioSource `2272`) moved from `level0` into `CoreServices.unity` with its four child AudioSources and their serialized references intact. The new scene is enabled in Build Settings.
+
+`UIManager.audioManager` and `SkyManager.weatherAudioCommandsComponent` were removed as serialized fields. `UIManager` resolves `AudioManager.Instance`; `SkyManager.WeatherAudio` resolves it through `ISkyWeatherAudioCommands`. `AudioManager` now clears its singleton by identity in `OnDestroy` and resets it at SubsystemRegistration; its existing `DontDestroyOnLoad` behavior remains.
+
+`FrontendCatalogSceneBootstrap` loads CoreServices first, then starts FrontendCatalog, Multiplayer and WorldLighting after CoreServices completes; `IsReady` requires all four additive scenes. This ensures AudioManager has initialized before the other additive scenes execute their Awake/OnEnable callbacks, and the existing GameManager startup gate waits for the full set.
+
+The exact graph at batch 30 had 12,893 rows, 9,151 scene-object edges, 3,738 asset references, three built-in/non-persistent references and one existing missing SWF clip reference. It had 41 root groups, 9 cross-root pairs/32 edges, 33 Canvas groups, zero serialized cross-scene references and zero Missing Scripts. Composition: Boot 4/13, CoreServices 1/5, FrontendCatalog 8/359, level0 11/1,155, Multiplayer 5/93 and WorldLighting 3/8 (32 roots/1,633 GameObjects). Managers had 16 direct serialized bindings; SkyManager had 13. `CoreServicesSceneMigration.RunBatch` and `ProjectAuditRunner.RunBatch` passed under Unity 2022.3.62f3. Play Mode and Player build remain pending.
+
+## Applied migration batch 31: MapManager pasa a WorldRuntime
+
+The `MapManager` root (one GameObject and one MapManager component) moved from `level0` to `WorldRuntime.unity`. Its static singleton now clears by identity in `OnDestroy` and resets at SubsystemRegistration. `SkyManager.mapManager` became a live `MapManager.Instance` property, removing the only incoming serialized scene reference to the root.
+
+`FrontendCatalogSceneBootstrap` now loads CoreServices, then WorldRuntime, then FrontendCatalog, Multiplayer and WorldLighting. `IsReady` requires all five additive scenes. This ordering makes MapManager available before frontend panels and before the GameManager startup gate allows profile/gameplay initialization. `GlobalEffectStateServiceMigration` was updated to validate the runtime MapManager property rather than a removed serialized field.
+
+The exact graph has 12,892 rows, 9,150 scene-object edges, 3,738 asset references, three built-in/non-persistent references and one existing missing SWF clip reference. It has 40 root groups, 8 cross-root pairs/31 edges, 33 Canvas groups, zero serialized cross-scene references and zero Missing Scripts. Composition: Boot 4/13, CoreServices 1/5, WorldRuntime 1/1, FrontendCatalog 8/359, level0 10/1,154, Multiplayer 5/93 and WorldLighting 3/8 (32 roots/1,633 GameObjects). `WorldRuntimeSceneMigration.RunBatch` and `ProjectAuditRunner.RunBatch` pass under Unity 2022.3.62f3. Play Mode and Player build remain pending.
+
+## Canvas command boundary — LVStartEF (2026-12-18)
+
+`UIManager` no longer serializes the `LVStartEF` component. `ILVStartEffectPresentation`/`LVStartEffectPresentationRegistry` connect the four unchanged public UIManager wrapper methods to `LVStartEffectPresentationAdapter` on Canvas. The adapter owns the original LVEF component `5758` (GameObject `911`) while preserving its Animator/controller, animation callbacks, hierarchy and visual state. Exact binding is recorded in report 68; reports 47/50/52 are intentionally not represented as refreshed until Unity regenerates the exact scene graph.

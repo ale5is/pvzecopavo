@@ -29,8 +29,15 @@ class SceneRebuildDependencyMatrixTests(unittest.TestCase):
             (row["source_root"], row["target_root"]): int(row["edge_count"])
             for row in cross
         }
-        self.assertEqual(19, len(expected))
-        self.assertEqual(59, sum(expected.values()))
+        self.assertEqual(3, len(expected))
+        self.assertEqual(11, sum(expected.values()))
+        self.assertNotIn("| Canvas | StartScenes | 1 |", self.matrix)
+        self.assertNotIn("| StartScenes | Canvas | 1 |", self.matrix)
+        self.assertNotIn("| CustomScence | Canvas | 2 |", self.matrix)
+        self.assertNotIn("| Canvas | MultiplayerScene | 17 |", self.matrix)
+        self.assertNotIn("| Managers | MultiplayerScene | 1 |", self.matrix)
+        self.assertNotIn("| Managers | Lightning | 1 |", self.matrix)
+        self.assertIn("| GobalLight | Lightning | 1 |", self.matrix)
         for (source, target), count in expected.items():
             line = f"| {source} | {target} | {count} |"
             with self.subTest(pair=(source, target)):

@@ -37,7 +37,8 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
         cls.registry = (ROOT / "Assets/Scripts/00_Core/ProfileSelectionPresentationRegistry.cs").read_text(encoding="utf-8")
         cls.migration = (ROOT / "Assets/Editor/GameManagerChooseSavePresentationMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
-        cls.scene = (ROOT / "Assets/Scenes/level0.unity").read_text(encoding="utf-8")
+        cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
+        cls.boot = (ROOT / "Assets/Scenes/Boot.unity").read_text(encoding="utf-8")
         with (ROOT / "AuditReports/51-persistent-game-manager-binding-inventory.csv").open(encoding="utf-8-sig", newline="") as stream:
             cls.game_manager_bindings = list(csv.DictReader(stream))
         with (ROOT / "AuditReports/56-choose-save-presentation-bindings.csv").open(encoding="utf-8-sig", newline="") as stream:
@@ -66,12 +67,13 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
         self.assertNotIn("ChooseSave.Instance.gameObject.SetActive", self.add_user + self.edit_user)
         self.assertNotIn("ChooseSave.Instance.transform.localScale", self.edit_user)
 
-    def test_scene_moves_the_same_component_to_canvas_and_preserves_all_bindings(self):
-        game_manager_root = game_object_block(self.scene, 1776070180)
+    def test_game_manager_is_owned_by_boot_and_choose_save_remains_on_canvas(self):
+        game_manager_root = game_object_block(self.boot, 1776070180)
         canvas_root = game_object_block(self.scene, 914)
-        game_manager_component = component_block(self.scene, 1776070181)
+        game_manager_component = component_block(self.boot, 1776070181)
         choose_save_component = component_block(self.scene, 1776070183)
         self.assertNotIn("component: {fileID: 1776070183}", game_manager_root)
+        self.assertIn("component: {fileID: 1776070181}", game_manager_root)
         self.assertIn("component: {fileID: 1776070183}", canvas_root)
         self.assertIn("m_GameObject: {fileID: 1776070180}", game_manager_component)
         self.assertIn("m_GameObject: {fileID: 914}", choose_save_component)
@@ -96,6 +98,8 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
         self.assertIn("RequireLocalFileId(GlobalObjectId.GetGlobalObjectIdSlow(chooseSave).ToString(), 1776070183", self.migration)
         self.assertIn("button.onClick.GetPersistentTarget(callIndex) != chooseSave", self.migration)
         self.assertIn("SceneManager.GetSceneByPath(ScenePath)", self.migration)
+        self.assertIn("SceneManager.GetSceneByPath(BootScenePath)", self.migration)
+        self.assertIn('FindRoot(bootScene, "GameManager")', self.migration)
         self.assertIn("bool hasOtherLoadedScene = false", self.migration)
         self.assertIn("hasOtherLoadedScene ? OpenSceneMode.Additive : OpenSceneMode.Single", self.migration)
         self.assertIn("if (closeAfterValidation && scene.IsValid() && scene.isLoaded)", self.migration)

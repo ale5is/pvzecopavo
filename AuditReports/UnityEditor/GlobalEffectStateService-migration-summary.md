@@ -1,15 +1,15 @@
-# Global effect state ownership migration
+# Global effect state ownership after service-owner split
 
-- Managers root identity preserved: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-597-0`.
-- New state service identity: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5460-0`.
-- Existing GobalEffManager presenter identity preserved: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5086-0`.
-- Existing Canvas PvP adapter identity preserved: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-196579830-0`.
-- Serialized legacy effects transferred in original order: 0.
-- Existing EffImages bindings preserved: 6/6.
-- `GlobalEffectStateService` now owns weather-derived active state and the PlantManager/ZombieManager speed-reset consequences.
-- PlantManager and ZombieManager are explicit serialized Inspector dependencies; state evaluation no longer looks up those owners through static singletons.
-- `GobalEffManager` now only presents the current state through the six original Image references and retains compatibility query/refresh methods.
-- Gameplay has no Canvas dependency for global effect state; `SkyManager.RefreshGlobalEffects` calls `GlobalEffectStateRegistry` directly.
-- `SkyManagerGameplayPortsAdapter` now owns only `PvPSelector` and `IPvpTeamResolver`.
-- Preview Scene state-transition, duplicate-owner, event notification and icon-visibility checks: PASS.
-- Scene save/reopen, existing GlobalObjectIds, six Image visual bindings and removal of legacy YAML fields: PASS.
+- GameplayWorld Managers root identity remains fileID 597; it now contains the seven tightly-coupled gameplay managers only.
+- GlobalEffectStateService owns its independent active root in GameplayWorld: GameObject fileID 468067431, component fileID 468067432.
+- The service retains its serialized same-scene PlantManager (5452) and ZombieManager (5453) dependencies; the original active-effect list and weather rules were copied without changing their contents.
+- NormalSprite is now an independent CoreServices root. Its NormalSpriteCatalog asset and all 75 original sprite/prefab references remain unchanged.
+- LvItemManager is now an independent WorldRuntime root. SkyManager resolves it through LvItemManager.Instance, eliminating the former serialized component reference.
+- GobalEffManager remains the presentation-only subscriber under GameplayUI Canvas/Battle/EffPanel; all six EffImages bindings remain unchanged.
+- Canvas SkyManagerGameplayPortsAdapter remains a PvP-only adapter and retains its original PvPSelector reference.
+- Multiplayer.unity remains the owner of ServerOnlineManager, ServerOnlineHost, ServerOnlineClient and the multiplayer presentation adapter; SkyManager resolves network commands through OnlineNetworkServer.Instance.
+- The state service has no Canvas dependency or camera dependency. Plant/zombie consequences remain explicit Inspector references, and all scene-object references remain inside their owning additive scene.
+- Runtime initialization order is explicit: CoreServices, then WorldRuntime, then GameplayWorld.
+- Editor ownership validation: PASS. NormalSprite catalog disk-reload verification: 75/75 references PASS.
+- Play Mode validation is tracked separately; the disposable sandbox currently exposes a MonoScript import issue for BootLoader/GameManager/SwfManager and is not counted as a gameplay PASS.
+- Exact ownership report: AuditReports/60-global-effect-state-service-ownership.csv.

@@ -22,9 +22,8 @@ def local_id(global_id):
 
 
 def build_report(rows):
-    scene_rows = [row for row in rows if row["scene_path"] == "Assets/Scenes/level0.unity"]
+    scene_rows = [row for row in rows if row["scene_path"] == "Assets/Scenes/GameplayUI.unity"]
     specifications = [
-        ("MultiplayerUI", "codePresentationComponent", "MultiplayerCodePresentationAdapter", "196579827", None),
         ("MultiplayerCodePresentationAdapter", "codeUI", "CodeUI", None, "205016629"),
     ]
     output = []
@@ -43,11 +42,7 @@ def build_report(rows):
             raise ValueError("MultiplayerUI component identity changed")
         if target_local_id and target_id != target_local_id:
             raise ValueError("CodeUI component identity changed")
-        if source_type == "MultiplayerUI":
-            adapter_local_id = target_id
-            if row["target_gameobject_path"] != "Canvas":
-                raise ValueError("Multiplayer code adapter must be on Canvas root")
-        elif source_id != adapter_local_id or row["target_gameobject_path"] != "Canvas/CodeButton":
+        if row["source_gameobject_path"] != "Canvas" or row["target_gameobject_path"] != "Canvas/CodeButton":
             raise ValueError("Multiplayer code adapter no longer owns the original CodeButton")
         output.append({
             "scene_path": row["scene_path"],

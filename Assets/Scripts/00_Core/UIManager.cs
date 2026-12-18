@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,13 +11,11 @@ public class UIManager : MonoBehaviour
     // REFERENCIAS DIRECTAS - INSPECTOR
     // =========================================================
 
-    [Header("Managers")]
-    [SerializeField] private GameManager gameManager;
-    [SerializeField] private LVManager lvManager;
-    [SerializeField] private AudioManager audioManager;
+    private GameManager gameManager => GameManager.Instance;
+    private LVManager lvManager => LVManager.Instance;
+    private AudioManager audioManager => AudioManager.Instance;
     [SerializeField] public SeedChooser seedChooser;
     [SerializeField] public ZombieChooser zombieChooser;
-    public BattlePlayerList BattlePlayerList;
     [SerializeField] private Shovel shovel;
     [SerializeField] private Glove glove;
     [SerializeField] private CreatePanel createPanel;
@@ -24,13 +23,17 @@ public class UIManager : MonoBehaviour
     [Header("UI Principal")]
     [SerializeField] private MonoBehaviour focusOverlayComponent;
     private IUIFocusOverlay FocusOverlay => focusOverlayComponent as IUIFocusOverlay;
-    [SerializeField] public LogPanel LogPanel;
-    [SerializeField] public ConfirmPanel ConfirmPanel;
+    private ILogPanelPresentation logPanelPresentationOwner;
+    private IConfirmPanelPresentation confirmPanelPresentationOwner;
+    private IOverPanelPresentation overPanelPresentationOwner;
+    private IOutChatMessagePresentation outChatMessagePresentationOwner;
+    private IChatTextHistoryPresentation chatTextHistoryPresentationOwner;
+    public ILogPanelPresentation LogPanel => LogPanelPresentationRegistry.Current;
+    public IConfirmPanelPresentation ConfirmPanelPresentation => ConfirmPanelPresentationRegistry.Current;
+    public IOverPanelPresentation OverPanelPresentation => OverPanelPresentationRegistry.Current;
 
     [Header("Battle UI")]
     [SerializeField] public GameObject BattleUI;
-    [SerializeField] public LVStartEF LVStartEF;
-    [SerializeField] public OverPanel OverPanel;
     [SerializeField] public SetPanel SetPanel;
 
     [Header("Battle")]
@@ -105,6 +108,56 @@ public class UIManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        ILogPanelPresentation[] presentations = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<ILogPanelPresentation>().ToArray();
+        if (presentations.Length != 1 || !LogPanelPresentationRegistry.Register(presentations.SingleOrDefault()))
+        {
+            Debug.LogError("[UIManager] Expected exactly one LogPanel presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            logPanelPresentationOwner = presentations[0];
+        }
+        IConfirmPanelPresentation[] confirmPresentations = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IConfirmPanelPresentation>().ToArray();
+        if (confirmPresentations.Length != 1 || !ConfirmPanelPresentationRegistry.Register(confirmPresentations.SingleOrDefault()))
+        {
+            Debug.LogError("[UIManager] Expected exactly one ConfirmPanel presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            confirmPanelPresentationOwner = confirmPresentations[0];
+        }
+        IOverPanelPresentation[] overPresentations = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IOverPanelPresentation>().ToArray();
+        if (overPresentations.Length != 1 || !OverPanelPresentationRegistry.Register(overPresentations.SingleOrDefault()))
+        {
+            Debug.LogError("[UIManager] Expected exactly one OverPanel presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            overPanelPresentationOwner = overPresentations[0];
+        }
+        IOutChatMessagePresentation[] outChatPresentations = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IOutChatMessagePresentation>().ToArray();
+        if (outChatPresentations.Length != 1 || !OutChatMessagePresentationRegistry.Register(outChatPresentations.SingleOrDefault()))
+        {
+            Debug.LogError("[UIManager] Expected exactly one OutChat message presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            outChatMessagePresentationOwner = outChatPresentations[0];
+        }
+        IChatTextHistoryPresentation[] chatHistoryPresentations = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IChatTextHistoryPresentation>().ToArray();
+        if (chatHistoryPresentations.Length != 1 || !ChatTextHistoryPresentationRegistry.Register(chatHistoryPresentations.SingleOrDefault()))
+        {
+            Debug.LogError("[UIManager] Expected exactly one chat history presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            chatTextHistoryPresentationOwner = chatHistoryPresentations[0];
+        }
         if (SetPanel != null)
             SetPanel.BindSeedBankSettingsContext(SeedBankSettingsContextRegistry.Current);
     }
@@ -203,6 +256,16 @@ public class UIManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        LogPanelPresentationRegistry.Unregister(logPanelPresentationOwner);
+        logPanelPresentationOwner = null;
+        ConfirmPanelPresentationRegistry.Unregister(confirmPanelPresentationOwner);
+        confirmPanelPresentationOwner = null;
+        OverPanelPresentationRegistry.Unregister(overPanelPresentationOwner);
+        overPanelPresentationOwner = null;
+        OutChatMessagePresentationRegistry.Unregister(outChatMessagePresentationOwner);
+        outChatMessagePresentationOwner = null;
+        ChatTextHistoryPresentationRegistry.Unregister(chatTextHistoryPresentationOwner);
+        chatTextHistoryPresentationOwner = null;
         if (Instance == this)
         {
             Instance = null;
@@ -312,34 +375,22 @@ public class UIManager : MonoBehaviour
 
     public void ShowLVStartEF()
     {
-        if (LVStartEF != null)
-        {
-            LVStartEF.Show();
-        }
+        LVStartEffectPresentationRegistry.Current?.ShowStart();
     }
 
     public void StopLVStartEF()
     {
-        if (LVStartEF != null)
-        {
-            LVStartEF.StopAll();
-        }
+        LVStartEffectPresentationRegistry.Current?.Stop();
     }
 
     public void ShowBigWaveEF()
     {
-        if (LVStartEF != null)
-        {
-            LVStartEF.ShowBigWave();
-        }
+        LVStartEffectPresentationRegistry.Current?.ShowBigWave();
     }
 
     public void ShowFinalWaveEF()
     {
-        if (LVStartEF != null)
-        {
-            LVStartEF.ShowFinalWave();
-        }
+        LVStartEffectPresentationRegistry.Current?.ShowFinalWave();
     }
 
     // =========================================================

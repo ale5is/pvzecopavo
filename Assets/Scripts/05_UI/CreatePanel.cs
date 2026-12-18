@@ -177,20 +177,32 @@ public class CreatePanel : MonoBehaviour
 
 
 
+	private bool hasInitializedSelectionNames;
+
 	private void Start()
 	{
 		isOpen = false;
 		IsCustomMode = false;
 		base.transform.localScale = Vector3.zero;
+		InitializeSelectionNamesWhenReady();
+	}
 
-		if (SelectedPlantText != null && PlantManager.Instance != null)
+	private void InitializeSelectionNamesWhenReady()
+	{
+		if (hasInitializedSelectionNames || PlantManager.Instance == null || ZombieManager.Instance == null)
+			return;
+
+		if (SelectedPlantText != null)
 			SelectedPlantText.text = PlantManager.Instance.GetPlantName(SelectedPlantType);
-		if (SelectedZombieText != null && ZombieManager.Instance != null)
+		if (SelectedZombieText != null)
 			SelectedZombieText.text = ZombieManager.Instance.GetZombieName(SelectedZombieType);
+		hasInitializedSelectionNames = true;
 	}
 
 	private void Update()
 	{
+		InitializeSelectionNamesWhenReady();
+
 		if (!InputCompat.GetMouseButtonDown(0) ||
 			MapManager.Instance == null ||
 			Camera.main == null)

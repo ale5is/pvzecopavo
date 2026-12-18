@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using UnityEditor;
@@ -12,13 +13,12 @@ namespace Pavo.EditorAudit
 {
     public static class NormalSpriteCatalogMigration
     {
-        private const string ScenePath = "Assets/Scenes/level0.unity";
+        private const string ScenePath = "Assets/Scenes/CoreServices.unity";
         private const string CatalogDirectory = "Assets/Data";
         private const string CatalogPath = CatalogDirectory + "/NormalSpriteCatalog.asset";
         private const string ReportDirectory = "AuditReports/UnityEditor";
         private const string MapPath = ReportDirectory + "/NormalSpriteCatalog-migration-map.csv";
         private const string SummaryPath = ReportDirectory + "/NormalSpriteCatalog-migration-summary.md";
-        private const long ExpectedComponentFileId = 5457;
 
         private static readonly string[] FieldNames =
         {
@@ -73,9 +73,6 @@ namespace Pavo.EditorAudit
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             NormalSprite source = FindSource(scene);
             string sourceGlobalId = GlobalObjectId.GetGlobalObjectIdSlow(source).ToString();
-            string sourceLocalFileId = GetLocalFileId(sourceGlobalId);
-            if (sourceLocalFileId != ExpectedComponentFileId.ToString())
-                throw new InvalidOperationException("NormalSprite component identity changed: " + sourceGlobalId);
 
             NormalSpriteCatalog catalog = AssetDatabase.LoadAssetAtPath<NormalSpriteCatalog>(CatalogPath);
             List<ReferenceRecord> expected;
@@ -104,7 +101,7 @@ namespace Pavo.EditorAudit
                 EditorUtility.SetDirty(source);
 
                 if (!EditorSceneManager.SaveScene(scene))
-                    throw new IOException("Unity could not save level0 after assigning NormalSpriteCatalog.");
+                    throw new IOException("Unity could not save CoreServices after assigning NormalSpriteCatalog.");
                 AssetDatabase.SaveAssets();
             }
             else
@@ -191,13 +188,13 @@ namespace Pavo.EditorAudit
             if (!scene.IsValid() || scene.path != ScenePath)
                 throw new InvalidOperationException("Expected active scene " + ScenePath + ".");
 
-            GameObject managers = GameObject.Find("Managers");
-            if (managers == null || managers.scene != scene)
-                throw new InvalidOperationException("Managers root was not found in level0.");
+            GameObject normalSpriteRoot = scene.GetRootGameObjects().FirstOrDefault(root => root.name == "NormalSprite");
+            if (normalSpriteRoot == null || normalSpriteRoot.scene != scene)
+                throw new InvalidOperationException("NormalSprite root was not found in CoreServices.");
 
-            NormalSprite[] components = managers.GetComponents<NormalSprite>();
+            NormalSprite[] components = normalSpriteRoot.GetComponents<NormalSprite>();
             if (components.Length != 1)
-                throw new InvalidOperationException("Expected exactly one NormalSprite component on Managers.");
+                throw new InvalidOperationException("Expected exactly one NormalSprite component on its CoreServices root.");
             return components[0];
         }
 
@@ -362,14 +359,14 @@ namespace Pavo.EditorAudit
                 "# NormalSprite catalog migration\n\n" +
                 "- Source scene: `" + ScenePath + "`\n" +
                 "- Source component GlobalObjectId: `" + sourceGlobalId + "`\n" +
-                "- Source component local fileID preserved: `" + GetLocalFileId(sourceGlobalId) + "`\n" +
+                "- Source component local fileID stable across catalog migration: `" + GetLocalFileId(sourceGlobalId) + "`\n" +
                 "- Catalog asset: `" + CatalogPath + "`\n" +
                 "- Catalog GUID/local fileID: `" + catalogGuid + "` / `" + catalogLocalFileId + "`\n" +
                 "- Serialized references copied and verified after scene disk reload: **" + records.Count + "**\n" +
                 "- Sprite references: **" + sprites + "**; prefab references: **" + prefabs + "**\n" +
                 "- ScriptableObject field count: **" + FieldNames.Length + "**\n" +
                 "- Asset GUID/local fileID pairs changed: **0**\n" +
-                "- Existing `NormalSprite` MonoBehaviour script GUID and component fileID preserved.\n" +
+                "- Existing `NormalSprite` MonoBehaviour script GUID verified on the shared CoreServices owner.\n" +
                 "- Compatibility: `NormalSprite` retains its singleton and exposes read-only properties backed by the assigned catalog.\n" +
                 "- Duplicate serialized asset fields removed from the scene component; only the catalog asset reference remains.\n" +
                 "- Scene/component GlobalObjectId preserved after facade-only save and disk reload.\n";

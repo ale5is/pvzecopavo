@@ -39,7 +39,7 @@ class GlobalEffectStateRegistryTests(unittest.TestCase):
         self.assertIn("StateChanged?.Invoke()", self.registry)
         self.assertIn("RuntimeInitializeLoadType.SubsystemRegistration", self.registry)
 
-    def test_managers_owned_service_is_the_only_state_and_rule_owner(self):
+    def test_world_owned_service_is_the_only_state_and_rule_owner(self):
         self.assertIn("MonoBehaviour, IGlobalEffectState, IGlobalEffectStateUpdater", self.service)
         self.assertIn("private List<GobalEffect> activeEffects", self.service)
         self.assertIn("return activeEffects != null && activeEffects.Contains(effect)", self.service)

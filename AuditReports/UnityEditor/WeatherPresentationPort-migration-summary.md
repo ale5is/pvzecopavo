@@ -1,13 +1,13 @@
-# Weather presentation port migration
+# Weather presentation ports after Managers extraction
 
-- Scene: `Assets/Scenes/level0.unity`
-- SkyManager identity preserved: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5456-0`
-- AudioManager identity preserved: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-6149-0`
-- Timetable identity preserved: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-6193-0`
-- Canvas root identity preserved: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-914-0`
-- New WeatherPresentationAdapter: `GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-196579829-0` on the always-active Canvas root
-- SkyManager now consumes `IWeatherPresentation`; it no longer references the concrete Timetable type.
-- SkyManager consumes `ISkyWeatherAudioCommands` through a serialized MonoBehaviour port; `FormerlySerializedAs` preserved the existing AudioManager component reference. AudioManager receives weather intensity values and no longer reads SkyManager state.
-- Timetable consumes `IWeatherStateProvider` from `WeatherStateRegistry`; it no longer references the concrete SkyManager type.
-- The adapter owns the existing inactive Canvas/Battle/Timetable component reference and delegates time/weather/report updates.
-- Scene save/reopen and existing GlobalObjectId checks: PASS
+- Gameplay owner: Assets/Scenes/GameplayWorld.unity/Managers (GlobalObjectId_V1-2-687f4fc9ce56b984fb80e4914e3d4344-5456-0 for SkyManager).
+- Camera owner remains Assets/Scenes/level0.unity/Main Camera; WeatherWorldPresentationAdapter identity: GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5185-0.
+- Camera adapter preserves the original NormalLightning, ScrollFog, Rain, Snow and Hail targets; the Snow ExternalForces module and its Particle System Force Field remain in the camera hierarchy.
+- Canvas weather adapter identity remains GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-196579829-0; it retains the existing inactive Canvas/Battle/Timetable component (6193).
+- WeatherPresentationRegistry exposes IWeatherPresentation from Canvas without a serialized SkyManager-to-Canvas reference.
+- WeatherWorldPresentationRegistry exposes IWeatherWorldPresentation from Main Camera without serialized GameplayWorld-to-camera references.
+- SkyManager resolves weather state, Canvas presentation, camera presentation and audio through runtime capabilities; Timetable resolves LV and NormalSprite through their runtime owners.
+- ISkyWeatherAudioCommands remains provided by CoreServices AudioManager; audio receives weather intensity values and no longer reads SkyManager state.
+- AuditReports/54-weather-presentation-port-bindings.csv records six same-scene provider bindings: one Canvas timetable binding and five camera-owned visual bindings.
+- Exact scene graph confirms zero cross-scene serialized object references after the Managers move.
+- Editor audit and static contract checks: PASS. Runtime PlayMode readiness is tracked separately.

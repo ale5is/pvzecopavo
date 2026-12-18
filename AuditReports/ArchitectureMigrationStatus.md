@@ -1,8 +1,8 @@
 # Architecture migration status — PR #4
 
-Date: 2026-12-14  
-Repository: `ale5is/pvzecopavo`  
-Branch: `refactor/architecture-audit`  
+Date: 2026-12-14
+Repository: `ale5is/pvzecopavo`
+Branch: `refactor/architecture-audit`
 Published base at start of this work: `5273a0ff35f2f399315cc60489e1f85f7b7b5c55`
 
 This file records verified ownership and migration state. It does not represent a percentage-complete estimate.
@@ -11,15 +11,18 @@ This file records verified ownership and migration state. It does not represent 
 
 | Area | Verified state |
 |---|---|
-| FrontendCatalog | Additive scene/catalog migration completed; the scene is not yet a complete replacement for all frontend ownership. |
-| NormalSpriteCatalog | Asset catalog extraction completed; `NormalSprite` retains compatibility accessors and its existing serialized identity. |
-| Battle roster | Presentation port and Canvas adapter integrated; original roster binding and activation order retained. |
+| FrontendCatalog | Eight roots migrated additively, including map/mode selection, mailbox, main navigation and custom-content editor; camera/audio owners have been extracted to CameraPresentation and CoreServices. |
+| NormalSpriteCatalog | NormalSprite now has an independent CoreServices root; its catalog asset and all 75 original sprite/prefab references remain intact. |
+| Battle roster | Presentation port and active Canvas adapter retain the original roster binding; both Shovel animation paths now dispatch through the port, and UIManager no longer serializes the duplicate roster reference. |
 | StatsRecorder | Statistics writes routed through the recorder service; `StatsManager` remains the compatibility/view facade. |
 | Weather ports | Weather-state and presentation contracts integrated; existing Canvas adapter remains bound. |
 | Gameplay ports/global effects | `IGlobalEffectState` and registry already decoupled six gameplay queries; this session moved the state owner out of the HUD. |
 | UIFocus overlay | BackPanel ownership extracted behind `IUIFocusOverlay`; existing Canvas object identity retained. |
 | Multiplayer | Session, forms, feedback and code-presentation boundaries integrated and published in the existing PR head. |
-| Global effect state | `GlobalEffectStateService` on `Managers` owns weather-derived state/rules. `GobalEffManager` remains the six-Image presenter and compatibility facade. `SkyManager` provides temperature through `IWeatherStateProvider`; PlantManager/ZombieManager are explicit Inspector dependencies. |
+| LogPanel presentation | `ILogPanelPresentation` and a scene-lifetime registry now decouple `LVManager` and multiplayer feedback from the concrete Canvas component; the original inactive view, Text/Button bindings and persistent `Confirm` UnityEvent are preserved. See `61-log-panel-presentation-registry.md`. |
+| ConfirmPanel presentation | `IConfirmPanelPresentation` and a scene-lifetime registry now decouple six Canvas callers from the concrete confirmation view; the original inactive panel, three Text bindings, focus behavior and both persistent button events are preserved. See `63-confirm-panel-presentation-registry.md`. |
+| MapBase dormant references | Removed four always-null inherited manager references from seven GameConf map prefabs while preserving their prior false/zero/no-op/true behavior; the earlier `gameManager` removal is also guarded. This does not activate dormant day/night, nature-temperature or sun-suppression behavior. See `MapBase-dormant-manager-references.md`. |
+| Global effect state | GlobalEffectStateService owns an independent GameplayWorld root and keeps explicit same-scene PlantManager/ZombieManager references. GobalEffManager remains the six-Image presenter and compatibility facade. |
 | Profile storage | `ProfileStorageService` owns encrypted profile IO, managed-path validation, atomic writes, backup recovery and legacy filename migration. `GameManager` retains the public profile facade and active-profile lifecycle. |
 | Settings persistence | `GameSettingsStore` owns settings file IO, backup fallback, empty-file rejection and legacy value normalization. `GameManager` still applies settings to SetPanel, Screen, audio, weather and gameplay. |
 | Level progress | `LevelProgressStore` owns Wsave recovery, legacy migration, list/ID normalization, category routing and easy/hard result rules. `GameManager` still owns the active profile and SelectMap/LV integration. |
@@ -33,18 +36,116 @@ This file records verified ownership and migration state. It does not represent 
 | SeedBank cooldown service | `SeedBankCooldownService` owns first-match cooldown reset, client-authority rejection, failed-card reset by CardId, bulk start and bulk clear. It consumes `ISeedBankCooldownCard`; `PlantCard` adapts its existing timer and `CanPlace` property without changing serialized fields. `SeedBank` retains `ClearCD`, `PlantFailClearCD`, `StartAllCD` and `ClearAllCD` as compatibility facades; the host publication callback remains supplied by SeedBank and is invoked only after a successful reset. |
 | SeedBank selection persistence | `SeedBankSelectionPersistenceService` owns ordered snapshot capture and bank-specific restore routing through callbacks. `ISeedBankSelectedCard` exposes only selected data; `PlantCard` adapts existing type/Imitater state. `SeedBank.SaveSelectedCard` and `LoadLastCard` remain compatibility facades, and the existing `LastSelectCard` list plus `GameManager.SaveUserInfo` contract are unchanged. |
 | SeedBank resource summon rules | `SeedBankResourceRules` owns the pure Normal/SlotMachine × Sun/Moon/combined-bank rules. `SeedBank.NeedSummonSun/Moon` remain compatibility properties; Sun and the five world map spawners now call the gameplay rules directly, removing their singleton dependency for these queries. Null `LV` retains the old false result. |
+| WorldLighting | `GobalLight` owns the global Light2D, the inactive `Lightning` effect is exposed by a same-scene presentation adapter, and the global Volume profile is loaded additively with them. |
+| Multiplayer network runtime | `ServerOnlineManager`, `ServerOnlineHost` and `ServerOnlineClient` now belong to `Multiplayer.unity`; NetworkManager, UnityTransport, UnityServicesInitializer, NetworkObject, OnlineNetworkServer and OnlineNetworkClient share the additive scene. The manager root persists through the existing NGO/Unity Services lifecycle, while host/client singleton consumers resolve through compatibility properties. |
+| CoreServices | AudioManager and its four AudioSource children plus the shared NormalSprite catalog facade belong to CoreServices.unity; both initialize before gameplay/frontend consumers. |
+| WorldRuntime | MapManager, CobCannonTarget and the independent LvItemManager belong to WorldRuntime.unity; SkyManager resolves the item manager through LvItemManager.Instance. |
+| Boot application lifetime | `GameManager` now belongs to `Boot.unity`; UIManager, SkyManager, SeedChooser and Timetable resolve `GameManager.Instance`. Its identity-safe singleton cleanup and SubsystemRegistration reset are validated, and startup waits for all five required additive scenes. |
+| WorldRuntime aim target | `CobCannonTarget` now belongs to `WorldRuntime.unity`; its original sprite, collider, transform and five code callers are preserved. Its singleton lifecycle is identity-safe and the WorldRuntime gate loads it before gameplay starts. |
+| Gameplay world content | GameplayWorld.unity owns BlockSprite, the six-component Managers gameplay composition root and the independent GlobalEffectStateService root. |
 
-## Scene ownership still pending
+## Additional presentation and serialized-reference cleanup (2026-12-18)
 
-- `level0` remains the authoritative functional gameplay scene during migration. A complete new Gameplay scene has **not** been created or activated.
-- `Main Camera` still owns the camera and the existing camera-following `SeedBankOffline`, `ConveyorBelt`, and `SlotMachine` subtrees. Their parentage, transforms and sibling order were preserved in the adapter migration; no hierarchy regrouping was attempted.
-- `CameraControl` remains on Main Camera. Canvas still has explicit camera/SeedBank references; Managers still owns references to camera-following weather effects. These cross-root edges require their own ownership/lifecycle migration.
+- `ConfirmPanel` now implements `IConfirmPanelPresentation`; `ConfirmPanelPresentationRegistry` owns the live provider and `UIManager` discovers it even while the view is inactive. Six existing source callers use the interface. The old UIManager serialized field is removed without changing the panel GameObject/component IDs, text bindings, focus semantics or the two persistent Button events.
+- `MapBase` no longer serializes `skyManager`, `lv`, `seedBank` or `playerManager`. All four were null/default in all seven GameConf map prefabs and had no runtime assignment paths. The cleanup deliberately preserves the old null-derived behavior: `GetIsDay()==false`, `RefreshNatureTemperature()` is a no-op and `SkySunCondition()==true`; it does not restore dormant gameplay features.
+- `ProjectAuditRunner.RunBatch` validates MapBase, LogPanel and ConfirmPanel ownership after these changes. Final Unity run: `Architecture-after-ConfirmPanel-MapBase-2026-12-18-retry.log`, Unity 2022.3.62f3, exit code 0, 13 scenes/250 prefabs inspected, zero Missing Scripts and two pre-existing missing serialized references (the unresolved FTRuntime.SwfClip assets).
+- `Assets/SCRIPT_MAP.csv` was regenerated to cover all 651 current C# files. Its test now asserts the three new ConfirmPanel scripts and exact current count. The migration catalog still has 14 pre-existing/new script rows not yet classified; this is audit metadata debt, not a missing SCRIPT_MAP row.
+- Full Tools suite: **605/605 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` PASS. Play Mode and Player build remain pending.
+
+## OverPanel presentation registry (2026-12-18)
+
+- `OverPanel` implements `IOverPanelPresentation`; `OverPanelPresentationRegistry` provides one scene-lifetime owner with duplicate rejection, identity-safe teardown and subsystem reset. `UIManager` discovers exactly one provider in inactive Canvas descendants and exposes the interface property. `LVManager.ResetLv` uses `Hide()` and `GameOver` uses `Over()`.
+- Original behavior remains: `Over()` activates the original view then plays Animator state `OverPanel` at normalized time zero; `Hide()` deactivates it; `AnimtionOver()` remains the public animation event and calls `LVManager.Instance.OverPanelEvent()`.
+- The actual current YAML identities are OverPanel GO `1372` / component `6199`, Animator `2295`, CanvasRenderer `3751`, child Image GO `898` / component `4452`, and BlackPanel GO `457` / Image component `4146`. Both child sprite bindings, Animator controller and animation event were validated. Only UIManager component `5764`'s `OverPanel` YAML field was removed; `OverPanel.anim` is unchanged.
+- `OverPanelPresentationRegistryMigration` is integrated into `ProjectAuditRunner`. Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch` passed (13 scenes, 250 prefabs, zero Missing Scripts, two known unresolved SWF references). Python focused tests: **23/23 PASS**; `compileall Tools` passed.
+- `Assets/SCRIPT_MAP.csv` was regenerated for all **654** current C# files, with zero missing GUIDs. The migration catalog currently has 17 unclassified rows. Gameplay Play Mode and Player build remain pending; no commit or push was performed. Full details: `64-over-panel-presentation-registry.md`.
+
+## Scene ownership extracted; functional validation still pending
+
+- level0 is now an empty, enabled compatibility/entry scene. Runtime gameplay remains additive across GameplayWorld, GameplayEffects, CameraPresentation, GameplayUI, WorldRuntime and the other required domains; no monolithic replacement Gameplay scene was created.
+- Main Camera now belongs to CameraPresentation.unity and retains the camera-following SeedBankOffline, ConveyorBelt, SlotMachine and weather subtrees. Their parentage, transforms and sibling order remain intact.
+- CameraControl remains on Main Camera. Camera weather and presentation adapters replace direct cross-scene bindings; the refreshed exact graph has zero serialized references crossing scene boundaries.
 - `SeedBank.Instance` remains a compatibility dependency for many gameplay, multiplayer and plant/zombie callers. This batch only removed the reverse singleton coupling between SeedBank and the ConveyorBelt/SlotMachine views.
-- `GameManager` is smaller and delegates three data/storage domains, but it still owns active profile selection, `LocalPlayerSave`, scene transitions, and runtime application to PlayerManager/UI/audio/weather/gameplay. Its custom map/level content operations are not yet extracted.
+- `GameManager` is a persistent root in Boot and delegates three data/storage domains, but it still owns active profile selection, `LocalPlayerSave`, scene transitions, and runtime application to PlayerManager/UI/audio/weather/gameplay. Its custom map/level content operations are not yet extracted.
 - Canvas still contains mixed coordination/presentation systems, including CodeUI/chat and panels. Their contracts and persistent UnityEvents must be audited before moving them.
-- Managers still has lighting, audio, weather, camera-facing effects and other global services to separate. The GlobalEffectStateService is one completed slice, not completion of Managers.
+- Managers now retains six tightly-coupled gameplay managers and three internal serialized references. NormalSprite, LvItemManager and GlobalEffectStateService have separate CoreServices, WorldRuntime and GameplayWorld owners; further component splitting is deferred where it would alter initialization order or transform semantics.
 
-## Current static inventory
+## Additive Multiplayer scene extraction (2026-12-17)
+
+- `Assets/Scenes/Multiplayer.unity` now owns the `MultiplayerScene` lobby root (89 GameObjects) and the `GameObject` root containing `GuestPlayerManager` (one GameObject). The scene is enabled in Build Settings and loaded additively with FrontendCatalog.
+- `FrontendCatalogSceneBootstrap` waits for both additive scenes to finish loading before `GameManager` continues profile startup. The Editor migration validator checks both roots, the four Shovel/four Hammer animator bindings, selector/name presentation, the singleton owner and Build Settings.
+- `MultiplayerScenePresentationAdapter` plus `MultiplayerScenePresentationRegistry` replace 16 Canvas-to-lobby serialized links while preserving `BattlePlayerList` and `PlayerShow` compatibility properties. `GuestPlayerManager` retains its eight cursor references internally in Multiplayer.
+- `SeedChooser` and `SkyManager` resolve `SpectatorList` through its scene singleton; the serialized cross-scene fields are removed and singleton teardown is identity-safe.
+- Exact Unity graph: four scenes, 1,633 GameObjects, 32 roots, zero serialized references crossing scene boundaries, zero Missing Scripts. `ProjectAuditRunner.RunBatch` and `MultiplayerSceneMigration.RunBatch` passed under Unity 2022.3.62f3. Python suite: **507/507 PASS**; `compileall Tools` passed.
+- Play Mode and Player build remain pending. `level0` remains the functional gameplay scene; the next scene extraction requires a new ownership pass over the remaining Canvas/Managers/Main Camera boundaries.
+
+## Additive WorldLighting scene extraction (2026-12-17)
+
+- `Assets/Scenes/WorldLighting.unity` now owns the active `GobalLight` root (one GameObject), preserving GameObject fileID `1484`, Transform `2055`, GobalLight component `6312` and Light2D component `718916993`. The internal Light2D binding and active state remain unchanged.
+- `MapBase` removed its concrete serialized `GobalLight` field and now reads `IGlobalLightContext` through `GlobalLightContextRegistry` in `LightOpenClose`. The existing map prefab fields were all null and had no code assignments.
+- `FrontendCatalogSceneBootstrap` loads FrontendCatalog, Multiplayer and WorldLighting additively. `GameManager` waits for all three before profile/settings startup. `WorldLightingSceneMigration.ValidateCurrentProject` checks ownership, active state, Light2D binding, MapBase capability use, bootstrap and Build Settings; `ProjectAuditRunner` invokes it.
+- Unity 2022.3.62f3 `WorldLightingSceneMigration.RunBatch` and `ProjectAuditRunner.RunBatch` passed. Five scenes inspected, zero Missing Scripts, two pre-existing missing serialized object references (the SWF clips), and zero serialized references crossing scene boundaries.
+- Composition: Boot 3/12 GameObjects; FrontendCatalog 8/359; level0 18/1,171; Multiplayer 2/90; WorldLighting 1/1. Total remains 32 roots/1,633 GameObjects. `Global Volume` and `Lightning` remain in level0.
+- Play Mode and Player build remain pending. Runtime day/night lighting, map-light transitions, weather and additive scene load/unload still need execution in Play Mode.
+
+## Multiplayer network runtime joins the additive scene (2026-12-17)
+
+- `ServerOnlineManager` moved from `level0` to `Multiplayer.unity`, preserving GameObject `2117112843`, Transform `2117112845`, NetworkManager `2117112848`, UnityTransport `2117112847` and UnityServicesInitializer `2117112849`.
+- The NetworkManager serialized transport binding and `DefaultNetworkPrefabs` reference remain intact. The root has no incoming serialized references or UnityEvents.
+- NGO `NetworkManager.OnEnable` establishes its singleton and persists the root. `UnityServicesInitializer.Awake` establishes its singleton, persists the same root and starts asynchronous Unity Services initialization. Multiplayer is loaded by the required additive bootstrap before GameManager startup readiness.
+- Current composition: Boot 4/13; FrontendCatalog 8/359; level0 14/1,162; Multiplayer 3/91; WorldLighting 3/8. Total 32 roots/1,633 GameObjects across five scenes.
+- Unity 2022.3.62f3 `MultiplayerSceneMigration.RunBatch` and `ProjectAuditRunner.RunBatch` passed. Python suite: **520/520 PASS**; `compileall Tools` passed. Play Mode and Player build remain pending.
+
+## Host/client network components join Multiplayer (2026-12-17)
+
+- `ServerOnlineHost` (GameObject `1604552142`, NetworkObject `1604552143`, OnlineNetworkServer `1604552144`) and `ServerOnlineClient` (GameObject `1183225678`, OnlineNetworkClient `1183225679`) moved from level0 into Multiplayer.
+- The serialized references from `SkyManager`, `Timetable` and `SeedChooser` were replaced by singleton-backed properties. `SkyManager` retains its `ISkyManagerNetworkCommands` interface; the network command field and client/server serialized fields were removed. `OnlineNetworkServer` and `OnlineNetworkClient` clear their singleton references by identity on destroy.
+- Current composition: Boot 4/13; FrontendCatalog 8/359; level0 12/1,160; Multiplayer 5/93; WorldLighting 3/8. Total 32 roots/1,633 GameObjects across five scenes. The regenerated graph has zero cross-scene serialized references and 43 root dependency groups.
+- Unity 2022.3.62f3 `MultiplayerSceneMigration.RunBatch` and `ProjectAuditRunner.RunBatch` passed; Python suite **520/520 PASS**, `compileall Tools` passed. Play Mode and Player build remain pending.
+
+## AudioManager joins CoreServices (2026-12-17)
+
+- `AudioManager` moved from level0 to `CoreServices.unity`, preserving GameObject `1328`, Transform `2008`, component `6149`, root AudioSource `2272` and its four child AudioSource references. CoreServices is enabled in Build Settings.
+- The serialized audio fields were removed from `UIManager` and `SkyManager`; both resolve the live `AudioManager.Instance` through their existing call contracts. AudioManager clears its singleton by identity on destroy and resets at SubsystemRegistration while retaining `DontDestroyOnLoad`.
+- `FrontendCatalogSceneBootstrap` loads CoreServices first, then the catalog, Multiplayer and WorldLighting scenes; its readiness gate requires all four.
+- Current composition: Boot 4/13; CoreServices 1/5; FrontendCatalog 8/359; level0 11/1,155; Multiplayer 5/93; WorldLighting 3/8. Total 32 roots/1,633 GameObjects across six scenes. The regenerated graph has zero cross-scene serialized references and 41 root dependency groups.
+- Unity 2022.3.62f3 `CoreServicesSceneMigration.RunBatch` and `ProjectAuditRunner.RunBatch` passed. Python suite **525/525 PASS**; `compileall Tools` passed. Play Mode and Player build remain pending.
+
+## MapManager joins WorldRuntime (2026-12-17)
+
+- `MapManager` moved from level0 to `WorldRuntime.unity`, preserving GameObject `1364`, Transform `2017` and component `6191`. WorldRuntime is enabled in Build Settings.
+- The serialized `SkyManager.mapManager` field was removed; SkyManager resolves `MapManager.Instance` through a runtime property. MapManager clears its singleton by identity on destroy and resets it at SubsystemRegistration.
+- The bootstrap loads CoreServices, then WorldRuntime, then FrontendCatalog, Multiplayer and WorldLighting; its readiness gate requires all five additive scenes.
+- Current composition: Boot 4/13; CoreServices 1/5; WorldRuntime 1/1; FrontendCatalog 8/359; level0 10/1,154; Multiplayer 5/93; WorldLighting 3/8. Total 32 roots/1,633 GameObjects across seven scenes. The regenerated graph has zero cross-scene serialized references and 40 root dependency groups.
+- Unity 2022.3.62f3 `WorldRuntimeSceneMigration.RunBatch` and `ProjectAuditRunner.RunBatch` passed. Python suite **530/530 PASS**; `compileall Tools` passed. Play Mode and Player build remain pending.
+
+## Lightning presentation joins WorldLighting (2026-12-17)
+
+- `Lightning` (root GameObject fileID `382`, Transform `1699`, Lightning component `5228`) moved from `level0` into `WorldLighting.unity`. Its inactive state, enabled component, child ParticleSystems, Light2D components and internal references (`MainLightning`, `SubLightning`, `MainSpotLight`, `AllLight`) were preserved.
+- `WorldLightingPresentationAdapter` is attached to the active `GobalLight` root and holds the Lightning reference inside WorldLighting. `WorldLightingPresentationRegistry` registers the provider on enable, unregisters by identity and resets at subsystem registration.
+- `SkyManager.lightning` is now a read-only compatibility property backed by `WorldLightingPresentationRegistry`; the serialized field was removed. The Time setter resolves one local provider for each strike, and `ClientLightningThis` fails closed if the provider is not available.
+- The previous `Managers -> Lightning` serialized edge is now `WorldLighting/GobalLight -> Lightning`, an internal edge in the new scene. `Managers` falls from 19 to 18 direct serialized bindings.
+- Unity 2022.3.62f3 `WorldLightingSceneMigration.RunBatch` and `ProjectAuditRunner.RunBatch` passed. Five scenes inspected, zero Missing Scripts, two pre-existing missing serialized object references (the SWF clips), and zero references crossing scene boundaries.
+- Current composition: Boot 3/12; FrontendCatalog 8/359; level0 17/1,165; Multiplayer 2/90; WorldLighting 2/7. Total remains 32 roots/1,633 GameObjects. Python suite and `compileall` verification for this batch are pending final run.
+- Play Mode and Player build remain pending. Verify thunder strike timing, local/remote lightning, particle/light activation and scene unload/re-entry before claiming runtime equivalence.
+
+## Global Volume joins WorldLighting (2026-12-17)
+
+- The active `Global Volume` root (GameObject `1188`, Transform `1958`, Volume component `1401087722`) moved into `WorldLighting.unity`. Its global flag, weight `1`, priority `0` and shared profile GUID `47f94f6665a7ec24ba0af7e94a6bb15f` were preserved.
+- The root had no references to other scene objects, code consumers or UnityEvents. `WorldLightingSceneMigration.ValidateCurrentProject` verifies that it remains active/global and retains its profile settings.
+- WorldLighting now owns GobalLight, Lightning and Global Volume: three roots/eight GameObjects. `level0` now has 16 roots/1,164 GameObjects. Total project composition remains 32 roots/1,633 GameObjects across five scenes.
+- Main Camera retains its own Volume component and `m_RenderPostProcessing=0`. The moved global volume is available if postprocessing is enabled later.
+- Unity 2022.3.62f3 migration and ProjectAuditRunner passed. Python suite and compileall final results are recorded in `AuditReports/49-current-scene-dependency-refresh.md`. Play Mode and Player build remain pending.
+
+## Persistent SWF runtime moves to Boot (2026-12-17)
+
+- `SwfManager` moved from `level0` to the first Build Settings scene, `Boot`, preserving GameObject `1370`, Transform `2019` and component `6198`. It has no incoming serialized references or UnityEvents.
+- `SwfManager` now sets its singleton in `Awake`, persists its root in Play Mode, clears the singleton by identity in `OnDestroy`, and resets it at SubsystemRegistration. `GetInstance(true)` remains the fallback when a scene is played directly without Boot. SWF clips/controllers continue to register from their own OnEnable/OnDisable callbacks.
+- `BootLoader` moved from `Canvas/loader` to the root `Canvas`, preserving its scene target and progress references. The existing `DontDestroyOnLoad(gameObject)` now applies to a root, so the loading Canvas persists through the Single transition to level0 and is destroyed after `GameManager.IsStartupReady`.
+- Current composition: Boot 4/13; FrontendCatalog 8/359; level0 15/1,163; Multiplayer 2/90; WorldLighting 3/8. Total remains 32 roots/1,633 GameObjects across five scenes.
+- Unity 2022.3.62f3 `SwfManagerBootSceneMigration.RunBatch` and `ProjectAuditRunner.RunBatch` passed. Python suite and compileall results are recorded in `AuditReports/49-current-scene-dependency-refresh.md`; Play Mode and Player build remain pending.
+
+## Historical static inventory at the time of the earlier audit
 
 - 539 C# scripts; 6,666 `.meta` files; `SCRIPT_MAP` has no missing or stale rows.
 - 3 scenes, 250 prefabs, 1,633 scene GameObjects, 14,377 component records.
@@ -81,9 +182,17 @@ This file records verified ownership and migration state. It does not represent 
 - SeedBank resource-rule extraction passed seven focused tests for the pure rules, Normal/SlotMachine gating, null-LV compatibility, legacy property facades, all six world callsite files and Editor exhaustive mode validation. The five map spawners and Sun collection no longer read these two rules through `SeedBank.Instance`.
 - Scene migration checks verified existing GlobalObjectIds, component identities, serialized bindings, and the unchanged GameObject count/Transform/sibling state for the SeedBank auxiliary adapter migration.
 
+## OutChat message presentation registry (2026-12-18)
+
+- `OutChatTextGroup` implements `IOutChatMessagePresentation`; `OutChatMessagePresentationRegistry` enforces one scene-lifetime provider, duplicate rejection, identity-safe unregistration and subsystem reset. `UIManager.Awake` discovers the provider among inactive descendants; only `UIManager.OnDestroy` unregisters its owner.
+- Both `ChatInput.AddMessage` overloads preserve main-history-before-overlay ordering and retain the `Color32` overload. The unused `OutChatTextGroup.Instance` singleton field/Awake were removed after confirming the two ChatInput overloads were the only consumers.
+- No GameplayUI YAML or visual hierarchy changes. Original OutChat provider GO1200 / Transform4652 / component6035, ChatTextPrefab GUID `be2bbbedf8f3a19478081b8a11f7ae61`, parent OutChatView GO771 / Transform4359 and UIManager component5764 `OutChatBox` reference remain intact. Transform4652 remains parented to 4359. Main history ChatTextGroup GO259/component5116 is unchanged.
+- `OutChatMessagePresentationRegistryMigration` is wired into `ProjectAuditRunner`; it validates scene identities and prefab binding, registry ownership/reset, both overloads and message delivery while the parent is inactive/reopened. Focused Python tests 6/6 and SCRIPT_MAP tests 5/5 pass; full Python suite 618/618 passes with `ResourceWarning` treated as an error; `compileall Tools` passes. SCRIPT_MAP contains 657 C# files and zero missing meta GUIDs. Unity Editor execution is deferred while prime validates the shared project; exact details are in `AuditReports/65-out-chat-message-presentation-registry.md`.
+- EditMode validator is strictly source/YAML/prefab-binding and registry-only; it never calls the provider's `InputContent`, avoiding EditMode invocation of production delayed `Destroy`. Actual inactive-parent message delivery is a separate `[UnityTest]` in `OutChatMessagePresentationPlayModeSmokeTest`, which enters PlayMode before invoking the provider and exits during normal completion or teardown. This PlayMode smoke test is pending execution. Focused Python tests passed after this boundary correction; the full suite rerun is pending.
+
 ## Not yet validated
 
-- Play Mode behavior and end-to-end transitions between Boot, FrontendCatalog and gameplay.
+- Full gameplay Play Mode behavior, gameplay transitions after startup, and runtime visual equivalence. The Boot -> level0 + six additive-scene startup path and Canvas geometry now have one isolated Editor Play Mode smoke test.
 - Live LAN/Relay multiplayer behavior and remote peer reconnects.
 - Windows Player build and profile migration under installed/locked-down paths.
 - Runtime visual equivalence of the full game after all migrations.
@@ -100,3 +209,58 @@ This file records verified ownership and migration state. It does not represent 
 6. Establish comparable Profiler captures before claiming performance improvements.
 
 Publication status is recorded in the PR head and GitHub Actions result after the authorized push; the PR remains Draft and unmerged.
+
+## Latest verified scene migration state (2026-12-17)
+
+`GameManagerBootSceneMigration.RunBatch`, `CobCannonTargetWorldRuntimeMigration.RunBatch`, `GameplayWorldSceneMigration.RunBatch` and `ProjectAuditRunner.RunBatch` pass under Unity 2022.3.62f3. The refreshed eight-scene graph has 12,888 rows, 9,146 scene-object edges, 3,738 asset references, three built-in/non-persistent references, one known missing scene reference, 38 root groups, six cross-root pairs/27 edges and 31 Canvas groups. Serialized cross-scene references remain zero; Unity reports zero Missing Scripts and two known missing SWF object references.
+
+Current composition is Boot 5 roots/14 GameObjects, CoreServices 1/5, WorldRuntime 2/2, GameplayWorld 1/1, FrontendCatalog 8/359, level0 7/1,151, Multiplayer 5/93 and WorldLighting 3/8 (32 roots/1,633 GameObjects). Python suite: **545/545 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and source/report `git diff --check` pass.
+
+Root extraction is 22/29 original `level0` roots (75.9%). Seven remain: Canvas, Main Camera, Managers, New, TallNut_1, Hammer and debug. The smaller candidates are not cleared for extraction: Hammer needs activation-path and material-lifetime validation, TallNut_1 has no sprite, debug is inactive tooling, and New is mixed staging (Zombie_boss rig without owner/transitions, unowned sprite pieces, broken Icecone pool/collider and a SWF stage reference absent since the initial Git snapshot). Main Camera and Managers are tightly coupled to Canvas and to each other; keep both roots until subtrees and camera-relative semantics are resolved.
+
+## Isolated Play Mode readiness smoke test (2026-12-17)
+
+`SceneRuntimeReadinessSmokeTest` passed 1/1 under Unity 2022.3.62f3 / Test Framework 1.1.33 in a disposable copy with isolated Company/Product identity (`PavoAuditSandbox/CanvasReadiness`); the live checkout and its save data were never entered into Play Mode. Boot loaded level0 Single, then CoreServices, WorldRuntime, GameplayWorld, FrontendCatalog, Multiplayer and WorldLighting additively. `FrontendCatalogSceneBootstrap.IsReady` and `GameManager.IsStartupReady` became true; GameManager persisted in `DontDestroyOnLoad`; AudioManager, MapManager and CobCannonTarget were present.
+
+Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFactor=0.3333333` and `localScale/lossyScale=(0.33,0.33,0.33)`. The Boot loader Graphic bounds were 640x480 and the level0 `ChooseSaveUI` bounds were 640.3333x363.1667. This proves the serialized `(0,0,0)` scale is overridden by CanvasScaler at runtime; it does not collapse the Canvas, so the serialized value remains unchanged. The run validates startup and non-degenerate UI geometry at batchmode 640x480, not pixel-perfect visual parity at user display resolutions. Full gameplay, scene unload/reload, LAN/Relay, Windows Player build and visual parity remain pending. Evidence: `AuditReports/UnityEditor/SceneRuntimeReadinessSmokeTest.xml` and `.md`.
+
+## Current ownership completion update (2026-12-18)
+
+- All 29 original roots from level0 have been extracted (29/29, 100% by root ownership). level0 remains enabled but contains no GameObjects; it is retained as the compatibility/entry scene, not claimed as a completed replacement gameplay scene.
+- Current inventory: 13 scene files, 11 enabled runtime scenes, two support scenes (PrototypeStaging and InputDebugTools), 35 roots, 1,636 GameObjects and 4,986 component records across the 12 nonempty scenes.
+- CameraPresentation owns Main Camera and its 47-GameObject/114 non-Transform-component camera-relative subtree. It was intentionally kept intact; moving SeedBank/weather/ConveyorBelt/SlotMachine children independently would require a new transform contract and Play Mode parity checks.
+- CoreServices owns AudioManager and NormalSprite. WorldRuntime owns MapManager, CobCannonTarget and LvItemManager. GameplayWorld owns BlockSprite, Managers (six gameplay manager components) and GlobalEffectStateService.
+- ManagersServiceOwnershipSplitMigration moved NormalSprite, LvItemManager and GlobalEffectStateService without changing their serialized catalog/state references. SkyManager now resolves LvItemManager.Instance; GlobalEffectStateService keeps explicit same-scene PlantManager/ZombieManager bindings.
+- The current exact graph contains 38 root-dependency groups, three directed cross-root pairs/11 edges, 27 Canvas subtree groups and zero serialized cross-scene object references.
+- New and TallNut_1 remain non-runtime prototypes in PrototypeStaging; debug remains in InputDebugTools; Hammer is isolated in GameplayEffects. Two original FTRuntime.SwfClip _clip references remain unresolved: Zombie_digger/Digger_rising_dirt GUID 86d6e12196d2cea418c30c84446ebf2b and New/Zombie_boss.fla._Stage_ GUID e30b2d486f58dfc4f80a90d78687a533. No substitute asset was invented. Hammer activation/material cleanup and prototype behavior remain functional-validation items.
+- Unity 2022.3.62f3: ManagersServiceOwnershipSplitMigration.RunBatch and ProjectAuditRunner.RunBatch completed their ownership validations. Python regression suite and Play Mode status are recorded in CONTINUATION_STATUS.md.
+- No Player build, commit or push was performed for this update.
+
+## SkyManager LV singleton ownership update (2026-12-18)
+
+- `SkyManager.lv` and `SkyManager.lvManager` now resolve `LV.Instance` and `LVManager.Instance` through exact runtime properties. Their serialized YAML references were removed from `GameplayWorld.unity`; the existing callsite null guards and all component identities remain unchanged.
+- `ManagersGameplayWorldMigration` validates both property types, rejects both serialized field names, and verifies identity-safe `OnDestroy` cleanup for `LV` and `LVManager`. Python suite: 612/612 PASS with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` PASS. Unity Editor was not run in this batch.
+
+## OutChat message presentation registry (2026-12-18)
+
+- `OutChatTextGroup` implements `IOutChatMessagePresentation`; the scene-lifetime registry and UIManager Awake/OnDestroy ownership replace the unused singleton. Both ChatInput overloads preserve main-history-before-overlay order and Color32 behavior. No GameplayUI YAML or hierarchy changes.
+- `ProjectAuditRunner`'s EditMode validator checks source contract, exact scene/prefab identities and registry duplicate/identity/reset behavior only. It never invokes `OutChatTextGroup.InputContent`, so it does not exercise production delayed `Destroy` in EditMode. Actual inactive-parent delivery/reopen behavior is isolated in the PlayMode `[UnityTest]` `OutChatMessagePresentationPlayModeSmokeTest`; it has not yet been executed.
+- Focused OutChat tests 7/7, SCRIPT_MAP tests 7/7 and full Python suite 621/621 pass with ResourceWarning treated as an error; `compileall Tools` and targeted `git diff --check` pass. SCRIPT_MAP has 658 current C# rows and zero missing GUIDs.
+- Refreshed `AuditReports/22-unity-serialized-field-candidates.csv` by removing only four stale rows: UIManager ConfirmPanel/OverPanel and SkyManager lv/lvManager. All other candidate metadata remains; regression tests assert these four are absent.
+
+## LVStartEF Canvas presentation port (2026-12-18)
+
+- `UIManager` component `5764` no longer serializes `LVStartEF`; its four public command wrappers remain and dispatch through `ILVStartEffectPresentation` / `LVStartEffectPresentationRegistry`.
+- `LVStartEffectPresentationAdapter` component `196579836` on Canvas root `914` owns the original `LVStartEF` component `5758` on GO `911`. Original Transform `4455`, Animator `2286`, CanvasRenderer `3465`, Image `5759`, controller and animation callback source remain unchanged.
+- Editor save/reopen validator is registered in `ProjectAuditRunner.RunBatch`; Unity execution awaits prime. Focused tests 8/8 pass; SCRIPT_MAP covers 667 C# scripts with zero missing GUIDs/catalog rows. Full Python suite: 638 tests, 636 passed, 2 existing shared-snapshot failures documented in `CONTINUATION_STATUS.md`. `compileall` and `git diff --check` pass.
+- Evidence: `AuditReports/68-lv-start-effect-presentation-bindings.csv` and `68-lv-start-effect-presentation.md`. The full Unity graph was refreshed after this port; see the consolidated verification below.
+
+## Consolidated verification — 2026-12-18 22:33 UTC
+
+- All 29 original `level0` roots are extracted. The scene remains empty and enabled as the compatibility/entry scene; this is ownership extraction, not a claim of complete runtime parity.
+- Current populated-scene inventory: 35 roots, 1,636 GameObjects and 4,986 component records across 12 populated scenes (13 scene files). Exact graph: 12,864 rows, 9,121 scene-object edges, 38 root groups, three cross-root pairs/11 edges, 27 Canvas subtree groups and zero serialized cross-scene references.
+- Full Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: PASS; 13 scenes and 250 prefabs inspected, zero Missing Scripts, two unresolved serialized references (the two original SWF clips in report 48). LVStartEF, BattlePlayerList/Shovel, MapBase, LogPanel, ConfirmPanel, OverPanel, OutChat and ChatText validators all completed in the same run.
+- Python suite: **638/638 PASS** with `ResourceWarning` treated as an error. `compileall Tools`: PASS. `git diff --check`: PASS (Git reports only LF/CRLF normalization notices).
+- `AuditReports/45`, `46` and `47` were regenerated from the latest exact graph 42. The LVStartEF report was updated to record the full Editor validation.
+- Play Mode smoke tests for OutChat and ChatText previously passed 1/1 each. The broad 11-scene readiness smoke test remains NOT REVALIDATED after the service-owner split; no Player build or full gameplay Play Mode session was run.
+- Remaining blockers: recover the two exact missing `FTRuntime.SwfClip` assets; verify Hammer activation/material cleanup; classify/repair the non-runtime prototypes (Zombie_boss has no owner/spawner, Icecone trigger/pool mismatch, TallNut_1 has no sprite); and prove full runtime visual/gameplay parity before claiming the migration is functionally complete.

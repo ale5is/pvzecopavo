@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Validate the generated script map covers the current Unity script tree."""
 import csv
 from pathlib import Path
@@ -39,13 +39,36 @@ class ScriptMapTests(unittest.TestCase):
             with self.subTest(field=field):
                 self.assertIn(field, self.rows[0])
 
+    def test_uimanager_serialized_field_candidates_match_current_source_after_panel_ports(self):
+        row = self.by_path["Assets/Scripts/00_Core/UIManager.cs"]
+        candidates = set(filter(None, row["serialized_fields_candidates"].split(";")))
+        self.assertNotIn("ConfirmPanel:ConfirmPanel:SerializeField:29", candidates)
+        self.assertNotIn("OverPanel:OverPanel:SerializeField:34", candidates)
+        self.assertNotIn("BattlePlayerList:BattlePlayerList:public-field-candidate:19", candidates)
+        self.assertNotIn("LVStartEF:LVStartEF:SerializeField:37", candidates)
+        self.assertIn("BattleUI:GameObject:SerializeField:35", candidates)
+        self.assertIn("OutChatBox:GameObject:SerializeField:46", candidates)
+
+    def test_sky_manager_singleton_properties_are_not_stale_serialized_field_candidates(self):
+        row = self.by_path["Assets/Scripts/01_Gameplay/World/SkyManager.cs"]
+        candidates = set(filter(None, row["serialized_fields_candidates"].split(";")))
+        self.assertNotIn("lv:LV:SerializeField:24", candidates)
+        self.assertNotIn("lvManager:LVManager:SerializeField:22", candidates)
+
+    def test_mapbase_removed_manager_fields_are_not_stale_serialized_candidates(self):
+        row = self.by_path["Assets/Scripts/01_Gameplay/World/MapBase.cs"]
+        candidates = set(filter(None, row["serialized_fields_candidates"].split(";")))
+        for field in ("skyManager", "lv", "seedBank", "playerManager"):
+            with self.subTest(field=field):
+                self.assertFalse(any(candidate.startswith(field + ":") for candidate in candidates))
+
     def test_swamp_stone_basename_collision_is_preserved_as_two_distinct_paths(self):
         matches = [path for path in self.by_path if Path(path).name == "SwampStone.cs"]
         self.assertEqual(2, len(matches))
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(610, len(self.rows))
+        self.assertEqual(667, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
@@ -53,6 +76,47 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs", self.by_path)
         self.assertIn("Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs", self.by_path)
         self.assertIn("Assets/Editor/FrontendCatalogSceneMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ICustomContentPanels.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/CustomContentPanelRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/CustomContentPanelsAdapter.cs", self.by_path)
+        self.assertIn("Assets/Editor/CustomContentPanelsMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/LVStartEffectPresentationMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ILVStartEffectPresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/LVStartEffectPresentationRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IConfirmPanelPresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ConfirmPanelPresentationRegistry.cs", self.by_path)
+        self.assertIn("Assets/Editor/OverPanelPresentationRegistryMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IOverPanelPresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/OverPanelPresentationRegistry.cs", self.by_path)
+        self.assertIn("Assets/Editor/OutChatMessagePresentationRegistryMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/OutChatMessagePresentationPlayModeSmokeTest.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IOutChatMessagePresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/OutChatMessagePresentationRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IChatTextHistoryPresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/ChatTextHistoryPresentationRegistry.cs", self.by_path)
+        self.assertIn("Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/ChatTextHistoryPresentationPlayModeSmokeTest.cs", self.by_path)
+        self.assertIn("Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IMultiplayerScenePresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/MultiplayerScenePresentationRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/03_Multiplayer/MultiplayerScenePresentationAdapter.cs", self.by_path)
+        self.assertIn("Assets/Editor/MultiplayerSceneMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/WorldLightingSceneMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/SwfManagerBootSceneMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/CoreServicesSceneMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/WorldRuntimeSceneMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/GameManagerBootSceneMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/CobCannonTargetWorldRuntimeMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/GameplayWorldSceneMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/CameraPresentationSceneMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/GameplayUISceneMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/ResidualSceneRootsMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/ManagersServiceOwnershipSplitMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IWorldLightingPresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/WorldLightingPresentationRegistry.cs", self.by_path)
+        self.assertIn("Assets/Scripts/01_Gameplay/World/WorldLightingPresentationAdapter.cs", self.by_path)
         self.assertIn("Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/ILevelSeedBankContext.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/NormalSpriteCatalog.cs", self.by_path)

@@ -8633,12 +8633,7 @@ MonoBehaviour:
   targetTempt: 0
   fadeTempt: 0
   entityTempt: 0
-  skyManager: {fileID: 0}
-  lv: {fileID: 0}
   gobalLight: {fileID: 0}
-  seedBank: {fileID: 0}
-  playerManager: {fileID: 0}
-  gameManager: {fileID: 0}
   gridSelectorPrefab: {fileID: 0}
   RedStripe: {fileID: 212344419225485095}
   SnowScence: {fileID: 212967328832014496}

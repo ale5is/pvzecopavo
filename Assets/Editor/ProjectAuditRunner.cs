@@ -110,6 +110,31 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.GuestPlayerManagerSeedBankContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GameManagerSeedBankPersistenceContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GlobalLightContextMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.CustomContentPanelsMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.MultiplayerSceneMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.CoreServicesSceneMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.WorldRuntimeSceneMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.CobCannonTargetWorldRuntimeMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.GameplayWorldSceneMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.ManagersGameplayWorldMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.ManagersServiceOwnershipSplitMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.LevelDefinitionCatalogMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.SkyManagerPlantWeatherEffectsPortMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.MapBaseUnusedGameManagerFieldMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.LogPanelPresentationRegistryMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.ConfirmPanelPresentationRegistryMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.OverPanelPresentationRegistryMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.OutChatMessagePresentationRegistryMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.ChatTextHistoryPresentationRegistryMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.BattlePlayerRosterShovelPresentationMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.LVStartEffectPresentationMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.CameraPresentationSceneMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.GameplayUISceneMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.ResidualSceneRootsMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.GameManagerBootSceneMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.WeatherPresentationPortMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.WorldLightingSceneMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.SwfManagerBootSceneMigration.ValidateCurrentProject();
             Debug.Log("[PvZ Audit] Completed. Reports: " + GetOutputDirectory());
         }
         catch (Exception exception)
@@ -863,7 +888,7 @@ public static class ProjectAuditRunner
         try
         {
             gameplayScene = EditorSceneManager.OpenScene(
-                "Assets/Scenes/level0.unity",
+                "Assets/Scenes/CameraPresentation.unity",
                 OpenSceneMode.Additive);
             var cameras = new List<Camera>();
             foreach (GameObject root in gameplayScene.GetRootGameObjects())
@@ -872,7 +897,7 @@ public static class ProjectAuditRunner
             if (cameras.Count != 1)
             {
                 renderer2DConfigurationFailures++;
-                Summary.AppendLine("- FAIL: level0 expected one camera, found " + cameras.Count + ".");
+                Summary.AppendLine("- FAIL: CameraPresentation expected one camera, found " + cameras.Count + ".");
             }
             else
             {
@@ -884,18 +909,18 @@ public static class ProjectAuditRunner
                 if (rendererIndex == null || rendererIndex.intValue != 1)
                 {
                     renderer2DConfigurationFailures++;
-                    Summary.AppendLine("- FAIL: level0 gameplay camera must select Renderer2DData index 1.");
+                    Summary.AppendLine("- FAIL: CameraPresentation gameplay camera must select Renderer2DData index 1.");
                 }
                 else
                 {
-                    Summary.AppendLine("- level0 gameplay camera selects Renderer2DData index 1: PASS.");
+                    Summary.AppendLine("- CameraPresentation gameplay camera selects Renderer2DData index 1: PASS.");
                 }
             }
         }
         catch (Exception exception)
         {
             renderer2DConfigurationFailures++;
-            Summary.AppendLine("- FAIL: could not inspect level0 renderer selection: " + exception.Message);
+            Summary.AppendLine("- FAIL: could not inspect CameraPresentation renderer selection: " + exception.Message);
         }
         finally
         {
@@ -1654,7 +1679,7 @@ public static class ProjectAuditRunner
         Summary.AppendLine("## FrontendCatalog additive scene migration");
         const string sourcePath = "Assets/Scenes/level0.unity";
         const string targetPath = "Assets/Scenes/FrontendCatalog.unity";
-        string[] requiredRoots = { "AcvmentScence", "AlmanacScence", "AwardScene", "StoreScence" };
+        string[] requiredRoots = { "AcvmentScence", "AlmanacScence", "AwardScene", "StoreScence", "MoregameScene", "Mailbox_table", "StartScenes", "CustomScence" };
         Scene sourceScene = SceneManager.GetSceneByPath(sourcePath);
         Scene targetScene = SceneManager.GetSceneByPath(targetPath);
         bool closeSource = false;
@@ -1701,7 +1726,7 @@ public static class ProjectAuditRunner
                 frontendCatalogMigrationFailures++;
             if (missingComponents > 0)
                 frontendCatalogMigrationFailures++;
-            Summary.AppendLine("- Four catalog roots moved to additive scene; no duplicates in level0: " +
+            Summary.AppendLine("- Eight frontend roots moved to additive scene; no duplicates in level0: " +
                 (rootsValid ? "PASS" : "FAIL") + ".");
             Summary.AppendLine("- Components inspected in moved roots: " + mappedComponents +
                 "; Missing Scripts: " + missingComponents + ".");
@@ -1719,7 +1744,7 @@ public static class ProjectAuditRunner
             if (mappingValid)
             {
                 string[] mappingLines = File.ReadAllLines(mappingPath);
-                mappingValid = mappingLines.Length == 902;
+                mappingValid = mappingLines.Length == 1315;
                 string sourceGuid = AssetDatabase.AssetPathToGUID(sourcePath);
                 string targetGuid = AssetDatabase.AssetPathToGUID(targetPath);
                 for (int i = 1; mappingValid && i < mappingLines.Length; i++)
@@ -1756,34 +1781,53 @@ public static class ProjectAuditRunner
                 }
 
                 string migrationSummary = File.ReadAllText(migrationSummaryPath);
-                mappingValid &= migrationSummary.Contains("GameObjects/components mapped: 901") &&
-                    migrationSummary.Contains("Persistent asset GUID/local fileIDs checked and preserved: 901") &&
+                mappingValid &= migrationSummary.Contains("GameObjects/components mapped: 1314") &&
+                    migrationSummary.Contains("Persistent asset GUID/local fileIDs checked and preserved: 1314") &&
                     migrationSummary.Contains("Transient non-persistent MeshFilter components skipped (not serialized): 3") &&
-                    migrationSummary.Contains("serialized object references verified before and after disk reload: 1099");
+                    migrationSummary.Contains("serialized object references verified before and after disk reload: 1656");
             }
             if (!mappingValid)
                 frontendCatalogMigrationFailures++;
-            Summary.AppendLine("- 901 persistent fileIDs, 3 transient MeshFilters and 1,099 serialized references verified across disk reload: " +
+            Summary.AppendLine("- 1,314 persistent fileIDs, 3 transient MeshFilters and 1,656 serialized references verified across disk reload: " +
                 (mappingValid ? "PASS" : "FAIL") + ".");
 
             string bootstrapPath = "Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs";
             string gameManagerPath = "Assets/Scripts/00_Core/GameManager.cs";
-            bool bootstrapValid = File.Exists(bootstrapPath) && File.Exists(gameManagerPath);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string bootstrapFullPath = Path.Combine(projectRoot, bootstrapPath.Replace('/', Path.DirectorySeparatorChar));
+            string gameManagerFullPath = Path.Combine(projectRoot, gameManagerPath.Replace('/', Path.DirectorySeparatorChar));
+            bool bootstrapValid = File.Exists(bootstrapFullPath) && File.Exists(gameManagerFullPath);
             if (bootstrapValid)
             {
-                string bootstrap = File.ReadAllText(bootstrapPath);
-                string gameManager = File.ReadAllText(gameManagerPath);
+                string bootstrap = File.ReadAllText(bootstrapFullPath);
+                string gameManager = File.ReadAllText(gameManagerFullPath);
                 int waitIndex = gameManager.IndexOf("while (FrontendCatalogSceneBootstrap.IsRequired", StringComparison.Ordinal);
                 int settingsIndex = gameManager.IndexOf("LoadSetting()", StringComparison.Ordinal);
                 bootstrapValid = bootstrap.Contains("RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)") &&
                     bootstrap.Contains("SceneManager.sceneLoaded += OnSceneLoaded") &&
                     bootstrap.Contains("SceneManager.LoadSceneAsync(") &&
-                    bootstrap.Contains("CatalogSceneName,") &&
+                    bootstrap.Contains("EnsureRequiredSceneLoaded(GameplayEffectsSceneName,") &&
+                    bootstrap.Contains("EnsureRequiredSceneLoaded(CameraPresentationSceneName,") &&
+                    bootstrap.Contains("EnsureRequiredSceneLoaded(GameplayUISceneName,") &&
+                    bootstrap.Contains("EnsureRequiredSceneLoaded(CatalogSceneName)") &&
+                    bootstrap.Contains("EnsureRequiredSceneLoaded(MultiplayerSceneName)") &&
+                    bootstrap.Contains("EnsureRequiredSceneLoaded(WorldLightingSceneName)") &&
+                    bootstrap.Contains("catalog.IsValid() && catalog.isLoaded") &&
+                    bootstrap.Contains("multiplayer.IsValid() && multiplayer.isLoaded") &&
+                    bootstrap.Contains("worldLighting.IsValid() && worldLighting.isLoaded") &&
+                    bootstrap.Contains("cameraPresentation.IsValid() && cameraPresentation.isLoaded") &&
+                    bootstrap.Contains("gameplayEffects.IsValid() && gameplayEffects.isLoaded") &&
+                    bootstrap.Contains("gameplayUI.IsValid() && gameplayUI.isLoaded") &&
                     bootstrap.Contains("LoadSceneMode.Additive") &&
                     waitIndex >= 0 && settingsIndex > waitIndex;
             }
             if (!bootstrapValid)
+            {
                 frontendCatalogMigrationFailures++;
+                Summary.AppendLine("- Bootstrap diagnostics: bootstrap exists=" + File.Exists(bootstrapFullPath) +
+                    "; GameManager exists=" + File.Exists(gameManagerFullPath) +
+                    "; project root=" + projectRoot + ".");
+            }
             Summary.AppendLine("- Runtime additive loader and GameManager startup gate: " +
                 (bootstrapValid ? "PASS" : "FAIL") + ".");
         }

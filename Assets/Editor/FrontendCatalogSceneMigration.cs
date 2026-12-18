@@ -25,7 +25,11 @@ public static class FrontendCatalogSceneMigration
         "AcvmentScence",
         "AlmanacScence",
         "AwardScene",
-        "StoreScence"
+        "StoreScence",
+        "MoregameScene",
+        "Mailbox_table",
+        "StartScenes",
+        "CustomScence"
     };
     private static int transientNonPersistentMeshFiltersBefore;
     private static int transientNonPersistentMeshFiltersAfter;

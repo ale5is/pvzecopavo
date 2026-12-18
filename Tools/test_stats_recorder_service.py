@@ -17,7 +17,9 @@ class StatsRecorderServiceTests(unittest.TestCase):
         cls.presenter = (ROOT / "Assets/Scripts/00_Core/StatsManager.cs").read_text(encoding="utf-8")
         cls.sky = (ROOT / "Assets/Scripts/01_Gameplay/World/SkyManager.cs").read_text(encoding="utf-8")
         cls.game_manager = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
-        cls.scene = (ROOT / "Assets/Scenes/level0.unity").read_text(encoding="utf-8")
+        cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
+        cls.gameplay_scene = (ROOT / "Assets/Scenes/GameplayWorld.unity").read_text(encoding="utf-8")
+        cls.boot = (ROOT / "Assets/Scenes/Boot.unity").read_text(encoding="utf-8")
         with (ROOT / "AuditReports/UnityEditor/StatsRecorder-migration-map.csv").open(encoding="utf-8-sig", newline="") as stream:
             cls.mapping = list(csv.DictReader(stream))
 
@@ -59,11 +61,11 @@ class StatsRecorderServiceTests(unittest.TestCase):
         self.assertNotIn("StatsManager.Instance.LoadStatsSave", self.game_manager)
 
     def test_scene_keeps_component_identity_but_removes_sky_manager_binding(self):
-        sky_component = re.search(r"--- !u!114 &5456\nMonoBehaviour:\n(?P<body>.*?)(?=\n--- !u!|\Z)", self.scene, re.S)
+        sky_component = re.search(r"--- !u!114 &5456\nMonoBehaviour:\n(?P<body>.*?)(?=\n--- !u!|\Z)", self.gameplay_scene, re.S)
         self.assertIsNotNone(sky_component)
         self.assertNotRegex(sky_component.group("body"), r"(?m)^  statsManager:")
         self.assertIn("--- !u!114 &5721\nMonoBehaviour:", self.scene)
-        game_manager_component = re.search(r"--- !u!114 &1776070181\nMonoBehaviour:\n(?P<body>.*?)(?=\n--- !u!|\Z)", self.scene, re.S)
+        game_manager_component = re.search(r"--- !u!114 &1776070181\nMonoBehaviour:\n(?P<body>.*?)(?=\n--- !u!|\Z)", self.boot, re.S)
         self.assertIsNotNone(game_manager_component)
         self.assertNotRegex(game_manager_component.group("body"), r"(?m)^  StatsManager:")
         self.assertEqual(2, len(self.mapping))

@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENE = ROOT / "Assets/Scenes/level0.unity"
+SCENE = ROOT / "Assets/Scenes/GameplayUI.unity"
 OUTPUT = ROOT / "AuditReports/58-multiplayer-connection-forms-bindings.csv"
 SERVICE_OUTPUT = ROOT / "AuditReports/59-multiplayer-connection-service-bindings.csv"
 
@@ -54,6 +54,8 @@ def main() -> None:
         blocks, script_guid("Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs"), "MultiplayerConnectionFeedbackAdapter")
     code_adapter_id, _ = component_for_guid(
         blocks, script_guid("Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs"), "MultiplayerCodePresentationAdapter")
+    ui_manager_id, ui_manager = component_for_guid(
+        blocks, script_guid("Assets/Scripts/00_Core/UIManager.cs"), "UIManager")
 
     if manager_id != "196579827":
         raise ValueError(f"MultiplayerUI identity changed: expected 196579827, got {manager_id}")
@@ -61,10 +63,12 @@ def main() -> None:
         raise ValueError("MultiplayerUI is not bound to the forms adapter")
     if reference(manager, "sessionServiceComponent") != int(service_id):
         raise ValueError("MultiplayerUI is not bound to the session service")
-    if reference(manager, "codePresentationComponent") != int(code_adapter_id):
-        raise ValueError("MultiplayerUI code presentation binding changed")
     if reference(manager, "connectionFeedbackComponent") != int(feedback_id):
         raise ValueError("MultiplayerUI is not bound to the connection feedback adapter")
+    if re.search(r"(?m)^  codePresentationComponent:", manager):
+        raise ValueError("MultiplayerUI still serializes the code presentation provider instead of resolving the runtime registry")
+    if ui_manager_id != "5764" or re.search(r"(?m)^  LogPanel:", ui_manager):
+        raise ValueError("UIManager still serializes the inactive LogPanel view instead of composing its interface provider")
 
     canvas = re.search(r"(?ms)^--- !u!1 &914\n.*?(?=^--- !u!|\Z)", text)
     if not canvas:
@@ -137,8 +141,11 @@ def main() -> None:
          "property_path": "connectionFeedbackComponent", "target_component": "MultiplayerConnectionFeedbackAdapter",
          "target_file_id": feedback_id, "configuration_value": "", "contract": "IMultiplayerConnectionFeedback"},
         {"owner_component": "MultiplayerUI", "owner_file_id": manager_id,
-         "property_path": "codePresentationComponent", "target_component": "MultiplayerCodePresentationAdapter",
-         "target_file_id": code_adapter_id, "configuration_value": "", "contract": "IMultiplayerCodePresentation"},
+         "property_path": "codePresentationProvider", "target_component": "MultiplayerCodePresentationRegistry",
+         "target_file_id": "", "configuration_value": "runtime registration", "contract": "IMultiplayerCodePresentation"},
+        {"owner_component": "UIManager", "owner_file_id": ui_manager_id,
+         "property_path": "logPanelProvider", "target_component": "LogPanelPresentationRegistry",
+         "target_file_id": "", "configuration_value": "runtime registration from inactive child hierarchy", "contract": "ILogPanelPresentation"},
         {"owner_component": "MultiplayerSessionService", "owner_file_id": service_id,
          "property_path": "relayMaxConnections", "target_component": "serialized Relay capacity",
          "target_file_id": "", "configuration_value": str(relay_capacity_value),

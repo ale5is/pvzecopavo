@@ -112,12 +112,13 @@ class CameraMapFocusPortTests(unittest.TestCase):
                 self.assertIn(expected, self.editor_migration)
 
     def test_map_focus_scene_bindings_no_longer_serialize_concrete_camera_or_timetable_links(self):
-        scene = source("Assets/Scenes/level0.unity")
-        camera_component = scene[scene.index("--- !u!114 &5182"):scene.index("--- !u!114 &5183")]
+        camera_scene = source("Assets/Scenes/CameraPresentation.unity")
+        ui_scene = source("Assets/Scenes/GameplayUI.unity")
+        camera_component = camera_scene[camera_scene.index("--- !u!114 &5182"):camera_scene.index("--- !u!114 &5183")]
         self.assertNotIn("  CurrMap:", camera_component)
-        timetable_component = scene[scene.index("--- !u!114 &6193"):scene.index("--- !u!114 &6194")]
+        timetable_component = ui_scene[ui_scene.index("--- !u!114 &6193"):ui_scene.index("--- !u!114 &6194")]
         self.assertNotIn("  cameraControl:", timetable_component)
-        weather_adapter = scene[scene.index("--- !u!114 &196579829"):scene.index("--- !u!114 &196579830")]
+        weather_adapter = ui_scene[ui_scene.index("--- !u!114 &196579829"):ui_scene.index("--- !u!114 &196579830")]
         self.assertIn("  timetable: {fileID: 6193}", weather_adapter)
         for prefab in ("BackYard", "CustomYard", "FrontSwamp", "FrontYard", "Roof"):
             self.assertNotIn("  timetable: {fileID: 0}", source(f"Assets/GameObject/{prefab}.prefab"))

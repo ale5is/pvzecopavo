@@ -42,6 +42,30 @@ namespace Pavo.EditorAudit
 
         public static void Run()
         {
+            const string extractedManagersPath = "Assets/Scenes/GameplayWorld.unity";
+            Scene extractedManagersScene = SceneManager.GetSceneByPath(extractedManagersPath);
+            bool openedExtractedManagersScene = !extractedManagersScene.IsValid() || !extractedManagersScene.isLoaded;
+            if (openedExtractedManagersScene && File.Exists(extractedManagersPath))
+                extractedManagersScene = EditorSceneManager.OpenScene(extractedManagersPath, OpenSceneMode.Additive);
+            bool managersAlreadyExtracted = false;
+            if (extractedManagersScene.IsValid() && extractedManagersScene.isLoaded)
+            {
+                foreach (GameObject root in extractedManagersScene.GetRootGameObjects())
+                {
+                    if (root.name == "Managers")
+                    {
+                        managersAlreadyExtracted = true;
+                        break;
+                    }
+                }
+            }
+            if (openedExtractedManagersScene && extractedManagersScene.IsValid() && extractedManagersScene.isLoaded)
+                EditorSceneManager.CloseScene(extractedManagersScene, true);
+            if (managersAlreadyExtracted)
+            {
+                ValidateCurrentProject();
+                return;
+            }
             if (!File.Exists(ScenePath))
                 throw new FileNotFoundException("Level scene is missing.", ScenePath);
 
@@ -114,11 +138,13 @@ namespace Pavo.EditorAudit
 
             SerializedObject skySerialized = new SerializedObject(skyManager);
             SerializedProperty gameplayPortsProperty = skySerialized.FindProperty("gameplayPortsComponent");
-            SerializedProperty mapManagerProperty = skySerialized.FindProperty("mapManager");
+            const BindingFlags skyFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            PropertyInfo mapManagerProperty = typeof(SkyManager).GetProperty("mapManager", skyFlags);
             if (gameplayPortsProperty == null || gameplayPortsProperty.objectReferenceValue != portsAdapter)
                 throw new InvalidOperationException("SkyManager no longer points to its original PvP resolver adapter.");
-            if (mapManagerProperty == null || mapManagerProperty.objectReferenceValue == null || !(skyManager is IWeatherStateProvider))
-                throw new InvalidOperationException("SkyManager must provide weather state and current temperature through its existing MapManager binding.");
+            if (mapManagerProperty == null || mapManagerProperty.PropertyType != typeof(MapManager) ||
+                typeof(SkyManager).GetField("mapManager", skyFlags) != null || !(skyManager is IWeatherStateProvider))
+                throw new InvalidOperationException("SkyManager must provide weather state and current temperature through its WorldRuntime MapManager singleton.");
 
             if (!EditorSceneManager.SaveScene(scene))
                 throw new IOException("Could not save level0 after extracting global effect state ownership.");
@@ -141,23 +167,103 @@ namespace Pavo.EditorAudit
         /// </summary>
         public static void ValidateCurrentProject()
         {
-            Scene scene = SceneManager.GetSceneByPath(ScenePath);
-            bool opened = false;
-            if (!scene.IsValid() || !scene.isLoaded)
+            const string gameplayPath = "Assets/Scenes/level0.unity";
+            const string uiPath = "Assets/Scenes/GameplayUI.unity";
+            const string managersPath = "Assets/Scenes/GameplayWorld.unity";
+            Scene gameplay = SceneManager.GetSceneByPath(gameplayPath);
+            Scene gameplayUI = SceneManager.GetSceneByPath(uiPath);
+            Scene managersScene = SceneManager.GetSceneByPath(managersPath);
+            bool openedGameplay = false;
+            bool openedGameplayUI = false;
+            bool openedManagers = false;
+            if (!gameplay.IsValid() || !gameplay.isLoaded)
             {
-                scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
-                opened = true;
+                gameplay = EditorSceneManager.OpenScene(gameplayPath, OpenSceneMode.Additive);
+                openedGameplay = true;
+            }
+            if (!gameplayUI.IsValid() || !gameplayUI.isLoaded)
+            {
+                gameplayUI = EditorSceneManager.OpenScene(uiPath, OpenSceneMode.Additive);
+                openedGameplayUI = true;
+            }
+            if (!managersScene.IsValid() || !managersScene.isLoaded)
+            {
+                managersScene = EditorSceneManager.OpenScene(managersPath, OpenSceneMode.Additive);
+                openedManagers = true;
             }
 
             try
             {
-                ValidateSceneBindings(scene, null, null, null, null, null, null, null, null, null);
+                GameObject managers = FindRootInScene(managersScene, "Managers");
+                GameObject canvas = FindRootInScene(gameplayUI, "Canvas");
+                SkyManager skyManager = managers.GetComponent<SkyManager>();
+                PlantManager plantManager = managers.GetComponent<PlantManager>();
+                ZombieManager zombieManager = managers.GetComponent<ZombieManager>();
+                SkyManagerGameplayPortsAdapter adapter = canvas.GetComponent<SkyManagerGameplayPortsAdapter>();
+                WeatherPresentationAdapter weatherAdapter = canvas.GetComponent<WeatherPresentationAdapter>();
+                GobalEffManager presenter = FindSinglePresenter(gameplayUI);
+                GlobalEffectStateService[] services = FindAllStateServices(managersScene);
+                if (skyManager == null || plantManager == null || zombieManager == null || adapter == null ||
+                    weatherAdapter == null || presenter == null || services.Length != 1)
+                    throw new InvalidOperationException("Expected GameplayWorld Managers owners, level0 Canvas ports and one EffPanel presenter.");
+
+                GlobalEffectStateService service = services[0];
+                if (service.gameObject.name != "GlobalEffectStateService" || service.gameObject.scene != managersScene ||
+                    service.transform.parent != null || service.transform.childCount != 0 || !service.gameObject.activeSelf || !service.enabled ||
+                    managers.GetComponents<GlobalEffectStateService>().Length != 0)
+                    throw new InvalidOperationException("GlobalEffectStateService must have its own active root in GameplayWorld, separate from Managers.");
+
+                SerializedObject serviceSerialized = new SerializedObject(service);
+                SerializedProperty plantProperty = serviceSerialized.FindProperty("plantManager");
+                SerializedProperty zombieProperty = serviceSerialized.FindProperty("zombieManager");
+                if (plantProperty == null || zombieProperty == null ||
+                    plantProperty.objectReferenceValue != plantManager || zombieProperty.objectReferenceValue != zombieManager)
+                    throw new InvalidOperationException("GlobalEffectStateService must retain its same-scene PlantManager and ZombieManager bindings.");
+
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                PropertyInfo pvpTeams = typeof(SkyManager).GetProperty("PvpTeams", flags);
+                if (pvpTeams == null || pvpTeams.PropertyType != typeof(IPvpTeamResolver) ||
+                    typeof(SkyManager).GetField("gameplayPortsComponent", flags) != null ||
+                    typeof(SkyManager).GetField("globalEffectPresentationComponent", flags) != null ||
+                    typeof(SkyManager).GetField("gobalEffManager", flags) != null)
+                    throw new InvalidOperationException("SkyManager must resolve PvP and global-effect state without serialized Canvas references.");
+
+                SerializedObject adapterSerialized = new SerializedObject(adapter);
+                SerializedProperty pvp = adapterSerialized.FindProperty("pvpSelector");
+                if (pvp == null || pvp.objectReferenceValue == null || adapterSerialized.FindProperty("globalEffectManager") != null)
+                    throw new InvalidOperationException("Canvas adapter must retain its PvPSelector and must not own global-effect state.");
+
+                SerializedObject presenterSerialized = new SerializedObject(presenter);
+                SerializedProperty images = presenterSerialized.FindProperty("EffImages");
+                if (images == null || !images.isArray || images.arraySize != 6)
+                    throw new InvalidOperationException("EffPanel must preserve its six original icon Image bindings.");
+                for (int i = 0; i < images.arraySize; i++)
+                {
+                    if (images.GetArrayElementAtIndex(i).objectReferenceValue == null)
+                        throw new InvalidOperationException("EffPanel icon Image binding " + i + " is missing.");
+                }
+
+                string uiYaml = File.ReadAllText(uiPath);
+                string managersYaml = File.ReadAllText(managersPath);
+                if (uiYaml.Contains("  CurrEffects:") || uiYaml.Contains("  globalEffectManager:") ||
+                    managersYaml.Contains("  gameplayPortsComponent:") || managersYaml.Contains("  weatherPresentationComponent:"))
+                    throw new InvalidOperationException("Legacy global-effect state or cross-scene presentation fields remain in serialized scenes.");
+
+                if (!SourceContains("Assets/Scripts/01_Gameplay/World/SkyManager.cs", "GlobalEffectStateRegistry.RefreshFromWeather(this)") ||
+                    SourceContains("Assets/Scripts/01_Gameplay/World/SkyManager.cs", "IGlobalEffectPresentation") ||
+                    SourceContains("Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs", "GobalEffManager"))
+                    throw new InvalidOperationException("Gameplay still depends on the Canvas global-effect presenter.");
+
                 ValidatePreviewSceneBehavior();
             }
             finally
             {
-                if (opened && scene.IsValid() && scene.isLoaded)
-                    EditorSceneManager.CloseScene(scene, true);
+                if (openedManagers && managersScene.IsValid() && managersScene.isLoaded)
+                    EditorSceneManager.CloseScene(managersScene, true);
+                if (openedGameplayUI && gameplayUI.IsValid() && gameplayUI.isLoaded)
+                    EditorSceneManager.CloseScene(gameplayUI, true);
+                if (openedGameplay && gameplay.IsValid() && gameplay.isLoaded)
+                    EditorSceneManager.CloseScene(gameplay, true);
             }
         }
 
@@ -198,11 +304,13 @@ namespace Pavo.EditorAudit
 
             SerializedObject skySerialized = new SerializedObject(skyManager);
             SerializedProperty portsProperty = skySerialized.FindProperty("gameplayPortsComponent");
-            SerializedProperty mapManagerProperty = skySerialized.FindProperty("mapManager");
+            const BindingFlags skyFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            PropertyInfo mapManagerProperty = typeof(SkyManager).GetProperty("mapManager", skyFlags);
             if (portsProperty == null || portsProperty.objectReferenceValue != adapter)
                 throw new InvalidOperationException("SkyManager gameplayPortsComponent must retain the existing Canvas adapter.");
-            if (mapManagerProperty == null || mapManagerProperty.objectReferenceValue == null || !(skyManager is IWeatherStateProvider))
-                throw new InvalidOperationException("SkyManager must expose current temperature through its existing MapManager binding.");
+            if (mapManagerProperty == null || mapManagerProperty.PropertyType != typeof(MapManager) ||
+                typeof(SkyManager).GetField("mapManager", skyFlags) != null || !(skyManager is IWeatherStateProvider))
+                throw new InvalidOperationException("SkyManager must expose current temperature through the WorldRuntime MapManager singleton.");
             if (skySerialized.FindProperty("globalEffectPresentationComponent") != null ||
                 skySerialized.FindProperty("gobalEffManager") != null)
                 throw new InvalidOperationException("SkyManager retains a legacy global-effect presentation field.");
@@ -525,6 +633,18 @@ namespace Pavo.EditorAudit
             return result[0];
         }
 
+        private static GameObject FindRootInScene(Scene scene, string name)
+        {
+            if (!scene.IsValid() || !scene.isLoaded)
+                throw new InvalidOperationException("Expected a loaded scene while resolving " + name + ".");
+            GameObject[] roots = scene.GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+            {
+                if (roots[i].name == name)
+                    return roots[i];
+            }
+            throw new InvalidOperationException("Scene root not found: " + name + " in " + scene.path + ".");
+        }
         private static GameObject FindRoot(Scene scene, string name)
         {
             if (!scene.IsValid() || !scene.isLoaded || scene.path != ScenePath)

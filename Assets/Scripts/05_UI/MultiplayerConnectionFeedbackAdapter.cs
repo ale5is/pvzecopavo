@@ -12,7 +12,7 @@ public sealed class MultiplayerConnectionFeedbackAdapter : MonoBehaviour, IMulti
 
     public void ShowMessage(string message, bool reconnectOnConfirm)
     {
-        LogPanel panel = UIManager.Instance != null ? UIManager.Instance.LogPanel : null;
+        ILogPanelPresentation panel = UIManager.Instance != null ? UIManager.Instance.LogPanel : null;
         if (panel == null)
         {
             Debug.LogWarning("[MultiplayerConnectionFeedbackAdapter] LogPanel is unavailable.", this);

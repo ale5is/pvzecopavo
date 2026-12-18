@@ -26,7 +26,7 @@ class GlobalEffectStateServiceReportTests(unittest.TestCase):
         consumers = [row for row in rows if row["owner_component_type"] == "Gameplay consumer"]
 
         self.assertEqual(1, len(service_owner))
-        self.assertEqual("Managers", service_owner[0]["owner_gameobject_path"])
+        self.assertEqual("GlobalEffectStateService", service_owner[0]["owner_gameobject_path"])
         self.assertEqual(1, len(presenter_owner))
         self.assertEqual("Canvas/Battle/EffPanel", presenter_owner[0]["owner_gameobject_path"])
         self.assertEqual(6, len(images))

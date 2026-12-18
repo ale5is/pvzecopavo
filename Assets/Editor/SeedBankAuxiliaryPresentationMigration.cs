@@ -18,7 +18,7 @@ namespace Pavo.EditorAudit
     /// </summary>
     public static class SeedBankAuxiliaryPresentationMigration
     {
-        private const string ScenePath = "Assets/Scenes/level0.unity";
+        private const string ScenePath = "Assets/Scenes/CameraPresentation.unity";
         private static readonly string SummaryPath = Path.GetFullPath(Path.Combine(
             Application.dataPath, "..", "AuditReports", "UnityEditor", "SeedBankAuxiliaryPresentation-migration-summary.md"));
 

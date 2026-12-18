@@ -28,9 +28,20 @@ def local_id(global_id):
 
 
 def build_report(rows):
+    manager_source = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+    shovel_source = (ROOT / "Assets/Scripts/05_UI/Shovel.cs").read_text(encoding="utf-8")
+    scene_source = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
+    if "BattlePlayerList" in manager_source:
+        raise ValueError("UIManager must no longer declare or consume BattlePlayerList")
+    if "BattlePlayerList: {fileID: 5914}" in scene_source:
+        raise ValueError("UIManager's duplicate BattlePlayerList scene binding remains")
+    dispatch = "BattlePlayerRosterPresentationRegistry.Current.PlayShovelAnimation("
+    if shovel_source.count(dispatch) != 2 or "UIManager.Instance.BattlePlayerList" in shovel_source:
+        raise ValueError("Both Shovel animation callsites must dispatch through the Canvas presentation registry")
+
     matches = [
         row for row in rows
-        if row["scene_path"] == "Assets/Scenes/level0.unity"
+        if row["scene_path"] == "Assets/Scenes/GameplayUI.unity"
         and row["source_gameobject_path"] == "Canvas"
         and row["source_component_type"] == "BattlePlayerListPresentationAdapter"
         and row["property_path"] == "battlePlayerList"
@@ -58,7 +69,7 @@ def build_report(rows):
         "target_gameobject_file_id": local_id(row["target_gameobject_file_id"]),
         "target_component_file_id": row["target_component_file_id"],
         "target_component_local_file_id": local_id(row["target_component_file_id"]),
-        "migration_boundary": "PRESENTATION_PORT: IBattlePlayerRosterPresentation registered by the active Canvas adapter",
+        "migration_boundary": "PRESENTATION_PORT: active Canvas adapter owns BattlePlayerList; both Shovel animation callsites dispatch via IBattlePlayerRosterPresentation",
     }]
 
 

@@ -29,11 +29,12 @@ class SeedChooserSeedBankContextTests(unittest.TestCase):
         cls.chooser = read("Assets/Scripts/05_UI/SeedChooser.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
 
-    def test_serialized_seedbank_reference_is_preserved_but_runtime_use_is_context_based(self):
-        self.assertIn("[SerializeField] private SeedBank seedBank", self.chooser)
+    def test_seedbank_reference_is_runtime_only_and_resolved_from_the_registry(self):
+        self.assertNotIn("[SerializeField] private SeedBank seedBank", self.chooser)
+        self.assertNotIn("[SerializeField] private CameraControl cameraControl", self.chooser)
         self.assertIn("[System.NonSerialized] private ISeedBankCardChooserContext seedBankContext", self.chooser)
         awake = method_body(self.chooser, "private void Awake()")
-        self.assertIn("seedBank = SeedBankCardChooserContextRegistry.Current as SeedBank", awake)
+        self.assertIn("BindSeedBankContext(SeedBankCardChooserContextRegistry.Current)", awake)
         self.assertNotIn("SeedBank.Instance", awake)
         resolve = method_body(self.chooser, "private void ResolveDependencies()")
         self.assertNotIn("SeedBank.Instance", resolve)
@@ -53,13 +54,13 @@ class SeedChooserSeedBankContextTests(unittest.TestCase):
 
     def test_seedbank_composes_seedchooser_context_in_both_lifecycle_orders(self):
         awake = method_body(self.chooser, "private void Awake()")
-        self.assertIn("BindSeedBankContext(seedBank != null", awake)
-        self.assertIn("SeedBankCardChooserContextRegistry.Current", awake)
+        self.assertIn("BindSeedBankContext(SeedBankCardChooserContextRegistry.Current)", awake)
         awake = method_body(self.seed_bank, "private void Awake()")
         destroy = method_body(self.seed_bank, "private void OnDestroy()")
         self.assertIn("SeedChooser.Instance.BindSeedBankContext(context)", method_body(self.seed_bank, "private void BindCardChooserContexts("))
         self.assertIn("SeedChooser.Instance.UnbindSeedBankContext(context)", method_body(self.seed_bank, "private void UnbindCardChooserContexts("))
         self.assertIn("BindCardChooserContexts(this)", awake)
+        self.assertIn("SeedChooser.Instance.BindSeedBankContext(context)", method_body(self.seed_bank, "private void BindCardChooserContexts("))
         self.assertIn("UnbindCardChooserContexts(this)", destroy)
 
 

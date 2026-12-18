@@ -518,11 +518,11 @@ public class SetPanel : MonoBehaviour
         if (GameManager.Instance == null ||
             GameManager.Instance.isClient ||
             UIManager.Instance == null ||
-            UIManager.Instance.ConfirmPanel == null ||
+            UIManager.Instance.ConfirmPanelPresentation == null ||
             LVManager.Instance == null)
             return;
 
-        UIManager.Instance.ConfirmPanel.InitEvent(
+        UIManager.Instance.ConfirmPanelPresentation.InitEvent(
             () =>
             {
                 Time.timeScale = 1f;
@@ -545,7 +545,7 @@ public class SetPanel : MonoBehaviour
         if (GameManager.Instance == null ||
             GameManager.Instance.isClient ||
             UIManager.Instance == null ||
-            UIManager.Instance.ConfirmPanel == null ||
+            UIManager.Instance.ConfirmPanelPresentation == null ||
             LVManager.Instance == null)
             return;
 
@@ -554,7 +554,7 @@ public class SetPanel : MonoBehaviour
         if (LVManager.Instance.GameIsStart)
             warn = "*Esta versión no puede guardar el progreso actual*";
 
-        UIManager.Instance.ConfirmPanel.InitEvent(
+        UIManager.Instance.ConfirmPanelPresentation.InitEvent(
             () =>
             {
                 Time.timeScale = 1f;

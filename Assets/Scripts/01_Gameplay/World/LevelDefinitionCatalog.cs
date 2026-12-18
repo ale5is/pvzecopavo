@@ -1,16 +1,12 @@
 using System.Collections.Generic;
-using UnityEngine;
 
-public class LV2 : MonoBehaviour
+/// <summary>
+/// Builds the legacy conveyor-level wave/card definitions without requiring a scene object.
+/// Each call returns a fresh mutable definition graph for the caller to own.
+/// </summary>
+public static class LevelDefinitionCatalog
 {
-	public static LV2 Instance;
-
-	private void Awake()
-	{
-		Instance = this;
-	}
-
-	public List<SubLv> GetLvSubs()
+	public static List<SubLv> GetLvSubs()
 	{
 		List<SubLv> list = new List<SubLv>();
 		SubLv subLv = new SubLv();
@@ -112,7 +108,7 @@ public class LV2 : MonoBehaviour
 		return list;
 	}
 
-	public List<SubLv> GetLvSubs2()
+	public static List<SubLv> GetLvSubs2()
 	{
 		List<SubLv> list = new List<SubLv>();
 		SubLv subLv = new SubLv();

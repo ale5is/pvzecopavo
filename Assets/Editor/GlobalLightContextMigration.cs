@@ -16,12 +16,12 @@ namespace Pavo.EditorAudit
             if (!typeof(IGlobalLightContext).IsAssignableFrom(typeof(GobalLight)))
                 throw new InvalidOperationException("GobalLight does not implement IGlobalLightContext.");
 
-            string scenePath = "Assets/Scenes/level0.unity";
+            string scenePath = "Assets/Scenes/GameplayWorld.unity";
             string scene = File.ReadAllText(scenePath);
             const string skyManagerGuid = "9cc84f2eaa7700f6eabf17343878d242";
             int scriptIndex = scene.IndexOf("guid: " + skyManagerGuid, StringComparison.Ordinal);
             if (scriptIndex < 0)
-                throw new InvalidOperationException("SkyManager component was not found in level0.");
+                throw new InvalidOperationException("SkyManager component was not found in GameplayWorld.");
             int blockStart = scene.LastIndexOf("--- !u!", scriptIndex, StringComparison.Ordinal);
             int blockEnd = scene.IndexOf("--- !u!", scriptIndex, StringComparison.Ordinal);
             if (blockStart < 0)
@@ -30,7 +30,7 @@ namespace Pavo.EditorAudit
                 blockEnd = scene.Length;
             string skyManagerBlock = scene.Substring(blockStart, blockEnd - blockStart);
             if (skyManagerBlock.Contains("gobalLight:"))
-                throw new InvalidOperationException("level0 still serializes a direct SkyManager.gobalLight binding.");
+                throw new InvalidOperationException("GameplayWorld still serializes a direct SkyManager.gobalLight binding.");
 
             IGlobalLightContext previousContext = GlobalLightContextRegistry.Current;
             GobalLight previousInstance = GobalLight.Instance;

@@ -310,12 +310,12 @@ public class CustomLevelPanel : MonoBehaviour
 		CustomLevelSave target = CurrLvSave;
 		if (target == null ||
 			UIManager.Instance == null ||
-			UIManager.Instance.ConfirmPanel == null)
+			UIManager.Instance.ConfirmPanelPresentation == null)
 		{
 			return;
 		}
 
-		UIManager.Instance.ConfirmPanel.InitEvent(() =>
+		UIManager.Instance.ConfirmPanelPresentation.InitEvent(() =>
 		{
 			if (AudioManager.Instance != null &&
 				GameManager.Instance != null &&

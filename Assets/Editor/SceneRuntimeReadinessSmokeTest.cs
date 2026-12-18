@@ -1,0 +1,363 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+/// <summary>
+/// Exercises Boot and GameplayUI Canvas geometry and the level0 + additive-scene startup path from an
+/// isolated project copy. The environment guard prevents accidental execution
+/// against the developer's checkout and its saves directory.
+/// </summary>
+public sealed class SceneRuntimeReadinessSmokeTest
+{
+    private const string SandboxRootEnvironmentVariable = "PVZ_SCENE_RUNTIME_SMOKE_ROOT";
+    private const int StartupFrameLimit = 1800;
+
+    [UnityTest]
+    public IEnumerator BootAndGameplayWorldLoadRequiredScenesAndBothCanvasesHaveUsableGeometry()
+    {
+        AssertIsolatedSandbox();
+
+        Scene bootScene = EditorSceneManager.OpenScene("Assets/Scenes/Boot.unity", OpenSceneMode.Single);
+        GameObject bootCanvasRoot = bootScene.GetRootGameObjects()
+            .FirstOrDefault(root => root != null && root.name == "Canvas");
+        BootLoader bootLoader = bootCanvasRoot != null ? bootCanvasRoot.GetComponent<BootLoader>() : null;
+        if (bootLoader == null)
+        {
+            string bootRoots = string.Join("; ", bootScene.GetRootGameObjects().Select(root =>
+                root.name + " [" + string.Join(",", root.GetComponents<Component>()
+                    .Select(component => component == null ? "MissingScript" : component.GetType().FullName)) + "]"));
+            MonoScript bootLoaderScript = AssetDatabase.LoadAssetAtPath<MonoScript>("Assets/Scripts/00_Core/BootLoader/BootLoader.cs");
+            Debug.LogError("[SceneRuntimeReadinessSmokeTest] BootLoader diagnostic; roots=" + bootRoots +
+                "; scriptAsset=" + (bootLoaderScript == null ? "null" : bootLoaderScript.name) +
+                "; scriptClass=" + (bootLoaderScript == null || bootLoaderScript.GetClass() == null ? "null" : bootLoaderScript.GetClass().FullName));
+        }
+        Assert.IsNotNull(bootLoader, "Boot scene Canvas root does not contain its BootLoader component.");
+        bootLoader.enabled = false;
+        yield return new EnterPlayMode();
+        Debug.Log("[SceneRuntimeReadinessSmokeTest] After EnterPlayMode: isPlaying=" + Application.isPlaying +
+            " GameManagerObjects=" + Resources.FindObjectsOfTypeAll<GameManager>().Length +
+            " BootLoaderObjects=" + Resources.FindObjectsOfTypeAll<BootLoader>().Length +
+            " CoreServicesBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/CoreServices.unity") +
+            " WorldRuntimeBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/WorldRuntime.unity") +
+            " GameplayWorldBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/GameplayWorld.unity") +
+            " GameplayEffectsBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/GameplayEffects.unity") +
+            " CameraPresentationBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/CameraPresentation.unity") +
+            " GameplayUIBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/GameplayUI.unity") +
+            " FrontendCatalogBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/FrontendCatalog.unity") +
+            " MultiplayerBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/Multiplayer.unity") +
+            " WorldLightingBuildIndex=" + SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/WorldLighting.unity") +
+            " BuildSceneCount=" + SceneManager.sceneCountInBuildSettings);
+        Assert.AreEqual(11, SceneManager.sceneCountInBuildSettings,
+            "Build Settings must include Boot, level0 and all nine additive runtime scenes.");
+        foreach (string scenePath in new[]
+        {
+            "Assets/Scenes/Boot.unity", "Assets/Scenes/level0.unity", "Assets/Scenes/CoreServices.unity",
+            "Assets/Scenes/WorldRuntime.unity", "Assets/Scenes/GameplayWorld.unity", "Assets/Scenes/GameplayEffects.unity",
+            "Assets/Scenes/CameraPresentation.unity", "Assets/Scenes/GameplayUI.unity", "Assets/Scenes/FrontendCatalog.unity",
+            "Assets/Scenes/Multiplayer.unity", "Assets/Scenes/WorldLighting.unity"
+        })
+            Assert.GreaterOrEqual(SceneUtility.GetBuildIndexByScenePath(scenePath), 0,
+                "Runtime scene is missing from Build Settings: " + scenePath);
+
+        Canvas bootCanvas = null;
+        for (int frame = 0; frame < 120 && bootCanvas == null; frame++)
+        {
+            bootCanvas = Resources.FindObjectsOfTypeAll<Canvas>()
+                .FirstOrDefault(canvas =>
+                    canvas != null &&
+                    canvas.gameObject.scene.name == "Boot" &&
+                    canvas.GetComponent<CanvasScaler>() != null);
+            if (bootCanvas != null)
+            {
+                CanvasScaler scaler = bootCanvas.GetComponent<CanvasScaler>();
+                RectTransform rect = bootCanvas.GetComponent<RectTransform>();
+                if (scaler != null && scaler.scaleFactor > 0f && rect != null &&
+                    rect.rect.width > 0f && rect.rect.height > 0f)
+                    break;
+
+                bootCanvas = null;
+            }
+
+            yield return null;
+        }
+
+        Assert.IsNotNull(bootCanvas, "Boot Canvas did not become available with valid runtime geometry.");
+        AssertCanvasInfrastructure(bootCanvas, "Boot");
+        for (int frame = 0; frame < 120 && GameManager.Instance == null; frame++)
+            yield return null;
+        Assert.IsNotNull(GameManager.Instance, "Boot did not initialize GameManager before the controlled transition.");
+
+        Scene gameplayScene = SceneManager.GetSceneByName("level0");
+        for (int frame = 0; frame < 120 && !gameplayScene.isLoaded; frame++)
+        {
+            gameplayScene = SceneManager.GetSceneByName("level0");
+            if (gameplayScene.isLoaded)
+                break;
+            yield return null;
+        }
+
+        if (!gameplayScene.isLoaded)
+        {
+            AsyncOperation level0Load = SceneManager.LoadSceneAsync("level0", LoadSceneMode.Single);
+            Assert.IsNotNull(level0Load, "The isolated smoke test could not transition from Boot to level0.");
+            while (!level0Load.isDone)
+                yield return null;
+            gameplayScene = SceneManager.GetSceneByName("level0");
+        }
+
+        for (int frame = 0; frame < 120 && GameManager.Instance == null; frame++)
+            yield return null;
+        Assert.IsNotNull(GameManager.Instance, "GameManager was lost during the controlled Boot -> level0 transition.");
+        Assert.AreEqual("DontDestroyOnLoad", GameManager.Instance.gameObject.scene.name,
+            "GameManager did not persist across the Boot -> level0 transition.");
+
+        Assert.IsTrue(gameplayScene.IsValid() && gameplayScene.isLoaded, "level0 is not loaded.");
+        Assert.AreEqual("DontDestroyOnLoad", GameManager.Instance.gameObject.scene.name,
+            "GameManager did not persist across Boot -> level0.");
+
+        for (int frame = 0; frame < StartupFrameLimit &&
+             (!FrontendCatalogSceneBootstrap.IsReady || !GameManager.Instance.IsStartupReady) &&
+             string.IsNullOrEmpty(FrontendCatalogSceneBootstrap.LoadError); frame++)
+            yield return null;
+
+        Assert.IsTrue(string.IsNullOrEmpty(FrontendCatalogSceneBootstrap.LoadError),
+            "Required additive scene loading failed: " + FrontendCatalogSceneBootstrap.LoadError);
+        Assert.IsTrue(FrontendCatalogSceneBootstrap.IsReady, "FrontendCatalogSceneBootstrap did not become ready.");
+        Assert.IsTrue(GameManager.Instance.IsStartupReady, "GameManager did not become startup-ready.");
+
+        string[] requiredScenes =
+        {
+            "CoreServices", "WorldRuntime", "GameplayWorld", "GameplayEffects",
+            "CameraPresentation", "GameplayUI", "FrontendCatalog", "Multiplayer", "WorldLighting"
+        };
+        foreach (string sceneName in requiredScenes)
+        {
+            Scene requiredScene = SceneManager.GetSceneByName(sceneName);
+            Assert.IsTrue(requiredScene.IsValid() && requiredScene.isLoaded,
+                "Required additive scene did not remain loaded: " + sceneName);
+        }
+
+        string sandboxRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+        Assert.IsTrue(IsPathWithin(GameManager.Instance.SavePath, sandboxRoot),
+            "GameManager.SavePath escaped the disposable project copy.");
+        Assert.IsTrue(string.IsNullOrEmpty(GameManager.Instance.lastSavePath),
+            "The readiness smoke test unexpectedly loaded a user profile.");
+        if (Directory.Exists(GameManager.Instance.SavePath))
+        {
+            string[] saveFiles = Directory.GetFiles(GameManager.Instance.SavePath, "*", SearchOption.AllDirectories);
+            Assert.AreEqual(0, saveFiles.Length, "The readiness smoke test unexpectedly wrote profile/save files.");
+        }
+        Assert.IsFalse(Directory.Exists(Path.Combine(sandboxRoot, "custom")),
+            "The readiness smoke test unexpectedly created or imported custom content.");
+        Debug.Log("[SceneRuntimeReadinessSmokeTest] Sandbox storage; SavePath=" + GameManager.Instance.SavePath +
+            "; lastSavePath=" + GameManager.Instance.lastSavePath +
+            "; persistentDataPath=" + Application.persistentDataPath);
+
+        Assert.IsNotNull(AudioManager.Instance, "CoreServices did not initialize AudioManager.");
+        Assert.IsNotNull(MapManager.Instance, "WorldRuntime did not initialize MapManager.");
+        Assert.IsNotNull(CobCannonTarget.Instance, "WorldRuntime did not initialize CobCannonTarget.");
+        Scene gameplayUiScene = SceneManager.GetSceneByName("GameplayUI");
+        Assert.IsTrue(gameplayUiScene.IsValid() && gameplayUiScene.isLoaded, "GameplayUI is not loaded.");
+        GameObject hudRoot = gameplayUiScene.GetRootGameObjects()
+            .FirstOrDefault(root => root != null && root.name == "Canvas");
+        Assert.IsNotNull(hudRoot, "GameplayUI Canvas root was not found.");
+        Assert.IsFalse(gameplayScene.GetRootGameObjects().Any(root => root != null && root.name == "Canvas"),
+            "Canvas must no longer be serialized in level0.");
+
+        Scene gameplayWorldScene = SceneManager.GetSceneByName("GameplayWorld");
+        GameObject managersRoot = gameplayWorldScene.GetRootGameObjects()
+            .SingleOrDefault(root => root != null && root.name == "Managers");
+        Assert.IsNotNull(managersRoot, "GameplayWorld did not take ownership of the Managers root.");
+        Assert.IsFalse(gameplayScene.GetRootGameObjects().Any(root => root != null && root.name == "Managers"),
+            "Managers must no longer be serialized in level0.");
+        Assert.IsNotNull(PlayerManager.Instance, "GameplayWorld did not initialize PlayerManager.");
+        Assert.IsNotNull(PlantManager.Instance, "GameplayWorld did not initialize PlantManager.");
+        Assert.IsNotNull(PlantWeatherEffectsRegistry.Current, "GameplayWorld did not register the PlantManager weather-effects capability.");
+        Assert.IsNotNull(MultiplayerCodePresentationRegistry.Current, "GameplayUI did not register the Relay code presentation capability.");
+        Assert.IsNotNull(LogPanelPresentationRegistry.Current, "GameplayUI did not compose the inactive LogPanel presentation capability.");
+        Assert.IsNotNull(ZombieManager.Instance, "GameplayWorld did not initialize ZombieManager.");
+        Assert.IsNotNull(LV.Instance, "GameplayWorld did not initialize LV.");
+        Assert.AreEqual(2, LevelDefinitionCatalog.GetLvSubs().Count,
+            "The level-definition catalog did not provide both conveyor sublevels.");
+        Assert.IsNotNull(LVManager.Instance, "GameplayWorld did not initialize LVManager.");
+        Assert.IsNotNull(SkyManager.Instance, "GameplayWorld did not initialize SkyManager.");
+        Assert.IsNotNull(NormalSprite.Instance, "CoreServices did not initialize the shared NormalSprite catalog facade.");
+        Assert.IsNotNull(LvItemManager.Instance, "WorldRuntime did not initialize LvItemManager.");
+        Assert.IsNotNull(GlobalEffectStateRegistry.Current, "GameplayWorld did not register GlobalEffectStateService.");
+        Scene gameplayEffectsScene = SceneManager.GetSceneByName("GameplayEffects");
+        GameObject hammerRoot = gameplayEffectsScene.GetRootGameObjects()
+            .SingleOrDefault(root => root != null && root.name == "Hammer");
+        Assert.IsNotNull(hammerRoot, "GameplayEffects did not preserve the active Hammer animation root.");
+        Assert.IsTrue(hammerRoot.activeInHierarchy, "GameplayEffects Hammer root must remain active at runtime.");
+        Assert.IsNotNull(WeatherPresentationRegistry.Current, "GameplayUI Canvas did not register WeatherPresentationAdapter.");
+        Assert.IsNotNull(SkyManagerGameplayPortsRegistry.Current, "GameplayUI Canvas did not register SkyManagerGameplayPortsAdapter.");
+        Scene cameraPresentationScene = SceneManager.GetSceneByName("CameraPresentation");
+        GameObject cameraRoot = cameraPresentationScene.GetRootGameObjects()
+            .FirstOrDefault(root => root != null && root.name == "Main Camera");
+        string cameraComponentNames = cameraRoot == null ? "cameraRoot=null" :
+            string.Join(",", cameraRoot.GetComponents<Component>().Select(component => component == null ? "MissingScript" : component.GetType().FullName));
+        WeatherWorldPresentationAdapter cameraWeatherProvider = Resources.FindObjectsOfTypeAll<WeatherWorldPresentationAdapter>()
+            .FirstOrDefault(provider => provider != null && provider.gameObject.scene.path == "Assets/Scenes/CameraPresentation.unity");
+        string providerDiagnostics = "provider=" + (cameraWeatherProvider == null ? "null" :
+            ("enabled=" + cameraWeatherProvider.enabled +
+             ", active=" + cameraWeatherProvider.gameObject.activeInHierarchy +
+             ", ready=" + cameraWeatherProvider.IsReady +
+             ", scene=" + cameraWeatherProvider.gameObject.scene.path));
+        if (cameraWeatherProvider != null)
+        {
+            SerializedObject providerSerialized = new SerializedObject(cameraWeatherProvider);
+            foreach (string fieldName in new[] { "normalLightning", "scrollFog", "rainParticle", "snowParticle", "hailParticle", "volume" })
+            {
+                SerializedProperty field = providerSerialized.FindProperty(fieldName);
+                providerDiagnostics += ", " + fieldName + "=" + (field == null || field.objectReferenceValue == null ? "null" : field.objectReferenceValue.name);
+            }
+        }
+        Debug.Log("[SceneRuntimeReadinessSmokeTest] CameraPresentation root components=" + cameraComponentNames +
+            "; WeatherWorldPresentationRegistry current=" +
+            (WeatherWorldPresentationRegistry.Current == null ? "null" : WeatherWorldPresentationRegistry.Current.GetType().Name) + "; " + providerDiagnostics);
+        Assert.IsTrue(WeatherWorldPresentationRegistry.Current != null && WeatherWorldPresentationRegistry.Current.IsReady,
+            "CameraPresentation did not register its weather visuals and post-processing Volume: " + providerDiagnostics);
+        Assert.IsNotNull(WeatherWorldPresentationRegistry.Current.Volume,
+            "CameraPresentation did not expose the original URP Volume.");
+        Assert.IsNotNull(Camera.main, "CameraPresentation did not provide the active MainCamera-tagged camera.");
+        Assert.IsNotNull(CameraControl.Instance, "CameraPresentation did not initialize CameraControl.");
+        Assert.IsNotNull(SeedBank.Instance, "CameraPresentation did not initialize SeedBank.");
+        Assert.IsNotNull(ConveyorBelt.Instance, "CameraPresentation did not initialize ConveyorBelt.");
+        Assert.IsNotNull(SlotMachine.Instance, "CameraPresentation did not initialize SlotMachine.");
+
+        UIManager uiManager = hudRoot.GetComponent<UIManager>();
+        SeedChooser seedChooser = hudRoot.GetComponentInChildren<SeedChooser>(true);
+        Timetable timetable = hudRoot.GetComponentInChildren<Timetable>(true);
+        FlagMeter flagMeter = hudRoot.GetComponentInChildren<FlagMeter>(true);
+        Assert.IsNotNull(uiManager, "GameplayUI UIManager is missing.");
+        Assert.IsNotNull(seedChooser, "GameplayUI SeedChooser is missing.");
+        Assert.IsNotNull(timetable, "GameplayUI Timetable is missing.");
+        Assert.IsNotNull(flagMeter, "GameplayUI FlagMeter is missing.");
+        AssertRuntimeProperty(uiManager, "lvManager");
+        AssertRuntimeProperty(seedChooser, "lv");
+        AssertRuntimeProperty(seedChooser, "lvManager");
+        AssertRuntimeProperty(timetable, "lv");
+        AssertRuntimeProperty(timetable, "normalSprite");
+        FieldInfo whiteBalanceField = typeof(Timetable).GetField("whiteBalance", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(whiteBalanceField, "Timetable white-balance runtime cache is missing.");
+        Assert.IsNotNull(whiteBalanceField.GetValue(timetable), "Timetable did not bind the CameraPresentation Volume profile.");
+        AssertRuntimeProperty(flagMeter, "gameManager");
+        AssertRuntimeProperty(flagMeter, "lvManager");
+        AssertRuntimeProperty(flagMeter, "lv");
+        AssertRuntimeProperty(flagMeter, "socketServer");
+        Canvas hudCanvas = hudRoot.GetComponent<Canvas>();
+        Assert.IsNotNull(hudCanvas, "GameplayUI Canvas component is missing.");
+        AssertCanvasInfrastructure(hudCanvas, "GameplayUI HUD");
+        Canvas.ForceUpdateCanvases();
+        yield return null;
+        AssertVisibleGraphicGeometry(hudRoot.transform, "GameplayUI HUD");
+
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTearDown]
+    public IEnumerator ExitPlayModeAfterFailure()
+    {
+        if (Application.isPlaying)
+            yield return new ExitPlayMode();
+    }
+
+    private static void AssertIsolatedSandbox()
+    {
+        string expectedRoot = Environment.GetEnvironmentVariable(SandboxRootEnvironmentVariable);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(expectedRoot),
+            "Set " + SandboxRootEnvironmentVariable + " to the disposable project root before running this test.");
+
+        string actualRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."))
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        expectedRoot = Path.GetFullPath(expectedRoot)
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        Assert.IsTrue(string.Equals(actualRoot, expectedRoot, StringComparison.OrdinalIgnoreCase),
+            "Refusing to run outside the explicitly approved disposable project copy. Actual: " + actualRoot);
+        Assert.AreEqual("PavoAuditSandbox", Application.companyName,
+            "The disposable copy must use the isolated Company Name before entering Play Mode.");
+        Assert.AreEqual("CanvasReadiness", Application.productName,
+            "The disposable copy must use the isolated Product Name before entering Play Mode.");
+
+        string saveRoot = Path.Combine(actualRoot, "saves");
+        Assert.IsFalse(Directory.Exists(saveRoot),
+            "The sandbox must start without a saves directory; remove only the sandbox saves folder before retrying.");
+
+        string customRoot = Path.Combine(actualRoot, "custom");
+        Assert.IsFalse(Directory.Exists(customRoot),
+            "The sandbox must not contain copied custom content or user data.");
+    }
+
+    private static void AssertRuntimeProperty(object owner, string propertyName)
+    {
+        PropertyInfo property = owner.GetType().GetProperty(
+            propertyName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        Assert.IsNotNull(property, owner.GetType().Name + "." + propertyName + " runtime property is missing.");
+        Assert.IsNotNull(property.GetValue(owner), owner.GetType().Name + "." + propertyName + " did not resolve its runtime owner.");
+    }
+    private static void AssertCanvasInfrastructure(Canvas canvas, string label)
+    {
+        Assert.IsTrue(canvas.isActiveAndEnabled, label + " Canvas is not active/enabled.");
+        Assert.AreEqual(RenderMode.ScreenSpaceOverlay, canvas.renderMode,
+            label + " Canvas render mode changed unexpectedly.");
+        Assert.Greater(canvas.scaleFactor, 0f, label + " Canvas effective scale factor is zero.");
+        CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+        Assert.IsNotNull(scaler, label + " CanvasScaler is missing.");
+        Assert.IsTrue(scaler.enabled, label + " CanvasScaler is disabled.");
+        Assert.IsNotNull(canvas.GetComponent<GraphicRaycaster>(), label + " GraphicRaycaster is missing.");
+        Debug.Log("[SceneRuntimeReadinessSmokeTest] " + label +
+            "; pixelRect=" + canvas.pixelRect +
+            "; scaleFactor=" + canvas.scaleFactor +
+            "; localScale=" + canvas.transform.localScale +
+            "; lossyScale=" + canvas.transform.lossyScale);
+    }
+
+    private static void AssertVisibleGraphicGeometry(Transform root, string label)
+    {
+        Graphic[] graphics = root.GetComponentsInChildren<Graphic>(true);
+        foreach (Graphic graphic in graphics)
+        {
+            if (graphic == null || !graphic.isActiveAndEnabled ||
+                graphic.color.a <= 0.01f || graphic.canvasRenderer == null || graphic.canvasRenderer.cull)
+                continue;
+
+            RectTransform rect = graphic.transform as RectTransform;
+            if (rect == null)
+                continue;
+
+            Vector3[] corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            float width = Vector3.Distance(corners[0], corners[3]);
+            float height = Vector3.Distance(corners[0], corners[1]);
+            if (width > 0.5f && height > 0.5f)
+            {
+                Debug.Log("[SceneRuntimeReadinessSmokeTest] " + label +
+                    "; graphic=" + graphic.name +
+                    "; bounds=" + width + "x" + height);
+                return;
+            }
+        }
+
+        Assert.Fail(label + " has no active, non-culled Graphic with non-degenerate world-corner bounds.");
+    }
+
+    private static bool IsPathWithin(string path, string root)
+    {
+        string normalizedPath = Path.GetFullPath(path)
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        string normalizedRoot = Path.GetFullPath(root)
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        return string.Equals(normalizedPath, normalizedRoot, StringComparison.OrdinalIgnoreCase) ||
+               normalizedPath.StartsWith(normalizedRoot + Path.DirectorySeparatorChar,
+                   StringComparison.OrdinalIgnoreCase);
+    }
+}

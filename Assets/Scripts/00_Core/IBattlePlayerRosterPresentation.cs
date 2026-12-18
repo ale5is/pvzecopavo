@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 /// <summary>
 /// Presentation boundary used by the level lifecycle to display the PvP roster.
@@ -7,4 +8,5 @@ using System.Collections.Generic;
 public interface IBattlePlayerRosterPresentation
 {
     bool LoadAllSeedBank(List<string> players, List<int> cardNumbers);
+    void PlayShovelAnimation(Vector2 gridPos, int sound, string playerName);
 }

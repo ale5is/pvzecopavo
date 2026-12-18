@@ -27,7 +27,11 @@ class GlobalLightContextTests(unittest.TestCase):
         cls.global_light = read("Assets/Scripts/01_Gameplay/World/GobalLight.cs")
         cls.sky_manager = read("Assets/Scripts/01_Gameplay/World/SkyManager.cs")
         cls.scene = read("Assets/Scenes/level0.unity")
+        cls.managers_scene = read("Assets/Scenes/GameplayWorld.unity")
+        cls.world_lighting_scene = read("Assets/Scenes/WorldLighting.unity")
+        cls.map_base = read("Assets/Scripts/01_Gameplay/World/MapBase.cs")
         cls.editor = read("Assets/Editor/GlobalLightContextMigration.cs")
+        cls.world_lighting_migration = read("Assets/Editor/WorldLightingSceneMigration.cs")
         cls.runner = read("Assets/Editor/ProjectAuditRunner.cs")
         cls.ownership = read("AuditReports/36-script-migration-ownership-review.csv")
 
@@ -63,9 +67,25 @@ class GlobalLightContextTests(unittest.TestCase):
             self.assertNotIn("GobalLight.Instance", source)
             self.assertIn("GlobalLightContextRegistry.Current", source)
 
-    def test_level0_sky_manager_has_no_serialized_global_light_reference(self):
-        block = component_block(self.scene, "9cc84f2eaa7700f6eabf17343878d242")
+    def test_gameplay_world_sky_manager_has_no_serialized_global_light_reference(self):
+        block = component_block(self.managers_scene, "9cc84f2eaa7700f6eabf17343878d242")
         self.assertNotIn("gobalLight:", block)
+
+    def test_global_light_root_moves_with_its_light2d_binding_to_world_lighting(self):
+        self.assertNotIn("m_Name: GobalLight", self.scene)
+        self.assertIn("m_Name: GobalLight", self.world_lighting_scene)
+        self.assertIn("--- !u!1 &1484", self.world_lighting_scene)
+        self.assertIn("--- !u!114 &6312", self.world_lighting_scene)
+        self.assertIn("gobalLight: {fileID: 718916993}", self.world_lighting_scene)
+        self.assertIn("Assets/Scenes/WorldLighting.unity", read("ProjectSettings/EditorBuildSettings.asset"))
+
+    def test_map_base_uses_the_global_light_capability_without_a_scene_field(self):
+        self.assertNotIn("GobalLight gobalLight", self.map_base)
+        self.assertIn("GlobalLightContextRegistry.Current", self.map_base)
+        self.assertIn("globalLightContext.HasLight", self.map_base)
+        self.assertIn("globalLightContext.Intensity", self.map_base)
+        self.assertIn("public static void ValidateCurrentProject()", self.world_lighting_migration)
+        self.assertIn("WorldLightingSceneMigration.ValidateCurrentProject()", self.runner)
 
     def test_editor_validation_is_part_of_the_project_audit(self):
         self.assertIn("GlobalLightContextMigration.ValidateCurrentProject()", self.runner)

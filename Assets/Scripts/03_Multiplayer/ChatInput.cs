@@ -177,14 +177,14 @@ private void Update()
 
 	public void AddMessage(string content)
 	{
-		ChatTextGroup.Instance.InputContent(content);
-		OutChatTextGroup.Instance.InputContent(content);
+		ChatTextHistoryPresentationRegistry.Current.InputContent(content);
+		OutChatMessagePresentationRegistry.Current.InputContent(content);
 	}
 
 	public void AddMessage(string content, Color32 color)
 	{
-		ChatTextGroup.Instance.InputContent(content, color);
-		OutChatTextGroup.Instance.InputContent(content, color);
+		ChatTextHistoryPresentationRegistry.Current.InputContent(content, color);
+		OutChatMessagePresentationRegistry.Current.InputContent(content, color);
 	}
 
 	private void Command(string InputText)

@@ -23,11 +23,15 @@ class BattleRosterPresentationPortTests(unittest.TestCase):
         cls.contract = (ROOT / "Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs").read_text(encoding="utf-8")
         cls.registry = (ROOT / "Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs").read_text(encoding="utf-8")
-        cls.scene = (ROOT / "Assets/Scenes/level0.unity").read_text(encoding="utf-8")
+        cls.shovel = (ROOT / "Assets/Scripts/05_UI/Shovel.cs").read_text(encoding="utf-8")
+        cls.ui_manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
+        cls.gameplay_scene = (ROOT / "Assets/Scenes/GameplayWorld.unity").read_text(encoding="utf-8")
 
     def test_contract_is_narrow_and_data_only(self):
         self.assertIn("interface IBattlePlayerRosterPresentation", self.contract)
         self.assertIn("bool LoadAllSeedBank(List<string> players, List<int> cardNumbers)", self.contract)
+        self.assertIn("void PlayShovelAnimation(Vector2 gridPos, int sound, string playerName)", self.contract)
         self.assertNotIn("MonoBehaviour", self.contract)
 
     def test_registry_has_scene_lifecycle_and_play_session_reset(self):
@@ -41,6 +45,28 @@ class BattleRosterPresentationPortTests(unittest.TestCase):
         self.assertIn("BattlePlayerRosterPresentationRegistry.Unregister(this)", self.adapter)
         self.assertIn("playerListObject.SetActive(true)", self.adapter)
         self.assertIn("battlePlayerList.LoadAllSeedBank(players, cardNumbers)", self.adapter)
+        self.assertIn("battlePlayerList.PlayShovelAnimation(gridPos, sound, playerName)", self.adapter)
+
+    def test_both_shovel_paths_dispatch_through_the_canvas_adapter(self):
+        dispatch = "BattlePlayerRosterPresentationRegistry.Current.PlayShovelAnimation("
+        self.assertEqual(2, self.shovel.count(dispatch))
+        self.assertIn("gridPointByMouse.Position, 2, GameManager.Instance.LocalPlayerSave.playerName", self.shovel)
+        self.assertIn("gridPointByMouse.Position, 1, GameManager.Instance.LocalPlayerSave.playerName", self.shovel)
+        self.assertNotIn("UIManager.Instance.BattlePlayerList", self.shovel)
+        self.assertNotIn("BattlePlayerList.Instance.PlayShovelAnimation", self.shovel)
+        self.assertNotIn("BattlePlayerList", self.ui_manager)
+
+    def test_editor_validator_saves_reopens_and_checks_original_adapter_target(self):
+        validator = (ROOT / "Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs").read_text(encoding="utf-8")
+        self.assertIn("EditorSceneManager.SaveScene(scene)", validator)
+        self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", validator)
+        self.assertIn("EditorSceneManager.CloseScene(scene, true)", validator)
+        self.assertIn("SceneManager.GetSceneByPath(ScenePath)", validator)
+        self.assertIn("managerObject.FindProperty(\"BattlePlayerList\") != null", validator)
+        self.assertIn("adapter.BoundPlayerList != playerList", validator)
+        self.assertIn("if (playerList.gameObject.activeSelf)", validator)
+        self.assertIn("BattlePlayerList GameObject 1069 must retain its inactive startup state", validator)
+        self.assertIn("PlayShovelAnimation", validator)
 
     def test_lvmanager_uses_only_the_port_not_direct_canvas_components(self):
         self.assertIn("BattlePlayerRosterPresentationRegistry.Current", self.lv_manager)
@@ -56,7 +82,13 @@ class BattleRosterPresentationPortTests(unittest.TestCase):
         self.assertEqual("Canvas/Battle/PlayerList", row["target_gameobject_path"])
         canvas_adapter = self.scene.split("--- !u!114 &196579828", 1)[1].split("--- !u!", 1)[0]
         self.assertIn("battlePlayerList: {fileID: 5914}", canvas_adapter)
-        manager_component = self.scene.split("--- !u!114 &5454", 1)[1].split("--- !u!", 1)[0]
+        manager_component = self.scene.split("--- !u!114 &5764", 1)[1].split("--- !u!", 1)[0]
+        self.assertNotIn("BattlePlayerList:", manager_component)
+        self.assertIn("m_IsActive: 1", self.scene.split("--- !u!1 &914", 1)[1].split("--- !u!", 1)[0])
+        player_list_object = self.scene.split("--- !u!1 &1069", 1)[1].split("--- !u!", 1)[0]
+        self.assertIn("m_Name: PlayerList", player_list_object)
+        self.assertIn("m_IsActive: 0", player_list_object)
+        manager_component = self.gameplay_scene.split("--- !u!114 &5454", 1)[1].split("--- !u!", 1)[0]
         self.assertNotIn("battlePlayerList:", manager_component)
         self.assertNotIn("FlagMeterui:", manager_component)
 

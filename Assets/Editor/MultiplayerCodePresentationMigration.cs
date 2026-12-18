@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -12,7 +14,7 @@ namespace Pavo.EditorAudit
 {
     public static class MultiplayerCodePresentationMigration
     {
-        private const string ScenePath = "Assets/Scenes/level0.unity";
+        private const string ScenePath = "Assets/Scenes/GameplayUI.unity";
         private const string MapPath = "AuditReports/UnityEditor/MultiplayerCodePresentation-migration-map.csv";
         private const string SummaryPath = "AuditReports/UnityEditor/MultiplayerCodePresentation-migration-summary.md";
         private const string CodeButtonSpriteGuid = "c455b1264e8b29940858489929fbd43b";
@@ -60,9 +62,16 @@ namespace Pavo.EditorAudit
             SerializedObject managerSerialized = new SerializedObject(multiplayerUI);
             SerializedProperty portProperty = managerSerialized.FindProperty("codePresentationComponent");
             SerializedProperty legacyCodeProperty = managerSerialized.FindProperty("codeUI");
-            if (portProperty == null || portProperty.objectReferenceValue != adapters[0] ||
-                (legacyCodeProperty != null && legacyCodeProperty.objectReferenceValue != null))
-                throw new InvalidOperationException("MultiplayerUI is not wired exclusively through IMultiplayerCodePresentation.");
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            PropertyInfo presentationProperty = typeof(MultiplayerUI).GetProperty("CodePresentation", flags);
+            if (portProperty != null ||
+                (legacyCodeProperty != null && legacyCodeProperty.objectReferenceValue != null) ||
+                typeof(MultiplayerUI).GetField("codePresentationComponent", flags) != null ||
+                presentationProperty == null || presentationProperty.PropertyType != typeof(IMultiplayerCodePresentation) ||
+                typeof(MultiplayerCodePresentationAdapter).GetMethod("OnEnable", flags) == null ||
+                typeof(MultiplayerCodePresentationAdapter).GetMethod("OnDisable", flags) == null ||
+                File.ReadAllText(ScenePath).Contains("codePresentationComponent:"))
+                throw new InvalidOperationException("MultiplayerUI must resolve the code presenter from the scene registry without a serialized provider field.");
 
             SerializedObject adapterSerialized = new SerializedObject(adapters[0]);
             SerializedProperty codeProperty = adapterSerialized.FindProperty("codeUI");
@@ -115,12 +124,19 @@ namespace Pavo.EditorAudit
             RequireLocalFileId(textTransformId, 1173420131, "Code TMP RectTransform");
 
             VerifyPresentationContract();
+            VerifyRegistryContract();
             WriteReports(canvasId, multiplayerUIId, adapterId, codeButtonId, codeUIId,
                 rectId, rendererId, imageId, buttonId, textGameObjectId, textTransformId, textId);
             Debug.Log("MultiplayerCodePresentation validation: PASS (read-only scene bindings and preview-scene behavior).");
         }
 
         public static void Run()
+        {
+            RemoveSerializedPortFromSceneYaml();
+            ValidateCurrentProject();
+        }
+
+        private static void RunInitialSerializedPortMigration()
         {
             if (!File.Exists(ScenePath))
                 throw new FileNotFoundException("Level scene is missing.", ScenePath);
@@ -337,6 +353,96 @@ namespace Pavo.EditorAudit
             }
         }
 
+        private sealed class TestPresentation : IMultiplayerCodePresentation
+        {
+            public int ShowCalls { get; private set; }
+            public int HideCalls { get; private set; }
+            public bool Show(string joinCode)
+            {
+                ShowCalls++;
+                return !string.IsNullOrWhiteSpace(joinCode);
+            }
+            public void Hide() => HideCalls++;
+        }
+
+        private static void VerifyRegistryContract()
+        {
+            IMultiplayerCodePresentation previous = MultiplayerCodePresentationRegistry.Current;
+            TestPresentation first = new TestPresentation();
+            TestPresentation second = new TestPresentation();
+            try
+            {
+                MultiplayerCodePresentationRegistry.Unregister(previous);
+                if (!MultiplayerCodePresentationRegistry.Register(first) ||
+                    MultiplayerCodePresentationRegistry.Register(second) ||
+                    !ReferenceEquals(MultiplayerCodePresentationRegistry.Current, first))
+                    throw new InvalidOperationException("Multiplayer code presentation registry did not enforce one active provider.");
+
+                MultiplayerCodePresentationRegistry.Unregister(second);
+                if (!ReferenceEquals(MultiplayerCodePresentationRegistry.Current, first) ||
+                    !MultiplayerCodePresentationRegistry.Current.Show("TEST-RELAY-CODE"))
+                    throw new InvalidOperationException("Unregistering a non-owner or resolving the active code presenter changed behavior.");
+                MultiplayerCodePresentationRegistry.Current.Hide();
+                if (first.ShowCalls != 1 || first.HideCalls != 1 || second.ShowCalls != 0)
+                    throw new InvalidOperationException("Multiplayer code presentation registry did not forward to the active provider exactly once.");
+
+                MultiplayerCodePresentationRegistry.Unregister(first);
+                if (MultiplayerCodePresentationRegistry.Current != null || !MultiplayerCodePresentationRegistry.Register(second))
+                    throw new InvalidOperationException("Multiplayer code presentation provider could not be replaced after owner teardown.");
+
+                MethodInfo reset = typeof(MultiplayerCodePresentationRegistry).GetMethod(
+                    "ResetForSubsystemRegistration", BindingFlags.Static | BindingFlags.NonPublic);
+                if (reset == null)
+                    throw new InvalidOperationException("Multiplayer code presentation registry has no subsystem reset.");
+                reset.Invoke(null, null);
+                if (MultiplayerCodePresentationRegistry.Current != null)
+                    throw new InvalidOperationException("Multiplayer code presentation registry retained a provider across subsystem registration.");
+            }
+            finally
+            {
+                MultiplayerCodePresentationRegistry.Unregister(MultiplayerCodePresentationRegistry.Current);
+                if (previous is UnityEngine.Object previousObject && previousObject == null)
+                    previous = null;
+                if (previous != null)
+                    MultiplayerCodePresentationRegistry.Register(previous);
+            }
+        }
+
+        private static void RemoveSerializedPortFromSceneYaml()
+        {
+            Scene loaded = SceneManager.GetSceneByPath(ScenePath);
+            if (loaded.IsValid() && loaded.isLoaded)
+                throw new InvalidOperationException("Close GameplayUI before removing the serialized MultiplayerUI code-presentation field.");
+
+            string yaml = File.ReadAllText(ScenePath);
+            const string header = "--- !u!114 &196579827\n";
+            const string serializedFieldPattern = @"(?m)^  codePresentationComponent: \{fileID: 196579832\}\r?$";
+            int start = yaml.IndexOf(header, StringComparison.Ordinal);
+            if (start < 0)
+                throw new InvalidOperationException("Could not find the exact MultiplayerUI component block.");
+            int end = yaml.IndexOf("\n--- !u!", start + header.Length, StringComparison.Ordinal);
+            if (end < 0)
+                end = yaml.Length;
+            string block = yaml.Substring(start, end - start);
+            if (!block.Contains("guid: 9748ec54d7a6ba24ba61dfececd7376a, type: 3}") ||
+                !block.Contains("m_GameObject: {fileID: 914}"))
+                throw new InvalidOperationException("Component fileID 196579827 is no longer MultiplayerUI on Canvas.");
+            MatchCollection serializedFields = Regex.Matches(block, serializedFieldPattern);
+            if (serializedFields.Count == 0)
+                return;
+            if (serializedFields.Count != 1)
+                throw new InvalidOperationException("MultiplayerUI must contain exactly one serialized code presenter field before extraction.");
+
+            string updated = yaml.Replace(block, Regex.Replace(block, serializedFieldPattern, string.Empty));
+            if (updated == yaml || updated.Contains("codePresentationComponent:"))
+                throw new InvalidOperationException("Could not remove the exact MultiplayerUI code presenter field from GameplayUI.");
+            string temporaryPath = ScenePath + ".code-presentation-registry.tmp";
+            File.WriteAllText(temporaryPath, updated, new UTF8Encoding(false));
+            if (File.ReadAllText(temporaryPath) != updated)
+                throw new IOException("Could not verify the temporary GameplayUI scene after removing the serialized code presenter.");
+            File.Replace(temporaryPath, ScenePath, null);
+        }
+
         private static GameObject FindRoot(Scene scene, string rootName)
         {
             if (!scene.IsValid() || scene.path != ScenePath)
@@ -379,6 +485,7 @@ namespace Pavo.EditorAudit
                 "- `CodeUI.copyButton` remains null; `CodeUI.Awake` still resolves `GetComponent<Button>()` and attaches `CopyCode`, while `OnDestroy` removes it.\n" +
                 "- Button persistent UnityEvents remain empty; Relay host requires a successful Show before closing its form, and all navigation paths invalidate pending presentation.\n" +
                 "- Adapter Show returns false for a missing CodeUI/TMP binding or empty code; MultiplayerUI closes the new host instead of silently leaving an inaccessible Relay session.\n" +
+                "- MultiplayerUI no longer serializes the adapter reference; MultiplayerCodePresentationAdapter registers/unregisters through MultiplayerCodePresentationRegistry and hides CodeButton on enable.\n" +
                 "- CodeUI cancels stale copied-text restoration on Show, disable and destroy.\n" +
                 "- Remaining MultiplayerUI boundary: network/session orchestration plus four connection-form roots and nine TMP input fields. Eight persistent Button UnityEvents still target its public entrypoints and were preserved.\n" +
                 "- Residual scene issue: hostStatusText, joinStatusText, relayHostStatusText and relayJoinStatusText are null in level0, so current status helpers have no visible TMP target. No new UI objects or layout changes were introduced in this extraction.\n" +

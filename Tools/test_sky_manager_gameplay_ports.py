@@ -34,27 +34,29 @@ class SkyManagerGameplayPortTests(unittest.TestCase):
         cls.spectator_list = (ROOT / "Assets/Scripts/03_Multiplayer/SpectatorList.cs").read_text(encoding="utf-8")
         cls.migration = (ROOT / "Assets/Editor/SkyManagerGameplayPortsMigration.cs").read_text(encoding="utf-8")
         cls.camera = (ROOT / "Assets/Scripts/00_Core/CameraControl.cs").read_text(encoding="utf-8")
-        cls.scene = (ROOT / "Assets/Scenes/level0.unity").read_text(encoding="utf-8")
+        cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
+        cls.managers_scene = (ROOT / "Assets/Scenes/GameplayWorld.unity").read_text(encoding="utf-8")
+        cls.multiplayer_scene = (ROOT / "Assets/Scenes/Multiplayer.unity").read_text(encoding="utf-8")
         cls.summary = (ROOT / "AuditReports/UnityEditor/GlobalEffectStateService-migration-summary.md").read_text(encoding="utf-8")
         with (ROOT / "AuditReports/55-sky-manager-gameplay-port-bindings.csv").open(encoding="utf-8-sig", newline="") as stream:
             cls.report = list(csv.DictReader(stream))
 
     def test_sky_manager_uses_canvas_only_for_the_pvp_resolver(self):
-        self.assertIn("MonoBehaviour gameplayPortsComponent", self.sky)
-        self.assertIn("IPvpTeamResolver PvpTeams => gameplayPortsComponent as IPvpTeamResolver", self.sky)
+        self.assertIn("IPvpTeamResolver PvpTeams => SkyManagerGameplayPortsRegistry.Current", self.sky)
+        self.assertNotIn("gameplayPortsComponent", self.sky)
         self.assertNotIn("IGlobalEffectPresentation", self.sky)
         self.assertNotIn("GobalEffManager", self.sky)
         self.assertNotIn("PvPSelector", self.sky)
         self.assertIn("PvpTeams == null || !PvpTeams.IsReady", self.sky)
         self.assertIn("GlobalEffectStateRegistry.RefreshFromWeather(this)", self.sky)
-        self.assertIn('[FormerlySerializedAs("socketServer")]', self.sky)
-        self.assertIn("MonoBehaviour networkCommandsComponent", self.sky)
-        self.assertIn("ISkyManagerNetworkCommands NetworkCommands", self.sky)
+        self.assertIn("ISkyManagerNetworkCommands NetworkCommands => OnlineNetworkServer.Instance", self.sky)
+        self.assertNotIn("networkCommandsComponent", self.sky)
         self.assertNotRegex(self.sky, r"\bsocketServer\s*(?:\.|!=|==)")
-        self.assertIn('[FormerlySerializedAs("spectatorList")]', self.sky)
-        self.assertIn("MonoBehaviour spectatorStateComponent", self.sky)
-        self.assertIn("ISkySpectatorState SpectatorState", self.sky)
-        self.assertNotIn("SpectatorList", self.sky)
+        self.assertIn("private ISkySpectatorState SpectatorState => SpectatorList.Instance", self.sky)
+        self.assertIn("SpectatorList", self.sky)
+        self.assertNotIn("spectatorStateComponent", self.sky)
+        self.assertIn("IPlantWeatherEffects PlantWeatherEffects => PlantWeatherEffectsRegistry.Current", self.sky)
+        self.assertNotIn("[SerializeField] private PlantManager plantManager", self.sky)
 
     def test_network_commands_port_preserves_the_server_command_contract(self):
         self.assertIn("public interface ISkyManagerNetworkCommands", self.network_port)
@@ -70,7 +72,7 @@ class SkyManagerGameplayPortTests(unittest.TestCase):
         self.assertIn("NetworkCommands.SpawnSun(", self.sky)
         self.assertIn("NetworkCommands.SendWeatherCmd(", self.sky)
         self.assertIn("NetworkCommands.SendTimeCmd(", self.sky)
-        self.assertIn("networkCommands.objectReferenceValue != server", self.migration)
+        self.assertIn('GetProperty("NetworkCommands", flags)', self.migration)
         for method in ("SpawnLightning", "SpawnSun", "SendWeatherCmd", "SendTimeCmd"):
             self.assertRegex(self.network_server, r"public void\s+" + method + r"\s*\(")
         self.assertIn("public interface ISkySpectatorState", self.spectator_port)
@@ -116,44 +118,54 @@ class SkyManagerGameplayPortTests(unittest.TestCase):
         self.assertNotIn("SkyManager.Instance", self.camera)
         self.assertNotIn("GobalEffManager.Instance.RefreshEffect", self.camera)
 
-    def test_scene_preserves_existing_ports_and_has_one_managers_state_owner(self):
-        sky = component_block(self.scene, 5456)
+    def test_scene_preserves_existing_ports_and_gives_world_state_its_own_root(self):
+        sky = component_block(self.managers_scene, 5456)
         canvas = component_block(self.scene, 914)
         adapter = component_block(self.scene, 196579830)
         presenter = component_block(self.scene, 5086)
-        self.assertIn("gameplayPortsComponent: {fileID: 196579830}", sky)
-        self.assertIn("networkCommandsComponent: {fileID: 1604552144}", sky)
-        self.assertIn("spectatorStateComponent: {fileID: 5671}", sky)
+        self.assertNotIn("gameplayPortsComponent:", sky)
+        self.assertNotRegex(sky, r"(?m)^  spectatorStateComponent:")
+        spectator = component_block(self.multiplayer_scene, 5671)
+        self.assertIn("m_GameObject:", spectator)
+        server = component_block(self.multiplayer_scene, 1604552144)
+        self.assertIn("m_GameObject: {fileID: 1604552142}", server)
+        self.assertNotIn("networkCommandsComponent:", sky)
         self.assertNotRegex(sky, r"(?m)^  socketServer:")
         self.assertNotRegex(sky, r"(?m)^  spectatorList:")
+        self.assertNotRegex(sky, r"(?m)^  plantManager:")
         self.assertIn("m_GameObject: {fileID: 914}", adapter)
         self.assertIn("pvpSelector: {fileID: 6292}", adapter)
         self.assertNotIn("globalEffectManager", adapter)
         self.assertIn("- component: {fileID: 196579830}", canvas)
         self.assertIn("EffImages:", presenter)
         self.assertEqual(6, len(re.findall(r"(?m)^  - \{fileID: \d+\}$", presenter.split("EffImages:", 1)[1].split("--- !u!", 1)[0])))
-        component_blocks = re.findall(r"(?ms)^--- !u!114 &(\d+)\n(?P<body>.*?)(?=^--- !u!|\Z)", self.scene)
+        component_blocks = re.findall(r"(?ms)^--- !u!114 &(\d+)\n(?P<body>.*?)(?=^--- !u!|\Z)", self.managers_scene)
         manager_services = [
             (file_id, body) for file_id, body in component_blocks
             if "guid: 08b56b4999cf41fab7d9a445cb7c8209" in body
         ]
         self.assertEqual(1, len(manager_services))
-        self.assertIn("m_GameObject: {fileID: 597}", manager_services[0][1])
+        service_root_id = re.search(r"(?m)^  m_GameObject: \{fileID: (\d+)\}$", manager_services[0][1]).group(1)
+        service_root = re.search(
+            r"(?ms)^--- !u!1 &" + service_root_id + r"\nGameObject:\n(?P<body>.*?)(?=^--- !u!|\Z)",
+            self.managers_scene,
+        )
+        self.assertIsNotNone(service_root)
+        self.assertIn("m_Name: GlobalEffectStateService", service_root.group("body"))
         self.assertIn("plantManager: {fileID: 5452}", manager_services[0][1])
         self.assertIn("zombieManager: {fileID: 5453}", manager_services[0][1])
         self.assertNotIn("CurrEffects:", presenter)
         self.assertNotIn("globalEffectManager:", self.scene)
 
     def test_current_port_report_and_migration_summary_record_the_new_boundary(self):
-        self.assertEqual(4, len(self.report))
+        self.assertEqual(1, len(self.report))
         self.assertEqual(
-            {"gameplayPortsComponent", "pvpSelector", "networkCommandsComponent", "spectatorStateComponent"},
+            {"pvpSelector"},
             {row["property_path"] for row in self.report},
         )
-        self.assertEqual("ISkyManagerNetworkCommands", next(row for row in self.report if row["property_path"] == "networkCommandsComponent")["port_contract"])
-        self.assertEqual("ISkySpectatorState", next(row for row in self.report if row["property_path"] == "spectatorStateComponent")["port_contract"])
         self.assertIn("GlobalEffectStateService", self.summary)
         self.assertIn("no Canvas dependency", self.summary)
+        self.assertIn("Multiplayer.unity", self.summary)
 
 
 if __name__ == "__main__":

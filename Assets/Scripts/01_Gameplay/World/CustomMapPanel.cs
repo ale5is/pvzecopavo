@@ -209,10 +209,10 @@ public class CustomMapPanel : MonoBehaviour
         BtnSound();
         CustomMapSave target = CurrMapSave;
         if (target == null || UIManager.Instance == null ||
-            UIManager.Instance.ConfirmPanel == null)
+            UIManager.Instance.ConfirmPanelPresentation == null)
             return;
 
-        UIManager.Instance.ConfirmPanel.InitEvent(() =>
+        UIManager.Instance.ConfirmPanelPresentation.InitEvent(() =>
         {
             if (AudioManager.Instance != null && GameManager.Instance != null &&
                 GameManager.Instance.AudioConf != null)
@@ -241,9 +241,9 @@ public class CustomMapPanel : MonoBehaviour
         if (!string.IsNullOrEmpty(referencingLevel))
         {
             if (UIManager.Instance != null &&
-                UIManager.Instance.ConfirmPanel != null)
+                UIManager.Instance.ConfirmPanelPresentation != null)
             {
-                UIManager.Instance.ConfirmPanel.InitEvent(
+                UIManager.Instance.ConfirmPanelPresentation.InitEvent(
                     () => { },
                     "No se puede eliminar este mapa",
                     "El nivel personalizado '" + referencingLevel +

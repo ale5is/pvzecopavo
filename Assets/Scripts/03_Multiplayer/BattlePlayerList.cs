@@ -11,8 +11,13 @@ public class BattlePlayerList : MonoBehaviour
     public PlayerShow Player3Show;
     public PlayerShow Player4Show;
 
-    public List<Animator> ShovelAnims = new();
-    public List<Animator> HammerAnims = new();
+    private static readonly List<Animator> EmptyAnims = new List<Animator>();
+    public List<Animator> ShovelAnims => MultiplayerScenePresentationRegistry.Current != null
+        ? MultiplayerScenePresentationRegistry.Current.ShovelAnims
+        : EmptyAnims;
+    public List<Animator> HammerAnims => MultiplayerScenePresentationRegistry.Current != null
+        ? MultiplayerScenePresentationRegistry.Current.HammerAnims
+        : EmptyAnims;
 
     private int ShovelAnimNum;
     private int HammerAnimNum;
@@ -45,6 +50,12 @@ public class BattlePlayerList : MonoBehaviour
 
         pendingPlayers = null;
         pendingCardNum = null;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void ClearPlayerList()

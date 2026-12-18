@@ -5,7 +5,7 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENE = ROOT / "Assets/Scenes/level0.unity"
+SCENE = ROOT / "Assets/Scenes/GameplayUI.unity"
 UI_MANAGER = ROOT / "Assets/Scripts/00_Core/UIManager.cs"
 MULTIPLAYER_UI = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs"
 MULTIPLAYER_UI_META = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs.meta"

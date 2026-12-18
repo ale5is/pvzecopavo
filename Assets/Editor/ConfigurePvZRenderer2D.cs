@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 public static class ConfigurePvZRenderer2D
 {
     private const string RendererAssetPath = "Assets/Settings/PvZ_Renderer2DData.asset";
-    private const string GameplayScenePath = "Assets/Scenes/level0.unity";
+    private const string GameplayScenePath = "Assets/Scenes/CameraPresentation.unity";
 
     [MenuItem("Tools/PvZ/Configure Gameplay 2D Renderer")]
     public static void Apply()
@@ -78,7 +78,7 @@ public static class ConfigurePvZRenderer2D
         Camera[] cameras = UnityEngine.Object.FindObjectsOfType<Camera>(true);
         if (cameras.Length != 1)
             throw new InvalidOperationException(
-                "Expected one gameplay camera in level0; found " + cameras.Length + ".");
+                "Expected one gameplay camera in CameraPresentation; found " + cameras.Length + ".");
 
         UniversalAdditionalCameraData cameraData =
             cameras[0].GetComponent<UniversalAdditionalCameraData>();
@@ -102,7 +102,7 @@ public static class ConfigurePvZRenderer2D
         AssetDatabase.Refresh();
         Debug.Log(
             "Configured Renderer2DData for all six quality pipelines; " +
-            "level0 camera uses renderer index 1 and UniversalRenderer remains default.");
+            "CameraPresentation camera uses renderer index 1 and UniversalRenderer remains default.");
     }
 
     private static void ValidateDefaultLightBlendStyle(Renderer2DData renderer2D)
