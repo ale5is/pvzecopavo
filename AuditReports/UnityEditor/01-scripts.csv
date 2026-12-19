@@ -101,7 +101,7 @@
 "Assets/Editor/UIManagerFocusOverlayMigration.cs",11496,2,8,0,8,1,0
 "Assets/Editor/UIPlantCardAnimationRegistryMigration.cs",4662,1,1,0,3,0,0
 "Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs",10453,1,7,6,7,8,0
-"Assets/Editor/UIPlantCardNCViewMigration.cs",20717,2,13,0,17,3,0
+"Assets/Editor/UIPlantCardNCViewMigration.cs",24984,2,15,0,19,6,0
 "Assets/Editor/UIPlantCardPresentationMigration.cs",19306,2,14,0,10,0,0
 "Assets/Editor/VaseSeedBankContextMigration.cs",8702,1,7,0,7,6,0
 "Assets/Editor/WeatherPresentationPortMigration.cs",6731,2,8,0,9,0,0
@@ -700,7 +700,7 @@
 "Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs",875,1,2,0,0,0,3
 "Assets/Scripts/05_UI/UIPlantCard.cs",9682,1,13,2,0,3,0
 "Assets/Scripts/05_UI/UIPlantCardAnimation.cs",3882,1,7,1,0,3,0
-"Assets/Scripts/05_UI/UIPlantCardNC.cs",7820,1,6,2,0,0,0
+"Assets/Scripts/05_UI/UIPlantCardNC.cs",7871,1,7,2,0,0,0
 "Assets/Scripts/05_UI/UIPlantCardNCViewAdapter.cs",1151,1,5,0,0,0,1
 "Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs",3368,1,9,0,0,0,1
 "Assets/Scripts/05_UI/WeatherPresentationAdapter.cs",1085,1,6,3,0,0,2

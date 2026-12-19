@@ -147,7 +147,7 @@ Assets/Editor/UIManagerFocusOverlayMigration.cs,UIManagerFocusOverlayMigration,,
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,UIPlantCardAnimationRegistryMigration,,8
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,UIPlantCardNCSeedBankContextMigration,,8
 Assets/Editor/UIPlantCardNCViewMigration.cs,UIPlantCardNCViewMigration,,14
-Assets/Editor/UIPlantCardNCViewMigration.cs,TestCardContext,ISeedBankCardChooserContext,329
+Assets/Editor/UIPlantCardNCViewMigration.cs,TestCardContext,ISeedBankCardChooserContext,413
 Assets/Editor/UIPlantCardPresentationMigration.cs,UIPlantCardPresentationMigration,,13
 Assets/Editor/UIPlantCardPresentationMigration.cs,SceneBinding,,19
 Assets/Editor/VaseSeedBankContextMigration.cs,VaseSeedBankContextMigration,,8

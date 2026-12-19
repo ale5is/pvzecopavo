@@ -13,24 +13,28 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
             if (view != null)
                 return view;
 
-            IUIPlantCardNCView resolved = null;
-            MonoBehaviour[] components = GetComponents<MonoBehaviour>();
-            for (int i = 0; i < components.Length; i++)
-            {
-                if (components[i] is IUIPlantCardNCView candidate)
-                {
-                    if (resolved != null)
-                        throw new MissingComponentException("UIPlantCardNC has more than one IUIPlantCardNCView provider.");
-                    resolved = candidate;
-                }
-            }
-
-            if (resolved == null)
-                throw new MissingComponentException("UIPlantCardNC requires one same-object IUIPlantCardNCView provider.");
-
-            view = resolved;
+            view = ResolveViewProvider(GetComponents<MonoBehaviour>());
             return view;
         }
+    }
+
+    internal static IUIPlantCardNCView ResolveViewProvider(MonoBehaviour[] components)
+    {
+        IUIPlantCardNCView resolved = null;
+        for (int i = 0; i < components.Length; i++)
+        {
+            if (components[i] is IUIPlantCardNCView candidate)
+            {
+                if (resolved != null)
+                    throw new MissingComponentException("UIPlantCardNC has more than one IUIPlantCardNCView provider.");
+                resolved = candidate;
+            }
+        }
+
+        if (resolved == null)
+            throw new MissingComponentException("UIPlantCardNC requires one same-object IUIPlantCardNCView provider.");
+
+        return resolved;
     }
 
     public Sprite OwnerSprite;

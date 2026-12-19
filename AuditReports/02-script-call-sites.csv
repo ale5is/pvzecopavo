@@ -2506,74 +2506,88 @@ Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""Zombie
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""UIPlantCardNC retained SeedBank context for """,175,
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""ZombieChooser did not receive SeedBank context for """,185,
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,contract-string,"""ZombieChooser retained SeedBank context for """,194,
-Assets/Editor/UIPlantCardNCViewMigration.cs,dynamic-dispatch,Invoke(,102,"alidOperationException(""UIPlantCardNC Awake callback is missing.""); awake.Invoke(controller, null); if (controller.OwnerSprite != originalSprite || adapter.CardImage != image ||"
-Assets/Editor/UIPlantCardNCViewMigration.cs,dynamic-dispatch,Invoke(,130,"wake"", BindingFlags.Instance | BindingFlags.NonPublic); missingImageAwake.Invoke(missingImageController, null); missingImageController.IsChoosed = true; missingImageCont"
-Assets/Editor/UIPlantCardNCViewMigration.cs,dynamic-dispatch,Invoke(,140,"Awake"", BindingFlags.Instance | BindingFlags.NonPublic); missingTextAwake.Invoke(missingTextController, null); missingTextController.NeedNum = 42; missingTextController."
+Assets/Editor/UIPlantCardNCViewMigration.cs,dynamic-dispatch,Invoke(,129,"alidOperationException(""UIPlantCardNC Awake callback is missing.""); awake.Invoke(controller, null); if (controller.OwnerSprite != originalSprite || adapter.CardImage != image ||"
+Assets/Editor/UIPlantCardNCViewMigration.cs,dynamic-dispatch,Invoke(,163,"wake"", BindingFlags.Instance | BindingFlags.NonPublic); missingImageAwake.Invoke(missingImageController, null); missingImageController.IsChoosed = true; missingImageCont"
+Assets/Editor/UIPlantCardNCViewMigration.cs,dynamic-dispatch,Invoke(,173,"Awake"", BindingFlags.Instance | BindingFlags.NonPublic); missingTextAwake.Invoke(missingTextController, null); missingTextController.NeedNum = 42; missingTextController."
+Assets/Editor/UIPlantCardNCViewMigration.cs,dynamic-dispatch,Invoke(,182,"mponent<UIPlantCardNC>(); try { awake.Invoke(missingProviderController, null); throw new InvalidOperationException(""UIPlantCardNC accepted a miss"
+Assets/Editor/UIPlantCardNCViewMigration.cs,dynamic-dispatch,Invoke(,224,"UIPlantCardNC view provider resolver is missing.""); object single = resolver.Invoke(null, new object[] { new MonoBehaviour[] { adapter } }); if (!ReferenceEquals(single, adapter))"
+Assets/Editor/UIPlantCardNCViewMigration.cs,dynamic-dispatch,Invoke(,236,", string failureMessage) { try { resolver.Invoke(null, new object[] { components }); } catch (TargetInvocationException exception) when (exceptio"
 Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetField(,47,"nce | BindingFlags.Public | BindingFlags.NonPublic; if (typeof(UIPlantCardNC).GetField(""cardImage"", flags) != null || typeof(UIPlantCardNC).GetField(""needText"", flags) != null)"
 Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetField(,48,"lantCardNC).GetField(""cardImage"", flags) != null || typeof(UIPlantCardNC).GetField(""needText"", flags) != null) throw new InvalidOperationException(""UIPlantCardNC still owns serialized Ima"
 Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetField(,51,"alized Image/Text references.""); FieldInfo viewField = typeof(UIPlantCardNC).GetField(""view"", flags); if (viewField == null || viewField.FieldType != typeof(IUIPlantCardNCView) || !viewField.IsN"
-Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetField(,56," same-object view provider.""); FieldInfo ownerSprite = typeof(UIPlantCardNC).GetField(""OwnerSprite"", flags); if (ownerSprite == null || ownerSprite.FieldType != typeof(Sprite) || !ownerSprite.Is"
-Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetProperty(,58,"dType != typeof(Sprite) || !ownerSprite.IsPublic || typeof(UIPlantCardNC).GetProperty(""IsChoosed"", flags)?.PropertyType != typeof(bool) || typeof(UIPlantCardNC).GetProperty(""IsUnLock"", flags"
-Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetProperty(,59,"IsChoosed"", flags)?.PropertyType != typeof(bool) || typeof(UIPlantCardNC).GetProperty(""IsUnLock"", flags)?.PropertyType != typeof(bool) || typeof(UIPlantCardNC).GetMethod(""ClickThis"", flags,"
-Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,60,"""IsUnLock"", flags)?.PropertyType != typeof(bool) || typeof(UIPlantCardNC).GetMethod(""ClickThis"", flags, null, new[] { typeof(bool) }, null) == null || typeof(UIPlantCardNC).GetMethod(""OnPo"
-Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,61,"ags, null, new[] { typeof(bool) }, null) == null || typeof(UIPlantCardNC).GetMethod(""OnPointerDown"", flags) == null || typeof(UIPlantCardNC).GetMethod(""BindSeedBankContext"", flags) == null"
-Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,62,"ardNC).GetMethod(""OnPointerDown"", flags) == null || typeof(UIPlantCardNC).GetMethod(""BindSeedBankContext"", flags) == null || typeof(UIPlantCardNC).GetMethod(""UnbindSeedBankContext"", flags)"
-Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,63,".GetMethod(""BindSeedBankContext"", flags) == null || typeof(UIPlantCardNC).GetMethod(""UnbindSeedBankContext"", flags) == null) throw new InvalidOperationException(""UIPlantCardNC gameplay-fac"
-Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,66,"r OwnerSprite compatibility changed.""); if (typeof(UIPlantCardNCViewAdapter).GetMethod(""Awake"", flags) != null || typeof(UIPlantCardNCViewAdapter).GetMethod(""Start"", flags) != null ||"
-Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,67,"er).GetMethod(""Awake"", flags) != null || typeof(UIPlantCardNCViewAdapter).GetMethod(""Start"", flags) != null || typeof(UIPlantCardNCViewAdapter).GetMethod(""OnEnable"", flags) != null ||"
-Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,68,"er).GetMethod(""Start"", flags) != null || typeof(UIPlantCardNCViewAdapter).GetMethod(""OnEnable"", flags) != null || typeof(UIPlantCardNCViewAdapter).GetMethod(""OnDisable"", flags) != null)"
-Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,69,".GetMethod(""OnEnable"", flags) != null || typeof(UIPlantCardNCViewAdapter).GetMethod(""OnDisable"", flags) != null) throw new InvalidOperationException(""UIPlantCardNCViewAdapter must remain l"
-Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,99," controller.NeedNum = 42; MethodInfo awake = typeof(UIPlantCardNC).GetMethod(""Awake"", BindingFlags.Instance | BindingFlags.NonPublic); if (awake == null) throw n"
-Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,129,"eText.text = ""keep""; MethodInfo missingImageAwake = typeof(UIPlantCardNC).GetMethod(""Awake"", BindingFlags.Instance | BindingFlags.NonPublic); missingImageAwake.Invoke(missingImageControlle"
-Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,139,"ent<UIPlantCardNC>(); MethodInfo missingTextAwake = typeof(UIPlantCardNC).GetMethod(""Awake"", BindingFlags.Instance | BindingFlags.NonPublic); missingTextAwake.Invoke(missingTextController,"
-Assets/Editor/UIPlantCardNCViewMigration.cs,save-load,Saved,261,"Guid + @"","").Count != ExpectedCount) throw new InvalidOperationException(""Saved GameplayUI YAML must contain exactly 120 UIPlantCardNC view adapters.""); List<KeyValuePair<long, long>> con"
-Assets/Editor/UIPlantCardNCViewMigration.cs,save-load,Saved,270,"?m)^ (?:cardImage|needText):"")) throw new InvalidOperationException(""Saved UIPlantCardNC YAML retains a legacy view field or missing owner.""); controllers.Add(new KeyValuePair<lo"
-Assets/Editor/UIPlantCardNCViewMigration.cs,save-load,Saved,276,"(controllers.Count != ExpectedCount) throw new InvalidOperationException(""Saved GameplayUI YAML must contain exactly 120 UIPlantCardNC controllers.""); Dictionary<long, string> ownerSprit"
-Assets/Editor/UIPlantCardNCViewMigration.cs,save-load,Saved,294,"gSplitOptions.None).Length != 2) throw new InvalidOperationException(""Saved UIPlantCardNC adapter identity or owner component list changed at index "" + i + "".""); } if (ow"
-Assets/Editor/UIPlantCardNCViewMigration.cs,save-load,Saved,298,"Count != ExpectedOwnerSprites.Count) throw new InvalidOperationException(""Saved UIPlantCardNC YAML OwnerSprite reference count changed.""); foreach (KeyValuePair<long, string> expected in"
-Assets/Editor/UIPlantCardNCViewMigration.cs,save-load,Saved,301,"al) || actual != expected.Value) throw new InvalidOperationException(""Saved UIPlantCardNC YAML OwnerSprite reference changed for GameObject "" + expected.Key + "".""); } private sta"
-Assets/Editor/UIPlantCardNCViewMigration.cs,component-lookup,GetComponent<Image>(,94,ject.SetActive(false); try { Image image = owner.GetComponent<Image>(); image.sprite = originalSprite; UIPlantCardNCViewAdapter adapter = owner.AddComponent<
-Assets/Editor/UIPlantCardNCViewMigration.cs,component-lookup,GetComponent<Text>(,105,"e || adapter.CardImage != image || adapter.NeedText != needTextObject.GetComponent<Text>() || !adapter.HasCardImage || !adapter.HasNeedText) throw new InvalidOperationException(""UIPlantCard"
-Assets/Editor/UIPlantCardNCViewMigration.cs,component-lookup,GetComponent<Text>(,127,"geOwner.transform, false); Text missingImageText = missingImageTextObject.GetComponent<Text>(); missingImageText.text = ""keep""; MethodInfo missingImageAwake = typeof(UIPlantCardNC)."
-Assets/Editor/UIPlantCardNCViewMigration.cs,component-lookup,GetComponent<Image>(,143,"| missingTextAdapter.HasNeedText || missingTextController.OwnerSprite != missingTextOwner.GetComponent<Image>().sprite) throw new InvalidOperationException(""UIPlantCardNC missing-Text null-guard behavior change"
-Assets/Editor/UIPlantCardNCViewMigration.cs,component-lookup,GetComponent<Image>(,230, adapters[0].ResolveTargets(); Image expectedImage = card.GetComponent<Image>(); Text expectedText = card.GetComponentInChildren<Text>(true); if (expectedImage == nul
-Assets/Editor/UIPlantCardNCViewMigration.cs,component-lookup,GetComponentInChildren<Text>(,231,mage expectedImage = card.GetComponent<Image>(); Text expectedText = card.GetComponentInChildren<Text>(true); if (expectedImage == null || expectedText == null || adapters[0].CardImage != expectedImage || ad
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,54,"AssignableFrom(typeof(UIPlantCardNCViewAdapter)) || typeof(UIPlantCardNC).GetMethod(""ResolveViewProvider"", flags | BindingFlags.Static, null, new[] { typeof(MonoBehaviour[]) }, null) == null)"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetField(,57," same-object view provider.""); FieldInfo ownerSprite = typeof(UIPlantCardNC).GetField(""OwnerSprite"", flags); if (ownerSprite == null || ownerSprite.FieldType != typeof(Sprite) || !ownerSprite.Is"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetProperty(,59,"dType != typeof(Sprite) || !ownerSprite.IsPublic || typeof(UIPlantCardNC).GetProperty(""IsChoosed"", flags)?.PropertyType != typeof(bool) || typeof(UIPlantCardNC).GetProperty(""IsUnLock"", flags"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetProperty(,60,"IsChoosed"", flags)?.PropertyType != typeof(bool) || typeof(UIPlantCardNC).GetProperty(""IsUnLock"", flags)?.PropertyType != typeof(bool) || typeof(UIPlantCardNC).GetMethod(""ClickThis"", flags,"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,61,"""IsUnLock"", flags)?.PropertyType != typeof(bool) || typeof(UIPlantCardNC).GetMethod(""ClickThis"", flags, null, new[] { typeof(bool) }, null) == null || typeof(UIPlantCardNC).GetMethod(""OnPo"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,62,"ags, null, new[] { typeof(bool) }, null) == null || typeof(UIPlantCardNC).GetMethod(""OnPointerDown"", flags) == null || typeof(UIPlantCardNC).GetMethod(""BindSeedBankContext"", flags) == null"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,63,"ardNC).GetMethod(""OnPointerDown"", flags) == null || typeof(UIPlantCardNC).GetMethod(""BindSeedBankContext"", flags) == null || typeof(UIPlantCardNC).GetMethod(""UnbindSeedBankContext"", flags)"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,64,".GetMethod(""BindSeedBankContext"", flags) == null || typeof(UIPlantCardNC).GetMethod(""UnbindSeedBankContext"", flags) == null) throw new InvalidOperationException(""UIPlantCardNC gameplay-fac"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,67,"r OwnerSprite compatibility changed.""); if (typeof(UIPlantCardNCViewAdapter).GetMethod(""Awake"", flags) != null || typeof(UIPlantCardNCViewAdapter).GetMethod(""Start"", flags) != null ||"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,68,"er).GetMethod(""Awake"", flags) != null || typeof(UIPlantCardNCViewAdapter).GetMethod(""Start"", flags) != null || typeof(UIPlantCardNCViewAdapter).GetMethod(""OnEnable"", flags) != null ||"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,69,"er).GetMethod(""Start"", flags) != null || typeof(UIPlantCardNCViewAdapter).GetMethod(""OnEnable"", flags) != null || typeof(UIPlantCardNCViewAdapter).GetMethod(""OnDisable"", flags) != null)"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,70,".GetMethod(""OnEnable"", flags) != null || typeof(UIPlantCardNCViewAdapter).GetMethod(""OnDisable"", flags) != null) throw new InvalidOperationException(""UIPlantCardNCViewAdapter must remain l"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,126," controller.NeedNum = 42; MethodInfo awake = typeof(UIPlantCardNC).GetMethod(""Awake"", BindingFlags.Instance | BindingFlags.NonPublic); if (awake == null) throw n"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,162,"eText.text = ""keep""; MethodInfo missingImageAwake = typeof(UIPlantCardNC).GetMethod(""Awake"", BindingFlags.Instance | BindingFlags.NonPublic); missingImageAwake.Invoke(missingImageControlle"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,172,"ent<UIPlantCardNC>(); MethodInfo missingTextAwake = typeof(UIPlantCardNC).GetMethod(""Awake"", BindingFlags.Instance | BindingFlags.NonPublic); missingTextAwake.Invoke(missingTextController,"
+Assets/Editor/UIPlantCardNCViewMigration.cs,reflection,GetMethod(,215,"apter duplicateAdapter) { MethodInfo resolver = typeof(UIPlantCardNC).GetMethod( ""ResolveViewProvider"", BindingFlags.Static | BindingFlags.NonPublic, nu"
+Assets/Editor/UIPlantCardNCViewMigration.cs,save-load,Saved,345,"Guid + @"","").Count != ExpectedCount) throw new InvalidOperationException(""Saved GameplayUI YAML must contain exactly 120 UIPlantCardNC view adapters.""); List<KeyValuePair<long, long>> con"
+Assets/Editor/UIPlantCardNCViewMigration.cs,save-load,Saved,354,"?m)^ (?:cardImage|needText):"")) throw new InvalidOperationException(""Saved UIPlantCardNC YAML retains a legacy view field or missing owner.""); controllers.Add(new KeyValuePair<lo"
+Assets/Editor/UIPlantCardNCViewMigration.cs,save-load,Saved,360,"(controllers.Count != ExpectedCount) throw new InvalidOperationException(""Saved GameplayUI YAML must contain exactly 120 UIPlantCardNC controllers.""); Dictionary<long, string> ownerSprit"
+Assets/Editor/UIPlantCardNCViewMigration.cs,save-load,Saved,378,"gSplitOptions.None).Length != 2) throw new InvalidOperationException(""Saved UIPlantCardNC adapter identity or owner component list changed at index "" + i + "".""); } if (ow"
+Assets/Editor/UIPlantCardNCViewMigration.cs,save-load,Saved,382,"Count != ExpectedOwnerSprites.Count) throw new InvalidOperationException(""Saved UIPlantCardNC YAML OwnerSprite reference count changed.""); foreach (KeyValuePair<long, string> expected in"
+Assets/Editor/UIPlantCardNCViewMigration.cs,save-load,Saved,385,"al) || actual != expected.Value) throw new InvalidOperationException(""Saved UIPlantCardNC YAML OwnerSprite reference changed for GameObject "" + expected.Key + "".""); } private sta"
+Assets/Editor/UIPlantCardNCViewMigration.cs,component-lookup,GetComponent<Image>(,121,e); needTextObject.SetActive(false); Image image = owner.GetComponent<Image>(); image.sprite = originalSprite; UIPlantCardNCViewAdapter adapter = owner.AddComponent<
+Assets/Editor/UIPlantCardNCViewMigration.cs,component-lookup,GetComponent<Text>(,132,"e || adapter.CardImage != image || adapter.NeedText != needTextObject.GetComponent<Text>() || !adapter.HasCardImage || !adapter.HasNeedText) throw new InvalidOperationException(""UIPlantCard"
+Assets/Editor/UIPlantCardNCViewMigration.cs,component-lookup,GetComponent<Text>(,160,"geOwner.transform, false); Text missingImageText = missingImageTextObject.GetComponent<Text>(); missingImageText.text = ""keep""; MethodInfo missingImageAwake = typeof(UIPlantCardNC)."
+Assets/Editor/UIPlantCardNCViewMigration.cs,component-lookup,GetComponent<Image>(,176,"| missingTextAdapter.HasNeedText || missingTextController.OwnerSprite != missingTextOwner.GetComponent<Image>().sprite) throw new InvalidOperationException(""UIPlantCardNC missing-Text null-guard behavior change"
+Assets/Editor/UIPlantCardNCViewMigration.cs,component-lookup,GetComponent<Image>(,314, adapters[0].ResolveTargets(); Image expectedImage = card.GetComponent<Image>(); Text expectedText = card.GetComponentInChildren<Text>(true); if (expectedImage == nul
+Assets/Editor/UIPlantCardNCViewMigration.cs,component-lookup,GetComponentInChildren<Text>(,315,mage expectedImage = card.GetComponent<Image>(); Text expectedText = card.GetComponentInChildren<Text>(true); if (expectedImage == null || expectedText == null || adapters[0].CardImage != expectedImage || ad
 Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Assets/Scenes/GameplayUI.unity""",16,
 Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Tools/PvZ/Validate UIPlantCardNC presentation view port""",29,
 Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""[UIPlantCardNCViewMigration] PASS: all 120 chooser cards use same-object view adapters; Image/Text fallbacks, OwnerSprite compatibility and gameplay-facing controller APIs are preserved.""",41,
 Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC still owns serialized Image/Text references.""",49,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC must resolve one non-serialized same-object view provider.""",54,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC gameplay-facing API or OwnerSprite compatibility changed.""",64,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNCViewAdapter must remain lifecycle-free.""",70,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC view fixture""",82,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC missing Image fixture""",84,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC missing Text fixture""",85,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC Awake callback is missing.""",101,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC did not capture the original Image and inactive descendant Text targets.""",106,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC unlocked visual state changed.""",112,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC chosen visual state changed.""",116,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC locked visual state changed.""",120,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC missing-Image null-guard behavior changed.""",135,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC missing-Text null-guard behavior changed.""",144,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""GameplayUI has unsaved changes; refusing to close it for UIPlantCardNC validation.""",174,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC validation must not modify GameplayUI.""",184,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Could not close GameplayUI before UIPlantCardNC saved-YAML reopen validation.""",189,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC saved-scene validation dirtied GameplayUI.""",194,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""GameplayUI was not opened for UIPlantCardNC validation.""",212,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""GameplayUI must retain exactly 120 UIPlantCardNC cards.""",216,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC adapter identity mismatch at sorted index """,227,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC adapter changed the original Image/Text fallback targets for GameObject """,233,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC serialized view fields or OwnerSprite compatibility changed for GameObject """,237,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC OwnerSprite reference changed for GameObject """,245,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC lost its serialized OwnerSprite reference for GameObject """,249,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC serialized OwnerSprite compatibility count changed.""",254,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Saved GameplayUI YAML must contain exactly 120 UIPlantCardNC view adapters.""",261,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Saved UIPlantCardNC YAML retains a legacy view field or missing owner.""",270,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Saved GameplayUI YAML must contain exactly 120 UIPlantCardNC controllers.""",276,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Saved UIPlantCardNC adapter identity or owner component list changed at index """,294,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Saved UIPlantCardNC YAML OwnerSprite reference count changed.""",298,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Saved UIPlantCardNC YAML OwnerSprite reference changed for GameObject """,301,
-Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Could not resolve stable scene fileID for """,317,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC must resolve one non-serialized same-object view provider.""",55,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC gameplay-facing API or OwnerSprite compatibility changed.""",65,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNCViewAdapter must remain lifecycle-free.""",71,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC LV fixture""",96,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC view fixture""",107,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC missing Image fixture""",109,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC missing Text fixture""",110,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC missing view provider fixture""",111,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC duplicate view provider fixture""",112,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC Awake callback is missing.""",128,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC did not capture the original Image and inactive descendant Text targets.""",133,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC ordinary unlocked cost text changed.""",140,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC FreeDay cost override changed.""",145,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC chosen visual state changed.""",149,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC locked visual state changed.""",153,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC missing-Image null-guard behavior changed.""",168,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC missing-Text null-guard behavior changed.""",177,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC accepted a missing view provider.""",183,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC view provider resolver is missing.""",222,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC did not resolve its single view provider.""",226,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC accepted an empty provider list.""",228,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC accepted duplicate view providers.""",229,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""GameplayUI has unsaved changes; refusing to close it for UIPlantCardNC validation.""",258,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC validation must not modify GameplayUI.""",268,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Could not close GameplayUI before UIPlantCardNC saved-YAML reopen validation.""",273,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC saved-scene validation dirtied GameplayUI.""",278,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""GameplayUI was not opened for UIPlantCardNC validation.""",296,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""GameplayUI must retain exactly 120 UIPlantCardNC cards.""",300,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC adapter identity mismatch at sorted index """,311,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC adapter changed the original Image/Text fallback targets for GameObject """,317,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC serialized view fields or OwnerSprite compatibility changed for GameObject """,321,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC OwnerSprite reference changed for GameObject """,329,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC lost its serialized OwnerSprite reference for GameObject """,333,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""UIPlantCardNC serialized OwnerSprite compatibility count changed.""",338,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Saved GameplayUI YAML must contain exactly 120 UIPlantCardNC view adapters.""",345,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Saved UIPlantCardNC YAML retains a legacy view field or missing owner.""",354,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Saved GameplayUI YAML must contain exactly 120 UIPlantCardNC controllers.""",360,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Saved UIPlantCardNC adapter identity or owner component list changed at index """,378,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Saved UIPlantCardNC YAML OwnerSprite reference count changed.""",382,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Saved UIPlantCardNC YAML OwnerSprite reference changed for GameObject """,385,
+Assets/Editor/UIPlantCardNCViewMigration.cs,contract-string,"""Could not resolve stable scene fileID for """,401,
 Assets/Editor/UIPlantCardPresentationMigration.cs,reflection,GetField(,64,"maskImg"", ""image"", ""WantSunText"" }) { if (typeof(UIPlantCard).GetField(field, flags) != null) throw new InvalidOperationException(""UIPlantCard still owns serialized view f"
 Assets/Editor/UIPlantCardPresentationMigration.cs,reflection,GetField(,68,"ld "" + field + "".""); } FieldInfo viewField = typeof(UIPlantCard).GetField(""view"", flags); if (viewField == null || viewField.FieldType != typeof(IUIPlantCardView) || !viewField.IsNot"
 Assets/Editor/UIPlantCardPresentationMigration.cs,reflection,GetMethod(,73,"-serialized IUIPlantCardView provider.""); if (typeof(UIPlantCardViewAdapter).GetMethod(""Awake"", flags) != null || typeof(UIPlantCardViewAdapter).GetMethod(""Start"", flags) != null ||"
@@ -3808,10 +3822,10 @@ Assets/Scripts/05_UI/UIPlantCardAnimation.cs,component-lookup,GetComponent<Text>
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,component-lookup,GetComponent<Image>(,26,"mText""); WantSunText = sunText != null ? sunText.GetComponent<Text>() : null; image = GetComponent<Image>(); } public void CreateInit( Vector2 initPos, UIPlantCardNC nC, PlantCard pC, ISeedBankCardAnimationRegistry"
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,unity-callback,Awake,22,
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,contract-string,"""[UIPlantCardAnimation] Cannot initialize card animation with missing references.""",42,
-Assets/Scripts/05_UI/UIPlantCardNC.cs,unity-callback,Awake,112,
-Assets/Scripts/05_UI/UIPlantCardNC.cs,unity-callback,Start,133,
-Assets/Scripts/05_UI/UIPlantCardNC.cs,contract-string,"""UIPlantCardNC has more than one IUIPlantCardNCView provider.""",23,
-Assets/Scripts/05_UI/UIPlantCardNC.cs,contract-string,"""UIPlantCardNC requires one same-object IUIPlantCardNCView provider.""",29,
+Assets/Scripts/05_UI/UIPlantCardNC.cs,unity-callback,Awake,116,
+Assets/Scripts/05_UI/UIPlantCardNC.cs,unity-callback,Start,137,
+Assets/Scripts/05_UI/UIPlantCardNC.cs,contract-string,"""UIPlantCardNC has more than one IUIPlantCardNCView provider.""",29,
+Assets/Scripts/05_UI/UIPlantCardNC.cs,contract-string,"""UIPlantCardNC requires one same-object IUIPlantCardNCView provider.""",35,
 Assets/Scripts/05_UI/UIPlantCardNCViewAdapter.cs,component-lookup,GetComponent<Image>(,16,public void ResolveTargets() { if (CardImage == null) CardImage = GetComponent<Image>(); if (NeedText == null) NeedText = GetComponentInChildren<Text>(true); } public Sprite Ca
 Assets/Scripts/05_UI/UIPlantCardNCViewAdapter.cs,component-lookup,GetComponentInChildren<Text>(,19, CardImage = GetComponent<Image>(); if (NeedText == null) NeedText = GetComponentInChildren<Text>(true); } public Sprite CaptureOwnerSprite() { ResolveTargets(); return CardImage != null ?
 Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,component-lookup,GetComponent<Image>(,17, Image { get { if (image == null) image = GetComponent<Image>(); return image; } } public Image MaskImage { get { if (mas

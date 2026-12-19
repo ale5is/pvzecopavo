@@ -1,7 +1,9 @@
 import hashlib
 import pathlib
 import re
+import tempfile
 import unittest
+from unittest import mock
 
 import migrate_ui_plant_card_nc_view as migration
 
@@ -52,11 +54,13 @@ class UIPlantCardNCPresentationMigrationTests(unittest.TestCase):
         self.assertNotIn("cardImage", self.controller)
         self.assertNotIn("needText", self.controller)
         self.assertIn("[System.NonSerialized] private IUIPlantCardNCView view", self.controller)
+        self.assertIn("ResolveViewProvider(GetComponents<MonoBehaviour>())", self.controller)
         self.assertIn("public Sprite OwnerSprite", self.controller)
         for member in ("IsChoosed", "IsUnLock", "ClickThis(bool haveSound)", "OnPointerDown(PointerEventData eventData)", "BindSeedBankContext", "UnbindSeedBankContext", "CardAnimationRegistry"):
             self.assertIn(member, self.controller)
         self.assertIn("LVSpState.FreeDay", self.controller)
         self.assertIn("seedBankContext.ChooseCard(this)", self.controller)
+        self.assertIn("more than one IUIPlantCardNCView provider", self.controller)
 
     def test_adapter_preserves_original_image_and_inactive_text_fallbacks(self):
         self.assertIn("GetComponent<Image>()", self.adapter)
@@ -133,9 +137,30 @@ class UIPlantCardNCPresentationMigrationTests(unittest.TestCase):
         self.assertIn("UIPlantCardNCViewMigration.ValidateCurrentProject()", self.runner)
         self.assertIn("ValidateSceneRoundTrip();", self.editor)
         self.assertIn("ValidateCompatibilityFixture();", self.editor)
+        self.assertIn("ValidateProviderResolutionGuards(adapter, duplicateAdapter);", self.editor)
+        self.assertIn("duplicateProviderOwner.AddComponent<UIPlantCardNCViewAdapter>()", self.editor)
+        self.assertIn("level.LvSpStates.Add(LVSpState.FreeDay);", self.editor)
+        self.assertIn("DestroyFixtureObject(levelObject);", self.editor)
+        self.assertIn("LV.Instance = previousLevel", self.editor)
         self.assertIn("UIPlantCardNCViewAdapter", self.seed_bank_context_fixture)
         self.assertIn("UIPlantCardNCViewAdapter", self.seed_bank_animation_fixture)
         self.assertIn("typeof(UIPlantCardNCViewAdapter)", self.chooser_fixture)
+
+    def test_scene_writer_is_atomic_and_preserves_original_on_replace_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            scene_path = pathlib.Path(directory) / "GameplayUI.unity"
+            scene_path.write_bytes(b"original-scene")
+            with mock.patch.object(migration, "SCENE_PATH", scene_path):
+                migration.write_scene_atomic(b"migrated-scene")
+                self.assertEqual(b"migrated-scene", scene_path.read_bytes())
+
+                scene_path.write_bytes(b"original-scene")
+                with mock.patch.object(migration.os, "replace", side_effect=OSError("simulated replace failure")):
+                    with self.assertRaises(OSError):
+                        migration.write_scene_atomic(b"migrated-scene")
+
+            self.assertEqual(b"original-scene", scene_path.read_bytes())
+            self.assertEqual(["GameplayUI.unity"], [path.name for path in scene_path.parent.iterdir()])
 
 
 if __name__ == "__main__":

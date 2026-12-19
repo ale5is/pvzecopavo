@@ -50,7 +50,8 @@ namespace Pavo.EditorAudit
 
             FieldInfo viewField = typeof(UIPlantCardNC).GetField("view", flags);
             if (viewField == null || viewField.FieldType != typeof(IUIPlantCardNCView) || !viewField.IsNotSerialized ||
-                !typeof(IUIPlantCardNCView).IsAssignableFrom(typeof(UIPlantCardNCViewAdapter)))
+                !typeof(IUIPlantCardNCView).IsAssignableFrom(typeof(UIPlantCardNCViewAdapter)) ||
+                typeof(UIPlantCardNC).GetMethod("ResolveViewProvider", flags | BindingFlags.Static, null, new[] { typeof(MonoBehaviour[]) }, null) == null)
                 throw new InvalidOperationException("UIPlantCardNC must resolve one non-serialized same-object view provider.");
 
             FieldInfo ownerSprite = typeof(UIPlantCardNC).GetField("OwnerSprite", flags);
@@ -68,29 +69,55 @@ namespace Pavo.EditorAudit
                 typeof(UIPlantCardNCViewAdapter).GetMethod("OnEnable", flags) != null ||
                 typeof(UIPlantCardNCViewAdapter).GetMethod("OnDisable", flags) != null)
                 throw new InvalidOperationException("UIPlantCardNCViewAdapter must remain lifecycle-free.");
+
         }
 
         private static void ValidateCompatibilityFixture()
         {
             ISeedBankCardChooserContext previousContext = SeedBankCardChooserContextRegistry.Current;
-            SeedBankCardChooserContextRegistry.Unregister(previousContext);
-
-            Texture2D texture = new Texture2D(2, 2);
-            Sprite originalSprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f));
-            Texture2D noCardTexture = new Texture2D(2, 2);
-            Sprite noCardSprite = Sprite.Create(noCardTexture, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f));
-            GameObject owner = new GameObject("UIPlantCardNC view fixture", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            GameObject needTextObject = new GameObject("NeedText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
-            GameObject missingImageOwner = new GameObject("UIPlantCardNC missing Image fixture", typeof(RectTransform));
-            GameObject missingTextOwner = new GameObject("UIPlantCardNC missing Text fixture", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            owner.SetActive(false);
-            missingImageOwner.SetActive(false);
-            missingTextOwner.SetActive(false);
-            needTextObject.transform.SetParent(owner.transform, false);
-            needTextObject.SetActive(false);
+            LV previousLevel = LV.Instance;
+            GameObject levelObject = null;
+            Texture2D texture = null;
+            Sprite originalSprite = null;
+            Texture2D noCardTexture = null;
+            Sprite noCardSprite = null;
+            GameObject owner = null;
+            GameObject needTextObject = null;
+            GameObject missingImageOwner = null;
+            GameObject missingImageTextObject = null;
+            GameObject missingTextOwner = null;
+            GameObject missingProviderOwner = null;
+            GameObject duplicateProviderOwner = null;
 
             try
             {
+                SeedBankCardChooserContextRegistry.Unregister(previousContext);
+
+                levelObject = new GameObject("UIPlantCardNC LV fixture");
+                levelObject.hideFlags = HideFlags.HideAndDontSave;
+                levelObject.SetActive(false);
+                LV level = levelObject.AddComponent<LV>();
+                level.LvSpStates = new List<LVSpState>();
+                LV.Instance = level;
+
+                texture = new Texture2D(2, 2);
+                originalSprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f));
+                noCardTexture = new Texture2D(2, 2);
+                noCardSprite = Sprite.Create(noCardTexture, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f));
+                owner = new GameObject("UIPlantCardNC view fixture", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                needTextObject = new GameObject("NeedText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+                missingImageOwner = new GameObject("UIPlantCardNC missing Image fixture", typeof(RectTransform));
+                missingTextOwner = new GameObject("UIPlantCardNC missing Text fixture", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                missingProviderOwner = new GameObject("UIPlantCardNC missing view provider fixture", typeof(RectTransform));
+                duplicateProviderOwner = new GameObject("UIPlantCardNC duplicate view provider fixture", typeof(RectTransform));
+                owner.SetActive(false);
+                missingImageOwner.SetActive(false);
+                missingTextOwner.SetActive(false);
+                missingProviderOwner.SetActive(false);
+                duplicateProviderOwner.SetActive(false);
+                needTextObject.transform.SetParent(owner.transform, false);
+                needTextObject.SetActive(false);
+
                 Image image = owner.GetComponent<Image>();
                 image.sprite = originalSprite;
                 UIPlantCardNCViewAdapter adapter = owner.AddComponent<UIPlantCardNCViewAdapter>();
@@ -105,11 +132,17 @@ namespace Pavo.EditorAudit
                     adapter.NeedText != needTextObject.GetComponent<Text>() || !adapter.HasCardImage || !adapter.HasNeedText)
                     throw new InvalidOperationException("UIPlantCardNC did not capture the original Image and inactive descendant Text targets.");
 
+                UIPlantCardNCViewAdapter duplicateAdapter = duplicateProviderOwner.AddComponent<UIPlantCardNCViewAdapter>();
+                ValidateProviderResolutionGuards(adapter, duplicateAdapter);
                 controller.BindSeedBankContext(new TestCardContext(noCardSprite));
                 controller.IsUnLock = true;
-                string expectedNeedText = IsFreeDay() ? "0" : "42";
-                if (image.sprite != originalSprite || image.color != Color.white || adapter.NeedText.text != expectedNeedText)
-                    throw new InvalidOperationException("UIPlantCardNC unlocked visual state changed.");
+                if (image.sprite != originalSprite || image.color != Color.white || adapter.NeedText.text != "42")
+                    throw new InvalidOperationException("UIPlantCardNC ordinary unlocked cost text changed.");
+
+                level.LvSpStates.Add(LVSpState.FreeDay);
+                controller.IsUnLock = true;
+                if (adapter.NeedText.text != "0")
+                    throw new InvalidOperationException("UIPlantCardNC FreeDay cost override changed.");
 
                 controller.IsChoosed = true;
                 if (image.color != new Color(0.3f, 0.3f, 0.3f))
@@ -122,7 +155,7 @@ namespace Pavo.EditorAudit
                 UIPlantCardNCViewAdapter missingImageAdapter = missingImageOwner.AddComponent<UIPlantCardNCViewAdapter>();
                 UIPlantCardNC missingImageController = missingImageOwner.AddComponent<UIPlantCardNC>();
                 missingImageController.OwnerSprite = originalSprite;
-                GameObject missingImageTextObject = new GameObject("NeedText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+                missingImageTextObject = new GameObject("NeedText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
                 missingImageTextObject.transform.SetParent(missingImageOwner.transform, false);
                 Text missingImageText = missingImageTextObject.GetComponent<Text>();
                 missingImageText.text = "keep";
@@ -142,27 +175,78 @@ namespace Pavo.EditorAudit
                 missingTextController.IsUnLock = true;
                 if (!missingTextAdapter.HasCardImage || missingTextAdapter.HasNeedText || missingTextController.OwnerSprite != missingTextOwner.GetComponent<Image>().sprite)
                     throw new InvalidOperationException("UIPlantCardNC missing-Text null-guard behavior changed.");
+
+                UIPlantCardNC missingProviderController = missingProviderOwner.AddComponent<UIPlantCardNC>();
+                try
+                {
+                    awake.Invoke(missingProviderController, null);
+                    throw new InvalidOperationException("UIPlantCardNC accepted a missing view provider.");
+                }
+                catch (TargetInvocationException exception) when (exception.InnerException is MissingComponentException)
+                {
+                }
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(owner);
-                UnityEngine.Object.DestroyImmediate(missingImageOwner);
-                UnityEngine.Object.DestroyImmediate(missingTextOwner);
-                UnityEngine.Object.DestroyImmediate(originalSprite);
-                UnityEngine.Object.DestroyImmediate(noCardSprite);
-                UnityEngine.Object.DestroyImmediate(texture);
-                UnityEngine.Object.DestroyImmediate(noCardTexture);
+                LV.Instance = previousLevel == null ? null : previousLevel;
+                SeedBankCardChooserContextRegistry.Unregister(SeedBankCardChooserContextRegistry.Current);
                 if (previousContext is UnityEngine.Object previousObject && previousObject == null)
                     previousContext = null;
                 if (previousContext != null)
                     SeedBankCardChooserContextRegistry.Register(previousContext);
+
+                DestroyFixtureObject(owner);
+                DestroyFixtureObject(missingImageOwner);
+                DestroyFixtureObject(missingTextOwner);
+                DestroyFixtureObject(missingProviderOwner);
+                DestroyFixtureObject(duplicateProviderOwner);
+                DestroyFixtureObject(needTextObject);
+                DestroyFixtureObject(missingImageTextObject);
+                DestroyFixtureObject(originalSprite);
+                DestroyFixtureObject(noCardSprite);
+                DestroyFixtureObject(texture);
+                DestroyFixtureObject(noCardTexture);
+                DestroyFixtureObject(levelObject);
             }
         }
 
-        private static bool IsFreeDay()
+        private static void ValidateProviderResolutionGuards(UIPlantCardNCViewAdapter adapter, UIPlantCardNCViewAdapter duplicateAdapter)
         {
-            return LV.Instance != null && LV.Instance.LvSpStates != null &&
-                LV.Instance.LvSpStates.Contains(LVSpState.FreeDay);
+            MethodInfo resolver = typeof(UIPlantCardNC).GetMethod(
+                "ResolveViewProvider",
+                BindingFlags.Static | BindingFlags.NonPublic,
+                null,
+                new[] { typeof(MonoBehaviour[]) },
+                null);
+            if (resolver == null)
+                throw new InvalidOperationException("UIPlantCardNC view provider resolver is missing.");
+
+            object single = resolver.Invoke(null, new object[] { new MonoBehaviour[] { adapter } });
+            if (!ReferenceEquals(single, adapter))
+                throw new InvalidOperationException("UIPlantCardNC did not resolve its single view provider.");
+
+            ExpectMissingProviderFailure(resolver, new MonoBehaviour[0], "UIPlantCardNC accepted an empty provider list.");
+            ExpectMissingProviderFailure(resolver, new MonoBehaviour[] { adapter, duplicateAdapter }, "UIPlantCardNC accepted duplicate view providers.");
+        }
+
+        private static void ExpectMissingProviderFailure(MethodInfo resolver, MonoBehaviour[] components, string failureMessage)
+        {
+            try
+            {
+                resolver.Invoke(null, new object[] { components });
+            }
+            catch (TargetInvocationException exception) when (exception.InnerException is MissingComponentException)
+            {
+                return;
+            }
+
+            throw new InvalidOperationException(failureMessage);
+        }
+
+        private static void DestroyFixtureObject(UnityEngine.Object target)
+        {
+            if (target != null)
+                UnityEngine.Object.DestroyImmediate(target);
         }
 
         private static void ValidateSceneRoundTrip()

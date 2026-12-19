@@ -1,7 +1,9 @@
 import argparse
+import os
 import pathlib
 import re
 import sys
+import tempfile
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -186,6 +188,31 @@ def migrate_text(text):
     return text
 
 
+def write_scene_atomic(data):
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="wb",
+            dir=str(SCENE_PATH.parent),
+            prefix=SCENE_PATH.name + ".",
+            suffix=".ui-plant-card-nc.tmp",
+            delete=False,
+        ) as stream:
+            temporary = pathlib.Path(stream.name)
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+
+        if temporary.read_bytes() != data:
+            raise IOError("Temporary GameplayUI bytes failed verification")
+        os.replace(str(temporary), str(SCENE_PATH))
+        if SCENE_PATH.read_bytes() != data:
+            raise IOError("Replaced GameplayUI bytes failed verification")
+    finally:
+        if temporary is not None and temporary.exists():
+            temporary.unlink()
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Add same-object view adapters to all UIPlantCardNC scene instances.")
     parser.add_argument("--apply", action="store_true", help="write the deterministic scene migration")
@@ -198,13 +225,14 @@ def main(argv=None):
         if args.apply:
             migrated = migrate_text(text)
             if migrated != text:
-                SCENE_PATH.write_bytes((b"\xef\xbb\xbf" if has_bom else b"") + migrated.encode("utf-8"))
+                encoded = (b"\xef\xbb\xbf" if has_bom else b"") + migrated.encode("utf-8")
+                write_scene_atomic(encoded)
             validate_text(migrated)
             print("Applied/verified %d UIPlantCardNC view adapters; preserved %d OwnerSprite references." % (EXPECTED_INSTANCES, len(EXPECTED_OWNER_SPRITES)))
         else:
             validate_text(text)
             print("PASS: %d UIPlantCardNC controllers and view adapters are consistent." % EXPECTED_INSTANCES)
-    except ValueError as error:
+    except (OSError, ValueError) as error:
         print("UIPlantCardNC migration failed: " + str(error), file=sys.stderr)
         return 1
     return 0
