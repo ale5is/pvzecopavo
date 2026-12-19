@@ -23,4 +23,4 @@ This is a discovery/ownership port, not a new adapter: the original `UIFocusOver
 - SCRIPT_MAP: 735 C# paths, zero missing metadata GUIDs/catalog rows/stale rows. Static full-project audit reports zero duplicate GUIDs. Exact scene graph: 12,915 rows / 9,146 scene-object edges; 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas subtree groups, zero serialized cross-scene references.
 - No Player build or broad gameplay Play Mode parity run was performed.
 
-Evidence: `AuditReports/UnityEditor/00-summary.md` and the local Unity log `AuditReports/UnityEditor/UIManagerFocusOverlay-validation.log` (ignored by Git unless explicitly added).
+Evidence: `AuditReports/UnityEditor/00-summary.md` and `AuditReports/UnityEditor/UIManagerFocusOverlay-validation.log`.
