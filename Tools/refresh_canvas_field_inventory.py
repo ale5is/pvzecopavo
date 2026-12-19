@@ -317,6 +317,42 @@ for _old_field, (_new_field, _target_path, _target_type, _target_id) in _STATS_M
         "dependency_class": "same Canvas subtree",
     })
 
+_PVP_SELECTOR_BINDINGS = {
+    "SkySunImg": ("skySunImg", "Canvas/PvPSelector/SettingPage/SunButton", "UnityEngine.UI.Image", "4090"),
+    "SkyMoonImg": ("skyMoonImg", "Canvas/PvPSelector/SettingPage/MoonButton", "UnityEngine.UI.Image", "345784420"),
+    "LeftImg": ("leftImg", "Canvas/PvPSelector/LeftImg", "UnityEngine.UI.Image", "771218827"),
+    "RightImg": ("rightImg", "Canvas/PvPSelector/RightImg", "UnityEngine.UI.Image", "447963164"),
+    "StartPage": ("startPage", "Canvas/PvPSelector/StartPage", "UnityEngine.RectTransform", "3924"),
+    "SettingPage": ("settingPage", "Canvas/PvPSelector/SettingPage", "UnityEngine.RectTransform", "4336"),
+    "StartBtnTr": ("startBtnTr", "Canvas/PvPSelector/StartPage/StartButton", "UnityEngine.RectTransform", "4248"),
+    "SettingBtnTr": ("settingBtnTr", "Canvas/PvPSelector/StartPage/SettingBtn", "UnityEngine.RectTransform", "4132"),
+    "TimeInput": ("timeInput", "Canvas/PvPSelector/SettingPage/TimeText/HourInput", "UnityEngine.UI.InputField", "1394429946"),
+    "SunNumInput": ("sunNumInput", "Canvas/PvPSelector/SettingPage/StartSunNumText/SunNumInput", "UnityEngine.UI.InputField", "633980990"),
+    "ModeTexts.Array.data[0]": ("modeTexts.Array.data[0]", "Canvas/PvPSelector/StartPage/PvPButton/Text1", "UnityEngine.UI.Text", "33270764"),
+    "ModeTexts.Array.data[1]": ("modeTexts.Array.data[1]", "Canvas/PvPSelector/StartPage/PvZButton/Text2", "UnityEngine.UI.Text", "954801001"),
+    "ModeTexts.Array.data[2]": ("modeTexts.Array.data[2]", "Canvas/PvPSelector/StartPage/ZvZButton/Text3", "UnityEngine.UI.Text", "677633068"),
+    "ModeTexts.Array.data[3]": ("modeTexts.Array.data[3]", "Canvas/PvPSelector/StartPage/PZvPZButton/Text4", "UnityEngine.UI.Text", "378636609"),
+    "RedNameTexts.Array.data[0]": ("redNameTexts.Array.data[0]", "Canvas/PvPSelector/StartPage/RedList/NameText", "UnityEngine.UI.Text", "651276076"),
+    "RedNameTexts.Array.data[1]": ("redNameTexts.Array.data[1]", "Canvas/PvPSelector/StartPage/RedList/NameText (1)", "UnityEngine.UI.Text", "477341612"),
+    "RedNameTexts.Array.data[2]": ("redNameTexts.Array.data[2]", "Canvas/PvPSelector/StartPage/RedList/NameText (2)", "UnityEngine.UI.Text", "1273909530"),
+    "BlueNameTexts.Array.data[0]": ("blueNameTexts.Array.data[0]", "Canvas/PvPSelector/StartPage/BlueList/NameText", "UnityEngine.UI.Text", "423918493"),
+    "BlueNameTexts.Array.data[1]": ("blueNameTexts.Array.data[1]", "Canvas/PvPSelector/StartPage/BlueList/NameText (1)", "UnityEngine.UI.Text", "1507972462"),
+    "BlueNameTexts.Array.data[2]": ("blueNameTexts.Array.data[2]", "Canvas/PvPSelector/StartPage/BlueList/NameText (2)", "UnityEngine.UI.Text", "1653418717"),
+    "CardNumText": ("cardNumText", "Canvas/PvPSelector/SettingPage/CardNumText/CardNumText2", "UnityEngine.UI.Text", "1656789705"),
+}
+for _old_field, (_new_field, _target_path, _target_type, _target_id) in _PVP_SELECTOR_BINDINGS.items():
+    MIGRATIONS.append({
+        "old_source": ("PvPSelector", _old_field),
+        "new_source": ("PvPSelectorPresentationAdapter", _new_field),
+        "target_type": _target_type,
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "source_path": "Canvas/PvPSelector",
+        "source_subtree": "PvPSelector",
+        "target_subtree": "PvPSelector",
+        "dependency_class": "same Canvas subtree",
+    })
+
 _EXISTING_VIEW_BINDINGS = {
     ("ChatInput", "InputField"): ("ChatInputPresentationAdapter", "inputField", "Canvas/Chatbox/InputField", "Chatbox", "UnityEngine.UI.InputField", "2015389942"),
     ("AddUser", "Errortext"): ("AddUserPresentationAdapter", "errorText", "Canvas/AddUser/Errortext", "AddUser", "UnityEngine.UI.Text", "83239908"),
@@ -376,6 +412,33 @@ EXTERNAL_ASSET_MIGRATIONS = [{
     "target_type": "UnityEngine.GameObject",
     "target_local_id": "1709254077376921",
     "reference_name": "StatsContent",
+}, {
+    "old_source": ("PvPSelector", "Plant"),
+    "new_source": ("PvPSelectorPresentationAdapter", "plant"),
+    "source_path": "Canvas/PvPSelector",
+    "source_subtree": "PvPSelector",
+    "target_path": "Assets/Sprite/PvPsunflowerHead.asset",
+    "target_type": "UnityEngine.Sprite",
+    "target_local_id": "21300000",
+    "reference_name": "PvPsunflowerHead",
+}, {
+    "old_source": ("PvPSelector", "Zombie"),
+    "new_source": ("PvPSelectorPresentationAdapter", "zombie"),
+    "source_path": "Canvas/PvPSelector",
+    "source_subtree": "PvPSelector",
+    "target_path": "Assets/Sprite/PvPzombieHead.asset",
+    "target_type": "UnityEngine.Sprite",
+    "target_local_id": "21300000",
+    "reference_name": "PvPzombieHead",
+}, {
+    "old_source": ("PvPSelector", "PlantAndZombie"),
+    "new_source": ("PvPSelectorPresentationAdapter", "plantAndZombie"),
+    "source_path": "Canvas/PvPSelector",
+    "source_subtree": "PvPSelector",
+    "target_path": "Assets/Sprite/PvPtwoHead.asset",
+    "target_type": "UnityEngine.Sprite",
+    "target_local_id": "21300000",
+    "reference_name": "PvPtwoHead",
 }]
 
 REMOVED_FIELDS = {

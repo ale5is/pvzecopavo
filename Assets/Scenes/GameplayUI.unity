@@ -14755,6 +14755,7 @@ GameObject:
   - component: {fileID: 3810}
   - component: {fileID: 350317480}
   - component: {fileID: 6292}
+  - component: {fileID: 196579857}
   m_Layer: 5
   m_Name: PvPSelector
   m_TagString: Untagged
@@ -51819,36 +51820,48 @@ MonoBehaviour:
   CurrMode: 0
   SkySun: 0
   SkyMoon: 0
-  SkySunImg: {fileID: 4090}
-  SkyMoonImg: {fileID: 345784420}
-  LeftImg: {fileID: 771218827}
-  RightImg: {fileID: 447963164}
-  Plant: {fileID: 21300000, guid: 525c20fabeef50643b1aa6d8398a7def, type: 2}
-  Zombie: {fileID: 21300000, guid: 45d80db21e95441419004123ff1a7cd8, type: 2}
-  PlantAndZombie: {fileID: 21300000, guid: 3af48bdeea8903b44a37c57bf716f29b, type: 2}
-  StartPage: {fileID: 3924}
-  SettingPage: {fileID: 4336}
-  StartBtnTr: {fileID: 4248}
-  SettingBtnTr: {fileID: 4132}
-  TimeInput: {fileID: 1394429946}
-  SunNumInput: {fileID: 633980990}
-  ModeTexts:
+  RedTeamNames: []
+  BlueTeamNames: []
+  CardNum: 10
+--- !u!114 &196579857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1466}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5b7d9e1a3c54d6f8a0b2c4e6f8d1b32, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  skySunImg: {fileID: 4090}
+  skyMoonImg: {fileID: 345784420}
+  leftImg: {fileID: 771218827}
+  rightImg: {fileID: 447963164}
+  plant: {fileID: 21300000, guid: 525c20fabeef50643b1aa6d8398a7def, type: 2}
+  zombie: {fileID: 21300000, guid: 45d80db21e95441419004123ff1a7cd8, type: 2}
+  plantAndZombie: {fileID: 21300000, guid: 3af48bdeea8903b44a37c57bf716f29b, type: 2}
+  startPage: {fileID: 3924}
+  settingPage: {fileID: 4336}
+  startBtnTr: {fileID: 4248}
+  settingBtnTr: {fileID: 4132}
+  timeInput: {fileID: 1394429946}
+  sunNumInput: {fileID: 633980990}
+  modeTexts:
   - {fileID: 33270764}
   - {fileID: 954801001}
   - {fileID: 677633068}
   - {fileID: 378636609}
-  RedNameTexts:
+  redNameTexts:
   - {fileID: 651276076}
   - {fileID: 477341612}
   - {fileID: 1273909530}
-  BlueNameTexts:
+  blueNameTexts:
   - {fileID: 423918493}
   - {fileID: 1507972462}
   - {fileID: 1653418717}
-  RedTeamNames: []
-  BlueTeamNames: []
-  CardNum: 10
-  CardNumText: {fileID: 1656789705}
+  cardNumText: {fileID: 1656789705}
 --- !u!114 &6295
 MonoBehaviour:
   m_ObjectHideFlags: 0

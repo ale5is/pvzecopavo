@@ -42877,30 +42877,33 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","Assets/Scripts/03_Multiplayer/PvPSelector.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","m_GameObject","PvPSelector","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","m_Script","PvPSelector","UnityEditor.MonoScript","Assets/Scripts/03_Multiplayer/PvPSelector.cs","50a4426be3a1a841807aaa5aca2f0bd1",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","SkySunImg","SunButton","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","SkyMoonImg","MoonButton","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","LeftImg","LeftImg","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","RightImg","RightImg","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","Plant","PvPsunflowerHead","UnityEngine.Sprite","Assets/Sprite/PvPsunflowerHead.asset","525c20fabeef50643b1aa6d8398a7def",21300000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","Zombie","PvPzombieHead","UnityEngine.Sprite","Assets/Sprite/PvPzombieHead.asset","45d80db21e95441419004123ff1a7cd8",21300000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","PlantAndZombie","PvPtwoHead","UnityEngine.Sprite","Assets/Sprite/PvPtwoHead.asset","3af48bdeea8903b44a37c57bf716f29b",21300000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","StartPage","StartPage","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","SettingPage","SettingPage","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","StartBtnTr","StartButton","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","SettingBtnTr","SettingBtn","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","TimeInput","HourInput","UnityEngine.UI.InputField","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","SunNumInput","SunNumInput","UnityEngine.UI.InputField","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","ModeTexts.Array.data[0]","Text1","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","ModeTexts.Array.data[1]","Text2","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","ModeTexts.Array.data[2]","Text3","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","ModeTexts.Array.data[3]","Text4","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","RedNameTexts.Array.data[0]","NameText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","RedNameTexts.Array.data[1]","NameText (1)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","RedNameTexts.Array.data[2]","NameText (2)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","BlueNameTexts.Array.data[0]","NameText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","BlueNameTexts.Array.data[1]","NameText (1)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","BlueNameTexts.Array.data[2]","NameText (2)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelector","CardNumText","CardNumText2","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","Assets/Scripts/03_Multiplayer/PvPSelectorPresentationAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","m_GameObject","PvPSelector","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","m_Script","PvPSelectorPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/03_Multiplayer/PvPSelectorPresentationAdapter.cs","f5b7d9e1a3c54d6f8a0b2c4e6f8d1b32",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","skySunImg","SunButton","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","skyMoonImg","MoonButton","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","leftImg","LeftImg","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","rightImg","RightImg","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","plant","PvPsunflowerHead","UnityEngine.Sprite","Assets/Sprite/PvPsunflowerHead.asset","525c20fabeef50643b1aa6d8398a7def",21300000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","zombie","PvPzombieHead","UnityEngine.Sprite","Assets/Sprite/PvPzombieHead.asset","45d80db21e95441419004123ff1a7cd8",21300000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","plantAndZombie","PvPtwoHead","UnityEngine.Sprite","Assets/Sprite/PvPtwoHead.asset","3af48bdeea8903b44a37c57bf716f29b",21300000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","startPage","StartPage","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","settingPage","SettingPage","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","startBtnTr","StartButton","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","settingBtnTr","SettingBtn","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","timeInput","HourInput","UnityEngine.UI.InputField","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","sunNumInput","SunNumInput","UnityEngine.UI.InputField","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","modeTexts.Array.data[0]","Text1","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","modeTexts.Array.data[1]","Text2","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","modeTexts.Array.data[2]","Text3","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","modeTexts.Array.data[3]","Text4","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","redNameTexts.Array.data[0]","NameText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","redNameTexts.Array.data[1]","NameText (1)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","redNameTexts.Array.data[2]","NameText (2)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","blueNameTexts.Array.data[0]","NameText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","blueNameTexts.Array.data[1]","NameText (1)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","blueNameTexts.Array.data[2]","NameText (2)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector","PvPSelectorPresentationAdapter","cardNumText","CardNumText2","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector/BackGroung","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector/BackGroung","UnityEngine.RectTransform","m_GameObject","BackGroung","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/PvPSelector/BackGroung","UnityEngine.RectTransform","m_Father","PvPSelector","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
