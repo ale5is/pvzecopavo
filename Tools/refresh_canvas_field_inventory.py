@@ -195,6 +195,30 @@ for _level, _bindings in _LEVEL_DISPLAY_BINDINGS.items():
             "dependency_class": "same Canvas subtree",
         })
 
+_LEVEL_SELECTOR_BINDINGS = {
+    "title": ("Title", "Canvas/LevelSelect/Top/TitleText", "UnityEngine.UI.Text", "1026763547"),
+    "weatherContent": ("WeatherContent", "Canvas/LevelSelect/Top/WetherContent", "UnityEngine.UI.Text", "1087629495"),
+    "passNumContent": ("PassNumContent", "Canvas/LevelSelect/Top/PassNumContent", "UnityEngine.UI.Text", "826822903"),
+    "passTimeContent": ("PassTimeContent", "Canvas/LevelSelect/Top/PassTimeContent", "UnityEngine.UI.Text", "999496150"),
+    "difficulty": ("Difficulty", "Canvas/LevelSelect/Top/HardChange/HardChanceText", "UnityEngine.UI.Text", "1746606177"),
+    "iconGroup": ("IconGroup", "Canvas/LevelSelect/Top/MapInfo", "UnityEngine.RectTransform", "4319"),
+    "adventureButton": ("AdvcBtn", "Canvas/LevelSelect/AdventureBtn", "UnityEngine.UI.Image", "1630269340"),
+    "miniGameButton": ("MiniGBtn", "Canvas/LevelSelect/MiniGameBtn", "UnityEngine.UI.Image", "1007000320"),
+    "puzzleButton": ("PuzzBtn", "Canvas/LevelSelect/PuzzleBtn", "UnityEngine.UI.Image", "305257085"),
+}
+for _new_field, (_old_field, _target_path, _target_type, _target_id) in _LEVEL_SELECTOR_BINDINGS.items():
+    MIGRATIONS.append({
+        "old_source": ("LevelSelector", _old_field),
+        "new_source": ("LevelSelectorPresentationAdapter", _new_field),
+        "target_type": _target_type,
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "source_path": "Canvas/LevelSelect",
+        "source_subtree": "LevelSelect",
+        "target_subtree": "LevelSelect",
+        "dependency_class": "same Canvas subtree",
+    })
+
 REMOVED_FIELDS = {
     ("UIManager", "lvManager"),
     ("UIManager", "BattleUI"),

@@ -3491,6 +3491,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/LevelSelect",True,True,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(0, 1, 1)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/LevelSelect",True,True,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(0, 1, 1)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/LevelSelect",True,True,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(0, 1, 1)","LevelSelector","Assets/Scripts/05_UI/LevelSelector.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/LevelSelect",True,True,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(0, 1, 1)","LevelSelectorPresentationAdapter","Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/LevelSelect/Background",True,True,5,"Untagged","(335.06, 0, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/LevelSelect/Background",True,True,5,"Untagged","(335.06, 0, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/LevelSelect/Background",True,True,5,"Untagged","(335.06, 0, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"

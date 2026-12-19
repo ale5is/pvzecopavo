@@ -14,7 +14,7 @@ HostGameOnline,17,0,0,0,0,0,13,4,0,Canvas;StartScenes | Canvas | StoreScence | M
 Inicio,6,0,0,0,0,0,6,0,0,
 JoinGameLoc,39,0,2,2,0,0,27,10,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
 JoinGameOnline,28,0,1,1,0,0,20,7,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
-LevelSelect,34,25,7,32,0,0,1,1,0,Canvas
+LevelSelect,34,33,0,33,0,0,1,0,0,Canvas
 logPanel,3,0,0,0,0,0,0,3,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
 MoreOption,3,0,0,0,0,0,1,2,0,Canvas
 OutChatView,1,0,0,0,0,0,1,0,0,

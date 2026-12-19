@@ -7499,6 +7499,7 @@ GameObject:
   - component: {fileID: 3364}
   - component: {fileID: 5608}
   - component: {fileID: 5607}
+  - component: {fileID: 196579850}
   m_Layer: 5
   m_Name: LevelSelect
   m_TagString: Untagged
@@ -47214,16 +47215,7 @@ MonoBehaviour:
   DisPlay2: {fileID: 1789396819}
   DisPlay3: {fileID: 937330542}
   DisPlay4: {fileID: 744667144}
-  Title: {fileID: 1026763547}
-  WeatherContent: {fileID: 1087629495}
-  PassNumContent: {fileID: 826822903}
-  PassTimeContent: {fileID: 999496150}
-  Difficulty: {fileID: 1746606177}
   IconPrefab: {fileID: 1709254077376921, guid: 09d34825c25c90148a9d70dfca0f1995, type: 3}
-  IconGroup: {fileID: 4319}
-  AdvcBtn: {fileID: 1630269340}
-  MiniGBtn: {fileID: 1007000320}
-  PuzzBtn: {fileID: 305257085}
   IsEasy: 1
 --- !u!114 &5608
 MonoBehaviour:
@@ -56159,6 +56151,27 @@ MonoBehaviour:
   selectionRenderer: {fileID: 780291576}
   levelCard: {fileID: 837006135}
   lockImage: {fileID: 519275059}
+--- !u!114 &196579850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 753}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d3f5b7a9c2e4d6f8a0b1c3e5f7a9d21, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  title: {fileID: 1026763547}
+  weatherContent: {fileID: 1087629495}
+  passNumContent: {fileID: 826822903}
+  passTimeContent: {fileID: 999496150}
+  difficulty: {fileID: 1746606177}
+  iconGroup: {fileID: 4319}
+  adventureButton: {fileID: 1630269340}
+  miniGameButton: {fileID: 1007000320}
+  puzzleButton: {fileID: 305257085}
 --- !u!114 &203046035
 MonoBehaviour:
   m_ObjectHideFlags: 0

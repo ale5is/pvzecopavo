@@ -1084,3 +1084,12 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - Unity 2022.3.62f3 ProjectAuditRunner.RunBatch: PASS; four card adapters, exact IDs/references and GameplayUI save/close/reopen validated. Missing Scripts: 0; two original missing SWF references remain.
 - Full Tools suite: 720/720 PASS; compileall Tools: PASS; SCRIPT_MAP: 700 C# files, zero missing metadata GUIDs/catalog rows/stale rows. Exact graph: 12,892 rows / 9,135 scene-object edges.
 - Evidence: `AuditReports/77-leveldisplay-presentation.md` and `AuditReports/UnityEditor/LevelDisplay-final-2026-12-19.log`. No Player build or broad gameplay Play Mode parity run.
+
+## LevelSelector parent presentation extraction — 2026-12-19
+
+- `LevelSelector` component `5607` on existing GO `753` no longer serializes its nine view fields. Same-object `LevelSelectorPresentationAdapter` component `196579850` owns the original five Text targets, IconGroup Transform and three category Images. Four `LevelDisPlay` references, `IconPrefab`, `IsEasy`, level navigation, save selection, LV loading, weather/pass-time calculations and audio remain on the controller.
+- Added `ILevelSelectorPresentation`, adapter and Editor validator; wired `LevelSelectorPresentationMigration.ValidateCurrentProject()` into `ProjectAuditRunner`. The validator checked exact fileIDs, unique same-object provider, removed legacy serialized fields, then saved/closed/reopened `GameplayUI`: PASS.
+- Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS, 13 scenes and 250 prefabs inspected, zero Missing Scripts, two known unresolved original FTRuntime.SwfClip references. Evidence: `AuditReports/UnityEditor/Architecture-LevelSelector-2026-12-19.log`.
+- Full Python Tools suite: **725/725 PASS**; focused LevelSelector tests **5/5 PASS**; `compileall Tools`: PASS. SCRIPT_MAP: **703 C# files**, zero missing metadata GUIDs, zero missing catalog rows and zero stale catalog rows. Updated script migration catalog and ownership review for the three new scripts.
+- Regenerated exact scene graph: **12,894 rows / 9,136 scene-object edges**, 38 root-dependency groups, three directed cross-root pairs/11 edges, 27 Canvas groups and zero serialized cross-scene references.
+- Evidence: `AuditReports/78-levelselector-presentation.md`. No Player build or broad gameplay Play Mode parity run. Working changes have not yet been committed or pushed.

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
 using SaveClass;
 using StartScene;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class LevelSelector : MonoBehaviour
 {
@@ -13,18 +13,9 @@ public class LevelSelector : MonoBehaviour
     public LevelDisPlay DisPlay3;
     public LevelDisPlay DisPlay4;
 
-    public Text Title;
-    public Text WeatherContent;
-    public Text PassNumContent;
-    public Text PassTimeContent;
-    public Text Difficulty;
-
     public GameObject IconPrefab;
-    public Transform IconGroup;
 
-    public Image AdvcBtn;
-    public Image MiniGBtn;
-    public Image PuzzBtn;
+    private ILevelSelectorPresentation presentation;
 
     public bool IsEasy = true;
 
@@ -37,21 +28,18 @@ public class LevelSelector : MonoBehaviour
     public LvSave SelectedLvSave { get; private set; }
 
     private GameManager gameManager;
-    private MapInfoIcon[] loadedIcons;
 
     private void Awake()
     {
         Instance = this;
         gameManager = GameManager.Instance;
-
-        if (AdvcBtn != null && AdvcBtn.material != null)
-            AdvcBtn.material = new Material(AdvcBtn.material);
-
-        if (MiniGBtn != null && MiniGBtn.material != null)
-            MiniGBtn.material = new Material(MiniGBtn.material);
-
-        if (PuzzBtn != null && PuzzBtn.material != null)
-            PuzzBtn.material = new Material(PuzzBtn.material);
+        ILevelSelectorPresentation[] providers = GetComponents<MonoBehaviour>()
+            .OfType<ILevelSelectorPresentation>().ToArray();
+        if (providers.Length == 1)
+            presentation = providers[0];
+        else
+            Debug.LogError("[LevelSelector] Expected exactly one same-object presentation provider.", this);
+        presentation?.InitializeCategoryMaterials();
     }
 
     public void StartAdvcGame()
@@ -82,19 +70,7 @@ public class LevelSelector : MonoBehaviour
     {
         IsEasy = !IsEasy;
 
-        if (Difficulty != null)
-        {
-            if (IsEasy)
-            {
-                Difficulty.text = "简单";
-                Difficulty.color = new Color32(101, 244, 36, 255);
-            }
-            else
-            {
-                Difficulty.text = "困难";
-                Difficulty.color = new Color32(244, 36, 39, 255);
-            }
-        }
+        presentation?.SetDifficulty(IsEasy);
 
         if (SelectedLvSave != null)
             DisLevelInfo(SelectedLvSave);
@@ -117,21 +93,13 @@ public class LevelSelector : MonoBehaviour
 
     private void ClearBtn()
     {
-        SetButtonBrightness(AdvcBtn, 1f);
-        SetButtonBrightness(MiniGBtn, 1f);
-        SetButtonBrightness(PuzzBtn, 1f);
-    }
-
-    private void SetButtonBrightness(Image button, float value)
-    {
-        if (button != null && button.material != null)
-            button.material.SetFloat("_Brightness", value);
+        presentation?.ResetCategoryButtons();
     }
 
     public void LoadAdventureBtn()
     {
         ClearBtn();
-        SetButtonBrightness(AdvcBtn, 1.4f);
+        presentation?.HighlightCategory(0);
 
         if (gameManager == null)
             gameManager = GameManager.Instance;
@@ -154,7 +122,7 @@ public class LevelSelector : MonoBehaviour
     public void LoadMiniGameBtn()
     {
         ClearBtn();
-        SetButtonBrightness(MiniGBtn, 1.4f);
+        presentation?.HighlightCategory(1);
 
         if (gameManager == null)
             gameManager = GameManager.Instance;
@@ -176,7 +144,7 @@ public class LevelSelector : MonoBehaviour
     public void LoadPuzzleBtn()
     {
         ClearBtn();
-        SetButtonBrightness(PuzzBtn, 1.4f);
+        presentation?.HighlightCategory(2);
 
         if (gameManager == null)
             gameManager = GameManager.Instance;
@@ -333,25 +301,11 @@ public class LevelSelector : MonoBehaviour
             passTime = info.HardPTime;
         }
 
-        if (Title != null)
-            Title.text = LV.Instance.LvName;
-
-        if (passNum <= 0 || passTime < 5)
-        {
-            if (PassNumContent != null)
-                PassNumContent.text = "未通过";
-
-            if (PassTimeContent != null)
-                PassTimeContent.text = "--:--";
-        }
-        else
-        {
-            if (PassNumContent != null)
-                PassNumContent.text = passNum + "次";
-
-            if (PassTimeContent != null)
-                PassTimeContent.text = FormatPassTime(passTime);
-        }
+        bool passed = passNum > 0 && passTime >= 5;
+        presentation?.SetLevelSummary(
+            LV.Instance.LvName,
+            passed ? passNum + "次" : "未通过",
+            passed ? FormatPassTime(passTime) : "--:--");
 
         CurrLvId = info.LvId;
 
@@ -369,25 +323,12 @@ public class LevelSelector : MonoBehaviour
 
     private void ClearMapIcons()
     {
-        if (IconGroup == null)
-            return;
-
-        loadedIcons = IconGroup.GetComponentsInChildren<MapInfoIcon>(true);
-
-        for (int i = 0; i < loadedIcons.Length; i++)
-        {
-            MapInfoIcon icon = loadedIcons[i];
-
-            if (icon != null)
-                Destroy(icon.gameObject);
-        }
-
-        loadedIcons = null;
+        presentation?.ClearMapIcons();
     }
 
     private void CreateMapIcons()
     {
-        if (IconGroup == null ||
+        if (presentation == null ||
             IconPrefab == null ||
             LV.Instance == null ||
             MapManager.Instance == null)
@@ -413,38 +354,13 @@ public class LevelSelector : MonoBehaviour
             if (mapBase == null)
                 continue;
 
-            GameObject iconObject = Instantiate(IconPrefab);
-            MapInfoIcon icon = iconObject != null
-                ? iconObject.GetComponent<MapInfoIcon>()
-                : null;
-
-            if (icon == null)
-            {
-                if (iconObject != null)
-                    Destroy(iconObject);
-
-                Debug.LogWarning("[LevelSelector] Map info icon prefab is missing MapInfoIcon.");
-                continue;
-            }
-
-            icon.CreateInit(
-                mapBase.GotoSprite,
-                isYes: true
-            );
-
-            icon.transform.SetParent(
-                IconGroup,
-                false
-            );
-
-            icon.transform.localScale = Vector3.one;
+            presentation.CreateMapIcon(IconPrefab, mapBase.GotoSprite);
         }
     }
 
     private void UpdateWeatherText()
     {
-        if (WeatherContent == null ||
-            LV.Instance == null)
+        if (presentation == null || LV.Instance == null)
         {
             return;
         }
@@ -469,7 +385,7 @@ public class LevelSelector : MonoBehaviour
         if (string.IsNullOrEmpty(weatherText))
             weatherText = " 晴朗";
 
-        WeatherContent.text = weatherText;
+        presentation.SetWeatherText(weatherText);
     }
 
     private string FormatPassTime(int seconds)
