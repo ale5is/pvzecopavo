@@ -89,6 +89,7 @@ Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,0,0,,0,0,
 Assets/Editor/StatsManagerPresentationMigration.cs,0,0,,0,0,
 Assets/Editor/StatsRecorderMigration.cs,0,0,,0,0,
 Assets/Editor/SwfManagerBootSceneMigration.cs,0,0,,0,0,
+Assets/Editor/TimetablePresentationMigration.cs,0,0,,0,0,
 Assets/Editor/UIFocusOverlayMigration.cs,0,0,,0,0,
 Assets/Editor/UIManagerFocusOverlayMigration.cs,0,0,,0,0,
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,0,0,,0,0,
@@ -379,6 +380,7 @@ Assets/Scripts/01_Gameplay/World/GridSelector.cs,0,0,,1,1,Assets/GameObject/Grid
 Assets/Scripts/01_Gameplay/World/ICustomMapPanelView.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/World/IFlagMeterView.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/World/IGoOtherMapView.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/World/ITimetableView.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/World/Iceroad.cs,0,0,,1,1,Assets/GameObject/Iceroad.prefab (1)
 Assets/Scripts/01_Gameplay/World/LV.cs,1,1,Assets/Scenes/GameplayWorld.unity (1),0,0,
 Assets/Scripts/01_Gameplay/World/LVFlag.cs,3,1,Assets/Scenes/GameplayUI.unity (3),1,1,Assets/GameObject/LVFlag.prefab (1)
@@ -669,6 +671,7 @@ Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,1,1,Assets/Scenes/Gamepla
 Assets/Scripts/05_UI/SlotMachine.cs,1,1,Assets/Scenes/CameraPresentation.unity (1),0,0,
 Assets/Scripts/05_UI/SlotMachineCard.cs,0,0,,0,0,
 Assets/Scripts/05_UI/StartButton.cs,2,1,Assets/Scenes/GameplayUI.unity (2),0,0,
+Assets/Scripts/05_UI/TimetableViewAdapter.cs,1,1,Assets/Scenes/GameplayUI.unity (1),0,0,
 Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,1,1,Assets/Scenes/GameplayUI.unity (1),0,0,
 Assets/Scripts/05_UI/UIPlantCard.cs,4,1,Assets/Scenes/GameplayUI.unity (4),1,1,Assets/GameObject/UICard.prefab (1)
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,0,0,,1,1,Assets/GameObject/cardAnimation.prefab (1)

@@ -2199,6 +2199,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Timetable",True,False,5,"Untagged","(-828.2, 631.1, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Timetable",True,False,5,"Untagged","(-828.2, 631.1, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Timetable",True,False,5,"Untagged","(-828.2, 631.1, 0)","(0, 0, 0)","(1, 1, 1)","Timetable","Assets/Scripts/01_Gameplay/World/Timetable.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Timetable",True,False,5,"Untagged","(-828.2, 631.1, 0)","(0, 0, 0)","(1, 1, 1)","TimetableViewAdapter","Assets/Scripts/05_UI/TimetableViewAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Timetable/Time",True,False,5,"Untagged","(37.6, 23.7, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Timetable/Time",True,False,5,"Untagged","(37.6, 23.7, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Timetable/Time",True,False,5,"Untagged","(37.6, 23.7, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.UI.Text","Packages/com.unity.ugui/Runtime/UI/Core/Text.cs"

@@ -1215,6 +1215,15 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - Latest exact graph: **12,917 rows / 9,147 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas subtree groups and zero serialized cross-scene edges. Canvas field inventory: 423 rows, six adapter-owned Image references and no stale `GobalEffManager.EffImages` rows. Unity inspected 13 scenes/250 prefabs; Missing Scripts: 0; two documented original SWF references remain unresolved.
 - Evidence: `AuditReports/92-global-effect-view.md`, `AuditReports/UnityEditor/GlobalEffectView-validation.log`, and `AuditReports/60-global-effect-state-service-ownership.csv`. No Player build or broad gameplay Play Mode parity run.
 
+## Timetable weather/time view adapter extraction — 2026-12-19
+
+- Original `Canvas/Battle/Timetable` GO `1367` and controller component `6193` remain unchanged. Same-object `TimetableViewAdapter` component `196579865` owns the eleven original UI bindings: TimeText `4790`, WeatherText `1370891949`, TemperatureText `1251857427`, WindText `1886223270`, WindPointer `4807`, TemptMeter `1041341942`, CurrWeather `889728513`, NextWeather `1656155659`, NextWeatherText `1153165809`, NextWeather2 `528173925`, NextWeather2Text `1141013865`.
+- `Timetable` retains its singleton, `IMapFocusPresentation`, weather state, wind settings and public update/sync methods. It resolves `ITimetableView` lazily so active Canvas-root `WeatherPresentationAdapter` calls remain valid before the Timetable hierarchy is enabled. The view adapter has no Awake/OnEnable dependency.
+- Full Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: PASS; `TimetablePresentationMigration` verified lazy pre-Awake dispatch, exact target IDs, weather/wind/forecast/temperature presentation and GameplayUI save/close/reopen. All registered validators completed.
+- Full Python Tools suite: **797/797 PASS** with `ResourceWarning` treated as an error; `compileall Tools`: PASS. SCRIPT_MAP: **741 C# paths**, zero missing metadata GUIDs/catalog rows/stale rows.
+- Latest exact graph: **12,919 rows / 9,148 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas subtree groups and zero serialized cross-scene edges. Canvas field inventory: 423 rows, eleven `TimetableViewAdapter` bindings and no stale Timetable view fields. Unity inspected 13 scenes/250 prefabs; Missing Scripts: 0; two pre-existing missing `FTRuntime.SwfClip._clip` references remain in Zombie_digger.prefab and PrototypeStaging.unity.
+- Evidence: `AuditReports/93-timetable-presentation.md`, `AuditReports/UnityEditor/TimetablePresentationMigration-validation.log`, and `AuditReports/UnityEditor/00-summary.md`. No Player build or broad gameplay Play Mode parity run.
+
 ## UIManager focus-overlay interface discovery — 2026-12-19
 
 - `UIManager` component `5764` on Canvas GO `914` no longer serializes the concrete `focusOverlayComponent` pointer. Its existing Awake composition now resolves exactly one `IUIFocusOverlay` provider, stores the interface owner, and clears it in `OnDestroy`.

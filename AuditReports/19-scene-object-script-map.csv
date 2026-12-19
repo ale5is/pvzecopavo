@@ -3614,6 +3614,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,1367,Timetable,2,4619,CanvasRenderer,,
 Assets/Scenes/GameplayUI.unity,914,Canvas,1367,Timetable,2,4619,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1367,Timetable,2,4619,MonoBehaviour,Assets/Scripts/01_Gameplay/World/Timetable.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1367,Timetable,2,4619,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,1367,Timetable,2,4619,MonoBehaviour,Assets/Scripts/05_UI/TimetableViewAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1368,CloseBtn,3,3900,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1368,CloseBtn,3,3900,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1368,CloseBtn,3,3900,MonoBehaviour,,1,5

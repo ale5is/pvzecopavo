@@ -1169,7 +1169,7 @@ Assets/Scenes/GameplayUI.unity,1358,card 9,5,1,CanvasRenderer;RectTransform;Mono
 Assets/Scenes/GameplayUI.unity,1359,FenceAddBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4441,4756,4806
 Assets/Scenes/GameplayUI.unity,1362,card 8,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4758,4548
 Assets/Scenes/GameplayUI.unity,1365,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4808,4759,
-Assets/Scenes/GameplayUI.unity,1367,Timetable,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/Timetable.cs;MonoBehaviour,4619,4760,4788;4293;4003;4539;4582;4351;3936;4297;4421;4443;3891;4436;4807
+Assets/Scenes/GameplayUI.unity,1367,Timetable,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/Timetable.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/TimetableViewAdapter.cs,4619,4760,4788;4293;4003;4539;4582;4351;3936;4297;4421;4443;3891;4436;4807
 Assets/Scenes/GameplayUI.unity,1368,CloseBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3900,4761,4083
 Assets/Scenes/GameplayUI.unity,1372,OverPanel,5,0,Animator;CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/OverPanel.cs,4619,4763,4142;4450
 Assets/Scenes/GameplayUI.unity,1373,CardButton (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4444,4764,4708

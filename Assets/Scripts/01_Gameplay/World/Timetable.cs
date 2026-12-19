@@ -1,8 +1,8 @@
+using System.Linq;
 using SocketSave;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.UI;
 
 public class Timetable : MonoBehaviour, IMapFocusPresentation
 {
@@ -13,25 +13,24 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
     private OnlineNetworkServer socketServer => OnlineNetworkServer.Instance;
     private NormalSprite normalSprite => NormalSprite.Instance;
 
-    [Header("UI")]
-    [SerializeField] private Text TimeText;
-    [SerializeField] private Text WeatherText;
-    [SerializeField] private Text TemperatureText;
-    [SerializeField] private Text WindText;
-    [SerializeField] private Transform WindPointer;
-    [SerializeField] private Image TemptMeter;
-    [SerializeField] private Image CurrWeather;
-    [SerializeField] private Image NextWeather;
-    [SerializeField] private Text NextWeatherText;
-    [SerializeField] private Image NextWeather2;
-    [SerializeField] private Text NextWeather2Text;
-
     [Header("Wind")]
     [SerializeField] private float maxShakeAngle = 30f;
     [SerializeField] private float shakeFrequency = 5f;
 
+    private ITimetableView view;
+    private bool viewResolved;
     private WhiteBalance whiteBalance;
     private float baseAngle;
+
+    private ITimetableView View
+    {
+        get
+        {
+            if (!viewResolved)
+                ResolveView();
+            return view;
+        }
+    }
 
     private float WindStrength =>
         WeatherStateRegistry.Current != null
@@ -41,8 +40,26 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
     private void Awake()
     {
         Instance = this;
+        ResolveView();
 
         TryBindCameraVolume();
+    }
+
+    private void ResolveView()
+    {
+        if (viewResolved)
+            return;
+
+        viewResolved = true;
+        ITimetableView[] views = GetComponents<MonoBehaviour>()
+            .OfType<ITimetableView>().ToArray();
+        if (views.Length != 1)
+        {
+            Debug.LogError("[Timetable] Expected exactly one same-object timetable view provider.", this);
+            return;
+        }
+
+        view = views[0];
     }
 
     private void OnEnable()
@@ -79,7 +96,8 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
     private void Update()
     {
         IWeatherStateProvider weatherState = WeatherStateRegistry.Current;
-        if (weatherState == null || WindPointer == null)
+        ITimetableView view = View;
+        if (weatherState == null || view == null || !view.HasWindPointer)
             return;
 
         float target = weatherState.WindTowardRight ? 0f : 180f;
@@ -91,11 +109,7 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
                 Mathf.Abs(target - baseAngle) * 5f * Time.deltaTime
             );
 
-        WindPointer.eulerAngles = new Vector3(
-            0f,
-            0f,
-            baseAngle + CalculateShake()
-        );
+        view.SetWindAngle(baseAngle + CalculateShake());
     }
 
     private float CalculateShake()
@@ -117,37 +131,40 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
 
     public void UpdateTime(int time)
     {
-        if (TimeText != null)
-            TimeText.text = $"{time / 60:00}:{time % 60:00}";
+        ITimetableView view = View;
+        if (view != null)
+            view.SetTimeText($"{time / 60:00}:{time % 60:00}");
     }
 
     public void UpdateWeather()
     {
         IWeatherStateProvider weatherState = WeatherStateRegistry.Current;
-        if (weatherState == null || normalSprite == null ||
-            WeatherText == null || WindText == null || CurrWeather == null)
+        ITimetableView view = View;
+        if (weatherState == null || normalSprite == null || view == null || !view.HasCurrentWeatherTargets)
             return;
 
         int rain = weatherState.RainScale;
         int snow = weatherState.SnowScale;
         int hail = weatherState.HailScale;
 
+        string weatherLabel;
+        Sprite weatherIcon;
         if (weatherState.IsThunder)
         {
-            WeatherText.text = "雷雨";
-            CurrWeather.sprite = normalSprite.ThunderRain;
+            weatherLabel = "雷雨";
+            weatherIcon = normalSprite.ThunderRain;
         }
         else if (rain > 0)
         {
-            WeatherText.text = rain <= 4 ? "小雨" : rain <= 7 ? "中雨" : "大雨";
-            CurrWeather.sprite = rain <= 4
+            weatherLabel = rain <= 4 ? "小雨" : rain <= 7 ? "中雨" : "大雨";
+            weatherIcon = rain <= 4
                 ? normalSprite.SmallRain
                 : normalSprite.MidRain;
         }
         else if (snow > 0)
         {
-            WeatherText.text = snow <= 4 ? "小雪" : snow <= 7 ? "中雪" : "大雪";
-            CurrWeather.sprite = snow <= 4
+            weatherLabel = snow <= 4 ? "小雪" : snow <= 7 ? "中雪" : "大雪";
+            weatherIcon = snow <= 4
                 ? normalSprite.SmallSnow
                 : snow <= 7
                     ? normalSprite.MidSnow
@@ -155,8 +172,8 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
         }
         else if (hail > 0)
         {
-            WeatherText.text = hail <= 4 ? "轻雹" : hail <= 7 ? "中雹" : "重雹";
-            CurrWeather.sprite = hail <= 4
+            weatherLabel = hail <= 4 ? "轻雹" : hail <= 7 ? "中雹" : "重雹";
+            weatherIcon = hail <= 4
                 ? normalSprite.SmallHail
                 : hail <= 7
                     ? normalSprite.MidHail
@@ -164,11 +181,11 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
         }
         else
         {
-            WeatherText.text = "晴朗";
-            CurrWeather.sprite = normalSprite.Clear;
+            weatherLabel = "晴朗";
+            weatherIcon = normalSprite.Clear;
         }
 
-        WindText.text = weatherState.WindScale.ToString();
+        view.SetCurrentWeather(weatherLabel, weatherIcon, weatherState.WindScale.ToString());
     }
 
     public void UpdateWeatherReport()
@@ -176,36 +193,41 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
         if (lv == null || normalSprite == null)
             return;
 
-        NextWeatherText.text = "";
-        NextWeather2Text.text = "";
+        ITimetableView view = View;
+        if (view != null)
+            view.ClearWeatherReportText();
 
         if (lv.LoadWeathers.Count > 0)
         {
             SetReport(
-                NextWeather,
+                view,
+                0,
                 lv.LoadWeathers[0].type,
-                lv.LoadWeathers[0].scale,
-                NextWeatherText
+                lv.LoadWeathers[0].scale
             );
 
             if (lv.LoadWeathers.Count > 1)
             {
                 SetReport(
-                    NextWeather2,
+                    view,
+                    1,
                     lv.LoadWeathers[1].type,
-                    lv.LoadWeathers[1].scale,
-                    NextWeather2Text
+                    lv.LoadWeathers[1].scale
                 );
             }
             else
             {
-                NextWeather2.sprite = normalSprite.NoWeather;
+                if (view != null)
+                    view.SetWeatherReport(1, normalSprite.NoWeather, "", true);
             }
         }
         else
         {
-            NextWeather.sprite = normalSprite.NoWeather;
-            NextWeather2.sprite = normalSprite.NoWeather;
+            if (view != null)
+            {
+                view.SetWeatherReport(0, normalSprite.NoWeather, "", true);
+                view.SetWeatherReport(1, normalSprite.NoWeather, "", true);
+            }
         }
 
         if (gameManager == null || !gameManager.isServer || socketServer == null)
@@ -228,77 +250,82 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
         socketServer.SynTimeTable(syn);
     }
 
-    private void SetReport(
-        Image image,
-        WeatherType type,
-        int scale,
-        Text text)
+    private void SetReport(ITimetableView view, int slot, WeatherType type, int scale)
     {
-        if (image == null || text == null || normalSprite == null)
+        if (view == null || normalSprite == null)
             return;
 
-        text.text = "";
+        string text = "";
+        Sprite icon = null;
+        bool updateIcon = false;
 
         switch (type)
         {
             case WeatherType.Nope:
-                image.sprite = normalSprite.NoWeather;
+                icon = normalSprite.NoWeather;
+                updateIcon = true;
                 break;
 
             case WeatherType.Clear:
-                image.sprite = normalSprite.Clear;
+                icon = normalSprite.Clear;
+                updateIcon = true;
                 break;
 
             case WeatherType.Rain:
-                image.sprite = scale <= 4
+                icon = scale <= 4
                     ? normalSprite.SmallRain
                     : normalSprite.MidRain;
+                updateIcon = true;
                 break;
 
             case WeatherType.Thunder:
-                image.sprite = normalSprite.ThunderRain;
+                icon = normalSprite.ThunderRain;
+                updateIcon = true;
                 break;
 
             case WeatherType.Snow:
-                image.sprite = scale <= 4
+                icon = scale <= 4
                     ? normalSprite.SmallSnow
                     : scale <= 7
                         ? normalSprite.MidSnow
                         : normalSprite.BigSnow;
+                updateIcon = true;
                 break;
 
             case WeatherType.Wind:
-                text.text = scale.ToString();
-                image.sprite = normalSprite.Wind;
+                text = scale.ToString();
+                icon = normalSprite.Wind;
+                updateIcon = true;
                 break;
 
             case WeatherType.Hail:
-                image.sprite = scale <= 4
+                icon = scale <= 4
                     ? normalSprite.SmallHail
                     : scale <= 7
                         ? normalSprite.MidHail
                         : normalSprite.BigHail;
+                updateIcon = true;
                 break;
         }
+
+        view.SetWeatherReport(slot, icon, text, updateIcon);
     }
 
     public void UpdateTempt(MapBase tempt)
     {
+        ITimetableView view = View;
         if (tempt == null ||
             tempt != MapFocusRegistry.FocusedMap ||
-            TemptMeter == null ||
-            TemperatureText == null ||
+            view == null || !view.HasTemperatureTargets ||
             whiteBalance == null)
             return;
 
         float temperature = tempt.CurrTempt;
 
-        TemptMeter.color = temperature > 0f
+        Color meterColor = temperature > 0f
             ? new Color(1f, 0.5f, 0f)
             : new Color(0.51f, 0.94f, 1f);
-
-        TemptMeter.fillAmount = Mathf.Abs(temperature) / 50f;
-        TemperatureText.text = ((int)temperature).ToString();
+        view.SetTemperature(meterColor, Mathf.Abs(temperature) / 50f, ((int)temperature).ToString());
 
         float value = (int)temperature;
 
@@ -325,18 +352,8 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
         if (syn == null)
             return;
 
-        SetReport(
-            NextWeather,
-            syn.type,
-            syn.WeSc,
-            NextWeatherText
-        );
-
-        SetReport(
-            NextWeather2,
-            syn.type2,
-            syn.WeSc2,
-            NextWeather2Text
-        );
+        ITimetableView view = View;
+        SetReport(view, 0, syn.type, syn.WeSc);
+        SetReport(view, 1, syn.type2, syn.WeSc2);
     }
 }

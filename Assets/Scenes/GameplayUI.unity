@@ -13715,6 +13715,7 @@ GameObject:
   - component: {fileID: 3748}
   - component: {fileID: 6194}
   - component: {fileID: 6193}
+  - component: {fileID: 196579865}
   m_Layer: 5
   m_Name: Timetable
   m_TagString: Untagged
@@ -51131,17 +51132,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8d2be01024b744008df5d54305a69549, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  TimeText: {fileID: 4790}
-  WeatherText: {fileID: 1370891949}
-  TemperatureText: {fileID: 1251857427}
-  WindText: {fileID: 1886223270}
-  WindPointer: {fileID: 4807}
-  TemptMeter: {fileID: 1041341942}
-  CurrWeather: {fileID: 889728513}
-  NextWeather: {fileID: 1656155659}
-  NextWeatherText: {fileID: 1153165809}
-  NextWeather2: {fileID: 528173925}
-  NextWeather2Text: {fileID: 1141013865}
   maxShakeAngle: 30
   shakeFrequency: 5
 --- !u!114 &6194
@@ -56327,6 +56317,29 @@ MonoBehaviour:
   - {fileID: 4600}
   - {fileID: 1196264698}
   - {fileID: 1170117393}
+--- !u!114 &196579865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d36bfed5d0114028ae6dad2c649bd770, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  timeText: {fileID: 4790}
+  weatherText: {fileID: 1370891949}
+  temperatureText: {fileID: 1251857427}
+  windText: {fileID: 1886223270}
+  windPointer: {fileID: 4807}
+  temperatureMeter: {fileID: 1041341942}
+  currentWeather: {fileID: 889728513}
+  nextWeather: {fileID: 1656155659}
+  nextWeatherText: {fileID: 1153165809}
+  nextWeather2: {fileID: 528173925}
+  nextWeather2Text: {fileID: 1141013865}
 --- !u!114 &203046035
 MonoBehaviour:
   m_ObjectHideFlags: 0

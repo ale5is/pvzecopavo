@@ -514,6 +514,34 @@ for _index, (_target_name, _target_id) in enumerate(_GLOBAL_EFFECT_VIEW_BINDINGS
         "dependency_class": "same Canvas subtree",
     })
 
+_TIMETABLE_VIEW_BINDINGS = (
+    ("TimeText", "timeText", "Canvas/Battle/Timetable/Time", "UnityEngine.UI.Text", "4790"),
+    ("WeatherText", "weatherText", "Canvas/Battle/Timetable/Weather", "UnityEngine.UI.Text", "1370891949"),
+    ("TemperatureText", "temperatureText", "Canvas/Battle/Timetable/Temperature", "UnityEngine.UI.Text", "1251857427"),
+    ("WindText", "windText", "Canvas/Battle/Timetable/WindScale", "UnityEngine.UI.Text", "1886223270"),
+    ("WindPointer", "windPointer", "Canvas/Battle/Timetable/WindPointer", "UnityEngine.RectTransform", "4807"),
+    ("TemptMeter", "temperatureMeter", "Canvas/Battle/Timetable/TemptMeter", "UnityEngine.UI.Image", "1041341942"),
+    ("CurrWeather", "currentWeather", "Canvas/Battle/Timetable/CurrWeather", "UnityEngine.UI.Image", "889728513"),
+    ("NextWeather", "nextWeather", "Canvas/Battle/Timetable/NextWeather", "UnityEngine.UI.Image", "1656155659"),
+    ("NextWeatherText", "nextWeatherText", "Canvas/Battle/Timetable/NextWeatherText", "UnityEngine.UI.Text", "1153165809"),
+    ("NextWeather2", "nextWeather2", "Canvas/Battle/Timetable/NextWeather2", "UnityEngine.UI.Image", "528173925"),
+    ("NextWeather2Text", "nextWeather2Text", "Canvas/Battle/Timetable/NextWeather2Text", "UnityEngine.UI.Text", "1141013865"),
+)
+for _old_field, _new_field, _target_path, _target_type, _target_id in _TIMETABLE_VIEW_BINDINGS:
+    MIGRATIONS.append({
+        "old_source": ("Timetable", _old_field),
+        "new_source": ("TimetableViewAdapter", _new_field),
+        "old_source_path": "Canvas/Battle/Timetable",
+        "new_source_path": "Canvas/Battle/Timetable",
+        "source_path": "Canvas/Battle/Timetable",
+        "source_subtree": "Battle",
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "target_type": _target_type,
+        "target_subtree": "Battle",
+        "dependency_class": "same Canvas subtree",
+    })
+
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("ChatTextGroup", "ChatTextPrefab"),
     "new_source": ("ChatTextGroupPresentationAdapter", "chatTextPrefab"),

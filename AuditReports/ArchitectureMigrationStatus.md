@@ -354,3 +354,13 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 - Focused global-effect tests **15/15 PASS**; full Python Tools suite **790/790 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` PASS. SCRIPT_MAP: **738 C# paths**, zero missing metadata GUIDs/catalog rows/stale rows.
 - Exact graph: **12,917 rows / 9,147 scene-object edges**, 38 root groups, three cross-root pairs/11 edges, 27 Canvas groups and zero serialized cross-scene references. Canvas field inventory has six adapter-owned image bindings and no stale controller rows.
 - Evidence: `AuditReports/92-global-effect-view.md`, `AuditReports/UnityEditor/GlobalEffectView-validation.log`, and `AuditReports/60-global-effect-state-service-ownership.csv`. No Player build or broad gameplay Play Mode parity run.
+
+## Timetable weather/time view ownership extraction (2026-12-19)
+
+- Original `Canvas/Battle/Timetable` GameObject `1367` and controller component `6193` remain unchanged. Same-object `TimetableViewAdapter` component `196579865` now owns the eleven original Text/Image/Transform targets; `Timetable` consumes them through `ITimetableView` and no longer serializes UI references or imports `UnityEngine.UI`.
+- Lazy same-object provider resolution preserves calls from the existing Canvas-root `WeatherPresentationAdapter` while Timetable is hierarchy-inactive. The adapter is lifecycle-neutral; controller singleton, map-focus contract, weather state, wind settings, forecast logic and public methods remain.
+- Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS; `TimetablePresentationMigration` verified the pre-Awake inactive call path, all eleven exact scene references, current weather/wind/forecast/temperature view operations and GameplayUI save/close/reopen. All other registered validators completed.
+- Full Python Tools suite **797/797 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` PASS. SCRIPT_MAP: **741 C# paths**, zero missing metadata GUIDs/catalog rows/stale rows.
+- Exact graph: **12,919 rows / 9,148 scene-object edges**, 38 root groups, three cross-root pairs/11 edges, 27 Canvas groups and zero serialized cross-scene references. Canvas field inventory has eleven adapter-owned Timetable view bindings and no stale controller view rows.
+- Unity inspected 13 scenes/250 prefabs; Missing Scripts: 0. Two pre-existing missing `FTRuntime.SwfClip._clip` references remain in Zombie_digger.prefab and PrototypeStaging.unity.
+- Evidence: `AuditReports/93-timetable-presentation.md`, `AuditReports/UnityEditor/TimetablePresentationMigration-validation.log`, and `AuditReports/UnityEditor/00-summary.md`. No Player build or broad gameplay Play Mode parity run.

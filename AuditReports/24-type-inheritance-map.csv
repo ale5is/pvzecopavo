@@ -128,6 +128,7 @@ Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,TestProvider,IPlantW
 Assets/Editor/StatsManagerPresentationMigration.cs,StatsManagerPresentationMigration,,12
 Assets/Editor/StatsRecorderMigration.cs,StatsRecorderMigration,,12
 Assets/Editor/SwfManagerBootSceneMigration.cs,SwfManagerBootSceneMigration,,18
+Assets/Editor/TimetablePresentationMigration.cs,TimetablePresentationMigration,,18
 Assets/Editor/UIFocusOverlayMigration.cs,UIFocusOverlayMigration,,12
 Assets/Editor/UIManagerFocusOverlayMigration.cs,provider,,14
 Assets/Editor/UIManagerFocusOverlayMigration.cs,UIManagerFocusOverlayMigration,,16
@@ -406,6 +407,7 @@ Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,SkyManagerGameplayPortsAd
 Assets/Scripts/05_UI/SlotMachine.cs,SlotMachine,MonoBehaviour,6
 Assets/Scripts/05_UI/SlotMachineCard.cs,SlotMachineCard,,4
 Assets/Scripts/05_UI/StartButton.cs,StartButton,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",5
+Assets/Scripts/05_UI/TimetableViewAdapter.cs,TimetableViewAdapter,"MonoBehaviour, ITimetableView",5
 Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,UIFocusOverlayAdapter,"MonoBehaviour, IUIFocusOverlay",8
 Assets/Scripts/05_UI/UIPlantCard.cs,UIPlantCard,MonoBehaviour,5
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,UIPlantCardAnimation,MonoBehaviour,6
@@ -556,6 +558,7 @@ Assets/Scripts/01_Gameplay/World/Iceroad.cs,Iceroad,MonoBehaviour,5
 Assets/Scripts/01_Gameplay/World/ICustomMapPanelView.cs,ICustomMapPanelView,,4
 Assets/Scripts/01_Gameplay/World/IFlagMeterView.cs,IFlagMeterView,,7
 Assets/Scripts/01_Gameplay/World/IGoOtherMapView.cs,IGoOtherMapView,,6
+Assets/Scripts/01_Gameplay/World/ITimetableView.cs,ITimetableView,,6
 Assets/Scripts/01_Gameplay/World/Ladder.cs,Ladder,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/World/LawnMower.cs,LawnMower,MonoBehaviour,7
 Assets/Scripts/01_Gameplay/World/LevelDefinitionCatalog.cs,LevelDefinitionCatalog,,7
