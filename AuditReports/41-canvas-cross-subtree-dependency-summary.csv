@@ -5,7 +5,7 @@ Battle,108,35,28,45,0,18,4,41,0,Canvas;GameManager;Hammer | MultiplayerScene;Mai
 Chatbox,3,2,0,2,0,0,1,0,0,Canvas
 CodeButton,3,1,0,1,0,0,2,0,0,Canvas
 ConfirmPanel,3,3,0,3,0,0,0,0,0,Canvas
-CreatePanel,31,9,16,25,0,0,0,6,0,Canvas;Canvas | AlmanacScence
+CreatePanel,31,31,0,30,0,0,0,0,0,Canvas
 CustomLevel,12,11,0,11,0,0,1,0,0,Canvas
 CustomMap,7,6,0,6,0,0,1,0,0,Canvas
 EditUser,2,2,0,2,0,0,0,0,0,Canvas

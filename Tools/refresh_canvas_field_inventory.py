@@ -353,6 +353,53 @@ for _old_field, (_new_field, _target_path, _target_type, _target_id) in _PVP_SEL
         "dependency_class": "same Canvas subtree",
     })
 
+_CREATE_PANEL_BINDINGS = {
+    "OpenBtn": ("openBtn", "Canvas/CreateBtn", "UnityEngine.RectTransform", "4581"),
+    "BtnPage": ("btnPage", "Canvas/CreatePanel/MainBtn===", "UnityEngine.RectTransform", "4618"),
+    "NormalPage": ("normalPage", "Canvas/CreatePanel/Normal", "UnityEngine.RectTransform", "4490"),
+    "TimePage": ("timePage", "Canvas/CreatePanel/TimeWeather", "UnityEngine.RectTransform", "4593"),
+    "MapPage": ("mapPage", "Canvas/CreatePanel/Map", "UnityEngine.RectTransform", "4435"),
+    "EntityPage": ("entityPage", "Canvas/CreatePanel/Entity", "UnityEngine.RectTransform", "4296"),
+    "CustomBtnPage": ("customBtnPage", "Canvas/CreatePanel/CustomMapBtn===", "UnityEngine.RectTransform", "4391"),
+    "InfoPage": ("infoPage", "Canvas/CreatePanel/CustomMapInfo", "UnityEngine.RectTransform", "3971"),
+    "TilePage": ("tilePage", "Canvas/CreatePanel/CustomMapTile", "UnityEngine.RectTransform", "4333"),
+    "DecorationPage": ("decorationPage", "Canvas/CreatePanel/CustomMapDecoration", "UnityEngine.RectTransform", "4441"),
+    "StopTimeBox": ("stopTimeBox", "Canvas/CreatePanel/TimeWeather/StopButton", "UnityEngine.UI.Image", "971452368"),
+    "WeatherSlider": ("weatherSlider", "Canvas/CreatePanel/TimeWeather/WeatherSlider", "UnityEngine.UI.Slider", "1154229533"),
+    "WindSlider": ("windSlider", "Canvas/CreatePanel/TimeWeather/WindSlider", "UnityEngine.UI.Slider", "194762229"),
+    "WeatherScaleText": ("weatherScaleText", "Canvas/CreatePanel/TimeWeather/ScaleText2", "UnityEngine.UI.Text", "2018545005"),
+    "WindScaleText": ("windScaleText", "Canvas/CreatePanel/TimeWeather/WindScaleText", "UnityEngine.UI.Text", "4239"),
+    "SelectedGridText": ("selectedGridText", "Canvas/CreatePanel/Map/SeletedNumText", "UnityEngine.UI.Text", "1183506835"),
+    "SelectedPlantText": ("selectedPlantText", "Canvas/CreatePanel/Map/PlantText", "UnityEngine.UI.Text", "630221415"),
+    "SelectedZombieText": ("selectedZombieText", "Canvas/CreatePanel/Map/ZombieText", "UnityEngine.UI.Text", "4073"),
+    "EntityNameText": ("entityNameText", "Canvas/CreatePanel/Entity/NameText", "UnityEngine.UI.Text", "1850347759"),
+    "EntityHpText": ("entityHpText", "Canvas/CreatePanel/Entity/HpValueText", "UnityEngine.UI.Text", "1990977654"),
+    "EntityHpInput": ("entityHpInput", "Canvas/CreatePanel/Entity/HpInputField", "UnityEngine.UI.InputField", "2114400728"),
+    "EntitySpeedText": ("entitySpeedText", "Canvas/CreatePanel/Entity/SpeedValueText", "UnityEngine.UI.Text", "3850"),
+    "SpeedSlider": ("speedSlider", "Canvas/CreatePanel/Entity/SpeedSlider", "UnityEngine.UI.Slider", "1991241122"),
+    "EntityAttackText": ("entityAttackText", "Canvas/CreatePanel/Entity/AttackValueText", "UnityEngine.UI.Text", "3861"),
+    "AttackSlider": ("attackSlider", "Canvas/CreatePanel/Entity/AttackSlider", "UnityEngine.UI.Slider", "1622776009"),
+    "MapNameInput": ("mapNameInput", "Canvas/CreatePanel/CustomMapInfo/NameInputField", "UnityEngine.UI.InputField", "1886078027"),
+    "MapBriefInput": ("mapBriefInput", "Canvas/CreatePanel/CustomMapInfo/BriefInputField", "UnityEngine.UI.InputField", "986700555"),
+    "SelectedGridText2": ("selectedGridText2", "Canvas/CreatePanel/CustomMapTile/SeletedNumText", "UnityEngine.UI.Text", "1065518107"),
+    "HouseTypeText": ("houseTypeText", "Canvas/CreatePanel/CustomMapDecoration/HouseTypeText", "UnityEngine.UI.Text", "1296626223"),
+    "FenceTypeText": ("fenceTypeText", "Canvas/CreatePanel/CustomMapDecoration/FenceTypeText", "UnityEngine.UI.Text", "1774049812"),
+    "FenceBackTypeText": ("fenceBackTypeText", "Canvas/CreatePanel/CustomMapDecoration/FenceBackTypeText", "UnityEngine.UI.Text", "125443093"),
+}
+for _old_field, (_new_field, _target_path, _target_type, _target_id) in _CREATE_PANEL_BINDINGS.items():
+    _target_subtree = "CreateBtn" if _old_field == "OpenBtn" else "CreatePanel"
+    MIGRATIONS.append({
+        "old_source": ("CreatePanel", _old_field),
+        "new_source": ("CreatePanelPresentationAdapter", _new_field),
+        "target_type": _target_type,
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "source_path": "Canvas/CreatePanel",
+        "source_subtree": "CreatePanel",
+        "target_subtree": _target_subtree,
+        "dependency_class": "cross-subtree sibling CreateBtn" if _old_field == "OpenBtn" else "same Canvas subtree",
+    })
+
 _EXISTING_VIEW_BINDINGS = {
     ("ChatInput", "InputField"): ("ChatInputPresentationAdapter", "inputField", "Canvas/Chatbox/InputField", "Chatbox", "UnityEngine.UI.InputField", "2015389942"),
     ("AddUser", "Errortext"): ("AddUserPresentationAdapter", "errorText", "Canvas/AddUser/Errortext", "AddUser", "UnityEngine.UI.Text", "83239908"),

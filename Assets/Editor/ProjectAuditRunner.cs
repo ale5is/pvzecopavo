@@ -115,6 +115,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.CustomMapPanelPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.StatsManagerPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.PvPSelectorPresentationMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.CreatePanelPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.MultiplayerSceneMigration.ValidateCurrentProject();
             Pavo.EditorAudit.CoreServicesSceneMigration.ValidateCurrentProject();
             Pavo.EditorAudit.WorldRuntimeSceneMigration.ValidateCurrentProject();

@@ -2536,6 +2536,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CreatePanel",True,True,5,"Untagged","(-716, 33, 0)","(0, 0, 0)","(0, 1, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CreatePanel",True,True,5,"Untagged","(-716, 33, 0)","(0, 0, 0)","(0, 1, 0)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CreatePanel",True,True,5,"Untagged","(-716, 33, 0)","(0, 0, 0)","(0, 1, 0)","CreatePanel","Assets/Scripts/05_UI/CreatePanel.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/CreatePanel",True,True,5,"Untagged","(-716, 33, 0)","(0, 0, 0)","(0, 1, 0)","CreatePanelPresentationAdapter","Assets/Scripts/05_UI/CreatePanelPresentationAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CreatePanel/MainBtn===",True,True,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CreatePanel/MainBtn===/NormalButton",True,True,5,"Untagged","(-155, 290, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CreatePanel/MainBtn===/NormalButton",True,True,5,"Untagged","(-155, 290, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.CanvasRenderer",""
