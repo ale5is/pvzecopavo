@@ -25,53 +25,38 @@ def build_report(rows):
     scene_rows = [row for row in rows if row["scene_path"] == "Assets/Scenes/GameplayUI.unity"]
     adapter_rows = [
         row for row in scene_rows
-        if row["source_component_type"] == "UIManager" and row["property_path"] == "focusOverlayComponent"
-    ]
-    if len(adapter_rows) != 1:
-        raise ValueError("Expected exactly one UIManager.focusOverlayComponent binding; found %d" % len(adapter_rows))
-    adapter = adapter_rows[0]
-    if adapter["target_type"] != "UIFocusOverlayAdapter" or local_id(adapter["source_component_file_id"]) != "5764":
-        raise ValueError("UIManager focus overlay adapter identity changed")
-    adapter_id = local_id(adapter["target_component_file_id"])
-    if not adapter_id:
-        raise ValueError("UIManager focus overlay adapter component fileID is missing")
-
-    root_rows = [
-        row for row in scene_rows
         if row["source_component_type"] == "UIFocusOverlayAdapter" and row["property_path"] == "overlayRoot"
     ]
-    if len(root_rows) != 1:
-        raise ValueError("Expected exactly one UIFocusOverlayAdapter.overlayRoot binding; found %d" % len(root_rows))
-    root = root_rows[0]
-    if root["target_type"] != "UnityEngine.GameObject" or local_id(root["target_global_object_id"]) != "1243":
+    if len(adapter_rows) != 1:
+        raise ValueError("Expected exactly one UIFocusOverlayAdapter.overlayRoot binding; found %d" % len(adapter_rows))
+    adapter = adapter_rows[0]
+    if (local_id(adapter["source_component_file_id"]) != "196579831" or
+            adapter["target_type"] != "UnityEngine.GameObject" or
+            local_id(adapter["target_global_object_id"]) != "1243"):
         raise ValueError("Overlay adapter no longer owns the original BackPanel GameObject")
-    if local_id(root["source_component_file_id"]) != adapter_id:
-        raise ValueError("Overlay root binding belongs to a different adapter")
 
     legacy = [
         row for row in scene_rows
-        if row["source_component_type"] == "UIManager" and row["property_path"] in {"UIBackground", "UIBackgroundImage"}
+        if row["source_component_type"] == "UIManager" and row["property_path"] in {"focusOverlayComponent", "UIBackground", "UIBackgroundImage"}
     ]
     if legacy:
-        raise ValueError("Legacy UIManager background fields remain in the scene graph")
+        raise ValueError("Legacy UIManager focus-overlay fields remain in the scene graph")
 
-    output = []
-    for row, contract in ((adapter, "IUIFocusOverlay"), (root, "IUIFocusOverlay")):
-        output.append({
-            "scene_path": row["scene_path"],
-            "source_root": row["source_root"],
-            "source_gameobject_path": row["source_gameobject_path"],
-            "source_component_type": row["source_component_type"],
-            "source_component_file_id": row["source_component_file_id"],
-            "source_component_local_file_id": local_id(row["source_component_file_id"]),
-            "property_path": row["property_path"],
-            "target_type": row["target_type"],
-            "target_name": row["target_name"],
-            "target_gameobject_path": row["target_gameobject_path"],
-            "target_global_object_id": row["target_global_object_id"],
-            "target_local_file_id": local_id(row["target_global_object_id"]),
-            "port_contract": contract,
-        })
+    output = [{
+            "scene_path": adapter["scene_path"],
+            "source_root": adapter["source_root"],
+            "source_gameobject_path": adapter["source_gameobject_path"],
+            "source_component_type": adapter["source_component_type"],
+            "source_component_file_id": adapter["source_component_file_id"],
+            "source_component_local_file_id": local_id(adapter["source_component_file_id"]),
+            "property_path": adapter["property_path"],
+            "target_type": adapter["target_type"],
+            "target_name": adapter["target_name"],
+            "target_gameobject_path": adapter["target_gameobject_path"],
+            "target_global_object_id": adapter["target_global_object_id"],
+            "target_local_file_id": local_id(adapter["target_global_object_id"]),
+            "port_contract": "IUIFocusOverlay",
+        }]
     return output
 
 

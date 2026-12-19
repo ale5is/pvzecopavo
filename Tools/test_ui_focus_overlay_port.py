@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import unittest
 
+from generate_ui_focus_overlay_port_report import build_report
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -121,6 +123,16 @@ class UIFocusOverlayPortTests(unittest.TestCase):
         self.assertEqual({"overlayRoot"}, {row["property_path"] for row in rows})
         self.assertEqual({"IUIFocusOverlay"}, {row["port_contract"] for row in rows})
         self.assertEqual({str(self.adapter_id)}, {row["source_component_local_file_id"] for row in rows})
+
+    def test_report_generator_tracks_runtime_interface_owner_after_manager_field_removal(self):
+        with (ROOT / "AuditReports/42-scene-reference-graph.csv").open(encoding="utf-8-sig", newline="") as stream:
+            graph_rows = list(csv.DictReader(stream))
+        rows = build_report(graph_rows)
+        self.assertEqual(1, len(rows))
+        self.assertEqual("UIFocusOverlayAdapter", rows[0]["source_component_type"])
+        self.assertEqual("196579831", rows[0]["source_component_local_file_id"])
+        self.assertEqual("overlayRoot", rows[0]["property_path"])
+        self.assertEqual("1243", rows[0]["target_local_file_id"])
 
     def test_curated_canvas_field_inventory_uses_the_new_backpanel_owner(self):
         old = [row for row in self.canvas_fields
