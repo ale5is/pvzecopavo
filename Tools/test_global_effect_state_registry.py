@@ -17,6 +17,8 @@ class GlobalEffectStateRegistryTests(unittest.TestCase):
         cls.registry = (scripts / "GlobalEffectStateRegistry.cs").read_text(encoding="utf-8")
         cls.service = (scripts / "GlobalEffectStateService.cs").read_text(encoding="utf-8")
         cls.presenter = (scripts / "GobalEffManager.cs").read_text(encoding="utf-8")
+        cls.view_contract = (scripts / "IGlobalEffectView.cs").read_text(encoding="utf-8")
+        cls.view_adapter = (scripts / "GlobalEffectViewAdapter.cs").read_text(encoding="utf-8")
         cls.gameplay_files = [
             *Path(ROOT / "Assets/Scripts/01_Gameplay/Plants").rglob("*.cs"),
             *Path(ROOT / "Assets/Scripts/01_Gameplay/Zombies").rglob("*.cs"),
@@ -71,6 +73,14 @@ class GlobalEffectStateRegistryTests(unittest.TestCase):
         self.assertNotIn("CurrEffects", self.presenter)
         self.assertNotIn("ResetSpeedRate", self.presenter)
         self.assertNotIn("CameraControl", self.presenter)
+
+    def test_effpanel_icon_serialization_is_owned_by_the_same_object_view_adapter(self):
+        self.assertIn("public interface IGlobalEffectView", self.view_contract)
+        self.assertIn("IReadOnlyList<Image> EffImages { get; }", self.view_contract)
+        self.assertIn("[SerializeField] private List<Image> effImages", self.view_adapter)
+        self.assertIn("IReadOnlyList<Image> IGlobalEffectView.EffImages => effImages", self.view_adapter)
+        self.assertIn("OfType<IGlobalEffectView>()", self.presenter)
+        self.assertNotIn("[SerializeField]", self.presenter)
 
     def test_all_plant_and_zombie_queries_use_the_registry(self):
         registry_calls = sum(source.count("GlobalEffectStateRegistry.IsActive(") for source in self.gameplay.values())

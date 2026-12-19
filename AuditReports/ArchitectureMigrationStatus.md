@@ -344,3 +344,13 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 - Full Python Tools suite: **782/782 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` PASS. SCRIPT_MAP: **735 C# paths**, zero missing metadata GUIDs/catalog rows/stale rows.
 - Exact graph: **12,915 rows / 9,146 scene-object edges**, 38 root groups, three cross-root pairs/11 edges, 27 Canvas groups and zero serialized cross-scene references. No remaining serialized `UIManager.focusOverlayComponent` edge.
 - Evidence: `AuditReports/91-ui-manager-focus-overlay.md` and `AuditReports/UnityEditor/UIManagerFocusOverlay-validation.log`. No Player build or broad gameplay Play Mode parity run.
+
+## Global-effect icon view ownership extraction (2026-12-19)
+
+- Original EffPanel GameObject `231` and `GobalEffManager` component `5086` remain unchanged. New same-object `GlobalEffectViewAdapter` component `196579864` owns the six original Image references; the controller consumes them through `IGlobalEffectView` and no longer serializes `EffImages`.
+- `GobalEffManager` retains its singleton, registry event subscription/unsubscription, `IGlobalEffectPresentation` and public query/refresh compatibility methods. The original six Image targets and visual/layout state are unchanged; no external `EffImages` consumer or persistent UnityEvent target exists.
+- Updated `GlobalEffectStateServiceMigration` to inspect the adapter-owned list in both project validation and preview fixtures. Its ownership report now attributes the six serialized image references to `GlobalEffectViewAdapter`.
+- Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS; `GlobalEffectViewMigration` verified all six exact references, icon clearing, lifecycle neutrality and GameplayUI save/close/reopen. 13 scenes/250 prefabs inspected; zero Missing Scripts; two documented original SWF references remain unresolved.
+- Focused global-effect tests **15/15 PASS**; full Python Tools suite **790/790 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` PASS. SCRIPT_MAP: **738 C# paths**, zero missing metadata GUIDs/catalog rows/stale rows.
+- Exact graph: **12,917 rows / 9,147 scene-object edges**, 38 root groups, three cross-root pairs/11 edges, 27 Canvas groups and zero serialized cross-scene references. Canvas field inventory has six adapter-owned image bindings and no stale controller rows.
+- Evidence: `AuditReports/92-global-effect-view.md`, `AuditReports/UnityEditor/GlobalEffectView-validation.log`, and `AuditReports/60-global-effect-state-service-ownership.csv`. No Player build or broad gameplay Play Mode parity run.

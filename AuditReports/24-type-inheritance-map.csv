@@ -50,7 +50,8 @@ Assets/Editor/GameplayWorldSceneMigration.cs,GameplayWorldSceneMigration,,11
 Assets/Editor/GameSettingsStoreMigration.cs,GameSettingsStoreMigration,,11
 Assets/Editor/GLES2ShaderBuildProbe.cs,GLES2ShaderBuildProbe,,18
 Assets/Editor/GlobalEffectStateServiceMigration.cs,GlobalEffectStateServiceMigration,,16
-Assets/Editor/GlobalEffectStateServiceMigration.cs,WeatherStateTestDouble,IWeatherStateProvider,784
+Assets/Editor/GlobalEffectStateServiceMigration.cs,WeatherStateTestDouble,IWeatherStateProvider,795
+Assets/Editor/GlobalEffectViewMigration.cs,GlobalEffectViewMigration,,19
 Assets/Editor/GlobalLightContextMigration.cs,GlobalLightContextMigration,,8
 Assets/Editor/GloveSeedBankContextMigration.cs,GloveSeedBankContextMigration,,7
 Assets/Editor/GoOtherMapPresentationMigration.cs,GoOtherMapPresentationMigration,,19
@@ -163,9 +164,10 @@ Assets/Scripts/00_Core/GameManager.cs,GameManager,MonoBehaviour,9
 Assets/Scripts/00_Core/GameSettingsStore.cs,GameSettingsStore,,9
 Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs,GlobalEffectStateRegistry,,4
 Assets/Scripts/00_Core/GlobalEffectStateService.cs,GlobalEffectStateService,"MonoBehaviour, IGlobalEffectState, IGlobalEffectStateUpdater",9
+Assets/Scripts/00_Core/GlobalEffectViewAdapter.cs,GlobalEffectViewAdapter,"MonoBehaviour, IGlobalEffectView",8
 Assets/Scripts/00_Core/GlobalLightContextRegistry.cs,GlobalLightContextRegistry,,6
 Assets/Scripts/00_Core/GloveSeedBankContextRegistry.cs,GloveSeedBankContextRegistry,,6
-Assets/Scripts/00_Core/GobalEffManager.cs,GobalEffManager,"MonoBehaviour, IGlobalEffectPresentation",5
+Assets/Scripts/00_Core/GobalEffManager.cs,GobalEffManager,"MonoBehaviour, IGlobalEffectPresentation",6
 Assets/Scripts/00_Core/Goldcoin.cs,Goldcoin,Allcoin,3
 Assets/Scripts/00_Core/GuestPlayerSeedBankContextRegistry.cs,GuestPlayerSeedBankContextRegistry,,6
 Assets/Scripts/00_Core/IAddUserPresentation.cs,IAddUserPresentation,,6
@@ -180,6 +182,7 @@ Assets/Scripts/00_Core/IEditUserPresentation.cs,IEditUserPresentation,,7
 Assets/Scripts/00_Core/IGlobalEffectPresentation.cs,IGlobalEffectPresentation,,4
 Assets/Scripts/00_Core/IGlobalEffectState.cs,IGlobalEffectState,,6
 Assets/Scripts/00_Core/IGlobalEffectStateUpdater.cs,IGlobalEffectStateUpdater,,4
+Assets/Scripts/00_Core/IGlobalEffectView.cs,IGlobalEffectView,,7
 Assets/Scripts/00_Core/IGlobalLightContext.cs,IGlobalLightContext,,4
 Assets/Scripts/00_Core/IGloveSeedBankContext.cs,IGloveSeedBankContext,ISeedBankCardPlacementCancellationContext,5
 Assets/Scripts/00_Core/IGuestPlayerSeedBankContext.cs,IGuestPlayerSeedBankContext,,6

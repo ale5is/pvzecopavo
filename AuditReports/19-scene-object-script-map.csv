@@ -1527,6 +1527,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,231,EffPanel,2,4619,CanvasRenderer,,1,
 Assets/Scenes/GameplayUI.unity,914,Canvas,231,EffPanel,2,4619,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,231,EffPanel,2,4619,MonoBehaviour,Assets/Scripts/00_Core/GobalEffManager.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,231,EffPanel,2,4619,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,231,EffPanel,2,4619,MonoBehaviour,Assets/Scripts/00_Core/GlobalEffectViewAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,232,StatisticsBtn,3,4522,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,232,StatisticsBtn,3,4522,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,232,StatisticsBtn,3,4522,MonoBehaviour,,1,5

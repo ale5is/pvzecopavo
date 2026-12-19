@@ -106,7 +106,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(735, len(self.rows))
+        self.assertEqual(738, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
@@ -148,6 +148,9 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Scripts/01_Gameplay/World/IGoOtherMapView.cs", self.by_path)
         self.assertIn("Assets/Scripts/01_Gameplay/World/GoOtherMapViewAdapter.cs", self.by_path)
         self.assertIn("Assets/Editor/UIManagerFocusOverlayMigration.cs", self.by_path)
+        self.assertIn("Assets/Editor/GlobalEffectViewMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IGlobalEffectView.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/GlobalEffectViewAdapter.cs", self.by_path)
         self.assertIn("Assets/Editor/CustomContentPanelsMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/LVStartEffectPresentationMigration.cs", self.by_path)

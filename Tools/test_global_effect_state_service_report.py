@@ -21,7 +21,9 @@ class GlobalEffectStateServiceReportTests(unittest.TestCase):
         service_owner = [row for row in service if row["relationship"] == "owns-active-world-effect-state-and-rules"]
         presenter = [row for row in rows if row["owner_component_type"] == "GobalEffManager"]
         presenter_owner = [row for row in presenter if row["relationship"] == "subscribes-to-state-change-event"]
-        images = [row for row in presenter if row["relationship"] == "serializes-icon-image"]
+        view = [row for row in rows if row["owner_component_type"] == "GlobalEffectViewAdapter"]
+        view_owner = [row for row in view if row["relationship"] == "same-object-view-adapter-for"]
+        images = [row for row in view if row["relationship"] == "serializes-icon-image"]
         manager_dependencies = [row for row in rows if row["relationship"] == "serializes-manager-dependency"]
         consumers = [row for row in rows if row["owner_component_type"] == "Gameplay consumer"]
 
@@ -29,6 +31,9 @@ class GlobalEffectStateServiceReportTests(unittest.TestCase):
         self.assertEqual("GlobalEffectStateService", service_owner[0]["owner_gameobject_path"])
         self.assertEqual(1, len(presenter_owner))
         self.assertEqual("Canvas/Battle/EffPanel", presenter_owner[0]["owner_gameobject_path"])
+        self.assertEqual(1, len(view_owner))
+        self.assertEqual("5086", view_owner[0]["target_component_file_id"])
+        self.assertEqual("196579864", view_owner[0]["owner_component_file_id"])
         self.assertEqual(6, len(images))
         self.assertEqual({"PlantManager", "ZombieManager"}, {row["target_component_type"] for row in manager_dependencies})
         self.assertTrue(all(row["target_gameobject_path"] == "Managers" for row in manager_dependencies))

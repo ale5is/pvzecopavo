@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,11 +7,22 @@ public class GobalEffManager : MonoBehaviour, IGlobalEffectPresentation
 {
 	public static GobalEffManager Instance;
 
-	public List<Image> EffImages = new List<Image>();
+	private IGlobalEffectView view;
+	private IReadOnlyList<Image> EffImages => view != null ? view.EffImages : null;
 
 	private void Awake()
 	{
 		Instance = this;
+		IGlobalEffectView[] views = GetComponents<MonoBehaviour>()
+			.OfType<IGlobalEffectView>().ToArray();
+		if (views.Length != 1)
+		{
+			Debug.LogError("[GobalEffManager] Expected exactly one same-object global-effect view provider.", this);
+		}
+		else
+		{
+			view = views[0];
+		}
 		ClearIcons();
 	}
 

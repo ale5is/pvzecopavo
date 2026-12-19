@@ -549,7 +549,7 @@ Assets/Scenes/GameplayUI.unity,223,card 27,5,1,CanvasRenderer;RectTransform;Mono
 Assets/Scenes/GameplayUI.unity,227,GoPlantButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,3916,3993,4752
 Assets/Scenes/GameplayUI.unity,229,card (13),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,3994,4310
 Assets/Scenes/GameplayUI.unity,230,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4118,3995,
-Assets/Scenes/GameplayUI.unity,231,EffPanel,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/00_Core/GobalEffManager.cs;MonoBehaviour,4619,3996,3898;4495;4669;4596;4643;4299
+Assets/Scenes/GameplayUI.unity,231,EffPanel,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/00_Core/GobalEffManager.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/00_Core/GlobalEffectViewAdapter.cs,4619,3996,3898;4495;4669;4596;4643;4299
 Assets/Scenes/GameplayUI.unity,232,StatisticsBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4522,3997,4270
 Assets/Scenes/GameplayUI.unity,233,PlantInvicibleBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4490,3998,
 Assets/Scenes/GameplayUI.unity,234,card 23,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,3999,4219

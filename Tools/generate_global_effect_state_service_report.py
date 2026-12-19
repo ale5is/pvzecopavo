@@ -43,6 +43,7 @@ def build_report(graph_rows):
     rows = graph_rows
     service = component_owner(rows, "GlobalEffectStateService", MANAGERS_SCENE)
     presenter = component_owner(rows, "GobalEffManager", HUD_SCENE)
+    view = component_owner(rows, "GlobalEffectViewAdapter", HUD_SCENE)
     sky = component_owner(rows, "SkyManager", MANAGERS_SCENE)
     adapter = component_owner(rows, "SkyManagerGameplayPortsAdapter", HUD_SCENE)
 
@@ -50,25 +51,30 @@ def build_report(graph_rows):
         raise ValueError("GlobalEffectStateService must own its independent GameplayWorld root")
     if presenter["gameobject_path"] != "Canvas/Battle/EffPanel" or presenter["component_id"] != "5086":
         raise ValueError("GobalEffManager presenter identity or hierarchy changed")
+    if view["gameobject_path"] != presenter["gameobject_path"] or view["component_id"] != "196579864":
+        raise ValueError("GlobalEffectViewAdapter must remain on the original EffPanel GameObject")
     if adapter["gameobject_path"] != "Canvas" or adapter["component_id"] != "196579830":
         raise ValueError("SkyManager PvP adapter identity or hierarchy changed")
 
     image_refs = [
         row for row in rows
-        if row["scene_path"] == HUD_SCENE and row["source_component_type"] == "GobalEffManager"
-        and re.fullmatch(r"EffImages\.Array\.data\[\d+\]", row["property_path"])
+        if row["scene_path"] == HUD_SCENE and row["source_component_type"] == "GlobalEffectViewAdapter"
+        and re.fullmatch(r"effImages\.Array\.data\[\d+\]", row["property_path"])
     ]
     image_refs.sort(key=lambda row: int(re.search(r"\[(\d+)\]", row["property_path"]).group(1)))
     if len(image_refs) != 6 or any(row["target_type"] != "UnityEngine.UI.Image" for row in image_refs):
-        raise ValueError("Expected the six original EffImages Image references")
+        raise ValueError("Expected the six original GlobalEffectViewAdapter.effImages Image references")
     if [int(re.search(r"\[(\d+)\]", row["property_path"]).group(1)) for row in image_refs] != list(range(6)):
-        raise ValueError("EffImages indices are not contiguous 0..5")
+        raise ValueError("GlobalEffectViewAdapter.effImages indices are not contiguous 0..5")
+    if any(row["source_component_type"] == "GobalEffManager" and row["property_path"].startswith("EffImages") for row in rows):
+        raise ValueError("GobalEffManager still serializes its icon Image references")
 
     if any(row["source_component_type"] == "SkyManagerGameplayPortsAdapter" and row["property_path"] == "globalEffectManager" for row in rows):
         raise ValueError("Canvas adapter still has a serialized global effect reference")
 
     service_source = (ROOT / "Assets/Scripts/00_Core/GlobalEffectStateService.cs").read_text(encoding="utf-8")
     presenter_source = (ROOT / "Assets/Scripts/00_Core/GobalEffManager.cs").read_text(encoding="utf-8")
+    view_source = (ROOT / "Assets/Scripts/00_Core/GlobalEffectViewAdapter.cs").read_text(encoding="utf-8")
     sky_source = (ROOT / "Assets/Scripts/01_Gameplay/World/SkyManager.cs").read_text(encoding="utf-8")
     adapter_source = (ROOT / "Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs").read_text(encoding="utf-8")
     if "UnityEngine.UI" in service_source or "Canvas" in service_source:
@@ -79,6 +85,8 @@ def build_report(graph_rows):
         raise ValueError("World effect state service must expose its plant/zombie consequences as Inspector dependencies")
     if "GlobalEffectStateRegistry.StateChanged" not in presenter_source:
         raise ValueError("EffPanel presenter is not subscribed to the state-change event")
+    if "IGlobalEffectView" not in view_source or "[SerializeField] private List<Image> effImages" not in view_source:
+        raise ValueError("GlobalEffectViewAdapter does not own its six serialized Image slots")
     if "GlobalEffectStateRegistry.RefreshFromWeather(this)" not in sky_source:
         raise ValueError("SkyManager does not refresh the world state registry directly")
     if "GobalEffManager" in adapter_source or "globalEffectManager" in adapter_source:
@@ -117,8 +125,11 @@ def build_report(graph_rows):
     add("Canvas/Battle/EffPanel", presenter["component_type"], presenter["component_id"], presenter["gameobject_path"],
         "subscribes-to-state-change-event", "GlobalEffectStateRegistry.StateChanged", "", "",
         "Event-driven presentation; no serialized state-service reference", HUD_SCENE)
+    add("Canvas/Battle/EffPanel", view["component_type"], view["component_id"], view["gameobject_path"],
+        "same-object-view-adapter-for", presenter["component_type"], presenter["component_id"], presenter["gameobject_path"],
+        "IGlobalEffectView; serialized icon ownership removed from controller", HUD_SCENE)
     for row in image_refs:
-        add("Canvas/Battle/EffPanel", presenter["component_type"], presenter["component_id"], presenter["gameobject_path"],
+        add("Canvas/Battle/EffPanel", view["component_type"], view["component_id"], view["gameobject_path"],
             "serializes-icon-image", row["target_type"], local_id(row["target_component_file_id"]), row["target_gameobject_path"],
             row["property_path"], HUD_SCENE)
     add("Managers", sky["component_type"], sky["component_id"], sky["gameobject_path"],

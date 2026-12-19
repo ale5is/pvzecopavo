@@ -548,7 +548,7 @@ Assets/Scripts/00_Core/GlobalEffectStateService.cs,activeEffects,List<GobalEffec
 Assets/Scripts/00_Core/GlobalEffectStateService.cs,plantManager,PlantManager,private,,SerializeField,12,[SerializeField]
 Assets/Scripts/00_Core/GlobalEffectStateService.cs,zombieManager,ZombieManager,private,,SerializeField,13,[SerializeField]
 Assets/Scripts/00_Core/GlobalEffectStateService.cs,ActiveEffects,IReadOnlyList<GobalEffect>,public,,public-field-candidate,15,
-Assets/Scripts/00_Core/GobalEffManager.cs,EffImages,List<Image>,public,,public-field-candidate,9,
+Assets/Scripts/00_Core/GlobalEffectViewAdapter.cs,effImages,List<Image>,private,,SerializeField,10,[SerializeField]
 Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,Address,string,public,,public-field-candidate,13,
 Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,Port,string,public,,public-field-candidate,14,
 Assets/Scripts/00_Core/IMultiplayerConnectionForms.cs,Password,string,public,,public-field-candidate,15,

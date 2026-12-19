@@ -1205,6 +1205,16 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - Latest exact graph: **12,915 rows / 9,146 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas subtree groups and zero serialized cross-scene edges. No serialized `UIManager.focusOverlayComponent` edge remains; the adapter still targets `Canvas/BackPanel`. Unity inspected 13 scenes/250 prefabs; Missing Scripts: 0; two documented original SWF references remain unresolved.
 - Evidence: `AuditReports/91-ui-manager-focus-overlay.md` and `AuditReports/UnityEditor/UIManagerFocusOverlay-validation.log`. No Player build or broad gameplay Play Mode parity run.
 
+## Global-effect icon view adapter extraction — 2026-12-19
+
+- Original `Canvas/Battle/EffPanel` GO `231` and controller component `5086` remain unchanged. Same-object `GlobalEffectViewAdapter` component `196579864` now owns all six original icon Image bindings: `GobalEffIcon1` `1596335093`, `GobalEffIcon2` `1857098537`, `GobalEffIcon3` `1948989190`, `GobalEffIcon4` `4600`, `GobalEffIcon5` `1196264698`, and `GobalEffIcon6` `1170117393`.
+- `GobalEffManager` retains its singleton, `IGlobalEffectPresentation`, state registry event subscription/unsubscription and public query/refresh methods. It resolves `IGlobalEffectView` on the same GameObject; the serialized `EffImages` list was removed from the controller. No external `EffImages` consumer or persistent UnityEvent target exists.
+- Updated `GlobalEffectStateServiceMigration` to validate adapter-owned images and to configure its preview fixture through the new adapter. Updated `generate_global_effect_state_service_report.py` and Canvas field inventory to attribute all six references to `GlobalEffectViewAdapter`.
+- Full Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: PASS; `GlobalEffectViewMigration` verified six exact targets, icon clearing, inactive-in-hierarchy state, lifecycle neutrality and GameplayUI save/close/reopen. All other registered validators completed.
+- Focused global-effect tests **15/15 PASS**; full Python Tools suite **790/790 PASS** with `ResourceWarning` treated as an error; `compileall Tools`: PASS. SCRIPT_MAP: **738 C# paths**, zero missing metadata GUIDs/catalog rows/stale rows.
+- Latest exact graph: **12,917 rows / 9,147 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas subtree groups and zero serialized cross-scene edges. Canvas field inventory: 423 rows, six adapter-owned Image references and no stale `GobalEffManager.EffImages` rows. Unity inspected 13 scenes/250 prefabs; Missing Scripts: 0; two documented original SWF references remain unresolved.
+- Evidence: `AuditReports/92-global-effect-view.md`, `AuditReports/UnityEditor/GlobalEffectView-validation.log`, and `AuditReports/60-global-effect-state-service-ownership.csv`. No Player build or broad gameplay Play Mode parity run.
+
 ## UIManager focus-overlay interface discovery — 2026-12-19
 
 - `UIManager` component `5764` on Canvas GO `914` no longer serializes the concrete `focusOverlayComponent` pointer. Its existing Awake composition now resolves exactly one `IUIFocusOverlay` provider, stores the interface owner, and clears it in `OnDestroy`.

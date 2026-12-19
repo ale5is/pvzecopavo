@@ -491,6 +491,29 @@ for _old_field, (_new_field, _target_path, _target_type, _target_id, _target_sub
         "dependency_class": "same Canvas subtree" if _target_subtree == "SetPanel" else "other Canvas subtree",
     })
 
+_GLOBAL_EFFECT_VIEW_BINDINGS = (
+    ("GobalEffIcon1", "1596335093"),
+    ("GobalEffIcon2", "1857098537"),
+    ("GobalEffIcon3", "1948989190"),
+    ("GobalEffIcon4", "4600"),
+    ("GobalEffIcon5", "1196264698"),
+    ("GobalEffIcon6", "1170117393"),
+)
+for _index, (_target_name, _target_id) in enumerate(_GLOBAL_EFFECT_VIEW_BINDINGS):
+    MIGRATIONS.append({
+        "old_source": ("GobalEffManager", "EffImages.Array.data[%d]" % _index),
+        "new_source": ("GlobalEffectViewAdapter", "effImages.Array.data[%d]" % _index),
+        "old_source_path": "Canvas/Battle/EffPanel",
+        "new_source_path": "Canvas/Battle/EffPanel",
+        "source_path": "Canvas/Battle/EffPanel",
+        "source_subtree": "Battle",
+        "target_path": "Canvas/Battle/EffPanel/" + _target_name,
+        "target_local_id": _target_id,
+        "target_type": "UnityEngine.UI.Image",
+        "target_subtree": "Battle",
+        "dependency_class": "same Canvas subtree",
+    })
+
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("ChatTextGroup", "ChatTextPrefab"),
     "new_source": ("ChatTextGroupPresentationAdapter", "chatTextPrefab"),

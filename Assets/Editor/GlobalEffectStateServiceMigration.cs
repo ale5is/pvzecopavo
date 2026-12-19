@@ -233,10 +233,11 @@ namespace Pavo.EditorAudit
                 if (pvp == null || pvp.objectReferenceValue == null || adapterSerialized.FindProperty("globalEffectManager") != null)
                     throw new InvalidOperationException("Canvas adapter must retain its PvPSelector and must not own global-effect state.");
 
-                SerializedObject presenterSerialized = new SerializedObject(presenter);
-                SerializedProperty images = presenterSerialized.FindProperty("EffImages");
+                GlobalEffectViewAdapter presenterView = presenter.GetComponent<GlobalEffectViewAdapter>();
+                SerializedObject presenterViewSerialized = presenterView != null ? new SerializedObject(presenterView) : null;
+                SerializedProperty images = presenterViewSerialized != null ? presenterViewSerialized.FindProperty("effImages") : null;
                 if (images == null || !images.isArray || images.arraySize != 6)
-                    throw new InvalidOperationException("EffPanel must preserve its six original icon Image bindings.");
+                    throw new InvalidOperationException("EffPanel GlobalEffectViewAdapter must preserve its six original icon Image bindings.");
                 for (int i = 0; i < images.arraySize; i++)
                 {
                     if (images.GetArrayElementAtIndex(i).objectReferenceValue == null)
@@ -321,10 +322,11 @@ namespace Pavo.EditorAudit
                 adapterSerialized.FindProperty("globalEffectManager") != null)
                 throw new InvalidOperationException("Canvas adapter must own only the PvP selector, not global effect state or presentation.");
 
-            SerializedObject presenterSerialized = new SerializedObject(presenter);
-            SerializedProperty imagesProperty = presenterSerialized.FindProperty("EffImages");
+            GlobalEffectViewAdapter presenterView = presenter.GetComponent<GlobalEffectViewAdapter>();
+            SerializedObject presenterViewSerialized = presenterView != null ? new SerializedObject(presenterView) : null;
+            SerializedProperty imagesProperty = presenterViewSerialized != null ? presenterViewSerialized.FindProperty("effImages") : null;
             if (imagesProperty == null || !imagesProperty.isArray || imagesProperty.arraySize != 6)
-                throw new InvalidOperationException("EffPanel must preserve its six original icon Image bindings.");
+                throw new InvalidOperationException("EffPanel GlobalEffectViewAdapter must preserve its six original icon Image bindings.");
             for (int i = 0; i < imagesProperty.arraySize; i++)
             {
                 if (imagesProperty.GetArrayElementAtIndex(i).objectReferenceValue == null)
@@ -412,13 +414,15 @@ namespace Pavo.EditorAudit
                     images.Add(imageObject.GetComponent<Image>());
                 }
 
-                presenter = presenterObject.AddComponent<GobalEffManager>();
-                SerializedObject presenterSerialized = new SerializedObject(presenter);
-                SerializedProperty imagesProperty = presenterSerialized.FindProperty("EffImages");
+                GlobalEffectViewAdapter presenterView = presenterObject.AddComponent<GlobalEffectViewAdapter>();
+                SerializedObject presenterViewSerialized = new SerializedObject(presenterView);
+                SerializedProperty imagesProperty = presenterViewSerialized.FindProperty("effImages");
                 imagesProperty.arraySize = images.Count;
                 for (int i = 0; i < images.Count; i++)
                     imagesProperty.GetArrayElementAtIndex(i).objectReferenceValue = images[i];
-                presenterSerialized.ApplyModifiedPropertiesWithoutUndo();
+                presenterViewSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+                presenter = presenterObject.AddComponent<GobalEffManager>();
 
                 InvokeLifecycle(presenter, "Awake");
                 InvokeLifecycle(presenter, "OnEnable");
@@ -568,19 +572,22 @@ namespace Pavo.EditorAudit
 
         private static List<string> CaptureImageStates(GobalEffManager presenter, string sceneYaml, string sceneGuid)
         {
-            SerializedObject serialized = new SerializedObject(presenter);
-            SerializedProperty images = serialized.FindProperty("EffImages");
+            GlobalEffectViewAdapter viewAdapter = presenter != null ? presenter.GetComponent<GlobalEffectViewAdapter>() : null;
+            if (viewAdapter == null)
+                throw new InvalidOperationException("GobalEffManager is missing its same-object GlobalEffectViewAdapter.");
+            SerializedObject serialized = new SerializedObject(viewAdapter);
+            SerializedProperty images = serialized.FindProperty("effImages");
             if (images == null || !images.isArray)
-                throw new InvalidOperationException("GobalEffManager.EffImages is missing.");
+                throw new InvalidOperationException("GlobalEffectViewAdapter.effImages is missing.");
             List<string> imageIds = ReadImageFileIds(sceneYaml, sceneGuid);
             if (imageIds.Count != images.arraySize)
-                throw new InvalidOperationException("EffImages YAML and SerializedObject array sizes differ.");
+                throw new InvalidOperationException("GlobalEffectViewAdapter.effImages YAML and SerializedObject array sizes differ.");
             List<string> result = new List<string>();
             for (int i = 0; i < images.arraySize; i++)
             {
                 Image image = images.GetArrayElementAtIndex(i).objectReferenceValue as Image;
                 if (image == null)
-                    throw new InvalidOperationException("GobalEffManager.EffImages contains a missing Image at index " + i + ".");
+                    throw new InvalidOperationException("GlobalEffectViewAdapter.effImages contains a missing Image at index " + i + ".");
                 RectTransform rect = image.rectTransform;
                 string spriteId = image.sprite == null ? "0" : GlobalObjectId.GetGlobalObjectIdSlow(image.sprite).ToString();
                 result.Add(string.Join("|", new[] {
@@ -697,7 +704,7 @@ namespace Pavo.EditorAudit
 
         private static List<string> ReadImageFileIds(string sceneYaml, string sceneGuid)
         {
-            string presenterGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/00_Core/GobalEffManager.cs");
+            string presenterGuid = AssetDatabase.AssetPathToGUID("Assets/Scripts/00_Core/GlobalEffectViewAdapter.cs");
             MatchCollection blocks = Regex.Matches(sceneYaml, @"(?ms)^--- !u!114 &(?<id>\d+)\r?\nMonoBehaviour:\r?\n(?<body>.*?)(?=^--- !u!|\z)");
             string body = null;
             foreach (Match block in blocks)
@@ -709,12 +716,12 @@ namespace Pavo.EditorAudit
                 }
             }
             if (body == null)
-                throw new InvalidOperationException("Could not locate the serialized GobalEffManager EffImages list.");
+                throw new InvalidOperationException("Could not locate the serialized GlobalEffectViewAdapter.effImages list.");
 
             string[] lines = body.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
-            int listIndex = Array.FindIndex(lines, line => line.StartsWith("  EffImages:", StringComparison.Ordinal));
+            int listIndex = Array.FindIndex(lines, line => line.StartsWith("  effImages:", StringComparison.Ordinal));
             if (listIndex < 0)
-                throw new InvalidOperationException("GobalEffManager.EffImages is missing from scene YAML.");
+                throw new InvalidOperationException("GlobalEffectViewAdapter.effImages is missing from scene YAML.");
 
             List<string> result = new List<string>();
             for (int i = listIndex + 1; i < lines.Length && lines[i].StartsWith("  - ", StringComparison.Ordinal); i++)
@@ -746,11 +753,15 @@ namespace Pavo.EditorAudit
             string sceneGuid = AssetDatabase.AssetPathToGUID(ScenePath);
             string serviceId = GetComponentGlobalId(sceneYaml, "Assets/Scripts/00_Core/GlobalEffectStateService.cs", sceneGuid);
             string presenterId = GetComponentGlobalId(sceneYaml, "Assets/Scripts/00_Core/GobalEffManager.cs", sceneGuid);
+            string viewAdapterId = GetComponentGlobalId(sceneYaml, "Assets/Scripts/00_Core/GlobalEffectViewAdapter.cs", sceneGuid);
             string adapterId = GetComponentGlobalId(sceneYaml, "Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs", sceneGuid);
             string skyId = GetComponentGlobalId(sceneYaml, "Assets/Scripts/01_Gameplay/World/SkyManager.cs", sceneGuid);
             StringBuilder map = new StringBuilder();
             map.AppendLine("source_owner,source_component_global_object_id,source_field,target_owner,target_component_global_object_id,target_field,contract_or_relationship");
             map.AppendLine(Csv("Canvas/Battle/EffPanel") + "," + Csv(presenterId) + "," + Csv("CurrEffects (serialized legacy state)") + "," + Csv("Managers") + "," + Csv(serviceId) + "," + Csv("activeEffects") + "," + Csv("IGlobalEffectState + IGlobalEffectStateUpdater"));
+            List<string> imageIds = ReadImageFileIds(sceneYaml, sceneGuid);
+            for (int i = 0; i < imageIds.Count; i++)
+                map.AppendLine(Csv("Canvas/Battle/EffPanel") + "," + Csv(viewAdapterId) + "," + Csv("effImages[" + i + "]") + "," + Csv("Canvas/Battle/EffPanel") + "," + Csv(imageIds[i]) + "," + Csv("UnityEngine.UI.Image") + "," + Csv("same-object GlobalEffectViewAdapter; original icon target preserved"));
             map.AppendLine(Csv("SkyManager") + "," + Csv(skyId) + "," + Csv("RefreshGlobalEffects") + "," + Csv("GlobalEffectStateRegistry") + "," + Csv("static registry") + "," + Csv("RefreshFromWeather") + "," + Csv("world state command; no Canvas dependency"));
             map.AppendLine(Csv("Canvas") + "," + Csv(adapterId) + "," + Csv("globalEffectManager") + "," + Csv("GlobalEffectStateRegistry") + "," + Csv("static event") + "," + Csv("StateChanged") + "," + Csv("event-driven icon presentation; no serialized UI-to-state reference"));
             map.AppendLine(Csv("Managers") + "," + Csv(serviceId) + "," + Csv("plantManager") + "," + Csv("Managers") + "," + Csv(GetComponentGlobalId(sceneYaml, "Assets/Scripts/00_Core/PlantManager.cs", sceneGuid)) + "," + Csv("PlantManager") + "," + Csv("explicit Inspector dependency for RainCool speed reset"));
@@ -765,10 +776,10 @@ namespace Pavo.EditorAudit
             summary.AppendLine("- Existing GobalEffManager presenter identity preserved: `" + presenterId + "`.");
             summary.AppendLine("- Existing Canvas PvP adapter identity preserved: `" + adapterId + "`.");
             summary.AppendLine("- Serialized legacy effects transferred in original order: " + migratedEffects.Count + ".");
-            summary.AppendLine("- Existing EffImages bindings preserved: " + imageStates.Count + "/6.");
+            summary.AppendLine("- Existing GlobalEffectViewAdapter.effImages bindings preserved: " + imageStates.Count + "/6.");
             summary.AppendLine("- `GlobalEffectStateService` now owns weather-derived active state and the PlantManager/ZombieManager speed-reset consequences.");
             summary.AppendLine("- PlantManager and ZombieManager are explicit serialized Inspector dependencies; state evaluation no longer looks up those owners through static singletons.");
-            summary.AppendLine("- `GobalEffManager` now only presents the current state through the six original Image references and retains compatibility query/refresh methods.");
+            summary.AppendLine("- `GobalEffManager` remains the state-change subscriber and compatibility query/refresh facade; its same-object `GlobalEffectViewAdapter` owns the six original Image references.");
             summary.AppendLine("- Gameplay has no Canvas dependency for global effect state; `SkyManager.RefreshGlobalEffects` calls `GlobalEffectStateRegistry` directly.");
             summary.AppendLine("- `SkyManagerGameplayPortsAdapter` now owns only `PvPSelector` and `IPvpTeamResolver`.");
             summary.AppendLine("- Preview Scene state-transition, duplicate-owner, event notification and icon-visibility checks: PASS.");

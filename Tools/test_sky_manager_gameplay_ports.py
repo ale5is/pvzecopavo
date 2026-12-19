@@ -123,6 +123,8 @@ class SkyManagerGameplayPortTests(unittest.TestCase):
         canvas = component_block(self.scene, 914)
         adapter = component_block(self.scene, 196579830)
         presenter = component_block(self.scene, 5086)
+        presenter_view = component_block(self.scene, 196579864)
+        presenter_root = component_block(self.scene, 231)
         self.assertNotIn("gameplayPortsComponent:", sky)
         self.assertNotRegex(sky, r"(?m)^  spectatorStateComponent:")
         spectator = component_block(self.multiplayer_scene, 5671)
@@ -137,8 +139,11 @@ class SkyManagerGameplayPortTests(unittest.TestCase):
         self.assertIn("pvpSelector: {fileID: 6292}", adapter)
         self.assertNotIn("globalEffectManager", adapter)
         self.assertIn("- component: {fileID: 196579830}", canvas)
-        self.assertIn("EffImages:", presenter)
-        self.assertEqual(6, len(re.findall(r"(?m)^  - \{fileID: \d+\}$", presenter.split("EffImages:", 1)[1].split("--- !u!", 1)[0])))
+        self.assertNotIn("EffImages:", presenter)
+        self.assertIn("- component: {fileID: 196579864}", presenter_root)
+        self.assertIn("m_GameObject: {fileID: 231}", presenter_view)
+        self.assertIn("effImages:", presenter_view)
+        self.assertEqual(6, len(re.findall(r"(?m)^  - \{fileID: \d+\}$", presenter_view.split("effImages:", 1)[1].split("--- !u!", 1)[0])))
         component_blocks = re.findall(r"(?ms)^--- !u!114 &(\d+)\n(?P<body>.*?)(?=^--- !u!|\Z)", self.managers_scene)
         manager_services = [
             (file_id, body) for file_id, body in component_blocks
@@ -164,6 +169,7 @@ class SkyManagerGameplayPortTests(unittest.TestCase):
             {row["property_path"] for row in self.report},
         )
         self.assertIn("GlobalEffectStateService", self.summary)
+        self.assertIn("GlobalEffectViewAdapter", self.summary)
         self.assertIn("no Canvas dependency", self.summary)
         self.assertIn("Multiplayer.unity", self.summary)
 
