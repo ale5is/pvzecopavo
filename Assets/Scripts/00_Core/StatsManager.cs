@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SaveClass;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,11 +9,13 @@ public class StatsManager : MonoBehaviour
 {
     public static StatsManager Instance;
 
-    public GameObject StatsDisPreFab;
+    private IStatsManagerView view;
 
-    public Transform Content;
+    private IStatsManagerView View => view != null ? view : ResolveView();
 
-    public GameObject ScrollView;
+    private GameObject StatsDisPreFab => View?.StatsDisPreFab;
+    private Transform Content => View?.Content;
+    private GameObject ScrollView => View?.ScrollView;
 
     private readonly List<Text> LoadedObj = new List<Text>();
 
@@ -52,6 +55,18 @@ public class StatsManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        ResolveView();
+    }
+
+    private IStatsManagerView ResolveView()
+    {
+        IStatsManagerView[] providers = GetComponents<MonoBehaviour>()
+            .OfType<IStatsManagerView>().ToArray();
+        if (providers.Length == 1)
+            view = providers[0];
+        else
+            Debug.LogError("[StatsManager] Expected exactly one same-object view provider.", this);
+        return view;
     }
 
     private void Start()

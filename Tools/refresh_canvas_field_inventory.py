@@ -300,6 +300,46 @@ for _old_field, (_new_field, _target_path, _target_type, _target_id) in _CUSTOM_
         "dependency_class": "same Canvas subtree",
     })
 
+_STATS_MANAGER_BINDINGS = {
+    "Content": ("content", "Canvas/MoreOption/StatisticsPage/Scroll View/Viewport/Content", "UnityEngine.RectTransform", "333521969"),
+    "ScrollView": ("scrollView", "Canvas/MoreOption/StatisticsPage/Scroll View", "UnityEngine.GameObject", "1275728461"),
+}
+for _old_field, (_new_field, _target_path, _target_type, _target_id) in _STATS_MANAGER_BINDINGS.items():
+    MIGRATIONS.append({
+        "old_source": ("StatsManager", _old_field),
+        "new_source": ("StatsManagerPresentationAdapter", _new_field),
+        "target_type": _target_type,
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "source_path": "Canvas/MoreOption/StatisticsPage",
+        "source_subtree": "MoreOption",
+        "target_subtree": "MoreOption",
+        "dependency_class": "same Canvas subtree",
+    })
+
+_EXISTING_VIEW_BINDINGS = {
+    ("ChatInput", "InputField"): ("ChatInputPresentationAdapter", "inputField", "Canvas/Chatbox/InputField", "Chatbox", "UnityEngine.UI.InputField", "2015389942"),
+    ("AddUser", "Errortext"): ("AddUserPresentationAdapter", "errorText", "Canvas/AddUser/Errortext", "AddUser", "UnityEngine.UI.Text", "83239908"),
+    ("AddUser", "inputField"): ("AddUserPresentationAdapter", "inputField", "Canvas/AddUser/InputField", "AddUser", "UnityEngine.UI.InputField", "1952922996"),
+    ("EditUser", "ConfirmDelete"): ("EditUserPresentationAdapter", "confirmDelete", "Canvas/EditUser/ConfirmDelete", "EditUser", "UnityEngine.GameObject", "1298"),
+    ("EditUser", "inputField"): ("EditUserPresentationAdapter", "inputField", "Canvas/EditUser/InputField", "EditUser", "UnityEngine.UI.InputField", "1944933426"),
+    ("ConfirmPanel", "TitleText"): ("ConfirmPanelViewAdapter", "titleText", "Canvas/ConfirmPanel/TitleText", "ConfirmPanel", "UnityEngine.UI.Text", "1359486280"),
+    ("ConfirmPanel", "ContentText"): ("ConfirmPanelViewAdapter", "contentText", "Canvas/ConfirmPanel/Text (2)", "ConfirmPanel", "UnityEngine.UI.Text", "142026205"),
+    ("ConfirmPanel", "WarnText"): ("ConfirmPanelViewAdapter", "warnText", "Canvas/ConfirmPanel/WarnText", "ConfirmPanel", "UnityEngine.UI.Text", "286437799"),
+}
+for (_old_component, _old_field), (_new_component, _new_field, _target_path, _subtree, _target_type, _target_id) in _EXISTING_VIEW_BINDINGS.items():
+    MIGRATIONS.append({
+        "old_source": (_old_component, _old_field),
+        "new_source": (_new_component, _new_field),
+        "target_type": _target_type,
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "source_path": _target_path if _subtree == "Chatbox" else "Canvas/" + _subtree,
+        "source_subtree": _subtree,
+        "target_subtree": _subtree,
+        "dependency_class": "same Canvas subtree",
+    })
+
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("ChatTextGroup", "ChatTextPrefab"),
     "new_source": ("ChatTextGroupPresentationAdapter", "chatTextPrefab"),
@@ -327,6 +367,15 @@ EXTERNAL_ASSET_MIGRATIONS = [{
     "target_type": "UnityEngine.GameObject",
     "target_local_id": "1709254077376921",
     "reference_name": "CustomMapOption",
+}, {
+    "old_source": ("StatsManager", "StatsDisPreFab"),
+    "new_source": ("StatsManagerPresentationAdapter", "statsDisPreFab"),
+    "source_path": "Canvas/MoreOption/StatisticsPage",
+    "source_subtree": "MoreOption",
+    "target_path": "Assets/GameObject/StatsContent.prefab",
+    "target_type": "UnityEngine.GameObject",
+    "target_local_id": "1709254077376921",
+    "reference_name": "StatsContent",
 }]
 
 REMOVED_FIELDS = {

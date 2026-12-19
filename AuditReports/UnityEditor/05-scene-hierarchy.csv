@@ -3468,6 +3468,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/MoreOption/QuickChatPage/Chat3/InputField3/Text (Legacy)",True,False,5,"Untagged","(0, -0.5000076, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.UI.Text","Packages/com.unity.ugui/Runtime/UI/Core/Text.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/MoreOption/StatisticsPage",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/MoreOption/StatisticsPage",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 1)","StatsManager","Assets/Scripts/00_Core/StatsManager.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/MoreOption/StatisticsPage",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 1)","StatsManagerPresentationAdapter","Assets/Scripts/00_Core/StatsManagerPresentationAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/MoreOption/StatisticsPage/TitleText",True,False,5,"Untagged","(0, 380, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/MoreOption/StatisticsPage/TitleText",True,False,5,"Untagged","(0, 380, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/MoreOption/StatisticsPage/TitleText",True,False,5,"Untagged","(0, 380, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.UI.Text","Packages/com.unity.ugui/Runtime/UI/Core/Text.cs"

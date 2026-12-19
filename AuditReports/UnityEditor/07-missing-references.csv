@@ -41151,9 +41151,12 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage","StatsManager","Assets/Scripts/00_Core/StatsManager.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage","StatsManager","m_GameObject","StatisticsPage","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage","StatsManager","m_Script","StatsManager","UnityEditor.MonoScript","Assets/Scripts/00_Core/StatsManager.cs","f93498141a4f7878511739810a665b2a",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage","StatsManager","StatsDisPreFab","StatsContent","UnityEngine.GameObject","Assets/GameObject/StatsContent.prefab","f764827b2b81ce94794ba9bc008712f4",1709254077376921,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage","StatsManager","Content","Content","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage","StatsManager","ScrollView","Scroll View","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage","StatsManagerPresentationAdapter","Assets/Scripts/00_Core/StatsManagerPresentationAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage","StatsManagerPresentationAdapter","m_GameObject","StatisticsPage","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage","StatsManagerPresentationAdapter","m_Script","StatsManagerPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/00_Core/StatsManagerPresentationAdapter.cs","d4f6a8c0e2b4497a9c1e3f5b7d9a2c64",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage","StatsManagerPresentationAdapter","statsDisPreFab","StatsContent","UnityEngine.GameObject","Assets/GameObject/StatsContent.prefab","f764827b2b81ce94794ba9bc008712f4",1709254077376921,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage","StatsManagerPresentationAdapter","content","Content","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage","StatsManagerPresentationAdapter","scrollView","Scroll View","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage/TitleText","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage/TitleText","UnityEngine.RectTransform","m_GameObject","TitleText","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/MoreOption/StatisticsPage/TitleText","UnityEngine.RectTransform","m_Father","StatisticsPage","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
