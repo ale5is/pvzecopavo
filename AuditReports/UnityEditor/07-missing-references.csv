@@ -41309,7 +41309,6 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/LevelSelect","LevelSelector","DisPlay2","Level2","LevelDisPlay","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/LevelSelect","LevelSelector","DisPlay3","Level3","LevelDisPlay","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/LevelSelect","LevelSelector","DisPlay4","Level4","LevelDisPlay","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/LevelSelect","LevelSelector","IconPrefab","MapInfoIcon","UnityEngine.GameObject","Assets/GameObject/MapInfoIcon.prefab","09d34825c25c90148a9d70dfca0f1995",1709254077376921,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/LevelSelect","LevelSelectorPresentationAdapter","Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/LevelSelect","LevelSelectorPresentationAdapter","m_GameObject","LevelSelect","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/LevelSelect","LevelSelectorPresentationAdapter","m_Script","LevelSelectorPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs","1d3f5b7a9c2e4d6f8a0b1c3e5f7a9d21",11500000,serialized-reference
@@ -41322,6 +41321,7 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/LevelSelect","LevelSelectorPresentationAdapter","adventureButton","AdventureBtn","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/LevelSelect","LevelSelectorPresentationAdapter","miniGameButton","MiniGameBtn","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/LevelSelect","LevelSelectorPresentationAdapter","puzzleButton","PuzzleBtn","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/LevelSelect","LevelSelectorPresentationAdapter","iconPrefab","MapInfoIcon","UnityEngine.GameObject","Assets/GameObject/MapInfoIcon.prefab","09d34825c25c90148a9d70dfca0f1995",1709254077376921,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/LevelSelect/Background","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/LevelSelect/Background","UnityEngine.RectTransform","m_GameObject","Background","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/LevelSelect/Background","UnityEngine.RectTransform","m_Father","LevelSelect","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

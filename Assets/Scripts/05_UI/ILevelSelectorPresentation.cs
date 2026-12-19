@@ -2,6 +2,7 @@ using UnityEngine;
 
 public interface ILevelSelectorPresentation
 {
+    GameObject IconPrefab { get; set; }
     void InitializeCategoryMaterials();
     void SetDifficulty(bool isEasy);
     void ResetCategoryButtons();
@@ -9,5 +10,5 @@ public interface ILevelSelectorPresentation
     void SetLevelSummary(string title, string passCount, string passTime);
     void SetWeatherText(string value);
     void ClearMapIcons();
-    void CreateMapIcon(GameObject prefab, Sprite mapSprite);
+    void CreateMapIcon(Sprite mapSprite);
 }

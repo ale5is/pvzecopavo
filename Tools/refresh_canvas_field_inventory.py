@@ -705,6 +705,15 @@ for _source_path, _target_path, _target_id in _ONLINE_SEED_BANK_VIEW_BINDINGS:
     })
 
 EXTERNAL_ASSET_MIGRATIONS = [{
+    "old_source": ("LevelSelector", "IconPrefab"),
+    "new_source": ("LevelSelectorPresentationAdapter", "iconPrefab"),
+    "source_path": "Canvas/LevelSelect",
+    "source_subtree": "LevelSelect",
+    "target_path": "Assets/GameObject/MapInfoIcon.prefab",
+    "target_type": "UnityEngine.GameObject",
+    "target_local_id": "1709254077376921",
+    "reference_name": "MapInfoIcon",
+}, {
     "old_source": ("Glove", "AllGlove1"),
     "new_source": ("GloveViewAdapter", "allGlove1"),
     "source_path": "Canvas/Inicio/Glove",

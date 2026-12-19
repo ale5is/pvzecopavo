@@ -13,6 +13,13 @@ public sealed class LevelSelectorPresentationAdapter : MonoBehaviour, ILevelSele
     [SerializeField] private Image adventureButton;
     [SerializeField] private Image miniGameButton;
     [SerializeField] private Image puzzleButton;
+    [SerializeField] private GameObject iconPrefab;
+
+    public GameObject IconPrefab
+    {
+        get => iconPrefab;
+        set => iconPrefab = value;
+    }
 
     public void InitializeCategoryMaterials()
     {
@@ -64,10 +71,10 @@ public sealed class LevelSelectorPresentationAdapter : MonoBehaviour, ILevelSele
             if (icons[i] != null) Destroy(icons[i].gameObject);
     }
 
-    public void CreateMapIcon(GameObject prefab, Sprite mapSprite)
+    public void CreateMapIcon(Sprite mapSprite)
     {
-        if (iconGroup == null || prefab == null) return;
-        GameObject iconObject = Instantiate(prefab);
+        if (iconGroup == null || iconPrefab == null) return;
+        GameObject iconObject = Instantiate(iconPrefab);
         MapInfoIcon icon = iconObject != null ? iconObject.GetComponent<MapInfoIcon>() : null;
         if (icon == null)
         {

@@ -353,9 +353,10 @@ Assets/Editor/LevelProgressStoreMigration.cs,LevelProgressStoreMigration,Validat
 Assets/Editor/LevelProgressStoreMigration.cs,LevelProgressStoreMigration,ValidateFacadeSource,private,static,void ValidateFacadeSource(),33,SelectMap,,File.ReadAllText;LevelProgressStore.GetSaves;LevelProgressStore.Load;LevelProgressStore.RecordLevelResult;LevelProgressStore.Save;Path.Combine;Path.GetFullPath,GameManager;LevelProgressStore;MapStoneBase;SelectMap,,,,,Load;LoadLvInfo;Save;SaveLvInfo
 Assets/Editor/LevelProgressStoreMigration.cs,LevelProgressStoreMigration,ValidateProgressRoundTrips,private,static,void ValidateProgressRoundTrips(),45,,,Directory.CreateDirectory;Directory.Delete;Directory.Exists;File.Delete;File.Exists;File.WriteAllText;Guid.NewGuid;JsonUtility.ToJson;LevelProgressStore.GetFirstSeries;LevelProgressStore.GetSaves;LevelProgressStore.Load;LevelProgressStore.RecordLevelResult;LevelProgressStore.Save;LvSaves.Add;LvSavesMiniGame.Add;LvSavesPuzzle.Add;Path.Combine;Path.GetTempPath;ProfileStorageService.Encrypt,FixedInfo;GameManager;LevelProgressStore;LvSave;LvSeries;ProfileStorageService,,,,,JsonUtility;Load;Save
 Assets/Editor/LevelProgressStoreMigration.cs,LevelProgressStoreMigration,Require,private,static,"void Require(bool condition, string message)",107,,,,,,,,,
-Assets/Editor/LevelSelectorPresentationMigration.cs,LevelSelectorPresentationMigration,ValidateCurrentProject,public,static,void ValidateCurrentProject(),29,BindingFlags,,Debug.Log;EditorSceneManager.CloseScene;EditorSceneManager.NewScene;EditorSceneManager.OpenScene;EditorSceneManager.SaveScene;EditorSceneManager.SetActiveScene;SceneManager.GetActiveScene;SceneManager.GetSceneByPath,ILevelSelectorPresentation;LevelSelector;LevelSelectorPresentationAdapter;LevelSelectorPresentationMigration,,,,,SaveScene
-Assets/Editor/LevelSelectorPresentationMigration.cs,LevelSelectorPresentationMigration,ValidateScene,private,static,void ValidateScene(Scene scene),75,,LevelSelector,,ILevelSelectorPresentation;LevelSelector;LevelSelectorPresentationAdapter,,,,,
-Assets/Editor/LevelSelectorPresentationMigration.cs,LevelSelectorPresentationMigration,LocalId,private,static,long LocalId(UnityEngine.Object target),104,,,GlobalObjectId.GetGlobalObjectIdSlow,,,,,,
+Assets/Editor/LevelSelectorPresentationMigration.cs,LevelSelectorPresentationMigration,ValidateCurrentProject,public,static,void ValidateCurrentProject(),32,BindingFlags,,Debug.Log;EditorSceneManager.CloseScene;EditorSceneManager.NewScene;EditorSceneManager.OpenScene;EditorSceneManager.SaveScene;EditorSceneManager.SetActiveScene;SceneManager.GetActiveScene;SceneManager.GetSceneByPath,ILevelSelectorPresentation;LevelSelector;LevelSelectorPresentationAdapter;LevelSelectorPresentationMigration;MapInfoIcon,,,,,SaveScene
+Assets/Editor/LevelSelectorPresentationMigration.cs,LevelSelectorPresentationMigration,ValidateCompatibilityFixture,private,static,void ValidateCompatibilityFixture(),86,LevelSelector,,Object.DestroyImmediate,LevelSelector;LevelSelectorPresentationAdapter,,,,,LoadAssetAtPath
+Assets/Editor/LevelSelectorPresentationMigration.cs,LevelSelectorPresentationMigration,ValidateScene,private,static,void ValidateScene(Scene scene),114,,LevelSelector,AssetDatabase.TryGetGUIDAndLocalFileIdentifier,ILevelSelectorPresentation;LevelSelector;LevelSelectorPresentationAdapter;MapInfoIcon,,,,,LoadAssetAtPath
+Assets/Editor/LevelSelectorPresentationMigration.cs,LevelSelectorPresentationMigration,LocalId,private,static,long LocalId(UnityEngine.Object target),151,,,GlobalObjectId.GetGlobalObjectIdSlow,,,,,,
 Assets/Editor/LogPanelPresentationRegistryMigration.cs,TestProvider,DisplayLog,public,,"void DisplayLog(string logContent, Action confirmAction)",32,,,,,,,,,
 Assets/Editor/LogPanelPresentationRegistryMigration.cs,TestProvider,Confirm,public,,void Confirm(),33,,,,,,,,,
 Assets/Editor/LogPanelPresentationRegistryMigration.cs,TestProvider,CancelConfirm,public,,void CancelConfirm(),34,,,,,,,,,
@@ -1934,39 +1935,40 @@ Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,LevelDisplayPresentation
 Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,LevelDisplayPresentationAdapter,SetCardSprite,public,,void SetCardSprite(Sprite sprite),38,,,,,,,,,
 Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,LevelDisplayPresentationAdapter,SetCardVisible,public,,void SetCardVisible(bool visible),43,,,,,,,,,
 Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,LevelDisplayPresentationAdapter,SetSelectionColor,public,,void SetSelectionColor(Color color),48,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,Awake,private,,void Awake(),32,GameManager,,Debug.LogError,GameManager;ILevelSelectorPresentation;LevelSelector,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,StartAdvcGame,public,,void StartAdvcGame(),45,LVManager,,Instance.StartGame,LVManager,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,StartCurrGame,public,,void StartCurrGame(),56,LVManager,,Instance.StartGame,LVManager,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,ChangeHard,public,,void ChangeHard(),69,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,OpenSelector,public,,void OpenSelector(),81,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,CloseSelector,public,,void CloseSelector(),89,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,ClearBtn,private,,void ClearBtn(),94,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,LoadAdventureBtn,public,,void LoadAdventureBtn(),99,GameManager,,,GameManager,,,,,LoadLastLv
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,LoadMiniGameBtn,public,,void LoadMiniGameBtn(),122,GameManager,,,GameManager,,,,,LoadLastLv
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,LoadPuzzleBtn,public,,void LoadPuzzleBtn(),144,GameManager,,,GameManager,,,,,LoadLastLv
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,LoadLastLv,public,,void LoadLastLv(),166,,,,,,,,,LoadAdventureBtn
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,LoadLastLv,public,,void LoadLastLv(int lastId),171,SelectMap,,DisPlay1.OnPointerClick;DisPlay2.OnPointerClick;DisPlay3.OnPointerClick;DisPlay4.OnPointerClick,SelectMap,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,SelectThis,public,,void SelectThis(LevelDisPlay levelDis),245,,,DisPlay1.OnPointerExit;DisPlay2.OnPointerExit;DisPlay3.OnPointerExit;DisPlay4.OnPointerExit,,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,DisLevelInfo,private,,void DisLevelInfo(LvSave info),270,LV;MapManager;StartSceneManager,,Instance.LoadLV;Instance.SetAdventureLevelText,LV;MapManager;StartSceneManager,,,,,LoadLV
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,ClearMapIcons,private,,void ClearMapIcons(),324,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,CreateMapIcons,private,,void CreateMapIcons(),329,LV;MapManager,MapBase,Instance.GetMapPrefab,LV;MapBase;MapManager;MapType,,,,,LoadMapTypes
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,UpdateWeatherText,private,,void UpdateWeatherText(),361,LV,,,LV;Snow;WeatherType,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,FormatPassTime,private,,string FormatPassTime(int seconds),391,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,HaveWeather,private,,bool HaveWeather(WeatherType weatherType),410,LV,,,LV,,,,,LoadWeathers
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,UpdateLevelDis,private,,void UpdateLevelDis(),430,,,DisPlay1.OnPointerExit;DisPlay1.OpenInit;DisPlay2.OnPointerExit;DisPlay2.OpenInit;DisPlay3.OnPointerExit;DisPlay3.OpenInit;DisPlay4.OnPointerExit;DisPlay4.OpenInit,LvSave,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,GetLvSave,private,,LvSave GetLvSave(int index),466,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,LevelUp,public,,void LevelUp(),478,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,LevelDown,public,,void LevelDown(),489,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,PlayButtonSound,private,,void PlayButtonSound(),503,AudioManager,,Instance.PlayEFAudio,AudioConf;AudioManager,,,,,
-Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,InitializeCategoryMaterials,public,,void InitializeCategoryMaterials(),17,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,SetDifficulty,public,,void SetDifficulty(bool isEasy),27,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,ResetCategoryButtons,public,,void ResetCategoryButtons(),34,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,HighlightCategory,public,,void HighlightCategory(int category),41,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,SetLevelSummary,public,,"void SetLevelSummary(string levelTitle, string passCount, string passTime)",47,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,SetWeatherText,public,,void SetWeatherText(string value),54,,,,,,,,,
-Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,ClearMapIcons,public,,void ClearMapIcons(),59,,,,MapInfoIcon,,,,,
-Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,CreateMapIcon,public,,"void CreateMapIcon(GameObject prefab, Sprite mapSprite)",67,,MapInfoIcon,Debug.LogWarning,LevelSelectorPresentationAdapter;MapInfoIcon,,,,,
-Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,SetBrightness,private,static,"void SetBrightness(Image button, float value)",83,,,,,,,,_Brightness,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,Awake,private,,void Awake(),47,GameManager,,,GameManager,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,ResolvePresentation,private,,void ResolvePresentation(),55,,,Debug.LogError,ILevelSelectorPresentation;LevelSelector,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,StartAdvcGame,public,,void StartAdvcGame(),69,LVManager,,Instance.StartGame,LVManager,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,StartCurrGame,public,,void StartCurrGame(),80,LVManager,,Instance.StartGame,LVManager,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,ChangeHard,public,,void ChangeHard(),93,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,OpenSelector,public,,void OpenSelector(),105,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,CloseSelector,public,,void CloseSelector(),113,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,ClearBtn,private,,void ClearBtn(),118,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,LoadAdventureBtn,public,,void LoadAdventureBtn(),123,GameManager,,,GameManager,,,,,LoadLastLv
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,LoadMiniGameBtn,public,,void LoadMiniGameBtn(),146,GameManager,,,GameManager,,,,,LoadLastLv
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,LoadPuzzleBtn,public,,void LoadPuzzleBtn(),168,GameManager,,,GameManager,,,,,LoadLastLv
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,LoadLastLv,public,,void LoadLastLv(),190,,,,,,,,,LoadAdventureBtn
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,LoadLastLv,public,,void LoadLastLv(int lastId),195,SelectMap,,DisPlay1.OnPointerClick;DisPlay2.OnPointerClick;DisPlay3.OnPointerClick;DisPlay4.OnPointerClick,SelectMap,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,SelectThis,public,,void SelectThis(LevelDisPlay levelDis),269,,,DisPlay1.OnPointerExit;DisPlay2.OnPointerExit;DisPlay3.OnPointerExit;DisPlay4.OnPointerExit,,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,DisLevelInfo,private,,void DisLevelInfo(LvSave info),294,LV;MapManager;StartSceneManager,,Instance.LoadLV;Instance.SetAdventureLevelText,LV;MapManager;StartSceneManager,,,,,LoadLV
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,ClearMapIcons,private,,void ClearMapIcons(),348,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,CreateMapIcons,private,,void CreateMapIcons(),353,LV;MapManager,MapBase,Instance.GetMapPrefab;Presentation.CreateMapIcon,LV;MapBase;MapManager;MapType,,,,,LoadMapTypes
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,UpdateWeatherText,private,,void UpdateWeatherText(),385,LV,,,LV;Snow;WeatherType,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,FormatPassTime,private,,string FormatPassTime(int seconds),415,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,HaveWeather,private,,bool HaveWeather(WeatherType weatherType),434,LV,,,LV,,,,,LoadWeathers
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,UpdateLevelDis,private,,void UpdateLevelDis(),454,,,DisPlay1.OnPointerExit;DisPlay1.OpenInit;DisPlay2.OnPointerExit;DisPlay2.OpenInit;DisPlay3.OnPointerExit;DisPlay3.OpenInit;DisPlay4.OnPointerExit;DisPlay4.OpenInit,LvSave,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,GetLvSave,private,,LvSave GetLvSave(int index),490,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,LevelUp,public,,void LevelUp(),502,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,LevelDown,public,,void LevelDown(),513,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,PlayButtonSound,private,,void PlayButtonSound(),527,AudioManager,,Instance.PlayEFAudio,AudioConf;AudioManager,,,,,
+Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,InitializeCategoryMaterials,public,,void InitializeCategoryMaterials(),24,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,SetDifficulty,public,,void SetDifficulty(bool isEasy),34,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,ResetCategoryButtons,public,,void ResetCategoryButtons(),41,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,HighlightCategory,public,,void HighlightCategory(int category),48,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,SetLevelSummary,public,,"void SetLevelSummary(string levelTitle, string passCount, string passTime)",54,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,SetWeatherText,public,,void SetWeatherText(string value),61,,,,,,,,,
+Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,ClearMapIcons,public,,void ClearMapIcons(),66,,,,MapInfoIcon,,,,,
+Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,CreateMapIcon,public,,void CreateMapIcon(Sprite mapSprite),74,,MapInfoIcon,Debug.LogWarning,LevelSelectorPresentationAdapter;MapInfoIcon,,,,,
+Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,SetBrightness,private,static,"void SetBrightness(Image button, float value)",90,,,,,,,,_Brightness,
 Assets/Scripts/05_UI/LogPanel.cs,LogPanel,Awake,private,,void Awake(),11,,,,,,,,,
 Assets/Scripts/05_UI/LogPanel.cs,LogPanel,ResolveView,private,,ILogPanelView ResolveView(),16,,,Debug.LogError,ILogPanelView;LogPanel,,,,,
 Assets/Scripts/05_UI/LogPanel.cs,LogPanel,DisplayLog,public,,"void DisplayLog(string logContent, Action confirmAction)",29,,,,ILogPanelView,,,,,

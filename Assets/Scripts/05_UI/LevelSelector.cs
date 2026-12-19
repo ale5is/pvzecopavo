@@ -13,9 +13,24 @@ public class LevelSelector : MonoBehaviour
     public LevelDisPlay DisPlay3;
     public LevelDisPlay DisPlay4;
 
-    public GameObject IconPrefab;
-
     private ILevelSelectorPresentation presentation;
+    private bool presentationResolved;
+
+    private ILevelSelectorPresentation Presentation
+    {
+        get
+        {
+            if (!presentationResolved)
+                ResolvePresentation();
+            return presentation;
+        }
+    }
+
+    public GameObject IconPrefab
+    {
+        get => Presentation != null ? Presentation.IconPrefab : null;
+        set { if (Presentation != null) Presentation.IconPrefab = value; }
+    }
 
     public bool IsEasy = true;
 
@@ -33,13 +48,22 @@ public class LevelSelector : MonoBehaviour
     {
         Instance = this;
         gameManager = GameManager.Instance;
+        ResolvePresentation();
+        presentation?.InitializeCategoryMaterials();
+    }
+
+    private void ResolvePresentation()
+    {
+        if (presentationResolved)
+            return;
+
+        presentationResolved = true;
         ILevelSelectorPresentation[] providers = GetComponents<MonoBehaviour>()
             .OfType<ILevelSelectorPresentation>().ToArray();
         if (providers.Length == 1)
             presentation = providers[0];
         else
             Debug.LogError("[LevelSelector] Expected exactly one same-object presentation provider.", this);
-        presentation?.InitializeCategoryMaterials();
     }
 
     public void StartAdvcGame()
@@ -328,7 +352,7 @@ public class LevelSelector : MonoBehaviour
 
     private void CreateMapIcons()
     {
-        if (presentation == null ||
+        if (Presentation == null ||
             IconPrefab == null ||
             LV.Instance == null ||
             MapManager.Instance == null)
@@ -354,7 +378,7 @@ public class LevelSelector : MonoBehaviour
             if (mapBase == null)
                 continue;
 
-            presentation.CreateMapIcon(IconPrefab, mapBase.GotoSprite);
+            Presentation.CreateMapIcon(mapBase.GotoSprite);
         }
     }
 

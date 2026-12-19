@@ -47164,7 +47164,6 @@ MonoBehaviour:
   DisPlay2: {fileID: 1789396819}
   DisPlay3: {fileID: 937330542}
   DisPlay4: {fileID: 744667144}
-  IconPrefab: {fileID: 1709254077376921, guid: 09d34825c25c90148a9d70dfca0f1995, type: 3}
   IsEasy: 1
 --- !u!114 &5608
 MonoBehaviour:
@@ -56096,6 +56095,7 @@ MonoBehaviour:
   adventureButton: {fileID: 1630269340}
   miniGameButton: {fileID: 1007000320}
   puzzleButton: {fileID: 305257085}
+  iconPrefab: {fileID: 1709254077376921, guid: 09d34825c25c90148a9d70dfca0f1995, type: 3}
 --- !u!114 &196579851
 MonoBehaviour:
   m_ObjectHideFlags: 0
