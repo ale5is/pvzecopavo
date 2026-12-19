@@ -8,22 +8,85 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 	public static Glove Instance;
 
 	[System.NonSerialized] private IGloveSeedBankContext seedBankContext;
+	private IGloveView view;
+	private bool viewResolved;
+
+	private IGloveView View
+	{
+		get
+		{
+			if (!viewResolved)
+				ResolveView();
+			return view;
+		}
+	}
+
+	private Transform GloveImage => View != null ? View.GloveImage : null;
 
 	public Transform Indicator;
 
-	public Sprite AllGlove1;
+	public Sprite AllGlove1
+	{
+		get => View != null ? View.AllGlove1 : null;
+		set { if (View != null) View.AllGlove1 = value; }
+	}
 
-	public Sprite AllGlove2;
+	public Sprite AllGlove2
+	{
+		get => View != null ? View.AllGlove2 : null;
+		set { if (View != null) View.AllGlove2 = value; }
+	}
 
-	public Sprite PlantGlove1;
+	public Sprite PlantGlove1
+	{
+		get => View != null ? View.PlantGlove1 : null;
+		set { if (View != null) View.PlantGlove1 = value; }
+	}
 
-	public Sprite PlantGlove2;
+	public Sprite PlantGlove2
+	{
+		get => View != null ? View.PlantGlove2 : null;
+		set { if (View != null) View.PlantGlove2 = value; }
+	}
 
-	public Sprite ZombieGlove1;
+	public Sprite ZombieGlove1
+	{
+		get => View != null ? View.ZombieGlove1 : null;
+		set { if (View != null) View.ZombieGlove1 = value; }
+	}
 
-	public Sprite ZombieGlove2;
+	public Sprite ZombieGlove2
+	{
+		get => View != null ? View.ZombieGlove2 : null;
+		set { if (View != null) View.ZombieGlove2 = value; }
+	}
 
-	private Transform gloveImg;
+	private void ResolveView()
+	{
+		if (viewResolved)
+			return;
+
+		viewResolved = true;
+		MonoBehaviour[] components = GetComponents<MonoBehaviour>();
+		for (int i = 0; i < components.Length; i++)
+		{
+			IGloveView candidate = components[i] as IGloveView;
+			if (candidate == null)
+				continue;
+
+			if (view != null)
+			{
+				view = null;
+				Debug.LogError("[Glove] Expected exactly one same-object view provider.", this);
+				return;
+			}
+
+			view = candidate;
+		}
+
+		if (view == null)
+			Debug.LogError("[Glove] Expected exactly one same-object view provider.", this);
+	}
 
 	private bool isGlove;
 
@@ -81,18 +144,18 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 			currZombie = null;
 			if (isPlantGrove && isZombieGrove)
 			{
-				gloveImg.GetComponent<Image>().sprite = AllGlove1;
+					GloveImage.GetComponent<Image>().sprite = AllGlove1;
 			}
 			else if (isPlantGrove)
 			{
-				gloveImg.GetComponent<Image>().sprite = PlantGlove1;
+					GloveImage.GetComponent<Image>().sprite = PlantGlove1;
 			}
 			else if (isZombieGrove)
 			{
-				gloveImg.GetComponent<Image>().sprite = ZombieGlove1;
+					GloveImage.GetComponent<Image>().sprite = ZombieGlove1;
 			}
 			UpdateOnlinePreview(default, isShow: false);
-			gloveImg.localPosition = Vector3.zero;
+				GloveImage.localPosition = Vector3.zero;
 		}
 	}
 
@@ -124,8 +187,8 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 	{
 		isGlove = false;
 		UpdateOnlinePreview(default, isShow: false);
-		gloveImg.localRotation = Quaternion.Euler(0f, 0f, 0f);
-		gloveImg.localPosition = Vector3.zero;
+		GloveImage.localRotation = Quaternion.Euler(0f, 0f, 0f);
+		GloveImage.localPosition = Vector3.zero;
 	}
 
 	public void OnPointerClick(PointerEventData eventData)
@@ -138,17 +201,12 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 
 	public void OnPointerEnter(PointerEventData eventData)
 	{
-		gloveImg.transform.localScale = new Vector2(1.2f, 1.2f);
+		GloveImage.localScale = new Vector2(1.2f, 1.2f);
 	}
 
 	public void OnPointerExit(PointerEventData eventData)
 	{
-		gloveImg.transform.localScale = new Vector2(1f, 1f);
-	}
-
-	private void Start()
-	{
-		gloveImg = base.transform.Find("glove");
+		GloveImage.localScale = new Vector2(1f, 1f);
 	}
 
 	private void Update()
@@ -165,7 +223,7 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 		{
 			return;
 		}
-		gloveImg.position = InputCompat.mousePosition;
+			GloveImage.position = InputCompat.mousePosition;
 		Grid gridPointByMouse = MapManager.Instance.GetGridPointByMouse();
 		if (gridPointByMouse == null)
 		{
@@ -229,15 +287,15 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 				{
 					if (isPlantGrove && isZombieGrove)
 					{
-						gloveImg.GetComponent<Image>().sprite = AllGlove2;
+							GloveImage.GetComponent<Image>().sprite = AllGlove2;
 					}
 					else if (isPlantGrove)
 					{
-						gloveImg.GetComponent<Image>().sprite = PlantGlove2;
+							GloveImage.GetComponent<Image>().sprite = PlantGlove2;
 					}
 					else if (isZombieGrove)
 					{
-						gloveImg.GetComponent<Image>().sprite = ZombieGlove2;
+							GloveImage.GetComponent<Image>().sprite = ZombieGlove2;
 					}
 				}
 			}
@@ -458,15 +516,15 @@ public class Glove : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, I
 			base.transform.localScale = Vector3.one;
 			if (isPlantGrove && isZombieGrove)
 			{
-				gloveImg.GetComponent<Image>().sprite = AllGlove1;
+					GloveImage.GetComponent<Image>().sprite = AllGlove1;
 			}
 			else if (isPlantGrove)
 			{
-				gloveImg.GetComponent<Image>().sprite = PlantGlove1;
+					GloveImage.GetComponent<Image>().sprite = PlantGlove1;
 			}
 			else if (isZombieGrove)
 			{
-				gloveImg.GetComponent<Image>().sprite = ZombieGlove1;
+					GloveImage.GetComponent<Image>().sprite = ZombieGlove1;
 			}
 		}
 		else

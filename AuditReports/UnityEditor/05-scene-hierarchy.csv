@@ -1160,6 +1160,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Inicio/Glove",True,True,5,"Untagged","(-226.950012, 49.5674744, 0)","(0, 0, 0)","(0, 1, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Inicio/Glove",True,True,5,"Untagged","(-226.950012, 49.5674744, 0)","(0, 0, 0)","(0, 1, 0)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Inicio/Glove",True,True,5,"Untagged","(-226.950012, 49.5674744, 0)","(0, 0, 0)","(0, 1, 0)","Glove","Assets/Scripts/05_UI/Glove.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/Inicio/Glove",True,True,5,"Untagged","(-226.950012, 49.5674744, 0)","(0, 0, 0)","(0, 1, 0)","GloveViewAdapter","Assets/Scripts/05_UI/GloveViewAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Inicio/Glove/glove",True,True,5,"Untagged","(1.3, 2.4, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Inicio/Glove/glove",True,True,5,"Untagged","(1.3, 2.4, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Inicio/Glove/glove",True,True,5,"Untagged","(1.3, 2.4, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"

@@ -509,7 +509,7 @@ Assets/Scenes/GameplayUI.unity,139,SunSlowAuto,5,1,CanvasRenderer;RectTransform;
 Assets/Scenes/GameplayUI.unity,142,card (33),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,3944,4440
 Assets/Scenes/GameplayUI.unity,144,card (7),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,3945,4225
 Assets/Scenes/GameplayUI.unity,152,InfoButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4444,3946,3844
-Assets/Scenes/GameplayUI.unity,158,Glove,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/Glove.cs;MonoBehaviour,1888747817,3947,4475;4726
+Assets/Scenes/GameplayUI.unity,158,Glove,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/Glove.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/GloveViewAdapter.cs,1888747817,3947,4475;4726
 Assets/Scenes/GameplayUI.unity,161,ThunderBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4593,3948,
 Assets/Scenes/GameplayUI.unity,163,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4442,3949,
 Assets/Scenes/GameplayUI.unity,165,card (4),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,3950,4050

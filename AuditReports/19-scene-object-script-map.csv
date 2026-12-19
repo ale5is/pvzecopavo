@@ -1399,6 +1399,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,158,Glove,2,1888747817,CanvasRenderer,
 Assets/Scenes/GameplayUI.unity,914,Canvas,158,Glove,2,1888747817,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,158,Glove,2,1888747817,MonoBehaviour,Assets/Scripts/05_UI/Glove.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,158,Glove,2,1888747817,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,158,Glove,2,1888747817,MonoBehaviour,Assets/Scripts/05_UI/GloveViewAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,161,ThunderBox,3,4593,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,161,ThunderBox,3,4593,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,161,ThunderBox,3,4593,MonoBehaviour,,1,5

@@ -39,6 +39,7 @@
 "Assets/Editor/GlobalEffectStateServiceMigration.cs",53041,3,26,0,12,1,0
 "Assets/Editor/GlobalEffectViewMigration.cs",14016,1,10,2,9,1,0
 "Assets/Editor/GlobalLightContextMigration.cs",5116,1,1,0,4,4,0
+"Assets/Editor/GlovePresentationMigration.cs",15203,2,11,0,12,0,0
 "Assets/Editor/GloveSeedBankContextMigration.cs",10936,1,4,0,11,13,0
 "Assets/Editor/GoOtherMapPresentationMigration.cs",14220,1,12,2,12,1,0
 "Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs",5906,1,2,0,4,6,0
@@ -71,7 +72,7 @@
 "Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs",7337,1,3,0,6,6,0
 "Assets/Editor/PlayerShowPresentationMigration.cs",14145,2,10,0,10,0,3
 "Assets/Editor/ProfileStorageServiceMigration.cs",6947,1,4,0,0,0,0
-"Assets/Editor/ProjectAuditRunner.cs",108162,1,45,2,16,0,0
+"Assets/Editor/ProjectAuditRunner.cs",108245,1,45,2,16,0,0
 "Assets/Editor/PvPSelectorPresentationMigration.cs",10372,1,5,0,8,0,0
 "Assets/Editor/ReConnectPresentationMigration.cs",12534,1,7,2,8,0,0
 "Assets/Editor/ResidualSceneRootsMigration.cs",20653,1,13,0,3,4,0
@@ -633,12 +634,14 @@
 "Assets/Scripts/05_UI/EffectPanel.cs",2448,1,7,2,0,2,0
 "Assets/Scripts/05_UI/FadeEffPanel.cs",2124,1,11,4,0,4,0
 "Assets/Scripts/05_UI/FpsDisplay.cs",939,1,2,2,0,0,0
-"Assets/Scripts/05_UI/Glove.cs",11994,1,14,4,0,0,0
+"Assets/Scripts/05_UI/Glove.cs",13420,1,14,3,0,0,0
+"Assets/Scripts/05_UI/GloveViewAdapter.cs",1454,1,0,0,0,0,7
 "Assets/Scripts/05_UI/IBigTitleView.cs",221,1,0,0,0,0,0
 "Assets/Scripts/05_UI/IChooserPanelView.cs",756,2,0,0,0,0,0
 "Assets/Scripts/05_UI/IConfirmPanelView.cs",239,1,0,0,0,0,0
 "Assets/Scripts/05_UI/ICreatePanelView.cs",1247,1,0,0,0,0,0
 "Assets/Scripts/05_UI/ICustomLevelPanelView.cs",451,1,0,0,0,0,0
+"Assets/Scripts/05_UI/IGloveView.cs",306,1,0,0,0,0,0
 "Assets/Scripts/05_UI/ILevelDisplayPresentation.cs",371,1,0,0,0,0,0
 "Assets/Scripts/05_UI/ILevelSelectorPresentation.cs",421,1,0,0,0,0,0
 "Assets/Scripts/05_UI/ILogPanelView.cs",140,1,0,0,0,0,0

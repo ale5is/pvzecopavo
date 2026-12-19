@@ -3,28 +3,28 @@
 Read-only Python audit; no Unity Editor or project assets modified.
 
 ## Inventory
-- C# scripts: 750
+- C# scripts: 753
 - Animation clips: 416
 - Animator controllers: 155
 - Prefabs: 250
 - Scenes: 13
 - Materials: 155
 - Shader files: 55
-- Meta files: 6887
-- C# source files indexed: 750
-- Script call-site records: 5564
+- Meta files: 6890
+- C# source files indexed: 753
+- Script call-site records: 5597
 - AnimationEvent count: 427
 - AnimationEvent names without same-name method candidate: 0
 - Prefab GameObjects mapped: 4060
 - Scene GameObjects mapped: 1636
 - Scene root GameObjects: 35
-- Serialized GUID references: 17396
+- Serialized GUID references: 17397
 - Non-built-in GUID references not resolved within Assets: 1983
 - Unique non-built-in unresolved GUIDs: 113
 - UnityEvent persistent-call candidates: 186
 - UnityEvent methods not found on resolved target scripts: 0
 - MonoBehaviour script GUIDs not resolved within Assets (may be package scripts): 1709
-- Component records mapped: 14422
+- Component records mapped: 14423
 - Animator states with empty motion references: 6
 - Duplicate GUIDs: 0
 
@@ -49,8 +49,8 @@ Read-only Python audit; no Unity Editor or project assets modified.
 
 ## Additional architecture closure indexes
 - Unity serialized field candidates: 2417
-- Public/protected method callsite candidates: 2774
-- Type inheritance/interface declarations: 786
+- Public/protected method callsite candidates: 2776
+- Type inheritance/interface declarations: 790
 - Potential expensive operations inside Update/FixedUpdate/LateUpdate: 38
 - These are static navigation aids; public call counts do not prove dead code and frame candidates do not prove performance regressions.
 - Save/network contract classes indexed: 57

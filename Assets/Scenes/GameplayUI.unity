@@ -1600,6 +1600,7 @@ GameObject:
   - component: {fileID: 2992}
   - component: {fileID: 5020}
   - component: {fileID: 5019}
+  - component: {fileID: 196579876}
   m_Layer: 5
   m_Name: Glove
   m_TagString: Untagged
@@ -44069,12 +44070,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   Indicator: {fileID: 0}
-  AllGlove1: {fileID: 21300000, guid: 8e6296719e28937479d024da272ca8df, type: 2}
-  AllGlove2: {fileID: 21300000, guid: 5159e29e44d536145b28901ae5a4fe21, type: 2}
-  PlantGlove1: {fileID: 21300000, guid: 61670f899e7c4a9438c0d92ec0d19383, type: 2}
-  PlantGlove2: {fileID: 21300000, guid: 72d69caa487b0214299bfc41a2cb9cf6, type: 2}
-  ZombieGlove1: {fileID: 21300000, guid: 11e375039e1d5934fae20cc19c5d9a9c, type: 2}
-  ZombieGlove2: {fileID: 21300000, guid: 5bccfcdc4beed704ebc4b124135045dc, type: 2}
 --- !u!114 &5020
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56476,6 +56471,24 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   group: {fileID: 345211205}
+--- !u!114 &196579876
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a7faa323de94f8db3ea54cd6e1bc2c8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  allGlove1: {fileID: 21300000, guid: 8e6296719e28937479d024da272ca8df, type: 2}
+  allGlove2: {fileID: 21300000, guid: 5159e29e44d536145b28901ae5a4fe21, type: 2}
+  plantGlove1: {fileID: 21300000, guid: 61670f899e7c4a9438c0d92ec0d19383, type: 2}
+  plantGlove2: {fileID: 21300000, guid: 72d69caa487b0214299bfc41a2cb9cf6, type: 2}
+  zombieGlove1: {fileID: 21300000, guid: 11e375039e1d5934fae20cc19c5d9a9c, type: 2}
+  zombieGlove2: {fileID: 21300000, guid: 5bccfcdc4beed704ebc4b124135045dc, type: 2}
 --- !u!114 &203046035
 MonoBehaviour:
   m_ObjectHideFlags: 0

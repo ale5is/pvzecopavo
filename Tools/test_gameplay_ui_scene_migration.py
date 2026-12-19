@@ -31,10 +31,10 @@ class GameplayUISceneMigrationTests(unittest.TestCase):
 
     def test_canvas_root_and_full_hud_hierarchy_are_preserved(self):
         rows = [row for row in self.index if row["scene_path"] == "Assets/Scenes/GameplayUI.unity"]
-        self.assertEqual(3516, len(rows))
+        self.assertEqual(3517, len(rows))
         self.assertEqual(1061, len({row["gameobject_path"] for row in rows}))
         self.assertEqual({"Canvas"}, {row["root_name"] for row in rows})
-        for component in ("SeedChooser", "ZombieChooser", "ChooserPanelViewAdapter", "PlayerShowViewAdapter", "OnlineSeedBankViewAdapter", "ChooserPresentationAdapter", "MoreOptionPresentationAdapter", "AddUserPresentationAdapter", "EditUserPresentationAdapter", "ChooseSavePresentationAdapter", "ChatInputPresentationAdapter", "ConfirmPanelViewAdapter", "SetPanelViewAdapter", "FlagMeterViewAdapter", "BigTitleViewAdapter", "GoOtherMapViewAdapter", "GlobalEffectViewAdapter", "Timetable", "TimetableViewAdapter", "ChooseSave", "BattlePlayerList", "UIManager", "UnityEngine.EventSystems.EventSystem"):
+        for component in ("SeedChooser", "ZombieChooser", "ChooserPanelViewAdapter", "PlayerShowViewAdapter", "OnlineSeedBankViewAdapter", "GloveViewAdapter", "ChooserPresentationAdapter", "MoreOptionPresentationAdapter", "AddUserPresentationAdapter", "EditUserPresentationAdapter", "ChooseSavePresentationAdapter", "ChatInputPresentationAdapter", "ConfirmPanelViewAdapter", "SetPanelViewAdapter", "FlagMeterViewAdapter", "BigTitleViewAdapter", "GoOtherMapViewAdapter", "GlobalEffectViewAdapter", "Timetable", "TimetableViewAdapter", "ChooseSave", "BattlePlayerList", "UIManager", "UnityEngine.EventSystems.EventSystem"):
             self.assertTrue(any(row["component_type"] == component for row in rows), component)
 
     def test_canvas_root_has_no_serialized_camera_seedbank_or_volume_owner_fields(self):

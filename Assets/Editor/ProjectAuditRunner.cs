@@ -150,6 +150,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.ChooserPanelPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.PlayerShowPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.OnlineSeedBankPresentationMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.GlovePresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.OutChatMessagePresentationRegistryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChatTextHistoryPresentationRegistryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.BattlePlayerRosterShovelPresentationMigration.ValidateCurrentProject();

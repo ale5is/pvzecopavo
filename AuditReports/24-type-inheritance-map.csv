@@ -54,6 +54,8 @@ Assets/Editor/GlobalEffectStateServiceMigration.cs,GlobalEffectStateServiceMigra
 Assets/Editor/GlobalEffectStateServiceMigration.cs,WeatherStateTestDouble,IWeatherStateProvider,795
 Assets/Editor/GlobalEffectViewMigration.cs,GlobalEffectViewMigration,,19
 Assets/Editor/GlobalLightContextMigration.cs,GlobalLightContextMigration,,8
+Assets/Editor/GlovePresentationMigration.cs,GlovePresentationMigration,,18
+Assets/Editor/GlovePresentationMigration.cs,SpriteBinding,,21
 Assets/Editor/GloveSeedBankContextMigration.cs,GloveSeedBankContextMigration,,7
 Assets/Editor/GoOtherMapPresentationMigration.cs,GoOtherMapPresentationMigration,,19
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,GuestPlayerManagerSeedBankContextMigration,,7
@@ -372,11 +374,13 @@ Assets/Scripts/05_UI/EffectPanel.cs,EffectPanel,MonoBehaviour,5
 Assets/Scripts/05_UI/FadeEffPanel.cs,FadeEffPanel,MonoBehaviour,6
 Assets/Scripts/05_UI/FpsDisplay.cs,FpsDisplay,MonoBehaviour,4
 Assets/Scripts/05_UI/Glove.cs,Glove,"MonoBehaviour, IPointerClickHandler, IEventSystemHandler, IPointerEnterHandler, IPointerExitHandler",6
+Assets/Scripts/05_UI/GloveViewAdapter.cs,GloveViewAdapter,"MonoBehaviour, IGloveView",4
 Assets/Scripts/05_UI/IBigTitleView.cs,IBigTitleView,,6
 Assets/Scripts/05_UI/IChooserPanelView.cs,IChooserPanelView,,14
 Assets/Scripts/05_UI/IConfirmPanelView.cs,IConfirmPanelView,,6
 Assets/Scripts/05_UI/ICreatePanelView.cs,ICreatePanelView,,5
 Assets/Scripts/05_UI/ICustomLevelPanelView.cs,ICustomLevelPanelView,,4
+Assets/Scripts/05_UI/IGloveView.cs,IGloveView,,3
 Assets/Scripts/05_UI/ILevelDisplayPresentation.cs,ILevelDisplayPresentation,,3
 Assets/Scripts/05_UI/ILevelSelectorPresentation.cs,ILevelSelectorPresentation,,3
 Assets/Scripts/05_UI/ILogPanelView.cs,ILogPanelView,,3
