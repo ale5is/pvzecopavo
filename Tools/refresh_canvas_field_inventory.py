@@ -279,6 +279,27 @@ for _old_field, (_new_field, _target_path, _target_type, _target_id) in _CUSTOM_
         "dependency_class": "same Canvas subtree",
     })
 
+_CUSTOM_MAP_BINDINGS = {
+    "ListContent": ("listContent", "Canvas/CustomMap/ListPanel/Scroll View/Viewport/Content", "UnityEngine.RectTransform", "308557084"),
+    "MapNameText": ("mapNameText", "Canvas/CustomMap/Panel/MapName", "UnityEngine.UI.Text", "2134449846"),
+    "ThemeText": ("themeText", "Canvas/CustomMap/Panel/MapType", "UnityEngine.UI.Text", "1773168764"),
+    "HorizontalText": ("horizontalText", "Canvas/CustomMap/Panel/Horizontal", "UnityEngine.UI.Text", "1396667622"),
+    "VerticalText": ("verticalText", "Canvas/CustomMap/Panel/Vertical", "UnityEngine.UI.Text", "295660529"),
+    "NotesText": ("notesText", "Canvas/CustomMap/Panel/Notes", "UnityEngine.UI.Text", "2041548127"),
+}
+for _old_field, (_new_field, _target_path, _target_type, _target_id) in _CUSTOM_MAP_BINDINGS.items():
+    MIGRATIONS.append({
+        "old_source": ("CustomMapPanel", _old_field),
+        "new_source": ("CustomMapPanelPresentationAdapter", _new_field),
+        "target_type": _target_type,
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "source_path": "Canvas/CustomMap",
+        "source_subtree": "CustomMap",
+        "target_subtree": "CustomMap",
+        "dependency_class": "same Canvas subtree",
+    })
+
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("ChatTextGroup", "ChatTextPrefab"),
     "new_source": ("ChatTextGroupPresentationAdapter", "chatTextPrefab"),
@@ -293,6 +314,15 @@ EXTERNAL_ASSET_MIGRATIONS = [{
     "new_source": ("CustomLevelPanelPresentationAdapter", "optionPrefab"),
     "source_path": "Canvas/CustomLevel",
     "source_subtree": "CustomLevel",
+    "target_path": "Assets/GameObject/CustomMapOption.prefab",
+    "target_type": "UnityEngine.GameObject",
+    "target_local_id": "1709254077376921",
+    "reference_name": "CustomMapOption",
+}, {
+    "old_source": ("CustomMapPanel", "OptionPrefab"),
+    "new_source": ("CustomMapPanelPresentationAdapter", "optionPrefab"),
+    "source_path": "Canvas/CustomMap",
+    "source_subtree": "CustomMap",
     "target_path": "Assets/GameObject/CustomMapOption.prefab",
     "target_type": "UnityEngine.GameObject",
     "target_local_id": "1709254077376921",

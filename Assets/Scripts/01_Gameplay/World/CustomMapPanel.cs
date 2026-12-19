@@ -1,24 +1,23 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using SaveClass;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class CustomMapPanel : MonoBehaviour
 {
-	public Transform ListContent;
+	private ICustomMapPanelView view;
 
-	public Text MapNameText;
+	private ICustomMapPanelView View => view != null ? view : ResolveView();
 
-	public Text ThemeText;
-
-	public Text HorizontalText;
-
-	public Text VerticalText;
-
-	public Text NotesText;
-
-	public GameObject OptionPrefab;
+	private Transform ListContent => View?.ListContent;
+	private Text MapNameText => View?.MapNameText;
+	private Text ThemeText => View?.ThemeText;
+	private Text HorizontalText => View?.HorizontalText;
+	private Text VerticalText => View?.VerticalText;
+	private Text NotesText => View?.NotesText;
+	private GameObject OptionPrefab => View?.OptionPrefab;
 
 	private int HorizontalNum;
 
@@ -27,6 +26,22 @@ public class CustomMapPanel : MonoBehaviour
 	public CustomMapSave CurrMapSave;
 
 	private List<CustomSaveOption> mapSaveOptions = new List<CustomSaveOption>();
+
+	private void Awake()
+	{
+		ResolveView();
+	}
+
+	private ICustomMapPanelView ResolveView()
+	{
+		ICustomMapPanelView[] providers = GetComponents<MonoBehaviour>()
+			.OfType<ICustomMapPanelView>().ToArray();
+		if (providers.Length == 1)
+			view = providers[0];
+		else
+			Debug.LogError("[CustomMapPanel] Expected exactly one same-object view provider.", this);
+		return view;
+	}
 
 	public void OpenInit()
 	{

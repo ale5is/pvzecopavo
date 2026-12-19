@@ -7,7 +7,7 @@ CodeButton,3,1,0,1,0,0,2,0,0,Canvas
 ConfirmPanel,3,0,1,1,0,0,0,2,0,Canvas
 CreatePanel,31,9,16,25,0,0,0,6,0,Canvas;Canvas | AlmanacScence
 CustomLevel,12,11,0,11,0,0,1,0,0,Canvas
-CustomMap,7,0,2,2,0,0,1,4,0,Canvas
+CustomMap,7,6,0,6,0,0,1,0,0,Canvas
 EditUser,2,1,0,1,0,0,0,1,0,Canvas
 HostGameC,39,0,2,2,0,0,27,10,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
 HostGameOnline,17,0,0,0,0,0,13,4,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene

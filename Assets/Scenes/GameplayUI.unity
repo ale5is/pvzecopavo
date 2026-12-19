@@ -5096,6 +5096,7 @@ GameObject:
   - component: {fileID: 3213}
   - component: {fileID: 5366}
   - component: {fileID: 5363}
+  - component: {fileID: 196579855}
   m_Layer: 5
   m_Name: CustomMap
   m_TagString: Untagged
@@ -45777,13 +45778,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cd39fe89d3b109f69afb1e38f0135b9c, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  ListContent: {fileID: 308557084}
-  MapNameText: {fileID: 2134449846}
-  ThemeText: {fileID: 1773168764}
-  HorizontalText: {fileID: 1396667622}
-  VerticalText: {fileID: 295660529}
-  NotesText: {fileID: 2041548127}
-  OptionPrefab: {fileID: 1709254077376921, guid: 5fa958b97d0902d4282c3c42f37ad695, type: 3}
   CurrMapSave:
     MapName:
     MapBrief:
@@ -45794,6 +45788,25 @@ MonoBehaviour:
     FenceType: 0
     FenceBackType: 0
     tileTypes:
+--- !u!114 &196579855
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7e9f1a3b5d74c6a8e0f2b4d6a8c1e43, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  listContent: {fileID: 308557084}
+  mapNameText: {fileID: 2134449846}
+  themeText: {fileID: 1773168764}
+  horizontalText: {fileID: 1396667622}
+  verticalText: {fileID: 295660529}
+  notesText: {fileID: 2041548127}
+  optionPrefab: {fileID: 1709254077376921, guid: 5fa958b97d0902d4282c3c42f37ad695, type: 3}
 --- !u!114 &5364
 MonoBehaviour:
   m_ObjectHideFlags: 0
