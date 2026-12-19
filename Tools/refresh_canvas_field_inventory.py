@@ -126,6 +126,39 @@ MIGRATIONS = [
         "new_source": ("BattleEntryPresentationAdapter", "createPanel"),
         "target_type": "CreatePanel", "target_path": "Canvas/CreatePanel", "target_local_id": "5274",
     },
+    {
+        "old_source": ("ReConnect", "BtnText"),
+        "new_source": ("ReConnectPresentationAdapter", "buttonText"),
+        "target_type": "UnityEngine.UI.Text",
+        "target_path": "Canvas/ReConnect/Back/Text (Legacy)",
+        "target_local_id": "344541757",
+        "source_path": "Canvas/ReConnect",
+        "source_subtree": "ReConnect",
+        "target_subtree": "ReConnect",
+        "dependency_class": "same Canvas subtree",
+    },
+    {
+        "old_source": ("ReConnect", "NameText"),
+        "new_source": ("ReConnectPresentationAdapter", "nameText"),
+        "target_type": "UnityEngine.UI.Text",
+        "target_path": "Canvas/ReConnect/NameText",
+        "target_local_id": "2000656745",
+        "source_path": "Canvas/ReConnect",
+        "source_subtree": "ReConnect",
+        "target_subtree": "ReConnect",
+        "dependency_class": "same Canvas subtree",
+    },
+    {
+        "old_source": ("ReConnect", "AnimText"),
+        "new_source": ("ReConnectPresentationAdapter", "animationText"),
+        "target_type": "UnityEngine.UI.Text",
+        "target_path": "Canvas/ReConnect/Text1",
+        "target_local_id": "1622605444",
+        "source_path": "Canvas/ReConnect",
+        "source_subtree": "ReConnect",
+        "target_subtree": "ReConnect",
+        "dependency_class": "same Canvas subtree",
+    },
 ]
 
 REMOVED_FIELDS = {
@@ -165,7 +198,7 @@ def local_id(global_id):
 def refreshed_row(graph_row, migration):
     if (graph_row["scene_path"] != "Assets/Scenes/GameplayUI.unity" or
             graph_row["source_root"] != "Canvas" or
-            graph_row["source_gameobject_path"] != "Canvas" or
+            graph_row["source_gameobject_path"] != migration.get("source_path", "Canvas") or
             graph_row["source_component_type"] != migration["new_source"][0] or
             graph_row["property_path"] != migration["new_source"][1] or
             graph_row["target_type"] != migration["target_type"] or
@@ -177,7 +210,7 @@ def refreshed_row(graph_row, migration):
     target_subtree = migration.get("target_subtree", migration["target_path"].split("/", 1)[1])
     return {
         "scene": graph_row["scene_path"],
-        "source_subtree": "<CanvasRoot>",
+        "source_subtree": migration.get("source_subtree", "<CanvasRoot>"),
         "source_gameobject_file_id": local_id(graph_row["source_gameobject_file_id"]),
         "source_gameobject_path": graph_row["source_gameobject_path"],
         "source_component": graph_row["source_component_type"],
@@ -192,7 +225,7 @@ def refreshed_row(graph_row, migration):
         "target_type_match_count": "1",
         "target_name_match_count": "1",
         "target_match_status": "unique type match",
-        "dependency_class": "other Canvas subtree",
+        "dependency_class": migration.get("dependency_class", "other Canvas subtree"),
     }
 
 

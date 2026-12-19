@@ -1,16 +1,13 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class ReConnect : MonoBehaviour
 {
     public static ReConnect Instance;
 
     [System.NonSerialized] private ISeedBankCardPlacementCancellationContext seedBankPlacementContext;
-
-    public Text BtnText;
-    public Text NameText;
-    public Text AnimText;
+    private IReConnectPresentation presentation;
 
     public bool IsOpening
     {
@@ -24,6 +21,12 @@ public class ReConnect : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        IReConnectPresentation[] providers = GetComponents<MonoBehaviour>()
+            .OfType<IReConnectPresentation>().ToArray();
+        if (providers.Length > 1)
+            Debug.LogError("[ReConnect] Expected one same-object presentation provider.", this);
+        else if (providers.Length == 1)
+            presentation = providers[0];
         if (SeedBankCardPlacementCancellationRegistry.Current != null)
             BindSeedBankContext(SeedBankCardPlacementCancellationRegistry.Current);
     }
@@ -33,6 +36,7 @@ public class ReConnect : MonoBehaviour
         if (ReferenceEquals(Instance, this))
             Instance = null;
         seedBankPlacementContext = null;
+        presentation = null;
     }
 
     public void BindSeedBankContext(ISeedBankCardPlacementCancellationContext context)
@@ -48,15 +52,15 @@ public class ReConnect : MonoBehaviour
 
     public void OpenInit(bool needCnt)
     {
-        NameText.text = "";
+        presentation.ClearPlayerNames();
 
         Time.timeScale = 0f;
 
-        AnimText.gameObject.SetActive(true);
+        presentation.SetAnimationVisible(true);
 
         if (needCnt)
         {
-            AnimText.gameObject.SetActive(false);
+            presentation.SetAnimationVisible(false);
         }
 
         if (!IsOpening)
@@ -78,13 +82,13 @@ public class ReConnect : MonoBehaviour
 
     public void LoadPlayerList(List<string> names)
     {
-        NameText.text = "";
+        presentation.ClearPlayerNames();
 
-        AnimText.gameObject.SetActive(true);
+        presentation.SetAnimationVisible(true);
 
         for (int i = 0; i < names.Count; i++)
         {
-            NameText.text += names[i] + "\n";
+            presentation.AppendPlayerName(names[i]);
         }
     }
 

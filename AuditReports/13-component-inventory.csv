@@ -12759,6 +12759,8 @@ Assets/Scenes/GameplayUI.unity,449,AddUser,196579839,114,MonoBehaviour,Assets/Sc
 Assets/Scenes/GameplayUI.unity,1061,EditUser,196579840,114,MonoBehaviour,Assets/Scripts/00_Core/EditUserPresentationAdapter.cs,8e1b3c6a0f5d4492b7e8c3d2109a6f52
 Assets/Scenes/GameplayUI.unity,914,Canvas,196579841,114,MonoBehaviour,Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs,b13e5f9d2a7c4486c0e1d3f4259b8a76
 Assets/Scenes/GameplayUI.unity,2015389939,,196579842,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/ChatInputPresentationAdapter.cs,e46a8b0d3f7c4291b5e6d8a2039c7f14
+Assets/Scenes/GameplayUI.unity,498,ConfirmPanel,196579843,114,MonoBehaviour,Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs,1b2d4f6a8c0e4397b5d1f3a5260c8e74
+Assets/Scenes/GameplayUI.unity,1438,ReConnect,196579844,114,MonoBehaviour,Assets/Scripts/05_UI/ReConnectPresentationAdapter.cs,e9346d61bfcf4380b4824a6aef2ed78d
 Assets/Scenes/GameplayUI.unity,1263,group1,203046035,114,MonoBehaviour,,8a8695521f0d02e499659fee002a26c2
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),204584417,224,RectTransform,,
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),204584418,114,MonoBehaviour,,5f7201a12d95ffc409449d95f23cf332

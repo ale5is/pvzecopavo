@@ -14433,6 +14433,7 @@ GameObject:
   - component: {fileID: 3792}
   - component: {fileID: 6264}
   - component: {fileID: 6263}
+  - component: {fileID: 196579844}
   m_Layer: 5
   m_Name: ReConnect
   m_TagString: Untagged
@@ -45397,9 +45398,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a85f2be13042bcf885a2af3a6339d210, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  BtnText: {fileID: 0}
-  NameText: {fileID: 0}
-  AnimText: {fileID: 0}
 --- !u!114 &5272
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51523,9 +51521,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a85f2be13042bcf885a2af3a6339d210, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  BtnText: {fileID: 344541757}
-  NameText: {fileID: 2000656745}
-  AnimText: {fileID: 1622605444}
 --- !u!114 &6264
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56072,6 +56067,21 @@ MonoBehaviour:
   titleText: {fileID: 1359486280}
   contentText: {fileID: 142026205}
   warnText: {fileID: 286437799}
+--- !u!114 &196579844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1438}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9346d61bfcf4380b4824a6aef2ed78d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  buttonText: {fileID: 344541757}
+  nameText: {fileID: 2000656745}
+  animationText: {fileID: 1622605444}
 --- !u!114 &203046035
 MonoBehaviour:
   m_ObjectHideFlags: 0

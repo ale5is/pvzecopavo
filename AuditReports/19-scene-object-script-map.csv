@@ -1991,6 +1991,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,496,HardText,3,4260,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,498,ConfirmPanel,1,4458,CanvasRenderer,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,498,ConfirmPanel,1,4458,RectTransform,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,498,ConfirmPanel,1,4458,MonoBehaviour,Assets/Scripts/05_UI/ConfirmPanel.cs,0,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,498,ConfirmPanel,1,4458,MonoBehaviour,Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,498,ConfirmPanel,1,4458,MonoBehaviour,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,499,'Text ',4,4160,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,499,'Text ',4,4160,RectTransform,,1,5
@@ -3731,6 +3732,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,1438,ReConnect,1,4458,CanvasRenderer,,
 Assets/Scenes/GameplayUI.unity,914,Canvas,1438,ReConnect,1,4458,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1438,ReConnect,1,4458,MonoBehaviour,Assets/Scripts/03_Multiplayer/ReConnect.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1438,ReConnect,1,4458,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,1438,ReConnect,1,4458,MonoBehaviour,Assets/Scripts/05_UI/ReConnectPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1440,BtnUp,5,4639,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1440,BtnUp,5,4639,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1440,BtnUp,5,4639,MonoBehaviour,,1,5

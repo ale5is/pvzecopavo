@@ -1062,3 +1062,10 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - Full `ProjectAuditRunner.RunBatch` completed with 13 scenes and 250 prefabs inspected, zero Missing Scripts and two unresolved serialized references (the two previously documented original `FTRuntime.SwfClip` assets). The current exact graph has 12,880 rows, 9,129 scene-object edges, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas groups and zero serialized cross-scene references.
 - Python Tools suite: **702/702 PASS** with `ResourceWarning` treated as an error. `compileall Tools`: PASS. `git diff --check`: PASS after removing YAML trailing whitespace and regenerating the dependency graph.
 - No Player build or broad gameplay Play Mode parity run was performed. The existing OutChat/ChatText smoke tests and 11-scene readiness smoke test must not be treated as newly revalidated by this Editor audit.
+
+## ReConnect presentation adapter — 2026-12-19
+
+- Active ReConnect controller component `6263` on GO `1438` now resolves `IReConnectPresentation`; adapter component `196579844` on the same GO owns the original Text components `344541757`, `2000656745` and `1622605444`. `ReConnect` keeps its singleton, SeedBank context lifecycle, multiplayer facade methods and original persistent `ReConnectBtn` event.
+- The inactive HostPassword copy GO `429`/component `5271` is preserved and still has no view binding; the old null serialized fields were removed. No hierarchy or Button was moved.
+- `ReConnectPresentationMigration` is wired into `ProjectAuditRunner`; focused Python tests are added. Unity 2022.3.62f3 ProjectAuditRunner.RunBatch passed, including exact bindings, persistent RuntimeOnly event, inactive HostPassword copy and save/close/reopen. Evidence: AuditReports/UnityEditor/ReConnect-final-2026-12-19.log (exit 0).
+- Targeted ownership rows in reports `21`, `22`, `28`, `36`, `40`, `43` and `47` were refreshed. `41` is unchanged because references remain within the same subtree. See `AuditReports/75-reconnect-presentation.md`.

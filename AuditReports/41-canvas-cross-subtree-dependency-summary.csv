@@ -19,5 +19,5 @@ logPanel,3,0,0,0,0,0,0,3,0,Canvas;StartScenes | Canvas | StoreScence | Multiplay
 MoreOption,3,0,0,0,0,0,1,2,0,Canvas
 OutChatView,1,0,0,0,0,0,1,0,0,
 PvPSelector,24,3,8,11,0,0,3,10,0,AlmanacScence | Canvas;Canvas;Canvas | AlmanacScence
-ReConnect,3,0,0,0,0,0,0,3,0,Canvas;Canvas | AlmanacScence
+ReConnect,3,3,0,3,0,0,0,0,0,Canvas
 SetPanel,33,11,16,8,19,0,0,6,0,Canvas;Canvas | AlmanacScence;Lightning | Canvas

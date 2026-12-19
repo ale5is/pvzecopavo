@@ -840,9 +840,6 @@ Assets/Scripts/03_Multiplayer/PvPSelector.cs,StartTime,string,public,,public-fie
 Assets/Scripts/03_Multiplayer/PvPSelector.cs,StartSunNum,string,public,,public-field-candidate,66,
 Assets/Scripts/03_Multiplayer/PvpYard.cs,RightLine,SpriteRenderer,public,,public-field-candidate,9,
 Assets/Scripts/03_Multiplayer/PvpYard.cs,LeftLine,SpriteRenderer,public,,public-field-candidate,11,
-Assets/Scripts/03_Multiplayer/ReConnect.cs,BtnText,Text,public,,public-field-candidate,11,
-Assets/Scripts/03_Multiplayer/ReConnect.cs,NameText,Text,public,,public-field-candidate,12,
-Assets/Scripts/03_Multiplayer/ReConnect.cs,AnimText,Text,public,,public-field-candidate,13,
 Assets/Scripts/03_Multiplayer/SpectatorList.cs,JoinBtn,TextMesh,public,,public-field-candidate,9,
 Assets/Scripts/03_Multiplayer/SpectatorList.cs,NameList,List<TextMesh>,public,,public-field-candidate,11,
 Assets/Scripts/03_Multiplayer/SpectatorList.cs,SpectsList,List<string>,public,,public-field-candidate,13,
@@ -868,10 +865,9 @@ Assets/Scripts/05_UI/BigTitle.cs,TitleText,Text,public,,public-field-candidate,1
 Assets/Scripts/05_UI/BigTitle.cs,BlackText,Text,public,,public-field-candidate,12,
 Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,seedChooser,SeedChooser,private,,SerializeField,6,[SerializeField]
 Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,zombieChooser,ZombieChooser,private,,SerializeField,7,[SerializeField]
-Assets/Scripts/05_UI/ConfirmPanel.cs,TitleText,Text,public,,public-field-candidate,9,
-Assets/Scripts/05_UI/ConfirmPanel.cs,ContentText,Text,public,,public-field-candidate,11,
-Assets/Scripts/05_UI/ConfirmPanel.cs,WarnText,Text,public,,public-field-candidate,13,
-Assets/Scripts/05_UI/ConfirmPanel.cs,focusOn,Transform,public,,public-field-candidate,15,
+Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs,titleText,Text,private,,SerializeField,9,[SerializeField]
+Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs,contentText,Text,private,,SerializeField,10,[SerializeField]
+Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs,warnText,Text,private,,SerializeField,11,[SerializeField]
 Assets/Scripts/05_UI/ConveyorBelt.cs,Belt,Transform,public,,public-field-candidate,9,
 Assets/Scripts/05_UI/ConveyorBelt.cs,seedBank,SeedBank,private,,SerializeField,11,[SerializeField]
 Assets/Scripts/05_UI/ConveyorBelt.cs,BeltCards,List<Transform>,public,,public-field-candidate,13,
@@ -1032,6 +1028,9 @@ Assets/Scripts/05_UI/PlantCard.cs,MyPlantCard,UIPlantCardNC,public,,public-field
 Assets/Scripts/05_UI/PlantCard.cs,isImitater,bool,public,,public-field-candidate,115,
 Assets/Scripts/05_UI/PlantCard.cs,boxCollider,BoxCollider2D,public,,public-field-candidate,121,
 Assets/Scripts/05_UI/PlantCard.cs,CanUnChoose,bool,public,,public-field-candidate,127,
+Assets/Scripts/05_UI/ReConnectPresentationAdapter.cs,buttonText,Text,private,,SerializeField,10,[SerializeField]
+Assets/Scripts/05_UI/ReConnectPresentationAdapter.cs,nameText,Text,private,,SerializeField,11,[SerializeField]
+Assets/Scripts/05_UI/ReConnectPresentationAdapter.cs,animationText,Text,private,,SerializeField,12,[SerializeField]
 Assets/Scripts/05_UI/SaveOption.cs,SaveNameText,Text,public,,public-field-candidate,9,
 Assets/Scripts/05_UI/SaveOption.cs,BackGround,Image,public,,public-field-candidate,11,
 Assets/Scripts/05_UI/SaveOption.cs,userSave,UserSave,public,,public-field-candidate,13,

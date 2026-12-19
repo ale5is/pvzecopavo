@@ -690,7 +690,7 @@ Assets/Scenes/GameplayUI.unity,490,CardSunNumText,5,1,CanvasRenderer;RectTransfo
 Assets/Scenes/GameplayUI.unity,493,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4145,4170,
 Assets/Scenes/GameplayUI.unity,494,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4138,4171,
 Assets/Scenes/GameplayUI.unity,496,HardText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4260,4173,
-Assets/Scenes/GameplayUI.unity,498,ConfirmPanel,5,0,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/ConfirmPanel.cs;MonoBehaviour,4458,4174,4633;3911;4289;4537;4412;4438
+Assets/Scenes/GameplayUI.unity,498,ConfirmPanel,5,0,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/ConfirmPanel.cs;MonoBehaviour:Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs;MonoBehaviour,4458,4174,4633;3911;4289;4537;4412;4438
 Assets/Scenes/GameplayUI.unity,499,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4160,4175,
 Assets/Scenes/GameplayUI.unity,501,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4187,4177,
 Assets/Scenes/GameplayUI.unity,503,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4199,4178,
@@ -1209,7 +1209,7 @@ Assets/Scenes/GameplayUI.unity,1432,CardSunNumText,5,1,CanvasRenderer;RectTransf
 Assets/Scenes/GameplayUI.unity,1433,QuitButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4444,4805,4610
 Assets/Scenes/GameplayUI.unity,1434,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4756,4806,
 Assets/Scenes/GameplayUI.unity,1437,WindPointer,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,4807,
-Assets/Scenes/GameplayUI.unity,1438,ReConnect,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/ReConnect.cs;MonoBehaviour,4458,4808,4025;4759;4134;4014;4493;4565
+Assets/Scenes/GameplayUI.unity,1438,ReConnect,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/ReConnect.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/ReConnectPresentationAdapter.cs,4458,4808,4025;4759;4134;4014;4493;4565
 Assets/Scenes/GameplayUI.unity,1440,BtnUp,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4639,4809,4390
 Assets/Scenes/GameplayUI.unity,1441,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4594,4810,
 Assets/Scenes/GameplayUI.unity,1448,SeletedNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4333,4812,

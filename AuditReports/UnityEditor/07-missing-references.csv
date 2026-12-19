@@ -43631,9 +43631,12 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/ReConnect","ReConnect","Assets/Scripts/03_Multiplayer/ReConnect.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/ReConnect","ReConnect","m_GameObject","ReConnect","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/ReConnect","ReConnect","m_Script","ReConnect","UnityEditor.MonoScript","Assets/Scripts/03_Multiplayer/ReConnect.cs","a85f2be13042bcf885a2af3a6339d210",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/ReConnect","ReConnect","BtnText","Text (Legacy)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/ReConnect","ReConnect","NameText","NameText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/ReConnect","ReConnect","AnimText","Text1","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/ReConnect","ReConnectPresentationAdapter","Assets/Scripts/05_UI/ReConnectPresentationAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/ReConnect","ReConnectPresentationAdapter","m_GameObject","ReConnect","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/ReConnect","ReConnectPresentationAdapter","m_Script","ReConnectPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/ReConnectPresentationAdapter.cs","e9346d61bfcf4380b4824a6aef2ed78d",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/ReConnect","ReConnectPresentationAdapter","buttonText","Text (Legacy)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/ReConnect","ReConnectPresentationAdapter","nameText","NameText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/ReConnect","ReConnectPresentationAdapter","animationText","Text1","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/ReConnect/Panel","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/ReConnect/Panel","UnityEngine.RectTransform","m_GameObject","Panel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/ReConnect/Panel","UnityEngine.RectTransform","m_Father","ReConnect","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
