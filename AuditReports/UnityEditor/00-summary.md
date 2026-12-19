@@ -1,11 +1,11 @@
 ﻿# PvZ full project audit
 
-Generated UTC: 2026-12-19T00:17:42.3024689Z
+Generated UTC: 2026-12-19T03:50:08.2885263Z
 Unity: 2022.3.62f3
 Read-only: yes. No project assets are modified.
 
 ## Inventory
-- MonoScripts: 688
+- MonoScripts: 691
 - AnimationClips: 416
 - AnimatorControllers: 155
 - Prefabs: 250
@@ -14,7 +14,7 @@ Read-only: yes. No project assets are modified.
 - Scenes: 13
 
 ## Script static index
-- C# files indexed: 688
+- C# files indexed: 691
 - Static index includes declarations, Unity lifecycle callbacks, reflection, dynamic dispatch and serialization attributes.
 
 - Animation clips inspected for AnimationEvents: 416

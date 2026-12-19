@@ -305,3 +305,10 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 - `ChatInputPresentationMigration` passed Unity 2022.3.62f3 save/close/reopen validation. Full `ProjectAuditRunner.RunBatch`: PASS; 13 scenes and 250 prefabs, zero Missing Scripts, two known unresolved original SWF references.
 - Full Python suite: **696/696 PASS**; `compileall Tools`: PASS. Static inventory: 688 C# scripts, zero missing metadata GUIDs; SCRIPT_MAP zero missing catalog rows/stale rows. Exact graph: 12,878 rows / 9,128 scene-object edges.
 - Evidence: `AuditReports/74-chat-input-presentation.md`; full Unity log retained outside repository. No Play Mode chat send/command workflow or Player build was run.
+
+## ConfirmPanel text-view adapter and refreshed verification (2026-12-19)
+
+- The original inactive `ConfirmPanel` GameObject `498` now has `ConfirmPanelViewAdapter` component `196579843`; it owns the three existing Text components `1359486280`, `142026205` and `286437799` through `IConfirmPanelView`. `ConfirmPanel` retains its command interface and one-shot Confirm/Cancel semantics; `focusOn` is runtime-only and its prior serialized view fields are removed.
+- `UIManager` and the six existing callers route through `IConfirmPanelPresentation` / `ConfirmPanelPresentationRegistry`. The original two persistent Confirm/Cancel Button events still target component `5344` with RuntimeOnly state. The Editor migration verifies exact bindings, inactive state, registry lifecycle and save/close/reopen identity.
+- Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: PASS; 13 scenes and 250 prefabs inspected, zero Missing Scripts, two unresolved serialized references (the two documented original SWF clips). Current graph: 12,880 rows, 9,129 scene-object edges, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas groups, zero serialized cross-scene references.
+- Python Tools suite: **702/702 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` PASS. No Player build or broad Play Mode parity run is claimed.

@@ -63,15 +63,19 @@ class ConfirmPanelPresentationRegistryTests(unittest.TestCase):
     def test_original_component_text_focus_and_inactive_object_are_preserved(self):
         manager = re.search(r"(?ms)^--- !u!114 &5764\n.*?(?=^--- !u!|\Z)", self.scene)
         panel = re.search(r"(?ms)^--- !u!114 &5344\n.*?(?=^--- !u!|\Z)", self.scene)
+        panel_view = re.search(r"(?ms)^--- !u!114 &196579843\n.*?(?=^--- !u!|\Z)", self.scene)
         inactive = re.search(r"(?ms)^--- !u!1 &498\n.*?(?=^--- !u!|\Z)", self.scene)
         self.assertIsNotNone(manager)
         self.assertIsNotNone(panel)
+        self.assertIsNotNone(panel_view)
         self.assertIsNotNone(inactive)
         self.assertNotRegex(manager.group(0), r"(?m)^  ConfirmPanel:")
-        self.assertIn("TitleText: {fileID: 1359486280}", panel.group(0))
-        self.assertIn("ContentText: {fileID: 142026205}", panel.group(0))
-        self.assertIn("WarnText: {fileID: 286437799}", panel.group(0))
-        self.assertIn("focusOn: {fileID: 0}", panel.group(0))
+        for field in ("TitleText", "ContentText", "WarnText", "focusOn"):
+            self.assertNotRegex(panel.group(0), rf"(?m)^  {field}:")
+        self.assertIn("- component: {fileID: 196579843}", inactive.group(0))
+        self.assertIn("titleText: {fileID: 1359486280}", panel_view.group(0))
+        self.assertIn("contentText: {fileID: 142026205}", panel_view.group(0))
+        self.assertIn("warnText: {fileID: 286437799}", panel_view.group(0))
         self.assertRegex(inactive.group(0), r"(?m)^  m_IsActive: 0$")
 
     def test_both_persistent_button_events_still_target_original_component(self):
@@ -88,6 +92,8 @@ class ConfirmPanelPresentationRegistryTests(unittest.TestCase):
         self.assertIn("ValidateButtonEvent(cancelButton, \"Cancel\")", self.editor)
         self.assertIn("callbackSawClearedState", self.editor)
         self.assertIn("focusObject.SetActive(false)", self.editor)
+        self.assertIn("ConfirmPanelViewAdapter", self.editor)
+        self.assertIn("focusField.GetValue(panel)", self.editor)
 
     def test_scene_field_migration_is_identity_checked_atomic_and_idempotent(self):
         migration = self.scene_migration

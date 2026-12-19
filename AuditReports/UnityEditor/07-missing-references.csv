@@ -45129,9 +45129,12 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel","ConfirmPanel","Assets/Scripts/05_UI/ConfirmPanel.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel","ConfirmPanel","m_GameObject","ConfirmPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel","ConfirmPanel","m_Script","ConfirmPanel","UnityEditor.MonoScript","Assets/Scripts/05_UI/ConfirmPanel.cs","14045d1d488a417617e3e4249cc3ab7c",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel","ConfirmPanel","TitleText","TitleText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel","ConfirmPanel","ContentText","Text (2)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel","ConfirmPanel","WarnText","WarnText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel","ConfirmPanelViewAdapter","Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel","ConfirmPanelViewAdapter","m_GameObject","ConfirmPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel","ConfirmPanelViewAdapter","m_Script","ConfirmPanelViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs","1b2d4f6a8c0e4397b5d1f3a5260c8e74",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel","ConfirmPanelViewAdapter","titleText","TitleText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel","ConfirmPanelViewAdapter","contentText","Text (2)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel","ConfirmPanelViewAdapter","warnText","WarnText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel/ConfirmPanel","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel/ConfirmPanel","UnityEngine.RectTransform","m_GameObject","ConfirmPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/ConfirmPanel/ConfirmPanel","UnityEngine.RectTransform","m_Father","ConfirmPanel","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

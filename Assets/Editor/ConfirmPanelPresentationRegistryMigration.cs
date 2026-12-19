@@ -10,14 +10,15 @@ using UnityEngine.UI;
 namespace Pavo.EditorAudit
 {
     /// <summary>
-    /// Validates interface composition of the inactive ConfirmPanel and preserves its
-    /// serialized component, text references and both persistent button callbacks.
+        /// Validates interface composition of the inactive ConfirmPanel and preserves its
+        /// serialized component, adapter-owned text references and persistent button callbacks.
     /// </summary>
     public static class ConfirmPanelPresentationRegistryMigration
     {
         private const string ScenePath = "Assets/Scenes/GameplayUI.unity";
         private const string UIManagerGuid = "8fee9c72e836bc0b2aee6c80f9b602fb";
         private const string ConfirmPanelGuid = "14045d1d488a417617e3e4249cc3ab7c";
+        private const string ConfirmPanelViewGuid = "1b2d4f6a8c0e4397b5d1f3a5260c8e74";
 
         private sealed class TestProvider : IConfirmPanelPresentation
         {
@@ -51,6 +52,7 @@ namespace Pavo.EditorAudit
             string ui = File.ReadAllText(ScenePath);
             string managerBlock = FindBlock(ui, 114, 5764);
             string panelBlock = FindBlock(ui, 114, 5344);
+            string panelViewBlock = FindBlock(ui, 114, 196579843);
             string panelObject = FindBlock(ui, 1, 498);
             string confirmButton = FindBlock(ui, 114, 604086571);
             string cancelButton = FindBlock(ui, 114, 1386838706);
@@ -61,11 +63,16 @@ namespace Pavo.EditorAudit
 
             if (!panelBlock.Contains("guid: " + ConfirmPanelGuid + ", type: 3}") ||
                 !panelBlock.Contains("m_GameObject: {fileID: 498}") ||
-                !panelBlock.Contains("TitleText: {fileID: 1359486280}") ||
-                !panelBlock.Contains("ContentText: {fileID: 142026205}") ||
-                !panelBlock.Contains("WarnText: {fileID: 286437799}") ||
-                !panelBlock.Contains("focusOn: {fileID: 0}"))
-                throw new InvalidOperationException("The original ConfirmPanel component identity or serialized fields changed.");
+                Regex.IsMatch(panelBlock, @"(?m)^  (?:TitleText|ContentText|WarnText|focusOn):"))
+                throw new InvalidOperationException("The original ConfirmPanel component identity changed or retained removed view/runtime fields.");
+
+            if (!panelObject.Contains("- component: {fileID: 196579843}") ||
+                !panelViewBlock.Contains("guid: " + ConfirmPanelViewGuid + ", type: 3}") ||
+                !panelViewBlock.Contains("m_GameObject: {fileID: 498}") ||
+                !panelViewBlock.Contains("titleText: {fileID: 1359486280}") ||
+                !panelViewBlock.Contains("contentText: {fileID: 142026205}") ||
+                !panelViewBlock.Contains("warnText: {fileID: 286437799}"))
+                throw new InvalidOperationException("The ConfirmPanel view adapter or its three original text references changed.");
 
             if (!Regex.IsMatch(panelObject, @"(?m)^  m_IsActive: 0\r?$"))
                 throw new InvalidOperationException("The original ConfirmPanel GameObject must remain inactive at startup.");
@@ -157,9 +164,15 @@ namespace Pavo.EditorAudit
             try
             {
                 ConfirmPanel panel = root.AddComponent<ConfirmPanel>();
-                panel.TitleText = CreateText("Title", root.transform);
-                panel.ContentText = CreateText("Content", root.transform);
-                panel.WarnText = CreateText("Warn", root.transform);
+                ConfirmPanelViewAdapter adapter = root.AddComponent<ConfirmPanelViewAdapter>();
+                Text title = CreateText("Title", root.transform);
+                Text content = CreateText("Content", root.transform);
+                Text warn = CreateText("Warn", root.transform);
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(ConfirmPanelViewAdapter).GetField("titleText", flags).SetValue(adapter, title);
+                typeof(ConfirmPanelViewAdapter).GetField("contentText", flags).SetValue(adapter, content);
+                typeof(ConfirmPanelViewAdapter).GetField("warnText", flags).SetValue(adapter, warn);
+                FieldInfo focusField = typeof(ConfirmPanel).GetField("focusOn", flags);
                 root.transform.localScale = new Vector3(2f, 3f, 4f);
                 focusObject.SetActive(false);
 
@@ -168,21 +181,21 @@ namespace Pavo.EditorAudit
                 panel.InitEvent(() =>
                 {
                     callbackCount++;
-                    callbackSawClearedState = panel.transform.localScale == Vector3.zero && panel.focusOn == null;
+                    callbackSawClearedState = panel.transform.localScale == Vector3.zero && focusField.GetValue(panel) == null;
                 }, "title text", "content text", "warning text", focusObject.transform);
-                if (!root.activeSelf || root.transform.localScale != Vector3.one || panel.focusOn != focusObject.transform ||
-                    panel.TitleText.text != "title text" || panel.ContentText.text != "content text" || panel.WarnText.text != "warning text")
+                if (!root.activeSelf || root.transform.localScale != Vector3.one || focusField.GetValue(panel) != focusObject.transform ||
+                    title.text != "title text" || content.text != "content text" || warn.text != "warning text")
                     throw new InvalidOperationException("InitEvent did not store action/focus, reset scale, write all text and activate the panel.");
 
                 panel.Confirm();
                 panel.Confirm();
-                if (root.transform.localScale != Vector3.zero || panel.focusOn != null || callbackCount != 1 || !callbackSawClearedState)
+                if (root.transform.localScale != Vector3.zero || focusField.GetValue(panel) != null || callbackCount != 1 || !callbackSawClearedState)
                     throw new InvalidOperationException("Confirm did not clear state, scale to zero and invoke its callback exactly once.");
 
                 panel.InitEvent(() => callbackCount++, "cancel", "cancel", "cancel", focusObject.transform);
                 panel.Cancel();
                 panel.Confirm();
-                if (root.transform.localScale != Vector3.zero || panel.focusOn != null || callbackCount != 1 || !focusObject.activeSelf)
+                if (root.transform.localScale != Vector3.zero || focusField.GetValue(panel) != null || callbackCount != 1 || !focusObject.activeSelf)
                     throw new InvalidOperationException("Cancel did not clear the callback, scale to zero and restore the previous focus GameObject.");
             }
             finally

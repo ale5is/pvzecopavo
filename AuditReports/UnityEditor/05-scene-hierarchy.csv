@@ -4555,6 +4555,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/ConfirmPanel",False,False,5,"Untagged","(0.0009765625, -0.005859375, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/ConfirmPanel",False,False,5,"Untagged","(0.0009765625, -0.005859375, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/ConfirmPanel",False,False,5,"Untagged","(0.0009765625, -0.005859375, 0)","(0, 0, 0)","(1, 1, 0)","ConfirmPanel","Assets/Scripts/05_UI/ConfirmPanel.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/ConfirmPanel",False,False,5,"Untagged","(0.0009765625, -0.005859375, 0)","(0, 0, 0)","(1, 1, 0)","ConfirmPanelViewAdapter","Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/ConfirmPanel/ConfirmPanel",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/ConfirmPanel/ConfirmPanel",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/ConfirmPanel/ConfirmPanel",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
