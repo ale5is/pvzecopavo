@@ -1896,6 +1896,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,447,PChooseButton,3,4435,MonoBehaviour
 Assets/Scenes/GameplayUI.unity,914,Canvas,449,AddUser,1,4458,CanvasRenderer,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,449,AddUser,1,4458,RectTransform,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,449,AddUser,1,4458,MonoBehaviour,Assets/Scripts/00_Core/AddUser.cs,0,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,449,AddUser,1,4458,MonoBehaviour,Assets/Scripts/00_Core/AddUserPresentationAdapter.cs,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,449,AddUser,1,4458,MonoBehaviour,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,451,BlueList,3,3924,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,451,BlueList,3,3924,RectTransform,,1,5
@@ -2274,6 +2275,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,650,LvText2 (1),4,4298,RectTransform,,
 Assets/Scenes/GameplayUI.unity,914,Canvas,650,LvText2 (1),4,4298,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,653,MoreOption,1,4458,CanvasRenderer,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,653,MoreOption,1,4458,RectTransform,,0,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,653,MoreOption,1,4458,MonoBehaviour,Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,653,MoreOption,1,4458,MonoBehaviour,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,654,Text  (1),3,4525,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,654,Text  (1),3,4525,RectTransform,,1,5
@@ -2795,8 +2797,11 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Sc
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/00_Core/ChooseSave.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/CustomContentPanelsAdapter.cs,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,915,CustomLvInfo,2,4127,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,916,CardSunNumText,5,4705,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,916,CardSunNumText,5,4705,RectTransform,,1,5

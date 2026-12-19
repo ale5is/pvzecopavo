@@ -43991,8 +43991,11 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/AddUser","AddUser","Assets/Scripts/00_Core/AddUser.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/AddUser","AddUser","m_GameObject","AddUser","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/AddUser","AddUser","m_Script","AddUser","UnityEditor.MonoScript","Assets/Scripts/00_Core/AddUser.cs","355e0184cbcd6013be9199542c87f39b",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/AddUser","AddUser","inputField","InputField","UnityEngine.UI.InputField","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/AddUser","AddUser","Errortext","Errortext","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/AddUser","AddUserPresentationAdapter","Assets/Scripts/00_Core/AddUserPresentationAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/AddUser","AddUserPresentationAdapter","m_GameObject","AddUser","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/AddUser","AddUserPresentationAdapter","m_Script","AddUserPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/00_Core/AddUserPresentationAdapter.cs","5b8e0f3d7c2a4196b6d4e8f1027a5c93",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/AddUser","AddUserPresentationAdapter","inputField","InputField","UnityEngine.UI.InputField","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/AddUser","AddUserPresentationAdapter","errorText","Errortext","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/AddUser/AddUser","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/AddUser/AddUser","UnityEngine.RectTransform","m_GameObject","AddUser","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/AddUser/AddUser","UnityEngine.RectTransform","m_Father","AddUser","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

@@ -4378,6 +4378,7 @@ GameObject:
   - component: {fileID: 3166}
   - component: {fileID: 2044400561}
   - component: {fileID: 5290}
+  - component: {fileID: 196579839}
   m_Layer: 5
   m_Name: AddUser
   m_TagString: Untagged
@@ -45496,8 +45497,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 355e0184cbcd6013be9199542c87f39b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  inputField: {fileID: 1952922996}
-  Errortext: {fileID: 83239908}
 --- !u!114 &5293
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56003,6 +56002,20 @@ MonoBehaviour:
   QuickChat1: {fileID: 1249337655}
   QuickChat2: {fileID: 517833927}
   QuickChat3: {fileID: 527937618}
+--- !u!114 &196579839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b8e0f3d7c2a4196b6d4e8f1027a5c93, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  inputField: {fileID: 1952922996}
+  errorText: {fileID: 83239908}
 --- !u!114 &203046035
 MonoBehaviour:
   m_ObjectHideFlags: 0

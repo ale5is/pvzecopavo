@@ -46,8 +46,8 @@ class ScriptMapTests(unittest.TestCase):
         self.assertNotIn("OverPanel:OverPanel:SerializeField:34", candidates)
         self.assertNotIn("BattlePlayerList:BattlePlayerList:public-field-candidate:19", candidates)
         self.assertNotIn("LVStartEF:LVStartEF:SerializeField:37", candidates)
-        self.assertIn("BattleUI:GameObject:SerializeField:35", candidates)
-        self.assertIn("OutChatBox:GameObject:SerializeField:46", candidates)
+        self.assertIn("BattleUI:GameObject:SerializeField:33", candidates)
+        self.assertIn("OutChatBox:GameObject:SerializeField:43", candidates)
 
     def test_sky_manager_singleton_properties_are_not_stale_serialized_field_candidates(self):
         row = self.by_path["Assets/Scripts/01_Gameplay/World/SkyManager.cs"]
@@ -75,7 +75,7 @@ class ScriptMapTests(unittest.TestCase):
         for field in removed:
             with self.subTest(field=field):
                 self.assertFalse(any(candidate.startswith(field + ":") for candidate in candidates))
-        self.assertIn("FrameDisObj:GameObject:public-field-candidate:37", candidates)
+        self.assertIn("FrameDisObj:GameObject:public-field-candidate:26", candidates)
         adapter = self.by_path["Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs"]
         adapter_fields = set(filter(None, adapter["serialized_fields_candidates"].split(";")))
         self.assertEqual(22, len(adapter_fields))
@@ -93,7 +93,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(676, len(self.rows))
+        self.assertEqual(679, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
@@ -107,6 +107,9 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Scripts/05_UI/IMoreOptionPresentation.cs", self.by_path)
         self.assertIn("Assets/Editor/MoreOptionPresentationMigration.cs", self.by_path)
         self.assertIn("Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs", self.by_path)
+        self.assertIn("Assets/Editor/AddUserPresentationMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/IAddUserPresentation.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/AddUserPresentationAdapter.cs", self.by_path)
         self.assertIn("Assets/Editor/CustomContentPanelsMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/LVStartEffectPresentationMigration.cs", self.by_path)

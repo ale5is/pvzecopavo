@@ -1,4 +1,6 @@
 ﻿script_path,type,base_types_or_interfaces_approx,line
+Assets/Editor/AddUserPresentationMigration.cs,AddUserPresentationMigration,,17
+Assets/Editor/BattleEntryPresentationMigration.cs,BattleEntryPresentationMigration,,17
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,BattlePlayerRosterShovelPresentationMigration,,16
 Assets/Editor/BuildCI.cs,BuildCI,,17
 Assets/Editor/CameraPresentationSceneMigration.cs,CameraPresentationSceneMigration,,17
@@ -7,6 +9,7 @@ Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,ChatInputSeedBankComma
 Assets/Editor/ChatTextHistoryPresentationPlayModeSmokeTest.cs,ChatTextHistoryPresentationPlayModeSmokeTest,,13
 Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs,ChatHistoryRegistryTestProvider,IChatTextHistoryPresentation,10
 Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs,ChatTextHistoryPresentationRegistryMigration,,22
+Assets/Editor/ChooserPresentationMigration.cs,ChooserPresentationMigration,,16
 Assets/Editor/CobCannonTargetWorldRuntimeMigration.cs,CobCannonTargetWorldRuntimeMigration,,12
 Assets/Editor/ConfigurePvZRenderer2D.cs,ConfigurePvZRenderer2D,,12
 Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs,composition,,13
@@ -47,6 +50,7 @@ Assets/Editor/LogPanelPresentationRegistryMigration.cs,from,,15
 Assets/Editor/LogPanelPresentationRegistryMigration.cs,LogPanelPresentationRegistryMigration,,17
 Assets/Editor/LogPanelPresentationRegistryMigration.cs,TestProvider,ILogPanelPresentation,23
 Assets/Editor/LVManagerSeedBankContextMigration.cs,LVManagerSeedBankContextMigration,,7
+Assets/Editor/LVStartEffectPresentationMigration.cs,LVStartEffectPresentationMigration,,16
 Assets/Editor/ManagersGameplayWorldMigration.cs,ManagersGameplayWorldMigration,,16
 Assets/Editor/ManagersServiceOwnershipSplitMigration.cs,ManagersServiceOwnershipSplitMigration,,18
 Assets/Editor/MapBaseUnusedGameManagerFieldMigration.cs,MapBaseUnusedGameManagerFieldMigration,,16
@@ -54,6 +58,8 @@ Assets/Editor/MapBaseUnusedGameManagerFieldMigration.cs,PrefabComponent,,18
 Assets/Editor/MapFocusRegistryMigration.cs,MapFocusRegistryMigration,,12
 Assets/Editor/MapFocusRegistryMigration.cs,RecordingPresentation,IMapFocusPresentation,14
 Assets/Editor/MapFocusRegistryMigration.cs,RecordingWorldState,IMapFocusWorldState,33
+Assets/Editor/MoreOptionPresentationMigration.cs,MoreOptionPresentationMigration,,17
+Assets/Editor/MoreOptionPresentationMigration.cs,Binding,,31
 Assets/Editor/MultiplayerCodePresentationMigration.cs,MultiplayerCodePresentationMigration,,15
 Assets/Editor/MultiplayerCodePresentationMigration.cs,TestPresentation,IMultiplayerCodePresentation,356
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,MultiplayerConnectionArchitectureMigration,,17
@@ -112,7 +118,8 @@ Assets/Editor/WeatherPresentationPortMigration.cs,FakeWeatherPresentation,IWeath
 Assets/Editor/WorldLightingSceneMigration.cs,WorldLightingSceneMigration,,18
 Assets/Editor/WorldLightingSceneMigration.cs,FakeWorldLightingPresentation,IWorldLightingPresentation,264
 Assets/Editor/WorldRuntimeSceneMigration.cs,WorldRuntimeSceneMigration,,12
-Assets/Scripts/00_Core/AddUser.cs,AddUser,MonoBehaviour,7
+Assets/Scripts/00_Core/AddUser.cs,AddUser,MonoBehaviour,8
+Assets/Scripts/00_Core/AddUserPresentationAdapter.cs,AddUserPresentationAdapter,"MonoBehaviour, IAddUserPresentation",8
 Assets/Scripts/00_Core/Allcoin.cs,Allcoin,MonoBehaviour,5
 Assets/Scripts/00_Core/AudioConf.cs,AudioConf,ScriptableObject,4
 Assets/Scripts/00_Core/AudioManager.cs,AudioManager,"MonoBehaviour, ISkyWeatherAudioCommands",6
@@ -139,8 +146,11 @@ Assets/Scripts/00_Core/GloveSeedBankContextRegistry.cs,GloveSeedBankContextRegis
 Assets/Scripts/00_Core/GobalEffManager.cs,GobalEffManager,"MonoBehaviour, IGlobalEffectPresentation",5
 Assets/Scripts/00_Core/Goldcoin.cs,Goldcoin,Allcoin,3
 Assets/Scripts/00_Core/GuestPlayerSeedBankContextRegistry.cs,GuestPlayerSeedBankContextRegistry,,6
-Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs,IBattlePlayerRosterPresentation,,7
+Assets/Scripts/00_Core/IAddUserPresentation.cs,IAddUserPresentation,,6
+Assets/Scripts/00_Core/IBattleEntryPresentation.cs,IBattleEntryPresentation,,4
+Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs,IBattlePlayerRosterPresentation,,8
 Assets/Scripts/00_Core/IChatTextHistoryPresentation.cs,IChatTextHistoryPresentation,,6
+Assets/Scripts/00_Core/IChooserPresentation.cs,IChooserPresentation,,5
 Assets/Scripts/00_Core/IConfirmPanelPresentation.cs,IConfirmPanelPresentation,,7
 Assets/Scripts/00_Core/ICustomContentPanels.cs,ICustomContentPanels,,1
 Assets/Scripts/00_Core/IGlobalEffectPresentation.cs,IGlobalEffectPresentation,,4
@@ -151,6 +161,7 @@ Assets/Scripts/00_Core/IGloveSeedBankContext.cs,IGloveSeedBankContext,ISeedBankC
 Assets/Scripts/00_Core/IGuestPlayerSeedBankContext.cs,IGuestPlayerSeedBankContext,,6
 Assets/Scripts/00_Core/ILevelSeedBankContext.cs,ILevelSeedBankContext,,7
 Assets/Scripts/00_Core/ILogPanelPresentation.cs,ILogPanelPresentation,,6
+Assets/Scripts/00_Core/ILVStartEffectPresentation.cs,ILVStartEffectPresentation,,4
 Assets/Scripts/00_Core/IMapFocusPorts.cs,IMapFocusPresentation,,6
 Assets/Scripts/00_Core/IMapFocusPorts.cs,IMapFocusWorldState,,14
 Assets/Scripts/00_Core/IMapFocusPorts.cs,MapFocusRegistry,,23
@@ -202,6 +213,7 @@ Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,MigrationResult,,11
 Assets/Scripts/00_Core/LevelProgressStore.cs,LevelProgressStore,,10
 Assets/Scripts/00_Core/LevelSeedBankContextRegistry.cs,LevelSeedBankContextRegistry,,6
 Assets/Scripts/00_Core/LogPanelPresentationRegistry.cs,LogPanelPresentationRegistry,,8
+Assets/Scripts/00_Core/LVStartEffectPresentationRegistry.cs,LVStartEffectPresentationRegistry,,6
 Assets/Scripts/00_Core/MapSeriesSelectionRegistry.cs,MapSeriesSelectionRegistry,,6
 Assets/Scripts/00_Core/MultiplayerCodePresentationRegistry.cs,MultiplayerCodePresentationRegistry,,7
 Assets/Scripts/00_Core/MultiplayerScenePresentationRegistry.cs,MultiplayerScenePresentationRegistry,,3
@@ -297,8 +309,10 @@ Assets/Scripts/03_Multiplayer/ReConnect.cs,ReConnect,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/SpectatorList.cs,SpectatorList,"MonoBehaviour, ISkySpectatorState",5
 Assets/Scripts/05_UI/AcvmentManager.cs,AcvmentManager,MonoBehaviour,6
 Assets/Scripts/05_UI/AwardScence.cs,AwardScence,MonoBehaviour,4
+Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,BattleEntryPresentationAdapter,"MonoBehaviour, IBattleEntryPresentation",7
 Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,BattlePlayerListPresentationAdapter,"MonoBehaviour, IBattlePlayerRosterPresentation",5
 Assets/Scripts/05_UI/BigTitle.cs,BigTitle,MonoBehaviour,6
+Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,ChooserPresentationAdapter,"MonoBehaviour, IChooserPresentation",4
 Assets/Scripts/05_UI/ConfirmPanel.cs,ConfirmPanel,"MonoBehaviour, IConfirmPanelPresentation",5
 Assets/Scripts/05_UI/ConveyorBelt.cs,ConveyorBelt,MonoBehaviour,5
 Assets/Scripts/05_UI/CrazyDave.cs,CrazyDave,MonoBehaviour,5
@@ -310,13 +324,16 @@ Assets/Scripts/05_UI/EffectPanel.cs,EffectPanel,MonoBehaviour,5
 Assets/Scripts/05_UI/FadeEffPanel.cs,FadeEffPanel,MonoBehaviour,6
 Assets/Scripts/05_UI/FpsDisplay.cs,FpsDisplay,MonoBehaviour,4
 Assets/Scripts/05_UI/Glove.cs,Glove,"MonoBehaviour, IPointerClickHandler, IEventSystemHandler, IPointerEnterHandler, IPointerExitHandler",6
+Assets/Scripts/05_UI/IMoreOptionPresentation.cs,IMoreOptionPresentation,,8
 Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,IPlantCardSeedBankContext,"IPlantPlacementContext, IZombiePlacementContext",5
 Assets/Scripts/05_UI/LevelDisPlay.cs,LevelDisPlay,"MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler",6
 Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,MonoBehaviour,7
 Assets/Scripts/05_UI/LogPanel.cs,LogPanel,"MonoBehaviour, ILogPanelPresentation",5
+Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs,LVStartEffectPresentationAdapter,"MonoBehaviour, ILVStartEffectPresentation",6
 Assets/Scripts/05_UI/MailboxTable.cs,MailboxTable,MonoBehaviour,4
 Assets/Scripts/05_UI/MoreGameBackButton.cs,MoreGameBackButton,MonoBehaviour,3
 Assets/Scripts/05_UI/MoreGameButton.cs,MoreGameButton,MonoBehaviour,3
+Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,MoreOptionPresentationAdapter,"MonoBehaviour, IMoreOptionPresentation",10
 Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs,MultiplayerCodePresentationAdapter,"MonoBehaviour, IMultiplayerCodePresentation",7
 Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,MultiplayerConnectionFeedbackAdapter,"MonoBehaviour, IMultiplayerConnectionFeedback",9
 Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,MultiplayerConnectionFormsAdapter,"MonoBehaviour, IMultiplayerConnectionForms",9

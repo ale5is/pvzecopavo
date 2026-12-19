@@ -4245,6 +4245,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/AddUser",False,False,5,"Untagged","(-0.5, -180.409973, 0)","(0, 0, 0)","(1.61, 1.61, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/AddUser",False,False,5,"Untagged","(-0.5, -180.409973, 0)","(0, 0, 0)","(1.61, 1.61, 0)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/AddUser",False,False,5,"Untagged","(-0.5, -180.409973, 0)","(0, 0, 0)","(1.61, 1.61, 0)","AddUser","Assets/Scripts/00_Core/AddUser.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/AddUser",False,False,5,"Untagged","(-0.5, -180.409973, 0)","(0, 0, 0)","(1.61, 1.61, 0)","AddUserPresentationAdapter","Assets/Scripts/00_Core/AddUserPresentationAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/AddUser/AddUser",True,False,5,"Untagged","(0, -2.28881836E-05, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/AddUser/AddUser",True,False,5,"Untagged","(0, -2.28881836E-05, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/AddUser/AddUser",True,False,5,"Untagged","(0, -2.28881836E-05, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"

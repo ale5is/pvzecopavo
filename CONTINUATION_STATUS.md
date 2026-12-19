@@ -1021,3 +1021,11 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - Focused tests: chooser 6/6, MoreOption 13/13, SetPanel 7/7, GameplayUI scene 5/5, SCRIPT_MAP 10/10. Full Python suite: **672/672 PASS**; `compileall Tools`: PASS. SCRIPT_MAP: 676 C# paths, zero missing metadata GUIDs.
 - Evidence: `AuditReports/69-chooser-presentation.md`, `AuditReports/70-more-option-presentation.md`, and `AuditReports/UnityEditor/Chooser-MoreOption-current-validation.log`.
 - No Play Mode visual-parity validation or Player build was run. Existing runtime blockers remain: two missing source SWF clips, Hammer activation/material cleanup, prototype ownership/trigger/sprite issues, and full gameplay parity. No local backup or unrelated project file was deleted.
+
+## AddUser presentation port — 2026-12-18
+
+- `AddUser` component `5290` on GO `449` retains all profile-creation and filesystem behavior plus public Confirm/Cancel entrypoints, but no longer serializes `inputField` or `Errortext`. `AddUserPresentationAdapter` component `196579839` on the same GO owns the exact original `InputField` `1952922996` and `Text` `83239908` through `IAddUserPresentation`.
+- The adapter has no lifecycle callbacks; `AddUser.Awake` resolves one same-object provider. Both persistent Confirm/Cancel Button events still target AddUser component `5290` and remain RuntimeOnly.
+- `AddUserPresentationMigration` is registered in ProjectAuditRunner and passed Unity 2022.3.62f3 scene save/close/reopen validation. Full ProjectAuditRunner completed successfully; 13 scenes and 250 prefabs inspected, zero Missing Scripts, two known missing source SWF references.
+- Static audit and scene graph regenerated. Exact graph: 12,872 rows / 9,125 scene-object edges. SCRIPT_MAP: 679 C# scripts, zero missing meta GUIDs/catalog rows/stale rows. Full Python suite: **678/678 PASS**; `compileall Tools`: PASS.
+- Evidence: `AuditReports/71-add-user-presentation.md`; Unity batch log retained outside repository. No Play Mode profile create/edit/delete test or Player build.
