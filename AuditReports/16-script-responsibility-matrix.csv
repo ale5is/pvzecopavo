@@ -62,6 +62,7 @@ Assets/Editor/MultiplayerSessionServiceTestDouble.cs,Editor tooling,3761,3,17,0,
 Assets/Editor/NormalSpriteCatalogMigration.cs,Editor tooling,19965,2,15,3,3,0,0,0,0,0,8,0,0,0,0,0,0,8,0,14,persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/OnlineNetworkClientSeedBankContextMigration.cs,Editor tooling,5427,1,2,0,4,6,0,0,0,0,0,0,0,0,0,0,0,0,0,14,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs,Editor tooling,5521,1,3,0,4,5,0,0,0,0,0,0,0,0,0,0,0,0,0,15,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
+Assets/Editor/OnlineSeedBankPresentationMigration.cs,Editor tooling,13319,2,10,0,6,0,0,0,0,0,1,2,1,0,0,0,0,1,2,3,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/OutChatMessagePresentationPlayModeSmokeTest.cs,Editor tooling,3368,1,2,0,0,0,0,0,0,0,1,1,0,0,0,0,0,1,1,3,persistence;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/OutChatMessagePresentationRegistryMigration.cs,Editor tooling,9762,2,6,0,8,1,0,0,0,0,1,1,0,0,0,0,0,1,1,7,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/OverPanelPresentationRegistryMigration.cs,Editor tooling,11049,3,7,1,6,1,0,0,0,0,2,0,0,0,0,0,0,2,0,8,persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
@@ -70,7 +71,7 @@ Assets/Editor/PlantManagerSeedBankContextMigration.cs,Editor tooling,9041,1,3,0,
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,Editor tooling,7337,1,3,0,6,6,0,0,0,0,0,0,0,0,0,0,0,0,0,9,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/PlayerShowPresentationMigration.cs,Editor tooling,14145,2,10,0,10,0,0,0,0,0,1,2,3,0,0,0,0,1,2,7,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/ProfileStorageServiceMigration.cs,Editor tooling,6947,1,4,0,0,0,0,0,0,0,9,0,0,0,0,0,0,9,0,0,persistence,Keep editor-only; do not include in runtime assemblies.
-Assets/Editor/ProjectAuditRunner.cs,Editor tooling,106060,1,45,2,16,0,0,3,0,0,42,1,0,3,0,0,0,42,1,117,large-file;network-contract;persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
+Assets/Editor/ProjectAuditRunner.cs,Editor tooling,106151,1,45,2,16,0,0,3,0,0,42,1,0,3,0,0,0,42,1,117,large-file;network-contract;persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/PvPSelectorPresentationMigration.cs,Editor tooling,10372,1,5,0,8,0,0,0,0,0,0,1,0,0,0,0,0,0,1,10,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/ReConnectPresentationMigration.cs,Editor tooling,12534,1,7,2,8,0,0,0,0,0,3,0,0,0,0,0,0,3,0,16,persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/ResidualSceneRootsMigration.cs,Editor tooling,20653,1,13,0,3,2,0,0,0,0,7,10,0,0,0,0,0,7,10,30,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
@@ -279,7 +280,7 @@ Assets/Scripts/03_Multiplayer/IPvPSelectorView.cs,Multiplayer,663,1,0,0,0,0,0,0,
 Assets/Scripts/03_Multiplayer/IReConnectPresentation.cs,Multiplayer,259,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Separate transport, DTO/protocol, authority validation, session and UI; preserve wire compatibility."
 Assets/Scripts/03_Multiplayer/MultiplayerButton.cs,Multiplayer,981,1,3,3,0,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,Unity-callback,"Separate transport, DTO/protocol, authority validation, session and UI; preserve wire compatibility."
 Assets/Scripts/03_Multiplayer/MultiplayerScenePresentationAdapter.cs,Multiplayer,3633,1,6,2,0,0,0,0,0,0,0,2,1,0,0,0,0,0,2,9,string-contract;Unity-callback,"Separate transport, DTO/protocol, authority validation, session and UI; preserve wire compatibility."
-Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs,Multiplayer,14300,1,15,1,0,0,2,0,0,0,0,3,0,0,2,0,0,0,3,1,pool-lifecycle;string-contract;Unity-callback,"Separate transport, DTO/protocol, authority validation, session and UI; preserve wire compatibility."
+Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs,Multiplayer,15436,1,16,1,0,0,2,0,0,0,0,3,0,0,2,0,0,0,3,1,pool-lifecycle;string-contract;Unity-callback,"Separate transport, DTO/protocol, authority validation, session and UI; preserve wire compatibility."
 Assets/Scripts/03_Multiplayer/OutChatTextGroup.cs,Multiplayer,1762,1,5,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,,"Separate transport, DTO/protocol, authority validation, session and UI; preserve wire compatibility."
 Assets/Scripts/03_Multiplayer/PlayerList.cs,Multiplayer,3882,1,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,Unity-callback,"Separate transport, DTO/protocol, authority validation, session and UI; preserve wire compatibility."
 Assets/Scripts/03_Multiplayer/PlayerManager.cs,Multiplayer,13757,1,17,2,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,Unity-callback,"Separate transport, DTO/protocol, authority validation, session and UI; preserve wire compatibility."
@@ -322,6 +323,7 @@ Assets/Scripts/05_UI/ILevelDisplayPresentation.cs,UI/presentation,371,1,0,0,0,0,
 Assets/Scripts/05_UI/ILevelSelectorPresentation.cs,UI/presentation,421,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/ILogPanelView.cs,UI/presentation,140,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/IMoreOptionPresentation.cs,UI/presentation,994,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Separate views, presenters and navigation from gameplay rules and persistence."
+Assets/Scripts/05_UI/IOnlineSeedBankView.cs,UI/presentation,95,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,UI/presentation,923,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/IPlayerShowView.cs,UI/presentation,156,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/ISetPanelView.cs,UI/presentation,539,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Separate views, presenters and navigation from gameplay rules and persistence."
@@ -340,6 +342,7 @@ Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs,UI/presentation,1046,
 Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,UI/presentation,1027,1,3,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,UI/presentation,7884,1,16,0,0,0,0,0,0,0,0,0,19,0,0,0,0,0,0,0,,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/NextWaveBtn.cs,UI/presentation,1161,1,6,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,Unity-callback,"Separate views, presenters and navigation from gameplay rules and persistence."
+Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs,UI/presentation,273,1,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/OverPanel.cs,UI/presentation,444,1,3,0,0,0,0,0,0,1,0,1,0,0,0,0,1,0,1,0,,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/PlantCard.cs,UI/presentation,43832,1,36,2,0,7,0,0,2,0,0,4,2,0,0,2,0,0,4,0,large-file;grid-spatial;Unity-callback,"Separate views, presenters and navigation from gameplay rules and persistence."
 Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,UI/presentation,565,1,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,,"Separate views, presenters and navigation from gameplay rules and persistence."

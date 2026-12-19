@@ -974,7 +974,7 @@ Assets/Scenes/GameplayUI.unity,985,card 4,5,1,CanvasRenderer;RectTransform;MonoB
 Assets/Scenes/GameplayUI.unity,988,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4473,4510,
 Assets/Scenes/GameplayUI.unity,990,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4753,4511,
 Assets/Scenes/GameplayUI.unity,992,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4535,4512,
-Assets/Scenes/GameplayUI.unity,995,CardPanel,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs;MonoBehaviour,4741,4513,4791
+Assets/Scenes/GameplayUI.unity,995,CardPanel,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs,4741,4513,4791
 Assets/Scenes/GameplayUI.unity,997,ZombieInvicibleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4490,4515,
 Assets/Scenes/GameplayUI.unity,1002,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4100,4516,
 Assets/Scenes/GameplayUI.unity,1003,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,3879,4517,
@@ -1266,7 +1266,7 @@ Assets/Scenes/GameplayUI.unity,40639366,Background,5,1,RectTransform;MonoBehavio
 Assets/Scenes/GameplayUI.unity,45684452,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,3946,3844,
 Assets/Scenes/GameplayUI.unity,53438937,lvCard,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1789396818,53438938,
 Assets/Scenes/GameplayUI.unity,67384562,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,633980989,67384563,
-Assets/Scenes/GameplayUI.unity,71418993,CardPanel,5,1,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs;MonoBehaviour;CanvasRenderer,1577302940,71418994,1437136681
+Assets/Scenes/GameplayUI.unity,71418993,CardPanel,5,1,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs;MonoBehaviour;CanvasRenderer;MonoBehaviour:Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs,1577302940,71418994,1437136681
 Assets/Scenes/GameplayUI.unity,112486457,JoinPassInputField(TMP),5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,3860,112486458,1653227561
 Assets/Scenes/GameplayUI.unity,116768483,Placeholder,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,850963363,116768484,
 Assets/Scenes/GameplayUI.unity,121129311,Text (TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,1257705015,121129312,
@@ -1349,7 +1349,7 @@ Assets/Scenes/GameplayUI.unity,891658938,Handle,5,1,RectTransform;MonoBehaviour;
 Assets/Scenes/GameplayUI.unity,937330540,Level3,5,1,MonoBehaviour:Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LevelDisPlay.cs;MonoBehaviour;CanvasRenderer,4347,937330541,296298498;674367370;350426399;11852965
 Assets/Scenes/GameplayUI.unity,939135167,State,5,1,RectTransform;MonoBehaviour;CanvasRenderer,968704166,939135168,
 Assets/Scenes/GameplayUI.unity,947790163,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1249337654,947790164,
-Assets/Scenes/GameplayUI.unity,953539084,CardPanel,5,1,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs;MonoBehaviour;CanvasRenderer,685088042,953539085,1607288483
+Assets/Scenes/GameplayUI.unity,953539084,CardPanel,5,1,MonoBehaviour:Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs;RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs;MonoBehaviour;CanvasRenderer,685088042,953539085,1607288483
 Assets/Scenes/GameplayUI.unity,960693761,Port(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,3860,960693762,
 Assets/Scenes/GameplayUI.unity,968704165,PlayerShow4,5,1,MonoBehaviour:Assets/Scripts/05_UI/PlayerShowViewAdapter.cs;RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/PlayerShow.cs;MonoBehaviour;CanvasRenderer,4562,968704166,769108208;939135168;1063993272;480316388
 Assets/Scenes/GameplayUI.unity,986700553,BriefInputField,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,3971,986700554,186501226;407161384
@@ -1398,7 +1398,7 @@ Assets/Scenes/GameplayUI.unity,1324607853,State,5,1,RectTransform;MonoBehaviour;
 Assets/Scenes/GameplayUI.unity,1327788480,VerticalDownBtn,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,295660528,1327788481,1310687647
 Assets/Scenes/GameplayUI.unity,1333318901,VerticalUpBtn,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,295660528,1333318902,1059807494
 Assets/Scenes/GameplayUI.unity,1339219823,HostPortInputField(TMP),5,1,MonoBehaviour;RectTransform;MonoBehaviour;CanvasRenderer,321318970,1339219825,1750732878
-Assets/Scenes/GameplayUI.unity,1341827510,CardPanel,5,1,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs;MonoBehaviour;CanvasRenderer,480316388,1341827511,345211205
+Assets/Scenes/GameplayUI.unity,1341827510,CardPanel,5,1,MonoBehaviour:Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs;RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs;MonoBehaviour;CanvasRenderer,480316388,1341827511,345211205
 Assets/Scenes/GameplayUI.unity,1384790684,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,2015389940,1384790685,
 Assets/Scenes/GameplayUI.unity,1389646739,EventSystem,5,1,Transform;MonoBehaviour;MonoBehaviour,4458,1389646740,
 Assets/Scenes/GameplayUI.unity,1389858495,TitleText (2),5,1,RectTransform;MonoBehaviour;CanvasRenderer,4008,1389858496,

@@ -90,6 +90,8 @@ Assets/Editor/NormalSpriteCatalogMigration.cs,NormalSpriteCatalogMigration,,14
 Assets/Editor/NormalSpriteCatalogMigration.cs,ReferenceRecord,,33
 Assets/Editor/OnlineNetworkClientSeedBankContextMigration.cs,OnlineNetworkClientSeedBankContextMigration,,7
 Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs,OnlineNetworkServerSeedBankContextMigration,,8
+Assets/Editor/OnlineSeedBankPresentationMigration.cs,OnlineSeedBankPresentationMigration,,16
+Assets/Editor/OnlineSeedBankPresentationMigration.cs,Binding,,20
 Assets/Editor/OutChatMessagePresentationPlayModeSmokeTest.cs,OutChatMessagePresentationPlayModeSmokeTest,,12
 Assets/Editor/OutChatMessagePresentationRegistryMigration.cs,OutChatMessagePresentationRegistryMigration,,13
 Assets/Editor/OutChatMessagePresentationRegistryMigration.cs,TestProvider,IOutChatMessagePresentation,20
@@ -379,6 +381,7 @@ Assets/Scripts/05_UI/ILevelDisplayPresentation.cs,ILevelDisplayPresentation,,3
 Assets/Scripts/05_UI/ILevelSelectorPresentation.cs,ILevelSelectorPresentation,,3
 Assets/Scripts/05_UI/ILogPanelView.cs,ILogPanelView,,3
 Assets/Scripts/05_UI/IMoreOptionPresentation.cs,IMoreOptionPresentation,,8
+Assets/Scripts/05_UI/IOnlineSeedBankView.cs,IOnlineSeedBankView,,3
 Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,IPlantCardSeedBankContext,"IPlantPlacementContext, IZombiePlacementContext",5
 Assets/Scripts/05_UI/IPlayerShowView.cs,IPlayerShowView,,3
 Assets/Scripts/05_UI/ISetPanelView.cs,ISetPanelView,,7
@@ -397,6 +400,7 @@ Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs,MultiplayerCodePresen
 Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,MultiplayerConnectionFeedbackAdapter,"MonoBehaviour, IMultiplayerConnectionFeedback",9
 Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,MultiplayerConnectionFormsAdapter,"MonoBehaviour, IMultiplayerConnectionForms",9
 Assets/Scripts/05_UI/NextWaveBtn.cs,NextWaveBtn,MonoBehaviour,4
+Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs,OnlineSeedBankViewAdapter,"MonoBehaviour, IOnlineSeedBankView",4
 Assets/Scripts/05_UI/OverPanel.cs,OverPanel,"MonoBehaviour, IOverPanelPresentation",3
 Assets/Scripts/05_UI/PlantCard.cs,PlantCard,"MonoBehaviour, ISeedBankCooldownCard, ISeedBankSelectedCard, IDropCardLifecycleItem, IDropCardSpawnedCard, ISeedBankCardSelectionSlot, ISeedBankCardSlotAvailability",7
 Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,PlayerShowViewAdapter,"MonoBehaviour, IPlayerShowView",5

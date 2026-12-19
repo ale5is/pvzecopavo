@@ -683,6 +683,27 @@ for _source_path, _old_field, _new_field, _target_path, _target_type, _target_id
         "dependency_class": "same Canvas subtree",
     })
 
+_ONLINE_SEED_BANK_VIEW_BINDINGS = (
+    ("Canvas/Battle/PlayerList/PlayerShow/group/CardPanel", "Canvas/Battle/PlayerList/PlayerShow/group/CardPanel/group", "4791"),
+    ("Canvas/Battle/PlayerList/PlayerShow2/group/CardPanel", "Canvas/Battle/PlayerList/PlayerShow2/group/CardPanel/group", "1437136681"),
+    ("Canvas/Battle/PlayerList/PlayerShow3/group/CardPanel", "Canvas/Battle/PlayerList/PlayerShow3/group/CardPanel/group", "1607288483"),
+    ("Canvas/Battle/PlayerList/PlayerShow4/group/CardPanel", "Canvas/Battle/PlayerList/PlayerShow4/group/CardPanel/group", "345211205"),
+)
+for _source_path, _target_path, _target_id in _ONLINE_SEED_BANK_VIEW_BINDINGS:
+    MIGRATIONS.append({
+        "old_source": ("OnlineSeedBank", "group"),
+        "new_source": ("OnlineSeedBankViewAdapter", "group"),
+        "old_source_path": _source_path,
+        "new_source_path": _source_path,
+        "source_path": _source_path,
+        "source_subtree": "Battle",
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "target_type": "UnityEngine.RectTransform",
+        "target_subtree": "Battle",
+        "dependency_class": "same Canvas subtree",
+    })
+
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("ChatTextGroup", "ChatTextPrefab"),
     "new_source": ("ChatTextGroupPresentationAdapter", "chatTextPrefab"),

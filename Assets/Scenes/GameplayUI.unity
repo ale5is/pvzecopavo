@@ -10141,6 +10141,7 @@ GameObject:
   - component: {fileID: 3519}
   - component: {fileID: 5842}
   - component: {fileID: 5841}
+  - component: {fileID: 196579872}
   m_Layer: 5
   m_Name: CardPanel
   m_TagString: Untagged
@@ -48686,7 +48687,6 @@ MonoBehaviour:
   CardNum: 4
   isFull: 0
   isCanClick: 0
-  group: {fileID: 4791}
   OwnerShow: {fileID: 6339}
 --- !u!114 &5842
 MonoBehaviour:
@@ -53598,6 +53598,7 @@ GameObject:
   - component: {fileID: 71418997}
   - component: {fileID: 71418996}
   - component: {fileID: 71418995}
+  - component: {fileID: 196579873}
   m_Layer: 5
   m_Name: CardPanel
   m_TagString: Untagged
@@ -53640,7 +53641,6 @@ MonoBehaviour:
   CardNum: 4
   isFull: 0
   isCanClick: 0
-  group: {fileID: 1437136681}
   OwnerShow: {fileID: 475705163}
 --- !u!114 &71418996
 MonoBehaviour:
@@ -56424,6 +56424,58 @@ MonoBehaviour:
   state: {fileID: 939135169}
   mapSprite: {fileID: 1063993273}
   nameText: {fileID: 769108209}
+--- !u!114 &196579872
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 995}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b522ff42793d4f388c75d0c95b36c286, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  group: {fileID: 4791}
+--- !u!114 &196579873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 71418993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b522ff42793d4f388c75d0c95b36c286, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  group: {fileID: 1437136681}
+--- !u!114 &196579874
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 953539084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b522ff42793d4f388c75d0c95b36c286, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  group: {fileID: 1607288483}
+--- !u!114 &196579875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1341827510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b522ff42793d4f388c75d0c95b36c286, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  group: {fileID: 345211205}
 --- !u!114 &203046035
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71520,6 +71572,7 @@ GameObject:
   - component: {fileID: 953539088}
   - component: {fileID: 953539087}
   - component: {fileID: 953539086}
+  - component: {fileID: 196579874}
   m_Layer: 5
   m_Name: CardPanel
   m_TagString: Untagged
@@ -71562,7 +71615,6 @@ MonoBehaviour:
   CardNum: 4
   isFull: 0
   isCanClick: 0
-  group: {fileID: 1607288483}
   OwnerShow: {fileID: 1549315575}
 --- !u!114 &953539087
 MonoBehaviour:
@@ -80562,6 +80614,7 @@ GameObject:
   - component: {fileID: 1341827514}
   - component: {fileID: 1341827513}
   - component: {fileID: 1341827512}
+  - component: {fileID: 196579875}
   m_Layer: 5
   m_Name: CardPanel
   m_TagString: Untagged
@@ -80604,7 +80657,6 @@ MonoBehaviour:
   CardNum: 4
   isFull: 0
   isCanClick: 0
-  group: {fileID: 345211205}
   OwnerShow: {fileID: 968704167}
 --- !u!114 &1341827513
 MonoBehaviour:

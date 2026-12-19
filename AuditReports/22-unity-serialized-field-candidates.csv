@@ -790,8 +790,7 @@ Assets/Scripts/03_Multiplayer/MultiplayerButton.cs,REnderer,Renderer,public,,pub
 Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs,CardNum,int,public,,public-field-candidate,6,
 Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs,isFull,bool,public,,public-field-candidate,11,
 Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs,isCanClick,bool,public,,public-field-candidate,12,
-Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs,group,Transform,public,,public-field-candidate,14,
-Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs,OwnerShow,PlayerShow,public,,public-field-candidate,15,
+Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs,OwnerShow,PlayerShow,public,,public-field-candidate,33,
 Assets/Scripts/03_Multiplayer/OutChatTextGroup.cs,ChatTextPrefab,GameObject,public,,public-field-candidate,6,
 Assets/Scripts/03_Multiplayer/PlayerList.cs,QuitButton,GameObject,public,,public-field-candidate,9,
 Assets/Scripts/03_Multiplayer/PlayerList.cs,PasswordButton,GameObject,public,,public-field-candidate,10,
@@ -1117,6 +1116,7 @@ Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,defaultPort,int,privat
     [SerializeField]"
 Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,DefaultPort,int,public,,public-field-candidate,39,
 Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,IsLocalHostAddressEmpty,bool,public,,public-field-candidate,159,
+Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs,group,Transform,private,,SerializeField,6,[SerializeField]
 Assets/Scripts/05_UI/PlantCard.cs,OnlineId,int,public,,public-field-candidate,9,
 Assets/Scripts/05_UI/PlantCard.cs,CardId,int,public,,public-field-candidate,11,
 Assets/Scripts/05_UI/PlantCard.cs,mask,Transform,public,,public-field-candidate,17,

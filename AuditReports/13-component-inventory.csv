@@ -12786,6 +12786,10 @@ Assets/Scenes/GameplayUI.unity,1556,PlayerShow,196579868,114,MonoBehaviour,Asset
 Assets/Scenes/GameplayUI.unity,475705161,,196579869,114,MonoBehaviour,Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,8e362783dcb14a89b6c303747ca5b050
 Assets/Scenes/GameplayUI.unity,1549315573,,196579870,114,MonoBehaviour,Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,8e362783dcb14a89b6c303747ca5b050
 Assets/Scenes/GameplayUI.unity,968704165,,196579871,114,MonoBehaviour,Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,8e362783dcb14a89b6c303747ca5b050
+Assets/Scenes/GameplayUI.unity,995,CardPanel,196579872,114,MonoBehaviour,Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs,b522ff42793d4f388c75d0c95b36c286
+Assets/Scenes/GameplayUI.unity,71418993,CardPanel,196579873,114,MonoBehaviour,Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs,b522ff42793d4f388c75d0c95b36c286
+Assets/Scenes/GameplayUI.unity,953539084,,196579874,114,MonoBehaviour,Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs,b522ff42793d4f388c75d0c95b36c286
+Assets/Scenes/GameplayUI.unity,1341827510,,196579875,114,MonoBehaviour,Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs,b522ff42793d4f388c75d0c95b36c286
 Assets/Scenes/GameplayUI.unity,1263,group1,203046035,114,MonoBehaviour,,8a8695521f0d02e499659fee002a26c2
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),204584417,224,RectTransform,,
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),204584418,114,MonoBehaviour,,5f7201a12d95ffc409449d95f23cf332

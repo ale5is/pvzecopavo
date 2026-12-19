@@ -62,6 +62,7 @@ Assets/Editor/MultiplayerSessionServiceTestDouble.cs,3761,3,17,0,0,4,0,0,0,0,0,0
 Assets/Editor/NormalSpriteCatalogMigration.cs,19965,2,15,3,3,0,0,0,0,0,8,0,0
 Assets/Editor/OnlineNetworkClientSeedBankContextMigration.cs,5427,1,2,0,4,6,0,0,0,0,0,0,0
 Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs,5521,1,3,0,4,5,0,0,0,0,0,0,0
+Assets/Editor/OnlineSeedBankPresentationMigration.cs,13319,2,10,0,6,0,0,0,0,0,1,2,1
 Assets/Editor/OutChatMessagePresentationPlayModeSmokeTest.cs,3368,1,2,0,0,0,0,0,0,0,1,1,0
 Assets/Editor/OutChatMessagePresentationRegistryMigration.cs,9762,2,6,0,8,1,0,0,0,0,1,1,0
 Assets/Editor/OverPanelPresentationRegistryMigration.cs,11049,3,7,1,6,1,0,0,0,0,2,0,0
@@ -70,7 +71,7 @@ Assets/Editor/PlantManagerSeedBankContextMigration.cs,9041,1,3,0,6,6,0,0,0,0,0,0
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,7337,1,3,0,6,6,0,0,0,0,0,0,0
 Assets/Editor/PlayerShowPresentationMigration.cs,14145,2,10,0,10,0,0,0,0,0,1,2,3
 Assets/Editor/ProfileStorageServiceMigration.cs,6947,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,106060,1,45,2,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,106151,1,45,2,16,0,0,3,0,0,42,1,0
 Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
 Assets/Editor/ReConnectPresentationMigration.cs,12534,1,7,2,8,0,0,0,0,0,3,0,0
 Assets/Editor/ResidualSceneRootsMigration.cs,20653,1,13,0,3,2,0,0,0,0,7,10,0
@@ -279,7 +280,7 @@ Assets/Scripts/03_Multiplayer/IPvPSelectorView.cs,663,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/IReConnectPresentation.cs,259,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/MultiplayerButton.cs,981,1,3,3,0,0,0,0,0,2,0,0,0
 Assets/Scripts/03_Multiplayer/MultiplayerScenePresentationAdapter.cs,3633,1,6,2,0,0,0,0,0,0,0,2,1
-Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs,14300,1,15,1,0,0,2,0,0,0,0,3,0
+Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs,15436,1,16,1,0,0,2,0,0,0,0,3,0
 Assets/Scripts/03_Multiplayer/OutChatTextGroup.cs,1762,1,5,0,0,0,0,0,0,0,0,1,0
 Assets/Scripts/03_Multiplayer/PlayerList.cs,3882,1,5,2,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/PlayerManager.cs,13757,1,17,2,0,7,0,0,0,0,0,0,0
@@ -322,6 +323,7 @@ Assets/Scripts/05_UI/ILevelDisplayPresentation.cs,371,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/ILevelSelectorPresentation.cs,421,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/ILogPanelView.cs,140,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IMoreOptionPresentation.cs,994,1,0,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/05_UI/IOnlineSeedBankView.cs,95,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,923,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IPlayerShowView.cs,156,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/ISetPanelView.cs,539,1,0,0,0,0,0,0,0,0,0,0,0
@@ -340,6 +342,7 @@ Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs,1046,1,4,2,0,0,0,0,0,
 Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,1027,1,3,0,0,1,0,0,0,0,0,0,1
 Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,7884,1,16,0,0,0,0,0,0,0,0,0,19
 Assets/Scripts/05_UI/NextWaveBtn.cs,1161,1,6,2,0,1,0,0,0,0,0,0,0
+Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs,273,1,0,0,0,0,0,0,0,0,0,0,2
 Assets/Scripts/05_UI/OverPanel.cs,444,1,3,0,0,0,0,0,0,1,0,1,0
 Assets/Scripts/05_UI/PlantCard.cs,43832,1,36,2,0,7,0,0,2,0,0,4,2
 Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,565,1,0,0,0,0,0,0,0,0,0,0,4
