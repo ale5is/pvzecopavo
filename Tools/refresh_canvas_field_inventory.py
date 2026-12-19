@@ -423,6 +423,74 @@ for (_old_component, _old_field), (_new_component, _new_field, _target_path, _su
         "dependency_class": "same Canvas subtree",
     })
 
+# SetPanel's former serialized fields were split between two scene-owned adapters:
+# MoreOption's page controls live on GO653, while SetPanel's own settings controls
+# remain on GO1375. The old and new owner paths therefore differ for the first group.
+_MORE_OPTION_VIEW_BINDINGS = {
+    "AllMoreOptionPage": ("AllMoreOptionPage", "Canvas/MoreOption", "UnityEngine.GameObject", "653"),
+    "GrapNoAndroid": ("GrapNoAndroid", "Canvas/MoreOption/GraphicsPage/NoAndroid", "UnityEngine.GameObject", "392"),
+    "MOMainPage": ("MOMainPage", "Canvas/MoreOption/MainPage", "UnityEngine.GameObject", "1008"),
+    "MOHardPage": ("MOHardPage", "Canvas/MoreOption/HardPage", "UnityEngine.GameObject", "466"),
+    "MOGraphicsPage": ("MOGraphicsPage", "Canvas/MoreOption/GraphicsPage", "UnityEngine.GameObject", "642"),
+    "MOQuickChatPage": ("MOQuickChatPage", "Canvas/MoreOption/QuickChatPage", "UnityEngine.GameObject", "69"),
+    "MOStatisticsPage": ("MOStatisticsPage", "Canvas/MoreOption/StatisticsPage", "UnityEngine.GameObject", "867"),
+    "CardSlectorBt": ("CardSlectorBt", "Canvas/MoreOption/MainPage/CardSlector", "UnityEngine.UI.Image", "527426272"),
+    "CdDownBt": ("CdDownBt", "Canvas/MoreOption/HardPage/CdDown", "UnityEngine.UI.Image", "1748352746"),
+    "LightningBt": ("LightningBt", "Canvas/MoreOption/HardPage/Lightning", "UnityEngine.UI.Image", "1195925874"),
+    "NormalSunBt": ("NormalSunBt", "Canvas/MoreOption/HardPage/NormalSun", "UnityEngine.UI.Image", "2090933633"),
+    "OpenQChatBt": ("OpenQChatBt", "Canvas/MoreOption/MainPage/QuickChatBtn", "UnityEngine.UI.Image", "1091118306"),
+    "RainFogBt": ("RainFogBt", "Canvas/MoreOption/GraphicsPage/RainFog", "UnityEngine.UI.Image", "681113992"),
+    "SlowSunBt": ("SlowSunBt", "Canvas/MoreOption/HardPage/SunSlowAuto", "UnityEngine.UI.Image", "397420664"),
+    "SunUpBt": ("SunUpBt", "Canvas/MoreOption/HardPage/SunUp", "UnityEngine.UI.Image", "856049969"),
+    "VsyncBt": ("VsyncBt", "Canvas/MoreOption/GraphicsPage/Vsync", "UnityEngine.UI.Image", "1188742768"),
+    "FrameDisplayBt": ("FrameDisplayBt", "Canvas/MoreOption/MainPage/FrameDisplay", "UnityEngine.UI.Image", "604851318"),
+    "FrameText": ("FrameText", "Canvas/MoreOption/GraphicsPage/Frame/Bg/FrameText", "UnityEngine.UI.Text", "748999067"),
+    "ResolutionText": ("ResolutionText", "Canvas/MoreOption/GraphicsPage/NoAndroid/Resolution/Bg/1080", "UnityEngine.UI.Text", "1250268743"),
+    "QuickChat1": ("QuickChat1", "Canvas/MoreOption/QuickChatPage/Chat1/InputField", "UnityEngine.UI.InputField", "1249337655"),
+    "QuickChat2": ("QuickChat2", "Canvas/MoreOption/QuickChatPage/Chat2/InputField2", "UnityEngine.UI.InputField", "517833927"),
+    "QuickChat3": ("QuickChat3", "Canvas/MoreOption/QuickChatPage/Chat3/InputField3", "UnityEngine.UI.InputField", "527937618"),
+}
+for _old_field, (_new_field, _target_path, _target_type, _target_id) in _MORE_OPTION_VIEW_BINDINGS.items():
+    MIGRATIONS.append({
+        "old_source": ("SetPanel", _old_field),
+        "new_source": ("MoreOptionPresentationAdapter", _new_field),
+        "old_source_path": "Canvas/SetPanel",
+        "new_source_path": "Canvas/MoreOption",
+        "source_path": "Canvas/MoreOption",
+        "source_subtree": "MoreOption",
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "target_type": _target_type,
+        "target_subtree": "MoreOption",
+        "dependency_class": "same Canvas subtree",
+    })
+
+_SET_PANEL_VIEW_BINDINGS = {
+    "MusicSlider": ("musicSlider", "Canvas/SetPanel/MusicSlider", "UnityEngine.UI.Slider", "1535995653", "SetPanel"),
+    "SoundSlider": ("soundSlider", "Canvas/SetPanel/SoundSlider", "UnityEngine.UI.Slider", "570697298", "SetPanel"),
+    "ContinueText": ("continueText", "Canvas/SetPanel/Continue/Text ", "UnityEngine.UI.Text", "800631389", "SetPanel"),
+    "ContinueText2": ("continueText2", "Canvas/SetPanel/Continue/Text2", "UnityEngine.UI.Text", "73222524", "SetPanel"),
+    "BackMenu": ("backMenu", "Canvas/SetPanel/BackMenu", "UnityEngine.GameObject", "745", "SetPanel"),
+    "Restart": ("restart", "Canvas/SetPanel/Restart", "UnityEngine.GameObject", "1016", "SetPanel"),
+    "ClientQuit": ("clientQuit", "Canvas/SetPanel/ClientQuit", "UnityEngine.GameObject", "1425", "SetPanel"),
+    "MoreOption": ("moreOption", "Canvas/SetPanel/MoreOptionBtn", "UnityEngine.GameObject", "1242", "SetPanel"),
+    "FrameDisObj": ("frameDisObj", "Canvas/FrameDisplay", "UnityEngine.GameObject", "954", "FrameDisplay"),
+    "FullScreen": ("fullScreen", "Canvas/SetPanel/Fullscreen", "UnityEngine.UI.Image", "1904560102", "SetPanel"),
+    "X2Speed": ("x2Speed", "Canvas/SetPanel/2xSpeed", "UnityEngine.UI.Image", "217569509", "SetPanel"),
+}
+for _old_field, (_new_field, _target_path, _target_type, _target_id, _target_subtree) in _SET_PANEL_VIEW_BINDINGS.items():
+    MIGRATIONS.append({
+        "old_source": ("SetPanel", _old_field),
+        "new_source": ("SetPanelViewAdapter", _new_field),
+        "source_path": "Canvas/SetPanel",
+        "source_subtree": "SetPanel",
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "target_type": _target_type,
+        "target_subtree": _target_subtree,
+        "dependency_class": "same Canvas subtree" if _target_subtree == "SetPanel" else "other Canvas subtree",
+    })
+
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("ChatTextGroup", "ChatTextPrefab"),
     "new_source": ("ChatTextGroupPresentationAdapter", "chatTextPrefab"),
@@ -523,9 +591,10 @@ def local_id(global_id):
 
 
 def refreshed_row(graph_row, migration):
+    new_source_path = migration.get("new_source_path", migration.get("source_path", "Canvas"))
     if (graph_row["scene_path"] != "Assets/Scenes/GameplayUI.unity" or
             graph_row["source_root"] != "Canvas" or
-            graph_row["source_gameobject_path"] != migration.get("source_path", "Canvas") or
+            graph_row["source_gameobject_path"] != new_source_path or
             graph_row["source_component_type"] != migration["new_source"][0] or
             graph_row["property_path"] != migration["new_source"][1] or
             graph_row["target_type"] != migration["target_type"] or
@@ -603,17 +672,19 @@ def refresh_text(raw_inventory, graph_rows):
     for migration in MIGRATIONS:
         old_source = migration["old_source"]
         new_source = migration["new_source"]
+        old_source_path = migration.get("old_source_path", migration.get("source_path", "Canvas"))
+        new_source_path = migration.get("new_source_path", migration.get("source_path", "Canvas"))
         old_indices = [i for i, row in parsed_rows.items()
                        if (row["source_component"], row["source_property"]) == old_source
-                       and row["source_gameobject_path"] == migration.get("source_path", "Canvas")]
+                       and row["source_gameobject_path"] == old_source_path]
         new_indices = [i for i, row in parsed_rows.items()
                        if (row["source_component"], row["source_property"]) == new_source
-                       and row["source_gameobject_path"] == migration.get("source_path", "Canvas")]
+                       and row["source_gameobject_path"] == new_source_path]
         exact = [row for row in graph_rows
                  if row["scene_path"] == "Assets/Scenes/GameplayUI.unity"
                  and row["source_component_type"] == new_source[0]
                  and row["property_path"] == new_source[1]
-                 and row["source_gameobject_path"] == migration.get("source_path", "Canvas")
+                 and row["source_gameobject_path"] == new_source_path
                  and row["target_gameobject_path"] == migration["target_path"]]
         if len(exact) != 1:
             raise ValueError("Expected exactly one exact graph binding for %r" % (new_source,))

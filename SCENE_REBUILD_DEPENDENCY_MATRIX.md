@@ -1,10 +1,10 @@
 # Scene rebuild dependency matrix
 
-Generated from the current exact Unity scene-reference graph for all 13 scene files (18-12-2026, refreshed after extracting every original level0 root and splitting shared manager-service ownership). The graph covers the 12 nonempty scenes; level0 is intentionally empty and remains enabled as the compatibility/entry scene. This matrix is a migration gate, not a move script. Source evidence: AuditReports/40-canvas-script-field-dependency-audit.csv, 41-canvas-cross-subtree-dependency-summary.csv, 42-scene-reference-graph.csv, 43-scene-component-fileid-index.csv, 44-scene-unityevent-exact-index.csv, 45-scene-object-reference-edges.csv, 46-scene-root-dependency-summary.csv and 47-canvas-subtree-exact-dependency-summary.csv.
+Generated from the current exact Unity scene-reference graph for all 13 scene files (19-12-2026, refreshed after the SetPanel/MoreOption presentation ownership split). The graph covers the 12 nonempty scenes; level0 is intentionally empty and remains enabled as the compatibility/entry scene. This matrix is a migration gate, not a move script. Source evidence: AuditReports/40-canvas-script-field-dependency-audit.csv, 41-canvas-cross-subtree-dependency-summary.csv, 42-scene-reference-graph.csv, 43-scene-component-fileid-index.csv, 44-scene-unityevent-exact-index.csv, 45-scene-object-reference-edges.csv, 46-scene-root-dependency-summary.csv and 47-canvas-subtree-exact-dependency-summary.csv.
 
 ## Root-to-root dependencies
 
-The refreshed exact graph contains **38 root-to-root dependency groups** across 12 nonempty scenes. It has **3 directed cross-root pairs and 11 serialized edges**. There are **35 scene roots, 1,636 GameObjects and 4,986 component records** across those scenes. No serialized object-reference edges cross scene boundaries. All 29 original level0 roots are extracted (**29/29, 100%**); level0 has no remaining GameObjects and is retained only as an enabled compatibility/entry scene. Eleven scenes are enabled in Build Settings; PrototypeStaging and InputDebugTools are non-runtime support scenes.
+The refreshed exact graph contains **38 root-to-root dependency groups** across 12 nonempty scenes. It has **3 directed cross-root pairs and 11 serialized edges**. There are **35 scene roots, 1,636 GameObjects and 5,009 component records** across those scenes. The graph contains **12,910 rows and 9,144 scene-object edges**. No serialized object-reference edges cross scene boundaries. All 29 original level0 roots are extracted (**29/29, 100%**); level0 has no remaining GameObjects and is retained only as an enabled compatibility/entry scene. Eleven scenes are enabled in Build Settings; PrototypeStaging and InputDebugTools are non-runtime support scenes.
 
 Current ownership: Boot owns GameManager, SwfManager and the persistent loading Canvas; CoreServices owns AudioManager and the shared NormalSprite catalog facade; WorldRuntime owns MapManager, CobCannonTarget and LvItemManager; GameplayWorld owns the six-component Managers gameplay composition root, BlockSprite and the independent GlobalEffectStateService; CameraPresentation owns Main Camera and its camera-relative presentation subtree; GameplayUI owns Canvas/HUD; GameplayEffects owns Hammer; PrototypeStaging owns New and TallNut_1; InputDebugTools owns debug; FrontendCatalog, Multiplayer and WorldLighting retain their extracted domains.
 
@@ -22,7 +22,7 @@ Main Camera remains one scene root with its original 47-GameObject camera-relati
 
 ## Canvas subtree crossings
 
-The current property-level field audit resolves **21 unique directed subtree pairs and 41 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
+The current property-level field audit resolves **21 unique directed subtree pairs and 23 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
 
 | Source subtree | Target subtree | Candidate edges | Migration concern |
 |---|---|---:|---|
@@ -46,7 +46,7 @@ The current property-level field audit resolves **21 unique directed subtree pai
 | `<CanvasRoot>` | JoinGameOnline | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
 | `<CanvasRoot>` | JoinGameOnline/JoinGame/JoinCodeInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
 | `<CanvasRoot>` | JoinGameOnline/JoinGame/JoinPassInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
-| SetPanel | MoreOption | 19 | Resolve the exact component instance and lifecycle before changing ownership. |
+| SetPanel | FrameDisplay | 1 | `SetPanelViewAdapter.frameDisObj` preserves the original sibling-root GameObject 954 binding. |
 
 ## Ambiguous field bindings that block safe moves
 
@@ -57,7 +57,7 @@ These are not safe to resolve by object name alone:
 - `Battle/SeedChooser/StartButton.StartText` and `Battle/ZombieChooser/StartButton.StartText` each match six candidate text objects.
 - `Battle/PlayerList/PlayerShow` fields `State`, `MapSprite`, `nameText` and `GridSeletorName` match multiple player-show objects and, for names, multiplayer selector objects.
 - `CreatePanel` fields `SelectedGridText`, `SelectedGridText2`, `EntityNameText`, `MapNameInput` and `MapBriefInput` match multiple editor panels/fields.
-- `SetPanel.ContinueText` matches a broad set of unrelated labels; `ContinueText2`, `LightningBt`, `FrameDisplayBt` and `QuickChat1` also cross subtree boundaries.
+- Resolved in the SetPanel/MoreOption presentation split: 22 MoreOption-page bindings now belong to `MoreOptionPresentationAdapter`; eleven SetPanel controls belong to `SetPanelViewAdapter`. `FrameDisObj` is the one explicit sibling-subtree binding to `Canvas/FrameDisplay` and is no longer an ambiguous controller field.
 - `LevelSelector.Title` and `LevelDisPlay` fields have broad same-name candidates. The old `LevelSelector.AdventureText` serialized field was moved to `StartSceneManager.adventureText`; the exact Canvas field row was removed from report 40.
 - TMP_InputField internal `m_TextComponent`/`m_Placeholder` fields naturally repeat names; they must be resolved by component fileID/instance, not global name search.
 

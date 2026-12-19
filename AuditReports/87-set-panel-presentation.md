@@ -13,14 +13,16 @@ The existing `IMoreOptionPresentation` adapter remains the owner of the 22 MoreO
 - The controller no longer serializes those eleven fields; all original settings-state fields remain serialized.
 - All 31 persistent Button/Slider events still target component `6204` with their original method names and RuntimeOnly state, including the three quick-chat buttons and both volume sliders.
 - No external C# caller references the removed public view fields. `GameManager` continues to call the existing `SetPanel.MoreOptionRead` command.
+- Refreshed Canvas field inventory now assigns exactly 22 MoreOption fields to `MoreOptionPresentationAdapter` and 11 SetPanel fields to `SetPanelViewAdapter`; no stale serialized view fields remain under the `SetPanel` controller. `FrameDisObj` is explicitly recorded as the one sibling-subtree reference to `Canvas/FrameDisplay`.
 
 ## Validation
 
-- `Tools/test_set_panel_presentation_migration.py`: **6/6 PASS**.
+- `Tools/test_set_panel_presentation_migration.py`: **7/7 PASS**.
 - `Tools/test_more_option_presentation_migration.py`: **13/13 PASS**.
 - Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS. The SetPanel validator checked the runtime provider binding fixture, all eleven exact targets, inactive startup identity, all 31 persistent events, and GameplayUI save/close/reopen. The existing MoreOption validator also passed with FrameDisObj now adapter-owned.
 - Current Unity inventory: 13 scenes, 250 prefabs, 725 MonoScripts, zero Missing Scripts; two documented original `FTRuntime.SwfClip` references remain unresolved.
 - SCRIPT_MAP: 725 C# paths, zero missing metadata GUIDs/catalog rows/stale rows. Exact scene graph: 12,910 rows / 9,144 scene-object edges; 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas subtree groups, zero serialized cross-scene references.
+- Full Python Tools suite: **761/761 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` PASS.
 - No Player build or broad gameplay Play Mode parity run was performed.
 
 Evidence: `AuditReports/UnityEditor/SetPanel-presentation-validation-pass.log`.

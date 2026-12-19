@@ -1,4 +1,5 @@
 import re
+import csv
 import unittest
 from pathlib import Path
 
@@ -15,6 +16,10 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
         cls.editor = (ROOT / "Assets/Editor/SetPanelPresentationMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
         cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
+        with (ROOT / "AuditReports/40-canvas-script-field-dependency-audit.csv").open(encoding="utf-8-sig", newline="") as stream:
+            cls.field_inventory = list(csv.DictReader(stream))
+        with (ROOT / "AuditReports/41-canvas-cross-subtree-dependency-summary.csv").open(encoding="utf-8-sig", newline="") as stream:
+            cls.subtree_summary = list(csv.DictReader(stream))
 
     def test_contract_and_adapter_own_all_eleven_view_targets(self):
         declarations = (
@@ -108,6 +113,20 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
             if path.name == "SetPanel.cs":
                 continue
             self.assertIsNone(pattern.search(path.read_text(encoding="utf-8", errors="replace")), str(path))
+
+    def test_refreshed_canvas_inventory_tracks_both_adapter_owners_without_stale_setpanel_fields(self):
+        set_panel = [row for row in self.field_inventory if row["source_component"] == "SetPanelViewAdapter"]
+        more_option = [row for row in self.field_inventory if row["source_component"] == "MoreOptionPresentationAdapter"]
+        stale = [row for row in self.field_inventory if row["source_component"] == "SetPanel"]
+        self.assertEqual(11, len(set_panel))
+        self.assertEqual(22, len(more_option))
+        self.assertEqual([], stale)
+        frame_display = next(row for row in set_panel if row["source_property"] == "frameDisObj")
+        self.assertEqual("Canvas/FrameDisplay", frame_display["target_paths"])
+        self.assertEqual("other Canvas subtree", frame_display["dependency_class"])
+        summary = {row["source_subtree"]: row for row in self.subtree_summary}
+        self.assertEqual("11", str(summary["SetPanel"]["field_references"]))
+        self.assertEqual("25", str(summary["MoreOption"]["field_references"]))
 
     def _block(self, class_id, file_id):
         match = re.search(

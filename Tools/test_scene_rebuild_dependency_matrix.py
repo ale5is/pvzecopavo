@@ -54,7 +54,7 @@ class SceneRebuildDependencyMatrixTests(unittest.TestCase):
                     counts[(row["source_subtree"], target)] += 1
 
         self.assertEqual(21, len(counts))
-        self.assertEqual(41, sum(counts.values()))
+        self.assertEqual(23, sum(counts.values()))
         for (source, target), count in counts.items():
             source_label = f"`{source}`" if source.startswith("<") else source
             line = f"| {source_label} | {target} | {count} |"
