@@ -20,6 +20,6 @@
 - `Tools/test_add_user_presentation_migration.py`: 6/6 PASS.
 - Unity 2022.3.62f3 `AddUserPresentationMigration.ValidateCurrentProject`: PASS, including exact IDs, unique same-object provider, both Button events and GameplayUI save/close/reopen.
 - Full `ProjectAuditRunner.RunBatch`: PASS; 13 scenes and 250 prefabs inspected, zero Missing Scripts and the two previously documented unresolved original SWF references.
-- Full Python suite: 678/678 PASS; `compileall Tools`: PASS; `git diff --check`: PASS (Git line-ending normalization notices only).
-- Static inventory: 679 C# scripts, zero missing metadata GUIDs; SCRIPT_MAP has zero missing catalog rows and zero stale rows. Exact scene graph regenerated: 12,872 rows and 9,125 scene-object edges.
+- Full Python suite after the subsequent EditUser port: 684/684 PASS; `compileall Tools`: PASS; `git diff --check`: PASS (Git line-ending normalization notices only).
+- Static inventory: 682 C# scripts, zero missing metadata GUIDs; SCRIPT_MAP has zero missing catalog rows and zero stale rows. Exact scene graph regenerated after both profile form ports.
 - No Play Mode profile creation/edit/delete test or Player build was run.

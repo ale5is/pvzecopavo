@@ -24,6 +24,7 @@ Assets/Editor/DropCardRegistryServiceMigration.cs,TestCard,IDropCardLifecycleIte
 Assets/Editor/DropCardSpawnServiceMigration.cs,DropCardSpawnServiceMigration,,7
 Assets/Editor/DropCardSpawnServiceMigration.cs,TestCard,IDropCardSpawnedCard,9
 Assets/Editor/DropCardSpawnServiceMigration.cs,TestReceiver,IDropCardSpawnReceiver,14
+Assets/Editor/EditUserPresentationMigration.cs,EditUserPresentationMigration,,17
 Assets/Editor/FrontendCatalogSceneMigration.cs,FrontendCatalogSceneMigration,,18
 Assets/Editor/FrontendCatalogSceneMigration.cs,ObjectSnapshot,,37
 Assets/Editor/FrontendCatalogSceneMigration.cs,ReferenceSnapshot,,50
@@ -133,7 +134,8 @@ Assets/Scripts/00_Core/Coinbank.cs,Coinbank,MonoBehaviour,4
 Assets/Scripts/00_Core/ConfirmPanelPresentationRegistry.cs,ConfirmPanelPresentationRegistry,,8
 Assets/Scripts/00_Core/CustomContentPanelRegistry.cs,CustomContentPanelRegistry,,6
 Assets/Scripts/00_Core/Diamond.cs,Diamond,Allcoin,3
-Assets/Scripts/00_Core/EditUser.cs,EditUser,MonoBehaviour,5
+Assets/Scripts/00_Core/EditUser.cs,EditUser,MonoBehaviour,6
+Assets/Scripts/00_Core/EditUserPresentationAdapter.cs,EditUserPresentationAdapter,"MonoBehaviour, IEditUserPresentation",7
 Assets/Scripts/00_Core/EFAudio.cs,EFAudio,MonoBehaviour,3
 Assets/Scripts/00_Core/FixedInfo.cs,FixedInfo,,1
 Assets/Scripts/00_Core/GameConf.cs,GameConf,ScriptableObject,4
@@ -153,6 +155,7 @@ Assets/Scripts/00_Core/IChatTextHistoryPresentation.cs,IChatTextHistoryPresentat
 Assets/Scripts/00_Core/IChooserPresentation.cs,IChooserPresentation,,5
 Assets/Scripts/00_Core/IConfirmPanelPresentation.cs,IConfirmPanelPresentation,,7
 Assets/Scripts/00_Core/ICustomContentPanels.cs,ICustomContentPanels,,1
+Assets/Scripts/00_Core/IEditUserPresentation.cs,IEditUserPresentation,,7
 Assets/Scripts/00_Core/IGlobalEffectPresentation.cs,IGlobalEffectPresentation,,4
 Assets/Scripts/00_Core/IGlobalEffectState.cs,IGlobalEffectState,,6
 Assets/Scripts/00_Core/IGlobalEffectStateUpdater.cs,IGlobalEffectStateUpdater,,4

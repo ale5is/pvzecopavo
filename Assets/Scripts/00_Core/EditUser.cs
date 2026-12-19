@@ -1,12 +1,32 @@
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class EditUser : MonoBehaviour
 {
-	public GameObject ConfirmDelete;
+	private IEditUserPresentation presentation;
+	private GameObject ConfirmDelete => presentation != null ? presentation.ConfirmDelete : null;
+	private InputField inputField => presentation != null ? presentation.InputField : null;
 
-	public InputField inputField;
+	private void Awake()
+	{
+		IEditUserPresentation[] providers = GetComponents<MonoBehaviour>()
+			.OfType<IEditUserPresentation>().ToArray();
+		if (providers.Length > 1)
+		{
+			Debug.LogError("[EditUser] Expected exactly one EditUser presentation provider on this GameObject.", this);
+		}
+		else if (providers.Length == 1)
+		{
+			presentation = providers[0];
+		}
+	}
+
+	private void OnDestroy()
+	{
+		presentation = null;
+	}
 
 	private void Start()
 	{
@@ -66,6 +86,12 @@ public class EditUser : MonoBehaviour
 		}
 
 		EditCancel();
+	}
+
+	public void SetPlayerName(string playerName)
+	{
+		if (inputField != null)
+			inputField.text = playerName ?? string.Empty;
 	}
 
 	public void EditCancel()

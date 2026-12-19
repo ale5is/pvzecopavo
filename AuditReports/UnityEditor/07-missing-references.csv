@@ -43742,8 +43742,11 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/EditUser","EditUser","Assets/Scripts/00_Core/EditUser.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/EditUser","EditUser","m_GameObject","EditUser","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/EditUser","EditUser","m_Script","EditUser","UnityEditor.MonoScript","Assets/Scripts/00_Core/EditUser.cs","d0ce1f07496a95dadf2d0fd390a06d44",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/EditUser","EditUser","ConfirmDelete","ConfirmDelete","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/EditUser","EditUser","inputField","InputField","UnityEngine.UI.InputField","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/EditUser","EditUserPresentationAdapter","Assets/Scripts/00_Core/EditUserPresentationAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/EditUser","EditUserPresentationAdapter","m_GameObject","EditUser","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/EditUser","EditUserPresentationAdapter","m_Script","EditUserPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/00_Core/EditUserPresentationAdapter.cs","8e1b3c6a0f5d4492b7e8c3d2109a6f52",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/EditUser","EditUserPresentationAdapter","inputField","InputField","UnityEngine.UI.InputField","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/EditUser","EditUserPresentationAdapter","confirmDelete","ConfirmDelete","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/EditUser/EditUser","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/EditUser/EditUser","UnityEngine.RectTransform","m_GameObject","EditUser","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/EditUser/EditUser","UnityEngine.RectTransform","m_Father","EditUser","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

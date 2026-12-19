@@ -92,12 +92,8 @@ public class ChooseSave : MonoBehaviour, IProfileSelectionPresentation
 
         EditUser.gameObject.SetActive(true);
 
-        if (EditUser.inputField != null &&
-            SelectedSaveOption.userSave != null)
-        {
-            EditUser.inputField.text =
-                SelectedSaveOption.userSave.playerName;
-        }
+		if (SelectedSaveOption.userSave != null)
+			EditUser.SetPlayerName(SelectedSaveOption.userSave.playerName);
     }
 
     public void ShowAddUser()

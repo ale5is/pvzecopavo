@@ -1027,5 +1027,13 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - `AddUser` component `5290` on GO `449` retains all profile-creation and filesystem behavior plus public Confirm/Cancel entrypoints, but no longer serializes `inputField` or `Errortext`. `AddUserPresentationAdapter` component `196579839` on the same GO owns the exact original `InputField` `1952922996` and `Text` `83239908` through `IAddUserPresentation`.
 - The adapter has no lifecycle callbacks; `AddUser.Awake` resolves one same-object provider. Both persistent Confirm/Cancel Button events still target AddUser component `5290` and remain RuntimeOnly.
 - `AddUserPresentationMigration` is registered in ProjectAuditRunner and passed Unity 2022.3.62f3 scene save/close/reopen validation. Full ProjectAuditRunner completed successfully; 13 scenes and 250 prefabs inspected, zero Missing Scripts, two known missing source SWF references.
-- Static audit and scene graph regenerated. Exact graph: 12,872 rows / 9,125 scene-object edges. SCRIPT_MAP: 679 C# scripts, zero missing meta GUIDs/catalog rows/stale rows. Full Python suite: **678/678 PASS**; `compileall Tools`: PASS.
+- Static audit and scene graph regenerated. Exact graph at the AddUser checkpoint: 12,872 rows / 9,125 scene-object edges. SCRIPT_MAP at that checkpoint: 679 C# scripts. Full Python suite after both profile form ports: **684/684 PASS**; `compileall Tools`: PASS.
 - Evidence: `AuditReports/71-add-user-presentation.md`; Unity batch log retained outside repository. No Play Mode profile create/edit/delete test or Player build.
+
+## EditUser presentation port — 2026-12-18
+
+- `EditUser` component `5904` on GO `1061` no longer serializes `inputField` or `ConfirmDelete`. Adapter component `196579840` on the same GO owns original InputField `1944933426` and ConfirmDelete GO `1298` through `IEditUserPresentation`.
+- `ChooseSave.ShowEditUser` uses `EditUser.SetPlayerName` instead of accessing the InputField directly. All five persistent events (`EditConfirm`, `EditCancel`, `OpenDelete`, `DeleteConfirm`, `DeleteCancel`) still target component `5904` and remain RuntimeOnly.
+- `EditUserPresentationMigration` is registered in ProjectAuditRunner and passed Unity 2022.3.62f3 save/close/reopen validation. Full ProjectAuditRunner passed: 13 scenes, 250 prefabs, zero Missing Scripts, two known missing SWF references.
+- Static audit and scene graph regenerated. Exact graph: 12,874 rows / 9,126 scene-object edges. SCRIPT_MAP: 682 C# scripts, zero missing meta GUIDs/catalog rows/stale rows. Full Python suite: **684/684 PASS**; `compileall Tools`: PASS.
+- Evidence: `AuditReports/72-edit-user-presentation.md`; Unity batch log retained outside repository. No Play Mode profile rename/delete test or Player build.

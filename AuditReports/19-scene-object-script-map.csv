@@ -3069,6 +3069,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,1061,EditUser,1,4458,CanvasRenderer,,0
 Assets/Scenes/GameplayUI.unity,914,Canvas,1061,EditUser,1,4458,RectTransform,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1061,EditUser,1,4458,MonoBehaviour,Assets/Scripts/00_Core/EditUser.cs,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1061,EditUser,1,4458,MonoBehaviour,,0,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,1061,EditUser,1,4458,MonoBehaviour,Assets/Scripts/00_Core/EditUserPresentationAdapter.cs,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1063,InputField,2,4556,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1063,InputField,2,4556,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1063,InputField,2,4556,MonoBehaviour,,1,5

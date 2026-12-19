@@ -299,8 +299,8 @@ Assets/Scripts/00_Core/ChooseSave.cs,AddUser,AddUser,public,,public-field-candid
 Assets/Scripts/00_Core/ChooseSave.cs,EditUser,EditUser,public,,public-field-candidate,13,
 Assets/Scripts/00_Core/ChooseSave.cs,SelectedSaveOption,SaveOption,public,,public-field-candidate,14,
 Assets/Scripts/00_Core/ChooseSave.cs,ShowCanvas,GameObject,public,,public-field-candidate,15,
-Assets/Scripts/00_Core/EditUser.cs,ConfirmDelete,GameObject,public,,public-field-candidate,7,
-Assets/Scripts/00_Core/EditUser.cs,inputField,InputField,public,,public-field-candidate,9,
+Assets/Scripts/00_Core/EditUserPresentationAdapter.cs,inputField,InputField,private,,SerializeField,9,[SerializeField]
+Assets/Scripts/00_Core/EditUserPresentationAdapter.cs,confirmDelete,GameObject,private,,SerializeField,10,[SerializeField]
 Assets/Scripts/00_Core/EFAudio.cs,PlayClipName,string,public,,public-field-candidate,9,
 Assets/Scripts/00_Core/GameConf.cs,FrontYard,GameObject,public,,public-field-candidate,6,"[Header(""地图"")]
 	[Tooltip(""前院草地"")]"
