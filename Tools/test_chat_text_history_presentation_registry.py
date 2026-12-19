@@ -19,6 +19,7 @@ class ChatTextHistoryPresentationRegistryTests(unittest.TestCase):
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.editor = (ASSETS / "Editor/ChatTextHistoryPresentationRegistryMigration.cs").read_text(encoding="utf-8")
         cls.playmode = (ASSETS / "Editor/ChatTextHistoryPresentationPlayModeSmokeTest.cs").read_text(encoding="utf-8")
+        cls.inventory_refresh = (ROOT / "Tools/refresh_canvas_field_inventory.py").read_text(encoding="utf-8")
 
     def test_contract_registry_and_singleton_removal(self):
         self.assertIn("interface IChatTextHistoryPresentation", self.contract)
@@ -30,9 +31,12 @@ class ChatTextHistoryPresentationRegistryTests(unittest.TestCase):
         self.assertIn("MonoBehaviour, IChatTextHistoryPresentation", self.provider)
         self.assertNotRegex(self.provider, r"static\s+ChatTextGroup\s+Instance")
         awake = self.provider[self.provider.index("private void Awake()") : self.provider.index("private void Update()")]
-        self.assertIn("rectTransform == null", awake)
-        self.assertIn("transform as RectTransform", awake)
+        self.assertIn("OfType<IChatTextGroupView>().ToArray()", awake)
+        self.assertIn("providers.Length == 1", awake)
         self.assertNotIn("Instance", awake)
+        self.assertNotRegex(self.provider, r"public\s+(?:RectTransform|GameObject)\s+(?:rectTransform|ChatTextPrefab)\b")
+        self.assertIn("interface IChatTextGroupView", (ASSETS / "Scripts/03_Multiplayer/IChatTextGroupView.cs").read_text(encoding="utf-8"))
+        self.assertIn("class ChatTextGroupPresentationAdapter : MonoBehaviour, IChatTextGroupView", (ASSETS / "Scripts/03_Multiplayer/ChatTextGroupPresentationAdapter.cs").read_text(encoding="utf-8"))
 
     def test_uimanager_inactive_discovery_and_identity_safe_teardown(self):
         self.assertIn("GetComponentsInChildren<MonoBehaviour>(true)", self.manager)
@@ -61,7 +65,7 @@ class ChatTextHistoryPresentationRegistryTests(unittest.TestCase):
             "MaxMessages = 20", "BaseHeight = 400f", "LineHeight = 50f",
             'InputCompat.GetAxis("Mouse ScrollWheel")', "Canvas.ForceUpdateCanvases()",
             "Mathf.CeilToInt", "Mathf.Clamp", "-225f", "LineHeight * scrollNum",
-            "while (chatTexts.Count > MaxMessages)", "Instantiate(ChatTextPrefab)",
+            "while (chatTexts.Count > MaxMessages)", "Instantiate(view.ChatTextPrefab)",
             "component.transform.SetParent(", "component.GetContent(content, color)",
             "public void Clear()", "chatTexts.Clear()", "scroll = 0", "scrollNum = 0",
         ):
@@ -76,6 +80,7 @@ class ChatTextHistoryPresentationRegistryTests(unittest.TestCase):
 
         manager = block(114, 5764)
         provider = block(114, 5116)
+        adapter = block(114, 196579851)
         game_object = block(1, 259)
         transform = block(224, 4016)
         viewport = block(1, 1166)
@@ -86,10 +91,15 @@ class ChatTextHistoryPresentationRegistryTests(unittest.TestCase):
         self.assertIn("guid: 8fee9c72e836bc0b2aee6c80f9b602fb, type: 3}", manager)
         self.assertIn("guid: 51d631f470f1b7d346e3fa4db9f5b26a, type: 3}", provider)
         self.assertIn("m_GameObject: {fileID: 259}", provider)
-        self.assertIn("rectTransform: {fileID: 4016}", provider)
-        self.assertIn("ChatTextPrefab: {fileID: 1709254077376921, guid: be2bbbedf8f3a19478081b8a11f7ae61, type: 3}", provider)
+        self.assertNotIn("rectTransform:", provider)
+        self.assertNotIn("ChatTextPrefab:", provider)
+        self.assertIn("guid: b61e3a5c7d9f4b2a8c0e1f3d5a7b9c42, type: 3}", adapter)
+        self.assertIn("m_GameObject: {fileID: 259}", adapter)
+        self.assertIn("rectTransform: {fileID: 4016}", adapter)
+        self.assertIn("chatTextPrefab: {fileID: 1709254077376921, guid: be2bbbedf8f3a19478081b8a11f7ae61, type: 3}", adapter)
         self.assertIn("m_Name: ChatTextGroup", game_object)
         self.assertIn("- component: {fileID: 5116}", game_object)
+        self.assertIn("- component: {fileID: 196579851}", game_object)
         self.assertIn("m_Father: {fileID: 4630}", transform)
         self.assertIn("m_Name: ViewPort", viewport)
         self.assertIn("m_Father: {fileID: 4047}", viewport_transform)
@@ -117,6 +127,9 @@ class ChatTextHistoryPresentationRegistryTests(unittest.TestCase):
         self.assertIn("Assert.IsFalse(string.IsNullOrEmpty(prefabPath),", self.playmode)
         self.assertIn("parent.SetActive(false)", self.playmode)
         self.assertIn("provider.InputContent(\"history message \" + i)", self.playmode)
+        self.assertIn("ChatTextGroupPresentationAdapter", self.playmode)
+        self.assertIn('"old_source": ("ChatTextGroup", _old_field)', self.inventory_refresh)
+        self.assertIn('"new_source": ("ChatTextGroupPresentationAdapter", _new_field)', self.inventory_refresh)
         self.assertIn("provider.InputContent(\"colored history message\", new Color32", self.playmode)
         self.assertIn("parent.SetActive(true)", self.playmode)
         self.assertIn("MaxMessages", self.provider)

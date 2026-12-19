@@ -29,9 +29,13 @@ public sealed class ChatTextHistoryPresentationPlayModeSmokeTest
         GameObject parent = testParent = new GameObject("ChatHistoryInactiveChatBoxTest", typeof(RectTransform));
         GameObject providerObject = new GameObject("ChatTextGroupHistoryProviderTest", typeof(RectTransform));
         providerObject.transform.SetParent(parent.transform, false);
+        ChatTextGroupPresentationAdapter adapter = providerObject.AddComponent<ChatTextGroupPresentationAdapter>();
+        BindingFlags adapterFlags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(ChatTextGroupPresentationAdapter).GetField("rectTransform", adapterFlags)
+            .SetValue(adapter, providerObject.GetComponent<RectTransform>());
+        typeof(ChatTextGroupPresentationAdapter).GetField("chatTextPrefab", adapterFlags)
+            .SetValue(adapter, prefab);
         ChatTextGroup provider = providerObject.AddComponent<ChatTextGroup>();
-        provider.rectTransform = providerObject.GetComponent<RectTransform>();
-        provider.ChatTextPrefab = prefab;
 
         parent.SetActive(false);
         for (int i = 0; i < 20; i++)
@@ -49,7 +53,7 @@ public sealed class ChatTextHistoryPresentationPlayModeSmokeTest
         Assert.AreEqual("history message 1", messages[0].text.text, "The oldest message must be trimmed first.");
         Assert.AreEqual("colored history message", messages[19].text.text);
         Assert.AreEqual((Color)new Color32(12, 34, 56, 255), messages[19].text.color);
-        Assert.GreaterOrEqual(provider.rectTransform.rect.height, 1000f,
+        Assert.GreaterOrEqual(provider.RectTransform.rect.height, 1000f,
             "Twenty minimum-height messages must expand the scrollable history beyond its 400px base.");
         FieldInfo scrollField = typeof(ChatTextGroup).GetField("scroll", BindingFlags.Instance | BindingFlags.NonPublic);
         Assert.IsNotNull(scrollField);
@@ -63,13 +67,13 @@ public sealed class ChatTextHistoryPresentationPlayModeSmokeTest
         MethodInfo setScroll = typeof(ChatTextGroup).GetMethod("SetScroll", BindingFlags.Instance | BindingFlags.NonPublic);
         Assert.IsNotNull(setScroll);
         setScroll.Invoke(provider, new object[] { 1 });
-        Assert.AreEqual(-275f, provider.rectTransform.localPosition.y,
+        Assert.AreEqual(-275f, provider.RectTransform.localPosition.y,
             "The first scroll step must preserve the existing 50px offset from -225px.");
 
         provider.Clear();
-        Assert.AreEqual(400f, provider.rectTransform.rect.height,
+        Assert.AreEqual(400f, provider.RectTransform.rect.height,
             "Clear must restore the 400px base height.");
-        Assert.AreEqual(-225f, provider.rectTransform.localPosition.y,
+        Assert.AreEqual(-225f, provider.RectTransform.localPosition.y,
             "Clear must reset the scroll position.");
 
         yield return null;

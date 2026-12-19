@@ -31,7 +31,7 @@ class GameplayUISceneMigrationTests(unittest.TestCase):
 
     def test_canvas_root_and_full_hud_hierarchy_are_preserved(self):
         rows = [row for row in self.index if row["scene_path"] == "Assets/Scenes/GameplayUI.unity"]
-        self.assertEqual(3493, len(rows))
+        self.assertEqual(3494, len(rows))
         self.assertEqual(1061, len({row["gameobject_path"] for row in rows}))
         self.assertEqual({"Canvas"}, {row["root_name"] for row in rows})
         for component in ("SeedChooser", "ZombieChooser", "ChooserPresentationAdapter", "MoreOptionPresentationAdapter", "AddUserPresentationAdapter", "EditUserPresentationAdapter", "ChooseSavePresentationAdapter", "ChatInputPresentationAdapter", "ConfirmPanelViewAdapter", "Timetable", "ChooseSave", "BattlePlayerList", "UIManager", "UnityEngine.EventSystems.EventSystem"):

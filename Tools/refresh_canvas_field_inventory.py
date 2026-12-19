@@ -219,6 +219,33 @@ for _new_field, (_old_field, _target_path, _target_type, _target_id) in _LEVEL_S
         "dependency_class": "same Canvas subtree",
     })
 
+_CHAT_TEXT_GROUP_BINDINGS = {
+    "rectTransform": ("rectTransform", "Canvas/Chatbox/ViewPort/ChatTextGroup", "UnityEngine.RectTransform", "4016", "same Canvas subtree"),
+}
+for _old_field, (_new_field, _target_path, _target_type, _target_id, _dependency_class) in _CHAT_TEXT_GROUP_BINDINGS.items():
+    MIGRATIONS.append({
+        "old_source": ("ChatTextGroup", _old_field),
+        "new_source": ("ChatTextGroupPresentationAdapter", _new_field),
+        "target_type": _target_type,
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "source_path": "Canvas/Chatbox/ViewPort/ChatTextGroup",
+        "source_subtree": "Chatbox",
+        "target_subtree": "Chatbox" if _dependency_class == "same Canvas subtree" else "",
+        "dependency_class": _dependency_class,
+    })
+
+EXTERNAL_ASSET_MIGRATIONS = [{
+    "old_source": ("ChatTextGroup", "ChatTextPrefab"),
+    "new_source": ("ChatTextGroupPresentationAdapter", "chatTextPrefab"),
+    "source_path": "Canvas/Chatbox/ViewPort/ChatTextGroup",
+    "source_subtree": "Chatbox",
+    "target_path": "Assets/GameObject/ChatText.prefab",
+    "target_type": "UnityEngine.GameObject",
+    "target_local_id": "1709254077376921",
+    "reference_name": "ChatText",
+}]
+
 REMOVED_FIELDS = {
     ("UIManager", "lvManager"),
     ("UIManager", "BattleUI"),
@@ -361,6 +388,42 @@ def refresh_text(raw_inventory, graph_rows):
                     raise ValueError("Canvas field inventory has a stale extracted-owner row: %r" % (new_source,))
         else:
             raise ValueError("Canvas field inventory has duplicate, missing or mixed ownership rows: %r" % (new_source,))
+
+    for migration in EXTERNAL_ASSET_MIGRATIONS:
+        old_source = migration["old_source"]
+        new_source = migration["new_source"]
+        old_indices = [i for i, row in parsed_rows.items()
+                       if (row["source_component"], row["source_property"]) == old_source
+                       and row["source_gameobject_path"] == migration["source_path"]]
+        new_indices = [i for i, row in parsed_rows.items()
+                       if (row["source_component"], row["source_property"]) == new_source
+                       and row["source_gameobject_path"] == migration["source_path"]]
+        expected = {
+            "scene": "Assets/Scenes/GameplayUI.unity",
+            "source_subtree": migration["source_subtree"],
+            "source_gameobject_file_id": "259",
+            "source_gameobject_path": migration["source_path"],
+            "source_component": new_source[0],
+            "source_property": new_source[1],
+            "reference_name": migration["reference_name"],
+            "reference_type": migration["target_type"],
+            "reference_path": migration["target_path"],
+            "target_paths": "",
+            "target_fileids": migration["target_local_id"],
+            "target_root_candidates": "",
+            "target_canvas_subtree_candidates": "",
+            "target_type_match_count": "0",
+            "target_name_match_count": "0",
+            "target_match_status": "external asset",
+            "dependency_class": "external asset",
+        }
+        if len(old_indices) == 1 and not new_indices:
+            replacements[old_indices[0]] = expected
+        elif not old_indices and len(new_indices) == 1:
+            if parsed_rows[new_indices[0]] != expected:
+                raise ValueError("Canvas field inventory has a stale external-asset owner row: %r" % (new_source,))
+        else:
+            raise ValueError("Canvas field inventory has duplicate, missing or mixed external-asset ownership rows: %r" % (new_source,))
 
     if not replacements and not removed_indices:
         return raw_inventory, False

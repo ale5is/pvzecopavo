@@ -2584,6 +2584,7 @@ GameObject:
   - component: {fileID: 5118}
   - component: {fileID: 5117}
   - component: {fileID: 5116}
+  - component: {fileID: 196579851}
   m_Layer: 5
   m_Name: ChatTextGroup
   m_TagString: Untagged
@@ -44714,8 +44715,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51d631f470f1b7d346e3fa4db9f5b26a, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+--- !u!114 &196579851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b61e3a5c7d9f4b2a8c0e1f3d5a7b9c42, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
   rectTransform: {fileID: 4016}
-  ChatTextPrefab: {fileID: 1709254077376921, guid: be2bbbedf8f3a19478081b8a11f7ae61, type: 3}
+  chatTextPrefab: {fileID: 1709254077376921, guid: be2bbbedf8f3a19478081b8a11f7ae61, type: 3}
 --- !u!114 &5117
 MonoBehaviour:
   m_ObjectHideFlags: 0

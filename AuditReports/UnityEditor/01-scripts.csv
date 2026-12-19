@@ -6,8 +6,8 @@
 "Assets/Editor/CameraPresentationSceneMigration.cs",22265,2,14,0,4,0,0
 "Assets/Editor/ChatInputPresentationMigration.cs",9290,1,6,2,4,0,0
 "Assets/Editor/ChatInputSeedBankCommandContextMigration.cs",5052,1,2,0,4,6,0
-"Assets/Editor/ChatTextHistoryPresentationPlayModeSmokeTest.cs",4627,1,2,0,2,1,0
-"Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs",12513,2,9,1,7,1,0
+"Assets/Editor/ChatTextHistoryPresentationPlayModeSmokeTest.cs",5003,1,2,0,4,1,0
+"Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs",13560,2,9,1,9,1,0
 "Assets/Editor/ChooserPresentationMigration.cs",11533,1,7,0,9,0,0
 "Assets/Editor/ChooseSavePresentationMigration.cs",13563,1,7,0,10,0,0
 "Assets/Editor/CobCannonTargetWorldRuntimeMigration.cs",9384,1,7,0,2,0,0
@@ -486,8 +486,10 @@
 "Assets/Scripts/03_Multiplayer/ChatInput.cs",25562,1,33,4,0,1,0
 "Assets/Scripts/03_Multiplayer/ChatInputPresentationAdapter.cs",352,1,0,0,0,0,1
 "Assets/Scripts/03_Multiplayer/ChatText.cs",1230,1,2,0,0,0,0
-"Assets/Scripts/03_Multiplayer/ChatTextGroup.cs",4435,1,10,2,0,0,0
+"Assets/Scripts/03_Multiplayer/ChatTextGroup.cs",4788,1,10,2,0,0,0
+"Assets/Scripts/03_Multiplayer/ChatTextGroupPresentationAdapter.cs",422,1,0,0,0,0,3
 "Assets/Scripts/03_Multiplayer/IChatInputPresentation.cs",211,1,0,0,0,0,0
+"Assets/Scripts/03_Multiplayer/IChatTextGroupView.cs",140,1,0,0,0,0,0
 "Assets/Scripts/03_Multiplayer/IReConnectPresentation.cs",259,1,0,0,0,0,0
 "Assets/Scripts/03_Multiplayer/lan/HostButton.cs",1109,1,4,4,0,0,0
 "Assets/Scripts/03_Multiplayer/lan/JoinButton.cs",941,1,4,4,0,0,0
