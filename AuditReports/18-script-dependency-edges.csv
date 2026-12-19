@@ -25,6 +25,10 @@ Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,Assets/Scripts/03
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,component-lookup,BattlePlayerListPresentationAdapter,1,99
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,type-reference,BattlePlayerListPresentationAdapter,2,
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,Assets/Scripts/05_UI/Shovel.cs,type-reference,Shovel,2,
+Assets/Editor/BigTitlePresentationMigration.cs,Assets/Scripts/05_UI/BigTitle.cs,singleton-reference,BigTitle,1,110
+Assets/Editor/BigTitlePresentationMigration.cs,Assets/Scripts/05_UI/BigTitle.cs,type-reference,BigTitle,6,
+Assets/Editor/BigTitlePresentationMigration.cs,Assets/Scripts/05_UI/BigTitleViewAdapter.cs,type-reference,BigTitleViewAdapter,3,
+Assets/Editor/BigTitlePresentationMigration.cs,Assets/Scripts/05_UI/IBigTitleView.cs,type-reference,IBigTitleView,1,
 Assets/Editor/CameraPresentationSceneMigration.cs,Assets/Editor/WeatherPresentationPortMigration.cs,type-reference,FakeWeatherPresentation,1,
 Assets/Editor/CameraPresentationSceneMigration.cs,Assets/Scripts/00_Core/CameraControl.cs,component-lookup,CameraControl,2,75;158
 Assets/Editor/CameraPresentationSceneMigration.cs,Assets/Scripts/00_Core/CameraControl.cs,type-reference,CameraControl,2,
@@ -605,6 +609,8 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/BattleEntryPresentationMigrati
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/BattleEntryPresentationMigration.cs,type-reference,BattleEntryPresentationMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,static-type-call,BattlePlayerRosterShovelPresentationMigration.ValidateCurrentProject,1,71
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,type-reference,BattlePlayerRosterShovelPresentationMigration,1,
+Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/BigTitlePresentationMigration.cs,static-type-call,BigTitlePresentationMigration.ValidateCurrentProject,1,71
+Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/BigTitlePresentationMigration.cs,type-reference,BigTitlePresentationMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/CameraPresentationSceneMigration.cs,static-type-call,CameraPresentationSceneMigration.ValidateCurrentProject,1,71
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/CameraPresentationSceneMigration.cs,type-reference,CameraPresentationSceneMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/ChatInputPresentationMigration.cs,static-type-call,ChatInputPresentationMigration.ValidateCurrentProject,1,71
@@ -764,7 +770,7 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/WorldLightingSceneMigration.cs
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/WorldRuntimeSceneMigration.cs,static-type-call,WorldRuntimeSceneMigration.ValidateCurrentProject,1,71
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/WorldRuntimeSceneMigration.cs,type-reference,WorldRuntimeSceneMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/GameManager.cs,type-reference,GameManager,1,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,static-type-call,LegacyWindowsStorageMigrator.Migrate,1,551
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,static-type-call,LegacyWindowsStorageMigrator.Migrate,1,552
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,type-reference,LegacyWindowsStorageMigrator,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,type-reference,MigrationResult,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/01_Gameplay/World/FrontYard.cs,type-reference,FrontYard,1,
@@ -800,11 +806,11 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Messages/SynGr
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Messages/TimetableSyn.cs,type-reference,TimetableSyn,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Messages/VaseSpawn.cs,type-reference,VaseSpawn,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Messages/WaitReconnectBag.cs,type-reference,WaitReconnectBag,1,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,static-type-call,LanTransportSecurity.ConfigureRelay,1,737
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,static-type-call,LanTransportSecurity.TryConfigureDirectClient,1,737
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,static-type-call,LanTransportSecurity.TryConfigureDirectHost,1,737
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,static-type-call,LanTransportSecurity.ConfigureRelay,1,738
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,static-type-call,LanTransportSecurity.TryConfigureDirectClient,1,738
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,static-type-call,LanTransportSecurity.TryConfigureDirectHost,1,738
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,type-reference,LanTransportSecurity,1,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,static-type-call,LoadLVBagValidator.TryValidate,1,479
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,static-type-call,LoadLVBagValidator.TryValidate,1,480
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,type-reference,LoadLVBagValidator,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/BankType.cs,type-reference,BankType,2,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/BgmType.cs,type-reference,BgmType,1,
@@ -814,8 +820,8 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/MapType.cs,type-refe
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/SeedBankType.cs,type-reference,SeedBankType,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/VaseType.cs,type-reference,VaseType,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/ZombieType.cs,type-reference,ZombieType,2,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Frame,1,795
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Sequence,1,795
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Frame,1,796
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Sequence,1,796
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,Frame,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,Sequence,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,SwfClipAsset,1,
@@ -5611,6 +5617,7 @@ Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,Assets/Scripts/00_Co
 Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs,static-type-call,BattlePlayerRosterPresentationRegistry.Unregister,1,16
 Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs,type-reference,BattlePlayerRosterPresentationRegistry,2,
 Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,type-reference,BattlePlayerList,2,
+Assets/Scripts/05_UI/BigTitle.cs,Assets/Scripts/05_UI/IBigTitleView.cs,type-reference,IBigTitleView,1,
 Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,Assets/Scripts/06_Types/SeedBankType.cs,type-reference,SeedBankType,1,
 Assets/Scripts/05_UI/ConfirmPanel.cs,Assets/Scripts/05_UI/IConfirmPanelView.cs,type-reference,IConfirmPanelView,2,
 Assets/Scripts/05_UI/ConveyorBelt.cs,Assets/Scripts/00_Core/GameManager.cs,singleton-reference,GameManager,1,126

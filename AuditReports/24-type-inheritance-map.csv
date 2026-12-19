@@ -2,6 +2,7 @@
 Assets/Editor/AddUserPresentationMigration.cs,AddUserPresentationMigration,,17
 Assets/Editor/BattleEntryPresentationMigration.cs,BattleEntryPresentationMigration,,17
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,BattlePlayerRosterShovelPresentationMigration,,16
+Assets/Editor/BigTitlePresentationMigration.cs,BigTitlePresentationMigration,,18
 Assets/Editor/BuildCI.cs,BuildCI,,17
 Assets/Editor/CameraPresentationSceneMigration.cs,CameraPresentationSceneMigration,,17
 Assets/Editor/CameraPresentationSceneMigration.cs,FakeWeatherPresentation,IWeatherWorldPresentation,350
@@ -340,7 +341,8 @@ Assets/Scripts/05_UI/AcvmentManager.cs,AcvmentManager,MonoBehaviour,6
 Assets/Scripts/05_UI/AwardScence.cs,AwardScence,MonoBehaviour,4
 Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,BattleEntryPresentationAdapter,"MonoBehaviour, IBattleEntryPresentation",7
 Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,BattlePlayerListPresentationAdapter,"MonoBehaviour, IBattlePlayerRosterPresentation",5
-Assets/Scripts/05_UI/BigTitle.cs,BigTitle,MonoBehaviour,6
+Assets/Scripts/05_UI/BigTitle.cs,BigTitle,MonoBehaviour,7
+Assets/Scripts/05_UI/BigTitleViewAdapter.cs,BigTitleViewAdapter,"MonoBehaviour, IBigTitleView",7
 Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,ChooserPresentationAdapter,"MonoBehaviour, IChooserPresentation",4
 Assets/Scripts/05_UI/CodeUIPresentationAdapter.cs,CodeUIPresentationAdapter,"MonoBehaviour, ICodeUIPresentation",8
 Assets/Scripts/05_UI/ConfirmPanel.cs,ConfirmPanel,"MonoBehaviour, IConfirmPanelPresentation",5
@@ -357,6 +359,7 @@ Assets/Scripts/05_UI/EffectPanel.cs,EffectPanel,MonoBehaviour,5
 Assets/Scripts/05_UI/FadeEffPanel.cs,FadeEffPanel,MonoBehaviour,6
 Assets/Scripts/05_UI/FpsDisplay.cs,FpsDisplay,MonoBehaviour,4
 Assets/Scripts/05_UI/Glove.cs,Glove,"MonoBehaviour, IPointerClickHandler, IEventSystemHandler, IPointerEnterHandler, IPointerExitHandler",6
+Assets/Scripts/05_UI/IBigTitleView.cs,IBigTitleView,,6
 Assets/Scripts/05_UI/IConfirmPanelView.cs,IConfirmPanelView,,6
 Assets/Scripts/05_UI/ICreatePanelView.cs,ICreatePanelView,,5
 Assets/Scripts/05_UI/ICustomLevelPanelView.cs,ICustomLevelPanelView,,4

@@ -1466,6 +1466,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,201,image,4,4269,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,201,image,4,4269,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,204,BigTitle,2,4619,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,204,BigTitle,2,4619,MonoBehaviour,Assets/Scripts/05_UI/BigTitle.cs,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,204,BigTitle,2,4619,MonoBehaviour,Assets/Scripts/05_UI/BigTitleViewAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,205,'Text ',4,4583,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,205,'Text ',4,4583,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,205,'Text ',4,4583,MonoBehaviour,,1,5

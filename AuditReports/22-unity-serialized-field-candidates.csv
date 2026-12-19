@@ -884,8 +884,8 @@ Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,BoundGlove,Glove,public,,
 Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,BoundCreatePanel,CreatePanel,public,,public-field-candidate,15,
 Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,battlePlayerList,BattlePlayerList,private,,SerializeField,7,[SerializeField]
 Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,BoundPlayerList,BattlePlayerList,public,,public-field-candidate,9,
-Assets/Scripts/05_UI/BigTitle.cs,TitleText,Text,public,,public-field-candidate,10,
-Assets/Scripts/05_UI/BigTitle.cs,BlackText,Text,public,,public-field-candidate,12,
+Assets/Scripts/05_UI/BigTitleViewAdapter.cs,titleText,Text,private,,SerializeField,9,[SerializeField]
+Assets/Scripts/05_UI/BigTitleViewAdapter.cs,blackText,Text,private,,SerializeField,10,[SerializeField]
 Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,seedChooser,SeedChooser,private,,SerializeField,6,[SerializeField]
 Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,zombieChooser,ZombieChooser,private,,SerializeField,7,[SerializeField]
 Assets/Scripts/05_UI/CodeUIPresentationAdapter.cs,codeText,TMP_Text,private,,SerializeField,10,[SerializeField]

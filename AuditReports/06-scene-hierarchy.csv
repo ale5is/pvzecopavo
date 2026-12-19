@@ -531,7 +531,7 @@ Assets/Scenes/GameplayUI.unity,194,image,5,1,CanvasRenderer;RectTransform;MonoBe
 Assets/Scenes/GameplayUI.unity,195,CustomMapInfo,5,1,RectTransform,4127,3971,4164;1886078026;4492;986700554
 Assets/Scenes/GameplayUI.unity,198,Chat2,5,1,RectTransform,3892,3972,1880183768;517833926
 Assets/Scenes/GameplayUI.unity,201,image,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4269,3974,
-Assets/Scenes/GameplayUI.unity,204,BigTitle,5,1,RectTransform;MonoBehaviour:Assets/Scripts/05_UI/BigTitle.cs,4619,3976,4577;4203;4410
+Assets/Scenes/GameplayUI.unity,204,BigTitle,5,1,RectTransform;MonoBehaviour:Assets/Scripts/05_UI/BigTitle.cs;MonoBehaviour:Assets/Scripts/05_UI/BigTitleViewAdapter.cs,4619,3976,4577;4203;4410
 Assets/Scenes/GameplayUI.unity,205,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4583,3977,
 Assets/Scenes/GameplayUI.unity,207,Chat1,5,1,RectTransform,3892,3979,3877;1249337654
 Assets/Scenes/GameplayUI.unity,209,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4419,3980,

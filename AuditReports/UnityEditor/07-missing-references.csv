@@ -37274,8 +37274,11 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/BigTitle","BigTitle","Assets/Scripts/05_UI/BigTitle.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/BigTitle","BigTitle","m_GameObject","BigTitle","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/BigTitle","BigTitle","m_Script","BigTitle","UnityEditor.MonoScript","Assets/Scripts/05_UI/BigTitle.cs","a1b3019cbdea0f47f969ffd42e7afddd",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/BigTitle","BigTitle","TitleText","text","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/BigTitle","BigTitle","BlackText","Blacktext","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/BigTitle","BigTitleViewAdapter","Assets/Scripts/05_UI/BigTitleViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/BigTitle","BigTitleViewAdapter","m_GameObject","BigTitle","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/BigTitle","BigTitleViewAdapter","m_Script","BigTitleViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/BigTitleViewAdapter.cs","9b1d3f5a7c0e4286b4d2f6a8193c5e70",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/BigTitle","BigTitleViewAdapter","titleText","text","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/BigTitle","BigTitleViewAdapter","blackText","Blacktext","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/BigTitle/TitleBack","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/BigTitle/TitleBack","UnityEngine.RectTransform","m_GameObject","TitleBack","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/BigTitle/TitleBack","UnityEngine.RectTransform","m_Father","BigTitle","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

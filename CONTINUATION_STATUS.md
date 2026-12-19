@@ -1177,3 +1177,12 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - Focused FlagMeter tests **5/5 PASS**. Full Python Tools suite: **767/767 PASS** with `ResourceWarning` treated as an error; `compileall Tools`: PASS. SCRIPT_MAP: **728 C# paths**, zero missing metadata GUIDs/catalog rows/stale rows.
 - Latest exact graph: **12,912 rows / 9,145 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas subtree groups and zero serialized cross-scene references. Unity inspected 13 scenes/250 prefabs; Missing Scripts: 0; two documented original SWF references remain unresolved.
 - Evidence: `AuditReports/88-flag-meter-presentation.md` and `AuditReports/UnityEditor/FlagMeter-presentation-validation.log`. No Player build or broad gameplay Play Mode parity run.
+
+## BigTitle text view adapter extraction — 2026-12-19
+
+- Original `Canvas/Battle/BigTitle` GO `204` and controller component `5057` remain unchanged. Same-object `BigTitleViewAdapter` component `196579861` owns the original title Text `4411` and shadow Text `4205`.
+- `BigTitle` retains its static Instance, Awake/OnDestroy singleton lifecycle, Start deactivation, intensity/spark animation, coroutine timing, `LvReset` and `DisPlayInfo` callback behavior. No external C# caller reads the removed public Text fields and no persistent UnityEvent targets the controller.
+- `BigTitlePresentationMigration` is registered in `ProjectAuditRunner`; Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS. It verified both exact Text targets, singleton fixture, activeSelf/inactiveInHierarchy state and GameplayUI save/close/reopen.
+- Focused BigTitle tests **5/5 PASS**. Full Python Tools suite: **772/772 PASS** with `ResourceWarning` treated as an error; `compileall Tools`: PASS. SCRIPT_MAP: **731 C# paths**, zero missing metadata GUIDs/catalog rows/stale rows.
+- Latest exact graph: **12,914 rows / 9,146 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas subtree groups and zero serialized cross-scene references. Unity inspected 13 scenes/250 prefabs; Missing Scripts: 0; two documented original SWF references remain unresolved.
+- Evidence: `AuditReports/89-big-title-presentation.md` and `AuditReports/UnityEditor/BigTitle-presentation-validation.log`. No Player build or broad gameplay Play Mode parity run.

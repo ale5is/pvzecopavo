@@ -12330,6 +12330,7 @@ Assets/Scenes/GameplayUI.unity,176,card (12),5034,114,MonoBehaviour,,fe87c0e1cc2
 Assets/Scenes/GameplayUI.unity,183,card 10,5041,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardNC.cs,9b65038fc415d893e0795e6792e1a6ab
 Assets/Scenes/GameplayUI.unity,183,card 10,5042,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/GameplayUI.unity,204,BigTitle,5057,114,MonoBehaviour,Assets/Scripts/05_UI/BigTitle.cs,a1b3019cbdea0f47f969ffd42e7afddd
+Assets/Scenes/GameplayUI.unity,204,BigTitle,196579861,114,MonoBehaviour,Assets/Scripts/05_UI/BigTitleViewAdapter.cs,9b1d3f5a7c0e4286b4d2f6a8193c5e70
 Assets/Scenes/GameplayUI.unity,214,card (1),5066,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardNC.cs,9b65038fc415d893e0795e6792e1a6ab
 Assets/Scenes/GameplayUI.unity,214,card (1),5067,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/GameplayUI.unity,219,card (2),5073,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardNC.cs,9b65038fc415d893e0795e6792e1a6ab
