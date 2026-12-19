@@ -3075,6 +3075,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,1059,NightButton,3,4593,MonoBehaviour,
 Assets/Scenes/GameplayUI.unity,914,Canvas,1059,NightButton,3,4593,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1060,GotoOtherMap,2,4619,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1060,GotoOtherMap,2,4619,MonoBehaviour,Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,1060,GotoOtherMap,2,4619,MonoBehaviour,Assets/Scripts/01_Gameplay/World/GoOtherMapViewAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1061,EditUser,1,4458,CanvasRenderer,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1061,EditUser,1,4458,RectTransform,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1061,EditUser,1,4458,MonoBehaviour,Assets/Scripts/00_Core/EditUser.cs,0,5

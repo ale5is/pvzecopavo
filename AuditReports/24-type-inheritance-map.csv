@@ -53,6 +53,7 @@ Assets/Editor/GlobalEffectStateServiceMigration.cs,GlobalEffectStateServiceMigra
 Assets/Editor/GlobalEffectStateServiceMigration.cs,WeatherStateTestDouble,IWeatherStateProvider,784
 Assets/Editor/GlobalLightContextMigration.cs,GlobalLightContextMigration,,8
 Assets/Editor/GloveSeedBankContextMigration.cs,GloveSeedBankContextMigration,,7
+Assets/Editor/GoOtherMapPresentationMigration.cs,GoOtherMapPresentationMigration,,18
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,GuestPlayerManagerSeedBankContextMigration,,7
 Assets/Editor/LevelDefinitionCatalogMigration.cs,LevelDefinitionCatalogMigration,,18
 Assets/Editor/LevelDisplayPresentationMigration.cs,LevelDisplayPresentationMigration,,12
@@ -541,13 +542,15 @@ Assets/Scripts/01_Gameplay/World/Fog.cs,SubFrog,,7
 Assets/Scripts/01_Gameplay/World/FrontYard.cs,FrontYard,MapBase,6
 Assets/Scripts/01_Gameplay/World/FutureWeather.cs,FutureWeather,,5
 Assets/Scripts/01_Gameplay/World/GobalLight.cs,GobalLight,"MonoBehaviour, IGlobalLightContext",5
-Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,GoOtherMap,MonoBehaviour,6
+Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,GoOtherMap,MonoBehaviour,7
+Assets/Scripts/01_Gameplay/World/GoOtherMapViewAdapter.cs,GoOtherMapViewAdapter,"MonoBehaviour, IGoOtherMapView",7
 Assets/Scripts/01_Gameplay/World/GraveStone.cs,GraveStone,MonoBehaviour,6
 Assets/Scripts/01_Gameplay/World/Grid.cs,Grid,,5
 Assets/Scripts/01_Gameplay/World/GridSelector.cs,GridSelector,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/World/Iceroad.cs,Iceroad,MonoBehaviour,5
 Assets/Scripts/01_Gameplay/World/ICustomMapPanelView.cs,ICustomMapPanelView,,4
 Assets/Scripts/01_Gameplay/World/IFlagMeterView.cs,IFlagMeterView,,7
+Assets/Scripts/01_Gameplay/World/IGoOtherMapView.cs,IGoOtherMapView,,6
 Assets/Scripts/01_Gameplay/World/Ladder.cs,Ladder,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/World/LawnMower.cs,LawnMower,MonoBehaviour,7
 Assets/Scripts/01_Gameplay/World/LevelDefinitionCatalog.cs,LevelDefinitionCatalog,,7

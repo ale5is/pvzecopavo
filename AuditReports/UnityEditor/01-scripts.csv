@@ -38,6 +38,7 @@
 "Assets/Editor/GlobalEffectStateServiceMigration.cs",51506,3,26,0,12,1,0
 "Assets/Editor/GlobalLightContextMigration.cs",5116,1,1,0,4,4,0
 "Assets/Editor/GloveSeedBankContextMigration.cs",10936,1,4,0,11,13,0
+"Assets/Editor/GoOtherMapPresentationMigration.cs",14220,1,12,2,12,1,0
 "Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs",5906,1,2,0,4,6,0
 "Assets/Editor/LevelDefinitionCatalogMigration.cs",10945,1,4,0,2,0,0
 "Assets/Editor/LevelDisplayPresentationMigration.cs",6949,1,3,0,2,0,0
@@ -66,7 +67,7 @@
 "Assets/Editor/PlantManagerSeedBankContextMigration.cs",9041,1,3,0,6,6,0
 "Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs",7337,1,3,0,6,6,0
 "Assets/Editor/ProfileStorageServiceMigration.cs",6947,1,4,0,0,0,0
-"Assets/Editor/ProjectAuditRunner.cs",107548,1,45,2,16,0,0
+"Assets/Editor/ProjectAuditRunner.cs",107636,1,45,2,16,0,0
 "Assets/Editor/PvPSelectorPresentationMigration.cs",10372,1,5,0,8,0,0
 "Assets/Editor/ReConnectPresentationMigration.cs",12534,1,7,2,8,0,0
 "Assets/Editor/ResidualSceneRootsMigration.cs",20653,1,13,0,3,4,0
@@ -366,13 +367,15 @@
 "Assets/Scripts/01_Gameplay/World/FrontYard.cs",22414,1,19,0,0,12,0
 "Assets/Scripts/01_Gameplay/World/FutureWeather.cs",916,1,0,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/GobalLight.cs",5790,1,17,2,0,8,0
-"Assets/Scripts/01_Gameplay/World/GoOtherMap.cs",4073,1,6,2,0,0,0
+"Assets/Scripts/01_Gameplay/World/GoOtherMap.cs",4470,1,6,2,0,0,0
+"Assets/Scripts/01_Gameplay/World/GoOtherMapViewAdapter.cs",400,1,0,0,0,0,2
 "Assets/Scripts/01_Gameplay/World/GraveStone.cs",2501,1,4,0,0,1,0
 "Assets/Scripts/01_Gameplay/World/Grid.cs",11272,1,6,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/GridSelector.cs",1195,1,5,3,0,0,0
 "Assets/Scripts/01_Gameplay/World/Iceroad.cs",4083,1,5,0,0,2,0
 "Assets/Scripts/01_Gameplay/World/ICustomMapPanelView.cs",305,1,0,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/IFlagMeterView.cs",530,1,0,0,0,0,0
+"Assets/Scripts/01_Gameplay/World/IGoOtherMapView.cs",201,1,0,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/Ladder.cs",1449,1,1,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/LawnMower.cs",8318,1,12,1,0,3,0
 "Assets/Scripts/01_Gameplay/World/LevelDefinitionCatalog.cs",5582,1,2,0,0,0,0

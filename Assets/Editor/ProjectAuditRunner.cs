@@ -143,6 +143,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.SetPanelPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.FlagMeterPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.BigTitlePresentationMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.GoOtherMapPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.OutChatMessagePresentationRegistryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChatTextHistoryPresentationRegistryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.BattlePlayerRosterShovelPresentationMigration.ValidateCurrentProject();

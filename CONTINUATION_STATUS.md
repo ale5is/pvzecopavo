@@ -1186,3 +1186,12 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - Focused BigTitle tests **5/5 PASS**. Full Python Tools suite: **772/772 PASS** with `ResourceWarning` treated as an error; `compileall Tools`: PASS. SCRIPT_MAP: **731 C# paths**, zero missing metadata GUIDs/catalog rows/stale rows.
 - Latest exact graph: **12,914 rows / 9,146 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas subtree groups and zero serialized cross-scene references. Unity inspected 13 scenes/250 prefabs; Missing Scripts: 0; two documented original SWF references remain unresolved.
 - Evidence: `AuditReports/89-big-title-presentation.md` and `AuditReports/UnityEditor/BigTitle-presentation-validation.log`. No Player build or broad gameplay Play Mode parity run.
+
+## GoOtherMap button-image adapter extraction — 2026-12-19
+
+- Original `Canvas/Battle/GotoOtherMap` GO `1060` and controller component `5903` remain unchanged. Same-object `GoOtherMapViewAdapter` component `196579862` owns the original Image targets GotoMap1 `4197` and GotoMap2 `1408608700`.
+- `GoOtherMap` retains its static Instance, keyboard shortcuts, map-order logic, `LoadInit`, `GoOtherYard`, `GoOtherYard2`, and camera/audio/network/statistics behavior. Both persistent Button events remain on controller `5903`: source Button `4198` -> `GoOtherYard`, and source Button `1408608699` -> `GoOtherYard2`, both RuntimeOnly.
+- `GoOtherMapPresentationMigration` is registered in `ProjectAuditRunner`; Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS. It verified both exact Image targets, singleton/provider fixture, both event source/method/state tuples, hierarchy inactive state and GameplayUI save/close/reopen.
+- Focused GoOtherMap tests **5/5 PASS**. Full Python Tools suite: **777/777 PASS** with `ResourceWarning` treated as an error; `compileall Tools`: PASS. SCRIPT_MAP: **734 C# paths**, zero missing metadata GUIDs/catalog rows/stale rows.
+- Latest exact graph: **12,916 rows / 9,147 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas subtree groups and zero serialized cross-scene references. Unity inspected 13 scenes/250 prefabs; Missing Scripts: 0; two documented original SWF references remain unresolved.
+- Evidence: `AuditReports/90-go-other-map-presentation.md` and `AuditReports/UnityEditor/GoOtherMap-presentation-validation.log`. No Player build or broad gameplay Play Mode parity run.

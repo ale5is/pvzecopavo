@@ -36648,8 +36648,11 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/GotoOtherMap","GoOtherMap","Assets/Scripts/01_Gameplay/World/GoOtherMap.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/GotoOtherMap","GoOtherMap","m_GameObject","GotoOtherMap","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/GotoOtherMap","GoOtherMap","m_Script","GoOtherMap","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/GoOtherMap.cs","c572d551128aa694f6f7b0f8707b550e",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/GotoOtherMap","GoOtherMap","GotoMap1","GoOtherMap","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/GotoOtherMap","GoOtherMap","GotoMap2","GoOtherMap2","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/GotoOtherMap","GoOtherMapViewAdapter","Assets/Scripts/01_Gameplay/World/GoOtherMapViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/GotoOtherMap","GoOtherMapViewAdapter","m_GameObject","GotoOtherMap","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/GotoOtherMap","GoOtherMapViewAdapter","m_Script","GoOtherMapViewAdapter","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/GoOtherMapViewAdapter.cs","1c4e6a8b0d2f4397a5c3e8f6210b4d76",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/GotoOtherMap","GoOtherMapViewAdapter","gotoMap1","GoOtherMap","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/GotoOtherMap","GoOtherMapViewAdapter","gotoMap2","GoOtherMap2","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/GotoOtherMap/GoOtherMap","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/GotoOtherMap/GoOtherMap","UnityEngine.RectTransform","m_GameObject","GoOtherMap","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/GotoOtherMap/GoOtherMap","UnityEngine.RectTransform","m_Children.Array.data[0]","Image","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

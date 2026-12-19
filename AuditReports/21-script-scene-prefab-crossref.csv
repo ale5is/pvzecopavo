@@ -38,6 +38,7 @@ Assets/Editor/GameplayWorldSceneMigration.cs,0,0,,0,0,
 Assets/Editor/GlobalEffectStateServiceMigration.cs,0,0,,0,0,
 Assets/Editor/GlobalLightContextMigration.cs,0,0,,0,0,
 Assets/Editor/GloveSeedBankContextMigration.cs,0,0,,0,0,
+Assets/Editor/GoOtherMapPresentationMigration.cs,0,0,,0,0,
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,0,0,,0,0,
 Assets/Editor/LVManagerSeedBankContextMigration.cs,0,0,,0,0,
 Assets/Editor/LVStartEffectPresentationMigration.cs,0,0,,0,0,
@@ -366,12 +367,14 @@ Assets/Scripts/01_Gameplay/World/Fog.cs,0,0,,7,7,Assets/GameObject/BackSwamp.pre
 Assets/Scripts/01_Gameplay/World/FrontYard.cs,0,0,,1,1,Assets/GameObject/FrontYard.prefab (1)
 Assets/Scripts/01_Gameplay/World/FutureWeather.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,1,1,Assets/Scenes/GameplayUI.unity (1),0,0,
+Assets/Scripts/01_Gameplay/World/GoOtherMapViewAdapter.cs,1,1,Assets/Scenes/GameplayUI.unity (1),0,0,
 Assets/Scripts/01_Gameplay/World/GobalLight.cs,1,1,Assets/Scenes/WorldLighting.unity (1),0,0,
 Assets/Scripts/01_Gameplay/World/GraveStone.cs,0,0,,1,1,Assets/GameObject/GraveStone.prefab (1)
 Assets/Scripts/01_Gameplay/World/Grid.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/World/GridSelector.cs,0,0,,1,1,Assets/GameObject/GridSelector.prefab (1)
 Assets/Scripts/01_Gameplay/World/ICustomMapPanelView.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/World/IFlagMeterView.cs,0,0,,0,0,
+Assets/Scripts/01_Gameplay/World/IGoOtherMapView.cs,0,0,,0,0,
 Assets/Scripts/01_Gameplay/World/Iceroad.cs,0,0,,1,1,Assets/GameObject/Iceroad.prefab (1)
 Assets/Scripts/01_Gameplay/World/LV.cs,1,1,Assets/Scenes/GameplayWorld.unity (1),0,0,
 Assets/Scripts/01_Gameplay/World/LVFlag.cs,3,1,Assets/Scenes/GameplayUI.unity (3),1,1,Assets/GameObject/LVFlag.prefab (1)

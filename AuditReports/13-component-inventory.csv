@@ -12517,6 +12517,7 @@ Assets/Scenes/GameplayUI.unity,1042,card 46,5881,114,MonoBehaviour,,fe87c0e1cc20
 Assets/Scenes/GameplayUI.unity,1058,card (42),5899,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardNC.cs,9b65038fc415d893e0795e6792e1a6ab
 Assets/Scenes/GameplayUI.unity,1058,card (42),5900,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/GameplayUI.unity,1060,GotoOtherMap,5903,114,MonoBehaviour,Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,c572d551128aa694f6f7b0f8707b550e
+Assets/Scenes/GameplayUI.unity,1060,GotoOtherMap,196579862,114,MonoBehaviour,Assets/Scripts/01_Gameplay/World/GoOtherMapViewAdapter.cs,1c4e6a8b0d2f4397a5c3e8f6210b4d76
 Assets/Scenes/GameplayUI.unity,1061,EditUser,5904,114,MonoBehaviour,Assets/Scripts/00_Core/EditUser.cs,d0ce1f07496a95dadf2d0fd390a06d44
 Assets/Scenes/GameplayUI.unity,1061,EditUser,5905,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/GameplayUI.unity,1069,PlayerList,5914,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,9625fe174de97877305a38e62a29ef43

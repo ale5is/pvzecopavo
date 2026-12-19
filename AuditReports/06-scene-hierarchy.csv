@@ -1008,7 +1008,7 @@ Assets/Scenes/GameplayUI.unity,1049,CardSunNumText,5,1,CanvasRenderer;RectTransf
 Assets/Scenes/GameplayUI.unity,1055,SetButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4619,4551,4685
 Assets/Scenes/GameplayUI.unity,1058,card (42),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4295,4553,3886
 Assets/Scenes/GameplayUI.unity,1059,NightButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4593,4554,4481
-Assets/Scenes/GameplayUI.unity,1060,GotoOtherMap,5,1,RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,4619,4555,4193;4040
+Assets/Scenes/GameplayUI.unity,1060,GotoOtherMap,5,1,RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/GoOtherMap.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/GoOtherMapViewAdapter.cs,4619,4555,4193;4040
 Assets/Scenes/GameplayUI.unity,1061,EditUser,5,0,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/00_Core/EditUser.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/00_Core/EditUserPresentationAdapter.cs,4458,4556,4229;4401;4005;4557;4166;3955;4091;4715
 Assets/Scenes/GameplayUI.unity,1063,InputField,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4556,4557,4505;3954
 Assets/Scenes/GameplayUI.unity,1065,WindText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4593,4559,

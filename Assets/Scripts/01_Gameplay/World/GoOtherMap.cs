@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using SocketSave;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,9 +8,9 @@ public class GoOtherMap : MonoBehaviour
 {
 	public static GoOtherMap Instance;
 
-	public Image GotoMap1;
-
-	public Image GotoMap2;
+	private IGoOtherMapView view;
+	private Image GotoMap1 => view != null ? view.GotoMap1 : null;
+	private Image GotoMap2 => view != null ? view.GotoMap2 : null;
 
 	private List<int> MapIds = new List<int>();
 
@@ -18,6 +19,16 @@ public class GoOtherMap : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+		IGoOtherMapView[] views = GetComponents<MonoBehaviour>()
+			.OfType<IGoOtherMapView>().ToArray();
+		if (views.Length != 1)
+		{
+			Debug.LogError("[GoOtherMap] Expected exactly one same-object view provider.", this);
+		}
+		else
+		{
+			view = views[0];
+		}
 	}
 
 	private void Update()

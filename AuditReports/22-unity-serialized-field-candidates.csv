@@ -1552,8 +1552,8 @@ Assets/Scripts/01_Gameplay/World/GobalLight.cs,TimeIntensity,float,public,,publi
 Assets/Scripts/01_Gameplay/World/GobalLight.cs,WeatherIntensity,float,public,,public-field-candidate,37,
 Assets/Scripts/01_Gameplay/World/GobalLight.cs,ThunderIntensity,float,public,,public-field-candidate,39,
 Assets/Scripts/01_Gameplay/World/GobalLight.cs,LightingNotDark,bool,public,,public-field-candidate,45,
-Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,GotoMap1,Image,public,,public-field-candidate,10,
-Assets/Scripts/01_Gameplay/World/GoOtherMap.cs,GotoMap2,Image,public,,public-field-candidate,12,
+Assets/Scripts/01_Gameplay/World/GoOtherMapViewAdapter.cs,gotoMap1,Image,private,,SerializeField,9,[SerializeField]
+Assets/Scripts/01_Gameplay/World/GoOtherMapViewAdapter.cs,gotoMap2,Image,private,,SerializeField,10,[SerializeField]
 Assets/Scripts/01_Gameplay/World/GraveStone.cs,REnderer,SpriteRenderer,public,,public-field-candidate,8,
 Assets/Scripts/01_Gameplay/World/GraveStone.cs,DirtPs,ParticleSystem,public,,public-field-candidate,10,
 Assets/Scripts/01_Gameplay/World/GraveStone.cs,StoneSprites,List<Sprite>,public,,public-field-candidate,12,

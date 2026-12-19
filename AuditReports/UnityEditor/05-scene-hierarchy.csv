@@ -2240,6 +2240,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Timetable/WindPointer",True,False,5,"Untagged","(97.7, -192.9, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/GotoOtherMap",True,False,5,"Untagged","(-876.8, -392.8, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/GotoOtherMap",True,False,5,"Untagged","(-876.8, -392.8, 0)","(0, 0, 0)","(1, 1, 0)","GoOtherMap","Assets/Scripts/01_Gameplay/World/GoOtherMap.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/GotoOtherMap",True,False,5,"Untagged","(-876.8, -392.8, 0)","(0, 0, 0)","(1, 1, 0)","GoOtherMapViewAdapter","Assets/Scripts/01_Gameplay/World/GoOtherMapViewAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/GotoOtherMap/GoOtherMap",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/GotoOtherMap/GoOtherMap",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/GotoOtherMap/GoOtherMap",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
