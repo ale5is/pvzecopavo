@@ -15,7 +15,8 @@ The three level-name labels remain on the sibling `Canvas/Battle/LvText` subtree
 
 ## Validation
 
-- `Tools/test_flag_meter_presentation_migration.py`: **5/5 PASS**.
+- `Tools/test_flag_meter_presentation_migration.py`: **6/6 PASS**.
+- Refreshed Canvas field inventory attributes all twelve UI references to `FlagMeterViewAdapter`; `lvFlagPrefab` remains the one controller-owned external asset reference.
 - Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS. The FlagMeter validator checked singleton assignment/provider resolution in a runtime binding fixture, all twelve exact targets, retained LVFlag prefab GUID/fileID, hierarchy inactive state, and GameplayUI save/close/reopen.
 - Current Unity inventory: 13 scenes, 250 prefabs, 728 MonoScripts, zero Missing Scripts; two documented original `FTRuntime.SwfClip` references remain unresolved. The compiler still reports the pre-existing unused local warning in `ZombieManager.cs:1635`; no new compile errors or warnings were introduced by this port.
 - SCRIPT_MAP: 728 C# paths, zero missing metadata GUIDs/catalog rows/stale rows. Exact scene graph: 12,912 rows / 9,145 scene-object edges; 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas subtree groups, zero serialized cross-scene references.

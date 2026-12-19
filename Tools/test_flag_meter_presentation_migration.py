@@ -1,3 +1,4 @@
+import csv
 import re
 import unittest
 from pathlib import Path
@@ -15,6 +16,8 @@ class FlagMeterPresentationMigrationTests(unittest.TestCase):
         cls.editor = (ROOT / "Assets/Editor/FlagMeterPresentationMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
         cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
+        with (ROOT / "AuditReports/40-canvas-script-field-dependency-audit.csv").open(encoding="utf-8-sig", newline="") as stream:
+            cls.field_inventory = list(csv.DictReader(stream))
 
     def test_adapter_owns_all_twelve_ui_targets(self):
         fields = (
@@ -91,6 +94,17 @@ class FlagMeterPresentationMigrationTests(unittest.TestCase):
         self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.editor)
         self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", self.editor)
         self.assertIn("activeInHierarchy", self.editor)
+
+    def test_canvas_inventory_attributes_twelve_view_refs_to_adapter_and_keeps_prefab_on_controller(self):
+        adapter_rows = [row for row in self.field_inventory if row["source_component"] == "FlagMeterViewAdapter"]
+        stale_rows = [row for row in self.field_inventory if row["source_component"] == "FlagMeter" and row["source_property"] in (
+            "Head", "MaskImg", "SizeMark1", "SizeMark2", "SizeMark3", "name1", "name2", "name3",
+            "LvSpText1", "LvSpText2", "LvSpText3", "NextSubLvText",
+        )]
+        prefab_rows = [row for row in self.field_inventory if row["source_component"] == "FlagMeter" and row["source_property"] == "lvFlagPrefab"]
+        self.assertEqual(12, len(adapter_rows))
+        self.assertEqual([], stale_rows)
+        self.assertEqual(1, len(prefab_rows))
 
     def _block(self, class_id, file_id):
         match = re.search(

@@ -542,6 +542,73 @@ for _old_field, _new_field, _target_path, _target_type, _target_id in _TIMETABLE
         "dependency_class": "same Canvas subtree",
     })
 
+_FLAG_METER_VIEW_BINDINGS = (
+    ("Head", "head", "Canvas/Battle/FlagMeter/Head", "UnityEngine.UI.Image", "1330785236"),
+    ("MaskImg", "maskImg", "Canvas/Battle/FlagMeter/FullMeter", "UnityEngine.UI.Image", "1082318308"),
+    ("SizeMark1", "sizeMark1", "Canvas/Battle/FlagMeter/Mark1", "UnityEngine.RectTransform", "4858"),
+    ("SizeMark2", "sizeMark2", "Canvas/Battle/FlagMeter/Mark2", "UnityEngine.RectTransform", "3894"),
+    ("SizeMark3", "sizeMark3", "Canvas/Battle/FlagMeter/Mark3", "UnityEngine.RectTransform", "4321"),
+    ("name1", "name1", "Canvas/Battle/LvText/LvText2", "UnityEngine.UI.Text", "795245468"),
+    ("name2", "name2", "Canvas/Battle/LvText/LvText1", "UnityEngine.UI.Text", "912737642"),
+    ("name3", "name3", "Canvas/Battle/LvText", "UnityEngine.UI.Text", "1235774095"),
+    ("LvSpText1", "lvSpText1", "Canvas/Battle/FlagMeter/SpLvText", "UnityEngine.UI.Text", "1431906639"),
+    ("LvSpText2", "lvSpText2", "Canvas/Battle/FlagMeter/SpLvText/LvText2 (1)", "UnityEngine.UI.Text", "1213788410"),
+    ("LvSpText3", "lvSpText3", "Canvas/Battle/FlagMeter/SpLvText/LvText2 (2)", "UnityEngine.UI.Text", "4150"),
+    ("NextSubLvText", "nextSubLvText", "Canvas/Battle/FlagMeter/RestBrand/NextSubLv", "UnityEngine.UI.Text", "945275252"),
+)
+for _old_field, _new_field, _target_path, _target_type, _target_id in _FLAG_METER_VIEW_BINDINGS:
+    MIGRATIONS.append({
+        "old_source": ("FlagMeter", _old_field),
+        "new_source": ("FlagMeterViewAdapter", _new_field),
+        "old_source_path": "Canvas/Battle/FlagMeter",
+        "new_source_path": "Canvas/Battle/FlagMeter",
+        "source_path": "Canvas/Battle/FlagMeter",
+        "source_subtree": "Battle",
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "target_type": _target_type,
+        "target_subtree": "Battle",
+        "dependency_class": "same Canvas subtree",
+    })
+
+_BIG_TITLE_VIEW_BINDINGS = (
+    ("BlackText", "blackText", "Canvas/Battle/BigTitle/Blacktext", "4205"),
+    ("TitleText", "titleText", "Canvas/Battle/BigTitle/text", "4411"),
+)
+for _old_field, _new_field, _target_path, _target_id in _BIG_TITLE_VIEW_BINDINGS:
+    MIGRATIONS.append({
+        "old_source": ("BigTitle", _old_field),
+        "new_source": ("BigTitleViewAdapter", _new_field),
+        "old_source_path": "Canvas/Battle/BigTitle",
+        "new_source_path": "Canvas/Battle/BigTitle",
+        "source_path": "Canvas/Battle/BigTitle",
+        "source_subtree": "Battle",
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "target_type": "UnityEngine.UI.Text",
+        "target_subtree": "Battle",
+        "dependency_class": "same Canvas subtree",
+    })
+
+_GO_OTHER_MAP_VIEW_BINDINGS = (
+    ("GotoMap1", "gotoMap1", "Canvas/Battle/GotoOtherMap/GoOtherMap", "4197"),
+    ("GotoMap2", "gotoMap2", "Canvas/Battle/GotoOtherMap/GoOtherMap2", "1408608700"),
+)
+for _old_field, _new_field, _target_path, _target_id in _GO_OTHER_MAP_VIEW_BINDINGS:
+    MIGRATIONS.append({
+        "old_source": ("GoOtherMap", _old_field),
+        "new_source": ("GoOtherMapViewAdapter", _new_field),
+        "old_source_path": "Canvas/Battle/GotoOtherMap",
+        "new_source_path": "Canvas/Battle/GotoOtherMap",
+        "source_path": "Canvas/Battle/GotoOtherMap",
+        "source_subtree": "Battle",
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "target_type": "UnityEngine.UI.Image",
+        "target_subtree": "Battle",
+        "dependency_class": "same Canvas subtree",
+    })
+
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("ChatTextGroup", "ChatTextPrefab"),
     "new_source": ("ChatTextGroupPresentationAdapter", "chatTextPrefab"),

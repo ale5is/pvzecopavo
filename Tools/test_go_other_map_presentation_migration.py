@@ -1,3 +1,4 @@
+import csv
 import re
 import unittest
 from pathlib import Path
@@ -15,6 +16,8 @@ class GoOtherMapPresentationMigrationTests(unittest.TestCase):
         cls.editor = (ROOT / "Assets/Editor/GoOtherMapPresentationMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
         cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
+        with (ROOT / "AuditReports/40-canvas-script-field-dependency-audit.csv").open(encoding="utf-8-sig", newline="") as stream:
+            cls.field_inventory = list(csv.DictReader(stream))
 
     def test_adapter_owns_both_original_map_button_images(self):
         self.assertIn("Image GotoMap1 { get; }", self.contract)
@@ -69,6 +72,12 @@ class GoOtherMapPresentationMigrationTests(unittest.TestCase):
         self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.editor)
         self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", self.editor)
         self.assertIn("activeInHierarchy", self.editor)
+
+    def test_canvas_inventory_attributes_both_button_images_to_adapter(self):
+        adapter_rows = [row for row in self.field_inventory if row["source_component"] == "GoOtherMapViewAdapter"]
+        stale_rows = [row for row in self.field_inventory if row["source_component"] == "GoOtherMap" and row["source_property"] in ("GotoMap1", "GotoMap2")]
+        self.assertEqual(2, len(adapter_rows))
+        self.assertEqual([], stale_rows)
 
     def _block(self, class_id, file_id):
         match = re.search(

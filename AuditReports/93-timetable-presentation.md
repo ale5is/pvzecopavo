@@ -18,7 +18,7 @@ The view provider is resolved lazily from the same GameObject, not only in `Awak
 
 - `TimetablePresentationMigration` is registered in `ProjectAuditRunner`. Its fixture calls `UpdateTime(125)` before the inactive controller's `Awake`, verifies lazy same-object provider discovery, then checks wind, current weather, forecast and temperature presentation operations. It also checks all eleven exact scene targets, inactive hierarchy state, the unchanged WeatherPresentationAdapter binding and GameplayUI save/close/reopen.
 - Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: **PASS**; `TimetablePresentationMigration` and all other registered validators completed.
-- Full Python Tools suite: **797/797 PASS** with `ResourceWarning` treated as an error. `compileall Tools` and `git diff --check`: PASS.
+- Full Python Tools suite: **800/800 PASS** with `ResourceWarning` treated as an error. `compileall Tools` and `git diff --check`: PASS.
 - Unity inventory: 13 scenes, 250 prefabs, 741 MonoScripts, zero Missing Scripts. Two existing missing serialized references remain: `FTRuntime.SwfClip._clip` in `Assets/GameObject/Zombie_digger.prefab` and `Assets/Scenes/PrototypeStaging.unity`; neither is introduced by this migration.
 - SCRIPT_MAP: **741 C# paths**, zero missing metadata GUIDs/catalog rows/stale rows. Refreshed Canvas field inventory: 423 rows; all eleven Timetable view bindings belong to `TimetableViewAdapter`, with no stale controller view rows.
 - Exact graph: **12,919 rows / 9,148 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas subtree groups and zero serialized cross-scene references.

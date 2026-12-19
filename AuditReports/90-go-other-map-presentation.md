@@ -14,7 +14,8 @@
 
 ## Validation
 
-- `Tools/test_go_other_map_presentation_migration.py`: **5/5 PASS**.
+- `Tools/test_go_other_map_presentation_migration.py`: **6/6 PASS**.
+- Refreshed Canvas field inventory attributes both Image references to `GoOtherMapViewAdapter`; no stale `GoOtherMap.GotoMap1/GotoMap2` rows remain.
 - Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS. The GoOtherMap validator checked both exact Image targets, singleton/provider binding fixture, both persistent event source/method/state tuples, hierarchy inactive state, and GameplayUI save/close/reopen.
 - Current Unity inventory: 13 scenes, 250 prefabs, 734 MonoScripts, zero Missing Scripts; two documented original `FTRuntime.SwfClip` references remain unresolved. The only compiler warning is the pre-existing unused local in `ZombieManager.cs:1635` (CS0219); no new compile errors or warnings were introduced by this port.
 - SCRIPT_MAP: 734 C# paths, zero missing metadata GUIDs/catalog rows/stale rows. Exact scene graph: 12,916 rows / 9,147 scene-object edges; 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas subtree groups, zero serialized cross-scene references.

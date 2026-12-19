@@ -1,3 +1,4 @@
+import csv
 import re
 import unittest
 from pathlib import Path
@@ -15,6 +16,8 @@ class BigTitlePresentationMigrationTests(unittest.TestCase):
         cls.editor = (ROOT / "Assets/Editor/BigTitlePresentationMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
         cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
+        with (ROOT / "AuditReports/40-canvas-script-field-dependency-audit.csv").open(encoding="utf-8-sig", newline="") as stream:
+            cls.field_inventory = list(csv.DictReader(stream))
 
     def test_adapter_owns_both_original_text_targets(self):
         self.assertIn("Text TitleText { get; }", self.contract)
@@ -63,6 +66,12 @@ class BigTitlePresentationMigrationTests(unittest.TestCase):
         self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.editor)
         self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", self.editor)
         self.assertIn("activeInHierarchy", self.editor)
+
+    def test_canvas_inventory_attributes_both_text_refs_to_adapter(self):
+        adapter_rows = [row for row in self.field_inventory if row["source_component"] == "BigTitleViewAdapter"]
+        stale_rows = [row for row in self.field_inventory if row["source_component"] == "BigTitle" and row["source_property"] in ("TitleText", "BlackText")]
+        self.assertEqual(2, len(adapter_rows))
+        self.assertEqual([], stale_rows)
 
     def _block(self, class_id, file_id):
         match = re.search(

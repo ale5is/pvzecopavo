@@ -1220,9 +1220,17 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - Original `Canvas/Battle/Timetable` GO `1367` and controller component `6193` remain unchanged. Same-object `TimetableViewAdapter` component `196579865` owns the eleven original UI bindings: TimeText `4790`, WeatherText `1370891949`, TemperatureText `1251857427`, WindText `1886223270`, WindPointer `4807`, TemptMeter `1041341942`, CurrWeather `889728513`, NextWeather `1656155659`, NextWeatherText `1153165809`, NextWeather2 `528173925`, NextWeather2Text `1141013865`.
 - `Timetable` retains its singleton, `IMapFocusPresentation`, weather state, wind settings and public update/sync methods. It resolves `ITimetableView` lazily so active Canvas-root `WeatherPresentationAdapter` calls remain valid before the Timetable hierarchy is enabled. The view adapter has no Awake/OnEnable dependency.
 - Full Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: PASS; `TimetablePresentationMigration` verified lazy pre-Awake dispatch, exact target IDs, weather/wind/forecast/temperature presentation and GameplayUI save/close/reopen. All registered validators completed.
-- Full Python Tools suite: **797/797 PASS** with `ResourceWarning` treated as an error; `compileall Tools`: PASS. SCRIPT_MAP: **741 C# paths**, zero missing metadata GUIDs/catalog rows/stale rows.
+- Full Python Tools suite: **800/800 PASS** with `ResourceWarning` treated as an error; `compileall Tools`: PASS. SCRIPT_MAP: **741 C# paths**, zero missing metadata GUIDs/catalog rows/stale rows.
 - Latest exact graph: **12,919 rows / 9,148 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas subtree groups and zero serialized cross-scene edges. Canvas field inventory: 423 rows, eleven `TimetableViewAdapter` bindings and no stale Timetable view fields. Unity inspected 13 scenes/250 prefabs; Missing Scripts: 0; two pre-existing missing `FTRuntime.SwfClip._clip` references remain in Zombie_digger.prefab and PrototypeStaging.unity.
 - Evidence: `AuditReports/93-timetable-presentation.md`, `AuditReports/UnityEditor/TimetablePresentationMigration-validation.log`, and `AuditReports/UnityEditor/00-summary.md`. No Player build or broad gameplay Play Mode parity run.
+
+## Canvas view ownership inventory reconciliation — 2026-12-19
+
+- Updated `Tools/refresh_canvas_field_inventory.py` so the 423-row Canvas field inventory attributes all completed view ports to their real adapter owners: FlagMeter 12, BigTitle 2, GoOtherMap 2, GlobalEffect 6, Timetable 11, SetPanel 11 and MoreOption 22. `FlagMeter.lvFlagPrefab` correctly remains controller-owned as a gameplay spawn asset.
+- No stale view-field rows remain under FlagMeter, BigTitle, GoOtherMap, GlobalEffect, Timetable, SetPanel or the MoreOption-backed SetPanel controller. Cross-subtree summary remains 21 pairs / 23 candidate edges.
+- Focused tests: FlagMeter **6/6**, BigTitle **6/6**, GoOtherMap **6/6 PASS**. Full Python Tools suite: **800/800 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check`: PASS.
+- Inventory/report/test-only reconciliation; no runtime or scene changes. Existing full Unity ProjectAuditRunner evidence remains applicable.
+- Evidence: `AuditReports/94-view-inventory-reconciliation.md` and `AuditReports/40-canvas-script-field-dependency-audit.csv`.
 
 ## UIManager focus-overlay interface discovery — 2026-12-19
 
