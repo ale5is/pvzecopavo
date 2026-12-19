@@ -152,6 +152,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.OnlineSeedBankPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GlovePresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.UIPlantCardPresentationMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.SeedCChangePagePresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.StartButtonPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.OutChatMessagePresentationRegistryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChatTextHistoryPresentationRegistryMigration.ValidateCurrentProject();

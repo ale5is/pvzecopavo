@@ -1173,7 +1173,7 @@ Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,sunNumText,TextMesh
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,moonNumText,TextMesh,private,,SerializeField,14,[SerializeField]
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,HasConveyorBelt,bool,public,,public-field-candidate,18,
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,HasSlotMachine,bool,public,,public-field-candidate,19,
-Assets/Scripts/05_UI/SeedCChangePage.cs,BtnType,int,public,,public-field-candidate,9,
+Assets/Scripts/05_UI/SeedCChangePage.cs,BtnType,int,public,,public-field-candidate,35,
 Assets/Scripts/05_UI/SeedChooser.cs,battlePlayerList,BattlePlayerList,private,,SerializeField,15,[SerializeField]
 Assets/Scripts/05_UI/SeedChooser.cs,startButton,StartButton,public,,public-field-candidate,19,
 Assets/Scripts/05_UI/SeedChooser.cs,isPrepare,bool,public,,public-field-candidate,64,

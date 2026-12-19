@@ -72,7 +72,7 @@ Assets/Editor/PlantManagerSeedBankContextMigration.cs,9041,1,3,0,6,6,0,0,0,0,0,0
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,7337,1,3,0,6,6,0,0,0,0,0,0,0
 Assets/Editor/PlayerShowPresentationMigration.cs,14145,2,10,0,10,0,0,0,0,0,1,2,3
 Assets/Editor/ProfileStorageServiceMigration.cs,6947,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,106409,1,45,2,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,106501,1,45,2,16,0,0,3,0,0,42,1,0
 Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
 Assets/Editor/ReConnectPresentationMigration.cs,12534,1,7,2,8,0,0,0,0,0,3,0,0
 Assets/Editor/ResidualSceneRootsMigration.cs,20653,1,13,0,3,2,0,0,0,0,7,10,0
@@ -86,6 +86,7 @@ Assets/Editor/SeedBankCooldownServiceMigration.cs,3404,2,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankResourceRulesMigration.cs,2277,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs,2902,1,1,0,0,0,0,0,0,0,2,0,0
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,4002,2,1,0,0,0,0,0,0,0,0,0,0
+Assets/Editor/SeedCChangePagePresentationMigration.cs,15961,2,11,0,13,1,0,0,0,0,1,2,0
 Assets/Editor/SetPanelPresentationMigration.cs,18011,1,12,2,8,1,0,0,0,0,1,1,0
 Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,5837,1,2,0,5,8,0,0,0,0,0,0,0
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,6816,1,6,0,6,0,0,0,0,0,0,3,0
@@ -331,6 +332,7 @@ Assets/Scripts/05_UI/IMoreOptionPresentation.cs,994,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IOnlineSeedBankView.cs,95,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,923,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IPlayerShowView.cs,156,1,0,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/05_UI/ISeedCChangePageView.cs,165,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/ISetPanelView.cs,539,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IStartButtonView.cs,124,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IUIPlantCardView.cs,584,1,0,0,0,0,0,0,0,0,0,0,0
@@ -357,7 +359,8 @@ Assets/Scripts/05_UI/ReConnectPresentationAdapter.cs,786,1,3,0,0,0,0,0,0,0,0,0,3
 Assets/Scripts/05_UI/SaveOption.cs,3136,1,6,0,0,0,0,0,0,0,12,0,0
 Assets/Scripts/05_UI/SeedBank.cs,54964,2,56,4,0,4,0,0,7,0,5,7,2
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,6557,1,16,0,0,0,2,0,0,0,0,2,4
-Assets/Scripts/05_UI/SeedCChangePage.cs,1174,1,4,1,0,0,0,0,0,0,0,1,0
+Assets/Scripts/05_UI/SeedCChangePage.cs,1967,1,4,1,0,0,0,0,0,0,0,0,0
+Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs,920,1,1,0,0,0,0,0,0,0,0,1,1
 Assets/Scripts/05_UI/SeedChooser.cs,16046,1,24,5,0,0,0,0,0,0,0,2,1
 Assets/Scripts/05_UI/SetPanel.cs,29694,1,55,2,0,1,0,0,0,0,6,7,0
 Assets/Scripts/05_UI/SetPanelViewAdapter.cs,1342,1,0,0,0,0,0,0,0,0,0,0,11

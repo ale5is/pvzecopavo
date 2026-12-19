@@ -14054,6 +14054,14 @@ Assets/Scenes/GameplayUI.unity,1504,card,196579879,114,MonoBehaviour,Assets/Scri
 Assets/Scenes/GameplayUI.unity,1508,card (2),196579880,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,a89daeb462fe41b685a31050c2d41957
 Assets/Scenes/GameplayUI.unity,1511,card (1),196579881,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,a89daeb462fe41b685a31050c2d41957
 Assets/Scenes/GameplayUI.unity,1513,card (3),196579882,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,a89daeb462fe41b685a31050c2d41957
+Assets/Scenes/GameplayUI.unity,55,NextPageButton,196579883,114,MonoBehaviour,Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs,74c5503356724f32a464cc6ee7b4a1f6
+Assets/Scenes/GameplayUI.unity,391,ReSelect,196579884,114,MonoBehaviour,Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs,74c5503356724f32a464cc6ee7b4a1f6
+Assets/Scenes/GameplayUI.unity,410,DisplayGround,196579885,114,MonoBehaviour,Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs,74c5503356724f32a464cc6ee7b4a1f6
+Assets/Scenes/GameplayUI.unity,413,LastPageButton,196579886,114,MonoBehaviour,Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs,74c5503356724f32a464cc6ee7b4a1f6
+Assets/Scenes/GameplayUI.unity,784,NextPageButton,196579887,114,MonoBehaviour,Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs,74c5503356724f32a464cc6ee7b4a1f6
+Assets/Scenes/GameplayUI.unity,1206,ReSelect,196579888,114,MonoBehaviour,Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs,74c5503356724f32a464cc6ee7b4a1f6
+Assets/Scenes/GameplayUI.unity,1305,LastPageButton,196579889,114,MonoBehaviour,Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs,74c5503356724f32a464cc6ee7b4a1f6
+Assets/Scenes/GameplayUI.unity,1475,DisplayGround,196579890,114,MonoBehaviour,Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs,74c5503356724f32a464cc6ee7b4a1f6
 Assets/Scenes/GameplayWorld.unity,597,Managers,1765,4,Transform,,
 Assets/Scenes/GameplayWorld.unity,920,BlockSprite,1868,4,Transform,,
 Assets/Scenes/GameplayWorld.unity,920,BlockSprite,2706,212,SpriteRenderer,,

@@ -34865,6 +34865,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/NextPageButton","SeedCChangePage","Assets/Scripts/05_UI/SeedCChangePage.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/NextPageButton","SeedCChangePage","m_GameObject","NextPageButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/NextPageButton","SeedCChangePage","m_Script","SeedCChangePage","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePage.cs","392a8d063293ee1285092bd0d9508bbb",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/NextPageButton","SeedCChangePageViewAdapter","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/NextPageButton","SeedCChangePageViewAdapter","m_GameObject","NextPageButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/NextPageButton","SeedCChangePageViewAdapter","m_Script","SeedCChangePageViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs","74c5503356724f32a464cc6ee7b4a1f6",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/NextPageButton/Light","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/NextPageButton/Light","UnityEngine.RectTransform","m_GameObject","Light","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/NextPageButton/Light","UnityEngine.RectTransform","m_Father","NextPageButton","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -34897,6 +34900,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/LastPageButton","SeedCChangePage","Assets/Scripts/05_UI/SeedCChangePage.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/LastPageButton","SeedCChangePage","m_GameObject","LastPageButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/LastPageButton","SeedCChangePage","m_Script","SeedCChangePage","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePage.cs","392a8d063293ee1285092bd0d9508bbb",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/LastPageButton","SeedCChangePageViewAdapter","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/LastPageButton","SeedCChangePageViewAdapter","m_GameObject","LastPageButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/LastPageButton","SeedCChangePageViewAdapter","m_Script","SeedCChangePageViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs","74c5503356724f32a464cc6ee7b4a1f6",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/LastPageButton/Light","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/LastPageButton/Light","UnityEngine.RectTransform","m_GameObject","Light","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/LastPageButton/Light","UnityEngine.RectTransform","m_Father","LastPageButton","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -34954,6 +34960,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/DisplayGround","UnityEngine.UI.Image","m_GameObject","DisplayGround","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/DisplayGround","UnityEngine.UI.Image","m_Script","Image","UnityEditor.MonoScript","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs","fe87c0e1cc204ed48ad3b37840f39efc",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/DisplayGround","UnityEngine.UI.Image","m_Sprite","SeedChooser_Button","UnityEngine.Sprite","Assets/Sprite/SeedChooser_Button.asset","607a950d2826d0d4cb08d850d9cae11b",21300000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/DisplayGround","SeedCChangePageViewAdapter","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/DisplayGround","SeedCChangePageViewAdapter","m_GameObject","DisplayGround","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/DisplayGround","SeedCChangePageViewAdapter","m_Script","SeedCChangePageViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs","74c5503356724f32a464cc6ee7b4a1f6",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/DisplayGround/Light","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/DisplayGround/Light","UnityEngine.RectTransform","m_GameObject","Light","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/DisplayGround/Light","UnityEngine.RectTransform","m_Father","DisplayGround","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -34986,6 +34995,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/ReSelect","SeedCChangePage","Assets/Scripts/05_UI/SeedCChangePage.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/ReSelect","SeedCChangePage","m_GameObject","ReSelect","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/ReSelect","SeedCChangePage","m_Script","SeedCChangePage","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePage.cs","392a8d063293ee1285092bd0d9508bbb",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/ReSelect","SeedCChangePageViewAdapter","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/ReSelect","SeedCChangePageViewAdapter","m_GameObject","ReSelect","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/ReSelect","SeedCChangePageViewAdapter","m_Script","SeedCChangePageViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs","74c5503356724f32a464cc6ee7b4a1f6",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/ReSelect/Light","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/ReSelect/Light","UnityEngine.RectTransform","m_GameObject","Light","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/ReSelect/Light","UnityEngine.RectTransform","m_Father","ReSelect","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -36196,6 +36208,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/NextPageButton","SeedCChangePage","Assets/Scripts/05_UI/SeedCChangePage.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/NextPageButton","SeedCChangePage","m_GameObject","NextPageButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/NextPageButton","SeedCChangePage","m_Script","SeedCChangePage","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePage.cs","392a8d063293ee1285092bd0d9508bbb",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/NextPageButton","SeedCChangePageViewAdapter","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/NextPageButton","SeedCChangePageViewAdapter","m_GameObject","NextPageButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/NextPageButton","SeedCChangePageViewAdapter","m_Script","SeedCChangePageViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs","74c5503356724f32a464cc6ee7b4a1f6",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/NextPageButton/Light","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/NextPageButton/Light","UnityEngine.RectTransform","m_GameObject","Light","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/NextPageButton/Light","UnityEngine.RectTransform","m_Father","NextPageButton","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -36228,6 +36243,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/LastPageButton","SeedCChangePage","Assets/Scripts/05_UI/SeedCChangePage.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/LastPageButton","SeedCChangePage","m_GameObject","LastPageButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/LastPageButton","SeedCChangePage","m_Script","SeedCChangePage","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePage.cs","392a8d063293ee1285092bd0d9508bbb",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/LastPageButton","SeedCChangePageViewAdapter","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/LastPageButton","SeedCChangePageViewAdapter","m_GameObject","LastPageButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/LastPageButton","SeedCChangePageViewAdapter","m_Script","SeedCChangePageViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs","74c5503356724f32a464cc6ee7b4a1f6",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/LastPageButton/Light","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/LastPageButton/Light","UnityEngine.RectTransform","m_GameObject","Light","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/LastPageButton/Light","UnityEngine.RectTransform","m_Father","LastPageButton","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -36285,6 +36303,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/DisplayGround","SeedCChangePage","Assets/Scripts/05_UI/SeedCChangePage.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/DisplayGround","SeedCChangePage","m_GameObject","DisplayGround","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/DisplayGround","SeedCChangePage","m_Script","SeedCChangePage","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePage.cs","392a8d063293ee1285092bd0d9508bbb",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/DisplayGround","SeedCChangePageViewAdapter","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/DisplayGround","SeedCChangePageViewAdapter","m_GameObject","DisplayGround","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/DisplayGround","SeedCChangePageViewAdapter","m_Script","SeedCChangePageViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs","74c5503356724f32a464cc6ee7b4a1f6",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/DisplayGround/Light","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/DisplayGround/Light","UnityEngine.RectTransform","m_GameObject","Light","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/DisplayGround/Light","UnityEngine.RectTransform","m_Father","DisplayGround","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -36317,6 +36338,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/ReSelect","SeedCChangePage","Assets/Scripts/05_UI/SeedCChangePage.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/ReSelect","SeedCChangePage","m_GameObject","ReSelect","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/ReSelect","SeedCChangePage","m_Script","SeedCChangePage","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePage.cs","392a8d063293ee1285092bd0d9508bbb",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/ReSelect","SeedCChangePageViewAdapter","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/ReSelect","SeedCChangePageViewAdapter","m_GameObject","ReSelect","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/ReSelect","SeedCChangePageViewAdapter","m_Script","SeedCChangePageViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs","74c5503356724f32a464cc6ee7b4a1f6",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/ReSelect/Light","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/ReSelect/Light","UnityEngine.RectTransform","m_GameObject","Light","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/ReSelect/Light","UnityEngine.RectTransform","m_Father","ReSelect","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
