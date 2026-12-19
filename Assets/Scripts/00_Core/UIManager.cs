@@ -19,8 +19,8 @@ public class UIManager : MonoBehaviour
     private IBattleEntryPresentation battleEntryPresentationOwner;
 
     [Header("UI Principal")]
-    [SerializeField] private MonoBehaviour focusOverlayComponent;
-    private IUIFocusOverlay FocusOverlay => focusOverlayComponent as IUIFocusOverlay;
+    private IUIFocusOverlay focusOverlayOwner;
+    private IUIFocusOverlay FocusOverlay => focusOverlayOwner;
     private ILogPanelPresentation logPanelPresentationOwner;
     private IConfirmPanelPresentation confirmPanelPresentationOwner;
     private IOverPanelPresentation overPanelPresentationOwner;
@@ -102,6 +102,7 @@ public class UIManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        ResolveFocusOverlay();
         IChooserPresentation[] chooserPresentations = GetComponentsInChildren<MonoBehaviour>(true)
             .OfType<IChooserPresentation>().ToArray();
         if (chooserPresentations.Length > 1)
@@ -174,6 +175,20 @@ public class UIManager : MonoBehaviour
         }
         if (SetPanel != null)
             SetPanel.BindSeedBankSettingsContext(SeedBankSettingsContextRegistry.Current);
+    }
+
+    private void ResolveFocusOverlay()
+    {
+        IUIFocusOverlay[] focusOverlays = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IUIFocusOverlay>().ToArray();
+        if (focusOverlays.Length != 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one focus-overlay presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            focusOverlayOwner = focusOverlays[0];
+        }
     }
 
     private void Start()
@@ -280,6 +295,7 @@ public class UIManager : MonoBehaviour
         outChatMessagePresentationOwner = null;
         ChatTextHistoryPresentationRegistry.Unregister(chatTextHistoryPresentationOwner);
         chatTextHistoryPresentationOwner = null;
+        focusOverlayOwner = null;
         chooserPresentationOwner = null;
         battleEntryPresentationOwner = null;
         if (Instance == this)

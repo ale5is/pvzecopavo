@@ -670,8 +670,6 @@ Assets/Scripts/00_Core/Sun.cs,RedSprites,List<Sprite>,public,,public-field-candi
 Assets/Scripts/00_Core/Sun.cs,renderers,List<SpriteRenderer>,public,,public-field-candidate,38,
 Assets/Scripts/00_Core/Sun.cs,light2d,Light2D,public,,public-field-candidate,40,
 Assets/Scripts/00_Core/UIManager.cs,ChooserPresentation,IChooserPresentation,public,,public-field-candidate,18,
-Assets/Scripts/00_Core/UIManager.cs,focusOverlayComponent,MonoBehaviour,private,,SerializeField,21,"[Header(""UI Principal"")]
-    [SerializeField]"
 Assets/Scripts/00_Core/UIManager.cs,LogPanel,ILogPanelPresentation,public,,public-field-candidate,29,
 Assets/Scripts/00_Core/UIManager.cs,ConfirmPanelPresentation,IConfirmPanelPresentation,public,,public-field-candidate,30,
 Assets/Scripts/00_Core/UIManager.cs,OverPanelPresentation,IOverPanelPresentation,public,,public-field-candidate,31,

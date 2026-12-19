@@ -41,8 +41,11 @@ class UIFocusOverlayPortTests(unittest.TestCase):
         self.assertIn("public interface IUIFocusOverlay", self.contract)
         self.assertIn("void Open(bool isBlack)", self.contract)
         self.assertIn("void Close()", self.contract)
-        self.assertIn("MonoBehaviour focusOverlayComponent", self.manager)
-        self.assertIn("IUIFocusOverlay FocusOverlay", self.manager)
+        self.assertIn("private IUIFocusOverlay focusOverlayOwner;", self.manager)
+        self.assertIn("private IUIFocusOverlay FocusOverlay => focusOverlayOwner;", self.manager)
+        self.assertIn("ResolveFocusOverlay();", self.manager)
+        self.assertIn("focusOverlays.Length != 1", self.manager)
+        self.assertIn("focusOverlayOwner = null;", self.manager)
         self.assertIn("public void OpenAndFocusUI(bool isBlack = true)", self.manager)
         self.assertIn("FocusOverlay?.Open(isBlack)", self.manager)
         self.assertIn("public void CloseUI()", self.manager)
@@ -69,7 +72,7 @@ class UIFocusOverlayPortTests(unittest.TestCase):
                 callers.append(path.relative_to(ROOT).as_posix())
         self.assertEqual(["Assets/Scripts/00_Core/UIManager.cs", "Assets/Scripts/02_StartScene/Adventure.cs"], sorted(callers))
 
-    def test_scene_adapter_preserves_ui_manager_and_backpanel_component_ids(self):
+    def test_scene_adapter_preserves_ui_manager_and_backpanel_ids_without_serialized_pointer(self):
         manager = component_block(self.scene, 5764)
         canvas = component_block(self.scene, 914)
         adapter = component_block(self.scene, self.adapter_id)
@@ -77,7 +80,7 @@ class UIFocusOverlayPortTests(unittest.TestCase):
         rect = component_block(self.scene, 4676)
         renderer = component_block(self.scene, 3666)
         image = component_block(self.scene, 4677)
-        self.assertIn("focusOverlayComponent: {fileID: " + str(self.adapter_id) + "}", manager)
+        self.assertNotRegex(manager, r"(?m)^  focusOverlayComponent:")
         self.assertNotRegex(manager, r"(?m)^  UIBackground(?:Image)?:")
         self.assertIn("m_GameObject: {fileID: 914}", adapter)
         self.assertIn("overlayRoot: {fileID: 1243}", adapter)
@@ -114,10 +117,10 @@ class UIFocusOverlayPortTests(unittest.TestCase):
     def test_exact_report_contains_only_adapter_edges(self):
         with (ROOT / "AuditReports/56-ui-focus-overlay-port-bindings.csv").open(encoding="utf-8-sig", newline="") as stream:
             rows = list(csv.DictReader(stream))
-        self.assertEqual(2, len(rows))
-        self.assertEqual({"focusOverlayComponent", "overlayRoot"}, {row["property_path"] for row in rows})
+        self.assertEqual(1, len(rows))
+        self.assertEqual({"overlayRoot"}, {row["property_path"] for row in rows})
         self.assertEqual({"IUIFocusOverlay"}, {row["port_contract"] for row in rows})
-        self.assertEqual({"5764", str(self.adapter_id)}, {row["source_component_local_file_id"] for row in rows})
+        self.assertEqual({str(self.adapter_id)}, {row["source_component_local_file_id"] for row in rows})
 
     def test_curated_canvas_field_inventory_uses_the_new_backpanel_owner(self):
         old = [row for row in self.canvas_fields

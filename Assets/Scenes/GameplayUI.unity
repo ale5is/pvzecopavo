@@ -48359,7 +48359,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fee9c72e836bc0b2aee6c80f9b602fb, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  focusOverlayComponent: {fileID: 196579831}
   BattleUI: {fileID: 0}
   SetPanel: {fileID: 0}
   LastStandBtn: {fileID: 0}
