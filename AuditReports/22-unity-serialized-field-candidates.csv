@@ -777,7 +777,7 @@ Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,Player3Show,PlayerShow,public,
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,Player4Show,PlayerShow,public,,public-field-candidate,12,
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,ShovelAnims,List<Animator>,public,,public-field-candidate,15,
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,HammerAnims,List<Animator>,public,,public-field-candidate,18,
-Assets/Scripts/03_Multiplayer/ChatInput.cs,InputField,InputField,public,,public-field-candidate,14,
+Assets/Scripts/03_Multiplayer/ChatInputPresentationAdapter.cs,inputField,InputField,private,,SerializeField,9,[SerializeField]
 Assets/Scripts/03_Multiplayer/ChatText.cs,rectTransform,RectTransform,public,,public-field-candidate,6,
 Assets/Scripts/03_Multiplayer/ChatText.cs,text,Text,public,,public-field-candidate,7,
 Assets/Scripts/03_Multiplayer/ChatTextGroup.cs,rectTransform,RectTransform,public,,public-field-candidate,6,

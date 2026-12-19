@@ -5,6 +5,7 @@ Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,BattlePlayerRoste
 Assets/Editor/BuildCI.cs,BuildCI,,17
 Assets/Editor/CameraPresentationSceneMigration.cs,CameraPresentationSceneMigration,,17
 Assets/Editor/CameraPresentationSceneMigration.cs,FakeWeatherPresentation,IWeatherWorldPresentation,350
+Assets/Editor/ChatInputPresentationMigration.cs,ChatInputPresentationMigration,,17
 Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,ChatInputSeedBankCommandContextMigration,,7
 Assets/Editor/ChatTextHistoryPresentationPlayModeSmokeTest.cs,ChatTextHistoryPresentationPlayModeSmokeTest,,13
 Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs,ChatHistoryRegistryTestProvider,IChatTextHistoryPresentation,10
@@ -298,9 +299,11 @@ Assets/Scripts/02_StartScene/StoreScence.cs,StoreScence,MonoBehaviour,7
 Assets/Scripts/02_StartScene/SwampStone.cs,SwampStone,MonoBehaviour,5
 Assets/Scripts/02_StartScene/YardStone.cs,YardStone,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,BattlePlayerList,MonoBehaviour,5
-Assets/Scripts/03_Multiplayer/ChatInput.cs,ChatInput,MonoBehaviour,8
+Assets/Scripts/03_Multiplayer/ChatInput.cs,ChatInput,MonoBehaviour,9
+Assets/Scripts/03_Multiplayer/ChatInputPresentationAdapter.cs,ChatInputPresentationAdapter,"MonoBehaviour, IChatInputPresentation",7
 Assets/Scripts/03_Multiplayer/ChatText.cs,ChatText,MonoBehaviour,4
 Assets/Scripts/03_Multiplayer/ChatTextGroup.cs,ChatTextGroup,"MonoBehaviour, IChatTextHistoryPresentation",4
+Assets/Scripts/03_Multiplayer/IChatInputPresentation.cs,IChatInputPresentation,,6
 Assets/Scripts/03_Multiplayer/MultiplayerButton.cs,MultiplayerButton,MonoBehaviour,3
 Assets/Scripts/03_Multiplayer/MultiplayerScenePresentationAdapter.cs,MultiplayerScenePresentationAdapter,"MonoBehaviour, IMultiplayerScenePresentation",5
 Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs,OnlineSeedBank,MonoBehaviour,4

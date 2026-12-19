@@ -20,6 +20,6 @@
 - `Tools/test_choose_save_presentation_port.py`: 5/5 PASS; `Tools/test_generate_scene_component_binding_reports.py`: 4/4 PASS.
 - Unity 2022.3.62f3 `GameManagerChooseSavePresentationMigration` and `ChooseSavePresentationMigration`: PASS. Exact five references, prefab path, unique provider, both persistent Button events, and GameplayUI save/close/reopen verified.
 - Full `ProjectAuditRunner.RunBatch`: PASS; 13 scenes and 250 prefabs inspected, zero Missing Scripts and the two previously documented unresolved original SWF references.
-- Full Python suite: 690/690 PASS; `compileall Tools`: PASS; `git diff --check`: PASS (line-ending normalization notices only).
-- Static inventory: 685 C# scripts, zero missing metadata GUIDs; SCRIPT_MAP has zero missing catalog rows and zero stale rows. Exact scene graph: 12,876 rows and 9,127 scene-object edges. `56-choose-save-presentation-bindings.csv` now records the five adapter-owned references.
+- Full Python suite after the subsequent ChatInput port: 696/696 PASS; `compileall Tools`: PASS; `git diff --check`: PASS (line-ending normalization notices only).
+- Static inventory: 688 C# scripts, zero missing metadata GUIDs; SCRIPT_MAP has zero missing catalog rows and zero stale rows. Exact scene graph: 12,878 rows and 9,128 scene-object edges. `56-choose-save-presentation-bindings.csv` now records the five adapter-owned references.
 - No Play Mode profile creation/selection flow or Player build was run.

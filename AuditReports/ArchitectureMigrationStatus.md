@@ -280,14 +280,14 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 
 - `AddUser` no longer serializes its `InputField` and duplicate-name `Text`. `AddUserPresentationAdapter` component `196579839` on the original GO `449` owns the exact components `1952922996` and `83239908` through `IAddUserPresentation`; profile creation, path sanitization, save failure cleanup, duplicate-name feedback timing and public Confirm/Cancel methods remain in `AddUser`.
 - The adapter has no lifecycle callbacks; `AddUser.Awake` resolves the unique same-object provider, avoiding order dependencies. The two persistent Confirm/Cancel events still target AddUser component `5290` with RuntimeOnly call state.
-- `AddUserPresentationMigration` is registered in `ProjectAuditRunner` and passed Unity 2022.3.62f3 save/close/reopen validation. Full Python suite after the EditUser/ChooseSave ports: **690/690 PASS**; `compileall Tools`: PASS. Static audit and graph reports refreshed; SCRIPT_MAP covers 685 C# files with zero missing meta GUIDs, missing catalog rows or stale catalog rows.
+- `AddUserPresentationMigration` is registered in `ProjectAuditRunner` and passed Unity 2022.3.62f3 save/close/reopen validation. Full Python suite after the EditUser/ChooseSave/ChatInput ports: **696/696 PASS**; `compileall Tools`: PASS. Static audit and graph reports refreshed; SCRIPT_MAP covers 688 C# files with zero missing meta GUIDs, missing catalog rows or stale catalog rows.
 - Evidence: `AuditReports/71-add-user-presentation.md`; full Unity log retained outside the repository. No Play Mode profile-creation workflow or visual-parity claim is made.
 
 ## EditUser profile-edit view port (2026-12-18)
 
 - `EditUser` no longer serializes its `InputField` or `ConfirmDelete` GameObject. `EditUserPresentationAdapter` component `196579840` on original GO `1061` owns exact InputField component `1944933426` and ConfirmDelete GO `1298` through `IEditUserPresentation`.
 - `ChooseSave.ShowEditUser` no longer accesses the concrete InputField; it calls the `EditUser.SetPlayerName` facade. Rename, delete confirmation capture, active-profile deletion protection, cancel behavior and all five public Button commands remain in `EditUser`.
-- `EditUserPresentationMigration` is registered in `ProjectAuditRunner` and passed Unity 2022.3.62f3 save/close/reopen validation, including all five persistent RuntimeOnly events. Full Python suite after the ChooseSave port: **690/690 PASS**; `compileall Tools`: PASS. SCRIPT_MAP: 685 C# files, zero missing metadata GUIDs/catalog rows or stale rows.
+- `EditUserPresentationMigration` is registered in `ProjectAuditRunner` and passed Unity 2022.3.62f3 save/close/reopen validation, including all five persistent RuntimeOnly events. Full Python suite after the ChooseSave/ChatInput ports: **696/696 PASS**; `compileall Tools`: PASS. SCRIPT_MAP: 688 C# files, zero missing metadata GUIDs/catalog rows or stale rows.
 - Evidence: `AuditReports/72-edit-user-presentation.md`; full Unity log retained outside repository. No Play Mode profile rename/delete workflow or visual-parity claim is made.
 
 ## ChooseSave profile-selection view port (2026-12-18)
@@ -295,5 +295,13 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 - `ChooseSave` no longer serializes the SaveOption prefab, content container, AddUser/EditUser controller references or ShowCanvas root. `ChooseSavePresentationAdapter` component `196579841` on Canvas GO `914` owns those five exact references; `IChooseSavePresentation` exposes panel/form visibility, SaveOption create/attach/destroy and content sizing operations.
 - `ChooseSave` retains its selected-profile state, disk enumeration, profile selection, load/cancel behavior, registry and `IProfileSelectionPresentation` compatibility facade. AddUser/EditUser persistent callbacks remain on their original components. `ShowAddUser` and `ShowEditUser` persistent events still target ChooseSave component `1776070183`.
 - `GameManagerChooseSavePresentationMigration` was updated to validate the new adapter instead of removed ChooseSave fields. Both it and `ChooseSavePresentationMigration` passed Unity 2022.3.62f3; the latter verified the five exact references, prefab asset path, unique Canvas provider, persistent events and scene save/close/reopen.
-- Full Python suite: **690/690 PASS**; `compileall Tools`: PASS. Static inventory: 685 C# scripts, zero missing metadata GUIDs; SCRIPT_MAP zero missing catalog rows/stale rows. Exact graph: 12,876 rows / 9,127 scene-object edges. Report 56 now indexes the five adapter-owned bindings.
+- Full Python suite after the ChatInput port: **696/696 PASS**; `compileall Tools`: PASS. Static inventory: 688 C# scripts, zero missing metadata GUIDs; SCRIPT_MAP zero missing catalog rows/stale rows. Exact graph: 12,878 rows / 9,128 scene-object edges. Report 56 now indexes the five adapter-owned bindings.
 - Evidence: `AuditReports/73-choose-save-presentation.md`; full Unity log retained outside repository. No Play Mode profile creation/selection or Player build was run.
+
+## ChatInput presentation port (2026-12-18)
+
+- `ChatInput` component `2015389941` on InputField GO `2015389939` no longer serializes the `InputField` component. `ChatInputPresentationAdapter` component `196579842` on the same GO owns the exact InputField component `2015389942` through `IChatInputPresentation`.
+- Chat command parsing, chat history, networking, and SeedBank command-context lifecycle remain in `ChatInput`. `UIManager` no longer reaches into `ChatInput.InputField`; it calls `ChatInput.FocusInputField()`, preserving activation, focus and caret-to-end behavior.
+- `ChatInputPresentationMigration` passed Unity 2022.3.62f3 save/close/reopen validation. Full `ProjectAuditRunner.RunBatch`: PASS; 13 scenes and 250 prefabs, zero Missing Scripts, two known unresolved original SWF references.
+- Full Python suite: **696/696 PASS**; `compileall Tools`: PASS. Static inventory: 688 C# scripts, zero missing metadata GUIDs; SCRIPT_MAP zero missing catalog rows/stale rows. Exact graph: 12,878 rows / 9,128 scene-object edges.
+- Evidence: `AuditReports/74-chat-input-presentation.md`; full Unity log retained outside repository. No Play Mode chat send/command workflow or Player build was run.

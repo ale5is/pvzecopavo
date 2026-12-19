@@ -3138,6 +3138,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Chatbox/InputField",True,True,5,"Untagged","(0.54117, -526.63, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Chatbox/InputField",True,True,5,"Untagged","(0.54117, -526.63, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.UI.InputField","Packages/com.unity.ugui/Runtime/UI/Core/InputField.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Chatbox/InputField",True,True,5,"Untagged","(0.54117, -526.63, 0)","(0, 0, 0)","(1, 1, 1)","ChatInput","Assets/Scripts/03_Multiplayer/ChatInput.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/Chatbox/InputField",True,True,5,"Untagged","(0.54117, -526.63, 0)","(0, 0, 0)","(1, 1, 1)","ChatInputPresentationAdapter","Assets/Scripts/03_Multiplayer/ChatInputPresentationAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Chatbox/InputField/Placeholder",True,True,5,"Untagged","(0, -0.4999981, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Chatbox/InputField/Placeholder",True,True,5,"Untagged","(0, -0.4999981, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Chatbox/InputField/Placeholder",True,True,5,"Untagged","(0, -0.4999981, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.UI.Text","Packages/com.unity.ugui/Runtime/UI/Core/Text.cs"

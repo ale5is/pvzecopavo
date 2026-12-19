@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,7 +12,8 @@ public class ChatInput : MonoBehaviour
 
     [NonSerialized] private ISeedBankCommandContext seedBankCommandContext;
 
-	public InputField InputField;
+	private IChatInputPresentation presentation;
+	private InputField InputField => presentation != null ? presentation.InputField : null;
 
 	private List<string> oldChat = new List<string>();
 
@@ -39,12 +41,19 @@ public class ChatInput : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+		IChatInputPresentation[] providers = GetComponents<MonoBehaviour>()
+			.OfType<IChatInputPresentation>().ToArray();
+		if (providers.Length > 1)
+			Debug.LogError("[ChatInput] Expected exactly one ChatInput presentation provider on this GameObject.", this);
+		else if (providers.Length == 1)
+			presentation = providers[0];
 		BindSeedBankCommandContext(SeedBankCommandContextRegistry.Current);
 	}
 
 	private void OnDestroy()
 	{
 		seedBankCommandContext = null;
+		presentation = null;
 		if (ReferenceEquals(Instance, this))
 			Instance = null;
 	}
@@ -59,6 +68,17 @@ public class ChatInput : MonoBehaviour
         if (ReferenceEquals(seedBankCommandContext, context))
             seedBankCommandContext = null;
     }
+
+	public void FocusInputField()
+	{
+		if (InputField == null)
+			return;
+
+		InputField.gameObject.SetActive(true);
+		InputField.ActivateInputField();
+		InputField.MoveTextEnd(false);
+	}
+
 private void Update()
 	{
 		if (!UIManager.Instance.IsChatBoxOpen)

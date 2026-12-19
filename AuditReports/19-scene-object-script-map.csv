@@ -4561,6 +4561,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,1994178968,JoinIPInputField(TMP),3,386
 Assets/Scenes/GameplayUI.unity,914,Canvas,2007728084,Text (TMP),4,1977520010,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,2007728084,Text (TMP),4,1977520010,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,2007728084,Text (TMP),4,1977520010,CanvasRenderer,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,2015389939,InputField,2,4047,MonoBehaviour,Assets/Scripts/03_Multiplayer/ChatInputPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,2015389939,InputField,2,4047,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,2015389939,InputField,2,4047,MonoBehaviour,Assets/Scripts/03_Multiplayer/ChatInput.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,2015389939,InputField,2,4047,MonoBehaviour,,1,5

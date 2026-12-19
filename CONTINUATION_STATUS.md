@@ -1045,3 +1045,11 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - `GameManagerChooseSavePresentationMigration` now validates adapter-owned references; `ChooseSavePresentationMigration` validates exact bindings, prefab path, provider uniqueness, two persistent profile-entry events and save/close/reopen. Both passed Unity 2022.3.62f3.
 - Full ProjectAuditRunner passed: 13 scenes, 250 prefabs, zero Missing Scripts, two known missing source SWF references. Static graph: 12,876 rows / 9,127 scene-object edges. SCRIPT_MAP: 685 C# scripts, zero missing meta GUIDs/catalog rows/stale rows. Full Python suite: **690/690 PASS**; `compileall Tools`: PASS.
 - Evidence: `AuditReports/73-choose-save-presentation.md`; full Unity batch log retained outside repository. No Play Mode profile creation/selection flow or Player build.
+
+## ChatInput presentation port — 2026-12-18
+
+- `ChatInput` component `2015389941` on InputField GO `2015389939` no longer serializes its InputField component. Adapter component `196579842` on the same GO owns original InputField component `2015389942` through `IChatInputPresentation`.
+- Chat command parsing, chat history, transport and SeedBank command-context lifecycle remain in ChatInput. `UIManager` now calls `ChatInput.FocusInputField()` instead of reaching through the removed public InputField field; activation, focus and caret-to-end order are preserved.
+- `ChatInputPresentationMigration` is registered in ProjectAuditRunner and passed Unity 2022.3.62f3 save/close/reopen validation. Full ProjectAuditRunner passed: 13 scenes, 250 prefabs, zero Missing Scripts, two known missing source SWF references.
+- Static graph: 12,878 rows / 9,128 scene-object edges. SCRIPT_MAP: 688 C# scripts, zero missing meta GUIDs/catalog rows/stale rows. Full Python suite: **696/696 PASS**; `compileall Tools`: PASS.
+- Evidence: `AuditReports/74-chat-input-presentation.md`; full Unity batch log retained outside repository. No Play Mode chat send/command workflow or Player build.

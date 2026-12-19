@@ -39928,7 +39928,10 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Chatbox/InputField","ChatInput","Assets/Scripts/03_Multiplayer/ChatInput.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Chatbox/InputField","ChatInput","m_GameObject","InputField","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Chatbox/InputField","ChatInput","m_Script","ChatInput","UnityEditor.MonoScript","Assets/Scripts/03_Multiplayer/ChatInput.cs","1d6426bb21f22f0f16a425102bd671d9",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Chatbox/InputField","ChatInput","InputField","InputField","UnityEngine.UI.InputField","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Chatbox/InputField","ChatInputPresentationAdapter","Assets/Scripts/03_Multiplayer/ChatInputPresentationAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Chatbox/InputField","ChatInputPresentationAdapter","m_GameObject","InputField","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Chatbox/InputField","ChatInputPresentationAdapter","m_Script","ChatInputPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/03_Multiplayer/ChatInputPresentationAdapter.cs","e46a8b0d3f7c4291b5e6d8a2039c7f14",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Chatbox/InputField","ChatInputPresentationAdapter","inputField","InputField","UnityEngine.UI.InputField","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Chatbox/InputField/Placeholder","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Chatbox/InputField/Placeholder","UnityEngine.RectTransform","m_GameObject","Placeholder","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Chatbox/InputField/Placeholder","UnityEngine.RectTransform","m_Father","InputField","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

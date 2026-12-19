@@ -20,6 +20,6 @@
 - `Tools/test_edit_user_presentation_migration.py`: 6/6 PASS.
 - Unity 2022.3.62f3 `EditUserPresentationMigration.ValidateCurrentProject`: PASS, including exact IDs, unique same-object provider, all five Button events and GameplayUI save/close/reopen.
 - Full `ProjectAuditRunner.RunBatch`: PASS; 13 scenes and 250 prefabs inspected, zero Missing Scripts and the two previously documented unresolved original SWF references.
-- Full Python suite after the subsequent ChooseSave port: 690/690 PASS; `compileall Tools`: PASS.
-- Static inventory: 685 C# scripts, zero missing metadata GUIDs; SCRIPT_MAP has zero missing catalog rows and zero stale rows. Exact scene graph regenerated after the ChooseSave adapter.
+- Full Python suite after the subsequent ChooseSave/ChatInput ports: 696/696 PASS; `compileall Tools`: PASS.
+- Static inventory: 688 C# scripts, zero missing metadata GUIDs; SCRIPT_MAP has zero missing catalog rows and zero stale rows. Exact scene graph regenerated after the ChooseSave and ChatInput adapters.
 - No Play Mode profile rename/delete test or Player build was run.

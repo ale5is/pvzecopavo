@@ -72,12 +72,8 @@ public class UIManager : MonoBehaviour
                     OutChatBox.SetActive(false);
                 }
 
-                if (chatInput != null && chatInput.InputField != null)
-                {
-                    chatInput.InputField.gameObject.SetActive(true);
-                    chatInput.InputField.ActivateInputField();
-                    chatInput.InputField.MoveTextEnd(false);
-                }
+                if (chatInput != null)
+                    chatInput.FocusInputField();
             }
             else
             {
