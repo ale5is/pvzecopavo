@@ -116,7 +116,9 @@ namespace Pavo.EditorAudit
 
         private static void ValidateSavedSceneYaml()
         {
-            string yaml = File.ReadAllText(ScenePath);
+            // Git's checkout of this legacy scene uses bare CR line endings;
+            // normalize before applying line-oriented YAML regexes.
+            string yaml = File.ReadAllText(ScenePath).Replace("\r\n", "\n").Replace('\r', '\n');
             string canvasBlock = FindYamlBlock(yaml, 1, CanvasId);
             string managerBlock = FindYamlBlock(yaml, 114, UIManagerId);
             string adapterBlock = FindYamlBlock(yaml, 114, AdapterId);

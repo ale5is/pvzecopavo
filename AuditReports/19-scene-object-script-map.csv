@@ -1573,6 +1573,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,259,ChatTextGroup,3,4630,RectTransform
 Assets/Scenes/GameplayUI.unity,914,Canvas,259,ChatTextGroup,3,4630,MonoBehaviour,Assets/Scripts/03_Multiplayer/ChatTextGroup.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,259,ChatTextGroup,3,4630,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,259,ChatTextGroup,3,4630,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,259,ChatTextGroup,3,4630,MonoBehaviour,Assets/Scripts/03_Multiplayer/ChatTextGroupPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,260,TitleText,4,3943,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,260,TitleText,4,3943,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,260,TitleText,4,3943,MonoBehaviour,,1,5
@@ -1650,6 +1651,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,306,CustomLevel,1,4458,CanvasRenderer,
 Assets/Scenes/GameplayUI.unity,914,Canvas,306,CustomLevel,1,4458,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,306,CustomLevel,1,4458,MonoBehaviour,Assets/Scripts/05_UI/CustomLevelPanel.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,306,CustomLevel,1,4458,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,306,CustomLevel,1,4458,MonoBehaviour,Assets/Scripts/05_UI/CustomLevelPanelPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,307,'Text ',4,4222,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,307,'Text ',4,4222,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,307,'Text ',4,4222,MonoBehaviour,,1,5
@@ -1871,6 +1873,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,429,HostPassword,1,4458,MonoBehaviour,
 Assets/Scenes/GameplayUI.unity,914,Canvas,430,CreatePanel,1,4458,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,430,CreatePanel,1,4458,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,430,CreatePanel,1,4458,MonoBehaviour,Assets/Scripts/05_UI/CreatePanel.cs,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,430,CreatePanel,1,4458,MonoBehaviour,Assets/Scripts/05_UI/CreatePanelPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,430,CreatePanel,1,4458,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,434,NopeBox,3,4593,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,434,NopeBox,3,4593,RectTransform,,1,5
@@ -2028,6 +2031,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,515,CustomMap,1,4458,CanvasRenderer,,1
 Assets/Scenes/GameplayUI.unity,914,Canvas,515,CustomMap,1,4458,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,515,CustomMap,1,4458,MonoBehaviour,Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,515,CustomMap,1,4458,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,515,CustomMap,1,4458,MonoBehaviour,Assets/Scripts/01_Gameplay/World/CustomMapPanelPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,516,card 42,4,4689,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,516,card 42,4,4689,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,516,card 42,4,4689,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardNC.cs,1,5
@@ -2468,6 +2472,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,753,LevelSelect,1,4458,CanvasRenderer,
 Assets/Scenes/GameplayUI.unity,914,Canvas,753,LevelSelect,1,4458,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,753,LevelSelect,1,4458,MonoBehaviour,Assets/Scripts/05_UI/LevelSelector.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,753,LevelSelect,1,4458,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,753,LevelSelect,1,4458,MonoBehaviour,Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,754,ZChooseBtn,3,4435,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,754,ZChooseBtn,3,4435,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,754,ZChooseBtn,3,4435,MonoBehaviour,,1,5
@@ -2694,6 +2699,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,866,card 3,4,4689,MonoBehaviour,Assets
 Assets/Scenes/GameplayUI.unity,914,Canvas,866,card 3,4,4689,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,867,StatisticsPage,2,4280,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,867,StatisticsPage,2,4280,MonoBehaviour,Assets/Scripts/00_Core/StatsManager.cs,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,867,StatisticsPage,2,4280,MonoBehaviour,Assets/Scripts/00_Core/StatsManagerPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,868,Back,2,4280,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,868,Back,2,4280,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,868,Back,2,4280,MonoBehaviour,,1,5
@@ -3282,6 +3288,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,1181,logPanel,1,4458,CanvasRenderer,,0
 Assets/Scenes/GameplayUI.unity,914,Canvas,1181,logPanel,1,4458,RectTransform,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1181,logPanel,1,4458,MonoBehaviour,Assets/Scripts/05_UI/LogPanel.cs,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1181,logPanel,1,4458,MonoBehaviour,,0,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,1181,logPanel,1,4458,MonoBehaviour,Assets/Scripts/05_UI/LogPanelPresentationAdapter.cs,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1183,Resolution,4,4098,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1184,'Text ',4,4167,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1184,'Text ',4,4167,RectTransform,,1,5
@@ -3792,6 +3799,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,1465,PassTimeContent,3,4260,MonoBehavi
 Assets/Scenes/GameplayUI.unity,914,Canvas,1466,PvPSelector,1,4458,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1466,PvPSelector,1,4458,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1466,PvPSelector,1,4458,MonoBehaviour,Assets/Scripts/03_Multiplayer/PvPSelector.cs,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,1466,PvPSelector,1,4458,MonoBehaviour,Assets/Scripts/03_Multiplayer/PvPSelectorPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1466,PvPSelector,1,4458,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1467,Head,3,4227,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1467,Head,3,4227,RectTransform,,1,5

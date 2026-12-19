@@ -173,6 +173,8 @@ namespace Pavo.EditorAudit
                 typeof(ConfirmPanelViewAdapter).GetField("contentText", flags).SetValue(adapter, content);
                 typeof(ConfirmPanelViewAdapter).GetField("warnText", flags).SetValue(adapter, warn);
                 FieldInfo focusField = typeof(ConfirmPanel).GetField("focusOn", flags);
+                if (focusField == null || !focusField.IsDefined(typeof(NonSerializedAttribute), false))
+                    throw new InvalidOperationException("ConfirmPanel runtime focus state is missing or serialized.");
                 root.transform.localScale = new Vector3(2f, 3f, 4f);
                 focusObject.SetActive(false);
 
@@ -183,7 +185,7 @@ namespace Pavo.EditorAudit
                     callbackCount++;
                     callbackSawClearedState = panel.transform.localScale == Vector3.zero && focusField.GetValue(panel) == null;
                 }, "title text", "content text", "warning text", focusObject.transform);
-                if (!root.activeSelf || root.transform.localScale != Vector3.one || focusField.GetValue(panel) != focusObject.transform ||
+                if (!root.activeSelf || root.transform.localScale != Vector3.one || !ReferenceEquals(focusField.GetValue(panel), focusObject.transform) ||
                     title.text != "title text" || content.text != "content text" || warn.text != "warning text")
                     throw new InvalidOperationException("InitEvent did not store action/focus, reset scale, write all text and activate the panel.");
 

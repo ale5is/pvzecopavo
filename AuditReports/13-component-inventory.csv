@@ -12766,6 +12766,14 @@ Assets/Scenes/GameplayUI.unity,1296,Level1,196579846,114,MonoBehaviour,Assets/Sc
 Assets/Scenes/GameplayUI.unity,1789396817,,196579847,114,MonoBehaviour,Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,8b4e0a2d6c3f5b7e9a1d2c4f6b8e0a32
 Assets/Scenes/GameplayUI.unity,937330540,,196579848,114,MonoBehaviour,Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,8b4e0a2d6c3f5b7e9a1d2c4f6b8e0a32
 Assets/Scenes/GameplayUI.unity,744667142,,196579849,114,MonoBehaviour,Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,8b4e0a2d6c3f5b7e9a1d2c4f6b8e0a32
+Assets/Scenes/GameplayUI.unity,753,LevelSelect,196579850,114,MonoBehaviour,Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,1d3f5b7a9c2e4d6f8a0b1c3e5f7a9d21
+Assets/Scenes/GameplayUI.unity,259,ChatTextGroup,196579851,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/ChatTextGroupPresentationAdapter.cs,b61e3a5c7d9f4b2a8c0e1f3d5a7b9c42
+Assets/Scenes/GameplayUI.unity,1181,logPanel,196579853,114,MonoBehaviour,Assets/Scripts/05_UI/LogPanelPresentationAdapter.cs,d7f1a3c5e9b24a6c8d0f1b3e5a7c9d42
+Assets/Scenes/GameplayUI.unity,306,CustomLevel,196579854,114,MonoBehaviour,Assets/Scripts/05_UI/CustomLevelPanelPresentationAdapter.cs,f3b5d7e9a1c24b6d8f0e2a4c6d8b9f31
+Assets/Scenes/GameplayUI.unity,515,CustomMap,196579855,114,MonoBehaviour,Assets/Scripts/01_Gameplay/World/CustomMapPanelPresentationAdapter.cs,c7e9f1a3b5d74c6a8e0f2b4d6a8c1e43
+Assets/Scenes/GameplayUI.unity,867,StatisticsPage,196579856,114,MonoBehaviour,Assets/Scripts/00_Core/StatsManagerPresentationAdapter.cs,d4f6a8c0e2b4497a9c1e3f5b7d9a2c64
+Assets/Scenes/GameplayUI.unity,1466,PvPSelector,196579857,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/PvPSelectorPresentationAdapter.cs,f5b7d9e1a3c54d6f8a0b2c4e6f8d1b32
+Assets/Scenes/GameplayUI.unity,430,CreatePanel,196579858,114,MonoBehaviour,Assets/Scripts/05_UI/CreatePanelPresentationAdapter.cs,c9e1f3a5b7d94f6a8c0e2b4d6f8a1c35
 Assets/Scenes/GameplayUI.unity,1263,group1,203046035,114,MonoBehaviour,,8a8695521f0d02e499659fee002a26c2
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),204584417,224,RectTransform,,
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),204584418,114,MonoBehaviour,,5f7201a12d95ffc409449d95f23cf332

@@ -98,6 +98,7 @@ class ChooserPresentationMigrationTests(unittest.TestCase):
         self.assertIn("EditorSceneManager.SaveScene(scene)", self.validator)
         self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.validator)
         self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", self.validator)
+        self.assertIn('File.ReadAllText(ScenePath).Replace("\\r\\n", "\\n").Replace(\'\\r\', \'\\n\')', self.validator)
         self.assertIn("providers.Length != 1", self.validator)
         self.assertIn("LocalFileId(adapter) != AdapterId", self.validator)
         self.assertIn("LocalFileId(seedChooser) != SeedChooserId", self.validator)

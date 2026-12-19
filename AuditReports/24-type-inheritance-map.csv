@@ -21,9 +21,12 @@ Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs,composition,,13
 Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs,ConfirmPanelPresentationRegistryMigration,,16
 Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs,TestProvider,IConfirmPanelPresentation,23
 Assets/Editor/CoreServicesSceneMigration.cs,CoreServicesSceneMigration,,12
+Assets/Editor/CreatePanelPresentationMigration.cs,CreatePanelPresentationMigration,,14
 Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,CreatePanelSeedBankCommandContextMigration,,7
 Assets/Editor/CustomContentPanelsMigration.cs,CustomContentPanelsMigration,,11
 Assets/Editor/CustomContentPanelsMigration.cs,FakePanels,ICustomContentPanels,177
+Assets/Editor/CustomLevelPanelPresentationMigration.cs,CustomLevelPanelPresentationMigration,,13
+Assets/Editor/CustomMapPanelPresentationMigration.cs,CustomMapPanelPresentationMigration,,13
 Assets/Editor/DropCardRegistryServiceMigration.cs,DropCardRegistryServiceMigration,,7
 Assets/Editor/DropCardRegistryServiceMigration.cs,TestCard,IDropCardLifecycleItem,9
 Assets/Editor/DropCardSpawnServiceMigration.cs,DropCardSpawnServiceMigration,,7
@@ -53,9 +56,10 @@ Assets/Editor/LevelDefinitionCatalogMigration.cs,LevelDefinitionCatalogMigration
 Assets/Editor/LevelDisplayPresentationMigration.cs,LevelDisplayPresentationMigration,,12
 Assets/Editor/LevelPresentationAdapterMigration.cs,LevelPresentationAdapterMigration,,11
 Assets/Editor/LevelProgressStoreMigration.cs,LevelProgressStoreMigration,,11
+Assets/Editor/LevelSelectorPresentationMigration.cs,LevelSelectorPresentationMigration,,12
 Assets/Editor/LogPanelPresentationRegistryMigration.cs,from,,15
 Assets/Editor/LogPanelPresentationRegistryMigration.cs,LogPanelPresentationRegistryMigration,,17
-Assets/Editor/LogPanelPresentationRegistryMigration.cs,TestProvider,ILogPanelPresentation,23
+Assets/Editor/LogPanelPresentationRegistryMigration.cs,TestProvider,ILogPanelPresentation,24
 Assets/Editor/LVManagerSeedBankContextMigration.cs,LVManagerSeedBankContextMigration,,7
 Assets/Editor/LVStartEffectPresentationMigration.cs,LVStartEffectPresentationMigration,,16
 Assets/Editor/ManagersGameplayWorldMigration.cs,ManagersGameplayWorldMigration,,16
@@ -71,7 +75,7 @@ Assets/Editor/MultiplayerCodePresentationMigration.cs,MultiplayerCodePresentatio
 Assets/Editor/MultiplayerCodePresentationMigration.cs,TestPresentation,IMultiplayerCodePresentation,372
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,MultiplayerConnectionArchitectureMigration,,17
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindings,,23
-Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindingsPreview,,1178
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindingsPreview,,1192
 Assets/Editor/MultiplayerSceneMigration.cs,MultiplayerSceneMigration,,11
 Assets/Editor/MultiplayerSceneMigration.cs,FakePresentation,IMultiplayerScenePresentation,260
 Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerSessionServiceTestDouble,IMultiplayerSessionService,5
@@ -93,6 +97,7 @@ Assets/Editor/PlantManagerSeedBankContextMigration.cs,PlantManagerSeedBankContex
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,PlayerManagerSeedBankPresentationMigration,,7
 Assets/Editor/ProfileStorageServiceMigration.cs,ProfileStorageServiceMigration,,12
 Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
+Assets/Editor/PvPSelectorPresentationMigration.cs,PvPSelectorPresentationMigration,,13
 Assets/Editor/ReConnectPresentationMigration.cs,ReConnectPresentationMigration,,17
 Assets/Editor/ResidualSceneRootsMigration.cs,ResidualSceneRootsMigration,,18
 Assets/Editor/SceneOwnershipReferenceAudit.cs,SceneOwnershipReferenceAudit,,17
@@ -115,6 +120,7 @@ Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,SetPanelSeedBankSettin
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,SkyManagerGameplayPortsMigration,,13
 Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,SkyManagerPlantWeatherEffectsPortMigration,,17
 Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,TestProvider,IPlantWeatherEffects,24
+Assets/Editor/StatsManagerPresentationMigration.cs,StatsManagerPresentationMigration,,12
 Assets/Editor/StatsRecorderMigration.cs,StatsRecorderMigration,,12
 Assets/Editor/SwfManagerBootSceneMigration.cs,SwfManagerBootSceneMigration,,18
 Assets/Editor/UIFocusOverlayMigration.cs,UIFocusOverlayMigration,,12
@@ -214,6 +220,7 @@ Assets/Scripts/00_Core/ISeedBankVaseContext.cs,ISeedBankVaseContext,,6
 Assets/Scripts/00_Core/ISkyManagerNetworkCommands.cs,ISkyManagerNetworkCommands,,6
 Assets/Scripts/00_Core/ISkySpectatorState.cs,ISkySpectatorState,,4
 Assets/Scripts/00_Core/ISkyWeatherAudioCommands.cs,ISkyWeatherAudioCommands,,8
+Assets/Scripts/00_Core/IStatsManagerView.cs,IStatsManagerView,,3
 Assets/Scripts/00_Core/IUIFocusOverlay.cs,IUIFocusOverlay,,4
 Assets/Scripts/00_Core/IWeatherPresentation.cs,IWeatherPresentation,,4
 Assets/Scripts/00_Core/IWeatherStateProvider.cs,IWeatherStateProvider,,4
@@ -253,7 +260,8 @@ Assets/Scripts/00_Core/SeedBankSettingsContextRegistry.cs,SeedBankSettingsContex
 Assets/Scripts/00_Core/SeedBankVaseContextRegistry.cs,SeedBankVaseContextRegistry,,6
 Assets/Scripts/00_Core/SkyManagerGameplayPortsRegistry.cs,SkyManagerGameplayPortsRegistry,,4
 Assets/Scripts/00_Core/StartSceneManager.cs,StartSceneManager,MonoBehaviour,3
-Assets/Scripts/00_Core/StatsManager.cs,StatsManager,MonoBehaviour,7
+Assets/Scripts/00_Core/StatsManager.cs,StatsManager,MonoBehaviour,8
+Assets/Scripts/00_Core/StatsManagerPresentationAdapter.cs,StatsManagerPresentationAdapter,"MonoBehaviour, IStatsManagerView",4
 Assets/Scripts/00_Core/StatsRecorder.cs,StatsRecorder,,9
 Assets/Scripts/00_Core/Sun.cs,Sun,MonoBehaviour,8
 Assets/Scripts/00_Core/SunPlantBase.cs,SunPlantBase,MonoBehaviour,3
@@ -307,8 +315,11 @@ Assets/Scripts/03_Multiplayer/BattlePlayerList.cs,BattlePlayerList,MonoBehaviour
 Assets/Scripts/03_Multiplayer/ChatInput.cs,ChatInput,MonoBehaviour,9
 Assets/Scripts/03_Multiplayer/ChatInputPresentationAdapter.cs,ChatInputPresentationAdapter,"MonoBehaviour, IChatInputPresentation",7
 Assets/Scripts/03_Multiplayer/ChatText.cs,ChatText,MonoBehaviour,4
-Assets/Scripts/03_Multiplayer/ChatTextGroup.cs,ChatTextGroup,"MonoBehaviour, IChatTextHistoryPresentation",4
+Assets/Scripts/03_Multiplayer/ChatTextGroup.cs,ChatTextGroup,"MonoBehaviour, IChatTextHistoryPresentation",5
+Assets/Scripts/03_Multiplayer/ChatTextGroupPresentationAdapter.cs,ChatTextGroupPresentationAdapter,"MonoBehaviour, IChatTextGroupView",4
 Assets/Scripts/03_Multiplayer/IChatInputPresentation.cs,IChatInputPresentation,,6
+Assets/Scripts/03_Multiplayer/IChatTextGroupView.cs,IChatTextGroupView,,3
+Assets/Scripts/03_Multiplayer/IPvPSelectorView.cs,IPvPSelectorView,,5
 Assets/Scripts/03_Multiplayer/IReConnectPresentation.cs,IReConnectPresentation,,4
 Assets/Scripts/03_Multiplayer/MultiplayerButton.cs,MultiplayerButton,MonoBehaviour,3
 Assets/Scripts/03_Multiplayer/MultiplayerScenePresentationAdapter.cs,MultiplayerScenePresentationAdapter,"MonoBehaviour, IMultiplayerScenePresentation",5
@@ -318,7 +329,8 @@ Assets/Scripts/03_Multiplayer/PlayerList.cs,PlayerList,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/PlayerManager.cs,PlayerManager,MonoBehaviour,8
 Assets/Scripts/03_Multiplayer/PlayerShow.cs,PlayerShow,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler",5
 Assets/Scripts/03_Multiplayer/PvPButton.cs,PvPButton,MonoBehaviour,3
-Assets/Scripts/03_Multiplayer/PvPSelector.cs,PvPSelector,MonoBehaviour,6
+Assets/Scripts/03_Multiplayer/PvPSelector.cs,PvPSelector,MonoBehaviour,7
+Assets/Scripts/03_Multiplayer/PvPSelectorPresentationAdapter.cs,PvPSelectorPresentationAdapter,"MonoBehaviour, IPvPSelectorView",6
 Assets/Scripts/03_Multiplayer/PvpYard.cs,PvpYard,MapBase,5
 Assets/Scripts/03_Multiplayer/ReConnect.cs,ReConnect,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/SpectatorList.cs,SpectatorList,"MonoBehaviour, ISkySpectatorState",5
@@ -333,22 +345,30 @@ Assets/Scripts/05_UI/ConfirmPanel.cs,ConfirmPanel,"MonoBehaviour, IConfirmPanelP
 Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs,ConfirmPanelViewAdapter,"MonoBehaviour, IConfirmPanelView",7
 Assets/Scripts/05_UI/ConveyorBelt.cs,ConveyorBelt,MonoBehaviour,5
 Assets/Scripts/05_UI/CrazyDave.cs,CrazyDave,MonoBehaviour,5
-Assets/Scripts/05_UI/CreatePanel.cs,CreatePanel,MonoBehaviour,6
+Assets/Scripts/05_UI/CreatePanel.cs,CreatePanel,MonoBehaviour,7
+Assets/Scripts/05_UI/CreatePanelPresentationAdapter.cs,CreatePanelPresentationAdapter,"MonoBehaviour, ICreatePanelView",6
 Assets/Scripts/05_UI/CustomContentPanelsAdapter.cs,CustomContentPanelsAdapter,"MonoBehaviour, ICustomContentPanels",4
-Assets/Scripts/05_UI/CustomLevelPanel.cs,CustomLevelPanel,MonoBehaviour,7
+Assets/Scripts/05_UI/CustomLevelPanel.cs,CustomLevelPanel,MonoBehaviour,8
+Assets/Scripts/05_UI/CustomLevelPanelPresentationAdapter.cs,CustomLevelPanelPresentationAdapter,"MonoBehaviour, ICustomLevelPanelView",5
 Assets/Scripts/05_UI/CustomSaveOption.cs,CustomSaveOption,MonoBehaviour,5
 Assets/Scripts/05_UI/EffectPanel.cs,EffectPanel,MonoBehaviour,5
 Assets/Scripts/05_UI/FadeEffPanel.cs,FadeEffPanel,MonoBehaviour,6
 Assets/Scripts/05_UI/FpsDisplay.cs,FpsDisplay,MonoBehaviour,4
 Assets/Scripts/05_UI/Glove.cs,Glove,"MonoBehaviour, IPointerClickHandler, IEventSystemHandler, IPointerEnterHandler, IPointerExitHandler",6
 Assets/Scripts/05_UI/IConfirmPanelView.cs,IConfirmPanelView,,6
+Assets/Scripts/05_UI/ICreatePanelView.cs,ICreatePanelView,,5
+Assets/Scripts/05_UI/ICustomLevelPanelView.cs,ICustomLevelPanelView,,4
 Assets/Scripts/05_UI/ILevelDisplayPresentation.cs,ILevelDisplayPresentation,,3
+Assets/Scripts/05_UI/ILevelSelectorPresentation.cs,ILevelSelectorPresentation,,3
+Assets/Scripts/05_UI/ILogPanelView.cs,ILogPanelView,,3
 Assets/Scripts/05_UI/IMoreOptionPresentation.cs,IMoreOptionPresentation,,8
 Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,IPlantCardSeedBankContext,"IPlantPlacementContext, IZombiePlacementContext",5
 Assets/Scripts/05_UI/LevelDisPlay.cs,LevelDisPlay,"MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler",7
 Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,LevelDisplayPresentationAdapter,"MonoBehaviour, ILevelDisplayPresentation",5
 Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,MonoBehaviour,7
+Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs,LevelSelectorPresentationAdapter,"MonoBehaviour, ILevelSelectorPresentation",5
 Assets/Scripts/05_UI/LogPanel.cs,LogPanel,"MonoBehaviour, ILogPanelPresentation",5
+Assets/Scripts/05_UI/LogPanelPresentationAdapter.cs,LogPanelPresentationAdapter,"MonoBehaviour, ILogPanelView",5
 Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs,LVStartEffectPresentationAdapter,"MonoBehaviour, ILVStartEffectPresentation",6
 Assets/Scripts/05_UI/MailboxTable.cs,MailboxTable,MonoBehaviour,4
 Assets/Scripts/05_UI/MoreGameBackButton.cs,MoreGameBackButton,MonoBehaviour,3
@@ -502,7 +522,8 @@ Assets/Scripts/01_Gameplay/World/BackSwamp.cs,BackSwamp,MapBase,6
 Assets/Scripts/01_Gameplay/World/BackYard.cs,BackYard,MapBase,6
 Assets/Scripts/01_Gameplay/World/Cloud.cs,Cloud,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/Crater.cs,Crater,MonoBehaviour,4
-Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,CustomMapPanel,MonoBehaviour,7
+Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,CustomMapPanel,MonoBehaviour,8
+Assets/Scripts/01_Gameplay/World/CustomMapPanelPresentationAdapter.cs,CustomMapPanelPresentationAdapter,"MonoBehaviour, ICustomMapPanelView",5
 Assets/Scripts/01_Gameplay/World/CustomTile.cs,CustomTile,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/CustomYard.cs,CustomYard,MapBase,7
 Assets/Scripts/01_Gameplay/World/FallHail.cs,FallHail,MonoBehaviour,4
@@ -517,6 +538,7 @@ Assets/Scripts/01_Gameplay/World/GraveStone.cs,GraveStone,MonoBehaviour,6
 Assets/Scripts/01_Gameplay/World/Grid.cs,Grid,,5
 Assets/Scripts/01_Gameplay/World/GridSelector.cs,GridSelector,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/World/Iceroad.cs,Iceroad,MonoBehaviour,5
+Assets/Scripts/01_Gameplay/World/ICustomMapPanelView.cs,ICustomMapPanelView,,4
 Assets/Scripts/01_Gameplay/World/Ladder.cs,Ladder,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/World/LawnMower.cs,LawnMower,MonoBehaviour,7
 Assets/Scripts/01_Gameplay/World/LevelDefinitionCatalog.cs,LevelDefinitionCatalog,,7
