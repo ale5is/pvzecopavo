@@ -13076,6 +13076,7 @@ GameObject:
   - component: {fileID: 3703}
   - component: {fileID: 6123}
   - component: {fileID: 6122}
+  - component: {fileID: 196579846}
   m_Layer: 5
   m_Name: Level1
   m_TagString: Untagged
@@ -50672,11 +50673,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0e49eb9eeec552616b10b06c35a0457, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  MapImage: {fileID: 1202689332}
-  LevelText: {fileID: 1466777412}
-  REnderer: {fileID: 1202689332}
-  LvCard: {fileID: 3866}
-  LockImg: {fileID: 3878}
   lVInfo:
     LvId: 0
     PassTime: 0
@@ -56095,6 +56091,74 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   codeText: {fileID: 1173420129}
+--- !u!114 &196579846
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b4e0a2d6c3f5b7e9a1d2c4f6b8e0a32, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  mapImage: {fileID: 1202689332}
+  levelText: {fileID: 1466777412}
+  selectionRenderer: {fileID: 1202689332}
+  levelCard: {fileID: 3866}
+  lockImage: {fileID: 3878}
+--- !u!114 &196579847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1789396817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b4e0a2d6c3f5b7e9a1d2c4f6b8e0a32, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  mapImage: {fileID: 414755175}
+  levelText: {fileID: 1537126559}
+  selectionRenderer: {fileID: 414755175}
+  levelCard: {fileID: 53438939}
+  lockImage: {fileID: 999894893}
+--- !u!114 &196579848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 937330540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b4e0a2d6c3f5b7e9a1d2c4f6b8e0a32, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  mapImage: {fileID: 296298499}
+  levelText: {fileID: 674367371}
+  selectionRenderer: {fileID: 296298499}
+  levelCard: {fileID: 350426400}
+  lockImage: {fileID: 11852965}
+--- !u!114 &196579849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 744667142}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b4e0a2d6c3f5b7e9a1d2c4f6b8e0a32, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  mapImage: {fileID: 780291576}
+  levelText: {fileID: 563522232}
+  selectionRenderer: {fileID: 780291576}
+  levelCard: {fileID: 837006135}
+  lockImage: {fileID: 519275059}
 --- !u!114 &203046035
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -66769,6 +66833,7 @@ GameObject:
   - component: {fileID: 744667146}
   - component: {fileID: 744667145}
   - component: {fileID: 744667144}
+  - component: {fileID: 196579849}
   m_Layer: 5
   m_Name: Level4
   m_TagString: Untagged
@@ -66811,11 +66876,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0e49eb9eeec552616b10b06c35a0457, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  MapImage: {fileID: 780291576}
-  LevelText: {fileID: 563522232}
-  REnderer: {fileID: 780291576}
-  LvCard: {fileID: 837006135}
-  LockImg: {fileID: 519275059}
   lVInfo:
     LvId: 0
     PassTime: 0
@@ -70808,6 +70868,7 @@ GameObject:
   - component: {fileID: 937330544}
   - component: {fileID: 937330543}
   - component: {fileID: 937330542}
+  - component: {fileID: 196579848}
   m_Layer: 5
   m_Name: Level3
   m_TagString: Untagged
@@ -70850,11 +70911,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0e49eb9eeec552616b10b06c35a0457, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  MapImage: {fileID: 296298499}
-  LevelText: {fileID: 674367371}
-  REnderer: {fileID: 296298499}
-  LvCard: {fileID: 350426400}
-  LockImg: {fileID: 11852965}
   lVInfo:
     LvId: 0
     PassTime: 0
@@ -90245,6 +90301,7 @@ GameObject:
   - component: {fileID: 1789396821}
   - component: {fileID: 1789396820}
   - component: {fileID: 1789396819}
+  - component: {fileID: 196579847}
   m_Layer: 5
   m_Name: Level2
   m_TagString: Untagged
@@ -90287,11 +90344,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0e49eb9eeec552616b10b06c35a0457, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  MapImage: {fileID: 414755175}
-  LevelText: {fileID: 1537126559}
-  REnderer: {fileID: 414755175}
-  LvCard: {fileID: 53438939}
-  LockImg: {fileID: 999894893}
   lVInfo:
     LvId: 0
     PassTime: 0

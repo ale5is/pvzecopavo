@@ -1135,7 +1135,7 @@ Assets/Scenes/GameplayUI.unity,1292,'Text ',5,0,CanvasRenderer;RectTransform;Mon
 Assets/Scenes/GameplayUI.unity,1293,Text (Legacy),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4029,4711,
 Assets/Scenes/GameplayUI.unity,1294,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4346,4712,
 Assets/Scenes/GameplayUI.unity,1295,HouseTypeText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4441,4713,
-Assets/Scenes/GameplayUI.unity,1296,Level1,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LevelDisPlay.cs;MonoBehaviour,4347,4714,4105;4287;3864;3878
+Assets/Scenes/GameplayUI.unity,1296,Level1,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LevelDisPlay.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,4347,4714,4105;4287;3864;3878
 Assets/Scenes/GameplayUI.unity,1298,ConfirmDelete,5,0,CanvasRenderer;RectTransform;MonoBehaviour,4556,4715,4471;4282;4542;4400;4634
 Assets/Scenes/GameplayUI.unity,1301,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4214,4716,
 Assets/Scenes/GameplayUI.unity,1302,Text (2),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4802,4717,
@@ -1331,7 +1331,7 @@ Assets/Scenes/GameplayUI.unity,706844582,Text (Legacy),5,1,RectTransform;MonoBeh
 Assets/Scenes/GameplayUI.unity,708346075,Handle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,38828877,708346076,
 Assets/Scenes/GameplayUI.unity,725053343,Text Area,5,1,RectTransform;MonoBehaviour,705957816,725053344,131003758;1192240673
 Assets/Scenes/GameplayUI.unity,733560500,Code(TMP),5,1,RectTransform;CanvasRenderer;MonoBehaviour,38996092,733560501,
-Assets/Scenes/GameplayUI.unity,744667142,Level4,5,1,RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LevelDisPlay.cs;MonoBehaviour;CanvasRenderer,4347,744667143,780291575;563522231;837006134;519275059
+Assets/Scenes/GameplayUI.unity,744667142,Level4,5,1,MonoBehaviour:Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LevelDisPlay.cs;MonoBehaviour;CanvasRenderer,4347,744667143,780291575;563522231;837006134;519275059
 Assets/Scenes/GameplayUI.unity,746762246,EditBtn,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,1165928229,746762247,2056492763
 Assets/Scenes/GameplayUI.unity,751340030,Handle Slide Area,5,1,RectTransform,1622776008,751340031,1209849711
 Assets/Scenes/GameplayUI.unity,760892951,HostGame,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1910760106,760892952,1317397493;1623688282;1100387160;1257705015;1247638895
@@ -1346,7 +1346,7 @@ Assets/Scenes/GameplayUI.unity,850963362,Text Area,5,1,RectTransform;MonoBehavio
 Assets/Scenes/GameplayUI.unity,861269917,Viewport,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,845052065,861269918,1560642239
 Assets/Scenes/GameplayUI.unity,870493603,Text Area,5,1,RectTransform;MonoBehaviour,1100387160,870493604,1985310856;1468176669
 Assets/Scenes/GameplayUI.unity,891658938,Handle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1145358035,891658939,
-Assets/Scenes/GameplayUI.unity,937330540,Level3,5,1,RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LevelDisPlay.cs;MonoBehaviour;CanvasRenderer,4347,937330541,296298498;674367370;350426399;11852965
+Assets/Scenes/GameplayUI.unity,937330540,Level3,5,1,MonoBehaviour:Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LevelDisPlay.cs;MonoBehaviour;CanvasRenderer,4347,937330541,296298498;674367370;350426399;11852965
 Assets/Scenes/GameplayUI.unity,939135167,State,5,1,RectTransform;MonoBehaviour;CanvasRenderer,968704166,939135168,
 Assets/Scenes/GameplayUI.unity,947790163,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1249337654,947790164,
 Assets/Scenes/GameplayUI.unity,953539084,CardPanel,5,1,RectTransform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs;MonoBehaviour;CanvasRenderer,685088042,953539085,1607288483
@@ -1448,7 +1448,7 @@ Assets/Scenes/GameplayUI.unity,1719886222,Handle Slide Area,5,1,RectTransform,57
 Assets/Scenes/GameplayUI.unity,1750732877,Text Area,5,1,RectTransform;MonoBehaviour,1339219825,1750732878,1712034322;286900441
 Assets/Scenes/GameplayUI.unity,1760007165,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1567241260,1760007166,
 Assets/Scenes/GameplayUI.unity,1773168762,MapType,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1165928229,1773168763,
-Assets/Scenes/GameplayUI.unity,1789396817,Level2,5,1,RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LevelDisPlay.cs;MonoBehaviour;CanvasRenderer,4347,1789396818,414755174;1537126558;53438938;999894893
+Assets/Scenes/GameplayUI.unity,1789396817,Level2,5,1,MonoBehaviour:Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/LevelDisPlay.cs;MonoBehaviour;CanvasRenderer,4347,1789396818,414755174;1537126558;53438938;999894893
 Assets/Scenes/GameplayUI.unity,1791157662,Join(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,38996092,1791157663,
 Assets/Scenes/GameplayUI.unity,1855897971,JoinPortInputField(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer;MonoBehaviour,3860,1855897972,850963363
 Assets/Scenes/GameplayUI.unity,1857844045,Scroll View,5,1,RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,2115166159,1857844046,478170580;571732475

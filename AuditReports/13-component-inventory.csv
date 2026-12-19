@@ -12762,6 +12762,10 @@ Assets/Scenes/GameplayUI.unity,2015389939,,196579842,114,MonoBehaviour,Assets/Sc
 Assets/Scenes/GameplayUI.unity,498,ConfirmPanel,196579843,114,MonoBehaviour,Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs,1b2d4f6a8c0e4397b5d1f3a5260c8e74
 Assets/Scenes/GameplayUI.unity,1438,ReConnect,196579844,114,MonoBehaviour,Assets/Scripts/05_UI/ReConnectPresentationAdapter.cs,e9346d61bfcf4380b4824a6aef2ed78d
 Assets/Scenes/GameplayUI.unity,205016628,,196579845,114,MonoBehaviour,Assets/Scripts/05_UI/CodeUIPresentationAdapter.cs,9d2a5f8e7c1b4a63a0e9d5f2b8c7e614
+Assets/Scenes/GameplayUI.unity,1296,Level1,196579846,114,MonoBehaviour,Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,8b4e0a2d6c3f5b7e9a1d2c4f6b8e0a32
+Assets/Scenes/GameplayUI.unity,1789396817,,196579847,114,MonoBehaviour,Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,8b4e0a2d6c3f5b7e9a1d2c4f6b8e0a32
+Assets/Scenes/GameplayUI.unity,937330540,,196579848,114,MonoBehaviour,Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,8b4e0a2d6c3f5b7e9a1d2c4f6b8e0a32
+Assets/Scenes/GameplayUI.unity,744667142,,196579849,114,MonoBehaviour,Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,8b4e0a2d6c3f5b7e9a1d2c4f6b8e0a32
 Assets/Scenes/GameplayUI.unity,1263,group1,203046035,114,MonoBehaviour,,8a8695521f0d02e499659fee002a26c2
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),204584417,224,RectTransform,,
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),204584418,114,MonoBehaviour,,5f7201a12d95ffc409449d95f23cf332

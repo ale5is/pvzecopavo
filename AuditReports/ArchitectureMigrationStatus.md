@@ -329,3 +329,9 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 - Both MultiplayerCodePresentationMigration and CodeUIPresentationMigration passed Unity 2022.3.62f3; full ProjectAuditRunner passed with zero Missing Scripts and two known missing source SWF references.
 - Full Tools suite: 715/715 PASS; compileall PASS; SCRIPT_MAP indexes 697 C# files with zero missing GUIDs/catalog rows/stale rows. Exact graph: 12,884 rows and 9,131 scene-object edges.
 - Evidence: `AuditReports/76-codeui-presentation.md`; no Player build or broad gameplay Play Mode parity run.
+## LevelSelect card presentation adapters (2026-12-19)
+
+- Four `LevelDisPlay` controllers retain level-save state, pointer handling, lock decisions and audio; their 20 original view bindings moved into four same-object `LevelDisplayPresentationAdapter` components.
+- All original component IDs and references were validated after GameplayUI save/close/reopen. Unity ProjectAuditRunner passed; zero Missing Scripts and two known unresolved SWF refs.
+- Full Tools suite: 720/720 PASS; compileall PASS; SCRIPT_MAP indexes 700 C# files with zero missing GUIDs/catalog rows/stale rows. Exact graph: 12,892 rows / 9,135 scene-object edges.
+- Evidence: `AuditReports/77-leveldisplay-presentation.md`; no Player build or broad gameplay Play Mode parity run.

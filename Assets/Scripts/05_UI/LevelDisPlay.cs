@@ -1,18 +1,14 @@
 using SaveClass;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
-    public Image MapImage;
-    public Text LevelText;
-    public Image REnderer;
-    public Image LvCard;
-    public Transform LockImg;
-
     public LvSave lVInfo;
 
+    private ILevelDisplayPresentation presentation;
     private LevelSelector levelSelector;
     private LV lv;
     private bool isLocked;
@@ -23,6 +19,13 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     private void Awake()
     {
+        ILevelDisplayPresentation[] providers = GetComponents<MonoBehaviour>()
+            .OfType<ILevelDisplayPresentation>().ToArray();
+        if (providers.Length == 1)
+            presentation = providers[0];
+        else
+            Debug.LogError("[LevelDisPlay] Expected exactly one same-object level-card presentation provider.", this);
+
         levelSelector = LevelSelector.Instance;
         lv = LV.Instance;
     }
@@ -35,25 +38,16 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             lastInfo.PassNum <= 0 &&
             lastInfo.HardPNum <= 0;
 
-        if (LockImg != null)
-            LockImg.localScale = Vector3.one;
-
-        if (LvCard != null)
-            LvCard.color = LockedColor;
-
-        if (MapImage != null)
-            MapImage.color = LockedColor;
+        presentation?.SetLockVisible(true);
+        presentation?.SetCardColor(LockedColor);
+        presentation?.SetMapColor(LockedColor);
 
         if (info == null)
         {
-            if (LevelText != null)
-                LevelText.text = "暂无关卡";
-
-            if (LvCard != null)
-                LvCard.transform.localScale = Vector3.zero;
-
-            if (MapImage != null && NormalSprite.Instance != null)
-                MapImage.sprite = NormalSprite.Instance.YardDay;
+            presentation?.SetLevelText("暂无关卡");
+            presentation?.SetCardVisible(false);
+            if (NormalSprite.Instance != null)
+                presentation?.SetMapSprite(NormalSprite.Instance.YardDay);
 
             return;
         }
@@ -74,9 +68,9 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             isRun: false
         );
 
-        if (MapImage != null)
+        if (presentation != null)
         {
-            MapImage.sprite = lv.GetLvSprite();
+            presentation.SetMapSprite(lv.GetLvSprite());
 
             int seriesId = info.LvId / 10000;
             int categoryId = info.LvId % 10000 / 1000;
@@ -89,57 +83,48 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                 levelId >= 0 &&
                 levelId < NormalSprite.Instance.YardMiniGame.Count)
             {
-                MapImage.sprite =
-                    NormalSprite.Instance.YardMiniGame[levelId];
+                presentation.SetMapSprite(NormalSprite.Instance.YardMiniGame[levelId]);
             }
         }
 
-        if (LvCard != null)
-            LvCard.transform.localScale = Vector3.zero;
+        presentation?.SetCardVisible(false);
 
         if (lv.BootyPlant != PlantType.Nope)
         {
-            if (LvCard != null && SeedChooser.Instance != null)
+            if (presentation != null && SeedChooser.Instance != null)
             {
                 var cardInfo =
                     SeedChooser.Instance.GetCardInfo(lv.BootyPlant);
 
                 if (cardInfo != null)
                 {
-                    LvCard.sprite = cardInfo.OwnerSprite;
-                    LvCard.transform.localScale = Vector3.one;
+                    presentation.SetCardSprite(cardInfo.OwnerSprite);
+                    presentation.SetCardVisible(true);
                 }
                 else
                 {
-                    LvCard.transform.localScale = Vector3.zero;
+                    presentation.SetCardVisible(false);
                 }
             }
         }
 
-        if (LevelText != null)
-            LevelText.text = lv.LvName;
+        presentation?.SetLevelText(lv.LvName);
 
         if (levelSelector.SelectedLvSave != null &&
             levelSelector.SelectedLvSave.LvId == lVInfo.LvId)
         {
-            if (REnderer != null)
-                REnderer.color = SelectedColor;
+            presentation?.SetSelectionColor(SelectedColor);
         }
-        else if (REnderer != null)
+        else
         {
-            REnderer.color = WhiteColor;
+            presentation?.SetSelectionColor(WhiteColor);
         }
 
         if (!isLocked)
         {
-            if (LockImg != null)
-                LockImg.localScale = Vector3.zero;
-
-            if (MapImage != null)
-                MapImage.color = WhiteColor;
-
-            if (LvCard != null)
-                LvCard.color = WhiteColor;
+            presentation?.SetLockVisible(false);
+            presentation?.SetMapColor(WhiteColor);
+            presentation?.SetCardColor(WhiteColor);
         }
     }
 
@@ -178,8 +163,7 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
             levelSelector.SelectThis(this);
 
-            if (REnderer != null)
-                REnderer.color = SelectedColor;
+            presentation?.SetSelectionColor(SelectedColor);
         }
     }
 
@@ -187,8 +171,7 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     {
         if (lVInfo != null && !isLocked)
         {
-            if (REnderer != null)
-                REnderer.color = SelectedColor;
+            presentation?.SetSelectionColor(SelectedColor);
         }
     }
 
@@ -199,8 +182,7 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             (levelSelector.SelectedLvSave == null ||
              levelSelector.SelectedLvSave.LvId != lVInfo.LvId))
         {
-            if (REnderer != null)
-                REnderer.color = WhiteColor;
+            presentation?.SetSelectionColor(WhiteColor);
         }
     }
 

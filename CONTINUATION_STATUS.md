@@ -1077,3 +1077,10 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - `MultiplayerCodePresentationMigration` and new `CodeUIPresentationMigration` validate the adapter binding, exact original identities, Button lifecycle and scene save/close/reopen. Unity 2022.3.62f3 ProjectAuditRunner.RunBatch: PASS; exit 0; zero Missing Scripts; two known missing SWF references.
 - Full Python suite: 715/715 PASS; compileall Tools: PASS; SCRIPT_MAP: 697 C# files with zero missing GUIDs/catalog rows/stale rows. Exact graph: 12,884 rows / 9,131 scene-object edges.
 - Evidence: `AuditReports/76-codeui-presentation.md` and `AuditReports/UnityEditor/CodeUI-final-2026-12-19-retry3.log`. No Player build or broad gameplay Play Mode parity run.
+## LevelSelect card presentation extraction — 2026-12-19
+
+- Four LevelDisPlay controllers (IDs `6122`, `1789396819`, `937330542`, `744667144`) retain their level-save and pointer/audio behavior. Their 20 original visual bindings now live in four same-object LevelDisplayPresentationAdapter components (`196579846`–`196579849`) through `ILevelDisplayPresentation`.
+- Exact original targets for MapImage, LevelText, REnderer, LvCard and LockImg were preserved for all four cards; no hierarchy/layout move occurred.
+- Unity 2022.3.62f3 ProjectAuditRunner.RunBatch: PASS; four card adapters, exact IDs/references and GameplayUI save/close/reopen validated. Missing Scripts: 0; two original missing SWF references remain.
+- Full Tools suite: 720/720 PASS; compileall Tools: PASS; SCRIPT_MAP: 700 C# files, zero missing metadata GUIDs/catalog rows/stale rows. Exact graph: 12,892 rows / 9,135 scene-object edges.
+- Evidence: `AuditReports/77-leveldisplay-presentation.md` and `AuditReports/UnityEditor/LevelDisplay-final-2026-12-19.log`. No Player build or broad gameplay Play Mode parity run.

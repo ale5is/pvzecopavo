@@ -50,6 +50,7 @@ Assets/Editor/GlobalLightContextMigration.cs,GlobalLightContextMigration,,8
 Assets/Editor/GloveSeedBankContextMigration.cs,GloveSeedBankContextMigration,,7
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,GuestPlayerManagerSeedBankContextMigration,,7
 Assets/Editor/LevelDefinitionCatalogMigration.cs,LevelDefinitionCatalogMigration,,18
+Assets/Editor/LevelDisplayPresentationMigration.cs,LevelDisplayPresentationMigration,,12
 Assets/Editor/LevelPresentationAdapterMigration.cs,LevelPresentationAdapterMigration,,11
 Assets/Editor/LevelProgressStoreMigration.cs,LevelProgressStoreMigration,,11
 Assets/Editor/LogPanelPresentationRegistryMigration.cs,from,,15
@@ -341,9 +342,11 @@ Assets/Scripts/05_UI/FadeEffPanel.cs,FadeEffPanel,MonoBehaviour,6
 Assets/Scripts/05_UI/FpsDisplay.cs,FpsDisplay,MonoBehaviour,4
 Assets/Scripts/05_UI/Glove.cs,Glove,"MonoBehaviour, IPointerClickHandler, IEventSystemHandler, IPointerEnterHandler, IPointerExitHandler",6
 Assets/Scripts/05_UI/IConfirmPanelView.cs,IConfirmPanelView,,6
+Assets/Scripts/05_UI/ILevelDisplayPresentation.cs,ILevelDisplayPresentation,,3
 Assets/Scripts/05_UI/IMoreOptionPresentation.cs,IMoreOptionPresentation,,8
 Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,IPlantCardSeedBankContext,"IPlantPlacementContext, IZombiePlacementContext",5
-Assets/Scripts/05_UI/LevelDisPlay.cs,LevelDisPlay,"MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler",6
+Assets/Scripts/05_UI/LevelDisPlay.cs,LevelDisPlay,"MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler",7
+Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,LevelDisplayPresentationAdapter,"MonoBehaviour, ILevelDisplayPresentation",5
 Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,MonoBehaviour,7
 Assets/Scripts/05_UI/LogPanel.cs,LogPanel,"MonoBehaviour, ILogPanelPresentation",5
 Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs,LVStartEffectPresentationAdapter,"MonoBehaviour, ILVStartEffectPresentation",6
@@ -668,7 +671,7 @@ Assets/Scripts/03_Multiplayer/Messages/WeatherChange.cs,WeatherChange,,6
 Assets/Scripts/03_Multiplayer/Messages/ZombiePreview.cs,ZombiePreview,,7
 Assets/Scripts/03_Multiplayer/Messages/ZombieSpawn.cs,ZombieSpawn,,7
 Assets/Scripts/03_Multiplayer/Messages/ZombieSpawnApply.cs,ZombieSpawnApply,,7
-Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,CodeUI,MonoBehaviour,7
+Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,CodeUI,MonoBehaviour,6
 Assets/Scripts/03_Multiplayer/OnlineNetcode/EditorNullReferenceDetector.cs,EditorNullReferenceDetector,,6
 Assets/Scripts/03_Multiplayer/OnlineNetcode/HostButtonOnline.cs,HostButtonOnline,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ICodeUIPresentation.cs,ICodeUIPresentation,,4

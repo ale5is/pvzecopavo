@@ -172,6 +172,29 @@ MIGRATIONS = [
     },
 ]
 
+_LEVEL_DISPLAY_BINDINGS = {
+    "Level1": {"MapImage": ("Canvas/LevelSelect/Level1/Level1", "UnityEngine.UI.Image", "1202689332"), "LevelText": ("Canvas/LevelSelect/Level1/Text", "UnityEngine.UI.Text", "1466777412"), "REnderer": ("Canvas/LevelSelect/Level1/Level1", "UnityEngine.UI.Image", "1202689332"), "LvCard": ("Canvas/LevelSelect/Level1/lvCard", "UnityEngine.UI.Image", "3866"), "LockImg": ("Canvas/LevelSelect/Level1/lock", "UnityEngine.RectTransform", "3878")},
+    "Level2": {"MapImage": ("Canvas/LevelSelect/Level2/Level1", "UnityEngine.UI.Image", "414755175"), "LevelText": ("Canvas/LevelSelect/Level2/Text", "UnityEngine.UI.Text", "1537126559"), "REnderer": ("Canvas/LevelSelect/Level2/Level1", "UnityEngine.UI.Image", "414755175"), "LvCard": ("Canvas/LevelSelect/Level2/lvCard", "UnityEngine.UI.Image", "53438939"), "LockImg": ("Canvas/LevelSelect/Level2/lock", "UnityEngine.RectTransform", "999894893")},
+    "Level3": {"MapImage": ("Canvas/LevelSelect/Level3/Level1", "UnityEngine.UI.Image", "296298499"), "LevelText": ("Canvas/LevelSelect/Level3/Text", "UnityEngine.UI.Text", "674367371"), "REnderer": ("Canvas/LevelSelect/Level3/Level1", "UnityEngine.UI.Image", "296298499"), "LvCard": ("Canvas/LevelSelect/Level3/lvCard", "UnityEngine.UI.Image", "350426400"), "LockImg": ("Canvas/LevelSelect/Level3/lock", "UnityEngine.RectTransform", "11852965")},
+    "Level4": {"MapImage": ("Canvas/LevelSelect/Level4/Level1", "UnityEngine.UI.Image", "780291576"), "LevelText": ("Canvas/LevelSelect/Level4/Text", "UnityEngine.UI.Text", "563522232"), "REnderer": ("Canvas/LevelSelect/Level4/Level1", "UnityEngine.UI.Image", "780291576"), "LvCard": ("Canvas/LevelSelect/Level4/lvCard", "UnityEngine.UI.Image", "837006135"), "LockImg": ("Canvas/LevelSelect/Level4/lock", "UnityEngine.RectTransform", "519275059")},
+}
+for _level, _bindings in _LEVEL_DISPLAY_BINDINGS.items():
+    for _field, (_target_path, _target_type, _target_id) in _bindings.items():
+        MIGRATIONS.append({
+            "old_source": ("LevelDisPlay", _field),
+            "new_source": ("LevelDisplayPresentationAdapter", {
+                "MapImage": "mapImage", "LevelText": "levelText", "REnderer": "selectionRenderer",
+                "LvCard": "levelCard", "LockImg": "lockImage",
+            }[_field]),
+            "target_type": _target_type,
+            "target_path": _target_path,
+            "target_local_id": _target_id,
+            "source_path": "Canvas/LevelSelect/" + _level,
+            "source_subtree": "LevelSelect",
+            "target_subtree": "LevelSelect",
+            "dependency_class": "same Canvas subtree",
+        })
+
 REMOVED_FIELDS = {
     ("UIManager", "lvManager"),
     ("UIManager", "BattleUI"),
@@ -288,13 +311,17 @@ def refresh_text(raw_inventory, graph_rows):
         old_source = migration["old_source"]
         new_source = migration["new_source"]
         old_indices = [i for i, row in parsed_rows.items()
-                       if (row["source_component"], row["source_property"]) == old_source]
+                       if (row["source_component"], row["source_property"]) == old_source
+                       and row["source_gameobject_path"] == migration.get("source_path", "Canvas")]
         new_indices = [i for i, row in parsed_rows.items()
-                       if (row["source_component"], row["source_property"]) == new_source]
+                       if (row["source_component"], row["source_property"]) == new_source
+                       and row["source_gameobject_path"] == migration.get("source_path", "Canvas")]
         exact = [row for row in graph_rows
                  if row["scene_path"] == "Assets/Scenes/GameplayUI.unity"
                  and row["source_component_type"] == new_source[0]
-                 and row["property_path"] == new_source[1]]
+                 and row["property_path"] == new_source[1]
+                 and row["source_gameobject_path"] == migration.get("source_path", "Canvas")
+                 and row["target_gameobject_path"] == migration["target_path"]]
         if len(exact) != 1:
             raise ValueError("Expected exactly one exact graph binding for %r" % (new_source,))
         expected = refreshed_row(exact[0], migration)

@@ -929,12 +929,12 @@ Assets/Scripts/05_UI/Glove.cs,PlantGlove1,Sprite,public,,public-field-candidate,
 Assets/Scripts/05_UI/Glove.cs,PlantGlove2,Sprite,public,,public-field-candidate,20,
 Assets/Scripts/05_UI/Glove.cs,ZombieGlove1,Sprite,public,,public-field-candidate,22,
 Assets/Scripts/05_UI/Glove.cs,ZombieGlove2,Sprite,public,,public-field-candidate,24,
-Assets/Scripts/05_UI/LevelDisPlay.cs,MapImage,Image,public,,public-field-candidate,8,
-Assets/Scripts/05_UI/LevelDisPlay.cs,LevelText,Text,public,,public-field-candidate,9,
-Assets/Scripts/05_UI/LevelDisPlay.cs,REnderer,Image,public,,public-field-candidate,10,
-Assets/Scripts/05_UI/LevelDisPlay.cs,LvCard,Image,public,,public-field-candidate,11,
-Assets/Scripts/05_UI/LevelDisPlay.cs,LockImg,Transform,public,,public-field-candidate,12,
-Assets/Scripts/05_UI/LevelDisPlay.cs,lVInfo,LvSave,public,,public-field-candidate,14,
+Assets/Scripts/05_UI/LevelDisPlay.cs,lVInfo,LvSave,public,,public-field-candidate,9,
+Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,mapImage,Image,private,,SerializeField,7,[SerializeField]
+Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,levelText,Text,private,,SerializeField,8,[SerializeField]
+Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,selectionRenderer,Image,private,,SerializeField,9,[SerializeField]
+Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,levelCard,Image,private,,SerializeField,10,[SerializeField]
+Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,lockImage,Transform,private,,SerializeField,11,[SerializeField]
 Assets/Scripts/05_UI/LevelSelector.cs,DisPlay1,LevelDisPlay,public,,public-field-candidate,11,
 Assets/Scripts/05_UI/LevelSelector.cs,DisPlay2,LevelDisPlay,public,,public-field-candidate,12,
 Assets/Scripts/05_UI/LevelSelector.cs,DisPlay3,LevelDisPlay,public,,public-field-candidate,13,
@@ -2172,9 +2172,9 @@ Assets/Scripts/03_Multiplayer/Messages/ZombieSpawnApply.cs,plantType,PlantType,p
 Assets/Scripts/03_Multiplayer/Messages/ZombieSpawnApply.cs,Type,ZombieType,public,,public-field-candidate,13,
 Assets/Scripts/03_Multiplayer/Messages/ZombieSpawnApply.cs,GridPos,Vector2,public,,public-field-candidate,15,
 Assets/Scripts/03_Multiplayer/Messages/ZombieSpawnApply.cs,isRat,bool,public,,public-field-candidate,17,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,copyButton,Button,private,,SerializeField,9,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,copiedText,string,private,,SerializeField,10,[SerializeField]
-Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,copiedDuration,float,private,,SerializeField,11,[SerializeField]
+Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,copyButton,Button,private,,SerializeField,8,[SerializeField]
+Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,copiedText,string,private,,SerializeField,9,[SerializeField]
+Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,copiedDuration,float,private,,SerializeField,10,[SerializeField]
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,relayMaxConnections,int,private,,SerializeField,16,"[Header(""Relay configuration"")]
     [SerializeField, Range(1, 100)]"
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,IsOnline,bool,public,,public-field-candidate,27,

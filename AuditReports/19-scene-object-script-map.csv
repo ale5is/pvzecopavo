@@ -3485,6 +3485,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,1296,Level1,2,4347,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1296,Level1,2,4347,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1296,Level1,2,4347,MonoBehaviour,Assets/Scripts/05_UI/LevelDisPlay.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1296,Level1,2,4347,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,1296,Level1,2,4347,MonoBehaviour,Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1298,ConfirmDelete,2,4556,CanvasRenderer,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1298,ConfirmDelete,2,4556,RectTransform,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1298,ConfirmDelete,2,4556,MonoBehaviour,,0,5
@@ -4117,6 +4118,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,725053343,Text Area,4,705957816,MonoBe
 Assets/Scenes/GameplayUI.unity,914,Canvas,733560500,Code(TMP),3,38996092,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,733560500,Code(TMP),3,38996092,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,733560500,Code(TMP),3,38996092,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,744667142,Level4,2,4347,MonoBehaviour,Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,744667142,Level4,2,4347,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,744667142,Level4,2,4347,MonoBehaviour,Assets/Scripts/05_UI/LevelDisPlay.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,744667142,Level4,2,4347,MonoBehaviour,,1,5
@@ -4162,6 +4164,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,870493603,Text Area,4,1100387160,MonoB
 Assets/Scenes/GameplayUI.unity,914,Canvas,891658938,Handle,6,1145358035,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,891658938,Handle,6,1145358035,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,891658938,Handle,6,1145358035,CanvasRenderer,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,937330540,Level3,2,4347,MonoBehaviour,Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,937330540,Level3,2,4347,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,937330540,Level3,2,4347,MonoBehaviour,Assets/Scripts/05_UI/LevelDisPlay.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,937330540,Level3,2,4347,MonoBehaviour,,1,5
@@ -4478,6 +4481,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,1760007165,Placeholder,4,1567241260,Ca
 Assets/Scenes/GameplayUI.unity,914,Canvas,1773168762,MapType,3,1165928229,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1773168762,MapType,3,1165928229,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1773168762,MapType,3,1165928229,CanvasRenderer,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,1789396817,Level2,2,4347,MonoBehaviour,Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1789396817,Level2,2,4347,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1789396817,Level2,2,4347,MonoBehaviour,Assets/Scripts/05_UI/LevelDisPlay.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1789396817,Level2,2,4347,MonoBehaviour,,1,5
