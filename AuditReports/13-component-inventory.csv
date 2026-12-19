@@ -12782,6 +12782,10 @@ Assets/Scenes/GameplayUI.unity,231,EffPanel,196579864,114,MonoBehaviour,Assets/S
 Assets/Scenes/GameplayUI.unity,1367,Timetable,196579865,114,MonoBehaviour,Assets/Scripts/05_UI/TimetableViewAdapter.cs,d36bfed5d0114028ae6dad2c649bd770
 Assets/Scenes/GameplayUI.unity,486,SeedChooser,196579866,114,MonoBehaviour,Assets/Scripts/05_UI/ChooserPanelViewAdapter.cs,e6d7106097384486be695bc1afbffb1b
 Assets/Scenes/GameplayUI.unity,102,ZombieChooser,196579867,114,MonoBehaviour,Assets/Scripts/05_UI/ChooserPanelViewAdapter.cs,e6d7106097384486be695bc1afbffb1b
+Assets/Scenes/GameplayUI.unity,1556,PlayerShow,196579868,114,MonoBehaviour,Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,8e362783dcb14a89b6c303747ca5b050
+Assets/Scenes/GameplayUI.unity,475705161,,196579869,114,MonoBehaviour,Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,8e362783dcb14a89b6c303747ca5b050
+Assets/Scenes/GameplayUI.unity,1549315573,,196579870,114,MonoBehaviour,Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,8e362783dcb14a89b6c303747ca5b050
+Assets/Scenes/GameplayUI.unity,968704165,,196579871,114,MonoBehaviour,Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,8e362783dcb14a89b6c303747ca5b050
 Assets/Scenes/GameplayUI.unity,1263,group1,203046035,114,MonoBehaviour,,8a8695521f0d02e499659fee002a26c2
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),204584417,224,RectTransform,,
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),204584418,114,MonoBehaviour,,5f7201a12d95ffc409449d95f23cf332

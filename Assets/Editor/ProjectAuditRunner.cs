@@ -148,6 +148,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.GlobalEffectViewMigration.ValidateCurrentProject();
             Pavo.EditorAudit.TimetablePresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChooserPanelPresentationMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.PlayerShowPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.OutChatMessagePresentationRegistryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChatTextHistoryPresentationRegistryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.BattlePlayerRosterShovelPresentationMigration.ValidateCurrentProject();

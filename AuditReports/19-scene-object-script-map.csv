@@ -3907,6 +3907,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,1556,PlayerShow,3,4562,CanvasRenderer,
 Assets/Scenes/GameplayUI.unity,914,Canvas,1556,PlayerShow,3,4562,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1556,PlayerShow,3,4562,MonoBehaviour,Assets/Scripts/03_Multiplayer/PlayerShow.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1556,PlayerShow,3,4562,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,1556,PlayerShow,3,4562,MonoBehaviour,Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,11852964,lock,3,937330541,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,11852964,lock,3,937330541,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,11852964,lock,3,937330541,CanvasRenderer,,1,5
@@ -4040,6 +4041,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,431953532,ConfirmButton,3,321318970,Ca
 Assets/Scenes/GameplayUI.unity,914,Canvas,444202857,Placeholder,4,2114400729,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,444202857,Placeholder,4,2114400729,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,444202857,Placeholder,4,2114400729,RectTransform,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,475705161,PlayerShow2,3,4562,MonoBehaviour,Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,475705161,PlayerShow2,3,4562,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,475705161,PlayerShow2,3,4562,MonoBehaviour,Assets/Scripts/03_Multiplayer/PlayerShow.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,475705161,PlayerShow2,3,4562,MonoBehaviour,,1,5
@@ -4198,6 +4200,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,953539084,CardPanel,5,685088042,Canvas
 Assets/Scenes/GameplayUI.unity,914,Canvas,960693761,Port(TMP),3,3860,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,960693761,Port(TMP),3,3860,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,960693761,Port(TMP),3,3860,CanvasRenderer,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,968704165,PlayerShow4,3,4562,MonoBehaviour,Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,968704165,PlayerShow4,3,4562,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,968704165,PlayerShow4,3,4562,MonoBehaviour,Assets/Scripts/03_Multiplayer/PlayerShow.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,968704165,PlayerShow4,3,4562,MonoBehaviour,,1,5
@@ -4419,6 +4422,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,1537126557,Text,3,1789396818,RectTrans
 Assets/Scenes/GameplayUI.unity,914,Canvas,1537126557,Text,3,1789396818,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1537126557,Text,3,1789396818,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1544851341,Handle Slide Area,4,1154229532,RectTransform,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,1549315573,PlayerShow3,3,4562,MonoBehaviour,Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1549315573,PlayerShow3,3,4562,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1549315573,PlayerShow3,3,4562,MonoBehaviour,Assets/Scripts/03_Multiplayer/PlayerShow.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1549315573,PlayerShow3,3,4562,MonoBehaviour,,1,5

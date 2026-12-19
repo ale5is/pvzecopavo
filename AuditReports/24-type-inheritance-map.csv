@@ -100,6 +100,8 @@ Assets/Editor/PlantCardPlacementContextMigration.cs,PlantCardPlacementContextMig
 Assets/Editor/PlantCardPlacementContextMigration.cs,TestContext,IPlantCardSeedBankContext,9
 Assets/Editor/PlantManagerSeedBankContextMigration.cs,PlantManagerSeedBankContextMigration,,7
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,PlayerManagerSeedBankPresentationMigration,,7
+Assets/Editor/PlayerShowPresentationMigration.cs,PlayerShowPresentationMigration,,18
+Assets/Editor/PlayerShowPresentationMigration.cs,Binding,,22
 Assets/Editor/ProfileStorageServiceMigration.cs,ProfileStorageServiceMigration,,12
 Assets/Editor/ProjectAuditRunner.cs,ProjectAuditRunner,,20
 Assets/Editor/PvPSelectorPresentationMigration.cs,PvPSelectorPresentationMigration,,13
@@ -378,6 +380,7 @@ Assets/Scripts/05_UI/ILevelSelectorPresentation.cs,ILevelSelectorPresentation,,3
 Assets/Scripts/05_UI/ILogPanelView.cs,ILogPanelView,,3
 Assets/Scripts/05_UI/IMoreOptionPresentation.cs,IMoreOptionPresentation,,8
 Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,IPlantCardSeedBankContext,"IPlantPlacementContext, IZombiePlacementContext",5
+Assets/Scripts/05_UI/IPlayerShowView.cs,IPlayerShowView,,3
 Assets/Scripts/05_UI/ISetPanelView.cs,ISetPanelView,,7
 Assets/Scripts/05_UI/LevelDisPlay.cs,LevelDisPlay,"MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler",7
 Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,LevelDisplayPresentationAdapter,"MonoBehaviour, ILevelDisplayPresentation",5
@@ -396,6 +399,7 @@ Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,MultiplayerConnectionF
 Assets/Scripts/05_UI/NextWaveBtn.cs,NextWaveBtn,MonoBehaviour,4
 Assets/Scripts/05_UI/OverPanel.cs,OverPanel,"MonoBehaviour, IOverPanelPresentation",3
 Assets/Scripts/05_UI/PlantCard.cs,PlantCard,"MonoBehaviour, ISeedBankCooldownCard, ISeedBankSelectedCard, IDropCardLifecycleItem, IDropCardSpawnedCard, ISeedBankCardSelectionSlot, ISeedBankCardSlotAvailability",7
+Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,PlayerShowViewAdapter,"MonoBehaviour, IPlayerShowView",5
 Assets/Scripts/05_UI/ReConnectPresentationAdapter.cs,ReConnectPresentationAdapter,"MonoBehaviour, IReConnectPresentation",7
 Assets/Scripts/05_UI/SaveOption.cs,SaveOption,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",7
 Assets/Scripts/05_UI/SeedBank.cs,SeedBank,"MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IPlayerManagerSeedBankContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, IPlantManagerSeedBankContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, ISeedBankResourceAnchorContext, IDropCardSpawnReceiver",6

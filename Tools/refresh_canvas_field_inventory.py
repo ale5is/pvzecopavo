@@ -654,6 +654,35 @@ for _old_field, _new_field, _target_path, _target_type, _target_id in _ZOMBIE_CH
         "dependency_class": "same Canvas subtree",
     })
 
+_PLAYER_SHOW_VIEW_BINDINGS = (
+    ("Canvas/Battle/PlayerList/PlayerShow", "State", "state", "Canvas/Battle/PlayerList/PlayerShow/State", "UnityEngine.UI.Image", "329622703"),
+    ("Canvas/Battle/PlayerList/PlayerShow", "MapSprite", "mapSprite", "Canvas/Battle/PlayerList/PlayerShow/MapSprite", "UnityEngine.UI.Image", "927588019"),
+    ("Canvas/Battle/PlayerList/PlayerShow", "nameText", "nameText", "Canvas/Battle/PlayerList/PlayerShow/PlayerName", "UnityEngine.UI.Text", "2093904594"),
+    ("Canvas/Battle/PlayerList/PlayerShow2", "State", "state", "Canvas/Battle/PlayerList/PlayerShow2/State", "UnityEngine.UI.Image", "1437482179"),
+    ("Canvas/Battle/PlayerList/PlayerShow2", "MapSprite", "mapSprite", "Canvas/Battle/PlayerList/PlayerShow2/MapSprite", "UnityEngine.UI.Image", "1202553517"),
+    ("Canvas/Battle/PlayerList/PlayerShow2", "nameText", "nameText", "Canvas/Battle/PlayerList/PlayerShow2/PlayerName", "UnityEngine.UI.Text", "1606813771"),
+    ("Canvas/Battle/PlayerList/PlayerShow3", "State", "state", "Canvas/Battle/PlayerList/PlayerShow3/State", "UnityEngine.UI.Image", "1324607855"),
+    ("Canvas/Battle/PlayerList/PlayerShow3", "MapSprite", "mapSprite", "Canvas/Battle/PlayerList/PlayerShow3/MapSprite", "UnityEngine.UI.Image", "2067683584"),
+    ("Canvas/Battle/PlayerList/PlayerShow3", "nameText", "nameText", "Canvas/Battle/PlayerList/PlayerShow3/PlayerName", "UnityEngine.UI.Text", "1482706695"),
+    ("Canvas/Battle/PlayerList/PlayerShow4", "State", "state", "Canvas/Battle/PlayerList/PlayerShow4/State", "UnityEngine.UI.Image", "939135169"),
+    ("Canvas/Battle/PlayerList/PlayerShow4", "MapSprite", "mapSprite", "Canvas/Battle/PlayerList/PlayerShow4/MapSprite", "UnityEngine.UI.Image", "1063993273"),
+    ("Canvas/Battle/PlayerList/PlayerShow4", "nameText", "nameText", "Canvas/Battle/PlayerList/PlayerShow4/PlayerName", "UnityEngine.UI.Text", "769108209"),
+)
+for _source_path, _old_field, _new_field, _target_path, _target_type, _target_id in _PLAYER_SHOW_VIEW_BINDINGS:
+    MIGRATIONS.append({
+        "old_source": ("PlayerShow", _old_field),
+        "new_source": ("PlayerShowViewAdapter", _new_field),
+        "old_source_path": _source_path,
+        "new_source_path": _source_path,
+        "source_path": _source_path,
+        "source_subtree": "Battle",
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "target_type": _target_type,
+        "target_subtree": "Battle",
+        "dependency_class": "same Canvas subtree",
+    })
+
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("ChatTextGroup", "ChatTextPrefab"),
     "new_source": ("ChatTextGroupPresentationAdapter", "chatTextPrefab"),

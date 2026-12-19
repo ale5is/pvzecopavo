@@ -4,17 +4,69 @@ using UnityEngine.UI;
 
 public class PlayerShow : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler
 {
-    public Image State;
+    private IPlayerShowView view;
+    private bool viewResolved;
 
-    public Image MapSprite;
+    private IPlayerShowView View
+    {
+        get
+        {
+            if (!viewResolved)
+                ResolveView();
+            return view;
+        }
+    }
 
-    public Text nameText;
+    public Image State
+    {
+        get => View != null ? View.State : null;
+        set { if (View != null) View.State = value; }
+    }
+
+    public Image MapSprite
+    {
+        get => View != null ? View.MapSprite : null;
+        set { if (View != null) View.MapSprite = value; }
+    }
+
+    public Text nameText
+    {
+        get => View != null ? View.NameText : null;
+        set { if (View != null) View.NameText = value; }
+    }
 
     public OnlineSeedBank SeedBank;
 
     public PlantBase plantInGrid;
 
     public ZombieBase zombieInGrid;
+
+    private void ResolveView()
+    {
+        if (viewResolved)
+            return;
+
+        viewResolved = true;
+        MonoBehaviour[] components = GetComponents<MonoBehaviour>();
+        for (int i = 0; i < components.Length; i++)
+        {
+            IPlayerShowView candidate = components[i] as IPlayerShowView;
+            if (candidate == null)
+                continue;
+
+            if (view != null)
+            {
+                view = null;
+                Debug.LogError("[PlayerShow] Expected exactly one same-object player-show view provider.", this);
+                return;
+            }
+
+            view = candidate;
+        }
+
+        if (view == null)
+            Debug.LogError("[PlayerShow] Expected exactly one same-object player-show view provider.", this);
+    }
 
     public Animator GridSeletor => MultiplayerScenePresentationRegistry.Current != null
         ? MultiplayerScenePresentationRegistry.Current.GridSelector

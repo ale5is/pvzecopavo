@@ -15298,6 +15298,7 @@ GameObject:
   - component: {fileID: 3826}
   - component: {fileID: 6341}
   - component: {fileID: 6339}
+  - component: {fileID: 196579868}
   m_Layer: 5
   m_Name: PlayerShow
   m_TagString: Untagged
@@ -52189,9 +52190,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 551086ababdf45166ceddb30fe3d6798, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  State: {fileID: 329622703}
-  MapSprite: {fileID: 927588019}
-  nameText: {fileID: 2093904594}
   SeedBank: {fileID: 5841}
   plantInGrid: {fileID: 0}
   zombieInGrid: {fileID: 0}
@@ -56366,6 +56364,66 @@ MonoBehaviour:
   changeChooserButton: {fileID: 3993}
   callButton: {fileID: 4097}
   lookGroundButton: {fileID: 4834}
+--- !u!114 &196579868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e362783dcb14a89b6c303747ca5b050, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  state: {fileID: 329622703}
+  mapSprite: {fileID: 927588019}
+  nameText: {fileID: 2093904594}
+--- !u!114 &196579869
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 475705161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e362783dcb14a89b6c303747ca5b050, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  state: {fileID: 1437482179}
+  mapSprite: {fileID: 1202553517}
+  nameText: {fileID: 1606813771}
+--- !u!114 &196579870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549315573}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e362783dcb14a89b6c303747ca5b050, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  state: {fileID: 1324607855}
+  mapSprite: {fileID: 2067683584}
+  nameText: {fileID: 1482706695}
+--- !u!114 &196579871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 968704165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e362783dcb14a89b6c303747ca5b050, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  state: {fileID: 939135169}
+  mapSprite: {fileID: 1063993273}
+  nameText: {fileID: 769108209}
 --- !u!114 &203046035
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -61288,6 +61346,7 @@ GameObject:
   - component: {fileID: 475705165}
   - component: {fileID: 475705164}
   - component: {fileID: 475705163}
+  - component: {fileID: 196579869}
   m_Layer: 5
   m_Name: PlayerShow2
   m_TagString: Untagged
@@ -61330,9 +61389,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 551086ababdf45166ceddb30fe3d6798, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  State: {fileID: 1437482179}
-  MapSprite: {fileID: 1202553517}
-  nameText: {fileID: 1606813771}
   SeedBank: {fileID: 71418995}
   plantInGrid: {fileID: 0}
   zombieInGrid: {fileID: 0}
@@ -71862,6 +71918,7 @@ GameObject:
   - component: {fileID: 968704169}
   - component: {fileID: 968704168}
   - component: {fileID: 968704167}
+  - component: {fileID: 196579871}
   m_Layer: 5
   m_Name: PlayerShow4
   m_TagString: Untagged
@@ -71904,9 +71961,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 551086ababdf45166ceddb30fe3d6798, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  State: {fileID: 939135169}
-  MapSprite: {fileID: 1063993273}
-  nameText: {fileID: 769108209}
   SeedBank: {fileID: 1341827512}
   plantInGrid: {fileID: 0}
   zombieInGrid: {fileID: 0}
@@ -85193,6 +85247,7 @@ GameObject:
   - component: {fileID: 1549315577}
   - component: {fileID: 1549315576}
   - component: {fileID: 1549315575}
+  - component: {fileID: 196579870}
   m_Layer: 5
   m_Name: PlayerShow3
   m_TagString: Untagged
@@ -85235,9 +85290,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 551086ababdf45166ceddb30fe3d6798, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  State: {fileID: 1324607855}
-  MapSprite: {fileID: 2067683584}
-  nameText: {fileID: 1482706695}
   SeedBank: {fileID: 953539086}
   plantInGrid: {fileID: 0}
   zombieInGrid: {fileID: 0}
