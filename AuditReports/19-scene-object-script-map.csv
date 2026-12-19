@@ -2145,6 +2145,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,573,QuitButton,3,4391,MonoBehaviour,,1
 Assets/Scenes/GameplayUI.unity,914,Canvas,574,FlagMeter,2,4619,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,574,FlagMeter,2,4619,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,574,FlagMeter,2,4619,MonoBehaviour,Assets/Scripts/01_Gameplay/World/FlagMeter.cs,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,574,FlagMeter,2,4619,MonoBehaviour,Assets/Scripts/01_Gameplay/World/FlagMeterViewAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,574,FlagMeter,2,4619,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,576,TitleText,4,4079,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,576,TitleText,4,4079,RectTransform,,1,5

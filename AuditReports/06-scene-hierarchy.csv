@@ -732,7 +732,7 @@ Assets/Scenes/GameplayUI.unity,569,TitleText,5,1,CanvasRenderer;RectTransform;Mo
 Assets/Scenes/GameplayUI.unity,570,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4404,4224,
 Assets/Scenes/GameplayUI.unity,571,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3945,4225,
 Assets/Scenes/GameplayUI.unity,573,QuitButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4391,4226,4101
-Assets/Scenes/GameplayUI.unity,574,FlagMeter,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/FlagMeter.cs;MonoBehaviour,4619,4227,4797;4682;4827;4454;4298;4858;3894;4321;4403
+Assets/Scenes/GameplayUI.unity,574,FlagMeter,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/FlagMeter.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/FlagMeterViewAdapter.cs;MonoBehaviour,4619,4227,4797;4682;4827;4454;4298;4858;3894;4321;4403
 Assets/Scenes/GameplayUI.unity,576,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4079,4228,
 Assets/Scenes/GameplayUI.unity,578,EditUser,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4556,4229,
 Assets/Scenes/GameplayUI.unity,579,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4770,4230,

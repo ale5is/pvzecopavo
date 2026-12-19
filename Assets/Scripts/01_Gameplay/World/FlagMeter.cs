@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using SocketSave;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,26 +17,23 @@ public class FlagMeter : MonoBehaviour
     private LV lv => LV.Instance;
     private OnlineNetworkServer socketServer => OnlineNetworkServer.Instance;
 
+    private IFlagMeterView view;
+
     [Header("Prefabs")]
     [SerializeField] private LVFlag lvFlagPrefab;
 
-    [Header("UI")]
-    [SerializeField] private Image Head;
-    [SerializeField] private Image MaskImg;
-
-    [SerializeField] public RectTransform SizeMark1;
-    [SerializeField] public RectTransform SizeMark2;
-    [SerializeField] public RectTransform SizeMark3;
-
-    [SerializeField] public Text name1;
-    [SerializeField] public Text name2;
-    [SerializeField] public Text name3;
-
-    [SerializeField] public Text LvSpText1;
-    [SerializeField] public Text LvSpText2;
-    [SerializeField] public Text LvSpText3;
-
-    [SerializeField] public Text NextSubLvText;
+    private Image Head => view != null ? view.Head : null;
+    private Image MaskImg => view != null ? view.MaskImg : null;
+    private RectTransform SizeMark1 => view != null ? view.SizeMark1 : null;
+    private RectTransform SizeMark2 => view != null ? view.SizeMark2 : null;
+    private RectTransform SizeMark3 => view != null ? view.SizeMark3 : null;
+    private Text name1 => view != null ? view.Name1 : null;
+    private Text name2 => view != null ? view.Name2 : null;
+    private Text name3 => view != null ? view.Name3 : null;
+    private Text LvSpText1 => view != null ? view.LvSpText1 : null;
+    private Text LvSpText2 => view != null ? view.LvSpText2 : null;
+    private Text LvSpText3 => view != null ? view.LvSpText3 : null;
+    private Text NextSubLvText => view != null ? view.NextSubLvText : null;
 
     // =========================================================
     // DATOS
@@ -53,6 +51,17 @@ public class FlagMeter : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+
+        IFlagMeterView[] views = GetComponents<MonoBehaviour>()
+            .OfType<IFlagMeterView>().ToArray();
+        if (views.Length != 1)
+        {
+            Debug.LogError("[FlagMeter] Expected exactly one same-object FlagMeter view provider.", this);
+        }
+        else
+        {
+            view = views[0];
+        }
     }
 
     private void Start()

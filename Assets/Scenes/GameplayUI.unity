@@ -5692,6 +5692,7 @@ GameObject:
   - component: {fileID: 3252}
   - component: {fileID: 5431}
   - component: {fileID: 5428}
+  - component: {fileID: 196579860}
   m_Layer: 5
   m_Name: FlagMeter
   m_TagString: Untagged
@@ -46108,18 +46109,30 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   lvFlagPrefab: {fileID: 114703437598541787, guid: a4f71e517825f4c4c963634c79941773, type: 3}
-  Head: {fileID: 1330785236}
-  MaskImg: {fileID: 1082318308}
-  SizeMark1: {fileID: 4858}
-  SizeMark2: {fileID: 3894}
-  SizeMark3: {fileID: 4321}
+--- !u!114 &196579860
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d9f1a3b5c6e4a82b4d6f8c0132e5a79, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  head: {fileID: 1330785236}
+  maskImg: {fileID: 1082318308}
+  sizeMark1: {fileID: 4858}
+  sizeMark2: {fileID: 3894}
+  sizeMark3: {fileID: 4321}
   name1: {fileID: 795245468}
   name2: {fileID: 912737642}
   name3: {fileID: 1235774095}
-  LvSpText1: {fileID: 1431906639}
-  LvSpText2: {fileID: 1213788410}
-  LvSpText3: {fileID: 4150}
-  NextSubLvText: {fileID: 945275252}
+  lvSpText1: {fileID: 1431906639}
+  lvSpText2: {fileID: 1213788410}
+  lvSpText3: {fileID: 4150}
+  nextSubLvText: {fileID: 945275252}
 --- !u!114 &5429
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -33,6 +33,7 @@ Assets/Editor/DropCardSpawnServiceMigration.cs,DropCardSpawnServiceMigration,,7
 Assets/Editor/DropCardSpawnServiceMigration.cs,TestCard,IDropCardSpawnedCard,9
 Assets/Editor/DropCardSpawnServiceMigration.cs,TestReceiver,IDropCardSpawnReceiver,14
 Assets/Editor/EditUserPresentationMigration.cs,EditUserPresentationMigration,,17
+Assets/Editor/FlagMeterPresentationMigration.cs,FlagMeterPresentationMigration,,19
 Assets/Editor/FrontendCatalogSceneMigration.cs,FrontendCatalogSceneMigration,,18
 Assets/Editor/FrontendCatalogSceneMigration.cs,ObjectSnapshot,,37
 Assets/Editor/FrontendCatalogSceneMigration.cs,ReferenceSnapshot,,50
@@ -530,7 +531,8 @@ Assets/Scripts/01_Gameplay/World/CustomMapPanelPresentationAdapter.cs,CustomMapP
 Assets/Scripts/01_Gameplay/World/CustomTile.cs,CustomTile,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/CustomYard.cs,CustomYard,MapBase,7
 Assets/Scripts/01_Gameplay/World/FallHail.cs,FallHail,MonoBehaviour,4
-Assets/Scripts/01_Gameplay/World/FlagMeter.cs,FlagMeter,MonoBehaviour,6
+Assets/Scripts/01_Gameplay/World/FlagMeter.cs,FlagMeter,MonoBehaviour,7
+Assets/Scripts/01_Gameplay/World/FlagMeterViewAdapter.cs,FlagMeterViewAdapter,"MonoBehaviour, IFlagMeterView",8
 Assets/Scripts/01_Gameplay/World/Fog.cs,Fog,MonoBehaviour,5
 Assets/Scripts/01_Gameplay/World/Fog.cs,SubFrog,,7
 Assets/Scripts/01_Gameplay/World/FrontYard.cs,FrontYard,MapBase,6
@@ -542,6 +544,7 @@ Assets/Scripts/01_Gameplay/World/Grid.cs,Grid,,5
 Assets/Scripts/01_Gameplay/World/GridSelector.cs,GridSelector,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/World/Iceroad.cs,Iceroad,MonoBehaviour,5
 Assets/Scripts/01_Gameplay/World/ICustomMapPanelView.cs,ICustomMapPanelView,,4
+Assets/Scripts/01_Gameplay/World/IFlagMeterView.cs,IFlagMeterView,,7
 Assets/Scripts/01_Gameplay/World/Ladder.cs,Ladder,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/World/LawnMower.cs,LawnMower,MonoBehaviour,7
 Assets/Scripts/01_Gameplay/World/LevelDefinitionCatalog.cs,LevelDefinitionCatalog,,7

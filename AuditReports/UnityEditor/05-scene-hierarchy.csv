@@ -2340,6 +2340,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/FlagMeter",True,False,5,"Untagged","(728, -675, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/FlagMeter",True,False,5,"Untagged","(728, -675, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/FlagMeter",True,False,5,"Untagged","(728, -675, 0)","(0, 0, 0)","(1, 1, 1)","FlagMeter","Assets/Scripts/01_Gameplay/World/FlagMeter.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/FlagMeter",True,False,5,"Untagged","(728, -675, 0)","(0, 0, 0)","(1, 1, 1)","FlagMeterViewAdapter","Assets/Scripts/01_Gameplay/World/FlagMeterViewAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/FlagMeter/Flag",True,False,5,"Untagged","(-308, 1.5, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/FlagMeter/FullMeter",True,False,5,"Untagged","(0.0106506348, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/FlagMeter/FullMeter",True,False,5,"Untagged","(0.0106506348, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.CanvasRenderer",""

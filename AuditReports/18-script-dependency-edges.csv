@@ -183,6 +183,11 @@ Assets/Editor/EditUserPresentationMigration.cs,Assets/Scripts/00_Core/ChooseSave
 Assets/Editor/EditUserPresentationMigration.cs,Assets/Scripts/00_Core/EditUser.cs,type-reference,EditUser,4,
 Assets/Editor/EditUserPresentationMigration.cs,Assets/Scripts/00_Core/EditUserPresentationAdapter.cs,type-reference,EditUserPresentationAdapter,2,
 Assets/Editor/EditUserPresentationMigration.cs,Assets/Scripts/00_Core/IEditUserPresentation.cs,type-reference,IEditUserPresentation,2,
+Assets/Editor/FlagMeterPresentationMigration.cs,Assets/Scripts/01_Gameplay/World/FlagMeter.cs,singleton-reference,FlagMeter,1,133
+Assets/Editor/FlagMeterPresentationMigration.cs,Assets/Scripts/01_Gameplay/World/FlagMeter.cs,type-reference,FlagMeter,6,
+Assets/Editor/FlagMeterPresentationMigration.cs,Assets/Scripts/01_Gameplay/World/FlagMeterViewAdapter.cs,type-reference,FlagMeterViewAdapter,3,
+Assets/Editor/FlagMeterPresentationMigration.cs,Assets/Scripts/01_Gameplay/World/IFlagMeterView.cs,type-reference,IFlagMeterView,1,
+Assets/Editor/FlagMeterPresentationMigration.cs,Assets/Scripts/01_Gameplay/World/LVFlag.cs,type-reference,LVFlag,5,
 Assets/Editor/GameManagerBootSceneMigration.cs,Assets/Scripts/00_Core/BootLoader/BootLoader.cs,type-reference,BootLoader,1,
 Assets/Editor/GameManagerBootSceneMigration.cs,Assets/Scripts/00_Core/ChooseSave.cs,type-reference,ChooseSave,1,
 Assets/Editor/GameManagerBootSceneMigration.cs,Assets/Scripts/00_Core/GameManager.cs,component-lookup,GameManager,1,44
@@ -638,6 +643,8 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/DropCardSpawnServiceMigration.
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/DropCardSpawnServiceMigration.cs,type-reference,DropCardSpawnServiceMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/EditUserPresentationMigration.cs,static-type-call,EditUserPresentationMigration.ValidateCurrentProject,1,71
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/EditUserPresentationMigration.cs,type-reference,EditUserPresentationMigration,1,
+Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/FlagMeterPresentationMigration.cs,static-type-call,FlagMeterPresentationMigration.ValidateCurrentProject,1,71
+Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/FlagMeterPresentationMigration.cs,type-reference,FlagMeterPresentationMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/GLES2ShaderBuildProbe.cs,static-type-call,GLES2ShaderBuildProbe.RestoreAndroidGraphicsProjectBaseline,1,22
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/GLES2ShaderBuildProbe.cs,type-reference,GLES2ShaderBuildProbe,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/GameManagerBootSceneMigration.cs,static-type-call,GameManagerBootSceneMigration.ValidateCurrentProject,1,71
@@ -757,7 +764,7 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/WorldLightingSceneMigration.cs
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/WorldRuntimeSceneMigration.cs,static-type-call,WorldRuntimeSceneMigration.ValidateCurrentProject,1,71
 Assets/Editor/ProjectAuditRunner.cs,Assets/Editor/WorldRuntimeSceneMigration.cs,type-reference,WorldRuntimeSceneMigration,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/GameManager.cs,type-reference,GameManager,1,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,static-type-call,LegacyWindowsStorageMigrator.Migrate,1,550
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,static-type-call,LegacyWindowsStorageMigrator.Migrate,1,551
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,type-reference,LegacyWindowsStorageMigrator,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,type-reference,MigrationResult,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/01_Gameplay/World/FrontYard.cs,type-reference,FrontYard,1,
@@ -793,11 +800,11 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Messages/SynGr
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Messages/TimetableSyn.cs,type-reference,TimetableSyn,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Messages/VaseSpawn.cs,type-reference,VaseSpawn,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Messages/WaitReconnectBag.cs,type-reference,WaitReconnectBag,1,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,static-type-call,LanTransportSecurity.ConfigureRelay,1,736
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,static-type-call,LanTransportSecurity.TryConfigureDirectClient,1,736
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,static-type-call,LanTransportSecurity.TryConfigureDirectHost,1,736
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,static-type-call,LanTransportSecurity.ConfigureRelay,1,737
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,static-type-call,LanTransportSecurity.TryConfigureDirectClient,1,737
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,static-type-call,LanTransportSecurity.TryConfigureDirectHost,1,737
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,type-reference,LanTransportSecurity,1,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,static-type-call,LoadLVBagValidator.TryValidate,1,478
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,static-type-call,LoadLVBagValidator.TryValidate,1,479
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,type-reference,LoadLVBagValidator,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/BankType.cs,type-reference,BankType,2,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/BgmType.cs,type-reference,BgmType,1,
@@ -807,8 +814,8 @@ Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/MapType.cs,type-refe
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/SeedBankType.cs,type-reference,SeedBankType,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/VaseType.cs,type-reference,VaseType,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/06_Types/ZombieType.cs,type-reference,ZombieType,2,
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Frame,1,794
-Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Sequence,1,794
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Frame,1,795
+Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,static-type-call,SwfClipAsset.Sequence,1,795
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,Frame,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,Sequence,1,
 Assets/Editor/ProjectAuditRunner.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,type-reference,SwfClipAsset,1,
@@ -3291,6 +3298,7 @@ Assets/Scripts/01_Gameplay/World/FallHail.cs,Assets/Scripts/01_Gameplay/World/Ma
 Assets/Scripts/01_Gameplay/World/FallHail.cs,Assets/Scripts/01_Gameplay/World/PoolManager.cs,singleton-reference,PoolManager,3,20;39;61
 Assets/Scripts/01_Gameplay/World/FallHail.cs,Assets/Scripts/01_Gameplay/World/PoolManager.cs,type-reference,PoolManager,3,
 Assets/Scripts/01_Gameplay/World/FallHail.cs,Assets/Scripts/01_Gameplay/Zombies/ZombieBase.cs,type-reference,ZombieBase,1,
+Assets/Scripts/01_Gameplay/World/FlagMeter.cs,Assets/Scripts/01_Gameplay/World/IFlagMeterView.cs,type-reference,IFlagMeterView,1,
 Assets/Scripts/01_Gameplay/World/FlagMeter.cs,Assets/Scripts/01_Gameplay/World/LVFlag.cs,type-reference,LVFlag,1,
 Assets/Scripts/01_Gameplay/World/FlagMeter.cs,Assets/Scripts/03_Multiplayer/Messages/FlagMeterSyn.cs,type-reference,FlagMeterSyn,2,
 Assets/Scripts/01_Gameplay/World/FlagMeter.cs,Assets/Scripts/06_Types/LVType.cs,type-reference,LVType,1,

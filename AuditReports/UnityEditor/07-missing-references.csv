@@ -37002,18 +37002,21 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","m_GameObject","FlagMeter","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","m_Script","FlagMeter","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/FlagMeter.cs","958ba7cf48b461732796a07259fa2aed",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","lvFlagPrefab","LVFlag","LVFlag","Assets/GameObject/LVFlag.prefab","a4f71e517825f4c4c963634c79941773",114703437598541787,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","Head","Head","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","MaskImg","FullMeter","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","SizeMark1","Mark1","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","SizeMark2","Mark2","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","SizeMark3","Mark3","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","name1","LvText2","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","name2","LvText1","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","name3","LvText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","LvSpText1","SpLvText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","LvSpText2","LvText2 (1)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","LvSpText3","LvText2 (2)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeter","NextSubLvText","NextSubLv","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","Assets/Scripts/01_Gameplay/World/FlagMeterViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","m_GameObject","FlagMeter","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","m_Script","FlagMeterViewAdapter","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/FlagMeterViewAdapter.cs","7d9f1a3b5c6e4a82b4d6f8c0132e5a79",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","head","Head","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","maskImg","FullMeter","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","sizeMark1","Mark1","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","sizeMark2","Mark2","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","sizeMark3","Mark3","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","name1","LvText2","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","name2","LvText1","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","name3","LvText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","lvSpText1","SpLvText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","lvSpText2","LvText2 (1)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","lvSpText3","LvText2 (2)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter","FlagMeterViewAdapter","nextSubLvText","NextSubLv","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter/Flag","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter/Flag","UnityEngine.RectTransform","m_GameObject","Flag","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/FlagMeter/Flag","UnityEngine.RectTransform","m_Father","FlagMeter","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

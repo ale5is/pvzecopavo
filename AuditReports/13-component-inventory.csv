@@ -12405,6 +12405,7 @@ Assets/Scenes/GameplayUI.unity,556,card (35),5408,114,MonoBehaviour,,fe87c0e1cc2
 Assets/Scenes/GameplayUI.unity,559,card (38),5410,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardNC.cs,9b65038fc415d893e0795e6792e1a6ab
 Assets/Scenes/GameplayUI.unity,559,card (38),5411,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/GameplayUI.unity,574,FlagMeter,5428,114,MonoBehaviour,Assets/Scripts/01_Gameplay/World/FlagMeter.cs,958ba7cf48b461732796a07259fa2aed
+Assets/Scenes/GameplayUI.unity,574,FlagMeter,196579860,114,MonoBehaviour,Assets/Scripts/01_Gameplay/World/FlagMeterViewAdapter.cs,7d9f1a3b5c6e4a82b4d6f8c0132e5a79
 Assets/Scenes/GameplayUI.unity,573,QuitButton,5429,114,MonoBehaviour,,4e29b1a8efbd4b44bb3f3716e73f07ff
 Assets/Scenes/GameplayUI.unity,573,QuitButton,5430,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/GameplayUI.unity,574,FlagMeter,5431,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
@@ -12600,6 +12601,7 @@ Assets/Scenes/GameplayUI.unity,1367,Timetable,6193,114,MonoBehaviour,Assets/Scri
 Assets/Scenes/GameplayUI.unity,1367,Timetable,6194,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/GameplayUI.unity,1372,OverPanel,6199,114,MonoBehaviour,Assets/Scripts/05_UI/OverPanel.cs,adf203b908f2a2b8bbd8ef2b36c064f0
 Assets/Scenes/GameplayUI.unity,1375,SetPanel,6204,114,MonoBehaviour,Assets/Scripts/05_UI/SetPanel.cs,607870a8075b0994f70a2fda1e74dd46
+Assets/Scenes/GameplayUI.unity,1375,SetPanel,196579859,114,MonoBehaviour,Assets/Scripts/05_UI/SetPanelViewAdapter.cs,3f5a7b9d1e2c4486a0d3f5b7291c8e47
 Assets/Scenes/GameplayUI.unity,1380,card 24,6209,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardNC.cs,9b65038fc415d893e0795e6792e1a6ab
 Assets/Scenes/GameplayUI.unity,1380,card 24,6210,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/GameplayUI.unity,1389,card (6),6219,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardNC.cs,9b65038fc415d893e0795e6792e1a6ab
@@ -12774,7 +12776,6 @@ Assets/Scenes/GameplayUI.unity,515,CustomMap,196579855,114,MonoBehaviour,Assets/
 Assets/Scenes/GameplayUI.unity,867,StatisticsPage,196579856,114,MonoBehaviour,Assets/Scripts/00_Core/StatsManagerPresentationAdapter.cs,d4f6a8c0e2b4497a9c1e3f5b7d9a2c64
 Assets/Scenes/GameplayUI.unity,1466,PvPSelector,196579857,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/PvPSelectorPresentationAdapter.cs,f5b7d9e1a3c54d6f8a0b2c4e6f8d1b32
 Assets/Scenes/GameplayUI.unity,430,CreatePanel,196579858,114,MonoBehaviour,Assets/Scripts/05_UI/CreatePanelPresentationAdapter.cs,c9e1f3a5b7d94f6a8c0e2b4d6f8a1c35
-Assets/Scenes/GameplayUI.unity,1375,SetPanel,196579859,114,MonoBehaviour,Assets/Scripts/05_UI/SetPanelViewAdapter.cs,3f5a7b9d1e2c4486a0d3f5b7291c8e47
 Assets/Scenes/GameplayUI.unity,1263,group1,203046035,114,MonoBehaviour,,8a8695521f0d02e499659fee002a26c2
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),204584417,224,RectTransform,,
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),204584418,114,MonoBehaviour,,5f7201a12d95ffc409449d95f23cf332

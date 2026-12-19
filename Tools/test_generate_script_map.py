@@ -75,10 +75,23 @@ class ScriptMapTests(unittest.TestCase):
         for field in removed:
             with self.subTest(field=field):
                 self.assertFalse(any(candidate.startswith(field + ":") for candidate in candidates))
-        self.assertIn("FrameDisObj:GameObject:public-field-candidate:26", candidates)
+        self.assertFalse(any(candidate.startswith("FrameDisObj:") for candidate in candidates))
+        set_panel_adapter = self.by_path["Assets/Scripts/05_UI/SetPanelViewAdapter.cs"]
+        set_panel_fields = set(filter(None, set_panel_adapter["serialized_fields_candidates"].split(";")))
+        self.assertEqual(11, len(set_panel_fields))
         adapter = self.by_path["Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs"]
         adapter_fields = set(filter(None, adapter["serialized_fields_candidates"].split(";")))
         self.assertEqual(22, len(adapter_fields))
+
+    def test_flag_meter_view_fields_are_owned_by_adapter_not_controller(self):
+        row = self.by_path["Assets/Scripts/01_Gameplay/World/FlagMeter.cs"]
+        candidates = set(filter(None, row["serialized_fields_candidates"].split(";")))
+        for field in ("Head", "MaskImg", "SizeMark1", "SizeMark2", "SizeMark3", "name1", "name2", "name3", "LvSpText1", "LvSpText2", "LvSpText3", "NextSubLvText"):
+            self.assertFalse(any(candidate.startswith(field + ":") for candidate in candidates))
+        self.assertTrue(any(candidate.startswith("lvFlagPrefab:LVFlag:SerializeField:") for candidate in candidates))
+        adapter = self.by_path["Assets/Scripts/01_Gameplay/World/FlagMeterViewAdapter.cs"]
+        adapter_fields = set(filter(None, adapter["serialized_fields_candidates"].split(";")))
+        self.assertEqual(12, len(adapter_fields))
 
     def test_uimanager_chooser_and_battle_entry_fields_are_not_stale_candidates(self):
         row = self.by_path["Assets/Scripts/00_Core/UIManager.cs"]
@@ -93,7 +106,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(725, len(self.rows))
+        self.assertEqual(728, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
@@ -125,6 +138,9 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Editor/SetPanelPresentationMigration.cs", self.by_path)
         self.assertIn("Assets/Scripts/05_UI/ISetPanelView.cs", self.by_path)
         self.assertIn("Assets/Scripts/05_UI/SetPanelViewAdapter.cs", self.by_path)
+        self.assertIn("Assets/Editor/FlagMeterPresentationMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/01_Gameplay/World/IFlagMeterView.cs", self.by_path)
+        self.assertIn("Assets/Scripts/01_Gameplay/World/FlagMeterViewAdapter.cs", self.by_path)
         self.assertIn("Assets/Editor/CustomContentPanelsMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/LVStartEffectPresentationMigration.cs", self.by_path)
