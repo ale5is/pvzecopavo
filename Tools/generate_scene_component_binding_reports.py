@@ -96,6 +96,9 @@ def build_scene_bindings(graph_rows, scene_text=None):
     choose_save_owner = scene_component_owner(scene_text, 1776070183)
     if choose_save_owner != ("914", "Canvas"):
         raise ValueError(f"ChooseSave scene owner changed unexpectedly: {choose_save_owner}")
+    choose_save_adapter_owner = scene_component_owner(scene_text, 196579841)
+    if choose_save_adapter_owner != choose_save_owner:
+        raise ValueError(f"ChooseSave presentation adapter owner changed unexpectedly: {choose_save_adapter_owner}")
     result = []
     for row in graph_rows:
         if row["source_component_type"] == "SkyManager" and row["property_path"] in {"lv", "lvManager"}:
@@ -106,9 +109,9 @@ def build_scene_bindings(graph_rows, scene_text=None):
             continue
         if row["source_root"] == "GameManager" and row["scene_path"] != "Assets/Scenes/Boot.unity":
             continue
-        if row["source_component_type"] == "ChooseSave" and row["scene_path"] != "Assets/Scenes/GameplayUI.unity":
+        if row["source_component_type"] == "ChooseSavePresentationAdapter" and row["scene_path"] != "Assets/Scenes/GameplayUI.unity":
             continue
-        if row["source_root"] not in {"Managers", "GameManager"} and row["source_component_type"] != "ChooseSave":
+        if row["source_root"] not in {"Managers", "GameManager"} and row["source_component_type"] != "ChooseSavePresentationAdapter":
             continue
         if row["property_path"] in {"m_GameObject", "m_Script", "m_Father"}:
             continue
@@ -118,8 +121,8 @@ def build_scene_bindings(graph_rows, scene_text=None):
         source_root = row["source_root"]
         source_path = row["source_gameobject_path"]
         source_gameobject_id = local_file_id(row["source_gameobject_file_id"])
-        if row["source_component_type"] == "ChooseSave":
-            source_gameobject_id, source_root = choose_save_owner
+        if row["source_component_type"] == "ChooseSavePresentationAdapter":
+            source_gameobject_id, source_root = choose_save_adapter_owner
             source_path = choose_save_owner[1]
         result.append({
             "source_scene": row["scene_path"],
@@ -166,7 +169,7 @@ def main():
     dependencies = build_code_edges(code_edges)
     manager = [row for row in bindings if row["source_root"] == "Managers"]
     game_manager = [row for row in bindings if row["source_root"] == "GameManager"]
-    choose_save = [row for row in bindings if row["source_component_type"] == "ChooseSave"]
+    choose_save = [row for row in bindings if row["source_component_type"] == "ChooseSavePresentationAdapter"]
     write_csv(REPORTS / "50-manager-component-binding-inventory.csv", FIELDS, manager)
     write_csv(REPORTS / "51-persistent-game-manager-binding-inventory.csv", FIELDS, game_manager)
     write_csv(REPORTS / "52-manager-script-dependency-edges.csv", CODE_FIELDS, dependencies)

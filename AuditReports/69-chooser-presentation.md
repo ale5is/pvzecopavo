@@ -24,7 +24,7 @@
 - `Tools/test_chooser_presentation_migration.py`: 6/6 PASS.
 - `Tools/test_gameplay_ui_scene_migration.py`: 5/5 PASS after updating its preserved component-row expectation for the single new Canvas adapter.
 - `Tools/test_generate_script_map.py`: 10/10 PASS after the MoreOption ownership fields and both adapters were incorporated into the refreshed reports.
-- `Assets/SCRIPT_MAP.csv` now covers 682 current C# paths, including the chooser, MoreOption, AddUser and EditUser presentation contracts/adapters and Editor validators, with zero missing metadata GUIDs/catalog rows or stale catalog rows.
+- `Assets/SCRIPT_MAP.csv` now covers 685 current C# paths, including the chooser, MoreOption, AddUser, EditUser and ChooseSave presentation contracts/adapters and Editor validators, with zero missing metadata GUIDs/catalog rows or stale catalog rows.
 - Reports updated with chooser ownership/reference evidence: `21-script-scene-prefab-crossref.csv`, `22-unity-serialized-field-candidates.csv`, `28-script-migration-catalog.csv`, `32-scene-serialized-reference-index.csv`, `36-script-migration-ownership-review.csv`, `40-canvas-script-field-dependency-audit.csv` and `43-scene-component-fileid-index.csv`.
 
 `ChooserPresentationMigration` is wired into `ProjectAuditRunner`. It checks the source contract, exact YAML component identities and references, removed UIManager fields, both persistent events and exactly one provider in GameplayUI; it then saves, closes, reopens and rechecks GameplayUI. Unity 2022.3.62f3 validation passed in the central `ProjectAuditRunner.RunBatch`, including the concurrent MoreOption migration. The full batch log is retained outside the repository as a local verification artifact; see also `AuditReports/70-more-option-presentation.md`.

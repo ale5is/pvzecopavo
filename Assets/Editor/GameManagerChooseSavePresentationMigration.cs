@@ -54,8 +54,9 @@ namespace Pavo.EditorAudit
                 GameObject chooseSavePanel = FindRootChild(canvasRoot, "ChooseSaveUI");
                 GameManager gameManager = gameManagerRoot.GetComponent<GameManager>();
                 ChooseSave chooseSave = canvasRoot.GetComponent<ChooseSave>();
+                ChooseSavePresentationAdapter chooseSavePresentation = canvasRoot.GetComponent<ChooseSavePresentationAdapter>();
 
-                if (gameManager == null || chooseSave == null ||
+                if (gameManager == null || chooseSave == null || chooseSavePresentation == null ||
                     gameManagerRoot.GetComponents<ChooseSave>().Length != 0 ||
                     scene.GetRootGameObjects().Any(root => root.name == "GameManager") ||
                     canvasRoot.GetComponents<ChooseSave>().Length != 1 ||
@@ -66,20 +67,21 @@ namespace Pavo.EditorAudit
                     throw new InvalidOperationException("ChooseSave must exist exactly once on the always-active Canvas root, not on GameManager.");
                 }
 
-                SerializedObject chooseSerialized = new SerializedObject(chooseSave);
-                RequireReference(chooseSerialized, "Content", 1075, "ChooseSave.Content");
-                RequireReference(chooseSerialized, "AddUser", 5290, "ChooseSave.AddUser");
-                RequireReference(chooseSerialized, "EditUser", 5904, "ChooseSave.EditUser");
-                RequireReference(chooseSerialized, "ShowCanvas", 383, "ChooseSave.ShowCanvas");
+                SerializedObject chooseSerialized = new SerializedObject(chooseSavePresentation);
+                RequireReference(chooseSerialized, "content", 1075, "ChooseSavePresentation.Content");
+                RequireReference(chooseSerialized, "addUser", 5290, "ChooseSavePresentation.AddUser");
+                RequireReference(chooseSerialized, "editUser", 5904, "ChooseSavePresentation.EditUser");
+                RequireReference(chooseSerialized, "showCanvas", 383, "ChooseSavePresentation.ShowCanvas");
 
-                SerializedProperty saveOption = chooseSerialized.FindProperty("SaveOption");
+                SerializedProperty saveOption = chooseSerialized.FindProperty("saveOptionPrefab");
                 if (saveOption == null || saveOption.objectReferenceValue == null ||
                     AssetDatabase.GetAssetPath(saveOption.objectReferenceValue) != "Assets/GameObject/SaveOption.prefab")
                 {
                     throw new InvalidOperationException("ChooseSave.SaveOption prefab reference changed.");
                 }
 
-                if (chooseSave.ShowCanvas != chooseSavePanel ||
+                if (chooseSavePresentation.gameObject != canvasRoot ||
+                    chooseSerialized.FindProperty("showCanvas").objectReferenceValue != chooseSavePanel ||
                     !chooseSavePanel.transform.IsChildOf(canvasRoot.transform) ||
                     !canvasRoot.activeSelf || !chooseSave.gameObject.activeSelf ||
                     !(chooseSave is IProfileSelectionPresentation))

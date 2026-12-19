@@ -9288,6 +9288,7 @@ GameObject:
   - component: {fileID: 196579836}
   - component: {fileID: 1776070185}
   - component: {fileID: 196579837}
+  - component: {fileID: 196579841}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -56029,6 +56030,23 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   inputField: {fileID: 1944933426}
   confirmDelete: {fileID: 1298}
+--- !u!114 &196579841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b13e5f9d2a7c4486c0e1d3f4259b8a76, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  saveOptionPrefab: {fileID: 1709254077376921, guid: b4fb95f620e442b43bb75532b577e204, type: 3}
+  content: {fileID: 1075}
+  addUser: {fileID: 5290}
+  editUser: {fileID: 5904}
+  showCanvas: {fileID: 383}
 --- !u!114 &203046035
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -90071,12 +90089,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d2a9f5717819d1e64d9df4f0ecf43de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  SaveOption: {fileID: 1709254077376921, guid: b4fb95f620e442b43bb75532b577e204, type: 3}
-  Content: {fileID: 1075}
-  AddUser: {fileID: 5290}
-  EditUser: {fileID: 5904}
   SelectedSaveOption: {fileID: 0}
-  ShowCanvas: {fileID: 383}
 --- !u!114 &1776070184
 MonoBehaviour:
   m_ObjectHideFlags: 0

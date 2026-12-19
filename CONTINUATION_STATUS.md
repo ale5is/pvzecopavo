@@ -1037,3 +1037,11 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - `EditUserPresentationMigration` is registered in ProjectAuditRunner and passed Unity 2022.3.62f3 save/close/reopen validation. Full ProjectAuditRunner passed: 13 scenes, 250 prefabs, zero Missing Scripts, two known missing SWF references.
 - Static audit and scene graph regenerated. Exact graph: 12,874 rows / 9,126 scene-object edges. SCRIPT_MAP: 682 C# scripts, zero missing meta GUIDs/catalog rows/stale rows. Full Python suite: **684/684 PASS**; `compileall Tools`: PASS.
 - Evidence: `AuditReports/72-edit-user-presentation.md`; Unity batch log retained outside repository. No Play Mode profile rename/delete test or Player build.
+
+## ChooseSave presentation port — 2026-12-18
+
+- `ChooseSave` component `1776070183` on Canvas GO `914` retains profile selection, disk enumeration, `SelectedSaveOption`, and `IProfileSelectionPresentation`, but no longer serializes `SaveOption`, `Content`, `AddUser`, `EditUser`, or `ShowCanvas`.
+- Adapter component `196579841` on the same Canvas owns the exact SaveOption prefab (`1709254077376921`, GUID `b4fb95f620e442b43bb75532b577e204`), Content GO `1075`, AddUser component `5290`, EditUser component `5904`, and ShowCanvas GO `383` through `IChooseSavePresentation`.
+- `GameManagerChooseSavePresentationMigration` now validates adapter-owned references; `ChooseSavePresentationMigration` validates exact bindings, prefab path, provider uniqueness, two persistent profile-entry events and save/close/reopen. Both passed Unity 2022.3.62f3.
+- Full ProjectAuditRunner passed: 13 scenes, 250 prefabs, zero Missing Scripts, two known missing source SWF references. Static graph: 12,876 rows / 9,127 scene-object edges. SCRIPT_MAP: 685 C# scripts, zero missing meta GUIDs/catalog rows/stale rows. Full Python suite: **690/690 PASS**; `compileall Tools`: PASS.
+- Evidence: `AuditReports/73-choose-save-presentation.md`; full Unity batch log retained outside repository. No Play Mode profile creation/selection flow or Player build.

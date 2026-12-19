@@ -32982,11 +32982,6 @@
 "Assets/Scenes/GameplayUI.unity","Canvas","ChooseSave","Assets/Scripts/00_Core/ChooseSave.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas","ChooseSave","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","ChooseSave","m_Script","ChooseSave","UnityEditor.MonoScript","Assets/Scripts/00_Core/ChooseSave.cs","2d2a9f5717819d1e64d9df4f0ecf43de",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","ChooseSave","SaveOption","SaveOption","UnityEngine.GameObject","Assets/GameObject/SaveOption.prefab","b4fb95f620e442b43bb75532b577e204",1709254077376921,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","ChooseSave","Content","Content","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","ChooseSave","AddUser","AddUser","AddUser","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","ChooseSave","EditUser","EditUser","EditUser","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","ChooseSave","ShowCanvas","ChooseSaveUI","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","CustomContentPanelsAdapter","Assets/Scripts/05_UI/CustomContentPanelsAdapter.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas","CustomContentPanelsAdapter","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","CustomContentPanelsAdapter","m_Script","CustomContentPanelsAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/CustomContentPanelsAdapter.cs","11a400a92dd14c11bf548b7c2dce476b",11500000,serialized-reference
@@ -33005,6 +33000,14 @@
 "Assets/Scenes/GameplayUI.unity","Canvas","ChooserPresentationAdapter","m_Script","ChooserPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/ChooserPresentationAdapter.cs","2d7e9a4c1b6f4380a5c2e8d1f7093b64",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","ChooserPresentationAdapter","seedChooser","SeedChooser","SeedChooser","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","ChooserPresentationAdapter","zombieChooser","ZombieChooser","ZombieChooser","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas","ChooseSavePresentationAdapter","Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas","ChooseSavePresentationAdapter","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas","ChooseSavePresentationAdapter","m_Script","ChooseSavePresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs","b13e5f9d2a7c4486c0e1d3f4259b8a76",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas","ChooseSavePresentationAdapter","saveOptionPrefab","SaveOption","UnityEngine.GameObject","Assets/GameObject/SaveOption.prefab","b4fb95f620e442b43bb75532b577e204",1709254077376921,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas","ChooseSavePresentationAdapter","content","Content","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas","ChooseSavePresentationAdapter","addUser","AddUser","AddUser","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas","ChooseSavePresentationAdapter","editUser","EditUser","EditUser","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas","ChooseSavePresentationAdapter","showCanvas","ChooseSaveUI","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/BackPanel","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/BackPanel","UnityEngine.RectTransform","m_GameObject","BackPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/BackPanel","UnityEngine.RectTransform","m_Father","Canvas","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

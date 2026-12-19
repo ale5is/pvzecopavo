@@ -1151,6 +1151,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas",True,True,5,"Untagged","(320, 240, 0)","(0, 0, 0)","(0.333333343, 0.333333343, 0.333333343)","LVStartEffectPresentationAdapter","Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas",True,True,5,"Untagged","(320, 240, 0)","(0, 0, 0)","(0.333333343, 0.333333343, 0.333333343)","BattleEntryPresentationAdapter","Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas",True,True,5,"Untagged","(320, 240, 0)","(0, 0, 0)","(0.333333343, 0.333333343, 0.333333343)","ChooserPresentationAdapter","Assets/Scripts/05_UI/ChooserPresentationAdapter.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas",True,True,5,"Untagged","(320, 240, 0)","(0, 0, 0)","(0.333333343, 0.333333343, 0.333333343)","ChooseSavePresentationAdapter","Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/BackPanel",False,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(0, 1, 1)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/BackPanel",False,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(0, 1, 1)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/BackPanel",False,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(0, 1, 1)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"

@@ -11,6 +11,7 @@ class EditUserPresentationMigrationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.controller = (ROOT / "Assets/Scripts/00_Core/EditUser.cs").read_text(encoding="utf-8")
         cls.choose_save = (ROOT / "Assets/Scripts/00_Core/ChooseSave.cs").read_text(encoding="utf-8")
+        cls.choose_save_adapter = (ROOT / "Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs").read_text(encoding="utf-8")
         cls.contract = (ROOT / "Assets/Scripts/00_Core/IEditUserPresentation.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/00_Core/EditUserPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.migration = (ROOT / "Assets/Editor/EditUserPresentationMigration.cs").read_text(encoding="utf-8")
@@ -39,7 +40,8 @@ class EditUserPresentationMigrationTests(unittest.TestCase):
         self.assertNotRegex(self.controller, r"(?m)^\s*public\s+(?:InputField|GameObject)\s+(?:inputField|ConfirmDelete)\s*;")
 
     def test_choose_save_uses_facade_instead_of_inputfield(self):
-        self.assertIn("EditUser.SetPlayerName(SelectedSaveOption.userSave.playerName)", self.choose_save)
+        self.assertIn("presentation.ShowEditUser(", self.choose_save)
+        self.assertIn("editUser.SetPlayerName(playerName)", self.choose_save_adapter)
         self.assertNotIn("EditUser.inputField", self.choose_save)
 
     def test_scene_moves_exact_bindings_and_preserves_five_button_events(self):

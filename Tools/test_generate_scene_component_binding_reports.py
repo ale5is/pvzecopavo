@@ -22,7 +22,7 @@ class SceneComponentBindingReportTests(unittest.TestCase):
     def test_exact_component_bindings_match_scene_graph(self):
         manager = [row for row in self.bindings if row["source_root"] == "Managers"]
         game_manager = [row for row in self.bindings if row["source_root"] == "GameManager"]
-        choose_save = [row for row in self.bindings if row["source_component_type"] == "ChooseSave"]
+        choose_save = [row for row in self.bindings if row["source_component_type"] == "ChooseSavePresentationAdapter"]
         self.assertEqual(0, len(manager))
         self.assertEqual(0, len(game_manager))
         self.assertEqual(5, len(choose_save))
@@ -36,7 +36,7 @@ class SceneComponentBindingReportTests(unittest.TestCase):
         self.assertEqual({"plantManager", "zombieManager"}, {row["property_path"] for row in effect_bindings})
         self.assertEqual({"PlantManager", "ZombieManager"}, {row["target_type"] for row in effect_bindings})
         self.assertTrue(all(row["target_gameobject_path"] == "Managers" for row in effect_bindings))
-        self.assertEqual({"ChooseSave"}, {row["source_component_type"] for row in choose_save})
+        self.assertEqual({"ChooseSavePresentationAdapter"}, {row["source_component_type"] for row in choose_save})
         self.assertEqual({"Canvas"}, {row["source_root"] for row in choose_save})
 
     def test_component_fileids_and_known_ui_edges_are_exact(self):
@@ -64,8 +64,8 @@ class SceneComponentBindingReportTests(unittest.TestCase):
         self.assertEqual(set(), {row["property_path"] for row in sky_ports})
         game_manager = [row for row in self.bindings if row["source_root"] == "GameManager"]
         self.assertEqual(set(), {row["property_path"] for row in game_manager})
-        choose_save = [row for row in self.bindings if row["source_component_type"] == "ChooseSave"]
-        self.assertEqual({"SaveOption", "Content", "AddUser", "EditUser", "ShowCanvas"}, {row["property_path"] for row in choose_save})
+        choose_save = [row for row in self.bindings if row["source_component_type"] == "ChooseSavePresentationAdapter"]
+        self.assertEqual({"saveOptionPrefab", "content", "addUser", "editUser", "showCanvas"}, {row["property_path"] for row in choose_save})
 
     def test_nine_manager_scripts_keep_their_code_dependency_edges(self):
         scripts = {Path(row["source_script"]).stem for row in self.dependencies}
@@ -81,7 +81,7 @@ class SceneComponentBindingReportTests(unittest.TestCase):
             ("50-manager-component-binding-inventory.csv", [r for r in self.bindings if r["source_root"] == "Managers"]),
             ("51-persistent-game-manager-binding-inventory.csv", [r for r in self.bindings if r["source_root"] == "GameManager"]),
             ("52-manager-script-dependency-edges.csv", self.dependencies),
-            ("56-choose-save-presentation-bindings.csv", [r for r in self.bindings if r["source_component_type"] == "ChooseSave"]),
+            ("56-choose-save-presentation-bindings.csv", [r for r in self.bindings if r["source_component_type"] == "ChooseSavePresentationAdapter"]),
         ):
             with (ROOT / "AuditReports" / name).open(encoding="utf-8-sig", newline="") as stream:
                 self.assertEqual(expected, list(csv.DictReader(stream)), name)

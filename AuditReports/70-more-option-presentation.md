@@ -20,5 +20,5 @@ The 22 references retain their exact original targets: seven page/root GameObjec
 - `Tools/test_setpanel_more_option_presentation_port.py`: 7/7 PASS.
 - Unity 2022.3.62f3 `MoreOptionPresentationMigration.ValidateCurrentProject`: PASS, including exact binding types/IDs, provider uniqueness, all 19 persistent Button targets, and save/close/reopen verification.
 - The same `ProjectAuditRunner.RunBatch` completed successfully with chooser and all existing validators: 13 scenes and 250 prefabs inspected, zero Missing Scripts, two known unresolved original SWF references.
-- Full Python suite after the subsequent AddUser/EditUser ports: 684/684 PASS; `compileall Tools`: PASS. SCRIPT_MAP: 682 current C# paths, zero missing metadata GUIDs or catalog rows.
+- Full Python suite after the subsequent AddUser/EditUser/ChooseSave ports: 690/690 PASS; `compileall Tools`: PASS. SCRIPT_MAP: 685 current C# paths, zero missing metadata GUIDs or catalog rows.
 - No Play Mode, Player build, or visual-parity claim is made by this Editor/YAML validation.

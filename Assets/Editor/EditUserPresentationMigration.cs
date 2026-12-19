@@ -86,11 +86,13 @@ namespace Pavo.EditorAudit
 
             string controller = File.ReadAllText("Assets/Scripts/00_Core/EditUser.cs");
             string chooseSave = File.ReadAllText("Assets/Scripts/00_Core/ChooseSave.cs");
+            string chooseSaveAdapter = File.ReadAllText("Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs");
             string adapterSource = File.ReadAllText("Assets/Scripts/00_Core/EditUserPresentationAdapter.cs");
             if (!controller.Contains("OfType<IEditUserPresentation>()") ||
                 !controller.Contains("presentation = providers[0];") ||
-                !chooseSave.Contains("EditUser.SetPlayerName(SelectedSaveOption.userSave.playerName)") ||
+                !chooseSave.Contains("presentation.ShowEditUser(") ||
                 chooseSave.Contains("EditUser.inputField") ||
+                !chooseSaveAdapter.Contains("editUser.SetPlayerName(playerName)") ||
                 adapterSource.Contains("Awake(") || adapterSource.Contains("OnEnable("))
                 throw new InvalidOperationException("EditUser must resolve one same-object provider without leaking InputField to ChooseSave or depending on adapter lifecycle order.");
         }

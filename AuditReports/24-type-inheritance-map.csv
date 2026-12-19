@@ -10,6 +10,7 @@ Assets/Editor/ChatTextHistoryPresentationPlayModeSmokeTest.cs,ChatTextHistoryPre
 Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs,ChatHistoryRegistryTestProvider,IChatTextHistoryPresentation,10
 Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs,ChatTextHistoryPresentationRegistryMigration,,22
 Assets/Editor/ChooserPresentationMigration.cs,ChooserPresentationMigration,,16
+Assets/Editor/ChooseSavePresentationMigration.cs,ChooseSavePresentationMigration,,18
 Assets/Editor/CobCannonTargetWorldRuntimeMigration.cs,CobCannonTargetWorldRuntimeMigration,,12
 Assets/Editor/ConfigurePvZRenderer2D.cs,ConfigurePvZRenderer2D,,12
 Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs,composition,,13
@@ -30,7 +31,7 @@ Assets/Editor/FrontendCatalogSceneMigration.cs,ObjectSnapshot,,37
 Assets/Editor/FrontendCatalogSceneMigration.cs,ReferenceSnapshot,,50
 Assets/Editor/GameManagerBootSceneMigration.cs,GameManagerBootSceneMigration,,12
 Assets/Editor/GameManagerChooseSavePresentationMigration.cs,GameManagerChooseSavePresentationMigration,,16
-Assets/Editor/GameManagerChooseSavePresentationMigration.cs,contract,,87
+Assets/Editor/GameManagerChooseSavePresentationMigration.cs,contract,,89
 Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,GameManagerMapSeriesSelectionMigration,,15
 Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,FakeContext,IMapSeriesSelectionContext,20
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,GameManagerSeedBankPersistenceContextMigration,,8
@@ -129,7 +130,8 @@ Assets/Scripts/00_Core/Booty.cs,Booty,MonoBehaviour,5
 Assets/Scripts/00_Core/CameraControl.cs,CameraControl,MonoBehaviour,5
 Assets/Scripts/00_Core/ChangeUser.cs,ChangeUser,MonoBehaviour,3
 Assets/Scripts/00_Core/ChatTextHistoryPresentationRegistry.cs,ChatTextHistoryPresentationRegistry,,7
-Assets/Scripts/00_Core/ChooseSave.cs,ChooseSave,"MonoBehaviour, IProfileSelectionPresentation",6
+Assets/Scripts/00_Core/ChooseSave.cs,ChooseSave,"MonoBehaviour, IProfileSelectionPresentation",7
+Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs,ChooseSavePresentationAdapter,"MonoBehaviour, IChooseSavePresentation",6
 Assets/Scripts/00_Core/Coinbank.cs,Coinbank,MonoBehaviour,4
 Assets/Scripts/00_Core/ConfirmPanelPresentationRegistry.cs,ConfirmPanelPresentationRegistry,,8
 Assets/Scripts/00_Core/CustomContentPanelRegistry.cs,CustomContentPanelRegistry,,6
@@ -153,6 +155,7 @@ Assets/Scripts/00_Core/IBattleEntryPresentation.cs,IBattleEntryPresentation,,4
 Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs,IBattlePlayerRosterPresentation,,8
 Assets/Scripts/00_Core/IChatTextHistoryPresentation.cs,IChatTextHistoryPresentation,,6
 Assets/Scripts/00_Core/IChooserPresentation.cs,IChooserPresentation,,5
+Assets/Scripts/00_Core/IChooseSavePresentation.cs,IChooseSavePresentation,,4
 Assets/Scripts/00_Core/IConfirmPanelPresentation.cs,IConfirmPanelPresentation,,7
 Assets/Scripts/00_Core/ICustomContentPanels.cs,ICustomContentPanels,,1
 Assets/Scripts/00_Core/IEditUserPresentation.cs,IEditUserPresentation,,7

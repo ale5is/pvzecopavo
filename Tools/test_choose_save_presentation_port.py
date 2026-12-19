@@ -31,6 +31,7 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
     def setUpClass(cls):
         cls.game_manager = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
         cls.choose_save = (ROOT / "Assets/Scripts/00_Core/ChooseSave.cs").read_text(encoding="utf-8")
+        cls.choose_save_adapter = (ROOT / "Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs").read_text(encoding="utf-8")
         cls.add_user = (ROOT / "Assets/Scripts/00_Core/AddUser.cs").read_text(encoding="utf-8")
         cls.edit_user = (ROOT / "Assets/Scripts/00_Core/EditUser.cs").read_text(encoding="utf-8")
         cls.contract = (ROOT / "Assets/Scripts/00_Core/IProfileSelectionPresentation.cs").read_text(encoding="utf-8")
@@ -61,7 +62,8 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
 
     def test_profile_ui_reopens_its_panel_without_activating_the_canvas_controller(self):
         self.assertIn("public void ShowPanel()", self.choose_save)
-        self.assertIn("ShowCanvas.SetActive(true)", self.choose_save)
+        self.assertIn("presentation.ShowPanel()", self.choose_save)
+        self.assertIn("showCanvas.SetActive(true)", self.choose_save_adapter)
         self.assertIn("ChooseSave.Instance.ShowPanel()", self.add_user)
         self.assertIn("ChooseSave.Instance.ShowPanel()", self.edit_user)
         self.assertNotIn("ChooseSave.Instance.gameObject.SetActive", self.add_user + self.edit_user)
@@ -72,24 +74,27 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
         canvas_root = game_object_block(self.scene, 914)
         game_manager_component = component_block(self.boot, 1776070181)
         choose_save_component = component_block(self.scene, 1776070183)
+        choose_save_adapter = component_block(self.scene, 196579841)
         self.assertNotIn("component: {fileID: 1776070183}", game_manager_root)
         self.assertIn("component: {fileID: 1776070181}", game_manager_root)
         self.assertIn("component: {fileID: 1776070183}", canvas_root)
         self.assertIn("m_GameObject: {fileID: 1776070180}", game_manager_component)
         self.assertIn("m_GameObject: {fileID: 914}", choose_save_component)
         for binding in (
-            "SaveOption: {fileID: 1709254077376921, guid: b4fb95f620e442b43bb75532b577e204, type: 3}",
-            "Content: {fileID: 1075}",
-            "AddUser: {fileID: 5290}",
-            "EditUser: {fileID: 5904}",
-            "ShowCanvas: {fileID: 383}",
+            "saveOptionPrefab: {fileID: 1709254077376921, guid: b4fb95f620e442b43bb75532b577e204, type: 3}",
+            "content: {fileID: 1075}",
+            "addUser: {fileID: 5290}",
+            "editUser: {fileID: 5904}",
+            "showCanvas: {fileID: 383}",
         ):
-            self.assertIn(binding, choose_save_component)
+            self.assertIn(binding, choose_save_adapter)
+        for field in ("SaveOption", "Content", "AddUser", "EditUser", "ShowCanvas"):
+            self.assertNotRegex(choose_save_component, rf"(?m)^  {field}:")
 
         self.assertEqual([], self.game_manager_bindings)
         self.assertEqual(5, len(self.presentation_bindings))
         self.assertEqual(
-            {"SaveOption", "Content", "AddUser", "EditUser", "ShowCanvas"},
+            {"saveOptionPrefab", "content", "addUser", "editUser", "showCanvas"},
             {row["property_path"] for row in self.presentation_bindings},
         )
         self.assertEqual({"Canvas"}, {row["source_root"] for row in self.presentation_bindings})
