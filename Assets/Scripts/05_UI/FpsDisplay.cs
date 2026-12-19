@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 public class FpsDisplay : MonoBehaviour
 {
@@ -13,19 +12,48 @@ public class FpsDisplay : MonoBehaviour
 
 	private string fpsFormat;
 
-	private Text fpsText;
+	[System.NonSerialized] private IFpsDisplayView view;
+
+	private IFpsDisplayView View
+	{
+		get
+		{
+			if (view != null)
+				return view;
+
+			IFpsDisplayView resolved = null;
+			MonoBehaviour[] components = GetComponents<MonoBehaviour>();
+			for (int i = 0; i < components.Length; i++)
+			{
+				if (components[i] is IFpsDisplayView candidate)
+				{
+					if (resolved != null)
+						throw new MissingComponentException("FpsDisplay has more than one IFpsDisplayView provider.");
+					resolved = candidate;
+				}
+			}
+
+			if (resolved == null)
+				throw new MissingComponentException("FpsDisplay requires one same-object IFpsDisplayView provider.");
+
+			view = resolved;
+			return view;
+		}
+	}
 
 	private void Start()
 	{
 		_timeLeft = _updateInterval;
-		fpsText = base.transform.GetComponent<Text>();
-		if (fpsText == null)
+		IFpsDisplayView currentView = View;
+		currentView.ResolveText();
+		if (!currentView.HasText)
 			Debug.LogWarning("[FpsDisplay] Missing Text component; FPS output is disabled.");
 	}
 
 	private void Update()
 	{
-		if (fpsText == null || Time.deltaTime <= 0f)
+		IFpsDisplayView currentView = View;
+		if (!currentView.HasText || Time.deltaTime <= 0f)
 			return;
 
 		_timeLeft -= Time.deltaTime;
@@ -37,7 +65,7 @@ public class FpsDisplay : MonoBehaviour
 			if (!float.IsNaN(num) && !float.IsInfinity(num))
 				fpsFormat = $"{num:F0}fps";
 
-			fpsText.text = fpsFormat;
+			currentView.SetText(fpsFormat);
 			_timeLeft = _updateInterval;
 			_accum = 0f;
 			_frames = 0;

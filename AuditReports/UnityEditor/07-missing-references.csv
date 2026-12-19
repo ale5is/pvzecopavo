@@ -45795,6 +45795,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/FrameDisplay","FpsDisplay","Assets/Scripts/05_UI/FpsDisplay.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/FrameDisplay","FpsDisplay","m_GameObject","FrameDisplay","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/FrameDisplay","FpsDisplay","m_Script","FpsDisplay","UnityEditor.MonoScript","Assets/Scripts/05_UI/FpsDisplay.cs","fa9da8a3430b7746b0801902efaaf87a",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/FrameDisplay","FpsDisplayViewAdapter","Assets/Scripts/05_UI/FpsDisplayViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/FrameDisplay","FpsDisplayViewAdapter","m_GameObject","FrameDisplay","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/FrameDisplay","FpsDisplayViewAdapter","m_Script","FpsDisplayViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/FpsDisplayViewAdapter.cs","d382d91c2a9d4b89906f80dea027d56f",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/FrameDisplay","UnityEngine.UI.Text","Packages/com.unity.ugui/Runtime/UI/Core/Text.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/FrameDisplay","UnityEngine.UI.Text","m_GameObject","FrameDisplay","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/FrameDisplay","UnityEngine.UI.Text","m_Script","Text","UnityEditor.MonoScript","Packages/com.unity.ugui/Runtime/UI/Core/Text.cs","5f7201a12d95ffc409449d95f23cf332",11500000,serialized-reference

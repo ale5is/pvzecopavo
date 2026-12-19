@@ -1026,6 +1026,7 @@ Assets/Scripts/05_UI/CustomLevelPanelPresentationAdapter.cs,OptionPrefab,GameObj
 Assets/Scripts/05_UI/CustomSaveOption.cs,NameText,Text,public,,public-field-candidate,7,
 Assets/Scripts/05_UI/CustomSaveOption.cs,BriefText,Text,public,,public-field-candidate,9,
 Assets/Scripts/05_UI/FadeEffPanel.cs,fadeDuration,float,public,,public-field-candidate,10,
+Assets/Scripts/05_UI/FpsDisplayViewAdapter.cs,HasText,bool,public,,public-field-candidate,9,
 Assets/Scripts/05_UI/Glove.cs,Indicator,Transform,public,,public-field-candidate,26,
 Assets/Scripts/05_UI/GloveViewAdapter.cs,allGlove1,Sprite,private,,SerializeField,6,[SerializeField]
 Assets/Scripts/05_UI/GloveViewAdapter.cs,allGlove2,Sprite,private,,SerializeField,7,[SerializeField]

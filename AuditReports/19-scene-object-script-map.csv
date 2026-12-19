@@ -2982,6 +2982,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,954,FrameDisplay,1,4458,CanvasRenderer
 Assets/Scenes/GameplayUI.unity,914,Canvas,954,FrameDisplay,1,4458,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,954,FrameDisplay,1,4458,MonoBehaviour,Assets/Scripts/05_UI/FpsDisplay.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,954,FrameDisplay,1,4458,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,954,FrameDisplay,1,4458,MonoBehaviour,Assets/Scripts/05_UI/FpsDisplayViewAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,956,Image,4,4599,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,956,Image,4,4599,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,956,Image,4,4599,MonoBehaviour,,1,5

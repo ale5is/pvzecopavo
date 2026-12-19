@@ -4770,6 +4770,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/FrameDisplay",True,True,5,"Untagged","(-830, 706, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/FrameDisplay",True,True,5,"Untagged","(-830, 706, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/FrameDisplay",True,True,5,"Untagged","(-830, 706, 0)","(0, 0, 0)","(1, 1, 0)","FpsDisplay","Assets/Scripts/05_UI/FpsDisplay.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/FrameDisplay",True,True,5,"Untagged","(-830, 706, 0)","(0, 0, 0)","(1, 1, 0)","FpsDisplayViewAdapter","Assets/Scripts/05_UI/FpsDisplayViewAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/FrameDisplay",True,True,5,"Untagged","(-830, 706, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.UI.Text","Packages/com.unity.ugui/Runtime/UI/Core/Text.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CodeButton",True,True,5,"Untagged","(631.6, 484.71, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CodeButton",True,True,5,"Untagged","(631.6, 484.71, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.CanvasRenderer",""

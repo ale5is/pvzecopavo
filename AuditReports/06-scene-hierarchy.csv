@@ -954,7 +954,7 @@ Assets/Scenes/GameplayUI.unity,947,card 5,5,1,CanvasRenderer;RectTransform;MonoB
 Assets/Scenes/GameplayUI.unity,949,VaseXRayBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4490,4484,
 Assets/Scenes/GameplayUI.unity,952,SunInfiniteBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4490,4485,
 Assets/Scenes/GameplayUI.unity,953,CraterButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4435,4486,4318
-Assets/Scenes/GameplayUI.unity,954,FrameDisplay,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/FpsDisplay.cs;MonoBehaviour,4458,4487,
+Assets/Scenes/GameplayUI.unity,954,FrameDisplay,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/FpsDisplay.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/FpsDisplayViewAdapter.cs,4458,4487,
 Assets/Scenes/GameplayUI.unity,956,Image,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4599,4489,
 Assets/Scenes/GameplayUI.unity,960,Normal,5,1,RectTransform,4127,4490,4597;4485;4129;3867;4423;4207;4665;3998;4515;4824;4572;4315;3908;4831;4607;4484
 Assets/Scenes/GameplayUI.unity,963,BriefText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3971,4492,

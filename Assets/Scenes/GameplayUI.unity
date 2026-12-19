@@ -9857,6 +9857,7 @@ GameObject:
   - component: {fileID: 4487}
   - component: {fileID: 3494}
   - component: {fileID: 5801}
+  - component: {fileID: 196580120}
   - component: {fileID: 5802}
   m_Layer: 5
   m_Name: FrameDisplay
@@ -100793,6 +100794,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 59b72e7d859f4ed9b39c0e993294d336, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &196580120
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 954}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d382d91c2a9d4b89906f80dea027d56f, type: 3}
   m_Name:
   m_EditorClassIdentifier:
 --- !u!1660057539 &9223372036854775807
