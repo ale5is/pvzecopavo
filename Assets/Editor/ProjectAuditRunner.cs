@@ -111,6 +111,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.GameManagerSeedBankPersistenceContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GlobalLightContextMigration.ValidateCurrentProject();
             Pavo.EditorAudit.CustomContentPanelsMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.CustomLevelPanelPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.MultiplayerSceneMigration.ValidateCurrentProject();
             Pavo.EditorAudit.CoreServicesSceneMigration.ValidateCurrentProject();
             Pavo.EditorAudit.WorldRuntimeSceneMigration.ValidateCurrentProject();

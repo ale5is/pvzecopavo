@@ -1110,3 +1110,11 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - Full Python Tools suite **725/725 PASS**; focused LogPanel tests **5/5 PASS**; `compileall Tools`: PASS; `git diff --check`: PASS. SCRIPT_MAP: **707 C# files**, zero missing GUIDs/catalog rows/stale rows.
 - Exact scene graph: **12,898 rows / 9,138 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas groups and zero serialized cross-scene references.
 - Evidence: `AuditReports/80-logpanel-view-adapter.md` and `AuditReports/UnityEditor/Architecture-LogPanelAdapter-final-2026-12-19.log`. No Player build or full-game Play Mode parity run. This migration is verified locally but not yet committed/pushed.
+
+## CustomLevelPanel view adapter extraction — 2026-12-19
+
+- `CustomLevelPanel` remains controller component `5158` on GO `306`; twelve visual references moved to same-object `CustomLevelPanelPresentationAdapter` component `196579854`. `CurrLvSave` and its serialized save data remain on the controller. Original list/map transforms, six labels, preview image and `CustomMapOption.prefab` fileID/GUID are retained exactly.
+- Added `ICustomLevelPanelView` and `CustomLevelPanelPresentationMigration.ValidateCurrentProject()` to `ProjectAuditRunner`. Validator confirms exact target IDs, prefab GUID/path, retained save state and all ten original persistent Button methods after GameplayUI disk reopen: PASS.
+- Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS; 13 scenes/250 prefabs; zero Missing Scripts; two known unresolved original `FTRuntime.SwfClip` references. Full Python suite **731/731 PASS**; focused tests **6/6 PASS**; `compileall Tools`: PASS; `git diff --check`: PASS.
+- SCRIPT_MAP: **710 C# files**, zero missing metadata GUIDs/catalog rows/stale rows. Exact scene graph: **12,900 rows / 9,139 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas groups and zero serialized cross-scene references.
+- Evidence: `AuditReports/81-custom-level-panel-view-adapter.md` and `AuditReports/UnityEditor/Architecture-CustomLevelPanelAdapter-2026-12-19.log`. No Player build or full gameplay Play Mode parity run. This migration is verified locally but not yet committed/pushed.

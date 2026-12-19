@@ -42296,18 +42296,21 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","Assets/Scripts/05_UI/CustomLevelPanel.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","m_GameObject","CustomLevel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","m_Script","CustomLevelPanel","UnityEditor.MonoScript","Assets/Scripts/05_UI/CustomLevelPanel.cs","3ea6d2f4f322421a2d0a055cb65a5c26",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","ListContent","Content","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","MapList","MapListPanel","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","MapListContent","Content","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","LvNameText","LevelName","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","ThemeText","MapThemeText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","MapText1","Text ","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","MapText2","Text ","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","MapText3","Text ","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","LvTypeText","LevelType","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","BriefText","Notes","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","MapPreview","Preview","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanel","OptionPrefab","CustomMapOption","UnityEngine.GameObject","Assets/GameObject/CustomMapOption.prefab","5fa958b97d0902d4282c3c42f37ad695",1709254077376921,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","Assets/Scripts/05_UI/CustomLevelPanelPresentationAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","m_GameObject","CustomLevel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","m_Script","CustomLevelPanelPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/CustomLevelPanelPresentationAdapter.cs","f3b5d7e9a1c24b6d8f0e2a4c6d8b9f31",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","listContent","Content","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","mapList","MapListPanel","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","mapListContent","Content","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","lvNameText","LevelName","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","themeText","MapThemeText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","mapText1","Text ","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","mapText2","Text ","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","mapText3","Text ","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","lvTypeText","LevelType","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","briefText","Notes","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","mapPreview","Preview","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel","CustomLevelPanelPresentationAdapter","optionPrefab","CustomMapOption","UnityEngine.GameObject","Assets/GameObject/CustomMapOption.prefab","5fa958b97d0902d4282c3c42f37ad695",1709254077376921,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel/ListPanel","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel/ListPanel","UnityEngine.RectTransform","m_GameObject","ListPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/CustomLevel/ListPanel","UnityEngine.RectTransform","m_Children.Array.data[0]","CreateBtn","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

@@ -3007,6 +3007,7 @@ GameObject:
   - component: {fileID: 3079}
   - component: {fileID: 5159}
   - component: {fileID: 5158}
+  - component: {fileID: 196579854}
   m_Layer: 5
   m_Name: CustomLevel
   m_TagString: Untagged
@@ -44986,18 +44987,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ea6d2f4f322421a2d0a055cb65a5c26, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  ListContent: {fileID: 422254599}
-  MapList: {fileID: 4160}
-  MapListContent: {fileID: 1560642239}
-  LvNameText: {fileID: 2026442613}
-  ThemeText: {fileID: 51451779}
-  MapText1: {fileID: 1388088706}
-  MapText2: {fileID: 293187620}
-  MapText3: {fileID: 1643561955}
-  LvTypeText: {fileID: 933543832}
-  BriefText: {fileID: 946895634}
-  MapPreview: {fileID: 1936700308}
-  OptionPrefab: {fileID: 1709254077376921, guid: 5fa958b97d0902d4282c3c42f37ad695, type: 3}
   CurrLvSave:
     LvName:
     LvBrief:
@@ -45005,6 +44994,30 @@ MonoBehaviour:
     series: 0
     mapTypes:
     customMapFiles: []
+--- !u!114 &196579854
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3b5d7e9a1c24b6d8f0e2a4c6d8b9f31, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  listContent: {fileID: 422254599}
+  mapList: {fileID: 4160}
+  mapListContent: {fileID: 1560642239}
+  lvNameText: {fileID: 2026442613}
+  themeText: {fileID: 51451779}
+  mapText1: {fileID: 1388088706}
+  mapText2: {fileID: 293187620}
+  mapText3: {fileID: 1643561955}
+  lvTypeText: {fileID: 933543832}
+  briefText: {fileID: 946895634}
+  mapPreview: {fileID: 1936700308}
+  optionPrefab: {fileID: 1709254077376921, guid: 5fa958b97d0902d4282c3c42f37ad695, type: 3}
 --- !u!114 &5159
 MonoBehaviour:
   m_ObjectHideFlags: 0

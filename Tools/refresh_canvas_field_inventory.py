@@ -253,6 +253,32 @@ for _old_field, (_new_field, _target_path, _target_type, _target_id) in _LOG_PAN
         "dependency_class": "same Canvas subtree",
     })
 
+_CUSTOM_LEVEL_BINDINGS = {
+    "ListContent": ("listContent", "Canvas/CustomLevel/ListPanel/Scroll View/Viewport/Content", "UnityEngine.RectTransform", "422254599"),
+    "MapList": ("mapList", "Canvas/CustomLevel/Panel/MapListPanel", "UnityEngine.RectTransform", "4160"),
+    "MapListContent": ("mapListContent", "Canvas/CustomLevel/Panel/MapListPanel/Scroll View/Viewport/Content", "UnityEngine.RectTransform", "1560642239"),
+    "LvNameText": ("lvNameText", "Canvas/CustomLevel/Panel/LevelName", "UnityEngine.UI.Text", "2026442613"),
+    "ThemeText": ("themeText", "Canvas/CustomLevel/Panel/MapThemeText", "UnityEngine.UI.Text", "51451779"),
+    "MapText1": ("mapText1", "Canvas/CustomLevel/Panel/MapBtn1/Text ", "UnityEngine.UI.Text", "1388088706"),
+    "MapText2": ("mapText2", "Canvas/CustomLevel/Panel/MapBtn2/Text ", "UnityEngine.UI.Text", "293187620"),
+    "MapText3": ("mapText3", "Canvas/CustomLevel/Panel/MapBtn3/Text ", "UnityEngine.UI.Text", "1643561955"),
+    "LvTypeText": ("lvTypeText", "Canvas/CustomLevel/Panel/LevelType", "UnityEngine.UI.Text", "933543832"),
+    "BriefText": ("briefText", "Canvas/CustomLevel/Panel/Notes", "UnityEngine.UI.Text", "946895634"),
+    "MapPreview": ("mapPreview", "Canvas/CustomLevel/Panel/Preview", "UnityEngine.UI.Image", "1936700308"),
+}
+for _old_field, (_new_field, _target_path, _target_type, _target_id) in _CUSTOM_LEVEL_BINDINGS.items():
+    MIGRATIONS.append({
+        "old_source": ("CustomLevelPanel", _old_field),
+        "new_source": ("CustomLevelPanelPresentationAdapter", _new_field),
+        "target_type": _target_type,
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "source_path": "Canvas/CustomLevel",
+        "source_subtree": "CustomLevel",
+        "target_subtree": "CustomLevel",
+        "dependency_class": "same Canvas subtree",
+    })
+
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("ChatTextGroup", "ChatTextPrefab"),
     "new_source": ("ChatTextGroupPresentationAdapter", "chatTextPrefab"),
@@ -262,6 +288,15 @@ EXTERNAL_ASSET_MIGRATIONS = [{
     "target_type": "UnityEngine.GameObject",
     "target_local_id": "1709254077376921",
     "reference_name": "ChatText",
+}, {
+    "old_source": ("CustomLevelPanel", "OptionPrefab"),
+    "new_source": ("CustomLevelPanelPresentationAdapter", "optionPrefab"),
+    "source_path": "Canvas/CustomLevel",
+    "source_subtree": "CustomLevel",
+    "target_path": "Assets/GameObject/CustomMapOption.prefab",
+    "target_type": "UnityEngine.GameObject",
+    "target_local_id": "1709254077376921",
+    "reference_name": "CustomMapOption",
 }]
 
 REMOVED_FIELDS = {

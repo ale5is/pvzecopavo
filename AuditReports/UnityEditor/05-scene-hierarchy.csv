@@ -3783,6 +3783,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CustomLevel",True,True,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(0, 1, 1)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CustomLevel",True,True,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(0, 1, 1)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CustomLevel",True,True,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(0, 1, 1)","CustomLevelPanel","Assets/Scripts/05_UI/CustomLevelPanel.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/CustomLevel",True,True,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(0, 1, 1)","CustomLevelPanelPresentationAdapter","Assets/Scripts/05_UI/CustomLevelPanelPresentationAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CustomLevel/ListPanel",True,True,5,"Untagged","(-574, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CustomLevel/ListPanel",True,True,5,"Untagged","(-574, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CustomLevel/ListPanel",True,True,5,"Untagged","(-574, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"

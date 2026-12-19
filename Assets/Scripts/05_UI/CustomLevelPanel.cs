@@ -1,34 +1,28 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using SaveClass;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class CustomLevelPanel : MonoBehaviour
 {
-	public Transform ListContent;
+	private ICustomLevelPanelView view;
 
-	public Transform MapList;
+	private ICustomLevelPanelView View => view != null ? view : ResolveView();
 
-	public Transform MapListContent;
-
-	public Text LvNameText;
-
-	public Text ThemeText;
-
-	public Text MapText1;
-
-	public Text MapText2;
-
-	public Text MapText3;
-
-	public Text LvTypeText;
-
-	public Text BriefText;
-
-	public Image MapPreview;
-
-	public GameObject OptionPrefab;
+	private Transform ListContent => View?.ListContent;
+	private Transform MapList => View?.MapList;
+	private Transform MapListContent => View?.MapListContent;
+	private Text LvNameText => View?.LvNameText;
+	private Text ThemeText => View?.ThemeText;
+	private Text MapText1 => View?.MapText1;
+	private Text MapText2 => View?.MapText2;
+	private Text MapText3 => View?.MapText3;
+	private Text LvTypeText => View?.LvTypeText;
+	private Text BriefText => View?.BriefText;
+	private Image MapPreview => View?.MapPreview;
+	private GameObject OptionPrefab => View?.OptionPrefab;
 
 	public CustomLevelSave CurrLvSave;
 
@@ -45,6 +39,22 @@ public class CustomLevelPanel : MonoBehaviour
 	private List<CustomSaveOption> lvSaveOptions = new List<CustomSaveOption>();
 
 	private List<CustomSaveOption> mapSaveOptions = new List<CustomSaveOption>();
+
+	private void Awake()
+	{
+		ResolveView();
+	}
+
+	private ICustomLevelPanelView ResolveView()
+	{
+		ICustomLevelPanelView[] providers = GetComponents<MonoBehaviour>()
+			.OfType<ICustomLevelPanelView>().ToArray();
+		if (providers.Length == 1)
+			view = providers[0];
+		else
+			Debug.LogError("[CustomLevelPanel] Expected exactly one same-object view provider.", this);
+		return view;
+	}
 
 	private void Start()
 	{
