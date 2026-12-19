@@ -15,7 +15,7 @@ There is one `FpsDisplay` instance, in `GameplayUI/Canvas/FrameDisplay`, with no
 | Original same-object `Text` | `5802` | unchanged |
 | `FpsDisplayViewAdapter` | — | `196580120` |
 
-`Tools/migrate_fps_display_view.py` adds the adapter deterministically, checks the controller/Text/owner identities and fileID uniqueness, and is idempotent.
+`Tools/migrate_fps_display_view.py` adds the adapter deterministically, checks the controller/Text/owner identities and fileID uniqueness, and is idempotent. Its writer uses a same-directory temporary file, flush/fsync, byte verification and `os.replace`; failure injection confirms the original scene survives a failed replacement.
 
 ## Validation
 
