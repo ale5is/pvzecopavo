@@ -9,6 +9,7 @@ Assets/Editor/ChatInputPresentationMigration.cs,9290,1,6,2,4,0,0,0,0,0,1,0,0
 Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,5052,1,2,0,4,6,0,0,0,0,0,0,0
 Assets/Editor/ChatTextHistoryPresentationPlayModeSmokeTest.cs,5003,1,2,0,4,1,0,0,0,0,1,2,0
 Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs,13560,2,9,1,9,1,0,0,0,0,1,1,0
+Assets/Editor/ChooserPanelPresentationMigration.cs,28960,1,16,0,18,1,0,0,0,0,0,4,0
 Assets/Editor/ChooserPresentationMigration.cs,11722,1,7,0,9,0,0,0,0,0,2,2,0
 Assets/Editor/ChooseSavePresentationMigration.cs,13563,1,7,0,10,0,0,0,0,0,10,0,0
 Assets/Editor/CobCannonTargetWorldRuntimeMigration.cs,9384,1,7,0,2,0,0,0,0,0,2,3,0
@@ -68,13 +69,13 @@ Assets/Editor/PlantCardPlacementContextMigration.cs,2593,2,13,0,1,0,0,0,0,0,0,0,
 Assets/Editor/PlantManagerSeedBankContextMigration.cs,9041,1,3,0,6,6,0,0,0,0,0,0,0
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,7337,1,3,0,6,6,0,0,0,0,0,0,0
 Assets/Editor/ProfileStorageServiceMigration.cs,6947,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,105884,1,45,2,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,105973,1,45,2,16,0,0,3,0,0,42,1,0
 Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
 Assets/Editor/ReConnectPresentationMigration.cs,12534,1,7,2,8,0,0,0,0,0,3,0,0
 Assets/Editor/ResidualSceneRootsMigration.cs,20653,1,13,0,3,2,0,0,0,0,7,10,0
 Assets/Editor/SceneOwnershipReferenceAudit.cs,16350,1,9,0,7,0,0,0,0,0,0,0,0
 Assets/Editor/SceneRuntimeReadinessSmokeTest.cs,23052,1,7,0,8,0,0,0,0,0,12,11,0
-Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,29268,2,16,0,2,0,0,0,0,0,1,14,0
+Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,29339,2,16,0,2,0,0,0,0,0,1,14,0
 Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,8633,2,7,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankCardSelectionServiceMigration.cs,4748,2,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankCardSlotAllocationServiceMigration.cs,1819,2,1,0,0,0,0,0,0,0,0,0,0
@@ -93,7 +94,7 @@ Assets/Editor/TimetablePresentationMigration.cs,21932,1,14,0,9,1,0,0,0,0,1,4,0
 Assets/Editor/UIFocusOverlayMigration.cs,14102,1,7,0,0,0,0,0,0,0,1,12,0
 Assets/Editor/UIManagerFocusOverlayMigration.cs,11496,2,8,0,8,1,0,0,0,0,1,0,0
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,4662,1,1,0,3,0,0,0,0,0,0,0,0
-Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,10169,1,7,6,7,8,0,0,0,0,0,0,0
+Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,10313,1,7,6,7,8,0,0,0,0,0,0,0
 Assets/Editor/VaseSeedBankContextMigration.cs,8702,1,7,0,7,6,0,0,0,0,0,0,0
 Assets/Editor/WeatherPresentationPortMigration.cs,6729,2,8,0,9,0,0,0,0,0,0,3,0
 Assets/Editor/WorldLightingSceneMigration.cs,14694,2,11,0,3,0,0,0,0,0,3,7,0
@@ -294,6 +295,7 @@ Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,825,1,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,1415,1,4,2,0,0,0,0,0,0,2,0,2
 Assets/Scripts/05_UI/BigTitle.cs,1977,1,7,4,0,4,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/BigTitleViewAdapter.cs,400,1,0,0,0,0,0,0,0,0,0,0,2
+Assets/Scripts/05_UI/ChooserPanelViewAdapter.cs,2336,1,4,0,0,0,0,0,0,0,0,0,6
 Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,2444,1,6,0,0,0,0,0,0,0,0,0,3
 Assets/Scripts/05_UI/CodeUIPresentationAdapter.cs,569,1,0,0,0,0,0,0,0,0,0,0,2
 Assets/Scripts/05_UI/ConfirmPanel.cs,1755,1,4,0,0,1,0,0,0,0,0,0,0
@@ -311,6 +313,7 @@ Assets/Scripts/05_UI/FadeEffPanel.cs,2018,1,11,4,0,4,0,0,0,0,0,2,0
 Assets/Scripts/05_UI/FpsDisplay.cs,893,1,2,2,0,0,0,0,0,0,0,1,0
 Assets/Scripts/05_UI/Glove.cs,11517,1,14,4,0,0,0,0,2,0,0,9,0
 Assets/Scripts/05_UI/IBigTitleView.cs,221,1,0,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/05_UI/IChooserPanelView.cs,756,2,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IConfirmPanelView.cs,239,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/ICreatePanelView.cs,1247,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/ICustomLevelPanelView.cs,451,1,0,0,0,0,0,0,0,0,0,0,0
@@ -342,7 +345,7 @@ Assets/Scripts/05_UI/SaveOption.cs,3136,1,6,0,0,0,0,0,0,0,12,0,0
 Assets/Scripts/05_UI/SeedBank.cs,54964,2,56,4,0,4,0,0,7,0,5,7,2
 Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,6557,1,16,0,0,0,2,0,0,0,0,2,4
 Assets/Scripts/05_UI/SeedCChangePage.cs,1174,1,4,1,0,0,0,0,0,0,0,1,0
-Assets/Scripts/05_UI/SeedChooser.cs,14949,1,23,5,0,0,0,0,0,0,0,2,1
+Assets/Scripts/05_UI/SeedChooser.cs,16046,1,24,5,0,0,0,0,0,0,0,2,1
 Assets/Scripts/05_UI/SetPanel.cs,29694,1,55,2,0,1,0,0,0,0,6,7,0
 Assets/Scripts/05_UI/SetPanelViewAdapter.cs,1342,1,0,0,0,0,0,0,0,0,0,0,11
 Assets/Scripts/05_UI/Shovel.cs,8477,1,13,4,0,0,0,0,1,0,0,0,0
@@ -357,7 +360,7 @@ Assets/Scripts/05_UI/UIPlantCard.cs,11798,1,13,2,0,3,0,0,0,0,0,3,3
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,3722,1,7,1,0,4,0,0,0,0,0,2,0
 Assets/Scripts/05_UI/UIPlantCardNC.cs,6724,1,6,2,0,0,0,0,0,0,0,2,2
 Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,1085,1,6,3,0,0,0,0,0,0,0,0,2
-Assets/Scripts/05_UI/ZombieChooser.cs,14194,1,18,3,0,4,0,0,0,0,0,3,0
+Assets/Scripts/05_UI/ZombieChooser.cs,14388,1,19,3,0,4,0,0,0,0,0,3,0
 Assets/Scripts/06_Types/Acvname.cs,311,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/06_Types/BankType.cs,86,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/06_Types/BgmType.cs,306,1,0,0,0,0,0,0,0,0,0,0,0

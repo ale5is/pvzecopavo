@@ -483,7 +483,7 @@ Assets/Scenes/GameplayUI.unity,96,TitleText,5,1,CanvasRenderer;RectTransform;Mon
 Assets/Scenes/GameplayUI.unity,98,card (20),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,3913,4122
 Assets/Scenes/GameplayUI.unity,100,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4456,3914,
 Assets/Scenes/GameplayUI.unity,101,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3938,3915,
-Assets/Scenes/GameplayUI.unity,102,ZombieChooser,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/ZombieChooser.cs;MonoBehaviour,4619,3916,4794;4689;3883;4117;3993;4834;4097
+Assets/Scenes/GameplayUI.unity,102,ZombieChooser,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/ZombieChooser.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/ChooserPanelViewAdapter.cs,4619,3916,4794;4689;3883;4117;3993;4834;4097
 Assets/Scenes/GameplayUI.unity,104,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4377,3917,
 Assets/Scenes/GameplayUI.unity,106,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3983,3918,
 Assets/Scenes/GameplayUI.unity,108,EffPanel,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/EffectPanel.cs;MonoBehaviour,4458,3920,
@@ -682,7 +682,7 @@ Assets/Scenes/GameplayUI.unity,481,FenceTitle,5,1,CanvasRenderer;RectTransform;M
 Assets/Scenes/GameplayUI.unity,482,WetherContent,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4260,4162,
 Assets/Scenes/GameplayUI.unity,483,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3984,4163,
 Assets/Scenes/GameplayUI.unity,484,NameText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3971,4164,
-Assets/Scenes/GameplayUI.unity,486,SeedChooser,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/SeedChooser.cs;MonoBehaviour,4619,4165,4578;4295;4605;4368;4719;4599;4114;4656
+Assets/Scenes/GameplayUI.unity,486,SeedChooser,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/SeedChooser.cs;MonoBehaviour:Assets/Scripts/05_UI/ChooserPanelViewAdapter.cs;MonoBehaviour,4619,4165,4578;4295;4605;4368;4719;4599;4114;4656
 Assets/Scenes/GameplayUI.unity,487,Confirm,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4556,4166,4092
 Assets/Scenes/GameplayUI.unity,488,LadderButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4435,4167,4640
 Assets/Scenes/GameplayUI.unity,489,DownButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4360,4168,

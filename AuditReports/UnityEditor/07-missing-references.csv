@@ -33128,12 +33128,15 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","SeedChooser","m_Script","SeedChooser","UnityEditor.MonoScript","Assets/Scripts/05_UI/SeedChooser.cs","8466c52d214e82d276afb185ab57640e",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","SeedChooser","battlePlayerList","PlayerList","BattlePlayerList","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","SeedChooser","startButton","StartButton","StartButton","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","SeedChooser","Pages.Array.data[0]","group1","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","SeedChooser","Pages.Array.data[1]","group2","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","SeedChooser","ForGetSizeNc","card","UIPlantCardNC","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","SeedChooser","ChangeChooserBtn","GoZombieButton","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","SeedChooser","CallBtn","ReSelect","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","SeedChooser","LookGroundBtn","DisplayGround","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","ChooserPanelViewAdapter","Assets/Scripts/05_UI/ChooserPanelViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","ChooserPanelViewAdapter","m_GameObject","SeedChooser","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","ChooserPanelViewAdapter","m_Script","ChooserPanelViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/ChooserPanelViewAdapter.cs","e6d7106097384486be695bc1afbffb1b",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","ChooserPanelViewAdapter","pages.Array.data[0]","group1","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","ChooserPanelViewAdapter","pages.Array.data[1]","group2","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","ChooserPanelViewAdapter","forGetSizeNc","card","UIPlantCardNC","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","ChooserPanelViewAdapter","changeChooserButton","GoZombieButton","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","ChooserPanelViewAdapter","callButton","ReSelect","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","ChooserPanelViewAdapter","lookGroundButton","DisplayGround","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/StartButton","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/StartButton","UnityEngine.RectTransform","m_GameObject","StartButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/StartButton","UnityEngine.RectTransform","m_Children.Array.data[0]","Light","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -35013,11 +35016,14 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ZombieChooser","m_GameObject","ZombieChooser","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ZombieChooser","m_Script","ZombieChooser","UnityEditor.MonoScript","Assets/Scripts/05_UI/ZombieChooser.cs","e4fb64d36261b57f914fb92f9b35391c",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ZombieChooser","startButton","StartButton","StartButton","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ZombieChooser","Pages.Array.data[0]","group1","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ZombieChooser","ForGetSizeNc","card 2","UIPlantCardNC","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ZombieChooser","ChangeChooserBtn","GoPlantButton","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ZombieChooser","CallBtn","ReSelect","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ZombieChooser","LookGroundBtn","DisplayGround","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ChooserPanelViewAdapter","Assets/Scripts/05_UI/ChooserPanelViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ChooserPanelViewAdapter","m_GameObject","ZombieChooser","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ChooserPanelViewAdapter","m_Script","ChooserPanelViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/ChooserPanelViewAdapter.cs","e6d7106097384486be695bc1afbffb1b",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ChooserPanelViewAdapter","pages.Array.data[0]","group1","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ChooserPanelViewAdapter","forGetSizeNc","card 2","UIPlantCardNC","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ChooserPanelViewAdapter","changeChooserButton","GoPlantButton","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ChooserPanelViewAdapter","callButton","ReSelect","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser","ChooserPanelViewAdapter","lookGroundButton","DisplayGround","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/StartButton","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/StartButton","UnityEngine.RectTransform","m_GameObject","StartButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/StartButton","UnityEngine.RectTransform","m_Children.Array.data[0]","Light","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

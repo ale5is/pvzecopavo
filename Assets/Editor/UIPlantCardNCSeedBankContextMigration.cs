@@ -125,6 +125,7 @@ namespace Pavo.EditorAudit
         {
             GameObject seedChooserObject = new GameObject("SeedChooser " + suffix);
             objects.Add(seedChooserObject);
+            seedChooserObject.AddComponent<ChooserPanelViewAdapter>();
             SeedChooser seedChooser = seedChooserObject.AddComponent<SeedChooser>();
             GameObject seedPage = new GameObject("Seed Page " + suffix);
             objects.Add(seedPage);
@@ -139,6 +140,7 @@ namespace Pavo.EditorAudit
 
             GameObject zombieChooserObject = new GameObject("ZombieChooser " + suffix);
             objects.Add(zombieChooserObject);
+            zombieChooserObject.AddComponent<ChooserPanelViewAdapter>();
             ZombieChooser zombieChooser = zombieChooserObject.AddComponent<ZombieChooser>();
             GameObject zombiePage = new GameObject("Zombie Page " + suffix);
             objects.Add(zombiePage);

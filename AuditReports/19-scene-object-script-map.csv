@@ -1312,6 +1312,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,102,ZombieChooser,2,4619,CanvasRendere
 Assets/Scenes/GameplayUI.unity,914,Canvas,102,ZombieChooser,2,4619,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,102,ZombieChooser,2,4619,MonoBehaviour,Assets/Scripts/05_UI/ZombieChooser.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,102,ZombieChooser,2,4619,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,102,ZombieChooser,2,4619,MonoBehaviour,Assets/Scripts/05_UI/ChooserPanelViewAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,104,CardSunNumText,5,4377,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,104,CardSunNumText,5,4377,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,104,CardSunNumText,5,4377,MonoBehaviour,,1,5
@@ -1968,6 +1969,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,484,NameText,3,3971,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,486,SeedChooser,2,4619,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,486,SeedChooser,2,4619,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,486,SeedChooser,2,4619,MonoBehaviour,Assets/Scripts/05_UI/SeedChooser.cs,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,486,SeedChooser,2,4619,MonoBehaviour,Assets/Scripts/05_UI/ChooserPanelViewAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,486,SeedChooser,2,4619,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,487,Confirm,2,4556,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,487,Confirm,2,4556,RectTransform,,1,5

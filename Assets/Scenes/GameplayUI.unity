@@ -1123,6 +1123,7 @@ GameObject:
   - component: {fileID: 2963}
   - component: {fileID: 4973}
   - component: {fileID: 4972}
+  - component: {fileID: 196579867}
   m_Layer: 5
   m_Name: ZombieChooser
   m_TagString: Untagged
@@ -4765,6 +4766,7 @@ GameObject:
   - component: {fileID: 3193}
   - component: {fileID: 480562050}
   - component: {fileID: 5330}
+  - component: {fileID: 196579866}
   m_Layer: 5
   m_Name: SeedChooser
   m_TagString: Untagged
@@ -43673,12 +43675,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   startButton: {fileID: 6243}
-  Pages:
-  - {fileID: 4689}
-  ForGetSizeNc: {fileID: 5386}
-  ChangeChooserBtn: {fileID: 3993}
-  CallBtn: {fileID: 4097}
-  LookGroundBtn: {fileID: 4834}
   isPrepare: 0
 --- !u!114 &4973
 MonoBehaviour:
@@ -45625,13 +45621,6 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   battlePlayerList: {fileID: 5914}
   startButton: {fileID: 5939}
-  Pages:
-  - {fileID: 4295}
-  - {fileID: 4605}
-  ForGetSizeNc: {fileID: 4915}
-  ChangeChooserBtn: {fileID: 4599}
-  CallBtn: {fileID: 4656}
-  LookGroundBtn: {fileID: 4114}
   isPrepare: 0
 --- !u!114 &5344
 MonoBehaviour:
@@ -56340,6 +56329,43 @@ MonoBehaviour:
   nextWeatherText: {fileID: 1153165809}
   nextWeather2: {fileID: 528173925}
   nextWeather2Text: {fileID: 1141013865}
+--- !u!114 &196579866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6d7106097384486be695bc1afbffb1b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  pages:
+  - {fileID: 4295}
+  - {fileID: 4605}
+  forGetSizeNc: {fileID: 4915}
+  changeChooserButton: {fileID: 4599}
+  callButton: {fileID: 4656}
+  lookGroundButton: {fileID: 4114}
+--- !u!114 &196579867
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6d7106097384486be695bc1afbffb1b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  pages:
+  - {fileID: 4689}
+  forGetSizeNc: {fileID: 5386}
+  changeChooserButton: {fileID: 3993}
+  callButton: {fileID: 4097}
+  lookGroundButton: {fileID: 4834}
 --- !u!114 &203046035
 MonoBehaviour:
   m_ObjectHideFlags: 0

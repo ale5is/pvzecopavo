@@ -609,6 +609,51 @@ for _old_field, _new_field, _target_path, _target_id in _GO_OTHER_MAP_VIEW_BINDI
         "dependency_class": "same Canvas subtree",
     })
 
+_SEED_CHOOSER_VIEW_BINDINGS = (
+    ("Pages.Array.data[0]", "pages.Array.data[0]", "Canvas/Battle/SeedChooser/group1", "UnityEngine.RectTransform", "4295"),
+    ("Pages.Array.data[1]", "pages.Array.data[1]", "Canvas/Battle/SeedChooser/group2", "UnityEngine.RectTransform", "4605"),
+    ("ForGetSizeNc", "forGetSizeNc", "Canvas/Battle/SeedChooser/group1/card", "UIPlantCardNC", "4915"),
+    ("ChangeChooserBtn", "changeChooserButton", "Canvas/Battle/SeedChooser/GoZombieButton", "UnityEngine.RectTransform", "4599"),
+    ("CallBtn", "callButton", "Canvas/Battle/SeedChooser/ReSelect", "UnityEngine.RectTransform", "4656"),
+    ("LookGroundBtn", "lookGroundButton", "Canvas/Battle/SeedChooser/DisplayGround", "UnityEngine.RectTransform", "4114"),
+)
+for _old_field, _new_field, _target_path, _target_type, _target_id in _SEED_CHOOSER_VIEW_BINDINGS:
+    MIGRATIONS.append({
+        "old_source": ("SeedChooser", _old_field),
+        "new_source": ("ChooserPanelViewAdapter", _new_field),
+        "old_source_path": "Canvas/Battle/SeedChooser",
+        "new_source_path": "Canvas/Battle/SeedChooser",
+        "source_path": "Canvas/Battle/SeedChooser",
+        "source_subtree": "Battle",
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "target_type": _target_type,
+        "target_subtree": "Battle",
+        "dependency_class": "same Canvas subtree",
+    })
+
+_ZOMBIE_CHOOSER_VIEW_BINDINGS = (
+    ("Pages.Array.data[0]", "pages.Array.data[0]", "Canvas/Battle/ZombieChooser/group1", "UnityEngine.RectTransform", "4689"),
+    ("ForGetSizeNc", "forGetSizeNc", "Canvas/Battle/ZombieChooser/group1/card 2", "UIPlantCardNC", "5386"),
+    ("ChangeChooserBtn", "changeChooserButton", "Canvas/Battle/ZombieChooser/GoPlantButton", "UnityEngine.RectTransform", "3993"),
+    ("CallBtn", "callButton", "Canvas/Battle/ZombieChooser/ReSelect", "UnityEngine.RectTransform", "4097"),
+    ("LookGroundBtn", "lookGroundButton", "Canvas/Battle/ZombieChooser/DisplayGround", "UnityEngine.RectTransform", "4834"),
+)
+for _old_field, _new_field, _target_path, _target_type, _target_id in _ZOMBIE_CHOOSER_VIEW_BINDINGS:
+    MIGRATIONS.append({
+        "old_source": ("ZombieChooser", _old_field),
+        "new_source": ("ChooserPanelViewAdapter", _new_field),
+        "old_source_path": "Canvas/Battle/ZombieChooser",
+        "new_source_path": "Canvas/Battle/ZombieChooser",
+        "source_path": "Canvas/Battle/ZombieChooser",
+        "source_subtree": "Battle",
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "target_type": _target_type,
+        "target_subtree": "Battle",
+        "dependency_class": "same Canvas subtree",
+    })
+
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("ChatTextGroup", "ChatTextPrefab"),
     "new_source": ("ChatTextGroupPresentationAdapter", "chatTextPrefab"),
