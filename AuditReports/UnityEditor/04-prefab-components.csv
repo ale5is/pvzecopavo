@@ -7226,6 +7226,7 @@
 "Assets/GameObject/UICard.prefab","UICard","UnityEngine.CanvasRenderer","",false
 "Assets/GameObject/UICard.prefab","UICard","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs",false
 "Assets/GameObject/UICard.prefab","UICard","UIPlantCard","Assets/Scripts/05_UI/UIPlantCard.cs",false
+"Assets/GameObject/UICard.prefab","UICard","UIPlantCardViewAdapter","Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs",false
 "Assets/GameObject/UICard.prefab","UICard/CardSunNumText","UnityEngine.RectTransform","",false
 "Assets/GameObject/UICard.prefab","UICard/CardSunNumText","UnityEngine.CanvasRenderer","",false
 "Assets/GameObject/UICard.prefab","UICard/CardSunNumText","UnityEngine.UI.Text","Packages/com.unity.ugui/Runtime/UI/Core/Text.cs",false

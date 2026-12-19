@@ -11100,6 +11100,7 @@ GameObject:
   - component: {fileID: 3579}
   - component: {fileID: 5942}
   - component: {fileID: 5939}
+  - component: {fileID: 196579877}
   m_Layer: 5
   m_Name: StartButton
   m_TagString: Untagged
@@ -14214,6 +14215,7 @@ GameObject:
   - component: {fileID: 4794}
   - component: {fileID: 3780}
   - component: {fileID: 6243}
+  - component: {fileID: 196579878}
   - component: {fileID: 6244}
   m_Layer: 5
   m_Name: StartButton
@@ -15044,6 +15046,7 @@ GameObject:
   - component: {fileID: 3828}
   - component: {fileID: 6319}
   - component: {fileID: 6318}
+  - component: {fileID: 196579879}
   m_Layer: 5
   m_Name: card
   m_TagString: Untagged
@@ -15117,6 +15120,7 @@ GameObject:
   - component: {fileID: 3832}
   - component: {fileID: 6323}
   - component: {fileID: 6322}
+  - component: {fileID: 196579880}
   m_Layer: 5
   m_Name: card (2)
   m_TagString: Untagged
@@ -15172,6 +15176,7 @@ GameObject:
   - component: {fileID: 3835}
   - component: {fileID: 6327}
   - component: {fileID: 6326}
+  - component: {fileID: 196579881}
   m_Layer: 5
   m_Name: card (1)
   m_TagString: Untagged
@@ -15209,6 +15214,7 @@ GameObject:
   - component: {fileID: 3837}
   - component: {fileID: 6331}
   - component: {fileID: 6330}
+  - component: {fileID: 196579882}
   m_Layer: 5
   m_Name: card (3)
   m_TagString: Untagged
@@ -49242,7 +49248,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83ed1e6a81de669ce5c06d00de5be147, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  StartText: {fileID: 1654311557}
 --- !u!114 &5940
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51368,7 +51373,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83ed1e6a81de669ce5c06d00de5be147, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  StartText: {fileID: 2016211445}
 --- !u!114 &6244
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51929,9 +51933,6 @@ MonoBehaviour:
   myPlantCard: {fileID: 0}
   isImitater: 0
   ownerSeedBank: {fileID: 5841}
-  maskImg: {fileID: 0}
-  image: {fileID: 0}
-  WantSunText: {fileID: 0}
 --- !u!114 &6319
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51985,9 +51986,6 @@ MonoBehaviour:
   myPlantCard: {fileID: 0}
   isImitater: 0
   ownerSeedBank: {fileID: 953539086}
-  maskImg: {fileID: 0}
-  image: {fileID: 0}
-  WantSunText: {fileID: 0}
 --- !u!114 &6323
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52041,9 +52039,6 @@ MonoBehaviour:
   myPlantCard: {fileID: 0}
   isImitater: 0
   ownerSeedBank: {fileID: 71418995}
-  maskImg: {fileID: 0}
-  image: {fileID: 0}
-  WantSunText: {fileID: 0}
 --- !u!114 &6327
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52097,9 +52092,6 @@ MonoBehaviour:
   myPlantCard: {fileID: 0}
   isImitater: 0
   ownerSeedBank: {fileID: 1341827512}
-  maskImg: {fileID: 0}
-  image: {fileID: 0}
-  WantSunText: {fileID: 0}
 --- !u!114 &6331
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -99305,6 +99297,80 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &196579877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23905f6419454af7ababa342b58706fa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  startText: {fileID: 1654311557}
+--- !u!114 &196579878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1415}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23905f6419454af7ababa342b58706fa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  startText: {fileID: 2016211445}
+--- !u!114 &196579879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a89daeb462fe41b685a31050c2d41957, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &196579880
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a89daeb462fe41b685a31050c2d41957, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &196579881
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1511}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a89daeb462fe41b685a31050c2d41957, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &196579882
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a89daeb462fe41b685a31050c2d41957, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

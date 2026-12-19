@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class UIPlantCard : MonoBehaviour
 {
@@ -17,12 +16,32 @@ public class UIPlantCard : MonoBehaviour
     public bool isImitater;
     public OnlineSeedBank ownerSeedBank;
 
-    [Header("UI")]
-    [SerializeField] private Image maskImg;
-    [SerializeField] private Image image;
-    [SerializeField] private Text WantSunText;
+    [System.NonSerialized] private IUIPlantCardView view;
 
-    private Sprite sprite;
+    private IUIPlantCardView View
+    {
+        get
+        {
+            if (view == null)
+            {
+                MonoBehaviour[] components = GetComponents<MonoBehaviour>();
+                for (int i = 0; i < components.Length; i++)
+                {
+                    if (components[i] is IUIPlantCardView candidate)
+                    {
+                        if (view != null)
+                        {
+                            Debug.LogError("UIPlantCard has more than one IUIPlantCardView provider.", this);
+                            return null;
+                        }
+                        view = candidate;
+                    }
+                }
+            }
+
+            return view;
+        }
+    }
 
     private bool canPlace;
     private bool wantPlace;
@@ -39,48 +58,12 @@ public class UIPlantCard : MonoBehaviour
 
         set
         {
-            if (image == null ||
-                maskImg == null ||
-                cardState == value)
-            {
+            IUIPlantCardView currentView = View;
+            if (currentView == null || currentView.Image == null || currentView.MaskImage == null || cardState == value)
                 return;
-            }
 
-            switch (value)
-            {
-                case CardState.CanPlace:
-                    maskImg.fillAmount = 0f;
-                    image.color = Color.white;
-                    break;
-
-                case CardState.NotCD:
-                    image.color =
-                        new Color(
-                            0.75f,
-                            0.75f,
-                            0.75f
-                        );
-                    break;
-
-                case CardState.NotSun:
-                    maskImg.fillAmount = 0f;
-                    image.color =
-                        new Color(
-                            0.75f,
-                            0.75f,
-                            0.75f
-                        );
-                    break;
-
-                case CardState.NotAll:
-                    image.color =
-                        new Color(
-                            0.5f,
-                            0.5f,
-                            0.5f
-                        );
-                    break;
-            }
+            if (!currentView.ApplyCardState(value))
+                return;
 
             cardState = value;
         }
@@ -145,37 +128,7 @@ public class UIPlantCard : MonoBehaviour
 
     private void Awake()
     {
-        if (image == null)
-            image = GetComponent<Image>();
-
-        if (maskImg == null)
-        {
-            Transform mask =
-                transform.Find("mask");
-
-            if (mask != null)
-            {
-                maskImg =
-                    mask.GetComponent<Image>();
-            }
-        }
-
-        if (WantSunText == null)
-        {
-            Transform textTransform =
-                transform.Find(
-                    "CardSunNumText"
-                );
-
-            if (textTransform != null)
-            {
-                WantSunText =
-                    textTransform.GetComponent<Text>();
-            }
-        }
-
-        if (image != null)
-            sprite = image.sprite;
+        View?.CaptureOriginalSprite();
     }
 
     private void Start()
@@ -185,29 +138,12 @@ public class UIPlantCard : MonoBehaviour
 
     private void InitThis()
     {
-        if (image == null ||
-            maskImg == null)
-        {
+        IUIPlantCardView currentView = View;
+        if (currentView == null || currentView.Image == null || currentView.MaskImage == null)
             return;
-        }
 
-        if (maskImg.material != null)
-        {
-            maskImg.material =
-                Instantiate(
-                    maskImg.material
-                );
-        }
-
-        if (image.material != null)
-        {
-            image.material =
-                Instantiate(
-                    image.material
-                );
-        }
-
-        sprite = image.sprite;
+        currentView.InitializeMaterials();
+        currentView.CaptureOriginalSprite();
         isChoosed = false;
 
         if (PlayerManager.Instance != null)
@@ -231,7 +167,7 @@ public class UIPlantCard : MonoBehaviour
 
     private void OnLVStartAction()
     {
-        if (image == null)
+        if (View == null || View.Image == null)
             return;
 
         if (CDTime > 7.5f)
@@ -247,7 +183,8 @@ public class UIPlantCard : MonoBehaviour
 
     private void CheckState()
     {
-        if (image == null ||
+        if (View == null ||
+            View.Image == null ||
             PlayerManager.Instance == null ||
             ownerSeedBank == null ||
             ownerSeedBank.OwnerShow == null ||
@@ -298,8 +235,7 @@ public class UIPlantCard : MonoBehaviour
 
         CanPlace = false;
 
-        if (maskImg != null)
-            maskImg.fillAmount = 1f;
+        View?.SetCooldownFill(1f);
 
         CDCoroutine =
             StartCoroutine(
@@ -329,10 +265,7 @@ public class UIPlantCard : MonoBehaviour
                 0.1f
             );
 
-            if (maskImg != null)
-            {
-                maskImg.fillAmount -= calCD;
-            }
+            View?.ReduceCooldownFill(calCD);
         }
 
         CanPlace = true;
@@ -370,23 +303,7 @@ public class UIPlantCard : MonoBehaviour
 
         isImitater = false;
 
-        if (maskImg != null &&
-            maskImg.material != null)
-        {
-            maskImg.material.SetInt(
-                "_OpenGray",
-                0
-            );
-        }
-
-        if (image != null &&
-            image.material != null)
-        {
-            image.material.SetInt(
-                "_OpenGray",
-                0
-            );
-        }
+        View?.SetGray(false);
 
         myPlantCard = nC;
         isChoosed = true;
@@ -396,23 +313,7 @@ public class UIPlantCard : MonoBehaviour
         {
             isImitater = true;
 
-            if (image != null &&
-                image.material != null)
-            {
-                image.material.SetInt(
-                    "_OpenGray",
-                    1
-                );
-            }
-
-            if (maskImg != null &&
-                maskImg.material != null)
-            {
-                maskImg.material.SetInt(
-                    "_OpenGray",
-                    1
-                );
-            }
+            View?.SetGray(true);
 
             UIPlantCard preCard =
                 ownerSeedBank.GetPreCard(
@@ -452,23 +353,8 @@ public class UIPlantCard : MonoBehaviour
         CardZombieType =
             myPlantCard.CardZombieType;
 
-        if (image != null)
-        {
-            image.sprite =
-                myPlantCard.OwnerSprite;
-        }
-
-        if (maskImg != null)
-        {
-            maskImg.sprite =
-                myPlantCard.OwnerSprite;
-        }
-
-        if (WantSunText != null)
-        {
-            WantSunText.text =
-                NeedSun.ToString();
-        }
+        View?.SetCardSprite(myPlantCard.OwnerSprite);
+        View?.SetWantSunText(NeedSun.ToString());
 
         if (isImitater)
         {
@@ -482,10 +368,7 @@ public class UIPlantCard : MonoBehaviour
         {
             NeedSun = 0;
 
-            if (WantSunText != null)
-            {
-                WantSunText.text = "0";
-            }
+            View?.SetWantSunText("0");
         }
     }
 
@@ -501,20 +384,8 @@ public class UIPlantCard : MonoBehaviour
 
     public void ClearChoose()
     {
-        if (image != null)
-        {
-            image.sprite = sprite;
-        }
-
-        if (maskImg != null)
-        {
-            maskImg.sprite = sprite;
-        }
-
-        if (WantSunText != null)
-        {
-            WantSunText.text = "";
-        }
+        View?.RestoreOriginalSprite();
+        View?.SetWantSunText("");
 
         isChoosed = false;
         NeedSun = 0;

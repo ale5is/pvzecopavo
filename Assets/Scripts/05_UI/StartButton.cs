@@ -4,31 +4,75 @@ using UnityEngine.UI;
 
 public class StartButton : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler
 {
-    public Text StartText;
+    private IStartButtonView view;
+    private bool viewResolved;
 
-    private Image LightImage;
+    private IStartButtonView View
+    {
+        get
+        {
+            if (!viewResolved)
+                ResolveView();
+            return view;
+        }
+    }
+
+    public Text StartText
+    {
+        get => View != null ? View.StartText : null;
+        set { if (View != null) View.StartText = value; }
+    }
+
+    private void ResolveView()
+    {
+        if (viewResolved)
+            return;
+
+        viewResolved = true;
+        MonoBehaviour[] components = GetComponents<MonoBehaviour>();
+        for (int i = 0; i < components.Length; i++)
+        {
+            IStartButtonView candidate = components[i] as IStartButtonView;
+            if (candidate == null)
+                continue;
+
+            if (view != null)
+            {
+                view = null;
+                Debug.LogError("[StartButton] Expected exactly one same-object view provider.", this);
+                return;
+            }
+
+            view = candidate;
+        }
+
+        if (view == null)
+            Debug.LogError("[StartButton] Expected exactly one same-object view provider.", this);
+    }
 
     private void Awake()
     {
-        Transform light = base.transform.Find("Light");
-        LightImage = light != null ? light.GetComponent<Image>() : null;
+        Image lightImage = View != null ? View.LightImage : null;
 
-        if (LightImage != null)
-            LightImage.transform.localScale = Vector3.zero;
+        if (lightImage != null)
+            lightImage.transform.localScale = Vector3.zero;
 
-        if (LightImage == null)
+        if (lightImage == null)
             Debug.LogWarning("[StartButton] Optional Light image is missing.");
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (LightImage != null)
-            LightImage.transform.localScale = Vector3.one;
+        Image lightImage = View != null ? View.LightImage : null;
+        if (lightImage != null)
+            lightImage.transform.localScale = Vector3.one;
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        LightImage.transform.localScale = Vector3.zero;
+        Image lightImage = View != null ? View.LightImage : null;
+        if (lightImage != null)
+            lightImage.transform.localScale = Vector3.zero;
     }
 
         public void OnPointerClick(PointerEventData eventData)

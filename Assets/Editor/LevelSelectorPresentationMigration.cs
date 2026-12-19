@@ -88,10 +88,14 @@ namespace Pavo.EditorAudit
             LevelSelector previousInstance = LevelSelector.Instance;
             GameObject expectedPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(IconPrefabPath);
             GameObject owner = new GameObject("LevelSelector icon prefab fixture");
+            owner.SetActive(false);
             try
             {
                 LevelSelectorPresentationAdapter adapter = owner.AddComponent<LevelSelectorPresentationAdapter>();
                 LevelSelector controller = owner.AddComponent<LevelSelector>();
+                if (LevelSelector.Instance != previousInstance)
+                    throw new InvalidOperationException("Inactive LevelSelector fixture must not run Awake before its lazy view access.");
+
                 adapter.IconPrefab = expectedPrefab;
                 if (controller.IconPrefab != expectedPrefab)
                     throw new InvalidOperationException("LevelSelector must lazily read the adapter IconPrefab before Awake.");
@@ -103,6 +107,8 @@ namespace Pavo.EditorAudit
                 controller.IconPrefab = expectedPrefab;
                 if (adapter.IconPrefab != expectedPrefab)
                     throw new InvalidOperationException("LevelSelector compatibility setter did not restore the original prefab reference.");
+                if (LevelSelector.Instance != previousInstance)
+                    throw new InvalidOperationException("Inactive LevelSelector fixture must remain before Awake throughout lazy view access.");
             }
             finally
             {

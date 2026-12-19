@@ -7226,6 +7226,7 @@ Assets/GameObject/UICard.prefab,1709254077376921,UICard,224618682377417806,224,R
 Assets/GameObject/UICard.prefab,1709254077376921,UICard,222703437598541787,222,CanvasRenderer,,
 Assets/GameObject/UICard.prefab,1709254077376921,UICard,114884547391421755,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/GameObject/UICard.prefab,1709254077376921,UICard,114099118695303065,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCard.cs,9e5651c6e399287a1dfb0153afd1659c
+Assets/GameObject/UICard.prefab,1709254077376921,UICard,196579883,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,a89daeb462fe41b685a31050c2d41957
 Assets/GameObject/UICard.prefab,1724804207875695,mask,224709867586078768,224,RectTransform,,
 Assets/GameObject/UICard.prefab,1724804207875695,mask,222044625135789424,222,CanvasRenderer,,
 Assets/GameObject/UICard.prefab,1724804207875695,mask,114589667821646929,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
@@ -14047,6 +14048,12 @@ Assets/Scenes/GameplayUI.unity,2145071481,Host(TMP),2145071482,224,RectTransform
 Assets/Scenes/GameplayUI.unity,2145071481,Host(TMP),2145071483,114,MonoBehaviour,,f4688fdb7df04437aeb418b961361dc5
 Assets/Scenes/GameplayUI.unity,2145071481,Host(TMP),2145071484,222,CanvasRenderer,,
 Assets/Scenes/GameplayUI.unity,1177,ClearGridBtn,2147298002,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
+Assets/Scenes/GameplayUI.unity,1092,StartButton,196579877,114,MonoBehaviour,Assets/Scripts/05_UI/StartButtonViewAdapter.cs,23905f6419454af7ababa342b58706fa
+Assets/Scenes/GameplayUI.unity,1415,StartButton,196579878,114,MonoBehaviour,Assets/Scripts/05_UI/StartButtonViewAdapter.cs,23905f6419454af7ababa342b58706fa
+Assets/Scenes/GameplayUI.unity,1504,card,196579879,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,a89daeb462fe41b685a31050c2d41957
+Assets/Scenes/GameplayUI.unity,1508,card (2),196579880,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,a89daeb462fe41b685a31050c2d41957
+Assets/Scenes/GameplayUI.unity,1511,card (1),196579881,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,a89daeb462fe41b685a31050c2d41957
+Assets/Scenes/GameplayUI.unity,1513,card (3),196579882,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,a89daeb462fe41b685a31050c2d41957
 Assets/Scenes/GameplayWorld.unity,597,Managers,1765,4,Transform,,
 Assets/Scenes/GameplayWorld.unity,920,BlockSprite,1868,4,Transform,,
 Assets/Scenes/GameplayWorld.unity,920,BlockSprite,2706,212,SpriteRenderer,,

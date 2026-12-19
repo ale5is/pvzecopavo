@@ -704,6 +704,25 @@ for _source_path, _target_path, _target_id in _ONLINE_SEED_BANK_VIEW_BINDINGS:
         "dependency_class": "same Canvas subtree",
     })
 
+_START_BUTTON_VIEW_BINDINGS = (
+    ("Canvas/Battle/SeedChooser/StartButton", "Canvas/Battle/SeedChooser/StartButton/StartText", "1654311557"),
+    ("Canvas/Battle/ZombieChooser/StartButton", "Canvas/Battle/ZombieChooser/StartButton/StartText", "2016211445"),
+)
+for _source_path, _target_path, _target_id in _START_BUTTON_VIEW_BINDINGS:
+    MIGRATIONS.append({
+        "old_source": ("StartButton", "StartText"),
+        "new_source": ("StartButtonViewAdapter", "startText"),
+        "old_source_path": _source_path,
+        "new_source_path": _source_path,
+        "source_path": _source_path,
+        "source_subtree": "Battle",
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "target_type": "UnityEngine.UI.Text",
+        "target_subtree": "Battle",
+        "dependency_class": "same Canvas subtree",
+    })
+
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("LevelSelector", "IconPrefab"),
     "new_source": ("LevelSelectorPresentationAdapter", "iconPrefab"),
@@ -981,6 +1000,15 @@ def refresh_text(raw_inventory, graph_rows):
     for migration in EXTERNAL_ASSET_MIGRATIONS:
         old_source = migration["old_source"]
         new_source = migration["new_source"]
+        source_owner_rows = [row for row in graph_rows
+                             if row["scene_path"] == "Assets/Scenes/GameplayUI.unity"
+                             and row["source_component_type"] == new_source[0]
+                             and row["source_gameobject_path"] == migration["source_path"]
+                             and row["property_path"] == "m_GameObject"
+                             and row["target_kind"] == "scene-object"]
+        if len(source_owner_rows) != 1:
+            raise ValueError("Expected exactly one owning GameObject graph binding for external-asset view owner %r" % (new_source,))
+        source_gameobject_file_id = source_owner_rows[0]["target_local_file_id"]
         old_indices = [i for i, row in parsed_rows.items()
                        if (row["source_component"], row["source_property"]) == old_source
                        and row["source_gameobject_path"] == migration["source_path"]]
@@ -990,7 +1018,7 @@ def refresh_text(raw_inventory, graph_rows):
         expected = {
             "scene": "Assets/Scenes/GameplayUI.unity",
             "source_subtree": migration["source_subtree"],
-            "source_gameobject_file_id": "259",
+            "source_gameobject_file_id": source_gameobject_file_id,
             "source_gameobject_path": migration["source_path"],
             "source_component": new_source[0],
             "source_property": new_source[1],
@@ -1010,7 +1038,13 @@ def refresh_text(raw_inventory, graph_rows):
             replacements[old_indices[0]] = expected
         elif not old_indices and len(new_indices) == 1:
             if parsed_rows[new_indices[0]] != expected:
-                raise ValueError("Canvas field inventory has a stale external-asset owner row: %r" % (new_source,))
+                existing = dict(parsed_rows[new_indices[0]])
+                existing["scene"] = expected["scene"]
+                existing["source_gameobject_file_id"] = expected["source_gameobject_file_id"]
+                if existing == expected:
+                    replacements[new_indices[0]] = expected
+                else:
+                    raise ValueError("Canvas field inventory has a stale external-asset owner row: %r" % (new_source,))
         else:
             raise ValueError("Canvas field inventory has duplicate, missing or mixed external-asset ownership rows: %r" % (new_source,))
 

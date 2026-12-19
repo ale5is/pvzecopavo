@@ -17,6 +17,7 @@ class LevelSelectorIconPrefabMigrationTests(unittest.TestCase):
         cls.contract = (ROOT / "Assets/Scripts/05_UI/ILevelSelectorPresentation.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.editor = (ROOT / "Assets/Editor/LevelSelectorPresentationMigration.cs").read_text(encoding="utf-8")
+        cls.inventory_generator = (ROOT / "Tools/refresh_canvas_field_inventory.py").read_text(encoding="utf-8")
         cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         with (ROOT / "AuditReports/40-canvas-script-field-dependency-audit.csv").open(encoding="utf-8-sig", newline="") as stream:
             cls.field_inventory = list(csv.DictReader(stream))
@@ -64,12 +65,19 @@ class LevelSelectorIconPrefabMigrationTests(unittest.TestCase):
         self.assertIn('serialized.FindProperty("iconPrefab")', self.editor)
         self.assertIn('legacy.FindProperty(field)', self.editor)
         self.assertIn('"IconPrefab"', self.editor)
+        fixture = self.editor.split("private static void ValidateCompatibilityFixture()", 1)[1].split("private static void ValidateScene", 1)[0]
+        self.assertLess(fixture.index("owner.SetActive(false);"), fixture.index("owner.AddComponent<LevelSelector>()"))
+        self.assertGreater(fixture.count("LevelSelector.Instance != previousInstance"), 1)
+        self.assertIn('row["property_path"] == "m_GameObject"', self.inventory_generator)
+        self.assertIn('source_owner_rows[0]["target_local_file_id"]', self.inventory_generator)
 
     def test_canvas_inventory_tracks_one_adapter_asset_and_no_legacy_icon_prefab(self):
         adapter_rows = [row for row in self.field_inventory if row["source_component"] == "LevelSelectorPresentationAdapter" and row["source_property"] == "iconPrefab"]
         stale_rows = [row for row in self.field_inventory if row["source_component"] == "LevelSelector" and row["source_property"] == "IconPrefab"]
         display_rows = [row for row in self.field_inventory if row["source_component"] == "LevelSelector" and row["source_property"].startswith("DisPlay")]
         self.assertEqual(1, len(adapter_rows))
+        self.assertEqual("753", adapter_rows[0]["source_gameobject_file_id"])
+        self.assertEqual("Canvas/LevelSelect", adapter_rows[0]["source_gameobject_path"])
         self.assertEqual([], stale_rows)
         self.assertEqual(4, len(display_rows))
 

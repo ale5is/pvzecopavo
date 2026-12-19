@@ -132,6 +132,8 @@ Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,SetPanelSeedBankSettin
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,SkyManagerGameplayPortsMigration,,13
 Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,SkyManagerPlantWeatherEffectsPortMigration,,17
 Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,TestProvider,IPlantWeatherEffects,24
+Assets/Editor/StartButtonPresentationMigration.cs,StartButtonPresentationMigration,,18
+Assets/Editor/StartButtonPresentationMigration.cs,Binding,,22
 Assets/Editor/StatsManagerPresentationMigration.cs,StatsManagerPresentationMigration,,12
 Assets/Editor/StatsRecorderMigration.cs,StatsRecorderMigration,,12
 Assets/Editor/SwfManagerBootSceneMigration.cs,SwfManagerBootSceneMigration,,18
@@ -141,6 +143,8 @@ Assets/Editor/UIManagerFocusOverlayMigration.cs,provider,,14
 Assets/Editor/UIManagerFocusOverlayMigration.cs,UIManagerFocusOverlayMigration,,16
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,UIPlantCardAnimationRegistryMigration,,8
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,UIPlantCardNCSeedBankContextMigration,,8
+Assets/Editor/UIPlantCardPresentationMigration.cs,UIPlantCardPresentationMigration,,13
+Assets/Editor/UIPlantCardPresentationMigration.cs,SceneBinding,,19
 Assets/Editor/VaseSeedBankContextMigration.cs,VaseSeedBankContextMigration,,8
 Assets/Editor/WeatherPresentationPortMigration.cs,WeatherPresentationPortMigration,,11
 Assets/Editor/WeatherPresentationPortMigration.cs,FakeWeatherPresentation,IWeatherPresentation,117
@@ -389,6 +393,8 @@ Assets/Scripts/05_UI/IOnlineSeedBankView.cs,IOnlineSeedBankView,,3
 Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,IPlantCardSeedBankContext,"IPlantPlacementContext, IZombiePlacementContext",5
 Assets/Scripts/05_UI/IPlayerShowView.cs,IPlayerShowView,,3
 Assets/Scripts/05_UI/ISetPanelView.cs,ISetPanelView,,7
+Assets/Scripts/05_UI/IStartButtonView.cs,IStartButtonView,,3
+Assets/Scripts/05_UI/IUIPlantCardView.cs,IUIPlantCardView,,7
 Assets/Scripts/05_UI/LevelDisPlay.cs,LevelDisPlay,"MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler",7
 Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,LevelDisplayPresentationAdapter,"MonoBehaviour, ILevelDisplayPresentation",5
 Assets/Scripts/05_UI/LevelSelector.cs,LevelSelector,MonoBehaviour,7
@@ -422,11 +428,13 @@ Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,SkyManagerGameplayPortsAd
 Assets/Scripts/05_UI/SlotMachine.cs,SlotMachine,MonoBehaviour,6
 Assets/Scripts/05_UI/SlotMachineCard.cs,SlotMachineCard,,4
 Assets/Scripts/05_UI/StartButton.cs,StartButton,"MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerClickHandler",5
+Assets/Scripts/05_UI/StartButtonViewAdapter.cs,StartButtonViewAdapter,"MonoBehaviour, IStartButtonView",5
 Assets/Scripts/05_UI/TimetableViewAdapter.cs,TimetableViewAdapter,"MonoBehaviour, ITimetableView",5
 Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,UIFocusOverlayAdapter,"MonoBehaviour, IUIFocusOverlay",8
-Assets/Scripts/05_UI/UIPlantCard.cs,UIPlantCard,MonoBehaviour,5
+Assets/Scripts/05_UI/UIPlantCard.cs,UIPlantCard,MonoBehaviour,4
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,UIPlantCardAnimation,MonoBehaviour,6
 Assets/Scripts/05_UI/UIPlantCardNC.cs,UIPlantCardNC,"MonoBehaviour, IPointerDownHandler, IEventSystemHandler",6
+Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,UIPlantCardViewAdapter,"MonoBehaviour, IUIPlantCardView",5
 Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,WeatherPresentationAdapter,"MonoBehaviour, IWeatherPresentation",4
 Assets/Scripts/05_UI/ZombieChooser.cs,ZombieChooser,MonoBehaviour,7
 Assets/Scripts/06_Types/CardType.cs,CardType,,4

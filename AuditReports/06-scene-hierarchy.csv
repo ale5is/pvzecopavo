@@ -1026,7 +1026,7 @@ Assets/Scenes/GameplayUI.unity,1087,EditBtn,5,1,CanvasRenderer;RectTransform;Mon
 Assets/Scenes/GameplayUI.unity,1088,card (5),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4575,3856
 Assets/Scenes/GameplayUI.unity,1089,card (9),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4605,4576,4048
 Assets/Scenes/GameplayUI.unity,1091,TitleBack,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3976,4577,
-Assets/Scenes/GameplayUI.unity,1092,StartButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/StartButton.cs;MonoBehaviour,4165,4578,3927;4777
+Assets/Scenes/GameplayUI.unity,1092,StartButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/StartButton.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/StartButtonViewAdapter.cs,4165,4578,3927;4777
 Assets/Scenes/GameplayUI.unity,1093,card 6,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour,4689,4579,4470
 Assets/Scenes/GameplayUI.unity,1096,CreateBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4458,4581,4320;4340
 Assets/Scenes/GameplayUI.unity,1098,TemptMeter,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,4582,
@@ -1196,7 +1196,7 @@ Assets/Scenes/GameplayUI.unity,1405,StartText,5,1,CanvasRenderer;RectTransform;M
 Assets/Scenes/GameplayUI.unity,1408,Time,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4760,4788,
 Assets/Scenes/GameplayUI.unity,1412,group,5,1,RectTransform;MonoBehaviour,4513,4791,
 Assets/Scenes/GameplayUI.unity,1413,Fullscreen,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4766,4792,
-Assets/Scenes/GameplayUI.unity,1415,StartButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/StartButton.cs;MonoBehaviour,3916,4794,4085;4658
+Assets/Scenes/GameplayUI.unity,1415,StartButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/StartButton.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/StartButtonViewAdapter.cs,3916,4794,4085;4658
 Assets/Scenes/GameplayUI.unity,1418,Sliding Area,5,1,RectTransform,4066,4795,3952
 Assets/Scenes/GameplayUI.unity,1420,Text (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour,4136,4796,
 Assets/Scenes/GameplayUI.unity,1421,Flag,5,1,RectTransform,4227,4797,
@@ -1241,16 +1241,16 @@ Assets/Scenes/GameplayUI.unity,1486,Text (1),5,1,CanvasRenderer;RectTransform;Mo
 Assets/Scenes/GameplayUI.unity,1487,'Text ',5,1,CanvasRenderer;RectTransform;MonoBehaviour,4675,4842,
 Assets/Scenes/GameplayUI.unity,1490,MapSprite,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4843,4859,
 Assets/Scenes/GameplayUI.unity,1501,Mark1,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LVFlag.cs;MonoBehaviour,4227,4858,
-Assets/Scenes/GameplayUI.unity,1504,card,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCard.cs;MonoBehaviour,3987,4844,4849;4846
+Assets/Scenes/GameplayUI.unity,1504,card,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCard.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,3987,4844,4849;4846
 Assets/Scenes/GameplayUI.unity,1505,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4848,4845,
 Assets/Scenes/GameplayUI.unity,1506,mask,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4844,4846,
 Assets/Scenes/GameplayUI.unity,1507,mask,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4848,4847,
-Assets/Scenes/GameplayUI.unity,1508,card (2),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCard.cs;MonoBehaviour,3987,4848,4845;4847
+Assets/Scenes/GameplayUI.unity,1508,card (2),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCard.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,3987,4848,4845;4847
 Assets/Scenes/GameplayUI.unity,1509,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4844,4849,
 Assets/Scenes/GameplayUI.unity,1510,mask,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4851,4850,
-Assets/Scenes/GameplayUI.unity,1511,card (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCard.cs;MonoBehaviour,3987,4851,4854;4850
+Assets/Scenes/GameplayUI.unity,1511,card (1),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCard.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,3987,4851,4854;4850
 Assets/Scenes/GameplayUI.unity,1512,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4853,4852,
-Assets/Scenes/GameplayUI.unity,1513,card (3),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCard.cs;MonoBehaviour,3987,4853,4852;4855
+Assets/Scenes/GameplayUI.unity,1513,card (3),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCard.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,3987,4853,4852;4855
 Assets/Scenes/GameplayUI.unity,1514,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4851,4854,
 Assets/Scenes/GameplayUI.unity,1515,mask,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4853,4855,
 Assets/Scenes/GameplayUI.unity,1550,State,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4843,4857,

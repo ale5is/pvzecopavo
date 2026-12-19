@@ -22,7 +22,7 @@ The original `Canvas/Inicio/Glove` GO `158` and controller component `5019` are 
 - Full Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: PASS; all registered validators completed. Full audit summary: 753 scripts, 250 prefabs, 13 scenes, zero Missing Scripts, two previously documented missing SWF references, 186 persistent UnityEvents and zero unresolved target methods.
 - Focused Python tests: **7/7 PASS**; SCRIPT_MAP tests **11/11 PASS**; GameplayUI scene tests **5/5 PASS**.
 - Full Python Tools suite: **828/828 PASS**, with `ResourceWarning` treated as an error. `compileall Tools` and `git diff --check`: PASS.
-- Canvas field inventory remains **423 rows**: six sprite references now belong to `GloveViewAdapter`, zero stale Glove sprite rows. No persistent UnityEvent targets the moved Glove controller or adapter.
+- Canvas field inventory remains **423 rows**: six sprite references now belong to `GloveViewAdapter`, all six correctly attributed to original source GO `158`, and zero stale Glove sprite rows. External-asset owner IDs are now derived from the adapter's exact `m_GameObject` graph edge rather than a hardcoded GO ID. No persistent UnityEvent targets the moved Glove controller or adapter.
 - Exact scene graph: **12,941 rows / 9,159 scene-object edges**, 38 root-dependency groups, three cross-root pairs / 11 edges, and 27 Canvas subtree groups. Component index: **5,025** components, including the new Glove view adapter.
 - SCRIPT_MAP: **753 C# paths**; zero missing metadata GUIDs, missing catalog rows, or stale catalog rows. The existing `SwampStone.cs` basename collision remains preserved as two distinct paths.
 

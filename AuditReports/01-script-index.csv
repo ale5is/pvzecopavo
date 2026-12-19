@@ -47,7 +47,7 @@ Assets/Editor/LevelDefinitionCatalogMigration.cs,10945,1,4,0,2,0,0,0,0,0,0,0,0
 Assets/Editor/LevelDisplayPresentationMigration.cs,6949,1,3,0,2,0,0,0,0,0,1,1,0
 Assets/Editor/LevelPresentationAdapterMigration.cs,10447,1,9,0,2,0,0,0,0,0,1,4,0
 Assets/Editor/LevelProgressStoreMigration.cs,7364,1,4,0,0,0,0,0,0,0,14,0,0
-Assets/Editor/LevelSelectorPresentationMigration.cs,10028,1,4,0,5,0,0,0,0,0,3,1,0
+Assets/Editor/LevelSelectorPresentationMigration.cs,10477,1,4,0,5,0,0,0,0,0,3,1,0
 Assets/Editor/LogPanelPresentationRegistryMigration.cs,16193,3,11,0,13,2,0,0,0,0,0,3,0
 Assets/Editor/LVManagerSeedBankContextMigration.cs,7352,1,3,0,7,6,0,0,0,0,0,0,0
 Assets/Editor/LVStartEffectPresentationMigration.cs,11311,1,7,0,3,0,0,0,0,2,2,3,0
@@ -72,7 +72,7 @@ Assets/Editor/PlantManagerSeedBankContextMigration.cs,9041,1,3,0,6,6,0,0,0,0,0,0
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,7337,1,3,0,6,6,0,0,0,0,0,0,0
 Assets/Editor/PlayerShowPresentationMigration.cs,14145,2,10,0,10,0,0,0,0,0,1,2,3
 Assets/Editor/ProfileStorageServiceMigration.cs,6947,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,106233,1,45,2,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,106409,1,45,2,16,0,0,3,0,0,42,1,0
 Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
 Assets/Editor/ReConnectPresentationMigration.cs,12534,1,7,2,8,0,0,0,0,0,3,0,0
 Assets/Editor/ResidualSceneRootsMigration.cs,20653,1,13,0,3,2,0,0,0,0,7,10,0
@@ -90,6 +90,7 @@ Assets/Editor/SetPanelPresentationMigration.cs,18011,1,12,2,8,1,0,0,0,0,1,1,0
 Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,5837,1,2,0,5,8,0,0,0,0,0,0,0
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,6816,1,6,0,6,0,0,0,0,0,0,3,0
 Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,10579,2,8,0,5,1,0,0,0,0,0,2,0
+Assets/Editor/StartButtonPresentationMigration.cs,14755,2,10,0,5,0,0,0,0,0,1,9,1
 Assets/Editor/StatsManagerPresentationMigration.cs,7422,1,3,0,4,0,0,0,0,0,1,1,0
 Assets/Editor/StatsRecorderMigration.cs,12026,1,10,0,2,0,0,0,0,0,4,4,0
 Assets/Editor/SwfManagerBootSceneMigration.cs,11055,1,8,0,3,0,0,0,0,0,3,4,0
@@ -98,6 +99,7 @@ Assets/Editor/UIFocusOverlayMigration.cs,14102,1,7,0,0,0,0,0,0,0,1,12,0
 Assets/Editor/UIManagerFocusOverlayMigration.cs,11496,2,8,0,8,1,0,0,0,0,1,0,0
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,4662,1,1,0,3,0,0,0,0,0,0,0,0
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,10313,1,7,6,7,8,0,0,0,0,0,0,0
+Assets/Editor/UIPlantCardPresentationMigration.cs,19306,2,14,0,10,0,0,0,0,0,3,9,0
 Assets/Editor/VaseSeedBankContextMigration.cs,8702,1,7,0,7,6,0,0,0,0,0,0,0
 Assets/Editor/WeatherPresentationPortMigration.cs,6729,2,8,0,9,0,0,0,0,0,0,3,0
 Assets/Editor/WorldLightingSceneMigration.cs,14694,2,11,0,3,0,0,0,0,0,3,7,0
@@ -330,6 +332,8 @@ Assets/Scripts/05_UI/IOnlineSeedBankView.cs,95,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,923,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IPlayerShowView.cs,156,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/ISetPanelView.cs,539,1,0,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/05_UI/IStartButtonView.cs,124,1,0,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/05_UI/IUIPlantCardView.cs,584,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/LevelDisPlay.cs,5775,1,6,1,0,0,0,0,0,0,2,0,0
 Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,1426,1,8,0,0,0,0,0,0,0,0,0,6
 Assets/Scripts/05_UI/LevelSelector.cs,12301,1,25,1,0,0,0,0,0,0,16,1,0
@@ -362,12 +366,14 @@ Assets/Scripts/05_UI/SkipRestBtn.cs,1041,1,6,2,0,1,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,1135,1,5,3,0,0,0,0,0,0,0,0,2
 Assets/Scripts/05_UI/SlotMachine.cs,14797,1,13,3,0,7,0,0,0,3,0,0,1
 Assets/Scripts/05_UI/SlotMachineCard.cs,148,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/05_UI/StartButton.cs,3350,1,4,1,0,0,0,0,0,0,0,1,0
+Assets/Scripts/05_UI/StartButton.cs,4549,1,5,1,0,0,0,0,0,0,0,0,0
+Assets/Scripts/05_UI/StartButtonViewAdapter.cs,635,1,0,0,0,0,0,0,0,0,0,1,2
 Assets/Scripts/05_UI/TimetableViewAdapter.cs,2535,1,6,0,0,0,0,0,0,0,0,0,12
 Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,875,1,2,0,0,0,0,0,0,0,0,0,3
-Assets/Scripts/05_UI/UIPlantCard.cs,11798,1,13,2,0,3,0,0,0,0,0,3,3
+Assets/Scripts/05_UI/UIPlantCard.cs,9258,1,13,2,0,3,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,3722,1,7,1,0,4,0,0,0,0,0,2,0
 Assets/Scripts/05_UI/UIPlantCardNC.cs,6724,1,6,2,0,0,0,0,0,0,0,2,2
+Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,3368,1,9,0,0,0,0,0,0,0,0,3,1
 Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,1085,1,6,3,0,0,0,0,0,0,0,0,2
 Assets/Scripts/05_UI/ZombieChooser.cs,14388,1,19,3,0,4,0,0,0,0,0,3,0
 Assets/Scripts/06_Types/Acvname.cs,311,1,0,0,0,0,0,0,0,0,0,0,0

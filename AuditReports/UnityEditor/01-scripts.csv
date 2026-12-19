@@ -47,7 +47,7 @@
 "Assets/Editor/LevelDisplayPresentationMigration.cs",6949,1,3,0,2,0,0
 "Assets/Editor/LevelPresentationAdapterMigration.cs",10447,1,9,0,2,0,0
 "Assets/Editor/LevelProgressStoreMigration.cs",7364,1,4,0,0,0,0
-"Assets/Editor/LevelSelectorPresentationMigration.cs",10028,1,4,0,5,0,0
+"Assets/Editor/LevelSelectorPresentationMigration.cs",10477,1,4,0,5,0,0
 "Assets/Editor/LogPanelPresentationRegistryMigration.cs",16446,3,11,0,13,2,0
 "Assets/Editor/LVManagerSeedBankContextMigration.cs",7352,1,3,0,7,6,0
 "Assets/Editor/LVStartEffectPresentationMigration.cs",11311,1,7,0,3,0,0
@@ -72,7 +72,7 @@
 "Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs",7337,1,3,0,6,6,0
 "Assets/Editor/PlayerShowPresentationMigration.cs",14145,2,10,0,10,0,3
 "Assets/Editor/ProfileStorageServiceMigration.cs",6947,1,4,0,0,0,0
-"Assets/Editor/ProjectAuditRunner.cs",108245,1,45,2,16,0,0
+"Assets/Editor/ProjectAuditRunner.cs",108423,1,45,2,16,0,0
 "Assets/Editor/PvPSelectorPresentationMigration.cs",10372,1,5,0,8,0,0
 "Assets/Editor/ReConnectPresentationMigration.cs",12534,1,7,2,8,0,0
 "Assets/Editor/ResidualSceneRootsMigration.cs",20653,1,13,0,3,4,0
@@ -90,6 +90,7 @@
 "Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs",5837,1,2,0,5,8,0
 "Assets/Editor/SkyManagerGameplayPortsMigration.cs",6816,1,6,0,6,0,0
 "Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs",10579,2,8,0,5,1,0
+"Assets/Editor/StartButtonPresentationMigration.cs",14755,2,10,0,5,0,1
 "Assets/Editor/StatsManagerPresentationMigration.cs",7422,1,3,0,4,0,0
 "Assets/Editor/StatsRecorderMigration.cs",12026,1,10,0,2,0,0
 "Assets/Editor/SwfManagerBootSceneMigration.cs",11055,1,8,0,3,0,0
@@ -98,6 +99,7 @@
 "Assets/Editor/UIManagerFocusOverlayMigration.cs",11496,2,8,0,8,1,0
 "Assets/Editor/UIPlantCardAnimationRegistryMigration.cs",4662,1,1,0,3,0,0
 "Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs",10313,1,7,6,7,8,0
+"Assets/Editor/UIPlantCardPresentationMigration.cs",19306,2,14,0,10,0,0
 "Assets/Editor/VaseSeedBankContextMigration.cs",8702,1,7,0,7,6,0
 "Assets/Editor/WeatherPresentationPortMigration.cs",6731,2,8,0,9,0,0
 "Assets/Editor/WorldLightingSceneMigration.cs",14694,2,11,0,3,0,0
@@ -650,6 +652,8 @@
 "Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs",923,1,0,0,0,0,0
 "Assets/Scripts/05_UI/IPlayerShowView.cs",156,1,0,0,0,0,0
 "Assets/Scripts/05_UI/ISetPanelView.cs",539,1,0,0,0,0,0
+"Assets/Scripts/05_UI/IStartButtonView.cs",124,1,0,0,0,0,0
+"Assets/Scripts/05_UI/IUIPlantCardView.cs",584,1,0,0,0,0,0
 "Assets/Scripts/05_UI/LevelDisPlay.cs",5975,1,6,1,0,0,0
 "Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs",1426,1,8,0,0,0,6
 "Assets/Scripts/05_UI/LevelSelector.cs",12841,1,25,1,0,0,0
@@ -682,12 +686,14 @@
 "Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs",1135,1,5,3,0,0,2
 "Assets/Scripts/05_UI/SlotMachine.cs",15400,1,13,3,0,6,1
 "Assets/Scripts/05_UI/SlotMachineCard.cs",159,1,0,0,0,0,0
-"Assets/Scripts/05_UI/StartButton.cs",3464,1,4,1,0,0,0
+"Assets/Scripts/05_UI/StartButton.cs",4707,1,5,1,0,0,0
+"Assets/Scripts/05_UI/StartButtonViewAdapter.cs",635,1,0,0,0,0,2
 "Assets/Scripts/05_UI/TimetableViewAdapter.cs",2535,1,6,0,0,0,12
 "Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs",875,1,2,0,0,0,3
-"Assets/Scripts/05_UI/UIPlantCard.cs",12351,1,13,2,0,3,3
+"Assets/Scripts/05_UI/UIPlantCard.cs",9682,1,13,2,0,3,0
 "Assets/Scripts/05_UI/UIPlantCardAnimation.cs",3882,1,7,1,0,3,0
 "Assets/Scripts/05_UI/UIPlantCardNC.cs",6974,1,6,2,0,0,2
+"Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs",3368,1,9,0,0,0,1
 "Assets/Scripts/05_UI/WeatherPresentationAdapter.cs",1085,1,6,3,0,0,2
 "Assets/Scripts/05_UI/ZombieChooser.cs",14968,1,19,3,0,2,0
 "Assets/Scripts/06_Types/Acvname.cs",331,1,0,0,0,0,0

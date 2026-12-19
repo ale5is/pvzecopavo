@@ -100,6 +100,8 @@ class GlovePresentationMigrationTests(unittest.TestCase):
         adapter_rows = [row for row in self.field_inventory if row["source_component"] == "GloveViewAdapter"]
         stale_rows = [row for row in self.field_inventory if row["source_component"] == "Glove" and row["source_property"] in tuple(x[0] for x in SPRITES)]
         self.assertEqual(6, len(adapter_rows))
+        self.assertEqual({"158"}, {row["source_gameobject_file_id"] for row in adapter_rows})
+        self.assertEqual({"Canvas/Inicio/Glove"}, {row["source_gameobject_path"] for row in adapter_rows})
         self.assertEqual([], stale_rows)
 
     def test_no_persistent_unity_events_target_glove_or_its_view_adapter(self):

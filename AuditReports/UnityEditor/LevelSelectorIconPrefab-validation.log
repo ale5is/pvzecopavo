@@ -1,5 +1,4 @@
 ﻿[LevelSelectorPresentationMigration] PASS: nine existing LevelSelector view bindings plus MapInfoIcon prefab are owned by its same-object adapter and survive scene reopen.
 Exiting batchmode successfully now!
-[LevelSelectorPresentationMigration] PASS: nine existing LevelSelector view bindings plus MapInfoIcon prefab are owned by its same-object adapter and survive scene reopen.
 [PvZ Audit] Completed. Reports: C:\Users\Administrator\Downloads\trabajo\pvzecopavo-git\AuditReports\UnityEditor
 Exiting batchmode successfully now!

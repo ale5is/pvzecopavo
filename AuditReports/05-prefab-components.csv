@@ -3061,7 +3061,7 @@ Assets/GameObject/TwinSunflower.prefab,1313026266067498,ZZZ,0,1,Transform;Animat
 Assets/GameObject/TwinSunflower.prefab,1621510681728303,Z(z1),0,1,Transform;SpriteRenderer,4384403120170545,4630643969539439,
 Assets/GameObject/TwinSunflower.prefab,1632457200066912,Z(z3),0,1,Transform;SpriteRenderer,4384403120170545,4574304967836189,
 Assets/GameObject/TwinSunflower.prefab,1634108722742392,Z(z2),0,1,Transform;SpriteRenderer,4384403120170545,4393105877652414,
-Assets/GameObject/UICard.prefab,1709254077376921,UICard,5,1,RectTransform;CanvasRenderer;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCard.cs,0,224618682377417806,224243736805655561;224709867586078768
+Assets/GameObject/UICard.prefab,1709254077376921,UICard,5,1,RectTransform;CanvasRenderer;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCard.cs;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,0,224618682377417806,224243736805655561;224709867586078768
 Assets/GameObject/UICard.prefab,1724804207875695,mask,5,1,RectTransform;CanvasRenderer;MonoBehaviour,224618682377417806,224709867586078768,
 Assets/GameObject/UICard.prefab,1730242686860875,CardSunNumText,5,1,RectTransform;CanvasRenderer;MonoBehaviour,224618682377417806,224243736805655561,
 Assets/GameObject/Umbrellaleaf.prefab,1709254077376921,Umbrellaleaf,0,1,Transform;MonoBehaviour:Assets/Scripts/01_Gameplay/Plants/Umbrellaleaf.cs;BoxCollider2D,0,4705390221481576,4256069497284392;4217368724061974;4672306508523268;4060945828524476

@@ -21755,6 +21755,8 @@
 "Assets/GameObject/UICard.prefab","UICard","UnityEngine.UI.Image","m_Sprite","noPlant","UnityEngine.Sprite","Assets/Sprite/noPlant.asset","26c4ec5f426e2ce4cb3181aeac44550e",21300000,serialized-reference
 "Assets/GameObject/UICard.prefab","UICard","UIPlantCard","m_GameObject","UICard","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/GameObject/UICard.prefab","UICard","UIPlantCard","m_Script","UIPlantCard","UnityEditor.MonoScript","Assets/Scripts/05_UI/UIPlantCard.cs","9e5651c6e399287a1dfb0153afd1659c",11500000,serialized-reference
+"Assets/GameObject/UICard.prefab","UICard","UIPlantCardViewAdapter","m_GameObject","UICard","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/GameObject/UICard.prefab","UICard","UIPlantCardViewAdapter","m_Script","UIPlantCardViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs","a89daeb462fe41b685a31050c2d41957",11500000,serialized-reference
 "Assets/GameObject/UICard.prefab","UICard/CardSunNumText","UnityEngine.RectTransform","m_GameObject","CardSunNumText","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/GameObject/UICard.prefab","UICard/CardSunNumText","UnityEngine.RectTransform","m_Father","UICard","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
 "Assets/GameObject/UICard.prefab","UICard/CardSunNumText","UnityEngine.CanvasRenderer","m_GameObject","CardSunNumText","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
@@ -33154,7 +33156,10 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/StartButton","StartButton","Assets/Scripts/05_UI/StartButton.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/StartButton","StartButton","m_GameObject","StartButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/StartButton","StartButton","m_Script","StartButton","UnityEditor.MonoScript","Assets/Scripts/05_UI/StartButton.cs","83ed1e6a81de669ce5c06d00de5be147",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/StartButton","StartButton","StartText","StartText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/StartButton","StartButtonViewAdapter","Assets/Scripts/05_UI/StartButtonViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/StartButton","StartButtonViewAdapter","m_GameObject","StartButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/StartButton","StartButtonViewAdapter","m_Script","StartButtonViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/StartButtonViewAdapter.cs","23905f6419454af7ababa342b58706fa",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/StartButton","StartButtonViewAdapter","startText","StartText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/StartButton/Light","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/StartButton/Light","UnityEngine.RectTransform","m_GameObject","Light","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser/StartButton/Light","UnityEngine.RectTransform","m_Father","StartButton","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -35037,7 +35042,10 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/StartButton","StartButton","Assets/Scripts/05_UI/StartButton.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/StartButton","StartButton","m_GameObject","StartButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/StartButton","StartButton","m_Script","StartButton","UnityEditor.MonoScript","Assets/Scripts/05_UI/StartButton.cs","83ed1e6a81de669ce5c06d00de5be147",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/StartButton","StartButton","StartText","StartText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/StartButton","StartButtonViewAdapter","Assets/Scripts/05_UI/StartButtonViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/StartButton","StartButtonViewAdapter","m_GameObject","StartButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/StartButton","StartButtonViewAdapter","m_Script","StartButtonViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/StartButtonViewAdapter.cs","23905f6419454af7ababa342b58706fa",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/StartButton","StartButtonViewAdapter","startText","StartText","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/StartButton","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/StartButton","UnityEngine.UI.Image","m_GameObject","StartButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/ZombieChooser/StartButton","UnityEngine.UI.Image","m_Script","Image","UnityEditor.MonoScript","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs","fe87c0e1cc204ed48ad3b37840f39efc",11500000,serialized-reference
@@ -36366,6 +36374,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card","UIPlantCard","m_GameObject","card","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card","UIPlantCard","m_Script","UIPlantCard","UnityEditor.MonoScript","Assets/Scripts/05_UI/UIPlantCard.cs","9e5651c6e399287a1dfb0153afd1659c",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card","UIPlantCard","ownerSeedBank","CardPanel","OnlineSeedBank","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card","UIPlantCardViewAdapter","Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card","UIPlantCardViewAdapter","m_GameObject","card","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card","UIPlantCardViewAdapter","m_Script","UIPlantCardViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs","a89daeb462fe41b685a31050c2d41957",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card/CardSunNumText","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card/CardSunNumText","UnityEngine.RectTransform","m_GameObject","CardSunNumText","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card/CardSunNumText","UnityEngine.RectTransform","m_Father","card","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -36400,6 +36411,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (1)","UIPlantCard","m_GameObject","card (1)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (1)","UIPlantCard","m_Script","UIPlantCard","UnityEditor.MonoScript","Assets/Scripts/05_UI/UIPlantCard.cs","9e5651c6e399287a1dfb0153afd1659c",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (1)","UIPlantCard","ownerSeedBank","CardPanel","OnlineSeedBank","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (1)","UIPlantCardViewAdapter","Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (1)","UIPlantCardViewAdapter","m_GameObject","card (1)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (1)","UIPlantCardViewAdapter","m_Script","UIPlantCardViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs","a89daeb462fe41b685a31050c2d41957",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (1)/CardSunNumText","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (1)/CardSunNumText","UnityEngine.RectTransform","m_GameObject","CardSunNumText","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (1)/CardSunNumText","UnityEngine.RectTransform","m_Father","card (1)","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -36434,6 +36448,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (2)","UIPlantCard","m_GameObject","card (2)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (2)","UIPlantCard","m_Script","UIPlantCard","UnityEditor.MonoScript","Assets/Scripts/05_UI/UIPlantCard.cs","9e5651c6e399287a1dfb0153afd1659c",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (2)","UIPlantCard","ownerSeedBank","CardPanel","OnlineSeedBank","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (2)","UIPlantCardViewAdapter","Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (2)","UIPlantCardViewAdapter","m_GameObject","card (2)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (2)","UIPlantCardViewAdapter","m_Script","UIPlantCardViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs","a89daeb462fe41b685a31050c2d41957",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (2)/CardSunNumText","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (2)/CardSunNumText","UnityEngine.RectTransform","m_GameObject","CardSunNumText","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (2)/CardSunNumText","UnityEngine.RectTransform","m_Father","card (2)","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -36468,6 +36485,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (3)","UIPlantCard","m_GameObject","card (3)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (3)","UIPlantCard","m_Script","UIPlantCard","UnityEditor.MonoScript","Assets/Scripts/05_UI/UIPlantCard.cs","9e5651c6e399287a1dfb0153afd1659c",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (3)","UIPlantCard","ownerSeedBank","CardPanel","OnlineSeedBank","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (3)","UIPlantCardViewAdapter","Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (3)","UIPlantCardViewAdapter","m_GameObject","card (3)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (3)","UIPlantCardViewAdapter","m_Script","UIPlantCardViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs","a89daeb462fe41b685a31050c2d41957",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (3)/CardSunNumText","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (3)/CardSunNumText","UnityEngine.RectTransform","m_GameObject","CardSunNumText","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedBank/group/card (3)/CardSunNumText","UnityEngine.RectTransform","m_Father","card (3)","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
