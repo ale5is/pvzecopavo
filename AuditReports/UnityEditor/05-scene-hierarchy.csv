@@ -4593,6 +4593,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/logPanel",False,False,5,"Untagged","(0.00244140625, -0.41003418, 0)","(0, 0, 0)","(1.05, 1.05, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/logPanel",False,False,5,"Untagged","(0.00244140625, -0.41003418, 0)","(0, 0, 0)","(1.05, 1.05, 0)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/logPanel",False,False,5,"Untagged","(0.00244140625, -0.41003418, 0)","(0, 0, 0)","(1.05, 1.05, 0)","LogPanel","Assets/Scripts/05_UI/LogPanel.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/logPanel",False,False,5,"Untagged","(0.00244140625, -0.41003418, 0)","(0, 0, 0)","(1.05, 1.05, 0)","LogPanelPresentationAdapter","Assets/Scripts/05_UI/LogPanelPresentationAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/logPanel/logPanel",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/logPanel/logPanel",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/logPanel/logPanel",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"

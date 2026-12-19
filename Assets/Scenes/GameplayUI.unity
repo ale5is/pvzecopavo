@@ -11945,6 +11945,7 @@ GameObject:
   - component: {fileID: 3633}
   - component: {fileID: 6020}
   - component: {fileID: 6016}
+  - component: {fileID: 196579853}
   m_Layer: 5
   m_Name: logPanel
   m_TagString: Untagged
@@ -49922,9 +49923,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bd136189776b9d1842cf49e812010a9, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+--- !u!114 &196579853
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1181}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7f1a3c5e9b24a6c8d0f1b3e5a7c9d42, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
   logText: {fileID: 2092101504}
-  ButtonText: {fileID: 1297773574}
-  Button: {fileID: 1554633400}
+  buttonText: {fileID: 1297773574}
+  button: {fileID: 1554633400}
 --- !u!114 &6020
 MonoBehaviour:
   m_ObjectHideFlags: 0

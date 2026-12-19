@@ -45257,9 +45257,12 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/logPanel","LogPanel","Assets/Scripts/05_UI/LogPanel.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/logPanel","LogPanel","m_GameObject","logPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/logPanel","LogPanel","m_Script","LogPanel","UnityEditor.MonoScript","Assets/Scripts/05_UI/LogPanel.cs","1bd136189776b9d1842cf49e812010a9",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/logPanel","LogPanel","logText","Text (1)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/logPanel","LogPanel","ButtonText","Text","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/logPanel","LogPanel","Button","Confirm","UnityEngine.UI.Button","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/logPanel","LogPanelPresentationAdapter","Assets/Scripts/05_UI/LogPanelPresentationAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/logPanel","LogPanelPresentationAdapter","m_GameObject","logPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/logPanel","LogPanelPresentationAdapter","m_Script","LogPanelPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/LogPanelPresentationAdapter.cs","d7f1a3c5e9b24a6c8d0f1b3e5a7c9d42",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/logPanel","LogPanelPresentationAdapter","logText","Text (1)","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/logPanel","LogPanelPresentationAdapter","buttonText","Text","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/logPanel","LogPanelPresentationAdapter","button","Confirm","UnityEngine.UI.Button","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/logPanel/logPanel","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/logPanel/logPanel","UnityEngine.RectTransform","m_GameObject","logPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/logPanel/logPanel","UnityEngine.RectTransform","m_Father","logPanel","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

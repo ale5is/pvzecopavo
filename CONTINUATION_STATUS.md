@@ -1101,3 +1101,12 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - Unity PlayMode smoke wrapper: **1/1 PASS**; full Python Tools suite: **725/725 PASS**; focused chat-history tests **6/6 PASS**; `compileall Tools`: PASS; `git diff --check`: PASS.
 - SCRIPT_MAP: **705 C# files**, zero missing GUIDs/catalog rows/stale rows. Exact scene graph: **12,896 rows / 9,137 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas groups and zero serialized cross-scene references.
 - Evidence: `AuditReports/79-chat-text-group-view-adapter.md` and `AuditReports/UnityEditor/ChatTextGroup-PlayMode-final-2026-12-19.xml`. No Player build or full-game Play Mode parity run. This migration is verified locally but not yet committed/pushed.
+
+## LogPanel view adapter extraction — 2026-12-19
+
+- `LogPanel` remains the unique inactive `ILogPanelPresentation` provider; callback lifecycle, Confirm/Cancel/Close semantics and persistent `LogPanel.Confirm` Button event are preserved. Removed its three serialized Text/Button fields; same-object `LogPanelPresentationAdapter` component `196579853` on GO `1181` owns the original Text `2092101504`, ButtonText `1297773574` and Button `1554633400`.
+- Added `ILogPanelView`; `LogPanel` resolves it lazily and in `Awake`, preserving calls while the panel starts inactive. Updated registry behavior validator and `MultiplayerConnectionArchitectureMigration` preview/report to use the adapter.
+- Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS; 13 scenes/250 prefabs; zero Missing Scripts; two known unresolved original `FTRuntime.SwfClip` references. Both LogPanel registry and multiplayer architecture validators ran.
+- Full Python Tools suite **725/725 PASS**; focused LogPanel tests **5/5 PASS**; `compileall Tools`: PASS; `git diff --check`: PASS. SCRIPT_MAP: **707 C# files**, zero missing GUIDs/catalog rows/stale rows.
+- Exact scene graph: **12,898 rows / 9,138 scene-object edges**, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas groups and zero serialized cross-scene references.
+- Evidence: `AuditReports/80-logpanel-view-adapter.md` and `AuditReports/UnityEditor/Architecture-LogPanelAdapter-final-2026-12-19.log`. No Player build or full-game Play Mode parity run. This migration is verified locally but not yet committed/pushed.

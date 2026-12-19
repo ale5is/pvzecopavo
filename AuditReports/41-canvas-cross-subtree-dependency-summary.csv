@@ -15,7 +15,7 @@ Inicio,6,0,0,0,0,0,6,0,0,
 JoinGameLoc,39,0,2,2,0,0,27,10,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
 JoinGameOnline,28,0,1,1,0,0,20,7,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
 LevelSelect,34,33,0,33,0,0,1,0,0,Canvas
-logPanel,3,0,0,0,0,0,0,3,0,Canvas;StartScenes | Canvas | StoreScence | MultiplayerScene
+logPanel,3,3,0,3,0,0,0,0,0,Canvas
 MoreOption,3,0,0,0,0,0,1,2,0,Canvas
 OutChatView,1,0,0,0,0,0,1,0,0,
 PvPSelector,24,3,8,11,0,0,3,10,0,AlmanacScence | Canvas;Canvas;Canvas | AlmanacScence

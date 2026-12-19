@@ -235,6 +235,24 @@ for _old_field, (_new_field, _target_path, _target_type, _target_id, _dependency
         "dependency_class": _dependency_class,
     })
 
+_LOG_PANEL_BINDINGS = {
+    "logText": ("logText", "Canvas/logPanel/Text (1)", "UnityEngine.UI.Text", "2092101504"),
+    "ButtonText": ("buttonText", "Canvas/logPanel/Confirm/Text", "UnityEngine.UI.Text", "1297773574"),
+    "Button": ("button", "Canvas/logPanel/Confirm", "UnityEngine.UI.Button", "1554633400"),
+}
+for _old_field, (_new_field, _target_path, _target_type, _target_id) in _LOG_PANEL_BINDINGS.items():
+    MIGRATIONS.append({
+        "old_source": ("LogPanel", _old_field),
+        "new_source": ("LogPanelPresentationAdapter", _new_field),
+        "target_type": _target_type,
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "source_path": "Canvas/logPanel",
+        "source_subtree": "logPanel",
+        "target_subtree": "logPanel",
+        "dependency_class": "same Canvas subtree",
+    })
+
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("ChatTextGroup", "ChatTextPrefab"),
     "new_source": ("ChatTextGroupPresentationAdapter", "chatTextPrefab"),

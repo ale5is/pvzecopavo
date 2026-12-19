@@ -19,6 +19,7 @@ namespace Pavo.EditorAudit
         private const string ScenePath = "Assets/Scenes/GameplayUI.unity";
         private const string UIManagerGuid = "8fee9c72e836bc0b2aee6c80f9b602fb";
         private const string LogPanelGuid = "1bd136189776b9d1842cf49e812010a9";
+        private const string LogPanelAdapterGuid = "d7f1a3c5e9b24a6c8d0f1b3e5a7c9d42";
 
         private sealed class TestProvider : ILogPanelPresentation
         {
@@ -51,6 +52,11 @@ namespace Pavo.EditorAudit
             if (typeof(UIManager).GetField("LogPanel", flags) != null ||
                 property == null || property.PropertyType != typeof(ILogPanelPresentation) ||
                 !typeof(ILogPanelPresentation).IsAssignableFrom(typeof(LogPanel)) ||
+                typeof(LogPanel).GetField("logText", flags) != null ||
+                typeof(LogPanel).GetField("ButtonText", flags) != null ||
+                typeof(LogPanel).GetField("Button", flags) != null ||
+                typeof(LogPanel).GetField("view", flags)?.FieldType != typeof(ILogPanelView) ||
+                !typeof(ILogPanelView).IsAssignableFrom(typeof(LogPanelPresentationAdapter)) ||
                 typeof(UIManager).GetField("logPanelPresentationOwner", flags)?.FieldType != typeof(ILogPanelPresentation) ||
                 typeof(UIManager).GetMethod("Awake", flags) == null || typeof(UIManager).GetMethod("OnDestroy", flags) == null)
                 throw new InvalidOperationException("UIManager/LogPanel no longer satisfy the interface-composition contract.");
@@ -58,6 +64,7 @@ namespace Pavo.EditorAudit
             string ui = File.ReadAllText(ScenePath);
             string managerBlock = FindBlock(ui, 114, 5764);
             string panelBlock = FindBlock(ui, 114, 6016);
+            string adapterBlock = FindBlock(ui, 114, 196579853);
             string buttonBlock = FindBlock(ui, 114, 1554633400);
             string managerObject = FindBlock(ui, 1, 914);
             string panelObject = FindBlock(ui, 1, 1181);
@@ -68,10 +75,16 @@ namespace Pavo.EditorAudit
 
             if (!panelBlock.Contains("guid: " + LogPanelGuid + ", type: 3}") ||
                 !panelBlock.Contains("m_GameObject: {fileID: 1181}") ||
-                !panelBlock.Contains("logText: {fileID: 2092101504}") ||
-                !panelBlock.Contains("ButtonText: {fileID: 1297773574}") ||
-                !panelBlock.Contains("Button: {fileID: 1554633400}"))
-                throw new InvalidOperationException("The original LogPanel component or its Text/Button bindings changed.");
+                panelBlock.Contains("logText:") || panelBlock.Contains("ButtonText:") || panelBlock.Contains("Button:"))
+                throw new InvalidOperationException("The original LogPanel component must no longer serialize concrete view bindings.");
+
+            if (!adapterBlock.Contains("guid: " + LogPanelAdapterGuid + ", type: 3}") ||
+                !adapterBlock.Contains("m_GameObject: {fileID: 1181}") ||
+                !adapterBlock.Contains("logText: {fileID: 2092101504}") ||
+                !adapterBlock.Contains("buttonText: {fileID: 1297773574}") ||
+                !adapterBlock.Contains("button: {fileID: 1554633400}") ||
+                !panelObject.Contains("- component: {fileID: 196579853}"))
+                throw new InvalidOperationException("LogPanelPresentationAdapter must retain the exact original Text/Button targets on the inactive panel object.");
 
             if (!Regex.IsMatch(managerObject, @"(?m)^  m_IsActive: 1\r?$") ||
                 !Regex.IsMatch(panelObject, @"(?m)^  m_IsActive: 0\r?$"))
@@ -85,6 +98,7 @@ namespace Pavo.EditorAudit
             string logPanelSource = File.ReadAllText("Assets/Scripts/05_UI/LogPanel.cs");
             string levelSource = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs");
             string feedbackSource = File.ReadAllText("Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs");
+            string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/LogPanelPresentationAdapter.cs");
             if (!uiManagerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
                 !uiManagerSource.Contains("OfType<ILogPanelPresentation>()") ||
                 !uiManagerSource.Contains("LogPanelPresentationRegistry.Register") ||
@@ -94,6 +108,8 @@ namespace Pavo.EditorAudit
                 !logPanelSource.Contains("public void CancelConfirm()") ||
                 !logPanelSource.Contains("SetButtonText(string text)") ||
                 !logPanelSource.Contains("SetButtonVisible(bool visible)") ||
+                !logPanelSource.Contains("OfType<ILogPanelView>().ToArray()") ||
+                !adapterSource.Contains("MonoBehaviour, ILogPanelView") ||
                 Regex.IsMatch(levelSource, @"\.ButtonText\b|\.Button\.gameObject") ||
                 !levelSource.Contains("SetButtonText(") || !levelSource.Contains("SetButtonVisible(") ||
                 !feedbackSource.Contains("ILogPanelPresentation panel"))
@@ -162,18 +178,23 @@ namespace Pavo.EditorAudit
             GameObject root = new GameObject("LogPanelPresentationBehaviorTest");
             try
             {
-                LogPanel panel = root.AddComponent<LogPanel>();
                 GameObject logTextObject = new GameObject("LogText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
                 logTextObject.transform.SetParent(root.transform, false);
-                panel.logText = logTextObject.GetComponent<Text>();
+                Text logText = logTextObject.GetComponent<Text>();
 
                 GameObject buttonObject = new GameObject("ConfirmButton", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
                 buttonObject.transform.SetParent(root.transform, false);
-                panel.Button = buttonObject.GetComponent<Button>();
+                Button button = buttonObject.GetComponent<Button>();
 
                 GameObject buttonTextObject = new GameObject("ButtonText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
                 buttonTextObject.transform.SetParent(buttonObject.transform, false);
-                panel.ButtonText = buttonTextObject.GetComponent<Text>();
+                Text buttonText = buttonTextObject.GetComponent<Text>();
+                LogPanelPresentationAdapter adapter = root.AddComponent<LogPanelPresentationAdapter>();
+                const BindingFlags adapterFlags = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(LogPanelPresentationAdapter).GetField("logText", adapterFlags).SetValue(adapter, logText);
+                typeof(LogPanelPresentationAdapter).GetField("buttonText", adapterFlags).SetValue(adapter, buttonText);
+                typeof(LogPanelPresentationAdapter).GetField("button", adapterFlags).SetValue(adapter, button);
+                LogPanel panel = root.AddComponent<LogPanel>();
 
                 panel.Close();
                 int callbackCount = 0;
@@ -183,7 +204,7 @@ namespace Pavo.EditorAudit
                     callbackCount++;
                     callbackSawClosedPanel = !root.activeSelf;
                 });
-                if (!root.activeSelf || !buttonObject.activeSelf || panel.logText.text != "test message" || panel.ButtonText.text != "SI")
+                if (!root.activeSelf || !buttonObject.activeSelf || logText.text != "test message" || buttonText.text != "SI")
                     throw new InvalidOperationException("DisplayLog did not activate the panel/button, set the message and restore the SI default.");
 
                 panel.Confirm();
@@ -208,11 +229,11 @@ namespace Pavo.EditorAudit
                 panel.DisplayLog("client", null);
                 panel.SetButtonText("返回主界面");
                 panel.SetButtonVisible(false);
-                if (panel.ButtonText.text != "返回主界面" || buttonObject.activeSelf)
+                if (buttonText.text != "返回主界面" || buttonObject.activeSelf)
                     throw new InvalidOperationException("The presentation contract did not preserve win-label/client-button behavior.");
                 panel.SetButtonText("重新开始");
                 panel.SetButtonVisible(true);
-                if (panel.ButtonText.text != "重新开始" || !buttonObject.activeSelf)
+                if (buttonText.text != "重新开始" || !buttonObject.activeSelf)
                     throw new InvalidOperationException("The presentation contract did not preserve end-label/button visibility behavior.");
             }
             finally

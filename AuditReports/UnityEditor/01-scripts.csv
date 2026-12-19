@@ -39,7 +39,7 @@
 "Assets/Editor/LevelPresentationAdapterMigration.cs",10447,1,9,0,2,0,0
 "Assets/Editor/LevelProgressStoreMigration.cs",7364,1,4,0,0,0,0
 "Assets/Editor/LevelSelectorPresentationMigration.cs",6818,1,3,0,2,0,0
-"Assets/Editor/LogPanelPresentationRegistryMigration.cs",14302,3,11,0,6,2,0
+"Assets/Editor/LogPanelPresentationRegistryMigration.cs",16446,3,11,0,13,2,0
 "Assets/Editor/LVManagerSeedBankContextMigration.cs",7352,1,3,0,7,6,0
 "Assets/Editor/LVStartEffectPresentationMigration.cs",11311,1,7,0,3,0,0
 "Assets/Editor/ManagersGameplayWorldMigration.cs",25578,1,16,0,10,0,0
@@ -48,7 +48,7 @@
 "Assets/Editor/MapFocusRegistryMigration.cs",5077,3,3,0,0,0,0
 "Assets/Editor/MoreOptionPresentationMigration.cs",20538,2,7,2,7,0,0
 "Assets/Editor/MultiplayerCodePresentationMigration.cs",35588,2,14,0,6,1,0
-"Assets/Editor/MultiplayerConnectionArchitectureMigration.cs",104456,3,48,0,29,21,0
+"Assets/Editor/MultiplayerConnectionArchitectureMigration.cs",106404,3,48,0,32,21,0
 "Assets/Editor/MultiplayerSceneMigration.cs",14985,2,12,0,5,0,0
 "Assets/Editor/MultiplayerSessionServiceTestDouble.cs",3761,3,17,0,0,4,0
 "Assets/Editor/NormalSpriteCatalogMigration.cs",19965,2,15,3,3,0,0
@@ -605,13 +605,15 @@
 "Assets/Scripts/05_UI/IConfirmPanelView.cs",239,1,0,0,0,0,0
 "Assets/Scripts/05_UI/ILevelDisplayPresentation.cs",371,1,0,0,0,0,0
 "Assets/Scripts/05_UI/ILevelSelectorPresentation.cs",421,1,0,0,0,0,0
+"Assets/Scripts/05_UI/ILogPanelView.cs",140,1,0,0,0,0,0
 "Assets/Scripts/05_UI/IMoreOptionPresentation.cs",994,1,0,0,0,0,0
 "Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs",923,1,0,0,0,0,0
 "Assets/Scripts/05_UI/LevelDisPlay.cs",5975,1,6,1,0,0,0
 "Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs",1426,1,8,0,0,0,6
 "Assets/Scripts/05_UI/LevelSelector.cs",12251,1,24,1,0,0,0
 "Assets/Scripts/05_UI/LevelSelectorPresentationAdapter.cs",3379,1,9,0,0,0,10
-"Assets/Scripts/05_UI/LogPanel.cs",1468,1,6,0,0,1,0
+"Assets/Scripts/05_UI/LogPanel.cs",2147,1,8,1,0,1,0
+"Assets/Scripts/05_UI/LogPanelPresentationAdapter.cs",401,1,0,0,0,0,4
 "Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs",1267,1,6,2,0,0,1
 "Assets/Scripts/05_UI/MailboxTable.cs",610,1,3,3,0,0,0
 "Assets/Scripts/05_UI/MoreGameBackButton.cs",742,1,3,3,0,0,0

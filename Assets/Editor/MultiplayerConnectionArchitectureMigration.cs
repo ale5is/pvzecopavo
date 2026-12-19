@@ -588,28 +588,31 @@ namespace Pavo.EditorAudit
             LogPanel panel = manager.GetComponentsInChildren<MonoBehaviour>(true).OfType<LogPanel>().SingleOrDefault();
             ILogPanelPresentation provider = manager.GetComponentsInChildren<MonoBehaviour>(true)
                 .OfType<ILogPanelPresentation>().SingleOrDefault();
+            LogPanelPresentationAdapter view = panel != null ? panel.GetComponent<LogPanelPresentationAdapter>() : null;
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             PropertyInfo presentationProperty = typeof(UIManager).GetProperty("LogPanel", flags);
             if (typeof(UIManager).GetField("LogPanel", flags) != null ||
                 presentationProperty == null || presentationProperty.PropertyType != typeof(ILogPanelPresentation) ||
                 !ReferenceEquals(provider, panel))
                 throw new InvalidOperationException("UIManager must resolve the inactive LogPanel view through ILogPanelPresentation composition.");
-            if (panel == null || panel.logText == null || panel.Button == null ||
-                !panel.logText.transform.IsChildOf(panel.transform) ||
-                !panel.Button.transform.IsChildOf(panel.transform))
+            if (panel == null || view == null || view.LogText == null || view.Button == null ||
+                !view.LogText.transform.IsChildOf(panel.transform) ||
+                !view.Button.transform.IsChildOf(panel.transform))
                 throw new InvalidOperationException("UIManager.LogPanel must retain its existing Text and confirm Button references.");
 
-            if (panel.Button.onClick.GetPersistentEventCount() != 1 ||
-                panel.Button.onClick.GetPersistentTarget(0) != panel ||
-                panel.Button.onClick.GetPersistentMethodName(0) != "Confirm")
+            if (view.Button.onClick.GetPersistentEventCount() != 1 ||
+                view.Button.onClick.GetPersistentTarget(0) != panel ||
+                view.Button.onClick.GetPersistentMethodName(0) != "Confirm")
                 throw new InvalidOperationException("The existing LogPanel confirm Button must retain its persistent LogPanel.Confirm listener.");
 
             return new[]
             {
                 GlobalObjectId.GetGlobalObjectIdSlow(manager).ToString(),
                 GlobalObjectId.GetGlobalObjectIdSlow(panel).ToString(),
-                GlobalObjectId.GetGlobalObjectIdSlow(panel.logText).ToString(),
-                GlobalObjectId.GetGlobalObjectIdSlow(panel.Button).ToString()
+                GlobalObjectId.GetGlobalObjectIdSlow(view).ToString(),
+                GlobalObjectId.GetGlobalObjectIdSlow(view.LogText).ToString(),
+                GlobalObjectId.GetGlobalObjectIdSlow(view.ButtonText).ToString(),
+                GlobalObjectId.GetGlobalObjectIdSlow(view.Button).ToString()
             };
         }
 
@@ -917,6 +920,17 @@ namespace Pavo.EditorAudit
                 logObject = new GameObject("LogPanelFeedbackPreview");
                 logObject.transform.SetParent(managerObject.transform, false);
                 logObject.SetActive(false);
+                GameObject logTextObject = new GameObject("LogText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+                logTextObject.transform.SetParent(logObject.transform, false);
+                GameObject buttonObject = new GameObject("ConfirmButton", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+                buttonObject.transform.SetParent(logObject.transform, false);
+                GameObject buttonTextObject = new GameObject("ButtonText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+                buttonTextObject.transform.SetParent(buttonObject.transform, false);
+                LogPanelPresentationAdapter panelView = logObject.AddComponent<LogPanelPresentationAdapter>();
+                const BindingFlags viewFlags = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(LogPanelPresentationAdapter).GetField("logText", viewFlags).SetValue(panelView, logTextObject.GetComponent<Text>());
+                typeof(LogPanelPresentationAdapter).GetField("buttonText", viewFlags).SetValue(panelView, buttonTextObject.GetComponent<Text>());
+                typeof(LogPanelPresentationAdapter).GetField("button", viewFlags).SetValue(panelView, buttonObject.GetComponent<Button>());
                 adapterObject = new GameObject("ConnectionFeedbackAdapterPreview");
                 SceneManager.MoveGameObjectToScene(managerObject, previewScene);
                 SceneManager.MoveGameObjectToScene(adapterObject, previewScene);
@@ -1428,8 +1442,10 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("Connection feedback adapter identity changed while writing reports.");
             string[] logPanelIds = ValidateLogPanelFeedbackBinding(scene);
             AddMap(map, "UIManager", logPanelIds[0], "LogPanelProvider", logPanel, "MultiplayerConnectionFeedbackAdapter", feedbackId, "UIManager.Instance.LogPanel", "ILogPanelPresentation via registry");
-            AddMap(map, "LogPanel", logPanelIds[1], "logText", logPanel.logText, "MultiplayerConnectionFeedbackAdapter", feedbackId, "DisplayLog(message)", "existing error text");
-            AddMap(map, "LogPanel", logPanelIds[1], "Button", logPanel.Button, "MultiplayerConnectionFeedbackAdapter", feedbackId, "Confirm()", "existing LogPanel close action");
+            LogPanelPresentationAdapter logPanelView = logPanel.GetComponent<LogPanelPresentationAdapter>();
+            AddMap(map, "LogPanelPresentationAdapter", logPanelIds[2], "logText", logPanelView.LogText, "MultiplayerConnectionFeedbackAdapter", feedbackId, "DisplayLog(message)", "existing error text");
+            AddMap(map, "LogPanelPresentationAdapter", logPanelIds[2], "buttonText", logPanelView.ButtonText, "MultiplayerConnectionFeedbackAdapter", feedbackId, "DisplayLog(message)", "existing confirmation label");
+            AddMap(map, "LogPanelPresentationAdapter", logPanelIds[2], "button", logPanelView.Button, "MultiplayerConnectionFeedbackAdapter", feedbackId, "Confirm()", "existing LogPanel close action");
             Directory.CreateDirectory("AuditReports/UnityEditor");
             int dedicatedStatusTextCount = WriteConnectionStatusTextInventory(bindings);
             if (dedicatedStatusTextCount != 0)
