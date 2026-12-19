@@ -140,6 +140,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.LevelDisplayPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.LevelSelectorPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ConfirmPanelPresentationMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.SetPanelPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.OutChatMessagePresentationRegistryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChatTextHistoryPresentationRegistryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.BattlePlayerRosterShovelPresentationMigration.ValidateCurrentProject();

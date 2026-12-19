@@ -118,10 +118,11 @@ class MoreOptionPresentationMigrationTests(unittest.TestCase):
                 )
 
     def test_frame_dis_obj_is_preserved_as_separate_go954_binding(self):
-        self.assertRegex(self.set_panel, r"(?m)^\s*public\s+GameObject\s+FrameDisObj\s*;")
+        self.assertRegex(self.set_panel, r"(?m)^\s*private\s+GameObject\s+FrameDisObj\s*=>")
         self.assertIn('FrameDisplayGameObjectId = 954', self.validator)
-        self.assertIn('FindProperty("FrameDisObj")', self.validator)
+        self.assertIn('FindProperty("frameDisObj")', self.validator)
         self.assertIn('LocalFileId(frameDisplay.objectReferenceValue) != FrameDisplayGameObjectId', self.validator)
+        self.assertIn('frameDisObj: {fileID: 954}', self.scene)
 
     def test_source_contract_checks_inactive_canvas_root_discovery_before_template_creation(self):
         self.assertIn("transform.root.GetComponentsInChildren<MonoBehaviour>(true)", self.validator)
@@ -158,7 +159,7 @@ class MoreOptionPresentationMigrationTests(unittest.TestCase):
         self.assertIn("scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", self.validator)
         self.assertGreaterEqual(self.validator.count("ValidateLoadedScene(scene);"), 2)
         self.assertIn("new SerializedObject(adapters[0])", self.validator)
-        self.assertIn("new SerializedObject(setPanels[0])", self.validator)
+        self.assertIn("new SerializedObject(setPanelAdapter)", self.validator)
 
     def test_loaded_scene_requires_exactly_one_inactive_adapter_provider_and_typed_targets(self):
         for token in (

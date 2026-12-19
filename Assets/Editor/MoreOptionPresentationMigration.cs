@@ -162,7 +162,7 @@ namespace Pavo.EditorAudit
 
             if (adapterSource.Contains("Awake(") || adapterSource.Contains("OnEnable(") ||
                 !setPanelSource.Contains("private Image FrameDisplayBt =>") ||
-                !Regex.IsMatch(setPanelSource, @"(?m)^\s*public\s+GameObject\s+FrameDisObj\s*;") ||
+                !Regex.IsMatch(setPanelSource, @"(?m)^\s*private\s+GameObject\s+FrameDisObj\s*=>") ||
                 !setPanelSource.Contains("public bool TryGetQuickChatText(int slot, out string text)"))
                 throw new InvalidOperationException("SetPanel/adapter lifecycle or retained FrameDisObj/QuickChat accessor contract changed.");
 
@@ -198,7 +198,7 @@ namespace Pavo.EditorAudit
 
         private static void ValidateSavedSceneYaml()
         {
-            string yaml = File.ReadAllText(ScenePath);
+            string yaml = File.ReadAllText(ScenePath).Replace("\r\n", "\n").Replace('\r', '\n');
             string canvasBlock = FindYamlBlock(yaml, 1, CanvasId);
             string canvasTransformBlock = FindYamlBlock(yaml, 224, CanvasTransformId);
             string moreOptionBlock = FindYamlBlock(yaml, 1, MoreOptionGameObjectId);
@@ -207,6 +207,8 @@ namespace Pavo.EditorAudit
                 "MoreOption adapter component 196579838 is not attached yet. Prime must add it to inactive MoreOption GO653 before this validator can pass.");
             string setPanelBlock = FindYamlBlock(yaml, 114, SetPanelId);
             string setPanelGameObjectBlock = FindYamlBlock(yaml, 1, SetPanelGameObjectId);
+            string setPanelAdapterBlock = FindYamlBlock(yaml, 114, 196579859,
+                "SetPanel view adapter component 196579859 is missing from inactive GO1375.");
             string setPanelTransformBlock = FindYamlBlock(yaml, 224, SetPanelTransformId);
 
             if (!Regex.IsMatch(canvasBlock, @"(?m)^  m_Name: Canvas$") ||
@@ -219,10 +221,12 @@ namespace Pavo.EditorAudit
                 !Regex.IsMatch(moreOptionTransformBlock, @"(?m)^  m_Father: \{fileID: " + CanvasTransformId + @"\}$") ||
                 !Regex.IsMatch(adapterBlock, @"(?m)^  m_GameObject: \{fileID: " + MoreOptionGameObjectId + @"\}$") ||
                 !adapterBlock.Contains("guid: " + AdapterGuid) ||
+                !setPanelGameObjectBlock.Contains("- component: {fileID: 196579859}") ||
+                !setPanelAdapterBlock.Contains("guid: 3f5a7b9d1e2c4486a0d3f5b7291c8e47") ||
                 !Regex.IsMatch(setPanelBlock, @"(?m)^  m_GameObject: \{fileID: " + SetPanelGameObjectId + @"\}$") ||
                 !Regex.IsMatch(setPanelTransformBlock, @"(?m)^  m_GameObject: \{fileID: " + SetPanelGameObjectId + @"\}$") ||
                 !Regex.IsMatch(setPanelTransformBlock, @"(?m)^  m_Father: \{fileID: " + CanvasTransformId + @"\}$") ||
-                !Regex.IsMatch(setPanelBlock, @"(?m)^  FrameDisObj: \{fileID: " + FrameDisplayGameObjectId + @"\}$"))
+                !Regex.IsMatch(setPanelAdapterBlock, @"(?m)^  frameDisObj: \{fileID: " + FrameDisplayGameObjectId + @"\}$"))
                 throw new InvalidOperationException("GameplayUI must attach adapter 196579838 to inactive GO653, retain SetPanel 6204 on GO1375, and preserve FrameDisObj -> GO954.");
 
             foreach (Binding binding in Bindings)
@@ -250,6 +254,7 @@ namespace Pavo.EditorAudit
                 .Where(transform => transform.name == "MoreOption" && LocalFileId(transform.gameObject) == MoreOptionGameObjectId)
                 .Select(transform => transform.gameObject).ToArray();
             SetPanel[] setPanels = canvas.GetComponentsInChildren<SetPanel>(true);
+            SetPanelViewAdapter[] setPanelAdapters = canvas.GetComponentsInChildren<SetPanelViewAdapter>(true);
             MoreOptionPresentationAdapter[] adapters = canvas.GetComponentsInChildren<MoreOptionPresentationAdapter>(true);
             IMoreOptionPresentation[] providers = canvas.GetComponentsInChildren<MonoBehaviour>(true)
                 .OfType<IMoreOptionPresentation>().ToArray();
@@ -257,6 +262,8 @@ namespace Pavo.EditorAudit
             if (moreOptionRoots.Length != 1 || moreOptionRoots[0].activeSelf ||
                 setPanels.Length != 1 || LocalFileId(setPanels[0]) != SetPanelId ||
                 LocalFileId(setPanels[0].gameObject) != SetPanelGameObjectId ||
+                setPanelAdapters.Length != 1 || LocalFileId(setPanelAdapters[0]) != 196579859 ||
+                LocalFileId(setPanelAdapters[0].gameObject) != SetPanelGameObjectId ||
                 adapters.Length != 1 || LocalFileId(adapters[0]) != AdapterId ||
                 LocalFileId(adapters[0].gameObject) != MoreOptionGameObjectId ||
                 adapters[0].transform.root.gameObject != canvas ||
@@ -273,12 +280,14 @@ namespace Pavo.EditorAudit
                     throw new InvalidOperationException("Reopened GameplayUI binding " + binding.Name + " must be " + binding.Type.Name + " fileID " + binding.TargetId + ".");
             }
 
-            SerializedObject setPanelObject = new SerializedObject(setPanels[0]);
-            SerializedProperty frameDisplay = setPanelObject.FindProperty("FrameDisObj");
+            SetPanelViewAdapter setPanelAdapter = canvas.GetComponentsInChildren<SetPanelViewAdapter>(true)
+                .SingleOrDefault(adapter => LocalFileId(adapter) == 196579859);
+            SerializedObject setPanelObject = setPanelAdapter != null ? new SerializedObject(setPanelAdapter) : null;
+            SerializedProperty frameDisplay = setPanelObject != null ? setPanelObject.FindProperty("frameDisObj") : null;
             if (frameDisplay == null || frameDisplay.objectReferenceValue == null ||
                 frameDisplay.objectReferenceValue.GetType() != typeof(GameObject) ||
                 LocalFileId(frameDisplay.objectReferenceValue) != FrameDisplayGameObjectId)
-                throw new InvalidOperationException("Reopened SetPanel.FrameDisObj must remain bound to GameObject fileID 954.");
+                throw new InvalidOperationException("Reopened SetPanel view adapter FrameDisObj must remain bound to GameObject fileID 954.");
 
             Button[] moreOptionButtons = moreOptionRoots[0].GetComponentsInChildren<Button>(true);
             int persistentCalls = 0;

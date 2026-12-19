@@ -40016,17 +40016,20 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanel","Assets/Scripts/05_UI/SetPanel.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanel","m_GameObject","SetPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanel","m_Script","SetPanel","UnityEditor.MonoScript","Assets/Scripts/05_UI/SetPanel.cs","607870a8075b0994f70a2fda1e74dd46",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanel","MusicSlider","MusicSlider","UnityEngine.UI.Slider","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanel","SoundSlider","SoundSlider","UnityEngine.UI.Slider","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanel","ContinueText","Text ","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanel","ContinueText2","Text2","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanel","BackMenu","BackMenu","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanel","Restart","Restart","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanel","ClientQuit","ClientQuit","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanel","MoreOption","MoreOptionBtn","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanel","FrameDisObj","FrameDisplay","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanel","FullScreen","Fullscreen","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanel","X2Speed","2xSpeed","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanelViewAdapter","Assets/Scripts/05_UI/SetPanelViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanelViewAdapter","m_GameObject","SetPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanelViewAdapter","m_Script","SetPanelViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/SetPanelViewAdapter.cs","3f5a7b9d1e2c4486a0d3f5b7291c8e47",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanelViewAdapter","musicSlider","MusicSlider","UnityEngine.UI.Slider","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanelViewAdapter","soundSlider","SoundSlider","UnityEngine.UI.Slider","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanelViewAdapter","continueText","Text ","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanelViewAdapter","continueText2","Text2","UnityEngine.UI.Text","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanelViewAdapter","backMenu","BackMenu","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanelViewAdapter","restart","Restart","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanelViewAdapter","clientQuit","ClientQuit","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanelViewAdapter","moreOption","MoreOptionBtn","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanelViewAdapter","frameDisObj","FrameDisplay","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanelViewAdapter","fullScreen","Fullscreen","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/SetPanel","SetPanelViewAdapter","x2Speed","2xSpeed","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/SetPanel/SetPanel","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/SetPanel/SetPanel","UnityEngine.RectTransform","m_GameObject","SetPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/SetPanel/SetPanel","UnityEngine.RectTransform","m_Father","SetPanel","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

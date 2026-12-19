@@ -3628,6 +3628,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,1374,'Text ',3,4343,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1375,SetPanel,1,4458,CanvasRenderer,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1375,SetPanel,1,4458,RectTransform,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1375,SetPanel,1,4458,MonoBehaviour,Assets/Scripts/05_UI/SetPanel.cs,0,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,1375,SetPanel,1,4458,MonoBehaviour,Assets/Scripts/05_UI/SetPanelViewAdapter.cs,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1375,SetPanel,1,4458,MonoBehaviour,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1378,'Text ',4,4141,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1378,'Text ',4,4141,RectTransform,,1,5

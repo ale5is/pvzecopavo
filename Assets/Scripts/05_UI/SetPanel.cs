@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using SaveClass;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,29 +9,22 @@ public class SetPanel : MonoBehaviour
 {
     [System.NonSerialized] private ISeedBankSettingsContext seedBankSettingsContext;
     private IMoreOptionPresentation moreOptionPresentation;
+    private ISetPanelView view;
 
-    [Header("Audio")]
-    public Slider MusicSlider;
-    public Slider SoundSlider;
+    private Slider MusicSlider => view != null ? view.MusicSlider : null;
+    private Slider SoundSlider => view != null ? view.SoundSlider : null;
+    private Text ContinueText => view != null ? view.ContinueText : null;
+    private Text ContinueText2 => view != null ? view.ContinueText2 : null;
+    private GameObject BackMenu => view != null ? view.BackMenu : null;
+    private GameObject Restart => view != null ? view.Restart : null;
+    private GameObject ClientQuit => view != null ? view.ClientQuit : null;
+    private GameObject MoreOption => view != null ? view.MoreOption : null;
+    private GameObject FrameDisObj => view != null ? view.FrameDisObj : null;
+    private Image FullScreen => view != null ? view.FullScreen : null;
+    private Image X2Speed => view != null ? view.X2Speed : null;
 
-    [Header("Textos")]
-    public Text ContinueText;
-    public Text ContinueText2;
-
-    [Header("Opciones de batalla")]
-    public GameObject BackMenu;
-    public GameObject Restart;
-    public GameObject ClientQuit;
-    public GameObject MoreOption;
-
-    [Header("Gráficos")]
-    public GameObject FrameDisObj;
-
-    [Header("Indicadores")]
     private Image MaximumPerformanceBt;
     private Text MaximumPerformanceText;
-    public Image FullScreen;
-    public Image X2Speed;
 
     [Header("Estado")]
     public bool isOpen;
@@ -66,6 +60,17 @@ public class SetPanel : MonoBehaviour
 
             moreOptionPresentation = candidate;
             break;
+        }
+
+        ISetPanelView[] views = GetComponents<MonoBehaviour>()
+            .OfType<ISetPanelView>().ToArray();
+        if (views.Length != 1)
+        {
+            Debug.LogError("[SetPanel] Expected exactly one same-object SetPanel view provider.", this);
+        }
+        else
+        {
+            view = views[0];
         }
 
         CreateMaximumPerformanceControl();

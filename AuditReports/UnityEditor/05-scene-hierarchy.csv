@@ -3163,6 +3163,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/SetPanel",False,False,5,"Untagged","(-0.005126953, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/SetPanel",False,False,5,"Untagged","(-0.005126953, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/SetPanel",False,False,5,"Untagged","(-0.005126953, 0, 0)","(0, 0, 0)","(1, 1, 0)","SetPanel","Assets/Scripts/05_UI/SetPanel.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/SetPanel",False,False,5,"Untagged","(-0.005126953, 0, 0)","(0, 0, 0)","(1, 1, 0)","SetPanelViewAdapter","Assets/Scripts/05_UI/SetPanelViewAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/SetPanel/SetPanel",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/SetPanel/SetPanel",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/SetPanel/SetPanel",True,False,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"

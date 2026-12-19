@@ -84,6 +84,7 @@ class SetPanelMoreOptionPresentationPortTests(unittest.TestCase):
         cls.set_panel = (ASSETS / "Scripts/05_UI/SetPanel.cs").read_text(encoding="utf-8")
         cls.contract = (ASSETS / "Scripts/05_UI/IMoreOptionPresentation.cs").read_text(encoding="utf-8")
         cls.adapter = (ASSETS / "Scripts/05_UI/MoreOptionPresentationAdapter.cs").read_text(encoding="utf-8")
+        cls.set_panel_view_adapter = (ASSETS / "Scripts/05_UI/SetPanelViewAdapter.cs").read_text(encoding="utf-8")
         cls.game_manager = (ASSETS / "Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         with (ROOT / "AuditReports/43-scene-component-fileid-index.csv").open(encoding="utf-8-sig", newline="") as stream:
@@ -116,7 +117,8 @@ class SetPanelMoreOptionPresentationPortTests(unittest.TestCase):
             )
             self.assertIn(f"private {type_name} {name} =>", self.set_panel)
 
-        self.assertRegex(self.set_panel, r"(?m)^\s*public\s+GameObject\s+FrameDisObj\s*;")
+        self.assertIn("private GameObject FrameDisObj => view != null ? view.FrameDisObj : null;", self.set_panel)
+        self.assertIn("[SerializeField] private GameObject frameDisObj;", self.set_panel_view_adapter)
         self.assertNotRegex(self.adapter, r"\bFrameDisObj\b")
 
     def test_provider_is_found_from_shared_canvas_root_before_template_creation(self):
