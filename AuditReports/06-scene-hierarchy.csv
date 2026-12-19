@@ -1277,7 +1277,7 @@ Assets/Scenes/GameplayUI.unity,186501225,Placeholder,5,1,RectTransform;MonoBehav
 Assets/Scenes/GameplayUI.unity,190285483,Placeholder,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1886078026,190285484,
 Assets/Scenes/GameplayUI.unity,194762227,WindSlider,5,1,RectTransform;MonoBehaviour,4593,194762228,1086432946;1993570333
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,2015389940,204584417,
-Assets/Scenes/GameplayUI.unity,205016628,CodeButton,5,1,MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs;RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,4458,205016630,1173420131
+Assets/Scenes/GameplayUI.unity,205016628,CodeButton,5,1,MonoBehaviour:Assets/Scripts/05_UI/CodeUIPresentationAdapter.cs;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs;RectTransform;MonoBehaviour;MonoBehaviour;CanvasRenderer,4458,205016630,1173420131
 Assets/Scenes/GameplayUI.unity,216450489,Handle,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1993570333,216450490,
 Assets/Scenes/GameplayUI.unity,254279877,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,1394429945,254279878,
 Assets/Scenes/GameplayUI.unity,272001477,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,1886078026,272001478,

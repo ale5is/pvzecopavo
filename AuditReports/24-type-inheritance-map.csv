@@ -13,6 +13,7 @@ Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs,ChatTextHistoryPre
 Assets/Editor/ChooserPresentationMigration.cs,ChooserPresentationMigration,,16
 Assets/Editor/ChooseSavePresentationMigration.cs,ChooseSavePresentationMigration,,18
 Assets/Editor/CobCannonTargetWorldRuntimeMigration.cs,CobCannonTargetWorldRuntimeMigration,,12
+Assets/Editor/CodeUIPresentationMigration.cs,CodeUIPresentationMigration,,13
 Assets/Editor/ConfigurePvZRenderer2D.cs,ConfigurePvZRenderer2D,,12
 Assets/Editor/ConfirmPanelPresentationMigration.cs,ConfirmPanelPresentationMigration,,17
 Assets/Editor/ConfirmPanelPresentationMigration.cs,while,,89
@@ -65,8 +66,8 @@ Assets/Editor/MapFocusRegistryMigration.cs,RecordingPresentation,IMapFocusPresen
 Assets/Editor/MapFocusRegistryMigration.cs,RecordingWorldState,IMapFocusWorldState,33
 Assets/Editor/MoreOptionPresentationMigration.cs,MoreOptionPresentationMigration,,17
 Assets/Editor/MoreOptionPresentationMigration.cs,Binding,,31
-Assets/Editor/MultiplayerCodePresentationMigration.cs,MultiplayerCodePresentationMigration,,15
-Assets/Editor/MultiplayerCodePresentationMigration.cs,TestPresentation,IMultiplayerCodePresentation,356
+Assets/Editor/MultiplayerCodePresentationMigration.cs,MultiplayerCodePresentationMigration,,16
+Assets/Editor/MultiplayerCodePresentationMigration.cs,TestPresentation,IMultiplayerCodePresentation,372
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,MultiplayerConnectionArchitectureMigration,,17
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindings,,23
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindingsPreview,,1178
@@ -326,6 +327,7 @@ Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,BattleEntryPresentationAd
 Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,BattlePlayerListPresentationAdapter,"MonoBehaviour, IBattlePlayerRosterPresentation",5
 Assets/Scripts/05_UI/BigTitle.cs,BigTitle,MonoBehaviour,6
 Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,ChooserPresentationAdapter,"MonoBehaviour, IChooserPresentation",4
+Assets/Scripts/05_UI/CodeUIPresentationAdapter.cs,CodeUIPresentationAdapter,"MonoBehaviour, ICodeUIPresentation",8
 Assets/Scripts/05_UI/ConfirmPanel.cs,ConfirmPanel,"MonoBehaviour, IConfirmPanelPresentation",5
 Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs,ConfirmPanelViewAdapter,"MonoBehaviour, IConfirmPanelView",7
 Assets/Scripts/05_UI/ConveyorBelt.cs,ConveyorBelt,MonoBehaviour,5
@@ -666,9 +668,10 @@ Assets/Scripts/03_Multiplayer/Messages/WeatherChange.cs,WeatherChange,,6
 Assets/Scripts/03_Multiplayer/Messages/ZombiePreview.cs,ZombiePreview,,7
 Assets/Scripts/03_Multiplayer/Messages/ZombieSpawn.cs,ZombieSpawn,,7
 Assets/Scripts/03_Multiplayer/Messages/ZombieSpawnApply.cs,ZombieSpawnApply,,7
-Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,CodeUI,MonoBehaviour,6
+Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,CodeUI,MonoBehaviour,7
 Assets/Scripts/03_Multiplayer/OnlineNetcode/EditorNullReferenceDetector.cs,EditorNullReferenceDetector,,6
 Assets/Scripts/03_Multiplayer/OnlineNetcode/HostButtonOnline.cs,HostButtonOnline,MonoBehaviour,5
+Assets/Scripts/03_Multiplayer/OnlineNetcode/ICodeUIPresentation.cs,ICodeUIPresentation,,4
 Assets/Scripts/03_Multiplayer/OnlineNetcode/JoinButtonOnline.cs,JoinButtonOnline,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,LanTransportSecurity,,11
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,MultiplayerSessionService,"MonoBehaviour, IMultiplayerSessionService",14

@@ -159,6 +159,17 @@ MIGRATIONS = [
         "target_subtree": "ReConnect",
         "dependency_class": "same Canvas subtree",
     },
+    {
+        "old_source": ("CodeUI", "codeText"),
+        "new_source": ("CodeUIPresentationAdapter", "codeText"),
+        "target_type": "TMPro.TextMeshProUGUI",
+        "target_path": "Canvas/CodeButton/Code(TMP)",
+        "target_local_id": "1173420129",
+        "source_path": "Canvas/CodeButton",
+        "source_subtree": "CodeButton",
+        "target_subtree": "CodeButton",
+        "dependency_class": "same Canvas subtree",
+    },
 ]
 
 REMOVED_FIELDS = {

@@ -12761,6 +12761,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,196579841,114,MonoBehaviour,Assets/Scr
 Assets/Scenes/GameplayUI.unity,2015389939,,196579842,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/ChatInputPresentationAdapter.cs,e46a8b0d3f7c4291b5e6d8a2039c7f14
 Assets/Scenes/GameplayUI.unity,498,ConfirmPanel,196579843,114,MonoBehaviour,Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs,1b2d4f6a8c0e4397b5d1f3a5260c8e74
 Assets/Scenes/GameplayUI.unity,1438,ReConnect,196579844,114,MonoBehaviour,Assets/Scripts/05_UI/ReConnectPresentationAdapter.cs,e9346d61bfcf4380b4824a6aef2ed78d
+Assets/Scenes/GameplayUI.unity,205016628,,196579845,114,MonoBehaviour,Assets/Scripts/05_UI/CodeUIPresentationAdapter.cs,9d2a5f8e7c1b4a63a0e9d5f2b8c7e614
 Assets/Scenes/GameplayUI.unity,1263,group1,203046035,114,MonoBehaviour,,8a8695521f0d02e499659fee002a26c2
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),204584417,224,RectTransform,,
 Assets/Scenes/GameplayUI.unity,204584416,Text (Legacy),204584418,114,MonoBehaviour,,5f7201a12d95ffc409449d95f23cf332

@@ -1,20 +1,27 @@
 using System.Collections;
-using TMPro;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class CodeUI : MonoBehaviour
 {
-    [SerializeField] private TMP_Text codeText;
     [SerializeField] private Button copyButton;
     [SerializeField] private string copiedText = "Copied";
     [SerializeField] private float copiedDuration = 1.5f;
 
     private string currentCode = "";
     private Coroutine restoreCoroutine;
+    private ICodeUIPresentation presentation;
 
     private void Awake()
     {
+        ICodeUIPresentation[] providers = GetComponents<MonoBehaviour>()
+            .OfType<ICodeUIPresentation>().ToArray();
+        if (providers.Length == 1)
+            presentation = providers[0];
+        else
+            Debug.LogError("[CodeUI] Expected exactly one same-object code presentation provider.", this);
+
         if (copyButton == null)
             copyButton = GetComponent<Button>();
 
@@ -28,6 +35,8 @@ public class CodeUI : MonoBehaviour
 
         if (copyButton != null)
             copyButton.onClick.RemoveListener(CopyCode);
+
+        presentation = null;
     }
 
     private void OnDisable()
@@ -43,17 +52,16 @@ public class CodeUI : MonoBehaviour
         currentCode =
             (code ?? "").Trim();
 
-        if (codeText == null || string.IsNullOrEmpty(currentCode))
+        if (presentation == null || !presentation.IsAvailable || string.IsNullOrEmpty(currentCode))
             return false;
 
-        codeText.text =
-            currentCode;
+        presentation.Text = currentCode;
         return true;
     }
 
     public void CopyCode()
     {
-        if (codeText == null)
+        if (presentation == null || !presentation.IsAvailable)
             return;
 
         string code =
@@ -61,7 +69,7 @@ public class CodeUI : MonoBehaviour
 
         if (string.IsNullOrEmpty(code))
             code =
-                codeText.text.Trim();
+                presentation.Text.Trim();
 
         if (string.IsNullOrEmpty(code))
             return;
@@ -71,8 +79,7 @@ public class CodeUI : MonoBehaviour
 
         CancelRestoreCoroutine();
 
-        codeText.text =
-            copiedText;
+        presentation.Text = copiedText;
 
         restoreCoroutine =
             StartCoroutine(
@@ -86,9 +93,8 @@ public class CodeUI : MonoBehaviour
         yield return new WaitForSeconds(
             copiedDuration);
 
-        if (codeText != null)
-            codeText.text =
-                code;
+        if (presentation != null && presentation.IsAvailable)
+            presentation.Text = code;
 
         currentCode =
             code;

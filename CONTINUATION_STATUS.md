@@ -1069,3 +1069,11 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - The inactive HostPassword copy GO `429`/component `5271` is preserved and still has no view binding; the old null serialized fields were removed. No hierarchy or Button was moved.
 - `ReConnectPresentationMigration` is wired into `ProjectAuditRunner`; focused Python tests are added. Unity 2022.3.62f3 ProjectAuditRunner.RunBatch passed, including exact bindings, persistent RuntimeOnly event, inactive HostPassword copy and save/close/reopen. Evidence: AuditReports/UnityEditor/ReConnect-final-2026-12-19.log (exit 0).
 - Targeted ownership rows in reports `21`, `22`, `28`, `36`, `40`, `43` and `47` were refreshed. `41` is unchanged because references remain within the same subtree. See `AuditReports/75-reconnect-presentation.md`.
+
+## CodeUI TMP view extraction — 2026-12-19
+
+- `CodeUI` component `205016629` no longer serializes its `TMP_Text`; `CodeUIPresentationAdapter` component `196579845` on the same CodeButton GO `205016628` owns original TMP component `1173420129` through `ICodeUIPresentation`.
+- `CodeUI` retains current-code state, dynamic `GetComponent<Button>()` fallback, runtime CopyCode listener attach/remove, clipboard copy and restore coroutine cancellation on Show/disable/destroy. Existing MultiplayerCodePresentationAdapter still owns the CodeUI controller and keeps its show/hide registry.
+- `MultiplayerCodePresentationMigration` and new `CodeUIPresentationMigration` validate the adapter binding, exact original identities, Button lifecycle and scene save/close/reopen. Unity 2022.3.62f3 ProjectAuditRunner.RunBatch: PASS; exit 0; zero Missing Scripts; two known missing SWF references.
+- Full Python suite: 715/715 PASS; compileall Tools: PASS; SCRIPT_MAP: 697 C# files with zero missing GUIDs/catalog rows/stale rows. Exact graph: 12,884 rows / 9,131 scene-object edges.
+- Evidence: `AuditReports/76-codeui-presentation.md` and `AuditReports/UnityEditor/CodeUI-final-2026-12-19-retry3.log`. No Player build or broad gameplay Play Mode parity run.

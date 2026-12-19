@@ -865,6 +865,8 @@ Assets/Scripts/05_UI/BigTitle.cs,TitleText,Text,public,,public-field-candidate,1
 Assets/Scripts/05_UI/BigTitle.cs,BlackText,Text,public,,public-field-candidate,12,
 Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,seedChooser,SeedChooser,private,,SerializeField,6,[SerializeField]
 Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,zombieChooser,ZombieChooser,private,,SerializeField,7,[SerializeField]
+Assets/Scripts/05_UI/CodeUIPresentationAdapter.cs,codeText,TMP_Text,private,,SerializeField,10,[SerializeField]
+Assets/Scripts/05_UI/CodeUIPresentationAdapter.cs,IsAvailable,bool,public,,public-field-candidate,12,
 Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs,titleText,Text,private,,SerializeField,9,[SerializeField]
 Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs,contentText,Text,private,,SerializeField,10,[SerializeField]
 Assets/Scripts/05_UI/ConfirmPanelViewAdapter.cs,warnText,Text,private,,SerializeField,11,[SerializeField]
@@ -2170,7 +2172,6 @@ Assets/Scripts/03_Multiplayer/Messages/ZombieSpawnApply.cs,plantType,PlantType,p
 Assets/Scripts/03_Multiplayer/Messages/ZombieSpawnApply.cs,Type,ZombieType,public,,public-field-candidate,13,
 Assets/Scripts/03_Multiplayer/Messages/ZombieSpawnApply.cs,GridPos,Vector2,public,,public-field-candidate,15,
 Assets/Scripts/03_Multiplayer/Messages/ZombieSpawnApply.cs,isRat,bool,public,,public-field-candidate,17,
-Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,codeText,TMP_Text,private,,SerializeField,8,[SerializeField]
 Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,copyButton,Button,private,,SerializeField,9,[SerializeField]
 Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,copiedText,string,private,,SerializeField,10,[SerializeField]
 Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs,copiedDuration,float,private,,SerializeField,11,[SerializeField]

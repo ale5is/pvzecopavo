@@ -56082,6 +56082,19 @@ MonoBehaviour:
   buttonText: {fileID: 344541757}
   nameText: {fileID: 2000656745}
   animationText: {fileID: 1622605444}
+--- !u!114 &196579845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 205016628}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d2a5f8e7c1b4a63a0e9d5f2b8c7e614, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  codeText: {fileID: 1173420129}
 --- !u!114 &203046035
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56198,6 +56211,7 @@ GameObject:
   - component: {fileID: 205016632}
   - component: {fileID: 205016631}
   - component: {fileID: 205016629}
+  - component: {fileID: 196579845}
   m_Layer: 5
   m_Name: CodeButton
   m_TagString: Untagged
@@ -56217,7 +56231,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b92de0d9cda35a4a95a9b6696169afb, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  codeText: {fileID: 1173420129}
   copyButton: {fileID: 0}
   copiedText: Copied
   copiedDuration: 1.5

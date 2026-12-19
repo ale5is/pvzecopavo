@@ -45326,7 +45326,10 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/CodeButton","CodeUI","Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas/CodeButton","CodeUI","m_GameObject","CodeButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/CodeButton","CodeUI","m_Script","CodeUI","UnityEditor.MonoScript","Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs","4b92de0d9cda35a4a95a9b6696169afb",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas/CodeButton","CodeUI","codeText","Code(TMP)","TMPro.TextMeshProUGUI","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CodeButton","CodeUIPresentationAdapter","Assets/Scripts/05_UI/CodeUIPresentationAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/CodeButton","CodeUIPresentationAdapter","m_GameObject","CodeButton","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CodeButton","CodeUIPresentationAdapter","m_Script","CodeUIPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/CodeUIPresentationAdapter.cs","9d2a5f8e7c1b4a63a0e9d5f2b8c7e614",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/CodeButton","CodeUIPresentationAdapter","codeText","Code(TMP)","TMPro.TextMeshProUGUI","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/CodeButton/Code(TMP)","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/CodeButton/Code(TMP)","UnityEngine.RectTransform","m_GameObject","Code(TMP)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/CodeButton/Code(TMP)","UnityEngine.RectTransform","m_Father","CodeButton","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

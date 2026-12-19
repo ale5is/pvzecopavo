@@ -313,14 +313,6 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: PASS; 13 scenes and 250 prefabs inspected, zero Missing Scripts, two unresolved serialized references (the two documented original SWF clips). Current graph: 12,880 rows, 9,129 scene-object edges, 38 root-dependency groups, three cross-root pairs/11 edges, 27 Canvas groups, zero serialized cross-scene references.
 - Python Tools suite: **702/702 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` PASS. No Player build or broad Play Mode parity run is claimed.
 
-## ReConnect presentation adapter (2026-12-19)
-
-- `ReConnect` component `6263` on active GO `1438` retains its singleton, multiplayer command facade, SeedBank cancellation-context lifecycle and persistent `ReConnectBtn` UnityEvent. Its three serialized Text fields were removed from the controller and moved to same-object `ReConnectPresentationAdapter` component `196579844` through `IReConnectPresentation`.
-- The adapter owns the exact original Text components `344541757` (button label), `2000656745` (player names) and `1622605444` (animation text). The inactive HostPassword copy remains GO `429`/component `5271`; its former three serialized references were null and no provider was added.
-- `ReConnectPresentationMigration` is registered in `ProjectAuditRunner` and checks source contract, exact scene identities/bindings, inactive copy, persistent RuntimeOnly `ReConnectBtn` event and scene save/close/reopen.
-- Reports `21`, `22`, `28`, `36`, `40`, `43` and `47` have the affected ownership/component rows updated. `41`'s subtree-level counts are unchanged because the same three references remain inside the ReConnect subtree. Evidence: `AuditReports/75-reconnect-presentation.md`.
-- Python tests and Unity batch are pending prime's environment; this worker's shell has no Python interpreter. No commit/push or Player/Play Mode parity claim.
-
 ## ReConnect presentation adapter and refreshed full verification (2026-12-19)
 
 - `ReConnect` component `6263` on active GO `1438` keeps its singleton, multiplayer command facade, SeedBank cancellation-context lifecycle and persistent `ReConnectBtn` event. The three original Text bindings are now owned by same-object adapter `196579844` through `IReConnectPresentation`.
@@ -329,3 +321,11 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 - Current exact graph: 12,882 rows, 9,130 scene-object edges, 38 root groups, three cross-root pairs/11 edges and 27 Canvas subtree groups. SCRIPT_MAP indexes 694 C# files with zero missing metadata GUIDs, catalog rows or stale catalog rows.
 - Full Python suite: **709/709 PASS**; `compileall Tools`: PASS; `git diff --check`: PASS (LF/CRLF normalization warnings only). No Player build or broad gameplay Play Mode parity run was performed.
 - Evidence: `AuditReports/75-reconnect-presentation.md` and `AuditReports/UnityEditor/ReConnect-final-2026-12-19.log`.
+
+## CodeUI TMP presentation adapter (2026-12-19)
+
+- `CodeUI` component `205016629` retains Relay code state, copy listener and restore coroutine lifecycle but no longer serializes TMP_Text. Same-object adapter `196579845` owns original `TextMeshProUGUI` component `1173420129` through `ICodeUIPresentation`.
+- Existing `MultiplayerCodePresentationAdapter` continues to own the CodeUI controller; CodeButton hierarchy, Button, Image, CanvasRenderer, TMP child, sprite and persistent-event state remain unchanged.
+- Both MultiplayerCodePresentationMigration and CodeUIPresentationMigration passed Unity 2022.3.62f3; full ProjectAuditRunner passed with zero Missing Scripts and two known missing source SWF references.
+- Full Tools suite: 715/715 PASS; compileall PASS; SCRIPT_MAP indexes 697 C# files with zero missing GUIDs/catalog rows/stale rows. Exact graph: 12,884 rows and 9,131 scene-object edges.
+- Evidence: `AuditReports/76-codeui-presentation.md`; no Player build or broad gameplay Play Mode parity run.

@@ -106,7 +106,8 @@ class MultiplayerCodePresentationPortTests(unittest.TestCase):
         self.assertIn("VerifyRegistryContract();", compact)
         self.assertIn("MultiplayerCodePresentationRegistry.Register(first)", compact)
         self.assertIn("ResetForSubsystemRegistration", compact)
-        self.assertIn('codeSerialized.FindProperty("codeText").objectReferenceValue=codeText;', compact)
+        self.assertIn('codeViewSerialized.FindProperty("codeText").objectReferenceValue=textObject.GetComponent<TMP_Text>();', compact)
+        self.assertIn('codeSerialized.FindProperty("codeText")!=null', compact)
         self.assertIn('adapterSerialized.FindProperty("codeUI").objectReferenceValue=codeUI;', compact)
 
     def test_project_audit_runs_read_only_scene_and_presentation_validation(self):
@@ -126,7 +127,7 @@ class MultiplayerCodePresentationPortTests(unittest.TestCase):
         self.assertIn("CancelRestoreCoroutine();", on_destroy)
         self.assertIn("StopCoroutine(restoreCoroutine);", self.code_ui)
         self.assertIn("restoreCoroutine=null;", re.sub(r"\s+", "", self.code_ui))
-        self.assertIn("if(codeText==null||string.IsNullOrEmpty(currentCode))returnfalse;", show)
+        self.assertIn("if(presentation==null||!presentation.IsAvailable||string.IsNullOrEmpty(currentCode))returnfalse;", show)
         self.assertIn("returntrue;", show)
 
     def test_relay_completion_cannot_reopen_code_after_navigation(self):
@@ -146,7 +147,7 @@ class MultiplayerCodePresentationPortTests(unittest.TestCase):
         self.assertIn("copyButton.onClick.AddListener(CopyCode);", compact)
         self.assertIn("copyButton.onClick.RemoveListener(CopyCode);", compact)
         self.assertIn('currentCode=(code??"").Trim();', compact)
-        self.assertIn("codeText.text=currentCode;", compact)
+        self.assertIn("presentation.Text=currentCode;", compact)
 
     def test_scene_preserves_multiplayer_code_button_component_ids(self):
         manager = component_block(self.scene, 196579827)
@@ -162,8 +163,10 @@ class MultiplayerCodePresentationPortTests(unittest.TestCase):
         self.assertIn("m_Name: CodeButton", code_button)
         self.assertIn("m_IsActive: 1", code_button)
         code_button_components = set(re.findall(r"(?m)^  - component: \{fileID: (\d+)\}", code_button))
-        self.assertEqual({"205016630", "205016633", "205016632", "205016631", "205016629"}, code_button_components)
-        self.assertIn("codeText: {fileID: 1173420129}", code_ui)
+        self.assertEqual({"205016630", "205016633", "205016632", "205016631", "205016629", "196579845"}, code_button_components)
+        self.assertNotRegex(code_ui, r"(?m)^  codeText:")
+        code_adapter = component_block(self.scene, 196579845)
+        self.assertIn("codeText: {fileID: 1173420129}", code_adapter)
         self.assertIn("copyButton: {fileID: 0}", code_ui)
         self.assertIn("m_Calls: []", button)
         image = component_block(self.scene, 205016632)

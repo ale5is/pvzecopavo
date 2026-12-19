@@ -4613,6 +4613,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CodeButton",True,True,5,"Untagged","(631.6, 484.71, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CodeButton",True,True,5,"Untagged","(631.6, 484.71, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.UI.Button","Packages/com.unity.ugui/Runtime/UI/Core/Button.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CodeButton",True,True,5,"Untagged","(631.6, 484.71, 0)","(0, 0, 0)","(1, 1, 1)","CodeUI","Assets/Scripts/03_Multiplayer/OnlineNetcode/CodeUI.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/CodeButton",True,True,5,"Untagged","(631.6, 484.71, 0)","(0, 0, 0)","(1, 1, 1)","CodeUIPresentationAdapter","Assets/Scripts/05_UI/CodeUIPresentationAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CodeButton/Code(TMP)",True,True,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CodeButton/Code(TMP)",True,True,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/CodeButton/Code(TMP)",True,True,5,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 1)","TMPro.TextMeshProUGUI","Packages/com.unity.textmeshpro/Scripts/Runtime/TextMeshProUGUI.cs"

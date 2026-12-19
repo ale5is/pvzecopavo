@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -98,10 +99,12 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("CodeButton sprite identity changed.");
 
             SerializedObject codeSerialized = new SerializedObject(codeUI);
-            SerializedProperty textProperty = codeSerialized.FindProperty("codeText");
             SerializedProperty copyProperty = codeSerialized.FindProperty("copyButton");
-            if (textProperty == null || textProperty.objectReferenceValue != text ||
-                copyProperty == null || copyProperty.objectReferenceValue != null)
+            CodeUIPresentationAdapter codeView = codeButton.GetComponent<CodeUIPresentationAdapter>();
+            SerializedObject codeViewSerialized = codeView != null ? new SerializedObject(codeView) : null;
+            SerializedProperty textProperty = codeViewSerialized != null ? codeViewSerialized.FindProperty("codeText") : null;
+            if (codeView == null || textProperty == null || textProperty.objectReferenceValue != text ||
+                codeSerialized.FindProperty("codeText") != null || copyProperty == null || copyProperty.objectReferenceValue != null)
                 throw new InvalidOperationException("CodeUI serialized TMP binding or runtime Button lookup changed.");
 
             string codeButtonId = GlobalObjectId.GetGlobalObjectIdSlow(codeButton).ToString();
@@ -274,11 +277,14 @@ namespace Pavo.EditorAudit
             if (codeUI == null)
                 throw new InvalidOperationException("Multiplayer code adapter lost its CodeUI reference after reload.");
             codeSerialized = new SerializedObject(codeUI);
-            textProperty = codeSerialized.FindProperty("codeText");
             copyProperty = codeSerialized.FindProperty("copyButton");
             codeText = codeUI != null ? codeUI.GetComponentInChildren<TMP_Text>(true) : null;
+            CodeUIPresentationAdapter codeView = codeUI != null ? codeUI.GetComponent<CodeUIPresentationAdapter>() : null;
+            SerializedObject codeViewSerialized = codeView != null ? new SerializedObject(codeView) : null;
+            textProperty = codeViewSerialized != null ? codeViewSerialized.FindProperty("codeText") : null;
             if (codeUI == null ||
                 textProperty == null || textProperty.objectReferenceValue != codeText ||
+                codeSerialized.FindProperty("codeText") != null ||
                 copyProperty == null || copyProperty.objectReferenceValue != null ||
                 GlobalObjectId.GetGlobalObjectIdSlow(canvas).ToString() != canvasId ||
                 GlobalObjectId.GetGlobalObjectIdSlow(multiplayerUI).ToString() != multiplayerUIId ||
@@ -297,7 +303,7 @@ namespace Pavo.EditorAudit
                 !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(codeUI.GetComponent<Image>().sprite, out buttonSpriteGuid, out buttonSpriteLocalId) ||
                 buttonSpriteGuid != CodeButtonSpriteGuid || buttonSpriteLocalId != 21300000L ||
                 codeUI.GetComponent<Button>().onClick.GetPersistentEventCount() != 0 ||
-                codeUI.GetComponents<MonoBehaviour>().Length != 3 ||
+                codeUI.GetComponents<MonoBehaviour>().Length != 4 ||
                 codeUI.GetComponent<Image>() == null ||
                 codeUI.GetComponent<Animator>() != null || codeUI.GetComponent<Animation>() != null)
                 throw new InvalidOperationException("CodeUI, Button, TMP, runtime visibility or GlobalObjectIds changed after reload.");
@@ -314,17 +320,27 @@ namespace Pavo.EditorAudit
             try
             {
                 GameObject codeButton = new GameObject("CodeButton",
-                    typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(CodeUI));
+                    typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
                 GameObject textObject = new GameObject("CodeText",
                     typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
                 textObject.transform.SetParent(codeButton.transform, false);
                 SceneManager.MoveGameObjectToScene(codeButton, previewScene);
 
+                CodeUIPresentationAdapter codeView = codeButton.AddComponent<CodeUIPresentationAdapter>();
+                SerializedObject codeViewSerialized = new SerializedObject(codeView);
+                codeViewSerialized.FindProperty("codeText").objectReferenceValue = textObject.GetComponent<TMP_Text>();
+                codeViewSerialized.ApplyModifiedPropertiesWithoutUndo();
                 CodeUI codeUI = codeButton.GetComponent<CodeUI>();
+                if (codeUI == null)
+                    codeUI = codeButton.AddComponent<CodeUI>();
                 TMP_Text codeText = textObject.GetComponent<TMP_Text>();
-                SerializedObject codeSerialized = new SerializedObject(codeUI);
-                codeSerialized.FindProperty("codeText").objectReferenceValue = codeText;
-                codeSerialized.ApplyModifiedPropertiesWithoutUndo();
+                ICodeUIPresentation codePresentation = codeButton.GetComponents<MonoBehaviour>()
+                    .OfType<ICodeUIPresentation>().SingleOrDefault();
+                FieldInfo presentationField = typeof(CodeUI).GetField("presentation",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                if (codePresentation == null || presentationField == null)
+                    throw new InvalidOperationException("Preview CodeButton did not resolve its same-object text adapter.");
+                presentationField.SetValue(codeUI, codePresentation);
 
                 GameObject adapterObject = new GameObject("MultiplayerCodePresentationAdapter");
                 SceneManager.MoveGameObjectToScene(adapterObject, previewScene);
@@ -486,7 +502,7 @@ namespace Pavo.EditorAudit
                 "- Button persistent UnityEvents remain empty; Relay host requires a successful Show before closing its form, and all navigation paths invalidate pending presentation.\n" +
                 "- Adapter Show returns false for a missing CodeUI/TMP binding or empty code; MultiplayerUI closes the new host instead of silently leaving an inaccessible Relay session.\n" +
                 "- MultiplayerUI no longer serializes the adapter reference; MultiplayerCodePresentationAdapter registers/unregisters through MultiplayerCodePresentationRegistry and hides CodeButton on enable.\n" +
-                "- CodeUI cancels stale copied-text restoration on Show, disable and destroy.\n" +
+                "- CodeUI no longer serializes TMP_Text; same-object CodeUIPresentationAdapter owns the original TMP child through ICodeUIPresentation. CodeUI still cancels stale copied-text restoration on Show, disable and destroy.\n" +
                 "- Remaining MultiplayerUI boundary: network/session orchestration plus four connection-form roots and nine TMP input fields. Eight persistent Button UnityEvents still target its public entrypoints and were preserved.\n" +
                 "- Residual scene issue: hostStatusText, joinStatusText, relayHostStatusText and relayJoinStatusText are null in level0, so current status helpers have no visible TMP target. No new UI objects or layout changes were introduced in this extraction.\n" +
                 "- The former relayJoinCodeText field was null and unused in level0; it was removed so the join code has one presentation owner.\n" +
