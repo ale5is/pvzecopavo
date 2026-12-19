@@ -239,7 +239,7 @@ namespace Pavo.EditorAudit
             {
                 GameObject page = new GameObject("Page" + i, typeof(RectTransform));
                 page.transform.SetParent(root.transform, false);
-                GameObject card = new GameObject("Card" + i, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(UIPlantCardNC));
+                GameObject card = new GameObject("Card" + i, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(UIPlantCardNCViewAdapter), typeof(UIPlantCardNC));
                 card.transform.SetParent(page.transform, false);
                 UIPlantCardNC cardView = card.GetComponent<UIPlantCardNC>();
                 cardView.CardPlantType = PlantType.SunFlower;

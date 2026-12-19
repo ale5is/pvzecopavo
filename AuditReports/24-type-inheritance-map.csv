@@ -145,6 +145,8 @@ Assets/Editor/UIManagerFocusOverlayMigration.cs,provider,,14
 Assets/Editor/UIManagerFocusOverlayMigration.cs,UIManagerFocusOverlayMigration,,16
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,UIPlantCardAnimationRegistryMigration,,8
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,UIPlantCardNCSeedBankContextMigration,,8
+Assets/Editor/UIPlantCardNCViewMigration.cs,UIPlantCardNCViewMigration,,14
+Assets/Editor/UIPlantCardNCViewMigration.cs,TestCardContext,ISeedBankCardChooserContext,329
 Assets/Editor/UIPlantCardPresentationMigration.cs,UIPlantCardPresentationMigration,,13
 Assets/Editor/UIPlantCardPresentationMigration.cs,SceneBinding,,19
 Assets/Editor/VaseSeedBankContextMigration.cs,VaseSeedBankContextMigration,,8
@@ -397,6 +399,7 @@ Assets/Scripts/05_UI/IPlayerShowView.cs,IPlayerShowView,,3
 Assets/Scripts/05_UI/ISeedCChangePageView.cs,ISeedCChangePageView,,4
 Assets/Scripts/05_UI/ISetPanelView.cs,ISetPanelView,,7
 Assets/Scripts/05_UI/IStartButtonView.cs,IStartButtonView,,3
+Assets/Scripts/05_UI/IUIPlantCardNCView.cs,IUIPlantCardNCView,,6
 Assets/Scripts/05_UI/IUIPlantCardView.cs,IUIPlantCardView,,7
 Assets/Scripts/05_UI/LevelDisPlay.cs,LevelDisPlay,"MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler",7
 Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs,LevelDisplayPresentationAdapter,"MonoBehaviour, ILevelDisplayPresentation",5
@@ -437,7 +440,8 @@ Assets/Scripts/05_UI/TimetableViewAdapter.cs,TimetableViewAdapter,"MonoBehaviour
 Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,UIFocusOverlayAdapter,"MonoBehaviour, IUIFocusOverlay",8
 Assets/Scripts/05_UI/UIPlantCard.cs,UIPlantCard,MonoBehaviour,4
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,UIPlantCardAnimation,MonoBehaviour,6
-Assets/Scripts/05_UI/UIPlantCardNC.cs,UIPlantCardNC,"MonoBehaviour, IPointerDownHandler, IEventSystemHandler",6
+Assets/Scripts/05_UI/UIPlantCardNC.cs,UIPlantCardNC,"MonoBehaviour, IPointerDownHandler, IEventSystemHandler",5
+Assets/Scripts/05_UI/UIPlantCardNCViewAdapter.cs,UIPlantCardNCViewAdapter,"MonoBehaviour, IUIPlantCardNCView",5
 Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs,UIPlantCardViewAdapter,"MonoBehaviour, IUIPlantCardView",5
 Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,WeatherPresentationAdapter,"MonoBehaviour, IWeatherPresentation",4
 Assets/Scripts/05_UI/ZombieChooser.cs,ZombieChooser,MonoBehaviour,7

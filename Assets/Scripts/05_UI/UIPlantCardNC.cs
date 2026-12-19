@@ -1,13 +1,37 @@
 using SocketSave;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHandler
 {
-    [Header("UI")]
-    [SerializeField] private Image cardImage;
-    [SerializeField] private Text needText;
+    [System.NonSerialized] private IUIPlantCardNCView view;
+
+    private IUIPlantCardNCView View
+    {
+        get
+        {
+            if (view != null)
+                return view;
+
+            IUIPlantCardNCView resolved = null;
+            MonoBehaviour[] components = GetComponents<MonoBehaviour>();
+            for (int i = 0; i < components.Length; i++)
+            {
+                if (components[i] is IUIPlantCardNCView candidate)
+                {
+                    if (resolved != null)
+                        throw new MissingComponentException("UIPlantCardNC has more than one IUIPlantCardNCView provider.");
+                    resolved = candidate;
+                }
+            }
+
+            if (resolved == null)
+                throw new MissingComponentException("UIPlantCardNC requires one same-object IUIPlantCardNCView provider.");
+
+            view = resolved;
+            return view;
+        }
+    }
 
     public Sprite OwnerSprite;
 
@@ -36,12 +60,9 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
         {
             isChoosed = isUnLock && value;
 
-            if (cardImage != null)
-            {
-                cardImage.color = isChoosed
-                    ? new Color(0.3f, 0.3f, 0.3f)
-                    : Color.white;
-            }
+            IUIPlantCardNCView currentView = View;
+            if (currentView.HasCardImage)
+                currentView.SetCardColor(isChoosed ? new Color(0.3f, 0.3f, 0.3f) : Color.white);
         }
     }
 
@@ -53,52 +74,47 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
         {
             isUnLock = value;
 
-            if (cardImage == null)
+            IUIPlantCardNCView currentView = View;
+            if (!currentView.HasCardImage)
                 return;
 
             if (value)
             {
-                cardImage.sprite = OwnerSprite;
-                cardImage.color = isChoosed
-                    ? new Color(0.3f, 0.3f, 0.3f)
-                    : Color.white;
+                currentView.SetCardSprite(OwnerSprite);
+                currentView.SetCardColor(isChoosed ? new Color(0.3f, 0.3f, 0.3f) : Color.white);
 
-                if (needText != null)
+                if (currentView.HasNeedText)
                 {
-                    needText.text = NeedNum.ToString();
+                    currentView.SetNeedText(NeedNum.ToString());
 
                     if (LV.Instance != null &&
                         LV.Instance.LvSpStates != null &&
                         LV.Instance.LvSpStates.Contains(LVSpState.FreeDay))
                     {
-                        needText.text = "0";
+                        currentView.SetNeedText("0");
                     }
                 }
             }
             else
             {
                 isChoosed = false;
-                cardImage.color = Color.white;
+                currentView.SetCardColor(Color.white);
 
                 if (seedBankContext != null)
-                    cardImage.sprite = seedBankContext.NoCardSprite;
+                    currentView.SetCardSprite(seedBankContext.NoCardSprite);
 
-                if (needText != null)
-                    needText.text = "";
+                if (currentView.HasNeedText)
+                    currentView.SetNeedText("");
             }
         }
     }
 
     private void Awake()
     {
-        if (cardImage == null)
-            cardImage = GetComponent<Image>();
-
-        if (needText == null)
-            needText = GetComponentInChildren<Text>(true);
-
-        if (cardImage != null)
-            OwnerSprite = cardImage.sprite;
+        IUIPlantCardNCView currentView = View;
+        currentView.ResolveTargets();
+        if (currentView.HasCardImage)
+            OwnerSprite = currentView.CaptureOwnerSprite();
 
         BindSeedBankContext(SeedBankCardChooserContextRegistry.Current);
     }

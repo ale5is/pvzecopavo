@@ -133,6 +133,7 @@ namespace Pavo.EditorAudit
             GameObject seedCardObject = new GameObject("Seed Card " + suffix);
             objects.Add(seedCardObject);
             seedCardObject.transform.SetParent(seedPage.transform);
+            seedCardObject.AddComponent<UIPlantCardNCViewAdapter>();
             seedCard = seedCardObject.AddComponent<UIPlantCardNC>();
             cardAwake.Invoke(seedCard, null);
             seedChooser.Pages.Add(seedPage.transform);
@@ -148,6 +149,7 @@ namespace Pavo.EditorAudit
             GameObject zombieCardObject = new GameObject("Zombie Card " + suffix);
             objects.Add(zombieCardObject);
             zombieCardObject.transform.SetParent(zombiePage.transform);
+            zombieCardObject.AddComponent<UIPlantCardNCViewAdapter>();
             zombieCard = zombieCardObject.AddComponent<UIPlantCardNC>();
             cardAwake.Invoke(zombieCard, null);
             zombieChooser.Pages.Add(zombiePage.transform);

@@ -297,6 +297,7 @@ namespace Pavo.EditorAudit
                     bankObject.AddComponent<SeedBankAuxiliaryPresentationAdapter>();
                 chooserObject.AddComponent<ChooserPanelViewAdapter>();
                 SeedChooser chooser = chooserObject.AddComponent<SeedChooser>();
+                cardInfoObject.AddComponent<UIPlantCardNCViewAdapter>();
                 UIPlantCardNC cardInfo = cardInfoObject.AddComponent<UIPlantCardNC>();
                 UIPlantCardAnimation animation = animationObject.AddComponent<UIPlantCardAnimation>();
                 animation.image = animationObject.GetComponent<Image>();

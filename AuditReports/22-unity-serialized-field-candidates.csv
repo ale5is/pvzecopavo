@@ -97,6 +97,9 @@ Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,Rotation,Quaternion,publ
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,Scale,Vector3,public,,public-field-candidate,29,
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,SiblingIndex,int,public,,public-field-candidate,30,
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,ActiveSelf,bool,public,,public-field-candidate,31,
+Assets/Editor/UIPlantCardNCViewMigration.cs,WorldPosition,Vector3,public,,public-field-candidate,332,
+Assets/Editor/UIPlantCardNCViewMigration.cs,IsFull,bool,public,,public-field-candidate,333,
+Assets/Editor/UIPlantCardNCViewMigration.cs,LastChosenCardId,int,public,,public-field-candidate,334,
 Assets/Editor/WorldLightingSceneMigration.cs,Lightning,Lightning,public,,public-field-candidate,266,
 Assets/Scripts/00_Core/AddUserPresentationAdapter.cs,inputField,InputField,private,,SerializeField,10,[SerializeField]
 Assets/Scripts/00_Core/AddUserPresentationAdapter.cs,errorText,Text,private,,SerializeField,11,[SerializeField]
@@ -1244,17 +1247,16 @@ Assets/Scripts/05_UI/UIPlantCard.cs,isImitater,bool,public,,public-field-candida
 Assets/Scripts/05_UI/UIPlantCard.cs,ownerSeedBank,OnlineSeedBank,public,,public-field-candidate,17,
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,image,Image,public,,public-field-candidate,10,
 Assets/Scripts/05_UI/UIPlantCardAnimation.cs,NeedSun,int,public,,public-field-candidate,12,
-Assets/Scripts/05_UI/UIPlantCardNC.cs,cardImage,Image,private,,SerializeField,8,"[Header(""UI"")]
-    [SerializeField]"
-Assets/Scripts/05_UI/UIPlantCardNC.cs,needText,Text,private,,SerializeField,10,[SerializeField]
-Assets/Scripts/05_UI/UIPlantCardNC.cs,OwnerSprite,Sprite,public,,public-field-candidate,12,
-Assets/Scripts/05_UI/UIPlantCardNC.cs,CardAnimationRegistry,ISeedBankCardAnimationRegistry,public,,public-field-candidate,19,
-Assets/Scripts/05_UI/UIPlantCardNC.cs,isNeedSun,bool,public,,public-field-candidate,22,
-Assets/Scripts/05_UI/UIPlantCardNC.cs,NeedNum,int,public,,public-field-candidate,23,
-Assets/Scripts/05_UI/UIPlantCardNC.cs,CDTime,float,public,,public-field-candidate,24,
-Assets/Scripts/05_UI/UIPlantCardNC.cs,CardPlantType,PlantType,public,,public-field-candidate,26,
-Assets/Scripts/05_UI/UIPlantCardNC.cs,CardZombieType,ZombieType,public,,public-field-candidate,27,
-Assets/Scripts/05_UI/UIPlantCardNC.cs,isForCreate,bool,public,,public-field-candidate,29,
+Assets/Scripts/05_UI/UIPlantCardNC.cs,OwnerSprite,Sprite,public,,public-field-candidate,36,
+Assets/Scripts/05_UI/UIPlantCardNC.cs,CardAnimationRegistry,ISeedBankCardAnimationRegistry,public,,public-field-candidate,43,
+Assets/Scripts/05_UI/UIPlantCardNC.cs,isNeedSun,bool,public,,public-field-candidate,46,
+Assets/Scripts/05_UI/UIPlantCardNC.cs,NeedNum,int,public,,public-field-candidate,47,
+Assets/Scripts/05_UI/UIPlantCardNC.cs,CDTime,float,public,,public-field-candidate,48,
+Assets/Scripts/05_UI/UIPlantCardNC.cs,CardPlantType,PlantType,public,,public-field-candidate,50,
+Assets/Scripts/05_UI/UIPlantCardNC.cs,CardZombieType,ZombieType,public,,public-field-candidate,51,
+Assets/Scripts/05_UI/UIPlantCardNC.cs,isForCreate,bool,public,,public-field-candidate,53,
+Assets/Scripts/05_UI/UIPlantCardNCViewAdapter.cs,HasCardImage,bool,public,,public-field-candidate,10,
+Assets/Scripts/05_UI/UIPlantCardNCViewAdapter.cs,HasNeedText,bool,public,,public-field-candidate,11,
 Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,timetable,Timetable,private,,SerializeField,6,[SerializeField]
 Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,BoundTimetable,Timetable,public,,public-field-candidate,8,
 Assets/Scripts/05_UI/ZombieChooser.cs,startButton,StartButton,public,,public-field-candidate,11,
