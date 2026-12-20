@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using SaveClass;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -164,8 +165,12 @@ public sealed class SceneRuntimeReadinessSmokeTest
             "The readiness smoke test unexpectedly loaded a user profile.");
         if (Directory.Exists(GameManager.Instance.SavePath))
         {
-            string[] saveFiles = Directory.GetFiles(GameManager.Instance.SavePath, "*", SearchOption.AllDirectories);
-            Assert.AreEqual(0, saveFiles.Length, "The readiness smoke test unexpectedly wrote profile/save files.");
+            string[] profileDirectories = Directory.GetDirectories(GameManager.Instance.SavePath, "*", SearchOption.AllDirectories);
+            string[] unexpectedSaveFiles = Directory.GetFiles(GameManager.Instance.SavePath, "*", SearchOption.TopDirectoryOnly)
+                .Where(file => !string.Equals(Path.GetFileName(file), "Setting.smf", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            Assert.IsEmpty(profileDirectories, "The readiness smoke test unexpectedly created a user profile directory.");
+            Assert.IsEmpty(unexpectedSaveFiles, "The readiness smoke test unexpectedly wrote user profile/save files.");
         }
         Assert.IsFalse(Directory.Exists(Path.Combine(sandboxRoot, "custom")),
             "The readiness smoke test unexpectedly created or imported custom content.");
@@ -440,6 +445,70 @@ public sealed class SceneRuntimeReadinessSmokeTest
             "Reset after a real two-yard level must clear CameraControl's managed reference to the destroyed map.");
         Assert.IsTrue(ReferenceEquals(MapFocusRegistry.FocusedMap, null),
             "Reset after a real two-yard level must clear MapFocusRegistry's managed reference to the destroyed map.");
+
+        // Exercise LVManager.StartGame itself with a disposable in-memory profile.
+        // lastSavePath remains empty, so the test cannot write a real profile.
+        Assert.IsTrue(string.IsNullOrEmpty(GameManager.Instance.lastSavePath),
+            "The isolated smoke test must not have an active on-disk user profile.");
+        UserSave originalProfile = GameManager.Instance.LocalPlayerSave;
+        bool originalDebug = PlayerManager.Instance.IsDebug;
+        bool originalDifficulty = LevelSelector.Instance.IsEasy;
+        GameManager.Instance.LocalPlayerSave = new UserSave
+        {
+            playerName = "WorldRuntimeSmoke",
+            CardSlotNum = 6
+        };
+        PlayerManager.Instance.IsDebug = false;
+        LevelSelector.Instance.IsEasy = true;
+        levelManager.StartGame(null, 10014);
+
+        FieldInfo levelReadyField = typeof(LVManager).GetField("levelReady", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(levelReadyField, "The level readiness state is no longer available to the integration smoke test.");
+        float levelStartDeadline = Time.realtimeSinceStartup + 25f;
+        while (!(bool)levelReadyField.GetValue(levelManager) && Time.realtimeSinceStartup < levelStartDeadline)
+            yield return null;
+
+        Assert.IsTrue((bool)levelReadyField.GetValue(levelManager),
+            "LVManager.StartGame did not complete the real level startup before the timeout.");
+        Assert.IsTrue(levelManager.InGame, "A successful LVManager.StartGame must leave the world instantiated.");
+        Assert.IsFalse(levelManager.GameIsStart, "The level must remain in seed-selection/start state until StartRunLv.");
+        Assert.AreEqual(2, mapManager.mapList.Count,
+            "LVManager.StartGame did not create both maps from the real level definition.");
+        Assert.AreEqual(LVState.Start, levelManager.CurrLVState,
+            "The level should remain in LVState.Start until the start animation completes.");
+
+        foreach (MapBase startedMap in mapManager.mapList)
+        {
+            Assert.IsNotNull(startedMap, "A started level map is missing.");
+            Assert.IsNotEmpty(startedMap.GridList, "A started level map has no grids.");
+            Assert.AreEqual(mapOwnerScene, startedMap.gameObject.scene,
+                "A map created by LVManager.StartGame escaped WorldRuntime.");
+        }
+
+        levelManager.StartRunLv();
+        float cameraDeadline = Time.realtimeSinceStartup + 5f;
+        while (Mathf.Abs(cameraControl.transform.position.x + 3.5f) > 0.02f &&
+               Time.realtimeSinceStartup < cameraDeadline)
+            yield return null;
+        Assert.AreEqual(-3.5f, cameraControl.transform.position.x, 0.02f,
+            "StartRunLv did not complete the production camera return transition.");
+        levelManager.LVStartEFOver(); // Same callback invoked by LVStartEF's animation event.
+        Assert.IsTrue(levelManager.GameIsStart,
+            "LVStartEFOver did not transition the initialized level into Fighting.");
+        Assert.AreEqual(LVState.Fighting, levelManager.CurrLVState,
+            "A completed start animation must set LVState.Fighting.");
+
+        resetScene.Invoke(levelManager, null);
+        yield return null;
+        Assert.AreEqual(0, mapManager.mapList.Count,
+            "Reset after a started level must destroy all maps and clear their registry.");
+        Assert.IsTrue(ReferenceEquals(cameraControl.CurrMap, null),
+            "Reset after a started level must clear the camera's managed map reference.");
+        Assert.IsTrue(ReferenceEquals(MapFocusRegistry.FocusedMap, null),
+            "Reset after a started level must clear the map focus registry.");
+        GameManager.Instance.LocalPlayerSave = originalProfile;
+        PlayerManager.Instance.IsDebug = originalDebug;
+        LevelSelector.Instance.IsEasy = originalDifficulty;
         Assert.IsTrue(poolRoot == null,
             "Reset after a real two-yard level must destroy the inactive pool root and its pooled objects.");
 
@@ -473,9 +542,14 @@ public sealed class SceneRuntimeReadinessSmokeTest
         string saveRoot = Path.Combine(actualRoot, "saves");
         if (Directory.Exists(saveRoot))
         {
-            string[] existingSaveFiles = Directory.GetFiles(saveRoot, "*", SearchOption.AllDirectories);
-            Assert.AreEqual(0, existingSaveFiles.Length,
-                "The sandbox may contain an empty saves directory, but it must not contain user profile/save files.");
+            string[] profileDirectories = Directory.GetDirectories(saveRoot, "*", SearchOption.AllDirectories);
+            string[] unexpectedSaveFiles = Directory.GetFiles(saveRoot, "*", SearchOption.TopDirectoryOnly)
+                .Where(file => !string.Equals(Path.GetFileName(file), "Setting.smf", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            Assert.IsEmpty(profileDirectories,
+                "The sandbox must not contain user profile directories.");
+            Assert.IsEmpty(unexpectedSaveFiles,
+                "The sandbox may contain only the app's non-profile Setting.smf file, never user profile/save files.");
         }
 
         string customRoot = Path.Combine(actualRoot, "custom");

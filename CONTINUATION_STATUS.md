@@ -1554,3 +1554,12 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - Unity 2022.3.62f3 EditMode smoke: **1/1 PASS** tras la corrección. Prueba roja previa falló exactamente en la referencia administrada de `CameraControl.CurrMap`. Suite Python completa: **898/898 PASS** con `ResourceWarning` como error; `compileall Tools` y `git diff --check`: PASS.
 - Evidencia detallada: `AuditReports/117-worldruntime-real-level-camera-reset.md`.
 - Límite: aún no se ha ejercitado `LVManager.StartGame` completo hasta combate, ni una partida terminada, multiplayer remoto o visuales en dispositivo. No declarar migración funcional completa.
+
+## Arranque completo de nivel — 2026-12-20
+
+- El smoke ahora usa un `UserSave` temporal en memoria y llama a `LVManager.StartGame(null, 10014)` por la ruta real de producción; `lastSavePath` permanece vacío, sin escritura de perfiles.
+- Espera `levelReady` y verifica que `StartGame` creó los dos mapas/grids en `WorldRuntime`, completó la preparación de BattleUI/FlagMeter/SeedBank y quedó en `LVState.Start` antes del comienzo.
+- Ejecuta `StartRunLv`, espera la transición real de cámara a X=-3.5 y llama `LVStartEFOver` (el callback de Animation Event) para verificar `GameIsStart=true` y `LVState.Fighting`.
+- Reinicia después de Fighting y verifica mapas/foco limpios; restaura el perfil temporal y los flags del test.
+- Unity 2022.3.62f3 EditMode smoke ampliado: **1/1 PASS**. Evidencia: `AuditReports/118-worldruntime-startgame-real-level.md` y `TestResults/full-startgame-verified.xml` en el sandbox. La guarda de almacenamiento permite únicamente `Setting.smf` (ajustes generales), sin perfiles ni otros archivos de usuario.
+- Límite: el Animation Event se invoca por su callback, no por la reproducción visual de Animator; no hay todavía partida completa hasta victoria/derrota, prueba LAN/Relay multicliente, inspección visual Player ni build posterior a este cambio.
