@@ -20,7 +20,7 @@ There is one `FpsDisplay` instance, in `GameplayUI/Canvas/FrameDisplay`, with no
 ## Validation
 
 - Full Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: PASS. `FpsDisplayViewMigration.ValidateCurrentProject` logged PASS after checking the controller's FPS calculation and missing-Text warning contract, same-object Text binding, text writes, missing-Text no-op behavior, exact scene identities, saved YAML and scene close/reopen. `SeedCChangePagePresentationMigration` and `UIPlantCardNCViewMigration` also passed in the same run.
-- Full Python Tools suite: **861/861 PASS**, with `ResourceWarning` treated as an error. `Tools/migrate_fps_display_view.py --check`, `Tools/migrate_ui_plant_card_nc_view.py --check`, `compileall Tools` and `git diff --check`: PASS.
+- Full Python Tools suite: **861/861 PASS**, with `ResourceWarning` treated as an error. The default validation modes of `Tools/migrate_fps_display_view.py` and `Tools/migrate_ui_plant_card_nc_view.py`, `compileall Tools` and `git diff --check`: PASS.
 - Unity inventory: **768 MonoScripts, 250 prefabs, 13 scenes**, **0 Missing Scripts**, **2 pre-existing missing SWF references**, **186 persistent UnityEvents**, and **0 unresolved UnityEvent target methods**.
 - SCRIPT_MAP: **768 C# paths**, zero missing metadata GUIDs, missing catalog rows or stale catalog rows. Canvas field inventory remains **423 rows**.
 - Exact scene graph: **13,211 rows / 9,294 scene-object edges**, 38 root groups, three cross-root pairs / 11 edges and 27 Canvas subtree groups. Component index: **5,160** rows; `GameplayUI`: **3,652** components.

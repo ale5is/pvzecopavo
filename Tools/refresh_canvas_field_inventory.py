@@ -877,6 +877,14 @@ REMOVED_FIELDS = {
     ("FlagMeter", "lvManager"),
     ("FlagMeter", "lv"),
     ("FlagMeter", "socketServer"),
+    ("BattlePlayerList", "HammerAnims.Array.data[0]"),
+    ("BattlePlayerList", "HammerAnims.Array.data[1]"),
+    ("BattlePlayerList", "HammerAnims.Array.data[2]"),
+    ("BattlePlayerList", "HammerAnims.Array.data[3]"),
+    ("BattlePlayerList", "ShovelAnims.Array.data[0]"),
+    ("BattlePlayerList", "ShovelAnims.Array.data[1]"),
+    ("BattlePlayerList", "ShovelAnims.Array.data[2]"),
+    ("BattlePlayerList", "ShovelAnims.Array.data[3]"),
 }
 
 
