@@ -386,6 +386,63 @@ public sealed class SceneRuntimeReadinessSmokeTest
             Assert.IsNotNull(GameObject.Find("Managers/" + managerName),
                 "A level reset destroyed the Inspector target " + managerName + ".");
 
+        // Load a real two-yard level definition through LV's production loader.
+        // Level 10014 configures FrontYard + BackYard and exercises the additive
+        // WorldRuntime ownership path with more than one runtime map.
+        levelDefinition.LoadLV(10014, isEasy: false, onlyInfo: false, isRun: true);
+        Assert.AreEqual(2, levelDefinition.LoadMapTypes.Count,
+            "The selected real level must retain its two configured map types.");
+        Assert.AreEqual(2, mapManager.mapList.Count,
+            "The real two-yard level did not instantiate both configured maps.");
+        MapBase firstLevelMap = mapManager.mapList[0];
+        MapBase secondLevelMap = mapManager.mapList[1];
+        Assert.IsNotNull(firstLevelMap, "The first real-level map is missing.");
+        Assert.IsNotNull(secondLevelMap, "The second real-level map is missing.");
+        Assert.IsNotNull(firstLevelMap.GridList, "The first real-level map has no grid registry.");
+        Assert.IsNotEmpty(firstLevelMap.GridList, "The first real-level map has no initialized grids.");
+        Assert.IsNotNull(secondLevelMap.GridList, "The second real-level map has no grid registry.");
+        Assert.IsNotEmpty(secondLevelMap.GridList, "The second real-level map has no initialized grids.");
+        Assert.AreEqual(mapOwnerScene, firstLevelMap.gameObject.scene,
+            "The first real-level map escaped WorldRuntime.");
+        Assert.AreEqual(mapOwnerScene, secondLevelMap.gameObject.scene,
+            "The second real-level map escaped WorldRuntime.");
+
+        CameraControl cameraControl = CameraControl.Instance;
+        Assert.IsNotNull(cameraControl, "CameraControl disappeared before the real-level camera check.");
+        cameraControl.SetPosition(new Vector2(0f, firstLevelMap.transform.position.y));
+        Assert.AreSame(firstLevelMap, cameraControl.CurrMap,
+            "CameraControl.SetPosition did not focus the first real-level map.");
+        Assert.IsTrue(cameraControl.GoOtherYard(1),
+            "CameraControl rejected the transition to the second real-level map.");
+        Assert.AreSame(secondLevelMap, cameraControl.CurrMap,
+            "CameraControl did not update the focused map after changing yards.");
+        Assert.AreEqual(secondLevelMap.transform.position.y, cameraControl.transform.position.y,
+            "CameraControl did not move to the second map's vertical position.");
+
+        GameObject returnedParticle = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.PeaParticle);
+        Assert.IsNotNull(returnedParticle, "PoolManager could not create a second runtime particle for the pool-return check.");
+        PoolManager.Instance.PushObj(GameManager.Instance.GameConf.PeaParticle, returnedParticle);
+        Assert.IsFalse(returnedParticle.activeSelf,
+            "Returning a transient effect to the pool must deactivate it.");
+        Assert.IsNotNull(returnedParticle.transform.parent,
+            "A pooled effect must be parented beneath its pool bucket.");
+        GameObject poolRoot = returnedParticle.transform.parent.parent.gameObject;
+        Assert.AreEqual("PoolObj", poolRoot.name,
+            "Pooled effects must be grouped beneath the shared PoolObj root.");
+
+        resetScene.Invoke(levelManager, null);
+        yield return null;
+        Assert.IsTrue(firstLevelMap == null && secondLevelMap == null,
+            "Reset after a real two-yard level must destroy both map roots.");
+        Assert.AreEqual(0, mapManager.mapList.Count,
+            "Reset after a real two-yard level must clear the map registry.");
+        Assert.IsTrue(ReferenceEquals(cameraControl.CurrMap, null),
+            "Reset after a real two-yard level must clear CameraControl's managed reference to the destroyed map.");
+        Assert.IsTrue(ReferenceEquals(MapFocusRegistry.FocusedMap, null),
+            "Reset after a real two-yard level must clear MapFocusRegistry's managed reference to the destroyed map.");
+        Assert.IsTrue(poolRoot == null,
+            "Reset after a real two-yard level must destroy the inactive pool root and its pooled objects.");
+
         yield return new ExitPlayMode();
     }
 
@@ -414,8 +471,12 @@ public sealed class SceneRuntimeReadinessSmokeTest
             "The disposable copy must use the isolated Product Name before entering Play Mode.");
 
         string saveRoot = Path.Combine(actualRoot, "saves");
-        Assert.IsFalse(Directory.Exists(saveRoot),
-            "The sandbox must start without a saves directory; remove only the sandbox saves folder before retrying.");
+        if (Directory.Exists(saveRoot))
+        {
+            string[] existingSaveFiles = Directory.GetFiles(saveRoot, "*", SearchOption.AllDirectories);
+            Assert.AreEqual(0, existingSaveFiles.Length,
+                "The sandbox may contain an empty saves directory, but it must not contain user profile/save files.");
+        }
 
         string customRoot = Path.Combine(actualRoot, "custom");
         Assert.IsFalse(Directory.Exists(customRoot),

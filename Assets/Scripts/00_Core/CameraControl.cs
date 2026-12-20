@@ -142,6 +142,12 @@ public class CameraControl : MonoBehaviour
 			: null;
 	}
 
+	internal void ClearMapFocus()
+	{
+		StopCameraMotion();
+		CurrMap = null;
+	}
+
 	public void MoveForLVStart(UnityAction action)
 	{
 		Vector3 position = new Vector3(-3.5f, 0f, -10f);

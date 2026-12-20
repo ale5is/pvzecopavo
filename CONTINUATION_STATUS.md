@@ -1543,3 +1543,14 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - `ProjectAuditRunner.RunBatch` actualizado tras el cambio de MapManager: salida batchmode exitosa; 774 MonoScripts, 250/250 prefabs, 13/13 escenas, 0 Missing Scripts, 2 referencias SWF ya documentadas, 186 UnityEvents persistentes y 0 destinos sin método.
 - Evidencia: `AuditReports/116-worldruntime-map-scene-ownership.md`, `AuditReports/115-sky-manager-late-weather-binding-reset-regression.md`, `AuditReports/UnityEditor/00-summary.md`, `Logs/SceneRuntimeReadinessSmokeTest-map-owner-final.log` y `Logs/PvZ-full-audit-2026-12-20-map-owner-fix.log` en el sandbox.
 - Pendiente: el smoke crea/reinicia un mapa FrontYard, pero no ejecuta la definición completa de nivel con todos sus mapas ni `GoOtherMap`/transiciones de cámara. Tampoco prueba red LAN/Relay, hardware Android o paridad visual de Player.
+
+## Validación de nivel real, cámara y reset — 2026-12-20
+
+- El smoke de Editor carga la definición real `LV10014`, que crea `FrontYard` + `BackYard`; ambos tienen grids y sus raíces permanecen en `WorldRuntime`.
+- Se probó `CameraControl.SetPosition` sobre el primer mapa y `GoOtherYard(1)` sobre el segundo; la posición vertical y el foco cambian al destino.
+- La prueba roja detectó un bug real: al resetear, `CameraControl.CurrMap` retenía la referencia administrada al mapa destruido. La comparación Unity `== null` no lo revelaba por su fake-null.
+- Se agregó `CameraControl.ClearMapFocus()` y `MapManager.ResetScence()` ahora limpia el foco/registry antes de destruir el mapa enfocado. La prueba usa `ReferenceEquals` para asegurar que no queda wrapper administrado.
+- El mismo smoke devuelve un `PeaParticle` al pool y verifica que el reset destruye el objeto pooled y el root `PoolObj`.
+- Unity 2022.3.62f3 EditMode smoke: **1/1 PASS** tras la corrección. Prueba roja previa falló exactamente en la referencia administrada de `CameraControl.CurrMap`. Suite Python completa: **898/898 PASS** con `ResourceWarning` como error; `compileall Tools` y `git diff --check`: PASS.
+- Evidencia detallada: `AuditReports/117-worldruntime-real-level-camera-reset.md`.
+- Límite: aún no se ha ejercitado `LVManager.StartGame` completo hasta combate, ni una partida terminada, multiplayer remoto o visuales en dispositivo. No declarar migración funcional completa.

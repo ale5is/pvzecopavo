@@ -141,6 +141,15 @@ public class MapManager : MonoBehaviour
 		if (portalCs == null) portalCs = new List<PortalController>();
 		if (obstacles == null) obstacles = new List<Obstacle>();
 
+		MapBase focusedMap = MapFocusRegistry.FocusedMap;
+		if (focusedMap != null && mapList.Contains(focusedMap))
+		{
+			if (CameraControl.Instance != null)
+				CameraControl.Instance.ClearMapFocus();
+			else
+				MapFocusRegistry.SetFocusedMap(null);
+		}
+
 		List<Iceroad> list = new List<Iceroad>(iceroads);
 		for (int i = 0; i < list.Count; i++)
 		{
