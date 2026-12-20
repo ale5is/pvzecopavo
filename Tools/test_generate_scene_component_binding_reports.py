@@ -72,7 +72,7 @@ class SceneComponentBindingReportTests(unittest.TestCase):
         scripts = {Path(row["source_script"]).stem for row in self.dependencies}
         self.assertEqual(9, len(TOOL.MANAGER_SCRIPTS))
         self.assertEqual(TOOL.MANAGER_SCRIPTS, scripts)
-        self.assertEqual(518, len(self.dependencies))
+        self.assertEqual(520, len(self.dependencies))
         moneybag_ownership = [
             row for row in self.dependencies
             if Path(row["source_script"]).stem == "LVManager"
