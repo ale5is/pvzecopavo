@@ -262,9 +262,12 @@ public class Vase : MonoBehaviour
 			GameManager.Instance.GameConf != null &&
 			GameManager.Instance.GameConf.VaseParticle != null)
 		{
-			GameObject particle = PoolManager.Instance.GetObj(
-				GameManager.Instance.GameConf.VaseParticle
-			);
+			MapBase particleMap = CurrGrid != null && MapManager.Instance != null
+				? MapManager.Instance.GetNearestMap(CurrGrid.Position)
+				: null;
+			GameObject particle = particleMap != null
+				? PoolManager.Instance.GetObj(GameManager.Instance.GameConf.VaseParticle, particleMap.transform)
+				: PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.VaseParticle);
 			if (particle != null)
 				particle.transform.position = transform.position + new Vector3(0f, 0.3f);
 		}

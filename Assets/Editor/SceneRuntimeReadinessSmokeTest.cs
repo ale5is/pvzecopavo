@@ -340,6 +340,8 @@ public sealed class SceneRuntimeReadinessSmokeTest
         Assert.IsNotNull(pooledParticle, "PoolManager could not create the pooled runtime particle.");
         Assert.AreSame(runtimeObjectsObject, pooledParticle.transform.parent.gameObject,
             "Pooled transient particles must be parented to Managers/RuntimeObjects before activation.");
+        Assert.AreEqual(gameplayWorldScene, pooledParticle.scene,
+            "PoolManager.GetRuntimeObj must move pooled instances into the GameplayWorld scene that owns RuntimeObjects.");
 
         GameObject runtimeCleanupProbe = new GameObject("RuntimeObjectsCleanupProbe");
         runtimeCleanupProbe.transform.SetParent(runtimeObjectsObject.transform, false);
@@ -492,11 +494,29 @@ public sealed class SceneRuntimeReadinessSmokeTest
             yield return null;
         Assert.AreEqual(-3.5f, cameraControl.transform.position.x, 0.02f,
             "StartRunLv did not complete the production camera return transition.");
+        LV.Instance.SetupTime = Vector2.zero;
         levelManager.LVStartEFOver(); // Same callback invoked by LVStartEF's animation event.
         Assert.IsTrue(levelManager.GameIsStart,
             "LVStartEFOver did not transition the initialized level into Fighting.");
         Assert.AreEqual(LVState.Fighting, levelManager.CurrLVState,
             "A completed start animation must set LVState.Fighting.");
+
+        float firstWaveDeadline = Time.realtimeSinceStartup + 12f;
+        while (ZombieManager.Instance.GetZombieNum() == 0 && Time.realtimeSinceStartup < firstWaveDeadline)
+            yield return null;
+        Assert.Greater(ZombieManager.Instance.GetZombieNum(), 0,
+            "The first production wave did not spawn any zombies after Fighting began.");
+        Scene zombieOwnerScene = ZombieManager.Instance.RuntimeObjectsRoot.gameObject.scene;
+        Assert.AreEqual(ZombieManager.Instance.gameObject.scene, zombieOwnerScene,
+            "ZombieManager.RuntimeObjectsRoot must belong to the scene that owns ZombieManager.");
+        foreach (ZombieBase spawnedZombie in ZombieManager.Instance.GetAllZombies())
+        {
+            Assert.IsNotNull(spawnedZombie, "The first wave contains a null zombie registry entry.");
+            Assert.IsTrue(spawnedZombie.transform.IsChildOf(ZombieManager.Instance.RuntimeObjectsRoot),
+                "A zombie spawned by the first wave is not owned by Managers/RuntimeObjects.");
+            Assert.AreEqual(zombieOwnerScene, spawnedZombie.gameObject.scene,
+                "A zombie spawned by the first wave escaped its GameplayWorld runtime owner scene.");
+        }
 
         resetScene.Invoke(levelManager, null);
         yield return null;
@@ -506,6 +526,8 @@ public sealed class SceneRuntimeReadinessSmokeTest
             "Reset after a started level must clear the camera's managed map reference.");
         Assert.IsTrue(ReferenceEquals(MapFocusRegistry.FocusedMap, null),
             "Reset after a started level must clear the map focus registry.");
+        Assert.AreEqual(0, ZombieManager.Instance.GetZombieNum(),
+            "Reset after a started level must clear all spawned zombies.");
         GameManager.Instance.LocalPlayerSave = originalProfile;
         PlayerManager.Instance.IsDebug = originalDebug;
         LevelSelector.Instance.IsEasy = originalDifficulty;

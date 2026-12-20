@@ -223,7 +223,7 @@ public class PlantManager : MonoBehaviour, IPlantWeatherEffects
 			return null;
 		}
 
-		GameObject plantObject = PoolManager.Instance.GetObj(prefab);
+		GameObject plantObject = PoolManager.Instance.GetRuntimeObj(prefab);
 		if (plantObject == null)
 			return null;
 

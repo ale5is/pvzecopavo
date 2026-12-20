@@ -1563,3 +1563,30 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - Reinicia después de Fighting y verifica mapas/foco limpios; restaura el perfil temporal y los flags del test.
 - Unity 2022.3.62f3 EditMode smoke ampliado: **1/1 PASS**. Evidencia: `AuditReports/118-worldruntime-startgame-real-level.md` y `TestResults/full-startgame-verified.xml` en el sandbox. La guarda de almacenamiento permite únicamente `Setting.smf` (ajustes generales), sin perfiles ni otros archivos de usuario.
 - Límite: el Animation Event se invoca por su callback, no por la reproducción visual de Animator; no hay todavía partida completa hasta victoria/derrota, prueba LAN/Relay multicliente, inspección visual Player ni build posterior a este cambio.
+
+## Primera oleada de combate — 2026-12-20
+
+- Tras iniciar `LV10014` hasta `LVState.Fighting`, el smoke pone `LV.Instance.SetupTime` en cero solo en memoria de prueba para acelerar el primer spawn, manteniendo la ruta normal `RunLv` → `AutoStartNextWave` → `NextWave`.
+- Espera y exige zombis reales en `ZombieManager`; cada zombi debe ser hijo de `ZombieManager.RuntimeObjectsRoot` y pertenecer a la escena propietaria `GameplayWorld`.
+- El reset posterior debe vaciar el registro de zombis además de destruir mapas y limpiar el foco.
+- Unity 2022.3.62f3 EditMode smoke completo: **1/1 PASS**; `TestResults/runtime-pool-owner-final.xml` devuelve `Passed=1`, `Failed=0`.
+- Evidencia: `AuditReports/119-worldruntime-first-wave-combat.md`.
+- Límite: primer spawn verificado; falta validar colocación de plantas, muerte de zombis, progresión completa de oleadas y final de partida, reinicio desde UI, multiplayer y Player/build.
+
+## Ownership de instancias pooled y primera oleada — 2026-12-20
+
+- El smoke confirmó que `MapManager`/mapas pertenecen a `WorldRuntime`, mientras `PlantManager`, `ZombieManager`, `LVManager` y `RuntimeObjects` pertenecen a `GameplayWorld`. Los zombis deben coincidir con su manager/root, no con la escena de los mapas.
+- Se corrigió `PoolManager`: al recibir un `activeParent`, separa instancias que aún están bajo `PoolObj`, las mueve a la escena propietaria con `SceneManager.MoveGameObjectToScene` y las parenta antes de activarlas. `AttachToRuntimeRoot` comparte esa ruta.
+- `PlantManager.GetNewPlant`, creación pooled de `ZombieManager` y el efecto `ZombieOutGround` ahora usan `GetRuntimeObj`, evitando que instancias de gameplay permanezcan en `level0` aunque estén parentadas bajo otro manager.
+- Unity 2022.3.62f3 EditMode smoke completo: **1/1 PASS**. Valida escena `GameplayWorld` para el pool y cada zombi de la primera oleada; valida por separado mapas en `WorldRuntime`; reset limpia zombis, mapas, pool y foco.
+- Evidencia: `AuditReports/120-runtime-pool-scene-ownership.md`, `TestResults/runtime-pool-owner-final.xml` en el sandbox.
+- Límite: no hay aún colocación de plantas en grid, combate hasta final de partida, multiplayer o build Player posterior.
+
+## Ownership de proyectiles y transitorios — 2026-12-20
+
+- Se amplió el ownership explícito de `PoolManager` a objetos de mapa: `GetObj(prefab, activeParent)` es público y mueve la instancia a la escena del padre antes de activarla; `AttachToMapRoot` aplica la misma operación a objetos ya inicializados.
+- `BulletBase.BaseInit` y `FallHail` se asocian a `MapBase` en `WorldRuntime`; `Melt`, `Splash`, efectos de plantas y monedas se asocian a `RuntimeObjects` en `GameplayWorld`.
+- `LvItemManager` ahora asigna propietario explícito a jarrones, granizo, Melt y monedas; `VaseParticle` también usa la escena del mapa cuando está disponible.
+- Unity 2022.3.62f3 EditMode smoke: **1/1 PASS** (`TestResults/runtime-scene-ownership-final.xml`); Python: **903/903 PASS** con `ResourceWarning` como error; `compileall Tools` y `git diff --check`: PASS.
+- Evidencia: `AuditReports/121-gameplay-transient-scene-ownership.md`.
+- Límite: falta probar input real de plantación, todos los proyectiles/efectos, oleadas completas y build Player/dispositivo.

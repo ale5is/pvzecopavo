@@ -84,7 +84,7 @@ class GameplayManagersInspectorMigrationTests(unittest.TestCase):
         self.assertIn("runtimeRoot.GetChild(i)", lv_manager)
         self.assertIn("ClearRuntimeObjects();", lv_manager)
         melt = (ROOT / "Assets/Scripts/01_Gameplay/CombatEffects/Melt.cs").read_text(encoding="utf-8")
-        self.assertIn("SetParent(LVManager.Instance.RuntimeObjectsRoot)", melt)
+        self.assertIn("PoolManager.AttachToRuntimeRoot(base.gameObject)", melt)
         for path in (
             "Assets/Scripts/01_Gameplay/CombatEffects/Splash.cs",
             "Assets/Scripts/05_UI/UIPlantCard.cs",
@@ -109,10 +109,11 @@ class GameplayManagersInspectorMigrationTests(unittest.TestCase):
         pool_manager = (ROOT / "Assets/Scripts/01_Gameplay/World/PoolManager.cs").read_text(encoding="utf-8")
         self.assertIn("public GameObject GetRuntimeObj(GameObject prefab)", pool_manager)
         self.assertIn("return GetObj(prefab, runtimeRoot)", pool_manager)
-        self.assertIn("instanceObject.transform.SetParent(activeParent)", pool_manager)
-        self.assertLess(pool_manager.index("instanceObject.transform.SetParent(activeParent)"),
+        self.assertIn("ParentToScene(instanceObject, activeParent)", pool_manager)
+        self.assertLess(pool_manager.index("ParentToScene(instanceObject, activeParent)"),
                         pool_manager.index("instanceObject.SetActive(true)"))
-        self.assertIn("runtimeObject.transform.SetParent(LVManager.Instance.RuntimeObjectsRoot, true)", pool_manager)
+        self.assertIn("ParentToScene(runtimeObject, LVManager.Instance.RuntimeObjectsRoot)", pool_manager)
+        self.assertIn("SceneManager.MoveGameObjectToScene(instanceObject, destinationScene)", pool_manager)
 
         runtime_effect_files = (
             "Assets/Scripts/00_Core/Booty.cs",

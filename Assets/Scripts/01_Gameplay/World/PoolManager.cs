@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PoolManager
 {
@@ -34,7 +35,7 @@ public class PoolManager
 		return GetObj(prefab, runtimeRoot);
 	}
 
-	private GameObject GetObj(GameObject prefab, Transform activeParent)
+	public GameObject GetObj(GameObject prefab, Transform activeParent)
 	{
 		if (prefab == null)
 		{
@@ -72,8 +73,11 @@ public class PoolManager
 		}
 
 		// Never expose the hidden pool bucket to OnEnable. Runtime effects are
-		// attached to their level-owned container before activation.
-		instanceObject.transform.SetParent(activeParent);
+		// moved into the owning scene and attached before activation.
+		if (activeParent != null)
+			ParentToScene(instanceObject, activeParent);
+		else
+			instanceObject.transform.SetParent(null);
 		instanceObject.SetActive(true);
 		PerformanceMode.ApplyTo(instanceObject);
 		return instanceObject;
@@ -82,8 +86,35 @@ public class PoolManager
 	public static GameObject AttachToRuntimeRoot(GameObject runtimeObject)
 	{
 		if (runtimeObject != null && LVManager.Instance != null)
-			runtimeObject.transform.SetParent(LVManager.Instance.RuntimeObjectsRoot, true);
+			ParentToScene(runtimeObject, LVManager.Instance.RuntimeObjectsRoot);
 		return runtimeObject;
+	}
+
+	public static GameObject AttachToMapRoot(GameObject runtimeObject, MapBase map)
+	{
+		if (runtimeObject != null && map != null)
+			ParentToScene(runtimeObject, map.transform);
+		return runtimeObject;
+	}
+
+	private static void ParentToScene(GameObject instanceObject, Transform activeParent)
+	{
+		if (instanceObject == null || activeParent == null)
+			return;
+
+		Scene destinationScene = activeParent.gameObject.scene;
+		if (destinationScene.IsValid() && destinationScene.isLoaded &&
+			instanceObject.scene.IsValid() && instanceObject.scene != destinationScene)
+		{
+			// MoveGameObjectToScene accepts roots only. A pooled instance is usually
+			// still parented beneath PoolObj, so detach while preserving its world pose.
+			if (instanceObject.transform.parent != null)
+				instanceObject.transform.SetParent(null, true);
+			SceneManager.MoveGameObjectToScene(instanceObject, destinationScene);
+		}
+
+		if (instanceObject.transform.parent != activeParent)
+			instanceObject.transform.SetParent(activeParent, true);
 	}
 
 	public void PushObj(GameObject prefab, GameObject obj)

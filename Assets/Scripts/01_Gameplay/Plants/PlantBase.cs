@@ -1862,7 +1862,7 @@ public abstract class PlantBase : MonoBehaviour
 			Debug.LogWarning("[PlantBase] Cannot spawn " + effectName + ": PoolManager is unavailable.");
 			return null;
 		}
-		GameObject effect = PoolManager.Instance.GetObj(prefab);
+		GameObject effect = PoolManager.Instance.GetRuntimeObj(prefab);
 		if (effect == null)
 			Debug.LogWarning("[PlantBase] Pool could not provide " + effectName + ".");
 		return effect;

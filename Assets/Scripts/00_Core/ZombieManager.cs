@@ -319,7 +319,7 @@ public class ZombieManager : MonoBehaviour
 				UnityEngine.Object.Destroy(Azombie.gameObject);
 				return null;
 			}
-			GameObject outGroundObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.ZombieOutGround);
+			GameObject outGroundObject = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.ZombieOutGround);
 			ZombieOutGround component = outGroundObject != null ? outGroundObject.GetComponent<ZombieOutGround>() : null;
 			if (component == null)
 			{
@@ -733,7 +733,7 @@ public class ZombieManager : MonoBehaviour
 	public GameObject CreateOneZombie(GameObject prefab)
 	{
 		if (prefab == null || PoolManager.Instance == null) return null;
-		GameObject zombieObject = PoolManager.Instance.GetObj(prefab);
+		GameObject zombieObject = PoolManager.Instance.GetRuntimeObj(prefab);
 		ZombieBase component = zombieObject != null ? zombieObject.GetComponent<ZombieBase>() : null;
 		if (component == null)
 		{
@@ -757,7 +757,7 @@ public class ZombieManager : MonoBehaviour
 		if (map == null || map.MapGridNum.y <= lineNum || lineNum < 0)
 			return null;
 
-		GameObject zombieObject = PoolManager.Instance.GetObj(prefab);
+		GameObject zombieObject = PoolManager.Instance.GetRuntimeObj(prefab);
 		ZombieBase component = zombieObject != null ? zombieObject.GetComponent<ZombieBase>() : null;
 		if (component == null)
 		{
@@ -981,7 +981,7 @@ public class ZombieManager : MonoBehaviour
 			return null;
 		}
 
-		GameObject pooledObject = PoolManager.Instance.GetObj(prefab);
+		GameObject pooledObject = PoolManager.Instance.GetRuntimeObj(prefab);
 		if (pooledObject == null)
 		{
 			Debug.LogError("[ZombieManager] Pool failed to provide an instance for zombie type " + type + ".");

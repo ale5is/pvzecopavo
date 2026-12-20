@@ -10,7 +10,7 @@ public class Splash : MonoBehaviour
 	{
 		base.transform.localScale = new Vector2(1.6f, 1.6f) * scale;
 		base.transform.position = pos + new Vector2(0f, -0.8f);
-		base.transform.SetParent(PlantManager.Instance.RuntimeObjectsRoot);
+		PoolManager.AttachToRuntimeRoot(base.gameObject);
 		GetComponent<SortingGroup>().sortingOrder = line * 200 + FixedInfo.Splash;
 		Color color = MapManager.Instance.GetCurrMap(base.transform.position).SplashColor;
 		if (sprites.Count == 0)
