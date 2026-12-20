@@ -3682,7 +3682,7 @@
 "Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs","dynamic-dispatch/gameplay/network/pooling","Invoke(",30,"te))         {             Current = state;             StateChanged?.Invoke();         }         return tr"
 "Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs","dynamic-dispatch/gameplay/network/pooling","Invoke(",40,"ate))         {             Current = null;             StateChanged?.Invoke();         }     }      public"
 "Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs","dynamic-dispatch/gameplay/network/pooling","Invoke(",53,"       if (ReferenceEquals(Current, state))             StateChanged?.Invoke();     }      [RuntimeInitiali"
-"Assets/Scripts/00_Core/GlobalEffectStateService.cs","type","class GlobalEffectStateService",9,"ation panel. /// </summary> [DisallowMultipleComponent] public sealed class GlobalEffectStateService : MonoBehaviour, IGlobalEffec"
+"Assets/Scripts/00_Core/GlobalEffectStateService.cs","type","class GlobalEffectStateService",9,"tion panels. /// </summary> [DisallowMultipleComponent] public sealed class GlobalEffectStateService : MonoBehaviour, IGlobalEffec"
 "Assets/Scripts/00_Core/GlobalEffectStateService.cs","method","private",17,"ublic IReadOnlyList<GobalEffect> ActiveEffects => activeEffects;      private void Awake()     {         if (activeEffects == "
 "Assets/Scripts/00_Core/GlobalEffectStateService.cs","method","private",23,"null)             activeEffects = new List<GobalEffect>();     }      private void OnEnable()     {         if (!GlobalEffectStat"
 "Assets/Scripts/00_Core/GlobalEffectStateService.cs","method","private",32,"be active."", this);             enabled = false;         }     }      private void OnDisable()     {         GlobalEffectStateRegi"

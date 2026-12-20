@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Owns the active world effects and applies their gameplay consequences.
-/// This component belongs to the world Managers root, not to a presentation panel.
+/// This component lives on its own active root in GameplayWorld, separate from the Managers composition root and all presentation panels.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class GlobalEffectStateService : MonoBehaviour, IGlobalEffectState, IGlobalEffectStateUpdater

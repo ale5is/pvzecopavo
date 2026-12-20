@@ -43,6 +43,7 @@ class GlobalEffectStateRegistryTests(unittest.TestCase):
 
     def test_world_owned_service_is_the_only_state_and_rule_owner(self):
         self.assertIn("MonoBehaviour, IGlobalEffectState, IGlobalEffectStateUpdater", self.service)
+        self.assertIn("own active root in GameplayWorld, separate from the Managers composition root", self.service)
         self.assertIn("private List<GobalEffect> activeEffects", self.service)
         self.assertIn("return activeEffects != null && activeEffects.Contains(effect)", self.service)
         self.assertIn("GlobalEffectStateRegistry.Register(this)", self.service)

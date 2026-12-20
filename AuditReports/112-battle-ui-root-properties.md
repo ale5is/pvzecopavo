@@ -83,3 +83,8 @@ After removing every UIManager visual field, the remaining **19 directed pairs /
 - `SetPanelViewAdapter` ? FrameDisplay: separate frame overlay target; the adapter must stay same-object with SetPanel.
 
 No remaining edge is a safe mechanical move. See `SCENE_REBUILD_DEPENDENCY_MATRIX.md` for the owner-by-owner decision and rationale.
+## GlobalEffectStateService root ownership reverified ? 2026-12-20
+
+- `GlobalEffectStateService` is not attached to Managers: it is a separate active root in `GameplayWorld.unity`, GO `468067431`, component `468067432`, script GUID `08b56b4999cf41fab7d9a445cb7c8209`.
+- It retains explicit same-scene PlantManager `5452` and ZombieManager `5453` bindings. Managers GO `597` contains the six tightly coupled gameplay systems only.
+- Full Python Tools suite **885/885 PASS**; Unity ProjectAuditRunner exit 0/read-only, 13 scenes/250 prefabs, 0 Missing Scripts and 2 previously documented missing serialized references. No Player build or broad Play Mode parity run.
