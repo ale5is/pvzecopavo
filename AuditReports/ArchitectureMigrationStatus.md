@@ -448,3 +448,7 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 - Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS, exit code 0, read-only. The final summary reports 770 MonoScripts, 250 prefabs, 13 scenes, zero Missing Scripts, two documented missing serialized references, 186 persistent UnityEvents and zero unresolved event methods.
 - Full Tools suite **878/878 PASS**; `compileall Tools`, `Tools/audit_static.py`, Canvas inventory, dependency report generation, SCRIPT_MAP generation and `git diff --check` PASS. ProjectAudit read-only regression guard **2/2**.
 - Evidence: `AuditReports/112-battle-ui-root-properties.md`, reports 40?47, `AuditReports/UnityEditor/00-summary.md`, and `Logs/PvZ-full-audit-2026-12-20-battle-root-properties-readonly-final.log`. No Player build or broad gameplay Play Mode parity run.
+## UIManager null chat bindings removed ? 2026-12-20
+
+- Removed UIManager's serialized `ChatBox` and `OutChatBox` fields, both null in the scene, plus the no-op activation branches and YAML keys. The actual chat history/message view objects and providers remain intact.
+- Updated the ChatInput/ChatTextHistory/OutChat/UIManager focus-overlay validators and tests. Full Tools suite **879/879 PASS**; Unity ProjectAuditRunner **PASS**, exit 0, read-only. See `AuditReports/112-battle-ui-root-properties.md`.

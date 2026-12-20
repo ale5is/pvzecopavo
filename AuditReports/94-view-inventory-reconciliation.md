@@ -66,3 +66,7 @@ The three reconciled ports preserve the existing scene objects and adapters: Fla
 - Canvas field inventory: **419 rows**. Cross-subtree matrix: **22 directed pairs / 22 candidate edges**. The `<CanvasRoot> -> Battle` group is reduced to the single lifecycle-dependent `LVStartEffectPresentationAdapter.lvStartEf` edge.
 - Exact graph: **13,217 rows / 9,299 scene-object edges / 3,914 asset references**; component index: **5,161 rows / 1,636 GameObjects / 5,158 components**. Canvas groups remain 28.
 - Full Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch` PASS, read-only; full Tools suite **878/878 PASS**. See `AuditReports/112-battle-ui-root-properties.md`.
+## UIManager null chat bindings removed ? 2026-12-20
+
+- Removed serialized `ChatBox` and `OutChatBox` from UIManager component `5764`: both were `{fileID: 0}` and all `SetActive` calls guarded by them were no-ops. Removed only those fields/branches and null YAML keys; preserved actual Chatbox GO `310`, OutChatView GO `771`, child hierarchies and both message providers.
+- Regression coverage updated in ChatInput, ChatTextHistory, OutChat and UIManager focus-overlay validators. Full Tools suite **879/879 PASS**; Unity full ProjectAuditRunner exit code 0, read-only. See `AuditReports/112-battle-ui-root-properties.md`.

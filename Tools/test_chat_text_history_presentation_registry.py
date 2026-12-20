@@ -107,7 +107,7 @@ class ChatTextHistoryPresentationRegistryTests(unittest.TestCase):
         self.assertIn("m_Father: {fileID: 4458}", chatbox_transform)
         self.assertIn("m_Name: Canvas", canvas)
         self.assertIn("- component: {fileID: 5764}", canvas)
-        self.assertIn("ChatBox: {fileID: 0}", manager)
+        self.assertNotRegex(manager, r"(?m)^  (?:ChatBox|OutChatBox):")
         self.assertIn("m_IsActive: 1", chatbox)
         self.assertIn("m_IsActive: 1", game_object)
 

@@ -45,8 +45,8 @@ namespace Pavo.EditorAudit
             if (managerAwake == null || managerDestroy == null ||
                 typeof(UIManager).GetMethod("OnDisable", flags) != null ||
                 typeof(UIManager).GetField("outChatMessagePresentationOwner", flags)?.FieldType != typeof(IOutChatMessagePresentation) ||
-                typeof(UIManager).GetField("OutChatBox", flags)?.FieldType != typeof(GameObject))
-                throw new InvalidOperationException("UIManager must own OutChat registration through Awake/OnDestroy only.");
+                typeof(UIManager).GetField("OutChatBox", flags) != null)
+                throw new InvalidOperationException("UIManager must own OutChat registration through Awake/OnDestroy without a dead OutChatBox field.");
 
             string managerSource = System.IO.File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
             string chatInputSource = System.IO.File.ReadAllText("Assets/Scripts/03_Multiplayer/ChatInput.cs").Replace("\r\n", "\n");
@@ -74,7 +74,7 @@ namespace Pavo.EditorAudit
             string parentTransform = FindBlock(yaml, 224, 4359);
             if (!manager.Contains("guid: " + UIManagerGuid + ", type: 3}") ||
                 !manager.Contains("m_GameObject: {fileID: 914}") ||
-                !manager.Contains("OutChatBox: {fileID: 0}") ||
+                Regex.IsMatch(manager, @"(?m)^  OutChatBox:") ||
                 !provider.Contains("guid: " + OutChatTextGroupGuid + ", type: 3}") ||
                 !provider.Contains("m_GameObject: {fileID: 1200}") ||
                 !provider.Contains("ChatTextPrefab: {fileID: 1709254077376921, guid: " + ChatTextPrefabGuid + ", type: 3}") ||

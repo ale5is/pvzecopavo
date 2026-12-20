@@ -228,8 +228,7 @@ namespace Pavo.EditorAudit
                 Regex.IsMatch(manager, @"(?m)^  (BattleUI|LastStandBtn):") ||
                 !manager.Contains("SetPanel: {fileID: 6204}") ||
                 !manager.Contains("chatInput: {fileID: 2015389941}") ||
-                !manager.Contains("ChatBox: {fileID: 0}") ||
-                !manager.Contains("OutChatBox: {fileID: 0}") ||
+                Regex.IsMatch(manager, @"(?m)^  (?:ChatBox|OutChatBox):") ||
                 !manager.Contains("OpenChatButton: {fileID: 539}") ||
                 Regex.IsMatch(manager, @"(?m)^  QuickChatGroup:") ||
                 !battleEntry.Contains("m_GameObject: {fileID: 1153}") ||
@@ -278,9 +277,6 @@ namespace Pavo.EditorAudit
             if (manager.FindProperty("BattleUI") != null || manager.FindProperty("LastStandBtn") != null ||
                 manager.FindProperty("QuickChatGroup") != null)
                 throw new InvalidOperationException("UIManager must not serialize BattleUI, LastStandBtn or QuickChatGroup; the Battle and MoreOption adapters own those view bindings.");
-            RequireNullReference(manager, "ChatBox");
-            RequireNullReference(manager, "OutChatBox");
-
             Button lastStandButton = lastStandButtonObject.GetComponent<Button>();
             if (lastStandButton == null || lastStandButton.onClick.GetPersistentEventCount() != 1 ||
                 lastStandButton.onClick.GetPersistentTarget(0) != managers[0] ||
@@ -303,13 +299,6 @@ namespace Pavo.EditorAudit
             if (target == null || !expectedType.IsInstanceOfType(target) || LocalFileId(target) != expectedFileId ||
                 (expectedName != null && target.name != expectedName))
                 throw new InvalidOperationException("UIManager." + propertyName + " must resolve to the original " + expectedType.Name + " target with fileID " + expectedFileId + ".");
-        }
-
-        private static void RequireNullReference(SerializedObject owner, string propertyName)
-        {
-            SerializedProperty property = owner.FindProperty(propertyName);
-            if (property == null || property.objectReferenceValue != null)
-                throw new InvalidOperationException("UIManager." + propertyName + " must remain unbound; its chat presentation root is not owned by UIManager.");
         }
 
         private static long LocalFileId(UnityEngine.Object target)

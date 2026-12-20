@@ -37,8 +37,6 @@ public class UIManager : MonoBehaviour
 
     [Header("Chat")]
     [SerializeField] public ChatInput chatInput;
-    [SerializeField] public GameObject ChatBox;
-    [SerializeField] public GameObject OutChatBox;
     [SerializeField] public GameObject OpenChatButton;
 
     private bool isChatBoxOpen;
@@ -59,16 +57,6 @@ public class UIManager : MonoBehaviour
 
             if (value)
             {
-                if (ChatBox != null)
-                {
-                    ChatBox.SetActive(true);
-                }
-
-                if (OutChatBox != null)
-                {
-                    OutChatBox.SetActive(false);
-                }
-
                 if (chatInput != null)
                     chatInput.FocusInputField();
             }
@@ -79,15 +67,6 @@ public class UIManager : MonoBehaviour
                     chatInput.ClearInput();
                 }
 
-                if (ChatBox != null)
-                {
-                    ChatBox.SetActive(false);
-                }
-
-                if (OutChatBox != null)
-                {
-                    OutChatBox.SetActive(true);
-                }
             }
         }
     }
@@ -206,16 +185,6 @@ public class UIManager : MonoBehaviour
         if (LastStandBtn != null)
         {
             LastStandBtn.SetActive(false);
-        }
-
-        if (ChatBox != null)
-        {
-            ChatBox.SetActive(false);
-        }
-
-        if (OutChatBox != null)
-        {
-            OutChatBox.SetActive(true);
         }
 
         StartCoroutine(InitializeBattleUIOnSceneStart());

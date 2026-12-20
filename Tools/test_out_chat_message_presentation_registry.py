@@ -80,7 +80,7 @@ class OutChatMessagePresentationRegistryTests(unittest.TestCase):
         self.assertIn("m_Name: OutChatView", parent.group(0))
         self.assertIn("m_IsActive: 1", parent.group(0))
         self.assertIn("- {fileID: 4652}", parent_transform.group(0))
-        self.assertIn("OutChatBox: {fileID: 0}", manager.group(0))
+        self.assertNotRegex(manager.group(0), r"(?m)^  OutChatBox:")
         self.assertNotRegex(self.scene, r"(?m)^  m_Target: \{fileID: 6035\}")
 
     def test_editmode_validator_never_invokes_runtime_message_delivery(self):

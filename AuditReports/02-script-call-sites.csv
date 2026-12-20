@@ -143,16 +143,16 @@ Assets/Editor/CameraPresentationSceneMigration.cs,contract-string,"""EnsureRequi
 Assets/Editor/CameraPresentationSceneMigration.cs,contract-string,"""Assets/Scenes/GameplayWorld.unity""",294,
 Assets/Editor/CameraPresentationSceneMigration.cs,contract-string,"""Save the current untitled scene before creating CameraPresentation; refusing to discard unsaved scene content.""",315,
 Assets/Editor/CameraPresentationSceneMigration.cs,contract-string,"""Could not create CameraPresentation scene.""",323,
-Assets/Editor/ChatInputPresentationMigration.cs,reflection,GetField(,74,"ype adapter = typeof(ChatInputPresentationAdapter); FieldInfo input = adapter.GetField(""inputField"", flags); if (!contract.IsAssignableFrom(adapter) || contract.GetProperty(""Input"
-Assets/Editor/ChatInputPresentationMigration.cs,reflection,GetProperty(,76,", flags); if (!contract.IsAssignableFrom(adapter) || contract.GetProperty(""InputField"")?.PropertyType != typeof(InputField) || input?.FieldType != typeof(InputField) || !input.Is"
-Assets/Editor/ChatInputPresentationMigration.cs,reflection,GetField(,78,"d) || !input.IsDefined(typeof(SerializeField), true) || typeof(ChatInput).GetField(""InputField"", flags) != null) throw new InvalidOperationException(""ChatInput must expose the InputField"
-Assets/Editor/ChatInputPresentationMigration.cs,reflection,GetMethod(,80," through the narrow serialized presentation adapter.""); if (typeof(ChatInput).GetMethod(""FocusInputField"", flags)?.IsPublic != true) throw new InvalidOperationException(""ChatInput must keep it"
-Assets/Editor/ChatInputPresentationMigration.cs,unity-callback,Awake,89,
-Assets/Editor/ChatInputPresentationMigration.cs,unity-callback,OnEnable,89,
+Assets/Editor/ChatInputPresentationMigration.cs,reflection,GetField(,75,"ype adapter = typeof(ChatInputPresentationAdapter); FieldInfo input = adapter.GetField(""inputField"", flags); if (!contract.IsAssignableFrom(adapter) || contract.GetProperty(""Input"
+Assets/Editor/ChatInputPresentationMigration.cs,reflection,GetProperty(,77,", flags); if (!contract.IsAssignableFrom(adapter) || contract.GetProperty(""InputField"")?.PropertyType != typeof(InputField) || input?.FieldType != typeof(InputField) || !input.Is"
+Assets/Editor/ChatInputPresentationMigration.cs,reflection,GetField(,79,"d) || !input.IsDefined(typeof(SerializeField), true) || typeof(ChatInput).GetField(""InputField"", flags) != null) throw new InvalidOperationException(""ChatInput must expose the InputField"
+Assets/Editor/ChatInputPresentationMigration.cs,reflection,GetMethod(,81," through the narrow serialized presentation adapter.""); if (typeof(ChatInput).GetMethod(""FocusInputField"", flags)?.IsPublic != true) throw new InvalidOperationException(""ChatInput must keep it"
+Assets/Editor/ChatInputPresentationMigration.cs,unity-callback,Awake,91,
+Assets/Editor/ChatInputPresentationMigration.cs,unity-callback,OnEnable,91,
 Assets/Editor/ChatInputPresentationMigration.cs,contract-string,"""Assets/Scenes/GameplayUI.unity""",19,
-Assets/Editor/ChatInputPresentationMigration.cs,contract-string,"""ChatInput validation dirtied GameplayUI; refusing to serialize unrelated scene data during a read-only audit.""",46,
-Assets/Editor/ChatInputPresentationMigration.cs,contract-string,"""[ChatInputPresentationMigration] PASS: GO2015389939 adapter retains the original InputField component 2015389942 after scene reopen.""",66,
-Assets/Editor/ChatInputPresentationMigration.cs,contract-string,"""Could not resolve a stable scene fileID for """,141,
+Assets/Editor/ChatInputPresentationMigration.cs,contract-string,"""ChatInput validation dirtied GameplayUI; refusing to serialize unrelated scene data during a read-only audit.""",47,
+Assets/Editor/ChatInputPresentationMigration.cs,contract-string,"""[ChatInputPresentationMigration] PASS: GO2015389939 adapter retains the original InputField component 2015389942 after scene reopen.""",67,
+Assets/Editor/ChatInputPresentationMigration.cs,contract-string,"""Could not resolve a stable scene fileID for """,145,
 Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,34,"hatInput chatFirst = chatFirstObject.AddComponent<ChatInput>(); chatAwake.Invoke(chatFirst, null); SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedB"
 Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,36,"ank bankSecond = bankSecondObject.AddComponent<SeedBank>(); seedBankAwake.Invoke(bankSecond, null); if (!ReferenceEquals(SeedBankCommandContextRegistry.Current, bankSecond))"
 Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,dynamic-dispatch,Invoke(,42," ""ChatInput Awake before SeedBank Awake""); seedBankOnDestroy.Invoke(bankSecond, null); if (contextField.GetValue(chatFirst) != null) throw new InvalidOp"
@@ -3121,11 +3121,11 @@ Assets/Scripts/00_Core/Sun.cs,component-lookup,GetComponent<SphereCollider>(,71,
 Assets/Scripts/00_Core/Sun.cs,unity-callback,Awake,69,
 Assets/Scripts/00_Core/Sun.cs,unity-callback,Update,84,
 Assets/Scripts/00_Core/Sun.cs,unity-callback,OnMouseOver,94,
-Assets/Scripts/00_Core/UIManager.cs,coroutine,StartCoroutine(,221,(OutChatBox != null) { OutChatBox.SetActive(true); } StartCoroutine(InitializeBattleUIOnSceneStart()); } private IEnumerator InitializeBattleUIOnSceneStart() { if (Bat
-Assets/Scripts/00_Core/UIManager.cs,unity-callback,Awake,99,
-Assets/Scripts/00_Core/UIManager.cs,unity-callback,Start,196,
-Assets/Scripts/00_Core/UIManager.cs,unity-callback,Update,244,
-Assets/Scripts/00_Core/UIManager.cs,unity-callback,OnDestroy,288,
+Assets/Scripts/00_Core/UIManager.cs,coroutine,StartCoroutine(,190,StandBtn != null) { LastStandBtn.SetActive(false); } StartCoroutine(InitializeBattleUIOnSceneStart()); } private IEnumerator InitializeBattleUIOnSceneStart() { if (Bat
+Assets/Scripts/00_Core/UIManager.cs,unity-callback,Awake,78,
+Assets/Scripts/00_Core/UIManager.cs,unity-callback,Start,175,
+Assets/Scripts/00_Core/UIManager.cs,unity-callback,Update,213,
+Assets/Scripts/00_Core/UIManager.cs,unity-callback,OnDestroy,257,
 Assets/Scripts/00_Core/WeatherWorldPresentationRegistry.cs,dynamic-dispatch,Invoke(,18,presentation)) return false; Current = presentation; Changed?.Invoke(); return true; } public static void Unregister(IWeatherWorldPresentation presentation) { i
 Assets/Scripts/00_Core/WeatherWorldPresentationRegistry.cs,dynamic-dispatch,Invoke(,27,"Equals(Current, presentation)) { Current = null; Changed?.Invoke(); } } [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private sta"
 Assets/Scripts/00_Core/ZombieManager.cs,pooling,GetObj(,317,e.gameObject); return null; } GameObject outGroundObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.ZombieOutGround); ZombieOutGround component = outGroundObject != null ? outGroundObject

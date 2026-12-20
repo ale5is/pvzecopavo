@@ -18,6 +18,7 @@ namespace Pavo.EditorAudit
     {
         private const string ScenePath = "Assets/Scenes/GameplayUI.unity";
         private const long CanvasId = 914;
+        private const long UIManagerComponentId = 5764;
         private const long ChatInputGameObjectId = 2015389939;
         private const long ChatInputComponentId = 2015389941;
         private const long AdapterComponentId = 196579842;
@@ -82,15 +83,16 @@ namespace Pavo.EditorAudit
 
             string controller = File.ReadAllText("Assets/Scripts/03_Multiplayer/ChatInput.cs");
             string adapterSource = File.ReadAllText("Assets/Scripts/03_Multiplayer/ChatInputPresentationAdapter.cs");
+            string uiManager = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
             if (!controller.Contains("OfType<IChatInputPresentation>()") ||
                 !controller.Contains("presentation = providers[0];") ||
                 !controller.Contains("private InputField InputField =>") ||
                 !adapterSource.Contains("IChatInputPresentation.InputField => inputField") ||
                 adapterSource.Contains("Awake(") || adapterSource.Contains("OnEnable("))
                 throw new InvalidOperationException("ChatInput must resolve one same-object provider without adapter lifecycle-order dependencies.");
-            string uiManager = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
-            if (!uiManager.Contains("chatInput.FocusInputField()") || uiManager.Contains("chatInput.InputField"))
-                throw new InvalidOperationException("UIManager must use the ChatInput focus command instead of reading its concrete InputField.");
+            if (!uiManager.Contains("chatInput.FocusInputField()") || uiManager.Contains("chatInput.InputField") ||
+                Regex.IsMatch(uiManager, @"(?m)^\s*\[SerializeField\]\s+public\s+GameObject\s+(?:ChatBox|OutChatBox)\s*;"))
+                throw new InvalidOperationException("UIManager must use the ChatInput focus command and must not retain null ChatBox/OutChatBox serialized bindings.");
         }
 
         private static void ValidateSavedSceneYaml()
@@ -98,10 +100,12 @@ namespace Pavo.EditorAudit
             string yaml = File.ReadAllText(ScenePath).Replace("\r\n", "\n").Replace('\r', '\n');
             string gameObject = FindYamlBlock(yaml, 1, ChatInputGameObjectId);
             string controller = FindYamlBlock(yaml, 114, ChatInputComponentId);
+            string uiManager = FindYamlBlock(yaml, 114, UIManagerComponentId);
             string adapter = FindYamlBlock(yaml, 114, AdapterComponentId);
             if (!gameObject.Contains("- component: {fileID: " + AdapterComponentId + "}") ||
                 !controller.Contains("guid: 1d6426bb21f22f0f16a425102bd671d9") ||
                 Regex.IsMatch(controller, @"(?m)^  InputField:") ||
+                Regex.IsMatch(uiManager, @"(?m)^  (?:ChatBox|OutChatBox):") ||
                 !adapter.Contains("guid: " + AdapterGuid) ||
                 !Regex.IsMatch(adapter, @"(?m)^  m_GameObject: \{fileID: " + ChatInputGameObjectId + @"\}$") ||
                 !Regex.IsMatch(adapter, @"(?m)^  inputField: \{fileID: " + InputFieldComponentId + @"\}$"))

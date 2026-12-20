@@ -47,6 +47,14 @@ class ChatInputPresentationMigrationTests(unittest.TestCase):
         self.assertIn("guid: e46a8b0d3f7c4291b5e6d8a2039c7f14", adapter)
         self.assertRegex(adapter, r"(?m)^  inputField: \{fileID: 2015389942\}$")
 
+    def test_uimanager_does_not_keep_null_chatbox_serialized_bindings(self):
+        ui_manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        self.assertNotRegex(ui_manager, r"(?m)^\s*\[SerializeField\]\s+public\s+GameObject\s+(?:ChatBox|OutChatBox)\s*;")
+        self.assertNotRegex(ui_manager, r"\b(?:ChatBox|OutChatBox)\s*\.")
+        ui_manager_yaml = self._block(114, 5764)
+        self.assertNotRegex(ui_manager_yaml, r"(?m)^  (?:ChatBox|OutChatBox):")
+        self.assertIn("null ChatBox/OutChatBox serialized bindings", self.migration)
+
     def test_editor_validator_is_registered_and_reopens_scene(self):
         self.assertIn("ChatInputPresentationMigration.ValidateCurrentProject();", self.runner)
         validate = self.migration.split("public static void ValidateCurrentProject()", 1)[1].split("private static void ValidateSourceContract()", 1)[0]
