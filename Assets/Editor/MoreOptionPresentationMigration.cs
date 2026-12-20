@@ -74,7 +74,7 @@ namespace Pavo.EditorAudit
         public static void RunBatch()
         {
             ValidateCurrentProject();
-            Debug.Log("[MoreOptionPresentationMigration] PASS: SetPanel delegates its 22 MoreOption bindings to the inactive Canvas adapter; all 19 persistent button events and saved scene identities are preserved.");
+            Debug.Log("[MoreOptionPresentationMigration] PASS: SetPanel delegates its 22 MoreOption bindings and QuickChatGroup visibility to the inactive Canvas adapter; all 19 persistent button events and saved scene identities are preserved.");
         }
 
         public static void ValidateCurrentProject()
@@ -118,7 +118,7 @@ namespace Pavo.EditorAudit
                     EditorSceneManager.SetActiveScene(previousActiveScene);
             }
 
-            Debug.Log("[MoreOptionPresentationMigration] PASS: 22 exact bindings, inactive GO653 provider, 19 persistent Button events and saved/reopened GameplayUI identities verified.");
+            Debug.Log("[MoreOptionPresentationMigration] PASS: 22 exact bindings, inactive GO653 provider, QuickChatGroup delegation, 19 persistent Button events and saved/reopened GameplayUI identities verified.");
         }
 
         private static void ValidateSourceContract()
@@ -149,6 +149,7 @@ namespace Pavo.EditorAudit
             string setPanelSource = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs").Replace("\r\n", "\n");
             string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs").Replace("\r\n", "\n");
             string gameManagerSource = File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs").Replace("\r\n", "\n");
+            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs").Replace("\r\n", "\n");
             Match awake = Regex.Match(setPanelSource,
                 @"(?s)private\s+void\s+Awake\s*\(\s*\)(?<body>.*?)\n\s*}\s*\n\s*private\s+GameObject\s+AllMoreOptionPage");
             if (!awake.Success ||
@@ -165,6 +166,19 @@ namespace Pavo.EditorAudit
                 !Regex.IsMatch(setPanelSource, @"(?m)^\s*private\s+GameObject\s+FrameDisObj\s*=>") ||
                 !setPanelSource.Contains("public bool TryGetQuickChatText(int slot, out string text)"))
                 throw new InvalidOperationException("SetPanel/adapter lifecycle or retained FrameDisObj/QuickChat accessor contract changed.");
+
+            Match quickChatVisibility = Regex.Match(setPanelSource,
+                @"(?s)public\s+void\s+SetQuickChatGroupActive\s*\(bool\s+active\)(?<body>.*?)\n\s*}");
+            Match openBattle = Regex.Match(managerSource,
+                @"(?s)public\s+void\s+OpenBattleUI\s*\(\s*\)(?<body>.*?)\n\s*}\s*\n\s*public\s+void\s+CloseBattleUI");
+            if (!quickChatVisibility.Success ||
+                !quickChatVisibility.Groups["body"].Value.Contains("MOQuickChatPage") ||
+                !quickChatVisibility.Groups["body"].Value.Contains("SetActive(active)") ||
+                !openBattle.Success || Regex.IsMatch(managerSource, @"(?m)^\s*(?:\[SerializeField\]\s*)?public\s+GameObject\s+QuickChatGroup\s*;") ||
+                !openBattle.Groups["body"].Value.Contains("SetPanel.SetQuickChatGroupActive(SetPanel.OpenQuickChat)") ||
+                openBattle.Groups["body"].Value.IndexOf("SetPanel.SetQuickChatGroupActive(SetPanel.OpenQuickChat)", StringComparison.Ordinal) >
+                    openBattle.Groups["body"].Value.IndexOf("BattleUI.SetActive(true)", StringComparison.Ordinal))
+                throw new InvalidOperationException("QuickChatGroup visibility must delegate through SetPanel's existing MOQuickChatPage adapter binding before Battle is activated; UIManager must not retain the concrete field.");
 
             Match accessor = Regex.Match(setPanelSource,
                 @"(?s)public\s+bool\s+TryGetQuickChatText\s*\(int\s+slot,\s*out\s+string\s+text\)(?<body>.*?)\n\s*}\s*\n\s*public\s+void\s+BindSeedBankSettingsContext");
@@ -206,6 +220,7 @@ namespace Pavo.EditorAudit
             string adapterBlock = FindYamlBlock(yaml, 114, AdapterId,
                 "MoreOption adapter component 196579838 is not attached yet. Prime must add it to inactive MoreOption GO653 before this validator can pass.");
             string setPanelBlock = FindYamlBlock(yaml, 114, SetPanelId);
+            string uiManagerBlock = FindYamlBlock(yaml, 114, 5764);
             string setPanelGameObjectBlock = FindYamlBlock(yaml, 1, SetPanelGameObjectId);
             string setPanelAdapterBlock = FindYamlBlock(yaml, 114, 196579859,
                 "SetPanel view adapter component 196579859 is missing from inactive GO1375.");
@@ -226,7 +241,8 @@ namespace Pavo.EditorAudit
                 !Regex.IsMatch(setPanelBlock, @"(?m)^  m_GameObject: \{fileID: " + SetPanelGameObjectId + @"\}$") ||
                 !Regex.IsMatch(setPanelTransformBlock, @"(?m)^  m_GameObject: \{fileID: " + SetPanelGameObjectId + @"\}$") ||
                 !Regex.IsMatch(setPanelTransformBlock, @"(?m)^  m_Father: \{fileID: " + CanvasTransformId + @"\}$") ||
-                !Regex.IsMatch(setPanelAdapterBlock, @"(?m)^  frameDisObj: \{fileID: " + FrameDisplayGameObjectId + @"\}$"))
+                !Regex.IsMatch(setPanelAdapterBlock, @"(?m)^  frameDisObj: \{fileID: " + FrameDisplayGameObjectId + @"\}$") ||
+                Regex.IsMatch(uiManagerBlock, @"(?m)^  QuickChatGroup:"))
                 throw new InvalidOperationException("GameplayUI must attach adapter 196579838 to inactive GO653, retain SetPanel 6204 on GO1375, and preserve FrameDisObj -> GO954.");
 
             foreach (Binding binding in Bindings)
@@ -254,6 +270,7 @@ namespace Pavo.EditorAudit
                 .Where(transform => transform.name == "MoreOption" && LocalFileId(transform.gameObject) == MoreOptionGameObjectId)
                 .Select(transform => transform.gameObject).ToArray();
             SetPanel[] setPanels = canvas.GetComponentsInChildren<SetPanel>(true);
+            UIManager[] managers = canvas.GetComponents<UIManager>();
             SetPanelViewAdapter[] setPanelAdapters = canvas.GetComponentsInChildren<SetPanelViewAdapter>(true);
             MoreOptionPresentationAdapter[] adapters = canvas.GetComponentsInChildren<MoreOptionPresentationAdapter>(true);
             IMoreOptionPresentation[] providers = canvas.GetComponentsInChildren<MonoBehaviour>(true)
@@ -262,6 +279,7 @@ namespace Pavo.EditorAudit
             if (moreOptionRoots.Length != 1 || moreOptionRoots[0].activeSelf ||
                 setPanels.Length != 1 || LocalFileId(setPanels[0]) != SetPanelId ||
                 LocalFileId(setPanels[0].gameObject) != SetPanelGameObjectId ||
+                managers.Length != 1 || new SerializedObject(managers[0]).FindProperty("QuickChatGroup") != null ||
                 setPanelAdapters.Length != 1 || LocalFileId(setPanelAdapters[0]) != 196579859 ||
                 LocalFileId(setPanelAdapters[0].gameObject) != SetPanelGameObjectId ||
                 adapters.Length != 1 || LocalFileId(adapters[0]) != AdapterId ||

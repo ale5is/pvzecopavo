@@ -31,13 +31,13 @@ Assets/Editor/BattleEntryPresentationMigration.cs,reflection,GetField(,190,"hod(
 Assets/Editor/BattleEntryPresentationMigration.cs,reflection,GetField(,191," typeof(UIManager).GetField(""shovel"", flags) != null || typeof(UIManager).GetField(""glove"", flags) != null || typeof(UIManager).GetField(""createPanel"", flags) != null) thr"
 Assets/Editor/BattleEntryPresentationMigration.cs,reflection,GetField(,192," typeof(UIManager).GetField(""glove"", flags) != null || typeof(UIManager).GetField(""createPanel"", flags) != null) throw new InvalidOperationException(""Battle-entry contract/adapter assign"
 Assets/Editor/BattleEntryPresentationMigration.cs,save-load,Saved,123,"el|glove|createPanel):"").Count != 3) throw new InvalidOperationException(""Saved/reopened GameplayUI battle-entry mismatch: adapter fileID="" + adapterFileId + "", expected="" + AdapterComponentId +"
-Assets/Editor/BattleEntryPresentationMigration.cs,component-lookup,GetComponent<UIManager>(,244,"meObject canvas = FindSingleRoot(scene, ""Canvas""); UIManager manager = canvas.GetComponent<UIManager>(); Transform battleTransform = canvas.transform.Find(""Battle""); GameObject battleRoot = battleTr"
-Assets/Editor/BattleEntryPresentationMigration.cs,component-lookup,GetComponent<BattleEntryPresentationAdapter>(,247,ull; BattleEntryPresentationAdapter adapter = battleRoot != null ? battleRoot.GetComponent<BattleEntryPresentationAdapter>() : null; Shovel shovel = FindSingle<Shovel>(scene); Glove glove = FindSingle<Glove>(scene);
+Assets/Editor/BattleEntryPresentationMigration.cs,component-lookup,GetComponent<UIManager>(,247,"meObject canvas = FindSingleRoot(scene, ""Canvas""); UIManager manager = canvas.GetComponent<UIManager>(); Transform battleTransform = canvas.transform.Find(""Battle""); GameObject battleRoot = battleTr"
+Assets/Editor/BattleEntryPresentationMigration.cs,component-lookup,GetComponent<BattleEntryPresentationAdapter>(,250,ull; BattleEntryPresentationAdapter adapter = battleRoot != null ? battleRoot.GetComponent<BattleEntryPresentationAdapter>() : null; Shovel shovel = FindSingle<Shovel>(scene); Glove glove = FindSingle<Glove>(scene);
 Assets/Editor/BattleEntryPresentationMigration.cs,contract-string,"""Assets/Scenes/GameplayUI.unity""",18,
 Assets/Editor/BattleEntryPresentationMigration.cs,contract-string,"""Could not close the temporary scene used to reopen GameplayUI.""",135,
 Assets/Editor/BattleEntryPresentationMigration.cs,contract-string,"""[BattleEntryPresentationMigration] PASS: exact inactive Battle provider, Shovel/Glove/CreatePanel bindings and saved scene identities verified.""",141,
-Assets/Editor/BattleEntryPresentationMigration.cs,contract-string,"""Expected one exact scene YAML block while moving BattleEntryPresentationAdapter.""",280,
-Assets/Editor/BattleEntryPresentationMigration.cs,contract-string,"""Could not resolve a stable scene fileID for """,306,
+Assets/Editor/BattleEntryPresentationMigration.cs,contract-string,"""Expected one exact scene YAML block while moving BattleEntryPresentationAdapter.""",283,
+Assets/Editor/BattleEntryPresentationMigration.cs,contract-string,"""Could not resolve a stable scene fileID for """,309,
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetMethod(,67,"ic | BindingFlags.NonPublic; MethodInfo playShovel = typeof(BattlePlayerList).GetMethod( ""PlayShovelAnimation"", instanceFlags, null, new[] { typeof(Vector2), typeof(int), typeo"
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetMethod(,70,"); MethodInfo adapterPlayShovel = typeof(BattlePlayerListPresentationAdapter).GetMethod( ""PlayShovelAnimation"", instanceFlags, null, new[] { typeof(Vector2), typeof(int), typeo"
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,reflection,GetMethod(,73,"ull); MethodInfo contractPlayShovel = typeof(IBattlePlayerRosterPresentation).GetMethod( ""PlayShovelAnimation"", instanceFlags, null, new[] { typeof(Vector2), typeof(int), typeo"
@@ -1228,22 +1228,22 @@ Assets/Editor/MoreOptionPresentationMigration.cs,reflection,GetMethod(,136," ada
 Assets/Editor/MoreOptionPresentationMigration.cs,reflection,GetField(,141,"(Binding binding in Bindings) { FieldInfo field = adapterType.GetField(binding.Name, flags); PropertyInfo property = contract.GetProperty(binding.Name); if (fi"
 Assets/Editor/MoreOptionPresentationMigration.cs,reflection,GetProperty(,142,"apterType.GetField(binding.Name, flags); PropertyInfo property = contract.GetProperty(binding.Name); if (field == null || !field.IsDefined(typeof(SerializeField), true) || field.FieldType !="
 Assets/Editor/MoreOptionPresentationMigration.cs,reflection,GetField(,145," == null || property.PropertyType != binding.Type || typeof(SetPanel).GetField(binding.Name, flags) != null) throw new InvalidOperationException(""MoreOption adapter binding "" + bi"
-Assets/Editor/MoreOptionPresentationMigration.cs,reflection,GetType(,279,"null ? property.objectReferenceValue : null; if (target == null || target.GetType() != binding.Type || LocalFileId(target) != binding.TargetId) throw new InvalidOperationException(""R"
-Assets/Editor/MoreOptionPresentationMigration.cs,reflection,GetType(,288,Display.objectReferenceValue == null || frameDisplay.objectReferenceValue.GetType() != typeof(GameObject) || LocalFileId(frameDisplay.objectReferenceValue) != FrameDisplayGameObjectId)
+Assets/Editor/MoreOptionPresentationMigration.cs,reflection,GetType(,297,"null ? property.objectReferenceValue : null; if (target == null || target.GetType() != binding.Type || LocalFileId(target) != binding.TargetId) throw new InvalidOperationException(""R"
+Assets/Editor/MoreOptionPresentationMigration.cs,reflection,GetType(,306,Display.objectReferenceValue == null || frameDisplay.objectReferenceValue.GetType() != typeof(GameObject) || LocalFileId(frameDisplay.objectReferenceValue) != FrameDisplayGameObjectId)
 Assets/Editor/MoreOptionPresentationMigration.cs,save-load,SaveScene,98," { ValidateLoadedScene(scene); if (!EditorSceneManager.SaveScene(scene)) throw new IOException(""Could not save GameplayUI during MoreOption presentation validation."
-Assets/Editor/MoreOptionPresentationMigration.cs,save-load,SaveUserInfo,172," Match save = Regex.Match(gameManagerSource, @""(?s)public\s+void\s+SaveUserInfo\s*\(\s*\)(?<body>.*?)\n\s*}\s*\n\s*public\s+void\s+SaveSAInfo""); if (!accessor.Success || !save.Success ||"
-Assets/Editor/MoreOptionPresentationMigration.cs,save-load,SaveSAInfo,172," @""(?s)public\s+void\s+SaveUserInfo\s*\(\s*\)(?<body>.*?)\n\s*}\s*\n\s*public\s+void\s+SaveSAInfo""); if (!accessor.Success || !save.Success || !accessor.Groups[""body""].Value.Contains(""case"
-Assets/Editor/MoreOptionPresentationMigration.cs,save-load,SaveUserInfo,188,"*\.\s*QuickChat[12]\b"")) throw new InvalidOperationException(""GameManager.SaveUserInfo must use null-preserving QuickChat1/2 accessors only; QuickChat3 remains outside persistence.""); foreach ("
-Assets/Editor/MoreOptionPresentationMigration.cs,save-load,Saved,236," "" + binding.TargetId + @""\}$"")) throw new InvalidOperationException(""Saved GameplayUI adapter reference "" + binding.Name + "" must point to exact fileID "" + binding.TargetId + ""."");"
-Assets/Editor/MoreOptionPresentationMigration.cs,save-load,Saved,238,"ex.Escape(binding.Name) + @"":"")) throw new InvalidOperationException(""Saved GameplayUI still serializes removed SetPanel field "" + binding.Name + "".""); } } private s"
-Assets/Editor/MoreOptionPresentationMigration.cs,unity-callback,Awake,163,
-Assets/Editor/MoreOptionPresentationMigration.cs,unity-callback,OnEnable,163,
+Assets/Editor/MoreOptionPresentationMigration.cs,save-load,SaveUserInfo,186," Match save = Regex.Match(gameManagerSource, @""(?s)public\s+void\s+SaveUserInfo\s*\(\s*\)(?<body>.*?)\n\s*}\s*\n\s*public\s+void\s+SaveSAInfo""); if (!accessor.Success || !save.Success ||"
+Assets/Editor/MoreOptionPresentationMigration.cs,save-load,SaveSAInfo,186," @""(?s)public\s+void\s+SaveUserInfo\s*\(\s*\)(?<body>.*?)\n\s*}\s*\n\s*public\s+void\s+SaveSAInfo""); if (!accessor.Success || !save.Success || !accessor.Groups[""body""].Value.Contains(""case"
+Assets/Editor/MoreOptionPresentationMigration.cs,save-load,SaveUserInfo,202,"*\.\s*QuickChat[12]\b"")) throw new InvalidOperationException(""GameManager.SaveUserInfo must use null-preserving QuickChat1/2 accessors only; QuickChat3 remains outside persistence.""); foreach ("
+Assets/Editor/MoreOptionPresentationMigration.cs,save-load,Saved,252," "" + binding.TargetId + @""\}$"")) throw new InvalidOperationException(""Saved GameplayUI adapter reference "" + binding.Name + "" must point to exact fileID "" + binding.TargetId + ""."");"
+Assets/Editor/MoreOptionPresentationMigration.cs,save-load,Saved,254,"ex.Escape(binding.Name) + @"":"")) throw new InvalidOperationException(""Saved GameplayUI still serializes removed SetPanel field "" + binding.Name + "".""); } } private s"
+Assets/Editor/MoreOptionPresentationMigration.cs,unity-callback,Awake,164,
+Assets/Editor/MoreOptionPresentationMigration.cs,unity-callback,OnEnable,164,
 Assets/Editor/MoreOptionPresentationMigration.cs,contract-string,"""Assets/Scenes/GameplayUI.unity""",19,
-Assets/Editor/MoreOptionPresentationMigration.cs,contract-string,"""[MoreOptionPresentationMigration] PASS: SetPanel delegates its 22 MoreOption bindings to the inactive Canvas adapter; all 19 persistent button events and saved scene identities are preserved.""",77,
-Assets/Editor/MoreOptionPresentationMigration.cs,contract-string,"""[MoreOptionPresentationMigration] PASS: 22 exact bindings, inactive GO653 provider, 19 persistent Button events and saved/reopened GameplayUI identities verified.""",121,
-Assets/Editor/MoreOptionPresentationMigration.cs,contract-string,"""A MoreOption persistent Button event no longer targets SetPanel component 6204.""",302,
-Assets/Editor/MoreOptionPresentationMigration.cs,contract-string,"""Reopened MoreOption subtree must retain exactly 19 persistent Button events; found """,306,
-Assets/Editor/MoreOptionPresentationMigration.cs,contract-string,"""Could not resolve a stable scene fileID for """,313,
+Assets/Editor/MoreOptionPresentationMigration.cs,contract-string,"""[MoreOptionPresentationMigration] PASS: SetPanel delegates its 22 MoreOption bindings and QuickChatGroup visibility to the inactive Canvas adapter; all 19 persistent button events and saved scene identities are preserved.""",77,
+Assets/Editor/MoreOptionPresentationMigration.cs,contract-string,"""[MoreOptionPresentationMigration] PASS: 22 exact bindings, inactive GO653 provider, QuickChatGroup delegation, 19 persistent Button events and saved/reopened GameplayUI identities verified.""",121,
+Assets/Editor/MoreOptionPresentationMigration.cs,contract-string,"""A MoreOption persistent Button event no longer targets SetPanel component 6204.""",320,
+Assets/Editor/MoreOptionPresentationMigration.cs,contract-string,"""Reopened MoreOption subtree must retain exactly 19 persistent Button events; found """,324,
+Assets/Editor/MoreOptionPresentationMigration.cs,contract-string,"""Could not resolve a stable scene fileID for """,331,
 Assets/Editor/MultiplayerCodePresentationMigration.cs,dynamic-dispatch,Invoke(,413,"(""Multiplayer code presentation registry has no subsystem reset.""); reset.Invoke(null, null); if (MultiplayerCodePresentationRegistry.Current != null) throw new Inva"
 Assets/Editor/MultiplayerCodePresentationMigration.cs,reflection,GetProperty(,67,"ingFlags.NonPublic; PropertyInfo presentationProperty = typeof(MultiplayerUI).GetProperty(""CodePresentation"", flags); if (portProperty != null || (legacyCodeProperty != null && legac"
 Assets/Editor/MultiplayerCodePresentationMigration.cs,reflection,GetField(,70,"legacyCodeProperty.objectReferenceValue != null) || typeof(MultiplayerUI).GetField(""codePresentationComponent"", flags) != null || presentationProperty == null || presentationProperty.Prop"
@@ -2455,10 +2455,10 @@ Assets/Editor/UIManagerFocusOverlayMigration.cs,reflection,GetField(,175,"ingFla
 Assets/Editor/UIManagerFocusOverlayMigration.cs,reflection,GetMethod(,177,"= root.AddComponent<UIManager>(); MethodInfo resolver = typeof(UIManager).GetMethod(""ResolveFocusOverlay"", privateInstance); if (resolver == null) throw new InvalidOper"
 Assets/Editor/UIManagerFocusOverlayMigration.cs,reflection,GetField(,182,"resolver.Invoke(manager, null); FieldInfo ownerField = typeof(UIManager).GetField(""focusOverlayOwner"", privateInstance); PropertyInfo overlayProperty = typeof(UIManager).GetProperty(""Foc"
 Assets/Editor/UIManagerFocusOverlayMigration.cs,reflection,GetProperty(,183,"wner"", privateInstance); PropertyInfo overlayProperty = typeof(UIManager).GetProperty(""FocusOverlay"", privateInstance); if (ownerField == null || !ReferenceEquals(ownerField.GetValue(manager"
-Assets/Editor/UIManagerFocusOverlayMigration.cs,component-lookup,GetComponent<Button>(,270,"andBtn"").objectReferenceValue; Button lastStandButton = lastStandButtonObject.GetComponent<Button>(); if (lastStandButton == null || lastStandButton.onClick.GetPersistentEventCount() != 1 ||"
+Assets/Editor/UIManagerFocusOverlayMigration.cs,component-lookup,GetComponent<Button>(,271,"andBtn"").objectReferenceValue; Button lastStandButton = lastStandButtonObject.GetComponent<Button>(); if (lastStandButton == null || lastStandButton.onClick.GetPersistentEventCount() != 1 ||"
 Assets/Editor/UIManagerFocusOverlayMigration.cs,contract-string,"""Assets/Scenes/GameplayUI.unity""",19,
 Assets/Editor/UIManagerFocusOverlayMigration.cs,contract-string,"""Expected one exact scene YAML block while moving UIFocusOverlayAdapter.""",135,
-Assets/Editor/UIManagerFocusOverlayMigration.cs,contract-string,"""Could not resolve a stable scene fileID for """,305,
+Assets/Editor/UIManagerFocusOverlayMigration.cs,contract-string,"""Could not resolve a stable scene fileID for """,306,
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,reflection,GetField(,13,"indingFlags.NonPublic; FieldInfo registryField = typeof(UIPlantCardAnimation).GetField( ""animationRegistry"", privateInstance); FieldInfo pooledField = typeof(UIPlantCardAnimation)"
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,reflection,GetField(,15,"stry"", privateInstance); FieldInfo pooledField = typeof(UIPlantCardAnimation).GetField( ""isPooled"", privateInstance); FieldInfo activeAnimationsField = typeof(SeedBankAuxiliaryPre"
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,reflection,GetField(,17," FieldInfo activeAnimationsField = typeof(SeedBankAuxiliaryPresentationAdapter).GetField( ""activeCardAnimations"", privateInstance); if (registryField == null || !registryField.IsNo"
@@ -3109,11 +3109,11 @@ Assets/Scripts/00_Core/Sun.cs,component-lookup,GetComponent<SphereCollider>(,71,
 Assets/Scripts/00_Core/Sun.cs,unity-callback,Awake,69,
 Assets/Scripts/00_Core/Sun.cs,unity-callback,Update,84,
 Assets/Scripts/00_Core/Sun.cs,unity-callback,OnMouseOver,94,
-Assets/Scripts/00_Core/UIManager.cs,coroutine,StartCoroutine(,224,(OutChatBox != null) { OutChatBox.SetActive(true); } StartCoroutine(InitializeBattleUIOnSceneStart()); } private IEnumerator InitializeBattleUIOnSceneStart() { if (Bat
-Assets/Scripts/00_Core/UIManager.cs,unity-callback,Awake,102,
-Assets/Scripts/00_Core/UIManager.cs,unity-callback,Start,199,
-Assets/Scripts/00_Core/UIManager.cs,unity-callback,Update,247,
-Assets/Scripts/00_Core/UIManager.cs,unity-callback,OnDestroy,291,
+Assets/Scripts/00_Core/UIManager.cs,coroutine,StartCoroutine(,223,(OutChatBox != null) { OutChatBox.SetActive(true); } StartCoroutine(InitializeBattleUIOnSceneStart()); } private IEnumerator InitializeBattleUIOnSceneStart() { if (Bat
+Assets/Scripts/00_Core/UIManager.cs,unity-callback,Awake,101,
+Assets/Scripts/00_Core/UIManager.cs,unity-callback,Start,198,
+Assets/Scripts/00_Core/UIManager.cs,unity-callback,Update,246,
+Assets/Scripts/00_Core/UIManager.cs,unity-callback,OnDestroy,290,
 Assets/Scripts/00_Core/WeatherWorldPresentationRegistry.cs,dynamic-dispatch,Invoke(,18,presentation)) return false; Current = presentation; Changed?.Invoke(); return true; } public static void Unregister(IWeatherWorldPresentation presentation) { i
 Assets/Scripts/00_Core/WeatherWorldPresentationRegistry.cs,dynamic-dispatch,Invoke(,27,"Equals(Current, presentation)) { Current = null; Changed?.Invoke(); } } [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private sta"
 Assets/Scripts/00_Core/ZombieManager.cs,pooling,GetObj(,317,e.gameObject); return null; } GameObject outGroundObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.ZombieOutGround); ZombieOutGround component = outGroundObject != null ? outGroundObject
@@ -3775,22 +3775,22 @@ Assets/Scripts/05_UI/SeedChooser.cs,unity-callback,OnDisable,243,
 Assets/Scripts/05_UI/SeedChooser.cs,unity-callback,OnDestroy,248,
 Assets/Scripts/05_UI/SeedChooser.cs,unity-callback,Update,256,
 Assets/Scripts/05_UI/SeedChooser.cs,contract-string,"""[SeedChooser] Prepare blocked: required network, profile, or UI references are missing.""",565,
-Assets/Scripts/05_UI/SetPanel.cs,coroutine,StartCoroutine(,680,"rEmpty(text) && ChatInput.Instance != null) { StartCoroutine(WaitLimit()); ChatInput.Instance.SendMessageToAll( text, true"
+Assets/Scripts/05_UI/SetPanel.cs,coroutine,StartCoroutine(,687,"rEmpty(text) && ChatInput.Instance != null) { StartCoroutine(WaitLimit()); ChatInput.Instance.SendMessageToAll( text, true"
 Assets/Scripts/05_UI/SetPanel.cs,save-load,SaveClass,4,using System.Collections; using System.Collections.Generic; using System.Linq; using SaveClass; using UnityEngine; using UnityEngine.UI; public class SetPanel : MonoBehaviour { [System.NonSerialized] private I
-Assets/Scripts/05_UI/SetPanel.cs,save-load,SaveSetting,268,uttonSound(); if (GameManager.Instance != null) GameManager.Instance.SaveSetting(); } private void PlayButtonSound() { if (AudioManager.Instance == null || GameManager
-Assets/Scripts/05_UI/SetPanel.cs,save-load,SaveSetting,344, PlayButtonSound(); if (!show) { GameManager.Instance.SaveSetting(); if (!GameManager.Instance.isOnline) { SetGameSpeed(); if (
-Assets/Scripts/05_UI/SetPanel.cs,save-load,SaveInit,443," SoundSlider.value, MusicSlider.value ); } public void SaveInit(SettingSave save) { if (save == null) return; float bgmVolume = float.IsNaN(save.bgmVo"
-Assets/Scripts/05_UI/SetPanel.cs,save-load,SaveUserInfo,716," { if (GameManager.Instance != null) GameManager.Instance.SaveUserInfo(); SetActive(AllMoreOptionPage, false); } else { InitMoreOption();"
-Assets/Scripts/05_UI/SetPanel.cs,save-load,LoadStats,737,isticsPage); if (StatsManager.Instance != null) StatsManager.Instance.LoadStats(); PlayButtonSound(); } public void OpenHardPage() { SetMorePage(MOHardPage); Play
-Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponent<RectTransform>(,161,|| RainFogBt == null) return; RectTransform templateRect = RainFogBt.GetComponent<RectTransform>(); if (templateRect == null) return; GameObject buttonObject = new GameObject(
-Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponent<RectTransform>(,173,"), typeof(Button) ); RectTransform buttonRect = buttonObject.GetComponent<RectTransform>(); buttonRect.SetParent(MOGraphicsPage.transform, false); buttonRect.anchorMin = templateRect.anchorMin;"
-Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponent<Image>(,186,RuntimePlatform.Android ? -52f : -145f ); Image image = buttonObject.GetComponent<Image>(); image.sprite = RainFogBt.sprite; image.color = RainFogBt.color; image.type = RainFogBt.type;
-Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponent<Button>(,193,preserveAspect; image.raycastTarget = true; Button button = buttonObject.GetComponent<Button>(); Button templateButton = RainFogBt.GetComponent<Button>(); if (templateButton != null) {
-Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponent<Button>(,194,n button = buttonObject.GetComponent<Button>(); Button templateButton = RainFogBt.GetComponent<Button>(); if (templateButton != null) { button.transition = templateButton.transition;
-Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponentInChildren<Text>(,207,erformance); MaximumPerformanceBt = image; Text templateText = RainFogBt.GetComponentInChildren<Text>(true); if (templateText != null) { GameObject labelObject = Instantiate( tem
-Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponent<Text>(,216,"Object.name = ""MaximumPerformanceLabel""; MaximumPerformanceText = labelObject.GetComponent<Text>(); if (MaximumPerformanceText != null) { MaximumPerformanceText.text = ""Máximo r"
+Assets/Scripts/05_UI/SetPanel.cs,save-load,SaveSetting,275,uttonSound(); if (GameManager.Instance != null) GameManager.Instance.SaveSetting(); } private void PlayButtonSound() { if (AudioManager.Instance == null || GameManager
+Assets/Scripts/05_UI/SetPanel.cs,save-load,SaveSetting,351, PlayButtonSound(); if (!show) { GameManager.Instance.SaveSetting(); if (!GameManager.Instance.isOnline) { SetGameSpeed(); if (
+Assets/Scripts/05_UI/SetPanel.cs,save-load,SaveInit,450," SoundSlider.value, MusicSlider.value ); } public void SaveInit(SettingSave save) { if (save == null) return; float bgmVolume = float.IsNaN(save.bgmVo"
+Assets/Scripts/05_UI/SetPanel.cs,save-load,SaveUserInfo,723," { if (GameManager.Instance != null) GameManager.Instance.SaveUserInfo(); SetActive(AllMoreOptionPage, false); } else { InitMoreOption();"
+Assets/Scripts/05_UI/SetPanel.cs,save-load,LoadStats,744,isticsPage); if (StatsManager.Instance != null) StatsManager.Instance.LoadStats(); PlayButtonSound(); } public void OpenHardPage() { SetMorePage(MOHardPage); Play
+Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponent<RectTransform>(,168,|| RainFogBt == null) return; RectTransform templateRect = RainFogBt.GetComponent<RectTransform>(); if (templateRect == null) return; GameObject buttonObject = new GameObject(
+Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponent<RectTransform>(,180,"), typeof(Button) ); RectTransform buttonRect = buttonObject.GetComponent<RectTransform>(); buttonRect.SetParent(MOGraphicsPage.transform, false); buttonRect.anchorMin = templateRect.anchorMin;"
+Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponent<Image>(,193,RuntimePlatform.Android ? -52f : -145f ); Image image = buttonObject.GetComponent<Image>(); image.sprite = RainFogBt.sprite; image.color = RainFogBt.color; image.type = RainFogBt.type;
+Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponent<Button>(,200,preserveAspect; image.raycastTarget = true; Button button = buttonObject.GetComponent<Button>(); Button templateButton = RainFogBt.GetComponent<Button>(); if (templateButton != null) {
+Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponent<Button>(,201,n button = buttonObject.GetComponent<Button>(); Button templateButton = RainFogBt.GetComponent<Button>(); if (templateButton != null) { button.transition = templateButton.transition;
+Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponentInChildren<Text>(,214,erformance); MaximumPerformanceBt = image; Text templateText = RainFogBt.GetComponentInChildren<Text>(true); if (templateText != null) { GameObject labelObject = Instantiate( tem
+Assets/Scripts/05_UI/SetPanel.cs,component-lookup,GetComponent<Text>(,223,"Object.name = ""MaximumPerformanceLabel""; MaximumPerformanceText = labelObject.GetComponent<Text>(); if (MaximumPerformanceText != null) { MaximumPerformanceText.text = ""Máximo r"
 Assets/Scripts/05_UI/SetPanel.cs,unity-callback,Awake,51,
-Assets/Scripts/05_UI/SetPanel.cs,unity-callback,Start,144,
+Assets/Scripts/05_UI/SetPanel.cs,unity-callback,Start,151,
 Assets/Scripts/05_UI/Shovel.cs,spatial,GetGridByWorldPos(,274,{ if (!PvPSelector.Instance.IsSameTeam(applicant)) { grid = MapManager.Instance.GetGridByWorldPos(MyTool.ReverseX(grid.Position)); ClickedPos = MyTool.ReverseX(ClickedPos); } if (grid.CurrPlantBase != null &&
 Assets/Scripts/05_UI/Shovel.cs,unity-callback,Awake,61,
 Assets/Scripts/05_UI/Shovel.cs,unity-callback,OnDestroy,68,

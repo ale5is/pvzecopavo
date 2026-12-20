@@ -99,6 +99,13 @@ public class SetPanel : MonoBehaviour
     private InputField QuickChat2 => moreOptionPresentation != null ? moreOptionPresentation.QuickChat2 : null;
     private InputField QuickChat3 => moreOptionPresentation != null ? moreOptionPresentation.QuickChat3 : null;
 
+    public void SetQuickChatGroupActive(bool active)
+    {
+        GameObject quickChatPage = MOQuickChatPage;
+        if (quickChatPage != null)
+            quickChatPage.SetActive(active);
+    }
+
     public bool TryGetQuickChatText(int slot, out string text)
     {
         switch (slot)

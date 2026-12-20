@@ -889,6 +889,7 @@ REMOVED_FIELDS = {
     ("UIManager", "LogPanel"),
     ("UIManager", "OutChatBox"),
     ("UIManager", "OverPanel"),
+    ("UIManager", "QuickChatGroup"),
     ("UIManager", "audioManager"),
     ("UIManager", "gameManager"),
     ("SeedChooser", "lv"),
@@ -918,7 +919,6 @@ PRESERVED_FIELDS = (
     ("UIManager", "LastStandBtn", "UnityEngine.GameObject", "Canvas/Battle/LastStandBtn", "1022", "Battle"),
     ("UIManager", "chatInput", "ChatInput", "Canvas/Chatbox/InputField", "2015389941", "Chatbox"),
     ("UIManager", "OpenChatButton", "UnityEngine.GameObject", "Canvas/OpenChatBtn", "539", "OpenChatBtn"),
-    ("UIManager", "QuickChatGroup", "UnityEngine.GameObject", "Canvas/MoreOption/QuickChatPage", "69", "MoreOption"),
 )
 
 

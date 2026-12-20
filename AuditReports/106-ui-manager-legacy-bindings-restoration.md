@@ -35,3 +35,11 @@ The following six references were restored to their original same-scene targets:
 - The single JSON parse error logged during `ProfileStorageServiceMigration.ValidateFilesystemRoundTrips` is from its intentional malformed-profile negative fixture; the migration and full batch audit both passed.
 - Evidence: `AuditReports/42-scene-reference-graph.csv`, `AuditReports/UnityEditor/00-summary.md` and `Logs/PvZ-full-audit-2026-12-20-uimanager-bindings.log`.
 - No Player build or broad gameplay Play Mode parity run was performed.
+
+## Follow-up: QuickChatGroup ownership moved to MoreOption — 2026-12-20
+
+- Removed the duplicate `UIManager.QuickChatGroup` serialized reference to GameObject `69`. The exact same target is already owned by `MoreOptionPresentationAdapter.MOQuickChatPage` on inactive MoreOption GO `653`.
+- Added `SetPanel.SetQuickChatGroupActive(bool)`, which delegates through the existing `MOQuickChatPage` view property. `UIManager.OpenBattleUI()` calls this method at the original QuickChat visibility point, after battle-entry preparation and before `BattleUI.SetActive(true)`.
+- `UIManager` now retains five restored active scene bindings (`BattleUI`, `SetPanel`, `LastStandBtn`, `chatInput`, `OpenChatButton`); `ChatBox` and `OutChatBox` remain intentionally null. The MoreOption validator checks the existing GO69 binding and rejects any serialized `QuickChatGroup` field on UIManager.
+- The Canvas field inventory removes the obsolete UIManager row after exact graph regeneration; the MoreOption adapter's existing `MOQuickChatPage` row remains the sole owner. See `AuditReports/111-quick-chat-group-moreoption-owner.md`.
+- Final validation: Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch` PASS, exit code 0; MoreOption and UIManager focus-overlay validators pass. Full Python Tools suite **876/876 PASS**, `compileall Tools`, static audit and `git diff --check` PASS. The current UIManager retains five restored active bindings; the six-field table above records the earlier restoration state before the later QuickChatGroup de-duplication.

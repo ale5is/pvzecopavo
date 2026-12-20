@@ -32937,7 +32937,6 @@
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","LastStandBtn","LastStandBtn","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","chatInput","InputField","ChatInput","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","OpenChatButton","OpenChatBtn","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","UIManager","QuickChatGroup","QuickChatPage","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","MultiplayerUI","Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas","MultiplayerUI","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","MultiplayerUI","m_Script","MultiplayerUI","UnityEditor.MonoScript","Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs","9748ec54d7a6ba24ba61dfececd7376a",11500000,serialized-reference

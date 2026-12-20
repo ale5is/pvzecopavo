@@ -48,8 +48,8 @@ Read-only Python audit; no Unity Editor or project assets modified.
 - GLES2 shader compatibility report: 10-gles2-shader-compatibility.csv
 
 ## Additional architecture closure indexes
-- Unity serialized field candidates: 2418
-- Public/protected method callsite candidates: 2809
+- Unity serialized field candidates: 2417
+- Public/protected method callsite candidates: 2810
 - Type inheritance/interface declarations: 810
 - Potential expensive operations inside Update/FixedUpdate/LateUpdate: 38
 - These are static navigation aids; public call counts do not prove dead code and frame candidates do not prove performance regressions.

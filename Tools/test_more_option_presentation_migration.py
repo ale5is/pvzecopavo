@@ -10,6 +10,7 @@ SCENE = ASSETS / "Scenes/GameplayUI.unity"
 ADAPTER = ASSETS / "Scripts/05_UI/MoreOptionPresentationAdapter.cs"
 SET_PANEL = ASSETS / "Scripts/05_UI/SetPanel.cs"
 GAME_MANAGER = ASSETS / "Scripts/00_Core/GameManager.cs"
+UI_MANAGER = ASSETS / "Scripts/00_Core/UIManager.cs"
 
 ADAPTER_GUID = "0c3f851ad25c4b5d93e9eda795ba442a"
 EXPECTED_BINDINGS = {
@@ -46,6 +47,7 @@ class MoreOptionPresentationMigrationTests(unittest.TestCase):
         cls.adapter = ADAPTER.read_text(encoding="utf-8")
         cls.set_panel = SET_PANEL.read_text(encoding="utf-8")
         cls.game_manager = GAME_MANAGER.read_text(encoding="utf-8")
+        cls.ui_manager = UI_MANAGER.read_text(encoding="utf-8")
 
     def test_validator_and_meta_are_present_with_unique_stable_identity(self):
         meta = Path(str(VALIDATOR) + ".meta").read_text(encoding="utf-8")
@@ -146,6 +148,32 @@ class MoreOptionPresentationMigrationTests(unittest.TestCase):
         self.assertIn("TryGetQuickChatText(1, out string quickChat1)", save)
         self.assertIn("TryGetQuickChatText(2, out string quickChat2)", save)
         self.assertNotIn("TryGetQuickChatText(3", save)
+
+    def test_quick_chat_group_visibility_uses_the_existing_more_option_adapter_binding(self):
+        method = re.search(
+            r"(?s)public\s+void\s+SetQuickChatGroupActive\s*\(bool\s+active\)(?P<body>.*?)\n\s*}",
+            self.set_panel,
+        )
+        self.assertIsNotNone(method)
+        self.assertIn("MOQuickChatPage", method.group("body"))
+        self.assertIn("SetActive(active)", method.group("body"))
+        self.assertIn("[SerializeField] private GameObject MOQuickChatPage;", self.adapter)
+        self.assertNotRegex(self.ui_manager, r"(?m)^\s*(?:\[SerializeField\]\s*)?public\s+GameObject\s+QuickChatGroup\s*;")
+        manager_block = re.search(r"(?ms)^--- !u!114 &5764\n.*?(?=^--- !u!|\Z)", self.scene)
+        self.assertIsNotNone(manager_block)
+        self.assertNotRegex(manager_block.group(0), r"(?m)^  QuickChatGroup:")
+        open_battle = re.search(
+            r"(?s)public\s+void\s+OpenBattleUI\s*\(\s*\)(?P<body>.*?)\n\s*}\s*\n\s*public\s+void\s+CloseBattleUI",
+            self.ui_manager,
+        )
+        self.assertIsNotNone(open_battle)
+        self.assertIn("SetPanel.SetQuickChatGroupActive(SetPanel.OpenQuickChat)", open_battle.group("body"))
+        self.assertLess(
+            open_battle.group("body").index("SetPanel.SetQuickChatGroupActive(SetPanel.OpenQuickChat)"),
+            open_battle.group("body").index("BattleUI.SetActive(true)"),
+        )
+        self.assertIn('File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs")', self.validator)
+        self.assertIn("Regex.IsMatch(uiManagerBlock, @\"(?m)^  QuickChatGroup:\")", self.validator)
 
     def test_persistent_button_event_validation_requires_exact_19_targets(self):
         self.assertIn("persistentCalls != 19", self.validator)

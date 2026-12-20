@@ -218,11 +218,14 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("Could not isolate the UIManager.OpenBattleUI compatibility wrapper.");
             string openBattleBody = managerSource.Substring(openBattleMethod, closeBattleMethod - openBattleMethod);
             int delegation = openBattleBody.IndexOf("battleEntryPresentationOwner?.OpenBattleUI()", StringComparison.Ordinal);
-            int quickChat = openBattleBody.IndexOf("QuickChatGroup.SetActive(SetPanel.OpenQuickChat)", StringComparison.Ordinal);
+            int quickChat = openBattleBody.IndexOf("SetPanel.SetQuickChatGroupActive(SetPanel.OpenQuickChat)", StringComparison.Ordinal);
             int battleActivation = openBattleBody.IndexOf("BattleUI.SetActive(true)", StringComparison.Ordinal);
             if (delegation < 0 || quickChat <= delegation || battleActivation <= quickChat ||
                 lvManagerSource.Split(new[] { "UIManager.Instance.OpenBattleUI();" }, StringSplitOptions.None).Length - 1 != 2)
-                throw new InvalidOperationException("UIManager/OpenBattleUI compatibility order or the two LVManager callsites changed.");
+                throw new InvalidOperationException("UIManager/OpenBattleUI compatibility order changed: delegation=" + delegation +
+                    ", QuickChat delegate=" + quickChat + ", Battle activation=" + battleActivation +
+                    ", LVManager callsites=" + (lvManagerSource.Split(new[] { "UIManager.Instance.OpenBattleUI();" }, StringSplitOptions.None).Length - 1) +
+                    ", method range=" + openBattleMethod + ".." + closeBattleMethod + ".");
 
             string[] scriptPaths = Directory.GetFiles("Assets/Scripts", "*.cs", SearchOption.AllDirectories);
             Regex removedFieldConsumer = new Regex(@"UIManager\s*\.\s*Instance\s*\.\s*(shovel|glove|createPanel)\b");

@@ -66,7 +66,7 @@ class BattleEntryPresentationPortTests(unittest.TestCase):
         close_battle = self.manager.index("public void CloseBattleUI()", open_battle)
         body = self.manager[open_battle:close_battle]
         delegation = body.index("battleEntryPresentationOwner?.OpenBattleUI()")
-        quick_chat = body.index("QuickChatGroup.SetActive(SetPanel.OpenQuickChat)")
+        quick_chat = body.index("SetPanel.SetQuickChatGroupActive(SetPanel.OpenQuickChat)")
         battle_ui = body.index("BattleUI.SetActive(true)")
         self.assertLess(delegation, quick_chat)
         self.assertLess(quick_chat, battle_ui)

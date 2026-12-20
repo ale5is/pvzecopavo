@@ -22,3 +22,11 @@ The 22 references retain their exact original targets: seven page/root GameObjec
 - The same `ProjectAuditRunner.RunBatch` completed successfully with chooser and all existing validators: 13 scenes and 250 prefabs inspected, zero Missing Scripts, two known unresolved original SWF references.
 - Full Python suite after the subsequent AddUser/EditUser/ChooseSave/ChatInput ports: 696/696 PASS; `compileall Tools`: PASS. SCRIPT_MAP: 688 current C# paths, zero missing metadata GUIDs or catalog rows.
 - No Play Mode, Player build, or visual-parity claim is made by this Editor/YAML validation.
+
+## QuickChatGroup ownership follow-up — 2026-12-20
+
+- Removed the duplicate `UIManager.QuickChatGroup` serialized field and its reference to GameObject `69`. The exact same target is already owned by `MoreOptionPresentationAdapter.MOQuickChatPage` on inactive MoreOption GO `653`; no second view field or scene object was introduced.
+- `SetPanel.SetQuickChatGroupActive(bool)` delegates to the existing adapter property. `UIManager.OpenBattleUI()` invokes it at the original position after battle-entry preparation and before `BattleUI.SetActive(true)`. The 19 persistent MoreOption Button events still target SetPanel component `6204`.
+- The Canvas field inventory falls from 421 to **420 rows**; cross-subtree dependencies fall from **23 pairs / 25 edges** to **22 / 24**. The MoreOption adapter remains the sole serialized owner of GO69.
+- Focused Python: MoreOption migration **14/14**, SetPanel/MoreOption port **7/7**, UIManager focus-overlay migration **5/5**, BattleEntry port **7/7**, field inventory **6/6**, dependency matrix **3/3** PASS. Full Tools suite: **876/876 PASS**; `compileall Tools`, static audit and `git diff --check`: PASS.
+- Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS, exit code 0. MoreOption, UIManager focus-overlay, BattleEntry, chooser, chooser-panel and Shovel validators passed; see `AuditReports/111-quick-chat-group-moreoption-owner.md` and `Logs/PvZ-full-audit-2026-12-20-quickchat-moreoption-pass2.log`.

@@ -154,7 +154,7 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
 
         original_rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
         live_fields = {
-            "BattleUI", "SetPanel", "LastStandBtn", "chatInput", "OpenChatButton", "QuickChatGroup",
+            "BattleUI", "SetPanel", "LastStandBtn", "chatInput", "OpenChatButton",
         }
         missing_rows = [
             row for row in original_rows
@@ -174,7 +174,6 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
             "LastStandBtn": ("Canvas/Battle/LastStandBtn", "1022"),
             "chatInput": ("Canvas/Chatbox/InputField", "2015389941"),
             "OpenChatButton": ("Canvas/OpenChatBtn", "539"),
-            "QuickChatGroup": ("Canvas/MoreOption/QuickChatPage", "69"),
         }
         manager_rows = {
             row["source_property"]: row
@@ -186,6 +185,7 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
             self.assertEqual(target_id, manager_rows[field]["target_fileids"])
         self.assertNotIn("ChatBox", manager_rows)
         self.assertNotIn("OutChatBox", manager_rows)
+        self.assertNotIn("QuickChatGroup", manager_rows)
 
         second, changed_again = TOOL.refresh_text(updated, graph_rows)
         self.assertFalse(changed_again)

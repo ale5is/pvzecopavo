@@ -231,8 +231,8 @@ namespace Pavo.EditorAudit
                 !manager.Contains("ChatBox: {fileID: 0}") ||
                 !manager.Contains("OutChatBox: {fileID: 0}") ||
                 !manager.Contains("OpenChatButton: {fileID: 539}") ||
-                !manager.Contains("QuickChatGroup: {fileID: 69}"))
-                throw new InvalidOperationException("GameplayUI must keep the original focus adapter, restore six active UIManager bindings and leave the two chat roots unbound for their presentation providers.");
+                Regex.IsMatch(manager, @"(?m)^  QuickChatGroup:"))
+                throw new InvalidOperationException("GameplayUI must keep the original focus adapter, restore five active UIManager bindings, delegate QuickChatGroup to MoreOption, and leave the two chat roots unbound for their presentation providers.");
         }
 
         private static void ValidateLoadedScene(Scene scene)
@@ -262,7 +262,8 @@ namespace Pavo.EditorAudit
             RequireReference(manager, "LastStandBtn", typeof(GameObject), 1022, "LastStandBtn");
             RequireReference(manager, "chatInput", typeof(ChatInput), 2015389941, null);
             RequireReference(manager, "OpenChatButton", typeof(GameObject), 539, "OpenChatBtn");
-            RequireReference(manager, "QuickChatGroup", typeof(GameObject), 69, "QuickChatPage");
+            if (manager.FindProperty("QuickChatGroup") != null)
+                throw new InvalidOperationException("UIManager must not serialize QuickChatGroup; SetPanel delegates to the existing MoreOption adapter binding.");
             RequireNullReference(manager, "ChatBox");
             RequireNullReference(manager, "OutChatBox");
 

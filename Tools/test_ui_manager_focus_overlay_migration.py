@@ -59,10 +59,11 @@ class UIManagerFocusOverlayMigrationTests(unittest.TestCase):
             "LastStandBtn": 1022,
             "chatInput": 2015389941,
             "OpenChatButton": 539,
-            "QuickChatGroup": 69,
         }
         for field, file_id in expected.items():
             self.assertIn(f"{field}: {{fileID: {file_id}}}", manager)
+        self.assertNotIn("QuickChatGroup:", manager)
+        self.assertIn('FindProperty("QuickChatGroup") != null', self.editor)
         self.assertIn("ChatBox: {fileID: 0}", manager)
         self.assertIn("OutChatBox: {fileID: 0}", manager)
         self.assertIn('RequireReference(manager, "BattleUI", typeof(GameObject), 1153, "Battle")', self.editor)

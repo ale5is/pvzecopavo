@@ -42,7 +42,6 @@ public class UIManager : MonoBehaviour
     [SerializeField] public GameObject ChatBox;
     [SerializeField] public GameObject OutChatBox;
     [SerializeField] public GameObject OpenChatButton;
-    [SerializeField] public GameObject QuickChatGroup;
 
     private bool isChatBoxOpen;
 
@@ -446,9 +445,9 @@ public class UIManager : MonoBehaviour
     {
         battleEntryPresentationOwner?.OpenBattleUI();
 
-        if (QuickChatGroup != null && SetPanel != null)
+        if (SetPanel != null)
         {
-            QuickChatGroup.SetActive(SetPanel.OpenQuickChat);
+            SetPanel.SetQuickChatGroupActive(SetPanel.OpenQuickChat);
         }
 
         if (BattleUI != null)

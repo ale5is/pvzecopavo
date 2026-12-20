@@ -48336,7 +48336,6 @@ MonoBehaviour:
   ChatBox: {fileID: 0}
   OutChatBox: {fileID: 0}
   OpenChatButton: {fileID: 539}
-  QuickChatGroup: {fileID: 69}
 --- !u!114 &5772
 MonoBehaviour:
   m_ObjectHideFlags: 0

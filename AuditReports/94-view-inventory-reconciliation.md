@@ -50,3 +50,11 @@ The three reconciled ports preserve the existing scene objects and adapters: Fla
 - `BattleEntryPresentationAdapter` component `1776070185` now lives on inactive Battle GO `1153`; its Shovel `4912`, Glove `5019` and CreatePanel `5274` references are preserved. `UIManager.ResolveBattleEntryPresentation()` discovers it with the inactive-inclusive hierarchy scan and caches it before Battle activation.
 - The Shovel edge is internal to Battle; Glove and CreatePanel remain explicit cross-subtree call-outs. The 421-row Canvas field inventory now records source path `Canvas/Battle`, and the cross-subtree matrix falls from **24 pairs / 26 edges** to **23 pairs / 25 edges**. Canvas groups remain **28**.
 - See `AuditReports/110-battle-entry-adapter-battle-root.md` for the exact move, resolver fixture and validation evidence.
+
+## QuickChatGroup duplicate reference removed — 2026-12-20
+
+- Removed `UIManager.QuickChatGroup` (GO `69`) because `MoreOptionPresentationAdapter.MOQuickChatPage` already owns that exact target. `SetPanel.SetQuickChatGroupActive(bool)` delegates to the existing view adapter, and UIManager preserves the call position before Battle activation.
+- UIManager's six previously restored bindings are now five; the two chat roots remain null. The exact Canvas field inventory removes the duplicate UIManager row while retaining the MoreOption adapter row.
+- Cross-subtree matrix moves from **23 pairs / 25 edges** to **22 pairs / 24 edges**; Canvas groups remain **28**. See `AuditReports/111-quick-chat-group-moreoption-owner.md` for validation.
+- Focused Python: MoreOption **14/14**, SetPanel/MoreOption **7/7**, UIManager focus-overlay **5/5**, BattleEntry **7/7**, inventory **6/6**, matrix **3/3** PASS. Full Tools suite: **876/876 PASS**; `compileall Tools`, static audit and `git diff --check`: PASS.
+- Full Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: PASS, exit code 0; 770 MonoScripts, 250 prefabs, 13 scenes, zero Missing Scripts, two existing missing serialized references and zero unresolved persistent UnityEvent methods. Evidence: `AuditReports/111-quick-chat-group-moreoption-owner.md` and `Logs/PvZ-full-audit-2026-12-20-quickchat-moreoption-pass2.log`.

@@ -686,7 +686,6 @@ Assets/Scripts/00_Core/UIManager.cs,chatInput,ChatInput,public,,SerializeField,4
 Assets/Scripts/00_Core/UIManager.cs,ChatBox,GameObject,public,,SerializeField,42,[SerializeField]
 Assets/Scripts/00_Core/UIManager.cs,OutChatBox,GameObject,public,,SerializeField,43,[SerializeField]
 Assets/Scripts/00_Core/UIManager.cs,OpenChatButton,GameObject,public,,SerializeField,44,[SerializeField]
-Assets/Scripts/00_Core/UIManager.cs,QuickChatGroup,GameObject,public,,SerializeField,45,[SerializeField]
 Assets/Scripts/00_Core/ZombieManager.cs,zombies,List<ZombieBase>,private,,SerializeField,12,[SerializeField]
 Assets/Scripts/00_Core/ZombieManager.cs,hypnoZombies,List<ZombieBase>,private,,SerializeField,15,[SerializeField]
 Assets/Scripts/00_Core/ZombieManager.cs,ZombieInvincible,bool,public,,public-field-candidate,24,

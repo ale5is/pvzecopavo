@@ -417,3 +417,24 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 - Exact scene graph remains 13,219 rows / 9,301 scene-object edges / 3,914 asset references; component index remains 5,161 rows / 1,636 GameObjects / 5,158 components. No cross-scene references were introduced.
 - Focused Python: ChooserPresentationMigration 6/6, ChooserPanel view 8/8, field inventory refresh 4/4, scene dependency matrix 3/3, SCRIPT_MAP 11/11, GameplayUI scene 5/5 PASS. Full Tools suite: **872/872 PASS**; `compileall Tools` and `git diff --check`: PASS.
 - Evidence: `AuditReports/108-chooser-adapter-battle-root.md`, `AuditReports/69-chooser-presentation.md`, `AuditReports/95-chooser-panel-presentation.md`, `AuditReports/40-canvas-script-field-dependency-audit.csv`, `AuditReports/42-scene-reference-graph.csv` and `Logs/PvZ-full-audit-2026-12-20-chooser-root-pass2.log`.
+
+## Focus overlay adapter moved onto inactive BackPanel — 2026-12-20
+
+- Preserved `UIFocusOverlayAdapter` component `196579831` and moved its owner from Canvas GO `914` to inactive BackPanel GO `1243`. UIManager discovers it with `GetComponentsInChildren<MonoBehaviour>(true)` and retains the cached interface; BackPanel visual/layout state and public Open/Close facades remain unchanged.
+- Deleted the obsolete `UIFocusOverlayMigration.cs` tool that still wrote the removed `focusOverlayComponent` field. Cross-subtree matrix after the move: **24 pairs / 26 edges**; Canvas groups **28**. Full Python suite at that stage: **873/873 PASS**; Unity ProjectAuditRunner PASS.
+- Evidence: `AuditReports/109-ui-focus-overlay-backpanel-root.md`, `AuditReports/91-ui-manager-focus-overlay.md` and `Logs/PvZ-full-audit-2026-12-20-backpanel-root.log`.
+
+## Battle-entry adapter moved onto inactive Battle — 2026-12-20
+
+- Preserved `BattleEntryPresentationAdapter` component `1776070185` and moved it from Canvas GO `914` to inactive Battle GO `1153`. Shovel `4912`, Glove `5019` and CreatePanel `5274` references remain exact.
+- `UIManager.Awake` calls `ResolveBattleEntryPresentation()`, which discovers the provider with `GetComponentsInChildren<MonoBehaviour>(true)` before Battle activation. The adapter has no Awake/OnEnable/OnDisable callbacks; the existing dispatch order is unchanged.
+- The Shovel reference is internal to Battle; Glove and CreatePanel remain external coordinator targets. Matrix: **23 pairs / 25 edges**; Canvas groups **28**. Full Python suite at that stage: **875/875 PASS**; Unity ProjectAuditRunner PASS.
+- Evidence: `AuditReports/110-battle-entry-adapter-battle-root.md`, `AuditReports/69-battle-entry-presentation-port.md` and `Logs/PvZ-full-audit-2026-12-20-battle-entry.log`.
+
+## QuickChatGroup delegated to MoreOption adapter — 2026-12-20
+
+- Removed duplicate `UIManager.QuickChatGroup` reference to GO `69`; `MoreOptionPresentationAdapter.MOQuickChatPage` already owns that target on inactive MoreOption GO `653`. `SetPanel.SetQuickChatGroupActive(bool)` delegates to the existing view property, and `UIManager.OpenBattleUI()` preserves the old call position before activating Battle.
+- UIManager now retains five restored active serialized bindings; ChatBox/OutChatBox remain intentionally null. Expected Canvas field inventory: **420 rows**; cross-subtree matrix: **22 pairs / 24 edges**; Canvas groups **28**.
+- Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS, exit code 0. The refreshed Editor summary reports 770 MonoScripts, 250 prefabs, 13 scenes, zero Missing Scripts, two existing missing serialized references, 186 persistent UnityEvents and zero unresolved event target methods.
+- Focused Python: MoreOption **14/14**, SetPanel/MoreOption **7/7**, UIManager focus-overlay **5/5**, BattleEntry **7/7**, inventory **6/6**, matrix **3/3** PASS. Full Tools suite: **876/876 PASS**; `compileall Tools`, `Tools/audit_static.py` and `git diff --check`: PASS. SCRIPT_MAP: 770 paths, zero missing GUID/catalog/stale rows; one known duplicate basename `SwampStone.cs`.
+- Evidence: `AuditReports/111-quick-chat-group-moreoption-owner.md`, `AuditReports/40-canvas-script-field-dependency-audit.csv`, `AuditReports/41-canvas-cross-subtree-dependency-summary.csv`, `AuditReports/42-scene-reference-graph.csv`, `AuditReports/UnityEditor/00-summary.md` and `Logs/PvZ-full-audit-2026-12-20-quickchat-moreoption-pass2.log`. No Player build or broad gameplay Play Mode parity run.

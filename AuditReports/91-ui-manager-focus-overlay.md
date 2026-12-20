@@ -34,3 +34,10 @@ Evidence: `AuditReports/UnityEditor/00-summary.md` and `AuditReports/UnityEditor
 - Canvas field inventory remains **421 rows**; `UIFocusOverlayAdapter.overlayRoot` is now an internal BackPanel-subtree binding. Cross-subtree matrix falls from **25 pairs / 27 edges** to **24 pairs / 26 edges**.
 - Focused tests: `UIManagerFocusOverlayMigration` **5/5**, UI focus-overlay port **9/9**, field inventory refresh **5/5**, scene dependency matrix **3/3**, SCRIPT_MAP **11/11**. Full Tools suite: **873/873 PASS**; `compileall Tools` and `git diff --check`: PASS.
 - Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS, exit code 0. `UIManagerFocusOverlayMigration`, `ChooserPresentationMigration`, `ChooserPanelPresentationMigration` and `ShovelViewPresentationMigration` all passed. Evidence: `Logs/PvZ-full-audit-2026-12-20-backpanel-root.log` and `Logs/UIManagerFocusOverlayMigration-2026-12-20-backpanel-verify.log`.
+
+## Follow-up: QuickChatGroup is now owned by MoreOption — 2026-12-20
+
+- `UIManager.QuickChatGroup` was a duplicate serialized pointer to GO `69`; `MoreOptionPresentationAdapter.MOQuickChatPage` already owned the same object. Removed the UIManager field and scene YAML line.
+- `SetPanel.SetQuickChatGroupActive(bool)` delegates to the existing MoreOption adapter binding. `UIManager.OpenBattleUI()` calls it in the original position before activating Battle. The MoreOption validator verifies the GO69 target and rejects a UIManager QuickChatGroup field.
+- The UIManager legacy-binding validator now expects five active restored references; `ChatBox` and `OutChatBox` remain null. Full Unity/Python validation for this follow-up is recorded in `AuditReports/111-quick-chat-group-moreoption-owner.md`.
+- Validation: MoreOption **14/14**, UIManager focus-overlay **5/5**, full Tools suite **876/876 PASS**; Unity `ProjectAuditRunner.RunBatch` PASS, exit code 0. The final audit reports zero Missing Scripts and zero unresolved persistent UnityEvent methods.

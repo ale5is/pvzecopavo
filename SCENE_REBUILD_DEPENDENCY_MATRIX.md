@@ -22,7 +22,7 @@ Main Camera remains one scene root with its original 47-GameObject camera-relati
 
 ## Canvas subtree crossings
 
-The current property-level field audit resolves **23 unique directed subtree pairs and 25 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
+The current property-level field audit resolves **22 unique directed subtree pairs and 24 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
 
 | Source subtree | Target subtree | Candidate edges | Migration concern |
 |---|---|---:|---|
@@ -45,7 +45,6 @@ The current property-level field audit resolves **23 unique directed subtree pai
 | `<CanvasRoot>` | JoinGameOnline | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
 | `<CanvasRoot>` | JoinGameOnline/JoinGame/JoinCodeInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
 | `<CanvasRoot>` | JoinGameOnline/JoinGame/JoinPassInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
-| `<CanvasRoot>` | MoreOption | 1 | Preserve the original `QuickChatGroup` visibility target while keeping page state on SetPanel. |
 | `<CanvasRoot>` | OpenChatBtn | 1 | Preserve the original Android chat-entry button controlled by UIManager. |
 | `<CanvasRoot>` | SetPanel | 1 | Preserve UIManager's settings-controller reference; this is not an adapter-owned view field. |
 | SetPanel | FrameDisplay | 1 | `SetPanelViewAdapter.frameDisObj` preserves the original sibling-root GameObject 954 binding. |
@@ -60,6 +59,7 @@ The following entries record both unresolved ambiguities and completed binding d
 - Resolved: the two `ChooserPresentationAdapter` targets are now internal to Battle. Component `196579837` lives on inactive Battle GO `1153`; `UIManager.Awake` discovers it with `GetComponentsInChildren<MonoBehaviour>(true)`, and the lifecycle-neutral adapter continues to serve the Almanac while inactive.
 - Resolved: `UIFocusOverlayAdapter` component `196579831` lives on inactive BackPanel GO `1243`; UIManager discovers it through the inactive-inclusive hierarchy scan and retains the cached provider while Close deactivates BackPanel.
 - Resolved: `BattleEntryPresentationAdapter` component `1776070185` lives on inactive Battle GO `1153`; `UIManager.ResolveBattleEntryPresentation()` is called from Awake and discovers it with `GetComponentsInChildren<MonoBehaviour>(true)`. The adapter has no lifecycle callbacks and `OpenBattleUI` invokes it before activating Battle. Its Shovel target is now internal to Battle; only Glove and CreatePanel remain external.
+- Resolved: UIManager's duplicate `QuickChatGroup` reference to GO `69` was removed. `MoreOptionPresentationAdapter.MOQuickChatPage` already owns that exact target; `SetPanel.SetQuickChatGroupActive()` delegates to it, and `UIManager.OpenBattleUI()` preserves the same call position before Battle activation.
 - Resolved: `StartButton.StartText` was removed from both chooser controllers; exact same-object `StartButtonViewAdapter.startText` bindings now own each original target, so the historical six-name candidate set is no longer used for rebinding.
 - Resolved: `PlayerShow` visual fields `State`, `MapSprite` and `nameText` are owned by the four same-object PlayerShow view adapters. `GridSeletor` and `GridSeletorName` are obtained through `MultiplayerScenePresentationRegistry`, not serialized name-based references; do not attach either to one of the repeated `PlayerName` candidates.
 - `CreatePanel` fields `SelectedGridText`, `SelectedGridText2`, `EntityNameText`, `MapNameInput` and `MapBriefInput` match multiple editor panels/fields.
