@@ -23,7 +23,7 @@
 - Full Tools suite was 886/886 PASS before the final additional GameplayWorld allowlist test; final full-suite count is to be recorded after rerun.
 - Current exact graph: 12 nonempty scenes, 36 root GameObjects, 1,637 scene GameObjects, 13,217 graph rows, 9,298 scene-object edges, 3,915 asset references, 39 root-dependency groups and 3 cross-root pairs/11 edges; no cross-scene serialized object references.
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: exit 0, read-only. `GameplayWorldSceneMigration: PASS`; `ManagersServiceOwnershipSplitMigration: PASS`; 13 scenes/250 prefabs inspected; 0 Missing Scripts; 2 previously documented missing serialized object references.
-- Updated `SceneRuntimeReadinessSmokeTest` to assert that `PlayerManager.Instance` resolves to the component on the dedicated root. Not executed because the test intentionally refuses to run outside a disposable sandbox. No Player build or broad Play Mode parity test was run.
+- Updated `SceneRuntimeReadinessSmokeTest` to assert that `PlayerManager.Instance` resolves to the component on the dedicated root. Not executed because the test intentionally refuses to run outside a disposable sandbox. Only 0.19 GB remained free on C: and no other filesystem volume was available, so no sandbox was created and the main `Library` cache/assets were retained. No Player build or broad Play Mode parity test was run.
 
 ## Exact reports
 
