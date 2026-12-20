@@ -337,18 +337,35 @@ public sealed class SceneRuntimeReadinessSmokeTest
 
         GameObject runtimeCleanupProbe = new GameObject("RuntimeObjectsCleanupProbe");
         runtimeCleanupProbe.transform.SetParent(runtimeObjectsObject.transform, false);
-        MethodInfo clearRuntimeObjects = typeof(LVManager).GetMethod(
-            "ClearRuntimeObjects", BindingFlags.Instance | BindingFlags.NonPublic);
-        Assert.IsNotNull(clearRuntimeObjects, "LVManager must expose its isolated runtime-object cleanup operation to the smoke test.");
-        clearRuntimeObjects.Invoke(levelManager, null);
+        PlayerManager playerManager = PlayerManager.Instance;
+        LV levelDefinition = LV.Instance;
+        MapManager mapManager = MapManager.Instance;
+        Transform runtimeRoot = levelManager.RuntimeObjectsRoot;
+        MethodInfo resetScene = typeof(LVManager).GetMethod(
+            "ResetScence", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(resetScene, "LVManager must retain its level-reset operation.");
+        resetScene.Invoke(levelManager, null);
         yield return null;
         Assert.IsTrue(runtimeCleanupProbe == null,
-            "LVManager cleanup must destroy runtime objects under RuntimeObjects.");
+            "A full level reset must destroy runtime objects under RuntimeObjects.");
         Assert.IsTrue(pooledParticle == null,
-            "LVManager cleanup must destroy active pooled transient effects before returning to the level.");
+            "A full level reset must destroy active pooled transient effects before returning to the level.");
+        Assert.AreSame(plantManager, PlantManager.Instance, "A level reset must preserve PlantManager identity.");
+        Assert.AreSame(zombieManager, ZombieManager.Instance, "A level reset must preserve ZombieManager identity.");
+        Assert.AreSame(levelDefinition, LV.Instance, "A level reset must preserve the LV definition component.");
+        Assert.AreSame(levelManager, LVManager.Instance, "A level reset must preserve LVManager identity.");
+        Assert.AreSame(skyManager, SkyManager.Instance, "A level reset must preserve SkyManager identity.");
+        Assert.AreSame(playerManager, PlayerManager.Instance, "A level reset must preserve PlayerManager identity.");
+        Assert.AreSame(mapManager, MapManager.Instance, "A level reset must preserve MapManager identity.");
+        Assert.AreSame(runtimeRoot, levelManager.RuntimeObjectsRoot,
+            "A level reset must preserve the Inspector-owned RuntimeObjects container.");
+        Assert.AreEqual(0, runtimeRoot.childCount,
+            "A level reset must leave the shared RuntimeObjects container empty.");
+        Assert.AreEqual(0, mapManager.mapList.Count,
+            "A level reset must clear the runtime map registry.");
         foreach (string managerName in new[] { "PlantManager", "ZombieManager", "LV", "LVManager", "SkyManager" })
             Assert.IsNotNull(GameObject.Find("Managers/" + managerName),
-                "LVManager cleanup destroyed the Inspector target " + managerName + ".");
+                "A level reset destroyed the Inspector target " + managerName + ".");
 
         yield return new ExitPlayMode();
     }

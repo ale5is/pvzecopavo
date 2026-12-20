@@ -514,14 +514,37 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
         Instance = this;
         WeatherStateRegistry.Register(this);
         MapFocusRegistry.RegisterWorldState(this);
+        WeatherWorldPresentationRegistry.Changed += HandleWeatherWorldPresentationChanged;
+        BindWeatherParticleModules();
     }
 
     private void OnDisable()
     {
+        WeatherWorldPresentationRegistry.Changed -= HandleWeatherWorldPresentationChanged;
         WeatherStateRegistry.Unregister(this);
         MapFocusRegistry.UnregisterWorldState(this);
         if (Instance == this)
             Instance = null;
+    }
+
+    private void HandleWeatherWorldPresentationChanged()
+    {
+        BindWeatherParticleModules();
+        if (WeatherWorldPresentationRegistry.Current != null &&
+            WeatherWorldPresentationRegistry.Current.IsReady)
+        {
+            RefreshPerformanceWeatherParticles();
+        }
+    }
+
+    private void BindWeatherParticleModules()
+    {
+        if (RainParticle != null)
+            RainEmissionModule = RainParticle.emission;
+        if (SnowParticle != null)
+            SnowEmissionModule = SnowParticle.emission;
+        if (HailParticle != null)
+            HailEmissionModule = HailParticle.emission;
     }
 
     public void UpdateWeatherReport()
@@ -545,6 +568,8 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
         DayLightCycle = true;
         canLightning = true;
         SunAutoCollect = false;
+
+        BindWeatherParticleModules();
 
         if (RainParticle != null)
         {
@@ -574,9 +599,10 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
     public void RefreshPerformanceWeatherParticles()
     {
+        BindWeatherParticleModules();
+
         if (RainParticle != null)
         {
-            RainEmissionModule = RainParticle.emission;
             int rainRate = HailScale > 0
                 ? HailScale * 20
                 : RainScale * 30;
@@ -586,7 +612,6 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
         if (SnowParticle != null)
         {
-            SnowEmissionModule = SnowParticle.emission;
             SnowEmissionModule.rateOverTime =
                 new ParticleSystem.MinMaxCurve(
                     Mathf.Max(0, (SnowScale - 1) * 30)
@@ -595,7 +620,6 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
         if (HailParticle != null)
         {
-            HailEmissionModule = HailParticle.emission;
             int hailRate = HailScale > 0
                 ? HailScale * 30 + 100
                 : 0;
@@ -933,6 +957,8 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             return;
         }
 
+        BindWeatherParticleModules();
+
         if (scale == RainScale ||
             (!synClient &&
              gameManager.isClient) ||
@@ -1167,6 +1193,8 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             return;
         }
 
+        BindWeatherParticleModules();
+
         SnowScale = scale;
 
         if (SnowScale > 0)
@@ -1329,6 +1357,8 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             Debug.LogWarning("[SkyManager] Hail cannot be changed because its particle or audio references are missing.");
             return;
         }
+
+        BindWeatherParticleModules();
 
         HailScale = scale;
 

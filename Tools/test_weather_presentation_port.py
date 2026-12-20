@@ -79,6 +79,19 @@ class WeatherPresentationPortTests(unittest.TestCase):
             self.assertNotIn(field, self.sky)
         self.assertIn("private ISkyWeatherAudioCommands WeatherAudio => AudioManager.Instance", self.sky)
 
+    def test_sky_manager_rebinds_particle_modules_when_camera_scene_registers_late(self):
+        self.assertIn("WeatherWorldPresentationRegistry.Changed += HandleWeatherWorldPresentationChanged", self.sky)
+        self.assertIn("WeatherWorldPresentationRegistry.Changed -= HandleWeatherWorldPresentationChanged", self.sky)
+        self.assertIn("private void HandleWeatherWorldPresentationChanged()", self.sky)
+        self.assertIn("private void BindWeatherParticleModules()", self.sky)
+        self.assertIn("BindWeatherParticleModules();", self.sky)
+        self.assertIn("RefreshPerformanceWeatherParticles();", self.sky)
+        for method_name, particle in (("SetRainScale", "RainParticle"), ("SetSnowScale", "SnowParticle"), ("SetHailScale", "HailParticle")):
+            method = re.search(r"public void\s+" + method_name + r"\s*\([\s\S]*?(?=\n    public void |\n    private void |\Z)", self.sky)
+            self.assertIsNotNone(method, method_name)
+            self.assertIn("BindWeatherParticleModules();", method.group(0))
+            self.assertIn(particle, method.group(0))
+
     def test_weather_audio_commands_port_breaks_the_sky_manager_audio_cycle(self):
         self.assertIn("public interface ISkyWeatherAudioCommands", self.audio_contract)
         self.assertIn("class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands", self.audio_manager)
