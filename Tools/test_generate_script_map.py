@@ -46,8 +46,9 @@ class ScriptMapTests(unittest.TestCase):
         self.assertNotIn("OverPanel:OverPanel:SerializeField:34", candidates)
         self.assertNotIn("BattlePlayerList:BattlePlayerList:public-field-candidate:19", candidates)
         self.assertNotIn("LVStartEF:LVStartEF:SerializeField:37", candidates)
-        self.assertIn("BattleUI:GameObject:public-field-candidate:20", candidates)
-        self.assertIn("LastStandBtn:GameObject:public-field-candidate:21", candidates)
+        self.assertIn("BattleUI:GameObject:public-field-candidate:21", candidates)
+        self.assertIn("LastStandBtn:GameObject:public-field-candidate:22", candidates)
+        self.assertNotIn("chatInput:ChatInput:SerializeField:39", candidates)
         self.assertNotIn("OutChatBox:GameObject:SerializeField:41", candidates)
 
     def test_sky_manager_singleton_properties_are_not_stale_serialized_field_candidates(self):

@@ -49,11 +49,13 @@ class ChatInputPresentationMigrationTests(unittest.TestCase):
 
     def test_uimanager_does_not_keep_null_chatbox_serialized_bindings(self):
         ui_manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        self.assertIn("private ChatInput chatInput => ChatInput.Instance;", ui_manager)
+        self.assertNotRegex(ui_manager, r"(?m)^\s*\[SerializeField\]\s+public\s+ChatInput\s+chatInput\s*;")
         self.assertNotRegex(ui_manager, r"(?m)^\s*\[SerializeField\]\s+public\s+GameObject\s+(?:ChatBox|OutChatBox)\s*;")
         self.assertNotRegex(ui_manager, r"\b(?:ChatBox|OutChatBox)\s*\.")
         ui_manager_yaml = self._block(114, 5764)
-        self.assertNotRegex(ui_manager_yaml, r"(?m)^  (?:ChatBox|OutChatBox):")
-        self.assertIn("null ChatBox/OutChatBox serialized bindings", self.migration)
+        self.assertNotRegex(ui_manager_yaml, r"(?m)^  (?:chatInput|ChatBox|OutChatBox):")
+        self.assertIn("must resolve ChatInput through its singleton", self.migration)
 
     def test_editor_validator_is_registered_and_reopens_scene(self):
         self.assertIn("ChatInputPresentationMigration.ValidateCurrentProject();", self.runner)

@@ -672,17 +672,16 @@ Assets/Scripts/00_Core/Sun.cs,MoonSprites,List<Sprite>,public,,public-field-cand
 Assets/Scripts/00_Core/Sun.cs,RedSprites,List<Sprite>,public,,public-field-candidate,36,
 Assets/Scripts/00_Core/Sun.cs,renderers,List<SpriteRenderer>,public,,public-field-candidate,38,
 Assets/Scripts/00_Core/Sun.cs,light2d,Light2D,public,,public-field-candidate,40,
-Assets/Scripts/00_Core/UIManager.cs,ChooserPresentation,IChooserPresentation,public,,public-field-candidate,18,
-Assets/Scripts/00_Core/UIManager.cs,BattleUI,GameObject,public,,public-field-candidate,20,
-Assets/Scripts/00_Core/UIManager.cs,LastStandBtn,GameObject,public,,public-field-candidate,21,
-Assets/Scripts/00_Core/UIManager.cs,LogPanel,ILogPanelPresentation,public,,public-field-candidate,31,
-Assets/Scripts/00_Core/UIManager.cs,ConfirmPanelPresentation,IConfirmPanelPresentation,public,,public-field-candidate,32,
-Assets/Scripts/00_Core/UIManager.cs,OverPanelPresentation,IOverPanelPresentation,public,,public-field-candidate,33,
-Assets/Scripts/00_Core/UIManager.cs,SetPanel,SetPanel,public,,SerializeField,35,"[Header(""Battle UI"")]
+Assets/Scripts/00_Core/UIManager.cs,ChooserPresentation,IChooserPresentation,public,,public-field-candidate,19,
+Assets/Scripts/00_Core/UIManager.cs,BattleUI,GameObject,public,,public-field-candidate,21,
+Assets/Scripts/00_Core/UIManager.cs,LastStandBtn,GameObject,public,,public-field-candidate,22,
+Assets/Scripts/00_Core/UIManager.cs,LogPanel,ILogPanelPresentation,public,,public-field-candidate,32,
+Assets/Scripts/00_Core/UIManager.cs,ConfirmPanelPresentation,IConfirmPanelPresentation,public,,public-field-candidate,33,
+Assets/Scripts/00_Core/UIManager.cs,OverPanelPresentation,IOverPanelPresentation,public,,public-field-candidate,34,
+Assets/Scripts/00_Core/UIManager.cs,SetPanel,SetPanel,public,,SerializeField,36,"[Header(""Battle UI"")]
     [SerializeField]"
-Assets/Scripts/00_Core/UIManager.cs,chatInput,ChatInput,public,,SerializeField,38,"[Header(""Chat"")]
+Assets/Scripts/00_Core/UIManager.cs,OpenChatButton,GameObject,public,,SerializeField,39,"[Header(""Chat"")]
     [SerializeField]"
-Assets/Scripts/00_Core/UIManager.cs,OpenChatButton,GameObject,public,,SerializeField,40,[SerializeField]
 Assets/Scripts/00_Core/ZombieManager.cs,zombies,List<ZombieBase>,private,,SerializeField,12,[SerializeField]
 Assets/Scripts/00_Core/ZombieManager.cs,hypnoZombies,List<ZombieBase>,private,,SerializeField,15,[SerializeField]
 Assets/Scripts/00_Core/ZombieManager.cs,ZombieInvincible,bool,public,,public-field-candidate,24,

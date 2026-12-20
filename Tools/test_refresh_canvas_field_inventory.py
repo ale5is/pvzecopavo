@@ -155,7 +155,7 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
 
         original_rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
         live_fields = {
-            "SetPanel", "chatInput", "OpenChatButton",
+            "SetPanel", "OpenChatButton",
         }
         missing_rows = [
             row for row in original_rows
@@ -171,7 +171,6 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
         refreshed_rows = list(csv.DictReader(io.StringIO(updated.decode("utf-8-sig"))))
         expected = {
             "SetPanel": ("Canvas/SetPanel", "6204"),
-            "chatInput": ("Canvas/Chatbox/InputField", "2015389941"),
             "OpenChatButton": ("Canvas/OpenChatBtn", "539"),
         }
         manager_rows = {
@@ -182,6 +181,7 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
         for field, (target_path, target_id) in expected.items():
             self.assertEqual(target_path, manager_rows[field]["target_paths"])
             self.assertEqual(target_id, manager_rows[field]["target_fileids"])
+        self.assertNotIn("chatInput", manager_rows)
         self.assertNotIn("ChatBox", manager_rows)
         self.assertNotIn("OutChatBox", manager_rows)
         self.assertNotIn("QuickChatGroup", manager_rows)

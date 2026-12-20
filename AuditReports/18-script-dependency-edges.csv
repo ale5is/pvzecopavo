@@ -51,6 +51,7 @@ Assets/Editor/CameraPresentationSceneMigration.cs,Assets/Scripts/05_UI/SeedChoos
 Assets/Editor/CameraPresentationSceneMigration.cs,Assets/Scripts/05_UI/SlotMachine.cs,component-lookup,SlotMachine,1,75
 Assets/Editor/CameraPresentationSceneMigration.cs,Assets/Scripts/05_UI/SlotMachine.cs,type-reference,SlotMachine,1,
 Assets/Editor/ChatInputPresentationMigration.cs,Assets/Scripts/00_Core/UIManager.cs,type-reference,UIManager,1,
+Assets/Editor/ChatInputPresentationMigration.cs,Assets/Scripts/03_Multiplayer/ChatInput.cs,singleton-reference,ChatInput,1,70
 Assets/Editor/ChatInputPresentationMigration.cs,Assets/Scripts/03_Multiplayer/ChatInput.cs,type-reference,ChatInput,4,
 Assets/Editor/ChatInputPresentationMigration.cs,Assets/Scripts/03_Multiplayer/ChatInputPresentationAdapter.cs,type-reference,ChatInputPresentationAdapter,2,
 Assets/Editor/ChatInputPresentationMigration.cs,Assets/Scripts/03_Multiplayer/IChatInputPresentation.cs,type-reference,IChatInputPresentation,2,
@@ -1175,7 +1176,7 @@ Assets/Editor/TimetablePresentationMigration.cs,Assets/Scripts/05_UI/WeatherPres
 Assets/Editor/TimetablePresentationMigration.cs,Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,type-reference,WeatherPresentationAdapter,4,
 Assets/Editor/UIManagerFocusOverlayMigration.cs,Assets/Scripts/00_Core/IUIFocusOverlay.cs,type-reference,IUIFocusOverlay,3,
 Assets/Editor/UIManagerFocusOverlayMigration.cs,Assets/Scripts/00_Core/UIManager.cs,singleton-reference,UIManager,1,162
-Assets/Editor/UIManagerFocusOverlayMigration.cs,Assets/Scripts/00_Core/UIManager.cs,type-reference,UIManager,8,
+Assets/Editor/UIManagerFocusOverlayMigration.cs,Assets/Scripts/00_Core/UIManager.cs,type-reference,UIManager,7,
 Assets/Editor/UIManagerFocusOverlayMigration.cs,Assets/Scripts/03_Multiplayer/ChatInput.cs,type-reference,ChatInput,1,
 Assets/Editor/UIManagerFocusOverlayMigration.cs,Assets/Scripts/05_UI/SetPanel.cs,type-reference,SetPanel,2,
 Assets/Editor/UIManagerFocusOverlayMigration.cs,Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,type-reference,UIFocusOverlayAdapter,4,

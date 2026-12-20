@@ -70,3 +70,7 @@ The three reconciled ports preserve the existing scene objects and adapters: Fla
 
 - Removed serialized `ChatBox` and `OutChatBox` from UIManager component `5764`: both were `{fileID: 0}` and all `SetActive` calls guarded by them were no-ops. Removed only those fields/branches and null YAML keys; preserved actual Chatbox GO `310`, OutChatView GO `771`, child hierarchies and both message providers.
 - Regression coverage updated in ChatInput, ChatTextHistory, OutChat and UIManager focus-overlay validators. Full Tools suite **879/879 PASS**; Unity full ProjectAuditRunner exit code 0, read-only. See `AuditReports/112-battle-ui-root-properties.md`.
+## UIManager.ChatInput now resolves the existing singleton ? 2026-12-20
+
+- Removed UIManager's serialized `chatInput` reference and replaced it with `private ChatInput chatInput => ChatInput.Instance`. ChatInput already sets/clears this singleton in Awake/OnDestroy and existing callers use it directly; UIManager does not read it in Awake. The ChatInput component and its same-object InputField adapter remain unchanged.
+- UIManager now has two serialized bindings: SetPanel `6204` and OpenChatButton GO `539`. Canvas field inventory **418 rows**; graph **13,216 rows / 9,298 scene-object edges**; cross-subtree matrix **21/21**. Full suite **879/879 PASS**; Unity ProjectAuditRunner exit 0, read-only. See `AuditReports/112-battle-ui-root-properties.md`.

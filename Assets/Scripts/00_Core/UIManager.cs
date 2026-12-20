@@ -13,6 +13,7 @@ public class UIManager : MonoBehaviour
 
     private GameManager gameManager => GameManager.Instance;
     private LVManager lvManager => LVManager.Instance;
+    private ChatInput chatInput => ChatInput.Instance;
     private AudioManager audioManager => AudioManager.Instance;
     private IChooserPresentation chooserPresentationOwner;
     public IChooserPresentation ChooserPresentation => chooserPresentationOwner;
@@ -36,7 +37,6 @@ public class UIManager : MonoBehaviour
     [SerializeField] public SetPanel SetPanel;
 
     [Header("Chat")]
-    [SerializeField] public ChatInput chatInput;
     [SerializeField] public GameObject OpenChatButton;
 
     private bool isChatBoxOpen;

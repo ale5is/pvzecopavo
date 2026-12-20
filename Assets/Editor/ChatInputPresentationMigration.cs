@@ -76,8 +76,10 @@ namespace Pavo.EditorAudit
             if (!contract.IsAssignableFrom(adapter) ||
                 contract.GetProperty("InputField")?.PropertyType != typeof(InputField) ||
                 input?.FieldType != typeof(InputField) || !input.IsDefined(typeof(SerializeField), true) ||
-                typeof(ChatInput).GetField("InputField", flags) != null)
-                throw new InvalidOperationException("ChatInput must expose the InputField only through the narrow serialized presentation adapter.");
+                typeof(ChatInput).GetField("InputField", flags) != null ||
+                typeof(UIManager).GetField("chatInput", flags) != null ||
+                typeof(UIManager).GetProperty("chatInput", flags)?.PropertyType != typeof(ChatInput))
+                throw new InvalidOperationException("ChatInput must expose the InputField only through its adapter and UIManager must resolve the controller through its existing singleton.");
             if (typeof(ChatInput).GetMethod("FocusInputField", flags)?.IsPublic != true)
                 throw new InvalidOperationException("ChatInput must keep its public focus command for UIManager callers.");
 
@@ -90,9 +92,11 @@ namespace Pavo.EditorAudit
                 !adapterSource.Contains("IChatInputPresentation.InputField => inputField") ||
                 adapterSource.Contains("Awake(") || adapterSource.Contains("OnEnable("))
                 throw new InvalidOperationException("ChatInput must resolve one same-object provider without adapter lifecycle-order dependencies.");
-            if (!uiManager.Contains("chatInput.FocusInputField()") || uiManager.Contains("chatInput.InputField") ||
+            if (!uiManager.Contains("private ChatInput chatInput => ChatInput.Instance;") ||
+                !uiManager.Contains("chatInput.FocusInputField()") || uiManager.Contains("chatInput.InputField") ||
+                Regex.IsMatch(uiManager, @"(?m)^\s*\[SerializeField\]\s+public\s+ChatInput\s+chatInput\s*;") ||
                 Regex.IsMatch(uiManager, @"(?m)^\s*\[SerializeField\]\s+public\s+GameObject\s+(?:ChatBox|OutChatBox)\s*;"))
-                throw new InvalidOperationException("UIManager must use the ChatInput focus command and must not retain null ChatBox/OutChatBox serialized bindings.");
+                throw new InvalidOperationException("UIManager must resolve ChatInput through its singleton and must not retain obsolete chat serialized bindings.");
         }
 
         private static void ValidateSavedSceneYaml()
@@ -105,7 +109,7 @@ namespace Pavo.EditorAudit
             if (!gameObject.Contains("- component: {fileID: " + AdapterComponentId + "}") ||
                 !controller.Contains("guid: 1d6426bb21f22f0f16a425102bd671d9") ||
                 Regex.IsMatch(controller, @"(?m)^  InputField:") ||
-                Regex.IsMatch(uiManager, @"(?m)^  (?:ChatBox|OutChatBox):") ||
+                Regex.IsMatch(uiManager, @"(?m)^  (?:chatInput|ChatBox|OutChatBox):") ||
                 !adapter.Contains("guid: " + AdapterGuid) ||
                 !Regex.IsMatch(adapter, @"(?m)^  m_GameObject: \{fileID: " + ChatInputGameObjectId + @"\}$") ||
                 !Regex.IsMatch(adapter, @"(?m)^  inputField: \{fileID: " + InputFieldComponentId + @"\}$"))

@@ -53,8 +53,8 @@ class SceneRebuildDependencyMatrixTests(unittest.TestCase):
                 if target:
                     counts[(row["source_subtree"], target)] += 1
 
-        self.assertEqual(22, len(counts))
-        self.assertEqual(22, sum(counts.values()))
+        self.assertEqual(21, len(counts))
+        self.assertEqual(21, sum(counts.values()))
         self.assertEqual(1, counts[("<CanvasRoot>", "Battle")])
         self.assertNotIn(("<CanvasRoot>", "Battle/SeedChooser"), counts)
         self.assertNotIn(("<CanvasRoot>", "Battle/ZombieChooser"), counts)

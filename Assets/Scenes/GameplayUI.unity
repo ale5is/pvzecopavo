@@ -48330,7 +48330,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   SetPanel: {fileID: 6204}
-  chatInput: {fileID: 2015389941}
   OpenChatButton: {fileID: 539}
 --- !u!114 &5772
 MonoBehaviour:

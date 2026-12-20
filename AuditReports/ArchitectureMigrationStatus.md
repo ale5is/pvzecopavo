@@ -452,3 +452,7 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 
 - Removed UIManager's serialized `ChatBox` and `OutChatBox` fields, both null in the scene, plus the no-op activation branches and YAML keys. The actual chat history/message view objects and providers remain intact.
 - Updated the ChatInput/ChatTextHistory/OutChat/UIManager focus-overlay validators and tests. Full Tools suite **879/879 PASS**; Unity ProjectAuditRunner **PASS**, exit 0, read-only. See `AuditReports/112-battle-ui-root-properties.md`.
+## UIManager.ChatInput singleton resolution ? 2026-12-20
+
+- Removed UIManager's redundant serialized `chatInput` field/YAML pointer. UIManager keeps a private accessor to `ChatInput.Instance`, whose lifecycle is established in ChatInput Awake and cleared in OnDestroy. Existing keyboard/send/focus callsites remain unchanged; the original ChatInput and InputField adapter stay on their original objects.
+- UIManager retains only SetPanel and OpenChatButton serialized bindings. Canvas inventory **418 rows**, cross-subtree matrix **21/21**, exact graph **13,216 rows / 9,298 scene-object edges**. Full Tools suite **879/879 PASS**; Unity ProjectAuditRunner **PASS**, exit 0, read-only.
