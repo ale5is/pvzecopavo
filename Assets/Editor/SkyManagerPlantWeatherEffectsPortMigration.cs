@@ -69,8 +69,8 @@ namespace Pavo.EditorAudit
         {
             GameObject managers = scene.GetRootGameObjects()
                 .SingleOrDefault(root => root != null && root.name == "Managers");
-            PlantManager plants = managers != null ? managers.GetComponent<PlantManager>() : null;
-            SkyManager sky = managers != null ? managers.GetComponent<SkyManager>() : null;
+            PlantManager plants = managers != null ? managers.GetComponentInChildren<PlantManager>(true) : null;
+            SkyManager sky = managers != null ? managers.GetComponentInChildren<SkyManager>(true) : null;
             if (plants == null || sky == null || !typeof(IPlantWeatherEffects).IsAssignableFrom(typeof(PlantManager)))
                 throw new InvalidOperationException("GameplayWorld Managers must retain one PlantManager provider and one SkyManager consumer.");
 
@@ -86,7 +86,7 @@ namespace Pavo.EditorAudit
             string skyBlock = FindYamlBlock(yaml, 114, 5456);
             string stateBlock = FindComponentByGuid(yaml, GlobalEffectStateServiceGuid);
             if (!skyBlock.Contains("guid: " + SkyManagerGuid + ", type: 3}") ||
-                !skyBlock.Contains("m_GameObject: {fileID: 597}") ||
+                !skyBlock.Contains("m_GameObject: {fileID: 6000000005}") ||
                 skyBlock.Contains(PlantManagerBinding) ||
                 !stateBlock.Contains("plantManager: {fileID: 5452}") ||
                 !stateBlock.Contains("zombieManager: {fileID: 5453}"))
@@ -143,8 +143,8 @@ namespace Pavo.EditorAudit
             string yaml = File.ReadAllText(ScenePath);
             string block = FindYamlBlock(yaml, 114, 5456);
             if (!block.Contains("guid: " + SkyManagerGuid + ", type: 3}") ||
-                !block.Contains("m_GameObject: {fileID: 597}"))
-                throw new InvalidOperationException("SkyManager component fileID 5456 no longer belongs to Managers.");
+                !block.Contains("m_GameObject: {fileID: 6000000005}"))
+                throw new InvalidOperationException("SkyManager component fileID 5456 no longer belongs to Managers/SkyManager.");
             if (!block.Contains(PlantManagerBinding))
                 return;
             if (block.Split(new[] { PlantManagerBinding }, StringSplitOptions.None).Length != 2)

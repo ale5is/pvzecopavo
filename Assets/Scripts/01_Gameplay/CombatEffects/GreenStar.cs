@@ -162,7 +162,7 @@ public class GreenStar : BulletBase
 		isHit = true;
 		if (!isCheck)
 		{
-			GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.StarParticle);
+			GameObject obj = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.StarParticle);
 			obj.transform.position = base.transform.position + new Vector3(Dirction.normalized.x * Random.Range(0.1f, 0.2f), Dirction.normalized.y * Random.Range(0.1f, 0.2f));
 			obj.transform.GetComponent<SortingGroup>().sortingOrder = Bullet.GetComponent<SpriteRenderer>().sortingOrder;
 		}

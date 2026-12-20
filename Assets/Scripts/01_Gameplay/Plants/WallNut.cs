@@ -65,7 +65,7 @@ public class WallNut : PlantBase
 	{
 		if (base.Hp < lastHp)
 		{
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.NutParticle).transform.position = base.transform.position;
+			PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.NutParticle).transform.position = base.transform.position;
 		}
 		if (base.Hp <= (float)state1 && base.Hp >= (float)state2)
 		{
@@ -362,7 +362,7 @@ public class WallNut : PlantBase
 	private void Boom()
 	{
 		base.CurrMap.FadeTempt += 5f;
-		GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CherryParticle);
+		GameObject obj = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.CherryParticle);
 		obj.transform.position = base.transform.position;
 		obj.GetComponent<SortingGroup>().sortingOrder = GetBulletSortOrder(1);
 		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.CherryBoom, base.transform.position);

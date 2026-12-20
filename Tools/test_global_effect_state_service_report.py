@@ -36,7 +36,7 @@ class GlobalEffectStateServiceReportTests(unittest.TestCase):
         self.assertEqual("196579864", view_owner[0]["owner_component_file_id"])
         self.assertEqual(6, len(images))
         self.assertEqual({"PlantManager", "ZombieManager"}, {row["target_component_type"] for row in manager_dependencies})
-        self.assertTrue(all(row["target_gameobject_path"] == "Managers" for row in manager_dependencies))
+        self.assertEqual({"Managers/PlantManager", "Managers/ZombieManager"}, {row["target_gameobject_path"] for row in manager_dependencies})
         self.assertEqual(6, len(consumers))
         self.assertTrue(all(row["target_component_type"] == "UnityEngine.UI.Image" for row in images))
 

@@ -28,11 +28,13 @@ class ManagersGameplayWorldMigrationTests(unittest.TestCase):
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
         cls.smoke = (ASSETS / "Editor/SceneRuntimeReadinessSmokeTest.cs").read_text(encoding="utf-8")
 
-    def test_managers_root_retains_only_the_five_tightly_coupled_gameplay_systems(self):
+    def test_managers_root_exposes_five_individually_editable_manager_objects(self):
         self.assertNotIn("m_Name: Managers", self.gameplay)
         self.assertIn("m_Name: Managers", self.world)
         root = re.search(r"(?ms)^--- !u!1 &\d+\nGameObject:\n(?:(?!^--- !u!).)*?m_Name: Managers\n(?:(?!^--- !u!).)*", self.world)
         self.assertIsNotNone(root)
+        self.assertIn("  m_Component:\n  - component: {fileID: 1765}\n", root.group(0))
+        self.assertIn("  m_Children:", yaml_block(self.world, 4, 1765))
         for script in (
             "PlantManager", "ZombieManager", "LV", "LVManager", "SkyManager",
         ):
@@ -40,10 +42,22 @@ class ManagersGameplayWorldMigrationTests(unittest.TestCase):
             self.assertEqual(1, len(meta), script)
             guid = re.search(r"(?m)^guid: ([0-9a-f]{32})$", meta[0].read_text(encoding="utf-8")).group(1)
             self.assertIn("guid: " + guid + ", type: 3}", self.world, script)
+            component = re.search(
+                r"(?ms)^--- !u!114 &(\d+)\nMonoBehaviour:\n(?:(?!^--- !u!).)*?guid: " + guid + r", type: 3\}(?:(?!^--- !u!).)*",
+                self.world,
+            )
+            self.assertIsNotNone(component, script)
+            owner_id = re.search(r"(?m)^  m_GameObject: \{fileID: (\d+)\}$", component.group(0)).group(1)
+            owner = yaml_block(self.world, 1, owner_id)
+            self.assertIsNotNone(owner, script)
+            self.assertIn("m_Name: " + script, owner, script)
         self.assertNotIn("LV2.Instance", self.world)
         self.assertNotIn("LV2.cs", self.world)
-        self.assertIn("childCount != 0", self.migration)
-        self.assertIn("GetComponents<Component>().Length != requiredTypes.Length + 1", self.migration)
+        self.assertIn("managers.transform.childCount != 6", self.migration)
+        self.assertIn("GetComponentsInChildren(type, true)", self.migration)
+        self.assertIn("GameplayManagersInspectorMigration.ValidateCurrentProject()", self.runner)
+        self.assertIn('"RuntimeObjects"', (ASSETS / "Editor/GameplayManagersInspectorMigration.cs").read_text(encoding="utf-8"))
+        self.assertIn("RuntimeObjectsRoot", self.smoke)
         self.assertIn('FindRoot(gameplayWorld, "PlayerManager")', self.migration)
         self.assertIn('typeof(PlayerManager)', self.migration)
         self.assertIn("ManagersServiceOwnershipSplitMigration.RunBatch()", self.migration)

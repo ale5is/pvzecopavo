@@ -69,7 +69,20 @@ public class SteelWheel : Obstacle
 		Wheel2.rotation = wheel2.rotation;
 		base.transform.GetComponent<SortingGroup>().sortingOrder = sort - 1;
 		CurrMap = MapManager.Instance.GetCurrMap(base.transform.position);
+		if (CurrMap == null)
+		{
+			Debug.LogWarning("[SteelWheel] Cannot initialize wheel outside a live map.");
+			DestroyThis();
+			return;
+		}
 		CurrGrid = MapManager.Instance.GetGridByWorldPos(CurrMap, base.transform.position, Line);
+		if (CurrGrid == null)
+		{
+			Debug.LogWarning("[SteelWheel] Cannot initialize wheel without a valid grid.");
+			DestroyThis();
+			return;
+		}
+		base.transform.SetParent(CurrMap.transform);
 	}
 
 	public void PushForce(float force, bool isfacingLeft)

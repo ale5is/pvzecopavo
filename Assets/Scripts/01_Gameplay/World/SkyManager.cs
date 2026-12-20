@@ -9,6 +9,11 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
 
     public static SkyManager Instance;
 
+    [Header("Runtime hierarchy")]
+    [Tooltip("Shared parent for sky suns and other transient world objects spawned during a level.")]
+    [SerializeField] private Transform runtimeObjectsRoot;
+    public Transform RuntimeObjectsRoot => runtimeObjectsRoot != null ? runtimeObjectsRoot : transform;
+
     private readonly List<Sun> sunList = new List<Sun>();
 
     public int clickedSunNum;
@@ -1933,9 +1938,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             return;
         }
 
-        component.transform.SetParent(
-            transform
-        );
+        component.transform.SetParent(RuntimeObjectsRoot);
 
         if (spawn.isSkySun)
         {
@@ -2053,9 +2056,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             return;
         }
 
-        component.transform.SetParent(
-            transform
-        );
+        component.transform.SetParent(RuntimeObjectsRoot);
 
         component.InitForSky(
             DownY,
@@ -2171,9 +2172,7 @@ public class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldSt
             return;
         }
 
-        component.transform.SetParent(
-            transform
-        );
+        component.transform.SetParent(RuntimeObjectsRoot);
 
         component.InitForPlant(
             pos,

@@ -73,7 +73,7 @@ class ManagersServiceOwnershipSplitMigrationTests(unittest.TestCase):
     def test_editor_audit_validates_the_split(self):
         self.assertIn("ManagersServiceOwnershipSplitMigration.ValidateCurrentProject()", self.runner)
         self.assertNotIn("typeof(LV2)", self.migration)
-        self.assertIn("five tightly-coupled gameplay manager components", self.migration)
+        self.assertIn("five individually editable manager children", self.migration)
         self.assertIn('MoveComponentToRoot<PlayerManager>(managers, gameplayWorld, "PlayerManager", true);', self.migration)
         self.assertIn("CoreServicesPath", self.migration)
         self.assertIn("WorldRuntimePath", self.migration)

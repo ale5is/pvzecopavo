@@ -41,8 +41,17 @@ class PerformanceModePoolingTests(unittest.TestCase):
                 self.assertIn(f"{variable}.SetMaximumPerformance(true)", apply_to)
 
     def test_pool_applies_performance_mode_after_activation(self):
-        get_obj = method_body(self.pool, "public GameObject GetObj(")
+        public_get_obj = method_body(self.pool, "public GameObject GetObj(GameObject prefab)")
+        self.assertIn("return GetObj(prefab, null)", public_get_obj)
+
+        get_obj = method_body(self.pool, "private GameObject GetObj(GameObject prefab, Transform activeParent)")
+        self.assertLess(get_obj.index("instanceObject.transform.SetParent(activeParent)"), get_obj.index("instanceObject.SetActive(true)"))
         self.assertLess(get_obj.index("instanceObject.SetActive(true)"), get_obj.index("PerformanceMode.ApplyTo(instanceObject)"))
+
+    def test_runtime_effect_pool_path_parents_before_activation(self):
+        get_runtime_obj = method_body(self.pool, "public GameObject GetRuntimeObj(GameObject prefab)")
+        self.assertIn("LVManager.Instance.RuntimeObjectsRoot", get_runtime_obj)
+        self.assertIn("return GetObj(prefab, runtimeRoot)", get_runtime_obj)
 
 
 if __name__ == "__main__":

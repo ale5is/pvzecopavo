@@ -18,7 +18,7 @@ public class Melon : BulletPult
 		{
 			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.melonimpact2, base.transform.position);
 		}
-		GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.MelonParticle);
+		GameObject obj = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.MelonParticle);
 		obj.transform.position = base.transform.position;
 		obj.transform.GetComponent<SortingGroup>().sortingOrder = sortOrder;
 		List<ZombieBase> zombies = ZombieManager.Instance.GetZombies(base.transform.position, 2f, isHypno, needCapsule: true);

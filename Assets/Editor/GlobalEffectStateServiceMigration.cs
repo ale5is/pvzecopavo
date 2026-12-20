@@ -75,9 +75,9 @@ namespace Pavo.EditorAudit
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             GameObject managers = FindRoot(scene, "Managers");
             GameObject canvas = FindRoot(scene, "Canvas");
-            SkyManager skyManager = managers.GetComponent<SkyManager>();
-            PlantManager plantManager = managers.GetComponent<PlantManager>();
-            ZombieManager zombieManager = managers.GetComponent<ZombieManager>();
+            SkyManager skyManager = managers.GetComponentInChildren<SkyManager>(true);
+            PlantManager plantManager = managers.GetComponentInChildren<PlantManager>(true);
+            ZombieManager zombieManager = managers.GetComponentInChildren<ZombieManager>(true);
             SkyManagerGameplayPortsAdapter portsAdapter = canvas.GetComponent<SkyManagerGameplayPortsAdapter>();
             GobalEffManager presenter = FindSinglePresenter(scene);
             PvPSelector pvpSelector = portsAdapter != null
@@ -196,9 +196,9 @@ namespace Pavo.EditorAudit
             {
                 GameObject managers = FindRootInScene(managersScene, "Managers");
                 GameObject canvas = FindRootInScene(gameplayUI, "Canvas");
-                SkyManager skyManager = managers.GetComponent<SkyManager>();
-                PlantManager plantManager = managers.GetComponent<PlantManager>();
-                ZombieManager zombieManager = managers.GetComponent<ZombieManager>();
+                SkyManager skyManager = managers.GetComponentInChildren<SkyManager>(true);
+                PlantManager plantManager = managers.GetComponentInChildren<PlantManager>(true);
+                ZombieManager zombieManager = managers.GetComponentInChildren<ZombieManager>(true);
                 SkyManagerGameplayPortsAdapter adapter = canvas.GetComponent<SkyManagerGameplayPortsAdapter>();
                 WeatherPresentationAdapter weatherAdapter = canvas.GetComponent<WeatherPresentationAdapter>();
                 GobalEffManager presenter = FindSinglePresenter(gameplayUI);
@@ -282,7 +282,7 @@ namespace Pavo.EditorAudit
         {
             GameObject managers = FindRoot(scene, "Managers");
             GameObject canvas = FindRoot(scene, "Canvas");
-            SkyManager skyManager = managers.GetComponent<SkyManager>();
+            SkyManager skyManager = managers.GetComponentInChildren<SkyManager>(true);
             SkyManagerGameplayPortsAdapter adapter = canvas.GetComponent<SkyManagerGameplayPortsAdapter>();
             GobalEffManager presenter = FindSinglePresenter(scene);
             GlobalEffectStateService[] services = FindAllStateServices(scene);
@@ -297,10 +297,10 @@ namespace Pavo.EditorAudit
             SerializedProperty plantManagerProperty = serviceSerialized.FindProperty("plantManager");
             SerializedProperty zombieManagerProperty = serviceSerialized.FindProperty("zombieManager");
             if (plantManagerProperty == null || zombieManagerProperty == null ||
-                plantManagerProperty.objectReferenceValue != managers.GetComponent<PlantManager>() ||
-                zombieManagerProperty.objectReferenceValue != managers.GetComponent<ZombieManager>())
+                plantManagerProperty.objectReferenceValue != managers.GetComponentInChildren<PlantManager>(true) ||
+                zombieManagerProperty.objectReferenceValue != managers.GetComponentInChildren<ZombieManager>(true))
                 throw new InvalidOperationException("GlobalEffectStateService must serialize the existing Managers-owned PlantManager and ZombieManager dependencies.");
-            if (managers.GetComponent<PlantManager>() == null || managers.GetComponent<ZombieManager>() == null)
+            if (managers.GetComponentInChildren<PlantManager>(true) == null || managers.GetComponentInChildren<ZombieManager>(true) == null)
                 throw new InvalidOperationException("Managers is missing a plant or zombie speed-reset owner.");
 
             SerializedObject skySerialized = new SerializedObject(skyManager);

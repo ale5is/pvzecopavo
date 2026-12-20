@@ -116,8 +116,9 @@ def build_report(graph_rows):
             row for row in rows
             if row["source_component_type"] == "GlobalEffectStateService" and row["property_path"] == property_path
         ]
-        if len(matches) != 1 or matches[0]["target_type"] != target_type or matches[0]["target_gameobject_path"] != "Managers":
-            raise ValueError("GlobalEffectStateService.%s must reference the existing Managers-owned %s" % (property_path, target_type))
+        expected_path = "Managers/" + target_type
+        if len(matches) != 1 or matches[0]["target_type"] != target_type or matches[0]["target_gameobject_path"] != expected_path:
+            raise ValueError("GlobalEffectStateService.%s must reference the individually owned %s at %s" % (property_path, target_type, expected_path))
         target = matches[0]
         add("GlobalEffectStateService", service["component_type"], service["component_id"], service["gameobject_path"],
             "serializes-manager-dependency", target_type, local_id(target["target_component_file_id"]),

@@ -6,6 +6,11 @@ public class PlantManager : MonoBehaviour, IPlantWeatherEffects
 {
 	public static PlantManager Instance;
 
+	[Header("Runtime hierarchy")]
+	[Tooltip("Shared parent for plants, zombies, suns and transient gameplay objects created during a level.")]
+	[SerializeField] private Transform runtimeObjectsRoot;
+	public Transform RuntimeObjectsRoot => runtimeObjectsRoot != null ? runtimeObjectsRoot : transform;
+
 	[NonSerialized] private ISeedBankPlantTransformationContext seedBankPlantTransformationContext;
 	[NonSerialized] private ISeedBankCooldownContext seedBankCooldownContext;
 
@@ -254,7 +259,7 @@ public class PlantManager : MonoBehaviour, IPlantWeatherEffects
 		}
 
 		component.PlacePlayer = null;
-		component.transform.SetParent(transform);
+		component.transform.SetParent(RuntimeObjectsRoot);
 		component.SetPlantType(type);
 		return component;
 	}

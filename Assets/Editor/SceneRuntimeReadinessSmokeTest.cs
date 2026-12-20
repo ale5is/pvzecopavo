@@ -184,9 +184,56 @@ public sealed class SceneRuntimeReadinessSmokeTest
             "Canvas must no longer be serialized in level0.");
 
         Scene gameplayWorldScene = SceneManager.GetSceneByName("GameplayWorld");
-        GameObject managersRoot = gameplayWorldScene.GetRootGameObjects()
-            .SingleOrDefault(root => root != null && root.name == "Managers");
-        Assert.IsNotNull(managersRoot, "GameplayWorld did not take ownership of the Managers root.");
+        Assert.IsTrue(gameplayWorldScene.IsValid() && gameplayWorldScene.isLoaded,
+            "GameplayWorld must remain loaded before inspecting its manager hierarchy.");
+        GameObject[] gameplayWorldRoots = gameplayWorldScene.GetRootGameObjects();
+        string gameplayWorldRootNames = string.Join(", ", gameplayWorldRoots
+            .Select(root => root == null ? "<null>" : root.name));
+        Debug.Log("[SceneRuntimeReadinessSmokeTest] GameplayWorld roots=" + gameplayWorldRootNames);
+        GameObject managersRoot = GameObject.Find("Managers");
+        Assert.IsNotNull(managersRoot, "GameplayWorld Managers root is missing. Roots: " + gameplayWorldRootNames);
+        Assert.AreEqual(gameplayWorldScene, managersRoot.scene, "Managers root must belong to GameplayWorld.");
+        Assert.AreEqual(1, managersRoot.GetComponents<Component>().Length,
+            "Managers must remain an organizational root without gameplay components.");
+        GameObject runtimeObjectsObject = GameObject.Find("Managers/RuntimeObjects");
+        GameObject plantManagerObject = GameObject.Find("Managers/PlantManager");
+        GameObject zombieManagerObject = GameObject.Find("Managers/ZombieManager");
+        GameObject levelManagerObject = GameObject.Find("Managers/LVManager");
+        GameObject skyManagerObject = GameObject.Find("Managers/SkyManager");
+        GameObject levelDefinitionObject = GameObject.Find("Managers/LV");
+        foreach (GameObject managerObject in new[]
+        {
+            runtimeObjectsObject, plantManagerObject, zombieManagerObject,
+            levelManagerObject, skyManagerObject, levelDefinitionObject
+        })
+        {
+            Assert.IsNotNull(managerObject,
+                "Managers must expose five individual manager objects and RuntimeObjects as named Hierarchy children.");
+            Assert.AreEqual(gameplayWorldScene, managerObject.scene,
+                "Manager child must remain in GameplayWorld: " + managerObject.name);
+        }
+        Assert.AreEqual(1, runtimeObjectsObject.GetComponents<Component>().Length,
+            "RuntimeObjects must remain an empty Transform-only container.");
+        PlantManager plantManager = plantManagerObject.GetComponent<PlantManager>();
+        ZombieManager zombieManager = zombieManagerObject.GetComponent<ZombieManager>();
+        LVManager levelManager = levelManagerObject.GetComponent<LVManager>();
+        SkyManager skyManager = skyManagerObject.GetComponent<SkyManager>();
+        if (plantManager == null || zombieManager == null || levelManager == null || skyManager == null)
+            throw new InvalidOperationException("One or more manager child GameObjects are missing their expected components.");
+        Assert.AreSame(runtimeObjectsObject, plantManager.RuntimeObjectsRoot.gameObject,
+            "PlantManager must parent spawned world objects under RuntimeObjects.");
+        Assert.AreSame(runtimeObjectsObject, zombieManager.RuntimeObjectsRoot.gameObject,
+            "ZombieManager must parent spawned world objects under RuntimeObjects.");
+        Assert.AreSame(runtimeObjectsObject, levelManager.RuntimeObjectsRoot.gameObject,
+            "LVManager must clean the shared RuntimeObjects hierarchy during level reset.");
+        Assert.AreSame(runtimeObjectsObject, skyManager.RuntimeObjectsRoot.gameObject,
+            "SkyManager must parent spawned suns under RuntimeObjects.");
+        foreach (string managerName in new[] { "PlantManager", "ZombieManager", "LV", "LVManager", "SkyManager" })
+        {
+            GameObject managerObject = GameObject.Find("Managers/" + managerName);
+            Assert.IsNotNull(managerObject, "Managers/" + managerName + " must be independently selectable in the Inspector.");
+            Assert.IsTrue(managerObject.activeSelf, "Managers/" + managerName + " must remain active.");
+        }
         Assert.IsFalse(gameplayScene.GetRootGameObjects().Any(root => root != null && root.name == "Managers"),
             "Managers must no longer be serialized in level0.");
         Assert.IsNotNull(PlayerManager.Instance, "GameplayWorld did not initialize PlayerManager.");
@@ -279,6 +326,29 @@ public sealed class SceneRuntimeReadinessSmokeTest
         Canvas.ForceUpdateCanvases();
         yield return null;
         AssertVisibleGraphicGeometry(hudRoot.transform, "GameplayUI HUD");
+
+        Assert.IsNotNull(PoolManager.Instance, "PoolManager did not initialize before the runtime-effect ownership check.");
+        Assert.IsNotNull(GameManager.Instance.GameConf, "GameManager did not load GameConf before the runtime-effect ownership check.");
+        Assert.IsNotNull(GameManager.Instance.GameConf.PeaParticle, "GameConf.PeaParticle is required for the runtime-effect ownership check.");
+        GameObject pooledParticle = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.PeaParticle);
+        Assert.IsNotNull(pooledParticle, "PoolManager could not create the pooled runtime particle.");
+        Assert.AreSame(runtimeObjectsObject, pooledParticle.transform.parent.gameObject,
+            "Pooled transient particles must be parented to Managers/RuntimeObjects before activation.");
+
+        GameObject runtimeCleanupProbe = new GameObject("RuntimeObjectsCleanupProbe");
+        runtimeCleanupProbe.transform.SetParent(runtimeObjectsObject.transform, false);
+        MethodInfo clearRuntimeObjects = typeof(LVManager).GetMethod(
+            "ClearRuntimeObjects", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(clearRuntimeObjects, "LVManager must expose its isolated runtime-object cleanup operation to the smoke test.");
+        clearRuntimeObjects.Invoke(levelManager, null);
+        yield return null;
+        Assert.IsTrue(runtimeCleanupProbe == null,
+            "LVManager cleanup must destroy runtime objects under RuntimeObjects.");
+        Assert.IsTrue(pooledParticle == null,
+            "LVManager cleanup must destroy active pooled transient effects before returning to the level.");
+        foreach (string managerName in new[] { "PlantManager", "ZombieManager", "LV", "LVManager", "SkyManager" })
+            Assert.IsNotNull(GameObject.Find("Managers/" + managerName),
+                "LVManager cleanup destroyed the Inspector target " + managerName + ".");
 
         yield return new ExitPlayMode();
     }

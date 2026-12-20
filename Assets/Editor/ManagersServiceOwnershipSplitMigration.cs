@@ -13,8 +13,8 @@ namespace Pavo.EditorAudit
     /// service and player resource manager explicit scene/root owners instead of
     /// attaching them to Managers.
     /// Serialized object references are copied unchanged before the old components
-    /// are removed; the gameplay composition root remains intact for its tightly
-    /// ordered manager components.
+    /// are removed; the gameplay composition root remains as an organizational
+    /// parent for independently editable manager objects and RuntimeObjects.
     /// </summary>
     public static class ManagersServiceOwnershipSplitMigration
     {
@@ -77,9 +77,9 @@ namespace Pavo.EditorAudit
             {
                 typeof(PlantManager), typeof(ZombieManager), typeof(LV), typeof(LVManager), typeof(SkyManager)
             };
-            if (managers.GetComponents<Component>().Length != gameplayManagerTypes.Length + 1 ||
-                gameplayManagerTypes.Any(type => managers.GetComponents(type).Length != 1))
-                throw new InvalidOperationException("Managers must retain exactly its five tightly-coupled gameplay manager components and Transform.");
+            if (managers.GetComponents<Component>().Length != 1 || managers.transform.childCount != 6 ||
+                gameplayManagerTypes.Any(type => managers.GetComponentsInChildren(type, true).Length != 1))
+                throw new InvalidOperationException("Managers must be a Transform-only composition root with five individually editable manager children and RuntimeObjects.");
 
             GameObject playerRoot = FindRoot(gameplayWorld, "PlayerManager");
             PlayerManager playerManager = playerRoot.GetComponent<PlayerManager>();
@@ -105,8 +105,8 @@ namespace Pavo.EditorAudit
 
             GameObject effectsRoot = FindRoot(gameplayWorld, "GlobalEffectStateService");
             GlobalEffectStateService effects = effectsRoot.GetComponent<GlobalEffectStateService>();
-            PlantManager plants = managers.GetComponent<PlantManager>();
-            ZombieManager zombies = managers.GetComponent<ZombieManager>();
+            PlantManager plants = managers.GetComponentInChildren<PlantManager>(true);
+            ZombieManager zombies = managers.GetComponentInChildren<ZombieManager>(true);
             if (!effectsRoot.activeSelf || effectsRoot.transform.childCount != 0 || effects == null || !effects.enabled ||
                 GetComponentsInScene<GlobalEffectStateService>(gameplayWorld).Length != 1)
                 throw new InvalidOperationException("GameplayWorld must own one active, independent GlobalEffectStateService.");

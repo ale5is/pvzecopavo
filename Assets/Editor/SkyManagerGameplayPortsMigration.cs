@@ -49,12 +49,12 @@ namespace Pavo.EditorAudit
                 GameObject canvas = FindRoot(gameplay, "Canvas");
                 GameObject multiplayerRoot = FindRoot(multiplayer, "MultiplayerScene");
                 GameObject serverRoot = FindRoot(multiplayer, "ServerOnlineHost");
-                SkyManager sky = managers.GetComponent<SkyManager>();
+                SkyManager sky = managers.GetComponentInChildren<SkyManager>(true);
                 SkyManagerGameplayPortsAdapter adapter = canvas.GetComponent<SkyManagerGameplayPortsAdapter>();
                 OnlineNetworkServer server = serverRoot.GetComponent<OnlineNetworkServer>();
                 SpectatorList[] spectatorLists = multiplayerRoot.GetComponentsInChildren<SpectatorList>(true);
                 SpectatorList spectatorList = spectatorLists.Length == 1 ? spectatorLists[0] : null;
-                if (sky == null || adapter == null || managers.GetComponents<SkyManager>().Length != 1 ||
+                if (sky == null || adapter == null || managers.GetComponentsInChildren<SkyManager>(true).Length != 1 ||
                     canvas.GetComponents<SkyManagerGameplayPortsAdapter>().Length != 1 || server == null || spectatorList == null)
                     throw new InvalidOperationException("Expected one GameplayWorld SkyManager, one GameplayUI Canvas PvP adapter, the scene OnlineNetworkServer and one SpectatorList.");
 

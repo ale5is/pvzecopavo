@@ -109,7 +109,7 @@ public class CannonCob : MonoBehaviour
 				aroundObstacle[n].GetComponent<SteelWheel>().PushForce(5f, base.transform.position);
 			}
 		}
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.PopcornParticle).transform.position = base.transform.position;
+		PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.PopcornParticle).transform.position = base.transform.position;
 		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Doomm, base.transform.position);
 		base.transform.GetComponent<SpriteRenderer>().enabled = false;
 		base.transform.rotation = Quaternion.Euler(0f, 0f, 90f);

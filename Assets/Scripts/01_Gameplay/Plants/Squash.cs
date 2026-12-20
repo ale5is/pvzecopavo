@@ -202,7 +202,7 @@ public class Squash : PlantBase
 		}
 		else
 		{
-			GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SquashParticle);
+			GameObject obj = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.SquashParticle);
 			obj.transform.position = base.transform.position + new Vector3(0f, -0.5f);
 			obj.GetComponent<SortingGroup>().sortingOrder = GetBulletSortOrder();
 			yield return new WaitForSeconds(0.5f);

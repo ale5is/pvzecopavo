@@ -114,7 +114,7 @@ public class UIPlantCard : MonoBehaviour
                 if (plant != null)
                 {
                     plant.transform.SetParent(
-                        PlantManager.Instance.transform
+						PlantManager.Instance.RuntimeObjectsRoot
                     );
                 }
             }

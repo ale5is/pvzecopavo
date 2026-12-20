@@ -148,7 +148,7 @@ public class BigGreenStar : BulletBase
 
 	private void HitEff()
 	{
-		GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.StarParticle);
+			GameObject obj = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.StarParticle);
 		obj.transform.position = base.transform.position + new Vector3(Dirction.normalized.x * UnityEngine.Random.Range(0.1f, 0.2f), Dirction.normalized.y * UnityEngine.Random.Range(0.1f, 0.2f));
 		obj.transform.GetComponent<SortingGroup>().sortingOrder = Bullet.GetComponent<SpriteRenderer>().sortingOrder;
 		if (!CanPass)

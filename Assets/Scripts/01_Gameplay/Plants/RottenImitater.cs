@@ -60,7 +60,7 @@ public class RottenImitater : PlantBase
 
 	public override void SpecialAnimEvent2()
 	{
-		Object.Instantiate(GameManager.Instance.GameConf.ImitaterParticle).transform.position = base.transform.position;
+		PoolManager.AttachToRuntimeRoot(Object.Instantiate(GameManager.Instance.GameConf.ImitaterParticle)).transform.position = base.transform.position;
 		if (GameManager.Instance.isClient)
 		{
 			return;
@@ -130,7 +130,7 @@ public class RottenImitater : PlantBase
 
 	public override void SpecialAnimEvent3()
 	{
-		Object.Instantiate(GameManager.Instance.GameConf.ImitaterParticle).transform.position = base.transform.position;
+		PoolManager.AttachToRuntimeRoot(Object.Instantiate(GameManager.Instance.GameConf.ImitaterParticle)).transform.position = base.transform.position;
 		if (GameManager.Instance.isClient)
 		{
 			return;

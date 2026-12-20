@@ -10,6 +10,11 @@ public class LVManager : MonoBehaviour
 {
     public static LVManager Instance;
 
+    [Header("Runtime hierarchy")]
+    [Tooltip("Shared parent used to clean up transient world objects when a level resets.")]
+    [SerializeField] private Transform runtimeObjectsRoot;
+    public Transform RuntimeObjectsRoot => runtimeObjectsRoot != null ? runtimeObjectsRoot : transform;
+
     [System.NonSerialized] private ILevelSeedBankContext seedBankContext;
     [System.NonSerialized] private ISeedBankCardChooserContext seedBankCardChooserContext;
 
@@ -1363,16 +1368,7 @@ public class LVManager : MonoBehaviour
         if (EffectPanel.Instance != null)
             EffectPanel.Instance.LvReset();
 
-        for (
-            int i = transform.childCount - 1;
-            i >= 0;
-            i--
-        )
-        {
-            Destroy(
-                transform.GetChild(i).gameObject
-            );
-        }
+        ClearRuntimeObjects();
 
         StopLevelCoroutines();
 
@@ -1383,6 +1379,17 @@ public class LVManager : MonoBehaviour
             LvItemManager.Instance.LvReset();
         if (BigTitle.Instance != null)
             BigTitle.Instance.LvReset();
+    }
+
+    private void ClearRuntimeObjects()
+    {
+        Transform runtimeRoot = RuntimeObjectsRoot;
+        for (int i = runtimeRoot.childCount - 1; i >= 0; i--)
+        {
+            Transform child = runtimeRoot.GetChild(i);
+            if (child != null)
+                Destroy(child.gameObject);
+        }
     }
 
     private void ResetLv()
@@ -2286,7 +2293,7 @@ public class LVManager : MonoBehaviour
             return;
         }
 
-        GameObject bootyObject = Instantiate(GameManager.Instance.GameConf.Moneybag);
+        GameObject bootyObject = PoolManager.AttachToRuntimeRoot(Instantiate(GameManager.Instance.GameConf.Moneybag));
         Booty booty = bootyObject != null ? bootyObject.GetComponent<Booty>() : null;
         if (booty == null)
         {

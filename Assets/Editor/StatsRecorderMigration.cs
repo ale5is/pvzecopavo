@@ -46,7 +46,7 @@ namespace Pavo.EditorAudit
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             Scene managersScene = EditorSceneManager.OpenScene(ManagersScenePath, OpenSceneMode.Additive);
             GameObject managers = FindRootInScene(managersScene, "Managers");
-            SkyManager skyManager = managers.GetComponent<SkyManager>();
+            SkyManager skyManager = managers.GetComponentInChildren<SkyManager>(true);
             GameManager gameManager = FindRoot(scene, "GameManager").GetComponent<GameManager>();
             StatsManager statsManager = FindStatsManager(scene);
 
@@ -75,7 +75,7 @@ namespace Pavo.EditorAudit
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             scene = SceneManager.GetActiveScene();
             managersScene = EditorSceneManager.OpenScene(ManagersScenePath, OpenSceneMode.Additive);
-            skyManager = FindRootInScene(managersScene, "Managers").GetComponent<SkyManager>();
+            skyManager = FindRootInScene(managersScene, "Managers").GetComponentInChildren<SkyManager>(true);
             gameManager = FindRoot(scene, "GameManager").GetComponent<GameManager>();
             statsManager = FindStatsManager(scene);
             if (GlobalObjectId.GetGlobalObjectIdSlow(skyManager).ToString() != skyManagerId ||

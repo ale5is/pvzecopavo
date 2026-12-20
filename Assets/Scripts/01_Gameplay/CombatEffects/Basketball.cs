@@ -44,6 +44,14 @@ public class Basketball : MonoBehaviour
 		{
 			percentSpeed = 1f;
 		}
+		MapBase ownerMap = MapManager.Instance != null ? MapManager.Instance.GetCurrMap(startPos) : null;
+			if (ownerMap == null)
+			{
+				Debug.LogWarning("[Basketball] Cannot initialize a projectile outside a live map.");
+				Destroy();
+				return;
+			}
+			base.transform.SetParent(ownerMap.transform);
 		base.transform.position = startPos;
 		GetComponent<SpriteRenderer>().sprite = sprite;
 	}
@@ -64,6 +72,14 @@ public class Basketball : MonoBehaviour
 		{
 			percentSpeed = 1f;
 		}
+		MapBase ownerMap = MapManager.Instance != null ? MapManager.Instance.GetCurrMap(startPos) : null;
+			if (ownerMap == null)
+			{
+				Debug.LogWarning("[Basketball] Cannot initialize a projectile outside a live map.");
+				Destroy();
+				return;
+			}
+			base.transform.SetParent(ownerMap.transform);
 		base.transform.position = startPos;
 		GetComponent<SpriteRenderer>().sprite = sprite;
 	}

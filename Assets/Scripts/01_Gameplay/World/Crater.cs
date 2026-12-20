@@ -21,14 +21,18 @@ public class Crater : MonoBehaviour
 
 	public void CreateInit(bool isWater, Grid grid)
 	{
+		MapBase ownerMap = grid != null && MapManager.Instance != null
+			? MapManager.Instance.GetCurrMap(grid.Position)
+			: null;
 		currGrid = grid;
 		renderer1 = GetComponent<SpriteRenderer>();
-		if (currGrid == null || renderer1 == null)
+		if (currGrid == null || ownerMap == null || renderer1 == null)
 		{
-			Debug.LogWarning("[Crater] Cannot initialize crater without grid and SpriteRenderer.");
+			Debug.LogWarning("[Crater] Cannot initialize crater without grid, map and SpriteRenderer.");
 			Object.Destroy(base.gameObject);
 			return;
 		}
+		base.transform.SetParent(ownerMap.transform);
 		if (isWater)
 		{
 			renderer1.sprite = WaterCrater1;

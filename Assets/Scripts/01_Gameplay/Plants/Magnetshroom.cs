@@ -85,6 +85,7 @@ public class Magnetshroom : PlantBase
 			{
 				SpriteRenderer equipSprite = zombies[i].GetEquipSprite(needClearEquip: false);
 				Equip = Object.Instantiate(NormalSprite.Instance.SpriteDisplay).GetComponent<SpriteRenderer>();
+					Equip.transform.SetParent(base.transform, true);
 				Equip.sprite = equipSprite.sprite;
 				Equip.transform.localScale = equipSprite.transform.localScale;
 				Equip.transform.rotation = equipSprite.transform.rotation;

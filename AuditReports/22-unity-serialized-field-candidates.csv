@@ -646,12 +646,16 @@ Assets/Scripts/00_Core/NormalSpriteCatalog.cs,PlantButter,Sprite,public,,public-
 Assets/Scripts/00_Core/NormalSpriteCatalog.cs,SeaweedSprites,List<Sprite>,public,,public-field-candidate,53,
 Assets/Scripts/00_Core/PerformanceMode.cs,emissionEnabled,bool,public,,public-field-candidate,13,
 Assets/Scripts/00_Core/PerformanceMode.cs,rateOverTime,ParticleSystem.MinMaxCurve,public,,public-field-candidate,14,
-Assets/Scripts/00_Core/PlantManager.cs,SeedBankPlantTransformationContext,ISeedBankPlantTransformationContext,public,,public-field-candidate,12,
-Assets/Scripts/00_Core/PlantManager.cs,SeedBankCooldownContext,ISeedBankCooldownContext,public,,public-field-candidate,15,
-Assets/Scripts/00_Core/PlantManager.cs,plants,List<PlantBase>,public,,public-field-candidate,18,
-Assets/Scripts/00_Core/PlantManager.cs,PlantInvincible,bool,public,,public-field-candidate,20,
-Assets/Scripts/00_Core/PlantManager.cs,PlantDontSleep,bool,public,,public-field-candidate,22,
-Assets/Scripts/00_Core/PlantManager.cs,RollNuts,List<WallNut>,public,,public-field-candidate,26,
+Assets/Scripts/00_Core/PlantManager.cs,runtimeObjectsRoot,Transform,private,,SerializeField,9,"[Header(""Runtime hierarchy"")]
+	[Tooltip(""Shared parent for plants, zombies, suns and transient gameplay objects created during a level."")]
+	[SerializeField]"
+Assets/Scripts/00_Core/PlantManager.cs,RuntimeObjectsRoot,Transform,public,,public-field-candidate,12,
+Assets/Scripts/00_Core/PlantManager.cs,SeedBankPlantTransformationContext,ISeedBankPlantTransformationContext,public,,public-field-candidate,17,
+Assets/Scripts/00_Core/PlantManager.cs,SeedBankCooldownContext,ISeedBankCooldownContext,public,,public-field-candidate,20,
+Assets/Scripts/00_Core/PlantManager.cs,plants,List<PlantBase>,public,,public-field-candidate,23,
+Assets/Scripts/00_Core/PlantManager.cs,PlantInvincible,bool,public,,public-field-candidate,25,
+Assets/Scripts/00_Core/PlantManager.cs,PlantDontSleep,bool,public,,public-field-candidate,27,
+Assets/Scripts/00_Core/PlantManager.cs,RollNuts,List<WallNut>,public,,public-field-candidate,31,
 Assets/Scripts/00_Core/StartSceneManager.cs,BackLeft,Animator,public,,public-field-candidate,7,
 Assets/Scripts/00_Core/StartSceneManager.cs,BackCenter,Animator,public,,public-field-candidate,8,
 Assets/Scripts/00_Core/StartSceneManager.cs,BackRight,Animator,public,,public-field-candidate,9,
@@ -679,11 +683,15 @@ Assets/Scripts/00_Core/UIManager.cs,LastStandBtn,GameObject,public,,public-field
 Assets/Scripts/00_Core/UIManager.cs,LogPanel,ILogPanelPresentation,public,,public-field-candidate,35,
 Assets/Scripts/00_Core/UIManager.cs,ConfirmPanelPresentation,IConfirmPanelPresentation,public,,public-field-candidate,36,
 Assets/Scripts/00_Core/UIManager.cs,OverPanelPresentation,IOverPanelPresentation,public,,public-field-candidate,37,
-Assets/Scripts/00_Core/ZombieManager.cs,zombies,List<ZombieBase>,private,,SerializeField,12,[SerializeField]
-Assets/Scripts/00_Core/ZombieManager.cs,hypnoZombies,List<ZombieBase>,private,,SerializeField,15,[SerializeField]
-Assets/Scripts/00_Core/ZombieManager.cs,ZombieInvincible,bool,public,,public-field-candidate,24,
-Assets/Scripts/00_Core/ZombieManager.cs,ZombieDontMove,bool,public,,public-field-candidate,26,
-Assets/Scripts/00_Core/ZombieManager.cs,CantBungiSky,List<ZombieType>,public,,public-field-candidate,28,
+Assets/Scripts/00_Core/ZombieManager.cs,runtimeObjectsRoot,Transform,private,,SerializeField,12,"[Header(""Runtime hierarchy"")]
+	[Tooltip(""Shared parent for spawned zombies and transient gameplay objects."")]
+	[SerializeField]"
+Assets/Scripts/00_Core/ZombieManager.cs,RuntimeObjectsRoot,Transform,public,,public-field-candidate,15,
+Assets/Scripts/00_Core/ZombieManager.cs,zombies,List<ZombieBase>,private,,SerializeField,17,[SerializeField]
+Assets/Scripts/00_Core/ZombieManager.cs,hypnoZombies,List<ZombieBase>,private,,SerializeField,20,[SerializeField]
+Assets/Scripts/00_Core/ZombieManager.cs,ZombieInvincible,bool,public,,public-field-candidate,29,
+Assets/Scripts/00_Core/ZombieManager.cs,ZombieDontMove,bool,public,,public-field-candidate,31,
+Assets/Scripts/00_Core/ZombieManager.cs,CantBungiSky,List<ZombieType>,public,,public-field-candidate,33,
 Assets/Scripts/02_StartScene/AcvmentBackBtn.cs,REnderer,SpriteRenderer,public,,public-field-candidate,7,
 Assets/Scripts/02_StartScene/AcvmentBtn.cs,REnderer,SpriteRenderer,public,,public-field-candidate,7,
 Assets/Scripts/02_StartScene/Adventure.cs,REnderer,SpriteRenderer,public,,public-field-candidate,8,
@@ -1650,20 +1658,24 @@ Assets/Scripts/01_Gameplay/World/LVInfo.cs,PassTime,int,public,,public-field-can
 Assets/Scripts/01_Gameplay/World/LVInfo.cs,PassNum,int,public,,public-field-candidate,21,
 Assets/Scripts/01_Gameplay/World/LVInfo.cs,MapList,List<Sprite>,public,,public-field-candidate,23,
 Assets/Scripts/01_Gameplay/World/LvItemManager.cs,AllVase,List<Vase>,public,,public-field-candidate,11,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,LvSpawnisOver,bool,public,,public-field-candidate,16,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,BootyIsAppeared,bool,public,,public-field-candidate,17,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,OnlyBooty,Booty,public,,public-field-candidate,18,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,CanHandNextWave,bool,public,,public-field-candidate,19,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,LastStandNoCd,bool,public,,public-field-candidate,20,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,isBigWave,bool,public,,public-field-candidate,21,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,LvDontFail,bool,public,,public-field-candidate,22,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,StopSpawn,bool,public,,public-field-candidate,23,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,PassTime,int,public,,public-field-candidate,24,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,CurrSubLv,int,private,,SerializeField,31,[SerializeField]
-Assets/Scripts/01_Gameplay/World/LVManager.cs,lvTotalTime,int,private,,SerializeField,32,[SerializeField]
-Assets/Scripts/01_Gameplay/World/LVManager.cs,InGame,bool,public,,public-field-candidate,48,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,GameIsStart,bool,public,,public-field-candidate,53,
-Assets/Scripts/01_Gameplay/World/LVManager.cs,SeedBankCardChooserContext,ISeedBankCardChooserContext,public,,public-field-candidate,213,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,runtimeObjectsRoot,Transform,private,,SerializeField,13,"[Header(""Runtime hierarchy"")]
+    [Tooltip(""Shared parent used to clean up transient world objects when a level resets."")]
+    [SerializeField]"
+Assets/Scripts/01_Gameplay/World/LVManager.cs,RuntimeObjectsRoot,Transform,public,,public-field-candidate,16,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,LvSpawnisOver,bool,public,,public-field-candidate,21,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,BootyIsAppeared,bool,public,,public-field-candidate,22,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,OnlyBooty,Booty,public,,public-field-candidate,23,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,CanHandNextWave,bool,public,,public-field-candidate,24,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,LastStandNoCd,bool,public,,public-field-candidate,25,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,isBigWave,bool,public,,public-field-candidate,26,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,LvDontFail,bool,public,,public-field-candidate,27,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,StopSpawn,bool,public,,public-field-candidate,28,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,PassTime,int,public,,public-field-candidate,29,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,CurrSubLv,int,private,,SerializeField,36,[SerializeField]
+Assets/Scripts/01_Gameplay/World/LVManager.cs,lvTotalTime,int,private,,SerializeField,37,[SerializeField]
+Assets/Scripts/01_Gameplay/World/LVManager.cs,InGame,bool,public,,public-field-candidate,53,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,GameIsStart,bool,public,,public-field-candidate,58,
+Assets/Scripts/01_Gameplay/World/LVManager.cs,SeedBankCardChooserContext,ISeedBankCardChooserContext,public,,public-field-candidate,218,
 Assets/Scripts/01_Gameplay/World/MapBase.cs,fog,Fog,public,,public-field-candidate,9,
 Assets/Scripts/01_Gameplay/World/MapBase.cs,ChangeSprite,SpriteRenderer,public,,public-field-candidate,11,
 Assets/Scripts/01_Gameplay/World/MapBase.cs,Day,Sprite,public,,public-field-candidate,13,
@@ -1708,15 +1720,19 @@ Assets/Scripts/01_Gameplay/World/Roof.cs,FlyGrass,ParticleSystem,public,,public-
 Assets/Scripts/01_Gameplay/World/Roof.cs,FlyGrassRight,ParticleSystem,public,,public-field-candidate,24,
 Assets/Scripts/01_Gameplay/World/Roof.cs,FlyLeaf,ParticleSystem,public,,public-field-candidate,26,
 Assets/Scripts/01_Gameplay/World/Roof.cs,FlyLeafRight,ParticleSystem,public,,public-field-candidate,28,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,clickedSunNum,int,public,,public-field-candidate,14,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,lightning,Lightning,public,,public-field-candidate,35,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,DayLightCycle,bool,public,,public-field-candidate,47,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,WindTime,int,public,,public-field-candidate,57,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,CurrWindTime,int,public,,public-field-candidate,58,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,time,int,private,,SerializeField,67,[SerializeField]
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,SunAutoCollect,bool,public,,public-field-candidate,70,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,SlowSunAutoCollect,bool,public,,public-field-candidate,71,
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,isRainFog,bool,public,,public-field-candidate,72,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,runtimeObjectsRoot,Transform,private,,SerializeField,12,"[Header(""Runtime hierarchy"")]
+    [Tooltip(""Shared parent for sky suns and other transient world objects spawned during a level."")]
+    [SerializeField]"
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,RuntimeObjectsRoot,Transform,public,,public-field-candidate,15,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,clickedSunNum,int,public,,public-field-candidate,19,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,lightning,Lightning,public,,public-field-candidate,40,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,DayLightCycle,bool,public,,public-field-candidate,52,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,WindTime,int,public,,public-field-candidate,62,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,CurrWindTime,int,public,,public-field-candidate,63,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,time,int,private,,SerializeField,72,[SerializeField]
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,SunAutoCollect,bool,public,,public-field-candidate,75,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,SlowSunAutoCollect,bool,public,,public-field-candidate,76,
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,isRainFog,bool,public,,public-field-candidate,77,
 Assets/Scripts/01_Gameplay/World/Sled.cs,Sled2,Sprite,public,,public-field-candidate,6,
 Assets/Scripts/01_Gameplay/World/Sled.cs,Sled3,Sprite,public,,public-field-candidate,8,
 Assets/Scripts/01_Gameplay/World/Sled.cs,Sled4,Sprite,public,,public-field-candidate,10,

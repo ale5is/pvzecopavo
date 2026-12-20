@@ -126,7 +126,7 @@ public class Booty : MonoBehaviour
 		Vector3 vector = new Vector3(CameraControl.Instance.transform.position.x, CameraControl.Instance.transform.position.y, 0f);
 		vector = new Vector3(vector.x, vector.y, 0f);
 		StartCoroutine(DoFly(vector));
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.BootyParticle).transform.position = base.transform.position;
+			PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.BootyParticle).transform.position = base.transform.position;
 		if (LV.Instance.BootyEvent != null)
 		{
 			LV.Instance.BootyEvent();

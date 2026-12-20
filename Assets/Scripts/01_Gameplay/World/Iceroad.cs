@@ -43,6 +43,7 @@ public class Iceroad : MonoBehaviour
 			Object.Destroy(base.gameObject);
 			return;
 		}
+		base.transform.SetParent(CurrMap.transform);
 
 		Icecap.localPosition = new Vector3(5.3f, Icecap.localPosition.y);
 		Mask.localScale = new Vector3(0f, Mask.localScale.y);

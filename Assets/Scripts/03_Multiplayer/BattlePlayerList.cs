@@ -474,7 +474,7 @@ public class BattlePlayerList : MonoBehaviour
                 return;
 
             show.plantInGrid.transform.SetParent(
-                PlantManager.Instance.transform
+				PlantManager.Instance.RuntimeObjectsRoot
             );
 
             show.plantInGrid.InitForCreate(
@@ -535,7 +535,7 @@ public class BattlePlayerList : MonoBehaviour
                 return;
 
             show.zombieInGrid.transform.SetParent(
-                PlantManager.Instance.transform
+                PlantManager.Instance.RuntimeObjectsRoot
             );
 
             show.zombieInGrid.CreateInit(

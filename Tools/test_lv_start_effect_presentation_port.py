@@ -95,6 +95,9 @@ class LVStartEffectPresentationPortTests(unittest.TestCase):
         self.assertIn("8798e6ff2052ff34b93b3f0afa08e010", row["source_component_file_id"])
         self.assertIn("ILVStartEffectPresentation", row["migration_boundary"])
 
+        summary = (ROOT / "AuditReports/68-lv-start-effect-presentation.md").read_text(encoding="utf-8")
+        self.assertIn("maintained by the Unity graph/report generators", summary)
+
         with (ROOT / "AuditReports/68-lv-start-effect-presentation-bindings.csv").open(encoding="utf-8-sig", newline="") as stream:
             import csv
             self.assertEqual([row], list(csv.DictReader(stream)))

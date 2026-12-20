@@ -23,11 +23,12 @@ class SceneComponentBindingReportTests(unittest.TestCase):
         manager = [row for row in self.bindings if row["source_root"] == "Managers"]
         game_manager = [row for row in self.bindings if row["source_root"] == "GameManager"]
         choose_save = [row for row in self.bindings if row["source_component_type"] == "ChooseSavePresentationAdapter"]
-        self.assertEqual(0, len(manager))
+        self.assertEqual(4, len(manager))
         self.assertEqual(0, len(game_manager))
         self.assertEqual(5, len(choose_save))
-        self.assertEqual(set(), {row["source_component_type"] for row in manager})
-        self.assertEqual(set(), {row["property_path"] for row in manager})
+        self.assertEqual({"PlantManager", "ZombieManager", "LVManager", "SkyManager"}, {row["source_component_type"] for row in manager})
+        self.assertEqual({"runtimeObjectsRoot"}, {row["property_path"] for row in manager})
+        self.assertTrue(all(row["target_gameobject_path"] == "Managers/RuntimeObjects" for row in manager))
         catalog_binding = [row for row in self.graph if row["source_component_type"] == "NormalSprite" and row["property_path"] == "catalog"]
         self.assertEqual(1, len(catalog_binding))
         self.assertEqual("Assets/Data/NormalSpriteCatalog.asset", catalog_binding[0]["target_asset_path"])
@@ -35,7 +36,7 @@ class SceneComponentBindingReportTests(unittest.TestCase):
                            and row["property_path"] in {"plantManager", "zombieManager"}]
         self.assertEqual({"plantManager", "zombieManager"}, {row["property_path"] for row in effect_bindings})
         self.assertEqual({"PlantManager", "ZombieManager"}, {row["target_type"] for row in effect_bindings})
-        self.assertTrue(all(row["target_gameobject_path"] == "Managers" for row in effect_bindings))
+        self.assertEqual({"Managers/PlantManager", "Managers/ZombieManager"}, {row["target_gameobject_path"] for row in effect_bindings})
         self.assertEqual({"ChooseSavePresentationAdapter"}, {row["source_component_type"] for row in choose_save})
         self.assertEqual({"Canvas"}, {row["source_root"] for row in choose_save})
 
@@ -50,7 +51,7 @@ class SceneComponentBindingReportTests(unittest.TestCase):
             for row in components
             if row["scene_path"] == "Assets/Scenes/GameplayWorld.unity"
             and row["root_name"] == "Managers"
-            and row["gameobject_path"] == "Managers"
+            and row["gameobject_path"].startswith("Managers/")
             and row["component_type"] != "UnityEngine.Transform"
         }
         self.assertEqual({
@@ -58,8 +59,8 @@ class SceneComponentBindingReportTests(unittest.TestCase):
             "LV": "5455", "LVManager": "5454", "SkyManager": "5456",
         }, actual_ids)
         lv = [row for row in manager if row["source_component_type"] == "LVManager"]
-        self.assertEqual(set(), {row["source_component_local_file_id"] for row in lv})
-        self.assertEqual(set(), {row["property_path"] for row in lv})
+        self.assertEqual({"5454"}, {row["source_component_local_file_id"] for row in lv})
+        self.assertEqual({"runtimeObjectsRoot"}, {row["property_path"] for row in lv})
         sky_ports = [row for row in manager if row["source_component_type"] == "SkyManager" and row["target_root"] in {"Canvas", "ServerOnlineHost", "MultiplayerScene", "AudioManager"}]
         self.assertEqual(set(), {row["property_path"] for row in sky_ports})
         game_manager = [row for row in self.bindings if row["source_root"] == "GameManager"]
@@ -71,7 +72,14 @@ class SceneComponentBindingReportTests(unittest.TestCase):
         scripts = {Path(row["source_script"]).stem for row in self.dependencies}
         self.assertEqual(9, len(TOOL.MANAGER_SCRIPTS))
         self.assertEqual(TOOL.MANAGER_SCRIPTS, scripts)
-        self.assertEqual(517, len(self.dependencies))
+        self.assertEqual(518, len(self.dependencies))
+        moneybag_ownership = [
+            row for row in self.dependencies
+            if Path(row["source_script"]).stem == "LVManager"
+            and row["relationship"] == "static-type-call"
+            and row["symbol"] == "PoolManager.AttachToRuntimeRoot"
+        ]
+        self.assertEqual(1, len(moneybag_ownership))
         catalog_edges = [row for row in self.dependencies if Path(row["source_script"]).stem == "NormalSprite"]
         self.assertEqual(1, len(catalog_edges))
         self.assertEqual("NormalSpriteCatalog", catalog_edges[0]["symbol"])

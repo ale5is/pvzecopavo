@@ -1550,7 +1550,7 @@ public abstract class ZombieBase : MonoBehaviour
 			return null;
 		}
 
-		GameObject pooledObject = PoolManager.Instance.GetObj(prefab);
+			GameObject pooledObject = PoolManager.Instance.GetObj(prefab);
 		if (pooledObject == null)
 		{
 			Debug.LogWarning("[ZombieBase] Pool could not provide " + effectName + ".");
@@ -1583,7 +1583,7 @@ public abstract class ZombieBase : MonoBehaviour
 			return null;
 		}
 
-		GameObject pooledObject = PoolManager.Instance.GetObj(prefab);
+			GameObject pooledObject = PoolManager.Instance.GetRuntimeObj(prefab);
 		if (pooledObject == null)
 			Debug.LogWarning("[ZombieBase] Pool could not provide " + effectName + ".");
 
@@ -1979,7 +1979,7 @@ public abstract class ZombieBase : MonoBehaviour
 			GameObject imitaterPrefab = GameManager.Instance != null && GameManager.Instance.GameConf != null ? GameManager.Instance.GameConf.ImitaterParticle : null;
 			if (imitaterPrefab != null)
 			{
-				GameObject imitaterEffect = Object.Instantiate(imitaterPrefab);
+				GameObject imitaterEffect = PoolManager.AttachToRuntimeRoot(Object.Instantiate(imitaterPrefab));
 				if (imitaterEffect != null) imitaterEffect.transform.position = base.transform.position;
 			}
 			else

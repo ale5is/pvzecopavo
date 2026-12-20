@@ -47,7 +47,7 @@ public class Imitater : PlantBase
 
 	public override void SpecialAnimEvent1()
 	{
-		Object.Instantiate(GameManager.Instance.GameConf.ImitaterParticle).transform.position = base.transform.position;
+		PoolManager.AttachToRuntimeRoot(Object.Instantiate(GameManager.Instance.GameConf.ImitaterParticle)).transform.position = base.transform.position;
 	}
 
 	public override void SpecialAnimEvent2()

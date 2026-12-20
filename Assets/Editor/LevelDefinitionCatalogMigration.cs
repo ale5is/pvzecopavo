@@ -156,7 +156,7 @@ namespace Pavo.EditorAudit
 
             GameObject managers = scene.GetRootGameObjects()
                 .SingleOrDefault(root => root != null && root.name == "Managers");
-            if (managers == null || managers.GetComponents<Component>().Any(component => component == null))
+            if (managers == null || managers.GetComponentsInChildren<Component>(true).Any(component => component == null))
                 throw new InvalidOperationException("GameplayWorld/Managers must exist without missing script components.");
 
             string sceneYaml = File.ReadAllText(ScenePath);

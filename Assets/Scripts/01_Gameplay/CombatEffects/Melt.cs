@@ -18,6 +18,9 @@ public class Melt : MonoBehaviour
 
 	public void CreateInit(int type, int line, Vector3 pos)
 	{
+		if (LVManager.Instance != null)
+			base.transform.SetParent(LVManager.Instance.RuntimeObjectsRoot);
+
 		float currTempt = MapManager.Instance.GetNearestMap(pos).CurrTempt;
 		float num = 1f + (currTempt - 30f) / 40f;
 		if (num < 1f)

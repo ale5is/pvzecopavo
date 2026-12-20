@@ -25,6 +25,17 @@ public class PoolManager
 
 	public GameObject GetObj(GameObject prefab)
 	{
+		return GetObj(prefab, null);
+	}
+
+	public GameObject GetRuntimeObj(GameObject prefab)
+	{
+		Transform runtimeRoot = LVManager.Instance != null ? LVManager.Instance.RuntimeObjectsRoot : null;
+		return GetObj(prefab, runtimeRoot);
+	}
+
+	private GameObject GetObj(GameObject prefab, Transform activeParent)
+	{
 		if (prefab == null)
 		{
 			Debug.LogError("[PoolManager] Cannot get an object from a null prefab.");
@@ -60,12 +71,19 @@ public class PoolManager
 			instanceObject.name = prefab.name;
 		}
 
-		// Detach pooled instances before activation so OnEnable callbacks
-		// never observe the hidden pool bucket as their gameplay parent.
-		instanceObject.transform.SetParent(null);
+		// Never expose the hidden pool bucket to OnEnable. Runtime effects are
+		// attached to their level-owned container before activation.
+		instanceObject.transform.SetParent(activeParent);
 		instanceObject.SetActive(true);
 		PerformanceMode.ApplyTo(instanceObject);
 		return instanceObject;
+	}
+
+	public static GameObject AttachToRuntimeRoot(GameObject runtimeObject)
+	{
+		if (runtimeObject != null && LVManager.Instance != null)
+			runtimeObject.transform.SetParent(LVManager.Instance.RuntimeObjectsRoot, true);
+		return runtimeObject;
 	}
 
 	public void PushObj(GameObject prefab, GameObject obj)

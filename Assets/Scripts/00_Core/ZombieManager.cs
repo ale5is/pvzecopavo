@@ -9,6 +9,11 @@ public class ZombieManager : MonoBehaviour
 {
 	public static ZombieManager Instance;
 
+	[Header("Runtime hierarchy")]
+	[Tooltip("Shared parent for spawned zombies and transient gameplay objects.")]
+	[SerializeField] private Transform runtimeObjectsRoot;
+	public Transform RuntimeObjectsRoot => runtimeObjectsRoot != null ? runtimeObjectsRoot : transform;
+
 	[SerializeField]
 	private List<ZombieBase> zombies = new List<ZombieBase>();
 
@@ -257,7 +262,7 @@ public class ZombieManager : MonoBehaviour
 				if (summonZombie != null)
 				{
 					AddZombie(summonZombie);
-					summonZombie.transform.SetParent(base.transform);
+					summonZombie.transform.SetParent(RuntimeObjectsRoot);
 					summonZombie.Init(0, j, showZombiePos[j], MapManager.Instance.mapList[i]);
 					if (MapManager.Instance.mapList[i].IsWaterShow)
 					{
@@ -307,7 +312,7 @@ public class ZombieManager : MonoBehaviour
 		if (Azombie != null)
 		{
 			Azombie.PlacePlayer = placePlayer;
-			Azombie.transform.SetParent(base.transform);
+			Azombie.transform.SetParent(RuntimeObjectsRoot);
 			Azombie.CreateInit(inGrid: false, grid, isRat: false, 1);
 			if (GameManager.Instance.GameConf == null || GameManager.Instance.GameConf.ZombieOutGround == null)
 			{
@@ -340,7 +345,7 @@ public class ZombieManager : MonoBehaviour
 			{
 				Azombie.PurpleZombie();
 			}
-			Azombie.transform.SetParent(base.transform);
+			Azombie.transform.SetParent(RuntimeObjectsRoot);
 			if (grid.isNoIceWater)
 			{
 				Azombie.DirctInWater();
@@ -378,7 +383,7 @@ public class ZombieManager : MonoBehaviour
 				UnityEngine.Object.Destroy(Azombie.gameObject);
 				return null;
 			}
-			component.transform.SetParent(base.transform);
+			component.transform.SetParent(RuntimeObjectsRoot);
 			int[] array = new int[4] { 1, 0, 0, 0 };
 			if (needArm)
 			{
@@ -481,7 +486,7 @@ public class ZombieManager : MonoBehaviour
 			{
 				Azombie.PurpleZombie();
 			}
-			Azombie.transform.SetParent(base.transform);
+			Azombie.transform.SetParent(RuntimeObjectsRoot);
 			Azombie.transform.position = new Vector3(component.transform.position.x + 0.25f, component.transform.position.y - 0.25f);
 			component.DropInit(Azombie, () =>
 			{
@@ -652,7 +657,7 @@ public class ZombieManager : MonoBehaviour
 		if (zombie != null)
 		{
 			AddZombie(zombie);
-			zombie.transform.SetParent(base.transform);
+			zombie.transform.SetParent(RuntimeObjectsRoot);
 			zombie.Init(UpdateLine, CurrOrderNum, pos);
 			ServerSendZombie(zombie, Type, pos, UpdateLine, new int[4] { 0, 0, 0, 0 });
 		}
@@ -679,7 +684,7 @@ public class ZombieManager : MonoBehaviour
 			if (zombieBase != null)
 			{
 				AddZombie(zombieBase);
-				zombieBase.transform.SetParent(base.transform);
+				zombieBase.transform.SetParent(RuntimeObjectsRoot);
 				zombieBase.Init(spawnInfo.UpdateLine, CurrOrderNum, spawnInfo.SpawnPos);
 				if (LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance.IsSameTeam(spawnInfo.PlacePlayer))
 				{
@@ -738,7 +743,7 @@ public class ZombieManager : MonoBehaviour
 		}
 		_ = CurrOrderNum;
 		AddZombie(component);
-		component.transform.SetParent(base.transform);
+		component.transform.SetParent(RuntimeObjectsRoot);
 		return component.gameObject;
 	}
 
@@ -761,7 +766,7 @@ public class ZombieManager : MonoBehaviour
 			return null;
 		}
 		AddZombie(component);
-		component.transform.SetParent(base.transform);
+		component.transform.SetParent(RuntimeObjectsRoot);
 		component.Init(lineNum, CurrOrderNum, vector);
 		return component.gameObject;
 	}
@@ -1625,7 +1630,7 @@ case ZombieType.StoolZombie:
 			zombieBase.SummonInit();
 			zombieBase.PlacePlayer = null;
 			zombieBase.zombieType = Type;
-			zombieBase.transform.SetParent(base.transform);
+			zombieBase.transform.SetParent(RuntimeObjectsRoot);
 		}
 		return zombieBase;
 	}

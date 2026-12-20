@@ -123,6 +123,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.GameplayWorldSceneMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ManagersGameplayWorldMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ManagersServiceOwnershipSplitMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.GameplayManagersInspectorMigration.ValidateCurrentProject();
             Pavo.EditorAudit.LevelDefinitionCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SkyManagerPlantWeatherEffectsPortMigration.ValidateCurrentProject();
             Pavo.EditorAudit.MapBaseUnusedGameManagerFieldMigration.ValidateCurrentProject();

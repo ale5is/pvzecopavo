@@ -86,20 +86,19 @@ namespace Pavo.EditorAudit
                 GameObject managers = FindRoot(gameplayWorld, "Managers");
                 if (FindRootOptional(gameplay, "Managers") != null)
                     throw new InvalidOperationException("Managers must no longer be a root in level0.");
-                if (!managers.activeSelf || managers.transform.childCount != 0)
-                    throw new InvalidOperationException("Managers must remain one active, childless root after extraction.");
+                if (!managers.activeSelf || managers.GetComponents<Component>().Length != 1 ||
+                    managers.transform.childCount != 6)
+                    throw new InvalidOperationException("Managers must remain an active Transform-only composition root with five manager children and RuntimeObjects.");
 
                 Type[] requiredTypes =
                 {
                     typeof(PlantManager), typeof(ZombieManager), typeof(LV), typeof(LVManager), typeof(SkyManager)
                 };
-                if (managers.GetComponents<Component>().Length != requiredTypes.Length + 1)
-                    throw new InvalidOperationException("Managers must retain its Transform and exactly five tightly-coupled gameplay manager components.");
                 foreach (Type type in requiredTypes)
                 {
-                    Component[] matches = managers.GetComponents(type);
+                    Component[] matches = managers.GetComponentsInChildren(type, true);
                     if (matches.Length != 1)
-                        throw new InvalidOperationException("Managers must preserve exactly one " + type.Name + " component.");
+                        throw new InvalidOperationException("Managers must preserve exactly one Inspector-owned " + type.Name + " child component.");
                 }
 
                 GameObject playerManagerRoot = FindRoot(gameplayWorld, "PlayerManager");
@@ -112,11 +111,11 @@ namespace Pavo.EditorAudit
                     throw new InvalidOperationException("PlayerManager must have one active, independent root in GameplayWorld, outside Managers.");
 
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-                SkyManager sky = managers.GetComponent<SkyManager>();
-                PlantManager plants = managers.GetComponent<PlantManager>();
-                ZombieManager zombies = managers.GetComponent<ZombieManager>();
-                LV lv = managers.GetComponent<LV>();
-                LVManager lvManager = managers.GetComponent<LVManager>();
+                SkyManager sky = managers.GetComponentInChildren<SkyManager>(true);
+                PlantManager plants = managers.GetComponentInChildren<PlantManager>(true);
+                ZombieManager zombies = managers.GetComponentInChildren<ZombieManager>(true);
+                LV lv = managers.GetComponentInChildren<LV>(true);
+                LVManager lvManager = managers.GetComponentInChildren<LVManager>(true);
                 GameObject spriteRoot = FindRoot(coreServices, "NormalSprite");
                 NormalSprite sprites = spriteRoot.GetComponent<NormalSprite>();
                 GameObject itemsRoot = FindRoot(worldRuntime, "LvItemManager");

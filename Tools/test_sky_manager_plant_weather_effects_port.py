@@ -42,6 +42,7 @@ class SkyManagerPlantWeatherEffectsPortTests(unittest.TestCase):
         sky = re.search(r"(?ms)^--- !u!114 &5456\n.*?(?=^--- !u!|\Z)", self.scene)
         self.assertIsNotNone(sky)
         self.assertIn("guid: 9cc84f2eaa7700f6eabf17343878d242", sky.group(0))
+        self.assertIn("m_GameObject: {fileID: 6000000005}", sky.group(0))
         self.assertNotRegex(sky.group(0), r"(?m)^  plantManager:")
         service = re.search(r"(?ms)^--- !u!114 &\d+\n(?:(?!^--- !u!).)*guid: 08b56b4999cf41fab7d9a445cb7c8209.*?(?=^--- !u!|\Z)", self.scene)
         self.assertIsNotNone(service)

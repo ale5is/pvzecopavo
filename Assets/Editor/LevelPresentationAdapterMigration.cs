@@ -44,7 +44,7 @@ namespace Pavo.EditorAudit
             Directory.CreateDirectory("AuditReports/UnityEditor");
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             Scene managersScene = EditorSceneManager.OpenScene(ManagersScenePath, OpenSceneMode.Additive);
-            LVManager levelManager = FindRootInScene(managersScene, "Managers").GetComponent<LVManager>();
+            LVManager levelManager = FindRootInScene(managersScene, "Managers").GetComponentInChildren<LVManager>(true);
             BattlePlayerList playerList = FindSinglePlayerList(scene);
             GameObject canvasRoot = FindRoot(scene, "Canvas");
 
@@ -75,7 +75,7 @@ namespace Pavo.EditorAudit
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             scene = SceneManager.GetActiveScene();
             managersScene = EditorSceneManager.OpenScene(ManagersScenePath, OpenSceneMode.Additive);
-            levelManager = FindRootInScene(managersScene, "Managers").GetComponent<LVManager>();
+            levelManager = FindRootInScene(managersScene, "Managers").GetComponentInChildren<LVManager>(true);
             playerList = FindSinglePlayerList(scene);
             canvasRoot = FindRoot(scene, "Canvas");
             adapter = canvasRoot.GetComponent<BattlePlayerListPresentationAdapter>();

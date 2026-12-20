@@ -30,7 +30,7 @@ namespace Pavo.EditorAudit
             GameObject canvasRoot = FindRoot(gameplay, "Canvas");
             GameObject audioRoot = FindRoot(coreServices, "AudioManager");
 
-            SkyManager skyManager = managersRoot.GetComponent<SkyManager>();
+            SkyManager skyManager = managersRoot.GetComponentInChildren<SkyManager>(true);
             WeatherPresentationAdapter adapter = canvasRoot.GetComponent<WeatherPresentationAdapter>();
             Timetable[] timetables = canvasRoot.GetComponentsInChildren<Timetable>(true);
             AudioManager audioManager = audioRoot.GetComponent<AudioManager>();
