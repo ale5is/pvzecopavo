@@ -367,6 +367,8 @@ public sealed class SceneRuntimeReadinessSmokeTest
             "A full level reset must destroy runtime objects under RuntimeObjects.");
         Assert.IsTrue(pooledParticle == null,
             "A full level reset must destroy active pooled transient effects before returning to the level.");
+        Assert.IsTrue(runtimeMap == null,
+            "A full level reset must destroy the runtime map root from its WorldRuntime scene.");
         Assert.AreSame(plantManager, PlantManager.Instance, "A level reset must preserve PlantManager identity.");
         Assert.AreSame(zombieManager, ZombieManager.Instance, "A level reset must preserve ZombieManager identity.");
         Assert.AreSame(levelDefinition, LV.Instance, "A level reset must preserve the LV definition component.");
