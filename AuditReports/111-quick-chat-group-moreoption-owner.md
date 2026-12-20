@@ -24,3 +24,9 @@
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: **PASS**, exit code 0. `MoreOptionPresentationMigration`, `UIManagerFocusOverlayMigration`, `BattleEntryPresentationMigration`, chooser, chooser-panel and Shovel validators all passed. The refreshed Editor summary reports 770 MonoScripts, 250 prefabs, 13 scenes, zero Missing Scripts, two existing missing serialized references, 186 persistent UnityEvents and zero unresolved event target methods.
 - Full Python Tools suite: **876/876 PASS** with `ResourceWarning` treated as an error; `compileall Tools`, `Tools/audit_static.py` and `git diff --check`: PASS. SCRIPT_MAP: 770 current C# paths, zero missing metadata GUIDs/catalog rows/stale rows (one known `SwampStone.cs` basename collision).
 - No Player build or broad gameplay Play Mode parity run is claimed.
+
+## Subsequent Battle-root property follow-up ? 2026-12-20
+
+- After removing QuickChatGroup, the remaining `UIManager.BattleUI` and `LastStandBtn` serialized references were moved into `BattleEntryPresentationAdapter` on inactive Battle GO `1153`. UIManager retains only `SetPanel`, `chatInput` and `OpenChatButton` as serialized view bindings.
+- The public compatibility names remain read-only properties backed by the cached provider; the adapter owns the Battle root and LastStandBtn GO `1022`. Existing call order and the persistent `StartLastStand` event remain unchanged.
+- Inventory advances from 420 to **419 rows**; cross-subtree matrix from **22/24** to **22/22**. See `AuditReports/112-battle-ui-root-properties.md`.

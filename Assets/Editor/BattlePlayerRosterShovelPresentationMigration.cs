@@ -34,8 +34,8 @@ namespace Pavo.EditorAudit
             if (!wasLoaded)
                 scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
             ValidateLoadedScene(scene);
-            if (!EditorSceneManager.SaveScene(scene))
-                throw new IOException("Could not save GameplayUI while validating the BattlePlayerList presentation migration.");
+            if (scene.isDirty)
+                    throw new InvalidOperationException("BattlePlayerRosterShovelPresentationMigration validation dirtied GameplayUI; refusing to serialize unrelated scene data during a read-only audit.");
 
             Scene temporaryAnchor = default(Scene);
             if (SceneManager.sceneCount <= 1)

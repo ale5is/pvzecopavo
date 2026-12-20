@@ -49,9 +49,14 @@ class ChatInputPresentationMigrationTests(unittest.TestCase):
 
     def test_editor_validator_is_registered_and_reopens_scene(self):
         self.assertIn("ChatInputPresentationMigration.ValidateCurrentProject();", self.runner)
-        self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.migration)
-        self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", self.migration)
+        validate = self.migration.split("public static void ValidateCurrentProject()", 1)[1].split("private static void ValidateSourceContract()", 1)[0]
+        self.assertNotIn("EditorSceneManager.SaveScene(scene)", validate)
+        self.assertIn("if (scene.isDirty)", validate)
+        self.assertIn("refusing to serialize unrelated scene data during a read-only audit", validate)
+        self.assertIn("EditorSceneManager.CloseScene(scene, true)", validate)
+        self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", validate)
         self.assertIn("InputFieldComponentId = 2015389942", self.migration)
+        self.assertIn('File.ReadAllText(ScenePath).Replace("\\r\\n", "\\n")', self.migration)
 
     def _block(self, class_id, file_id):
         match = re.search(

@@ -1,8 +1,8 @@
 source_subtree,field_references,unique_type_matches,unique_name_only,internal_same_subtree,internal_other_subtree,cross_root,external_assets,ambiguous,unresolved,target_roots
-<CanvasRoot>,21,21,0,0,21,0,0,0,0,Canvas
+<CanvasRoot>,19,19,0,0,19,0,0,0,0,Canvas
 AddUser,2,2,0,2,0,0,0,0,0,Canvas
 BackPanel,1,1,0,1,0,0,0,0,0,Canvas
-Battle,105,87,0,74,2,11,4,14,0,Canvas;GameManager;Main Camera;Managers;MultiplayerScene;MultiplayerScene | Canvas;ServerOnlineClient;ServerOnlineHost
+Battle,106,88,0,75,2,11,4,14,0,Canvas;GameManager;Main Camera;Managers;MultiplayerScene;MultiplayerScene | Canvas;ServerOnlineClient;ServerOnlineHost
 Chatbox,3,2,0,2,0,0,1,0,0,Canvas
 CodeButton,3,1,0,1,0,0,2,0,0,Canvas
 ConfirmPanel,3,3,0,3,0,0,0,0,0,Canvas

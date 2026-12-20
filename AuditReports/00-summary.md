@@ -12,7 +12,7 @@ Read-only Python audit; no Unity Editor or project assets modified.
 - Shader files: 55
 - Meta files: 6907
 - C# source files indexed: 770
-- Script call-site records: 5825
+- Script call-site records: 5837
 - AnimationEvent count: 427
 - AnimationEvent names without same-name method candidate: 0
 - Prefab GameObjects mapped: 4060
@@ -48,7 +48,7 @@ Read-only Python audit; no Unity Editor or project assets modified.
 - GLES2 shader compatibility report: 10-gles2-shader-compatibility.csv
 
 ## Additional architecture closure indexes
-- Unity serialized field candidates: 2417
+- Unity serialized field candidates: 2421
 - Public/protected method callsite candidates: 2810
 - Type inheritance/interface declarations: 810
 - Potential expensive operations inside Update/FixedUpdate/LateUpdate: 38

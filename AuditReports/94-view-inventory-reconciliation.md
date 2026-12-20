@@ -58,3 +58,11 @@ The three reconciled ports preserve the existing scene objects and adapters: Fla
 - Cross-subtree matrix moves from **23 pairs / 25 edges** to **22 pairs / 24 edges**; Canvas groups remain **28**. See `AuditReports/111-quick-chat-group-moreoption-owner.md` for validation.
 - Focused Python: MoreOption **14/14**, SetPanel/MoreOption **7/7**, UIManager focus-overlay **5/5**, BattleEntry **7/7**, inventory **6/6**, matrix **3/3** PASS. Full Tools suite: **876/876 PASS**; `compileall Tools`, static audit and `git diff --check`: PASS.
 - Full Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch`: PASS, exit code 0; 770 MonoScripts, 250 prefabs, 13 scenes, zero Missing Scripts, two existing missing serialized references and zero unresolved persistent UnityEvent methods. Evidence: `AuditReports/111-quick-chat-group-moreoption-owner.md` and `Logs/PvZ-full-audit-2026-12-20-quickchat-moreoption-pass2.log`.
+
+## BattleUI and LastStandBtn moved into the inactive Battle adapter ? 2026-12-20
+
+- `BattleEntryPresentationAdapter` component `1776070185` on inactive Battle GO `1153` now owns the root through `BattleRoot => gameObject` and original LastStandBtn GO `1022` through `lastStandButton`.
+- `UIManager.BattleUI` and `UIManager.LastStandBtn` remain public compatibility accessors but are no longer serialized fields. UIManager's three remaining serialized bindings are `SetPanel`, `chatInput` and `OpenChatButton`; ChatBox/OutChatBox remain null.
+- Canvas field inventory: **419 rows**. Cross-subtree matrix: **22 directed pairs / 22 candidate edges**. The `<CanvasRoot> -> Battle` group is reduced to the single lifecycle-dependent `LVStartEffectPresentationAdapter.lvStartEf` edge.
+- Exact graph: **13,217 rows / 9,299 scene-object edges / 3,914 asset references**; component index: **5,161 rows / 1,636 GameObjects / 5,158 components**. Canvas groups remain 28.
+- Full Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch` PASS, read-only; full Tools suite **878/878 PASS**. See `AuditReports/112-battle-ui-root-properties.md`.

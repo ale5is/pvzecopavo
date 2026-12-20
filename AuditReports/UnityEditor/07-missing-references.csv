@@ -32932,9 +32932,7 @@
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","Assets/Scripts/00_Core/UIManager.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","m_Script","UIManager","UnityEditor.MonoScript","Assets/Scripts/00_Core/UIManager.cs","8fee9c72e836bc0b2aee6c80f9b602fb",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","UIManager","BattleUI","Battle","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","SetPanel","SetPanel","SetPanel","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","UIManager","LastStandBtn","LastStandBtn","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","chatInput","InputField","ChatInput","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","OpenChatButton","OpenChatBtn","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","MultiplayerUI","Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs",false
@@ -33116,6 +33114,7 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle","BattleEntryPresentationAdapter","shovel","Shovel","Shovel","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle","BattleEntryPresentationAdapter","glove","Glove","Glove","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle","BattleEntryPresentationAdapter","createPanel","CreatePanel","CreatePanel","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle","BattleEntryPresentationAdapter","lastStandButton","LastStandBtn","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","UnityEngine.RectTransform","m_GameObject","SeedChooser","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","UnityEngine.RectTransform","m_Children.Array.data[0]","StartButton","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

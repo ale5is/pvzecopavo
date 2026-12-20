@@ -17,6 +17,8 @@ public class UIManager : MonoBehaviour
     private IChooserPresentation chooserPresentationOwner;
     public IChooserPresentation ChooserPresentation => chooserPresentationOwner;
     private IBattleEntryPresentation battleEntryPresentationOwner;
+    public GameObject BattleUI => battleEntryPresentationOwner?.BattleRoot;
+    public GameObject LastStandBtn => battleEntryPresentationOwner?.LastStandButton;
 
     [Header("UI Principal")]
     private IUIFocusOverlay focusOverlayOwner;
@@ -31,11 +33,7 @@ public class UIManager : MonoBehaviour
     public IOverPanelPresentation OverPanelPresentation => OverPanelPresentationRegistry.Current;
 
     [Header("Battle UI")]
-    [SerializeField] public GameObject BattleUI;
     [SerializeField] public SetPanel SetPanel;
-
-    [Header("Battle")]
-    [SerializeField] public GameObject LastStandBtn;
 
     [Header("Chat")]
     [SerializeField] public ChatInput chatInput;

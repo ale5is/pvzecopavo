@@ -673,19 +673,18 @@ Assets/Scripts/00_Core/Sun.cs,RedSprites,List<Sprite>,public,,public-field-candi
 Assets/Scripts/00_Core/Sun.cs,renderers,List<SpriteRenderer>,public,,public-field-candidate,38,
 Assets/Scripts/00_Core/Sun.cs,light2d,Light2D,public,,public-field-candidate,40,
 Assets/Scripts/00_Core/UIManager.cs,ChooserPresentation,IChooserPresentation,public,,public-field-candidate,18,
-Assets/Scripts/00_Core/UIManager.cs,LogPanel,ILogPanelPresentation,public,,public-field-candidate,29,
-Assets/Scripts/00_Core/UIManager.cs,ConfirmPanelPresentation,IConfirmPanelPresentation,public,,public-field-candidate,30,
-Assets/Scripts/00_Core/UIManager.cs,OverPanelPresentation,IOverPanelPresentation,public,,public-field-candidate,31,
-Assets/Scripts/00_Core/UIManager.cs,BattleUI,GameObject,public,,SerializeField,33,"[Header(""Battle UI"")]
+Assets/Scripts/00_Core/UIManager.cs,BattleUI,GameObject,public,,public-field-candidate,20,
+Assets/Scripts/00_Core/UIManager.cs,LastStandBtn,GameObject,public,,public-field-candidate,21,
+Assets/Scripts/00_Core/UIManager.cs,LogPanel,ILogPanelPresentation,public,,public-field-candidate,31,
+Assets/Scripts/00_Core/UIManager.cs,ConfirmPanelPresentation,IConfirmPanelPresentation,public,,public-field-candidate,32,
+Assets/Scripts/00_Core/UIManager.cs,OverPanelPresentation,IOverPanelPresentation,public,,public-field-candidate,33,
+Assets/Scripts/00_Core/UIManager.cs,SetPanel,SetPanel,public,,SerializeField,35,"[Header(""Battle UI"")]
     [SerializeField]"
-Assets/Scripts/00_Core/UIManager.cs,SetPanel,SetPanel,public,,SerializeField,35,[SerializeField]
-Assets/Scripts/00_Core/UIManager.cs,LastStandBtn,GameObject,public,,SerializeField,37,"[Header(""Battle"")]
+Assets/Scripts/00_Core/UIManager.cs,chatInput,ChatInput,public,,SerializeField,38,"[Header(""Chat"")]
     [SerializeField]"
-Assets/Scripts/00_Core/UIManager.cs,chatInput,ChatInput,public,,SerializeField,40,"[Header(""Chat"")]
-    [SerializeField]"
-Assets/Scripts/00_Core/UIManager.cs,ChatBox,GameObject,public,,SerializeField,42,[SerializeField]
-Assets/Scripts/00_Core/UIManager.cs,OutChatBox,GameObject,public,,SerializeField,43,[SerializeField]
-Assets/Scripts/00_Core/UIManager.cs,OpenChatButton,GameObject,public,,SerializeField,44,[SerializeField]
+Assets/Scripts/00_Core/UIManager.cs,ChatBox,GameObject,public,,SerializeField,40,[SerializeField]
+Assets/Scripts/00_Core/UIManager.cs,OutChatBox,GameObject,public,,SerializeField,41,[SerializeField]
+Assets/Scripts/00_Core/UIManager.cs,OpenChatButton,GameObject,public,,SerializeField,42,[SerializeField]
 Assets/Scripts/00_Core/ZombieManager.cs,zombies,List<ZombieBase>,private,,SerializeField,12,[SerializeField]
 Assets/Scripts/00_Core/ZombieManager.cs,hypnoZombies,List<ZombieBase>,private,,SerializeField,15,[SerializeField]
 Assets/Scripts/00_Core/ZombieManager.cs,ZombieInvincible,bool,public,,public-field-candidate,24,
@@ -875,9 +874,13 @@ Assets/Scripts/05_UI/AwardScence.cs,Content,TextMesh,public,,public-field-candid
 Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,shovel,Shovel,private,,SerializeField,9,[SerializeField]
 Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,glove,Glove,private,,SerializeField,10,[SerializeField]
 Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,createPanel,CreatePanel,private,,SerializeField,11,[SerializeField]
-Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,BoundShovel,Shovel,public,,public-field-candidate,13,
-Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,BoundGlove,Glove,public,,public-field-candidate,14,
-Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,BoundCreatePanel,CreatePanel,public,,public-field-candidate,15,
+Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,lastStandButton,GameObject,private,,SerializeField,12,[SerializeField]
+Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,BattleRoot,GameObject,public,,public-field-candidate,14,
+Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,LastStandButton,GameObject,public,,public-field-candidate,15,
+Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,BoundShovel,Shovel,public,,public-field-candidate,16,
+Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,BoundGlove,Glove,public,,public-field-candidate,17,
+Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,BoundCreatePanel,CreatePanel,public,,public-field-candidate,18,
+Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,BoundLastStandButton,GameObject,public,,public-field-candidate,19,
 Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,battlePlayerList,BattlePlayerList,private,,SerializeField,7,[SerializeField]
 Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,BoundPlayerList,BattlePlayerList,public,,public-field-candidate,9,
 Assets/Scripts/05_UI/BigTitleViewAdapter.cs,titleText,Text,private,,SerializeField,9,[SerializeField]

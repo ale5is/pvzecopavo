@@ -88,9 +88,13 @@ class ReConnectPresentationMigrationTests(unittest.TestCase):
 
     def test_editor_validator_is_registered_and_reopens_scene(self):
         self.assertIn("ReConnectPresentationMigration.ValidateCurrentProject();", self.runner)
-        self.assertIn("scene.isDirty", self.migration)
-        self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.migration)
-        self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", self.migration)
+        validate = self.migration.split("public static void ValidateCurrentProject()", 1)[1].split("private static void ValidateSourceContract()", 1)[0]
+        self.assertNotIn("EditorSceneManager.SaveScene(scene)", validate)
+        self.assertIn("scene.isDirty", validate)
+        self.assertIn("refusing to serialize unrelated scene data during a read-only audit", validate)
+        self.assertIn("EditorSceneManager.CloseScene(scene, true)", validate)
+        self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", validate)
+        self.assertIn('File.ReadAllText(ScenePath).Replace("\\r\\n", "\\n")', self.migration)
         self.assertIn("AdapterComponentId = 196579844", self.migration)
         self.assertIn("InactiveControllerId = 5271", self.migration)
 

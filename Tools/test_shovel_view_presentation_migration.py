@@ -96,9 +96,13 @@ class ShovelViewPresentationMigrationTests(unittest.TestCase):
         self.assertIn("RequireIdentity(cursor, 4111", self.migration)
         self.assertIn("RequireIdentity(cursor.gameObject, 407", self.migration)
         self.assertIn("shovel.gameObject.activeInHierarchy", self.migration)
-        self.assertIn("EditorSceneManager.SaveScene(scene)", self.migration)
-        self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.migration)
-        self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", self.migration)
+        validate = self.migration.split("public static void ValidateCurrentProject()", 1)[1].split("private static void ValidateSourceContract()", 1)[0]
+        self.assertNotIn("EditorSceneManager.SaveScene(scene)", validate)
+        self.assertIn("if (scene.isDirty)", validate)
+        self.assertIn("refusing to serialize unrelated scene data during a read-only audit", validate)
+        self.assertIn("EditorSceneManager.SaveScene(scene)", self.migration.split("public static void ValidateCurrentProject()", 1)[0])
+        self.assertIn("EditorSceneManager.CloseScene(scene, true)", validate)
+        self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", validate)
         self.assertIn("providers.Length != 1", self.migration)
 
     def test_adapter_is_lifecycle_neutral_and_has_no_serialized_scene_targets(self):

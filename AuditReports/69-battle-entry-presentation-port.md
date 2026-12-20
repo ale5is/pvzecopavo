@@ -8,3 +8,9 @@
 - `BattleEntryPresentationMigration` performs a guarded YAML owner move, preserves component fileID and serialized targets, validates the inactive Battle owner and all three target identities, and verifies the provider resolver fixture. Scene validation does not call `SaveScene` or reserialize GameplayUI.
 - Full Unity `ProjectAuditRunner.RunBatch`: PASS, exit code 0. Focused Battle-entry tests **7/7**; full Python Tools suite **875/875 PASS** with `ResourceWarning` treated as an error. Current regenerated matrix: **23 pairs / 25 edges**; see `AuditReports/110-battle-entry-adapter-battle-root.md`.
 - No Player build or broad gameplay Play Mode parity run is claimed.
+
+## Follow-up: Battle root and LastStand properties ? 2026-12-20
+
+- The inactive Battle adapter now owns its own root through `BattleRoot` and the original LastStandBtn GO `1022` through `lastStandButton`.
+- `UIManager.BattleUI` and `UIManager.LastStandBtn` are read-only properties over the same cached `IBattleEntryPresentation`; no concrete serialized pointers remain on UIManager for these objects.
+- The exact YAML change removes two UIManager lines and adds one adapter line. See `AuditReports/112-battle-ui-root-properties.md` for full evidence and validation.

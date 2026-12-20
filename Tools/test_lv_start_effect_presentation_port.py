@@ -75,10 +75,13 @@ class LVStartEffectPresentationPortTests(unittest.TestCase):
         self.assertIn("- component: {fileID: 5758}", effect)
         self.assertEqual(0, self.scene.count("  LVStartEF:"))
 
-    def test_editor_validator_checks_save_reopen_and_original_animator(self):
-        self.assertIn("EditorSceneManager.SaveScene(scene)", self.validator)
-        self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", self.validator)
-        self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.validator)
+    def test_editor_validator_checks_read_only_reopen_and_original_animator(self):
+        validate = self.validator.split("public static void ValidateCurrentProject()", 1)[1].split("private static void ValidateSourceContract()", 1)[0]
+        self.assertNotIn("EditorSceneManager.SaveScene(scene)", validate)
+        self.assertIn("if (scene.isDirty)", validate)
+        self.assertIn("refusing to serialize unrelated scene data during a read-only audit", validate)
+        self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", validate)
+        self.assertIn("EditorSceneManager.CloseScene(scene, true)", validate)
         self.assertIn("LocalFileId(animator) != 2286", self.validator)
         self.assertIn("adapter.BoundLVStartEffect != effect", self.validator)
         self.assertIn("animator.runtimeAnimatorController == null", self.validator)

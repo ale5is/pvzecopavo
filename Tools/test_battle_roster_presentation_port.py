@@ -56,11 +56,14 @@ class BattleRosterPresentationPortTests(unittest.TestCase):
         self.assertNotIn("BattlePlayerList.Instance.PlayShovelAnimation", self.shovel)
         self.assertNotIn("BattlePlayerList", self.ui_manager)
 
-    def test_editor_validator_saves_reopens_and_checks_original_adapter_target(self):
+    def test_editor_validator_reopens_read_only_and_checks_original_adapter_target(self):
         validator = (ROOT / "Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs").read_text(encoding="utf-8")
-        self.assertIn("EditorSceneManager.SaveScene(scene)", validator)
-        self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", validator)
-        self.assertIn("EditorSceneManager.CloseScene(scene, true)", validator)
+        validate = validator.split("public static void ValidateCurrentProject()", 1)[1].split("private static void ValidateSourceContract()", 1)[0]
+        self.assertNotIn("EditorSceneManager.SaveScene(scene)", validate)
+        self.assertIn("if (scene.isDirty)", validate)
+        self.assertIn("refusing to serialize unrelated scene data during a read-only audit", validate)
+        self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", validate)
+        self.assertIn("EditorSceneManager.CloseScene(scene, true)", validate)
         self.assertIn("SceneManager.GetSceneByPath(ScenePath)", validator)
         self.assertIn("managerObject.FindProperty(\"BattlePlayerList\") != null", validator)
         self.assertIn("adapter.BoundPlayerList != playerList", validator)

@@ -22,11 +22,11 @@ Main Camera remains one scene root with its original 47-GameObject camera-relati
 
 ## Canvas subtree crossings
 
-The current property-level field audit resolves **22 unique directed subtree pairs and 24 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
+The current property-level field audit resolves **22 unique directed subtree pairs and 22 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
 
 | Source subtree | Target subtree | Candidate edges | Migration concern |
 |---|---|---:|---|
-| `<CanvasRoot>` | Battle | 3 | Preserve the restored `UIManager.BattleUI` and `LastStandBtn` bindings plus `LVStartEffectPresentationAdapter.lvStartEf`; chooser adapter references are now internal to Battle. |
+| `<CanvasRoot>` | Battle | 1 | Keep `LVStartEffectPresentationAdapter.lvStartEf` on active Canvas: its `OnEnable`/`OnDisable` registry lifecycle must run while Battle is inactive; defer moving it until the registry supports inactive providers. |
 | `<CanvasRoot>` | Battle/PlayerList | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
 | `<CanvasRoot>` | Chatbox | 1 | Preserve the `ChatInput` controller binding; the ChatBox root itself remains unbound per the chat presentation boundary. |
 | `<CanvasRoot>` | CodeButton | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
@@ -52,6 +52,8 @@ The current property-level field audit resolves **22 unique directed subtree pai
 ## Ambiguous field bindings that block safe moves
 
 The following entries record both unresolved ambiguities and completed binding decisions; resolved items remain here to prevent accidental reintroduction:
+
+Resolved: `BattleEntryPresentationAdapter` on inactive `Canvas/Battle` owns the Battle root through `gameObject` and the original `LastStandBtn` child through its `lastStandButton` field. `UIManager.BattleUI` and `UIManager.LastStandBtn` are read-only properties backed by the cached inactive-inclusive provider; neither is a serialized Canvas-root edge.
 
 - Resolved in applied migration batch 9: LAN and Relay host password fields now have separate exact component references in `MultiplayerConnectionFormsAdapter` (`1570423566` and `1100387161`).
 - Resolved in applied migration batch 9: LAN and Relay join password fields now have separate exact component references in `MultiplayerConnectionFormsAdapter` (`112486459` and `705957819`).

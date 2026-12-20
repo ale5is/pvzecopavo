@@ -43,3 +43,9 @@ The following six references were restored to their original same-scene targets:
 - `UIManager` now retains five restored active scene bindings (`BattleUI`, `SetPanel`, `LastStandBtn`, `chatInput`, `OpenChatButton`); `ChatBox` and `OutChatBox` remain intentionally null. The MoreOption validator checks the existing GO69 binding and rejects any serialized `QuickChatGroup` field on UIManager.
 - The Canvas field inventory removes the obsolete UIManager row after exact graph regeneration; the MoreOption adapter's existing `MOQuickChatPage` row remains the sole owner. See `AuditReports/111-quick-chat-group-moreoption-owner.md`.
 - Final validation: Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch` PASS, exit code 0; MoreOption and UIManager focus-overlay validators pass. Full Python Tools suite **876/876 PASS**, `compileall Tools`, static audit and `git diff --check` PASS. The current UIManager retains five restored active bindings; the six-field table above records the earlier restoration state before the later QuickChatGroup de-duplication.
+
+## Follow-up: BattleUI and LastStandBtn are provider-backed properties ? 2026-12-20
+
+- The earlier six-field restoration table is historical. QuickChatGroup was first delegated to MoreOption; BattleUI and LastStandBtn are now also removed as serialized UIManager fields.
+- `BattleEntryPresentationAdapter` owns Battle GO `1153` and LastStandBtn GO `1022`; `UIManager.BattleUI` and `UIManager.LastStandBtn` resolve through the cached inactive-inclusive provider. The original LastStand persistent callback to UIManager component `5764` remains.
+- UIManager retains three serialized bindings: SetPanel `6204`, chatInput `2015389941`, and OpenChatButton GO `539`. Full Canvas inventory 419 rows; matrix 22/22. See `AuditReports/112-battle-ui-root-properties.md`.

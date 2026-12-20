@@ -69,11 +69,13 @@ namespace Pavo.EditorAudit
             Scene scene = SceneManager.GetSceneByPath(ScenePath);
             bool wasLoaded = scene.IsValid() && scene.isLoaded;
             Scene previousActiveScene = SceneManager.GetActiveScene();
+            if (wasLoaded && scene.isDirty)
+                throw new InvalidOperationException("GameplayUI has unsaved in-memory changes; refusing to close it for Shovel view disk-reopen validation.");
             if (!wasLoaded)
                 scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
             ValidateLoadedScene(scene);
-            if (!EditorSceneManager.SaveScene(scene))
-                throw new IOException("Could not save GameplayUI while validating ShovelViewAdapter.");
+            if (scene.isDirty)
+                throw new InvalidOperationException("Shovel view validation dirtied GameplayUI; refusing to serialize unrelated scene data during a read-only audit.");
 
             Scene temporaryAnchor = default(Scene);
             if (SceneManager.sceneCount <= 1)
@@ -95,7 +97,7 @@ namespace Pavo.EditorAudit
                 .Where(match => match.Value.Contains("guid: " + guid + ", type: 3}"))
                 .ToArray();
             if (adapterBlocks.Length != 1)
-                throw new InvalidOperationException("Saved GameplayUI must contain exactly one ShovelViewAdapter component.");
+                throw new InvalidOperationException("Disk GameplayUI must contain exactly one ShovelViewAdapter component.");
             long adapterFileId = long.Parse(adapterBlocks[0].Groups[1].Value);
             string cursorTransformBlock = FindYamlBlock(yaml, 224, 4111);
             if (!shovelObjectBlock.Contains("- component: {fileID: " + adapterFileId + "}") ||
@@ -104,7 +106,7 @@ namespace Pavo.EditorAudit
                 !cursorTransformBlock.Contains("m_GameObject: {fileID: 407}") ||
                 !cursorTransformBlock.Contains("m_Father: {fileID: 3874}") ||
                 !cursorTransformBlock.Contains("m_AnchoredPosition: {x: 4.8, y: 8.3}"))
-                throw new InvalidOperationException("Saved Shovel adapter ownership or original cursor hierarchy changed.");
+                throw new InvalidOperationException("Disk Shovel adapter ownership or original cursor hierarchy changed.");
 
             if (!wasLoaded && !EditorSceneManager.CloseScene(scene, true))
                 throw new IOException("Could not restore GameplayUI's original unloaded state after Shovel view validation.");
@@ -115,7 +117,7 @@ namespace Pavo.EditorAudit
             else if (wasLoaded && scene.IsValid() && scene.isLoaded)
                 EditorSceneManager.SetActiveScene(scene);
 
-            Debug.Log("[ShovelViewPresentationMigration] PASS: original Shovel/cursor identities, inactive startup hierarchy, adapter provider and saved YAML verified.");
+            Debug.Log("[ShovelViewPresentationMigration] PASS: original Shovel/cursor identities, inactive startup hierarchy, adapter provider and disk YAML verified.");
         }
 
         private static void ValidateSourceContract()

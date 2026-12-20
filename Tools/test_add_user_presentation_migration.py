@@ -61,8 +61,13 @@ class AddUserPresentationMigrationTests(unittest.TestCase):
 
     def test_editor_validator_is_registered_and_checks_reopen(self):
         self.assertIn("AddUserPresentationMigration.ValidateCurrentProject();", self.runner)
-        self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.migration)
-        self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", self.migration)
+        validate = self.migration.split("public static void ValidateCurrentProject()", 1)[1].split("private static void ValidateSourceContract()", 1)[0]
+        self.assertNotIn("EditorSceneManager.SaveScene(scene)", validate)
+        self.assertIn("if (scene.isDirty)", validate)
+        self.assertIn("refusing to serialize unrelated scene data during a read-only audit", validate)
+        self.assertIn("EditorSceneManager.CloseScene(scene, true)", validate)
+        self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", validate)
+        self.assertIn('File.ReadAllText(ScenePath).Replace("\\r\\n", "\\n")', self.migration)
         self.assertIn("persistentCalls != 2", self.migration)
         self.assertIn("InputFieldId = 1952922996", self.migration)
         self.assertIn("ErrorTextId = 83239908", self.migration)

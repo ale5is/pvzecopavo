@@ -19,26 +19,29 @@ namespace Pavo.EditorAudit
         private const long CanvasId = 914;
         private const long BattleGameObjectId = 1153;
         private const long AdapterComponentId = 1776070185;
+        private const long UIManagerComponentId = 5764;
+        private const long LastStandButtonId = 1022;
 
         [MenuItem("Tools/PvZ/Migrate battle-entry presentation ownership")]
         public static void RunBatch()
         {
             MigrateScene();
             ValidateCurrentProject();
-            Debug.Log("[BattleEntryPresentationMigration] PASS: UIManager caches the inactive Battle-root adapter before activation; original Shovel, Glove and CreatePanel bindings are preserved.");
+            Debug.Log("[BattleEntryPresentationMigration] PASS: UIManager caches the inactive Battle-root adapter, BattleUI and LastStandBtn properties resolve through it, and all original scene bindings are preserved.");
         }
 
         private static void MigrateScene()
         {
             Scene loaded = SceneManager.GetSceneByPath(ScenePath);
             if (loaded.IsValid() && loaded.isLoaded)
-                throw new InvalidOperationException("Close GameplayUI before moving the battle-entry adapter in its saved YAML.");
+                throw new InvalidOperationException("Close GameplayUI before moving the battle-entry adapter bindings in its saved YAML.");
 
             string original = File.ReadAllText(ScenePath);
             string newline = original.Contains("\r\n") ? "\r\n" : original.Contains('\r') ? "\r" : "\n";
             string yaml = original.Replace("\r\n", "\n").Replace('\r', '\n');
             string canvasBlock = FindYamlBlock(yaml, 1, CanvasId);
             string battleBlock = FindYamlBlock(yaml, 1, BattleGameObjectId);
+            string managerBlock = FindYamlBlock(yaml, 114, UIManagerComponentId);
             string adapterBlock = FindYamlBlock(yaml, 114, AdapterComponentId);
             string componentLine = "  - component: {fileID: " + AdapterComponentId + "}";
             string canvasOwner = "  m_GameObject: {fileID: " + CanvasId + "}";
@@ -47,28 +50,53 @@ namespace Pavo.EditorAudit
 
             bool onCanvas = canvasBlock.Contains(componentLine) && adapterBlock.Contains(canvasOwner) && !battleBlock.Contains(componentLine);
             bool onBattle = battleBlock.Contains(componentLine) && adapterBlock.Contains(battleOwner) && !canvasBlock.Contains(componentLine);
-            if (onBattle)
-                return;
-            if (!onCanvas || !battleBlock.Contains(chooserLine) || !battleBlock.Contains("  m_IsActive: 0") ||
-                Regex.Matches(canvasBlock, Regex.Escape(componentLine)).Count != 1 ||
-                Regex.Matches(adapterBlock, Regex.Escape(canvasOwner)).Count != 1 ||
+            if ((!onCanvas && !onBattle) || !battleBlock.Contains(chooserLine) || !battleBlock.Contains("  m_IsActive: 0") ||
                 !adapterBlock.Contains("shovel: {fileID: 4912}") ||
                 !adapterBlock.Contains("glove: {fileID: 5019}") ||
                 !adapterBlock.Contains("createPanel: {fileID: 5274}"))
-                throw new InvalidOperationException("Battle-entry adapter must be uniquely attached to Canvas with its exact original targets, or already migrated to inactive Battle.");
+                throw new InvalidOperationException("Battle-entry adapter must have one exact Canvas/Battle owner, inactive Battle root and its original Shovel/Glove/CreatePanel targets.");
 
-            string updatedCanvas = canvasBlock.Replace(componentLine + "\n", string.Empty);
-            string updatedBattle = battleBlock.Replace(chooserLine + "\n", chooserLine + "\n" + componentLine + "\n");
-            string updatedAdapter = adapterBlock.Replace(canvasOwner, battleOwner);
-            if (updatedCanvas == canvasBlock || updatedBattle == battleBlock || updatedAdapter == adapterBlock)
-                throw new InvalidOperationException("Could not construct the exact Canvas-to-Battle battle-entry adapter move.");
+            string updated = yaml;
+            if (onCanvas)
+            {
+                string updatedCanvas = canvasBlock.Replace(componentLine + "\n", string.Empty);
+                string updatedBattle = battleBlock.Replace(chooserLine + "\n", chooserLine + "\n" + componentLine + "\n");
+                string updatedAdapter = adapterBlock.Replace(canvasOwner, battleOwner);
+                if (updatedCanvas == canvasBlock || updatedBattle == battleBlock || updatedAdapter == adapterBlock)
+                    throw new InvalidOperationException("Could not construct the exact Canvas-to-Battle battle-entry adapter move.");
+                updated = ReplaceExactBlock(updated, canvasBlock, updatedCanvas);
+                updated = ReplaceExactBlock(updated, battleBlock, updatedBattle);
+                updated = ReplaceExactBlock(updated, adapterBlock, updatedAdapter);
+            }
 
-            string updated = ReplaceExactBlock(yaml, canvasBlock, updatedCanvas);
-            updated = ReplaceExactBlock(updated, battleBlock, updatedBattle);
-            updated = ReplaceExactBlock(updated, adapterBlock, updatedAdapter);
-            if (updatedCanvas.Contains(componentLine) || !updatedBattle.Contains(componentLine) ||
-                Regex.Matches(updated, Regex.Escape(componentLine)).Count != 1 || !updatedAdapter.Contains(battleOwner))
-                throw new InvalidOperationException("The battle-entry move did not produce exactly one inactive Battle component owner.");
+            managerBlock = FindYamlBlock(updated, 114, UIManagerComponentId);
+            adapterBlock = FindYamlBlock(updated, 114, AdapterComponentId);
+            bool managerHasBattleUIField = Regex.IsMatch(managerBlock, @"(?m)^  BattleUI:");
+            bool managerHasLastStandField = Regex.IsMatch(managerBlock, @"(?m)^  LastStandBtn:");
+            bool managerHasExactBattleUI = Regex.IsMatch(managerBlock, @"(?m)^  BattleUI: \{fileID: 1153\}$");
+            bool managerHasExactLastStand = Regex.IsMatch(managerBlock, @"(?m)^  LastStandBtn: \{fileID: " + LastStandButtonId + @"\}$");
+            bool adapterHasLastStandField = Regex.IsMatch(adapterBlock, @"(?m)^  lastStandButton:");
+            bool adapterHasExactLastStand = Regex.IsMatch(adapterBlock, @"(?m)^  lastStandButton: \{fileID: " + LastStandButtonId + @"\}$");
+
+            if (managerHasBattleUIField && managerHasLastStandField && managerHasExactBattleUI && managerHasExactLastStand && !adapterHasLastStandField)
+            {
+                string updatedManager = Regex.Replace(managerBlock, @"(?m)^  BattleUI: \{fileID: 1153\}\r?\n?", string.Empty);
+                updatedManager = Regex.Replace(updatedManager, @"(?m)^  LastStandBtn: \{fileID: " + LastStandButtonId + @"\}\r?\n?", string.Empty);
+                string updatedAdapter = adapterBlock.Replace(
+                    "  createPanel: {fileID: 5274}\n",
+                    "  createPanel: {fileID: 5274}\n  lastStandButton: {fileID: " + LastStandButtonId + "}\n");
+                if (updatedManager == managerBlock || updatedAdapter == adapterBlock)
+                    throw new InvalidOperationException("Could not move the exact UIManager BattleUI/LastStandBtn bindings to BattleEntryPresentationAdapter.");
+                updated = ReplaceExactBlock(updated, managerBlock, updatedManager);
+                updated = ReplaceExactBlock(updated, adapterBlock, updatedAdapter);
+            }
+            else if (managerHasBattleUIField || managerHasLastStandField || !adapterHasLastStandField || !adapterHasExactLastStand)
+            {
+                throw new InvalidOperationException("UIManager BattleUI/LastStandBtn and BattleEntryPresentationAdapter.lastStandButton are in a partial or mismatched serialized state.");
+            }
+
+            if (updated == yaml)
+                return;
 
             string output = newline == "\n" ? updated : updated.Replace("\n", newline);
             string temporaryPath = ScenePath + ".battle-entry-move.tmp";
@@ -110,24 +138,26 @@ namespace Pavo.EditorAudit
             string canvasObjectBlock = FindYamlBlock(yaml, 1, CanvasId);
             string battleObjectBlock = FindYamlBlock(yaml, 1, BattleGameObjectId);
             string componentLine = "- component: {fileID: " + AdapterComponentId + "}";
-            if (Regex.IsMatch(managerBlock, @"(?m)^  (shovel|glove|createPanel):") ||
+            bool managerHasRemovedBattleFields = Regex.IsMatch(managerBlock, @"(?m)^  (shovel|glove|createPanel|BattleUI|LastStandBtn):");
+            bool adapterHasLastStandButton = Regex.IsMatch(adapterBlock, @"(?m)^  lastStandButton: \{fileID: " + LastStandButtonId + @"\}$");
+            if (managerHasRemovedBattleFields ||
                 !Regex.IsMatch(adapterBlock, @"(?m)^  shovel: \{fileID: 4912\}$") ||
                 !Regex.IsMatch(adapterBlock, @"(?m)^  glove: \{fileID: 5019\}$") ||
                 !Regex.IsMatch(adapterBlock, @"(?m)^  createPanel: \{fileID: 5274\}$") ||
+                !adapterHasLastStandButton ||
                 canvasObjectBlock.Contains(componentLine) ||
                 !battleObjectBlock.Contains(componentLine) ||
                 !battleObjectBlock.Contains("m_IsActive: 0") ||
                 !adapterBlock.Contains("m_GameObject: {fileID: " + BattleGameObjectId + "}") ||
                 adapterFileId != AdapterComponentId ||
-                Regex.Matches(yaml, @"(?m)^  (shovel|glove|createPanel):").Count != 3)
+                Regex.Matches(yaml, @"(?m)^  (shovel|glove|createPanel):").Count != 3 ||
+                Regex.Matches(yaml, @"(?m)^  lastStandButton:").Count != 1)
                 throw new InvalidOperationException("Saved/reopened GameplayUI battle-entry mismatch: adapter fileID=" + adapterFileId + ", expected=" + AdapterComponentId +
                     ", canvasHasAdapter=" + canvasObjectBlock.Contains(componentLine) + ", battleHasAdapter=" + battleObjectBlock.Contains(componentLine) +
                     ", battleInactive=" + battleObjectBlock.Contains("m_IsActive: 0") + ", ownerIsBattle=" + adapterBlock.Contains("m_GameObject: {fileID: " + BattleGameObjectId + "}") +
-                    ", managerHasOldFields=" + Regex.IsMatch(managerBlock, @"(?m)^  (shovel|glove|createPanel):") +
-                    ", targetFieldCount=" + Regex.Matches(yaml, @"(?m)^  (shovel|glove|createPanel):").Count +
-                    ", refs=" + Regex.IsMatch(adapterBlock, @"(?m)^  shovel: \{fileID: 4912\}$") + "/" +
-                    Regex.IsMatch(adapterBlock, @"(?m)^  glove: \{fileID: 5019\}$") + "/" +
-                    Regex.IsMatch(adapterBlock, @"(?m)^  createPanel: \{fileID: 5274\}$"));
+                    ", managerHasRemovedBattleFields=" + managerHasRemovedBattleFields + ", adapterHasLastStandButton=" + adapterHasLastStandButton +
+                    ", legacyTargetFieldCount=" + Regex.Matches(yaml, @"(?m)^  (shovel|glove|createPanel):").Count +
+                    ", lastStandButtonFieldCount=" + Regex.Matches(yaml, @"(?m)^  lastStandButton:").Count);
 
             if (!wasLoaded && !EditorSceneManager.CloseScene(scene, true))
                 throw new IOException("Could not restore GameplayUI's original unloaded state after battle-entry validation.");
@@ -138,7 +168,7 @@ namespace Pavo.EditorAudit
             else if (wasLoaded && scene.IsValid() && scene.isLoaded)
                 EditorSceneManager.SetActiveScene(scene);
 
-            Debug.Log("[BattleEntryPresentationMigration] PASS: exact inactive Battle provider, Shovel/Glove/CreatePanel bindings and saved scene identities verified.");
+            Debug.Log("[BattleEntryPresentationMigration] PASS: inactive Battle provider resolves BattleUI/LastStandBtn, retains exact Shovel/Glove/CreatePanel/LastStand bindings and disk scene identities.");
         }
 
         private static void ValidateInactiveProviderFixture()
@@ -148,15 +178,20 @@ namespace Pavo.EditorAudit
             GameObject battleRoot = new GameObject("Battle");
             battleRoot.transform.SetParent(root.transform, false);
             battleRoot.SetActive(false);
+            GameObject lastStandButton = new GameObject("LastStandBtn");
+            lastStandButton.transform.SetParent(battleRoot.transform, false);
+
             FieldInfo instanceField = typeof(UIManager).GetField("Instance", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-            if (instanceField == null)
-                throw new InvalidOperationException("Could not snapshot and restore UIManager.Instance around the inactive-provider fixture.");
+            FieldInfo lastStandField = typeof(BattleEntryPresentationAdapter).GetField("lastStandButton", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (instanceField == null || lastStandField == null)
+                throw new InvalidOperationException("Could not snapshot UIManager.Instance or assign the LastStand button in the inactive-provider fixture.");
             UIManager previousInstance = instanceField.GetValue(null) as UIManager;
             bool previousLogEnabled = Debug.unityLogger.logEnabled;
             Debug.unityLogger.logEnabled = false;
             try
             {
                 BattleEntryPresentationAdapter adapter = battleRoot.AddComponent<BattleEntryPresentationAdapter>();
+                lastStandField.SetValue(adapter, lastStandButton);
                 UIManager manager = root.AddComponent<UIManager>();
                 MethodInfo awakeMethod = typeof(UIManager).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic);
                 if (awakeMethod == null)
@@ -164,12 +199,15 @@ namespace Pavo.EditorAudit
                 awakeMethod.Invoke(manager, null);
                 FieldInfo ownerField = typeof(UIManager).GetField("battleEntryPresentationOwner", BindingFlags.Instance | BindingFlags.NonPublic);
                 if (ownerField == null || !ReferenceEquals(ownerField.GetValue(manager), adapter) ||
-                    battleRoot.activeSelf || adapter.enabled == false || adapter.isActiveAndEnabled)
-                    throw new InvalidOperationException("UIManager Awake must cache the battle-entry provider from its inactive Battle child.");
+                    manager.BattleUI != battleRoot || manager.LastStandBtn != lastStandButton ||
+                    battleRoot.activeSelf || adapter.enabled == false || adapter.isActiveAndEnabled ||
+                    !lastStandButton.activeSelf || lastStandButton.activeInHierarchy)
+                    throw new InvalidOperationException("UIManager Awake must cache the inactive Battle provider and resolve its root/LastStand properties before activation.");
 
                 adapter.OpenBattleUI();
-                if (battleRoot.activeSelf || !ReferenceEquals(ownerField.GetValue(manager), adapter))
-                    throw new InvalidOperationException("An inactive cached battle-entry adapter must remain callable before Battle is activated.");
+                if (battleRoot.activeSelf || !ReferenceEquals(ownerField.GetValue(manager), adapter) ||
+                    manager.BattleUI != battleRoot || manager.LastStandBtn != lastStandButton)
+                    throw new InvalidOperationException("An inactive cached battle-entry adapter must remain callable and expose the original Battle/LastStand objects.");
             }
             finally
             {
@@ -189,7 +227,14 @@ namespace Pavo.EditorAudit
                 typeof(UIManager).GetMethod("ResolveBattleEntryPresentation", flags) == null ||
                 typeof(UIManager).GetField("shovel", flags) != null ||
                 typeof(UIManager).GetField("glove", flags) != null ||
-                typeof(UIManager).GetField("createPanel", flags) != null)
+                typeof(UIManager).GetField("createPanel", flags) != null ||
+                typeof(UIManager).GetField("BattleUI", flags) != null ||
+                typeof(UIManager).GetField("LastStandBtn", flags) != null ||
+                typeof(UIManager).GetProperty("BattleUI", flags) == null ||
+                typeof(UIManager).GetProperty("LastStandBtn", flags) == null ||
+                typeof(IBattleEntryPresentation).GetProperty("BattleRoot", flags) == null ||
+                typeof(IBattleEntryPresentation).GetProperty("LastStandButton", flags) == null ||
+                typeof(BattleEntryPresentationAdapter).GetField("lastStandButton", flags) == null)
                 throw new InvalidOperationException("Battle-entry contract/adapter assignment or UIManager serialized-field removal is incomplete.");
 
             string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
@@ -197,10 +242,17 @@ namespace Pavo.EditorAudit
             string interfaceSource = File.ReadAllText("Assets/Scripts/00_Core/IBattleEntryPresentation.cs");
             string lvManagerSource = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs");
             if (!interfaceSource.Contains("void OpenBattleUI()") ||
+                !interfaceSource.Contains("BattleRoot { get; }") ||
+                !interfaceSource.Contains("LastStandButton { get; }") ||
                 !managerSource.Contains("ResolveBattleEntryPresentation();") ||
                 !managerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
                 !managerSource.Contains("OfType<IBattleEntryPresentation>()") ||
-                !managerSource.Contains("battleEntryPresentationOwner?.OpenBattleUI()"))
+                !managerSource.Contains("battleEntryPresentationOwner?.OpenBattleUI()") ||
+                !managerSource.Contains("public GameObject BattleUI => battleEntryPresentationOwner?.BattleRoot;") ||
+                !managerSource.Contains("public GameObject LastStandBtn => battleEntryPresentationOwner?.LastStandButton;") ||
+                !adapterSource.Contains("[SerializeField] private GameObject lastStandButton;") ||
+                !adapterSource.Contains("public GameObject BattleRoot => gameObject;") ||
+                !adapterSource.Contains("public GameObject LastStandButton => lastStandButton;"))
                 throw new InvalidOperationException("UIManager must discover one inactive-inclusive battle-entry provider and retain its compatibility wrapper.");
 
             int shovelCall = adapterSource.IndexOf("shovel.LvStart()", StringComparison.Ordinal);
@@ -247,22 +299,37 @@ namespace Pavo.EditorAudit
             UIManager manager = canvas.GetComponent<UIManager>();
             Transform battleTransform = canvas.transform.Find("Battle");
             GameObject battleRoot = battleTransform != null ? battleTransform.gameObject : null;
+            Transform lastStandTransform = battleTransform != null ? battleTransform.Find("LastStandBtn") : null;
+            GameObject lastStandButton = lastStandTransform != null ? lastStandTransform.gameObject : null;
             BattleEntryPresentationAdapter adapter = battleRoot != null ? battleRoot.GetComponent<BattleEntryPresentationAdapter>() : null;
             Shovel shovel = FindSingle<Shovel>(scene);
             Glove glove = FindSingle<Glove>(scene);
             CreatePanel createPanel = FindSingle<CreatePanel>(scene);
+
+            if (manager != null)
+            {
+                MethodInfo resolver = typeof(UIManager).GetMethod("ResolveBattleEntryPresentation", BindingFlags.Instance | BindingFlags.NonPublic);
+                if (resolver == null)
+                    throw new InvalidOperationException("Could not resolve UIManager's inactive Battle provider in the Editor scene fixture.");
+                resolver.Invoke(manager, null);
+            }
+
             if (!canvas.activeSelf || LocalFileId(canvas) != CanvasId ||
                 battleRoot == null || LocalFileId(battleRoot) != BattleGameObjectId || battleRoot.activeSelf ||
-                manager == null || LocalFileId(manager) != 5764 ||
+                manager == null || LocalFileId(manager) != UIManagerComponentId ||
                 adapter == null || adapter.gameObject != battleRoot || !adapter.enabled || adapter.isActiveAndEnabled ||
                 LocalFileId(adapter) != AdapterComponentId ||
+                lastStandButton == null || LocalFileId(lastStandButton) != LastStandButtonId ||
+                !lastStandButton.activeSelf || lastStandButton.activeInHierarchy ||
+                manager.BattleUI != battleRoot || manager.LastStandBtn != lastStandButton ||
+                adapter.BattleRoot != battleRoot || adapter.LastStandButton != lastStandButton || adapter.BoundLastStandButton != lastStandButton ||
                 LocalFileId(shovel) != 4912 || LocalFileId(shovel.gameObject) != 44 ||
                 LocalFileId(glove) != 5019 || LocalFileId(glove.gameObject) != 158 ||
                 LocalFileId(createPanel) != 5274 || LocalFileId(createPanel.gameObject) != 430 ||
                 !shovel.gameObject.activeSelf || shovel.gameObject.activeInHierarchy ||
                 !glove.gameObject.activeInHierarchy || !createPanel.gameObject.activeInHierarchy ||
                 adapter.BoundShovel != shovel || adapter.BoundGlove != glove || adapter.BoundCreatePanel != createPanel)
-                throw new InvalidOperationException("Canvas/UIManager/inactive Battle adapter/target identities, Shovel inactive-parent state or adapter references changed.");
+                throw new InvalidOperationException("Canvas/UIManager/inactive Battle provider, BattleUI/LastStand properties, original Shovel/Glove/CreatePanel identities or active-parent states changed.");
 
             MonoBehaviour[] providers = canvas.GetComponentsInChildren<MonoBehaviour>(true)
                 .Where(component => component is IBattleEntryPresentation).ToArray();
@@ -272,8 +339,16 @@ namespace Pavo.EditorAudit
             SerializedObject managerObject = new SerializedObject(manager);
             if (managerObject.FindProperty("shovel") != null ||
                 managerObject.FindProperty("glove") != null ||
-                managerObject.FindProperty("createPanel") != null)
-                throw new InvalidOperationException("UIManager still exposes one of the removed battle-entry serialized properties.");
+                managerObject.FindProperty("createPanel") != null ||
+                managerObject.FindProperty("BattleUI") != null ||
+                managerObject.FindProperty("LastStandBtn") != null)
+                throw new InvalidOperationException("UIManager still exposes a removed battle-root or battle-entry serialized property.");
+
+            SerializedObject adapterObject = new SerializedObject(adapter);
+            SerializedProperty lastStandProperty = adapterObject.FindProperty("lastStandButton");
+            if (lastStandProperty == null || lastStandProperty.objectReferenceValue != lastStandButton ||
+                LocalFileId(lastStandProperty.objectReferenceValue) != LastStandButtonId)
+                throw new InvalidOperationException("BattleEntryPresentationAdapter must own the original LastStandBtn GameObject 1022.");
         }
 
         private static string ReplaceExactBlock(string source, string original, string replacement)

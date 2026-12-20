@@ -54,9 +54,7 @@ class UIManagerFocusOverlayMigrationTests(unittest.TestCase):
     def test_remaining_manager_bindings_restore_the_original_scene_targets(self):
         manager = self._block(114, 5764)
         expected = {
-            "BattleUI": 1153,
             "SetPanel": 6204,
-            "LastStandBtn": 1022,
             "chatInput": 2015389941,
             "OpenChatButton": 539,
         }
@@ -66,8 +64,13 @@ class UIManagerFocusOverlayMigrationTests(unittest.TestCase):
         self.assertIn('FindProperty("QuickChatGroup") != null', self.editor)
         self.assertIn("ChatBox: {fileID: 0}", manager)
         self.assertIn("OutChatBox: {fileID: 0}", manager)
-        self.assertIn('RequireReference(manager, "BattleUI", typeof(GameObject), 1153, "Battle")', self.editor)
-        self.assertIn('RequireReference(manager, "LastStandBtn", typeof(GameObject), 1022, "LastStandBtn")', self.editor)
+        self.assertNotIn('RequireReference(manager, "BattleUI"', self.editor)
+        self.assertNotIn('RequireReference(manager, "LastStandBtn"', self.editor)
+        self.assertIn("public GameObject BattleUI => battleEntryPresentationOwner?.BattleRoot;", self.manager)
+        self.assertIn("public GameObject LastStandBtn => battleEntryPresentationOwner?.LastStandButton;", self.manager)
+        self.assertIn("managers[0].BattleUI != battleRoot", self.editor)
+        self.assertIn("managers[0].LastStandBtn != lastStandButtonObject", self.editor)
+        self.assertIn('FindProperty("LastStandBtn") != null', self.editor)
         self.assertIn('RequireNullReference(manager, "ChatBox")', self.editor)
         self.assertIn('RequireNullReference(manager, "OutChatBox")', self.editor)
         self.assertIn('GetPersistentMethodName(0) != "StartLastStand"', self.editor)

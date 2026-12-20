@@ -39,11 +39,12 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
             row["source_property"]: row
             for row in rows if row["source_component"] == "BattleEntryPresentationAdapter"
         }
-        self.assertEqual({"shovel", "glove", "createPanel"}, set(adapter_rows))
+        self.assertEqual({"shovel", "glove", "createPanel", "lastStandButton"}, set(adapter_rows))
         expected = {
             "shovel": ("Canvas/Battle/Shovel", "4912", "Battle/Shovel", "same Canvas subtree"),
             "glove": ("Canvas/Inicio/Glove", "5019", "Inicio/Glove", "other Canvas subtree"),
             "createPanel": ("Canvas/CreatePanel", "5274", "CreatePanel", "other Canvas subtree"),
+            "lastStandButton": ("Canvas/Battle/LastStandBtn", "1022", "Battle", "same Canvas subtree"),
         }
         for field, (target_path, target_id, target_subtree, dependency_class) in expected.items():
             row = adapter_rows[field]
@@ -154,7 +155,7 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
 
         original_rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
         live_fields = {
-            "BattleUI", "SetPanel", "LastStandBtn", "chatInput", "OpenChatButton",
+            "SetPanel", "chatInput", "OpenChatButton",
         }
         missing_rows = [
             row for row in original_rows
@@ -169,9 +170,7 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
         self.assertTrue(changed)
         refreshed_rows = list(csv.DictReader(io.StringIO(updated.decode("utf-8-sig"))))
         expected = {
-            "BattleUI": ("Canvas/Battle", "1153"),
             "SetPanel": ("Canvas/SetPanel", "6204"),
-            "LastStandBtn": ("Canvas/Battle/LastStandBtn", "1022"),
             "chatInput": ("Canvas/Chatbox/InputField", "2015389941"),
             "OpenChatButton": ("Canvas/OpenChatBtn", "539"),
         }
@@ -186,6 +185,18 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
         self.assertNotIn("ChatBox", manager_rows)
         self.assertNotIn("OutChatBox", manager_rows)
         self.assertNotIn("QuickChatGroup", manager_rows)
+        self.assertNotIn("BattleUI", manager_rows)
+        self.assertNotIn("LastStandBtn", manager_rows)
+        adapter_rows = {
+            row["source_property"]: row
+            for row in refreshed_rows
+            if row["source_component"] == "BattleEntryPresentationAdapter"
+        }
+        self.assertEqual("Battle", adapter_rows["lastStandButton"]["source_subtree"])
+        self.assertEqual("Canvas/Battle", adapter_rows["lastStandButton"]["source_gameobject_path"])
+        self.assertEqual("Canvas/Battle/LastStandBtn", adapter_rows["lastStandButton"]["target_paths"])
+        self.assertEqual("1022", adapter_rows["lastStandButton"]["target_fileids"])
+        self.assertEqual("same Canvas subtree", adapter_rows["lastStandButton"]["dependency_class"])
 
         second, changed_again = TOOL.refresh_text(updated, graph_rows)
         self.assertFalse(changed_again)

@@ -181,8 +181,10 @@ class MoreOptionPresentationMigrationTests(unittest.TestCase):
         self.assertIn("GetPersistentMethodName(index)", self.validator)
         self.assertIn("SetPanelId = 6204", self.validator)
 
-    def test_save_close_reopen_validation_checks_the_disk_scene_again(self):
-        self.assertIn("EditorSceneManager.SaveScene(scene)", self.validator)
+    def test_read_only_close_reopen_validation_never_reserializes_the_scene(self):
+        self.assertNotIn("EditorSceneManager.SaveScene(scene)", self.validator)
+        self.assertIn("if (scene.isDirty)", self.validator)
+        self.assertIn("refusing to serialize unrelated scene data during a read-only audit", self.validator)
         self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.validator)
         self.assertIn("scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", self.validator)
         self.assertGreaterEqual(self.validator.count("ValidateLoadedScene(scene);"), 2)

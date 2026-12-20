@@ -34,7 +34,7 @@ namespace Pavo.EditorAudit
             bool wasLoaded = scene.IsValid() && scene.isLoaded;
             bool wasActive = wasLoaded && previousActiveScene == scene;
             if (wasLoaded && scene.isDirty)
-                throw new InvalidOperationException("GameplayUI has unsaved in-memory changes; refusing to close it for ChatInput save/reopen validation.");
+                throw new InvalidOperationException("GameplayUI has unsaved in-memory changes; refusing to close it for ChatInput disk-reopen validation.");
             if (!wasLoaded)
                 scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
 
@@ -42,8 +42,8 @@ namespace Pavo.EditorAudit
             try
             {
                 ValidateLoadedScene(scene);
-                if (!EditorSceneManager.SaveScene(scene))
-                    throw new IOException("Could not save GameplayUI during ChatInput presentation validation.");
+                if (scene.isDirty)
+                    throw new InvalidOperationException("ChatInput validation dirtied GameplayUI; refusing to serialize unrelated scene data during a read-only audit.");
                 if (SceneManager.sceneCount <= 1)
                     temporaryAnchor = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
                 if (!EditorSceneManager.CloseScene(scene, true))
@@ -95,7 +95,7 @@ namespace Pavo.EditorAudit
 
         private static void ValidateSavedSceneYaml()
         {
-            string yaml = File.ReadAllText(ScenePath);
+            string yaml = File.ReadAllText(ScenePath).Replace("\r\n", "\n").Replace('\r', '\n');
             string gameObject = FindYamlBlock(yaml, 1, ChatInputGameObjectId);
             string controller = FindYamlBlock(yaml, 114, ChatInputComponentId);
             string adapter = FindYamlBlock(yaml, 114, AdapterComponentId);

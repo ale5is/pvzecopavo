@@ -47,8 +47,8 @@ namespace Pavo.EditorAudit
             try
             {
                 ValidateScene(scene);
-                if (!EditorSceneManager.SaveScene(scene))
-                    throw new IOException("Could not save GameplayUI during LevelDisplay validation.");
+                if (scene.isDirty)
+                    throw new InvalidOperationException("LevelDisplayPresentationMigration validation dirtied GameplayUI; refusing to serialize unrelated scene data during a read-only audit.");
                 if (SceneManager.sceneCount <= 1)
                     anchor = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
                 if (!EditorSceneManager.CloseScene(scene, true))

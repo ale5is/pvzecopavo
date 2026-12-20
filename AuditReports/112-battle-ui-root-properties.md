@@ -1,0 +1,41 @@
+# BattleUI and LastStandBtn resolved through the inactive Battle adapter ? 2026-12-20
+
+## Runtime ownership
+
+- `BattleEntryPresentationAdapter` component `1776070185` remains on the existing inactive Battle GameObject `1153`; its script GUID and component fileID are unchanged.
+- The adapter now exposes `BattleRoot => gameObject` and serializes one additional field, `lastStandButton`, to the original LastStandBtn GameObject `1022`. Its existing Shovel `4912`, Glove `5019` and CreatePanel `5274` references remain unchanged.
+- `IBattleEntryPresentation` now exposes read-only `BattleRoot` and `LastStandButton` properties in addition to `OpenBattleUI()`.
+- `UIManager.BattleUI` and `UIManager.LastStandBtn` are read-only compatibility properties backed by the cached `IBattleEntryPresentation` provider. The old serialized fields were removed; all existing `UIManager.Instance.BattleUI` / `LastStandBtn` read callsites remain source-compatible. No assignments to either old field existed in `Assets`.
+
+## Why inactive ownership is safe
+
+- `UIManager.Awake` resolves the provider with `GetComponentsInChildren<MonoBehaviour>(true)`, so it finds the adapter under inactive Battle and caches it before any `Start` methods or Battle activation.
+- The adapter has no Awake/OnEnable/OnDisable lifecycle dependency. `BattleRoot` is the adapter's own GameObject; `LastStandButton` is a stable serialized child reference.
+- `UIManager.Start` continues to hide LastStand through the compatibility property. `InitializeBattleUIOnSceneStart` continues to activate/deactivate the original Battle root through `BattleUI`; `LVManager` callsites are unchanged.
+- Battle remains `activeSelf=false` at startup. LastStandBtn remains `activeSelf=true` but `activeInHierarchy=false` beneath Battle. Its one persistent Button callback still targets UIManager component `5764`, method `StartLastStand`.
+- The Editor fixture creates an inactive Battle provider and an activeSelf LastStand child, invokes the same provider resolver used by Awake, and verifies both properties remain usable without activating Battle.
+
+## Exact serialized scene delta
+
+- UIManager component `5764` on Canvas GO `914`: removed `BattleUI: {fileID: 1153}` and `LastStandBtn: {fileID: 1022}`.
+- BattleEntryPresentationAdapter component `1776070185` on Battle GO `1153`: added `lastStandButton: {fileID: 1022}`.
+- No GameObject, Transform, component, persistent event, Animator, or asset was recreated. The final `GameplayUI.unity` diff is exactly **one added YAML line and two removed YAML lines**; no Unity save/re-serialization churn remains.
+- `.gitattributes` now pins `*.unity text eol=lf`, matching Unity's serialized scene format and keeping line-sensitive Editor validators deterministic on Windows.
+
+## Inventory impact
+
+- Canvas field inventory: **419 rows**, down from 420 after the QuickChatGroup de-duplication. UIManager now retains only three serialized view bindings: `SetPanel` `6204`, `chatInput` `2015389941`, and `OpenChatButton` GO `539`. `ChatBox` and `OutChatBox` remain intentionally null.
+- BattleEntry adapter now owns four exact references: `shovel` `4912`, `glove` `5019`, `createPanel` `5274`, and `lastStandButton` GO `1022`. The Shovel and LastStand references are internal to Battle; Glove and CreatePanel remain intentional external call-outs.
+- Cross-subtree matrix: **22 directed pairs / 22 candidate edges**, down from 22/24. `<CanvasRoot> -> Battle` is now one remaining edge: `LVStartEffectPresentationAdapter.lvStartEf`. It stays on active Canvas because its OnEnable/OnDisable registry lifecycle must run while Battle is inactive.
+- Exact scene graph: **13,217 rows / 9,299 scene-object edges / 3,914 asset references**. Component index: **5,161 rows / 1,636 GameObjects / 5,158 components**. Canvas groups remain **28**.
+
+## Validation
+
+- Dedicated `Pavo.EditorAudit.BattleEntryPresentationMigration.RunBatch`: PASS, exit code 0; exact YAML ownership, inactive discovery, original targets and LastStand binding verified.
+- Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: **PASS**, exit code 0. The final audit summary says `Read-only: yes`; all registered scene/presentation/service validators passed, zero Missing Scripts, two previously documented missing serialized references, 186 persistent UnityEvents and zero unresolved persistent event methods.
+- Full Python Tools suite: **878/878 PASS** with `ResourceWarning` treated as an error. `compileall Tools`, `Tools/audit_static.py`, inventory/dependency report generation, `SCRIPT_MAP` generation and `git diff --check`: PASS.
+- Focused Battle-entry port **7/7**, UIManager focus-overlay **5/5**, MoreOption **14/14**, Canvas field inventory **6/6**, dependency matrix **3/3**, SCRIPT_MAP **11/11**, and ProjectAudit read-only guard **2/2** PASS.
+- SCRIPT_MAP: **770 C# paths**, zero missing metadata GUIDs, zero missing/stale catalog rows; one known `SwampStone.cs` basename collision.
+- No Player build or broad gameplay Play Mode parity run was performed.
+
+Evidence: `AuditReports/40-canvas-script-field-dependency-audit.csv`, `AuditReports/41-canvas-cross-subtree-dependency-summary.csv`, `AuditReports/42-scene-reference-graph.csv`, `AuditReports/43-scene-component-fileid-index.csv`, `AuditReports/UnityEditor/00-summary.md`, `Logs/BattleEntryPresentationMigration-2026-12-20-battle-ui-root-pass3.log`, and `Logs/PvZ-full-audit-2026-12-20-battle-root-properties-readonly-final.log`.

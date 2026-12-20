@@ -213,6 +213,7 @@ namespace Pavo.EditorAudit
             string overlayRootGameObject = FindYamlBlock(yaml, 1, OverlayRootId);
             string manager = FindYamlBlock(yaml, 114, UIManagerComponentId);
             string overlay = FindYamlBlock(yaml, 114, OverlayAdapterComponentId);
+            string battleEntry = FindYamlBlock(yaml, 114, 1776070185);
             if (!canvas.Contains("- component: {fileID: " + UIManagerComponentId + "}") ||
                 canvas.Contains("- component: {fileID: " + OverlayAdapterComponentId + "}") ||
                 !overlayRootGameObject.Contains("- component: {fileID: " + OverlayAdapterComponentId + "}") ||
@@ -224,15 +225,16 @@ namespace Pavo.EditorAudit
                 !overlay.Contains("m_GameObject: {fileID: " + OverlayRootId + "}") ||
                 !overlay.Contains("overlayRoot: {fileID: " + OverlayRootId + "}") ||
                 !overlay.Contains("overlayImage: {fileID: 0}") ||
-                !manager.Contains("BattleUI: {fileID: 1153}") ||
+                Regex.IsMatch(manager, @"(?m)^  (BattleUI|LastStandBtn):") ||
                 !manager.Contains("SetPanel: {fileID: 6204}") ||
-                !manager.Contains("LastStandBtn: {fileID: 1022}") ||
                 !manager.Contains("chatInput: {fileID: 2015389941}") ||
                 !manager.Contains("ChatBox: {fileID: 0}") ||
                 !manager.Contains("OutChatBox: {fileID: 0}") ||
                 !manager.Contains("OpenChatButton: {fileID: 539}") ||
-                Regex.IsMatch(manager, @"(?m)^  QuickChatGroup:"))
-                throw new InvalidOperationException("GameplayUI must keep the original focus adapter, restore five active UIManager bindings, delegate QuickChatGroup to MoreOption, and leave the two chat roots unbound for their presentation providers.");
+                Regex.IsMatch(manager, @"(?m)^  QuickChatGroup:") ||
+                !battleEntry.Contains("m_GameObject: {fileID: 1153}") ||
+                !battleEntry.Contains("lastStandButton: {fileID: 1022}"))
+                throw new InvalidOperationException("GameplayUI must keep the BackPanel focus adapter, retain only three active UIManager bindings, and resolve BattleUI/LastStand through the inactive Battle provider while QuickChatGroup remains delegated to MoreOption.");
         }
 
         private static void ValidateLoadedScene(Scene scene)
@@ -245,6 +247,10 @@ namespace Pavo.EditorAudit
 
             Transform overlayTransform = canvas.transform.Find("BackPanel");
             GameObject overlayRoot = overlayTransform != null ? overlayTransform.gameObject : null;
+            Transform battleTransform = canvas.transform.Find("Battle");
+            GameObject battleRoot = battleTransform != null ? battleTransform.gameObject : null;
+            Transform lastStandTransform = battleTransform != null ? battleTransform.Find("LastStandBtn") : null;
+            GameObject lastStandButtonObject = lastStandTransform != null ? lastStandTransform.gameObject : null;
             UIManager[] managers = canvas.GetComponents<UIManager>();
             UIFocusOverlayAdapter[] adapters = canvas.GetComponentsInChildren<UIFocusOverlayAdapter>(true);
             IUIFocusOverlay[] providers = canvas.GetComponentsInChildren<MonoBehaviour>(true)
@@ -256,18 +262,25 @@ namespace Pavo.EditorAudit
                 providers.Length != 1 || !ReferenceEquals(providers[0], adapters[0]))
                 throw new InvalidOperationException("Reopened Canvas must retain exactly one UIManager and one inactive BackPanel focus-overlay provider.");
 
+            MethodInfo resolver = typeof(UIManager).GetMethod("ResolveBattleEntryPresentation", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (resolver == null)
+                throw new InvalidOperationException("Could not resolve UIManager's inactive Battle provider in the focus-overlay Editor fixture.");
+            resolver.Invoke(managers[0], null);
+            if (battleRoot == null || lastStandButtonObject == null || LocalFileId(battleRoot) != 1153 ||
+                LocalFileId(lastStandButtonObject) != 1022 || managers[0].BattleUI != battleRoot ||
+                managers[0].LastStandBtn != lastStandButtonObject)
+                throw new InvalidOperationException("UIManager must expose the original Battle root and LastStand button through its inactive Battle-entry provider.");
+
             SerializedObject manager = new SerializedObject(managers[0]);
-            RequireReference(manager, "BattleUI", typeof(GameObject), 1153, "Battle");
             RequireReference(manager, "SetPanel", typeof(SetPanel), 6204, null);
-            RequireReference(manager, "LastStandBtn", typeof(GameObject), 1022, "LastStandBtn");
             RequireReference(manager, "chatInput", typeof(ChatInput), 2015389941, null);
             RequireReference(manager, "OpenChatButton", typeof(GameObject), 539, "OpenChatBtn");
-            if (manager.FindProperty("QuickChatGroup") != null)
-                throw new InvalidOperationException("UIManager must not serialize QuickChatGroup; SetPanel delegates to the existing MoreOption adapter binding.");
+            if (manager.FindProperty("BattleUI") != null || manager.FindProperty("LastStandBtn") != null ||
+                manager.FindProperty("QuickChatGroup") != null)
+                throw new InvalidOperationException("UIManager must not serialize BattleUI, LastStandBtn or QuickChatGroup; the Battle and MoreOption adapters own those view bindings.");
             RequireNullReference(manager, "ChatBox");
             RequireNullReference(manager, "OutChatBox");
 
-            GameObject lastStandButtonObject = (GameObject)manager.FindProperty("LastStandBtn").objectReferenceValue;
             Button lastStandButton = lastStandButtonObject.GetComponent<Button>();
             if (lastStandButton == null || lastStandButton.onClick.GetPersistentEventCount() != 1 ||
                 lastStandButton.onClick.GetPersistentTarget(0) != managers[0] ||

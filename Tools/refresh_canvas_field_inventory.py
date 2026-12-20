@@ -884,6 +884,8 @@ EXTERNAL_ASSET_MIGRATIONS = [{
 
 REMOVED_FIELDS = {
     ("UIManager", "lvManager"),
+    ("UIManager", "BattleUI"),
+    ("UIManager", "LastStandBtn"),
     ("UIManager", "ChatBox"),
     ("UIManager", "ConfirmPanel"),
     ("UIManager", "LogPanel"),
@@ -914,11 +916,10 @@ REMOVED_FIELDS = {
 }
 
 PRESERVED_FIELDS = (
-    ("UIManager", "BattleUI", "UnityEngine.GameObject", "Canvas/Battle", "1153", "Battle"),
     ("UIManager", "SetPanel", "SetPanel", "Canvas/SetPanel", "6204", "SetPanel"),
-    ("UIManager", "LastStandBtn", "UnityEngine.GameObject", "Canvas/Battle/LastStandBtn", "1022", "Battle"),
     ("UIManager", "chatInput", "ChatInput", "Canvas/Chatbox/InputField", "2015389941", "Chatbox"),
     ("UIManager", "OpenChatButton", "UnityEngine.GameObject", "Canvas/OpenChatBtn", "539", "OpenChatBtn"),
+    ("BattleEntryPresentationAdapter", "lastStandButton", "UnityEngine.GameObject", "Canvas/Battle/LastStandBtn", "1022", "Battle", "Canvas/Battle", "Battle", "same Canvas subtree"),
 )
 
 
@@ -1007,28 +1008,32 @@ def refresh_text(raw_inventory, graph_rows):
         removed_indices.update(old_indices)
 
     appended_rows = []
-    for source_component, source_property, target_type, target_path, target_id, target_subtree in PRESERVED_FIELDS:
+    for preserved in PRESERVED_FIELDS:
+        source_component, source_property, target_type, target_path, target_id, target_subtree = preserved[:6]
+        source_path = preserved[6] if len(preserved) > 6 else "Canvas"
+        source_subtree = preserved[7] if len(preserved) > 7 else "<CanvasRoot>"
+        dependency_class = preserved[8] if len(preserved) > 8 else "other Canvas subtree"
         exact = [
             row for row in graph_rows
             if row["scene_path"] == "Assets/Scenes/GameplayUI.unity"
             and row["source_root"] == "Canvas"
-            and row["source_gameobject_path"] == "Canvas"
+            and row["source_gameobject_path"] == source_path
             and row["source_component_type"] == source_component
             and row["property_path"] == source_property
             and row["target_type"] == target_type
             and row["target_gameobject_path"] == target_path
         ]
         if len(exact) != 1:
-            raise ValueError("Expected exactly one exact graph binding for preserved UIManager field %r" % ((source_component, source_property),))
+            raise ValueError("Expected exactly one exact graph binding for preserved Canvas field %r" % ((source_component, source_property),))
         migration = {
             "new_source": (source_component, source_property),
-            "source_path": "Canvas",
-            "source_subtree": "<CanvasRoot>",
+            "source_path": source_path,
+            "source_subtree": source_subtree,
             "target_type": target_type,
             "target_path": target_path,
             "target_local_id": target_id,
             "target_subtree": target_subtree,
-            "dependency_class": "other Canvas subtree",
+            "dependency_class": dependency_class,
         }
         expected = refreshed_row(exact[0], migration)
         old_indices = [

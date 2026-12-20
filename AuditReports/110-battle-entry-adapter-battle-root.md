@@ -28,3 +28,11 @@
 - Focused Python: Battle-entry port **7/7**, field inventory refresh **6/6**, scene dependency matrix **3/3**, SCRIPT_MAP **11/11**, GameplayUI scene **5/5**, UIManager focus overlay **5/5**, UI focus-overlay port **9/9**, scene dependency report generator **4/4**. Full Tools suite: **875/875 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check`: PASS.
 - Static audit: **770** C# scripts, zero duplicate GUIDs, zero missing metadata GUIDs, zero missing/stale SCRIPT_MAP rows. Unity inventory: 770 MonoScripts, 250 prefabs, 13 scenes, zero Missing Scripts; two documented original SWF references remain unresolved.
 - No Player build or broad gameplay Play Mode parity run was performed.
+
+## Follow-up: BattleUI and LastStandBtn delegated to this adapter ? 2026-12-20
+
+- Added `BattleRoot => gameObject` and a serialized `lastStandButton` reference to original GO `1022`; the adapter still uses component fileID `1776070185` on inactive Battle GO `1153`.
+- `IBattleEntryPresentation` now exposes `BattleRoot` and `LastStandButton`. `UIManager.BattleUI` and `UIManager.LastStandBtn` are read-only properties over the cached inactive-inclusive provider; the two duplicate UIManager serialized fields were removed. Existing runtime read callsites are unchanged.
+- The LastStand button retains its activeSelf state and its single persistent `UIManager.StartLastStand` event. UIManager Start and battle-root activation continue through the compatibility properties.
+- Canvas inventory falls from 420 to **419 rows**; cross-subtree matrix falls from **22 pairs / 24 edges** to **22 / 22**. The Shovel and LastStand bindings are internal to Battle; Glove and CreatePanel remain external targets.
+- Full Unity `ProjectAuditRunner.RunBatch`: PASS, exit code 0, read-only. Full Python Tools suite: **878/878 PASS**; focused BattleEntry **7/7**, inventory **6/6**, matrix **3/3**, UIManager focus **5/5**, read-only guard **2/2**. See `AuditReports/112-battle-ui-root-properties.md`.

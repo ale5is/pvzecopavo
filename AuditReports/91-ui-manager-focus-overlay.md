@@ -41,3 +41,10 @@ Evidence: `AuditReports/UnityEditor/00-summary.md` and `AuditReports/UnityEditor
 - `SetPanel.SetQuickChatGroupActive(bool)` delegates to the existing MoreOption adapter binding. `UIManager.OpenBattleUI()` calls it in the original position before activating Battle. The MoreOption validator verifies the GO69 target and rejects a UIManager QuickChatGroup field.
 - The UIManager legacy-binding validator now expects five active restored references; `ChatBox` and `OutChatBox` remain null. Full Unity/Python validation for this follow-up is recorded in `AuditReports/111-quick-chat-group-moreoption-owner.md`.
 - Validation: MoreOption **14/14**, UIManager focus-overlay **5/5**, full Tools suite **876/876 PASS**; Unity `ProjectAuditRunner.RunBatch` PASS, exit code 0. The final audit reports zero Missing Scripts and zero unresolved persistent UnityEvent methods.
+
+## Follow-up: Battle root accessors now come from inactive Battle provider ? 2026-12-20
+
+- `UIManager.BattleUI` and `UIManager.LastStandBtn` are now read-only compatibility properties backed by `IBattleEntryPresentation`; their serialized fields were removed from component `5764`.
+- `BattleEntryPresentationAdapter` on inactive Battle GO `1153` exposes its own root and owns LastStandBtn GO `1022`. `UIManager.Awake` already discovers the provider with `GetComponentsInChildren<MonoBehaviour>(true)`; the adapter has no lifecycle callbacks.
+- UIManager now retains three serialized bindings (`SetPanel`, `chatInput`, `OpenChatButton`); the LastStand button's original persistent `StartLastStand` callback is unchanged. Inventory 419 rows; matrix 22 pairs / 22 edges.
+- The full audit's scene validators now close/reopen without saving the open scene, and `.gitattributes` pins Unity `.unity` assets to LF. Full suite 878/878 and Unity ProjectAuditRunner PASS. See `AuditReports/112-battle-ui-root-properties.md`.

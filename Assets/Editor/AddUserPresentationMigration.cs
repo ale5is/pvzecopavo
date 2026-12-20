@@ -42,7 +42,7 @@ namespace Pavo.EditorAudit
             bool wasLoaded = scene.IsValid() && scene.isLoaded;
             bool wasActive = wasLoaded && previousActiveScene == scene;
             if (wasLoaded && scene.isDirty)
-                throw new InvalidOperationException("GameplayUI has unsaved in-memory changes; refusing to close it for AddUser save/reopen validation.");
+                throw new InvalidOperationException("GameplayUI has unsaved in-memory changes; refusing to close it for AddUser disk-reopen validation.");
             if (!wasLoaded)
                 scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
 
@@ -50,8 +50,8 @@ namespace Pavo.EditorAudit
             try
             {
                 ValidateLoadedScene(scene);
-                if (!EditorSceneManager.SaveScene(scene))
-                    throw new IOException("Could not save GameplayUI during AddUser presentation validation.");
+                if (scene.isDirty)
+                    throw new InvalidOperationException("AddUser validation dirtied GameplayUI; refusing to serialize unrelated scene data during a read-only audit.");
                 if (SceneManager.sceneCount <= 1)
                     temporaryAnchor = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
                 if (!EditorSceneManager.CloseScene(scene, true))
@@ -71,7 +71,7 @@ namespace Pavo.EditorAudit
                     EditorSceneManager.SetActiveScene(previousActiveScene);
             }
 
-            Debug.Log("[AddUserPresentationMigration] PASS: GO449 adapter retains InputField 1952922996 and ErrorText 83239908; Confirm/Cancel events and saved scene identities verified.");
+            Debug.Log("[AddUserPresentationMigration] PASS: GO449 adapter retains InputField 1952922996 and ErrorText 83239908; Confirm/Cancel events and disk-reopened scene identities verified.");
         }
 
         private static void ValidateSourceContract()
@@ -105,7 +105,7 @@ namespace Pavo.EditorAudit
 
         private static void ValidateSavedSceneYaml()
         {
-            string yaml = File.ReadAllText(ScenePath);
+            string yaml = File.ReadAllText(ScenePath).Replace("\r\n", "\n").Replace('\r', '\n');
             string addUserObject = FindYamlBlock(yaml, 1, AddUserGameObjectId);
             string addUser = FindYamlBlock(yaml, 114, AddUserComponentId);
             string adapter = FindYamlBlock(yaml, 114, AdapterComponentId);

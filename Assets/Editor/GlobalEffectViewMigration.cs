@@ -52,8 +52,8 @@ namespace Pavo.EditorAudit
             try
             {
                 ValidateLoadedScene(scene);
-                if (!EditorSceneManager.SaveScene(scene))
-                    throw new IOException("Could not save GameplayUI during global-effect view validation.");
+                if (scene.isDirty)
+                    throw new InvalidOperationException("GlobalEffectViewMigration validation dirtied GameplayUI; refusing to serialize unrelated scene data during a read-only audit.");
                 if (SceneManager.sceneCount <= 1)
                     temporaryAnchor = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
                 if (!EditorSceneManager.CloseScene(scene, true))

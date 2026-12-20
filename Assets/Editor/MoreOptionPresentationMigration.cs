@@ -74,7 +74,7 @@ namespace Pavo.EditorAudit
         public static void RunBatch()
         {
             ValidateCurrentProject();
-            Debug.Log("[MoreOptionPresentationMigration] PASS: SetPanel delegates its 22 MoreOption bindings and QuickChatGroup visibility to the inactive Canvas adapter; all 19 persistent button events and saved scene identities are preserved.");
+            Debug.Log("[MoreOptionPresentationMigration] PASS: SetPanel delegates its 22 MoreOption bindings and QuickChatGroup visibility to the inactive Canvas adapter; all 19 persistent button events and serialized scene identities are preserved through close/reopen.");
         }
 
         public static void ValidateCurrentProject()
@@ -87,7 +87,7 @@ namespace Pavo.EditorAudit
             bool wasLoaded = scene.IsValid() && scene.isLoaded;
             bool wasActive = wasLoaded && previousActiveScene == scene;
             if (wasLoaded && scene.isDirty)
-                throw new InvalidOperationException("GameplayUI has unsaved in-memory changes; refusing to close it for MoreOption save/reopen validation.");
+                throw new InvalidOperationException("GameplayUI has unsaved in-memory changes; refusing to close it for MoreOption disk-reopen validation.");
             if (!wasLoaded)
                 scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
 
@@ -95,8 +95,8 @@ namespace Pavo.EditorAudit
             try
             {
                 ValidateLoadedScene(scene);
-                if (!EditorSceneManager.SaveScene(scene))
-                    throw new IOException("Could not save GameplayUI during MoreOption presentation validation.");
+                if (scene.isDirty)
+                    throw new InvalidOperationException("MoreOption validation dirtied GameplayUI; refusing to serialize unrelated scene data during a read-only audit.");
 
                 if (SceneManager.sceneCount <= 1)
                     temporaryAnchor = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
@@ -118,7 +118,7 @@ namespace Pavo.EditorAudit
                     EditorSceneManager.SetActiveScene(previousActiveScene);
             }
 
-            Debug.Log("[MoreOptionPresentationMigration] PASS: 22 exact bindings, inactive GO653 provider, QuickChatGroup delegation, 19 persistent Button events and saved/reopened GameplayUI identities verified.");
+            Debug.Log("[MoreOptionPresentationMigration] PASS: 22 exact bindings, inactive GO653 provider, QuickChatGroup delegation, 19 persistent Button events and disk-reopened GameplayUI identities verified.");
         }
 
         private static void ValidateSourceContract()

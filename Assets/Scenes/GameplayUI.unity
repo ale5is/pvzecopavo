@@ -48329,9 +48329,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fee9c72e836bc0b2aee6c80f9b602fb, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  BattleUI: {fileID: 1153}
   SetPanel: {fileID: 6204}
-  LastStandBtn: {fileID: 1022}
   chatInput: {fileID: 2015389941}
   ChatBox: {fileID: 0}
   OutChatBox: {fileID: 0}
@@ -90426,6 +90424,7 @@ MonoBehaviour:
   shovel: {fileID: 4912}
   glove: {fileID: 5019}
   createPanel: {fileID: 5274}
+  lastStandButton: {fileID: 1022}
 --- !u!114 &1782866734
 MonoBehaviour:
   m_ObjectHideFlags: 0
