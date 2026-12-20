@@ -111,3 +111,23 @@ Post-build Editor verification on the same synchronized sandbox:
 - Python Tools suite: **893/893 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` passed.
 
 A separate headless Windows Player startup was attempted only as a process check; `-nographics` selected `NullGfxDevice` and emitted unsupported-shader errors, so it is **not** counted as visual or gameplay validation. No Android device, real GPU visual pass, full level-playthrough, or two-Player LAN/Relay session was available. These remain separate validation gates; successful Player builds and the focused Editor Play Mode smoke do not replace them.
+
+## Rebuild after production plant-placement and combat regression — 2026-12-20
+
+The build source is commit `dedbaebc` on `refactor/architecture-audit`. Unity `2022.3.62f3` built the Windows x64 and Android players in the disposable sandbox at `C:\Users\Administrator\Downloads\trabajo\pvzecopavo-runtime-sandbox-20261220`; the original checkout and its `Library` were not used as build destinations.
+
+| Target | BuildCI result | Reported build size | Output | SHA-256 |
+|---|---|---:|---|---|
+| Windows x64 | Succeeded; 0 errors, 2 warnings | 350,468,020 bytes | `Builds/Windows/PAVOPVZ.exe` (666,624 bytes) + `PAVOPVZ_Data` | EXE `4786BADDB8750DEEC6DE768F86ED0FBFF3B633AD398E08A944300C2CB3E8F936` |
+| Android | Succeeded; 0 errors, 16 warnings | 1,200,112,375 bytes | `Builds/Android/PAVOPVZ.apk` (144,912,152 bytes) | `651C7CC0E82892D0557094D1AE411F338626712441B5482887FFEF0AB07C48E9` |
+
+The Windows `Assembly-CSharp.dll` was rebuilt (1,462,784 bytes; SHA-256 `76175829056E5D2F7FEFF03F619E53FC7084E578C302767BB6B16737EB28F985`). The executable stub retained its deterministic hash. The Android APK inspection confirmed package `com.PavoAuditSandbox.CanvasReadiness`, `minSdkVersion=22`, `targetSdkVersion=36`, and both `armeabi-v7a` and `arm64-v8a`. `zipalign -c -v 4` passed; `apksigner verify` passed v1 and v2. It is signed with the Android Debug certificate (SHA-256 `2364dcc5e2b7bb641ba160491811f2284c7924b46b300e4e6e3d58e1ea920b98`), not a release key. `adb devices -l` found no connected device.
+
+Post-build validation on the same source state:
+
+- Unity EditMode suite: **4/4 PASS**, including `GameplayPlacementCombatSmokeTest.RealLevelCanPlacePeashooterFirePeaDamageZombieAndReturnProjectileToPool`.
+- The gameplay regression places a Peashooter through `SeedBank.CheckPlant`/`PlantConfirm`, creates a pooled Pea, verifies its lane/scene, invokes the production `BulletBase.OnTriggerEnter2D` path and observes zombie HP `270 -> 250`; projectile and killed zombie return to their pools. It then verifies defeat presentation, the `LogPanel.Confirm` restart callback, `GameWin` cleanup and the `AwardScence` continuation callback reloading the adventure level.
+- `ProjectAuditRunner.RunBatch`: exit code 0; 775 MonoScripts, 250/250 prefabs, 13/13 scenes, 0 Missing Scripts, 2 pre-existing documented missing serialized references, 427 AnimationEvents with 0 unresolved method names, and 186 persistent UnityEvents with 0 unresolved target methods. Summary: `AuditReports/UnityEditor/00-summary.md` in the sandbox.
+- Python Tools suite: **903/903 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` passed.
+
+These are compilation, packaging, static-audit and Editor test results, not a visual Player/device acceptance. The test invokes the Animator callback and projectile trigger callback directly and calls the registered UI/award confirmation handlers; it does not simulate a physical pointer click, a real physics-frame collision, or visually play the Animator. No Android device was connected, and real Windows rendering, complete wave progression and two-Player LAN/Relay remain unverified. The APK is a sandbox validation artifact, not a distributable release.
