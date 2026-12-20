@@ -297,6 +297,7 @@ public sealed class GameplayPlacementCombatSmokeTest
                     grid.Point.y, grid.Position, false, false)
             })
             .Where(candidate => candidate.Target != null &&
+                candidate.Target.CurrMap == firstMap &&
                 candidate.Target.GetType() == typeof(Zombie) &&
                 candidate.Target.zombieType == ZombieType.NormalZombie &&
                 !candidate.Target.invincible && candidate.Target.Hp > 0 &&
@@ -499,6 +500,7 @@ public sealed class GameplayPlacementCombatSmokeTest
         yield return VerifyCabbagePultProjectilePoolReuse(firstMap, target, placementGrid, playerName);
         VerifyRepeaterAndSnowProjectileFamilies(
             firstMap, target, targetCollider, playerName, existingZombies);
+        yield return VerifyMelonPultFamily(firstMap, target, targetCollider, playerName, existingZombies);
 
         Debug.Log("[GameplayPlacementCombatSmokeTest] Pea event entry/Physics2D/pool reuse PASS; " +
             "line=" + combatLine +
@@ -894,7 +896,7 @@ public sealed class GameplayPlacementCombatSmokeTest
                 (candidate.Vases == null || candidate.Vases.Count == 0) && candidate.CurrPlantBase == null &&
                 PlantPlacementRules.CanPlaceOnGrid(plant, candidate, false))
             .Where(candidate => ZombieManager.Instance.GetZombieByLineMinDisCanNoCollGet(
-                candidate.Point.y, candidate.Position, false, false) == target)
+                candidate.Point.y, candidate.Position, false, false) == target && target.CurrMap == map)
             .OrderByDescending(candidate => candidate.Position.x)
             .FirstOrDefault();
         Assert.IsNotNull(grid, "No free same-lane grid can place " + type + " against the exact test zombie.");
@@ -909,6 +911,136 @@ public sealed class GameplayPlacementCombatSmokeTest
         Assert.IsNotNull(eventAnimator, type + " PlantAnimEvent must share its Animator object.");
         eventAnimator.enabled = false;
         return plant;
+    }
+
+    private static IEnumerator VerifyMelonPultFamily(
+        MapBase map, ZombieBase target, Collider2D targetCollider, string playerName,
+        IReadOnlyList<ZombieBase> existingZombies)
+    {
+        ZombieBase aoeTarget = existingZombies.FirstOrDefault(zombie => zombie != null && zombie != target &&
+            zombie.gameObject.activeSelf && zombie.Hp > 0 && zombie is Zombie);
+        Assert.IsNotNull(aoeTarget,
+            "Melon/Wintermelon splash regression requires a second live normal zombie from the real level.");
+        Vector3 aoeOriginalPosition = aoeTarget.transform.position;
+        bool aoeOriginalColliderEnabled = aoeTarget.collider2d.enabled;
+        aoeTarget.collider2d.enabled = true;
+        aoeTarget.transform.position = targetCollider.bounds.center + new Vector3(1f, 0.05f, 0f);
+        Physics2D.SyncTransforms();
+
+        PlantBase melonPlant = PlaceTestPlant(PlantType.Melonpult, map, target, playerName);
+        Melonpult melonpult = melonPlant.GetComponent<Melonpult>();
+        Assert.IsNotNull(melonpult, "Melonpult prefab is missing its Melonpult component.");
+        HashSet<Melon> melonsBefore = new HashSet<Melon>(
+            Resources.FindObjectsOfTypeAll<Melon>().Where(melon => melon != null &&
+                melon.gameObject.scene.IsValid() && melon.gameObject.activeInHierarchy));
+        melonpult.SpecialAnimEvent1();
+        Melon melon = Resources.FindObjectsOfTypeAll<Melon>()
+            .FirstOrDefault(candidate => candidate != null && candidate.gameObject.scene.IsValid() &&
+                candidate.gameObject.activeInHierarchy && !melonsBefore.Contains(candidate));
+        Assert.IsNotNull(melon, "Melonpult event did not create one active Melon projectile.");
+        FieldInfo pultTarget = typeof(BulletPult).GetField(
+            "targetzombie", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo pultAttackValue = typeof(BulletPult).GetField(
+            "attackValue", BindingFlags.Instance | BindingFlags.NonPublic);
+        MethodInfo pultUpdate = typeof(BulletPult).GetMethod(
+            "Update", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(pultTarget, "BulletPult target reference is unavailable for Melon.");
+        Assert.IsNotNull(pultAttackValue, "BulletPult attack value is unavailable for Melon.");
+        Assert.IsNotNull(pultUpdate, "BulletPult Update method is unavailable for Melon.");
+        Assert.AreSame(target, pultTarget.GetValue(melon),
+            "Melonpult did not select the exact intended zombie as its direct target.");
+        int melonDamage = (int)pultAttackValue.GetValue(melon);
+        Assert.AreEqual(80, melonDamage, "Melonpult's direct attack value changed from 80.");
+        int targetHpBeforeMelon = target.Hp;
+        int aoeHpBeforeMelon = aoeTarget.Hp;
+        Vector3 melonStart = melon.transform.position;
+        yield return StepPultToImpact(melon, pultUpdate, target, targetHpBeforeMelon);
+        Assert.Less(target.Hp, targetHpBeforeMelon,
+            "Melonpult did not damage its exact direct target at the end of the trajectory.");
+        Assert.AreEqual(targetHpBeforeMelon - melonDamage, target.Hp,
+            "Melonpult direct target damage did not match its configured attack value.");
+        Assert.AreEqual(aoeHpBeforeMelon - melonDamage / 2, aoeTarget.Hp,
+            "Melonpult splash did not apply half damage to the nearby second zombie.");
+        Assert.Greater((melon.transform.position - melonStart).sqrMagnitude, 0.01f,
+            "Melon projectile did not traverse its ballistic trajectory.");
+        Assert.IsFalse(melon.gameObject.activeSelf,
+            "The exact Melon instance remained active after its direct/splash impact.");
+        Assert.IsTrue(PoolManager.Instance.poolDataDic.TryGetValue(
+                GameManager.Instance.GameConf.Melon, out var melonPool) &&
+            melonPool != null && melonPool.Contains(melon.gameObject),
+            "The exact Melon instance was not returned to GameConf.Melon's pool.");
+        GameObject melonReacquired = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Melon);
+        Assert.AreSame(melon.gameObject, melonReacquired,
+            "Melonpult's exact projectile instance was not reacquired from its pool.");
+        PoolManager.Instance.PushObj(GameManager.Instance.GameConf.Melon, melonReacquired);
+
+        PlantBase winterPlant = PlaceTestPlant(PlantType.Wintermelonpult, map, target, playerName);
+        WinterMelonpult wintermelonpult = winterPlant.GetComponent<WinterMelonpult>();
+        Assert.IsNotNull(wintermelonpult, "Wintermelonpult prefab is missing its WinterMelonpult component.");
+        HashSet<Wintermelon> wintermelonsBefore = new HashSet<Wintermelon>(
+            Resources.FindObjectsOfTypeAll<Wintermelon>().Where(projectile => projectile != null &&
+                projectile.gameObject.scene.IsValid() && projectile.gameObject.activeInHierarchy));
+        wintermelonpult.SpecialAnimEvent1();
+        Wintermelon wintermelon = Resources.FindObjectsOfTypeAll<Wintermelon>()
+            .FirstOrDefault(candidate => candidate != null && candidate.gameObject.scene.IsValid() &&
+                candidate.gameObject.activeInHierarchy && !wintermelonsBefore.Contains(candidate));
+        Assert.IsNotNull(wintermelon, "Wintermelonpult event did not create one active Wintermelon projectile.");
+        Assert.AreSame(target, pultTarget.GetValue(wintermelon),
+            "Wintermelonpult did not select the exact intended zombie as its direct target.");
+        int wintermelonDamage = (int)pultAttackValue.GetValue(wintermelon);
+        Assert.GreaterOrEqual(wintermelonDamage, 80,
+            "Wintermelonpult's weather-adjusted direct attack value fell below its base 80.");
+        int targetHpBeforeWintermelon = target.Hp;
+        int aoeHpBeforeWintermelon = aoeTarget.Hp;
+        int targetFrozenBeforeWintermelon = target.FrozenLevel;
+        int aoeFrozenBeforeWintermelon = aoeTarget.FrozenLevel;
+        Vector3 wintermelonStart = wintermelon.transform.position;
+        yield return StepPultToImpact(wintermelon, pultUpdate, target, targetHpBeforeWintermelon);
+        Assert.AreEqual(targetHpBeforeWintermelon - wintermelonDamage, target.Hp,
+            "Wintermelon direct target damage did not match its weather-adjusted attack value.");
+        Assert.AreEqual(aoeHpBeforeWintermelon - wintermelonDamage / 2, aoeTarget.Hp,
+            "Wintermelon splash did not apply half damage to the nearby second zombie.");
+        Assert.GreaterOrEqual(target.FrozenLevel, targetFrozenBeforeWintermelon + 5,
+            "Wintermelon direct target did not receive five freeze levels.");
+        Assert.GreaterOrEqual(aoeTarget.FrozenLevel, aoeFrozenBeforeWintermelon + 3,
+            "Wintermelon splash target did not receive three freeze levels.");
+        Assert.Greater((wintermelon.transform.position - wintermelonStart).sqrMagnitude, 0.01f,
+            "Wintermelon projectile did not traverse its ballistic trajectory.");
+        Assert.IsFalse(wintermelon.gameObject.activeSelf,
+            "The exact Wintermelon instance remained active after its direct/splash impact.");
+        Assert.IsTrue(PoolManager.Instance.poolDataDic.TryGetValue(
+                GameManager.Instance.GameConf.Wintermelon, out var wintermelonPool) &&
+            wintermelonPool != null && wintermelonPool.Contains(wintermelon.gameObject),
+            "The exact Wintermelon instance was not returned to GameConf.Wintermelon's pool.");
+        GameObject wintermelonReacquired = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Wintermelon);
+        Assert.AreSame(wintermelon.gameObject, wintermelonReacquired,
+            "Wintermelonpult's exact projectile instance was not reacquired from its pool.");
+        PoolManager.Instance.PushObj(GameManager.Instance.GameConf.Wintermelon, wintermelonReacquired);
+
+        aoeTarget.transform.position = aoeOriginalPosition;
+        aoeTarget.collider2d.enabled = aoeOriginalColliderEnabled;
+        Physics2D.SyncTransforms();
+        Debug.Log("[GameplayPlacementCombatSmokeTest] Melonpult/Wintermelonpult PASS; " +
+            "melonDirect=" + melonDamage + "; melonSplash=" + (melonDamage / 2) +
+            "; wintermelonDirect=" + wintermelonDamage + "; wintermelonSplash=" + (wintermelonDamage / 2) +
+            "; freezeLevels=(5,3); exactPoolReuse=True");
+    }
+
+    private static IEnumerator StepPultToImpact(
+        BulletPult projectile, MethodInfo updateMethod, ZombieBase target, int targetHpBefore)
+    {
+        float previousCaptureDeltaTime = Time.captureDeltaTime;
+        try
+        {
+            Time.captureDeltaTime = 1f / 60f;
+            yield return null;
+            for (int frame = 0; frame < 180 && target.Hp >= targetHpBefore && projectile.gameObject.activeSelf; frame++)
+                updateMethod.Invoke(projectile, null);
+        }
+        finally
+        {
+            Time.captureDeltaTime = previousCaptureDeltaTime;
+        }
     }
 
     private static void SimulateProjectileContact(Pea projectile, Collider2D targetCollider)
