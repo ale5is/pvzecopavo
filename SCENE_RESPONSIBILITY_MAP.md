@@ -226,7 +226,7 @@ The original 29 roots from level0 are now all extracted (29/29). level0 is empty
 Current independent owners:
 - CoreServices: AudioManager and NormalSprite catalog facade.
 - WorldRuntime: MapManager, CobCannonTarget and LvItemManager.
-- GameplayWorld: BlockSprite, Managers (six tightly-coupled gameplay managers) and GlobalEffectStateService.
+- GameplayWorld: BlockSprite, Managers (five tightly-coupled gameplay managers), the independent PlayerManager root and GlobalEffectStateService.
 - CameraPresentation: Main Camera plus its intact camera-relative weather, SeedBank, ConveyorBelt and SlotMachine subtree.
 - GameplayUI: Canvas/HUD composition root.
 - GameplayEffects: Hammer.
@@ -234,11 +234,11 @@ Current independent owners:
 - InputDebugTools: debug tooling.
 - FrontendCatalog, Multiplayer and WorldLighting retain their extracted domains.
 
-The Managers service split preserves serialized catalog/effect state. SkyManager resolves LvItemManager through LvItemManager.Instance; GlobalEffectStateService has two explicit same-scene Inspector references to PlantManager and ZombieManager. The exact graph contains 38 root-dependency groups, three directed cross-root pairs/11 edges, 27 Canvas subtree groups and zero serialized cross-scene object references.
+The Managers service split preserves serialized catalog/effect state. SkyManager resolves LvItemManager through LvItemManager.Instance; GlobalEffectStateService has two explicit same-scene Inspector references to PlantManager and ZombieManager. The exact graph contains 39 root-dependency groups, three directed cross-root pairs/11 edges, 27 Canvas subtree groups and zero serialized cross-scene object references.
 
 `SkyManager.lv` and `SkyManager.lvManager` are now runtime properties backed by `LV.Instance` and `LVManager.Instance`, not serialized bindings. The two obsolete keys were removed from `GameplayWorld.unity`; all existing callsite null guards remain. `ManagersGameplayWorldMigration` enforces exact property types and identity-safe singleton cleanup for both owners.
 
-Main Camera remains one scene root because its children are camera-relative. Managers retains six components because their initialization/dependency graph remains tightly coupled; the independent shared services have been extracted. Two original FTRuntime.SwfClip _clip references remain unresolved: Zombie_digger/Digger_rising_dirt (86d6e12196d2cea418c30c84446ebf2b) and New/Zombie_boss.fla._Stage_ (e30b2d486f58dfc4f80a90d78687a533). No substitute was created. Hammer activation/material cleanup and prototype behavior remain functional-validation items.
+Main Camera remains one scene root because its children are camera-relative. Managers retains five components because their initialization/dependency graph remains tightly coupled. PlayerManager has its own GameplayWorld root; its singleton API and serialized state are preserved, and its SeedBank context contract already validates either Awake order. The independent shared services have been extracted. Two original FTRuntime.SwfClip _clip references remain unresolved: Zombie_digger/Digger_rising_dirt (86d6e12196d2cea418c30c84446ebf2b) and New/Zombie_boss.fla._Stage_ (e30b2d486f58dfc4f80a90d78687a533). No substitute was created. Hammer activation/material cleanup and prototype behavior remain functional-validation items.
 
 `Canvas/Battle/LVEF` remains a visual child of the existing Canvas composition. The controller is now addressed through `LVStartEffectPresentationAdapter` on Canvas root `914`, not a concrete serialized field on UIManager `5764`. The effect component/GameObject and animation callback ownership remain unchanged; UIManager's existing public command methods remain the compatibility entrypoints.
 

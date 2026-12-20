@@ -10,8 +10,9 @@ using UnityEngine.SceneManagement;
 namespace Pavo.EditorAudit
 {
     /// <summary>
-    /// Moves the complete gameplay Managers owner into GameplayWorld and replaces
-    /// its serialized links to level0 presentation with scene-lifetime capabilities.
+    /// Moves the gameplay Managers owner into GameplayWorld, extracts PlayerManager
+    /// to its own root and replaces serialized links to level0 presentation with
+    /// scene-lifetime capabilities.
     /// </summary>
     public static class ManagersGameplayWorldMigration
     {
@@ -59,6 +60,7 @@ namespace Pavo.EditorAudit
                     throw new IOException("Could not save CameraPresentation after binding weather presentation.");
 
                 AssetDatabase.Refresh();
+                ManagersServiceOwnershipSplitMigration.RunBatch();
                 ValidateCurrentProject();
                 Debug.Log("[PvZ Audit] ManagersGameplayWorldMigration: PASS");
             }
@@ -89,17 +91,25 @@ namespace Pavo.EditorAudit
 
                 Type[] requiredTypes =
                 {
-                    typeof(PlayerManager), typeof(PlantManager), typeof(ZombieManager), typeof(LV),
-                    typeof(LVManager), typeof(SkyManager)
+                    typeof(PlantManager), typeof(ZombieManager), typeof(LV), typeof(LVManager), typeof(SkyManager)
                 };
                 if (managers.GetComponents<Component>().Length != requiredTypes.Length + 1)
-                    throw new InvalidOperationException("Managers must retain its Transform and exactly six tightly-coupled gameplay manager components.");
+                    throw new InvalidOperationException("Managers must retain its Transform and exactly five tightly-coupled gameplay manager components.");
                 foreach (Type type in requiredTypes)
                 {
                     Component[] matches = managers.GetComponents(type);
                     if (matches.Length != 1)
                         throw new InvalidOperationException("Managers must preserve exactly one " + type.Name + " component.");
                 }
+
+                GameObject playerManagerRoot = FindRoot(gameplayWorld, "PlayerManager");
+                PlayerManager playerManager = playerManagerRoot.GetComponent<PlayerManager>();
+                if (!playerManagerRoot.activeSelf || playerManagerRoot.transform.childCount != 0 ||
+                    playerManager == null || !playerManager.enabled ||
+                    Resources.FindObjectsOfTypeAll<PlayerManager>().Count(component =>
+                        component != null && component.gameObject.scene == gameplayWorld) != 1 ||
+                    managers.GetComponent<PlayerManager>() != null)
+                    throw new InvalidOperationException("PlayerManager must have one active, independent root in GameplayWorld, outside Managers.");
 
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
                 SkyManager sky = managers.GetComponent<SkyManager>();

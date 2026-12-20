@@ -9,8 +9,9 @@ using UnityEngine.SceneManagement;
 namespace Pavo.EditorAudit
 {
     /// <summary>
-    /// Gives the shared sprite catalog, world item spawner and global-effect state
-    /// service explicit scene/root owners instead of attaching them to Managers.
+    /// Gives the shared sprite catalog, world item spawner, global-effect state
+    /// service and player resource manager explicit scene/root owners instead of
+    /// attaching them to Managers.
     /// Serialized object references are copied unchanged before the old components
     /// are removed; the gameplay composition root remains intact for its tightly
     /// ordered manager components.
@@ -35,6 +36,7 @@ namespace Pavo.EditorAudit
                 MoveComponentToRoot<NormalSprite>(managers, coreServices, "NormalSprite", true);
                 MoveComponentToRoot<LvItemManager>(managers, worldRuntime, "LvItemManager", true);
                 MoveComponentToRoot<GlobalEffectStateService>(managers, gameplayWorld, "GlobalEffectStateService", true);
+                MoveComponentToRoot<PlayerManager>(managers, gameplayWorld, "PlayerManager", true);
 
                 foreach (Scene scene in new[] { coreServices, worldRuntime, gameplayWorld })
                     EditorSceneManager.MarkSceneDirty(scene);
@@ -44,7 +46,7 @@ namespace Pavo.EditorAudit
                 if (!EditorSceneManager.SaveScene(worldRuntime))
                     throw new InvalidOperationException("Could not save WorldRuntime after extracting LvItemManager.");
                 if (!EditorSceneManager.SaveScene(gameplayWorld))
-                    throw new InvalidOperationException("Could not save GameplayWorld after extracting GlobalEffectStateService.");
+                    throw new InvalidOperationException("Could not save GameplayWorld after extracting scene-owned gameplay services.");
 
                 AssetDatabase.SaveAssets();
                 ValidateCurrentProject();
@@ -67,17 +69,26 @@ namespace Pavo.EditorAudit
             GameObject managers = FindRoot(gameplayWorld, "Managers");
             if (managers.GetComponent<NormalSprite>() != null ||
                 managers.GetComponent<LvItemManager>() != null ||
-                managers.GetComponent<GlobalEffectStateService>() != null)
-                throw new InvalidOperationException("Managers must not retain NormalSprite, LvItemManager or GlobalEffectStateService after ownership splitting.");
+                managers.GetComponent<GlobalEffectStateService>() != null ||
+                managers.GetComponent<PlayerManager>() != null)
+                throw new InvalidOperationException("Managers must not retain NormalSprite, LvItemManager, GlobalEffectStateService or PlayerManager after ownership splitting.");
 
             Type[] gameplayManagerTypes =
             {
-                typeof(PlayerManager), typeof(PlantManager), typeof(ZombieManager), typeof(LV),
-                typeof(LVManager), typeof(SkyManager)
+                typeof(PlantManager), typeof(ZombieManager), typeof(LV), typeof(LVManager), typeof(SkyManager)
             };
             if (managers.GetComponents<Component>().Length != gameplayManagerTypes.Length + 1 ||
                 gameplayManagerTypes.Any(type => managers.GetComponents(type).Length != 1))
-                throw new InvalidOperationException("Managers must retain exactly its six tightly-coupled gameplay manager components and Transform.");
+                throw new InvalidOperationException("Managers must retain exactly its five tightly-coupled gameplay manager components and Transform.");
+
+            GameObject playerRoot = FindRoot(gameplayWorld, "PlayerManager");
+            PlayerManager playerManager = playerRoot.GetComponent<PlayerManager>();
+            if (!playerRoot.activeSelf || playerRoot.transform.childCount != 0 || playerManager == null ||
+                !playerManager.enabled || playerRoot.transform.localPosition != Vector3.zero ||
+                playerRoot.transform.localRotation != Quaternion.identity || playerRoot.transform.localScale != Vector3.one ||
+                GetComponentsInScene<PlayerManager>(gameplayWorld).Length != 1 ||
+                GetComponentsInScene<PlayerManager>(gameplay).Length != 0)
+                throw new InvalidOperationException("GameplayWorld must own exactly one active, independent PlayerManager root.");
 
             GameObject normalSpriteRoot = FindRoot(coreServices, "NormalSprite");
             NormalSprite normalSprite = normalSpriteRoot.GetComponent<NormalSprite>();
@@ -110,7 +121,7 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("SkyManager must resolve LvItemManager.Instance without a serialized cross-scene field.");
 
             if (gameplay.GetRootGameObjects().Any(root => root.name == "Managers" || root.name == "NormalSprite" ||
-                root.name == "LvItemManager" || root.name == "GlobalEffectStateService"))
+                root.name == "LvItemManager" || root.name == "GlobalEffectStateService" || root.name == "PlayerManager"))
                 throw new InvalidOperationException("The extracted manager services must not remain in level0.");
 
             ValidateSceneReferenceBoundaries(coreServices, worldRuntime, gameplayWorld, gameplay);

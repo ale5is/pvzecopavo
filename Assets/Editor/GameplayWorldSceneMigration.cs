@@ -70,11 +70,12 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("BlockSprite must be absent from level0 after moving into GameplayWorld.");
 
             GameObject[] roots = gameplayWorldScene.GetRootGameObjects();
-            if (!roots.Contains(blockRoot) || roots.Any(root => root.name != "BlockSprite" && root.name != "Managers" && root.name != "GlobalEffectStateService") ||
+            if (!roots.Contains(blockRoot) || roots.Any(root => root.name != "BlockSprite" && root.name != "Managers" &&
+                root.name != "GlobalEffectStateService" && root.name != "PlayerManager") ||
                 roots.Select(root => root.name).Distinct().Count() != roots.Length ||
                 !blockRoot.activeSelf || blockRoot.transform.childCount != 0 || blockRoot.GetComponents<Component>().Length != 2)
             {
-                throw new InvalidOperationException("GameplayWorld may own BlockSprite, Managers and the extracted GlobalEffectStateService root; BlockSprite must remain active and independent.");
+                throw new InvalidOperationException("GameplayWorld may own BlockSprite, Managers, GlobalEffectStateService and PlayerManager roots; BlockSprite must remain active and independent.");
             }
 
             SpriteRenderer renderer = blockRoot.GetComponent<SpriteRenderer>();

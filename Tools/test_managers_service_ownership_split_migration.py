@@ -31,6 +31,32 @@ class ManagersServiceOwnershipSplitMigrationTests(unittest.TestCase):
                 self.assertIn("m_Name: " + script, scene)
                 self.assertIn("guid: " + guid + ", type: 3}", scene)
 
+    def test_player_manager_has_its_own_gameplay_world_root_and_keeps_wallet_state(self):
+        metadata = list((ASSETS / "Scripts").rglob("PlayerManager.cs.meta"))
+        self.assertEqual(1, len(metadata))
+        guid = re.search(r"(?m)^guid: ([0-9a-f]{32})$", metadata[0].read_text(encoding="utf-8")).group(1)
+        root_match = re.search(
+            r"(?ms)^--- !u!1 &(\d+)\nGameObject:\n(?:(?!^--- !u!).)*?m_Name: PlayerManager\n(?:(?!^--- !u!).)*",
+            self.world,
+        )
+        self.assertIsNotNone(root_match, "GameplayWorld must own a dedicated PlayerManager root.")
+        root_id = root_match.group(1)
+        managers_match = re.search(
+            r"(?ms)^--- !u!1 &(\d+)\nGameObject:\n(?:(?!^--- !u!).)*?m_Name: Managers\n(?:(?!^--- !u!).)*",
+            self.world,
+        )
+        self.assertIsNotNone(managers_match)
+        self.assertNotIn("guid: " + guid + ", type: 3}", managers_match.group(0))
+        component_match = re.search(
+            r"(?ms)^--- !u!114 &\d+\nMonoBehaviour:\n(?:(?!^--- !u!).)*?m_GameObject: \{fileID: "
+            + re.escape(root_id)
+            + r"\}\n(?:(?!^--- !u!).)*?guid: " + guid + r", type: 3\}(?:(?!^--- !u!).)*",
+            self.world,
+        )
+        self.assertIsNotNone(component_match, "The original PlayerManager component must be attached to its new root.")
+        for serialized_state in ("IsDebug: 0", "Coins: []", "GetSunUp: 0", "NormalSunUp: 0"):
+            self.assertIn(serialized_state, component_match.group(0))
+
     def test_migration_preserves_serialized_component_state_and_guards_live_item_state(self):
         self.assertIn("EditorUtility.CopySerialized(source, destination)", self.migration)
         self.assertIn("DestroyImmediate(source, true)", self.migration)
@@ -47,7 +73,8 @@ class ManagersServiceOwnershipSplitMigrationTests(unittest.TestCase):
     def test_editor_audit_validates_the_split(self):
         self.assertIn("ManagersServiceOwnershipSplitMigration.ValidateCurrentProject()", self.runner)
         self.assertNotIn("typeof(LV2)", self.migration)
-        self.assertIn("six tightly-coupled gameplay manager components", self.migration)
+        self.assertIn("five tightly-coupled gameplay manager components", self.migration)
+        self.assertIn('MoveComponentToRoot<PlayerManager>(managers, gameplayWorld, "PlayerManager", true);', self.migration)
         self.assertIn("CoreServicesPath", self.migration)
         self.assertIn("WorldRuntimePath", self.migration)
         self.assertIn("GameplayWorldPath", self.migration)

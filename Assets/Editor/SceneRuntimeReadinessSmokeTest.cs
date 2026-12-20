@@ -180,6 +180,15 @@ public sealed class SceneRuntimeReadinessSmokeTest
         Assert.IsFalse(gameplayScene.GetRootGameObjects().Any(root => root != null && root.name == "Managers"),
             "Managers must no longer be serialized in level0.");
         Assert.IsNotNull(PlayerManager.Instance, "GameplayWorld did not initialize PlayerManager.");
+        GameObject playerManagerRoot = gameplayWorldScene.GetRootGameObjects()
+            .SingleOrDefault(root => root != null && root.name == "PlayerManager");
+        Assert.IsNotNull(playerManagerRoot, "GameplayWorld did not take ownership of the dedicated PlayerManager root.");
+        Assert.AreSame(PlayerManager.Instance, playerManagerRoot.GetComponent<PlayerManager>(),
+            "PlayerManager.Instance must resolve to the component on its dedicated root.");
+        Assert.AreEqual(gameplayWorldScene, PlayerManager.Instance.gameObject.scene,
+            "PlayerManager must remain in GameplayWorld after the ownership split.");
+        Assert.AreNotSame(managersRoot, PlayerManager.Instance.gameObject,
+            "PlayerManager must not remain attached to the Managers composition root.");
         Assert.IsNotNull(PlantManager.Instance, "GameplayWorld did not initialize PlantManager.");
         Assert.IsNotNull(PlantWeatherEffectsRegistry.Current, "GameplayWorld did not register the PlantManager weather-effects capability.");
         Assert.IsNotNull(MultiplayerCodePresentationRegistry.Current, "GameplayUI did not register the Relay code presentation capability.");

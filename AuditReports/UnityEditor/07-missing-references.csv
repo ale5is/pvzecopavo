@@ -45868,9 +45868,6 @@
 "Assets/Scenes/GameplayWorld.unity","BlockSprite","UnityEngine.SpriteRenderer","m_Sprite","BlockSprite","UnityEngine.Sprite","Assets/Sprite/BlockSprite.asset","46eff2bfa5ff457479bd977946ae1287",21300000,serialized-reference
 "Assets/Scenes/GameplayWorld.unity","Managers","UnityEngine.Transform","",false
 "Assets/Scenes/GameplayWorld.unity","Managers","UnityEngine.Transform","m_GameObject","Managers","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayWorld.unity","Managers","PlayerManager","Assets/Scripts/03_Multiplayer/PlayerManager.cs",false
-"Assets/Scenes/GameplayWorld.unity","Managers","PlayerManager","m_GameObject","Managers","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayWorld.unity","Managers","PlayerManager","m_Script","PlayerManager","UnityEditor.MonoScript","Assets/Scripts/03_Multiplayer/PlayerManager.cs","1d2db03a7c38d7976cf46ea1cb8019e9",11500000,serialized-reference
 "Assets/Scenes/GameplayWorld.unity","Managers","PlantManager","Assets/Scripts/00_Core/PlantManager.cs",false
 "Assets/Scenes/GameplayWorld.unity","Managers","PlantManager","m_GameObject","Managers","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayWorld.unity","Managers","PlantManager","m_Script","PlantManager","UnityEditor.MonoScript","Assets/Scripts/00_Core/PlantManager.cs","49f706a792faf1eea317c826c0929892",11500000,serialized-reference
@@ -45893,6 +45890,11 @@
 "Assets/Scenes/GameplayWorld.unity","GlobalEffectStateService","GlobalEffectStateService","m_Script","GlobalEffectStateService","UnityEditor.MonoScript","Assets/Scripts/00_Core/GlobalEffectStateService.cs","08b56b4999cf41fab7d9a445cb7c8209",11500000,serialized-reference
 "Assets/Scenes/GameplayWorld.unity","GlobalEffectStateService","GlobalEffectStateService","plantManager","Managers","PlantManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayWorld.unity","GlobalEffectStateService","GlobalEffectStateService","zombieManager","Managers","ZombieManager","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","PlayerManager","UnityEngine.Transform","",false
+"Assets/Scenes/GameplayWorld.unity","PlayerManager","UnityEngine.Transform","m_GameObject","PlayerManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","PlayerManager","PlayerManager","Assets/Scripts/03_Multiplayer/PlayerManager.cs",false
+"Assets/Scenes/GameplayWorld.unity","PlayerManager","PlayerManager","m_GameObject","PlayerManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","PlayerManager","PlayerManager","m_Script","PlayerManager","UnityEditor.MonoScript","Assets/Scripts/03_Multiplayer/PlayerManager.cs","1d2db03a7c38d7976cf46ea1cb8019e9",11500000,serialized-reference
 "Assets/Scenes/InputDebugTools.unity","debug","UnityEngine.Transform","",false
 "Assets/Scenes/InputDebugTools.unity","debug","UnityEngine.Transform","m_GameObject","debug","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/InputDebugTools.unity","debug","GuestInputDebug","Assets/Scripts/03_Multiplayer/local/Control/GuestInputDebug.cs",false

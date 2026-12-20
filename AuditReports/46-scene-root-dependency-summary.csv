@@ -20,7 +20,8 @@ Assets/Scenes/GameplayUI.unity,Canvas,Assets/Scenes/GameplayUI.unity,Canvas,6484
 Assets/Scenes/GameplayWorld.unity,BlockSprite,Assets/Scenes/GameplayWorld.unity,BlockSprite,2,0,1,2,BlockSprite,BlockSprite,m_GameObject
 Assets/Scenes/GameplayWorld.unity,GlobalEffectStateService,Assets/Scenes/GameplayWorld.unity,GlobalEffectStateService,2,0,1,2,GlobalEffectStateService,GlobalEffectStateService,m_GameObject
 Assets/Scenes/GameplayWorld.unity,GlobalEffectStateService,Assets/Scenes/GameplayWorld.unity,Managers,2,0,1,1,GlobalEffectStateService,Managers,plantManager;zombieManager
-Assets/Scenes/GameplayWorld.unity,Managers,Assets/Scenes/GameplayWorld.unity,Managers,7,0,1,7,Managers,Managers,m_GameObject
+Assets/Scenes/GameplayWorld.unity,Managers,Assets/Scenes/GameplayWorld.unity,Managers,6,0,1,6,Managers,Managers,m_GameObject
+Assets/Scenes/GameplayWorld.unity,PlayerManager,Assets/Scenes/GameplayWorld.unity,PlayerManager,2,0,1,2,PlayerManager,PlayerManager,m_GameObject
 Assets/Scenes/InputDebugTools.unity,debug,Assets/Scenes/InputDebugTools.unity,debug,2,0,1,2,debug,debug,m_GameObject
 Assets/Scenes/Multiplayer.unity,GameObject,Assets/Scenes/Multiplayer.unity,GameObject,2,0,1,2,GameObject,GameObject,m_GameObject
 Assets/Scenes/Multiplayer.unity,GameObject,Assets/Scenes/Multiplayer.unity,MultiplayerScene,8,0,1,1,GameObject,MultiplayerScene,slots.Array.data[0].cursorText;slots.Array.data[0].cursorVisual;slots.Array.data[1].cursorText;slots.Array.data[1].cursorVisual;slots.Array.data[2].cursorText;slots.Array.data[2].cursorVisual;slots.Array.data[3].cursorText;slots.Array.data[3].cursorVisual

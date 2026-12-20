@@ -34,7 +34,7 @@ Assets/Editor/GameManagerChooseSavePresentationMigration.cs,9172,2,5,0,0,0,0,0,0
 Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,8440,2,8,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,7570,2,4,0,6,6,0,0,0,0,12,0,0
 Assets/Editor/GameplayUISceneMigration.cs,11853,1,10,0,1,0,0,0,0,0,4,5,0
-Assets/Editor/GameplayWorldSceneMigration.cs,11527,1,8,0,0,0,0,0,0,0,6,1,0
+Assets/Editor/GameplayWorldSceneMigration.cs,11577,1,8,0,0,0,0,0,0,0,6,1,0
 Assets/Editor/GameSettingsStoreMigration.cs,5824,1,4,0,0,0,0,0,0,0,9,0,0
 Assets/Editor/GLES2ShaderBuildProbe.cs,27627,1,9,0,0,0,0,0,0,5,9,7,0
 Assets/Editor/GlobalEffectStateServiceMigration.cs,53041,3,26,0,12,1,0,0,0,0,1,21,0
@@ -52,8 +52,8 @@ Assets/Editor/LevelSelectorPresentationMigration.cs,10544,1,4,0,5,0,0,0,0,0,2,1,
 Assets/Editor/LogPanelPresentationRegistryMigration.cs,16193,3,11,0,13,2,0,0,0,0,0,3,0
 Assets/Editor/LVManagerSeedBankContextMigration.cs,7352,1,3,0,7,6,0,0,0,0,0,0,0
 Assets/Editor/LVStartEffectPresentationMigration.cs,11360,1,7,0,3,0,0,0,0,2,1,3,0
-Assets/Editor/ManagersGameplayWorldMigration.cs,25578,1,16,0,10,0,0,0,0,0,4,21,0
-Assets/Editor/ManagersServiceOwnershipSplitMigration.cs,14735,1,9,0,4,0,0,0,0,0,4,10,0
+Assets/Editor/ManagersGameplayWorldMigration.cs,26396,1,16,0,10,0,0,0,0,0,4,23,0
+Assets/Editor/ManagersServiceOwnershipSplitMigration.cs,15729,1,9,0,4,0,0,0,0,0,4,12,0
 Assets/Editor/MapBaseUnusedGameManagerFieldMigration.cs,8804,2,5,0,1,0,0,0,0,0,0,0,0
 Assets/Editor/MapFocusRegistryMigration.cs,5077,3,3,0,0,0,0,0,0,0,2,2,0
 Assets/Editor/MoreOptionPresentationMigration.cs,23404,2,7,2,7,0,0,0,0,0,5,0,1
@@ -79,7 +79,7 @@ Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
 Assets/Editor/ReConnectPresentationMigration.cs,12609,1,7,2,8,0,0,0,0,0,2,0,0
 Assets/Editor/ResidualSceneRootsMigration.cs,20653,1,13,0,3,2,0,0,0,0,7,10,0
 Assets/Editor/SceneOwnershipReferenceAudit.cs,16350,1,9,0,7,0,0,0,0,0,0,0,0
-Assets/Editor/SceneRuntimeReadinessSmokeTest.cs,23052,1,7,0,8,0,0,0,0,0,12,11,0
+Assets/Editor/SceneRuntimeReadinessSmokeTest.cs,23860,1,7,0,8,0,0,0,0,0,12,12,0
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,29412,2,16,0,2,0,0,0,0,0,1,14,0
 Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,8633,2,7,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankCardSelectionServiceMigration.cs,4748,2,1,0,0,0,0,0,0,0,0,0,0

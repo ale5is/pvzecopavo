@@ -14188,7 +14188,6 @@ Assets/Scenes/GameplayUI.unity,44,Shovel,4914,114,MonoBehaviour,Assets/Scripts/0
 Assets/Scenes/GameplayWorld.unity,597,Managers,1765,4,Transform,,
 Assets/Scenes/GameplayWorld.unity,920,BlockSprite,1868,4,Transform,,
 Assets/Scenes/GameplayWorld.unity,920,BlockSprite,2706,212,SpriteRenderer,,
-Assets/Scenes/GameplayWorld.unity,597,Managers,5451,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/PlayerManager.cs,1d2db03a7c38d7976cf46ea1cb8019e9
 Assets/Scenes/GameplayWorld.unity,597,Managers,5452,114,MonoBehaviour,Assets/Scripts/00_Core/PlantManager.cs,49f706a792faf1eea317c826c0929892
 Assets/Scenes/GameplayWorld.unity,597,Managers,5453,114,MonoBehaviour,Assets/Scripts/00_Core/ZombieManager.cs,7bd79d9776f4e37e60ff5047a0eb7c3f
 Assets/Scenes/GameplayWorld.unity,597,Managers,5454,114,MonoBehaviour,Assets/Scripts/01_Gameplay/World/LVManager.cs,e026ec8a4b96d7c9bb2d5aeab03f99dd
@@ -14196,6 +14195,8 @@ Assets/Scenes/GameplayWorld.unity,597,Managers,5455,114,MonoBehaviour,Assets/Scr
 Assets/Scenes/GameplayWorld.unity,597,Managers,5456,114,MonoBehaviour,Assets/Scripts/01_Gameplay/World/SkyManager.cs,9cc84f2eaa7700f6eabf17343878d242
 Assets/Scenes/GameplayWorld.unity,468067431,GlobalEffectStateService,468067432,114,MonoBehaviour,Assets/Scripts/00_Core/GlobalEffectStateService.cs,08b56b4999cf41fab7d9a445cb7c8209
 Assets/Scenes/GameplayWorld.unity,468067431,GlobalEffectStateService,468067433,4,Transform,,
+Assets/Scenes/GameplayWorld.unity,613636323,PlayerManager,613636324,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/PlayerManager.cs,1d2db03a7c38d7976cf46ea1cb8019e9
+Assets/Scenes/GameplayWorld.unity,613636323,PlayerManager,613636325,4,Transform,,
 Assets/Scenes/InputDebugTools.unity,173019035,debug,173019036,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/local/Control/GuestInputDebug.cs,48e95ff3182dedd429626f2965a61a34
 Assets/Scenes/InputDebugTools.unity,173019035,debug,173019037,4,Transform,,
 Assets/Scenes/Multiplayer.unity,37,image,1580,4,Transform,,

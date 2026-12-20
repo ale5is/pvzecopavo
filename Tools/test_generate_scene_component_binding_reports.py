@@ -54,7 +54,7 @@ class SceneComponentBindingReportTests(unittest.TestCase):
             and row["component_type"] != "UnityEngine.Transform"
         }
         self.assertEqual({
-            "PlayerManager": "5451", "PlantManager": "5452", "ZombieManager": "5453",
+            "PlantManager": "5452", "ZombieManager": "5453",
             "LV": "5455", "LVManager": "5454", "SkyManager": "5456",
         }, actual_ids)
         lv = [row for row in manager if row["source_component_type"] == "LVManager"]

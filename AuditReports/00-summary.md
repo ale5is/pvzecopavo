@@ -12,19 +12,19 @@ Read-only Python audit; no Unity Editor or project assets modified.
 - Shader files: 55
 - Meta files: 6910
 - C# source files indexed: 773
-- Script call-site records: 5861
+- Script call-site records: 5867
 - AnimationEvent count: 427
 - AnimationEvent names without same-name method candidate: 0
 - Prefab GameObjects mapped: 4060
-- Scene GameObjects mapped: 1636
-- Scene root GameObjects: 35
+- Scene GameObjects mapped: 1637
+- Scene root GameObjects: 36
 - Serialized GUID references: 17535
 - Non-built-in GUID references not resolved within Assets: 1983
 - Unique non-built-in unresolved GUIDs: 113
 - UnityEvent persistent-call candidates: 186
 - UnityEvent methods not found on resolved target scripts: 0
 - MonoBehaviour script GUIDs not resolved within Assets (may be package scripts): 1709
-- Component records mapped: 14561
+- Component records mapped: 14562
 - Animator states with empty motion references: 6
 - Duplicate GUIDs: 0
 

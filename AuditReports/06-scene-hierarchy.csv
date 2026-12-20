@@ -1491,9 +1491,10 @@ Assets/Scenes/GameplayUI.unity,2123467757,Sliding Area,5,1,RectTransform,5717324
 Assets/Scenes/GameplayUI.unity,2134449844,MapName,5,1,RectTransform;MonoBehaviour;CanvasRenderer,1165928229,2134449845,
 Assets/Scenes/GameplayUI.unity,2137062862,Text (Legacy),5,1,RectTransform;MonoBehaviour;CanvasRenderer,527937617,2137062863,
 Assets/Scenes/GameplayUI.unity,2145071481,Host(TMP),5,1,RectTransform;MonoBehaviour;CanvasRenderer,321318970,2145071482,
-Assets/Scenes/GameplayWorld.unity,597,Managers,0,1,Transform;MonoBehaviour:Assets/Scripts/03_Multiplayer/PlayerManager.cs;MonoBehaviour:Assets/Scripts/00_Core/PlantManager.cs;MonoBehaviour:Assets/Scripts/00_Core/ZombieManager.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LVManager.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LV.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/SkyManager.cs,0,1765,
+Assets/Scenes/GameplayWorld.unity,597,Managers,0,1,Transform;MonoBehaviour:Assets/Scripts/00_Core/PlantManager.cs;MonoBehaviour:Assets/Scripts/00_Core/ZombieManager.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LVManager.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/LV.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/SkyManager.cs,0,1765,
 Assets/Scenes/GameplayWorld.unity,920,BlockSprite,0,1,Transform;SpriteRenderer,0,1868,
 Assets/Scenes/GameplayWorld.unity,468067431,GlobalEffectStateService,0,1,MonoBehaviour:Assets/Scripts/00_Core/GlobalEffectStateService.cs;Transform,0,468067433,
+Assets/Scenes/GameplayWorld.unity,613636323,PlayerManager,0,1,MonoBehaviour:Assets/Scripts/03_Multiplayer/PlayerManager.cs;Transform,0,613636325,
 Assets/Scenes/InputDebugTools.unity,173019035,debug,0,0,MonoBehaviour:Assets/Scripts/03_Multiplayer/local/Control/GuestInputDebug.cs;Transform,0,173019037,
 Assets/Scenes/Multiplayer.unity,37,image,0,1,Transform;SpriteRenderer,2034,1580,1850
 Assets/Scenes/Multiplayer.unity,57,PlayerName2,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1933,1584,

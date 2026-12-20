@@ -45,6 +45,10 @@ class GameplayWorldSceneMigrationTests(unittest.TestCase):
         self.assertIn("guid: 46eff2bfa5ff457479bd977946ae1287", renderer)
         self.assertIn("Assets/Scenes/GameplayWorld.unity", self.migration)
 
+    def test_gameplay_world_validator_allows_the_dedicated_player_manager_root(self):
+        self.assertIn('root.name != "PlayerManager"', self.migration)
+        self.assertIn("m_Name: PlayerManager", self.gameplay_world)
+
     def test_bootstrap_loads_gameplay_world_before_frontend_and_waits_for_it(self):
         self.assertIn('GameplayWorldSceneName = "GameplayWorld"', self.bootstrap)
         world_runtime = self.bootstrap.index("EnsureRequiredSceneLoaded(WorldRuntimeSceneName")

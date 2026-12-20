@@ -28,14 +28,13 @@ class ManagersGameplayWorldMigrationTests(unittest.TestCase):
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
         cls.smoke = (ASSETS / "Editor/SceneRuntimeReadinessSmokeTest.cs").read_text(encoding="utf-8")
 
-    def test_managers_root_retains_only_the_six_tightly_coupled_gameplay_systems(self):
+    def test_managers_root_retains_only_the_five_tightly_coupled_gameplay_systems(self):
         self.assertNotIn("m_Name: Managers", self.gameplay)
         self.assertIn("m_Name: Managers", self.world)
         root = re.search(r"(?ms)^--- !u!1 &\d+\nGameObject:\n(?:(?!^--- !u!).)*?m_Name: Managers\n(?:(?!^--- !u!).)*", self.world)
         self.assertIsNotNone(root)
         for script in (
-            "PlayerManager", "PlantManager", "ZombieManager", "LV", "LVManager",
-            "SkyManager",
+            "PlantManager", "ZombieManager", "LV", "LVManager", "SkyManager",
         ):
             meta = list((ASSETS / "Scripts").rglob(script + ".cs.meta"))
             self.assertEqual(1, len(meta), script)
@@ -45,6 +44,9 @@ class ManagersGameplayWorldMigrationTests(unittest.TestCase):
         self.assertNotIn("LV2.cs", self.world)
         self.assertIn("childCount != 0", self.migration)
         self.assertIn("GetComponents<Component>().Length != requiredTypes.Length + 1", self.migration)
+        self.assertIn('FindRoot(gameplayWorld, "PlayerManager")', self.migration)
+        self.assertIn('typeof(PlayerManager)', self.migration)
+        self.assertIn("ManagersServiceOwnershipSplitMigration.RunBatch()", self.migration)
 
     def test_shared_sprite_and_world_item_services_have_explicit_scene_owners(self):
         owners = (
@@ -139,6 +141,7 @@ class ManagersGameplayWorldMigrationTests(unittest.TestCase):
         self.assertIn("FindRoot(cameraPresentation, \"Main Camera\")", self.migration)
         self.assertIn("WeatherWorldPresentationRegistry.Current", self.smoke)
         self.assertIn("PlayerManager.Instance", self.smoke)
+        self.assertIn('root.name == "PlayerManager"', self.smoke)
         self.assertIn("AssertRuntimeProperty(flagMeter, \"lvManager\")", self.smoke)
 
     def test_scene_dependency_report_has_no_cross_scene_object_bindings(self):
