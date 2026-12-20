@@ -372,3 +372,10 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 - Focused tests: FlagMeter **6/6**, BigTitle **6/6**, GoOtherMap **6/6 PASS**. Full Python Tools suite: **800/800 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` PASS.
 - This was an audit/report/test reconciliation only: no scene, runtime C# or serialized ownership changes were made, so the already-passing full Unity `ProjectAuditRunner.RunBatch` evidence remains applicable.
 - Evidence: `AuditReports/94-view-inventory-reconciliation.md` and `AuditReports/40-canvas-script-field-dependency-audit.csv`.
+
+## UIManager legacy scene bindings and Canvas inventory follow-up — 2026-12-20
+
+- Restored six original same-scene UIManager bindings cleared during the additive scene split: `BattleUI` GO `1153`, `SetPanel` component `6204`, `LastStandBtn` GO `1022`, `chatInput` component `2015389941`, `OpenChatButton` GO `539` and `QuickChatGroup` GO `69`. `ChatBox` and `OutChatBox` remain null by design under the chat presentation ownership boundary.
+- `UIManagerFocusOverlayMigration` now verifies the six exact references, the two intentionally null fields, and the `LastStandBtn` persistent callback to `UIManager.StartLastStand`, in addition to the existing focus-overlay provider and scene reopen checks.
+- The Canvas inventory refresh now retains these six live references while pruning eight obsolete BattlePlayerList animation-array rows. Report 40: **421 rows**; Canvas cross-subtree matrix: **25 directed pairs / 29 candidate edges**. Reports 45–47 were regenerated from exact graph 42.
+- Evidence: `AuditReports/106-ui-manager-legacy-bindings-restoration.md`, `AuditReports/42-scene-reference-graph.csv`, `AuditReports/40-canvas-script-field-dependency-audit.csv`, and `AuditReports/UnityEditor/00-summary.md`.

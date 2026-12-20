@@ -22,14 +22,15 @@ Main Camera remains one scene root with its original 47-GameObject camera-relati
 
 ## Canvas subtree crossings
 
-The current property-level field audit resolves **21 unique directed subtree pairs and 23 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
+The current property-level field audit resolves **25 unique directed subtree pairs and 29 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
 
 | Source subtree | Target subtree | Candidate edges | Migration concern |
 |---|---|---:|---|
 | `<CanvasRoot>` | BackPanel | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
-| `<CanvasRoot>` | Battle | 3 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | Battle | 5 | Preserve the restored `UIManager.BattleUI` and `LastStandBtn` bindings; the remaining battle-root references still need instance/lifecycle review. |
 | `<CanvasRoot>` | Battle/PlayerList | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
 | `<CanvasRoot>` | Battle/Shovel | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | Chatbox | 1 | Preserve the `ChatInput` controller binding; the ChatBox root itself remains unbound per the chat presentation boundary. |
 | `<CanvasRoot>` | CodeButton | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
 | `<CanvasRoot>` | CreatePanel | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
 | `<CanvasRoot>` | HostGameC | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
@@ -46,6 +47,9 @@ The current property-level field audit resolves **21 unique directed subtree pai
 | `<CanvasRoot>` | JoinGameOnline | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
 | `<CanvasRoot>` | JoinGameOnline/JoinGame/JoinCodeInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
 | `<CanvasRoot>` | JoinGameOnline/JoinGame/JoinPassInputField(TMP) | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
+| `<CanvasRoot>` | MoreOption | 1 | Preserve the original `QuickChatGroup` visibility target while keeping page state on SetPanel. |
+| `<CanvasRoot>` | OpenChatBtn | 1 | Preserve the original Android chat-entry button controlled by UIManager. |
+| `<CanvasRoot>` | SetPanel | 1 | Preserve UIManager's settings-controller reference; this is not an adapter-owned view field. |
 | SetPanel | FrameDisplay | 1 | `SetPanelViewAdapter.frameDisObj` preserves the original sibling-root GameObject 954 binding. |
 
 ## Ambiguous field bindings that block safe moves

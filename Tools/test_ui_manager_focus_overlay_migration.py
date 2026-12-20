@@ -44,11 +44,28 @@ class UIManagerFocusOverlayMigrationTests(unittest.TestCase):
         self.assertIn("overlayRoot: {fileID: 1243}", overlay)
         self.assertIn("overlayImage: {fileID: 0}", overlay)
 
-    def test_other_manager_controller_references_remain_untouched(self):
+    def test_remaining_manager_bindings_restore_the_original_scene_targets(self):
         manager = self._block(114, 5764)
-        for field in ("BattleUI", "SetPanel", "LastStandBtn", "chatInput", "ChatBox", "OutChatBox", "OpenChatButton", "QuickChatGroup"):
-            self.assertRegex(manager, rf"(?m)^  {field}: \{{fileID: 0\}}$")
-        self.assertIn("UIManager.Instance.BattleUI", (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8"))
+        expected = {
+            "BattleUI": 1153,
+            "SetPanel": 6204,
+            "LastStandBtn": 1022,
+            "chatInput": 2015389941,
+            "OpenChatButton": 539,
+            "QuickChatGroup": 69,
+        }
+        for field, file_id in expected.items():
+            self.assertIn(f"{field}: {{fileID: {file_id}}}", manager)
+        self.assertIn("ChatBox: {fileID: 0}", manager)
+        self.assertIn("OutChatBox: {fileID: 0}", manager)
+        self.assertIn('RequireReference(manager, "BattleUI", typeof(GameObject), 1153, "Battle")', self.editor)
+        self.assertIn('RequireReference(manager, "LastStandBtn", typeof(GameObject), 1022, "LastStandBtn")', self.editor)
+        self.assertIn('RequireNullReference(manager, "ChatBox")', self.editor)
+        self.assertIn('RequireNullReference(manager, "OutChatBox")', self.editor)
+        self.assertIn('GetPersistentMethodName(0) != "StartLastStand"', self.editor)
+        lv_manager = (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+        self.assertIn("UIManager.Instance.BattleUI", lv_manager)
+        self.assertIn("UIManager.Instance.LastStandBtn == null", lv_manager)
 
     def test_editor_validator_is_registered_and_checks_runtime_interface_and_reopen(self):
         self.assertIn("UIManagerFocusOverlayMigration.ValidateCurrentProject();", self.runner)

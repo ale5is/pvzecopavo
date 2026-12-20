@@ -853,18 +853,12 @@ EXTERNAL_ASSET_MIGRATIONS = [{
 
 REMOVED_FIELDS = {
     ("UIManager", "lvManager"),
-    ("UIManager", "BattleUI"),
     ("UIManager", "ChatBox"),
     ("UIManager", "ConfirmPanel"),
-    ("UIManager", "LastStandBtn"),
     ("UIManager", "LogPanel"),
-    ("UIManager", "OpenChatButton"),
     ("UIManager", "OutChatBox"),
     ("UIManager", "OverPanel"),
-    ("UIManager", "QuickChatGroup"),
-    ("UIManager", "SetPanel"),
     ("UIManager", "audioManager"),
-    ("UIManager", "chatInput"),
     ("UIManager", "gameManager"),
     ("SeedChooser", "lv"),
     ("SeedChooser", "lvManager"),
@@ -886,6 +880,15 @@ REMOVED_FIELDS = {
     ("BattlePlayerList", "ShovelAnims.Array.data[2]"),
     ("BattlePlayerList", "ShovelAnims.Array.data[3]"),
 }
+
+PRESERVED_FIELDS = (
+    ("UIManager", "BattleUI", "UnityEngine.GameObject", "Canvas/Battle", "1153", "Battle"),
+    ("UIManager", "SetPanel", "SetPanel", "Canvas/SetPanel", "6204", "SetPanel"),
+    ("UIManager", "LastStandBtn", "UnityEngine.GameObject", "Canvas/Battle/LastStandBtn", "1022", "Battle"),
+    ("UIManager", "chatInput", "ChatInput", "Canvas/Chatbox/InputField", "2015389941", "Chatbox"),
+    ("UIManager", "OpenChatButton", "UnityEngine.GameObject", "Canvas/OpenChatBtn", "539", "OpenChatBtn"),
+    ("UIManager", "QuickChatGroup", "UnityEngine.GameObject", "Canvas/MoreOption/QuickChatPage", "69", "MoreOption"),
+)
 
 
 def local_id(global_id):
@@ -972,6 +975,42 @@ def refresh_text(raw_inventory, graph_rows):
             raise ValueError("Canvas field inventory contains duplicate removed-owner rows: %r" % ((source_component, source_property),))
         removed_indices.update(old_indices)
 
+    appended_rows = []
+    for source_component, source_property, target_type, target_path, target_id, target_subtree in PRESERVED_FIELDS:
+        exact = [
+            row for row in graph_rows
+            if row["scene_path"] == "Assets/Scenes/GameplayUI.unity"
+            and row["source_root"] == "Canvas"
+            and row["source_gameobject_path"] == "Canvas"
+            and row["source_component_type"] == source_component
+            and row["property_path"] == source_property
+            and row["target_type"] == target_type
+            and row["target_gameobject_path"] == target_path
+        ]
+        if len(exact) != 1:
+            raise ValueError("Expected exactly one exact graph binding for preserved UIManager field %r" % ((source_component, source_property),))
+        migration = {
+            "new_source": (source_component, source_property),
+            "source_path": "Canvas",
+            "source_subtree": "<CanvasRoot>",
+            "target_type": target_type,
+            "target_path": target_path,
+            "target_local_id": target_id,
+            "target_subtree": target_subtree,
+            "dependency_class": "other Canvas subtree",
+        }
+        expected = refreshed_row(exact[0], migration)
+        old_indices = [
+            index for index, row in parsed_rows.items()
+            if (row["source_component"], row["source_property"]) == (source_component, source_property)
+        ]
+        if len(old_indices) > 1:
+            raise ValueError("Canvas field inventory contains duplicate preserved UIManager rows: %r" % ((source_component, source_property),))
+        if not old_indices:
+            appended_rows.append(expected)
+        elif parsed_rows[old_indices[0]] != expected:
+            replacements[old_indices[0]] = expected
+
     for migration in MIGRATIONS:
         old_source = migration["old_source"]
         new_source = migration["new_source"]
@@ -1056,7 +1095,7 @@ def refresh_text(raw_inventory, graph_rows):
         else:
             raise ValueError("Canvas field inventory has duplicate, missing or mixed external-asset ownership rows: %r" % (new_source,))
 
-    if not replacements and not removed_indices:
+    if not replacements and not removed_indices and not appended_rows:
         return raw_inventory, False
 
     for index, expected in replacements.items():
@@ -1067,7 +1106,14 @@ def refresh_text(raw_inventory, graph_rows):
         lines[index] = buffer.getvalue()
 
     lines = [line for index, line in enumerate(lines) if index not in removed_indices]
-    output = "".join(lines).encode("utf-8")
+    output_text = "".join(lines)
+    if appended_rows:
+        buffer = io.StringIO()
+        writer = csv.writer(buffer, quoting=csv.QUOTE_ALL, lineterminator="\n")
+        for row in appended_rows:
+            writer.writerow([row[field] for field in FIELDS])
+        output_text += buffer.getvalue()
+    output = output_text.encode("utf-8")
     if has_bom:
         output = b"\xef\xbb\xbf" + output
     return output, True

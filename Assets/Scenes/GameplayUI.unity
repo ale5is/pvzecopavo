@@ -48328,14 +48328,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fee9c72e836bc0b2aee6c80f9b602fb, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  BattleUI: {fileID: 0}
-  SetPanel: {fileID: 0}
-  LastStandBtn: {fileID: 0}
-  chatInput: {fileID: 0}
+  BattleUI: {fileID: 1153}
+  SetPanel: {fileID: 6204}
+  LastStandBtn: {fileID: 1022}
+  chatInput: {fileID: 2015389941}
   ChatBox: {fileID: 0}
   OutChatBox: {fileID: 0}
-  OpenChatButton: {fileID: 0}
-  QuickChatGroup: {fileID: 0}
+  OpenChatButton: {fileID: 539}
+  QuickChatGroup: {fileID: 69}
 --- !u!114 &5772
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 namespace Pavo.EditorAudit
@@ -27,7 +28,7 @@ namespace Pavo.EditorAudit
         public static void RunBatch()
         {
             ValidateCurrentProject();
-            Debug.Log("[UIManagerFocusOverlayMigration] PASS: removed the serialized MonoBehaviour pointer; the existing IUIFocusOverlay provider is uniquely discovered and lifecycle-owned.");
+            Debug.Log("[UIManagerFocusOverlayMigration] PASS: unique focus-overlay provider, six active UIManager bindings and two intentionally unbound chat roots are verified.");
         }
 
         public static void ValidateCurrentProject()
@@ -144,8 +145,16 @@ namespace Pavo.EditorAudit
                 !overlay.Contains("guid: " + OverlayGuid) ||
                 !overlay.Contains("m_GameObject: {fileID: " + CanvasId + "}") ||
                 !overlay.Contains("overlayRoot: {fileID: " + OverlayRootId + "}") ||
-                !overlay.Contains("overlayImage: {fileID: 0}"))
-                throw new InvalidOperationException("GameplayUI must keep the original Canvas-owned focus adapter and overlay-root reference while removing only UIManager's serialized pointer.");
+                !overlay.Contains("overlayImage: {fileID: 0}") ||
+                !manager.Contains("BattleUI: {fileID: 1153}") ||
+                !manager.Contains("SetPanel: {fileID: 6204}") ||
+                !manager.Contains("LastStandBtn: {fileID: 1022}") ||
+                !manager.Contains("chatInput: {fileID: 2015389941}") ||
+                !manager.Contains("ChatBox: {fileID: 0}") ||
+                !manager.Contains("OutChatBox: {fileID: 0}") ||
+                !manager.Contains("OpenChatButton: {fileID: 539}") ||
+                !manager.Contains("QuickChatGroup: {fileID: 69}"))
+                throw new InvalidOperationException("GameplayUI must keep the original focus adapter, restore six active UIManager bindings and leave the two chat roots unbound for their presentation providers.");
         }
 
         private static void ValidateLoadedScene(Scene scene)
@@ -165,6 +174,23 @@ namespace Pavo.EditorAudit
                 providers.Length != 1 || !ReferenceEquals(providers[0], adapters[0]))
                 throw new InvalidOperationException("Reopened Canvas must retain exactly one UIManager and one same-object focus-overlay provider.");
 
+            SerializedObject manager = new SerializedObject(managers[0]);
+            RequireReference(manager, "BattleUI", typeof(GameObject), 1153, "Battle");
+            RequireReference(manager, "SetPanel", typeof(SetPanel), 6204, null);
+            RequireReference(manager, "LastStandBtn", typeof(GameObject), 1022, "LastStandBtn");
+            RequireReference(manager, "chatInput", typeof(ChatInput), 2015389941, null);
+            RequireReference(manager, "OpenChatButton", typeof(GameObject), 539, "OpenChatBtn");
+            RequireReference(manager, "QuickChatGroup", typeof(GameObject), 69, "QuickChatPage");
+            RequireNullReference(manager, "ChatBox");
+            RequireNullReference(manager, "OutChatBox");
+
+            GameObject lastStandButtonObject = (GameObject)manager.FindProperty("LastStandBtn").objectReferenceValue;
+            Button lastStandButton = lastStandButtonObject.GetComponent<Button>();
+            if (lastStandButton == null || lastStandButton.onClick.GetPersistentEventCount() != 1 ||
+                lastStandButton.onClick.GetPersistentTarget(0) != managers[0] ||
+                lastStandButton.onClick.GetPersistentMethodName(0) != "StartLastStand")
+                throw new InvalidOperationException("LastStandBtn must keep its original persistent UIManager.StartLastStand callback.");
+
             SerializedObject serialized = new SerializedObject(adapters[0]);
             SerializedProperty root = serialized.FindProperty("overlayRoot");
             if (root == null || root.objectReferenceValue == null || LocalFileId(root.objectReferenceValue) != OverlayRootId)
@@ -172,6 +198,22 @@ namespace Pavo.EditorAudit
             SerializedProperty image = serialized.FindProperty("overlayImage");
             if (image == null || image.objectReferenceValue != null)
                 throw new InvalidOperationException("UIFocusOverlayAdapter overlayImage must retain its original null optional binding.");
+        }
+
+        private static void RequireReference(SerializedObject owner, string propertyName, Type expectedType, long expectedFileId, string expectedName)
+        {
+            SerializedProperty property = owner.FindProperty(propertyName);
+            UnityEngine.Object target = property == null ? null : property.objectReferenceValue;
+            if (target == null || !expectedType.IsInstanceOfType(target) || LocalFileId(target) != expectedFileId ||
+                (expectedName != null && target.name != expectedName))
+                throw new InvalidOperationException("UIManager." + propertyName + " must resolve to the original " + expectedType.Name + " target with fileID " + expectedFileId + ".");
+        }
+
+        private static void RequireNullReference(SerializedObject owner, string propertyName)
+        {
+            SerializedProperty property = owner.FindProperty(propertyName);
+            if (property == null || property.objectReferenceValue != null)
+                throw new InvalidOperationException("UIManager." + propertyName + " must remain unbound; its chat presentation root is not owned by UIManager.");
         }
 
         private static long LocalFileId(UnityEngine.Object target)

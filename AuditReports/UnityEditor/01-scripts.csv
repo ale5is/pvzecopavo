@@ -98,7 +98,7 @@
 "Assets/Editor/SwfManagerBootSceneMigration.cs",11055,1,8,0,3,0,0
 "Assets/Editor/TimetablePresentationMigration.cs",21932,1,14,0,9,1,0
 "Assets/Editor/UIFocusOverlayMigration.cs",14102,1,7,0,0,0,0
-"Assets/Editor/UIManagerFocusOverlayMigration.cs",11496,2,8,0,8,1,0
+"Assets/Editor/UIManagerFocusOverlayMigration.cs",14550,2,10,0,8,1,0
 "Assets/Editor/UIPlantCardAnimationRegistryMigration.cs",4662,1,1,0,3,0,0
 "Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs",10453,1,7,6,7,8,0
 "Assets/Editor/UIPlantCardNCViewMigration.cs",24984,2,15,0,19,6,0
@@ -700,7 +700,7 @@
 "Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs",875,1,2,0,0,0,3
 "Assets/Scripts/05_UI/UIPlantCard.cs",9682,1,13,2,0,3,0
 "Assets/Scripts/05_UI/UIPlantCardAnimation.cs",3882,1,7,1,0,3,0
-"Assets/Scripts/05_UI/UIPlantCardNC.cs",7871,1,7,2,0,0,0
+"Assets/Scripts/05_UI/UIPlantCardNC.cs",7601,1,7,2,0,0,0
 "Assets/Scripts/05_UI/UIPlantCardNCViewAdapter.cs",1151,1,5,0,0,0,1
 "Assets/Scripts/05_UI/UIPlantCardViewAdapter.cs",3368,1,9,0,0,0,1
 "Assets/Scripts/05_UI/WeatherPresentationAdapter.cs",1085,1,6,3,0,0,2

@@ -21,3 +21,9 @@ The three reconciled ports preserve the existing scene objects and adapters: Fla
 - Focused tests: FlagMeter **6/6**, BigTitle **6/6**, GoOtherMap **6/6 PASS**.
 - Full Python Tools suite: **800/800 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` PASS.
 - No Unity rerun was needed: this change only reconciles the generated static inventory and tests; the existing full Unity `ProjectAuditRunner.RunBatch` validations remain unchanged.
+
+## Follow-up: restored UIManager scene bindings — 2026-12-20
+
+- The additive-scene follow-up restored six still-live `UIManager` bindings that had been cleared: `BattleUI`, `SetPanel`, `LastStandBtn`, `chatInput`, `OpenChatButton` and `QuickChatGroup`. `ChatBox` and `OutChatBox` remain intentionally unbound per their presentation migrations.
+- `Tools/refresh_canvas_field_inventory.py` now preserves/reconstructs those six exact graph bindings while continuing to prune the eight obsolete BattlePlayerList animation-array rows. The current Canvas field inventory is **421 rows**.
+- The current cross-subtree matrix is **25 directed pairs / 29 candidate edges**; the matrix and `Tools/test_scene_rebuild_dependency_matrix.py` now include the restored UIManager dependencies. `Tools/generate_scene_dependency_reports.py` regenerated reports 45–47 from graph 42.
