@@ -21,8 +21,7 @@ public class UIManager : MonoBehaviour
     private IOpenChatButtonPresentation openChatButtonPresentationOwner;
     private SetPanel setPanelOwner;
     public SetPanel SetPanel => setPanelOwner;
-    public GameObject BattleUI => battleEntryPresentationOwner?.BattleRoot;
-    public GameObject LastStandBtn => battleEntryPresentationOwner?.LastStandButton;
+    public bool HasLastStandButton => battleEntryPresentationOwner != null && battleEntryPresentationOwner.HasLastStandButton;
 
     [Header("UI Principal")]
     private IUIFocusOverlay focusOverlayOwner;
@@ -206,32 +205,26 @@ public class UIManager : MonoBehaviour
     {
         openChatButtonPresentationOwner?.SetVisible(gameManager != null && gameManager.isAndroid);
 
-        if (LastStandBtn != null)
-        {
-            LastStandBtn.SetActive(false);
-        }
+        SetLastStandButtonActive(false);
 
         StartCoroutine(InitializeBattleUIOnSceneStart());
     }
 
     private IEnumerator InitializeBattleUIOnSceneStart()
     {
-        if (BattleUI == null)
+        if (battleEntryPresentationOwner == null)
         {
             yield break;
         }
 
-        BattleUI.transform.localScale = Vector3.zero;
-        BattleUI.SetActive(true);
+        battleEntryPresentationOwner.SetBattleRootScale(Vector3.zero);
+        battleEntryPresentationOwner.SetBattleRootActive(true);
 
         yield return null;
         yield return null;
 
-        if (BattleUI != null)
-        {
-            BattleUI.transform.localScale = Vector3.one;
-            BattleUI.SetActive(false);
-        }
+        battleEntryPresentationOwner.SetBattleRootScale(Vector3.one);
+        battleEntryPresentationOwner.SetBattleRootActive(false);
     }
 
     private void Update()
@@ -443,18 +436,27 @@ public class UIManager : MonoBehaviour
             SetPanel.SetQuickChatGroupActive(SetPanel.OpenQuickChat);
         }
 
-        if (BattleUI != null)
-        {
-            BattleUI.SetActive(true);
-        }
+        SetBattleRootActive(true);
     }
 
     public void CloseBattleUI()
     {
-        if (BattleUI != null)
-        {
-            BattleUI.SetActive(false);
-        }
+        SetBattleRootActive(false);
+    }
+
+    public void SetBattleRootActive(bool active)
+    {
+        battleEntryPresentationOwner?.SetBattleRootActive(active);
+    }
+
+    public void SetBattleRootScale(Vector3 scale)
+    {
+        battleEntryPresentationOwner?.SetBattleRootScale(scale);
+    }
+
+    public void SetLastStandButtonActive(bool active)
+    {
+        battleEntryPresentationOwner?.SetLastStandButtonActive(active);
     }
 
     // =========================================================

@@ -327,8 +327,7 @@ public class LVManager : MonoBehaviour
             if (UIManager.Instance.SetPanel != null)
                 UIManager.Instance.SetPanel.CloseSetPanel();
 
-            if (UIManager.Instance.BattleUI != null)
-                UIManager.Instance.BattleUI.SetActive(true);
+            UIManager.Instance.SetBattleRootActive(true);
 
             UIManager.Instance.OpenBattleUI();
         }
@@ -804,8 +803,7 @@ public class LVManager : MonoBehaviour
             yield break;
         }
 
-        if (UIManager.Instance.BattleUI != null)
-            UIManager.Instance.BattleUI.SetActive(true);
+        UIManager.Instance.SetBattleRootActive(true);
 
         UIManager.Instance.OpenBattleUI();
 
@@ -1345,10 +1343,8 @@ public class LVManager : MonoBehaviour
             UIManager.Instance.OverPanelPresentation?.Hide();
             if (UIManager.Instance.LogPanel != null)
                 UIManager.Instance.LogPanel.Close();
-            if (UIManager.Instance.BattleUI != null)
-                UIManager.Instance.BattleUI.SetActive(false);
-            if (UIManager.Instance.LastStandBtn != null)
-                UIManager.Instance.LastStandBtn.gameObject.SetActive(false);
+            UIManager.Instance.SetBattleRootActive(false);
+            UIManager.Instance.SetLastStandButtonActive(false);
         }
 
         if (PlantManager.Instance != null)
@@ -1938,7 +1934,7 @@ public class LVManager : MonoBehaviour
         if (GameManager.Instance == null ||
             seedBankContext == null ||
             UIManager.Instance == null ||
-            UIManager.Instance.LastStandBtn == null)
+            !UIManager.Instance.HasLastStandButton)
             return;
 
         RunLv();
@@ -1947,8 +1943,7 @@ public class LVManager : MonoBehaviour
 
         seedBankContext.StartAllCooldowns();
 
-        UIManager.Instance.LastStandBtn.gameObject
-            .SetActive(false);
+        UIManager.Instance.SetLastStandButtonActive(false);
 
         if (GameManager.Instance.isServer &&
             OnlineNetworkServer.Instance != null)
@@ -2000,9 +1995,9 @@ public class LVManager : MonoBehaviour
 
             if (!GameManager.Instance.isClient &&
                 UIManager.Instance != null &&
-                UIManager.Instance.LastStandBtn != null)
+                UIManager.Instance.HasLastStandButton)
             {
-                UIManager.Instance.LastStandBtn.gameObject.SetActive(true);
+                UIManager.Instance.SetLastStandButtonActive(true);
             }
         }
         else

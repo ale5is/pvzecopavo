@@ -177,8 +177,8 @@ namespace Pavo.EditorAudit
                 !openBattle.Success || Regex.IsMatch(managerSource, @"(?m)^\s*(?:\[SerializeField\]\s*)?public\s+GameObject\s+QuickChatGroup\s*;") ||
                 !openBattle.Groups["body"].Value.Contains("SetPanel.SetQuickChatGroupActive(SetPanel.OpenQuickChat)") ||
                 openBattle.Groups["body"].Value.IndexOf("SetPanel.SetQuickChatGroupActive(SetPanel.OpenQuickChat)", StringComparison.Ordinal) >
-                    openBattle.Groups["body"].Value.IndexOf("BattleUI.SetActive(true)", StringComparison.Ordinal))
-                throw new InvalidOperationException("QuickChatGroup visibility must delegate through SetPanel's existing MOQuickChatPage adapter binding before Battle is activated; UIManager must not retain the concrete field.");
+                    openBattle.Groups["body"].Value.IndexOf("SetBattleRootActive(true)", StringComparison.Ordinal))
+                throw new InvalidOperationException("QuickChatGroup visibility must delegate through SetPanel's existing MOQuickChatPage adapter binding before the Battle-root visibility command; UIManager must not retain the concrete field.");
 
             Match accessor = Regex.Match(setPanelSource,
                 @"(?s)public\s+bool\s+TryGetQuickChatText\s*\(int\s+slot,\s*out\s+string\s+text\)(?<body>.*?)\n\s*}\s*\n\s*public\s+void\s+BindSeedBankSettingsContext");

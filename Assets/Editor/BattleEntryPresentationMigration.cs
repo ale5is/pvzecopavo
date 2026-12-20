@@ -27,7 +27,7 @@ namespace Pavo.EditorAudit
         {
             MigrateScene();
             ValidateCurrentProject();
-            Debug.Log("[BattleEntryPresentationMigration] PASS: UIManager caches the inactive Battle-root adapter, BattleUI and LastStandBtn properties resolve through it, and all original scene bindings are preserved.");
+            Debug.Log("[BattleEntryPresentationMigration] PASS: UIManager caches the inactive Battle-root adapter and exposes visibility commands without leaking GameObjects; all original scene bindings are preserved.");
         }
 
         private static void MigrateScene()
@@ -168,7 +168,7 @@ namespace Pavo.EditorAudit
             else if (wasLoaded && scene.IsValid() && scene.isLoaded)
                 EditorSceneManager.SetActiveScene(scene);
 
-            Debug.Log("[BattleEntryPresentationMigration] PASS: inactive Battle provider resolves BattleUI/LastStandBtn, retains exact Shovel/Glove/CreatePanel/LastStand bindings and disk scene identities.");
+            Debug.Log("[BattleEntryPresentationMigration] PASS: inactive Battle provider exposes command-only visibility, retains exact Shovel/Glove/CreatePanel/LastStand bindings and disk scene identities.");
         }
 
         private static void ValidateInactiveProviderFixture()
@@ -199,15 +199,30 @@ namespace Pavo.EditorAudit
                 awakeMethod.Invoke(manager, null);
                 FieldInfo ownerField = typeof(UIManager).GetField("battleEntryPresentationOwner", BindingFlags.Instance | BindingFlags.NonPublic);
                 if (ownerField == null || !ReferenceEquals(ownerField.GetValue(manager), adapter) ||
-                    manager.BattleUI != battleRoot || manager.LastStandBtn != lastStandButton ||
+                    !manager.HasLastStandButton ||
                     battleRoot.activeSelf || adapter.enabled == false || adapter.isActiveAndEnabled ||
                     !lastStandButton.activeSelf || lastStandButton.activeInHierarchy)
-                    throw new InvalidOperationException("UIManager Awake must cache the inactive Battle provider and resolve its root/LastStand properties before activation.");
+                    throw new InvalidOperationException("UIManager Awake must cache the inactive Battle provider and expose its LastStand capability before activation.");
+
+                manager.SetLastStandButtonActive(false);
+                if (lastStandButton.activeSelf)
+                    throw new InvalidOperationException("UIManager did not route LastStand visibility through the inactive adapter.");
+                manager.SetLastStandButtonActive(true);
+                manager.SetBattleRootActive(true);
+                manager.SetBattleRootScale(new Vector3(0.5f, 0.5f, 0.5f));
+                if (!lastStandButton.activeSelf || !battleRoot.activeSelf)
+                    throw new InvalidOperationException("UIManager visibility commands did not activate the original LastStand/Battle objects.");
+                if (battleRoot.transform.localScale != new Vector3(0.5f, 0.5f, 0.5f))
+                    throw new InvalidOperationException("UIManager did not route Battle root scale through the inactive adapter.");
+                manager.SetBattleRootScale(Vector3.one);
+                manager.SetBattleRootActive(false);
+                if (battleRoot.activeSelf)
+                    throw new InvalidOperationException("UIManager did not deactivate the Battle root through the adapter.");
 
                 adapter.OpenBattleUI();
                 if (battleRoot.activeSelf || !ReferenceEquals(ownerField.GetValue(manager), adapter) ||
-                    manager.BattleUI != battleRoot || manager.LastStandBtn != lastStandButton)
-                    throw new InvalidOperationException("An inactive cached battle-entry adapter must remain callable and expose the original Battle/LastStand objects.");
+                    !manager.HasLastStandButton)
+                    throw new InvalidOperationException("An inactive cached battle-entry adapter must remain callable without exposing its GameObjects.");
             }
             finally
             {
@@ -230,30 +245,55 @@ namespace Pavo.EditorAudit
                 typeof(UIManager).GetField("createPanel", flags) != null ||
                 typeof(UIManager).GetField("BattleUI", flags) != null ||
                 typeof(UIManager).GetField("LastStandBtn", flags) != null ||
-                typeof(UIManager).GetProperty("BattleUI", flags) == null ||
-                typeof(UIManager).GetProperty("LastStandBtn", flags) == null ||
-                typeof(IBattleEntryPresentation).GetProperty("BattleRoot", flags) == null ||
-                typeof(IBattleEntryPresentation).GetProperty("LastStandButton", flags) == null ||
+                typeof(UIManager).GetProperty("BattleUI", flags) != null ||
+                typeof(UIManager).GetProperty("LastStandBtn", flags) != null ||
+                typeof(UIManager).GetProperty("HasLastStandButton", flags) == null ||
+                typeof(UIManager).GetMethod("SetBattleRootActive", flags) == null ||
+                typeof(UIManager).GetMethod("SetBattleRootScale", flags) == null ||
+                typeof(UIManager).GetMethod("SetLastStandButtonActive", flags) == null ||
+                typeof(IBattleEntryPresentation).GetProperty("BattleRoot", flags) != null ||
+                typeof(IBattleEntryPresentation).GetProperty("LastStandButton", flags) != null ||
+                typeof(IBattleEntryPresentation).GetProperty("HasLastStandButton", flags) == null ||
+                typeof(IBattleEntryPresentation).GetMethod("SetBattleRootActive", flags) == null ||
+                typeof(IBattleEntryPresentation).GetMethod("SetBattleRootScale", flags) == null ||
+                typeof(IBattleEntryPresentation).GetMethod("SetLastStandButtonActive", flags) == null ||
+                typeof(BattleEntryPresentationAdapter).GetProperty("BattleRoot", flags) != null ||
+                typeof(BattleEntryPresentationAdapter).GetProperty("LastStandButton", flags) != null ||
                 typeof(BattleEntryPresentationAdapter).GetField("lastStandButton", flags) == null)
-                throw new InvalidOperationException("Battle-entry contract/adapter assignment or UIManager serialized-field removal is incomplete.");
+                throw new InvalidOperationException("Battle-entry command contract/adapter assignment or UIManager GameObject-leak removal is incomplete.");
 
             string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
             string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs");
             string interfaceSource = File.ReadAllText("Assets/Scripts/00_Core/IBattleEntryPresentation.cs");
             string lvManagerSource = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs");
+            string[] gameplayScripts = Directory.GetFiles("Assets/Scripts", "*.cs", SearchOption.AllDirectories);
+            foreach (string scriptPath in gameplayScripts)
+            {
+                if (scriptPath.EndsWith("UIManager.cs", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                string source = File.ReadAllText(scriptPath);
+                if (source.Contains("UIManager.Instance.BattleUI") || source.Contains("UIManager.Instance.LastStandBtn"))
+                    throw new InvalidOperationException("A script still consumes the raw UIManager Battle/LastStand GameObject: " + scriptPath);
+            }
             if (!interfaceSource.Contains("void OpenBattleUI()") ||
-                !interfaceSource.Contains("BattleRoot { get; }") ||
-                !interfaceSource.Contains("LastStandButton { get; }") ||
+                !interfaceSource.Contains("HasLastStandButton { get; }") ||
+                !interfaceSource.Contains("void SetBattleRootActive(bool active)") ||
+                !interfaceSource.Contains("void SetBattleRootScale(UnityEngine.Vector3 scale)") ||
+                !interfaceSource.Contains("void SetLastStandButtonActive(bool active)") ||
                 !managerSource.Contains("ResolveBattleEntryPresentation();") ||
                 !managerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
                 !managerSource.Contains("OfType<IBattleEntryPresentation>()") ||
                 !managerSource.Contains("battleEntryPresentationOwner?.OpenBattleUI()") ||
-                !managerSource.Contains("public GameObject BattleUI => battleEntryPresentationOwner?.BattleRoot;") ||
-                !managerSource.Contains("public GameObject LastStandBtn => battleEntryPresentationOwner?.LastStandButton;") ||
+                !managerSource.Contains("public bool HasLastStandButton => battleEntryPresentationOwner != null && battleEntryPresentationOwner.HasLastStandButton;") ||
+                !managerSource.Contains("battleEntryPresentationOwner?.SetBattleRootActive(active)") ||
+                !managerSource.Contains("battleEntryPresentationOwner?.SetBattleRootScale(scale)") ||
+                !managerSource.Contains("battleEntryPresentationOwner?.SetLastStandButtonActive(active)") ||
                 !adapterSource.Contains("[SerializeField] private GameObject lastStandButton;") ||
-                !adapterSource.Contains("public GameObject BattleRoot => gameObject;") ||
-                !adapterSource.Contains("public GameObject LastStandButton => lastStandButton;"))
-                throw new InvalidOperationException("UIManager must discover one inactive-inclusive battle-entry provider and retain its compatibility wrapper.");
+                !adapterSource.Contains("public bool HasLastStandButton => lastStandButton != null;") ||
+                !adapterSource.Contains("gameObject.SetActive(active)") ||
+                !adapterSource.Contains("transform.localScale = scale") ||
+                !adapterSource.Contains("lastStandButton.SetActive(active)"))
+                throw new InvalidOperationException("UIManager must discover one inactive-inclusive battle-entry provider and expose command-only visibility wrappers.");
 
             int shovelCall = adapterSource.IndexOf("shovel.LvStart()", StringComparison.Ordinal);
             int gloveCall = adapterSource.IndexOf("glove.LvStart()", StringComparison.Ordinal);
@@ -271,13 +311,33 @@ namespace Pavo.EditorAudit
             string openBattleBody = managerSource.Substring(openBattleMethod, closeBattleMethod - openBattleMethod);
             int delegation = openBattleBody.IndexOf("battleEntryPresentationOwner?.OpenBattleUI()", StringComparison.Ordinal);
             int quickChat = openBattleBody.IndexOf("SetPanel.SetQuickChatGroupActive(SetPanel.OpenQuickChat)", StringComparison.Ordinal);
-            int battleActivation = openBattleBody.IndexOf("BattleUI.SetActive(true)", StringComparison.Ordinal);
+            int battleActivation = openBattleBody.IndexOf("SetBattleRootActive(true)", StringComparison.Ordinal);
+            int battleRootCalls = lvManagerSource.Split(new[] { "UIManager.Instance.SetBattleRootActive(" }, StringSplitOptions.None).Length - 1;
+            int lastStandCalls = lvManagerSource.Split(new[] { "UIManager.Instance.SetLastStandButtonActive(" }, StringSplitOptions.None).Length - 1;
+            int lastStandAvailabilityChecks = lvManagerSource.Split(new[] { "UIManager.Instance.HasLastStandButton" }, StringSplitOptions.None).Length - 1;
             if (delegation < 0 || quickChat <= delegation || battleActivation <= quickChat ||
-                lvManagerSource.Split(new[] { "UIManager.Instance.OpenBattleUI();" }, StringSplitOptions.None).Length - 1 != 2)
+                lvManagerSource.Split(new[] { "UIManager.Instance.OpenBattleUI();" }, StringSplitOptions.None).Length - 1 != 2 ||
+                battleRootCalls != 3 || lastStandCalls != 3 || lastStandAvailabilityChecks != 2)
                 throw new InvalidOperationException("UIManager/OpenBattleUI compatibility order changed: delegation=" + delegation +
                     ", QuickChat delegate=" + quickChat + ", Battle activation=" + battleActivation +
                     ", LVManager callsites=" + (lvManagerSource.Split(new[] { "UIManager.Instance.OpenBattleUI();" }, StringSplitOptions.None).Length - 1) +
+                    ", root commands=" + battleRootCalls + ", LastStand commands=" + lastStandCalls +
+                    ", LastStand availability checks=" + lastStandAvailabilityChecks +
                     ", method range=" + openBattleMethod + ".." + closeBattleMethod + ".");
+
+            int startLastStandMethod = lvManagerSource.IndexOf("public void StartLastStand()", StringComparison.Ordinal);
+            if (startLastStandMethod < 0)
+                throw new InvalidOperationException("Could not find LVManager.StartLastStand.");
+            int nextMethod = lvManagerSource.IndexOf("private void startRunLV()", startLastStandMethod, StringComparison.Ordinal);
+            if (nextMethod <= startLastStandMethod)
+                throw new InvalidOperationException("Could not isolate LVManager.StartLastStand command ordering.");
+            string startLastStandBody = lvManagerSource.Substring(startLastStandMethod, nextMethod - startLastStandMethod);
+            int hasButtonGuard = startLastStandBody.IndexOf("!UIManager.Instance.HasLastStandButton", StringComparison.Ordinal);
+            int runLevel = startLastStandBody.IndexOf("RunLv()", StringComparison.Ordinal);
+            int cooldowns = startLastStandBody.IndexOf("seedBankContext.StartAllCooldowns()", StringComparison.Ordinal);
+            int hideButton = startLastStandBody.IndexOf("UIManager.Instance.SetLastStandButtonActive(false)", StringComparison.Ordinal);
+            if (hasButtonGuard < 0 || runLevel <= hasButtonGuard || cooldowns <= runLevel || hideButton <= cooldowns)
+                throw new InvalidOperationException("LVManager.StartLastStand must retain its missing-button guard and RunLv -> cooldown -> hide order.");
 
             string[] scriptPaths = Directory.GetFiles("Assets/Scripts", "*.cs", SearchOption.AllDirectories);
             Regex removedFieldConsumer = new Regex(@"UIManager\s*\.\s*Instance\s*\.\s*(shovel|glove|createPanel)\b");
@@ -321,15 +381,14 @@ namespace Pavo.EditorAudit
                 LocalFileId(adapter) != AdapterComponentId ||
                 lastStandButton == null || LocalFileId(lastStandButton) != LastStandButtonId ||
                 !lastStandButton.activeSelf || lastStandButton.activeInHierarchy ||
-                manager.BattleUI != battleRoot || manager.LastStandBtn != lastStandButton ||
-                adapter.BattleRoot != battleRoot || adapter.LastStandButton != lastStandButton || adapter.BoundLastStandButton != lastStandButton ||
+                !manager.HasLastStandButton || !adapter.HasLastStandButton ||
                 LocalFileId(shovel) != 4912 || LocalFileId(shovel.gameObject) != 44 ||
                 LocalFileId(glove) != 5019 || LocalFileId(glove.gameObject) != 158 ||
                 LocalFileId(createPanel) != 5274 || LocalFileId(createPanel.gameObject) != 430 ||
                 !shovel.gameObject.activeSelf || shovel.gameObject.activeInHierarchy ||
                 !glove.gameObject.activeInHierarchy || !createPanel.gameObject.activeInHierarchy ||
                 adapter.BoundShovel != shovel || adapter.BoundGlove != glove || adapter.BoundCreatePanel != createPanel)
-                throw new InvalidOperationException("Canvas/UIManager/inactive Battle provider, BattleUI/LastStand properties, original Shovel/Glove/CreatePanel identities or active-parent states changed.");
+                throw new InvalidOperationException("Canvas/UIManager/inactive Battle provider, LastStand capability, original Shovel/Glove/CreatePanel identities or active-parent states changed.");
 
             MonoBehaviour[] providers = canvas.GetComponentsInChildren<MonoBehaviour>(true)
                 .Where(component => component is IBattleEntryPresentation).ToArray();

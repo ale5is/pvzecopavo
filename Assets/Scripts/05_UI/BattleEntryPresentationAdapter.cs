@@ -11,12 +11,26 @@ public sealed class BattleEntryPresentationAdapter : MonoBehaviour, IBattleEntry
     [SerializeField] private CreatePanel createPanel;
     [SerializeField] private GameObject lastStandButton;
 
-    public GameObject BattleRoot => gameObject;
-    public GameObject LastStandButton => lastStandButton;
+    public bool HasLastStandButton => lastStandButton != null;
     public Shovel BoundShovel => shovel;
     public Glove BoundGlove => glove;
     public CreatePanel BoundCreatePanel => createPanel;
-    public GameObject BoundLastStandButton => lastStandButton;
+
+    public void SetBattleRootActive(bool active)
+    {
+        gameObject.SetActive(active);
+    }
+
+    public void SetBattleRootScale(Vector3 scale)
+    {
+        transform.localScale = scale;
+    }
+
+    public void SetLastStandButtonActive(bool active)
+    {
+        if (lastStandButton != null)
+            lastStandButton.SetActive(active);
+    }
 
     public void OpenBattleUI()
     {
