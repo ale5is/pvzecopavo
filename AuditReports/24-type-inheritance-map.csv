@@ -49,6 +49,7 @@ Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,GameManagerSeedB
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,TestPersistenceContext,ISeedBankPersistenceContext,10
 Assets/Editor/GameplayManagersInspectorMigration.cs,GameplayManagersInspectorMigration,,18
 Assets/Editor/GameplayManagersInspectorMigration.cs,ManagerEntry,,34
+Assets/Editor/GameplayPlacementCombatSmokeTest.cs,GameplayPlacementCombatSmokeTest,,20
 Assets/Editor/GameplayUISceneMigration.cs,GameplayUISceneMigration,,18
 Assets/Editor/GameplayWorldSceneMigration.cs,GameplayWorldSceneMigration,,11
 Assets/Editor/GameSettingsStoreMigration.cs,GameSettingsStoreMigration,,11
@@ -116,7 +117,7 @@ Assets/Editor/PvPSelectorPresentationMigration.cs,PvPSelectorPresentationMigrati
 Assets/Editor/ReConnectPresentationMigration.cs,ReConnectPresentationMigration,,17
 Assets/Editor/ResidualSceneRootsMigration.cs,ResidualSceneRootsMigration,,18
 Assets/Editor/SceneOwnershipReferenceAudit.cs,SceneOwnershipReferenceAudit,,17
-Assets/Editor/SceneRuntimeReadinessSmokeTest.cs,SceneRuntimeReadinessSmokeTest,,19
+Assets/Editor/SceneRuntimeReadinessSmokeTest.cs,SceneRuntimeReadinessSmokeTest,,21
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,SeedBankAuxiliaryPresentationMigration,,19
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,TransformSnapshot,,25
 Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,SeedBankCardPlacementCancellationMigration,,8
@@ -611,11 +612,11 @@ Assets/Scripts/01_Gameplay/World/LVManager.cs,LVManager,MonoBehaviour,9
 Assets/Scripts/01_Gameplay/World/MapBase.cs,MapBase,MonoBehaviour,7
 Assets/Scripts/01_Gameplay/World/MapCloud.cs,MapCloud,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/MapInfoIcon.cs,MapInfoIcon,MonoBehaviour,4
-Assets/Scripts/01_Gameplay/World/MapManager.cs,MapManager,MonoBehaviour,6
+Assets/Scripts/01_Gameplay/World/MapManager.cs,MapManager,MonoBehaviour,7
 Assets/Scripts/01_Gameplay/World/MapWall.cs,MapWall,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/World/Obstacle.cs,Obstacle,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/PoolCleaner.cs,PoolCleaner,LawnMower,1
-Assets/Scripts/01_Gameplay/World/PoolManager.cs,PoolManager,,4
+Assets/Scripts/01_Gameplay/World/PoolManager.cs,PoolManager,,5
 Assets/Scripts/01_Gameplay/World/Portal.cs,Portal,MonoBehaviour,5
 Assets/Scripts/01_Gameplay/World/PortalController.cs,PortalController,MonoBehaviour,6
 Assets/Scripts/01_Gameplay/World/Puddle.cs,Puddle,MonoBehaviour,6

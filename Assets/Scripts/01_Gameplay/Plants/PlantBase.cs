@@ -193,7 +193,11 @@ public abstract class PlantBase : MonoBehaviour
 				BrightCoroutine = StartCoroutine(BrightnessEffect(1.5f, null));
 			}
 			hp = value;
-			CreatePanel.Instance.ChangeHp(this, null);
+			// CreatePanel is an optional editor/presentation surface. Gameplay HP
+			// initialization and damage must remain valid when that panel is not
+			// loaded (for example, in the additive gameplay-only scene set).
+			if (CreatePanel.Instance != null)
+				CreatePanel.Instance.ChangeHp(this, null);
 		}
 	}
 

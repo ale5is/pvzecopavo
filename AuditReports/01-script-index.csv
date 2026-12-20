@@ -33,7 +33,8 @@ Assets/Editor/GameManagerBootSceneMigration.cs,8991,1,7,0,7,0,0,0,0,0,3,1,0
 Assets/Editor/GameManagerChooseSavePresentationMigration.cs,9172,2,5,0,0,0,0,0,0,0,2,3,0
 Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,8440,2,8,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,7570,2,4,0,6,6,0,0,0,0,12,0,0
-Assets/Editor/GameplayManagersInspectorMigration.cs,21599,2,14,0,1,0,0,0,0,0,1,4,0
+Assets/Editor/GameplayManagersInspectorMigration.cs,22018,2,14,0,1,0,0,0,0,0,1,4,0
+Assets/Editor/GameplayPlacementCombatSmokeTest.cs,21683,1,4,0,8,4,0,0,2,0,6,2,0
 Assets/Editor/GameplayUISceneMigration.cs,11853,1,10,0,1,0,0,0,0,0,4,5,0
 Assets/Editor/GameplayWorldSceneMigration.cs,11577,1,8,0,0,0,0,0,0,0,6,1,0
 Assets/Editor/GameSettingsStoreMigration.cs,5824,1,4,0,0,0,0,0,0,0,9,0,0
@@ -80,7 +81,7 @@ Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
 Assets/Editor/ReConnectPresentationMigration.cs,12609,1,7,2,8,0,0,0,0,0,2,0,0
 Assets/Editor/ResidualSceneRootsMigration.cs,20653,1,13,0,3,2,0,0,0,0,7,10,0
 Assets/Editor/SceneOwnershipReferenceAudit.cs,16350,1,9,0,7,0,0,0,0,0,0,0,0
-Assets/Editor/SceneRuntimeReadinessSmokeTest.cs,30132,1,7,0,9,1,0,0,0,0,13,16,0
+Assets/Editor/SceneRuntimeReadinessSmokeTest.cs,42064,1,7,0,10,2,0,0,0,0,15,16,0
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,29412,2,16,0,2,0,0,0,0,0,1,14,0
 Assets/Editor/SeedBankCardPlacementCancellationMigration.cs,8633,2,7,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankCardSelectionServiceMigration.cs,4748,2,1,0,0,0,0,0,0,0,0,0,0
@@ -116,7 +117,7 @@ Assets/Scripts/00_Core/AudioConf.cs,5575,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/AudioManager.cs,21894,1,22,2,0,11,2,0,1,2,0,3,0
 Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs,692,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/Booty.cs,6428,1,12,1,0,1,0,0,1,2,3,2,0
-Assets/Scripts/00_Core/CameraControl.cs,6199,1,15,3,0,8,0,0,5,0,0,0,0
+Assets/Scripts/00_Core/CameraControl.cs,6277,1,16,3,0,8,0,0,5,0,0,0,0
 Assets/Scripts/00_Core/ChangeUser.cs,2511,1,5,3,0,0,0,0,0,1,2,0,0
 Assets/Scripts/00_Core/ChatTextHistoryPresentationRegistry.cs,1227,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/ChooseSave.cs,7843,1,15,3,0,0,0,0,0,0,17,0,0
@@ -214,7 +215,7 @@ Assets/Scripts/00_Core/NormalSpriteCatalog.cs,1461,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/OutChatMessagePresentationRegistry.cs,1290,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/OverPanelPresentationRegistry.cs,1275,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/PerformanceMode.cs,11599,2,6,0,0,0,0,0,0,0,0,9,0
-Assets/Scripts/00_Core/PlantManager.cs,16618,1,24,4,0,0,1,0,2,0,1,3,1
+Assets/Scripts/00_Core/PlantManager.cs,16625,1,24,4,0,0,0,0,2,0,1,3,1
 Assets/Scripts/00_Core/PlantManagerSeedBankContextRegistry.cs,755,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/PlantWeatherEffectsRegistry.cs,975,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/PlayerManagerSeedBankContextRegistry.cs,760,1,3,0,0,0,0,0,0,0,0,0,0
@@ -242,7 +243,7 @@ Assets/Scripts/00_Core/WeatherPresentationRegistry.cs,895,1,3,0,0,0,0,0,0,0,0,0,
 Assets/Scripts/00_Core/WeatherStateRegistry.cs,607,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/WeatherWorldPresentationRegistry.cs,1058,1,3,0,0,2,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/WorldLightingPresentationRegistry.cs,715,1,3,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/00_Core/ZombieManager.cs,79913,1,56,3,0,0,4,0,18,0,0,5,3
+Assets/Scripts/00_Core/ZombieManager.cs,79941,1,56,3,0,0,0,0,18,0,0,5,3
 Assets/Scripts/01_Gameplay/DropCardRegistryService.cs,2227,2,6,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/DropCardSpawnService.cs,3129,3,4,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/SeedBankCardSelectionService.cs,3342,2,0,0,0,0,0,0,0,0,0,0,0
@@ -433,7 +434,7 @@ Assets/Scripts/01_Gameplay/CombatEffects/ArmDropEF.cs,3196,1,3,1,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/CombatEffects/ArmDropParticle.cs,562,1,2,0,0,0,0,0,0,0,0,1,0
 Assets/Scripts/01_Gameplay/CombatEffects/Basketball.cs,5106,1,4,1,0,0,0,0,3,0,0,5,0
 Assets/Scripts/01_Gameplay/CombatEffects/BigGreenStar.cs,4875,1,8,0,0,0,0,0,2,0,0,6,0
-Assets/Scripts/01_Gameplay/CombatEffects/BulletBase.cs,13705,1,9,1,0,0,0,0,3,0,0,6,0
+Assets/Scripts/01_Gameplay/CombatEffects/BulletBase.cs,13762,1,9,1,0,0,0,0,3,0,0,6,0
 Assets/Scripts/01_Gameplay/CombatEffects/BulletPult.cs,10038,1,5,1,0,0,0,0,2,0,0,10,0
 Assets/Scripts/01_Gameplay/CombatEffects/Butter.cs,467,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/CombatEffects/Cage.cs,3571,1,6,0,0,3,0,0,1,5,0,1,0
@@ -455,7 +456,7 @@ Assets/Scripts/01_Gameplay/CombatEffects/JalapenoBoom.cs,1753,1,2,0,0,1,0,0,0,0,
 Assets/Scripts/01_Gameplay/CombatEffects/JalapenoFire.cs,1040,1,3,0,0,0,0,0,0,3,0,3,0
 Assets/Scripts/01_Gameplay/CombatEffects/LVStartEF.cs,1658,1,9,2,0,0,0,0,0,3,0,1,0
 Assets/Scripts/01_Gameplay/CombatEffects/MelonParticle.cs,363,1,2,1,0,0,0,0,0,0,0,0,0
-Assets/Scripts/01_Gameplay/CombatEffects/Melt.cs,2156,1,2,0,0,1,0,0,1,0,0,1,0
+Assets/Scripts/01_Gameplay/CombatEffects/Melt.cs,2106,1,2,0,0,1,0,0,1,0,0,1,0
 Assets/Scripts/01_Gameplay/CombatEffects/MeltPea.cs,6341,1,10,0,0,7,0,0,1,1,0,6,0
 Assets/Scripts/01_Gameplay/CombatEffects/NutParticle.cs,359,1,2,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/CombatEffects/Pea.cs,6661,1,9,0,0,2,3,0,1,0,0,16,0
@@ -468,7 +469,7 @@ Assets/Scripts/01_Gameplay/CombatEffects/ShroomPuff.cs,3691,1,7,0,0,0,0,0,2,0,0,
 Assets/Scripts/01_Gameplay/CombatEffects/ShrromCircleParticle.cs,392,1,2,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/CombatEffects/SnowPea.cs,5504,1,9,0,0,2,1,0,0,0,0,11,0
 Assets/Scripts/01_Gameplay/CombatEffects/SnowpeaParticle.cs,595,1,2,1,0,0,0,0,0,0,0,0,0
-Assets/Scripts/01_Gameplay/CombatEffects/Splash.cs,993,1,2,0,0,0,0,0,1,0,0,1,0
+Assets/Scripts/01_Gameplay/CombatEffects/Splash.cs,975,1,2,0,0,0,0,0,1,0,0,1,0
 Assets/Scripts/01_Gameplay/CombatEffects/Star.cs,4680,1,7,0,0,0,0,0,2,0,0,6,0
 Assets/Scripts/01_Gameplay/CombatEffects/StarParticle.cs,589,1,2,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/CombatEffects/Thron.cs,3561,1,7,0,0,1,0,0,0,0,0,4,0
@@ -513,7 +514,7 @@ Assets/Scripts/01_Gameplay/Plants/Mint.cs,2354,1,8,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/Plants/MoonTombStone.cs,1865,1,8,0,0,2,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/Plants/PeaShooter.cs,2132,1,7,0,0,0,1,0,0,0,0,1,0
 Assets/Scripts/01_Gameplay/Plants/PlantAnimEvent.cs,576,1,5,1,0,0,0,0,0,0,0,1,0
-Assets/Scripts/01_Gameplay/Plants/PlantBase.cs,51352,1,100,0,0,27,1,0,5,4,0,16,1
+Assets/Scripts/01_Gameplay/Plants/PlantBase.cs,51613,1,100,0,0,27,0,0,5,4,0,16,1
 Assets/Scripts/01_Gameplay/Plants/Plantern.cs,1670,1,6,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/Plants/PlantPlacementRules.cs,3584,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/Plants/PlantPlacementService.cs,17828,2,5,0,0,0,0,0,1,0,0,1,0
@@ -553,7 +554,7 @@ Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,12193,1,19,1,0,0,0,0,0,0,10,4
 Assets/Scripts/01_Gameplay/World/CustomMapPanelPresentationAdapter.cs,828,1,0,0,0,0,0,0,0,0,0,0,8
 Assets/Scripts/01_Gameplay/World/CustomTile.cs,6310,1,7,1,0,0,0,0,2,0,0,3,0
 Assets/Scripts/01_Gameplay/World/CustomYard.cs,27081,1,20,0,0,12,3,0,4,0,1,11,0
-Assets/Scripts/01_Gameplay/World/FallHail.cs,5161,1,4,1,0,0,6,0,0,0,0,2,0
+Assets/Scripts/01_Gameplay/World/FallHail.cs,5187,1,4,1,0,0,6,0,0,0,0,2,0
 Assets/Scripts/01_Gameplay/World/FlagMeter.cs,14588,1,12,2,0,0,0,0,0,0,0,0,1
 Assets/Scripts/01_Gameplay/World/FlagMeterViewAdapter.cs,1416,1,0,0,0,0,0,0,0,0,0,0,12
 Assets/Scripts/01_Gameplay/World/Fog.cs,7600,2,15,1,0,11,0,0,0,0,0,3,0
@@ -577,22 +578,22 @@ Assets/Scripts/01_Gameplay/World/Lightning.cs,3925,1,2,0,0,1,0,0,1,2,0,0,0
 Assets/Scripts/01_Gameplay/World/LV.cs,303761,1,143,2,2,1,0,0,0,0,213,0,0
 Assets/Scripts/01_Gameplay/World/LVFlag.cs,825,1,4,0,0,1,0,0,0,0,0,2,0
 Assets/Scripts/01_Gameplay/World/LVInfo.cs,405,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/01_Gameplay/World/LvItemManager.cs,10342,1,23,2,0,0,6,0,2,0,0,6,0
+Assets/Scripts/01_Gameplay/World/LvItemManager.cs,10589,1,23,2,0,0,3,0,2,0,0,6,0
 Assets/Scripts/01_Gameplay/World/LVManager.cs,86500,1,62,2,0,24,0,0,3,0,46,1,3
 Assets/Scripts/01_Gameplay/World/MapBase.cs,16511,1,28,0,0,1,0,0,0,0,1,0,4
 Assets/Scripts/01_Gameplay/World/MapCloud.cs,2780,1,6,1,0,0,0,0,0,0,0,1,0
 Assets/Scripts/01_Gameplay/World/MapInfoIcon.cs,376,1,1,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/01_Gameplay/World/MapManager.cs,40366,1,62,2,0,2,0,0,35,0,2,6,0
+Assets/Scripts/01_Gameplay/World/MapManager.cs,41084,1,62,2,0,2,0,0,35,0,2,6,0
 Assets/Scripts/01_Gameplay/World/MapWall.cs,437,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/World/Obstacle.cs,956,1,6,3,0,0,0,0,0,0,0,1,0
 Assets/Scripts/01_Gameplay/World/PoolCleaner.cs,922,1,4,0,0,0,0,0,0,4,0,0,0
-Assets/Scripts/01_Gameplay/World/PoolManager.cs,4216,1,6,0,0,0,4,0,0,0,0,0,0
+Assets/Scripts/01_Gameplay/World/PoolManager.cs,5335,1,8,0,0,0,4,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/World/Portal.cs,3511,1,6,1,0,0,0,0,0,3,0,3,0
 Assets/Scripts/01_Gameplay/World/PortalController.cs,7463,1,8,0,0,1,0,0,2,0,0,2,0
 Assets/Scripts/01_Gameplay/World/Puddle.cs,4343,1,6,0,0,7,0,0,1,0,0,0,0
 Assets/Scripts/01_Gameplay/World/Roof.cs,15587,1,14,0,0,12,5,0,2,0,0,10,0
 Assets/Scripts/01_Gameplay/World/Silvercoin.cs,609,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/01_Gameplay/World/SkyManager.cs,54975,1,42,4,0,13,6,0,2,3,9,3,2
+Assets/Scripts/01_Gameplay/World/SkyManager.cs,55855,1,44,4,0,13,6,0,2,3,9,3,2
 Assets/Scripts/01_Gameplay/World/Sled.cs,2483,1,6,0,0,4,0,0,0,6,0,0,0
 Assets/Scripts/01_Gameplay/World/Snow.cs,6210,1,8,0,0,11,0,0,1,0,0,0,0
 Assets/Scripts/01_Gameplay/World/SteelWheel.cs,2992,1,5,1,0,0,0,0,4,0,0,1,0
@@ -600,7 +601,7 @@ Assets/Scripts/01_Gameplay/World/SubLv.cs,1351,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/World/SwampFront.cs,11364,1,6,0,0,1,2,0,2,0,0,6,0
 Assets/Scripts/01_Gameplay/World/SwampStone.cs,1982,1,5,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/World/Timetable.cs,9973,1,15,4,0,0,0,0,0,0,12,0,2
-Assets/Scripts/01_Gameplay/World/Vase.cs,9381,1,13,3,0,3,1,0,0,4,0,1,0
+Assets/Scripts/01_Gameplay/World/Vase.cs,9650,1,13,3,0,3,1,0,0,4,0,1,0
 Assets/Scripts/01_Gameplay/World/WeatherWorldPresentationAdapter.cs,1618,1,3,3,0,0,0,0,0,0,0,0,7
 Assets/Scripts/01_Gameplay/World/WorldLightingPresentationAdapter.cs,548,1,3,3,0,0,0,0,0,0,0,0,2
 Assets/Scripts/01_Gameplay/Zombies/BalloonZombie.cs,2762,1,8,0,0,2,0,0,0,1,0,0,0
