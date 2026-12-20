@@ -92,3 +92,22 @@ The Editor Play Mode scene/runtime smoke test is recorded in
 `CONTINUATION_STATUS.md`. These Player builds prove compilation and packaging,
 not Windows Player gameplay or Android device compatibility. The remote Actions
 workflow above remains unrun for the current branch.
+
+## Rebuild after GameplayWorld Inspector/runtime ownership migration — 2026-12-20
+
+The same disposable sandbox was synchronized to commit `c7af575bdb7649894c7e2e51479fb782bc8cdefb` before rebuilding with Unity `2022.3.62f3`. The original checkout and its `Library` remained untouched.
+
+| Target | BuildCI result | Reported build size | Output | SHA-256 |
+|---|---|---:|---|---|
+| Windows x64 | Succeeded; 0 errors, 12 warnings | 350,466,411 bytes | `Builds/Windows/PAVOPVZ.exe` (666,624 bytes) + `PAVOPVZ_Data` | `4786BADDB8750DEEC6DE768F86ED0FBFF3B633AD398E08A944300C2CB3E8F936` |
+| Android | Succeeded; 0 errors, 26 warnings | 1,200,067,736 bytes | `Builds/Android/PAVOPVZ.apk` (144,911,011 bytes) | `096AAD2298F9FE06B696AC7018B8A266A69D8C46F2F1A13951A9BAC4D11E85F0` |
+
+Fresh APK inspection reconfirmed package `com.PavoAuditSandbox.CanvasReadiness`, `minSdkVersion=22`, `targetSdkVersion=36`, and both `armeabi-v7a` and `arm64-v8a`. `zipalign -c -v 4` passed for all APK entries. `apksigner verify --verbose --print-certs` passed v1 and v2; the signer remains the Android Debug certificate (SHA-256 `2364dcc5e2b7bb641ba160491811f2284c7924b46b300e4e6e3d58e1ea920b98`), not a release key. `adb devices -l` returned no connected devices.
+
+Post-build Editor verification on the same synchronized sandbox:
+
+- `SceneRuntimeReadinessSmokeTest.BootAndGameplayWorldLoadRequiredScenesAndBothCanvasesHaveUsableGeometry`: **1/1 PASS** in Play Mode. It loaded `level0` and all nine additive scenes, reached `FrontendCatalogSceneBootstrap.IsReady` and `GameManager.IsStartupReady`, checked both Canvases, verified the individual GameplayWorld Inspector targets and shared `RuntimeObjects`, then confirmed an active pooled `PeaParticle` is destroyed by runtime cleanup without destroying the five manager targets.
+- Fresh `ProjectAuditRunner.RunBatch`: exited batchmode successfully. `GameplayWorldSceneMigration`, `ManagersServiceOwnershipSplitMigration` and `GameplayManagersInspectorMigration.ValidateCurrentProject` passed along with the registered migration validators. Inventory: 774 MonoScripts, 250/250 prefabs, 13/13 scenes, 0 Missing Scripts, 2 missing serialized references already documented (Zombie_boss staging SWF and Zombie_digger prefab SWF), 186 persistent UnityEvents and 0 unresolved target methods.
+- Python Tools suite: **893/893 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` passed.
+
+A separate headless Windows Player startup was attempted only as a process check; `-nographics` selected `NullGfxDevice` and emitted unsupported-shader errors, so it is **not** counted as visual or gameplay validation. No Android device, real GPU visual pass, full level-playthrough, or two-Player LAN/Relay session was available. These remain separate validation gates; successful Player builds and the focused Editor Play Mode smoke do not replace them.
