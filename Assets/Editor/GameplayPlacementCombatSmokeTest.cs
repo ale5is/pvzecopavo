@@ -501,6 +501,7 @@ public sealed class GameplayPlacementCombatSmokeTest
         VerifyRepeaterAndSnowProjectileFamilies(
             firstMap, target, targetCollider, playerName, existingZombies);
         yield return VerifyMelonPultFamily(firstMap, target, targetCollider, playerName, existingZombies);
+        VerifyGatlingPeaSixShot(firstMap, target, playerName, existingZombies);
 
         Debug.Log("[GameplayPlacementCombatSmokeTest] Pea event entry/Physics2D/pool reuse PASS; " +
             "line=" + combatLine +
@@ -1041,6 +1042,110 @@ public sealed class GameplayPlacementCombatSmokeTest
         {
             Time.captureDeltaTime = previousCaptureDeltaTime;
         }
+    }
+
+    private static void VerifyGatlingPeaSixShot(
+        MapBase map, ZombieBase primaryTarget, string playerName, IReadOnlyList<ZombieBase> existingZombies)
+    {
+        PlantBase gatlingPlant = PlantManager.Instance.GetNewPlant(PlantType.GatlingPea);
+        Assert.IsNotNull(gatlingPlant, "PlantManager could not create the GatlingPea prefab.");
+        ZombieBase gatlingTarget = existingZombies.FirstOrDefault(zombie => zombie != null &&
+            zombie != primaryTarget && zombie is Zombie && zombie.gameObject.activeSelf && zombie.Hp > 0 &&
+            zombie.CurrMap == map && zombie.CurrLine != primaryTarget.CurrLine &&
+            HasFreePlantGrid(map, gatlingPlant, zombie));
+        Assert.IsNotNull(gatlingTarget,
+            "GatlingPea six-shot regression requires a second live same-map zombie on a line with a free grid.");
+        Grid gatlingGrid = map.GridList
+            .Where(candidate => candidate != null && candidate.Point.y == gatlingTarget.CurrLine &&
+                candidate.Position.x < gatlingTarget.transform.position.x - 0.5f &&
+                !candidate.isWaterGrid && !candidate.isHavePuddle && !candidate.isHardGrid &&
+                !candidate.isEmpty && !candidate.isOccupied && candidate.IceRoadNum == 0 &&
+                !candidate.HaveGraveStone && !candidate.HaveCrater &&
+                (candidate.Vases == null || candidate.Vases.Count == 0) && candidate.CurrPlantBase == null &&
+                PlantPlacementRules.CanPlaceOnGrid(gatlingPlant, candidate, false))
+            .Where(candidate => ZombieManager.Instance.GetZombieByLineMinDisCanNoCollGet(
+                candidate.Point.y, candidate.Position, false, false) == gatlingTarget)
+            .OrderByDescending(candidate => candidate.Position.x)
+            .FirstOrDefault();
+        Assert.IsNotNull(gatlingGrid, "The selected GatlingPea target has no valid free placement grid.");
+        Assert.IsTrue(SeedBank.Instance.CheckPlant(gatlingPlant, gatlingGrid, -2, playerName),
+            "SeedBank.CheckPlant rejected the GatlingPea test grid.");
+        Assert.IsTrue(SeedBank.Instance.PlantConfirm(gatlingPlant, gatlingGrid, -2, 0, playerName),
+            "SeedBank.PlantConfirm failed to place GatlingPea.");
+        gatlingPlant.GoAwake(synClient: true);
+        PlantAnimEvent eventReceiver = gatlingPlant.GetComponentInChildren<PlantAnimEvent>(true);
+        Assert.IsNotNull(eventReceiver, "GatlingPea prefab is missing PlantAnimEvent.");
+        Animator eventAnimator = eventReceiver.GetComponent<Animator>();
+        Assert.IsNotNull(eventAnimator, "GatlingPea PlantAnimEvent must share its Animator object.");
+        eventAnimator.enabled = false;
+
+        HashSet<Pea> peasBefore = new HashSet<Pea>(
+            Resources.FindObjectsOfTypeAll<Pea>().Where(pea => pea != null &&
+                pea.gameObject.scene.IsValid() && pea.gameObject.activeInHierarchy));
+        for (int shot = 0; shot < 6; shot++)
+            gatlingPlant.SpecialAnimEvent1();
+        Pea[] sixPeas = Resources.FindObjectsOfTypeAll<Pea>()
+            .Where(pea => pea != null && pea.gameObject.scene.IsValid() &&
+                pea.gameObject.activeInHierarchy && !peasBefore.Contains(pea))
+            .ToArray();
+        Assert.AreEqual(6, sixPeas.Length,
+            "Six explicit GatlingPea animation events must create six distinct active Pea instances.");
+        FieldInfo shootNum = typeof(GatlingPea).GetField(
+            "ShootNum", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo peaCurrLine = typeof(BulletBase).GetField(
+            "CurrLine", BindingFlags.Instance | BindingFlags.NonPublic);
+        MethodInfo peaTrigger = typeof(BulletBase).GetMethod(
+            "TriggerEnter", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(shootNum, "GatlingPea six-shot counter is unavailable.");
+        Assert.IsNotNull(peaCurrLine, "BulletBase current line is unavailable for GatlingPea verification.");
+        Assert.IsNotNull(peaTrigger, "BulletBase production TriggerEnter handler is unavailable for GatlingPea.");
+        Assert.AreEqual(0, (int)shootNum.GetValue(gatlingPlant),
+            "GatlingPea did not reset ShootNum after its sixth shot.");
+
+        bool targetColliderWasEnabled = gatlingTarget.collider2d.enabled;
+        gatlingTarget.collider2d.enabled = true;
+        int hpBefore = gatlingTarget.Hp;
+        foreach (Pea pea in sixPeas)
+        {
+            Assert.AreEqual(gatlingTarget.CurrLine, (int)peaCurrLine.GetValue(pea),
+                "GatlingPea emitted a projectile on the wrong line.");
+            Assert.IsTrue(pea.gameObject.activeSelf,
+                "A GatlingPea projectile was deactivated before its exact target impact was measured.");
+            pea.transform.position = gatlingTarget.collider2d.bounds.center;
+            peaTrigger.Invoke(pea, new object[] { gatlingTarget.collider2d });
+            Assert.IsTrue((bool)typeof(BulletBase).GetField(
+                    "isHit", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(pea),
+                "GatlingPea projectile did not enter its production hit state.");
+            Assert.IsFalse(pea.gameObject.activeSelf,
+                "A GatlingPea projectile remained active after its measured impact.");
+            Assert.IsTrue(PoolManager.Instance.poolDataDic.TryGetValue(
+                    GameManager.Instance.GameConf.Pea, out var peaPool) &&
+                peaPool != null && peaPool.Contains(pea.gameObject),
+                "A GatlingPea projectile was not returned to the Pea pool.");
+        }
+        Assert.AreEqual(hpBefore - 120, gatlingTarget.Hp,
+            "GatlingPea's six projectiles did not apply exactly 120 total damage.");
+        GameObject reacquired = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Pea);
+        Assert.AreSame(sixPeas[sixPeas.Length - 1].gameObject, reacquired,
+            "GatlingPea's final projectile was not the next object reacquired from the Pea pool.");
+        PoolManager.Instance.PushObj(GameManager.Instance.GameConf.Pea, reacquired);
+        gatlingTarget.collider2d.enabled = targetColliderWasEnabled;
+
+        Debug.Log("[GameplayPlacementCombatSmokeTest] GatlingPea six-shot PASS; " +
+            "shots=6; totalDamage=120; shootNumReset=True; exactPoolReuse=True");
+    }
+
+    private static bool HasFreePlantGrid(MapBase map, PlantBase plant, ZombieBase target)
+    {
+        return map.GridList.Any(candidate => candidate != null && candidate.Point.y == target.CurrLine &&
+            candidate.Position.x < target.transform.position.x - 0.5f &&
+            !candidate.isWaterGrid && !candidate.isHavePuddle && !candidate.isHardGrid &&
+            !candidate.isEmpty && !candidate.isOccupied && candidate.IceRoadNum == 0 &&
+            !candidate.HaveGraveStone && !candidate.HaveCrater &&
+            (candidate.Vases == null || candidate.Vases.Count == 0) && candidate.CurrPlantBase == null &&
+            PlantPlacementRules.CanPlaceOnGrid(plant, candidate, false) &&
+            ZombieManager.Instance.GetZombieByLineMinDisCanNoCollGet(
+                candidate.Point.y, candidate.Position, false, false) == target);
     }
 
     private static void SimulateProjectileContact(Pea projectile, Collider2D targetCollider)
