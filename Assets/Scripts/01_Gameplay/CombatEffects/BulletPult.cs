@@ -142,24 +142,9 @@ public abstract class BulletPult : MonoBehaviour
 		percentSpeed = Speed / (lastTargetPos - this.startPos).magnitude;
 		MapBase nearestMap = MapManager.Instance.GetNearestMap(startPos);
 		int windScale = SkyManager.Instance.WindScale;
-		float num = 1f;
-		if (windScale > 0)
-		{
-			windRate = (float)windScale * 0.05f;
-			if (windRate > 0.25f)
-			{
-				windRate = 0.25f;
-			}
-			if (IsFacingLeft == SkyManager.Instance.WindTowardRight)
-			{
-				windRate = 0f - windRate;
-			}
-			if (nearestMap.IsFacingLeft)
-			{
-				windRate = 0f - windRate;
-			}
-			num += windRate;
-		}
+			windRate = CalculateWindRate(
+				windScale, IsFacingLeft, SkyManager.Instance.WindTowardRight, nearestMap.IsFacingLeft);
+			float num = 1f + windRate;
 		percentSpeed *= num;
 		if (percentSpeed > Speed / 6f)
 		{
@@ -170,6 +155,19 @@ public abstract class BulletPult : MonoBehaviour
 		base.transform.SetParent(nearestMap.transform);
 		Shadow = base.transform.Find("Shadow");
 	}
+
+		private static float CalculateWindRate(int windScale, bool isFacingLeft, bool windTowardRight, bool mapFacingLeft)
+		{
+			if (windScale <= 0)
+				return 0f;
+
+			float rate = Mathf.Min(windScale * 0.05f, 0.25f);
+			if (isFacingLeft == windTowardRight)
+				rate = -rate;
+			if (mapFacingLeft)
+				rate = -rate;
+			return rate;
+		}
 
 	protected virtual int AttackValueHandle(int Value)
 	{

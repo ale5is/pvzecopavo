@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -20,6 +21,26 @@ using UnityEngine.TestTools;
 public sealed class GameplayPlacementCombatSmokeTest
 {
     private const string SandboxRootEnvironmentVariable = "PVZ_SCENE_RUNTIME_SMOKE_ROOT";
+
+    [Test]
+    public void PultWindRateResetsWhenReusedProjectileIsInitializedInCalmWeather()
+    {
+        MethodInfo calculateWindRate = typeof(BulletPult).GetMethod(
+            "CalculateWindRate", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.IsNotNull(calculateWindRate, "BulletPult wind-rate calculation is missing.");
+
+        float windyRate = (float)calculateWindRate.Invoke(null, new object[] { 5, false, true, false });
+        Assert.AreEqual(0.25f, windyRate, 0.0001f,
+            "Wind force should retain the production 0.05-per-level rate and 0.25 cap.");
+
+        float calmRate = (float)calculateWindRate.Invoke(null, new object[] { 0, false, true, false });
+        Assert.AreEqual(0f, calmRate, 0.0001f,
+            "A reused pult projectile must clear the previous life’s wind modifier when weather becomes calm.");
+
+        float reversedRate = (float)calculateWindRate.Invoke(null, new object[] { 2, false, false, false });
+        Assert.AreEqual(-0.1f, reversedRate, 0.0001f,
+            "Wind direction must reverse when it opposes the pult projectile direction.");
+    }
 
     [UnityTest]
     public IEnumerator RealLevelCanPlacePeashooterFirePeaDamageZombieAndReturnProjectileToPool()
@@ -109,7 +130,7 @@ public sealed class GameplayPlacementCombatSmokeTest
             yield return null;
         Assert.Greater(ZombieManager.Instance.GetZombieNum(), 0,
             "The first production wave did not spawn a zombie.");
-        VerifyPlantPlacementAndProjectileCombat(levelManager);
+        yield return VerifyPlantPlacementAndProjectileCombat(levelManager);
 
         FieldInfo selectedLevelId = typeof(LevelSelector).GetField(
             "CurrLvId", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -238,20 +259,11 @@ public sealed class GameplayPlacementCombatSmokeTest
             "The isolated test sandbox must not contain imported custom content.");
     }
 
-    private static void VerifyPlantPlacementAndProjectileCombat(LVManager levelManager)
+    private static IEnumerator VerifyPlantPlacementAndProjectileCombat(LVManager levelManager)
     {
         MapBase firstMap = MapManager.Instance.mapList.FirstOrDefault(map =>
             map != null && map.GridList != null && map.GridList.Count > 0);
         Assert.IsNotNull(firstMap, "StartGame did not create a map with initialized grid cells.");
-
-        ZombieBase target = ZombieManager.Instance.GetAllZombies().FirstOrDefault(zombie =>
-            zombie != null &&
-            !zombie.isHypno &&
-            zombie.CurrGrid != null &&
-            MapManager.Instance.GetCurrMap(zombie.transform.position) == firstMap &&
-            zombie.gameObject.CompareTag("Zombie"));
-        Assert.IsNotNull(target,
-            "The first production wave did not provide a hostile, collidable zombie on the first map.");
 
         PlantBase selectedPlant = PlantManager.Instance.GetNewPlant(PlantType.PeaShooter);
         Assert.IsNotNull(selectedPlant, "PlantManager could not create the configured Peashooter prefab.");
@@ -262,24 +274,58 @@ public sealed class GameplayPlacementCombatSmokeTest
         Assert.IsNotNull(selectedPlant.transform.Find("icetrap"),
             "The Peashooter prefab is missing the icetrap renderer hierarchy.");
 
-        Grid placementGrid = firstMap.GridList.FirstOrDefault(grid =>
+        List<ZombieBase> existingZombies = ZombieManager.Instance.GetAllZombies()
+            .Concat(ZombieManager.Instance.GetAllHypZombies())
+            .Where(zombie => zombie != null && zombie.gameObject.activeInHierarchy &&
+                zombie.Hp > 0 && zombie.State != ZombieState.Dead && zombie.CurrGrid != null &&
+                MapManager.Instance.GetCurrMap(zombie.transform.position) == firstMap)
+            .ToList();
+        var placementCandidate = firstMap.GridList
+            .Where(grid =>
             grid != null &&
-            grid.Point.y == target.CurrLine &&
-            grid.Position.x < target.transform.position.x - 1.5f &&
             !grid.isWaterGrid && !grid.isHavePuddle && !grid.isHardGrid &&
             !grid.isEmpty && !grid.isOccupied &&
             grid.IceRoadNum == 0 && !grid.HaveGraveStone && !grid.HaveCrater &&
             (grid.Vases == null || grid.Vases.Count == 0) &&
             grid.CurrPlantBase == null &&
-            PlantPlacementRules.CanPlaceOnGrid(selectedPlant, grid, false));
-        if (placementGrid == null)
+            PlantPlacementRules.CanPlaceOnGrid(selectedPlant, grid, false))
+            .Select(grid => new
+            {
+                Grid = grid,
+                Target = ZombieManager.Instance.GetZombieByLineMinDistance(
+                    grid.Point.y, grid.Position, false, false)
+            })
+            .Where(candidate => candidate.Target != null &&
+                candidate.Target.GetType() == typeof(Zombie) &&
+                candidate.Target.zombieType == ZombieType.NormalZombie &&
+                !candidate.Target.invincible && candidate.Target.Hp > 0 &&
+                candidate.Target.transform.position.x > candidate.Grid.Position.x + 1.5f)
+            .OrderBy(candidate => candidate.Target.transform.position.x - candidate.Grid.Position.x)
+            .FirstOrDefault();
+        Grid placementGrid = placementCandidate != null ? placementCandidate.Grid : null;
+        ZombieBase target = placementCandidate != null ? placementCandidate.Target : null;
+        if (placementGrid == null || target == null)
         {
             UnityEngine.Object.Destroy(selectedPlant.gameObject);
-            Assert.Fail("No valid grass cell exists to the left of a first-map hostile in the same lane. " +
-                "Target=" + target.name + "; line=" + target.CurrLine +
+            Assert.Fail("No valid Peashooter grass cell has a normal first-map zombie as its nearest target to the right. " +
                 "; mapFacingLeft=" + firstMap.IsFacingLeft +
                 "; grids=" + firstMap.GridList.Count);
         }
+
+        Dictionary<ZombieBase, ZombieState> pausedZombieStates = new Dictionary<ZombieBase, ZombieState>();
+        foreach (ZombieBase zombie in existingZombies)
+        {
+            if (zombie == null || zombie == target || zombie.State == ZombieState.Dead)
+                continue;
+            pausedZombieStates[zombie] = zombie.State;
+            zombie.State = ZombieState.Idel;
+        }
+        target.State = ZombieState.Idel;
+        FieldInfo targetHpField = typeof(ZombieBase).GetField(
+            "hp", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(targetHpField, "ZombieBase HP storage is unavailable for deterministic test isolation.");
+        targetHpField.SetValue(target, 10000);
+        int combatLine = target.CurrLine;
 
         string playerName = GameManager.Instance.LocalPlayerSave.playerName;
         Assert.IsTrue(SeedBank.Instance.CheckPlant(selectedPlant, placementGrid, -2, playerName),
@@ -297,7 +343,8 @@ public sealed class GameplayPlacementCombatSmokeTest
 
         // The selected level may be night-time; normal plants can legitimately
         // enter their random sleep state, and frost can trap any plant. Wake/thaw
-        // through the same public gameplay events before invoking the fire event.
+        // through the same public gameplay events before waiting for the real
+        // Peashooter Animator event to spawn its first projectile.
         if (selectedPlant.isSleeping)
             selectedPlant.GoAwake();
         FieldInfo iceTrapField = typeof(PlantBase).GetField(
@@ -310,14 +357,17 @@ public sealed class GameplayPlacementCombatSmokeTest
         Assert.IsFalse((bool)iceTrapField.GetValue(selectedPlant),
             "The Peashooter remained frozen after the production thaw event.");
 
+        Animator plantAnimator = selectedPlant.GetComponentInChildren<Animator>();
+        Assert.IsNotNull(plantAnimator, "The production Peashooter is missing its Animator.");
+        // Invoke the production animation-event entry point directly; disable
+        // autonomous animation events so only the measured shot can fire.
+        plantAnimator.enabled = false;
         Pea[] projectilesBeforeFire = Resources.FindObjectsOfTypeAll<Pea>()
             .Where(pea => pea != null && pea.gameObject.scene.IsValid() && pea.gameObject.activeInHierarchy)
             .ToArray();
         peaShooter.SpecialAnimEvent1();
         Pea projectile = Resources.FindObjectsOfTypeAll<Pea>().FirstOrDefault(pea =>
-            pea != null &&
-            pea.gameObject.scene.IsValid() &&
-            pea.gameObject.activeInHierarchy &&
+            pea != null && pea.gameObject.scene.IsValid() && pea.gameObject.activeInHierarchy &&
             !projectilesBeforeFire.Contains(pea));
         Assert.IsNotNull(projectile,
             "PeaShooter.SpecialAnimEvent1 did not spawn an active pooled Pea projectile.");
@@ -332,23 +382,152 @@ public sealed class GameplayPlacementCombatSmokeTest
         Collider2D targetCollider = target.collider2d;
         Assert.IsNotNull(targetCollider, "The target zombie has no root Collider2D.");
 
-        int hpBefore = target.Hp;
-        MethodInfo trigger = typeof(BulletBase).GetMethod(
-            "OnTriggerEnter2D", BindingFlags.Instance | BindingFlags.NonPublic);
-        Assert.IsNotNull(trigger, "BulletBase Unity trigger callback is missing.");
-        trigger.Invoke(projectile, new object[] { targetCollider });
-        int hpAfterHit = target.Hp;
-        Assert.Less(hpAfterHit, hpBefore,
-            "The production Pea trigger path did not damage the hostile zombie.");
-        Assert.IsFalse(projectile.gameObject.activeSelf,
-            "The hit projectile was not returned to the pool.");
+        Assert.IsTrue(targetCollider.enabled,
+            "The target zombie collider is disabled. active=" + target.gameObject.activeInHierarchy +
+            "; state=" + target.State + "; hp=" + target.Hp +
+            "; type=" + target.zombieType + "; line=" + target.CurrLine +
+            "; targetPos=" + target.transform.position + "; plantGrid=" + placementGrid.Position);
+        Assert.IsTrue(targetCollider.isTrigger,
+            "The production zombie collider must remain a trigger for projectile contacts.");
+        CircleCollider2D projectileCollider = projectile.GetComponent<CircleCollider2D>();
+        Assert.IsNotNull(projectileCollider, "The Pea prefab is missing its CircleCollider2D.");
+        Assert.IsTrue(projectileCollider.enabled, "The Pea collider is disabled after pool acquisition.");
+        Assert.IsFalse(projectileCollider.isTrigger,
+            "The Pea prefab's solid collider contract changed unexpectedly.");
+        Rigidbody2D projectileBody = projectile.GetComponent<Rigidbody2D>();
+        Assert.IsNotNull(projectileBody, "The Pea prefab is missing its Rigidbody2D.");
+        Assert.AreEqual(RigidbodyType2D.Kinematic, projectileBody.bodyType,
+            "The Pea prefab must retain its kinematic movement body.");
 
-        int zombieCountBeforeDeath = ZombieManager.Instance.GetZombieNum();
+        FieldInfo projectileHitState = typeof(BulletBase).GetField(
+            "isHit", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(projectileHitState, "BulletBase hit state is unavailable for physics verification.");
+        int hpBefore = target.Hp;
+        Vector3 projectileStart = projectile.transform.position;
+        bool projectileMoved = false;
+        for (int frame = 0; frame < 4 && !projectileMoved; frame++)
+        {
+            yield return null;
+            projectileMoved = (projectile.transform.position - projectileStart).sqrMagnitude > 0.01f;
+        }
+        SimulateProjectileContact(projectile, targetCollider);
+        int hpAfterHit = target.Hp;
+        Assert.IsTrue(projectileMoved,
+            "The pooled Pea did not move through its production Update loop.");
+        Assert.Less(hpAfterHit, hpBefore,
+            "A moving Pea did not damage the hostile zombie through the automatic Physics2D trigger callback.");
+        Assert.IsTrue((bool)projectileHitState.GetValue(projectile),
+            "The Pea did not enter its production hit state after the automatic physics contact.");
+        bool projectileInPoolAfterFirstHit = PoolManager.Instance.poolDataDic.TryGetValue(
+            GameManager.Instance.GameConf.Pea, out var pooledPeasAfterFirstHit) &&
+            pooledPeasAfterFirstHit != null && pooledPeasAfterFirstHit.Contains(projectile.gameObject);
+        Assert.IsFalse(projectile.gameObject.activeSelf,
+            "The hit projectile was not returned to the pool. active=" + projectile.gameObject.activeSelf +
+            "; isHit=" + projectileHitState.GetValue(projectile) +
+            "; inPool=" + projectileInPoolAfterFirstHit +
+            "; parent=" + (projectile.transform.parent != null ? projectile.transform.parent.name : "<root>") +
+            "; targetHp=" + hpBefore + "->" + hpAfterHit);
+        Assert.IsTrue(projectileInPoolAfterFirstHit,
+            "The first hit did not return its exact Pea instance to the configured pool.");
+
+        Pea firstProjectileInstance = projectile;
+        int hpBeforeReusedHit = target.Hp;
+        peaShooter.SpecialAnimEvent1();
+        Pea reusedProjectile = Resources.FindObjectsOfTypeAll<Pea>().FirstOrDefault(pea =>
+            pea != null &&
+            pea.gameObject.scene.IsValid() &&
+            pea.gameObject.activeInHierarchy &&
+            ReferenceEquals(pea, firstProjectileInstance));
+        Assert.IsNotNull(reusedProjectile,
+            "The second Peashooter shot did not reacquire the exact projectile instance returned by the first hit.");
+        Assert.IsFalse((bool)projectileHitState.GetValue(reusedProjectile),
+            "The pooled Pea retained its previous hit state after reacquisition.");
+        Assert.AreEqual(target.CurrLine, (int)projectileLine.GetValue(reusedProjectile),
+            "The reused Pea retained a stale lane after reacquisition.");
+        FieldInfo projectileMoveSpeed = typeof(BulletBase).GetField(
+            "MoveSpeed", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo projectileDirection = typeof(BulletBase).GetField(
+            "Dirction", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(projectileMoveSpeed, "BulletBase movement speed is unavailable for pool-reset verification.");
+        Assert.IsNotNull(projectileDirection, "BulletBase direction is unavailable for pool-reset verification.");
+        Assert.AreEqual(6f, (float)projectileMoveSpeed.GetValue(reusedProjectile), 0.001f,
+            "The reused Pea did not restore its production movement speed.");
+        Assert.AreEqual(Vector2.right, (Vector2)projectileDirection.GetValue(reusedProjectile),
+            "The reused Pea did not restore its production firing direction.");
+
+        yield return null;
+        Assert.IsTrue(reusedProjectile.gameObject.activeSelf && reusedProjectile.enabled,
+            "The reacquired Pea was deactivated or disabled before the second physics contact.");
+        SimulateProjectileContact(reusedProjectile, targetCollider);
+        int hpAfterReusedHit = target.Hp;
+        Assert.Less(hpAfterReusedHit, hpBeforeReusedHit,
+            "The reacquired Pea did not produce a second automatic physics hit.");
+        Assert.IsTrue((bool)projectileHitState.GetValue(reusedProjectile),
+            "The reacquired Pea did not enter its production hit state after physics contact.");
+        Assert.IsFalse(reusedProjectile.gameObject.activeSelf,
+            "The second hit projectile was not returned to the pool.");
+        Assert.IsTrue(PoolManager.Instance.poolDataDic.TryGetValue(
+                GameManager.Instance.GameConf.Pea, out var pooledPeasAfterSecondHit) &&
+            pooledPeasAfterSecondHit != null && pooledPeasAfterSecondHit.Contains(reusedProjectile.gameObject),
+            "The second hit did not return the reused Pea to the configured pool.");
+
+        Debug.Log("[GameplayPlacementCombatSmokeTest] Pea event entry/Physics2D/pool reuse PASS; " +
+            "line=" + combatLine +
+            "; peaDamage=" + hpBefore + "->" + hpAfterHit + "->" + hpAfterReusedHit +
+            "; projectileMoved=" + projectileMoved +
+            "; projectileReused=" + ReferenceEquals(firstProjectileInstance, reusedProjectile) +
+            "; projectileReturned=True");
+
+        Vector2 zombieRespawnPosition = target.transform.position;
+        Grid zombieRespawnGrid = target.CurrGrid;
+        int zombieRespawnLine = target.CurrLine;
         target.DirectDead(canDropItem: false, delay: 0f, synClient: true);
-        Assert.AreEqual(zombieCountBeforeDeath - 1, ZombieManager.Instance.GetZombieNum(),
-            "DirectDead did not remove the killed zombie from ZombieManager.");
+        Assert.IsFalse(ZombieManager.Instance.GetAllZombies().Contains(target),
+            "DirectDead did not remove the killed zombie from ZombieManager. Other wave zombies may spawn during settlement.");
         Assert.IsFalse(target.gameObject.activeSelf,
             "A killed zombie was not returned to its configured pool.");
+
+        ZombieBase reusedZombie = ZombieManager.Instance.GetNewZombie(ZombieType.NormalZombie);
+        Assert.AreSame(target, reusedZombie,
+            "ZombieManager did not reacquire the exact NormalZombie instance returned by DirectDead.");
+        reusedZombie.invincible = true;
+        Assert.IsTrue(ZombieManager.Instance.UpdateZombie(
+                ZombieType.NormalZombie, reusedZombie, zombieRespawnPosition, zombieRespawnLine),
+            "ZombieManager could not initialize the reacquired NormalZombie instance.");
+        Assert.IsTrue(reusedZombie.gameObject.activeInHierarchy,
+            "The reacquired NormalZombie remained inactive after UpdateZombie.");
+        Assert.IsTrue(reusedZombie.collider2d.enabled,
+            "The reacquired NormalZombie did not restore its collision capsule.");
+        Assert.AreEqual(ZombieState.Walk, reusedZombie.State,
+            "The reacquired NormalZombie retained its previous idle/death state.");
+        Assert.IsFalse(reusedZombie.invincible,
+            "ZombieBase.Init did not reset the per-life invincibility flag.");
+        Assert.IsFalse(reusedZombie.isHypno,
+            "ZombieBase.Init did not reset the per-life hypno flag.");
+        Assert.Greater(reusedZombie.Hp, 0,
+            "The reacquired NormalZombie did not restore positive HP.");
+        Assert.Less(reusedZombie.Hp, 10000,
+            "The reacquired NormalZombie retained the previous life’s modified HP.");
+        Assert.AreSame(zombieRespawnGrid, reusedZombie.CurrGrid,
+            "The reacquired NormalZombie did not rebuild its current grid on same-grid reuse.");
+        Assert.AreEqual(zombieRespawnLine, reusedZombie.CurrLine,
+            "The reacquired NormalZombie retained a stale lane.");
+        Assert.AreSame(firstMap, reusedZombie.GetCurrentMap(),
+            "The reacquired NormalZombie was not restored to its owning map.");
+        Assert.IsTrue(reusedZombie.transform.IsChildOf(ZombieManager.Instance.RuntimeObjectsRoot),
+            "The reacquired NormalZombie escaped the shared RuntimeObjects root.");
+        reusedZombie.DirectDead(canDropItem: false, delay: 0f, synClient: true);
+        Assert.IsFalse(ZombieManager.Instance.GetAllZombies().Contains(reusedZombie),
+            "The second DirectDead did not remove the reused zombie from ZombieManager.");
+        Assert.IsFalse(reusedZombie.gameObject.activeSelf,
+            "The second DirectDead did not return the reused zombie to its pool.");
+
+        foreach (KeyValuePair<ZombieBase, ZombieState> paused in pausedZombieStates)
+        {
+            if (paused.Key != null && paused.Key.gameObject.activeInHierarchy &&
+                paused.Key.State != ZombieState.Dead)
+                paused.Key.State = paused.Value;
+        }
 
         levelManager.ZombieGameOver(target.transform.position);
         OverPanel overPanel = UIManager.Instance != null
@@ -361,9 +540,28 @@ public sealed class GameplayPlacementCombatSmokeTest
         Debug.Log("[GameplayPlacementCombatSmokeTest] Placement/combat/defeat PASS; grid=" + placementGrid.Point +
             "; plant=" + selectedPlant.name +
             "; target=" + target.name +
-            "; peaDamage=" + hpBefore + "->" + hpAfterHit +
+            "; peaDamage=" + hpBefore + "->" + hpAfterHit + "->" + hpAfterReusedHit +
+            "; projectileReused=" + ReferenceEquals(firstProjectileInstance, reusedProjectile) +
             "; projectileReturned=" + !projectile.gameObject.activeSelf +
             "; zombieReturned=" + !target.gameObject.activeSelf +
+            "; zombieReused=" + ReferenceEquals(target, reusedZombie) +
             "; defeatPanelShown=True; restartDialogConfirmed=True; victoryAwardContinue=True");
+    }
+
+    private static void SimulateProjectileContact(Pea projectile, Collider2D targetCollider)
+    {
+        SimulationMode2D previousMode = Physics2D.simulationMode;
+        try
+        {
+            Physics2D.simulationMode = SimulationMode2D.Script;
+            projectile.transform.position = targetCollider.bounds.center;
+            Physics2D.SyncTransforms();
+            Assert.IsTrue(Physics2D.Simulate(Time.fixedDeltaTime),
+                "Physics2D.Simulate did not execute the deterministic projectile-contact step.");
+        }
+        finally
+        {
+            Physics2D.simulationMode = previousMode;
+        }
     }
 }
