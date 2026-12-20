@@ -19,7 +19,7 @@ using UnityEngine.UI;
 public sealed class SceneRuntimeReadinessSmokeTest
 {
     private const string SandboxRootEnvironmentVariable = "PVZ_SCENE_RUNTIME_SMOKE_ROOT";
-    private const int StartupFrameLimit = 1800;
+    private const float StartupTimeoutSeconds = 90f;
 
     [UnityTest]
     public IEnumerator BootAndGameplayWorldLoadRequiredScenesAndBothCanvasesHaveUsableGeometry()
@@ -124,10 +124,20 @@ public sealed class SceneRuntimeReadinessSmokeTest
         Assert.AreEqual("DontDestroyOnLoad", GameManager.Instance.gameObject.scene.name,
             "GameManager did not persist across Boot -> level0.");
 
-        for (int frame = 0; frame < StartupFrameLimit &&
-             (!FrontendCatalogSceneBootstrap.IsReady || !GameManager.Instance.IsStartupReady) &&
-             string.IsNullOrEmpty(FrontendCatalogSceneBootstrap.LoadError); frame++)
+        // Batchmode can advance thousands of frames in seconds; measure scene readiness
+        // in wall-clock time so the timeout does not depend on the editor's frame rate.
+        float startupDeadline = Time.realtimeSinceStartup + StartupTimeoutSeconds;
+        while (Time.realtimeSinceStartup < startupDeadline &&
+               (!FrontendCatalogSceneBootstrap.IsReady || !GameManager.Instance.IsStartupReady) &&
+               string.IsNullOrEmpty(FrontendCatalogSceneBootstrap.LoadError))
             yield return null;
+
+        Debug.Log("[SceneRuntimeReadinessSmokeTest] Startup wait completed; ready=" +
+            FrontendCatalogSceneBootstrap.IsReady +
+            "; gameManagerReady=" + GameManager.Instance.IsStartupReady +
+            "; loadError=" + FrontendCatalogSceneBootstrap.LoadError +
+            "; loadedScenes=" + string.Join(", ", Enumerable.Range(0, SceneManager.sceneCount)
+                .Select(index => SceneManager.GetSceneAt(index).name)));
 
         Assert.IsTrue(string.IsNullOrEmpty(FrontendCatalogSceneBootstrap.LoadError),
             "Required additive scene loading failed: " + FrontendCatalogSceneBootstrap.LoadError);
