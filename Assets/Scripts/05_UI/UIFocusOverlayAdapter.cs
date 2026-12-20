@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Canvas-owned adapter for the reusable BackPanel focus overlay.
+/// BackPanel-owned adapter for the reusable focus overlay.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class UIFocusOverlayAdapter : MonoBehaviour, IUIFocusOverlay

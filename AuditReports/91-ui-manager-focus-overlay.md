@@ -8,10 +8,10 @@ This is a discovery/ownership port, not a new adapter: the original `UIFocusOver
 
 ## Exact serialized scene evidence
 
-- Original Canvas GameObject `914`, `UIManager` component `5764`, and `UIFocusOverlayAdapter` component `196579831` are unchanged.
+- Original Canvas GameObject `914`, `UIManager` component `5764`, BackPanel GameObject `1243`, and `UIFocusOverlayAdapter` component `196579831` are unchanged.
 - `UIManager` no longer serializes `focusOverlayComponent`.
 - `UIFocusOverlayAdapter` retains `overlayRoot` GameObject `1243` and its original null optional `overlayImage` reference.
-- The Canvas hierarchy contains exactly one `IUIFocusOverlay` provider, the existing component `196579831` on GameObject `914`.
+- The Canvas hierarchy contains exactly one `IUIFocusOverlay` provider, the existing component `196579831` on inactive BackPanel GameObject `1243`.
 - Other `UIManager` controller/reference fields and their current scene values remain unchanged. Existing `Adventure` callers still use the same public Open/Close methods.
 
 ## Validation
@@ -24,3 +24,13 @@ This is a discovery/ownership port, not a new adapter: the original `UIFocusOver
 - No Player build or broad gameplay Play Mode parity run was performed.
 
 Evidence: `AuditReports/UnityEditor/00-summary.md` and `AuditReports/UnityEditor/UIManagerFocusOverlay-validation.log`.
+
+## BackPanel self-owned adapter follow-up — 2026-12-20
+
+- Preserved adapter component `196579831` and moved its owner from Canvas GO `914` to the existing inactive BackPanel GO `1243`. The `overlayRoot` field now points to the same BackPanel GameObject; optional `overlayImage` remains null. BackPanel RectTransform `4676`, CanvasRenderer `3666`, Image `4677`, inactive startup state, sibling order, sprite, alpha and raycast state remain unchanged.
+- `UIManager.ResolveFocusOverlay` already scans `GetComponentsInChildren<MonoBehaviour>(true)` during Awake. The adapter has no Awake/OnEnable/OnDisable callbacks, so UIManager caches it while BackPanel is inactive; `Open` activates the owner and `Close` deactivates it without losing the cached interface.
+- The Editor fixture now places the adapter on an inactive child, resolves it through UIManager, closes it, and reopens it again through the same cached interface. The scene validator verifies one inactive BackPanel provider, exact owner/self-reference and close/reopen without saving or reserializing GameplayUI.
+- The stale `Assets/Editor/UIFocusOverlayMigration.cs` menu tool was deleted: it still attempted to write the removed `UIManager.focusOverlayComponent` field and duplicated the active validator. `UIManagerFocusOverlayMigration` is now the single migration/validation entry point.
+- Canvas field inventory remains **421 rows**; `UIFocusOverlayAdapter.overlayRoot` is now an internal BackPanel-subtree binding. Cross-subtree matrix falls from **25 pairs / 27 edges** to **24 pairs / 26 edges**.
+- Focused tests: `UIManagerFocusOverlayMigration` **5/5**, UI focus-overlay port **9/9**, field inventory refresh **5/5**, scene dependency matrix **3/3**, SCRIPT_MAP **11/11**. Full Tools suite: **873/873 PASS**; `compileall Tools` and `git diff --check`: PASS.
+- Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS, exit code 0. `UIManagerFocusOverlayMigration`, `ChooserPresentationMigration`, `ChooserPanelPresentationMigration` and `ShovelViewPresentationMigration` all passed. Evidence: `Logs/PvZ-full-audit-2026-12-20-backpanel-root.log` and `Logs/UIManagerFocusOverlayMigration-2026-12-20-backpanel-verify.log`.

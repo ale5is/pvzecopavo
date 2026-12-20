@@ -28,13 +28,6 @@ MIGRATIONS = [
         "target_subtree": "Battle",
     },
     {
-        "old_source": ("UIManager", "UIBackground"),
-        "new_source": ("UIFocusOverlayAdapter", "overlayRoot"),
-        "target_type": "UnityEngine.GameObject",
-        "target_path": "Canvas/BackPanel",
-        "target_local_id": "1243",
-    },
-    {
         "old_source": ("MultiplayerUI", "codeUI"),
         "new_source": ("MultiplayerCodePresentationAdapter", "codeUI"),
         "target_type": "CodeUI",
@@ -741,6 +734,20 @@ for _property, _target_path, _target_id, _target_type in _CHOOSER_PORT_BATTLE_RO
         "target_subtree": "Battle",
         "dependency_class": "same Canvas subtree",
     })
+
+MIGRATIONS.append({
+    "old_source": ("UIFocusOverlayAdapter", "overlayRoot"),
+    "new_source": ("UIFocusOverlayAdapter", "overlayRoot"),
+    "old_source_path": "Canvas",
+    "new_source_path": "Canvas/BackPanel",
+    "source_path": "Canvas/BackPanel",
+    "source_subtree": "BackPanel",
+    "target_path": "Canvas/BackPanel",
+    "target_local_id": "1243",
+    "target_type": "UnityEngine.GameObject",
+    "target_subtree": "BackPanel",
+    "dependency_class": "same Canvas subtree",
+})
 
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("LevelSelector", "IconPrefab"),

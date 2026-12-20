@@ -1,6 +1,6 @@
 # Scene rebuild dependency matrix
 
-Generated from the current exact Unity scene-reference graph for all 13 scene files (20-12-2026, refreshed after UIManager legacy-binding restoration and the Shovel view adapter). The graph covers the 12 nonempty scenes; level0 is intentionally empty and remains enabled as the compatibility/entry scene. This matrix is a migration gate, not a move script. Source evidence: AuditReports/40-canvas-script-field-dependency-audit.csv, 41-canvas-cross-subtree-dependency-summary.csv, 42-scene-reference-graph.csv, 43-scene-component-fileid-index.csv, 44-scene-unityevent-exact-index.csv, 45-scene-object-reference-edges.csv, 46-scene-root-dependency-summary.csv and 47-canvas-subtree-exact-dependency-summary.csv.
+Generated from the current exact Unity scene-reference graph for all 13 scene files (20-12-2026, refreshed after UIManager legacy-binding, Shovel, Chooser and BackPanel adapter moves). The graph covers the 12 nonempty scenes; level0 is intentionally empty and remains enabled as the compatibility/entry scene. This matrix is a migration gate, not a move script. Source evidence: AuditReports/40-canvas-script-field-dependency-audit.csv, 41-canvas-cross-subtree-dependency-summary.csv, 42-scene-reference-graph.csv, 43-scene-component-fileid-index.csv, 44-scene-unityevent-exact-index.csv, 45-scene-object-reference-edges.csv, 46-scene-root-dependency-summary.csv and 47-canvas-subtree-exact-dependency-summary.csv.
 
 ## Root-to-root dependencies
 
@@ -22,11 +22,10 @@ Main Camera remains one scene root with its original 47-GameObject camera-relati
 
 ## Canvas subtree crossings
 
-The current property-level field audit resolves **25 unique directed subtree pairs and 27 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
+The current property-level field audit resolves **24 unique directed subtree pairs and 26 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
 
 | Source subtree | Target subtree | Candidate edges | Migration concern |
 |---|---|---:|---|
-| `<CanvasRoot>` | BackPanel | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
 | `<CanvasRoot>` | Battle | 3 | Preserve the restored `UIManager.BattleUI` and `LastStandBtn` bindings plus `LVStartEffectPresentationAdapter.lvStartEf`; chooser adapter references are now internal to Battle. |
 | `<CanvasRoot>` | Battle/PlayerList | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
 | `<CanvasRoot>` | Battle/Shovel | 1 | Preserve Shovel controller component `4912` and its pointer/gameplay ownership; cursor and root visibility now delegate to same-object `ShovelViewAdapter` component `4914` on GO `44`. |
@@ -60,7 +59,8 @@ The following entries record both unresolved ambiguities and completed binding d
 - Resolved in applied migration batch 9: LAN and Relay join password fields now have separate exact component references in `MultiplayerConnectionFormsAdapter` (`112486459` and `705957819`).
 - `Battle/SeedChooser/StartButton.StartText` and `Battle/ZombieChooser/StartButton.StartText` each match six candidate text objects.
 - Resolved: the two `ChooserPresentationAdapter` targets are now internal to Battle. Component `196579837` lives on inactive Battle GO `1153`; `UIManager.Awake` discovers it with `GetComponentsInChildren<MonoBehaviour>(true)`, and the lifecycle-neutral adapter continues to serve the Almanac while inactive.
-- Resolved: `StartButton.StartText` was removed from both chooser controllers; exact same-object `StartButtonViewAdapter.startText` bindings now own each original target, so the six-name candidate set is no longer used for rebinding.
+- Resolved: `UIFocusOverlayAdapter` component `196579831` lives on inactive BackPanel GO `1243`; UIManager discovers it through the inactive-inclusive hierarchy scan and retains the cached provider while Close deactivates BackPanel.
+- Resolved: `StartButton.StartText` was removed from both chooser controllers; exact same-object `StartButtonViewAdapter.startText` bindings now own each original target, so the historical six-name candidate set is no longer used for rebinding.
 - Resolved: `PlayerShow` visual fields `State`, `MapSprite` and `nameText` are owned by the four same-object PlayerShow view adapters. `GridSeletor` and `GridSeletorName` are obtained through `MultiplayerScenePresentationRegistry`, not serialized name-based references; do not attach either to one of the repeated `PlayerName` candidates.
 - `CreatePanel` fields `SelectedGridText`, `SelectedGridText2`, `EntityNameText`, `MapNameInput` and `MapBriefInput` match multiple editor panels/fields.
 - Resolved in the SetPanel/MoreOption presentation split: 22 MoreOption-page bindings now belong to `MoreOptionPresentationAdapter`; eleven SetPanel controls belong to `SetPanelViewAdapter`. `FrameDisObj` is the one explicit sibling-subtree binding to `Canvas/FrameDisplay` and is no longer an ambiguous controller field.
@@ -137,7 +137,7 @@ The separate read-only `IGlobalEffectState` contract and `GlobalEffectStateRegis
 
 ## Applied migration batch 8: BackPanel focus overlay port
 
-On 2026-12-14, `UIManager` stopped serializing the `UIBackground` GameObject and `UIBackgroundImage` field. Its `focusOverlayComponent` points to `UIFocusOverlayAdapter` on the `Canvas` root (component `196579831`), implementing `IUIFocusOverlay`; the adapter owns the existing `Canvas/BackPanel` GameObject `1243`. `UIManager.OpenAndFocusUI(bool)` and `CloseUI()` remain public facades, and `Adventure` remains their only external caller. The previous image field was null and stays null on the adapter. BackPanel RectTransform `4676`, CanvasRenderer `3666`, Image `4677`, parent Canvas transform `4458`, sprite GUID, color alpha, raycast, inactive state and sibling order were verified after scene save/reopen. No Animator or persistent UnityEvent exists on BackPanel. Exact report 56 and Editor migration map/summary record the port. The Canvas 17-pair/48-field subset is unchanged; the `<CanvasRoot> -> BackPanel` row in report 40 now identifies `UIFocusOverlayAdapter.overlayRoot` instead of the removed UIManager field. Play Mode transition/alpha/raycast verification remains pending.
+On 2026-12-14, `UIManager` stopped serializing the `UIBackground` GameObject and `UIBackgroundImage` field. Its runtime-only `focusOverlayOwner` now resolves the unique `IUIFocusOverlay` through the inactive-inclusive Canvas hierarchy scan. `UIFocusOverlayAdapter` component `196579831` now lives on the existing inactive `Canvas/BackPanel` GameObject `1243`, and its `overlayRoot` is a self-reference; no concrete adapter pointer is serialized on UIManager. `UIManager.OpenAndFocusUI(bool)` and `CloseUI()` remain public facades, and `Adventure` remains their only external caller. The previous image field was null and stays null on the adapter. BackPanel RectTransform `4676`, CanvasRenderer `3666`, Image `4677`, parent Canvas transform `4458`, sprite GUID, color alpha, raycast, inactive state and sibling order were verified after scene close/reopen. No Animator or persistent UnityEvent exists on BackPanel. Exact report 56 and Editor migration map/summary record the port. The `<CanvasRoot> -> BackPanel` row is no longer a cross-subtree edge; the adapter's self-binding is internal to BackPanel. Play Mode transition/alpha/raycast verification remains pending.
 
 ## Applied migration batch 9: multiplayer connection forms and session service
 

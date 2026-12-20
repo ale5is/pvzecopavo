@@ -34,7 +34,7 @@ class UIFocusOverlayPortTests(unittest.TestCase):
             cls.events = list(csv.DictReader(stream))
         with (ROOT / "AuditReports/40-canvas-script-field-dependency-audit.csv").open(encoding="utf-8-sig", newline="") as stream:
             cls.canvas_fields = list(csv.DictReader(stream))
-        adapter_match = re.search(r"New Canvas adapter identity: `[^`]+-(\d+)-0`", cls.summary)
+        adapter_match = re.search(r"BackPanel adapter identity: `[^`]+-(\d+)-0`", cls.summary)
         if adapter_match is None:
             raise AssertionError("migration summary has no adapter GlobalObjectId")
         cls.adapter_id = int(adapter_match.group(1))
@@ -55,7 +55,7 @@ class UIFocusOverlayPortTests(unittest.TestCase):
         self.assertNotIn("UIBackground", self.manager)
         self.assertNotIn("UIBackgroundImage", self.manager)
 
-    def test_canvas_adapter_preserves_open_close_color_and_sibling_semantics(self):
+    def test_backpanel_adapter_preserves_open_close_color_and_sibling_semantics(self):
         self.assertIn("MonoBehaviour, IUIFocusOverlay", self.adapter)
         self.assertIn("[SerializeField] private GameObject overlayRoot", self.adapter)
         self.assertIn("[SerializeField] private Image overlayImage", self.adapter)
@@ -84,12 +84,14 @@ class UIFocusOverlayPortTests(unittest.TestCase):
         image = component_block(self.scene, 4677)
         self.assertNotRegex(manager, r"(?m)^  focusOverlayComponent:")
         self.assertNotRegex(manager, r"(?m)^  UIBackground(?:Image)?:")
-        self.assertIn("m_GameObject: {fileID: 914}", adapter)
+        self.assertIn("m_GameObject: {fileID: 1243}", adapter)
         self.assertIn("overlayRoot: {fileID: 1243}", adapter)
         self.assertIn("overlayImage: {fileID: 0}", adapter)
         self.assertIn("- {fileID: 4676}", component_block(self.scene, 4458))
         self.assertIn("m_Name: BackPanel", back_panel)
         self.assertIn("m_IsActive: 0", back_panel)
+        self.assertIn("- component: {fileID: " + str(self.adapter_id) + "}", back_panel)
+        self.assertNotIn("- component: {fileID: " + str(self.adapter_id) + "}", canvas)
         self.assertIn("m_GameObject: {fileID: 1243}", rect)
         self.assertIn("m_LocalScale: {x: 0, y: 1, z: 1}", rect)
         self.assertIn("m_Father: {fileID: 4458}", rect)
@@ -101,7 +103,7 @@ class UIFocusOverlayPortTests(unittest.TestCase):
 
     def test_backpanel_has_no_animator_or_persistent_listener(self):
         back_panel = component_block(self.scene, 1243)
-        self.assertEqual(3, len(re.findall(r"(?m)^  - component: \{fileID:", back_panel)))
+        self.assertEqual(4, len(re.findall(r"(?m)^  - component: \{fileID:", back_panel)))
         image = component_block(self.scene, 4677)
         self.assertIn("m_Calls: []", image)
         self.assertFalse(any(row["source_gameobject_path"] == "Canvas/BackPanel" for row in self.events))
@@ -131,6 +133,7 @@ class UIFocusOverlayPortTests(unittest.TestCase):
         self.assertEqual(1, len(rows))
         self.assertEqual("UIFocusOverlayAdapter", rows[0]["source_component_type"])
         self.assertEqual("196579831", rows[0]["source_component_local_file_id"])
+        self.assertEqual("Canvas/BackPanel", rows[0]["source_gameobject_path"])
         self.assertEqual("overlayRoot", rows[0]["property_path"])
         self.assertEqual("1243", rows[0]["target_local_file_id"])
 
@@ -141,7 +144,7 @@ class UIFocusOverlayPortTests(unittest.TestCase):
                if row["source_component"] == "UIFocusOverlayAdapter" and row["source_property"] == "overlayRoot"]
         self.assertEqual([], old)
         self.assertEqual(1, len(new))
-        self.assertEqual("914", new[0]["source_gameobject_file_id"])
+        self.assertEqual("1243", new[0]["source_gameobject_file_id"])
         self.assertEqual("1243", new[0]["target_fileids"])
 
 

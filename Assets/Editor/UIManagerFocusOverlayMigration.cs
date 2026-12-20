@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 namespace Pavo.EditorAudit
 {
     /// <summary>
-    /// Validates UIManager's discovery of the existing focus-overlay interface provider.
+    /// Moves the focus-overlay provider onto its inactive BackPanel and validates UIManager's cached discovery.
     /// </summary>
     public static class UIManagerFocusOverlayMigration
     {
@@ -24,11 +24,12 @@ namespace Pavo.EditorAudit
         private const string UIManagerGuid = "8fee9c72e836bc0b2aee6c80f9b602fb";
         private const string OverlayGuid = "839d81c53cbd428b852f39520f9870f6";
 
-        [MenuItem("Tools/PvZ/Validate UIManager focus-overlay discovery")]
+        [MenuItem("Tools/PvZ/Move focus-overlay adapter to BackPanel")]
         public static void RunBatch()
         {
+            MigrateAdapterToOverlayRoot();
             ValidateCurrentProject();
-            Debug.Log("[UIManagerFocusOverlayMigration] PASS: unique focus-overlay provider, six active UIManager bindings and two intentionally unbound chat roots are verified.");
+            Debug.Log("[UIManagerFocusOverlayMigration] PASS: inactive BackPanel owns the focus-overlay provider; UIManager discovers and reopens it through the cached interface.");
         }
 
         public static void ValidateCurrentProject()
@@ -50,8 +51,8 @@ namespace Pavo.EditorAudit
             try
             {
                 ValidateLoadedScene(scene);
-                if (!EditorSceneManager.SaveScene(scene))
-                    throw new IOException("Could not save GameplayUI during UIManager focus-overlay validation.");
+                if (scene.isDirty)
+                    throw new InvalidOperationException("UIManager focus-overlay validation must not dirty GameplayUI.");
                 if (SceneManager.sceneCount <= 1)
                     temporaryAnchor = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
                 if (!EditorSceneManager.CloseScene(scene, true))
@@ -71,7 +72,68 @@ namespace Pavo.EditorAudit
                     EditorSceneManager.SetActiveScene(previousActiveScene);
             }
 
-            Debug.Log("[UIManagerFocusOverlayMigration] PASS: unique provider discovery, original overlay-root binding and GameplayUI save/close/reopen verified.");
+            Debug.Log("[UIManagerFocusOverlayMigration] PASS: unique inactive BackPanel provider, original self-root binding and GameplayUI close/reopen verified.");
+        }
+
+        private static void MigrateAdapterToOverlayRoot()
+        {
+            Scene loaded = SceneManager.GetSceneByPath(ScenePath);
+            if (loaded.IsValid() && loaded.isLoaded)
+                throw new InvalidOperationException("Close GameplayUI before moving the focus-overlay adapter in its saved YAML.");
+
+            string original = File.ReadAllText(ScenePath);
+            string newline = original.Contains("\r\n") ? "\r\n" : original.Contains('\r') ? "\r" : "\n";
+            string yaml = original.Replace("\r\n", "\n").Replace('\r', '\n');
+            string canvasBlock = FindYamlBlock(yaml, 1, CanvasId);
+            string overlayRootBlock = FindYamlBlock(yaml, 1, OverlayRootId);
+            string adapterBlock = FindYamlBlock(yaml, 114, OverlayAdapterComponentId);
+            string componentLine = "  - component: {fileID: " + OverlayAdapterComponentId + "}";
+            string canvasOwner = "  m_GameObject: {fileID: " + CanvasId + "}";
+            string overlayOwner = "  m_GameObject: {fileID: " + OverlayRootId + "}";
+
+            bool onCanvas = canvasBlock.Contains(componentLine) && adapterBlock.Contains(canvasOwner) && !overlayRootBlock.Contains(componentLine);
+            bool onOverlayRoot = overlayRootBlock.Contains(componentLine) && adapterBlock.Contains(overlayOwner) && !canvasBlock.Contains(componentLine);
+            if (onOverlayRoot)
+                return;
+            if (!onCanvas || Regex.Matches(canvasBlock, Regex.Escape(componentLine)).Count != 1 ||
+                Regex.Matches(adapterBlock, Regex.Escape(canvasOwner)).Count != 1 ||
+                Regex.Matches(overlayRootBlock, Regex.Escape("  - component: {fileID: 4677}")).Count != 1 ||
+                !overlayRootBlock.Contains("  - component: {fileID: 4677}") ||
+                !overlayRootBlock.Contains("  m_IsActive: 0") ||
+                !adapterBlock.Contains("overlayRoot: {fileID: " + OverlayRootId + "}") ||
+                !adapterBlock.Contains("overlayImage: {fileID: 0}"))
+                throw new InvalidOperationException("Focus-overlay adapter must be uniquely attached to Canvas or already migrated to the inactive original BackPanel root.");
+
+            string updatedCanvas = canvasBlock.Replace(componentLine + "\n", string.Empty);
+            string updatedOverlayRoot = overlayRootBlock.Replace("  - component: {fileID: 4677}\n",
+                "  - component: {fileID: 4677}\n" + componentLine + "\n");
+            string updatedAdapter = adapterBlock.Replace(canvasOwner, overlayOwner);
+            if (updatedCanvas == canvasBlock || updatedOverlayRoot == overlayRootBlock || updatedAdapter == adapterBlock)
+                throw new InvalidOperationException("Could not construct the exact Canvas-to-BackPanel focus-overlay adapter move.");
+
+            string updated = ReplaceExactBlock(yaml, canvasBlock, updatedCanvas);
+            updated = ReplaceExactBlock(updated, overlayRootBlock, updatedOverlayRoot);
+            updated = ReplaceExactBlock(updated, adapterBlock, updatedAdapter);
+            if (updatedCanvas.Contains(componentLine) || !updatedOverlayRoot.Contains(componentLine) ||
+                Regex.Matches(updated, Regex.Escape(componentLine)).Count != 1 || !updatedAdapter.Contains(overlayOwner))
+                throw new InvalidOperationException("The focus-overlay move did not produce exactly one BackPanel component owner.");
+
+            string output = newline == "\n" ? updated : updated.Replace("\n", newline);
+            string temporaryPath = ScenePath + ".focus-overlay-move.tmp";
+            if (File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+            File.WriteAllText(temporaryPath, output, new System.Text.UTF8Encoding(false));
+            if (File.ReadAllText(temporaryPath) != output)
+                throw new IOException("Could not verify the temporary GameplayUI focus-overlay migration.");
+            File.Replace(temporaryPath, ScenePath, null);
+        }
+
+        private static string ReplaceExactBlock(string source, string original, string replacement)
+        {
+            int first = source.IndexOf(original, StringComparison.Ordinal);
+            if (first < 0 || source.IndexOf(original, first + original.Length, StringComparison.Ordinal) >= 0)
+                throw new InvalidOperationException("Expected one exact scene YAML block while moving UIFocusOverlayAdapter.");
+            return source.Substring(0, first) + replacement + source.Substring(first + original.Length);
         }
 
         private static void ValidateSourceContract()
@@ -81,16 +143,20 @@ namespace Pavo.EditorAudit
                 typeof(UIManager).GetField("focusOverlayOwner", flags)?.FieldType != typeof(IUIFocusOverlay) ||
                 typeof(UIManager).GetProperty("FocusOverlay", flags)?.PropertyType != typeof(IUIFocusOverlay) ||
                 typeof(UIManager).GetMethod("ResolveFocusOverlay", flags) == null ||
-                !typeof(IUIFocusOverlay).IsAssignableFrom(typeof(UIFocusOverlayAdapter)))
+                !typeof(IUIFocusOverlay).IsAssignableFrom(typeof(UIFocusOverlayAdapter)) ||
+                typeof(UIFocusOverlayAdapter).GetMethod("Awake", flags) != null ||
+                typeof(UIFocusOverlayAdapter).GetMethod("OnEnable", flags) != null ||
+                typeof(UIFocusOverlayAdapter).GetMethod("OnDisable", flags) != null)
                 throw new InvalidOperationException("UIManager must own the discovered IUIFocusOverlay contract rather than a serialized MonoBehaviour pointer.");
 
             string source = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
             if (!source.Contains("ResolveFocusOverlay();") ||
+                !source.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
                 !source.Contains("OfType<IUIFocusOverlay>().ToArray()") ||
                 !source.Contains("focusOverlays.Length != 1") ||
                 !source.Contains("focusOverlayOwner = null;") ||
                 source.Contains("focusOverlayComponent"))
-                throw new InvalidOperationException("UIManager must discover exactly one focus-overlay provider in Awake and clear the owner in OnDestroy.");
+                throw new InvalidOperationException("UIManager must discover exactly one inactive-hierarchy focus-overlay provider in Awake and clear the owner in OnDestroy.");
         }
 
         private static void ValidateBindingFixture()
@@ -102,7 +168,7 @@ namespace Pavo.EditorAudit
                 GameObject overlayRoot = new GameObject("OverlayRoot");
                 overlayRoot.transform.SetParent(root.transform, false);
                 overlayRoot.SetActive(false);
-                UIFocusOverlayAdapter adapter = root.AddComponent<UIFocusOverlayAdapter>();
+                UIFocusOverlayAdapter adapter = overlayRoot.AddComponent<UIFocusOverlayAdapter>();
                 const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
                 typeof(UIFocusOverlayAdapter).GetField("overlayRoot", privateInstance).SetValue(adapter, overlayRoot);
                 UIManager manager = root.AddComponent<UIManager>();
@@ -123,6 +189,12 @@ namespace Pavo.EditorAudit
                 ((IUIFocusOverlay)adapter).Close();
                 if (overlayRoot.activeSelf)
                     throw new InvalidOperationException("Discovered focus-overlay provider did not close its original overlay root.");
+                if (!ReferenceEquals(overlayProperty.GetValue(manager), adapter))
+                    throw new InvalidOperationException("UIManager lost its cached focus-overlay provider after the BackPanel deactivated itself.");
+                ((IUIFocusOverlay)adapter).Open(false);
+                if (!overlayRoot.activeSelf)
+                    throw new InvalidOperationException("Cached focus-overlay provider could not reopen its own inactive BackPanel.");
+                ((IUIFocusOverlay)adapter).Close();
             }
             finally
             {
@@ -135,15 +207,18 @@ namespace Pavo.EditorAudit
         {
             string yaml = File.ReadAllText(ScenePath).Replace("\r\n", "\n").Replace('\r', '\n');
             string canvas = FindYamlBlock(yaml, 1, CanvasId);
+            string overlayRootGameObject = FindYamlBlock(yaml, 1, OverlayRootId);
             string manager = FindYamlBlock(yaml, 114, UIManagerComponentId);
             string overlay = FindYamlBlock(yaml, 114, OverlayAdapterComponentId);
             if (!canvas.Contains("- component: {fileID: " + UIManagerComponentId + "}") ||
-                !canvas.Contains("- component: {fileID: " + OverlayAdapterComponentId + "}") ||
+                canvas.Contains("- component: {fileID: " + OverlayAdapterComponentId + "}") ||
+                !overlayRootGameObject.Contains("- component: {fileID: " + OverlayAdapterComponentId + "}") ||
+                !overlayRootGameObject.Contains("m_IsActive: 0") ||
                 !manager.Contains("guid: " + UIManagerGuid) ||
                 !manager.Contains("m_GameObject: {fileID: " + CanvasId + "}") ||
                 Regex.IsMatch(manager, @"(?m)^  focusOverlayComponent:") ||
                 !overlay.Contains("guid: " + OverlayGuid) ||
-                !overlay.Contains("m_GameObject: {fileID: " + CanvasId + "}") ||
+                !overlay.Contains("m_GameObject: {fileID: " + OverlayRootId + "}") ||
                 !overlay.Contains("overlayRoot: {fileID: " + OverlayRootId + "}") ||
                 !overlay.Contains("overlayImage: {fileID: 0}") ||
                 !manager.Contains("BattleUI: {fileID: 1153}") ||
@@ -165,14 +240,18 @@ namespace Pavo.EditorAudit
             if (canvas == null || LocalFileId(canvas) != CanvasId)
                 throw new InvalidOperationException("GameplayUI Canvas root identity changed.");
 
+            Transform overlayTransform = canvas.transform.Find("BackPanel");
+            GameObject overlayRoot = overlayTransform != null ? overlayTransform.gameObject : null;
             UIManager[] managers = canvas.GetComponents<UIManager>();
-            UIFocusOverlayAdapter[] adapters = canvas.GetComponents<UIFocusOverlayAdapter>();
-            IUIFocusOverlay[] providers = canvas.GetComponents<MonoBehaviour>()
+            UIFocusOverlayAdapter[] adapters = canvas.GetComponentsInChildren<UIFocusOverlayAdapter>(true);
+            IUIFocusOverlay[] providers = canvas.GetComponentsInChildren<MonoBehaviour>(true)
                 .OfType<IUIFocusOverlay>().ToArray();
             if (managers.Length != 1 || LocalFileId(managers[0]) != UIManagerComponentId ||
+                overlayRoot == null || LocalFileId(overlayRoot) != OverlayRootId || overlayRoot.activeSelf ||
                 adapters.Length != 1 || LocalFileId(adapters[0]) != OverlayAdapterComponentId ||
+                adapters[0].gameObject != overlayRoot || !adapters[0].enabled || adapters[0].isActiveAndEnabled ||
                 providers.Length != 1 || !ReferenceEquals(providers[0], adapters[0]))
-                throw new InvalidOperationException("Reopened Canvas must retain exactly one UIManager and one same-object focus-overlay provider.");
+                throw new InvalidOperationException("Reopened Canvas must retain exactly one UIManager and one inactive BackPanel focus-overlay provider.");
 
             SerializedObject manager = new SerializedObject(managers[0]);
             RequireReference(manager, "BattleUI", typeof(GameObject), 1153, "Battle");
@@ -193,8 +272,8 @@ namespace Pavo.EditorAudit
 
             SerializedObject serialized = new SerializedObject(adapters[0]);
             SerializedProperty root = serialized.FindProperty("overlayRoot");
-            if (root == null || root.objectReferenceValue == null || LocalFileId(root.objectReferenceValue) != OverlayRootId)
-                throw new InvalidOperationException("UIFocusOverlayAdapter lost its original overlay root GameObject.");
+            if (root == null || root.objectReferenceValue != overlayRoot || LocalFileId(root.objectReferenceValue) != OverlayRootId)
+                throw new InvalidOperationException("BackPanel-owned UIFocusOverlayAdapter lost its original self-root GameObject.");
             SerializedProperty image = serialized.FindProperty("overlayImage");
             if (image == null || image.objectReferenceValue != null)
                 throw new InvalidOperationException("UIFocusOverlayAdapter overlayImage must retain its original null optional binding.");

@@ -142,8 +142,6 @@ Assets/Editor/StatsManagerPresentationMigration.cs,StatsManagerPresentationMigra
 Assets/Editor/StatsRecorderMigration.cs,StatsRecorderMigration,,12
 Assets/Editor/SwfManagerBootSceneMigration.cs,SwfManagerBootSceneMigration,,18
 Assets/Editor/TimetablePresentationMigration.cs,TimetablePresentationMigration,,18
-Assets/Editor/UIFocusOverlayMigration.cs,UIFocusOverlayMigration,,12
-Assets/Editor/UIManagerFocusOverlayMigration.cs,provider,,15
 Assets/Editor/UIManagerFocusOverlayMigration.cs,UIManagerFocusOverlayMigration,,17
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,UIPlantCardAnimationRegistryMigration,,8
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,UIPlantCardNCSeedBankContextMigration,,8

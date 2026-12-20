@@ -20,6 +20,7 @@ class UIManagerFocusOverlayMigrationTests(unittest.TestCase):
         self.assertIn("private IUIFocusOverlay focusOverlayOwner;", self.manager)
         self.assertIn("private IUIFocusOverlay FocusOverlay => focusOverlayOwner;", self.manager)
         self.assertIn("ResolveFocusOverlay();", self.manager)
+        self.assertIn("GetComponentsInChildren<MonoBehaviour>(true)", self.manager)
         self.assertIn("OfType<IUIFocusOverlay>().ToArray()", self.manager)
         self.assertIn("focusOverlays.Length != 1", self.manager)
         self.assertIn("focusOverlayOwner = null;", self.manager)
@@ -32,17 +33,23 @@ class UIManagerFocusOverlayMigrationTests(unittest.TestCase):
         self.assertIn("[SerializeField] private Image overlayImage;", self.adapter)
         self.assertIn("overlayRoot.SetActive(true)", self.adapter)
         self.assertIn("overlayRoot.SetActive(false)", self.adapter)
+        self.assertNotRegex(self.adapter, r"(?m)\b(?:Awake|OnEnable|OnDisable)\s*\(")
 
-    def test_scene_removes_only_manager_pointer_and_preserves_adapter_binding(self):
+    def test_scene_moves_adapter_to_inactive_backpanel_and_preserves_self_binding(self):
         manager = self._block(114, 5764)
         overlay = self._block(114, 196579831)
+        canvas = self._block(1, 914)
+        back_panel = self._block(1, 1243)
         self.assertNotRegex(manager, r"(?m)^  focusOverlayComponent:")
         self.assertIn("guid: 8fee9c72e836bc0b2aee6c80f9b602fb", manager)
         self.assertIn("m_GameObject: {fileID: 914}", manager)
         self.assertIn("guid: 839d81c53cbd428b852f39520f9870f6", overlay)
-        self.assertIn("m_GameObject: {fileID: 914}", overlay)
+        self.assertIn("m_GameObject: {fileID: 1243}", overlay)
         self.assertIn("overlayRoot: {fileID: 1243}", overlay)
         self.assertIn("overlayImage: {fileID: 0}", overlay)
+        self.assertNotIn("- component: {fileID: 196579831}", canvas)
+        self.assertIn("- component: {fileID: 196579831}", back_panel)
+        self.assertIn("m_IsActive: 0", back_panel)
 
     def test_remaining_manager_bindings_restore_the_original_scene_targets(self):
         manager = self._block(114, 5764)
@@ -70,7 +77,13 @@ class UIManagerFocusOverlayMigrationTests(unittest.TestCase):
     def test_editor_validator_is_registered_and_checks_runtime_interface_and_reopen(self):
         self.assertIn("UIManagerFocusOverlayMigration.ValidateCurrentProject();", self.runner)
         self.assertIn("ValidateBindingFixture()", self.editor)
+        self.assertIn("MigrateAdapterToOverlayRoot();", self.editor)
+        self.assertIn("File.Replace(temporaryPath, ScenePath, null)", self.editor)
+        self.assertNotIn("EditorSceneManager.SaveScene(scene)", self.editor)
         self.assertIn("ReferenceEquals(ownerField.GetValue(manager), adapter)", self.editor)
+        self.assertIn("ReferenceEquals(overlayProperty.GetValue(manager), adapter)", self.editor)
+        self.assertIn("adapters[0].isActiveAndEnabled", self.editor)
+        self.assertIn("overlayRoot.AddComponent<UIFocusOverlayAdapter>()", self.editor)
         self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.editor)
         self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", self.editor)
 

@@ -2884,7 +2884,6 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Sc
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,1,5
-Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,1,5
@@ -3497,6 +3496,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,1242,MoreOptionBtn,2,4766,MonoBehaviou
 Assets/Scenes/GameplayUI.unity,914,Canvas,1243,BackPanel,1,4458,CanvasRenderer,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1243,BackPanel,1,4458,RectTransform,,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1243,BackPanel,1,4458,MonoBehaviour,,0,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,1243,BackPanel,1,4458,MonoBehaviour,Assets/Scripts/05_UI/UIFocusOverlayAdapter.cs,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1246,Text (Legacy),4,4521,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1246,Text (Legacy),4,4521,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1246,Text (Legacy),4,4521,MonoBehaviour,,1,5

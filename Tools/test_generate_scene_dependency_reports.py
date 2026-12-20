@@ -32,7 +32,7 @@ class SceneDependencyReportTests(unittest.TestCase):
         cross_root = [row for row in roots if row["source_scene"] == row["target_scene"] and row["source_root"] != row["target_root"]]
         self.assertEqual(3, len(cross_root))
         self.assertEqual(11, sum(int(row["edge_count"]) for row in cross_root))
-        self.assertEqual(27, len(canvas))
+        self.assertEqual(28, len(canvas))
         scenes = {row["scene_path"] for row in graph}
         self.assertEqual({"Assets/Scenes/Boot.unity", "Assets/Scenes/CoreServices.unity", "Assets/Scenes/WorldRuntime.unity", "Assets/Scenes/GameplayWorld.unity", "Assets/Scenes/GameplayEffects.unity", "Assets/Scenes/CameraPresentation.unity", "Assets/Scenes/GameplayUI.unity", "Assets/Scenes/FrontendCatalog.unity", "Assets/Scenes/Multiplayer.unity", "Assets/Scenes/WorldLighting.unity", "Assets/Scenes/PrototypeStaging.unity", "Assets/Scenes/InputDebugTools.unity"}, scenes)
 

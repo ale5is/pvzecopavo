@@ -38,3 +38,9 @@ The three reconciled ports preserve the existing scene objects and adapters: Fla
 - `ChooserPresentationAdapter` component `196579837` moved from Canvas GO `914` to the existing Battle GO `1153`; its `seedChooser` (`5330`) and `zombieChooser` (`4972`) references and both persistent `UIManager.ChangeChooser` events remain intact.
 - This is safe because `UIManager.Awake` discovers `IChooserPresentation` with `GetComponentsInChildren<MonoBehaviour>(true)`, and the adapter has no Awake/OnEnable/OnDisable callbacks. The Editor validators verify it remains discoverable while Battle is inactive and still serves Almanac page-count queries.
 - The 421-row Canvas field inventory now records both chooser fields as internal Battle-subtree bindings; the cross-subtree matrix is **25 directed pairs / 27 candidate edges**. The two edges no longer cross from Canvas root to Battle.
+
+## Focus overlay adapter moved onto BackPanel — 2026-12-20
+
+- `UIFocusOverlayAdapter` component `196579831` now lives on inactive BackPanel GO `1243`, with `overlayRoot` self-bound and `overlayImage` still null. UIManager discovers it with `GetComponentsInChildren<MonoBehaviour>(true)` and retains the interface reference while the adapter disables itself through Close.
+- The 421-row Canvas field inventory now marks `UIFocusOverlayAdapter.overlayRoot` as internal to BackPanel. Cross-subtree matrix falls from **25 pairs / 27 edges** to **24 pairs / 26 edges**.
+- BackPanel's Transform, Image, CanvasRenderer, inactive state, sibling order and visual settings are unchanged; see `AuditReports/109-ui-focus-overlay-backpanel-root.md`.

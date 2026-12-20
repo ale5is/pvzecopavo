@@ -339,11 +339,20 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 ## UIManager focus-overlay provider discovery (2026-12-19)
 
 - Removed `UIManager`'s serialized `MonoBehaviour focusOverlayComponent` pointer. `UIManager` now discovers the unique `IUIFocusOverlay` provider in its Canvas hierarchy during `Awake`, stores it as runtime-only ownership, and clears it on destruction. Existing public Open/Close compatibility methods remain unchanged.
-- Existing `UIFocusOverlayAdapter` component `196579831` stays on Canvas GO `914` and retains its original `overlayRoot` BackPanel GO `1243` and null optional image. No BackPanel hierarchy, transform, image, alpha, sibling-order or unrelated `UIManager` controller references changed.
+- Existing `UIFocusOverlayAdapter` component `196579831` was moved from Canvas GO `914` to inactive BackPanel GO `1243`; its `overlayRoot` is now a self-reference and optional image remains null. No BackPanel hierarchy, transform, image, alpha, sibling-order or unrelated `UIManager` controller references changed.
 - Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: PASS; new provider-discovery validator verified runtime fixture behavior and GameplayUI save/close/reopen. 13 scenes/250 prefabs inspected; zero Missing Scripts; two known unresolved original SWF references.
 - Full Python Tools suite: **782/782 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` PASS. SCRIPT_MAP: **735 C# paths**, zero missing metadata GUIDs/catalog rows/stale rows.
 - Exact graph: **12,915 rows / 9,146 scene-object edges**, 38 root groups, three cross-root pairs/11 edges, 27 Canvas groups and zero serialized cross-scene references. No remaining serialized `UIManager.focusOverlayComponent` edge.
 - Evidence: `AuditReports/91-ui-manager-focus-overlay.md` and `AuditReports/UnityEditor/UIManagerFocusOverlay-validation.log`. No Player build or broad gameplay Play Mode parity run.
+
+## Focus overlay adapter moved onto its inactive BackPanel — 2026-12-20
+
+- Preserved `UIFocusOverlayAdapter` component `196579831` and moved its owner from Canvas GO `914` to the existing inactive BackPanel GO `1243`. `overlayRoot` is now a self-reference; `overlayImage` remains null. BackPanel Transform `4676`, CanvasRenderer `3666`, Image `4677`, sprite, alpha, raycast, sibling order and startup inactive state are unchanged.
+- `UIManager.ResolveFocusOverlay` discovers providers with `GetComponentsInChildren<MonoBehaviour>(true)` during Awake. The adapter has no Awake/OnEnable/OnDisable callbacks, so UIManager caches it while BackPanel is inactive; its Open/Close calls can activate/deactivate the same object without losing the cached interface. The Editor fixture exercises close then reopen through the same cached provider.
+- `UIManagerFocusOverlayMigration` now performs the guarded YAML owner move and validates the inactive self-owner. Its scene validation no longer calls SaveScene. The obsolete `UIFocusOverlayMigration.cs` menu script, which still wrote the removed `focusOverlayComponent` field, was deleted; the current validator is the single entry point.
+- Canvas field inventory remains 421 rows; `UIFocusOverlayAdapter.overlayRoot` is now internal to BackPanel. Cross-subtree matrix falls from 25 pairs / 27 edges to **24 pairs / 26 edges**.
+- Full Python Tools suite: **873/873 PASS**; `compileall Tools` and `git diff --check`: PASS. Focused UIManager focus-overlay **5/5**, UI focus-overlay port **9/9**, field inventory refresh **5/5**, scene dependency matrix **3/3**, SCRIPT_MAP **11/11**.
+- Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: **PASS**, exit code 0. `UIManagerFocusOverlayMigration`, `ChooserPresentationMigration`, `ChooserPanelPresentationMigration` and `ShovelViewPresentationMigration` all passed. SCRIPT_MAP: **770** C# paths, zero missing GUIDs/catalog rows/stale rows; Unity inventory: 770 MonoScripts, 250 prefabs, 13 scenes, zero Missing Scripts.
 
 ## Global-effect icon view ownership extraction (2026-12-19)
 
