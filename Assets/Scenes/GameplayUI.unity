@@ -9379,7 +9379,6 @@ GameObject:
   - component: {fileID: 1776070184}
   - component: {fileID: 196579836}
   - component: {fileID: 1776070185}
-  - component: {fileID: 196579837}
   - component: {fileID: 196579841}
   m_Layer: 5
   m_Name: Canvas
@@ -11818,6 +11817,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4619}
+  - component: {fileID: 196579837}
   m_Layer: 5
   m_Name: Battle
   m_TagString: Untagged
@@ -55745,7 +55745,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 914}
+  m_GameObject: {fileID: 1153}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2d7e9a4c1b6f4380a5c2e8d1f7093b64, type: 3}

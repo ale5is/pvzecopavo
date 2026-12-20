@@ -22,12 +22,12 @@ Main Camera remains one scene root with its original 47-GameObject camera-relati
 
 ## Canvas subtree crossings
 
-The current property-level field audit resolves **25 unique directed subtree pairs and 29 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
+The current property-level field audit resolves **25 unique directed subtree pairs and 27 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
 
 | Source subtree | Target subtree | Candidate edges | Migration concern |
 |---|---|---:|---|
 | `<CanvasRoot>` | BackPanel | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
-| `<CanvasRoot>` | Battle | 5 | Preserve the restored `UIManager.BattleUI` and `LastStandBtn` bindings; the remaining battle-root references still need instance/lifecycle review. |
+| `<CanvasRoot>` | Battle | 3 | Preserve the restored `UIManager.BattleUI` and `LastStandBtn` bindings plus `LVStartEffectPresentationAdapter.lvStartEf`; chooser adapter references are now internal to Battle. |
 | `<CanvasRoot>` | Battle/PlayerList | 1 | Resolve the exact component instance and lifecycle before changing ownership. |
 | `<CanvasRoot>` | Battle/Shovel | 1 | Preserve Shovel controller component `4912` and its pointer/gameplay ownership; cursor and root visibility now delegate to same-object `ShovelViewAdapter` component `4914` on GO `44`. |
 | `<CanvasRoot>` | Chatbox | 1 | Preserve the `ChatInput` controller binding; the ChatBox root itself remains unbound per the chat presentation boundary. |
@@ -54,12 +54,14 @@ The current property-level field audit resolves **25 unique directed subtree pai
 
 ## Ambiguous field bindings that block safe moves
 
-These are not safe to resolve by object name alone:
+The following entries record both unresolved ambiguities and completed binding decisions; resolved items remain here to prevent accidental reintroduction:
 
 - Resolved in applied migration batch 9: LAN and Relay host password fields now have separate exact component references in `MultiplayerConnectionFormsAdapter` (`1570423566` and `1100387161`).
 - Resolved in applied migration batch 9: LAN and Relay join password fields now have separate exact component references in `MultiplayerConnectionFormsAdapter` (`112486459` and `705957819`).
 - `Battle/SeedChooser/StartButton.StartText` and `Battle/ZombieChooser/StartButton.StartText` each match six candidate text objects.
-- `Battle/PlayerList/PlayerShow` fields `State`, `MapSprite`, `nameText` and `GridSeletorName` match multiple player-show objects and, for names, multiplayer selector objects.
+- Resolved: the two `ChooserPresentationAdapter` targets are now internal to Battle. Component `196579837` lives on inactive Battle GO `1153`; `UIManager.Awake` discovers it with `GetComponentsInChildren<MonoBehaviour>(true)`, and the lifecycle-neutral adapter continues to serve the Almanac while inactive.
+- Resolved: `StartButton.StartText` was removed from both chooser controllers; exact same-object `StartButtonViewAdapter.startText` bindings now own each original target, so the six-name candidate set is no longer used for rebinding.
+- Resolved: `PlayerShow` visual fields `State`, `MapSprite` and `nameText` are owned by the four same-object PlayerShow view adapters. `GridSeletor` and `GridSeletorName` are obtained through `MultiplayerScenePresentationRegistry`, not serialized name-based references; do not attach either to one of the repeated `PlayerName` candidates.
 - `CreatePanel` fields `SelectedGridText`, `SelectedGridText2`, `EntityNameText`, `MapNameInput` and `MapBriefInput` match multiple editor panels/fields.
 - Resolved in the SetPanel/MoreOption presentation split: 22 MoreOption-page bindings now belong to `MoreOptionPresentationAdapter`; eleven SetPanel controls belong to `SetPanelViewAdapter`. `FrameDisObj` is the one explicit sibling-subtree binding to `Canvas/FrameDisplay` and is no longer an ambiguous controller field.
 - `LevelSelector.Title` and `LevelDisPlay` fields have broad same-name candidates. The old `LevelSelector.AdventureText` serialized field was moved to `StartSceneManager.adventureText`; the exact Canvas field row was removed from report 40.

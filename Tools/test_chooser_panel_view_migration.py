@@ -111,6 +111,9 @@ class ChooserPanelViewMigrationTests(unittest.TestCase):
         self.assertNotIn("EditorSceneManager.SaveScene(scene)", self.editor)
         self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.editor)
         self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", self.editor)
+        self.assertIn("chooserPort.gameObject != battleRoot", self.editor)
+        self.assertIn("BattleGameObjectId", self.editor)
+        self.assertIn("chooserPort.isActiveAndEnabled", self.editor)
 
     def test_canvas_inventory_tracks_eleven_adapter_bindings_and_no_stale_controller_fields(self):
         adapter_rows = [row for row in self.field_inventory if row["source_component"] == "ChooserPanelViewAdapter"]

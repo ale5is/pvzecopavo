@@ -12758,7 +12758,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,196579833,114,MonoBehaviour,Assets/Scr
 Assets/Scenes/GameplayUI.unity,914,Canvas,196579834,114,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,9d09936ba1a142bdb90ac55a2ed1f241
 Assets/Scenes/GameplayUI.unity,914,Canvas,196579835,114,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,982a798bc4a4e164e8501376d59a8413
 Assets/Scenes/GameplayUI.unity,914,Canvas,196579836,114,MonoBehaviour,Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs,c3eeb4f0cc4341ee801ae93ce4e20db6
-Assets/Scenes/GameplayUI.unity,914,Canvas,196579837,114,MonoBehaviour,Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,2d7e9a4c1b6f4380a5c2e8d1f7093b64
+Assets/Scenes/GameplayUI.unity,1153,Battle,196579837,114,MonoBehaviour,Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,2d7e9a4c1b6f4380a5c2e8d1f7093b64
 Assets/Scenes/GameplayUI.unity,653,MoreOption,196579838,114,MonoBehaviour,Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs,0c3f851ad25c4b5d93e9eda795ba442a
 Assets/Scenes/GameplayUI.unity,449,AddUser,196579839,114,MonoBehaviour,Assets/Scripts/00_Core/AddUserPresentationAdapter.cs,5b8e0f3d7c2a4196b6d4e8f1027a5c93
 Assets/Scenes/GameplayUI.unity,1061,EditUser,196579840,114,MonoBehaviour,Assets/Scripts/00_Core/EditUserPresentationAdapter.cs,8e1b3c6a0f5d4492b7e8c3d2109a6f52

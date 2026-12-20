@@ -24,3 +24,8 @@ Both controllers lazily discover exactly one same-object `IChooserPanelView`, in
 - Exact scene graph: 12,923 rows / 9,150 scene-object edges; 38 root-dependency groups; three cross-root pairs / 11 edges; 27 Canvas subtree groups. Canvas field inventory records the 11 new adapter bindings and no stale chooser view-field rows.
 
 No Player build or broad gameplay Play Mode parity run was performed. This extraction is validated by Editor fixtures and exact serialized-scene checks, not by a live match.
+
+## Parent chooser-port ownership follow-up — 2026-12-20
+
+- The parent `ChooserPresentationAdapter` component `196579837` now resides on inactive Battle GO `1153`, not Canvas GO `914`. Its two original serialized targets remain SeedChooser `5330` and ZombieChooser `4972`.
+- This does not change either same-object `ChooserPanelViewAdapter` (`196579866` / `196579867`). `UIManager` discovers the parent port through `GetComponentsInChildren<MonoBehaviour>(true)`; both Editor validators confirm inactive-hierarchy discovery and exact component ownership.

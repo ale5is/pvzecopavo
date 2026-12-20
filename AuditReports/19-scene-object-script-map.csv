@@ -2890,7 +2890,6 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Sc
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs,1,5
-Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/00_Core/ChooseSave.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/CustomContentPanelsAdapter.cs,1,5
@@ -3352,6 +3351,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,1151,Background,2,4347,RectTransform,,
 Assets/Scenes/GameplayUI.unity,914,Canvas,1151,Background,2,4347,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1152,MainBtn===,2,4127,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1153,Battle,1,4458,RectTransform,,0,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,1153,Battle,1,4458,MonoBehaviour,Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,0,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1154,NameText (2),4,4137,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1154,NameText (2),4,4137,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,1154,NameText (2),4,4137,MonoBehaviour,,1,5

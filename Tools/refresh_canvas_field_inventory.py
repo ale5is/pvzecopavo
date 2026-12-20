@@ -723,6 +723,25 @@ for _source_path, _target_path, _target_id in _START_BUTTON_VIEW_BINDINGS:
         "dependency_class": "same Canvas subtree",
     })
 
+_CHOOSER_PORT_BATTLE_ROOT_BINDINGS = (
+    ("seedChooser", "Canvas/Battle/SeedChooser", "5330", "SeedChooser"),
+    ("zombieChooser", "Canvas/Battle/ZombieChooser", "4972", "ZombieChooser"),
+)
+for _property, _target_path, _target_id, _target_type in _CHOOSER_PORT_BATTLE_ROOT_BINDINGS:
+    MIGRATIONS.append({
+        "old_source": ("ChooserPresentationAdapter", _property),
+        "new_source": ("ChooserPresentationAdapter", _property),
+        "old_source_path": "Canvas",
+        "new_source_path": "Canvas/Battle",
+        "source_path": "Canvas/Battle",
+        "source_subtree": "Battle",
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "target_type": _target_type,
+        "target_subtree": "Battle",
+        "dependency_class": "same Canvas subtree",
+    })
+
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("LevelSelector", "IconPrefab"),
     "new_source": ("LevelSelectorPresentationAdapter", "iconPrefab"),

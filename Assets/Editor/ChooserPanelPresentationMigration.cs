@@ -13,12 +13,13 @@ using UnityEngine.UI;
 namespace Pavo.EditorAudit
 {
     /// <summary>
-    /// Validates the same-object page/control view adapters used by the plant and zombie chooser controllers.
+    /// Validates same-object page/control adapters and the inactive Battle-root chooser port.
     /// </summary>
     public static class ChooserPanelPresentationMigration
     {
         private const string ScenePath = "Assets/Scenes/GameplayUI.unity";
         private const long CanvasId = 914;
+        private const long BattleGameObjectId = 1153;
         private const long SeedGameObjectId = 486;
         private const long SeedControllerId = 5330;
         private const long SeedAdapterId = 196579866;
@@ -129,6 +130,10 @@ namespace Pavo.EditorAudit
             if (typeof(ChooserPanelViewAdapter).GetMethod("Awake", flags) != null ||
                 typeof(ChooserPanelViewAdapter).GetMethod("OnEnable", flags) != null)
                 throw new InvalidOperationException("ChooserPanelViewAdapter must remain lifecycle-neutral for hierarchy-inactive controllers.");
+            if (typeof(ChooserPresentationAdapter).GetMethod("Awake", flags) != null ||
+                typeof(ChooserPresentationAdapter).GetMethod("OnEnable", flags) != null ||
+                typeof(ChooserPresentationAdapter).GetMethod("OnDisable", flags) != null)
+                throw new InvalidOperationException("ChooserPresentationAdapter must remain lifecycle-neutral because it is owned by the inactive Battle root.");
 
             string seed = File.ReadAllText("Assets/Scripts/05_UI/SeedChooser.cs");
             string zombie = File.ReadAllText("Assets/Scripts/05_UI/ZombieChooser.cs");
@@ -294,6 +299,8 @@ namespace Pavo.EditorAudit
         private static void ValidateSavedSceneYaml()
         {
             string yaml = File.ReadAllText(ScenePath).Replace("\r\n", "\n").Replace('\r', '\n');
+            string canvasGo = FindYamlBlock(yaml, 1, CanvasId);
+            string battleGo = FindYamlBlock(yaml, 1, BattleGameObjectId);
             string seedGo = FindYamlBlock(yaml, 1, SeedGameObjectId);
             string zombieGo = FindYamlBlock(yaml, 1, ZombieGameObjectId);
             string seedController = FindYamlBlock(yaml, 114, SeedControllerId);
@@ -329,6 +336,10 @@ namespace Pavo.EditorAudit
                 !zombieAdapter.Contains("guid: " + ViewAdapterGuid) ||
                 !zombieAdapter.Contains("m_GameObject: {fileID: " + ZombieGameObjectId + "}") ||
                 !chooserPort.Contains("guid: " + ChooserPortGuid) ||
+                !chooserPort.Contains("m_GameObject: {fileID: " + BattleGameObjectId + "}") ||
+                canvasGo.Contains("- component: {fileID: " + ChooserPresentationAdapterId + "}") ||
+                !battleGo.Contains("- component: {fileID: " + ChooserPresentationAdapterId + "}") ||
+                !battleGo.Contains("m_IsActive: 0") ||
                 !chooserPort.Contains("seedChooser: {fileID: " + SeedControllerId + "}") ||
                 !chooserPort.Contains("zombieChooser: {fileID: " + ZombieControllerId + "}"))
                 throw new InvalidOperationException("Chooser view adapter script identity or existing chooser presentation controller binding changed.");
@@ -395,8 +406,12 @@ namespace Pavo.EditorAudit
                 LocalFileId(zombieSerialized.FindProperty("startButton").objectReferenceValue) != 6243)
                 throw new InvalidOperationException("Chooser controller service dependencies were not retained.");
 
-            ChooserPresentationAdapter chooserPort = canvas.GetComponent<ChooserPresentationAdapter>();
-            if (chooserPort == null || LocalFileId(chooserPort) != ChooserPresentationAdapterId)
+            Transform battleTransform = canvas.transform.Find("Battle");
+            GameObject battleRoot = battleTransform != null ? battleTransform.gameObject : null;
+            ChooserPresentationAdapter chooserPort = battleRoot != null ? battleRoot.GetComponent<ChooserPresentationAdapter>() : null;
+            if (battleRoot == null || LocalFileId(battleRoot) != BattleGameObjectId || battleRoot.activeSelf ||
+                chooserPort == null || LocalFileId(chooserPort) != ChooserPresentationAdapterId ||
+                chooserPort.gameObject != battleRoot || !chooserPort.enabled || chooserPort.isActiveAndEnabled)
                 throw new InvalidOperationException("Existing ChooserPresentationAdapter component identity changed.");
             SerializedObject chooserPortSerialized = new SerializedObject(chooserPort);
             if (!ReferenceEquals(chooserPortSerialized.FindProperty("seedChooser").objectReferenceValue, seeds[0]) ||

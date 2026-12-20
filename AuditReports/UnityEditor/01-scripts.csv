@@ -9,8 +9,8 @@
 "Assets/Editor/ChatInputSeedBankCommandContextMigration.cs",5052,1,2,0,4,6,0
 "Assets/Editor/ChatTextHistoryPresentationPlayModeSmokeTest.cs",5003,1,2,0,4,1,0
 "Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs",13560,2,9,1,9,1,0
-"Assets/Editor/ChooserPanelPresentationMigration.cs",28994,1,16,0,18,1,0
-"Assets/Editor/ChooserPresentationMigration.cs",11722,1,7,0,9,0,0
+"Assets/Editor/ChooserPanelPresentationMigration.cs",30380,1,16,0,21,1,0
+"Assets/Editor/ChooserPresentationMigration.cs",17201,1,9,0,12,0,0
 "Assets/Editor/ChooseSavePresentationMigration.cs",13563,1,7,0,10,0,0
 "Assets/Editor/CobCannonTargetWorldRuntimeMigration.cs",9384,1,7,0,2,0,0
 "Assets/Editor/CodeUIPresentationMigration.cs",7829,1,5,0,3,0,0
@@ -691,7 +691,7 @@
 "Assets/Scripts/05_UI/SeedChooser.cs",16691,1,24,5,0,0,1
 "Assets/Scripts/05_UI/SetPanel.cs",30702,1,55,2,0,1,0
 "Assets/Scripts/05_UI/SetPanelViewAdapter.cs",1342,1,0,0,0,0,11
-"Assets/Scripts/05_UI/Shovel.cs",9250,1,13,3,0,0,0
+"Assets/Scripts/05_UI/Shovel.cs",9247,1,13,3,0,0,0
 "Assets/Scripts/05_UI/ShovelViewAdapter.cs",1300,1,5,0,0,0,1
 "Assets/Scripts/05_UI/SkipRestBtn.cs",1100,1,6,2,0,1,0
 "Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs",1135,1,5,3,0,0,2

@@ -15,6 +15,52 @@ SPEC.loader.exec_module(TOOL)
 
 
 class RefreshCanvasFieldInventoryTests(unittest.TestCase):
+    def test_chooser_adapter_move_reclassifies_its_two_edges_as_internal_battle_bindings(self):
+        raw = TOOL.INVENTORY.read_bytes()
+        with TOOL.GRAPH.open("r", encoding="utf-8-sig", newline="") as stream:
+            graph_rows = list(csv.DictReader(stream))
+
+        original_rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+        for row in original_rows:
+            if row["source_component"] == "ChooserPresentationAdapter":
+                row["source_subtree"] = "<CanvasRoot>"
+                row["source_gameobject_path"] = "Canvas"
+                row["source_gameobject_file_id"] = "914"
+                row["dependency_class"] = "other Canvas subtree"
+        fixture = io.StringIO(newline="")
+        writer = csv.DictWriter(fixture, fieldnames=TOOL.FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(original_rows)
+
+        updated, changed = TOOL.refresh_text(fixture.getvalue().encode("utf-8"), graph_rows)
+        self.assertTrue(changed)
+        rows = list(csv.DictReader(io.StringIO(updated.decode("utf-8-sig"))))
+        chooser_rows = {
+            row["source_property"]: row
+            for row in rows if row["source_component"] == "ChooserPresentationAdapter"
+        }
+        self.assertEqual({"seedChooser", "zombieChooser"}, set(chooser_rows))
+        expected = {
+            "seedChooser": ("Canvas/Battle/SeedChooser", "5330"),
+            "zombieChooser": ("Canvas/Battle/ZombieChooser", "4972"),
+        }
+        for field, (target_path, target_id) in expected.items():
+            row = chooser_rows[field]
+            self.assertEqual("Battle", row["source_subtree"])
+            self.assertEqual("Canvas/Battle", row["source_gameobject_path"])
+            self.assertEqual("1153", row["source_gameobject_file_id"])
+            self.assertEqual(target_path, row["target_paths"])
+            self.assertEqual(target_id, row["target_fileids"])
+            self.assertEqual("Battle", row["target_canvas_subtree_candidates"])
+            self.assertEqual("same Canvas subtree", row["dependency_class"])
+
+        second, changed_again = TOOL.refresh_text(updated, graph_rows)
+        self.assertFalse(changed_again)
+        self.assertEqual(updated, second)
+        current, current_changed = TOOL.refresh_text(raw, graph_rows)
+        self.assertFalse(current_changed)
+        self.assertEqual(raw, current)
+
     def test_restored_uimanager_bindings_are_reintroduced_and_stable(self):
         raw = TOOL.INVENTORY.read_bytes()
         with TOOL.GRAPH.open("r", encoding="utf-8-sig", newline="") as stream:
