@@ -354,6 +354,15 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 - Full Python Tools suite: **873/873 PASS**; `compileall Tools` and `git diff --check`: PASS. Focused UIManager focus-overlay **5/5**, UI focus-overlay port **9/9**, field inventory refresh **5/5**, scene dependency matrix **3/3**, SCRIPT_MAP **11/11**.
 - Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: **PASS**, exit code 0. `UIManagerFocusOverlayMigration`, `ChooserPresentationMigration`, `ChooserPanelPresentationMigration` and `ShovelViewPresentationMigration` all passed. SCRIPT_MAP: **770** C# paths, zero missing GUIDs/catalog rows/stale rows; Unity inventory: 770 MonoScripts, 250 prefabs, 13 scenes, zero Missing Scripts.
 
+## Battle-entry adapter moved onto inactive Battle — 2026-12-20
+
+- Preserved `BattleEntryPresentationAdapter` component `1776070185` and moved its owner from Canvas GO `914` to inactive Battle GO `1153`. The original Shovel `4912`, Glove `5019` and CreatePanel `5274` references are unchanged.
+- `UIManager.Awake` now calls the extracted `ResolveBattleEntryPresentation()` method, which uses `GetComponentsInChildren<MonoBehaviour>(true)` and caches the interface while Battle is inactive. The adapter has no Awake/OnEnable/OnDisable callbacks; `OpenBattleUI` still delegates before `BattleUI.SetActive(true)`.
+- The Shovel binding is now internal to Battle; Glove and CreatePanel remain intentional external call-outs from the Battle-entry coordinator. The Editor fixture verifies the inactive provider is cached and callable before Battle activation.
+- Canvas field inventory remains **421 rows**; cross-subtree matrix falls from **24 pairs / 26 edges** to **23 pairs / 25 edges**; Canvas groups remain **28**.
+- Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: **PASS**, exit code 0. `BattleEntryPresentationMigration`, `UIManagerFocusOverlayMigration`, `ChooserPresentationMigration`, `ChooserPanelPresentationMigration` and `ShovelViewPresentationMigration` all passed. Evidence: `Logs/PvZ-full-audit-2026-12-20-battle-entry.log` and `Logs/BattleEntryPresentationMigration-2026-12-20-battle-root-verify5.log`.
+- Focused Python: Battle-entry port **7/7**, field inventory refresh **6/6**, scene dependency matrix **3/3**, SCRIPT_MAP **11/11**, GameplayUI scene **5/5**. Full Tools suite: **875/875 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check`: PASS. No Player build or broad gameplay Play Mode parity run.
+
 ## Global-effect icon view ownership extraction (2026-12-19)
 
 - Original EffPanel GameObject `231` and `GobalEffManager` component `5086` remain unchanged. New same-object `GlobalEffectViewAdapter` component `196579864` owns the six original Image references; the controller consumes them through `IGlobalEffectView` and no longer serializes `EffImages`.

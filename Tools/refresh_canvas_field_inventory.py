@@ -105,21 +105,6 @@ MIGRATIONS = [
         "target_type": "BattlePlayerList", "target_path": "Canvas/Battle/PlayerList", "target_local_id": "5914",
     },
     {
-        "old_source": ("UIManager", "shovel"),
-        "new_source": ("BattleEntryPresentationAdapter", "shovel"),
-        "target_type": "Shovel", "target_path": "Canvas/Battle/Shovel", "target_local_id": "4912",
-    },
-    {
-        "old_source": ("UIManager", "glove"),
-        "new_source": ("BattleEntryPresentationAdapter", "glove"),
-        "target_type": "Glove", "target_path": "Canvas/Inicio/Glove", "target_local_id": "5019",
-    },
-    {
-        "old_source": ("UIManager", "createPanel"),
-        "new_source": ("BattleEntryPresentationAdapter", "createPanel"),
-        "target_type": "CreatePanel", "target_path": "Canvas/CreatePanel", "target_local_id": "5274",
-    },
-    {
         "old_source": ("ReConnect", "BtnText"),
         "new_source": ("ReConnectPresentationAdapter", "buttonText"),
         "target_type": "UnityEngine.UI.Text",
@@ -748,6 +733,26 @@ MIGRATIONS.append({
     "target_subtree": "BackPanel",
     "dependency_class": "same Canvas subtree",
 })
+
+_BATTLE_ENTRY_BATTLE_ROOT_BINDINGS = (
+    ("shovel", "Canvas/Battle/Shovel", "4912", "Shovel", "Battle/Shovel", "same Canvas subtree"),
+    ("glove", "Canvas/Inicio/Glove", "5019", "Glove", "Inicio/Glove", "other Canvas subtree"),
+    ("createPanel", "Canvas/CreatePanel", "5274", "CreatePanel", "CreatePanel", "other Canvas subtree"),
+)
+for _property, _target_path, _target_id, _target_type, _target_subtree, _dependency_class in _BATTLE_ENTRY_BATTLE_ROOT_BINDINGS:
+    MIGRATIONS.append({
+        "old_source": ("BattleEntryPresentationAdapter", _property),
+        "new_source": ("BattleEntryPresentationAdapter", _property),
+        "old_source_path": "Canvas",
+        "new_source_path": "Canvas/Battle",
+        "source_path": "Canvas/Battle",
+        "source_subtree": "Battle",
+        "target_path": _target_path,
+        "target_local_id": _target_id,
+        "target_type": _target_type,
+        "target_subtree": _target_subtree,
+        "dependency_class": _dependency_class,
+    })
 
 EXTERNAL_ASSET_MIGRATIONS = [{
     "old_source": ("LevelSelector", "IconPrefab"),

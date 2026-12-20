@@ -32992,12 +32992,6 @@
 "Assets/Scenes/GameplayUI.unity","Canvas","LVStartEffectPresentationAdapter","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","LVStartEffectPresentationAdapter","m_Script","LVStartEffectPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs","c3eeb4f0cc4341ee801ae93ce4e20db6",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","LVStartEffectPresentationAdapter","lvStartEf","LVEF","LVStartEF","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","BattleEntryPresentationAdapter","Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs",false
-"Assets/Scenes/GameplayUI.unity","Canvas","BattleEntryPresentationAdapter","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","BattleEntryPresentationAdapter","m_Script","BattleEntryPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs","287a9ac6352748fe9b8923b9a1cb4f08",11500000,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","BattleEntryPresentationAdapter","shovel","Shovel","Shovel","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","BattleEntryPresentationAdapter","glove","Glove","Glove","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","BattleEntryPresentationAdapter","createPanel","CreatePanel","CreatePanel","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","ChooseSavePresentationAdapter","Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas","ChooseSavePresentationAdapter","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","ChooseSavePresentationAdapter","m_Script","ChooseSavePresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs","b13e5f9d2a7c4486c0e1d3f4259b8a76",11500000,serialized-reference
@@ -33117,6 +33111,12 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle","ChooserPresentationAdapter","m_Script","ChooserPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/ChooserPresentationAdapter.cs","2d7e9a4c1b6f4380a5c2e8d1f7093b64",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle","ChooserPresentationAdapter","seedChooser","SeedChooser","SeedChooser","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle","ChooserPresentationAdapter","zombieChooser","ZombieChooser","ZombieChooser","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle","BattleEntryPresentationAdapter","Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle","BattleEntryPresentationAdapter","m_GameObject","Battle","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle","BattleEntryPresentationAdapter","m_Script","BattleEntryPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs","287a9ac6352748fe9b8923b9a1cb4f08",11500000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle","BattleEntryPresentationAdapter","shovel","Shovel","Shovel","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle","BattleEntryPresentationAdapter","glove","Glove","Glove","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle","BattleEntryPresentationAdapter","createPanel","CreatePanel","CreatePanel","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","UnityEngine.RectTransform","m_GameObject","SeedChooser","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/SeedChooser","UnityEngine.RectTransform","m_Children.Array.data[0]","StartButton","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

@@ -1,6 +1,6 @@
 ﻿script_path,type,base_types_or_interfaces_approx,line
 Assets/Editor/AddUserPresentationMigration.cs,AddUserPresentationMigration,,17
-Assets/Editor/BattleEntryPresentationMigration.cs,BattleEntryPresentationMigration,,17
+Assets/Editor/BattleEntryPresentationMigration.cs,BattleEntryPresentationMigration,,16
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,BattlePlayerRosterShovelPresentationMigration,,16
 Assets/Editor/BigTitlePresentationMigration.cs,BigTitlePresentationMigration,,18
 Assets/Editor/BuildCI.cs,BuildCI,,17

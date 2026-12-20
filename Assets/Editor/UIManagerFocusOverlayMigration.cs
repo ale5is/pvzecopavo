@@ -162,6 +162,8 @@ namespace Pavo.EditorAudit
         private static void ValidateBindingFixture()
         {
             UIManager previousInstance = UIManager.Instance;
+            bool previousLogEnabled = Debug.unityLogger.logEnabled;
+            Debug.unityLogger.logEnabled = false;
             GameObject root = new GameObject("UIManagerFocusOverlayBindingFixture");
             try
             {
@@ -200,6 +202,7 @@ namespace Pavo.EditorAudit
             {
                 UnityEngine.Object.DestroyImmediate(root);
                 UIManager.Instance = previousInstance;
+                Debug.unityLogger.logEnabled = previousLogEnabled;
             }
         }
 

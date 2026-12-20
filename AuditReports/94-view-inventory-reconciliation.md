@@ -44,3 +44,9 @@ The three reconciled ports preserve the existing scene objects and adapters: Fla
 - `UIFocusOverlayAdapter` component `196579831` now lives on inactive BackPanel GO `1243`, with `overlayRoot` self-bound and `overlayImage` still null. UIManager discovers it with `GetComponentsInChildren<MonoBehaviour>(true)` and retains the interface reference while the adapter disables itself through Close.
 - The 421-row Canvas field inventory now marks `UIFocusOverlayAdapter.overlayRoot` as internal to BackPanel. Cross-subtree matrix falls from **25 pairs / 27 edges** to **24 pairs / 26 edges**.
 - BackPanel's Transform, Image, CanvasRenderer, inactive state, sibling order and visual settings are unchanged; see `AuditReports/109-ui-focus-overlay-backpanel-root.md`.
+
+## Battle-entry adapter moved onto inactive Battle — 2026-12-20
+
+- `BattleEntryPresentationAdapter` component `1776070185` now lives on inactive Battle GO `1153`; its Shovel `4912`, Glove `5019` and CreatePanel `5274` references are preserved. `UIManager.ResolveBattleEntryPresentation()` discovers it with the inactive-inclusive hierarchy scan and caches it before Battle activation.
+- The Shovel edge is internal to Battle; Glove and CreatePanel remain explicit cross-subtree call-outs. The 421-row Canvas field inventory now records source path `Canvas/Battle`, and the cross-subtree matrix falls from **24 pairs / 26 edges** to **23 pairs / 25 edges**. Canvas groups remain **28**.
+- See `AuditReports/110-battle-entry-adapter-battle-root.md` for the exact move, resolver fixture and validation evidence.

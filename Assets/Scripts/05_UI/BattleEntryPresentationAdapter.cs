@@ -1,8 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Keeps the original Shovel, Glove and CreatePanel component references on the
-/// active Canvas root, including the Shovel object while its Battle parent is inactive.
+/// Keeps the original Shovel, Glove and CreatePanel references on the inactive Battle root.
+/// UIManager caches this lifecycle-neutral provider before Battle is activated.
 /// </summary>
 public sealed class BattleEntryPresentationAdapter : MonoBehaviour, IBattleEntryPresentation
 {

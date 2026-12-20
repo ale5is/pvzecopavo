@@ -113,16 +113,7 @@ public class UIManager : MonoBehaviour
         {
             chooserPresentationOwner = chooserPresentations[0];
         }
-        IBattleEntryPresentation[] battleEntryPresentations = GetComponentsInChildren<MonoBehaviour>(true)
-            .OfType<IBattleEntryPresentation>().ToArray();
-        if (battleEntryPresentations.Length > 1)
-        {
-            Debug.LogError("[UIManager] Found more than one battle-entry presentation provider in the Canvas hierarchy.", this);
-        }
-        else if (battleEntryPresentations.Length == 1)
-        {
-            battleEntryPresentationOwner = battleEntryPresentations[0];
-        }
+        ResolveBattleEntryPresentation();
         ILogPanelPresentation[] presentations = GetComponentsInChildren<MonoBehaviour>(true)
             .OfType<ILogPanelPresentation>().ToArray();
         if (presentations.Length != 1 || !LogPanelPresentationRegistry.Register(presentations.SingleOrDefault()))
@@ -188,6 +179,20 @@ public class UIManager : MonoBehaviour
         else
         {
             focusOverlayOwner = focusOverlays[0];
+        }
+    }
+
+    private void ResolveBattleEntryPresentation()
+    {
+        IBattleEntryPresentation[] battleEntryPresentations = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IBattleEntryPresentation>().ToArray();
+        if (battleEntryPresentations.Length > 1)
+        {
+            Debug.LogError("[UIManager] Found more than one battle-entry presentation provider in the Canvas hierarchy.", this);
+        }
+        else if (battleEntryPresentations.Length == 1)
+        {
+            battleEntryPresentationOwner = battleEntryPresentations[0];
         }
     }
 

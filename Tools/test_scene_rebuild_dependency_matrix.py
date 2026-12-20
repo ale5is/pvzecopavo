@@ -53,11 +53,16 @@ class SceneRebuildDependencyMatrixTests(unittest.TestCase):
                 if target:
                     counts[(row["source_subtree"], target)] += 1
 
-        self.assertEqual(24, len(counts))
-        self.assertEqual(26, sum(counts.values()))
+        self.assertEqual(23, len(counts))
+        self.assertEqual(25, sum(counts.values()))
         self.assertNotIn(("<CanvasRoot>", "Battle/SeedChooser"), counts)
         self.assertNotIn(("<CanvasRoot>", "Battle/ZombieChooser"), counts)
         self.assertNotIn(("<CanvasRoot>", "BackPanel"), counts)
+        self.assertNotIn(("<CanvasRoot>", "Battle/Shovel"), counts)
+        self.assertNotIn(("<CanvasRoot>", "CreatePanel"), counts)
+        self.assertNotIn(("<CanvasRoot>", "Inicio/Glove"), counts)
+        self.assertEqual(1, counts[("Battle", "CreatePanel")])
+        self.assertEqual(1, counts[("Battle", "Inicio/Glove")])
         for (source, target), count in counts.items():
             source_label = f"`{source}`" if source.startswith("<") else source
             line = f"| {source_label} | {target} | {count} |"

@@ -15,6 +15,53 @@ SPEC.loader.exec_module(TOOL)
 
 
 class RefreshCanvasFieldInventoryTests(unittest.TestCase):
+    def test_battle_entry_adapter_move_internalizes_shovel_and_rebases_other_targets(self):
+        raw = TOOL.INVENTORY.read_bytes()
+        with TOOL.GRAPH.open("r", encoding="utf-8-sig", newline="") as stream:
+            graph_rows = list(csv.DictReader(stream))
+
+        original_rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+        for row in original_rows:
+            if row["source_component"] == "BattleEntryPresentationAdapter":
+                row["source_subtree"] = "<CanvasRoot>"
+                row["source_gameobject_path"] = "Canvas"
+                row["source_gameobject_file_id"] = "914"
+                row["dependency_class"] = "other Canvas subtree"
+        fixture = io.StringIO(newline="")
+        writer = csv.DictWriter(fixture, fieldnames=TOOL.FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(original_rows)
+
+        updated, changed = TOOL.refresh_text(fixture.getvalue().encode("utf-8"), graph_rows)
+        self.assertTrue(changed)
+        rows = list(csv.DictReader(io.StringIO(updated.decode("utf-8-sig"))))
+        adapter_rows = {
+            row["source_property"]: row
+            for row in rows if row["source_component"] == "BattleEntryPresentationAdapter"
+        }
+        self.assertEqual({"shovel", "glove", "createPanel"}, set(adapter_rows))
+        expected = {
+            "shovel": ("Canvas/Battle/Shovel", "4912", "Battle/Shovel", "same Canvas subtree"),
+            "glove": ("Canvas/Inicio/Glove", "5019", "Inicio/Glove", "other Canvas subtree"),
+            "createPanel": ("Canvas/CreatePanel", "5274", "CreatePanel", "other Canvas subtree"),
+        }
+        for field, (target_path, target_id, target_subtree, dependency_class) in expected.items():
+            row = adapter_rows[field]
+            self.assertEqual("Battle", row["source_subtree"])
+            self.assertEqual("Canvas/Battle", row["source_gameobject_path"])
+            self.assertEqual("1153", row["source_gameobject_file_id"])
+            self.assertEqual(target_path, row["target_paths"])
+            self.assertEqual(target_id, row["target_fileids"])
+            self.assertEqual(target_subtree, row["target_canvas_subtree_candidates"])
+            self.assertEqual(dependency_class, row["dependency_class"])
+
+        second, changed_again = TOOL.refresh_text(updated, graph_rows)
+        self.assertFalse(changed_again)
+        self.assertEqual(updated, second)
+        current, current_changed = TOOL.refresh_text(raw, graph_rows)
+        self.assertFalse(current_changed)
+        self.assertEqual(raw, current)
+
     def test_focus_overlay_self_root_binding_becomes_internal_to_backpanel(self):
         raw = TOOL.INVENTORY.read_bytes()
         with TOOL.GRAPH.open("r", encoding="utf-8-sig", newline="") as stream:

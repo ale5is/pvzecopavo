@@ -13797,7 +13797,7 @@ Assets/Scenes/GameplayUI.unity,1393,FenceTypeText,1774049812,114,MonoBehaviour,,
 Assets/Scenes/GameplayUI.unity,1437,WindPointer,1774845017,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/GameplayUI.unity,914,Canvas,1776070183,114,MonoBehaviour,Assets/Scripts/00_Core/ChooseSave.cs,2d2a9f5717819d1e64d9df4f0ecf43de
 Assets/Scenes/GameplayUI.unity,914,Canvas,1776070184,114,MonoBehaviour,Assets/Scripts/05_UI/CustomContentPanelsAdapter.cs,11a400a92dd14c11bf548b7c2dce476b
-Assets/Scenes/GameplayUI.unity,914,Canvas,1776070185,114,MonoBehaviour,Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,287a9ac6352748fe9b8923b9a1cb4f08
+Assets/Scenes/GameplayUI.unity,1153,Battle,1776070185,114,MonoBehaviour,Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs,287a9ac6352748fe9b8923b9a1cb4f08
 Assets/Scenes/GameplayUI.unity,1048,TitleText,1782866734,114,MonoBehaviour,,5f7201a12d95ffc409449d95f23cf332
 Assets/Scenes/GameplayUI.unity,654,Text  (1),1787316714,114,MonoBehaviour,,5f7201a12d95ffc409449d95f23cf332
 Assets/Scenes/GameplayUI.unity,1789396817,Level2,1789396818,224,RectTransform,,
