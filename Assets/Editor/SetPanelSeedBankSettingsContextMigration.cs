@@ -11,11 +11,12 @@ namespace Pavo.EditorAudit
             const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
             FieldInfo contextField = typeof(SetPanel).GetField("seedBankSettingsContext", privateInstance);
             MethodInfo uiAwake = typeof(UIManager).GetMethod("Awake", privateInstance);
+            MethodInfo resolveSetPanel = typeof(UIManager).GetMethod("ResolveSetPanel", privateInstance);
             MethodInfo panelAwake = typeof(SetPanel).GetMethod("Awake", privateInstance);
             MethodInfo bankAwake = typeof(SeedBank).GetMethod("Awake", privateInstance);
             MethodInfo bankOnDestroy = typeof(SeedBank).GetMethod("OnDestroy", privateInstance);
 
-            if (contextField == null || !contextField.IsNotSerialized || uiAwake == null ||
+            if (contextField == null || !contextField.IsNotSerialized || uiAwake == null || resolveSetPanel == null ||
                 panelAwake == null || bankAwake == null || bankOnDestroy == null ||
                 !typeof(ISeedBankSettingsContext).IsAssignableFrom(typeof(SeedBank)))
                 throw new InvalidOperationException("SetPanel/SeedBank settings context contract is incomplete.");
@@ -31,11 +32,13 @@ namespace Pavo.EditorAudit
             try
             {
                 SeedBankSettingsContextRegistry.Unregister(previousContext);
+                panelFirstObject.transform.SetParent(uiFirstObject.transform, false);
                 SetPanel panelFirst = panelFirstObject.AddComponent<SetPanel>();
                 UIManager uiFirst = uiFirstObject.AddComponent<UIManager>();
-                uiFirst.SetPanel = panelFirst;
                 panelAwake.Invoke(panelFirst, null);
                 uiAwake.Invoke(uiFirst, null);
+                if (uiFirst.SetPanel != panelFirst)
+                    throw new InvalidOperationException("UIManager did not discover the inactive SetPanel child before SeedBank Awake.");
 
                 SeedBank bankSecond = bankSecondObject.AddComponent<SeedBank>();
                 bankAwake.Invoke(bankSecond, null);
@@ -54,11 +57,13 @@ namespace Pavo.EditorAudit
 
                 SeedBank bankFirst = bankFirstObject.AddComponent<SeedBank>();
                 bankAwake.Invoke(bankFirst, null);
+                panelSecondObject.transform.SetParent(uiSecondObject.transform, false);
                 SetPanel panelSecond = panelSecondObject.AddComponent<SetPanel>();
                 UIManager uiSecond = uiSecondObject.AddComponent<UIManager>();
-                uiSecond.SetPanel = panelSecond;
                 panelAwake.Invoke(panelSecond, null);
                 uiAwake.Invoke(uiSecond, null);
+                if (uiSecond.SetPanel != panelSecond)
+                    throw new InvalidOperationException("UIManager did not discover the inactive SetPanel child after SeedBank Awake.");
                 if (!ReferenceEquals(SeedBankSettingsContextRegistry.Current, bankFirst))
                     throw new InvalidOperationException("UIManager Awake changed the current SeedBank settings context.");
                 AssertBoundContext(contextField, panelSecond, bankFirst,

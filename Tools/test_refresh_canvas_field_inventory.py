@@ -148,19 +148,34 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
         self.assertFalse(current_changed)
         self.assertEqual(raw, current)
 
-    def test_restored_uimanager_bindings_are_reintroduced_and_stable(self):
+    def test_removed_uimanager_bindings_are_pruned_and_stable(self):
         raw = TOOL.INVENTORY.read_bytes()
         with TOOL.GRAPH.open("r", encoding="utf-8-sig", newline="") as stream:
             graph_rows = list(csv.DictReader(stream))
 
         original_rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
-        live_fields = {
-            "SetPanel",
-        }
-        missing_rows = [
-            row for row in original_rows
-            if not (row["source_component"] == "UIManager" and row["source_property"] in live_fields)
-        ]
+        stale_set_panel = {field: "" for field in TOOL.FIELDS}
+        stale_set_panel.update({
+            "source_subtree": "<CanvasRoot>",
+            "scene": "GameplayUI.unity",
+            "source_subtree": "<CanvasRoot>",
+            "source_gameobject_file_id": "914",
+            "source_gameobject_path": "Canvas",
+            "source_component": "UIManager",
+            "source_property": "SetPanel",
+            "reference_name": "SetPanel",
+            "reference_type": "SetPanel",
+            "reference_path": "Canvas/SetPanel",
+            "target_paths": "Canvas/SetPanel",
+            "target_fileids": "6204",
+            "target_root_candidates": "GameplayUI/Canvas/SetPanel",
+            "target_canvas_subtree_candidates": "SetPanel",
+            "target_type_match_count": "1",
+            "target_name_match_count": "1",
+            "target_match_status": "matched",
+            "dependency_class": "other Canvas subtree",
+        })
+        missing_rows = original_rows + [stale_set_panel]
         fixture = io.StringIO(newline="")
         writer = csv.DictWriter(fixture, fieldnames=TOOL.FIELDS, lineterminator="\n")
         writer.writeheader()
@@ -169,9 +184,7 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
         updated, changed = TOOL.refresh_text(fixture.getvalue().encode("utf-8"), graph_rows)
         self.assertTrue(changed)
         refreshed_rows = list(csv.DictReader(io.StringIO(updated.decode("utf-8-sig"))))
-        expected = {
-            "SetPanel": ("Canvas/SetPanel", "6204"),
-        }
+        expected = {}
         manager_rows = {
             row["source_property"]: row
             for row in refreshed_rows
@@ -180,6 +193,7 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
         for field, (target_path, target_id) in expected.items():
             self.assertEqual(target_path, manager_rows[field]["target_paths"])
             self.assertEqual(target_id, manager_rows[field]["target_fileids"])
+        self.assertNotIn("SetPanel", manager_rows)
         self.assertNotIn("OpenChatButton", manager_rows)
         self.assertNotIn("chatInput", manager_rows)
         self.assertNotIn("ChatBox", manager_rows)

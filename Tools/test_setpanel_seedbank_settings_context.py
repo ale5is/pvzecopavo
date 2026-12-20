@@ -67,6 +67,11 @@ class SetPanelSeedBankSettingsContextTests(unittest.TestCase):
 
     def test_editor_migration_exercises_both_initialization_orders_and_cleanup(self):
         self.assertIn("SetPanelSeedBankSettingsContextMigration.ValidateCurrentProject()", self.runner)
+        self.assertIn("ResolveSetPanel", self.editor)
+        self.assertIn("panelFirstObject.transform.SetParent(uiFirstObject.transform, false)", self.editor)
+        self.assertIn("panelSecondObject.transform.SetParent(uiSecondObject.transform, false)", self.editor)
+        self.assertNotIn("uiFirst.SetPanel =", self.editor)
+        self.assertNotIn("uiSecond.SetPanel =", self.editor)
         self.assertIn("UIManager/SetPanel Awake before SeedBank Awake", self.editor)
         self.assertIn("SeedBank Awake before UIManager/SetPanel Awake", self.editor)
         self.assertIn("bankOnDestroy.Invoke(bankSecond, null)", self.editor)

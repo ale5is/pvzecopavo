@@ -89,8 +89,8 @@ Assets/Editor/SeedBankResourceRulesMigration.cs,2277,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs,2902,1,1,0,0,0,0,0,0,0,2,0,0
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,4002,2,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SeedCChangePagePresentationMigration.cs,15961,2,11,0,13,1,0,0,0,0,1,2,0
-Assets/Editor/SetPanelPresentationMigration.cs,18065,1,12,2,8,1,0,0,0,0,0,1,0
-Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,5837,1,2,0,5,8,0,0,0,0,0,0,0
+Assets/Editor/SetPanelPresentationMigration.cs,20953,1,12,2,15,2,0,0,0,0,0,1,0
+Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,6429,1,2,0,6,8,0,0,0,0,0,0,0
 Assets/Editor/ShovelViewPresentationMigration.cs,13404,1,8,0,5,0,0,0,0,0,1,2,0
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,6816,1,6,0,6,0,0,0,0,0,0,3,0
 Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,10579,2,8,0,5,1,0,0,0,0,0,2,0
@@ -99,7 +99,7 @@ Assets/Editor/StatsManagerPresentationMigration.cs,7422,1,3,0,4,0,0,0,0,0,1,1,0
 Assets/Editor/StatsRecorderMigration.cs,12026,1,10,0,2,0,0,0,0,0,4,4,0
 Assets/Editor/SwfManagerBootSceneMigration.cs,11055,1,8,0,3,0,0,0,0,0,3,4,0
 Assets/Editor/TimetablePresentationMigration.cs,21994,1,14,0,9,1,0,0,0,0,0,4,0
-Assets/Editor/UIManagerFocusOverlayMigration.cs,21564,1,11,0,12,2,0,0,0,0,0,1,0
+Assets/Editor/UIManagerFocusOverlayMigration.cs,21483,1,11,0,12,2,0,0,0,0,0,1,0
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,4662,1,1,0,3,0,0,0,0,0,0,0,0
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,10453,1,7,6,7,8,0,0,0,0,0,0,0
 Assets/Editor/UIPlantCardNCViewMigration.cs,24984,2,15,0,19,6,0,0,0,0,6,6,0
@@ -236,7 +236,7 @@ Assets/Scripts/00_Core/StatsRecorder.cs,2379,1,3,0,0,0,0,0,0,0,1,0,0
 Assets/Scripts/00_Core/Sun.cs,15414,1,19,3,0,11,0,0,2,0,0,1,0
 Assets/Scripts/00_Core/SunPlantBase.cs,66,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/TransformUtility.cs,1404,1,6,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/00_Core/UIManager.cs,14223,1,25,4,0,1,0,0,0,0,0,0,1
+Assets/Scripts/00_Core/UIManager.cs,14672,1,26,4,0,1,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/WeatherPresentationRegistry.cs,895,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/WeatherStateRegistry.cs,607,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/WeatherWorldPresentationRegistry.cs,1058,1,3,0,0,2,0,0,0,0,0,0,0

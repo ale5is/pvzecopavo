@@ -53,14 +53,13 @@ class UIManagerFocusOverlayMigrationTests(unittest.TestCase):
 
     def test_remaining_manager_bindings_restore_the_original_scene_targets(self):
         manager = self._block(114, 5764)
-        expected = {
-            "SetPanel": 6204,
-        }
+        expected = {}
         for field, file_id in expected.items():
             self.assertIn(f"{field}: {{fileID: {file_id}}}", manager)
         self.assertNotIn("QuickChatGroup:", manager)
         self.assertIn('FindProperty("QuickChatGroup") != null', self.editor)
-        self.assertNotRegex(manager, r"(?m)^  (?:chatInput|ChatBox|OutChatBox|OpenChatButton):")
+        self.assertNotRegex(manager, r"(?m)^  (?:SetPanel|chatInput|ChatBox|OutChatBox|OpenChatButton):")
+        self.assertIn('manager.FindProperty("SetPanel") != null', self.editor)
         self.assertIn('manager.FindProperty("OpenChatButton") != null', self.editor)
         self.assertNotIn('RequireReference(manager, "BattleUI"', self.editor)
         self.assertNotIn('RequireReference(manager, "LastStandBtn"', self.editor)

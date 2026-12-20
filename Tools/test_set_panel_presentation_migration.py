@@ -78,6 +78,22 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
         for state in ("isOpen", "FrameType", "is1080P", "is2xSpeed", "isVsync", "isOpenMapFade", "isDisFrame", "OpenQuickChat"):
             self.assertRegex(controller, rf"(?m)^  {state}:")
 
+    def test_uimanager_resolves_the_inactive_setpanel_without_a_serialized_pointer(self):
+        manager_source = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        manager = self._block(114, 5764)
+        panel_object = self._block(1, 1375)
+        self.assertIn("private SetPanel setPanelOwner;", manager_source)
+        self.assertIn("public SetPanel SetPanel => setPanelOwner;", manager_source)
+        self.assertIn("ResolveSetPanel();", manager_source)
+        self.assertIn("GetComponentsInChildren<SetPanel>(true)", manager_source)
+        self.assertIn("SetPanel.BindSeedBankSettingsContext(SeedBankSettingsContextRegistry.Current)", manager_source)
+        self.assertNotRegex(manager, r"(?m)^  SetPanel:")
+        self.assertNotIn('typeof(UIManager).GetField("SetPanel", flags) == null', self.editor)
+        self.assertIn('typeof(UIManager).GetField("SetPanel", flags) != null', self.editor)
+        self.assertIn("m_IsActive: 0", panel_object)
+        self.assertIn("UIManager.Instance.SetPanel", (ROOT / "Assets/Scripts/05_UI/SeedBank.cs").read_text(encoding="utf-8"))
+        self.assertNotRegex("\n".join(p.read_text(encoding="utf-8", errors="replace") for p in (ROOT / "Assets/Scripts").rglob("*.cs")), r"UIManager\.Instance\.SetPanel\s*=")
+
     def test_all_thirty_one_persistent_events_still_target_the_original_controller(self):
         methods = re.findall(
             r"(?ms)^      - m_Target: \{fileID: 6204\}\r?\n"

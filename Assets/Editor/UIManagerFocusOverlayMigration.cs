@@ -226,12 +226,11 @@ namespace Pavo.EditorAudit
                 !overlay.Contains("overlayRoot: {fileID: " + OverlayRootId + "}") ||
                 !overlay.Contains("overlayImage: {fileID: 0}") ||
                 Regex.IsMatch(manager, @"(?m)^  (BattleUI|LastStandBtn):") ||
-                !manager.Contains("SetPanel: {fileID: 6204}") ||
-                Regex.IsMatch(manager, @"(?m)^  (?:chatInput|ChatBox|OutChatBox|OpenChatButton):") ||
+                Regex.IsMatch(manager, @"(?m)^  (?:SetPanel|chatInput|ChatBox|OutChatBox|OpenChatButton):") ||
                 Regex.IsMatch(manager, @"(?m)^  QuickChatGroup:") ||
                 !battleEntry.Contains("m_GameObject: {fileID: 1153}") ||
                 !battleEntry.Contains("lastStandButton: {fileID: 1022}"))
-                throw new InvalidOperationException("GameplayUI must keep the BackPanel focus adapter, retain only SetPanel on UIManager, and resolve OpenChatButton/BattleUI/LastStand through their local presentation owners while QuickChatGroup remains delegated to MoreOption.");
+                throw new InvalidOperationException("GameplayUI must keep the BackPanel focus adapter, remove serialized UIManager view bindings, and resolve SetPanel/OpenChatButton/BattleUI/LastStand through their runtime owners while QuickChatGroup remains delegated to MoreOption.");
         }
 
         private static void ValidateLoadedScene(Scene scene)
@@ -269,11 +268,10 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("UIManager must expose the original Battle root and LastStand button through its inactive Battle-entry provider.");
 
             SerializedObject manager = new SerializedObject(managers[0]);
-            RequireReference(manager, "SetPanel", typeof(SetPanel), 6204, null);
-            if (manager.FindProperty("OpenChatButton") != null || manager.FindProperty("chatInput") != null ||
-                manager.FindProperty("BattleUI") != null || manager.FindProperty("LastStandBtn") != null ||
-                manager.FindProperty("QuickChatGroup") != null)
-                throw new InvalidOperationException("UIManager must not serialize OpenChatButton, ChatInput, BattleUI, LastStandBtn or QuickChatGroup; their local owners and singleton provide those bindings.");
+            if (manager.FindProperty("SetPanel") != null || manager.FindProperty("OpenChatButton") != null ||
+                manager.FindProperty("chatInput") != null || manager.FindProperty("BattleUI") != null ||
+                manager.FindProperty("LastStandBtn") != null || manager.FindProperty("QuickChatGroup") != null)
+                throw new InvalidOperationException("UIManager must not serialize SetPanel, OpenChatButton, ChatInput, BattleUI, LastStandBtn or QuickChatGroup; runtime owners and singleton provide those bindings.");
             Button lastStandButton = lastStandButtonObject.GetComponent<Button>();
             if (lastStandButton == null || lastStandButton.onClick.GetPersistentEventCount() != 1 ||
                 lastStandButton.onClick.GetPersistentTarget(0) != managers[0] ||

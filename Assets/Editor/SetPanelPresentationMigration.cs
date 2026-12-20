@@ -20,10 +20,12 @@ namespace Pavo.EditorAudit
     {
         private const string ScenePath = "Assets/Scenes/GameplayUI.unity";
         private const long CanvasId = 914;
+        private const long UIManagerComponentId = 5764;
         private const long SetPanelGameObjectId = 1375;
         private const long SetPanelComponentId = 6204;
         private const long AdapterComponentId = 196579859;
         private const string AdapterGuid = "3f5a7b9d1e2c4486a0d3f5b7291c8e47";
+        private const string UIManagerGuid = "8fee9c72e836bc0b2aee6c80f9b602fb";
 
         private static readonly string[] ExpectedEvents =
         {
@@ -125,8 +127,20 @@ namespace Pavo.EditorAudit
                 typeof(SetPanel).GetField("view", flags)?.FieldType != typeof(ISetPanelView))
                 throw new InvalidOperationException("SetPanel view contract/provider composition is incomplete.");
 
+            FieldInfo uiManagerOwner = typeof(UIManager).GetField("setPanelOwner", flags);
+            PropertyInfo uiManagerProperty = typeof(UIManager).GetProperty("SetPanel", flags);
+            if (uiManagerOwner?.FieldType != typeof(SetPanel) || uiManagerProperty?.PropertyType != typeof(SetPanel) ||
+                typeof(UIManager).GetField("SetPanel", flags) != null ||
+                typeof(UIManager).GetMethod("ResolveSetPanel", flags) == null)
+                throw new InvalidOperationException("UIManager must resolve the inactive SetPanel controller at runtime instead of serializing a scene pointer.");
+
+            string uiManagerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
             string controller = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs");
             string adapter = File.ReadAllText("Assets/Scripts/05_UI/SetPanelViewAdapter.cs");
+            if (!uiManagerSource.Contains("ResolveSetPanel();") ||
+                !uiManagerSource.Contains("GetComponentsInChildren<SetPanel>(true)") ||
+                !uiManagerSource.Contains("public SetPanel SetPanel => setPanelOwner;"))
+                throw new InvalidOperationException("UIManager must discover the original inactive SetPanel component through its hierarchy.");
             if (!controller.Contains("OfType<ISetPanelView>()") ||
                 !controller.Contains("Expected exactly one same-object SetPanel view provider") ||
                 adapter.Contains("Awake(") || adapter.Contains("OnEnable("))
@@ -191,12 +205,15 @@ namespace Pavo.EditorAudit
         {
             string yaml = File.ReadAllText(ScenePath).Replace("\r\n", "\n").Replace('\r', '\n');
             string panelObject = FindYamlBlock(yaml, 1, SetPanelGameObjectId);
+            string uiManager = FindYamlBlock(yaml, 114, UIManagerComponentId);
             string controller = FindYamlBlock(yaml, 114, SetPanelComponentId);
             string adapter = FindYamlBlock(yaml, 114, AdapterComponentId);
             if (!panelObject.Contains("- component: {fileID: " + AdapterComponentId + "}") ||
                 !panelObject.Contains("m_Name: SetPanel") || !panelObject.Contains("m_IsActive: 0") ||
                 !controller.Contains("guid: 607870a8075b0994f70a2fda1e74dd46") ||
                 !controller.Contains("m_GameObject: {fileID: " + SetPanelGameObjectId + "}") ||
+                !uiManager.Contains("guid: " + UIManagerGuid + ", type: 3}") ||
+                Regex.IsMatch(uiManager, @"(?m)^  SetPanel:") ||
                 Regex.IsMatch(controller, @"(?m)^  (?:MusicSlider|SoundSlider|ContinueText|ContinueText2|BackMenu|Restart|ClientQuit|MoreOption|FrameDisObj|FullScreen|X2Speed):") ||
                 !controller.Contains("isOpen: 0") || !controller.Contains("FrameType: 0") ||
                 !adapter.Contains("guid: " + AdapterGuid) ||
@@ -233,6 +250,22 @@ namespace Pavo.EditorAudit
                 adapters.Length != 1 || LocalFileId(adapters[0]) != AdapterComponentId ||
                 LocalFileId(adapters[0].gameObject) != SetPanelGameObjectId)
                 throw new InvalidOperationException("Reopened GameplayUI must retain one inactive SetPanel and one same-object view adapter.");
+
+            UIManager[] managers = canvas.GetComponents<UIManager>();
+            if (managers.Length != 1 || LocalFileId(managers[0]) != UIManagerComponentId)
+                throw new InvalidOperationException("GameplayUI must retain the original UIManager component on Canvas.");
+            MethodInfo resolver = typeof(UIManager).GetMethod("ResolveSetPanel", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (resolver == null)
+                throw new InvalidOperationException("UIManager SetPanel resolver is missing.");
+            resolver.Invoke(managers[0], null);
+            FieldInfo owner = typeof(UIManager).GetField("setPanelOwner", BindingFlags.Instance | BindingFlags.NonPublic);
+            PropertyInfo property = typeof(UIManager).GetProperty("SetPanel", BindingFlags.Instance | BindingFlags.Public);
+            if (owner == null || !ReferenceEquals(owner.GetValue(managers[0]), panels[0]) ||
+                property == null || !ReferenceEquals(property.GetValue(managers[0], null), panels[0]))
+                throw new InvalidOperationException("UIManager did not resolve the original inactive SetPanel controller.");
+            SerializedObject serializedManager = new SerializedObject(managers[0]);
+            if (serializedManager.FindProperty("SetPanel") != null)
+                throw new InvalidOperationException("UIManager must not retain a serialized SetPanel field.");
 
             SerializedObject serialized = new SerializedObject(adapters[0]);
             AssertReference(serialized, "musicSlider", 1535995653);

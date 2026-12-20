@@ -19,6 +19,8 @@ public class UIManager : MonoBehaviour
     public IChooserPresentation ChooserPresentation => chooserPresentationOwner;
     private IBattleEntryPresentation battleEntryPresentationOwner;
     private IOpenChatButtonPresentation openChatButtonPresentationOwner;
+    private SetPanel setPanelOwner;
+    public SetPanel SetPanel => setPanelOwner;
     public GameObject BattleUI => battleEntryPresentationOwner?.BattleRoot;
     public GameObject LastStandBtn => battleEntryPresentationOwner?.LastStandButton;
 
@@ -35,7 +37,6 @@ public class UIManager : MonoBehaviour
     public IOverPanelPresentation OverPanelPresentation => OverPanelPresentationRegistry.Current;
 
     [Header("Battle UI")]
-    [SerializeField] public SetPanel SetPanel;
 
     [Header("Chat")]
 
@@ -78,6 +79,7 @@ public class UIManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        ResolveSetPanel();
         ResolveFocusOverlay();
         IChooserPresentation[] chooserPresentations = GetComponentsInChildren<MonoBehaviour>(true)
             .OfType<IChooserPresentation>().ToArray();
@@ -143,6 +145,19 @@ public class UIManager : MonoBehaviour
         }
         if (SetPanel != null)
             SetPanel.BindSeedBankSettingsContext(SeedBankSettingsContextRegistry.Current);
+    }
+
+    private void ResolveSetPanel()
+    {
+        SetPanel[] panels = GetComponentsInChildren<SetPanel>(true);
+        if (panels.Length != 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one SetPanel controller in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            setPanelOwner = panels[0];
+        }
     }
 
     private void ResolveFocusOverlay()
@@ -279,6 +294,7 @@ public class UIManager : MonoBehaviour
         chooserPresentationOwner = null;
         battleEntryPresentationOwner = null;
         openChatButtonPresentationOwner = null;
+        setPanelOwner = null;
         if (Instance == this)
         {
             Instance = null;

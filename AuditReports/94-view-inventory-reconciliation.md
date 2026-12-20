@@ -79,3 +79,8 @@ The three reconciled ports preserve the existing scene objects and adapters: Fla
 - Added `OpenChatButtonPresentationAdapter` component `196580121` to original GO `539`. UIManager discovers it in the inactive-inclusive Canvas hierarchy and delegates the existing Android-only visibility toggle from Start. `GameManager.Awake` initializes `isAndroid` before Start.
 - Removed UIManager's serialized `OpenChatButton` pointer; preserved original Button `173571582` and its single persistent callback to UIManager `OpenChatBtn`. UIManager now retains only SetPanel `6204`.
 - Canvas field inventory **417 rows**; graph **13,217 rows / 9,298 scene-object edges**; component index **5,162 rows / 1,636 GameObjects / 5,159 components**; cross-subtree matrix **20/20**. Full suite **884/884 PASS**; Unity ProjectAuditRunner exit 0, read-only. See `AuditReports/112-battle-ui-root-properties.md`.
+## SetPanel controller resolved without a UIManager serialized field ? 2026-12-20
+
+- UIManager now resolves the original inactive SetPanel component `6204` on GO `1375` with `GetComponentsInChildren<SetPanel>(true)` and exposes the existing public `SetPanel` name as a compatibility property. No external assignment existed; all existing reads remain unchanged.
+- Preserved SetPanel's 11-target same-object adapter `196579859`, inactive startup state, 31 persistent events and SeedBank settings-context binding in either initialization order.
+- UIManager now has zero serialized view bindings. Canvas inventory **416 rows**, graph **13,216 rows / 9,297 scene-object edges**, cross-subtree matrix **19/19**. Full suite **885/885 PASS**; Unity ProjectAuditRunner exit 0, read-only. See `AuditReports/112-battle-ui-root-properties.md`.
