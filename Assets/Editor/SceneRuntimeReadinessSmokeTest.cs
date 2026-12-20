@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -340,6 +341,22 @@ public sealed class SceneRuntimeReadinessSmokeTest
         PlayerManager playerManager = PlayerManager.Instance;
         LV levelDefinition = LV.Instance;
         MapManager mapManager = MapManager.Instance;
+        Assert.AreEqual(0, mapManager.mapList.Count,
+            "The startup smoke must begin without maps from an earlier test level.");
+        Assert.AreEqual("level0", SceneManager.GetActiveScene().name,
+            "The additive bootstrap intentionally keeps level0 active; runtime map ownership must not depend on changing it.");
+        Assert.IsNotNull(GameManager.Instance.GameConf.FrontYard,
+            "GameConf.FrontYard is required to verify runtime map scene ownership.");
+        mapManager.CreateMap(new List<MapType> { MapType.FrontYard });
+        Assert.AreEqual(1, mapManager.mapList.Count,
+            "MapManager must create the requested runtime FrontYard map.");
+        MapBase runtimeMap = mapManager.mapList[0];
+        Assert.IsNotNull(runtimeMap, "MapManager created a null runtime map entry.");
+        Scene mapOwnerScene = mapManager.gameObject.scene;
+        Assert.AreEqual("WorldRuntime", mapOwnerScene.name,
+            "MapManager must remain owned by the dedicated WorldRuntime scene.");
+        Assert.AreEqual(mapOwnerScene, runtimeMap.gameObject.scene,
+            "Runtime maps must be created in WorldRuntime, the scene that owns MapManager, not active level0.");
         Transform runtimeRoot = levelManager.RuntimeObjectsRoot;
         MethodInfo resetScene = typeof(LVManager).GetMethod(
             "ResetScence", BindingFlags.Instance | BindingFlags.NonPublic);

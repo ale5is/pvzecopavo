@@ -22,5 +22,5 @@
 
 ## Scope still not covered
 
-- The smoke starts from the additive boot path without starting a real level, so this specifically validates the camera-provider late-registration path and the full reset method with an empty runtime map list. It does not yet prove a populated multi-map level start/restart, map switching, visual weather parity, Android hardware, or LAN/Relay gameplay.
+- The smoke starts from the additive boot path and creates one real FrontYard prefab through `MapManager.CreateMap`, then resets it. It does not yet run a full level definition with its configured multi-map sequence, map switching, visual weather parity, Android hardware, or LAN/Relay gameplay.
 - No Player build was needed for this focused Editor regression. The previous Windows/Android build results remain separate and unchanged.

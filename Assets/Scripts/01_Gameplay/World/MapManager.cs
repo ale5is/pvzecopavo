@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class MapManager : MonoBehaviour
 {
@@ -227,6 +228,15 @@ public class MapManager : MonoBehaviour
 				);
 				continue;
 			}
+
+				// Additive bootstrap keeps level0 as the active scene. Runtime maps
+				// belong to the scene that owns this MapManager, not whichever scene
+				// happens to be active when a level or custom-map preview starts.
+				if (mapObject != null && gameObject.scene.IsValid() && gameObject.scene.isLoaded &&
+					mapObject.scene != gameObject.scene)
+				{
+					SceneManager.MoveGameObjectToScene(mapObject, gameObject.scene);
+				}
 
 			MapBase component = mapObject != null
 				? mapObject.GetComponent<MapBase>()
