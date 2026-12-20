@@ -451,7 +451,7 @@ Assets/Scenes/GameplayUI.unity,39,LevelDown,5,1,CanvasRenderer;RectTransform;Mon
 Assets/Scenes/GameplayUI.unity,40,Text,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3968,3871,
 Assets/Scenes/GameplayUI.unity,42,card 35,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNCViewAdapter.cs,4689,3872,4220
 Assets/Scenes/GameplayUI.unity,43,CardSunNumText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,4657,3873,
-Assets/Scenes/GameplayUI.unity,44,Shovel,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/Shovel.cs;MonoBehaviour,4619,3874,4111;4355
+Assets/Scenes/GameplayUI.unity,44,Shovel,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/Shovel.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/ShovelViewAdapter.cs,4619,3874,4111;4355
 Assets/Scenes/GameplayUI.unity,45,card,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNCViewAdapter.cs,4295,3875,4059
 Assets/Scenes/GameplayUI.unity,46,JoinBlueBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4137,3876,4028
 Assets/Scenes/GameplayUI.unity,48,TitleText,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3979,3877,

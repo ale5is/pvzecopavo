@@ -1208,6 +1208,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,44,Shovel,2,4619,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,44,Shovel,2,4619,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,44,Shovel,2,4619,MonoBehaviour,Assets/Scripts/05_UI/Shovel.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,44,Shovel,2,4619,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,44,Shovel,2,4619,MonoBehaviour,Assets/Scripts/05_UI/ShovelViewAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,45,card,4,4295,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,45,card,4,4295,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,45,card,4,4295,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardNC.cs,1,5

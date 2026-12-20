@@ -27,3 +27,8 @@ The three reconciled ports preserve the existing scene objects and adapters: Fla
 - The additive-scene follow-up restored six still-live `UIManager` bindings that had been cleared: `BattleUI`, `SetPanel`, `LastStandBtn`, `chatInput`, `OpenChatButton` and `QuickChatGroup`. `ChatBox` and `OutChatBox` remain intentionally unbound per their presentation migrations.
 - `Tools/refresh_canvas_field_inventory.py` now preserves/reconstructs those six exact graph bindings while continuing to prune the eight obsolete BattlePlayerList animation-array rows. The current Canvas field inventory is **421 rows**.
 - The current cross-subtree matrix is **25 directed pairs / 29 candidate edges**; the matrix and `Tools/test_scene_rebuild_dependency_matrix.py` now include the restored UIManager dependencies. `Tools/generate_scene_dependency_reports.py` regenerated reports 45–47 from graph 42.
+
+## Shovel cursor view extraction — 2026-12-20
+
+- `ShovelViewAdapter` is attached to the original Shovel GameObject `44` and owns no serialized object references; its cursor is resolved lazily by the exact original child name. It therefore adds no Canvas serialized-field row and leaves the **421-row** field inventory and **25-pair / 29-edge** cross-subtree matrix unchanged.
+- The scene component index and exact graph were refreshed after the adapter was attached; see `AuditReports/107-shovel-view-presentation.md`.

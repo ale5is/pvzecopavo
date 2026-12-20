@@ -132,6 +132,7 @@ Assets/Editor/SeedCChangePagePresentationMigration.cs,SeedCChangePagePresentatio
 Assets/Editor/SeedCChangePagePresentationMigration.cs,SceneBinding,,21
 Assets/Editor/SetPanelPresentationMigration.cs,SetPanelPresentationMigration,,19
 Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,SetPanelSeedBankSettingsContextMigration,,7
+Assets/Editor/ShovelViewPresentationMigration.cs,ShovelViewPresentationMigration,,17
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,SkyManagerGameplayPortsMigration,,13
 Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,SkyManagerPlantWeatherEffectsPortMigration,,17
 Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,TestProvider,IPlantWeatherEffects,24
@@ -142,8 +143,8 @@ Assets/Editor/StatsRecorderMigration.cs,StatsRecorderMigration,,12
 Assets/Editor/SwfManagerBootSceneMigration.cs,SwfManagerBootSceneMigration,,18
 Assets/Editor/TimetablePresentationMigration.cs,TimetablePresentationMigration,,18
 Assets/Editor/UIFocusOverlayMigration.cs,UIFocusOverlayMigration,,12
-Assets/Editor/UIManagerFocusOverlayMigration.cs,provider,,14
-Assets/Editor/UIManagerFocusOverlayMigration.cs,UIManagerFocusOverlayMigration,,16
+Assets/Editor/UIManagerFocusOverlayMigration.cs,provider,,15
+Assets/Editor/UIManagerFocusOverlayMigration.cs,UIManagerFocusOverlayMigration,,17
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,UIPlantCardAnimationRegistryMigration,,8
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,UIPlantCardNCSeedBankContextMigration,,8
 Assets/Editor/UIPlantCardNCViewMigration.cs,UIPlantCardNCViewMigration,,14
@@ -401,6 +402,7 @@ Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,IPlantCardSeedBankContext,"IPl
 Assets/Scripts/05_UI/IPlayerShowView.cs,IPlayerShowView,,3
 Assets/Scripts/05_UI/ISeedCChangePageView.cs,ISeedCChangePageView,,4
 Assets/Scripts/05_UI/ISetPanelView.cs,ISetPanelView,,7
+Assets/Scripts/05_UI/IShovelView.cs,IShovelView,,3
 Assets/Scripts/05_UI/IStartButtonView.cs,IStartButtonView,,3
 Assets/Scripts/05_UI/IUIPlantCardNCView.cs,IUIPlantCardNCView,,6
 Assets/Scripts/05_UI/IUIPlantCardView.cs,IUIPlantCardView,,7
@@ -433,6 +435,7 @@ Assets/Scripts/05_UI/SeedChooser.cs,SeedChooser,MonoBehaviour,7
 Assets/Scripts/05_UI/SetPanel.cs,SetPanel,MonoBehaviour,8
 Assets/Scripts/05_UI/SetPanelViewAdapter.cs,SetPanelViewAdapter,"MonoBehaviour, ISetPanelView",7
 Assets/Scripts/05_UI/Shovel.cs,Shovel,"MonoBehaviour, IPointerClickHandler, IEventSystemHandler, IPointerEnterHandler, IPointerExitHandler",5
+Assets/Scripts/05_UI/ShovelViewAdapter.cs,ShovelViewAdapter,"MonoBehaviour, IShovelView",4
 Assets/Scripts/05_UI/SkipRestBtn.cs,SkipRestBtn,MonoBehaviour,4
 Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs,SkyManagerGameplayPortsAdapter,"MonoBehaviour, IPvpTeamResolver",7
 Assets/Scripts/05_UI/SlotMachine.cs,SlotMachine,MonoBehaviour,6

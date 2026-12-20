@@ -161,6 +161,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.BattlePlayerRosterShovelPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.LVStartEffectPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.BattleEntryPresentationMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.ShovelViewPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.CameraPresentationSceneMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GameplayUISceneMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ResidualSceneRootsMigration.ValidateCurrentProject();

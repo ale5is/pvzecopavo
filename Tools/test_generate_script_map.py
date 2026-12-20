@@ -106,7 +106,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(768, len(self.rows))
+        self.assertEqual(771, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
@@ -329,6 +329,12 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Editor/BattleEntryPresentationMigration.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/IBattleEntryPresentation.cs", self.by_path)
         self.assertIn("Assets/Scripts/05_UI/BattleEntryPresentationAdapter.cs", self.by_path)
+        self.assertIn("Assets/Editor/ShovelViewPresentationMigration.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/IShovelView.cs", self.by_path)
+        self.assertIn("Assets/Scripts/05_UI/ShovelViewAdapter.cs", self.by_path)
+        shovel_view = self.by_path["Assets/Scripts/05_UI/ShovelViewAdapter.cs"]
+        self.assertIn("same-object Shovel cursor and visibility adapter", shovel_view["destination_candidate"])
+        self.assertIn("inactive-in-hierarchy", shovel_view["migration_risk"])
 
 
 if __name__ == "__main__":

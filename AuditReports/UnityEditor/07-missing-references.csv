@@ -37178,6 +37178,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/Shovel","UnityEngine.UI.Image","m_GameObject","Shovel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/Shovel","UnityEngine.UI.Image","m_Script","Image","UnityEditor.MonoScript","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs","fe87c0e1cc204ed48ad3b37840f39efc",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/Shovel","UnityEngine.UI.Image","m_Sprite","ShovelBank1","UnityEngine.Sprite","Assets/Sprite/ShovelBank1.asset","c4d183fb6bd4bdd4a9cc4923849af8e0",21300000,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/Shovel","ShovelViewAdapter","Assets/Scripts/05_UI/ShovelViewAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/Shovel","ShovelViewAdapter","m_GameObject","Shovel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/Battle/Shovel","ShovelViewAdapter","m_Script","ShovelViewAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/ShovelViewAdapter.cs","d6b2fb0713584461be574c5b2b216b26",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/Shovel/shovel","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/Shovel/shovel","UnityEngine.RectTransform","m_GameObject","shovel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/Battle/Shovel/shovel","UnityEngine.RectTransform","m_Father","Shovel","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

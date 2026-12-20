@@ -2409,6 +2409,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Shovel",True,False,5,"Untagged","(-877, -558.1, 0)","(0, 0, 0)","(0, 1, 1)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Shovel",True,False,5,"Untagged","(-877, -558.1, 0)","(0, 0, 0)","(0, 1, 1)","Shovel","Assets/Scripts/05_UI/Shovel.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Shovel",True,False,5,"Untagged","(-877, -558.1, 0)","(0, 0, 0)","(0, 1, 1)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Shovel",True,False,5,"Untagged","(-877, -558.1, 0)","(0, 0, 0)","(0, 1, 1)","ShovelViewAdapter","Assets/Scripts/05_UI/ShovelViewAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Shovel/shovel",True,False,5,"Untagged","(4.8, 8.3, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Shovel/shovel",True,False,5,"Untagged","(4.8, 8.3, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/Battle/Shovel/shovel",True,False,5,"Untagged","(4.8, 8.3, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"

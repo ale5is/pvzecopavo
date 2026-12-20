@@ -14183,6 +14183,7 @@ Assets/Scenes/GameplayUI.unity,1469,card (39),196580117,114,MonoBehaviour,Assets
 Assets/Scenes/GameplayUI.unity,1470,card 36,196580118,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardNCViewAdapter.cs,59b72e7d859f4ed9b39c0e993294d336
 Assets/Scenes/GameplayUI.unity,1477,card (5),196580119,114,MonoBehaviour,Assets/Scripts/05_UI/UIPlantCardNCViewAdapter.cs,59b72e7d859f4ed9b39c0e993294d336
 Assets/Scenes/GameplayUI.unity,954,FrameDisplay,196580120,114,MonoBehaviour,Assets/Scripts/05_UI/FpsDisplayViewAdapter.cs,d382d91c2a9d4b89906f80dea027d56f
+Assets/Scenes/GameplayUI.unity,44,Shovel,4914,114,MonoBehaviour,Assets/Scripts/05_UI/ShovelViewAdapter.cs,d6b2fb0713584461be574c5b2b216b26
 Assets/Scenes/GameplayWorld.unity,597,Managers,1765,4,Transform,,
 Assets/Scenes/GameplayWorld.unity,920,BlockSprite,1868,4,Transform,,
 Assets/Scenes/GameplayWorld.unity,920,BlockSprite,2706,212,SpriteRenderer,,
