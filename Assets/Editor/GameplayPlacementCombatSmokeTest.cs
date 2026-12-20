@@ -262,8 +262,9 @@ public sealed class GameplayPlacementCombatSmokeTest
     private static IEnumerator VerifyPlantPlacementAndProjectileCombat(LVManager levelManager)
     {
         MapBase firstMap = MapManager.Instance.mapList.FirstOrDefault(map =>
-            map != null && map.GridList != null && map.GridList.Count > 0);
-        Assert.IsNotNull(firstMap, "StartGame did not create a map with initialized grid cells.");
+            map != null && !map.IsFacingLeft && map.GridList != null && map.GridList.Count > 0);
+        Assert.IsNotNull(firstMap,
+            "StartGame did not create a right-facing map with initialized grid cells for rightward projectile coverage.");
 
         PlantBase selectedPlant = PlantManager.Instance.GetNewPlant(PlantType.PeaShooter);
         Assert.IsNotNull(selectedPlant, "PlantManager could not create the configured Peashooter prefab.");
@@ -336,11 +337,12 @@ public sealed class GameplayPlacementCombatSmokeTest
             "The committed plant was not assigned to the grid.");
         Assert.AreSame(placementGrid, selectedPlant.currGrid,
             "The committed plant did not retain its grid reference.");
+        Assert.IsFalse(selectedPlant.IsFacingLeft,
+            "The Peashooter must face the rightward target selected by the fixture.");
         Assert.IsTrue(PlantManager.Instance.plants.Contains(selectedPlant),
             "The committed plant was not registered in PlantManager.");
         Assert.IsTrue(selectedPlant.transform.IsChildOf(PlantManager.Instance.RuntimeObjectsRoot),
             "The committed plant escaped the shared RuntimeObjects root.");
-
         // The selected level may be night-time; normal plants can legitimately
         // enter their random sleep state, and frost can trap any plant. Wake/thaw
         // through the same public gameplay events before waiting for the real
@@ -357,11 +359,17 @@ public sealed class GameplayPlacementCombatSmokeTest
         Assert.IsFalse((bool)iceTrapField.GetValue(selectedPlant),
             "The Peashooter remained frozen after the production thaw event.");
 
-        Animator plantAnimator = selectedPlant.GetComponentInChildren<Animator>();
-        Assert.IsNotNull(plantAnimator, "The production Peashooter is missing its Animator.");
-        // Invoke the production animation-event entry point directly; disable
-        // autonomous animation events so only the measured shot can fire.
-        plantAnimator.enabled = false;
+        Animator[] plantAnimators = selectedPlant.GetComponentsInChildren<Animator>(includeInactive: true);
+        Assert.GreaterOrEqual(plantAnimators.Length, 2,
+            "The production Peashooter prefab must retain both its root and Animation-child Animator components.");
+        PlantAnimEvent plantAnimEvent = selectedPlant.GetComponentInChildren<PlantAnimEvent>(true);
+        Assert.IsNotNull(plantAnimEvent,
+            "The production Peashooter is missing its nested PlantAnimEvent receiver.");
+        Animator eventAnimator = plantAnimEvent.GetComponent<Animator>();
+        Assert.IsNotNull(eventAnimator, "The Peashooter PlantAnimEvent receiver must share its Animator object.");
+        // Only the Animator that owns the animation-event receiver can emit the
+        // autonomous shot; leave the separate root Animator untouched.
+        eventAnimator.enabled = false;
         Pea[] projectilesBeforeFire = Resources.FindObjectsOfTypeAll<Pea>()
             .Where(pea => pea != null && pea.gameObject.scene.IsValid() && pea.gameObject.activeInHierarchy)
             .ToArray();
@@ -402,18 +410,36 @@ public sealed class GameplayPlacementCombatSmokeTest
         FieldInfo projectileHitState = typeof(BulletBase).GetField(
             "isHit", BindingFlags.Instance | BindingFlags.NonPublic);
         Assert.IsNotNull(projectileHitState, "BulletBase hit state is unavailable for physics verification.");
+        FieldInfo projectileMoveSpeed = typeof(BulletBase).GetField(
+            "MoveSpeed", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo projectileDirection = typeof(BulletBase).GetField(
+            "Dirction", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(projectileMoveSpeed, "BulletBase movement speed is unavailable for pool-reset verification.");
+        Assert.IsNotNull(projectileDirection, "BulletBase direction is unavailable for pool-reset verification.");
         int hpBefore = target.Hp;
         Vector3 projectileStart = projectile.transform.position;
         bool projectileMoved = false;
-        for (int frame = 0; frame < 4 && !projectileMoved; frame++)
+        for (int frame = 0; frame < 120 && projectile.gameObject.activeSelf && target.Hp >= hpBefore; frame++)
         {
             yield return null;
-            projectileMoved = (projectile.transform.position - projectileStart).sqrMagnitude > 0.01f;
+            projectileMoved |= (projectile.transform.position - projectileStart).sqrMagnitude > 0.01f;
         }
-        SimulateProjectileContact(projectile, targetCollider);
+        bool firstHitUsedPhysicsSimulation = false;
+        if (projectile.gameObject.activeSelf && target.Hp >= hpBefore)
+        {
+            SimulateProjectileContact(projectile, targetCollider);
+            firstHitUsedPhysicsSimulation = true;
+        }
         int hpAfterHit = target.Hp;
         Assert.IsTrue(projectileMoved,
-            "The pooled Pea did not move through its production Update loop.");
+            "The pooled Pea did not move through its production Update loop. " +
+            "start=" + projectileStart + "; current=" + projectile.transform.position +
+            "; active=" + projectile.gameObject.activeInHierarchy + "; enabled=" + projectile.enabled +
+            "; moveSpeed=" + projectileMoveSpeed.GetValue(projectile) +
+            "; direction=" + projectileDirection.GetValue(projectile) +
+            "; timeScale=" + Time.timeScale + "; deltaTime=" + Time.deltaTime +
+            "; hit=" + projectileHitState.GetValue(projectile) +
+            "; targetHp=" + hpBefore + "->" + hpAfterHit);
         Assert.Less(hpAfterHit, hpBefore,
             "A moving Pea did not damage the hostile zombie through the automatic Physics2D trigger callback.");
         Assert.IsTrue((bool)projectileHitState.GetValue(projectile),
@@ -432,7 +458,7 @@ public sealed class GameplayPlacementCombatSmokeTest
 
         Pea firstProjectileInstance = projectile;
         int hpBeforeReusedHit = target.Hp;
-        peaShooter.SpecialAnimEvent1();
+        plantAnimEvent.SpecialEvent1();
         Pea reusedProjectile = Resources.FindObjectsOfTypeAll<Pea>().FirstOrDefault(pea =>
             pea != null &&
             pea.gameObject.scene.IsValid() &&
@@ -444,21 +470,20 @@ public sealed class GameplayPlacementCombatSmokeTest
             "The pooled Pea retained its previous hit state after reacquisition.");
         Assert.AreEqual(target.CurrLine, (int)projectileLine.GetValue(reusedProjectile),
             "The reused Pea retained a stale lane after reacquisition.");
-        FieldInfo projectileMoveSpeed = typeof(BulletBase).GetField(
-            "MoveSpeed", BindingFlags.Instance | BindingFlags.NonPublic);
-        FieldInfo projectileDirection = typeof(BulletBase).GetField(
-            "Dirction", BindingFlags.Instance | BindingFlags.NonPublic);
-        Assert.IsNotNull(projectileMoveSpeed, "BulletBase movement speed is unavailable for pool-reset verification.");
-        Assert.IsNotNull(projectileDirection, "BulletBase direction is unavailable for pool-reset verification.");
         Assert.AreEqual(6f, (float)projectileMoveSpeed.GetValue(reusedProjectile), 0.001f,
             "The reused Pea did not restore its production movement speed.");
         Assert.AreEqual(Vector2.right, (Vector2)projectileDirection.GetValue(reusedProjectile),
             "The reused Pea did not restore its production firing direction.");
 
-        yield return null;
-        Assert.IsTrue(reusedProjectile.gameObject.activeSelf && reusedProjectile.enabled,
-            "The reacquired Pea was deactivated or disabled before the second physics contact.");
-        SimulateProjectileContact(reusedProjectile, targetCollider);
+        for (int frame = 0; frame < 120 && reusedProjectile.gameObject.activeSelf &&
+             target.Hp >= hpBeforeReusedHit; frame++)
+            yield return null;
+        bool secondHitUsedPhysicsSimulation = false;
+        if (reusedProjectile.gameObject.activeSelf && target.Hp >= hpBeforeReusedHit)
+        {
+            SimulateProjectileContact(reusedProjectile, targetCollider);
+            secondHitUsedPhysicsSimulation = true;
+        }
         int hpAfterReusedHit = target.Hp;
         Assert.Less(hpAfterReusedHit, hpBeforeReusedHit,
             "The reacquired Pea did not produce a second automatic physics hit.");
@@ -471,10 +496,16 @@ public sealed class GameplayPlacementCombatSmokeTest
             pooledPeasAfterSecondHit != null && pooledPeasAfterSecondHit.Contains(reusedProjectile.gameObject),
             "The second hit did not return the reused Pea to the configured pool.");
 
+        yield return VerifyCabbagePultProjectilePoolReuse(firstMap, target, placementGrid, playerName);
+        VerifyRepeaterAndSnowProjectileFamilies(
+            firstMap, target, targetCollider, playerName, existingZombies);
+
         Debug.Log("[GameplayPlacementCombatSmokeTest] Pea event entry/Physics2D/pool reuse PASS; " +
             "line=" + combatLine +
             "; peaDamage=" + hpBefore + "->" + hpAfterHit + "->" + hpAfterReusedHit +
             "; projectileMoved=" + projectileMoved +
+            "; firstHitPhysicsFallback=" + firstHitUsedPhysicsSimulation +
+            "; secondHitPhysicsFallback=" + secondHitUsedPhysicsSimulation +
             "; projectileReused=" + ReferenceEquals(firstProjectileInstance, reusedProjectile) +
             "; projectileReturned=True");
 
@@ -548,6 +579,338 @@ public sealed class GameplayPlacementCombatSmokeTest
             "; defeatPanelShown=True; restartDialogConfirmed=True; victoryAwardContinue=True");
     }
 
+    private static IEnumerator VerifyCabbagePultProjectilePoolReuse(
+        MapBase map, ZombieBase target, Grid occupiedPeaGrid, string playerName)
+    {
+        PlantBase cabbagePlant = PlantManager.Instance.GetNewPlant(PlantType.Cabbagepult);
+        Assert.IsNotNull(cabbagePlant, "PlantManager could not create the configured Cabbagepult prefab.");
+        Cabbagepult cabbagepult = cabbagePlant.GetComponent<Cabbagepult>();
+        Assert.IsNotNull(cabbagepult, "The Cabbagepult prefab is missing its Cabbagepult component.");
+
+        Grid cabbageGrid = map.GridList
+            .Where(grid => grid != null && grid != occupiedPeaGrid &&
+                grid.Point.y == target.CurrLine && grid.Position.x < target.transform.position.x - 1.5f &&
+                !grid.isWaterGrid && !grid.isHavePuddle && !grid.isHardGrid &&
+                !grid.isEmpty && !grid.isOccupied && grid.IceRoadNum == 0 &&
+                !grid.HaveGraveStone && !grid.HaveCrater &&
+                (grid.Vases == null || grid.Vases.Count == 0) && grid.CurrPlantBase == null &&
+                PlantPlacementRules.CanPlaceOnGrid(cabbagePlant, grid, false))
+            .Where(grid => ZombieManager.Instance.GetZombieByLineMinDisCanNoCollGet(
+                grid.Point.y, grid.Position, false, false) == target)
+            .OrderByDescending(grid => grid.Position.x)
+            .FirstOrDefault();
+        Assert.IsNotNull(cabbageGrid,
+            "No free same-lane grid can make the target zombie the Cabbagepult's exact nearest target.");
+        Assert.IsTrue(SeedBank.Instance.CheckPlant(cabbagePlant, cabbageGrid, -2, playerName),
+            "The production SeedBank.CheckPlant facade rejected the Cabbagepult test grid.");
+        Assert.IsTrue(SeedBank.Instance.PlantConfirm(cabbagePlant, cabbageGrid, -2, 0, playerName),
+            "The production SeedBank.PlantConfirm transaction failed to place the Cabbagepult.");
+        Assert.AreSame(cabbagePlant, cabbageGrid.CurrPlantBase,
+            "The committed Cabbagepult was not assigned to its grid.");
+        cabbagePlant.GoAwake(synClient: true);
+        Assert.AreSame(target, ZombieManager.Instance.GetZombieByLineMinDisCanNoCollGet(
+                cabbagePlant.CurrLine, cabbagePlant.transform.position, cabbagePlant.IsFacingLeft, false),
+            "The placed Cabbagepult no longer resolves the intended zombie as its nearest same-lane target.");
+
+        Animator[] animators = cabbagePlant.GetComponentsInChildren<Animator>(includeInactive: true);
+        Assert.GreaterOrEqual(animators.Length, 2,
+            "Cabbagepult prefab must expose both root and Animation-child Animator components to this regression.");
+        PlantAnimEvent eventReceiver = cabbagePlant.GetComponentInChildren<PlantAnimEvent>(true);
+        Assert.IsNotNull(eventReceiver, "Cabbagepult Animation child is missing PlantAnimEvent.");
+        Animator eventAnimator = eventReceiver.GetComponent<Animator>();
+        Assert.IsNotNull(eventAnimator,
+            "Cabbagepult's animation-event receiver is not attached to its Animator object.");
+        eventAnimator.enabled = false;
+
+        GameObject cabbagePrefab = GameManager.Instance.GameConf.Cabbage;
+        Assert.IsNotNull(cabbagePrefab, "GameConf.Cabbage is not configured.");
+        HashSet<Cabbage> activeBefore = new HashSet<Cabbage>(
+            Resources.FindObjectsOfTypeAll<Cabbage>().Where(cabbage => cabbage != null &&
+                cabbage.gameObject.scene.IsValid() && cabbage.gameObject.activeInHierarchy));
+        int hpBefore = target.Hp;
+        cabbagepult.SpecialAnimEvent1();
+
+        Cabbage[] spawned = Resources.FindObjectsOfTypeAll<Cabbage>()
+            .Where(cabbage => cabbage != null && cabbage.gameObject.scene.IsValid() &&
+                cabbage.gameObject.activeInHierarchy && !activeBefore.Contains(cabbage))
+            .ToArray();
+        Assert.AreEqual(1, spawned.Length,
+            "One explicit PlantAnimEvent.SpecialEvent1 must create exactly one new active Cabbage. " +
+            "New instances=" + spawned.Length);
+        Cabbage projectile = spawned[0];
+        int projectileInstanceId = projectile.GetInstanceID();
+        FieldInfo targetZombieField = typeof(BulletPult).GetField(
+            "targetzombie", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo percentField = typeof(BulletPult).GetField(
+            "percent", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo hitField = typeof(BulletPult).GetField(
+            "isHit", BindingFlags.Instance | BindingFlags.NonPublic);
+        MethodInfo bulletPultUpdate = typeof(BulletPult).GetMethod(
+            "Update", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(targetZombieField, "BulletPult target reference is unavailable.");
+        Assert.IsNotNull(percentField, "BulletPult trajectory progress is unavailable.");
+        Assert.IsNotNull(hitField, "BulletPult hit state is unavailable.");
+        Assert.IsNotNull(bulletPultUpdate, "BulletPult production Update method is unavailable.");
+        Assert.AreSame(target, targetZombieField.GetValue(projectile),
+            "The newly spawned Cabbage did not retain the exact intended zombie target.");
+
+        Vector3 startPosition = projectile.transform.position;
+        float previousCaptureDeltaTime = Time.captureDeltaTime;
+        try
+        {
+            // Batchmode EditMode advances frames faster than wall-clock time.
+            // Establish one deterministic 1/60 step, then invoke the exact
+            // production Update method repeatedly within that frame.
+            Time.captureDeltaTime = 1f / 60f;
+            yield return null;
+            for (int frame = 0; frame < 180 && target.Hp >= hpBefore && projectile.gameObject.activeSelf; frame++)
+                bulletPultUpdate.Invoke(projectile, null);
+        }
+        finally
+        {
+            Time.captureDeltaTime = previousCaptureDeltaTime;
+        }
+        bool moved = (projectile.transform.position - startPosition).sqrMagnitude > 0.01f;
+
+        Assert.IsTrue(moved, "The exact Cabbage instance did not move along its production Bézier trajectory.");
+        Assert.Less(target.Hp, hpBefore,
+            "The exact Cabbage target did not take damage before the bounded impact timeout. " +
+            "projectileId=" + projectileInstanceId + "; active=" + projectile.gameObject.activeSelf +
+            "; position=" + projectile.transform.position +
+            "; percent=" + percentField.GetValue(projectile) +
+            "; isHit=" + hitField.GetValue(projectile) +
+            "; targetRef=" + (targetZombieField.GetValue(projectile) as ZombieBase)?.GetInstanceID() +
+            "; targetColliderEnabled=" + target.collider2d.enabled +
+            "; canNoCollGet=" + target.CanNoCollGet +
+            "; targetPosition=" + target.transform.position +
+            "; targetGrid=" + target.CurrGrid.Position +
+            "; targetGridSlope=" + target.CurrGrid.isSlope +
+            "; groundThreshold=" + (target.CurrGrid.Position.y - 0.3f) +
+            "; targetHp=" + hpBefore + "->" + target.Hp);
+        Assert.IsFalse(projectile.gameObject.activeSelf,
+            "The exact damaging Cabbage instance remained active after its impact. id=" + projectileInstanceId +
+            "; percent=" + percentField.GetValue(projectile) +
+            "; isHit=" + hitField.GetValue(projectile) +
+            "; targetHp=" + hpBefore + "->" + target.Hp);
+        Assert.IsTrue(PoolManager.Instance.poolDataDic.TryGetValue(cabbagePrefab, out var pooledCabbages) &&
+            pooledCabbages != null && pooledCabbages.Contains(projectile.gameObject),
+            "The exact damaging Cabbage instance was not registered in GameConf.Cabbage's pool.");
+
+        GameObject reacquired = PoolManager.Instance.GetObj(cabbagePrefab);
+        Assert.AreSame(projectile.gameObject, reacquired,
+            "GetObj did not reacquire the exact Cabbage instance returned by the measured impact.");
+        Assert.IsTrue(reacquired.activeSelf, "The reacquired Cabbage remained inactive.");
+        Assert.IsFalse(pooledCabbages.Contains(reacquired),
+            "The reacquired Cabbage remained in the inactive pool registry.");
+        PoolManager.Instance.PushObj(cabbagePrefab, reacquired);
+        Assert.IsFalse(reacquired.activeSelf, "The verified Cabbage was not returned to the pool after reacquisition.");
+        Assert.IsTrue(pooledCabbages.Contains(reacquired),
+            "The verified Cabbage was not re-registered after its second pool return.");
+
+        Debug.Log("[GameplayPlacementCombatSmokeTest] Cabbagepult/BulletPult exact-instance pool reuse PASS; " +
+            "projectileId=" + projectileInstanceId + "; targetHp=" + hpBefore + "->" + target.Hp +
+            "; moved=" + moved + "; returned=True; reacquiredSame=True");
+    }
+
+    private static void VerifyRepeaterAndSnowProjectileFamilies(
+        MapBase map, ZombieBase target, Collider2D targetCollider, string playerName,
+        IReadOnlyList<ZombieBase> existingZombies)
+    {
+        PlantBase repeaterPlant = PlaceTestPlant(PlantType.Repeater, map, target, playerName);
+        Repeater repeater = repeaterPlant.GetComponent<Repeater>();
+        Assert.IsNotNull(repeater, "Repeater prefab is missing its Repeater component.");
+        HashSet<Pea> peasBefore = new HashSet<Pea>(
+            Resources.FindObjectsOfTypeAll<Pea>().Where(pea => pea != null &&
+                pea.gameObject.scene.IsValid() && pea.gameObject.activeInHierarchy));
+        repeater.SpecialAnimEvent1();
+        repeater.SpecialAnimEvent1();
+        Pea[] repeaterPeas = Resources.FindObjectsOfTypeAll<Pea>()
+            .Where(pea => pea != null && pea.gameObject.scene.IsValid() &&
+                pea.gameObject.activeInHierarchy && !peasBefore.Contains(pea))
+            .ToArray();
+        Assert.AreEqual(2, repeaterPeas.Length,
+            "Two explicit Repeater animation events must create two distinct active Pea instances.");
+        FieldInfo repeaterShootNum = typeof(Repeater).GetField(
+            "ShootNum", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(repeaterShootNum, "Repeater two-shot state is unavailable.");
+        Assert.AreEqual(0, (int)repeaterShootNum.GetValue(repeater),
+            "Repeater did not reset its two-shot sequence after the second event.");
+
+        int repeaterHp = target.Hp;
+        foreach (Pea pea in repeaterPeas)
+        {
+            Assert.AreEqual(20, typeof(BulletBase).GetField(
+                    "attackValue", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(pea),
+                "Repeater Pea attack value changed from its configured 20 damage.");
+            SimulateProjectileContact(pea, targetCollider);
+            Assert.IsTrue((bool)typeof(BulletBase).GetField(
+                    "isHit", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(pea),
+                "Repeater Pea did not enter its production hit state.");
+            Assert.IsFalse(pea.gameObject.activeSelf,
+                "The exact Repeater Pea instance remained active after its impact.");
+            Assert.IsTrue(PoolManager.Instance.poolDataDic.TryGetValue(
+                    GameManager.Instance.GameConf.Pea, out var peaPool) &&
+                peaPool != null && peaPool.Contains(pea.gameObject),
+                "The exact Repeater Pea instance was not returned to the Pea pool.");
+        }
+        Assert.AreEqual(repeaterHp - 40, target.Hp,
+            "Repeater's two Peas did not apply exactly 40 total damage.");
+        GameObject repeaterReacquired = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Pea);
+        Assert.AreSame(repeaterPeas[repeaterPeas.Length - 1].gameObject, repeaterReacquired,
+            "Repeater's final Pea instance was not the next object reacquired from the pool.");
+        PoolManager.Instance.PushObj(GameManager.Instance.GameConf.Pea, repeaterReacquired);
+
+        PlantBase snowPlant = PlaceTestPlant(PlantType.SnowPea, map, target, playerName);
+        SnowpeaShooter snowpeaShooter = snowPlant.GetComponent<SnowpeaShooter>();
+        Assert.IsNotNull(snowpeaShooter, "SnowPea shooter prefab is missing its SnowpeaShooter component.");
+        HashSet<SnowPea> snowPeasBefore = new HashSet<SnowPea>(
+            Resources.FindObjectsOfTypeAll<SnowPea>().Where(pea => pea != null &&
+                pea.gameObject.scene.IsValid() && pea.gameObject.activeInHierarchy));
+        snowpeaShooter.SpecialAnimEvent1();
+        SnowPea snowPea = Resources.FindObjectsOfTypeAll<SnowPea>()
+            .FirstOrDefault(pea => pea != null && pea.gameObject.scene.IsValid() &&
+                pea.gameObject.activeInHierarchy && !snowPeasBefore.Contains(pea));
+        Assert.IsNotNull(snowPea, "One SnowPea shooter event did not create an active SnowPea instance.");
+        FieldInfo frozenLevelField = typeof(SnowPea).GetField(
+            "FrozenLvl", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo aoeLevelField = typeof(SnowPea).GetField(
+            "AoeLvl", BindingFlags.Instance | BindingFlags.NonPublic);
+        MethodInfo snowTrigger = typeof(SnowPea).GetMethod(
+            "TriggerEnter", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(frozenLevelField, "SnowPea frozen-level parameter is unavailable.");
+        Assert.IsNotNull(aoeLevelField, "SnowPea AOE-level parameter is unavailable.");
+        Assert.IsNotNull(snowTrigger, "SnowPea production TriggerEnter handler is unavailable.");
+        Assert.AreEqual(1, (int)frozenLevelField.GetValue(snowPea),
+            "SnowpeaShooter must initialize FrozenLvl=1.");
+        Assert.AreEqual(0, (int)aoeLevelField.GetValue(snowPea),
+            "SnowpeaShooter must initialize AoeLvl=0.");
+        int snowHpBefore = target.Hp;
+        int snowFrozenBefore = target.FrozenLevel;
+        snowPea.transform.position = targetCollider.bounds.center;
+        snowTrigger.Invoke(snowPea, new object[] { targetCollider });
+        Assert.AreEqual(snowHpBefore - 20, target.Hp,
+            "SnowPea did not apply its configured direct damage.");
+        Assert.AreEqual(snowFrozenBefore + 1, target.FrozenLevel,
+            "SnowPea shooter did not apply one freeze level to its direct target.");
+        Assert.IsFalse(snowPea.gameObject.activeSelf,
+            "The exact SnowPea shooter projectile remained active after its hit.");
+        Assert.IsTrue(PoolManager.Instance.poolDataDic.TryGetValue(
+                GameManager.Instance.GameConf.SnowPea, out var snowPool) &&
+            snowPool != null && snowPool.Contains(snowPea.gameObject),
+            "The exact SnowPea shooter projectile was not returned to the SnowPea pool.");
+        GameObject snowReacquired = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SnowPea);
+        Assert.AreSame(snowPea.gameObject, snowReacquired,
+            "SnowPea shooter projectile was not the next object reacquired from its pool.");
+        PoolManager.Instance.PushObj(GameManager.Instance.GameConf.SnowPea, snowReacquired);
+
+        PlantBase snowRepeaterPlant = PlaceTestPlant(PlantType.SnowRepeater, map, target, playerName);
+        SnowRepeater snowRepeater = snowRepeaterPlant.GetComponent<SnowRepeater>();
+        Assert.IsNotNull(snowRepeater, "SnowRepeater prefab is missing its SnowRepeater component.");
+        HashSet<SnowPea> snowRepeaterBefore = new HashSet<SnowPea>(
+            Resources.FindObjectsOfTypeAll<SnowPea>().Where(pea => pea != null &&
+                pea.gameObject.scene.IsValid() && pea.gameObject.activeInHierarchy));
+        snowRepeater.SpecialAnimEvent1();
+        snowRepeater.SpecialAnimEvent1();
+        SnowPea[] snowRepeaterPeas = Resources.FindObjectsOfTypeAll<SnowPea>()
+            .Where(pea => pea != null && pea.gameObject.scene.IsValid() &&
+                pea.gameObject.activeInHierarchy && !snowRepeaterBefore.Contains(pea))
+            .ToArray();
+        Assert.AreEqual(2, snowRepeaterPeas.Length,
+            "Two SnowRepeater animation events must create two distinct active SnowPea instances.");
+        SnowPea firstSnowShot = snowRepeaterPeas.Single(pea => (int)frozenLevelField.GetValue(pea) == 1);
+        SnowPea secondSnowShot = snowRepeaterPeas.Single(pea => (int)frozenLevelField.GetValue(pea) == 2);
+        Assert.AreEqual(0, (int)aoeLevelField.GetValue(firstSnowShot),
+            "SnowRepeater first shot must have no AOE freeze level.");
+        Assert.AreEqual(1, (int)aoeLevelField.GetValue(secondSnowShot),
+            "SnowRepeater second shot must carry AoeLvl=1.");
+        FieldInfo snowRepeaterShootNum = typeof(SnowRepeater).GetField(
+            "ShootNum", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(snowRepeaterShootNum, "SnowRepeater two-shot state is unavailable.");
+        Assert.AreEqual(0, (int)snowRepeaterShootNum.GetValue(snowRepeater),
+            "SnowRepeater did not reset its two-shot sequence after the second event.");
+
+        int snowRepeaterHpBefore = target.Hp;
+        int snowRepeaterFrozenBefore = target.FrozenLevel;
+        firstSnowShot.transform.position = targetCollider.bounds.center;
+        snowTrigger.Invoke(firstSnowShot, new object[] { targetCollider });
+        Assert.AreEqual(snowRepeaterHpBefore - 20, target.Hp,
+            "SnowRepeater first shot did not apply its direct damage.");
+        Assert.AreEqual(snowRepeaterFrozenBefore + 1, target.FrozenLevel,
+            "SnowRepeater first shot did not apply FrozenLvl=1.");
+        Assert.IsFalse(firstSnowShot.gameObject.activeSelf,
+            "SnowRepeater first shot did not return its exact instance to the pool.");
+
+        ZombieBase aoeTarget = existingZombies.FirstOrDefault(zombie => zombie != null && zombie != target &&
+            zombie.gameObject.activeSelf && zombie.Hp > 0 && zombie is Zombie);
+        Assert.IsNotNull(aoeTarget,
+            "SnowRepeater AOE regression requires a second live NormalZombie from the real level.");
+        Vector3 aoeTargetOriginalPosition = aoeTarget.transform.position;
+        bool aoeTargetColliderWasEnabled = aoeTarget.collider2d.enabled;
+        aoeTarget.collider2d.enabled = true;
+        aoeTarget.transform.position = targetCollider.bounds.center + new Vector3(0.2f, 0.05f, 0f);
+        Physics2D.SyncTransforms();
+        Assert.IsTrue(ZombieManager.Instance.GetZombies(targetCollider.bounds.center, 0.5f, false, needCapsule: true)
+                .Contains(aoeTarget),
+            "The second real zombie was not inside SnowPea's production 0.5-unit AOE query.");
+        int aoeFrozenBefore = aoeTarget.FrozenLevel;
+        int targetFrozenBeforeAoe = target.FrozenLevel;
+        secondSnowShot.transform.position = targetCollider.bounds.center;
+        snowTrigger.Invoke(secondSnowShot, new object[] { targetCollider });
+        Assert.AreEqual(snowRepeaterHpBefore - 40, target.Hp,
+            "SnowRepeater second shot did not apply exactly 20 direct damage (AOE must not damage)." );
+        Assert.GreaterOrEqual(target.FrozenLevel, targetFrozenBeforeAoe + 2,
+            "SnowRepeater second shot did not apply FrozenLvl=2 to its direct target.");
+        Assert.AreEqual(aoeFrozenBefore + 1, aoeTarget.FrozenLevel,
+            "SnowRepeater AoeLvl=1 did not freeze the nearby second zombie without damaging it.");
+        aoeTarget.transform.position = aoeTargetOriginalPosition;
+        aoeTarget.collider2d.enabled = aoeTargetColliderWasEnabled;
+        Physics2D.SyncTransforms();
+        Assert.IsFalse(secondSnowShot.gameObject.activeSelf,
+            "SnowRepeater second shot did not return its exact instance to the pool.");
+        Assert.IsTrue(PoolManager.Instance.poolDataDic.TryGetValue(
+                GameManager.Instance.GameConf.SnowPea, out snowPool) &&
+            snowPool != null && snowPool.Contains(secondSnowShot.gameObject),
+            "SnowRepeater second shot was not registered in the SnowPea pool.");
+        GameObject snowRepeaterReacquired = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SnowPea);
+        Assert.AreSame(secondSnowShot.gameObject, snowRepeaterReacquired,
+            "SnowRepeater's second SnowPea instance was not the next object reacquired from the pool.");
+        PoolManager.Instance.PushObj(GameManager.Instance.GameConf.SnowPea, snowRepeaterReacquired);
+
+        Debug.Log("[GameplayPlacementCombatSmokeTest] Repeater/SnowPea/SnowRepeater PASS; " +
+            "repeaterDamage=40; snowShooterDamage=20; snowFreeze=1; snowRepeaterShots=FrozenLvl(1,2)/AoeLvl(0,1); " +
+            "aoeFreeze=1; allExactInstancesReturnedAndReacquired=True");
+    }
+
+    private static PlantBase PlaceTestPlant(PlantType type, MapBase map, ZombieBase target, string playerName)
+    {
+        PlantBase plant = PlantManager.Instance.GetNewPlant(type);
+        Assert.IsNotNull(plant, "PlantManager could not create test plant " + type + ".");
+        Grid grid = map.GridList
+            .Where(candidate => candidate != null && candidate.Point.y == target.CurrLine &&
+                candidate.Position.x < target.transform.position.x - 0.5f &&
+                !candidate.isWaterGrid && !candidate.isHavePuddle && !candidate.isHardGrid &&
+                !candidate.isEmpty && !candidate.isOccupied && candidate.IceRoadNum == 0 &&
+                !candidate.HaveGraveStone && !candidate.HaveCrater &&
+                (candidate.Vases == null || candidate.Vases.Count == 0) && candidate.CurrPlantBase == null &&
+                PlantPlacementRules.CanPlaceOnGrid(plant, candidate, false))
+            .Where(candidate => ZombieManager.Instance.GetZombieByLineMinDisCanNoCollGet(
+                candidate.Point.y, candidate.Position, false, false) == target)
+            .OrderByDescending(candidate => candidate.Position.x)
+            .FirstOrDefault();
+        Assert.IsNotNull(grid, "No free same-lane grid can place " + type + " against the exact test zombie.");
+        Assert.IsTrue(SeedBank.Instance.CheckPlant(plant, grid, -2, playerName),
+            "SeedBank.CheckPlant rejected the " + type + " test grid.");
+        Assert.IsTrue(SeedBank.Instance.PlantConfirm(plant, grid, -2, 0, playerName),
+            "SeedBank.PlantConfirm failed to place " + type + ".");
+        plant.GoAwake(synClient: true);
+        PlantAnimEvent eventReceiver = plant.GetComponentInChildren<PlantAnimEvent>(true);
+        Assert.IsNotNull(eventReceiver, type + " prefab is missing PlantAnimEvent.");
+        Animator eventAnimator = eventReceiver.GetComponent<Animator>();
+        Assert.IsNotNull(eventAnimator, type + " PlantAnimEvent must share its Animator object.");
+        eventAnimator.enabled = false;
+        return plant;
+    }
+
     private static void SimulateProjectileContact(Pea projectile, Collider2D targetCollider)
     {
         SimulationMode2D previousMode = Physics2D.simulationMode;
@@ -564,4 +927,5 @@ public sealed class GameplayPlacementCombatSmokeTest
             Physics2D.simulationMode = previousMode;
         }
     }
+
 }
