@@ -277,3 +277,17 @@ The exact graph has 12,892 rows, 9,150 scene-object edges, 3,738 asset reference
 ## Canvas command boundary — LVStartEF (2026-12-18)
 
 `UIManager` no longer serializes the `LVStartEF` component. `ILVStartEffectPresentation`/`LVStartEffectPresentationRegistry` connect the four unchanged public UIManager wrapper methods to `LVStartEffectPresentationAdapter` on Canvas. The adapter owns the original LVEF component `5758` (GameObject `911`) while preserving its Animator/controller, animation callbacks, hierarchy and visual state. Exact binding is recorded in report 68; reports 47/50/52 are intentionally not represented as refreshed until Unity regenerates the exact scene graph.
+## Remaining cross-subtree edges reviewed ? 2026-12-20
+
+Current matrix: **19 directed pairs / 19 candidate edges** (Canvas inventory 416 rows). These edges are not simple stale ownership and should not be moved mechanically:
+
+| Source owner | Remaining target edge(s) | Why the source must remain on its current owner |
+|---|---|---|
+| `LVStartEffectPresentationAdapter` on active Canvas | `Canvas/Battle/LVEF` (5758) | Its `OnEnable`/`OnDisable` registration must stay active while the Battle subtree is inactive. Moving it under Battle would remove the registry provider before level-start/wave commands can reach it. |
+| `BattlePlayerListPresentationAdapter` on active Canvas | `Canvas/Battle/PlayerList` (5914) | The adapter registers on enable; the target PlayerList GO is intentionally inactive at startup. Moving the adapter under that target would disable its own registry lifecycle. |
+| `MultiplayerCodePresentationAdapter` on active Canvas | `Canvas/CodeButton` (205016629) | `OnEnable` calls `Hide()`, which deactivates CodeButton. Putting the adapter on CodeButton would immediately disable/unregister itself. |
+| `MultiplayerConnectionFormsAdapter` on active Canvas | 13 bindings across LocalHost, LocalJoin, RelayHost and RelayJoin roots/inputs | It is one coordinator for four independently activated forms. No single form is a stable owner; moving it to any form would couple the coordinator to that form's visibility. A per-form split would be a separate redesign, not a safe pointer move. |
+| `BattleEntryPresentationAdapter` on inactive Battle | Glove (5019) and CreatePanel (5274) | These are deliberate cross-subsystem actions in the validated Shovel ? Glove ? CreatePanel battle-entry sequence. Their controllers remain in their original UI subtrees. |
+| `SetPanelViewAdapter` on inactive SetPanel | FrameDisplay (954) | This is the existing separate frame overlay target. The adapter must remain same-object with SetPanel for its view-provider contract; reparenting FrameDisplay would alter the scene hierarchy/layout. |
+
+**Decision:** no further safe owner moves are identified from this matrix. Keep these 19 edges until a dedicated redesign can replace the relevant registry lifecycle, four-form coordinator, or cross-subsystem command contract with an equivalently validated boundary. The current Canvas root is an intentional always-active host for the first four adapters, not an accidental collection of serialized UIManager fields.

@@ -71,3 +71,15 @@ Evidence: `AuditReports/40-canvas-script-field-dependency-audit.csv`, `AuditRepo
 - UIManager now has **zero serialized view bindings**. Canvas field inventory **416 rows**; exact graph **13,216 rows / 9,297 scene-object edges**; component index **5,162 rows / 1,636 GameObjects / 5,159 components**; Canvas groups 28. Cross-subtree matrix **19 directed pairs / 19 edges** (from 20/20). SCRIPT_MAP **773 C# paths**, zero missing GUID/catalog/stale rows; one known SwampStone basename collision.
 - Full Python Tools suite **885/885 PASS** with ResourceWarning as error; `compileall Tools`, static audit, inventory/dependency generation, SCRIPT_MAP generation and `git diff --check`: PASS. Unity 2022.3.62f3 full `ProjectAuditRunner.RunBatch`: exit code 0, read-only; `SetPanelPresentationMigration`, `SetPanelSeedBankSettingsContextMigration`, `OpenChatButtonPresentationMigration` and `UIManagerFocusOverlayMigration` PASS. Summary: 0 Missing Scripts, 2 existing missing serialized references, 186 persistent UnityEvents and 0 unresolved event methods.
 - Evidence: `Logs/PvZ-full-audit-2026-12-20-setpanel-runtime-owner-final-readonly.log`, `Logs/SetPanelSeedBankSettingsContextMigration-2026-12-20-runtime-owner.log`, `AuditReports/40-canvas-script-field-dependency-audit.csv`, reports 41?47, `Assets/SCRIPT_MAP.csv`, `AuditReports/UnityEditor/00-summary.md`.
+## Remaining Canvas cross-subtree edges classified ? 2026-12-20
+
+After removing every UIManager visual field, the remaining **19 directed pairs / 19 edges** were reviewed by source owner and runtime lifecycle:
+
+- `LVStartEffectPresentationAdapter` ? inactive Battle/LVEF: must stay on active Canvas so its registry remains available while Battle is inactive.
+- `BattlePlayerListPresentationAdapter` ? inactive Battle/PlayerList: `OnEnable`/`OnDisable` registry lifecycle must remain active even while the target player list is hidden.
+- `MultiplayerCodePresentationAdapter` ? CodeButton: `OnEnable` calls `Hide()`, which deactivates CodeButton; placing the adapter on that same target would disable/unregister itself.
+- `MultiplayerConnectionFormsAdapter` ? 13 fields spanning LocalHost, LocalJoin, RelayHost and RelayJoin: a four-form coordinator with no single stable form owner; splitting it is a separate redesign.
+- `BattleEntryPresentationAdapter` ? Glove and CreatePanel: deliberate external commands in the verified Shovel ? Glove ? CreatePanel entry sequence.
+- `SetPanelViewAdapter` ? FrameDisplay: separate frame overlay target; the adapter must stay same-object with SetPanel.
+
+No remaining edge is a safe mechanical move. See `SCENE_REBUILD_DEPENDENCY_MATRIX.md` for the owner-by-owner decision and rationale.
