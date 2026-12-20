@@ -5354,6 +5354,7 @@ GameObject:
   - component: {fileID: 3228}
   - component: {fileID: 173571583}
   - component: {fileID: 173571582}
+  - component: {fileID: 196580121}
   m_Layer: 5
   m_Name: OpenChatBtn
   m_TagString: Untagged
@@ -48330,7 +48331,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   SetPanel: {fileID: 6204}
-  OpenChatButton: {fileID: 539}
 --- !u!114 &5772
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -55101,6 +55101,18 @@ MonoBehaviour:
           m_StringArgument:
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &196580121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: defd4b2662f34162babb042da9a0a7f5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!114 &173571583
 MonoBehaviour:
   m_ObjectHideFlags: 0

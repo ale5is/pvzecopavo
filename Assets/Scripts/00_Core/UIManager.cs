@@ -18,6 +18,7 @@ public class UIManager : MonoBehaviour
     private IChooserPresentation chooserPresentationOwner;
     public IChooserPresentation ChooserPresentation => chooserPresentationOwner;
     private IBattleEntryPresentation battleEntryPresentationOwner;
+    private IOpenChatButtonPresentation openChatButtonPresentationOwner;
     public GameObject BattleUI => battleEntryPresentationOwner?.BattleRoot;
     public GameObject LastStandBtn => battleEntryPresentationOwner?.LastStandButton;
 
@@ -37,7 +38,6 @@ public class UIManager : MonoBehaviour
     [SerializeField] public SetPanel SetPanel;
 
     [Header("Chat")]
-    [SerializeField] public GameObject OpenChatButton;
 
     private bool isChatBoxOpen;
 
@@ -90,6 +90,7 @@ public class UIManager : MonoBehaviour
             chooserPresentationOwner = chooserPresentations[0];
         }
         ResolveBattleEntryPresentation();
+        ResolveOpenChatButtonPresentation();
         ILogPanelPresentation[] presentations = GetComponentsInChildren<MonoBehaviour>(true)
             .OfType<ILogPanelPresentation>().ToArray();
         if (presentations.Length != 1 || !LogPanelPresentationRegistry.Register(presentations.SingleOrDefault()))
@@ -172,15 +173,23 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    private void ResolveOpenChatButtonPresentation()
+    {
+        IOpenChatButtonPresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IOpenChatButtonPresentation>().ToArray();
+        if (providers.Length != 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one OpenChatButton presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            openChatButtonPresentationOwner = providers[0];
+        }
+    }
+
     private void Start()
     {
-        if (OpenChatButton != null)
-        {
-            OpenChatButton.SetActive(
-                gameManager != null &&
-                gameManager.isAndroid
-            );
-        }
+        openChatButtonPresentationOwner?.SetVisible(gameManager != null && gameManager.isAndroid);
 
         if (LastStandBtn != null)
         {
@@ -269,6 +278,7 @@ public class UIManager : MonoBehaviour
         focusOverlayOwner = null;
         chooserPresentationOwner = null;
         battleEntryPresentationOwner = null;
+        openChatButtonPresentationOwner = null;
         if (Instance == this)
         {
             Instance = null;

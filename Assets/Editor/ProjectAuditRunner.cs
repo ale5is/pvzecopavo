@@ -135,6 +135,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.EditUserPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChooseSavePresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChatInputPresentationMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.OpenChatButtonPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ReConnectPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.CodeUIPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.LevelDisplayPresentationMigration.ValidateCurrentProject();

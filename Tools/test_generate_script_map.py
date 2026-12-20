@@ -46,9 +46,10 @@ class ScriptMapTests(unittest.TestCase):
         self.assertNotIn("OverPanel:OverPanel:SerializeField:34", candidates)
         self.assertNotIn("BattlePlayerList:BattlePlayerList:public-field-candidate:19", candidates)
         self.assertNotIn("LVStartEF:LVStartEF:SerializeField:37", candidates)
-        self.assertIn("BattleUI:GameObject:public-field-candidate:21", candidates)
-        self.assertIn("LastStandBtn:GameObject:public-field-candidate:22", candidates)
+        self.assertIn("BattleUI:GameObject:public-field-candidate:22", candidates)
+        self.assertIn("LastStandBtn:GameObject:public-field-candidate:23", candidates)
         self.assertNotIn("chatInput:ChatInput:SerializeField:39", candidates)
+        self.assertNotIn("OpenChatButton:GameObject:SerializeField:40", candidates)
         self.assertNotIn("OutChatBox:GameObject:SerializeField:41", candidates)
 
     def test_sky_manager_singleton_properties_are_not_stale_serialized_field_candidates(self):
@@ -108,7 +109,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(770, len(self.rows))
+        self.assertEqual(773, len(self.rows))
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)

@@ -12733,6 +12733,7 @@ Assets/Scenes/GameplayUI.unity,695,Text,160874136,114,MonoBehaviour,,5f7201a12d9
 Assets/Scenes/GameplayUI.unity,510,Text (Legacy),165332799,114,MonoBehaviour,,5f7201a12d95ffc409449d95f23cf332
 Assets/Scenes/GameplayUI.unity,913,CardSunNumText,166803750,114,MonoBehaviour,,5f7201a12d95ffc409449d95f23cf332
 Assets/Scenes/GameplayUI.unity,539,OpenChatBtn,173571582,114,MonoBehaviour,,4e29b1a8efbd4b44bb3f3716e73f07ff
+Assets/Scenes/GameplayUI.unity,539,OpenChatBtn,196580121,114,MonoBehaviour,Assets/Scripts/05_UI/OpenChatButtonPresentationAdapter.cs,defd4b2662f34162babb042da9a0a7f5
 Assets/Scenes/GameplayUI.unity,539,OpenChatBtn,173571583,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/GameplayUI.unity,1176,Cancel,175884858,114,MonoBehaviour,,4e29b1a8efbd4b44bb3f3716e73f07ff
 Assets/Scenes/GameplayUI.unity,1176,Cancel,175884859,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc

@@ -711,7 +711,7 @@ Assets/Scenes/GameplayUI.unity,527,'Text ',5,1,CanvasRenderer;RectTransform;Mono
 Assets/Scenes/GameplayUI.unity,528,Vsync,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4273,4196,4398
 Assets/Scenes/GameplayUI.unity,532,card (10),5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNCViewAdapter.cs,4605,4199,4178
 Assets/Scenes/GameplayUI.unity,533,card 2,5,1,CanvasRenderer;RectTransform;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNC.cs;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/UIPlantCardNCViewAdapter.cs,4689,4200,3937
-Assets/Scenes/GameplayUI.unity,539,OpenChatBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4458,4202,4433;3969
+Assets/Scenes/GameplayUI.unity,539,OpenChatBtn,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour:Assets/Scripts/05_UI/OpenChatButtonPresentationAdapter.cs;MonoBehaviour,4458,4202,4433;3969
 Assets/Scenes/GameplayUI.unity,540,Blacktext,5,1,CanvasRenderer;RectTransform;MonoBehaviour,3976,4203,
 Assets/Scenes/GameplayUI.unity,541,NormalButton,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4618,4204,4217
 Assets/Scenes/GameplayUI.unity,547,PlantDontSleepBox,5,1,CanvasRenderer;RectTransform;MonoBehaviour;MonoBehaviour,4490,4207,

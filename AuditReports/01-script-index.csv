@@ -65,6 +65,7 @@ Assets/Editor/NormalSpriteCatalogMigration.cs,19965,2,15,3,3,0,0,0,0,0,8,0,0
 Assets/Editor/OnlineNetworkClientSeedBankContextMigration.cs,5427,1,2,0,4,6,0,0,0,0,0,0,0
 Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs,5521,1,3,0,4,5,0,0,0,0,0,0,0
 Assets/Editor/OnlineSeedBankPresentationMigration.cs,13319,2,10,0,6,0,0,0,0,0,1,2,1
+Assets/Editor/OpenChatButtonPresentationMigration.cs,10790,1,6,0,6,1,0,0,0,0,0,1,1
 Assets/Editor/OutChatMessagePresentationPlayModeSmokeTest.cs,3368,1,2,0,0,0,0,0,0,0,1,1,0
 Assets/Editor/OutChatMessagePresentationRegistryMigration.cs,9765,2,6,0,8,1,0,0,0,0,1,1,0
 Assets/Editor/OverPanelPresentationRegistryMigration.cs,11049,3,7,1,6,1,0,0,0,0,2,0,0
@@ -73,7 +74,7 @@ Assets/Editor/PlantManagerSeedBankContextMigration.cs,9041,1,3,0,6,6,0,0,0,0,0,0
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,7337,1,3,0,6,6,0,0,0,0,0,0,0
 Assets/Editor/PlayerShowPresentationMigration.cs,14145,2,10,0,10,0,0,0,0,0,1,2,3
 Assets/Editor/ProfileStorageServiceMigration.cs,6947,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,106749,1,45,2,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,106840,1,45,2,16,0,0,3,0,0,42,1,0
 Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
 Assets/Editor/ReConnectPresentationMigration.cs,12609,1,7,2,8,0,0,0,0,0,2,0,0
 Assets/Editor/ResidualSceneRootsMigration.cs,20653,1,13,0,3,2,0,0,0,0,7,10,0
@@ -98,7 +99,7 @@ Assets/Editor/StatsManagerPresentationMigration.cs,7422,1,3,0,4,0,0,0,0,0,1,1,0
 Assets/Editor/StatsRecorderMigration.cs,12026,1,10,0,2,0,0,0,0,0,4,4,0
 Assets/Editor/SwfManagerBootSceneMigration.cs,11055,1,8,0,3,0,0,0,0,0,3,4,0
 Assets/Editor/TimetablePresentationMigration.cs,21994,1,14,0,9,1,0,0,0,0,0,4,0
-Assets/Editor/UIManagerFocusOverlayMigration.cs,21658,1,11,0,12,2,0,0,0,0,0,1,0
+Assets/Editor/UIManagerFocusOverlayMigration.cs,21564,1,11,0,12,2,0,0,0,0,0,1,0
 Assets/Editor/UIPlantCardAnimationRegistryMigration.cs,4662,1,1,0,3,0,0,0,0,0,0,0,0
 Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs,10453,1,7,6,7,8,0,0,0,0,0,0,0
 Assets/Editor/UIPlantCardNCViewMigration.cs,24984,2,15,0,19,6,0,0,0,0,6,6,0
@@ -235,7 +236,7 @@ Assets/Scripts/00_Core/StatsRecorder.cs,2379,1,3,0,0,0,0,0,0,0,1,0,0
 Assets/Scripts/00_Core/Sun.cs,15414,1,19,3,0,11,0,0,2,0,0,1,0
 Assets/Scripts/00_Core/SunPlantBase.cs,66,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/TransformUtility.cs,1404,1,6,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/00_Core/UIManager.cs,13696,1,24,4,0,1,0,0,0,0,0,0,2
+Assets/Scripts/00_Core/UIManager.cs,14223,1,25,4,0,1,0,0,0,0,0,0,1
 Assets/Scripts/00_Core/WeatherPresentationRegistry.cs,895,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/WeatherStateRegistry.cs,607,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/WeatherWorldPresentationRegistry.cs,1058,1,3,0,0,2,0,0,0,0,0,0,0
@@ -334,6 +335,7 @@ Assets/Scripts/05_UI/ILevelSelectorPresentation.cs,442,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/ILogPanelView.cs,140,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IMoreOptionPresentation.cs,994,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IOnlineSeedBankView.cs,95,1,0,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/05_UI/IOpenChatButtonPresentation.cs,168,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,923,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IPlayerShowView.cs,156,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/ISeedCChangePageView.cs,165,1,0,0,0,0,0,0,0,0,0,0,0
@@ -358,6 +360,7 @@ Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,1027,1,3,0,0,1,0,0,
 Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,7884,1,16,0,0,0,0,0,0,0,0,0,19
 Assets/Scripts/05_UI/NextWaveBtn.cs,1161,1,6,2,0,1,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/OnlineSeedBankViewAdapter.cs,273,1,0,0,0,0,0,0,0,0,0,0,2
+Assets/Scripts/05_UI/OpenChatButtonPresentationAdapter.cs,318,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/OverPanel.cs,444,1,3,0,0,0,0,0,0,1,0,1,0
 Assets/Scripts/05_UI/PlantCard.cs,43832,1,36,2,0,7,0,0,2,0,0,4,2
 Assets/Scripts/05_UI/PlayerShowViewAdapter.cs,565,1,0,0,0,0,0,0,0,0,0,0,4

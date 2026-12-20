@@ -456,3 +456,8 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 
 - Removed UIManager's redundant serialized `chatInput` field/YAML pointer. UIManager keeps a private accessor to `ChatInput.Instance`, whose lifecycle is established in ChatInput Awake and cleared in OnDestroy. Existing keyboard/send/focus callsites remain unchanged; the original ChatInput and InputField adapter stay on their original objects.
 - UIManager retains only SetPanel and OpenChatButton serialized bindings. Canvas inventory **418 rows**, cross-subtree matrix **21/21**, exact graph **13,216 rows / 9,298 scene-object edges**. Full Tools suite **879/879 PASS**; Unity ProjectAuditRunner **PASS**, exit 0, read-only.
+## OpenChatBtn local visibility owner ? 2026-12-20
+
+- `OpenChatButtonPresentationAdapter` component `196580121` now owns visibility on original OpenChatBtn GO `539`. UIManager discovers the interface and delegates the unchanged Android platform gate in Start. `GameManager.Awake` initializes the flag before Start.
+- Removed UIManager's final visual binding `OpenChatButton`; original Button component and its persistent `OpenChatBtn` event remain unchanged. UIManager now retains only SetPanel `6204` as a serialized view binding.
+- Canvas inventory **417 rows**, cross-subtree matrix **20/20**, exact graph **13,217 rows / 9,298 scene-object edges**, component index **5,162 rows / 1,636 GameObjects / 5,159 components**. Full Tools suite **884/884 PASS**; Unity ProjectAuditRunner **PASS**, exit 0, read-only.

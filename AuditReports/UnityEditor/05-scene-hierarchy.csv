@@ -3270,6 +3270,7 @@
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/OpenChatBtn",True,True,5,"Untagged","(893.414063, 605.4, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/OpenChatBtn",True,True,5,"Untagged","(893.414063, 605.4, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.UI.Image","Packages/com.unity.ugui/Runtime/UI/Core/Image.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/OpenChatBtn",True,True,5,"Untagged","(893.414063, 605.4, 0)","(0, 0, 0)","(1, 1, 0)","UnityEngine.UI.Button","Packages/com.unity.ugui/Runtime/UI/Core/Button.cs"
+"Assets/Scenes/GameplayUI.unity",0,"Canvas/OpenChatBtn",True,True,5,"Untagged","(893.414063, 605.4, 0)","(0, 0, 0)","(1, 1, 0)","OpenChatButtonPresentationAdapter","Assets/Scripts/05_UI/OpenChatButtonPresentationAdapter.cs"
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/OpenChatBtn/Text (Legacy)",True,True,5,"Untagged","(0.9000015, 0, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.RectTransform",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/OpenChatBtn/Text (Legacy)",True,True,5,"Untagged","(0.9000015, 0, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.CanvasRenderer",""
 "Assets/Scenes/GameplayUI.unity",0,"Canvas/OpenChatBtn/Text (Legacy)",True,True,5,"Untagged","(0.9000015, 0, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.UI.Text","Packages/com.unity.ugui/Runtime/UI/Core/Text.cs"

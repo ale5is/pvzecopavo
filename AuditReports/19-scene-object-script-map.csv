@@ -2122,6 +2122,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,533,card 2,4,4689,MonoBehaviour,Assets
 Assets/Scenes/GameplayUI.unity,914,Canvas,539,OpenChatBtn,1,4458,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,539,OpenChatBtn,1,4458,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,539,OpenChatBtn,1,4458,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,539,OpenChatBtn,1,4458,MonoBehaviour,Assets/Scripts/05_UI/OpenChatButtonPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,539,OpenChatBtn,1,4458,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,540,Blacktext,3,3976,CanvasRenderer,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,540,Blacktext,3,3976,RectTransform,,1,5

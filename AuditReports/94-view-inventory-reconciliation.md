@@ -74,3 +74,8 @@ The three reconciled ports preserve the existing scene objects and adapters: Fla
 
 - Removed UIManager's serialized `chatInput` reference and replaced it with `private ChatInput chatInput => ChatInput.Instance`. ChatInput already sets/clears this singleton in Awake/OnDestroy and existing callers use it directly; UIManager does not read it in Awake. The ChatInput component and its same-object InputField adapter remain unchanged.
 - UIManager now has two serialized bindings: SetPanel `6204` and OpenChatButton GO `539`. Canvas field inventory **418 rows**; graph **13,216 rows / 9,298 scene-object edges**; cross-subtree matrix **21/21**. Full suite **879/879 PASS**; Unity ProjectAuditRunner exit 0, read-only. See `AuditReports/112-battle-ui-root-properties.md`.
+## OpenChatBtn visibility delegated to its own GameObject ? 2026-12-20
+
+- Added `OpenChatButtonPresentationAdapter` component `196580121` to original GO `539`. UIManager discovers it in the inactive-inclusive Canvas hierarchy and delegates the existing Android-only visibility toggle from Start. `GameManager.Awake` initializes `isAndroid` before Start.
+- Removed UIManager's serialized `OpenChatButton` pointer; preserved original Button `173571582` and its single persistent callback to UIManager `OpenChatBtn`. UIManager now retains only SetPanel `6204`.
+- Canvas field inventory **417 rows**; graph **13,217 rows / 9,298 scene-object edges**; component index **5,162 rows / 1,636 GameObjects / 5,159 components**; cross-subtree matrix **20/20**. Full suite **884/884 PASS**; Unity ProjectAuditRunner exit 0, read-only. See `AuditReports/112-battle-ui-root-properties.md`.

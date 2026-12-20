@@ -32933,7 +32933,6 @@
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","m_Script","UIManager","UnityEditor.MonoScript","Assets/Scripts/00_Core/UIManager.cs","8fee9c72e836bc0b2aee6c80f9b602fb",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","UIManager","SetPanel","SetPanel","SetPanel","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayUI.unity","Canvas","UIManager","OpenChatButton","OpenChatBtn","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","MultiplayerUI","Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs",false
 "Assets/Scenes/GameplayUI.unity","Canvas","MultiplayerUI","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","MultiplayerUI","m_Script","MultiplayerUI","UnityEditor.MonoScript","Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs","9748ec54d7a6ba24ba61dfececd7376a",11500000,serialized-reference
@@ -40318,6 +40317,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas/OpenChatBtn","UnityEngine.UI.Button","m_TargetGraphic","OpenChatBtn","UnityEngine.UI.Image","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/OpenChatBtn","UnityEngine.UI.Button","m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target","Canvas","UIManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/OpenChatBtn","UnityEngine.UI.Button","m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName","OpenChatBtn","UIManager","",,,unityevent-method-candidate:OpenChatBtn()
+"Assets/Scenes/GameplayUI.unity","Canvas/OpenChatBtn","OpenChatButtonPresentationAdapter","Assets/Scripts/05_UI/OpenChatButtonPresentationAdapter.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas/OpenChatBtn","OpenChatButtonPresentationAdapter","m_GameObject","OpenChatBtn","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas/OpenChatBtn","OpenChatButtonPresentationAdapter","m_Script","OpenChatButtonPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/05_UI/OpenChatButtonPresentationAdapter.cs","defd4b2662f34162babb042da9a0a7f5",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/OpenChatBtn/Text (Legacy)","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/OpenChatBtn/Text (Legacy)","UnityEngine.RectTransform","m_GameObject","Text (Legacy)","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/OpenChatBtn/Text (Legacy)","UnityEngine.RectTransform","m_Father","OpenChatBtn","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

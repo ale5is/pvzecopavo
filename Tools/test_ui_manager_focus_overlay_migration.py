@@ -55,13 +55,13 @@ class UIManagerFocusOverlayMigrationTests(unittest.TestCase):
         manager = self._block(114, 5764)
         expected = {
             "SetPanel": 6204,
-            "OpenChatButton": 539,
         }
         for field, file_id in expected.items():
             self.assertIn(f"{field}: {{fileID: {file_id}}}", manager)
         self.assertNotIn("QuickChatGroup:", manager)
         self.assertIn('FindProperty("QuickChatGroup") != null', self.editor)
-        self.assertNotRegex(manager, r"(?m)^  (?:chatInput|ChatBox|OutChatBox):")
+        self.assertNotRegex(manager, r"(?m)^  (?:chatInput|ChatBox|OutChatBox|OpenChatButton):")
+        self.assertIn('manager.FindProperty("OpenChatButton") != null', self.editor)
         self.assertNotIn('RequireReference(manager, "BattleUI"', self.editor)
         self.assertNotIn('RequireReference(manager, "LastStandBtn"', self.editor)
         self.assertIn("public GameObject BattleUI => battleEntryPresentationOwner?.BattleRoot;", self.manager)
@@ -70,6 +70,7 @@ class UIManagerFocusOverlayMigrationTests(unittest.TestCase):
         self.assertIn("managers[0].LastStandBtn != lastStandButtonObject", self.editor)
         self.assertIn('FindProperty("LastStandBtn") != null', self.editor)
         self.assertIn('manager.FindProperty("chatInput") != null', self.editor)
+        self.assertNotIn('RequireReference(manager, "OpenChatButton"', self.editor)
         self.assertIn('GetPersistentMethodName(0) != "StartLastStand"', self.editor)
         lv_manager = (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
         self.assertIn("UIManager.Instance.BattleUI", lv_manager)
