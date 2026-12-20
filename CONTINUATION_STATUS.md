@@ -1590,3 +1590,15 @@ Main Camera remains one scene root because its children are camera-relative. Man
 - Unity 2022.3.62f3 EditMode smoke: **1/1 PASS** (`TestResults/runtime-scene-ownership-final.xml`); Python: **903/903 PASS** con `ResourceWarning` como error; `compileall Tools` y `git diff --check`: PASS.
 - Evidencia: `AuditReports/121-gameplay-transient-scene-ownership.md`.
 - Límite: falta probar input real de plantación, todos los proyectiles/efectos, oleadas completas y build Player/dispositivo.
+
+## Flujo real de dos patios, primera oleada y reset de pool ? 2026-12-20
+
+- El smoke ejecuta `LVManager.StartGame(null, 10014)` con perfil temporal en memoria y valida ambos mapas y sus grids en `WorldRuntime`.
+- Verifica el cambio de c?mara entre `FrontYard` y `BackYard`, el retorno de `StartRunLv`, el callback `LVStartEFOver` y el estado `LVState.Fighting`.
+- Acelera solo `SetupTime` dentro de la prueba, espera la primera oleada real y comprueba que todos los zombis pertenecen a `ZombieManager.RuntimeObjectsRoot` en `GameplayWorld`.
+- El reset posterior limpia mapas, foco, zombis y pool. La aserci?n del root pooled espera la destrucci?n diferida de Unity (hasta 2 s), sin confundir `Destroy` pendiente con objeto vivo.
+- Unity 2022.3.62f3 EditMode smoke: **1/1 PASS** (`TestResults/startgame-pool-release.xml` en el sandbox). Python: **894/894 PASS** con `ResourceWarning` como error; `compileall Tools`: PASS.
+- La auditor?a completa `ProjectAuditRunner.RunBatch` finaliz? sin excepci?n y `GameplayManagersInspectorMigration.ValidateCurrentProject` pas? con el nuevo contrato de `ParentToScene`/`AttachToRuntimeRoot`. Inventario: 774 MonoScripts, 250/250 prefabs, 13/13 escenas, 0 Missing Scripts, 2 referencias serializadas preexistentes documentadas, 427 AnimationEvents sin m?todos sin resolver, 186 UnityEvents persistentes sin destinos sin resolver y 28 DTOs round-trip sin fallos.
+- Se actualizaron el validador Editor y dos tests est?ticos para comprobar la ruta actual de ownership, no patrones `SetParent` obsoletos.
+- Evidencia: `AuditReports/122-worldruntime-level-flow-and-pool-reset.md`.
+- L?mite: falta probar colocaci?n interactiva de plantas, impactos de proyectiles, todas las familias de efectos, victoria/derrota, reinicio desde UI, multiplayer, build Player nuevo y dispositivo. El callback de Animation Event se invoca directamente en la prueba, no mediante reproducci?n visual del Animator.

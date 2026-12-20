@@ -48,6 +48,11 @@ class PerformanceModePoolingTests(unittest.TestCase):
         self.assertLess(get_obj.index("ParentToScene(instanceObject, activeParent)"), get_obj.index("instanceObject.SetActive(true)"))
         self.assertLess(get_obj.index("instanceObject.SetActive(true)"), get_obj.index("PerformanceMode.ApplyTo(instanceObject)"))
 
+        parent_to_scene = method_body(self.pool, "private static void ParentToScene(GameObject instanceObject, Transform activeParent)")
+        self.assertLess(parent_to_scene.index("instanceObject.transform.SetParent(null, true)"),
+                        parent_to_scene.index("SceneManager.MoveGameObjectToScene(instanceObject, destinationScene)"))
+        self.assertIn("instanceObject.transform.SetParent(activeParent, true)", parent_to_scene)
+
     def test_runtime_effect_pool_path_parents_before_activation(self):
         get_runtime_obj = method_body(self.pool, "public GameObject GetRuntimeObj(GameObject prefab)")
         self.assertIn("LVManager.Instance.RuntimeObjectsRoot", get_runtime_obj)
