@@ -4969,6 +4969,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2014}
   - component: {fileID: 6182}
+  - component: {fileID: 1965799001}
   m_Layer: 0
   m_Name: StartScenes
   m_TagString: Untagged
@@ -37399,12 +37400,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71decd78b9912b1574e7826661fad0d4, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  BackLeft: {fileID: 2291}
-  BackCenter: {fileID: 2285}
-  BackRight: {fileID: 2276}
   changeUser: {fileID: 5893}
-  AlmanacTransform: {fileID: 1867}
-  StoreTransform: {fileID: 1751}
+--- !u!114 &1965799001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a55c5a50d4841dcb7ad7b572ff4a85f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  backLeft: {fileID: 2291}
+  backCenter: {fileID: 2285}
+  backRight: {fileID: 2276}
+  almanacTransform: {fileID: 1867}
+  storeTransform: {fileID: 1751}
   adventureText: {fileID: 2303}
 --- !u!114 &6188
 MonoBehaviour:

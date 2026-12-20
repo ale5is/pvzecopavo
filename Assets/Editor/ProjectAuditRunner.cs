@@ -158,6 +158,7 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.UIPlantCardNCViewMigration.ValidateCurrentProject();
             Pavo.EditorAudit.FpsDisplayViewMigration.ValidateCurrentProject();
             Pavo.EditorAudit.StartButtonPresentationMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.StartSceneManagerPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.OutChatMessagePresentationRegistryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.ChatTextHistoryPresentationRegistryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.BattlePlayerRosterShovelPresentationMigration.ValidateCurrentProject();
