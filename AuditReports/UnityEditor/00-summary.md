@@ -1,6 +1,6 @@
 ﻿# PvZ full project audit
 
-Generated UTC: 2026-12-21T03:22:45.5453254Z
+Generated UTC: 2026-12-21T03:31:43.5681443Z
 Unity: 2022.3.62f3
 Read-only: yes. No project assets are modified.
 
@@ -125,7 +125,9 @@ Read-only: yes. No project assets are modified.
 - interrupted orphan temp is retained while retry uses unique temp: PASS
 - exclusive lock prevents concurrent migration: PASS
 - directory junction is rejected without following target: PASS
-- Total service cases: 6; failures: 0; skips: 0.
+- legacy root ancestor junction is rejected before copying: PASS
+- persistent root ancestor junction is rejected before creating destination: PASS
+- Total service cases: 8; failures: 0; skips: 0.
 
 ## Direct LAN and Relay transport security configuration
 - direct host fails closed without certificate and private key: PASS

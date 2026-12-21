@@ -88,11 +88,16 @@ class WindowsSaveMigrationTests(unittest.TestCase):
         self.assertIn("IsReparsePoint(destinationDirectory)", copy_directory)
         self.assertIn("IsReparsePoint(sourceFile)", copy_directory)
         self.assertIn("FileAttributes.ReparsePoint", self.migrator)
+        ancestor_check = method_body(self.migrator, "private static string FindReparsePointInPath(")
+        self.assertIn("Directory.GetParent(current)", ancestor_check)
+        self.assertIn("File.GetAttributes(current)", ancestor_check)
         conflict_copy = method_body(self.migrator, "private static void CopyFilePreservingConflicts(")
         self.assertIn("IsReparsePoint(destination)", conflict_copy)
         self.assertIn("legacy directory junction/symlink", copy_directory)
         self.assertIn("destination junction/symlink", copy_directory)
         migration = method_body(self.migrator, "public static MigrationResult Migrate(")
+        self.assertIn("FindReparsePointInPath(legacyRoot)", migration)
+        self.assertIn("FindReparsePointInPath(persistentRoot)", migration)
         self.assertIn('".legacy-migration.lock"', migration)
         self.assertIn("FileShare.None", migration)
 
@@ -114,7 +119,8 @@ class WindowsSaveMigrationTests(unittest.TestCase):
 
     def test_persistent_root_is_checked_and_markers_are_consistent(self):
         migration = method_body(self.migrator, "public static MigrationResult Migrate(")
-        self.assertIn("IsReparsePoint(persistentRoot)", migration)
+        self.assertLess(migration.index("FindReparsePointInPath(persistentRoot)"), migration.index("Directory.CreateDirectory(persistentRoot)"))
+        self.assertIn("FindReparsePointInPath(legacyRoot)", migration)
         self.assertIn("File.Delete(completeMarker)", migration)
         self.assertIn("File.Delete(incompleteMarker)", migration)
 
@@ -127,6 +133,8 @@ class WindowsSaveMigrationTests(unittest.TestCase):
             "interrupted orphan temp is retained while retry uses unique temp",
             "exclusive lock prevents concurrent migration",
             "directory junction is rejected without following target",
+            "legacy root ancestor junction is rejected before copying",
+            "persistent root ancestor junction is rejected before creating destination",
         ):
             with self.subTest(case=case):
                 self.assertIn(case, body)
@@ -141,6 +149,8 @@ class WindowsSaveMigrationTests(unittest.TestCase):
         self.assertIn("readSourcePreserved", source)
         self.assertIn("writeSourcePreserved", source)
         self.assertIn("Remove-DenyRule", source)
+        self.assertIn("$env:ProgramFiles", source)
+        self.assertIn("Program Files legacy install data migrates", source)
 
 
 if __name__ == "__main__":

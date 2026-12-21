@@ -30,6 +30,8 @@ $persistentReadDenied = Join-Path $root 'persistent-read-denied'
 $persistentWriteDenied = Join-Path $root 'persistent-write-denied'
 $readDeniedApplied = $false
 $writeDeniedApplied = $false
+$programFilesRoot = Join-Path $env:ProgramFiles ('PvZLegacyStorageProgramFiles-' + [guid]::NewGuid().ToString('N'))
+$programFilesRootCreated = $false
 
 try {
     New-Item -ItemType Directory -Path $legacySaves, $persistentReadDenied, $persistentWriteDenied -Force | Out-Null
@@ -76,6 +78,37 @@ try {
     }
 
     Write-Output 'PASS: denied persistent destination blocks migration without losing the original source.'
+
+    try {
+        $programFilesSaves = Join-Path $programFilesRoot 'saves\ProfileA'
+        $programFilesCustom = Join-Path $programFilesRoot 'custom\maps'
+        New-Item -ItemType Directory -Path $programFilesSaves, $programFilesCustom -Force -ErrorAction Stop | Out-Null
+        $programFilesRootCreated = $true
+        $programFilesSource = Join-Path $programFilesSaves 'Player.config'
+        $programFilesMap = Join-Path $programFilesCustom 'map.json'
+        Set-Content -LiteralPath $programFilesSource -Value 'Program Files legacy profile' -NoNewline
+        Set-Content -LiteralPath $programFilesMap -Value '{"map":"ProgramFilesProbe"}' -NoNewline
+        $programFilesPersistent = Join-Path $root 'persistent-from-program-files'
+        $programFilesResult = [LegacyWindowsStorageMigrator]::Migrate($programFilesRoot, $programFilesPersistent, $null, $null)
+        $programFilesProfileCopy = Join-Path $programFilesPersistent 'saves\ProfileA\Player.config'
+        $programFilesMapCopy = Join-Path $programFilesPersistent 'custom\maps\map.json'
+        if (-not $programFilesResult.Success -or
+            -not [System.IO.File]::Exists($programFilesSource) -or
+            -not [System.IO.File]::Exists($programFilesMap) -or
+            -not [System.IO.File]::Exists($programFilesProfileCopy) -or
+            -not [System.IO.File]::Exists($programFilesMapCopy) -or
+            [System.IO.File]::ReadAllText($programFilesProfileCopy) -ne 'Program Files legacy profile' -or
+            -not [System.IO.File]::Exists((Join-Path $programFilesPersistent 'legacy-migration-complete.txt'))) {
+            throw 'Program Files install-root migration did not copy and verify the legacy data.'
+        }
+        Write-Output 'PASS: Program Files legacy install data migrates to the writable persistent root without deleting the source.'
+    }
+    catch [System.UnauthorizedAccessException] {
+        Write-Output 'SKIP: Program Files migration probe requires permission to create its isolated test directory.'
+    }
+    catch [System.Security.SecurityException] {
+        Write-Output 'SKIP: Program Files migration probe was blocked by the current Windows security policy.'
+    }
 }
 finally {
     if ($readDeniedApplied) {
@@ -83,6 +116,9 @@ finally {
     }
     if ($writeDeniedApplied) {
         Remove-DenyRule $persistentWriteDenied
+    }
+    if ($programFilesRootCreated -and (Test-Path -LiteralPath $programFilesRoot)) {
+        Remove-Item -LiteralPath $programFilesRoot -Recurse -Force
     }
     if (Test-Path -LiteralPath $root) {
         Remove-Item -LiteralPath $root -Recurse -Force

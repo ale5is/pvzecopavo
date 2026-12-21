@@ -36,9 +36,18 @@ public static class LegacyWindowsStorageMigrator
             if (!Directory.Exists(legacySaves) && !Directory.Exists(legacyCustom))
                 return Success(false);
 
+            string legacyReparsePoint = FindReparsePointInPath(legacyRoot);
+            if (!string.IsNullOrEmpty(legacyReparsePoint))
+                return Failure("Refusing to read legacy storage through a junction/symlink ancestor: " + legacyReparsePoint, true);
+
+            string persistentReparsePoint = FindReparsePointInPath(persistentRoot);
+            if (!string.IsNullOrEmpty(persistentReparsePoint))
+                return Failure("Refusing to create/use persistent storage through a junction/symlink ancestor: " + persistentReparsePoint, true);
+
             Directory.CreateDirectory(persistentRoot);
-            if (IsReparsePoint(persistentRoot))
-                return Failure("Refusing to migrate into a persistent-data root that is a junction/symlink: " + persistentRoot, true);
+            persistentReparsePoint = FindReparsePointInPath(persistentRoot);
+            if (!string.IsNullOrEmpty(persistentReparsePoint))
+                return Failure("Refusing to migrate into a persistent-data path that became a junction/symlink: " + persistentReparsePoint, true);
 
             // Exclusive lock prevents two game processes from interleaving
             // file copies, conflict suffix selection and manifest writes.
@@ -103,6 +112,38 @@ public static class LegacyWindowsStorageMigrator
     private static bool IsReparsePoint(string path)
     {
         return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+    }
+
+    private static string FindReparsePointInPath(string path)
+    {
+        string current = Path.GetFullPath(path);
+        while (!string.IsNullOrEmpty(current))
+        {
+            try
+            {
+                if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                    return current;
+            }
+            catch (FileNotFoundException)
+            {
+                // The final directory may not exist yet; inspect its parents.
+            }
+            catch (DirectoryNotFoundException)
+            {
+                // An earlier path segment may not exist yet; inspect its parents.
+            }
+
+            DirectoryInfo parent = Directory.GetParent(current);
+            if (parent == null)
+                break;
+
+            string parentPath = Path.GetFullPath(parent.FullName);
+            if (PathsEqual(parentPath, current))
+                break;
+            current = parentPath;
+        }
+
+        return null;
     }
 
     private static bool CopyDirectory(

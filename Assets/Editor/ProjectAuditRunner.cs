@@ -575,6 +575,8 @@ public static class ProjectAuditRunner
             Path.GetTempPath(),
             "PvZLegacyMigrationAudit-" + Guid.NewGuid().ToString("N"));
         string junctionPath = null;
+        string legacyAncestorJunctionPath = null;
+        string persistentAncestorJunctionPath = null;
         try
         {
             string legacy = Path.Combine(testRoot, "legacy");
@@ -706,6 +708,88 @@ public static class ProjectAuditRunner
                 windowsMigrationTestSkips++;
                 Summary.AppendLine("- directory junction rejection: SKIP (" + exception.Message + ").");
             }
+
+            string legacyAncestorTarget = Path.Combine(testRoot, "legacy-ancestor-target");
+            legacyAncestorJunctionPath = Path.Combine(testRoot, "legacy-ancestor-link");
+            string legacyRootThroughJunction = Path.Combine(legacyAncestorJunctionPath, "install");
+            string legacyAncestorSource = Path.Combine(legacyRootThroughJunction, "saves", "P", "Player.config");
+            string legacyAncestorPersistent = Path.Combine(testRoot, "legacy-ancestor-persistent");
+            string legacyAncestorTargetFile = Path.Combine(legacyAncestorTarget, "install", "saves", "P", "Player.config");
+            Directory.CreateDirectory(Path.GetDirectoryName(legacyAncestorTargetFile));
+            File.WriteAllText(legacyAncestorTargetFile, "legacy-ancestor-payload");
+            try
+            {
+                using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(
+                    new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = "cmd.exe",
+                        Arguments = "/c mklink /J \"" + legacyAncestorJunctionPath + "\" \"" + legacyAncestorTarget + "\"",
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    }))
+                {
+                    process.WaitForExit();
+                    if (process.ExitCode == 0 && Directory.Exists(legacyAncestorJunctionPath))
+                    {
+                        result = LegacyWindowsStorageMigrator.Migrate(legacyRootThroughJunction, legacyAncestorPersistent, null, null);
+                        RecordWindowsMigrationCase(
+                            "legacy root ancestor junction is rejected before copying",
+                            !result.Success && File.Exists(legacyAncestorSource) &&
+                            !File.Exists(Path.Combine(legacyAncestorPersistent, "saves", "P", "Player.config")));
+                    }
+                    else
+                    {
+                        windowsMigrationTestSkips++;
+                        Summary.AppendLine("- legacy root ancestor junction rejection: SKIP (OS refused mklink /J in this environment).");
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                windowsMigrationTestSkips++;
+                Summary.AppendLine("- legacy root ancestor junction rejection: SKIP (" + exception.Message + ").");
+            }
+
+            string persistentAncestorTarget = Path.Combine(testRoot, "persistent-ancestor-target");
+            persistentAncestorJunctionPath = Path.Combine(testRoot, "persistent-ancestor-link");
+            string persistentRootThroughJunction = Path.Combine(persistentAncestorJunctionPath, "app-data");
+            string persistentAncestorLegacy = Path.Combine(testRoot, "persistent-ancestor-legacy");
+            string persistentAncestorSource = Path.Combine(persistentAncestorLegacy, "saves", "P", "Player.config");
+            Directory.CreateDirectory(persistentAncestorTarget);
+            Directory.CreateDirectory(Path.GetDirectoryName(persistentAncestorSource));
+            File.WriteAllText(persistentAncestorSource, "persistent-ancestor-payload");
+            try
+            {
+                using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(
+                    new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = "cmd.exe",
+                        Arguments = "/c mklink /J \"" + persistentAncestorJunctionPath + "\" \"" + persistentAncestorTarget + "\"",
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    }))
+                {
+                    process.WaitForExit();
+                    if (process.ExitCode == 0 && Directory.Exists(persistentAncestorJunctionPath))
+                    {
+                        result = LegacyWindowsStorageMigrator.Migrate(persistentAncestorLegacy, persistentRootThroughJunction, null, null);
+                        RecordWindowsMigrationCase(
+                            "persistent root ancestor junction is rejected before creating destination",
+                            !result.Success && File.Exists(persistentAncestorSource) &&
+                            !Directory.Exists(Path.Combine(persistentAncestorTarget, "app-data")));
+                    }
+                    else
+                    {
+                        windowsMigrationTestSkips++;
+                        Summary.AppendLine("- persistent root ancestor junction rejection: SKIP (OS refused mklink /J in this environment).");
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                windowsMigrationTestSkips++;
+                Summary.AppendLine("- persistent root ancestor junction rejection: SKIP (" + exception.Message + ").");
+            }
         }
         catch (Exception exception)
         {
@@ -715,22 +799,25 @@ public static class ProjectAuditRunner
         {
             try
             {
-                if (!string.IsNullOrEmpty(junctionPath) && Directory.Exists(junctionPath))
+                string[] junctions = { junctionPath, legacyAncestorJunctionPath, persistentAncestorJunctionPath };
+                for (int i = 0; i < junctions.Length; i++)
                 {
+                    if (string.IsNullOrEmpty(junctions[i]) || !Directory.Exists(junctions[i]))
+                        continue;
                     using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(
                         new System.Diagnostics.ProcessStartInfo
                         {
                             FileName = "cmd.exe",
-                            Arguments = "/c rmdir \"" + junctionPath + "\"",
+                            Arguments = "/c rmdir \"" + junctions[i] + "\"",
                             UseShellExecute = false,
                             CreateNoWindow = true
                         }))
                     {
                         process.WaitForExit();
                     }
+                    if (Directory.Exists(junctions[i]))
+                        throw new IOException("Junction cleanup did not complete; refusing recursive cleanup of its parent tree: " + junctions[i]);
                 }
-                if (!string.IsNullOrEmpty(junctionPath) && Directory.Exists(junctionPath))
-                    throw new IOException("Junction cleanup did not complete; refusing recursive cleanup of its parent tree.");
                 if (Directory.Exists(testRoot))
                     Directory.Delete(testRoot, true);
             }
@@ -741,7 +828,7 @@ public static class ProjectAuditRunner
             }
         }
 
-        Summary.AppendLine("- Total service cases: 6; failures: " + windowsMigrationTestFailures +
+        Summary.AppendLine("- Total service cases: 8; failures: " + windowsMigrationTestFailures +
             "; skips: " + windowsMigrationTestSkips + ".");
         Summary.AppendLine();
     }
