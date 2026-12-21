@@ -172,7 +172,7 @@ The Relay package (`com.unity.services.relay` 1.2.0) and the allocation/join-cod
 
 ## Unity PlayMode test execution gate — 2026-12-21
 
-An attempted rerun of `GameplayPlacementCombatSmokeTest` in the isolated `PavoAuditSandbox/CanvasReadiness` project did not execute tests: the Unity Licensing Client reported `No ULF license found` and `Token not found in cache`. The class filter produced an NUnit XML with `testcasecount=0`, `total=0`, and `result=Passed` (zero tests discovered); the exact method filter produced no XML. The Editor did compile assemblies, but that is not a PlayMode test result. No new plant-coverage PASS is claimed, and the unverified ThreePeater test prototype was reverted. The earlier recorded sandbox PlayMode passes remain applicable to the gameplay source, which has not changed since those runs. Additional PlayMode coverage requires a valid local Unity license or the GitHub Actions Unity license secret.
+An attempted rerun of `GameplayPlacementCombatSmokeTest` in the isolated `PavoAuditSandbox/CanvasReadiness` project did not execute tests: the Unity Licensing Client reported `No ULF license found` and `Token not found in cache`. Both the class filter and exact method filter produced NUnit XML with `testcasecount=0`, `total=0`, and `result=Passed` (zero tests discovered); neither is a test PASS. The Editor imported assets and compiled assemblies, but no PlayMode test ran. No new plant-coverage PASS is claimed, and the unverified ThreePeater test prototype was reverted. The earlier recorded sandbox PlayMode passes predate the current `GameplayPlacementCombatSmokeTest.cs` revision and are not evidence for this revision. Additional PlayMode coverage requires a valid local Unity license or the GitHub Actions Unity license secret.
 
 After the storage ancestor fix, the main checkout was rebuilt again with `PavoPvZ.Editor.BuildCI.BuildWindows`: **Succeeded**, 0 errors, 12 warnings, 350,516,377 bytes reported. The final local Player is `Builds/Windows/PAVOPVZ.exe` (666,624 bytes, SHA-256 `4786BADDB8750DEEC6DE768F86ED0FBFF3B633AD398E08A944300C2CB3E8F936`) with `PAVOPVZ_Data/Managed/Assembly-CSharp.dll` (1,508,352 bytes, SHA-256 `DAA927156C1AEA75F3C9AFE10AEC2DB5BD8B68F64905ADF32110B115A3E567A3`). The two-process LAN/DTLS smoke was repeated against this rebuilt Player on UDP loopback port `17777`: **PASS**; host observed both clients, client observed `ConnectionEstablished`/`isOnline`, NGO reused the ten preloaded additive scenes, isolated save roots remained empty, and only the public certificate reached the client.
 
@@ -201,3 +201,25 @@ Unity `2022.3.62f3` built the actual checkout (`companyName=DefaultCompany`, `pr
 - This is the current production-settings Windows validation build. It is not a signed/release package; no Player visual acceptance was performed in this build run.
 
 Warning review for the current Windows build: the only source-level C# warning is `CS0219` at `Assets/Scripts/00_Core/ZombieManager.cs:1640` (`num` is assigned but never used); the remaining build warnings include Unity Services Core's expected project-unlink warning. The unused local was not changed during the active Android IL2CPP build to avoid invalidating its generated code/cache.
+
+## Current production-settings Android build and Editor audit — 2026-12-21
+
+The actual checkout (`companyName=DefaultCompany`, `productName=PAVOPVZ`) was built with Unity `2022.3.62f3` and `PavoPvZ.Editor.BuildCI.BuildAndroid`:
+
+| Check | Result |
+|---|---|
+| BuildCI | **Succeeded**, 0 errors, 26 warnings; reported build size 1,201,603,106 bytes |
+| IL2CPP/Bee | Tundra success; 7,504 tasks evaluated, 1,527 updated, 470.35 seconds |
+| APK | `Builds/Android/PAVOPVZ.apk`, 145,003,043 bytes; SHA-256 `48A4BA4978459C82B198860A39709A47CF247736B8197885E82538737DACBF53` |
+| `aapt dump badging` | package `com.DefaultCompany.PAVOPVZ`; minSdk 22; target/compile SDK 36; native code `arm64-v8a` and `armeabi-v7a` |
+| `zipalign -c -v 4` | PASS |
+| `apksigner verify --verbose --print-certs` | PASS for v1 and v2; Android Debug signer SHA-256 `2364dcc5e2b7bb641ba160491811f2284c7924b46b300e4e6e3d58e1ea920b98` |
+| APK archive integrity | 7-Zip test: 5,250 files, no CRC errors |
+
+The build log is `Logs/BuildAndroidProductionSettings20261221.log`. The two `META-INF` Gradle metadata entries are not covered by the JAR signature; apksigner reports those warnings but signature verification succeeds. The package is debug-signed, not a release artifact. No Android device is connected, so API 22 installation, touch, Renderer2D/TMP/GLES2 appearance and gameplay remain unverified. The previous known-good APK was restored from `PAVOPVZ.apk.previous.7z`, verified against SHA-256 `B534F1264939A8CACC8A75FC71E3DFBC5B2D3870D3855B7F8C79295A3252791E`, then its extracted duplicate was removed; the compressed backup remains.
+
+`ProjectAuditRunner.RunBatch` was run against the actual checkout and exited 0. Its read-only Editor summary (`AuditReports/UnityEditor/00-summary.md`, ignored runtime output) records 796 MonoScripts, 416 AnimationClips, 155 AnimatorControllers, 250/250 prefabs, 13/13 scenes, 165 materials, 55 shaders, zero Missing Scripts, two missing serialized references (the known SWF clips), 427 AnimationEvents with zero unresolved methods, and 186 persistent UnityEvents with zero unresolved public target methods. Strict gates: 28/28 DTO round trips, 15/15 LoadLVBag preflight cases, 8/8 Windows storage migration cases, 4/4 LAN/Relay transport configuration cases, FrontendCatalog migration, FTRuntime mesh cleanup, Renderer2D and TMP resources all passed.
+
+The Python suite was run after executing the same report generators that CI runs before its tests: **944/944 PASS**, with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` passed. This includes 8 Cattail/TrackBullet source contracts and 12 new ingress/card-authority source contracts. A mutation check changing the gameplay rate from 90 to 91 caused exactly the intended contract test to fail. Running the suite before regenerating reports yielded 929/932 because three tests consumed stale generated CSVs; the workflow order corrected the fixture state, and the rerun passed. The local Unity Test Runner was also attempted in the isolated sandbox, but both filters discovered zero tests and the Licensing Client reported `No ULF license found` / `Token not found in cache`; no PlayMode PASS is claimed for the current gameplay test source.
+
+After the verified build, only regenerable caches were removed: main `Library/Bee/artifacts` (6.70 GB), main `Library/Bee/Android` (3.41 GB), and the disposable sandbox `Library` (2.47 GB on its final import). Sandbox source, `ProjectSettings`, `Packages`, saves sentinel, `Logs`, `TestResults`, and audit evidence were retained. The checkout had 13.48 GB free after cleanup. No user saves, custom content, source assets, or build outputs were deleted.

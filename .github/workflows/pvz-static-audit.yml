@@ -262,6 +262,7 @@ jobs:
           python Tools/test_multiplayer_code_presentation_port.py
           python Tools/test_multiplayer_connection_architecture.py
           python Tools/test_online_network_lifecycle.py
+          python Tools/test_network_ingress_card_authority_contract.py
 
       - name: Validate audit reports
         shell: bash

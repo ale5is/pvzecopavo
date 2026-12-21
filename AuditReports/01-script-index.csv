@@ -36,7 +36,7 @@ Assets/Editor/GameManagerChooseSavePresentationMigration.cs,9172,2,5,0,0,0,0,0,0
 Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,8440,2,8,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,7570,2,4,0,6,6,0,0,0,0,12,0,0
 Assets/Editor/GameplayManagersInspectorMigration.cs,22018,2,14,0,1,0,0,0,0,0,1,4,0
-Assets/Editor/GameplayPlacementCombatSmokeTest.cs,99138,1,13,0,43,13,9,0,6,0,6,22,0
+Assets/Editor/GameplayPlacementCombatSmokeTest.cs,99616,1,13,0,44,13,9,0,6,0,6,22,0
 Assets/Editor/GameplayUISceneMigration.cs,11853,1,10,0,1,0,0,0,0,0,4,5,0
 Assets/Editor/GameplayWorldSceneMigration.cs,11577,1,8,0,0,0,0,0,0,0,6,1,0
 Assets/Editor/GameSettingsStoreMigration.cs,5824,1,4,0,0,0,0,0,0,0,9,0,0
@@ -48,9 +48,9 @@ Assets/Editor/GlovePresentationMigration.cs,15203,2,11,0,12,0,0,0,0,0,3,4,0
 Assets/Editor/GloveSeedBankContextMigration.cs,10936,1,4,0,11,13,0,0,0,0,0,0,0
 Assets/Editor/GoOtherMapPresentationMigration.cs,14274,1,12,2,12,1,0,0,0,0,1,1,0
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,5906,1,2,0,4,6,0,0,0,0,0,0,0
-Assets/Editor/LanNetworkSmokeArchitectureMigration.cs,21940,1,6,0,0,0,0,12,0,0,4,0,0
+Assets/Editor/LanNetworkSmokeArchitectureMigration.cs,22991,1,6,0,0,0,0,12,0,0,4,0,0
 Assets/Editor/LanNetworkSmokeArchitectureMigrationTests.cs,327,1,1,0,0,0,0,0,0,0,0,0,0
-Assets/Editor/LanNetworkSmokeOptionsTests.cs,9094,1,9,0,0,0,0,0,0,0,2,0,0
+Assets/Editor/LanNetworkSmokeOptionsTests.cs,9180,1,9,0,0,0,0,0,0,0,2,0,0
 Assets/Editor/LevelDefinitionCatalogMigration.cs,10959,1,4,0,2,0,0,0,0,0,0,0,0
 Assets/Editor/LevelDisplayPresentationMigration.cs,7016,1,3,0,2,0,0,0,0,0,0,1,0
 Assets/Editor/LevelPresentationAdapterMigration.cs,10475,1,9,0,2,0,0,0,0,0,1,4,0
@@ -86,7 +86,7 @@ Assets/Editor/PlantManagerSeedBankContextMigration.cs,9041,1,3,0,6,6,0,0,0,0,0,0
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,7337,1,3,0,6,6,0,0,0,0,0,0,0
 Assets/Editor/PlayerShowPresentationMigration.cs,14145,2,10,0,10,0,0,0,0,0,1,2,3
 Assets/Editor/ProfileStorageServiceMigration.cs,6947,1,4,0,0,0,0,0,0,0,9,0,0
-Assets/Editor/ProjectAuditRunner.cs,107209,1,45,2,16,0,0,3,0,0,42,1,0
+Assets/Editor/ProjectAuditRunner.cs,112480,1,45,4,16,0,0,3,0,0,42,1,0
 Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
 Assets/Editor/ReConnectPresentationMigration.cs,12609,1,7,2,8,0,0,0,0,0,2,0,0
 Assets/Editor/ResidualSceneRootsMigration.cs,20653,1,13,0,3,2,0,0,0,0,7,10,0
@@ -216,7 +216,7 @@ Assets/Scripts/00_Core/IWeatherStateProvider.cs,402,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IWeatherWorldPresentation.cs,392,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IWorldLightingPresentation.cs,81,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/IZombiePlacementContext.cs,204,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,12353,2,10,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,14000,2,11,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/LevelProgressStore.cs,5700,1,5,0,0,0,0,0,0,0,4,0,0
 Assets/Scripts/00_Core/LevelSeedBankContextRegistry.cs,724,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/LogPanelPresentationRegistry.cs,1286,1,3,0,0,0,0,0,0,0,0,0,0
@@ -449,9 +449,9 @@ Assets/Scripts/00_Core/BootLoader/BootLoader.cs,4069,1,2,1,0,0,0,0,0,0,1,0,5
 Assets/Scripts/01_Gameplay/CombatEffects/ArmDropEF.cs,3196,1,3,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/CombatEffects/ArmDropParticle.cs,562,1,2,0,0,0,0,0,0,0,0,1,0
 Assets/Scripts/01_Gameplay/CombatEffects/Basketball.cs,5106,1,4,1,0,0,0,0,3,0,0,5,0
-Assets/Scripts/01_Gameplay/CombatEffects/BigGreenStar.cs,4875,1,8,0,0,0,0,0,2,0,0,6,0
+Assets/Scripts/01_Gameplay/CombatEffects/BigGreenStar.cs,4939,1,8,0,0,0,0,0,2,0,0,7,0
 Assets/Scripts/01_Gameplay/CombatEffects/BulletBase.cs,13762,1,9,1,0,0,0,0,3,0,0,6,0
-Assets/Scripts/01_Gameplay/CombatEffects/BulletPult.cs,10189,1,6,1,0,0,0,0,2,0,0,10,0
+Assets/Scripts/01_Gameplay/CombatEffects/BulletPult.cs,10166,1,6,1,0,0,0,0,2,0,0,10,0
 Assets/Scripts/01_Gameplay/CombatEffects/Butter.cs,467,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/CombatEffects/Cage.cs,3571,1,6,0,0,3,0,0,1,5,0,1,0
 Assets/Scripts/01_Gameplay/CombatEffects/CobCannonTarget.cs,1744,1,8,5,0,0,0,0,0,0,0,3,0
@@ -464,7 +464,7 @@ Assets/Scripts/01_Gameplay/CombatEffects/EquipDropParticle.cs,550,1,3,1,0,0,0,0,
 Assets/Scripts/01_Gameplay/CombatEffects/FirePea.cs,6454,1,9,0,0,5,1,0,1,2,0,9,0
 Assets/Scripts/01_Gameplay/CombatEffects/Fume.cs,255,1,2,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/CombatEffects/FumeParticle.cs,367,1,2,1,0,0,0,0,0,0,0,0,0
-Assets/Scripts/01_Gameplay/CombatEffects/GreenStar.cs,4996,1,7,0,0,0,0,0,2,0,0,6,0
+Assets/Scripts/01_Gameplay/CombatEffects/GreenStar.cs,5029,1,7,0,0,0,0,0,2,0,0,6,0
 Assets/Scripts/01_Gameplay/CombatEffects/HailParticle.cs,361,1,2,1,0,0,0,0,0,0,0,1,0
 Assets/Scripts/01_Gameplay/CombatEffects/HeadDropEF.cs,3792,1,3,1,0,0,0,0,0,0,0,1,0
 Assets/Scripts/01_Gameplay/CombatEffects/Icecone.cs,1672,1,3,0,0,1,0,0,0,0,0,4,0
@@ -486,7 +486,7 @@ Assets/Scripts/01_Gameplay/CombatEffects/ShrromCircleParticle.cs,392,1,2,1,0,0,0
 Assets/Scripts/01_Gameplay/CombatEffects/SnowPea.cs,5504,1,9,0,0,2,1,0,0,0,0,11,0
 Assets/Scripts/01_Gameplay/CombatEffects/SnowpeaParticle.cs,595,1,2,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/CombatEffects/Splash.cs,975,1,2,0,0,0,0,0,1,0,0,1,0
-Assets/Scripts/01_Gameplay/CombatEffects/Star.cs,4680,1,7,0,0,0,0,0,2,0,0,6,0
+Assets/Scripts/01_Gameplay/CombatEffects/Star.cs,4713,1,7,0,0,0,0,0,2,0,0,6,0
 Assets/Scripts/01_Gameplay/CombatEffects/StarParticle.cs,589,1,2,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/CombatEffects/Thron.cs,3561,1,7,0,0,1,0,0,0,0,0,4,0
 Assets/Scripts/01_Gameplay/CombatEffects/TrackBullet.cs,5062,1,5,1,0,0,0,0,2,0,0,0,0
@@ -750,11 +750,11 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/LanNetworkSmokeRunner.cs,33478,1,18,
 Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,6408,1,8,0,0,0,0,3,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,14577,1,20,3,0,6,0,11,0,0,0,0,2
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,18718,1,34,4,0,2,0,0,0,0,0,0,3
-Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkManagerSingletonGuard.cs,1872,1,2,2,0,0,0,7,0,0,0,1,2
+Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkManagerSingletonGuard.cs,1939,1,2,2,0,0,0,7,0,0,0,1,2
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,561,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,57923,1,63,3,0,13,0,26,8,0,63,3,0
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,86456,4,125,4,0,15,0,34,8,0,27,2,2
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs,1989,1,2,2,0,0,0,0,0,0,0,1,3
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,57990,1,63,3,0,13,0,26,8,0,63,3,0
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,86606,4,125,4,0,15,0,34,8,0,27,2,2
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs,2056,1,2,2,0,0,0,0,0,0,0,1,3
 Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,3159,1,3,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,5968,1,2,0,0,0,0,0,0,0,18,0,0
 Assets/Scripts/03_Multiplayer/local/Control/GuestControlProfile.cs,2915,2,8,0,0,0,0,0,0,0,0,0,0
