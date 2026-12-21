@@ -1804,3 +1804,14 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Windows x64 rebuilt from the actual checkout (`DefaultCompany/PAVOPVZ`) after both gameplay fixes: `BuildCI.BuildWindows` **Succeeded**, 0 errors, 12 warnings, 350,516,378 bytes. `Assembly-CSharp.dll` 1,508,352 bytes, SHA-256 `AD86697C223DC69399B9AB7D460895C5C9474A33FC22A4C2ABBD9158C3796E4E`; executable stub hash unchanged.
 - Android ARMv7+ARM64 rebuild was resumed in the isolated sandbox using the actual checkout `ProjectSettings.asset` and the partially populated Bee cache. At the last check it had reached **6,473/7,503** native/copy tasks; no new APK had been finalized yet. The previous known-good APK in the main checkout remains untouched at 145,003,220 bytes, SHA-256 `B534F1264939A8CACC8A75FC71E3DFBC5B2D3870D3855B7F8C79295A3252791E`.
 - The duplicate sandbox Windows build output (350,669,929 bytes) and its sandbox-identity build log were removed after the production-settings Windows build succeeded; 350 MB disk space recovered. The partial Android Bee cache is retained to allow the resumed build to continue.
+
+## Cierre ordenado de sesión (21-12-2026 07:39 ART)
+
+- Checkout inspeccionado: rama `refactor/architecture-audit`, HEAD de entrada `d8558fb49a5186377ea25cd63e5fe73a47bc8a1d`; `git status --short --branch` limpio y sincronizado con `origin/refactor/architecture-audit`.
+- `git worktree list --porcelain`: un único worktree registrado (`pvzecopavo-git`); sin worktrees adicionales asociados a este repositorio.
+- Chat On Steroids `agents status`: ningún worker activo ni historial retenido accesible desde esta sesión. Por ello no había workers a quienes pedir handoff ni resultados pendientes que recoger.
+- Procesos Windows visibles en el inventario: helper de CoS, servidor ADB y una consola PowerShell que ejecuta una búsqueda/auditoría DuckStation. No se observó Unity, MSBuild/dotnet, cargo/rustc, node/npm, gradle/java, GClient/GServer ni proceso de build/test de PVZ. La consola de auditoría DuckStation no se terminó porque no pertenece claramente al alcance PVZ.
+- El resumen histórico de validaciones y pendientes permanece en las secciones anteriores de este documento; esta pasada no volvió a ejecutar pruebas ni builds. No se atribuyen pruebas nuevas a este cierre.
+- No se encontraron cambios locales propios completos pendientes de publicar: worktree limpio. No se creó commit de código ni se hizo push innecesario; HEAD sigue en `d8558fb49a5186377ea25cd63e5fe73a47bc8a1d`.
+- No se borraron archivos: los snapshots, auditorías, logs y workspaces vecinos no fueron clasificados como basura regenerable con certeza suficiente. Se preservaron íntegramente.
+- Bloqueos/limitaciones: el entorno de CoS no expuso workers ni sesiones de otros proyectos; el escaneo de procesos no demuestra que no existan tareas remotas o en otras sesiones. No se inspeccionaron ni alteraron repositorios ajenos a `pvzecopavo` en este cierre.
