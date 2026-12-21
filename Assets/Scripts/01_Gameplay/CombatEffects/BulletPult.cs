@@ -116,18 +116,17 @@ public abstract class BulletPult : MonoBehaviour
 	{
 		if (plant != null)
 		{
-			GroundY = plant.currGrid.Position.y - 0.3f;
 			targetplant = plant;
 			targetzombie = null;
 			lastTargetPos = targetplant.transform.position;
 		}
 		else
 		{
-			GroundY = zombie.CurrGrid.Position.y - 0.3f;
 			targetplant = null;
 			targetzombie = zombie;
 			lastTargetPos = targetzombie.transform.position;
 		}
+		GroundY = lastTargetPos.y - 0.3f;
 		isHitUmbrella = false;
 		checkUmbrellaOver = false;
 		IsFacingLeft = lastTargetPos.x < startPos.x;
@@ -287,6 +286,7 @@ public abstract class BulletPult : MonoBehaviour
 				lastTargetPos = zombieDeadPos + new Vector2(0f, -1f);
 			}
 		}
+		GroundY = lastTargetPos.y - 0.3f;
 		if (percent >= 1f)
 		{
 			if (!targetDead)

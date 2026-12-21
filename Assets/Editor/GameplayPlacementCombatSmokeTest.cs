@@ -647,16 +647,21 @@ public sealed class GameplayPlacementCombatSmokeTest
             "targetzombie", BindingFlags.Instance | BindingFlags.NonPublic);
         FieldInfo percentField = typeof(BulletPult).GetField(
             "percent", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo groundYField = typeof(BulletPult).GetField(
+            "GroundY", BindingFlags.Instance | BindingFlags.NonPublic);
         FieldInfo hitField = typeof(BulletPult).GetField(
             "isHit", BindingFlags.Instance | BindingFlags.NonPublic);
         MethodInfo bulletPultUpdate = typeof(BulletPult).GetMethod(
             "Update", BindingFlags.Instance | BindingFlags.NonPublic);
         Assert.IsNotNull(targetZombieField, "BulletPult target reference is unavailable.");
         Assert.IsNotNull(percentField, "BulletPult trajectory progress is unavailable.");
+        Assert.IsNotNull(groundYField, "BulletPult world-space ground threshold is unavailable.");
         Assert.IsNotNull(hitField, "BulletPult hit state is unavailable.");
         Assert.IsNotNull(bulletPultUpdate, "BulletPult production Update method is unavailable.");
         Assert.AreSame(target, targetZombieField.GetValue(projectile),
             "The newly spawned Cabbage did not retain the exact intended zombie target.");
+        Assert.AreEqual(target.transform.position.y - 0.3f, (float)groundYField.GetValue(projectile), 0.001f,
+            "BulletPult must initialize its world-space ground threshold from the target transform, not its potentially stale grid.");
 
         Vector3 startPosition = projectile.transform.position;
         float previousCaptureDeltaTime = Time.captureDeltaTime;
