@@ -20,6 +20,8 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
     private ITimetableView view;
     private bool viewResolved;
     private WhiteBalance whiteBalance;
+    private Volume boundVolume;
+    private VolumeProfile boundProfile;
     private float baseAngle;
 
     private ITimetableView View
@@ -66,26 +68,30 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
     {
         Instance = this;
         MapFocusRegistry.RegisterPresentation(this);
-        WeatherWorldPresentationRegistry.Changed += TryBindCameraVolume;
+        CameraVolumePresentationRegistry.Changed += TryBindCameraVolume;
         TryBindCameraVolume();
     }
 
     private void OnDisable()
     {
         MapFocusRegistry.UnregisterPresentation(this);
-        WeatherWorldPresentationRegistry.Changed -= TryBindCameraVolume;
+        CameraVolumePresentationRegistry.Changed -= TryBindCameraVolume;
     }
 
     private void TryBindCameraVolume()
     {
-        if (whiteBalance != null)
+        Volume volume = CameraVolumePresentationRegistry.Current != null
+            ? CameraVolumePresentationRegistry.Current.Volume
+            : null;
+        VolumeProfile profile = volume != null ? volume.profile : null;
+        if (volume == boundVolume && profile == boundProfile && whiteBalance != null)
             return;
 
-        Volume volume = WeatherWorldPresentationRegistry.Current != null
-            ? WeatherWorldPresentationRegistry.Current.Volume
-            : null;
-        if (volume != null && volume.profile != null)
-            volume.profile.TryGet(out whiteBalance);
+        boundVolume = volume;
+        boundProfile = profile;
+        whiteBalance = null;
+        if (profile != null)
+            profile.TryGet(out whiteBalance);
     }
 
     public void UpdateFocusedMap(MapBase map)

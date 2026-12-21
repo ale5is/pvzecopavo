@@ -291,6 +291,7 @@ GameObject:
   - component: {fileID: 5184}
   - component: {fileID: 5183}
   - component: {fileID: 5185}
+  - component: {fileID: 5186}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -10847,6 +10848,18 @@ MonoBehaviour:
   rainParticle: {fileID: 2384}
   snowParticle: {fileID: 2386}
   hailParticle: {fileID: 2385}
+--- !u!114 &5186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82acad7a95494b14bbadad307c52e241, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
   volume: {fileID: 5183}
 --- !u!114 &5673
 MonoBehaviour:

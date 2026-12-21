@@ -6,6 +6,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace Pavo.EditorAudit
@@ -20,7 +21,10 @@ namespace Pavo.EditorAudit
         private const string CameraScenePath = "Assets/Scenes/CameraPresentation.unity";
         private const string GameplayEffectsScenePath = "Assets/Scenes/GameplayEffects.unity";
         private const string UiScenePath = "Assets/Scenes/GameplayUI.unity";
+        private const string WorldLightingScenePath = "Assets/Scenes/WorldLighting.unity";
         private const string BootstrapPath = "Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs";
+        private const string CameraVolumeProfileGuid = "8d866a5335341e7438145eaa1007ed61";
+        private const string WorldLightingProfileGuid = "47f94f6665a7ec24ba0af7e94a6bb15f";
 
         [MenuItem("Tools/PvZ/Migrations/Move Main Camera into CameraPresentation")]
         public static void RunBatch()
@@ -40,6 +44,7 @@ namespace Pavo.EditorAudit
 
                 GameObject cameraRoot = cameraInPresentation ?? cameraInGameplay;
                 EnsureCameraProvider(cameraRoot);
+                EnsureCameraVolumeProvider(cameraRoot);
                 RemoveCanvasCameraBindings(uiScene, cameraRoot);
 
                 if (cameraInGameplay != null)
@@ -49,14 +54,11 @@ namespace Pavo.EditorAudit
                 }
 
                 EnsureBuildSettingsEntry();
-                EditorSceneManager.MarkSceneDirty(gameplay);
-                EditorSceneManager.MarkSceneDirty(cameraScene);
-                EditorSceneManager.MarkSceneDirty(uiScene);
-                if (!EditorSceneManager.SaveScene(gameplay))
+                if (gameplay.isDirty && !EditorSceneManager.SaveScene(gameplay))
                     throw new IOException("Could not save level0 after removing Camera presentation bindings.");
-                if (!EditorSceneManager.SaveScene(cameraScene))
+                if (cameraScene.isDirty && !EditorSceneManager.SaveScene(cameraScene))
                     throw new IOException("Could not save CameraPresentation after moving Main Camera.");
-                if (!EditorSceneManager.SaveScene(uiScene))
+                if (uiScene.isDirty && !EditorSceneManager.SaveScene(uiScene))
                     throw new IOException("Could not save GameplayUI after removing Camera presentation bindings.");
 
                 AssetDatabase.Refresh();
@@ -77,6 +79,7 @@ namespace Pavo.EditorAudit
             Scene gameplay = GetOrOpenScene(GameplayScenePath, out bool openedGameplay);
             Scene cameraScene = GetOrOpenScene(CameraScenePath, out bool openedCamera);
             Scene uiScene = GetOrOpenScene(UiScenePath, out bool openedUi);
+            Scene worldLightingScene = GetOrOpenScene(WorldLightingScenePath, out bool openedWorldLighting);
             try
             {
                 GameObject cameraRoot = FindRoot(cameraScene, "Main Camera");
@@ -89,9 +92,44 @@ namespace Pavo.EditorAudit
                 CameraControl control = cameraRoot.GetComponent<CameraControl>();
                 Volume volume = cameraRoot.GetComponent<Volume>();
                 WeatherWorldPresentationAdapter provider = cameraRoot.GetComponent<WeatherWorldPresentationAdapter>();
+                CameraVolumePresentationAdapter volumeProvider = cameraRoot.GetComponent<CameraVolumePresentationAdapter>();
+                UniversalAdditionalCameraData cameraData = cameraRoot.GetComponent<UniversalAdditionalCameraData>();
+                Volume worldLightingVolume = worldLightingScene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<Volume>(true))
+                    .FirstOrDefault(candidate => LocalFileId(candidate) == 1401087722);
+                SerializedProperty rendererIndex = cameraData != null
+                    ? new SerializedObject(cameraData).FindProperty("m_RendererIndex")
+                    : null;
+                string cameraVolumeDiagnostics = "camera=" + (camera == null ? "null" : camera.tag) +
+                    ", control=" + (control != null) + ", weatherProvider=" + (provider != null && provider.IsReady) +
+                    ", volumeProvider=" + (volumeProvider != null && volumeProvider.IsReady) +
+                    ", providerMatches=" + (volumeProvider != null && volumeProvider.Volume == volume) +
+                    ", cameraVolumeId=" + (volume == null ? -1 : LocalFileId(volume)) +
+                    ", worldLighting=" + (worldLightingVolume == null ? "null" : LocalFileId(worldLightingVolume).ToString()) +
+                    ", worldGlobal=" + (worldLightingVolume != null && worldLightingVolume.isGlobal) +
+                    ", worldPriority=" + (worldLightingVolume == null ? -1 : worldLightingVolume.priority) +
+                    ", worldWeight=" + (worldLightingVolume == null ? -1 : worldLightingVolume.weight) +
+                    ", worldProfileGuid=" + (worldLightingVolume == null || worldLightingVolume.sharedProfile == null ? "null" : AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(worldLightingVolume.sharedProfile))) +
+                    ", pp=" + (cameraData != null && cameraData.renderPostProcessing) +
+                    ", renderer=" + (rendererIndex == null ? -1 : rendererIndex.intValue) +
+                    ", mask=" + (cameraData == null ? -1 : cameraData.volumeLayerMask.value) +
+                    ", volumeEnabled=" + (volume != null && volume.enabled) +
+                    ", volumeGlobal=" + (volume != null && volume.isGlobal) +
+                    ", volumePriority=" + (volume == null ? -1 : volume.priority) +
+                    ", volumeBlend=" + (volume == null ? -1 : volume.blendDistance) +
+                    ", volumeWeight=" + (volume == null ? -1 : volume.weight) +
+                    ", cameraProfileGuid=" + (volume == null || volume.sharedProfile == null ? "null" : AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(volume.sharedProfile)));
                 if (camera == null || camera.tag != "MainCamera" || control == null || volume == null ||
-                    provider == null || !provider.IsReady || provider.Volume != volume)
-                    throw new InvalidOperationException("Camera root must preserve Camera, CameraControl, Volume and all weather/volume provider bindings.");
+                    provider == null || !provider.IsReady || volumeProvider == null || !volumeProvider.IsReady || volumeProvider.Volume != volume ||
+                    LocalFileId(volume) != 5183 || worldLightingVolume == null || worldLightingVolume == volume ||
+                    LocalFileId(worldLightingVolume) != 1401087722 || !worldLightingVolume.isGlobal ||
+                    worldLightingVolume.priority != 0f || worldLightingVolume.weight != 1f ||
+                    worldLightingVolume.sharedProfile == null || AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(worldLightingVolume.sharedProfile)) != WorldLightingProfileGuid ||
+                    cameraData == null || cameraData.renderPostProcessing || rendererIndex == null || rendererIndex.intValue != 1 ||
+                    cameraData.volumeLayerMask.value != LayerMask.GetMask("Default") ||
+                    !volume.enabled || !volume.isGlobal || volume.priority != 0f || volume.blendDistance != 0f || volume.weight != 1f ||
+                    volume.sharedProfile == null || AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(volume.sharedProfile)) != CameraVolumeProfileGuid)
+                    throw new InvalidOperationException("Camera root must preserve its independent weather and Volume providers, original profile/renderer/layer settings, and disabled post-processing: " + cameraVolumeDiagnostics);
 
                 Transform seedBankTransform = cameraRoot.transform.Find("SeedBankOffline");
                 Transform conveyorTransform = cameraRoot.transform.Find("ConveyorBelt");
@@ -112,10 +150,22 @@ namespace Pavo.EditorAudit
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
                 if (typeof(SeedChooser).GetField("seedBank", flags) != null ||
                     typeof(SeedChooser).GetField("cameraControl", flags) != null ||
-                    typeof(Timetable).GetField("volume", flags) != null)
+                    typeof(Timetable).GetField("volume", flags) != null ||
+                    typeof(Timetable).GetField("boundVolume", flags) == null ||
+                    typeof(Timetable).GetField("boundProfile", flags) == null ||
+                    typeof(IWeatherWorldPresentation).GetProperty("Volume", flags) != null ||
+                    typeof(WeatherWorldPresentationAdapter).GetField("volume", flags) != null ||
+                    typeof(CameraVolumePresentationAdapter).GetField("volume", flags) == null)
                     throw new InvalidOperationException("Canvas presenters still contain serialized fields that point into CameraPresentation.");
 
+                string timetableSource = File.ReadAllText("Assets/Scripts/01_Gameplay/World/Timetable.cs");
+                if (!timetableSource.Contains("CameraVolumePresentationRegistry.Current") ||
+                    timetableSource.Contains("WeatherWorldPresentationRegistry.Current.Volume"))
+                    throw new InvalidOperationException("Timetable must bind WhiteBalance through the dedicated camera-volume registry, not the weather visual provider.");
+
                 ValidateRegistryLifecycle();
+                ValidateCameraVolumeRegistryLifecycle();
+                ValidateTimetableVolumeBinding(volumeProvider, timetable, volume);
                 ValidateNoCrossSceneReferences(gameplay, cameraScene, uiScene);
                 ValidateBootstrapAndBuildSettings();
             }
@@ -125,6 +175,8 @@ namespace Pavo.EditorAudit
                     EditorSceneManager.CloseScene(cameraScene, true);
                 if (openedUi && uiScene.IsValid() && uiScene.isLoaded)
                     EditorSceneManager.CloseScene(uiScene, true);
+                if (openedWorldLighting && worldLightingScene.IsValid() && worldLightingScene.isLoaded)
+                    EditorSceneManager.CloseScene(worldLightingScene, true);
                 if (openedGameplay && gameplay.IsValid() && gameplay.isLoaded)
                     EditorSceneManager.CloseScene(gameplay, true);
             }
@@ -132,14 +184,13 @@ namespace Pavo.EditorAudit
 
         private static void EnsureCameraProvider(GameObject cameraRoot)
         {
-            Volume volume = cameraRoot.GetComponent<Volume>();
             GameObject normalLightning = cameraRoot.transform.Find("NormalLightning")?.gameObject;
             SpriteRenderer scrollFog = cameraRoot.transform.Find("ScrollFog")?.GetComponent<SpriteRenderer>();
             ParticleSystem rain = cameraRoot.transform.Find("Rain")?.GetComponent<ParticleSystem>();
             ParticleSystem snow = cameraRoot.transform.Find("Snow")?.GetComponent<ParticleSystem>();
             ParticleSystem hail = cameraRoot.transform.Find("Hail")?.GetComponent<ParticleSystem>();
-            if (volume == null || normalLightning == null || scrollFog == null || rain == null || snow == null || hail == null)
-                throw new InvalidOperationException("Main Camera is missing its verified Volume or one of the five weather presentation children.");
+            if (normalLightning == null || scrollFog == null || rain == null || snow == null || hail == null)
+                throw new InvalidOperationException("Main Camera is missing one of the five weather presentation children.");
 
             WeatherWorldPresentationAdapter provider = cameraRoot.GetComponent<WeatherWorldPresentationAdapter>();
             if (provider == null)
@@ -150,6 +201,20 @@ namespace Pavo.EditorAudit
             SetExpectedReference(serialized, "rainParticle", rain);
             SetExpectedReference(serialized, "snowParticle", snow);
             SetExpectedReference(serialized, "hailParticle", hail);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(provider);
+        }
+
+        private static void EnsureCameraVolumeProvider(GameObject cameraRoot)
+        {
+            Volume volume = cameraRoot.GetComponent<Volume>();
+            if (volume == null || volume.sharedProfile == null)
+                throw new InvalidOperationException("Main Camera is missing its verified URP Volume/shared profile.");
+
+            CameraVolumePresentationAdapter provider = cameraRoot.GetComponent<CameraVolumePresentationAdapter>();
+            if (provider == null)
+                provider = Undo.AddComponent<CameraVolumePresentationAdapter>(cameraRoot);
+            SerializedObject serialized = new SerializedObject(provider);
             SetExpectedReference(serialized, "volume", volume);
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(provider);
@@ -185,20 +250,13 @@ namespace Pavo.EditorAudit
                 cameraControl.objectReferenceValue = null;
             chooserSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-            SerializedObject timetableSerialized = new SerializedObject(timetable);
-            SerializedProperty volume = timetableSerialized.FindProperty("volume");
-            if (volume != null && volume.objectReferenceValue != null && volume.objectReferenceValue != cameraRoot.GetComponent<Volume>())
-                throw new InvalidOperationException("Timetable.volume no longer points to the original Main Camera Volume.");
-            if (volume != null)
-                volume.objectReferenceValue = null;
-            timetableSerialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void SetExpectedReference(SerializedObject serialized, string propertyName, UnityEngine.Object expected)
         {
             SerializedProperty property = serialized.FindProperty(propertyName);
             if (property == null || property.propertyType != SerializedPropertyType.ObjectReference)
-                throw new InvalidOperationException("WeatherWorldPresentationAdapter is missing " + propertyName + ".");
+                throw new InvalidOperationException("Camera presentation adapter is missing " + propertyName + ".");
             if (property.objectReferenceValue != null && property.objectReferenceValue != expected)
                 throw new InvalidOperationException("Refusing to overwrite a different camera presentation binding: " + propertyName + ".");
             property.objectReferenceValue = expected;
@@ -226,6 +284,103 @@ namespace Pavo.EditorAudit
             {
                 if (previous != null)
                     WeatherWorldPresentationRegistry.Register(previous);
+            }
+        }
+
+        private static void ValidateCameraVolumeRegistryLifecycle()
+        {
+            ICameraVolumePresentation previous = CameraVolumePresentationRegistry.Current;
+            if (previous != null)
+                CameraVolumePresentationRegistry.Unregister(previous);
+            FakeCameraVolumePresentation first = new FakeCameraVolumePresentation();
+            FakeCameraVolumePresentation second = new FakeCameraVolumePresentation();
+            try
+            {
+                if (!CameraVolumePresentationRegistry.Register(first) || CameraVolumePresentationRegistry.Register(second))
+                    throw new InvalidOperationException("CameraVolumePresentationRegistry must reject a second simultaneous Volume provider.");
+                CameraVolumePresentationRegistry.Unregister(second);
+                if (!ReferenceEquals(CameraVolumePresentationRegistry.Current, first))
+                    throw new InvalidOperationException("Unregistering a non-current Volume provider must not clear the active provider.");
+                CameraVolumePresentationRegistry.Unregister(first);
+                if (CameraVolumePresentationRegistry.Current != null)
+                    throw new InvalidOperationException("CameraVolumePresentationRegistry did not clear its active provider.");
+            }
+            finally
+            {
+                if (previous != null)
+                    CameraVolumePresentationRegistry.Register(previous);
+            }
+        }
+
+        private static void ValidateTimetableVolumeBinding(
+            CameraVolumePresentationAdapter provider,
+            Timetable timetable,
+            Volume volume)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            FieldInfo whiteBalanceField = typeof(Timetable).GetField("whiteBalance", flags);
+            FieldInfo boundVolumeField = typeof(Timetable).GetField("boundVolume", flags);
+            FieldInfo boundProfileField = typeof(Timetable).GetField("boundProfile", flags);
+            MethodInfo bindMethod = typeof(Timetable).GetMethod("TryBindCameraVolume", flags);
+            if (whiteBalanceField == null || boundVolumeField == null || boundProfileField == null || bindMethod == null)
+                throw new InvalidOperationException("Timetable camera-volume runtime binding fields/method are missing.");
+
+            ICameraVolumePresentation previousProvider = CameraVolumePresentationRegistry.Current;
+            object previousWhiteBalance = whiteBalanceField.GetValue(timetable);
+            object previousBoundVolume = boundVolumeField.GetValue(timetable);
+            object previousBoundProfile = boundProfileField.GetValue(timetable);
+            WhiteBalance runtimeWhiteBalance = null;
+            float runtimeValue = 0f;
+            bool runtimeOverride = false;
+            bool runtimeStateCaptured = false;
+            try
+            {
+                if (previousProvider != null)
+                    CameraVolumePresentationRegistry.Unregister(previousProvider);
+                if (!CameraVolumePresentationRegistry.Register(provider))
+                    throw new InvalidOperationException("Could not register the scene CameraVolumePresentationAdapter for Timetable validation.");
+
+                whiteBalanceField.SetValue(timetable, null);
+                boundVolumeField.SetValue(timetable, null);
+                boundProfileField.SetValue(timetable, null);
+                bindMethod.Invoke(timetable, null);
+
+                runtimeWhiteBalance = whiteBalanceField.GetValue(timetable) as WhiteBalance;
+                VolumeProfile runtimeProfile = volume.profile;
+                VolumeProfile sharedProfile = volume.sharedProfile;
+                WhiteBalance runtimeProfileWhiteBalance;
+                WhiteBalance sharedWhiteBalance;
+                if (runtimeWhiteBalance == null || runtimeProfile == null || sharedProfile == null || runtimeProfile == sharedProfile ||
+                    !ReferenceEquals(boundVolumeField.GetValue(timetable), volume) || !ReferenceEquals(boundProfileField.GetValue(timetable), runtimeProfile) ||
+                    !runtimeProfile.TryGet(out runtimeProfileWhiteBalance) || !ReferenceEquals(runtimeWhiteBalance, runtimeProfileWhiteBalance) ||
+                    !sharedProfile.TryGet(out sharedWhiteBalance) || ReferenceEquals(runtimeWhiteBalance, sharedWhiteBalance))
+                    throw new InvalidOperationException("Timetable must bind WhiteBalance from the Volume runtime profile instance, not the shared asset.");
+
+                float sharedValue = sharedWhiteBalance.temperature.value;
+                bool sharedOverride = sharedWhiteBalance.temperature.overrideState;
+                runtimeValue = runtimeWhiteBalance.temperature.value;
+                runtimeOverride = runtimeWhiteBalance.temperature.overrideState;
+                runtimeStateCaptured = true;
+                runtimeWhiteBalance.temperature.overrideState = true;
+                runtimeWhiteBalance.temperature.value = 17f;
+                timetable.LvReset();
+                if (!runtimeWhiteBalance.temperature.overrideState || runtimeWhiteBalance.temperature.value != 0f ||
+                    sharedWhiteBalance.temperature.value != sharedValue || sharedWhiteBalance.temperature.overrideState != sharedOverride)
+                    throw new InvalidOperationException("Timetable.LvReset must reset the runtime WhiteBalance without mutating the shared Volume profile.");
+            }
+            finally
+            {
+                if (runtimeStateCaptured && runtimeWhiteBalance != null)
+                {
+                    runtimeWhiteBalance.temperature.value = runtimeValue;
+                    runtimeWhiteBalance.temperature.overrideState = runtimeOverride;
+                }
+                CameraVolumePresentationRegistry.Unregister(provider);
+                if (previousProvider != null)
+                    CameraVolumePresentationRegistry.Register(previousProvider);
+                whiteBalanceField.SetValue(timetable, previousWhiteBalance);
+                boundVolumeField.SetValue(timetable, previousBoundVolume);
+                boundProfileField.SetValue(timetable, previousBoundProfile);
             }
         }
 
@@ -337,6 +492,14 @@ namespace Pavo.EditorAudit
             return scene.IsValid() && scene.isLoaded ? scene : EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
         }
 
+        private static long LocalFileId(UnityEngine.Object target)
+        {
+            string[] parts = GlobalObjectId.GetGlobalObjectIdSlow(target).ToString().Split('-');
+            if (parts.Length < 3 || !long.TryParse(parts[parts.Length - 2], out long id))
+                throw new InvalidOperationException("Could not resolve a stable local fileID for " + target.name + ".");
+            return id;
+        }
+
         private static GameObject FindRoot(Scene scene, string name)
         {
             return FindRootOptional(scene, name) ?? throw new InvalidOperationException("Could not find root " + name + " in " + scene.path + ".");
@@ -354,6 +517,11 @@ namespace Pavo.EditorAudit
             public ParticleSystem RainParticle => null;
             public ParticleSystem SnowParticle => null;
             public ParticleSystem HailParticle => null;
+            public bool IsReady => false;
+        }
+
+        private sealed class FakeCameraVolumePresentation : ICameraVolumePresentation
+        {
             public Volume Volume => null;
             public bool IsReady => false;
         }

@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 
 /// <summary>
 /// Keeps camera-owned weather visuals in the camera scene while exposing them to gameplay by capability.
@@ -12,16 +11,14 @@ public sealed class WeatherWorldPresentationAdapter : MonoBehaviour, IWeatherWor
     [SerializeField] private ParticleSystem rainParticle;
     [SerializeField] private ParticleSystem snowParticle;
     [SerializeField] private ParticleSystem hailParticle;
-    [SerializeField] private Volume volume;
 
     public GameObject NormalLightning => normalLightning;
     public SpriteRenderer ScrollFog => scrollFog;
     public ParticleSystem RainParticle => rainParticle;
     public ParticleSystem SnowParticle => snowParticle;
     public ParticleSystem HailParticle => hailParticle;
-    public Volume Volume => volume;
     public bool IsReady => normalLightning != null && scrollFog != null &&
-        rainParticle != null && snowParticle != null && hailParticle != null && volume != null;
+        rainParticle != null && snowParticle != null && hailParticle != null;
 
     private void OnEnable()
     {

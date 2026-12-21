@@ -279,6 +279,8 @@ public sealed class SceneRuntimeReadinessSmokeTest
             string.Join(",", cameraRoot.GetComponents<Component>().Select(component => component == null ? "MissingScript" : component.GetType().FullName));
         WeatherWorldPresentationAdapter cameraWeatherProvider = Resources.FindObjectsOfTypeAll<WeatherWorldPresentationAdapter>()
             .FirstOrDefault(provider => provider != null && provider.gameObject.scene.path == "Assets/Scenes/CameraPresentation.unity");
+        CameraVolumePresentationAdapter cameraVolumeProvider = Resources.FindObjectsOfTypeAll<CameraVolumePresentationAdapter>()
+            .FirstOrDefault(provider => provider != null && provider.gameObject.scene.path == "Assets/Scenes/CameraPresentation.unity");
         string providerDiagnostics = "provider=" + (cameraWeatherProvider == null ? "null" :
             ("enabled=" + cameraWeatherProvider.enabled +
              ", active=" + cameraWeatherProvider.gameObject.activeInHierarchy +
@@ -287,19 +289,29 @@ public sealed class SceneRuntimeReadinessSmokeTest
         if (cameraWeatherProvider != null)
         {
             SerializedObject providerSerialized = new SerializedObject(cameraWeatherProvider);
-            foreach (string fieldName in new[] { "normalLightning", "scrollFog", "rainParticle", "snowParticle", "hailParticle", "volume" })
+            foreach (string fieldName in new[] { "normalLightning", "scrollFog", "rainParticle", "snowParticle", "hailParticle" })
             {
                 SerializedProperty field = providerSerialized.FindProperty(fieldName);
                 providerDiagnostics += ", " + fieldName + "=" + (field == null || field.objectReferenceValue == null ? "null" : field.objectReferenceValue.name);
             }
         }
+        string volumeDiagnostics = "cameraVolumeProvider=" + (cameraVolumeProvider == null ? "null" :
+            ("enabled=" + cameraVolumeProvider.enabled +
+             ", active=" + cameraVolumeProvider.gameObject.activeInHierarchy +
+             ", ready=" + cameraVolumeProvider.IsReady +
+             ", volume=" + (cameraVolumeProvider.Volume == null ? "null" : cameraVolumeProvider.Volume.name)));
         Debug.Log("[SceneRuntimeReadinessSmokeTest] CameraPresentation root components=" + cameraComponentNames +
             "; WeatherWorldPresentationRegistry current=" +
-            (WeatherWorldPresentationRegistry.Current == null ? "null" : WeatherWorldPresentationRegistry.Current.GetType().Name) + "; " + providerDiagnostics);
+            (WeatherWorldPresentationRegistry.Current == null ? "null" : WeatherWorldPresentationRegistry.Current.GetType().Name) +
+            "; CameraVolumePresentationRegistry current=" +
+            (CameraVolumePresentationRegistry.Current == null ? "null" : CameraVolumePresentationRegistry.Current.GetType().Name) +
+            "; " + providerDiagnostics + "; " + volumeDiagnostics);
         Assert.IsTrue(WeatherWorldPresentationRegistry.Current != null && WeatherWorldPresentationRegistry.Current.IsReady,
-            "CameraPresentation did not register its weather visuals and post-processing Volume: " + providerDiagnostics);
-        Assert.IsNotNull(WeatherWorldPresentationRegistry.Current.Volume,
-            "CameraPresentation did not expose the original URP Volume.");
+            "CameraPresentation did not register its five weather visuals: " + providerDiagnostics);
+        Assert.IsTrue(CameraVolumePresentationRegistry.Current != null && CameraVolumePresentationRegistry.Current.IsReady,
+            "CameraPresentation did not register its independent URP Volume provider: " + volumeDiagnostics);
+        Assert.AreSame(cameraRoot.GetComponent<UnityEngine.Rendering.Volume>(), CameraVolumePresentationRegistry.Current.Volume,
+            "CameraVolumePresentationRegistry did not expose the original Main Camera Volume.");
         Assert.IsNotNull(Camera.main, "CameraPresentation did not provide the active MainCamera-tagged camera.");
         Assert.IsNotNull(CameraControl.Instance, "CameraPresentation did not initialize CameraControl.");
         Assert.IsNotNull(SeedBank.Instance, "CameraPresentation did not initialize SeedBank.");

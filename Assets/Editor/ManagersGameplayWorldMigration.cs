@@ -43,6 +43,7 @@ namespace Pavo.EditorAudit
 
                 GameObject cameraRoot = FindRoot(cameraPresentation, "Main Camera");
                 EnsureCameraWeatherAdapter(cameraRoot);
+                EnsureCameraVolumeAdapter(cameraRoot);
 
                 if (managersInGameplay != null)
                 {
@@ -152,17 +153,21 @@ namespace Pavo.EditorAudit
                 WeatherPresentationAdapter weatherAdapter = canvas.GetComponent<WeatherPresentationAdapter>();
                 SkyManagerGameplayPortsAdapter portsAdapter = canvas.GetComponent<SkyManagerGameplayPortsAdapter>();
                 WeatherWorldPresentationAdapter cameraAdapter = camera.GetComponent<WeatherWorldPresentationAdapter>();
+                CameraVolumePresentationAdapter cameraVolumeAdapter = camera.GetComponent<CameraVolumePresentationAdapter>();
+                UnityEngine.Rendering.Volume cameraVolume = camera.GetComponent<UnityEngine.Rendering.Volume>();
                 Timetable[] timetables = canvas.GetComponentsInChildren<Timetable>(true);
                 if (weatherAdapter == null || portsAdapter == null || cameraAdapter == null ||
+                    cameraVolumeAdapter == null || !cameraVolumeAdapter.IsReady || cameraVolumeAdapter.Volume != cameraVolume ||
                     timetables.Length != 1 || weatherAdapter.BoundTimetable != timetables[0] ||
                     !cameraAdapter.IsReady)
-                    throw new InvalidOperationException("Canvas weather/PvP adapters, Timetable or camera weather presentation provider are missing or unbound.");
+                    throw new InvalidOperationException("Canvas weather/PvP adapters, Timetable, camera weather provider or independent camera Volume provider are missing or unbound.");
 
                 RequireReference(cameraAdapter, "normalLightning", camera.transform.Find("NormalLightning")?.gameObject);
                 RequireReference(cameraAdapter, "scrollFog", camera.transform.Find("ScrollFog")?.GetComponent<SpriteRenderer>());
                 RequireReference(cameraAdapter, "rainParticle", camera.transform.Find("Rain")?.GetComponent<ParticleSystem>());
                 RequireReference(cameraAdapter, "snowParticle", camera.transform.Find("Snow")?.GetComponent<ParticleSystem>());
                 RequireReference(cameraAdapter, "hailParticle", camera.transform.Find("Hail")?.GetComponent<ParticleSystem>());
+                RequireReference(cameraVolumeAdapter, "volume", cameraVolume);
 
                 RequireProperty(typeof(SkyManager), "WeatherPresentation", typeof(IWeatherPresentation), flags);
                 RequireProperty(typeof(SkyManager), "PvpTeams", typeof(IPvpTeamResolver), flags);
@@ -238,7 +243,21 @@ namespace Pavo.EditorAudit
             SetExpectedReference(serialized, "rainParticle", rain);
             SetExpectedReference(serialized, "snowParticle", snow);
             SetExpectedReference(serialized, "hailParticle", hail);
-            SetExpectedReference(serialized, "volume", cameraRoot.GetComponent<UnityEngine.Rendering.Volume>());
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(adapter);
+        }
+
+        private static void EnsureCameraVolumeAdapter(GameObject cameraRoot)
+        {
+            UnityEngine.Rendering.Volume volume = cameraRoot.GetComponent<UnityEngine.Rendering.Volume>();
+            if (volume == null || volume.sharedProfile == null)
+                throw new InvalidOperationException("Main Camera is missing its original URP Volume/shared profile.");
+
+            CameraVolumePresentationAdapter adapter = cameraRoot.GetComponent<CameraVolumePresentationAdapter>();
+            if (adapter == null)
+                adapter = Undo.AddComponent<CameraVolumePresentationAdapter>(cameraRoot);
+            SerializedObject serialized = new SerializedObject(adapter);
+            SetExpectedReference(serialized, "volume", volume);
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(adapter);
         }
@@ -261,7 +280,7 @@ namespace Pavo.EditorAudit
         {
             SerializedProperty property = serialized.FindProperty(propertyName);
             if (property == null || property.propertyType != SerializedPropertyType.ObjectReference)
-                throw new InvalidOperationException("WeatherWorldPresentationAdapter is missing " + propertyName + ".");
+                throw new InvalidOperationException("Camera presentation adapter is missing " + propertyName + ".");
             if (property.objectReferenceValue != null && property.objectReferenceValue != expected)
                 throw new InvalidOperationException("Refusing to overwrite a different camera weather binding: " + propertyName + ".");
             property.objectReferenceValue = expected;

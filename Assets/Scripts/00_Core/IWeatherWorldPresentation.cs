@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 
 /// <summary>
 /// Camera-owned weather visuals consumed by world weather gameplay.
@@ -11,6 +10,5 @@ public interface IWeatherWorldPresentation
     ParticleSystem RainParticle { get; }
     ParticleSystem SnowParticle { get; }
     ParticleSystem HailParticle { get; }
-    Volume Volume { get; }
     bool IsReady { get; }
 }
