@@ -10,6 +10,7 @@ MIGRATOR = ROOT / "Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs"
 RUNNER = ROOT / "Assets/Editor/ProjectAuditRunner.cs"
 ACL_TEST = ROOT / "Tools/test_windows_storage_acl.ps1"
 INTERRUPTION_TEST = ROOT / "Tools/test_windows_storage_interruption.ps1"
+PLAYER_INTERRUPTION_TEST = ROOT / "Tools/test_windows_player_storage_interruption.ps1"
 
 
 def method_body(source: str, signature: str) -> str:
@@ -161,6 +162,21 @@ class WindowsSaveMigrationTests(unittest.TestCase):
         self.assertIn("legacy-migration-incomplete.txt", source)
         self.assertIn("Retry migration result", source)
         self.assertIn("orphan temp survived", source)
+
+    def test_real_player_interruption_harness_uses_isolated_identity_and_verifies_recovery(self):
+        source = PLAYER_INTERRUPTION_TEST.read_text(encoding="utf-8")
+        self.assertIn("[string]$CompanyName", source)
+        self.assertIn("[string]$ProductName", source)
+        self.assertIn("globalgamemanagers", source)
+        self.assertIn("AppData\\LocalLow", source)
+        self.assertIn("$env:ProgramFiles", source)
+        self.assertIn("Stop-Process -Id $firstProcess.Id -Force", source)
+        self.assertIn("Stop-Process -Id $secondProcess.Id -Force", source)
+        self.assertIn("legacy-migration-complete.txt", source)
+        self.assertIn("legacy-migration-incomplete.txt", source)
+        self.assertIn("Get-FileHash", source)
+        self.assertIn("interruptedTemporary", source)
+        self.assertIn("$success -and", source)
 
 
 if __name__ == "__main__":
