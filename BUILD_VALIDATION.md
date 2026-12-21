@@ -191,3 +191,11 @@ The Unity log recorded a Licensing Client 500 (`No ULF license found`, token not
 The six controller states with `m_Motion: {fileID: 0}` were inspected against their state-machine layers/transitions, assigned prefabs/scenes, and script calls. All six are intentional neutral/default states: leaf controllers use them as transition entry/return states; Cage starts neutral and `Cage.cs` plays `CageSplit`; ScaredyShroom and Squash use an empty Eye Layer between scripted `anim_blink` plays; SlotMachine explicitly plays `New State` as its reset state. No state or controller was deleted or renamed.
 
 All 38 rows in `AuditReports/25-frame-callback-cost-candidates.csv` were classified in `AuditReports/26-animation-and-frame-callback-review.md`: 13 component searches, 10 instantiate/destroy sites, 10 spatial queries, and 5 coroutine scheduling sites. Most are one-shot impact/landing/cleanup branches or guarded state transitions. The recurring profiler targets are projectile grid/map lookups, attacking-zombie grid refresh, moving mower/wheel lookups, and the conveyor-belt `PlantCard` component lookup. No optimization was made without runtime Profiler evidence.
+
+## Current production-settings Windows build — 2026-12-21
+
+Unity `2022.3.62f3` built the actual checkout (`companyName=DefaultCompany`, `productName=PAVOPVZ`) after the portal-sorting and BulletPult world-space fixes. `PavoPvZ.Editor.BuildCI.BuildWindows`: **Succeeded**, 0 errors, 12 warnings, BuildCI-reported size 350,516,378 bytes.
+
+- `Builds/Windows/PAVOPVZ.exe`: 666,624 bytes, SHA-256 `4786BADDB8750DEEC6DE768F86ED0FBFF3B633AD398E08A944300C2CB3E8F936` (deterministic Unity stub hash).
+- `Builds/Windows/PAVOPVZ_Data/Managed/Assembly-CSharp.dll`: 1,508,352 bytes, SHA-256 `AD86697C223DC69399B9AB7D460895C5C9474A33FC22A4C2ABBD9158C3796E4E`.
+- This is the current production-settings Windows validation build. It is not a signed/release package; no Player visual acceptance was performed in this build run.

@@ -1794,4 +1794,13 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 
 ## Cattail / TrackBullet source-contract coverage — 2026-12-21
 - Added `Tools/test_cattail_trackbullet_contract.py` with eight static tests for animation-event bridge wiring, Cattail/GameConf prefab GUID wiring, TrackBullet.Init reset, target invalidation/reacquisition, current-target follow, damage/pool return, zombie-first priority, and normal-vs-hypno nearest/farthest selection.
-- The tests are explicitly source-contract checks, not runtime animation/physics/pooling proof. Workflow inclusion is pending push and GitHub Actions; no local Python interpreter is available.
+- The tests are explicitly source-contract checks, not runtime animation/physics/pooling proof. GitHub Actions run 307 executed the source-contract tests successfully; no local Python interpreter is available.
+
+## GitHub Actions confirmation — commit d9eb6e0a — 2026-12-21
+- `PvZ static full-project audit` run **307**: success, all 53 steps. The three new test files ran in CI: portal sorting **4/4**, BulletPult world-ground threshold **4/4**, Cattail/TrackBullet contract **3/3**; each `unittest` command returned `OK`.
+- `PvZ Unity Editor asset audit` run **169**: license-availability check succeeded, but the actual Editor asset audit job was skipped because no Unity license secret is configured in GitHub. The local isolated Unity EditMode suite is the runtime/editor evidence: 27/27 PASS.
+
+## Production-settings Player rebuild — 2026-12-21
+- Windows x64 rebuilt from the actual checkout (`DefaultCompany/PAVOPVZ`) after both gameplay fixes: `BuildCI.BuildWindows` **Succeeded**, 0 errors, 12 warnings, 350,516,378 bytes. `Assembly-CSharp.dll` 1,508,352 bytes, SHA-256 `AD86697C223DC69399B9AB7D460895C5C9474A33FC22A4C2ABBD9158C3796E4E`; executable stub hash unchanged.
+- Android ARMv7+ARM64 rebuild was resumed in the isolated sandbox using the actual checkout `ProjectSettings.asset` and the partially populated Bee cache. At the last check it had reached **6,473/7,503** native/copy tasks; no new APK had been finalized yet. The previous known-good APK in the main checkout remains untouched at 145,003,220 bytes, SHA-256 `B534F1264939A8CACC8A75FC71E3DFBC5B2D3870D3855B7F8C79295A3252791E`.
+- The duplicate sandbox Windows build output (350,669,929 bytes) and its sandbox-identity build log were removed after the production-settings Windows build succeeded; 350 MB disk space recovered. The partial Android Bee cache is retained to allow the resumed build to continue.
