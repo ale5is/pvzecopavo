@@ -143,6 +143,26 @@ namespace Pavo.EditorAudit
                     !typeof(IPlantWeatherEffects).IsAssignableFrom(typeof(PlantManager)))
                     throw new InvalidOperationException("SkyManager must consume the plant weather-effects capability without a serialized PlantManager reference.");
 
+                FieldInfo rollingNutStorage = typeof(PlantManager).GetField("RollNuts", flags);
+                PropertyInfo rollingNutView = typeof(PlantManager).GetProperty("RollingNuts", flags);
+                if (rollingNutStorage == null || !rollingNutStorage.IsPrivate ||
+                    rollingNutStorage.GetCustomAttributes(typeof(SerializeField), false).Length != 1 ||
+                    rollingNutView == null || rollingNutView.PropertyType != typeof(System.Collections.Generic.IReadOnlyList<WallNut>) ||
+                    typeof(PlantManager).GetField("RollNuts", BindingFlags.Instance | BindingFlags.Public) != null ||
+                    typeof(PlantManager).GetMethod("RegisterRollingNut", flags) == null ||
+                    typeof(PlantManager).GetMethod("UnregisterRollingNut", flags) == null)
+                    throw new InvalidOperationException("PlantManager must encapsulate its existing serialized RollNuts list behind registration methods and a read-only view.");
+                if (!SourceContains("Assets/Scripts/01_Gameplay/Plants/WallNut.cs", "RegisterRollingNut(this)") ||
+                    !SourceContains("Assets/Scripts/01_Gameplay/Plants/WallNut.cs", "UnregisterRollingNut(this)") ||
+                    !SourceContains("Assets/Scripts/01_Gameplay/Zombies/Polevaulter.cs", "PlantManager.Instance.RollingNuts") ||
+                    !SourceContains("Assets/Scripts/01_Gameplay/Zombies/Polevaulter.cs", "if (rollingNut == null)") ||
+                    SourceContains("Assets/Scripts/01_Gameplay/Plants/WallNut.cs", "PlantManager.Instance.RollNuts") ||
+                    SourceContains("Assets/Scripts/01_Gameplay/Zombies/Polevaulter.cs", "PlantManager.Instance.RollNuts"))
+                    throw new InvalidOperationException("WallNut and Polevaulter must use the encapsulated rolling-nut API.");
+                SerializedProperty rollingNutSceneData = new SerializedObject(plants).FindProperty("RollNuts");
+                if (rollingNutSceneData == null || !rollingNutSceneData.isArray || rollingNutSceneData.arraySize != 0)
+                    throw new InvalidOperationException("GameplayWorld PlantManager component must retain its existing empty RollNuts serialized list.");
+
                 PropertyInfo itemManagerProperty = typeof(SkyManager).GetProperty("lvItemManager", flags);
                 if (itemManagerProperty == null || itemManagerProperty.PropertyType != typeof(LvItemManager) ||
                     typeof(SkyManager).GetField("lvItemManager", flags) != null)

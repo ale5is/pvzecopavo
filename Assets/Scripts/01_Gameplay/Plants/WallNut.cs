@@ -180,7 +180,7 @@ public class WallNut : PlantBase
 		StartCoroutine(BowlingMove());
 		if (Type != 2)
 		{
-			PlantManager.Instance.RollNuts.Add(this);
+				PlantManager.Instance.RegisterRollingNut(this);
 		}
 		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.bowling, base.transform.position);
 		NutBody.bounds = new Bounds(base.transform.position, Vector3.one * 10f);
@@ -213,7 +213,7 @@ public class WallNut : PlantBase
 			}
 			if (base.transform.position.x > 7.9f)
 			{
-				PlantManager.Instance.RollNuts.Remove(this);
+					PlantManager.Instance.UnregisterRollingNut(this);
 				Dead(isFlat: false, 0f, synClient: false, deadRattle: false);
 			}
 			base.transform.Translate(new Vector3(3.5f, updown) * Time.deltaTime);
@@ -229,7 +229,7 @@ public class WallNut : PlantBase
 		ZombieBase component = collision.GetComponent<ZombieBase>();
 		if (Type == 1)
 		{
-			PlantManager.Instance.RollNuts.Remove(this);
+				PlantManager.Instance.UnregisterRollingNut(this);
 			Dead();
 		}
 		else if (Type == 2 && component.CurrLine == base.currGrid.Point.y)

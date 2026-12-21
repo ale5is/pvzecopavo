@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using UnityEngine;
 
 public class PlantManager : MonoBehaviour, IPlantWeatherEffects
@@ -28,7 +29,37 @@ public class PlantManager : MonoBehaviour, IPlantWeatherEffects
 
 	private List<PlantType> AllType = new List<PlantType>();
 
-	public List<WallNut> RollNuts = new List<WallNut>();
+	[SerializeField] private List<WallNut> RollNuts = new List<WallNut>();
+	[NonSerialized] private ReadOnlyCollection<WallNut> rollingNutsView;
+	public IReadOnlyList<WallNut> RollingNuts
+	{
+		get
+		{
+			EnsureRollingNutStorage();
+			return rollingNutsView ??= RollNuts.AsReadOnly();
+		}
+	}
+
+	private void EnsureRollingNutStorage()
+	{
+		if (RollNuts == null)
+		{
+			RollNuts = new List<WallNut>();
+			rollingNutsView = null;
+		}
+	}
+
+	public void RegisterRollingNut(WallNut wallNut)
+	{
+		EnsureRollingNutStorage();
+		RollNuts.Add(wallNut);
+	}
+
+	public void UnregisterRollingNut(WallNut wallNut)
+	{
+		EnsureRollingNutStorage();
+		RollNuts.Remove(wallNut);
+	}
 
 	private List<PlantType> ZombiePlantType = new List<PlantType> { PlantType.MoonTombStone };
 
@@ -111,7 +142,8 @@ public class PlantManager : MonoBehaviour, IPlantWeatherEffects
 
 	public void LvReset()
 	{
-		if (RollNuts != null) RollNuts.Clear();
+		EnsureRollingNutStorage();
+		RollNuts.Clear();
 		if (plants == null) plants = new List<PlantBase>();
 		List<PlantBase> list = new List<PlantBase>(plants);
 		for (int i = 0; i < list.Count; i++)
