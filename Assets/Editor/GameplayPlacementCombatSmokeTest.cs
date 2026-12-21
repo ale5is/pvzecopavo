@@ -501,7 +501,7 @@ public sealed class GameplayPlacementCombatSmokeTest
         VerifyRepeaterAndSnowProjectileFamilies(
             firstMap, target, targetCollider, playerName, existingZombies);
         yield return VerifyMelonPultFamily(firstMap, target, targetCollider, playerName, existingZombies);
-        VerifyGatlingPeaSixShot(firstMap, target, playerName);
+        yield return VerifyGatlingPeaSixShot(firstMap, target, playerName);
         yield return VerifySplitPeaBackShots(firstMap, playerName);
 
         Debug.Log("[GameplayPlacementCombatSmokeTest] Pea event entry/Physics2D/pool reuse PASS; " +
@@ -1300,7 +1300,7 @@ public sealed class GameplayPlacementCombatSmokeTest
         }
     }
 
-    private static void VerifyGatlingPeaSixShot(MapBase map, ZombieBase primaryTarget, string playerName)
+    private static IEnumerator VerifyGatlingPeaSixShot(MapBase map, ZombieBase primaryTarget, string playerName)
     {
         PlantBase gatlingPlant = PlantManager.Instance.GetNewPlant(PlantType.GatlingPea);
         Assert.IsNotNull(gatlingPlant, "PlantManager could not create the GatlingPea prefab.");
@@ -1394,11 +1394,14 @@ public sealed class GameplayPlacementCombatSmokeTest
             Assert.IsNotNull(eventAnimator, "GatlingPea PlantAnimEvent must share its Animator object.");
             eventAnimatorOriginalEnabled = eventAnimator.enabled;
             eventAnimator.enabled = false;
+            yield return null;
+            Assert.IsFalse(eventReceiver.EventDisable,
+                "GatlingPea animation-event receiver is disabled in the production prefab.");
 
             peasBefore = new HashSet<Pea>(Resources.FindObjectsOfTypeAll<Pea>()
                 .Where(pea => pea != null && pea.gameObject.scene.IsValid() && pea.gameObject.activeInHierarchy));
             for (int shot = 0; shot < 6; shot++)
-                gatling.SpecialAnimEvent1();
+                eventReceiver.SpecialEvent1();
             Pea[] sixPeas = Resources.FindObjectsOfTypeAll<Pea>()
                 .Where(pea => pea != null && pea.gameObject.scene.IsValid() &&
                     pea.gameObject.activeInHierarchy && !peasBefore.Contains(pea))
