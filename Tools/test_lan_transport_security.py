@@ -72,9 +72,28 @@ class LanTransportSecurityTests(unittest.TestCase):
         self.assertLess(client_relay.index("ConfigureRelay(transport)"), client_relay.index("SetRelayServerData("))
         self.assertLess(server_relay.index("ConfigureRelay(transport)"), server_relay.index("SetRelayServerData("))
 
+    def test_actual_network_manager_transport_must_remain_encrypted(self):
+        validator = method_body(self.security, "public static bool TryValidateConfiguredTransport(")
+        self.assertIn("manager.NetworkConfig.NetworkTransport", validator)
+        self.assertIn("ReferenceEquals", validator)
+        self.assertIn("!transport.UseEncryption", validator)
+        self.assertIn("TryValidateConfiguredTransport(manager, transport", self.server)
+        self.assertIn('ValidateEncryptedTransport(manager, transport, "host-prestart")', self.server)
+        self.assertIn('ValidateEncryptedTransport(manager, transport, "host-poststart")', self.server)
+        self.assertIn('ValidateEncryptedTransport(manager, transport, "relay-host-prestart")', self.server)
+        self.assertIn('ValidateEncryptedTransport(manager, transport, "relay-host-poststart")', self.server)
+        self.assertIn('ValidateEncryptedTransport(manager, transport, "client-prestart")', self.client)
+        self.assertIn('"client-poststart"', self.client)
+        self.assertIn('"relay-client-prestart"', self.client)
+        self.assertIn('"relay-client-poststart"', self.client)
+
     def test_direct_host_and_client_fail_closed_before_network_start(self):
-        host = method_body(self.server, "public System.Threading.Tasks.Task<bool> StartLocalServer(")
-        client = method_body(self.client, "private bool ConfigureTransport(")
+        host = method_body(
+            self.server,
+            "public System.Threading.Tasks.Task<bool> StartLocalServer(\n        IPAddress ip,\n        int port,\n        string password,\n        string securityDirectory,\n        bool enableDiscovery)")
+        client = method_body(
+            self.client,
+            "private bool ConfigureTransport(\n        IPAddress ip,\n        int port,\n        string securityDirectory)")
         self.assertLess(host.index("TryConfigureDirectHost"), host.index("manager.StartHost()"))
         self.assertLess(client.index("TryConfigureDirectClient"), client.index("transport.SetConnectionData("))
         self.assertIn("LAN rechazado", host)

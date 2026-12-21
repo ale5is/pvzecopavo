@@ -8,6 +8,7 @@ using System.Text;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -180,10 +181,111 @@ namespace Pavo.EditorAudit
                 out string formsId, out string serviceId, out string feedbackId, out string codeAdapterId);
             VerifyConnectionFormsPreviewContract();
             VerifySessionServiceEventForwardingPreview();
+            OnlineNetworkClientDuplicateDestroyPreview();
+            OnlineNetworkServerDuplicateRootPreview();
             VerifyConnectionFeedbackAdapterPreview();
             VerifyMultiplayerUiIntegrationPreview();
             WriteReports(scene, canvasId, managerId, formsId, serviceId, feedbackId, codeAdapterId);
             Debug.Log("MultiplayerConnectionArchitecture validation: PASS (scene graph, serialized form bindings, persistent UnityEvents and preview integration).");
+        }
+
+        public static void OnlineNetworkClientDuplicateDestroyPreview()
+        {
+            Scene previewScene = EditorSceneManager.NewPreviewScene();
+            FieldInfo instanceField = typeof(OnlineNetworkClient).GetField(
+                "Instance", BindingFlags.Public | BindingFlags.Static);
+            FieldInfo establishedField = typeof(OnlineNetworkClient).GetField(
+                "ConnectionEstablished", BindingFlags.NonPublic | BindingFlags.Instance);
+            MethodInfo onDestroy = typeof(OnlineNetworkClient).GetMethod(
+                "OnDestroy", BindingFlags.NonPublic | BindingFlags.Instance);
+            if (instanceField == null || establishedField == null || onDestroy == null)
+                throw new InvalidOperationException("OnlineNetworkClient duplicate-destroy preview could not resolve its singleton/event/cleanup contract.");
+
+            OnlineNetworkClient previousOwner = OnlineNetworkClient.Instance;
+            GameObject ownerObject = new GameObject("OnlineNetworkClientPreviewOwner");
+            GameObject duplicateObject = new GameObject("OnlineNetworkClientPreviewDuplicate");
+            SceneManager.MoveGameObjectToScene(ownerObject, previewScene);
+            SceneManager.MoveGameObjectToScene(duplicateObject, previewScene);
+            ownerObject.SetActive(false);
+            duplicateObject.SetActive(false);
+            OnlineNetworkClient owner = ownerObject.AddComponent<OnlineNetworkClient>();
+            OnlineNetworkClient duplicate = duplicateObject.AddComponent<OnlineNetworkClient>();
+            Action handler = () => { };
+
+            try
+            {
+                instanceField.SetValue(null, owner);
+                owner.ConnectionEstablished += handler;
+                object establishedBeforeDuplicateDestroy = establishedField.GetValue(owner);
+                if (establishedBeforeDuplicateDestroy == null)
+                    throw new InvalidOperationException("Preview owner did not retain its ConnectionEstablished subscriber before duplicate cleanup.");
+
+                onDestroy.Invoke(duplicate, null);
+
+                object establishedAfterDuplicateDestroy = establishedField.GetValue(owner);
+                if (!ReferenceEquals(OnlineNetworkClient.Instance, owner) ||
+                    !ReferenceEquals(establishedBeforeDuplicateDestroy, establishedAfterDuplicateDestroy))
+                {
+                    throw new InvalidOperationException("Destroying a duplicate OnlineNetworkClient changed the active singleton or removed its ConnectionEstablished subscriber.");
+                }
+
+                Debug.Log("OnlineNetworkClient duplicate-destroy preview: PASS (persistent owner and ConnectionEstablished subscription retained).");
+            }
+            finally
+            {
+                instanceField.SetValue(null, previousOwner);
+                owner.ConnectionEstablished -= handler;
+                UnityEngine.Object.DestroyImmediate(duplicateObject);
+                UnityEngine.Object.DestroyImmediate(ownerObject);
+                if (previewScene.IsValid())
+                    EditorSceneManager.ClosePreviewScene(previewScene);
+            }
+        }
+
+        public static void OnlineNetworkServerDuplicateRootPreview()
+        {
+            Scene previewScene = EditorSceneManager.NewPreviewScene();
+            FieldInfo instanceField = typeof(OnlineNetworkServer).GetField(
+                "Instance", BindingFlags.Public | BindingFlags.Static);
+            MethodInfo awake = typeof(OnlineNetworkServerSingletonGuard).GetMethod(
+                "Awake", BindingFlags.NonPublic | BindingFlags.Instance);
+            if (instanceField == null || awake == null)
+                throw new InvalidOperationException("OnlineNetworkServer duplicate-root preview could not resolve its singleton/guard contract.");
+
+            OnlineNetworkServer previousOwner = OnlineNetworkServer.Instance;
+            GameObject ownerObject = new GameObject("OnlineNetworkServerPreviewOwner");
+            GameObject duplicateObject = new GameObject("OnlineNetworkServerPreviewDuplicate");
+            SceneManager.MoveGameObjectToScene(ownerObject, previewScene);
+            SceneManager.MoveGameObjectToScene(duplicateObject, previewScene);
+            ownerObject.SetActive(false);
+            duplicateObject.SetActive(false);
+            OnlineNetworkServer owner = ownerObject.AddComponent<OnlineNetworkServer>();
+            OnlineNetworkServer duplicate = duplicateObject.AddComponent<OnlineNetworkServer>();
+            OnlineNetworkServerSingletonGuard guard = duplicateObject.AddComponent<OnlineNetworkServerSingletonGuard>();
+
+            try
+            {
+                instanceField.SetValue(null, owner);
+                awake.Invoke(guard, null);
+                if (!ReferenceEquals(OnlineNetworkServer.Instance, owner) || duplicateObject.activeSelf || guard.enabled)
+                    throw new InvalidOperationException("Duplicate server-root guard changed the authoritative singleton or left the duplicate active.");
+
+                UnityEngine.Object.DestroyImmediate(duplicateObject);
+                duplicateObject = null;
+                if (!ReferenceEquals(OnlineNetworkServer.Instance, owner))
+                    throw new InvalidOperationException("Destroying the rejected duplicate server root cleared the authoritative server singleton.");
+
+                Debug.Log("OnlineNetworkServer duplicate-root preview: PASS (authoritative singleton retained; duplicate disabled before NGO initialization).");
+            }
+            finally
+            {
+                instanceField.SetValue(null, previousOwner);
+                if (duplicateObject != null)
+                    UnityEngine.Object.DestroyImmediate(duplicateObject);
+                UnityEngine.Object.DestroyImmediate(ownerObject);
+                if (previewScene.IsValid())
+                    EditorSceneManager.ClosePreviewScene(previewScene);
+            }
         }
 
         private static void ValidateScene(Scene scene, out string[] identities, out string[] events,
@@ -719,6 +821,7 @@ namespace Pavo.EditorAudit
             bool previousRunInBackground = Application.runInBackground;
             GameObject clientObject = null;
             GameObject replacementClientObject = null;
+            GameObject duplicateClientObject = null;
             GameObject serviceObject = null;
             GameObject gameManagerObject = null;
             try
@@ -822,7 +925,7 @@ namespace Pavo.EditorAudit
                 MethodInfo processConnection = typeof(OnlineNetworkClient).GetMethod(
                     "ProcessConnection", BindingFlags.Instance | BindingFlags.NonPublic);
                 MethodInfo waitLog = typeof(OnlineNetworkClient).GetMethod(
-                    "WaitLog", BindingFlags.Instance | BindingFlags.NonPublic);
+                    "WaitLog", BindingFlags.Instance | BindingFlags.NonPublic, null, new[] { typeof(float) }, null);
                 FieldInfo responseReceived = typeof(OnlineNetworkClient).GetField(
                     "connectionResponseReceived", BindingFlags.Instance | BindingFlags.NonPublic);
                 if (processConnection == null || waitLog == null || responseReceived == null)
@@ -831,7 +934,14 @@ namespace Pavo.EditorAudit
                 if (messageCalls != 2 || forwardedMessage != "simulated server rejection" || !forwardedReconnect)
                     throw new InvalidOperationException("The real server-rejection producer did not forward its message and reconnect flag through the session service.");
                 responseReceived.SetValue(replacementClient, false);
-                System.Collections.IEnumerator timeoutRoutine = waitLog.Invoke(replacementClient, null) as System.Collections.IEnumerator;
+                System.Collections.IEnumerator startupRoutine = waitLog.Invoke(replacementClient, new object[] { 1f }) as System.Collections.IEnumerator;
+                if (startupRoutine == null || !startupRoutine.MoveNext())
+                    throw new InvalidOperationException("WaitLog must yield on its first MoveNext even before StartCoroutine assigns waitConnect.");
+                responseReceived.SetValue(replacementClient, true);
+                while (startupRoutine.MoveNext()) { }
+
+                responseReceived.SetValue(replacementClient, false);
+                System.Collections.IEnumerator timeoutRoutine = waitLog.Invoke(replacementClient, new object[] { 0f }) as System.Collections.IEnumerator;
                 if (timeoutRoutine == null)
                     throw new InvalidOperationException("OnlineNetworkClient timeout coroutine did not return an enumerator.");
                 while (timeoutRoutine.MoveNext()) { }
@@ -870,6 +980,25 @@ namespace Pavo.EditorAudit
                     "OnDestroy", BindingFlags.Instance | BindingFlags.NonPublic);
                 if (clientOnDestroy == null)
                     throw new InvalidOperationException("OnlineNetworkClient destruction cleanup is missing.");
+
+                Action establishedBeforeDuplicateDestroy = establishedEvent.GetValue(replacementClient) as Action;
+                Action<string, bool> messageBeforeDuplicateDestroy = messageEvent.GetValue(replacementClient) as Action<string, bool>;
+                Action confirmBeforeDuplicateDestroy = confirmEvent.GetValue(replacementClient) as Action;
+                NetworkManager networkManagerBeforeDuplicateDestroy = NetworkManager.Singleton;
+                duplicateClientObject = new GameObject("OnlineNetworkClientDuplicateDestroyPreview");
+                duplicateClientObject.SetActive(false);
+                SceneManager.MoveGameObjectToScene(duplicateClientObject, previewScene);
+                OnlineNetworkClient duplicateClient = duplicateClientObject.AddComponent<OnlineNetworkClient>();
+                clientOnDestroy.Invoke(duplicateClient, null);
+                if (!ReferenceEquals(OnlineNetworkClient.Instance, replacementClient) ||
+                    !ReferenceEquals(establishedEvent.GetValue(replacementClient), establishedBeforeDuplicateDestroy) ||
+                    !ReferenceEquals(messageEvent.GetValue(replacementClient), messageBeforeDuplicateDestroy) ||
+                    !ReferenceEquals(confirmEvent.GetValue(replacementClient), confirmBeforeDuplicateDestroy) ||
+                    !ReferenceEquals(NetworkManager.Singleton, networkManagerBeforeDuplicateDestroy))
+                    throw new InvalidOperationException("Destroying a duplicate OnlineNetworkClient shut down or unsubscribed the persistent owner.");
+                UnityEngine.Object.DestroyImmediate(duplicateClientObject);
+                duplicateClientObject = null;
+
                 clientOnDestroy.Invoke(replacementClient, null);
                 UnityEngine.Object.DestroyImmediate(replacementClientObject);
                 replacementClientObject = null;
@@ -896,6 +1025,8 @@ namespace Pavo.EditorAudit
                     UnityEngine.Object.DestroyImmediate(clientObject);
                 if (replacementClientObject != null)
                     UnityEngine.Object.DestroyImmediate(replacementClientObject);
+                if (duplicateClientObject != null)
+                    UnityEngine.Object.DestroyImmediate(duplicateClientObject);
                 if (gameManagerObject != null)
                     UnityEngine.Object.DestroyImmediate(gameManagerObject);
                 OnlineNetworkClient.Instance = previousClient;

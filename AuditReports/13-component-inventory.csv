@@ -9548,6 +9548,7 @@ Assets/Scenes/CameraPresentation.unity,335,Main Camera,5182,114,MonoBehaviour,As
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,5183,114,MonoBehaviour,,172515602e62fb746b5d573b38a5fe58
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,5184,114,MonoBehaviour,,a79441f348de89743a2939f4d699eac1
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,5185,114,MonoBehaviour,Assets/Scripts/01_Gameplay/World/WeatherWorldPresentationAdapter.cs,fc06e6743b2fb5941a457ec375581d25
+Assets/Scenes/CameraPresentation.unity,335,Main Camera,5186,114,MonoBehaviour,Assets/Scripts/01_Gameplay/World/CameraVolumePresentationAdapter.cs,82acad7a95494b14bbadad307c52e241
 Assets/Scenes/CameraPresentation.unity,821,SeedBankOffline,5673,114,MonoBehaviour,Assets/Scripts/05_UI/SeedBank.cs,521882e2892b98f1c31eef96045ac7ba
 Assets/Scenes/CameraPresentation.unity,821,SeedBankOffline,5674,114,MonoBehaviour,Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,69b42b99e0c930b45b8930268babc351
 Assets/Scenes/CameraPresentation.unity,986,ConveyorBelt,5834,114,MonoBehaviour,Assets/Scripts/05_UI/ConveyorBelt.cs,7c6c841f7fa9c9ccc71b10bdd1b001b7
@@ -10513,6 +10514,7 @@ Assets/Scenes/FrontendCatalog.unity,1221,Almanac_IndexButton,6056,114,MonoBehavi
 Assets/Scenes/FrontendCatalog.unity,1239,Store_NextButton,6067,114,MonoBehaviour,Assets/Scripts/02_StartScene/StoreButton.cs,4a4cdfc20c5f1230a8e4e50c65376a92
 Assets/Scenes/FrontendCatalog.unity,1313,button,6136,114,MonoBehaviour,Assets/Scripts/02_StartScene/AlmanacAllBtn.cs,fdcaec61c126d36a34563193a1a4e987
 Assets/Scenes/FrontendCatalog.unity,1357,StartScenes,6182,114,MonoBehaviour,Assets/Scripts/00_Core/StartSceneManager.cs,71decd78b9912b1574e7826661fad0d4
+Assets/Scenes/FrontendCatalog.unity,1357,StartScenes,1965799001,114,MonoBehaviour,Assets/Scripts/00_Core/StartSceneManagerPresentationAdapter.cs,3a55c5a50d4841dcb7ad7b572ff4a85f
 Assets/Scenes/FrontendCatalog.unity,1361,SelectorScreen_Help1,6188,114,MonoBehaviour,Assets/Scripts/02_StartScene/Helps.cs,1aba57feecd729a39a2b14bd7a7209ab
 Assets/Scenes/FrontendCatalog.unity,1381,MoreGame_button,6211,114,MonoBehaviour,Assets/Scripts/05_UI/MoreGameButton.cs,4ca9501b2ff5ff5005f66a2ac2c4c720
 Assets/Scenes/FrontendCatalog.unity,1383,SelectorScreen_Options1,6214,114,MonoBehaviour,Assets/Scripts/02_StartScene/Options.cs,468a7979cb88d5e40bc87862d7c109ed
@@ -14445,6 +14447,7 @@ Assets/Scenes/Multiplayer.unity,420,Tip,1394028627,222,CanvasRenderer,,
 Assets/Scenes/Multiplayer.unity,1604552142,ServerOnlineHost,1604552143,114,MonoBehaviour,,d5a57f767e5e46a458fc5d3c628d0cbb
 Assets/Scenes/Multiplayer.unity,1604552142,ServerOnlineHost,1604552144,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,be3e4a76f44cbdd46b7fd5d3f0c43c08
 Assets/Scenes/Multiplayer.unity,1604552142,ServerOnlineHost,1604552145,4,Transform,,
+Assets/Scenes/Multiplayer.unity,1604552142,ServerOnlineHost,1604552146,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs,e25f607182934ab4c5d6e7f8091a2b3c
 Assets/Scenes/Multiplayer.unity,2011623054,GameObject,2011623055,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,ac0282521e9187c4bab24482353958a7
 Assets/Scenes/Multiplayer.unity,2011623054,GameObject,2011623056,4,Transform,,
 Assets/Scenes/Multiplayer.unity,2014806294,MultiplayerOnlineStick,2014806295,4,Transform,,
@@ -14454,6 +14457,7 @@ Assets/Scenes/Multiplayer.unity,2117112843,ServerOnlineManager,2117112845,4,Tran
 Assets/Scenes/Multiplayer.unity,2117112843,ServerOnlineManager,2117112847,114,MonoBehaviour,,6960e84d07fb87f47956e7a81d71c4e6
 Assets/Scenes/Multiplayer.unity,2117112843,ServerOnlineManager,2117112848,114,MonoBehaviour,,593a2fe42fa9d37498c96f9a383b6521
 Assets/Scenes/Multiplayer.unity,2117112843,ServerOnlineManager,2117112849,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,a9679ddb2e0643947a87ae916c56f12c
+Assets/Scenes/Multiplayer.unity,2117112843,ServerOnlineManager,2117112850,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkManagerSingletonGuard.cs,a81d2b0f1f0a4a0db9e7d4c6b5a3f821
 Assets/Scenes/PrototypeStaging.unity,240,Icecone,1648,4,Transform,,
 Assets/Scenes/PrototypeStaging.unity,360,Zombie_boss,1692,4,Transform,,
 Assets/Scenes/PrototypeStaging.unity,386,Zombie_boss_outerarm_finger2,1702,4,Transform,,

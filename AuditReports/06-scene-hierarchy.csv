@@ -22,7 +22,7 @@ Assets/Scenes/CameraPresentation.unity,274,BlockSprite (2),0,1,Transform;SpriteR
 Assets/Scenes/CameraPresentation.unity,285,Card1,0,1,Transform;UnityClassID:210;SpriteRenderer,1975,1665,1700
 Assets/Scenes/CameraPresentation.unity,308,NormalLightning,0,0,Transform;MonoBehaviour,1683,1673,
 Assets/Scenes/CameraPresentation.unity,330,board_selector_3,0,1,Transform;SpriteRenderer,1847,1681,
-Assets/Scenes/CameraPresentation.unity,335,Main Camera,0,1,Transform;Camera;AudioListener;MonoBehaviour:Assets/Scripts/00_Core/CameraControl.cs;MonoBehaviour;MonoBehaviour;MonoBehaviour:Assets/Scripts/01_Gameplay/World/WeatherWorldPresentationAdapter.cs,0,1683,1741;1953;1871;1839;1888;1975;2012;1981;1968;1673;1712
+Assets/Scenes/CameraPresentation.unity,335,Main Camera,0,1,Transform;Camera;AudioListener;MonoBehaviour:Assets/Scripts/00_Core/CameraControl.cs;MonoBehaviour;MonoBehaviour;MonoBehaviour:Assets/Scripts/01_Gameplay/World/WeatherWorldPresentationAdapter.cs;MonoBehaviour:Assets/Scripts/01_Gameplay/World/CameraVolumePresentationAdapter.cs,0,1683,1741;1953;1871;1839;1888;1975;2012;1981;1968;1673;1712
 Assets/Scenes/CameraPresentation.unity,369,SlotMachine_base,0,1,Transform;SpriteRenderer,1796,1695,
 Assets/Scenes/CameraPresentation.unity,384,Card1sub,0,1,Transform;SpriteRenderer,1665,1700,
 Assets/Scenes/CameraPresentation.unity,385,BlockSprite (1),0,1,Transform;SpriteRenderer,1712,1701,
@@ -338,7 +338,7 @@ Assets/Scenes/FrontendCatalog.unity,1316,Tip (1),0,1,Transform;MeshRenderer;Unit
 Assets/Scenes/FrontendCatalog.unity,1325,Name,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1574,2006,
 Assets/Scenes/FrontendCatalog.unity,1338,ZOMBIE_HAND_ROCK4(rock4),0,1,Transform;SpriteRenderer,1581,2009,
 Assets/Scenes/FrontendCatalog.unity,1340,Mask,0,1,Transform;UnityClassID:331,1986,2010,
-Assets/Scenes/FrontendCatalog.unity,1357,StartScenes,0,1,Transform;MonoBehaviour:Assets/Scripts/00_Core/StartSceneManager.cs,0,2014,1914;1604;1863;1970;1745;1817
+Assets/Scenes/FrontendCatalog.unity,1357,StartScenes,0,1,Transform;MonoBehaviour:Assets/Scripts/00_Core/StartSceneManager.cs;MonoBehaviour:Assets/Scripts/00_Core/StartSceneManagerPresentationAdapter.cs,0,2014,1914;1604;1863;1970;1745;1817
 Assets/Scenes/FrontendCatalog.unity,1361,SelectorScreen_Help1,0,1,Transform;BoxCollider2D;SpriteRenderer;MonoBehaviour:Assets/Scripts/02_StartScene/Helps.cs,1604,2015,
 Assets/Scenes/FrontendCatalog.unity,1366,Tip,0,1,Transform;MeshRenderer;UnityClassID:102;UnityClassID:210,1664,2018,
 Assets/Scenes/FrontendCatalog.unity,1377,CrazyDave_eye,0,1,Transform;SpriteRenderer,1897,2021,
@@ -1591,10 +1591,10 @@ Assets/Scenes/Multiplayer.unity,1496,ShovelAnim,0,1,Transform;Animator,1896,2060
 Assets/Scenes/Multiplayer.unity,727704543,JoinOnlineButton,0,1,Transform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/JoinButtonOnline.cs;UnityClassID:60;SpriteRenderer,1886,727704544,
 Assets/Scenes/Multiplayer.unity,1176956570,HostOnlineButton,0,1,Transform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/HostButtonOnline.cs;UnityClassID:60;SpriteRenderer,1886,1176956571,
 Assets/Scenes/Multiplayer.unity,1183225678,ServerOnlineClient,0,1,MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs;Transform,0,1183225680,
-Assets/Scenes/Multiplayer.unity,1604552142,ServerOnlineHost,0,1,MonoBehaviour;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs;Transform,0,1604552145,
+Assets/Scenes/Multiplayer.unity,1604552142,ServerOnlineHost,0,1,MonoBehaviour;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs;Transform;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs,0,1604552145,
 Assets/Scenes/Multiplayer.unity,2011623054,GameObject,0,1,MonoBehaviour:Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs;Transform,0,2011623056,
 Assets/Scenes/Multiplayer.unity,2014806294,MultiplayerOnlineStick,0,1,Transform;SpriteRenderer,1886,2014806295,
-Assets/Scenes/Multiplayer.unity,2117112843,ServerOnlineManager,0,1,Transform;MonoBehaviour;MonoBehaviour;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,0,2117112845,
+Assets/Scenes/Multiplayer.unity,2117112843,ServerOnlineManager,0,1,Transform;MonoBehaviour;MonoBehaviour;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs;MonoBehaviour:Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkManagerSingletonGuard.cs,0,2117112845,
 Assets/Scenes/PrototypeStaging.unity,240,Icecone,0,0,Transform;Rigidbody2D;UnityClassID:70;SpriteRenderer;MonoBehaviour:Assets/Scripts/01_Gameplay/CombatEffects/Icecone.cs,1966,1648,1982
 Assets/Scenes/PrototypeStaging.unity,360,Zombie_boss,0,0,Transform;Animator,1966,1692,1907;1792;1855;1963;2029;2041;1738;1702;1725;2039;2054;1876;1802;2042;1766;1836;1720;1806;1746;1884;1951;1964;1870
 Assets/Scenes/PrototypeStaging.unity,386,Zombie_boss_outerarm_finger2,0,1,Transform;SpriteRenderer,1692,1702,

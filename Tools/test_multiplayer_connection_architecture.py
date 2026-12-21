@@ -123,7 +123,7 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         self.assertIn("CloseServer(server)", local_host)
         self.assertIn("CloseServer(server)", relay_host)
         self.assertIn("client.CancelPendingClientJoin()", relay_join)
-        self.assertIn("SessionService?.CancelPublicIpAddress()", method_body(self.ui, "private void InvalidatePendingViewOperations()"))
+        self.assertIn("SessionService?.CancelPublicIpAddress()", method_body(self.ui, "private void InvalidatePendingViewOperations(bool preserveConnectedClientDuringSceneTransition = false)"))
 
     def test_network_client_emits_events_without_direct_ui_dependencies(self):
         self.assertNotIn("UIManager", self.client)
@@ -179,7 +179,7 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
             self.assertEqual([], owners, f"{script_path} unexpectedly duplicated into a prefab")
 
     def test_relay_navigation_cancels_pending_service_operations_and_prevents_duplicate_clicks(self):
-        invalidate = method_body(self.ui, "private void InvalidatePendingViewOperations()")
+        invalidate = method_body(self.ui, "private void InvalidatePendingViewOperations(bool preserveConnectedClientDuringSceneTransition = false)")
         self.assertIn("connectionViewGeneration++", invalidate)
         self.assertIn("StopCoroutine(publicIpCoroutine)", invalidate)
         self.assertIn("SessionService?.CancelPendingRelayHost()", invalidate)
@@ -212,7 +212,7 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         self.assertIn("isJoiningLocalGame = true", join)
         self.assertIn("forms.Hide(MultiplayerConnectionForm.LocalJoin)", join)
         self.assertNotIn("CloseJoinCanvas()", join)
-        invalidate = method_body(self.ui, "private void InvalidatePendingViewOperations()")
+        invalidate = method_body(self.ui, "private void InvalidatePendingViewOperations(bool preserveConnectedClientDuringSceneTransition = false)")
         self.assertIn("if (isJoiningLocalGame)", invalidate)
         self.assertIn("SessionService?.CancelPendingClientJoin()", invalidate)
         self.assertIn("isJoiningLocalGame = false", method_body(self.ui, "public void ConnectSuccess()"))
@@ -235,12 +235,16 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         cancel = method_body(self.client, "public void CancelPendingClientJoin()")
         self.assertIn("relayJoinGeneration++", cancel)
         self.assertIn("manager.Shutdown()", cancel)
-        local = method_body(self.client, "public bool JoinGame(")
+        local = method_body(
+            self.client,
+            "public bool JoinGame(\n        IPAddress ip,\n        int port,\n        string passWord,\n        string securityDirectory)")
         self.assertIn("return false", local)
         self.assertIn("return true", local)
 
     def test_failed_client_start_and_component_destruction_release_network_listeners(self):
-        local = method_body(self.client, "public bool JoinGame(")
+        local = method_body(
+            self.client,
+            "public bool JoinGame(\n        IPAddress ip,\n        int port,\n        string passWord,\n        string securityDirectory)")
         self.assertGreaterEqual(local.count("CleanupFailedClientStart(manager)"), 2)
         relay = method_body(self.client, "public async System.Threading.Tasks.Task<bool> JoinRelayGame(")
         self.assertIn("CleanupFailedClientStart(manager)", relay)

@@ -25,6 +25,8 @@ public class OnlineNetworkClient : MonoBehaviour
     private const string MessageName = "PVZ_ONLINE_MESSAGE";
     private const int MaxPacket = 1048576;
     private const string RelayConnectionType = "dtls";
+    private const float TransportConnectionTimeoutSeconds = 60f;
+    private const float ConnectionResponseTimeoutSeconds = 15f;
 
     private bool needLog;
     private bool needLog2;
@@ -51,7 +53,23 @@ public class OnlineNetworkClient : MonoBehaviour
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogWarning("[OnlineNetworkClient] Duplicate client singleton detected; keeping the persistent owner.");
+            Destroy(gameObject);
+            return;
+        }
+
         Instance = this;
+        if (Application.isPlaying)
+        {
+            if (transform.parent != null)
+                transform.SetParent(null, true);
+            DontDestroyOnLoad(gameObject);
+        }
+        if (LanNetworkSmokeOptions.Current != null)
+            Debug.Log("[PAVO_LAN_SMOKE] ONLINE_CLIENT_OWNER id=" + GetInstanceID() +
+                " scene=" + gameObject.scene.name + " parent=" + (transform.parent != null ? transform.parent.name : "root"));
         BindSeedBankNetworkContext(SeedBankNetworkContextRegistry.Current);
         Application.runInBackground = true;
     }
@@ -74,6 +92,15 @@ public class OnlineNetworkClient : MonoBehaviour
 
     private void OnDestroy()
     {
+        // A duplicate scene instance is destroyed during NGO scene
+        // synchronization. It must never shut down the active session or
+        // unregister the persistent owner's callbacks.
+        if (!ReferenceEquals(Instance, this))
+            return;
+
+        if (LanNetworkSmokeOptions.Current != null)
+            Debug.LogWarning("[PAVO_LAN_SMOKE] ONLINE_CLIENT_OWNER_DESTROYED id=" + GetInstanceID());
+
         NetworkManager manager = NetworkManager.Singleton;
         bool clientOnlySession = manager != null && manager.IsClient && !manager.IsServer;
         bool relayClientPending = clientOnlySession &&
@@ -154,11 +181,24 @@ public class OnlineNetworkClient : MonoBehaviour
 
         manager.OnClientConnectedCallback += OnClientConnected;
         manager.OnClientDisconnectCallback += OnClientDisconnect;
+
+        if (LanNetworkSmokeOptions.Current != null)
+            Debug.Log("[PAVO_LAN_SMOKE] ONLINE_CLIENT_CALLBACK_REGISTERED owner=" + GetInstanceID() +
+                " singleton=" + (Instance != null ? Instance.GetInstanceID().ToString() : "missing") +
+                " manager=" + manager.GetInstanceID() + " active=" + isActiveAndEnabled +
+                " isServer=" + manager.IsServer + " isClient=" + manager.IsClient +
+                " localId=" + manager.LocalClientId);
     }
 
     private void UnregisterNetworkCallbacks()
     {
         var manager = NetworkManager.Singleton;
+
+        if (LanNetworkSmokeOptions.Current != null)
+            Debug.Log("[PAVO_LAN_SMOKE] ONLINE_CLIENT_CALLBACK_UNREGISTER owner=" + GetInstanceID() +
+                " singleton=" + (Instance != null ? Instance.GetInstanceID().ToString() : "missing") +
+                " manager=" + (manager != null ? manager.GetInstanceID().ToString() : "missing") +
+                " stack=" + System.Environment.StackTrace);
 
         if (manager == null)
             return;
@@ -170,6 +210,14 @@ public class OnlineNetworkClient : MonoBehaviour
     private bool ConfigureTransport(
         IPAddress ip,
         int port)
+    {
+        return ConfigureTransport(ip, port, LanTransportSecurity.SecurityDirectoryPath);
+    }
+
+    private bool ConfigureTransport(
+        IPAddress ip,
+        int port,
+        string securityDirectory)
     {
         var manager = NetworkManager.Singleton;
 
@@ -204,7 +252,7 @@ public class OnlineNetworkClient : MonoBehaviour
             return false;
         }
 
-        if (!LanTransportSecurity.TryConfigureDirectClient(transport, out string securityError))
+        if (!LanTransportSecurity.TryConfigureDirectClient(transport, securityDirectory, out string securityError))
         {
             Debug.LogError("[OnlineNetworkClient] LAN rechazado: " + securityError);
             return false;
@@ -215,6 +263,26 @@ public class OnlineNetworkClient : MonoBehaviour
             (ushort)port,
             "0.0.0.0");
 
+        if (!ValidateEncryptedTransport(manager, transport, "client-prestart"))
+            return false;
+
+        return true;
+    }
+
+    private static bool ValidateEncryptedTransport(
+        NetworkManager manager,
+        UnityTransport transport,
+        string role)
+    {
+        if (!LanTransportSecurity.TryValidateConfiguredTransport(manager, transport, out string error))
+        {
+            Debug.LogError("[OnlineNetworkClient] " + role + " rechazado: " + error);
+            return false;
+        }
+
+        if (LanNetworkSmokeOptions.Current != null)
+            Debug.Log("[PAVO_LAN_SMOKE] TRANSPORT_SECURITY role=" + role +
+                " id=" + transport.GetInstanceID() + " encryption=" + transport.UseEncryption);
         return true;
     }
 
@@ -222,6 +290,15 @@ public class OnlineNetworkClient : MonoBehaviour
         IPAddress ip,
         int port,
         string passWord)
+    {
+        return JoinGame(ip, port, passWord, LanTransportSecurity.SecurityDirectoryPath);
+    }
+
+    public bool JoinGame(
+        IPAddress ip,
+        int port,
+        string passWord,
+        string securityDirectory)
     {
         var gm = GameManager.Instance;
 
@@ -246,9 +323,7 @@ public class OnlineNetworkClient : MonoBehaviour
         if (gm.LocalPlayerSave == null)
             return false;
 
-        if (!ConfigureTransport(
-                ip,
-                port))
+        if (!ConfigureTransport(ip, port, securityDirectory))
         {
             return false;
         }
@@ -262,10 +337,6 @@ public class OnlineNetworkClient : MonoBehaviour
         PrepareConnection();
 
         RegisterNetworkCallbacks();
-
-        waitConnect =
-            StartCoroutine(
-                WaitLog());
 
         bool clientStarted;
         try
@@ -291,7 +362,18 @@ public class OnlineNetworkClient : MonoBehaviour
             return false;
         }
 
+        if (!ValidateEncryptedTransport(
+                manager,
+                manager.NetworkConfig.NetworkTransport as UnityTransport,
+                "client-poststart"))
+        {
+            CleanupFailedClientStart(manager);
+            return false;
+        }
+
         RegisterMessageHandler();
+
+        waitConnect = StartCoroutine(WaitLog());
 
         Debug.Log(
             $"[OnlineNetworkClient] Conectando a {ip}:{port}");
@@ -403,16 +485,15 @@ public class OnlineNetworkClient : MonoBehaviour
                     allocation,
                     RelayConnectionType));
 
+            if (!ValidateEncryptedTransport(manager, transport, "relay-client-prestart"))
+                return false;
+
             pendingPassword =
                 (passWord ?? "").Trim();
 
             PrepareConnection();
 
             RegisterNetworkCallbacks();
-
-            waitConnect =
-                StartCoroutine(
-                    WaitLog());
 
             if (!manager.StartClient())
             {
@@ -424,7 +505,18 @@ public class OnlineNetworkClient : MonoBehaviour
                 return false;
             }
 
+            if (!ValidateEncryptedTransport(
+                    manager,
+                    manager.NetworkConfig.NetworkTransport as UnityTransport,
+                    "relay-client-poststart"))
+            {
+                CleanupFailedClientStart(manager);
+                return false;
+            }
+
             RegisterMessageHandler();
+
+            waitConnect = StartCoroutine(WaitLog());
 
             Debug.Log(
                 $"[OnlineNetworkClient] Conectando mediante Relay. JoinCode={joinCode}");
@@ -479,6 +571,22 @@ public class OnlineNetworkClient : MonoBehaviour
         ulong clientId)
     {
         var manager = NetworkManager.Singleton;
+
+        if (LanNetworkSmokeOptions.WasRequested)
+            Debug.Log("[PAVO_LAN_SMOKE] ONLINE_CLIENT_CALLBACK_ENTRY owner=" + GetInstanceID() +
+                " singleton=" + (Instance != null ? Instance.GetInstanceID().ToString() : "missing") +
+                " manager=" + (manager != null ? manager.GetInstanceID().ToString() : "missing") +
+                " isServer=" + (manager != null && manager.IsServer) +
+                " isClient=" + (manager != null && manager.IsClient) +
+                " clientId=" + clientId + " localId=" + (manager != null ? manager.LocalClientId.ToString() : "missing"));
+
+        if (LanNetworkSmokeOptions.Current != null)
+            Debug.Log("[PAVO_LAN_SMOKE] ONLINE_CLIENT_CALLBACK_INVOKED owner=" + GetInstanceID() +
+                " singleton=" + (Instance != null ? Instance.GetInstanceID().ToString() : "missing") +
+                " manager=" + (manager != null ? manager.GetInstanceID().ToString() : "missing") +
+                " isServer=" + (manager != null && manager.IsServer) +
+                " isClient=" + (manager != null && manager.IsClient) +
+                " clientId=" + clientId + " localId=" + (manager != null ? manager.LocalClientId.ToString() : "missing"));
 
         if (manager == null ||
             manager.IsServer ||
@@ -1822,17 +1930,30 @@ public class OnlineNetworkClient : MonoBehaviour
         }
     }
 
-    private IEnumerator WaitLog()
+    private IEnumerator WaitLog(float timeoutSeconds = -1f)
     {
-        float timer =
-            Time.realtimeSinceStartup;
+        float effectiveTimeout = timeoutSeconds >= 0f ? timeoutSeconds : TransportConnectionTimeoutSeconds;
+        float deadline = Time.realtimeSinceStartup + effectiveTimeout;
+        bool ngoConnected = false;
 
+        // StartCoroutine runs the iterator's first MoveNext before assigning
+        // its returned Coroutine to waitConnect. Do not gate this loop on the
+        // handle; StopWaitConnect is responsible for explicit cancellation.
         while (
-            Time.realtimeSinceStartup - timer <= 15f &&
+            Time.realtimeSinceStartup <= deadline &&
             GameManager.Instance?.isOnline == false &&
-            waitConnect != null &&
             !connectionResponseReceived)
         {
+            NetworkManager manager = NetworkManager.Singleton;
+            if (!ngoConnected && manager != null && manager.IsConnectedClient)
+            {
+                // NGO raises its connected callback only after transport and
+                // scene synchronization. Do not spend the application-auth
+                // response budget while the host is still syncing scenes.
+                ngoConnected = true;
+                deadline = Time.realtimeSinceStartup + ConnectionResponseTimeoutSeconds;
+            }
+
             yield return null;
         }
 

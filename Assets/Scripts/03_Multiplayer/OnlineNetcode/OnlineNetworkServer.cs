@@ -15,6 +15,7 @@ using Unity.Networking.Transport.Relay;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
 {
@@ -86,7 +87,21 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogWarning("[OnlineNetworkServer] Duplicate authoritative server singleton rejected; keeping the persistent owner.");
+            enabled = false;
+            Destroy(gameObject);
+            return;
+        }
+
         Instance = this;
+        if (Application.isPlaying)
+        {
+            if (transform.parent != null)
+                transform.SetParent(null, true);
+            DontDestroyOnLoad(gameObject);
+        }
         BindSeedBankNetworkContext(SeedBankNetworkContextRegistry.Current);
 
         battlePlayerList ??= BattlePlayerList.Instance;
@@ -298,21 +313,83 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             ClearPlayerUI();
     }
 
+    private static bool ConfigureClientSceneSynchronization(NetworkManager manager)
+    {
+        if (manager == null || manager.SceneManager == null)
+        {
+            Debug.LogError("[OnlineNetworkServer] NetworkSceneManager is required for additive client synchronization.");
+            return false;
+        }
+
+        try
+        {
+            manager.SceneManager.SetClientSynchronizationMode(LoadSceneMode.Additive);
+            if (manager.SceneManager.ClientSynchronizationMode != LoadSceneMode.Additive)
+            {
+                Debug.LogError("[OnlineNetworkServer] NGO did not retain additive initial client scene synchronization.");
+                return false;
+            }
+
+            if (LanNetworkSmokeOptions.Current != null)
+                Debug.Log("[PAVO_LAN_SMOKE] SERVER_SCENE_SYNC_MODE=Additive");
+            return true;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[OnlineNetworkServer] Could not configure additive client scene synchronization: " + exception);
+            return false;
+        }
+    }
+
+    private static bool ValidateEncryptedTransport(
+        NetworkManager manager,
+        UnityTransport transport,
+        string role)
+    {
+        if (!LanTransportSecurity.TryValidateConfiguredTransport(manager, transport, out string error))
+        {
+            Debug.LogError("[OnlineNetworkServer] " + role + " rechazado: " + error);
+            return false;
+        }
+
+        if (LanNetworkSmokeOptions.Current != null)
+            Debug.Log("[PAVO_LAN_SMOKE] TRANSPORT_SECURITY role=" + role +
+                " id=" + transport.GetInstanceID() + " encryption=" + transport.UseEncryption);
+        return true;
+    }
+
     public System.Threading.Tasks.Task<bool> StartServer(
         IPAddress ip,
         int port,
         string password = "")
     {
-        return StartLocalServer(
-            ip,
-            port,
-            password);
+        return StartServer(ip, port, password, LanTransportSecurity.SecurityDirectoryPath, enableDiscovery: true);
+    }
+
+    public System.Threading.Tasks.Task<bool> StartServer(
+        IPAddress ip,
+        int port,
+        string password,
+        string securityDirectory,
+        bool enableDiscovery)
+    {
+        return StartLocalServer(ip, port, password, securityDirectory, enableDiscovery);
     }
 
     public System.Threading.Tasks.Task<bool> StartLocalServer(
         IPAddress ip,
         int port,
         string password = "")
+    {
+        return StartLocalServer(ip, port, password, LanTransportSecurity.SecurityDirectoryPath, enableDiscovery: true);
+    }
+
+    public System.Threading.Tasks.Task<bool> StartLocalServer(
+        IPAddress ip,
+        int port,
+        string password,
+        string securityDirectory,
+        bool enableDiscovery)
     {
         var gm = GameManager.Instance;
 
@@ -335,7 +412,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
         if (transport == null)
             return System.Threading.Tasks.Task.FromResult(false);
 
-        if (!LanTransportSecurity.TryConfigureDirectHost(transport, out string securityError))
+        if (!LanTransportSecurity.TryConfigureDirectHost(transport, securityDirectory, out string securityError))
         {
             Debug.LogError("[OnlineNetworkServer] LAN rechazado: " + securityError);
             return System.Threading.Tasks.Task.FromResult(false);
@@ -371,6 +448,12 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             (ushort)port,
             "0.0.0.0");
 
+        if (!ValidateEncryptedTransport(manager, transport, "host-prestart"))
+        {
+            ClearServerState(true);
+            return System.Threading.Tasks.Task.FromResult(false);
+        }
+
         bool hostStarted;
         try
         {
@@ -391,10 +474,27 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             return System.Threading.Tasks.Task.FromResult(false);
         }
 
+        if (!ValidateEncryptedTransport(manager, transport, "host-poststart"))
+        {
+            if (manager.IsListening)
+                manager.Shutdown();
+            ClearServerState(true);
+            return System.Threading.Tasks.Task.FromResult(false);
+        }
+
+        if (!ConfigureClientSceneSynchronization(manager))
+        {
+            if (manager.IsListening)
+                manager.Shutdown();
+            ClearServerState(true);
+            return System.Threading.Tasks.Task.FromResult(false);
+        }
+
         isServerOpen = true;
 
         InitializeHostPlayer();
-        StartDiscovery();
+        if (enableDiscovery)
+            StartDiscovery();
         UpdatePlayerLists();
 
         return System.Threading.Tasks.Task.FromResult(true);
@@ -472,6 +572,12 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
                     allocation,
                     RelayConnectionType));
 
+            if (!ValidateEncryptedTransport(manager, transport, "relay-host-prestart"))
+            {
+                ClearServerState(true);
+                return "";
+            }
+
             string joinCode =
                 await RelayService.Instance
                     .GetJoinCodeAsync(
@@ -482,6 +588,22 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
 
             if (!manager.StartHost())
             {
+                ClearServerState(true);
+                return "";
+            }
+
+            if (!ValidateEncryptedTransport(manager, transport, "relay-host-poststart"))
+            {
+                if (manager.IsListening)
+                    manager.Shutdown();
+                ClearServerState(true);
+                return "";
+            }
+
+            if (!ConfigureClientSceneSynchronization(manager))
+            {
+                if (manager.IsListening)
+                    manager.Shutdown();
                 ClearServerState(true);
                 return "";
             }

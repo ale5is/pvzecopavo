@@ -1,11 +1,14 @@
 ﻿script_path,type,base_types_or_interfaces_approx,line
 Assets/Editor/AddUserPresentationMigration.cs,AddUserPresentationMigration,,17
 Assets/Editor/BattleEntryPresentationMigration.cs,BattleEntryPresentationMigration,,16
+Assets/Editor/BattleEntryPresentationMigrationTests.cs,BattleEntryPresentationMigrationTests,,5
 Assets/Editor/BattlePlayerRosterShovelPresentationMigration.cs,BattlePlayerRosterShovelPresentationMigration,,16
 Assets/Editor/BigTitlePresentationMigration.cs,BigTitlePresentationMigration,,18
 Assets/Editor/BuildCI.cs,BuildCI,,17
-Assets/Editor/CameraPresentationSceneMigration.cs,CameraPresentationSceneMigration,,17
-Assets/Editor/CameraPresentationSceneMigration.cs,FakeWeatherPresentation,IWeatherWorldPresentation,350
+Assets/Editor/CameraPresentationSceneMigration.cs,CameraPresentationSceneMigration,,18
+Assets/Editor/CameraPresentationSceneMigration.cs,FakeWeatherPresentation,IWeatherWorldPresentation,513
+Assets/Editor/CameraPresentationSceneMigration.cs,FakeCameraVolumePresentation,ICameraVolumePresentation,523
+Assets/Editor/CameraPresentationSceneMigrationTests.cs,CameraPresentationSceneMigrationTests,,5
 Assets/Editor/ChatInputPresentationMigration.cs,ChatInputPresentationMigration,,17
 Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,ChatInputSeedBankCommandContextMigration,,7
 Assets/Editor/ChatTextHistoryPresentationPlayModeSmokeTest.cs,ChatTextHistoryPresentationPlayModeSmokeTest,,13
@@ -49,7 +52,7 @@ Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,GameManagerSeedB
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,TestPersistenceContext,ISeedBankPersistenceContext,10
 Assets/Editor/GameplayManagersInspectorMigration.cs,GameplayManagersInspectorMigration,,18
 Assets/Editor/GameplayManagersInspectorMigration.cs,ManagerEntry,,34
-Assets/Editor/GameplayPlacementCombatSmokeTest.cs,GameplayPlacementCombatSmokeTest,,20
+Assets/Editor/GameplayPlacementCombatSmokeTest.cs,GameplayPlacementCombatSmokeTest,,21
 Assets/Editor/GameplayUISceneMigration.cs,GameplayUISceneMigration,,18
 Assets/Editor/GameplayWorldSceneMigration.cs,GameplayWorldSceneMigration,,11
 Assets/Editor/GameSettingsStoreMigration.cs,GameSettingsStoreMigration,,11
@@ -63,6 +66,9 @@ Assets/Editor/GlovePresentationMigration.cs,SpriteBinding,,21
 Assets/Editor/GloveSeedBankContextMigration.cs,GloveSeedBankContextMigration,,7
 Assets/Editor/GoOtherMapPresentationMigration.cs,GoOtherMapPresentationMigration,,19
 Assets/Editor/GuestPlayerManagerSeedBankContextMigration.cs,GuestPlayerManagerSeedBankContextMigration,,7
+Assets/Editor/LanNetworkSmokeArchitectureMigration.cs,LanNetworkSmokeArchitectureMigration,,10
+Assets/Editor/LanNetworkSmokeArchitectureMigrationTests.cs,LanNetworkSmokeArchitectureMigrationTests,,5
+Assets/Editor/LanNetworkSmokeOptionsTests.cs,LanNetworkSmokeOptionsTests,,6
 Assets/Editor/LevelDefinitionCatalogMigration.cs,LevelDefinitionCatalogMigration,,18
 Assets/Editor/LevelDisplayPresentationMigration.cs,LevelDisplayPresentationMigration,,12
 Assets/Editor/LevelPresentationAdapterMigration.cs,LevelPresentationAdapterMigration,,11
@@ -84,17 +90,21 @@ Assets/Editor/MoreOptionPresentationMigration.cs,MoreOptionPresentationMigration
 Assets/Editor/MoreOptionPresentationMigration.cs,Binding,,31
 Assets/Editor/MultiplayerCodePresentationMigration.cs,MultiplayerCodePresentationMigration,,16
 Assets/Editor/MultiplayerCodePresentationMigration.cs,TestPresentation,IMultiplayerCodePresentation,372
-Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,MultiplayerConnectionArchitectureMigration,,17
-Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindings,,23
-Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindingsPreview,,1192
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,MultiplayerConnectionArchitectureMigration,,18
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindings,,24
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindingsPreview,,1323
 Assets/Editor/MultiplayerSceneMigration.cs,MultiplayerSceneMigration,,11
 Assets/Editor/MultiplayerSceneMigration.cs,FakePresentation,IMultiplayerScenePresentation,260
 Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerSessionServiceTestDouble,IMultiplayerSessionService,5
-Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerConnectionFeedbackTestDouble,IMultiplayerConnectionFeedback,67
-Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerCodePresentationTestDouble,IMultiplayerCodePresentation,86
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerConnectionFeedbackTestDouble,IMultiplayerConnectionFeedback,68
+Assets/Editor/MultiplayerSessionServiceTestDouble.cs,MultiplayerCodePresentationTestDouble,IMultiplayerCodePresentation,87
+Assets/Editor/NetworkManagerSingletonGuardMigration.cs,NetworkManagerSingletonGuardMigration,,11
+Assets/Editor/NetworkManagerSingletonGuardMigrationTests.cs,NetworkManagerSingletonGuardMigrationTests,,5
 Assets/Editor/NormalSpriteCatalogMigration.cs,NormalSpriteCatalogMigration,,14
 Assets/Editor/NormalSpriteCatalogMigration.cs,ReferenceRecord,,33
+Assets/Editor/OnlineNetworkClientDuplicateDestroyTests.cs,OnlineNetworkClientDuplicateDestroyTests,,5
 Assets/Editor/OnlineNetworkClientSeedBankContextMigration.cs,OnlineNetworkClientSeedBankContextMigration,,7
+Assets/Editor/OnlineNetworkServerDuplicateDestroyTests.cs,OnlineNetworkServerDuplicateDestroyTests,,5
 Assets/Editor/OnlineNetworkServerSeedBankContextMigration.cs,OnlineNetworkServerSeedBankContextMigration,,8
 Assets/Editor/OnlineSeedBankPresentationMigration.cs,OnlineSeedBankPresentationMigration,,16
 Assets/Editor/OnlineSeedBankPresentationMigration.cs,Binding,,20
@@ -107,6 +117,7 @@ Assets/Editor/OverPanelPresentationRegistryMigration.cs,OverPanelPresentationReg
 Assets/Editor/OverPanelPresentationRegistryMigration.cs,TestProvider,IOverPanelPresentation,24
 Assets/Editor/PlantCardPlacementContextMigration.cs,PlantCardPlacementContextMigration,,7
 Assets/Editor/PlantCardPlacementContextMigration.cs,TestContext,IPlantCardSeedBankContext,9
+Assets/Editor/PlantManagerRollingNutRegistryTests.cs,PlantManagerRollingNutRegistryTests,,7
 Assets/Editor/PlantManagerSeedBankContextMigration.cs,PlantManagerSeedBankContextMigration,,7
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,PlayerManagerSeedBankPresentationMigration,,7
 Assets/Editor/PlayerShowPresentationMigration.cs,PlayerShowPresentationMigration,,18
@@ -142,6 +153,8 @@ Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,SkyManagerPlantWeath
 Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,TestProvider,IPlantWeatherEffects,24
 Assets/Editor/StartButtonPresentationMigration.cs,StartButtonPresentationMigration,,18
 Assets/Editor/StartButtonPresentationMigration.cs,Binding,,22
+Assets/Editor/StartSceneManagerPresentationMigration.cs,StartSceneManagerPresentationMigration,,12
+Assets/Editor/StartSceneManagerPresentationMigrationTests.cs,StartSceneManagerPresentationMigrationTests,,5
 Assets/Editor/StatsManagerPresentationMigration.cs,StatsManagerPresentationMigration,,12
 Assets/Editor/StatsRecorderMigration.cs,StatsRecorderMigration,,12
 Assets/Editor/SwfManagerBootSceneMigration.cs,SwfManagerBootSceneMigration,,18
@@ -167,6 +180,7 @@ Assets/Scripts/00_Core/AudioManager.cs,AudioManager,"MonoBehaviour, ISkyWeatherA
 Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs,BattlePlayerRosterPresentationRegistry,,3
 Assets/Scripts/00_Core/Booty.cs,Booty,MonoBehaviour,5
 Assets/Scripts/00_Core/CameraControl.cs,CameraControl,MonoBehaviour,5
+Assets/Scripts/00_Core/CameraVolumePresentationRegistry.cs,CameraVolumePresentationRegistry,,4
 Assets/Scripts/00_Core/ChangeUser.cs,ChangeUser,MonoBehaviour,3
 Assets/Scripts/00_Core/ChatTextHistoryPresentationRegistry.cs,ChatTextHistoryPresentationRegistry,,7
 Assets/Scripts/00_Core/ChooseSave.cs,ChooseSave,"MonoBehaviour, IProfileSelectionPresentation",7
@@ -193,6 +207,7 @@ Assets/Scripts/00_Core/GuestPlayerSeedBankContextRegistry.cs,GuestPlayerSeedBank
 Assets/Scripts/00_Core/IAddUserPresentation.cs,IAddUserPresentation,,6
 Assets/Scripts/00_Core/IBattleEntryPresentation.cs,IBattleEntryPresentation,,4
 Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs,IBattlePlayerRosterPresentation,,8
+Assets/Scripts/00_Core/ICameraVolumePresentation.cs,ICameraVolumePresentation,,6
 Assets/Scripts/00_Core/IChatTextHistoryPresentation.cs,IChatTextHistoryPresentation,,6
 Assets/Scripts/00_Core/IChooserPresentation.cs,IChooserPresentation,,5
 Assets/Scripts/00_Core/IChooseSavePresentation.cs,IChooseSavePresentation,,4
@@ -249,11 +264,12 @@ Assets/Scripts/00_Core/ISeedBankVaseContext.cs,ISeedBankVaseContext,,6
 Assets/Scripts/00_Core/ISkyManagerNetworkCommands.cs,ISkyManagerNetworkCommands,,6
 Assets/Scripts/00_Core/ISkySpectatorState.cs,ISkySpectatorState,,4
 Assets/Scripts/00_Core/ISkyWeatherAudioCommands.cs,ISkyWeatherAudioCommands,,8
+Assets/Scripts/00_Core/IStartSceneManagerView.cs,IStartSceneManagerView,,3
 Assets/Scripts/00_Core/IStatsManagerView.cs,IStatsManagerView,,3
 Assets/Scripts/00_Core/IUIFocusOverlay.cs,IUIFocusOverlay,,4
 Assets/Scripts/00_Core/IWeatherPresentation.cs,IWeatherPresentation,,4
 Assets/Scripts/00_Core/IWeatherStateProvider.cs,IWeatherStateProvider,,4
-Assets/Scripts/00_Core/IWeatherWorldPresentation.cs,IWeatherWorldPresentation,,7
+Assets/Scripts/00_Core/IWeatherWorldPresentation.cs,IWeatherWorldPresentation,,6
 Assets/Scripts/00_Core/IWorldLightingPresentation.cs,IWorldLightingPresentation,,1
 Assets/Scripts/00_Core/IZombiePlacementContext.cs,IZombiePlacementContext,,4
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,LegacyWindowsStorageMigrator,,9
@@ -272,7 +288,7 @@ Assets/Scripts/00_Core/OutChatMessagePresentationRegistry.cs,OutChatMessagePrese
 Assets/Scripts/00_Core/OverPanelPresentationRegistry.cs,OverPanelPresentationRegistry,,8
 Assets/Scripts/00_Core/PerformanceMode.cs,PerformanceMode,,9
 Assets/Scripts/00_Core/PerformanceMode.cs,ParticleState,,11
-Assets/Scripts/00_Core/PlantManager.cs,PlantManager,"MonoBehaviour, IPlantWeatherEffects",5
+Assets/Scripts/00_Core/PlantManager.cs,PlantManager,"MonoBehaviour, IPlantWeatherEffects",6
 Assets/Scripts/00_Core/PlantManagerSeedBankContextRegistry.cs,PlantManagerSeedBankContextRegistry,,6
 Assets/Scripts/00_Core/PlantWeatherEffectsRegistry.cs,PlantWeatherEffectsRegistry,,7
 Assets/Scripts/00_Core/PlayerManagerSeedBankContextRegistry.cs,PlayerManagerSeedBankContextRegistry,,6
@@ -288,7 +304,8 @@ Assets/Scripts/00_Core/SeedBankResourceAnchorRegistry.cs,SeedBankResourceAnchorR
 Assets/Scripts/00_Core/SeedBankSettingsContextRegistry.cs,SeedBankSettingsContextRegistry,,6
 Assets/Scripts/00_Core/SeedBankVaseContextRegistry.cs,SeedBankVaseContextRegistry,,6
 Assets/Scripts/00_Core/SkyManagerGameplayPortsRegistry.cs,SkyManagerGameplayPortsRegistry,,4
-Assets/Scripts/00_Core/StartSceneManager.cs,StartSceneManager,MonoBehaviour,3
+Assets/Scripts/00_Core/StartSceneManager.cs,StartSceneManager,MonoBehaviour,4
+Assets/Scripts/00_Core/StartSceneManagerPresentationAdapter.cs,StartSceneManagerPresentationAdapter,"MonoBehaviour, IStartSceneManagerView",4
 Assets/Scripts/00_Core/StatsManager.cs,StatsManager,MonoBehaviour,8
 Assets/Scripts/00_Core/StatsManagerPresentationAdapter.cs,StatsManagerPresentationAdapter,"MonoBehaviour, IStatsManagerView",4
 Assets/Scripts/00_Core/StatsRecorder.cs,StatsRecorder,,9
@@ -576,6 +593,7 @@ Assets/Scripts/01_Gameplay/Plants/Wintermelon.cs,Wintermelon,BulletPult,5
 Assets/Scripts/01_Gameplay/Plants/WinterMelonpult.cs,WinterMelonpult,PlantBase,3
 Assets/Scripts/01_Gameplay/World/BackSwamp.cs,BackSwamp,MapBase,6
 Assets/Scripts/01_Gameplay/World/BackYard.cs,BackYard,MapBase,6
+Assets/Scripts/01_Gameplay/World/CameraVolumePresentationAdapter.cs,CameraVolumePresentationAdapter,"MonoBehaviour, ICameraVolumePresentation",5
 Assets/Scripts/01_Gameplay/World/Cloud.cs,Cloud,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/Crater.cs,Crater,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,CustomMapPanel,MonoBehaviour,8
@@ -631,7 +649,7 @@ Assets/Scripts/01_Gameplay/World/SwampFront.cs,SwampFront,MapBase,6
 Assets/Scripts/01_Gameplay/World/SwampStone.cs,SwampStone,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/World/Timetable.cs,Timetable,"MonoBehaviour, IMapFocusPresentation",7
 Assets/Scripts/01_Gameplay/World/Vase.cs,Vase,MonoBehaviour,6
-Assets/Scripts/01_Gameplay/World/WeatherWorldPresentationAdapter.cs,WeatherWorldPresentationAdapter,"MonoBehaviour, IWeatherWorldPresentation",8
+Assets/Scripts/01_Gameplay/World/WeatherWorldPresentationAdapter.cs,WeatherWorldPresentationAdapter,"MonoBehaviour, IWeatherWorldPresentation",7
 Assets/Scripts/01_Gameplay/World/WorldLightingPresentationAdapter.cs,WorldLightingPresentationAdapter,"MonoBehaviour, IWorldLightingPresentation",4
 Assets/Scripts/01_Gameplay/Zombies/BalloonZombie.cs,BalloonZombie,ZombieBase,4
 Assets/Scripts/01_Gameplay/Zombies/BloverZombie.cs,BloverZombie,PlantZombie,4
@@ -672,7 +690,7 @@ Assets/Scripts/01_Gameplay/Zombies/PaperZombie.cs,PaperZombie,ZombieBase,4
 Assets/Scripts/01_Gameplay/Zombies/PeaShooterZombie.cs,PeaShooterZombie,PlantZombie,3
 Assets/Scripts/01_Gameplay/Zombies/PlantZombie.cs,PlantZombie,ZombieBase,6
 Assets/Scripts/01_Gameplay/Zombies/PogoZombie.cs,PogoZombie,ZombieBase,5
-Assets/Scripts/01_Gameplay/Zombies/Polevaulter.cs,Polevaulter,ZombieBase,4
+Assets/Scripts/01_Gameplay/Zombies/Polevaulter.cs,Polevaulter,ZombieBase,5
 Assets/Scripts/01_Gameplay/Zombies/PvPTarget.cs,PvPTarget,ZombieBase,5
 Assets/Scripts/01_Gameplay/Zombies/RepeaterZombie.cs,RepeaterZombie,PlantZombie,3
 Assets/Scripts/01_Gameplay/Zombies/RoadrollerZombie.cs,RoadrollerZombie,ZombieBase,4
@@ -759,14 +777,18 @@ Assets/Scripts/03_Multiplayer/OnlineNetcode/EditorNullReferenceDetector.cs,Edito
 Assets/Scripts/03_Multiplayer/OnlineNetcode/HostButtonOnline.cs,HostButtonOnline,MonoBehaviour,5
 Assets/Scripts/03_Multiplayer/OnlineNetcode/ICodeUIPresentation.cs,ICodeUIPresentation,,4
 Assets/Scripts/03_Multiplayer/OnlineNetcode/JoinButtonOnline.cs,JoinButtonOnline,MonoBehaviour,5
-Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,LanTransportSecurity,,11
+Assets/Scripts/03_Multiplayer/OnlineNetcode/LanNetworkSmokeOptions.cs,LanNetworkSmokeOptions,,12
+Assets/Scripts/03_Multiplayer/OnlineNetcode/LanNetworkSmokeRunner.cs,LanNetworkSmokeRunner,MonoBehaviour,18
+Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs,LanTransportSecurity,,12
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,MultiplayerSessionService,"MonoBehaviour, IMultiplayerSessionService",14
 Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,MultiplayerUI,MonoBehaviour,6
+Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkManagerSingletonGuard.cs,NetworkManagerSingletonGuard,MonoBehaviour,11
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineMessage.cs,OnlineMessage,INetworkSerializable,3
 Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs,OnlineNetworkClient,MonoBehaviour,15
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands",19
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ReconnectCredential,,62
-Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,MessageRateWindow,,70
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,OnlineNetworkServer,"NetworkBehaviour, ISkyManagerNetworkCommands",20
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,ReconnectCredential,,63
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,MessageRateWindow,,71
+Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs,OnlineNetworkServerSingletonGuard,MonoBehaviour,13
 Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,UnityServicesInitializer,MonoBehaviour,6
 Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs,LoadLVBagValidator,,9
 Assets/Scripts/03_Multiplayer/local/Control/GuestControlProfile.cs,GuestControlProfile,,13

@@ -62,6 +62,7 @@ Assets/Scenes/CameraPresentation.unity,335,Main Camera,335,Main Camera,0,0,MonoB
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,335,Main Camera,0,0,MonoBehaviour,,1,0
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,335,Main Camera,0,0,MonoBehaviour,,1,0
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,335,Main Camera,0,0,MonoBehaviour,Assets/Scripts/01_Gameplay/World/WeatherWorldPresentationAdapter.cs,1,0
+Assets/Scenes/CameraPresentation.unity,335,Main Camera,335,Main Camera,0,0,MonoBehaviour,Assets/Scripts/01_Gameplay/World/CameraVolumePresentationAdapter.cs,1,0
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,369,SlotMachine_base,3,1796,Transform,,1,0
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,369,SlotMachine_base,3,1796,SpriteRenderer,,1,0
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,384,Card1sub,3,1665,Transform,,1,0
@@ -923,6 +924,7 @@ Assets/Scenes/FrontendCatalog.unity,1386,AwardScene,1340,Mask,2,1986,Transform,,
 Assets/Scenes/FrontendCatalog.unity,1386,AwardScene,1340,Mask,2,1986,UnityClassID:331,,1,0
 Assets/Scenes/FrontendCatalog.unity,1357,StartScenes,1357,StartScenes,0,0,Transform,,1,0
 Assets/Scenes/FrontendCatalog.unity,1357,StartScenes,1357,StartScenes,0,0,MonoBehaviour,Assets/Scripts/00_Core/StartSceneManager.cs,1,0
+Assets/Scenes/FrontendCatalog.unity,1357,StartScenes,1357,StartScenes,0,0,MonoBehaviour,Assets/Scripts/00_Core/StartSceneManagerPresentationAdapter.cs,1,0
 Assets/Scenes/FrontendCatalog.unity,1357,StartScenes,1361,SelectorScreen_Help1,2,1604,Transform,,1,0
 Assets/Scenes/FrontendCatalog.unity,1357,StartScenes,1361,SelectorScreen_Help1,2,1604,BoxCollider2D,,1,0
 Assets/Scenes/FrontendCatalog.unity,1357,StartScenes,1361,SelectorScreen_Help1,2,1604,SpriteRenderer,,1,0
@@ -5044,6 +5046,7 @@ Assets/Scenes/Multiplayer.unity,1183225678,ServerOnlineClient,1183225678,ServerO
 Assets/Scenes/Multiplayer.unity,1604552142,ServerOnlineHost,1604552142,ServerOnlineHost,0,0,MonoBehaviour,,1,0
 Assets/Scenes/Multiplayer.unity,1604552142,ServerOnlineHost,1604552142,ServerOnlineHost,0,0,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs,1,0
 Assets/Scenes/Multiplayer.unity,1604552142,ServerOnlineHost,1604552142,ServerOnlineHost,0,0,Transform,,1,0
+Assets/Scenes/Multiplayer.unity,1604552142,ServerOnlineHost,1604552142,ServerOnlineHost,0,0,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs,1,0
 Assets/Scenes/Multiplayer.unity,2011623054,GameObject,2011623054,GameObject,0,0,MonoBehaviour,Assets/Scripts/03_Multiplayer/local/GuestPlayerManager.cs,1,0
 Assets/Scenes/Multiplayer.unity,2011623054,GameObject,2011623054,GameObject,0,0,Transform,,1,0
 Assets/Scenes/Multiplayer.unity,975,MultiplayerScene,2014806294,MultiplayerOnlineStick,1,1886,Transform,,1,0
@@ -5052,6 +5055,7 @@ Assets/Scenes/Multiplayer.unity,2117112843,ServerOnlineManager,2117112843,Server
 Assets/Scenes/Multiplayer.unity,2117112843,ServerOnlineManager,2117112843,ServerOnlineManager,0,0,MonoBehaviour,,1,0
 Assets/Scenes/Multiplayer.unity,2117112843,ServerOnlineManager,2117112843,ServerOnlineManager,0,0,MonoBehaviour,,1,0
 Assets/Scenes/Multiplayer.unity,2117112843,ServerOnlineManager,2117112843,ServerOnlineManager,0,0,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs,1,0
+Assets/Scenes/Multiplayer.unity,2117112843,ServerOnlineManager,2117112843,ServerOnlineManager,0,0,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkManagerSingletonGuard.cs,1,0
 Assets/Scenes/PrototypeStaging.unity,1219,New,240,Icecone,1,1966,Transform,,0,0
 Assets/Scenes/PrototypeStaging.unity,1219,New,240,Icecone,1,1966,Rigidbody2D,,0,0
 Assets/Scenes/PrototypeStaging.unity,1219,New,240,Icecone,1,1966,UnityClassID:70,,0,0

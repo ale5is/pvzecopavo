@@ -112,7 +112,11 @@ public class GameManager : MonoBehaviour
     private string GetCustomContentPath(string category)
     {
         string root;
-        if (IsMobilePlatform || IsWindowsPlayer)
+        if (LanNetworkSmokeOptions.Current != null)
+        {
+            root = SavePath;
+        }
+        else if (IsMobilePlatform || IsWindowsPlayer)
         {
             root = Application.persistentDataPath;
         }
@@ -220,8 +224,36 @@ public class GameManager : MonoBehaviour
         BindExistingSeedBankPersistenceContext();
         BindExistingProfileSelectionPresentation();
 
-        MigrateLegacyWindowsStorage();
-        SavePath = SaveRootPath;
+        LanNetworkSmokeOptions lanSmokeOptions = LanNetworkSmokeOptions.Current;
+        if (LanNetworkSmokeOptions.WasRequested && lanSmokeOptions == null)
+        {
+            legacyStorageMigrationReady = false;
+            legacyStorageMigrationError = LanNetworkSmokeOptions.StartupError ??
+                "LAN smoke command-line configuration was not initialized.";
+            SavePath = string.Empty;
+            lastSavePath = string.Empty;
+            Debug.LogError("[PAVO_LAN_SMOKE] STARTUP_BLOCKED " + legacyStorageMigrationError);
+        }
+        else if (lanSmokeOptions != null)
+        {
+            try
+            {
+                SavePath = lanSmokeOptions.SaveDirectory;
+                Directory.CreateDirectory(SavePath);
+                lastSavePath = string.Empty;
+            }
+            catch (Exception exception)
+            {
+                legacyStorageMigrationReady = false;
+                legacyStorageMigrationError = "Could not create the isolated LAN smoke save directory: " + exception.Message;
+                Debug.LogError("[GameManager] " + legacyStorageMigrationError);
+            }
+        }
+        else
+        {
+            MigrateLegacyWindowsStorage();
+            SavePath = SaveRootPath;
+        }
 
         isAndroid =
             Application.platform == RuntimePlatform.Android;
@@ -335,6 +367,15 @@ public class GameManager : MonoBehaviour
     {
         StartupProgress = 0.05f;
 
+        if (LanNetworkSmokeOptions.WasRequested && LanNetworkSmokeOptions.Current == null)
+        {
+            Debug.LogError("[PAVO_LAN_SMOKE] STARTUP_FAILED " +
+                (LanNetworkSmokeOptions.StartupError ?? "Invalid LAN smoke configuration."));
+            StartupProgress = 1f;
+            Application.Quit(1);
+            yield break;
+        }
+
         while (FrontendCatalogSceneBootstrap.IsRequired &&
                !FrontendCatalogSceneBootstrap.IsReady &&
                string.IsNullOrEmpty(FrontendCatalogSceneBootstrap.LoadError))
@@ -349,6 +390,39 @@ public class GameManager : MonoBehaviour
                 "[GameManager] Startup blocked because a required additive scene did not load: " +
                 FrontendCatalogSceneBootstrap.LoadError);
             StartupProgress = 1f;
+            yield break;
+        }
+
+        LanNetworkSmokeOptions lanSmokeOptions = LanNetworkSmokeOptions.Current;
+        if (lanSmokeOptions != null)
+        {
+            if (!legacyStorageMigrationReady || string.IsNullOrWhiteSpace(SavePath))
+            {
+                Debug.LogError(
+                    "[PAVO_LAN_SMOKE] STARTUP_FAILED isolated save root is unavailable: " +
+                    legacyStorageMigrationError);
+                StartupProgress = 1f;
+                yield break;
+            }
+
+            LocalPlayerSave = new UserSave
+            {
+                playerName = lanSmokeOptions.PlayerName,
+                VersionCode = VersionCode,
+                CmdEnable = false
+            };
+            CurrLvSeries = null;
+            StatsAcvSave = new StatsAndAcvSave();
+            lastSavePath = string.Empty;
+            HostName = LocalPlayerSave.playerName;
+            StartupProgress = 1f;
+            IsStartupReady = true;
+
+            Debug.Log(
+                "[PAVO_LAN_SMOKE] STARTUP_READY role=" + lanSmokeOptions.Role +
+                " name=" + LocalPlayerSave.playerName +
+                " saveRoot=" + SavePath +
+                " lastSavePath=empty persistence=ephemeral");
             yield break;
         }
 

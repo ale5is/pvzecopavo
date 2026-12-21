@@ -1,4 +1,5 @@
 using System.IO;
+using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 
@@ -91,6 +92,23 @@ public static class LanTransportSecurity
     {
         if (transport != null)
             transport.UseEncryption = true;
+    }
+
+    public static bool TryValidateConfiguredTransport(
+        NetworkManager manager,
+        UnityTransport transport,
+        out string error)
+    {
+        error = null;
+        if (manager == null)
+            return Fail("NetworkManager no está disponible.", out error);
+        if (transport == null)
+            return Fail("UnityTransport no está disponible.", out error);
+        if (!ReferenceEquals(manager.NetworkConfig.NetworkTransport, transport))
+            return Fail("NetworkManager no utiliza la misma instancia UnityTransport configurada para DTLS.", out error);
+        if (!transport.UseEncryption)
+            return Fail("UnityTransport no mantiene DTLS habilitado.", out error);
+        return true;
     }
 
     private static bool TryReadPem(

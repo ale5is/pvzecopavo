@@ -76,6 +76,8 @@ public static class ProjectAuditRunner
             Pavo.EditorAudit.SceneOwnershipReferenceAudit.RunForCurrentProject();
             Pavo.EditorAudit.MultiplayerCodePresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.MultiplayerConnectionArchitectureMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.LanNetworkSmokeArchitectureMigration.ValidateCurrentProject();
+            Pavo.EditorAudit.NetworkManagerSingletonGuardMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GlobalEffectStateServiceMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SkyManagerGameplayPortsMigration.ValidateCurrentProject();
             Pavo.EditorAudit.GameManagerChooseSavePresentationMigration.ValidateCurrentProject();

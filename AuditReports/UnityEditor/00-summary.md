@@ -1,11 +1,11 @@
 ﻿# PvZ full project audit
 
-Generated UTC: 2026-12-20T15:32:14.1183752Z
+Generated UTC: 2026-12-21T03:22:45.5453254Z
 Unity: 2022.3.62f3
 Read-only: yes. No project assets are modified.
 
 ## Inventory
-- MonoScripts: 774
+- MonoScripts: 796
 - AnimationClips: 416
 - AnimatorControllers: 155
 - Prefabs: 250
@@ -14,7 +14,7 @@ Read-only: yes. No project assets are modified.
 - Scenes: 13
 
 ## Script static index
-- C# files indexed: 774
+- C# files indexed: 796
 - Static index includes declarations, Unity lifecycle callbacks, reflection, dynamic dispatch and serialization attributes.
 
 - Animation clips inspected for AnimationEvents: 416
@@ -28,7 +28,7 @@ Read-only: yes. No project assets are modified.
 
 ## FrontendCatalog additive scene migration
 - Eight frontend roots moved to additive scene; no duplicates in level0: PASS.
-- Components inspected in moved roots: 958; Missing Scripts: 0.
+- Components inspected in moved roots: 959; Missing Scripts: 0.
 - FrontendCatalog is enabled in Build Settings: PASS.
 - 1,314 persistent fileIDs, 3 transient MeshFilters and 1,656 serialized references verified across disk reload: PASS.
 - Runtime additive loader and GameManager startup gate: PASS.

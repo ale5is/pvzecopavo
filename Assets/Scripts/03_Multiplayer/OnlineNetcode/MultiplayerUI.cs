@@ -68,7 +68,7 @@ public class MultiplayerUI : MonoBehaviour
     private void OnDisable()
     {
         UnsubscribeConnectionEvents();
-        InvalidatePendingViewOperations();
+        InvalidatePendingViewOperations(preserveConnectedClientDuringSceneTransition: true);
     }
 
     private void OnEnable()
@@ -79,7 +79,7 @@ public class MultiplayerUI : MonoBehaviour
     private void OnDestroy()
     {
         UnsubscribeConnectionEvents();
-        InvalidatePendingViewOperations();
+        InvalidatePendingViewOperations(preserveConnectedClientDuringSceneTransition: true);
         if (Instance == this)
             Instance = null;
     }
@@ -534,7 +534,7 @@ public class MultiplayerUI : MonoBehaviour
             OpenJoinCanvas();
     }
 
-    private void InvalidatePendingViewOperations()
+    private void InvalidatePendingViewOperations(bool preserveConnectedClientDuringSceneTransition = false)
     {
         connectionViewGeneration++;
 
@@ -548,7 +548,11 @@ public class MultiplayerUI : MonoBehaviour
         if (isJoiningLocalGame)
         {
             isJoiningLocalGame = false;
-            SessionService?.CancelPendingClientJoin();
+            if (!preserveConnectedClientDuringSceneTransition ||
+                SessionService?.IsTransportConnectedAwaitingApplicationHandshake != true)
+                SessionService?.CancelPendingClientJoin();
+            else if (LanNetworkSmokeOptions.Current != null)
+                Debug.Log("[PAVO_LAN_SMOKE] UI_PRESERVE_PENDING_CLIENT_JOIN reason=ngo_scene_transition");
         }
 
         if (isCreatingRelayGame)
@@ -562,7 +566,9 @@ public class MultiplayerUI : MonoBehaviour
         {
             isJoiningRelayGame = false;
             relayJoinAttemptGeneration++;
-            SessionService?.CancelPendingClientJoin();
+            if (!preserveConnectedClientDuringSceneTransition ||
+                SessionService?.IsTransportConnectedAwaitingApplicationHandshake != true)
+                SessionService?.CancelPendingClientJoin();
         }
     }
 }

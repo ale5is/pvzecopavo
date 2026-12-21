@@ -170,7 +170,7 @@ class MoreOptionPresentationMigrationTests(unittest.TestCase):
         self.assertIn("SetPanel.SetQuickChatGroupActive(SetPanel.OpenQuickChat)", open_battle.group("body"))
         self.assertLess(
             open_battle.group("body").index("SetPanel.SetQuickChatGroupActive(SetPanel.OpenQuickChat)"),
-            open_battle.group("body").index("BattleUI.SetActive(true)"),
+            open_battle.group("body").index("SetBattleRootActive(true)"),
         )
         self.assertIn('File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs")', self.validator)
         self.assertIn("Regex.IsMatch(uiManagerBlock, @\"(?m)^  QuickChatGroup:\")", self.validator)

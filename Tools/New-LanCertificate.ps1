@@ -6,10 +6,6 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-if ($PSVersionTable.PSVersion.Major -lt 7) {
-    throw 'Use PowerShell 7+ to generate the LAN DTLS certificate.'
-}
-
 $directory = [System.IO.Path]::GetFullPath($OutputDirectory)
 $certificatePath = Join-Path $directory 'lan-server-cert.pem'
 $privateKeyPath = Join-Path $directory 'lan-server-key.pem'
@@ -24,7 +20,14 @@ if ($LASTEXITCODE -ne 0) {
     throw 'Could not restrict LAN security directory permissions with icacls; no private key was written.'
 }
 
-$rsa = [System.Security.Cryptography.RSA]::Create(3072)
+if ($PSVersionTable.PSVersion.Major -ge 7) {
+    $rsa = [System.Security.Cryptography.RSA]::Create(3072)
+}
+else {
+    # Windows PowerShell 5.1 runs on .NET Framework, which has CertificateRequest
+    # and CNG but not the newer Export*Pem helpers used by PowerShell 7.
+    $rsa = New-Object System.Security.Cryptography.RSACng(3072)
+}
 $certificate = $null
 try {
     $subject = 'CN=pavo-lan-host'
@@ -58,11 +61,28 @@ try {
     $certificate = $request.CreateSelfSigned($notBefore, $notAfter)
 
     $encoding = [System.Text.UTF8Encoding]::new($false)
-    [System.IO.File]::WriteAllText($certificatePath, $certificate.ExportCertificatePem(), $encoding)
-    [System.IO.File]::WriteAllText($privateKeyPath, $rsa.ExportPkcs8PrivateKeyPem(), $encoding)
+    if ($PSVersionTable.PSVersion.Major -ge 7) {
+        $certificatePem = $certificate.ExportCertificatePem()
+        $privateKeyPem = $rsa.ExportPkcs8PrivateKeyPem()
+    }
+    else {
+        $certificateDer = $certificate.Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Cert)
+        $privateKeyDer = $rsa.Key.Export([System.Security.Cryptography.CngKeyBlobFormat]::Pkcs8PrivateBlob)
+        $certificateBody = [Convert]::ToBase64String($certificateDer, [System.Base64FormattingOptions]::InsertLineBreaks)
+        $privateKeyBody = [Convert]::ToBase64String($privateKeyDer, [System.Base64FormattingOptions]::InsertLineBreaks)
+        $certificatePem = "-----BEGIN CERTIFICATE-----`n$certificateBody`n-----END CERTIFICATE-----`n"
+        $privateKeyPem = "-----BEGIN PRIVATE KEY-----`n$privateKeyBody`n-----END PRIVATE KEY-----`n"
+    }
+    [System.IO.File]::WriteAllText($certificatePath, $certificatePem, $encoding)
+    [System.IO.File]::WriteAllText($privateKeyPath, $privateKeyPem, $encoding)
 
-    $fingerprint = [Convert]::ToHexString(
-        [System.Security.Cryptography.SHA256]::HashData($certificate.RawData))
+    $sha256 = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $fingerprint = [BitConverter]::ToString($sha256.ComputeHash($certificate.RawData)).Replace('-', '')
+    }
+    finally {
+        $sha256.Dispose()
+    }
     Write-Output "Created LAN host certificate: $certificatePath"
     Write-Output "Created protected private key: $privateKeyPath"
     Write-Output "Server common name: pavo-lan-host"

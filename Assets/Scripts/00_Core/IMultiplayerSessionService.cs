@@ -29,6 +29,7 @@ public interface IMultiplayerSessionService
     event Action ConnectionConfirmRequested;
     bool IsOnline { get; }
     bool CanStartSession { get; }
+    bool IsTransportConnectedAwaitingApplicationHandshake { get; }
     IEnumerator FetchPublicIpAddress(Action<string> onSuccess, Action<string> onFailure);
     void CancelPublicIpAddress();
     Task<MultiplayerSessionResult> StartLocalHostAsync(int port, string password);

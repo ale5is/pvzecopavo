@@ -133,3 +133,21 @@ Post-build validation on the same source state:
 A Windows Player startup smoke was also run from the sandbox without `-nographics`: the process stayed alive for 25 seconds, created a Direct3D 11 device on `AMD Radeon(TM) Graphics`, initialized `Windows.Gaming.Input` and PhysX, and logged successful Unity Services initialization. No exception/error lines were found in that startup log. The process was then stopped intentionally. This proves the built Player can initialize the real GPU/input runtime; the window was hidden and no visual scene inspection, user input, or gameplay interaction was performed. Log: `Logs/windows-player-gpu-startup.log` in the sandbox.
 
 These are compilation, packaging, static-audit and Editor test results, not a visual Player/device acceptance. The test invokes the Animator callback and projectile trigger callback directly and calls the registered UI/award confirmation handlers; it does not simulate a physical pointer click, a real physics-frame collision, or visually play the Animator. No Android device was connected, and real Windows rendering, complete wave progression and two-Player LAN/Relay remain unverified. The APK is a sandbox validation artifact, not a distributable release.
+
+## Two-process Windows Player LAN/DTLS smoke — 2026-12-21
+
+Unity `2022.3.62f3` built the current `refactor/architecture-audit` working tree with `PavoPvZ.Editor.BuildCI.BuildWindows`:
+
+| Artifact | Result |
+|---|---|
+| Windows x64 Player | Succeeded; 0 errors, 12 warnings; 350,515,865 bytes reported |
+| `Builds/Windows/PAVOPVZ.exe` | 666,624 bytes; SHA-256 `4786BADDB8750DEEC6DE768F86ED0FBFF3B633AD398E08A944300C2CB3E8F936` |
+| `PAVOPVZ_Data/Managed/Assembly-CSharp.dll` | 1,507,840 bytes; SHA-256 `9839AA0A0146AA55D45BDBBECF030E8CA4AC235B723B43B533A7E924E23929BD` |
+
+`Tools/Run-LanNetworkSmoke.ps1` then launched two independent Windows Player processes on UDP loopback port `17777` with isolated nonce-owned save/security roots. Result: **PASS**. The host observed both local clients and the unique peer player name; the client observed `ConnectionEstablished` and `GameManager.isOnline`; DTLS stayed enabled after both `StartHost` and `StartClient`; NGO additive synchronization reused the ten preloaded scenes and retained one owner per NetworkManager/session/client/server service. Both save roots remained file-free, the client received only the public PEM certificate, both processes exited with code 0, and the temporary private key/root were removed after success.
+
+The certificate generator was also exercised under Windows PowerShell 5.1: it produced a 3072-bit RSA certificate/key pair, the PKCS#8 private key imported through CNG, and its public modulus matched the certificate. This removes the previous OpenSSL/PowerShell 7 requirement for the local smoke runner.
+
+Post-change Editor validation: `ProjectAuditRunner.RunBatch` exited successfully; 785 MonoScripts, 250/250 prefabs, 13/13 scenes, 0 Missing Scripts, 2 known legacy SWF references, 427 AnimationEvents with 0 unresolved method candidates, and 186 persistent UnityEvents with 0 unresolved public target methods. Strict gates: DTO 28/28, `LoadLVBag` 15/15, storage 6/6, LAN/Relay transport configuration 4/4, Renderer2D/TMP/FTRuntime PASS. Focused LAN options/architecture tests passed 14/14; duplicate client/server tests passed 2/2. The unfiltered EditMode run in the primary checkout was 25/27: its two remaining PlayMode smoke tests correctly refused to run without the explicit disposable-sandbox environment variable; they are not counted as code regressions.
+
+This validates a two-process Windows loopback LAN session, not a second physical device/subnet, firewall traversal, a linked Unity Relay project, reconnect/chat/PvP, visual gameplay acceptance, Android device behavior, or migration interruption under `Program Files`. The full Python Tools suite was not rerun in this pass because no Python interpreter was available in the execution environment; earlier Python results remain historical.

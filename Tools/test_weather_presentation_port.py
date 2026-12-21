@@ -26,6 +26,9 @@ class WeatherPresentationPortTests(unittest.TestCase):
         cls.world_interface = (ROOT / "Assets/Scripts/00_Core/IWeatherWorldPresentation.cs").read_text(encoding="utf-8")
         cls.world_registry = (ROOT / "Assets/Scripts/00_Core/WeatherWorldPresentationRegistry.cs").read_text(encoding="utf-8")
         cls.world_adapter = (ROOT / "Assets/Scripts/01_Gameplay/World/WeatherWorldPresentationAdapter.cs").read_text(encoding="utf-8")
+        cls.camera_volume_contract = (ROOT / "Assets/Scripts/00_Core/ICameraVolumePresentation.cs").read_text(encoding="utf-8")
+        cls.camera_volume_registry = (ROOT / "Assets/Scripts/00_Core/CameraVolumePresentationRegistry.cs").read_text(encoding="utf-8")
+        cls.camera_volume_adapter = (ROOT / "Assets/Scripts/01_Gameplay/World/CameraVolumePresentationAdapter.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/WeatherPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.audio_contract = (ROOT / "Assets/Scripts/00_Core/ISkyWeatherAudioCommands.cs").read_text(encoding="utf-8")
         cls.audio_manager = (ROOT / "Assets/Scripts/00_Core/AudioManager.cs").read_text(encoding="utf-8")
@@ -69,7 +72,18 @@ class WeatherPresentationPortTests(unittest.TestCase):
         for field, property_name in (("normalLightning", "NormalLightning"), ("scrollFog", "ScrollFog"), ("rainParticle", "RainParticle"), ("snowParticle", "SnowParticle"), ("hailParticle", "HailParticle")):
             self.assertIn(field, self.world_adapter)
             self.assertIn(property_name, self.world_interface)
+        self.assertNotIn("Volume", self.world_interface)
+        self.assertNotIn("volume", self.world_adapter)
         self.assertIn("WeatherWorldPresentationRegistry.Current", self.sky)
+
+    def test_camera_volume_is_a_separate_camera_owned_capability(self):
+        self.assertIn("public interface ICameraVolumePresentation", self.camera_volume_contract)
+        self.assertIn("Volume Volume { get; }", self.camera_volume_contract)
+        self.assertIn("MonoBehaviour, ICameraVolumePresentation", self.camera_volume_adapter)
+        self.assertIn("[SerializeField] private Volume volume", self.camera_volume_adapter)
+        self.assertIn("CameraVolumePresentationRegistry.Register(this)", self.camera_volume_adapter)
+        self.assertIn("CameraVolumePresentationRegistry.Unregister(this)", self.camera_volume_adapter)
+        self.assertIn("ReferenceEquals(Current, presentation)", self.camera_volume_registry)
 
     def test_sky_manager_uses_runtime_presentation_and_audio_capabilities(self):
         self.assertIn("private IWeatherPresentation WeatherPresentation => WeatherPresentationRegistry.Current", self.sky)
@@ -109,6 +123,8 @@ class WeatherPresentationPortTests(unittest.TestCase):
     def test_timetable_reads_weather_state_and_manager_singletons_without_sky_manager_reference(self):
         self.assertNotRegex(self.timetable, r"\b(?:public|private|protected)\s+SkyManager\s+skyManager\b")
         self.assertIn("WeatherStateRegistry.Current", self.timetable)
+        self.assertIn("CameraVolumePresentationRegistry.Current", self.timetable)
+        self.assertIn("CameraVolumePresentationRegistry.Changed += TryBindCameraVolume", self.timetable)
         self.assertIn("private LV lv => LV.Instance", self.timetable)
         self.assertIn("private NormalSprite normalSprite => NormalSprite.Instance", self.timetable)
         for name in ("RainScale", "SnowScale", "HailScale", "WindScale", "WindTowardRight", "IsThunder"):
@@ -127,6 +143,7 @@ class WeatherPresentationPortTests(unittest.TestCase):
         timetable = component_block(self.scene, 6193)
         canvas_adapter = component_block(self.scene, 196579829)
         camera_adapter = component_block(self.camera_scene, 5185)
+        camera_volume_adapter = component_block(self.camera_scene, 5186)
         canvas = component_block(self.scene, 914)
         camera = component_block(self.camera_scene, 335)
         self.assertNotIn("weatherPresentationComponent:", sky)
@@ -140,7 +157,9 @@ class WeatherPresentationPortTests(unittest.TestCase):
             self.assertIn(field + ": {fileID: " + str(file_id) + "}", camera_adapter)
         self.assertIn("m_GameObject: {fileID: 335}", camera_adapter)
         self.assertIn("- component: {fileID: 5185}", camera)
-        self.assertIn("volume: {fileID: 5183}", camera_adapter)
+        self.assertIn("m_GameObject: {fileID: 335}", camera_volume_adapter)
+        self.assertIn("volume: {fileID: 5183}", camera_volume_adapter)
+        self.assertIn("- component: {fileID: 5186}", camera)
         self.assertNotIn("weatherPresentationComponent", self.managers_scene)
         self.assertNotIn("gameplayPortsComponent", self.managers_scene)
 
@@ -150,7 +169,7 @@ class WeatherPresentationPortTests(unittest.TestCase):
             {"timetable", "normalLightning", "scrollFog", "rainParticle", "snowParticle", "hailParticle", "volume"},
             {row["property_path"] for row in self.port_bindings},
         )
-        self.assertEqual({"IWeatherPresentation", "IWeatherWorldPresentation"}, {row["port_contract"] for row in self.port_bindings})
+        self.assertEqual({"IWeatherPresentation", "IWeatherWorldPresentation", "ICameraVolumePresentation"}, {row["port_contract"] for row in self.port_bindings})
         self.assertEqual({"Assets/Scenes/GameplayUI.unity", "Assets/Scenes/CameraPresentation.unity"}, {row["scene_path"] for row in self.port_bindings})
         self.assertIn("WeatherWorldPresentationRegistry", self.summary)
 

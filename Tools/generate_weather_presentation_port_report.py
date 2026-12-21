@@ -30,7 +30,7 @@ def build_report(rows):
         ("WeatherWorldPresentationAdapter", "rainParticle", "UnityEngine.ParticleSystem", "2384", "5185", "IWeatherWorldPresentation", camera_scene),
         ("WeatherWorldPresentationAdapter", "snowParticle", "UnityEngine.ParticleSystem", "2386", "5185", "IWeatherWorldPresentation", camera_scene),
         ("WeatherWorldPresentationAdapter", "hailParticle", "UnityEngine.ParticleSystem", "2385", "5185", "IWeatherWorldPresentation", camera_scene),
-        ("WeatherWorldPresentationAdapter", "volume", "UnityEngine.Rendering.Volume", "5183", "5185", "IWeatherWorldPresentation", camera_scene),
+        ("CameraVolumePresentationAdapter", "volume", "UnityEngine.Rendering.Volume", "5183", "5186", "ICameraVolumePresentation", camera_scene),
     ]
     output = []
     for source_type, property_path, target_type, target_id, source_id, contract, scene_path in expected:

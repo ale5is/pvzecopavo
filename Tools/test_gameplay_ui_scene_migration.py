@@ -41,7 +41,9 @@ class GameplayUISceneMigrationTests(unittest.TestCase):
         self.assertNotIn("[SerializeField] private SeedBank seedBank", (ROOT / "Assets/Scripts/05_UI/SeedChooser.cs").read_text(encoding="utf-8"))
         self.assertNotIn("[SerializeField] private CameraControl cameraControl", (ROOT / "Assets/Scripts/05_UI/SeedChooser.cs").read_text(encoding="utf-8"))
         self.assertNotIn("[SerializeField] private Volume volume", (ROOT / "Assets/Scripts/01_Gameplay/World/Timetable.cs").read_text(encoding="utf-8"))
-        self.assertIn("WeatherWorldPresentationRegistry.Changed += TryBindCameraVolume", (ROOT / "Assets/Scripts/01_Gameplay/World/Timetable.cs").read_text(encoding="utf-8"))
+        timetable = (ROOT / "Assets/Scripts/01_Gameplay/World/Timetable.cs").read_text(encoding="utf-8")
+        self.assertIn("CameraVolumePresentationRegistry.Changed += TryBindCameraVolume", timetable)
+        self.assertIn("CameraVolumePresentationRegistry.Current.Volume", timetable)
 
     def test_bootstrap_loads_gameplayui_after_camera_and_before_frontend(self):
         effects = self.bootstrap.index("EnsureRequiredSceneLoaded(GameplayEffectsSceneName")

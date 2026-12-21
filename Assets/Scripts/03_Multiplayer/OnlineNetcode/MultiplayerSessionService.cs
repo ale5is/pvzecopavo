@@ -27,6 +27,15 @@ public sealed class MultiplayerSessionService : MonoBehaviour, IMultiplayerSessi
     public bool IsOnline => GameManager.Instance != null && GameManager.Instance.isOnline;
     public bool CanStartSession => this != null && isActiveAndEnabled &&
                                   GameManager.Instance != null && !GameManager.Instance.isOnline;
+    public bool IsTransportConnectedAwaitingApplicationHandshake
+    {
+        get
+        {
+            NetworkManager manager = NetworkManager.Singleton;
+            return manager != null && manager.IsClient && !manager.IsServer && manager.IsConnectedClient &&
+                   GameManager.Instance != null && !GameManager.Instance.isOnline;
+        }
+    }
 
     private void OnEnable()
     {
@@ -42,7 +51,21 @@ public sealed class MultiplayerSessionService : MonoBehaviour, IMultiplayerSessi
     {
         CancelPublicIpAddress();
         CancelPendingRelayHost();
-        CancelPendingClientJoin();
+        // NGO scene synchronization can unload and reload the Multiplayer
+        // scene after the transport connects but before PlayerInfo is accepted.
+        // Preserve that in-flight application handshake across the transition.
+        NetworkManager manager = NetworkManager.Singleton;
+        bool transportConnectedAwaitingApplicationHandshake = IsTransportConnectedAwaitingApplicationHandshake;
+        if (LanNetworkSmokeOptions.Current != null)
+            Debug.Log("[PAVO_LAN_SMOKE] SESSION_SERVICE_DISABLE manager=" +
+                (manager != null ? manager.GetInstanceID().ToString() : "missing") +
+                " isClient=" + (manager != null && manager.IsClient) +
+                " isServer=" + (manager != null && manager.IsServer) +
+                " connected=" + (manager != null && manager.IsConnectedClient) +
+                " isOnline=" + (GameManager.Instance != null && GameManager.Instance.isOnline) +
+                " preserve=" + transportConnectedAwaitingApplicationHandshake);
+        if (!transportConnectedAwaitingApplicationHandshake)
+            CancelPendingClientJoin();
         UnsubscribeClientEvents();
     }
 
@@ -84,7 +107,13 @@ public sealed class MultiplayerSessionService : MonoBehaviour, IMultiplayerSessi
             request.Abort();
     }
 
-    public async Task<MultiplayerSessionResult> StartLocalHostAsync(int port, string password)
+    public Task<MultiplayerSessionResult> StartLocalHostAsync(int port, string password)
+    {
+        return StartLocalHostAsync(port, password, LanTransportSecurity.SecurityDirectoryPath, enableDiscovery: true);
+    }
+
+    public async Task<MultiplayerSessionResult> StartLocalHostAsync(
+        int port, string password, string securityDirectory, bool enableDiscovery)
     {
         if (!isActiveAndEnabled)
             return MultiplayerSessionResult.Failed("El servicio de sesión no está activo.");
@@ -101,7 +130,8 @@ public sealed class MultiplayerSessionService : MonoBehaviour, IMultiplayerSessi
 
         try
         {
-            bool started = await server.StartServer(IPAddress.Any, port, password ?? "");
+            bool started = await server.StartServer(
+                IPAddress.Any, port, password ?? "", securityDirectory, enableDiscovery);
             if (this == null || !isActiveAndEnabled || gameManager == null || GameManager.Instance != gameManager)
             {
                 if (started)
@@ -122,6 +152,12 @@ public sealed class MultiplayerSessionService : MonoBehaviour, IMultiplayerSessi
     }
 
     public bool TryJoinLocal(string address, int port, string password, out string errorMessage)
+    {
+        return TryJoinLocal(address, port, password, LanTransportSecurity.SecurityDirectoryPath, out errorMessage);
+    }
+
+    public bool TryJoinLocal(
+        string address, int port, string password, string securityDirectory, out string errorMessage)
     {
         if (!isActiveAndEnabled)
         {
@@ -154,7 +190,7 @@ public sealed class MultiplayerSessionService : MonoBehaviour, IMultiplayerSessi
             errorMessage = "Ya estás conectado.";
         else if (OnlineNetworkClient.Instance == null)
             errorMessage = "Cliente de red no encontrado.";
-        else if (!OnlineNetworkClient.Instance.JoinGame(parsedAddress, port, password ?? ""))
+        else if (!OnlineNetworkClient.Instance.JoinGame(parsedAddress, port, password ?? "", securityDirectory))
             errorMessage = "No se pudo iniciar el cliente. Verifica NetworkManager, transporte y configuración de seguridad.";
 
         return string.IsNullOrEmpty(errorMessage);

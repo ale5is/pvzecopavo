@@ -14,6 +14,9 @@ class CameraPresentationSceneMigrationTests(unittest.TestCase):
         cls.timetable = (ROOT / "Assets/Scripts/01_Gameplay/World/Timetable.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/01_Gameplay/World/WeatherWorldPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.registry = (ROOT / "Assets/Scripts/00_Core/WeatherWorldPresentationRegistry.cs").read_text(encoding="utf-8")
+        cls.volume_adapter = (ROOT / "Assets/Scripts/01_Gameplay/World/CameraVolumePresentationAdapter.cs").read_text(encoding="utf-8")
+        cls.volume_registry = (ROOT / "Assets/Scripts/00_Core/CameraVolumePresentationRegistry.cs").read_text(encoding="utf-8")
+        cls.volume_contract = (ROOT / "Assets/Scripts/00_Core/ICameraVolumePresentation.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
         cls.smoke = (ROOT / "Assets/Editor/SceneRuntimeReadinessSmokeTest.cs").read_text(encoding="utf-8")
 
@@ -39,13 +42,20 @@ class CameraPresentationSceneMigrationTests(unittest.TestCase):
 
     def test_timetable_binds_volume_after_provider_registration(self):
         self.assertNotIn("[SerializeField] private Volume volume", self.timetable)
-        self.assertIn("WeatherWorldPresentationRegistry.Changed += TryBindCameraVolume", self.timetable)
-        self.assertIn("WeatherWorldPresentationRegistry.Current.Volume", self.timetable)
+        self.assertIn("CameraVolumePresentationRegistry.Changed += TryBindCameraVolume", self.timetable)
+        self.assertIn("CameraVolumePresentationRegistry.Current.Volume", self.timetable)
 
-    def test_camera_provider_exposes_volume_and_weather_visuals(self):
-        self.assertIn("public Volume Volume => volume", self.adapter)
-        self.assertIn("volume != null", self.adapter)
+    def test_camera_weather_and_volume_providers_are_independent(self):
+        self.assertNotIn("public Volume Volume", self.adapter)
+        self.assertIn("public bool IsReady", self.adapter)
+        self.assertIn("MonoBehaviour, ICameraVolumePresentation", self.volume_adapter)
+        self.assertIn("public Volume Volume => volume", self.volume_adapter)
+        self.assertIn("volume != null", self.volume_adapter)
+        self.assertIn("CameraVolumePresentationRegistry.Register(this)", self.volume_adapter)
+        self.assertIn("CameraVolumePresentationRegistry.Unregister(this)", self.volume_adapter)
+        self.assertIn("Volume Volume { get; }", self.volume_contract)
         self.assertIn("public static event Action Changed", self.registry)
+        self.assertIn("public static event Action Changed", self.volume_registry)
 
     def test_bootstrap_loads_camera_scene_before_frontend(self):
         camera = self.bootstrap.index("EnsureRequiredSceneLoaded(CameraPresentationSceneName")

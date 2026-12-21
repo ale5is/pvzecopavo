@@ -43,12 +43,20 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
 
     def test_local_host_start_returns_awaitable_result(self):
         self.assertIn("System.Threading.Tasks.Task<bool> StartServer(", self.server)
-        start = method_body(self.server, "System.Threading.Tasks.Task<bool> StartServer(")
-        self.assertIn("return StartLocalServer(", start)
-        local = method_body(self.server, "System.Threading.Tasks.Task<bool> StartLocalServer(")
+        start = method_body(
+            self.server,
+            'public System.Threading.Tasks.Task<bool> StartServer(\n        IPAddress ip,\n        int port,\n        string password = "")')
+        self.assertIn("return StartServer(ip, port, password, LanTransportSecurity.SecurityDirectoryPath, enableDiscovery: true);", start)
+        configured_start = method_body(
+            self.server,
+            "public System.Threading.Tasks.Task<bool> StartServer(\n        IPAddress ip,\n        int port,\n        string password,\n        string securityDirectory,\n        bool enableDiscovery)")
+        self.assertIn("return StartLocalServer(ip, port, password, securityDirectory, enableDiscovery);", configured_start)
+        local = method_body(
+            self.server,
+            'public System.Threading.Tasks.Task<bool> StartLocalServer(\n        IPAddress ip,\n        int port,\n        string password,\n        string securityDirectory,\n        bool enableDiscovery)')
         self.assertIn("Task.FromResult(false)", local)
         self.assertIn("Task.FromResult(true)", local)
-        self.assertNotIn("async", self.server[self.server.index("StartLocalServer(") - 30:self.server.index("StartLocalServer(")])
+        self.assertNotIn("async System.Threading.Tasks.Task<bool> StartLocalServer", self.server)
 
     def test_ui_reports_success_only_after_host_start_succeeds(self):
         body = method_body(self.ui, "public async void CreateGame()")
@@ -116,13 +124,21 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         self.assertIn("finally", join_body)
 
     def test_network_client_cancels_stale_relay_allocations_and_reports_lan_start(self):
-        local_join = method_body(self.client, "public bool JoinGame(")
+        local_join = method_body(
+            self.client,
+            "public bool JoinGame(\n        IPAddress ip,\n        int port,\n        string passWord,\n        string securityDirectory)")
         self.assertIn("return false", local_join)
         self.assertIn("return true", local_join)
+        self.assertLess(local_join.index("manager.StartClient()"), local_join.index("StartCoroutine(WaitLog())"))
+        self.assertLess(local_join.index("RegisterMessageHandler()"), local_join.index("StartCoroutine(WaitLog())"))
         relay_join = method_body(self.client, "public async System.Threading.Tasks.Task<bool> JoinRelayGame(")
         self.assertIn("int generation = ++relayJoinGeneration", relay_join)
         self.assertGreaterEqual(relay_join.count("IsRelayJoinCurrent(generation, gm, manager)"), 2)
         self.assertIn("if (generation == relayJoinGeneration)", relay_join)
+        self.assertLess(relay_join.index("manager.StartClient()"), relay_join.index("StartCoroutine(WaitLog())"))
+        self.assertLess(relay_join.index("RegisterMessageHandler()"), relay_join.index("StartCoroutine(WaitLog())"))
+        wait_log = method_body(self.client, "private IEnumerator WaitLog(float timeoutSeconds = -1f)")
+        self.assertNotIn("waitConnect != null", wait_log)
         current = method_body(self.client, "private bool IsRelayJoinCurrent(")
         self.assertIn("generation == relayJoinGeneration", current)
         self.assertIn("GameManager.Instance == gameManager", current)
@@ -139,7 +155,11 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         self.assertNotIn("NetworkManager", self.ui)
         self.assertNotIn("UnityWebRequest", self.ui)
         self.assertIn("FetchPublicIpAddress", self.ui)
+        contracts = (ROOT / "Assets/Scripts/00_Core/IMultiplayerSessionService.cs").read_text(encoding="utf-8")
+        self.assertIn("bool IsTransportConnectedAwaitingApplicationHandshake { get; }", contracts)
+        self.assertIn("SessionService?.IsTransportConnectedAwaitingApplicationHandshake", self.ui)
         service = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs").read_text(encoding="utf-8")
+        self.assertIn("public bool IsTransportConnectedAwaitingApplicationHandshake", service)
         self.assertIn("OnlineNetworkServer.Instance", service)
         self.assertIn("OnlineNetworkClient.Instance", service)
         self.assertIn("NetworkManager.Singleton", service)
@@ -203,7 +223,8 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
             # A local Unity checkout has the resolved package source, so verify
             # the implementation details as well as our DTLS configuration.
             relay_data = relay_data_path.read_text(encoding="utf-8")
-            self.assertIn('"udp", "dtls"', relay_data)
+            self.assertIn('connectionType != "udp" && connectionType != "dtls"', relay_data)
+            self.assertIn("endpoint.ConnectionType == connectionType", relay_data)
             self.assertIn("IsSecure = endpoint.Secure ? (byte)1 : (byte)0", relay_data)
         else:
             # Source packages live under Library/PackageCache and are not

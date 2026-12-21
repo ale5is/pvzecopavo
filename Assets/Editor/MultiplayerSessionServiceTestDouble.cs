@@ -27,6 +27,7 @@ public sealed class MultiplayerSessionServiceTestDouble : IMultiplayerSessionSer
 
     public bool IsOnline => false;
     public bool CanStartSession => true;
+    public bool IsTransportConnectedAwaitingApplicationHandshake { get; set; }
 
     public IEnumerator FetchPublicIpAddress(Action<string> onSuccess, Action<string> onFailure)
     {

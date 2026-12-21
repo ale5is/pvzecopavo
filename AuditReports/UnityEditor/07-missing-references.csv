@@ -28813,7 +28813,10 @@
 "Assets/Scenes/CameraPresentation.unity","Main Camera","WeatherWorldPresentationAdapter","rainParticle","Rain","UnityEngine.ParticleSystem","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/CameraPresentation.unity","Main Camera","WeatherWorldPresentationAdapter","snowParticle","Snow","UnityEngine.ParticleSystem","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/CameraPresentation.unity","Main Camera","WeatherWorldPresentationAdapter","hailParticle","Hail","UnityEngine.ParticleSystem","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/CameraPresentation.unity","Main Camera","WeatherWorldPresentationAdapter","volume","Main Camera","UnityEngine.Rendering.Volume","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/CameraPresentation.unity","Main Camera","CameraVolumePresentationAdapter","Assets/Scripts/01_Gameplay/World/CameraVolumePresentationAdapter.cs",false
+"Assets/Scenes/CameraPresentation.unity","Main Camera","CameraVolumePresentationAdapter","m_GameObject","Main Camera","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/CameraPresentation.unity","Main Camera","CameraVolumePresentationAdapter","m_Script","CameraVolumePresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/CameraVolumePresentationAdapter.cs","82acad7a95494b14bbadad307c52e241",11500000,serialized-reference
+"Assets/Scenes/CameraPresentation.unity","Main Camera","CameraVolumePresentationAdapter","volume","Main Camera","UnityEngine.Rendering.Volume","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/CameraPresentation.unity","Main Camera/Rain","UnityEngine.Transform","",false
 "Assets/Scenes/CameraPresentation.unity","Main Camera/Rain","UnityEngine.Transform","m_GameObject","Rain","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/CameraPresentation.unity","Main Camera/Rain","UnityEngine.Transform","m_Father","Main Camera","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
@@ -31961,13 +31964,16 @@
 "Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManager","Assets/Scripts/00_Core/StartSceneManager.cs",false
 "Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManager","m_GameObject","StartScenes","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManager","m_Script","StartSceneManager","UnityEditor.MonoScript","Assets/Scripts/00_Core/StartSceneManager.cs","71decd78b9912b1574e7826661fad0d4",11500000,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManager","BackLeft","BackLeft","UnityEngine.Animator","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManager","BackCenter","BackCenter","UnityEngine.Animator","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManager","BackRight","startBackRight","UnityEngine.Animator","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManager","changeUser","WoodSign","ChangeUser","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManager","AlmanacTransform","AlmanacOpen","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManager","StoreTransform","SelectorScreen_Store","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManager","adventureText","text","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManagerPresentationAdapter","Assets/Scripts/00_Core/StartSceneManagerPresentationAdapter.cs",false
+"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManagerPresentationAdapter","m_GameObject","StartScenes","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManagerPresentationAdapter","m_Script","StartSceneManagerPresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/00_Core/StartSceneManagerPresentationAdapter.cs","3a55c5a50d4841dcb7ad7b572ff4a85f",11500000,serialized-reference
+"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManagerPresentationAdapter","backLeft","BackLeft","UnityEngine.Animator","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManagerPresentationAdapter","backCenter","BackCenter","UnityEngine.Animator","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManagerPresentationAdapter","backRight","startBackRight","UnityEngine.Animator","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManagerPresentationAdapter","almanacTransform","AlmanacOpen","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManagerPresentationAdapter","storeTransform","SelectorScreen_Store","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/FrontendCatalog.unity","StartScenes","StartSceneManagerPresentationAdapter","adventureText","text","UnityEngine.TextMesh","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/FrontendCatalog.unity","StartScenes/WoodSign","UnityEngine.Transform","",false
 "Assets/Scenes/FrontendCatalog.unity","StartScenes/WoodSign","UnityEngine.Transform","m_GameObject","WoodSign","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/FrontendCatalog.unity","StartScenes/WoodSign","UnityEngine.Transform","m_Children.Array.data[0]","userName","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
@@ -45868,28 +45874,56 @@
 "Assets/Scenes/GameplayWorld.unity","BlockSprite","UnityEngine.SpriteRenderer","m_Sprite","BlockSprite","UnityEngine.Sprite","Assets/Sprite/BlockSprite.asset","46eff2bfa5ff457479bd977946ae1287",21300000,serialized-reference
 "Assets/Scenes/GameplayWorld.unity","Managers","UnityEngine.Transform","",false
 "Assets/Scenes/GameplayWorld.unity","Managers","UnityEngine.Transform","m_GameObject","Managers","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayWorld.unity","Managers","PlantManager","Assets/Scripts/00_Core/PlantManager.cs",false
-"Assets/Scenes/GameplayWorld.unity","Managers","PlantManager","m_GameObject","Managers","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayWorld.unity","Managers","PlantManager","m_Script","PlantManager","UnityEditor.MonoScript","Assets/Scripts/00_Core/PlantManager.cs","49f706a792faf1eea317c826c0929892",11500000,serialized-reference
-"Assets/Scenes/GameplayWorld.unity","Managers","ZombieManager","Assets/Scripts/00_Core/ZombieManager.cs",false
-"Assets/Scenes/GameplayWorld.unity","Managers","ZombieManager","m_GameObject","Managers","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayWorld.unity","Managers","ZombieManager","m_Script","ZombieManager","UnityEditor.MonoScript","Assets/Scripts/00_Core/ZombieManager.cs","7bd79d9776f4e37e60ff5047a0eb7c3f",11500000,serialized-reference
-"Assets/Scenes/GameplayWorld.unity","Managers","LV","Assets/Scripts/01_Gameplay/World/LV.cs",false
-"Assets/Scenes/GameplayWorld.unity","Managers","LV","m_GameObject","Managers","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayWorld.unity","Managers","LV","m_Script","LV","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/LV.cs","0ac91b72ccb8c7085a316dad2cdaca2b",11500000,serialized-reference
-"Assets/Scenes/GameplayWorld.unity","Managers","LVManager","Assets/Scripts/01_Gameplay/World/LVManager.cs",false
-"Assets/Scenes/GameplayWorld.unity","Managers","LVManager","m_GameObject","Managers","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayWorld.unity","Managers","LVManager","m_Script","LVManager","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/LVManager.cs","e026ec8a4b96d7c9bb2d5aeab03f99dd",11500000,serialized-reference
-"Assets/Scenes/GameplayWorld.unity","Managers","SkyManager","Assets/Scripts/01_Gameplay/World/SkyManager.cs",false
-"Assets/Scenes/GameplayWorld.unity","Managers","SkyManager","m_GameObject","Managers","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayWorld.unity","Managers","SkyManager","m_Script","SkyManager","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/SkyManager.cs","9cc84f2eaa7700f6eabf17343878d242",11500000,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers","UnityEngine.Transform","m_Children.Array.data[0]","PlantManager","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers","UnityEngine.Transform","m_Children.Array.data[1]","ZombieManager","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers","UnityEngine.Transform","m_Children.Array.data[2]","LV","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers","UnityEngine.Transform","m_Children.Array.data[3]","LVManager","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers","UnityEngine.Transform","m_Children.Array.data[4]","SkyManager","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers","UnityEngine.Transform","m_Children.Array.data[5]","RuntimeObjects","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/PlantManager","UnityEngine.Transform","",false
+"Assets/Scenes/GameplayWorld.unity","Managers/PlantManager","UnityEngine.Transform","m_GameObject","PlantManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/PlantManager","UnityEngine.Transform","m_Father","Managers","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/PlantManager","PlantManager","Assets/Scripts/00_Core/PlantManager.cs",false
+"Assets/Scenes/GameplayWorld.unity","Managers/PlantManager","PlantManager","m_GameObject","PlantManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/PlantManager","PlantManager","m_Script","PlantManager","UnityEditor.MonoScript","Assets/Scripts/00_Core/PlantManager.cs","49f706a792faf1eea317c826c0929892",11500000,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/PlantManager","PlantManager","runtimeObjectsRoot","RuntimeObjects","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/ZombieManager","UnityEngine.Transform","",false
+"Assets/Scenes/GameplayWorld.unity","Managers/ZombieManager","UnityEngine.Transform","m_GameObject","ZombieManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/ZombieManager","UnityEngine.Transform","m_Father","Managers","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/ZombieManager","ZombieManager","Assets/Scripts/00_Core/ZombieManager.cs",false
+"Assets/Scenes/GameplayWorld.unity","Managers/ZombieManager","ZombieManager","m_GameObject","ZombieManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/ZombieManager","ZombieManager","m_Script","ZombieManager","UnityEditor.MonoScript","Assets/Scripts/00_Core/ZombieManager.cs","7bd79d9776f4e37e60ff5047a0eb7c3f",11500000,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/ZombieManager","ZombieManager","runtimeObjectsRoot","RuntimeObjects","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/LV","UnityEngine.Transform","",false
+"Assets/Scenes/GameplayWorld.unity","Managers/LV","UnityEngine.Transform","m_GameObject","LV","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/LV","UnityEngine.Transform","m_Father","Managers","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/LV","LV","Assets/Scripts/01_Gameplay/World/LV.cs",false
+"Assets/Scenes/GameplayWorld.unity","Managers/LV","LV","m_GameObject","LV","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/LV","LV","m_Script","LV","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/LV.cs","0ac91b72ccb8c7085a316dad2cdaca2b",11500000,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/LVManager","UnityEngine.Transform","",false
+"Assets/Scenes/GameplayWorld.unity","Managers/LVManager","UnityEngine.Transform","m_GameObject","LVManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/LVManager","UnityEngine.Transform","m_Father","Managers","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/LVManager","LVManager","Assets/Scripts/01_Gameplay/World/LVManager.cs",false
+"Assets/Scenes/GameplayWorld.unity","Managers/LVManager","LVManager","m_GameObject","LVManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/LVManager","LVManager","m_Script","LVManager","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/LVManager.cs","e026ec8a4b96d7c9bb2d5aeab03f99dd",11500000,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/LVManager","LVManager","runtimeObjectsRoot","RuntimeObjects","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/SkyManager","UnityEngine.Transform","",false
+"Assets/Scenes/GameplayWorld.unity","Managers/SkyManager","UnityEngine.Transform","m_GameObject","SkyManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/SkyManager","UnityEngine.Transform","m_Father","Managers","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/SkyManager","SkyManager","Assets/Scripts/01_Gameplay/World/SkyManager.cs",false
+"Assets/Scenes/GameplayWorld.unity","Managers/SkyManager","SkyManager","m_GameObject","SkyManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/SkyManager","SkyManager","m_Script","SkyManager","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/SkyManager.cs","9cc84f2eaa7700f6eabf17343878d242",11500000,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/SkyManager","SkyManager","runtimeObjectsRoot","RuntimeObjects","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/RuntimeObjects","UnityEngine.Transform","",false
+"Assets/Scenes/GameplayWorld.unity","Managers/RuntimeObjects","UnityEngine.Transform","m_GameObject","RuntimeObjects","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","Managers/RuntimeObjects","UnityEngine.Transform","m_Father","Managers","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayWorld.unity","GlobalEffectStateService","UnityEngine.Transform","",false
 "Assets/Scenes/GameplayWorld.unity","GlobalEffectStateService","UnityEngine.Transform","m_GameObject","GlobalEffectStateService","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayWorld.unity","GlobalEffectStateService","GlobalEffectStateService","Assets/Scripts/00_Core/GlobalEffectStateService.cs",false
 "Assets/Scenes/GameplayWorld.unity","GlobalEffectStateService","GlobalEffectStateService","m_GameObject","GlobalEffectStateService","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayWorld.unity","GlobalEffectStateService","GlobalEffectStateService","m_Script","GlobalEffectStateService","UnityEditor.MonoScript","Assets/Scripts/00_Core/GlobalEffectStateService.cs","08b56b4999cf41fab7d9a445cb7c8209",11500000,serialized-reference
-"Assets/Scenes/GameplayWorld.unity","GlobalEffectStateService","GlobalEffectStateService","plantManager","Managers","PlantManager","","00000000000000000000000000000000",0,serialized-reference
-"Assets/Scenes/GameplayWorld.unity","GlobalEffectStateService","GlobalEffectStateService","zombieManager","Managers","ZombieManager","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","GlobalEffectStateService","GlobalEffectStateService","plantManager","PlantManager","PlantManager","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayWorld.unity","GlobalEffectStateService","GlobalEffectStateService","zombieManager","ZombieManager","ZombieManager","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayWorld.unity","PlayerManager","UnityEngine.Transform","",false
 "Assets/Scenes/GameplayWorld.unity","PlayerManager","UnityEngine.Transform","m_GameObject","PlayerManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayWorld.unity","PlayerManager","PlayerManager","Assets/Scripts/03_Multiplayer/PlayerManager.cs",false
@@ -46788,6 +46822,9 @@
 "Assets/Scenes/Multiplayer.unity","ServerOnlineManager","UnityServicesInitializer","Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs",false
 "Assets/Scenes/Multiplayer.unity","ServerOnlineManager","UnityServicesInitializer","m_GameObject","ServerOnlineManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/Multiplayer.unity","ServerOnlineManager","UnityServicesInitializer","m_Script","UnityServicesInitializer","UnityEditor.MonoScript","Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs","a9679ddb2e0643947a87ae916c56f12c",11500000,serialized-reference
+"Assets/Scenes/Multiplayer.unity","ServerOnlineManager","NetworkManagerSingletonGuard","Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkManagerSingletonGuard.cs",false
+"Assets/Scenes/Multiplayer.unity","ServerOnlineManager","NetworkManagerSingletonGuard","m_GameObject","ServerOnlineManager","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/Multiplayer.unity","ServerOnlineManager","NetworkManagerSingletonGuard","m_Script","NetworkManagerSingletonGuard","UnityEditor.MonoScript","Assets/Scripts/03_Multiplayer/OnlineNetcode/NetworkManagerSingletonGuard.cs","a81d2b0f1f0a4a0db9e7d4c6b5a3f821",11500000,serialized-reference
 "Assets/Scenes/Multiplayer.unity","ServerOnlineHost","UnityEngine.Transform","",false
 "Assets/Scenes/Multiplayer.unity","ServerOnlineHost","UnityEngine.Transform","m_GameObject","ServerOnlineHost","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/Multiplayer.unity","ServerOnlineHost","Unity.Netcode.NetworkObject","Packages/com.unity.netcode.gameobjects/Runtime/Core/NetworkObject.cs",false
@@ -46796,6 +46833,9 @@
 "Assets/Scenes/Multiplayer.unity","ServerOnlineHost","OnlineNetworkServer","Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs",false
 "Assets/Scenes/Multiplayer.unity","ServerOnlineHost","OnlineNetworkServer","m_GameObject","ServerOnlineHost","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/Multiplayer.unity","ServerOnlineHost","OnlineNetworkServer","m_Script","OnlineNetworkServer","UnityEditor.MonoScript","Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs","be3e4a76f44cbdd46b7fd5d3f0c43c08",11500000,serialized-reference
+"Assets/Scenes/Multiplayer.unity","ServerOnlineHost","OnlineNetworkServerSingletonGuard","Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs",false
+"Assets/Scenes/Multiplayer.unity","ServerOnlineHost","OnlineNetworkServerSingletonGuard","m_GameObject","ServerOnlineHost","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/Multiplayer.unity","ServerOnlineHost","OnlineNetworkServerSingletonGuard","m_Script","OnlineNetworkServerSingletonGuard","UnityEditor.MonoScript","Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServerSingletonGuard.cs","e25f607182934ab4c5d6e7f8091a2b3c",11500000,serialized-reference
 "Assets/Scenes/Multiplayer.unity","ServerOnlineClient","UnityEngine.Transform","",false
 "Assets/Scenes/Multiplayer.unity","ServerOnlineClient","UnityEngine.Transform","m_GameObject","ServerOnlineClient","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/Multiplayer.unity","ServerOnlineClient","OnlineNetworkClient","Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs",false
