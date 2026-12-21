@@ -213,6 +213,67 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         self.assertIn("info.AuthProtocolVersion < OnlineAuthProtocol.LegacyVersion", validate_player)
         self.assertIn("info.AuthProtocolVersion > OnlineAuthProtocol.CurrentVersion", validate_player)
 
+    def test_reconnect_is_consumed_before_registration_and_rotation_is_private_to_the_owner(self):
+        connection = method_body(self.server, "private void HandleConnectionMessage(")
+        self.assertLess(connection.index("ValidatePlayer("), connection.index("clientPlayers[clientId] = info"))
+        self.assertLess(connection.index("clientPlayers[clientId] = info"), connection.index("AddPlayerFromClient("))
+
+        validate = method_body(self.server, "private bool ValidatePlayer(")
+        reconnect_validation = validate[validate.index("if (CanReConnect(info))"):]
+        self.assertLess(reconnect_validation.index("HasValidReconnectToken(info)"),
+                        reconnect_validation.index("return true"))
+
+        add = method_body(self.server, "private void AddPlayerFromClient(")
+        reconnect = add[add.index("if (CanReConnect(player))"):add.index("AddNewPlayer(")]
+        self.assertLess(reconnect.index("TryConsumeReconnectToken(player, out string rotatedToken)"),
+                        reconnect.index("players.Add(player)"))
+        self.assertLess(reconnect.index("players.Add(player)"), reconnect.index("reConnectPlayer.RemoveAll"))
+        self.assertLess(reconnect.index("reConnectPlayer.RemoveAll"), reconnect.index("ReConnectListChange()"))
+        self.assertLess(reconnect.index("ReConnectListChange()"), reconnect.index("SendJsonToClient("))
+        self.assertIn("clientId,", reconnect)
+        self.assertIn("CreatePublicOnlinePlayerInfo(rotatedToken)", reconnect)
+        self.assertNotIn("SendMessage(", reconnect,
+                         "The rotated plaintext credential must never enter a broadcast message.")
+        failed_consume = reconnect[reconnect.index("if (!TryConsumeReconnectToken"):reconnect.index("players.Add(player)")]
+        self.assertLess(failed_consume.index("clientPlayers.Remove(clientId)"),
+                        failed_consume.index("DisconnectClient(clientId)"))
+
+    def test_reconnect_expiry_boundary_removes_credentials_before_rejecting(self):
+        validate = method_body(self.server, "private bool HasValidReconnectToken(")
+        expiry_check = validate.index("Time.realtimeSinceStartup >= credential.ExpiresAt")
+        expiry_remove = validate.index("reconnectTokens.Remove(info.Name)")
+        expiry_return = validate.index("return false", expiry_remove)
+        fixed_time_compare = validate.index("FixedTimeEquals(")
+        self.assertLess(expiry_check, expiry_remove)
+        self.assertLess(expiry_remove, expiry_return)
+        self.assertLess(expiry_return, fixed_time_compare)
+        self.assertNotIn("ReCntCode", validate)
+
+        disconnect = method_body(self.server, "private void RemovePlayer(")
+        in_game = disconnect.index("if (LVManager.Instance?.InGame == true)")
+        expiry_start = disconnect.index("StartReconnectTokenExpiry(player.Name)")
+        self.assertLess(in_game, expiry_start)
+        self.assertIn("Time.realtimeSinceStartup + ReconnectTokenLifetimeSeconds",
+                      method_body(self.server, "private void StartReconnectTokenExpiry("))
+        self.assertIn("reconnectTokens.Remove(player.Name)",
+                      method_body(self.server, "private void RemoveDone("))
+
+    def test_reconnect_rotation_keeps_the_previous_credential_until_new_hash_is_ready(self):
+        consume = method_body(self.server, "private bool TryConsumeReconnectToken(")
+        issue = method_body(self.server, "private string IssueReconnectToken(")
+        self.assertLess(consume.index("HasValidReconnectToken(info)"),
+                        consume.index("IssueReconnectToken(info.Name)"))
+        self.assertNotIn("reconnectTokens.Remove", consume)
+        random_bytes = issue.index("generator.GetBytes(tokenBytes)")
+        replace_credential = issue.index("reconnectTokens[playerName] = new ReconnectCredential")
+        digest = issue.index("TokenHash = HashReconnectToken(token)", replace_credential)
+        initializer_end = issue.index("};", digest)
+        return_token = issue.index("return token")
+        self.assertLess(random_bytes, replace_credential)
+        self.assertLess(replace_credential, digest)
+        self.assertLess(digest, initializer_end)
+        self.assertLess(initializer_end, return_token)
+
     def test_relay_connections_use_transport_dtls_endpoints(self):
         self.assertIn('RelayConnectionType = "dtls"', self.server)
         self.assertIn('RelayConnectionType = "dtls"', self.client)
