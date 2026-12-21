@@ -503,6 +503,7 @@ public sealed class GameplayPlacementCombatSmokeTest
         yield return VerifyMelonPultFamily(firstMap, target, targetCollider, playerName, existingZombies);
         yield return VerifyGatlingPeaSixShot(firstMap, target, playerName);
         yield return VerifySplitPeaBackShots(firstMap, playerName);
+        yield return VerifyThreePeaterThreeLaneVolley(firstMap, playerName);
 
         Debug.Log("[GameplayPlacementCombatSmokeTest] Pea event entry/Physics2D/pool reuse PASS; " +
             "line=" + combatLine +
@@ -918,6 +919,273 @@ public sealed class GameplayPlacementCombatSmokeTest
         Assert.IsNotNull(eventAnimator, type + " PlantAnimEvent must share its Animator object.");
         eventAnimator.enabled = false;
         return plant;
+    }
+
+    private static IEnumerator VerifyThreePeaterThreeLaneVolley(MapBase map, string playerName)
+    {
+        PlantBase plant = PlantManager.Instance.GetNewPlant(PlantType.ThreePeater);
+        Assert.IsNotNull(plant, "PlantManager could not create the configured ThreePeater prefab.");
+
+        ThreePeater threePeater = null;
+        Grid plantGrid = null;
+        PlantAnimEvent eventReceiver = null;
+        Animator eventAnimator = null;
+        bool originalAnimatorEnabled = false;
+        HashSet<Pea> peasBefore = null;
+        List<ZombieBase> spawnedTargets = new List<ZombieBase>();
+        Dictionary<ZombieBase, Vector3> originalPositions = new Dictionary<ZombieBase, Vector3>();
+        Dictionary<ZombieBase, bool> originalColliderStates = new Dictionary<ZombieBase, bool>();
+        Dictionary<ZombieBase, ZombieState> originalZombieStates = new Dictionary<ZombieBase, ZombieState>();
+        List<GameObject> reacquired = new List<GameObject>();
+
+        try
+        {
+            threePeater = plant.GetComponent<ThreePeater>();
+            Assert.IsNotNull(threePeater, "ThreePeater prefab is missing its ThreePeater component.");
+            Assert.IsNotNull(plant.transform.Find("Animation"),
+                "ThreePeater prefab is missing the shared Animation hierarchy.");
+
+            int minLine = map.GridList.Where(grid => grid != null).Min(grid => grid.Point.y);
+            int maxLine = map.GridList.Where(grid => grid != null).Max(grid => grid.Point.y);
+            var placement = map.GridList
+                .Where(grid => grid != null && grid.Point.y > minLine && grid.Point.y < maxLine &&
+                    grid.Position.x > 0f && !grid.isWaterGrid && !grid.isHavePuddle && !grid.isHardGrid &&
+                    !grid.isEmpty && !grid.isOccupied && grid.IceRoadNum == 0 &&
+                    !grid.HaveGraveStone && !grid.HaveCrater &&
+                    (grid.Vases == null || grid.Vases.Count == 0) && grid.CurrPlantBase == null &&
+                    PlantPlacementRules.CanPlaceOnGrid(plant, grid, false))
+                .Select(grid => new
+                {
+                    PlantGrid = grid,
+                    TargetGrids = new[] { grid.Point.y - 1, grid.Point.y, grid.Point.y + 1 }
+                        .Select(line => map.GridList
+                            .Where(candidate => candidate != null && candidate.Point.y == line &&
+                                candidate.Position.x > grid.Position.x + 2.5f &&
+                                !candidate.isWaterGrid && !candidate.isHardGrid &&
+                                !candidate.isOccupied && candidate.CurrPlantBase == null)
+                            .OrderBy(candidate => candidate.Position.x)
+                            .FirstOrDefault())
+                        .ToArray()
+                })
+                .Where(candidate => candidate.TargetGrids.All(grid => grid != null))
+                .OrderBy(candidate => candidate.PlantGrid.Position.x)
+                .FirstOrDefault();
+
+            Assert.IsNotNull(placement,
+                "ThreePeater requires one valid plant grid with three free target lanes (y-1, y, y+1) to its right.");
+            plantGrid = placement.PlantGrid;
+            Assert.IsTrue(SeedBank.Instance.CheckPlant(plant, plantGrid, -2, playerName),
+                "SeedBank.CheckPlant rejected the deterministic ThreePeater grid.");
+            Assert.IsTrue(SeedBank.Instance.PlantConfirm(plant, plantGrid, -2, 0, playerName),
+                "SeedBank.PlantConfirm failed to place ThreePeater.");
+            Assert.AreSame(plant, plantGrid.CurrPlantBase,
+                "ThreePeater was not committed to its selected grid.");
+            Assert.AreSame(plantGrid, plant.currGrid,
+                "ThreePeater did not retain its committed grid reference.");
+            Assert.IsFalse(threePeater.IsFacingLeft,
+                "The right-facing ThreePeater fixture must fire all three shots to the right.");
+
+            if (plant.isSleeping)
+                plant.GoAwake(synClient: true);
+            FieldInfo iceTrapField = typeof(PlantBase).GetField(
+                "isIcetrap", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(iceTrapField, "PlantBase ice-trap state is unavailable for ThreePeater.");
+            if ((bool)iceTrapField.GetValue(plant))
+                plant.BurnEvent();
+            Assert.IsFalse(plant.isSleeping, "ThreePeater remained asleep before its volley event.");
+            Assert.IsFalse((bool)iceTrapField.GetValue(plant), "ThreePeater remained frozen before its volley event.");
+
+            int[] targetLines = { plantGrid.Point.y - 1, plantGrid.Point.y, plantGrid.Point.y + 1 };
+            List<ZombieBase> existingZombies = ZombieManager.Instance.GetAllZombies()
+                .Concat(ZombieManager.Instance.GetAllHypZombies())
+                .Where(zombie => zombie != null && zombie.collider2d != null && zombie.CurrMap == map &&
+                    targetLines.Any(line => zombie.ContainLine(line)))
+                .ToList();
+            foreach (ZombieBase zombie in existingZombies)
+            {
+                originalPositions[zombie] = zombie.transform.position;
+                originalColliderStates[zombie] = zombie.collider2d.enabled;
+                originalZombieStates[zombie] = zombie.State;
+                zombie.collider2d.enabled = false;
+                zombie.State = ZombieState.Idel;
+                zombie.transform.position = new Vector3(-100f, zombie.transform.position.y,
+                    zombie.transform.position.z);
+            }
+            Physics2D.SyncTransforms();
+
+            FieldInfo zombieHpField = typeof(ZombieBase).GetField(
+                "hp", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(zombieHpField, "ZombieBase HP storage is unavailable for ThreePeater targets.");
+            for (int index = 0; index < targetLines.Length; index++)
+            {
+                ZombieBase target = ZombieManager.Instance.UpdateZombie(
+                    ZombieType.NormalZombie, placement.TargetGrids[index].Position);
+                Assert.IsNotNull(target,
+                    "ZombieManager could not create a deterministic NormalZombie in ThreePeater lane " + targetLines[index] + ".");
+                spawnedTargets.Add(target);
+                Assert.AreEqual(targetLines[index], target.CurrLine,
+                    "ThreePeater target initialized on the wrong lane.");
+                Assert.AreSame(map, target.CurrMap,
+                    "ThreePeater target initialized in a different map.");
+                Assert.AreEqual(typeof(Zombie), target.GetType(),
+                    "ThreePeater targets must use the production NormalZombie component.");
+                Assert.IsNotNull(target.collider2d, "ThreePeater target is missing its production collider.");
+                Assert.IsTrue(target.collider2d.enabled, "ThreePeater target collider was not enabled by initialization.");
+                target.State = ZombieState.Idel;
+                zombieHpField.SetValue(target, 1000);
+            }
+            Physics2D.SyncTransforms();
+
+            eventReceiver = plant.GetComponentInChildren<PlantAnimEvent>(true);
+            Assert.IsNotNull(eventReceiver, "ThreePeater prefab is missing its PlantAnimEvent receiver.");
+            eventAnimator = eventReceiver.GetComponent<Animator>();
+            Assert.IsNotNull(eventAnimator, "ThreePeater PlantAnimEvent must share its child Animator.");
+            originalAnimatorEnabled = eventAnimator.enabled;
+            eventAnimator.enabled = false;
+            yield return null;
+            Assert.IsFalse(eventReceiver.EventDisable,
+                "ThreePeater animation-event receiver is disabled in the production prefab.");
+
+            FieldInfo peaLine = typeof(BulletBase).GetField(
+                "CurrLine", BindingFlags.Instance | BindingFlags.NonPublic);
+            FieldInfo peaDirection = typeof(BulletBase).GetField(
+                "Dirction", BindingFlags.Instance | BindingFlags.NonPublic);
+            FieldInfo peaHit = typeof(BulletBase).GetField(
+                "isHit", BindingFlags.Instance | BindingFlags.NonPublic);
+            PropertyInfo finalDamage = typeof(BulletBase).GetProperty(
+                "FinalDamage", BindingFlags.Instance | BindingFlags.NonPublic);
+            MethodInfo peaTrigger = typeof(BulletBase).GetMethod(
+                "TriggerEnter", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(peaLine, "BulletBase CurrLine is unavailable for ThreePeater.");
+            Assert.IsNotNull(peaDirection, "BulletBase Dirction is unavailable for ThreePeater.");
+            Assert.IsNotNull(peaHit, "BulletBase hit state is unavailable for ThreePeater.");
+            Assert.IsNotNull(finalDamage, "BulletBase FinalDamage is unavailable for ThreePeater.");
+            Assert.IsNotNull(peaTrigger, "BulletBase production TriggerEnter is unavailable for ThreePeater.");
+
+            peasBefore = new HashSet<Pea>(Resources.FindObjectsOfTypeAll<Pea>()
+                .Where(pea => pea != null && pea.gameObject.scene.IsValid() && pea.gameObject.activeInHierarchy));
+            eventReceiver.SpecialEvent1();
+            Pea[] volley = Resources.FindObjectsOfTypeAll<Pea>()
+                .Where(pea => pea != null && pea.gameObject.scene.IsValid() &&
+                    pea.gameObject.activeInHierarchy && !peasBefore.Contains(pea))
+                .OrderBy(pea => (int)peaLine.GetValue(pea))
+                .ToArray();
+            Assert.AreEqual(3, volley.Length,
+                "One production SpecialEvent1 must create exactly three independent pooled Pea instances.");
+
+            int[] expectedLines = { targetLines[0], targetLines[1], targetLines[2] };
+            for (int index = 0; index < volley.Length; index++)
+            {
+                Pea pea = volley[index];
+                Assert.AreEqual(expectedLines[index], (int)peaLine.GetValue(pea),
+                    "ThreePeater volley projectile was initialized for the wrong adjacent lane.");
+                Assert.AreEqual(Vector2.right, (Vector2)peaDirection.GetValue(pea),
+                    "ThreePeater must fire each projectile to the right on this map.");
+                Assert.AreEqual(20, (int)finalDamage.GetValue(pea),
+                    "ThreePeater projectile FinalDamage must remain 20.");
+                Assert.AreEqual(map.gameObject.scene, pea.gameObject.scene,
+                    "ThreePeater projectile was not moved into its map's owning scene.");
+            }
+            Assert.AreEqual(plant.transform.position.y + 0.45f, volley[0].transform.position.y, 0.01f,
+                "ThreePeater lower-lane Pea must retain its production +0.45 launch offset.");
+            Assert.AreEqual(plant.transform.position.y + 0.2f, volley[1].transform.position.y, 0.01f,
+                "ThreePeater middle-lane Pea must retain its production +0.2 launch offset.");
+            Assert.AreEqual(plant.transform.position.y - 0.12f, volley[2].transform.position.y, 0.01f,
+                "ThreePeater upper-lane Pea must retain its production -0.12 launch offset.");
+
+            for (int index = 0; index < volley.Length; index++)
+            {
+                ZombieBase target = spawnedTargets[index];
+                Pea pea = volley[index];
+                int hpBefore = target.Hp;
+                pea.transform.position = target.collider2d.bounds.center;
+                peaTrigger.Invoke(pea, new object[] { target.collider2d });
+                Assert.AreEqual(hpBefore - 20, target.Hp,
+                    "ThreePeater lane " + targetLines[index] + " did not receive exactly 20 direct damage.");
+                Assert.IsTrue((bool)peaHit.GetValue(pea),
+                    "ThreePeater projectile did not enter the production Pea hit state.");
+                Assert.IsFalse(pea.gameObject.activeSelf,
+                    "ThreePeater projectile remained active after its measured impact.");
+                Assert.IsTrue(PoolManager.Instance.poolDataDic.TryGetValue(
+                        GameManager.Instance.GameConf.Pea, out var peaPool) &&
+                    peaPool != null && peaPool.Contains(pea.gameObject),
+                    "ThreePeater projectile was not returned to the configured Pea pool.");
+            }
+
+            HashSet<GameObject> expectedPooled = new HashSet<GameObject>(volley.Select(pea => pea.gameObject));
+            for (int index = 0; index < volley.Length; index++)
+            {
+                GameObject reacquiredObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Pea);
+                reacquired.Add(reacquiredObject);
+                Assert.IsTrue(expectedPooled.Remove(reacquiredObject),
+                    "ThreePeater pool reacquisition did not return one of the exact three fired projectiles.");
+            }
+            Assert.IsEmpty(expectedPooled,
+                "All three ThreePeater projectile identities must be reacquired independent of pool ordering.");
+
+            Debug.Log("[GameplayPlacementCombatSmokeTest] ThreePeater three-lane volley PASS; " +
+                "event=SpecialEvent1; lanes=" + string.Join(",", targetLines) +
+                "; damage=20,20,20; exactPoolReuse=True");
+        }
+        finally
+        {
+            if (eventAnimator != null)
+                eventAnimator.enabled = originalAnimatorEnabled;
+
+            if (peasBefore != null && PoolManager.Instance != null && GameManager.Instance != null &&
+                GameManager.Instance.GameConf != null)
+            {
+                GameObject peaPrefab = GameManager.Instance.GameConf.Pea;
+                PoolManager.Instance.poolDataDic.TryGetValue(peaPrefab, out var peaPool);
+                foreach (Pea pea in Resources.FindObjectsOfTypeAll<Pea>())
+                {
+                    if (pea == null || !pea.gameObject.scene.IsValid() || !pea.gameObject.activeSelf ||
+                        peasBefore.Contains(pea) || reacquired.Contains(pea.gameObject) ||
+                        (peaPool != null && peaPool.Contains(pea.gameObject)))
+                        continue;
+                    PoolManager.Instance.PushObj(peaPrefab, pea.gameObject);
+                }
+            }
+
+            for (int index = reacquired.Count - 1; PoolManager.Instance != null &&
+                 GameManager.Instance != null && GameManager.Instance.GameConf != null && index >= 0; index--)
+            {
+                if (reacquired[index] != null)
+                    PoolManager.Instance.PushObj(GameManager.Instance.GameConf.Pea, reacquired[index]);
+            }
+
+            foreach (ZombieBase target in spawnedTargets)
+            {
+                if (target != null && target.gameObject.activeSelf)
+                    target.DirectDead(canDropItem: false, delay: 0f, synClient: true);
+            }
+
+            if (plant != null && plant.gameObject.activeSelf)
+            {
+                if (plant.currGrid != null)
+                    plant.Dead(synClient: true, deadRattle: false);
+                else if (PoolManager.Instance != null && GameManager.Instance != null &&
+                         GameManager.Instance.GameConf != null)
+                    PoolManager.Instance.PushObj(GameManager.Instance.GameConf.ThreePeater, plant.gameObject);
+            }
+
+            foreach (KeyValuePair<ZombieBase, Vector3> original in originalPositions)
+            {
+                if (original.Key != null)
+                    original.Key.transform.position = original.Value;
+            }
+            foreach (KeyValuePair<ZombieBase, ZombieState> original in originalZombieStates)
+            {
+                if (original.Key != null && original.Key.gameObject.activeInHierarchy)
+                    original.Key.State = original.Value;
+            }
+            foreach (KeyValuePair<ZombieBase, bool> original in originalColliderStates)
+            {
+                if (original.Key != null && original.Key.collider2d != null)
+                    original.Key.collider2d.enabled = original.Value;
+            }
+            Physics2D.SyncTransforms();
+        }
     }
 
     private static IEnumerator VerifySplitPeaBackShots(MapBase map, string playerName)
