@@ -1752,6 +1752,13 @@ Las auditorías están resumidas en `AuditReports/00-summary.md` (Python estáti
 
 En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, FrontendCatalog migration, 28/28 DTO round-trips estrictos, 15/15 casos `LoadLVBag`, 8/8 casos del servicio de migración Windows, 4/4 casos de configuración de seguridad LAN/Relay y la prueba de liberación del mesh FTRuntime. GitHub Actions `PvZ static full-project audit` para `69c75fed` terminó **success**; regeneró los informes 42–47 y las bindings 50–60. Los informes 45–47 regenerados coinciden con los locales tras normalizar line endings; los inventarios 31/33/34/37/38 siguen siendo snapshots históricos.
 
+## Projectile portal sorting — 2026-12-21
+- `BulletBase.OnTriggerEnter2D` actualiza el `CurrLine` y llama `SetSortingOrder(CurrLine * 200 + 199)` en los tres caminos de teletransporte por portal. `Star`, `GreenStar` y `BigGreenStar` tenían overrides vacíos, así que sus sprites conservaban el orden de la línea de origen después del salto.
+- Se corrigieron los tres overrides para aplicar el orden al `SpriteRenderer` hijo `Bullet`; no se cambió el orden de daño, física, pooling ni sincronización. Los tres prefabs están asignados en `GameConf` y los portales usan colliders trigger con tag `Portal`.
+- Unity 2022.3.62f3: `ProjectAuditRunner.RunBatch` completó con exit code 0; Tundra compiló `Assembly-CSharp` correctamente. Inventario: 796 MonoScripts, 416 AnimationClips, 155 AnimatorControllers, 250 prefabs y 13 escenas; 0 Missing Scripts y las 2 referencias SWF conocidas. Warning de compilación existente: `ZombieManager.cs(1640,7)` CS0219.
+- Las aserciones equivalentes de fuente se ejecutaron en PowerShell: 4/4 PASS (tres asignaciones y tres dispatches de portal). Se añadió `Tools/test_bullet_portal_sorting.py` y se conectó al workflow `pvz-static-audit.yml`; no se ejecutó localmente porque no hay intérprete Python instalado. El resultado Python queda pendiente de GitHub Actions tras publicar.
+- No se ejecutó una reproducción visual de los tres proyectiles atravesando un portal en Player; el cambio está compilado y la ruta de llamada estática comprobada, pero esa paridad visual sigue siendo validación pendiente.
+
 ## Reanudación y verificación de respaldo — 2026-12-21
 
 - Se corrigió el registro histórico de Camera Volume y PlantManager RollNuts: ambos lotes ya estaban publicados en `origin/refactor/architecture-audit` mediante `8f8d65d0eaec2e4fad0ef5eb329a672486c3dec7` y `c2e0c1fe11251e3fa5a3dc48d1c6686dea9f3c40`. La corrección documental se publicó como `e282629953f6cf942b973b724e4e17cae63c476c` (`docs: correct published migration status`).

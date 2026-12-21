@@ -176,6 +176,7 @@ public class GreenStar : BulletBase
 
 	protected override void SetSortingOrder(int sorting)
 	{
+		Bullet.sortingOrder = sorting;
 	}
 
 	protected override void HitEvent()

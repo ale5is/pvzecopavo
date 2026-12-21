@@ -164,6 +164,7 @@ public class BigGreenStar : BulletBase
 
 	protected override void SetSortingOrder(int sorting)
 	{
+		Bullet.GetComponent<SpriteRenderer>().sortingOrder = sorting;
 	}
 
 	protected override void HitEvent()

@@ -65,6 +65,7 @@ on:
       - "Tools/generate_battle_roster_presentation_report.py"
       - "Tools/test_battle_roster_presentation_port.py"
       - "Tools/test_stats_recorder_service.py"
+      - "Tools/test_bullet_portal_sorting.py"
       - "AuditReports/**"
       - "SCENE_REBUILD_DEPENDENCY_MATRIX.md"
       - "SCENE_REBUILD_COMPONENT_BINDINGS.md"
@@ -244,6 +245,7 @@ jobs:
           python Tools/test_normal_sprite_catalog_migration.py
           python Tools/test_battle_roster_presentation_port.py
           python Tools/test_stats_recorder_service.py
+          python Tools/test_bullet_portal_sorting.py
           python Tools/test_weather_presentation_port.py
           python Tools/test_sky_manager_gameplay_ports.py
           python Tools/test_global_effect_state_registry.py
