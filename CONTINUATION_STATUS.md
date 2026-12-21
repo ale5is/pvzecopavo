@@ -1694,7 +1694,7 @@ Main Camera remains one scene root because its children are camera-relative. Its
 - `ManagersGameplayWorldMigration.ValidateCurrentProject` valida visibilidad privada + `[SerializeField]`, tipo de vista, métodos, ausencia de acceso directo en `WallNut`/`Polevaulter`, null guard y la lista serializada real del componente PlantManager en GameplayWorld.
 - Unity 2022.3.62f3 sandbox: `PlantManagerRollingNutRegistryTests` **2/2 PASS** (`TestResults/PlantManagerRollingNutRegistry2.xml`). Prueba orden A,B,A, duplicados, null, Remove first-match, ausencia, reset, wrapper no mutable/downcast, SerializedObject del campo original y validator de escena/consumidores.
 - No se ejecutó smoke de gameplay visual para Polevaulter/WallNut; la validación de este corte es EditMode de registro + auditoría de escena. No se modificó el YAML de `GameplayWorld.unity`.
-- Este slice todavía no está publicado; `GameplayUI.unity` permanece fuera de los cambios.
+- Publicado en `origin/refactor/architecture-audit`: commit `8f8d65d0eaec2e4fad0ef5eb329a672486c3dec7` (`refactor: split camera volume presentation provider`) y commit `c2e0c1fe11251e3fa5a3dc48d1c6686dea9f3c40` (`refactor: encapsulate rolling wall nut registry`). La rama local y `origin` avanzaron después hasta `2150af515f798fc04c0927d43ba2af8c78961946`; el worktree está limpio. `GameplayUI.unity` permanece fuera de esos cambios.
 
 ## Full ProjectAuditRunner after Camera Volume + RollNuts — 2026-12-21
 - Se reconstruyó el sandbox desde los archivos actuales del checkout para restaurar `GameplayUI.unity` original antes del auditor; se verificó SHA-256 idéntico de `GameplayUI.unity` y `CameraPresentation.unity` entre sandbox y checkout después de la ejecución. El auditor no modificó ninguna de las dos escenas.
