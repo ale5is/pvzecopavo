@@ -9,6 +9,7 @@ GAME_MANAGER = ROOT / "Assets/Scripts/00_Core/GameManager.cs"
 MIGRATOR = ROOT / "Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs"
 RUNNER = ROOT / "Assets/Editor/ProjectAuditRunner.cs"
 ACL_TEST = ROOT / "Tools/test_windows_storage_acl.ps1"
+INTERRUPTION_TEST = ROOT / "Tools/test_windows_storage_interruption.ps1"
 
 
 def method_body(source: str, signature: str) -> str:
@@ -151,6 +152,15 @@ class WindowsSaveMigrationTests(unittest.TestCase):
         self.assertIn("Remove-DenyRule", source)
         self.assertIn("$env:ProgramFiles", source)
         self.assertIn("Program Files legacy install data migrates", source)
+
+    def test_process_interruption_harness_kills_before_atomic_rename_and_retries(self):
+        source = INTERRUPTION_TEST.read_text(encoding="utf-8")
+        self.assertIn("Stop-Process -Id $child.Id -Force", source)
+        self.assertIn("CopyFileAtomically final rename", source)
+        self.assertIn("legacy-migration-complete.txt", source)
+        self.assertIn("legacy-migration-incomplete.txt", source)
+        self.assertIn("Retry migration result", source)
+        self.assertIn("orphan temp survived", source)
 
 
 if __name__ == "__main__":
