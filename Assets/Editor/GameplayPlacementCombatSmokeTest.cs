@@ -502,6 +502,7 @@ public sealed class GameplayPlacementCombatSmokeTest
             firstMap, target, targetCollider, playerName, existingZombies);
         yield return VerifyMelonPultFamily(firstMap, target, targetCollider, playerName, existingZombies);
         VerifyGatlingPeaSixShot(firstMap, target, playerName, existingZombies);
+        yield return VerifySplitPeaBackShots(firstMap, playerName);
 
         Debug.Log("[GameplayPlacementCombatSmokeTest] Pea event entry/Physics2D/pool reuse PASS; " +
             "line=" + combatLine +
@@ -912,6 +913,263 @@ public sealed class GameplayPlacementCombatSmokeTest
         Assert.IsNotNull(eventAnimator, type + " PlantAnimEvent must share its Animator object.");
         eventAnimator.enabled = false;
         return plant;
+    }
+
+    private static IEnumerator VerifySplitPeaBackShots(MapBase map, string playerName)
+    {
+        PlantBase splitPlant = PlantManager.Instance.GetNewPlant(PlantType.SplitPea);
+        Assert.IsNotNull(splitPlant, "PlantManager could not create the SplitPea prefab.");
+        SplitPea splitPea = splitPlant.GetComponent<SplitPea>();
+        if (splitPea == null)
+        {
+            PoolManager.Instance.PushObj(GameManager.Instance.GameConf.SplitPea, splitPlant.gameObject);
+            Assert.Fail("SplitPea prefab is missing its SplitPea component.");
+        }
+
+        var placement = map.GridList
+            .Where(plantGrid => plantGrid != null && plantGrid.Position.x > 0f &&
+                !plantGrid.isWaterGrid && !plantGrid.isHavePuddle && !plantGrid.isHardGrid &&
+                !plantGrid.isEmpty && !plantGrid.isOccupied && plantGrid.IceRoadNum == 0 &&
+                !plantGrid.HaveGraveStone && !plantGrid.HaveCrater &&
+                (plantGrid.Vases == null || plantGrid.Vases.Count == 0) && plantGrid.CurrPlantBase == null &&
+                PlantPlacementRules.CanPlaceOnGrid(splitPlant, plantGrid, false))
+            .SelectMany(plantGrid => map.GridList
+                .Where(spawnGrid => spawnGrid != null && spawnGrid.Point.y == plantGrid.Point.y &&
+                    spawnGrid.Position.x < plantGrid.Position.x - 1.5f &&
+                    !spawnGrid.isWaterGrid && !spawnGrid.isHardGrid &&
+                    !spawnGrid.isOccupied && spawnGrid.CurrPlantBase == null)
+                .Select(spawnGrid => new { PlantGrid = plantGrid, SpawnGrid = spawnGrid }))
+            .OrderBy(candidate => candidate.PlantGrid.Position.x)
+            .ThenByDescending(candidate => candidate.SpawnGrid.Position.x)
+            .FirstOrDefault();
+        if (placement == null)
+        {
+            PoolManager.Instance.PushObj(GameManager.Instance.GameConf.SplitPea, splitPlant.gameObject);
+            Assert.Fail("SplitPea back-shot regression requires a free same-lane spawn grid and a valid plant grid at least 1.5 units to its right.");
+        }
+
+        Grid splitGrid = placement.PlantGrid;
+        Grid zombieSpawnGrid = placement.SpawnGrid;
+        List<ZombieBase> sameLaneZombies = ZombieManager.Instance.GetAllZombies()
+            .Where(zombie => zombie != null && zombie.collider2d != null &&
+                zombie.CurrMap == map && zombie.CurrLine == zombieSpawnGrid.Point.y)
+            .ToList();
+        Dictionary<ZombieBase, bool> sameLaneColliderStates = sameLaneZombies
+            .ToDictionary(zombie => zombie, zombie => zombie.collider2d != null && zombie.collider2d.enabled);
+        ZombieBase target = null;
+        Collider2D targetCollider = null;
+        ZombieBase splashProbe = null;
+        Animator splitEventAnimator = null;
+        bool splitEventAnimatorOriginalEnabled = false;
+        HashSet<Pea> peasBeforeBackShotEvents = null;
+        int splashProbeOriginalHp = 0;
+        int splashProbeOriginalFrozen = 0;
+
+        try
+        {
+            foreach (ZombieBase sameLaneZombie in sameLaneZombies)
+                sameLaneZombie.collider2d.enabled = false;
+            target = ZombieManager.Instance.UpdateZombie(ZombieType.NormalZombie, zombieSpawnGrid.Position);
+            Assert.IsNotNull(target,
+                "ZombieManager could not create the deterministic NormalZombie behind SplitPea's selected grid.");
+            Assert.AreEqual(zombieSpawnGrid.Point.y, target.CurrLine,
+                "The deterministic SplitPea target did not initialize on the selected grid line.");
+            Assert.AreSame(map, target.CurrMap,
+                "The deterministic SplitPea target did not initialize in the same map.");
+            Assert.AreEqual(typeof(Zombie), target.GetType(),
+                "The deterministic target must use the real NormalZombie component from GameConf.Zombie.");
+            Assert.IsTrue(target.collider2d.enabled,
+                "The deterministic SplitPea target did not enable its production collider.");
+            Assert.Greater(target.Hp, 40,
+                "The deterministic NormalZombie must survive both 20-damage SplitPea back-shots.");
+            Assert.AreSame(target, ZombieManager.Instance.GetZombieByLineMinDisNoDir(
+                    splitGrid.Point.y, splitGrid.Position, false, needCapsule: true),
+                "The exact spawned NormalZombie must be the nearest live same-lane target behind SplitPea.");
+            targetCollider = target.collider2d;
+
+            splashProbe = ZombieManager.Instance.UpdateZombie(
+                ZombieType.NormalZombie, zombieSpawnGrid.Position);
+            Assert.IsNotNull(splashProbe,
+                "ZombieManager could not create the disposable same-lane probe for SplitPea's no-AOE assertion.");
+            Assert.AreEqual(target.CurrLine, splashProbe.CurrLine,
+                "SplitPea's AOE probe must share the direct target's lane.");
+            Assert.AreSame(map, splashProbe.CurrMap,
+                "SplitPea's AOE probe must share the direct target's map.");
+            splashProbeOriginalHp = splashProbe.Hp;
+            splashProbeOriginalFrozen = splashProbe.FrozenLevel;
+
+            Assert.IsTrue(SeedBank.Instance.CheckPlant(splitPlant, splitGrid, -2, playerName),
+                "SeedBank.CheckPlant rejected the valid SplitPea back-shot grid.");
+            Assert.IsTrue(SeedBank.Instance.PlantConfirm(splitPlant, splitGrid, -2, 0, playerName),
+                "SeedBank.PlantConfirm failed to place SplitPea behind its target.");
+            Assert.AreSame(splitPlant, splitGrid.CurrPlantBase,
+                "SplitPea was not committed to its selected grid.");
+            Assert.IsFalse(splitPea.IsFacingLeft,
+                "The right-facing map fixture must leave SplitPea facing right so SpecialEvent2 fires backward.");
+
+            splitPlant.GoAwake(synClient: true);
+            FieldInfo iceTrapField = typeof(PlantBase).GetField(
+                "isIcetrap", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(iceTrapField, "PlantBase ice-trap state is unavailable for SplitPea.");
+            if (splitPlant.isSleeping)
+                splitPlant.GoAwake(synClient: true);
+            if ((bool)iceTrapField.GetValue(splitPlant))
+                splitPlant.BurnEvent();
+            Assert.IsFalse(splitPlant.isSleeping, "SplitPea remained asleep before its back-shot event.");
+            Assert.IsFalse((bool)iceTrapField.GetValue(splitPlant), "SplitPea remained frozen before its back-shot event.");
+
+            PlantAnimEvent eventReceiver = splitPlant.GetComponentInChildren<PlantAnimEvent>(true);
+            Assert.IsNotNull(eventReceiver, "SplitPea prefab is missing its animation-event receiver.");
+            splitEventAnimator = eventReceiver.GetComponent<Animator>();
+            Assert.IsNotNull(splitEventAnimator, "SplitPea PlantAnimEvent must share its child Animator.");
+            splitEventAnimatorOriginalEnabled = splitEventAnimator.enabled;
+            splitEventAnimator.enabled = false;
+            yield return null;
+            Assert.IsFalse(eventReceiver.EventDisable, "SplitPea animation-event receiver is disabled in the production prefab.");
+
+            FieldInfo shootNum = typeof(SplitPea).GetField(
+                "ShootNum", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            FieldInfo peaLine = typeof(BulletBase).GetField(
+                "CurrLine", BindingFlags.Instance | BindingFlags.NonPublic);
+            FieldInfo peaDirection = typeof(BulletBase).GetField(
+                "Dirction", BindingFlags.Instance | BindingFlags.NonPublic);
+            FieldInfo peaHit = typeof(BulletBase).GetField(
+                "isHit", BindingFlags.Instance | BindingFlags.NonPublic);
+            PropertyInfo finalDamage = typeof(BulletBase).GetProperty(
+                "FinalDamage", BindingFlags.Instance | BindingFlags.NonPublic);
+            MethodInfo peaTrigger = typeof(BulletBase).GetMethod(
+                "TriggerEnter", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(shootNum, "SplitPea two-loop ShootNum state is unavailable.");
+            Assert.IsNotNull(peaLine, "BulletBase CurrLine is unavailable for SplitPea.");
+            Assert.IsNotNull(peaDirection, "BulletBase Dirction is unavailable for SplitPea.");
+            Assert.IsNotNull(peaHit, "BulletBase isHit is unavailable for SplitPea.");
+            Assert.IsNotNull(finalDamage, "BulletBase FinalDamage is unavailable for SplitPea.");
+            Assert.IsNotNull(peaTrigger, "BulletBase production TriggerEnter is unavailable for SplitPea.");
+            Assert.AreEqual(0, (int)shootNum.GetValue(splitPea),
+                "SplitPea must begin its two-event back-shot sequence at ShootNum=0.");
+
+            peasBeforeBackShotEvents = new HashSet<Pea>(Resources.FindObjectsOfTypeAll<Pea>()
+                .Where(pea => pea != null && pea.gameObject.scene.IsValid() && pea.gameObject.activeInHierarchy));
+            eventReceiver.SpecialEvent2();
+            Assert.AreEqual(1, (int)shootNum.GetValue(splitPea),
+                "The first real SpecialEvent2 clip event must advance ShootNum from 0 to 1.");
+            Pea firstBackShot = Resources.FindObjectsOfTypeAll<Pea>().FirstOrDefault(pea =>
+                pea != null && pea.gameObject.scene.IsValid() && pea.gameObject.activeInHierarchy &&
+                !peasBeforeBackShotEvents.Contains(pea));
+            Assert.IsNotNull(firstBackShot, "SplitPea first SpecialEvent2 did not create its back-shot Pea.");
+
+            eventReceiver.SpecialEvent2();
+            Assert.AreEqual(0, (int)shootNum.GetValue(splitPea),
+                "The second real SpecialEvent2 clip event must reset ShootNum from 1 to 0.");
+            Pea[] newBackShots = Resources.FindObjectsOfTypeAll<Pea>()
+                .Where(pea => pea != null && pea.gameObject.scene.IsValid() &&
+                    pea.gameObject.activeInHierarchy && !peasBeforeBackShotEvents.Contains(pea) && !ReferenceEquals(pea, firstBackShot))
+                .ToArray();
+            Assert.AreEqual(1, newBackShots.Length,
+                "The second SplitPea clip loop must create exactly one additional, distinct Pea instance.");
+            Pea secondBackShot = newBackShots[0];
+            Assert.AreNotSame(firstBackShot, secondBackShot,
+                "SplitPea must acquire two independent projectile instances for the two clip loops.");
+
+            Pea[] backShots = { firstBackShot, secondBackShot };
+            foreach (Pea pea in backShots)
+            {
+                Assert.AreEqual(target.CurrLine, (int)peaLine.GetValue(pea),
+                    "SplitPea back-shot projectile was initialized for a different lane than its exact target.");
+                Assert.AreEqual(Vector2.left, (Vector2)peaDirection.GetValue(pea),
+                    "SplitPea SpecialEvent2 must fire backward (left) on a right-facing map.");
+                Assert.AreEqual(20, (int)finalDamage.GetValue(pea),
+                    "SplitPea back-shot FinalDamage must remain 20 at the immediate production speed.");
+            }
+
+            targetCollider.enabled = true;
+            splashProbe.collider2d.enabled = true;
+            splashProbe.transform.position = targetCollider.bounds.center + new Vector3(0.1f, 0.05f, 0f);
+            Physics2D.SyncTransforms();
+            int hpBefore = target.Hp;
+            int frozenBefore = target.FrozenLevel;
+            foreach (Pea pea in backShots)
+            {
+                pea.transform.position = targetCollider.bounds.center;
+                peaTrigger.Invoke(pea, new object[] { targetCollider });
+                Assert.IsTrue((bool)peaHit.GetValue(pea),
+                    "SplitPea back-shot did not enter the production Pea hit state.");
+                Assert.IsFalse(pea.gameObject.activeSelf,
+                    "The exact SplitPea back-shot instance remained active after its measured impact.");
+                Assert.IsTrue(PoolManager.Instance.poolDataDic.TryGetValue(
+                        GameManager.Instance.GameConf.Pea, out var peaPool) &&
+                    peaPool != null && peaPool.Contains(pea.gameObject),
+                    "The exact SplitPea back-shot instance was not returned to GameConf.Pea.");
+            }
+            Assert.AreEqual(hpBefore - 40, target.Hp,
+                "Two SplitPea SpecialEvent2 loops must apply exactly 40 direct damage (20 per Pea).");
+            Assert.AreEqual(frozenBefore, target.FrozenLevel,
+                "SplitPea's plain Pea projectiles must not apply freeze status.");
+            Assert.AreEqual(splashProbeOriginalHp, splashProbe.Hp,
+                "SplitPea back-shots must not damage an adjacent disposable NormalZombie; Pea has no AOE.");
+            Assert.AreEqual(splashProbeOriginalFrozen, splashProbe.FrozenLevel,
+                "SplitPea back-shots must not apply status to an adjacent zombie.");
+
+            HashSet<GameObject> expectedPooledInstances = new HashSet<GameObject>(backShots.Select(pea => pea.gameObject));
+            GameObject firstReacquired = null;
+            GameObject secondReacquired = null;
+            try
+            {
+                firstReacquired = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Pea);
+                secondReacquired = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Pea);
+                Assert.IsTrue(expectedPooledInstances.Remove(firstReacquired),
+                    "First SplitPea pool reacquisition was not one of the exact two returned instances.");
+                Assert.IsTrue(expectedPooledInstances.Remove(secondReacquired),
+                    "Second SplitPea pool reacquisition did not return the other exact instance.");
+                Assert.IsEmpty(expectedPooledInstances,
+                    "Both exact SplitPea projectile instances must be reacquired, independent of pool ordering.");
+            }
+            finally
+            {
+                if (firstReacquired != null)
+                    PoolManager.Instance.PushObj(GameManager.Instance.GameConf.Pea, firstReacquired);
+                if (secondReacquired != null)
+                    PoolManager.Instance.PushObj(GameManager.Instance.GameConf.Pea, secondReacquired);
+            }
+
+            Debug.Log("[GameplayPlacementCombatSmokeTest] SplitPea two-loop back-shot PASS; " +
+                "clipEvent=SpecialEvent2; shootNum=0->1->0; directions=left,left; " +
+                "damage=20+20; noFreeze=True; noAoe=True; bothExactPeasReturnedAndReacquired=True");
+        }
+        finally
+        {
+            if (splitEventAnimator != null)
+                splitEventAnimator.enabled = splitEventAnimatorOriginalEnabled;
+            if (peasBeforeBackShotEvents != null && PoolManager.Instance != null)
+            {
+                GameObject peaPrefab = GameManager.Instance.GameConf.Pea;
+                PoolManager.Instance.poolDataDic.TryGetValue(peaPrefab, out var peaPool);
+                foreach (Pea pea in Resources.FindObjectsOfTypeAll<Pea>())
+                {
+                    if (pea == null || !pea.gameObject.scene.IsValid() || !pea.gameObject.activeSelf ||
+                        peasBeforeBackShotEvents.Contains(pea) || (peaPool != null && peaPool.Contains(pea.gameObject)))
+                        continue;
+                    PoolManager.Instance.PushObj(peaPrefab, pea.gameObject);
+                }
+            }
+            if (splitPlant != null && splitPlant.gameObject.activeSelf)
+            {
+                if (splitPlant.currGrid != null)
+                    splitPlant.Dead(synClient: true, deadRattle: false);
+                else
+                    PoolManager.Instance.PushObj(GameManager.Instance.GameConf.SplitPea, splitPlant.gameObject);
+            }
+            if (target != null && target.gameObject.activeSelf)
+                target.DirectDead(canDropItem: false, delay: 0f, synClient: true);
+            if (splashProbe != null && splashProbe.gameObject.activeSelf)
+                splashProbe.DirectDead(canDropItem: false, delay: 0f, synClient: true);
+            foreach (KeyValuePair<ZombieBase, bool> colliderState in sameLaneColliderStates)
+            {
+                if (colliderState.Key != null && colliderState.Key.collider2d != null)
+                    colliderState.Key.collider2d.enabled = colliderState.Value;
+            }
+            Physics2D.SyncTransforms();
+        }
     }
 
     private static IEnumerator VerifyMelonPultFamily(
