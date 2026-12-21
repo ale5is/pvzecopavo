@@ -199,3 +199,5 @@ Unity `2022.3.62f3` built the actual checkout (`companyName=DefaultCompany`, `pr
 - `Builds/Windows/PAVOPVZ.exe`: 666,624 bytes, SHA-256 `4786BADDB8750DEEC6DE768F86ED0FBFF3B633AD398E08A944300C2CB3E8F936` (deterministic Unity stub hash).
 - `Builds/Windows/PAVOPVZ_Data/Managed/Assembly-CSharp.dll`: 1,508,352 bytes, SHA-256 `AD86697C223DC69399B9AB7D460895C5C9474A33FC22A4C2ABBD9158C3796E4E`.
 - This is the current production-settings Windows validation build. It is not a signed/release package; no Player visual acceptance was performed in this build run.
+
+Warning review for the current Windows build: the only source-level C# warning is `CS0219` at `Assets/Scripts/00_Core/ZombieManager.cs:1640` (`num` is assigned but never used); the remaining build warnings include Unity Services Core's expected project-unlink warning. The unused local was not changed during the active Android IL2CPP build to avoid invalidating its generated code/cache.
