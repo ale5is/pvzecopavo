@@ -1,4 +1,4 @@
-# Missing FTRuntime.SwfClip recovery search — 2026-12-18
+# Missing FTRuntime.SwfClip recovery search — 2026-12-18 (updated 2026-12-21)
 
 ## Target references
 
@@ -29,3 +29,25 @@ The remote advertises six branch heads and PR refs #1–#4, with no tags. GitHub
 Local `git fsck` reports 1,622 unreachable commits, but a complete scan of all dangling objects was not completed. These unreachable objects, inaccessible private owner packages and user backups are the remaining possible recovery sources. The public branch/release/upstream search did not find a byte-exact clip asset or `.meta` that can safely restore either reference.
 
 No scene/prefab reference was changed, no atlas or substitute was assigned, and no asset was fabricated. Both references remain explicitly unresolved until the exact original clip asset and metadata can be recovered.
+
+## Complete local unreachable-Git scan — 2026-12-21
+
+The previously incomplete dangling-object check was completed read-only against the local repository using the Git executable bundled with GitHub Desktop. `git fsck --full --no-reflogs --unreachable --no-progress` returned 8,983 unreachable objects:
+
+| Object type | Count |
+|---|---:|
+| Commits | 1,626 |
+| Trees | 4,842 |
+| Blobs | 2,515 |
+
+The 1,626 unreachable commits expose 26,506 unique objects through their trees. Every one of the 2,515 unreachable blobs (299,623,552 bytes total) was streamed through `git cat-file --batch` and checked without extracting it into the worktree.
+
+Results:
+
+- **Zero SWF binaries:** no blob starts with the `FWS`, `CWS` or `ZWS` SWF signatures.
+- **Zero original clip paths:** no `.swf`, `.fla`, `_Stage_` clip asset or serialized `SwfClipAsset` instance appears in the unreachable trees. The only `SwfClipAsset` script GUID (`b81fe925196120246486013f4073d19b`) hits in serialized asset/scene/prefab/controller/material/meta paths: **0**.
+- The Digger missing clip GUID (`86d6e12196d2cea41830c84446ebf2b`) occurs in **0** unreachable blobs. The Zombie Boss missing GUID (`e30b2d486f58dfc4f80a90d78687a533`) occurs in 182 blobs, but those are historical `level0.unity` snapshots and audit/documentation blobs, not a clip asset.
+- The two recoverable-looking `.asset` blobs are only atlas/texture metadata: `Assets/Sprite/Digger_rising_dirt.fla._Atlas_.asset` (`0131665f1893a23d680cbf616ec234ee911c21f2`) and `Assets/Sprite/Zombie_boss.fla._Atlas_.asset` (`295a248957601ae2b7b20bf4d31391cb39945a33`). Their YAML contains atlas names and PNG texture GUIDs, not a `SwfClipAsset` script reference or sequence/frame data. The matching atlas PNG blobs are textures only.
+- The local workspace search also inspected ten `pvzecopavo-level0-*.unity` backup scenes and the entry index of the local `repo.zip` (5,803 entries, not extracted). They preserve the Zombie Boss missing reference but contain no clip definition; none contains the Digger missing GUID.
+
+This closes the local unreachable-Git recovery avenue: no dangling commit/tree/blob can restore either original clip. It does not inspect inaccessible private owner packages (the earlier owner package API returned 401), backups outside the searched workspace, or an external original FlashTools export. No dangling object was deleted, pruned, checked out, or rewritten. The only safe recovery path is still the original licensed `SwfClipAsset` plus `.meta`, or the source `.fla` and matching importer version; do not use the atlas as a substitute.

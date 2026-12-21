@@ -7,7 +7,7 @@ The full Unity Editor audit (run [49029333543, attempt 3](https://github.com/ale
 | Asset | GameObject | Component | Sequence | Current frame | Missing asset GUID |
 |---|---|---|---|---:|---|
 | `Assets/GameObject/Zombie_digger.prefab` | `Zombie_digger/Digger_rising_dirt` | `FTRuntime.SwfClip` | `Default` | 12 | `86d6e12196d2cea418c30c84446ebf2b` |
-| `Assets/Scenes/level0.unity` | `New/Zombie_boss.fla._Stage_` | `FTRuntime.SwfClip` | `spawn` | 0 | `e30b2d486f58dfc4f80a90d78687a533` |
+| `Assets/Scenes/PrototypeStaging.unity` | `New/Zombie_boss.fla._Stage_` | `FTRuntime.SwfClip` | `spawn` | 0 | `e30b2d486f58dfc4f80a90d78687a533` |
 
 Both references use `fileID: 11400000`, `type: 2`. The `SwfClip` script itself resolves (script GUID `57c37112d112a1b20c0a1300a1afd851`); only the referenced `SwfClipAsset` is missing.
 
@@ -74,3 +74,7 @@ _meshRenderer.sharedMaterials = currentBakedFrame.Materials;
 This matches the upstream FlashTools implementation in [BlackMATov/unity-flash-tools `SwfClip.cs`](https://github.com/BlackMATov/unity-flash-tools/blob/main/Assets/FlashTools/Scripts/FTRuntime/SwfClip.cs#L281-L293), including clearing materials when no baked frame is selected. A source-level regression test was added at `Tools/test_swf_runtime_material_binding.py`.
 
 The missing Zombie Digger and Zombie Boss `SwfClipAsset` files remain unrecoverable from the published repository branches. This code correction restores the runtime contract for valid clips; it does not recreate those assets or prove their animations visually until the original clip data is restored.
+
+## Local unreachable Git history completed — 2026-12-21
+
+The previously incomplete dangling-object search is now complete. A read-only `git fsck --full --no-reflogs --unreachable` found 1,626 commits, 4,842 trees and 2,515 blobs (299,623,552 bytes); every unreachable blob was scanned with `git cat-file --batch`. No SWF magic (`FWS`/`CWS`/`ZWS`), `.swf`/`.fla` source, `_Stage_` clip asset, or serialized `SwfClipAsset` instance was present. The Digger GUID has zero blob matches; the Zombie Boss GUID occurs only in historical scene/document blobs. The two old `.fla._Atlas_.asset` files are texture-atlas metadata with PNG texture references, not clip data. See [`AuditReports/64-swf-clip-recovery-search.md`](AuditReports/64-swf-clip-recovery-search.md) for counts and object-level evidence. No unreachable Git object was deleted or rewritten.

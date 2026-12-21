@@ -291,3 +291,41 @@ Current matrix: **19 directed pairs / 19 candidate edges** (Canvas inventory 416
 | `SetPanelViewAdapter` on inactive SetPanel | FrameDisplay (954) | This is the existing separate frame overlay target. The adapter must remain same-object with SetPanel for its view-provider contract; reparenting FrameDisplay would alter the scene hierarchy/layout. |
 
 **Decision:** no further safe owner moves are identified from this matrix. Keep these 19 edges until a dedicated redesign can replace the relevant registry lifecycle, four-form coordinator, or cross-subsystem command contract with an equivalently validated boundary. The current Canvas root is an intentional always-active host for the first four adapters, not an accidental collection of serialized UIManager fields.
+
+## Proposed next boundary — four multiplayer connection-form presenters (21-12-2026, design only)
+
+This is the only plausible follow-on for the `MultiplayerConnectionFormsAdapter` edge, but it is a **new boundary redesign requiring approval**, not a mechanical owner move. No production files or scene objects were changed for this proposal.
+
+### Current serialized baseline
+
+- Scene: `GameplayUI.unity`; active Canvas GameObject fileID `914`.
+- `MultiplayerUI` component fileID `196579827` serializes its direct reference to `MultiplayerConnectionFormsAdapter` component fileID `196579834`, GUID `9d09936ba1a142bdb90ac55a2ed1f241`.
+- The adapter owns 13 serialized bindings across four independently activated, inactive direct Canvas children. Nine `TMP_InputField` components are distinct:
+
+| Form | Existing root fileID | Existing input fileIDs |
+|---|---:|---|
+| LocalHost | `160702175` | `2118488488`, `1339219824`, `1570423566` |
+| LocalJoin | `1451` | `1994178970`, `1855897975`, `112486459` |
+| RelayHost | `1910760105` | `1100387161` |
+| RelayJoin | `1450873265` | `1303685558`, `705957819` |
+
+Four optional status references are null; the default port is `7777`.
+
+### Smallest proposed shape
+
+1. Keep `MultiplayerConnectionFormsAdapter` class/GUID and component fileID `196579834` on active Canvas GameObject `914`, implementing the existing `IMultiplayerConnectionForms` coordinator/facade. Do not move it beneath an inactive form root.
+2. Replace its 13 direct child bindings with four serialized presenter references: LocalHost, LocalJoin, RelayHost and RelayJoin.
+3. Add all four presenter components to the same active Canvas GameObject `914`; each presenter owns only its existing form root and input fields. Do not create new GameObjects or change hierarchy, anchors, RectTransforms, assets or fileIDs of the existing roots/inputs.
+4. Keep `MultiplayerUI` fileID `196579827` as the UI facade and `MultiplayerSessionService` fileID `196579833` as the owner of network operations/cancellation. Do not add another session coordinator or registry: the four presenters remain enabled with the active Canvas, so no `OnEnable`/`OnDisable` registration is needed.
+5. Initialize explicitly through `MultiplayerUI.Awake → InitializeFields → Forms.Initialize()`. The coordinator retains the existing interface, `defaultPort`, `HideAll`/`Show`, and delegates reads, port validation and address handling to the selected presenter.
+
+### Behavior and event compatibility gates
+
+- Preserve `Initialize`: clear all nine fields, set LAN ports to `7777`, hide all four roots.
+- Preserve `Show`: hide all roots first; LocalHost fills a blank port only; LocalJoin resets address/port/password; RelayHost clears status; RelayJoin resets code/password. `Hide` deactivates only the selected form root.
+- Preserve port behavior: blank LAN port defaults to `7777`; invalid and out-of-range values remain rejected. Public-IP discovery fills only an empty host address.
+- Preserve all eight persistent button UnityEvents exactly (source/order/target/method/mode/call state/arguments): LocalJoin `388361120 JoinGame` / `1029397678 CloseJoinCanvas`; RelayJoin `1977520011 JoinRelayGame` / `1286702588 CloseRelayJoinCanvas`; LocalHost `431953534 CreateGame` / `1874130445 CloseHostCanvas`; RelayHost `1257705016 CreateRelayGame` / `1247638896 CloseRelayHostCanvas`.
+- Extend `VerifyConnectionFormsPreviewContract` in `MultiplayerConnectionArchitectureMigration.cs` (current method around lines 721–814), retain the integration preview around lines 1111+, and add a real PlayMode lifecycle-order test. Verify exact component/root/input IDs, active Canvas presenters, inactive roots, nine unique inputs, unchanged subtrees/layout/assets and every UnityEvent field before/after.
+- Only after that design is approved: run the validator, `ProjectAuditRunner`, save/reopen checks, EditMode/PlayMode and the complete Python suite. This proposal has not been run in Unity and makes no runtime validation claim.
+
+The anti-replay request/sequence design remains a separate network-wire decision and must not be mixed into this scene migration.
