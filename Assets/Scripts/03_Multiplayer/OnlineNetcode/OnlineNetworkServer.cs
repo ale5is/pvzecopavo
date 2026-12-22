@@ -2727,10 +2727,31 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
 
     private bool HasValidReconnectToken(PlayerInfo info)
     {
-        return info != null && ReconnectCredentials.HasValidToken(
-            info.Name,
-            info.AuthProtocolVersion,
-            info.ReconnectToken);
+        if (info == null)
+            return false;
+
+        try
+        {
+            return ReconnectCredentials.HasValidToken(
+                info.Name,
+                info.AuthProtocolVersion,
+                info.ReconnectToken);
+        }
+        catch (InvalidOperationException exception)
+        {
+            Debug.LogError("[OnlineNetworkServer] Reconnect token validation failed: " + exception.GetType().Name);
+            return false;
+        }
+        catch (CryptographicException exception)
+        {
+            Debug.LogError("[OnlineNetworkServer] Reconnect token validation failed: " + exception.GetType().Name);
+            return false;
+        }
+        catch (PlatformNotSupportedException exception)
+        {
+            Debug.LogError("[OnlineNetworkServer] Reconnect token validation failed: " + exception.GetType().Name);
+            return false;
+        }
     }
 
     private bool TryConsumeReconnectToken(PlayerInfo info, out string rotatedToken)
@@ -2753,6 +2774,11 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             return false;
         }
         catch (PlatformNotSupportedException exception)
+        {
+            Debug.LogError("[OnlineNetworkServer] Reconnect token rotation failed: " + exception.GetType().Name);
+            return false;
+        }
+        catch (InvalidOperationException exception)
         {
             Debug.LogError("[OnlineNetworkServer] Reconnect token rotation failed: " + exception.GetType().Name);
             return false;

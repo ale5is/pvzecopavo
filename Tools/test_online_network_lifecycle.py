@@ -200,6 +200,9 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
 
         validate = method_body(self.server, "private bool HasValidReconnectToken(")
         self.assertIn("ReconnectCredentials.HasValidToken", validate)
+        self.assertIn("catch (InvalidOperationException exception)", validate)
+        self.assertIn("catch (CryptographicException exception)", validate)
+        self.assertIn("catch (PlatformNotSupportedException exception)", validate)
         self.assertNotIn("info.ReCntCode", validate)
         store_validate = method_body(self.reconnect_store, "private bool HasValidToken(string playerName, string token, float now)")
         self.assertIn("now >= credential.ExpiresAt", store_validate)
@@ -211,6 +214,7 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         self.assertNotIn("reconnectTokens.Remove", consume)
         self.assertIn("catch (CryptographicException exception)", consume)
         self.assertIn("catch (PlatformNotSupportedException exception)", consume)
+        self.assertIn("catch (InvalidOperationException exception)", consume)
         self.assertIn("exception.GetType().Name", consume)
         store_consume = method_body(self.reconnect_store, "public bool TryConsume(")
         self.assertEqual(1, store_consume.count("ReadClock()"),

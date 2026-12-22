@@ -169,4 +169,12 @@ public class OnlineNetworkReconnectCredentialStoreTests
         store.Clear();
         Assert.IsFalse(store.HasValidToken("Grace", 1, token));
     }
+
+    [Test]
+    public void NonFiniteClockFailsClosedBeforeIssuingCredentials()
+    {
+        ReconnectCredentialStore store = new ReconnectCredentialStore(
+            delegate { return float.NaN; }, 1, Sequence(Bytes(10)));
+        Assert.Throws<InvalidOperationException>(delegate { store.IssueConnected("Heidi"); });
+    }
 }

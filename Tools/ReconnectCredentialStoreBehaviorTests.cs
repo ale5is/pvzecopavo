@@ -46,7 +46,8 @@ public static class ReconnectCredentialStoreBehaviorTests
         TestFailedRandomGenerationPreservesThePreviousCredential();
         TestProtocolAndEmptyTokenAreRejected();
         TestDefaultRandomSourceAndClearLifecycle();
-        Console.WriteLine("ReconnectCredentialStore behavior PASS: 7 scenarios, " + assertionCount + " assertions.");
+        TestNonFiniteClockFailsClosed();
+        Console.WriteLine("ReconnectCredentialStore behavior PASS: 8 scenarios, " + assertionCount + " assertions.");
     }
 
     public static int Main(string[] args)
@@ -205,5 +206,21 @@ public static class ReconnectCredentialStoreBehaviorTests
         Assert(store.HasValidToken("Grace", 1, token), "Production RNG token must validate.");
         store.Clear();
         Assert(!store.HasValidToken("Grace", 1, token), "Server reset must clear all credentials.");
+    }
+
+    private static void TestNonFiniteClockFailsClosed()
+    {
+        ReconnectCredentialStore store = new ReconnectCredentialStore(
+            delegate { return float.NaN; }, 1, Sequence(Bytes(10)));
+        bool threw = false;
+        try
+        {
+            store.IssueConnected("Heidi");
+        }
+        catch (InvalidOperationException)
+        {
+            threw = true;
+        }
+        Assert(threw, "Non-finite monotonic time must fail closed before issuing a token.");
     }
 }
