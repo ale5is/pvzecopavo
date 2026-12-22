@@ -83,7 +83,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertFalse(any(candidate.startswith("FrameDisObj:") for candidate in candidates))
         set_panel_adapter = self.by_path["Assets/Scripts/05_UI/SetPanelViewAdapter.cs"]
         set_panel_fields = set(filter(None, set_panel_adapter["serialized_fields_candidates"].split(";")))
-        self.assertEqual(11, len(set_panel_fields))
+        self.assertEqual(10, len(set_panel_fields))
         adapter = self.by_path["Assets/Scripts/05_UI/MoreOptionPresentationAdapter.cs"]
         adapter_fields = set(filter(None, adapter["serialized_fields_candidates"].split(";")))
         self.assertEqual(22, len(adapter_fields))
@@ -111,7 +111,8 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(803, len(self.rows))
+        self.assertEqual(804, len(self.rows))
+        self.assertIn("Assets/Scripts/05_UI/IFrameDisplayVisibility.cs", self.by_path)
         self.assertIn("Assets/Editor/GameplayPlacementCombatSmokeTest.cs", self.by_path)
         self.assertIn("Assets/Editor/OnlineNetworkReconnectCredentialStoreTests.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
