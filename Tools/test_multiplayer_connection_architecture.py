@@ -70,7 +70,9 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         self.assertIn("MultiplayerConnectionFormsAdapter is not assigned", initialize)
         self.assertIn("MultiplayerSessionService is not assigned", initialize)
         self.assertIn("MultiplayerConnectionFeedbackAdapter is not assigned", initialize)
-        self.assertIn("MultiplayerCodePresentationRegistry.Current", self.ui)
+        self.assertIn("UIManager.Instance?.MultiplayerCodePresentation", self.ui)
+        self.assertIn("ResolveMultiplayerCodePresentation", self.ui_manager)
+        self.assertIn("MultiplayerCodePresentation", self.ui_manager)
         self.assertNotIn("codePresentationComponent", self.ui)
 
     def test_forms_adapter_is_the_four_presenter_compatibility_coordinator(self):
@@ -304,7 +306,7 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         self.assertEqual({
             "sessionServiceComponent": ("MultiplayerSessionService", "196579833", "", "IMultiplayerSessionService"),
             "connectionFeedbackComponent": ("MultiplayerConnectionFeedbackAdapter", "196579835", "", "IMultiplayerConnectionFeedback"),
-            "codePresentationProvider": ("MultiplayerCodePresentationRegistry", "", "runtime registration", "IMultiplayerCodePresentation"),
+            "codePresentationProvider": ("UIManager cached Canvas provider", "196579832", "resolved during UIManager.Awake", "IMultiplayerCodePresentation"),
             "logPanelProvider": ("LogPanelPresentationRegistry", "", "runtime registration from inactive child hierarchy", "ILogPanelPresentation"),
             "relayMaxConnections": ("serialized Relay capacity", "", "3", "int range 1..100 (scene override or component default)"),
         }, {row["property_path"]: (row["target_component"], row["target_file_id"], row["configuration_value"], row["contract"]) for row in rows})

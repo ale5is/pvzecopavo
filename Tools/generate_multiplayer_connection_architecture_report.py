@@ -66,7 +66,7 @@ def main() -> None:
     if reference(manager, "connectionFeedbackComponent") != int(feedback_id):
         raise ValueError("MultiplayerUI is not bound to the connection feedback adapter")
     if re.search(r"(?m)^  codePresentationComponent:", manager):
-        raise ValueError("MultiplayerUI still serializes the code presentation provider instead of resolving the runtime registry")
+        raise ValueError("MultiplayerUI still serializes the code presentation provider instead of using UIManager's cached Canvas provider")
     if ui_manager_id != "5764" or re.search(r"(?m)^  LogPanel:", ui_manager):
         raise ValueError("UIManager still serializes the inactive LogPanel view instead of composing its interface provider")
 
@@ -164,8 +164,8 @@ def main() -> None:
          "property_path": "connectionFeedbackComponent", "target_component": "MultiplayerConnectionFeedbackAdapter",
          "target_file_id": feedback_id, "configuration_value": "", "contract": "IMultiplayerConnectionFeedback"},
         {"owner_component": "MultiplayerUI", "owner_file_id": manager_id,
-         "property_path": "codePresentationProvider", "target_component": "MultiplayerCodePresentationRegistry",
-         "target_file_id": "", "configuration_value": "runtime registration", "contract": "IMultiplayerCodePresentation"},
+         "property_path": "codePresentationProvider", "target_component": "UIManager cached Canvas provider",
+         "target_file_id": "196579832", "configuration_value": "resolved during UIManager.Awake", "contract": "IMultiplayerCodePresentation"},
         {"owner_component": "UIManager", "owner_file_id": ui_manager_id,
          "property_path": "logPanelProvider", "target_component": "LogPanelPresentationRegistry",
          "target_file_id": "", "configuration_value": "runtime registration from inactive child hierarchy", "contract": "ILogPanelPresentation"},

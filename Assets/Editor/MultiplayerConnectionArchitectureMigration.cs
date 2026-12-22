@@ -362,11 +362,13 @@ namespace Pavo.EditorAudit
             RequireReference(managerSerialized, "connectionFeedbackComponent", feedbackAdapter);
             const BindingFlags presentationFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             PropertyInfo presentationProperty = typeof(MultiplayerUI).GetProperty("CodePresentation", presentationFlags);
+            PropertyInfo cachedProviderProperty = typeof(UIManager).GetProperty("MultiplayerCodePresentation", presentationFlags);
             if (managerSerialized.FindProperty("codePresentationComponent") != null ||
                 typeof(MultiplayerUI).GetField("codePresentationComponent", presentationFlags) != null ||
                 presentationProperty == null || presentationProperty.PropertyType != typeof(IMultiplayerCodePresentation) ||
+                cachedProviderProperty == null || cachedProviderProperty.PropertyType != typeof(IMultiplayerCodePresentation) ||
                 !typeof(IMultiplayerCodePresentation).IsAssignableFrom(typeof(MultiplayerCodePresentationAdapter)))
-                throw new InvalidOperationException("MultiplayerUI must resolve IMultiplayerCodePresentation from its runtime registry, not a serialized component reference.");
+                throw new InvalidOperationException("MultiplayerUI must resolve IMultiplayerCodePresentation from UIManager's cached Canvas provider, not a serialized component reference or static registry.");
             if (managerSerialized.FindProperty("hostCanvas") != null ||
                 managerSerialized.FindProperty("hostIPInput") != null ||
                 managerSerialized.FindProperty("relayJoinCodeInput") != null ||
@@ -379,7 +381,7 @@ namespace Pavo.EditorAudit
             if (System.Text.RegularExpressions.Regex.IsMatch(managerYamlBlock, @"(?m)^  relayMaxConnections:"))
                 throw new InvalidOperationException("level0 still serializes relayMaxConnections on MultiplayerUI instead of the session service.");
             if (System.Text.RegularExpressions.Regex.IsMatch(managerYamlBlock, @"(?m)^  codePresentationComponent:"))
-                throw new InvalidOperationException("level0 still serializes the code presentation provider on MultiplayerUI instead of using the runtime registry.");
+                throw new InvalidOperationException("level0 still serializes the code presentation provider on MultiplayerUI instead of using UIManager's cached provider.");
 
             SerializedObject serviceSerialized = new SerializedObject(sessionService);
             int relayMaxConnections = serviceSerialized.FindProperty("relayMaxConnections")?.intValue ?? 0;
@@ -767,11 +769,16 @@ namespace Pavo.EditorAudit
             SerializedObject manager = new SerializedObject(multiplayerUI);
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             PropertyInfo provider = typeof(MultiplayerUI).GetProperty("CodePresentation", flags);
+            UIManager uiManager = multiplayerUI.GetComponent<UIManager>();
+            MethodInfo resolver = typeof(UIManager).GetMethod("ResolveMultiplayerCodePresentation", flags);
             if (manager.FindProperty("codePresentationComponent") != null ||
                 typeof(MultiplayerUI).GetField("codePresentationComponent", flags) != null ||
                 provider == null || provider.PropertyType != typeof(IMultiplayerCodePresentation) ||
-                !(codeAdapter is IMultiplayerCodePresentation))
-                throw new InvalidOperationException("MultiplayerUI code presentation must resolve through the runtime registry.");
+                uiManager == null || resolver == null || !(codeAdapter is IMultiplayerCodePresentation))
+                throw new InvalidOperationException("MultiplayerUI code presentation must resolve through UIManager's cached Canvas provider.");
+            resolver.Invoke(uiManager, null);
+            if (!ReferenceEquals(uiManager.MultiplayerCodePresentation, codeAdapter))
+                throw new InvalidOperationException("UIManager did not cache the exact active MultiplayerCodePresentationAdapter.");
             SerializedObject adapter = new SerializedObject(codeAdapter);
             CodeUI codeUI = adapter.FindProperty("codeUI")?.objectReferenceValue as CodeUI;
             if (codeUI == null || codeUI.gameObject.name != "CodeButton" || codeUI.GetComponent<Button>() == null ||
@@ -1873,7 +1880,7 @@ namespace Pavo.EditorAudit
                 "- Existing error display chain is preserved and validated through ILogPanelPresentation composition: UIManager registry owner `" + logPanelIds[0] + "` -> inactive LogPanel view `" + logPanelIds[1] + "` -> Text `" + logPanelIds[2] + "` and Confirm Button `" + logPanelIds[3] + "`; the button still targets LogPanel.Confirm.\n" +
                 "- The default port remains 7777 and all existing form reset/default behaviors are covered by the Preview Scene test.\n" +
                 "- MultiplayerUI now consumes IMultiplayerConnectionForms, IMultiplayerSessionService, IMultiplayerConnectionFeedback and IMultiplayerCodePresentation; it no longer references GameManager, OnlineNetworkServer, OnlineNetworkClient, NetworkManager, TMP or UnityWebRequest.\n" +
-                "- MultiplayerUI resolves IMultiplayerCodePresentation from MultiplayerCodePresentationRegistry; the Canvas adapter registers on enable, unregisters on disable, and hides CodeButton on enable without a serialized provider edge.\n" +
+                "- UIManager resolves and caches IMultiplayerCodePresentation from the active Canvas hierarchy; MultiplayerUI consumes the cached provider without a serialized field or static registry. The adapter retains OnEnable Hide behavior for CodeButton but has no registry lifecycle callback.\n" +
                 "- MultiplayerSessionService owns LAN/Relay start/join/leave and cancellation access to existing network services.\n" +
                 "- Disabling/destroying the session service aborts pending public-IP HTTP, Relay host allocation and client-only join handshakes before releasing event subscriptions; post-await guards close a host or cancel a client if the service became inactive before completion. Established sessions are not shut down by this lifecycle cleanup.\n" +
                 "- Public-IP HTTP lookup is owned by MultiplayerSessionService, with request-generation invalidation and UnityWebRequest.Abort on navigation or service disable; MultiplayerUI no longer owns HTTP/network access.\n" +

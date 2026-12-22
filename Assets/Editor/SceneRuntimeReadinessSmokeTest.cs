@@ -254,7 +254,8 @@ public sealed class SceneRuntimeReadinessSmokeTest
             "PlayerManager must not remain attached to the Managers composition root.");
         Assert.IsNotNull(PlantManager.Instance, "GameplayWorld did not initialize PlantManager.");
         Assert.IsNotNull(PlantWeatherEffectsRegistry.Current, "GameplayWorld did not register the PlantManager weather-effects capability.");
-        Assert.IsNotNull(MultiplayerCodePresentationRegistry.Current, "GameplayUI did not register the Relay code presentation capability.");
+        Assert.IsNotNull(UIManager.Instance.MultiplayerCodePresentation,
+            "GameplayUI UIManager did not cache the Relay code presentation capability.");
         Assert.IsNotNull(LogPanelPresentationRegistry.Current, "GameplayUI did not compose the inactive LogPanel presentation capability.");
         Assert.IsNotNull(ZombieManager.Instance, "GameplayWorld did not initialize ZombieManager.");
         Assert.IsNotNull(LV.Instance, "GameplayWorld did not initialize LV.");

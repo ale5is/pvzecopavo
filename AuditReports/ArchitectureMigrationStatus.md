@@ -325,7 +325,7 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 ## CodeUI TMP presentation adapter (2026-12-19)
 
 - `CodeUI` component `205016629` retains Relay code state, copy listener and restore coroutine lifecycle but no longer serializes TMP_Text. Same-object adapter `196579845` owns original `TextMeshProUGUI` component `1173420129` through `ICodeUIPresentation`.
-- Existing `MultiplayerCodePresentationAdapter` continues to own the CodeUI controller; CodeButton hierarchy, Button, Image, CanvasRenderer, TMP child, sprite and persistent-event state remain unchanged.
+- Existing `MultiplayerCodePresentationAdapter` continues to own the CodeUI controller; batch 35 removes its static registry and has UIManager cache the active Canvas adapter. Its `OnEnable -> Hide()` behavior remains, but it no longer unregisters on disable. CodeButton hierarchy, Button, Image, CanvasRenderer, TMP child, sprite and persistent-event state remain unchanged. Full Python suite after the provider change: 985/985 PASS; Unity Editor/Play Mode validation remains pending.
 - Both MultiplayerCodePresentationMigration and CodeUIPresentationMigration passed Unity 2022.3.62f3; full ProjectAuditRunner passed with zero Missing Scripts and two known missing source SWF references.
 - Full Tools suite: 715/715 PASS; compileall PASS; SCRIPT_MAP indexes 697 C# files with zero missing GUIDs/catalog rows/stale rows. Exact graph: 12,884 rows and 9,131 scene-object edges.
 - Evidence: `AuditReports/76-codeui-presentation.md`; no Player build or broad gameplay Play Mode parity run.

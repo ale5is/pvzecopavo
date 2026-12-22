@@ -89,10 +89,9 @@ Assets/Editor/MapFocusRegistryMigration.cs,RecordingWorldState,IMapFocusWorldSta
 Assets/Editor/MoreOptionPresentationMigration.cs,MoreOptionPresentationMigration,,17
 Assets/Editor/MoreOptionPresentationMigration.cs,Binding,,30
 Assets/Editor/MultiplayerCodePresentationMigration.cs,MultiplayerCodePresentationMigration,,16
-Assets/Editor/MultiplayerCodePresentationMigration.cs,TestPresentation,IMultiplayerCodePresentation,372
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,MultiplayerConnectionArchitectureMigration,,18
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindings,,24
-Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindingsPreview,,1561
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindingsPreview,,1568
 Assets/Editor/MultiplayerConnectionFormsPresenterTests.cs,MultiplayerConnectionFormsPresenterTests,,6
 Assets/Editor/MultiplayerSceneMigration.cs,MultiplayerSceneMigration,,11
 Assets/Editor/MultiplayerSceneMigration.cs,FakePresentation,IMultiplayerScenePresentation,260
@@ -279,7 +278,6 @@ Assets/Scripts/00_Core/LevelProgressStore.cs,LevelProgressStore,,10
 Assets/Scripts/00_Core/LevelSeedBankContextRegistry.cs,LevelSeedBankContextRegistry,,6
 Assets/Scripts/00_Core/LogPanelPresentationRegistry.cs,LogPanelPresentationRegistry,,8
 Assets/Scripts/00_Core/MapSeriesSelectionRegistry.cs,MapSeriesSelectionRegistry,,6
-Assets/Scripts/00_Core/MultiplayerCodePresentationRegistry.cs,MultiplayerCodePresentationRegistry,,7
 Assets/Scripts/00_Core/MultiplayerScenePresentationRegistry.cs,MultiplayerScenePresentationRegistry,,3
 Assets/Scripts/00_Core/MyTool.cs,MyTool,,8
 Assets/Scripts/00_Core/NormalSprite.cs,NormalSprite,MonoBehaviour,4

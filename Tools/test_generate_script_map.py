@@ -51,8 +51,9 @@ class ScriptMapTests(unittest.TestCase):
         self.assertNotIn("chatInput:ChatInput:SerializeField:39", candidates)
         self.assertNotIn("OpenChatButton:GameObject:SerializeField:40", candidates)
         self.assertNotIn("OutChatBox:GameObject:SerializeField:41", candidates)
-        self.assertIn("SetPanel:SetPanel:public-field-candidate:25", candidates)
+        self.assertIn("SetPanel:SetPanel:public-field-candidate:27", candidates)
         self.assertIn("BattlePlayerRosterPresentation:IBattlePlayerRosterPresentation:public-field-candidate:21", candidates)
+        self.assertIn("MultiplayerCodePresentation:IMultiplayerCodePresentation:public-field-candidate:23", candidates)
         self.assertNotIn("SetPanel:SetPanel:SerializeField:38", candidates)
 
     def test_sky_manager_singleton_properties_are_not_stale_serialized_field_candidates(self):
@@ -112,7 +113,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(802, len(self.rows))
+        self.assertEqual(801, len(self.rows))
         self.assertIn("Assets/Scripts/05_UI/IFrameDisplayVisibility.cs", self.by_path)
         self.assertIn("Assets/Editor/GameplayPlacementCombatSmokeTest.cs", self.by_path)
         self.assertIn("Assets/Editor/OnlineNetworkReconnectCredentialStoreTests.cs", self.by_path)
@@ -300,6 +301,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Editor/UIPlantCardNCSeedBankContextMigration.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs", self.by_path)
         self.assertNotIn("Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs", self.by_path)
+        self.assertNotIn("Assets/Scripts/00_Core/MultiplayerCodePresentationRegistry.cs", self.by_path)
         self.assertIn("Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs", self.by_path)
         self.assertIn("Assets/Editor/LevelPresentationAdapterMigration.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/StatsRecorder.cs", self.by_path)

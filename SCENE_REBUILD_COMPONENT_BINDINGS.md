@@ -149,7 +149,7 @@ The direct-field approach in the previous intermediate batch was consolidated in
 ## Applied batch — multiplayer connection/session/presentation boundaries (14-12-2026)
 
 - `Canvas` root GameObject `914` remains the composition root. `MultiplayerUI` component `196579827` remains in place as the compatibility facade for its eight persistent Button UnityEvents; the new scene-owned adapters/services are components on the same Canvas, not new visual GameObjects:
-  - `MultiplayerCodePresentationAdapter` `196579832` owns the existing `CodeUI` component `205016629`.
+  - `MultiplayerCodePresentationAdapter` `196579832` owns the existing `CodeUI` component `205016629`; UIManager caches this active Canvas provider during Awake, while MultiplayerUI consumes the interface through UIManager.
   - `MultiplayerSessionService` `196579833` owns local/Relay host, join, leave, cancellation and IP validation against the existing `OnlineNetworkServer`/`OnlineNetworkClient` services.
   - `MultiplayerConnectionFormsAdapter` `196579834` owns the four connection form roots and their nine distinct TMP_InputFields.
   - `MultiplayerConnectionFeedbackAdapter` `196579835` owns the existing `UIManager.LogPanel` feedback route.

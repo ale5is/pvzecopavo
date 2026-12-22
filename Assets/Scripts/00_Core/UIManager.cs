@@ -19,6 +19,8 @@ public class UIManager : MonoBehaviour
     public IChooserPresentation ChooserPresentation => chooserPresentationOwner;
     private IBattlePlayerRosterPresentation battlePlayerRosterPresentationOwner;
     public IBattlePlayerRosterPresentation BattlePlayerRosterPresentation => battlePlayerRosterPresentationOwner;
+    private IMultiplayerCodePresentation multiplayerCodePresentationOwner;
+    public IMultiplayerCodePresentation MultiplayerCodePresentation => multiplayerCodePresentationOwner;
     private IBattleEntryPresentation battleEntryPresentationOwner;
     private IOpenChatButtonPresentation openChatButtonPresentationOwner;
     private SetPanel setPanelOwner;
@@ -86,6 +88,7 @@ public class UIManager : MonoBehaviour
         ResolveFrameDisplayVisibility();
         ResolveLVStartEffectPresentation();
         ResolveBattlePlayerRosterPresentation();
+        ResolveMultiplayerCodePresentation();
         ResolveFocusOverlay();
         IChooserPresentation[] chooserPresentations = GetComponentsInChildren<MonoBehaviour>(true)
             .OfType<IChooserPresentation>().ToArray();
@@ -212,6 +215,21 @@ public class UIManager : MonoBehaviour
         else
         {
             battlePlayerRosterPresentationOwner = providers[0];
+        }
+    }
+
+    private void ResolveMultiplayerCodePresentation()
+    {
+        IMultiplayerCodePresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IMultiplayerCodePresentation>()
+            .Where(provider => provider is Behaviour behaviour && behaviour.isActiveAndEnabled).ToArray();
+        if (providers.Length != 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one Relay-code presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            multiplayerCodePresentationOwner = providers[0];
         }
     }
 
@@ -342,6 +360,7 @@ public class UIManager : MonoBehaviour
         focusOverlayOwner = null;
         chooserPresentationOwner = null;
         battlePlayerRosterPresentationOwner = null;
+        multiplayerCodePresentationOwner = null;
         battleEntryPresentationOwner = null;
         openChatButtonPresentationOwner = null;
         setPanelOwner = null;

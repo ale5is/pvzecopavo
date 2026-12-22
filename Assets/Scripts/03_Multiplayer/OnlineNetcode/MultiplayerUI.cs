@@ -26,7 +26,7 @@ public class MultiplayerUI : MonoBehaviour
     private IMultiplayerConnectionFeedback ConnectionFeedback => connectionFeedbackOverride ??
         (connectionFeedbackComponent != null ? connectionFeedbackComponent as IMultiplayerConnectionFeedback : null);
     private IMultiplayerCodePresentation CodePresentation => codePresentationOverride ??
-        MultiplayerCodePresentationRegistry.Current;
+        UIManager.Instance?.MultiplayerCodePresentation;
 
     private bool isCreatingLocalGame;
     private bool isJoiningLocalGame;

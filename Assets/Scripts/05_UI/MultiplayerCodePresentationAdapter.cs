@@ -10,19 +10,7 @@ public sealed class MultiplayerCodePresentationAdapter : MonoBehaviour, IMultipl
 
     private void OnEnable()
     {
-        if (!MultiplayerCodePresentationRegistry.Register(this))
-        {
-            Debug.LogError("[MultiplayerCodePresentationAdapter] Another Relay code presenter already owns the registry.", this);
-            enabled = false;
-            return;
-        }
-
         Hide();
-    }
-
-    private void OnDisable()
-    {
-        MultiplayerCodePresentationRegistry.Unregister(this);
     }
 
     public bool Show(string joinCode)
