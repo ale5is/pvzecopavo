@@ -294,9 +294,9 @@ The exact graph has 12,892 rows, 9,150 scene-object edges, 3,738 asset reference
 ## Canvas command boundary — LVStartEF (2026-12-18)
 
 `UIManager` no longer serializes the `LVStartEF` component. `ILVStartEffectPresentation`/`LVStartEffectPresentationRegistry` connect the four unchanged public UIManager wrapper methods to `LVStartEffectPresentationAdapter` on Canvas. The adapter owns the original LVEF component `5758` (GameObject `911`) while preserving its Animator/controller, animation callbacks, hierarchy and visual state. Exact binding is recorded in report 68; reports 47/50/52 are intentionally not represented as refreshed until Unity regenerates the exact scene graph.
-## Remaining cross-subtree edges reviewed ? 2026-12-20
+## Remaining cross-subtree edges reviewed — snapshot 2026-12-20 (pre-batch 32)
 
-Current matrix: **19 directed pairs / 19 candidate edges** (Canvas inventory 416 rows). These edges are not simple stale ownership and should not be moved mechanically:
+The last Unity-backed matrix before the FrameDisplay extraction contained **19 directed pairs / 19 candidate edges** (Canvas inventory 416 rows). That count is now historical: batch 32 below removes the `SetPanelViewAdapter.frameDisObj` serialized edge. The exact Unity graph and curated Canvas inventory have not yet been regenerated after that scene edit, so do not use the 19/416 figures as current counts. The remaining edges are not simple stale ownership and should not be moved mechanically:
 
 | Source owner | Remaining target edge(s) | Why the source must remain on its current owner |
 |---|---|---|
@@ -305,9 +305,18 @@ Current matrix: **19 directed pairs / 19 candidate edges** (Canvas inventory 416
 | `MultiplayerCodePresentationAdapter` on active Canvas | `Canvas/CodeButton` (205016629) | `OnEnable` calls `Hide()`, which deactivates CodeButton. Putting the adapter on CodeButton would immediately disable/unregister itself. |
 | `MultiplayerConnectionFormsAdapter` on active Canvas | 13 bindings across LocalHost, LocalJoin, RelayHost and RelayJoin roots/inputs | It is one coordinator for four independently activated forms. No single form is a stable owner; moving it to any form would couple the coordinator to that form's visibility. A per-form split would be a separate redesign, not a safe pointer move. |
 | `BattleEntryPresentationAdapter` on inactive Battle | Glove (5019) and CreatePanel (5274) | These are deliberate cross-subsystem actions in the validated Shovel ? Glove ? CreatePanel battle-entry sequence. Their controllers remain in their original UI subtrees. |
-| `SetPanelViewAdapter` on inactive SetPanel | FrameDisplay (954) | This is the existing separate frame overlay target. The adapter must remain same-object with SetPanel for its view-provider contract; reparenting FrameDisplay would alter the scene hierarchy/layout. |
 
-**Decision:** no further safe owner moves are identified from this matrix. Keep these 19 edges until a dedicated redesign can replace the relevant registry lifecycle, four-form coordinator, or cross-subsystem command contract with an equivalently validated boundary. The current Canvas root is an intentional always-active host for the first four adapters, not an accidental collection of serialized UIManager fields.
+**Decision at that snapshot:** no further mechanical owner moves were identified. Batch 32 subsequently removed the SetPanel/FrameDisplay pointer without reparenting either object. Keep the other edges until a dedicated redesign can replace the relevant registry lifecycle, four-form coordinator, or cross-subsystem command contract with an equivalently validated boundary. The current Canvas root is an intentional always-active host for the first four adapters, not an accidental collection of serialized UIManager fields.
+
+## Applied migration batch 32: FrameDisplay visibility detached from SetPanel (2026-12-22)
+
+`SetPanelViewAdapter` no longer serializes `frameDisObj` or exposes `FrameDisObj` through `ISetPanelView`. The scene reference from SetPanel component `6204` on GameObject `1375` to FrameDisplay GameObject `954` was removed from `GameplayUI.unity`; neither object was reparented and their fileIDs, components, RectTransforms, anchors, sibling order and active states were preserved.
+
+The new `IFrameDisplayVisibility` contract is implemented by the existing `FpsDisplayViewAdapter` component `196580120` on FrameDisplay `954`. `UIManager.Awake` resolves that provider with `GetComponentsInChildren<MonoBehaviour>(true)`, so the lookup includes inactive descendants and does not depend on `SetPanel.Awake`. `SetPanel.SaveInit` and `FrameDisplayBtn` delegate visibility to `UIManager.SetFrameDisplayVisible`; FPS calculation and text presentation remain on their original components.
+
+Validation: Python static audit indexed 804 C# scripts, found zero missing script meta GUIDs and zero duplicate GUIDs. The FPS visibility contract test passed 6/6; the refreshed script-map tests passed 11/11. Commits: `4c91b7b5` (runtime/scene extraction) and `9f8d8ada` (script map and count assertions).
+
+The GitHub Unity Editor workflow was skipped because repository secret `UNITY_LICENSE` is not configured. Consequently the Editor migration/scene round-trip, Play Mode and Player build have **not** been validated for batch 32. The Unity-backed dependency reports 40/41/47 remain pre-batch-32 snapshots until the Editor audit can regenerate the exact graph; do not infer a new exact cross-subtree count from the static YAML change alone.
 
 ## Proposed next boundary — four multiplayer connection-form presenters (21-12-2026, design only)
 
