@@ -46,7 +46,7 @@ Results:
 
 - **Zero SWF binaries:** no blob starts with the `FWS`, `CWS` or `ZWS` SWF signatures.
 - **Zero original clip paths:** no `.swf`, `.fla`, `_Stage_` clip asset or serialized `SwfClipAsset` instance appears in the unreachable trees. The only `SwfClipAsset` script GUID (`b81fe925196120246486013f4073d19b`) hits in serialized asset/scene/prefab/controller/material/meta paths: **0**.
-- The Digger missing clip GUID (`86d6e12196d2cea41830c84446ebf2b`) occurs in **0** unreachable blobs. The Zombie Boss missing GUID (`e30b2d486f58dfc4f80a90d78687a533`) occurs in 182 blobs, but those are historical `level0.unity` snapshots and audit/documentation blobs, not a clip asset.
+- The Digger missing clip GUID (`86d6e12196d2cea41830c84446ebf2b`) occurs in **0** unreachable blobs. The Zombie Boss missing GUID (`e30b2d486f58dfc4f80a90d78687a533`) occurs in 182 blobs: 32 historical `.unity` scene snapshots, 147 Markdown audit/documentation blobs and 3 pathless blobs. None is a clip asset or has an asset-file path.
 - The two recoverable-looking `.asset` blobs are only atlas/texture metadata: `Assets/Sprite/Digger_rising_dirt.fla._Atlas_.asset` (`0131665f1893a23d680cbf616ec234ee911c21f2`) and `Assets/Sprite/Zombie_boss.fla._Atlas_.asset` (`295a248957601ae2b7b20bf4d31391cb39945a33`). Their YAML contains atlas names and PNG texture GUIDs, not a `SwfClipAsset` script reference or sequence/frame data. The matching atlas PNG blobs are textures only.
 - The local workspace search also inspected ten `pvzecopavo-level0-*.unity` backup scenes and the entry index of the local `repo.zip` (5,803 entries, not extracted). They preserve the Zombie Boss missing reference but contain no clip definition; none contains the Digger missing GUID.
 
