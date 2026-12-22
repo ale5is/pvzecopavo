@@ -488,3 +488,9 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 - No scene YAML, serialized IDs, prefab bindings, animation callbacks, persistent UnityEvents or visual state changed. Runtime readiness assertions cover all five providers; the EditMode validator checks the exact five provider identities without saving the scene.
 - Static source reports and SCRIPT_MAP regenerated: 796 scripts, zero missing GUIDs, zero missing/stale catalog rows. Full Python suite 985/985 PASS; static audit, compileall and diff-check PASS. GitHub Actions static audit run #337 (`51034022204`) passed. Unity Editor workflow #185 skipped its actual Editor audit after the license gate; no Unity Editor/Play Mode/Player validation was run.
 - See `AuditReports/113-uimanager-cached-presentation-providers.md`.
+
+## Remaining presentation registry boundary audit — 2026-12-22
+
+- The remaining six registries (MultiplayerScene, ProfileSelection, Weather, WeatherWorld, CameraVolume and WorldLighting) bridge separate additive scenes with different startup order. They are intentionally retained; replacing them with the UIManager Canvas cache would break late provider availability or cross-scene ownership.
+- `BattleEntryPresentationAdapter` remains a command orchestrator with an order-sensitive sequence; no mechanical move is recommended.
+- No additional safe mechanical presentation-owner extraction was found. See `AuditReports/114-cross-scene-presentation-registry-boundaries.md`.
