@@ -303,10 +303,10 @@ The last Unity-backed matrix before the FrameDisplay extraction contained **19 d
 | `LVStartEffectPresentationAdapter` on active Canvas | `Canvas/Battle/LVEF` (5758) | Its `OnEnable`/`OnDisable` registration must stay active while the Battle subtree is inactive. Moving it under Battle would remove the registry provider before level-start/wave commands can reach it. |
 | `BattlePlayerListPresentationAdapter` on active Canvas | `Canvas/Battle/PlayerList` (5914) | The adapter registers on enable; the target PlayerList GO is intentionally inactive at startup. Moving the adapter under that target would disable its own registry lifecycle. |
 | `MultiplayerCodePresentationAdapter` on active Canvas | `Canvas/CodeButton` (205016629) | `OnEnable` calls `Hide()`, which deactivates CodeButton. Putting the adapter on CodeButton would immediately disable/unregister itself. |
-| `MultiplayerConnectionFormsAdapter` on active Canvas | 13 bindings across LocalHost, LocalJoin, RelayHost and RelayJoin roots/inputs | It is one coordinator for four independently activated forms. No single form is a stable owner; moving it to any form would couple the coordinator to that form's visibility. A per-form split would be a separate redesign, not a safe pointer move. |
-| `BattleEntryPresentationAdapter` on inactive Battle | Glove (5019) and CreatePanel (5274) | These are deliberate cross-subsystem actions in the validated Shovel ? Glove ? CreatePanel battle-entry sequence. Their controllers remain in their original UI subtrees. |
+| Four passive connection-form presenters on active Canvas | 13 bindings across LocalHost, LocalJoin, RelayHost and RelayJoin roots/inputs | The coordinator has already been reduced to four presenter references. Each passive presenter stays enabled on Canvas while its own form root is inactive; moving presenters under inactive roots would change the validated ownership/lifecycle contract. |
+| `BattleEntryPresentationAdapter` component `1776070185` on inactive `Canvas/Battle` | Shovel `4912` (same Battle subtree), Glove `5019` (`Canvas/Inicio/Glove`) and CreatePanel `5274` (`Canvas/CreatePanel`) | The adapter also owns Battle-root activation/scale and LastStand visibility. `OpenBattleUI` deliberately calls `Shovel.LvStart()`, `Glove.LvStart()` and `CreatePanel.BattleUIOpen()` in that order. UIManager resolves the adapter through inactive descendants; moving it would split root ownership from the entry command sequence. Keep the cross-subsystem commands until a separately tested capability boundary exists. |
 
-**Decision at that snapshot:** no further mechanical owner moves were identified. Batch 32 subsequently removed the SetPanel/FrameDisplay pointer without reparenting either object. Keep the other edges until a dedicated redesign can replace the relevant registry lifecycle, four-form coordinator, or cross-subsystem command contract with an equivalently validated boundary. The current Canvas root is an intentional always-active host for the first four adapters, not an accidental collection of serialized UIManager fields.
+**Decision at that snapshot:** no further mechanical owner moves were identified. The four-form coordinator has since been split into its four validated passive presenters (batch 31), and batch 32 removed the SetPanel/FrameDisplay pointer without reparenting either object. Keep the other edges until a dedicated redesign can replace the relevant registry lifecycle or cross-subsystem command contract with an equivalently validated boundary. The current Canvas root is an intentional always-active host for these presenters/adapters, not an accidental collection of serialized UIManager fields.
 
 ## Applied migration batch 32: FrameDisplay visibility detached from SetPanel (2026-12-22)
 
@@ -318,15 +318,15 @@ Validation: Python static audit indexed 804 C# scripts, found zero missing scrip
 
 The GitHub Unity Editor workflow was skipped because repository secret `UNITY_LICENSE` is not configured. Consequently the Editor migration/scene round-trip, Play Mode and Player build have **not** been validated for batch 32. The Unity-backed dependency reports 40/41/47 remain pre-batch-32 snapshots until the Editor audit can regenerate the exact graph; do not infer a new exact cross-subtree count from the static YAML change alone.
 
-## Proposed next boundary — four multiplayer connection-form presenters (21-12-2026, design only)
+## Applied migration batch 31: four multiplayer connection-form presenters (2026-12-21)
 
-This is the only plausible follow-on for the `MultiplayerConnectionFormsAdapter` edge, but it is a **new boundary redesign requiring approval**, not a mechanical owner move. No production files or scene objects were changed for this proposal.
+The four-presenter redesign is implemented in commit `8808b935`; it is no longer a proposal. The change moved the thirteen root/input bindings from one coordinator into four passive view presenters without adding or moving any GameObject or Transform. `MultiplayerConnectionFormsAdapter` remains the compatibility facade and navigation coordinator; `MultiplayerUI` remains the persistent UnityEvent target; `MultiplayerSessionService` remains the network/session owner.
 
-### Current serialized baseline
+### Applied scene baseline
 
 - Scene: `GameplayUI.unity`; active Canvas GameObject fileID `914`.
 - `MultiplayerUI` component fileID `196579827` serializes its direct reference to `MultiplayerConnectionFormsAdapter` component fileID `196579834`, GUID `9d09936ba1a142bdb90ac55a2ed1f241`.
-- The adapter owns 13 serialized bindings across four independently activated, inactive direct Canvas children. Nine `TMP_InputField` components are distinct:
+- Four presenter components live on the same active Canvas GameObject `914`: LocalHost `196579900`, LocalJoin `196579901`, RelayHost `196579902`, RelayJoin `196579903`. Together they own the 13 original bindings across four independently activated, inactive direct Canvas children. Nine `TMP_InputField` components remain distinct:
 
 | Form | Existing root fileID | Existing input fileIDs |
 |---|---:|---|
@@ -337,21 +337,21 @@ This is the only plausible follow-on for the `MultiplayerConnectionFormsAdapter`
 
 Four optional status references are null; the default port is `7777`.
 
-### Smallest proposed shape
+### Applied composition
 
-1. Keep `MultiplayerConnectionFormsAdapter` class/GUID and component fileID `196579834` on active Canvas GameObject `914`, implementing the existing `IMultiplayerConnectionForms` coordinator/facade. Do not move it beneath an inactive form root.
-2. Replace its 13 direct child bindings with four serialized presenter references: LocalHost, LocalJoin, RelayHost and RelayJoin.
-3. Add all four presenter components to the same active Canvas GameObject `914`; each presenter owns only its existing form root and input fields. Do not create new GameObjects or change hierarchy, anchors, RectTransforms, assets or fileIDs of the existing roots/inputs.
-4. Keep `MultiplayerUI` fileID `196579827` as the UI facade and `MultiplayerSessionService` fileID `196579833` as the owner of network operations/cancellation. Do not add another session coordinator or registry: the four presenters remain enabled with the active Canvas, so no `OnEnable`/`OnDisable` registration is needed.
-5. Initialize explicitly through `MultiplayerUI.Awake → InitializeFields → Forms.Initialize()`. The coordinator retains the existing interface, `defaultPort`, `HideAll`/`Show`, and delegates reads, port validation and address handling to the selected presenter.
+1. Keep `MultiplayerConnectionFormsAdapter` class/GUID and component fileID `196579834` on active Canvas GameObject `914`, implementing `IMultiplayerConnectionForms`. It serializes only the four presenter references and `defaultPort=7777`.
+2. Keep all four passive presenter components on active Canvas `914`; each owns only its original form root and input fields. No new GameObjects or Transforms were created, and the existing roots/inputs, hierarchy, anchors, RectTransforms and asset references retain their original IDs.
+3. Keep `MultiplayerUI` fileID `196579827` as the UI facade and `MultiplayerSessionService` fileID `196579833` as the owner of network operations/cancellation. No second session coordinator or registry was added. The presenters have no lifecycle callbacks or network dependencies.
+4. Initialize through `MultiplayerUI.Awake → InitializeFields → Forms.Initialize()`. The coordinator preserves `IMultiplayerConnectionForms`, `defaultPort`, `HideAll`/`Show`, and delegates reads, port validation and address handling to the selected presenter.
 
-### Behavior and event compatibility gates
+### Validated behavior and event compatibility
 
 - Preserve `Initialize`: clear all nine fields, set LAN ports to `7777`, hide all four roots.
 - Preserve `Show`: hide all roots first; LocalHost fills a blank port only; LocalJoin resets address/port/password; RelayHost clears status; RelayJoin resets code/password. `Hide` deactivates only the selected form root.
 - Preserve port behavior: blank LAN port defaults to `7777`; invalid and out-of-range values remain rejected. Public-IP discovery fills only an empty host address.
 - Preserve all eight persistent button UnityEvents exactly (source/order/target/method/mode/call state/arguments): LocalJoin `388361120 JoinGame` / `1029397678 CloseJoinCanvas`; RelayJoin `1977520011 JoinRelayGame` / `1286702588 CloseRelayJoinCanvas`; LocalHost `431953534 CreateGame` / `1874130445 CloseHostCanvas`; RelayHost `1257705016 CreateRelayGame` / `1247638896 CloseRelayHostCanvas`.
-- Extend `VerifyConnectionFormsPreviewContract` in `MultiplayerConnectionArchitectureMigration.cs` (current method around lines 721–814), retain the integration preview around lines 1111+, and add a real PlayMode lifecycle-order test. Verify exact component/root/input IDs, active Canvas presenters, inactive roots, nine unique inputs, unchanged subtrees/layout/assets and every UnityEvent field before/after.
-- Only after that design is approved: run the validator, `ProjectAuditRunner`, save/reopen checks, EditMode/PlayMode and the complete Python suite. This proposal has not been run in Unity and makes no runtime validation claim.
+- `MultiplayerConnectionArchitectureMigration.ValidateCurrentProject` verifies exact component/root/input IDs, active Canvas presenters, inactive roots, nine unique inputs, unchanged subtrees/layout/assets, the eight persistent UnityEvents and the before/after scene identity snapshot.
+- PreviewScene coverage includes reset/show/hide ordering, port default/range handling, blank-address non-overwrite, relay password preservation, status behavior, presenter passivity, missing-presenter fallbacks, session cancellation and network-event forwarding. `Assets/Editor/MultiplayerConnectionFormsPresenterTests.cs` wraps the presenter contract for Unity Test Runner.
+- Recorded validation from the implementation commit: Unity 2022.3.62f3 `MultiplayerConnectionArchitectureMigration.ValidateCurrentProject` PASS; EditMode Test Runner 1/1 PASS; focused Python presenter contract 8/8 PASS; full Python suite 963/963 PASS. No live Relay service or full gameplay Play Mode connection was executed by this Editor audit.
 
 The anti-replay request/sequence design remains a separate network-wire decision and must not be mixed into this scene migration.
