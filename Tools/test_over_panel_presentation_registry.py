@@ -17,7 +17,6 @@ class OverPanelPresentationRegistryTests(unittest.TestCase):
         cls.level_manager = (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
         cls.panel = (ASSETS / "Scripts/05_UI/OverPanel.cs").read_text(encoding="utf-8")
         cls.contract = (ASSETS / "Scripts/00_Core/IOverPanelPresentation.cs").read_text(encoding="utf-8")
-        cls.registry = (ASSETS / "Scripts/00_Core/OverPanelPresentationRegistry.cs").read_text(encoding="utf-8")
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.clip = (ASSETS / "AnimationClip/OverPanel.anim").read_text(encoding="utf-8")
         cls.editor = (ASSETS / "Editor/OverPanelPresentationRegistryMigration.cs").read_text(encoding="utf-8")
@@ -28,19 +27,18 @@ class OverPanelPresentationRegistryTests(unittest.TestCase):
         spec.loader.exec_module(cls.migration)
 
     def test_ui_manager_discovers_exactly_one_inactive_interface_provider(self):
-        self.assertIn("public IOverPanelPresentation OverPanelPresentation => OverPanelPresentationRegistry.Current", self.ui_manager)
+        self.assertIn("public IOverPanelPresentation OverPanelPresentation => overPanelPresentationOwner", self.ui_manager)
         self.assertIn("GetComponentsInChildren<MonoBehaviour>(true)", self.ui_manager)
         self.assertIn("OfType<IOverPanelPresentation>()", self.ui_manager)
-        self.assertIn("OverPanelPresentationRegistry.Register", self.ui_manager)
-        self.assertIn("OverPanelPresentationRegistry.Unregister", self.ui_manager)
+        self.assertIn("ResolveOverPanelPresentation();", self.ui_manager)
+        self.assertNotIn("OverPanelPresentationRegistry", self.ui_manager)
         self.assertNotIn("[SerializeField] public OverPanel OverPanel", self.ui_manager)
         self.assertIn("MonoBehaviour, IOverPanelPresentation", self.panel)
 
-    def test_registry_enforces_identity_and_scene_lifetime(self):
-        self.assertIn("private static IOverPanelPresentation current", self.registry)
-        self.assertIn("ReferenceEquals(current, provider)", self.registry)
-        self.assertIn("RuntimeInitializeLoadType.SubsystemRegistration", self.registry)
+    def test_cached_provider_is_cleared_with_uimanager_lifetime(self):
         self.assertIn("overPanelPresentationOwner", self.ui_manager)
+        destroy = self.ui_manager[self.ui_manager.index("private void OnDestroy()") :]
+        self.assertIn("overPanelPresentationOwner = null", destroy)
 
     def test_panel_preserves_activation_animation_and_completion_callback(self):
         over = self.panel[self.panel.index("public void Over()") : self.panel.index("public void Hide()")]
@@ -84,7 +82,7 @@ class OverPanelPresentationRegistryTests(unittest.TestCase):
             self.assertIn(f"- component: {{fileID: {file_id}}}", panel_object.group(0))
 
     def test_editor_validator_checks_scene_and_registry_contract(self):
-        self.assertIn("ValidateRegistryLifecycle()", self.editor)
+        self.assertNotIn("ValidateRegistryLifecycle()", self.editor)
         self.assertIn("AnimationUtility.GetAnimationEvents", self.editor)
         self.assertIn("ValidateCurrentProject()", self.editor)
         self.assertIn("GetComponentsInChildren<MonoBehaviour>(true)", self.editor)

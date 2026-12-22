@@ -7,16 +7,8 @@ using UnityEngine;
 
 namespace Pavo.EditorAudit
 {
-    internal sealed class ChatHistoryRegistryTestProvider : IChatTextHistoryPresentation
-    {
-        public int PlainCalls { get; private set; }
-        public int ColoredCalls { get; private set; }
-        public void InputContent(string content) => PlainCalls++;
-        public void InputContent(string content, Color32 color) => ColoredCalls++;
-    }
-
     /// <summary>
-    /// Validates the persistent chat-history provider, registry and serialized bindings.
+    /// Validates the persistent chat-history provider and serialized bindings.
     /// Runtime prefab delivery is covered by ChatTextHistoryPresentationPlayModeSmokeTest.
     /// </summary>
     public static class ChatTextHistoryPresentationRegistryMigration
@@ -27,11 +19,11 @@ namespace Pavo.EditorAudit
         private const string ChatTextPrefabGuid = "be2bbbedf8f3a19478081b8a11f7ae61";
         private const string ChatTextGroupAdapterGuid = "b61e3a5c7d9f4b2a8c0e1f3d5a7b9c42";
 
-        [MenuItem("Tools/PvZ/Validate ChatText history presentation registry")]
+        [MenuItem("Tools/PvZ/Validate ChatText history cached presentation provider")]
         public static void RunBatch()
         {
             ValidateCurrentProject();
-            Debug.Log("[ChatTextHistoryPresentationRegistryMigration] PASS: chat history contract, registry lifecycle and serialized scene/prefab bindings are valid.");
+            Debug.Log("[ChatTextHistoryPresentationRegistryMigration] PASS: chat history contract, cached provider discovery and serialized scene/prefab bindings are valid.");
         }
 
         public static void ValidateCurrentProject()
@@ -61,19 +53,19 @@ namespace Pavo.EditorAudit
             if (!awakeSource.Contains("OfType<IChatTextGroupView>().ToArray()") || !awakeSource.Contains("providers.Length == 1") || awakeSource.Contains("Instance") ||
                 !managerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
                 !managerSource.Contains("OfType<IChatTextHistoryPresentation>()") ||
-                !managerSource.Contains("ChatTextHistoryPresentationRegistry.Register") ||
-                !managerSource.Contains("ChatTextHistoryPresentationRegistry.Unregister(chatTextHistoryPresentationOwner)"))
-                throw new InvalidOperationException("ChatTextGroup Awake fallback or UIManager inactive-inclusive owner lifecycle changed.");
+                !managerSource.Contains("ResolveChatTextHistoryPresentation();") ||
+                !managerSource.Contains("public IChatTextHistoryPresentation ChatTextHistoryPresentation => chatTextHistoryPresentationOwner") ||
+                managerSource.Contains("ChatTextHistoryPresentationRegistry"))
+                throw new InvalidOperationException("ChatTextGroup Awake fallback or UIManager cached inactive-inclusive owner discovery changed.");
 
-            if (!chatInputSource.Contains("ChatTextHistoryPresentationRegistry.Current.InputContent(content);\n\t\tOutChatMessagePresentationRegistry.Current.InputContent(content);") ||
-                !chatInputSource.Contains("ChatTextHistoryPresentationRegistry.Current.InputContent(content, color);\n\t\tOutChatMessagePresentationRegistry.Current.InputContent(content, color);") ||
-                Regex.Matches(chatInputSource, @"ChatTextHistoryPresentationRegistry\.Current\.InputContent\(").Count != 2 ||
+            if (!chatInputSource.Contains("UIManager.Instance.ChatTextHistoryPresentation.InputContent(content);\n\t\tUIManager.Instance.OutChatMessagePresentation.InputContent(content);") ||
+                !chatInputSource.Contains("UIManager.Instance.ChatTextHistoryPresentation.InputContent(content, color);\n\t\tUIManager.Instance.OutChatMessagePresentation.InputContent(content, color);") ||
+                Regex.Matches(chatInputSource, @"UIManager\.Instance\.ChatTextHistoryPresentation\.InputContent\(").Count != 2 ||
                 chatInputSource.Contains("ChatTextGroup" + ".Instance"))
                 throw new InvalidOperationException("ChatInput must dispatch both history overloads before OutChat and preserve Color32.");
 
             RequireProviderBehavior(providerSource);
             ValidateSceneBindings();
-            ValidateRegistryLifecycle();
         }
 
         private static void RequireProviderBehavior(string source)
@@ -136,42 +128,6 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("The original ChatTextPrefab asset no longer contains ChatText.");
         }
 
-        private static void ValidateRegistryLifecycle()
-        {
-            IChatTextHistoryPresentation previous = ChatTextHistoryPresentationRegistry.Current;
-            ChatHistoryRegistryTestProvider first = new ChatHistoryRegistryTestProvider();
-            ChatHistoryRegistryTestProvider second = new ChatHistoryRegistryTestProvider();
-            try
-            {
-                ChatTextHistoryPresentationRegistry.Unregister(previous);
-                if (!ChatTextHistoryPresentationRegistry.Register(first) || ChatTextHistoryPresentationRegistry.Register(second) ||
-                    !ReferenceEquals(ChatTextHistoryPresentationRegistry.Current, first))
-                    throw new InvalidOperationException("Chat history registry did not reject a second provider.");
-                ChatTextHistoryPresentationRegistry.Unregister(second);
-                ChatTextHistoryPresentationRegistry.Current.InputContent("plain");
-                ChatTextHistoryPresentationRegistry.Current.InputContent("colored", new Color32(1, 2, 3, 4));
-                if (first.PlainCalls != 1 || first.ColoredCalls != 1 || second.PlainCalls != 0)
-                    throw new InvalidOperationException("Chat history registry did not dispatch both overloads to its owner.");
-                ChatTextHistoryPresentationRegistry.Unregister(first);
-                if (ChatTextHistoryPresentationRegistry.Current != null || !ChatTextHistoryPresentationRegistry.Register(second))
-                    throw new InvalidOperationException("Chat history provider could not be replaced after identity-safe teardown.");
-                MethodInfo reset = typeof(ChatTextHistoryPresentationRegistry).GetMethod(
-                    "ResetForSubsystemRegistration", BindingFlags.Static | BindingFlags.NonPublic);
-                if (reset == null)
-                    throw new InvalidOperationException("Chat history registry has no subsystem reset.");
-                reset.Invoke(null, null);
-                if (ChatTextHistoryPresentationRegistry.Current != null)
-                    throw new InvalidOperationException("Chat history registry retained a provider across subsystem registration.");
-            }
-            finally
-            {
-                ChatTextHistoryPresentationRegistry.Unregister(ChatTextHistoryPresentationRegistry.Current);
-                if (previous is UnityEngine.Object previousObject && previousObject == null)
-                    previous = null;
-                if (previous != null)
-                    ChatTextHistoryPresentationRegistry.Register(previous);
-            }
-        }
 
         private static string ExtractMethod(string source, string signature)
         {

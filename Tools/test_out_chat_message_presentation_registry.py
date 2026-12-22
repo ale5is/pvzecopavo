@@ -15,18 +15,14 @@ class OutChatMessagePresentationRegistryTests(unittest.TestCase):
         cls.chat_input = (ASSETS / "Scripts/03_Multiplayer/ChatInput.cs").read_text(encoding="utf-8")
         cls.provider = (ASSETS / "Scripts/03_Multiplayer/OutChatTextGroup.cs").read_text(encoding="utf-8")
         cls.contract = (ASSETS / "Scripts/00_Core/IOutChatMessagePresentation.cs").read_text(encoding="utf-8")
-        cls.registry = (ASSETS / "Scripts/00_Core/OutChatMessagePresentationRegistry.cs").read_text(encoding="utf-8")
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.editor = (ASSETS / "Editor/OutChatMessagePresentationRegistryMigration.cs").read_text(encoding="utf-8")
         cls.playmode = (ASSETS / "Editor/OutChatMessagePresentationPlayModeSmokeTest.cs").read_text(encoding="utf-8")
 
-    def test_contract_and_identity_safe_scene_lifetime_registry(self):
+    def test_contract_and_cached_provider_interface(self):
         self.assertIn("interface IOutChatMessagePresentation", self.contract)
         self.assertIn("void InputContent(string content);", self.contract)
         self.assertIn("void InputContent(string content, UnityEngine.Color32 color);", self.contract)
-        self.assertIn("private static IOutChatMessagePresentation current", self.registry)
-        self.assertIn("ReferenceEquals(current, provider)", self.registry)
-        self.assertIn("RuntimeInitializeLoadType.SubsystemRegistration", self.registry)
         self.assertIn("MonoBehaviour, IOutChatMessagePresentation", self.provider)
         self.assertNotIn("static OutChatTextGroup Instance", self.provider)
         self.assertNotRegex(self.provider, r"\bvoid Awake\s*\(")
@@ -34,12 +30,12 @@ class OutChatMessagePresentationRegistryTests(unittest.TestCase):
     def test_ui_manager_discovers_inactive_provider_and_tears_down_only_on_destroy(self):
         self.assertIn("GetComponentsInChildren<MonoBehaviour>(true)", self.ui_manager)
         self.assertIn("OfType<IOutChatMessagePresentation>()", self.ui_manager)
-        self.assertIn("OutChatMessagePresentationRegistry.Register", self.ui_manager)
+        self.assertIn("ResolveOutChatMessagePresentation();", self.ui_manager)
+        self.assertIn("public IOutChatMessagePresentation OutChatMessagePresentation => outChatMessagePresentationOwner", self.ui_manager)
+        self.assertNotIn("OutChatMessagePresentationRegistry", self.ui_manager)
         self.assertIn("outChatMessagePresentationOwner", self.ui_manager)
-        self.assertIn("OutChatMessagePresentationRegistry.Unregister(outChatMessagePresentationOwner)", self.ui_manager)
-        self.assertIn("OutChatMessagePresentationRegistry.Unregister(outChatMessagePresentationOwner)", self.ui_manager)
         destroy = self.ui_manager[self.ui_manager.index("private void OnDestroy()") :]
-        self.assertIn("OutChatMessagePresentationRegistry.Unregister(outChatMessagePresentationOwner)", destroy)
+        self.assertIn("outChatMessagePresentationOwner = null", destroy)
         self.assertNotRegex(self.ui_manager, r"private void OnDisable\s*\(")
 
     def test_both_chat_input_overloads_preserve_order_and_color(self):
@@ -47,11 +43,11 @@ class OutChatMessagePresentationRegistryTests(unittest.TestCase):
                                 self.chat_input.index("public void AddMessage(string content, Color32 color)")]
         colored = self.chat_input[self.chat_input.index("public void AddMessage(string content, Color32 color)") :
                                   self.chat_input.index("private void Command(")]
-        self.assertLess(plain.index("ChatTextHistoryPresentationRegistry.Current.InputContent(content)"),
-                        plain.index("OutChatMessagePresentationRegistry.Current.InputContent(content)"))
-        self.assertLess(colored.index("ChatTextHistoryPresentationRegistry.Current.InputContent(content, color)"),
-                        colored.index("OutChatMessagePresentationRegistry.Current.InputContent(content, color)"))
-        self.assertEqual(2, len(re.findall(r"OutChatMessagePresentationRegistry\.Current\.InputContent\(", self.chat_input)))
+        self.assertLess(plain.index("UIManager.Instance.ChatTextHistoryPresentation.InputContent(content)"),
+                        plain.index("UIManager.Instance.OutChatMessagePresentation.InputContent(content)"))
+        self.assertLess(colored.index("UIManager.Instance.ChatTextHistoryPresentation.InputContent(content, color)"),
+                        colored.index("UIManager.Instance.OutChatMessagePresentation.InputContent(content, color)"))
+        self.assertEqual(2, len(re.findall(r"UIManager\.Instance\.OutChatMessagePresentation\.InputContent\(", self.chat_input)))
         self.assertNotIn("OutChatTextGroup.Instance", self.chat_input)
 
     def test_existing_message_creation_behavior_and_prefab_instantiation_remain(self):
@@ -84,9 +80,9 @@ class OutChatMessagePresentationRegistryTests(unittest.TestCase):
         self.assertNotRegex(self.scene, r"(?m)^  m_Target: \{fileID: 6035\}")
 
     def test_editmode_validator_never_invokes_runtime_message_delivery(self):
-        self.assertIn("ValidateRegistryLifecycle()", self.editor)
+        self.assertNotIn("ValidateRegistryLifecycle()", self.editor)
         self.assertIn("ChatTextPrefabGuid", self.editor)
-        self.assertIn("OutChatMessagePresentationRegistry.Register", self.editor)
+        self.assertIn("ResolveOutChatMessagePresentation();", self.editor)
         self.assertNotIn("ValidateInactiveParentDelivery", self.editor)
         self.assertNotIn("provider.InputContent(", self.editor)
         self.assertNotIn("DestroyImmediate", self.editor)

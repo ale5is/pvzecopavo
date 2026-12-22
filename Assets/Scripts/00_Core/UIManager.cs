@@ -37,9 +37,11 @@ public class UIManager : MonoBehaviour
     private IOverPanelPresentation overPanelPresentationOwner;
     private IOutChatMessagePresentation outChatMessagePresentationOwner;
     private IChatTextHistoryPresentation chatTextHistoryPresentationOwner;
-    public ILogPanelPresentation LogPanel => LogPanelPresentationRegistry.Current;
-    public IConfirmPanelPresentation ConfirmPanelPresentation => ConfirmPanelPresentationRegistry.Current;
-    public IOverPanelPresentation OverPanelPresentation => OverPanelPresentationRegistry.Current;
+    public ILogPanelPresentation LogPanel => logPanelPresentationOwner;
+    public IConfirmPanelPresentation ConfirmPanelPresentation => confirmPanelPresentationOwner;
+    public IOverPanelPresentation OverPanelPresentation => overPanelPresentationOwner;
+    public IOutChatMessagePresentation OutChatMessagePresentation => outChatMessagePresentationOwner;
+    public IChatTextHistoryPresentation ChatTextHistoryPresentation => chatTextHistoryPresentationOwner;
 
     [Header("Battle UI")]
 
@@ -102,56 +104,11 @@ public class UIManager : MonoBehaviour
         }
         ResolveBattleEntryPresentation();
         ResolveOpenChatButtonPresentation();
-        ILogPanelPresentation[] presentations = GetComponentsInChildren<MonoBehaviour>(true)
-            .OfType<ILogPanelPresentation>().ToArray();
-        if (presentations.Length != 1 || !LogPanelPresentationRegistry.Register(presentations.SingleOrDefault()))
-        {
-            Debug.LogError("[UIManager] Expected exactly one LogPanel presentation provider in the Canvas hierarchy.", this);
-        }
-        else
-        {
-            logPanelPresentationOwner = presentations[0];
-        }
-        IConfirmPanelPresentation[] confirmPresentations = GetComponentsInChildren<MonoBehaviour>(true)
-            .OfType<IConfirmPanelPresentation>().ToArray();
-        if (confirmPresentations.Length != 1 || !ConfirmPanelPresentationRegistry.Register(confirmPresentations.SingleOrDefault()))
-        {
-            Debug.LogError("[UIManager] Expected exactly one ConfirmPanel presentation provider in the Canvas hierarchy.", this);
-        }
-        else
-        {
-            confirmPanelPresentationOwner = confirmPresentations[0];
-        }
-        IOverPanelPresentation[] overPresentations = GetComponentsInChildren<MonoBehaviour>(true)
-            .OfType<IOverPanelPresentation>().ToArray();
-        if (overPresentations.Length != 1 || !OverPanelPresentationRegistry.Register(overPresentations.SingleOrDefault()))
-        {
-            Debug.LogError("[UIManager] Expected exactly one OverPanel presentation provider in the Canvas hierarchy.", this);
-        }
-        else
-        {
-            overPanelPresentationOwner = overPresentations[0];
-        }
-        IOutChatMessagePresentation[] outChatPresentations = GetComponentsInChildren<MonoBehaviour>(true)
-            .OfType<IOutChatMessagePresentation>().ToArray();
-        if (outChatPresentations.Length != 1 || !OutChatMessagePresentationRegistry.Register(outChatPresentations.SingleOrDefault()))
-        {
-            Debug.LogError("[UIManager] Expected exactly one OutChat message presentation provider in the Canvas hierarchy.", this);
-        }
-        else
-        {
-            outChatMessagePresentationOwner = outChatPresentations[0];
-        }
-        IChatTextHistoryPresentation[] chatHistoryPresentations = GetComponentsInChildren<MonoBehaviour>(true)
-            .OfType<IChatTextHistoryPresentation>().ToArray();
-        if (chatHistoryPresentations.Length != 1 || !ChatTextHistoryPresentationRegistry.Register(chatHistoryPresentations.SingleOrDefault()))
-        {
-            Debug.LogError("[UIManager] Expected exactly one chat history presentation provider in the Canvas hierarchy.", this);
-        }
-        else
-        {
-            chatTextHistoryPresentationOwner = chatHistoryPresentations[0];
-        }
+        ResolveLogPanelPresentation();
+        ResolveConfirmPanelPresentation();
+        ResolveOverPanelPresentation();
+        ResolveOutChatMessagePresentation();
+        ResolveChatTextHistoryPresentation();
         if (SetPanel != null)
             SetPanel.BindSeedBankSettingsContext(SeedBankSettingsContextRegistry.Current);
     }
@@ -275,6 +232,76 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    private void ResolveLogPanelPresentation()
+    {
+        ILogPanelPresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<ILogPanelPresentation>().ToArray();
+        if (providers.Length != 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one LogPanel presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            logPanelPresentationOwner = providers[0];
+        }
+    }
+
+    private void ResolveConfirmPanelPresentation()
+    {
+        IConfirmPanelPresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IConfirmPanelPresentation>().ToArray();
+        if (providers.Length != 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one ConfirmPanel presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            confirmPanelPresentationOwner = providers[0];
+        }
+    }
+
+    private void ResolveOverPanelPresentation()
+    {
+        IOverPanelPresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IOverPanelPresentation>().ToArray();
+        if (providers.Length != 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one OverPanel presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            overPanelPresentationOwner = providers[0];
+        }
+    }
+
+    private void ResolveOutChatMessagePresentation()
+    {
+        IOutChatMessagePresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IOutChatMessagePresentation>().ToArray();
+        if (providers.Length != 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one OutChat message presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            outChatMessagePresentationOwner = providers[0];
+        }
+    }
+
+    private void ResolveChatTextHistoryPresentation()
+    {
+        IChatTextHistoryPresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IChatTextHistoryPresentation>().ToArray();
+        if (providers.Length != 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one chat history presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            chatTextHistoryPresentationOwner = providers[0];
+        }
+    }
+
     private void Start()
     {
         openChatButtonPresentationOwner?.SetVisible(gameManager != null && gameManager.isAndroid);
@@ -347,15 +374,10 @@ public class UIManager : MonoBehaviour
 
     private void OnDestroy()
     {
-        LogPanelPresentationRegistry.Unregister(logPanelPresentationOwner);
         logPanelPresentationOwner = null;
-        ConfirmPanelPresentationRegistry.Unregister(confirmPanelPresentationOwner);
         confirmPanelPresentationOwner = null;
-        OverPanelPresentationRegistry.Unregister(overPanelPresentationOwner);
         overPanelPresentationOwner = null;
-        OutChatMessagePresentationRegistry.Unregister(outChatMessagePresentationOwner);
         outChatMessagePresentationOwner = null;
-        ChatTextHistoryPresentationRegistry.Unregister(chatTextHistoryPresentationOwner);
         chatTextHistoryPresentationOwner = null;
         focusOverlayOwner = null;
         chooserPresentationOwner = null;

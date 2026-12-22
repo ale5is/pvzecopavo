@@ -20,22 +20,12 @@ namespace Pavo.EditorAudit
         private const string ConfirmPanelGuid = "14045d1d488a417617e3e4249cc3ab7c";
         private const string ConfirmPanelViewGuid = "1b2d4f6a8c0e4397b5d1f3a5260c8e74";
 
-        private sealed class TestProvider : IConfirmPanelPresentation
-        {
-            public int InitCalls { get; private set; }
-            public int ConfirmCalls { get; private set; }
-            public int CancelCalls { get; private set; }
-            public void InitEvent(UnityEngine.Events.UnityAction action, string title, string content, string warn, Transform focus = null) => InitCalls++;
-            public void Confirm() => ConfirmCalls++;
-            public void Cancel() => CancelCalls++;
-        }
-
-        [MenuItem("Tools/PvZ/Validate ConfirmPanel presentation registry")]
+        [MenuItem("Tools/PvZ/Validate ConfirmPanel cached presentation provider")]
         public static void RunBatch()
         {
             AssetDatabase.ImportAsset(ScenePath, ImportAssetOptions.ForceUpdate);
             ValidateCurrentProject();
-            Debug.Log("[ConfirmPanelPresentationRegistryMigration] PASS: UIManager resolves the inactive ConfirmPanel through IConfirmPanelPresentation; original behavior, references and both persistent button events are preserved.");
+            Debug.Log("[ConfirmPanelPresentationRegistryMigration] PASS: UIManager caches the inactive ConfirmPanel through IConfirmPanelPresentation; original behavior, references and both persistent button events are preserved.");
         }
 
         public static void ValidateCurrentProject()
@@ -85,15 +75,15 @@ namespace Pavo.EditorAudit
             string contractSource = File.ReadAllText("Assets/Scripts/00_Core/IConfirmPanelPresentation.cs");
             if (!managerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
                 !managerSource.Contains("OfType<IConfirmPanelPresentation>()") ||
-                !managerSource.Contains("ConfirmPanelPresentationRegistry.Register") ||
-                !managerSource.Contains("ConfirmPanelPresentationRegistry.Unregister") ||
+                !managerSource.Contains("ResolveConfirmPanelPresentation();") ||
+                !managerSource.Contains("public IConfirmPanelPresentation ConfirmPanelPresentation => confirmPanelPresentationOwner") ||
+                managerSource.Contains("ConfirmPanelPresentationRegistry") ||
                 !panelSource.Contains("MonoBehaviour, IConfirmPanelPresentation") ||
                 !contractSource.Contains("void InitEvent(UnityAction action") ||
                 !contractSource.Contains("void Confirm();") || !contractSource.Contains("void Cancel();"))
                 throw new InvalidOperationException("ConfirmPanel provider discovery or presentation contract is incomplete.");
 
             ValidateCallers();
-            ValidateRegistryLifecycle();
             ValidatePanelBehavior();
         }
 
@@ -116,46 +106,6 @@ namespace Pavo.EditorAudit
             }
         }
 
-        private static void ValidateRegistryLifecycle()
-        {
-            IConfirmPanelPresentation previous = ConfirmPanelPresentationRegistry.Current;
-            TestProvider first = new TestProvider();
-            TestProvider second = new TestProvider();
-            try
-            {
-                ConfirmPanelPresentationRegistry.Unregister(previous);
-                if (!ConfirmPanelPresentationRegistry.Register(first) ||
-                    ConfirmPanelPresentationRegistry.Register(second) ||
-                    !ReferenceEquals(ConfirmPanelPresentationRegistry.Current, first))
-                    throw new InvalidOperationException("ConfirmPanel registry did not enforce a single identity-owned provider.");
-
-                ConfirmPanelPresentationRegistry.Unregister(second);
-                ConfirmPanelPresentationRegistry.Current.Confirm();
-                ConfirmPanelPresentationRegistry.Current.Cancel();
-                ConfirmPanelPresentationRegistry.Current.InitEvent(null, "title", "content", "warn");
-                if (first.InitCalls != 1 || first.ConfirmCalls != 1 || first.CancelCalls != 1 || second.InitCalls != 0)
-                    throw new InvalidOperationException("ConfirmPanel registry did not retain and dispatch to its registered provider.");
-
-                ConfirmPanelPresentationRegistry.Unregister(first);
-                if (ConfirmPanelPresentationRegistry.Current != null || !ConfirmPanelPresentationRegistry.Register(second))
-                    throw new InvalidOperationException("ConfirmPanel provider could not be replaced after its owner unregistered.");
-                MethodInfo reset = typeof(ConfirmPanelPresentationRegistry).GetMethod(
-                    "ResetForSubsystemRegistration", BindingFlags.Static | BindingFlags.NonPublic);
-                if (reset == null)
-                    throw new InvalidOperationException("ConfirmPanel registry has no subsystem reset.");
-                reset.Invoke(null, null);
-                if (ConfirmPanelPresentationRegistry.Current != null)
-                    throw new InvalidOperationException("ConfirmPanel registry retained a provider across subsystem registration.");
-            }
-            finally
-            {
-                ConfirmPanelPresentationRegistry.Unregister(ConfirmPanelPresentationRegistry.Current);
-                if (previous is UnityEngine.Object previousObject && previousObject == null)
-                    previous = null;
-                if (previous != null)
-                    ConfirmPanelPresentationRegistry.Register(previous);
-            }
-        }
 
         private static void ValidatePanelBehavior()
         {

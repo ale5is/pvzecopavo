@@ -21,20 +21,12 @@ namespace Pavo.EditorAudit
         private const string OverPanelGuid = "adf203b908f2a2b8bbd8ef2b36c064f0";
         private const string ControllerGuid = "d77e7adfd89260f4ba90683c6faf5571";
 
-        private sealed class TestProvider : IOverPanelPresentation
-        {
-            public int OverCalls { get; private set; }
-            public int HideCalls { get; private set; }
-            public void Over() => OverCalls++;
-            public void Hide() => HideCalls++;
-        }
-
-        [MenuItem("Tools/PvZ/Validate OverPanel presentation registry")]
+        [MenuItem("Tools/PvZ/Validate OverPanel cached presentation provider")]
         public static void RunBatch()
         {
             AssetDatabase.ImportAsset(ScenePath, ImportAssetOptions.ForceUpdate);
             ValidateCurrentProject();
-            Debug.Log("[OverPanelPresentationRegistryMigration] PASS: UIManager resolves the inactive OverPanel through IOverPanelPresentation; original Animator, Image and AnimtionOver event are preserved.");
+            Debug.Log("[OverPanelPresentationRegistryMigration] PASS: UIManager caches the inactive OverPanel through IOverPanelPresentation; original Animator, Image and AnimtionOver event are preserved.");
         }
 
         public static void ValidateCurrentProject()
@@ -89,8 +81,9 @@ namespace Pavo.EditorAudit
             string levelSource = File.ReadAllText("Assets/Scripts/01_Gameplay/World/LVManager.cs");
             if (!managerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
                 !managerSource.Contains("OfType<IOverPanelPresentation>()") ||
-                !managerSource.Contains("OverPanelPresentationRegistry.Register") ||
-                !managerSource.Contains("OverPanelPresentationRegistry.Unregister") ||
+                !managerSource.Contains("ResolveOverPanelPresentation();") ||
+                !managerSource.Contains("public IOverPanelPresentation OverPanelPresentation => overPanelPresentationOwner") ||
+                managerSource.Contains("OverPanelPresentationRegistry") ||
                 !panelSource.Contains("MonoBehaviour, IOverPanelPresentation") ||
                 !levelSource.Contains("OverPanelPresentation?.Hide()") ||
                 !levelSource.Contains("OverPanelPresentation?.Over()"))
@@ -106,47 +99,9 @@ namespace Pavo.EditorAudit
             if (events.Count(animationEvent => animationEvent.functionName == "AnimtionOver") != 1)
                 throw new InvalidOperationException("OverPanel.anim must retain exactly one AnimtionOver animation event.");
 
-            ValidateRegistryLifecycle();
             ValidatePanelBehavior(controller);
         }
 
-        private static void ValidateRegistryLifecycle()
-        {
-            IOverPanelPresentation previous = OverPanelPresentationRegistry.Current;
-            TestProvider first = new TestProvider();
-            TestProvider second = new TestProvider();
-            try
-            {
-                OverPanelPresentationRegistry.Unregister(previous);
-                if (!OverPanelPresentationRegistry.Register(first) ||
-                    OverPanelPresentationRegistry.Register(second) ||
-                    !ReferenceEquals(OverPanelPresentationRegistry.Current, first))
-                    throw new InvalidOperationException("OverPanel registry did not enforce a single provider identity.");
-                OverPanelPresentationRegistry.Unregister(second);
-                OverPanelPresentationRegistry.Current.Over();
-                OverPanelPresentationRegistry.Current.Hide();
-                if (first.OverCalls != 1 || first.HideCalls != 1 || second.OverCalls != 0)
-                    throw new InvalidOperationException("OverPanel registry did not dispatch to its registered provider.");
-                OverPanelPresentationRegistry.Unregister(first);
-                if (OverPanelPresentationRegistry.Current != null || !OverPanelPresentationRegistry.Register(second))
-                    throw new InvalidOperationException("OverPanel provider could not be replaced after owner teardown.");
-                MethodInfo reset = typeof(OverPanelPresentationRegistry).GetMethod(
-                    "ResetForSubsystemRegistration", BindingFlags.Static | BindingFlags.NonPublic);
-                if (reset == null)
-                    throw new InvalidOperationException("OverPanel registry has no subsystem reset.");
-                reset.Invoke(null, null);
-                if (OverPanelPresentationRegistry.Current != null)
-                    throw new InvalidOperationException("OverPanel registry retained a provider across subsystem registration.");
-            }
-            finally
-            {
-                OverPanelPresentationRegistry.Unregister(OverPanelPresentationRegistry.Current);
-                if (previous is UnityEngine.Object previousObject && previousObject == null)
-                    previous = null;
-                if (previous != null)
-                    OverPanelPresentationRegistry.Register(previous);
-            }
-        }
 
         private static void ValidatePanelBehavior(AnimatorController controller)
         {

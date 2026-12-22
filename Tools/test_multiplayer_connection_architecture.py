@@ -17,7 +17,6 @@ FEEDBACK_CONTRACT_PATH = ROOT / "Assets/Scripts/00_Core/IMultiplayerConnectionFe
 UI_MANAGER_PATH = ROOT / "Assets/Scripts/00_Core/UIManager.cs"
 LOG_PANEL_PATH = ROOT / "Assets/Scripts/05_UI/LogPanel.cs"
 LOG_PANEL_CONTRACT_PATH = ROOT / "Assets/Scripts/00_Core/ILogPanelPresentation.cs"
-LOG_PANEL_REGISTRY_PATH = ROOT / "Assets/Scripts/00_Core/LogPanelPresentationRegistry.cs"
 CLIENT_PATH = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs"
 SCENE_PATH = ROOT / "Assets/Scenes/GameplayUI.unity"
 
@@ -49,7 +48,6 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         cls.ui_manager = UI_MANAGER_PATH.read_text(encoding="utf-8")
         cls.log_panel = LOG_PANEL_PATH.read_text(encoding="utf-8")
         cls.log_panel_contract = LOG_PANEL_CONTRACT_PATH.read_text(encoding="utf-8")
-        cls.log_panel_registry = LOG_PANEL_REGISTRY_PATH.read_text(encoding="utf-8")
         cls.client = CLIENT_PATH.read_text(encoding="utf-8")
         cls.scene = SCENE_PATH.read_text(encoding="utf-8")
 
@@ -156,17 +154,17 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         self.assertIn("SessionService?.CanStartSession == true", self.ui)
 
     def test_log_panel_feedback_is_interface_composed_even_while_the_view_is_inactive(self):
-        self.assertIn("public ILogPanelPresentation LogPanel => LogPanelPresentationRegistry.Current", self.ui_manager)
+        self.assertIn("public ILogPanelPresentation LogPanel => logPanelPresentationOwner", self.ui_manager)
         self.assertIn("GetComponentsInChildren<MonoBehaviour>(true)", self.ui_manager)
         self.assertIn("OfType<ILogPanelPresentation>()", self.ui_manager)
-        self.assertIn("LogPanelPresentationRegistry.Register", self.ui_manager)
-        self.assertIn("LogPanelPresentationRegistry.Unregister", self.ui_manager)
+        self.assertIn("ResolveLogPanelPresentation();", self.ui_manager)
+        self.assertNotIn("LogPanelPresentationRegistry", self.ui_manager)
         self.assertNotIn("[SerializeField] public LogPanel LogPanel", self.ui_manager)
         self.assertIn("MonoBehaviour, ILogPanelPresentation", self.log_panel)
         self.assertIn("Action confirmAction", self.log_panel)
         self.assertIn("void SetButtonText(string text)", self.log_panel_contract)
         self.assertIn("void SetButtonVisible(bool visible)", self.log_panel_contract)
-        self.assertIn("RuntimeInitializeLoadType.SubsystemRegistration", self.log_panel_registry)
+        self.assertIn("logPanelPresentationOwner = null", method_body(self.ui_manager, "private void OnDestroy()"))
         self.assertIn("ILogPanelPresentation panel", self.feedback)
         self.assertNotIn("LogPanel panel", self.feedback)
 
@@ -307,7 +305,7 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
             "sessionServiceComponent": ("MultiplayerSessionService", "196579833", "", "IMultiplayerSessionService"),
             "connectionFeedbackComponent": ("MultiplayerConnectionFeedbackAdapter", "196579835", "", "IMultiplayerConnectionFeedback"),
             "codePresentationProvider": ("UIManager cached Canvas provider", "196579832", "resolved during UIManager.Awake", "IMultiplayerCodePresentation"),
-            "logPanelProvider": ("LogPanelPresentationRegistry", "", "runtime registration from inactive child hierarchy", "ILogPanelPresentation"),
+            "logPanelPresentationOwner": ("UIManager cached Canvas provider", "", "resolved during UIManager.Awake, including inactive descendants", "ILogPanelPresentation"),
             "relayMaxConnections": ("serialized Relay capacity", "", "3", "int range 1..100 (scene override or component default)"),
         }, {row["property_path"]: (row["target_component"], row["target_file_id"], row["configuration_value"], row["contract"]) for row in rows})
         for component_id in ("196579832", "196579833", "196579834", "196579835"):

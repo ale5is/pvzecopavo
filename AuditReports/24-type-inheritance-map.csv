@@ -12,8 +12,7 @@ Assets/Editor/CameraPresentationSceneMigrationTests.cs,CameraPresentationSceneMi
 Assets/Editor/ChatInputPresentationMigration.cs,ChatInputPresentationMigration,,17
 Assets/Editor/ChatInputSeedBankCommandContextMigration.cs,ChatInputSeedBankCommandContextMigration,,7
 Assets/Editor/ChatTextHistoryPresentationPlayModeSmokeTest.cs,ChatTextHistoryPresentationPlayModeSmokeTest,,13
-Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs,ChatHistoryRegistryTestProvider,IChatTextHistoryPresentation,10
-Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs,ChatTextHistoryPresentationRegistryMigration,,22
+Assets/Editor/ChatTextHistoryPresentationRegistryMigration.cs,ChatTextHistoryPresentationRegistryMigration,,14
 Assets/Editor/ChooserPanelPresentationMigration.cs,ChooserPanelPresentationMigration,,18
 Assets/Editor/ChooserPresentationMigration.cs,ChooserPresentationMigration,,16
 Assets/Editor/ChooseSavePresentationMigration.cs,ChooseSavePresentationMigration,,18
@@ -24,7 +23,6 @@ Assets/Editor/ConfirmPanelPresentationMigration.cs,ConfirmPanelPresentationMigra
 Assets/Editor/ConfirmPanelPresentationMigration.cs,while,,89
 Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs,composition,,13
 Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs,ConfirmPanelPresentationRegistryMigration,,16
-Assets/Editor/ConfirmPanelPresentationRegistryMigration.cs,TestProvider,IConfirmPanelPresentation,23
 Assets/Editor/CoreServicesSceneMigration.cs,CoreServicesSceneMigration,,12
 Assets/Editor/CreatePanelPresentationMigration.cs,CreatePanelPresentationMigration,,14
 Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,CreatePanelSeedBankCommandContextMigration,,7
@@ -74,9 +72,8 @@ Assets/Editor/LevelDisplayPresentationMigration.cs,LevelDisplayPresentationMigra
 Assets/Editor/LevelPresentationAdapterMigration.cs,LevelPresentationAdapterMigration,,11
 Assets/Editor/LevelProgressStoreMigration.cs,LevelProgressStoreMigration,,11
 Assets/Editor/LevelSelectorPresentationMigration.cs,LevelSelectorPresentationMigration,,12
-Assets/Editor/LogPanelPresentationRegistryMigration.cs,from,,15
-Assets/Editor/LogPanelPresentationRegistryMigration.cs,LogPanelPresentationRegistryMigration,,17
-Assets/Editor/LogPanelPresentationRegistryMigration.cs,TestProvider,ILogPanelPresentation,24
+Assets/Editor/LogPanelPresentationRegistryMigration.cs,from,,17
+Assets/Editor/LogPanelPresentationRegistryMigration.cs,LogPanelPresentationRegistryMigration,,19
 Assets/Editor/LVManagerSeedBankContextMigration.cs,LVManagerSeedBankContextMigration,,7
 Assets/Editor/LVStartEffectPresentationMigration.cs,LVStartEffectPresentationMigration,,16
 Assets/Editor/ManagersGameplayWorldMigration.cs,ManagersGameplayWorldMigration,,17
@@ -91,7 +88,7 @@ Assets/Editor/MoreOptionPresentationMigration.cs,Binding,,30
 Assets/Editor/MultiplayerCodePresentationMigration.cs,MultiplayerCodePresentationMigration,,16
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,MultiplayerConnectionArchitectureMigration,,18
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindings,,24
-Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindingsPreview,,1568
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindingsPreview,,1566
 Assets/Editor/MultiplayerConnectionFormsPresenterTests.cs,MultiplayerConnectionFormsPresenterTests,,6
 Assets/Editor/MultiplayerSceneMigration.cs,MultiplayerSceneMigration,,11
 Assets/Editor/MultiplayerSceneMigration.cs,FakePresentation,IMultiplayerScenePresentation,260
@@ -112,10 +109,8 @@ Assets/Editor/OnlineSeedBankPresentationMigration.cs,Binding,,20
 Assets/Editor/OpenChatButtonPresentationMigration.cs,OpenChatButtonPresentationMigration,,17
 Assets/Editor/OutChatMessagePresentationPlayModeSmokeTest.cs,OutChatMessagePresentationPlayModeSmokeTest,,12
 Assets/Editor/OutChatMessagePresentationRegistryMigration.cs,OutChatMessagePresentationRegistryMigration,,13
-Assets/Editor/OutChatMessagePresentationRegistryMigration.cs,TestProvider,IOutChatMessagePresentation,20
 Assets/Editor/OverPanelPresentationRegistryMigration.cs,composition,,13
 Assets/Editor/OverPanelPresentationRegistryMigration.cs,OverPanelPresentationRegistryMigration,,15
-Assets/Editor/OverPanelPresentationRegistryMigration.cs,TestProvider,IOverPanelPresentation,24
 Assets/Editor/PlantCardPlacementContextMigration.cs,PlantCardPlacementContextMigration,,7
 Assets/Editor/PlantCardPlacementContextMigration.cs,TestContext,IPlantCardSeedBankContext,9
 Assets/Editor/PlantManagerRollingNutRegistryTests.cs,PlantManagerRollingNutRegistryTests,,7
@@ -182,11 +177,9 @@ Assets/Scripts/00_Core/Booty.cs,Booty,MonoBehaviour,5
 Assets/Scripts/00_Core/CameraControl.cs,CameraControl,MonoBehaviour,5
 Assets/Scripts/00_Core/CameraVolumePresentationRegistry.cs,CameraVolumePresentationRegistry,,4
 Assets/Scripts/00_Core/ChangeUser.cs,ChangeUser,MonoBehaviour,3
-Assets/Scripts/00_Core/ChatTextHistoryPresentationRegistry.cs,ChatTextHistoryPresentationRegistry,,7
 Assets/Scripts/00_Core/ChooseSave.cs,ChooseSave,"MonoBehaviour, IProfileSelectionPresentation",7
 Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs,ChooseSavePresentationAdapter,"MonoBehaviour, IChooseSavePresentation",6
 Assets/Scripts/00_Core/Coinbank.cs,Coinbank,MonoBehaviour,4
-Assets/Scripts/00_Core/ConfirmPanelPresentationRegistry.cs,ConfirmPanelPresentationRegistry,,8
 Assets/Scripts/00_Core/CustomContentPanelRegistry.cs,CustomContentPanelRegistry,,6
 Assets/Scripts/00_Core/Diamond.cs,Diamond,Allcoin,3
 Assets/Scripts/00_Core/EditUser.cs,EditUser,MonoBehaviour,6
@@ -276,14 +269,11 @@ Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,LegacyWindowsStorageMigra
 Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,MigrationResult,,11
 Assets/Scripts/00_Core/LevelProgressStore.cs,LevelProgressStore,,10
 Assets/Scripts/00_Core/LevelSeedBankContextRegistry.cs,LevelSeedBankContextRegistry,,6
-Assets/Scripts/00_Core/LogPanelPresentationRegistry.cs,LogPanelPresentationRegistry,,8
 Assets/Scripts/00_Core/MapSeriesSelectionRegistry.cs,MapSeriesSelectionRegistry,,6
 Assets/Scripts/00_Core/MultiplayerScenePresentationRegistry.cs,MultiplayerScenePresentationRegistry,,3
 Assets/Scripts/00_Core/MyTool.cs,MyTool,,8
 Assets/Scripts/00_Core/NormalSprite.cs,NormalSprite,MonoBehaviour,4
 Assets/Scripts/00_Core/NormalSpriteCatalog.cs,NormalSpriteCatalog,ScriptableObject,5
-Assets/Scripts/00_Core/OutChatMessagePresentationRegistry.cs,OutChatMessagePresentationRegistry,,8
-Assets/Scripts/00_Core/OverPanelPresentationRegistry.cs,OverPanelPresentationRegistry,,8
 Assets/Scripts/00_Core/PerformanceMode.cs,PerformanceMode,,9
 Assets/Scripts/00_Core/PerformanceMode.cs,ParticleState,,11
 Assets/Scripts/00_Core/PlantManager.cs,PlantManager,"MonoBehaviour, IPlantWeatherEffects",6

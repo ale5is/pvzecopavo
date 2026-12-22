@@ -15,19 +15,15 @@ class ChatTextHistoryPresentationRegistryTests(unittest.TestCase):
         cls.chat_input = (ASSETS / "Scripts/03_Multiplayer/ChatInput.cs").read_text(encoding="utf-8")
         cls.provider = (ASSETS / "Scripts/03_Multiplayer/ChatTextGroup.cs").read_text(encoding="utf-8")
         cls.contract = (ASSETS / "Scripts/00_Core/IChatTextHistoryPresentation.cs").read_text(encoding="utf-8")
-        cls.registry = (ASSETS / "Scripts/00_Core/ChatTextHistoryPresentationRegistry.cs").read_text(encoding="utf-8")
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.editor = (ASSETS / "Editor/ChatTextHistoryPresentationRegistryMigration.cs").read_text(encoding="utf-8")
         cls.playmode = (ASSETS / "Editor/ChatTextHistoryPresentationPlayModeSmokeTest.cs").read_text(encoding="utf-8")
         cls.inventory_refresh = (ROOT / "Tools/refresh_canvas_field_inventory.py").read_text(encoding="utf-8")
 
-    def test_contract_registry_and_singleton_removal(self):
+    def test_contract_cached_provider_and_singleton_removal(self):
         self.assertIn("interface IChatTextHistoryPresentation", self.contract)
         self.assertIn("void InputContent(string content);", self.contract)
         self.assertIn("void InputContent(string content, Color32 color);", self.contract)
-        self.assertIn("private static IChatTextHistoryPresentation current", self.registry)
-        self.assertIn("ReferenceEquals(current, provider)", self.registry)
-        self.assertIn("RuntimeInitializeLoadType.SubsystemRegistration", self.registry)
         self.assertIn("MonoBehaviour, IChatTextHistoryPresentation", self.provider)
         self.assertNotRegex(self.provider, r"static\s+ChatTextGroup\s+Instance")
         awake = self.provider[self.provider.index("private void Awake()") : self.provider.index("private void Update()")]
@@ -41,10 +37,12 @@ class ChatTextHistoryPresentationRegistryTests(unittest.TestCase):
     def test_uimanager_inactive_discovery_and_identity_safe_teardown(self):
         self.assertIn("GetComponentsInChildren<MonoBehaviour>(true)", self.manager)
         self.assertIn("OfType<IChatTextHistoryPresentation>()", self.manager)
-        self.assertIn("ChatTextHistoryPresentationRegistry.Register", self.manager)
+        self.assertIn("ResolveChatTextHistoryPresentation();", self.manager)
+        self.assertIn("public IChatTextHistoryPresentation ChatTextHistoryPresentation => chatTextHistoryPresentationOwner", self.manager)
+        self.assertNotIn("ChatTextHistoryPresentationRegistry", self.manager)
         self.assertIn("chatTextHistoryPresentationOwner", self.manager)
         destroy = self.manager[self.manager.index("private void OnDestroy()") :]
-        self.assertIn("ChatTextHistoryPresentationRegistry.Unregister(chatTextHistoryPresentationOwner)", destroy)
+        self.assertIn("chatTextHistoryPresentationOwner = null", destroy)
         self.assertNotRegex(self.manager, r"private void OnDisable\s*\(")
 
     def test_both_chat_input_overloads_dispatch_history_before_outchat(self):
@@ -52,12 +50,12 @@ class ChatTextHistoryPresentationRegistryTests(unittest.TestCase):
                                 self.chat_input.index("public void AddMessage(string content, Color32 color)")]
         colored = self.chat_input[self.chat_input.index("public void AddMessage(string content, Color32 color)") :
                                   self.chat_input.index("private void Command(")]
-        self.assertLess(plain.index("ChatTextHistoryPresentationRegistry.Current.InputContent(content)"),
-                        plain.index("OutChatMessagePresentationRegistry.Current.InputContent(content)"))
-        self.assertLess(colored.index("ChatTextHistoryPresentationRegistry.Current.InputContent(content, color)"),
-                        colored.index("OutChatMessagePresentationRegistry.Current.InputContent(content, color)"))
-        self.assertEqual(2, len(re.findall(r"ChatTextHistoryPresentationRegistry\.Current\.InputContent\(", self.chat_input)))
-        self.assertEqual(2, len(re.findall(r"OutChatMessagePresentationRegistry\.Current\.InputContent\(", self.chat_input)))
+        self.assertLess(plain.index("UIManager.Instance.ChatTextHistoryPresentation.InputContent(content)"),
+                        plain.index("UIManager.Instance.OutChatMessagePresentation.InputContent(content)"))
+        self.assertLess(colored.index("UIManager.Instance.ChatTextHistoryPresentation.InputContent(content, color)"),
+                        colored.index("UIManager.Instance.OutChatMessagePresentation.InputContent(content, color)"))
+        self.assertEqual(2, len(re.findall(r"UIManager\.Instance\.ChatTextHistoryPresentation\.InputContent\(", self.chat_input)))
+        self.assertEqual(2, len(re.findall(r"UIManager\.Instance\.OutChatMessagePresentation\.InputContent\(", self.chat_input)))
         self.assertNotIn("ChatTextGroup.Instance", self.chat_input)
 
     def test_history_cap_scroll_layout_clear_and_prefab_behavior_are_preserved(self):
@@ -112,7 +110,7 @@ class ChatTextHistoryPresentationRegistryTests(unittest.TestCase):
         self.assertIn("m_IsActive: 1", game_object)
 
     def test_editor_validator_and_playmode_smoke_test_cover_lifecycle(self):
-        self.assertIn("ValidateRegistryLifecycle()", self.editor)
+        self.assertNotIn("ValidateRegistryLifecycle()", self.editor)
         self.assertIn("ValidateSceneBindings()", self.editor)
         self.assertIn("ChatTextPrefabGuid", self.editor)
         self.assertNotIn("provider.InputContent(", self.editor)

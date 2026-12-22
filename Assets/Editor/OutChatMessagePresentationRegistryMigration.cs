@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Pavo.EditorAudit
 {
     /// <summary>
-    /// Validates the scene-lifetime OutChat presenter contract, registry and serialized bindings.
+    /// Validates the cached OutChat presenter contract and serialized bindings.
     /// </summary>
     public static class OutChatMessagePresentationRegistryMigration
     {
@@ -17,19 +17,11 @@ namespace Pavo.EditorAudit
         private const string OutChatTextGroupGuid = "e0f4955e6d2dc1892de41250d376f548";
         private const string ChatTextPrefabGuid = "be2bbbedf8f3a19478081b8a11f7ae61";
 
-        private sealed class TestProvider : IOutChatMessagePresentation
-        {
-            public int PlainCalls { get; private set; }
-            public int ColoredCalls { get; private set; }
-            public void InputContent(string content) => PlainCalls++;
-            public void InputContent(string content, Color32 color) => ColoredCalls++;
-        }
-
-        [MenuItem("Tools/PvZ/Validate OutChat message presentation registry")]
+        [MenuItem("Tools/PvZ/Validate OutChat cached presentation provider")]
         public static void RunBatch()
         {
             ValidateCurrentProject();
-            Debug.Log("[OutChatMessagePresentationRegistryMigration] PASS: OutChat source contract, registry lifecycle and serialized scene/prefab bindings are valid.");
+            Debug.Log("[OutChatMessagePresentationRegistryMigration] PASS: OutChat source contract, cached provider discovery and serialized scene/prefab bindings are valid.");
         }
 
         public static void ValidateCurrentProject()
@@ -53,11 +45,12 @@ namespace Pavo.EditorAudit
             string providerSource = System.IO.File.ReadAllText("Assets/Scripts/03_Multiplayer/OutChatTextGroup.cs");
             if (!managerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
                 !managerSource.Contains("OfType<IOutChatMessagePresentation>()") ||
-                !managerSource.Contains("OutChatMessagePresentationRegistry.Register") ||
-                !managerSource.Contains("OutChatMessagePresentationRegistry.Unregister(outChatMessagePresentationOwner)") ||
-                !chatInputSource.Contains("ChatTextHistoryPresentationRegistry.Current.InputContent(content);\n\t\tOutChatMessagePresentationRegistry.Current.InputContent(content);") ||
-                !chatInputSource.Contains("ChatTextHistoryPresentationRegistry.Current.InputContent(content, color);\n\t\tOutChatMessagePresentationRegistry.Current.InputContent(content, color);") ||
-                Regex.Matches(chatInputSource, @"OutChatMessagePresentationRegistry\.Current\.InputContent\(").Count != 2 ||
+                !managerSource.Contains("ResolveOutChatMessagePresentation();") ||
+                !managerSource.Contains("public IOutChatMessagePresentation OutChatMessagePresentation => outChatMessagePresentationOwner") ||
+                managerSource.Contains("OutChatMessagePresentationRegistry") ||
+                !chatInputSource.Contains("UIManager.Instance.ChatTextHistoryPresentation.InputContent(content);\n\t\tUIManager.Instance.OutChatMessagePresentation.InputContent(content);") ||
+                !chatInputSource.Contains("UIManager.Instance.ChatTextHistoryPresentation.InputContent(content, color);\n\t\tUIManager.Instance.OutChatMessagePresentation.InputContent(content, color);") ||
+                Regex.Matches(chatInputSource, @"UIManager\.Instance\.OutChatMessagePresentation\.InputContent\(").Count != 2 ||
                 chatInputSource.Contains("OutChatTextGroup" + ".Instance") ||
                 !providerSource.Contains("Instantiate(ChatTextPrefab, transform)") ||
                 !providerSource.Contains("MaxMessages = 5") || !providerSource.Contains("MessageLifetime = 5f"))
@@ -93,46 +86,8 @@ namespace Pavo.EditorAudit
             if (prefab == null || prefab.GetComponent<ChatText>() == null)
                 throw new InvalidOperationException("The original ChatTextPrefab asset no longer contains ChatText.");
 
-            ValidateRegistryLifecycle();
         }
 
-        private static void ValidateRegistryLifecycle()
-        {
-            IOutChatMessagePresentation previous = OutChatMessagePresentationRegistry.Current;
-            TestProvider first = new TestProvider();
-            TestProvider second = new TestProvider();
-            try
-            {
-                OutChatMessagePresentationRegistry.Unregister(previous);
-                if (!OutChatMessagePresentationRegistry.Register(first) ||
-                    OutChatMessagePresentationRegistry.Register(second) ||
-                    !ReferenceEquals(OutChatMessagePresentationRegistry.Current, first))
-                    throw new InvalidOperationException("OutChat registry did not reject a second provider.");
-                OutChatMessagePresentationRegistry.Unregister(second);
-                OutChatMessagePresentationRegistry.Current.InputContent("plain");
-                OutChatMessagePresentationRegistry.Current.InputContent("colored", new Color32(1, 2, 3, 4));
-                if (first.PlainCalls != 1 || first.ColoredCalls != 1 || second.PlainCalls != 0)
-                    throw new InvalidOperationException("OutChat registry did not dispatch both message overloads to its owner.");
-                OutChatMessagePresentationRegistry.Unregister(first);
-                if (OutChatMessagePresentationRegistry.Current != null || !OutChatMessagePresentationRegistry.Register(second))
-                    throw new InvalidOperationException("OutChat provider could not be replaced after identity-safe teardown.");
-                MethodInfo reset = typeof(OutChatMessagePresentationRegistry).GetMethod(
-                    "ResetForSubsystemRegistration", BindingFlags.Static | BindingFlags.NonPublic);
-                if (reset == null)
-                    throw new InvalidOperationException("OutChat registry has no subsystem reset.");
-                reset.Invoke(null, null);
-                if (OutChatMessagePresentationRegistry.Current != null)
-                    throw new InvalidOperationException("OutChat registry retained a provider across subsystem registration.");
-            }
-            finally
-            {
-                OutChatMessagePresentationRegistry.Unregister(OutChatMessagePresentationRegistry.Current);
-                if (previous is UnityEngine.Object previousObject && previousObject == null)
-                    previous = null;
-                if (previous != null)
-                    OutChatMessagePresentationRegistry.Register(previous);
-            }
-        }
 
         private static string FindBlock(string yaml, int classId, long fileId)
         {

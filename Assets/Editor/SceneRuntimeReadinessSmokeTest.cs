@@ -256,7 +256,11 @@ public sealed class SceneRuntimeReadinessSmokeTest
         Assert.IsNotNull(PlantWeatherEffectsRegistry.Current, "GameplayWorld did not register the PlantManager weather-effects capability.");
         Assert.IsNotNull(UIManager.Instance.MultiplayerCodePresentation,
             "GameplayUI UIManager did not cache the Relay code presentation capability.");
-        Assert.IsNotNull(LogPanelPresentationRegistry.Current, "GameplayUI did not compose the inactive LogPanel presentation capability.");
+        Assert.IsNotNull(UIManager.Instance.LogPanel, "GameplayUI did not cache the inactive LogPanel presentation capability.");
+        Assert.IsNotNull(UIManager.Instance.ConfirmPanelPresentation, "GameplayUI did not cache the inactive ConfirmPanel presentation capability.");
+        Assert.IsNotNull(UIManager.Instance.OverPanelPresentation, "GameplayUI did not cache the inactive OverPanel presentation capability.");
+        Assert.IsNotNull(UIManager.Instance.OutChatMessagePresentation, "GameplayUI did not cache the OutChat presentation capability.");
+        Assert.IsNotNull(UIManager.Instance.ChatTextHistoryPresentation, "GameplayUI did not cache the ChatText history presentation capability.");
         Assert.IsNotNull(ZombieManager.Instance, "GameplayWorld did not initialize ZombieManager.");
         Assert.IsNotNull(LV.Instance, "GameplayWorld did not initialize LV.");
         Assert.AreEqual(2, LevelDefinitionCatalog.GetLvSubs().Count,

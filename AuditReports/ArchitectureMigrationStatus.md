@@ -480,3 +480,11 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 - Focused tests: GameplayWorld root allowlist 6/6, Managers migration 9/9, service ownership 5/5. Full Tools suite **887/887 PASS** with `ResourceWarning` treated as an error; `compileall Tools` and `git diff --check` PASS.
 - Unity 2022.3.62f3 ProjectAuditRunner after the root-allowlist fix: exit 0/read-only; GameplayWorldSceneMigration and ManagersServiceOwnershipSplitMigration PASS; 0 Missing Scripts, 2 known missing serialized references. No Player build or Play Mode run (runtime smoke requires a disposable sandbox). Sandbox creation was deferred because only 0.19 GB remained free on C: and no other filesystem volume was available; the main `Library` cache and project assets were retained.
 - Evidence: `Logs/PlayerManagerOwnershipMigration-2026-12-20.log`, `Logs/PvZ-full-audit-2026-12-20-player-manager-owner-readonly.log`, `Assets/Scenes/GameplayWorld.unity`, graph reports 42/45/46 and `Tools/test_managers_service_ownership_split_migration.py`.
+
+## UIManager cached presentation provider consolidation — 2026-12-22
+
+- Removed the five remaining UI presentation registries and their metadata. `UIManager` now owns the cached `ILogPanelPresentation`, `IConfirmPanelPresentation`, `IOverPanelPresentation`, `IOutChatMessagePresentation` and `IChatTextHistoryPresentation` providers directly; all are discovered from the Canvas hierarchy including inactive children.
+- `ChatInput` preserves history-before-OutChat delivery and the colored overload through the cached UIManager properties. Multiplayer connection feedback continues through the `LogPanel` interface.
+- No scene YAML, serialized IDs, prefab bindings, animation callbacks, persistent UnityEvents or visual state changed. Runtime readiness assertions cover all five providers; the EditMode validator checks the exact five provider identities without saving the scene.
+- Static source reports and SCRIPT_MAP regenerated: 796 scripts, zero missing GUIDs, zero missing/stale catalog rows. Full Python suite 985/985 PASS; static audit, compileall and diff-check PASS. Unity Editor/Play Mode/Player validation remains pending.
+- See `AuditReports/113-uimanager-cached-presentation-providers.md`.

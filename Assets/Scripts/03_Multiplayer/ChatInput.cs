@@ -197,14 +197,14 @@ private void Update()
 
 	public void AddMessage(string content)
 	{
-		ChatTextHistoryPresentationRegistry.Current.InputContent(content);
-		OutChatMessagePresentationRegistry.Current.InputContent(content);
+		UIManager.Instance.ChatTextHistoryPresentation.InputContent(content);
+		UIManager.Instance.OutChatMessagePresentation.InputContent(content);
 	}
 
 	public void AddMessage(string content, Color32 color)
 	{
-		ChatTextHistoryPresentationRegistry.Current.InputContent(content, color);
-		OutChatMessagePresentationRegistry.Current.InputContent(content, color);
+		UIManager.Instance.ChatTextHistoryPresentation.InputContent(content, color);
+		UIManager.Instance.OutChatMessagePresentation.InputContent(content, color);
 	}
 
 	private void Command(string InputText)

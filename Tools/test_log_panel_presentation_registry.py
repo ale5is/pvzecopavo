@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard the inactive LogPanel interface registry and original UnityEvent wiring."""
+"""Guard the cached inactive LogPanel provider and original UnityEvent wiring."""
 from pathlib import Path
 import re
 import unittest
@@ -16,7 +16,6 @@ class LogPanelPresentationRegistryTests(unittest.TestCase):
         cls.adapter = (ASSETS / "Scripts/05_UI/LogPanelPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.view_contract = (ASSETS / "Scripts/05_UI/ILogPanelView.cs").read_text(encoding="utf-8")
         cls.contract = (ASSETS / "Scripts/00_Core/ILogPanelPresentation.cs").read_text(encoding="utf-8")
-        cls.registry = (ASSETS / "Scripts/00_Core/LogPanelPresentationRegistry.cs").read_text(encoding="utf-8")
         cls.level = (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
         cls.feedback = (ASSETS / "Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs").read_text(encoding="utf-8")
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")
@@ -26,11 +25,11 @@ class LogPanelPresentationRegistryTests(unittest.TestCase):
         cls.inventory_refresh = (ROOT / "Tools/refresh_canvas_field_inventory.py").read_text(encoding="utf-8")
 
     def test_ui_manager_composes_the_inactive_child_by_interface(self):
-        self.assertIn("public ILogPanelPresentation LogPanel => LogPanelPresentationRegistry.Current", self.ui_manager)
+        self.assertIn("public ILogPanelPresentation LogPanel => logPanelPresentationOwner", self.ui_manager)
         self.assertIn("GetComponentsInChildren<MonoBehaviour>(true)", self.ui_manager)
         self.assertIn("OfType<ILogPanelPresentation>()", self.ui_manager)
-        self.assertIn("LogPanelPresentationRegistry.Register", self.ui_manager)
-        self.assertIn("LogPanelPresentationRegistry.Unregister", self.ui_manager)
+        self.assertIn("ResolveLogPanelPresentation();", self.ui_manager)
+        self.assertNotIn("LogPanelPresentationRegistry", self.ui_manager)
         self.assertNotIn("[SerializeField] public LogPanel LogPanel", self.ui_manager)
         self.assertIn("MonoBehaviour, ILogPanelPresentation", self.panel)
         self.assertIn("OfType<ILogPanelView>().ToArray()", self.panel)
@@ -43,13 +42,12 @@ class LogPanelPresentationRegistryTests(unittest.TestCase):
         self.assertIn("void SetButtonText(string text);", self.contract)
         self.assertIn("void SetButtonVisible(bool visible);", self.contract)
 
-    def test_panel_active_state_does_not_control_provider_lifetime(self):
-        self.assertIn("private static ILogPanelPresentation current", self.registry)
-        self.assertIn("ReferenceEquals(current, provider)", self.registry)
-        self.assertIn("RuntimeInitializeLoadType.SubsystemRegistration", self.registry)
+    def test_cached_provider_lifetime_is_owned_by_uimanager(self):
         self.assertNotIn("LogPanelPresentationRegistry.Register", self.panel)
         self.assertNotIn("LogPanelPresentationRegistry.Unregister", self.panel)
         self.assertIn("logPanelPresentationOwner", self.ui_manager)
+        destroy = self.ui_manager[self.ui_manager.index("private void OnDestroy()") :]
+        self.assertIn("logPanelPresentationOwner = null", destroy)
 
     def test_original_view_bindings_and_confirm_event_are_preserved(self):
         manager = re.search(r"(?ms)^--- !u!114 &5764\n.*?(?=^--- !u!|\Z)", self.scene)
@@ -83,9 +81,13 @@ class LogPanelPresentationRegistryTests(unittest.TestCase):
         self.assertIn("ILogPanelPresentation panel", self.feedback)
         self.assertNotIn("LogPanel panel", self.feedback)
 
-    def test_editor_migration_validates_registry_and_persistent_event(self):
+    def test_editor_migration_validates_cached_provider_and_persistent_event(self):
         self.assertIn("LogPanelPresentationRegistryMigration.ValidateCurrentProject()", self.runner)
-        self.assertIn("ValidateRegistryLifecycle()", self.migration)
+        self.assertIn("ResolveLogPanelPresentation();", self.migration)
+        self.assertIn("ValidateCachedProviderDiscovery();", self.migration)
+        for provider in ("LogPanel", "ConfirmPanel", "OverPanel", "OutChatTextGroup", "ChatTextGroup"):
+            self.assertIn(f"FindSingle<{provider}>(scene)", self.migration)
+        self.assertNotIn("ValidateRegistryLifecycle()", self.migration)
         self.assertIn("ValidatePanelBehavior()", self.migration)
         self.assertIn("callbackSawClosedPanel", self.migration)
         self.assertIn("public void CancelConfirm()", self.migration)

@@ -4,7 +4,9 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Pavo.EditorAudit
@@ -21,28 +23,12 @@ namespace Pavo.EditorAudit
         private const string LogPanelGuid = "1bd136189776b9d1842cf49e812010a9";
         private const string LogPanelAdapterGuid = "d7f1a3c5e9b24a6c8d0f1b3e5a7c9d42";
 
-        private sealed class TestProvider : ILogPanelPresentation
-        {
-            public int DisplayCalls { get; private set; }
-            public int ConfirmCalls { get; private set; }
-            public int CancelConfirmCalls { get; private set; }
-            public int CloseCalls { get; private set; }
-            public int ButtonTextCalls { get; private set; }
-            public int ButtonVisibilityCalls { get; private set; }
-            public void DisplayLog(string logContent, Action confirmAction) => DisplayCalls++;
-            public void Confirm() => ConfirmCalls++;
-            public void CancelConfirm() => CancelConfirmCalls++;
-            public void Close() => CloseCalls++;
-            public void SetButtonText(string text) => ButtonTextCalls++;
-            public void SetButtonVisible(bool visible) => ButtonVisibilityCalls++;
-        }
-
-        [MenuItem("Tools/PvZ/Validate LogPanel presentation registry")]
+        [MenuItem("Tools/PvZ/Validate LogPanel cached presentation provider")]
         public static void RunBatch()
         {
             AssetDatabase.ImportAsset(ScenePath, ImportAssetOptions.ForceUpdate);
             ValidateCurrentProject();
-            Debug.Log("[LogPanelPresentationRegistryMigration] PASS: UIManager resolves the inactive LogPanel through ILogPanelPresentation; original behavior, text/button bindings and persistent Confirm event are preserved.");
+            Debug.Log("[LogPanelPresentationRegistryMigration] PASS: UIManager caches the inactive LogPanel through ILogPanelPresentation; original behavior, text/button bindings and persistent Confirm event are preserved.");
         }
 
         public static void ValidateCurrentProject()
@@ -101,8 +87,9 @@ namespace Pavo.EditorAudit
             string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/LogPanelPresentationAdapter.cs");
             if (!uiManagerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
                 !uiManagerSource.Contains("OfType<ILogPanelPresentation>()") ||
-                !uiManagerSource.Contains("LogPanelPresentationRegistry.Register") ||
-                !uiManagerSource.Contains("LogPanelPresentationRegistry.Unregister") ||
+                !uiManagerSource.Contains("ResolveLogPanelPresentation();") ||
+                !uiManagerSource.Contains("public ILogPanelPresentation LogPanel => logPanelPresentationOwner") ||
+                uiManagerSource.Contains("LogPanelPresentationRegistry") ||
                 !logPanelSource.Contains("MonoBehaviour, ILogPanelPresentation") ||
                 !logPanelSource.Contains("DisplayLog(string logContent, Action confirmAction)") ||
                 !logPanelSource.Contains("public void CancelConfirm()") ||
@@ -124,54 +111,63 @@ namespace Pavo.EditorAudit
                 closeIndex <= callbackClearIndex || callbackInvokeIndex <= closeIndex)
                 throw new InvalidOperationException("Confirm must preserve audio, clear the action, close the panel, then invoke the captured callback.");
 
-            ValidateRegistryLifecycle();
+            ValidateCachedProviderDiscovery();
             ValidatePanelBehavior();
         }
 
-        private static void ValidateRegistryLifecycle()
+        private static void ValidateCachedProviderDiscovery()
         {
-            ILogPanelPresentation previous = LogPanelPresentationRegistry.Current;
-            TestProvider first = new TestProvider();
-            TestProvider second = new TestProvider();
+            Scene scene = SceneManager.GetSceneByPath(ScenePath);
+            bool closeScene = false;
+            if (!scene.IsValid() || !scene.isLoaded)
+            {
+                scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+                closeScene = true;
+            }
+
             try
             {
-                LogPanelPresentationRegistry.Unregister(previous);
-                if (!LogPanelPresentationRegistry.Register(first) ||
-                    LogPanelPresentationRegistry.Register(second) ||
-                    !ReferenceEquals(LogPanelPresentationRegistry.Current, first))
-                    throw new InvalidOperationException("LogPanel presentation registry did not enforce one provider.");
+                UIManager manager = FindSingle<UIManager>(scene);
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                string[] resolvers =
+                {
+                    "ResolveLogPanelPresentation",
+                    "ResolveConfirmPanelPresentation",
+                    "ResolveOverPanelPresentation",
+                    "ResolveOutChatMessagePresentation",
+                    "ResolveChatTextHistoryPresentation"
+                };
+                foreach (string resolverName in resolvers)
+                {
+                    MethodInfo resolver = typeof(UIManager).GetMethod(resolverName, flags);
+                    if (resolver == null)
+                        throw new InvalidOperationException("UIManager is missing cached presentation resolver " + resolverName + ".");
+                    resolver.Invoke(manager, null);
+                }
 
-                LogPanelPresentationRegistry.Unregister(second);
-                LogPanelPresentationRegistry.Current.DisplayLog("message", null);
-                LogPanelPresentationRegistry.Current.Confirm();
-                LogPanelPresentationRegistry.Current.CancelConfirm();
-                LogPanelPresentationRegistry.Current.Close();
-                LogPanelPresentationRegistry.Current.SetButtonText("confirm");
-                LogPanelPresentationRegistry.Current.SetButtonVisible(false);
-                if (first.DisplayCalls != 1 || first.ConfirmCalls != 1 || first.CancelConfirmCalls != 1 || first.CloseCalls != 1 ||
-                    first.ButtonTextCalls != 1 || first.ButtonVisibilityCalls != 1 || second.DisplayCalls != 0)
-                    throw new InvalidOperationException("LogPanel presentation methods did not forward to the active provider.");
-
-                LogPanelPresentationRegistry.Unregister(first);
-                if (LogPanelPresentationRegistry.Current != null || !LogPanelPresentationRegistry.Register(second))
-                    throw new InvalidOperationException("LogPanel provider could not be replaced after owner teardown.");
-                MethodInfo reset = typeof(LogPanelPresentationRegistry).GetMethod(
-                    "ResetForSubsystemRegistration", BindingFlags.Static | BindingFlags.NonPublic);
-                if (reset == null)
-                    throw new InvalidOperationException("LogPanel registry has no subsystem reset.");
-                reset.Invoke(null, null);
-                if (LogPanelPresentationRegistry.Current != null)
-                    throw new InvalidOperationException("LogPanel registry retained a provider across subsystem registration.");
+                if (!ReferenceEquals(manager.LogPanel, FindSingle<LogPanel>(scene)) ||
+                    !ReferenceEquals(manager.ConfirmPanelPresentation, FindSingle<ConfirmPanel>(scene)) ||
+                    !ReferenceEquals(manager.OverPanelPresentation, FindSingle<OverPanel>(scene)) ||
+                    !ReferenceEquals(manager.OutChatMessagePresentation, FindSingle<OutChatTextGroup>(scene)) ||
+                    !ReferenceEquals(manager.ChatTextHistoryPresentation, FindSingle<ChatTextGroup>(scene)))
+                    throw new InvalidOperationException("UIManager did not cache the exact five presentation providers from GameplayUI, including inactive panels.");
             }
             finally
             {
-                LogPanelPresentationRegistry.Unregister(LogPanelPresentationRegistry.Current);
-                if (previous is UnityEngine.Object previousObject && previousObject == null)
-                    previous = null;
-                if (previous != null)
-                    LogPanelPresentationRegistry.Register(previous);
+                if (closeScene && scene.IsValid() && scene.isLoaded)
+                    EditorSceneManager.CloseScene(scene, true);
             }
         }
+
+        private static T FindSingle<T>(Scene scene) where T : Component
+        {
+            T[] matches = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<T>(true)).ToArray();
+            if (matches.Length != 1)
+                throw new InvalidOperationException("Expected exactly one " + typeof(T).Name + " in GameplayUI; found " + matches.Length + ".");
+            return matches[0];
+        }
+
 
         private static void ValidatePanelBehavior()
         {

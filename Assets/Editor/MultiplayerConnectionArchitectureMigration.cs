@@ -1286,7 +1286,6 @@ namespace Pavo.EditorAudit
         {
             Scene previewScene = EditorSceneManager.NewPreviewScene();
             UIManager previousUiManager = UIManager.Instance;
-            ILogPanelPresentation previousLogPanelPresentation = LogPanelPresentationRegistry.Current;
             GameObject managerObject = null;
             GameObject logObject = null;
             GameObject adapterObject = null;
@@ -1315,6 +1314,8 @@ namespace Pavo.EditorAudit
                 UIManager manager = managerObject.AddComponent<UIManager>();
                 UIManager.Instance = manager;
                 typeof(UIManager).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(manager, null);
+                if (manager.LogPanel == null)
+                    throw new InvalidOperationException("UIManager did not cache the inactive LogPanel presentation provider.");
                 MultiplayerConnectionFeedbackAdapter adapter = adapterObject.AddComponent<MultiplayerConnectionFeedbackAdapter>();
 
                 int reconnectCalls = 0;
@@ -1339,9 +1340,6 @@ namespace Pavo.EditorAudit
             finally
             {
                 UIManager.Instance = previousUiManager;
-                LogPanelPresentationRegistry.Unregister(LogPanelPresentationRegistry.Current);
-                if (previousLogPanelPresentation != null)
-                    LogPanelPresentationRegistry.Register(previousLogPanelPresentation);
                 if (adapterObject != null)
                     UnityEngine.Object.DestroyImmediate(adapterObject);
                 if (logObject != null)

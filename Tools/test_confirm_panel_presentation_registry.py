@@ -24,7 +24,6 @@ class ConfirmPanelPresentationRegistryTests(unittest.TestCase):
         cls.ui_manager = (ASSETS / "Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
         cls.panel = (ASSETS / "Scripts/05_UI/ConfirmPanel.cs").read_text(encoding="utf-8")
         cls.contract = (ASSETS / "Scripts/00_Core/IConfirmPanelPresentation.cs").read_text(encoding="utf-8")
-        cls.registry = (ASSETS / "Scripts/00_Core/ConfirmPanelPresentationRegistry.cs").read_text(encoding="utf-8")
         cls.scene = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.editor = (ASSETS / "Editor/ConfirmPanelPresentationRegistryMigration.cs").read_text(encoding="utf-8")
         cls.callers = {path: (ASSETS / path).read_text(encoding="utf-8") for path in CALLERS}
@@ -35,22 +34,21 @@ class ConfirmPanelPresentationRegistryTests(unittest.TestCase):
         spec.loader.exec_module(cls.scene_migration)
 
     def test_ui_manager_discovers_exactly_one_inactive_interface_provider(self):
-        self.assertIn("public IConfirmPanelPresentation ConfirmPanelPresentation => ConfirmPanelPresentationRegistry.Current", self.ui_manager)
+        self.assertIn("public IConfirmPanelPresentation ConfirmPanelPresentation => confirmPanelPresentationOwner", self.ui_manager)
         self.assertIn("GetComponentsInChildren<MonoBehaviour>(true)", self.ui_manager)
         self.assertIn("OfType<IConfirmPanelPresentation>()", self.ui_manager)
-        self.assertIn("ConfirmPanelPresentationRegistry.Register", self.ui_manager)
-        self.assertIn("ConfirmPanelPresentationRegistry.Unregister", self.ui_manager)
+        self.assertIn("ResolveConfirmPanelPresentation();", self.ui_manager)
+        self.assertNotIn("ConfirmPanelPresentationRegistry", self.ui_manager)
         self.assertNotIn("[SerializeField] public ConfirmPanel ConfirmPanel", self.ui_manager)
         self.assertIn("MonoBehaviour, IConfirmPanelPresentation", self.panel)
         self.assertIn("UnityAction action", self.contract)
 
-    def test_registry_is_identity_safe_and_scene_lifetime_owned(self):
-        self.assertIn("private static IConfirmPanelPresentation current", self.registry)
-        self.assertIn("ReferenceEquals(current, provider)", self.registry)
-        self.assertIn("RuntimeInitializeLoadType.SubsystemRegistration", self.registry)
+    def test_cached_provider_is_cleared_with_uimanager_lifetime(self):
         self.assertIn("confirmPanelPresentationOwner", self.ui_manager)
         self.assertNotIn("ConfirmPanelPresentationRegistry.Register", self.panel)
         self.assertNotIn("ConfirmPanelPresentationRegistry.Unregister", self.panel)
+        destroy = self.ui_manager[self.ui_manager.index("private void OnDestroy()") :]
+        self.assertIn("confirmPanelPresentationOwner = null", destroy)
 
     def test_all_six_source_callers_use_the_interface_property(self):
         total = 0
@@ -86,7 +84,7 @@ class ConfirmPanelPresentationRegistryTests(unittest.TestCase):
             self.assertRegex(block.group(0), rf"(?m)^        m_MethodName: {method}$")
 
     def test_editor_validator_covers_registry_behavior_and_scene_events(self):
-        self.assertIn("ValidateRegistryLifecycle()", self.editor)
+        self.assertNotIn("ValidateRegistryLifecycle()", self.editor)
         self.assertIn("ValidatePanelBehavior()", self.editor)
         self.assertIn("ValidateButtonEvent(confirmButton, \"Confirm\")", self.editor)
         self.assertIn("ValidateButtonEvent(cancelButton, \"Cancel\")", self.editor)
