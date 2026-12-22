@@ -137,10 +137,71 @@ class ThreePeaterThreeLaneVolleyContractTests(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.assertIn(expected, fixture)
 
+    def test_real_level_smoke_waits_for_the_production_camera_and_intro_start_callback(self):
+        smoke = method_body(
+            self.smoke,
+            "public IEnumerator RealLevelCanPlacePeashooterFirePeaDamageZombieAndReturnProjectileToPool(",
+        )
+        setup_time = smoke.index("LV.Instance.SetupTime = Vector2.zero;")
+        start_run = smoke.index("levelManager.StartRunLv();")
+        self.assertLess(setup_time, start_run,
+                        "SetupTime must be prepared before the asynchronous production start sequence.")
+        self.assertNotIn("levelManager.LVStartEFOver();", smoke,
+                         "The smoke must not bypass the camera-back callback and LVStartEF animation event.")
+        start_deadline = smoke.index("float startSequenceDeadline = Time.realtimeSinceStartup + 15f;")
+        start_wait = smoke.index(
+            "while (!levelManager.GameIsStart && Time.realtimeSinceStartup < startSequenceDeadline)",
+        )
+        started_assertion = smoke.index("Assert.IsTrue(levelManager.GameIsStart,")
+        first_wave_wait = smoke.index("float waveDeadline = Time.realtimeSinceStartup + 12f;")
+        self.assertLess(start_run, start_deadline)
+        self.assertLess(start_deadline, start_wait)
+        self.assertLess(start_wait, started_assertion)
+        self.assertLess(started_assertion, first_wave_wait,
+                        "Do not spawn test targets until the real start callback has completed.")
+
+    def test_real_level_smoke_provisions_and_cleans_a_deterministic_second_lane_splash_zombie(self):
+        combat = method_body(self.smoke, "private static IEnumerator VerifyPlantPlacementAndProjectileCombat(")
+        for expected in (
+            "bool hasSecondNormalZombie = existingZombies.Any(",
+            "int supportLine = target.CurrLine < maxMapLine ? target.CurrLine + 1 : target.CurrLine - 1;",
+            "ZombieManager.Instance.UpdateZombie(",
+            "splashSupport.collider2d.enabled = false;",
+            "existingZombies.Add(splashSupport);",
+            "fixtureSpawnedZombies.Add(splashSupport);",
+            "fixtureSpawnedZombie.DirectDead(canDropItem: false, delay: 0f, synClient: true);",
+        ):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, combat)
+        self.assertLess(combat.index("try"), combat.index("bool hasSecondNormalZombie"))
+        self.assertLess(combat.index("fixtureSpawnedZombies.Add(splashSupport)"), combat.index(
+            "Assert.IsNotNull(splashSupport"))
+        self.assertLess(combat.index("try"), combat.index("finally"))
+        self.assertLess(combat.index("finally"), combat.index(
+            "fixtureSpawnedZombie.DirectDead(canDropItem: false, delay: 0f, synClient: true);"))
+        self.assertIn("zombie.CurrLine != target.CurrLine", method_body(
+            self.smoke, "private static void VerifyRepeaterAndSnowProjectileFamilies("))
+        snow = method_body(self.smoke, "private static void VerifyRepeaterAndSnowProjectileFamilies(")
+        melon = method_body(self.smoke, "private static IEnumerator VerifyMelonPultFamily(")
+        self.assertIn("zombie.CurrLine != target.CurrLine", melon)
+        self.assertLess(snow.index("fixtureSpawnedZombies.Add(aoeTarget)"), snow.index(
+            "Assert.IsNotNull(aoeTarget"))
+        self.assertIn("aoeTarget.DirectDead(canDropItem: false, delay: 0f, synClient: true);", snow)
+        for fixture in (snow, melon):
+            for expected in (
+                "try",
+                "finally",
+                "aoeTarget.transform.position =",
+                "aoeTarget.collider2d.enabled =",
+                "Physics2D.SyncTransforms();",
+            ):
+                with self.subTest(fixture="snow/melon AOE cleanup", expected=expected):
+                    self.assertIn(expected, fixture)
+
     def test_maintained_unity_smoke_waits_for_real_outer_pea_vertical_trajectories(self):
         fixture = method_body(self.smoke, "private static IEnumerator VerifyThreePeaterThreeLaneVolley(")
         upper_offset = fixture.index("plant.transform.position.y - 0.12f")
-        trajectory = fixture.index("Assert.Greater(Time.timeScale, 0f")
+        trajectory = fixture.index("Assert.GreaterOrEqual(Time.timeScale, 0.1f")
         teleport = fixture.index("pea.transform.position = target.collider2d.bounds.center;")
         self.assertLess(upper_offset, trajectory)
         self.assertLess(trajectory, teleport)
@@ -150,6 +211,8 @@ class ThreePeaterThreeLaneVolleyContractTests(unittest.TestCase):
             "float upperStartY = upperPea.transform.position.y;",
             "float middleStartY = middlePea.transform.position.y;",
             "float lowerStartY = lowerPea.transform.position.y;",
+            "float trajectoryDeadline = trajectoryStartRealtime + 5f;",
+            "while (!trajectoryComplete && Time.realtimeSinceStartup < trajectoryDeadline)",
             "corridorGrid.Position.x > candidate.PlantGrid.Position.x + 0.2f",
             "corridorGrid.Position.x <= lane.TargetGrid.Position.x",
             ".All(corridorGrid => corridorGrid.CurrPlantBase == null)",

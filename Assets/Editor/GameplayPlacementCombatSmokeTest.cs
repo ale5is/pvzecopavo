@@ -120,9 +120,11 @@ public sealed class GameplayPlacementCombatSmokeTest
             "The selected level must instantiate both yard maps.");
         Assert.IsNotNull(LV.Instance, "The level data singleton is missing after StartGame.");
 
-        levelManager.StartRunLv();
         LV.Instance.SetupTime = Vector2.zero;
-        levelManager.LVStartEFOver();
+        levelManager.StartRunLv();
+        float startSequenceDeadline = Time.realtimeSinceStartup + 15f;
+        while (!levelManager.GameIsStart && Time.realtimeSinceStartup < startSequenceDeadline)
+            yield return null;
         Assert.IsTrue(levelManager.GameIsStart, "The level did not enter Fighting after the start callback.");
 
         float waveDeadline = Time.realtimeSinceStartup + 12f;
@@ -314,7 +316,45 @@ public sealed class GameplayPlacementCombatSmokeTest
                 "; grids=" + firstMap.GridList.Count);
         }
 
+        FieldInfo targetHpField = typeof(ZombieBase).GetField(
+            "hp", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(targetHpField, "ZombieBase HP storage is unavailable for deterministic test isolation.");
+        List<ZombieBase> fixtureSpawnedZombies = new List<ZombieBase>();
         Dictionary<ZombieBase, ZombieState> pausedZombieStates = new Dictionary<ZombieBase, ZombieState>();
+        try
+        {
+        bool hasSecondNormalZombie = existingZombies.Any(zombie => zombie != null && zombie != target &&
+            zombie.gameObject.activeInHierarchy && zombie.Hp > 0 && zombie.GetType() == typeof(Zombie) &&
+            zombie.CurrLine != target.CurrLine);
+        if (!hasSecondNormalZombie)
+        {
+            // The selected real level may begin with only one live zombie. Spawn
+            // one deterministic same-map target on another lane for splash/AOE
+            // assertions. Keep its collider disabled while parked so it cannot
+            // intercept the primary lane's production projectiles.
+            int maxMapLine = firstMap.GridList.Where(grid => grid != null).Max(grid => grid.Point.y);
+            int supportLine = target.CurrLine < maxMapLine ? target.CurrLine + 1 : target.CurrLine - 1;
+            Grid supportGrid = firstMap.GridList.FirstOrDefault(grid => grid != null && grid.Point.y == supportLine);
+            Assert.IsNotNull(supportGrid,
+                "The selected map has no adjacent lane for the deterministic projectile splash target.");
+            ZombieBase splashSupport = ZombieManager.Instance.UpdateZombie(
+                ZombieType.NormalZombie,
+                supportGrid.Position);
+            if (splashSupport != null)
+                fixtureSpawnedZombies.Add(splashSupport);
+            Assert.IsNotNull(splashSupport,
+                "ZombieManager could not create the deterministic second NormalZombie for projectile splash tests.");
+            Assert.AreNotSame(target, splashSupport,
+                "Projectile splash coverage requires a second distinct NormalZombie instance.");
+            Assert.AreSame(firstMap, splashSupport.CurrMap,
+                "The deterministic splash target was not initialized on the selected map.");
+            Assert.AreEqual(typeof(Zombie), splashSupport.GetType(),
+                "The deterministic splash target must use the production NormalZombie component.");
+            targetHpField.SetValue(splashSupport, 10000);
+            splashSupport.collider2d.enabled = false;
+            existingZombies.Add(splashSupport);
+        }
+
         foreach (ZombieBase zombie in existingZombies)
         {
             if (zombie == null || zombie == target || zombie.State == ZombieState.Dead)
@@ -323,9 +363,6 @@ public sealed class GameplayPlacementCombatSmokeTest
             zombie.State = ZombieState.Idel;
         }
         target.State = ZombieState.Idel;
-        FieldInfo targetHpField = typeof(ZombieBase).GetField(
-            "hp", BindingFlags.Instance | BindingFlags.NonPublic);
-        Assert.IsNotNull(targetHpField, "ZombieBase HP storage is unavailable for deterministic test isolation.");
         targetHpField.SetValue(target, 10000);
         int combatLine = target.CurrLine;
 
@@ -499,7 +536,7 @@ public sealed class GameplayPlacementCombatSmokeTest
 
         yield return VerifyCabbagePultProjectilePoolReuse(firstMap, target, placementGrid, playerName);
         VerifyRepeaterAndSnowProjectileFamilies(
-            firstMap, target, targetCollider, playerName, existingZombies);
+            firstMap, target, targetCollider, playerName, existingZombies, fixtureSpawnedZombies);
         yield return VerifyMelonPultFamily(firstMap, target, targetCollider, playerName, existingZombies);
         yield return VerifyGatlingPeaSixShot(firstMap, target, playerName);
         yield return VerifySplitPeaBackShots(firstMap, playerName);
@@ -582,6 +619,15 @@ public sealed class GameplayPlacementCombatSmokeTest
             "; zombieReturned=" + !target.gameObject.activeSelf +
             "; zombieReused=" + ReferenceEquals(target, reusedZombie) +
             "; defeatPanelShown=True; restartDialogConfirmed=True; victoryAwardContinue=True");
+        }
+        finally
+        {
+            foreach (ZombieBase fixtureSpawnedZombie in fixtureSpawnedZombies)
+            {
+                if (fixtureSpawnedZombie != null && fixtureSpawnedZombie.gameObject.activeSelf)
+                    fixtureSpawnedZombie.DirectDead(canDropItem: false, delay: 0f, synClient: true);
+            }
+        }
     }
 
     private static IEnumerator VerifyCabbagePultProjectilePoolReuse(
@@ -724,7 +770,7 @@ public sealed class GameplayPlacementCombatSmokeTest
 
     private static void VerifyRepeaterAndSnowProjectileFamilies(
         MapBase map, ZombieBase target, Collider2D targetCollider, string playerName,
-        IReadOnlyList<ZombieBase> existingZombies)
+        IReadOnlyList<ZombieBase> existingZombies, List<ZombieBase> fixtureSpawnedZombies)
     {
         PlantBase repeaterPlant = PlaceTestPlant(PlantType.Repeater, map, target, playerName);
         Repeater repeater = repeaterPlant.GetComponent<Repeater>();
@@ -851,11 +897,38 @@ public sealed class GameplayPlacementCombatSmokeTest
             "SnowRepeater first shot did not return its exact instance to the pool.");
 
         ZombieBase aoeTarget = existingZombies.FirstOrDefault(zombie => zombie != null && zombie != target &&
-            zombie.gameObject.activeSelf && zombie.Hp > 0 && zombie is Zombie);
-        Assert.IsNotNull(aoeTarget,
-            "SnowRepeater AOE regression requires a second live NormalZombie from the real level.");
+            zombie.CurrLine != target.CurrLine && zombie.gameObject.activeSelf && zombie.Hp > 0 && zombie is Zombie);
+        bool spawnedAoeTarget = false;
+        if (aoeTarget == null)
+        {
+            // Defensive fallback: the top-level fixture normally provides this
+            // adjacent-lane target, but keep the AOE helper self-cleaning if it
+            // becomes unavailable before this assertion.
+            aoeTarget = ZombieManager.Instance.UpdateZombie(
+                ZombieType.NormalZombie,
+                target.transform.position + new Vector3(-0.5f, 0f, 0f));
+            if (aoeTarget != null)
+                fixtureSpawnedZombies.Add(aoeTarget);
+            Assert.IsNotNull(aoeTarget,
+                "ZombieManager could not create a dedicated NormalZombie for SnowRepeater AOE coverage.");
+            Assert.AreNotSame(target, aoeTarget,
+                "SnowRepeater AOE fallback must use a second zombie instance.");
+            Assert.AreSame(map, aoeTarget.CurrMap,
+                "SnowRepeater AOE fallback zombie was not initialized on the test map.");
+            Assert.AreEqual(typeof(Zombie), aoeTarget.GetType(),
+                "SnowRepeater AOE fallback must use the production NormalZombie component.");
+            aoeTarget.State = ZombieState.Idel;
+            FieldInfo aoeTargetHpField = typeof(ZombieBase).GetField(
+                "hp", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(aoeTargetHpField,
+                "ZombieBase HP storage is unavailable for the SnowRepeater AOE fallback.");
+            aoeTargetHpField.SetValue(aoeTarget, 1000);
+            spawnedAoeTarget = true;
+        }
         Vector3 aoeTargetOriginalPosition = aoeTarget.transform.position;
         bool aoeTargetColliderWasEnabled = aoeTarget.collider2d.enabled;
+        try
+        {
         aoeTarget.collider2d.enabled = true;
         aoeTarget.transform.position = targetCollider.bounds.center + new Vector3(0.2f, 0.05f, 0f);
         Physics2D.SyncTransforms();
@@ -885,10 +958,22 @@ public sealed class GameplayPlacementCombatSmokeTest
         Assert.AreSame(secondSnowShot.gameObject, snowRepeaterReacquired,
             "SnowRepeater's second SnowPea instance was not the next object reacquired from the pool.");
         PoolManager.Instance.PushObj(GameManager.Instance.GameConf.SnowPea, snowRepeaterReacquired);
+        }
+        finally
+        {
+            if (aoeTarget != null)
+            {
+                aoeTarget.transform.position = aoeTargetOriginalPosition;
+                aoeTarget.collider2d.enabled = aoeTargetColliderWasEnabled;
+                Physics2D.SyncTransforms();
+                if (spawnedAoeTarget && aoeTarget.gameObject.activeSelf)
+                    aoeTarget.DirectDead(canDropItem: false, delay: 0f, synClient: true);
+            }
+        }
 
         Debug.Log("[GameplayPlacementCombatSmokeTest] Repeater/SnowPea/SnowRepeater PASS; " +
             "repeaterDamage=40; snowShooterDamage=20; snowFreeze=1; snowRepeaterShots=FrozenLvl(1,2)/AoeLvl(0,1); " +
-            "aoeFreeze=1; allExactInstancesReturnedAndReacquired=True");
+            "aoeFreeze=1; aoeTarget=distinct-different-lane; allExactInstancesReturnedAndReacquired=True");
     }
 
     private static PlantBase PlaceTestPlant(PlantType type, MapBase map, ZombieBase target, string playerName)
@@ -1040,8 +1125,21 @@ public sealed class GameplayPlacementCombatSmokeTest
                 Assert.AreEqual(typeof(Zombie), target.GetType(),
                     "ThreePeater targets must use the production NormalZombie component.");
                 Assert.IsNotNull(target.collider2d, "ThreePeater target is missing its production collider.");
+                Assert.AreSame(target.gameObject, target.collider2d.gameObject,
+                    "ThreePeater target collider must belong to the spawned Zombie instance.");
                 Assert.IsTrue(target.collider2d.enabled, "ThreePeater target collider was not enabled by initialization.");
+                Assert.IsTrue(target.gameObject.activeInHierarchy,
+                    "ThreePeater target lane " + targetLines[index] +
+                    " must be active immediately after ZombieManager.UpdateZombie; activeSelf=" +
+                    target.gameObject.activeSelf + "; parent=" +
+                    (target.transform.parent != null ? target.transform.parent.name : "<root>") +
+                    "; parentActive=" +
+                    (target.transform.parent != null && target.transform.parent.gameObject.activeInHierarchy) + ".");
+                Assert.AreSame(ZombieManager.Instance.RuntimeObjectsRoot, target.transform.parent,
+                    "ThreePeater target lane " + targetLines[index] + " must remain under ZombieManager.RuntimeObjectsRoot after spawn.");
                 target.State = ZombieState.Idel;
+                Assert.AreEqual(ZombieState.Idel, target.State,
+                    "ThreePeater target lane " + targetLines[index] + " did not enter the requested idle state.");
                 zombieHpField.SetValue(target, 1000);
             }
             Physics2D.SyncTransforms();
@@ -1103,8 +1201,8 @@ public sealed class GameplayPlacementCombatSmokeTest
             Assert.AreEqual(plant.transform.position.y - 0.12f, volley[2].transform.position.y, 0.01f,
                 "ThreePeater upper-lane Pea must retain its production -0.12 launch offset.");
 
-            Assert.Greater(Time.timeScale, 0f,
-                "ThreePeater trajectory smoke requires positive Time.timeScale; the test must not change global time.");
+            Assert.GreaterOrEqual(Time.timeScale, 0.1f,
+                "ThreePeater trajectory smoke requires Time.timeScale >= 0.1 so the 1.4-unit move at 5 units/second can finish within the 5-realtime-second watchdog; the test must not change global time.");
             Pea lowerPea = volley[0];
             Pea middlePea = volley[1];
             Pea upperPea = volley[2];
@@ -1181,6 +1279,17 @@ public sealed class GameplayPlacementCombatSmokeTest
             {
                 ZombieBase target = spawnedTargets[index];
                 Pea pea = volley[index];
+                Assert.AreEqual(ZombieState.Idel, target.State,
+                    "ThreePeater target lane " + targetLines[index] + " left the requested idle state before impact.");
+                Assert.AreSame(ZombieManager.Instance.RuntimeObjectsRoot, target.transform.parent,
+                    "ThreePeater target lane " + targetLines[index] + " left ZombieManager.RuntimeObjectsRoot before impact.");
+                Assert.IsTrue(target.gameObject.activeInHierarchy,
+                    "ThreePeater target lane " + targetLines[index] +
+                    " became inactive before the production Pea trigger; activeSelf=" +
+                    target.gameObject.activeSelf + "; parent=" +
+                    (target.transform.parent != null ? target.transform.parent.name : "<root>") +
+                    "; parentActive=" +
+                    (target.transform.parent != null && target.transform.parent.gameObject.activeInHierarchy) + ".");
                 int hpBefore = target.Hp;
                 pea.transform.position = target.collider2d.bounds.center;
                 peaTrigger.Invoke(pea, new object[] { target.collider2d });
@@ -1532,11 +1641,13 @@ public sealed class GameplayPlacementCombatSmokeTest
         IReadOnlyList<ZombieBase> existingZombies)
     {
         ZombieBase aoeTarget = existingZombies.FirstOrDefault(zombie => zombie != null && zombie != target &&
-            zombie.gameObject.activeSelf && zombie.Hp > 0 && zombie is Zombie);
+            zombie.CurrLine != target.CurrLine && zombie.gameObject.activeSelf && zombie.Hp > 0 && zombie is Zombie);
         Assert.IsNotNull(aoeTarget,
             "Melon/Wintermelon splash regression requires a second live normal zombie from the real level.");
         Vector3 aoeOriginalPosition = aoeTarget.transform.position;
         bool aoeOriginalColliderEnabled = aoeTarget.collider2d.enabled;
+        try
+        {
         aoeTarget.collider2d.enabled = true;
         aoeTarget.transform.position = targetCollider.bounds.center + new Vector3(1f, 0.05f, 0f);
         Physics2D.SyncTransforms();
@@ -1631,13 +1742,20 @@ public sealed class GameplayPlacementCombatSmokeTest
             "Wintermelonpult's exact projectile instance was not reacquired from its pool.");
         PoolManager.Instance.PushObj(GameManager.Instance.GameConf.Wintermelon, wintermelonReacquired);
 
-        aoeTarget.transform.position = aoeOriginalPosition;
-        aoeTarget.collider2d.enabled = aoeOriginalColliderEnabled;
-        Physics2D.SyncTransforms();
         Debug.Log("[GameplayPlacementCombatSmokeTest] Melonpult/Wintermelonpult PASS; " +
             "melonDirect=" + melonDamage + "; melonSplash=" + (melonDamage / 2) +
             "; wintermelonDirect=" + wintermelonDamage + "; wintermelonSplash=" + (wintermelonDamage / 2) +
             "; freezeLevels=(5,3); exactPoolReuse=True");
+        }
+        finally
+        {
+            if (aoeTarget != null)
+            {
+                aoeTarget.transform.position = aoeOriginalPosition;
+                aoeTarget.collider2d.enabled = aoeOriginalColliderEnabled;
+                Physics2D.SyncTransforms();
+            }
+        }
     }
 
     private static IEnumerator StepPultToImpact(
