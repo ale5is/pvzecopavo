@@ -321,6 +321,8 @@ public sealed class GameplayPlacementCombatSmokeTest
         Assert.IsNotNull(targetHpField, "ZombieBase HP storage is unavailable for deterministic test isolation.");
         List<ZombieBase> fixtureSpawnedZombies = new List<ZombieBase>();
         Dictionary<ZombieBase, ZombieState> pausedZombieStates = new Dictionary<ZombieBase, ZombieState>();
+        Animator eventAnimator = null;
+        bool eventAnimatorOriginalEnabled = false;
         try
         {
         bool hasSecondNormalZombie = existingZombies.Any(zombie => zombie != null && zombie != target &&
@@ -403,8 +405,9 @@ public sealed class GameplayPlacementCombatSmokeTest
         PlantAnimEvent plantAnimEvent = selectedPlant.GetComponentInChildren<PlantAnimEvent>(true);
         Assert.IsNotNull(plantAnimEvent,
             "The production Peashooter is missing its nested PlantAnimEvent receiver.");
-        Animator eventAnimator = plantAnimEvent.GetComponent<Animator>();
+        eventAnimator = plantAnimEvent.GetComponent<Animator>();
         Assert.IsNotNull(eventAnimator, "The Peashooter PlantAnimEvent receiver must share its Animator object.");
+        eventAnimatorOriginalEnabled = eventAnimator.enabled;
         // Only the Animator that owns the animation-event receiver can emit the
         // autonomous shot; leave the separate root Animator untouched.
         eventAnimator.enabled = false;
@@ -540,7 +543,14 @@ public sealed class GameplayPlacementCombatSmokeTest
         yield return VerifyMelonPultFamily(firstMap, target, targetCollider, playerName, existingZombies);
         yield return VerifyGatlingPeaSixShot(firstMap, target, playerName);
         yield return VerifySplitPeaBackShots(firstMap, playerName);
+        eventAnimator.enabled = eventAnimatorOriginalEnabled;
+        selectedPlant.Dead(synClient: true, deadRattle: false);
+        Assert.IsFalse(selectedPlant.gameObject.activeSelf,
+            "The original Peashooter must be returned to its prefab pool before reserving the three-lane test corridor.");
+        Assert.IsNull(placementGrid.CurrPlantBase,
+            "The original Peashooter's grid remained occupied after returning it to the pool.");
         yield return VerifyThreePeaterThreeLaneVolley(firstMap, playerName);
+        yield return VerifyCornpultButterAndKernal(firstMap, target, playerName, fixtureSpawnedZombies);
 
         Debug.Log("[GameplayPlacementCombatSmokeTest] Pea event entry/Physics2D/pool reuse PASS; " +
             "line=" + combatLine +
@@ -622,6 +632,15 @@ public sealed class GameplayPlacementCombatSmokeTest
         }
         finally
         {
+            if (eventAnimator != null)
+                eventAnimator.enabled = eventAnimatorOriginalEnabled;
+            if (selectedPlant != null && selectedPlant.gameObject.activeSelf)
+            {
+                if (selectedPlant.currGrid != null)
+                    selectedPlant.Dead(synClient: true, deadRattle: false);
+                else if (PlantManager.Instance != null)
+                    PlantManager.Instance.PlantDeadRemove(selectedPlant);
+            }
             foreach (ZombieBase fixtureSpawnedZombie in fixtureSpawnedZombies)
             {
                 if (fixtureSpawnedZombie != null && fixtureSpawnedZombie.gameObject.activeSelf)
@@ -1066,8 +1085,36 @@ public sealed class GameplayPlacementCombatSmokeTest
                 .OrderBy(candidate => candidate.PlantGrid.Position.x)
                 .FirstOrDefault();
 
-            Assert.IsNotNull(placement,
-                "ThreePeater requires one valid plant grid with three free target lanes (y-1, y, y+1) to its right.");
+            int plantableCenterGridCount = map.GridList.Count(grid => grid != null &&
+                grid.Point.y > minLine && grid.Point.y < maxLine && grid.Position.x > 0f &&
+                !grid.isWaterGrid && !grid.isHavePuddle && !grid.isHardGrid &&
+                !grid.isEmpty && !grid.isOccupied && grid.IceRoadNum == 0 &&
+                !grid.HaveGraveStone && !grid.HaveCrater &&
+                (grid.Vases == null || grid.Vases.Count == 0) && grid.CurrPlantBase == null &&
+                PlantPlacementRules.CanPlaceOnGrid(plant, grid, false));
+            string occupiedPlantGrids = string.Join(",", map.GridList
+                .Where(grid => grid != null && grid.CurrPlantBase != null)
+                .Select(grid => grid.Point + "@" + grid.Position.x.ToString("F2") + ":" +
+                    grid.CurrPlantBase.GetPlantType()));
+            string rowSummary = string.Join(";", map.GridList.Where(grid => grid != null)
+                .GroupBy(grid => grid.Point.y).OrderBy(group => group.Key)
+                .Select(group => "y" + group.Key + " cells=" + group.Count() +
+                    " free=" + group.Count(grid => !grid.isOccupied && !grid.isWaterGrid &&
+                        !grid.isHardGrid && grid.CurrPlantBase == null) +
+                    " occupied=" + group.Count(grid => grid.isOccupied) +
+                    " plants=" + group.Count(grid => grid.CurrPlantBase != null)));
+            Debug.Log("[GameplayPlacementCombatSmokeTest] ThreePeater placement; map=" + map.name +
+                "; placementFound=" + (placement != null) +
+                "; plantableCenterGridCount=" + plantableCenterGridCount +
+                "; occupiedPlants=" + occupiedPlantGrids + "; rows=" + rowSummary);
+            if (placement == null)
+            {
+                Assert.Fail("ThreePeater requires one valid plant grid with three free target lanes (y-1, y, y+1) to its right; " +
+                    "map=" + map.name + "; gridCount=" + map.GridList.Count +
+                    "; minLine=" + minLine + "; maxLine=" + maxLine +
+                    "; plantableCenterGridCount=" + plantableCenterGridCount +
+                    "; occupiedPlants=" + occupiedPlantGrids + "; rows=" + rowSummary);
+            }
             plantGrid = placement.PlantGrid;
             Assert.IsTrue(SeedBank.Instance.CheckPlant(plant, plantGrid, -2, playerName),
                 "SeedBank.CheckPlant rejected the deterministic ThreePeater grid.");
@@ -1761,6 +1808,8 @@ public sealed class GameplayPlacementCombatSmokeTest
     private static IEnumerator StepPultToImpact(
         BulletPult projectile, MethodInfo updateMethod, ZombieBase target, int targetHpBefore)
     {
+        // Deterministically advance the production ballistic Update path. This
+        // does not simulate Unity's Physics2D trigger scheduler/OnTriggerEnter2D.
         float previousCaptureDeltaTime = Time.captureDeltaTime;
         try
         {
@@ -1772,6 +1821,391 @@ public sealed class GameplayPlacementCombatSmokeTest
         finally
         {
             Time.captureDeltaTime = previousCaptureDeltaTime;
+        }
+    }
+
+    private static IEnumerator VerifyCornpultButterAndKernal(
+        MapBase map, ZombieBase primaryTarget, string playerName, List<ZombieBase> fixtureSpawnedZombies)
+    {
+        PlantBase cornPlant = null;
+        Cornpult cornpult = null;
+        ZombieBase cornpultTarget = null;
+        Animator eventAnimator = null;
+        bool eventAnimatorOriginalEnabled = false;
+        bool eventAnimatorCaptured = false;
+        GameObject butterPrefab = null;
+        GameObject kernalPrefab = null;
+        HashSet<Butter> butterBefore = null;
+        HashSet<Kernal> kernalBefore = null;
+        List<Butter> spawnedButterInstances = new List<Butter>();
+        List<Kernal> spawnedKernalInstances = new List<Kernal>();
+        List<GameObject> reacquiredButter = new List<GameObject>();
+        List<GameObject> reacquiredKernal = new List<GameObject>();
+        Dictionary<ZombieBase, Vector3> sameLaneOriginalPositions = new Dictionary<ZombieBase, Vector3>();
+        Dictionary<ZombieBase, bool> sameLaneColliderStates = new Dictionary<ZombieBase, bool>();
+        Dictionary<ZombieBase, ZombieState> sameLaneZombieStates = new Dictionary<ZombieBase, ZombieState>();
+
+        FieldInfo hpField = typeof(ZombieBase).GetField("hp", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo targetZombieField = typeof(BulletPult).GetField("targetzombie", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo targetPlantField = typeof(BulletPult).GetField("targetplant", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo attackValueField = typeof(BulletPult).GetField("attackValue", BindingFlags.Instance | BindingFlags.NonPublic);
+        PropertyInfo finalDamageProperty = typeof(BulletPult).GetProperty("FinalDamage", BindingFlags.Instance | BindingFlags.NonPublic);
+        MethodInfo pultUpdate = typeof(BulletPult).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo isButterField = typeof(ZombieBase).GetField("isButter", BindingFlags.Instance | BindingFlags.NonPublic);
+        MethodInfo unButterMethod = typeof(ZombieBase).GetMethod("UnButter", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        try
+        {
+            Assert.IsNotNull(map, "Cornpult fixture requires the active test map.");
+            Assert.IsNotNull(map.GridList, "Cornpult fixture map is missing its grid list.");
+            Assert.IsNotNull(primaryTarget, "Cornpult fixture requires the live primary zombie target.");
+            Assert.IsNotNull(fixtureSpawnedZombies, "Cornpult fixture requires the top-level spawned-zombie cleanup list.");
+            Assert.IsNotNull(GameManager.Instance, "Cornpult fixture requires the active GameManager.");
+            Assert.IsNotNull(GameManager.Instance.GameConf, "Cornpult fixture requires the active GameConf.");
+            Assert.IsNotNull(MapManager.Instance, "Cornpult fixture requires the active MapManager.");
+            Assert.IsNotNull(ZombieManager.Instance, "Cornpult fixture requires the active ZombieManager.");
+            Assert.IsNotNull(PlantManager.Instance, "Cornpult fixture requires the active PlantManager.");
+            Assert.IsNotNull(SeedBank.Instance, "Cornpult fixture requires the active SeedBank.");
+            Assert.IsNotNull(PoolManager.Instance, "Cornpult fixture requires the active PoolManager.");
+            Assert.IsNotNull(LVManager.Instance, "Cornpult fixture requires the active LVManager.");
+            Assert.IsNotNull(LVManager.Instance.RuntimeObjectsRoot,
+                "Cornpult fixture requires the active gameplay RuntimeObjectsRoot.");
+            Assert.IsNotNull(ZombieManager.Instance.RuntimeObjectsRoot,
+                "Cornpult fixture requires the zombie RuntimeObjectsRoot.");
+            Assert.IsNotNull(MapManager.Instance.mapList, "Cornpult fixture requires the active map registry.");
+            Assert.IsTrue(MapManager.Instance.mapList.Contains(map),
+                "Cornpult fixture map is not registered in MapManager.");
+            int[] mapLines = map.GridList.Where(grid => grid != null).Select(grid => grid.Point.y).Distinct().ToArray();
+            Assert.GreaterOrEqual(mapLines.Length, 3,
+                "Cornpult fixture requires at least three initialized map lanes.");
+            Assert.IsTrue(map.GridList.Any(grid => grid != null),
+                "Cornpult fixture map contains no initialized grid cells.");
+            Assert.IsFalse(map.IsFacingLeft,
+                "The level-10014 Cornpult fixture expects the production map to face right.");
+            Assert.AreSame(map, primaryTarget.CurrMap,
+                "Cornpult primary target must belong to the active test map.");
+            Assert.AreSame(map, primaryTarget.GetCurrentMap(),
+                "Cornpult primary target world position does not resolve to the active test map.");
+            Assert.IsTrue(primaryTarget.gameObject.activeInHierarchy && primaryTarget.Hp > 0 &&
+                primaryTarget.State != ZombieState.Dead,
+                "Cornpult primary target must be active and alive before lane isolation.");
+            Assert.IsNotNull(primaryTarget.collider2d,
+                "Cornpult primary target is missing its production collider.");
+            Assert.IsTrue(primaryTarget.collider2d.enabled,
+                "Cornpult primary target collider must be enabled before lane isolation.");
+            Assert.IsFalse(primaryTarget.isHypno,
+                "Cornpult fixture expects a normal hostile target for the production non-hypno query.");
+            Assert.IsTrue(mapLines.Contains(primaryTarget.CurrLine),
+                "Cornpult primary target lane is outside the active map grid range.");
+
+            cornPlant = PlantManager.Instance.GetNewPlant(PlantType.Cornpult);
+            Assert.IsNotNull(cornPlant, "PlantManager could not create the Cornpult prefab.");
+            cornpult = cornPlant.GetComponent<Cornpult>();
+            Assert.IsNotNull(cornpult, "Cornpult prefab is missing its Cornpult component.");
+            Assert.IsNotNull(cornpult.ButterRenderer, "Cornpult prefab is missing its ButterRenderer.");
+            Assert.IsNotNull(hpField, "ZombieBase HP storage is unavailable for Cornpult target isolation.");
+            Assert.IsNotNull(targetZombieField, "BulletPult targetzombie storage is unavailable.");
+            Assert.IsNotNull(targetPlantField, "BulletPult targetplant storage is unavailable.");
+            Assert.IsNotNull(attackValueField, "BulletPult attackValue storage is unavailable.");
+            Assert.IsNotNull(finalDamageProperty, "BulletPult FinalDamage property is unavailable.");
+            Assert.IsNotNull(pultUpdate, "BulletPult.Update is unavailable for deterministic projectile stepping.");
+            Assert.IsNotNull(isButterField, "ZombieBase butter status storage is unavailable.");
+            Assert.IsNotNull(unButterMethod, "ZombieBase.UnButter is unavailable for deterministic status reset.");
+
+            butterPrefab = GameManager.Instance.GameConf.Butter;
+            kernalPrefab = GameManager.Instance.GameConf.Kernal;
+            Assert.IsNotNull(butterPrefab, "GameConf.Butter prefab is unavailable.");
+            Assert.IsNotNull(kernalPrefab, "GameConf.Kernal prefab is unavailable.");
+            var placementCandidates = map.GridList
+                .Where(plantGrid => plantGrid != null && plantGrid.Point.y != primaryTarget.CurrLine &&
+                    plantGrid.Position.x > 0f && !plantGrid.isWaterGrid && !plantGrid.isHavePuddle &&
+                    !plantGrid.isHardGrid && !plantGrid.isEmpty && !plantGrid.isOccupied &&
+                    plantGrid.IceRoadNum == 0 && !plantGrid.HaveGraveStone && !plantGrid.HaveCrater &&
+                    (plantGrid.Vases == null || plantGrid.Vases.Count == 0) && plantGrid.CurrPlantBase == null &&
+                    PlantPlacementRules.CanPlaceOnGrid(cornPlant, plantGrid, false))
+                .SelectMany(plantGrid => map.GridList
+                    .Where(spawnGrid => spawnGrid != null && spawnGrid.Point.y == plantGrid.Point.y &&
+                        spawnGrid.Position.x > plantGrid.Position.x + 2.5f && spawnGrid.CanPlaceZombie &&
+                        !spawnGrid.isWaterGrid && !spawnGrid.isHardGrid && !spawnGrid.isEmpty &&
+                        !spawnGrid.isOccupied && spawnGrid.CurrPlantBase == null &&
+                        !map.GridList.Any(corridorGrid => corridorGrid != null &&
+                            corridorGrid.Point.y == plantGrid.Point.y &&
+                            corridorGrid.Position.x > plantGrid.Position.x &&
+                            corridorGrid.Position.x < spawnGrid.Position.x &&
+                            corridorGrid.CurrPlantBase != null))
+                    .Select(spawnGrid => new { PlantGrid = plantGrid, SpawnGrid = spawnGrid }))
+                .Where(candidate =>
+                {
+                    PlantBase nearestPlant = MapManager.Instance.GetMinDisPlant(
+                        candidate.PlantGrid.Position, candidate.PlantGrid.Point.y,
+                        cornPlant.IsFacingLeft, !cornPlant.isHypno);
+                    return nearestPlant == null ||
+                        Vector2.Distance(candidate.PlantGrid.Position, nearestPlant.transform.position) >
+                        Vector2.Distance(candidate.PlantGrid.Position, candidate.SpawnGrid.Position);
+                })
+                .OrderByDescending(candidate => candidate.PlantGrid.Position.x)
+                .ThenBy(candidate => candidate.SpawnGrid.Position.x - candidate.PlantGrid.Position.x)
+                .ToArray();
+            var placement = placementCandidates.FirstOrDefault();
+            Assert.IsNotNull(placement,
+                "Cornpult Butter/Kernal regression requires a fresh same-lane plant/spawn grid pair on a non-primary line.");
+            Grid plantGrid = placement.PlantGrid;
+            Grid spawnGrid = placement.SpawnGrid;
+
+            foreach (ZombieBase sameLaneZombie in ZombieManager.Instance.GetAllZombies())
+            {
+                if (sameLaneZombie == null ||
+                    sameLaneZombie.CurrMap != map || !sameLaneZombie.gameObject.activeInHierarchy ||
+                    sameLaneZombie.Hp <= 0 || !sameLaneZombie.ContainLine(spawnGrid.Point.y))
+                    continue;
+
+                sameLaneOriginalPositions[sameLaneZombie] = sameLaneZombie.transform.position;
+                sameLaneColliderStates[sameLaneZombie] = sameLaneZombie.collider2d != null && sameLaneZombie.collider2d.enabled;
+                sameLaneZombieStates[sameLaneZombie] = sameLaneZombie.State;
+                if (sameLaneZombie.collider2d != null)
+                    sameLaneZombie.collider2d.enabled = false;
+                sameLaneZombie.transform.position = new Vector3(-100f,
+                    sameLaneZombie.transform.position.y, sameLaneZombie.transform.position.z);
+                sameLaneZombie.State = ZombieState.Idel;
+            }
+            Physics2D.SyncTransforms();
+
+            cornpultTarget = ZombieManager.Instance.UpdateZombie(ZombieType.NormalZombie, spawnGrid.Position);
+            if (cornpultTarget != null)
+                fixtureSpawnedZombies.Add(cornpultTarget);
+            Assert.IsNotNull(cornpultTarget,
+                "ZombieManager could not create the dedicated NormalZombie for Cornpult Butter/Kernal coverage.");
+            Assert.AreEqual(typeof(Zombie), cornpultTarget.GetType(),
+                "Cornpult direct-hit fixture must use the production NormalZombie component.");
+            Assert.AreSame(map, cornpultTarget.CurrMap,
+                "Cornpult target was not initialized on the test map.");
+            Assert.AreEqual(spawnGrid.Point.y, cornpultTarget.CurrLine,
+                "Cornpult target spawned on a different lane from its plant grid.");
+            Assert.IsTrue(cornpultTarget.gameObject.activeInHierarchy,
+                "Cornpult target must remain active while the pult projectiles are stepped.");
+            Assert.IsNotNull(cornpultTarget.collider2d,
+                "Cornpult target is missing its production Collider2D.");
+            Assert.AreSame(cornpultTarget.gameObject, cornpultTarget.collider2d.gameObject,
+                "Cornpult target collider must belong to the target GameObject.");
+            Assert.IsTrue(cornpultTarget.collider2d.enabled,
+                "Cornpult target collider must be enabled for the production target query.");
+            Assert.AreSame(LVManager.Instance.RuntimeObjectsRoot, cornpultTarget.transform.parent,
+                "Cornpult target must be parented beneath the active gameplay RuntimeObjectsRoot.");
+            cornpultTarget.State = ZombieState.Idel;
+            hpField.SetValue(cornpultTarget, 1000);
+
+            Assert.IsTrue(SeedBank.Instance.CheckPlant(cornPlant, plantGrid, -2, playerName),
+                "SeedBank rejected the reserved Cornpult plant grid.");
+            Assert.IsTrue(SeedBank.Instance.PlantConfirm(cornPlant, plantGrid, -2, 0, playerName),
+                "SeedBank could not place Cornpult on the reserved grid.");
+            cornPlant.GoAwake(synClient: true);
+            Assert.AreSame(map, cornPlant.CurrMap, "Cornpult did not initialize on the test map.");
+            Assert.AreEqual(plantGrid.Point.y, cornPlant.CurrLine,
+                "Cornpult was not placed on the reserved target lane.");
+            Assert.Greater(cornpultTarget.transform.position.x, cornPlant.transform.position.x + 2.5f,
+                "Cornpult target must be in front of the plant on the right-facing level.");
+
+            Assert.IsFalse(cornPlant.IsFacingLeft,
+                "Cornpult on the right-facing map must query hostile targets to its right.");
+            Assert.IsTrue(ZombieManager.Instance.GetAllZombies().Contains(cornpultTarget),
+                "The dedicated Cornpult target must be registered in ZombieManager's hostile list.");
+            Assert.IsTrue(cornpultTarget.ContainLine(cornPlant.CurrLine),
+                "The dedicated Cornpult target must occupy the plant's exact query line.");
+            Assert.AreSame(map, MapManager.Instance.GetCurrMap(cornPlant.transform.position),
+                "MapManager's world-position query did not resolve Cornpult's selected map.");
+            Assert.AreSame(map, cornpultTarget.GetCurrentMap(),
+                "ZombieBase's world-position query did not resolve the dedicated target's selected map.");
+            ZombieBase selectedTarget = ZombieManager.Instance.GetZombieByLineMinDisCanNoCollGet(
+                cornPlant.CurrLine, cornPlant.transform.position, cornPlant.IsFacingLeft, cornPlant.isHypno);
+            Assert.AreSame(cornpultTarget, selectedTarget,
+                "Cornpult's production line query did not select the dedicated target.");
+            PlantBase nearestPlant = MapManager.Instance.GetMinDisPlant(
+                cornPlant.transform.position, cornPlant.CurrLine, cornPlant.IsFacingLeft, !cornPlant.isHypno);
+            Assert.IsTrue(nearestPlant == null ||
+                Vector2.Distance(cornPlant.transform.position, nearestPlant.transform.position) >
+                Vector2.Distance(cornPlant.transform.position, cornpultTarget.transform.position),
+                "A plant ahead of Cornpult is closer than the dedicated zombie target.");
+
+            PlantAnimEvent eventReceiver = cornPlant.GetComponentInChildren<PlantAnimEvent>(true);
+            Assert.IsNotNull(eventReceiver, "Cornpult prefab is missing its PlantAnimEvent receiver.");
+            eventAnimator = eventReceiver.GetComponent<Animator>();
+            Assert.IsNotNull(eventAnimator, "Cornpult PlantAnimEvent receiver is missing its Animator.");
+            eventAnimatorOriginalEnabled = eventAnimator.enabled;
+            eventAnimatorCaptured = true;
+            eventAnimator.enabled = false;
+            cornpult.ButterRenderer.enabled = false;
+
+            butterBefore = new HashSet<Butter>(Resources.FindObjectsOfTypeAll<Butter>()
+                .Where(projectile => projectile != null && projectile.gameObject.scene.IsValid() &&
+                    projectile.gameObject.activeInHierarchy));
+            cornpult.ButterRenderer.enabled = true;
+            cornpult.SpecialAnimEvent1();
+            Butter[] spawnedButters = Resources.FindObjectsOfTypeAll<Butter>()
+                .Where(projectile => projectile != null && projectile.gameObject.scene.IsValid() &&
+                    projectile.gameObject.activeInHierarchy && !butterBefore.Contains(projectile))
+                .ToArray();
+            spawnedButterInstances.AddRange(spawnedButters);
+            Assert.IsFalse(cornpult.ButterRenderer.enabled,
+                "Cornpult did not reset ButterRenderer after creating the Butter projectile.");
+            Assert.AreEqual(1, spawnedButters.Length,
+                "Cornpult's forced Butter animation event must create exactly one active Butter projectile.");
+            Butter butter = spawnedButters[0];
+            Assert.AreSame(cornpultTarget, targetZombieField.GetValue(butter),
+                "Butter projectile did not retain the exact dedicated zombie target.");
+            Assert.IsNull(targetPlantField.GetValue(butter),
+                "Butter projectile unexpectedly selected a plant instead of the zombie target.");
+            int butterAttackValue = (int)attackValueField.GetValue(butter);
+            Assert.AreEqual(40, butterAttackValue, "Cornpult Butter base damage changed.");
+            int butterFinalDamage = (int)finalDamageProperty.GetValue(butter);
+            Assert.Greater(butterFinalDamage, 0, "Cornpult Butter final damage must remain positive under the current wind.");
+            int hpBeforeButter = cornpultTarget.Hp;
+            Vector3 butterStart = butter.transform.position;
+            yield return StepPultToImpact(butter, pultUpdate, cornpultTarget, hpBeforeButter);
+            Assert.AreEqual(hpBeforeButter - butterFinalDamage, cornpultTarget.Hp,
+                "Butter direct-hit damage did not match the projectile's captured wind-adjusted FinalDamage.");
+            Assert.Greater((butter.transform.position - butterStart).sqrMagnitude, 0.01f,
+                "Butter projectile did not traverse its ballistic trajectory.");
+            Assert.IsTrue((bool)isButterField.GetValue(cornpultTarget),
+                "Butter projectile did not apply the production ZombieBase.Butter status.");
+            Assert.IsFalse(butter.gameObject.activeSelf,
+                "The exact Butter instance remained active after its impact.");
+            Assert.IsTrue(PoolManager.Instance.poolDataDic.TryGetValue(butterPrefab, out List<GameObject> butterPool) &&
+                butterPool != null && butterPool.Contains(butter.gameObject),
+                "The exact Butter instance was not returned to GameConf.Butter's pool.");
+            GameObject butterReacquired = PoolManager.Instance.GetObj(butterPrefab);
+            reacquiredButter.Add(butterReacquired);
+            Assert.AreSame(butter.gameObject, butterReacquired,
+                "Cornpult's exact Butter instance was not reacquired from its pool.");
+            PoolManager.Instance.PushObj(butterPrefab, butterReacquired);
+            reacquiredButter.Remove(butterReacquired);
+
+            unButterMethod.Invoke(cornpultTarget, null);
+            Assert.IsFalse((bool)isButterField.GetValue(cornpultTarget),
+                "The deterministic UnButter reset did not clear the target's Butter state before Kernal coverage.");
+
+            kernalBefore = new HashSet<Kernal>(Resources.FindObjectsOfTypeAll<Kernal>()
+                .Where(projectile => projectile != null && projectile.gameObject.scene.IsValid() &&
+                    projectile.gameObject.activeInHierarchy));
+            cornpult.ButterRenderer.enabled = false;
+            cornpult.SpecialAnimEvent1();
+            Kernal[] spawnedKernals = Resources.FindObjectsOfTypeAll<Kernal>()
+                .Where(projectile => projectile != null && projectile.gameObject.scene.IsValid() &&
+                    projectile.gameObject.activeInHierarchy && !kernalBefore.Contains(projectile))
+                .ToArray();
+            spawnedKernalInstances.AddRange(spawnedKernals);
+            Assert.IsFalse(cornpult.ButterRenderer.enabled,
+                "Cornpult unexpectedly re-enabled ButterRenderer while creating the Kernal projectile.");
+            Assert.AreEqual(1, spawnedKernals.Length,
+                "Cornpult's non-butter animation event must create exactly one active Kernal projectile.");
+            Kernal kernal = spawnedKernals[0];
+            Assert.AreSame(cornpultTarget, targetZombieField.GetValue(kernal),
+                "Kernal projectile did not retain the exact dedicated zombie target.");
+            Assert.IsNull(targetPlantField.GetValue(kernal),
+                "Kernal projectile unexpectedly selected a plant instead of the zombie target.");
+            int kernalAttackValue = (int)attackValueField.GetValue(kernal);
+            Assert.AreEqual(20, kernalAttackValue, "Cornpult Kernal base damage must remain half of Butter (20).");
+            int kernalFinalDamage = (int)finalDamageProperty.GetValue(kernal);
+            Assert.Greater(kernalFinalDamage, 0, "Cornpult Kernal final damage must remain positive under the current wind.");
+            int hpBeforeKernal = cornpultTarget.Hp;
+            Vector3 kernalStart = kernal.transform.position;
+            yield return StepPultToImpact(kernal, pultUpdate, cornpultTarget, hpBeforeKernal);
+            Assert.AreEqual(hpBeforeKernal - kernalFinalDamage, cornpultTarget.Hp,
+                "Kernal direct-hit damage did not match the projectile's captured wind-adjusted FinalDamage.");
+            Assert.Greater((kernal.transform.position - kernalStart).sqrMagnitude, 0.01f,
+                "Kernal projectile did not traverse its ballistic trajectory.");
+            Assert.IsFalse((bool)isButterField.GetValue(cornpultTarget),
+                "Kernal projectile unexpectedly applied the Butter status after it was explicitly reset.");
+            Assert.IsFalse(kernal.gameObject.activeSelf,
+                "The exact Kernal instance remained active after its impact.");
+            Assert.IsTrue(PoolManager.Instance.poolDataDic.TryGetValue(kernalPrefab, out List<GameObject> kernalPool) &&
+                kernalPool != null && kernalPool.Contains(kernal.gameObject),
+                "The exact Kernal instance was not returned to GameConf.Kernal's pool.");
+            GameObject kernalReacquired = PoolManager.Instance.GetObj(kernalPrefab);
+            reacquiredKernal.Add(kernalReacquired);
+            Assert.AreSame(kernal.gameObject, kernalReacquired,
+                "Cornpult's exact Kernal instance was not reacquired from its pool.");
+            PoolManager.Instance.PushObj(kernalPrefab, kernalReacquired);
+            reacquiredKernal.Remove(kernalReacquired);
+
+            Debug.Log("[GameplayPlacementCombatSmokeTest] Cornpult Butter/Kernal PASS; " +
+                "butterDamage=" + butterFinalDamage + "; kernalDamage=" + kernalFinalDamage +
+                "; butterStatusAppliedAndReset=True; exactPoolReuse=True; " +
+                "projectileStepper=direct-Update; physicsTriggerSimulation=False");
+        }
+        finally
+        {
+            if (cornpult != null && cornpult.ButterRenderer != null)
+                cornpult.ButterRenderer.enabled = false;
+            if (eventAnimatorCaptured && eventAnimator != null)
+                eventAnimator.enabled = eventAnimatorOriginalEnabled;
+
+            if (butterPrefab != null && PoolManager.Instance != null)
+            {
+                foreach (Butter projectile in spawnedButterInstances)
+                {
+                    if (projectile == null || !projectile.gameObject.scene.IsValid() ||
+                        !projectile.gameObject.activeSelf ||
+                        reacquiredButter.Contains(projectile.gameObject))
+                        continue;
+                    if (PoolManager.Instance.poolDataDic.TryGetValue(butterPrefab, out List<GameObject> butterPool) &&
+                        butterPool != null && butterPool.Contains(projectile.gameObject))
+                        continue;
+                    PoolManager.Instance.PushObj(butterPrefab, projectile.gameObject);
+                }
+                for (int i = reacquiredButter.Count - 1; i >= 0; i--)
+                {
+                    if (reacquiredButter[i] != null && reacquiredButter[i].activeSelf)
+                        PoolManager.Instance.PushObj(butterPrefab, reacquiredButter[i]);
+                }
+            }
+
+            if (kernalPrefab != null && PoolManager.Instance != null)
+            {
+                foreach (Kernal projectile in spawnedKernalInstances)
+                {
+                    if (projectile == null || !projectile.gameObject.scene.IsValid() ||
+                        !projectile.gameObject.activeSelf ||
+                        reacquiredKernal.Contains(projectile.gameObject))
+                        continue;
+                    if (PoolManager.Instance.poolDataDic.TryGetValue(kernalPrefab, out List<GameObject> kernalPool) &&
+                        kernalPool != null && kernalPool.Contains(projectile.gameObject))
+                        continue;
+                    PoolManager.Instance.PushObj(kernalPrefab, projectile.gameObject);
+                }
+                for (int i = reacquiredKernal.Count - 1; i >= 0; i--)
+                {
+                    if (reacquiredKernal[i] != null && reacquiredKernal[i].activeSelf)
+                        PoolManager.Instance.PushObj(kernalPrefab, reacquiredKernal[i]);
+                }
+            }
+
+            if (cornpultTarget != null && cornpultTarget.gameObject.activeSelf)
+            {
+                if (isButterField != null && unButterMethod != null && (bool)isButterField.GetValue(cornpultTarget))
+                    unButterMethod.Invoke(cornpultTarget, null);
+                cornpultTarget.DirectDead(canDropItem: false, delay: 0f, synClient: true);
+            }
+
+            if (cornPlant != null && cornPlant.gameObject.activeSelf)
+            {
+                if (cornPlant.currGrid != null)
+                    cornPlant.Dead(synClient: true, deadRattle: false);
+                else if (GameManager.Instance != null && GameManager.Instance.GameConf.Cornpult != null)
+                    PoolManager.Instance.PushObj(GameManager.Instance.GameConf.Cornpult, cornPlant.gameObject);
+            }
+
+            foreach (KeyValuePair<ZombieBase, Vector3> original in sameLaneOriginalPositions)
+            {
+                ZombieBase sameLaneZombie = original.Key;
+                if (sameLaneZombie == null || !sameLaneZombie.gameObject.activeSelf)
+                    continue;
+                sameLaneZombie.transform.position = original.Value;
+                if (sameLaneZombie.collider2d != null && sameLaneColliderStates.TryGetValue(sameLaneZombie, out bool colliderWasEnabled))
+                    sameLaneZombie.collider2d.enabled = colliderWasEnabled;
+                if (sameLaneZombieStates.TryGetValue(sameLaneZombie, out ZombieState originalState))
+                    sameLaneZombie.State = originalState;
+            }
+            Physics2D.SyncTransforms();
         }
     }
 

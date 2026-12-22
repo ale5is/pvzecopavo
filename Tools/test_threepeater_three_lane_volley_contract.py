@@ -198,6 +198,24 @@ class ThreePeaterThreeLaneVolleyContractTests(unittest.TestCase):
                 with self.subTest(fixture="snow/melon AOE cleanup", expected=expected):
                     self.assertIn(expected, fixture)
 
+    def test_real_level_smoke_releases_peashooter_corridor_and_restores_its_event_animator(self):
+        smoke = method_body(
+            self.smoke,
+            "private static IEnumerator VerifyPlantPlacementAndProjectileCombat(",
+        )
+        disable = smoke.index("eventAnimator.enabled = false;")
+        restore = smoke.index("eventAnimator.enabled = eventAnimatorOriginalEnabled;", disable)
+        release = smoke.index("selectedPlant.Dead(synClient: true, deadRattle: false);")
+        threepeater = smoke.index("yield return VerifyThreePeaterThreeLaneVolley(firstMap, playerName);")
+        self.assertLess(disable, restore)
+        self.assertLess(restore, release)
+        self.assertLess(release, threepeater,
+                        "The original Peashooter must release its grid before reserving three projectile lanes.")
+        self.assertIn("Assert.IsNull(placementGrid.CurrPlantBase", smoke)
+        cleanup = smoke[smoke.rindex("finally"):]
+        self.assertIn("eventAnimator.enabled = eventAnimatorOriginalEnabled;", cleanup)
+        self.assertIn("PlantManager.Instance.PlantDeadRemove(selectedPlant);", cleanup)
+
     def test_maintained_unity_smoke_waits_for_real_outer_pea_vertical_trajectories(self):
         fixture = method_body(self.smoke, "private static IEnumerator VerifyThreePeaterThreeLaneVolley(")
         upper_offset = fixture.index("plant.transform.position.y - 0.12f")
@@ -216,6 +234,10 @@ class ThreePeaterThreeLaneVolleyContractTests(unittest.TestCase):
             "corridorGrid.Position.x > candidate.PlantGrid.Position.x + 0.2f",
             "corridorGrid.Position.x <= lane.TargetGrid.Position.x",
             ".All(corridorGrid => corridorGrid.CurrPlantBase == null)",
+            "plantableCenterGridCount",
+            "placementFound",
+            "occupiedPlants",
+            "rowSummary",
             "bool[] originalTargetColliderStates = spawnedTargets",
             'string[] isolatedProjectileTags = { "Wall", "Obstacle", "Torchwood", "ZombieTorch" };',
             "Collider2D[] mapProjectileBlockers = map.GetComponentsInChildren<Collider2D>(true)",
