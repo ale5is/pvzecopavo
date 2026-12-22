@@ -58,11 +58,11 @@ class ShovelViewPresentationMigrationTests(unittest.TestCase):
             "public void OnPointerClick", "public void OnPointerEnter", "public void OnPointerExit",
             "private void Update()", "public bool ClearPlant(", "public void LvStart()",
             "UpdateOnlinePreview", "SeedBankCardPlacementCancellationRegistry.Current",
-            "BattlePlayerRosterPresentationRegistry.Current.PlayShovelAnimation(",
+            "UIManager.Instance?.BattlePlayerRosterPresentation?.PlayShovelAnimation(",
             "OnlineNetworkClient.Instance.ApplyTool", "OnlineNetworkServer.Instance.SendShovelAnim",
         ):
             self.assertIn(member, self.shovel)
-        self.assertEqual(2, self.shovel.count("BattlePlayerRosterPresentationRegistry.Current.PlayShovelAnimation("))
+        self.assertEqual(2, self.shovel.count("UIManager.Instance?.BattlePlayerRosterPresentation?.PlayShovelAnimation("))
         self.assertIn("View?.SetCursorRotation(", self.shovel)
         self.assertIn("View?.ResetCursorPose()", self.shovel)
         self.assertIn("View?.SetCursorScale(", self.shovel)

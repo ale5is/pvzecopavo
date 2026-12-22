@@ -684,11 +684,12 @@ Assets/Scripts/00_Core/Sun.cs,RedSprites,List<Sprite>,public,,public-field-candi
 Assets/Scripts/00_Core/Sun.cs,renderers,List<SpriteRenderer>,public,,public-field-candidate,38,
 Assets/Scripts/00_Core/Sun.cs,light2d,Light2D,public,,public-field-candidate,40,
 Assets/Scripts/00_Core/UIManager.cs,ChooserPresentation,IChooserPresentation,public,,public-field-candidate,19,
-Assets/Scripts/00_Core/UIManager.cs,SetPanel,SetPanel,public,,public-field-candidate,23,
-Assets/Scripts/00_Core/UIManager.cs,HasLastStandButton,bool,public,,public-field-candidate,26,
-Assets/Scripts/00_Core/UIManager.cs,LogPanel,ILogPanelPresentation,public,,public-field-candidate,36,
-Assets/Scripts/00_Core/UIManager.cs,ConfirmPanelPresentation,IConfirmPanelPresentation,public,,public-field-candidate,37,
-Assets/Scripts/00_Core/UIManager.cs,OverPanelPresentation,IOverPanelPresentation,public,,public-field-candidate,38,
+Assets/Scripts/00_Core/UIManager.cs,BattlePlayerRosterPresentation,IBattlePlayerRosterPresentation,public,,public-field-candidate,21,
+Assets/Scripts/00_Core/UIManager.cs,SetPanel,SetPanel,public,,public-field-candidate,25,
+Assets/Scripts/00_Core/UIManager.cs,HasLastStandButton,bool,public,,public-field-candidate,28,
+Assets/Scripts/00_Core/UIManager.cs,LogPanel,ILogPanelPresentation,public,,public-field-candidate,38,
+Assets/Scripts/00_Core/UIManager.cs,ConfirmPanelPresentation,IConfirmPanelPresentation,public,,public-field-candidate,39,
+Assets/Scripts/00_Core/UIManager.cs,OverPanelPresentation,IOverPanelPresentation,public,,public-field-candidate,40,
 Assets/Scripts/00_Core/ZombieManager.cs,runtimeObjectsRoot,Transform,private,,SerializeField,12,"[Header(""Runtime hierarchy"")]
 	[Tooltip(""Shared parent for spawned zombies and transient gameplay objects."")]
 	[SerializeField]"

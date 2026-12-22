@@ -129,7 +129,6 @@ Assets/Scripts/00_Core/AddUserPresentationAdapter.cs,1,1,Assets/Scenes/GameplayU
 Assets/Scripts/00_Core/Allcoin.cs,0,0,,0,0,
 Assets/Scripts/00_Core/AudioConf.cs,0,0,,0,0,
 Assets/Scripts/00_Core/AudioManager.cs,1,1,Assets/Scenes/CoreServices.unity (1),0,0,
-Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs,0,0,,0,0,
 Assets/Scripts/00_Core/BootLoader/BootLoader.cs,1,1,Assets/Scenes/Boot.unity (1),0,0,
 Assets/Scripts/00_Core/Booty.cs,0,0,,1,1,Assets/GameObject/Booty.prefab (1)
 Assets/Scripts/00_Core/CameraControl.cs,1,1,Assets/Scenes/CameraPresentation.unity (1),0,0,

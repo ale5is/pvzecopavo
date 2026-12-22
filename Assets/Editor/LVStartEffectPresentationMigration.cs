@@ -93,7 +93,8 @@ namespace Pavo.EditorAudit
                 !contractSource.Contains("void ShowBigWave()") || !contractSource.Contains("void ShowFinalWave()") ||
                 !managerSource.Contains("ResolveLVStartEffectPresentation();") ||
                 !managerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
-                !managerSource.Contains("OfType<ILVStartEffectPresentation>().ToArray()") ||
+                !managerSource.Contains("OfType<ILVStartEffectPresentation>()") ||
+                !managerSource.Contains("behaviour.isActiveAndEnabled") ||
                 adapterSource.Contains("LVStartEffectPresentationRegistry") ||
                 adapterSource.Contains("private void OnEnable()") ||
                 adapterSource.Contains("private void OnDisable()") ||

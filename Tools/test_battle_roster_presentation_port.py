@@ -21,7 +21,6 @@ class BattleRosterPresentationPortTests(unittest.TestCase):
         cls.report = TOOL.build_report(cls.rows)
         cls.lv_manager = (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
         cls.contract = (ROOT / "Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs").read_text(encoding="utf-8")
-        cls.registry = (ROOT / "Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.shovel = (ROOT / "Assets/Scripts/05_UI/Shovel.cs").read_text(encoding="utf-8")
         cls.ui_manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
@@ -34,21 +33,23 @@ class BattleRosterPresentationPortTests(unittest.TestCase):
         self.assertIn("void PlayShovelAnimation(Vector2 gridPos, int sound, string playerName)", self.contract)
         self.assertNotIn("MonoBehaviour", self.contract)
 
-    def test_registry_has_scene_lifecycle_and_play_session_reset(self):
-        self.assertIn("Register(IBattlePlayerRosterPresentation presentation)", self.registry)
-        self.assertIn("Unregister(IBattlePlayerRosterPresentation presentation)", self.registry)
-        self.assertIn("RuntimeInitializeLoadType.SubsystemRegistration", self.registry)
-        self.assertIn("ReferenceEquals(Current, presentation)", self.registry)
+    def test_ui_manager_caches_one_active_canvas_roster_provider(self):
+        self.assertFalse((ROOT / "Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs").exists())
+        self.assertIn("ResolveBattlePlayerRosterPresentation();", self.ui_manager)
+        self.assertIn("OfType<IBattlePlayerRosterPresentation>()", self.ui_manager)
+        self.assertIn("behaviour.isActiveAndEnabled", self.ui_manager)
+        self.assertIn("public IBattlePlayerRosterPresentation BattlePlayerRosterPresentation", self.ui_manager)
+        self.assertNotIn("BattlePlayerRosterPresentationRegistry", self.adapter)
+        self.assertNotIn("private void OnEnable()", self.adapter)
+        self.assertNotIn("private void OnDisable()", self.adapter)
 
     def test_adapter_owns_the_old_ui_binding_and_activation_order(self):
-        self.assertIn("BattlePlayerRosterPresentationRegistry.Register(this)", self.adapter)
-        self.assertIn("BattlePlayerRosterPresentationRegistry.Unregister(this)", self.adapter)
         self.assertIn("playerListObject.SetActive(true)", self.adapter)
         self.assertIn("battlePlayerList.LoadAllSeedBank(players, cardNumbers)", self.adapter)
         self.assertIn("battlePlayerList.PlayShovelAnimation(gridPos, sound, playerName)", self.adapter)
 
     def test_both_shovel_paths_dispatch_through_the_canvas_adapter(self):
-        dispatch = "BattlePlayerRosterPresentationRegistry.Current.PlayShovelAnimation("
+        dispatch = "UIManager.Instance?.BattlePlayerRosterPresentation?.PlayShovelAnimation("
         self.assertEqual(2, self.shovel.count(dispatch))
         self.assertIn("gridPointByMouse.Position, 2, GameManager.Instance.LocalPlayerSave.playerName", self.shovel)
         self.assertIn("gridPointByMouse.Position, 1, GameManager.Instance.LocalPlayerSave.playerName", self.shovel)
@@ -67,12 +68,14 @@ class BattleRosterPresentationPortTests(unittest.TestCase):
         self.assertIn("SceneManager.GetSceneByPath(ScenePath)", validator)
         self.assertIn("managerObject.FindProperty(\"BattlePlayerList\") != null", validator)
         self.assertIn("adapter.BoundPlayerList != playerList", validator)
+        self.assertIn("ResolveBattlePlayerRosterPresentation", validator)
+        self.assertIn("manager.BattlePlayerRosterPresentation != adapter", validator)
         self.assertIn("if (playerList.gameObject.activeSelf)", validator)
         self.assertIn("BattlePlayerList GameObject 1069 must retain its inactive startup state", validator)
         self.assertIn("PlayShovelAnimation", validator)
 
     def test_lvmanager_uses_only_the_port_not_direct_canvas_components(self):
-        self.assertIn("BattlePlayerRosterPresentationRegistry.Current", self.lv_manager)
+        self.assertIn("UIManager.Instance.BattlePlayerRosterPresentation", self.lv_manager)
         self.assertIn("presentation.LoadAllSeedBank(", self.lv_manager)
         self.assertNotRegex(self.lv_manager, r"\[SerializeField\]\s+private\s+BattlePlayerList\s+battlePlayerList")
         self.assertNotRegex(self.lv_manager, r"\[SerializeField\]\s+private\s+FlagMeter\s+FlagMeterui")

@@ -1003,8 +1003,9 @@ public class LVManager : MonoBehaviour
         List<string> players,
         List<int> cardNums)
     {
-        IBattlePlayerRosterPresentation presentation =
-            BattlePlayerRosterPresentationRegistry.Current;
+        IBattlePlayerRosterPresentation presentation = UIManager.Instance != null
+            ? UIManager.Instance.BattlePlayerRosterPresentation
+            : null;
 
         if (presentation == null)
         {

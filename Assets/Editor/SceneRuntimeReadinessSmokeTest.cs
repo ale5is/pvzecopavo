@@ -323,6 +323,8 @@ public sealed class SceneRuntimeReadinessSmokeTest
         Timetable timetable = hudRoot.GetComponentInChildren<Timetable>(true);
         FlagMeter flagMeter = hudRoot.GetComponentInChildren<FlagMeter>(true);
         Assert.IsNotNull(uiManager, "GameplayUI UIManager is missing.");
+        Assert.IsNotNull(uiManager.BattlePlayerRosterPresentation,
+            "GameplayUI UIManager did not cache the Canvas-owned BattlePlayerList presentation provider.");
         Assert.IsNotNull(seedChooser, "GameplayUI SeedChooser is missing.");
         Assert.IsNotNull(timetable, "GameplayUI Timetable is missing.");
         Assert.IsNotNull(flagMeter, "GameplayUI FlagMeter is missing.");

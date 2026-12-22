@@ -1,12 +1,12 @@
 # BattlePlayerList Shovel presentation port (2026-12-18)
 
-`UIManager.BattlePlayerList` was a duplicate serialized reference to the same `BattlePlayerList` component already owned by `BattlePlayerListPresentationAdapter` on the always-active Canvas root. The only `UIManager.BattlePlayerList` code consumer was `Shovel.cs`; both Shovel animation paths now use `BattlePlayerRosterPresentationRegistry.Current`.
+`UIManager.BattlePlayerList` was a duplicate serialized reference to the same `BattlePlayerList` component already owned by `BattlePlayerListPresentationAdapter` on the always-active Canvas root. Batch 34 removes the intermediate static registry: UIManager now resolves and caches the adapter, and LVManager plus both Shovel animation paths use that cached interface.
 
 ## Runtime boundary
 
 - `IBattlePlayerRosterPresentation` now includes `PlayShovelAnimation(Vector2 gridPos, int sound, string playerName)` alongside `LoadAllSeedBank`.
-- `BattlePlayerListPresentationAdapter` delegates the new method to its existing `battlePlayerList` binding. It retains its existing `OnEnable` registration and `OnDisable` identity-safe unregistration.
-- `Shovel` dispatches both existing paths through the registry, preserving grid position, player name and sound values `2` (snow) / `1` (plant). `BattlePlayerList.PlayShovelAnimation` itself was not modified.
+- `BattlePlayerListPresentationAdapter` delegates the new method to its existing `battlePlayerList` binding and no longer has registry lifecycle callbacks.
+- UIManager resolves exactly one `IBattlePlayerRosterPresentation` provider from the Canvas hierarchy during Awake and clears the cached reference on destruction. `LVManager` and `Shovel` dispatch through this cached provider, preserving grid position, player name and sound values `2` (snow) / `1` (plant). `BattlePlayerList.PlayShovelAnimation` itself was not modified.
 - Removed only the `UIManager.BattlePlayerList` field and its duplicate `BattlePlayerList: {fileID: 5914}` YAML binding. The adapter binding remains `battlePlayerList: {fileID: 5914}`.
 
 ## Exact scene/lifecycle evidence
@@ -15,6 +15,12 @@
 - `BattlePlayerListPresentationAdapter` component `196579828` remains on active Canvas root `914`, script GUID `9058301c3b7ca984ba7b6d33f65f9ee0`, and retains `battlePlayerList: {fileID: 5914}`.
 - Original BattlePlayerList component `5914` remains on PlayerList GameObject `1069`, whose startup `m_IsActive: 0` state is preserved. The adapter remains enabled/active independently of the inactive target GameObject.
 - No hierarchy, visual, animator, PlayerList component or animator-reference changes were made.
+
+## Batch 34 — static registry removed
+
+- `BattlePlayerRosterPresentationRegistry.cs` and its `.meta` file were deleted. `UIManager` resolves the adapter from the active Canvas hierarchy, and `LVManager.LoadBattlePlayerList` plus both Shovel paths use `UIManager.BattlePlayerRosterPresentation`.
+- `BattlePlayerRosterShovelPresentationMigration` now explicitly invokes the private resolver in EditMode before asserting the cached provider, because opening a scene asset does not execute runtime `Awake`. The existing PlayerList inactive startup state and adapter activation-before-load behavior are still checked.
+- No scene YAML or hierarchy changes were made. Static source audit and script map are current at 802 C# scripts with zero missing GUIDs or catalog rows; report 52 now contains 519 manager dependency edges and no roster-registry edge. Focused tests pass (roster 8/8, Shovel 6/6, script map 11/11, scene component report 4/4); full Python suite **985/985 PASS**. GitHub and Unity runtime validation remain pending.
 
 ## Editor validation and static reports
 

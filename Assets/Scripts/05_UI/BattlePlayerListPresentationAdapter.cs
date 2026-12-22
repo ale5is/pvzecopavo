@@ -8,16 +8,6 @@ public sealed class BattlePlayerListPresentationAdapter : MonoBehaviour, IBattle
 
     public BattlePlayerList BoundPlayerList => battlePlayerList;
 
-    private void OnEnable()
-    {
-        BattlePlayerRosterPresentationRegistry.Register(this);
-    }
-
-    private void OnDisable()
-    {
-        BattlePlayerRosterPresentationRegistry.Unregister(this);
-    }
-
     public bool LoadAllSeedBank(List<string> players, List<int> cardNumbers)
     {
         if (battlePlayerList == null)

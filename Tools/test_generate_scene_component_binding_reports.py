@@ -72,7 +72,16 @@ class SceneComponentBindingReportTests(unittest.TestCase):
         scripts = {Path(row["source_script"]).stem for row in self.dependencies}
         self.assertEqual(9, len(TOOL.MANAGER_SCRIPTS))
         self.assertEqual(TOOL.MANAGER_SCRIPTS, scripts)
-        self.assertEqual(520, len(self.dependencies))
+        self.assertEqual(519, len(self.dependencies))
+        self.assertFalse(any("BattlePlayerRosterPresentationRegistry" in row["source_script"] or
+                             "BattlePlayerRosterPresentationRegistry" in row["target_script"]
+                             for row in self.dependencies))
+        lv_ui_manager = [
+            row for row in self.dependencies
+            if Path(row["source_script"]).stem == "LVManager"
+            and Path(row["target_script"]).stem == "UIManager"
+        ]
+        self.assertEqual({"singleton-reference", "type-reference"}, {row["relationship"] for row in lv_ui_manager})
         moneybag_ownership = [
             row for row in self.dependencies
             if Path(row["source_script"]).stem == "LVManager"

@@ -35,9 +35,9 @@ def build_report(rows):
         raise ValueError("UIManager must no longer declare or consume BattlePlayerList")
     if "BattlePlayerList: {fileID: 5914}" in scene_source:
         raise ValueError("UIManager's duplicate BattlePlayerList scene binding remains")
-    dispatch = "BattlePlayerRosterPresentationRegistry.Current.PlayShovelAnimation("
+    dispatch = "UIManager.Instance?.BattlePlayerRosterPresentation?.PlayShovelAnimation("
     if shovel_source.count(dispatch) != 2 or "UIManager.Instance.BattlePlayerList" in shovel_source:
-        raise ValueError("Both Shovel animation callsites must dispatch through the Canvas presentation registry")
+        raise ValueError("Both Shovel animation callsites must dispatch through UIManager's cached Canvas presentation provider")
 
     matches = [
         row for row in rows
@@ -69,7 +69,7 @@ def build_report(rows):
         "target_gameobject_file_id": local_id(row["target_gameobject_file_id"]),
         "target_component_file_id": row["target_component_file_id"],
         "target_component_local_file_id": local_id(row["target_component_file_id"]),
-        "migration_boundary": "PRESENTATION_PORT: active Canvas adapter owns BattlePlayerList; both Shovel animation callsites dispatch via IBattlePlayerRosterPresentation",
+        "migration_boundary": "PRESENTATION_PORT: active Canvas adapter is cached by UIManager; LVManager and both Shovel animation callsites dispatch via IBattlePlayerRosterPresentation",
     }]
 
 

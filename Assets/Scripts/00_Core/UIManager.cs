@@ -17,6 +17,8 @@ public class UIManager : MonoBehaviour
     private AudioManager audioManager => AudioManager.Instance;
     private IChooserPresentation chooserPresentationOwner;
     public IChooserPresentation ChooserPresentation => chooserPresentationOwner;
+    private IBattlePlayerRosterPresentation battlePlayerRosterPresentationOwner;
+    public IBattlePlayerRosterPresentation BattlePlayerRosterPresentation => battlePlayerRosterPresentationOwner;
     private IBattleEntryPresentation battleEntryPresentationOwner;
     private IOpenChatButtonPresentation openChatButtonPresentationOwner;
     private SetPanel setPanelOwner;
@@ -83,6 +85,7 @@ public class UIManager : MonoBehaviour
         ResolveSetPanel();
         ResolveFrameDisplayVisibility();
         ResolveLVStartEffectPresentation();
+        ResolveBattlePlayerRosterPresentation();
         ResolveFocusOverlay();
         IChooserPresentation[] chooserPresentations = GetComponentsInChildren<MonoBehaviour>(true)
             .OfType<IChooserPresentation>().ToArray();
@@ -185,7 +188,8 @@ public class UIManager : MonoBehaviour
     private void ResolveLVStartEffectPresentation()
     {
         ILVStartEffectPresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)
-            .OfType<ILVStartEffectPresentation>().ToArray();
+            .OfType<ILVStartEffectPresentation>()
+            .Where(provider => provider is Behaviour behaviour && behaviour.isActiveAndEnabled).ToArray();
         if (providers.Length != 1)
         {
             Debug.LogError("[UIManager] Expected exactly one LVStartEF presentation provider in the Canvas hierarchy.", this);
@@ -193,6 +197,21 @@ public class UIManager : MonoBehaviour
         else
         {
             lvStartEffectPresentationOwner = providers[0];
+        }
+    }
+
+    private void ResolveBattlePlayerRosterPresentation()
+    {
+        IBattlePlayerRosterPresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IBattlePlayerRosterPresentation>()
+            .Where(provider => provider is Behaviour behaviour && behaviour.isActiveAndEnabled).ToArray();
+        if (providers.Length != 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one battle-player-roster presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            battlePlayerRosterPresentationOwner = providers[0];
         }
     }
 
@@ -322,6 +341,7 @@ public class UIManager : MonoBehaviour
         chatTextHistoryPresentationOwner = null;
         focusOverlayOwner = null;
         chooserPresentationOwner = null;
+        battlePlayerRosterPresentationOwner = null;
         battleEntryPresentationOwner = null;
         openChatButtonPresentationOwner = null;
         setPanelOwner = null;

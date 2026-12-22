@@ -155,7 +155,7 @@ namespace Pavo.EditorAudit
                 !shovelSource.Contains("IPointerClickHandler") ||
                 !shovelSource.Contains("IPointerEnterHandler") ||
                 !shovelSource.Contains("IPointerExitHandler") ||
-                !shovelSource.Contains("BattlePlayerRosterPresentationRegistry.Current.PlayShovelAnimation("))
+                !shovelSource.Contains("UIManager.Instance?.BattlePlayerRosterPresentation?.PlayShovelAnimation("))
                 throw new InvalidOperationException("Shovel view extraction changed controller input/gameplay ownership or failed to preserve original visual operations.");
 
             string[] scriptPaths = Directory.GetFiles("Assets/Scripts", "*.cs", SearchOption.AllDirectories);

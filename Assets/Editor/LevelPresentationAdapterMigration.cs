@@ -168,7 +168,7 @@ namespace Pavo.EditorAudit
                 "- BattlePlayerList component identity preserved: `" + playerListId + "`\n" +
                 "- Canvas root identity preserved: `" + canvasId + "`\n" +
                 "- New adapter component: `" + adapterId + "` on the always-active Canvas root\n" +
-                "- LVManager no longer serializes or owns BattlePlayerList; it calls `IBattlePlayerRosterPresentation` through `BattlePlayerRosterPresentationRegistry`.\n" +
+                "- LVManager no longer serializes or owns BattlePlayerList; UIManager resolves and caches the active Canvas `IBattlePlayerRosterPresentation` provider for LVManager and both Shovel animation callsites.\n" +
                 "- The adapter owns the existing BattlePlayerList reference and preserves its activation-before-load behavior.\n" +
                 "- Unused `FlagMeterui` serialized field removed; source search found no code reads. `FlagMeter.Instance` remains unchanged for active behavior.\n" +
                 "- Scene save/reopen and existing GlobalObjectId checks: PASS\n";

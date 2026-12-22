@@ -179,7 +179,6 @@ Assets/Scripts/00_Core/AddUserPresentationAdapter.cs,AddUserPresentationAdapter,
 Assets/Scripts/00_Core/Allcoin.cs,Allcoin,MonoBehaviour,5
 Assets/Scripts/00_Core/AudioConf.cs,AudioConf,ScriptableObject,4
 Assets/Scripts/00_Core/AudioManager.cs,AudioManager,"MonoBehaviour, ISkyWeatherAudioCommands",6
-Assets/Scripts/00_Core/BattlePlayerRosterPresentationRegistry.cs,BattlePlayerRosterPresentationRegistry,,3
 Assets/Scripts/00_Core/Booty.cs,Booty,MonoBehaviour,5
 Assets/Scripts/00_Core/CameraControl.cs,CameraControl,MonoBehaviour,5
 Assets/Scripts/00_Core/CameraVolumePresentationRegistry.cs,CameraVolumePresentationRegistry,,4

@@ -78,22 +78,23 @@ namespace Pavo.EditorAudit
                 typeof(UIManager).GetField("BattlePlayerList", instanceFlags) != null)
                 throw new InvalidOperationException("BattlePlayerList Shovel presentation contract or UIManager field removal is incomplete.");
 
-            MethodInfo onEnable = typeof(BattlePlayerListPresentationAdapter).GetMethod("OnEnable", instanceFlags);
-            MethodInfo onDisable = typeof(BattlePlayerListPresentationAdapter).GetMethod("OnDisable", instanceFlags);
-            if (onEnable == null || onDisable == null)
-                throw new InvalidOperationException("BattlePlayerList adapter must retain its OnEnable/OnDisable registry lifecycle.");
-
             string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs");
             string shovelSource = File.ReadAllText("Assets/Scripts/05_UI/Shovel.cs").Replace("\r\n", "\n");
             string contractSource = File.ReadAllText("Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs");
+            string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            MethodInfo adapterOnEnable = typeof(BattlePlayerListPresentationAdapter).GetMethod("OnEnable", instanceFlags);
+            MethodInfo adapterOnDisable = typeof(BattlePlayerListPresentationAdapter).GetMethod("OnDisable", instanceFlags);
             if (!contractSource.Contains("void PlayShovelAnimation(Vector2 gridPos, int sound, string playerName)") ||
                 !adapterSource.Contains("battlePlayerList.PlayShovelAnimation(gridPos, sound, playerName)") ||
-                !adapterSource.Contains("BattlePlayerRosterPresentationRegistry.Register(this)") ||
-                !adapterSource.Contains("BattlePlayerRosterPresentationRegistry.Unregister(this)") ||
-                RegexCount(shovelSource, "BattlePlayerRosterPresentationRegistry.Current.PlayShovelAnimation(") != 2 ||
+                adapterOnEnable != null || adapterOnDisable != null ||
+                !managerSource.Contains("ResolveBattlePlayerRosterPresentation();") ||
+                !managerSource.Contains("OfType<IBattlePlayerRosterPresentation>()") ||
+                !managerSource.Contains("behaviour.isActiveAndEnabled") ||
+                typeof(UIManager).GetProperty("BattlePlayerRosterPresentation", instanceFlags)?.PropertyType != typeof(IBattlePlayerRosterPresentation) ||
+                RegexCount(shovelSource, Regex.Escape("UIManager.Instance?.BattlePlayerRosterPresentation?.PlayShovelAnimation(")) != 2 ||
                 shovelSource.Contains("UIManager.Instance.BattlePlayerList") ||
                 shovelSource.Contains("BattlePlayerList.Instance.PlayShovelAnimation"))
-                throw new InvalidOperationException("Both Shovel paths must dispatch through the registered adapter and preserve the original BattlePlayerList method.");
+                throw new InvalidOperationException("Both Shovel paths must dispatch through UIManager's cached roster provider and preserve the original BattlePlayerList method.");
         }
 
         private static void ValidateLoadedScene(Scene scene)
@@ -108,9 +109,18 @@ namespace Pavo.EditorAudit
             UIManager manager = canvas.GetComponent<UIManager>();
             BattlePlayerListPresentationAdapter adapter = canvas.GetComponent<BattlePlayerListPresentationAdapter>();
             BattlePlayerList playerList = FindSinglePlayerList(scene);
-            if (manager == null || LocalFileId(manager) != 5764 || adapter == null || LocalFileId(adapter) != 196579828 ||
+            if (manager == null || LocalFileId(manager) != 5764)
+                throw new InvalidOperationException("Canvas/UIManager component identity changed.");
+
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            MethodInfo resolver = typeof(UIManager).GetMethod("ResolveBattlePlayerRosterPresentation", flags);
+            if (resolver == null)
+                throw new InvalidOperationException("UIManager battle-player-roster provider resolver is missing.");
+            resolver.Invoke(manager, null);
+
+            if (adapter == null || LocalFileId(adapter) != 196579828 ||
                 playerList == null || LocalFileId(playerList) != 5914 || LocalFileId(playerList.gameObject) != 1069 ||
-                adapter.BoundPlayerList != playerList)
+                adapter.BoundPlayerList != playerList || manager.BattlePlayerRosterPresentation != adapter)
                 throw new InvalidOperationException("Canvas/UIManager/adapter/BattlePlayerList component identity or adapter target changed.");
             if (!adapter.enabled || !adapter.gameObject.activeInHierarchy)
                 throw new InvalidOperationException("BattlePlayerList adapter must remain enabled on the active Canvas root.");
@@ -121,7 +131,6 @@ namespace Pavo.EditorAudit
             if (managerObject.FindProperty("BattlePlayerList") != null)
                 throw new InvalidOperationException("UIManager still exposes the removed BattlePlayerList serialized property.");
 
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             if (typeof(UIManager).GetField("BattlePlayerList", flags) != null)
                 throw new InvalidOperationException("UIManager.BattlePlayerList field remains in the compiled component.");
         }
