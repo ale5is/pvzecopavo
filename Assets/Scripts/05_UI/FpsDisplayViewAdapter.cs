@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
-public sealed class FpsDisplayViewAdapter : MonoBehaviour, IFpsDisplayView
+public sealed class FpsDisplayViewAdapter : MonoBehaviour, IFpsDisplayView, IFrameDisplayVisibility
 {
     public Text TextComponent { get; private set; }
 
@@ -19,5 +19,10 @@ public sealed class FpsDisplayViewAdapter : MonoBehaviour, IFpsDisplayView
         ResolveText();
         if (TextComponent != null)
             TextComponent.text = value;
+    }
+
+    public void SetVisible(bool visible)
+    {
+        gameObject.SetActive(visible);
     }
 }

@@ -14,7 +14,6 @@ public interface ISetPanelView
     GameObject Restart { get; }
     GameObject ClientQuit { get; }
     GameObject MoreOption { get; }
-    GameObject FrameDisObj { get; }
     Image FullScreen { get; }
     Image X2Speed { get; }
 }

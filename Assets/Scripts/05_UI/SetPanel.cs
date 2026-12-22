@@ -19,7 +19,6 @@ public class SetPanel : MonoBehaviour
     private GameObject Restart => view != null ? view.Restart : null;
     private GameObject ClientQuit => view != null ? view.ClientQuit : null;
     private GameObject MoreOption => view != null ? view.MoreOption : null;
-    private GameObject FrameDisObj => view != null ? view.FrameDisObj : null;
     private Image FullScreen => view != null ? view.FullScreen : null;
     private Image X2Speed => view != null ? view.X2Speed : null;
 
@@ -514,8 +513,8 @@ public class SetPanel : MonoBehaviour
         if (GameManager.Instance != null && !GameManager.Instance.isAndroid)
             ApplyResolution();
 
-        if (FrameDisObj != null)
-            FrameDisObj.SetActive(isDisFrame);
+        if (UIManager.Instance != null)
+            UIManager.Instance.SetFrameDisplayVisible(isDisFrame);
     }
 
     private int SetFrameType(int frameType)
@@ -938,8 +937,8 @@ public class SetPanel : MonoBehaviour
     public void FrameDisplayBtn()
     {
         isDisFrame = !isDisFrame;
-        if (FrameDisObj != null)
-            FrameDisObj.SetActive(isDisFrame);
+        if (UIManager.Instance != null)
+            UIManager.Instance.SetFrameDisplayVisible(isDisFrame);
         SetCheck(FrameDisplayBt, isDisFrame);
         PlayButtonSound();
     }

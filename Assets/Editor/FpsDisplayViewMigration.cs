@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using UnityEditor;
@@ -20,6 +21,7 @@ namespace Pavo.EditorAudit
         private const long ControllerId = 5801;
         private const long TextId = 5802;
         private const long AdapterId = 196580120;
+        private const long UIManagerId = 5764;
 
         [MenuItem("Tools/PvZ/Validate FpsDisplay presentation view port")]
         public static void RunBatch()
@@ -31,9 +33,10 @@ namespace Pavo.EditorAudit
         {
             ValidateSourceContract();
             ValidateCompatibilityFixture();
+            ValidateVisibilityResolutionFixture();
             ValidateSceneRoundTrip();
             ValidateSavedYaml();
-            Debug.Log("[FpsDisplayViewMigration] PASS: FPS calculation remains in FpsDisplay and its original same-object Text is owned by FpsDisplayViewAdapter.");
+            Debug.Log("[FpsDisplayViewMigration] PASS: FPS calculation/Text remain on their original components; UIManager resolves independent FrameDisplay visibility before GameManager loads settings.");
         }
 
         private static void ValidateSourceContract()
@@ -43,6 +46,7 @@ namespace Pavo.EditorAudit
             if (typeof(FpsDisplay).GetField("fpsText", flags) != null ||
                 viewField == null || viewField.FieldType != typeof(IFpsDisplayView) || !viewField.IsNotSerialized ||
                 !typeof(IFpsDisplayView).IsAssignableFrom(typeof(FpsDisplayViewAdapter)) ||
+                !typeof(IFrameDisplayVisibility).IsAssignableFrom(typeof(FpsDisplayViewAdapter)) ||
                 typeof(FpsDisplay).GetMethod("Start", flags) == null || typeof(FpsDisplay).GetMethod("Update", flags) == null)
                 throw new InvalidOperationException("FpsDisplay must retain its lifecycle callbacks and resolve a non-serialized view provider.");
 
@@ -57,6 +61,20 @@ namespace Pavo.EditorAudit
                 typeof(FpsDisplayViewAdapter).GetMethod("OnEnable", flags) != null ||
                 typeof(FpsDisplayViewAdapter).GetMethod("OnDisable", flags) != null)
                 throw new InvalidOperationException("FpsDisplayViewAdapter must remain lifecycle-free.");
+
+            if (typeof(FpsDisplayViewAdapter).GetMethod("SetVisible", flags) == null ||
+                typeof(UIManager).GetMethod("ResolveFrameDisplayVisibility", flags) == null ||
+                typeof(UIManager).GetMethod("SetFrameDisplayVisible", flags) == null)
+                throw new InvalidOperationException("FPS visibility must be independently controlled through the UIManager-resolved adapter contract.");
+
+            string uiManagerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+            string gameManagerSource = File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs");
+            string setPanelSource = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs");
+            if (!uiManagerSource.Contains("ResolveFrameDisplayVisibility();") ||
+                !gameManagerSource.Contains("LoadSetting();") ||
+                !gameManagerSource.Contains("UIManager.Instance.SetPanel.SaveInit(setting)") ||
+                !setPanelSource.Contains("UIManager.Instance.SetFrameDisplayVisible(isDisFrame)"))
+                throw new InvalidOperationException("Startup settings must reach the FPS visibility adapter through UIManager, independently of SetPanel.Awake.");
         }
 
         private static void ValidateCompatibilityFixture()
@@ -81,6 +99,13 @@ namespace Pavo.EditorAudit
                 if (text.text != "60 FPS")
                     throw new InvalidOperationException("FpsDisplay view adapter did not update the Text component.");
 
+                adapter.SetVisible(true);
+                if (!owner.activeSelf)
+                    throw new InvalidOperationException("FPS visibility adapter did not activate its own display GameObject.");
+                adapter.SetVisible(false);
+                if (owner.activeSelf)
+                    throw new InvalidOperationException("FPS visibility adapter did not deactivate its own display GameObject.");
+
                 FpsDisplayViewAdapter missingTextAdapter = missingTextOwner.AddComponent<FpsDisplayViewAdapter>();
                 missingTextOwner.AddComponent<FpsDisplay>();
                 missingTextAdapter.ResolveText();
@@ -92,6 +117,38 @@ namespace Pavo.EditorAudit
             {
                 UnityEngine.Object.DestroyImmediate(owner);
                 UnityEngine.Object.DestroyImmediate(missingTextOwner);
+            }
+        }
+
+        private static void ValidateVisibilityResolutionFixture()
+        {
+            GameObject canvas = new GameObject("FrameDisplay visibility Canvas fixture");
+            canvas.SetActive(false);
+            try
+            {
+                UIManager manager = canvas.AddComponent<UIManager>();
+                GameObject display = new GameObject("FrameDisplay fixture", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+                display.transform.SetParent(canvas.transform, false);
+                display.SetActive(false);
+                display.AddComponent<FpsDisplayViewAdapter>();
+
+                MethodInfo resolver = typeof(UIManager).GetMethod(
+                    "ResolveFrameDisplayVisibility",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                if (resolver == null)
+                    throw new InvalidOperationException("UIManager FPS visibility resolver is missing.");
+                resolver.Invoke(manager, null);
+
+                manager.SetFrameDisplayVisible(true);
+                if (!display.activeSelf)
+                    throw new InvalidOperationException("UIManager did not activate the inactive FPS display provider.");
+                manager.SetFrameDisplayVisible(false);
+                if (display.activeSelf)
+                    throw new InvalidOperationException("UIManager did not deactivate the FPS display provider.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(canvas);
             }
         }
 
@@ -153,6 +210,26 @@ namespace Pavo.EditorAudit
             if (!adapters[0].HasText || adapters[0].TextComponent != expectedText)
                 throw new InvalidOperationException("FpsDisplay adapter did not resolve the original same-object Text.");
 
+            GameObject canvas = scene.GetRootGameObjects().SingleOrDefault(root => root.name == "Canvas");
+            UIManager[] managers = canvas != null ? canvas.GetComponents<UIManager>() : Array.Empty<UIManager>();
+            IFrameDisplayVisibility[] visibilityProviders = canvas != null
+                ? canvas.GetComponentsInChildren<MonoBehaviour>(true).OfType<IFrameDisplayVisibility>().ToArray()
+                : Array.Empty<IFrameDisplayVisibility>();
+            if (managers.Length != 1 || LocalSceneId(managers[0]) != UIManagerId ||
+                visibilityProviders.Length != 1 || !ReferenceEquals(visibilityProviders[0], adapters[0]))
+                throw new InvalidOperationException("GameplayUI must expose its original FrameDisplay adapter as the single UIManager visibility provider.");
+
+            MethodInfo visibilityResolver = typeof(UIManager).GetMethod(
+                "ResolveFrameDisplayVisibility",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            visibilityResolver?.Invoke(managers[0], null);
+            FieldInfo visibilityOwner = typeof(UIManager).GetField(
+                "frameDisplayVisibilityOwner",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            if (visibilityResolver == null || visibilityOwner == null ||
+                !ReferenceEquals(visibilityOwner.GetValue(managers[0]), adapters[0]))
+                throw new InvalidOperationException("UIManager did not resolve the original inactive/active FrameDisplay visibility adapter.");
+
             SerializedObject serialized = new SerializedObject(controller);
             if (serialized.FindProperty("fpsText") != null || serialized.FindProperty("view") != null)
                 throw new InvalidOperationException("FpsDisplay must not serialize runtime view bindings.");
@@ -165,10 +242,12 @@ namespace Pavo.EditorAudit
             string text = FindYamlBlock(yaml, 114, TextId);
             string adapter = FindYamlBlock(yaml, 114, AdapterId);
             string owner = FindYamlBlock(yaml, 1, GameObjectId);
+            string uiManager = FindYamlBlock(yaml, 114, UIManagerId);
             if (!controller.Contains("guid: " + ControllerGuid) ||
                 !text.Contains("guid: " + TextGuid) ||
                 !adapter.Contains("guid: " + AdapterGuid) ||
                 !adapter.Contains("m_GameObject: {fileID: " + GameObjectId + "}") ||
+                !uiManager.Contains("guid: 8fee9c72e836bc0b2aee6c80f9b602fb") ||
                 owner.Split(new[] { "  - component: {fileID: " + AdapterId + "}" }, StringSplitOptions.None).Length != 2)
                 throw new InvalidOperationException("Saved FpsDisplay controller, Text, adapter or owner component identity changed.");
 

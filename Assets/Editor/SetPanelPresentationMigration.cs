@@ -45,7 +45,7 @@ namespace Pavo.EditorAudit
         public static void RunBatch()
         {
             ValidateCurrentProject();
-            Debug.Log("[SetPanelPresentationMigration] PASS: 11 exact view bindings moved to the same-object adapter; all 31 persistent SetPanel events preserved.");
+            Debug.Log("[SetPanelPresentationMigration] PASS: 10 exact view bindings moved to the same-object adapter; FPS visibility is owned by UIManager; all 31 persistent SetPanel events preserved.");
         }
 
         public static void ValidateCurrentProject()
@@ -88,7 +88,7 @@ namespace Pavo.EditorAudit
                     EditorSceneManager.SetActiveScene(previousActiveScene);
             }
 
-            Debug.Log("[SetPanelPresentationMigration] PASS: exact 11 adapter targets and 31 original persistent events verified after GameplayUI save/close/reopen.");
+            Debug.Log("[SetPanelPresentationMigration] PASS: exact 10 adapter targets, independent FPS visibility and 31 original persistent events verified after GameplayUI save/close/reopen.");
         }
 
         private static void ValidateSourceContract()
@@ -97,12 +97,12 @@ namespace Pavo.EditorAudit
             Type[] expectedTypes =
             {
                 typeof(Slider), typeof(Slider), typeof(Text), typeof(Text), typeof(GameObject), typeof(GameObject),
-                typeof(GameObject), typeof(GameObject), typeof(GameObject), typeof(Image), typeof(Image)
+                typeof(GameObject), typeof(GameObject), typeof(Image), typeof(Image)
             };
             string[] fieldNames =
             {
                 "musicSlider", "soundSlider", "continueText", "continueText2", "backMenu", "restart",
-                "clientQuit", "moreOption", "frameDisObj", "fullScreen", "x2Speed"
+                "clientQuit", "moreOption", "fullScreen", "x2Speed"
             };
             for (int i = 0; i < fieldNames.Length; i++)
             {
@@ -114,7 +114,7 @@ namespace Pavo.EditorAudit
             string[] controllerFields =
             {
                 "MusicSlider", "SoundSlider", "ContinueText", "ContinueText2", "BackMenu", "Restart",
-                "ClientQuit", "MoreOption", "FrameDisObj", "FullScreen", "X2Speed"
+                "ClientQuit", "MoreOption", "FullScreen", "X2Speed"
             };
             foreach (string fieldName in controllerFields)
             {
@@ -127,6 +127,13 @@ namespace Pavo.EditorAudit
                 typeof(SetPanel).GetField("view", flags)?.FieldType != typeof(ISetPanelView))
                 throw new InvalidOperationException("SetPanel view contract/provider composition is incomplete.");
 
+            if (typeof(ISetPanelView).GetProperty("FrameDisObj") != null ||
+                typeof(SetPanel).GetProperty("FrameDisObj", flags) != null ||
+                !typeof(IFrameDisplayVisibility).IsAssignableFrom(typeof(FpsDisplayViewAdapter)) ||
+                typeof(UIManager).GetMethod("ResolveFrameDisplayVisibility", flags) == null ||
+                typeof(UIManager).GetMethod("SetFrameDisplayVisible", flags) == null)
+                throw new InvalidOperationException("FPS visibility must be resolved independently from the inactive SetPanel view.");
+
             FieldInfo uiManagerOwner = typeof(UIManager).GetField("setPanelOwner", flags);
             PropertyInfo uiManagerProperty = typeof(UIManager).GetProperty("SetPanel", flags);
             if (uiManagerOwner?.FieldType != typeof(SetPanel) || uiManagerProperty?.PropertyType != typeof(SetPanel) ||
@@ -138,7 +145,9 @@ namespace Pavo.EditorAudit
             string controller = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs");
             string adapter = File.ReadAllText("Assets/Scripts/05_UI/SetPanelViewAdapter.cs");
             if (!uiManagerSource.Contains("ResolveSetPanel();") ||
+                !uiManagerSource.Contains("ResolveFrameDisplayVisibility();") ||
                 !uiManagerSource.Contains("GetComponentsInChildren<SetPanel>(true)") ||
+                !uiManagerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
                 !uiManagerSource.Contains("public SetPanel SetPanel => setPanelOwner;"))
                 throw new InvalidOperationException("UIManager must discover the original inactive SetPanel component through its hierarchy.");
             if (!controller.Contains("OfType<ISetPanelView>()") ||
@@ -162,14 +171,13 @@ namespace Pavo.EditorAudit
                     CreateComponent<Text>("ContinueText2", root.transform),
                     CreateObject("BackMenu", root.transform), CreateObject("Restart", root.transform),
                     CreateObject("ClientQuit", root.transform), CreateObject("MoreOption", root.transform),
-                    CreateObject("FrameDisplay", root.transform),
                     CreateComponent<Image>("Fullscreen", root.transform),
                     CreateComponent<Image>("X2Speed", root.transform)
                 };
                 string[] fields =
                 {
                     "musicSlider", "soundSlider", "continueText", "continueText2", "backMenu", "restart",
-                    "clientQuit", "moreOption", "frameDisObj", "fullScreen", "x2Speed"
+                    "clientQuit", "moreOption", "fullScreen", "x2Speed"
                 };
                 for (int i = 0; i < fields.Length; i++)
                     typeof(SetPanelViewAdapter).GetField(fields[i], privateInstance).SetValue(adapter, targets[i]);
@@ -186,7 +194,7 @@ namespace Pavo.EditorAudit
                 string[] properties =
                 {
                     "MusicSlider", "SoundSlider", "ContinueText", "ContinueText2", "BackMenu", "Restart",
-                    "ClientQuit", "MoreOption", "FrameDisObj", "FullScreen", "X2Speed"
+                    "ClientQuit", "MoreOption", "FullScreen", "X2Speed"
                 };
                 for (int i = 0; i < properties.Length; i++)
                 {
@@ -214,10 +222,11 @@ namespace Pavo.EditorAudit
                 !controller.Contains("m_GameObject: {fileID: " + SetPanelGameObjectId + "}") ||
                 !uiManager.Contains("guid: " + UIManagerGuid + ", type: 3}") ||
                 Regex.IsMatch(uiManager, @"(?m)^  SetPanel:") ||
-                Regex.IsMatch(controller, @"(?m)^  (?:MusicSlider|SoundSlider|ContinueText|ContinueText2|BackMenu|Restart|ClientQuit|MoreOption|FrameDisObj|FullScreen|X2Speed):") ||
+                Regex.IsMatch(controller, @"(?m)^  (?:MusicSlider|SoundSlider|ContinueText|ContinueText2|BackMenu|Restart|ClientQuit|MoreOption|FullScreen|X2Speed):") ||
                 !controller.Contains("isOpen: 0") || !controller.Contains("FrameType: 0") ||
                 !adapter.Contains("guid: " + AdapterGuid) ||
-                !adapter.Contains("m_GameObject: {fileID: " + SetPanelGameObjectId + "}"))
+                !adapter.Contains("m_GameObject: {fileID: " + SetPanelGameObjectId + "}") ||
+                Regex.IsMatch(adapter, @"(?m)^  frameDisObj:"))
                 throw new InvalidOperationException("GameplayUI SetPanel controller/adapter identity or retained runtime state changed.");
 
             string[] expectedBindings =
@@ -225,7 +234,7 @@ namespace Pavo.EditorAudit
                 "musicSlider: {fileID: 1535995653}", "soundSlider: {fileID: 570697298}",
                 "continueText: {fileID: 800631389}", "continueText2: {fileID: 73222524}",
                 "backMenu: {fileID: 745}", "restart: {fileID: 1016}", "clientQuit: {fileID: 1425}",
-                "moreOption: {fileID: 1242}", "frameDisObj: {fileID: 954}",
+                "moreOption: {fileID: 1242}",
                 "fullScreen: {fileID: 1904560102}", "x2Speed: {fileID: 217569509}"
             };
             foreach (string binding in expectedBindings)
@@ -276,7 +285,6 @@ namespace Pavo.EditorAudit
             AssertReference(serialized, "restart", 1016);
             AssertReference(serialized, "clientQuit", 1425);
             AssertReference(serialized, "moreOption", 1242);
-            AssertReference(serialized, "frameDisObj", 954);
             AssertReference(serialized, "fullScreen", 1904560102);
             AssertReference(serialized, "x2Speed", 217569509);
 

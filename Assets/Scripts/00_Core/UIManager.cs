@@ -21,6 +21,7 @@ public class UIManager : MonoBehaviour
     private IOpenChatButtonPresentation openChatButtonPresentationOwner;
     private SetPanel setPanelOwner;
     public SetPanel SetPanel => setPanelOwner;
+    private IFrameDisplayVisibility frameDisplayVisibilityOwner;
     public bool HasLastStandButton => battleEntryPresentationOwner != null && battleEntryPresentationOwner.HasLastStandButton;
 
     [Header("UI Principal")]
@@ -79,6 +80,7 @@ public class UIManager : MonoBehaviour
     {
         Instance = this;
         ResolveSetPanel();
+        ResolveFrameDisplayVisibility();
         ResolveFocusOverlay();
         IChooserPresentation[] chooserPresentations = GetComponentsInChildren<MonoBehaviour>(true)
             .OfType<IChooserPresentation>().ToArray();
@@ -157,6 +159,25 @@ public class UIManager : MonoBehaviour
         {
             setPanelOwner = panels[0];
         }
+    }
+
+    private void ResolveFrameDisplayVisibility()
+    {
+        IFrameDisplayVisibility[] providers = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<IFrameDisplayVisibility>().ToArray();
+        if (providers.Length != 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one FPS display visibility provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            frameDisplayVisibilityOwner = providers[0];
+        }
+    }
+
+    public void SetFrameDisplayVisible(bool visible)
+    {
+        frameDisplayVisibilityOwner?.SetVisible(visible);
     }
 
     private void ResolveFocusOverlay()
@@ -288,6 +309,7 @@ public class UIManager : MonoBehaviour
         battleEntryPresentationOwner = null;
         openChatButtonPresentationOwner = null;
         setPanelOwner = null;
+        frameDisplayVisibilityOwner = null;
         if (Instance == this)
         {
             Instance = null;

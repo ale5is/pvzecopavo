@@ -25,7 +25,6 @@ namespace Pavo.EditorAudit
         private const long SetPanelGameObjectId = 1375;
         private const long SetPanelTransformId = 4766;
         private const long SetPanelId = 6204;
-        private const long FrameDisplayGameObjectId = 954;
         private const string AdapterGuid = "0c3f851ad25c4b5d93e9eda795ba442a";
 
         private sealed class Binding
@@ -163,9 +162,10 @@ namespace Pavo.EditorAudit
 
             if (adapterSource.Contains("Awake(") || adapterSource.Contains("OnEnable(") ||
                 !setPanelSource.Contains("private Image FrameDisplayBt =>") ||
-                !Regex.IsMatch(setPanelSource, @"(?m)^\s*private\s+GameObject\s+FrameDisObj\s*=>") ||
+                Regex.IsMatch(setPanelSource, @"(?m)^\s*private\s+GameObject\s+FrameDisObj\s*=>") ||
+                !setPanelSource.Contains("UIManager.Instance.SetFrameDisplayVisible(isDisFrame)") ||
                 !setPanelSource.Contains("public bool TryGetQuickChatText(int slot, out string text)"))
-                throw new InvalidOperationException("SetPanel/adapter lifecycle or retained FrameDisObj/QuickChat accessor contract changed.");
+                throw new InvalidOperationException("SetPanel/adapter lifecycle, independent FPS visibility delegation or QuickChat accessor contract changed.");
 
             Match quickChatVisibility = Regex.Match(setPanelSource,
                 @"(?s)public\s+void\s+SetQuickChatGroupActive\s*\(bool\s+active\)(?<body>.*?)\n\s*}");
@@ -241,9 +241,9 @@ namespace Pavo.EditorAudit
                 !Regex.IsMatch(setPanelBlock, @"(?m)^  m_GameObject: \{fileID: " + SetPanelGameObjectId + @"\}$") ||
                 !Regex.IsMatch(setPanelTransformBlock, @"(?m)^  m_GameObject: \{fileID: " + SetPanelGameObjectId + @"\}$") ||
                 !Regex.IsMatch(setPanelTransformBlock, @"(?m)^  m_Father: \{fileID: " + CanvasTransformId + @"\}$") ||
-                !Regex.IsMatch(setPanelAdapterBlock, @"(?m)^  frameDisObj: \{fileID: " + FrameDisplayGameObjectId + @"\}$") ||
+                Regex.IsMatch(setPanelAdapterBlock, @"(?m)^  frameDisObj:") ||
                 Regex.IsMatch(uiManagerBlock, @"(?m)^  QuickChatGroup:"))
-                throw new InvalidOperationException("GameplayUI must attach adapter 196579838 to inactive GO653, retain SetPanel 6204 on GO1375, and preserve FrameDisObj -> GO954.");
+                throw new InvalidOperationException("GameplayUI must attach adapter 196579838 to inactive GO653, retain SetPanel 6204 on GO1375, and keep FPS visibility outside the SetPanel adapter.");
 
             foreach (Binding binding in Bindings)
             {
@@ -301,11 +301,8 @@ namespace Pavo.EditorAudit
             SetPanelViewAdapter setPanelAdapter = canvas.GetComponentsInChildren<SetPanelViewAdapter>(true)
                 .SingleOrDefault(adapter => LocalFileId(adapter) == 196579859);
             SerializedObject setPanelObject = setPanelAdapter != null ? new SerializedObject(setPanelAdapter) : null;
-            SerializedProperty frameDisplay = setPanelObject != null ? setPanelObject.FindProperty("frameDisObj") : null;
-            if (frameDisplay == null || frameDisplay.objectReferenceValue == null ||
-                frameDisplay.objectReferenceValue.GetType() != typeof(GameObject) ||
-                LocalFileId(frameDisplay.objectReferenceValue) != FrameDisplayGameObjectId)
-                throw new InvalidOperationException("Reopened SetPanel view adapter FrameDisObj must remain bound to GameObject fileID 954.");
+            if (setPanelObject == null || setPanelObject.FindProperty("frameDisObj") != null)
+                throw new InvalidOperationException("Reopened SetPanel view adapter must not serialize FPS visibility.");
 
             Button[] moreOptionButtons = moreOptionRoots[0].GetComponentsInChildren<Button>(true);
             int persistentCalls = 0;

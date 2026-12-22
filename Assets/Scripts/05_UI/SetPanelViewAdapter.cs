@@ -14,7 +14,6 @@ public sealed class SetPanelViewAdapter : MonoBehaviour, ISetPanelView
     [SerializeField] private GameObject restart;
     [SerializeField] private GameObject clientQuit;
     [SerializeField] private GameObject moreOption;
-    [SerializeField] private GameObject frameDisObj;
     [SerializeField] private Image fullScreen;
     [SerializeField] private Image x2Speed;
 
@@ -26,7 +25,6 @@ public sealed class SetPanelViewAdapter : MonoBehaviour, ISetPanelView
     GameObject ISetPanelView.Restart => restart;
     GameObject ISetPanelView.ClientQuit => clientQuit;
     GameObject ISetPanelView.MoreOption => moreOption;
-    GameObject ISetPanelView.FrameDisObj => frameDisObj;
     Image ISetPanelView.FullScreen => fullScreen;
     Image ISetPanelView.X2Speed => x2Speed;
 }
