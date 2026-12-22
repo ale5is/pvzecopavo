@@ -22,7 +22,7 @@ Main Camera remains one scene root with its original 47-GameObject camera-relati
 
 ## Canvas subtree crossings
 
-The current property-level field audit resolves **19 unique directed subtree pairs and 19 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
+The current property-level field audit resolves **18 unique directed subtree pairs and 18 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. Reports 42–47 contain the prior Unity Editor graph with the single batch-32 `frameDisObj` deletion reconciled; they are not a replacement for a fresh `ProjectAuditRunner` run.
 
 | Source subtree | Target subtree | Candidate edges | Migration concern |
 |---|---|---:|---|
