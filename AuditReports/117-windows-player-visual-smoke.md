@@ -20,7 +20,7 @@
 
 - Full Python Tools suite after the runtime resolver fix: **987/987 PASS**. Focused battle-roster test after the validator-regression assertion: **8/8 PASS**; LVStartEF **8/8 PASS**; MultiplayerCode **14/14 PASS**.
 - `compileall Tools` and `git diff --check`: PASS before the final workflow/documentation additions.
-- Updated `.github/workflows/pvz-static-audit.yml` to run `test_lv_start_effect_presentation_port.py` when its source/test path changes. GitHub Actions for this new patch has not yet been run.
+- Updated `.github/workflows/pvz-static-audit.yml` to run `test_lv_start_effect_presentation_port.py` when its source/test path changes. GitHub Actions static audit run **343** for commit `0c2dba7c` completed **SUCCESS** in both jobs. Unity Editor workflow run **188** passed its license-availability check but skipped the remote Editor audit because `UNITY_LICENSE` is unavailable; the local Editor audit above did run and pass.
 - No scene YAML, prefab hierarchy, component IDs, persistent UnityEvents, gameplay rules or art assets were changed. PR #4 remains Draft; no merge.
 
 ## Limits
