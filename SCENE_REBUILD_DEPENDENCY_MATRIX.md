@@ -316,7 +316,7 @@ The new `IFrameDisplayVisibility` contract is implemented by the existing `FpsDi
 
 Validation: Python static audit indexed 804 C# scripts, found zero missing script meta GUIDs and zero duplicate GUIDs. The FPS visibility contract test passed 6/6; the refreshed script-map tests passed 11/11. Commits: `4c91b7b5` (runtime/scene extraction) and `9f8d8ada` (script map and count assertions).
 
-The GitHub Unity Editor workflow was skipped because repository secret `UNITY_LICENSE` is not configured. Consequently the Editor migration/scene round-trip, Play Mode and Player build have **not** been validated for batch 32. The Unity-backed dependency reports 40/41/47 remain pre-batch-32 snapshots until the Editor audit can regenerate the exact graph; do not infer a new exact cross-subtree count from the static YAML change alone.
+The GitHub Unity Editor workflow was skipped because repository secret `UNITY_LICENSE` is not configured. Consequently the Editor migration/scene round-trip, Play Mode and Player build have **not** been validated for batch 32. The static audit initially exposed that graph 42 was still the pre-batch-32 snapshot: it retained the deleted `SetPanelViewAdapter.frameDisObj` edge. That single known YAML delta has now been reconciled in graph 42 and dependent reports 40/41/45/47. This is a targeted reconciliation of one verified field deletion, **not** a fresh `ProjectAuditRunner` run; all other whole-scene counts remain based on the previous Unity Editor snapshot until the Editor audit is available.
 
 ## Applied migration batch 31: four multiplayer connection-form presenters (2026-12-21)
 
@@ -355,3 +355,11 @@ Four optional status references are null; the default port is `7777`.
 - Recorded validation from the implementation commit: Unity 2022.3.62f3 `MultiplayerConnectionArchitectureMigration.ValidateCurrentProject` PASS; EditMode Test Runner 1/1 PASS; focused Python presenter contract 8/8 PASS; full Python suite 963/963 PASS. No live Relay service or full gameplay Play Mode connection was executed by this Editor audit.
 
 The anti-replay request/sequence design remains a separate network-wire decision and must not be mixed into this scene migration.
+
+## Targeted Canvas graph reconciliation after batch 32 (2026-12-22)
+
+The first static workflow after commit `4c91b7b5` still reported `SetPanelViewAdapter.frameDisObj`, because `AuditReports/42-scene-reference-graph.csv` was last generated at `8808b935`, before the only subsequent `GameplayUI.unity` change. The current scene YAML and source adapter no longer contain that field. The static workflow derives 45/46/47 from graph 42; it does not regenerate graph 42 through Unity Editor, so a green workflow alone could not make this edge current.
+
+Reconciled the one known delta without changing scene content: removed the obsolete `SetPanelViewAdapter`/`frameDisObj` row from graph 42 and edge report 45, removed its curated inventory row from report 40, and regenerated the dependent SetPanel summary values in reports 41 and 47. Current reconciled values: SetPanel has 10 field references, 10 same-subtree references, zero other-subtree references; its exact Canvas graph row has 57 edges and only the `SetPanel` target subtree. The other Canvas/root groups are unchanged.
+
+`Tools/refresh_canvas_field_inventory.py` now classifies `SetPanelViewAdapter.frameDisObj` as removed rather than preserving it as a migration binding. Regression tests assert that the deleted property is absent from the current scene graph, curated inventory and summary. This reconciliation is narrowly grounded in the single YAML deletion from `4c91b7b5`; it does not replace a fresh Unity Editor graph generation or runtime validation.

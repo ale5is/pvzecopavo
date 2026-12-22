@@ -117,8 +117,8 @@ class SetPanelMoreOptionPresentationPortTests(unittest.TestCase):
             )
             self.assertIn(f"private {type_name} {name} =>", self.set_panel)
 
-        self.assertIn("private GameObject FrameDisObj => view != null ? view.FrameDisObj : null;", self.set_panel)
-        self.assertIn("[SerializeField] private GameObject frameDisObj;", self.set_panel_view_adapter)
+        self.assertNotIn("private GameObject FrameDisObj", self.set_panel)
+        self.assertNotIn("[SerializeField] private GameObject frameDisObj;", self.set_panel_view_adapter)
         self.assertNotRegex(self.adapter, r"\bFrameDisObj\b")
 
     def test_provider_is_found_from_shared_canvas_root_before_template_creation(self):

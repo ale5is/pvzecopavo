@@ -124,7 +124,7 @@ class MoreOptionPresentationMigrationTests(unittest.TestCase):
         self.assertIn('FrameDisplayGameObjectId = 954', self.validator)
         self.assertIn('FindProperty("frameDisObj")', self.validator)
         self.assertIn('LocalFileId(frameDisplay.objectReferenceValue) != FrameDisplayGameObjectId', self.validator)
-        self.assertIn('frameDisObj: {fileID: 954}', self.scene)
+        self.assertNotIn('frameDisObj: {fileID: 954}', self.scene)
 
     def test_source_contract_checks_inactive_canvas_root_discovery_before_template_creation(self):
         self.assertIn("transform.root.GetComponentsInChildren<MonoBehaviour>(true)", self.validator)

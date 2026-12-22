@@ -21,7 +21,7 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
         with (ROOT / "AuditReports/41-canvas-cross-subtree-dependency-summary.csv").open(encoding="utf-8-sig", newline="") as stream:
             cls.subtree_summary = list(csv.DictReader(stream))
 
-    def test_contract_and_adapter_own_all_eleven_view_targets(self):
+    def test_contract_and_adapter_own_all_ten_view_targets(self):
         declarations = (
             ("Slider MusicSlider", "[SerializeField] private Slider musicSlider;"),
             ("Slider SoundSlider", "[SerializeField] private Slider soundSlider;"),
@@ -31,7 +31,6 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
             ("GameObject Restart", "[SerializeField] private GameObject restart;"),
             ("GameObject ClientQuit", "[SerializeField] private GameObject clientQuit;"),
             ("GameObject MoreOption", "[SerializeField] private GameObject moreOption;"),
-            ("GameObject FrameDisObj", "[SerializeField] private GameObject frameDisObj;"),
             ("Image FullScreen", "[SerializeField] private Image fullScreen;"),
             ("Image X2Speed", "[SerializeField] private Image x2Speed;"),
         )
@@ -45,7 +44,7 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
     def test_controller_keeps_state_and_resolves_exactly_one_same_object_provider(self):
         for field in (
             "MusicSlider", "SoundSlider", "ContinueText", "ContinueText2", "BackMenu", "Restart",
-            "ClientQuit", "MoreOption", "FrameDisObj", "FullScreen", "X2Speed",
+            "ClientQuit", "MoreOption", "FullScreen", "X2Speed",
         ):
             self.assertNotRegex(self.controller, rf"(?m)^\s*public\s+(?:Slider|Text|GameObject|Image)\s+{field}\s*;")
             self.assertRegex(self.controller, rf"private\s+(?:Slider|Text|GameObject|Image)\s+{field}\s*=>")
@@ -63,7 +62,7 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
         self.assertIn("m_GameObject: {fileID: 1375}", controller)
         for field in (
             "MusicSlider", "SoundSlider", "ContinueText", "ContinueText2", "BackMenu", "Restart",
-            "ClientQuit", "MoreOption", "FrameDisObj", "FullScreen", "X2Speed",
+            "ClientQuit", "MoreOption", "FullScreen", "X2Speed",
         ):
             self.assertNotRegex(controller, rf"(?m)^  {field}:")
         self.assertIn("guid: 3f5a7b9d1e2c4486a0d3f5b7291c8e47", adapter)
@@ -71,7 +70,7 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
             "musicSlider: {fileID: 1535995653}", "soundSlider: {fileID: 570697298}",
             "continueText: {fileID: 800631389}", "continueText2: {fileID: 73222524}",
             "backMenu: {fileID: 745}", "restart: {fileID: 1016}", "clientQuit: {fileID: 1425}",
-            "moreOption: {fileID: 1242}", "frameDisObj: {fileID: 954}",
+            "moreOption: {fileID: 1242}",
             "fullScreen: {fileID: 1904560102}", "x2Speed: {fileID: 217569509}",
         ):
             self.assertIn(binding, adapter)
@@ -123,7 +122,7 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
     def test_no_external_script_references_removed_public_view_fields(self):
         pattern = re.compile(
             r"\b(?:UIManager\.Instance\.)?SetPanel\.(?:MusicSlider|SoundSlider|ContinueText|ContinueText2|"
-            r"BackMenu|Restart|ClientQuit|MoreOption|FrameDisObj|FullScreen|X2Speed)\b"
+            r"BackMenu|Restart|ClientQuit|MoreOption|FullScreen|X2Speed)\b"
         )
         for path in (ROOT / "Assets/Scripts").rglob("*.cs"):
             if path.name == "SetPanel.cs":
@@ -134,14 +133,12 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
         set_panel = [row for row in self.field_inventory if row["source_component"] == "SetPanelViewAdapter"]
         more_option = [row for row in self.field_inventory if row["source_component"] == "MoreOptionPresentationAdapter"]
         stale = [row for row in self.field_inventory if row["source_component"] == "SetPanel"]
-        self.assertEqual(11, len(set_panel))
+        self.assertEqual(10, len(set_panel))
         self.assertEqual(22, len(more_option))
         self.assertEqual([], stale)
-        frame_display = next(row for row in set_panel if row["source_property"] == "frameDisObj")
-        self.assertEqual("Canvas/FrameDisplay", frame_display["target_paths"])
-        self.assertEqual("other Canvas subtree", frame_display["dependency_class"])
+        self.assertFalse(any(row["source_property"] == "frameDisObj" for row in set_panel))
         summary = {row["source_subtree"]: row for row in self.subtree_summary}
-        self.assertEqual("11", str(summary["SetPanel"]["field_references"]))
+        self.assertEqual("10", str(summary["SetPanel"]["field_references"]))
         self.assertEqual("25", str(summary["MoreOption"]["field_references"]))
 
     def _block(self, class_id, file_id):

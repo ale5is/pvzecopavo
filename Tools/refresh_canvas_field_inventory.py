@@ -452,7 +452,6 @@ _SET_PANEL_VIEW_BINDINGS = {
     "Restart": ("restart", "Canvas/SetPanel/Restart", "UnityEngine.GameObject", "1016", "SetPanel"),
     "ClientQuit": ("clientQuit", "Canvas/SetPanel/ClientQuit", "UnityEngine.GameObject", "1425", "SetPanel"),
     "MoreOption": ("moreOption", "Canvas/SetPanel/MoreOptionBtn", "UnityEngine.GameObject", "1242", "SetPanel"),
-    "FrameDisObj": ("frameDisObj", "Canvas/FrameDisplay", "UnityEngine.GameObject", "954", "FrameDisplay"),
     "FullScreen": ("fullScreen", "Canvas/SetPanel/Fullscreen", "UnityEngine.UI.Image", "1904560102", "SetPanel"),
     "X2Speed": ("x2Speed", "Canvas/SetPanel/2xSpeed", "UnityEngine.UI.Image", "217569509", "SetPanel"),
 }
@@ -897,6 +896,7 @@ REMOVED_FIELDS = {
     ("UIManager", "QuickChatGroup"),
     ("UIManager", "audioManager"),
     ("UIManager", "gameManager"),
+    ("SetPanelViewAdapter", "frameDisObj"),
     ("SeedChooser", "lv"),
     ("SeedChooser", "lvManager"),
     ("Timetable", "lv"),
