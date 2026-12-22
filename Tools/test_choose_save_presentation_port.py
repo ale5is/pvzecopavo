@@ -37,6 +37,7 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
         cls.contract = (ROOT / "Assets/Scripts/00_Core/IProfileSelectionPresentation.cs").read_text(encoding="utf-8")
         cls.registry = (ROOT / "Assets/Scripts/00_Core/ProfileSelectionPresentationRegistry.cs").read_text(encoding="utf-8")
         cls.migration = (ROOT / "Assets/Editor/GameManagerChooseSavePresentationMigration.cs").read_text(encoding="utf-8")
+        cls.presentation_migration = (ROOT / "Assets/Editor/ChooseSavePresentationMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
         cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.boot = (ROOT / "Assets/Scenes/Boot.unity").read_text(encoding="utf-8")
@@ -58,6 +59,12 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
         self.assertIn("ProfileSelectionPresentationRegistry.Unregister(this)", self.choose_save)
         self.assertIn("UnbindProfileSelectionPresentation(this)", self.choose_save)
         self.assertIn("ReferenceEquals(Current, presentation)", self.registry)
+        self.assertIn("RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)", self.registry)
+        self.assertIn("private static void ResetForSubsystemRegistration()", self.registry)
+        self.assertIn("Current = null;", self.registry[self.registry.index("private static void ResetForSubsystemRegistration()"):])
+        self.assertIn('GetMethod(', self.presentation_migration)
+        self.assertIn('"ResetForSubsystemRegistration", BindingFlags.Static | BindingFlags.NonPublic', self.presentation_migration)
+        self.assertIn("RuntimeInitializeOnLoadMethodAttribute", self.presentation_migration)
         self.assertIn("public class ChooseSave : MonoBehaviour, IProfileSelectionPresentation", self.choose_save)
 
     def test_profile_ui_reopens_its_panel_without_activating_the_canvas_controller(self):

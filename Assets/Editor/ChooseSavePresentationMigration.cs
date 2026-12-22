@@ -74,6 +74,12 @@ namespace Pavo.EditorAudit
         private static void ValidateSourceContract()
         {
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            MethodInfo registryReset = typeof(ProfileSelectionPresentationRegistry).GetMethod(
+                "ResetForSubsystemRegistration", BindingFlags.Static | BindingFlags.NonPublic);
+            if (registryReset == null || registryReset.ReturnType != typeof(void) || registryReset.GetParameters().Length != 0 ||
+                registryReset.GetCustomAttributes(typeof(RuntimeInitializeOnLoadMethodAttribute), false).Length != 1)
+                throw new InvalidOperationException("ProfileSelectionPresentationRegistry must clear its static provider at SubsystemRegistration.");
+
             Type contract = typeof(IChooseSavePresentation);
             Type adapter = typeof(ChooseSavePresentationAdapter);
             string[] fields = { "saveOptionPrefab", "content", "addUser", "editUser", "showCanvas" };

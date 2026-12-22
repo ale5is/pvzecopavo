@@ -494,3 +494,8 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 - The remaining six registries (MultiplayerScene, ProfileSelection, Weather, WeatherWorld, CameraVolume and WorldLighting) bridge separate additive scenes with different startup order. They are intentionally retained; replacing them with the UIManager Canvas cache would break late provider availability or cross-scene ownership.
 - `BattleEntryPresentationAdapter` remains a command orchestrator with an order-sensitive sequence; no mechanical move is recommended.
 - No additional safe mechanical presentation-owner extraction was found. See `AuditReports/114-cross-scene-presentation-registry-boundaries.md`.
+
+## Profile-selection registry subsystem reset — 2026-12-22
+
+- Added the missing `SubsystemRegistration` static-state reset to `ProfileSelectionPresentationRegistry`; its other five cross-scene peers already reset. The ChooseSave Editor validator now requires the reset method and attribute. Normal Awake/OnDestroy binding and scene lifetime are unchanged.
+- Focused ChooseSave tests 5/5 and 6/6, Multiplayer scene 5/5, Weather 11/11; full Python suite 985/985 PASS. Static audit, compileall and diff-check PASS. No scene YAML or serialized binding changes. See `AuditReports/116-profile-selection-registry-subsystem-reset.md`.

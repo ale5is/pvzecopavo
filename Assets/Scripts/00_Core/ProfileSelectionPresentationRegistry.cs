@@ -16,4 +16,10 @@ public static class ProfileSelectionPresentationRegistry
         if (ReferenceEquals(Current, presentation))
             Current = null;
     }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetForSubsystemRegistration()
+    {
+        Current = null;
+    }
 }

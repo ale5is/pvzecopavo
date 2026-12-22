@@ -90,6 +90,7 @@ Assets/Editor/ChooseSavePresentationMigration.cs,Assets/Scripts/00_Core/ChooseSa
 Assets/Editor/ChooseSavePresentationMigration.cs,Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs,type-reference,ChooseSavePresentationAdapter,2,
 Assets/Editor/ChooseSavePresentationMigration.cs,Assets/Scripts/00_Core/EditUser.cs,type-reference,EditUser,2,
 Assets/Editor/ChooseSavePresentationMigration.cs,Assets/Scripts/00_Core/IChooseSavePresentation.cs,type-reference,IChooseSavePresentation,2,
+Assets/Editor/ChooseSavePresentationMigration.cs,Assets/Scripts/00_Core/ProfileSelectionPresentationRegistry.cs,type-reference,ProfileSelectionPresentationRegistry,1,
 Assets/Editor/ChooseSavePresentationMigration.cs,Assets/Scripts/05_UI/SaveOption.cs,type-reference,SaveOption,3,
 Assets/Editor/ChooserPanelPresentationMigration.cs,Assets/Scripts/01_Gameplay/Plants/SunFlower.cs,type-reference,SunFlower,1,
 Assets/Editor/ChooserPanelPresentationMigration.cs,Assets/Scripts/05_UI/ChooserPanelViewAdapter.cs,component-lookup,ChooserPanelViewAdapter,1,371
