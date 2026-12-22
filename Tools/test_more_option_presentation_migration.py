@@ -61,7 +61,7 @@ class MoreOptionPresentationMigrationTests(unittest.TestCase):
         for token in (
             'ScenePath = "Assets/Scenes/GameplayUI.unity"',
             "CanvasId = 914", "MoreOptionGameObjectId = 653", "AdapterId = 196579838",
-            "SetPanelGameObjectId = 1375", "SetPanelId = 6204", "FrameDisplayGameObjectId = 954",
+            "SetPanelGameObjectId = 1375", "SetPanelId = 6204",
             f'AdapterGuid = "{ADAPTER_GUID}"',
         ):
             with self.subTest(token=token):
@@ -105,7 +105,6 @@ class MoreOptionPresentationMigrationTests(unittest.TestCase):
         for name, (_, file_id) in EXPECTED_BINDINGS.items():
             self.assertIn(f'new Binding("{name}"', self.validator)
             self.assertIn("binding.TargetId", self.validator)
-        self.assertIn('FrameDisplayGameObjectId + @"\\}$"', self.validator)
 
     def test_validator_rejects_any_remaining_setpanel_serialized_field(self):
         for name in EXPECTED_BINDINGS:
@@ -119,11 +118,11 @@ class MoreOptionPresentationMigrationTests(unittest.TestCase):
                     rf"(?m)^\s*(?:public|private|protected|internal)\s+\w+\s+{name}\s*;",
                 )
 
-    def test_frame_dis_obj_is_preserved_as_separate_go954_binding(self):
-        self.assertRegex(self.set_panel, r"(?m)^\s*private\s+GameObject\s+FrameDisObj\s*=>")
-        self.assertIn('FrameDisplayGameObjectId = 954', self.validator)
+    def test_fps_visibility_is_not_serialized_by_setpanel_adapter(self):
+        self.assertNotRegex(self.set_panel, r"(?m)^\s*private\s+GameObject\s+FrameDisObj\s*=>")
+        self.assertNotIn("FrameDisplayGameObjectId", self.validator)
         self.assertIn('FindProperty("frameDisObj")', self.validator)
-        self.assertIn('LocalFileId(frameDisplay.objectReferenceValue) != FrameDisplayGameObjectId', self.validator)
+        self.assertIn('Regex.IsMatch(setPanelAdapterBlock, @"(?m)^  frameDisObj:")', self.validator)
         self.assertNotIn('frameDisObj: {fileID: 954}', self.scene)
 
     def test_source_contract_checks_inactive_canvas_root_discovery_before_template_creation(self):
