@@ -13,6 +13,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SERVER_PATH = Path("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs")
 SEED_BANK_PATH = Path("Assets/Scripts/03_Multiplayer/OnlineSeedBank.cs")
+RECONNECT_STORE_PATH = Path("Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs")
 
 
 def method_body(source: str, signature: str) -> str:
@@ -38,6 +39,7 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
     def setUpClass(cls):
         cls.server = (ROOT / SERVER_PATH).read_text(encoding="utf-8")
         cls.seed_bank = (ROOT / SEED_BANK_PATH).read_text(encoding="utf-8")
+        cls.reconnect_store = (ROOT / RECONNECT_STORE_PATH).read_text(encoding="utf-8")
 
     def test_named_message_byte_cap_precedes_client_dispatch(self):
         body = method_body(self.server, "private void ReceiveNamedMessage(")
@@ -68,7 +70,6 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
 
         clear = method_body(self.server, "private void ClearServerState(")
         for name in (
-            "reconnectTokens",
             "connectionMessageRates",
             "gameMessageRates",
             "chatMessageRates",
@@ -77,6 +78,7 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
         ):
             with self.subTest(state=name):
                 self.assertIn(f"{name}.Clear()", clear)
+        self.assertIn("reconnectCredentialStore?.Clear()", clear)
 
     def test_dropped_card_ingress_is_rate_limited_and_binds_authenticated_owner(self):
         process = method_body(self.server, "private void ProcessGameMessage(")
@@ -187,22 +189,22 @@ class NetworkIngressCardAuthorityContractTests(unittest.TestCase):
         self.assertIn("return;", branch)
 
     def test_reconnect_token_is_hashed_expiring_and_rotated_only_after_validation(self):
-        issue = compact(method_body(self.server, "private string IssueReconnectToken("))
-        self.assertIn("byte[]tokenBytes=newbyte[32]", issue)
-        self.assertIn("RandomNumberGenerator.Create()", issue)
-        self.assertIn("TokenHash=HashReconnectToken(token)", issue)
-        self.assertIn("private const float ReconnectTokenLifetimeSeconds = 300f", self.server)
+        issue = compact(method_body(self.reconnect_store, "private string IssueConnected(string playerName, float now)"))
+        self.assertIn("byte[]tokenBytes=tokenBytesFactory()", issue)
+        self.assertIn("TokenHash=tokenHash", issue)
+        self.assertIn("ExpiresAt=float.PositiveInfinity", issue)
+        self.assertIn("publicconstfloatDefaultLifetimeSeconds=300f", compact(self.reconnect_store))
 
-        validate = compact(method_body(self.server, "private bool HasValidReconnectToken("))
-        self.assertIn("info.AuthProtocolVersion!=OnlineAuthProtocol.CurrentVersion", validate)
-        self.assertIn("string.IsNullOrEmpty(info.ReconnectToken)", validate)
-        self.assertIn("Time.realtimeSinceStartup>=credential.ExpiresAt", validate)
-        self.assertIn("FixedTimeEquals(credential.TokenHash,HashReconnectToken(info.ReconnectToken))", validate)
+        validate = compact(method_body(self.reconnect_store, "private bool HasValidToken(string playerName, string token, float now)"))
+        self.assertIn("now>=credential.ExpiresAt", validate)
+        self.assertIn("credentials.Remove(playerName)", validate)
+        self.assertIn("FixedTimeEquals(credential.TokenHash,HashToken(token))", validate)
 
-        consume = compact(method_body(self.server, "private bool TryConsumeReconnectToken("))
-        self.assertLess(consume.index("HasValidReconnectToken(info)"), consume.index("IssueReconnectToken(info.Name)"))
-        fixed_time = compact(method_body(self.server, "private static bool FixedTimeEquals("))
-        self.assertIn("difference|=left[i]^right[i]", fixed_time)
+        consume = compact(method_body(self.reconnect_store, "public bool TryConsume("))
+        self.assertLess(consume.index("HasValidToken(playerName,token,now)"), consume.index("IssueConnected(playerName,now)"))
+        self.assertEqual(1, consume.count("ReadClock()"))
+        fixed_time = compact(method_body(self.reconnect_store, "private static bool FixedTimeEquals("))
+        self.assertIn("difference|=left[index]^right[index]", fixed_time)
         self.assertIn("returndifference==0", fixed_time)
 
 

@@ -58,6 +58,9 @@ on:
       - "Tools/generate_multiplayer_connection_architecture_report.py"
       - "Tools/test_multiplayer_connection_architecture.py"
       - "Tools/test_online_network_lifecycle.py"
+      - "Tools/ReconnectCredentialStoreBehaviorTests.cs"
+      - "Tools/ReconnectCredentialStoreBehaviorTests.csproj"
+      - "Tools/test_reconnect_credential_store.ps1"
       - "Tools/test_scene_rebuild_dependency_matrix.py"
       - "Tools/generate_script_map.py"
       - "Tools/test_generate_script_map.py"
@@ -281,3 +284,14 @@ jobs:
           path: AuditReports/**
           if-no-files-found: error
           retention-days: 14
+
+  reconnect-credential-store:
+    name: Reconnect credential store behavior
+    runs-on: windows-latest
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+
+      - name: Run deterministic C# credential-store behavior tests
+        shell: powershell
+        run: ./Tools/test_reconnect_credential_store.ps1

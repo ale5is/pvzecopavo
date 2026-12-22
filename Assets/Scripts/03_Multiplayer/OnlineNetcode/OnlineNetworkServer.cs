@@ -31,7 +31,6 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
     private const string DiscoveryRequest = "PVZ_DISCOVERY_REQUEST";
     private const string DiscoveryResponse = "PVZ_DISCOVERY_RESPONSE";
     private const string RelayConnectionType = "dtls";
-    private const float ReconnectTokenLifetimeSeconds = 300f;
 
     [Header("UI")]
     [SerializeField] private BattlePlayerList battlePlayerList;
@@ -58,15 +57,21 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
     private bool relayServerStarting;
     private int relayServerStartGeneration;
 
-    // Only a SHA-256 digest is retained server-side. Plaintext tokens are
-    // delivered privately to their owner and expire after five minutes.
-    private sealed class ReconnectCredential
+    private ReconnectCredentialStore reconnectCredentialStore;
+    private ReconnectCredentialStore ReconnectCredentials
     {
-        public string TokenHash;
-        public float ExpiresAt;
-    }
+        get
+        {
+            if (reconnectCredentialStore == null)
+            {
+                reconnectCredentialStore = new ReconnectCredentialStore(
+                    () => Time.realtimeSinceStartup,
+                    OnlineAuthProtocol.CurrentVersion);
+            }
 
-    private readonly Dictionary<string, ReconnectCredential> reconnectTokens = new();
+            return reconnectCredentialStore;
+        }
+    }
 
     private sealed class MessageRateWindow
     {
@@ -301,7 +306,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
         discoveryVersion = "";
         discoveryPasswordRequired = false;
 
-        reconnectTokens.Clear();
+        reconnectCredentialStore?.Clear();
         connectionMessageRates.Clear();
         gameMessageRates.Clear();
         chatMessageRates.Clear();
@@ -2617,7 +2622,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             player.Name +
             " Te has unido a la partida";
 
-        reconnectTokens.Remove(player.Name);
+        reconnectCredentialStore?.Remove(player.Name);
 
         ChatInput.Instance?.AddMessage(
             content,
@@ -2645,7 +2650,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
         if (player == null)
             return;
 
-        reconnectTokens.Remove(player.Name);
+        reconnectCredentialStore?.Remove(player.Name);
 
         string content =
             player.Name +
@@ -2712,116 +2717,46 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
 
     private string IssueReconnectToken(string playerName)
     {
-        if (string.IsNullOrWhiteSpace(playerName))
-            throw new ArgumentException("Player name is required.", nameof(playerName));
-
-        PruneExpiredReconnectTokens();
-
-        byte[] tokenBytes = new byte[32];
-        using (RandomNumberGenerator generator = RandomNumberGenerator.Create())
-            generator.GetBytes(tokenBytes);
-
-        string token = Convert.ToBase64String(tokenBytes)
-            .TrimEnd('=')
-            .Replace('+', '-')
-            .Replace('/', '_');
-        Array.Clear(tokenBytes, 0, tokenBytes.Length);
-
-        reconnectTokens[playerName] = new ReconnectCredential
-        {
-            TokenHash = HashReconnectToken(token),
-            // A connected player keeps a valid credential for the whole match.
-            // The five-minute reconnect window starts only when NGO reports the
-            // player disconnected and RemovePlayer moves them to reConnectPlayer.
-            ExpiresAt = float.PositiveInfinity
-        };
-
-        return token;
-    }
-
-    private static string HashReconnectToken(string token)
-    {
-        using (SHA256 sha256 = SHA256.Create())
-        {
-            byte[] digest = sha256.ComputeHash(Encoding.UTF8.GetBytes(token ?? string.Empty));
-            return Convert.ToBase64String(digest);
-        }
-    }
-
-    private static bool FixedTimeEquals(string left, string right)
-    {
-        if (left == null || right == null || left.Length != right.Length)
-            return false;
-
-        int difference = 0;
-        for (int i = 0; i < left.Length; i++)
-            difference |= left[i] ^ right[i];
-        return difference == 0;
-    }
-
-    private void PruneExpiredReconnectTokens()
-    {
-        float now = Time.realtimeSinceStartup;
-        List<string> expired = new List<string>();
-        foreach (KeyValuePair<string, ReconnectCredential> pair in reconnectTokens)
-        {
-            if (pair.Value == null || now >= pair.Value.ExpiresAt)
-                expired.Add(pair.Key);
-        }
-        foreach (string playerName in expired)
-            reconnectTokens.Remove(playerName);
+        return ReconnectCredentials.IssueConnected(playerName);
     }
 
     private void StartReconnectTokenExpiry(string playerName)
     {
-        if (string.IsNullOrWhiteSpace(playerName) ||
-            !reconnectTokens.TryGetValue(playerName, out ReconnectCredential credential) ||
-            credential == null)
-        {
-            return;
-        }
-
-        credential.ExpiresAt = Time.realtimeSinceStartup + ReconnectTokenLifetimeSeconds;
+        reconnectCredentialStore?.StartExpiry(playerName);
     }
 
     private bool HasValidReconnectToken(PlayerInfo info)
     {
-        if (info == null ||
-            info.AuthProtocolVersion != OnlineAuthProtocol.CurrentVersion ||
-            string.IsNullOrEmpty(info.ReconnectToken))
-        {
-            return false;
-        }
-
-        if (!reconnectTokens.TryGetValue(info.Name, out ReconnectCredential credential) ||
-            credential == null)
-        {
-            return false;
-        }
-
-        if (Time.realtimeSinceStartup >= credential.ExpiresAt)
-        {
-            reconnectTokens.Remove(info.Name);
-            return false;
-        }
-
-        return FixedTimeEquals(
-            credential.TokenHash,
-            HashReconnectToken(info.ReconnectToken));
+        return info != null && ReconnectCredentials.HasValidToken(
+            info.Name,
+            info.AuthProtocolVersion,
+            info.ReconnectToken);
     }
 
     private bool TryConsumeReconnectToken(PlayerInfo info, out string rotatedToken)
     {
         rotatedToken = null;
-        if (!HasValidReconnectToken(info))
+        if (info == null)
             return false;
 
-        // IssueReconnectToken replaces the dictionary entry only after the
-        // random token and its hash have been created successfully. Avoid
-        // deleting the presented credential first: a transient RNG failure
-        // must not strand a disconnected player without either token.
-        rotatedToken = IssueReconnectToken(info.Name);
-        return true;
+        try
+        {
+            return ReconnectCredentials.TryConsume(
+                info.Name,
+                info.AuthProtocolVersion,
+                info.ReconnectToken,
+                out rotatedToken);
+        }
+        catch (CryptographicException exception)
+        {
+            Debug.LogError("[OnlineNetworkServer] Reconnect token rotation failed: " + exception.GetType().Name);
+            return false;
+        }
+        catch (PlatformNotSupportedException exception)
+        {
+            Debug.LogError("[OnlineNetworkServer] Reconnect token rotation failed: " + exception.GetType().Name);
+            return false;
+        }
     }
 
     public void SendFailConnectMsg(

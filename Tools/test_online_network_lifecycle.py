@@ -10,6 +10,7 @@ SERVER = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer
 UI = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs"
 SERVICES = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/UnityServicesInitializer.cs"
 CLIENT = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs"
+RECONNECT_STORE = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs"
 
 
 def method_body(source: str, signature: str) -> str:
@@ -33,6 +34,7 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         cls.ui = UI.read_text(encoding="utf-8")
         cls.services = SERVICES.read_text(encoding="utf-8")
         cls.client = CLIENT.read_text(encoding="utf-8")
+        cls.reconnect_store = RECONNECT_STORE.read_text(encoding="utf-8")
 
     def test_network_behaviour_destroy_calls_base_cleanup(self):
         self.assertIn("public override void OnDestroy()", self.server)
@@ -180,28 +182,41 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
 
     def test_reconnect_uses_hashed_random_single_use_expiring_tokens(self):
         issue = method_body(self.server, "private string IssueReconnectToken(")
-        self.assertIn("RandomNumberGenerator.Create()", issue)
-        self.assertIn("new byte[32]", issue)
-        self.assertIn("HashReconnectToken(token)", issue)
-        self.assertIn("ExpiresAt = float.PositiveInfinity", issue)
-        self.assertIn("private sealed class ReconnectCredential", self.server)
+        self.assertIn("ReconnectCredentials.IssueConnected(playerName)", issue)
+        store_issue = method_body(self.reconnect_store, "private string IssueConnected(string playerName, float now)")
+        random_source = method_body(self.reconnect_store, "private static byte[] CreateRandomTokenBytes(")
+        self.assertIn("RandomNumberGenerator.Create()", random_source)
+        self.assertIn("new byte[32]", random_source)
+        self.assertIn("HashToken(token)", store_issue)
+        self.assertIn("TokenHash = tokenHash", store_issue)
+        self.assertIn("ExpiresAt = float.PositiveInfinity", store_issue)
+        self.assertIn("private sealed class Credential", self.reconnect_store)
+        self.assertIn("public const float DefaultLifetimeSeconds = 300f", self.reconnect_store)
 
         disconnect = method_body(self.server, "private void RemovePlayer(")
         self.assertIn("StartReconnectTokenExpiry(player.Name)", disconnect)
         expiry = method_body(self.server, "private void StartReconnectTokenExpiry(")
-        self.assertIn("Time.realtimeSinceStartup + ReconnectTokenLifetimeSeconds", expiry)
+        self.assertIn("reconnectCredentialStore?.StartExpiry(playerName)", expiry)
 
         validate = method_body(self.server, "private bool HasValidReconnectToken(")
-        self.assertIn("info.AuthProtocolVersion != OnlineAuthProtocol.CurrentVersion", validate)
-        self.assertIn("info.ReconnectToken", validate)
-        self.assertIn("credential.ExpiresAt", validate)
-        self.assertIn("FixedTimeEquals", validate)
+        self.assertIn("ReconnectCredentials.HasValidToken", validate)
         self.assertNotIn("info.ReCntCode", validate)
+        store_validate = method_body(self.reconnect_store, "private bool HasValidToken(string playerName, string token, float now)")
+        self.assertIn("now >= credential.ExpiresAt", store_validate)
+        self.assertIn("credentials.Remove(playerName)", store_validate)
+        self.assertIn("FixedTimeEquals(credential.TokenHash, HashToken(token))", store_validate)
 
         consume = method_body(self.server, "private bool TryConsumeReconnectToken(")
-        self.assertIn("IssueReconnectToken(info.Name)", consume)
-        self.assertNotIn("reconnectTokens.Remove(info.Name)", consume)
-        self.assertLess(consume.index("IssueReconnectToken(info.Name)"), consume.index("return true"))
+        self.assertIn("ReconnectCredentials.TryConsume", consume)
+        self.assertNotIn("reconnectTokens.Remove", consume)
+        self.assertIn("catch (CryptographicException exception)", consume)
+        self.assertIn("catch (PlatformNotSupportedException exception)", consume)
+        self.assertIn("exception.GetType().Name", consume)
+        store_consume = method_body(self.reconnect_store, "public bool TryConsume(")
+        self.assertEqual(1, store_consume.count("ReadClock()"),
+                         "Reconnect validation and rotation must share one monotonic-time snapshot.")
+        self.assertLess(store_consume.index("HasValidToken(playerName, token, now)"),
+                        store_consume.index("IssueConnected(playerName, now)"))
 
         load = method_body(self.server, "public void LoadLv(")
         self.assertIn("IssueReconnectToken(playerName)", load)
@@ -239,40 +254,42 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
                         failed_consume.index("DisconnectClient(clientId)"))
 
     def test_reconnect_expiry_boundary_removes_credentials_before_rejecting(self):
-        validate = method_body(self.server, "private bool HasValidReconnectToken(")
-        expiry_check = validate.index("Time.realtimeSinceStartup >= credential.ExpiresAt")
-        expiry_remove = validate.index("reconnectTokens.Remove(info.Name)")
+        validate = method_body(self.reconnect_store, "private bool HasValidToken(string playerName, string token, float now)")
+        expiry_check = validate.index("now >= credential.ExpiresAt")
+        expiry_remove = validate.index("credentials.Remove(playerName)")
         expiry_return = validate.index("return false", expiry_remove)
         fixed_time_compare = validate.index("FixedTimeEquals(")
         self.assertLess(expiry_check, expiry_remove)
         self.assertLess(expiry_remove, expiry_return)
         self.assertLess(expiry_return, fixed_time_compare)
-        self.assertNotIn("ReCntCode", validate)
+        public_validate = method_body(self.reconnect_store, "public bool HasValidToken(")
+        self.assertIn("protocolVersion", public_validate)
+        self.assertIn("HasValidTokenArguments", public_validate)
+        self.assertNotIn("ReCntCode", self.reconnect_store)
 
         disconnect = method_body(self.server, "private void RemovePlayer(")
         in_game = disconnect.index("if (LVManager.Instance?.InGame == true)")
         expiry_start = disconnect.index("StartReconnectTokenExpiry(player.Name)")
         self.assertLess(in_game, expiry_start)
-        self.assertIn("Time.realtimeSinceStartup + ReconnectTokenLifetimeSeconds",
+        self.assertIn("reconnectCredentialStore?.StartExpiry(playerName)",
                       method_body(self.server, "private void StartReconnectTokenExpiry("))
-        self.assertIn("reconnectTokens.Remove(player.Name)",
+        self.assertIn("reconnectCredentialStore?.Remove(player.Name)",
                       method_body(self.server, "private void RemoveDone("))
 
     def test_reconnect_rotation_keeps_the_previous_credential_until_new_hash_is_ready(self):
-        consume = method_body(self.server, "private bool TryConsumeReconnectToken(")
-        issue = method_body(self.server, "private string IssueReconnectToken(")
-        self.assertLess(consume.index("HasValidReconnectToken(info)"),
-                        consume.index("IssueReconnectToken(info.Name)"))
-        self.assertNotIn("reconnectTokens.Remove", consume)
-        random_bytes = issue.index("generator.GetBytes(tokenBytes)")
-        replace_credential = issue.index("reconnectTokens[playerName] = new ReconnectCredential")
-        digest = issue.index("TokenHash = HashReconnectToken(token)", replace_credential)
-        initializer_end = issue.index("};", digest)
-        return_token = issue.index("return token")
-        self.assertLess(random_bytes, replace_credential)
-        self.assertLess(replace_credential, digest)
-        self.assertLess(digest, initializer_end)
-        self.assertLess(initializer_end, return_token)
+        consume = method_body(self.reconnect_store, "public bool TryConsume(")
+        issue = method_body(self.reconnect_store, "private string IssueConnected(string playerName, float now)")
+        random_bytes = issue.index("byte[] tokenBytes = tokenBytesFactory()")
+        digest = issue.index("string tokenHash = HashToken(token)")
+        replacement = issue.index("Credential replacement = new Credential")
+        replace_credential = issue.index("credentials[playerName] = replacement")
+        self.assertLess(random_bytes, digest)
+        self.assertLess(digest, replacement)
+        self.assertLess(replacement, replace_credential)
+        self.assertLess(consume.index("HasValidToken(playerName, token, now)"),
+                        consume.index("IssueConnected(playerName, now)"))
+        self.assertIn("Array.Clear(tokenBytes, 0, tokenBytes.Length)", issue)
+        self.assertIn("credentials[playerName] = replacement", issue)
 
     def test_relay_connections_use_transport_dtls_endpoints(self):
         self.assertIn('RelayConnectionType = "dtls"', self.server)

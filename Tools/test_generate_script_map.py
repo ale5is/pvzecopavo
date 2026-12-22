@@ -111,13 +111,15 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(796, len(self.rows))
+        self.assertEqual(798, len(self.rows))
         self.assertIn("Assets/Editor/GameplayPlacementCombatSmokeTest.cs", self.by_path)
+        self.assertIn("Assets/Editor/OnlineNetworkReconnectCredentialStoreTests.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs", self.by_path)
+        self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs", self.by_path)
         self.assertIn("Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs", self.by_path)
         self.assertIn("Assets/Editor/FrontendCatalogSceneMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/LanNetworkSmokeArchitectureMigration.cs", self.by_path)

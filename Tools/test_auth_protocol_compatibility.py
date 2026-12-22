@@ -26,6 +26,7 @@ class AuthProtocolCompatibilityTests(unittest.TestCase):
         cls.protocol = (ROOT / "Assets/Scripts/03_Multiplayer/Messages/OnlineAuthProtocol.cs").read_text(encoding="utf-8")
         cls.player_info = (ROOT / "Assets/Scripts/03_Multiplayer/Messages/PlayerInfo.cs").read_text(encoding="utf-8")
         cls.server = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs").read_text(encoding="utf-8")
+        cls.reconnect_store = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs").read_text(encoding="utf-8")
         cls.client = (ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs").read_text(encoding="utf-8")
         cls.document = (ROOT / "MULTIPLAYER_AUTH_PROTOCOL.md").read_text(encoding="utf-8")
 
@@ -48,11 +49,15 @@ class AuthProtocolCompatibilityTests(unittest.TestCase):
 
     def test_reconnect_requires_current_version_and_token_not_legacy_numeric_code(self):
         validate = method_body(self.server, "private bool HasValidReconnectToken(")
-        self.assertIn("info.AuthProtocolVersion != OnlineAuthProtocol.CurrentVersion", validate)
-        self.assertIn("string.IsNullOrEmpty(info.ReconnectToken)", validate)
-        self.assertIn("credential.ExpiresAt", validate)
-        self.assertIn("FixedTimeEquals", validate)
+        self.assertIn("info.AuthProtocolVersion", validate)
+        self.assertIn("ReconnectCredentials.HasValidToken", validate)
         self.assertNotIn("ReCntCode", validate)
+        arguments = method_body(self.reconnect_store, "private bool HasValidTokenArguments(")
+        self.assertIn("protocolVersion == expectedProtocolVersion", arguments)
+        self.assertIn("!string.IsNullOrEmpty(token)", arguments)
+        credential_check = method_body(self.reconnect_store, "private bool HasValidToken(string playerName, string token, float now)")
+        self.assertIn("now >= credential.ExpiresAt", credential_check)
+        self.assertIn("FixedTimeEquals", credential_check)
         self.assertIn("ReconnectToken = string.Empty", self.server)
         self.assertIn("public int AuthProtocolVersion", self.player_info)
         self.assertIn("public string ReconnectToken", self.player_info)
