@@ -52,13 +52,13 @@ public sealed class ReconnectCredentialStore
     }
 
     /// <summary>Starts the reconnect window when the transport reports a disconnect.</summary>
-    public void StartExpiry(string playerName)
+    public bool StartExpiry(string playerName)
     {
         if (string.IsNullOrWhiteSpace(playerName) ||
             !credentials.TryGetValue(playerName, out Credential credential) ||
             credential == null)
         {
-            return;
+            return false;
         }
 
         float now;
@@ -75,6 +75,7 @@ public sealed class ReconnectCredentialStore
         }
 
         credential.ExpiresAt = now + lifetimeSeconds;
+        return true;
     }
 
     public bool HasValidToken(string playerName, int protocolVersion, string token)

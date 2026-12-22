@@ -48,7 +48,8 @@ public static class ReconnectCredentialStoreBehaviorTests
         TestDefaultRandomSourceAndClearLifecycle();
         TestNonFiniteClockFailsClosed();
         TestDisconnectExpiryRemovesCredentialWhenClockIsInvalid();
-        Console.WriteLine("ReconnectCredentialStore behavior PASS: 9 scenarios, " + assertionCount + " assertions.");
+        TestMissingCredentialDoesNotStartReconnectWindow();
+        Console.WriteLine("ReconnectCredentialStore behavior PASS: 10 scenarios, " + assertionCount + " assertions.");
     }
 
     public static int Main(string[] args)
@@ -117,7 +118,7 @@ public static class ReconnectCredentialStoreBehaviorTests
         ReconnectCredentialStore store = new ReconnectCredentialStore(
             delegate { return now; }, 1, Sequence(Bytes(5)));
         string token = store.IssueConnected("Carol");
-        store.StartExpiry("Carol");
+        Assert(store.StartExpiry("Carol"), "Existing credential must accept its disconnect expiry.");
 
         now = 299.999f;
         Assert(store.HasValidToken("Carol", 1, token), "Token must remain valid immediately before expiry.");
@@ -142,7 +143,7 @@ public static class ReconnectCredentialStoreBehaviorTests
         ReconnectCredentialStore store = new ReconnectCredentialStore(
             clock, 1, Sequence(Bytes(6), Bytes(7)));
         string original = store.IssueConnected("Dana");
-        store.StartExpiry("Dana");
+        Assert(store.StartExpiry("Dana"), "Rotation test must successfully start the reconnect window.");
 
         string rotated;
         Assert(store.TryConsume("Dana", 1, original, out rotated),
@@ -252,5 +253,11 @@ public static class ReconnectCredentialStoreBehaviorTests
             "credentials", BindingFlags.Instance | BindingFlags.NonPublic);
         IDictionary credentials = (IDictionary)credentialsField.GetValue(store);
         Assert(!credentials.Contains("Ivan"), "Invalid disconnect clock must remove the infinite-lifetime credential.");
+    }
+
+    private static void TestMissingCredentialDoesNotStartReconnectWindow()
+    {
+        ReconnectCredentialStore store = new ReconnectCredentialStore(delegate { return 0f; }, 1);
+        Assert(!store.StartExpiry("NoCredential"), "A player without a credential must not enter the reconnect window.");
     }
 }

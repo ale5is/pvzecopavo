@@ -88,7 +88,7 @@ public class OnlineNetworkReconnectCredentialStoreTests
         ReconnectCredentialStore store = new ReconnectCredentialStore(
             delegate { return now; }, 1, Sequence(Bytes(4)));
         string token = store.IssueConnected("Carol");
-        store.StartExpiry("Carol");
+        Assert.IsTrue(store.StartExpiry("Carol"));
 
         now = 299.999f;
         Assert.IsTrue(store.HasValidToken("Carol", 1, token));
@@ -112,7 +112,7 @@ public class OnlineNetworkReconnectCredentialStoreTests
         ReconnectCredentialStore store = new ReconnectCredentialStore(
             clock, 1, Sequence(Bytes(5), Bytes(6)));
         string original = store.IssueConnected("Dana");
-        store.StartExpiry("Dana");
+        Assert.IsTrue(store.StartExpiry("Dana"));
 
         string rotated;
         Assert.IsTrue(store.TryConsume("Dana", 1, original, out rotated));
@@ -195,5 +195,12 @@ public class OnlineNetworkReconnectCredentialStoreTests
         FieldInfo credentialsField = typeof(ReconnectCredentialStore).GetField(
             "credentials", BindingFlags.Instance | BindingFlags.NonPublic);
         Assert.IsFalse(((IDictionary)credentialsField.GetValue(store)).Contains("Ivan"));
+    }
+
+    [Test]
+    public void MissingCredentialCannotEnterReconnectWindow()
+    {
+        ReconnectCredentialStore store = new ReconnectCredentialStore(delegate { return 0f; }, 1);
+        Assert.IsFalse(store.StartExpiry("NoCredential"));
     }
 }

@@ -2435,13 +2435,19 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
                 return;
             }
 
+            if (!StartReconnectTokenExpiry(player.Name))
+            {
+                // Without a usable expiry deadline, do not advertise a player
+                // as reconnectable after their credential has been removed.
+                RemoveDone(player);
+                return;
+            }
+
             if (!reConnectPlayer.Any(
                     p => p?.Name == player.Name))
             {
                 reConnectPlayer.Add(player);
             }
-
-            StartReconnectTokenExpiry(player.Name);
 
             ReConnect.Instance?.OpenInit(false);
             ReConnectListChange();
@@ -2741,16 +2747,17 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
         }
     }
 
-    private void StartReconnectTokenExpiry(string playerName)
+    private bool StartReconnectTokenExpiry(string playerName)
     {
         try
         {
-            reconnectCredentialStore?.StartExpiry(playerName);
+            return ReconnectCredentials.StartExpiry(playerName);
         }
         catch (InvalidOperationException exception)
         {
             ReconnectCredentials.Remove(playerName);
             Debug.LogError("[OnlineNetworkServer] Reconnect token expiry failed: " + exception.GetType().Name);
+            return false;
         }
     }
 

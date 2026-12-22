@@ -202,13 +202,19 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         self.assertIn("catch (PlatformNotSupportedException exception)", issue)
         self.assertIn("ReconnectCredentials.Remove(playerName)", issue)
         self.assertIn("return string.Empty", issue)
-        expiry = method_body(self.server, "private void StartReconnectTokenExpiry(")
-        self.assertIn("reconnectCredentialStore?.StartExpiry(playerName)", expiry)
+        expiry = method_body(self.server, "private bool StartReconnectTokenExpiry(")
+        self.assertIn("return ReconnectCredentials.StartExpiry(playerName)", expiry)
         self.assertIn("catch (InvalidOperationException exception)", expiry)
         self.assertIn("ReconnectCredentials.Remove(playerName)", expiry)
-        store_expiry = method_body(self.reconnect_store, "public void StartExpiry(")
+        self.assertIn("return false", expiry)
+        store_expiry = method_body(self.reconnect_store, "public bool StartExpiry(")
         self.assertIn("catch (InvalidOperationException)", store_expiry)
         self.assertIn("credentials.Remove(playerName)", store_expiry)
+        self.assertIn("return false", store_expiry)
+        self.assertIn("return true", store_expiry)
+        self.assertIn("if (!StartReconnectTokenExpiry(player.Name))", disconnect)
+        self.assertLess(disconnect.index("if (!StartReconnectTokenExpiry(player.Name))"),
+                        disconnect.index("reConnectPlayer.Add(player)"))
 
         validate = method_body(self.server, "private bool HasValidReconnectToken(")
         self.assertIn("ReconnectCredentials.HasValidToken", validate)
@@ -287,8 +293,10 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         in_game = disconnect.index("if (LVManager.Instance?.InGame == true)")
         expiry_start = disconnect.index("StartReconnectTokenExpiry(player.Name)")
         self.assertLess(in_game, expiry_start)
-        self.assertIn("reconnectCredentialStore?.StartExpiry(playerName)",
-                      method_body(self.server, "private void StartReconnectTokenExpiry("))
+        expiry_failure = disconnect[disconnect.index("if (!StartReconnectTokenExpiry"):disconnect.index("if (!reConnectPlayer.Any")]
+        self.assertIn("RemoveDone(player)", expiry_failure)
+        self.assertIn("return", expiry_failure)
+        self.assertLess(expiry_start, disconnect.index("reConnectPlayer.Add(player)"))
         self.assertIn("reconnectCredentialStore?.Remove(player.Name)",
                       method_body(self.server, "private void RemoveDone("))
 
