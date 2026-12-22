@@ -1,10 +1,10 @@
 # Scene rebuild dependency matrix
 
-Generated from the current exact Unity scene-reference graph for all 13 scene files (20-12-2026, refreshed after UIManager legacy-binding, Shovel, Chooser, BackPanel and Battle-entry adapter moves). The graph covers the 12 nonempty scenes; level0 is intentionally empty and remains enabled as the compatibility/entry scene. This matrix is a migration gate, not a move script. Source evidence: AuditReports/40-canvas-script-field-dependency-audit.csv, 41-canvas-cross-subtree-dependency-summary.csv, 42-scene-reference-graph.csv, 43-scene-component-fileid-index.csv, 44-scene-unityevent-exact-index.csv, 45-scene-object-reference-edges.csv, 46-scene-root-dependency-summary.csv and 47-canvas-subtree-exact-dependency-summary.csv.
+Generated from the current exact Unity scene-reference graph for all 13 scene files (21-12-2026, refreshed after the four connection-form presenters were split onto the existing Canvas). The graph covers the 12 nonempty scenes; level0 is intentionally empty and remains enabled as the compatibility/entry scene. This matrix is a migration gate, not a move script. Source evidence: AuditReports/40-canvas-script-field-dependency-audit.csv, 41-canvas-cross-subtree-dependency-summary.csv, 42-scene-reference-graph.csv, 43-scene-component-fileid-index.csv, 44-scene-unityevent-exact-index.csv, 45-scene-object-reference-edges.csv, 46-scene-root-dependency-summary.csv and 47-canvas-subtree-exact-dependency-summary.csv.
 
 ## Root-to-root dependencies
 
-The refreshed exact graph contains **39 root-to-root dependency groups** across 12 nonempty scenes. It has **3 directed cross-root pairs and 11 serialized edges**. There are **36 scene root GameObjects and 1,637 scene GameObjects**. The graph contains **13,217 rows and 9,298 scene-object edges**, plus 3,915 asset references. No serialized object-reference edges cross scene boundaries. All 29 original level0 roots are extracted (**29/29, 100%**); level0 has no remaining GameObjects and is retained only as an enabled compatibility/entry scene. Eleven scenes are enabled in Build Settings; PrototypeStaging and InputDebugTools are non-runtime support scenes.
+The refreshed exact graph contains **39 root-to-root dependency groups** across 12 nonempty scenes. It has **3 directed cross-root pairs and 11 serialized edges**. There are **36 scene root GameObjects and 1,643 scene GameObjects**. The graph contains **13,259 rows and 9,332 scene-object edges**, plus 3,923 asset references, three built-in references and one pre-existing unresolved object-reference row. No serialized object-reference edges cross scene boundaries. All 29 original level0 roots are extracted (**29/29, 100%**); level0 has no remaining GameObjects and is retained only as an enabled compatibility/entry scene. Eleven scenes are enabled in Build Settings; PrototypeStaging and InputDebugTools are non-runtime support scenes.
 
 Current ownership: Boot owns GameManager, SwfManager and the persistent loading Canvas; CoreServices owns AudioManager and the shared NormalSprite catalog facade; WorldRuntime owns MapManager, CobCannonTarget and LvItemManager; GameplayWorld owns the five-component Managers gameplay composition root, a dedicated PlayerManager root, BlockSprite and the independent GlobalEffectStateService; CameraPresentation owns Main Camera and its camera-relative presentation subtree; GameplayUI owns Canvas/HUD; GameplayEffects owns Hammer; PrototypeStaging owns New and TallNut_1; InputDebugTools owns debug; FrontendCatalog, Multiplayer and WorldLighting retain their extracted domains.
 
@@ -22,7 +22,7 @@ Main Camera remains one scene root with its original 47-GameObject camera-relati
 
 ## Canvas subtree crossings
 
-The current property-level field audit resolves **22 unique directed subtree pairs and 22 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
+The current property-level field audit resolves **19 unique directed subtree pairs and 19 candidate edges** (including `<CanvasRoot>` as the source owner). These are remaining script-owned serialized field bindings; completed adapters and removed fields are no longer counted. The current exact scene graph and Canvas instance counts are in reports 42 through 47.
 
 | Source subtree | Target subtree | Candidate edges | Migration concern |
 |---|---|---:|---|
@@ -55,8 +55,8 @@ The following entries record both unresolved ambiguities and completed binding d
 
 Resolved: `BattleEntryPresentationAdapter` on inactive `Canvas/Battle` owns the Battle root through `gameObject` and the original `LastStandBtn` child through its `lastStandButton` field. `UIManager.BattleUI` and `UIManager.LastStandBtn` are read-only properties backed by the cached inactive-inclusive provider; neither is a serialized Canvas-root edge.
 
-- Resolved in applied migration batch 9: LAN and Relay host password fields now have separate exact component references in `MultiplayerConnectionFormsAdapter` (`1570423566` and `1100387161`).
-- Resolved in applied migration batch 9: LAN and Relay join password fields now have separate exact component references in `MultiplayerConnectionFormsAdapter` (`112486459` and `705957819`).
+- Resolved in applied migration batch 10: LAN and Relay host password fields now have separate exact component references in `LocalHostConnectionFormPresenter` (`1570423566`) and `RelayHostConnectionFormPresenter` (`1100387161`).
+- Resolved in applied migration batch 10: LAN and Relay join password fields now have separate exact component references in `LocalJoinConnectionFormPresenter` (`112486459`) and `RelayJoinConnectionFormPresenter` (`705957819`).
 - `Battle/SeedChooser/StartButton.StartText` and `Battle/ZombieChooser/StartButton.StartText` each match six candidate text objects.
 - Resolved: the two `ChooserPresentationAdapter` targets are now internal to Battle. Component `196579837` lives on inactive Battle GO `1153`; `UIManager.Awake` discovers it with `GetComponentsInChildren<MonoBehaviour>(true)`, and the lifecycle-neutral adapter continues to serve the Almanac while inactive.
 - Resolved: `UIFocusOverlayAdapter` component `196579831` lives on inactive BackPanel GO `1243`; UIManager discovers it through the inactive-inclusive hierarchy scan and retains the cached provider while Close deactivates BackPanel.
@@ -158,6 +158,23 @@ Public-IP lookup now belongs entirely to `MultiplayerSessionService`: it owns th
 The Editor migration compared all form subtree GlobalObjectIds and the eight persistent Button UnityEvents before/after save/reopen. `ProjectAuditRunner` now validates the serialized form/service references, Button/Image/TMP code-presentation binding, exact component IDs and Preview Scene integration cases. The exact ownership report is `58-multiplayer-connection-forms-bindings.csv`; the Unity map/summary are `MultiplayerConnectionArchitecture-migration-map.csv` and `MultiplayerConnectionArchitecture-migration-summary.md`. The Canvas script-owned subtree field graph is now 26 pairs/52 edges because the previously name-ambiguous password fields are represented by their exact, separate component references. No prefab contained `MultiplayerUI`; no prefab or hierarchy was moved.
 
 Unity Editor 2022.3.62f3 full-project validation and Preview Scene smoke tests pass; the scene SHA-256 remained unchanged during the read-only audit. The Preview Scene explicitly toggles service enabled state and invokes the lifecycle callbacks because edit-mode preview does not execute ordinary Play Mode lifecycle; it also invokes the client destruction cleanup directly. These tests do not substitute for runtime Play Mode ordering. The full Python suite passes 205/205. No live Relay service, LAN session, standalone Player build or gameplay connection was run. Actual Play Mode connection/disconnection, profile state and visual status feedback remain unverified; the current scene has no status text targets.
+
+## Applied migration batch 10: split the four connection-form presenters
+
+On 2026-12-21, the 13 original root/input bindings were moved from `MultiplayerConnectionFormsAdapter` to four passive presenters on the same active Canvas GameObject `914`. No form root, child, Transform, GameObject, prefab, or persistent UnityEvent target was added or moved. The four component fileIDs are `196579900` (LocalHost), `196579901` (LocalJoin), `196579902` (RelayHost), and `196579903` (RelayJoin).
+
+| Presenter | Existing root fileID | Existing input component fileIDs |
+|---|---:|---|
+| `LocalHostConnectionFormPresenter` | `160702175` | Address `2118488488`, port `1339219824`, password `1570423566` |
+| `LocalJoinConnectionFormPresenter` | `1451` | Address `1994178970`, port `1855897975`, password `112486459` |
+| `RelayHostConnectionFormPresenter` | `1910760105` | Password `1100387161` |
+| `RelayJoinConnectionFormPresenter` | `1450873265` | Code `1303685558`, password `705957819` |
+
+`MultiplayerConnectionFormsAdapter` remains on Canvas as component `196579834`, but is now only the compatibility facade/navigation coordinator. It references the four presenters and preserves `IMultiplayerConnectionForms`, `defaultPort=7777`, initialization order, hide-all order, form-specific reset behavior, LAN port parsing and null-safe fallback behavior. The presenters remain enabled while their form roots are inactive; none declares lifecycle callbacks, starts coroutines, registers listeners, or accesses network/session services. All four optional status TMP references remain null, as the original hierarchies contain no status text objects. `MultiplayerUI` (`196579827`), `MultiplayerSessionService` (`196579833`), `MultiplayerConnectionFeedbackAdapter` (`196579835`) and all eight persistent Button UnityEvents are unchanged.
+
+The baseline identity sets are pinned by the Python contract: **1,062 GameObjects and 1,062 Transform/RectTransform components**, with identical sorted fileID hashes before and after the split. The component index now contains 3,658 component rows (four more than before); the 13 root/input edges are owned by the four presenters, not duplicated on the coordinator. The exact binding report is `58-multiplayer-connection-forms-bindings.csv`; Unity Editor migration map/summary record the four Canvas GlobalObjectIds.
+
+Validation on 2026-12-21: Unity 2022.3.62f3 `SceneOwnershipReferenceAudit` and `MultiplayerConnectionArchitectureMigration.ValidateCurrentProject` PASS; Unity EditMode Test Runner **1/1 PASS**, including a no-presenter fallback PreviewScene; Python suite **963/963 PASS**; `compileall Tools` and `git diff --check` PASS. The exact graph reports one existing missing SWF reference; no new missing presenter bindings. Live LAN/Relay sessions, visual feedback and full Play Mode navigation were not run.
 
 ## Superseded intermediate implementation
 

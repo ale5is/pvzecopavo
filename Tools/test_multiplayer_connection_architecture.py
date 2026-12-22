@@ -73,12 +73,14 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         self.assertIn("MultiplayerCodePresentationRegistry.Current", self.ui)
         self.assertNotIn("codePresentationComponent", self.ui)
 
-    def test_forms_adapter_owns_four_roots_nine_inputs_and_optional_status_targets(self):
-        for field in ("localHostRoot", "localHostAddressInput", "localHostPortInput", "localHostPasswordInput",
-                      "localJoinRoot", "localJoinAddressInput", "localJoinPortInput", "localJoinPasswordInput",
-                      "relayHostRoot", "relayHostPasswordInput", "relayJoinRoot", "relayJoinCodeInput",
-                      "relayJoinPasswordInput"):
-            self.assertIn(f"private GameObject {field};", self.forms) if field.endswith("Root") else self.assertIn(field, self.forms)
+    def test_forms_adapter_is_the_four_presenter_compatibility_coordinator(self):
+        for presenter, field in (
+            ("LocalHostConnectionFormPresenter", "localHostPresenter"),
+            ("LocalJoinConnectionFormPresenter", "localJoinPresenter"),
+            ("RelayHostConnectionFormPresenter", "relayHostPresenter"),
+            ("RelayJoinConnectionFormPresenter", "relayJoinPresenter"),
+        ):
+            self.assertIn(f"[SerializeField] private {presenter} {field};", self.forms)
         self.assertIn("void Initialize()", self.forms)
         self.assertIn("void Show(MultiplayerConnectionForm form)", self.forms)
         self.assertIn("LocalHostConnectionInput ReadLocalHost()", self.forms)
@@ -86,7 +88,9 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         self.assertIn("RelayJoinConnectionInput ReadRelayJoin()", self.forms)
         self.assertIn("bool TryGetPort(MultiplayerConnectionForm form, out int port)", self.forms)
         self.assertIn("SetLocalHostAddressIfEmpty", self.forms)
-        self.assertEqual(4, self.forms.count("[SerializeField] private TMP_Text"))
+        self.assertNotIn("TMP_InputField", self.forms)
+        self.assertNotIn("TMP_Text", self.forms)
+        self.assertIn("[SerializeField] private int defaultPort = 7777;", self.forms)
         self.assertIn("public enum MultiplayerConnectionForm", self.forms_contract)
 
     def test_session_service_is_the_only_runtime_connection_to_network_and_http_services(self):
@@ -270,16 +274,27 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
             rows = list(csv.DictReader(stream))
         bound = {row["property_path"]: row["target_file_id"] for row in rows if row["target_file_id"] != "0"}
         self.assertEqual({
-            "localHostRoot": "160702175", "localHostAddressInput": "2118488488",
-            "localHostPortInput": "1339219824", "localHostPasswordInput": "1570423566",
-            "localJoinRoot": "1451", "localJoinAddressInput": "1994178970",
-            "localJoinPortInput": "1855897975", "localJoinPasswordInput": "112486459",
-            "relayHostRoot": "1910760105", "relayHostPasswordInput": "1100387161",
-            "relayJoinRoot": "1450873265", "relayJoinCodeInput": "1303685558",
-            "relayJoinPasswordInput": "705957819"
+            "LocalHostConnectionFormPresenter.root": "160702175",
+            "LocalHostConnectionFormPresenter.addressInput": "2118488488",
+            "LocalHostConnectionFormPresenter.portInput": "1339219824",
+            "LocalHostConnectionFormPresenter.passwordInput": "1570423566",
+            "LocalJoinConnectionFormPresenter.root": "1451",
+            "LocalJoinConnectionFormPresenter.addressInput": "1994178970",
+            "LocalJoinConnectionFormPresenter.portInput": "1855897975",
+            "LocalJoinConnectionFormPresenter.passwordInput": "112486459",
+            "RelayHostConnectionFormPresenter.root": "1910760105",
+            "RelayHostConnectionFormPresenter.passwordInput": "1100387161",
+            "RelayJoinConnectionFormPresenter.root": "1450873265",
+            "RelayJoinConnectionFormPresenter.codeInput": "1303685558",
+            "RelayJoinConnectionFormPresenter.passwordInput": "705957819",
         }, bound)
         null_status = {row["property_path"] for row in rows if row["target_file_id"] == "0"}
-        self.assertEqual({"localHostStatusText", "localJoinStatusText", "relayHostStatusText", "relayJoinStatusText"}, null_status)
+        self.assertEqual({
+            "LocalHostConnectionFormPresenter.statusText",
+            "LocalJoinConnectionFormPresenter.statusText",
+            "RelayHostConnectionFormPresenter.statusText",
+            "RelayJoinConnectionFormPresenter.statusText",
+        }, null_status)
 
     def test_scene_owned_session_feedback_and_code_adapters_are_bound_to_canvas(self):
         report = ROOT / "AuditReports/59-multiplayer-connection-service-bindings.csv"
@@ -329,6 +344,8 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
             for row in status_texts
         ))
         migration = (ROOT / "Assets/Editor/MultiplayerConnectionArchitectureMigration.cs").read_text(encoding="utf-8")
+        self.assertIn("ValidateConnectionFormPresenterBindings", migration)
+        self.assertIn("VerifyConnectionFormsPreviewContract", migration)
         self.assertIn("CapturePersistentEvents", migration)
         self.assertIn("CaptureSerializedObjectState", migration)
         self.assertIn("CaptureCodePresentationState", migration)

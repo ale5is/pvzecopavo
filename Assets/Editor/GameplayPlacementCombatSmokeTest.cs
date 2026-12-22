@@ -967,7 +967,17 @@ public sealed class GameplayPlacementCombatSmokeTest
                             .FirstOrDefault())
                         .ToArray()
                 })
-                .Where(candidate => candidate.TargetGrids.All(grid => grid != null))
+                .Where(candidate => candidate.TargetGrids.All(grid => grid != null) &&
+                    candidate.TargetGrids.Select((targetGrid, index) => new
+                    {
+                        Line = candidate.PlantGrid.Point.y + index - 1,
+                        TargetGrid = targetGrid
+                    }).All(lane => map.GridList
+                        .Where(corridorGrid => corridorGrid != null &&
+                            corridorGrid.Point.y == lane.Line &&
+                            corridorGrid.Position.x > candidate.PlantGrid.Position.x + 0.2f &&
+                            corridorGrid.Position.x <= lane.TargetGrid.Position.x)
+                        .All(corridorGrid => corridorGrid.CurrPlantBase == null)))
                 .OrderBy(candidate => candidate.PlantGrid.Position.x)
                 .FirstOrDefault();
 
@@ -1092,6 +1102,80 @@ public sealed class GameplayPlacementCombatSmokeTest
                 "ThreePeater middle-lane Pea must retain its production +0.2 launch offset.");
             Assert.AreEqual(plant.transform.position.y - 0.12f, volley[2].transform.position.y, 0.01f,
                 "ThreePeater upper-lane Pea must retain its production -0.12 launch offset.");
+
+            Assert.Greater(Time.timeScale, 0f,
+                "ThreePeater trajectory smoke requires positive Time.timeScale; the test must not change global time.");
+            Pea lowerPea = volley[0];
+            Pea middlePea = volley[1];
+            Pea upperPea = volley[2];
+            float upperStartY = upperPea.transform.position.y;
+            float middleStartY = middlePea.transform.position.y;
+            float lowerStartY = lowerPea.transform.position.y;
+            bool[] originalTargetColliderStates = spawnedTargets
+                .Select(target => target.collider2d.enabled)
+                .ToArray();
+            string[] isolatedProjectileTags = { "Wall", "Obstacle", "Torchwood", "ZombieTorch" };
+            Collider2D[] mapProjectileBlockers = map.GetComponentsInChildren<Collider2D>(true)
+                .Where(collider => collider != null && isolatedProjectileTags.Any(collider.CompareTag))
+                .ToArray();
+            bool[] originalMapProjectileBlockerStates = mapProjectileBlockers
+                .Select(collider => collider.enabled)
+                .ToArray();
+            bool trajectoryComplete = false;
+            float trajectoryStartRealtime = Time.realtimeSinceStartup;
+            float trajectoryDeadline = trajectoryStartRealtime + 5f;
+            try
+            {
+                foreach (ZombieBase target in spawnedTargets)
+                    target.collider2d.enabled = false;
+                foreach (Collider2D blocker in mapProjectileBlockers)
+                    blocker.enabled = false;
+                Physics2D.SyncTransforms();
+
+                while (!trajectoryComplete && Time.realtimeSinceStartup < trajectoryDeadline)
+                {
+                    yield return null;
+                    trajectoryComplete = lowerPea.transform.position.y >= lowerStartY + 1.4f &&
+                        upperPea.transform.position.y <= upperStartY - 1.1f;
+                }
+
+                Assert.IsTrue(trajectoryComplete,
+                    "ThreePeater outer Peas did not complete their +1.4/-1.1 vertical trajectories within 5 realtime seconds; " +
+                    "lowerDelta=" + (lowerPea.transform.position.y - lowerStartY) +
+                    ", upperDelta=" + (upperPea.transform.position.y - upperStartY) +
+                    ", elapsedRealtime=" + (Time.realtimeSinceStartup - trajectoryStartRealtime) +
+                    ", timeScale=" + Time.timeScale + ".");
+                Assert.AreEqual(middleStartY, middlePea.transform.position.y, 0.01f,
+                    "ThreePeater middle-lane Pea must not receive outer-shot vertical movement.");
+                Assert.IsTrue(lowerPea.gameObject.activeInHierarchy,
+                    "ThreePeater lower-lane +1.4 outer Pea became inactive before its trajectory was verified.");
+                Assert.IsTrue(upperPea.gameObject.activeInHierarchy,
+                    "ThreePeater upper-lane -1.1 outer Pea became inactive before its trajectory was verified.");
+                Assert.IsFalse((bool)peaHit.GetValue(lowerPea),
+                    "ThreePeater lower-lane +1.4 outer Pea was hit before its trajectory was verified.");
+                Assert.IsFalse((bool)peaHit.GetValue(upperPea),
+                    "ThreePeater upper-lane -1.1 outer Pea was hit before its trajectory was verified.");
+            }
+            finally
+            {
+                try
+                {
+                    for (int index = 0; index < spawnedTargets.Count; index++)
+                        spawnedTargets[index].collider2d.enabled = originalTargetColliderStates[index];
+                }
+                finally
+                {
+                    try
+                    {
+                        for (int index = 0; index < mapProjectileBlockers.Length; index++)
+                            mapProjectileBlockers[index].enabled = originalMapProjectileBlockerStates[index];
+                    }
+                    finally
+                    {
+                        Physics2D.SyncTransforms();
+                    }
+                }
+            }
 
             for (int index = 0; index < volley.Length; index++)
             {

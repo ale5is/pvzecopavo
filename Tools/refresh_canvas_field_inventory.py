@@ -35,68 +35,68 @@ MIGRATIONS = [
         "target_local_id": "205016629",
     },
     {
-        "old_source": ("MultiplayerUI", "hostCanvas"),
-        "new_source": ("MultiplayerConnectionFormsAdapter", "localHostRoot"),
+        "old_source": ("MultiplayerConnectionFormsAdapter", "localHostRoot"),
+        "new_source": ("LocalHostConnectionFormPresenter", "root"),
         "target_type": "UnityEngine.GameObject", "target_path": "Canvas/HostGameC", "target_local_id": "160702175",
     },
     {
-        "old_source": ("MultiplayerUI", "hostIPInput"),
-        "new_source": ("MultiplayerConnectionFormsAdapter", "localHostAddressInput"),
+        "old_source": ("MultiplayerConnectionFormsAdapter", "localHostAddressInput"),
+        "new_source": ("LocalHostConnectionFormPresenter", "addressInput"),
         "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/HostGameC/HostGame/HostIPInputField(TMP)", "target_local_id": "2118488488",
     },
     {
-        "old_source": ("MultiplayerUI", "hostPortInput"),
-        "new_source": ("MultiplayerConnectionFormsAdapter", "localHostPortInput"),
+        "old_source": ("MultiplayerConnectionFormsAdapter", "localHostPortInput"),
+        "new_source": ("LocalHostConnectionFormPresenter", "portInput"),
         "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/HostGameC/HostGame/HostPortInputField(TMP)", "target_local_id": "1339219824",
     },
     {
-        "old_source": ("MultiplayerUI", "hostPasswordInput"),
-        "new_source": ("MultiplayerConnectionFormsAdapter", "localHostPasswordInput"),
+        "old_source": ("MultiplayerConnectionFormsAdapter", "localHostPasswordInput"),
+        "new_source": ("LocalHostConnectionFormPresenter", "passwordInput"),
         "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/HostGameC/HostGame/HostPassInputField(TMP)", "target_local_id": "1570423566",
     },
     {
-        "old_source": ("MultiplayerUI", "joinCanvas"),
-        "new_source": ("MultiplayerConnectionFormsAdapter", "localJoinRoot"),
+        "old_source": ("MultiplayerConnectionFormsAdapter", "localJoinRoot"),
+        "new_source": ("LocalJoinConnectionFormPresenter", "root"),
         "target_type": "UnityEngine.GameObject", "target_path": "Canvas/JoinGameLoc", "target_local_id": "1451",
     },
     {
-        "old_source": ("MultiplayerUI", "joinIPInput"),
-        "new_source": ("MultiplayerConnectionFormsAdapter", "localJoinAddressInput"),
+        "old_source": ("MultiplayerConnectionFormsAdapter", "localJoinAddressInput"),
+        "new_source": ("LocalJoinConnectionFormPresenter", "addressInput"),
         "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/JoinGameLoc/JoinGame/JoinIPInputField(TMP)", "target_local_id": "1994178970",
     },
     {
-        "old_source": ("MultiplayerUI", "joinPortInput"),
-        "new_source": ("MultiplayerConnectionFormsAdapter", "localJoinPortInput"),
+        "old_source": ("MultiplayerConnectionFormsAdapter", "localJoinPortInput"),
+        "new_source": ("LocalJoinConnectionFormPresenter", "portInput"),
         "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/JoinGameLoc/JoinGame/JoinPortInputField(TMP)", "target_local_id": "1855897975",
     },
     {
-        "old_source": ("MultiplayerUI", "joinPasswordInput"),
-        "new_source": ("MultiplayerConnectionFormsAdapter", "localJoinPasswordInput"),
+        "old_source": ("MultiplayerConnectionFormsAdapter", "localJoinPasswordInput"),
+        "new_source": ("LocalJoinConnectionFormPresenter", "passwordInput"),
         "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/JoinGameLoc/JoinGame/JoinPassInputField(TMP)", "target_local_id": "112486459",
     },
     {
-        "old_source": ("MultiplayerUI", "relayHostCanvas"),
-        "new_source": ("MultiplayerConnectionFormsAdapter", "relayHostRoot"),
+        "old_source": ("MultiplayerConnectionFormsAdapter", "relayHostRoot"),
+        "new_source": ("RelayHostConnectionFormPresenter", "root"),
         "target_type": "UnityEngine.GameObject", "target_path": "Canvas/HostGameOnline", "target_local_id": "1910760105",
     },
     {
-        "old_source": ("MultiplayerUI", "relayHostPasswordInput"),
-        "new_source": ("MultiplayerConnectionFormsAdapter", "relayHostPasswordInput"),
+        "old_source": ("MultiplayerConnectionFormsAdapter", "relayHostPasswordInput"),
+        "new_source": ("RelayHostConnectionFormPresenter", "passwordInput"),
         "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/HostGameOnline/HostGame/HostPassInputField(TMP)", "target_local_id": "1100387161",
     },
     {
-        "old_source": ("MultiplayerUI", "relayJoinCanvas"),
-        "new_source": ("MultiplayerConnectionFormsAdapter", "relayJoinRoot"),
+        "old_source": ("MultiplayerConnectionFormsAdapter", "relayJoinRoot"),
+        "new_source": ("RelayJoinConnectionFormPresenter", "root"),
         "target_type": "UnityEngine.GameObject", "target_path": "Canvas/JoinGameOnline", "target_local_id": "1450873265",
     },
     {
-        "old_source": ("MultiplayerUI", "relayJoinCodeInput"),
-        "new_source": ("MultiplayerConnectionFormsAdapter", "relayJoinCodeInput"),
+        "old_source": ("MultiplayerConnectionFormsAdapter", "relayJoinCodeInput"),
+        "new_source": ("RelayJoinConnectionFormPresenter", "codeInput"),
         "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/JoinGameOnline/JoinGame/JoinCodeInputField(TMP)", "target_local_id": "1303685558",
     },
     {
-        "old_source": ("MultiplayerUI", "relayJoinPasswordInput"),
-        "new_source": ("MultiplayerConnectionFormsAdapter", "relayJoinPasswordInput"),
+        "old_source": ("MultiplayerConnectionFormsAdapter", "relayJoinPasswordInput"),
+        "new_source": ("RelayJoinConnectionFormPresenter", "passwordInput"),
         "target_type": "TMPro.TMP_InputField", "target_path": "Canvas/JoinGameOnline/JoinGame/JoinPassInputField(TMP)", "target_local_id": "705957819",
     },
     {
@@ -1069,6 +1069,10 @@ def refresh_text(raw_inventory, graph_rows):
         expected = refreshed_row(exact[0], migration)
         if len(old_indices) == 1 and not new_indices:
             replacements[old_indices[0]] = expected
+        elif len(old_indices) == 1 and len(new_indices) == 1:
+            if parsed_rows[new_indices[0]] != expected:
+                replacements[new_indices[0]] = expected
+            removed_indices.add(old_indices[0])
         elif not old_indices and len(new_indices) == 1:
             if parsed_rows[new_indices[0]] != expected:
                 existing = dict(parsed_rows[new_indices[0]])
@@ -1077,6 +1081,8 @@ def refresh_text(raw_inventory, graph_rows):
                     replacements[new_indices[0]] = expected
                 else:
                     raise ValueError("Canvas field inventory has a stale extracted-owner row: %r" % (new_source,))
+        elif not old_indices and not new_indices:
+            appended_rows.append(expected)
         else:
             raise ValueError("Canvas field inventory has duplicate, missing or mixed ownership rows: %r" % (new_source,))
 

@@ -73,7 +73,45 @@ def main() -> None:
     canvas = re.search(r"(?ms)^--- !u!1 &914\n.*?(?=^--- !u!|\Z)", text)
     if not canvas:
         raise ValueError("Canvas GameObject 914 is missing")
-    for component_id in (forms_id, service_id, feedback_id, code_adapter_id):
+    presenter_specs = (
+        ("localHostPresenter", "LocalHostConnectionFormPresenter", "Assets/Scripts/05_UI/LocalHostConnectionFormPresenter.cs", (
+            ("root", 160702175, "GameObject"),
+            ("addressInput", 2118488488, "TMP_InputField"),
+            ("portInput", 1339219824, "TMP_InputField"),
+            ("passwordInput", 1570423566, "TMP_InputField"),
+        )),
+        ("localJoinPresenter", "LocalJoinConnectionFormPresenter", "Assets/Scripts/05_UI/LocalJoinConnectionFormPresenter.cs", (
+            ("root", 1451, "GameObject"),
+            ("addressInput", 1994178970, "TMP_InputField"),
+            ("portInput", 1855897975, "TMP_InputField"),
+            ("passwordInput", 112486459, "TMP_InputField"),
+        )),
+        ("relayHostPresenter", "RelayHostConnectionFormPresenter", "Assets/Scripts/05_UI/RelayHostConnectionFormPresenter.cs", (
+            ("root", 1910760105, "GameObject"),
+            ("passwordInput", 1100387161, "TMP_InputField"),
+        )),
+        ("relayJoinPresenter", "RelayJoinConnectionFormPresenter", "Assets/Scripts/05_UI/RelayJoinConnectionFormPresenter.cs", (
+            ("root", 1450873265, "GameObject"),
+            ("codeInput", 1303685558, "TMP_InputField"),
+            ("passwordInput", 705957819, "TMP_InputField"),
+        )),
+    )
+    presenters = {}
+    for adapter_field, presenter_name, script_path, _ in presenter_specs:
+        presenter_id, presenter_block = component_for_guid(blocks, script_guid(script_path), presenter_name)
+        if reference(forms, adapter_field) != int(presenter_id):
+            raise ValueError(f"Forms coordinator is not bound to {presenter_name}")
+        if not re.search(r"(?m)^  m_GameObject: \{fileID: 914\}$", presenter_block):
+            raise ValueError(f"{presenter_name} must be attached to active Canvas GameObject 914")
+        if not re.search(r"(?m)^  m_Enabled: 1$", presenter_block):
+            raise ValueError(f"{presenter_name} must be enabled")
+        if not re.search(rf"(?m)^  - component: \{{fileID: {presenter_id}\}}$", canvas.group(0)):
+            raise ValueError(f"{presenter_name} component {presenter_id} is not attached to Canvas 914")
+        presenters[adapter_field] = (presenter_id, presenter_block, presenter_name)
+
+    if len({value[0] for value in presenters.values()}) != 4:
+        raise ValueError("Four connection form presenter component fileIDs must be unique")
+    for component_id in (forms_id, service_id, feedback_id, code_adapter_id, *(value[0] for value in presenters.values())):
         if not re.search(rf"(?m)^  - component: \{{fileID: {component_id}\}}$", canvas.group(0)):
             raise ValueError(f"Connection adapter {component_id} is not attached to Canvas 914")
 
@@ -84,36 +122,21 @@ def main() -> None:
     if any(re.search(rf"(?m)^  {field}:", manager) for field in legacy_fields):
         raise ValueError("MultiplayerUI still serializes connection-form ownership")
 
-    mapping = [
-        ("localHostRoot", 160702175, "GameObject"),
-        ("localHostAddressInput", 2118488488, "TMP_InputField"),
-        ("localHostPortInput", 1339219824, "TMP_InputField"),
-        ("localHostPasswordInput", 1570423566, "TMP_InputField"),
-        ("localJoinRoot", 1451, "GameObject"),
-        ("localJoinAddressInput", 1994178970, "TMP_InputField"),
-        ("localJoinPortInput", 1855897975, "TMP_InputField"),
-        ("localJoinPasswordInput", 112486459, "TMP_InputField"),
-        ("relayHostRoot", 1910760105, "GameObject"),
-        ("relayHostPasswordInput", 1100387161, "TMP_InputField"),
-        ("relayJoinRoot", 1450873265, "GameObject"),
-        ("relayJoinCodeInput", 1303685558, "TMP_InputField"),
-        ("relayJoinPasswordInput", 705957819, "TMP_InputField"),
-    ]
     rows = []
-    for field, expected, target_type in mapping:
-        actual = reference(forms, field)
-        if actual != expected:
-            raise ValueError(f"{field} target changed: expected {expected}, got {actual}")
-        rows.append({"owner_component": "MultiplayerConnectionFormsAdapter", "owner_file_id": forms_id,
-                     "property_path": field, "target_file_id": str(actual), "target_type": target_type,
-                     "contract": "IMultiplayerConnectionForms"})
-
-    for field in ("localHostStatusText", "localJoinStatusText", "relayHostStatusText", "relayJoinStatusText"):
-        if reference(forms, field) != 0:
-            raise ValueError(f"{field} must remain unassigned until the UI design supplies a status target")
-        rows.append({"owner_component": "MultiplayerConnectionFormsAdapter", "owner_file_id": forms_id,
-                     "property_path": field, "target_file_id": "0", "target_type": "unassigned optional TMP_Text",
-                     "contract": "IMultiplayerConnectionForms"})
+    for adapter_field, presenter_name, _, fields in presenter_specs:
+        presenter_id, presenter_block, _ = presenters[adapter_field]
+        for field, expected, target_type in fields:
+            actual = reference(presenter_block, field)
+            if actual != expected:
+                raise ValueError(f"{presenter_name}.{field} target changed: expected {expected}, got {actual}")
+            rows.append({"owner_component": presenter_name, "owner_file_id": presenter_id,
+                         "property_path": f"{presenter_name}.{field}", "target_file_id": str(actual),
+                         "target_type": target_type, "contract": "IMultiplayerConnectionForms via coordinator"})
+        if reference(presenter_block, "statusText") != 0:
+            raise ValueError(f"{presenter_name}.statusText must remain unassigned until a designed status view exists")
+        rows.append({"owner_component": presenter_name, "owner_file_id": presenter_id,
+                     "property_path": f"{presenter_name}.statusText", "target_file_id": "0",
+                     "target_type": "unassigned optional TMP_Text", "contract": "IMultiplayerConnectionForms via coordinator"})
 
     default_port = re.search(r"(?m)^  defaultPort: (\d+)$", forms)
     if not default_port or int(default_port.group(1)) != 7777:
@@ -131,7 +154,7 @@ def main() -> None:
                                                     "target_file_id", "target_type", "contract"])
         writer.writeheader()
         writer.writerows(rows)
-    print(f"Wrote {OUTPUT.relative_to(ROOT)}: {len(mapping)} serialized form bindings, 4 intentionally null status targets.")
+    print(f"Wrote {OUTPUT.relative_to(ROOT)}: 13 presenter-owned root/input bindings, 4 intentionally null status targets.")
 
     service_rows = [
         {"owner_component": "MultiplayerUI", "owner_file_id": manager_id,

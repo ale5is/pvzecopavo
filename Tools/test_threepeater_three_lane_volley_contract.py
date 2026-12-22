@@ -137,6 +137,52 @@ class ThreePeaterThreeLaneVolleyContractTests(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.assertIn(expected, fixture)
 
+    def test_maintained_unity_smoke_waits_for_real_outer_pea_vertical_trajectories(self):
+        fixture = method_body(self.smoke, "private static IEnumerator VerifyThreePeaterThreeLaneVolley(")
+        upper_offset = fixture.index("plant.transform.position.y - 0.12f")
+        trajectory = fixture.index("Assert.Greater(Time.timeScale, 0f")
+        teleport = fixture.index("pea.transform.position = target.collider2d.bounds.center;")
+        self.assertLess(upper_offset, trajectory)
+        self.assertLess(trajectory, teleport)
+        for expected in (
+            "Pea lowerPea = volley[0];",
+            "Pea upperPea = volley[2];",
+            "float upperStartY = upperPea.transform.position.y;",
+            "float middleStartY = middlePea.transform.position.y;",
+            "float lowerStartY = lowerPea.transform.position.y;",
+            "corridorGrid.Position.x > candidate.PlantGrid.Position.x + 0.2f",
+            "corridorGrid.Position.x <= lane.TargetGrid.Position.x",
+            ".All(corridorGrid => corridorGrid.CurrPlantBase == null)",
+            "bool[] originalTargetColliderStates = spawnedTargets",
+            'string[] isolatedProjectileTags = { "Wall", "Obstacle", "Torchwood", "ZombieTorch" };',
+            "Collider2D[] mapProjectileBlockers = map.GetComponentsInChildren<Collider2D>(true)",
+            "bool[] originalMapProjectileBlockerStates = mapProjectileBlockers",
+            "foreach (ZombieBase target in spawnedTargets)",
+            "target.collider2d.enabled = false;",
+            "foreach (Collider2D blocker in mapProjectileBlockers)",
+            "blocker.enabled = false;",
+            "float trajectoryStartRealtime = Time.realtimeSinceStartup;",
+            "float trajectoryDeadline = trajectoryStartRealtime + 5f;",
+            "while (!trajectoryComplete && Time.realtimeSinceStartup < trajectoryDeadline)",
+            "yield return null;",
+            "lowerPea.transform.position.y >= lowerStartY + 1.4f",
+            "upperPea.transform.position.y <= upperStartY - 1.1f",
+            "Assert.IsTrue(trajectoryComplete",
+            "Time.realtimeSinceStartup - trajectoryStartRealtime",
+            "Assert.AreEqual(middleStartY, middlePea.transform.position.y, 0.01f",
+            "Assert.IsTrue(upperPea.gameObject.activeInHierarchy",
+            "Assert.IsTrue(lowerPea.gameObject.activeInHierarchy",
+            "Assert.IsFalse((bool)peaHit.GetValue(upperPea)",
+            "Assert.IsFalse((bool)peaHit.GetValue(lowerPea)",
+            "finally",
+            "spawnedTargets[index].collider2d.enabled = originalTargetColliderStates[index];",
+            "mapProjectileBlockers[index].enabled = originalMapProjectileBlockerStates[index];",
+            "Physics2D.SyncTransforms();",
+        ):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, fixture)
+        self.assertLess(fixture.index("Assert.IsTrue(trajectoryComplete"), teleport)
+
 
 if __name__ == "__main__":
     unittest.main()

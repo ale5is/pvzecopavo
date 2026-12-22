@@ -2890,6 +2890,10 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Sc
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/LocalHostConnectionFormPresenter.cs,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/LocalJoinConnectionFormPresenter.cs,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/RelayHostConnectionFormPresenter.cs,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/RelayJoinConnectionFormPresenter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs,1,5

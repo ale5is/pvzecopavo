@@ -12759,6 +12759,10 @@ Assets/Scenes/GameplayUI.unity,1243,BackPanel,196579831,114,MonoBehaviour,Assets
 Assets/Scenes/GameplayUI.unity,914,Canvas,196579832,114,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerCodePresentationAdapter.cs,eb7190fce3fa4fc6b231bacd2008c4cb
 Assets/Scenes/GameplayUI.unity,914,Canvas,196579833,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerSessionService.cs,6881b5f75db54439a556a49af71020ff
 Assets/Scenes/GameplayUI.unity,914,Canvas,196579834,114,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFormsAdapter.cs,9d09936ba1a142bdb90ac55a2ed1f241
+Assets/Scenes/GameplayUI.unity,914,Canvas,196579900,114,MonoBehaviour,Assets/Scripts/05_UI/LocalHostConnectionFormPresenter.cs,c42d029a0f34414fae1e1392c9f4d8c1
+Assets/Scenes/GameplayUI.unity,914,Canvas,196579901,114,MonoBehaviour,Assets/Scripts/05_UI/LocalJoinConnectionFormPresenter.cs,dff3d89f81dc497aaa671d3e9057b2fd
+Assets/Scenes/GameplayUI.unity,914,Canvas,196579902,114,MonoBehaviour,Assets/Scripts/05_UI/RelayHostConnectionFormPresenter.cs,b03dd0763caa4dd9b37f84421bb242ec
+Assets/Scenes/GameplayUI.unity,914,Canvas,196579903,114,MonoBehaviour,Assets/Scripts/05_UI/RelayJoinConnectionFormPresenter.cs,7e5063a6dce7460e94c28ccfda674144
 Assets/Scenes/GameplayUI.unity,914,Canvas,196579835,114,MonoBehaviour,Assets/Scripts/05_UI/MultiplayerConnectionFeedbackAdapter.cs,982a798bc4a4e164e8501376d59a8413
 Assets/Scenes/GameplayUI.unity,914,Canvas,196579836,114,MonoBehaviour,Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs,c3eeb4f0cc4341ee801ae93ce4e20db6
 Assets/Scenes/GameplayUI.unity,1153,Battle,196579837,114,MonoBehaviour,Assets/Scripts/05_UI/ChooserPresentationAdapter.cs,2d7e9a4c1b6f4380a5c2e8d1f7093b64

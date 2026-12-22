@@ -15,10 +15,102 @@ SPEC.loader.exec_module(TOOL)
 
 
 class RefreshCanvasFieldInventoryTests(unittest.TestCase):
+    @staticmethod
+    def read_current_graph_rows():
+        with TOOL.GRAPH.open("r", encoding="utf-8-sig", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    def test_four_connection_presenters_are_added_to_the_inventory_once(self):
+        raw = TOOL.INVENTORY.read_bytes()
+        graph_rows = self.read_current_graph_rows()
+        old_sources = {
+            migration["old_source"] for migration in TOOL.MIGRATIONS
+            if migration["new_source"][0] in {
+                "LocalHostConnectionFormPresenter", "LocalJoinConnectionFormPresenter",
+                "RelayHostConnectionFormPresenter", "RelayJoinConnectionFormPresenter",
+            }
+        }
+        old_rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+        legacy_free = io.StringIO(newline="")
+        writer = csv.DictWriter(legacy_free, fieldnames=TOOL.FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(
+            row for row in old_rows
+            if (row["source_component"], row["source_property"]) not in old_sources
+            and not row["source_component"].endswith("ConnectionFormPresenter")
+        )
+
+        updated, changed = TOOL.refresh_text(legacy_free.getvalue().encode("utf-8"), graph_rows)
+        self.assertTrue(changed)
+        rows = list(csv.DictReader(io.StringIO(updated.decode("utf-8-sig"))))
+        presenter_rows = [
+            row for row in rows
+            if row["source_component"] in {
+                "LocalHostConnectionFormPresenter", "LocalJoinConnectionFormPresenter",
+                "RelayHostConnectionFormPresenter", "RelayJoinConnectionFormPresenter",
+            }
+        ]
+        self.assertEqual(13, len(presenter_rows))
+        self.assertFalse(any(row["source_component"] == "MultiplayerConnectionFormsAdapter" for row in rows))
+        self.assertEqual(
+            {
+                "LocalHostConnectionFormPresenter": {"root", "addressInput", "portInput", "passwordInput"},
+                "LocalJoinConnectionFormPresenter": {"root", "addressInput", "portInput", "passwordInput"},
+                "RelayHostConnectionFormPresenter": {"root", "passwordInput"},
+                "RelayJoinConnectionFormPresenter": {"root", "codeInput", "passwordInput"},
+            },
+            {
+                name: {row["source_property"] for row in presenter_rows if row["source_component"] == name}
+                for name in {
+                    "LocalHostConnectionFormPresenter", "LocalJoinConnectionFormPresenter",
+                    "RelayHostConnectionFormPresenter", "RelayJoinConnectionFormPresenter",
+                }
+            },
+        )
+
+        second, changed_again = TOOL.refresh_text(updated, graph_rows)
+        self.assertFalse(changed_again)
+        self.assertEqual(updated, second)
+
+    def test_four_connection_presenters_replace_existing_adapter_rows_without_duplicates(self):
+        raw = TOOL.INVENTORY.read_bytes()
+        graph_rows = self.read_current_graph_rows()
+        original_rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+        old_source_by_new = {
+            migration["new_source"]: migration["old_source"]
+            for migration in TOOL.MIGRATIONS
+            if migration["new_source"][0].endswith("ConnectionFormPresenter")
+        }
+        duplicates = []
+        for row in original_rows:
+            old_source = old_source_by_new.get((row["source_component"], row["source_property"]))
+            if old_source:
+                duplicate = dict(row)
+                duplicate["source_component"], duplicate["source_property"] = old_source
+                duplicates.append(duplicate)
+        self.assertEqual(13, len(duplicates))
+        fixture = io.StringIO(newline="")
+        writer = csv.DictWriter(fixture, fieldnames=TOOL.FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(original_rows + duplicates)
+
+        updated, changed = TOOL.refresh_text(fixture.getvalue().encode("utf-8"), graph_rows)
+        self.assertTrue(changed)
+        rows = list(csv.DictReader(io.StringIO(updated.decode("utf-8-sig"))))
+        presenter_rows = [
+            row for row in rows
+            if row["source_component"].endswith("ConnectionFormPresenter")
+        ]
+        self.assertEqual(13, len(presenter_rows))
+        self.assertFalse(any(row["source_component"] == "MultiplayerConnectionFormsAdapter" for row in rows))
+
+        second, changed_again = TOOL.refresh_text(updated, graph_rows)
+        self.assertFalse(changed_again)
+        self.assertEqual(updated, second)
+
     def test_battle_entry_adapter_move_internalizes_shovel_and_rebases_other_targets(self):
         raw = TOOL.INVENTORY.read_bytes()
-        with TOOL.GRAPH.open("r", encoding="utf-8-sig", newline="") as stream:
-            graph_rows = list(csv.DictReader(stream))
+        graph_rows = self.read_current_graph_rows()
 
         original_rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
         for row in original_rows:
@@ -65,8 +157,7 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
 
     def test_focus_overlay_self_root_binding_becomes_internal_to_backpanel(self):
         raw = TOOL.INVENTORY.read_bytes()
-        with TOOL.GRAPH.open("r", encoding="utf-8-sig", newline="") as stream:
-            graph_rows = list(csv.DictReader(stream))
+        graph_rows = self.read_current_graph_rows()
 
         original_rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
         for row in original_rows:
@@ -104,8 +195,7 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
 
     def test_chooser_adapter_move_reclassifies_its_two_edges_as_internal_battle_bindings(self):
         raw = TOOL.INVENTORY.read_bytes()
-        with TOOL.GRAPH.open("r", encoding="utf-8-sig", newline="") as stream:
-            graph_rows = list(csv.DictReader(stream))
+        graph_rows = self.read_current_graph_rows()
 
         original_rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
         for row in original_rows:
@@ -150,8 +240,7 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
 
     def test_removed_uimanager_bindings_are_pruned_and_stable(self):
         raw = TOOL.INVENTORY.read_bytes()
-        with TOOL.GRAPH.open("r", encoding="utf-8-sig", newline="") as stream:
-            graph_rows = list(csv.DictReader(stream))
+        graph_rows = self.read_current_graph_rows()
 
         original_rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
         stale_set_panel = {field: "" for field in TOOL.FIELDS}
@@ -221,8 +310,7 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
 
     def test_removed_battle_player_animation_arrays_are_pruned_but_player_slots_remain(self):
         raw = TOOL.INVENTORY.read_bytes()
-        with TOOL.GRAPH.open("r", encoding="utf-8-sig", newline="") as stream:
-            graph_rows = list(csv.DictReader(stream))
+        graph_rows = self.read_current_graph_rows()
 
         original_rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
         self.assertFalse(any(
@@ -270,8 +358,7 @@ class RefreshCanvasFieldInventoryTests(unittest.TestCase):
 
     def test_removed_array_rows_require_absence_from_exact_scene_graph(self):
         raw = TOOL.INVENTORY.read_bytes()
-        with TOOL.GRAPH.open("r", encoding="utf-8-sig", newline="") as stream:
-            graph_rows = list(csv.DictReader(stream))
+        graph_rows = self.read_current_graph_rows()
 
         graph_rows.append({
             "scene_path": "Assets/Scenes/GameplayUI.unity",

@@ -10,6 +10,7 @@ UI_MANAGER = ROOT / "Assets/Scripts/00_Core/UIManager.cs"
 MULTIPLAYER_UI = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs"
 MULTIPLAYER_UI_META = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs.meta"
 HOST_BUTTON = ROOT / "Assets/Scripts/03_Multiplayer/lan/HostButton.cs"
+LOCAL_HOST_PRESENTER_META = ROOT / "Assets/Scripts/05_UI/LocalHostConnectionFormPresenter.cs.meta"
 
 
 def yaml_document(scene: str, file_id: str) -> str:
@@ -31,6 +32,7 @@ class LegacyHostPasswordEventTests(unittest.TestCase):
         cls.multiplayer_ui = MULTIPLAYER_UI.read_text(encoding="utf-8")
         cls.multiplayer_meta = MULTIPLAYER_UI_META.read_text(encoding="utf-8")
         cls.host_button = HOST_BUTTON.read_text(encoding="utf-8")
+        cls.local_host_presenter_meta = LOCAL_HOST_PRESENTER_META.read_text(encoding="utf-8")
 
     def test_legacy_parent_is_inactive_even_though_child_is_active(self):
         parent = yaml_document(self.scene, "429")
@@ -60,7 +62,13 @@ class LegacyHostPasswordEventTests(unittest.TestCase):
         self.assertIn("m_GameObject: {fileID: 914}", component)
         self.assertIn("connectionFormsComponent: {fileID: 196579834}", component)
         forms = yaml_document(self.scene, "196579834")
-        self.assertIn("localHostRoot: {fileID: 160702175}", forms)
+        self.assertIn("localHostPresenter: {fileID: 196579900}", forms)
+        presenter_guid = re.search(r"(?m)^guid: ([0-9a-f]{32})$", self.local_host_presenter_meta).group(1)
+        presenter = yaml_document(self.scene, "196579900")
+        self.assertIn(f"guid: {presenter_guid}", presenter)
+        self.assertIn("m_GameObject: {fileID: 914}", presenter)
+        self.assertIn("root: {fileID: 160702175}", presenter)
+        self.assertIn("addressInput: {fileID: 2118488488}", presenter)
         host_canvas = yaml_document(self.scene, "160702175")
         self.assertIn("m_Name: HostGameC", host_canvas)
 

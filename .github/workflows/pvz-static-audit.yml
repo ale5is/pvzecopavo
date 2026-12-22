@@ -57,6 +57,7 @@ on:
       - "Tools/test_multiplayer_code_presentation_port.py"
       - "Tools/generate_multiplayer_connection_architecture_report.py"
       - "Tools/test_multiplayer_connection_architecture.py"
+      - "Tools/test_multiplayer_connection_forms_presenters.py"
       - "Tools/test_online_network_lifecycle.py"
       - "Tools/ReconnectCredentialStoreBehaviorTests.cs"
       - "Tools/ReconnectCredentialStoreBehaviorTests.csproj"
@@ -234,7 +235,7 @@ jobs:
         run: python Tools/generate_multiplayer_connection_architecture_report.py
 
       - name: Compile multiplayer presentation and connection architecture audit tools
-        run: python -m py_compile Tools/generate_multiplayer_code_presentation_report.py Tools/test_multiplayer_code_presentation_port.py Tools/generate_multiplayer_connection_architecture_report.py Tools/test_multiplayer_connection_architecture.py Tools/test_online_network_lifecycle.py
+        run: python -m py_compile Tools/generate_multiplayer_code_presentation_report.py Tools/test_multiplayer_code_presentation_port.py Tools/generate_multiplayer_connection_architecture_report.py Tools/test_multiplayer_connection_architecture.py Tools/test_multiplayer_connection_forms_presenters.py Tools/test_online_network_lifecycle.py
 
       - name: Rebuild the exact script ownership map
         run: python Tools/generate_script_map.py
@@ -266,6 +267,7 @@ jobs:
           python Tools/test_ui_focus_overlay_port.py
           python Tools/test_multiplayer_code_presentation_port.py
           python Tools/test_multiplayer_connection_architecture.py
+          python Tools/test_multiplayer_connection_forms_presenters.py
           python Tools/test_online_network_lifecycle.py
           python Tools/test_network_ingress_card_authority_contract.py
 

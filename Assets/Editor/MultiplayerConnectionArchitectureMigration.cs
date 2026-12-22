@@ -105,28 +105,57 @@ namespace Pavo.EditorAudit
             if (feedbackAdapter == null)
                 feedbackAdapter = Undo.AddComponent<MultiplayerConnectionFeedbackAdapter>(canvas);
 
+            LocalHostConnectionFormPresenter localHostPresenter = RequireAtMostOne<LocalHostConnectionFormPresenter>(canvas);
+            if (localHostPresenter == null)
+                localHostPresenter = Undo.AddComponent<LocalHostConnectionFormPresenter>(canvas);
+            LocalJoinConnectionFormPresenter localJoinPresenter = RequireAtMostOne<LocalJoinConnectionFormPresenter>(canvas);
+            if (localJoinPresenter == null)
+                localJoinPresenter = Undo.AddComponent<LocalJoinConnectionFormPresenter>(canvas);
+            RelayHostConnectionFormPresenter relayHostPresenter = RequireAtMostOne<RelayHostConnectionFormPresenter>(canvas);
+            if (relayHostPresenter == null)
+                relayHostPresenter = Undo.AddComponent<RelayHostConnectionFormPresenter>(canvas);
+            RelayJoinConnectionFormPresenter relayJoinPresenter = RequireAtMostOne<RelayJoinConnectionFormPresenter>(canvas);
+            if (relayJoinPresenter == null)
+                relayJoinPresenter = Undo.AddComponent<RelayJoinConnectionFormPresenter>(canvas);
+
             SerializedObject serviceSerialized = new SerializedObject(sessionService);
             AssignInt(serviceSerialized, "relayMaxConnections", Mathf.Clamp(relayMaxConnections, 1, 100));
             serviceSerialized.ApplyModifiedPropertiesWithoutUndo();
 
+            SerializedObject localHostSerialized = new SerializedObject(localHostPresenter);
+            Assign(localHostSerialized, "root", bindings.LocalHostRoot);
+            Assign(localHostSerialized, "addressInput", bindings.LocalHostAddress);
+            Assign(localHostSerialized, "portInput", bindings.LocalHostPort);
+            Assign(localHostSerialized, "passwordInput", bindings.LocalHostPassword);
+            Assign(localHostSerialized, "statusText", null);
+            localHostSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            SerializedObject localJoinSerialized = new SerializedObject(localJoinPresenter);
+            Assign(localJoinSerialized, "root", bindings.LocalJoinRoot);
+            Assign(localJoinSerialized, "addressInput", bindings.LocalJoinAddress);
+            Assign(localJoinSerialized, "portInput", bindings.LocalJoinPort);
+            Assign(localJoinSerialized, "passwordInput", bindings.LocalJoinPassword);
+            Assign(localJoinSerialized, "statusText", null);
+            localJoinSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            SerializedObject relayHostSerialized = new SerializedObject(relayHostPresenter);
+            Assign(relayHostSerialized, "root", bindings.RelayHostRoot);
+            Assign(relayHostSerialized, "passwordInput", bindings.RelayHostPassword);
+            Assign(relayHostSerialized, "statusText", null);
+            relayHostSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            SerializedObject relayJoinSerialized = new SerializedObject(relayJoinPresenter);
+            Assign(relayJoinSerialized, "root", bindings.RelayJoinRoot);
+            Assign(relayJoinSerialized, "codeInput", bindings.RelayJoinCode);
+            Assign(relayJoinSerialized, "passwordInput", bindings.RelayJoinPassword);
+            Assign(relayJoinSerialized, "statusText", null);
+            relayJoinSerialized.ApplyModifiedPropertiesWithoutUndo();
+
             SerializedObject formsSerialized = new SerializedObject(formsAdapter);
-            Assign(formsSerialized, "localHostRoot", bindings.LocalHostRoot);
-            Assign(formsSerialized, "localHostAddressInput", bindings.LocalHostAddress);
-            Assign(formsSerialized, "localHostPortInput", bindings.LocalHostPort);
-            Assign(formsSerialized, "localHostPasswordInput", bindings.LocalHostPassword);
-            Assign(formsSerialized, "localHostStatusText", null);
-            Assign(formsSerialized, "localJoinRoot", bindings.LocalJoinRoot);
-            Assign(formsSerialized, "localJoinAddressInput", bindings.LocalJoinAddress);
-            Assign(formsSerialized, "localJoinPortInput", bindings.LocalJoinPort);
-            Assign(formsSerialized, "localJoinPasswordInput", bindings.LocalJoinPassword);
-            Assign(formsSerialized, "localJoinStatusText", null);
-            Assign(formsSerialized, "relayHostRoot", bindings.RelayHostRoot);
-            Assign(formsSerialized, "relayHostPasswordInput", bindings.RelayHostPassword);
-            Assign(formsSerialized, "relayHostStatusText", null);
-            Assign(formsSerialized, "relayJoinRoot", bindings.RelayJoinRoot);
-            Assign(formsSerialized, "relayJoinCodeInput", bindings.RelayJoinCode);
-            Assign(formsSerialized, "relayJoinPasswordInput", bindings.RelayJoinPassword);
-            Assign(formsSerialized, "relayJoinStatusText", null);
+            Assign(formsSerialized, "localHostPresenter", localHostPresenter);
+            Assign(formsSerialized, "localJoinPresenter", localJoinPresenter);
+            Assign(formsSerialized, "relayHostPresenter", relayHostPresenter);
+            Assign(formsSerialized, "relayJoinPresenter", relayJoinPresenter);
             SerializedProperty defaultPort = formsSerialized.FindProperty("defaultPort");
             if (defaultPort == null)
                 throw new InvalidOperationException("Connection forms adapter defaultPort field is missing.");
@@ -187,6 +216,16 @@ namespace Pavo.EditorAudit
             VerifyMultiplayerUiIntegrationPreview();
             WriteReports(scene, canvasId, managerId, formsId, serviceId, feedbackId, codeAdapterId);
             Debug.Log("MultiplayerConnectionArchitecture validation: PASS (scene graph, serialized form bindings, persistent UnityEvents and preview integration).");
+        }
+
+        public static void ValidateConnectionFormPresenterContract()
+        {
+            if (!File.Exists(ScenePath))
+                throw new FileNotFoundException("Level scene is missing.", ScenePath);
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            ValidateScene(scene, out _, out _, out _, out _, out _, out _, out _, out _);
+            VerifyConnectionFormsPreviewContract();
+            Debug.Log("Connection form presenter EditMode contract: PASS (Canvas ownership, unique bindings, lifecycle passivity, resets and navigation).");
         }
 
         public static void OnlineNetworkClientDuplicateDestroyPreview()
@@ -295,6 +334,10 @@ namespace Pavo.EditorAudit
             GameObject canvas = FindRoot(scene, "Canvas");
             MultiplayerUI multiplayerUI = RequireSingle<MultiplayerUI>(canvas, "MultiplayerUI");
             MultiplayerConnectionFormsAdapter formsAdapter = RequireSingle<MultiplayerConnectionFormsAdapter>(canvas, "MultiplayerConnectionFormsAdapter");
+            LocalHostConnectionFormPresenter localHostPresenter = RequireSingle<LocalHostConnectionFormPresenter>(canvas, "LocalHostConnectionFormPresenter");
+            LocalJoinConnectionFormPresenter localJoinPresenter = RequireSingle<LocalJoinConnectionFormPresenter>(canvas, "LocalJoinConnectionFormPresenter");
+            RelayHostConnectionFormPresenter relayHostPresenter = RequireSingle<RelayHostConnectionFormPresenter>(canvas, "RelayHostConnectionFormPresenter");
+            RelayJoinConnectionFormPresenter relayJoinPresenter = RequireSingle<RelayJoinConnectionFormPresenter>(canvas, "RelayJoinConnectionFormPresenter");
             MultiplayerSessionService sessionService = RequireSingle<MultiplayerSessionService>(canvas, "MultiplayerSessionService");
             MultiplayerConnectionFeedbackAdapter feedbackAdapter = RequireSingle<MultiplayerConnectionFeedbackAdapter>(canvas, "MultiplayerConnectionFeedbackAdapter");
             MultiplayerCodePresentationAdapter codeAdapter = RequireSingle<MultiplayerCodePresentationAdapter>(canvas, "MultiplayerCodePresentationAdapter");
@@ -311,6 +354,8 @@ namespace Pavo.EditorAudit
             RequireLocalFileId(codeAdapterId, 196579832, "MultiplayerCodePresentationAdapter");
 
             FormBindings bindings = ResolveFormBindings(canvas);
+            ValidateConnectionFormPresenterBindings(canvas, formsAdapter, bindings,
+                localHostPresenter, localJoinPresenter, relayHostPresenter, relayJoinPresenter);
             SerializedObject managerSerialized = new SerializedObject(multiplayerUI);
             RequireReference(managerSerialized, "connectionFormsComponent", formsAdapter);
             RequireReference(managerSerialized, "sessionServiceComponent", sessionService);
@@ -341,27 +386,6 @@ namespace Pavo.EditorAudit
             if (relayMaxConnections < 1 || relayMaxConnections > 100)
                 throw new InvalidOperationException("MultiplayerSessionService relayMaxConnections must remain within 1..100.");
 
-            SerializedObject formsSerialized = new SerializedObject(formsAdapter);
-            RequireReference(formsSerialized, "localHostRoot", bindings.LocalHostRoot);
-            RequireReference(formsSerialized, "localHostAddressInput", bindings.LocalHostAddress);
-            RequireReference(formsSerialized, "localHostPortInput", bindings.LocalHostPort);
-            RequireReference(formsSerialized, "localHostPasswordInput", bindings.LocalHostPassword);
-            RequireReference(formsSerialized, "localJoinRoot", bindings.LocalJoinRoot);
-            RequireReference(formsSerialized, "localJoinAddressInput", bindings.LocalJoinAddress);
-            RequireReference(formsSerialized, "localJoinPortInput", bindings.LocalJoinPort);
-            RequireReference(formsSerialized, "localJoinPasswordInput", bindings.LocalJoinPassword);
-            RequireReference(formsSerialized, "relayHostRoot", bindings.RelayHostRoot);
-            RequireReference(formsSerialized, "relayHostPasswordInput", bindings.RelayHostPassword);
-            RequireReference(formsSerialized, "relayJoinRoot", bindings.RelayJoinRoot);
-            RequireReference(formsSerialized, "relayJoinCodeInput", bindings.RelayJoinCode);
-            RequireReference(formsSerialized, "relayJoinPasswordInput", bindings.RelayJoinPassword);
-            RequireNull(formsSerialized, "localHostStatusText");
-            RequireNull(formsSerialized, "localJoinStatusText");
-            RequireNull(formsSerialized, "relayHostStatusText");
-            RequireNull(formsSerialized, "relayJoinStatusText");
-            if (formsSerialized.FindProperty("defaultPort")?.intValue != 7777)
-                throw new InvalidOperationException("Connection forms default port changed from 7777.");
-
             ValidateLogPanelFeedbackBinding(scene);
 
             if (!formsAdapter.isActiveAndEnabled || !sessionService.isActiveAndEnabled || !feedbackAdapter.isActiveAndEnabled)
@@ -371,6 +395,83 @@ namespace Pavo.EditorAudit
             events = CapturePersistentEvents(scene, multiplayerUI);
             ValidateExpectedUnityEvents(events, bindings, multiplayerUI, canvas);
             ValidateCodePresentationBinding(multiplayerUI, codeAdapter);
+        }
+
+        private static void ValidateConnectionFormPresenterBindings(GameObject canvas,
+            MultiplayerConnectionFormsAdapter formsAdapter, FormBindings bindings,
+            LocalHostConnectionFormPresenter localHostPresenter,
+            LocalJoinConnectionFormPresenter localJoinPresenter,
+            RelayHostConnectionFormPresenter relayHostPresenter,
+            RelayJoinConnectionFormPresenter relayJoinPresenter)
+        {
+            MonoBehaviour[] presenters =
+            {
+                localHostPresenter, localJoinPresenter, relayHostPresenter, relayJoinPresenter
+            };
+            if (presenters.Distinct().Count() != 4)
+                throw new InvalidOperationException("Each connection form must have one unique presenter component.");
+
+            foreach (MonoBehaviour presenter in presenters)
+            {
+                if (presenter == null || presenter.gameObject != canvas || !presenter.isActiveAndEnabled)
+                    throw new InvalidOperationException("Every connection form presenter must be enabled on the active Canvas GameObject.");
+                string presenterId = GlobalObjectId.GetGlobalObjectIdSlow(presenter).ToString();
+                if (string.IsNullOrWhiteSpace(presenterId))
+                    throw new InvalidOperationException("A connection form presenter has no stable scene component identity.");
+                foreach (string callback in new[] { "Awake", "OnEnable", "OnDisable", "Start", "OnDestroy" })
+                {
+                    if (presenter.GetType().GetMethod(callback,
+                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly) != null)
+                        throw new InvalidOperationException(presenter.GetType().Name + " must remain passive and cannot declare " + callback + ".");
+                }
+            }
+
+            if (!canvas.activeInHierarchy)
+                throw new InvalidOperationException("Connection form presenters must live on the active Canvas hierarchy.");
+
+            SerializedObject localHost = new SerializedObject(localHostPresenter);
+            RequireReference(localHost, "root", bindings.LocalHostRoot);
+            RequireReference(localHost, "addressInput", bindings.LocalHostAddress);
+            RequireReference(localHost, "portInput", bindings.LocalHostPort);
+            RequireReference(localHost, "passwordInput", bindings.LocalHostPassword);
+            RequireNull(localHost, "statusText");
+
+            SerializedObject localJoin = new SerializedObject(localJoinPresenter);
+            RequireReference(localJoin, "root", bindings.LocalJoinRoot);
+            RequireReference(localJoin, "addressInput", bindings.LocalJoinAddress);
+            RequireReference(localJoin, "portInput", bindings.LocalJoinPort);
+            RequireReference(localJoin, "passwordInput", bindings.LocalJoinPassword);
+            RequireNull(localJoin, "statusText");
+
+            SerializedObject relayHost = new SerializedObject(relayHostPresenter);
+            RequireReference(relayHost, "root", bindings.RelayHostRoot);
+            RequireReference(relayHost, "passwordInput", bindings.RelayHostPassword);
+            RequireNull(relayHost, "statusText");
+
+            SerializedObject relayJoin = new SerializedObject(relayJoinPresenter);
+            RequireReference(relayJoin, "root", bindings.RelayJoinRoot);
+            RequireReference(relayJoin, "codeInput", bindings.RelayJoinCode);
+            RequireReference(relayJoin, "passwordInput", bindings.RelayJoinPassword);
+            RequireNull(relayJoin, "statusText");
+
+            SerializedObject formsSerialized = new SerializedObject(formsAdapter);
+            RequireReference(formsSerialized, "localHostPresenter", localHostPresenter);
+            RequireReference(formsSerialized, "localJoinPresenter", localJoinPresenter);
+            RequireReference(formsSerialized, "relayHostPresenter", relayHostPresenter);
+            RequireReference(formsSerialized, "relayJoinPresenter", relayJoinPresenter);
+            foreach (string legacyField in new[]
+            {
+                "localHostRoot", "localHostAddressInput", "localHostPortInput", "localHostPasswordInput", "localHostStatusText",
+                "localJoinRoot", "localJoinAddressInput", "localJoinPortInput", "localJoinPasswordInput", "localJoinStatusText",
+                "relayHostRoot", "relayHostPasswordInput", "relayHostStatusText",
+                "relayJoinRoot", "relayJoinCodeInput", "relayJoinPasswordInput", "relayJoinStatusText"
+            })
+            {
+                if (formsSerialized.FindProperty(legacyField) != null)
+                    throw new InvalidOperationException("The compatibility coordinator still serializes presenter-owned field " + legacyField + ".");
+            }
+            if (formsSerialized.FindProperty("defaultPort")?.intValue != 7777)
+                throw new InvalidOperationException("Connection forms default port changed from 7777.");
         }
 
         private static FormBindings ResolveFormBindings(GameObject canvas)
@@ -741,26 +842,58 @@ namespace Pavo.EditorAudit
                 SceneManager.MoveGameObjectToScene(canvas, previewScene);
 
                 MultiplayerConnectionFormsAdapter adapter = canvas.AddComponent<MultiplayerConnectionFormsAdapter>();
-                SerializedObject serialized = new SerializedObject(adapter);
-                Assign(serialized, "localHostRoot", localHost);
-                Assign(serialized, "localHostAddressInput", hostAddress);
-                Assign(serialized, "localHostPortInput", hostPort);
-                Assign(serialized, "localHostPasswordInput", hostPassword);
-                Assign(serialized, "localJoinRoot", localJoin);
-                Assign(serialized, "localJoinAddressInput", joinAddress);
-                Assign(serialized, "localJoinPortInput", joinPort);
-                Assign(serialized, "localJoinPasswordInput", joinPassword);
-                Assign(serialized, "relayHostRoot", relayHost);
-                Assign(serialized, "relayHostPasswordInput", relayHostPassword);
-                Assign(serialized, "relayJoinRoot", relayJoin);
-                Assign(serialized, "relayJoinCodeInput", relayCode);
-                Assign(serialized, "relayJoinPasswordInput", relayPassword);
-                Assign(serialized, "relayJoinStatusText", relayStatus);
-                serialized.ApplyModifiedPropertiesWithoutUndo();
+                AssignPreviewForms(adapter, new FormBindingsPreview
+                {
+                    LocalHost = localHost,
+                    LocalJoin = localJoin,
+                    RelayHost = relayHost,
+                    RelayJoin = relayJoin,
+                    HostAddress = hostAddress,
+                    HostPort = hostPort,
+                    HostPassword = hostPassword,
+                    JoinAddress = joinAddress,
+                    JoinPort = joinPort,
+                    JoinPassword = joinPassword,
+                    RelayHostPassword = relayHostPassword,
+                    RelayCode = relayCode,
+                    RelayPassword = relayPassword,
+                    RelayStatus = relayStatus
+                });
+
+                LocalHostConnectionFormPresenter localHostPresenter = canvas.GetComponent<LocalHostConnectionFormPresenter>();
+                LocalJoinConnectionFormPresenter localJoinPresenter = canvas.GetComponent<LocalJoinConnectionFormPresenter>();
+                RelayHostConnectionFormPresenter relayHostPresenter = canvas.GetComponent<RelayHostConnectionFormPresenter>();
+                RelayJoinConnectionFormPresenter relayJoinPresenter = canvas.GetComponent<RelayJoinConnectionFormPresenter>();
+                MonoBehaviour[] presenters = { localHostPresenter, localJoinPresenter, relayHostPresenter, relayJoinPresenter };
+                if (presenters.Any(presenter => presenter == null || !presenter.isActiveAndEnabled))
+                    throw new InvalidOperationException("Connection form presenters must stay enabled on the Canvas while form roots are inactive.");
+                foreach (MonoBehaviour presenter in presenters)
+                {
+                    foreach (string callback in new[] { "Awake", "OnEnable", "OnDisable", "Start", "OnDestroy" })
+                    {
+                        if (presenter.GetType().GetMethod(callback,
+                            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly) != null)
+                            throw new InvalidOperationException(presenter.GetType().Name + " must not declare lifecycle callback " + callback + ".");
+                    }
+                }
+
+                hostAddress.text = "host-address-stale";
+                hostPort.text = "host-port-stale";
+                hostPassword.text = "host-password-stale";
+                joinAddress.text = "join-address-stale";
+                joinPort.text = "join-port-stale";
+                joinPassword.text = "join-password-stale";
+                relayHostPassword.text = "relay-host-password-stale";
+                relayCode.text = "relay-code-stale";
+                relayPassword.text = "relay-password-stale";
+                relayStatus.text = "relay-status-stale";
 
                 adapter.Initialize();
                 if (localHost.activeSelf || localJoin.activeSelf || relayHost.activeSelf || relayJoin.activeSelf ||
-                    hostPort.text != "7777" || joinPort.text != "7777" || hostAddress.text != "" || relayCode.text != "")
+                    hostAddress.text != "" || hostPort.text != "7777" || hostPassword.text != "" ||
+                    joinAddress.text != "" || joinPort.text != "7777" || joinPassword.text != "" ||
+                    relayHostPassword.text != "" || relayCode.text != "" || relayPassword.text != "" ||
+                    relayStatus.text != "")
                     throw new InvalidOperationException("Connection form initialization did not reset fields and hide every form.");
 
                 if (!adapter.TryGetPort(MultiplayerConnectionForm.LocalHost, out int defaultHostPort) || defaultHostPort != 7777)
@@ -772,24 +905,64 @@ namespace Pavo.EditorAudit
                 if (adapter.TryGetPort(MultiplayerConnectionForm.LocalHost, out _))
                     throw new InvalidOperationException("Connection form adapter accepted an out-of-range port.");
                 hostPort.text = "";
-                if (!adapter.TryGetPort(MultiplayerConnectionForm.LocalHost, out defaultHostPort) ||
-                    defaultHostPort != 7777 || hostPort.text != "7777")
-                    throw new InvalidOperationException("Connection form adapter did not restore the default port for an empty value.");
-
                 adapter.Show(MultiplayerConnectionForm.LocalHost);
+                if (hostPort.text != "7777" || !adapter.IsLocalHostAddressEmpty)
+                    throw new InvalidOperationException("Local host Show did not ensure the default port or report an empty address.");
+                adapter.SetLocalHostAddressIfEmpty("198.51.100.5");
+                if (hostAddress.text != "198.51.100.5" || adapter.IsLocalHostAddressEmpty)
+                    throw new InvalidOperationException("Local host presenter did not set an empty address.");
                 hostAddress.text = "192.0.2.10";
+                adapter.SetLocalHostAddressIfEmpty("203.0.113.99");
+                if (hostAddress.text != "192.0.2.10")
+                    throw new InvalidOperationException("Local host presenter overwrote a user-edited address.");
+                if (!localHostPresenter.isActiveAndEnabled || !localJoinPresenter.isActiveAndEnabled ||
+                    !relayHostPresenter.isActiveAndEnabled || !relayJoinPresenter.isActiveAndEnabled)
+                    throw new InvalidOperationException("Toggling a form root changed presenter component lifetimes.");
                 hostPassword.text = "host-secret";
                 LocalHostConnectionInput hostInput = adapter.ReadLocalHost();
                 if (!localHost.activeSelf || localJoin.activeSelf || relayHost.activeSelf || relayJoin.activeSelf ||
                     hostInput.Address != "192.0.2.10" || hostInput.Port != "7777" || hostInput.Password != "host-secret")
                     throw new InvalidOperationException("Local host form visibility or data contract failed.");
 
+                joinAddress.text = "stale-address";
+                joinPort.text = "12345";
+                joinPassword.text = "stale-password";
                 adapter.Show(MultiplayerConnectionForm.LocalJoin);
                 if (localHost.activeSelf || !localJoin.activeSelf || joinAddress.text != "" ||
                     joinPort.text != "7777" || joinPassword.text != "")
                     throw new InvalidOperationException("Local join navigation/reset behavior changed.");
+                joinAddress.text = "198.51.100.20";
+                joinPassword.text = "local-join-secret";
+                LocalJoinConnectionInput joinInput = adapter.ReadLocalJoin();
+                if (joinInput.Address != "198.51.100.20" || joinInput.Port != "7777" ||
+                    joinInput.Password != "local-join-secret" ||
+                    !adapter.TryGetPort(MultiplayerConnectionForm.LocalJoin, out int joinPortValue) || joinPortValue != 7777)
+                    throw new InvalidOperationException("Local join presenter read/port contract failed.");
+                joinPort.text = "invalid";
+                if (adapter.TryGetPort(MultiplayerConnectionForm.LocalJoin, out _))
+                    throw new InvalidOperationException("Local join presenter accepted a non-numeric port.");
+                joinPort.text = "65536";
+                if (adapter.TryGetPort(MultiplayerConnectionForm.LocalJoin, out _))
+                    throw new InvalidOperationException("Local join presenter accepted an out-of-range port.");
+                joinPort.text = "";
+                if (!adapter.TryGetPort(MultiplayerConnectionForm.LocalJoin, out joinPortValue) ||
+                    joinPortValue != 7777 || joinPort.text != "7777")
+                    throw new InvalidOperationException("Local join presenter did not restore the default port for an empty value.");
 
+                relayHostPassword.text = "relay-host-secret";
+                adapter.Show(MultiplayerConnectionForm.RelayHost);
+                if (!relayHost.activeSelf || localJoin.activeSelf ||
+                    adapter.ReadRelayHostPassword() != "relay-host-secret" ||
+                    adapter.SetStatus(MultiplayerConnectionForm.RelayHost, "no status view"))
+                    throw new InvalidOperationException("Relay host presenter read/null-status contract failed.");
+
+                relayCode.text = "stale-code";
+                relayPassword.text = "stale-password";
+                relayStatus.text = "stale-status";
                 adapter.Show(MultiplayerConnectionForm.RelayJoin);
+                if (!relayJoin.activeSelf || localHost.activeSelf || localJoin.activeSelf || relayHost.activeSelf ||
+                    relayCode.text != "" || relayPassword.text != "" || relayStatus.text != "")
+                    throw new InvalidOperationException("Relay join Show did not reset its fields/status after activation.");
                 relayCode.text = "TESTCODE";
                 relayPassword.text = "join-secret";
                 if (!adapter.SetStatus(MultiplayerConnectionForm.RelayJoin, "simulated service error"))
@@ -799,15 +972,80 @@ namespace Pavo.EditorAudit
                     relayInput.Password != "join-secret" || relayStatus.text != "simulated service error")
                     throw new InvalidOperationException("Relay join form data/status contract failed.");
 
-                adapter.SetLocalHostAddressIfEmpty("198.51.100.5");
-                if (hostAddress.text != "192.0.2.10")
-                    throw new InvalidOperationException("Public IP lookup overwrote a user-edited host address.");
+                if (adapter.SetStatus(MultiplayerConnectionForm.LocalHost, "no status view") ||
+                    adapter.SetStatus(MultiplayerConnectionForm.LocalJoin, "no status view"))
+                    throw new InvalidOperationException("A form without an optional status TMP unexpectedly accepted status text.");
+
                 adapter.Hide(MultiplayerConnectionForm.RelayJoin);
-                if (relayJoin.activeSelf)
+                if (relayJoin.activeSelf || !localHostPresenter.isActiveAndEnabled ||
+                    !localJoinPresenter.isActiveAndEnabled || !relayHostPresenter.isActiveAndEnabled ||
+                    !relayJoinPresenter.isActiveAndEnabled)
                     throw new InvalidOperationException("Connection form Hide did not deactivate the selected root.");
+
+                adapter.Show(MultiplayerConnectionForm.LocalHost);
+                adapter.Hide(MultiplayerConnectionForm.LocalHost);
+                adapter.Show(MultiplayerConnectionForm.LocalJoin);
+                adapter.Hide(MultiplayerConnectionForm.LocalJoin);
+                adapter.Show(MultiplayerConnectionForm.RelayHost);
+                adapter.Hide(MultiplayerConnectionForm.RelayHost);
+                if (localHost.activeSelf || localJoin.activeSelf || relayHost.activeSelf || relayJoin.activeSelf ||
+                    presenters.Any(presenter => !presenter.isActiveAndEnabled))
+                    throw new InvalidOperationException("Hiding each form must only deactivate its root and leave all Canvas presenters enabled.");
             }
             finally
             {
+                if (previewScene.IsValid())
+                    EditorSceneManager.ClosePreviewScene(previewScene);
+            }
+
+            VerifyMissingPresenterFallbackPreview();
+        }
+
+        private static void VerifyMissingPresenterFallbackPreview()
+        {
+            Scene previewScene = EditorSceneManager.NewPreviewScene();
+            GameObject canvas = null;
+            try
+            {
+                canvas = new GameObject("MissingConnectionPresentersPreview", typeof(RectTransform));
+                SceneManager.MoveGameObjectToScene(canvas, previewScene);
+                MultiplayerConnectionFormsAdapter adapter = canvas.AddComponent<MultiplayerConnectionFormsAdapter>();
+
+                adapter.Initialize();
+                foreach (MultiplayerConnectionForm form in Enum.GetValues(typeof(MultiplayerConnectionForm)))
+                {
+                    adapter.Show(form);
+                    adapter.Hide(form);
+                    if (adapter.SetStatus(form, "missing presenter status"))
+                        throw new InvalidOperationException("A missing connection-form presenter unexpectedly accepted status text for " + form + ".");
+                }
+
+                LocalHostConnectionInput localHost = adapter.ReadLocalHost();
+                LocalJoinConnectionInput localJoin = adapter.ReadLocalJoin();
+                RelayJoinConnectionInput relayJoin = adapter.ReadRelayJoin();
+                if (localHost.Address != "" || localHost.Port != "" || localHost.Password != "" ||
+                    localJoin.Address != "" || localJoin.Port != "" || localJoin.Password != "" ||
+                    adapter.ReadRelayHostPassword() != "" || relayJoin.Code != "" || relayJoin.Password != "")
+                    throw new InvalidOperationException("Missing connection-form presenters must return empty input values.");
+
+                if (!adapter.IsLocalHostAddressEmpty)
+                    throw new InvalidOperationException("A missing local-host presenter must report an empty address.");
+                adapter.SetLocalHostAddressIfEmpty("198.51.100.7");
+
+                int expectedDefaultPort = adapter.DefaultPort;
+                if (expectedDefaultPort != 7777 ||
+                    adapter.TryGetPort(MultiplayerConnectionForm.LocalHost, out int hostPort) || hostPort != expectedDefaultPort ||
+                    adapter.TryGetPort(MultiplayerConnectionForm.LocalJoin, out int joinPort) || joinPort != expectedDefaultPort ||
+                    adapter.TryGetPort(MultiplayerConnectionForm.RelayHost, out int relayHostPort) || relayHostPort != expectedDefaultPort ||
+                    adapter.TryGetPort(MultiplayerConnectionForm.RelayJoin, out int relayJoinPort) || relayJoinPort != expectedDefaultPort)
+                    throw new InvalidOperationException("Missing connection-form presenters must fail port reads safely and preserve the default out value.");
+
+                Debug.Log("Connection form adapter missing-presenter fallback: PASS (no-throw navigation/reset, empty reads, false status/port results).");
+            }
+            finally
+            {
+                if (canvas != null)
+                    UnityEngine.Object.DestroyImmediate(canvas);
                 if (previewScene.IsValid())
                     EditorSceneManager.ClosePreviewScene(previewScene);
             }
@@ -1362,21 +1600,45 @@ namespace Pavo.EditorAudit
 
         private static void AssignPreviewForms(MultiplayerConnectionFormsAdapter adapter, FormBindingsPreview preview)
         {
+            LocalHostConnectionFormPresenter localHost = adapter.gameObject.AddComponent<LocalHostConnectionFormPresenter>();
+            SerializedObject localHostSerialized = new SerializedObject(localHost);
+            Assign(localHostSerialized, "root", preview.LocalHost);
+            Assign(localHostSerialized, "addressInput", preview.HostAddress);
+            Assign(localHostSerialized, "portInput", preview.HostPort);
+            Assign(localHostSerialized, "passwordInput", preview.HostPassword);
+            Assign(localHostSerialized, "statusText", null);
+            localHostSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            LocalJoinConnectionFormPresenter localJoin = adapter.gameObject.AddComponent<LocalJoinConnectionFormPresenter>();
+            SerializedObject localJoinSerialized = new SerializedObject(localJoin);
+            Assign(localJoinSerialized, "root", preview.LocalJoin);
+            Assign(localJoinSerialized, "addressInput", preview.JoinAddress);
+            Assign(localJoinSerialized, "portInput", preview.JoinPort);
+            Assign(localJoinSerialized, "passwordInput", preview.JoinPassword);
+            Assign(localJoinSerialized, "statusText", null);
+            localJoinSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            RelayHostConnectionFormPresenter relayHost = adapter.gameObject.AddComponent<RelayHostConnectionFormPresenter>();
+            SerializedObject relayHostSerialized = new SerializedObject(relayHost);
+            Assign(relayHostSerialized, "root", preview.RelayHost);
+            Assign(relayHostSerialized, "passwordInput", preview.RelayHostPassword);
+            Assign(relayHostSerialized, "statusText", null);
+            relayHostSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            RelayJoinConnectionFormPresenter relayJoin = adapter.gameObject.AddComponent<RelayJoinConnectionFormPresenter>();
+            SerializedObject relayJoinSerialized = new SerializedObject(relayJoin);
+            Assign(relayJoinSerialized, "root", preview.RelayJoin);
+            Assign(relayJoinSerialized, "codeInput", preview.RelayCode);
+            Assign(relayJoinSerialized, "passwordInput", preview.RelayPassword);
+            Assign(relayJoinSerialized, "statusText", preview.RelayStatus);
+            relayJoinSerialized.ApplyModifiedPropertiesWithoutUndo();
+
             SerializedObject serialized = new SerializedObject(adapter);
-            Assign(serialized, "localHostRoot", preview.LocalHost);
-            Assign(serialized, "localHostAddressInput", preview.HostAddress);
-            Assign(serialized, "localHostPortInput", preview.HostPort);
-            Assign(serialized, "localHostPasswordInput", preview.HostPassword);
-            Assign(serialized, "localJoinRoot", preview.LocalJoin);
-            Assign(serialized, "localJoinAddressInput", preview.JoinAddress);
-            Assign(serialized, "localJoinPortInput", preview.JoinPort);
-            Assign(serialized, "localJoinPasswordInput", preview.JoinPassword);
-            Assign(serialized, "relayHostRoot", preview.RelayHost);
-            Assign(serialized, "relayHostPasswordInput", preview.RelayHostPassword);
-            Assign(serialized, "relayJoinRoot", preview.RelayJoin);
-            Assign(serialized, "relayJoinCodeInput", preview.RelayCode);
-            Assign(serialized, "relayJoinPasswordInput", preview.RelayPassword);
-            Assign(serialized, "relayJoinStatusText", preview.RelayStatus);
+            Assign(serialized, "localHostPresenter", localHost);
+            Assign(serialized, "localJoinPresenter", localJoin);
+            Assign(serialized, "relayHostPresenter", relayHost);
+            Assign(serialized, "relayJoinPresenter", relayJoin);
+            AssignInt(serialized, "defaultPort", 7777);
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -1550,21 +1812,29 @@ namespace Pavo.EditorAudit
         {
             GameObject canvas = FindRoot(scene, "Canvas");
             FormBindings bindings = ResolveFormBindings(canvas);
+            LocalHostConnectionFormPresenter localHostPresenter = RequireSingle<LocalHostConnectionFormPresenter>(canvas, "LocalHostConnectionFormPresenter");
+            LocalJoinConnectionFormPresenter localJoinPresenter = RequireSingle<LocalJoinConnectionFormPresenter>(canvas, "LocalJoinConnectionFormPresenter");
+            RelayHostConnectionFormPresenter relayHostPresenter = RequireSingle<RelayHostConnectionFormPresenter>(canvas, "RelayHostConnectionFormPresenter");
+            RelayJoinConnectionFormPresenter relayJoinPresenter = RequireSingle<RelayJoinConnectionFormPresenter>(canvas, "RelayJoinConnectionFormPresenter");
+            string localHostPresenterId = GlobalObjectId.GetGlobalObjectIdSlow(localHostPresenter).ToString();
+            string localJoinPresenterId = GlobalObjectId.GetGlobalObjectIdSlow(localJoinPresenter).ToString();
+            string relayHostPresenterId = GlobalObjectId.GetGlobalObjectIdSlow(relayHostPresenter).ToString();
+            string relayJoinPresenterId = GlobalObjectId.GetGlobalObjectIdSlow(relayJoinPresenter).ToString();
             StringBuilder map = new StringBuilder();
             map.AppendLine("old_owner,old_field,old_target_global_object_id,new_owner,new_owner_global_object_id,new_field,port_contract");
-            AddMap(map, "MultiplayerUI", managerId, "hostCanvas", bindings.LocalHostRoot, "MultiplayerConnectionFormsAdapter", formsId, "localHostRoot", "IMultiplayerConnectionForms");
-            AddMap(map, "MultiplayerUI", managerId, "hostIPInput", bindings.LocalHostAddress, "MultiplayerConnectionFormsAdapter", formsId, "localHostAddressInput", "IMultiplayerConnectionForms");
-            AddMap(map, "MultiplayerUI", managerId, "hostPortInput", bindings.LocalHostPort, "MultiplayerConnectionFormsAdapter", formsId, "localHostPortInput", "IMultiplayerConnectionForms");
-            AddMap(map, "MultiplayerUI", managerId, "hostPasswordInput", bindings.LocalHostPassword, "MultiplayerConnectionFormsAdapter", formsId, "localHostPasswordInput", "IMultiplayerConnectionForms");
-            AddMap(map, "MultiplayerUI", managerId, "joinCanvas", bindings.LocalJoinRoot, "MultiplayerConnectionFormsAdapter", formsId, "localJoinRoot", "IMultiplayerConnectionForms");
-            AddMap(map, "MultiplayerUI", managerId, "joinIPInput", bindings.LocalJoinAddress, "MultiplayerConnectionFormsAdapter", formsId, "localJoinAddressInput", "IMultiplayerConnectionForms");
-            AddMap(map, "MultiplayerUI", managerId, "joinPortInput", bindings.LocalJoinPort, "MultiplayerConnectionFormsAdapter", formsId, "localJoinPortInput", "IMultiplayerConnectionForms");
-            AddMap(map, "MultiplayerUI", managerId, "joinPasswordInput", bindings.LocalJoinPassword, "MultiplayerConnectionFormsAdapter", formsId, "localJoinPasswordInput", "IMultiplayerConnectionForms");
-            AddMap(map, "MultiplayerUI", managerId, "relayHostCanvas", bindings.RelayHostRoot, "MultiplayerConnectionFormsAdapter", formsId, "relayHostRoot", "IMultiplayerConnectionForms");
-            AddMap(map, "MultiplayerUI", managerId, "relayHostPasswordInput", bindings.RelayHostPassword, "MultiplayerConnectionFormsAdapter", formsId, "relayHostPasswordInput", "IMultiplayerConnectionForms");
-            AddMap(map, "MultiplayerUI", managerId, "relayJoinCanvas", bindings.RelayJoinRoot, "MultiplayerConnectionFormsAdapter", formsId, "relayJoinRoot", "IMultiplayerConnectionForms");
-            AddMap(map, "MultiplayerUI", managerId, "relayJoinCodeInput", bindings.RelayJoinCode, "MultiplayerConnectionFormsAdapter", formsId, "relayJoinCodeInput", "IMultiplayerConnectionForms");
-            AddMap(map, "MultiplayerUI", managerId, "relayJoinPasswordInput", bindings.RelayJoinPassword, "MultiplayerConnectionFormsAdapter", formsId, "relayJoinPasswordInput", "IMultiplayerConnectionForms");
+            AddMap(map, "MultiplayerUI", managerId, "hostCanvas", bindings.LocalHostRoot, "LocalHostConnectionFormPresenter", localHostPresenterId, "root", "IMultiplayerConnectionForms via coordinator");
+            AddMap(map, "MultiplayerUI", managerId, "hostIPInput", bindings.LocalHostAddress, "LocalHostConnectionFormPresenter", localHostPresenterId, "addressInput", "IMultiplayerConnectionForms via coordinator");
+            AddMap(map, "MultiplayerUI", managerId, "hostPortInput", bindings.LocalHostPort, "LocalHostConnectionFormPresenter", localHostPresenterId, "portInput", "IMultiplayerConnectionForms via coordinator");
+            AddMap(map, "MultiplayerUI", managerId, "hostPasswordInput", bindings.LocalHostPassword, "LocalHostConnectionFormPresenter", localHostPresenterId, "passwordInput", "IMultiplayerConnectionForms via coordinator");
+            AddMap(map, "MultiplayerUI", managerId, "joinCanvas", bindings.LocalJoinRoot, "LocalJoinConnectionFormPresenter", localJoinPresenterId, "root", "IMultiplayerConnectionForms via coordinator");
+            AddMap(map, "MultiplayerUI", managerId, "joinIPInput", bindings.LocalJoinAddress, "LocalJoinConnectionFormPresenter", localJoinPresenterId, "addressInput", "IMultiplayerConnectionForms via coordinator");
+            AddMap(map, "MultiplayerUI", managerId, "joinPortInput", bindings.LocalJoinPort, "LocalJoinConnectionFormPresenter", localJoinPresenterId, "portInput", "IMultiplayerConnectionForms via coordinator");
+            AddMap(map, "MultiplayerUI", managerId, "joinPasswordInput", bindings.LocalJoinPassword, "LocalJoinConnectionFormPresenter", localJoinPresenterId, "passwordInput", "IMultiplayerConnectionForms via coordinator");
+            AddMap(map, "MultiplayerUI", managerId, "relayHostCanvas", bindings.RelayHostRoot, "RelayHostConnectionFormPresenter", relayHostPresenterId, "root", "IMultiplayerConnectionForms via coordinator");
+            AddMap(map, "MultiplayerUI", managerId, "relayHostPasswordInput", bindings.RelayHostPassword, "RelayHostConnectionFormPresenter", relayHostPresenterId, "passwordInput", "IMultiplayerConnectionForms via coordinator");
+            AddMap(map, "MultiplayerUI", managerId, "relayJoinCanvas", bindings.RelayJoinRoot, "RelayJoinConnectionFormPresenter", relayJoinPresenterId, "root", "IMultiplayerConnectionForms via coordinator");
+            AddMap(map, "MultiplayerUI", managerId, "relayJoinCodeInput", bindings.RelayJoinCode, "RelayJoinConnectionFormPresenter", relayJoinPresenterId, "codeInput", "IMultiplayerConnectionForms via coordinator");
+            AddMap(map, "MultiplayerUI", managerId, "relayJoinPasswordInput", bindings.RelayJoinPassword, "RelayJoinConnectionFormPresenter", relayJoinPresenterId, "passwordInput", "IMultiplayerConnectionForms via coordinator");
             LogPanel logPanel = canvas.GetComponentsInChildren<LogPanel>(true).SingleOrDefault();
             if (logPanel == null)
                 throw new InvalidOperationException("Expected exactly one LogPanel view in the Canvas hierarchy.");
@@ -1591,12 +1861,14 @@ namespace Pavo.EditorAudit
                 "- Canvas identity preserved: `" + canvasId + "`\n" +
                 "- MultiplayerUI identity preserved as the UnityEvent compatibility facade: `" + managerId + "`\n" +
                 "- New connection forms adapter identity: `" + formsId + "`\n" +
+                "- Four passive connection-form presenter identities on the same active Canvas: LocalHost `" + localHostPresenterId + "`, LocalJoin `" + localJoinPresenterId + "`, RelayHost `" + relayHostPresenterId + "`, RelayJoin `" + relayJoinPresenterId + "`.\n" +
                 "- New session service identity: `" + serviceId + "`\n" +
                 "- New connection feedback adapter identity: `" + feedbackId + "`\n" +
                 "- Existing code presentation adapter identity preserved: `" + codeAdapterId + "`\n" +
                 "- Before/after migration, form and CodeButton GameObjects, component GlobalObjectIds, activeSelf, serialized RectTransform, Button, Image, TMP, sprite references and nested persistent UnityEvent data are compared exactly.\n" +
-                "- Nine original TMP_InputField component references moved from MultiplayerUI to the form adapter; all nine remain distinct and in their original form roots.\n" +
-                "- Four status TMP fields remain explicitly null because level0 contains no dedicated status text objects. Errors fall back to the existing LogPanel through the feedback adapter; progress/success text is not surfaced until a designed inline status view exists. No visual elements or layout were invented.\n" +
+                "- The four passive presenters own the original thirteen root/input references: LocalHost 4, LocalJoin 4, RelayHost 2, RelayJoin 3. All nine TMP_InputField component IDs and four root GameObject IDs remain unchanged and distinct in their original hierarchies; no GameObject or Transform was added.\n" +
+                "- All four presenter statusText references remain explicitly null because level0 contains no dedicated status text objects. Errors fall back to the existing LogPanel through the feedback adapter; no visual elements or layout were invented.\n" +
+                "- MultiplayerConnectionFormsAdapter remains the IMultiplayerConnectionForms compatibility facade and navigation coordinator only; it serializes four presenter references plus defaultPort 7777 and preserves Initialize/Show/Hide order. Presenters are enabled on Canvas 914 and declare no lifecycle callbacks.\n" +
                 "- A TMP_Text inventory of all four connection form roots found no dedicated status/error/message text object; input labels/placeholders are recorded in `MultiplayerConnectionStatus-TMP-inventory.csv`.\n" +
                 "- Existing error display chain is preserved and validated through ILogPanelPresentation composition: UIManager registry owner `" + logPanelIds[0] + "` -> inactive LogPanel view `" + logPanelIds[1] + "` -> Text `" + logPanelIds[2] + "` and Confirm Button `" + logPanelIds[3] + "`; the button still targets LogPanel.Confirm.\n" +
                 "- The default port remains 7777 and all existing form reset/default behaviors are covered by the Preview Scene test.\n" +
@@ -1606,7 +1878,7 @@ namespace Pavo.EditorAudit
                 "- Disabling/destroying the session service aborts pending public-IP HTTP, Relay host allocation and client-only join handshakes before releasing event subscriptions; post-await guards close a host or cancel a client if the service became inactive before completion. Established sessions are not shut down by this lifecycle cleanup.\n" +
                 "- Public-IP HTTP lookup is owned by MultiplayerSessionService, with request-generation invalidation and UnityWebRequest.Abort on navigation or service disable; MultiplayerUI no longer owns HTTP/network access.\n" +
                 "- Relay max-connections configuration moved from MultiplayerUI to MultiplayerSessionService without changing its effective value: " + relayMaxConnections + ".\n" +
-                "- Port defaults/range parsing live in the forms adapter; IP parsing and local connection validation live in the session service.\n" +
+                "- Port defaults/range parsing live in the LocalHost/LocalJoin presenters; the compatibility adapter delegates through IMultiplayerConnectionForms. IP parsing and local connection validation live in the session service.\n" +
                 "- OnlineNetworkClient raises connection/message/confirm events; the session service forwards them and MultiplayerConnectionFeedbackAdapter presents them through the existing ILogPanelPresentation registry. The client no longer references UIManager or MultiplayerUI.\n" +
                 "- OnlineNetworkClient Relay allocation awaits are generation-guarded; navigation/destruction cancellation prevents a stale allocation from starting a client.\n" +
                 "- OnlineNetworkClient destruction cancels pending client-only joins or closes a connected client-only session without shutting down a host/server role.\n" +
@@ -1616,7 +1888,7 @@ namespace Pavo.EditorAudit
                 "- Feedback Preview Scene verifies actual LogPanel display/confirmation and reconnect gating; MultiplayerUI integration verifies feedback routing and form closure on connection-established events.\n" +
                 "- Scene identity and persistent UnityEvent before/after migration comparison: PASS\n" +
                 "- Migration rollback restores the exact original scene bytes and reloads the asset if any post-save validation fails.\n" +
-                "- Unity YAML whitespace suffixes are restored from the pre-migration byte snapshot; newly inserted adapter blocks remain whitespace-clean.\n" +
+                "- Unity YAML whitespace suffixes are restored from the pre-migration byte snapshot; newly inserted adapter and four presenter component blocks remain whitespace-clean.\n" +
                 "- No live Relay service or Play Mode connection was executed by this Editor audit.\n";
             File.WriteAllText(SummaryPath, summary, new UTF8Encoding(false));
         }
