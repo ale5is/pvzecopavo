@@ -3,9 +3,16 @@
 from pathlib import Path
 import re
 import unittest
+import csv
+import importlib.util
 
 
 ROOT = Path(__file__).resolve().parents[1]
+REFRESH_SPEC = importlib.util.spec_from_file_location(
+    "refresh_canvas_field_inventory", ROOT / "Tools/refresh_canvas_field_inventory.py"
+)
+REFRESH_TOOL = importlib.util.module_from_spec(REFRESH_SPEC)
+REFRESH_SPEC.loader.exec_module(REFRESH_TOOL)
 
 
 def source(relative):
@@ -79,6 +86,41 @@ class FrameDisplayVisibilityContractTests(unittest.TestCase):
         self.assertIn("manager.SetFrameDisplayVisible(true);", self.editor_test)
         self.assertIn("manager.SetFrameDisplayVisible(false);", self.editor_test)
         self.assertIn("ResolveFrameDisplayVisibility", self.editor_test)
+
+    def test_removed_setpanel_fps_edge_is_absent_from_all_canvas_audit_inputs(self):
+        removed_binding = ("SetPanelViewAdapter", "frameDisObj")
+        self.assertIn(removed_binding, REFRESH_TOOL.REMOVED_FIELDS)
+        self.assertFalse(any(
+            migration["new_source"] == removed_binding
+            for migration in REFRESH_TOOL.MIGRATIONS
+        ))
+
+        with (ROOT / "AuditReports/42-scene-reference-graph.csv").open(
+            encoding="utf-8-sig", newline=""
+        ) as stream:
+            graph = list(csv.DictReader(stream))
+        self.assertFalse(any(
+            row["source_component_type"] == removed_binding[0]
+            and row["property_path"] == removed_binding[1]
+            for row in graph
+        ))
+
+        with (ROOT / "AuditReports/40-canvas-script-field-dependency-audit.csv").open(
+            encoding="utf-8-sig", newline=""
+        ) as stream:
+            inventory = list(csv.DictReader(stream))
+        self.assertFalse(any(
+            row["source_component"] == removed_binding[0]
+            and row["source_property"] == removed_binding[1]
+            for row in inventory
+        ))
+
+        with (ROOT / "AuditReports/41-canvas-cross-subtree-dependency-summary.csv").open(
+            encoding="utf-8-sig", newline=""
+        ) as stream:
+            summary = {row["source_subtree"]: row for row in csv.DictReader(stream)}
+        self.assertEqual("10", summary["SetPanel"]["field_references"])
+        self.assertEqual("0", summary["SetPanel"]["internal_other_subtree"])
 
 
 if __name__ == "__main__":
