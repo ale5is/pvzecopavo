@@ -39,6 +39,7 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
         cls.migration = (ROOT / "Assets/Editor/GameManagerChooseSavePresentationMigration.cs").read_text(encoding="utf-8")
         cls.presentation_migration = (ROOT / "Assets/Editor/ChooseSavePresentationMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
+        cls.workflow = (ROOT / ".github/workflows/pvz-static-audit.yml").read_text(encoding="utf-8")
         cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.boot = (ROOT / "Assets/Scenes/Boot.unity").read_text(encoding="utf-8")
         with (ROOT / "AuditReports/51-persistent-game-manager-binding-inventory.csv").open(encoding="utf-8-sig", newline="") as stream:
@@ -66,6 +67,13 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
         self.assertIn('"ResetForSubsystemRegistration", BindingFlags.Static | BindingFlags.NonPublic', self.presentation_migration)
         self.assertIn("RuntimeInitializeOnLoadMethodAttribute", self.presentation_migration)
         self.assertIn("public class ChooseSave : MonoBehaviour, IProfileSelectionPresentation", self.choose_save)
+
+    def test_registry_imports_unity_namespace_for_subsystem_reset_attribute(self):
+        self.assertRegex(self.registry, r"(?m)^using UnityEngine;\s*$")
+
+    def test_registry_compile_regression_test_is_wired_into_static_ci(self):
+        self.assertIn('"Tools/test_choose_save_presentation_port.py"', self.workflow)
+        self.assertIn("python Tools/test_choose_save_presentation_port.py", self.workflow)
 
     def test_profile_ui_reopens_its_panel_without_activating_the_canvas_controller(self):
         self.assertIn("public void ShowPanel()", self.choose_save)

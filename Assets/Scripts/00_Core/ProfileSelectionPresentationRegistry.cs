@@ -1,3 +1,5 @@
+using UnityEngine;
+
 /// <summary>
 /// Scene-owned profile-selection presentation endpoint discovered by startup.
 /// </summary>

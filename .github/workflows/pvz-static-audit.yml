@@ -68,6 +68,7 @@ on:
       - "Tools/test_normal_sprite_catalog_migration.py"
       - "Tools/generate_battle_roster_presentation_report.py"
       - "Tools/test_battle_roster_presentation_port.py"
+      - "Tools/test_choose_save_presentation_port.py"
       - "Tools/test_stats_recorder_service.py"
       - "Tools/test_bullet_portal_sorting.py"
       - "Tools/test_bullet_pult_world_ground_threshold.py"
@@ -256,6 +257,7 @@ jobs:
           python Tools/test_generate_script_map.py
           python Tools/test_normal_sprite_catalog_migration.py
           python Tools/test_battle_roster_presentation_port.py
+          python Tools/test_choose_save_presentation_port.py
           python Tools/test_stats_recorder_service.py
           python Tools/test_bullet_portal_sorting.py
           python Tools/test_bullet_pult_world_ground_threshold.py
