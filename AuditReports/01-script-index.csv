@@ -29,14 +29,14 @@ Assets/Editor/DropCardRegistryServiceMigration.cs,3759,2,5,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/DropCardSpawnServiceMigration.cs,5537,3,4,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/EditUserPresentationMigration.cs,11906,1,6,2,7,0,0,0,0,0,0,0,0
 Assets/Editor/FlagMeterPresentationMigration.cs,18355,1,11,2,10,1,0,0,0,0,0,1,0
-Assets/Editor/FpsDisplayViewMigration.cs,11309,1,10,0,9,1,0,0,0,0,1,2,0
+Assets/Editor/FpsDisplayViewMigration.cs,16456,1,11,0,15,3,0,0,0,0,3,2,0
 Assets/Editor/FrontendCatalogSceneMigration.cs,30311,3,21,0,7,0,0,0,0,0,4,0,0
 Assets/Editor/GameManagerBootSceneMigration.cs,8991,1,7,0,7,0,0,0,0,0,3,1,0
 Assets/Editor/GameManagerChooseSavePresentationMigration.cs,9172,2,5,0,0,0,0,0,0,0,2,3,0
 Assets/Editor/GameManagerMapSeriesSelectionMigration.cs,8440,2,8,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs,7570,2,4,0,6,6,0,0,0,0,12,0,0
 Assets/Editor/GameplayManagersInspectorMigration.cs,22018,2,14,0,1,0,0,0,0,0,1,4,0
-Assets/Editor/GameplayPlacementCombatSmokeTest.cs,120663,1,14,0,52,14,10,0,7,0,6,25,0
+Assets/Editor/GameplayPlacementCombatSmokeTest.cs,160959,1,17,0,65,16,12,0,9,0,6,26,0
 Assets/Editor/GameplayUISceneMigration.cs,11853,1,10,0,1,0,0,0,0,0,4,5,0
 Assets/Editor/GameplayWorldSceneMigration.cs,11577,1,8,0,0,0,0,0,0,0,6,1,0
 Assets/Editor/GameSettingsStoreMigration.cs,5824,1,4,0,0,0,0,0,0,0,9,0,0
@@ -58,14 +58,14 @@ Assets/Editor/LevelProgressStoreMigration.cs,7364,1,4,0,0,0,0,0,0,0,14,0,0
 Assets/Editor/LevelSelectorPresentationMigration.cs,10544,1,4,0,5,0,0,0,0,0,2,1,0
 Assets/Editor/LogPanelPresentationRegistryMigration.cs,16193,3,11,0,13,2,0,0,0,0,0,3,0
 Assets/Editor/LVManagerSeedBankContextMigration.cs,7352,1,3,0,7,6,0,0,0,0,0,0,0
-Assets/Editor/LVStartEffectPresentationMigration.cs,11360,1,7,0,3,0,0,0,0,2,1,3,0
+Assets/Editor/LVStartEffectPresentationMigration.cs,11354,1,7,3,3,0,0,0,0,2,1,3,0
 Assets/Editor/ManagersGameplayWorldMigration.cs,29882,1,17,0,16,0,0,0,0,0,4,26,0
 Assets/Editor/ManagersServiceOwnershipSplitMigration.cs,15844,1,9,0,4,0,0,0,0,0,4,12,0
 Assets/Editor/MapBaseUnusedGameManagerFieldMigration.cs,8804,2,5,0,1,0,0,0,0,0,0,0,0
 Assets/Editor/MapFocusRegistryMigration.cs,5077,3,3,0,0,0,0,0,0,0,2,2,0
-Assets/Editor/MoreOptionPresentationMigration.cs,23420,2,7,2,7,0,0,0,0,0,5,0,1
+Assets/Editor/MoreOptionPresentationMigration.cs,23139,2,7,2,6,0,0,0,0,0,5,0,1
 Assets/Editor/MultiplayerCodePresentationMigration.cs,35588,2,14,0,6,1,0,0,0,0,1,39,0
-Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,131637,3,52,0,43,25,0,4,0,0,2,16,0
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,134878,3,53,0,43,25,0,4,0,0,2,16,0
 Assets/Editor/MultiplayerConnectionFormsPresenterTests.cs,382,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/MultiplayerSceneMigration.cs,14985,2,12,0,5,0,0,4,0,0,3,9,0
 Assets/Editor/MultiplayerSessionServiceTestDouble.cs,3840,3,17,0,0,4,0,0,0,0,0,0,0
@@ -103,7 +103,7 @@ Assets/Editor/SeedBankResourceRulesMigration.cs,2277,1,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SeedBankSelectionMessageFactoryMigration.cs,2902,1,1,0,0,0,0,0,0,0,2,0,0
 Assets/Editor/SeedBankSelectionPersistenceMigration.cs,4002,2,1,0,0,0,0,0,0,0,0,0,0
 Assets/Editor/SeedCChangePagePresentationMigration.cs,15961,2,11,0,13,1,0,0,0,0,1,2,0
-Assets/Editor/SetPanelPresentationMigration.cs,20953,1,12,2,15,2,0,0,0,0,0,1,0
+Assets/Editor/SetPanelPresentationMigration.cs,21581,1,12,2,19,2,0,0,0,0,0,1,0
 Assets/Editor/SetPanelSeedBankSettingsContextMigration.cs,6429,1,2,0,6,8,0,0,0,0,0,0,0
 Assets/Editor/ShovelViewPresentationMigration.cs,13404,1,8,0,5,0,0,0,0,0,1,2,0
 Assets/Editor/SkyManagerGameplayPortsMigration.cs,6844,1,6,0,6,0,0,0,0,0,0,3,0
@@ -222,7 +222,6 @@ Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,14000,2,11,0,0,0,0,0,0,0,
 Assets/Scripts/00_Core/LevelProgressStore.cs,5700,1,5,0,0,0,0,0,0,0,4,0,0
 Assets/Scripts/00_Core/LevelSeedBankContextRegistry.cs,724,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/LogPanelPresentationRegistry.cs,1286,1,3,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/00_Core/LVStartEffectPresentationRegistry.cs,1238,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/MapSeriesSelectionRegistry.cs,724,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/MultiplayerCodePresentationRegistry.cs,1031,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/MultiplayerScenePresentationRegistry.cs,667,1,3,0,0,0,0,0,0,0,0,0,0
@@ -256,7 +255,7 @@ Assets/Scripts/00_Core/StatsRecorder.cs,2379,1,3,0,0,0,0,0,0,0,1,0,0
 Assets/Scripts/00_Core/Sun.cs,15414,1,19,3,0,11,0,0,2,0,0,1,0
 Assets/Scripts/00_Core/SunPlantBase.cs,66,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/TransformUtility.cs,1404,1,6,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/00_Core/UIManager.cs,14928,1,29,4,0,1,0,0,0,0,0,0,0
+Assets/Scripts/00_Core/UIManager.cs,16296,1,32,4,0,1,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/WeatherPresentationRegistry.cs,895,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/WeatherStateRegistry.cs,607,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/WeatherWorldPresentationRegistry.cs,1058,1,3,0,0,2,0,0,0,0,0,0,0
@@ -340,7 +339,7 @@ Assets/Scripts/05_UI/CustomSaveOption.cs,2434,1,5,0,0,0,0,0,0,0,3,2,0
 Assets/Scripts/05_UI/EffectPanel.cs,2337,1,7,2,0,5,0,0,1,0,0,1,0
 Assets/Scripts/05_UI/FadeEffPanel.cs,2018,1,11,4,0,4,0,0,0,0,0,2,0
 Assets/Scripts/05_UI/FpsDisplay.cs,1609,1,2,2,0,0,0,0,0,0,0,0,0
-Assets/Scripts/05_UI/FpsDisplayViewAdapter.cs,529,1,2,0,0,0,0,0,0,0,0,1,1
+Assets/Scripts/05_UI/FpsDisplayViewAdapter.cs,647,1,3,0,0,0,0,0,0,0,0,1,1
 Assets/Scripts/05_UI/Glove.cs,12885,1,14,3,0,0,0,0,2,0,0,9,0
 Assets/Scripts/05_UI/GloveViewAdapter.cs,1454,1,0,0,0,0,0,0,0,0,0,0,7
 Assets/Scripts/05_UI/IBigTitleView.cs,221,1,0,0,0,0,0,0,0,0,0,0,0
@@ -349,6 +348,7 @@ Assets/Scripts/05_UI/IConfirmPanelView.cs,239,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/ICreatePanelView.cs,1247,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/ICustomLevelPanelView.cs,451,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IFpsDisplayView.cs,200,1,0,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/05_UI/IFrameDisplayVisibility.cs,231,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IGloveView.cs,306,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/ILevelDisplayPresentation.cs,371,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/ILevelSelectorPresentation.cs,442,1,0,0,0,0,0,0,0,0,0,0,0
@@ -359,7 +359,7 @@ Assets/Scripts/05_UI/IOpenChatButtonPresentation.cs,168,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IPlantCardSeedBankContext.cs,923,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IPlayerShowView.cs,156,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/ISeedCChangePageView.cs,165,1,0,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/05_UI/ISetPanelView.cs,539,1,0,0,0,0,0,0,0,0,0,0,0
+Assets/Scripts/05_UI/ISetPanelView.cs,503,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IShovelView.cs,255,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IStartButtonView.cs,124,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/IUIPlantCardNCView.cs,400,1,0,0,0,0,0,0,0,0,0,0,0
@@ -372,7 +372,7 @@ Assets/Scripts/05_UI/LocalHostConnectionFormPresenter.cs,2652,1,11,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/LocalJoinConnectionFormPresenter.cs,2282,1,9,0,0,0,0,0,0,0,0,0,6
 Assets/Scripts/05_UI/LogPanel.cs,2062,1,8,1,0,1,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/LogPanelPresentationAdapter.cs,401,1,0,0,0,0,0,0,0,0,0,0,4
-Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs,1267,1,6,2,0,0,0,0,0,0,0,0,1
+Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs,764,1,4,0,0,0,0,0,0,0,0,0,1
 Assets/Scripts/05_UI/MailboxTable.cs,581,1,3,3,0,0,0,0,0,2,1,0,0
 Assets/Scripts/05_UI/MoreGameBackButton.cs,709,1,3,3,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/MoreGameButton.cs,700,1,3,3,0,0,0,0,0,2,0,0,0
@@ -395,8 +395,8 @@ Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,6557,1,16,0,0,0,2,0
 Assets/Scripts/05_UI/SeedCChangePage.cs,1967,1,4,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs,920,1,1,0,0,0,0,0,0,0,0,1,1
 Assets/Scripts/05_UI/SeedChooser.cs,16046,1,24,5,0,0,0,0,0,0,0,2,1
-Assets/Scripts/05_UI/SetPanel.cs,29892,1,56,2,0,1,0,0,0,0,6,7,0
-Assets/Scripts/05_UI/SetPanelViewAdapter.cs,1342,1,0,0,0,0,0,0,0,0,0,0,11
+Assets/Scripts/05_UI/SetPanel.cs,29868,1,56,2,0,1,0,0,0,0,6,7,0
+Assets/Scripts/05_UI/SetPanelViewAdapter.cs,1232,1,0,0,0,0,0,0,0,0,0,0,10
 Assets/Scripts/05_UI/Shovel.cs,8931,1,13,3,0,0,0,0,1,0,0,0,0
 Assets/Scripts/05_UI/ShovelViewAdapter.cs,1300,1,5,0,0,0,0,0,0,0,0,0,1
 Assets/Scripts/05_UI/SkipRestBtn.cs,1041,1,6,2,0,1,0,0,0,0,0,0,0

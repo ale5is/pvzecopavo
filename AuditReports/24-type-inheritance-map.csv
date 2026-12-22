@@ -39,7 +39,7 @@ Assets/Editor/DropCardSpawnServiceMigration.cs,TestCard,IDropCardSpawnedCard,9
 Assets/Editor/DropCardSpawnServiceMigration.cs,TestReceiver,IDropCardSpawnReceiver,14
 Assets/Editor/EditUserPresentationMigration.cs,EditUserPresentationMigration,,17
 Assets/Editor/FlagMeterPresentationMigration.cs,FlagMeterPresentationMigration,,19
-Assets/Editor/FpsDisplayViewMigration.cs,FpsDisplayViewMigration,,13
+Assets/Editor/FpsDisplayViewMigration.cs,FpsDisplayViewMigration,,14
 Assets/Editor/FrontendCatalogSceneMigration.cs,FrontendCatalogSceneMigration,,18
 Assets/Editor/FrontendCatalogSceneMigration.cs,ObjectSnapshot,,37
 Assets/Editor/FrontendCatalogSceneMigration.cs,ReferenceSnapshot,,50
@@ -87,12 +87,12 @@ Assets/Editor/MapFocusRegistryMigration.cs,MapFocusRegistryMigration,,12
 Assets/Editor/MapFocusRegistryMigration.cs,RecordingPresentation,IMapFocusPresentation,14
 Assets/Editor/MapFocusRegistryMigration.cs,RecordingWorldState,IMapFocusWorldState,33
 Assets/Editor/MoreOptionPresentationMigration.cs,MoreOptionPresentationMigration,,17
-Assets/Editor/MoreOptionPresentationMigration.cs,Binding,,31
+Assets/Editor/MoreOptionPresentationMigration.cs,Binding,,30
 Assets/Editor/MultiplayerCodePresentationMigration.cs,MultiplayerCodePresentationMigration,,16
 Assets/Editor/MultiplayerCodePresentationMigration.cs,TestPresentation,IMultiplayerCodePresentation,372
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,MultiplayerConnectionArchitectureMigration,,18
 Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindings,,24
-Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindingsPreview,,1509
+Assets/Editor/MultiplayerConnectionArchitectureMigration.cs,FormBindingsPreview,,1561
 Assets/Editor/MultiplayerConnectionFormsPresenterTests.cs,MultiplayerConnectionFormsPresenterTests,,6
 Assets/Editor/MultiplayerSceneMigration.cs,MultiplayerSceneMigration,,11
 Assets/Editor/MultiplayerSceneMigration.cs,FakePresentation,IMultiplayerScenePresentation,260
@@ -279,7 +279,6 @@ Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs,MigrationResult,,11
 Assets/Scripts/00_Core/LevelProgressStore.cs,LevelProgressStore,,10
 Assets/Scripts/00_Core/LevelSeedBankContextRegistry.cs,LevelSeedBankContextRegistry,,6
 Assets/Scripts/00_Core/LogPanelPresentationRegistry.cs,LogPanelPresentationRegistry,,8
-Assets/Scripts/00_Core/LVStartEffectPresentationRegistry.cs,LVStartEffectPresentationRegistry,,6
 Assets/Scripts/00_Core/MapSeriesSelectionRegistry.cs,MapSeriesSelectionRegistry,,6
 Assets/Scripts/00_Core/MultiplayerCodePresentationRegistry.cs,MultiplayerCodePresentationRegistry,,7
 Assets/Scripts/00_Core/MultiplayerScenePresentationRegistry.cs,MultiplayerScenePresentationRegistry,,3
@@ -404,7 +403,7 @@ Assets/Scripts/05_UI/CustomSaveOption.cs,CustomSaveOption,MonoBehaviour,5
 Assets/Scripts/05_UI/EffectPanel.cs,EffectPanel,MonoBehaviour,5
 Assets/Scripts/05_UI/FadeEffPanel.cs,FadeEffPanel,MonoBehaviour,6
 Assets/Scripts/05_UI/FpsDisplay.cs,FpsDisplay,MonoBehaviour,3
-Assets/Scripts/05_UI/FpsDisplayViewAdapter.cs,FpsDisplayViewAdapter,"MonoBehaviour, IFpsDisplayView",5
+Assets/Scripts/05_UI/FpsDisplayViewAdapter.cs,FpsDisplayViewAdapter,"MonoBehaviour, IFpsDisplayView, IFrameDisplayVisibility",5
 Assets/Scripts/05_UI/Glove.cs,Glove,"MonoBehaviour, IPointerClickHandler, IEventSystemHandler, IPointerEnterHandler, IPointerExitHandler",6
 Assets/Scripts/05_UI/GloveViewAdapter.cs,GloveViewAdapter,"MonoBehaviour, IGloveView",4
 Assets/Scripts/05_UI/IBigTitleView.cs,IBigTitleView,,6
@@ -413,6 +412,7 @@ Assets/Scripts/05_UI/IConfirmPanelView.cs,IConfirmPanelView,,6
 Assets/Scripts/05_UI/ICreatePanelView.cs,ICreatePanelView,,5
 Assets/Scripts/05_UI/ICustomLevelPanelView.cs,ICustomLevelPanelView,,4
 Assets/Scripts/05_UI/IFpsDisplayView.cs,IFpsDisplayView,,4
+Assets/Scripts/05_UI/IFrameDisplayVisibility.cs,IFrameDisplayVisibility,,5
 Assets/Scripts/05_UI/IGloveView.cs,IGloveView,,3
 Assets/Scripts/05_UI/ILevelDisplayPresentation.cs,ILevelDisplayPresentation,,3
 Assets/Scripts/05_UI/ILevelSelectorPresentation.cs,ILevelSelectorPresentation,,3

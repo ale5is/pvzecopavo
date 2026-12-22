@@ -165,8 +165,7 @@ def refresh_canvas_inventory(row):
 def ensure_script_inventory_rows(row):
     script_rows = [
         ("Assets/Scripts/00_Core/ILVStartEffectPresentation.cs", "UI presentation", "Data-only four-command contract", "contract-only", "Low - data-only interface"),
-        ("Assets/Scripts/00_Core/LVStartEffectPresentationRegistry.cs", "UI presentation", "Scene-lifetime presentation registry", "singleton-lifecycle;scene-registry", "Low - identity-safe provider registry"),
-        ("Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs", "UI presentation", "Canvas root presentation adapter", "canvas-adapter;scene-binding;singleton-lifecycle", "Medium - preserve Canvas lifetime and effect target"),
+        ("Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs", "UI presentation", "Canvas root presentation adapter", "canvas-adapter;scene-binding;passive-provider", "Medium - preserve Canvas lifetime and effect target"),
         ("Assets/Editor/LVStartEffectPresentationMigration.cs", "Editor tooling", "Editor-only LVStartEF ownership validator", "editor-only;scene-migration;reflection-dynamic", "Low - Editor-only scene validation"),
     ]
     for path, area, direction, risk_tags, risk in script_rows:
@@ -185,8 +184,8 @@ def ensure_script_inventory_rows(row):
         catalog_row = {field: "0" for field in catalog_fields}
         catalog_row.update({
             "script": path, "area": area, "source_bytes": str(source.stat().st_size), "types_approx": "1",
-            "methods_approx": "4" if path.endswith("ILVStartEffectPresentation.cs") else ("3" if path.endswith("Registry.cs") else ("6" if attached else "7")),
-            "unity_callbacks": "2" if attached else "0", "reflection_calls": "3" if path.endswith("Migration.cs") else "0",
+            "methods_approx": "4" if path.endswith("ILVStartEffectPresentation.cs") else ("4" if attached else "7"),
+            "unity_callbacks": "0", "reflection_calls": "3" if path.endswith("Migration.cs") else "0",
             "component_lookups": "2" if path.endswith("Migration.cs") else "0",
             "serialization_attributes": "1" if attached else "0", "risk_tags": risk_tags,
             "refactor_direction": direction, "scene_component_instances": "1" if attached else "0",
@@ -269,10 +268,10 @@ def main():
     refresh_canvas_inventory(row)
     SUMMARY.write_text(
         "# LVStartEF presentation port\n\n"
-        "- `UIManager` component `5764` no longer serializes `LVStartEF`. Its four public compatibility methods delegate to `ILVStartEffectPresentation` through `LVStartEffectPresentationRegistry`.\n"
+        "- `UIManager` component `5764` no longer serializes `LVStartEF`. It resolves exactly one `ILVStartEffectPresentation` from the Canvas hierarchy during Awake and caches it for the four public compatibility methods; no static registry or adapter enable/disable callback is required.\n"
         "- `LVStartEffectPresentationAdapter` component `196579836` lives on the existing active Canvas root `914` and owns the original `LVStartEF` component `5758` on GameObject `911` (`Canvas/Battle/LVEF`).\n"
         "- The adapter only forwards `Show`, `StopAll`, `ShowBigWave` and `ShowFinalWave`. `LVStartEF.cs`, its Animator component `2286`, controller, GameObject, hierarchy and animation callbacks are unchanged. No visual objects, gameplay state or UnityEvent targets were edited.\n"
-        "- The Editor validator saves and reopens GameplayUI and verifies the original component IDs, controller assignment, adapter binding, and absence of the removed UIManager field. Unity execution is intentionally deferred to the prime agent.\n"
+        "- The Editor validator opens, closes and reopens GameplayUI without saving; it verifies the original component IDs, controller assignment, adapter binding, and absence of the removed UIManager field. Unity Editor/runtime validation remains pending.\n"
         "- Reports 40/41 are refreshed from the exact serialized owner change. Reports 47/50/52 are maintained by the Unity graph/report generators and are not rewritten by this static LVStartEF pass.\n",
         encoding="utf-8",
     )

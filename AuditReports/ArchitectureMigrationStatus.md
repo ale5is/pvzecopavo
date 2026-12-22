@@ -250,8 +250,8 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 
 ## LVStartEF Canvas presentation port (2026-12-18)
 
-- `UIManager` component `5764` no longer serializes `LVStartEF`; its four public command wrappers remain and dispatch through `ILVStartEffectPresentation` / `LVStartEffectPresentationRegistry`.
-- `LVStartEffectPresentationAdapter` component `196579836` on Canvas root `914` owns the original `LVStartEF` component `5758` on GO `911`. Original Transform `4455`, Animator `2286`, CanvasRenderer `3465`, Image `5759`, controller and animation callback source remain unchanged.
+- `UIManager` component `5764` no longer serializes `LVStartEF`; its four public command wrappers resolve through the cached `ILVStartEffectPresentation` provider. Batch 33 removed the LVStartEF static registry and its adapter enable/disable callbacks.
+- `LVStartEffectPresentationAdapter` component `196579836` on active Canvas root `914` owns the original `LVStartEF` component `5758` on GO `911`. It remains on Canvas because `LVStartEF.Awake` deactivates its own GameObject. Original Transform `4455`, Animator `2286`, CanvasRenderer `3465`, Image `5759`, controller and animation callback source remain unchanged.
 - Editor save/reopen validator is registered in `ProjectAuditRunner.RunBatch`; Unity execution awaits prime. Focused tests 8/8 pass; SCRIPT_MAP covers 667 C# scripts with zero missing GUIDs/catalog rows. Full Python suite: 638 tests, 636 passed, 2 existing shared-snapshot failures documented in `CONTINUATION_STATUS.md`. `compileall` and `git diff --check` pass.
 - Evidence: `AuditReports/68-lv-start-effect-presentation-bindings.csv` and `68-lv-start-effect-presentation.md`. The full Unity graph was refreshed after this port; see the consolidated verification below.
 

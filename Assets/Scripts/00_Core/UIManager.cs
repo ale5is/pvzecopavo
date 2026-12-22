@@ -22,6 +22,7 @@ public class UIManager : MonoBehaviour
     private SetPanel setPanelOwner;
     public SetPanel SetPanel => setPanelOwner;
     private IFrameDisplayVisibility frameDisplayVisibilityOwner;
+    private ILVStartEffectPresentation lvStartEffectPresentationOwner;
     public bool HasLastStandButton => battleEntryPresentationOwner != null && battleEntryPresentationOwner.HasLastStandButton;
 
     [Header("UI Principal")]
@@ -81,6 +82,7 @@ public class UIManager : MonoBehaviour
         Instance = this;
         ResolveSetPanel();
         ResolveFrameDisplayVisibility();
+        ResolveLVStartEffectPresentation();
         ResolveFocusOverlay();
         IChooserPresentation[] chooserPresentations = GetComponentsInChildren<MonoBehaviour>(true)
             .OfType<IChooserPresentation>().ToArray();
@@ -178,6 +180,20 @@ public class UIManager : MonoBehaviour
     public void SetFrameDisplayVisible(bool visible)
     {
         frameDisplayVisibilityOwner?.SetVisible(visible);
+    }
+
+    private void ResolveLVStartEffectPresentation()
+    {
+        ILVStartEffectPresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)
+            .OfType<ILVStartEffectPresentation>().ToArray();
+        if (providers.Length != 1)
+        {
+            Debug.LogError("[UIManager] Expected exactly one LVStartEF presentation provider in the Canvas hierarchy.", this);
+        }
+        else
+        {
+            lvStartEffectPresentationOwner = providers[0];
+        }
     }
 
     private void ResolveFocusOverlay()
@@ -310,6 +326,7 @@ public class UIManager : MonoBehaviour
         openChatButtonPresentationOwner = null;
         setPanelOwner = null;
         frameDisplayVisibilityOwner = null;
+        lvStartEffectPresentationOwner = null;
         if (Instance == this)
         {
             Instance = null;
@@ -379,22 +396,22 @@ public class UIManager : MonoBehaviour
 
     public void ShowLVStartEF()
     {
-        LVStartEffectPresentationRegistry.Current?.ShowStart();
+        lvStartEffectPresentationOwner?.ShowStart();
     }
 
     public void StopLVStartEF()
     {
-        LVStartEffectPresentationRegistry.Current?.Stop();
+        lvStartEffectPresentationOwner?.Stop();
     }
 
     public void ShowBigWaveEF()
     {
-        LVStartEffectPresentationRegistry.Current?.ShowBigWave();
+        lvStartEffectPresentationOwner?.ShowBigWave();
     }
 
     public void ShowFinalWaveEF()
     {
-        LVStartEffectPresentationRegistry.Current?.ShowFinalWave();
+        lvStartEffectPresentationOwner?.ShowFinalWave();
     }
 
     // =========================================================

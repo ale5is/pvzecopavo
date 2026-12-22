@@ -9,23 +9,6 @@ public sealed class LVStartEffectPresentationAdapter : MonoBehaviour, ILVStartEf
 
     public LVStartEF BoundLVStartEffect => lvStartEf;
 
-    private void OnEnable()
-    {
-        if (lvStartEf == null)
-        {
-            Debug.LogError("[LVStartEffectPresentationAdapter] LVStartEF binding is missing.", this);
-            return;
-        }
-
-        if (!LVStartEffectPresentationRegistry.Register(this))
-            Debug.LogError("[LVStartEffectPresentationAdapter] Another LVStartEF presenter is already registered.", this);
-    }
-
-    private void OnDisable()
-    {
-        LVStartEffectPresentationRegistry.Unregister(this);
-    }
-
     public void ShowStart()
     {
         if (lvStartEf != null)

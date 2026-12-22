@@ -77,32 +77,33 @@ namespace Pavo.EditorAudit
 
             string managerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
             string contractSource = File.ReadAllText("Assets/Scripts/00_Core/ILVStartEffectPresentation.cs");
-            string registrySource = File.ReadAllText("Assets/Scripts/00_Core/LVStartEffectPresentationRegistry.cs");
             string adapterSource = File.ReadAllText("Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs");
             string effectSource = File.ReadAllText("Assets/Scripts/01_Gameplay/CombatEffects/LVStartEF.cs");
             string[] wrapperMethods = { "ShowLVStartEF", "StopLVStartEF", "ShowBigWaveEF", "ShowFinalWaveEF" };
-            string[] registryCalls = { "ShowStart", "Stop", "ShowBigWave", "ShowFinalWave" };
+            string[] providerCalls = { "ShowStart", "Stop", "ShowBigWave", "ShowFinalWave" };
             for (int i = 0; i < wrapperMethods.Length; i++)
             {
                 MethodInfo method = typeof(UIManager).GetMethod(wrapperMethods[i], flags);
                 if (method == null || !method.IsPublic ||
-                    !managerSource.Contains("LVStartEffectPresentationRegistry.Current?." + registryCalls[i] + "()"))
-                    throw new InvalidOperationException("UIManager compatibility wrapper no longer delegates " + wrapperMethods[i] + " through the LVStartEF registry.");
+                    !managerSource.Contains("lvStartEffectPresentationOwner?." + providerCalls[i] + "()"))
+                    throw new InvalidOperationException("UIManager compatibility wrapper no longer delegates " + wrapperMethods[i] + " through its cached LVStartEF provider.");
             }
 
             if (!contractSource.Contains("void ShowStart()") || !contractSource.Contains("void Stop()") ||
                 !contractSource.Contains("void ShowBigWave()") || !contractSource.Contains("void ShowFinalWave()") ||
-                !registrySource.Contains("Register(ILVStartEffectPresentation presentation)") ||
-                !registrySource.Contains("Unregister(ILVStartEffectPresentation presentation)") ||
-                !registrySource.Contains("RuntimeInitializeLoadType.SubsystemRegistration") ||
-                !registrySource.Contains("ReferenceEquals(current, presentation)") ||
-                !adapterSource.Contains("LVStartEffectPresentationRegistry.Register(this)") ||
-                !adapterSource.Contains("LVStartEffectPresentationRegistry.Unregister(this)") ||
+                !managerSource.Contains("ResolveLVStartEffectPresentation();") ||
+                !managerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
+                !managerSource.Contains("OfType<ILVStartEffectPresentation>().ToArray()") ||
+                adapterSource.Contains("LVStartEffectPresentationRegistry") ||
+                adapterSource.Contains("private void OnEnable()") ||
+                adapterSource.Contains("private void OnDisable()") ||
+                !effectSource.Contains("private void Awake()") ||
+                !effectSource.Contains("base.gameObject.SetActive(value: false)") ||
                 !adapterSource.Contains("lvStartEf.Show()") || !adapterSource.Contains("lvStartEf.StopAll()") ||
                 !adapterSource.Contains("lvStartEf.ShowBigWave()") || !adapterSource.Contains("lvStartEf.ShowFinalWave()") ||
                 !effectSource.Contains("animator.Play(\"LVStartEF\", 0, 0f)") ||
                 !effectSource.Contains("animator.Play(\"BigWave\", 0, 0f)"))
-                throw new InvalidOperationException("LVStartEF presentation contract, registry lifecycle, adapter forwarding or original animation commands are incomplete.");
+                throw new InvalidOperationException("LVStartEF presentation contract, Canvas provider resolution, passive adapter lifetime, self-deactivating effect behavior or original animation commands are incomplete.");
         }
 
         private static void ValidateLoadedScene(Scene scene)

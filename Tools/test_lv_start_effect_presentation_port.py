@@ -19,7 +19,6 @@ class LVStartEffectPresentationPortTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.contract = (ROOT / "Assets/Scripts/00_Core/ILVStartEffectPresentation.cs").read_text(encoding="utf-8")
-        cls.registry = (ROOT / "Assets/Scripts/00_Core/LVStartEffectPresentationRegistry.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/LVStartEffectPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
         cls.effect = (ROOT / "Assets/Scripts/01_Gameplay/CombatEffects/LVStartEF.cs").read_text(encoding="utf-8")
@@ -33,17 +32,18 @@ class LVStartEffectPresentationPortTests(unittest.TestCase):
         self.assertNotIn("MonoBehaviour", self.contract)
         self.assertNotIn("LVStartEF", self.contract)
 
-    def test_registry_has_identity_safe_scene_lifecycle_and_domain_reset(self):
-        self.assertIn("Register(ILVStartEffectPresentation presentation)", self.registry)
-        self.assertIn("Unregister(ILVStartEffectPresentation presentation)", self.registry)
-        self.assertIn("ReferenceEquals(current, presentation)", self.registry)
-        self.assertIn("RuntimeInitializeLoadType.SubsystemRegistration", self.registry)
-        self.assertIn("currentObject == null", self.registry)
+    def test_adapter_is_passive_and_does_not_depend_on_effect_activation_lifecycle(self):
+        self.assertFalse((ROOT / "Assets/Scripts/00_Core/LVStartEffectPresentationRegistry.cs").exists())
+        self.assertNotIn("LVStartEffectPresentationRegistry", self.adapter)
+        self.assertNotIn("private void OnEnable()", self.adapter)
+        self.assertNotIn("private void OnDisable()", self.adapter)
+        self.assertIn("ResolveLVStartEffectPresentation();", self.manager)
+        self.assertIn("OfType<ILVStartEffectPresentation>().ToArray()", self.manager)
+        self.assertIn("lvStartEffectPresentationOwner = providers[0]", self.manager)
+        self.assertIn("base.gameObject.SetActive(value: false)", self.effect)
 
     def test_adapter_owns_original_component_and_forwards_commands(self):
         self.assertIn("[SerializeField] private LVStartEF lvStartEf", self.adapter)
-        self.assertIn("LVStartEffectPresentationRegistry.Register(this)", self.adapter)
-        self.assertIn("LVStartEffectPresentationRegistry.Unregister(this)", self.adapter)
         for call in ("lvStartEf.Show()", "lvStartEf.StopAll()", "lvStartEf.ShowBigWave()", "lvStartEf.ShowFinalWave()"):
             self.assertIn(call, self.adapter)
 
@@ -51,7 +51,7 @@ class LVStartEffectPresentationPortTests(unittest.TestCase):
         import re
         self.assertIsNone(re.search(r"(?m)^\s*(?:\[SerializeField\]\s*)?(?:public|private|protected)\s+LVStartEF\s+\w+", self.manager))
         for call in ("ShowStart()", "Stop()", "ShowBigWave()", "ShowFinalWave()"):
-            self.assertIn("LVStartEffectPresentationRegistry.Current?." + call, self.manager)
+            self.assertIn("lvStartEffectPresentationOwner?." + call, self.manager)
         for method in ("ShowLVStartEF", "StopLVStartEF", "ShowBigWaveEF", "ShowFinalWaveEF"):
             self.assertIn("public void " + method + "()", self.manager)
 

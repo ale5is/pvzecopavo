@@ -239,7 +239,7 @@ The direct-field approach in the previous intermediate batch was consolidated in
 
 ## LVStartEF presentation binding
 
-- `UIManager` component `5764` no longer serializes `LVStartEF`. Its four public compatibility methods delegate through `ILVStartEffectPresentation` and `LVStartEffectPresentationRegistry`.
-- `LVStartEffectPresentationAdapter` component `196579836` is attached to the existing active Canvas root GameObject `914`; its `lvStartEf` binding targets the original `LVStartEF` component `5758` on GameObject `911` (`Canvas/Battle/LVEF`). The registry is identity-safe and resets at `SubsystemRegistration`.
+- `UIManager` component `5764` no longer serializes `LVStartEF`. It resolves and caches the `ILVStartEffectPresentation` provider from the Canvas hierarchy during Awake; no static LVStartEF registry is used.
+- `LVStartEffectPresentationAdapter` component `196579836` is attached to the existing active Canvas root GameObject `914`; its `lvStartEf` binding targets the original `LVStartEF` component `5758` on GameObject `911` (`Canvas/Battle/LVEF`). The adapter has no enable/disable lifecycle callbacks because `LVStartEF.Awake` deactivates its own GameObject; the provider must remain on the active Canvas.
 - The target's Transform `4455`, CanvasRenderer `3465`, Image `5759`, Animator `2286`, Animator controller GUID `095bf465d83d9d2478364062c5d64023`, and LVStartEF component `5758` remain in place. The existing `LVStartEF.cs` animation callbacks and all four public UIManager wrapper method names are preserved. No persistent UnityEvent target or visual object was edited.
 - Exact static binding evidence: `AuditReports/68-lv-start-effect-presentation-bindings.csv`; report 40/41 owner rows are refreshed. The exact scene graph reports 47/50/52 remain pending the next authorized Unity Editor graph refresh.
