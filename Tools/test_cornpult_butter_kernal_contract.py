@@ -211,6 +211,7 @@ class CornpultButterKernalContractTests(unittest.TestCase):
             "Vector2.Distance(candidate.PlantGrid.Position, nearestPlant.transform.position) >",
             "Vector2.Distance(candidate.PlantGrid.Position, candidate.SpawnGrid.Position)",
             "sameLaneZombie.transform.position = new Vector3(-100f,",
+            "sameLaneZombie.GetCurrentMap();",
         ):
             with self.subTest(expected=expected):
                 self.assertIn(expected, fixture)
@@ -219,6 +220,8 @@ class CornpultButterKernalContractTests(unittest.TestCase):
         self.assertNotIn("sameLaneZombie == primaryTarget", fixture)
         self.assertLess(fixture.index("sameLaneOriginalPositions[sameLaneZombie] ="),
                         fixture.index("sameLaneZombie.transform.position = new Vector3(-100f,"))
+        self.assertLess(fixture.index("sameLaneZombie.transform.position = original.Value;"),
+                        fixture.index("sameLaneZombie.GetCurrentMap();"))
 
     def test_fixture_forces_both_projectile_variants_and_checks_exact_damage_status_and_pool_reuse(self):
         fixture = method_body(

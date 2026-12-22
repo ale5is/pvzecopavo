@@ -132,10 +132,13 @@ class ThreePeaterThreeLaneVolleyContractTests(unittest.TestCase):
             "finally",
             "target.DirectDead(canDropItem: false, delay: 0f, synClient: true)",
             "plant.Dead(synClient: true, deadRattle: false)",
+            "original.Key.GetCurrentMap();",
             "Physics2D.SyncTransforms();",
         ):
             with self.subTest(expected=expected):
                 self.assertIn(expected, fixture)
+        self.assertLess(fixture.index("original.Key.transform.position = original.Value;"),
+                        fixture.index("original.Key.GetCurrentMap();"))
 
     def test_real_level_smoke_waits_for_the_production_camera_and_intro_start_callback(self):
         smoke = method_body(
@@ -206,15 +209,48 @@ class ThreePeaterThreeLaneVolleyContractTests(unittest.TestCase):
         disable = smoke.index("eventAnimator.enabled = false;")
         restore = smoke.index("eventAnimator.enabled = eventAnimatorOriginalEnabled;", disable)
         release = smoke.index("selectedPlant.Dead(synClient: true, deadRattle: false);")
+        snapshot = smoke.index("preexistingActivePlants = new HashSet<PlantBase>")
+        cleanup = smoke.index("ReturnFixturePlantsToPool(firstMap, playerName, preexistingActivePlants);", release)
         threepeater = smoke.index("yield return VerifyThreePeaterThreeLaneVolley(firstMap, playerName);")
         self.assertLess(disable, restore)
         self.assertLess(restore, release)
-        self.assertLess(release, threepeater,
-                        "The original Peashooter must release its grid before reserving three projectile lanes.")
+        self.assertLess(snapshot, release)
+        self.assertLess(release, cleanup)
+        self.assertLess(cleanup, threepeater,
+                        "All newly placed fixture plants must release their grids before reserving three projectile lanes.")
         self.assertIn("Assert.IsNull(placementGrid.CurrPlantBase", smoke)
         cleanup = smoke[smoke.rindex("finally"):]
         self.assertIn("eventAnimator.enabled = eventAnimatorOriginalEnabled;", cleanup)
         self.assertIn("PlantManager.Instance.PlantDeadRemove(selectedPlant);", cleanup)
+
+    def test_real_level_smoke_returns_only_new_test_plants_and_restores_helper_animators(self):
+        return_plants = method_body(self.smoke, "private static int ReturnFixturePlantsToPool(")
+        disable_animator = method_body(self.smoke, "private static void DisableFixturePlantEventAnimator(")
+        place_test_plant = method_body(self.smoke, "private static PlantBase PlaceTestPlant(")
+        for expected in (
+            "Resources.FindObjectsOfTypeAll<PlantBase>()",
+            "plant.PlacePlayer",
+            "preexistingActivePlants.Contains(plant)",
+            "plant.CurrMap == map",
+            "fixturePlant.Dead(synClient: true, deadRattle: false);",
+            "Physics2D.SyncTransforms();",
+        ):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, return_plants)
+        self.assertLess(
+            disable_animator.index("FixtureEventAnimatorStates.Add(eventAnimator, eventAnimator.enabled)"),
+            disable_animator.index("eventAnimator.enabled = false;"),
+        )
+        self.assertIn("DisableFixturePlantEventAnimator(plant, type.ToString());", place_test_plant)
+        self.assertIn("DisableFixturePlantEventAnimator(cabbagePlant, \"Cabbagepult\");", self.smoke)
+
+    def test_gatling_fixture_recalculates_map_after_restoring_parked_zombies(self):
+        fixture = method_body(self.smoke, "private static IEnumerator VerifyGatlingPeaSixShot(")
+        finally_block = fixture[fixture.rindex("finally"):]
+        self.assertIn("colliderState.Key.transform.position = originalPosition;", finally_block)
+        self.assertIn("colliderState.Key.GetCurrentMap();", finally_block)
+        self.assertLess(finally_block.index("colliderState.Key.transform.position = originalPosition;"),
+                        finally_block.index("colliderState.Key.GetCurrentMap();"))
 
     def test_maintained_unity_smoke_waits_for_real_outer_pea_vertical_trajectories(self):
         fixture = method_body(self.smoke, "private static IEnumerator VerifyThreePeaterThreeLaneVolley(")

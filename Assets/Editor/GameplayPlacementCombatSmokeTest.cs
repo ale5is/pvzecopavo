@@ -21,6 +21,8 @@ using UnityEngine.TestTools;
 public sealed class GameplayPlacementCombatSmokeTest
 {
     private const string SandboxRootEnvironmentVariable = "PVZ_SCENE_RUNTIME_SMOKE_ROOT";
+    private static readonly Dictionary<Animator, bool> FixtureEventAnimatorStates =
+        new Dictionary<Animator, bool>();
 
     [Test]
     public void PultWindRateResetsWhenReusedProjectileIsInitializedInCalmWeather()
@@ -267,6 +269,10 @@ public sealed class GameplayPlacementCombatSmokeTest
             map != null && !map.IsFacingLeft && map.GridList != null && map.GridList.Count > 0);
         Assert.IsNotNull(firstMap,
             "StartGame did not create a right-facing map with initialized grid cells for rightward projectile coverage.");
+        FixtureEventAnimatorStates.Clear();
+        HashSet<PlantBase> preexistingActivePlants = new HashSet<PlantBase>(
+            Resources.FindObjectsOfTypeAll<PlantBase>().Where(plant => plant != null &&
+                plant.gameObject.scene.IsValid() && plant.gameObject.activeInHierarchy && plant.CurrMap == firstMap));
 
         PlantBase selectedPlant = PlantManager.Instance.GetNewPlant(PlantType.PeaShooter);
         Assert.IsNotNull(selectedPlant, "PlantManager could not create the configured Peashooter prefab.");
@@ -321,6 +327,7 @@ public sealed class GameplayPlacementCombatSmokeTest
         Assert.IsNotNull(targetHpField, "ZombieBase HP storage is unavailable for deterministic test isolation.");
         List<ZombieBase> fixtureSpawnedZombies = new List<ZombieBase>();
         Dictionary<ZombieBase, ZombieState> pausedZombieStates = new Dictionary<ZombieBase, ZombieState>();
+        string playerName = null;
         Animator eventAnimator = null;
         bool eventAnimatorOriginalEnabled = false;
         try
@@ -368,7 +375,7 @@ public sealed class GameplayPlacementCombatSmokeTest
         targetHpField.SetValue(target, 10000);
         int combatLine = target.CurrLine;
 
-        string playerName = GameManager.Instance.LocalPlayerSave.playerName;
+        playerName = GameManager.Instance.LocalPlayerSave.playerName;
         Assert.IsTrue(SeedBank.Instance.CheckPlant(selectedPlant, placementGrid, -2, playerName),
             "The production SeedBank.CheckPlant facade rejected an available grass cell.");
         Assert.IsTrue(SeedBank.Instance.PlantConfirm(selectedPlant, placementGrid, -2, 0, playerName),
@@ -549,6 +556,7 @@ public sealed class GameplayPlacementCombatSmokeTest
             "The original Peashooter must be returned to its prefab pool before reserving the three-lane test corridor.");
         Assert.IsNull(placementGrid.CurrPlantBase,
             "The original Peashooter's grid remained occupied after returning it to the pool.");
+        ReturnFixturePlantsToPool(firstMap, playerName, preexistingActivePlants);
         yield return VerifyThreePeaterThreeLaneVolley(firstMap, playerName);
         yield return VerifyCornpultButterAndKernal(firstMap, target, playerName, fixtureSpawnedZombies);
 
@@ -641,6 +649,7 @@ public sealed class GameplayPlacementCombatSmokeTest
                 else if (PlantManager.Instance != null)
                     PlantManager.Instance.PlantDeadRemove(selectedPlant);
             }
+            ReturnFixturePlantsToPool(firstMap, playerName, preexistingActivePlants);
             foreach (ZombieBase fixtureSpawnedZombie in fixtureSpawnedZombies)
             {
                 if (fixtureSpawnedZombie != null && fixtureSpawnedZombie.gameObject.activeSelf)
@@ -685,12 +694,7 @@ public sealed class GameplayPlacementCombatSmokeTest
         Animator[] animators = cabbagePlant.GetComponentsInChildren<Animator>(includeInactive: true);
         Assert.GreaterOrEqual(animators.Length, 2,
             "Cabbagepult prefab must expose both root and Animation-child Animator components to this regression.");
-        PlantAnimEvent eventReceiver = cabbagePlant.GetComponentInChildren<PlantAnimEvent>(true);
-        Assert.IsNotNull(eventReceiver, "Cabbagepult Animation child is missing PlantAnimEvent.");
-        Animator eventAnimator = eventReceiver.GetComponent<Animator>();
-        Assert.IsNotNull(eventAnimator,
-            "Cabbagepult's animation-event receiver is not attached to its Animator object.");
-        eventAnimator.enabled = false;
+        DisableFixturePlantEventAnimator(cabbagePlant, "Cabbagepult");
 
         GameObject cabbagePrefab = GameManager.Instance.GameConf.Cabbage;
         Assert.IsNotNull(cabbagePrefab, "GameConf.Cabbage is not configured.");
@@ -1017,12 +1021,51 @@ public sealed class GameplayPlacementCombatSmokeTest
         Assert.IsTrue(SeedBank.Instance.PlantConfirm(plant, grid, -2, 0, playerName),
             "SeedBank.PlantConfirm failed to place " + type + ".");
         plant.GoAwake(synClient: true);
-        PlantAnimEvent eventReceiver = plant.GetComponentInChildren<PlantAnimEvent>(true);
-        Assert.IsNotNull(eventReceiver, type + " prefab is missing PlantAnimEvent.");
-        Animator eventAnimator = eventReceiver.GetComponent<Animator>();
-        Assert.IsNotNull(eventAnimator, type + " PlantAnimEvent must share its Animator object.");
-        eventAnimator.enabled = false;
+        DisableFixturePlantEventAnimator(plant, type.ToString());
         return plant;
+    }
+
+    private static void DisableFixturePlantEventAnimator(PlantBase plant, string label)
+    {
+        PlantAnimEvent eventReceiver = plant.GetComponentInChildren<PlantAnimEvent>(true);
+        Assert.IsNotNull(eventReceiver, label + " prefab is missing PlantAnimEvent.");
+        Animator eventAnimator = eventReceiver.GetComponent<Animator>();
+        Assert.IsNotNull(eventAnimator, label + " PlantAnimEvent must share its Animator object.");
+        if (!FixtureEventAnimatorStates.ContainsKey(eventAnimator))
+            FixtureEventAnimatorStates.Add(eventAnimator, eventAnimator.enabled);
+        eventAnimator.enabled = false;
+    }
+
+    private static int ReturnFixturePlantsToPool(
+        MapBase map, string playerName, HashSet<PlantBase> preexistingActivePlants)
+    {
+        foreach (KeyValuePair<Animator, bool> original in FixtureEventAnimatorStates)
+        {
+            if (original.Key != null)
+                original.Key.enabled = original.Value;
+        }
+        FixtureEventAnimatorStates.Clear();
+
+        if (map == null || map.GridList == null || PlantManager.Instance == null)
+            return 0;
+
+        PlantBase[] fixturePlants = Resources.FindObjectsOfTypeAll<PlantBase>()
+            .Where(plant => plant != null && plant.gameObject.scene.IsValid() &&
+                plant.gameObject.activeInHierarchy &&
+                (plant.CurrMap == map || (plant.currGrid != null && map.GridList.Contains(plant.currGrid))) &&
+                string.Equals(plant.PlacePlayer, playerName, StringComparison.Ordinal) &&
+                (preexistingActivePlants == null || !preexistingActivePlants.Contains(plant)))
+            .Distinct()
+            .ToArray();
+
+        foreach (PlantBase fixturePlant in fixturePlants)
+            fixturePlant.Dead(synClient: true, deadRattle: false);
+
+        Physics2D.SyncTransforms();
+        if (fixturePlants.Length > 0)
+            Debug.Log("[GameplayPlacementCombatSmokeTest] Returned fixture plants to their prefab pools; count=" +
+                fixturePlants.Length + "; restoredEventAnimators=True");
+        return fixturePlants.Length;
     }
 
     private static IEnumerator VerifyThreePeaterThreeLaneVolley(MapBase map, string playerName)
@@ -1412,7 +1455,10 @@ public sealed class GameplayPlacementCombatSmokeTest
             foreach (KeyValuePair<ZombieBase, Vector3> original in originalPositions)
             {
                 if (original.Key != null)
+                {
                     original.Key.transform.position = original.Value;
+                    original.Key.GetCurrentMap();
+                }
             }
             foreach (KeyValuePair<ZombieBase, ZombieState> original in originalZombieStates)
             {
@@ -2200,6 +2246,7 @@ public sealed class GameplayPlacementCombatSmokeTest
                 if (sameLaneZombie == null || !sameLaneZombie.gameObject.activeSelf)
                     continue;
                 sameLaneZombie.transform.position = original.Value;
+                sameLaneZombie.GetCurrentMap();
                 if (sameLaneZombie.collider2d != null && sameLaneColliderStates.TryGetValue(sameLaneZombie, out bool colliderWasEnabled))
                     sameLaneZombie.collider2d.enabled = colliderWasEnabled;
                 if (sameLaneZombieStates.TryGetValue(sameLaneZombie, out ZombieState originalState))
@@ -2417,7 +2464,10 @@ public sealed class GameplayPlacementCombatSmokeTest
                 if (colliderState.Key != null && colliderState.Key.collider2d != null)
                 {
                     if (sameLaneOriginalPositions.TryGetValue(colliderState.Key, out Vector3 originalPosition))
+                    {
                         colliderState.Key.transform.position = originalPosition;
+                        colliderState.Key.GetCurrentMap();
+                    }
                     colliderState.Key.collider2d.enabled = colliderState.Value;
                 }
             }
