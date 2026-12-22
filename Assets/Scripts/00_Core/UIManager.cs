@@ -149,7 +149,7 @@ public class UIManager : MonoBehaviour
     {
         ILVStartEffectPresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)
             .OfType<ILVStartEffectPresentation>()
-            .Where(provider => provider is Behaviour behaviour && behaviour.isActiveAndEnabled).ToArray();
+            .Where(provider => provider is Behaviour behaviour && behaviour.enabled && behaviour.gameObject.activeInHierarchy).ToArray();
         if (providers.Length != 1)
         {
             Debug.LogError("[UIManager] Expected exactly one LVStartEF presentation provider in the Canvas hierarchy.", this);
@@ -164,7 +164,7 @@ public class UIManager : MonoBehaviour
     {
         IBattlePlayerRosterPresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)
             .OfType<IBattlePlayerRosterPresentation>()
-            .Where(provider => provider is Behaviour behaviour && behaviour.isActiveAndEnabled).ToArray();
+            .Where(provider => provider is Behaviour behaviour && behaviour.enabled && behaviour.gameObject.activeInHierarchy).ToArray();
         if (providers.Length != 1)
         {
             Debug.LogError("[UIManager] Expected exactly one battle-player-roster presentation provider in the Canvas hierarchy.", this);
@@ -179,7 +179,7 @@ public class UIManager : MonoBehaviour
     {
         IMultiplayerCodePresentation[] providers = GetComponentsInChildren<MonoBehaviour>(true)
             .OfType<IMultiplayerCodePresentation>()
-            .Where(provider => provider is Behaviour behaviour && behaviour.isActiveAndEnabled).ToArray();
+            .Where(provider => provider is Behaviour behaviour && behaviour.enabled && behaviour.gameObject.activeInHierarchy).ToArray();
         if (providers.Length != 1)
         {
             Debug.LogError("[UIManager] Expected exactly one Relay-code presentation provider in the Canvas hierarchy.", this);

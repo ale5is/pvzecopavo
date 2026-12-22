@@ -39,7 +39,8 @@ class LVStartEffectPresentationPortTests(unittest.TestCase):
         self.assertNotIn("private void OnDisable()", self.adapter)
         self.assertIn("ResolveLVStartEffectPresentation();", self.manager)
         self.assertIn("OfType<ILVStartEffectPresentation>()", self.manager)
-        self.assertIn("behaviour.isActiveAndEnabled", self.manager)
+        self.assertIn("behaviour.enabled && behaviour.gameObject.activeInHierarchy", self.manager)
+        self.assertNotIn("behaviour.isActiveAndEnabled", self.manager)
         self.assertIn("lvStartEffectPresentationOwner = providers[0]", self.manager)
         self.assertIn("base.gameObject.SetActive(value: false)", self.effect)
 

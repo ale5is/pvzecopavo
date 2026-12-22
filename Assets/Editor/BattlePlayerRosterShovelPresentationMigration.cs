@@ -89,9 +89,9 @@ namespace Pavo.EditorAudit
                 adapterOnEnable != null || adapterOnDisable != null ||
                 !managerSource.Contains("ResolveBattlePlayerRosterPresentation();") ||
                 !managerSource.Contains("OfType<IBattlePlayerRosterPresentation>()") ||
-                !managerSource.Contains("behaviour.isActiveAndEnabled") ||
+                !managerSource.Contains("behaviour.enabled && behaviour.gameObject.activeInHierarchy") ||
                 typeof(UIManager).GetProperty("BattlePlayerRosterPresentation", instanceFlags)?.PropertyType != typeof(IBattlePlayerRosterPresentation) ||
-                RegexCount(shovelSource, Regex.Escape("UIManager.Instance?.BattlePlayerRosterPresentation?.PlayShovelAnimation(")) != 2 ||
+                RegexCount(shovelSource, "UIManager.Instance?.BattlePlayerRosterPresentation?.PlayShovelAnimation(") != 2 ||
                 shovelSource.Contains("UIManager.Instance.BattlePlayerList") ||
                 shovelSource.Contains("BattlePlayerList.Instance.PlayShovelAnimation"))
                 throw new InvalidOperationException("Both Shovel paths must dispatch through UIManager's cached roster provider and preserve the original BattlePlayerList method.");

@@ -94,7 +94,7 @@ namespace Pavo.EditorAudit
                 !managerSource.Contains("ResolveLVStartEffectPresentation();") ||
                 !managerSource.Contains("GetComponentsInChildren<MonoBehaviour>(true)") ||
                 !managerSource.Contains("OfType<ILVStartEffectPresentation>()") ||
-                !managerSource.Contains("behaviour.isActiveAndEnabled") ||
+                !managerSource.Contains("behaviour.enabled && behaviour.gameObject.activeInHierarchy") ||
                 adapterSource.Contains("LVStartEffectPresentationRegistry") ||
                 adapterSource.Contains("private void OnEnable()") ||
                 adapterSource.Contains("private void OnDisable()") ||
