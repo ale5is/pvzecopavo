@@ -61,7 +61,20 @@ public sealed class ReconnectCredentialStore
             return;
         }
 
-        credential.ExpiresAt = ReadClock() + lifetimeSeconds;
+        float now;
+        try
+        {
+            now = ReadClock();
+        }
+        catch (InvalidOperationException)
+        {
+            // A disconnect must never leave an infinite-lifetime credential
+            // behind when the expiry clock is unusable.
+            credentials.Remove(playerName);
+            throw;
+        }
+
+        credential.ExpiresAt = now + lifetimeSeconds;
     }
 
     public bool HasValidToken(string playerName, int protocolVersion, string token)

@@ -2717,12 +2717,41 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
 
     private string IssueReconnectToken(string playerName)
     {
-        return ReconnectCredentials.IssueConnected(playerName);
+        try
+        {
+            return ReconnectCredentials.IssueConnected(playerName);
+        }
+        catch (InvalidOperationException exception)
+        {
+            ReconnectCredentials.Remove(playerName);
+            Debug.LogError("[OnlineNetworkServer] Reconnect token issuance failed: " + exception.GetType().Name);
+            return string.Empty;
+        }
+        catch (CryptographicException exception)
+        {
+            ReconnectCredentials.Remove(playerName);
+            Debug.LogError("[OnlineNetworkServer] Reconnect token issuance failed: " + exception.GetType().Name);
+            return string.Empty;
+        }
+        catch (PlatformNotSupportedException exception)
+        {
+            ReconnectCredentials.Remove(playerName);
+            Debug.LogError("[OnlineNetworkServer] Reconnect token issuance failed: " + exception.GetType().Name);
+            return string.Empty;
+        }
     }
 
     private void StartReconnectTokenExpiry(string playerName)
     {
-        reconnectCredentialStore?.StartExpiry(playerName);
+        try
+        {
+            reconnectCredentialStore?.StartExpiry(playerName);
+        }
+        catch (InvalidOperationException exception)
+        {
+            ReconnectCredentials.Remove(playerName);
+            Debug.LogError("[OnlineNetworkServer] Reconnect token expiry failed: " + exception.GetType().Name);
+        }
     }
 
     private bool HasValidReconnectToken(PlayerInfo info)

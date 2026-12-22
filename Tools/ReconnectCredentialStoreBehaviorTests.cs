@@ -47,7 +47,8 @@ public static class ReconnectCredentialStoreBehaviorTests
         TestProtocolAndEmptyTokenAreRejected();
         TestDefaultRandomSourceAndClearLifecycle();
         TestNonFiniteClockFailsClosed();
-        Console.WriteLine("ReconnectCredentialStore behavior PASS: 8 scenarios, " + assertionCount + " assertions.");
+        TestDisconnectExpiryRemovesCredentialWhenClockIsInvalid();
+        Console.WriteLine("ReconnectCredentialStore behavior PASS: 9 scenarios, " + assertionCount + " assertions.");
     }
 
     public static int Main(string[] args)
@@ -222,5 +223,34 @@ public static class ReconnectCredentialStoreBehaviorTests
             threw = true;
         }
         Assert(threw, "Non-finite monotonic time must fail closed before issuing a token.");
+    }
+
+    private static void TestDisconnectExpiryRemovesCredentialWhenClockIsInvalid()
+    {
+        float[] clockValues = { 0f, float.NaN };
+        int clockReads = 0;
+        Func<float> clock = delegate
+        {
+            int index = clockReads++;
+            return clockValues[Math.Min(index, clockValues.Length - 1)];
+        };
+        ReconnectCredentialStore store = new ReconnectCredentialStore(clock, 1, Sequence(Bytes(11)));
+        store.IssueConnected("Ivan");
+
+        bool threw = false;
+        try
+        {
+            store.StartExpiry("Ivan");
+        }
+        catch (InvalidOperationException)
+        {
+            threw = true;
+        }
+        Assert(threw, "Disconnect expiry must report a non-finite clock.");
+
+        FieldInfo credentialsField = typeof(ReconnectCredentialStore).GetField(
+            "credentials", BindingFlags.Instance | BindingFlags.NonPublic);
+        IDictionary credentials = (IDictionary)credentialsField.GetValue(store);
+        Assert(!credentials.Contains("Ivan"), "Invalid disconnect clock must remove the infinite-lifetime credential.");
     }
 }

@@ -177,4 +177,23 @@ public class OnlineNetworkReconnectCredentialStoreTests
             delegate { return float.NaN; }, 1, Sequence(Bytes(10)));
         Assert.Throws<InvalidOperationException>(delegate { store.IssueConnected("Heidi"); });
     }
+
+    [Test]
+    public void DisconnectExpiryRemovesCredentialWhenClockIsNonFinite()
+    {
+        float[] clockValues = { 0f, float.NaN };
+        int clockReads = 0;
+        Func<float> clock = delegate
+        {
+            int index = clockReads++;
+            return clockValues[Math.Min(index, clockValues.Length - 1)];
+        };
+        ReconnectCredentialStore store = new ReconnectCredentialStore(clock, 1, Sequence(Bytes(11)));
+        store.IssueConnected("Ivan");
+
+        Assert.Throws<InvalidOperationException>(delegate { store.StartExpiry("Ivan"); });
+        FieldInfo credentialsField = typeof(ReconnectCredentialStore).GetField(
+            "credentials", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsFalse(((IDictionary)credentialsField.GetValue(store)).Contains("Ivan"));
+    }
 }
