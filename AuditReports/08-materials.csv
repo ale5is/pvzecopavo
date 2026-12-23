@@ -1,11 +1,13 @@
 ﻿material,shader_guid,shader_asset,keywords,texture_asset_paths
-Assets/Material/AMaterialBaseLit.mat,88f3dbf9bf1f1bb468c2ba8e536c0fe0,Assets/Shader/LitBaseShader.shader,,Assets/Shader/LitBaseShader.shader
+Assets/Material/AMaterialBaseLit.mat,a50d8f3bfde449f887071f620beb2d36,Assets/Shader/LitBaseShaderRadians.shader,,Assets/Shader/LitBaseShaderRadians.shader
 Assets/Material/AMaterial_Base.mat,2b6955e33e695694294ebafb8fbff109,Assets/Shader/MyBaseShader.shader,,Assets/Shader/MyBaseShader.shader
-Assets/Material/AMaterial_P2Lit.mat,88f3dbf9bf1f1bb468c2ba8e536c0fe0,Assets/Shader/LitBaseShader.shader,,Assets/Shader/LitBaseShader.shader
+Assets/Material/AMaterial_P2Lit.mat,0f8dde6799496db42ab8e8cd10c34d2e,Assets/Shader/LitPlantShader.shader,,Assets/Shader/LitPlantShader.shader
 Assets/Material/AMaterial_P2Lit2.mat,5f08538bc3ba7c04d9dcc3c540ed7e38,Assets/Shader/LitPlantShader2.shader,,Assets/Shader/LitPlantShader2.shader
-Assets/Material/BaseUnitLitShaderMat.mat,88f3dbf9bf1f1bb468c2ba8e536c0fe0,Assets/Shader/LitBaseShader.shader,,Assets/Shader/LitBaseShader.shader
+Assets/Material/BaseUnitLitShaderMat.mat,a50d8f3bfde449f887071f620beb2d36,Assets/Shader/LitBaseShaderRadians.shader,,Assets/Shader/LitBaseShaderRadians.shader
 Assets/Material/BaseUnitShader_Mat.mat,bec48eb415b50e74b8c954e79908eb53,Assets/Shader/Unlit_GameUnitShader.shader,,Assets/Shader/Unlit_GameUnitShader.shader
 Assets/Material/CausticEffectMat.mat,f907ab7d2557e7b4aa66c3b978abc488,Assets/Shader/Shader Graphs_CausticEffect.shader,,Assets/Shader/Shader Graphs_CausticEffect.shader;Assets/Texture2D/pool_caustic_effect.png
+Assets/Material/CollectibleCoinLitRadians.mat,a50d8f3bfde449f887071f620beb2d36,Assets/Shader/LitBaseShaderRadians.shader,,Assets/Shader/LitBaseShaderRadians.shader
+Assets/Material/CollectibleSunLitRadians.mat,5f08538bc3ba7c04d9dcc3c540ed7e38,Assets/Shader/LitPlantShader2.shader,,Assets/Shader/LitPlantShader2.shader
 Assets/Material/FogMaterial.mat,10f246e42f9a2e44d90ec25d134b4821,Assets/Shader/Shader Graphs_RollingFog.shader,,Assets/Shader/Shader Graphs_RollingFog.shader
 Assets/Material/Sprite-Lit-Default.mat,e260cfa7296ee7642b167f1eb5be5023,,,unresolved:e260cfa7296ee7642b167f1eb5be5023
 Assets/Material/SpriteMask-Default.mat,e39bd598ce13f44ba8af997d3e42cd18,,,unresolved:e39bd598ce13f44ba8af997d3e42cd18

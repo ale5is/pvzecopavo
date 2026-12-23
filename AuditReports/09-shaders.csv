@@ -29,6 +29,7 @@ Assets/Shader/Hidden_Universal Render Pipeline_Stop NaN.shader,Hidden/Universal 
 Assets/Shader/Hidden_Universal Render Pipeline_SubpixelMorphologicalAntialiasing.shader,Hidden/Universal Render Pipeline/SubpixelMorphologicalAntialiasing,0,0,0,0,0,0,1,0
 Assets/Shader/Hidden_Universal Render Pipeline_UberPost.shader,Hidden/Universal Render Pipeline/UberPost,0,0,0,0,0,0,1,0
 Assets/Shader/LitBaseShader.shader,LitBaseShader,0,0,0,0,1,1,1,0
+Assets/Shader/LitBaseShaderRadians.shader,LitBaseShaderRadians,0,0,0,0,1,1,1,0
 Assets/Shader/LitPlantShader.shader,LitPlantShader,0,0,0,0,1,1,3,9
 Assets/Shader/LitPlantShader2.shader,LitPlantShader2,0,0,0,0,2,2,6,10
 Assets/Shader/MyBaseShader.shader,MyBaseShader,0,0,0,0,1,1,1,0
