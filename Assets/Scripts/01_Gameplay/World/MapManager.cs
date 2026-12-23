@@ -8,8 +8,6 @@ public class MapManager : MonoBehaviour
 {
 	public static MapManager Instance;
 
-	private List<Vector2> pointList = new List<Vector2>();
-
 	public List<MapBase> mapList = new List<MapBase>();
 
 	public List<Iceroad> iceroads = new List<Iceroad>();

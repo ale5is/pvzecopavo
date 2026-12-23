@@ -22,7 +22,8 @@ public class ChatInput : MonoBehaviour
 
 	private bool OpenCmdFirst;
 
-	private bool get;
+	private volatile bool testCpuLoopRunning;
+	private Thread testCpuLoopThread;
 
 	private int OldChatIndex
 	{
@@ -77,6 +78,7 @@ public class ChatInput : MonoBehaviour
 
 	private void OnDestroy()
 	{
+		testCpuLoopRunning = false;
 		seedBankCommandContext = null;
 		presentation = null;
 		if (ReferenceEquals(Instance, this))
@@ -329,20 +331,26 @@ public class ChatInput : MonoBehaviour
 			{
 				MapManager.Instance.mapList[i].DisplayGridSelector();
 			}
-			get = false;
+				testCpuLoopRunning = false;
 		}
 		else if (str[1].ToLower() == "b")
 		{
-			get = true;
-			new Thread(() =>
+				if (testCpuLoopThread != null && testCpuLoopThread.IsAlive)
+					return;
+				testCpuLoopRunning = true;
+				testCpuLoopThread = new Thread(() =>
 			{
-				while (get)
+					while (testCpuLoopRunning)
 				{
-					_ = 198;
-					_ = 33;
+						Thread.SpinWait(1);
 				}
 				Debug.Log("Over");
-			}).Start();
+				})
+				{
+					IsBackground = true,
+					Name = "ChatInput.DebugCpuLoop"
+				};
+				testCpuLoopThread.Start();
 		}
 		else
 		{
