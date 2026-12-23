@@ -151,6 +151,7 @@ Assets/Editor/StartButtonPresentationMigration.cs,StartButtonPresentationMigrati
 Assets/Editor/StartButtonPresentationMigration.cs,Binding,,22
 Assets/Editor/StartSceneManagerPresentationMigration.cs,StartSceneManagerPresentationMigration,,12
 Assets/Editor/StartSceneManagerPresentationMigrationTests.cs,StartSceneManagerPresentationMigrationTests,,5
+Assets/Editor/StatsAndAchievementStoreMigration.cs,StatsAndAchievementStoreMigration,,12
 Assets/Editor/StatsManagerPresentationMigration.cs,StatsManagerPresentationMigration,,12
 Assets/Editor/StatsRecorderMigration.cs,StatsRecorderMigration,,12
 Assets/Editor/SwfManagerBootSceneMigration.cs,SwfManagerBootSceneMigration,,18
@@ -294,6 +295,7 @@ Assets/Scripts/00_Core/SeedBankVaseContextRegistry.cs,SeedBankVaseContextRegistr
 Assets/Scripts/00_Core/SkyManagerGameplayPortsRegistry.cs,SkyManagerGameplayPortsRegistry,,4
 Assets/Scripts/00_Core/StartSceneManager.cs,StartSceneManager,MonoBehaviour,4
 Assets/Scripts/00_Core/StartSceneManagerPresentationAdapter.cs,StartSceneManagerPresentationAdapter,"MonoBehaviour, IStartSceneManagerView",4
+Assets/Scripts/00_Core/StatsAndAchievementStore.cs,StatsAndAchievementStore,,9
 Assets/Scripts/00_Core/StatsManager.cs,StatsManager,MonoBehaviour,8
 Assets/Scripts/00_Core/StatsManagerPresentationAdapter.cs,StatsManagerPresentationAdapter,"MonoBehaviour, IStatsManagerView",4
 Assets/Scripts/00_Core/StatsRecorder.cs,StatsRecorder,,9

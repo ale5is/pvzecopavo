@@ -86,6 +86,7 @@ public static class ProjectAuditRunner
             ProfileStorageServiceMigration.ValidateCurrentProject();
             GameSettingsStoreMigration.ValidateCurrentProject();
             LevelProgressStoreMigration.ValidateCurrentProject();
+            StatsAndAchievementStoreMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SeedBankAuxiliaryPresentationMigration.ValidateCurrentProject();
             Pavo.EditorAudit.MapFocusRegistryMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SeedBankCooldownServiceMigration.ValidateCurrentProject();

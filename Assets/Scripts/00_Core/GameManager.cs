@@ -41,7 +41,6 @@ public class GameManager : MonoBehaviour
     private string legacyStorageMigrationError = string.Empty;
 
     public const string PlayerSaveFileName = ProfileStorageService.PlayerSaveFileName;
-    private const string StatsSaveFileName = "SAAInfo.config";
 
     private bool TryWriteSaveFile(string path, string contents, string context)
     {
@@ -654,97 +653,17 @@ public class GameManager : MonoBehaviour
     {
         // A profile switch must never inherit the previous player's statistics.
         StatsAcvSave = new StatsAndAcvSave();
-
         if (!IsValidProfileDirectory(lastSavePath))
         {
-            StatsAcvSave =
-                new StatsAndAcvSave();
-
             StatsRecorder.EnsureStatsCapacity();
 
             if (AcvmentManager.Instance != null)
-            {
                 AcvmentManager.Instance.LoadAcvSave();
-            }
 
             return;
         }
 
-        string file =
-            Path.Combine(
-                lastSavePath,
-                StatsSaveFileName
-            );
-
-        string legacyFile = Path.Combine(
-            lastSavePath,
-            FixedInfo.SAAInfo
-        );
-        string[] statsCandidates =
-        {
-            file,
-            file + ".bak",
-            legacyFile,
-            legacyFile + ".bak"
-        };
-
-        for (int i = 0; i < statsCandidates.Length; i++)
-        {
-            string candidate = statsCandidates[i];
-            if (!File.Exists(candidate))
-                continue;
-
-            try
-            {
-                if (MyTool.TryParseJson<StatsAndAcvSave>(
-                    Decrypt(File.ReadAllText(candidate)),
-                    out var stats) &&
-                    stats != null)
-                {
-                    if ((stats.OtherStats == null || stats.OtherStats.Count == 0) &&
-                        (stats.OverAcvNum == null || stats.OverAcvNum.Count == 0))
-                    {
-                        Debug.LogWarning(
-                            "[GameManager] Ignoring empty statistics candidate: " +
-                            candidate
-                        );
-                        continue;
-                    }
-
-                    StatsAcvSave = stats;
-
-                    if (i > 0)
-                    {
-                        Debug.LogWarning(
-                            "[GameManager] Recovered statistics from an alternate save file: " +
-                            candidate);
-                    }
-
-                    if (i >= 2 || i == 1)
-                    {
-                        TryWriteSaveFile(
-                            file,
-                            Encrypt(JsonUtility.ToJson(StatsAcvSave)),
-                            "Migrated statistics and achievements"
-                        );
-                    }
-
-                    break;
-                }
-            }
-            catch (System.Exception exception)
-            {
-                Debug.LogWarning(
-                    "[GameManager] Could not load statistics candidate '" +
-                    candidate + "': " + exception.Message);
-            }
-        }
-
-        if (StatsAcvSave == null)
-        {
-            StatsAcvSave =
-                new StatsAndAcvSave();
-        }
+        StatsAcvSave = StatsAndAchievementStore.Load(lastSavePath, SavePath, keyChars);
 
         StatsRecorder.EnsureStatsCapacity();
 
@@ -1073,17 +992,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        string file =
-            Path.Combine(
-                lastSavePath,
-                StatsSaveFileName
-            );
-
-        TryWriteSaveFile(
-            file,
-            Encrypt(JsonUtility.ToJson(StatsAcvSave)),
-            "Statistics and achievements save"
-        );
+        StatsAndAchievementStore.Save(lastSavePath, SavePath, StatsAcvSave, keyChars);
     }
 
     public void AddNewPlant(

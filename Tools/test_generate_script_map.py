@@ -113,7 +113,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(796, len(self.rows))
+        self.assertEqual(798, len(self.rows))
         self.assertIn("Assets/Scripts/05_UI/IFrameDisplayVisibility.cs", self.by_path)
         self.assertIn("Assets/Editor/GameplayPlacementCombatSmokeTest.cs", self.by_path)
         self.assertIn("Assets/Editor/OnlineNetworkReconnectCredentialStoreTests.cs", self.by_path)
@@ -350,6 +350,8 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Scripts/00_Core/IPlantPlacementContext.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/IZombiePlacementContext.cs", self.by_path)
         self.assertIn("Assets/Scripts/01_Gameplay/Zombies/ZombiePlacementService.cs", self.by_path)
+        self.assertIn("Assets/Scripts/00_Core/StatsAndAchievementStore.cs", self.by_path)
+        self.assertIn("Assets/Editor/StatsAndAchievementStoreMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs", self.by_path)
         self.assertIn("Assets/Editor/BattleEntryPresentationMigration.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/IBattleEntryPresentation.cs", self.by_path)

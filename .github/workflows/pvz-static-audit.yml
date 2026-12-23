@@ -56,6 +56,7 @@ on:
       - "Tools/test_collectible_sun_material.py"
       - "Tools/test_sprite_shader_material_groups.py"
       - "Tools/test_level_progress_store.py"
+      - "Tools/test_stats_and_achievement_store.py"
       - "Tools/test_seedbank_auxiliary_presentation.py"
       - "Tools/generate_ui_focus_overlay_port_report.py"
       - "Tools/test_ui_focus_overlay_port.py"
@@ -290,6 +291,7 @@ jobs:
           python Tools/test_collectible_sun_material.py
           python Tools/test_sprite_shader_material_groups.py
           python Tools/test_level_progress_store.py
+          python Tools/test_stats_and_achievement_store.py
           python Tools/test_seedbank_auxiliary_presentation.py
           python Tools/test_ui_focus_overlay_port.py
           python Tools/test_multiplayer_code_presentation_port.py

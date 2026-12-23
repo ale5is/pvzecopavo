@@ -1,0 +1,176 @@
+using System;
+using System.IO;
+using System.Text;
+using SaveClass;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// Validates statistics/achievement persistence with isolated temporary files.
+/// It never reads or writes the project's user saves directory.
+/// </summary>
+public static class StatsAndAchievementStoreMigration
+{
+    private static readonly string SummaryPath = Path.GetFullPath(Path.Combine(
+        Application.dataPath, "..", "AuditReports", "UnityEditor", "StatsAndAchievementStore-migration-summary.md"));
+
+    public static void ValidateCurrentProject()
+    {
+        ValidateFacadeSource();
+        ValidateFilesystemRecovery();
+
+        Directory.CreateDirectory(Path.GetDirectoryName(SummaryPath));
+        File.WriteAllText(SummaryPath,
+            "# Statistics and achievement store extraction\n\n" +
+            "- `StatsAndAchievementStore` owns encrypted statistics/achievement reads, canonical/backup/legacy recovery, empty-file rejection and canonical writes through the shared profile writer.\n" +
+            "- `GameManager` retains profile lifecycle, statistics-capacity initialization, achievement loading/awarding and its public `SaveSAInfo` facade.\n" +
+            "- Real temporary-filesystem validation covers canonical round-trip, backup recovery, corrupt-canonical fallback to legacy, legacy `SAinfo.smf` and legacy-backup migration, empty-candidate fallback, all-empty fallback, invalid path rejection and null-save rejection: PASS.\n" +
+            "- All test files are removed after validation; no user profile or project save data is touched.\n",
+            new UTF8Encoding(false));
+
+        Debug.Log("StatsAndAchievementStore integration validation: PASS (filesystem round-trips, recovery and path ownership).");
+    }
+
+    private static void ValidateFacadeSource()
+    {
+        string sourcePath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/GameManager.cs"));
+        string source = File.ReadAllText(sourcePath);
+        Require(source.Contains("StatsAndAchievementStore.Load(lastSavePath, SavePath, keyChars)"),
+            "GameManager no longer delegates statistics loading to StatsAndAchievementStore.");
+        Require(source.Contains("StatsAndAchievementStore.Save(lastSavePath, SavePath, StatsAcvSave, keyChars)"),
+            "GameManager.SaveSAInfo no longer delegates statistics persistence to StatsAndAchievementStore.");
+        Require(source.Contains("StatsRecorder.EnsureStatsCapacity();"),
+            "GameManager no longer initializes statistics capacity after loading.");
+        Require(source.Contains("AcvmentManager.Instance.LoadAcvSave();"),
+            "GameManager no longer applies achievement presentation after loading.");
+        Require(source.Contains("AcvmentManager.Instance.GetAchievement("),
+            "GameManager no longer awards the unlocked-plant achievement after loading.");
+    }
+
+    private static void ValidateFilesystemRecovery()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "PvZStatsStoreAudit-" + Guid.NewGuid().ToString("N"));
+        string saveRoot = Path.Combine(root, "saves");
+        string profileDirectory = Path.Combine(saveRoot, "profile");
+        string outsideDirectory = Path.Combine(root, "outside");
+        Directory.CreateDirectory(profileDirectory);
+        Directory.CreateDirectory(outsideDirectory);
+
+        try
+        {
+            StatsAndAcvSave primary = CreateStats(3, 7);
+            Require(StatsAndAchievementStore.Save(profileDirectory, saveRoot, primary, GameManager.keyChars),
+                "Canonical statistics save failed.");
+            StatsAndAcvSave loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 3, 7), "Canonical statistics load did not preserve values.");
+
+            string canonical = Path.Combine(profileDirectory, StatsAndAchievementStore.StatsSaveFileName);
+            StatsAndAcvSave backup = CreateStats(5, 11);
+            File.WriteAllText(canonical + ".bak",
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(backup), GameManager.keyChars));
+            File.WriteAllText(canonical, "not-json");
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 5, 11), "Backup statistics recovery failed.");
+            Require(HasStats(ReadStats(canonical), 5, 11), "Backup recovery did not restore the canonical statistics file.");
+
+            string legacyFile = Path.Combine(profileDirectory, FixedInfo.SAAInfo);
+            StatsAndAcvSave legacyFallback = CreateStats(9, 13);
+            File.WriteAllText(canonical, "not-json");
+            File.WriteAllText(canonical + ".bak", "not-json");
+            File.WriteAllText(legacyFile,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(legacyFallback), GameManager.keyChars));
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 9, 13), "Corrupt canonical and backup did not fall back to legacy statistics.");
+            Require(HasStats(ReadStats(canonical), 9, 13), "Legacy fallback did not restore the canonical statistics file.");
+
+            StatsAndAcvSave legacy = CreateStats(13, 17);
+            File.Delete(canonical);
+            File.Delete(legacyFile);
+            File.WriteAllText(legacyFile,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(legacy), GameManager.keyChars));
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 13, 17), "Legacy statistics filename recovery failed.");
+            Require(HasStats(ReadStats(canonical), 13, 17), "Legacy statistics recovery did not migrate the canonical file.");
+
+            StatsAndAcvSave legacyBackup = CreateStats(29, 31);
+            File.Delete(canonical);
+            File.Delete(legacyFile);
+            File.WriteAllText(canonical,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(new StatsAndAcvSave()), GameManager.keyChars));
+            File.WriteAllText(canonical + ".bak",
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(new StatsAndAcvSave()), GameManager.keyChars));
+            File.WriteAllText(legacyFile + ".bak",
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(legacyBackup), GameManager.keyChars));
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 29, 31), "Legacy statistics backup recovery failed.");
+            Require(HasStats(ReadStats(canonical), 29, 31), "Legacy statistics backup did not migrate the canonical file.");
+
+            StatsAndAcvSave empty = new StatsAndAcvSave();
+            StatsAndAcvSave populatedBackup = CreateStats(19, 23);
+            File.WriteAllText(canonical,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(empty), GameManager.keyChars));
+            File.WriteAllText(canonical + ".bak",
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(populatedBackup), GameManager.keyChars));
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 19, 23), "Empty canonical statistics did not fall back to the populated backup.");
+
+            File.WriteAllText(canonical,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(empty), GameManager.keyChars));
+            File.WriteAllText(canonical + ".bak",
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(empty), GameManager.keyChars));
+            File.WriteAllText(legacyFile,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(empty), GameManager.keyChars));
+            File.WriteAllText(legacyFile + ".bak",
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(empty), GameManager.keyChars));
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(loaded != null && loaded.OtherStats != null && loaded.OtherStats.Count == 0 &&
+                loaded.OverAcvNum != null && loaded.OverAcvNum.Count == 0,
+                "All-empty statistics candidates did not return an empty save.");
+            Require(StatsAndAchievementStore.Save(profileDirectory, saveRoot, primary, GameManager.keyChars),
+                "Canonical statistics save after empty-candidate recovery failed.");
+
+            Require(!StatsAndAchievementStore.Save(outsideDirectory, saveRoot, primary, GameManager.keyChars),
+                "Statistics store wrote outside the managed profile root.");
+            Require(StatsAndAchievementStore.Load(outsideDirectory, saveRoot, GameManager.keyChars).OtherStats.Count == 0,
+                "Statistics store loaded data from outside the managed profile root.");
+            Require(!StatsAndAchievementStore.Save(profileDirectory, saveRoot, null, GameManager.keyChars),
+                "Statistics store accepted a null save object.");
+            Require(!File.Exists(canonical + ".tmp") && !File.Exists(canonical + ".bak"),
+                "Statistics recovery left temporary or backup files behind.");
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+                Directory.Delete(root, true);
+        }
+    }
+
+    private static StatsAndAcvSave CreateStats(int otherStatsValue, int achievementValue)
+    {
+        return new StatsAndAcvSave
+        {
+            OtherStats = new System.Collections.Generic.List<int> { otherStatsValue },
+            OverAcvNum = new System.Collections.Generic.List<int> { achievementValue }
+        };
+    }
+
+    private static StatsAndAcvSave ReadStats(string path)
+    {
+        return MyTool.TryParseJson<StatsAndAcvSave>(
+            ProfileStorageService.Decrypt(File.ReadAllText(path), GameManager.keyChars),
+            out StatsAndAcvSave stats) ? stats : null;
+    }
+
+    private static bool HasStats(StatsAndAcvSave stats, int otherStatsValue, int achievementValue)
+    {
+        return stats != null &&
+            stats.OtherStats != null && stats.OtherStats.Count == 1 && stats.OtherStats[0] == otherStatsValue &&
+            stats.OverAcvNum != null && stats.OverAcvNum.Count == 1 && stats.OverAcvNum[0] == achievementValue;
+    }
+
+    private static void Require(bool condition, string message)
+    {
+        if (!condition)
+            throw new InvalidOperationException(message);
+    }
+}

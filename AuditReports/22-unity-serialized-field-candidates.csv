@@ -546,8 +546,8 @@ Assets/Scripts/00_Core/GameManager.cs,HostName,string,public,,public-field-candi
 Assets/Scripts/00_Core/GameManager.cs,LocalPlayerSave,UserSave,public,,public-field-candidate,23,
 Assets/Scripts/00_Core/GameManager.cs,CurrLvSeries,LvSeries,public,,public-field-candidate,24,
 Assets/Scripts/00_Core/GameManager.cs,StatsAcvSave,StatsAndAcvSave,public,,public-field-candidate,25,
-Assets/Scripts/00_Core/GameManager.cs,isServer,bool,public,,public-field-candidate,71,
-Assets/Scripts/00_Core/GameManager.cs,isClient,bool,public,,public-field-candidate,76,
+Assets/Scripts/00_Core/GameManager.cs,isServer,bool,public,,public-field-candidate,70,
+Assets/Scripts/00_Core/GameManager.cs,isClient,bool,public,,public-field-candidate,75,
 Assets/Scripts/00_Core/GlobalEffectStateService.cs,activeEffects,List<GobalEffect>,private,,SerializeField,11,[SerializeField]
 Assets/Scripts/00_Core/GlobalEffectStateService.cs,plantManager,PlantManager,private,,SerializeField,12,[SerializeField]
 Assets/Scripts/00_Core/GlobalEffectStateService.cs,zombieManager,ZombieManager,private,,SerializeField,13,[SerializeField]
