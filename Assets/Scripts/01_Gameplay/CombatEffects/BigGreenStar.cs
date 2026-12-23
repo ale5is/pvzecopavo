@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -169,6 +168,7 @@ public class BigGreenStar : BulletBase
 
 	protected override void HitEvent()
 	{
-		throw new NotImplementedException();
+		// BigGreenStar handles its direct projectile hits in TriggerEnter and
+		// UpdateThis; it has no catapult-impact callback of its own.
 	}
 }

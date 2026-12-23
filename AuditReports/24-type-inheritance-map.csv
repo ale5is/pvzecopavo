@@ -476,7 +476,7 @@ Assets/Scripts/00_Core/BootLoader/BootLoader.cs,BootLoader,MonoBehaviour,7
 Assets/Scripts/01_Gameplay/CombatEffects/ArmDropEF.cs,ArmDropEF,MonoBehaviour,3
 Assets/Scripts/01_Gameplay/CombatEffects/ArmDropParticle.cs,ArmDropParticle,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/CombatEffects/Basketball.cs,Basketball,MonoBehaviour,4
-Assets/Scripts/01_Gameplay/CombatEffects/BigGreenStar.cs,BigGreenStar,BulletBase,7
+Assets/Scripts/01_Gameplay/CombatEffects/BigGreenStar.cs,BigGreenStar,BulletBase,6
 Assets/Scripts/01_Gameplay/CombatEffects/BulletBase.cs,BulletBase,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/CombatEffects/BulletPult.cs,BulletPult,MonoBehaviour,4
 Assets/Scripts/01_Gameplay/CombatEffects/Butter.cs,Butter,BulletPult,3

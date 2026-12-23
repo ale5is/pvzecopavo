@@ -85,6 +85,7 @@ on:
       - "Tools/test_set_panel_presentation_migration.py"
       - "Tools/test_stats_recorder_service.py"
       - "Tools/test_bullet_portal_sorting.py"
+      - "Tools/test_big_green_star_contract.py"
       - "Tools/test_bullet_pult_world_ground_threshold.py"
       - "Tools/test_cattail_trackbullet_contract.py"
       - "Tools/test_threepeater_three_lane_volley_contract.py"
@@ -275,6 +276,7 @@ jobs:
           python Tools/test_choose_save_presentation_port.py
           python Tools/test_stats_recorder_service.py
           python Tools/test_bullet_portal_sorting.py
+          python Tools/test_big_green_star_contract.py
           python Tools/test_bullet_pult_world_ground_threshold.py
           python Tools/test_cattail_trackbullet_contract.py
           python Tools/test_threepeater_three_lane_volley_contract.py
