@@ -1293,63 +1293,12 @@ public class GameManager : MonoBehaviour
 
     private bool TryGetCustomMapReference(CustomMapSave map, out string referencingLevel)
     {
-        referencingLevel = string.Empty;
-        if (map == null || string.IsNullOrWhiteSpace(map.SavePath))
-            return false;
-
-        string mapFileName = Path.GetFileName(map.SavePath);
-        if (string.IsNullOrEmpty(mapFileName))
-            return false;
-
-        List<CustomLevelSave> levels = LoadCustomLevelFileInternal(false, out bool loadComplete);
-        if (!loadComplete || levels == null)
-            return false;
-
-        for (int i = 0; i < levels.Count; i++)
-        {
-            CustomLevelSave level = levels[i];
-            if (level == null)
-                continue;
-
-            if (level.mapTypes == null)
-            {
-                referencingLevel = string.IsNullOrWhiteSpace(level.LvName)
-                    ? "a custom level with unknown map slots"
-                    : level.LvName;
-                return true;
-            }
-
-            for (int slot = 0; slot < level.mapTypes.Count; slot++)
-            {
-                if (level.mapTypes[slot] != MapType.CustomYard)
-                    continue;
-
-                string referencedFile =
-                    level.customMapFiles != null &&
-                    slot < level.customMapFiles.Count
-                        ? Path.GetFileName(level.customMapFiles[slot])
-                        : string.Empty;
-
-                // Legacy levels did not store the selected custom-map filename.
-                // Treat an unresolved custom-map slot conservatively: until the
-                // level is opened and saved with an explicit reference, any map
-                // could be the one it depends on, so do not allow deletion.
-                if (string.IsNullOrWhiteSpace(referencedFile) ||
-                    string.Equals(
-                        referencedFile,
-                        mapFileName,
-                        System.StringComparison.OrdinalIgnoreCase
-                    ))
-                {
-                    referencingLevel = string.IsNullOrWhiteSpace(level.LvName)
-                        ? "a custom level"
-                        : level.LvName;
-                    return true;
-                }
-            }
-        }
-
-        return true;
+        return CustomContentStore.TryFindMapReference(
+            map,
+            GetCustomContentPath("levels"),
+            FixedInfo.FileExtension,
+            keyChars,
+            out referencingLevel);
     }
 
     public bool DeleteCustomMapFile(CustomMapSave map)

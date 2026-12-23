@@ -24,7 +24,7 @@ def method_body(signature, source=SOURCE):
 
 class CustomMapReferenceGuardTests(unittest.TestCase):
     def test_legacy_custom_level_with_null_map_file_list_is_conservatively_referenced(self):
-        body = method_body("private bool TryGetCustomMapReference(CustomMapSave map")
+        body = method_body("public static bool TryFindMapReference(", STORE)
         self.assertIn("if (level == null)", body)
         self.assertIn("if (level.mapTypes == null)", body)
         self.assertIn('"a custom level with unknown map slots"', body)
@@ -51,17 +51,17 @@ class CustomMapReferenceGuardTests(unittest.TestCase):
         self.assertNotIn("GetCustomMapReference(target)", body)
 
     def test_only_custom_yard_slots_are_considered_for_custom_map_references(self):
-        body = method_body("private bool TryGetCustomMapReference(CustomMapSave map")
+        body = method_body("public static bool TryFindMapReference(", STORE)
         self.assertIn("if (level.mapTypes[slot] != MapType.CustomYard)", body)
         self.assertIn("Path.GetFileName(level.customMapFiles[slot])", body)
-        self.assertIn("System.StringComparison.OrdinalIgnoreCase", body)
+        self.assertIn("StringComparison.OrdinalIgnoreCase", body)
 
     def test_reference_scan_fails_closed_on_enumeration_or_corrupt_level_files(self):
         body = method_body("public static List<CustomLevelSave> LoadLevels(", STORE)
         self.assertIn("loadComplete = false;", body)
         self.assertIn("if (!parsed || level == null)", body)
         self.assertIn("loadComplete = false;", body)
-        self.assertIn("if (!loadComplete || levels == null)", method_body("private bool TryGetCustomMapReference(CustomMapSave map"))
+        self.assertIn("if (!loadComplete || levels == null)", method_body("public static bool TryFindMapReference(", STORE))
 
 
 if __name__ == "__main__":

@@ -230,6 +230,61 @@ public static class CustomContentStore
         return levels;
     }
 
+    public static bool TryFindMapReference(
+        CustomMapSave map,
+        string levelsDirectory,
+        string legacyExtension,
+        char[] keyChars,
+        out string referencingLevel)
+    {
+        referencingLevel = string.Empty;
+        if (map == null || string.IsNullOrWhiteSpace(map.SavePath))
+            return false;
+
+        string mapFileName = Path.GetFileName(map.SavePath);
+        if (string.IsNullOrEmpty(mapFileName))
+            return false;
+
+        List<CustomLevelSave> levels = LoadLevels(
+            levelsDirectory, legacyExtension, keyChars, false, out bool loadComplete);
+        if (!loadComplete || levels == null)
+            return false;
+
+        for (int i = 0; i < levels.Count; i++)
+        {
+            CustomLevelSave level = levels[i];
+            if (level == null)
+                continue;
+            if (level.mapTypes == null)
+            {
+                referencingLevel = string.IsNullOrWhiteSpace(level.LvName)
+                    ? "a custom level with unknown map slots"
+                    : level.LvName;
+                return true;
+            }
+
+            for (int slot = 0; slot < level.mapTypes.Count; slot++)
+            {
+                if (level.mapTypes[slot] != MapType.CustomYard)
+                    continue;
+                string referencedFile = level.customMapFiles != null &&
+                    slot < level.customMapFiles.Count
+                        ? Path.GetFileName(level.customMapFiles[slot])
+                        : string.Empty;
+                if (string.IsNullOrWhiteSpace(referencedFile) ||
+                    string.Equals(referencedFile, mapFileName, StringComparison.OrdinalIgnoreCase))
+                {
+                    referencingLevel = string.IsNullOrWhiteSpace(level.LvName)
+                        ? "a custom level"
+                        : level.LvName;
+                    return true;
+                }
+            }
+        }
+
+        return true;
+    }
+
     public static bool IsManagedFile(string file, string categoryDirectory)
     {
         if (string.IsNullOrWhiteSpace(file) || string.IsNullOrWhiteSpace(categoryDirectory))
