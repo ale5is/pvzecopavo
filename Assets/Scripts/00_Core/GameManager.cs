@@ -1110,6 +1110,9 @@ public class GameManager : MonoBehaviour
             plantType
         );
 
+        if (UIManager.Instance != null && UIManager.Instance.ChooserPresentation != null)
+            UIManager.Instance.ChooserPresentation.UnlockPlantCard(plantType);
+
         SaveUserInfo();
 
         if (LocalPlayerSave.UnlockedPlants.Count >= 49 &&
@@ -1263,6 +1266,8 @@ public class GameManager : MonoBehaviour
             out SettingSave setting,
             out string loadedFromPath))
         {
+            if (UIManager.Instance != null && UIManager.Instance.SetPanel != null)
+                UIManager.Instance.SetPanel.ApplyStartupResolution();
             return;
         }
 
@@ -1279,7 +1284,9 @@ public class GameManager : MonoBehaviour
             Debug.LogWarning("[GameManager] The saved profile path is outside the managed saves directory or no longer exists. Startup will select a valid profile instead.");
         }
 
-        Screen.fullScreen = setting.isFullScreen;
+        // SetPanel.SaveInit already applies the saved resolution and explicit
+        // fullscreen mode. Assigning Screen.fullScreen here afterwards makes
+        // Unity re-create the window with its default startup dimensions.
     }
 
     public void SaveSetting()
@@ -1312,6 +1319,8 @@ public class GameManager : MonoBehaviour
         if (setPanel != null)
         {
             setting.isF1080P = setPanel.is1080P;
+            setting.resolutionWidth = setPanel.ResolutionWidth;
+            setting.resolutionHeight = setPanel.ResolutionHeight;
             setting.FrameType = setPanel.FrameType;
             setting.isVsync = setPanel.isVsync;
             setting.isDisFrame = setPanel.isDisFrame;

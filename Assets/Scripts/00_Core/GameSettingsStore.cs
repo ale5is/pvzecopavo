@@ -8,6 +8,8 @@ using UnityEngine;
 /// </summary>
 public static class GameSettingsStore
 {
+    public const int CurrentResolutionPreferenceVersion = 2;
+
     public static bool TryLoad(
         string file,
         int currentQualityLevel,
@@ -65,6 +67,33 @@ public static class GameSettingsStore
                 if (qualityLevelCount > 0)
                     parsed.normalQualityLevel = Mathf.Clamp(parsed.normalQualityLevel, 0, qualityLevelCount - 1);
 
+                // Migrate the old two-choice resolution preference to an
+                // explicit size while preserving settings from newer builds.
+                bool hasResolutionPreferenceVersion =
+                    json.IndexOf("\"resolutionPreferenceVersion\"", System.StringComparison.Ordinal) >= 0;
+                bool hasExplicitResolution =
+                    json.IndexOf("\"resolutionWidth\"", System.StringComparison.Ordinal) >= 0 &&
+                    json.IndexOf("\"resolutionHeight\"", System.StringComparison.Ordinal) >= 0;
+                if (!hasResolutionPreferenceVersion)
+                {
+                    parsed.isF1080P = true;
+                    parsed.resolutionWidth = 1920;
+                    parsed.resolutionHeight = 1080;
+                }
+                else if (parsed.resolutionPreferenceVersion < CurrentResolutionPreferenceVersion && !hasExplicitResolution)
+                {
+                    parsed.resolutionWidth = parsed.isF1080P ? 1920 : 1280;
+                    parsed.resolutionHeight = parsed.isF1080P ? 1080 : 720;
+                }
+
+                parsed.resolutionPreferenceVersion = CurrentResolutionPreferenceVersion;
+
+                if (parsed.resolutionWidth <= 0 || parsed.resolutionHeight <= 0)
+                {
+                    parsed.resolutionWidth = parsed.isF1080P ? 1920 : 1280;
+                    parsed.resolutionHeight = parsed.isF1080P ? 1080 : 720;
+                }
+
                 setting = parsed;
                 loadedFromPath = candidate;
                 return true;
@@ -83,6 +112,7 @@ public static class GameSettingsStore
         if (string.IsNullOrWhiteSpace(file) || setting == null)
             return false;
 
+        setting.resolutionPreferenceVersion = CurrentResolutionPreferenceVersion;
         return ProfileStorageService.TryWriteFile(file, JsonUtility.ToJson(setting), "Settings");
     }
 

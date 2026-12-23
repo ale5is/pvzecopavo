@@ -91,12 +91,14 @@ public class LevelDisPlay : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
         if (lv.BootyPlant != PlantType.Nope)
         {
-            if (presentation != null && SeedChooser.Instance != null)
+            IChooserPresentation chooser = UIManager.Instance != null
+                ? UIManager.Instance.ChooserPresentation
+                : null;
+            if (presentation != null && chooser != null)
             {
-                var cardInfo =
-                    SeedChooser.Instance.GetCardInfo(lv.BootyPlant);
+                UIPlantCardNC cardInfo = chooser.GetPlantCardInfo(lv.BootyPlant);
 
-                if (cardInfo != null)
+                if (cardInfo != null && cardInfo.OwnerSprite != null)
                 {
                     presentation.SetCardSprite(cardInfo.OwnerSprite);
                     presentation.SetCardVisible(true);

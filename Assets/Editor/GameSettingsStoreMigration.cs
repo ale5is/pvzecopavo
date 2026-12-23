@@ -34,10 +34,31 @@ public static class GameSettingsStoreMigration
     {
         string sourcePath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/GameManager.cs"));
         string source = File.ReadAllText(sourcePath);
+        string setPanelSource = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs");
+        string playerSettings = File.ReadAllText("ProjectSettings/ProjectSettings.asset");
         Require(source.Contains("GameSettingsStore.TryLoad("), "GameManager.LoadSetting no longer delegates settings loading.");
         Require(source.Contains("GameSettingsStore.Save("), "GameManager.SaveSetting no longer delegates settings persistence.");
         Require(source.Contains("UIManager.Instance.SetPanel.SaveInit(setting)"), "GameManager no longer applies loaded settings through the existing UI facade.");
-        Require(source.Contains("Screen.fullScreen = setting.isFullScreen"), "GameManager no longer applies the saved fullscreen state.");
+        Require(source.Contains("UIManager.Instance.SetPanel.ApplyStartupResolution()"), "GameManager no longer applies the default desktop resolution when no settings file exists.");
+        Require(setPanelSource.Contains("ApplyStartupResolution();") &&
+            setPanelSource.Contains("Application.isMobilePlatform"), "SetPanel must apply the default desktop resolution on startup without forcing desktop dimensions on mobile.");
+        Require(setPanelSource.Contains("FullScreenMode.ExclusiveFullScreen") &&
+            setPanelSource.Contains("FullScreenMode.Windowed") &&
+            setPanelSource.Contains("public void SyncFullScreenState()") &&
+            setPanelSource.Contains("Screen.resolutions") &&
+            setPanelSource.Contains("ResolutionUpBtn()") &&
+            setPanelSource.Contains("ResolutionDownBtn()"), "Desktop resolution changes must use supported monitor modes and synchronize native Alt+Enter changes.");
+        string uiManagerSource = File.ReadAllText("Assets/Scripts/00_Core/UIManager.cs");
+        Require(uiManagerSource.Contains("SetPanel?.ApplyStartupResolution()"), "The always-active UIManager must apply resolution when the Settings panel hierarchy is inactive at startup.");
+        Require(uiManagerSource.Contains("SetPanel?.SyncFullScreenState()"), "The always-active UIManager must synchronize fullscreen state after native Alt+Enter changes.");
+        Require(playerSettings.Contains("defaultScreenWidth: 1920") &&
+            playerSettings.Contains("defaultScreenHeight: 1080") &&
+            playerSettings.Contains("defaultIsNativeResolution: 0"), "Windows Player defaults must use the 1920x1080 project resolution instead of the desktop native resolution.");
+        string gameplayScene = File.ReadAllText("Assets/Scenes/GameplayUI.unity");
+        string bootScene = File.ReadAllText("Assets/Scenes/Boot.unity");
+        Require(gameplayScene.Contains("m_ScreenMatchMode: 1") &&
+            bootScene.Contains("m_ScreenMatchMode: 1"), "Main UI CanvasScalers must use Expand to preserve the complete 16:9 reference layout on different aspect ratios.");
+        Require(!source.Contains("Screen.fullScreen = setting.isFullScreen"), "GameManager must not overwrite the explicit resolution/fullscreen mode applied by SetPanel.SaveInit.");
         Require(source.Contains("setting.isRainFog = SkyManager.Instance.isRainFog"), "GameManager no longer captures the current weather setting.");
         Require(source.Contains("setting.isCardSelector = seedBankPersistenceContext.CardSelector"), "GameManager no longer captures the card-selector setting through its persistence context.");
     }
@@ -57,6 +78,9 @@ public static class GameSettingsStoreMigration
                 soundVolume = 0.8f,
                 isFullScreen = true,
                 isF1080P = true,
+                resolutionWidth = 1920,
+                resolutionHeight = 1080,
+                resolutionPreferenceVersion = GameSettingsStore.CurrentResolutionPreferenceVersion,
                 FrameType = 3,
                 isVsync = true,
                 isRainFog = true,
@@ -87,12 +111,29 @@ public static class GameSettingsStoreMigration
                 "Empty canonical settings did not fall back to the normalized backup.");
 
             File.WriteAllText(file,
-                "{\"lastLoadSavePath\":\"legacy-profile\",\"bgmVolume\":0.25,\"soundVolume\":0.5,\"FrameType\":1}");
+                "{\"lastLoadSavePath\":\"legacy-profile\",\"bgmVolume\":0.25,\"soundVolume\":0.5,\"isF1080P\":false,\"FrameType\":1}");
             File.Delete(file + ".bak");
             Require(GameSettingsStore.TryLoad(file, 2, 0, out loaded, out loadedFrom) &&
                 loaded != null && !loaded.isMaxPerformance && loaded.normalQualityLevel == 2 &&
-                loaded.FrameType == 1 && loadedFrom == file,
+                loaded.FrameType == 1 && loaded.isF1080P &&
+                loaded.resolutionWidth == 1920 && loaded.resolutionHeight == 1080 &&
+                loaded.resolutionPreferenceVersion == GameSettingsStore.CurrentResolutionPreferenceVersion &&
+                loadedFrom == file,
                 "Legacy settings defaults were not applied.");
+
+            File.WriteAllText(file,
+                "{\"lastLoadSavePath\":\"current-profile\",\"isF1080P\":false,\"resolutionPreferenceVersion\":1}");
+            Require(GameSettingsStore.TryLoad(file, 2, 0, out loaded, out loadedFrom) &&
+                loaded != null && !loaded.isF1080P &&
+                loaded.resolutionWidth == 1280 && loaded.resolutionHeight == 720 &&
+                loaded.resolutionPreferenceVersion == GameSettingsStore.CurrentResolutionPreferenceVersion,
+                "A version-one explicit 720p preference was not migrated correctly.");
+
+            File.WriteAllText(file,
+                "{\"lastLoadSavePath\":\"custom-profile\",\"resolutionWidth\":1600,\"resolutionHeight\":900,\"resolutionPreferenceVersion\":2}");
+            Require(GameSettingsStore.TryLoad(file, 2, 0, out loaded, out loadedFrom) &&
+                loaded != null && loaded.resolutionWidth == 1600 && loaded.resolutionHeight == 900,
+                "A custom resolution preference was not preserved.");
 
             Require(!File.Exists(file + ".tmp"), "Settings persistence left a temporary file behind.");
         }

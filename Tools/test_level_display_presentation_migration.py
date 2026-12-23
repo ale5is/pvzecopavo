@@ -11,6 +11,9 @@ class LevelDisplayPresentationMigrationTests(unittest.TestCase):
         cls.controller = (ROOT / "Assets/Scripts/05_UI/LevelDisPlay.cs").read_text(encoding="utf-8")
         cls.contract = (ROOT / "Assets/Scripts/05_UI/ILevelDisplayPresentation.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/LevelDisplayPresentationAdapter.cs").read_text(encoding="utf-8")
+        cls.chooser_contract = (ROOT / "Assets/Scripts/00_Core/IChooserPresentation.cs").read_text(encoding="utf-8")
+        cls.chooser_adapter = (ROOT / "Assets/Scripts/05_UI/ChooserPresentationAdapter.cs").read_text(encoding="utf-8")
+        cls.plant_card = (ROOT / "Assets/Scripts/05_UI/UIPlantCardNC.cs").read_text(encoding="utf-8")
         cls.editor = (ROOT / "Assets/Editor/LevelDisplayPresentationMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
         cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
@@ -25,6 +28,22 @@ class LevelDisplayPresentationMigrationTests(unittest.TestCase):
         for method in ("SetLockVisible", "SetCardColor", "SetMapColor", "SetLevelText", "SetMapSprite", "SetCardSprite", "SetCardVisible", "SetSelectionColor"):
             self.assertIn(method, self.contract)
             self.assertIn("public void " + method, self.adapter)
+
+    def test_level_reward_card_uses_chooser_owner_even_when_seedchooser_is_inactive(self):
+        self.assertIn("UIPlantCardNC GetPlantCardInfo(PlantType plantType)", self.chooser_contract)
+        self.assertIn("bool UnlockPlantCard(PlantType plantType)", self.chooser_contract)
+        self.assertIn("public UIPlantCardNC GetPlantCardInfo(PlantType plantType)", self.chooser_adapter)
+        self.assertIn("public bool UnlockPlantCard(PlantType plantType)", self.chooser_adapter)
+        self.assertIn("GetComponentsInChildren<UIPlantCardNC>(true)", self.chooser_adapter)
+        self.assertIn("sceneCards[i].CardPlantType == plantType", self.chooser_adapter)
+        self.assertIn("sceneCards[i].EnsureOwnerSprite()", self.chooser_adapter)
+        self.assertIn("public Sprite EnsureOwnerSprite()", self.plant_card)
+        self.assertIn("Sprite ownerSprite = EnsureOwnerSprite()", self.plant_card)
+        self.assertIn("UIManager.Instance.ChooserPresentation", self.controller)
+        self.assertIn("chooser.GetPlantCardInfo(lv.BootyPlant)", self.controller)
+        self.assertNotIn("SeedChooser.Instance.GetCardInfo(lv.BootyPlant)", self.controller)
+        self.assertIn("cardInfo.OwnerSprite != null", self.controller)
+        self.assertIn("presentation.SetCardVisible(true)", self.controller)
 
     def test_four_original_controller_components_are_preserved(self):
         for file_id in (6122, 1789396819, 937330542, 744667144):

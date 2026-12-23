@@ -82,6 +82,9 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("ChatInput must expose the InputField only through its adapter and UIManager must resolve the controller through its existing singleton.");
             if (typeof(ChatInput).GetMethod("FocusInputField", flags)?.IsPublic != true)
                 throw new InvalidOperationException("ChatInput must keep its public focus command for UIManager callers.");
+            if (typeof(ChatInput).GetMethod("HideInputField", flags)?.IsPublic != true ||
+                typeof(ChatInput).GetField("inputCanvasGroup", flags)?.FieldType != typeof(CanvasGroup))
+                throw new InvalidOperationException("ChatInput must hide the input visuals through a CanvasGroup without disabling its controller GameObject.");
 
             string controller = File.ReadAllText("Assets/Scripts/03_Multiplayer/ChatInput.cs");
             string adapterSource = File.ReadAllText("Assets/Scripts/03_Multiplayer/ChatInputPresentationAdapter.cs");
@@ -89,11 +92,16 @@ namespace Pavo.EditorAudit
             if (!controller.Contains("OfType<IChatInputPresentation>()") ||
                 !controller.Contains("presentation = providers[0];") ||
                 !controller.Contains("private InputField InputField =>") ||
+                !controller.Contains("SetInputVisible(UIManager.Instance != null && UIManager.Instance.IsChatBoxOpen);") ||
+                !controller.Contains("inputCanvasGroup.alpha = visible ? 1f : 0f;") ||
+                !controller.Contains("InputField.DeactivateInputField();") ||
+                controller.Contains("InputField.gameObject.SetActive(false)") ||
                 !adapterSource.Contains("IChatInputPresentation.InputField => inputField") ||
                 adapterSource.Contains("Awake(") || adapterSource.Contains("OnEnable("))
                 throw new InvalidOperationException("ChatInput must resolve one same-object provider without adapter lifecycle-order dependencies.");
             if (!uiManager.Contains("private ChatInput chatInput => ChatInput.Instance;") ||
-                !uiManager.Contains("chatInput.FocusInputField()") || uiManager.Contains("chatInput.InputField") ||
+                !uiManager.Contains("chatInput.FocusInputField()") ||
+                !uiManager.Contains("chatInput.HideInputField()") || uiManager.Contains("chatInput.InputField") ||
                 Regex.IsMatch(uiManager, @"(?m)^\s*\[SerializeField\]\s+public\s+ChatInput\s+chatInput\s*;") ||
                 Regex.IsMatch(uiManager, @"(?m)^\s*\[SerializeField\]\s+public\s+GameObject\s+(?:ChatBox|OutChatBox)\s*;"))
                 throw new InvalidOperationException("UIManager must resolve ChatInput through its singleton and must not retain obsolete chat serialized bindings.");

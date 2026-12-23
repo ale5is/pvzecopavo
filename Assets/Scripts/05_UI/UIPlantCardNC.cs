@@ -84,7 +84,9 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
 
             if (value)
             {
-                currentView.SetCardSprite(OwnerSprite);
+                Sprite ownerSprite = EnsureOwnerSprite();
+                if (ownerSprite != null)
+                    currentView.SetCardSprite(ownerSprite);
                 currentView.SetCardColor(isChoosed ? new Color(0.3f, 0.3f, 0.3f) : Color.white);
 
                 if (currentView.HasNeedText)
@@ -115,12 +117,24 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
 
     private void Awake()
     {
+        EnsureOwnerSprite();
+        BindSeedBankContext(SeedBankCardChooserContextRegistry.Current);
+    }
+
+    public Sprite EnsureOwnerSprite()
+    {
+        if (OwnerSprite != null)
+            return OwnerSprite;
+
         IUIPlantCardNCView currentView = View;
+        if (currentView == null)
+            return null;
+
         currentView.ResolveTargets();
         if (currentView.HasCardImage)
             OwnerSprite = currentView.CaptureOwnerSprite();
 
-        BindSeedBankContext(SeedBankCardChooserContextRegistry.Current);
+        return OwnerSprite;
     }
 
     public void BindSeedBankContext(ISeedBankCardChooserContext context)

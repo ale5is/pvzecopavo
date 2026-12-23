@@ -325,6 +325,7 @@ public class SeedChooser : MonoBehaviour
                 if (pageCards[j] != null &&
                     pageCards[j].CardPlantType == plantType)
                 {
+                    pageCards[j].EnsureOwnerSprite();
                     return pageCards[j];
                 }
             }

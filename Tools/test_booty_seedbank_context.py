@@ -31,6 +31,7 @@ class BootySeedBankContextTests(unittest.TestCase):
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCardChooserContext.cs")
         cls.editor = read("Assets/Editor/LVManagerSeedBankContextMigration.cs")
+        cls.game_manager = read("Assets/Scripts/00_Core/GameManager.cs")
 
     def test_booty_uses_injected_card_lookup_for_local_and_network_rewards(self):
         self.assertNotIn("SeedBank.Instance", self.booty)
@@ -42,9 +43,15 @@ class BootySeedBankContextTests(unittest.TestCase):
     def test_missing_card_data_hides_only_the_preview_without_changing_reward_flow(self):
         preview = method_body(self.booty, "private void SetPlantRewardCard(")
         self.assertIn("cardChooserContext.GetPlantCardInfo(plantType)", preview)
-        self.assertIn("if (plantCard == null)", preview)
+        self.assertIn("if (plantCard == null || plantCard.OwnerSprite == null)", preview)
         self.assertIn("CardREderer.transform.localScale = Vector3.zero", preview)
         self.assertIn("MoneyREderer.transform.localScale = Vector3.zero", preview)
+        self.assertIn("CardREderer.sprite = plantCard.OwnerSprite", preview)
+        self.assertIn("CardREderer.transform.localScale = Vector3.one", preview)
+        self.assertIn("SunNumText != null", preview)
+        seed_chooser = read("Assets/Scripts/05_UI/SeedChooser.cs")
+        card_lookup = method_body(seed_chooser, "public UIPlantCardNC GetCardInfo(PlantType plantType)")
+        self.assertIn("pageCards[j].EnsureOwnerSprite()", card_lookup)
         collect = method_body(self.booty, "public void CollectBooty()")
         self.assertIn("GameManager.Instance.AddNewPlant(LV.Instance.BootyPlant)", collect)
 
@@ -56,6 +63,14 @@ class BootySeedBankContextTests(unittest.TestCase):
         self.assertIn("ISeedBankCardChooserContext.GetPlantCardInfo(PlantType plantType) => GetPlantNc(plantType)", self.seed_bank)
         self.assertIn("LVManagerSeedBankContextMigration.ValidateCurrentProject()", read("Assets/Editor/ProjectAuditRunner.cs"))
         self.assertIn("SeedBank card chooser context was not injected", self.editor)
+
+    def test_unlocking_first_plant_refreshes_the_live_chooser_card(self):
+        add = method_body(self.game_manager, "public void AddNewPlant(")
+        self.assertIn("LocalPlayerSave.UnlockedPlants.Add", add)
+        self.assertIn("UIManager.Instance.ChooserPresentation.UnlockPlantCard(plantType)", add)
+        unlock = method_body(read("Assets/Scripts/05_UI/ChooserPresentationAdapter.cs"), "public bool UnlockPlantCard(")
+        self.assertIn("card.IsUnLock = true", unlock)
+        self.assertIn("card.isForCreate = false", unlock)
 
 
 if __name__ == "__main__":

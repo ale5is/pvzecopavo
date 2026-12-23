@@ -65,7 +65,7 @@ public class Booty : MonoBehaviour
 		UIPlantCardNC plantCard = cardChooserContext != null
 			? cardChooserContext.GetPlantCardInfo(plantType)
 			: null;
-		if (plantCard == null)
+		if (plantCard == null || plantCard.OwnerSprite == null)
 		{
 			CardREderer.transform.localScale = Vector3.zero;
 			MoneyREderer.transform.localScale = Vector3.zero;
@@ -75,7 +75,9 @@ public class Booty : MonoBehaviour
 
 		MoneyREderer.transform.localScale = Vector3.zero;
 		CardREderer.sprite = plantCard.OwnerSprite;
-		SunNumText.text = plantCard.NeedNum.ToString();
+		CardREderer.transform.localScale = Vector3.one;
+		if (SunNumText != null)
+			SunNumText.text = plantCard.NeedNum.ToString();
 	}
 
 	public Sprite GetBootySprite(BootySprite booty)

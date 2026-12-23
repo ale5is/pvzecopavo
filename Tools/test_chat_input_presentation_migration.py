@@ -33,6 +33,18 @@ class ChatInputPresentationMigrationTests(unittest.TestCase):
         self.assertRegex(self.controller, r"public\s+void\s+FocusInputField\s*\(")
         self.assertNotRegex(self.controller, r"(?m)^\s*public\s+InputField\s+InputField\s*;")
 
+    def test_chat_input_is_hidden_without_disabling_its_controller(self):
+        self.assertIn("private CanvasGroup inputCanvasGroup", self.controller)
+        self.assertIn("SetInputVisible(UIManager.Instance != null && UIManager.Instance.IsChatBoxOpen);", self.controller)
+        self.assertIn("inputCanvasGroup.alpha = visible ? 1f : 0f;", self.controller)
+        self.assertIn("inputCanvasGroup.interactable = visible;", self.controller)
+        self.assertIn("inputCanvasGroup.blocksRaycasts = visible;", self.controller)
+        self.assertIn("public void HideInputField()", self.controller)
+        self.assertIn("InputField.DeactivateInputField();", self.controller)
+        self.assertNotIn("InputField.gameObject.SetActive(false)", self.controller)
+        ui_manager = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        self.assertIn("chatInput.HideInputField()", ui_manager)
+
     def test_no_external_script_reads_the_removed_public_field(self):
         scripts = [p for p in (ROOT / "Assets/Scripts").rglob("*.cs") if p != ROOT / "Assets/Scripts/03_Multiplayer/ChatInput.cs"]
         self.assertFalse(any(re.search(r"(?:ChatInput\.Instance|chatInput)\.InputField", p.read_text(encoding="utf-8", errors="ignore")) for p in scripts))

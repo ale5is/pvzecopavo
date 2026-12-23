@@ -73,6 +73,7 @@ public class UIManager : MonoBehaviour
                 if (chatInput != null)
                 {
                     chatInput.ClearInput();
+                    chatInput.HideInputField();
                 }
 
             }
@@ -304,6 +305,11 @@ public class UIManager : MonoBehaviour
 
     private void Start()
     {
+        // SetPanel can live under an inactive settings root, so its own Start
+        // callback is not guaranteed to run during application startup.
+        // Apply the desktop resolution from the always-active UI owner instead.
+        SetPanel?.ApplyStartupResolution();
+
         openChatButtonPresentationOwner?.SetVisible(gameManager != null && gameManager.isAndroid);
 
         SetLastStandButtonActive(false);
@@ -330,6 +336,10 @@ public class UIManager : MonoBehaviour
 
     private void Update()
     {
+        // SetPanel can be under an inactive settings root, but Alt+Enter is a
+        // player-level action and must still be reflected in saved UI state.
+        SetPanel?.SyncFullScreenState();
+
         if (SetPanel != null && (SetPanel.isOpen || isChatBoxOpen))
         {
             if (InputCompat.GetKeyDown(KeyCode.Escape))

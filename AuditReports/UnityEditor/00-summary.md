@@ -1,6 +1,6 @@
 ﻿# PvZ full project audit
 
-Generated UTC: 2026-12-21T23:05:18.2448274Z
+Generated UTC: 2026-12-23T14:44:54.4519080Z
 Unity: 2022.3.62f3
 Read-only: yes. No project assets are modified.
 
@@ -9,8 +9,8 @@ Read-only: yes. No project assets are modified.
 - AnimationClips: 416
 - AnimatorControllers: 155
 - Prefabs: 250
-- Materials: 165
-- Shaders: 55
+- Materials: 167
+- Shaders: 56
 - Scenes: 13
 
 ## Script static index
@@ -34,9 +34,9 @@ Read-only: yes. No project assets are modified.
 - Runtime additive loader and GameManager startup gate: PASS.
 - FrontendCatalog migration failures: 0.
 
-- Materials mapped to shader assets, render queue and enabled keywords: 165
+- Materials mapped to shader assets, render queue and enabled keywords: 167
 
-- Shader source files indexed for GrabPass/URP opaque texture/stencil/blend/ZWrite patterns: 55
+- Shader source files indexed for GrabPass/URP opaque texture/stencil/blend/ZWrite patterns: 56
 
 ## TextMesh Pro Resources
 - TMP Settings resolves its default font, emoji sprite asset and style sheet: PASS.

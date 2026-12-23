@@ -8,6 +8,8 @@ public interface IChooserPresentation
     void ChangeChooser();
     int GetPlantPageCount();
     int GetZombiePageCount();
+    UIPlantCardNC GetPlantCardInfo(PlantType plantType);
+    bool UnlockPlantCard(PlantType plantType);
     UIPlantCardNC[] GetPlantCardInfos(int page);
     UIPlantCardNC[] GetZombieCardInfos(int page);
 }

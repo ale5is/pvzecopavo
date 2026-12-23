@@ -14,6 +14,7 @@ public class ChatInput : MonoBehaviour
 
 	private IChatInputPresentation presentation;
 	private InputField InputField => presentation != null ? presentation.InputField : null;
+	private CanvasGroup inputCanvasGroup;
 
 	private List<string> oldChat = new List<string>();
 
@@ -47,7 +48,31 @@ public class ChatInput : MonoBehaviour
 			Debug.LogError("[ChatInput] Expected exactly one ChatInput presentation provider on this GameObject.", this);
 		else if (providers.Length == 1)
 			presentation = providers[0];
+		ResolveInputVisibility();
+		SetInputVisible(UIManager.Instance != null && UIManager.Instance.IsChatBoxOpen);
 		BindSeedBankCommandContext(SeedBankCommandContextRegistry.Current);
+	}
+
+	private void ResolveInputVisibility()
+	{
+		if (InputField == null)
+			return;
+
+		inputCanvasGroup = InputField.GetComponent<CanvasGroup>();
+		if (inputCanvasGroup == null)
+			inputCanvasGroup = InputField.gameObject.AddComponent<CanvasGroup>();
+	}
+
+	private void SetInputVisible(bool visible)
+	{
+		if (inputCanvasGroup == null)
+			ResolveInputVisibility();
+		if (inputCanvasGroup == null)
+			return;
+
+		inputCanvasGroup.alpha = visible ? 1f : 0f;
+		inputCanvasGroup.interactable = visible;
+		inputCanvasGroup.blocksRaycasts = visible;
 	}
 
 	private void OnDestroy()
@@ -74,14 +99,21 @@ public class ChatInput : MonoBehaviour
 		if (InputField == null)
 			return;
 
-		InputField.gameObject.SetActive(true);
+		SetInputVisible(true);
 		InputField.ActivateInputField();
 		InputField.MoveTextEnd(false);
 	}
 
-private void Update()
+	public void HideInputField()
 	{
-		if (!UIManager.Instance.IsChatBoxOpen)
+		if (InputField != null)
+			InputField.DeactivateInputField();
+		SetInputVisible(false);
+	}
+
+	private void Update()
+	{
+		if (UIManager.Instance == null || !UIManager.Instance.IsChatBoxOpen || InputField == null)
 		{
 			return;
 		}
@@ -133,6 +165,13 @@ private void Update()
 
 	public void SendContent()
 	{
+		if (InputField == null)
+		{
+			if (UIManager.Instance != null)
+				UIManager.Instance.IsChatBoxOpen = false;
+			return;
+		}
+
 		if (InputField.text != "")
 		{
 			if (InputField.text.IndexOf("/") == 0)
@@ -173,7 +212,8 @@ private void Update()
 
 	public void ClearInput()
 	{
-		InputField.text = "";
+		if (InputField != null)
+			InputField.text = "";
 		oldChatIndex = oldChat.Count;
 	}
 

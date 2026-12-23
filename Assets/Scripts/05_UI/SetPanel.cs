@@ -28,7 +28,7 @@ public class SetPanel : MonoBehaviour
     [Header("Estado")]
     public bool isOpen;
     public int FrameType;
-    public bool is1080P;
+    public bool is1080P = true;
     public bool is2xSpeed;
     public bool isVsync;
     public bool isOpenMapFade;
@@ -36,6 +36,11 @@ public class SetPanel : MonoBehaviour
     public bool OpenQuickChat;
 
     private bool isFullScreen;
+    private int resolutionWidth = 1920;
+    private int resolutionHeight = 1080;
+    private readonly List<Vector2Int> availableResolutions = new List<Vector2Int>();
+    private bool resolutionsInitialized;
+    private bool resolutionOptionsForFullscreen;
     private bool isMaxPerformance;
     private int normalQualityLevel = -1;
     private bool QuickChatLimit;
@@ -149,6 +154,8 @@ public class SetPanel : MonoBehaviour
 
     private void Start()
     {
+        ApplyStartupResolution();
+
         if (GameManager.Instance != null &&
             GameManager.Instance.isAndroid &&
             GrapNoAndroid != null)
@@ -157,6 +164,26 @@ public class SetPanel : MonoBehaviour
         }
 
         RefreshMaximumPerformanceUI();
+    }
+
+    private void Update()
+    {
+        SyncFullScreenState();
+    }
+
+    public void SyncFullScreenState()
+    {
+        // Unity handles Alt+Enter in the standalone player. Keep the settings
+        // state and its toggle synchronized with that native mode change.
+        if (Application.isMobilePlatform)
+            return;
+
+        bool actualFullScreen = Screen.fullScreen;
+        if (isFullScreen == actualFullScreen)
+            return;
+
+        isFullScreen = actualFullScreen;
+        SetCheck(FullScreen, isFullScreen);
     }
 
     private void CreateMaximumPerformanceControl()
@@ -468,6 +495,8 @@ public class SetPanel : MonoBehaviour
 
         isFullScreen = save.isFullScreen;
         is1080P = save.isF1080P;
+        resolutionWidth = save.resolutionWidth > 0 ? save.resolutionWidth : (is1080P ? 1920 : 1280);
+        resolutionHeight = save.resolutionHeight > 0 ? save.resolutionHeight : (is1080P ? 1080 : 720);
         isVsync = save.isVsync;
         FrameType = save.FrameType;
         isDisFrame = save.isDisFrame;
@@ -898,40 +927,177 @@ public class SetPanel : MonoBehaviour
 
     public void ResolutionUpBtn()
     {
-        ChangeResolution();
+        ChangeResolution(1);
     }
 
     public void ResolutionDownBtn()
     {
-        ChangeResolution();
+        ChangeResolution(-1);
     }
 
-    private void ChangeResolution()
+    private void ChangeResolution(int direction)
     {
-        is1080P = !is1080P;
+        EnsureResolutionOptions();
+        if (availableResolutions.Count == 0)
+            return;
+
+        int currentIndex = FindResolutionIndex(resolutionWidth, resolutionHeight);
+        if (currentIndex < 0)
+            currentIndex = FindClosestResolutionIndex(resolutionWidth, resolutionHeight);
+
+        currentIndex = (currentIndex + direction + availableResolutions.Count) % availableResolutions.Count;
+        Vector2Int selected = availableResolutions[currentIndex];
+        resolutionWidth = selected.x;
+        resolutionHeight = selected.y;
+        is1080P = resolutionWidth == 1920 && resolutionHeight == 1080;
 
         if (GameManager.Instance != null && !GameManager.Instance.isAndroid)
             ApplyResolution();
 
+        if (GameManager.Instance != null)
+            GameManager.Instance.SaveSetting();
+
         PlayButtonSound();
+    }
+
+    private void EnsureResolutionOptions()
+    {
+        if (resolutionsInitialized && resolutionOptionsForFullscreen == isFullScreen)
+            return;
+
+        resolutionsInitialized = true;
+        resolutionOptionsForFullscreen = isFullScreen;
+        availableResolutions.Clear();
+
+        Resolution[] supported = Screen.resolutions;
+        if (supported != null)
+        {
+            for (int i = 0; i < supported.Length; i++)
+                AddResolution(supported[i].width, supported[i].height);
+        }
+
+        AddResolution(Screen.currentResolution.width, Screen.currentResolution.height);
+
+        if (!isFullScreen)
+        {
+            // Common 4:3, 16:10, 16:9 and ultrawide window sizes. The desktop
+            // bounds check in AddResolution keeps only sizes that can fit.
+            AddResolution(800, 600);
+            AddResolution(1024, 768);
+            AddResolution(1280, 720);
+            AddResolution(1280, 800);
+            AddResolution(1366, 768);
+            AddResolution(1440, 900);
+            AddResolution(1600, 900);
+            AddResolution(1680, 1050);
+            AddResolution(1920, 1080);
+            AddResolution(2560, 1080);
+            AddResolution(2560, 1440);
+            AddResolution(3440, 1440);
+            AddResolution(3840, 2160);
+        }
+
+        if (availableResolutions.Count == 0)
+        {
+            AddResolution(1280, 720);
+            AddResolution(1366, 768);
+            AddResolution(1600, 900);
+            AddResolution(1920, 1080);
+        }
+
+        availableResolutions.Sort((left, right) =>
+        {
+            int widthOrder = left.x.CompareTo(right.x);
+            return widthOrder != 0 ? widthOrder : left.y.CompareTo(right.y);
+        });
+    }
+
+    private void AddResolution(int width, int height)
+    {
+        if (width < 800 || height < 600)
+            return;
+
+        // A window cannot be larger than the current desktop work area. Keep
+        // fullscreen modes unrestricted, but avoid offering oversized window
+        // dimensions that Windows would silently clamp or clip.
+        if (!isFullScreen &&
+            (width > Screen.currentResolution.width || height > Screen.currentResolution.height))
+            return;
+
+        for (int i = 0; i < availableResolutions.Count; i++)
+        {
+            if (availableResolutions[i].x == width && availableResolutions[i].y == height)
+                return;
+        }
+
+        availableResolutions.Add(new Vector2Int(width, height));
+    }
+
+    private int FindResolutionIndex(int width, int height)
+    {
+        for (int i = 0; i < availableResolutions.Count; i++)
+        {
+            if (availableResolutions[i].x == width && availableResolutions[i].y == height)
+                return i;
+        }
+
+        return -1;
+    }
+
+    private int FindClosestResolutionIndex(int width, int height)
+    {
+        int bestIndex = 0;
+        long bestDistance = long.MaxValue;
+        for (int i = 0; i < availableResolutions.Count; i++)
+        {
+            long distance = System.Math.Abs((long)availableResolutions[i].x - width) +
+                System.Math.Abs((long)availableResolutions[i].y - height);
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                bestIndex = i;
+            }
+        }
+
+        return bestIndex;
     }
 
     private void ApplyResolution()
     {
-        int width = is1080P ? 1920 : 1280;
-        int height = is1080P ? 1080 : 720;
+        EnsureResolutionOptions();
+        if (availableResolutions.Count > 0 && FindResolutionIndex(resolutionWidth, resolutionHeight) < 0)
+        {
+            Vector2Int fallback = availableResolutions[FindClosestResolutionIndex(resolutionWidth, resolutionHeight)];
+            resolutionWidth = fallback.x;
+            resolutionHeight = fallback.y;
+        }
+
+        int width = resolutionWidth > 0 ? resolutionWidth : 1920;
+        int height = resolutionHeight > 0 ? resolutionHeight : 1080;
+        is1080P = width == 1920 && height == 1080;
 
         Screen.SetResolution(
             width,
             height,
-            isFullScreen
+            isFullScreen ? FullScreenMode.ExclusiveFullScreen : FullScreenMode.Windowed
         );
 
         if (ResolutionText != null)
         {
-            ResolutionText.text =
-                width + "*" + height;
+            ResolutionText.text = width + " × " + height;
         }
+    }
+
+    public int ResolutionWidth => resolutionWidth;
+    public int ResolutionHeight => resolutionHeight;
+
+    public void ApplyStartupResolution()
+    {
+        if (Application.isMobilePlatform ||
+            (GameManager.Instance != null && GameManager.Instance.isAndroid))
+            return;
+
+        ApplyResolution();
     }
 
     public void FrameDisplayBtn()
@@ -972,27 +1138,14 @@ public class SetPanel : MonoBehaviour
 
     public void FullScreenButton()
     {
-        isFullScreen = !isFullScreen;
+        isFullScreen = !Screen.fullScreen;
 
         SetCheck(
             FullScreen,
             isFullScreen
         );
 
-        if (isFullScreen)
-        {
-            Screen.SetResolution(
-                1920,
-                1080,
-                true
-            );
-        }
-        else
-        {
-            ApplyResolution();
-        }
-
-        Screen.fullScreen = isFullScreen;
+        ApplyResolution();
 
         PlayButtonSound();
     }

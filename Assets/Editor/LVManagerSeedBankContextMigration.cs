@@ -8,6 +8,11 @@ namespace Pavo.EditorAudit
     {
         public static void ValidateCurrentProject()
         {
+            string bootySource = System.IO.File.ReadAllText("Assets/Scripts/00_Core/Booty.cs");
+            if (!bootySource.Contains("CardREderer.transform.localScale = Vector3.one;") ||
+                !bootySource.Contains("SunNumText != null"))
+                throw new InvalidOperationException("Booty plant rewards must explicitly restore the card visual after pooled money rewards and tolerate an optional amount label.");
+
             FieldInfo contextField = typeof(LVManager).GetField(
                 "seedBankContext", BindingFlags.Instance | BindingFlags.NonPublic);
             FieldInfo cardChooserContextField = typeof(LVManager).GetField(

@@ -34,6 +34,25 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("LevelDisPlay does not use the narrow presentation contract.");
             if (!typeof(ILevelDisplayPresentation).IsAssignableFrom(typeof(LevelDisplayPresentationAdapter)))
                 throw new InvalidOperationException("LevelDisplayPresentationAdapter does not implement the contract.");
+            if (typeof(IChooserPresentation).GetMethod("GetPlantCardInfo") == null ||
+                typeof(ChooserPresentationAdapter).GetMethod("GetPlantCardInfo") == null ||
+                typeof(IChooserPresentation).GetMethod("UnlockPlantCard") == null ||
+                typeof(ChooserPresentationAdapter).GetMethod("UnlockPlantCard") == null)
+                throw new InvalidOperationException("Chooser presentation must expose reward plant lookup and live unlock refresh without relying on SeedChooser singleton activation.");
+            string chooserSource = File.ReadAllText("Assets/Scripts/05_UI/ChooserPresentationAdapter.cs");
+            if (!chooserSource.Contains("GetComponentsInChildren<UIPlantCardNC>(true)"))
+                throw new InvalidOperationException("Chooser reward lookup must fall back to inactive serialized plant cards before SeedChooser Awake initializes its cache.");
+            string plantCardSource = File.ReadAllText("Assets/Scripts/05_UI/UIPlantCardNC.cs");
+            if (!plantCardSource.Contains("public Sprite EnsureOwnerSprite()") ||
+                !plantCardSource.Contains("Sprite ownerSprite = EnsureOwnerSprite()"))
+                throw new InvalidOperationException("Inactive plant-card lookup must capture the original sprite before unlock or next-level preview presentation.");
+            string levelDisplaySource = File.ReadAllText("Assets/Scripts/05_UI/LevelDisPlay.cs");
+            if (!levelDisplaySource.Contains("UIManager.Instance.ChooserPresentation") ||
+                levelDisplaySource.Contains("SeedChooser.Instance.GetCardInfo(lv.BootyPlant)"))
+                throw new InvalidOperationException("LevelDisPlay must resolve reward cards through the active chooser presentation owner.");
+            string gameManagerSource = File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs");
+            if (!gameManagerSource.Contains("UIManager.Instance.ChooserPresentation.UnlockPlantCard(plantType)"))
+                throw new InvalidOperationException("GameManager.AddNewPlant must immediately refresh the newly unlocked plant card.");
 
             Scene previous = SceneManager.GetActiveScene();
             Scene scene = SceneManager.GetSceneByPath(ScenePath);
@@ -78,6 +97,14 @@ namespace Pavo.EditorAudit
             Transform root = canvas != null ? canvas.transform.Find("LevelSelect") : null;
             if (root == null)
                 throw new InvalidOperationException("Canvas/LevelSelect is missing.");
+
+            ChooserPresentationAdapter[] chooserAdapters = canvas.GetComponentsInChildren<ChooserPresentationAdapter>(true);
+            if (chooserAdapters.Length != 1)
+                throw new InvalidOperationException("GameplayUI must contain exactly one chooser presentation adapter for level reward previews.");
+            UIPlantCardNC firstRewardCard = chooserAdapters[0].GetPlantCardInfo(PlantType.WallNut);
+            if (firstRewardCard == null || firstRewardCard.OwnerSprite == null)
+                throw new InvalidOperationException("The first Adventure plant reward (WallNut) must resolve its original card sprite even before SeedChooser Awake initializes its cache.");
+
             for (int i = 0; i < Names.Length; i++)
             {
                 Transform card = root.Find(Names[i]);
