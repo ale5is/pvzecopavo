@@ -148,6 +148,19 @@ public static class StatsAndAchievementStoreMigration
                 loaded.OverAcvNum != null && loaded.OverAcvNum.Count == 0,
                 "Marker-protected legacy statistics backup resurrected stale values after canonical corruption.");
 
+            StatsAndAcvSave downgraded = CreateStats(43, 47);
+            File.WriteAllText(canonical,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(newer), GameManager.keyChars));
+            File.WriteAllText(legacyFile,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(downgraded), GameManager.keyChars));
+            DateTime downgradedLegacyWrite = File.GetLastWriteTimeUtc(legacyFile);
+            File.SetLastWriteTimeUtc(legacyBackupMarker, downgradedLegacyWrite.AddSeconds(-1));
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 43, 47),
+                "Statistics written by an older version were ignored after upgrading again.");
+            Require(HasStats(ReadStats(canonical), 43, 47),
+                "Upgrade did not migrate newer legacy statistics back to the canonical file.");
+
             StatsAndAcvSave empty = new StatsAndAcvSave();
             StatsAndAcvSave populatedBackup = CreateStats(19, 23);
             File.Delete(legacyBackupMarker);

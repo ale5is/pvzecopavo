@@ -45,11 +45,13 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
         self.assertEqual(sorted(positions), positions)
         self.assertIn("stats.OtherStats == null || stats.OtherStats.Count == 0", body)
         self.assertIn("stats.OverAcvNum == null || stats.OverAcvNum.Count == 0", body)
-        self.assertIn("if (i > 0)", body)
+        self.assertIn("if (i > 0 || preferUpdatedLegacyMain)", body)
         self.assertIn("bool savedCanonical = Save(", body)
         self.assertIn('"Migrated statistics and achievements"', body)
-        self.assertIn("if (savedCanonical && i >= 2)", body)
+        self.assertIn("if (savedCanonical && (i >= 2 || preferUpdatedLegacyMain))", body)
         self.assertIn("File.Exists(legacyBackupMigrationMarker)", body)
+        self.assertIn("File.GetLastWriteTimeUtc(legacyFile) > File.GetLastWriteTimeUtc(legacyBackupMigrationMarker)", body)
+        self.assertIn("if (preferUpdatedLegacyMain)", body)
         self.assertIn("if (i == 3 && legacyBackupMigrationCompleted)", body)
         self.assertIn('File.WriteAllText(legacyBackupMigrationMarker, "migrated")', body)
         self.assertIn('File.Delete(legacyFile + ".bak")', body)
@@ -85,6 +87,8 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
             "Legacy statistics backup recovery failed.",
             "Legacy backup migration marker was not written before cleanup.",
             "Marker-protected legacy statistics backup resurrected stale values after canonical corruption.",
+            "Statistics written by an older version were ignored after upgrading again.",
+            "Upgrade did not migrate newer legacy statistics back to the canonical file.",
             "Empty canonical statistics did not fall back to the populated backup.",
             "All-empty statistics candidates did not return an empty save.",
             "Statistics store wrote outside the managed profile root.",

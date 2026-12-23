@@ -20,6 +20,10 @@ public static class StatsAndAchievementStore
         string legacyBackupMigrationMarker = Path.Combine(profileDirectory, LegacyBackupMigrationMarkerFileName);
         bool legacyBackupMigrationCompleted = File.Exists(legacyBackupMigrationMarker);
         string legacyFile = Path.Combine(profileDirectory, FixedInfo.SAAInfo);
+        bool preferUpdatedLegacyMain = legacyBackupMigrationCompleted &&
+            File.Exists(legacyFile) &&
+            File.Exists(legacyBackupMigrationMarker) &&
+            File.GetLastWriteTimeUtc(legacyFile) > File.GetLastWriteTimeUtc(legacyBackupMigrationMarker);
         string[] candidates =
         {
             canonicalFile,
@@ -27,6 +31,16 @@ public static class StatsAndAchievementStore
             legacyFile,
             legacyFile + ".bak"
         };
+        if (preferUpdatedLegacyMain)
+        {
+            candidates = new[]
+            {
+                legacyFile,
+                canonicalFile,
+                canonicalFile + ".bak",
+                legacyFile + ".bak"
+            };
+        }
 
         for (int i = 0; i < candidates.Length; i++)
         {
@@ -55,7 +69,7 @@ public static class StatsAndAchievementStore
                     continue;
                 }
 
-                if (i > 0)
+                if (i > 0 || preferUpdatedLegacyMain)
                 {
                     Debug.LogWarning(
                         "[GameManager] Recovered statistics from an alternate save file: " + candidate);
@@ -69,7 +83,7 @@ public static class StatsAndAchievementStore
                     // A selected legacy source supersedes the legacy backup.
                     // Persist a marker before cleanup so a locked backup cannot
                     // resurrect stale data after the canonical file is damaged.
-                    if (savedCanonical && i >= 2)
+                    if (savedCanonical && (i >= 2 || preferUpdatedLegacyMain))
                     {
                         try
                         {
