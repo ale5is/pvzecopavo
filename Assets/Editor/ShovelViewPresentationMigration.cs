@@ -88,7 +88,7 @@ namespace Pavo.EditorAudit
             string yaml = File.ReadAllText(ScenePath);
             string shovelObjectBlock = FindYamlBlock(yaml, 1, 44);
             string adapterMeta = File.ReadAllText("Assets/Scripts/05_UI/ShovelViewAdapter.cs.meta");
-            Match guidMatch = Regex.Match(adapterMeta, @"(?m)^guid: ([0-9a-f]{32})$");
+            Match guidMatch = Regex.Match(adapterMeta, @"(?m)^guid: ([0-9a-f]{32})\r?$");
             if (!guidMatch.Success)
                 throw new InvalidOperationException("ShovelViewAdapter script GUID is missing or malformed.");
             string guid = guidMatch.Groups[1].Value;

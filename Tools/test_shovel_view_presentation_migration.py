@@ -112,6 +112,13 @@ class ShovelViewPresentationMigrationTests(unittest.TestCase):
         self.assertIn('typeof(ShovelViewAdapter).GetMethod("OnEnable", flags) != null', self.migration)
         self.assertIn('Regex.IsMatch(adapterBlocks[0].Value, @"(?m)^  (cursor|shovel):")', self.migration)
 
+    def test_editor_guid_validation_accepts_windows_crlf_meta_files(self):
+        migration = (ASSETS / "Editor/ShovelViewPresentationMigration.cs").read_text(encoding="utf-8")
+        adapter_meta = (ASSETS / "Scripts/05_UI/ShovelViewAdapter.cs.meta").read_bytes().decode("utf-8")
+        pattern_call = re.search(r'Regex\.Match\(adapterMeta,\s*@"([^"]+)"\)', migration)
+        self.assertIsNotNone(pattern_call)
+        self.assertIsNotNone(re.search(pattern_call.group(1), adapter_meta))
+
 
 if __name__ == "__main__":
     unittest.main()
