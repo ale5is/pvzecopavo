@@ -20,30 +20,89 @@ public static class StatsAndAchievementStore
 
         string canonicalFile = Path.Combine(profileDirectory, StatsSaveFileName);
         string legacyBackupMigrationMarker = Path.Combine(profileDirectory, LegacyBackupMigrationMarkerFileName);
-        bool legacyBackupMigrationCompleted = File.Exists(legacyBackupMigrationMarker);
+        bool legacyBackupMigrationCompleted = File.Exists(legacyBackupMigrationMarker) ||
+            File.Exists(legacyBackupMigrationMarker + ".bak");
         string legacyFile = Path.Combine(profileDirectory, FixedInfo.SAAInfo);
         bool preferUpdatedLegacyMain = false;
+        bool preferUpdatedLegacyBackup = false;
         bool allowLegacyMainFallback = false;
+        bool skipLegacyMain = false;
         if (legacyBackupMigrationCompleted)
         {
             if (TryReadV2Marker(legacyBackupMigrationMarker, out string migratedLegacyHash, out string migratedCanonicalHash))
             {
-                string currentLegacyHash = File.Exists(legacyFile) ? ComputeFileHash(legacyFile) : string.Empty;
-                preferUpdatedLegacyMain = File.Exists(legacyFile) &&
+                bool legacyHashAvailable = !File.Exists(legacyFile);
+                string currentLegacyHash = string.Empty;
+                if (File.Exists(legacyFile))
+                {
+                    try
+                    {
+                        currentLegacyHash = ComputeFileHash(legacyFile);
+                        legacyHashAvailable = true;
+                    }
+                    catch (System.Exception exception)
+                    {
+                        Debug.LogWarning("[GameManager] Could not verify legacy statistics snapshot: " + exception.Message);
+                    }
+                }
+                bool canonicalHashAvailable = !File.Exists(canonicalFile);
+                string currentCanonicalHash = string.Empty;
+                if (File.Exists(canonicalFile))
+                {
+                    try
+                    {
+                        currentCanonicalHash = ComputeFileHash(canonicalFile);
+                        canonicalHashAvailable = true;
+                    }
+                    catch (System.Exception exception)
+                    {
+                        Debug.LogWarning("[GameManager] Could not verify canonical statistics snapshot: " + exception.Message);
+                    }
+                }
+                bool canonicalUnchanged = canonicalHashAvailable &&
+                    (File.Exists(canonicalFile)
+                        ? string.Equals(currentCanonicalHash, migratedCanonicalHash, System.StringComparison.OrdinalIgnoreCase)
+                        : string.Equals(migratedLegacyHash, migratedCanonicalHash, System.StringComparison.OrdinalIgnoreCase));
+                bool legacyChanged = legacyHashAvailable && File.Exists(legacyFile) &&
                     !string.Equals(currentLegacyHash, migratedLegacyHash, System.StringComparison.OrdinalIgnoreCase);
-                allowLegacyMainFallback = File.Exists(legacyFile) &&
+                preferUpdatedLegacyMain = canonicalUnchanged && legacyChanged;
+                allowLegacyMainFallback = canonicalUnchanged && legacyHashAvailable && File.Exists(legacyFile) &&
                     string.Equals(currentLegacyHash, migratedLegacyHash, System.StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(migratedLegacyHash, migratedCanonicalHash, System.StringComparison.OrdinalIgnoreCase);
+                DateTime markerTime = GetMigrationMarkerWriteTime(legacyBackupMigrationMarker);
+                DateTime legacyMainTime = File.Exists(legacyFile)
+                    ? File.GetLastWriteTimeUtc(legacyFile)
+                    : DateTime.MinValue;
+                DateTime legacyBackupTime = File.Exists(legacyFile + ".bak")
+                    ? File.GetLastWriteTimeUtc(legacyFile + ".bak")
+                    : DateTime.MinValue;
+                preferUpdatedLegacyBackup = canonicalUnchanged &&
+                    legacyBackupTime > markerTime && legacyBackupTime > legacyMainTime;
+                if (preferUpdatedLegacyBackup)
+                    preferUpdatedLegacyMain = false;
             }
-            else if (File.Exists(legacyFile))
+            else if (TryReadLegacyMarkerTimestamp(legacyBackupMigrationMarker, out DateTime legacyMarkerTime))
             {
                 // Compatibility with the original marker format during one-time upgrade.
-                preferUpdatedLegacyMain = File.GetLastWriteTimeUtc(legacyFile) >
-                    File.GetLastWriteTimeUtc(legacyBackupMigrationMarker);
+                DateTime legacyMainTime = File.Exists(legacyFile)
+                    ? File.GetLastWriteTimeUtc(legacyFile)
+                    : DateTime.MinValue;
+                DateTime legacyBackupTime = File.Exists(legacyFile + ".bak")
+                    ? File.GetLastWriteTimeUtc(legacyFile + ".bak")
+                    : DateTime.MinValue;
+                preferUpdatedLegacyMain = legacyMainTime > legacyMarkerTime &&
+                    legacyMainTime >= legacyBackupTime;
+                preferUpdatedLegacyBackup = legacyBackupTime > legacyMarkerTime &&
+                    legacyBackupTime > legacyMainTime;
+            }
+            else
+            {
+                // An unreadable/partial marker must never re-enable stale legacy recovery.
+                skipLegacyMain = true;
             }
         }
-        bool skipLegacyMain = legacyBackupMigrationCompleted &&
-            !preferUpdatedLegacyMain && !allowLegacyMainFallback;
+        if (legacyBackupMigrationCompleted && !preferUpdatedLegacyMain && !allowLegacyMainFallback)
+            skipLegacyMain = true;
         string[] candidates =
         {
             canonicalFile,
@@ -61,13 +120,39 @@ public static class StatsAndAchievementStore
                 legacyFile + ".bak"
             };
         }
+        else if (preferUpdatedLegacyBackup)
+        {
+            candidates = new[]
+            {
+                legacyFile + ".bak",
+                canonicalFile,
+                canonicalFile + ".bak",
+                legacyFile
+            };
+        }
+        else if (allowLegacyMainFallback)
+        {
+            candidates = new[]
+            {
+                canonicalFile,
+                legacyFile,
+                canonicalFile + ".bak",
+                legacyFile + ".bak"
+            };
+        }
 
         for (int i = 0; i < candidates.Length; i++)
         {
-            if (legacyBackupMigrationCompleted && (i == 3 || (i == 2 && skipLegacyMain)))
+            string candidate = candidates[i];
+            bool isLegacyMainCandidate = string.Equals(
+                candidate, legacyFile, System.StringComparison.OrdinalIgnoreCase);
+            bool isLegacyBackupCandidate = string.Equals(
+                candidate, legacyFile + ".bak", System.StringComparison.OrdinalIgnoreCase);
+            if (legacyBackupMigrationCompleted &&
+                ((isLegacyBackupCandidate && !preferUpdatedLegacyBackup) ||
+                    (isLegacyMainCandidate && skipLegacyMain)))
                 continue;
 
-            string candidate = candidates[i];
             if (!File.Exists(candidate))
                 continue;
 
@@ -89,7 +174,7 @@ public static class StatsAndAchievementStore
                     continue;
                 }
 
-                if (i > 0 || preferUpdatedLegacyMain)
+                if (i > 0 || preferUpdatedLegacyMain || preferUpdatedLegacyBackup)
                 {
                     Debug.LogWarning(
                         "[GameManager] Recovered statistics from an alternate save file: " + candidate);
@@ -98,32 +183,30 @@ public static class StatsAndAchievementStore
                         saveRoot,
                         stats,
                         keyChars,
-                        "Migrated statistics and achievements");
+                        "Migrated statistics and achievements",
+                        false);
 
                     // A selected legacy source supersedes both legacy candidates.
                     // Refresh the legacy main first, then persist its content hash
                     // so later loads can distinguish downgrade writes from stale data.
-                    if (savedCanonical && (i > 0 || preferUpdatedLegacyMain))
+                    if (savedCanonical && (i > 0 || preferUpdatedLegacyMain || preferUpdatedLegacyBackup))
                     {
-                        bool legacyMainCurrent = string.Equals(
-                            candidate, legacyFile, System.StringComparison.OrdinalIgnoreCase);
-                        if (!legacyMainCurrent)
-                        {
-                            string legacyContents = ProfileStorageService.Encrypt(JsonUtility.ToJson(stats), keyChars);
-                            legacyMainCurrent = ProfileStorageService.TryWriteFile(
-                                legacyFile,
-                                legacyContents,
-                                "Legacy statistics compatibility migration");
-                        }
+                        string legacyContents = ProfileStorageService.Encrypt(JsonUtility.ToJson(stats), keyChars);
+                        bool legacyMainCurrent = ProfileStorageService.TryWriteFile(
+                            legacyFile,
+                            legacyContents,
+                            "Legacy statistics compatibility migration");
 
                         if (legacyMainCurrent)
                         {
                             try
                             {
-                                File.WriteAllText(
+                                legacyBackupMigrationCompleted = ProfileStorageService.TryWriteFile(
                                     legacyBackupMigrationMarker,
-                                    BuildV2Marker(ComputeFileHash(legacyFile), ComputeFileHash(canonicalFile)));
-                                legacyBackupMigrationCompleted = true;
+                                    BuildV2Marker(ComputeFileHash(legacyFile), ComputeFileHash(canonicalFile)),
+                                    "Statistics migration marker");
+                                if (!legacyBackupMigrationCompleted)
+                                    Debug.LogError("[GameManager] Could not persist statistics migration marker.");
                             }
                             catch (System.Exception exception)
                             {
@@ -196,22 +279,63 @@ public static class StatsAndAchievementStore
     {
         legacyHash = string.Empty;
         canonicalHash = string.Empty;
-        try
+        string[] candidates = { markerFile, markerFile + ".bak" };
+        for (int i = 0; i < candidates.Length; i++)
         {
-            string[] parts = File.ReadAllText(markerFile).Trim().Split('|');
-            if (parts.Length != 3 || parts[0] != "v2" ||
-                (!string.IsNullOrEmpty(parts[1]) && !IsSha256Hash(parts[1])) ||
-                !IsSha256Hash(parts[2]))
-                return false;
-            legacyHash = parts[1];
-            canonicalHash = parts[2];
-            return true;
+            if (!File.Exists(candidates[i]))
+                continue;
+            try
+            {
+                string[] parts = File.ReadAllText(candidates[i]).Trim().Split('|');
+                if (parts.Length != 3 || parts[0] != "v2" ||
+                    (!string.IsNullOrEmpty(parts[1]) && !IsSha256Hash(parts[1])) ||
+                    !IsSha256Hash(parts[2]))
+                    continue;
+                legacyHash = parts[1];
+                canonicalHash = parts[2];
+                return true;
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning("[GameManager] Could not read statistics migration marker '" +
+                    candidates[i] + "': " + exception.Message);
+            }
         }
-        catch (System.Exception exception)
+        return false;
+    }
+
+    private static bool TryReadLegacyMarkerTimestamp(string markerFile, out DateTime markerTime)
+    {
+        string[] candidates = { markerFile, markerFile + ".bak" };
+        for (int i = 0; i < candidates.Length; i++)
         {
-            Debug.LogWarning("[GameManager] Could not read statistics migration marker: " + exception.Message);
-            return false;
+            if (!File.Exists(candidates[i]))
+                continue;
+            try
+            {
+                if (File.ReadAllText(candidates[i]).Trim() == "migrated")
+                {
+                    markerTime = File.GetLastWriteTimeUtc(candidates[i]);
+                    return true;
+                }
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning("[GameManager] Could not read legacy statistics marker '" +
+                    candidates[i] + "': " + exception.Message);
+            }
         }
+        markerTime = DateTime.MinValue;
+        return false;
+    }
+
+    private static DateTime GetMigrationMarkerWriteTime(string markerFile)
+    {
+        if (File.Exists(markerFile))
+            return File.GetLastWriteTimeUtc(markerFile);
+        if (File.Exists(markerFile + ".bak"))
+            return File.GetLastWriteTimeUtc(markerFile + ".bak");
+        return DateTime.MinValue;
     }
 
     private static string BuildV2Marker(string legacyHash, string canonicalHash)
@@ -250,7 +374,8 @@ public static class StatsAndAchievementStore
         string saveRoot,
         StatsAndAcvSave stats,
         char[] keyChars,
-        string context = "Statistics and achievements save")
+        string context = "Statistics and achievements save",
+        bool updateMigrationMarker = true)
     {
         if (stats == null ||
             !ProfileStorageService.IsValidProfileDirectory(profileDirectory, saveRoot))
@@ -259,6 +384,34 @@ public static class StatsAndAchievementStore
         }
 
         string file = Path.Combine(profileDirectory, StatsSaveFileName);
+        string marker = Path.Combine(profileDirectory, LegacyBackupMigrationMarkerFileName);
+        string legacyFile = Path.Combine(profileDirectory, FixedInfo.SAAInfo);
+        string legacyHash = string.Empty;
+        bool canWriteMigrationMarker = true;
+        bool hasMarker = File.Exists(marker) || File.Exists(marker + ".bak");
+        try
+        {
+            if (updateMigrationMarker && hasMarker &&
+                TryReadV2Marker(marker, out string previousLegacyHash, out string previousCanonicalHash))
+            {
+                bool canonicalStillMatchesMarker = File.Exists(file) &&
+                    string.Equals(ComputeFileHash(file), previousCanonicalHash, System.StringComparison.OrdinalIgnoreCase);
+                if (canonicalStillMatchesMarker)
+                    legacyHash = previousLegacyHash;
+                else if (File.Exists(legacyFile))
+                    legacyHash = ComputeFileHash(legacyFile);
+            }
+            else if (updateMigrationMarker && File.Exists(legacyFile))
+            {
+                legacyHash = ComputeFileHash(legacyFile);
+            }
+        }
+        catch (System.Exception exception)
+        {
+            canWriteMigrationMarker = false;
+            Debug.LogWarning("[GameManager] Could not prepare statistics migration marker before save: " + exception.Message);
+        }
+
         string contents = ProfileStorageService.Encrypt(JsonUtility.ToJson(stats), keyChars);
         bool saved = ProfileStorageService.TryWriteFile(
             file,
@@ -267,16 +420,18 @@ public static class StatsAndAchievementStore
         if (!saved)
             return false;
 
-        string marker = Path.Combine(profileDirectory, LegacyBackupMigrationMarkerFileName);
-        if (File.Exists(marker))
+        if (updateMigrationMarker && canWriteMigrationMarker &&
+            (File.Exists(marker) || File.Exists(marker + ".bak") || File.Exists(legacyFile)))
         {
             try
             {
-                string legacyFile = Path.Combine(profileDirectory, FixedInfo.SAAInfo);
-                string legacyHash = TryReadV2Marker(marker, out string previousLegacyHash, out _)
-                    ? previousLegacyHash
-                    : (File.Exists(legacyFile) ? ComputeFileHash(legacyFile) : string.Empty);
-                File.WriteAllText(marker, BuildV2Marker(legacyHash, ComputeFileHash(file)));
+                if (!ProfileStorageService.TryWriteFile(
+                    marker,
+                    BuildV2Marker(legacyHash, ComputeFileHash(file)),
+                    "Statistics migration marker update"))
+                {
+                    Debug.LogError("[GameManager] Could not atomically refresh statistics migration marker.");
+                }
             }
             catch (System.Exception exception)
             {

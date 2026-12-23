@@ -89,6 +89,8 @@ public static class StatsAndAchievementStoreMigration
             Require(File.Exists(legacyBackupMarker),
                 "Legacy fallback did not mark its superseded backup.");
             File.Delete(legacyBackupMarker);
+            if (File.Exists(legacyBackupMarker + ".bak"))
+                File.Delete(legacyBackupMarker + ".bak");
 
             StatsAndAcvSave legacy = CreateStats(13, 17);
             File.Delete(canonical);
@@ -109,18 +111,50 @@ public static class StatsAndAchievementStoreMigration
             Require(File.Exists(legacyFile),
                 "Legacy main-file migration unexpectedly removed the backward-compatible source file.");
 
+            File.Copy(legacyBackupMarker, legacyBackupMarker + ".bak", true);
+            File.Delete(legacyBackupMarker);
+
             File.WriteAllText(canonical, "not-json");
             File.WriteAllText(canonical + ".bak", "not-json");
             loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
             Require(HasStats(loaded, 13, 17),
-                "Unchanged legacy statistics did not recover the matching canonical snapshot.");
+                "Marker-backup recovery did not preserve the matching legacy snapshot.");
             Require(HasStats(ReadStats(canonical), 13, 17),
                 "Unchanged legacy statistics did not restore the canonical snapshot.");
+            Require(File.Exists(legacyBackupMarker),
+                "Statistics marker was not restored after reading its backup.");
+
+            StatsAndAcvSave changedLegacyBackup = CreateStats(15, 16);
+            DateTime v2MarkerTime = File.GetLastWriteTimeUtc(legacyBackupMarker);
+            File.WriteAllText(legacyBackupPath,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(changedLegacyBackup), GameManager.keyChars));
+            File.SetLastWriteTimeUtc(legacyBackupPath, v2MarkerTime.AddSeconds(2));
+            File.SetLastWriteTimeUtc(legacyFile, v2MarkerTime.AddSeconds(-1));
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 15, 16),
+                "New legacy backup created by a downgraded app was ignored by marker v2.");
+
+            StatsAndAcvSave changedLegacy = CreateStats(17, 19);
+            StatsAndAcvSave newerCanonical = CreateStats(23, 29);
+            File.Copy(legacyBackupMarker, legacyBackupMarker + ".bak", true);
+            File.Delete(legacyBackupMarker);
+            File.WriteAllText(legacyFile,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(changedLegacy), GameManager.keyChars));
+            Require(StatsAndAchievementStore.Save(
+                profileDirectory, saveRoot, newerCanonical, GameManager.keyChars),
+                "Canonical save with only a migration-marker backup failed.");
+            File.WriteAllText(legacyFile,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(changedLegacy), GameManager.keyChars));
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 17, 19),
+                "Save discarded the migration baseline when only the marker backup existed.");
 
             StatsAndAcvSave legacyBackup = CreateStats(29, 31);
             File.Delete(canonical);
             File.Delete(legacyFile);
             File.Delete(legacyBackupMarker);
+            if (File.Exists(legacyBackupMarker + ".bak"))
+                File.Delete(legacyBackupMarker + ".bak");
             File.WriteAllText(canonical,
                 ProfileStorageService.Encrypt(JsonUtility.ToJson(new StatsAndAcvSave()), GameManager.keyChars));
             File.WriteAllText(canonical + ".bak",
@@ -169,9 +203,51 @@ public static class StatsAndAchievementStoreMigration
             Require(HasStats(ReadStats(canonical), 43, 47),
                 "Upgrade did not migrate newer legacy statistics back to the canonical file.");
 
+            StatsAndAcvSave oldMarkerBackup = CreateStats(53, 59);
+            File.Delete(canonical);
+            if (File.Exists(canonical + ".bak"))
+                File.Delete(canonical + ".bak");
+            File.Delete(legacyFile);
+            File.Delete(legacyBackupMarker);
+            if (File.Exists(legacyBackupMarker + ".bak"))
+                File.Delete(legacyBackupMarker + ".bak");
+            File.WriteAllText(legacyBackupMarker, "migrated");
+            File.SetLastWriteTimeUtc(legacyBackupMarker, DateTime.UtcNow.AddSeconds(-2));
+            File.WriteAllText(legacyBackupPath,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(oldMarkerBackup), GameManager.keyChars));
+            File.SetLastWriteTimeUtc(legacyBackupPath, DateTime.UtcNow);
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 53, 59),
+                "Newer legacy backup written by an older version was ignored during marker upgrade.");
+
+            StatsAndAcvSave olderLegacyMain = CreateStats(61, 67);
+            StatsAndAcvSave newerLegacyBackup = CreateStats(71, 73);
+            File.Delete(canonical);
+            if (File.Exists(canonical + ".bak"))
+                File.Delete(canonical + ".bak");
+            File.Delete(legacyFile);
+            File.Delete(legacyBackupPath);
+            File.Delete(legacyBackupMarker);
+            if (File.Exists(legacyBackupMarker + ".bak"))
+                File.Delete(legacyBackupMarker + ".bak");
+            DateTime oldMarkerTime = DateTime.UtcNow.AddSeconds(-5);
+            File.WriteAllText(legacyBackupMarker, "migrated");
+            File.SetLastWriteTimeUtc(legacyBackupMarker, oldMarkerTime);
+            File.WriteAllText(legacyFile,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(olderLegacyMain), GameManager.keyChars));
+            File.SetLastWriteTimeUtc(legacyFile, oldMarkerTime.AddSeconds(1));
+            File.WriteAllText(legacyBackupPath,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(newerLegacyBackup), GameManager.keyChars));
+            File.SetLastWriteTimeUtc(legacyBackupPath, oldMarkerTime.AddSeconds(2));
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 71, 73),
+                "Older legacy main file won over a newer legacy backup after downgrade.");
+
             StatsAndAcvSave empty = new StatsAndAcvSave();
             StatsAndAcvSave populatedBackup = CreateStats(19, 23);
             File.Delete(legacyBackupMarker);
+            if (File.Exists(legacyBackupMarker + ".bak"))
+                File.Delete(legacyBackupMarker + ".bak");
             File.WriteAllText(legacyBackupPath,
                 ProfileStorageService.Encrypt(JsonUtility.ToJson(empty), GameManager.keyChars));
             File.WriteAllText(canonical,

@@ -1,4 +1,6 @@
 using System;
+using Process = System.Diagnostics.Process;
+using ProcessStartInfo = System.Diagnostics.ProcessStartInfo;
 using System.IO;
 using SaveClass;
 using UnityEditor;
@@ -55,14 +57,15 @@ public static class CustomContentStoreMigration
             Require(loadedMaps[0].MapName == "newmap" && loadedMaps[0].VerticalNum == 5 &&
                 loadedMaps[0].HorizontalNum == 9 && loadedMaps[0].tileTypes.Count == 45,
                 "Default custom map values changed.");
-            Directory.CreateDirectory(Path.Combine(maps, "newmap1.config.bak"));
-            File.WriteAllText(Path.Combine(maps, "newmap2" + FixedInfo.FileExtension + ".bak"), "legacy backup collision");
-            File.WriteAllText(Path.Combine(maps, "newmap3" + FixedInfo.FileExtension), "legacy collision");
+            Directory.CreateDirectory(Path.Combine(maps, "newmap1.config"));
+            Directory.CreateDirectory(Path.Combine(maps, "newmap2.config.bak"));
+            Directory.CreateDirectory(Path.Combine(maps, "newmap3" + FixedInfo.FileExtension));
+            Directory.CreateDirectory(Path.Combine(maps, "newmap4" + FixedInfo.FileExtension + ".bak"));
             Require(CustomContentStore.CreateDefaultMap(maps, FixedInfo.FileExtension, GameManager.keyChars),
                 "Second default custom map creation failed.");
             loadedMaps = CustomContentStore.LoadMaps(
                 maps, FixedInfo.FileExtension, GameManager.keyChars, false, out mapsComplete);
-            Require(loadedMaps.Count == 2 && loadedMaps.Exists(map => map.MapName == "newmap4"),
+            Require(mapsComplete && loadedMaps.Count == 2 && loadedMaps.Exists(map => map.MapName == "newmap5"),
                 "Custom map unique suffix was not applied to the serialized model.");
             CustomMapSave legacyMap = new CustomMapSave
             {
@@ -83,7 +86,7 @@ public static class CustomContentStoreMigration
             string corruptMapPath = Path.Combine(maps, "corrupt-map.config");
             File.WriteAllText(corruptMapPath, "not-json");
             CustomContentStore.LoadMaps(maps, FixedInfo.FileExtension, GameManager.keyChars, true, out mapsComplete);
-            Require(!mapsComplete && !File.Exists(Path.Combine(maps, "newmap5.config")),
+            Require(!mapsComplete && !File.Exists(Path.Combine(maps, "newmap6.config")),
                 "Corrupt map candidates were masked by creating a fresh default map.");
             File.Delete(corruptMapPath);
 
@@ -96,13 +99,15 @@ public static class CustomContentStoreMigration
                 loadedLevels[0].mapTypes[0] == MapType.FrontYard &&
                 loadedLevels[0].customMapFiles.Count == 1 && loadedLevels[0].customMapFiles[0] == string.Empty,
                 "Default custom level values or slot alignment changed.");
-            Directory.CreateDirectory(Path.Combine(levels, "newlv1.config.bak"));
-            Directory.CreateDirectory(Path.Combine(levels, "newlv2" + FixedInfo.FileExtension));
+            Directory.CreateDirectory(Path.Combine(levels, "newlv1.config"));
+            Directory.CreateDirectory(Path.Combine(levels, "newlv2.config.bak"));
+            Directory.CreateDirectory(Path.Combine(levels, "newlv3" + FixedInfo.FileExtension));
+            Directory.CreateDirectory(Path.Combine(levels, "newlv4" + FixedInfo.FileExtension + ".bak"));
             Require(CustomContentStore.CreateDefaultLevel(levels, FixedInfo.FileExtension, GameManager.keyChars),
                 "Second default custom level creation failed.");
             loadedLevels = CustomContentStore.LoadLevels(
                 levels, FixedInfo.FileExtension, GameManager.keyChars, false, out complete);
-            Require(complete && loadedLevels.Exists(level => level.LvName == "newlv3"),
+            Require(complete && loadedLevels.Exists(level => level.LvName == "newlv5"),
                 "Custom level unique suffix did not account for backup and legacy collisions.");
             CustomLevelSave legacyLevel = new CustomLevelSave
             {
@@ -125,6 +130,13 @@ public static class CustomContentStoreMigration
                 levels, FixedInfo.FileExtension, GameManager.keyChars, false, out complete);
             Require(!complete, "Corrupt custom level candidate did not mark the reference scan incomplete.");
             File.Delete(corruptLevelPath);
+            string corruptOnlyLevels = Path.Combine(root, "custom", "corrupt-only-levels");
+            Directory.CreateDirectory(corruptOnlyLevels);
+            File.WriteAllText(Path.Combine(corruptOnlyLevels, "broken.config"), "not-json");
+            CustomContentStore.LoadLevels(
+                corruptOnlyLevels, FixedInfo.FileExtension, GameManager.keyChars, true, out complete);
+            Require(!complete && !File.Exists(Path.Combine(corruptOnlyLevels, "newlv.config")),
+                "Corrupt-only level directory was masked by creating a fresh default level.");
 
             string mapPath = loadedMaps[0].SavePath;
             Require(CustomContentStore.IsManagedFile(mapPath, maps), "Valid managed map path was rejected.");
@@ -136,6 +148,86 @@ public static class CustomContentStoreMigration
                 "Legacy extension was accepted as a canonical managed file.");
             Require(!CustomContentStore.IsManagedFile(Path.Combine(outside, "escape.config"), maps),
                 "Outside custom content path was accepted.");
+
+            if (Application.platform == RuntimePlatform.WindowsEditor)
+            {
+                string externalLevels = Path.Combine(outside, "external-levels");
+                Directory.CreateDirectory(externalLevels);
+                CustomLevelSave externalLevel = new CustomLevelSave
+                {
+                    LvName = "external-level",
+                    mapTypes = new System.Collections.Generic.List<MapType> { MapType.CustomYard },
+                    customMapFiles = new System.Collections.Generic.List<string> { Path.GetFileName(loadedMaps[0].SavePath) }
+                };
+                File.WriteAllText(Path.Combine(externalLevels, "external-level.config"),
+                    ProfileStorageService.Encrypt(JsonUtility.ToJson(externalLevel), GameManager.keyChars));
+                string levelsJunction = Path.Combine(root, "custom", "levels-junction");
+                try
+                {
+                    Require(CreateJunction(levelsJunction, externalLevels),
+                        "Could not create a temporary directory junction for the reparse-point test.");
+                    CustomContentStore.LoadLevels(
+                        levelsJunction, FixedInfo.FileExtension, GameManager.keyChars, false, out bool junctionScanComplete);
+                    Require(!junctionScanComplete,
+                        "Custom-level directory junction was treated as a complete scan.");
+                    CustomContentStore.LoadMaps(
+                        levelsJunction, FixedInfo.FileExtension, GameManager.keyChars, false, out bool junctionMapScanComplete);
+                    Require(!junctionMapScanComplete,
+                        "Custom-map directory junction was treated as a complete scan.");
+                    Require(!CustomContentStore.TryFindMapReference(
+                        loadedMaps[0], levelsJunction, FixedInfo.FileExtension, GameManager.keyChars, out _),
+                        "Map reference scan trusted levels reached through a directory junction.");
+                    Require(!CustomContentStore.IsManagedFile(
+                        Path.Combine(levelsJunction, "escape.config"), levelsJunction),
+                        "Managed file validation accepted a directory junction.");
+                    CustomLevelSave blockedLevel = new CustomLevelSave
+                    {
+                        LvName = "blocked-level",
+                        SavePath = Path.Combine(levelsJunction, "blocked-level.config")
+                    };
+                    Require(!CustomContentStore.SaveLevel(blockedLevel, levelsJunction, GameManager.keyChars) &&
+                        !File.Exists(Path.Combine(externalLevels, "blocked-level.config")),
+                        "Custom-level save wrote through a directory junction.");
+                    CustomMapSave blockedMap = new CustomMapSave
+                    {
+                        MapName = "blocked-map",
+                        SavePath = Path.Combine(levelsJunction, "blocked-map.config")
+                    };
+                    Require(!CustomContentStore.SaveMap(blockedMap, levelsJunction, GameManager.keyChars) &&
+                        !File.Exists(Path.Combine(externalLevels, "blocked-map.config")),
+                        "Custom-map save wrote through a directory junction.");
+                }
+                finally
+                {
+                    if (Directory.Exists(levelsJunction))
+                        Directory.Delete(levelsJunction);
+                }
+
+                string danglingTarget = Path.Combine(outside, "dangling-target");
+                string danglingJunction = Path.Combine(root, "custom", "dangling-levels");
+                Directory.CreateDirectory(danglingTarget);
+                try
+                {
+                    Require(CreateJunction(danglingJunction, danglingTarget),
+                        "Could not create a temporary junction for the dangling-link test.");
+                    Directory.Delete(danglingTarget, true);
+                    Require(!CustomContentStore.IsManagedFile(
+                        Path.Combine(danglingJunction, "escape.config"), danglingJunction),
+                        "Managed path validation accepted a path beneath a dangling directory junction.");
+                    CustomContentStore.LoadMaps(
+                        danglingJunction, FixedInfo.FileExtension, GameManager.keyChars, true, out bool danglingMapScanComplete);
+                    Require(!danglingMapScanComplete && !Directory.Exists(danglingTarget),
+                        "Map loader recreated a dangling junction target outside the managed directory.");
+                    CustomContentStore.LoadLevels(
+                        danglingJunction, FixedInfo.FileExtension, GameManager.keyChars, true, out bool danglingLevelScanComplete);
+                    Require(!danglingLevelScanComplete && !Directory.Exists(danglingTarget),
+                        "Level loader recreated a dangling junction target outside the managed directory.");
+                }
+                finally
+                {
+                    RemoveJunction(danglingJunction);
+                }
+            }
 
             string canonical = Path.Combine(maps, "delete-order.config");
             string legacy = Path.ChangeExtension(canonical, FixedInfo.FileExtension);
@@ -171,5 +263,40 @@ public static class CustomContentStoreMigration
     {
         if (!condition)
             throw new InvalidOperationException(message);
+    }
+
+    private static bool CreateJunction(string linkPath, string targetPath)
+    {
+        ProcessStartInfo startInfo = new ProcessStartInfo
+        {
+            FileName = Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe",
+            Arguments = "/c mklink /J \"" + linkPath + "\" \"" + targetPath + "\"",
+            CreateNoWindow = true,
+            UseShellExecute = false
+        };
+        Process started = Process.Start(startInfo);
+        if (started == null)
+            return false;
+        using (Process process = started)
+        {
+            process.WaitForExit();
+            return process.ExitCode == 0 && Directory.Exists(linkPath);
+        }
+    }
+
+    private static void RemoveJunction(string linkPath)
+    {
+        ProcessStartInfo startInfo = new ProcessStartInfo
+        {
+            FileName = Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe",
+            Arguments = "/c rmdir \"" + linkPath + "\"",
+            CreateNoWindow = true,
+            UseShellExecute = false
+        };
+        Process started = Process.Start(startInfo);
+        if (started == null)
+            return;
+        using (Process process = started)
+            process.WaitForExit();
     }
 }

@@ -41,20 +41,34 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
             "legacyFile,",
             'legacyFile + ".bak"',
         )
-        positions = [body.index(candidate) for candidate in candidates]
+        candidates_start = body.index("string[] candidates")
+        candidates_end = body.index("if (preferUpdatedLegacyMain)", candidates_start)
+        candidate_block = body[candidates_start:candidates_end]
+        positions = [candidate_block.index(candidate) for candidate in candidates]
         self.assertEqual(sorted(positions), positions)
         self.assertIn("stats.OtherStats == null || stats.OtherStats.Count == 0", body)
         self.assertIn("stats.OverAcvNum == null || stats.OverAcvNum.Count == 0", body)
-        self.assertIn("if (i > 0 || preferUpdatedLegacyMain)", body)
+        self.assertIn("if (i > 0 || preferUpdatedLegacyMain || preferUpdatedLegacyBackup)", body)
         self.assertIn("bool savedCanonical = Save(", body)
         self.assertIn('"Migrated statistics and achievements"', body)
-        self.assertIn("if (savedCanonical && (i > 0 || preferUpdatedLegacyMain))", body)
+        self.assertIn("if (savedCanonical && (i > 0 || preferUpdatedLegacyMain || preferUpdatedLegacyBackup))", body)
         self.assertIn("File.Exists(legacyBackupMigrationMarker)", body)
         self.assertIn("TryReadV2Marker(legacyBackupMigrationMarker", body)
+        marker_reader = method_body(STORE, "private static bool TryReadV2Marker(")
+        self.assertIn("markerFile + \".bak\"", marker_reader)
+        legacy_marker_reader = method_body(STORE, "private static bool TryReadLegacyMarkerTimestamp(")
+        self.assertIn("markerFile + \".bak\"", legacy_marker_reader)
+        self.assertIn("Could not verify legacy statistics snapshot", body)
         self.assertIn("!string.Equals(currentLegacyHash, migratedLegacyHash", body)
         self.assertIn("string.Equals(migratedLegacyHash, migratedCanonicalHash", body)
         self.assertIn("if (preferUpdatedLegacyMain)", body)
-        self.assertIn("if (legacyBackupMigrationCompleted && (i == 3 || (i == 2 && skipLegacyMain)))", body)
+        self.assertIn("legacyBackupTime > legacyMarkerTime", body)
+        self.assertIn("preferUpdatedLegacyBackup = canonicalUnchanged", body)
+        self.assertIn("GetMigrationMarkerWriteTime(legacyBackupMigrationMarker)", body)
+        self.assertIn("legacyMainTime >= legacyBackupTime", body)
+        self.assertIn("legacyBackupTime > legacyMainTime", body)
+        self.assertIn("(isLegacyBackupCandidate && !preferUpdatedLegacyBackup)", body)
+        self.assertIn("(isLegacyMainCandidate && skipLegacyMain)", body)
         self.assertIn('BuildV2Marker(ComputeFileHash(legacyFile), ComputeFileHash(canonicalFile))', body)
         self.assertIn('File.Delete(legacyFile + ".bak")', body)
 
@@ -67,6 +81,10 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
         self.assertIn("ProfileStorageService.Encrypt(JsonUtility.ToJson(stats), keyChars)", save)
         self.assertIn("ProfileStorageService.TryWriteFile", save)
         self.assertIn("BuildV2Marker(legacyHash, ComputeFileHash(file))", save)
+        self.assertIn("ProfileStorageService.TryWriteFile(", save)
+        self.assertIn("File.Exists(marker + \".bak\")", save)
+        self.assertIn("canonicalStillMatchesMarker", save)
+        self.assertIn("if (canonicalStillMatchesMarker)", save)
 
     def test_game_manager_retains_profile_and_achievement_orchestration_facades(self):
         load = method_body(GAME_MANAGER, "private void LoadStatsAndAchievements(")
@@ -91,9 +109,14 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
             "Legacy backup migration marker was not written before cleanup.",
             "Marker-protected legacy statistics backup resurrected stale values after canonical corruption.",
             "Legacy migration marker did not store both legacy and canonical content hashes.",
-            "Unchanged legacy statistics did not recover the matching canonical snapshot.",
+            "Marker-backup recovery did not preserve the matching legacy snapshot.",
+            "New legacy backup created by a downgraded app was ignored by marker v2.",
+            "Canonical save with only a migration-marker backup failed.",
+            "Save discarded the migration baseline when only the marker backup existed.",
             "Statistics written by an older version were ignored after upgrading again.",
             "Upgrade did not migrate newer legacy statistics back to the canonical file.",
+            "Newer legacy backup written by an older version was ignored during marker upgrade.",
+            "Older legacy main file won over a newer legacy backup after downgrade.",
             "Empty canonical statistics did not fall back to the populated backup.",
             "All-empty statistics candidates did not return an empty save.",
             "Statistics store wrote outside the managed profile root.",

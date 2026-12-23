@@ -53,10 +53,14 @@ class CustomContentStoreTests(unittest.TestCase):
         level_loader = method_body(STORE, "public static List<CustomLevelSave> LoadLevels(")
         self.assertIn("if (!IsSafeCandidateFile(file, levelsDirectory, legacyExtension))", level_loader)
         self.assertIn("loadComplete = false;", level_loader)
+        self.assertIn("if (levels.Count == 0 && createDefault && loadComplete", level_loader)
         self.assertIn("HasReparsePointInPath(fullPath, true)", body)
         path_guard = method_body(STORE, "private static bool HasReparsePointInPath(")
         self.assertIn("FileAttributes.ReparsePoint", path_guard)
         self.assertIn("Path.GetDirectoryName(current)", path_guard)
+        entry_guard = method_body(STORE, "private static bool HasDirectoryEntry(")
+        self.assertIn("!Directory.Exists(directory))", entry_guard)
+        self.assertIn("return false;", entry_guard)
 
     def test_custom_map_and_level_saves_use_existing_encryption_and_durable_writer(self):
         for signature, variable, directory in (
@@ -131,6 +135,23 @@ class CustomContentStoreTests(unittest.TestCase):
         self.assertIn("Path.Combine(root, \"outside\")", EDITOR_TEST)
         self.assertIn("CustomContentStore.IsManagedFile(", EDITOR_TEST)
         self.assertIn("CustomContentStore.DeleteManagedFile(", EDITOR_TEST)
+        self.assertIn("CreateJunction(levelsJunction, externalLevels)", EDITOR_TEST)
+        self.assertIn("CustomContentStore.TryFindMapReference(", EDITOR_TEST)
+        self.assertIn("Custom-level directory junction was treated as a complete scan.", EDITOR_TEST)
+        self.assertIn("Custom-map directory junction was treated as a complete scan.", EDITOR_TEST)
+        self.assertIn("dangling directory junction", EDITOR_TEST)
+        self.assertIn("Map loader recreated a dangling junction target", EDITOR_TEST)
+        self.assertIn("Level loader recreated a dangling junction target", EDITOR_TEST)
+        self.assertIn("RemoveJunction(danglingJunction)", EDITOR_TEST)
+        for collision in (
+            '"newmap1.config"', '"newmap2.config.bak"',
+            '"newmap3" + FixedInfo.FileExtension',
+            '"newmap4" + FixedInfo.FileExtension + ".bak"',
+            '"newlv1.config"', '"newlv2.config.bak"',
+            '"newlv3" + FixedInfo.FileExtension',
+            '"newlv4" + FixedInfo.FileExtension + ".bak"',
+        ):
+            self.assertIn(collision, EDITOR_TEST)
         self.assertIn("Directory.Delete(root, true)", EDITOR_TEST)
         self.assertIn("never touches the project's custom-content folder", EDITOR_TEST)
 

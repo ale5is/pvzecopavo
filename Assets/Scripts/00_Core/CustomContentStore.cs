@@ -85,8 +85,20 @@ public static class CustomContentStore
         string[] files;
         try
         {
+            if (HasReparsePointInPath(mapsDirectory, false))
+            {
+                loadComplete = false;
+                Debug.LogError("[CustomContentStore] Custom maps directory contains a reparse point: " + mapsDirectory);
+                return maps;
+            }
             if (!Directory.Exists(mapsDirectory))
                 Directory.CreateDirectory(mapsDirectory);
+            if (HasReparsePointInPath(mapsDirectory, false))
+            {
+                loadComplete = false;
+                Debug.LogError("[CustomContentStore] Custom maps directory contains a reparse point: " + mapsDirectory);
+                return maps;
+            }
             List<string> discovered = new List<string>(Directory.GetFiles(mapsDirectory, "*.config"));
             discovered.AddRange(Directory.GetFiles(mapsDirectory, "*.config.bak"));
             discovered.AddRange(Directory.GetFiles(mapsDirectory, "*" + legacyExtension));
@@ -171,8 +183,20 @@ public static class CustomContentStore
         string[] files;
         try
         {
+            if (HasReparsePointInPath(levelsDirectory, false))
+            {
+                loadComplete = false;
+                Debug.LogError("[CustomContentStore] Custom levels directory contains a reparse point: " + levelsDirectory);
+                return levels;
+            }
             if (!Directory.Exists(levelsDirectory))
                 Directory.CreateDirectory(levelsDirectory);
+            if (HasReparsePointInPath(levelsDirectory, false))
+            {
+                loadComplete = false;
+                Debug.LogError("[CustomContentStore] Custom levels directory contains a reparse point: " + levelsDirectory);
+                return levels;
+            }
             List<string> discovered = new List<string>(Directory.GetFiles(levelsDirectory, "*.config"));
             discovered.AddRange(Directory.GetFiles(levelsDirectory, "*.config.bak"));
             discovered.AddRange(Directory.GetFiles(levelsDirectory, "*" + legacyExtension));
@@ -239,7 +263,8 @@ public static class CustomContentStore
             }
         }
 
-        if (levels.Count == 0 && createDefault && CreateDefaultLevel(levelsDirectory, legacyExtension, keyChars))
+        if (levels.Count == 0 && createDefault && loadComplete &&
+            CreateDefaultLevel(levelsDirectory, legacyExtension, keyChars))
             return LoadLevels(levelsDirectory, legacyExtension, keyChars, false, out loadComplete);
         return levels;
     }
@@ -362,24 +387,83 @@ public static class CustomContentStore
 
     private static bool HasReparsePointInPath(string fullPath, bool includeFile)
     {
-        if (includeFile && File.Exists(fullPath) &&
-            (File.GetAttributes(fullPath) & FileAttributes.ReparsePoint) != 0)
-            return true;
-
-        string current = Directory.Exists(fullPath)
-            ? fullPath
-            : Path.GetDirectoryName(fullPath);
+        string current;
+        if (includeFile)
+        {
+            if (Directory.Exists(fullPath))
+                return true;
+            try
+            {
+                if ((File.GetAttributes(fullPath) & FileAttributes.ReparsePoint) != 0)
+                    return true;
+            }
+            catch (FileNotFoundException)
+            {
+                if (HasDirectoryEntry(Path.GetDirectoryName(fullPath), Path.GetFileName(fullPath)))
+                    return true;
+            }
+            catch (System.UnauthorizedAccessException)
+            {
+                return true;
+            }
+            catch (DirectoryNotFoundException) { }
+            current = Path.GetDirectoryName(fullPath);
+        }
+        else
+        {
+            current = fullPath;
+        }
         while (!string.IsNullOrEmpty(current))
         {
-            if (Directory.Exists(current) &&
-                (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+            try
+            {
+                if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                    return true;
+            }
+            catch (FileNotFoundException)
+            {
+                if (HasDirectoryEntry(Path.GetDirectoryName(current), Path.GetFileName(current)))
+                    return true;
+            }
+            catch (DirectoryNotFoundException)
+            {
+                if (HasDirectoryEntry(Path.GetDirectoryName(current), Path.GetFileName(current)))
+                    return true;
+            }
+            catch (System.UnauthorizedAccessException)
+            {
                 return true;
+            }
             string parent = Path.GetDirectoryName(current);
             if (string.IsNullOrEmpty(parent) || string.Equals(parent, current, StringComparison.Ordinal))
                 break;
             current = parent;
         }
         return false;
+    }
+
+    private static bool HasDirectoryEntry(string directory, string name)
+    {
+        if (string.IsNullOrEmpty(directory) || !Directory.Exists(directory))
+            return false;
+        try
+        {
+            string[] entries = Directory.GetFileSystemEntries(directory);
+            StringComparison comparison = Path.DirectorySeparatorChar == '\\'
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+            for (int i = 0; i < entries.Length; i++)
+            {
+                if (string.Equals(Path.GetFileName(entries[i]), name, comparison))
+                    return true;
+            }
+            return false;
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("[CustomContentStore] Could not verify whether path already exists: " + exception.Message);
+            return true;
+        }
     }
 
     public static bool SaveMap(CustomMapSave map, string mapsDirectory, char[] keyChars)

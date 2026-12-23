@@ -49,6 +49,8 @@ class CustomMapReferenceGuardTests(unittest.TestCase):
         body = PANEL[start:end]
         self.assertIn("DeleteCustomMapFile(target, out string reason)", body)
         self.assertNotIn("GetCustomMapReference(target)", body)
+        self.assertIn("No se pudieron comprobar los niveles personalizados", body)
+        self.assertIn("todavía utiliza este mapa", body)
 
     def test_only_custom_yard_slots_are_considered_for_custom_map_references(self):
         body = method_body("public static bool TryFindMapReference(", STORE)
