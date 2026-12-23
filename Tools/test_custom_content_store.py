@@ -32,6 +32,20 @@ class CustomContentStoreTests(unittest.TestCase):
         self.assertIn("string.Equals(", body)
         self.assertIn('Path.GetExtension(fullPath), ".config"', body)
         self.assertIn("StringComparison.OrdinalIgnoreCase", body)
+        self.assertIn("FileAttributes.ReparsePoint", body)
+
+    def test_loaders_reject_symlink_and_out_of_directory_candidates(self):
+        body = method_body(STORE, "private static bool IsSafeCandidateFile(")
+        self.assertIn("Path.GetFullPath(categoryDirectory)", body)
+        self.assertIn("Path.GetFullPath(file)", body)
+        self.assertIn("FileAttributes.ReparsePoint", body)
+        self.assertIn('name.EndsWith(".config.bak"', body)
+        self.assertIn("name.EndsWith(legacyExtension + \".bak\"", body)
+        for signature in (
+            "public static List<CustomMapSave> LoadMaps(",
+            "public static List<CustomLevelSave> LoadLevels(",
+        ):
+            self.assertIn("IsSafeCandidateFile(file,", method_body(STORE, signature))
 
     def test_custom_map_and_level_saves_use_existing_encryption_and_durable_writer(self):
         for signature, variable, directory in (

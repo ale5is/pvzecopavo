@@ -100,7 +100,7 @@ public static class CustomContentStore
         HashSet<string> loadedCanonicalPaths = new HashSet<string>();
         foreach (string file in files)
         {
-            if (!File.Exists(file))
+            if (!IsSafeCandidateFile(file, mapsDirectory, legacyExtension))
                 continue;
             bool isBackup = file.EndsWith(".bak", StringComparison.OrdinalIgnoreCase);
             string source = isBackup ? file.Substring(0, file.Length - 4) : file;
@@ -178,7 +178,7 @@ public static class CustomContentStore
         HashSet<string> loadedCanonicalPaths = new HashSet<string>();
         foreach (string file in files)
         {
-            if (!File.Exists(file))
+            if (!IsSafeCandidateFile(file, levelsDirectory, legacyExtension))
                 continue;
             bool isBackup = file.EndsWith(".bak", StringComparison.OrdinalIgnoreCase);
             string source = isBackup ? file.Substring(0, file.Length - 4) : file;
@@ -305,11 +305,44 @@ public static class CustomContentStore
                     parent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
                     root,
                     comparison) &&
-                string.Equals(Path.GetExtension(fullPath), ".config", StringComparison.OrdinalIgnoreCase);
+                string.Equals(Path.GetExtension(fullPath), ".config", StringComparison.OrdinalIgnoreCase) &&
+                (!File.Exists(fullPath) ||
+                    (File.GetAttributes(fullPath) & FileAttributes.ReparsePoint) == 0);
         }
         catch (Exception exception)
         {
             Debug.LogWarning("[CustomContentStore] Invalid custom-content path: " + exception.Message);
+            return false;
+        }
+    }
+
+    private static bool IsSafeCandidateFile(string file, string categoryDirectory, string legacyExtension)
+    {
+        try
+        {
+            if (!File.Exists(file))
+                return false;
+            string root = Path.GetFullPath(categoryDirectory)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string fullPath = Path.GetFullPath(file);
+            string parent = Path.GetDirectoryName(fullPath);
+            StringComparison comparison = Path.DirectorySeparatorChar == '\\'
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+            if (string.IsNullOrEmpty(parent) ||
+                !string.Equals(parent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar), root, comparison) ||
+                (File.GetAttributes(fullPath) & FileAttributes.ReparsePoint) != 0)
+                return false;
+
+            string name = Path.GetFileName(fullPath);
+            return name.EndsWith(".config", StringComparison.OrdinalIgnoreCase) ||
+                name.EndsWith(".config.bak", StringComparison.OrdinalIgnoreCase) ||
+                name.EndsWith(legacyExtension, StringComparison.OrdinalIgnoreCase) ||
+                name.EndsWith(legacyExtension + ".bak", StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[CustomContentStore] Ignoring unsafe custom-content candidate '" + file + "': " + exception.Message);
             return false;
         }
     }
