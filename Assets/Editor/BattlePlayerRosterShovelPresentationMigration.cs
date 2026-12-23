@@ -120,7 +120,7 @@ namespace Pavo.EditorAudit
 
             if (adapter == null || LocalFileId(adapter) != 196579828 ||
                 playerList == null || LocalFileId(playerList) != 5914 || LocalFileId(playerList.gameObject) != 1069 ||
-                adapter.BoundPlayerList != playerList || manager.BattlePlayerRosterPresentation != adapter)
+                adapter.BoundPlayerList != playerList || !object.ReferenceEquals(manager.BattlePlayerRosterPresentation, adapter))
                 throw new InvalidOperationException("Canvas/UIManager/adapter/BattlePlayerList component identity or adapter target changed.");
             if (!adapter.enabled || !adapter.gameObject.activeInHierarchy)
                 throw new InvalidOperationException("BattlePlayerList adapter must remain enabled on the active Canvas root.");
