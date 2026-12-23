@@ -50,6 +50,26 @@ class CustomContentStoreTests(unittest.TestCase):
         self.assertIn("if (File.Exists(candidates[i]))", body)
         self.assertIn("File.Delete(candidates[i])", body)
 
+    def test_default_map_and_level_keep_existing_defaults_and_unique_legacy_suffixes(self):
+        map_body = method_body(STORE, "public static bool CreateDefaultMap(")
+        self.assertIn('MapBrief = "Un nuevo mapa personalizado"', map_body)
+        self.assertIn("MapType.CustomYard", map_body)
+        self.assertIn("VerticalNum = 5", map_body)
+        self.assertIn("HorizontalNum = 9", map_body)
+        self.assertIn("i < 45", map_body)
+        self.assertIn("TileType.Grass", map_body)
+        level_body = method_body(STORE, "public static bool CreateDefaultLevel(")
+        self.assertIn('LvBrief = "Un nuevo nivel personalizado"', level_body)
+        self.assertIn("LVType.Normal", level_body)
+        self.assertIn("MapSeries.Yard", level_body)
+        self.assertIn("MapType.FrontYard", level_body)
+        self.assertIn("customMapFiles = new List<string> { string.Empty }", level_body)
+        unique = method_body(STORE, "private static string GetUniquePath(")
+        for suffix in ('name + ".config"', 'name + ".config.bak"', 'name + legacyExtension', 'name + legacyExtension + ".bak"'):
+            self.assertIn(suffix, unique)
+        self.assertIn("Path.GetFileNameWithoutExtension(path)", map_body)
+        self.assertIn("Path.GetFileNameWithoutExtension(path)", level_body)
+
     def test_game_manager_keeps_root_selection_and_compatibility_facades(self):
         root = method_body(GAME_MANAGER, "private string GetCustomContentPath(string category)")
         self.assertIn("Application.persistentDataPath", root)

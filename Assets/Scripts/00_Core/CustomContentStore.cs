@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using SaveClass;
 using UnityEngine;
 
@@ -9,6 +10,69 @@ using UnityEngine;
 /// </summary>
 public static class CustomContentStore
 {
+    public static bool CreateDefaultMap(string mapsDirectory, string legacyExtension, char[] keyChars)
+    {
+        try
+        {
+            if (!Directory.Exists(mapsDirectory))
+                Directory.CreateDirectory(mapsDirectory);
+
+            CustomMapSave map = new CustomMapSave
+            {
+                MapBrief = "Un nuevo mapa personalizado",
+                mapType = MapType.CustomYard,
+                VerticalNum = 5,
+                HorizontalNum = 9,
+                MapName = "newmap"
+            };
+            for (int i = 0; i < 45; i++)
+                map.tileTypes.Add(TileType.Grass);
+
+            string path = GetUniquePath(mapsDirectory, map.MapName, legacyExtension);
+            if (string.IsNullOrEmpty(path))
+                return false;
+            map.MapName = Path.GetFileNameWithoutExtension(path);
+            map.SavePath = path;
+            return SaveMap(map, mapsDirectory, keyChars);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[CustomContentStore] Could not create the default custom map: " + exception.Message);
+            return false;
+        }
+    }
+
+    public static bool CreateDefaultLevel(string levelsDirectory, string legacyExtension, char[] keyChars)
+    {
+        try
+        {
+            if (!Directory.Exists(levelsDirectory))
+                Directory.CreateDirectory(levelsDirectory);
+
+            CustomLevelSave level = new CustomLevelSave
+            {
+                LvBrief = "Un nuevo nivel personalizado",
+                lVType = LVType.Normal,
+                series = MapSeries.Yard,
+                mapTypes = new List<MapType> { MapType.FrontYard },
+                customMapFiles = new List<string> { string.Empty },
+                LvName = "newlv"
+            };
+
+            string path = GetUniquePath(levelsDirectory, level.LvName, legacyExtension);
+            if (string.IsNullOrEmpty(path))
+                return false;
+            level.LvName = Path.GetFileNameWithoutExtension(path);
+            level.SavePath = path;
+            return SaveLevel(level, levelsDirectory, keyChars);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[CustomContentStore] Could not create the default custom level: " + exception.Message);
+            return false;
+        }
+    }
+
     public static bool IsManagedFile(string file, string categoryDirectory)
     {
         if (string.IsNullOrWhiteSpace(file) || string.IsNullOrWhiteSpace(categoryDirectory))
@@ -86,5 +150,20 @@ public static class CustomContentStore
                 " '" + file + "': " + exception.Message);
             return false;
         }
+    }
+
+    private static string GetUniquePath(string directory, string baseName, string legacyExtension)
+    {
+        string name = baseName;
+        int suffix = 0;
+        while (File.Exists(Path.Combine(directory, name + ".config")) ||
+            File.Exists(Path.Combine(directory, name + ".config.bak")) ||
+            File.Exists(Path.Combine(directory, name + legacyExtension)) ||
+            File.Exists(Path.Combine(directory, name + legacyExtension + ".bak")))
+        {
+            suffix++;
+            name = baseName + suffix;
+        }
+        return Path.Combine(directory, name + ".config");
     }
 }

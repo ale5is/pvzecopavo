@@ -1546,62 +1546,9 @@ public class GameManager : MonoBehaviour
 
     public void CreateNewCustomMap()
     {
-        string path =
-            GetCustomContentPath("maps");
-
-        try
-        {
-            if (!Directory.Exists(path))
-                Directory.CreateDirectory(path);
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogError(
-                "[GameManager] Could not create the custom maps directory: " +
-                exception.Message
-            );
-            return;
-        }
-
-        CustomMapSave map =
-            new CustomMapSave
-            {
-                MapBrief =
-                    "Un nuevo mapa personalizado",
-
-                mapType =
-                    MapType.CustomYard,
-
-                VerticalNum = 5,
-                HorizontalNum = 9,
-                MapName = "newmap"
-            };
-
-        for (int i = 0; i < 45; i++)
-        {
-            map.tileTypes.Add(
-                TileType.Grass
-            );
-        }
-
-        int n = 0;
-        string name = map.MapName;
-
-        while (File.Exists(Path.Combine(path, name + ".config")) ||
-            File.Exists(Path.Combine(path, name + ".config.bak")) ||
-            File.Exists(Path.Combine(path, name + FixedInfo.FileExtension)) ||
-            File.Exists(Path.Combine(path, name + FixedInfo.FileExtension + ".bak")))
-        {
-            n++;
-            name = "newmap" + n;
-        }
-        map.MapName = name;
-
-        TryWriteSaveFile(
-            Path.Combine(path, name + ".config"),
-            Encrypt(JsonUtility.ToJson(map)),
-            "Default custom map"
-        );
+        if (!CustomContentStore.CreateDefaultMap(
+            GetCustomContentPath("maps"), FixedInfo.FileExtension, keyChars))
+            Debug.LogError("[GameManager] Could not create a new custom map.");
     }
 
     public List<CustomLevelSave> LoadCustomLevelFile()
@@ -1750,66 +1697,8 @@ public class GameManager : MonoBehaviour
 
     public void CreateNewCustomLv()
     {
-        string path =
-            GetCustomContentPath("levels");
-
-        try
-        {
-            if (!Directory.Exists(path))
-                Directory.CreateDirectory(path);
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogError(
-                "[GameManager] Could not create the custom levels directory: " +
-                exception.Message
-            );
-            return;
-        }
-
-        CustomLevelSave level =
-            new CustomLevelSave
-            {
-                LvBrief =
-                    "Un nuevo nivel personalizado",
-
-                lVType =
-                    LVType.Normal,
-
-                series =
-                    MapSeries.Yard,
-
-                mapTypes =
-                    new List<MapType>
-                    {
-                        MapType.FrontYard
-                    },
-
-                customMapFiles = new List<string>
-                {
-                    string.Empty
-                },
-
-                LvName = "newlv"
-            };
-
-        int n = 0;
-        string name = level.LvName;
-
-        while (File.Exists(Path.Combine(path, name + ".config")) ||
-            File.Exists(Path.Combine(path, name + ".config.bak")) ||
-            File.Exists(Path.Combine(path, name + FixedInfo.FileExtension)) ||
-            File.Exists(Path.Combine(path, name + FixedInfo.FileExtension + ".bak")))
-        {
-            n++;
-            name = "newlv" + n;
-        }
-        level.LvName = name;
-
-        TryWriteSaveFile(
-            Path.Combine(path, name + ".config"),
-            Encrypt(JsonUtility.ToJson(level)),
-            "Default custom level"
-        );
+        if (!CustomContentStore.CreateDefaultLevel(
+            GetCustomContentPath("levels"), FixedInfo.FileExtension, keyChars))
+            Debug.LogError("[GameManager] Could not create a new custom level.");
     }
 }

@@ -182,7 +182,7 @@ Assets/Scripts/00_Core/ChooseSave.cs,ChooseSave,"MonoBehaviour, IProfileSelectio
 Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs,ChooseSavePresentationAdapter,"MonoBehaviour, IChooseSavePresentation",6
 Assets/Scripts/00_Core/Coinbank.cs,Coinbank,MonoBehaviour,4
 Assets/Scripts/00_Core/CustomContentPanelRegistry.cs,CustomContentPanelRegistry,,6
-Assets/Scripts/00_Core/CustomContentStore.cs,CustomContentStore,,10
+Assets/Scripts/00_Core/CustomContentStore.cs,CustomContentStore,,11
 Assets/Scripts/00_Core/Diamond.cs,Diamond,Allcoin,3
 Assets/Scripts/00_Core/EditUser.cs,EditUser,MonoBehaviour,6
 Assets/Scripts/00_Core/EditUserPresentationAdapter.cs,EditUserPresentationAdapter,"MonoBehaviour, IEditUserPresentation",7
