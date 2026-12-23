@@ -10,5 +10,5 @@ Assets/Editor/GLES2ShaderBuildProbe.cs,386,AssetDatabase.LoadAssetAtPath<Materia
 Assets/Editor/ProjectAuditRunner.cs,1129,Shader.Find,shaderName,,dynamic-or-expression
 Assets/Editor/ProjectAuditRunner.cs,2089,AssetDatabase.LoadAssetAtPath<Shader>,path,,dynamic-or-expression
 Assets/Editor/ProjectAuditRunner.cs,2048,AssetDatabase.LoadAssetAtPath<Material>,path,,dynamic-or-expression
-Assets/Editor/ResidualSceneRootsMigration.cs,199,Shader.Find,"""Sprites/Default""","""Sprites/Default""",literal
+Assets/Editor/ResidualSceneRootsMigration.cs,201,Shader.Find,"""Sprites/Default""","""Sprites/Default""",literal
 Assets/Editor/UIPlantCardPresentationMigration.cs,152,Shader.Find,"""UI/Default""","""UI/Default""",literal

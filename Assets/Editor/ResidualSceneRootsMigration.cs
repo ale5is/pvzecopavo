@@ -94,10 +94,12 @@ namespace Pavo.EditorAudit
                 ValidateRootIdentity(tallNut, 1173, 1, 2, "TallNut_1");
                 ValidateRootIdentity(debug, 173019035, 1, 2, "debug");
 
-                if (!hammer.activeSelf || hammer.GetComponent<Animator>() == null ||
+                Animator hammerAnimator = hammer.GetComponent<Animator>();
+                if (!hammer.activeSelf || hammerAnimator == null ||
+                    hammerAnimator.cullingMode != AnimatorCullingMode.CullCompletely ||
                     hammer.GetComponent<Reanim2UnityAnim.UniqueMaterialController>() == null ||
                     hammer.GetComponentsInChildren<SpriteRenderer>(true).Length != 3)
-                    throw new InvalidOperationException("GameplayEffects must preserve the active four-object Hammer animator and its three sprite renderers.");
+                    throw new InvalidOperationException("GameplayEffects must preserve the active Hammer animator with CullCompletely culling and its three sprite renderers.");
 
                 SerializedObject materialController = new SerializedObject(hammer.GetComponent<Reanim2UnityAnim.UniqueMaterialController>());
                 SerializedProperty renderers = materialController.FindProperty("spriteRenderers");

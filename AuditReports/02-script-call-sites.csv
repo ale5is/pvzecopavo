@@ -2825,28 +2825,28 @@ Assets/Editor/ReConnectPresentationMigration.cs,contract-string,"""(?m)^  (BtnTe
 Assets/Editor/ReConnectPresentationMigration.cs,contract-string,"""The persistent ReConnect button event must still target ReConnect component 6263/ReConnectBtn with RuntimeOnly state.""",139,
 Assets/Editor/ReConnectPresentationMigration.cs,contract-string,"""animationText""",165,
 Assets/Editor/ReConnectPresentationMigration.cs,contract-string,"""Could not resolve a stable scene fileID for """,180,
-Assets/Editor/ResidualSceneRootsMigration.cs,dynamic-dispatch,Invoke(,220,"ontroller must retain its Awake and OnDestroy lifecycle methods.""); awake.Invoke(controller, null); Material clone = renderer.sharedMaterial; if (clone == null || clone"
-Assets/Editor/ResidualSceneRootsMigration.cs,dynamic-dispatch,Invoke(,224,"erialController did not create an isolated runtime material.""); onDestroy.Invoke(controller, null); if (clone != null || source == null) throw new InvalidOperationEx"
-Assets/Editor/ResidualSceneRootsMigration.cs,reflection,GetType(,191,"f(root.transform))) throw new InvalidOperationException(component.GetType().Name + ""."" + property.propertyPath + "" references a scene object outside the "" + root.name"
-Assets/Editor/ResidualSceneRootsMigration.cs,reflection,GetMethod(,214,"o(); MethodInfo awake = typeof(Reanim2UnityAnim.UniqueMaterialController).GetMethod( ""Awake"", BindingFlags.Instance | BindingFlags.NonPublic); MethodInfo onDestroy = ty"
-Assets/Editor/ResidualSceneRootsMigration.cs,reflection,GetMethod(,216," MethodInfo onDestroy = typeof(Reanim2UnityAnim.UniqueMaterialController).GetMethod( ""OnDestroy"", BindingFlags.Instance | BindingFlags.NonPublic); if (awake == null ||"
+Assets/Editor/ResidualSceneRootsMigration.cs,dynamic-dispatch,Invoke(,222,"ontroller must retain its Awake and OnDestroy lifecycle methods.""); awake.Invoke(controller, null); Material clone = renderer.sharedMaterial; if (clone == null || clone"
+Assets/Editor/ResidualSceneRootsMigration.cs,dynamic-dispatch,Invoke(,226,"erialController did not create an isolated runtime material.""); onDestroy.Invoke(controller, null); if (clone != null || source == null) throw new InvalidOperationEx"
+Assets/Editor/ResidualSceneRootsMigration.cs,reflection,GetType(,193,"f(root.transform))) throw new InvalidOperationException(component.GetType().Name + ""."" + property.propertyPath + "" references a scene object outside the "" + root.name"
+Assets/Editor/ResidualSceneRootsMigration.cs,reflection,GetMethod(,216,"o(); MethodInfo awake = typeof(Reanim2UnityAnim.UniqueMaterialController).GetMethod( ""Awake"", BindingFlags.Instance | BindingFlags.NonPublic); MethodInfo onDestroy = ty"
+Assets/Editor/ResidualSceneRootsMigration.cs,reflection,GetMethod(,218," MethodInfo onDestroy = typeof(Reanim2UnityAnim.UniqueMaterialController).GetMethod( ""OnDestroy"", BindingFlags.Instance | BindingFlags.NonPublic); if (awake == null ||"
 Assets/Editor/ResidualSceneRootsMigration.cs,save-load,SaveScene,52," EditorSceneManager.MarkSceneDirty(tools); if (!EditorSceneManager.SaveScene(level)) throw new IOException(""Could not save level0 after extracting its remaining roots."");"
 Assets/Editor/ResidualSceneRootsMigration.cs,save-load,SaveScene,54,"e level0 after extracting its remaining roots.""); if (!EditorSceneManager.SaveScene(effects)) throw new IOException(""Could not save GameplayEffects.""); if (!EditorScen"
 Assets/Editor/ResidualSceneRootsMigration.cs,save-load,SaveScene,56,"w IOException(""Could not save GameplayEffects.""); if (!EditorSceneManager.SaveScene(prototypes)) throw new IOException(""Could not save PrototypeStaging.""); if (!Editor"
 Assets/Editor/ResidualSceneRootsMigration.cs,save-load,SaveScene,58," IOException(""Could not save PrototypeStaging.""); if (!EditorSceneManager.SaveScene(tools)) throw new IOException(""Could not save InputDebugTools.""); AssetDatabase.Sa"
 Assets/Editor/ResidualSceneRootsMigration.cs,save-load,SaveAssets,61," throw new IOException(""Could not save InputDebugTools.""); AssetDatabase.SaveAssets(); AssetDatabase.Refresh(); ValidateCurrentProject(); WriteReport();"
-Assets/Editor/ResidualSceneRootsMigration.cs,save-load,Save,288,"alid() && active.rootCount != 0) throw new InvalidOperationException(""Save the active untitled scene before creating "" + path + "".""); scene = EditorSceneManager.NewScene(NewScene"
-Assets/Editor/ResidualSceneRootsMigration.cs,save-load,SaveScene,295,"tup.EmptyScene, NewSceneMode.Additive); } if (!EditorSceneManager.SaveScene(scene, path)) throw new IOException(""Could not create scene "" + path + "".""); return scene;"
-Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<Animator>(,97,"ntity(debug, 173019035, 1, 2, ""debug""); if (!hammer.activeSelf || hammer.GetComponent<Animator>() == null || hammer.GetComponent<Reanim2UnityAnim.UniqueMaterialController>() == null ||"
-Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<Reanim2UnityAnim.UniqueMaterialController>(,98,ammer.activeSelf || hammer.GetComponent<Animator>() == null || hammer.GetComponent<Reanim2UnityAnim.UniqueMaterialController>() == null || hammer.GetComponentsInChildren<SpriteRenderer>(true).Length != 3) t
-Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<Reanim2UnityAnim.UniqueMaterialController>(,102,"rs.""); SerializedObject materialController = new SerializedObject(hammer.GetComponent<Reanim2UnityAnim.UniqueMaterialController>()); SerializedProperty renderers = materialController.FindProperty(""spriteRenderers""); i"
-Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<Animator>(,110,"orm.Find(""Zombie_boss.fla._Stage_""); if (zombieBoss == null || zombieBoss.GetComponent<Animator>() == null || icecone == null || icecone.GetComponent(""Icecone"") == null || stage"
-Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent(,111,"ieBoss.GetComponent<Animator>() == null || icecone == null || icecone.GetComponent(""Icecone"") == null || stage == null || stage.GetComponent(""SwfClip"") == null ||"
-Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent(,112," || icecone.GetComponent(""Icecone"") == null || stage == null || stage.GetComponent(""SwfClip"") == null || stage.GetComponent<MeshFilter>() == null || stage.GetComponent<MeshFilter>().s"
-Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<MeshFilter>(,113," stage == null || stage.GetComponent(""SwfClip"") == null || stage.GetComponent<MeshFilter>() == null || stage.GetComponent<MeshFilter>().sharedMesh != null) throw new InvalidOperationExceptio"
-Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<MeshFilter>(,113,"wfClip"") == null || stage.GetComponent<MeshFilter>() == null || stage.GetComponent<MeshFilter>().sharedMesh != null) throw new InvalidOperationException(""PrototypeStaging must preserve the Zombie"
-Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<SpriteRenderer>(,116,"iginal unresolved SWF stage.""); SpriteRenderer tallNutRenderer = tallNut.GetComponent<SpriteRenderer>(); if (tallNutRenderer == null || tallNutRenderer.sprite != null) throw new InvalidO"
-Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<GuestInputDebug>(,119,"signed sprite state in PrototypeStaging.""); if (debug.activeSelf || debug.GetComponent<GuestInputDebug>() == null) throw new InvalidOperationException(""InputDebugTools must preserve the inactive GuestInpu"
+Assets/Editor/ResidualSceneRootsMigration.cs,save-load,Save,290,"alid() && active.rootCount != 0) throw new InvalidOperationException(""Save the active untitled scene before creating "" + path + "".""); scene = EditorSceneManager.NewScene(NewScene"
+Assets/Editor/ResidualSceneRootsMigration.cs,save-load,SaveScene,297,"tup.EmptyScene, NewSceneMode.Additive); } if (!EditorSceneManager.SaveScene(scene, path)) throw new IOException(""Could not create scene "" + path + "".""); return scene;"
+Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<Animator>(,97,"ntity(debug, 173019035, 1, 2, ""debug""); Animator hammerAnimator = hammer.GetComponent<Animator>(); if (!hammer.activeSelf || hammerAnimator == null || hammerAnimator.cullingMode !="
+Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<Reanim2UnityAnim.UniqueMaterialController>(,100,rAnimator.cullingMode != AnimatorCullingMode.CullCompletely || hammer.GetComponent<Reanim2UnityAnim.UniqueMaterialController>() == null || hammer.GetComponentsInChildren<SpriteRenderer>(true).Length != 3) t
+Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<Reanim2UnityAnim.UniqueMaterialController>(,104,"rs.""); SerializedObject materialController = new SerializedObject(hammer.GetComponent<Reanim2UnityAnim.UniqueMaterialController>()); SerializedProperty renderers = materialController.FindProperty(""spriteRenderers""); i"
+Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<Animator>(,112,"orm.Find(""Zombie_boss.fla._Stage_""); if (zombieBoss == null || zombieBoss.GetComponent<Animator>() == null || icecone == null || icecone.GetComponent(""Icecone"") == null || stage"
+Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent(,113,"ieBoss.GetComponent<Animator>() == null || icecone == null || icecone.GetComponent(""Icecone"") == null || stage == null || stage.GetComponent(""SwfClip"") == null ||"
+Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent(,114," || icecone.GetComponent(""Icecone"") == null || stage == null || stage.GetComponent(""SwfClip"") == null || stage.GetComponent<MeshFilter>() == null || stage.GetComponent<MeshFilter>().s"
+Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<MeshFilter>(,115," stage == null || stage.GetComponent(""SwfClip"") == null || stage.GetComponent<MeshFilter>() == null || stage.GetComponent<MeshFilter>().sharedMesh != null) throw new InvalidOperationExceptio"
+Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<MeshFilter>(,115,"wfClip"") == null || stage.GetComponent<MeshFilter>() == null || stage.GetComponent<MeshFilter>().sharedMesh != null) throw new InvalidOperationException(""PrototypeStaging must preserve the Zombie"
+Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<SpriteRenderer>(,118,"iginal unresolved SWF stage.""); SpriteRenderer tallNutRenderer = tallNut.GetComponent<SpriteRenderer>(); if (tallNutRenderer == null || tallNutRenderer.sprite != null) throw new InvalidO"
+Assets/Editor/ResidualSceneRootsMigration.cs,component-lookup,GetComponent<GuestInputDebug>(,121,"signed sprite state in PrototypeStaging.""); if (debug.activeSelf || debug.GetComponent<GuestInputDebug>() == null) throw new InvalidOperationException(""InputDebugTools must preserve the inactive GuestInpu"
 Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Assets/Scenes/level0.unity""",20,
 Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Assets/Scenes/GameplayEffects.unity""",21,
 Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Assets/Scenes/PrototypeStaging.unity""",22,
@@ -2855,28 +2855,28 @@ Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Assets/Scripts/0
 Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""The known missing Zombie_boss SWF reference changed; refusing to stage a different asset state.""",40,
 Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""[PvZ Audit] ResidualSceneRootsMigration: PASS (29/29 original level0 roots extracted; level0 retained as empty entry scene).""",65,
 Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""level0 must remain an empty compatibility/entry scene after all 29 original roots have been extracted.""",85,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""GameplayEffects must preserve the active four-object Hammer animator and its three sprite renderers.""",100,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Hammer UniqueMaterialController must retain all three SpriteRenderer bindings.""",105,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Zombie_boss""",107,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Zombie_boss.fla._Stage_""",109,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""PrototypeStaging must preserve the Zombie_boss rig, Icecone prototype and original unresolved SWF stage.""",114,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""EnsureRequiredSceneLoaded(GameplayWorldSceneName""",138,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""EnsureRequiredSceneLoaded(GameplayEffectsSceneName""",139,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""EnsureRequiredSceneLoaded(CameraPresentationSceneName""",140,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,""" references a scene object outside the """,192,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Could not load the built-in Sprite shader for the material-lifetime preview.""",201,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""__UniqueMaterialControllerAudit""",203,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""UniqueMaterialController must retain its Awake and OnDestroy lifecycle methods.""",219,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""UniqueMaterialController did not create an isolated runtime material.""",223,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""UniqueMaterialController did not destroy its clone while preserving the source material.""",226,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Assets/Scenes/GameplayWorld.unity""",259,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Save the active untitled scene before creating """,288,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Could not create scene """,296,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""- `Hammer` (4 GameObjects / 10 components) moved intact to runtime `GameplayEffects`; animator and all three SpriteRenderers remain active.\n""",328,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""- `UniqueMaterialController` now clones from `sharedMaterial` once and destroys only its owned clone on teardown; an isolated preview verified the source material survives.\n""",329,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""- `New` (35 GameObjects / 76 components) moved intact to non-build `PrototypeStaging`; Zombie_boss, Icecone and the unresolved original SWF GUID `""",330,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""- `level0` remains the empty compatibility/entry scene loaded by Boot; all 29 original level0 roots are now extracted.\n""",333,
-Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""AuditReports/UnityEditor/ResidualSceneRootsMigration.md""",335,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""GameplayEffects must preserve the active Hammer animator with CullCompletely culling and its three sprite renderers.""",102,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Hammer UniqueMaterialController must retain all three SpriteRenderer bindings.""",107,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Zombie_boss""",109,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Zombie_boss.fla._Stage_""",111,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""PrototypeStaging must preserve the Zombie_boss rig, Icecone prototype and original unresolved SWF stage.""",116,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""EnsureRequiredSceneLoaded(GameplayWorldSceneName""",140,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""EnsureRequiredSceneLoaded(GameplayEffectsSceneName""",141,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""EnsureRequiredSceneLoaded(CameraPresentationSceneName""",142,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,""" references a scene object outside the """,194,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Could not load the built-in Sprite shader for the material-lifetime preview.""",203,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""__UniqueMaterialControllerAudit""",205,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""UniqueMaterialController must retain its Awake and OnDestroy lifecycle methods.""",221,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""UniqueMaterialController did not create an isolated runtime material.""",225,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""UniqueMaterialController did not destroy its clone while preserving the source material.""",228,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Assets/Scenes/GameplayWorld.unity""",261,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Save the active untitled scene before creating """,290,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""Could not create scene """,298,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""- `Hammer` (4 GameObjects / 10 components) moved intact to runtime `GameplayEffects`; animator and all three SpriteRenderers remain active.\n""",330,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""- `UniqueMaterialController` now clones from `sharedMaterial` once and destroys only its owned clone on teardown; an isolated preview verified the source material survives.\n""",331,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""- `New` (35 GameObjects / 76 components) moved intact to non-build `PrototypeStaging`; Zombie_boss, Icecone and the unresolved original SWF GUID `""",332,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""- `level0` remains the empty compatibility/entry scene loaded by Boot; all 29 original level0 roots are now extracted.\n""",335,
+Assets/Editor/ResidualSceneRootsMigration.cs,contract-string,"""AuditReports/UnityEditor/ResidualSceneRootsMigration.md""",337,
 Assets/Editor/SceneOwnershipReferenceAudit.cs,reflection,GetType(,137," gameObject.activeInHierarchy.ToString(), i.ToString(), Csv(component.GetType().FullName), Csv(componentId), Csv(scriptPath), PrefabUtility.IsPartOfPrefabInstance(component).ToSt"
 Assets/Editor/SceneOwnershipReferenceAudit.cs,reflection,GetType(,187,", Csv(gameObjectId), componentOrder.ToString(), Csv(component.GetType().FullName), Csv(componentId), Csv(scriptPath), Csv(property.propertyPath), targetKind, Csv("
 Assets/Editor/SceneOwnershipReferenceAudit.cs,reflection,GetType(,188,"perty.propertyPath), targetKind, Csv(target.name), Csv(target.GetType().FullName), Csv(targetScenePath), Csv(targetPath), Csv(targetGameObjectId), Csv(targetCompo"

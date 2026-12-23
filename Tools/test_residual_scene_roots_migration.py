@@ -30,6 +30,12 @@ class ResidualSceneRootsMigrationTests(unittest.TestCase):
 
     def test_active_hammer_visual_stays_in_runtime_gameplayeffects(self):
         self.assertIn("m_Name: Hammer", self.effects)
+        animator = re.search(
+            r"(?ms)^--- !u!95 &2292\r?\n.*?(?=^--- !u!|\Z)", self.effects
+        )
+        self.assertIsNotNone(animator)
+        self.assertIn("m_CullingMode: 2", animator.group(0))
+        self.assertIn("AnimatorCullingMode.CullCompletely", self.migration)
         meta = (ROOT / "Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs.meta").read_text(encoding="utf-8")
         guid = re.search(r"(?m)^guid: ([0-9a-f]{32})$", meta).group(1)
         self.assertIn("guid: " + guid, self.effects)
