@@ -1357,25 +1357,37 @@ public class GameManager : MonoBehaviour
 
     public string GetCustomMapReference(CustomMapSave map)
     {
+        return TryGetCustomMapReference(map, out string referencingLevel)
+            ? referencingLevel
+            : "custom levels could not be verified";
+    }
+
+    private bool TryGetCustomMapReference(CustomMapSave map, out string referencingLevel)
+    {
+        referencingLevel = string.Empty;
         if (map == null || string.IsNullOrWhiteSpace(map.SavePath))
-            return string.Empty;
+            return false;
 
         string mapFileName = Path.GetFileName(map.SavePath);
         if (string.IsNullOrEmpty(mapFileName))
-            return string.Empty;
+            return false;
 
-        List<CustomLevelSave> levels = LoadCustomLevelFileInternal(false);
-        if (levels == null)
-            return string.Empty;
+        List<CustomLevelSave> levels = LoadCustomLevelFileInternal(false, out bool loadComplete);
+        if (!loadComplete || levels == null)
+            return false;
 
         for (int i = 0; i < levels.Count; i++)
         {
             CustomLevelSave level = levels[i];
-            if (level == null ||
-                level.mapTypes == null ||
-                level.customMapFiles == null)
-            {
+            if (level == null)
                 continue;
+
+            if (level.mapTypes == null)
+            {
+                referencingLevel = string.IsNullOrWhiteSpace(level.LvName)
+                    ? "a custom level with unknown map slots"
+                    : level.LvName;
+                return true;
             }
 
             for (int slot = 0; slot < level.mapTypes.Count; slot++)
@@ -1400,14 +1412,15 @@ public class GameManager : MonoBehaviour
                         System.StringComparison.OrdinalIgnoreCase
                     ))
                 {
-                    return string.IsNullOrWhiteSpace(level.LvName)
+                    referencingLevel = string.IsNullOrWhiteSpace(level.LvName)
                         ? "a custom level"
                         : level.LvName;
+                    return true;
                 }
             }
         }
 
-        return string.Empty;
+        return true;
     }
 
     public bool DeleteCustomMapFile(CustomMapSave map)
@@ -1415,7 +1428,15 @@ public class GameManager : MonoBehaviour
         if (map == null)
             return false;
 
-        string referencingLevel = GetCustomMapReference(map);
+        if (!TryGetCustomMapReference(map, out string referencingLevel))
+        {
+            Debug.LogWarning(
+                "[GameManager] Cannot delete custom map '" + map.MapName +
+                "' because custom-level references could not be verified."
+            );
+            return false;
+        }
+
         if (!string.IsNullOrEmpty(referencingLevel))
         {
             Debug.LogWarning(
@@ -1647,6 +1668,12 @@ public class GameManager : MonoBehaviour
 
     private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault)
     {
+        return LoadCustomLevelFileInternal(createDefault, out _);
+    }
+
+    private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault, out bool loadComplete)
+    {
+        loadComplete = true;
         List<CustomLevelSave> list =
             new List<CustomLevelSave>();
 
@@ -1675,6 +1702,7 @@ public class GameManager : MonoBehaviour
         catch (System.Exception exception)
         {
             Debug.LogError("[GameManager] Could not enumerate custom levels in '" + path + "': " + exception.Message);
+            loadComplete = false;
             return list;
         }
 
@@ -1710,9 +1738,16 @@ public class GameManager : MonoBehaviour
 
             try
             {
-                if (MyTool.TryParseJson<CustomLevelSave>(
+                bool parsed = MyTool.TryParseJson<CustomLevelSave>(
                     Decrypt(File.ReadAllText(file)),
-                    out var level) && level != null)
+                    out var level);
+                if (!parsed || level == null)
+                {
+                    loadComplete = false;
+                    continue;
+                }
+
+                {
                 {
                     // Do not let an empty JSON object mask a recoverable backup.
                     if (string.IsNullOrWhiteSpace(level.LvName) &&
@@ -1722,6 +1757,7 @@ public class GameManager : MonoBehaviour
                             "[GameManager] Ignoring empty custom level candidate: " +
                             file
                         );
+                        loadComplete = false;
                         continue;
                     }
 
@@ -1752,6 +1788,7 @@ public class GameManager : MonoBehaviour
             catch (System.Exception exception)
             {
                 Debug.LogWarning("[GameManager] Skipping unreadable custom level '" + file + "': " + exception.Message);
+                loadComplete = false;
             }
         }
 

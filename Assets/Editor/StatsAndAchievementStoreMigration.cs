@@ -117,6 +117,7 @@ public static class StatsAndAchievementStoreMigration
                 ProfileStorageService.Encrypt(JsonUtility.ToJson(new StatsAndAcvSave()), GameManager.keyChars));
             File.WriteAllText(legacyFile + ".bak",
                 ProfileStorageService.Encrypt(JsonUtility.ToJson(legacyBackup), GameManager.keyChars));
+            bool legacyBackupRemainedWhileLocked;
             using (FileStream legacyBackupLock = new FileStream(
                 legacyBackupPath, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
@@ -125,8 +126,16 @@ public static class StatsAndAchievementStoreMigration
                 Require(HasStats(ReadStats(canonical), 29, 31), "Legacy statistics backup did not migrate the canonical file.");
                 Require(File.Exists(legacyBackupMarker),
                     "Legacy backup migration marker was not written before cleanup.");
-                Require(File.Exists(legacyBackupPath),
-                    "Locked legacy backup unexpectedly disappeared during the cleanup test.");
+                legacyBackupRemainedWhileLocked = File.Exists(legacyBackupPath);
+            }
+
+            // Windows blocks deletion while the stream is open; Unix may unlink
+            // the file anyway. Recreate it when needed so both platforms exercise
+            // the persistent marker's stale-backup suppression behavior.
+            if (!legacyBackupRemainedWhileLocked)
+            {
+                File.WriteAllText(legacyBackupPath,
+                    ProfileStorageService.Encrypt(JsonUtility.ToJson(legacyBackup), GameManager.keyChars));
             }
 
             StatsAndAcvSave newer = CreateStats(37, 41);

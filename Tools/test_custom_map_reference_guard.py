@@ -1,0 +1,58 @@
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+
+
+def method_body(signature):
+    start = SOURCE.index(signature)
+    opening = SOURCE.index("{", start)
+    depth = 0
+    for index in range(opening, len(SOURCE)):
+        if SOURCE[index] == "{":
+            depth += 1
+        elif SOURCE[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return SOURCE[opening:index + 1]
+    raise AssertionError(f"Unclosed method: {signature}")
+
+
+class CustomMapReferenceGuardTests(unittest.TestCase):
+    def test_legacy_custom_level_with_null_map_file_list_is_conservatively_referenced(self):
+        body = method_body("private bool TryGetCustomMapReference(CustomMapSave map")
+        self.assertIn("if (level == null)", body)
+        self.assertIn("if (level.mapTypes == null)", body)
+        self.assertIn('"a custom level with unknown map slots"', body)
+        self.assertNotIn("level.customMapFiles == null", body)
+        self.assertIn("level.customMapFiles != null &&", body)
+        self.assertIn("slot < level.customMapFiles.Count", body)
+        self.assertIn("string.IsNullOrWhiteSpace(referencedFile)", body)
+        self.assertIn("referencingLevel = string.IsNullOrWhiteSpace(level.LvName)", body)
+
+    def test_map_deletion_is_blocked_when_any_custom_level_reference_is_unresolved(self):
+        body = method_body("public bool DeleteCustomMapFile(CustomMapSave map)")
+        self.assertIn("if (!TryGetCustomMapReference(map, out string referencingLevel))", body)
+        self.assertIn("custom-level references could not be verified", body)
+        self.assertIn("if (!string.IsNullOrEmpty(referencingLevel))", body)
+        self.assertIn("return false;", body)
+        self.assertIn("DeleteManagedCustomContentFile(", body)
+
+    def test_only_custom_yard_slots_are_considered_for_custom_map_references(self):
+        body = method_body("private bool TryGetCustomMapReference(CustomMapSave map")
+        self.assertIn("if (level.mapTypes[slot] != MapType.CustomYard)", body)
+        self.assertIn("Path.GetFileName(level.customMapFiles[slot])", body)
+        self.assertIn("System.StringComparison.OrdinalIgnoreCase", body)
+
+    def test_reference_scan_fails_closed_on_enumeration_or_corrupt_level_files(self):
+        body = method_body("private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault, out bool loadComplete)")
+        self.assertIn("loadComplete = false;", body)
+        self.assertIn("if (!parsed || level == null)", body)
+        self.assertIn("loadComplete = false;", body)
+        self.assertIn("if (!loadComplete || levels == null)", method_body("private bool TryGetCustomMapReference(CustomMapSave map"))
+
+
+if __name__ == "__main__":
+    unittest.main()

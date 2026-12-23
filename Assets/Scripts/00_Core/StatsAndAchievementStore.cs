@@ -83,9 +83,11 @@ public static class StatsAndAchievementStore
                                 candidate + "' as retired: " + exception.Message);
                         }
 
+                        bool legacyBackupDeleted = false;
                         try
                         {
                             File.Delete(legacyFile + ".bak");
+                            legacyBackupDeleted = true;
                         }
                         catch (System.Exception exception)
                         {
@@ -97,9 +99,28 @@ public static class StatsAndAchievementStore
                             }
                             else
                             {
-                                Debug.LogError(
+                                Debug.LogWarning(
                                     "[GameManager] Could not retire migrated legacy statistics backup '" +
                                     candidate + "'; stale recovery may remain available: " + exception.Message);
+                            }
+                        }
+
+                        // If both marker creation and deletion fail, make a best-
+                        // effort to refresh the legacy backup with the just-saved
+                        // values so it cannot restore older statistics.
+                        if (!legacyBackupMigrationCompleted && !legacyBackupDeleted)
+                        {
+                            try
+                            {
+                                File.WriteAllText(
+                                    legacyFile + ".bak",
+                                    ProfileStorageService.Encrypt(JsonUtility.ToJson(stats), keyChars));
+                            }
+                            catch (System.Exception exception)
+                            {
+                                Debug.LogError(
+                                    "[GameManager] Could not retire or refresh migrated legacy statistics backup '" +
+                                    candidate + "': " + exception.Message);
                             }
                         }
                     }
