@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+PANEL = (ROOT / "Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs").read_text(encoding="utf-8")
 
 
 def method_body(signature):
@@ -33,12 +34,20 @@ class CustomMapReferenceGuardTests(unittest.TestCase):
         self.assertIn("referencingLevel = string.IsNullOrWhiteSpace(level.LvName)", body)
 
     def test_map_deletion_is_blocked_when_any_custom_level_reference_is_unresolved(self):
-        body = method_body("public bool DeleteCustomMapFile(CustomMapSave map)")
+        body = method_body("public bool DeleteCustomMapFile(CustomMapSave map, out string reason)")
         self.assertIn("if (!TryGetCustomMapReference(map, out string referencingLevel))", body)
         self.assertIn("custom-level references could not be verified", body)
         self.assertIn("if (!string.IsNullOrEmpty(referencingLevel))", body)
         self.assertIn("return false;", body)
         self.assertIn("DeleteManagedCustomContentFile(", body)
+        self.assertIn("reason = referencingLevel;", body)
+
+    def test_map_panel_uses_one_guarded_delete_operation_without_a_preflight_scan(self):
+        start = PANEL.index("private void DeleteConfirm(CustomMapSave target)")
+        end = PANEL.index("public bool SaveCurrMap()", start)
+        body = PANEL[start:end]
+        self.assertIn("DeleteCustomMapFile(target, out string reason)", body)
+        self.assertNotIn("GetCustomMapReference(target)", body)
 
     def test_only_custom_yard_slots_are_considered_for_custom_map_references(self):
         body = method_body("private bool TryGetCustomMapReference(CustomMapSave map")

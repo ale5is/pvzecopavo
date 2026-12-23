@@ -3621,12 +3621,12 @@ Assets/Scripts/01_Gameplay/World/Crater.cs,Assets/Scripts/01_Gameplay/World/MapB
 Assets/Scripts/01_Gameplay/World/Crater.cs,Assets/Scripts/01_Gameplay/World/MapManager.cs,singleton-reference,MapManager,1,22
 Assets/Scripts/01_Gameplay/World/Crater.cs,Assets/Scripts/01_Gameplay/World/MapManager.cs,type-reference,MapManager,1,
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/00_Core/AudioConf.cs,type-reference,AudioConf,2,
-Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/00_Core/AudioManager.cs,singleton-reference,AudioManager,2,222;361
+Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/00_Core/AudioManager.cs,singleton-reference,AudioManager,2,222;338
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/00_Core/AudioManager.cs,type-reference,AudioManager,2,
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/00_Core/CameraControl.cs,singleton-reference,CameraControl,1,167
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/00_Core/CameraControl.cs,type-reference,CameraControl,1,
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/00_Core/GameConf.cs,type-reference,GameConf,1,
-Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/00_Core/GameManager.cs,singleton-reference,GameManager,7,59;116;167;222;249;291;361
+Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/00_Core/GameManager.cs,singleton-reference,GameManager,7,59;116;167;222;249;268;338
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/00_Core/GameManager.cs,type-reference,GameManager,7,
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/00_Core/UIManager.cs,singleton-reference,UIManager,2,222;249
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/00_Core/UIManager.cs,type-reference,UIManager,2,
@@ -3636,7 +3636,7 @@ Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/01_Gameplay/Wo
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/01_Gameplay/World/Grid.cs,type-reference,Grid,1,
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/01_Gameplay/World/ICustomMapPanelView.cs,type-reference,ICustomMapPanelView,1,
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/01_Gameplay/World/MapBase.cs,type-reference,MapBase,2,
-Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/01_Gameplay/World/MapManager.cs,singleton-reference,MapManager,2,167;291
+Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/01_Gameplay/World/MapManager.cs,singleton-reference,MapManager,2,167;268
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/01_Gameplay/World/MapManager.cs,type-reference,MapManager,2,
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/01_Gameplay/World/SkyManager.cs,singleton-reference,SkyManager,1,167
 Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs,Assets/Scripts/01_Gameplay/World/SkyManager.cs,type-reference,SkyManager,1,

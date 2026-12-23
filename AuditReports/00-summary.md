@@ -49,7 +49,7 @@ Read-only Python audit; no Unity Editor or project assets modified.
 
 ## Additional architecture closure indexes
 - Unity serialized field candidates: 2451
-- Public/protected method callsite candidates: 2887
+- Public/protected method callsite candidates: 2888
 - Type inheritance/interface declarations: 835
 - Potential expensive operations inside Update/FixedUpdate/LateUpdate: 38
 - These are static navigation aids; public call counts do not prove dead code and frame candidates do not prove performance regressions.

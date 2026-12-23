@@ -1425,11 +1425,21 @@ public class GameManager : MonoBehaviour
 
     public bool DeleteCustomMapFile(CustomMapSave map)
     {
+        return DeleteCustomMapFile(map, out _);
+    }
+
+    public bool DeleteCustomMapFile(CustomMapSave map, out string reason)
+    {
+        reason = string.Empty;
         if (map == null)
+        {
+            reason = "invalid custom map";
             return false;
+        }
 
         if (!TryGetCustomMapReference(map, out string referencingLevel))
         {
+            reason = "custom-level references could not be verified";
             Debug.LogWarning(
                 "[GameManager] Cannot delete custom map '" + map.MapName +
                 "' because custom-level references could not be verified."
@@ -1439,6 +1449,7 @@ public class GameManager : MonoBehaviour
 
         if (!string.IsNullOrEmpty(referencingLevel))
         {
+            reason = referencingLevel;
             Debug.LogWarning(
                 "[GameManager] Cannot delete custom map '" +
                 map.MapName + "' because custom level '" +
@@ -1447,11 +1458,14 @@ public class GameManager : MonoBehaviour
             return false;
         }
 
-        return DeleteManagedCustomContentFile(
+        bool deleted = DeleteManagedCustomContentFile(
             map.SavePath,
             "maps",
             "custom map"
         );
+        if (!deleted)
+            reason = "custom map file could not be deleted from the managed folder";
+        return deleted;
     }
 
     public bool DeleteCustomLevelFile(CustomLevelSave level)

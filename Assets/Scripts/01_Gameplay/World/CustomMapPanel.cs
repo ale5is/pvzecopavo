@@ -251,34 +251,11 @@ public class CustomMapPanel : MonoBehaviour
         if (target == null || GameManager.Instance == null)
             return;
 
-        string referencingLevel =
-            GameManager.Instance.GetCustomMapReference(target);
-        if (!string.IsNullOrEmpty(referencingLevel))
+        if (!GameManager.Instance.DeleteCustomMapFile(target, out string reason))
         {
-            if (UIManager.Instance != null &&
-                UIManager.Instance.ConfirmPanelPresentation != null)
-            {
-                UIManager.Instance.ConfirmPanelPresentation.InitEvent(
-                    () => { },
-                    "No se puede eliminar este mapa",
-                    "El nivel personalizado '" + referencingLevel +
-                    "' todavía utiliza este mapa. Cambia ese nivel antes de eliminarlo.",
-                    ""
-                );
-            }
-            else
-            {
-                Debug.LogWarning(
-                    "[CustomMapPanel] The selected custom map is referenced by '" +
-                    referencingLevel + "'."
-                );
-            }
-            return;
-        }
-
-        if (!GameManager.Instance.DeleteCustomMapFile(target))
-        {
-            Debug.LogWarning("[CustomMapPanel] The custom map could not be deleted from the managed content folder.");
+            if (UIManager.Instance != null && UIManager.Instance.ConfirmPanelPresentation != null)
+                UIManager.Instance.ConfirmPanelPresentation.InitEvent(() => { }, "No se puede eliminar este mapa", "No se pudo eliminar el mapa: " + reason, "");
+            Debug.LogWarning("[CustomMapPanel] The custom map could not be deleted: " + reason);
             return;
         }
 
