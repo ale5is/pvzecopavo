@@ -76,6 +76,7 @@ on:
       - "Tools/test_battle_roster_presentation_port.py"
       - "Tools/test_lv_start_effect_presentation_port.py"
       - "Tools/test_choose_save_presentation_port.py"
+      - "Tools/test_set_panel_presentation_migration.py"
       - "Tools/test_stats_recorder_service.py"
       - "Tools/test_bullet_portal_sorting.py"
       - "Tools/test_bullet_pult_world_ground_threshold.py"

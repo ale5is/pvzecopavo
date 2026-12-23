@@ -166,11 +166,6 @@ public class SetPanel : MonoBehaviour
         RefreshMaximumPerformanceUI();
     }
 
-    private void Update()
-    {
-        SyncFullScreenState();
-    }
-
     public void SyncFullScreenState()
     {
         // Unity handles Alt+Enter in the standalone player. Keep the settings

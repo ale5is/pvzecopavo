@@ -93,6 +93,13 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
         self.assertIn("UIManager.Instance.SetPanel", (ROOT / "Assets/Scripts/05_UI/SeedBank.cs").read_text(encoding="utf-8"))
         self.assertNotRegex("\n".join(p.read_text(encoding="utf-8", errors="replace") for p in (ROOT / "Assets/Scripts").rglob("*.cs")), r"UIManager\.Instance\.SetPanel\s*=")
 
+    def test_fullscreen_state_has_one_player_level_polling_owner(self):
+        manager_source = (ROOT / "Assets/Scripts/00_Core/UIManager.cs").read_text(encoding="utf-8")
+        self.assertNotRegex(self.controller, r"(?m)^\s*private\s+void\s+Update\s*\(")
+        self.assertIn("SetPanel?.SyncFullScreenState();", manager_source)
+        self.assertIn("SetPanel can be under an inactive settings root", manager_source)
+        self.assertIn("if (Application.isMobilePlatform)", self.controller)
+
     def test_all_thirty_one_persistent_events_still_target_the_original_controller(self):
         methods = re.findall(
             r"(?ms)^      - m_Target: \{fileID: 6204\}\r?\n"
