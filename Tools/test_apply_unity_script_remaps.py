@@ -96,6 +96,49 @@ class RemapTests(unittest.TestCase):
         self.assertFalse(changed)
         self.assertEqual(len(errors), 1)
 
+    def test_light2d_animation_bindings_remap_exactly_and_idempotently(self):
+        for path, expected_count in TOOL.LIGHT2D_ANIMATION_TARGET_COUNTS.items():
+            with self.subTest(path=path):
+                source_path = TOOL.ROOT / path
+                source = source_path.read_text(encoding="utf-8")
+                updated, matched, errors = TOOL.transform_animation_yaml(source, path)
+                self.assertFalse(errors)
+                self.assertEqual(matched, expected_count)
+                self.assertNotIn(TOOL.OLD_LIGHT2D_GUID, updated)
+                self.assertEqual(
+                    updated.count(TOOL.LIGHT2D_GUID),
+                    source.count(TOOL.LIGHT2D_GUID) + source.count(TOOL.OLD_LIGHT2D_GUID),
+                )
+                self.assertEqual(updated.count("fileID: 11500000, guid: " + TOOL.LIGHT2D_GUID), expected_count)
+                expected_text = TOOL.ANIMATION_SCRIPT_LINE.sub(
+                    lambda match: (
+                        match.group(1) + "11500000" + match.group(3) + TOOL.LIGHT2D_GUID + match.group(5)
+                        if match.group(4).lower() == TOOL.OLD_LIGHT2D_GUID
+                        else match.group(0)
+                    ),
+                    source,
+                )
+                self.assertEqual(updated, expected_text)
+                second_pass, second_count, second_errors = TOOL.transform_animation_yaml(updated, path)
+                self.assertEqual(second_pass, updated)
+                self.assertEqual(second_count, expected_count)
+                self.assertFalse(second_errors)
+
+    def test_light2d_animation_remap_rejects_unexpected_old_file_id(self):
+        source = "script: {fileID: 123, guid: " + TOOL.OLD_LIGHT2D_GUID + ", type: 3}\n"
+        updated, matched, errors = TOOL.transform_animation_yaml(
+            source, "Assets/AnimationClip/Boom.anim"
+        )
+        self.assertEqual(updated, source)
+        self.assertEqual(matched, 0)
+        self.assertTrue(any("unexpected obsolete Light2D animation binding fileID=123" in error for error in errors))
+
+    def test_no_obsolete_light2d_guid_remains_in_assets(self):
+        for asset in TOOL.ASSETS.rglob("*"):
+            if asset.is_file() and asset.suffix.lower() in {".anim", ".prefab", ".unity"}:
+                with self.subTest(asset=asset.relative_to(TOOL.ROOT).as_posix()):
+                    self.assertNotIn(TOOL.OLD_LIGHT2D_GUID, asset.read_text(encoding="utf-8", errors="replace"))
+
     def test_unrelated_component_is_unchanged(self):
         source = (
             "--- !u!114 &12345\nMonoBehaviour:\n"

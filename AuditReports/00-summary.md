@@ -20,7 +20,7 @@ Read-only Python audit; no Unity Editor or project assets modified.
 - Scene root GameObjects: 36
 - Serialized GUID references: 17545
 - Non-built-in GUID references not resolved within Assets: 1963
-- Unique non-built-in unresolved GUIDs: 113
+- Unique non-built-in unresolved GUIDs: 112
 - UnityEvent persistent-call candidates: 186
 - UnityEvent methods not found on resolved target scripts: 0
 - MonoBehaviour script GUIDs not resolved within Assets (may be package scripts): 1709

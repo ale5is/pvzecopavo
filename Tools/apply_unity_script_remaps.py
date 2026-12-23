@@ -2,7 +2,8 @@
 """Deterministic, opt-in Unity YAML script-reference repair.
 
 Default mode is read-only. Pass --apply only after reviewing the dry-run report.
-Only m_Script lines are changed; component anchors and serialized payloads remain intact.
+Only exact m_Script and AnimationClip script-binding references are changed;
+component anchors, curve data and serialized payloads remain intact.
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ LIGHT2D_GUID = "073797afb82c5a1438f328866b10b3f0"
 OLD_LIGHT2D_GUID = "c88ab7b37c4f350242674d2efd621c19"
 OLD_LIGHT2D_FILE_ID = "796348501"
 SCRIPT_LINE = re.compile(r"(?m)^([ \t]*m_Script:[ \t]*\{fileID:[ \t]*)(-?\d+)(,[ \t]*guid:[ \t]*)([0-9a-fA-F]{32})(,[ \t]*type:[ \t]*\d+[ \t]*\})[ \t]*$")
+ANIMATION_SCRIPT_LINE = re.compile(r"(?m)^([ \t]*script:[ \t]*\{fileID:[ \t]*)(-?\d+)(,[ \t]*guid:[ \t]*)([0-9a-fA-F]{32})(,[ \t]*type:[ \t]*\d+[ \t]*\})[ \t]*$")
 BLOCKS = re.compile(r"(?m)^--- !u!114 &(-?\d+)(?: stripped)?\s*$")
 
 LIGHT2D_TARGETS = {
@@ -30,6 +32,17 @@ LIGHT2D_TARGETS = {
         "114009931292380359", "114799762105739359"
     },
     "Assets/GameObject/Zombie_digger.prefab": {"114808113985169905"},
+}
+
+LIGHT2D_ANIMATION_TARGET_COUNTS = {
+    "Assets/AnimationClip/Boom.anim": 6,
+    "Assets/AnimationClip/Doom_Normal.anim": 2,
+    "Assets/AnimationClip/EnergyBall.anim": 6,
+    "Assets/AnimationClip/Fire.anim": 4,
+    "Assets/AnimationClip/FirePeaDead.anim": 6,
+    "Assets/AnimationClip/FirePeaShark.anim": 6,
+    "Assets/AnimationClip/PlanternLgiht.anim": 6,
+    "Assets/AnimationClip/Shark.anim": 6,
 }
 
 
@@ -144,6 +157,38 @@ def transform_yaml(text: str, path: str, mapping: dict):
     return text, changed, errors
 
 
+def transform_animation_yaml(text: str, path: str):
+    """Remap only obsolete Light2D MonoScript references in animation bindings."""
+    replacements, errors = [], []
+    matched = 0
+    for match in ANIMATION_SCRIPT_LINE.finditer(text):
+        file_id, guid = match.group(2), match.group(4).lower()
+        if guid == LIGHT2D_GUID and file_id == "11500000":
+            matched += 1
+            continue
+        if guid != OLD_LIGHT2D_GUID:
+            continue
+        if file_id != OLD_LIGHT2D_FILE_ID:
+            errors.append(
+                f"{path}: unexpected obsolete Light2D animation binding fileID={file_id}"
+            )
+            continue
+        replacement = (
+            match.group(1) + "11500000" + match.group(3) + LIGHT2D_GUID + match.group(5)
+        )
+        replacements.append((match.start(), match.end(), replacement))
+        matched += 1
+
+    expected = LIGHT2D_ANIMATION_TARGET_COUNTS.get(path, 0)
+    if matched != expected:
+        errors.append(
+            f"{path}: expected {expected} Light2D animation bindings, found {matched}"
+        )
+    for start, finish, replacement in reversed(replacements):
+        text = text[:start] + replacement + text[finish:]
+    return text, matched, errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true", help="write changes; default is dry-run")
@@ -158,7 +203,7 @@ def main():
     })
     candidates.update(ROOT / path for path in LIGHT2D_TARGETS)
 
-    total_debug, total_light, errors, changed_files = 0, 0, [], []
+    total_debug, total_light, total_light_animation, errors, changed_files = 0, 0, 0, [], []
     for file_path in sorted(candidates):
         if not file_path.is_file():
             errors.append(f"Required prefab missing: {file_path.relative_to(ROOT)}")
@@ -177,6 +222,14 @@ def main():
         if after != before:
             changed_files.append((file_path, after))
         print(f"{rel}: {len(changed)} component references matched")
+    for file_path in sorted((ASSETS / "AnimationClip").glob("*.anim")):
+        rel = file_path.relative_to(ROOT).as_posix()
+        before = file_path.read_text(encoding="utf-8")
+        after, matched, animation_errors = transform_animation_yaml(before, rel)
+        errors.extend(animation_errors)
+        total_light_animation += matched
+        if after != before:
+            changed_files.append((file_path, after))
     expected_debug = sum(
         item["count"]
         for entry in json.loads(MAP_PATH.read_text(encoding="utf-8"))["synthetic_guids"].values()
@@ -186,17 +239,26 @@ def main():
         errors.append(f"DebugUI count mismatch: expected {expected_debug}, found {total_debug}")
     if total_light != 6:
         errors.append(f"Light2D count mismatch: expected 6, found {total_light}")
-    print(f"\nSummary: DebugUI={total_debug}/{expected_debug}, Light2D={total_light}/6")
+    expected_light_animation = sum(LIGHT2D_ANIMATION_TARGET_COUNTS.values())
+    if total_light_animation != expected_light_animation:
+        errors.append(
+            f"Light2D animation binding count mismatch: expected {expected_light_animation}, found {total_light_animation}"
+        )
+    print(
+        f"\nSummary: DebugUI={total_debug}/{expected_debug}, "
+        f"Light2D={total_light}/6, Light2D animation bindings="
+        f"{total_light_animation}/{expected_light_animation}"
+    )
     if errors:
         for error in errors:
             print("ERROR:", error, file=sys.stderr)
         return 2
     if not args.apply:
-        print(f"DRY RUN: {len(changed_files)} prefab files would be updated; no files written.")
+        print(f"DRY RUN: {len(changed_files)} asset files would be updated; no files written.")
         return 0
     for file_path, content in changed_files:
         file_path.write_text(content, encoding="utf-8", newline="")
-    print(f"APPLIED: updated {len(changed_files)} prefab files.")
+    print(f"APPLIED: updated {len(changed_files)} asset files.")
     return 0
 
 
