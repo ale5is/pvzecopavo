@@ -62,13 +62,13 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
         self.assertIn("!string.Equals(currentLegacyHash, migratedLegacyHash", body)
         self.assertIn("string.Equals(migratedLegacyHash, migratedCanonicalHash", body)
         self.assertIn("if (preferUpdatedLegacyMain)", body)
-        self.assertIn("legacyBackupTime > legacyMarkerTime", body)
-        self.assertIn("preferUpdatedLegacyBackup = canonicalUnchanged", body)
+        self.assertIn("legacyBackupChanged", body)
+        self.assertIn("currentLegacyBackupHash", body)
+        self.assertIn("if (preferUpdatedLegacyMain && preferUpdatedLegacyBackup)", body)
         self.assertIn("out string validMarkerPath", STORE)
         self.assertIn("validMarkerPath = candidates[i]", marker_reader)
-        self.assertIn("File.GetLastWriteTimeUtc(validMarkerPath)", body)
-        self.assertIn("legacyMainTime >= legacyBackupTime", body)
         self.assertIn("legacyBackupTime > legacyMainTime", body)
+        self.assertIn("allowLegacyMainFallback = true", body)
         self.assertIn("(isLegacyBackupCandidate && !preferUpdatedLegacyBackup)", body)
         self.assertIn("(isLegacyMainCandidate && skipLegacyMain)", body)
         self.assertIn('BuildV2Marker(ComputeFileHash(legacyFile), ComputeFileHash(canonicalFile))', body)
@@ -119,6 +119,9 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
             "New legacy backup created by a downgraded app was ignored by marker v2.",
             "A corrupt newer marker hid a valid older marker backup from downgrade recovery.",
             "Valid marker backup was not restored before replacing the corrupt primary.",
+            "A stale legacy backup matching the migration baseline overrode a changed legacy main file.",
+            "A changed legacy backup with a marker timestamp tie was ignored.",
+            "Legacy main did not win an equal-timestamp tie when both legacy candidates changed.",
             "Canonical save with only a migration-marker backup failed.",
             "Save discarded the migration baseline when only the marker backup existed.",
             "Statistics written by an older version were ignored after upgrading again.",

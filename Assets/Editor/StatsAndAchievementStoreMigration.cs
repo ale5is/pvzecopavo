@@ -149,6 +149,41 @@ public static class StatsAndAchievementStoreMigration
             Require(File.ReadAllText(legacyBackupMarker).StartsWith("v2|", StringComparison.Ordinal),
                 "Valid marker backup was not restored before replacing the corrupt primary.");
 
+            StatsAndAcvSave newerLegacyMain = CreateStats(21, 23);
+            DateTime staleBackupTime = DateTime.UtcNow.AddSeconds(-4);
+            File.WriteAllText(legacyFile,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(newerLegacyMain), GameManager.keyChars));
+            File.WriteAllText(legacyBackupPath,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(CreateStats(18, 20)), GameManager.keyChars));
+            File.SetLastWriteTimeUtc(legacyFile, staleBackupTime.AddSeconds(-1));
+            File.SetLastWriteTimeUtc(legacyBackupPath, staleBackupTime.AddSeconds(1));
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 21, 23),
+                "A stale legacy backup matching the migration baseline overrode a changed legacy main file.");
+
+            StatsAndAcvSave changedBackupWithTimestampTie = CreateStats(24, 25);
+            DateTime markerTimestampTie = File.GetLastWriteTimeUtc(legacyBackupMarker);
+            File.WriteAllText(legacyBackupPath,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(changedBackupWithTimestampTie), GameManager.keyChars));
+            File.SetLastWriteTimeUtc(legacyBackupPath, markerTimestampTie);
+            File.SetLastWriteTimeUtc(legacyFile, markerTimestampTie.AddSeconds(-5));
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 24, 25),
+                "A changed legacy backup with a marker timestamp tie was ignored.");
+
+            StatsAndAcvSave tiedLegacyMain = CreateStats(26, 27);
+            StatsAndAcvSave tiedLegacyBackup = CreateStats(28, 29);
+            DateTime candidateTimestampTie = DateTime.UtcNow.AddSeconds(-3);
+            File.WriteAllText(legacyFile,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(tiedLegacyMain), GameManager.keyChars));
+            File.WriteAllText(legacyBackupPath,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(tiedLegacyBackup), GameManager.keyChars));
+            File.SetLastWriteTimeUtc(legacyFile, candidateTimestampTie);
+            File.SetLastWriteTimeUtc(legacyBackupPath, candidateTimestampTie);
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 26, 27),
+                "Legacy main did not win an equal-timestamp tie when both legacy candidates changed.");
+
             StatsAndAcvSave changedLegacy = CreateStats(17, 19);
             StatsAndAcvSave newerCanonical = CreateStats(23, 29);
             File.Copy(legacyBackupMarker, legacyBackupMarker + ".bak", true);

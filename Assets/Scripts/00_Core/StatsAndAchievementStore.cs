@@ -33,7 +33,7 @@ public static class StatsAndAchievementStore
                 legacyBackupMigrationMarker,
                 out string migratedLegacyHash,
                 out string migratedCanonicalHash,
-                out string validMarkerPath))
+                out _))
             {
                 bool legacyHashAvailable = !File.Exists(legacyFile);
                 string currentLegacyHash = string.Empty;
@@ -47,6 +47,21 @@ public static class StatsAndAchievementStore
                     catch (System.Exception exception)
                     {
                         Debug.LogWarning("[GameManager] Could not verify legacy statistics snapshot: " + exception.Message);
+                    }
+                }
+                string legacyBackupFile = legacyFile + ".bak";
+                bool legacyBackupHashAvailable = !File.Exists(legacyBackupFile);
+                string currentLegacyBackupHash = string.Empty;
+                if (File.Exists(legacyBackupFile))
+                {
+                    try
+                    {
+                        currentLegacyBackupHash = ComputeFileHash(legacyBackupFile);
+                        legacyBackupHashAvailable = true;
+                    }
+                    catch (System.Exception exception)
+                    {
+                        Debug.LogWarning("[GameManager] Could not verify legacy statistics backup snapshot: " + exception.Message);
                     }
                 }
                 bool canonicalHashAvailable = !File.Exists(canonicalFile);
@@ -69,21 +84,25 @@ public static class StatsAndAchievementStore
                         : string.Equals(migratedLegacyHash, migratedCanonicalHash, System.StringComparison.OrdinalIgnoreCase));
                 bool legacyChanged = legacyHashAvailable && File.Exists(legacyFile) &&
                     !string.Equals(currentLegacyHash, migratedLegacyHash, System.StringComparison.OrdinalIgnoreCase);
+                bool legacyBackupChanged = legacyBackupHashAvailable && File.Exists(legacyBackupFile) &&
+                    !string.Equals(currentLegacyBackupHash, migratedLegacyHash, System.StringComparison.OrdinalIgnoreCase);
                 preferUpdatedLegacyMain = canonicalUnchanged && legacyChanged;
+                preferUpdatedLegacyBackup = canonicalUnchanged && legacyBackupChanged;
+                if (preferUpdatedLegacyMain && preferUpdatedLegacyBackup)
+                {
+                    DateTime legacyMainTime = File.GetLastWriteTimeUtc(legacyFile);
+                    DateTime legacyBackupTime = File.GetLastWriteTimeUtc(legacyBackupFile);
+                    if (legacyBackupTime > legacyMainTime)
+                        preferUpdatedLegacyMain = false;
+                    else
+                        preferUpdatedLegacyBackup = true;
+                }
                 allowLegacyMainFallback = canonicalUnchanged && legacyHashAvailable && File.Exists(legacyFile) &&
                     string.Equals(currentLegacyHash, migratedLegacyHash, System.StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(migratedLegacyHash, migratedCanonicalHash, System.StringComparison.OrdinalIgnoreCase);
-                DateTime markerTime = File.GetLastWriteTimeUtc(validMarkerPath);
-                DateTime legacyMainTime = File.Exists(legacyFile)
-                    ? File.GetLastWriteTimeUtc(legacyFile)
-                    : DateTime.MinValue;
-                DateTime legacyBackupTime = File.Exists(legacyFile + ".bak")
-                    ? File.GetLastWriteTimeUtc(legacyFile + ".bak")
-                    : DateTime.MinValue;
-                preferUpdatedLegacyBackup = canonicalUnchanged &&
-                    legacyBackupTime > markerTime && legacyBackupTime > legacyMainTime;
-                if (preferUpdatedLegacyBackup)
-                    preferUpdatedLegacyMain = false;
+                if (canonicalUnchanged && legacyChanged && legacyBackupChanged &&
+                    preferUpdatedLegacyBackup && !preferUpdatedLegacyMain)
+                    allowLegacyMainFallback = true;
             }
             else if (TryReadLegacyMarkerTimestamp(legacyBackupMigrationMarker, out DateTime legacyMarkerTime))
             {
@@ -116,23 +135,15 @@ public static class StatsAndAchievementStore
         };
         if (preferUpdatedLegacyMain)
         {
-            candidates = new[]
-            {
-                legacyFile,
-                canonicalFile,
-                canonicalFile + ".bak",
-                legacyFile + ".bak"
-            };
+            candidates = preferUpdatedLegacyBackup
+                ? new[] { legacyFile, legacyFile + ".bak", canonicalFile, canonicalFile + ".bak" }
+                : new[] { legacyFile, canonicalFile, canonicalFile + ".bak", legacyFile + ".bak" };
         }
         else if (preferUpdatedLegacyBackup)
         {
-            candidates = new[]
-            {
-                legacyFile + ".bak",
-                canonicalFile,
-                canonicalFile + ".bak",
-                legacyFile
-            };
+            candidates = legacyChanged
+                ? new[] { legacyFile + ".bak", legacyFile, canonicalFile, canonicalFile + ".bak" }
+                : new[] { legacyFile + ".bak", canonicalFile, canonicalFile + ".bak", legacyFile };
         }
         else if (allowLegacyMainFallback)
         {

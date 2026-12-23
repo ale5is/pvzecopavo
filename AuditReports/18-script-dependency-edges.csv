@@ -1373,7 +1373,7 @@ Assets/Editor/StartSceneManagerPresentationMigrationTests.cs,Assets/Editor/Start
 Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/FixedInfo.cs,type-reference,FixedInfo,1,
 Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/GameManager.cs,type-reference,GameManager,4,
 Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/MyTool.cs,type-reference,MyTool,1,
-Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.Decrypt,1,315
+Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.Decrypt,1,350
 Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.Encrypt,1,50
 Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,type-reference,ProfileStorageService,2,
 Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/StatsAndAchievementStore.cs,static-type-call,StatsAndAchievementStore.Load,2,34;50
@@ -1886,9 +1886,9 @@ Assets/Scripts/00_Core/StatsAndAchievementStore.cs,Assets/Scripts/00_Core/FixedI
 Assets/Scripts/00_Core/StatsAndAchievementStore.cs,Assets/Scripts/00_Core/GameManager.cs,type-reference,GameManager,5,
 Assets/Scripts/00_Core/StatsAndAchievementStore.cs,Assets/Scripts/00_Core/MyTool.cs,type-reference,MyTool,1,
 Assets/Scripts/00_Core/StatsAndAchievementStore.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.Decrypt,1,16
-Assets/Scripts/00_Core/StatsAndAchievementStore.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.Encrypt,2,16;392
-Assets/Scripts/00_Core/StatsAndAchievementStore.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.IsValidProfileDirectory,2,16;392
-Assets/Scripts/00_Core/StatsAndAchievementStore.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.TryWriteFile,3,16;339;392
+Assets/Scripts/00_Core/StatsAndAchievementStore.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.Encrypt,2,16;403
+Assets/Scripts/00_Core/StatsAndAchievementStore.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.IsValidProfileDirectory,2,16;403
+Assets/Scripts/00_Core/StatsAndAchievementStore.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.TryWriteFile,3,16;350;403
 Assets/Scripts/00_Core/StatsAndAchievementStore.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,type-reference,ProfileStorageService,3,
 Assets/Scripts/00_Core/StatsAndAchievementStore.cs,Assets/Scripts/04_Save/Models/StatsAndAcvSave.cs,type-reference,StatsAndAcvSave,1,
 Assets/Scripts/00_Core/StatsManager.cs,Assets/Scripts/00_Core/IStatsManagerView.cs,type-reference,IStatsManagerView,1,
