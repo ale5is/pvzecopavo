@@ -1209,8 +1209,8 @@ Assets/Scripts/05_UI/SetPanel.cs,isDisFrame,bool,public,,public-field-candidate,
 Assets/Scripts/05_UI/SetPanel.cs,OpenQuickChat,bool,public,,public-field-candidate,36,
 Assets/Scripts/05_UI/SetPanel.cs,IsMaxPerformance,bool,public,,public-field-candidate,48,
 Assets/Scripts/05_UI/SetPanel.cs,NormalQualityLevel,int,public,,public-field-candidate,49,
-Assets/Scripts/05_UI/SetPanel.cs,ResolutionWidth,int,public,,public-field-candidate,1091,
-Assets/Scripts/05_UI/SetPanel.cs,ResolutionHeight,int,public,,public-field-candidate,1092,
+Assets/Scripts/05_UI/SetPanel.cs,ResolutionWidth,int,public,,public-field-candidate,1086,
+Assets/Scripts/05_UI/SetPanel.cs,ResolutionHeight,int,public,,public-field-candidate,1087,
 Assets/Scripts/05_UI/SetPanelViewAdapter.cs,musicSlider,Slider,private,,SerializeField,9,[SerializeField]
 Assets/Scripts/05_UI/SetPanelViewAdapter.cs,soundSlider,Slider,private,,SerializeField,10,[SerializeField]
 Assets/Scripts/05_UI/SetPanelViewAdapter.cs,continueText,Text,private,,SerializeField,11,[SerializeField]

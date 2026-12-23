@@ -388,7 +388,7 @@ Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,6557,1,16,0,0,0,2,0
 Assets/Scripts/05_UI/SeedCChangePage.cs,1967,1,4,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/05_UI/SeedCChangePageViewAdapter.cs,920,1,1,0,0,0,0,0,0,0,0,1,1
 Assets/Scripts/05_UI/SeedChooser.cs,16100,1,24,5,0,0,0,0,0,0,0,2,1
-Assets/Scripts/05_UI/SetPanel.cs,35581,1,63,3,0,1,0,0,0,0,7,7,0
+Assets/Scripts/05_UI/SetPanel.cs,35511,1,62,2,0,1,0,0,0,0,7,7,0
 Assets/Scripts/05_UI/SetPanelViewAdapter.cs,1232,1,0,0,0,0,0,0,0,0,0,0,10
 Assets/Scripts/05_UI/Shovel.cs,8941,1,13,3,0,0,0,0,1,0,0,0,0
 Assets/Scripts/05_UI/ShovelViewAdapter.cs,1300,1,5,0,0,0,0,0,0,0,0,0,1

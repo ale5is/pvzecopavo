@@ -12,7 +12,7 @@ Read-only Python audit; no Unity Editor or project assets modified.
 - Shader files: 56
 - Meta files: 6936
 - C# source files indexed: 796
-- Script call-site records: 6810
+- Script call-site records: 6809
 - AnimationEvent count: 427
 - AnimationEvent names without same-name method candidate: 0
 - Prefab GameObjects mapped: 4060
