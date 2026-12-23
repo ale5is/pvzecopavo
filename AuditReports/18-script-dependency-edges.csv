@@ -1373,7 +1373,7 @@ Assets/Editor/StartSceneManagerPresentationMigrationTests.cs,Assets/Editor/Start
 Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/FixedInfo.cs,type-reference,FixedInfo,1,
 Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/GameManager.cs,type-reference,GameManager,4,
 Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/MyTool.cs,type-reference,MyTool,1,
-Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.Decrypt,1,350
+Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.Decrypt,1,382
 Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.Encrypt,1,50
 Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,type-reference,ProfileStorageService,2,
 Assets/Editor/StatsAndAchievementStoreMigration.cs,Assets/Scripts/00_Core/StatsAndAchievementStore.cs,static-type-call,StatsAndAchievementStore.Load,2,34;50

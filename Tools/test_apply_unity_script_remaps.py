@@ -97,13 +97,15 @@ class RemapTests(unittest.TestCase):
         self.assertEqual(len(errors), 1)
 
     def test_light2d_animation_bindings_remap_exactly_and_idempotently(self):
+        mapping = TOOL.load_mapping()
         for path, expected_count in TOOL.LIGHT2D_ANIMATION_TARGET_COUNTS.items():
             with self.subTest(path=path):
                 source_path = TOOL.ROOT / path
                 source = source_path.read_text(encoding="utf-8")
-                updated, matched, errors = TOOL.transform_animation_yaml(source, path)
+                updated, matched, debug_matched, errors = TOOL.transform_animation_yaml(source, path, mapping)
                 self.assertFalse(errors)
                 self.assertEqual(matched, expected_count)
+                self.assertEqual(debug_matched, 0)
                 self.assertNotIn(TOOL.OLD_LIGHT2D_GUID, updated)
                 self.assertEqual(
                     updated.count(TOOL.LIGHT2D_GUID),
@@ -111,33 +113,82 @@ class RemapTests(unittest.TestCase):
                 )
                 self.assertEqual(updated.count("fileID: 11500000, guid: " + TOOL.LIGHT2D_GUID), expected_count)
                 expected_text = TOOL.ANIMATION_SCRIPT_LINE.sub(
-                    lambda match: (
-                        match.group(1) + "11500000" + match.group(3) + TOOL.LIGHT2D_GUID + match.group(5)
-                        if match.group(4).lower() == TOOL.OLD_LIGHT2D_GUID
-                        else match.group(0)
-                    ),
+                    lambda match: self._expected_animation_script_line(match, mapping),
                     source,
                 )
                 self.assertEqual(updated, expected_text)
-                second_pass, second_count, second_errors = TOOL.transform_animation_yaml(updated, path)
+                second_pass, second_count, second_debug_count, second_errors = TOOL.transform_animation_yaml(updated, path, mapping)
                 self.assertEqual(second_pass, updated)
                 self.assertEqual(second_count, expected_count)
+                self.assertEqual(second_debug_count, 0)
                 self.assertFalse(second_errors)
+
+    @staticmethod
+    def _expected_animation_script_line(match, mapping):
+        guid, file_id = match.group(4).lower(), match.group(2)
+        if guid == TOOL.OLD_LIGHT2D_GUID and file_id == TOOL.OLD_LIGHT2D_FILE_ID:
+            new_guid = TOOL.LIGHT2D_GUID
+        else:
+            new_guid = mapping.get((guid, file_id))
+        if new_guid:
+            return match.group(1) + "11500000" + match.group(3) + new_guid + match.group(5)
+        return match.group(0)
+
+    def test_debugui_animation_bindings_remap_by_synthetic_file_id(self):
+        mapping = TOOL.load_mapping()
+        for path, expected_count in TOOL.DEBUGUI_ANIMATION_TARGET_COUNTS.items():
+            with self.subTest(path=path):
+                source = "\n".join(
+                    "script: {fileID: -765806418, guid: d3e719b59ab71ba3f6b398058c866280, type: 3}"
+                    for _ in range(expected_count)
+                ) + "\n"
+                updated, light_count, debug_count, errors = TOOL.transform_animation_yaml(source, path, mapping)
+                self.assertFalse(errors)
+                self.assertEqual(light_count, 0)
+                self.assertEqual(debug_count, expected_count)
+                self.assertNotIn("d3e719b59ab71ba3f6b398058c866280", updated)
+                self.assertEqual(
+                    updated.count("guid: fe87c0e1cc204ed48ad3b37840f39efc"),
+                    expected_count,
+                )
+                expected_text = TOOL.ANIMATION_SCRIPT_LINE.sub(
+                    lambda match: self._expected_animation_script_line(match, mapping),
+                    source,
+                )
+                self.assertEqual(updated, expected_text)
+                second_pass, second_light, second_debug, second_errors = TOOL.transform_animation_yaml(updated, path, mapping)
+                self.assertEqual(second_pass, updated)
+                self.assertEqual(second_light, 0)
+                self.assertEqual(second_debug, expected_count)
+                self.assertFalse(second_errors)
+
+                actual_source = (TOOL.ROOT / path).read_text(encoding="utf-8")
+                actual_updated, actual_light, actual_debug, actual_errors = TOOL.transform_animation_yaml(
+                    actual_source, path, mapping
+                )
+                self.assertEqual(actual_updated, actual_source)
+                self.assertEqual(actual_light, 0)
+                self.assertEqual(actual_debug, expected_count)
+                self.assertFalse(actual_errors)
 
     def test_light2d_animation_remap_rejects_unexpected_old_file_id(self):
         source = "script: {fileID: 123, guid: " + TOOL.OLD_LIGHT2D_GUID + ", type: 3}\n"
-        updated, matched, errors = TOOL.transform_animation_yaml(
-            source, "Assets/AnimationClip/Boom.anim"
+        updated, matched, debug_matched, errors = TOOL.transform_animation_yaml(
+            source, "Assets/AnimationClip/Boom.anim", TOOL.load_mapping()
         )
         self.assertEqual(updated, source)
         self.assertEqual(matched, 0)
+        self.assertEqual(debug_matched, 0)
         self.assertTrue(any("unexpected obsolete Light2D animation binding fileID=123" in error for error in errors))
 
-    def test_no_obsolete_light2d_guid_remains_in_assets(self):
+    def test_no_obsolete_script_guids_remain_in_assets(self):
         for asset in TOOL.ASSETS.rglob("*"):
             if asset.is_file() and asset.suffix.lower() in {".anim", ".prefab", ".unity"}:
                 with self.subTest(asset=asset.relative_to(TOOL.ROOT).as_posix()):
-                    self.assertNotIn(TOOL.OLD_LIGHT2D_GUID, asset.read_text(encoding="utf-8", errors="replace"))
+                    contents = asset.read_text(encoding="utf-8", errors="replace")
+                    self.assertNotIn(TOOL.OLD_LIGHT2D_GUID, contents)
+                    self.assertNotIn("d3e719b59ab71ba3f6b398058c866280", contents)
+                    self.assertNotIn("57c9a3e5193e26c4b968cc86e528416d", contents)
 
     def test_unrelated_component_is_unchanged(self):
         source = (

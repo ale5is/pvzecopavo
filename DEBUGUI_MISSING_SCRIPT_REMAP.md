@@ -89,7 +89,7 @@ Do not replace whole prefabs with package originals: that would discard the loca
 
 ## 5. Validation
 
-`Tools/debugui-script-guid-map.json` and `Tools/debugui-script-remap-inventory.json` are the machine-readable source of truth. The inventory pins all 195 original prefab/component fileIDs so ordinary uGUI components that share replacement GUIDs are never counted as DebugUI migration targets. `Tools/audit_static.py` validates the exact targets before and after the remap; the report must contain 195 rows with status `ready-to-remap` or `already-mapped`, zero expected-count mismatches and zero unmapped components. `Tools/apply_unity_script_remaps.py` is idempotent and its dry-run reports 195/195 DebugUI plus 6/6 Light2D, with zero writes after application.
+`Tools/debugui-script-guid-map.json` and `Tools/debugui-script-remap-inventory.json` are the machine-readable source of truth. The inventory pins all 195 original prefab/component fileIDs so ordinary uGUI components that share replacement GUIDs are never counted as DebugUI migration targets. `Tools/audit_static.py` validates the exact targets before and after the remap; the report must contain 195 rows with status `ready-to-remap` or `already-mapped`, zero expected-count mismatches and zero unmapped components. `Tools/apply_unity_script_remaps.py` is idempotent and its dry-run reports 195/195 DebugUI components, 16/16 DebugUI AnimationClip bindings, 6/6 Light2D components and 42/42 Light2D AnimationClip bindings, with zero writes after application.
 
 After the eventual asset repair, Unity Editor validation must confirm:
 
@@ -100,6 +100,14 @@ After the eventual asset repair, Unity Editor validation must confirm:
 5. A development build still needs to exercise the URP Debug UI without exceptions.
 
 **Applied in the PR branch:** 195 DebugUI component references across 19 widgets/resources were remapped in 24 prefab files together with the six Light2D references. The 195 component anchors and all non-`m_Script` serialized properties were preserved. The static audit records 195/195 as `already-mapped`; Unity Editor now reports zero missing scripts.
+
+## AnimationClip uGUI bindings repaired — 2026-12-23
+
+A recursive scan found **16** remaining AnimationClip `script:` bindings using synthetic uGUI GUID `d3e719b59ab71ba3f6b398058c866280`, all with synthetic fileID `-765806418` (`UnityEngine.UI.Image`). They were in `BigWave`, `LastWave`, `LVStartEF` and `OverPanel`. The bindings cover Image color curves and the animated sprite/PPtr curve; leaving the synthetic GUID would prevent Unity from resolving the Image script for those curves even though the prefab components themselves had already been remapped.
+
+Extended the deterministic remapper to resolve the exact `(synthetic GUID, fileID)` pair through `debugui-script-guid-map.json`, replacing it with `fileID: 11500000`, Image GUID `fe87c0e1cc204ed48ad3b37840f39efc`. It rejects unexpected synthetic fileIDs and does not perform a global GUID replacement. Curve values, paths, color channels, sprite PPtr keys and timing are preserved byte-for-byte. The dry-run now inventories 16/16 DebugUI animation bindings and the repeat dry-run is idempotent.
+
+Unity import and visual verification of these four clips remains pending because the CI Editor audit has no `UNITY_LICENSE` secret. Static YAML tests validate exact fileID mapping, no unrelated curve changes and idempotency.
 
 
 ## 6. Validación automática completada

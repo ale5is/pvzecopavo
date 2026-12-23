@@ -92,7 +92,7 @@ Assets/Editor/ProfileStorageServiceMigration.cs,6947,1,4,0,0,0,0,0,0,0,9,0,0
 Assets/Editor/ProjectAuditRunner.cs,112618,1,45,4,16,0,0,3,0,0,42,1,0
 Assets/Editor/PvPSelectorPresentationMigration.cs,10372,1,5,0,8,0,0,0,0,0,0,1,0
 Assets/Editor/ReConnectPresentationMigration.cs,12609,1,7,2,8,0,0,0,0,0,2,0,0
-Assets/Editor/ResidualSceneRootsMigration.cs,20815,1,13,0,3,2,0,0,0,0,7,10,0
+Assets/Editor/ResidualSceneRootsMigration.cs,20827,1,13,0,3,2,0,0,0,0,7,10,0
 Assets/Editor/SceneOwnershipReferenceAudit.cs,16350,1,9,0,7,0,0,0,0,0,0,0,0
 Assets/Editor/SceneRuntimeReadinessSmokeTest.cs,44013,1,7,0,11,2,0,0,0,0,15,17,0
 Assets/Editor/SeedBankAuxiliaryPresentationMigration.cs,29412,2,16,0,2,0,0,0,0,0,1,14,0
@@ -112,7 +112,7 @@ Assets/Editor/SkyManagerPlantWeatherEffectsPortMigration.cs,10632,2,8,0,5,1,0,0,
 Assets/Editor/StartButtonPresentationMigration.cs,14755,2,10,0,5,0,0,0,0,0,1,9,1
 Assets/Editor/StartSceneManagerPresentationMigration.cs,11888,1,4,0,6,1,0,0,0,0,1,0,0
 Assets/Editor/StartSceneManagerPresentationMigrationTests.cs,334,1,1,0,0,0,0,0,0,0,0,0,0
-Assets/Editor/StatsAndAchievementStoreMigration.cs,23858,1,7,0,0,0,0,0,0,0,63,0,0
+Assets/Editor/StatsAndAchievementStoreMigration.cs,26106,1,7,0,0,0,0,0,0,0,70,0,0
 Assets/Editor/StatsManagerPresentationMigration.cs,7422,1,3,0,4,0,0,0,0,0,1,1,0
 Assets/Editor/StatsRecorderMigration.cs,12054,1,10,0,2,0,0,0,0,0,4,4,0
 Assets/Editor/SwfManagerBootSceneMigration.cs,11055,1,8,0,3,0,0,0,0,0,3,4,0

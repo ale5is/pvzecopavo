@@ -184,6 +184,38 @@ public static class StatsAndAchievementStoreMigration
             Require(HasStats(loaded, 26, 27),
                 "Legacy main did not win an equal-timestamp tie when both legacy candidates changed.");
 
+            StatsAndAcvSave olderChangedMain = CreateStats(30, 31);
+            StatsAndAcvSave newerChangedBackup = CreateStats(32, 33);
+            DateTime mainCandidateTime = DateTime.UtcNow.AddSeconds(-5);
+            File.WriteAllText(legacyFile,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(olderChangedMain), GameManager.keyChars));
+            File.WriteAllText(legacyBackupPath,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(newerChangedBackup), GameManager.keyChars));
+            File.SetLastWriteTimeUtc(legacyFile, mainCandidateTime);
+            File.SetLastWriteTimeUtc(legacyBackupPath, mainCandidateTime.AddSeconds(3));
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 32, 33),
+                "A strictly newer changed legacy backup did not win when both legacy candidates changed.");
+
+            StatsAndAcvSave validMainFallback = CreateStats(34, 35);
+            DateTime corruptBackupTime = DateTime.UtcNow.AddSeconds(-2);
+            File.WriteAllText(legacyFile,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(validMainFallback), GameManager.keyChars));
+            File.WriteAllText(legacyBackupPath, "corrupt legacy backup");
+            File.SetLastWriteTimeUtc(legacyFile, corruptBackupTime.AddSeconds(-3));
+            File.SetLastWriteTimeUtc(legacyBackupPath, corruptBackupTime);
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 34, 35),
+                "A corrupt preferred legacy backup prevented fallback to the changed valid legacy main file.");
+
+            StatsAndAcvSave changedBackupWithoutMain = CreateStats(36, 37);
+            File.WriteAllText(legacyBackupPath,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(changedBackupWithoutMain), GameManager.keyChars));
+            File.Delete(legacyFile);
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 36, 37),
+                "A changed legacy backup was not recovered when the legacy main file was missing.");
+
             StatsAndAcvSave changedLegacy = CreateStats(17, 19);
             StatsAndAcvSave newerCanonical = CreateStats(23, 29);
             File.Copy(legacyBackupMarker, legacyBackupMarker + ".bak", true);

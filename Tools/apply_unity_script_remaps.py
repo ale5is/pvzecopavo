@@ -45,6 +45,14 @@ LIGHT2D_ANIMATION_TARGET_COUNTS = {
     "Assets/AnimationClip/Shark.anim": 6,
 }
 
+DEBUGUI_ANIMATION_TARGET_COUNTS = {
+    "Assets/AnimationClip/BigWave.anim": 10,
+    "Assets/AnimationClip/LastWave.anim": 2,
+    "Assets/AnimationClip/LVStartEF.anim": 2,
+    "Assets/AnimationClip/OverPanel.anim": 2,
+}
+DEBUGUI_ANIMATION_SOURCE = ("d3e719b59ab71ba3f6b398058c866280", "-765806418")
+
 
 def load_mapping():
     data = json.loads(MAP_PATH.read_text(encoding="utf-8"))
@@ -157,36 +165,56 @@ def transform_yaml(text: str, path: str, mapping: dict):
     return text, changed, errors
 
 
-def transform_animation_yaml(text: str, path: str):
-    """Remap only obsolete Light2D MonoScript references in animation bindings."""
+def transform_animation_yaml(text: str, path: str, mapping: dict):
+    """Remap exact obsolete Light2D and synthetic uGUI MonoScript curve bindings."""
     replacements, errors = [], []
-    matched = 0
+    matched_light, matched_debug = 0, 0
+    debugui_target_guid = mapping.get(DEBUGUI_ANIMATION_SOURCE)
+    synthetic_debugui_guids = {old_guid for old_guid, _ in mapping}
     for match in ANIMATION_SCRIPT_LINE.finditer(text):
         file_id, guid = match.group(2), match.group(4).lower()
         if guid == LIGHT2D_GUID and file_id == "11500000":
-            matched += 1
+            matched_light += 1
             continue
-        if guid != OLD_LIGHT2D_GUID:
+        if guid == debugui_target_guid and file_id == "11500000":
+            matched_debug += 1
             continue
-        if file_id != OLD_LIGHT2D_FILE_ID:
+        if guid == OLD_LIGHT2D_GUID:
+            if file_id != OLD_LIGHT2D_FILE_ID:
+                errors.append(
+                    f"{path}: unexpected obsolete Light2D animation binding fileID={file_id}"
+                )
+                continue
+            replacement_file_id, replacement_guid = "11500000", LIGHT2D_GUID
+            matched_light += 1
+        elif (guid, file_id) == DEBUGUI_ANIMATION_SOURCE:
+            replacement_file_id, replacement_guid = "11500000", mapping[(guid, file_id)]
+            matched_debug += 1
+        elif guid in synthetic_debugui_guids:
             errors.append(
-                f"{path}: unexpected obsolete Light2D animation binding fileID={file_id}"
+                f"{path}: unexpected synthetic DebugUI animation binding fileID={file_id}, guid={guid}"
             )
             continue
+        else:
+            continue
         replacement = (
-            match.group(1) + "11500000" + match.group(3) + LIGHT2D_GUID + match.group(5)
+            match.group(1) + replacement_file_id + match.group(3) + replacement_guid + match.group(5)
         )
         replacements.append((match.start(), match.end(), replacement))
-        matched += 1
 
-    expected = LIGHT2D_ANIMATION_TARGET_COUNTS.get(path, 0)
-    if matched != expected:
+    expected_light = LIGHT2D_ANIMATION_TARGET_COUNTS.get(path, 0)
+    expected_debug = DEBUGUI_ANIMATION_TARGET_COUNTS.get(path, 0)
+    if matched_light != expected_light:
         errors.append(
-            f"{path}: expected {expected} Light2D animation bindings, found {matched}"
+            f"{path}: expected {expected_light} Light2D animation bindings, found {matched_light}"
+        )
+    if matched_debug != expected_debug:
+        errors.append(
+            f"{path}: expected {expected_debug} DebugUI animation bindings, found {matched_debug}"
         )
     for start, finish, replacement in reversed(replacements):
         text = text[:start] + replacement + text[finish:]
-    return text, matched, errors
+    return text, matched_light, matched_debug, errors
 
 
 def main():
@@ -203,7 +231,7 @@ def main():
     })
     candidates.update(ROOT / path for path in LIGHT2D_TARGETS)
 
-    total_debug, total_light, total_light_animation, errors, changed_files = 0, 0, 0, [], []
+    total_debug, total_light, total_light_animation, total_debug_animation, errors, changed_files = 0, 0, 0, 0, [], []
     for file_path in sorted(candidates):
         if not file_path.is_file():
             errors.append(f"Required prefab missing: {file_path.relative_to(ROOT)}")
@@ -225,9 +253,10 @@ def main():
     for file_path in sorted((ASSETS / "AnimationClip").glob("*.anim")):
         rel = file_path.relative_to(ROOT).as_posix()
         before = file_path.read_text(encoding="utf-8")
-        after, matched, animation_errors = transform_animation_yaml(before, rel)
+        after, matched_light, matched_debug, animation_errors = transform_animation_yaml(before, rel, mapping)
         errors.extend(animation_errors)
-        total_light_animation += matched
+        total_light_animation += matched_light
+        total_debug_animation += matched_debug
         if after != before:
             changed_files.append((file_path, after))
     expected_debug = sum(
@@ -240,13 +269,19 @@ def main():
     if total_light != 6:
         errors.append(f"Light2D count mismatch: expected 6, found {total_light}")
     expected_light_animation = sum(LIGHT2D_ANIMATION_TARGET_COUNTS.values())
+    expected_debug_animation = sum(DEBUGUI_ANIMATION_TARGET_COUNTS.values())
     if total_light_animation != expected_light_animation:
         errors.append(
             f"Light2D animation binding count mismatch: expected {expected_light_animation}, found {total_light_animation}"
         )
+    if total_debug_animation != expected_debug_animation:
+        errors.append(
+            f"DebugUI animation binding count mismatch: expected {expected_debug_animation}, found {total_debug_animation}"
+        )
     print(
         f"\nSummary: DebugUI={total_debug}/{expected_debug}, "
-        f"Light2D={total_light}/6, Light2D animation bindings="
+        f"Light2D={total_light}/6, DebugUI animation bindings="
+        f"{total_debug_animation}/{expected_debug_animation}, Light2D animation bindings="
         f"{total_light_animation}/{expected_light_animation}"
     )
     if errors:
