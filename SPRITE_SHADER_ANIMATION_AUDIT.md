@@ -33,7 +33,7 @@ Los clips guardan los ángulos en radianes. Se encontraron 60.276 valores de cla
 
 `LitBaseShaderRadians` es una variante explícita de `LitBaseShader`: solo cambia el nombre del shader y elimina la conversión `radians()` en las dos entradas angulares. Las monedas siguen usando el pase base unlit. El sol usa `LitPlantShader2`, que combina la transformación 3D en radianes con los pases de iluminación URP 2D; así su material no descarta la `Light2D` que conserva el prefab. Los clips, controladores, sprites y jerarquías no se modificaron.
 
-Los prefabs híbridos no mezclan las dos familias sobre un mismo `SpriteRenderer`: en `SunflowerZombie`, las capas `SUNFLOWER_*` usan `AMaterial_P2Lit` y las piezas `Zombie_*` usan `AMaterialBaseLit`; `CabbagepultZombie` separa del mismo modo sus capas `CABBAGEPULT_*`/`PEASHOOTER_*` del cuerpo `Zombie_*`. `AMaterial_P2Lit2` queda limitado a las capas especiales de `GloomShroom` y `SplitPea`. Así las capas vegetales conservan iluminación 2D y el cuerpo del zombi mantiene el shader base sin pisarse entre sí.
+Los prefabs híbridos mantienen tres grupos separados por `SpriteRenderer`: las capas `SUNFLOWER_*`, `CABBAGEPULT_*` y `PEASHOOTER_*` usan `AMaterial_P2Lit`; el cuerpo `Zombie_*` usa `AMaterialBaseLit`, salvo las capas `Zombie_seaweed_*` y `Zombie_Flag*`, que conservan el material 2D `Sprite-Lit-Default`. `AMaterial_P2Lit2` queda limitado a las capas especiales de `GloomShroom` y `SplitPea`. En `SunflowerZombie` se comprobaron 20 capas vegetales, 20 del cuerpo y 6 overlays 2D; en `CabbagepultZombie`, 18, 20 y 6 respectivamente. Cada renderer de esos grupos tiene una sola asignación de material.
 
 ## Archivos y referencias cambiados
 
