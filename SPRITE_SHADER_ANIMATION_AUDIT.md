@@ -58,6 +58,7 @@ Los prefabs híbridos no mezclan las dos familias sobre un mismo `SpriteRenderer
 - Unity batch: 416 clips cargados, 11.445 bindings de material y las seis propiedades animadas esperadas; resultado `errors=0`.
 - Unity batch de seguimiento: `LitPlantShader2` compiló sin errores; las tres capas del prefab `Sun` usan el material dedicado y se conservaron las referencias `Sun`, `Light2D`, `Animator` y las curvas radianes de `SUN3`.
 - El `ProjectAuditRunner.RunBatch` completo terminó con código 0 después de corregir la lectura del GUID del adaptador de Shovel para aceptar metadatos con finales de línea CRLF de Windows.
+- Regresiones estáticas añadidas a CI: material y pases del sol (`test_collectible_sun_material.py`), separación de capas vegetales/cuerpo zombi en `SunflowerZombie` y `CabbagepultZombie` (`test_sprite_shader_material_groups.py`), y los contratos de Booty, ChatInput, LevelDisplay y Shovel.
 
 ## Pendiente antes de considerar la validación final
 
