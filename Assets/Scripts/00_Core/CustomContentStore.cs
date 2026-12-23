@@ -73,6 +73,163 @@ public static class CustomContentStore
         }
     }
 
+    public static List<CustomMapSave> LoadMaps(
+        string mapsDirectory,
+        string legacyExtension,
+        char[] keyChars,
+        bool createDefault)
+    {
+        List<CustomMapSave> maps = new List<CustomMapSave>();
+        string[] files;
+        try
+        {
+            if (!Directory.Exists(mapsDirectory))
+                Directory.CreateDirectory(mapsDirectory);
+            List<string> discovered = new List<string>(Directory.GetFiles(mapsDirectory, "*.config"));
+            discovered.AddRange(Directory.GetFiles(mapsDirectory, "*.config.bak"));
+            discovered.AddRange(Directory.GetFiles(mapsDirectory, "*" + legacyExtension));
+            discovered.AddRange(Directory.GetFiles(mapsDirectory, "*" + legacyExtension + ".bak"));
+            files = discovered.ToArray();
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[CustomContentStore] Could not enumerate custom maps in '" + mapsDirectory + "': " + exception.Message);
+            return maps;
+        }
+
+        HashSet<string> loadedCanonicalPaths = new HashSet<string>();
+        foreach (string file in files)
+        {
+            if (!File.Exists(file))
+                continue;
+            bool isBackup = file.EndsWith(".bak", StringComparison.OrdinalIgnoreCase);
+            string source = isBackup ? file.Substring(0, file.Length - 4) : file;
+            bool isLegacy = source.EndsWith(legacyExtension, StringComparison.OrdinalIgnoreCase);
+            string canonical = isLegacy ? Path.ChangeExtension(source, ".config") : source;
+            if ((isBackup || isLegacy) && loadedCanonicalPaths.Contains(canonical))
+                continue;
+
+            try
+            {
+                if (!MyTool.TryParseJson<CustomMapSave>(
+                    ProfileStorageService.Decrypt(File.ReadAllText(file), keyChars), out CustomMapSave map) || map == null)
+                    continue;
+                if (map.HorizontalNum <= 0 || map.VerticalNum <= 0)
+                {
+                    Debug.LogWarning("[CustomContentStore] Ignoring custom map candidate with invalid dimensions: " + file);
+                    continue;
+                }
+                if (string.IsNullOrWhiteSpace(map.MapName))
+                    map.MapName = Path.GetFileNameWithoutExtension(canonical);
+                if (map.tileTypes == null)
+                    map.tileTypes = new List<TileType>();
+                map.SavePath = canonical;
+                loadedCanonicalPaths.Add(canonical);
+                if (isLegacy || isBackup)
+                {
+                    SaveMap(map, mapsDirectory, keyChars);
+                    Debug.Log("[CustomContentStore] Recovered custom map from " +
+                        (isLegacy ? (isBackup ? "legacy backup: " : "legacy file: ") : "backup file: ") +
+                        Path.GetFileName(file));
+                }
+                maps.Add(map);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[CustomContentStore] Skipping unreadable custom map '" + file + "': " + exception.Message);
+            }
+        }
+
+        if (maps.Count == 0 && createDefault)
+        {
+            if (CreateDefaultMap(mapsDirectory, legacyExtension, keyChars))
+                return LoadMaps(mapsDirectory, legacyExtension, keyChars, false);
+        }
+        return maps;
+    }
+
+    public static List<CustomLevelSave> LoadLevels(
+        string levelsDirectory,
+        string legacyExtension,
+        char[] keyChars,
+        bool createDefault,
+        out bool loadComplete)
+    {
+        loadComplete = true;
+        List<CustomLevelSave> levels = new List<CustomLevelSave>();
+        string[] files;
+        try
+        {
+            if (!Directory.Exists(levelsDirectory))
+                Directory.CreateDirectory(levelsDirectory);
+            List<string> discovered = new List<string>(Directory.GetFiles(levelsDirectory, "*.config"));
+            discovered.AddRange(Directory.GetFiles(levelsDirectory, "*.config.bak"));
+            discovered.AddRange(Directory.GetFiles(levelsDirectory, "*" + legacyExtension));
+            discovered.AddRange(Directory.GetFiles(levelsDirectory, "*" + legacyExtension + ".bak"));
+            files = discovered.ToArray();
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[CustomContentStore] Could not enumerate custom levels in '" + levelsDirectory + "': " + exception.Message);
+            loadComplete = false;
+            return levels;
+        }
+
+        HashSet<string> loadedCanonicalPaths = new HashSet<string>();
+        foreach (string file in files)
+        {
+            if (!File.Exists(file))
+                continue;
+            bool isBackup = file.EndsWith(".bak", StringComparison.OrdinalIgnoreCase);
+            string source = isBackup ? file.Substring(0, file.Length - 4) : file;
+            bool isLegacy = source.EndsWith(legacyExtension, StringComparison.OrdinalIgnoreCase);
+            string canonical = isLegacy ? Path.ChangeExtension(source, ".config") : source;
+            if ((isBackup || isLegacy) && loadedCanonicalPaths.Contains(canonical))
+                continue;
+
+            try
+            {
+                bool parsed = MyTool.TryParseJson<CustomLevelSave>(
+                    ProfileStorageService.Decrypt(File.ReadAllText(file), keyChars), out CustomLevelSave level);
+                if (!parsed || level == null)
+                {
+                    loadComplete = false;
+                    continue;
+                }
+                if (string.IsNullOrWhiteSpace(level.LvName) &&
+                    (level.mapTypes == null || level.mapTypes.Count == 0))
+                {
+                    Debug.LogWarning("[CustomContentStore] Ignoring empty custom level candidate: " + file);
+                    loadComplete = false;
+                    continue;
+                }
+                if (string.IsNullOrWhiteSpace(level.LvName))
+                    level.LvName = Path.GetFileNameWithoutExtension(canonical);
+                if (level.mapTypes == null)
+                    level.mapTypes = new List<MapType>();
+                level.SavePath = canonical;
+                loadedCanonicalPaths.Add(canonical);
+                if (isLegacy || isBackup)
+                {
+                    SaveLevel(level, levelsDirectory, keyChars);
+                    Debug.Log("[CustomContentStore] Recovered custom level from " +
+                        (isLegacy ? (isBackup ? "legacy backup: " : "legacy file: ") : "backup file: ") +
+                        Path.GetFileName(file));
+                }
+                levels.Add(level);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[CustomContentStore] Skipping unreadable custom level '" + file + "': " + exception.Message);
+                loadComplete = false;
+            }
+        }
+
+        if (levels.Count == 0 && createDefault && CreateDefaultLevel(levelsDirectory, legacyExtension, keyChars))
+            return LoadLevels(levelsDirectory, legacyExtension, keyChars, false, out loadComplete);
+        return levels;
+    }
+
     public static bool IsManagedFile(string file, string categoryDirectory)
     {
         if (string.IsNullOrWhiteSpace(file) || string.IsNullOrWhiteSpace(categoryDirectory))

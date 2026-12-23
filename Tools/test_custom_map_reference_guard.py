@@ -5,19 +5,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
 PANEL = (ROOT / "Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs").read_text(encoding="utf-8")
+STORE = (ROOT / "Assets/Scripts/00_Core/CustomContentStore.cs").read_text(encoding="utf-8")
 
 
-def method_body(signature):
-    start = SOURCE.index(signature)
-    opening = SOURCE.index("{", start)
+def method_body(signature, source=SOURCE):
+    start = source.index(signature)
+    opening = source.index("{", start)
     depth = 0
-    for index in range(opening, len(SOURCE)):
-        if SOURCE[index] == "{":
+    for index in range(opening, len(source)):
+        if source[index] == "{":
             depth += 1
-        elif SOURCE[index] == "}":
+        elif source[index] == "}":
             depth -= 1
             if depth == 0:
-                return SOURCE[opening:index + 1]
+                return source[opening:index + 1]
     raise AssertionError(f"Unclosed method: {signature}")
 
 
@@ -56,7 +57,7 @@ class CustomMapReferenceGuardTests(unittest.TestCase):
         self.assertIn("System.StringComparison.OrdinalIgnoreCase", body)
 
     def test_reference_scan_fails_closed_on_enumeration_or_corrupt_level_files(self):
-        body = method_body("private List<CustomLevelSave> LoadCustomLevelFileInternal(bool createDefault, out bool loadComplete)")
+        body = method_body("public static List<CustomLevelSave> LoadLevels(", STORE)
         self.assertIn("loadComplete = false;", body)
         self.assertIn("if (!parsed || level == null)", body)
         self.assertIn("loadComplete = false;", body)

@@ -12,7 +12,7 @@ Read-only Python audit; no Unity Editor or project assets modified.
 - Shader files: 56
 - Meta files: 6939
 - C# source files indexed: 799
-- Script call-site records: 6865
+- Script call-site records: 6867
 - AnimationEvent count: 427
 - AnimationEvent names without same-name method candidate: 0
 - Prefab GameObjects mapped: 4060
@@ -49,7 +49,7 @@ Read-only Python audit; no Unity Editor or project assets modified.
 
 ## Additional architecture closure indexes
 - Unity serialized field candidates: 2451
-- Public/protected method callsite candidates: 2894
+- Public/protected method callsite candidates: 2896
 - Type inheritance/interface declarations: 836
 - Potential expensive operations inside Update/FixedUpdate/LateUpdate: 38
 - These are static navigation aids; public call counts do not prove dead code and frame candidates do not prove performance regressions.

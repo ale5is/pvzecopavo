@@ -70,6 +70,32 @@ class CustomContentStoreTests(unittest.TestCase):
         self.assertIn("Path.GetFileNameWithoutExtension(path)", map_body)
         self.assertIn("Path.GetFileNameWithoutExtension(path)", level_body)
 
+    def test_loaders_keep_canonical_backup_legacy_recovery_order_and_model_normalization(self):
+        for signature, model, key_field in (
+            ("public static List<CustomMapSave> LoadMaps(", "CustomMapSave", "map.tileTypes"),
+            ("public static List<CustomLevelSave> LoadLevels(", "CustomLevelSave", "level.mapTypes"),
+        ):
+            body = method_body(STORE, signature)
+            ordered = (
+                'Directory.GetFiles(' + ("mapsDirectory" if model == "CustomMapSave" else "levelsDirectory") + ', "*.config")',
+                '"*.config.bak"',
+                '"*" + legacyExtension',
+                '"*" + legacyExtension + ".bak"',
+            )
+            positions = [body.index(item) for item in ordered]
+            self.assertEqual(sorted(positions), positions)
+            self.assertIn(f"MyTool.TryParseJson<{model}>", body)
+            self.assertIn(f"{key_field} == null", body)
+            self.assertIn("Path.ChangeExtension(source, \".config\")", body)
+            self.assertIn("SavePath = canonical", body)
+
+    def test_level_loader_exposes_incomplete_scan_for_fail_closed_reference_checks(self):
+        body = method_body(STORE, "public static List<CustomLevelSave> LoadLevels(")
+        self.assertIn("out bool loadComplete)", STORE)
+        self.assertIn("loadComplete = false;", body)
+        self.assertIn("if (!parsed || level == null)", body)
+        self.assertIn("catch (Exception exception)", body)
+
     def test_game_manager_keeps_root_selection_and_compatibility_facades(self):
         root = method_body(GAME_MANAGER, "private string GetCustomContentPath(string category)")
         self.assertIn("Application.persistentDataPath", root)
