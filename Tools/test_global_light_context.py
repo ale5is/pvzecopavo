@@ -77,6 +77,11 @@ class GlobalLightContextTests(unittest.TestCase):
         self.assertIn("--- !u!1 &1484", self.world_lighting_scene)
         self.assertIn("--- !u!114 &6312", self.world_lighting_scene)
         self.assertIn("gobalLight: {fileID: 718916993}", self.world_lighting_scene)
+        light_start = self.world_lighting_scene.index("--- !u!114 &718916993")
+        light_end = self.world_lighting_scene.find("--- !u!", light_start + 1)
+        light_block = self.world_lighting_scene[light_start:light_end]
+        self.assertIn("m_LightType: 4", light_block)
+        self.assertIn("Light2D.LightType.Global", self.world_lighting_migration)
         self.assertIn("Assets/Scenes/WorldLighting.unity", read("ProjectSettings/EditorBuildSettings.asset"))
 
     def test_map_base_uses_the_global_light_capability_without_a_scene_field(self):

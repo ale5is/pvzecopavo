@@ -72,9 +72,9 @@ namespace Pavo.EditorAudit
             Light2D light2D = lightingRoot.GetComponent<Light2D>();
             if (!lightingRoot.activeSelf || globalLight == null || light2D == null ||
                 globalLight.gobalLight != light2D || globalLight.gobalLight.gameObject != lightingRoot ||
-                !(globalLight is IGlobalLightContext))
+                !(globalLight is IGlobalLightContext) || light2D.lightType != Light2D.LightType.Global)
             {
-                throw new InvalidOperationException("WorldLighting must preserve the active GobalLight root and its internal Light2D binding.");
+                throw new InvalidOperationException("WorldLighting must preserve the active GobalLight root, its internal Light2D binding, and a Global (not Point) Light2D that illuminates the gameplay sorting layers.");
             }
 
             Lightning lightning = lightningRoot.GetComponent<Lightning>();
