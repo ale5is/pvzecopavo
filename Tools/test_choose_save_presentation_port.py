@@ -42,6 +42,8 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
         cls.workflow = (ROOT / ".github/workflows/pvz-static-audit.yml").read_text(encoding="utf-8")
         cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.boot = (ROOT / "Assets/Scenes/Boot.unity").read_text(encoding="utf-8")
+        cls.frontend_catalog = (ROOT / "Assets/Scenes/FrontendCatalog.unity").read_text(encoding="utf-8")
+        cls.lawn_mower = (ROOT / "Assets/GameObject/LawnMower.prefab").read_text(encoding="utf-8")
         with (ROOT / "AuditReports/51-persistent-game-manager-binding-inventory.csv").open(encoding="utf-8-sig", newline="") as stream:
             cls.game_manager_bindings = list(csv.DictReader(stream))
         with (ROOT / "AuditReports/56-choose-save-presentation-bindings.csv").open(encoding="utf-8-sig", newline="") as stream:
@@ -79,10 +81,29 @@ class ChooseSavePresentationPortTests(unittest.TestCase):
         self.assertIn("public void ShowPanel()", self.choose_save)
         self.assertIn("presentation.ShowPanel()", self.choose_save)
         self.assertIn("showCanvas.SetActive(true)", self.choose_save_adapter)
-        self.assertIn("ChooseSave.Instance.ShowPanel()", self.add_user)
+        display_body = self.add_user.split("public void Display(bool canCancel)", 1)[1].split("public void Confirm()", 1)[0]
+        self.assertNotIn("ChooseSave.Instance.ShowPanel()", display_body)
         self.assertIn("ChooseSave.Instance.ShowPanel()", self.edit_user)
         self.assertNotIn("ChooseSave.Instance.gameObject.SetActive", self.add_user + self.edit_user)
         self.assertNotIn("ChooseSave.Instance.transform.localScale", self.edit_user)
+
+    def test_first_profile_creation_does_not_open_the_profile_selector(self):
+        contract = (ROOT / "Assets/Scripts/00_Core/IChooseSavePresentation.cs").read_text(encoding="utf-8")
+        self.assertIn("void ShowFirstAddUser();", contract)
+        self.assertIn("presentation.ShowFirstAddUser();", self.choose_save)
+        first_add_user = self.choose_save_adapter.split("public void ShowFirstAddUser()", 1)[1].split("public void ShowEditUser", 1)[0]
+        self.assertIn("showCanvas.SetActive(false)", first_add_user)
+        self.assertIn("addUser.Display(false)", first_add_user)
+        self.assertNotIn("ShowPanel()", first_add_user)
+
+    def test_frontend_background_and_lawn_mower_use_unlit_sprite_materials(self):
+        sprite_lit_default = "a97c105638bdf8b4a8650670310a4cd3"
+        mower_lit_default = "7b3a32f523b95544381f0a22f8d69938"
+        self.assertNotIn(sprite_lit_default, self.frontend_catalog)
+        self.assertNotIn(mower_lit_default, self.lawn_mower)
+        self.assertIn("guid: c5fbb8e77561da446b4ff4b9b91b8fd3", self.frontend_catalog)
+        self.assertIn("guid: 0ccacc35eee34124cb37862146e05e2b", self.lawn_mower)
+        self.assertIn("guid: 510f1af58a2d1a245bbf72def84a865b", self.lawn_mower)
 
     def test_game_manager_is_owned_by_boot_and_choose_save_remains_on_canvas(self):
         game_manager_root = game_object_block(self.boot, 1776070180)

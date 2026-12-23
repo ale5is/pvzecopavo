@@ -9,6 +9,7 @@ public interface IChooseSavePresentation
     void HideAddUser();
     void HideEditUser();
     void ShowAddUser(bool canCancel);
+    void ShowFirstAddUser();
     void ShowEditUser(bool setPlayerName, string playerName);
     SaveOption CreateSaveOption();
     void AttachSaveOption(SaveOption option);

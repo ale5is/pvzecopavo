@@ -112,6 +112,9 @@ namespace Pavo.EditorAudit
                 !source.Contains("presentation.AttachSaveOption(component)") ||
                 !source.Contains("presentation.SetContentHeight(45f * saveOptions.Count)") ||
                 !adapterSource.Contains("addUser.Display(canCancel)") ||
+                !adapterSource.Contains("public void ShowFirstAddUser()") ||
+                !adapterSource.Contains("showCanvas.SetActive(false)") ||
+                !source.Contains("presentation.ShowFirstAddUser()") ||
                 !adapterSource.Contains("editUser.SetPlayerName(playerName)") ||
                 !adapterSource.Contains("option.transform.SetParent(content.transform, false)"))
                 throw new InvalidOperationException("ChooseSave controller must route panel, profile-form, prefab and content operations through the adapter.");

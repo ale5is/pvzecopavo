@@ -102,7 +102,7 @@ public class ChooseSave : MonoBehaviour, IProfileSelectionPresentation
         ClearOptions();
 
         if (presentation != null)
-            presentation.ShowAddUser(false);
+            presentation.ShowFirstAddUser();
     }
 
     public void LoadSave(UserSave saveUser, string path)

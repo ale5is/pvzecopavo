@@ -48,6 +48,15 @@ public sealed class ChooseSavePresentationAdapter : MonoBehaviour, IChooseSavePr
         addUser.Display(canCancel);
     }
 
+    public void ShowFirstAddUser()
+    {
+        if (showCanvas != null)
+            showCanvas.SetActive(false);
+        HideEditUser();
+        if (addUser != null)
+            addUser.Display(false);
+    }
+
     public void ShowEditUser(bool setPlayerName, string playerName)
     {
         if (editUser == null)
