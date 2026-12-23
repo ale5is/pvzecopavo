@@ -25,19 +25,21 @@ Los clips guardan los ángulos en radianes. Se encontraron 60.276 valores de cla
 
 | Grupo | Material | Shader | Motivo |
 |---|---|---|---|
-| Plantas y partes vegetales | `AMaterial_P2Lit` | `LitPlantShader` | Restaura el shader URP 2D original, con ángulos en radianes, máscaras, textura de ojos y normales 2D. |
+| Plantas y capas vegetales de zombis mixtos | `AMaterial_P2Lit` | `LitPlantShader` | Restaura el shader URP 2D original, con ángulos en radianes, máscaras, textura de ojos y normales 2D. |
 | Variantes especiales | `AMaterial_P2Lit2` | `LitPlantShader2` | Se conserva; su shader también procesa los ángulos directamente como radianes. |
 | Sprites base animados / zombis | `AMaterialBaseLit`, `BaseUnitLitShaderMat` | `LitBaseShaderRadians` | Conserva el render unlit/base de `LitBaseShader`, pero interpreta las curvas angulares como radianes. |
 | Moneda de oro y plata | `CollectibleCoinLitRadians` | `LitBaseShaderRadians` | Material propio para no cambiar el shader compartido por plantas y zombis. |
-| Sol | `CollectibleSunLitRadians` | `LitBaseShaderRadians` | Material propio; mantiene las tres partes del sol separadas y animadas. |
+| Sol | `CollectibleSunLitRadians` | `LitPlantShader2` | Material propio; conserva la rotación 3D en radianes y los pases URP 2D que necesita la `Light2D` del prefab. |
 
-`LitBaseShaderRadians` es una variante explícita de `LitBaseShader`: solo cambia el nombre del shader y elimina la conversión `radians()` en las dos entradas angulares. No se mezclan los pases URP 2D de plantas con el pase unlit base. Los clips, controladores, sprites y jerarquías no se modificaron.
+`LitBaseShaderRadians` es una variante explícita de `LitBaseShader`: solo cambia el nombre del shader y elimina la conversión `radians()` en las dos entradas angulares. Las monedas siguen usando el pase base unlit. El sol usa `LitPlantShader2`, que combina la transformación 3D en radianes con los pases de iluminación URP 2D; así su material no descarta la `Light2D` que conserva el prefab. Los clips, controladores, sprites y jerarquías no se modificaron.
+
+Los prefabs híbridos no mezclan las dos familias sobre un mismo `SpriteRenderer`: en `SunflowerZombie`, las capas `SUNFLOWER_*` usan `AMaterial_P2Lit` y las piezas `Zombie_*` usan `AMaterialBaseLit`; `CabbagepultZombie` separa del mismo modo sus capas `CABBAGEPULT_*`/`PEASHOOTER_*` del cuerpo `Zombie_*`. `AMaterial_P2Lit2` queda limitado a las capas especiales de `GloomShroom` y `SplitPea`. Así las capas vegetales conservan iluminación 2D y el cuerpo del zombi mantiene el shader base sin pisarse entre sí.
 
 ## Archivos y referencias cambiados
 
 - `Assets/Shader/LitBaseShaderRadians.shader` y `.meta`.
 - `Assets/Material/CollectibleCoinLitRadians.mat` y `.meta`.
-- `Assets/Material/CollectibleSunLitRadians.mat` y `.meta`.
+- `Assets/Material/CollectibleSunLitRadians.mat`: su shader dedicado quedó asignado a `LitPlantShader2` (GUID `5f08538bc3ba7c04d9dcc3c540ed7e38`); conserva el GUID del material para no romper referencias del prefab.
 - `Assets/Material/AMaterial_P2Lit.mat`: referencia restaurada a GUID `0f8dde6799496db42ab8e8cd10c34d2e` (`LitPlantShader`).
 - `Assets/Material/AMaterialBaseLit.mat` y `Assets/Material/BaseUnitLitShaderMat.mat`: asignados al GUID `a50d8f3bfde449f887071f620beb2d36` (`LitBaseShaderRadians`).
 - `Goldcoin.prefab`, `Silvercoin.prefab` y `Sun.prefab`: conservan materiales propios de coleccionable; las tres piezas de `Sun` siguen independientes.
@@ -54,11 +56,12 @@ Los clips guardan los ángulos en radianes. Se encontraron 60.276 valores de cla
 - `git diff --check` sin errores para los archivos de materiales modificados.
 - Unity batch: los seis materiales esperados resolvieron al shader correcto y declararon las seis propiedades; `LitPlantShader`, `LitPlantShader2` y `LitBaseShaderRadians` no reportaron errores mediante `ShaderUtil.ShaderHasError`.
 - Unity batch: 416 clips cargados, 11.445 bindings de material y las seis propiedades animadas esperadas; resultado `errors=0`.
+- Unity batch de seguimiento: `LitPlantShader2` compiló sin errores; las tres capas del prefab `Sun` usan el material dedicado y se conservaron las referencias `Sun`, `Light2D`, `Animator` y las curvas radianes de `SUN3`.
+- El `ProjectAuditRunner.RunBatch` completo terminó con código 0 después de corregir la lectura del GUID del adaptador de Shovel para aceptar metadatos con finales de línea CRLF de Windows.
 
 ## Pendiente antes de considerar la validación final
 
-- Prueba visual en Editor con plantas, zombis, moneda de oro, moneda de plata y sol; comprobar iluminación 2D, ojos, máscaras, giros, escalas, alpha y visibilidad.
-- Ejecutar una prueba visual en escena con plantas, zombis, moneda de oro, moneda de plata y sol; comprobar iluminación 2D, ojos, máscaras, giros, escalas, alpha y visibilidad.
+- Repetir la prueba visual del sol en el Editor: la ventana abrió la escena temporal, pero el área de visualización del Editor quedó en blanco y no permitió confirmar visualmente la iluminación/animación. No se presenta como prueba visual superada.
 - Verificar una build de juego después de la prueba visual.
 
-No se modificaron curvas para ocultar defectos ni se eliminaron assets originales. No se hizo commit ni push en esta fase de auditoría.
+No se modificaron curvas para ocultar defectos ni se eliminaron assets originales. Los artefactos temporales usados para la comprobación se retiran después de validar; no se incluye ningún build APK en este cambio.
