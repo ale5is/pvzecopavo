@@ -35,6 +35,7 @@
 "Assets/Shader/Hidden_Universal Render Pipeline_SubpixelMorphologicalAntialiasing.shader","Hidden/Universal Render Pipeline/SubpixelMorphologicalAntialiasing",45,0,0,0,0,0,0,""
 "Assets/Shader/Hidden_Universal Render Pipeline_UberPost.shader","Hidden/Universal Render Pipeline/UberPost",43,0,0,0,0,0,0,""
 "Assets/Shader/LitBaseShader.shader","LitBaseShader",219,0,0,0,0,1,1,""
+"Assets/Shader/LitBaseShaderRadians.shader","LitBaseShaderRadians",219,0,0,0,0,1,1,""
 "Assets/Shader/LitPlantShader.shader","LitPlantShader",563,0,0,0,0,1,1,""
 "Assets/Shader/LitPlantShader2.shader","LitPlantShader2",1593,0,0,0,0,2,2,""
 "Assets/Shader/MyBaseShader.shader","MyBaseShader",114,0,0,0,0,1,1,""

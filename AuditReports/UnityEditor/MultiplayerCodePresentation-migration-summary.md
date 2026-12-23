@@ -12,7 +12,7 @@
 - `CodeUI.copyButton` remains null; `CodeUI.Awake` still resolves `GetComponent<Button>()` and attaches `CopyCode`, while `OnDestroy` removes it.
 - Button persistent UnityEvents remain empty; Relay host requires a successful Show before closing its form, and all navigation paths invalidate pending presentation.
 - Adapter Show returns false for a missing CodeUI/TMP binding or empty code; MultiplayerUI closes the new host instead of silently leaving an inaccessible Relay session.
-- MultiplayerUI no longer serializes the adapter reference; MultiplayerCodePresentationAdapter registers/unregisters through MultiplayerCodePresentationRegistry and hides CodeButton on enable.
+- MultiplayerUI no longer serializes the adapter reference; UIManager caches the active Canvas MultiplayerCodePresentationAdapter. The adapter retains its OnEnable Hide behavior but no static registry or OnDisable callback.
 - CodeUI no longer serializes TMP_Text; same-object CodeUIPresentationAdapter owns the original TMP child through ICodeUIPresentation. CodeUI still cancels stale copied-text restoration on Show, disable and destroy.
 - Remaining MultiplayerUI boundary: network/session orchestration plus four connection-form roots and nine TMP input fields. Eight persistent Button UnityEvents still target its public entrypoints and were preserved.
 - Residual scene issue: hostStatusText, joinStatusText, relayHostStatusText and relayJoinStatusText are null in level0, so current status helpers have no visible TMP target. No new UI objects or layout changes were introduced in this extraction.
