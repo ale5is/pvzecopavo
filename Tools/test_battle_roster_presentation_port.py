@@ -70,7 +70,7 @@ class BattleRosterPresentationPortTests(unittest.TestCase):
         self.assertIn("managerObject.FindProperty(\"BattlePlayerList\") != null", validator)
         self.assertIn("adapter.BoundPlayerList != playerList", validator)
         self.assertIn("ResolveBattlePlayerRosterPresentation", validator)
-        self.assertIn("manager.BattlePlayerRosterPresentation != adapter", validator)
+        self.assertIn("!object.ReferenceEquals(manager.BattlePlayerRosterPresentation, adapter)", validator)
         self.assertIn('RegexCount(shovelSource, "UIManager.Instance?.BattlePlayerRosterPresentation?.PlayShovelAnimation(") != 2', validator)
         self.assertIn("Regex.Escape(value)", validator)
         self.assertIn("if (playerList.gameObject.activeSelf)", validator)
