@@ -1637,7 +1637,6 @@ case ZombieType.StoolZombie:
 
 	public int GetZombieWeight(ZombieType type)
 	{
-		int num = -1;
 		return type switch
 		{
 			ZombieType.NormalZombie => 1, 

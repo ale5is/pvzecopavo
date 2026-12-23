@@ -253,7 +253,7 @@ Assets/Scripts/00_Core/WeatherPresentationRegistry.cs,895,1,3,0,0,0,0,0,0,0,0,0,
 Assets/Scripts/00_Core/WeatherStateRegistry.cs,607,1,3,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/WeatherWorldPresentationRegistry.cs,1058,1,3,0,0,2,0,0,0,0,0,0,0
 Assets/Scripts/00_Core/WorldLightingPresentationRegistry.cs,715,1,3,0,0,0,0,0,0,0,0,0,0
-Assets/Scripts/00_Core/ZombieManager.cs,79941,1,56,3,0,0,0,0,18,0,0,5,3
+Assets/Scripts/00_Core/ZombieManager.cs,79925,1,56,3,0,0,0,0,18,0,0,5,3
 Assets/Scripts/01_Gameplay/DropCardRegistryService.cs,2227,2,6,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/DropCardSpawnService.cs,3129,3,4,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/01_Gameplay/SeedBankCardSelectionService.cs,3342,2,0,0,0,0,0,0,0,0,0,0,0
