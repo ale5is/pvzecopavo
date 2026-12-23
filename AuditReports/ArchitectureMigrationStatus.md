@@ -592,7 +592,7 @@ Both Boot and level0 HUD Canvas reported runtime `pixelRect=640x480`, `scaleFact
 
 - The two missing `SwfClipAsset` references remain an external visual-recovery blocker; their atlas assets do not contain SWF sequence/frame geometry. Static source review confirmed `SwfClip` already disables its mesh renderer and reports zero frames when `_clip` is null, and `SwfClipController.Internal_Update()` does not advance without a clip. However, `SwfClipController.Play()` previously set `_isPlaying=true` for a null clip, leaving a permanently-playing controller in the manager list.
 - `Play(bool rewind)` now clears `_isPlaying` and `_tickTimer` and returns before firing events when no clip is assigned. Valid SWF playback is unchanged. Added `Tools/test_swf_clip_null_safety.py` (5/5 PASS) and registered it in static CI. Full Tools suite: **1038/1038 PASS** with `ResourceWarning` treated as an error. This hardens the runtime against missing assets but does not recreate the two missing SWF animations.
-- GitHub Actions static full-project audit **#391** (`51453886586`) completed **SUCCESS**, including the new SWF null-safety test, remap dry-run, report validation and artifact upload. Unity Editor audit **#219** (`51453886694`) passed license availability but skipped Editor execution because `UNITY_LICENSE` is unavailable.
+- GitHub Actions static full-project audit **#391** (`51453886586`) completed **SUCCESS**, including the new SWF null-safety test, remap dry-run, report validation and artifact upload. Unity Editor audit **#219** (`51453886694`) completed its license gate but skipped Editor execution because the `UNITY_LICENSE` secret is unavailable.
 
 ## BigGreenStar abstract hit callback cleanup — 2026-12-23
 
