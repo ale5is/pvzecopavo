@@ -14,8 +14,12 @@ public static class CustomContentStore
     {
         try
         {
+            if (HasReparsePointInPath(mapsDirectory, false))
+                return false;
             if (!Directory.Exists(mapsDirectory))
                 Directory.CreateDirectory(mapsDirectory);
+            if (HasReparsePointInPath(mapsDirectory, false))
+                return false;
 
             CustomMapSave map = new CustomMapSave
             {
@@ -46,8 +50,12 @@ public static class CustomContentStore
     {
         try
         {
+            if (HasReparsePointInPath(levelsDirectory, false))
+                return false;
             if (!Directory.Exists(levelsDirectory))
                 Directory.CreateDirectory(levelsDirectory);
+            if (HasReparsePointInPath(levelsDirectory, false))
+                return false;
 
             CustomLevelSave level = new CustomLevelSave
             {
@@ -469,7 +477,7 @@ public static class CustomContentStore
     public static bool SaveMap(CustomMapSave map, string mapsDirectory, char[] keyChars)
     {
         return map != null &&
-            IsManagedFile(map.SavePath, mapsDirectory) &&
+            IsManagedWriteTarget(map.SavePath, mapsDirectory) &&
             ProfileStorageService.TryWriteFile(
                 map.SavePath,
                 ProfileStorageService.Encrypt(JsonUtility.ToJson(map), keyChars),
@@ -479,11 +487,22 @@ public static class CustomContentStore
     public static bool SaveLevel(CustomLevelSave level, string levelsDirectory, char[] keyChars)
     {
         return level != null &&
-            IsManagedFile(level.SavePath, levelsDirectory) &&
+            IsManagedWriteTarget(level.SavePath, levelsDirectory) &&
             ProfileStorageService.TryWriteFile(
                 level.SavePath,
                 ProfileStorageService.Encrypt(JsonUtility.ToJson(level), keyChars),
                 "Custom level");
+    }
+
+    private static bool IsManagedWriteTarget(string file, string categoryDirectory)
+    {
+        if (!IsManagedFile(file, categoryDirectory))
+            return false;
+
+        // TryWriteFile writes through both sidecars. Validate them before any
+        // write so a pre-existing file symlink cannot redirect data outside.
+        return !HasReparsePointInPath(file + ".tmp", true) &&
+            !HasReparsePointInPath(file + ".bak", true);
     }
 
     public static bool DeleteManagedFile(

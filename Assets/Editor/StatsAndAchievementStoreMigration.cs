@@ -134,6 +134,21 @@ public static class StatsAndAchievementStoreMigration
             Require(HasStats(loaded, 15, 16),
                 "New legacy backup created by a downgraded app was ignored by marker v2.");
 
+            File.Copy(legacyBackupMarker, legacyBackupMarker + ".bak", true);
+            DateTime validMarkerBackupTime = DateTime.UtcNow.AddSeconds(-5);
+            File.SetLastWriteTimeUtc(legacyBackupMarker + ".bak", validMarkerBackupTime);
+            File.WriteAllText(legacyBackupMarker, "corrupt marker");
+            File.SetLastWriteTimeUtc(legacyBackupMarker, validMarkerBackupTime.AddSeconds(2));
+            File.WriteAllText(legacyBackupPath,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(CreateStats(18, 20)), GameManager.keyChars));
+            File.SetLastWriteTimeUtc(legacyBackupPath, validMarkerBackupTime.AddSeconds(1));
+            File.SetLastWriteTimeUtc(legacyFile, validMarkerBackupTime.AddSeconds(-1));
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 18, 20),
+                "A corrupt newer marker hid a valid older marker backup from downgrade recovery.");
+            Require(File.ReadAllText(legacyBackupMarker).StartsWith("v2|", StringComparison.Ordinal),
+                "Valid marker backup was not restored before replacing the corrupt primary.");
+
             StatsAndAcvSave changedLegacy = CreateStats(17, 19);
             StatsAndAcvSave newerCanonical = CreateStats(23, 29);
             File.Copy(legacyBackupMarker, legacyBackupMarker + ".bak", true);

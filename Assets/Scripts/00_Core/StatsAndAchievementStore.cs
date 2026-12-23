@@ -29,7 +29,11 @@ public static class StatsAndAchievementStore
         bool skipLegacyMain = false;
         if (legacyBackupMigrationCompleted)
         {
-            if (TryReadV2Marker(legacyBackupMigrationMarker, out string migratedLegacyHash, out string migratedCanonicalHash))
+            if (TryReadV2Marker(
+                legacyBackupMigrationMarker,
+                out string migratedLegacyHash,
+                out string migratedCanonicalHash,
+                out string validMarkerPath))
             {
                 bool legacyHashAvailable = !File.Exists(legacyFile);
                 string currentLegacyHash = string.Empty;
@@ -69,7 +73,7 @@ public static class StatsAndAchievementStore
                 allowLegacyMainFallback = canonicalUnchanged && legacyHashAvailable && File.Exists(legacyFile) &&
                     string.Equals(currentLegacyHash, migratedLegacyHash, System.StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(migratedLegacyHash, migratedCanonicalHash, System.StringComparison.OrdinalIgnoreCase);
-                DateTime markerTime = GetMigrationMarkerWriteTime(legacyBackupMigrationMarker);
+                DateTime markerTime = File.GetLastWriteTimeUtc(validMarkerPath);
                 DateTime legacyMainTime = File.Exists(legacyFile)
                     ? File.GetLastWriteTimeUtc(legacyFile)
                     : DateTime.MinValue;
@@ -201,7 +205,7 @@ public static class StatsAndAchievementStore
                         {
                             try
                             {
-                                legacyBackupMigrationCompleted = ProfileStorageService.TryWriteFile(
+                                legacyBackupMigrationCompleted = TryWriteMigrationMarker(
                                     legacyBackupMigrationMarker,
                                     BuildV2Marker(ComputeFileHash(legacyFile), ComputeFileHash(canonicalFile)),
                                     "Statistics migration marker");
@@ -275,10 +279,12 @@ public static class StatsAndAchievementStore
     private static bool TryReadV2Marker(
         string markerFile,
         out string legacyHash,
-        out string canonicalHash)
+        out string canonicalHash,
+        out string validMarkerPath)
     {
         legacyHash = string.Empty;
         canonicalHash = string.Empty;
+        validMarkerPath = string.Empty;
         string[] candidates = { markerFile, markerFile + ".bak" };
         for (int i = 0; i < candidates.Length; i++)
         {
@@ -293,6 +299,7 @@ public static class StatsAndAchievementStore
                     continue;
                 legacyHash = parts[1];
                 canonicalHash = parts[2];
+                validMarkerPath = candidates[i];
                 return true;
             }
             catch (System.Exception exception)
@@ -329,13 +336,26 @@ public static class StatsAndAchievementStore
         return false;
     }
 
-    private static DateTime GetMigrationMarkerWriteTime(string markerFile)
+    private static bool TryWriteMigrationMarker(string markerFile, string contents, string context)
     {
-        if (File.Exists(markerFile))
-            return File.GetLastWriteTimeUtc(markerFile);
-        if (File.Exists(markerFile + ".bak"))
-            return File.GetLastWriteTimeUtc(markerFile + ".bak");
-        return DateTime.MinValue;
+        // If the primary is corrupt but its backup is valid, restore the known-good
+        // marker first. The shared writer otherwise copies the corrupt primary over
+        // the valid backup while preparing its own replacement backup.
+        if (TryReadV2Marker(markerFile, out _, out _, out string validMarkerPath) &&
+            !string.Equals(validMarkerPath, markerFile, System.StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                File.Copy(validMarkerPath, markerFile, true);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError("[GameManager] Could not restore valid statistics migration marker before update: " + exception.Message);
+                return false;
+            }
+        }
+
+        return ProfileStorageService.TryWriteFile(markerFile, contents, context);
     }
 
     private static string BuildV2Marker(string legacyHash, string canonicalHash)
@@ -392,7 +412,11 @@ public static class StatsAndAchievementStore
         try
         {
             if (updateMigrationMarker && hasMarker &&
-                TryReadV2Marker(marker, out string previousLegacyHash, out string previousCanonicalHash))
+                TryReadV2Marker(
+                    marker,
+                    out string previousLegacyHash,
+                    out string previousCanonicalHash,
+                    out _))
             {
                 bool canonicalStillMatchesMarker = File.Exists(file) &&
                     string.Equals(ComputeFileHash(file), previousCanonicalHash, System.StringComparison.OrdinalIgnoreCase);
@@ -425,7 +449,7 @@ public static class StatsAndAchievementStore
         {
             try
             {
-                if (!ProfileStorageService.TryWriteFile(
+                if (!TryWriteMigrationMarker(
                     marker,
                     BuildV2Marker(legacyHash, ComputeFileHash(file)),
                     "Statistics migration marker update"))

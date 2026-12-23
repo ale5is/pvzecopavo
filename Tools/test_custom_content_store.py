@@ -69,7 +69,7 @@ class CustomContentStoreTests(unittest.TestCase):
         ):
             body = method_body(STORE, signature)
             self.assertIn(f"{variable} != null", body)
-            self.assertIn(f"IsManagedFile({variable}.SavePath, {directory})", body)
+            self.assertIn(f"IsManagedWriteTarget({variable}.SavePath, {directory})", body)
             self.assertIn("ProfileStorageService.Encrypt(JsonUtility.ToJson(", body)
             self.assertIn("ProfileStorageService.TryWriteFile", body)
 
@@ -83,6 +83,7 @@ class CustomContentStoreTests(unittest.TestCase):
 
     def test_default_map_and_level_keep_existing_defaults_and_unique_legacy_suffixes(self):
         map_body = method_body(STORE, "public static bool CreateDefaultMap(")
+        self.assertGreaterEqual(map_body.count("HasReparsePointInPath(mapsDirectory, false)"), 2)
         self.assertIn('MapBrief = "Un nuevo mapa personalizado"', map_body)
         self.assertIn("MapType.CustomYard", map_body)
         self.assertIn("VerticalNum = 5", map_body)
@@ -90,6 +91,7 @@ class CustomContentStoreTests(unittest.TestCase):
         self.assertIn("i < 45", map_body)
         self.assertIn("TileType.Grass", map_body)
         level_body = method_body(STORE, "public static bool CreateDefaultLevel(")
+        self.assertGreaterEqual(level_body.count("HasReparsePointInPath(levelsDirectory, false)"), 2)
         self.assertIn('LvBrief = "Un nuevo nivel personalizado"', level_body)
         self.assertIn("LVType.Normal", level_body)
         self.assertIn("MapSeries.Yard", level_body)
@@ -139,10 +141,24 @@ class CustomContentStoreTests(unittest.TestCase):
         self.assertIn("CustomContentStore.TryFindMapReference(", EDITOR_TEST)
         self.assertIn("Custom-level directory junction was treated as a complete scan.", EDITOR_TEST)
         self.assertIn("Custom-map directory junction was treated as a complete scan.", EDITOR_TEST)
+        self.assertIn("Default map creation wrote through a directory junction.", EDITOR_TEST)
+        self.assertIn("Default level creation wrote through a directory junction.", EDITOR_TEST)
         self.assertIn("dangling directory junction", EDITOR_TEST)
+        self.assertIn("Default map creation recreated a dangling junction target", EDITOR_TEST)
+        self.assertIn("Default level creation recreated a dangling junction target", EDITOR_TEST)
         self.assertIn("Map loader recreated a dangling junction target", EDITOR_TEST)
         self.assertIn("Level loader recreated a dangling junction target", EDITOR_TEST)
         self.assertIn("RemoveJunction(danglingJunction)", EDITOR_TEST)
+        cleanup = method_body(EDITOR_TEST, "private static void RemoveJunction(")
+        self.assertIn("process.ExitCode != 0", cleanup)
+        self.assertIn("HasPathEntry(linkPath)", cleanup)
+        self.assertIn("CreateFileSymlink(sidecarTempLink, sidecarTarget)", EDITOR_TEST)
+        self.assertIn("CreateFileSymlink(sidecarBackupLink, sidecarTarget)", EDITOR_TEST)
+        self.assertIn("Custom-map save followed a pre-existing temporary-file symlink", EDITOR_TEST)
+        self.assertIn("Custom-map save accepted a pre-existing backup-file symlink", EDITOR_TEST)
+        write_guard = method_body(STORE, "private static bool IsManagedWriteTarget(")
+        self.assertIn('file + ".tmp"', write_guard)
+        self.assertIn('file + ".bak"', write_guard)
         for collision in (
             '"newmap1.config"', '"newmap2.config.bak"',
             '"newmap3" + FixedInfo.FileExtension',

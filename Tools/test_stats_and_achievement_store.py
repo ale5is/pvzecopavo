@@ -53,7 +53,7 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
         self.assertIn('"Migrated statistics and achievements"', body)
         self.assertIn("if (savedCanonical && (i > 0 || preferUpdatedLegacyMain || preferUpdatedLegacyBackup))", body)
         self.assertIn("File.Exists(legacyBackupMigrationMarker)", body)
-        self.assertIn("TryReadV2Marker(legacyBackupMigrationMarker", body)
+        self.assertIn("TryReadV2Marker(\n                legacyBackupMigrationMarker", body)
         marker_reader = method_body(STORE, "private static bool TryReadV2Marker(")
         self.assertIn("markerFile + \".bak\"", marker_reader)
         legacy_marker_reader = method_body(STORE, "private static bool TryReadLegacyMarkerTimestamp(")
@@ -64,7 +64,9 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
         self.assertIn("if (preferUpdatedLegacyMain)", body)
         self.assertIn("legacyBackupTime > legacyMarkerTime", body)
         self.assertIn("preferUpdatedLegacyBackup = canonicalUnchanged", body)
-        self.assertIn("GetMigrationMarkerWriteTime(legacyBackupMigrationMarker)", body)
+        self.assertIn("out string validMarkerPath", STORE)
+        self.assertIn("validMarkerPath = candidates[i]", marker_reader)
+        self.assertIn("File.GetLastWriteTimeUtc(validMarkerPath)", body)
         self.assertIn("legacyMainTime >= legacyBackupTime", body)
         self.assertIn("legacyBackupTime > legacyMainTime", body)
         self.assertIn("(isLegacyBackupCandidate && !preferUpdatedLegacyBackup)", body)
@@ -85,6 +87,10 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
         self.assertIn("File.Exists(marker + \".bak\")", save)
         self.assertIn("canonicalStillMatchesMarker", save)
         self.assertIn("if (canonicalStillMatchesMarker)", save)
+        self.assertIn("TryWriteMigrationMarker(", save)
+        marker_writer = method_body(STORE, "private static bool TryWriteMigrationMarker(")
+        self.assertIn("validMarkerPath", marker_writer)
+        self.assertIn("File.Copy(validMarkerPath, markerFile, true)", marker_writer)
 
     def test_game_manager_retains_profile_and_achievement_orchestration_facades(self):
         load = method_body(GAME_MANAGER, "private void LoadStatsAndAchievements(")
@@ -111,6 +117,8 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
             "Legacy migration marker did not store both legacy and canonical content hashes.",
             "Marker-backup recovery did not preserve the matching legacy snapshot.",
             "New legacy backup created by a downgraded app was ignored by marker v2.",
+            "A corrupt newer marker hid a valid older marker backup from downgrade recovery.",
+            "Valid marker backup was not restored before replacing the corrupt primary.",
             "Canonical save with only a migration-marker backup failed.",
             "Save discarded the migration baseline when only the marker backup existed.",
             "Statistics written by an older version were ignored after upgrading again.",

@@ -180,6 +180,14 @@ public static class CustomContentStoreMigration
                     Require(!CustomContentStore.IsManagedFile(
                         Path.Combine(levelsJunction, "escape.config"), levelsJunction),
                         "Managed file validation accepted a directory junction.");
+                    Require(!CustomContentStore.CreateDefaultMap(
+                        levelsJunction, FixedInfo.FileExtension, GameManager.keyChars) &&
+                        !File.Exists(Path.Combine(externalLevels, "newmap.config")),
+                        "Default map creation wrote through a directory junction.");
+                    Require(!CustomContentStore.CreateDefaultLevel(
+                        levelsJunction, FixedInfo.FileExtension, GameManager.keyChars) &&
+                        !File.Exists(Path.Combine(externalLevels, "newlv.config")),
+                        "Default level creation wrote through a directory junction.");
                     CustomLevelSave blockedLevel = new CustomLevelSave
                     {
                         LvName = "blocked-level",
@@ -214,6 +222,14 @@ public static class CustomContentStoreMigration
                     Require(!CustomContentStore.IsManagedFile(
                         Path.Combine(danglingJunction, "escape.config"), danglingJunction),
                         "Managed path validation accepted a path beneath a dangling directory junction.");
+                    Require(!CustomContentStore.CreateDefaultMap(
+                        danglingJunction, FixedInfo.FileExtension, GameManager.keyChars) &&
+                        !Directory.Exists(danglingTarget),
+                        "Default map creation recreated a dangling junction target outside the managed directory.");
+                    Require(!CustomContentStore.CreateDefaultLevel(
+                        danglingJunction, FixedInfo.FileExtension, GameManager.keyChars) &&
+                        !Directory.Exists(danglingTarget),
+                        "Default level creation recreated a dangling junction target outside the managed directory.");
                     CustomContentStore.LoadMaps(
                         danglingJunction, FixedInfo.FileExtension, GameManager.keyChars, true, out bool danglingMapScanComplete);
                     Require(!danglingMapScanComplete && !Directory.Exists(danglingTarget),
@@ -226,6 +242,46 @@ public static class CustomContentStoreMigration
                 finally
                 {
                     RemoveJunction(danglingJunction);
+                }
+
+                string sidecarTarget = Path.Combine(outside, "sidecar-target.txt");
+                File.WriteAllText(sidecarTarget, "outside sentinel");
+                string sidecarTempLink = Path.Combine(maps, "sidecar-temp.config.tmp");
+                string sidecarBackupLink = Path.Combine(maps, "sidecar-backup.config.bak");
+                try
+                {
+                    Require(CreateFileSymlink(sidecarTempLink, sidecarTarget),
+                        "Could not create a temporary-file symlink for the write-sidecar test.");
+                    CustomMapSave blockedTempMap = new CustomMapSave
+                    {
+                        MapName = "blocked-temp-sidecar",
+                        SavePath = Path.Combine(maps, "sidecar-temp.config")
+                    };
+                    Require(!CustomContentStore.SaveMap(blockedTempMap, maps, GameManager.keyChars) &&
+                        File.ReadAllText(sidecarTarget) == "outside sentinel",
+                        "Custom-map save followed a pre-existing temporary-file symlink outside the managed directory.");
+                }
+                finally
+                {
+                    RemoveFileSymlink(sidecarTempLink);
+                }
+
+                try
+                {
+                    Require(CreateFileSymlink(sidecarBackupLink, sidecarTarget),
+                        "Could not create a backup-file symlink for the write-sidecar test.");
+                    CustomMapSave blockedBackupMap = new CustomMapSave
+                    {
+                        MapName = "blocked-backup-sidecar",
+                        SavePath = Path.Combine(maps, "sidecar-backup.config")
+                    };
+                    Require(!CustomContentStore.SaveMap(blockedBackupMap, maps, GameManager.keyChars) &&
+                        File.ReadAllText(sidecarTarget) == "outside sentinel",
+                        "Custom-map save accepted a pre-existing backup-file symlink.");
+                }
+                finally
+                {
+                    RemoveFileSymlink(sidecarBackupLink);
                 }
             }
 
@@ -286,6 +342,8 @@ public static class CustomContentStoreMigration
 
     private static void RemoveJunction(string linkPath)
     {
+        if (!HasPathEntry(linkPath))
+            return;
         ProcessStartInfo startInfo = new ProcessStartInfo
         {
             FileName = Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe",
@@ -295,8 +353,68 @@ public static class CustomContentStoreMigration
         };
         Process started = Process.Start(startInfo);
         if (started == null)
-            return;
+            throw new InvalidOperationException("Could not start junction cleanup for " + linkPath);
         using (Process process = started)
+        {
             process.WaitForExit();
+            if (process.ExitCode != 0 || HasPathEntry(linkPath))
+                throw new IOException("Could not remove temporary directory junction: " + linkPath);
+        }
+    }
+
+    private static bool CreateFileSymlink(string linkPath, string targetPath)
+    {
+        ProcessStartInfo startInfo = new ProcessStartInfo
+        {
+            FileName = Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe",
+            Arguments = "/c mklink \"" + linkPath + "\" \"" + targetPath + "\"",
+            CreateNoWindow = true,
+            UseShellExecute = false
+        };
+        Process started = Process.Start(startInfo);
+        if (started == null)
+            return false;
+        using (Process process = started)
+        {
+            process.WaitForExit();
+            return process.ExitCode == 0 && File.Exists(linkPath);
+        }
+    }
+
+    private static void RemoveFileSymlink(string linkPath)
+    {
+        if (!HasPathEntry(linkPath))
+            return;
+        ProcessStartInfo startInfo = new ProcessStartInfo
+        {
+            FileName = Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe",
+            Arguments = "/c del \"" + linkPath + "\"",
+            CreateNoWindow = true,
+            UseShellExecute = false
+        };
+        Process started = Process.Start(startInfo);
+        if (started == null)
+            throw new InvalidOperationException("Could not start file-symlink cleanup for " + linkPath);
+        using (Process process = started)
+        {
+            process.WaitForExit();
+            if (process.ExitCode != 0 || HasPathEntry(linkPath))
+                throw new IOException("Could not remove temporary file symlink: " + linkPath);
+        }
+    }
+
+    private static bool HasPathEntry(string path)
+    {
+        string directory = Path.GetDirectoryName(path);
+        if (string.IsNullOrEmpty(directory) || !Directory.Exists(directory))
+            return false;
+        string name = Path.GetFileName(path);
+        string[] entries = Directory.GetFileSystemEntries(directory);
+        for (int i = 0; i < entries.Length; i++)
+        {
+            if (string.Equals(Path.GetFileName(entries[i]), name, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
     }
 }
