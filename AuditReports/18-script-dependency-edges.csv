@@ -1595,6 +1595,9 @@ Assets/Scripts/00_Core/ChooseSave.cs,Assets/Scripts/04_Save/Models/UserSave.cs,t
 Assets/Scripts/00_Core/ChooseSave.cs,Assets/Scripts/05_UI/SaveOption.cs,type-reference,SaveOption,2,
 Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs,Assets/Scripts/05_UI/SaveOption.cs,component-lookup,SaveOption,1,71
 Assets/Scripts/00_Core/ChooseSavePresentationAdapter.cs,Assets/Scripts/05_UI/SaveOption.cs,type-reference,SaveOption,1,
+Assets/Scripts/00_Core/CustomContentStore.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.Encrypt,2,41;51
+Assets/Scripts/00_Core/CustomContentStore.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,static-type-call,ProfileStorageService.TryWriteFile,2,41;51
+Assets/Scripts/00_Core/CustomContentStore.cs,Assets/Scripts/00_Core/ProfileStorageService.cs,type-reference,ProfileStorageService,2,
 Assets/Scripts/00_Core/EFAudio.cs,Assets/Scripts/00_Core/AudioConf.cs,type-reference,AudioConf,1,
 Assets/Scripts/00_Core/EFAudio.cs,Assets/Scripts/00_Core/AudioManager.cs,singleton-reference,AudioManager,1,31
 Assets/Scripts/00_Core/EFAudio.cs,Assets/Scripts/00_Core/AudioManager.cs,type-reference,AudioManager,1,
@@ -1618,6 +1621,11 @@ Assets/Scripts/00_Core/EditUser.cs,Assets/Scripts/05_UI/SaveOption.cs,type-refer
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/00_Core/AudioConf.cs,type-reference,AudioConf,1,
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/00_Core/AudioManager.cs,singleton-reference,AudioManager,1,1201
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/00_Core/AudioManager.cs,type-reference,AudioManager,1,
+Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/00_Core/CustomContentStore.cs,static-type-call,CustomContentStore.DeleteManagedFile,1,1275
+Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/00_Core/CustomContentStore.cs,static-type-call,CustomContentStore.IsManagedFile,1,1260
+Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/00_Core/CustomContentStore.cs,static-type-call,CustomContentStore.SaveLevel,1,1270
+Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/00_Core/CustomContentStore.cs,static-type-call,CustomContentStore.SaveMap,1,1265
+Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/00_Core/CustomContentStore.cs,type-reference,CustomContentStore,4,
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/00_Core/FixedInfo.cs,type-reference,FixedInfo,8,
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/00_Core/GameConf.cs,type-reference,GameConf,1,
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/00_Core/GameSettingsStore.cs,static-type-call,GameSettingsStore.Save,1,1201
@@ -1661,7 +1669,7 @@ Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/01_Gameplay/Plants/MoonTomb
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/01_Gameplay/Plants/PeaShooter.cs,type-reference,PeaShooter,1,
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/01_Gameplay/Plants/SunFlower.cs,type-reference,SunFlower,1,
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/01_Gameplay/World/CustomYard.cs,type-reference,CustomYard,2,
-Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/01_Gameplay/World/FrontYard.cs,type-reference,FrontYard,2,
+Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/01_Gameplay/World/FrontYard.cs,type-reference,FrontYard,1,
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/01_Gameplay/World/LV.cs,singleton-reference,LV,1,1118
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/01_Gameplay/World/LV.cs,type-reference,LV,1,
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/01_Gameplay/World/LVManager.cs,singleton-reference,LVManager,1,1118
@@ -1693,8 +1701,8 @@ Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/05_UI/SetPanel.cs,static-ty
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/05_UI/SetPanel.cs,type-reference,SetPanel,4,
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/06_Types/Acvname.cs,type-reference,Acvname,2,
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/06_Types/CardType.cs,type-reference,CardType,2,
-Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/06_Types/LVType.cs,type-reference,LVType,2,
-Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/06_Types/MapSeries.cs,type-reference,MapSeries,2,
+Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/06_Types/LVType.cs,type-reference,LVType,1,
+Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/06_Types/MapSeries.cs,type-reference,MapSeries,1,
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/06_Types/MapType.cs,type-reference,MapType,4,
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/06_Types/PlantType.cs,type-reference,PlantType,2,
 Assets/Scripts/00_Core/GameManager.cs,Assets/Scripts/06_Types/SpItem.cs,type-reference,SpItem,1,

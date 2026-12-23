@@ -1259,58 +1259,17 @@ public class GameManager : MonoBehaviour
 
     private bool IsManagedCustomContentFile(string file, string category)
     {
-        if (string.IsNullOrWhiteSpace(file))
-            return false;
-
-        try
-        {
-            string root = Path.GetFullPath(GetCustomContentPath(category))
-                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            string fullPath = Path.GetFullPath(file);
-            string parent = Path.GetDirectoryName(fullPath);
-
-            System.StringComparison comparison =
-                Path.DirectorySeparatorChar == '\\'
-                    ? System.StringComparison.OrdinalIgnoreCase
-                    : System.StringComparison.Ordinal;
-
-            return !string.IsNullOrEmpty(parent) &&
-                string.Equals(
-                    parent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
-                    root,
-                    comparison
-                ) &&
-                string.Equals(Path.GetExtension(fullPath), ".config", System.StringComparison.OrdinalIgnoreCase);
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogWarning("[GameManager] Invalid custom-content save path: " + exception.Message);
-            return false;
-        }
+        return CustomContentStore.IsManagedFile(file, GetCustomContentPath(category));
     }
 
     public bool SaveCustomMapFile(CustomMapSave map)
     {
-        if (map == null || !IsManagedCustomContentFile(map.SavePath, "maps"))
-            return false;
-
-        return TryWriteSaveFile(
-            map.SavePath,
-            Encrypt(JsonUtility.ToJson(map)),
-            "Custom map"
-        );
+        return CustomContentStore.SaveMap(map, GetCustomContentPath("maps"), keyChars);
     }
 
     public bool SaveCustomLevelFile(CustomLevelSave level)
     {
-        if (level == null || !IsManagedCustomContentFile(level.SavePath, "levels"))
-            return false;
-
-        return TryWriteSaveFile(
-            level.SavePath,
-            Encrypt(JsonUtility.ToJson(level)),
-            "Custom level"
-        );
+        return CustomContentStore.SaveLevel(level, GetCustomContentPath("levels"), keyChars);
     }
 
     private bool DeleteManagedCustomContentFile(
@@ -1318,41 +1277,11 @@ public class GameManager : MonoBehaviour
         string category,
         string context)
     {
-        if (!IsManagedCustomContentFile(file, category))
-            return false;
-
-        string legacyFile = Path.ChangeExtension(
+        return CustomContentStore.DeleteManagedFile(
             file,
-            FixedInfo.FileExtension
-        );
-        // Remove backups first and the canonical file last. If deletion fails,
-        // at least one primary copy remains available for recovery.
-        string[] candidates =
-        {
-            file + ".bak",
-            legacyFile + ".bak",
-            legacyFile,
-            file
-        };
-
-        try
-        {
-            for (int i = 0; i < candidates.Length; i++)
-            {
-                if (File.Exists(candidates[i]))
-                    File.Delete(candidates[i]);
-            }
-
-            return true;
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogError(
-                "[GameManager] Could not delete " + context +
-                " '" + file + "': " + exception.Message
-            );
-            return false;
-        }
+            GetCustomContentPath(category),
+            FixedInfo.FileExtension,
+            context);
     }
 
     public string GetCustomMapReference(CustomMapSave map)
@@ -1761,9 +1690,7 @@ public class GameManager : MonoBehaviour
                     continue;
                 }
 
-                {
-                {
-                    // Do not let an empty JSON object mask a recoverable backup.
+                // Do not let an empty JSON object mask a recoverable backup.
                     if (string.IsNullOrWhiteSpace(level.LvName) &&
                         (level.mapTypes == null || level.mapTypes.Count == 0))
                     {
@@ -1796,8 +1723,7 @@ public class GameManager : MonoBehaviour
                         );
                     }
 
-                    list.Add(level);
-                }
+                list.Add(level);
             }
             catch (System.Exception exception)
             {
