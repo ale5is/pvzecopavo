@@ -48,12 +48,14 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
         self.assertIn("if (i > 0 || preferUpdatedLegacyMain)", body)
         self.assertIn("bool savedCanonical = Save(", body)
         self.assertIn('"Migrated statistics and achievements"', body)
-        self.assertIn("if (savedCanonical && (i >= 2 || preferUpdatedLegacyMain))", body)
+        self.assertIn("if (savedCanonical && (i > 0 || preferUpdatedLegacyMain))", body)
         self.assertIn("File.Exists(legacyBackupMigrationMarker)", body)
-        self.assertIn("File.GetLastWriteTimeUtc(legacyFile) > File.GetLastWriteTimeUtc(legacyBackupMigrationMarker)", body)
+        self.assertIn("TryReadV2Marker(legacyBackupMigrationMarker", body)
+        self.assertIn("!string.Equals(currentLegacyHash, migratedLegacyHash", body)
+        self.assertIn("string.Equals(migratedLegacyHash, migratedCanonicalHash", body)
         self.assertIn("if (preferUpdatedLegacyMain)", body)
-        self.assertIn("if (i == 3 && legacyBackupMigrationCompleted)", body)
-        self.assertIn('File.WriteAllText(legacyBackupMigrationMarker, "migrated")', body)
+        self.assertIn("if (legacyBackupMigrationCompleted && (i == 3 || (i == 2 && skipLegacyMain)))", body)
+        self.assertIn('BuildV2Marker(ComputeFileHash(legacyFile), ComputeFileHash(canonicalFile))', body)
         self.assertIn('File.Delete(legacyFile + ".bak")', body)
 
     def test_store_uses_managed_profile_validation_encryption_and_shared_writer(self):
@@ -64,6 +66,7 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
         self.assertIn("ProfileStorageService.Decrypt(File.ReadAllText(candidate), keyChars)", load)
         self.assertIn("ProfileStorageService.Encrypt(JsonUtility.ToJson(stats), keyChars)", save)
         self.assertIn("ProfileStorageService.TryWriteFile", save)
+        self.assertIn("BuildV2Marker(legacyHash, ComputeFileHash(file))", save)
 
     def test_game_manager_retains_profile_and_achievement_orchestration_facades(self):
         load = method_body(GAME_MANAGER, "private void LoadStatsAndAchievements(")
@@ -87,6 +90,8 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
             "Legacy statistics backup recovery failed.",
             "Legacy backup migration marker was not written before cleanup.",
             "Marker-protected legacy statistics backup resurrected stale values after canonical corruption.",
+            "Legacy migration marker did not store both legacy and canonical content hashes.",
+            "Unchanged legacy statistics did not recover the matching canonical snapshot.",
             "Statistics written by an older version were ignored after upgrading again.",
             "Upgrade did not migrate newer legacy statistics back to the canonical file.",
             "Empty canonical statistics did not fall back to the populated backup.",

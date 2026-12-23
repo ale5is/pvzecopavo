@@ -22,9 +22,9 @@ public static class StatsAndAchievementStoreMigration
         Directory.CreateDirectory(Path.GetDirectoryName(SummaryPath));
         File.WriteAllText(SummaryPath,
             "# Statistics and achievement store extraction\n\n" +
-            "- `StatsAndAchievementStore` owns encrypted statistics/achievement reads, canonical/backup/legacy recovery, empty-file rejection and canonical writes through the shared profile writer. After a successful legacy migration, a persistent marker disables the superseded legacy backup even if it cannot be deleted.\n" +
+            "- `StatsAndAchievementStore` owns encrypted statistics/achievement reads, canonical/backup/legacy recovery, empty-file rejection and canonical writes through the shared profile writer. Its v2 marker stores SHA-256 hashes of the legacy and canonical snapshots: unchanged legacy data is only a safe fallback when both hashes match, and a changed legacy main file is treated as a downgrade save.\n" +
             "- `GameManager` retains profile lifecycle, statistics-capacity initialization, achievement loading/awarding and its public `SaveSAInfo` facade.\n" +
-            "- Real temporary-filesystem validation covers canonical round-trip, backup recovery, corrupt-canonical fallback to legacy, legacy `SAinfo.smf` and legacy-backup migration, marker-protected cleanup when the legacy backup is locked, stale-backup resurrection prevention, empty-candidate fallback, all-empty fallback, invalid path rejection and null-save rejection: PASS.\n" +
+            "- Real temporary-filesystem validation covers canonical round-trip, backup recovery, corrupt-canonical fallback to an unchanged matching legacy snapshot, legacy `SAinfo.smf` and legacy-backup migration, marker-protected cleanup when the legacy backup is locked, stale-backup resurrection prevention after newer canonical saves, hash-detected downgrade-save/upgrade recovery, empty-candidate fallback, all-empty fallback, invalid path rejection and null-save rejection: PASS.\n" +
             "- All test files are removed after validation; no user profile or project save data is touched.\n",
             new UTF8Encoding(false));
 
@@ -102,10 +102,20 @@ public static class StatsAndAchievementStoreMigration
             Require(HasStats(ReadStats(canonical), 13, 17), "Legacy statistics recovery did not migrate the canonical file.");
             Require(File.Exists(legacyBackupMarker),
                 "Legacy main-file migration did not mark its superseded backup.");
+            Require(File.ReadAllText(legacyBackupMarker).StartsWith("v2|", StringComparison.Ordinal),
+                "Legacy migration marker did not store both legacy and canonical content hashes.");
             Require(!File.Exists(legacyBackupPath),
                 "Legacy main-file migration did not retire its superseded backup.");
             Require(File.Exists(legacyFile),
                 "Legacy main-file migration unexpectedly removed the backward-compatible source file.");
+
+            File.WriteAllText(canonical, "not-json");
+            File.WriteAllText(canonical + ".bak", "not-json");
+            loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+            Require(HasStats(loaded, 13, 17),
+                "Unchanged legacy statistics did not recover the matching canonical snapshot.");
+            Require(HasStats(ReadStats(canonical), 13, 17),
+                "Unchanged legacy statistics did not restore the canonical snapshot.");
 
             StatsAndAcvSave legacyBackup = CreateStats(29, 31);
             File.Delete(canonical);
@@ -153,8 +163,6 @@ public static class StatsAndAchievementStoreMigration
                 ProfileStorageService.Encrypt(JsonUtility.ToJson(newer), GameManager.keyChars));
             File.WriteAllText(legacyFile,
                 ProfileStorageService.Encrypt(JsonUtility.ToJson(downgraded), GameManager.keyChars));
-            DateTime downgradedLegacyWrite = File.GetLastWriteTimeUtc(legacyFile);
-            File.SetLastWriteTimeUtc(legacyBackupMarker, downgradedLegacyWrite.AddSeconds(-1));
             loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
             Require(HasStats(loaded, 43, 47),
                 "Statistics written by an older version were ignored after upgrading again.");

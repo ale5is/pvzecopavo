@@ -1358,7 +1358,8 @@ public class GameManager : MonoBehaviour
 
     public List<CustomMapSave> LoadCustomMapFile(bool createDefault)
     {
-        return CustomContentStore.LoadMaps(GetCustomContentPath("maps"), FixedInfo.FileExtension, keyChars, createDefault);
+        return CustomContentStore.LoadMaps(
+            GetCustomContentPath("maps"), FixedInfo.FileExtension, keyChars, createDefault, out _);
     }
 
     public void CreateNewCustomMap()

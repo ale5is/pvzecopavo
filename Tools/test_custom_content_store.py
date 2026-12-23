@@ -32,13 +32,13 @@ class CustomContentStoreTests(unittest.TestCase):
         self.assertIn("string.Equals(", body)
         self.assertIn('Path.GetExtension(fullPath), ".config"', body)
         self.assertIn("StringComparison.OrdinalIgnoreCase", body)
-        self.assertIn("FileAttributes.ReparsePoint", body)
+        self.assertIn("HasReparsePointInPath(fullPath, true)", body)
 
     def test_loaders_reject_symlink_and_out_of_directory_candidates(self):
         body = method_body(STORE, "private static bool IsSafeCandidateFile(")
         self.assertIn("Path.GetFullPath(categoryDirectory)", body)
         self.assertIn("Path.GetFullPath(file)", body)
-        self.assertIn("FileAttributes.ReparsePoint", body)
+        self.assertIn("HasReparsePointInPath(fullPath, true)", body)
         self.assertIn('name.EndsWith(".config.bak"', body)
         self.assertIn("name.EndsWith(legacyExtension + \".bak\"", body)
         for signature in (
@@ -46,6 +46,17 @@ class CustomContentStoreTests(unittest.TestCase):
             "public static List<CustomLevelSave> LoadLevels(",
         ):
             self.assertIn("IsSafeCandidateFile(file,", method_body(STORE, signature))
+        map_loader = method_body(STORE, "public static List<CustomMapSave> LoadMaps(")
+        self.assertIn("out bool loadComplete", STORE)
+        self.assertIn("loadComplete = false;", map_loader)
+        self.assertIn("if (maps.Count == 0 && createDefault && loadComplete)", map_loader)
+        level_loader = method_body(STORE, "public static List<CustomLevelSave> LoadLevels(")
+        self.assertIn("if (!IsSafeCandidateFile(file, levelsDirectory, legacyExtension))", level_loader)
+        self.assertIn("loadComplete = false;", level_loader)
+        self.assertIn("HasReparsePointInPath(fullPath, true)", body)
+        path_guard = method_body(STORE, "private static bool HasReparsePointInPath(")
+        self.assertIn("FileAttributes.ReparsePoint", path_guard)
+        self.assertIn("Path.GetDirectoryName(current)", path_guard)
 
     def test_custom_map_and_level_saves_use_existing_encryption_and_durable_writer(self):
         for signature, variable, directory in (
@@ -85,6 +96,8 @@ class CustomContentStoreTests(unittest.TestCase):
             self.assertIn(suffix, unique)
         self.assertIn("Path.GetFileNameWithoutExtension(path)", map_body)
         self.assertIn("Path.GetFileNameWithoutExtension(path)", level_body)
+        self.assertIn("Directory.Exists(Path.Combine(directory, name + \".config.bak\"))", unique)
+        self.assertIn("Directory.Exists(Path.Combine(directory, name + legacyExtension + \".bak\"))", unique)
 
     def test_loaders_keep_canonical_backup_legacy_recovery_order_and_model_normalization(self):
         for signature, model, key_field in (

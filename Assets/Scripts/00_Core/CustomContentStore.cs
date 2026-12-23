@@ -77,8 +77,10 @@ public static class CustomContentStore
         string mapsDirectory,
         string legacyExtension,
         char[] keyChars,
-        bool createDefault)
+        bool createDefault,
+        out bool loadComplete)
     {
+        loadComplete = true;
         List<CustomMapSave> maps = new List<CustomMapSave>();
         string[] files;
         try
@@ -94,6 +96,7 @@ public static class CustomContentStore
         catch (Exception exception)
         {
             Debug.LogError("[CustomContentStore] Could not enumerate custom maps in '" + mapsDirectory + "': " + exception.Message);
+            loadComplete = false;
             return maps;
         }
 
@@ -101,7 +104,10 @@ public static class CustomContentStore
         foreach (string file in files)
         {
             if (!IsSafeCandidateFile(file, mapsDirectory, legacyExtension))
+            {
+                loadComplete = false;
                 continue;
+            }
             bool isBackup = file.EndsWith(".bak", StringComparison.OrdinalIgnoreCase);
             string source = isBackup ? file.Substring(0, file.Length - 4) : file;
             bool isLegacy = source.EndsWith(legacyExtension, StringComparison.OrdinalIgnoreCase);
@@ -113,10 +119,14 @@ public static class CustomContentStore
             {
                 if (!MyTool.TryParseJson<CustomMapSave>(
                     ProfileStorageService.Decrypt(File.ReadAllText(file), keyChars), out CustomMapSave map) || map == null)
+                {
+                    loadComplete = false;
                     continue;
+                }
                 if (map.HorizontalNum <= 0 || map.VerticalNum <= 0)
                 {
                     Debug.LogWarning("[CustomContentStore] Ignoring custom map candidate with invalid dimensions: " + file);
+                    loadComplete = false;
                     continue;
                 }
                 if (string.IsNullOrWhiteSpace(map.MapName))
@@ -137,13 +147,14 @@ public static class CustomContentStore
             catch (Exception exception)
             {
                 Debug.LogWarning("[CustomContentStore] Skipping unreadable custom map '" + file + "': " + exception.Message);
+                loadComplete = false;
             }
         }
 
-        if (maps.Count == 0 && createDefault)
+        if (maps.Count == 0 && createDefault && loadComplete)
         {
             if (CreateDefaultMap(mapsDirectory, legacyExtension, keyChars))
-                return LoadMaps(mapsDirectory, legacyExtension, keyChars, false);
+                return LoadMaps(mapsDirectory, legacyExtension, keyChars, false, out loadComplete);
         }
         return maps;
     }
@@ -179,7 +190,10 @@ public static class CustomContentStore
         foreach (string file in files)
         {
             if (!IsSafeCandidateFile(file, levelsDirectory, legacyExtension))
+            {
+                loadComplete = false;
                 continue;
+            }
             bool isBackup = file.EndsWith(".bak", StringComparison.OrdinalIgnoreCase);
             string source = isBackup ? file.Substring(0, file.Length - 4) : file;
             bool isLegacy = source.EndsWith(legacyExtension, StringComparison.OrdinalIgnoreCase);
@@ -306,8 +320,7 @@ public static class CustomContentStore
                     root,
                     comparison) &&
                 string.Equals(Path.GetExtension(fullPath), ".config", StringComparison.OrdinalIgnoreCase) &&
-                (!File.Exists(fullPath) ||
-                    (File.GetAttributes(fullPath) & FileAttributes.ReparsePoint) == 0);
+                !HasReparsePointInPath(fullPath, true);
         }
         catch (Exception exception)
         {
@@ -331,7 +344,7 @@ public static class CustomContentStore
                 : StringComparison.Ordinal;
             if (string.IsNullOrEmpty(parent) ||
                 !string.Equals(parent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar), root, comparison) ||
-                (File.GetAttributes(fullPath) & FileAttributes.ReparsePoint) != 0)
+                HasReparsePointInPath(fullPath, true))
                 return false;
 
             string name = Path.GetFileName(fullPath);
@@ -345,6 +358,28 @@ public static class CustomContentStore
             Debug.LogWarning("[CustomContentStore] Ignoring unsafe custom-content candidate '" + file + "': " + exception.Message);
             return false;
         }
+    }
+
+    private static bool HasReparsePointInPath(string fullPath, bool includeFile)
+    {
+        if (includeFile && File.Exists(fullPath) &&
+            (File.GetAttributes(fullPath) & FileAttributes.ReparsePoint) != 0)
+            return true;
+
+        string current = Directory.Exists(fullPath)
+            ? fullPath
+            : Path.GetDirectoryName(fullPath);
+        while (!string.IsNullOrEmpty(current))
+        {
+            if (Directory.Exists(current) &&
+                (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                return true;
+            string parent = Path.GetDirectoryName(current);
+            if (string.IsNullOrEmpty(parent) || string.Equals(parent, current, StringComparison.Ordinal))
+                break;
+            current = parent;
+        }
+        return false;
     }
 
     public static bool SaveMap(CustomMapSave map, string mapsDirectory, char[] keyChars)
@@ -402,9 +437,13 @@ public static class CustomContentStore
         string name = baseName;
         int suffix = 0;
         while (File.Exists(Path.Combine(directory, name + ".config")) ||
+            Directory.Exists(Path.Combine(directory, name + ".config")) ||
             File.Exists(Path.Combine(directory, name + ".config.bak")) ||
+            Directory.Exists(Path.Combine(directory, name + ".config.bak")) ||
             File.Exists(Path.Combine(directory, name + legacyExtension)) ||
-            File.Exists(Path.Combine(directory, name + legacyExtension + ".bak")))
+            Directory.Exists(Path.Combine(directory, name + legacyExtension)) ||
+            File.Exists(Path.Combine(directory, name + legacyExtension + ".bak")) ||
+            Directory.Exists(Path.Combine(directory, name + legacyExtension + ".bak")))
         {
             suffix++;
             name = baseName + suffix;
