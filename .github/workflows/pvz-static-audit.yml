@@ -87,6 +87,7 @@ on:
       - "Tools/test_bullet_portal_sorting.py"
       - "Tools/test_big_green_star_contract.py"
       - "Tools/test_residual_scene_roots_migration.py"
+      - "Tools/test_swf_clip_null_safety.py"
       - "Tools/test_bullet_pult_world_ground_threshold.py"
       - "Tools/test_cattail_trackbullet_contract.py"
       - "Tools/test_threepeater_three_lane_volley_contract.py"
@@ -279,6 +280,7 @@ jobs:
           python Tools/test_bullet_portal_sorting.py
           python Tools/test_big_green_star_contract.py
           python Tools/test_residual_scene_roots_migration.py
+          python Tools/test_swf_clip_null_safety.py
           python Tools/test_bullet_pult_world_ground_threshold.py
           python Tools/test_cattail_trackbullet_contract.py
           python Tools/test_threepeater_three_lane_volley_contract.py

@@ -778,7 +778,7 @@ Assets/Scripts/07_Framework/FTRuntime/SwfAsset.cs,578,1,1,1,0,0,0,0,0,0,0,0,0
 Assets/Scripts/07_Framework/FTRuntime/SwfAssocList.cs,1297,1,6,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/07_Framework/FTRuntime/SwfClip.cs,9275,1,22,6,0,0,0,0,0,2,0,3,9
 Assets/Scripts/07_Framework/FTRuntime/SwfClipAsset.cs,2451,5,3,2,0,0,0,0,0,0,0,0,0
-Assets/Scripts/07_Framework/FTRuntime/SwfClipController.cs,5420,3,15,3,0,0,0,0,0,5,0,1,9
+Assets/Scripts/07_Framework/FTRuntime/SwfClipController.cs,5507,3,15,3,0,0,0,0,0,5,0,1,9
 Assets/Scripts/07_Framework/FTRuntime/SwfDisplayNameAttribute.cs,240,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/07_Framework/FTRuntime/SwfFloatRangeAttribute.cs,248,1,0,0,0,0,0,0,0,0,0,0,0
 Assets/Scripts/07_Framework/FTRuntime/SwfIntRangeAttribute.cs,236,1,0,0,0,0,0,0,0,0,0,0,0

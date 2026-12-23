@@ -75,6 +75,12 @@ This matches the upstream FlashTools implementation in [BlackMATov/unity-flash-t
 
 The missing Zombie Digger and Zombie Boss `SwfClipAsset` files remain unrecoverable from the published repository branches. This code correction restores the runtime contract for valid clips; it does not recreate those assets or prove their animations visually until the original clip data is restored.
 
+## Missing-clip runtime fail-closed guard — 2026-12-23
+
+The two missing references remain unresolved and their SWF visuals cannot be restored without the original `SwfClipAsset` data. The runtime already handled a null `SwfClip.clip` safely: `ChangeClip()` disables the mesh renderer, `ChangeSequence()` leaves `_curSequence` null, `frameCount` returns zero, and `SwfClipController.Internal_Update()` does not advance without a clip. However, `SwfClipController.Play()` previously set `isPlaying=true` even when the required clip asset was absent; its update loop then remained registered in a permanently-playing/no-clip state.
+
+`Play(bool rewind)` now fails closed when `clip` is null: it clears `_isPlaying` and `_tickTimer` and returns before raising play events or entering the update loop. Valid SWF playback is unchanged. Added `Tools/test_swf_clip_null_safety.py` (5/5 PASS) and registered it in static CI. This prevents a stuck controller; it does **not** recreate the two missing animations or replace the need for original clip assets.
+
 ## Local unreachable Git history completed — 2026-12-21
 
 The previously incomplete dangling-object search is now complete. A read-only `git fsck --full --no-reflogs --unreachable` found 1,626 commits, 4,842 trees and 2,515 blobs (299,623,552 bytes); every unreachable blob was scanned with `git cat-file --batch`. No SWF magic (`FWS`/`CWS`/`ZWS`), `.swf`/`.fla` source, `_Stage_` clip asset, or serialized `SwfClipAsset` instance was present. The Digger GUID has zero blob matches; the Zombie Boss GUID occurs in 182 blobs (32 historical `.unity` scenes, 147 Markdown audit/docs and 3 pathless objects), none an asset file. The two old `.fla._Atlas_.asset` files are texture-atlas metadata with PNG texture references, not clip data. See [`AuditReports/64-swf-clip-recovery-search.md`](AuditReports/64-swf-clip-recovery-search.md) for counts and object-level evidence. No unreachable Git object was deleted or rewritten.

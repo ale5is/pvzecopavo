@@ -196,6 +196,12 @@ namespace FTRuntime
 
 		public void Play(bool rewind)
 		{
+			if (!(bool)clip)
+			{
+				_isPlaying = false;
+				_tickTimer = 0f;
+				return;
+			}
 			bool num = isStopped;
 			if (num)
 			{

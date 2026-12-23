@@ -6767,9 +6767,9 @@ Assets/Scripts/07_Framework/FTRuntime/SwfClip.cs,Assets/Scripts/07_Framework/FTR
 Assets/Scripts/07_Framework/FTRuntime/SwfClip.cs,Assets/Scripts/07_Framework/FTRuntime/SwfManager.cs,static-type-call,SwfManager.GetInstance,2,432;441
 Assets/Scripts/07_Framework/FTRuntime/SwfClip.cs,Assets/Scripts/07_Framework/FTRuntime/SwfManager.cs,type-reference,SwfManager,2,
 Assets/Scripts/07_Framework/FTRuntime/SwfClip.cs,Assets/Scripts/07_Framework/FTRuntime/SwfUtils.cs,type-reference,SwfUtils,2,
-Assets/Scripts/07_Framework/FTRuntime/SwfClipController.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClip.cs,component-lookup,SwfClip,1,312
+Assets/Scripts/07_Framework/FTRuntime/SwfClipController.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClip.cs,component-lookup,SwfClip,1,318
 Assets/Scripts/07_Framework/FTRuntime/SwfClipController.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClip.cs,type-reference,SwfClip,1,
-Assets/Scripts/07_Framework/FTRuntime/SwfClipController.cs,Assets/Scripts/07_Framework/FTRuntime/SwfManager.cs,static-type-call,SwfManager.GetInstance,2,317;330
+Assets/Scripts/07_Framework/FTRuntime/SwfClipController.cs,Assets/Scripts/07_Framework/FTRuntime/SwfManager.cs,static-type-call,SwfManager.GetInstance,2,323;336
 Assets/Scripts/07_Framework/FTRuntime/SwfClipController.cs,Assets/Scripts/07_Framework/FTRuntime/SwfManager.cs,type-reference,SwfManager,2,
 Assets/Scripts/07_Framework/FTRuntime/SwfManager.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClip.cs,component-lookup,SwfClip,1,224
 Assets/Scripts/07_Framework/FTRuntime/SwfManager.cs,Assets/Scripts/07_Framework/FTRuntime/SwfClip.cs,type-reference,SwfClip,2,
