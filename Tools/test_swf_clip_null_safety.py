@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTROLLER = (ROOT / "Assets/Scripts/07_Framework/FTRuntime/SwfClipController.cs").read_text(encoding="utf-8")
 CLIP = (ROOT / "Assets/Scripts/07_Framework/FTRuntime/SwfClip.cs").read_text(encoding="utf-8")
 MANAGER = (ROOT / "Assets/Scripts/07_Framework/FTRuntime/SwfManager.cs").read_text(encoding="utf-8")
+DIGGER = (ROOT / "Assets/Scripts/01_Gameplay/Zombies/DiggerZombie.cs").read_text(encoding="utf-8")
 WORKFLOW = (ROOT / ".github/workflows/pvz-static-audit.yml").read_text(encoding="utf-8")
 
 
@@ -54,6 +55,13 @@ class SwfClipNullSafetyTests(unittest.TestCase):
         update = method_body(CONTROLLER, "internal void Internal_Update(")
         self.assertIn("while (isPlaying && (bool)clip)", update)
         self.assertIn("swfClipController.Internal_Update", MANAGER)
+
+    def test_digger_does_not_enable_empty_renderer_for_missing_dirt_clip(self):
+        move_out = method_body(DIGGER, "private IEnumerator MoveOut(bool goBack)")
+        self.assertIn("dirtClipController != null && (bool)dirtClipController.clip", move_out)
+        self.assertLess(move_out.index("bool hasDirtClip"), move_out.index("if (hasDirtClip)"))
+        self.assertLess(move_out.index("if (hasDirtClip)"), move_out.index("dirtRenderer.enabled = true"))
+        self.assertIn("if (dirtRenderer != null)\n\t\t\t\tdirtRenderer.enabled = false;", move_out)
 
     def test_regression_test_is_in_static_ci(self):
         self.assertIn('"Tools/test_swf_clip_null_safety.py"', WORKFLOW)
