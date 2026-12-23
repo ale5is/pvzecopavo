@@ -9,6 +9,7 @@ using UnityEngine;
 public static class StatsAndAchievementStore
 {
     public const string StatsSaveFileName = "SAAInfo.config";
+    public const string LegacyBackupMigrationMarkerFileName = "SAAInfo.config.legacy-backup-migrated";
 
     public static StatsAndAcvSave Load(string profileDirectory, string saveRoot, char[] keyChars)
     {
@@ -16,6 +17,8 @@ public static class StatsAndAchievementStore
             return new StatsAndAcvSave();
 
         string canonicalFile = Path.Combine(profileDirectory, StatsSaveFileName);
+        string legacyBackupMigrationMarker = Path.Combine(profileDirectory, LegacyBackupMigrationMarkerFileName);
+        bool legacyBackupMigrationCompleted = File.Exists(legacyBackupMigrationMarker);
         string legacyFile = Path.Combine(profileDirectory, FixedInfo.SAAInfo);
         string[] candidates =
         {
@@ -27,6 +30,9 @@ public static class StatsAndAchievementStore
 
         for (int i = 0; i < candidates.Length; i++)
         {
+            if (i == 3 && legacyBackupMigrationCompleted)
+                continue;
+
             string candidate = candidates[i];
             if (!File.Exists(candidate))
                 continue;
@@ -53,7 +59,50 @@ public static class StatsAndAchievementStore
                 {
                     Debug.LogWarning(
                         "[GameManager] Recovered statistics from an alternate save file: " + candidate);
-                    Save(profileDirectory, saveRoot, stats, keyChars, "Migrated statistics and achievements");
+                    bool savedCanonical = Save(
+                        profileDirectory,
+                        saveRoot,
+                        stats,
+                        keyChars,
+                        "Migrated statistics and achievements");
+
+                    // A selected legacy source supersedes the legacy backup.
+                    // Persist a marker before cleanup so a locked backup cannot
+                    // resurrect stale data after the canonical file is damaged.
+                    if (savedCanonical && i >= 2)
+                    {
+                        try
+                        {
+                            File.WriteAllText(legacyBackupMigrationMarker, "migrated");
+                            legacyBackupMigrationCompleted = true;
+                        }
+                        catch (System.Exception exception)
+                        {
+                            Debug.LogError(
+                                "[GameManager] Could not mark migrated legacy statistics backup '" +
+                                candidate + "' as retired: " + exception.Message);
+                        }
+
+                        try
+                        {
+                            File.Delete(legacyFile + ".bak");
+                        }
+                        catch (System.Exception exception)
+                        {
+                            if (legacyBackupMigrationCompleted)
+                            {
+                                Debug.LogWarning(
+                                    "[GameManager] Migrated legacy statistics backup remains on disk but is disabled by its marker: '" +
+                                    candidate + "'. " + exception.Message);
+                            }
+                            else
+                            {
+                                Debug.LogError(
+                                    "[GameManager] Could not retire migrated legacy statistics backup '" +
+                                    candidate + "'; stale recovery may remain available: " + exception.Message);
+                            }
+                        }
+                    }
                 }
 
                 return stats;

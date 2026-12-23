@@ -46,9 +46,15 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
         self.assertIn("stats.OtherStats == null || stats.OtherStats.Count == 0", body)
         self.assertIn("stats.OverAcvNum == null || stats.OverAcvNum.Count == 0", body)
         self.assertIn("if (i > 0)", body)
-        self.assertIn('Save(profileDirectory, saveRoot, stats, keyChars, "Migrated statistics and achievements")', body)
+        self.assertIn("bool savedCanonical = Save(", body)
+        self.assertIn('"Migrated statistics and achievements"', body)
+        self.assertIn("if (savedCanonical && i >= 2)", body)
+        self.assertIn("File.Exists(legacyBackupMigrationMarker)", body)
+        self.assertIn("if (i == 3 && legacyBackupMigrationCompleted)", body)
+        self.assertIn('File.WriteAllText(legacyBackupMigrationMarker, "migrated")', body)
+        self.assertIn('File.Delete(legacyFile + ".bak")', body)
 
-    def test_store_uses_managed_profile_validation_encryption_and_atomic_writer(self):
+    def test_store_uses_managed_profile_validation_encryption_and_shared_writer(self):
         load = method_body(STORE, "public static StatsAndAcvSave Load(")
         save = method_body(STORE, "public static bool Save(")
         self.assertIn("ProfileStorageService.IsValidProfileDirectory(profileDirectory, saveRoot)", load)
@@ -77,6 +83,8 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
             "Corrupt canonical and backup did not fall back to legacy statistics.",
             "Legacy statistics filename recovery failed.",
             "Legacy statistics backup recovery failed.",
+            "Legacy backup migration marker was not written before cleanup.",
+            "Marker-protected legacy statistics backup resurrected stale values after canonical corruption.",
             "Empty canonical statistics did not fall back to the populated backup.",
             "All-empty statistics candidates did not return an empty save.",
             "Statistics store wrote outside the managed profile root.",

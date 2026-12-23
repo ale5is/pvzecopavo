@@ -22,9 +22,9 @@ public static class StatsAndAchievementStoreMigration
         Directory.CreateDirectory(Path.GetDirectoryName(SummaryPath));
         File.WriteAllText(SummaryPath,
             "# Statistics and achievement store extraction\n\n" +
-            "- `StatsAndAchievementStore` owns encrypted statistics/achievement reads, canonical/backup/legacy recovery, empty-file rejection and canonical writes through the shared profile writer.\n" +
+            "- `StatsAndAchievementStore` owns encrypted statistics/achievement reads, canonical/backup/legacy recovery, empty-file rejection and canonical writes through the shared profile writer. After a successful legacy migration, a persistent marker disables the superseded legacy backup even if it cannot be deleted.\n" +
             "- `GameManager` retains profile lifecycle, statistics-capacity initialization, achievement loading/awarding and its public `SaveSAInfo` facade.\n" +
-            "- Real temporary-filesystem validation covers canonical round-trip, backup recovery, corrupt-canonical fallback to legacy, legacy `SAinfo.smf` and legacy-backup migration, empty-candidate fallback, all-empty fallback, invalid path rejection and null-save rejection: PASS.\n" +
+            "- Real temporary-filesystem validation covers canonical round-trip, backup recovery, corrupt-canonical fallback to legacy, legacy `SAinfo.smf` and legacy-backup migration, marker-protected cleanup when the legacy backup is locked, stale-backup resurrection prevention, empty-candidate fallback, all-empty fallback, invalid path rejection and null-save rejection: PASS.\n" +
             "- All test files are removed after validation; no user profile or project save data is touched.\n",
             new UTF8Encoding(false));
 
@@ -65,6 +65,11 @@ public static class StatsAndAchievementStoreMigration
             Require(HasStats(loaded, 3, 7), "Canonical statistics load did not preserve values.");
 
             string canonical = Path.Combine(profileDirectory, StatsAndAchievementStore.StatsSaveFileName);
+            string legacyFile = Path.Combine(profileDirectory, FixedInfo.SAAInfo);
+            string legacyBackupPath = legacyFile + ".bak";
+            string legacyBackupMarker = Path.Combine(
+                profileDirectory,
+                StatsAndAchievementStore.LegacyBackupMigrationMarkerFileName);
             StatsAndAcvSave backup = CreateStats(5, 11);
             File.WriteAllText(canonical + ".bak",
                 ProfileStorageService.Encrypt(JsonUtility.ToJson(backup), GameManager.keyChars));
@@ -73,7 +78,6 @@ public static class StatsAndAchievementStoreMigration
             Require(HasStats(loaded, 5, 11), "Backup statistics recovery failed.");
             Require(HasStats(ReadStats(canonical), 5, 11), "Backup recovery did not restore the canonical statistics file.");
 
-            string legacyFile = Path.Combine(profileDirectory, FixedInfo.SAAInfo);
             StatsAndAcvSave legacyFallback = CreateStats(9, 13);
             File.WriteAllText(canonical, "not-json");
             File.WriteAllText(canonical + ".bak", "not-json");
@@ -82,31 +86,64 @@ public static class StatsAndAchievementStoreMigration
             loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
             Require(HasStats(loaded, 9, 13), "Corrupt canonical and backup did not fall back to legacy statistics.");
             Require(HasStats(ReadStats(canonical), 9, 13), "Legacy fallback did not restore the canonical statistics file.");
+            Require(File.Exists(legacyBackupMarker),
+                "Legacy fallback did not mark its superseded backup.");
+            File.Delete(legacyBackupMarker);
 
             StatsAndAcvSave legacy = CreateStats(13, 17);
             File.Delete(canonical);
             File.Delete(legacyFile);
             File.WriteAllText(legacyFile,
                 ProfileStorageService.Encrypt(JsonUtility.ToJson(legacy), GameManager.keyChars));
+            File.WriteAllText(legacyBackupPath,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(CreateStats(99, 101)), GameManager.keyChars));
             loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
             Require(HasStats(loaded, 13, 17), "Legacy statistics filename recovery failed.");
             Require(HasStats(ReadStats(canonical), 13, 17), "Legacy statistics recovery did not migrate the canonical file.");
+            Require(File.Exists(legacyBackupMarker),
+                "Legacy main-file migration did not mark its superseded backup.");
+            Require(!File.Exists(legacyBackupPath),
+                "Legacy main-file migration did not retire its superseded backup.");
+            Require(File.Exists(legacyFile),
+                "Legacy main-file migration unexpectedly removed the backward-compatible source file.");
 
             StatsAndAcvSave legacyBackup = CreateStats(29, 31);
             File.Delete(canonical);
             File.Delete(legacyFile);
+            File.Delete(legacyBackupMarker);
             File.WriteAllText(canonical,
                 ProfileStorageService.Encrypt(JsonUtility.ToJson(new StatsAndAcvSave()), GameManager.keyChars));
             File.WriteAllText(canonical + ".bak",
                 ProfileStorageService.Encrypt(JsonUtility.ToJson(new StatsAndAcvSave()), GameManager.keyChars));
             File.WriteAllText(legacyFile + ".bak",
                 ProfileStorageService.Encrypt(JsonUtility.ToJson(legacyBackup), GameManager.keyChars));
+            using (FileStream legacyBackupLock = new FileStream(
+                legacyBackupPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
+                Require(HasStats(loaded, 29, 31), "Legacy statistics backup recovery failed.");
+                Require(HasStats(ReadStats(canonical), 29, 31), "Legacy statistics backup did not migrate the canonical file.");
+                Require(File.Exists(legacyBackupMarker),
+                    "Legacy backup migration marker was not written before cleanup.");
+                Require(File.Exists(legacyBackupPath),
+                    "Locked legacy backup unexpectedly disappeared during the cleanup test.");
+            }
+
+            StatsAndAcvSave newer = CreateStats(37, 41);
+            Require(StatsAndAchievementStore.Save(profileDirectory, saveRoot, newer, GameManager.keyChars),
+                "Newer statistics save after legacy migration failed.");
+            File.WriteAllText(canonical, "not-json");
+            File.WriteAllText(canonical + ".bak", "not-json");
             loaded = StatsAndAchievementStore.Load(profileDirectory, saveRoot, GameManager.keyChars);
-            Require(HasStats(loaded, 29, 31), "Legacy statistics backup recovery failed.");
-            Require(HasStats(ReadStats(canonical), 29, 31), "Legacy statistics backup did not migrate the canonical file.");
+            Require(loaded != null && loaded.OtherStats != null && loaded.OtherStats.Count == 0 &&
+                loaded.OverAcvNum != null && loaded.OverAcvNum.Count == 0,
+                "Marker-protected legacy statistics backup resurrected stale values after canonical corruption.");
 
             StatsAndAcvSave empty = new StatsAndAcvSave();
             StatsAndAcvSave populatedBackup = CreateStats(19, 23);
+            File.Delete(legacyBackupMarker);
+            File.WriteAllText(legacyBackupPath,
+                ProfileStorageService.Encrypt(JsonUtility.ToJson(empty), GameManager.keyChars));
             File.WriteAllText(canonical,
                 ProfileStorageService.Encrypt(JsonUtility.ToJson(empty), GameManager.keyChars));
             File.WriteAllText(canonical + ".bak",
