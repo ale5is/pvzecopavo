@@ -28,6 +28,7 @@ Assets/Editor/CreatePanelPresentationMigration.cs,CreatePanelPresentationMigrati
 Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,CreatePanelSeedBankCommandContextMigration,,7
 Assets/Editor/CustomContentPanelsMigration.cs,CustomContentPanelsMigration,,11
 Assets/Editor/CustomContentPanelsMigration.cs,FakePanels,ICustomContentPanels,177
+Assets/Editor/CustomContentStoreMigration.cs,CustomContentStoreMigration,,11
 Assets/Editor/CustomLevelPanelPresentationMigration.cs,CustomLevelPanelPresentationMigration,,13
 Assets/Editor/CustomMapPanelPresentationMigration.cs,CustomMapPanelPresentationMigration,,13
 Assets/Editor/DropCardRegistryServiceMigration.cs,DropCardRegistryServiceMigration,,7

@@ -59,6 +59,8 @@ on:
       - "Tools/test_stats_and_achievement_store.py"
       - "Tools/test_custom_map_reference_guard.py"
       - "Tools/test_custom_content_store.py"
+      - "Assets/Scripts/00_Core/CustomContentStore.cs"
+      - "Assets/Editor/CustomContentStoreMigration.cs"
       - "Tools/test_seedbank_auxiliary_presentation.py"
       - "Tools/generate_ui_focus_overlay_port_report.py"
       - "Tools/test_ui_focus_overlay_port.py"

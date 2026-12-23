@@ -1257,11 +1257,6 @@ public class GameManager : MonoBehaviour
         );
     }
 
-    private bool IsManagedCustomContentFile(string file, string category)
-    {
-        return CustomContentStore.IsManagedFile(file, GetCustomContentPath(category));
-    }
-
     public bool SaveCustomMapFile(CustomMapSave map)
     {
         return CustomContentStore.SaveMap(map, GetCustomContentPath("maps"), keyChars);

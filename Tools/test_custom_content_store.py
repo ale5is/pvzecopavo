@@ -5,6 +5,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STORE = (ROOT / "Assets/Scripts/00_Core/CustomContentStore.cs").read_text(encoding="utf-8")
 GAME_MANAGER = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+EDITOR_TEST = (ROOT / "Assets/Editor/CustomContentStoreMigration.cs").read_text(encoding="utf-8")
+RUNNER = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
 
 
 def method_body(source, signature):
@@ -96,6 +98,15 @@ class CustomContentStoreTests(unittest.TestCase):
         self.assertIn("if (!parsed || level == null)", body)
         self.assertIn("catch (Exception exception)", body)
 
+    def test_editor_filesystem_validator_is_registered_and_isolated(self):
+        self.assertIn("CustomContentStoreMigration.ValidateCurrentProject();", RUNNER)
+        self.assertIn("Path.GetTempPath()", EDITOR_TEST)
+        self.assertIn("Path.Combine(root, \"outside\")", EDITOR_TEST)
+        self.assertIn("CustomContentStore.IsManagedFile(", EDITOR_TEST)
+        self.assertIn("CustomContentStore.DeleteManagedFile(", EDITOR_TEST)
+        self.assertIn("Directory.Delete(root, true)", EDITOR_TEST)
+        self.assertIn("never touches the project's custom-content folder", EDITOR_TEST)
+
     def test_game_manager_keeps_root_selection_and_compatibility_facades(self):
         root = method_body(GAME_MANAGER, "private string GetCustomContentPath(string category)")
         self.assertIn("Application.persistentDataPath", root)
@@ -103,6 +114,7 @@ class CustomContentStoreTests(unittest.TestCase):
         self.assertIn('CustomContentStore.SaveMap(map, GetCustomContentPath("maps"), keyChars)', GAME_MANAGER)
         self.assertIn('CustomContentStore.SaveLevel(level, GetCustomContentPath("levels"), keyChars)', GAME_MANAGER)
         self.assertIn("CustomContentStore.DeleteManagedFile(", GAME_MANAGER)
+        self.assertNotIn("IsManagedCustomContentFile", GAME_MANAGER)
 
 
 if __name__ == "__main__":

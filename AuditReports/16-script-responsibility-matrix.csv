@@ -23,6 +23,7 @@ Assets/Editor/CoreServicesSceneMigration.cs,Editor tooling,10470,1,10,0,5,0,0,0,
 Assets/Editor/CreatePanelPresentationMigration.cs,Editor tooling,11538,1,5,1,6,0,0,0,0,0,0,1,0,0,0,0,0,0,1,13,reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/CreatePanelSeedBankCommandContextMigration.cs,Editor tooling,5514,1,2,0,5,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,reflection-dynamic,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/CustomContentPanelsMigration.cs,Editor tooling,8991,2,6,0,4,0,0,0,0,0,1,2,0,0,0,0,0,1,2,3,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
+Assets/Editor/CustomContentStoreMigration.cs,Editor tooling,10068,1,4,0,0,0,0,0,0,0,14,0,0,0,0,0,0,14,0,0,persistence,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/CustomLevelPanelPresentationMigration.cs,Editor tooling,8502,1,3,0,4,0,0,0,0,0,0,1,0,0,0,0,0,0,1,13,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/CustomMapPanelPresentationMigration.cs,Editor tooling,8264,1,3,0,4,0,0,0,0,0,0,1,0,0,0,0,0,0,1,16,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/DropCardRegistryServiceMigration.cs,Editor tooling,3759,2,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,Keep editor-only; do not include in runtime assemblies.
@@ -88,7 +89,7 @@ Assets/Editor/PlantManagerSeedBankContextMigration.cs,Editor tooling,9041,1,3,0,
 Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs,Editor tooling,7337,1,3,0,6,6,0,0,0,0,0,0,0,0,0,0,0,0,0,9,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/PlayerShowPresentationMigration.cs,Editor tooling,14145,2,10,0,10,0,0,0,0,0,1,2,3,0,0,0,0,1,2,7,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/ProfileStorageServiceMigration.cs,Editor tooling,6947,1,4,0,0,0,0,0,0,0,9,0,0,0,0,0,0,9,0,0,persistence,Keep editor-only; do not include in runtime assemblies.
-Assets/Editor/ProjectAuditRunner.cs,Editor tooling,112552,1,45,4,16,0,0,3,0,0,42,1,0,3,0,0,0,42,1,117,large-file;network-contract;persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
+Assets/Editor/ProjectAuditRunner.cs,Editor tooling,112618,1,45,4,16,0,0,3,0,0,42,1,0,3,0,0,0,42,1,117,large-file;network-contract;persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/PvPSelectorPresentationMigration.cs,Editor tooling,10372,1,5,0,8,0,0,0,0,0,0,1,0,0,0,0,0,0,1,10,reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/ReConnectPresentationMigration.cs,Editor tooling,12609,1,7,2,8,0,0,0,0,0,2,0,0,0,0,0,0,2,0,17,persistence;reflection-dynamic;string-contract;Unity-callback,Keep editor-only; do not include in runtime assemblies.
 Assets/Editor/ResidualSceneRootsMigration.cs,Editor tooling,20653,1,13,0,3,2,0,0,0,0,7,10,0,0,0,0,0,7,10,30,persistence;reflection-dynamic;string-contract,Keep editor-only; do not include in runtime assemblies.
@@ -145,7 +146,7 @@ Assets/Scripts/00_Core/EditUserPresentationAdapter.cs,Core/global services,485,1
 Assets/Scripts/00_Core/EFAudio.cs,Core/global services,1241,1,3,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,Unity-callback,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/00_Core/FixedInfo.cs,Core/global services,848,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/00_Core/GameConf.cs,Core/global services,11808,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
-Assets/Scripts/00_Core/GameManager.cs,Core/global services,41093,1,60,3,0,1,0,5,0,0,96,0,0,5,0,0,0,96,0,3,large-file;network-contract;persistence;string-contract;Unity-callback,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
+Assets/Scripts/00_Core/GameManager.cs,Core/global services,40919,1,59,3,0,1,0,5,0,0,96,0,0,5,0,0,0,96,0,3,large-file;network-contract;persistence;string-contract;Unity-callback,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/00_Core/GameSettingsStore.cs,Core/global services,5719,1,3,0,0,0,0,0,0,0,4,0,0,0,0,0,0,4,0,0,persistence,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/00_Core/GlobalEffectStateRegistry.cs,Core/global services,1642,1,6,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
 Assets/Scripts/00_Core/GlobalEffectStateService.cs,Core/global services,3488,1,9,4,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,Unity-callback,"Extract startup, persistence, settings, audio and registries behind compatibility facades."
