@@ -34,3 +34,10 @@
 
 - Read-only source/YAML audit plus caller/authority trace. No Unity test, build, visual check or device test was run for this collection path.
 - At inspection time C: had 2,635,509,760 bytes free (about 2.45 GiB), below the project's 4 GiB threshold for another Unity build. Recreate the disposable sandbox and rerun the focused/full Editor tests only after sufficient space is available. Never run the test in the source checkout or with user saves mounted.
+
+## Follow-up: reward lifecycle and isolated-runtime retry — 2026-12-24
+
+- Confirmed `LV` is serialized in `Assets/Scenes/GameplayWorld.unity`; `Awake` assigns `LV.Instance` and `OnDestroy` clears it. `LVManager.SpawnBooty` also fails closed when `LV.Instance` is unavailable.
+- `Booty.OnMouseDown` is the duplicate-click/client gate. It calls `CollectBooty`, which invokes the level's `BootyEvent` synchronously before playing `BootyShine`. The clip event at 3 seconds calls `FillScreen`; `EffectPanel` then calls `LVManager.GameWin`, which resets gameplay state and opens `AwardScence`. `LVManager.ResetLv` does not clear the level callback; `LV.ResetData` clears it on a subsequent level load. A runtime test should capture/count the callback before wave settlement and assert its invocation immediately after the click, before awaiting the animation transition.
+- A fresh disposable retry did not reach gameplay: Unity loaded the Boot scene's `BootLoader`, `GameManager` and `SwfManager` components as missing scripts in that temporary copy (`MonoScript.GetClass` returned null). This is an invalid sandbox/import attempt, not a production runtime failure or a test pass. All unvalidated edits to `GameplayPlacementCombatSmokeTest.cs` were reverted.
+- The disposable sandbox and its generated `PavoAuditSandbox/CanvasReadiness` data were removed. No Windows or Android build was generated; the two Android APK artifacts remain untouched until the PC phase is complete. C: currently has about 0.91 GiB free, so do not open Unity or build again until at least 4 GiB is available.
