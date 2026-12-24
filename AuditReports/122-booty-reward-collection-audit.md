@@ -21,7 +21,15 @@
 - Do not replace the production click handler with a direct `CollectBooty` call in that test: doing so bypasses the `isClicked` guard whose idempotence is part of the user-facing pickup path.
 - Do not edit production reward code based on this static review; no runtime failure has been reproduced.
 
+## Public collection callers and multiplayer authority
+
+- `Booty.OnMouseDown` is the local pickup entrypoint. It checks `!GameManager.Instance.isClient && !isClicked`, then calls `CollectBooty`. `GameManager.isClient` explicitly excludes a host (`NetworkManager.IsClient && !NetworkManager.IsServer`), so a listen-server host is still allowed to collect by clicking.
+- `ChatInput.WinCommand` independently rejects remote clients, spawns the reward and calls `OnlyBooty.CollectBooty()` directly. This is an intentional command path, not a pointer click.
+- `CollectBooty` is also the shared client replica handler: on the server it emits `SynBooty { isSpawn = false }` through `OnlineNetworkServer.SendSynBooty` (`type1=3`, `type2=8`); `OnlineNetworkClient.ReceiveMessage` accepts named messages only from `ServerClientId`, then `ProcessWorld(type=8)` calls `CollectBooty` on the client's `OnlyBooty`. The same message handler handles `isSpawn=true` by calling `SpawnBooty`.
+- Therefore `CollectBooty` must remain callable on remote clients. Adding the pointer's `!isClient` condition to `CollectBooty`, or moving the current pointer guard there unchanged, would break replicated reward animation/award handling. The current method sets `isClicked=true` but does not reject repeated direct calls; this audit did not establish a duplicate delivery or reproduce double collection, so no production guard was added.
+- `GameManager.isServer` is derived from `isOnline && NetworkManager.IsServer`; the host is server-authoritative and also does not satisfy `isClient`. This preserves the intended host click path.
+
 ## Validation boundary
 
-- Read-only source/YAML audit only. No Unity test, build, visual check or device test was run for this collection path.
+- Read-only source/YAML audit plus caller/authority trace. No Unity test, build, visual check or device test was run for this collection path.
 - At inspection time C: had 2,635,509,760 bytes free (about 2.45 GiB), below the project's 4 GiB threshold for another Unity build. Recreate the disposable sandbox and rerun the focused/full Editor tests only after sufficient space is available. Never run the test in the source checkout or with user saves mounted.

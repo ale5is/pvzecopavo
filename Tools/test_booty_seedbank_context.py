@@ -72,6 +72,37 @@ class BootySeedBankContextTests(unittest.TestCase):
         self.assertIn("card.IsUnLock = true", unlock)
         self.assertIn("card.isForCreate = false", unlock)
 
+    def test_booty_click_guard_is_separate_from_authoritative_collection_entrypoint(self):
+        click = method_body(self.booty, "public void OnMouseDown()")
+        collect = method_body(self.booty, "public void CollectBooty()")
+        self.assertIn("!GameManager.Instance.isClient && !isClicked", click)
+        self.assertIn("CollectBooty()", click)
+        self.assertIn("isClicked = true", collect)
+        self.assertIn("if (GameManager.Instance.isServer)", collect)
+        self.assertIn("OnlineNetworkServer.Instance.SendSynBooty(synBooty)", collect)
+        self.assertNotIn("GameManager.Instance.isClient", collect)
+
+    def test_booty_collection_is_shared_by_win_command_and_server_replica_sync(self):
+        chat = read("Assets/Scripts/03_Multiplayer/ChatInput.cs")
+        win = method_body(chat, "private void WinCommand(string[] str)")
+        self.assertIn("if (GameManager.Instance.isClient)", win)
+        self.assertIn("LVManager.Instance.OnlyBooty.CollectBooty()", win)
+
+        client = read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs")
+        receive = method_body(client, "public void ReceiveMessage(\n        ulong senderClientId,")
+        self.assertIn("senderClientId != NetworkManager.ServerClientId", receive)
+        self.assertIn("ProcessMessage(", receive)
+        world = method_body(client, "private void ProcessWorld(")
+        self.assertIn("if (type == 8)", world)
+        self.assertIn("if (booty.isSpawn)", world)
+        self.assertIn("LVManager.Instance.SpawnBooty(", world)
+        self.assertIn("LVManager.Instance.OnlyBooty?", world)
+        self.assertIn(".CollectBooty()", world)
+
+        server = read("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkServer.cs")
+        send = method_body(server, "public void SendSynBooty(")
+        self.assertIn("SendJson(3, 8, booty)", send)
+
 
 if __name__ == "__main__":
     unittest.main()
