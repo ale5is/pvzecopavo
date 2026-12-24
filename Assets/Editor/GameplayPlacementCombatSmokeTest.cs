@@ -135,7 +135,7 @@ public sealed class GameplayPlacementCombatSmokeTest
         // wave is still produced by LVManager.NextWave and completed through the
         // production ZombieBase.DirectDead -> ZombieManager all-dead callback.
         Time.timeScale = 10f;
-        const int wavesToComplete = 6; // Includes the configured big wave at index 5.
+        const int wavesToComplete = 9; // Includes both configured big waves and final settlement.
         for (int waveIndex = 0; waveIndex < wavesToComplete; waveIndex++)
         {
             float spawnDeadline = Time.realtimeSinceStartup + 20f;
@@ -163,6 +163,18 @@ public sealed class GameplayPlacementCombatSmokeTest
                 Assert.IsTrue(levelManager.isBigWave,
                     "The configured big wave at index 5 did not enter big-wave state.");
             }
+            else if (waveIndex == 8)
+            {
+                Assert.AreEqual(2, (int)bigWaveIndexField.GetValue(levelManager),
+                    "The configured final big wave at index 8 did not advance the big-wave counter.");
+                Assert.IsTrue(levelManager.isBigWave,
+                    "The configured final big wave at index 8 did not enter big-wave state.");
+                Grid settlementGrid = MapManager.Instance.mapList[0].GridList
+                    .FirstOrDefault(grid => grid != null);
+                Assert.IsNotNull(settlementGrid, "The final-wave settlement map has no usable grid.");
+                // SpawnBooty requires the last-dead position to resolve to a real map grid.
+                spawnedZombies[spawnedZombies.Length - 1].transform.position = settlementGrid.Position;
+            }
 
             foreach (ZombieBase zombie in spawnedZombies)
             {
@@ -177,12 +189,16 @@ public sealed class GameplayPlacementCombatSmokeTest
                 "The real all-zombies-dead callback did not advance wave " + waveIndex + ".");
         }
 
-        Assert.AreEqual(6, levelManager.CurrLVWave,
-            "The scheduler did not progress through six consecutive waves.");
-        Assert.AreEqual(1, (int)bigWaveIndexField.GetValue(levelManager),
-            "The first configured big wave was not counted exactly once.");
-        Assert.IsFalse(levelManager.LvSpawnisOver,
-            "The level must not settle before its final configured wave.");
+        Assert.AreEqual(9, levelManager.CurrLVWave,
+            "The scheduler did not progress through all nine configured waves.");
+        Assert.AreEqual(2, (int)bigWaveIndexField.GetValue(levelManager),
+            "Both configured big waves must be counted exactly once.");
+        Assert.IsTrue(levelManager.LvSpawnisOver,
+            "The final wave did not mark the level spawn sequence complete.");
+        Assert.IsTrue(levelManager.BootyIsAppeared,
+            "Final all-zombies-dead settlement did not spawn the level reward.");
+        Assert.IsNotNull(levelManager.OnlyBooty,
+            "Final-wave settlement did not retain the spawned reward instance.");
 
         MethodInfo reset = typeof(LVManager).GetMethod(
             "ResetScence", BindingFlags.Instance | BindingFlags.NonPublic);
