@@ -103,6 +103,28 @@ class BootySeedBankContextTests(unittest.TestCase):
         send = method_body(server, "public void SendSynBooty(")
         self.assertIn("SendJson(3, 8, booty)", send)
 
+    def test_booty_shine_animation_event_reaches_the_real_award_transition(self):
+        collect = method_body(self.booty, "public void CollectBooty()")
+        self.assertIn('GetComponent<Animator>().Play("BootyShine")', collect)
+
+        controller = read("Assets/AnimatorController/Booty.controller")
+        self.assertIn("m_Name: BootyShine", controller)
+        self.assertIn("guid: ce5e42efa56a8fb41893fc933864d54a", controller)
+
+        clip = read("Assets/AnimationClip/BootyShine.anim")
+        self.assertIn("m_Events:", clip)
+        self.assertIn("- time: 3", clip)
+        self.assertIn("functionName: FillScreen", clip)
+
+        fill = method_body(self.booty, "public void FillScreen()")
+        self.assertIn("EffectPanel.Instance.WinGame(this)", fill)
+        effect = read("Assets/Scripts/05_UI/EffectPanel.cs")
+        win = method_body(effect, "public void WinGame(Booty moneyBag)")
+        self.assertIn("if (Displaying || panel == null)", win)
+        self.assertIn("StartCoroutine(PanelColorEF(moneyBag))", win)
+        transition = method_body(effect, "private IEnumerator PanelColorEF(Booty moneyBag)")
+        self.assertIn("LVManager.Instance.GameWin(moneyBag)", transition)
+
 
 if __name__ == "__main__":
     unittest.main()

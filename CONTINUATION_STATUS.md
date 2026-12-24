@@ -2069,3 +2069,9 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Wired the test into `.github/workflows/pvz-static-audit.yml` path filtering and the Python contract-test batch. Updated `AuditReports/123-natural-defeat-and-lawn-mower-audit.md` with the static-vs-PlayMode coverage boundary.
 - No production gameplay or prefab changes. Python cannot run in the local Windows shell; the workflow must validate this new test. Unity physics/animation test remains blocked by C: below 4 GiB free.
 - GitHub Actions static audit run **#408** for commit `414db13c` completed **SUCCESS** in both jobs: the Windows reconnect-credential behavior tests and the Ubuntu full-project Python audit. The new natural-defeat/mower contract test passed in the audit batch. No Unity PlayMode physics or animation result is implied.
+
+## Booty animation-to-award contract — 2026-12-24
+
+- Extended `Tools/test_booty_seedbank_context.py` to cover the final pickup transition: `CollectBooty` plays the `BootyShine` Animator state; the controller references the exact clip GUID; `BootyShine.anim` fires `FillScreen` at 3 seconds; `Booty.FillScreen` calls `EffectPanel.WinGame`; and the guarded fade coroutine reaches `LVManager.GameWin`.
+- Updated `AuditReports/122-booty-reward-collection-audit.md`. This is static/source/serialized-asset coverage only; no Unity animation runtime test was run. GitHub Actions must validate the new assertion after push.
+- Current C: free space is about 1.42 GiB. I inspected stale temp folders but did not delete other projects' Horizon/Android/CTR/Kick test work or Unity PackageCache/Bee/Burst caches. The two old APKs remain queued for deletion after PC completion, not now. Four user save/config files remain untouched.

@@ -20,6 +20,7 @@
 - A focused extension can use the already spawned `OnlyBooty`, wrap and count the real level `BootyEvent`, call `OnMouseDown` twice, and assert the event is invoked exactly once, Almanac unlock is persisted in the in-memory profile, and the animator enters `BootyShine`. It should then observe the real `FillScreen` animation event and `EffectPanel.WinGame` outcome in the isolated sandbox, while confirming no user save path is active.
 - Do not replace the production click handler with a direct `CollectBooty` call in that test: doing so bypasses the `isClicked` guard whose idempotence is part of the user-facing pickup path.
 - Do not edit production reward code based on this static review; no runtime failure has been reproduced.
+- Added a source-contract assertion for the final award transition: `CollectBooty` plays the `BootyShine` Animator state; `Booty.controller` binds that state to the exact `BootyShine.anim` clip; the clip dispatches `FillScreen` at 3 seconds; `Booty.FillScreen` calls `EffectPanel.WinGame`; and the guarded fade coroutine calls `LVManager.GameWin`. This is serialized/source coverage, not an animation-time runtime test.
 
 ## Public collection callers and multiplayer authority
 
