@@ -1,0 +1,27 @@
+# Booty reward collection audit — 2026-12-24
+
+## Production path
+
+- `LVManager.SpawnBooty` instantiates `GameConf.Moneybag`, requires the root `Booty` component, initializes the reward, resolves its world position to an active map `Grid`, then sets `BootyIsAppeared` and `OnlyBooty`.
+- `Assets/GameObject/Booty.prefab` has a root `Booty` MonoBehaviour, enabled `BoxCollider2D` and enabled `Animator`. The collider is on the same root object as `Booty`, so Unity's `OnMouseDown` message can reach the pickup component. The Moneybag sprite renderer is a child.
+- `Booty.OnMouseDown` accepts the pickup only when the game is not a client and `isClicked` is false. It delegates to `CollectBooty`; the click handler's guard is what prevents repeated pointer clicks. `CollectBooty` itself is public and does not independently reject a second direct call.
+- `CollectBooty` starts the fly coroutine, obtains the Booty particle from `PoolManager`, invokes `LV.BootyEvent`, optionally invokes `FirstBootyEvent`, advances `LastAdventureId` when the selected adventure bounds allow it, calls `GameManager.AddNewPlant`, plays `BootyShine`, saves profile/level progress, collects all suns, and sends the despawn message when running as server.
+- The `BootyShine` animation clip contains an animation event named `FillScreen` at 3 seconds. `Booty.FillScreen` forwards to `EffectPanel.WinGame(this)`, so a complete pickup test must account for the award/scene transition and not merely assert the initial click.
+
+## Level 10014 reward specifics
+
+- Easy level 10014 configures `BootySprite.Almanac` and a `BootyEvent` that sets `GameManager.Instance.LocalPlayerSave.AlmanacUnLock = true`.
+- Its `BootyPlant` remains the default `PlantType.Nope`; `GameManager.AddNewPlant` explicitly ignores `Nope`, so this reward does not unlock a plant card through that call.
+- The existing nine-wave test uses a fresh in-memory `UserSave` and confirms `lastSavePath` is empty. `SaveUserInfo` and `SaveLvInfo` both fail closed before writing when the profile path is invalid/empty. Keep that isolation in any collection test.
+
+## Coverage gap and safe test shape
+
+- The current nine-wave test proves the real scheduler/death-callback path spawns `OnlyBooty`, but never calls the pickup path. The first-wave combat smoke does not cover Booty collection either.
+- A focused extension can use the already spawned `OnlyBooty`, wrap and count the real level `BootyEvent`, call `OnMouseDown` twice, and assert the event is invoked exactly once, Almanac unlock is persisted in the in-memory profile, and the animator enters `BootyShine`. It should then observe the real `FillScreen` animation event and `EffectPanel.WinGame` outcome in the isolated sandbox, while confirming no user save path is active.
+- Do not replace the production click handler with a direct `CollectBooty` call in that test: doing so bypasses the `isClicked` guard whose idempotence is part of the user-facing pickup path.
+- Do not edit production reward code based on this static review; no runtime failure has been reproduced.
+
+## Validation boundary
+
+- Read-only source/YAML audit only. No Unity test, build, visual check or device test was run for this collection path.
+- At inspection time C: had 2,635,509,760 bytes free (about 2.45 GiB), below the project's 4 GiB threshold for another Unity build. Recreate the disposable sandbox and rerun the focused/full Editor tests only after sufficient space is available. Never run the test in the source checkout or with user saves mounted.
