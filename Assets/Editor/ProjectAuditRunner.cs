@@ -1872,7 +1872,7 @@ public static class ProjectAuditRunner
             if (mappingValid)
             {
                 string[] mappingLines = File.ReadAllLines(mappingPath);
-                mappingValid = mappingLines.Length == 1315;
+                mappingValid = mappingLines.Length == 1316;
                 string sourceGuid = AssetDatabase.AssetPathToGUID(sourcePath);
                 string targetGuid = AssetDatabase.AssetPathToGUID(targetPath);
                 for (int i = 1; mappingValid && i < mappingLines.Length; i++)
@@ -1909,14 +1909,14 @@ public static class ProjectAuditRunner
                 }
 
                 string migrationSummary = File.ReadAllText(migrationSummaryPath);
-                mappingValid &= migrationSummary.Contains("GameObjects/components mapped: 1314") &&
-                    migrationSummary.Contains("Persistent asset GUID/local fileIDs checked and preserved: 1314") &&
+                mappingValid &= migrationSummary.Contains("GameObjects/components mapped: 1315") &&
+                    migrationSummary.Contains("Persistent asset GUID/local fileIDs checked and preserved: 1315") &&
                     migrationSummary.Contains("Transient non-persistent MeshFilter components skipped (not serialized): 3") &&
-                    migrationSummary.Contains("serialized object references verified before and after disk reload: 1656");
+                    migrationSummary.Contains("serialized object references verified before and after disk reload: 1657");
             }
             if (!mappingValid)
                 frontendCatalogMigrationFailures++;
-            Summary.AppendLine("- 1,314 persistent fileIDs, 3 transient MeshFilters and 1,656 serialized references verified across disk reload: " +
+            Summary.AppendLine("- 1,315 persistent fileIDs, 3 transient MeshFilters and 1,657 serialized references verified across disk reload: " +
                 (mappingValid ? "PASS" : "FAIL") + ".");
 
             string bootstrapPath = "Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs";

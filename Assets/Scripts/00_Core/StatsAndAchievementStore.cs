@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -25,6 +26,8 @@ public static class StatsAndAchievementStore
         string legacyFile = Path.Combine(profileDirectory, FixedInfo.SAAInfo);
         bool preferUpdatedLegacyMain = false;
         bool preferUpdatedLegacyBackup = false;
+        bool legacyChanged = false;
+        bool legacyBackupChanged = false;
         bool allowLegacyMainFallback = false;
         bool skipLegacyMain = false;
         if (legacyBackupMigrationCompleted)
@@ -82,9 +85,9 @@ public static class StatsAndAchievementStore
                     (File.Exists(canonicalFile)
                         ? string.Equals(currentCanonicalHash, migratedCanonicalHash, System.StringComparison.OrdinalIgnoreCase)
                         : string.Equals(migratedLegacyHash, migratedCanonicalHash, System.StringComparison.OrdinalIgnoreCase));
-                bool legacyChanged = legacyHashAvailable && File.Exists(legacyFile) &&
+                legacyChanged = legacyHashAvailable && File.Exists(legacyFile) &&
                     !string.Equals(currentLegacyHash, migratedLegacyHash, System.StringComparison.OrdinalIgnoreCase);
-                bool legacyBackupChanged = legacyBackupHashAvailable && File.Exists(legacyBackupFile) &&
+                legacyBackupChanged = legacyBackupHashAvailable && File.Exists(legacyBackupFile) &&
                     !string.Equals(currentLegacyBackupHash, migratedLegacyHash, System.StringComparison.OrdinalIgnoreCase);
                 preferUpdatedLegacyMain = canonicalUnchanged && legacyChanged;
                 preferUpdatedLegacyBackup = canonicalUnchanged && legacyBackupChanged;
@@ -97,7 +100,7 @@ public static class StatsAndAchievementStore
                     else
                         preferUpdatedLegacyBackup = true;
                 }
-                allowLegacyMainFallback = canonicalUnchanged && legacyHashAvailable && File.Exists(legacyFile) &&
+                allowLegacyMainFallback = legacyHashAvailable && File.Exists(legacyFile) &&
                     string.Equals(currentLegacyHash, migratedLegacyHash, System.StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(migratedLegacyHash, migratedCanonicalHash, System.StringComparison.OrdinalIgnoreCase);
                 if (canonicalUnchanged && legacyChanged && legacyBackupChanged &&
@@ -124,7 +127,8 @@ public static class StatsAndAchievementStore
                 skipLegacyMain = true;
             }
         }
-        if (legacyBackupMigrationCompleted && !preferUpdatedLegacyMain && !allowLegacyMainFallback)
+        if (legacyBackupMigrationCompleted && !preferUpdatedLegacyMain &&
+            !allowLegacyMainFallback && !legacyChanged)
             skipLegacyMain = true;
         string[] candidates =
         {
@@ -150,10 +154,18 @@ public static class StatsAndAchievementStore
             candidates = new[]
             {
                 canonicalFile,
-                legacyFile,
                 canonicalFile + ".bak",
+                legacyFile,
                 legacyFile + ".bak"
             };
+        }
+        else if (legacyChanged && legacyBackupChanged)
+        {
+            DateTime legacyMainTime = File.GetLastWriteTimeUtc(legacyFile);
+            DateTime legacyBackupTime = File.GetLastWriteTimeUtc(legacyFile + ".bak");
+            candidates = legacyBackupTime > legacyMainTime
+                ? new[] { canonicalFile, canonicalFile + ".bak", legacyFile + ".bak", legacyFile }
+                : new[] { canonicalFile, canonicalFile + ".bak", legacyFile, legacyFile + ".bak" };
         }
 
         for (int i = 0; i < candidates.Length; i++)
@@ -164,7 +176,7 @@ public static class StatsAndAchievementStore
             bool isLegacyBackupCandidate = string.Equals(
                 candidate, legacyFile + ".bak", System.StringComparison.OrdinalIgnoreCase);
             if (legacyBackupMigrationCompleted &&
-                ((isLegacyBackupCandidate && !preferUpdatedLegacyBackup) ||
+                ((isLegacyBackupCandidate && !preferUpdatedLegacyBackup && !legacyBackupChanged) ||
                     (isLegacyMainCandidate && skipLegacyMain)))
                 continue;
 

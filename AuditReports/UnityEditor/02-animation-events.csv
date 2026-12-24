@@ -16524,17 +16524,17 @@ float-curve,"Assets/AnimationClip/back_anim_idle.anim",,,,,"PUMPKIN_BACK","Unity
 float-curve,"Assets/AnimationClip/back_anim_idle.anim",,,,,"PUMPKIN_BACK","UnityEngine.SpriteRenderer","material._AngleX",2
 float-curve,"Assets/AnimationClip/back_anim_idle.anim",,,,,"PUMPKIN_BACK","UnityEngine.SpriteRenderer","material._AngleY",2
 float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.RectTransform","m_AnchoredPosition.x",2
-float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.MonoBehaviour","m_Color.a",4
+float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.UI.Image","m_Color.a",4
 float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.RectTransform","m_SizeDelta.x",2
 float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.RectTransform","m_SizeDelta.y",2
 float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.RectTransform","m_AnchoredPosition.y",2
-float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.MonoBehaviour","m_Color.r",2
-float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.MonoBehaviour","m_Color.g",2
-float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.MonoBehaviour","m_Color.b",2
+float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.UI.Image","m_Color.r",2
+float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.UI.Image","m_Color.g",2
+float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.UI.Image","m_Color.b",2
 float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.Transform","m_LocalScale.x",3
 float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.Transform","m_LocalScale.y",3
 float-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.Transform","m_LocalScale.z",3
-object-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.MonoBehaviour","script_0x7822D856_UsmorHH",1
+object-curve,"Assets/AnimationClip/BigWave.anim",,,,,"","UnityEngine.UI.Image","script_0x7822D856_UsmorHH",1
 event,"Assets/AnimationClip/BigWave.anim",2.15,"BigWaveShowOver","","",,,,
 float-curve,"Assets/AnimationClip/blahblah.anim",,,,,"CrazyDave_beard","UnityEngine.Transform","localEulerAnglesRaw.x",3
 float-curve,"Assets/AnimationClip/blahblah.anim",,,,,"CrazyDave_beard","UnityEngine.Transform","localEulerAnglesRaw.y",3
@@ -16654,9 +16654,9 @@ float-curve,"Assets/AnimationClip/blahblah.anim",,,,,"CrazyDave_body1","UnityEng
 float-curve,"Assets/AnimationClip/blahblah.anim",,,,,"CrazyDave_body1","UnityEngine.Transform","m_LocalScale.y",2
 float-curve,"Assets/AnimationClip/blahblah.anim",,,,,"CrazyDave_body1","UnityEngine.Transform","m_LocalScale.z",2
 object-curve,"Assets/AnimationClip/blahblah.anim",,,,,"CrazyDave_mouth6","UnityEngine.SpriteRenderer","m_Sprite",25
-float-curve,"Assets/AnimationClip/Boom.anim",,,,,"","UnityEngine.MonoBehaviour","m_Intensity",3
-float-curve,"Assets/AnimationClip/Boom.anim",,,,,"","UnityEngine.MonoBehaviour","m_PointLightOuterRadius",3
-float-curve,"Assets/AnimationClip/Boom.anim",,,,,"","UnityEngine.MonoBehaviour","m_PointLightInnerRadius",3
+float-curve,"Assets/AnimationClip/Boom.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_Intensity",3
+float-curve,"Assets/AnimationClip/Boom.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_PointLightOuterRadius",3
+float-curve,"Assets/AnimationClip/Boom.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_PointLightInnerRadius",3
 float-curve,"Assets/AnimationClip/BootyArrow.anim",,,,,"Moneybag","UnityEngine.SpriteRenderer","m_Color.r",3
 float-curve,"Assets/AnimationClip/BootyArrow.anim",,,,,"Moneybag","UnityEngine.SpriteRenderer","m_Color.g",3
 float-curve,"Assets/AnimationClip/BootyArrow.anim",,,,,"Moneybag","UnityEngine.SpriteRenderer","m_Color.b",3
@@ -21097,7 +21097,7 @@ float-curve,"Assets/AnimationClip/Doom_Normal.anim",,,,,"DoomShroom_Explosion_To
 float-curve,"Assets/AnimationClip/Doom_Normal.anim",,,,,"DoomShroom_Explosion_Top (3)","UnityEngine.SpriteRenderer","m_Color.a",3
 float-curve,"Assets/AnimationClip/Doom_Normal.anim",,,,,"DoomShroom_Explosion_Top (4)","UnityEngine.SpriteRenderer","m_Color.a",3
 float-curve,"Assets/AnimationClip/Doom_Normal.anim",,,,,"DoomShroom_Explosion_Top (5)","UnityEngine.SpriteRenderer","m_Color.a",3
-float-curve,"Assets/AnimationClip/Doom_Normal.anim",,,,,"DoomLight","UnityEngine.MonoBehaviour","m_Intensity",4
+float-curve,"Assets/AnimationClip/Doom_Normal.anim",,,,,"DoomLight","UnityEngine.Rendering.Universal.Light2D","m_Intensity",4
 float-curve,"Assets/AnimationClip/Doom_Normal.anim",,,,,"DoomShroom_Explosion_Top","UnityEngine.Transform","localEulerAnglesRaw.x",2
 float-curve,"Assets/AnimationClip/Doom_Normal.anim",,,,,"DoomShroom_Explosion_Top","UnityEngine.Transform","localEulerAnglesRaw.y",2
 float-curve,"Assets/AnimationClip/Doom_Normal.anim",,,,,"DoomShroom_Explosion_Top","UnityEngine.Transform","localEulerAnglesRaw.z",2
@@ -24791,9 +24791,9 @@ float-curve,"Assets/AnimationClip/eating.anim",,,,,"Crocodile_upperarm","UnityEn
 float-curve,"Assets/AnimationClip/eating.anim",,,,,"Crocodile_upperleg","UnityEngine.Transform","m_LocalPosition.x",3
 float-curve,"Assets/AnimationClip/eating.anim",,,,,"Crocodile_upperleg","UnityEngine.Transform","m_LocalPosition.y",3
 float-curve,"Assets/AnimationClip/eating.anim",,,,,"Crocodile_upperleg","UnityEngine.Transform","m_LocalPosition.z",3
-float-curve,"Assets/AnimationClip/EnergyBall.anim",,,,,"Light 2D","UnityEngine.MonoBehaviour","script_0xDAB5983F_WRNotnJ",3
-float-curve,"Assets/AnimationClip/EnergyBall.anim",,,,,"Light 2D","UnityEngine.MonoBehaviour","script_0xADB2A8A9_qoIJtjL",3
-float-curve,"Assets/AnimationClip/EnergyBall.anim",,,,,"Light 2D","UnityEngine.MonoBehaviour","m_ShapeLightFalloffSize",3
+float-curve,"Assets/AnimationClip/EnergyBall.anim",,,,,"Light 2D","UnityEngine.Rendering.Universal.Light2D","script_0xDAB5983F_WRNotnJ",3
+float-curve,"Assets/AnimationClip/EnergyBall.anim",,,,,"Light 2D","UnityEngine.Rendering.Universal.Light2D","script_0xADB2A8A9_qoIJtjL",3
+float-curve,"Assets/AnimationClip/EnergyBall.anim",,,,,"Light 2D","UnityEngine.Rendering.Universal.Light2D","m_ShapeLightFalloffSize",3
 float-curve,"Assets/AnimationClip/EnergyBall.anim",,,,,"EnergyBallMid","UnityEngine.Transform","m_LocalScale.x",3
 float-curve,"Assets/AnimationClip/EnergyBall.anim",,,,,"EnergyBallMid","UnityEngine.Transform","m_LocalScale.y",3
 float-curve,"Assets/AnimationClip/EnergyBall.anim",,,,,"EnergyBallMid","UnityEngine.Transform","m_LocalScale.z",3
@@ -24974,17 +24974,17 @@ float-curve,"Assets/AnimationClip/enter_0.anim",,,,,"Zombie_boss_innerleg_bits",
 float-curve,"Assets/AnimationClip/enter_0.anim",,,,,"Zombie_boss_innerleg_upper","UnityEngine.Transform","m_LocalPosition.x",10
 float-curve,"Assets/AnimationClip/enter_0.anim",,,,,"Zombie_boss_innerleg_upper","UnityEngine.Transform","m_LocalPosition.y",10
 float-curve,"Assets/AnimationClip/enter_0.anim",,,,,"Zombie_boss_innerleg_upper","UnityEngine.Transform","m_LocalPosition.z",10
-float-curve,"Assets/AnimationClip/Fire.anim",,,,,"","UnityEngine.MonoBehaviour","m_PointLightInnerRadius",3
-float-curve,"Assets/AnimationClip/Fire.anim",,,,,"","UnityEngine.MonoBehaviour","m_PointLightOuterRadius",3
-float-curve,"Assets/AnimationClip/FirePeaDead.anim",,,,,"","UnityEngine.MonoBehaviour","m_Intensity",3
-float-curve,"Assets/AnimationClip/FirePeaDead.anim",,,,,"","UnityEngine.MonoBehaviour","m_PointLightOuterRadius",3
-float-curve,"Assets/AnimationClip/FirePeaDead.anim",,,,,"","UnityEngine.MonoBehaviour","m_PointLightInnerRadius",2
+float-curve,"Assets/AnimationClip/Fire.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_PointLightInnerRadius",3
+float-curve,"Assets/AnimationClip/Fire.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_PointLightOuterRadius",3
+float-curve,"Assets/AnimationClip/FirePeaDead.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_Intensity",3
+float-curve,"Assets/AnimationClip/FirePeaDead.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_PointLightOuterRadius",3
+float-curve,"Assets/AnimationClip/FirePeaDead.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_PointLightInnerRadius",2
 float-curve,"Assets/AnimationClip/FirePeaDead.anim",,,,,"","UnityEngine.Transform","m_LocalPosition.x",2
 float-curve,"Assets/AnimationClip/FirePeaDead.anim",,,,,"","UnityEngine.Transform","m_LocalPosition.y",2
 float-curve,"Assets/AnimationClip/FirePeaDead.anim",,,,,"","UnityEngine.Transform","m_LocalPosition.z",2
-float-curve,"Assets/AnimationClip/FirePeaShark.anim",,,,,"","UnityEngine.MonoBehaviour","m_PointLightOuterRadius",3
-float-curve,"Assets/AnimationClip/FirePeaShark.anim",,,,,"","UnityEngine.MonoBehaviour","m_Intensity",3
-float-curve,"Assets/AnimationClip/FirePeaShark.anim",,,,,"","UnityEngine.MonoBehaviour","m_PointLightInnerRadius",3
+float-curve,"Assets/AnimationClip/FirePeaShark.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_PointLightOuterRadius",3
+float-curve,"Assets/AnimationClip/FirePeaShark.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_Intensity",3
+float-curve,"Assets/AnimationClip/FirePeaShark.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_PointLightInnerRadius",3
 float-curve,"Assets/AnimationClip/gasp.anim",,,,,"Zombie_jaw","UnityEngine.Transform","localEulerAnglesRaw.x",4
 float-curve,"Assets/AnimationClip/gasp.anim",,,,,"Zombie_jaw","UnityEngine.Transform","localEulerAnglesRaw.y",4
 float-curve,"Assets/AnimationClip/gasp.anim",,,,,"Zombie_jaw","UnityEngine.Transform","localEulerAnglesRaw.z",4
@@ -29282,7 +29282,7 @@ float-curve,"Assets/AnimationClip/landsuck.anim",,,,,"PoolCleaner_funnel","Unity
 float-curve,"Assets/AnimationClip/landsuck.anim",,,,,"PoolCleaner_bubble","UnityEngine.Transform","m_LocalScale.x",8
 float-curve,"Assets/AnimationClip/landsuck.anim",,,,,"PoolCleaner_bubble","UnityEngine.Transform","m_LocalScale.y",8
 float-curve,"Assets/AnimationClip/landsuck.anim",,,,,"PoolCleaner_bubble","UnityEngine.Transform","m_LocalScale.z",8
-float-curve,"Assets/AnimationClip/LastWave.anim",,,,,"","UnityEngine.MonoBehaviour","m_Color.a",4
+float-curve,"Assets/AnimationClip/LastWave.anim",,,,,"","UnityEngine.UI.Image","m_Color.a",4
 float-curve,"Assets/AnimationClip/LastWave.anim",,,,,"","UnityEngine.RectTransform","m_AnchoredPosition.x",2
 float-curve,"Assets/AnimationClip/LastWave.anim",,,,,"","UnityEngine.Transform","m_LocalScale.x",3
 float-curve,"Assets/AnimationClip/LastWave.anim",,,,,"","UnityEngine.Transform","m_LocalScale.y",3
@@ -29632,7 +29632,7 @@ float-curve,"Assets/AnimationClip/LVStartEF.anim",,,,,"","UnityEngine.RectTransf
 float-curve,"Assets/AnimationClip/LVStartEF.anim",,,,,"","UnityEngine.RectTransform","m_SizeDelta.y",2
 float-curve,"Assets/AnimationClip/LVStartEF.anim",,,,,"","UnityEngine.RectTransform","m_AnchoredPosition.y",2
 float-curve,"Assets/AnimationClip/LVStartEF.anim",,,,,"","UnityEngine.RectTransform","m_AnchoredPosition.x",2
-object-curve,"Assets/AnimationClip/LVStartEF.anim",,,,,"","UnityEngine.MonoBehaviour","script_0x7822D856_UsmorHH",3
+object-curve,"Assets/AnimationClip/LVStartEF.anim",,,,,"","UnityEngine.UI.Image","script_0x7822D856_UsmorHH",3
 event,"Assets/AnimationClip/LVStartEF.anim",0.05,"LVStartShowOver","","",,,,
 float-curve,"Assets/AnimationClip/mediumtalk.anim",,,,,"CrazyDave_beard","UnityEngine.Transform","localEulerAnglesRaw.x",3
 float-curve,"Assets/AnimationClip/mediumtalk.anim",,,,,"CrazyDave_beard","UnityEngine.Transform","localEulerAnglesRaw.y",3
@@ -30911,7 +30911,7 @@ float-curve,"Assets/AnimationClip/normal_8.anim",,,,,"RAIN_SPLASH3","UnityEngine
 float-curve,"Assets/AnimationClip/normal_8.anim",,,,,"RAIN_SPLASH4","UnityEngine.SpriteRenderer","material._AngleX",2
 float-curve,"Assets/AnimationClip/normal_8.anim",,,,,"RAIN_SPLASH4","UnityEngine.SpriteRenderer","material._AngleY",2
 event,"Assets/AnimationClip/normal_8.anim",0.5833333,"PlayOver","","",,,,
-float-curve,"Assets/AnimationClip/OverPanel.anim",,,,,"BlackPanel","UnityEngine.MonoBehaviour","m_Color.a",2
+float-curve,"Assets/AnimationClip/OverPanel.anim",,,,,"BlackPanel","UnityEngine.UI.Image","m_Color.a",2
 float-curve,"Assets/AnimationClip/OverPanel.anim",,,,,"Image","UnityEngine.RectTransform","m_AnchoredPosition.x",12
 float-curve,"Assets/AnimationClip/OverPanel.anim",,,,,"Image","UnityEngine.RectTransform","m_AnchoredPosition.y",12
 float-curve,"Assets/AnimationClip/OverPanel.anim",,,,,"Image","UnityEngine.Transform","m_LocalScale.x",2
@@ -31032,9 +31032,9 @@ float-curve,"Assets/AnimationClip/place.anim",,,,,"WhiteWaterBold","UnityEngine.
 float-curve,"Assets/AnimationClip/place.anim",,,,,"WhiteWaterBold","UnityEngine.Transform","m_LocalScale.z",2
 object-curve,"Assets/AnimationClip/place.anim",,,,,"Zombie_ladder","UnityEngine.SpriteRenderer","m_Sprite",5
 event,"Assets/AnimationClip/place.anim",0.9166667,"SpecialEvent","","",,,,
-float-curve,"Assets/AnimationClip/PlanternLgiht.anim",,,,,"","UnityEngine.MonoBehaviour","script_0xDAB5983F_WRNotnJ",4
-float-curve,"Assets/AnimationClip/PlanternLgiht.anim",,,,,"","UnityEngine.MonoBehaviour","script_0xADB2A8A9_qoIJtjL",4
-float-curve,"Assets/AnimationClip/PlanternLgiht.anim",,,,,"","UnityEngine.MonoBehaviour","m_ShapeLightFalloffSize",4
+float-curve,"Assets/AnimationClip/PlanternLgiht.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","script_0xDAB5983F_WRNotnJ",4
+float-curve,"Assets/AnimationClip/PlanternLgiht.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","script_0xADB2A8A9_qoIJtjL",4
+float-curve,"Assets/AnimationClip/PlanternLgiht.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_ShapeLightFalloffSize",4
 float-curve,"Assets/AnimationClip/pogo.anim",,,,,"Zombie_pogo_innerleg_foot2","UnityEngine.SpriteRenderer","m_Enabled",1
 float-curve,"Assets/AnimationClip/pogo.anim",,,,,"Zombie_pogo_innerleg_lower2","UnityEngine.SpriteRenderer","m_Enabled",1
 float-curve,"Assets/AnimationClip/pogo.anim",,,,,"Zombie_pogo_stick3","UnityEngine.SpriteRenderer","m_Enabled",1
@@ -32024,9 +32024,9 @@ float-curve,"Assets/AnimationClip/run.anim",,,,,"Zombie_polevaulter_innerleg_foo
 float-curve,"Assets/AnimationClip/run.anim",,,,,"Zombie_polevaulter_innerarm_upper","UnityEngine.Transform","m_LocalScale.x",3
 float-curve,"Assets/AnimationClip/run.anim",,,,,"Zombie_polevaulter_innerarm_upper","UnityEngine.Transform","m_LocalScale.y",3
 float-curve,"Assets/AnimationClip/run.anim",,,,,"Zombie_polevaulter_innerarm_upper","UnityEngine.Transform","m_LocalScale.z",3
-float-curve,"Assets/AnimationClip/Shark.anim",,,,,"","UnityEngine.MonoBehaviour","m_PointLightInnerRadius",2
-float-curve,"Assets/AnimationClip/Shark.anim",,,,,"","UnityEngine.MonoBehaviour","m_PointLightOuterRadius",2
-float-curve,"Assets/AnimationClip/Shark.anim",,,,,"","UnityEngine.MonoBehaviour","m_Intensity",3
+float-curve,"Assets/AnimationClip/Shark.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_PointLightInnerRadius",2
+float-curve,"Assets/AnimationClip/Shark.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_PointLightOuterRadius",2
+float-curve,"Assets/AnimationClip/Shark.anim",,,,,"","UnityEngine.Rendering.Universal.Light2D","m_Intensity",3
 float-curve,"Assets/AnimationClip/Shark.anim",,,,,"","UnityEngine.Transform","m_LocalPosition.x",2
 float-curve,"Assets/AnimationClip/Shark.anim",,,,,"","UnityEngine.Transform","m_LocalPosition.y",2
 float-curve,"Assets/AnimationClip/Shark.anim",,,,,"","UnityEngine.Transform","m_LocalPosition.z",2

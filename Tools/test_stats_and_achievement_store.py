@@ -24,6 +24,9 @@ def method_body(source, signature):
 
 
 class StatsAndAchievementStoreTests(unittest.TestCase):
+    def test_store_imports_system_for_legacy_marker_timestamp(self):
+        self.assertIn("using System;", STORE.splitlines()[:6])
+
     def test_store_is_independent_of_gameplay_and_presentation_singletons(self):
         self.assertIn("public static class StatsAndAchievementStore", STORE)
         for forbidden in (
@@ -63,13 +66,31 @@ class StatsAndAchievementStoreTests(unittest.TestCase):
         self.assertIn("string.Equals(migratedLegacyHash, migratedCanonicalHash", body)
         self.assertIn("if (preferUpdatedLegacyMain)", body)
         self.assertIn("legacyBackupChanged", body)
+        self.assertIn("bool legacyChanged = false;", body)
+        self.assertIn("bool legacyBackupChanged = false;", body)
+        self.assertIn("legacyChanged = legacyHashAvailable", body)
+        self.assertIn("legacyBackupChanged = legacyBackupHashAvailable", body)
+        self.assertIn("candidates = legacyChanged", body)
+        self.assertIn("!allowLegacyMainFallback && !legacyChanged", body)
+        self.assertIn("!preferUpdatedLegacyBackup && !legacyBackupChanged", body)
+        fallback_start = body.index("else if (allowLegacyMainFallback)")
+        fallback_end = body.index("else if (legacyChanged && legacyBackupChanged)", fallback_start)
+        fallback_block = body[fallback_start:fallback_end]
+        fallback_candidates = (
+            "canonicalFile,",
+            'canonicalFile + ".bak",',
+            "legacyFile,",
+            'legacyFile + ".bak"',
+        )
+        fallback_positions = [fallback_block.index(candidate) for candidate in fallback_candidates]
+        self.assertEqual(sorted(fallback_positions), fallback_positions)
         self.assertIn("currentLegacyBackupHash", body)
         self.assertIn("if (preferUpdatedLegacyMain && preferUpdatedLegacyBackup)", body)
         self.assertIn("out string validMarkerPath", STORE)
         self.assertIn("validMarkerPath = candidates[i]", marker_reader)
         self.assertIn("legacyBackupTime > legacyMainTime", body)
         self.assertIn("allowLegacyMainFallback = true", body)
-        self.assertIn("(isLegacyBackupCandidate && !preferUpdatedLegacyBackup)", body)
+        self.assertIn("(isLegacyBackupCandidate && !preferUpdatedLegacyBackup && !legacyBackupChanged)", body)
         self.assertIn("(isLegacyMainCandidate && skipLegacyMain)", body)
         self.assertIn('BuildV2Marker(ComputeFileHash(legacyFile), ComputeFileHash(canonicalFile))', body)
         self.assertIn('File.Delete(legacyFile + ".bak")', body)

@@ -106,10 +106,10 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
         self.assertNotIn("mapPanel: {fileID: 5363}", self.source_text)
         self.assertNotIn("levelPanel: {fileID: 5158}", self.source_text)
 
-    def test_migration_report_preserves_all_1314_persistent_fileids(self):
+    def test_migration_report_preserves_all_1315_persistent_fileids(self):
         with MAPPING.open(encoding="utf-8-sig", newline="") as stream:
             rows = list(csv.DictReader(stream))
-        self.assertEqual(1314, len(rows))
+        self.assertEqual(1315, len(rows))
         source_guid = meta_guid(SOURCE_SCENE)
         target_guid = meta_guid(TARGET_SCENE)
         for row in rows:
@@ -125,11 +125,19 @@ class FrontendCatalogMigrationTests(unittest.TestCase):
             if old_owner:
                 self.assertEqual(new_owner, old_owner.replace(source_guid, target_guid))
 
-    def test_1656_serialized_references_were_verified_and_no_external_root_edges_exist(self):
+        adapters = [row for row in rows if row["object_type"] == "StartSceneManagerPresentationAdapter"]
+        self.assertEqual(1, len(adapters))
+        self.assertEqual("StartScenes", adapters[0]["root"])
+        self.assertEqual("2", adapters[0]["component_order"])
+        self.assertEqual("3a55c5a50d4841dcb7ad7b572ff4a85f", adapters[0]["script_guid"])
+        self.assertEqual("1965799001", adapters[0]["old_local_file_id"])
+
+    def test_1657_serialized_references_were_verified_and_no_external_root_edges_exist(self):
         summary = MIGRATION_SUMMARY.read_text(encoding="utf-8")
-        self.assertIn("Persistent asset GUID/local fileIDs checked and preserved: 1314", summary)
+        self.assertIn("GameObjects/components mapped: 1315", summary)
+        self.assertIn("Persistent asset GUID/local fileIDs checked and preserved: 1315", summary)
         self.assertIn("Transient non-persistent MeshFilter components skipped (not serialized): 3", summary)
-        self.assertIn("serialized object references verified before and after disk reload: 1656", summary)
+        self.assertIn("serialized object references verified before and after disk reload: 1657", summary)
         with ROOT_EDGES.open(encoding="utf-8-sig", newline="") as stream:
             for row in csv.DictReader(stream):
                 source = row["source_root"]
