@@ -45,6 +45,162 @@ public sealed class GameplayPlacementCombatSmokeTest
     }
 
     [UnityTest]
+    public IEnumerator RealLevelCompletesConsecutiveWavesAndTriggersConfiguredBigWave()
+    {
+        AssertIsolatedSandbox();
+
+        Scene bootScene = EditorSceneManager.OpenScene("Assets/Scenes/Boot.unity", OpenSceneMode.Single);
+        GameObject bootCanvas = bootScene.GetRootGameObjects()
+            .FirstOrDefault(root => root != null && root.name == "Canvas");
+        BootLoader bootLoader = bootCanvas != null ? bootCanvas.GetComponent<BootLoader>() : null;
+        Assert.IsNotNull(bootLoader, "Boot scene Canvas is missing BootLoader.");
+        bootLoader.enabled = false;
+        yield return new EnterPlayMode();
+
+        for (int frame = 0; frame < 120 && GameManager.Instance == null; frame++)
+            yield return null;
+        Assert.IsNotNull(GameManager.Instance, "Boot did not initialize GameManager.");
+
+        Scene level0 = SceneManager.GetSceneByName("level0");
+        if (!level0.isLoaded)
+        {
+            AsyncOperation load = SceneManager.LoadSceneAsync("level0", LoadSceneMode.Single);
+            Assert.IsNotNull(load, "Could not load level0 in the isolated test project.");
+            while (!load.isDone)
+                yield return null;
+        }
+
+        float startupDeadline = Time.realtimeSinceStartup + 90f;
+        while (Time.realtimeSinceStartup < startupDeadline &&
+               (!FrontendCatalogSceneBootstrap.IsReady || !GameManager.Instance.IsStartupReady) &&
+               string.IsNullOrEmpty(FrontendCatalogSceneBootstrap.LoadError))
+            yield return null;
+
+        Assert.IsTrue(string.IsNullOrEmpty(FrontendCatalogSceneBootstrap.LoadError),
+            "Additive runtime startup failed: " + FrontendCatalogSceneBootstrap.LoadError);
+        Assert.IsTrue(FrontendCatalogSceneBootstrap.IsReady, "Additive runtime scenes did not become ready.");
+        Assert.IsTrue(GameManager.Instance.IsStartupReady, "GameManager did not become startup-ready.");
+        Assert.IsTrue(string.IsNullOrEmpty(GameManager.Instance.lastSavePath),
+            "The isolated wave test must not load an on-disk user profile.");
+        Assert.IsNotNull(LVManager.Instance, "GameplayWorld did not initialize LVManager.");
+        Assert.IsNotNull(ZombieManager.Instance, "GameplayWorld did not initialize ZombieManager.");
+        Assert.IsNotNull(MapManager.Instance, "WorldRuntime did not initialize MapManager.");
+
+        UserSave originalProfile = GameManager.Instance.LocalPlayerSave;
+        bool originalDifficulty = LevelSelector.Instance.IsEasy;
+        bool originalDebug = PlayerManager.Instance.IsDebug;
+        float originalTimeScale = Time.timeScale;
+        GameManager.Instance.LocalPlayerSave = new UserSave
+        {
+            playerName = "WaveProgressionSmoke",
+            CardSlotNum = 6
+        };
+        PlayerManager.Instance.IsDebug = false;
+        LevelSelector.Instance.IsEasy = true;
+
+        LVManager levelManager = LVManager.Instance;
+        FieldInfo levelReadyField = typeof(LVManager).GetField(
+            "levelReady", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo autoNextWaveField = typeof(LVManager).GetField(
+            "AutoNextWaveCoroutine", BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo bigWaveIndexField = typeof(LVManager).GetField(
+            "BIGwaveNum", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(levelReadyField, "LVManager levelReady state is unavailable.");
+        Assert.IsNotNull(autoNextWaveField, "LVManager automatic wave coroutine state is unavailable.");
+        Assert.IsNotNull(bigWaveIndexField, "LVManager big-wave index is unavailable.");
+        Assert.AreEqual(0, MapManager.Instance.mapList.Count,
+            "The isolated wave test must begin without pre-existing maps.");
+
+        levelManager.StartGame(null, 10014);
+        float levelDeadline = Time.realtimeSinceStartup + 25f;
+        while (!(bool)levelReadyField.GetValue(levelManager) && Time.realtimeSinceStartup < levelDeadline)
+            yield return null;
+        Assert.IsTrue((bool)levelReadyField.GetValue(levelManager),
+            "The real level 10014 did not finish initialization.");
+        Assert.AreEqual(2, MapManager.Instance.mapList.Count,
+            "Level 10014 must instantiate both yard maps.");
+        Assert.AreEqual(9, LV.Instance.Weights[0].Count,
+            "Easy level 10014 should expose nine configured waves.");
+        CollectionAssert.AreEqual(new[] { 5, 8 }, LV.Instance.BigWaveNum,
+            "Easy level 10014 big-wave indices changed unexpectedly.");
+
+        LV.Instance.SetupTime = Vector2.zero;
+        levelManager.StartRunLv();
+        float startDeadline = Time.realtimeSinceStartup + 15f;
+        while (!levelManager.GameIsStart && Time.realtimeSinceStartup < startDeadline)
+            yield return null;
+        Assert.IsTrue(levelManager.GameIsStart, "Level 10014 did not enter Fighting.");
+
+        // Accelerate scaled waits while preserving real coroutine ordering. Each
+        // wave is still produced by LVManager.NextWave and completed through the
+        // production ZombieBase.DirectDead -> ZombieManager all-dead callback.
+        Time.timeScale = 10f;
+        const int wavesToComplete = 6; // Includes the configured big wave at index 5.
+        for (int waveIndex = 0; waveIndex < wavesToComplete; waveIndex++)
+        {
+            float spawnDeadline = Time.realtimeSinceStartup + 20f;
+            while (Time.realtimeSinceStartup < spawnDeadline &&
+                   (autoNextWaveField.GetValue(levelManager) == null ||
+                    ZombieManager.Instance.GetZombieNum() == 0))
+                yield return null;
+
+            Assert.AreEqual(waveIndex, levelManager.CurrLVWave,
+                "Wave scheduler skipped or duplicated an index before completion.");
+            Assert.IsNotNull(autoNextWaveField.GetValue(levelManager),
+                "LVManager did not finish spawning wave " + waveIndex + ".");
+
+            ZombieBase[] spawnedZombies = ZombieManager.Instance.GetAllZombies()
+                .Where(zombie => zombie != null && zombie.gameObject.activeInHierarchy &&
+                    zombie.Hp > 0 && zombie.State != ZombieState.Dead)
+                .ToArray();
+            Assert.Greater(spawnedZombies.Length, 0,
+                "Production wave " + waveIndex + " completed without spawning any zombies.");
+
+            if (waveIndex == 5)
+            {
+                Assert.AreEqual(1, (int)bigWaveIndexField.GetValue(levelManager),
+                    "The configured big wave at index 5 did not advance the big-wave counter.");
+                Assert.IsTrue(levelManager.isBigWave,
+                    "The configured big wave at index 5 did not enter big-wave state.");
+            }
+
+            foreach (ZombieBase zombie in spawnedZombies)
+            {
+                if (zombie != null && zombie.gameObject.activeInHierarchy && zombie.Hp > 0)
+                    zombie.DirectDead(canDropItem: false, 0f, synClient: true);
+            }
+
+            float advanceDeadline = Time.realtimeSinceStartup + 10f;
+            while (levelManager.CurrLVWave == waveIndex && Time.realtimeSinceStartup < advanceDeadline)
+                yield return null;
+            Assert.AreEqual(waveIndex + 1, levelManager.CurrLVWave,
+                "The real all-zombies-dead callback did not advance wave " + waveIndex + ".");
+        }
+
+        Assert.AreEqual(6, levelManager.CurrLVWave,
+            "The scheduler did not progress through six consecutive waves.");
+        Assert.AreEqual(1, (int)bigWaveIndexField.GetValue(levelManager),
+            "The first configured big wave was not counted exactly once.");
+        Assert.IsFalse(levelManager.LvSpawnisOver,
+            "The level must not settle before its final configured wave.");
+
+        MethodInfo reset = typeof(LVManager).GetMethod(
+            "ResetScence", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(reset, "LVManager.ResetScence is missing.");
+        reset.Invoke(levelManager, null);
+        Assert.AreEqual(0, ZombieManager.Instance.GetZombieNum(),
+            "Wave-test cleanup did not clear active zombies.");
+        Assert.AreEqual(0, MapManager.Instance.mapList.Count,
+            "Wave-test cleanup did not clear both yard maps.");
+
+        GameManager.Instance.LocalPlayerSave = originalProfile;
+        PlayerManager.Instance.IsDebug = originalDebug;
+        LevelSelector.Instance.IsEasy = originalDifficulty;
+        Time.timeScale = originalTimeScale;
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
     public IEnumerator RealLevelCanPlacePeashooterFirePeaDamageZombieAndReturnProjectileToPool()
     {
         AssertIsolatedSandbox();
@@ -232,6 +388,7 @@ public sealed class GameplayPlacementCombatSmokeTest
     [UnityTearDown]
     public IEnumerator ExitPlayModeAfterFailure()
     {
+        Time.timeScale = 1f;
         if (Application.isPlaying)
             yield return new ExitPlayMode();
     }

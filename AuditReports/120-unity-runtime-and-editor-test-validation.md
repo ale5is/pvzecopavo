@@ -3,31 +3,35 @@
 ## Environment and isolation
 
 - Unity Editor: **2022.3.62f3**; Windows batchmode with `-nographics`.
-- The runtime tests ran in `pvzecopavo-runtime-sandbox-20261223`, a disposable project copy with `companyName=PavoAuditSandbox`, `productName=CanvasReadiness`, no `custom` directory and no user profile directories. The only file created in its `saves` root was the permitted `Setting.smf`.
-- Its Unity `Library` was separated from the checkout: mutable build/cache directories were copied; immutable package-cache files were hard-linked. This avoided the previous Bee/ILPP stalls caused by sharing mutable artifacts. The source checkout's four modified save/config files were never included in the sandbox or staged.
+- Runtime tests ran in the disposable `pvzecopavo-runtime-sandbox-20261223` project with `companyName=PavoAuditSandbox`, `productName=CanvasReadiness`, no `custom` directory and no user profile directories. The only project-local save file created was the permitted `saves/Setting.smf`.
+- Its mutable Unity Library caches were isolated from the source checkout. The source checkout's four modified save/config files were never included in the sandbox or staged.
 
 ## Results
 
 | Test run | Result | Evidence |
 |---|---:|---|
 | `GameplayPlacementCombatSmokeTest.RealLevelCanPlacePeashooterFirePeaDamageZombieAndReturnProjectileToPool` | **1/1 PASS** | `UnityTestResults/2026-12-24/GameplayPlacementCombat-1of1.xml` |
+| `GameplayPlacementCombatSmokeTest.RealLevelCompletesConsecutiveWavesAndTriggersConfiguredBigWave` | **1/1 PASS** | `UnityTestResults/2026-12-24/NaturalWaveProgression-1of1.xml` |
 | `SceneRuntimeReadinessSmokeTest.BootAndGameplayWorldLoadRequiredScenesAndBothCanvasesHaveUsableGeometry` | **1/1 PASS** | `UnityTestResults/2026-12-24/SceneRuntimeReadiness-1of1.xml` |
-| All EditMode tests (all Editor test fixtures discovered by Unity) | **38/38 PASS, 0 failed, 0 skipped** | `UnityTestResults/2026-12-24/AllEditMode-38of38.xml` |
-| `LanNetworkSmokeArchitectureMigrationTests.TwoProcessLanSmokePreservesPersistenceAndDtlsBoundaries` after adding the missing `Tools` folder to the sandbox | **1/1 PASS** | `UnityTestResults/2026-12-24/LanNetworkSmokeArchitecture-1of1.xml` |
+| All EditMode tests (all Editor test fixtures discovered by Unity) | **39/39 PASS, 0 failed, 0 skipped** | `UnityTestResults/2026-12-24/AllEditMode-39of39.xml` |
+| `LanNetworkSmokeArchitectureMigrationTests.TwoProcessLanSmokePreservesPersistenceAndDtlsBoundaries` | **1/1 PASS** | `UnityTestResults/2026-12-24/LanNetworkSmokeArchitecture-1of1.xml` |
 
-The initial broad run had one environmental failure because the disposable copy omitted the repository's root `Tools` folder, which the LAN architecture audit reads. After copying the real `Tools` folder into the sandbox, the isolated test passed and the complete 38-test rerun passed. This was a sandbox packaging omission, not a source-code defect.
+The complete suite includes 15 fixtures: ChatTextHistory (1), GameplayPlacementCombat (3), LAN options (13), reconnect credentials (10), OutChat (1), and 10 single/two-test migration/registry fixtures. All passed.
 
 ## Runtime coverage established
 
 - Boot -> `level0` -> additive startup completed; `FrontendCatalogSceneBootstrap.IsReady` and `GameManager.IsStartupReady` became true. All required additive scenes remained loaded: CoreServices, WorldRuntime, GameplayWorld, GameplayEffects, CameraPresentation, GameplayUI, FrontendCatalog, Multiplayer and WorldLighting.
 - Canvas infrastructure and visible InputField geometry assertions passed for Boot and GameplayUI. `CameraPresentation` had its camera, AudioListener, weather and volume providers registered and ready.
-- Real level 10014 entered Fighting and spawned its first production wave. The combat smoke verified Peashooter placement, moving Pea damage, projectile return/reacquisition, and the tested Cabbagepult, Repeater, SnowPea, SnowRepeater, Melonpult, Wintermelonpult, GatlingPea, SplitPea, Threepeater, Cornpult, butter and kernel paths. Zombie death, exact-instance pool reuse and state reset passed.
-- The smoke then exercised the defeat presentation, restart confirmation/reload, GameWin reset, award continuation and next-level load.
-- Plant, projectile, zombie and pooled effect ownership/reset checks passed. ChatTextHistory, OutChat, LAN option parsing, reconnect credential storage, duplicate NGO manager guards, presentation migrations and rolling-nut registry tests also passed in the complete 38-test run.
+- Real level 10014 entered Fighting and spawned its first production wave. The combat smoke verified Peashooter placement, moving Pea damage, projectile return/reacquisition, and Cabbagepult, Repeater, SnowPea, SnowRepeater, Melonpult, Wintermelonpult, GatlingPea, SplitPea, Threepeater, Cornpult, butter and kernel paths. Zombie death, exact-instance pool reuse and state reset passed.
+- The combat smoke exercised defeat presentation, restart confirmation/reload, GameWin reset, award continuation and next-level load.
+- The new wave-progression smoke confirmed the real easy-mode level 10014 configuration: nine waves, big-wave indices 5 and 8. It completed six consecutive production waves through `ZombieBase.DirectDead` -> `ZombieManager.CheckAllZombieDeadForLV` -> `AllZombieDeadAction`, confirmed the first big-wave counter/state at index 5, advanced to wave 6 and reset without marking the level complete.
+- Plant/projectile/zombie pool ownership/reset checks passed. ChatTextHistory, OutChat, LAN option parsing, reconnect credential storage, duplicate NGO manager guards, presentation migrations and rolling-nut registry tests passed in the 39-test suite.
 
 ## Limits and follow-up
 
-- The gameplay smoke waits for the **first** production wave. It then drives defeat/restart and victory/award continuation through their real methods/callbacks; it does **not** yet play multiple later waves naturally to completion. Later-wave scheduling and a fully organic loss/win battle remain open.
-- `-nographics` means canvas geometry and logic assertions are verified, not pixel output or GPU rendering. Unity logged expected null-GfxDevice/reflection-probe and missing AudioListener warnings during portions of the combat smoke; the dedicated readiness test confirmed the production CameraPresentation AudioListener exists. A visible Editor/Player run is still required for visual verification.
+- The six-wave test is a controlled scheduler/callback test: it kills each wave's spawned zombies through the real death path to advance the scheduler. It does **not** simulate natural plant combat across all nine waves. The second big wave at index 8 and final-wave settlement are still open for natural progression.
+- The existing combat smoke exercises the first production wave, then drives the real defeat/restart and victory/award continuation methods. Fully organic loss/win battles remain open.
+- `-nographics` verifies logic and geometry assertions, not rendered pixels or GPU output. Unity emits the expected null-GfxDevice/reflection-probe and missing AudioListener warnings in batchmode; the dedicated readiness test confirmed the production CameraPresentation AudioListener exists. A visible Editor/Player run is still required for visual verification.
 - Android/GLES2 hardware validation remains pending.
-- The isolated test run produced no user profile directories and did not touch the source checkout's `saves` files.
+- Unity Services authentication logs an unavailable-token/sign-in warning in this isolated offline run; it did not fail the gameplay or 39-test suite.
+- The isolated test run created no user profile directories and did not touch the source checkout's `saves` files.
