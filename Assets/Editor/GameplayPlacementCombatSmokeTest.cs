@@ -24,6 +24,9 @@ public sealed class GameplayPlacementCombatSmokeTest
     private static readonly Dictionary<Animator, bool> FixtureEventAnimatorStates =
         new Dictionary<Animator, bool>();
 
+    private static int BootyRewardEventCount;
+    private static void CountBootyRewardEvent() { BootyRewardEventCount++; }
+
     [Test]
     public void PultWindRateResetsWhenReusedProjectileIsInitializedInCalmWeather()
     {
@@ -124,6 +127,10 @@ public sealed class GameplayPlacementCombatSmokeTest
         CollectionAssert.AreEqual(new[] { 5, 8 }, LV.Instance.BigWaveNum,
             "Easy level 10014 big-wave indices changed unexpectedly.");
 
+        Assert.IsNotNull(LV.Instance.BootyEvent, "Level 10014 did not configure its Almanac reward callback.");
+        BootyRewardEventCount = 0;
+        LV.Instance.BootyEvent += CountBootyRewardEvent;
+
         LV.Instance.SetupTime = Vector2.zero;
         levelManager.StartRunLv();
         float startDeadline = Time.realtimeSinceStartup + 15f;
@@ -200,6 +207,59 @@ public sealed class GameplayPlacementCombatSmokeTest
         Assert.IsNotNull(levelManager.OnlyBooty,
             "Final-wave settlement did not retain the spawned reward instance.");
 
+        Booty reward = levelManager.OnlyBooty;
+        Assert.IsNotNull(reward, "Final-wave settlement did not retain the spawned reward instance.");
+        Assert.IsTrue(reward.gameObject.activeInHierarchy, "The spawned reward is not active for pickup.");
+        Assert.IsFalse(GameManager.Instance.LocalPlayerSave.AlmanacUnLock,
+            "The isolated profile unexpectedly started with Almanac unlocked.");
+
+        Time.timeScale = 1f;
+        Animator rewardAnimator = reward.GetComponent<Animator>();
+        Assert.IsNotNull(rewardAnimator, "The spawned reward has no Animator.");
+        rewardAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        Assert.IsTrue(rewardAnimator.fireEvents, "The reward Animator must dispatch animation events.");
+
+        // Exercise the production click and delegate, then advance the same
+        // BootyShine clip deterministically so its FillScreen event is delivered.
+        reward.OnMouseDown();
+        Assert.AreEqual(1, BootyRewardEventCount,
+            "The real pickup did not invoke the level reward exactly once.");
+        Assert.IsTrue(GameManager.Instance.LocalPlayerSave.AlmanacUnLock,
+            "The level 10014 reward callback did not unlock Almanac in the in-memory profile.");
+        reward.OnMouseDown();
+        Assert.AreEqual(1, BootyRewardEventCount,
+            "A second pointer click awarded the reward more than once.");
+
+        rewardAnimator.Update(0f);
+        Assert.IsTrue(rewardAnimator.GetCurrentAnimatorStateInfo(0).IsName("BootyShine"),
+            "The real pickup did not start the BootyShine animation.");
+        rewardAnimator.Update(2.9f);
+        rewardAnimator.Update(0.2f);
+
+        FieldInfo awardBootyField = typeof(AwardScence).GetField(
+            "Booty", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(awardBootyField, "AwardScence private reward slot was not found.");
+        float awardDeadline = Time.realtimeSinceStartup + 8f;
+        while (AwardScence.Instance != null &&
+               !ReferenceEquals(awardBootyField.GetValue(AwardScence.Instance), reward) &&
+               Time.realtimeSinceStartup < awardDeadline)
+            yield return null;
+
+        Assert.IsNotNull(AwardScence.Instance,
+            "The production award scene controller is missing after victory.");
+        Assert.AreSame(reward, awardBootyField.GetValue(AwardScence.Instance),
+            "BootyShine did not complete the EffectPanel -> GameWin -> AwardScence.JumpTo path.");
+        Assert.AreSame(AwardScence.Instance.transform, reward.transform.parent,
+            "GameWin did not move the collected reward under the award scene before clearing gameplay objects.");
+        Assert.AreEqual(AwardScence.Instance.gameObject.scene, reward.gameObject.scene,
+            "The collected reward remained in the gameplay scene and would be destroyed during reset.");
+        rewardAnimator.Update(0f);
+        Assert.AreEqual(LVState.Start, levelManager.CurrLVState,
+            "The victory flow did not reset the level state before showing the award screen.");
+        Assert.IsNull(levelManager.OnlyBooty,
+            "The award transition did not consume the active Booty reference.");
+        Assert.IsTrue(rewardAnimator.GetCurrentAnimatorStateInfo(0).IsName("BootyNormal"),
+            "AwardScence did not move the collected reward into its display state.");
         MethodInfo reset = typeof(LVManager).GetMethod(
             "ResetScence", BindingFlags.Instance | BindingFlags.NonPublic);
         Assert.IsNotNull(reset, "LVManager.ResetScence is missing.");
@@ -216,6 +276,245 @@ public sealed class GameplayPlacementCombatSmokeTest
         yield return new ExitPlayMode();
     }
 
+    [UnityTest]
+    public IEnumerator RealMowerKillsZombieThenSecondZombieTriggersDefeatAndRestart()
+    {
+        AssertIsolatedSandbox();
+
+        Scene bootScene = EditorSceneManager.OpenScene("Assets/Scenes/Boot.unity", OpenSceneMode.Single);
+        GameObject bootCanvas = bootScene.GetRootGameObjects()
+            .FirstOrDefault(root => root != null && root.name == "Canvas");
+        BootLoader bootLoader = bootCanvas != null ? bootCanvas.GetComponent<BootLoader>() : null;
+        Assert.IsNotNull(bootLoader, "Boot scene Canvas is missing BootLoader.");
+        bootLoader.enabled = false;
+        yield return new EnterPlayMode();
+
+        for (int frame = 0; frame < 120 && GameManager.Instance == null; frame++)
+            yield return null;
+        Assert.IsNotNull(GameManager.Instance, "Boot did not initialize GameManager.");
+
+        Scene level0 = SceneManager.GetSceneByName("level0");
+        if (!level0.isLoaded)
+        {
+            AsyncOperation load = SceneManager.LoadSceneAsync("level0", LoadSceneMode.Single);
+            Assert.IsNotNull(load, "Could not load level0 in the isolated mower test project.");
+            while (!load.isDone)
+                yield return null;
+        }
+
+        float startupDeadline = Time.realtimeSinceStartup + 90f;
+        while (Time.realtimeSinceStartup < startupDeadline &&
+               (!FrontendCatalogSceneBootstrap.IsReady || !GameManager.Instance.IsStartupReady) &&
+               string.IsNullOrEmpty(FrontendCatalogSceneBootstrap.LoadError))
+            yield return null;
+
+        Assert.IsTrue(string.IsNullOrEmpty(FrontendCatalogSceneBootstrap.LoadError),
+            "Additive runtime startup failed: " + FrontendCatalogSceneBootstrap.LoadError);
+        Assert.IsTrue(FrontendCatalogSceneBootstrap.IsReady, "Additive runtime scenes did not become ready.");
+        Assert.IsTrue(GameManager.Instance.IsStartupReady, "GameManager did not become startup-ready.");
+        Assert.IsTrue(string.IsNullOrEmpty(GameManager.Instance.lastSavePath),
+            "The isolated mower test must not load an on-disk user profile.");
+        Assert.IsNotNull(LVManager.Instance, "GameplayWorld did not initialize LVManager.");
+        Assert.IsNotNull(ZombieManager.Instance, "GameplayWorld did not initialize ZombieManager.");
+        Assert.IsNotNull(MapManager.Instance, "WorldRuntime did not initialize MapManager.");
+
+        UserSave originalProfile = GameManager.Instance.LocalPlayerSave;
+        bool originalDifficulty = LevelSelector.Instance.IsEasy;
+        bool originalDebug = PlayerManager.Instance.IsDebug;
+        float originalTimeScale = Time.timeScale;
+        GameManager.Instance.LocalPlayerSave = new UserSave
+        {
+            playerName = "MowerDefeatSmoke",
+            CardSlotNum = 6
+        };
+        PlayerManager.Instance.IsDebug = false;
+        LevelSelector.Instance.IsEasy = true;
+        Time.timeScale = 1f;
+
+        LVManager levelManager = LVManager.Instance;
+        FieldInfo levelReadyField = typeof(LVManager).GetField(
+            "levelReady", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(levelReadyField, "LVManager levelReady state is unavailable.");
+        Assert.AreEqual(0, MapManager.Instance.mapList.Count,
+            "The isolated mower test must begin without pre-existing maps.");
+
+        levelManager.StartGame(null, 10014);
+        float levelDeadline = Time.realtimeSinceStartup + 25f;
+        while (!(bool)levelReadyField.GetValue(levelManager) && Time.realtimeSinceStartup < levelDeadline)
+            yield return null;
+        Assert.IsTrue((bool)levelReadyField.GetValue(levelManager),
+            "The real level 10014 did not finish initialization.");
+        Assert.AreEqual(2, MapManager.Instance.mapList.Count,
+            "Level 10014 must instantiate both yard maps.");
+
+        LV.Instance.SetupTime = Vector2.zero;
+        levelManager.StartRunLv();
+        float startDeadline = Time.realtimeSinceStartup + 15f;
+        while (!levelManager.GameIsStart && Time.realtimeSinceStartup < startDeadline)
+            yield return null;
+        Assert.IsTrue(levelManager.GameIsStart, "Level 10014 did not enter Fighting.");
+        levelManager.StopAllCoroutines();
+        ZombieManager.Instance.ClearAllZombie();
+
+        BackYard backyard = MapManager.Instance.mapList.OfType<BackYard>().FirstOrDefault();
+        Assert.IsNotNull(backyard, "Level 10014 did not create its BackYard map.");
+        FieldInfo mowersField = typeof(MapBase).GetField("mowers", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(mowersField, "MapBase mower collection is unavailable.");
+        List<LawnMower> mowers = mowersField.GetValue(backyard) as List<LawnMower>;
+        Assert.IsNotNull(mowers, "BackYard mower collection was not initialized.");
+        Assert.AreEqual(6, mowers.Count, "BackYard must create one production mower for each lane.");
+
+        LawnMower mower = mowers[0];
+        Assert.IsNotNull(mower, "BackYard lane 0 mower is missing.");
+        Assert.IsTrue(mower.gameObject.activeInHierarchy, "BackYard lane 0 mower is not active.");
+        Grid laneGrid = mower.CurrGrid;
+        Assert.IsNotNull(laneGrid, "BackYard mower has no initialized lane grid.");
+        float mowerStartX = mower.transform.position.x;
+
+        StatsRecorder.EnsureStatsCapacity();
+        List<int> stats = GameManager.Instance.StatsAcvSave.OtherStats;
+        int mowerStartsBefore = stats[(int)StatsEnum.MowerStartNum];
+        int failuresBefore = stats[(int)StatsEnum.FailNum];
+        int restartsBefore = stats[(int)StatsEnum.ReStartNum];
+
+        ZombieBase firstZombie = ZombieManager.Instance.UpdateZombie(ZombieType.NormalZombie, laneGrid.Position);
+        Assert.IsNotNull(firstZombie, "ZombieManager could not spawn the real NormalZombie for mower activation.");
+        PropertyInfo zombieSpeed = typeof(ZombieBase).GetProperty(
+            "Speed", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(zombieSpeed, "ZombieBase movement speed is unavailable for deterministic test pacing.");
+        zombieSpeed.SetValue(firstZombie, 5f, null);
+        firstZombie.transform.position = new Vector3(
+            mowerStartX + 0.05f,
+            laneGrid.Position.y,
+            0f);
+        Assert.AreSame(backyard, firstZombie.GetCurrentMap(),
+            "The first zombie did not remain on the mower's BackYard map.");
+        Assert.AreEqual(laneGrid.Point.y, firstZombie.CurrLine,
+            "The first zombie did not enter the mower's lane.");
+
+        float mowerActivationDeadline = Time.realtimeSinceStartup + 4f;
+        while (Time.realtimeSinceStartup < mowerActivationDeadline &&
+               (!mower.IsRun || (firstZombie != null && !firstZombie.GetDead())))
+            yield return null;
+        Assert.IsTrue(mower.IsRun,
+            "The production LawnMower.Update path did not launch the mower when a zombie reached its lane.");
+        Assert.IsTrue(firstZombie == null || firstZombie.GetDead(),
+            "The launched mower did not naturally kill the first zombie in its lane.");
+        Assert.AreEqual(mowerStartsBefore + 1, stats[(int)StatsEnum.MowerStartNum],
+            "The first real mower launch was not recorded exactly once.");
+
+        float mowerMoveDeadline = Time.realtimeSinceStartup + 3f;
+        while (mower.transform.position.x < mowerStartX + 0.3f &&
+               Time.realtimeSinceStartup < mowerMoveDeadline)
+            yield return null;
+        Assert.Greater(mower.transform.position.x, mowerStartX + 0.2f,
+            "The launched mower did not travel across its lane.");
+
+        ZombieBase leakingZombie = ZombieManager.Instance.UpdateZombie(ZombieType.NormalZombie, laneGrid.Position);
+        Assert.IsNotNull(leakingZombie, "ZombieManager could not spawn the second real NormalZombie.");
+        zombieSpeed.SetValue(leakingZombie, 0.5f, null);
+        leakingZombie.transform.position = new Vector3(
+            backyard.EndLine + 0.25f,
+            laneGrid.Position.y,
+            0f);
+        Assert.AreSame(backyard, leakingZombie.GetCurrentMap(),
+            "The second zombie left the BackYard map before reaching the end line.");
+
+        OverPanel overPanel = UIManager.Instance.OverPanelPresentation as OverPanel;
+        Assert.IsNotNull(overPanel, "UIManager did not resolve the production OverPanel presenter.");
+        float defeatDeadline = Time.realtimeSinceStartup + 5f;
+        while (!overPanel.gameObject.activeInHierarchy && Time.realtimeSinceStartup < defeatDeadline)
+            yield return null;
+        Assert.IsTrue(overPanel.gameObject.activeInHierarchy,
+            "A second zombie naturally crossing BackYard.EndLine did not show the defeat panel.");
+        Assert.Less(leakingZombie.transform.position.x, backyard.EndLine,
+            "The second zombie did not cross the map end line before defeat.");
+        Assert.AreEqual(failuresBefore + 1, stats[(int)StatsEnum.FailNum],
+            "Natural mower bypass defeat did not record exactly one failed level.");
+
+        Animator defeatAnimator = overPanel.GetComponent<Animator>();
+        Assert.IsNotNull(defeatAnimator, "The production OverPanel Animator is missing.");
+        defeatAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        defeatAnimator.Update(0f);
+        Assert.IsTrue(defeatAnimator.GetCurrentAnimatorStateInfo(0).IsName("OverPanel"),
+            "The real defeat did not start the production OverPanel animation.");
+        // OverPanel.anim contains the production AnimtionOver event at t=2s.
+        defeatAnimator.Update(2.1f);
+        LogPanel logPanel = UIManager.Instance.LogPanel as LogPanel;
+        Assert.IsNotNull(logPanel, "UIManager did not resolve the production LogPanel presenter.");
+        Assert.IsTrue(logPanel.gameObject.activeInHierarchy,
+            "The OverPanel completion event did not display the restart confirmation.");
+
+        LevelSelector selector = LevelSelector.Instance;
+        FieldInfo currentLevelIdField = typeof(LevelSelector).GetField(
+            "CurrLvId", BindingFlags.Instance | BindingFlags.NonPublic);
+        PropertyInfo selectedLevelSave = typeof(LevelSelector).GetProperty(
+            "SelectedLvSave", BindingFlags.Instance | BindingFlags.Public);
+        Assert.IsNotNull(selector, "LevelSelector is missing for the production restart callback.");
+        Assert.IsNotNull(currentLevelIdField, "LevelSelector current level id is unavailable.");
+        Assert.IsNotNull(selectedLevelSave, "LevelSelector selected save property is unavailable.");
+        LvSave restartSave = GameManager.Instance.GetLvSave(10014) ?? new LvSave { LvId = 10014 };
+        restartSave.LvId = 10014;
+        currentLevelIdField.SetValue(selector, 10014);
+        selectedLevelSave.SetValue(selector, restartSave, null);
+
+        logPanel.Confirm();
+        Assert.AreEqual(restartsBefore + 1, stats[(int)StatsEnum.ReStartNum],
+            "The production LogPanel confirm action did not invoke ReStartGame exactly once.");
+
+        float restartDeadline = Time.realtimeSinceStartup + 25f;
+        while (Time.realtimeSinceStartup < restartDeadline &&
+               (!(bool)levelReadyField.GetValue(levelManager) ||
+                MapManager.Instance.mapList.Count != 2 ||
+                overPanel.gameObject.activeInHierarchy ||
+                logPanel.gameObject.activeInHierarchy))
+            yield return null;
+
+        Assert.IsTrue((bool)levelReadyField.GetValue(levelManager),
+            "ReStartGame did not initialize level 10014 again.");
+        Assert.AreEqual(2, MapManager.Instance.mapList.Count,
+            "The restarted level did not recreate both yard maps.");
+        Assert.IsFalse(overPanel.gameObject.activeInHierarchy,
+            "The defeat panel remained visible after restart.");
+        Assert.IsFalse(logPanel.gameObject.activeInHierarchy,
+            "The restart confirmation remained visible after restart.");
+        Assert.AreEqual(LVState.Start, levelManager.CurrLVState,
+            "The restart callback did not return level 10014 to its ready state.");
+        Assert.IsFalse(levelManager.GameIsStart,
+            "The restarted level should be ready before the next StartRunLv action.");
+        Assert.IsTrue(firstZombie == null || !firstZombie.gameObject.activeInHierarchy,
+            "Restart retained the first zombie from the mower test.");
+        Assert.IsTrue(leakingZombie == null || !leakingZombie.gameObject.activeInHierarchy,
+            "Restart retained the zombie that caused defeat.");
+        Assert.AreEqual(mowerStartsBefore + 1, stats[(int)StatsEnum.MowerStartNum],
+            "Restart unexpectedly launched an additional mower.");
+
+        BackYard restartedBackyard = MapManager.Instance.mapList.OfType<BackYard>().FirstOrDefault();
+        Assert.IsNotNull(restartedBackyard, "Restart did not recreate BackYard.");
+        List<LawnMower> restartedMowers = mowersField.GetValue(restartedBackyard) as List<LawnMower>;
+        Assert.IsNotNull(restartedMowers, "Restarted BackYard mower collection was not initialized.");
+        Assert.AreEqual(6, restartedMowers.Count,
+            "Restart did not restore all six lane mowers.");
+        Assert.IsTrue(restartedMowers.All(candidate => candidate != null && !candidate.IsRun),
+            "Restarted lane mowers must return to their idle positions.");
+        levelManager.StartRunLv();
+        float restartedGameDeadline = Time.realtimeSinceStartup + 15f;
+        while (!levelManager.GameIsStart && Time.realtimeSinceStartup < restartedGameDeadline)
+            yield return null;
+        Assert.IsTrue(levelManager.GameIsStart,
+            "The restarted level could not begin a new gameplay session.");
+
+
+        MethodInfo reset = typeof(LVManager).GetMethod(
+            "ResetScence", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(reset, "LVManager.ResetScence is missing.");
+        reset.Invoke(levelManager, null);
+        GameManager.Instance.LocalPlayerSave = originalProfile;
+        PlayerManager.Instance.IsDebug = originalDebug;
+        LevelSelector.Instance.IsEasy = originalDifficulty;
+        Time.timeScale = originalTimeScale;
+        yield return new ExitPlayMode();
+    }
     [UnityTest]
     public IEnumerator RealLevelCanPlacePeashooterFirePeaDamageZombieAndReturnProjectileToPool()
     {

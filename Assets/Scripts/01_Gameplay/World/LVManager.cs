@@ -1660,6 +1660,21 @@ public class LVManager : MonoBehaviour
             return;
         }
 
+        // ResetScence clears RuntimeObjectsRoot. Preserve the collected reward
+        // in the award scene before that cleanup destroys gameplay objects.
+        if (booty != null && AwardScence.Instance != null)
+        {
+            Transform awardRoot = AwardScence.Instance.transform;
+            booty.transform.SetParent(null, true);
+            if (booty.gameObject.scene != awardRoot.gameObject.scene)
+            {
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(
+                    booty.gameObject,
+                    awardRoot.gameObject.scene
+                );
+            }
+            booty.transform.SetParent(awardRoot, true);
+        }
         ResetScence();
 
         AwardScence.Instance.JumpTo(
