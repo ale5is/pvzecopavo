@@ -2075,3 +2075,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Extended `Tools/test_booty_seedbank_context.py` to cover the final pickup transition: `CollectBooty` plays the `BootyShine` Animator state; the controller references the exact clip GUID; `BootyShine.anim` fires `FillScreen` at 3 seconds; `Booty.FillScreen` calls `EffectPanel.WinGame`; and the guarded fade coroutine reaches `LVManager.GameWin`.
 - Updated `AuditReports/122-booty-reward-collection-audit.md`. This is static/source/serialized-asset coverage only; no Unity animation runtime test was run. GitHub Actions must validate the new assertion after push.
 - Current C: free space is about 1.42 GiB. I inspected stale temp folders but did not delete other projects' Horizon/Android/CTR/Kick test work or Unity PackageCache/Bee/Burst caches. The two old APKs remain queued for deletion after PC completion, not now. Four user save/config files remain untouched.
+
+## 2026-12-24 — PC validation after cleanup
+
+- Full Unity EditMode suite re-run in an isolated disposable copy: 39/39 passed, 0 failed, 9.33 s.
+- Standalone Windows validation build succeeded with 0 errors and 11 warnings; output summary size 350,559,051 bytes.
+- Windows Player started on Direct3D 11.0 / feature level 11.1 at 1366×768 and stayed running for 30 s. Resource samples: CPU average 2.5%, working set average 720 MB / peak 866.3 MB, private bytes average 1,021.6 MB; separate GPU 3D average 13.62% / peak 21.05%. No FPS/frame-time measurement was collected.
+- Disposable sandbox, generated build/cache and isolated Player data were removed. Existing Android APKs remain until PC work is complete.
+- Experimental direct Booty-click test extension hit a NullReferenceException in the test coroutine while reading the reward delegate after wave settlement; that unverified test edit was reverted. Investigate the fixture/lifecycle before retrying; do not treat this as a confirmed production defect.
+- Detailed evidence: `AuditReports/WindowsValidation/2026-12-24.md`.
