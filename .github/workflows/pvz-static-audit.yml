@@ -50,6 +50,7 @@ on:
       - "Tools/test_profile_storage_service.py"
       - "Tools/test_game_settings_store.py"
       - "Tools/test_booty_seedbank_context.py"
+      - "Tools/test_natural_defeat_mower_contract.py"
       - "Tools/test_chat_input_presentation_migration.py"
       - "Tools/test_chat_input_debug_thread.py"
       - "Tools/test_level_display_presentation_migration.py"
@@ -296,6 +297,7 @@ jobs:
           python Tools/test_profile_storage_service.py
           python Tools/test_game_settings_store.py
           python Tools/test_booty_seedbank_context.py
+          python Tools/test_natural_defeat_mower_contract.py
           python Tools/test_chat_input_presentation_migration.py
           python Tools/test_chat_input_debug_thread.py
           python Tools/test_level_display_presentation_migration.py

@@ -22,6 +22,11 @@
 - Assert the real `OverPanelPresentation` activates, map/plant/zombie pause effects are applied, then wait for the production `OverPanel` animation callback and exercise the restart confirmation. Verify level initialization recovers and final cleanup removes both maps/zombies/plants.
 - Save isolation must remain enforced by `AssertIsolatedSandbox`; keep `lastSavePath` empty and restore in-memory profile, debug flags, difficulty and `Time.timeScale` in teardown.
 
+## Static regression coverage
+
+- Added `Tools/test_natural_defeat_mower_contract.py` to lock down the production call chain without pretending to simulate physics: `ZombieBase.Move`'s real EndLine condition, `LawnMower.OnTriggerEnter2D`'s tag/row/state filters, launched-mower cleanup, BackYard's per-row mower creation and PoolCleaner substitution, and the `ZombieGameOver` → OverPanel animation callback → restart-confirmation path.
+- The test is wired into `.github/workflows/pvz-static-audit.yml` for both path filtering and execution. It is source-contract coverage only; the two-zombie trigger/EndLine PlayMode scenario remains pending and still requires an isolated Unity sandbox with sufficient free disk space.
+
 ## Validation boundary
 
 - Read-only source audit. No Unity PlayMode test, Player build, visual check or Android/device run was executed for this natural defeat path.
