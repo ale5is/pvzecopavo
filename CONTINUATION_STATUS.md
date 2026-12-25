@@ -2171,3 +2171,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Added push triggers for `fix/restore-udp-transport` and `maintenance/refresh-generated-audit-inventories`, plus `pull_request` triggers for base branches `refactor/architecture-audit` and `fix/restore-udp-transport`. Existing push path filters and manual dispatch remain unchanged.
 - This enables automatic static-audit runs on both PR branches; the first run is pending after this trigger update is committed and pushed.
 - Updated `AuditReports/125-relay-udp-transport-audit.md` to distinguish the historical no-run observation from the new trigger. No Unity credentials, secrets, project linking, runtime networking code or gameplay files changed.
+
+## Generated audit inventory refresh — 2026-12-25
+
+- Rebased the generated-inventory maintenance commit onto the post-PR-#5 `refactor/architecture-audit` base, keeping the UDP implementation in the already-merged PR #5.
+- Regenerated `Assets/SCRIPT_MAP.csv`: 807 current C# paths, 807 unique rows, 0 missing metadata GUIDs and 0 stale catalog rows after removing the deleted `LanTransportSecurity.cs` entry. Eight mobile/GLES2 files remain explicitly marked `Needs semantic ownership review`; no classification was fabricated.
+- Regenerated exact scene dependency summaries from `42-scene-reference-graph.csv`: 9,335 scene-object edges, 39 root groups, 3 cross-root pairs / 11 edges, 28 Canvas subtree groups.
+- Updated the GameplayUI component-index test from 3,658 to 3,659 rows, matching the committed index (1,061 GameObjects, one Canvas root).
+- Full Python Tools suite previously passed **1036/1036** with `ResourceWarning` treated as an error on the stacked PR state; this rebased commit is being revalidated independently.
+- No runtime C#, scenes, prefabs, package settings, builds or user saves were modified by this inventory refresh.
