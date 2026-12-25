@@ -475,3 +475,16 @@ Se corrige explícitamente cualquier interpretación anterior de URP como bloque
 - El emulador disponible es x86/SwiftShader y ADB lo reporta offline; el APK solo contiene ARMv7/ARM64 y no hay traducción ARM. No se instaló ni se afirmó una prueba de ejecución.
 
 **Estado:** full-project GLES2 build **PASS**; validación visual/runtime en ARMv7/GLES2 real **PENDIENTE**. La configuración de escritorio y el color space persistente Linear no fueron cambiados.
+
+## 4.22 Clasificación del warning CopyDepth en GLES2 (25-12-2026)
+
+Se inspeccionaron el log completo del build y las fuentes exactas de URP/Core 14.0.12 en el `Library/PackageCache` de la copia aislada que produjo el APK:
+
+- El único warning de shader del build GLES2 aparece en `Hidden/Universal Render Pipeline/CopyDepth`, `Shaders/Utils/CopyDepthPass.hlsl:55`, durante la compilación de una variante con `_DEPTH_MSAA_4` y `_OUTPUT_DEPTH`.
+- La línea usa `DEPTH_OP(LOAD(coord, i), outDepth)`. En `ShaderLibrary/API/GLES2.hlsl`, `LOAD_TEXTURE2D_MSAA(...)` se define deliberadamente como `half4(0, 0, 0, 0)` porque GLES2 no implementa la lectura de texturas MSAA de esa forma. El operador `min`/`max` produce un vector que se asigna a `float outDepth`; de ahí la advertencia de truncamiento implícito.
+- El `CopyDepthPass.cs` de URP 14.0.12 comprueba `SystemInfo.supportsMultisampledTextures`; si devuelve `0`, fuerza `cameraSamples = 1` antes del `switch`, que desactiva `_DEPTH_MSAA_2`, `_DEPTH_MSAA_4` y `_DEPTH_MSAA_8`. La API de Unity define `0` como ausencia de soporte para texturas multisampleadas.
+- El log registra una sola ocurrencia del warning CopyDepth. La compilación no reporta error. Esto clasifica el aviso como una variante MSAA de compilación cuyo stub GLES2 no debe usarse cuando el dispositivo informa que no soporta texturas multisampleadas; **no demuestra por sí solo el comportamiento del driver real**.
+
+No se modificó `Library/PackageCache`, no se parcheó el shader de URP y no se suprimió el warning. En el dispositivo ARMv7/GLES2 se debe registrar `SystemInfo.supportsMultisampledTextures`, verificar que el renderer desactiva las variantes MSAA cuando corresponde y comprobar la textura de profundidad/oclusiones. Si un driver GLES2 devuelve soporte distinto de cero, hay que investigar ese caso antes de aprobar el perfil.
+
+Fuentes primarias: `Library/PackageCache/com.unity.render-pipelines.universal@14.0.12/Shaders/Utils/CopyDepthPass.hlsl:55`, `Library/PackageCache/com.unity.render-pipelines.core@14.0.12/ShaderLibrary/API/GLES2.hlsl:164` y `.../Runtime/Passes/CopyDepthPass.cs:129-158`, junto con el log `Logs/android-gles2-buildci.log:2760-2774` de la copia de validación.
