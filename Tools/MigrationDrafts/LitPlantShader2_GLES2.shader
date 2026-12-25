@@ -813,9 +813,9 @@ Shader "LitPlantShader2"
         }
     }
 
-    // GLES2 fallback draft; Android/GLES2 shader compilation has not been verified.
-    // Light2D blend style 0 and the normal-rendering pass are retained.
-    // Device rendering and visual parity still require runtime validation.
+    // GLES2 fallback: compiled by the Unity 2022.3.62f3 Android GLES2 player build.
+    // Light2D blend style 0 and the normal-rendering pass are retained. Visual parity
+    // on the target Mali-450/Philips hardware still requires an on-device runtime test.
 SubShader
     {
         Tags
