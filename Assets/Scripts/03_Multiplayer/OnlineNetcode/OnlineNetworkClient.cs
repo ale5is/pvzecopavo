@@ -1,4 +1,4 @@
-﻿using SocketSave;
+using SocketSave;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -24,7 +24,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
     private const string MessageName = "PVZ_ONLINE_MESSAGE";
     private const int MaxPacket = 1048576;
-    private const string RelayConnectionType = "dtls";
+    private const string RelayConnectionType = "udp";
     private const float TransportConnectionTimeoutSeconds = 60f;
     private const float ConnectionResponseTimeoutSeconds = 15f;
 
@@ -213,14 +213,6 @@ public class OnlineNetworkClient : MonoBehaviour
         IPAddress ip,
         int port)
     {
-        return ConfigureTransport(ip, port, LanTransportSecurity.SecurityDirectoryPath);
-    }
-
-    private bool ConfigureTransport(
-        IPAddress ip,
-        int port,
-        string securityDirectory)
-    {
         LastLocalError = string.Empty;
         var manager = NetworkManager.Singleton;
 
@@ -260,42 +252,10 @@ public class OnlineNetworkClient : MonoBehaviour
 
             return false;
         }
-
-        if (!LanTransportSecurity.TryConfigureDirectClient(transport, securityDirectory, out string securityError))
-        {
-            LastLocalError = securityError;
-            Debug.LogError("[OnlineNetworkClient] LAN rechazado: " + securityError);
-            return false;
-        }
-
         transport.SetConnectionData(
             ip.ToString(),
             (ushort)port,
             "0.0.0.0");
-
-        if (!ValidateEncryptedTransport(manager, transport, "client-prestart"))
-        {
-            LastLocalError = "La validación DTLS del cliente LAN falló antes de iniciar.";
-            return false;
-        }
-
-        return true;
-    }
-
-    private static bool ValidateEncryptedTransport(
-        NetworkManager manager,
-        UnityTransport transport,
-        string role)
-    {
-        if (!LanTransportSecurity.TryValidateConfiguredTransport(manager, transport, out string error))
-        {
-            Debug.LogError("[OnlineNetworkClient] " + role + " rechazado: " + error);
-            return false;
-        }
-
-        if (LanNetworkSmokeOptions.Current != null)
-            Debug.Log("[PAVO_LAN_SMOKE] TRANSPORT_SECURITY role=" + role +
-                " id=" + transport.GetInstanceID() + " encryption=" + transport.UseEncryption);
         return true;
     }
 
@@ -303,15 +263,6 @@ public class OnlineNetworkClient : MonoBehaviour
         IPAddress ip,
         int port,
         string passWord)
-    {
-        return JoinGame(ip, port, passWord, LanTransportSecurity.SecurityDirectoryPath);
-    }
-
-    public bool JoinGame(
-        IPAddress ip,
-        int port,
-        string passWord,
-        string securityDirectory)
     {
         LastLocalError = string.Empty;
         var gm = GameManager.Instance;
@@ -343,7 +294,7 @@ public class OnlineNetworkClient : MonoBehaviour
             return false;
         }
 
-        if (!ConfigureTransport(ip, port, securityDirectory))
+        if (!ConfigureTransport(ip, port))
         {
             return false;
         }
@@ -368,7 +319,7 @@ public class OnlineNetworkClient : MonoBehaviour
             LastLocalError = exception.Message;
             CleanupFailedClientStart(manager);
             Debug.LogError(
-                "[OnlineNetworkClient] No se pudo iniciar el cliente LAN cifrado: " +
+                "[OnlineNetworkClient] No se pudo iniciar el cliente LAN: " +
                 exception.Message);
             return false;
         }
@@ -383,17 +334,6 @@ public class OnlineNetworkClient : MonoBehaviour
 
             return false;
         }
-
-        if (!ValidateEncryptedTransport(
-                manager,
-                manager.NetworkConfig.NetworkTransport as UnityTransport,
-                "client-poststart"))
-        {
-            LastLocalError = "La validación DTLS del cliente LAN falló después de iniciar.";
-            CleanupFailedClientStart(manager);
-            return false;
-        }
-
         RegisterMessageHandler();
 
         waitConnect = StartCoroutine(WaitLog());
@@ -520,18 +460,11 @@ public class OnlineNetworkClient : MonoBehaviour
                 return false;
             }
 
-            LanTransportSecurity.ConfigureRelay(transport);
 
             transport.SetRelayServerData(
                 new RelayServerData(
                     allocation,
                     RelayConnectionType));
-
-            if (!ValidateEncryptedTransport(manager, transport, "relay-client-prestart"))
-            {
-                LastRelayError = "La validación DTLS del cliente Relay falló antes de iniciar.";
-                return false;
-            }
 
             pendingPassword =
                 (passWord ?? "").Trim();
@@ -550,17 +483,6 @@ public class OnlineNetworkClient : MonoBehaviour
 
                 return false;
             }
-
-            if (!ValidateEncryptedTransport(
-                    manager,
-                    manager.NetworkConfig.NetworkTransport as UnityTransport,
-                    "relay-client-poststart"))
-            {
-                LastRelayError = "La validación DTLS del cliente Relay falló después de iniciar.";
-                CleanupFailedClientStart(manager);
-                return false;
-            }
-
             RegisterMessageHandler();
 
             waitConnect = StartCoroutine(WaitLog());

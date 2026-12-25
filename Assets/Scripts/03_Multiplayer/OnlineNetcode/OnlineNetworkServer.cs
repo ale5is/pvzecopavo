@@ -30,7 +30,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
     private const int DiscoveryPort = 47777;
     private const string DiscoveryRequest = "PVZ_DISCOVERY_REQUEST";
     private const string DiscoveryResponse = "PVZ_DISCOVERY_RESPONSE";
-    private const string RelayConnectionType = "dtls";
+    private const string RelayConnectionType = "udp";
 
     [Header("UI")]
     [SerializeField] private BattlePlayerList battlePlayerList;
@@ -347,40 +347,21 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             return false;
         }
     }
-
-    private static bool ValidateEncryptedTransport(
-        NetworkManager manager,
-        UnityTransport transport,
-        string role)
-    {
-        if (!LanTransportSecurity.TryValidateConfiguredTransport(manager, transport, out string error))
-        {
-            Debug.LogError("[OnlineNetworkServer] " + role + " rechazado: " + error);
-            return false;
-        }
-
-        if (LanNetworkSmokeOptions.Current != null)
-            Debug.Log("[PAVO_LAN_SMOKE] TRANSPORT_SECURITY role=" + role +
-                " id=" + transport.GetInstanceID() + " encryption=" + transport.UseEncryption);
-        return true;
-    }
-
     public System.Threading.Tasks.Task<bool> StartServer(
         IPAddress ip,
         int port,
         string password = "")
     {
-        return StartServer(ip, port, password, LanTransportSecurity.SecurityDirectoryPath, enableDiscovery: true);
+        return StartServer(ip, port, password, enableDiscovery: true);
     }
 
     public System.Threading.Tasks.Task<bool> StartServer(
         IPAddress ip,
         int port,
         string password,
-        string securityDirectory,
         bool enableDiscovery)
     {
-        return StartLocalServer(ip, port, password, securityDirectory, enableDiscovery);
+        return StartLocalServer(ip, port, password, enableDiscovery);
     }
 
     public System.Threading.Tasks.Task<bool> StartLocalServer(
@@ -388,14 +369,13 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
         int port,
         string password = "")
     {
-        return StartLocalServer(ip, port, password, LanTransportSecurity.SecurityDirectoryPath, enableDiscovery: true);
+        return StartLocalServer(ip, port, password, enableDiscovery: true);
     }
 
     public System.Threading.Tasks.Task<bool> StartLocalServer(
         IPAddress ip,
         int port,
         string password,
-        string securityDirectory,
         bool enableDiscovery)
     {
         LastLocalError = string.Empty;
@@ -427,14 +407,6 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             LastLocalError = "UnityTransport no encontrado.";
             return System.Threading.Tasks.Task.FromResult(false);
         }
-
-        if (!LanTransportSecurity.TryConfigureDirectHost(transport, securityDirectory, out string securityError))
-        {
-            LastLocalError = securityError;
-            Debug.LogError("[OnlineNetworkServer] LAN rechazado: " + securityError);
-            return System.Threading.Tasks.Task.FromResult(false);
-        }
-
         StopAllCoroutines();
         StopDiscovery();
         ClearServerState(true);
@@ -464,14 +436,6 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             address,
             (ushort)port,
             "0.0.0.0");
-
-        if (!ValidateEncryptedTransport(manager, transport, "host-prestart"))
-        {
-            LastLocalError = "La validación DTLS del host LAN falló antes de iniciar.";
-            ClearServerState(true);
-            return System.Threading.Tasks.Task.FromResult(false);
-        }
-
         bool hostStarted;
         try
         {
@@ -482,7 +446,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             LastLocalError = exception.Message;
             ClearServerState(true);
             Debug.LogError(
-                "[OnlineNetworkServer] No se pudo iniciar el host LAN cifrado: " +
+                "[OnlineNetworkServer] No se pudo iniciar el host LAN: " +
                 exception.Message);
             return System.Threading.Tasks.Task.FromResult(false);
         }
@@ -493,16 +457,6 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             ClearServerState(true);
             return System.Threading.Tasks.Task.FromResult(false);
         }
-
-        if (!ValidateEncryptedTransport(manager, transport, "host-poststart"))
-        {
-            LastLocalError = "La validación DTLS del host LAN falló después de iniciar.";
-            if (manager.IsListening)
-                manager.Shutdown();
-            ClearServerState(true);
-            return System.Threading.Tasks.Task.FromResult(false);
-        }
-
         if (!ConfigureClientSceneSynchronization(manager))
         {
             LastLocalError = "No se pudo configurar la sincronización de escenas del host LAN.";
@@ -613,19 +567,10 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
                 return "";
             }
 
-            LanTransportSecurity.ConfigureRelay(transport);
-
             transport.SetRelayServerData(
                 new RelayServerData(
                     allocation,
                     RelayConnectionType));
-
-            if (!ValidateEncryptedTransport(manager, transport, "relay-host-prestart"))
-            {
-                LastRelayError = "La validación DTLS del host Relay falló antes de iniciar.";
-                ClearServerState(true);
-                return "";
-            }
 
             string joinCode =
                 await RelayService.Instance
@@ -644,16 +589,6 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
                 ClearServerState(true);
                 return "";
             }
-
-            if (!ValidateEncryptedTransport(manager, transport, "relay-host-poststart"))
-            {
-                LastRelayError = "La validación DTLS del host Relay falló después de iniciar.";
-                if (manager.IsListening)
-                    manager.Shutdown();
-                ClearServerState(true);
-                return "";
-            }
-
             if (!ConfigureClientSceneSynchronization(manager))
             {
                 LastRelayError = "No se pudo configurar la sincronización de escenas del host Relay.";

@@ -17,7 +17,7 @@ public sealed class LanNetworkSmokeOptions
     public int Port { get; private set; }
     public int TimeoutSeconds { get; private set; }
     public string SaveDirectory { get; private set; }
-    public string SecurityDirectory { get; private set; }
+    public string IsolationDirectory { get; private set; }
     public string SessionNonce { get; private set; }
     public string HostAddress { get; private set; }
 
@@ -120,7 +120,7 @@ public sealed class LanNetworkSmokeOptions
         string[] required =
         {
             "--role", "--port", "--timeout-seconds", "--save-dir",
-            "--security-dir", "--session-nonce"
+            "--isolation-dir", "--session-nonce"
         };
         foreach (string key in required)
         {
@@ -152,9 +152,9 @@ public sealed class LanNetworkSmokeOptions
 
         if (!TryNormalizeDirectory(values["--save-dir"], out string saveDirectory, out error))
             return false;
-        if (!TryNormalizeDirectory(values["--security-dir"], out string securityDirectory, out error))
+        if (!TryNormalizeDirectory(values["--isolation-dir"], out string isolationDirectory, out error))
             return false;
-        if (PathsOverlap(saveDirectory, securityDirectory))
+        if (PathsOverlap(saveDirectory, isolationDirectory))
             return Fail("LAN smoke save and security directories must be separate and non-nested.", out error);
 
         string hostAddress = values.TryGetValue("--host-address", out string suppliedAddress)
@@ -178,7 +178,7 @@ public sealed class LanNetworkSmokeOptions
             Port = port,
             TimeoutSeconds = timeout,
             SaveDirectory = saveDirectory,
-            SecurityDirectory = securityDirectory,
+            IsolationDirectory = isolationDirectory,
             SessionNonce = nonce,
             HostAddress = parsedAddress.ToString()
         };

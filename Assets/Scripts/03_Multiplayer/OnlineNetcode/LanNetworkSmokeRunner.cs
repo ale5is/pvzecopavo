@@ -12,7 +12,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Player-only two-process LAN/DTLS smoke. It deliberately exercises the real
+/// Player-only two-process LAN/UDP smoke. It deliberately exercises the real
 /// scene-owned session service and never treats StartClient acceptance as a handshake.
 /// </summary>
 public sealed class LanNetworkSmokeRunner : MonoBehaviour
@@ -259,7 +259,7 @@ public sealed class LanNetworkSmokeRunner : MonoBehaviour
             yield break;
         }
         Debug.Log(LogPrefix + "TRANSPORT_CONFIG id=" + configuredTransport.GetInstanceID() +
-            " protocol=" + configuredTransport.Protocol + " encryption=" + configuredTransport.UseEncryption +
+            " protocol=" + configuredTransport.Protocol +
             " address=" + configuredTransport.ConnectionData.Address + " port=" + configuredTransport.ConnectionData.Port +
             " listen=" + configuredTransport.ConnectionData.ServerListenAddress);
 
@@ -307,7 +307,7 @@ public sealed class LanNetworkSmokeRunner : MonoBehaviour
         try
         {
         Task<MultiplayerSessionResult> startTask = sessionService.StartLocalHostAsync(
-            options.Port, string.Empty, options.SecurityDirectory, enableDiscovery: false);
+            options.Port, string.Empty, enableDiscovery: false);
         while (!startTask.IsCompleted && Time.realtimeSinceStartup < deadline)
             yield return null;
 
@@ -404,7 +404,7 @@ public sealed class LanNetworkSmokeRunner : MonoBehaviour
         try
         {
             if (!sessionService.TryJoinLocal(
-                    options.HostAddress, options.Port, string.Empty, options.SecurityDirectory, out string joinError))
+                    options.HostAddress, options.Port, string.Empty, out string joinError))
             {
                 Fail("TryJoinLocal rejected the start request: " + joinError);
                 yield break;
@@ -505,17 +505,6 @@ public sealed class LanNetworkSmokeRunner : MonoBehaviour
         }
 
         LanNetworkSmokeOptions options = LanNetworkSmokeOptions.Current;
-        if (options != null)
-        {
-            string certificatePath = Path.Combine(options.SecurityDirectory, LanTransportSecurity.ServerCertificateFileName);
-            string privateKeyPath = Path.Combine(options.SecurityDirectory, LanTransportSecurity.ServerPrivateKeyFileName);
-            if (!File.Exists(certificatePath) || (options.IsHost != File.Exists(privateKeyPath)))
-            {
-                Debug.LogError(LogPrefix + "FAIL role-specific DTLS certificate/key state changed during the session");
-                exitCode = 1;
-            }
-        }
-
         if (options != null && Directory.Exists(options.SaveDirectory))
         {
             int saveFileCount = Directory.EnumerateFiles(options.SaveDirectory, "*", SearchOption.AllDirectories).Count();
@@ -619,7 +608,7 @@ public sealed class LanNetworkSmokeRunner : MonoBehaviour
         Debug.Log(LogPrefix + "TRANSPORT_STATE stage=" + stage +
             " id=" + transport.GetInstanceID() +
             " sameConfiguredTransport=" + ReferenceEquals(transport, networkManager.GetComponent<UnityTransport>()) +
-            " protocol=" + transport.Protocol + " encryption=" + transport.UseEncryption +
+            " protocol=" + transport.Protocol +
             " address=" + transport.ConnectionData.Address + " port=" + transport.ConnectionData.Port +
             " listen=" + transport.ConnectionData.ServerListenAddress +
             " clientSyncMode=" + (networkManager.SceneManager != null ? networkManager.SceneManager.ClientSynchronizationMode.ToString() : "missing") +
@@ -634,29 +623,29 @@ public sealed class LanNetworkSmokeRunner : MonoBehaviour
         {
             string persistentRoot = Path.GetFullPath(Application.persistentDataPath);
             if (IsSameOrChildPath(options.SaveDirectory, persistentRoot) ||
-                IsSameOrChildPath(options.SecurityDirectory, persistentRoot))
+                IsSameOrChildPath(options.IsolationDirectory, persistentRoot))
             {
-                error = "save/security roots must not be inside Application.persistentDataPath";
+                error = "save/isolation roots must not be inside Application.persistentDataPath";
                 return false;
             }
 
             string saveParent = Directory.GetParent(options.SaveDirectory)?.FullName;
-            string securityParent = Directory.GetParent(options.SecurityDirectory)?.FullName;
+            string isolationParent = Directory.GetParent(options.IsolationDirectory)?.FullName;
             string tempRoot = Path.GetFullPath(Path.GetTempPath());
             string expectedSaveName = options.IsHost ? "host-save" : "client-save";
-            string expectedSecurityName = options.IsHost ? "host-security" : "client-security";
-            bool sameParent = !string.IsNullOrWhiteSpace(saveParent) && PathEquals(saveParent, securityParent);
+            string expectedIsolationName = options.IsHost ? "host-isolation" : "client-isolation";
+            bool sameParent = !string.IsNullOrWhiteSpace(saveParent) && PathEquals(saveParent, isolationParent);
             bool expectedNames = string.Equals(
                     Path.GetFileName(options.SaveDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)),
                     expectedSaveName, StringComparison.OrdinalIgnoreCase) &&
                 string.Equals(
-                    Path.GetFileName(options.SecurityDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)),
-                    expectedSecurityName, StringComparison.OrdinalIgnoreCase);
+                    Path.GetFileName(options.IsolationDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)),
+                    expectedIsolationName, StringComparison.OrdinalIgnoreCase);
             bool underTemp = !string.IsNullOrWhiteSpace(saveParent) && IsSameOrChildPath(saveParent, tempRoot);
             if (!sameParent || !expectedNames || !underTemp)
             {
                 error = "role directories must be expected siblings inside the system-temp root; saveParent=" + saveParent +
-                    "; securityParent=" + securityParent + "; tempRoot=" + tempRoot +
+                    "; isolationParent=" + isolationParent + "; tempRoot=" + tempRoot +
                     "; sameParent=" + sameParent + "; expectedNames=" + expectedNames + "; underTemp=" + underTemp;
                 return false;
             }
@@ -689,40 +678,16 @@ public sealed class LanNetworkSmokeRunner : MonoBehaviour
                 return false;
             }
 
-            if (!Directory.Exists(options.SecurityDirectory))
+            if (!Directory.Exists(options.IsolationDirectory))
             {
-                error = "security directory does not exist";
+                error = "isolation directory does not exist";
                 return false;
             }
 
-            FileAttributes securityAttributes = File.GetAttributes(options.SecurityDirectory);
-            if ((securityAttributes & FileAttributes.ReparsePoint) != 0)
+            FileAttributes isolationAttributes = File.GetAttributes(options.IsolationDirectory);
+            if ((isolationAttributes & FileAttributes.ReparsePoint) != 0)
             {
-                error = "security directory is a reparse point";
-                return false;
-            }
-
-            string certificatePath = Path.Combine(options.SecurityDirectory, LanTransportSecurity.ServerCertificateFileName);
-            string privateKeyPath = Path.Combine(options.SecurityDirectory, LanTransportSecurity.ServerPrivateKeyFileName);
-            if (!File.Exists(certificatePath))
-            {
-                error = "server certificate is missing";
-                return false;
-            }
-
-            bool privateKeyExists = File.Exists(privateKeyPath);
-            if (options.IsHost != privateKeyExists)
-            {
-                error = options.IsHost
-                    ? "host private key is missing"
-                    : "client security directory must contain only the public certificate, not the private key";
-                return false;
-            }
-
-            if ((File.GetAttributes(certificatePath) & FileAttributes.ReparsePoint) != 0 ||
-                (privateKeyExists && (File.GetAttributes(privateKeyPath) & FileAttributes.ReparsePoint) != 0))
-            {
-                error = "certificate/key files cannot be reparse points";
+                error = "isolation directory is a reparse point";
                 return false;
             }
 

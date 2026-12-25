@@ -109,11 +109,11 @@ public sealed class MultiplayerSessionService : MonoBehaviour, IMultiplayerSessi
 
     public Task<MultiplayerSessionResult> StartLocalHostAsync(int port, string password)
     {
-        return StartLocalHostAsync(port, password, LanTransportSecurity.SecurityDirectoryPath, enableDiscovery: true);
+        return StartLocalHostAsync(port, password, enableDiscovery: true);
     }
 
     public async Task<MultiplayerSessionResult> StartLocalHostAsync(
-        int port, string password, string securityDirectory, bool enableDiscovery)
+        int port, string password, bool enableDiscovery)
     {
         if (!isActiveAndEnabled)
             return MultiplayerSessionResult.Failed("El servicio de sesión no está activo.");
@@ -131,7 +131,7 @@ public sealed class MultiplayerSessionService : MonoBehaviour, IMultiplayerSessi
         try
         {
             bool started = await server.StartServer(
-                IPAddress.Any, port, password ?? "", securityDirectory, enableDiscovery);
+                IPAddress.Any, port, password ?? "", enableDiscovery);
             if (this == null || !isActiveAndEnabled || gameManager == null || GameManager.Instance != gameManager)
             {
                 if (started)
@@ -153,13 +153,8 @@ public sealed class MultiplayerSessionService : MonoBehaviour, IMultiplayerSessi
         }
     }
 
-    public bool TryJoinLocal(string address, int port, string password, out string errorMessage)
-    {
-        return TryJoinLocal(address, port, password, LanTransportSecurity.SecurityDirectoryPath, out errorMessage);
-    }
-
     public bool TryJoinLocal(
-        string address, int port, string password, string securityDirectory, out string errorMessage)
+        string address, int port, string password, out string errorMessage)
     {
         if (!isActiveAndEnabled)
         {
@@ -192,11 +187,11 @@ public sealed class MultiplayerSessionService : MonoBehaviour, IMultiplayerSessi
             errorMessage = "Ya estás conectado.";
         else if (OnlineNetworkClient.Instance == null)
             errorMessage = "Cliente de red no encontrado.";
-        else if (!OnlineNetworkClient.Instance.JoinGame(parsedAddress, port, password ?? "", securityDirectory))
+        else if (!OnlineNetworkClient.Instance.JoinGame(parsedAddress, port, password ?? ""))
         {
             string detail = OnlineNetworkClient.Instance.LastLocalError;
             errorMessage = string.IsNullOrWhiteSpace(detail)
-                ? "No se pudo iniciar el cliente. Verifica NetworkManager, transporte y configuración de seguridad."
+                ? "No se pudo iniciar el cliente. Verifica NetworkManager, transporte y puerto."
                 : "No se pudo iniciar el cliente LAN: " + detail;
         }
 

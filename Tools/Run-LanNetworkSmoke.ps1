@@ -5,7 +5,6 @@ param(
     [int]$Port = 7777,
     [ValidateRange(35, 300)]
     [int]$TimeoutSeconds = 60,
-    [string]$OpenSslPath = '',
     [switch]$KeepArtifacts
 )
 
@@ -15,11 +14,6 @@ $resolvedPlayer = (Resolve-Path -LiteralPath $PlayerPath).Path
 if (-not (Test-Path -LiteralPath $resolvedPlayer -PathType Leaf) -or
     [System.IO.Path]::GetExtension($resolvedPlayer) -ne '.exe') {
     throw "PlayerPath must point to a Windows Player executable: $PlayerPath"
-}
-
-$generator = Join-Path $PSScriptRoot 'New-LanCertificate.ps1'
-if (-not (Test-Path -LiteralPath $generator -PathType Leaf)) {
-    throw "LAN certificate generator is missing: $generator"
 }
 
 function Quote-ProcessArgument([string]$Value) {
@@ -89,8 +83,8 @@ $tempRoot = [System.IO.Path]::GetFullPath((Join-Path ([System.IO.Path]::GetTempP
 $markerPath = Join-Path $tempRoot '.pavo-lan-smoke-owned'
 $hostSave = Join-Path $tempRoot 'host-save'
 $clientSave = Join-Path $tempRoot 'client-save'
-$hostSecurity = Join-Path $tempRoot 'host-security'
-$clientSecurity = Join-Path $tempRoot 'client-security'
+$hostIsolation = Join-Path $tempRoot 'host-isolation'
+$clientIsolation = Join-Path $tempRoot 'client-isolation'
 $hostLog = Join-Path $tempRoot 'host-player.log'
 $clientLog = Join-Path $tempRoot 'client-player.log'
 $nonce = [guid]::NewGuid().ToString('N').Substring(0, 12)
@@ -101,45 +95,7 @@ $success = $false
 try {
     New-Item -ItemType Directory -Path $tempRoot | Out-Null
     [System.IO.File]::WriteAllText($markerPath, $nonce)
-    New-Item -ItemType Directory -Path $hostSave, $clientSave, $hostSecurity, $clientSecurity | Out-Null
-
-if ($PSVersionTable.PSVersion.Major -ge 7 -or [string]::IsNullOrWhiteSpace($OpenSslPath)) {
-        & $generator -OutputDirectory $hostSecurity
-    }
-    else {
-        if ([string]::IsNullOrWhiteSpace($OpenSslPath) -or
-            -not (Test-Path -LiteralPath $OpenSslPath -PathType Leaf)) {
-            throw 'PowerShell 5.1 requires -OpenSslPath (OpenSSL 1.1.1+); PowerShell 7+ uses New-LanCertificate.ps1.'
-        }
-
-        $certificatePath = Join-Path $hostSecurity 'lan-server-cert.pem'
-        $privateKeyPath = Join-Path $hostSecurity 'lan-server-key.pem'
-        & $OpenSslPath req -x509 -newkey rsa:2048 -keyout $privateKeyPath -out $certificatePath `
-            -sha256 -days 3650 -nodes -subj '/CN=pavo-lan-host' `
-            -addext 'subjectAltName=DNS:pavo-lan-host' `
-            -addext 'basicConstraints=critical,CA:TRUE' `
-            -addext 'keyUsage=critical,digitalSignature,keyEncipherment,keyCertSign' `
-            -addext 'extendedKeyUsage=serverAuth'
-        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $certificatePath) -or
-            -not (Test-Path -LiteralPath $privateKeyPath)) {
-            throw 'OpenSSL failed to generate the temporary LAN certificate and private key.'
-        }
-
-        $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-        & icacls.exe $hostSecurity /inheritance:r /grant:r "$identity`:(OI)(CI)F" | Out-Null
-        if ($LASTEXITCODE -ne 0) {
-            throw 'Could not restrict the generated host DTLS key directory to the current Windows identity.'
-        }
-    }
-    Copy-Item -LiteralPath (Join-Path $hostSecurity 'lan-server-cert.pem') `
-        -Destination (Join-Path $clientSecurity 'lan-server-cert.pem')
-    if (Test-Path -LiteralPath (Join-Path $clientSecurity 'lan-server-key.pem')) {
-        throw 'The client security directory must never receive the host private key.'
-    }
-    if ((Get-FileHash -LiteralPath (Join-Path $hostSecurity 'lan-server-cert.pem')).Hash -ne
-        (Get-FileHash -LiteralPath (Join-Path $clientSecurity 'lan-server-cert.pem')).Hash) {
-        throw 'The client public certificate copy does not match the generated host certificate.'
-    }
+    New-Item -ItemType Directory -Path $hostSave, $clientSave, $hostIsolation, $clientIsolation | Out-Null
 
     $hostArguments = @(
         '-logFile', (Quote-ProcessArgument $hostLog),
@@ -147,7 +103,7 @@ if ($PSVersionTable.PSVersion.Major -ge 7 -or [string]::IsNullOrWhiteSpace($Open
         '--port', $Port.ToString(),
         '--timeout-seconds', $TimeoutSeconds.ToString(),
         '--save-dir', (Quote-ProcessArgument $hostSave),
-        '--security-dir', (Quote-ProcessArgument $hostSecurity),
+        '--isolation-dir', (Quote-ProcessArgument $hostIsolation),
         '--session-nonce', $nonce
     ) -join ' '
 
@@ -157,7 +113,7 @@ if ($PSVersionTable.PSVersion.Major -ge 7 -or [string]::IsNullOrWhiteSpace($Open
         '--port', $Port.ToString(),
         '--timeout-seconds', $TimeoutSeconds.ToString(),
         '--save-dir', (Quote-ProcessArgument $clientSave),
-        '--security-dir', (Quote-ProcessArgument $clientSecurity),
+        '--isolation-dir', (Quote-ProcessArgument $clientIsolation),
         '--session-nonce', $nonce,
         '--host-address', '127.0.0.1'
     ) -join ' '
@@ -198,13 +154,7 @@ if ($PSVersionTable.PSVersion.Major -ge 7 -or [string]::IsNullOrWhiteSpace($Open
     if (-not (Select-String -LiteralPath $hostLog -SimpleMatch -Pattern '[PAVO_LAN_SMOKE] SERVER_SCENE_SYNC_MODE=Additive' -Quiet)) {
         throw 'Host did not confirm additive initial client scene synchronization.'
     }
-    if (-not (Select-String -LiteralPath $hostLog -Pattern '\[PAVO_LAN_SMOKE\] TRANSPORT_SECURITY role=host-poststart .* encryption=True' -Quiet)) {
-        throw 'Host did not prove that the configured UTP transport retained DTLS after StartHost.'
-    }
-    if (-not (Select-String -LiteralPath $clientLog -Pattern '\[PAVO_LAN_SMOKE\] TRANSPORT_SECURITY role=client-poststart .* encryption=True' -Quiet)) {
-        throw 'Client did not prove that the configured UTP transport retained DTLS after StartClient.'
-    }
-    if (-not (Select-String -LiteralPath $clientLog -SimpleMatch -Pattern '[PAVO_LAN_SMOKE] SCENE_SYNC_REUSE_PASS' -Quiet)) {
+if (-not (Select-String -LiteralPath $clientLog -SimpleMatch -Pattern '[PAVO_LAN_SMOKE] SCENE_SYNC_REUSE_PASS' -Quiet)) {
         throw 'Client did not confirm reuse of the preloaded scene set without duplicate runtime owners.'
     }
     if ((Select-String -LiteralPath $hostLog -SimpleMatch -Pattern '[PAVO_LAN_SMOKE] FAIL' -Quiet) -or
@@ -219,11 +169,11 @@ if ($PSVersionTable.PSVersion.Major -ge 7 -or [string]::IsNullOrWhiteSpace($Open
     }
 
     $success = $true
-    Write-Output 'Two-process Windows Player LAN/DTLS smoke: PASS'
+    Write-Output 'Two-process Windows Player LAN/UDP smoke: PASS'
     Write-Output "Port: $Port  Session: $nonce  HostPID: $($hostProcess.Id)  ClientPID: $($clientProcess.Id)"
     Write-Output 'Handshake: host observed 2 connected clients + client player name; client observed ConnectionEstablished + isOnline.'
     Write-Output 'Scene sync: NGO additive synchronization reused the 10 preloaded scenes and preserved one runtime owner per service.'
-    Write-Output 'Persistence: both isolated save roots remained file-free; client received only the public certificate.'
+    Write-Output 'Persistence: both isolated save roots remained file-free; both players used the original UDP transport.'
 }
 finally {
     $allProcessesStopped = $true
@@ -245,11 +195,6 @@ finally {
                 Write-Warning "Could not confirm exit for spawned Player PID $($process.Id): $($_.Exception.Message)"
             }
         }
-    }
-
-    if ($allProcessesStopped -and $hostSecurity -and
-        (Test-Path -LiteralPath (Join-Path $hostSecurity 'lan-server-key.pem') -PathType Leaf)) {
-        Remove-Item -LiteralPath (Join-Path $hostSecurity 'lan-server-key.pem') -Force -ErrorAction SilentlyContinue
     }
 
     if (-not $KeepArtifacts -and $success -and $allProcessesStopped -and (Test-Path -LiteralPath $markerPath -PathType Leaf) -and
