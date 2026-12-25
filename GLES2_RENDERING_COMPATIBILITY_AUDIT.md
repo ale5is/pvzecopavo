@@ -444,3 +444,34 @@ La inspección directa del APK existente confirma que no es todavía un artefact
 El único ADB target conectado es Android 5.1.1/API 22 x86, sin native bridge ARM/Houdini. SurfaceFlinger informa Google Android Emulator / SwiftShader, no Mali. No se instaló el APK porque carece de ABI x86 y no existe traducción ARM; ese emulador no puede validar el objetivo ARMv7/Mali-450.
 
 El APK pasó `zipalign -c -v 4` y verificación de firma v1/v2, pero usa certificado Android Debug. Estos checks solo certifican integridad/alineación del artefacto inspeccionado, no compatibilidad ni comportamiento. SHA-256, metadatos, ABI y límites completos: `AuditReports/AndroidValidation/2026-12-24.md`.
+
+## 4.21 Build completo GLES2 del proyecto y perfil reproducible (25-12-2026)
+
+Se corrige explícitamente cualquier interpretación anterior de URP como bloqueo absoluto: **URP 14.0.12 sí mantiene soporte GLES2**. Unity 2022.3 incluye Android GLES2 en su tabla de compatibilidad; GLES2 está obsoleto, pero disponible. La retirada de GLES2 corresponde a URP 15.0.3. No se cambia a Built-in RP ni se sustituye el renderer de escritorio.
+
+### BuildCI reproducible
+
+`Assets/Editor/BuildCI.cs` ahora incluye `BuildAndroidGLES2()`:
+
+- Desactiva Auto Graphics API solo durante el build y selecciona exclusivamente `GraphicsDeviceType.OpenGLES2` para Android.
+- Cambia temporalmente el color space a Gamma, porque Unity 2022.3 requiere GLES3.0 o superior para rendering Linear en Android.
+- Compila todas las escenas habilitadas con `BuildOptions.Development | BuildOptions.StrictMode`.
+- Restaura en `finally` la lista original de APIs, Auto Graphics API, color space y `exportAsGoogleAndroidProject`. Los entry points normales `BuildWindows()` y `BuildAndroid()` permanecen sin cambios.
+
+### Resultado de compilación completa
+
+- Unity 2022.3.62f3; 11 escenas; IL2CPP; Android minSdk 22; ARMv7 + ARM64.
+- `BuildPipeline.BuildPlayer`: **Succeeded**, 0 errores, 16 warnings; BuildSummary size 1,269,671,239 bytes.
+- APK `PAVOPVZ-GLES2-validation.apk`: 164,676,769 bytes; SHA-256 `4F16B304E4D3E85A3706ED166245D1AB9FD071192AA85308F6D214C89B62107C`.
+- Manifiesto: `com.DefaultCompany.PAVOPVZ`, `uses-gl-es=0x20000`, minSdk 22, targetSdk 36, compileSdk 36. Contiene las bibliotecas nativas ARMv7 y ARM64.
+- `zipalign -c 4` y `apksigner verify` v1/v2: PASS. Certificado Android Debug; build Development, no release.
+- El APK se conserva localmente bajo `Builds/Android/` (ignorado por Git) para una futura prueba en hardware. No se añadió al historial Git.
+
+### Warnings y límite de color
+
+- Las variantes URP Terrain generan avisos de incompatibilidad GLES2. No hay componentes `Terrain` serializados en ninguna escena o prefab del proyecto (0 referencias `!u!218`), por lo que estos avisos son de shaders de pipeline no usados en el contenido actual.
+- URP `Hidden/Universal Render Pipeline/CopyDepth` genera un warning de truncamiento implícito de vector en `CopyDepthPass.hlsl:55`; no impidió la compilación, pero permanece pendiente de revisar contra la versión upstream de URP 14.0.12. No se modificó PackageCache.
+- La fuente del proyecto continúa en Linear (`m_ActiveColorSpace: 1`). Unity documenta que Linear en Android requiere GLES3.0 o superior; por eso el build GLES2 usa Gamma temporalmente y restaura Linear al terminar. Gamma altera iluminación, blending y respuesta de color; se necesita comparación visual real antes de aprobar este perfil Android.
+- El emulador disponible es x86/SwiftShader y ADB lo reporta offline; el APK solo contiene ARMv7/ARM64 y no hay traducción ARM. No se instaló ni se afirmó una prueba de ejecución.
+
+**Estado:** full-project GLES2 build **PASS**; validación visual/runtime en ARMv7/GLES2 real **PENDIENTE**. La configuración de escritorio y el color space persistente Linear no fueron cambiados.

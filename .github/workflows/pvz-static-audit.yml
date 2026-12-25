@@ -35,6 +35,8 @@ on:
       - "Tools/MigrationDrafts/ConfigureRenderer2DAndGLES2.cs"
       - "Tools/test_renderer2d_migration_draft.py"
       - "Tools/test_tmp_shader_material_references.py"
+      - "Tools/test_android_gles2_build_ci.py"
+      - "Assets/Editor/BuildCI.cs"
       - "Tools/generate_scene_dependency_reports.py"
       - "Tools/test_generate_scene_dependency_reports.py"
       - "Tools/refresh_canvas_field_inventory.py"
@@ -164,6 +166,9 @@ jobs:
 
       - name: Verify active TMP GLES2 shaders and material references
         run: python Tools/test_tmp_shader_material_references.py
+
+      - name: Test reproducible Android GLES2 BuildCI overrides and restoration
+        run: python Tools/test_android_gles2_build_ci.py
 
       - name: Compile unlit Renderer2D draft generator
         run: python -m py_compile Tools/generate_unlit_renderer2d_drafts.py
