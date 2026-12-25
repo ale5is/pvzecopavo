@@ -2165,3 +2165,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch` completed in batchmode with exit code 0. Its summary reports LAN/Relay UDP configuration **3/3 PASS**, 0 transport failures, 0 Missing Scripts, 250/250 prefabs and 13/13 scenes; two existing serialized references remain documented. The Editor emitted no-ULF/token-cache licensing warnings. This was a static/Editor audit, not a Play Mode or live Relay test.
 - GitHub Actions returned no workflow runs for the pushed PR head. `.github/workflows/pvz-static-audit.yml` is configured for pushes only to `refactor/architecture-audit` plus manual dispatch; it has no `pull_request` trigger, so PR #5 does not automatically run it from its feature branch.
 - Live Relay remains unverified: `ProjectSettings/UnityConnectSettings.asset` has `m_Enabled: 0`, and the existing build-validation record reports that the project is not linked to a Unity Dashboard project. No allocation or real Relay join was attempted. Live acceptance requires the Unity Services project link/authentication and two independent running Players. Static correctness is not reported as live connectivity.
+
+## Generated audit inventory refresh — 2026-12-25
+
+- Created a separate maintenance branch/worktree based on `fix/restore-udp-transport`, keeping PR #5's transport change isolated.
+- Regenerated `Assets/SCRIPT_MAP.csv`: 807 current C# paths, 807 unique rows, 0 missing metadata GUIDs and 0 stale catalog rows after removing the deleted `LanTransportSecurity.cs` entry. Eight mobile/GLES2 files remain explicitly marked `Needs semantic ownership review`; no classification was fabricated.
+- Regenerated exact scene dependency summaries from `42-scene-reference-graph.csv`: 9,335 scene-object edges, 39 root groups, 3 cross-root pairs / 11 edges, 28 Canvas subtree groups.
+- Updated the GameplayUI component-index test from 3,658 to 3,659 rows, matching the committed index (1,061 GameObjects, one Canvas root).
+- Full Python Tools suite: **1036/1036 PASS** with `ResourceWarning` treated as an error. Focused affected tests: script map 11/11, dependency reports 4/4, GameplayUI inventory 5/5. `compileall Tools` and `git diff --check` pass.
+- No runtime C#, scenes, prefabs, package settings, builds or user saves were modified by this inventory refresh.
