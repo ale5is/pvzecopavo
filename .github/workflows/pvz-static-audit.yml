@@ -103,6 +103,10 @@ on:
       - "CONTINUATION_STATUS.md"
       - "Assets/**"
       - ".github/workflows/pvz-static-audit.yml"
+  pull_request:
+    branches:
+      - refactor/architecture-audit
+      - fix/restore-udp-transport
   workflow_dispatch:
 
 permissions:
