@@ -28,5 +28,6 @@
 
 ## Validation boundary / next step
 
-- The focused gameplay tests and complete EditMode suite pass both headlessly and with the AMD D3D11 graphics device initialized. A visible Windows Player main-menu smoke also passed and is recorded in `AuditReports/WindowsValidation/2026-12-24.md`; gameplay-level visual screenshots are still not captured. Gameplay award/defeat visual verification and Android/GLES2 device validation remain separate pending checks.
-- The source checkout's four user save/config modifications remain untouched and unstaged. No Android APK was deleted; follow the existing PC-before-mobile sequence. PR #4 remains Draft and unmerged.
+- The focused gameplay tests and complete EditMode suite pass both headlessly and with the AMD D3D11 graphics device initialized. The isolated Windows Player now also has live visual evidence for level 10014 Booty spawn, the award scene with the same reward owned by `AwardScence` in `BootyNormal`, natural mower/game-over, and restart. Exact screenshots and build/runtime evidence are recorded in `AuditReports/WindowsValidation/2026-12-24.md`.
+- The PC verification phase for these flows is complete. Android/GLES2 device validation remains a separate future phase; the old ES3-only APK and its single-file backup were removed because they were unused for PC testing. Their hashes and compatibility limits are retained in `AuditReports/AndroidValidation/2026-12-24.md`; a fresh APK should be generated when Android work starts.
+- The source checkout's four user save/config modifications remain untouched and unstaged. PR #4 remains Draft and unmerged.
