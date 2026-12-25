@@ -2163,7 +2163,7 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Focused verification: lifecycle **16/16 PASS**, multiplayer connection architecture **15/15 PASS**, LAN UDP smoke contract **2/2 PASS**, `compileall Tools` PASS, `git diff --check` PASS.
 - Full Python suite: **1036 tests, 3 failures**. The failures are unrelated stale generated inventories: GameplayUI index expected 3658 rows but contains 3659; scene dependency report CSVs differ from the current serialized graph; script map omits eight current mobile/GLES2 scripts and still lists the removed DTLS helper. These reports were not regenerated in this transport-only change.
 - Unity 2022.3.62f3 `ProjectAuditRunner.RunBatch` completed in batchmode with exit code 0. Its summary reports LAN/Relay UDP configuration **3/3 PASS**, 0 transport failures, 0 Missing Scripts, 250/250 prefabs and 13/13 scenes; two existing serialized references remain documented. The Editor emitted no-ULF/token-cache licensing warnings. This was a static/Editor audit, not a Play Mode or live Relay test.
-- GitHub Actions returned no workflow runs for the pushed PR head. `.github/workflows/pvz-static-audit.yml` is configured for pushes only to `refactor/architecture-audit` plus manual dispatch; it has no `pull_request` trigger, so PR #5 does not automatically run it from its feature branch.
+- The initial GitHub Actions lookup returned no workflow runs because `.github/workflows/pvz-static-audit.yml` was push-only. The workflow now also triggers on pull requests targeting `refactor/architecture-audit` and `fix/restore-udp-transport`, so PR #5 and stacked PR #6 receive the static audit. First run is pending after the trigger change is pushed.
 - Live Relay remains unverified: `ProjectSettings/UnityConnectSettings.asset` has `m_Enabled: 0`, and the existing build-validation record reports that the project is not linked to a Unity Dashboard project. No allocation or real Relay join was attempted. Live acceptance requires the Unity Services project link/authentication and two independent running Players. Static correctness is not reported as live connectivity.
 
 ## Generated audit inventory refresh — 2026-12-25
@@ -2174,3 +2174,8 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Updated the GameplayUI component-index test from 3,658 to 3,659 rows, matching the committed index (1,061 GameObjects, one Canvas root).
 - Full Python Tools suite: **1036/1036 PASS** with `ResourceWarning` treated as an error. Focused affected tests: script map 11/11, dependency reports 4/4, GameplayUI inventory 5/5. `compileall Tools` and `git diff --check` pass.
 - No runtime C#, scenes, prefabs, package settings, builds or user saves were modified by this inventory refresh.
+## PR validation trigger correction — 2026-12-25
+
+- Added `pull_request` triggers for base branches `refactor/architecture-audit` and `fix/restore-udp-transport` to `.github/workflows/pvz-static-audit.yml`. Existing push path filters and manual dispatch remain unchanged.
+- This enables automatic static-audit runs for PR #5 and the stacked inventory PR #6; the workflow has not yet run on this change until it is committed and pushed.
+- Updated `AuditReports/125-relay-udp-transport-audit.md` to distinguish the historical no-run observation from the new trigger. No Unity credentials, secrets, project linking, runtime networking code or gameplay files changed.
