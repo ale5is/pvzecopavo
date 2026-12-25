@@ -26,5 +26,5 @@
 
 ## Validation boundary / next step
 
-- The focused gameplay tests and complete EditMode suite now pass. `-nographics` does not certify rendered pixels; visible Windows Player verification and Android/GLES2 device validation remain separate pending checks.
+- The focused gameplay tests and complete EditMode suite now pass. A visible Windows Player main-menu smoke also passed and is recorded in `AuditReports/WindowsValidation/2026-12-24.md`; `-nographics` still does not certify gameplay pixels. Gameplay-level visual verification and Android/GLES2 device validation remain separate pending checks.
 - The source checkout's four user save/config modifications remain untouched and unstaged. No Android APK was deleted; follow the existing PC-before-mobile sequence. PR #4 remains Draft and unmerged.
