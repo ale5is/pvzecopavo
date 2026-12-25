@@ -82,7 +82,6 @@ class GameSettingsStoreTests(unittest.TestCase):
         self.assertIn("CanvasScaler.ScreenMatchMode.Shrink", mobile_scaler)
         self.assertIn("CanvasScaler.ScreenMatchMode.Expand", mobile_scaler)
         self.assertIn("m_ScreenMatchMode: 1", (ROOT / "Assets/Scenes/Boot.unity").read_text(encoding="utf-8"))
-        self.assertIn("m_ScreenMatchMode: 1", (ROOT / "Assets/Scenes/Boot.unity").read_text(encoding="utf-8"))
         self.assertIn("ApplyStartupResolution();", SET_PANEL)
         self.assertIn("Application.isMobilePlatform", SET_PANEL)
         self.assertIn("SetPanel?.ApplyStartupResolution()", UI_MANAGER)
