@@ -434,3 +434,13 @@ Las secciones 4.16–4.17 describen una pasada anterior y quedaron obsoletas des
 Las fuentes TMP activas son `Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader` y `TMP_Sprite.shader`. Ambas declaran explícitamente `#pragma target 2.0` y usan muestreo `tex2D`; SDF mantiene variantes `OUTLINE_ON`, `UNDERLAY_ON`, `UNDERLAY_INNER`, `UNITY_UI_CLIP_RECT` y `UNITY_UI_ALPHACLIP`, mientras Sprite conserva clipping y alpha clip. `Tools/test_tmp_shader_material_references.py` ahora verifica esas propiedades y los GUID de los materiales consumidores.
 
 El workflow `pvz-static-audit.yml` se actualizó para ejecutar esa prueba sobre las fuentes reales y se retiró el generador/test/drafts cuyo origen ya no existe. Esto corrige una falla de CI causada por rutas obsoletas; no cambia los shaders activos ni amplía la afirmación de compatibilidad más allá de la compilación GLES2 ya documentada. La validación visual en dispositivo sigue pendiente.
+
+## 4.20 Inspección del APK Android conservado y del emulador disponible (24-12-2026)
+
+La inspección directa del APK existente confirma que no es todavía un artefacto de validación GLES2: `aapt dump badging` informa `uses-gl-es: 0x30000` (OpenGL ES 3.0). El APK fue generado el 21-12-2026, antes del HEAD actual, y contiene solo `arm64-v8a` y `armeabi-v7a`; no debe confundirse con una build del commit actual.
+
+`ProjectSettings/ProjectSettings.asset` conserva Auto Graphics API (`m_Automatic: 1`) con Vulkan (ID 21) y OpenGLES3 (ID 11); OpenGLES2 (ID 8) sigue ausente. `BuildCI.BuildAndroid` no altera esta configuración. Por tanto, el probe de siete shaders GLES2 no equivale a compilar el juego completo para GLES2.
+
+El único ADB target conectado es Android 5.1.1/API 22 x86, sin native bridge ARM/Houdini. SurfaceFlinger informa Google Android Emulator / SwiftShader, no Mali. No se instaló el APK porque carece de ABI x86 y no existe traducción ARM; ese emulador no puede validar el objetivo ARMv7/Mali-450.
+
+El APK pasó `zipalign -c -v 4` y verificación de firma v1/v2, pero usa certificado Android Debug. Estos checks solo certifican integridad/alineación del artefacto inspeccionado, no compatibilidad ni comportamiento. SHA-256, metadatos, ABI y límites completos: `AuditReports/AndroidValidation/2026-12-24.md`.
