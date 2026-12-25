@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - refactor/architecture-audit
+      - fix/restore-udp-transport
+      - maintenance/refresh-generated-audit-inventories
     paths:
       - "Tools/audit_static.py"
       - "Tools/apply_unity_script_remaps.py"
