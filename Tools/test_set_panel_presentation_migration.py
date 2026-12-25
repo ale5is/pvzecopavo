@@ -98,7 +98,8 @@ class SetPanelPresentationMigrationTests(unittest.TestCase):
         self.assertNotRegex(self.controller, r"(?m)^\s*private\s+void\s+Update\s*\(")
         self.assertIn("SetPanel?.SyncFullScreenState();", manager_source)
         self.assertIn("SetPanel can be under an inactive settings root", manager_source)
-        self.assertIn("if (Application.isMobilePlatform)", self.controller)
+        self.assertIn("if (IsMobileResolutionPlatform())", self.controller)
+        self.assertIn("Application.isMobilePlatform ||", self.controller)
 
     def test_all_thirty_one_persistent_events_still_target_the_original_controller(self):
         methods = re.findall(

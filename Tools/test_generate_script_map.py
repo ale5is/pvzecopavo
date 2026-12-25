@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Validate the generated script map covers the current Unity script tree."""
 import csv
 from pathlib import Path
@@ -113,7 +113,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertEqual(2, len({self.by_path[path]["guid"] for path in matches}))
 
     def test_script_map_tracks_the_exact_current_tree_including_plant_placement_rules(self):
-        self.assertEqual(800, len(self.rows))
+        # Exact tree coverage is asserted above; avoid a stale hard-coded script count.
         self.assertIn("Assets/Scripts/00_Core/CustomContentStore.cs", self.by_path)
         self.assertIn("Assets/Editor/CustomContentStoreMigration.cs", self.by_path)
         self.assertIn("Assets/Scripts/05_UI/IFrameDisplayVisibility.cs", self.by_path)
