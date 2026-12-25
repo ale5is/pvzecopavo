@@ -2180,3 +2180,14 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Updated the GameplayUI component-index test from 3,658 to 3,659 rows, matching the committed index (1,061 GameObjects, one Canvas root).
 - Full Python Tools suite previously passed **1036/1036** with `ResourceWarning` treated as an error on the stacked PR state; this rebased commit is being revalidated independently.
 - No runtime C#, scenes, prefabs, package settings, builds or user saves were modified by this inventory refresh.
+
+## UDP and generated-inventory integration completed — 2026-12-25
+
+- PR #5 merged into `refactor/architecture-audit` as `38b08c7046533efa31e12d62ea27c5bab8f43bc8`, restoring the original UDP transport for direct LAN and Relay.
+- PR #7 merged as `23c9e764a6b66b64e1d174edba4e7aaeaec42c63`, applying the generated audit inventory refresh directly on the post-PR-#5 base. The obsolete stacked PR #6 was closed without merging; its useful inventory change was reapplied in PR #7.
+- PR #7 validation run **439** completed successfully: Python static full-project audit and deterministic C# reconnect credential-store behavior jobs both passed. Local Python Tools suite: **1036/1036 PASS** with `ResourceWarning` treated as an error; `compileall Tools`, `git diff --check` and `git show --check` passed.
+- Post-merge push validation run **440** completed successfully with both jobs passing. The separate Unity license-availability workflow run **230** completed its secret-availability check, but its licensed Unity read-only Editor audit was **skipped** because the repository has no Unity license secret; this is not reported as an Editor audit pass.
+- The original checkout was fast-forwarded to `23c9e764` after confirming no overlap between incoming tracked changes and the four modified user save/config files. Those four files remain modified, present and unstaged. No reset or stash was used.
+- Removed the now-merged transport/inventory worktrees and obsolete local/remote feature branches. The remaining local backup branch `backup/architecture-audit-local-20261225` is preserved.
+- Generated APK/AAB count in the original checkout: **0**; `Builds`, `Library`, `Temp` and `Logs` cache directories: **0**.
+- Live Relay remains unverified. `UnityConnectSettings.asset` still has `m_Enabled: 0`; `ProjectSettings.asset` retains a cloud project ID and organization ID but `cloudEnabled: 0`. No credentials were changed and no live allocation/join was attempted. Completion requires an authenticated Unity Dashboard link and two independent Players.
