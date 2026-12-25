@@ -18451,6 +18451,8 @@
 "Assets/GameObject/Sun.prefab","Sun/Animation","Reanim2UnityAnim.UniqueMaterialController","spriteRenderers.Array.data[0]","SUN3","UnityEngine.SpriteRenderer","","00000000000000000000000000000000",0,serialized-reference
 "Assets/GameObject/Sun.prefab","Sun/Animation","Reanim2UnityAnim.UniqueMaterialController","spriteRenderers.Array.data[1]","SUN2","UnityEngine.SpriteRenderer","","00000000000000000000000000000000",0,serialized-reference
 "Assets/GameObject/Sun.prefab","Sun/Animation","Reanim2UnityAnim.UniqueMaterialController","spriteRenderers.Array.data[2]","SUN1","UnityEngine.SpriteRenderer","","00000000000000000000000000000000",0,serialized-reference
+"Assets/GameObject/Sun.prefab","Sun/Animation","Gles2MaterialAnimationBridge","m_GameObject","Animation","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/GameObject/Sun.prefab","Sun/Animation","Gles2MaterialAnimationBridge","m_Script","Gles2MaterialAnimationBridge","UnityEditor.MonoScript","Assets/Scripts/00_Core/Gles2MaterialAnimationBridge.cs","fbf4b3c6a8314244ca42fd69083204df",11500000,serialized-reference
 "Assets/GameObject/Sun.prefab","Sun/Animation/SUN3","UnityEngine.Transform","m_GameObject","SUN3","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/GameObject/Sun.prefab","Sun/Animation/SUN3","UnityEngine.Transform","m_Father","Animation","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
 "Assets/GameObject/Sun.prefab","Sun/Animation/SUN3","UnityEngine.SpriteRenderer","m_GameObject","SUN3","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
@@ -28666,6 +28668,9 @@
 "Assets/Scenes/Boot.unity","Main Camera","UnityEngine.Camera","m_GameObject","Main Camera","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/Boot.unity","Main Camera","UnityEngine.AudioListener","",false
 "Assets/Scenes/Boot.unity","Main Camera","UnityEngine.AudioListener","m_GameObject","Main Camera","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/Boot.unity","Main Camera","MobileAspectCamera","Assets/Scripts/00_Core/MobileAspectCamera.cs",false
+"Assets/Scenes/Boot.unity","Main Camera","MobileAspectCamera","m_GameObject","Main Camera","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/Boot.unity","Main Camera","MobileAspectCamera","m_Script","MobileAspectCamera","UnityEditor.MonoScript","Assets/Scripts/00_Core/MobileAspectCamera.cs","f9274b2758724ce4d889730864c3309f",11500000,serialized-reference
 "Assets/Scenes/Boot.unity","Canvas","UnityEngine.RectTransform","",false
 "Assets/Scenes/Boot.unity","Canvas","UnityEngine.RectTransform","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/Boot.unity","Canvas","UnityEngine.RectTransform","m_Children.Array.data[0]","loader","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -28682,6 +28687,9 @@
 "Assets/Scenes/Boot.unity","Canvas","BootLoader","m_Script","BootLoader","UnityEditor.MonoScript","Assets/Scripts/00_Core/BootLoader/BootLoader.cs","12d7fd58c57286c4aa04482d41463018",11500000,serialized-reference
 "Assets/Scenes/Boot.unity","Canvas","BootLoader","progressSlider","Slider","UnityEngine.UI.Slider","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/Boot.unity","Canvas","BootLoader","progressText","Text (TMP)","TMPro.TextMeshProUGUI","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/Boot.unity","Canvas","MobileCanvasScalerPolicy","Assets/Scripts/00_Core/MobileCanvasScalerPolicy.cs",false
+"Assets/Scenes/Boot.unity","Canvas","MobileCanvasScalerPolicy","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/Boot.unity","Canvas","MobileCanvasScalerPolicy","m_Script","MobileCanvasScalerPolicy","UnityEditor.MonoScript","Assets/Scripts/00_Core/MobileCanvasScalerPolicy.cs","4d71398e0b878c34dba1dcd8ebef3c35",11500000,serialized-reference
 "Assets/Scenes/Boot.unity","Canvas/loader","UnityEngine.RectTransform","",false
 "Assets/Scenes/Boot.unity","Canvas/loader","UnityEngine.RectTransform","m_GameObject","loader","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/Boot.unity","Canvas/loader","UnityEngine.RectTransform","m_Children.Array.data[0]","Image","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference
@@ -28817,6 +28825,9 @@
 "Assets/Scenes/CameraPresentation.unity","Main Camera","CameraVolumePresentationAdapter","m_GameObject","Main Camera","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/CameraPresentation.unity","Main Camera","CameraVolumePresentationAdapter","m_Script","CameraVolumePresentationAdapter","UnityEditor.MonoScript","Assets/Scripts/01_Gameplay/World/CameraVolumePresentationAdapter.cs","82acad7a95494b14bbadad307c52e241",11500000,serialized-reference
 "Assets/Scenes/CameraPresentation.unity","Main Camera","CameraVolumePresentationAdapter","volume","Main Camera","UnityEngine.Rendering.Volume","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/CameraPresentation.unity","Main Camera","MobileAspectCamera","Assets/Scripts/00_Core/MobileAspectCamera.cs",false
+"Assets/Scenes/CameraPresentation.unity","Main Camera","MobileAspectCamera","m_GameObject","Main Camera","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/CameraPresentation.unity","Main Camera","MobileAspectCamera","m_Script","MobileAspectCamera","UnityEditor.MonoScript","Assets/Scripts/00_Core/MobileAspectCamera.cs","f9274b2758724ce4d889730864c3309f",11500000,serialized-reference
 "Assets/Scenes/CameraPresentation.unity","Main Camera/Rain","UnityEngine.Transform","",false
 "Assets/Scenes/CameraPresentation.unity","Main Camera/Rain","UnityEngine.Transform","m_GameObject","Rain","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/CameraPresentation.unity","Main Camera/Rain","UnityEngine.Transform","m_Father","Main Camera","UnityEngine.Transform","","00000000000000000000000000000000",0,serialized-reference
@@ -33016,6 +33027,9 @@
 "Assets/Scenes/GameplayUI.unity","Canvas","RelayJoinConnectionFormPresenter","root","JoinGameOnline","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","RelayJoinConnectionFormPresenter","codeInput","JoinCodeInputField(TMP)","TMPro.TMP_InputField","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas","RelayJoinConnectionFormPresenter","passwordInput","JoinPassInputField(TMP)","TMPro.TMP_InputField","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas","MobileCanvasScalerPolicy","Assets/Scripts/00_Core/MobileCanvasScalerPolicy.cs",false
+"Assets/Scenes/GameplayUI.unity","Canvas","MobileCanvasScalerPolicy","m_GameObject","Canvas","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
+"Assets/Scenes/GameplayUI.unity","Canvas","MobileCanvasScalerPolicy","m_Script","MobileCanvasScalerPolicy","UnityEditor.MonoScript","Assets/Scripts/00_Core/MobileCanvasScalerPolicy.cs","4d71398e0b878c34dba1dcd8ebef3c35",11500000,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/BackPanel","UnityEngine.RectTransform","",false
 "Assets/Scenes/GameplayUI.unity","Canvas/BackPanel","UnityEngine.RectTransform","m_GameObject","BackPanel","UnityEngine.GameObject","","00000000000000000000000000000000",0,serialized-reference
 "Assets/Scenes/GameplayUI.unity","Canvas/BackPanel","UnityEngine.RectTransform","m_Father","Canvas","UnityEngine.RectTransform","","00000000000000000000000000000000",0,serialized-reference

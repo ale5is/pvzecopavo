@@ -141,7 +141,9 @@ public sealed class MultiplayerSessionService : MonoBehaviour, IMultiplayerSessi
 
             return started
                 ? MultiplayerSessionResult.Succeeded()
-                : MultiplayerSessionResult.Failed("No se pudo iniciar el servidor. Verifica el puerto y el transporte de red.");
+                : MultiplayerSessionResult.Failed(string.IsNullOrWhiteSpace(server.LastLocalError)
+                    ? "No se pudo iniciar el servidor. Verifica el puerto y el transporte de red."
+                    : "No se pudo iniciar el servidor LAN: " + server.LastLocalError);
         }
         catch (Exception exception)
         {
@@ -191,7 +193,12 @@ public sealed class MultiplayerSessionService : MonoBehaviour, IMultiplayerSessi
         else if (OnlineNetworkClient.Instance == null)
             errorMessage = "Cliente de red no encontrado.";
         else if (!OnlineNetworkClient.Instance.JoinGame(parsedAddress, port, password ?? "", securityDirectory))
-            errorMessage = "No se pudo iniciar el cliente. Verifica NetworkManager, transporte y configuración de seguridad.";
+        {
+            string detail = OnlineNetworkClient.Instance.LastLocalError;
+            errorMessage = string.IsNullOrWhiteSpace(detail)
+                ? "No se pudo iniciar el cliente. Verifica NetworkManager, transporte y configuración de seguridad."
+                : "No se pudo iniciar el cliente LAN: " + detail;
+        }
 
         return string.IsNullOrEmpty(errorMessage);
     }
@@ -222,7 +229,9 @@ public sealed class MultiplayerSessionService : MonoBehaviour, IMultiplayerSessi
             }
 
             return string.IsNullOrEmpty(joinCode)
-                ? MultiplayerSessionResult.Failed("No se pudo crear la partida Relay.")
+                ? MultiplayerSessionResult.Failed(string.IsNullOrWhiteSpace(server.LastRelayError)
+                    ? "No se pudo crear la partida Relay."
+                    : "No se pudo crear la partida Relay: " + server.LastRelayError)
                 : MultiplayerSessionResult.Succeeded(joinCode);
         }
         catch (Exception exception)
@@ -258,7 +267,9 @@ public sealed class MultiplayerSessionService : MonoBehaviour, IMultiplayerSessi
 
             return started
                 ? MultiplayerSessionResult.Succeeded()
-                : MultiplayerSessionResult.Failed("No se pudo conectar a la partida.");
+                : MultiplayerSessionResult.Failed(string.IsNullOrWhiteSpace(client.LastRelayError)
+                    ? "No se pudo conectar a la partida."
+                    : "No se pudo conectar a la partida Relay: " + client.LastRelayError);
         }
         catch (Exception exception)
         {

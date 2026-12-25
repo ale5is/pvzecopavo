@@ -56,8 +56,12 @@ public static class GameSettingsStoreMigration
             playerSettings.Contains("defaultIsNativeResolution: 0"), "Windows Player defaults must use the 1920x1080 project resolution instead of the desktop native resolution.");
         string gameplayScene = File.ReadAllText("Assets/Scenes/GameplayUI.unity");
         string bootScene = File.ReadAllText("Assets/Scenes/Boot.unity");
-        Require(gameplayScene.Contains("m_ScreenMatchMode: 1") &&
-            bootScene.Contains("m_ScreenMatchMode: 1"), "Main UI CanvasScalers must use Expand to preserve the complete 16:9 reference layout on different aspect ratios.");
+        string mobileCanvasPolicySource = File.ReadAllText("Assets/Scripts/00_Core/MobileCanvasScalerPolicy.cs");
+        Require(gameplayScene.Contains("m_ScreenMatchMode: 2") &&
+            bootScene.Contains("m_ScreenMatchMode: 2") &&
+            mobileCanvasPolicySource.Contains("CanvasScaler.ScreenMatchMode.Shrink") &&
+            mobileCanvasPolicySource.Contains("CanvasScaler.ScreenMatchMode.Expand"),
+            "Main UI CanvasScalers must use Shrink on mobile while MobileCanvasScalerPolicy preserves Expand on desktop.");
         Require(!source.Contains("Screen.fullScreen = setting.isFullScreen"), "GameManager must not overwrite the explicit resolution/fullscreen mode applied by SetPanel.SaveInit.");
         Require(source.Contains("setting.isRainFog = SkyManager.Instance.isRainFog"), "GameManager no longer captures the current weather setting.");
         Require(source.Contains("setting.isCardSelector = seedBankPersistenceContext.CardSelector"), "GameManager no longer captures the card-selector setting through its persistence context.");

@@ -29,6 +29,8 @@ public class OnlineNetworkClient : MonoBehaviour
     private const float ConnectionResponseTimeoutSeconds = 15f;
 
     private bool needLog;
+    public string LastLocalError { get; private set; }
+    public string LastRelayError { get; private set; }
     private bool needLog2;
     private bool onlineCheck;
     private bool isHandOver;
@@ -219,16 +221,21 @@ public class OnlineNetworkClient : MonoBehaviour
         int port,
         string securityDirectory)
     {
+        LastLocalError = string.Empty;
         var manager = NetworkManager.Singleton;
 
         if (manager == null)
+        {
+            LastLocalError = "NetworkManager no encontrado.";
             return false;
+        }
 
         var transport =
             manager.GetComponent<UnityTransport>();
 
         if (transport == null)
         {
+            LastLocalError = "UnityTransport no encontrado.";
             Debug.LogError(
                 "[OnlineNetworkClient] No se encontró UnityTransport.");
 
@@ -237,6 +244,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
         if (ip == null)
         {
+            LastLocalError = "IP del servidor inválida.";
             Debug.LogError(
                 "[OnlineNetworkClient] IP del servidor inválida.");
 
@@ -246,6 +254,7 @@ public class OnlineNetworkClient : MonoBehaviour
         if (port < 1 ||
             port > ushort.MaxValue)
         {
+            LastLocalError = "Puerto inválido: " + port;
             Debug.LogError(
                 $"[OnlineNetworkClient] Puerto inválido: {port}");
 
@@ -254,6 +263,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
         if (!LanTransportSecurity.TryConfigureDirectClient(transport, securityDirectory, out string securityError))
         {
+            LastLocalError = securityError;
             Debug.LogError("[OnlineNetworkClient] LAN rechazado: " + securityError);
             return false;
         }
@@ -264,7 +274,10 @@ public class OnlineNetworkClient : MonoBehaviour
             "0.0.0.0");
 
         if (!ValidateEncryptedTransport(manager, transport, "client-prestart"))
+        {
+            LastLocalError = "La validación DTLS del cliente LAN falló antes de iniciar.";
             return false;
+        }
 
         return true;
     }
@@ -300,6 +313,7 @@ public class OnlineNetworkClient : MonoBehaviour
         string passWord,
         string securityDirectory)
     {
+        LastLocalError = string.Empty;
         var gm = GameManager.Instance;
 
         if (gm == null ||
@@ -307,6 +321,8 @@ public class OnlineNetworkClient : MonoBehaviour
             waitConnect != null ||
             relayConnecting)
         {
+            LastLocalError = gm == null ? "GameManager no encontrado." :
+                gm.isOnline ? "Ya estás conectado." : "Ya hay una conexión en curso.";
             return false;
         }
 
@@ -314,6 +330,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
         if (manager == null)
         {
+            LastLocalError = "NetworkManager no encontrado.";
             Debug.LogError(
                 "[OnlineNetworkClient] No existe NetworkManager.");
 
@@ -321,7 +338,10 @@ public class OnlineNetworkClient : MonoBehaviour
         }
 
         if (gm.LocalPlayerSave == null)
+        {
+            LastLocalError = "No se encontró el perfil local del jugador.";
             return false;
+        }
 
         if (!ConfigureTransport(ip, port, securityDirectory))
         {
@@ -345,6 +365,7 @@ public class OnlineNetworkClient : MonoBehaviour
         }
         catch (Exception exception)
         {
+            LastLocalError = exception.Message;
             CleanupFailedClientStart(manager);
             Debug.LogError(
                 "[OnlineNetworkClient] No se pudo iniciar el cliente LAN cifrado: " +
@@ -354,6 +375,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
         if (!clientStarted)
         {
+            LastLocalError = "NetworkManager.StartClient devolvió false para LAN.";
             CleanupFailedClientStart(manager);
 
             Debug.LogError(
@@ -367,6 +389,7 @@ public class OnlineNetworkClient : MonoBehaviour
                 manager.NetworkConfig.NetworkTransport as UnityTransport,
                 "client-poststart"))
         {
+            LastLocalError = "La validación DTLS del cliente LAN falló después de iniciar.";
             CleanupFailedClientStart(manager);
             return false;
         }
@@ -393,6 +416,7 @@ public class OnlineNetworkClient : MonoBehaviour
         string joinCode,
         string passWord)
     {
+        LastRelayError = string.Empty;
         var gm = GameManager.Instance;
 
         if (gm == null ||
@@ -400,6 +424,8 @@ public class OnlineNetworkClient : MonoBehaviour
             waitConnect != null ||
             relayConnecting)
         {
+            LastRelayError = gm == null ? "GameManager no encontrado." :
+                gm.isOnline ? "Ya estás conectado." : "Ya hay una conexión en curso.";
             return false;
         }
 
@@ -407,6 +433,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
         if (manager == null)
         {
+            LastRelayError = "NetworkManager no encontrado.";
             Debug.LogError(
                 "[OnlineNetworkClient] No existe NetworkManager.");
 
@@ -414,7 +441,10 @@ public class OnlineNetworkClient : MonoBehaviour
         }
 
         if (gm.LocalPlayerSave == null)
+        {
+            LastRelayError = "No se encontró el perfil local del jugador.";
             return false;
+        }
 
         joinCode =
             (joinCode ?? "")
@@ -423,6 +453,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
         if (string.IsNullOrEmpty(joinCode))
         {
+            LastRelayError = "El código Relay está vacío.";
             Debug.LogError(
                 "[OnlineNetworkClient] Join Code vacío.");
 
@@ -434,6 +465,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
         if (services == null)
         {
+            LastRelayError = "UnityServicesInitializer no encontrado en la escena Multiplayer.";
             Debug.LogError(
                 "[OnlineNetworkClient] No existe UnityServicesInitializer.");
 
@@ -450,6 +482,9 @@ public class OnlineNetworkClient : MonoBehaviour
 
             if (!await services.InitializeServices())
             {
+                LastRelayError = string.IsNullOrWhiteSpace(services.LastInitializationError)
+                    ? "Unity Services no pudo inicializarse. Verifica Project ID, Authentication y conexión a Internet."
+                    : services.LastInitializationError;
                 Debug.LogError(
                     "[OnlineNetworkClient] No se pudieron inicializar Unity Services.");
 
@@ -457,7 +492,10 @@ public class OnlineNetworkClient : MonoBehaviour
             }
 
             if (!IsRelayJoinCurrent(generation, gm, manager))
+            {
+                LastRelayError = "La solicitud Relay fue cancelada durante la inicialización.";
                 return false;
+            }
 
             JoinAllocation allocation =
                 await RelayService.Instance
@@ -465,13 +503,17 @@ public class OnlineNetworkClient : MonoBehaviour
                         joinCode);
 
             if (!IsRelayJoinCurrent(generation, gm, manager))
+            {
+                LastRelayError = "La solicitud Relay fue cancelada al obtener la asignación.";
                 return false;
+            }
 
             var transport =
                 manager.GetComponent<UnityTransport>();
 
             if (transport == null)
             {
+                LastRelayError = "UnityTransport no encontrado.";
                 Debug.LogError(
                     "[OnlineNetworkClient] No se encontró UnityTransport.");
 
@@ -486,7 +528,10 @@ public class OnlineNetworkClient : MonoBehaviour
                     RelayConnectionType));
 
             if (!ValidateEncryptedTransport(manager, transport, "relay-client-prestart"))
+            {
+                LastRelayError = "La validación DTLS del cliente Relay falló antes de iniciar.";
                 return false;
+            }
 
             pendingPassword =
                 (passWord ?? "").Trim();
@@ -497,6 +542,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
             if (!manager.StartClient())
             {
+                LastRelayError = "NetworkManager.StartClient devolvió false para Relay.";
                 CleanupFailedClientStart(manager);
 
                 Debug.LogError(
@@ -510,6 +556,7 @@ public class OnlineNetworkClient : MonoBehaviour
                     manager.NetworkConfig.NetworkTransport as UnityTransport,
                     "relay-client-poststart"))
             {
+                LastRelayError = "La validación DTLS del cliente Relay falló después de iniciar.";
                 CleanupFailedClientStart(manager);
                 return false;
             }
@@ -525,6 +572,7 @@ public class OnlineNetworkClient : MonoBehaviour
         }
         catch (Exception ex)
         {
+            LastRelayError = ex.Message;
             if (generation == relayJoinGeneration)
                 Debug.LogError(
                     "[OnlineNetworkClient] Error uniéndose a Relay: " +

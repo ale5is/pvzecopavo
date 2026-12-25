@@ -37,6 +37,8 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
     [SerializeField] private PlayerList playerList;
 
     public bool isServerOpen;
+    public string LastLocalError { get; private set; }
+    public string LastRelayError { get; private set; }
 
     private readonly List<PlayerInfo> players = new();
     private readonly Dictionary<ulong, PlayerInfo> clientPlayers = new();
@@ -396,6 +398,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
         string securityDirectory,
         bool enableDiscovery)
     {
+        LastLocalError = string.Empty;
         var gm = GameManager.Instance;
 
         if (gm == null ||
@@ -403,22 +406,31 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             port < 1 ||
             port > ushort.MaxValue)
         {
+            LastLocalError = gm == null ? "GameManager no encontrado." :
+                gm.isOnline ? "Ya estás conectado." : "Puerto inválido.";
             return System.Threading.Tasks.Task.FromResult(false);
         }
 
         var manager = NetworkManager.Singleton;
 
         if (manager == null)
+        {
+            LastLocalError = "NetworkManager no encontrado.";
             return System.Threading.Tasks.Task.FromResult(false);
+        }
 
         var transport =
             manager.GetComponent<UnityTransport>();
 
         if (transport == null)
+        {
+            LastLocalError = "UnityTransport no encontrado.";
             return System.Threading.Tasks.Task.FromResult(false);
+        }
 
         if (!LanTransportSecurity.TryConfigureDirectHost(transport, securityDirectory, out string securityError))
         {
+            LastLocalError = securityError;
             Debug.LogError("[OnlineNetworkServer] LAN rechazado: " + securityError);
             return System.Threading.Tasks.Task.FromResult(false);
         }
@@ -455,6 +467,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
 
         if (!ValidateEncryptedTransport(manager, transport, "host-prestart"))
         {
+            LastLocalError = "La validación DTLS del host LAN falló antes de iniciar.";
             ClearServerState(true);
             return System.Threading.Tasks.Task.FromResult(false);
         }
@@ -466,6 +479,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
         }
         catch (System.Exception exception)
         {
+            LastLocalError = exception.Message;
             ClearServerState(true);
             Debug.LogError(
                 "[OnlineNetworkServer] No se pudo iniciar el host LAN cifrado: " +
@@ -475,12 +489,14 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
 
         if (!hostStarted)
         {
+            LastLocalError = "NetworkManager.StartHost devolvió false.";
             ClearServerState(true);
             return System.Threading.Tasks.Task.FromResult(false);
         }
 
         if (!ValidateEncryptedTransport(manager, transport, "host-poststart"))
         {
+            LastLocalError = "La validación DTLS del host LAN falló después de iniciar.";
             if (manager.IsListening)
                 manager.Shutdown();
             ClearServerState(true);
@@ -489,6 +505,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
 
         if (!ConfigureClientSceneSynchronization(manager))
         {
+            LastLocalError = "No se pudo configurar la sincronización de escenas del host LAN.";
             if (manager.IsListening)
                 manager.Shutdown();
             ClearServerState(true);
@@ -510,13 +527,19 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
         string password = "")
     {
         if (relayServerStarting)
+        {
+            LastRelayError = "Ya hay una creación de partida Relay en curso.";
             return "";
+        }
+
+        LastRelayError = string.Empty;
 
         var gm = GameManager.Instance;
 
         if (gm == null ||
             gm.isOnline)
         {
+            LastRelayError = gm == null ? "GameManager no encontrado." : "Ya estás conectado.";
             return "";
         }
 
@@ -524,19 +547,28 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
             NetworkManager.Singleton;
 
         if (manager == null)
+        {
+            LastRelayError = "NetworkManager no encontrado.";
             return "";
+        }
 
         var transport =
             manager.GetComponent<UnityTransport>();
 
         if (transport == null)
+        {
+            LastRelayError = "UnityTransport no encontrado.";
             return "";
+        }
 
         var services =
             UnityServicesInitializer.Instance;
 
         if (services == null)
+        {
+            LastRelayError = "UnityServicesInitializer no encontrado en la escena Multiplayer.";
             return "";
+        }
 
         relayServerStarting = true;
         int generation = ++relayServerStartGeneration;
@@ -544,10 +576,18 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
         try
         {
             if (!await services.InitializeServices())
+            {
+                LastRelayError = string.IsNullOrWhiteSpace(services.LastInitializationError)
+                    ? "Unity Services no pudo inicializarse. Verifica Project ID, Authentication y conexión a Internet."
+                    : services.LastInitializationError;
                 return "";
+            }
 
             if (!IsRelayStartCurrent(generation, gm, manager))
+            {
+                LastRelayError = "La solicitud Relay fue cancelada durante la inicialización.";
                 return "";
+            }
 
             if (manager.IsListening)
                 manager.Shutdown();
@@ -568,7 +608,10 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
                             100));
 
             if (!IsRelayStartCurrent(generation, gm, manager))
+            {
+                LastRelayError = "La solicitud Relay fue cancelada al crear la asignación.";
                 return "";
+            }
 
             LanTransportSecurity.ConfigureRelay(transport);
 
@@ -579,6 +622,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
 
             if (!ValidateEncryptedTransport(manager, transport, "relay-host-prestart"))
             {
+                LastRelayError = "La validación DTLS del host Relay falló antes de iniciar.";
                 ClearServerState(true);
                 return "";
             }
@@ -589,16 +633,21 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
                         allocation.AllocationId);
 
             if (!IsRelayStartCurrent(generation, gm, manager))
+            {
+                LastRelayError = "La solicitud Relay fue cancelada al obtener el código de unión.";
                 return "";
+            }
 
             if (!manager.StartHost())
             {
+                LastRelayError = "NetworkManager.StartHost devolvió false para Relay.";
                 ClearServerState(true);
                 return "";
             }
 
             if (!ValidateEncryptedTransport(manager, transport, "relay-host-poststart"))
             {
+                LastRelayError = "La validación DTLS del host Relay falló después de iniciar.";
                 if (manager.IsListening)
                     manager.Shutdown();
                 ClearServerState(true);
@@ -607,6 +656,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
 
             if (!ConfigureClientSceneSynchronization(manager))
             {
+                LastRelayError = "No se pudo configurar la sincronización de escenas del host Relay.";
                 if (manager.IsListening)
                     manager.Shutdown();
                 ClearServerState(true);
@@ -627,6 +677,7 @@ public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
         }
         catch (Exception ex)
         {
+            LastRelayError = ex.Message;
             Debug.LogError(
                 "[OnlineNetworkServer] Error creando Relay: " +
                 ex);

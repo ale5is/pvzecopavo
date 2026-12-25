@@ -9383,6 +9383,7 @@ GameObject:
   - component: {fileID: 196579901}
   - component: {fileID: 196579902}
   - component: {fileID: 196579903}
+  - component: {fileID: 1776070186}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -55591,13 +55592,25 @@ MonoBehaviour:
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1920, y: 1080}
-  m_ScreenMatchMode: 1
+  m_ScreenMatchMode: 2
   m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
   m_PresetInfoIsWorld: 0
+--- !u!114 &1776070186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d71398e0b878c34dba1dcd8ebef3c35, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!114 &196579827
 MonoBehaviour:
   m_ObjectHideFlags: 0

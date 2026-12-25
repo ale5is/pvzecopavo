@@ -41,6 +41,7 @@ public class SetPanel : MonoBehaviour
     private readonly List<Vector2Int> availableResolutions = new List<Vector2Int>();
     private bool resolutionsInitialized;
     private bool resolutionOptionsForFullscreen;
+    private bool resolutionOptionsForMobile;
     private bool isMaxPerformance;
     private int normalQualityLevel = -1;
     private bool QuickChatLimit;
@@ -154,14 +155,13 @@ public class SetPanel : MonoBehaviour
 
     private void Start()
     {
-        ApplyStartupResolution();
-
-        if (GameManager.Instance != null &&
-            GameManager.Instance.isAndroid &&
-            GrapNoAndroid != null)
+        if (IsMobileResolutionPlatform())
         {
-            GrapNoAndroid.SetActive(false);
+            if (FullScreen != null)
+                FullScreen.gameObject.SetActive(false);
         }
+
+        ApplyStartupResolution();
 
         RefreshMaximumPerformanceUI();
     }
@@ -170,7 +170,7 @@ public class SetPanel : MonoBehaviour
     {
         // Unity handles Alt+Enter in the standalone player. Keep the settings
         // state and its toggle synchronized with that native mode change.
-        if (Application.isMobilePlatform)
+        if (IsMobileResolutionPlatform())
             return;
 
         bool actualFullScreen = Screen.fullScreen;
@@ -534,7 +534,7 @@ public class SetPanel : MonoBehaviour
         QualitySettings.vSyncCount = isVsync ? 1 : 0;
         Application.targetFrameRate = SetFrameType(FrameType);
 
-        if (GameManager.Instance != null && !GameManager.Instance.isAndroid)
+        if (IsMobileResolutionPlatform() || (GameManager.Instance != null && !GameManager.Instance.isAndroid))
             ApplyResolution();
 
         if (UIManager.Instance != null)
@@ -946,7 +946,7 @@ public class SetPanel : MonoBehaviour
         resolutionHeight = selected.y;
         is1080P = resolutionWidth == 1920 && resolutionHeight == 1080;
 
-        if (GameManager.Instance != null && !GameManager.Instance.isAndroid)
+        if (IsMobileResolutionPlatform() || (GameManager.Instance != null && !GameManager.Instance.isAndroid))
             ApplyResolution();
 
         if (GameManager.Instance != null)
@@ -957,12 +957,22 @@ public class SetPanel : MonoBehaviour
 
     private void EnsureResolutionOptions()
     {
-        if (resolutionsInitialized && resolutionOptionsForFullscreen == isFullScreen)
+        bool mobile = IsMobileResolutionPlatform();
+        if (resolutionsInitialized &&
+            resolutionOptionsForFullscreen == isFullScreen &&
+            resolutionOptionsForMobile == mobile)
             return;
 
         resolutionsInitialized = true;
         resolutionOptionsForFullscreen = isFullScreen;
+        resolutionOptionsForMobile = mobile;
         availableResolutions.Clear();
+
+        if (mobile)
+        {
+            MobileDisplayResolution.AppendOptions(availableResolutions);
+            return;
+        }
 
         Resolution[] supported = Screen.resolutions;
         if (supported != null)
@@ -1060,6 +1070,13 @@ public class SetPanel : MonoBehaviour
     private void ApplyResolution()
     {
         EnsureResolutionOptions();
+
+        if (IsMobileResolutionPlatform() && (resolutionWidth <= 0 || resolutionHeight <= 0))
+        {
+            resolutionWidth = MobileDisplayResolution.ReferenceWidth;
+            resolutionHeight = MobileDisplayResolution.ReferenceHeight;
+        }
+
         if (availableResolutions.Count > 0 && FindResolutionIndex(resolutionWidth, resolutionHeight) < 0)
         {
             Vector2Int fallback = availableResolutions[FindClosestResolutionIndex(resolutionWidth, resolutionHeight)];
@@ -1070,6 +1087,17 @@ public class SetPanel : MonoBehaviour
         int width = resolutionWidth > 0 ? resolutionWidth : 1920;
         int height = resolutionHeight > 0 ? resolutionHeight : 1080;
         is1080P = width == 1920 && height == 1080;
+
+        if (IsMobileResolutionPlatform())
+        {
+            if (!MobileDisplayResolution.TryApply(width, height, out string error))
+                Debug.LogError("[SetPanel] " + error, this);
+
+            if (ResolutionText != null)
+                ResolutionText.text = MobileDisplayResolution.FormatLabel(
+                    MobileDisplayResolution.GetRenderScale(width, height));
+            return;
+        }
 
         Screen.SetResolution(
             width,
@@ -1088,10 +1116,6 @@ public class SetPanel : MonoBehaviour
 
     public void ApplyStartupResolution()
     {
-        if (Application.isMobilePlatform ||
-            (GameManager.Instance != null && GameManager.Instance.isAndroid))
-            return;
-
         ApplyResolution();
     }
 
@@ -1133,6 +1157,9 @@ public class SetPanel : MonoBehaviour
 
     public void FullScreenButton()
     {
+        if (IsMobileResolutionPlatform())
+            return;
+
         isFullScreen = !Screen.fullScreen;
 
         SetCheck(
@@ -1143,6 +1170,12 @@ public class SetPanel : MonoBehaviour
         ApplyResolution();
 
         PlayButtonSound();
+    }
+
+    private static bool IsMobileResolutionPlatform()
+    {
+        return Application.isMobilePlatform ||
+               (GameManager.Instance != null && GameManager.Instance.isAndroid);
     }
 
     public void XSpeedButton()

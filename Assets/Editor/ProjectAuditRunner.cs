@@ -85,6 +85,9 @@ public static class ProjectAuditRunner
             SeedBankCardPlacementCancellationMigration.ValidateCurrentProject();
             ProfileStorageServiceMigration.ValidateCurrentProject();
             GameSettingsStoreMigration.ValidateCurrentProject();
+            MobileDisplayMigration.ValidateCurrentProject();
+            MobileDisplayPolicyTests.RunBatch();
+            SunAnimationRegressionTests.RunBatch();
             LevelProgressStoreMigration.ValidateCurrentProject();
             StatsAndAchievementStoreMigration.ValidateCurrentProject();
             CustomContentStoreMigration.ValidateCurrentProject();

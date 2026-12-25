@@ -8,6 +8,7 @@ public class UnityServicesInitializer : MonoBehaviour
     public static UnityServicesInitializer Instance;
 
     public bool IsInitialized { get; private set; }
+    public string LastInitializationError { get; private set; }
     private System.Threading.Tasks.Task<bool> initializationTask;
     public bool IsAuthenticated =>
         AuthenticationService.Instance != null &&
@@ -69,6 +70,7 @@ public class UnityServicesInitializer : MonoBehaviour
             }
 
             initialized = true;
+            LastInitializationError = string.Empty;
 
             Debug.Log(
                 "[UnityServicesInitializer] " +
@@ -81,6 +83,7 @@ public class UnityServicesInitializer : MonoBehaviour
         }
         catch (AuthenticationException ex)
         {
+            LastInitializationError = ex.Message;
             Debug.LogError(
                 "[UnityServicesInitializer] " +
                 "Error de Authentication: " +
@@ -89,6 +92,7 @@ public class UnityServicesInitializer : MonoBehaviour
         }
         catch (RequestFailedException ex)
         {
+            LastInitializationError = ex.Message;
             Debug.LogError(
                 "[UnityServicesInitializer] " +
                 "Error de Unity Services: " +
@@ -97,6 +101,7 @@ public class UnityServicesInitializer : MonoBehaviour
         }
         catch (Exception ex)
         {
+            LastInitializationError = ex.Message;
             Debug.LogError(
                 "[UnityServicesInitializer] " +
                 "Error inicializando Unity Services: " +

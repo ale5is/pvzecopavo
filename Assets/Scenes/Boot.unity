@@ -645,6 +645,7 @@ GameObject:
   - component: {fileID: 982973671}
   - component: {fileID: 982973670}
   - component: {fileID: 982973674}
+  - component: {fileID: 982973675}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -685,7 +686,7 @@ MonoBehaviour:
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1920, y: 1080}
-  m_ScreenMatchMode: 1
+  m_ScreenMatchMode: 2
   m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -752,6 +753,18 @@ MonoBehaviour:
   progressText: {fileID: 258481162}
   progressSpeed: 0.5
   finalDelay: 0.25
+--- !u!114 &982973675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982973669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d71398e0b878c34dba1dcd8ebef3c35, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &987125981
 GameObject:
   m_ObjectHideFlags: 0
@@ -763,6 +776,7 @@ GameObject:
   - component: {fileID: 987125984}
   - component: {fileID: 987125983}
   - component: {fileID: 987125982}
+  - component: {fileID: 987125985}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -844,6 +858,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &987125985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 987125981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9274b2758724ce4d889730864c3309f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &1161219030
 GameObject:
   m_ObjectHideFlags: 0

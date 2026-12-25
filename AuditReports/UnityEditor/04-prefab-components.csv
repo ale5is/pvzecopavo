@@ -6173,6 +6173,7 @@
 "Assets/GameObject/Sun.prefab","Sun/Animation","UnityEngine.Animator","",false
 "Assets/GameObject/Sun.prefab","Sun/Animation","UnityEngine.Rendering.SortingGroup","",false
 "Assets/GameObject/Sun.prefab","Sun/Animation","Reanim2UnityAnim.UniqueMaterialController","Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs",false
+"Assets/GameObject/Sun.prefab","Sun/Animation","Gles2MaterialAnimationBridge","Assets/Scripts/00_Core/Gles2MaterialAnimationBridge.cs",false
 "Assets/GameObject/Sun.prefab","Sun/Animation/SUN3","UnityEngine.Transform","",false
 "Assets/GameObject/Sun.prefab","Sun/Animation/SUN3","UnityEngine.SpriteRenderer","",false
 "Assets/GameObject/Sun.prefab","Sun/Animation/SUN2","UnityEngine.Transform","",false

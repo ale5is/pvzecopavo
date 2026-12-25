@@ -1,14 +1,8 @@
-name: PvZ Android GLES2 validation build
+name: PvZ Android GLES2 validation build (manual fallback)
 
+# Normal builds use the Click Inteligente bridge so the Unity license secrets
+# remain in that repository. Keep this workflow manual-only as a fallback.
 on:
-  push:
-    branches:
-      - refactor/architecture-audit
-    paths:
-      - "Assets/**"
-      - "Packages/**"
-      - "ProjectSettings/**"
-      - ".github/workflows/pvz-validation-builds.yml"
   workflow_dispatch:
 
 permissions:
@@ -52,19 +46,21 @@ jobs:
           set -euo pipefail
           apk="Builds/Android/PAVOPVZ-GLES2-validation.apk"
           test -s "$apk"
-          mkdir -p Builds/Android
-          sha256sum "$apk" | tee "$apk.sha256"
-          unzip -l "$apk" | grep -E 'lib/armeabi-v7a/|lib/arm64-v8a/' | tee Builds/Android/native-abi-validation.txt
-          grep -q 'lib/armeabi-v7a/' Builds/Android/native-abi-validation.txt
-          grep -q 'lib/arm64-v8a/' Builds/Android/native-abi-validation.txt
+          artifact_dir="$RUNNER_TEMP/pvz-android-artifacts"
+          mkdir -p "$artifact_dir"
+          cp "$apk" "$artifact_dir/PAVOPVZ-GLES2-validation.apk"
+          sha256sum "$artifact_dir/PAVOPVZ-GLES2-validation.apk" > "$artifact_dir/PAVOPVZ-GLES2-validation.apk.sha256"
+          unzip -l "$artifact_dir/PAVOPVZ-GLES2-validation.apk" | grep -E 'lib/armeabi-v7a/|lib/arm64-v8a/' > "$artifact_dir/native-abi-validation.txt"
+          grep -q 'lib/armeabi-v7a/' "$artifact_dir/native-abi-validation.txt"
+          grep -q 'lib/arm64-v8a/' "$artifact_dir/native-abi-validation.txt"
 
       - name: Upload Android GLES2 APK
         uses: actions/upload-artifact@v4
         with:
           name: pvz-android-gles2-armv7-arm64
           path: |
-            Builds/Android/PAVOPVZ-GLES2-validation.apk
-            Builds/Android/PAVOPVZ-GLES2-validation.apk.sha256
-            Builds/Android/native-abi-validation.txt
+            ${{ runner.temp }}/pvz-android-artifacts/PAVOPVZ-GLES2-validation.apk
+            ${{ runner.temp }}/pvz-android-artifacts/PAVOPVZ-GLES2-validation.apk.sha256
+            ${{ runner.temp }}/pvz-android-artifacts/native-abi-validation.txt
           if-no-files-found: error
           retention-days: 14
