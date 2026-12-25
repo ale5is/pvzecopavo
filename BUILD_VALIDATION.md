@@ -166,9 +166,13 @@ The profile file was deliberately a sentinel string rather than a playable profi
 
 Reproduction command used: `Tools/test_windows_player_storage_interruption.ps1 -PlayerPath .\Builds\Windows\PAVOPVZ.exe -CompanyName PavoAuditTest1 -ProductName Audit01 -FileSizeBytes 1073741824`. The script validates the embedded Player identity before launch, uses GUID-owned Program Files/LocalLow paths, and retains diagnostic artifacts only on failure. First/second Player logs were saved under `Logs/programfiles-player-interruption-<guid>-first.log` and `...-second.log`; neither contained exception/error lines.
 
-## Unity Relay service-link status — 2026-12-21
+## Unity Relay service-link status — rechecked 2026-12-25
 
-The Relay package (`com.unity.services.relay` 1.2.0) and the allocation/join-code client/server code are present, but real Relay allocation cannot be tested yet: `ProjectSettings/UnityConnectSettings.asset` has `m_Enabled: 0`, and no `cloudProjectId` or organization ID is configured in `ProjectSettings`. `UnityServices.InitializeAsync` logging successfully at Player startup is not proof that Relay can allocate. No Unity Cloud project was created or linked on the user's behalf. Link this project to the intended Unity Dashboard project before attempting a real Relay host/client smoke.
+The Relay package (`com.unity.services.relay` 1.2.0) and the allocation/join-code client/server code are present. The current `ProjectSettings/ProjectSettings.asset` contains a `cloudProjectId` and `organizationId`, so the previous statement that both fields were absent was incorrect. However, `cloudEnabled` is `0`, and `ProjectSettings/UnityConnectSettings.asset` still has `m_Enabled: 0`.
+
+A disposable Unity 2022.3.62f3 probe using copies of these exact ProjectSettings files queried `UnityEditor.CloudProjectSettings.projectBound`, `projectId`, and `organizationId`; it returned `projectBound=False` and empty runtime IDs. The probe was isolated from the source checkout. The Licensing Client also reported `No ULF license found` / `Token not found in cache`, so this does not establish an authenticated Dashboard session. Do not treat the serialized ID strings alone, or `UnityServices.InitializeAsync` logging at Player startup, as proof that Relay can allocate.
+
+No project settings were changed and no Unity Cloud project was created or linked on the user's behalf. Confirm the intended project in Unity Editor at Edit > Project Settings > Services while signed in to the correct Unity account; only after the Editor reports the project as linked should a real Relay host/client smoke be attempted with two independent Players.
 
 ## Unity PlayMode test execution gate — 2026-12-21
 
