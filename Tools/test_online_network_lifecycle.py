@@ -148,6 +148,39 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         self.assertIn("relayJoinGeneration++", cancel)
         self.assertIn("manager.Shutdown()", cancel)
 
+    def test_relay_host_and_client_keep_original_udp_allocation_sequence(self):
+        host = method_body(self.server, "public async System.Threading.Tasks.Task<string> StartRelayServer(")
+        client = method_body(self.client, "public async System.Threading.Tasks.Task<bool> JoinRelayGame(")
+
+        self.assertIn('private const string RelayConnectionType = "udp";', self.server)
+        self.assertIn('private const string RelayConnectionType = "udp";', self.client)
+        self.assertLess(host.index("services.InitializeServices()"), host.index("CreateAllocationAsync("))
+        self.assertLess(host.index("CreateAllocationAsync("), host.index("SetRelayServerData("))
+        self.assertLess(host.index("SetRelayServerData("), host.index("GetJoinCodeAsync("))
+        self.assertLess(host.index("GetJoinCodeAsync("), host.index("manager.StartHost()"))
+        self.assertIn("new RelayServerData(\n                    allocation,\n                    RelayConnectionType)", host)
+        self.assertGreaterEqual(host.count("IsRelayStartCurrent(generation, gm, manager)"), 3)
+        self.assertIn("ConfigureClientSceneSynchronization(manager)", host)
+        self.assertIn("finally", host)
+        self.assertIn("relayServerStarting = false", host)
+        cancel_host = method_body(self.server, "public void CancelRelayStart()")
+        close_host = method_body(self.server, "public void CloseServer()")
+        self.assertIn("if (relayServerStarting)", cancel_host)
+        self.assertIn("CloseServer()", cancel_host)
+        self.assertIn("relayServerStartGeneration++", close_host)
+        self.assertIn("manager.Shutdown()", close_host)
+
+        self.assertLess(client.index("services.InitializeServices()"), client.index("JoinAllocationAsync("))
+        self.assertLess(client.index("JoinAllocationAsync("), client.index("SetRelayServerData("))
+        self.assertLess(client.index("SetRelayServerData("), client.index("manager.StartClient()"))
+        self.assertIn("new RelayServerData(\n                    allocation,\n                    RelayConnectionType)", client)
+        self.assertIn("PrepareConnection()", client)
+        self.assertIn("RegisterNetworkCallbacks()", client)
+        self.assertIn("CleanupFailedClientStart(manager)", client)
+
+        package_lock = json.loads((ROOT / "Packages/packages-lock.json").read_text(encoding="utf-8"))
+        self.assertEqual(package_lock["dependencies"]["com.unity.transport"]["version"], "1.5.0")
+
     def test_multiplayer_ui_is_decoupled_from_concrete_network_services(self):
         self.assertIn("IMultiplayerConnectionForms", self.ui)
         self.assertIn("IMultiplayerSessionService", self.ui)
