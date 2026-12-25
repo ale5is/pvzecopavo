@@ -241,14 +241,14 @@ class MultiplayerConnectionArchitectureTests(unittest.TestCase):
         self.assertIn("manager.Shutdown()", cancel)
         local = method_body(
             self.client,
-            "public bool JoinGame(\n        IPAddress ip,\n        int port,\n        string passWord,\n        string securityDirectory)")
+            "public bool JoinGame(\n        IPAddress ip,\n        int port,\n        string passWord)")
         self.assertIn("return false", local)
         self.assertIn("return true", local)
 
     def test_failed_client_start_and_component_destruction_release_network_listeners(self):
         local = method_body(
             self.client,
-            "public bool JoinGame(\n        IPAddress ip,\n        int port,\n        string passWord,\n        string securityDirectory)")
+            "public bool JoinGame(\n        IPAddress ip,\n        int port,\n        string passWord)")
         self.assertGreaterEqual(local.count("CleanupFailedClientStart(manager)"), 2)
         relay = method_body(self.client, "public async System.Threading.Tasks.Task<bool> JoinRelayGame(")
         self.assertIn("CleanupFailedClientStart(manager)", relay)

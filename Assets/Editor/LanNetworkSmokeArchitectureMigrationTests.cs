@@ -5,7 +5,7 @@ namespace Pavo.EditorAudit.Tests
     public sealed class LanNetworkSmokeArchitectureMigrationTests
     {
         [Test]
-        public void TwoProcessLanSmokePreservesPersistenceAndDtlsBoundaries()
+        public void TwoProcessLanSmokePreservesPersistenceAndUdpTransport()
         {
             LanNetworkSmokeArchitectureMigration.ValidateCurrentProject();
         }

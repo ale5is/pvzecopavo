@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Validate the generated script map covers the current Unity script tree."""
 import csv
 from pathlib import Path
@@ -123,7 +123,6 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
         self.assertIn("Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs", self.by_path)
-        self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/LanTransportSecurity.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs", self.by_path)
         self.assertIn("Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs", self.by_path)
         self.assertIn("Assets/Editor/FrontendCatalogSceneMigration.cs", self.by_path)

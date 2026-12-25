@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - refactor/architecture-audit
+      - fix/restore-udp-transport
+      - maintenance/refresh-generated-audit-inventories
     paths:
       - "Tools/audit_static.py"
       - "Tools/apply_unity_script_remaps.py"
@@ -103,6 +105,10 @@ on:
       - "CONTINUATION_STATUS.md"
       - "Assets/**"
       - ".github/workflows/pvz-static-audit.yml"
+  pull_request:
+    branches:
+      - refactor/architecture-audit
+      - fix/restore-udp-transport
   workflow_dispatch:
 
 permissions:

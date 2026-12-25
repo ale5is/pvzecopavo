@@ -17,7 +17,7 @@ public sealed class LanNetworkSmokeOptionsTests
             "--port", "7777",
             "--timeout-seconds", "45",
             "--save-dir", Path.Combine(Root, "host-save"),
-            "--security-dir", Path.Combine(Root, "host-security"),
+            "--isolation-dir", Path.Combine(Root, "host-security"),
             "--session-nonce", "0123456789ab"
         };
 
@@ -36,7 +36,7 @@ public sealed class LanNetworkSmokeOptionsTests
             "--port", "7777",
             "--timeout-seconds", "60",
             "--save-dir", Path.Combine(Root, "client-save"),
-            "--security-dir", Path.Combine(Root, "client-security"),
+            "--isolation-dir", Path.Combine(Root, "client-security"),
             "--session-nonce", "0123456789ab",
             "--host-address", "127.0.0.1"
         };
@@ -171,7 +171,7 @@ public sealed class LanNetworkSmokeOptionsTests
     }
 
     private static string[] BuildArguments(
-        string role, string port, string timeout, string saveDirectory, string securityDirectory, string nonce)
+        string role, string port, string timeout, string saveDirectory, string isolationDirectory, string nonce)
     {
         return new[]
         {
@@ -180,7 +180,7 @@ public sealed class LanNetworkSmokeOptionsTests
             "--port", port,
             "--timeout-seconds", timeout,
             "--save-dir", saveDirectory,
-            "--security-dir", securityDirectory,
+            "--isolation-dir", isolationDirectory,
             "--session-nonce", nonce
         };
     }

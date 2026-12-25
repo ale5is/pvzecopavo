@@ -48,14 +48,14 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         start = method_body(
             self.server,
             'public System.Threading.Tasks.Task<bool> StartServer(\n        IPAddress ip,\n        int port,\n        string password = "")')
-        self.assertIn("return StartServer(ip, port, password, LanTransportSecurity.SecurityDirectoryPath, enableDiscovery: true);", start)
+        self.assertIn("return StartServer(ip, port, password, enableDiscovery: true);", start)
         configured_start = method_body(
             self.server,
-            "public System.Threading.Tasks.Task<bool> StartServer(\n        IPAddress ip,\n        int port,\n        string password,\n        string securityDirectory,\n        bool enableDiscovery)")
-        self.assertIn("return StartLocalServer(ip, port, password, securityDirectory, enableDiscovery);", configured_start)
+            "public System.Threading.Tasks.Task<bool> StartServer(\n        IPAddress ip,\n        int port,\n        string password,\n        bool enableDiscovery)")
+        self.assertIn("return StartLocalServer(ip, port, password, enableDiscovery);", configured_start)
         local = method_body(
             self.server,
-            'public System.Threading.Tasks.Task<bool> StartLocalServer(\n        IPAddress ip,\n        int port,\n        string password,\n        string securityDirectory,\n        bool enableDiscovery)')
+            'public System.Threading.Tasks.Task<bool> StartLocalServer(\n        IPAddress ip,\n        int port,\n        string password,\n        bool enableDiscovery)')
         self.assertIn("Task.FromResult(false)", local)
         self.assertIn("Task.FromResult(true)", local)
         self.assertNotIn("async System.Threading.Tasks.Task<bool> StartLocalServer", self.server)
@@ -128,7 +128,7 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
     def test_network_client_cancels_stale_relay_allocations_and_reports_lan_start(self):
         local_join = method_body(
             self.client,
-            "public bool JoinGame(\n        IPAddress ip,\n        int port,\n        string passWord,\n        string securityDirectory)")
+            "public bool JoinGame(\n        IPAddress ip,\n        int port,\n        string passWord)")
         self.assertIn("return false", local_join)
         self.assertIn("return true", local_join)
         self.assertLess(local_join.index("manager.StartClient()"), local_join.index("StartCoroutine(WaitLog())"))
@@ -147,6 +147,39 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         cancel = method_body(self.client, "public void CancelPendingClientJoin()")
         self.assertIn("relayJoinGeneration++", cancel)
         self.assertIn("manager.Shutdown()", cancel)
+
+    def test_relay_host_and_client_keep_original_udp_allocation_sequence(self):
+        host = method_body(self.server, "public async System.Threading.Tasks.Task<string> StartRelayServer(")
+        client = method_body(self.client, "public async System.Threading.Tasks.Task<bool> JoinRelayGame(")
+
+        self.assertIn('private const string RelayConnectionType = "udp";', self.server)
+        self.assertIn('private const string RelayConnectionType = "udp";', self.client)
+        self.assertLess(host.index("services.InitializeServices()"), host.index("CreateAllocationAsync("))
+        self.assertLess(host.index("CreateAllocationAsync("), host.index("SetRelayServerData("))
+        self.assertLess(host.index("SetRelayServerData("), host.index("GetJoinCodeAsync("))
+        self.assertLess(host.index("GetJoinCodeAsync("), host.index("manager.StartHost()"))
+        self.assertIn("new RelayServerData(\n                    allocation,\n                    RelayConnectionType)", host)
+        self.assertGreaterEqual(host.count("IsRelayStartCurrent(generation, gm, manager)"), 3)
+        self.assertIn("ConfigureClientSceneSynchronization(manager)", host)
+        self.assertIn("finally", host)
+        self.assertIn("relayServerStarting = false", host)
+        cancel_host = method_body(self.server, "public void CancelRelayStart()")
+        close_host = method_body(self.server, "public void CloseServer()")
+        self.assertIn("if (relayServerStarting)", cancel_host)
+        self.assertIn("CloseServer()", cancel_host)
+        self.assertIn("relayServerStartGeneration++", close_host)
+        self.assertIn("manager.Shutdown()", close_host)
+
+        self.assertLess(client.index("services.InitializeServices()"), client.index("JoinAllocationAsync("))
+        self.assertLess(client.index("JoinAllocationAsync("), client.index("SetRelayServerData("))
+        self.assertLess(client.index("SetRelayServerData("), client.index("manager.StartClient()"))
+        self.assertIn("new RelayServerData(\n                    allocation,\n                    RelayConnectionType)", client)
+        self.assertIn("PrepareConnection()", client)
+        self.assertIn("RegisterNetworkCallbacks()", client)
+        self.assertIn("CleanupFailedClientStart(manager)", client)
+
+        package_lock = json.loads((ROOT / "Packages/packages-lock.json").read_text(encoding="utf-8"))
+        self.assertEqual(package_lock["dependencies"]["com.unity.transport"]["version"], "1.5.0")
 
     def test_multiplayer_ui_is_decoupled_from_concrete_network_services(self):
         self.assertIn("IMultiplayerConnectionForms", self.ui)
@@ -315,26 +348,15 @@ class OnlineNetworkLifecycleTests(unittest.TestCase):
         self.assertIn("Array.Clear(tokenBytes, 0, tokenBytes.Length)", issue)
         self.assertIn("credentials[playerName] = replacement", issue)
 
-    def test_relay_connections_use_transport_dtls_endpoints(self):
-        self.assertIn('RelayConnectionType = "dtls"', self.server)
-        self.assertIn('RelayConnectionType = "dtls"', self.client)
+    def test_lan_and_relay_keep_the_original_udp_transport(self):
+        self.assertIn('RelayConnectionType = "udp"', self.server)
+        self.assertIn('RelayConnectionType = "udp"', self.client)
+        self.assertNotIn("LanTransportSecurity", self.server)
+        self.assertNotIn("LanTransportSecurity", self.client)
+        self.assertNotIn("ValidateEncryptedTransport", self.server)
+        self.assertNotIn("ValidateEncryptedTransport", self.client)
         package_lock = json.loads((ROOT / "Packages/packages-lock.json").read_text(encoding="utf-8"))
-        transport_version = package_lock["dependencies"]["com.unity.transport"]["version"]
-        relay_data_path = ROOT / f"Library/PackageCache/com.unity.transport@{transport_version}/Runtime/Relay/RelayServerData.cs"
-        if relay_data_path.is_file():
-            # A local Unity checkout has the resolved package source, so verify
-            # the implementation details as well as our DTLS configuration.
-            relay_data = relay_data_path.read_text(encoding="utf-8")
-            self.assertIn('connectionType != "udp" && connectionType != "dtls"', relay_data)
-            self.assertIn("endpoint.ConnectionType == connectionType", relay_data)
-            self.assertIn("IsSecure = endpoint.Secure ? (byte)1 : (byte)0", relay_data)
-        else:
-            # Source packages live under Library/PackageCache and are not
-            # committed. GitHub's Python-only audit runner does not restore
-            # Unity packages, so keep its check deterministic using the
-            # committed lockfile and the explicit DTLS endpoint selection.
-            self.assertEqual(transport_version, "2.1.0")
-
+        self.assertEqual(package_lock["dependencies"]["com.unity.transport"]["version"], "1.5.0")
     def test_client_sends_protocol_v1_and_rotates_token_from_private_server_responses(self):
         send = method_body(self.client, "private void SendConnectionInfo()")
         self.assertIn("AuthProtocolVersion = OnlineAuthProtocol.CurrentVersion", send)
