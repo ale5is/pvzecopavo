@@ -69,6 +69,76 @@ public static class GridSpatialQueryService
         return null;
     }
 
+    public static Grid GetUpperGrid(MapBase map, Grid grid)
+    {
+        if (grid == null || grid.Point.y == 0)
+            return null;
+
+        return FindGridByCoordinates(map, grid.Point.x, grid.Point.y - 1);
+    }
+
+    public static Grid GetNextGrid(MapBase map, Grid grid, bool isRight)
+    {
+        if (grid == null || map == null || map.GridList == null)
+            return null;
+
+        List<Grid> grids = map.GridList;
+        int index = grids.IndexOf(grid);
+        int offset = isRight ? 1 : -1;
+        int nextIndex = index + offset;
+        if (nextIndex < grids.Count && nextIndex >= 0 &&
+            grids[nextIndex] != null && grids[nextIndex].Point.y == grid.Point.y)
+            return grids[nextIndex];
+
+        return null;
+    }
+
+    public static List<Grid> GetAroundGrid(MapBase map, Grid grid, int radius)
+    {
+        List<Grid> result = new List<Grid>();
+        if (grid == null || map == null || map.GridList == null)
+            return result;
+
+        Vector2 min = grid.Point - new Vector2Int(radius, radius);
+        int size = 2 * radius + 1;
+        List<Vector2> coordinates = new List<Vector2>();
+        for (int x = 0; x < size; x++)
+        {
+            for (int y = 0; y < size; y++)
+                coordinates.Add(min + new Vector2Int(x, y));
+        }
+
+        List<Grid> grids = map.GridList;
+        for (int i = 0; i < grids.Count; i++)
+        {
+            Grid candidate = grids[i];
+            if (candidate != null && coordinates.Contains(candidate.Point))
+            {
+                result.Add(candidate);
+                coordinates.Remove(candidate.Point);
+            }
+        }
+
+        return result;
+    }
+
+    public static List<Grid> GetLineGrids(MapBase map, int line)
+    {
+        List<Grid> result = new List<Grid>();
+        if (map == null || map.GridList == null)
+            return result;
+
+        List<Grid> grids = map.GridList;
+        for (int i = 0; i < grids.Count; i++)
+        {
+            Grid grid = grids[i];
+            if (grid != null && grid.Point.y == line)
+                result.Add(grid);
+        }
+
+        return result;
+    }
+
     public static List<Grid> GetColumnGrids(MapBase map, float worldX)
     {
         List<Grid> column = new List<Grid>();

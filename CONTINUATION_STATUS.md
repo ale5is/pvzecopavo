@@ -2419,3 +2419,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 batch: Tundra build success (5.17 s; 1199 evaluados), migración `VaseBreakerPlacementServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - `SCRIPT_MAP.csv`: 866 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; permanece la colisión conocida `SwampStone.cs` en dos rutas.
 - Suite Python completa posterior: **1136/1136 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Play Mode queda para la fase final.
+
+## Continuación de refactorización: consultas de vecindad de grillas — 2026-12-26
+
+- Se amplió `GridSpatialQueryService` con consultas de grilla superior, vecina horizontal, área cuadrada y fila completa. `MapManager` conserva las APIs y la resolución del mapa mediante posición.
+- Se preservan el orden del `GridList`, el `IndexOf` original para vecinos (incluido el caso de una grilla externa), el límite `y == 0` para grilla superior, la cuadrícula `2*radius+1`, el comportamiento de radios negativos y la eliminación de coordenadas encontradas para evitar duplicados.
+- `GridSpatialQueryServiceMigration` amplía el fixture 2×2 y valida adyacencias, área, fila, orden y mapas nulos.
+- Unity 2022.3.62f3 batch: Tundra build success (7.39 s; 1199 evaluados), migración `GridSpatialQueryServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- Suite Python completa posterior: **1136/1136 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. No se agregaron scripts, por lo que el inventario permanece en 866 scripts.
+- Play Mode visual/funcional se mantiene para la fase final, después de completar la refactorización.

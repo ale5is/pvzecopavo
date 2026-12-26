@@ -22,6 +22,10 @@ class GridSpatialQueryServiceTests(unittest.TestCase):
             "GridSpatialQueryService.FindGridByCoordinates(map, x, y)",
             "GridSpatialQueryService.GetColumnGrids(map, x)",
             "GridSpatialQueryService.GetLineY(currMap, line)",
+            "GridSpatialQueryService.GetUpperGrid(GetCurrMap(grid.Position), grid)",
+            "GridSpatialQueryService.GetNextGrid(GetCurrMap(grid.Position), grid, isRight)",
+            "GridSpatialQueryService.GetAroundGrid(GetCurrMap(grid.Position), grid, radius)",
+            "GridSpatialQueryService.GetLineGrids(GetCurrMap(pos), lineNum)",
         ):
             with self.subTest(call=call):
                 self.assertIn(call, self.manager)
@@ -33,10 +37,15 @@ class GridSpatialQueryServiceTests(unittest.TestCase):
         self.assertIn("grid.Point.x == x && grid.Point.y == y", self.service)
         self.assertIn("grid.Point.x == nearestGrid.Point.x", self.service)
         self.assertIn("line >= map.MapGridNum.y", self.service)
+        self.assertIn("int nextIndex = index + offset", self.service)
+        self.assertIn("coordinates.Contains(candidate.Point)", self.service)
+        self.assertIn("grid.Point.y == line", self.service)
 
     def test_editor_migration_checks_runtime_grid_fixtures(self):
         self.assertIn("new Vector2Int(1, 1)", self.migration)
         self.assertIn("column.Count == 2", self.migration)
+        self.assertIn("around.Count == 4", self.migration)
+        self.assertIn("GetNextGrid(map, first, true) == second", self.migration)
         self.assertIn("GridSpatialQueryServiceMigration.ValidateCurrentProject()", self.runner)
 
 

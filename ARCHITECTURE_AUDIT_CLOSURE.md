@@ -3004,3 +3004,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `VaseBreakerPlacementServiceMigration` compara la salida con el algoritmo legacy usando la misma semilla y referencias `VaseType` idénticas; restaura el estado global de `UnityEngine.Random` en `finally`.
 - Unity 2022.3.62f3 batch: Tundra build success (5.17 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - `SCRIPT_MAP.csv`: 866 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1136/1136 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.
+
+## 121. Extracción de consultas de vecindad y área de grillas (26-12-2026)
+
+- `GridSpatialQueryService` también resuelve grilla superior, siguiente/anterior, vecindad cuadrada y todos los grids de una fila. `MapManager` conserva las APIs públicas y resuelve el mapa activo.
+- Se preservan el orden de `GridList`, el `IndexOf` original para vecinos, la regla especial `Point.y == 0`, el área `2*radius+1`, los radios negativos y la eliminación de coordenadas ya consumidas.
+- `GridSpatialQueryServiceMigration` valida adyacencias, área, fila, orden de resultados y null handling con un mapa 2×2 temporal.
+- Unity 2022.3.62f3 batch: Tundra build success (7.39 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- Inventario: 866 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1136/1136 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.

@@ -554,15 +554,9 @@ public void CreatePortal(int num, int type)
 
 	public Grid GetUpperGrid(Grid grid)
 	{
-		if (grid == null)
-		{
+		if (grid == null || grid.Point.y == 0)
 			return null;
-		}
-		if (grid.Point.y == 0)
-		{
-			return null;
-		}
-		return GetThisGrid(GetCurrMap(grid.Position), grid.Point.x, grid.Point.y - 1);
+		return GridSpatialQueryService.GetUpperGrid(GetCurrMap(grid.Position), grid);
 	}
 
 	public void LightGrid(Vector2 pos, Vector2Int Gridpos, int x, int y, bool isLight, bool noCorner, int lvl = 1)
@@ -620,80 +614,20 @@ public void CreatePortal(int num, int type)
 	public Grid GetNextGrid(Grid grid, bool isRight = false)
 	{
 		if (grid == null)
-		{
 			return null;
-		}
-		MapBase currMap = GetCurrMap(grid.Position);
-		if (currMap == null)
-		{
-			return null;
-		}
-		if (currMap.GridList == null) return null;
-		List<Grid> gridList = currMap.GridList;
-		if (grid == null)
-		{
-			return null;
-		}
-		int num = gridList.IndexOf(grid);
-		int num2 = 1;
-		if (!isRight)
-		{
-			num2 = -1;
-		}
-		if (num + num2 < gridList.Count && num + num2 >= 0 && gridList[num + num2] != null && gridList[num + num2].Point.y == grid.Point.y)
-		{
-			return gridList[num + num2];
-		}
-		return null;
+		return GridSpatialQueryService.GetNextGrid(GetCurrMap(grid.Position), grid, isRight);
 	}
 
 	public List<Grid> GetAroundGrid(Grid grid, int radius)
 	{
-		List<Grid> list = new List<Grid>();
-		if (grid == null) return list;
-		MapBase currMap = GetCurrMap(grid.Position);
-		if (currMap == null)
-		{
-			return list;
-		}
-		if (currMap.GridList == null) return list;
-		List<Grid> gridList = currMap.GridList;
-		Vector2 vector = grid.Point - new Vector2Int(radius, radius);
-		int num = 2 * radius + 1;
-		List<Vector2> list2 = new List<Vector2>();
-		for (int i = 0; i < num; i++)
-		{
-			for (int j = 0; j < num; j++)
-			{
-				list2.Add(vector + new Vector2Int(i, j));
-			}
-		}
-		for (int k = 0; k < gridList.Count; k++)
-		{
-			if (gridList[k] != null && list2.Contains(gridList[k].Point))
-			{
-				list.Add(gridList[k]);
-				list2.Remove(gridList[k].Point);
-			}
-		}
-		return list;
+		if (grid == null)
+			return new List<Grid>();
+		return GridSpatialQueryService.GetAroundGrid(GetCurrMap(grid.Position), grid, radius);
 	}
 
 	public List<Grid> GetLineAllGrid(Vector2 pos, int lineNum)
 	{
-		List<Grid> list = new List<Grid>();
-		MapBase map = GetCurrMap(pos);
-		if (map == null || map.GridList == null) return list;
-		List<Grid> gridList = map.GridList;
-		for (int i = 0; i < gridList.Count; i++)
-		{
-			if (gridList[i] == null) continue;
-			if (gridList[i].Point.y == lineNum)
-			{
-				list.Add(gridList[i]);
-			}
-		}
-		return list;
+		return GridSpatialQueryService.GetLineGrids(GetCurrMap(pos), lineNum);
 	}
 
 	public List<PlantBase> GetAllPlant(Vector3 pos, bool getHyp)

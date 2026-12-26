@@ -14,6 +14,10 @@ public static class GridSpatialQueryServiceMigration
         Require(managerSource.Contains("GridSpatialQueryService.FindGridByCoordinates(map, x, y);"), "MapManager coordinate-grid facade no longer delegates to GridSpatialQueryService.");
         Require(managerSource.Contains("GridSpatialQueryService.GetColumnGrids(map, x);"), "MapManager column-grid facade no longer delegates to GridSpatialQueryService.");
         Require(managerSource.Contains("GridSpatialQueryService.GetLineY(currMap, line);"), "MapManager line-height facade no longer delegates to GridSpatialQueryService.");
+        Require(managerSource.Contains("GridSpatialQueryService.GetUpperGrid(GetCurrMap(grid.Position), grid);"), "MapManager upper-grid facade no longer delegates to GridSpatialQueryService.");
+        Require(managerSource.Contains("GridSpatialQueryService.GetNextGrid(GetCurrMap(grid.Position), grid, isRight);"), "MapManager next-grid facade no longer delegates to GridSpatialQueryService.");
+        Require(managerSource.Contains("GridSpatialQueryService.GetAroundGrid(GetCurrMap(grid.Position), grid, radius);"), "MapManager around-grid facade no longer delegates to GridSpatialQueryService.");
+        Require(managerSource.Contains("GridSpatialQueryService.GetLineGrids(GetCurrMap(pos), lineNum);"), "MapManager line-grid facade no longer delegates to GridSpatialQueryService.");
 
         GameObject mapObject = new GameObject("GridSpatialQuery-Map");
         try
@@ -36,11 +40,30 @@ public static class GridSpatialQueryServiceMigration
                 GridSpatialQueryService.GetLineY(map, -1) == 0f &&
                 GridSpatialQueryService.GetLineY(map, map.MapGridNum.y) == 0f,
                 "Line-height lookup changed valid/invalid line behavior.");
+            Require(GridSpatialQueryService.GetUpperGrid(map, fourth) == second &&
+                GridSpatialQueryService.GetUpperGrid(map, first) == null &&
+                GridSpatialQueryService.GetNextGrid(map, first, true) == second &&
+                GridSpatialQueryService.GetNextGrid(map, second, false) == first &&
+                GridSpatialQueryService.GetNextGrid(map, second, true) == null,
+                "Adjacent-grid queries changed vertical/horizontal neighbor selection.");
+            List<Grid> around = GridSpatialQueryService.GetAroundGrid(map, second, 1);
+            Require(around.Count == 4 && around[0] == first && around[1] == second &&
+                around[2] == third && around[3] == fourth &&
+                GridSpatialQueryService.GetAroundGrid(map, second, 0).Count == 1 &&
+                GridSpatialQueryService.GetAroundGrid(map, second, -1).Count == 0,
+                "Around-grid query changed square bounds or map-list ordering.");
+            List<Grid> line = GridSpatialQueryService.GetLineGrids(map, 1);
+            Require(line.Count == 2 && line[0] == third && line[1] == fourth,
+                "Line-grid query changed row filtering or ordering.");
             Require(GridSpatialQueryService.FindNearestGrid(null, Vector2.zero) == null &&
                 GridSpatialQueryService.FindNearestGridOnLine(null, Vector2.zero, 0) == null &&
                 GridSpatialQueryService.FindGridByCoordinates(null, 0, 0) == null &&
                 GridSpatialQueryService.GetColumnGrids(null, 0f).Count == 0 &&
-                GridSpatialQueryService.GetLineY(null, 0) == 0f,
+                GridSpatialQueryService.GetLineY(null, 0) == 0f &&
+                GridSpatialQueryService.GetUpperGrid(null, fourth) == null &&
+                GridSpatialQueryService.GetNextGrid(null, first, true) == null &&
+                GridSpatialQueryService.GetAroundGrid(null, first, 1).Count == 0 &&
+                GridSpatialQueryService.GetLineGrids(null, 0).Count == 0,
                 "Grid spatial queries no longer handle a missing map.");
         }
         finally
@@ -48,7 +71,7 @@ public static class GridSpatialQueryServiceMigration
             UnityEngine.Object.DestroyImmediate(mapObject);
         }
 
-        Debug.Log("[GridSpatialQueryServiceMigration] PASS: nearest, line, coordinate, column and line-height queries.");
+        Debug.Log("[GridSpatialQueryServiceMigration] PASS: nearest, line, coordinate, column, adjacency, around-grid and line-height queries.");
     }
 
     private static void Require(bool condition, string message)
