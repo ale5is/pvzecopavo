@@ -67,7 +67,10 @@ class RuntimePoolSceneOwnershipTests(unittest.TestCase):
     def test_shared_transients_use_runtime_owner_before_reset(self):
         melt = (ROOT / "Assets/Scripts/01_Gameplay/CombatEffects/Melt.cs").read_text(encoding="utf-8")
         splash = (ROOT / "Assets/Scripts/01_Gameplay/CombatEffects/Splash.cs").read_text(encoding="utf-8")
-        plant_base = (ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs").read_text(encoding="utf-8")
+        plant_base = (
+            (ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantBase.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/01_Gameplay/Plants/PlantBase.Presentation.cs").read_text(encoding="utf-8")
+        )
         items = (ROOT / "Assets/Scripts/01_Gameplay/World/LvItemManager.cs").read_text(encoding="utf-8")
         self.assertIn("PoolManager.AttachToRuntimeRoot(base.gameObject)", melt)
         self.assertIn("PoolManager.AttachToRuntimeRoot(base.gameObject)", splash)

@@ -2694,3 +2694,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Se actualiz? `ZombieDamagePolicyMigration` para validar el tipo parcial completo; conserva los dos callsites de escalado por mareo, dos de absorci?n de armadura y dos de umbrales de martillo.
 - Unity 2022.3.62f3 batch: Tundra build success (5.86 s), `CompileScripts` 6.40 s, `ZombieDamagePolicyMigration` PASS, validadores ZombieBase de status/movement/combat PASS y exit 0. No se abri? Unity GUI.
 - Pruebas focalizadas de combate/da?o, movimiento, estados, derrota natural, Cornpult, spatial, registry, factory, network, placement y mapa PASS. `SCRIPT_MAP.csv`: 930 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## Continuaci?n de refactorizaci?n: PlantBase presentation partial ? 2026-12-26
+
+- Se separaron 22 m?todos de presentaci?n/animaci?n a `PlantBase.Presentation.cs`: sprite/color/brightness, Animator, paper, flash/ojos, efectos visuales pooled y coroutines de brillo. `PlantBase` conserva la identidad del mismo `MonoBehaviour` abstracto; no se movieron campos ni referencias serializadas.
+- Unity 2022.3.62f3 batch: Tundra build success (8.77 s), `CompileScripts` 12.46 s, `PlantBasePresentationPartialMigration` PASS y `PlantBaseStatusEffectsPartialMigration` PASS; exit 0. No se abri? Unity GUI.
+- Pruebas focalizadas de presentation, placement, frozen/evolution, behavior/damage policies, Cattail, Cornpult, Threepeater y mapa: todas PASS. `SCRIPT_MAP.csv`: 932 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+- Cierre de validaci?n del lote: suite Python completa **1223/1223 PASS** (`-W error`, 88.58 s); `compileall Tools` PASS. Se actualiz? el test de ownership pooled para inspeccionar tambi?n la parte de presentaci?n que ahora posee `GetPooledPlantEffect`.
