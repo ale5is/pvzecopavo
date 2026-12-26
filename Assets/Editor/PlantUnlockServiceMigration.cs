@@ -8,7 +8,8 @@ namespace Pavo.EditorAudit
     {
         public static void ValidateCurrentProject()
         {
-            string manager = File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs");
+            string manager = File.ReadAllText("Assets/Scripts/00_Core/GameManager.cs") +
+                File.ReadAllText("Assets/Scripts/00_Core/GameManager.Progress.cs");
             string body = manager.Split(new[] { "public void AddNewPlant(" }, StringSplitOptions.None)[1]
                 .Split(new[] { "public LvSave GetLvSave(" }, StringSplitOptions.None)[0];
             if (!body.Contains("PlantUnlockService.TryUnlock(LocalPlayerSave, plantType)") ||

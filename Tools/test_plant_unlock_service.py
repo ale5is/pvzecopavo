@@ -11,7 +11,10 @@ class PlantUnlockServiceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.service = (ASSETS / "Scripts/00_Core/PlantUnlockService.cs").read_text(encoding="utf-8")
-        cls.manager = (ASSETS / "Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+        cls.manager = (
+            (ASSETS / "Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/00_Core/GameManager.Progress.cs").read_text(encoding="utf-8")
+        )
         cls.editor = (ASSETS / "Editor/PlantUnlockServiceMigration.cs").read_text(encoding="utf-8")
 
     def test_game_manager_keeps_presentation_persistence_and_achievement_facade(self):

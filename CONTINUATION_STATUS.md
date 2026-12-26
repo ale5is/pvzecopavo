@@ -2750,3 +2750,18 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Se actualizaron `CustomContentStoreMigration`, `test_custom_content_store`, `test_custom_map_reference_guard` y `test_windows_save_migration` para inspeccionar la clase parcial completa. Los guards de path containment, backup/recovery y referencias a mapas siguen PASS.
 - Unity 2022.3.62f3 batch: Tundra build success (16.51 s), `CompileScripts` 21.19 s, `CustomContentStoreMigration` PASS y `GameManagerCustomContentPartialMigration` PASS; exit 0. No se abri? Unity GUI.
 - Suite Python completa: **1235/1235 PASS** (`-W error`, 168.54 s); `compileall Tools` PASS. `SCRIPT_MAP.csv`: 944 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## Continuacion de refactorizacion: GameManager progression partial ? 2026-12-26
+
+- Se movieron cinco metodos de progresion a `GameManager.Progress.cs`: `AddNewPlant`, `GetLvSave`, `LoadLvInfo`, `TryGetSelectedSeriesCounts` y `SaveLvInfo`. Se conserva el mismo MonoBehaviour y las cinco firmas/callsites publicos; `PlantUnlockService`, `LevelProgressStore` y `MapSeriesSelectionRegistry` siguen siendo los owners de reglas/datos.
+- Se actualizaron los validadores y tests de PlantUnlockService, LevelProgressStore, Booty/SeedBank y seleccion de series para leer el partial correcto.
+- Validacion estatica: tests focalizados 47/47 PASS; suite Python completa **1237/1237 PASS** (`-W error`, 152.68 s); `compileall Tools` PASS. `SCRIPT_MAP.csv`: 946 scripts, 0 GUID `.meta` faltantes, 0 filas de catalogo faltantes/obsoletas; colision conocida `SwampStone.cs`.
+- Los cinco cuerpos se compararon contra el HEAD anterior: **5/5 identicos**; los otros 28 metodos que permanecen en `GameManager.cs` tambien son identicos. La clase principal se limpio de huecos en blanco dejados por extracciones anteriores.
+- **Unity C# batch local pendiente**: C: dispone de 26.8 GB libres, por debajo del minimo de 30 GB fijado para compilaciones. No se abrio Unity GUI ni se lanzo otro batch; no se eliminaron caches, partidas, evidencia ni builds de otros proyectos. La validacion Unity se solicitara en GitHub Actions al publicar este lote y se comprobara antes de darlo por verificado.
+
+## Correccion del validador estatico StatsRecorder para GameManager parcial — 2026-12-26
+
+- El run GitHub Actions `52024797009` fallo en `centralize_stats_recording.py`: el validador solo inspeccionaba `GameManager.cs`, pero `StatsRecorder.EnsureStatsCapacity()` vive correctamente en `GameManager.Startup.cs` tras la extraccion de lifecycle. No era un fallo de runtime ni de la migracion de StatsRecorder.
+- Se actualizo el validador para inspeccionar conjuntamente todos los archivos parciales `GameManager*.cs`; se agregaron pruebas que detectan tanto el inicializador presente en un partial como su ausencia en todos ellos.
+- Verificacion local: 7/7 pruebas del validador PASS; `centralize_stats_recording.py` confirma 22 callsites de gameplay y cero dependencias del facade legacy.

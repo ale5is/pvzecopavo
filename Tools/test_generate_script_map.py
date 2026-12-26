@@ -426,6 +426,8 @@ class ScriptMapTests(unittest.TestCase):
             "Assets/Scripts/00_Core/GameManager.Startup.cs": "Core/GameManager startup lifecycle partial",
             "Assets/Editor/GameManagerStartupPartialMigration.cs": "Editor/GameManager startup partial validation",
             "Assets/Scripts/00_Core/GameManager.CustomContent.cs": "Core/GameManager custom content partial",
+            "Assets/Scripts/00_Core/GameManager.Progress.cs": "Core/GameManager progression partial",
+            "Assets/Editor/GameManagerProgressPartialMigration.cs": "Editor/GameManager progression partial validation",
             "Assets/Editor/GameManagerCustomContentPartialMigration.cs": "Editor/GameManager custom content partial validation",
             "Assets/Scripts/01_Gameplay/Plants/PlantBase.StatusEffects.cs": "Gameplay/plants/status effects partial",
             "Assets/Editor/PlantBaseStatusEffectsPartialMigration.cs": "Editor/PlantBase status effects partial validation",

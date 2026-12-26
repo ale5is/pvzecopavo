@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = {
     "Assets/Scripts/00_Core/GameManager.cs",
+    "Assets/Scripts/00_Core/GameManager.Startup.cs",
     "Assets/Scripts/00_Core/StatsManager.cs",
     "Assets/Scripts/00_Core/StatsRecorder.cs",
     "Assets/Scripts/01_Gameplay/World/SkyManager.cs",
@@ -36,7 +37,11 @@ def transform(files: dict[str, str]):
         errors.append("missing required source files: " + ", ".join(missing))
         return updated, errors
 
-    game_manager = updated["Assets/Scripts/00_Core/GameManager.cs"]
+    game_manager = "\n".join(
+        source
+        for path, source in updated.items()
+        if path.startswith("Assets/Scripts/00_Core/GameManager") and path.endswith(".cs")
+    )
     stats_manager = updated["Assets/Scripts/00_Core/StatsManager.cs"]
     stats_recorder = updated["Assets/Scripts/00_Core/StatsRecorder.cs"]
     sky_manager = updated["Assets/Scripts/01_Gameplay/World/SkyManager.cs"]

@@ -31,7 +31,10 @@ class BootySeedBankContextTests(unittest.TestCase):
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")
         cls.contract = read("Assets/Scripts/00_Core/ISeedBankCardChooserContext.cs")
         cls.editor = read("Assets/Editor/LVManagerSeedBankContextMigration.cs")
-        cls.game_manager = read("Assets/Scripts/00_Core/GameManager.cs")
+        cls.game_manager = (
+            read("Assets/Scripts/00_Core/GameManager.cs")
+            + read("Assets/Scripts/00_Core/GameManager.Progress.cs")
+        )
 
     def test_booty_uses_injected_card_lookup_for_local_and_network_rewards(self):
         self.assertNotIn("SeedBank.Instance", self.booty)

@@ -19,7 +19,9 @@ def fixtures():
     return {
         "Assets/Scripts/00_Core/GameManager.cs":
             "public StatsAndAcvSave StatsAcvSave;\n"
-            "void Initialize() { StatsRecorder.EnsureStatsCapacity(); }\n",
+            "void Initialize() { }\n",
+        "Assets/Scripts/00_Core/GameManager.Startup.cs":
+            "public partial class GameManager { void PrepareEmptySaveState() { StatsRecorder.EnsureStatsCapacity(); } }\n",
         "Assets/Scripts/00_Core/StatsManager.cs":
             "public void AddStatsNum(StatsEnum stats, int addNum = 1) { StatsRecorder.AddStatsNum(stats, addNum); }\n"
             "public void ClearStatsNum(StatsEnum stats) { StatsRecorder.ClearStatsNum(stats); }\n",
@@ -67,6 +69,21 @@ class StatsRecorderArchitectureTests(unittest.TestCase):
         source["Assets/Scripts/00_Core/StatsManager.cs"] = "public class StatsManager {}\n"
         _, errors = TOOL.transform(source)
         self.assertTrue(any("facade" in error for error in errors))
+
+    def test_stats_capacity_initializer_is_found_in_game_manager_partial(self):
+        source = fixtures()
+        source["Assets/Scripts/00_Core/GameManager.cs"] = "public partial class GameManager {}\n"
+        source["Assets/Scripts/00_Core/GameManager.Startup.cs"] = (
+            "public partial class GameManager { void PrepareEmptySaveState() { StatsRecorder.EnsureStatsCapacity(); } }\n"
+        )
+        _, errors = TOOL.transform(source)
+        self.assertFalse(any("does not initialize stats capacity" in error for error in errors), errors)
+
+    def test_missing_stats_capacity_initializer_across_all_game_manager_partials_is_rejected(self):
+        source = fixtures()
+        source["Assets/Scripts/00_Core/GameManager.Startup.cs"] = "public partial class GameManager {}\n"
+        _, errors = TOOL.transform(source)
+        self.assertTrue(any("does not initialize stats capacity" in error for error in errors))
 
 
 if __name__ == "__main__":

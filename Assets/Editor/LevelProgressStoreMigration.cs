@@ -33,7 +33,8 @@ public static class LevelProgressStoreMigration
     private static void ValidateFacadeSource()
     {
         string sourcePath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/GameManager.cs"));
-        string source = File.ReadAllText(sourcePath);
+        string source = File.ReadAllText(sourcePath) + File.ReadAllText(
+            Path.Combine(Path.GetDirectoryName(sourcePath), "GameManager.Progress.cs"));
         Require(source.Contains("LevelProgressStore.Load("), "GameManager.LoadLvInfo no longer delegates progress loading.");
         Require(source.Contains("LevelProgressStore.Save(file, CurrLvSeries, keyChars)"), "GameManager.SaveLvInfo no longer delegates progress persistence.");
         Require(source.Contains("LevelProgressStore.RecordLevelResult("), "GameManager no longer delegates result-recording rules.");

@@ -3317,3 +3317,16 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Se actualizaron los validadores/test de `CustomContentStore` y Windows storage para incluir el partial. Se conservan path containment, referencia cruzada, backup/recovery y creaci?n de valores por defecto.
 - Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `CustomContentStoreMigration` y `GameManagerCustomContentPartialMigration` PASS; `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Suite Python completa final: **1235/1235 PASS** (`-W error`); `compileall Tools` PASS.
+
+
+## 161. Extraccion de las fachadas de progresion de GameManager (26-12-2026)
+
+- Se agruparon cinco declaraciones en `GameManager.Progress.cs`: desbloqueo de plantas, lookup/carga/guardado de progreso y conteos de la serie seleccionada. `GameManager` mantiene el mismo MonoBehaviour y las API publicas; las reglas siguen delegadas a `PlantUnlockService` y `LevelProgressStore`, y la seleccion a `IMapSeriesSelectionContext`.
+- Validacion estatica: 47 tests focalizados PASS; suite Python completa **1237/1237 PASS** (`-W error`); `compileall Tools` PASS.
+- Los cinco cuerpos se compararon contra el HEAD anterior: **5/5 identicos**; los otros 28 metodos que permanecen en `GameManager.cs` tambien son identicos. La clase principal se limpio de huecos en blanco dejados por extracciones anteriores.
+- Pendiente de validacion compilada local: Unity batch se difiere por 26.8 GB libres en C: (minimo de 30 GB). No se abrio Unity GUI. La validacion Unity se solicitara en GitHub Actions al publicar este lote y se comprobara antes de darlo por verificado.
+
+## 162. Correccion del validador StatsRecorder tras la extraccion de GameManager.Startup (26-12-2026)
+
+- El run GitHub Actions `52024797009` fallo porque `centralize_stats_recording.py` buscaba `StatsRecorder.EnsureStatsCapacity()` solo en `GameManager.cs`, aunque la llamada fue trasladada sin cambios a `GameManager.Startup.cs`. La migracion productiva estaba intacta; el verificador no habia seguido el partial.
+- El validador ahora combina todas las fuentes `GameManager*.cs`; pruebas nuevas comprueban la presencia en un partial y el rechazo si falta en todos. Local: 7/7 pruebas PASS y 22 callsites de gameplay confirmados.
