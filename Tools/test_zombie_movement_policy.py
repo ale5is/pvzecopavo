@@ -10,7 +10,10 @@ ASSETS = ROOT / "Assets"
 class ZombieMovementPolicyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.zombie_base = (ASSETS / "Scripts/01_Gameplay/Zombies/ZombieBase.cs").read_text(encoding="utf-8")
+        cls.zombie_base = (
+            (ASSETS / "Scripts/01_Gameplay/Zombies/ZombieBase.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/01_Gameplay/Zombies/ZombieBase.Presentation.cs").read_text(encoding="utf-8")
+        )
         cls.policy = (ASSETS / "Scripts/01_Gameplay/Zombies/ZombieMovementPolicy.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/ZombieMovementPolicyMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")

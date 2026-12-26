@@ -3293,3 +3293,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `PlantBaseNetworkPartialMigration` valida las siete declaraciones y ambas sobrecargas sobre el tipo compilado.
 - Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, validadores de da?o/combat/network PASS y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Suite Python completa final: **1229/1229 PASS** (`-W error`); `compileall Tools` PASS.
+
+
+## 158. Extracci?n de presentaci?n/animaci?n de ZombieBase (26-12-2026)
+
+- Se trasladaron 25 declaraciones de presentaci?n y eventos de animaci?n a `ZombieBase.Presentation.cs`, incluidos los dos overloads `SpriteChangeEvent`, sin alterar los m?todos heredados/virtuales ni los campos serializados.
+- `ZombieMovementPolicyMigration` y su test inspeccionan la parte parcial para asegurar que el reset de velocidad de animaci?n sigue ocurriendo tras el c?lculo de velocidad.
+- Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `ZombieMovementPolicyMigration` y `ZombieBasePresentationPartialMigration` PASS; `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Suite Python completa final: **1231/1231 PASS** (`-W error`); `compileall Tools` PASS.

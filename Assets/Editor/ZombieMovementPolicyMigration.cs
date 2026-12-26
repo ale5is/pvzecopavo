@@ -7,7 +7,8 @@ public static class ZombieMovementPolicyMigration
     public static void ValidateCurrentProject()
     {
         string path = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/01_Gameplay/Zombies/ZombieBase.cs"));
-        string source = File.ReadAllText(path);
+        string source = File.ReadAllText(path) + File.ReadAllText(
+            Path.Combine(Path.GetDirectoryName(path), "ZombieBase.Presentation.cs"));
         Require(source.Contains("ZombieMovementPolicy.CalculateSpeedRate("),
             "ZombieBase.ResetSpeedRate must delegate to ZombieMovementPolicy.");
         Require(source.Contains("ResetAnimationSpeed();"),
