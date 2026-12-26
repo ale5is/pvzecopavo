@@ -149,49 +149,9 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
         if (weatherState == null || normalSprite == null || view == null || !view.HasCurrentWeatherTargets)
             return;
 
-        int rain = weatherState.RainScale;
-        int snow = weatherState.SnowScale;
-        int hail = weatherState.HailScale;
-
-        string weatherLabel;
-        Sprite weatherIcon;
-        if (weatherState.IsThunder)
-        {
-            weatherLabel = "雷雨";
-            weatherIcon = normalSprite.ThunderRain;
-        }
-        else if (rain > 0)
-        {
-            weatherLabel = rain <= 4 ? "小雨" : rain <= 7 ? "中雨" : "大雨";
-            weatherIcon = rain <= 4
-                ? normalSprite.SmallRain
-                : normalSprite.MidRain;
-        }
-        else if (snow > 0)
-        {
-            weatherLabel = snow <= 4 ? "小雪" : snow <= 7 ? "中雪" : "大雪";
-            weatherIcon = snow <= 4
-                ? normalSprite.SmallSnow
-                : snow <= 7
-                    ? normalSprite.MidSnow
-                    : normalSprite.BigSnow;
-        }
-        else if (hail > 0)
-        {
-            weatherLabel = hail <= 4 ? "轻雹" : hail <= 7 ? "中雹" : "重雹";
-            weatherIcon = hail <= 4
-                ? normalSprite.SmallHail
-                : hail <= 7
-                    ? normalSprite.MidHail
-                    : normalSprite.BigHail;
-        }
-        else
-        {
-            weatherLabel = "晴朗";
-            weatherIcon = normalSprite.Clear;
-        }
-
-        view.SetCurrentWeather(weatherLabel, weatherIcon, weatherState.WindScale.ToString());
+        CurrentWeatherPresentation weather =
+            TimetableWeatherCatalog.ResolveCurrent(weatherState, normalSprite.Catalog);
+        view.SetCurrentWeather(weather.Label, weather.Icon, weather.WindText);
     }
 
     public void UpdateWeatherReport()
@@ -261,60 +221,9 @@ public class Timetable : MonoBehaviour, IMapFocusPresentation
         if (view == null || normalSprite == null)
             return;
 
-        string text = "";
-        Sprite icon = null;
-        bool updateIcon = false;
-
-        switch (type)
-        {
-            case WeatherType.Nope:
-                icon = normalSprite.NoWeather;
-                updateIcon = true;
-                break;
-
-            case WeatherType.Clear:
-                icon = normalSprite.Clear;
-                updateIcon = true;
-                break;
-
-            case WeatherType.Rain:
-                icon = scale <= 4
-                    ? normalSprite.SmallRain
-                    : normalSprite.MidRain;
-                updateIcon = true;
-                break;
-
-            case WeatherType.Thunder:
-                icon = normalSprite.ThunderRain;
-                updateIcon = true;
-                break;
-
-            case WeatherType.Snow:
-                icon = scale <= 4
-                    ? normalSprite.SmallSnow
-                    : scale <= 7
-                        ? normalSprite.MidSnow
-                        : normalSprite.BigSnow;
-                updateIcon = true;
-                break;
-
-            case WeatherType.Wind:
-                text = scale.ToString();
-                icon = normalSprite.Wind;
-                updateIcon = true;
-                break;
-
-            case WeatherType.Hail:
-                icon = scale <= 4
-                    ? normalSprite.SmallHail
-                    : scale <= 7
-                        ? normalSprite.MidHail
-                        : normalSprite.BigHail;
-                updateIcon = true;
-                break;
-        }
-
-        view.SetWeatherReport(slot, icon, text, updateIcon);
+        WeatherReportPresentation weather =
+            TimetableWeatherCatalog.ResolveReport(type, scale, normalSprite.Catalog);
+        view.SetWeatherReport(slot, weather.Icon, weather.Text, weather.UpdateIcon);
     }
 
     public void UpdateTempt(MapBase tempt)

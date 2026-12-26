@@ -10901,7 +10901,7 @@ MonoBehaviour:
   NoCardSprite: {fileID: 21300000, guid: 26c4ec5f426e2ce4cb3181aeac44550e, type: 2}
   auxiliaryPresentationComponent: {fileID: 5674}
   IsCdDown: 0
-  CardSelector: 1
+  CardSelector: 0
   currSelectedId: 0
   uICardAnims: []
   LastSelectCard: []

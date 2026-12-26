@@ -2588,7 +2588,7 @@ Assets/GameObject/Sun.prefab,1618682377417806,SUN2,0,1,Transform;SpriteRenderer,
 Assets/GameObject/Sun.prefab,1703437598541787,SUN1,0,1,Transform;SpriteRenderer,4587765826080250,4336590748365959,
 Assets/GameObject/Sun.prefab,1709254077376921,Sun,6,1,Transform;MonoBehaviour:Assets/Scripts/00_Core/Sun.cs;UnityClassID:135,0,4099118695303065,4587765826080250;4161607090078389
 Assets/GameObject/Sun.prefab,1724804207875695,SUN3,0,1,Transform;SpriteRenderer,4587765826080250,4025901758691103,
-Assets/GameObject/Sun.prefab,1730242686860875,Animation,0,1,Transform;MonoBehaviour:Assets/Scripts/01_Gameplay/Plants/PlantAnimEvent.cs;Animator;UnityClassID:210;MonoBehaviour:Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs,4099118695303065,4587765826080250,4025901758691103;4705390221481576;4336590748365959
+Assets/GameObject/Sun.prefab,1730242686860875,Animation,0,1,Transform;MonoBehaviour:Assets/Scripts/01_Gameplay/Plants/PlantAnimEvent.cs;Animator;UnityClassID:210;MonoBehaviour:Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs;MonoBehaviour:Assets/Scripts/00_Core/Gles2MaterialAnimationBridge.cs,4099118695303065,4587765826080250,4025901758691103;4705390221481576;4336590748365959
 Assets/GameObject/Sun.prefab,1884547391421755,Light 2D,0,1,Transform;MonoBehaviour,4099118695303065,4161607090078389,
 Assets/GameObject/Sunflower.prefab,1002669891404536,SUNFLOWER_RIGHTPETAL7,0,1,Transform;SpriteRenderer,4017697238300914,4693062532245359,
 Assets/GameObject/Sunflower.prefab,1025901758691103,SUNFLOWER_LEFTPETAL4,0,1,Transform;SpriteRenderer,4017697238300914,4045458335737618,

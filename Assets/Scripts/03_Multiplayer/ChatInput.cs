@@ -251,61 +251,61 @@ public class ChatInput : MonoBehaviour
 
 	private void Command(string InputText)
 	{
-		InputText = InputText.Remove(0, 1);
-		string[] array = InputText.Split(" ");
 		try
 		{
-			switch (array[0].ToLower())
+			ParsedChatCommand parsed = ChatCommandParser.Parse(InputText);
+			string[] array = parsed.Arguments;
+			switch (parsed.Kind)
 			{
-			case "test":
+			case ChatCommandKind.Test:
 				TestCommand(array);
 				break;
-			case "sun":
+			case ChatCommandKind.Sun:
 				SunCommand(array);
 				break;
-			case "summon":
+			case ChatCommandKind.Summon:
 				CommandError("Summon暂不可用");
 				break;
-			case "time":
+			case ChatCommandKind.Time:
 				TimeCommand(array);
 				break;
-			case "cd":
+			case ChatCommandKind.Cooldown:
 				CDCommand(array);
 				break;
-			case "weather":
+			case ChatCommandKind.Weather:
 				WeatherCommand(array);
 				break;
-			case "fill":
+			case ChatCommandKind.Fill:
 				FillCommand(array);
 				break;
-			case "msg":
+			case ChatCommandKind.Message:
 				MsgCommand(array);
 				break;
-			case "kick":
+			case ChatCommandKind.Kick:
 				KickCommand(array);
 				break;
-			case "kill":
+			case ChatCommandKind.Kill:
 				KillCommand(array);
 				break;
-			case "gamerule":
+			case ChatCommandKind.GameRule:
 				GameruleCommand(array);
 				break;
-			case "win":
+			case ChatCommandKind.Win:
 				WinCommand(array);
 				break;
-			case "card":
+			case ChatCommandKind.Card:
 				CardCommand(array);
 				break;
-			case "open":
+			case ChatCommandKind.Open:
 				OpenCommand(array);
 				break;
-			case "money":
+			case ChatCommandKind.Money:
 				MoneyCommand(array);
 				break;
-			case "unlock":
+			case ChatCommandKind.Unlock:
 				UnLockCmd(array);
 				break;
-			case "create":
+			case ChatCommandKind.Create:
 				CreateCmd(array);
 				break;
 			default:

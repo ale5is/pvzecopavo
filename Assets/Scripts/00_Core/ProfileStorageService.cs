@@ -197,6 +197,47 @@ public static class ProfileStorageService
         }
     }
 
+    public static string ResolveSavedProfilePath(
+        string savedPath,
+        bool isWindowsPlayer,
+        string legacyInstallRoot,
+        string saveRoot)
+    {
+        if (IsValidProfileDirectory(savedPath, saveRoot))
+            return Path.GetFullPath(savedPath);
+
+        if (!isWindowsPlayer || string.IsNullOrWhiteSpace(savedPath))
+            return string.Empty;
+
+        try
+        {
+            string fullPath = Path.GetFullPath(savedPath);
+            string parent = Path.GetDirectoryName(fullPath);
+            if (string.IsNullOrWhiteSpace(parent) || string.IsNullOrWhiteSpace(legacyInstallRoot))
+                return string.Empty;
+
+            string legacySaveRoot = Path.GetFullPath(Path.Combine(legacyInstallRoot, "saves"));
+            string normalizedParent = Path.GetFullPath(parent);
+            if (!string.Equals(
+                normalizedParent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                legacySaveRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                System.StringComparison.OrdinalIgnoreCase))
+            {
+                return string.Empty;
+            }
+
+            string migratedProfile = Path.Combine(saveRoot, Path.GetFileName(fullPath));
+            return IsValidProfileDirectory(migratedProfile, saveRoot)
+                ? Path.GetFullPath(migratedProfile)
+                : string.Empty;
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("[GameManager] Could not map legacy profile path: " + exception.Message);
+            return string.Empty;
+        }
+    }
+
     public static string Encrypt(string data, char[] keyChars)
     {
         if (string.IsNullOrEmpty(data))

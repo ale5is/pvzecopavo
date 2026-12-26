@@ -16,7 +16,8 @@ class AndroidGLES2BuildCITests(unittest.TestCase):
         self.assertIn("const BuildTarget target = BuildTarget.Android", source)
         self.assertIn("PlayerSettings.SetGraphicsAPIs(target, new[] { GraphicsDeviceType.OpenGLES2 })", source)
         self.assertIn("PlayerSettings.colorSpace = ColorSpace.Gamma", source)
-        self.assertIn("BuildOptions.Development | BuildOptions.StrictMode", source)
+        self.assertIn("BuildOptions.StrictMode", source)
+        self.assertNotIn("BuildOptions.Development", source)
         self.assertIn("PAVOPVZ-GLES2-validation.apk", source)
 
     def test_gles2_build_restores_every_temporary_player_setting(self):

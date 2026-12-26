@@ -92,6 +92,8 @@ namespace PavoPvZ.Editor
             GraphicsDeviceType[] originalGraphicsApis = PlayerSettings.GetGraphicsAPIs(target);
             ColorSpace originalColorSpace = PlayerSettings.colorSpace;
             bool originalExportAsGoogleAndroidProject = EditorUserBuildSettings.exportAsGoogleAndroidProject;
+            MobileTextureSubtarget originalTextureSubtarget = EditorUserBuildSettings.androidBuildSubtarget;
+            AndroidETC2Fallback originalEtc2Fallback = EditorUserBuildSettings.androidETC2Fallback;
 
             try
             {
@@ -99,11 +101,13 @@ namespace PavoPvZ.Editor
                 PlayerSettings.SetGraphicsAPIs(target, new[] { GraphicsDeviceType.OpenGLES2 });
                 PlayerSettings.colorSpace = ColorSpace.Gamma;
                 EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
+                EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ETC;
+                EditorUserBuildSettings.androidETC2Fallback = AndroidETC2Fallback.Quality16Bit;
 
                 Build(
                     target,
-                    "Builds/Android/PAVOPVZ-GLES2-validation.apk",
-                    BuildOptions.Development | BuildOptions.StrictMode);
+                    "Builds/Android/Validation/PAVOPVZ-GLES2-validation.apk",
+                    BuildOptions.StrictMode);
             }
             finally
             {
@@ -112,6 +116,8 @@ namespace PavoPvZ.Editor
                 PlayerSettings.SetUseDefaultGraphicsAPIs(target, originalUseDefaultGraphicsApis);
                 PlayerSettings.colorSpace = originalColorSpace;
                 EditorUserBuildSettings.exportAsGoogleAndroidProject = originalExportAsGoogleAndroidProject;
+                EditorUserBuildSettings.androidBuildSubtarget = originalTextureSubtarget;
+                EditorUserBuildSettings.androidETC2Fallback = originalEtc2Fallback;
             }
         }
     }

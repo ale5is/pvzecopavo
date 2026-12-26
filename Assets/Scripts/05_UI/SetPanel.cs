@@ -27,7 +27,8 @@ public class SetPanel : MonoBehaviour
 
     [Header("Estado")]
     public bool isOpen;
-    public int FrameType;
+    // FrameType 0 is the default 60 FPS profile.
+    public int FrameType = 0;
     public bool is1080P = true;
     public bool is2xSpeed;
     public bool isVsync;
@@ -162,6 +163,11 @@ public class SetPanel : MonoBehaviour
         }
 
         ApplyStartupResolution();
+
+        // Apply the default (or already loaded) frame-rate preference even
+        // when the user has never created a settings file.
+        QualitySettings.vSyncCount = isVsync ? 1 : 0;
+        Application.targetFrameRate = SetFrameType(FrameType);
 
         RefreshMaximumPerformanceUI();
     }
@@ -543,49 +549,12 @@ public class SetPanel : MonoBehaviour
 
     private int SetFrameType(int frameType)
     {
-        int fps;
-
-        switch (frameType)
-        {
-            case 0:
-                fps = 60;
-                break;
-
-            case 1:
-                fps = 120;
-                break;
-
-            case 2:
-                fps = 160;
-                break;
-
-            case 3:
-                fps = 320;
-                break;
-
-            case 4:
-                fps = -1;
-                break;
-
-            case 5:
-                fps = 30;
-                break;
-
-            default:
-                FrameType = 0;
-                fps = 60;
-                break;
-        }
-
+        FrameRateOption option = FrameRateCatalog.Resolve(frameType);
+        FrameType = option.FrameType;
         if (FrameText != null)
-        {
-            FrameText.text =
-                fps == -1
-                    ? "Sin límite"
-                    : fps.ToString();
-        }
+            FrameText.text = option.Label;
 
-        return fps;
+        return option.TargetFrameRate;
     }
 
     public void RestartScene()
@@ -936,12 +905,13 @@ public class SetPanel : MonoBehaviour
         if (availableResolutions.Count == 0)
             return;
 
-        int currentIndex = FindResolutionIndex(resolutionWidth, resolutionHeight);
-        if (currentIndex < 0)
-            currentIndex = FindClosestResolutionIndex(resolutionWidth, resolutionHeight);
-
-        currentIndex = (currentIndex + direction + availableResolutions.Count) % availableResolutions.Count;
-        Vector2Int selected = availableResolutions[currentIndex];
+        if (!DisplayResolutionOptionsCatalog.TryCycle(
+            availableResolutions,
+            resolutionWidth,
+            resolutionHeight,
+            direction,
+            out Vector2Int selected))
+            return;
         resolutionWidth = selected.x;
         resolutionHeight = selected.y;
         is1080P = resolutionWidth == 1920 && resolutionHeight == 1080;
@@ -966,105 +936,14 @@ public class SetPanel : MonoBehaviour
         resolutionsInitialized = true;
         resolutionOptionsForFullscreen = isFullScreen;
         resolutionOptionsForMobile = mobile;
-        availableResolutions.Clear();
-
-        if (mobile)
-        {
-            MobileDisplayResolution.AppendOptions(availableResolutions);
-            return;
-        }
-
-        Resolution[] supported = Screen.resolutions;
-        if (supported != null)
-        {
-            for (int i = 0; i < supported.Length; i++)
-                AddResolution(supported[i].width, supported[i].height);
-        }
-
-        AddResolution(Screen.currentResolution.width, Screen.currentResolution.height);
-
-        if (!isFullScreen)
-        {
-            // Common 4:3, 16:10, 16:9 and ultrawide window sizes. The desktop
-            // bounds check in AddResolution keeps only sizes that can fit.
-            AddResolution(800, 600);
-            AddResolution(1024, 768);
-            AddResolution(1280, 720);
-            AddResolution(1280, 800);
-            AddResolution(1366, 768);
-            AddResolution(1440, 900);
-            AddResolution(1600, 900);
-            AddResolution(1680, 1050);
-            AddResolution(1920, 1080);
-            AddResolution(2560, 1080);
-            AddResolution(2560, 1440);
-            AddResolution(3440, 1440);
-            AddResolution(3840, 2160);
-        }
-
-        if (availableResolutions.Count == 0)
-        {
-            AddResolution(1280, 720);
-            AddResolution(1366, 768);
-            AddResolution(1600, 900);
-            AddResolution(1920, 1080);
-        }
-
-        availableResolutions.Sort((left, right) =>
-        {
-            int widthOrder = left.x.CompareTo(right.x);
-            return widthOrder != 0 ? widthOrder : left.y.CompareTo(right.y);
-        });
-    }
-
-    private void AddResolution(int width, int height)
-    {
-        if (width < 800 || height < 600)
-            return;
-
-        // A window cannot be larger than the current desktop work area. Keep
-        // fullscreen modes unrestricted, but avoid offering oversized window
-        // dimensions that Windows would silently clamp or clip.
-        if (!isFullScreen &&
-            (width > Screen.currentResolution.width || height > Screen.currentResolution.height))
-            return;
-
-        for (int i = 0; i < availableResolutions.Count; i++)
-        {
-            if (availableResolutions[i].x == width && availableResolutions[i].y == height)
-                return;
-        }
-
-        availableResolutions.Add(new Vector2Int(width, height));
-    }
-
-    private int FindResolutionIndex(int width, int height)
-    {
-        for (int i = 0; i < availableResolutions.Count; i++)
-        {
-            if (availableResolutions[i].x == width && availableResolutions[i].y == height)
-                return i;
-        }
-
-        return -1;
-    }
-
-    private int FindClosestResolutionIndex(int width, int height)
-    {
-        int bestIndex = 0;
-        long bestDistance = long.MaxValue;
-        for (int i = 0; i < availableResolutions.Count; i++)
-        {
-            long distance = System.Math.Abs((long)availableResolutions[i].x - width) +
-                System.Math.Abs((long)availableResolutions[i].y - height);
-            if (distance < bestDistance)
-            {
-                bestDistance = distance;
-                bestIndex = i;
-            }
-        }
-
-        return bestIndex;
+        DisplayResolutionOptionsCatalog.Build(
+            availableResolutions,
+            mobile,
+            isFullScreen,
+            Screen.resolutions,
+            new Vector2Int(Screen.currentResolution.width, Screen.currentResolution.height),
+            Screen.currentResolution.width,
+            Screen.currentResolution.height);
     }
 
     private void ApplyResolution()
@@ -1077,9 +956,12 @@ public class SetPanel : MonoBehaviour
             resolutionHeight = MobileDisplayResolution.ReferenceHeight;
         }
 
-        if (availableResolutions.Count > 0 && FindResolutionIndex(resolutionWidth, resolutionHeight) < 0)
+        if (availableResolutions.Count > 0 &&
+            DisplayResolutionOptionsCatalog.FindIndex(availableResolutions, resolutionWidth, resolutionHeight) < 0)
         {
-            Vector2Int fallback = availableResolutions[FindClosestResolutionIndex(resolutionWidth, resolutionHeight)];
+            int closestIndex = DisplayResolutionOptionsCatalog.FindClosestIndex(
+                availableResolutions, resolutionWidth, resolutionHeight);
+            Vector2Int fallback = availableResolutions[closestIndex];
             resolutionWidth = fallback.x;
             resolutionHeight = fallback.y;
         }

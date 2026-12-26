@@ -1,11 +1,10 @@
 using System.Collections.Generic;
-using System.Reflection;
 using SaveClass;
 using SocketSave;
 using UnityEngine;
 using UnityEngine.Events;
 
-public class LV : MonoBehaviour
+public partial class LV : MonoBehaviour
 {
 	public static LV Instance;
 
@@ -257,29 +256,28 @@ public class LV : MonoBehaviour
 			return;
 		}
 
-		// Resto de los niveles: se despachan por convencion de nombre "LV" + id,
-		// reemplazando el switch de 128 casos que llamaba 1 a 1 al mismo metodo.
-		MethodInfo method = GetType().GetMethod("LV" + LVId, BindingFlags.NonPublic | BindingFlags.Instance);
-		if (method != null)
+		// Compile-time references keep all built-in definitions reachable under IL2CPP.
+		try
 		{
-			try
-			{
-				method.Invoke(this, null);
-			}
-			catch (System.Exception exception)
-			{
-				Debug.LogError(
-					"[LV] Failed to initialize level " + LVId +
-					" through reflection: " + exception
-				);
-				ResetData();
-				LV10001();
-			}
+			if (BuiltInLevelMethodCatalog.TryDispatch(this, LVId))
+				return;
 		}
-		else
+		catch (System.Exception exception)
 		{
-			LV10001(); // mismo comportamiento que el "default" del switch original
+			Debug.LogError(
+				"[LV] Failed to initialize catalog level " + LVId + ": " + exception
+			);
+			ResetData();
+			LV10001();
+			return;
 		}
+
+		// Preserve the legacy fallback for custom/older payloads, but make it visible.
+		Debug.LogWarning(
+			"[LV] Level ID " + LVId +
+			" is not a built-in catalog entry; using the legacy default before applying custom data."
+		);
+		LV10001();
 	}
 
 	private void RunLv()

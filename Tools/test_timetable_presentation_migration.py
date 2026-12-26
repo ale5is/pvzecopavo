@@ -23,6 +23,7 @@ class TimetablePresentationMigrationTests(unittest.TestCase):
         cls.contract = (ROOT / "Assets/Scripts/01_Gameplay/World/ITimetableView.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/TimetableViewAdapter.cs").read_text(encoding="utf-8")
         cls.weather_port = (ROOT / "Assets/Scripts/05_UI/WeatherPresentationAdapter.cs").read_text(encoding="utf-8")
+        cls.weather_catalog = (ROOT / "Assets/Scripts/01_Gameplay/World/TimetableWeatherCatalog.cs").read_text(encoding="utf-8")
         cls.editor = (ROOT / "Assets/Editor/TimetablePresentationMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
         cls.scene = (ROOT / "Assets/Scenes/GameplayUI.unity").read_text(encoding="utf-8")
@@ -103,6 +104,21 @@ class TimetablePresentationMigrationTests(unittest.TestCase):
         self.assertIn("inactive hierarchy was enabled", self.editor)
         self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.editor)
         self.assertIn("EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)", self.editor)
+        self.assertIn("ValidateWeatherCatalogBehavior()", self.editor)
+
+    def test_weather_mapping_is_owned_by_catalog_not_timetable_controller(self):
+        self.assertIn("TimetableWeatherCatalog.ResolveCurrent", self.controller)
+        self.assertIn("TimetableWeatherCatalog.ResolveReport", self.controller)
+        self.assertNotIn("switch (type)", self.controller)
+        for weather in ("Nope", "Clear", "Rain", "Thunder", "Snow", "Wind", "Hail"):
+            with self.subTest(weather=weather):
+                self.assertIn(f"case WeatherType.{weather}:", self.weather_catalog)
+        for label in ("雷雨", "小雨", "中雨", "大雨", "小雪", "中雪", "大雪", "轻雹", "中雹", "重雹", "晴朗"):
+            with self.subTest(label=label):
+                self.assertIn(label, self.weather_catalog)
+        self.assertIn("sprites.MidRain", self.weather_catalog)
+        self.assertIn("scale <= 7 ? sprites.MidSnow : sprites.BigSnow", self.weather_catalog)
+        self.assertIn("scale <= 7 ? sprites.MidHail : sprites.BigHail", self.weather_catalog)
 
     def test_canvas_field_inventory_tracks_all_eleven_adapter_bindings(self):
         adapter_rows = [row for row in self.field_inventory if row["source_component"] == "TimetableViewAdapter"]

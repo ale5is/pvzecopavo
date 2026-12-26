@@ -1,9 +1,10 @@
 using UnityEngine;
 
 /// <summary>
-/// Keeps the game camera at its authored 16:9 framing on Android devices.
-/// Wider screens get pillar bars and narrower screens get letter bars instead
-/// of revealing additional world content outside the reference composition.
+/// Fills the complete mobile display while preserving the reference horizontal
+/// gameplay coverage. Wider screens reveal additional world width; narrower
+/// screens expand the orthographic height instead of cropping the playfield or
+/// adding black bars. The original camera size is restored on desktop.
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Camera))]
@@ -14,10 +15,13 @@ public sealed class MobileAspectCamera : MonoBehaviour
     private Camera targetCamera;
     private int lastWidth = -1;
     private int lastHeight = -1;
+    private float referenceOrthographicSize;
+    private bool hasReferenceOrthographicSize;
 
     private void Awake()
     {
         targetCamera = GetComponent<Camera>();
+        CaptureReferenceCameraSize();
         ApplyViewport();
     }
 
@@ -25,6 +29,7 @@ public sealed class MobileAspectCamera : MonoBehaviour
     {
         if (targetCamera == null)
             targetCamera = GetComponent<Camera>();
+        CaptureReferenceCameraSize();
         ApplyViewport();
     }
 
@@ -50,38 +55,38 @@ public sealed class MobileAspectCamera : MonoBehaviour
         if (!Application.isMobilePlatform || lastWidth <= 0 || lastHeight <= 0)
         {
             targetCamera.rect = new Rect(0f, 0f, 1f, 1f);
+            if (hasReferenceOrthographicSize && targetCamera.orthographic)
+                targetCamera.orthographicSize = referenceOrthographicSize;
             return;
         }
 
         float screenAspect = lastWidth / (float)lastHeight;
-        Rect viewport = CalculateViewportRect(screenAspect, TargetAspect);
-        targetCamera.rect = viewport;
-
-        if (viewport.width < 0.9999f || viewport.height < 0.9999f)
-        {
-            targetCamera.clearFlags = CameraClearFlags.SolidColor;
-            targetCamera.backgroundColor = Color.black;
-        }
+        targetCamera.rect = new Rect(0f, 0f, 1f, 1f);
+        if (hasReferenceOrthographicSize && targetCamera.orthographic)
+            targetCamera.orthographicSize = CalculateOrthographicSize(
+                referenceOrthographicSize, screenAspect, TargetAspect);
     }
 
-    public static Rect CalculateViewportRect(float screenAspect, float targetAspect)
+    private void CaptureReferenceCameraSize()
     {
-        if (float.IsNaN(screenAspect) || float.IsInfinity(screenAspect) || screenAspect <= 0f ||
+        if (targetCamera == null || !targetCamera.orthographic || hasReferenceOrthographicSize)
+            return;
+
+        referenceOrthographicSize = targetCamera.orthographicSize;
+        hasReferenceOrthographicSize = true;
+    }
+
+    public static float CalculateOrthographicSize(float referenceSize, float screenAspect, float targetAspect)
+    {
+        if (float.IsNaN(referenceSize) || float.IsInfinity(referenceSize) || referenceSize <= 0f ||
+            float.IsNaN(screenAspect) || float.IsInfinity(screenAspect) || screenAspect <= 0f ||
             float.IsNaN(targetAspect) || float.IsInfinity(targetAspect) || targetAspect <= 0f)
         {
-            return new Rect(0f, 0f, 1f, 1f);
+            return referenceSize;
         }
 
-        if (Mathf.Abs(screenAspect - targetAspect) <= 0.0001f)
-            return new Rect(0f, 0f, 1f, 1f);
-
-        if (screenAspect > targetAspect)
-        {
-            float width = targetAspect / screenAspect;
-            return new Rect((1f - width) * 0.5f, 0f, width, 1f);
-        }
-
-        float height = screenAspect / targetAspect;
-        return new Rect(0f, (1f - height) * 0.5f, 1f, height);
+        return screenAspect < targetAspect
+            ? referenceSize * targetAspect / screenAspect
+            : referenceSize;
     }
 }

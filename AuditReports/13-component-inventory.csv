@@ -6179,6 +6179,7 @@ Assets/GameObject/Sun.prefab,1730242686860875,Animation,114709867586078768,114,M
 Assets/GameObject/Sun.prefab,1730242686860875,Animation,95044625135789424,95,Animator,,
 Assets/GameObject/Sun.prefab,1730242686860875,Animation,210589667821646929,210,UnityClassID:210,,
 Assets/GameObject/Sun.prefab,1730242686860875,Animation,114372920208702427,114,MonoBehaviour,Assets/Scripts/08_Framework/Reanim2UnityAnim/UniqueMaterialController.cs,18b68b8a3931efd675d7df7cda819ae2
+Assets/GameObject/Sun.prefab,1730242686860875,Animation,4625382640085270219,114,MonoBehaviour,Assets/Scripts/00_Core/Gles2MaterialAnimationBridge.cs,fbf4b3c6a8314244ca42fd69083204df
 Assets/GameObject/Sun.prefab,1884547391421755,Light 2D,4161607090078389,4,Transform,,
 Assets/GameObject/Sun.prefab,1884547391421755,Light 2D,7796753304663091705,114,MonoBehaviour,,073797afb82c5a1438f328866b10b3f0
 Assets/GameObject/Sunflower.prefab,1002669891404536,SUNFLOWER_RIGHTPETAL7,4693062532245359,4,Transform,,
@@ -9424,9 +9425,11 @@ Assets/Scenes/Boot.unity,982973669,Canvas,982973671,114,MonoBehaviour,,0cd44c103
 Assets/Scenes/Boot.unity,982973669,Canvas,982973672,223,Canvas,,
 Assets/Scenes/Boot.unity,982973669,Canvas,982973673,224,RectTransform,,
 Assets/Scenes/Boot.unity,982973669,Canvas,982973674,114,MonoBehaviour,Assets/Scripts/00_Core/BootLoader/BootLoader.cs,12d7fd58c57286c4aa04482d41463018
+Assets/Scenes/Boot.unity,982973669,Canvas,982973675,114,MonoBehaviour,Assets/Scripts/00_Core/MobileCanvasScalerPolicy.cs,4d71398e0b878c34dba1dcd8ebef3c35
 Assets/Scenes/Boot.unity,987125981,Main Camera,987125982,81,AudioListener,,
 Assets/Scenes/Boot.unity,987125981,Main Camera,987125983,20,Camera,,
 Assets/Scenes/Boot.unity,987125981,Main Camera,987125984,4,Transform,,
+Assets/Scenes/Boot.unity,987125981,Main Camera,987125985,114,MonoBehaviour,Assets/Scripts/00_Core/MobileAspectCamera.cs,f9274b2758724ce4d889730864c3309f
 Assets/Scenes/Boot.unity,1161219030,Background,1161219031,224,RectTransform,,
 Assets/Scenes/Boot.unity,1161219030,Background,1161219032,114,MonoBehaviour,,fe87c0e1cc204ed48ad3b37840f39efc
 Assets/Scenes/Boot.unity,1161219030,Background,1161219033,222,CanvasRenderer,,
@@ -9549,6 +9552,7 @@ Assets/Scenes/CameraPresentation.unity,335,Main Camera,5183,114,MonoBehaviour,,1
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,5184,114,MonoBehaviour,,a79441f348de89743a2939f4d699eac1
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,5185,114,MonoBehaviour,Assets/Scripts/01_Gameplay/World/WeatherWorldPresentationAdapter.cs,fc06e6743b2fb5941a457ec375581d25
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,5186,114,MonoBehaviour,Assets/Scripts/01_Gameplay/World/CameraVolumePresentationAdapter.cs,82acad7a95494b14bbadad307c52e241
+Assets/Scenes/CameraPresentation.unity,335,Main Camera,5187,114,MonoBehaviour,Assets/Scripts/00_Core/MobileAspectCamera.cs,f9274b2758724ce4d889730864c3309f
 Assets/Scenes/CameraPresentation.unity,821,SeedBankOffline,5673,114,MonoBehaviour,Assets/Scripts/05_UI/SeedBank.cs,521882e2892b98f1c31eef96045ac7ba
 Assets/Scenes/CameraPresentation.unity,821,SeedBankOffline,5674,114,MonoBehaviour,Assets/Scripts/05_UI/SeedBankAuxiliaryPresentationAdapter.cs,69b42b99e0c930b45b8930268babc351
 Assets/Scenes/CameraPresentation.unity,986,ConveyorBelt,5834,114,MonoBehaviour,Assets/Scripts/05_UI/ConveyorBelt.cs,7c6c841f7fa9c9ccc71b10bdd1b001b7
@@ -10487,6 +10491,7 @@ Assets/Scenes/FrontendCatalog.unity,607,Almanac_Loader,5469,114,MonoBehaviour,As
 Assets/Scenes/FrontendCatalog.unity,680,Glowstarfruit,5543,114,MonoBehaviour,Assets/Scripts/02_StartScene/StoreGoods.cs,e73a5750d63eacf181d180fba565a0f4
 Assets/Scenes/FrontendCatalog.unity,704,CustomScence,5564,114,MonoBehaviour,Assets/Scripts/02_StartScene/CustomScence.cs,0e0eb1d106a398d453e6c45fc7140d6b
 Assets/Scenes/FrontendCatalog.unity,707,AcvmentScence,5566,114,MonoBehaviour,Assets/Scripts/05_UI/AcvmentManager.cs,d790ff077c13964cee316176e9318f6d
+Assets/Scenes/FrontendCatalog.unity,707,AcvmentScence,196580120,114,MonoBehaviour,Assets/Scripts/00_Core/AcvmentManagerPresentationAdapter.cs,99584ad994b942ae83f9467cd4293938
 Assets/Scenes/FrontendCatalog.unity,724,CustomPaper,5583,114,MonoBehaviour,Assets/Scripts/02_StartScene/CustomBtn.cs,caf0f262a9f962579d3e0b54c7fceeda
 Assets/Scenes/FrontendCatalog.unity,794,AlmanacScence,5649,114,MonoBehaviour,Assets/Scripts/02_StartScene/AlmanacScence.cs,21c378d25d6abf45cafff482a12ab649
 Assets/Scenes/FrontendCatalog.unity,795,mainmenuback_highlight,5650,114,MonoBehaviour,Assets/Scripts/05_UI/MoreGameBackButton.cs,dc0b63dce8d14ee6668991150204f349
@@ -12751,6 +12756,7 @@ Assets/Scenes/GameplayUI.unity,194762227,WindSlider,194762228,224,RectTransform,
 Assets/Scenes/GameplayUI.unity,194762227,WindSlider,194762229,114,MonoBehaviour,,67db9e8f0e2ae9c40bc1e2b64352a6b4
 Assets/Scenes/GameplayUI.unity,914,Canvas,196579825,114,MonoBehaviour,,dc42784cf147c0c48a680349fa168899
 Assets/Scenes/GameplayUI.unity,914,Canvas,196579826,114,MonoBehaviour,,0cd44c1031e13a943bb63640046fad76
+Assets/Scenes/GameplayUI.unity,914,Canvas,1776070186,114,MonoBehaviour,Assets/Scripts/00_Core/MobileCanvasScalerPolicy.cs,4d71398e0b878c34dba1dcd8ebef3c35
 Assets/Scenes/GameplayUI.unity,914,Canvas,196579827,114,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,9748ec54d7a6ba24ba61dfececd7376a
 Assets/Scenes/GameplayUI.unity,914,Canvas,196579828,114,MonoBehaviour,Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,9058301c3b7ca984ba7b6d33f65f9ee0
 Assets/Scenes/GameplayUI.unity,914,Canvas,196579829,114,MonoBehaviour,Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,d7393c2378713444a90241373789ad0b

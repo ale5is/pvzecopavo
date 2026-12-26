@@ -51,6 +51,8 @@ namespace Pavo.EditorAudit
         public static void ValidateCurrentProject()
         {
             ValidateSourceContract();
+            ValidateResolutionOptionsBehavior();
+            ValidateFrameRateCatalogBehavior();
             ValidateControllerBindingFixture();
             ValidateSavedSceneYaml();
 
@@ -152,8 +154,88 @@ namespace Pavo.EditorAudit
                 throw new InvalidOperationException("UIManager must discover the original inactive SetPanel component through its hierarchy.");
             if (!controller.Contains("OfType<ISetPanelView>()") ||
                 !controller.Contains("Expected exactly one same-object SetPanel view provider") ||
+                !controller.Contains("DisplayResolutionOptionsCatalog.Build(") ||
+                !controller.Contains("DisplayResolutionOptionsCatalog.TryCycle(") ||
+                !controller.Contains("DisplayResolutionOptionsCatalog.FindClosestIndex(") ||
+                typeof(SetPanel).GetMethod("AddResolution", flags) != null ||
+                typeof(SetPanel).GetMethod("FindResolutionIndex", flags) != null ||
+                typeof(SetPanel).GetMethod("FindClosestResolutionIndex", flags) != null ||
                 adapter.Contains("Awake(") || adapter.Contains("OnEnable("))
                 throw new InvalidOperationException("SetPanel must resolve a unique same-object provider without adding adapter lifecycle behavior.");
+        }
+
+        private static void ValidateResolutionOptionsBehavior()
+        {
+            Resolution[] supported =
+            {
+                new Resolution { width = 1920, height = 1080 },
+                new Resolution { width = 2560, height = 1440 },
+                new Resolution { width = 1280, height = 720 },
+                new Resolution { width = 640, height = 480 },
+                new Resolution { width = 1920, height = 1080 }
+            };
+            var options = new System.Collections.Generic.List<Vector2Int>();
+            DisplayResolutionOptionsCatalog.Build(
+                options, false, false, supported, new Vector2Int(1366, 768), 1920, 1080);
+
+            if (options.Count == 0 || options.Contains(new Vector2Int(2560, 1440)) ||
+                options.Contains(new Vector2Int(640, 480)) ||
+                options.FindAll(option => option == new Vector2Int(1920, 1080)).Count != 1 ||
+                options[0] != new Vector2Int(800, 600) ||
+                options[options.Count - 1] != new Vector2Int(1920, 1080))
+                throw new InvalidOperationException("Windowed resolution options must be filtered, unique and sorted.");
+
+            DisplayResolutionOptionsCatalog.Build(
+                options, false, true, supported, new Vector2Int(1920, 1080), 1920, 1080);
+            if (!options.Contains(new Vector2Int(2560, 1440)) || options.Contains(new Vector2Int(640, 480)))
+                throw new InvalidOperationException("Fullscreen resolution options must retain supported oversized modes and reject invalid dimensions.");
+
+            DisplayResolutionOptionsCatalog.Build(
+                options, true, false, null, new Vector2Int(0, 0), 1920, 1080);
+            if (options.Count != 5 || options[0] != new Vector2Int(960, 540) ||
+                options[options.Count - 1] != new Vector2Int(1920, 1080))
+                throw new InvalidOperationException("Mobile resolution choices must retain the five fixed render-scale presets.");
+
+            DisplayResolutionOptionsCatalog.Build(
+                options, false, true, null, new Vector2Int(0, 0), 1920, 1080);
+            if (options.Count != 4 || options[0] != new Vector2Int(1280, 720) ||
+                options[options.Count - 1] != new Vector2Int(1920, 1080))
+                throw new InvalidOperationException("Empty desktop mode lists must retain the legacy fallback choices.");
+
+            int exact = DisplayResolutionOptionsCatalog.FindIndex(options, 1300, 730);
+            if (exact != -1 || DisplayResolutionOptionsCatalog.FindClosestIndex(options, 1300, 730) < 0)
+                throw new InvalidOperationException("Resolution exact/nearest lookup must handle missing persisted choices.");
+
+            options.Clear();
+            options.Add(new Vector2Int(1280, 720));
+            options.Add(new Vector2Int(1366, 768));
+            options.Add(new Vector2Int(1920, 1080));
+            if (!DisplayResolutionOptionsCatalog.TryCycle(options, 1366, 768, 1, out Vector2Int next) ||
+                next != new Vector2Int(1920, 1080) ||
+                !DisplayResolutionOptionsCatalog.TryCycle(options, 1366, 768, -1, out Vector2Int previous) ||
+                previous != new Vector2Int(1280, 720) ||
+                DisplayResolutionOptionsCatalog.TryCycle(null, 1920, 1080, 1, out _))
+                throw new InvalidOperationException("Resolution navigation must wrap around and reject an empty list.");
+        }
+
+        private static void ValidateFrameRateCatalogBehavior()
+        {
+            var defaultSettings = new SaveClass.SettingSave();
+            if (defaultSettings.FrameType != 0 || defaultSettings.isCardSelector)
+                throw new InvalidOperationException("Fresh settings must default to 60 FPS and direct tap-to-place (hold selection disabled).");
+
+            int[] expectedFps = { 60, 120, 160, 320, -1, 30 };
+            for (int frameType = 0; frameType < expectedFps.Length; frameType++)
+            {
+                FrameRateOption option = FrameRateCatalog.Resolve(frameType);
+                if (option.FrameType != frameType || option.TargetFrameRate != expectedFps[frameType] ||
+                    string.IsNullOrEmpty(option.Label))
+                    throw new InvalidOperationException("Frame-rate preset changed for persisted FrameType " + frameType + ".");
+            }
+
+            FrameRateOption invalid = FrameRateCatalog.Resolve(-1);
+            if (invalid.FrameType != 0 || invalid.TargetFrameRate != 60 || invalid.Label != "60")
+                throw new InvalidOperationException("Invalid frame-rate values must normalize to the default 60 FPS preset.");
         }
 
         private static void ValidateControllerBindingFixture()

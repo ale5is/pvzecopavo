@@ -6,6 +6,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME_MANAGER = ROOT / "Assets/Scripts/00_Core/GameManager.cs"
+PROFILE_STORAGE = ROOT / "Assets/Scripts/00_Core/ProfileStorageService.cs"
 MIGRATOR = ROOT / "Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs"
 RUNNER = ROOT / "Assets/Editor/ProjectAuditRunner.cs"
 ACL_TEST = ROOT / "Tools/test_windows_storage_acl.ps1"
@@ -31,6 +32,7 @@ class WindowsSaveMigrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.game_manager = GAME_MANAGER.read_text(encoding="utf-8")
+        cls.profile_storage = PROFILE_STORAGE.read_text(encoding="utf-8")
         cls.migrator = MIGRATOR.read_text(encoding="utf-8")
         cls.runner = RUNNER.read_text(encoding="utf-8")
 
@@ -74,11 +76,13 @@ class WindowsSaveMigrationTests(unittest.TestCase):
 
     def test_legacy_last_profile_path_is_mapped_to_migrated_profile(self):
         body = method_body(self.game_manager, "private string ResolveSavedProfilePath(")
-        self.assertIn("IsValidProfileDirectory(savedPath)", body)
+        self.assertIn("ProfileStorageService.ResolveSavedProfilePath(", body)
         self.assertIn("GetLegacyWindowsInstallRoot()", body)
-        self.assertIn("Path.GetFileName(fullPath)", body)
-        self.assertIn("Path.Combine(SavePath", body)
-        self.assertIn("IsValidProfileDirectory(migratedProfile)", body)
+        resolver = method_body(self.profile_storage, "public static string ResolveSavedProfilePath(")
+        self.assertIn("IsValidProfileDirectory(savedPath, saveRoot)", resolver)
+        self.assertIn("Path.GetFileName(fullPath)", resolver)
+        self.assertIn('Path.Combine(legacyInstallRoot, "saves")', resolver)
+        self.assertIn("IsValidProfileDirectory(migratedProfile, saveRoot)", resolver)
 
     def test_startup_migrates_before_selecting_the_new_save_root(self):
         awake = method_body(self.game_manager, "private void Awake()")

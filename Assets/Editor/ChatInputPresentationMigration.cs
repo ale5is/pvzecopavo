@@ -27,6 +27,7 @@ namespace Pavo.EditorAudit
 
         public static void ValidateCurrentProject()
         {
+            ValidateCommandParserBehavior();
             ValidateSourceContract();
             ValidateSavedSceneYaml();
 
@@ -95,6 +96,8 @@ namespace Pavo.EditorAudit
                 !controller.Contains("SetInputVisible(UIManager.Instance != null && UIManager.Instance.IsChatBoxOpen);") ||
                 !controller.Contains("inputCanvasGroup.alpha = visible ? 1f : 0f;") ||
                 !controller.Contains("InputField.DeactivateInputField();") ||
+                !controller.Contains("ChatCommandParser.Parse(InputText)") ||
+                controller.Contains("switch (array[0].ToLower())") ||
                 controller.Contains("InputField.gameObject.SetActive(false)") ||
                 !adapterSource.Contains("IChatInputPresentation.InputField => inputField") ||
                 adapterSource.Contains("Awake(") || adapterSource.Contains("OnEnable("))
@@ -105,6 +108,40 @@ namespace Pavo.EditorAudit
                 Regex.IsMatch(uiManager, @"(?m)^\s*\[SerializeField\]\s+public\s+ChatInput\s+chatInput\s*;") ||
                 Regex.IsMatch(uiManager, @"(?m)^\s*\[SerializeField\]\s+public\s+GameObject\s+(?:ChatBox|OutChatBox)\s*;"))
                 throw new InvalidOperationException("UIManager must resolve ChatInput through its singleton and must not retain obsolete chat serialized bindings.");
+        }
+
+        private static void ValidateCommandParserBehavior()
+        {
+            string[] names =
+            {
+                "test", "sun", "summon", "time", "cd", "weather", "fill", "msg", "kick",
+                "kill", "gamerule", "win", "card", "open", "money", "unlock", "create"
+            };
+            ChatCommandKind[] kinds =
+            {
+                ChatCommandKind.Test, ChatCommandKind.Sun, ChatCommandKind.Summon, ChatCommandKind.Time,
+                ChatCommandKind.Cooldown, ChatCommandKind.Weather, ChatCommandKind.Fill, ChatCommandKind.Message,
+                ChatCommandKind.Kick, ChatCommandKind.Kill, ChatCommandKind.GameRule, ChatCommandKind.Win,
+                ChatCommandKind.Card, ChatCommandKind.Open, ChatCommandKind.Money, ChatCommandKind.Unlock,
+                ChatCommandKind.Create
+            };
+
+            for (int i = 0; i < names.Length; i++)
+            {
+                ParsedChatCommand parsed = ChatCommandParser.Parse("/" + names[i] + " arg");
+                if (parsed.Kind != kinds[i] || parsed.Arguments.Length != 2 ||
+                    parsed.Arguments[0] != names[i] || parsed.Arguments[1] != "arg")
+                    throw new InvalidOperationException("Slash command mapping changed for /" + names[i] + ".");
+            }
+
+            ParsedChatCommand mixedCase = ChatCommandParser.Parse("/TeSt alpha");
+            ParsedChatCommand repeatedSpaces = ChatCommandParser.Parse("/test  alpha");
+            ParsedChatCommand unknown = ChatCommandParser.Parse("/not-a-command arg");
+            ParsedChatCommand empty = ChatCommandParser.Parse("/");
+            if (mixedCase.Kind != ChatCommandKind.Test || repeatedSpaces.Arguments.Length != 3 ||
+                repeatedSpaces.Arguments[1] != string.Empty || unknown.Kind != ChatCommandKind.Unknown ||
+                empty.Kind != ChatCommandKind.Unknown)
+                throw new InvalidOperationException("Slash command casing, empty argument slots or unknown-command behavior changed.");
         }
 
         private static void ValidateSavedSceneYaml()

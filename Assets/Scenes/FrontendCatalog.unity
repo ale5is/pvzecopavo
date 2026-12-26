@@ -2698,6 +2698,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1800}
   - component: {fileID: 5566}
+  - component: {fileID: 196580120}
   m_Layer: 0
   m_Name: AcvmentScence
   m_TagString: Untagged
@@ -36977,9 +36978,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d790ff077c13964cee316176e9318f6d, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  AchivPrefab: {fileID: 1709254077376921, guid: 3b2c1e68cdeb3864e84eda924ebeb83d, type: 3}
-  EmptyIcon: {fileID: 21300000, guid: 7600825aa557c7c408d98e2e9f0dcd51, type: 2}
-  AcvIcons:
+--- !u!114 &196580120
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99584ad994b942ae83f9467cd4293938, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  achivPrefab: {fileID: 1709254077376921, guid: 3b2c1e68cdeb3864e84eda924ebeb83d, type: 3}
+  emptyIcon: {fileID: 21300000, guid: 7600825aa557c7c408d98e2e9f0dcd51, type: 2}
+  acvIcons:
   - {fileID: 21300000, guid: 98166e1528069e945b681823824e21c5, type: 2}
   - {fileID: 21300000, guid: 409d364d2107a4545b4fcb9abfb634ea, type: 2}
   - {fileID: 21300000, guid: 5a5989b1e9c8de34a94115438c13e019, type: 2}

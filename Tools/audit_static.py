@@ -521,6 +521,58 @@ def _responsibility_area(_path):
         return ("Core contracts", "Expose global-light presentation operations through a narrow runtime capability contract.")
     if _p == "00_Core/GlobalLightContextRegistry.cs":
         return ("Core scene registries", "Resolve the scene-owned global-light provider through identity-safe registration and teardown.")
+    if _p in {"00_Core/AchievementCatalog.cs", "00_Core/AchievementProgressService.cs"}:
+        return ("Core services", "Keep achievement ordering, localized copy and persisted progression rules independent from Unity presentation.")
+    if _p == "00_Core/PlantCatalog.cs":
+        return ("Core/plant catalog", "Own plant type eligibility, random-pool exclusions, GameConf prefab mappings and display names while PlantManager retains pooling and level lifecycle.")
+    if _p == "00_Core/ZombieCatalog.cs":
+        return ("Core/zombie catalog", "Own zombie weights, names, prefab/component mappings and eligibility pools while ZombieManager retains spawning, pooling and runtime lifecycle.")
+    if _p == "00_Core/CardDistributionService.cs":
+        return ("Core/card distribution", "Own deterministic normal/PvP per-player card-count allocation while LVManager retains profile lookup, multiplayer authority and seed-bank updates.")
+    if _p == "01_Gameplay/World/MapCatalog.cs":
+        return ("World/map catalog", "Own map series/type labels and GameConf prefab associations while MapManager retains map creation, spatial queries and lifecycle.")
+    if _p == "01_Gameplay/World/MapSpatialQueryService.cs":
+        return ("World/map spatial queries", "Own map containment, strict bounds, index and nearest-map calculations while MapManager retains public facades and scene lifecycle.")
+    if _p == "01_Gameplay/World/GridSpatialQueryService.cs":
+        return ("World/grid spatial queries", "Own nearest-grid, line, coordinate, column and line-height queries while MapManager retains map lookup and scene orchestration.")
+    if _p == "01_Gameplay/World/PlantSpatialQueryService.cs":
+        return ("World/plant spatial queries", "Own eligible-plant, directional target and radius/line queries while MapManager resolves the active map and retains public facades.")
+    if _p == "01_Gameplay/World/GridSelectionService.cs":
+        return ("World/grid selection", "Own directional farthest-grid and random grid candidate selection while MapManager retains map resolution and public facades.")
+    if _p == "01_Gameplay/World/ObstacleQueryService.cs":
+        return ("World/obstacle queries", "Own ordered obstacle filtering by map and strict radius while MapManager retains obstacle registry lifecycle.")
+    if _p == "00_Core/IAcvmentManagerView.cs":
+        return ("Core contracts", "Keep the gameplay achievement manager independent from Unity presentation details.")
+    if _p == "00_Core/AcvmentManagerPresentationAdapter.cs":
+        return ("UI presentation", "Own achievement row instantiation, icon binding and completion-count display outside the gameplay controller.")
+    if _p == "02_StartScene/StoreCatalog.cs":
+        return ("Store/catalog domain", "Own the 18 store offer prices, descriptions, card-slot tiers and inventory ownership checks without Unity presentation or save mutation.")
+    if _p == "02_StartScene/StorePurchaseService.cs":
+        return ("Store/purchase domain", "Apply the selected special-item or plant grant after payment while keeping profile saves and transaction feedback in StoreGoods.")
+    if _p == "01_Gameplay/World/LV.LevelMethodCatalog.cs":
+        return ("World/level content", "Keep all built-in LV definitions statically reachable through the explicit 125-ID catalog; preserve custom fallback semantics.")
+    if _p == "01_Gameplay/World/TimetableWeatherCatalog.cs":
+        return ("World/weather presentation", "Own current-weather and forecast label/icon mapping separately from Timetable view dispatch and multiplayer synchronization.")
+    if _p == "00_Core/DisplayResolutionOptionsCatalog.cs":
+        return ("Core/display settings", "Own desktop/mobile resolution option construction, filtering, ordering, nearest-choice lookup and cycling without applying settings or touching UI.")
+    if _p == "00_Core/FrameRateCatalog.cs":
+        return ("Core/display settings", "Own the stable persisted FrameType-to-FPS presets and default normalization independently from SetPanel UI labels and application.")
+    if _p == "03_Multiplayer/ChatCommandParser.cs":
+        return ("Multiplayer/command parsing", "Own slash-command tokenization and stable command-kind resolution while ChatInput retains authorization, gameplay effects, networking and error presentation.")
+    if _p == "00_Core/AudioClipCatalog.cs":
+        return ("Core/audio catalog", "Own BGM and weather AudioClip selection from AudioConf while AudioManager retains AudioSource state, fades, cross-fades and playback.")
+    if _p == "00_Core/PlantUnlockService.cs":
+        return ("Core/profile inventory", "Own plant unlock eligibility, duplicate suppression and count updates while GameManager retains UI, profile persistence and achievement side effects.")
+    if _p == "00_Core/PlantCatalog.cs":
+        return ("Core/plant catalog", "Own plant type eligibility, random-pool exclusions, GameConf prefab mappings and display names while PlantManager retains pooling and level lifecycle.")
+    if _p == "00_Core/ZombieCatalog.cs":
+        return ("Core/zombie catalog", "Own zombie weights, names, prefab/component mappings and eligibility pools while ZombieManager retains spawning, pooling and runtime lifecycle.")
+    if _p == "01_Gameplay/World/WaveTimingPolicy.cs":
+        return ("World/wave timing", "Own the pure automatic next-wave timing formula while LVManager retains wave scheduling, coroutines, UI and network coordination.")
+    if _p == "01_Gameplay/World/WaveWeightCalculator.cs":
+        return ("World/wave weights", "Own non-big-wave weight validation and summation while LVManager retains level lifecycle, spawn scheduling and error presentation.")
+    if _p == "01_Gameplay/World/WaveDurationCalculator.cs":
+        return ("World/wave timing", "Own total planned level-duration arithmetic while LVManager retains state, map lookup, error logging and the public LvTotalTime property.")
     if _p.startswith("00_Core/"):
         return ("Core/global services", "Extract startup, persistence, settings, audio and registries behind compatibility facades.")
     if _p.startswith("01_Gameplay/Plants/"):
@@ -563,6 +615,48 @@ for _r in script_rows:
     if _counts["unity-callback"]: _tags.append("Unity-callback")
     if _path == "Assets/Scripts/00_Core/IGlobalLightContext.cs": _tags.append("interface-contract")
     if _path == "Assets/Scripts/00_Core/GlobalLightContextRegistry.cs": _tags.append("scene-lifetime-registry")
+    if _path == "Assets/Scripts/01_Gameplay/World/LV.LevelMethodCatalog.cs":
+        _tags.extend(["il2cpp-preservation", "level-id-compatibility", "legacy-fallback"])
+    if _path == "Assets/Scripts/02_StartScene/StoreCatalog.cs":
+        _tags.extend(["store-pricing", "inventory-ownership", "catalog-data"])
+    if _path == "Assets/Scripts/02_StartScene/StorePurchaseService.cs":
+        _tags.extend(["purchase-grant", "inventory-mutation", "store-transaction"])
+    if _path == "Assets/Scripts/01_Gameplay/World/TimetableWeatherCatalog.cs":
+        _tags.extend(["weather-presentation", "sprite-catalog", "forecast-mapping"])
+    if _path == "Assets/Scripts/00_Core/DisplayResolutionOptionsCatalog.cs":
+        _tags.extend(["display-resolution", "mobile-render-scale", "desktop-mode"])
+    if _path == "Assets/Scripts/00_Core/FrameRateCatalog.cs":
+        _tags.extend(["frame-rate-policy", "persisted-enum", "fps-default"])
+    if _path == "Assets/Scripts/03_Multiplayer/ChatCommandParser.cs":
+        _tags.extend(["command-parser", "multiplayer-compatibility", "argument-preservation"])
+    if _path == "Assets/Scripts/00_Core/AudioClipCatalog.cs":
+        _tags.extend(["audio-catalog", "weather-audio", "bgm-mapping"])
+    if _path == "Assets/Scripts/00_Core/PlantUnlockService.cs":
+        _tags.extend(["plant-unlock", "profile-inventory", "duplicate-suppression"])
+    if _path == "Assets/Scripts/00_Core/PlantCatalog.cs":
+        _tags.extend(["plant-catalog", "plant-prefab-map", "plant-type-eligibility"])
+    if _path == "Assets/Scripts/00_Core/ZombieCatalog.cs":
+        _tags.extend(["zombie-catalog", "zombie-prefab-map", "zombie-weight-map"])
+    if _path == "Assets/Scripts/00_Core/CardDistributionService.cs":
+        _tags.extend(["card-distribution", "pvp-team-allocation", "normal-remainder-split"])
+    if _path == "Assets/Scripts/01_Gameplay/World/MapCatalog.cs":
+        _tags.extend(["map-catalog", "map-prefab-map", "map-display-labels"])
+    if _path == "Assets/Scripts/01_Gameplay/World/MapSpatialQueryService.cs":
+        _tags.extend(["map-spatial-query", "map-bounds", "nearest-map"])
+    if _path == "Assets/Scripts/01_Gameplay/World/GridSpatialQueryService.cs":
+        _tags.extend(["grid-spatial-query", "nearest-grid", "grid-column"])
+    if _path == "Assets/Scripts/01_Gameplay/World/PlantSpatialQueryService.cs":
+        _tags.extend(["plant-spatial-query", "plant-target", "plant-radius"])
+    if _path == "Assets/Scripts/01_Gameplay/World/GridSelectionService.cs":
+        _tags.extend(["grid-selection", "random-grid", "farthest-grid"])
+    if _path == "Assets/Scripts/01_Gameplay/World/ObstacleQueryService.cs":
+        _tags.extend(["obstacle-query", "obstacle-map-filter", "obstacle-radius"])
+    if _path == "Assets/Scripts/01_Gameplay/World/WaveTimingPolicy.cs":
+        _tags.extend(["wave-timing", "gameplay-policy", "clamped-formula"])
+    if _path == "Assets/Scripts/01_Gameplay/World/WaveWeightCalculator.cs":
+        _tags.extend(["wave-weight", "big-wave-exclusion", "spawn-policy"])
+    if _path == "Assets/Scripts/01_Gameplay/World/WaveDurationCalculator.cs":
+        _tags.extend(["wave-duration", "level-timing", "map-count-validation"])
     _responsibility_rows.append([
         _path, _area, _r[1], _r[2], _r[3], _r[4], _r[5], _r[6], _r[7],
         _r[8], _r[9], _r[10], _r[11], _r[12], _r[13],
@@ -586,11 +680,32 @@ write_csv("16-script-responsibility-matrix.csv", [
 # These outputs are evidence indexes for refactor planning, not a semantic C# compiler.
 _known_types_by_name = defaultdict(list)
 _source_by_path = {}
+_type_declarations_by_name = defaultdict(list)
+_type_declaration_re = re.compile(
+    r"\b(?P<modifiers>(?:(?:public|internal|private|protected|static|abstract|sealed|partial|new)\s+)*)"
+    r"(?P<kind>class|struct|interface|enum)\s+(?P<name>\w+)"
+)
 for _p in cs_files:
     _src = read(_p)
     _source_by_path[rel(_p)] = _src
-    for _kind, _name in type_re.findall(_src):
-        _known_types_by_name[_name].append(rel(_p))
+    for _match in _type_declaration_re.finditer(_src):
+        _type_declarations_by_name[_match.group("name")].append((
+            rel(_p), "partial" in _match.group("modifiers").split()
+        ))
+
+# Partial declarations are one C# type, not independent dependency targets.
+# Prefer its non-partial source file; if every declaration is partial, choose
+# one stable representative instead of multiplying every incoming edge.
+for _name, _declarations in _type_declarations_by_name.items():
+    _primary = sorted(
+        path for path, _ in _declarations
+        if Path(path).stem == _name
+    )
+    if not _primary:
+        _primary = sorted(path for path, is_partial in _declarations if not is_partial)
+    if not _primary:
+        _primary = [min(path for path, _ in _declarations)]
+    _known_types_by_name[_name].extend(_primary)
 
 def _line_at(_src, _pos):
     return _src.count("\n", 0, _pos) + 1

@@ -8,9 +8,9 @@ public sealed class MobileDisplayPolicyTests
     public static void RunBatch()
     {
         var tests = new MobileDisplayPolicyTests();
-        tests.SixteenByNineUsesTheWholeViewport();
-        tests.UltrawideScreenIsPillarboxedInsteadOfRevealingMoreWorld();
-        tests.FourByThreeScreenIsLetterboxed();
+        tests.SixteenByNineKeepsReferenceOrthographicSize();
+        tests.UltrawideKeepsFullViewportAndRevealsMoreWorld();
+        tests.FourByThreeExpandsVerticalFramingWithoutCropping();
         tests.MobileRenderScaleOptionsMapToExpectedScale(960, 540, 0.5f);
         tests.MobileRenderScaleOptionsMapToExpectedScale(1200, 675, 0.625f);
         tests.MobileRenderScaleOptionsMapToExpectedScale(1440, 810, 0.75f);
@@ -24,27 +24,30 @@ public sealed class MobileDisplayPolicyTests
     }
 
     [Test]
-    public void SixteenByNineUsesTheWholeViewport()
+    public void SixteenByNineKeepsReferenceOrthographicSize()
     {
-        Rect rect = MobileAspectCamera.CalculateViewportRect(16f / 9f, MobileAspectCamera.TargetAspect);
+        float size = MobileAspectCamera.CalculateOrthographicSize(5f, 16f / 9f, MobileAspectCamera.TargetAspect);
 
-        AssertRect(rect, 0f, 0f, 1f, 1f);
+        AssertSize(size, 5f);
     }
 
     [Test]
-    public void UltrawideScreenIsPillarboxedInsteadOfRevealingMoreWorld()
+    public void UltrawideKeepsFullViewportAndRevealsMoreWorld()
     {
-        Rect rect = MobileAspectCamera.CalculateViewportRect(20f / 9f, MobileAspectCamera.TargetAspect);
+        float size = MobileAspectCamera.CalculateOrthographicSize(5f, 20f / 9f, MobileAspectCamera.TargetAspect);
 
-        AssertRect(rect, 0.1f, 0f, 0.8f, 1f);
+        // The camera rect remains full-screen; retaining the reference height
+        // reveals more horizontal world instead of pillarboxing the display.
+        AssertSize(size, 5f);
     }
 
     [Test]
-    public void FourByThreeScreenIsLetterboxed()
+    public void FourByThreeExpandsVerticalFramingWithoutCropping()
     {
-        Rect rect = MobileAspectCamera.CalculateViewportRect(4f / 3f, MobileAspectCamera.TargetAspect);
+        float expected = 5f * (16f / 9f) / (4f / 3f);
+        float size = MobileAspectCamera.CalculateOrthographicSize(5f, 4f / 3f, MobileAspectCamera.TargetAspect);
 
-        AssertRect(rect, 0f, 0.125f, 1f, 0.75f);
+        AssertSize(size, expected);
     }
 
     [TestCase(960, 540, 0.5f)]
@@ -101,11 +104,8 @@ public sealed class MobileDisplayPolicyTests
         Assert.That(MobileDisplayResolution.FormatLabel(1f), Is.EqualTo("100%"));
     }
 
-    private static void AssertRect(Rect actual, float x, float y, float width, float height)
+    private static void AssertSize(float actual, float expected)
     {
-        Assert.That(actual.x, Is.EqualTo(x).Within(0.0001f));
-        Assert.That(actual.y, Is.EqualTo(y).Within(0.0001f));
-        Assert.That(actual.width, Is.EqualTo(width).Within(0.0001f));
-        Assert.That(actual.height, Is.EqualTo(height).Within(0.0001f));
+        Assert.That(actual, Is.EqualTo(expected).Within(0.0001f));
     }
 }

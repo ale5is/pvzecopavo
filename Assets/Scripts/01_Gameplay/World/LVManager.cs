@@ -1025,71 +1025,12 @@ public class LVManager : MonoBehaviour
         List<string> players,
         List<int> cardNums)
     {
-        int cardNum =
-            PvPSelector.Instance.CardNum;
-
-        int redCount =
-            PvPSelector.Instance.RedTeamNames.Count;
-
-        int blueCount =
-            PvPSelector.Instance.BlueTeamNames.Count;
-
-        int redBase =
-            redCount > 0
-                ? cardNum / redCount
-                : 0;
-
-        int redExtra =
-            redCount > 0
-                ? cardNum % redCount
-                : 0;
-
-        int blueBase =
-            blueCount > 0
-                ? cardNum / blueCount
-                : 0;
-
-        int blueExtra =
-            blueCount > 0
-                ? cardNum % blueCount
-                : 0;
-
-        bool redAssigned = false;
-        bool blueAssigned = false;
-
-        foreach (string player in players)
-        {
-            if (
-                PvPSelector.Instance.RedTeamNames
-                    .Contains(player)
-            )
-            {
-                cardNums.Add(
-                    redAssigned
-                        ? redBase
-                        : redBase + redExtra
-                );
-
-                redAssigned = true;
-            }
-            else if (
-                PvPSelector.Instance.BlueTeamNames
-                    .Contains(player)
-            )
-            {
-                cardNums.Add(
-                    blueAssigned
-                        ? blueBase
-                        : blueBase + blueExtra
-                );
-
-                blueAssigned = true;
-            }
-            else
-            {
-                cardNums.Add(0);
-            }
-        }
+        int cardNum = PvPSelector.Instance.CardNum;
+        cardNums.AddRange(CardDistributionService.CalculatePvpCardCounts(
+            players,
+            PvPSelector.Instance.RedTeamNames,
+            PvPSelector.Instance.BlueTeamNames,
+            cardNum));
 
         seedBankContext.CardNum = 0;
 
@@ -1140,24 +1081,12 @@ public class LVManager : MonoBehaviour
             return;
         }
 
-        List<int> slots =
-            new List<int>(cardNum);
-
-        for (int i = 0; i < cardNum; i++)
-            slots.Add(0);
-
-        List<List<int>> split =
-            MyTool.SplitByNumberOfLists(
-                slots,
-                players.Count
-            );
-
-        foreach (List<int> list in split)
-            cardNums.Add(list.Count);
+        List<int> distributedCounts = CardDistributionService.CalculateNormalCardCounts(cardNum, players.Count);
+        cardNums.AddRange(distributedCounts);
 
         seedBankContext.CardNum =
-            split.Count > 0
-                ? split[0].Count
+            distributedCounts.Count > 0
+                ? distributedCounts[0]
                 : 0;
     }
 
@@ -2193,39 +2122,24 @@ public class LVManager : MonoBehaviour
             return;
         }
 
-        int waveCount = LV.Instance.Weights[0].Count;
         int mapCount = MapManager.Instance.mapList.Count;
-        if (LV.Instance.Weights.Count < mapCount)
+        WaveDurationCalculationResult result = WaveDurationCalculator.Calculate(
+            CurrSubLv,
+            LV.Instance.SetupTime.y,
+            LV.Instance.Weights,
+            LV.Instance.BigWaveNum,
+            mapCount,
+            LV.Instance.NextWaveLossTime);
+
+        if (!result.IsValid)
         {
-            Debug.LogError("LVManager: level weights do not contain an entry for every active map.");
+            if (!string.IsNullOrEmpty(result.Error))
+                Debug.LogError(result.Error);
             LvTotalTime = 0;
             return;
         }
 
-        for (int i = 0; i < mapCount; i++)
-        {
-            if (LV.Instance.Weights[i] == null || LV.Instance.Weights[i].Count < waveCount)
-            {
-                Debug.LogError("LVManager: a level weight row is null or shorter than the first row.");
-                LvTotalTime = 0;
-                return;
-            }
-        }
-
-        int totalTime = CurrSubLv == 0 ? (int)LV.Instance.SetupTime.y : 0;
-        totalTime += LV.Instance.BigWaveNum != null ? LV.Instance.BigWaveNum.Count * 4 : 0;
-        totalTime += waveCount * 5;
-
-        for (int i = 0; i < waveCount; i++)
-        {
-            List<int> weights = new List<int>();
-            for (int j = 0; j < mapCount; j++)
-                weights.Add(LV.Instance.Weights[j][i]);
-
-            totalTime += GetAutoTime(weights);
-        }
-
-        LvTotalTime = totalTime;
+        LvTotalTime = result.TotalTime;
     }
 
     private IEnumerator WaitTimeDo(
@@ -2253,41 +2167,12 @@ public class LVManager : MonoBehaviour
 
     public void SumWeight()
     {
-        if (LV.Instance == null ||
-            LV.Instance.Weights == null ||
-            LV.Instance.Weights.Count == 0 ||
-            LV.Instance.Weights[0] == null ||
-            LV.Instance.BigWaveNum == null)
-        {
-            AllWeight = 0;
-            return;
-        }
-
-        int waveCount = LV.Instance.Weights[0].Count;
-        for (int i = 0; i < LV.Instance.Weights.Count; i++)
-        {
-            if (LV.Instance.Weights[i] == null || LV.Instance.Weights[i].Count < waveCount)
-            {
-                Debug.LogError("LVManager: invalid level weight row; total weight was reset.");
-                AllWeight = 0;
-                return;
-            }
-        }
-
-        AllWeight = 0;
-        int bigWave = 0;
-        for (int i = 0; i < waveCount; i++)
-        {
-            if (bigWave < LV.Instance.BigWaveNum.Count &&
-                i == LV.Instance.BigWaveNum[bigWave])
-            {
-                bigWave++;
-                continue;
-            }
-
-            for (int j = 0; j < LV.Instance.Weights.Count; j++)
-                AllWeight += Mathf.Max(0, LV.Instance.Weights[j][i]);
-        }
+        WaveWeightCalculationResult result = WaveWeightCalculator.Calculate(
+            LV.Instance != null ? LV.Instance.Weights : null,
+            LV.Instance != null ? LV.Instance.BigWaveNum : null);
+        AllWeight = result.TotalWeight;
+        if (!string.IsNullOrEmpty(result.Error))
+            Debug.LogError(result.Error);
     }
 
     public void SpawnBooty(
@@ -3108,32 +2993,10 @@ public class LVManager : MonoBehaviour
         AutoNextWaveCoroutine =
             StartCoroutine(
                 AutoNextWave(
-                    GetAutoTime(waveWeights) +
+                    WaveTimingPolicy.CalculateAutoTime(waveWeights, LV.Instance.NextWaveLossTime) +
                     spawnTime
                 )
             );
     }
 
-    private int GetAutoTime(
-        List<int> waveWeights)
-    {
-        int totalWeight = 0;
-
-        foreach (int weight in waveWeights)
-            totalWeight += weight;
-
-        totalWeight +=
-            totalWeight / 2 +
-            LV.Instance.NextWaveLossTime;
-
-        return Mathf.Clamp(
-            Mathf.Max(
-                totalWeight,
-                50 +
-                LV.Instance.NextWaveLossTime
-            ),
-            10,
-            85
-        );
-    }
 }

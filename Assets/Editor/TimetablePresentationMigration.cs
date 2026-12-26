@@ -54,6 +54,7 @@ namespace Pavo.EditorAudit
         public static void ValidateCurrentProject()
         {
             ValidateSourceContract();
+            ValidateWeatherCatalogBehavior();
             ValidateBindingFixture();
             ValidateSavedSceneYaml();
 
@@ -134,6 +135,8 @@ namespace Pavo.EditorAudit
                 !controller.Contains("view.SetCurrentWeather(") ||
                 !controller.Contains("view.SetWeatherReport(") ||
                 !controller.Contains("view.SetTemperature(") ||
+                !controller.Contains("TimetableWeatherCatalog.ResolveCurrent(") ||
+                !controller.Contains("TimetableWeatherCatalog.ResolveReport(") ||
                 !adapter.Contains("MonoBehaviour, ITimetableView") ||
                 !weatherPort.Contains("public void UpdateTime(int time)") ||
                 !weatherPort.Contains("timetable.UpdateTime(time)") ||
@@ -145,6 +148,123 @@ namespace Pavo.EditorAudit
             {
                 if (typeof(Timetable).GetMethod(method, flags) == null)
                     throw new InvalidOperationException("Timetable compatibility method was removed: " + method);
+            }
+        }
+
+        private static void ValidateWeatherCatalogBehavior()
+        {
+            NormalSpriteCatalog sprites = ScriptableObject.CreateInstance<NormalSpriteCatalog>();
+            Texture2D texture = new Texture2D(1, 1);
+            Sprite[] icons = new Sprite[13];
+            try
+            {
+                for (int i = 0; i < icons.Length; i++)
+                    icons[i] = Sprite.Create(texture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f));
+
+                sprites.NoWeather = icons[0];
+                sprites.Clear = icons[1];
+                sprites.SmallRain = icons[2];
+                sprites.MidRain = icons[3];
+                sprites.BigRain = icons[4];
+                sprites.ThunderRain = icons[5];
+                sprites.SmallSnow = icons[6];
+                sprites.MidSnow = icons[7];
+                sprites.BigSnow = icons[8];
+                sprites.SmallHail = icons[9];
+                sprites.MidHail = icons[10];
+                sprites.BigHail = icons[11];
+                sprites.Wind = icons[12];
+
+                var state = new TimetableWeatherStateFixture();
+                AssertCurrentWeather(state, sprites, "雷雨", icons[5], true, 8, 8, 3);
+                AssertCurrentWeather(state, sprites, "小雨", icons[2], false, 1, 0, 0);
+                AssertCurrentWeather(state, sprites, "中雨", icons[3], false, 5, 0, 0);
+                AssertCurrentWeather(state, sprites, "大雨", icons[3], false, 8, 0, 0);
+                AssertCurrentWeather(state, sprites, "小雪", icons[6], false, 0, 1, 0);
+                AssertCurrentWeather(state, sprites, "中雪", icons[7], false, 0, 5, 0);
+                AssertCurrentWeather(state, sprites, "大雪", icons[8], false, 0, 8, 0);
+                AssertCurrentWeather(state, sprites, "轻雹", icons[9], false, 0, 0, 1);
+                AssertCurrentWeather(state, sprites, "中雹", icons[10], false, 0, 0, 5);
+                AssertCurrentWeather(state, sprites, "重雹", icons[11], false, 0, 0, 8);
+                AssertCurrentWeather(state, sprites, "晴朗", icons[1], false, 0, 0, 0);
+
+                AssertWeatherReport(WeatherType.Nope, 0, sprites, icons[0], "", true);
+                AssertWeatherReport(WeatherType.Clear, 0, sprites, icons[1], "", true);
+                AssertWeatherReport(WeatherType.Rain, 4, sprites, icons[2], "", true);
+                AssertWeatherReport(WeatherType.Rain, 5, sprites, icons[3], "", true);
+                AssertWeatherReport(WeatherType.Thunder, 0, sprites, icons[5], "", true);
+                AssertWeatherReport(WeatherType.Snow, 4, sprites, icons[6], "", true);
+                AssertWeatherReport(WeatherType.Snow, 5, sprites, icons[7], "", true);
+                AssertWeatherReport(WeatherType.Snow, 8, sprites, icons[8], "", true);
+                AssertWeatherReport(WeatherType.Wind, 9, sprites, icons[12], "9", true);
+                AssertWeatherReport(WeatherType.Hail, 4, sprites, icons[9], "", true);
+                AssertWeatherReport(WeatherType.Hail, 5, sprites, icons[10], "", true);
+                AssertWeatherReport(WeatherType.Hail, 8, sprites, icons[11], "", true);
+                AssertWeatherReport((WeatherType)99, 1, sprites, null, "", false);
+
+                CurrentWeatherPresentation empty = TimetableWeatherCatalog.ResolveCurrent(null, sprites);
+                if (empty.Label != null || empty.Icon != null || empty.WindText != null)
+                    throw new InvalidOperationException("Null weather state must produce an empty current-weather presentation.");
+            }
+            finally
+            {
+                foreach (Sprite icon in icons)
+                {
+                    if (icon != null)
+                        UnityEngine.Object.DestroyImmediate(icon);
+                }
+                UnityEngine.Object.DestroyImmediate(texture);
+                UnityEngine.Object.DestroyImmediate(sprites);
+            }
+        }
+
+        private static void AssertCurrentWeather(
+            TimetableWeatherStateFixture state,
+            NormalSpriteCatalog sprites,
+            string expectedLabel,
+            Sprite expectedIcon,
+            bool thunder,
+            int rain,
+            int snow,
+            int hail)
+        {
+            state.IsThunder = thunder;
+            state.RainScale = rain;
+            state.SnowScale = snow;
+            state.HailScale = hail;
+            state.WindScale = 3;
+            CurrentWeatherPresentation result = TimetableWeatherCatalog.ResolveCurrent(state, sprites);
+            if (result.Label != expectedLabel || result.Icon != expectedIcon || result.WindText != "3")
+                throw new InvalidOperationException("Current weather mapping changed for " + expectedLabel + ".");
+        }
+
+        private static void AssertWeatherReport(
+            WeatherType type,
+            int scale,
+            NormalSpriteCatalog sprites,
+            Sprite expectedIcon,
+            string expectedText,
+            bool expectedUpdateIcon)
+        {
+            WeatherReportPresentation result = TimetableWeatherCatalog.ResolveReport(type, scale, sprites);
+            if (result.Icon != expectedIcon || result.Text != expectedText || result.UpdateIcon != expectedUpdateIcon)
+                throw new InvalidOperationException("Weather forecast mapping changed for " + type + " at scale " + scale + ".");
+        }
+
+        private sealed class TimetableWeatherStateFixture : IWeatherStateProvider
+        {
+            public int RainScale { get; set; }
+            public int SnowScale { get; set; }
+            public int HailScale { get; set; }
+            public int WindScale { get; set; }
+            public bool IsThunder { get; set; }
+            public int Time { get; set; }
+            public bool WindTowardRight { get; set; }
+
+            public bool TryGetCurrentTemperature(out float temperature)
+            {
+                temperature = 0f;
+                return false;
             }
         }
 

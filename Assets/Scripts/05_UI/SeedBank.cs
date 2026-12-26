@@ -45,7 +45,9 @@ public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBank
     private int currOrderNum = 14;
 
     public bool IsCdDown;
-    public bool CardSelector = true;
+    // The hold-to-select behavior is an opt-in accessibility/control preference.
+    // Keep direct tap-to-place as the default on fresh profiles and installs.
+    public bool CardSelector = false;
 
     bool IPlantCardSeedBankContext.CardSelector => CardSelector;
     bool IPlantCardSeedBankContext.IsNoCooldown => isNoCD;

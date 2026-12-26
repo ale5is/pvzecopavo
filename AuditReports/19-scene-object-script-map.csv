@@ -22,9 +22,11 @@ Assets/Scenes/Boot.unity,982973669,Canvas,982973669,Canvas,0,0,MonoBehaviour,,1,
 Assets/Scenes/Boot.unity,982973669,Canvas,982973669,Canvas,0,0,Canvas,,1,5
 Assets/Scenes/Boot.unity,982973669,Canvas,982973669,Canvas,0,0,RectTransform,,1,5
 Assets/Scenes/Boot.unity,982973669,Canvas,982973669,Canvas,0,0,MonoBehaviour,Assets/Scripts/00_Core/BootLoader/BootLoader.cs,1,5
+Assets/Scenes/Boot.unity,982973669,Canvas,982973669,Canvas,0,0,MonoBehaviour,Assets/Scripts/00_Core/MobileCanvasScalerPolicy.cs,1,5
 Assets/Scenes/Boot.unity,987125981,Main Camera,987125981,Main Camera,0,0,AudioListener,,1,0
 Assets/Scenes/Boot.unity,987125981,Main Camera,987125981,Main Camera,0,0,Camera,,1,0
 Assets/Scenes/Boot.unity,987125981,Main Camera,987125981,Main Camera,0,0,Transform,,1,0
+Assets/Scenes/Boot.unity,987125981,Main Camera,987125981,Main Camera,0,0,MonoBehaviour,Assets/Scripts/00_Core/MobileAspectCamera.cs,1,0
 Assets/Scenes/Boot.unity,982973669,Canvas,1161219030,Background,3,1716867506,RectTransform,,1,5
 Assets/Scenes/Boot.unity,982973669,Canvas,1161219030,Background,3,1716867506,MonoBehaviour,,1,5
 Assets/Scenes/Boot.unity,982973669,Canvas,1161219030,Background,3,1716867506,CanvasRenderer,,1,5
@@ -63,6 +65,7 @@ Assets/Scenes/CameraPresentation.unity,335,Main Camera,335,Main Camera,0,0,MonoB
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,335,Main Camera,0,0,MonoBehaviour,,1,0
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,335,Main Camera,0,0,MonoBehaviour,Assets/Scripts/01_Gameplay/World/WeatherWorldPresentationAdapter.cs,1,0
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,335,Main Camera,0,0,MonoBehaviour,Assets/Scripts/01_Gameplay/World/CameraVolumePresentationAdapter.cs,1,0
+Assets/Scenes/CameraPresentation.unity,335,Main Camera,335,Main Camera,0,0,MonoBehaviour,Assets/Scripts/00_Core/MobileAspectCamera.cs,1,0
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,369,SlotMachine_base,3,1796,Transform,,1,0
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,369,SlotMachine_base,3,1796,SpriteRenderer,,1,0
 Assets/Scenes/CameraPresentation.unity,335,Main Camera,384,Card1sub,3,1665,Transform,,1,0
@@ -558,6 +561,7 @@ Assets/Scenes/FrontendCatalog.unity,704,CustomScence,704,CustomScence,0,0,Transf
 Assets/Scenes/FrontendCatalog.unity,704,CustomScence,704,CustomScence,0,0,MonoBehaviour,Assets/Scripts/02_StartScene/CustomScence.cs,1,0
 Assets/Scenes/FrontendCatalog.unity,707,AcvmentScence,707,AcvmentScence,0,0,Transform,,1,0
 Assets/Scenes/FrontendCatalog.unity,707,AcvmentScence,707,AcvmentScence,0,0,MonoBehaviour,Assets/Scripts/05_UI/AcvmentManager.cs,1,0
+Assets/Scenes/FrontendCatalog.unity,707,AcvmentScence,707,AcvmentScence,0,0,MonoBehaviour,Assets/Scripts/00_Core/AcvmentManagerPresentationAdapter.cs,1,0
 Assets/Scenes/FrontendCatalog.unity,1357,StartScenes,713,ZOMBIE_HAND_FINGER2_2,3,1581,Transform,,1,0
 Assets/Scenes/FrontendCatalog.unity,1357,StartScenes,713,ZOMBIE_HAND_FINGER2_2,3,1581,SpriteRenderer,,1,0
 Assets/Scenes/FrontendCatalog.unity,1357,StartScenes,716,ZOMBIE_HAND_ROCK4(rock4.2),3,1581,Transform,,1,0
@@ -2883,6 +2887,7 @@ Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,RectTransform,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/00_Core/UIManager.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,,1,5
+Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/00_Core/MobileCanvasScalerPolicy.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/03_Multiplayer/OnlineNetcode/MultiplayerUI.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs,1,5
 Assets/Scenes/GameplayUI.unity,914,Canvas,914,Canvas,0,0,MonoBehaviour,Assets/Scripts/05_UI/WeatherPresentationAdapter.cs,1,5

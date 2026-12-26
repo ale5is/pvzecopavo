@@ -164,40 +164,11 @@ public class GameManager : MonoBehaviour
 
     private string ResolveSavedProfilePath(string savedPath)
     {
-        if (IsValidProfileDirectory(savedPath))
-            return Path.GetFullPath(savedPath);
-
-        if (!IsWindowsPlayer || string.IsNullOrWhiteSpace(savedPath))
-            return string.Empty;
-
-        try
-        {
-            string fullPath = Path.GetFullPath(savedPath);
-            string parent = Path.GetDirectoryName(fullPath);
-            string legacyRoot = GetLegacyWindowsInstallRoot();
-            if (string.IsNullOrWhiteSpace(parent) || string.IsNullOrWhiteSpace(legacyRoot))
-                return string.Empty;
-
-            string legacySaveRoot = Path.GetFullPath(Path.Combine(legacyRoot, "saves"));
-            string normalizedParent = Path.GetFullPath(parent);
-            if (!string.Equals(
-                normalizedParent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
-                legacySaveRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
-                System.StringComparison.OrdinalIgnoreCase))
-            {
-                return string.Empty;
-            }
-
-            string migratedProfile = Path.Combine(SavePath, Path.GetFileName(fullPath));
-            return IsValidProfileDirectory(migratedProfile)
-                ? Path.GetFullPath(migratedProfile)
-                : string.Empty;
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogWarning("[GameManager] Could not map legacy profile path: " + exception.Message);
-            return string.Empty;
-        }
+        return ProfileStorageService.ResolveSavedProfilePath(
+            savedPath,
+            IsWindowsPlayer,
+            GetLegacyWindowsInstallRoot(),
+            SavePath);
     }
 
     public static string Encrypt(string data)
@@ -998,33 +969,16 @@ public class GameManager : MonoBehaviour
     public void AddNewPlant(
         PlantType plantType)
     {
-        if (LocalPlayerSave == null)
+        PlantUnlockResult result = PlantUnlockService.TryUnlock(LocalPlayerSave, plantType);
+        if (!result.Unlocked)
             return;
-
-        if (LocalPlayerSave.UnlockedPlants == null)
-            LocalPlayerSave.UnlockedPlants = new List<PlantType>();
-
-        if (plantType == PlantType.Nope ||
-            plantType == PlantType.MoonTombStone ||
-            plantType == PlantType.RepeaterReverse ||
-            plantType == PlantType.ExplodeNut ||
-            plantType == PlantType.HugeNut ||
-            LocalPlayerSave.UnlockedPlants.Contains(
-                plantType))
-        {
-            return;
-        }
-
-        LocalPlayerSave.UnlockedPlants.Add(
-            plantType
-        );
 
         if (UIManager.Instance != null && UIManager.Instance.ChooserPresentation != null)
             UIManager.Instance.ChooserPresentation.UnlockPlantCard(plantType);
 
         SaveUserInfo();
 
-        if (LocalPlayerSave.UnlockedPlants.Count >= 49 &&
+        if (result.UnlockedCount >= 49 &&
             AcvmentManager.Instance != null)
         {
             AcvmentManager.Instance.GetAchievement(
@@ -1043,18 +997,7 @@ public class GameManager : MonoBehaviour
         if (currentSeries == 0 || series != currentSeries)
             LoadLvInfo(series);
 
-        List<LvSave> targetSaves = LevelProgressStore.GetSaves(CurrLvSeries, LVid);
-        if (targetSaves == null)
-            return null;
-
-        for (int i = 0; i < targetSaves.Count; i++)
-        {
-            LvSave save = targetSaves[i];
-            if (save != null && save.LvId == LVid)
-                return save;
-        }
-
-        return null;
+        return LevelProgressStore.FindSave(CurrLvSeries, LVid);
     }
 
     public void LoadLvInfo(int SeriesId)

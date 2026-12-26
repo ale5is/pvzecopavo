@@ -60,6 +60,16 @@ class ProfileStorageServiceTests(unittest.TestCase):
         self.assertIn("Directory.Exists(profilePath)", body)
         self.assertIn("StringComparison.OrdinalIgnoreCase", body)
 
+    def test_saved_profile_path_resolution_is_owned_by_storage_service(self):
+        wrapper = method_body(GAME_MANAGER, "private string ResolveSavedProfilePath(")
+        self.assertIn("ProfileStorageService.ResolveSavedProfilePath(", wrapper)
+        resolver = method_body(SERVICE, "public static string ResolveSavedProfilePath(")
+        self.assertIn("IsValidProfileDirectory(savedPath, saveRoot)", resolver)
+        self.assertIn('Path.Combine(legacyInstallRoot, "saves")', resolver)
+        self.assertIn("StringComparison.OrdinalIgnoreCase", resolver)
+        self.assertIn("Path.GetFileName(fullPath)", resolver)
+        self.assertIn("IsValidProfileDirectory(migratedProfile, saveRoot)", resolver)
+
     def test_profile_recovery_checks_canonical_backup_and_legacy_names(self):
         body = method_body(SERVICE, "public static bool TryReadUserProfile(")
         self.assertIn("canonicalFile + \".bak\"", body)
@@ -75,6 +85,8 @@ class ProfileStorageServiceTests(unittest.TestCase):
             "Legacy profile filename recovery failed.",
             "Profile storage accepted a directory outside the managed save root.",
             "Profile encryption/decryption round-trip failed.",
+            "Legacy Windows profile path did not map to the migrated save root.",
+            "Legacy Windows profile resolver accepted a path outside the legacy saves root.",
         ):
             with self.subTest(case=case):
                 self.assertIn(case, EDITOR_TEST)

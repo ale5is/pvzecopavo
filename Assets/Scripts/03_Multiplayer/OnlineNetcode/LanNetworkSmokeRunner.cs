@@ -60,6 +60,11 @@ public sealed class LanNetworkSmokeRunner : MonoBehaviour
         if (bootstrapStarted)
             return;
 
+        // Relay uses the same isolated-profile contract but a dedicated
+        // two-process runner. Do not start the LAN runner for that invocation.
+        if (arguments.Any(argument => string.Equals(argument, "--pavo-relay-smoke", StringComparison.Ordinal)))
+            return;
+
         if (!LanNetworkSmokeOptions.TryBeginBootstrap(
                 arguments, out LanNetworkSmokeOptions options, out string parseError))
         {
@@ -616,7 +621,7 @@ public sealed class LanNetworkSmokeRunner : MonoBehaviour
             " server=" + networkManager.IsServer);
     }
 
-    private static bool ValidateIsolatedDirectories(LanNetworkSmokeOptions options, out string error)
+    internal static bool ValidateIsolatedDirectories(LanNetworkSmokeOptions options, out string error)
     {
         error = null;
         try

@@ -5,10 +5,10 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 /// <summary>
-/// Android cannot reliably switch the physical display mode from an app.
-/// The mobile resolution control therefore changes URP's internal render scale
-/// while keeping the device output and the 16:9 game framing unchanged.
-/// The existing saved width/height fields store these reference scale choices.
+/// Android owns the physical panel mode. The mobile resolution control therefore
+/// changes URP's internal render scale (the game's effective render resolution)
+/// while keeping the native display mode and 16:9 game framing unchanged. The
+/// saved width/height fields store these reference render-resolution choices.
 /// </summary>
 public static class MobileDisplayResolution
 {

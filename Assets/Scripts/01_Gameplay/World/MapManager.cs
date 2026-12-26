@@ -43,53 +43,12 @@ public class MapManager : MonoBehaviour
 
 	public string MapSeriesName(MapSeries type)
 	{
-		string result = "";
-		switch (type)
-		{
-		case MapSeries.Yard:
-			result = "庭院";
-			break;
-		case MapSeries.Swamp:
-			result = "沼泽";
-			break;
-		case MapSeries.CustomYard:
-			result = "自定义庭院";
-			break;
-		}
-		return result;
+		return MapCatalog.GetSeriesName(type);
 	}
 
 	public string MapTypeName(MapType type)
 	{
-		string result = "";
-		switch (type)
-		{
-		case MapType.FrontYard:
-			result = "前院";
-			break;
-		case MapType.BackYard:
-			result = "后院";
-			break;
-		case MapType.Roof:
-			result = "屋顶";
-			break;
-		case MapType.FrontSwamp:
-			result = "沼泽前院";
-			break;
-		case MapType.BackSwamp:
-			result = "沼泽后院";
-			break;
-		case MapType.Basement:
-			result = "沼泽地下";
-			break;
-		case MapType.PvPYard:
-			result = "对战前院";
-			break;
-		case MapType.CustomYard:
-			result = "自定义庭院";
-			break;
-		}
-		return result;
+		return MapCatalog.GetTypeName(type);
 	}
 
 	public GameObject GetMapPrefab(MapType type)
@@ -99,36 +58,7 @@ public class MapManager : MonoBehaviour
 			Debug.LogError("[MapManager] Cannot resolve map prefab because GameManager or GameConf is missing.");
 			return null;
 		}
-
-		GameObject result = null;
-		switch (type)
-		{
-		case MapType.FrontYard:
-			result = GameManager.Instance.GameConf.FrontYard;
-			break;
-		case MapType.BackYard:
-			result = GameManager.Instance.GameConf.BackYard;
-			break;
-		case MapType.Roof:
-			result = GameManager.Instance.GameConf.Roof;
-			break;
-		case MapType.FrontSwamp:
-			result = GameManager.Instance.GameConf.FrontSwamp;
-			break;
-		case MapType.BackSwamp:
-			result = GameManager.Instance.GameConf.BackSwamp;
-			break;
-		case MapType.Basement:
-			result = GameManager.Instance.GameConf.BackSwamp;
-			break;
-		case MapType.PvPYard:
-			result = GameManager.Instance.GameConf.PvPYard;
-			break;
-		case MapType.CustomYard:
-			result = GameManager.Instance.GameConf.CustomYard;
-			break;
-		}
-		return result;
+		return MapCatalog.GetPrefab(GameManager.Instance.GameConf, type);
 	}
 
 	public void ResetScence()
@@ -581,110 +511,32 @@ public void CreatePortal(int num, int type)
 
 	public List<Obstacle> GetAllObstacle(MapBase map)
 	{
-		List<Obstacle> list = new List<Obstacle>();
-		if (map == null || obstacles == null)
-			return list;
-		for (int i = 0; i < obstacles.Count; i++)
-		{
-			if (obstacles[i] != null && obstacles[i].CurrMap == map)
-			{
-				list.Add(obstacles[i]);
-			}
-		}
-		return list;
+		return ObstacleQueryService.GetAllOnMap(obstacles, map);
 	}
 
 	public List<Obstacle> GetAroundObstacle(Vector2 pos, float dis)
 	{
-		List<Obstacle> result = new List<Obstacle>();
-		if (obstacles == null || dis <= 0f)
-			return result;
-
-		float maxSqrDistance = dis * dis;
-		for (int i = 0; i < obstacles.Count; i++)
-		{
-			Obstacle obstacle = obstacles[i];
-			if (obstacle == null)
-				continue;
-
-			Vector2 obstaclePosition = obstacle.transform.position;
-			if ((pos - obstaclePosition).sqrMagnitude < maxSqrDistance)
-				result.Add(obstacle);
-		}
-		return result;
+		return ObstacleQueryService.GetWithinDistance(obstacles, pos, dis);
 	}
 
 	public MapBase GetCurrMap(Vector3 pos)
 	{
-		if (mapList == null)
-			return null;
-
-		for (int i = 0; i < mapList.Count; i++)
-		{
-			MapBase map = mapList[i];
-			if (map == null)
-				continue;
-
-			Vector3 mapPosition = map.transform.position;
-			Vector2 halfLengthWidth = map.MapHalfLengthWidth;
-			float minX = mapPosition.x - halfLengthWidth.x;
-			float minY = mapPosition.y - halfLengthWidth.y;
-			float maxX = mapPosition.x + halfLengthWidth.x;
-			float maxY = mapPosition.y + halfLengthWidth.y;
-
-			if (pos.x > minX && pos.x < maxX &&
-				pos.y > minY && pos.y < maxY)
-			{
-				return map;
-			}
-		}
-		return null;
+		return MapSpatialQueryService.FindMapAtPosition(mapList, pos);
 	}
 
 	public bool IsPositionInsideMap(MapBase map, Vector3 pos)
 	{
-		if (map == null)
-			return false;
-
-		Vector3 mapPosition = map.transform.position;
-		Vector2 halfLengthWidth = map.MapHalfLengthWidth;
-		return pos.x > mapPosition.x - halfLengthWidth.x &&
-			pos.x < mapPosition.x + halfLengthWidth.x &&
-			pos.y > mapPosition.y - halfLengthWidth.y &&
-			pos.y < mapPosition.y + halfLengthWidth.y;
+		return MapSpatialQueryService.IsPositionInsideMap(map, pos);
 	}
 
 	public int GetMapIndex(MapBase map)
 	{
-		if (map == null || mapList == null)
-			return -1;
-
-		return mapList.IndexOf(map);
+		return MapSpatialQueryService.GetMapIndex(mapList, map);
 	}
 
 	public MapBase GetNearestMap(Vector3 pos)
 	{
-		if (mapList == null)
-			return null;
-
-		Vector2 queryPosition = pos;
-		float minSqrDistance = float.MaxValue;
-		MapBase result = null;
-		for (int i = 0; i < mapList.Count; i++)
-		{
-			MapBase map = mapList[i];
-			if (map == null)
-				continue;
-
-			Vector2 mapPosition = map.transform.position;
-			float sqrDistance = (mapPosition - queryPosition).sqrMagnitude;
-			if (sqrDistance < minSqrDistance)
-			{
-				minSqrDistance = sqrDistance;
-				result = map;
-			}
-		}
-		return result;
+		return MapSpatialQueryService.GetNearestMap(mapList, pos);
 	}
 
 	public Grid GetGridPointByMouse()
@@ -714,26 +566,7 @@ public void CreatePortal(int num, int type)
 
 	public Grid GetGridByWorldPos(MapBase map, Vector2 worldPos)
 	{
-		if (map == null || map.GridList == null)
-			return null;
-
-		List<Grid> gridList = map.GridList;
-		float minSqrDistance = 99999f * 99999f;
-		Grid result = null;
-		for (int i = 0; i < gridList.Count; i++)
-		{
-			Grid grid = gridList[i];
-			if (grid == null)
-				continue;
-
-			float sqrDistance = (worldPos - grid.Position).sqrMagnitude;
-			if (sqrDistance < minSqrDistance)
-			{
-				minSqrDistance = sqrDistance;
-				result = grid;
-			}
-		}
-		return result;
+		return GridSpatialQueryService.FindNearestGrid(map, worldPos);
 	}
 
 	public Grid GetGridByWorldPos(Vector2 worldPos, int line)
@@ -748,49 +581,13 @@ public void CreatePortal(int num, int type)
 
 	public Grid GetGridByWorldPos(MapBase map, Vector2 worldPos, int line)
 	{
-		if (map == null || map.GridList == null)
-		{
-			return null;
-		}
-		List<Grid> gridList = map.GridList;
-		float num = float.MaxValue;
-		Grid result = null;
-		for (int i = 0; i < gridList.Count; i++)
-		{
-			if (gridList[i] != null && gridList[i].Point.y == line)
-			{
-				float num2 = Mathf.Abs(worldPos.x - gridList[i].Position.x);
-				if (num2 < num)
-				{
-					num = num2;
-					result = gridList[i];
-				}
-			}
-		}
-		return result;
+		return GridSpatialQueryService.FindNearestGridOnLine(map, worldPos, line);
 	}
 
 	public float GetLineY(Vector2 pos, int line)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null)
-		{
-			return 0f;
-		}
-		if (line < 0 || line >= currMap.MapGridNum.y)
-		{
-			return 0f;
-		}
-		if (currMap.GridList == null) return 0f;
-		List<Grid> gridList = currMap.GridList;
-		for (int i = 0; i < gridList.Count; i++)
-		{
-			if (gridList[i] != null && gridList[i].Point.y == line)
-			{
-				return gridList[i].Position.y;
-			}
-		}
-		return 0f;
+		return GridSpatialQueryService.GetLineY(currMap, line);
 	}
 
 	public List<Grid> GetColumnGrids(Vector2 gridpos)
@@ -801,55 +598,12 @@ public void CreatePortal(int num, int type)
 
 	public List<Grid> GetColumnGrids(MapBase map, float x)
 	{
-		List<Grid> list = new List<Grid>();
-		if (map == null || map.GridList == null || map.GridList.Count == 0)
-		{
-			return list;
-		}
-		Grid referenceGrid = null;
-		for (int i = 0; i < map.GridList.Count; i++)
-		{
-			if (map.GridList[i] != null)
-			{
-				referenceGrid = map.GridList[i];
-				break;
-			}
-		}
-		if (referenceGrid == null)
-		{
-			return list;
-		}
-		Grid gridByWorldPos = GetGridByWorldPos(map, new Vector2(x, referenceGrid.Position.y));
-		if (gridByWorldPos == null)
-		{
-			return list;
-		}
-		for (int i = 0; i < map.GridList.Count; i++)
-		{
-			if (map.GridList[i] != null && map.GridList[i].Point.x == gridByWorldPos.Point.x)
-			{
-				list.Add(map.GridList[i]);
-			}
-		}
-		return list;
+		return GridSpatialQueryService.GetColumnGrids(map, x);
 	}
 
 	public Grid GetThisGrid(MapBase map, int x, int y)
 	{
-		if (map == null || map.GridList == null)
-		{
-			return null;
-		}
-		Grid result = null;
-		for (int i = 0; i < map.GridList.Count; i++)
-		{
-			if (map.GridList[i] != null && map.GridList[i].Point.x == x && map.GridList[i].Point.y == y)
-			{
-				result = map.GridList[i];
-				break;
-			}
-		}
-		return result;
+		return GridSpatialQueryService.FindGridByCoordinates(map, x, y);
 	}
 
 	public Grid GetUpperGrid(Grid grid)
@@ -954,185 +708,35 @@ public void CreatePortal(int num, int type)
 	public Grid GetFarestGrid(Vector2 worldPos, bool getLeft, int line)
 	{
 		MapBase currMap = GetCurrMap(worldPos);
-		if (currMap == null)
-		{
-			return null;
-		}
-		if (currMap.GridList == null) return null;
-		List<Grid> gridList = currMap.GridList;
-		float num = float.MinValue;
-		if (getLeft)
-		{
-			num = float.MaxValue;
-		}
-		Grid result = null;
-		for (int i = 0; i < gridList.Count; i++)
-		{
-			if (gridList[i] == null) continue;
-			if (gridList[i].Point.y != line)
-			{
-				continue;
-			}
-			if (getLeft)
-			{
-				if (gridList[i].Position.x < num && gridList[i].Point.x >= 0)
-				{
-					num = gridList[i].Position.x;
-					result = gridList[i];
-				}
-			}
-			else if (gridList[i].Position.x > num && gridList[i].Point.x >= 0)
-			{
-				num = gridList[i].Position.x;
-				result = gridList[i];
-			}
-		}
-		return result;
+		return GridSelectionService.GetFarthestGrid(currMap, worldPos, getLeft, line);
 	}
 
 	public Grid GetRandomGrid()
 	{
-		List<MapBase> validMaps = new List<MapBase>();
-		if (mapList == null)
-			return null;
-		for (int i = 0; i < mapList.Count; i++)
-		{
-			if (mapList[i] == null || mapList[i].GridList == null) continue;
-			for (int j = 0; j < mapList[i].GridList.Count; j++)
-			{
-				if (mapList[i].GridList[j] != null)
-				{
-					validMaps.Add(mapList[i]);
-					break;
-				}
-			}
-		}
-		if (validMaps.Count == 0) return null;
-
-		MapBase selectedMap = validMaps[Random.Range(0, validMaps.Count)];
-		List<Grid> validGrids = new List<Grid>();
-		for (int i = 0; i < selectedMap.GridList.Count; i++)
-		{
-			if (selectedMap.GridList[i] != null) validGrids.Add(selectedMap.GridList[i]);
-		}
-		return validGrids.Count > 0 ? validGrids[Random.Range(0, validGrids.Count)] : null;
+		return GridSelectionService.GetRandomGrid(mapList);
 	}
 
 	public Grid GetRandomNoWaterGrid(int outLine)
 	{
-		List<Grid> candidates = new List<Grid>();
-		if (mapList == null)
-			return null;
-		for (int i = 0; i < mapList.Count; i++)
-		{
-			if (mapList[i] == null || mapList[i].GridList == null) continue;
-			for (int j = 0; j < mapList[i].GridList.Count; j++)
-			{
-				Grid grid = mapList[i].GridList[j];
-				if (grid != null && grid.Point.x >= outLine && !grid.isWaterGrid)
-					candidates.Add(grid);
-			}
-		}
-		return candidates.Count > 0 ? candidates[Random.Range(0, candidates.Count)] : null;
+		return GridSelectionService.GetRandomNoWaterGrid(mapList, outLine);
 	}
 
 	public PlantBase GetMinDisPlant(Vector2 worldPos, int line, bool getHypno)
 	{
 		MapBase currMap = GetCurrMap(worldPos);
-		if (currMap == null || currMap.GridList == null)
-			return null;
-
-		List<Grid> gridList = currMap.GridList;
-		float minSqrDistance = float.MaxValue;
-		Grid nearestGrid = null;
-		for (int i = 0; i < gridList.Count; i++)
-		{
-			Grid candidate = gridList[i];
-			if (candidate == null || candidate.Point.y != line)
-				continue;
-
-			PlantBase plant = candidate.CurrPlantBase;
-			if (plant == null || !plant.ZombieCanEat || plant.isHypno != getHypno)
-				continue;
-
-			float sqrDistance = (worldPos - candidate.Position).sqrMagnitude;
-			if (sqrDistance < minSqrDistance)
-			{
-				minSqrDistance = sqrDistance;
-				nearestGrid = candidate;
-			}
-		}
-		return nearestGrid != null ? nearestGrid.CurrPlantBase : null;
+		return PlantSpatialQueryService.GetMinDistancePlant(currMap, worldPos, line, getHypno);
 	}
 
 	public PlantBase GetMinDisPlant(Vector2 worldPos, int line, bool getLeft, bool getHypno)
 	{
 		MapBase currMap = GetCurrMap(worldPos);
-		if (currMap == null || currMap.GridList == null)
-			return null;
-
-		List<Grid> gridList = currMap.GridList;
-		float minSqrDistance = float.MaxValue;
-		Grid nearestGrid = null;
-		for (int i = 0; i < gridList.Count; i++)
-		{
-			Grid candidate = gridList[i];
-			if (candidate == null || candidate.Point.y != line)
-				continue;
-
-			PlantBase plant = candidate.CurrPlantBase;
-			if (plant == null || !plant.ZombieCanEat || plant.isHypno != getHypno)
-				continue;
-
-			bool isInDirection = getLeft
-				? candidate.Position.x < worldPos.x
-				: candidate.Position.x >= worldPos.x;
-			if (!isInDirection)
-				continue;
-
-			float sqrDistance = (worldPos - candidate.Position).sqrMagnitude;
-			if (sqrDistance < minSqrDistance)
-			{
-				minSqrDistance = sqrDistance;
-				nearestGrid = candidate;
-			}
-		}
-		return nearestGrid != null ? nearestGrid.CurrPlantBase : null;
+		return PlantSpatialQueryService.GetMinDistancePlant(currMap, worldPos, line, getLeft, getHypno);
 	}
 
 	public Grid GetLastPlantGrid(Vector2 worldPos, int line, bool getLeft, bool getHyp)
 	{
 		MapBase currMap = GetCurrMap(worldPos);
-		if (currMap == null || currMap.GridList == null)
-			return null;
-
-		List<Grid> gridList = currMap.GridList;
-		float maxSqrDistance = 0f;
-		Grid result = null;
-		for (int i = 0; i < gridList.Count; i++)
-		{
-			Grid candidate = gridList[i];
-			if (candidate == null || candidate.Point.y != line)
-				continue;
-
-			PlantBase plant = candidate.CurrPlantBase;
-			if (plant == null || !plant.ZombieCanEat || plant.isHypno != getHyp)
-				continue;
-
-			bool isInDirection = getLeft
-				? candidate.Position.x < worldPos.x
-				: candidate.Position.x >= worldPos.x;
-			if (!isInDirection)
-				continue;
-
-			float sqrDistance = (worldPos - candidate.Position).sqrMagnitude;
-			if (sqrDistance > maxSqrDistance)
-			{
-				maxSqrDistance = sqrDistance;
-				result = candidate;
-			}
-		}
-		return result;
+		return PlantSpatialQueryService.GetLastPlantGrid(currMap, worldPos, line, getLeft, getHyp);
 	}
 
 	public Grid GetNextGrid(Grid grid, bool isRight = false)
@@ -1217,87 +821,19 @@ public void CreatePortal(int num, int type)
 	public List<PlantBase> GetAllPlant(Vector3 pos, bool getHyp)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		List<PlantBase> list = new List<PlantBase>();
-		if (currMap == null)
-		{
-			return list;
-		}
-		if (currMap.GridList == null) return list;
-		List<Grid> gridList = currMap.GridList;
-		for (int i = 0; i < gridList.Count; i++)
-		{
-			if (gridList[i] == null) continue;
-			if (gridList[i].CurrPlantBase != null)
-			{
-				if (getHyp && gridList[i].CurrPlantBase.isHypno)
-				{
-					list.Add(gridList[i].CurrPlantBase);
-				}
-				else if (!getHyp && !gridList[i].CurrPlantBase.isHypno)
-				{
-					list.Add(gridList[i].CurrPlantBase);
-				}
-			}
-		}
-		return list;
+		return PlantSpatialQueryService.GetAllPlant(currMap, getHyp);
 	}
 
 	public List<PlantBase> GetAroundPlant(Vector3 pos, float dis, bool getHyp)
 	{
-		List<PlantBase> result = new List<PlantBase>();
-		if (dis <= 0f)
-			return result;
-
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null || currMap.GridList == null)
-			return result;
-
-		List<Grid> gridList = currMap.GridList;
-		float maxSqrDistance = dis * dis;
-		Vector2 queryPosition = pos;
-		for (int i = 0; i < gridList.Count; i++)
-		{
-			Grid grid = gridList[i];
-			if (grid == null)
-				continue;
-
-			PlantBase plant = grid.CurrPlantBase;
-			if (plant == null || plant.isHypno != getHyp)
-				continue;
-
-			if ((grid.Position - queryPosition).sqrMagnitude < maxSqrDistance)
-				result.Add(plant);
-		}
-		return result;
+		return PlantSpatialQueryService.GetAroundPlant(currMap, pos, dis, getHyp);
 	}
 
 	public List<PlantBase> GetLinePlant(Vector3 pos, int CurrLine, float dis, bool getHyp)
 	{
-		List<PlantBase> result = new List<PlantBase>();
-		if (dis <= 0f)
-			return result;
-
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null || currMap.GridList == null)
-			return result;
-
-		List<Grid> gridList = currMap.GridList;
-		float maxSqrDistance = dis * dis;
-		Vector2 queryPosition = pos;
-		for (int i = 0; i < gridList.Count; i++)
-		{
-			Grid grid = gridList[i];
-			if (grid == null || grid.Point.y != CurrLine)
-				continue;
-
-			PlantBase plant = grid.CurrPlantBase;
-			if (plant == null || plant.isHypno != getHyp)
-				continue;
-
-			if ((grid.Position - queryPosition).sqrMagnitude < maxSqrDistance)
-				result.Add(plant);
-		}
-		return result;
+		return PlantSpatialQueryService.GetLinePlant(currMap, pos, CurrLine, dis, getHyp);
 	}
 
 	public Grid GetHaveIceFirstGrid(Vector3 pos)

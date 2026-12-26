@@ -123,6 +123,22 @@ public static class LevelProgressStore
         return series.LvSaves;
     }
 
+    public static LvSave FindSave(LvSeries series, int levelId)
+    {
+        List<LvSave> saves = GetSaves(series, levelId);
+        if (saves == null)
+            return null;
+
+        for (int i = 0; i < saves.Count; i++)
+        {
+            LvSave save = saves[i];
+            if (save != null && save.LvId == levelId)
+                return save;
+        }
+
+        return null;
+    }
+
     public static int GetFirstSeries(LvSeries series)
     {
         if (series == null)
@@ -153,32 +169,23 @@ public static class LevelProgressStore
 
     public static bool RecordLevelResult(LvSeries series, int levelId, bool isEasy, int passTime)
     {
-        List<LvSave> saves = GetSaves(series, levelId);
-        if (saves == null)
+        LvSave save = FindSave(series, levelId);
+        if (save == null)
             return false;
 
-        for (int i = 0; i < saves.Count; i++)
+        if (isEasy)
         {
-            LvSave save = saves[i];
-            if (save == null || save.LvId != levelId)
-                continue;
-
-            if (isEasy)
-            {
-                if (passTime > 10 && (save.PassTime <= 10 || passTime < save.PassTime))
-                    save.PassTime = passTime;
-                save.PassNum++;
-            }
-            else
-            {
-                if (passTime > 10 && (save.HardPTime <= 10 || passTime < save.HardPTime))
-                    save.HardPTime = passTime;
-                save.HardPNum++;
-            }
-
-            return true;
+            if (passTime > 10 && (save.PassTime <= 10 || passTime < save.PassTime))
+                save.PassTime = passTime;
+            save.PassNum++;
+        }
+        else
+        {
+            if (passTime > 10 && (save.HardPTime <= 10 || passTime < save.HardPTime))
+                save.HardPTime = passTime;
+            save.HardPNum++;
         }
 
-        return false;
+        return true;
     }
 }

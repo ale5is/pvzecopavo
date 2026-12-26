@@ -36,7 +36,7 @@ class LevelProgressStoreTests(unittest.TestCase):
         self.assertIn("LevelProgressStore.Save(file, CurrLvSeries, keyChars)", save)
         self.assertIn("LevelProgressStore.RecordLevelResult(", save)
         self.assertIn("LevelProgressStore.GetFirstSeries(CurrLvSeries)", lookup)
-        self.assertIn("LevelProgressStore.GetSaves(CurrLvSeries, LVid)", lookup)
+        self.assertIn("LevelProgressStore.FindSave(CurrLvSeries, LVid)", lookup)
 
     def test_game_manager_uses_scene_owned_map_series_context(self):
         first_load = method_body(GAME_MANAGER, "private void FirstLoadLvSeries(")
@@ -67,6 +67,8 @@ class LevelProgressStoreTests(unittest.TestCase):
         self.assertIn("save.HardPNum++", record)
         self.assertIn("passTime < save.PassTime", record)
         self.assertIn("passTime < save.HardPTime", record)
+        self.assertIn("LvSave save = FindSave(series, levelId)", record)
+        self.assertIn("public static LvSave FindSave(LvSeries series, int levelId)", STORE)
 
     def test_editor_runs_real_progress_recovery_and_result_cases(self):
         for case in (

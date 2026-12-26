@@ -24,8 +24,10 @@ public static class MobileDisplayMigration
         Require(canvasPolicySource.Contains("CanvasScaler.ScreenMatchMode.Shrink") &&
             canvasPolicySource.Contains("CanvasScaler.ScreenMatchMode.Expand"),
             "Canvas policy must use Shrink on mobile and preserve Expand on desktop.");
-        Require(aspectCameraSource.Contains("16f / 9f") && aspectCameraSource.Contains("CalculateViewportRect"),
-            "Mobile camera framing must preserve the authored 16:9 viewport.");
+        Require(aspectCameraSource.Contains("16f / 9f") &&
+            aspectCameraSource.Contains("CalculateOrthographicSize") &&
+            aspectCameraSource.Contains("targetCamera.rect = new Rect(0f, 0f, 1f, 1f)"),
+            "Mobile camera must fill the viewport and preserve horizontal gameplay coverage by expanding vertical framing on narrower screens.");
         Require(resolutionSource.Contains("UniversalRenderPipelineAsset") && resolutionSource.Contains("renderScale"),
             "Mobile resolution selection must apply URP render scale rather than unsupported window modes.");
         Require(setPanelSource.Contains("MobileDisplayResolution.TryApply") &&

@@ -42,7 +42,19 @@ The restored Relay path is internally consistent with the original Unity Transpo
 
 ## Live-service limitation
 
-No Relay allocation or real host/client join was attempted. `ProjectSettings/UnityConnectSettings.asset` has `m_Enabled: 0`; the existing build-validation record also says the Unity project is not linked to a Dashboard project. A live acceptance test requires the project's Unity Services link/authentication to be enabled and two running Players (or equivalent independent clients). No live Relay success is claimed.
+### Live Relay acceptance — 2026-12-25
+
+- Built the current Windows Player with Unity `2022.3.62f3`: **Succeeded, 0 errors, 1 warning**. The warning is Unity Services' Editor-side `ProjectUnlinkBuildWarning`; it did not prevent runtime Services initialization or Relay allocation.
+- Added `RelayNetworkSmokeRunner`, a Player-only two-process harness that calls the production `MultiplayerSessionService.StartRelayHostAsync` / `JoinRelayAsync` paths. It checks real Unity Authentication, Relay allocation/join, NGO transport connection, the game's application-level player handshake, additive scene synchronization, unique scene/session owners, and isolated save directories. `LanNetworkSmokeRunner` explicitly yields when the Relay-specific command flag is present.
+- First run exposed that two same-product processes shared the same local Authentication persistence and therefore the same anonymous `PlayerId`. Both connected, but this was not accepted as the final independent-player proof.
+- Built a second validation Player using temporary `companyName=PavoRelaySmoke` / `productName=PAVOPVZ-RelayClient`; `RelaySmokeBuildVariant.BuildClient` restores the original PlayerSettings in `finally`. The second run used separate persistent-data roots and produced **two distinct anonymous Unity PlayerIds**.
+- Final live run: host successfully initialized Unity Services and Authentication, created a Relay allocation, retrieved a join code, configured `RelayServerData(..., "udp")`, and started NGO host mode. The independent client initialized its own Authentication identity, obtained the join allocation, started NGO client mode and connected through Relay UDP.
+- Host observed `ConnectedClientsIds.Count == 2` and the exact expected client player name after the game's application handshake. Client observed `OnlineNetworkClient.ConnectionEstablished`, `GameManager.isOnline`, NGO connected state and `SynchronizeComplete`; all ten expected additive scenes were loaded exactly once. Both roles logged **PASS** and exited with code **0**.
+- Both isolated save directories remained empty. No production networking code, scene, prefab, gameplay asset, credentials, project ID, organization ID or Unity Services setting was changed. `companyName` / `productName` were restored to `DefaultCompany` / `PAVOPVZ` after the second build.
+- The build-time Dashboard-link warning remains visible in the Editor, and `m_Enabled` / `cloudEnabled` remain `0`; however, the live allocation and join succeeded using the existing project ID and runtime configuration. No re-link or credential change was necessary for Relay runtime connectivity.
+- Evidence is captured in the sanitized results summarized here; raw Player logs and temporary join codes are not retained. The validation builds and temporary profiles are removed after the test. The reusable smoke runner and identity-variant build helper remain in source for future repeatable checks.
+
+**Result: live Relay UDP host → independent client → application handshake → additive scene sync: PASS.**
 
 ## Scope
 

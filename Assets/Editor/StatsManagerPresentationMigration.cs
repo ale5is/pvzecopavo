@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using SaveClass;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -30,6 +31,8 @@ namespace Pavo.EditorAudit
             if (typeof(StatsManager).GetField("view", flags)?.FieldType != typeof(IStatsManagerView) ||
                 typeof(StatsManager).GetProperty("View", flags) == null ||
                 !typeof(IStatsManagerView).IsAssignableFrom(typeof(StatsManagerPresentationAdapter)) ||
+                typeof(IStatsManagerView).GetMethod(nameof(IStatsManagerView.ShowStats), new[] { typeof(StatsAndAcvSave) }) == null ||
+                typeof(IStatsManagerView).GetMethod(nameof(IStatsManagerView.HideStats), Type.EmptyTypes) == null ||
                 typeof(StatsManager).GetField("Instance", BindingFlags.Public | BindingFlags.Static) == null)
                 throw new InvalidOperationException("StatsManager view contract or singleton ownership changed.");
 
@@ -37,9 +40,23 @@ namespace Pavo.EditorAudit
             string setPanelSource = File.ReadAllText("Assets/Scripts/05_UI/SetPanel.cs");
             if (!controllerSource.Contains("StatsRecorder.AddStatsNum(stats, addNum)") ||
                 !controllerSource.Contains("StatsRecorder.ClearStatsNum(stats)") ||
+                !controllerSource.Contains("View?.ShowStats(StatsSave)") ||
+                !controllerSource.Contains("View?.HideStats()") ||
+                controllerSource.Contains("Instantiate(") ||
+                controllerSource.Contains("ScrollRect") ||
+                controllerSource.Contains("RectTransform") ||
+                controllerSource.Contains("GetStatsName(") ||
                 !setPanelSource.Contains("StatsManager.Instance.LoadStats()") ||
                 !setPanelSource.Contains("StatsManager.Instance.CloseViwer()"))
-                throw new InvalidOperationException("StatsManager recording or settings-panel callsites changed during view extraction.");
+                throw new InvalidOperationException("StatsManager recording, presentation delegation or settings-panel callsites changed during view extraction.");
+
+            string adapterSource = File.ReadAllText("Assets/Scripts/00_Core/StatsManagerPresentationAdapter.cs");
+            if (!adapterSource.Contains("Instantiate(StatsDisPreFab)") ||
+                !adapterSource.Contains("ScrollRect") ||
+                !adapterSource.Contains("RectTransform") ||
+                !adapterSource.Contains("GetStatsName(StatsList[i])") ||
+                !adapterSource.Contains("FormatGameTime(statsSave.OtherStats[index])"))
+                throw new InvalidOperationException("StatsManager presentation adapter no longer owns row creation and formatting.");
 
             Scene previous = SceneManager.GetActiveScene();
             Scene scene = SceneManager.GetSceneByPath(ScenePath);

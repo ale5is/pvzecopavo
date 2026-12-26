@@ -2723,3 +2723,219 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - El grafo actualizado contiene 13.239 filas, 9.320 scene-object edges, 39 grupos de raíz, 3 pares cross-root/11 edges y 28 grupos Canvas. SCRIPT_MAP contiene 774 rutas, sin GUID/catálogo faltantes u obsoletos; queda una colisión de basename conocida `SwampStone.cs`.
 - No se hizo Player build ni una partida de gameplay completa con paridad visual/red después de este cambio. El smoke valida arranque, jerarquía, geometría UI y ownership de reset, no sustituye esa validación.
 - Addendum de auditoría exacta (final4): `SceneOwnershipReferenceAudit` registró 13 escenas, 1.643 GameObjects, 5.169 componentes, 13.238 referencias serializadas, 1 referencia ausente y 166 UnityEvents persistentes. La referencia ausente está en `PrototypeStaging.unity`, objeto `New/Zombie_boss.fla._Stage_`, campo `FTRuntime.SwfClip._clip`, GUID `e30b2d486f58dfc4f80a90d78687a533`; `PrototypeStaging` no está en Build Settings. Es la copia de staging del clip perdido; la copia de `level0` ya fue retirada por `ResidualSceneRootsMigration`. El audit Editor más amplio informa dos referencias ausentes: esta y el clip conocido de `Zombie_digger.prefab`. Ninguna fue introducida por la migración de GameplayWorld; no se borró la escena ni se asignó un placeholder.
+## 89. Separación del progreso de logros del controlador de presentación (25-12-2026)
+
+- `AcvmentManager` conserva la API pública, la delegación de logros remotos al servidor, los anuncios de primer desbloqueo, el audio y el guardado. Ya no contiene reglas de conteo ni estado de duplicados por nivel.
+- `AchievementProgressService` ahora posee la capacidad de la lista persistida, la supresión de duplicados dentro del nivel, los dos logros de una sola finalización (`Plant49`, `Money100w`) y los incrementos saturados de los logros repetibles. `AchievementProgressResult` distingue registro, primer desbloqueo y contador resultante.
+- `AchievementCatalog` sigue siendo la fuente única del orden/nombre/descripción y `AcvmentManagerPresentationAdapter` sigue siendo el propietario de las filas, iconos y contadores visuales. No se cambiaron valores numéricos de `Acvname`, orden visual, prefab, GUID ni los 17 iconos.
+- `AcvmentManagerPresentationMigration.ValidateProgressServiceBehavior` ejercita capacidad, duplicado en un mismo nivel, reinicio, límite de logros únicos, incremento repetible, saturación `int.MaxValue` y rechazo de enum inválido. El validador también exige que el controlador no recupere los campos/lógica extraídos.
+- Unity 2022.3.62f3 batch: compilación exit 0; `StatsManagerPresentationMigration` PASS; `AcvmentManagerPresentationMigration` PASS tras reabrir `FrontendCatalog` desde disco; `ProjectAuditRunner` completado. No se abrió la GUI ni se ejecutó Play Mode.
+- Python: suite completa **1049/1049 PASS** con warnings como errores; `compileall Tools` y `git diff --check` focalizado PASS. El inventario de scripts se regeneró y la prueba de `SCRIPT_MAP` pasó.
+- No se publica ni se stagea este lote todavía: el checkout contiene numerosas modificaciones preexistentes de usuario, saves/configs, evidencias Crash y artefactos de auditoría que se preservan. La suite también verificó/aplicó la migración existente de `FpsDisplay` al objeto `FrameDisplay`; el cambio de escena se conserva y se audita por separado, sin revertirlo.
+- Pendiente funcional: probar el desbloqueo desde gameplay, el loopback host, la ruta de jugador remoto, la persistencia tras cambiar perfil y la presentación en Play Mode. La validación batch no sustituye esas pruebas.
+## 90. Dispatcher explícito para los 125 niveles integrados (25-12-2026)
+
+- `LV.LoadLocalLevel` ya no usa `GetType().GetMethod("LV" + id)` ni `MethodInfo.Invoke`. El despacho de los 125 métodos privados `LV####` está en `LV.LevelMethodCatalog.cs`, con referencias directas compilables que evitan depender de reflection/stripping de IL2CPP.
+- Se conservaron los rangos exactos `10001–10055` (55), `11001–11035` (35), `12001–12010` (10) y `20001–20025` (25). Los casos especiales `1` (PvP), `10001` (debug/real) y `10002` (debug/real) mantienen su precedencia y comportamiento.
+- Los IDs ajenos al catálogo siguen recibiendo la inicialización base `LV10001` necesaria para payloads custom/legacy; ahora el fallback queda explícitamente registrado con warning, en vez de ocultar el ID desconocido. Los errores durante una definición conservan el reset y fallback previo.
+- `LevelMethodCatalogMigration` valida los 125 IDs únicos y la existencia/firma de cada método; `ProjectAuditRunner` lo ejecuta. La prueba Python comprueba igualdad exacta entre métodos declarados, casos del switch y rangos.
+- Unity 2022.3.62f3 batch: `Tundra build success` (9.04 s), `CompileScripts` 11.41 s, `LevelMethodCatalogMigration` PASS, `LevelDefinitionCatalogMigration`, Stats y Achievements PASS, `ProjectAuditRunner` completado y salida 0. No se abrió la GUI ni se ejecutó Play Mode.
+- Python: **1054/1054 PASS** con `-W error`; `compileall Tools`, prueba del `SCRIPT_MAP` y `git diff --check` focalizado PASS. `SCRIPT_MAP.csv`: 817/817 scripts, 0 GUID faltantes, 0 filas de catálogo faltantes y 0 obsoletas; una colisión de basename conocida (`SwampStone.cs`).
+- No se modificaron los 125 cuerpos de nivel, sus datos, enums, IDs guardados, DTOs ni protocolo. Play Mode de una muestra de cada rango y validación Android IL2CPP siguen pendientes; la compilación Editor no certifica el Player Android.
+- `audit_static.py` coalesce declaraciones `partial` al archivo canónico (p. ej. `LV` → `LV.cs`) para no duplicar aristas hacia el archivo auxiliar; el inventario exacto de dependencias de los nueve Managers se regeneró y valida 521 edges.
+
+## 91. Extracción del catálogo de ofertas de la tienda (25-12-2026)
+
+- `StoreCatalog` ahora concentra las 18 ofertas: precio, descripción, condición de agotado y consulta del inventario de perfil. `StoreOffer` devuelve un resultado inmutable por lectura; el catálogo no modifica `UserSave`, no accede a Unity ni realiza compras.
+- Se preservan los precios de los 17 artículos y los seis niveles de precio de `CardSlot` (2500, 5000, 20000, 60000, 100000 y 160000), agotando solo después de cinco espacios comprados. Las comprobaciones de `SpItems` y `UnlockedPlants` mantienen los mismos enum/ítems, incluida la correspondencia `WinterMelon` → `Wintermelonpult`.
+- `StoreGoods.InitGoods` delega precio, descripción y estado vendido; conserva el binding del componente, hover, renderer, texto y confirmación. El flujo de compra/cobro, `AddNewPlant`, `SpendMoney`, `SaveUserInfo` y `SaveSAInfo` queda en el controlador, sin cambio de transacción.
+- `StoreGoodsCatalogMigration` ejecuta casos C# para los 18 precios/descripciones, los siete estados de `CardSlot`, todos los 4 artículos especiales y 13 desbloqueos de planta; también comprueba los 18 componentes `StoreGoods` de `FrontendCatalog`.
+- Unity 2022.3.62f3 batch: Tundra build success (7.23 s), `CompileScripts` 9.54 s, Stats, Achievements, LevelMethod y StoreGoods catalog migrations PASS; `ProjectAuditRunner` completado con salida 0. No se abrió la GUI ni se ejecutó Play Mode.
+- Python: **1058/1058 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS. Auditoría estática actualizada a 819 scripts, 0 GUID faltantes, 0 GUID duplicados, 0 AnimationEvents sin candidato de método y 0 UnityEvent methods-not-found. `SCRIPT_MAP.csv` cubre 819/819.
+- Pendiente: compra real en Play Mode, persistencia/reload del perfil y actualización visual de agotado después de confirmar; el validador batch comprueba el contrato y las reglas puras, no una transacción real de tienda.
+
+## 92. Extracción de reglas visuales del tiempo y pronóstico (25-12-2026)
+
+- `TimetableWeatherCatalog` resuelve el clima actual y los iconos/textos del pronóstico desde `IWeatherStateProvider`, `WeatherType`, escala y `NormalSpriteCatalog`. `Timetable` conserva el ciclo de vida, el viento, la selección del mapa, la temperatura/WhiteBalance, el despacho a `ITimetableView` y la sincronización `TimetableSyn`.
+- Se mantienen la precedencia tormenta→lluvia→nieve→granizo→despejado, los límites `<=4`/`<=7`, los textos localizados, los iconos exactos (incluido el icono MidRain para lluvia media/fuerte en el clima actual) y el comportamiento `updateIcon=false` para enums desconocidos.
+- `TimetablePresentationMigration` prueba 11 estados actuales y 13 casos de pronóstico con sprites de fixture; la prueba Python comprueba que el controlador delegue y que el puerto de estado siga leyendo las mismas propiedades. No se tocó el contrato `ITimetableView` ni sus 11 referencias serializadas.
+- Unity 2022.3.62f3 batch: Tundra build success (5.62 s), `CompileScripts` 9.87 s, `TimetablePresentationMigration` PASS junto con Stats, Achievements, LevelMethod y StoreGoods; `ProjectAuditRunner` completado con salida 0. No se abrió la GUI ni se ejecutó Play Mode.
+- Python: **1059/1059 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS. Auditoría estática: 820 scripts, 0 GUID faltantes, 0 duplicados, 0 AnimationEvents sin candidato y 0 UnityEvent methods-not-found; `SCRIPT_MAP.csv` 820/820.
+- Pendiente: validar visualmente clima actual/pronóstico y el efecto de WhiteBalance en Play Mode con lluvia, nieve, granizo, tormenta y despejado; batch valida reglas e interfaces, no la escena renderizada.
+
+## 93. Extracción de política de opciones de resolución (25-12-2026)
+
+- `DisplayResolutionOptionsCatalog` concentra la construcción, filtrado, deduplicación, orden, búsqueda exacta/por cercanía y navegación cíclica de resoluciones. `SetPanel` conserva la selección persistida, la UI, el guardado, `Screen.SetResolution` y la aplicación de escala URP mediante `MobileDisplayResolution`.
+- Se preservan los 13 presets de ventana, la restricción de tamaño por escritorio, los modos fullscreen soportados, los cuatro fallbacks desktop, los cinco presets móviles 16:9 y el criterio Manhattan para la opción más cercana. El modo móvil sigue cambiando `renderScale`, no el modo físico del panel.
+- `SetPanelPresentationMigration` valida opciones de ventana/fullscreen, deduplicación, límites, fallback, lista móvil y ciclo adelante/atrás; el mismo validator mantiene los 10 bindings del adapter y los 31 eventos persistentes originales.
+- Unity 2022.3.62f3 batch: Tundra build success (2.15 s), `CompileScripts` 2.56 s, `SetPanelPresentationMigration` PASS y `ProjectAuditRunner` completo con salida 0. No se abrió la GUI.
+- Python: **1063/1063 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS. Auditoría estática: 821 scripts, 0 GUID faltantes, 0 GUID duplicados, 0 AnimationEvents sin candidato y 0 UnityEvent methods-not-found; `SCRIPT_MAP.csv` 821/821.
+- Pendiente: comprobar la selección de resolución en teléfonos reales y una ventana desktop durante Play Mode; batch valida reglas, no el escalado visual en dispositivos.
+
+## 94. Extracción de presets de FPS persistidos (25-12-2026)
+
+- `FrameRateCatalog` posee el mapping de `SettingSave.FrameType` a FPS/etiqueta; `SetPanel` conserva el texto visible y la asignación de `Application.targetFrameRate`.
+- Se preservan los seis valores existentes: 0→60, 1→120, 2→160, 3→320, 4→sin límite (-1), 5→30; cualquier valor inválido se normaliza a tipo 0 / 60 FPS. El default de perfil nuevo continúa en `FrameType = 0`.
+- `SetPanelPresentationMigration` ejecuta los seis casos y el valor inválido, además de los 10 bindings y 31 eventos originales.
+- Unity 2022.3.62f3 batch: Tundra build success (4.79 s), `CompileScripts` 9.23 s, `SetPanelPresentationMigration` PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Python: **1067/1067 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS. Auditoría estática: 822 scripts, 0 GUID faltantes, 0 GUID duplicados, 0 AnimationEvents sin candidato y 0 UnityEvent methods-not-found; `SCRIPT_MAP.csv` 822/822.
+- No se modificaron los datos serializados ni los valores de `FrameType`; el FPS efectivo en un dispositivo real sigue pendiente de Play Mode.
+
+## 95. Extracción del parser de comandos de chat (25-12-2026)
+
+- `ChatCommandParser` convierte el slash-command en `ChatCommandKind` y conserva el array original de argumentos. `ChatInput` mantiene el despacho a los handlers existentes, permisos, cooldown, mensajes de error, cambios de gameplay, guardado y envío por LAN/Relay.
+- Se preservan los 17 comandos (`test`, `sun`, `summon`, `time`, `cd`, `weather`, `fill`, `msg`, `kick`, `kill`, `gamerule`, `win`, `card`, `open`, `money`, `unlock`, `create`), `Remove(0,1)`, `Split(" ")`, `ToLower()`, tokens vacíos por espacios repetidos, comandos desconocidos y el `catch` que convierte fallos en `CommandError`.
+- `ChatInputPresentationMigration` valida los 17 mappings, casing mixto, argumentos repetidos/vacíos y unknown; la validación del scene binding continúa comprobando el InputField original y el adapter en el mismo GameObject tras reabrir `GameplayUI`.
+- Unity 2022.3.62f3 batch: Tundra build success (6.78 s), `CompileScripts` 8.77 s, `ChatInputPresentationMigration` PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Python: **1071/1071 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS. Auditoría estática: 823 scripts, 0 GUID faltantes, 0 GUID duplicados, 0 AnimationEvents sin candidato y 0 UnityEvent methods-not-found; `SCRIPT_MAP.csv` 823/823.
+- No se cambiaron transportes, protocolo, autoridad ni sincronización; el test batch valida parser/contrato, no una sesión LAN/Relay real.
+
+## 96. Extracción del catálogo de clips de audio (25-12-2026)
+
+- `AudioClipCatalog` resuelve los 15 tracks de BGM y los clips de lluvia, granizo y viento desde `AudioConf`. `AudioManager` conserva los `AudioSource`, límites de efectos simultáneos, estado de capas, fade, cross-fade, reproducción, pausa y transiciones.
+- Se preservan los 15 mapeos `BgmType`, `Nope`/IDs desconocidos→null, lluvia `<=4`/`5–7`/`>7`, granizo `<=6`/`>6`, viento `<3`/`>=3` y configuración null. No se alteró el asset `AudioConf` ni sus referencias.
+- `AudioClipCatalogMigration` compara identidad de 15 clips BGM y los límites de weather audio con clips fixture; la prueba de puerto de `SkyManager` se actualizó para validar la delegación sin volver a exigir las reglas dentro de AudioManager.
+- Unity 2022.3.62f3 batch: Tundra build success (9.64 s), `AudioClipCatalogMigration` PASS, `ProjectAuditRunner` completado y salida 0. No se abrió la GUI.
+- Python: **1075/1075 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS. Auditoría estática: 825 scripts, 0 GUID faltantes, 0 GUID duplicados, 0 AnimationEvents sin candidato y 0 UnityEvent methods-not-found; `SCRIPT_MAP.csv` 825/825.
+- Pendiente: escuchar transiciones reales de BGM y clima en Play Mode; el validator compara selección de clips, no la mezcla de audio renderizada.
+
+## 97. Extracción de grants de compra de la tienda (25-12-2026)
+
+- `StorePurchaseService` aplica los grants de inventario después del cobro: cinco artículos especiales y trece desbloqueos de planta. El controlador conserva validación, diálogo, pago, reembolso ante un grant inválido, `SpendMoney`, guardado de perfil y guardado de estadísticas/logros.
+- Se preserva la cantidad de Rack (tres unidades), `StoreCardSlot`, limpiadores y FirstAidNut; las plantas se delegan a `GameManager.AddNewPlant` en el mismo orden posterior al débito, para mantener su persistencia existente.
+- `StoreGoodsCatalogMigration` ahora prueba cada grant especial, cantidad, identidad de ítem y correspondencia de las trece plantas; rechaza enum inválido, save null y callback de planta null.
+- Unity 2022.3.62f3 batch: Tundra build success (6.80 s), `CompileScripts` 8.90 s, `StoreGoodsCatalogMigration` PASS y `ProjectAuditRunner` completo con salida 0. No se abrió la GUI.
+- Python: **1075/1075 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS. Auditoría estática: 826 scripts, 0 GUID faltantes, 0 GUID duplicados, 0 AnimationEvents sin candidato y 0 UnityEvent methods-not-found; `SCRIPT_MAP.csv` 826/826.
+- Pendiente: compra end-to-end en Play Mode y reload del perfil; el batch valida el grant y la secuencia del controlador, no una compra real con UI.
+
+## 98. Extracción de política de espera entre oleadas (25-12-2026)
+
+- `WaveTimingPolicy.CalculateAutoTime` concentra el cálculo puro de espera automática desde pesos de oleada y `NextWaveLossTime`. `LVManager` mantiene coroutines, spawn, transiciones, UI y notificaciones de red; solo delega la fórmula en los dos puntos de cálculo.
+- Se conserva la suma entera de pesos, recargo de 50% (división entera), offset `NextWaveLossTime`, mínimo `50 + loss` y clamp final `[10,85]`, incluidos pesos negativos y límites.
+- `WaveTimingPolicyMigration` valida casos normal, mínimo, techo, offset extremo y pesos negativos; el inventario de dependencias de Managers se regeneró a 523 aristas tras agregar las dos llamadas desde `LVManager`.
+- Unity 2022.3.62f3 batch: Tundra build success (5.09 s), `CompileScripts` 9.21 s, `ProjectAuditRunner` completo y salida 0. No se abrió Unity GUI.
+- Python: **1078/1078 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS. Auditoría estática: 828 scripts, 0 GUID faltantes, 0 GUID duplicados, 0 AnimationEvents sin candidato y 0 UnityEvent methods-not-found; `SCRIPT_MAP.csv` 828/828.
+- Pendiente: verificar el tiempo entre oleadas en Play Mode con niveles reales y modos Last Stand/PvP; batch valida la fórmula, no la cadencia visual/de red.
+
+## 99. Extracción del cálculo de peso de oleadas (25-12-2026)
+
+- `WaveWeightCalculator` valida y suma los pesos de spawn de todas las filas, excluyendo los índices de big wave y limitando cada peso a cero como mínimo. `LVManager.SumWeight` conserva `AllWeight` y la presentación del error; el resto del ciclo de oleadas no se movió.
+- Se preserva el comportamiento de entradas ausentes (total 0 sin error), filas nulas/cortas (total 0 con el mismo error), filas vacías, índices big-wave secuenciales, duplicados/no ordenados y pesos negativos.
+- `WaveWeightCalculatorMigration` prueba suma multi-mapa, exclusión big-wave, negativos, filas vacías, filas malformadas y referencias nulas. El grafo de los nueve Managers se regeneró a **526 aristas** por la nueva llamada y el tipo de resultado.
+- Unity 2022.3.62f3 batch: Tundra build success (4.98 s), `CompileScripts` 9.38 s, `WaveWeightCalculatorMigration` PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Python: **1081/1081 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS. Auditoría estática: 830 scripts, 0 GUID faltantes, 0 GUID duplicados, 0 AnimationEvents sin candidato y 0 UnityEvent methods-not-found; `SCRIPT_MAP.csv` 830/830.
+- Pendiente: comparar AllWeight contra partidas reales con niveles de varias filas y múltiples big waves en Play Mode; batch valida el cálculo con fixtures.
+
+## 100. Extracción del tiempo total planificado del nivel (25-12-2026)
+
+- `WaveDurationCalculator` calcula el tiempo total de subnivel desde `SetupTime`, cantidad de big waves, número de oleadas, filas de peso por mapa y `WaveTimingPolicy`. `LVManager.AllTime` conserva el guard inicial, `LvTotalTime`, logging y las transiciones que se disparan al llegar a cero.
+- Se preserva el cast entero de `SetupTime.y`, setup solo en el primer subnivel, +4 por big wave, +5 por oleada, una espera calculada por oleada, lista de big waves nula como cero y validación de cantidad/longitud de filas según mapas activos.
+- `WaveDurationCalculatorMigration` cubre primer/subsiguientes subniveles, ausencia de big waves, cero mapas, pesos faltantes y filas cortas. `WaveTimingPolicy` y `WaveWeightCalculator` también pasan en la misma ejecución.
+- Unity 2022.3.62f3 batch: Tundra build success (3.26 s), `CompileScripts` 3.81 s, `WaveWeightCalculatorMigration` y `WaveDurationCalculatorMigration` PASS, `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Python: **1084/1084 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS. Auditoría estática: 832 scripts, 0 GUID faltantes, 0 GUID duplicados, 0 AnimationEvents sin candidato y 0 UnityEvent methods-not-found; `SCRIPT_MAP.csv` 832/832; grafo de Managers 529 aristas.
+- Pendiente: comprobar el cronómetro y los saltos de subnivel en partidas reales y mapas múltiples en Play Mode.
+
+## 101. Defaults de controles móviles y FPS inicial (25-12-2026)
+
+- `SettingSave` declara explícitamente `FrameType = 0` (60 FPS) e `isCardSelector = false`; `SeedBank.CardSelector` también arranca en false. Se conserva la carga de preferencias guardadas, así que un usuario que ya eligió mantener selección puede seguir haciéndolo.
+- `SetPanelPresentationMigration` valida que un `SettingSave` recién creado use 60 FPS y selección mantenida desactivada; la misma migración comprueba que el selector de FPS continúe independiente de `isDisFrame` y que los 31 eventos originales permanezcan.
+- Unity 2022.3.62f3 batch: Tundra build success (5.93 s), `CompileScripts` 6.38 s, `SetPanelPresentationMigration` PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Python: **1084/1084 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS.
+- El valor visual del selector y el gesto de tap-to-place requieren la última comprobación de Play Mode en móvil; no se ha iniciado una sesión de juego.
+
+## 102. Extracción de la regla de desbloqueo de plantas (25-12-2026)
+
+- `PlantUnlockService` aplica la elegibilidad, normaliza una lista nula, impide duplicados y devuelve el nuevo total. `GameManager.AddNewPlant` conserva la fachada de UI del selector, guardado del perfil y desbloqueo de `Plant49` al llegar a 49.
+- Se mantienen bloqueados `Nope`, `MoonTombStone`, `RepeaterReverse`, `ExplodeNut` y `HugeNut`; las plantas ya desbloqueadas no se vuelven a agregar ni provocan guardado/actualización visual/achievement repetidos.
+- `PlantUnlockServiceMigration` valida perfil nulo, lista nula, los cinco tipos excluidos, inserción única, duplicado y el umbral 49; Unity batch terminó con `ProjectAuditRunner` exit 0.
+- Python: **1087/1087 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS. Auditoría estática: 835 scripts, 0 GUID faltantes, 0 GUID duplicados, 0 AnimationEvents sin candidato y 0 UnityEvent methods-not-found; `SCRIPT_MAP.csv` 835/835.
+- Pendiente: probar visualmente el desbloqueo desde un cofre y desde la tienda, y comprobar el achievement en Play Mode; el batch valida la regla de lista y el contrato de fachada.
+
+## 103. Centralización de búsqueda de progreso por ID (25-12-2026)
+
+- `LevelProgressStore.FindSave` ahora concentra la búsqueda de la primera entrada cuyo `LvId` coincide, reutilizando el enrutamiento existente de nivel normal, minijuego y puzzle. `GameManager.GetLvSave` delega en el servicio.
+- `RecordLevelResult` reutiliza el mismo lookup y conserva la semántica de contador, mejor tiempo válido (`passTime > 10`) y rechazo de series/IDs sin entrada.
+- La migración Unity valida las tres categorías, IDs desconocidos, serie nula, referencia al primer save y los resultados easy/hard. Unity batch completó `ProjectAuditRunner` con exit 0.
+- Suite Python: **1087/1087 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS.
+- Pendiente: Play Mode con progreso real cargado de los tres tipos de nivel; el batch cubre fixtures de modelo y lookup, no la navegación visual del catálogo.
+
+## 104. Extracción de resolución de rutas de perfiles heredados (25-12-2026)
+
+- `ProfileStorageService.ResolveSavedProfilePath` ahora posee la resolución de la ruta del último perfil: acepta primero un directorio administrado actual; en Windows solo migra rutas cuyo padre sea exactamente `legacyInstallRoot/saves` y cuyo perfil correspondiente ya exista bajo el nuevo `saveRoot`.
+- `GameManager` conserva la fachada y aporta plataforma, raíz de instalación heredada y raíz actual. No se modifica el orden de migración, los nombres de archivos, ni se copian/mueven/eliminen partidas.
+- `ProfileStorageServiceMigration` prueba perfil actual, mapeo Windows válido, ruta externa rechazada y ruta heredada rechazada en plataforma no Windows usando directorios temporales aislados.
+- Unity 2022.3.62f3 batch: Tundra build success (9.17 s; 1199 evaluados), `CompileScripts` 10.31 s, `ProfileStorageService` integration PASS y `ProjectAuditRunner` exit 0. No se abrió la GUI.
+- Las pruebas dirigidas `test_profile_storage_service.py` (7/7) y `test_windows_save_migration.py` (14/14) pasan. La suite completa se vuelve a ejecutar tras actualizar el guard de arquitectura.
+
+## 105. Extracción del catálogo de pesos y nombres de zombis (25-12-2026)
+
+- `ZombieCatalog` posee las 82 entradas de peso y 90 nombres de presentación que antes estaban dentro de `ZombieManager`. Se conservaron los valores, el fallback de peso `1` y el nombre `???`; no se cambió ningún enum ni el orden de spawn.
+- `ZombieManager.GetZombieWeight` y `GetZombieName` permanecen como fachadas públicas compatibles y delegan en el catálogo.
+- `ZombieCatalogMigration` compara el conteo exacto de entradas, los wrappers y valores/nombres representativos, incluidos fallbacks. Unity batch: Tundra build success (5.57 s; 1199 evaluados), `CompileScripts` 9.52 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Auditoría estática: **836 C# scripts**, 0 GUID duplicados, 0 `.meta` faltantes, 0 filas de `SCRIPT_MAP.csv` faltantes/obsoletas, 0 AnimationEvent names sin candidato y 0 UnityEvent methods-not-found; grafo de los nueve Managers: 530 aristas. Colisión conocida de basename: `SwampStone.cs` en dos rutas distintas.
+- `ZombieCatalog.IsGargantuar` también posee la clasificación de los nueve tipos únicos; `ZombieManager.IsGargantuar` permanece como fachada y se conserva el duplicado inofensivo de `SwampGargantuar` del listado original como equivalencia de pertenencia.
+- `ZombieCatalog.CreateRottenPool` concentra la lista elegible y las 13 exclusiones exactas; conserva el orden de `Enum.GetValues` y `ZombieManager.Start` solo asigna el resultado después de iniciar `Yell`, como antes.
+- `ZombieCatalog.GetComponentType` centraliza los 86 mappings enum→componente que usaba `ZombieManager`; el facade privado sigue delegando y el runtime valida que el prefab contenga el componente esperado antes de instanciar.
+- `ZombieCatalog.GetPrefab` concentra los 86 mappings enum→prefab y recibe `GameConf` explícitamente; `ZombieManager` conserva la fachada y el guard de `GameManager/GameConf` nulos.
+- Unity batch posterior: Tundra 2.85 s, `CompileScripts` 3.37 s, `ZombieCatalogMigration` PASS para 82 pesos, 90 nombres, 86 tipos de componente, 86 prefabs, clasificación y pool; `ProjectAuditRunner` exit 0. Grafo de los nueve Managers: 533 aristas. Suite Python: **1091/1091 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS. No se abrió Unity GUI.
+
+## 106. Extracción del catálogo de plantas (25-12-2026)
+
+- `PlantCatalog` concentra la lista elegible para el selector aleatorio (enum original menos `Nope`, `Hepatica` y `MoonTombStone`), la clasificación de planta-zombi, los 62 mappings enum→prefab y los 62 nombres de presentación.
+- `PlantManager` conserva sus APIs, el orden de inicialización de la lista, el ciclo de pooling/creación de objetos y la asignación de tipos especiales a `WallNut`/`Repeater`; sus fachadas delegan al catálogo.
+- `PlantCatalogMigration` comprueba el orden y exclusiones de la lista, clasificación, cantidades exactas, prefabs representativos, null fallback y nombres. Unity batch: Tundra 5.74 s, `CompileScripts` 6.23 s, migración PASS y `ProjectAuditRunner` exit 0; no se abrió GUI.
+- Inventario: **838 C# scripts**, 6978 metas, 0 GUID duplicados, 0 metas faltantes, `SCRIPT_MAP` 838/838, 0 AnimationEvent names sin candidato y 0 UnityEvent methods-not-found. El grafo de los nueve Managers bajó de 533 a **481 aristas** tras mover mappings de catálogo fuera de los managers. La colisión de basename `SwampStone.cs` sigue siendo dos scripts distintos y conocida.
+- `36-script-migration-ownership-review.csv` y `SCRIPT_MAP.csv` ya asignan propiedad explícita a ambos catálogos (sin revisión semántica pendiente).
+- Suite Python completa: **1094/1094 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS.
+
+## 107. Extracción de la distribución de cartas por jugador (25-12-2026)
+
+- `CardDistributionService` concentra el reparto normal (división equitativa con resto asignado primero a jugadores anteriores) y el reparto PvP (equipos rojo/azul, primer integrante recibe el resto y jugadores externos reciben cero).
+- `LVManager` conserva autoridad servidor/cliente, cálculo del número total de cartas a partir de preferencias/perfil, selección del total local, y las escrituras a `seedBankContext.CardNum`.
+- `CardDistributionServiceMigration` valida fixtures PvP y normales, resto, cero jugadores, cero cartas y rechazo de capacidad negativa; Unity batch Tundra 6.79 s, `CompileScripts` 9.14 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Inventario actualizado: **840 C# scripts**, 6980 metas, 0 GUID faltantes/duplicados, `SCRIPT_MAP` 840/840; grafo de nueve Managers: **484 aristas**.
+- Suite Python completa: **1097/1097 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS. No se abrió Unity GUI.
+
+## 108. Extracción del catálogo de mapas (25-12-2026)
+
+- `MapCatalog` posee los tres nombres de series, ocho etiquetas de tipo y ocho asociaciones `MapType`→`GameConf` prefab. `MapManager` conserva las fachadas y el mensaje/guard cuando falta `GameManager` o `GameConf`.
+- Se preserva expresamente la asociación histórica `MapType.Basement`→`GameConf.BackSwamp`; no se reinterpretó el dato ni se alteró el enum.
+- `MapCatalogMigration` valida los conteos exactos, labels representativos, los prefabs `FrontYard`, `Basement`, `PvPYard`, `CustomYard` y el fallback con config nulo. Unity batch: Tundra 4.38 s, `CompileScripts` 4.92 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Auditoría: **842 C# scripts**, 6982 metas, 0 GUID faltantes/duplicados, `SCRIPT_MAP` 842/842, grafo de nueve Managers 484 aristas. La suite completa se vuelve a ejecutar después de actualizar el ownership.
+
+## 109. Extracción de consultas espaciales de mapas (25-12-2026)
+
+- `MapSpatialQueryService` concentra búsqueda del mapa que contiene una posición, prueba de contención, índice de mapa y selección del mapa más cercano. `MapManager` conserva las cuatro APIs públicas como fachadas.
+- Se mantienen límites estrictos (los puntos exactamente en el borde no pertenecen al mapa), orden del primer mapa coincidente, comparación por distancia cuadrada, índice `-1` para mapas ausentes y tolerancia a listas/mapas nulos.
+- `MapSpatialQueryServiceMigration` usa dos `FrontYard` temporales para comprobar interior, exterior, borde, nearest, índice y null handling. Unity batch Tundra 5.06 s, `CompileScripts` 9.15 s, migración PASS y `ProjectAuditRunner` exit 0; no se abrió GUI.
+- Inventario: **844 C# scripts**, 6984 metas, 0 GUID faltantes/duplicados, `SCRIPT_MAP` 844/844; grafo Managers 484 aristas. Suite Python completa: **1103/1103 PASS** con `-W error`; `compileall Tools` y `git diff --check` focalizado PASS. No se abrió Unity GUI.
+
+## 110. Extracción de consultas de grillas (25-12-2026)
+
+- `GridSpatialQueryService` concentra nearest-grid por distancia cuadrada, nearest dentro de una línea, lookup por coordenadas, selección de columna y consulta de altura de línea. `MapManager` conserva las cinco APIs como fachadas y el lookup del mapa activo/nearest map.
+- Se preservan el sentinel `99999f * 99999f`, desempate por primer elemento (comparación estricta `<`), línea por distancia X, primera coincidencia por coordenadas, orden original de columna y retorno `null`/`0` en datos ausentes.
+- `GridSpatialQueryServiceMigration` crea una grilla `FrontYard` temporal y comprueba las cinco rutas con cuatro celdas. Unity batch Tundra 6.13 s, `CompileScripts` 11.52 s, migración PASS y `ProjectAuditRunner` exit 0; no se abrió GUI.
+- Inventario: **846 C# scripts**, 6986 metas, 0 GUID faltantes/duplicados, `SCRIPT_MAP` 846/846, grafo Managers 484 aristas. Suite completa pendiente tras esta extracción.
+
+## 111. Extracción de consultas de plantas (26-12-2026)
+
+- `PlantSpatialQueryService` concentra selección de planta comestible más cercana (con/sin dirección), grilla con planta más lejana en dirección, enumeración de plantas por mapa, radio y línea. `MapManager` mantiene las seis fachadas y resuelve el mapa activo.
+- Se preservan filtros `ZombieCanEat` donde existían, filtro `isHypno`, frontera izquierda estricta/derecha inclusiva, desempate por primer grid, selección más lejana con distancia cuadrada y radio estricto (`<`, no `<=`).
+- Migración Unity comprueba fachadas y resultados vacíos/null con fixture de mapa y grillas. Unity batch Tundra 7.34 s, `CompileScripts` 9.81 s; Map/ Grid/Plant spatial migrations PASS y `ProjectAuditRunner` exit 0, sin GUI.
+- Inventario: **850 C# scripts**, 6990 metas, 0 GUID faltantes/duplicados, `SCRIPT_MAP` 850/850, grafo Managers 484 aristas. Suite Python completa pendiente tras esta extracción.
+- Suite Python completa posterior: **1112/1112 PASS** (`-W error`); `compileall Tools` y diff check focalizado PASS. Un mensaje de error simulado de `FpsDisplay` pertenece a una prueba que termina correctamente y no es fallo de la suite.
+
+## 112. Extracción de selección de grillas (26-12-2026)
+
+- `GridSelectionService` concentra selección de grilla extrema por dirección/línea, selección aleatoria primero de mapa y después de grilla, y selección aleatoria de grillas no acuáticas a partir de una columna mínima. `MapManager` conserva sus tres APIs públicas.
+- Se preservan comparaciones estrictas de extremos, exclusión de `Point.x < 0`, ponderación uniforme por mapa válido y luego por grilla dentro del mapa elegido, y filtro `Point.x >= outLine && !isWaterGrid`.
+- Migración Unity comprueba fachadas, nulls y grillas extremas izquierda/derecha y línea inexistente. Unity batch Tundra 4.95 s, `CompileScripts` 9.21 s; migraciones Plant/GridSelection PASS y `ProjectAuditRunner` exit 0, sin GUI.
+- Inventario: **852 C# scripts**, 6992 metas, 0 GUID faltantes/duplicados, `SCRIPT_MAP` 852/852, grafo Managers 484 aristas. Suite Python completa pendiente tras esta extracción.
+
+## 111. Extracción de consultas del registro de obstáculos (25-12-2026)
+
+- `ObstacleQueryService` concentra el filtrado ordenado de obstáculos por mapa y por radio. `MapManager` conserva `AddObstacle`/`RemoveObstacle`, el registro de ciclo de vida y las dos APIs públicas como fachadas.
+- Se preservan el orden del registro, filtro de referencias Unity nulas, mapa exacto, radio positivo y límite estricto por distancia cuadrada (`<`, no `<=`).
+- `ObstacleQueryServiceMigration` valida ambos filtros con tres objetos temporales, orden y entradas nulas. Unity batch Tundra 6.91 s, `CompileScripts` 8.91 s, migración PASS y `ProjectAuditRunner` exit 0; sin GUI.
+- Inventario: **848 C# scripts**, 6988 metas, 0 GUID faltantes/duplicados, `SCRIPT_MAP` 848/848, grafo Managers 484 aristas. Suite completa pendiente de repetición tras esta extracción.
+- Suite Python completa posterior: **1109/1109 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS.

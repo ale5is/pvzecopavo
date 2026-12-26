@@ -93,6 +93,21 @@ public static class ProfileStorageServiceMigration
             Require(ProfileStorageService.IsCurrentProfileDirectory(profileDirectory, profileDirectory, saveRoot),
                 "Current profile path comparison failed.");
 
+            string legacyRoot = Path.Combine(root, "legacy-install");
+            string legacySaveRoot = Path.Combine(legacyRoot, "saves");
+            string legacyProfile = Path.Combine(legacySaveRoot, "legacy-player");
+            string migratedProfile = Path.Combine(saveRoot, "legacy-player");
+            Directory.CreateDirectory(legacyProfile);
+            Directory.CreateDirectory(migratedProfile);
+            Require(ProfileStorageService.ResolveSavedProfilePath(profileDirectory, false, legacyRoot, saveRoot) ==
+                Path.GetFullPath(profileDirectory), "Existing managed profile path was not preserved.");
+            Require(ProfileStorageService.ResolveSavedProfilePath(Path.Combine(legacyProfile, ""), true, legacyRoot, saveRoot) ==
+                Path.GetFullPath(migratedProfile), "Legacy Windows profile path did not map to the migrated save root.");
+            Require(ProfileStorageService.ResolveSavedProfilePath(Path.Combine(root, "outside", "legacy-player"), true, legacyRoot, saveRoot) ==
+                string.Empty, "Legacy Windows profile resolver accepted a path outside the legacy saves root.");
+            Require(ProfileStorageService.ResolveSavedProfilePath(Path.Combine(legacyProfile, ""), false, legacyRoot, saveRoot) ==
+                string.Empty, "Non-Windows profile resolver accepted a legacy install path.");
+
             const string encryptionProbe = "Pavo profile storage round-trip ✓";
             Require(ProfileStorageService.Decrypt(
                 ProfileStorageService.Encrypt(encryptionProbe, GameManager.keyChars), GameManager.keyChars) == encryptionProbe,

@@ -37,7 +37,7 @@ public static class LevelProgressStoreMigration
         Require(source.Contains("LevelProgressStore.Load("), "GameManager.LoadLvInfo no longer delegates progress loading.");
         Require(source.Contains("LevelProgressStore.Save(file, CurrLvSeries, keyChars)"), "GameManager.SaveLvInfo no longer delegates progress persistence.");
         Require(source.Contains("LevelProgressStore.RecordLevelResult("), "GameManager no longer delegates result-recording rules.");
-        Require(source.Contains("LevelProgressStore.GetSaves(CurrLvSeries, LVid)"), "GameManager.GetLvSave no longer uses the progress data service.");
+        Require(source.Contains("LevelProgressStore.FindSave(CurrLvSeries, LVid)"), "GameManager.GetLvSave no longer uses the progress data service.");
         Require(source.Contains("TryGetSelectedSeriesCounts("), "GameManager no longer obtains scene-specific level counts through the map-series context.");
         Require(!source.Contains("SelectMap.Instance") && !source.Contains("MapStoneBase"), "GameManager still depends on concrete map-selection presentation types.");
     }
@@ -76,6 +76,11 @@ public static class LevelProgressStoreMigration
                 ReferenceEquals(LevelProgressStore.GetSaves(loaded, 11001), loaded.LvSavesMiniGame) &&
                 ReferenceEquals(LevelProgressStore.GetSaves(loaded, 12001), loaded.LvSavesPuzzle),
                 "Level ID category routing changed.");
+            Require(ReferenceEquals(LevelProgressStore.FindSave(loaded, 10001), loaded.LvSaves[0]) &&
+                ReferenceEquals(LevelProgressStore.FindSave(loaded, 11001), loaded.LvSavesMiniGame[0]) &&
+                ReferenceEquals(LevelProgressStore.FindSave(loaded, 12001), loaded.LvSavesPuzzle[0]) &&
+                LevelProgressStore.FindSave(loaded, 19999) == null && LevelProgressStore.FindSave(null, 10001) == null,
+                "Level ID lookup did not return the first matching save or handle missing data.");
             Require(LevelProgressStore.GetFirstSeries(loaded) == 1, "First populated series was not identified correctly.");
             Require(LevelProgressStore.Save(file, loaded, GameManager.keyChars), "Updated level progress save failed.");
 

@@ -27,19 +27,26 @@ class StatsManagerPresentationMigrationTests(unittest.TestCase):
         self.assertIn("private IStatsManagerView view", self.controller)
         self.assertIn("OfType<IStatsManagerView>().ToArray()", self.controller)
         for field in ("StatsDisPreFab", "Content", "ScrollView"):
-            self.assertNotRegex(self.controller, rf"(?m)public\s+(?:GameObject|Transform)\s+{field}\b")
-            self.assertRegex(self.controller, rf"private\s+[^;]+\s+{field}\s*=>\s*View\?\.")
+            self.assertNotRegex(self.controller, rf"\b{field}\b")
         self.assertIn("public static StatsManager Instance;", self.controller)
         self.assertIn("StatsRecorder.AddStatsNum(stats, addNum)", self.controller)
         self.assertIn("StatsRecorder.ClearStatsNum(stats)", self.controller)
+        self.assertIn("View?.ShowStats(StatsSave)", self.controller)
+        self.assertIn("View?.HideStats()", self.controller)
+        for presentation_detail in ("Instantiate(", "ScrollRect", "RectTransform", "GetStatsName(", "StatsList"):
+            self.assertNotIn(presentation_detail, self.controller)
         self.assertIn("StatsManager.Instance.LoadStats()", self.set_panel)
         self.assertIn("StatsManager.Instance.CloseViwer()", self.set_panel)
 
-    def test_view_contract_and_adapter_cover_all_three_bindings(self):
+    def test_view_contract_and_adapter_own_complete_statistics_presentation(self):
         for field in ("StatsDisPreFab", "Content", "ScrollView"):
             self.assertIn(field + " { get; }", self.contract)
             self.assertRegex(self.adapter, rf"public\s+\w+\s+{field}\s*=>")
         self.assertIn("MonoBehaviour, IStatsManagerView", self.adapter)
+        for signature in ("void ShowStats(StatsAndAcvSave statsSave);", "void HideStats();"):
+            self.assertIn(signature, self.contract)
+        for presentation_detail in ("Instantiate(StatsDisPreFab)", "ScrollRect", "RectTransform", "GetStatsName(StatsList[i])", "FormatGameTime("):
+            self.assertIn(presentation_detail, self.adapter)
 
     def test_scene_adapter_owns_exact_original_targets(self):
         game_object = self.block(1, 867)
@@ -61,7 +68,11 @@ class StatsManagerPresentationMigrationTests(unittest.TestCase):
         self.assertIn("guid: f764827b2b81ce94794ba9bc008712f4", meta)
 
     def test_editor_validator_and_field_inventory_are_registered(self):
+        self.assertIn("using SaveClass;", self.editor)
         self.assertIn("StatsManagerPresentationMigration.ValidateCurrentProject();", self.runner)
+        self.assertIn("IStatsManagerView.ShowStats", self.editor)
+        self.assertIn("controllerSource.Contains(\"View?.ShowStats(StatsSave)\")", self.editor)
+        self.assertIn("adapterSource.Contains(\"Instantiate(StatsDisPreFab)\")", self.editor)
         self.assertIn("EditorSceneManager.CloseScene(scene, true)", self.editor)
         self.assertIn('"old_source": ("StatsManager", _old_field)', self.inventory)
         self.assertIn('"new_source": ("StatsManagerPresentationAdapter", _new_field)', self.inventory)

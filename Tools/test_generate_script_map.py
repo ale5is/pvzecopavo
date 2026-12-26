@@ -122,6 +122,7 @@ class ScriptMapTests(unittest.TestCase):
         self.assertIn("Assets/Scripts/00_Core/SceneInputCompat.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/Validation/LoadLVBagValidator.cs", self.by_path)
+
         self.assertIn("Assets/Scripts/00_Core/LegacyWindowsStorageMigrator.cs", self.by_path)
         self.assertIn("Assets/Scripts/03_Multiplayer/OnlineNetcode/ReconnectCredentialStore.cs", self.by_path)
         self.assertIn("Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs", self.by_path)
@@ -363,6 +364,54 @@ class ScriptMapTests(unittest.TestCase):
         shovel_view = self.by_path["Assets/Scripts/05_UI/ShovelViewAdapter.cs"]
         self.assertIn("same-object Shovel cursor and visibility adapter", shovel_view["destination_candidate"])
         self.assertIn("inactive-in-hierarchy", shovel_view["migration_risk"])
+
+
+    def test_achievement_presentation_refactor_has_explicit_script_ownership(self):
+        expected = {
+            "Assets/Editor/AcvmentManagerPresentationMigration.cs": "Editor tooling",
+            "Assets/Scripts/00_Core/AchievementCatalog.cs": "Core services",
+            "Assets/Scripts/00_Core/AchievementProgressService.cs": "Core services",
+            "Assets/Scripts/00_Core/IAcvmentManagerView.cs": "Core contracts",
+            "Assets/Scripts/00_Core/AcvmentManagerPresentationAdapter.cs": "UI presentation",
+            "Assets/Scripts/01_Gameplay/World/LV.LevelMethodCatalog.cs": "World/level content",
+            "Assets/Scripts/02_StartScene/StoreCatalog.cs": "Store/catalog domain",
+            "Assets/Scripts/02_StartScene/StorePurchaseService.cs": "Store/purchase domain",
+            "Assets/Scripts/01_Gameplay/World/TimetableWeatherCatalog.cs": "World/weather presentation",
+            "Assets/Scripts/00_Core/DisplayResolutionOptionsCatalog.cs": "Core/display settings",
+            "Assets/Scripts/00_Core/FrameRateCatalog.cs": "Core/display settings",
+            "Assets/Scripts/03_Multiplayer/ChatCommandParser.cs": "Multiplayer/command parsing",
+            "Assets/Scripts/00_Core/AudioClipCatalog.cs": "Core/audio catalog",
+            "Assets/Scripts/00_Core/PlantUnlockService.cs": "Core/profile inventory",
+            "Assets/Scripts/00_Core/PlantCatalog.cs": "Core/plant catalog",
+            "Assets/Scripts/00_Core/ZombieCatalog.cs": "Core/zombie catalog",
+            "Assets/Scripts/00_Core/CardDistributionService.cs": "Core/card distribution",
+            "Assets/Scripts/01_Gameplay/World/MapCatalog.cs": "World/map catalog",
+            "Assets/Scripts/01_Gameplay/World/MapSpatialQueryService.cs": "World/map spatial queries",
+            "Assets/Scripts/01_Gameplay/World/GridSpatialQueryService.cs": "World/grid spatial queries",
+            "Assets/Scripts/01_Gameplay/World/PlantSpatialQueryService.cs": "World/plant spatial queries",
+            "Assets/Scripts/01_Gameplay/World/GridSelectionService.cs": "World/grid selection",
+            "Assets/Scripts/01_Gameplay/World/ObstacleQueryService.cs": "World/obstacle queries",
+            "Assets/Scripts/01_Gameplay/World/WaveTimingPolicy.cs": "World/wave timing",
+            "Assets/Scripts/01_Gameplay/World/WaveWeightCalculator.cs": "World/wave weights",
+            "Assets/Scripts/01_Gameplay/World/WaveDurationCalculator.cs": "World/wave timing",
+        }
+        for script, area in expected.items():
+            with self.subTest(script=script):
+                self.assertEqual(area, self.by_path[script]["area"])
+                self.assertNotEqual("Needs semantic ownership review", self.by_path[script]["destination_candidate"])
+
+    def test_level_method_catalog_has_explicit_ownership(self):
+        row = self.by_path["Assets/Scripts/01_Gameplay/World/LV.LevelMethodCatalog.cs"]
+        self.assertIn("125-ID dispatch table", row["refactor_direction"])
+        self.assertIn("il2cpp-preservation", row["risk_tags"])
+
+    def test_every_current_script_has_a_classified_area_and_ownership_decision(self):
+        for row in self.rows:
+            with self.subTest(script=row["script_path"]):
+                self.assertTrue(row["area"])
+                self.assertNotEqual("unclassified", row["area"])
+                self.assertTrue(row["destination_candidate"])
+                self.assertTrue(row["migration_risk"])
 
 
 if __name__ == "__main__":

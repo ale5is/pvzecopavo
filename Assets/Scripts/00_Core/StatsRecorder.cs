@@ -4,7 +4,8 @@ using SaveClass;
 
 /// <summary>
 /// Records profile statistics without depending on the lifetime of the statistics UI.
-/// StatsManager remains the view/presenter and forwards legacy writes here.
+/// StatsManager remains the compatibility facade and forwards legacy writes here.
+/// Statistics row creation and display are owned by StatsManagerPresentationAdapter.
 /// </summary>
 public static class StatsRecorder
 {

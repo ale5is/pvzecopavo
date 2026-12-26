@@ -66,7 +66,8 @@ class BootySeedBankContextTests(unittest.TestCase):
 
     def test_unlocking_first_plant_refreshes_the_live_chooser_card(self):
         add = method_body(self.game_manager, "public void AddNewPlant(")
-        self.assertIn("LocalPlayerSave.UnlockedPlants.Add", add)
+        self.assertIn("PlantUnlockService.TryUnlock(LocalPlayerSave, plantType)", add)
+        self.assertIn("save.UnlockedPlants.Add(plantType)", read("Assets/Scripts/00_Core/PlantUnlockService.cs"))
         self.assertIn("UIManager.Instance.ChooserPresentation.UnlockPlantCard(plantType)", add)
         unlock = method_body(read("Assets/Scripts/05_UI/ChooserPresentationAdapter.cs"), "public bool UnlockPlantCard(")
         self.assertIn("card.IsUnLock = true", unlock)
