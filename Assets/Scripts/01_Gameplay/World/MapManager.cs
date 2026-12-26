@@ -622,87 +622,19 @@ public void CreatePortal(int num, int type)
 	public void LightGrid(Vector2 pos, Vector2Int Gridpos, int x, int y, bool isLight, bool noCorner, int lvl = 1)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null || currMap.GridList == null)
-		{
-			return;
-		}
-		Vector2Int vector2Int = Gridpos - new Vector2Int(x, y);
-		int num = 2 * x + 1;
-		int num2 = 2 * y + 1;
-		for (int i = 0; i < currMap.GridList.Count; i++)
-		{
-			if (currMap.GridList[i] != null && currMap.GridList[i].Point.x >= vector2Int.x && currMap.GridList[i].Point.x < vector2Int.x + num && currMap.GridList[i].Point.y >= vector2Int.y && currMap.GridList[i].Point.y < vector2Int.y + num2 && (!noCorner || ((currMap.GridList[i].Point.x != vector2Int.x || currMap.GridList[i].Point.y != vector2Int.y) && (currMap.GridList[i].Point.x != vector2Int.x || currMap.GridList[i].Point.y != vector2Int.y + num2 - 1) && (currMap.GridList[i].Point.x != vector2Int.x + num - 1 || currMap.GridList[i].Point.y != vector2Int.y) && (currMap.GridList[i].Point.x != vector2Int.x + num - 1 || currMap.GridList[i].Point.y != vector2Int.y + num2 - 1))))
-			{
-				if (isLight)
-				{
-					currMap.GridList[i].LightNum += lvl;
-				}
-				else
-				{
-					currMap.GridList[i].LightNum -= lvl;
-				}
-			}
-		}
+		GridAreaEffectService.ApplyLight(currMap, Gridpos, x, y, isLight, noCorner, lvl);
 	}
 
 	public void WarmGrid(Vector2 pos, Vector2Int Gridpos, int x, int y, bool isAdd)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null || currMap.GridList == null)
-		{
-			return;
-		}
-		Vector2Int vector2Int = Gridpos - new Vector2Int(x, y);
-		int num = 2 * x + 1;
-		int num2 = 2 * y + 1;
-		for (int i = 0; i < currMap.GridList.Count; i++)
-		{
-			Grid grid = currMap.GridList[i];
-			if (grid == null)
-				continue;
-
-			if (grid.Point.x >= vector2Int.x && grid.Point.x < vector2Int.x + num && grid.Point.y >= vector2Int.y && grid.Point.y < vector2Int.y + num2)
-			{
-				if (isAdd)
-				{
-					grid.HotNum++;
-				}
-				else
-				{
-					grid.HotNum--;
-				}
-			}
-		}
+		GridAreaEffectService.ApplyHeat(currMap, Gridpos, x, y, isAdd);
 	}
 
 	public void CoverGrid(Vector2 pos, Vector2Int Gridpos, int x, int y, bool isCover, bool noCorner)
 	{
 		MapBase currMap = GetCurrMap(pos);
-		if (currMap == null || currMap.GridList == null)
-		{
-			return;
-		}
-		Vector2Int vector2Int = Gridpos - new Vector2Int(x, y);
-		int num = 2 * x + 1;
-		int num2 = 2 * y + 1;
-		for (int i = 0; i < currMap.GridList.Count; i++)
-		{
-			Grid grid = currMap.GridList[i];
-			if (grid == null)
-				continue;
-
-			if (grid.Point.x >= vector2Int.x && grid.Point.x < vector2Int.x + num && grid.Point.y >= vector2Int.y && grid.Point.y < vector2Int.y + num2 && (!noCorner || ((grid.Point.x != vector2Int.x || grid.Point.y != vector2Int.y) && (grid.Point.x != vector2Int.x || grid.Point.y != vector2Int.y + num2 - 1) && (grid.Point.x != vector2Int.x + num - 1 || grid.Point.y != vector2Int.y) && (grid.Point.x != vector2Int.x + num - 1 || grid.Point.y != vector2Int.y + num2 - 1))))
-			{
-				if (isCover)
-				{
-					grid.CoverNum++;
-				}
-				else
-				{
-					grid.CoverNum--;
-				}
-			}
-		}
+		GridAreaEffectService.ApplyCover(currMap, Gridpos, x, y, isCover, noCorner);
 	}
 
 	public Grid GetFarestGrid(Vector2 worldPos, bool getLeft, int line)

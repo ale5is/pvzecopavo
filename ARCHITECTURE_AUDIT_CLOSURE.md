@@ -2939,3 +2939,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `ObstacleQueryServiceMigration` valida ambos filtros con tres objetos temporales, orden y entradas nulas. Unity batch Tundra 6.91 s, `CompileScripts` 8.91 s, migración PASS y `ProjectAuditRunner` exit 0; sin GUI.
 - Inventario: **848 C# scripts**, 6988 metas, 0 GUID faltantes/duplicados, `SCRIPT_MAP` 848/848, grafo Managers 484 aristas. Suite completa pendiente de repetición tras esta extracción.
 - Suite Python completa posterior: **1109/1109 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS.
+## 113. Extracción de mutaciones rectangulares de grilla (26-12-2026)
+
+- `GridAreaEffectService` concentra las mutaciones de contadores de luz, calor y cobertura. `MapManager.LightGrid`, `WarmGrid` y `CoverGrid` mantienen las firmas de compatibilidad y solo resuelven el mapa activo antes de delegar.
+- Se preservan el rectángulo `2*r+1`, el límite inferior inclusivo y superior exclusivo, la exclusión de esquinas para luz/cobertura, el nivel de luz, el incremento/decremento sin clamp y el setter `Grid.LightNum` con sus llamadas a `Vase.CheckLight`.
+- `GridAreaEffectServiceMigration` crea una grilla 3×3 temporal y valida centro, esquinas, contadores, aplicación/retiro y mapas nulos. El validador se integró al `ProjectAuditRunner`.
+- Unity 2022.3.62f3 batch: Tundra build success (8.97 s; 1199 evaluados), `CompileScripts` 11.42 s, migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- Python suite completa: **1118/1118 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. `SCRIPT_MAP.csv` actualizado a 854 scripts, 0 GUID `.meta` faltantes y 0 filas semánticas faltantes/obsoletas; se mantiene la colisión conocida `SwampStone.cs` en dos rutas.
+- Pendiente: probar en Play Mode los efectos reales de plantas/jarrones y la aplicación/retiro repetida de luz/calor/cobertura durante una partida. La migración batch valida fixtures y compatibilidad de fachadas, no sustituye esa prueba funcional.

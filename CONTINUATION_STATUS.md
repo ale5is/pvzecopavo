@@ -2326,6 +2326,8 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - `ZombieCatalog.IsGargantuar` también contiene la clasificación de nueve tipos únicos y `ZombieManager` conserva su fachada. Unity batch posterior: Tundra 7.55 s, CompileScripts 8.29 s, migración PASS, runner exit 0, sin GUI. Suite completa **1091/1091 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS.
 - `ZombieCatalog.CreateRottenPool` extrae el pool de tipos elegibles manteniendo el orden del enum y las 13 exclusiones originales; `ZombieManager.Start` conserva el orden de inicialización. Unity batch: Tundra 6.24 s, CompileScripts 6.72 s, migración PASS, runner exit 0, sin GUI; grafo Managers 531 aristas.
 - Suite completa posterior: **1091/1091 PASS** (`-W error`); `compileall Tools` y diff check focalizado PASS.
+
+
 - `ZombieCatalog.GetComponentType` centraliza 86 mappings enum→componente; `ZombieManager` conserva su facade y sigue validando el componente en el prefab antes de instanciar. Unity batch: Tundra 7.18 s, CompileScripts 7.94 s, migración PASS y runner exit 0; grafo Managers 532 aristas, sin GUI.
 - `ZombieCatalog.GetPrefab` centraliza 86 mappings enum→prefab usando `GameConf` explícito; el facade `ZombieManager` conserva el guard original. Unity batch retry válido: Tundra 2.85 s, CompileScripts 3.37 s, migración PASS y runner exit 0; grafo Managers 533 aristas, sin GUI.
 - Suite completa posterior: **1091/1091 PASS** (`-W error`); `compileall Tools` y diff check focalizado PASS.
@@ -2343,3 +2345,13 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Suite completa posterior: **1109/1109 PASS** (`-W error`); `compileall Tools` y diff check focalizado PASS.
 - Suite completa posterior: **1103/1103 PASS** (`-W error`); `compileall Tools` y diff check focalizado PASS.
 - Suite completa posterior: **1091/1091 PASS** (`-W error`); `compileall Tools` y diff check focalizado PASS.
+
+
+## Continuación de refactorización: mutaciones de áreas de grilla — 2026-12-26
+
+- Se añadió `GridAreaEffectService` para concentrar la aplicación de luz (`LightNum`), calor (`HotNum`) y cobertura (`CoverNum`) sobre rectángulos de grillas. `MapManager.LightGrid`, `WarmGrid` y `CoverGrid` conservan sus firmas públicas y resuelven el mapa por posición antes de delegar.
+- Se preservaron límites inferiores inclusivos/superiores exclusivos, radios rectangulares `2*r+1`, exclusión opcional de las cuatro esquinas solo para luz/cobertura, incremento/decremento sin clamp y asignación mediante `Grid.LightNum` (incluidos sus efectos laterales `Vase.CheckLight`).
+- `GridAreaEffectServiceMigration` prueba en Unity fixtures 3×3: esquinas/centro, niveles de luz, altas/bajas de calor y cobertura, y mapas nulos. El runner completo invocó la migración y registró PASS.
+- Unity 2022.3.62f3 batch: Tundra build success (8.97 s; 1199 evaluados), `CompileScripts` 11.42 s, migración `GridAreaEffectServiceMigration` PASS y `ProjectAuditRunner` terminó con `Exiting batchmode successfully` / return code 0. No se abrió Unity GUI.
+- Suite Python completa: **1118/1118 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. `SCRIPT_MAP.csv`: 854 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; única colisión de basename conocida: `SwampStone.cs` en dos rutas distintas.
+- La extracción no modifica escenas, prefabs, DTO, saves ni protocolo. La prueba Play Mode visual/funcional de plantas, jarrones y efectos de área sigue pendiente; el batch verifica la lógica con fixtures, no una partida real.
