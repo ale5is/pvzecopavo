@@ -3285,3 +3285,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `PlantDamagePolicyMigration` y su test ahora inspeccionan tambi?n el partial; los c?lculos de da?o ambiental, mareo y overrides siguen PASS.
 - Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `PlantDamagePolicyMigration` y `PlantBaseCombatPartialMigration` PASS; `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Suite Python completa final: **1227/1227 PASS** (`-W error`); `compileall Tools` PASS.
+
+
+## 157. Extracci?n de sincronizaci?n de red de PlantBase (26-12-2026)
+
+- Se movieron siete declaraciones de sincronizaci?n y estado personalizado a `PlantBase.Network.cs`: los dos overloads de `ServerSendSyn`, `OnlineSyn`, `OnlineSynPlant` y setters sincronizados de HP/velocidad/ataque. No se alteraron DTO, c?digos, arrays, autoridad ni serializaci?n.
+- `PlantBaseNetworkPartialMigration` valida las siete declaraciones y ambas sobrecargas sobre el tipo compilado.
+- Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, validadores de da?o/combat/network PASS y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Suite Python completa final: **1229/1229 PASS** (`-W error`); `compileall Tools` PASS.

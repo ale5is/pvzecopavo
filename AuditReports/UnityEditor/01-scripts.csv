@@ -113,6 +113,7 @@
 "Assets/Editor/OutChatMessagePresentationRegistryMigration.cs",7029,1,3,0,7,0,0
 "Assets/Editor/OverPanelPresentationRegistryMigration.cs",8585,2,4,1,5,0,0
 "Assets/Editor/PlantBaseCombatPartialMigration.cs",2428,3,2,0,0,0,0
+"Assets/Editor/PlantBaseNetworkPartialMigration.cs",2540,3,2,0,0,0,0
 "Assets/Editor/PlantBasePlacementPartialMigration.cs",2516,3,2,0,0,0,0
 "Assets/Editor/PlantBasePresentationPartialMigration.cs",2742,3,2,0,0,0,0
 "Assets/Editor/PlantBaseStatusEffectsPartialMigration.cs",2865,3,2,0,0,0,0
@@ -132,7 +133,7 @@
 "Assets/Editor/PoolRegistryMigration.cs",6313,1,3,0,0,0,0
 "Assets/Editor/PortalGridQueryServiceMigration.cs",4686,1,2,0,0,0,0
 "Assets/Editor/ProfileStorageServiceMigration.cs",8446,1,4,0,0,0,0
-"Assets/Editor/ProjectAuditRunner.cs",117212,1,45,4,16,0,0
+"Assets/Editor/ProjectAuditRunner.cs",117284,1,45,4,16,0,0
 "Assets/Editor/PvPSelectorPresentationMigration.cs",10538,1,5,0,8,0,0
 "Assets/Editor/ReConnectPresentationMigration.cs",12801,1,7,2,8,0,0
 "Assets/Editor/RelaySmokeBuildVariant.cs",1967,1,1,0,0,0,0
@@ -431,7 +432,8 @@
 "Assets/Scripts/01_Gameplay/Plants/PeaShooter.cs",2215,1,7,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/PlantAnimEvent.cs",1127,1,6,1,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/PlantBase.Combat.cs",6759,1,11,0,0,3,0
-"Assets/Scripts/01_Gameplay/Plants/PlantBase.cs",18305,1,36,0,0,6,1
+"Assets/Scripts/01_Gameplay/Plants/PlantBase.cs",13691,1,29,0,0,6,1
+"Assets/Scripts/01_Gameplay/Plants/PlantBase.Network.cs",4783,1,7,0,0,0,0
 "Assets/Scripts/01_Gameplay/Plants/PlantBase.Placement.cs",7904,1,9,0,0,1,0
 "Assets/Scripts/01_Gameplay/Plants/PlantBase.Presentation.cs",9798,1,22,0,0,7,0
 "Assets/Scripts/01_Gameplay/Plants/PlantBase.StatusEffects.cs",9667,1,22,0,0,8,0

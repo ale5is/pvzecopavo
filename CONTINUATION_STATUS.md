@@ -2718,3 +2718,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Se actualiz? `PlantDamagePolicyMigration` y su test para leer la clase parcial completa; siguen comprobando los multiplicadores ambientales, truncamiento por mareo y overrides de variantes.
 - Unity 2022.3.62f3 batch: Tundra build success (7.60 s), `CompileScripts` 8.32 s, `PlantDamagePolicyMigration` PASS y `PlantBaseCombatPartialMigration` PASS; exit 0. No se abri? Unity GUI.
 - Suite Python completa: **1227/1227 PASS** (`-W error`, 110.55 s); `compileall Tools` PASS. `SCRIPT_MAP.csv`: 936 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## Continuaci?n de refactorizaci?n: PlantBase network synchronization partial ? 2026-12-26
+
+- Se separaron siete declaraciones de sincronizaci?n/estado personalizado a `PlantBase.Network.cs`: dos overloads `ServerSendSyn`, `OnlineSyn`, `OnlineSynPlant`, `CustomHp`, `CustomSpeed` y `CustomAttack`. `PlantBase` sigue siendo el mismo `MonoBehaviour`; no se movieron campos, DTO, c?digos `SynCode`, arrays ni referencias serializadas.
+- `PlantBaseNetworkPartialMigration` verifica las siete declaraciones y las dos sobrecargas en el tipo compilado.
+- Unity 2022.3.62f3 batch: Tundra build success (16.81 s), `CompileScripts` 20.50 s, `PlantDamagePolicyMigration`, `PlantBaseCombatPartialMigration` y `PlantBaseNetworkPartialMigration` PASS; exit 0. No se abri? Unity GUI.
+- Suite Python completa: **1229/1229 PASS** (`-W error`, 153.51 s); `compileall Tools` PASS. `SCRIPT_MAP.csv`: 938 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
