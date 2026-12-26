@@ -6,6 +6,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 MANAGER = ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs"
+STARTUP = ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.Startup.cs"
 LEVEL = ROOT / "Assets/Scripts/01_Gameplay/World/LV.cs"
 CLIENT = ROOT / "Assets/Scripts/03_Multiplayer/OnlineNetcode/OnlineNetworkClient.cs"
 RUNNER = ROOT / "Assets/Editor/ProjectAuditRunner.cs"
@@ -29,7 +30,7 @@ def method_body(source: str, signature: str) -> str:
 class LoadLVBagValidationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.manager = MANAGER.read_text(encoding="utf-8")
+        cls.manager = MANAGER.read_text(encoding="utf-8") + STARTUP.read_text(encoding="utf-8")
         cls.level = LEVEL.read_text(encoding="utf-8")
         cls.client = CLIENT.read_text(encoding="utf-8")
         cls.runner = RUNNER.read_text(encoding="utf-8")

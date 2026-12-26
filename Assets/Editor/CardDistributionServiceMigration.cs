@@ -8,7 +8,8 @@ public static class CardDistributionServiceMigration
     public static void ValidateCurrentProject()
     {
         string managerPath = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "Scripts/01_Gameplay/World/LVManager.cs"));
-        string managerSource = File.ReadAllText(managerPath);
+        string managerStartupPath = Path.Combine(Path.GetDirectoryName(managerPath), "LVManager.Startup.cs");
+        string managerSource = File.ReadAllText(managerPath) + File.ReadAllText(managerStartupPath);
         Require(managerSource.Contains("CardDistributionService.CalculatePvpCardCounts("),
             "LVManager PvP card allocation no longer delegates to CardDistributionService.");
         Require(managerSource.Contains("CardDistributionService.CalculateNormalCardCounts(cardNum, players.Count)"),

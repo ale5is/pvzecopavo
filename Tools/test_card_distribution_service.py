@@ -11,7 +11,10 @@ class CardDistributionServiceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.service = (ASSETS / "Scripts/00_Core/CardDistributionService.cs").read_text(encoding="utf-8")
-        cls.manager = (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+        cls.manager = (
+            (ASSETS / "Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+            + (ASSETS / "Scripts/01_Gameplay/World/LVManager.Startup.cs").read_text(encoding="utf-8")
+        )
         cls.migration = (ASSETS / "Editor/CardDistributionServiceMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
 

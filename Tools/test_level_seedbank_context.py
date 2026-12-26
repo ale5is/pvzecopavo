@@ -30,6 +30,7 @@ class LevelSeedBankContextTests(unittest.TestCase):
         cls.level = (
             read("Assets/Scripts/01_Gameplay/World/LVManager.cs")
             + read("Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs")
+            + read("Assets/Scripts/01_Gameplay/World/LVManager.Startup.cs")
         )
         cls.lv = read("Assets/Scripts/01_Gameplay/World/LV.cs")
         cls.seed_bank = read("Assets/Scripts/05_UI/SeedBank.cs")

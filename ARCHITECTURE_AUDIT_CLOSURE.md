@@ -3237,3 +3237,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Validador Editor comprueba declaraci?n ?nica y presencia de los 16 m?todos en el tipo compilado. Se actualizaron los contratos de Cornpult/Butter para leer la parte parcial, sin alterar los requisitos de 4 segundos.
 - Unity 2022.3.62f3 batch: `Tundra build success`, `CompileScripts`, validadores PlantBase/ZombieBase PASS y exit 0. No se abri? Unity GUI.
 - Pruebas espec?ficas: 53/53 combinadas entre la nueva extracci?n, Cornpult/Butter/Kernal, mapa y contratos de movimiento/da?o/spatial/registry/factory/network/placement.
+
+
+## 151. Extracci?n del arranque de nivel de LVManager (26-12-2026)
+
+- Se trasladaron 14 m?todos de inicio y preparaci?n de nivel a `LVManager.Startup.cs`; `LVManager` permanece como el mismo `MonoBehaviour`, sin mover campos serializados. `LVManager.Waves.cs` conserva la responsabilidad de ciclo de oleadas.
+- Se ajustaron los validadores Editor de `CardDistributionService` y `BattleEntryPresentation` para incluir el nuevo archivo parcial.
+- Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `LVManagerStartupPartialMigration`, `CardDistributionServiceMigration` y `BattleEntryPresentationMigration` PASS; exit 0. No se abri? Unity GUI.
+- Pruebas focalizadas de inicio, UI de batalla, LoadLVBag, SeedBank, distribuci?n de cartas, waves y mapa: todas PASS.

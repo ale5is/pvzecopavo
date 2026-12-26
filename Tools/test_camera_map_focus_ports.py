@@ -33,7 +33,10 @@ class CameraMapFocusPortTests(unittest.TestCase):
         cls.timetable = source("Assets/Scripts/01_Gameplay/World/Timetable.cs")
         cls.sky = source("Assets/Scripts/01_Gameplay/World/SkyManager.cs")
         cls.map_base = source("Assets/Scripts/01_Gameplay/World/MapBase.cs")
-        cls.lv_manager = source("Assets/Scripts/01_Gameplay/World/LVManager.cs")
+        cls.lv_manager = (
+            source("Assets/Scripts/01_Gameplay/World/LVManager.cs")
+            + source("Assets/Scripts/01_Gameplay/World/LVManager.Startup.cs")
+        )
         cls.editor_runner = source("Assets/Editor/ProjectAuditRunner.cs")
         cls.editor_migration = source("Assets/Editor/MapFocusRegistryMigration.cs")
 

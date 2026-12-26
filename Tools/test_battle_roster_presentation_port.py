@@ -19,7 +19,10 @@ class BattleRosterPresentationPortTests(unittest.TestCase):
     def setUpClass(cls):
         cls.rows = TOOL.read_graph()
         cls.report = TOOL.build_report(cls.rows)
-        cls.lv_manager = (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+        cls.lv_manager = (
+            (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/01_Gameplay/World/LVManager.Startup.cs").read_text(encoding="utf-8")
+        )
         cls.contract = (ROOT / "Assets/Scripts/00_Core/IBattlePlayerRosterPresentation.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/BattlePlayerListPresentationAdapter.cs").read_text(encoding="utf-8")
         cls.shovel = (ROOT / "Assets/Scripts/05_UI/Shovel.cs").read_text(encoding="utf-8")

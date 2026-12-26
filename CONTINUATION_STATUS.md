@@ -2670,3 +2670,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `ZombieBaseStatusEffectsPartialMigration` PASS y `PlantBaseStatusEffectsPartialMigration` PASS; exit 0. No se abri? Unity GUI.
 - Pruebas espec?ficas: ZombieBase status 2/2, Cornpult/Butter/Kernal 10/10, mapa 14/14, y contratos de movimiento/da?o/spatial/registry/factory/network/placement: 24/24 PASS.
 - Inventario actualizado: 924 scripts C#, 0 GUID `.meta` faltantes, 0 filas de cat?logo faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## Continuaci?n de refactorizaci?n: LVManager level-startup partial ? 2026-12-26
+
+- Se separaron 14 m?todos de arranque de nivel en `LVManager.Startup.cs`: entrada a batalla, coroutines de inicio, espera de UI, creaci?n/validaci?n del LoadLVBag, conteo de jugadores/cartas y carga de cartas fijas. `LVManager` sigue siendo el mismo `MonoBehaviour`; no se movieron campos ni referencias serializadas. La parte `LVManager.Waves.cs` permanece separada.
+- Se actualizaron los validadores de `CardDistributionService` y `BattleEntryPresentation` para leer la clase parcial completa. Los contratos de inicio, PvP/normal card distribution, battle UI, SeedBank, mapa, wave timing y presentaci?n pasaron sus pruebas.
+- Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `LVManagerStartupPartialMigration` PASS, `CardDistributionServiceMigration` PASS, `BattleEntryPresentationMigration` PASS y exit 0. No se abri? Unity GUI.
+- Inventario est?tico: 926 scripts C#, 0 GUID `.meta` faltantes, 0 filas de cat?logo faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
