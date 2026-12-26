@@ -175,14 +175,19 @@ namespace Pavo.EditorAudit
                 effectsSerialized.FindProperty("zombieManager")?.objectReferenceValue != zombies)
                 throw new InvalidOperationException("GlobalEffectStateService must retain its original PlantManager/ZombieManager component references.");
 
-            RequireOccurrences("Assets/Scripts/00_Core/PlantManager.cs", "SetParent(RuntimeObjectsRoot)", 1);
-            RequireOccurrences("Assets/Scripts/00_Core/ZombieManager.cs", "SetParent(RuntimeObjectsRoot)", 10);
-            RequireOccurrences("Assets/Scripts/01_Gameplay/World/SkyManager.cs", "SetParent(RuntimeObjectsRoot)", 3);
+            RequireOccurrences("Assets/Scripts/00_Core/PlantManager.cs", "SetParent(RuntimeObjectsRoot)", 0);
+            RequireOccurrences("Assets/Scripts/00_Core/PlantFactory.cs", "SetParent(runtimeObjectsRoot)", 1);
+            RequireOccurrences("Assets/Scripts/00_Core/ZombieManager.cs", "SetParent(RuntimeObjectsRoot)", 9);
+            RequireOccurrences("Assets/Scripts/00_Core/ZombieFactory.cs", "SetParent(runtimeObjectsRoot)", 1);
+            RequireOccurrences("Assets/Scripts/01_Gameplay/World/SkyManager.Suns.cs", "SetParent(RuntimeObjectsRoot)", 3);
             foreach (string path in new[]
             {
                 "Assets/Scripts/00_Core/PlantManager.cs",
+                "Assets/Scripts/00_Core/PlantFactory.cs",
                 "Assets/Scripts/00_Core/ZombieManager.cs",
-                "Assets/Scripts/01_Gameplay/World/SkyManager.cs"
+                "Assets/Scripts/00_Core/ZombieFactory.cs",
+                "Assets/Scripts/01_Gameplay/World/SkyManager.cs",
+                "Assets/Scripts/01_Gameplay/World/SkyManager.Suns.cs"
             })
             {
                 if (File.ReadAllText(path).Contains("SetParent(base.transform)") || File.ReadAllText(path).Contains("SetParent(transform)"))

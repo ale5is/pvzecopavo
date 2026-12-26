@@ -13,6 +13,7 @@ class MapManagerSceneOwnershipTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.map_manager = (ROOT / "Assets/Scripts/01_Gameplay/World/MapManager.cs").read_text(encoding="utf-8")
+        cls.map_cleanup = (ROOT / "Assets/Scripts/01_Gameplay/World/MapSceneCleanupService.cs").read_text(encoding="utf-8")
         cls.bootstrap = (ROOT / "Assets/Scripts/02_StartScene/FrontendCatalogSceneBootstrap.cs").read_text(encoding="utf-8")
         cls.camera = (ROOT / "Assets/Scripts/00_Core/CameraControl.cs").read_text(encoding="utf-8")
 
@@ -36,8 +37,13 @@ class MapManagerSceneOwnershipTests(unittest.TestCase):
         self.assertIsNotNone(reset_scene)
         body = reset_scene.group(1)
         clear_focus = body.index("CameraControl.Instance.ClearMapFocus()")
-        destroy_map = body.index("Object.Destroy(map.gameObject)")
-        self.assertLess(clear_focus, destroy_map)
+        cleanup = body.index("MapSceneCleanupService.ResetScene(")
+        destroy_map = self.map_cleanup.index("Object.Destroy(map.gameObject)")
+        clear_maps = self.map_cleanup.index("maps.Clear()")
+        clear_portals = self.map_cleanup.index("portals.Clear()")
+        self.assertLess(clear_focus, cleanup)
+        self.assertLess(destroy_map, clear_maps)
+        self.assertLess(clear_maps, clear_portals)
         self.assertIn("mapList.Contains(focusedMap)", body)
         self.assertIn("MapFocusRegistry.SetFocusedMap(null)", body)
 
@@ -47,6 +53,11 @@ class MapManagerSceneOwnershipTests(unittest.TestCase):
         body = clear_focus.group(1)
         self.assertIn("StopCameraMotion()", body)
         self.assertIn("CurrMap = null", body)
+
+    def test_unused_map_manager_motion_coroutine_is_not_retained(self):
+        self.assertNotRegex(self.map_manager, r"\bMoveUp\s*\(")
+        self.assertNotIn("IEnumerator", self.map_manager)
+        self.assertNotIn("WaitForSeconds", self.map_manager)
 
 
 if __name__ == "__main__":

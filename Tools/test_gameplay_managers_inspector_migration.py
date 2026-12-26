@@ -82,13 +82,15 @@ class GameplayManagersInspectorMigrationTests(unittest.TestCase):
 
     def test_runtime_parenting_and_level_reset_share_one_explicit_container(self):
         expected = {
-            "Assets/Scripts/00_Core/PlantManager.cs": 1,
-            "Assets/Scripts/00_Core/ZombieManager.cs": 10,
-            "Assets/Scripts/01_Gameplay/World/SkyManager.cs": 3,
+            "Assets/Scripts/00_Core/PlantManager.cs": ("SetParent(RuntimeObjectsRoot)", 0),
+            "Assets/Scripts/00_Core/PlantFactory.cs": ("SetParent(runtimeObjectsRoot)", 1),
+            "Assets/Scripts/00_Core/ZombieManager.cs": ("SetParent(RuntimeObjectsRoot)", 9),
+            "Assets/Scripts/00_Core/ZombieFactory.cs": ("SetParent(runtimeObjectsRoot)", 1),
+            "Assets/Scripts/01_Gameplay/World/SkyManager.Suns.cs": ("SetParent(RuntimeObjectsRoot)", 3),
         }
-        for path, count in expected.items():
+        for path, (marker, count) in expected.items():
             source = (ROOT / path).read_text(encoding="utf-8")
-            self.assertEqual(count, source.count("SetParent(RuntimeObjectsRoot)"), path)
+            self.assertEqual(count, source.count(marker), path)
             self.assertNotIn("SetParent(base.transform)", source, path)
             self.assertNotIn("SetParent(transform)", source, path)
 

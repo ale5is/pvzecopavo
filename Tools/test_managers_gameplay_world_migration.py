@@ -24,6 +24,7 @@ class ManagersGameplayWorldMigrationTests(unittest.TestCase):
         cls.camera = (ASSETS / "Scenes/CameraPresentation.unity").read_text(encoding="utf-8")
         cls.ui = (ASSETS / "Scenes/GameplayUI.unity").read_text(encoding="utf-8")
         cls.sky = (ASSETS / "Scripts/01_Gameplay/World/SkyManager.cs").read_text(encoding="utf-8")
+        cls.sky_suns = (ASSETS / "Scripts/01_Gameplay/World/SkyManager.Suns.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/ManagersGameplayWorldMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
         cls.smoke = (ASSETS / "Editor/SceneRuntimeReadinessSmokeTest.cs").read_text(encoding="utf-8")
@@ -96,7 +97,7 @@ class ManagersGameplayWorldMigrationTests(unittest.TestCase):
             "if (lv == null)",
             "lv != null &&\n                    lv.CurrLVType == LVType.PvP",
         ):
-            self.assertIn(guard, self.sky)
+            self.assertIn(guard, self.sky + "\n" + self.sky_suns)
 
     def test_camera_weather_provider_preserves_original_camera_children(self):
         adapter = (ASSETS / "Scripts/01_Gameplay/World/WeatherWorldPresentationAdapter.cs").read_text(encoding="utf-8")

@@ -13,6 +13,7 @@ class ZombieCatalogTests(unittest.TestCase):
     def setUpClass(cls):
         cls.catalog = (ASSETS / "Scripts/00_Core/ZombieCatalog.cs").read_text(encoding="utf-8")
         cls.manager = (ASSETS / "Scripts/00_Core/ZombieManager.cs").read_text(encoding="utf-8")
+        cls.factory = (ASSETS / "Scripts/00_Core/ZombieFactory.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/ZombieCatalogMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
 
@@ -32,12 +33,12 @@ class ZombieCatalogTests(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, self.catalog)
 
-    def test_zombie_manager_keeps_compatible_facades(self):
+    def test_zombie_manager_keeps_catalog_facades_and_factory_owns_creation_mappings(self):
         self.assertIn("return ZombieCatalog.GetWeight(type);", self.manager)
         self.assertIn("return ZombieCatalog.GetName(zombieType);", self.manager)
         self.assertIn("return ZombieCatalog.IsGargantuar(type);", self.manager)
-        self.assertIn("return ZombieCatalog.GetComponentType(type);", self.manager)
-        self.assertIn("return ZombieCatalog.GetPrefab(GameManager.Instance.GameConf, type);", self.manager)
+        self.assertIn("ZombieCatalog.GetComponentType(Type)", self.factory)
+        self.assertIn("ZombieCatalog.GetPrefab(gameManager.GameConf, Type)", self.factory)
         self.assertIn("RottenZombieType = ZombieCatalog.CreateRottenPool();", self.manager)
         self.assertIn("public int GetZombieWeight(ZombieType type)", self.manager)
         self.assertIn("public string GetZombieName(ZombieType zombieType)", self.manager)

@@ -88,7 +88,9 @@ class GlobalLightContextTests(unittest.TestCase):
         self.assertNotIn("GobalLight gobalLight", self.map_base)
         self.assertIn("GlobalLightContextRegistry.Current", self.map_base)
         self.assertIn("globalLightContext.HasLight", self.map_base)
-        self.assertIn("globalLightContext.Intensity", self.map_base)
+        self.assertIn("MapLightPresenter.UpdateLights(MapLights, globalLightContext, GetIsDay())", self.map_base)
+        presenter = read("Assets/Scripts/01_Gameplay/World/MapLightPresenter.cs")
+        self.assertIn("globalLightContext.Intensity", presenter)
         self.assertIn("public static void ValidateCurrentProject()", self.world_lighting_migration)
         self.assertIn("WorldLightingSceneMigration.ValidateCurrentProject()", self.runner)
 

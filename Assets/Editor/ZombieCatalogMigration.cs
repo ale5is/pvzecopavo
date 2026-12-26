@@ -13,6 +13,8 @@ public static class ZombieCatalogMigration
         string catalogSource = File.ReadAllText(catalogPath);
         string managerPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/ZombieManager.cs"));
         string managerSource = File.ReadAllText(managerPath);
+        string factoryPath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/ZombieFactory.cs"));
+        string factorySource = File.ReadAllText(factoryPath);
 
         int weightEntries = Regex.Matches(catalogSource.Split(new[] { "public static string GetName" }, StringSplitOptions.None)[0],
             @"ZombieType\.\w+\s*=>").Count;
@@ -24,8 +26,8 @@ public static class ZombieCatalogMigration
         Require(managerSource.Contains("return ZombieCatalog.GetWeight(type);"), "ZombieManager weight facade no longer delegates to the catalog.");
         Require(managerSource.Contains("return ZombieCatalog.GetName(zombieType);"), "ZombieManager name facade no longer delegates to the catalog.");
         Require(managerSource.Contains("return ZombieCatalog.IsGargantuar(type);"), "ZombieManager gargantuar facade no longer delegates to the catalog.");
-        Require(managerSource.Contains("return ZombieCatalog.GetComponentType(type);"), "ZombieManager component-type facade no longer delegates to the catalog.");
-        Require(managerSource.Contains("return ZombieCatalog.GetPrefab(GameManager.Instance.GameConf, type);"), "ZombieManager prefab facade no longer delegates to the catalog.");
+        Require(factorySource.Contains("ZombieCatalog.GetComponentType(Type)"), "ZombieFactory component-type lookup no longer delegates to the catalog.");
+        Require(factorySource.Contains("ZombieCatalog.GetPrefab(gameManager.GameConf, Type)"), "ZombieFactory prefab lookup no longer delegates to the catalog.");
 
         Require(ZombieCatalog.GetWeight(ZombieType.NormalZombie) == 1 &&
             ZombieCatalog.GetWeight(ZombieType.DoorAndBucket) == 6 &&

@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
@@ -78,59 +77,7 @@ public class MapManager : MonoBehaviour
 				MapFocusRegistry.SetFocusedMap(null);
 		}
 
-		List<Iceroad> list = new List<Iceroad>(iceroads);
-		for (int i = 0; i < list.Count; i++)
-		{
-			if (list[i] != null)
-			{
-				list[i].Dead();
-			}
-		}
-		iceroads.Clear();
-		// Use a snapshot so reset remains safe for puddles whose lifecycle
-		// has already changed their membership in the live registry.
-		List<Puddle> puddleSnapshot = new List<Puddle>(puddles);
-		for (int j = 0; j < puddleSnapshot.Count; j++)
-		{
-			if (puddleSnapshot[j] != null)
-				puddleSnapshot[j].Destroy();
-		}
-		puddles.Clear();
-		for (int k = 0; k < mapList.Count; k++)
-		{
-			MapBase map = mapList[k];
-			if (map == null)
-			{
-				continue;
-			}
-			List<Grid> gridList = map.GridList;
-			if (gridList != null)
-			{
-				for (int l = 0; l < gridList.Count; l++)
-				{
-					if (gridList[l] != null)
-					{
-						gridList[l].DesToryGrid();
-					}
-				}
-			}
-			map.StopAllCoroutines();
-			Object.Destroy(map.gameObject);
-		}
-		mapList.Clear();
-		// Portal objects are children of the maps and are destroyed with them.
-		// Clear their registry as well so repeated level resets do not retain
-		// stale Unity object references.
-		portalCs.Clear();
-		List<Obstacle> list2 = new List<Obstacle>(obstacles);
-		for (int m = 0; m < list2.Count; m++)
-		{
-			if (list2[m] != null)
-			{
-				list2[m].DestroyThis();
-			}
-		}
-		obstacles.Clear();
+		MapSceneCleanupService.ResetScene(iceroads, puddles, mapList, portalCs, obstacles);
 	}
 
 	public void CreateMap(List<MapType> types)
@@ -680,14 +627,7 @@ public void CreatePortal(int num, int type)
 			Debug.LogError("[MapManager] Grave stone prefab component or owning map is missing.");
 			return null;
 		}
-		GraveStone graveStone = Object.Instantiate(prefab);
-		if (graveStone == null)
-		{
-			return null;
-		}
-		graveStone.CreateInit(grid);
-		graveStone.transform.SetParent(map.transform);
-		return graveStone;
+			return MapEnvironmentObjectFactory.CreateGraveStone(prefab, grid, map);
 	}
 
 	public GameObject CreateCrater(Grid grid)
@@ -697,30 +637,7 @@ public void CreatePortal(int num, int type)
 			Debug.LogError("[MapManager] Crater prefab or target grid is missing.");
 			return null;
 		}
-		GameObject obj = Object.Instantiate(GameManager.Instance.GameConf.Crater);
-		if (obj == null)
-		{
-			return null;
-		}
-		Crater crater = obj.GetComponent<Crater>();
-		if (crater == null)
-		{
-			Debug.LogError("[MapManager] Crater prefab has no Crater component.");
-			Object.Destroy(obj);
-			return null;
-		}
-		obj.transform.position = grid.Position + new Vector2(0f, -0.3f);
-		crater.CreateInit(grid.isWaterGrid, grid);
-		return obj;
-	}
-
-	private IEnumerator MoveUp(GameObject gameObject, float Y)
-	{
-		while (gameObject.transform.position.y < Y)
-		{
-			yield return new WaitForSeconds(0.02f);
-			gameObject.transform.Translate(new Vector2(0f, 1f) * Time.deltaTime * 5f);
-		}
+			return MapEnvironmentObjectFactory.CreateCrater(GameManager.Instance.GameConf.Crater, grid);
 	}
 
 	public void PlantFlash(PlantType plantType)
@@ -749,14 +666,12 @@ public void CreatePortal(int num, int type)
 			zombieManager == null)
 			return;
 
-		foreach (Grid grid in MapZombieSpawnQueryService.GetGraveStoneSpawnGrids(mapList))
+			foreach (MapZombieSpawnQueryService.SpawnRequest spawn in
+				MapZombieSpawnQueryService.GetGraveStoneSpawnRequests(mapList, level.GraveZombie))
 		{
-			ZombieType zombieType =
-				level.GraveZombie[Random.Range(0, level.GraveZombie.Count)];
-
 			zombieManager.OutGround(
-				zombieType,
-				grid.Position,
+					spawn.ZombieType,
+					spawn.Grid.Position,
 				null,
 				needArm: true,
 				isHyp: false,
@@ -777,28 +692,16 @@ public void CreatePortal(int num, int type)
 			zombieManager == null)
 			return;
 
-		for (int i = 0; i < mapList.Count; i++)
-		{
-			MapBase map = mapList[i];
-			if (map == null || map.GridList == null)
-				continue;
-
-			List<Grid> candidates = MapZombieSpawnQueryService.GetWaterSpawnCandidates(map);
-
-			for (int k = 0; k < level.WaterZombieNum && candidates.Count > 0; k++)
+			foreach (MapZombieSpawnQueryService.SpawnRequest spawn in
+				MapZombieSpawnQueryService.GetWaterSpawnRequests(mapList, level.WaterZombieNum, level.WaterZombie))
 			{
-				ZombieType zombieType =
-					level.WaterZombie[Random.Range(0, level.WaterZombie.Count)];
-				Grid grid = candidates[Random.Range(0, candidates.Count)];
-
 				zombieManager.OutGround(
-					zombieType,
-					grid.Position,
+					spawn.ZombieType,
+					spawn.Grid.Position,
 					null,
 					needArm: true,
 					isHyp: false,
 					purple: false);
 			}
-		}
 	}
 }

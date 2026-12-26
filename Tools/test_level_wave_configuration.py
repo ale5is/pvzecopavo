@@ -5,6 +5,9 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LV_SOURCE = REPO_ROOT / "Assets" / "Scripts" / "01_Gameplay" / "World" / "LV.cs"
+LV_PARTIAL_SOURCES = sorted(
+    (REPO_ROOT / "Assets" / "Scripts" / "01_Gameplay" / "World").glob("LVLevels_*.cs")
+)
 LV_METHOD = re.compile(
     r"(?m)^\s*private\s+void\s+(LV\w+)\s*\([^)]*\)\s*\{"
 )
@@ -35,12 +38,13 @@ def extract_initializer(source: str, opening_brace: int) -> str:
 
 
 def load_level_methods():
-    source = LV_SOURCE.read_text(encoding="utf-8-sig")
-    matches = list(LV_METHOD.finditer(source))
     methods = []
-    for index, match in enumerate(matches):
-        end = matches[index + 1].start() if index + 1 < len(matches) else len(source)
-        methods.append((match.group(1), source[match.start() : end]))
+    for source_path in [LV_SOURCE, *LV_PARTIAL_SOURCES]:
+        source = source_path.read_text(encoding="utf-8-sig")
+        for match in LV_METHOD.finditer(source):
+            opening_brace = match.end() - 1
+            body = extract_initializer(source, opening_brace)
+            methods.append((match.group(1), body))
     return methods
 
 

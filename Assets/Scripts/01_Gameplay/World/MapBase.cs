@@ -176,22 +176,7 @@ public abstract class MapBase : MonoBehaviour
 
     public virtual List<Vector2> GetShowZombiePos(int PosNum)
     {
-        PosNum = Mathf.Max(0, PosNum);
-        List<Vector2> list = new List<Vector2>(PosNum);
-
-        for (int i = 0; i < PosNum; i++)
-        {
-            list.Add(
-                new Vector3(
-                    Random.Range(9.5f, 13f),
-                    Random.Range(-5f, 3.2f)
-                ) + transform.position
-            );
-        }
-
-        list.Sort((x, y) => -x.y.CompareTo(y.y));
-
-        return list;
+        return MapZombiePreviewPositionPolicy.GetPositions(transform.position, PosNum);
     }
 
     // =========================================================
@@ -205,38 +190,7 @@ public abstract class MapBase : MonoBehaviour
         {
             return;
         }
-
-        bool shouldOpen =
-            !GetIsDay() ||
-            globalLightContext.Intensity < 0.5f;
-
-        GameObject firstValidLight = null;
-        for (int i = 0; i < MapLights.Count; i++)
-        {
-            if (MapLights[i] != null)
-            {
-                firstValidLight = MapLights[i];
-                break;
-            }
-        }
-
-        if (firstValidLight == null)
-        {
-            return;
-        }
-
-        bool isOpen = firstValidLight.activeSelf;
-
-        if (shouldOpen != isOpen)
-        {
-            for (int i = 0; i < MapLights.Count; i++)
-            {
-                if (MapLights[i] != null)
-                {
-                    MapLights[i].SetActive(shouldOpen);
-                }
-            }
-        }
+        MapLightPresenter.UpdateLights(MapLights, globalLightContext, GetIsDay());
     }
 
     public bool GetIsDay()
@@ -309,41 +263,11 @@ public abstract class MapBase : MonoBehaviour
 
     public int GetRandomLine(int spCode)
     {
-        if (MapGridNum.y <= 0)
-            return -1;
-
-        int attempts = 0;
-        while (attempts < MapGridNum.y)
-        {
-            if (SpawnZombieLine == null)
-                SpawnZombieLine = new List<int>();
-
-            if (SpawnZombieLine.Count == 0)
-            {
-                for (int i = 0; i < MapGridNum.y; i++)
-                    SpawnZombieLine.Add(i);
-
-                SpawnZombieLine.Shuffle();
-            }
-
-            if (SpawnZombieLine.Count == 0)
-                return -1;
-
-            int candidate = SpawnZombieLine[0];
-            SpawnZombieLine.RemoveAt(0);
-
-            if (spCode != 1 ||
-                SpawnLimitLine == null ||
-                !SpawnLimitLine.Contains(candidate))
-            {
-                return candidate;
-            }
-
-            attempts++;
-        }
-
-        // Every line is excluded by the active spawn rule.
-        return -1;
+        return MapSpawnLinePolicy.GetRandomLine(
+            MapGridNum.y,
+            spCode,
+            ref SpawnZombieLine,
+            SpawnLimitLine);
     }
 
     public virtual void SetStripe(int lineX)
@@ -362,146 +286,23 @@ public abstract class MapBase : MonoBehaviour
         {
             yield return wait;
 
-            float difference = targetTempt - CurrTempt;
-
-            if (difference != 0f)
-            {
-                if (Mathf.Abs(difference) < 0.2f)
-                {
-                    CurrTempt = targetTempt;
-                }
-                else
-                {
-                    if (difference > 0f && difference < 2f)
-                    {
-                        difference = 2f;
-                    }
-                    else if (difference < 0f && difference > -2f)
-                    {
-                        difference = -2f;
-                    }
-
-                    CurrTempt += difference / 20f;
-                }
-            }
+            float nextTemperature = MapTemperaturePolicy.MoveTowardsTarget(CurrTempt, targetTempt);
+            if (nextTemperature != CurrTempt)
+                CurrTempt = nextTemperature;
 
             if (FadeTempt != 0f)
-            {
-                float fadeAmount;
-
-                if (FadeTempt > 0f)
-                {
-                    fadeAmount =
-                        2f -
-                        (CurrTempt + 50f) / 50f;
-                }
-                else
-                {
-                    fadeAmount =
-                        (CurrTempt + 50f) / 50f;
-                }
-
-                fadeAmount = Mathf.Clamp(
-                    fadeAmount,
-                    0.2f,
-                    1.8f
-                );
-
-                if (FadeTempt > 0f)
-                {
-                    fadeAmount *= -1f;
-                }
-
-                FadeTempt += fadeAmount;
-            }
+                FadeTempt = MapTemperaturePolicy.AdvanceFade(CurrTempt, FadeTempt);
         }
     }
 
     public void RefreshManmadeTemperature()
     {
-        float fadeTemperature = CalculateTemperature(FadeTempt, true);
-        float entityTemperature = CalculateTemperature(EntityTempt, false);
-
-        manmadeTempt =
-            fadeTemperature +
-            entityTemperature;
-
-        targetTempt =
-            manmadeTempt +
-            natureTempt;
-
-        if (targetTempt > 30f)
-        {
-            float difference = natureTempt - 30f;
-
-            if (difference < 0f)
-            {
-                float adjustedManmade =
-                    manmadeTempt +
-                    difference;
-
-                targetTempt =
-                    adjustedManmade * 0.6f +
-                    natureTempt;
-            }
-        }
-        else if (targetTempt < -30f)
-        {
-            float difference =
-                natureTempt + 30f;
-
-            if (difference > 0f)
-            {
-                float adjustedManmade =
-                    manmadeTempt +
-                    difference;
-
-                targetTempt =
-                    adjustedManmade * 0.6f +
-                    natureTempt;
-            }
-        }
-    }
-
-    private float CalculateTemperature(
-        float temperature,
-        bool fade)
-    {
-        float abs = Mathf.Abs(temperature);
-        float tens = abs / 10f;
-        float remainder = abs % 10f;
-
-        float value;
-
-        if (tens >= 3f)
-        {
-            value = 17f;
-        }
-        else if (tens >= 2f)
-        {
-            value =
-                15f +
-                remainder / 5f;
-        }
-        else if (tens >= 1f)
-        {
-            value =
-                10f +
-                (fade
-                    ? remainder / 2f
-                    : remainder);
-        }
-        else
-        {
-            value =
-                fade
-                    ? remainder
-                    : remainder / 2f;
-        }
-
-        return temperature < 0f
-            ? -value
-            : value;
+        MapTemperaturePolicy.Targets targets = MapTemperaturePolicy.CalculateTargets(
+            FadeTempt,
+            EntityTempt,
+            natureTempt);
+        manmadeTempt = targets.Manmade;
+        targetTempt = targets.Target;
     }
 
     public void RefreshNatureTemperature()
@@ -528,96 +329,21 @@ public abstract class MapBase : MonoBehaviour
 
     public void DisplayGridSelector()
     {
-        if (gridSelectors == null)
-            gridSelectors = new List<GridSelector>();
-
-        List<Grid> grids = GridList;
-        int expectedCount = 0;
-        if (grids != null)
-        {
-            for (int i = 0; i < grids.Count; i++)
-            {
-                if (grids[i] != null)
-                    expectedCount++;
-            }
-        }
-
-        gridSelectors.RemoveAll(selector => selector == null);
-
-        bool rebuild = gridSelectors.Count != expectedCount;
-        if (!rebuild)
-        {
-            for (int i = 0; i < gridSelectors.Count; i++)
-            {
-                if (gridSelectors[i] == null ||
-                    gridSelectors[i].grid == null ||
-                    grids == null ||
-                    !grids.Contains(gridSelectors[i].grid))
-                {
-                    rebuild = true;
-                    break;
-                }
-            }
-        }
-
-        if (rebuild)
-        {
-            for (int i = 0; i < gridSelectors.Count; i++)
-            {
-                if (gridSelectors[i] != null)
-                    Destroy(gridSelectors[i].gameObject);
-            }
-
-            gridSelectors.Clear();
-
-            if (gridSelectorPrefab == null || grids == null)
-                return;
-
-            for (int i = 0; i < grids.Count; i++)
-            {
-                if (grids[i] == null)
-                    continue;
-
-                GridSelector selector = Instantiate(gridSelectorPrefab);
-                if (selector == null)
-                    continue;
-
-                selector.transform.position = grids[i].Position;
-                selector.transform.SetParent(transform, true);
-                selector.grid = grids[i];
-                gridSelectors.Add(selector);
-            }
-        }
-
-        for (int i = 0; i < gridSelectors.Count; i++)
-        {
-            if (gridSelectors[i] != null)
-            {
-                if (gridSelectors[i].grid != null)
-                    gridSelectors[i].transform.position = gridSelectors[i].grid.Position;
-
-                gridSelectors[i].gameObject.SetActive(true);
-            }
-        }
+        gridSelectors = MapGridSelectorPresenter.Display(
+            transform,
+            gridSelectorPrefab,
+            GridList,
+            gridSelectors);
     }
 
     public void HideGridSelector()
     {
-        if (gridSelectors == null)
-            return;
-
-        for (int i = 0; i < gridSelectors.Count; i++)
-        {
-            if (gridSelectors[i] != null)
-                gridSelectors[i].gameObject.SetActive(false);
-        }
+        MapGridSelectorPresenter.Hide(gridSelectors);
     }
 
     public List<GridSelector> GetGridSelector()
     {
-        if (gridSelectors == null)
-            gridSelectors = new List<GridSelector>();
-        gridSelectors.RemoveAll(selector => selector == null);
+        gridSelectors = MapGridSelectorPresenter.GetValidSelectors(gridSelectors);
         return gridSelectors;
     }
 
@@ -634,42 +360,7 @@ public abstract class MapBase : MonoBehaviour
 
     public List<CustomTile> GetAroundTile(Vector2Int point)
     {
-        List<CustomTile> result =
-            new List<CustomTile>(8);
-
-        if (tiles == null)
-        {
-            return result;
-        }
-
-        for (int i = 0; i < tiles.Count; i++)
-        {
-            if (tiles[i] == null || tiles[i].CurrGrid == null)
-            {
-                continue;
-            }
-
-            Vector2Int tilePoint =
-                tiles[i].CurrGrid.Point;
-
-            int x =
-                Mathf.Abs(tilePoint.x - point.x);
-
-            int y =
-                Mathf.Abs(tilePoint.y - point.y);
-
-            if (x <= 1 && y <= 1 && (x != 0 || y != 0))
-            {
-                result.Add(tiles[i]);
-
-                if (result.Count >= 8)
-                {
-                    break;
-                }
-            }
-        }
-
-        return result;
+        return CustomMapTileQueryService.GetAroundTile(tiles, point);
     }
 
     public virtual int ChangeDecoration(int decorType)

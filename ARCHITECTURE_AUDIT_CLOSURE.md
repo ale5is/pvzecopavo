@@ -3013,6 +3013,137 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Unity 2022.3.62f3 batch: Tundra build success (7.39 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - Inventario: 866 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1136/1136 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.
 
+## 125. Planificación lazy de solicitudes de aparición de zombis (26-12-2026)
+
+- `MapZombieSpawnQueryService` produce solicitudes con `Grid` y `ZombieType` para apariciones desde lápidas y agua. `MapManager` conserva las comprobaciones de autoridad/datos y sigue siendo el único owner de las llamadas `ZombieManager.OutGround`.
+- Se preservan los candidatos de lápida en orden mapa/grilla, el filtro de agua `isNoIceWater && Point.x > 3`, una instantánea de candidatos por mapa y el orden de llamadas aleatorias tipo→grilla.
+- Los iteradores son lazy para que cada `OutGround` ocurra entre solicitudes y pueda consumir aleatoriedad antes de la siguiente selección. La migración compara con secuencias legacy seeded e inyecta un consumo aleatorio entre yields; restaura `UnityEngine.Random.state` incluso ante fallo.
+- Unity 2022.3.62f3 batch: Tundra build success (5.13 s), `CompileScripts` 5.81 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI. Suite Python completa: **1141/1141 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS.
+
+## 126. Separación física de las 125 definiciones LV en partial sources (26-12-2026)
+
+- Los métodos `LV####` se agruparon por familia en `LVLevels_10.cs`, `_11.cs`, `_12.cs` y `_20.cs` (55 + 35 + 10 + 25). `LV.cs` mantiene el estado y el bootstrap del único `MonoBehaviour`; los partials no crean componentes adicionales ni cambian el dispatcher directo ya existente.
+- Comparación de cuerpos contra `HEAD:Assets/Scripts/01_Gameplay/World/LV.cs`: **125/125 hashes idénticos**, sin IDs perdidos o agregados. `LVLevelPartialMigration` valida los grupos fuente y los 125 métodos compilados.
+- Los tests de catálogo y oleadas ahora recorren los partials. Unity 2022.3.62f3 batch: Tundra build success (5.58 s), migración PASS y runner exit 0; no se abrió Unity GUI. Suite Python posterior: **1141/1141 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS.
+- Alcance explícito: ordenamiento físico de código, no migración a objetos `LevelDefinition` ni eliminación del modelo de configuración por métodos. La equivalencia de gameplay en Play Mode por rango sigue pendiente.
+
+## 127. Extracción del teardown ordenado de mapas y registros transitorios (26-12-2026)
+
+- `MapSceneCleanupService` centraliza la destrucción de caminos de hielo, charcos, grids, mapas, portales y obstáculos. `MapManager.ResetScence` conserva la normalización de listas, el tratamiento del mapa enfocado y la decisión de limpiar el foco antes de destruirlo.
+- Se mantiene el orden de side effects y los snapshots de listas cuyos callbacks se autoeliminan (`Iceroad.Dead`, `Obstacle.DestroyThis`). También se conservan `Grid.DesToryGrid`, `MapBase.StopAllCoroutines`, la destrucción diferida de GameObjects y la limpieza de los registros.
+- `MapSceneCleanupServiceMigration` prueba dos caminos, dos charcos, dos obstáculos, entradas nulas, un mapa y un portal temporales; confirma que la mutación de registros no omite elementos.
+- Unity 2022.3.62f3 batch: Tundra build success (11.89 s), `CompileScripts` 15.05 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI. Suite Python completa: **1144/1144 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS.
+- La validación de reinicio en Play Mode sigue pendiente; el batch verifica fixtures de Editor, no un ciclo real de partida.
+
+## 128. Extracción de la fábrica de lápidas y cráteres (26-12-2026)
+
+- `MapEnvironmentObjectFactory` concentra la instanciación e inicialización de lápidas y cráteres; `MapManager` conserva sus APIs públicas, la validación de `GameConf` y la resolución del mapa propietario.
+- Se preservan el orden `GraveStone.CreateInit`→`SetParent`, el offset del cráter `(0, -0.3)`, la llamada `Crater.CreateInit(isWaterGrid, grid)` y el rechazo/destrucción de un prefab sin componente `Crater`.
+- `MapEnvironmentObjectFactoryMigration` verifica los guards y el orden del contrato. Unity 2022.3.62f3 batch: Tundra build success (7.54 s), `CompileScripts` 9.68 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI. Suite Python completa: **1147/1147 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS.
+- La comprobación visual de los prefabs en Play Mode sigue pendiente.
+
+## 129. Extracción de la política matemática de temperatura de mapas (26-12-2026)
+
+- `MapTemperaturePolicy` contiene las curvas piecewise de contribución fade/entity, el cálculo de man-made/target y los ajustes legacy cuando el target supera ±30, el avance de temperatura hacia target y la progresión/clamp de fade.
+- `MapBase` conserva los campos/propiedades, clamps, notificaciones `MapFocusRegistry` y la coroutine de un segundo; las asignaciones siguen pasando por los setters originales.
+- `MapTemperaturePolicyMigration` prueba ambos signos, umbrales de contribución, ajustes de target, snap de 0.2, paso mínimo de ±2/20 y clamps de fade.
+- Unity 2022.3.62f3 batch: Tundra build success (5.34 s), `CompileScripts` 9.16 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI. Suite Python completa: **1150/1150 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS.
+- La equivalencia visual de temperatura/clima sigue pendiente de Play Mode.
+
+## 130. Extracción de la presentación transitoria de selectores de grilla (26-12-2026)
+
+- `MapGridSelectorPresenter` concentra la creación/reutilización, posicionamiento, activación, ocultamiento y limpieza de los `GridSelector`. `MapBase` conserva el prefab serializado, la lista y las APIs públicas.
+- Se preservan el orden de `GridList`, el filtrado de nulos, la condición de rebuild, el parentado al mapa, las posiciones de mundo y la reactivación de selectores reutilizados.
+- `MapGridSelectorPresenterMigration` valida cantidad/orden, referencias de `Grid`, parentado, posición, hide/show, reuse y null cleanup con GameObjects temporales.
+- Unity 2022.3.62f3 batch: Tundra build success (4.00 s), `CompileScripts` 4.70 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI. Suite Python completa: **1153/1153 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS.
+- La interacción de selección y drag en Play Mode sigue pendiente.
+
+## 131. Extracción de la política aleatoria de línea de spawn (26-12-2026)
+
+- `MapSpawnLinePolicy` posee el pool no repetitivo de líneas y la exclusión `SpawnLimitLine`; `MapBase` conserva `GetRandomLine`, el campo de cola y la selección del mapa.
+- Se conserva la extensión `MyTool.Shuffle` y su orden exacto, el consumo FIFO, el filtro exclusivo para `spCode == 1`, los intentos máximos por cantidad de líneas y el resultado `-1` si todas quedan excluidas.
+- `MapSpawnLinePolicyMigration` compara secuencias seeded y la cola restante contra el algoritmo legacy; verifica además los casos sin filas, todas excluidas y sin filtro.
+- Unity 2022.3.62f3 batch: Tundra build success (6.81 s), `CompileScripts` 9.10 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI. Suite Python completa: **1156/1156 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS.
+
+## 132. Extracción de la consulta de tiles vecinos de mapas custom (26-12-2026)
+
+- `CustomMapTileQueryService` posee la búsqueda de tiles vecinos; `MapBase.GetAroundTile` conserva la API pública y la lista privada de tiles.
+- Se preservan el vecindario Chebyshev 1, exclusión del centro, filtros null, orden de origen y máximo de ocho resultados.
+- `CustomMapTileQueryServiceMigration` verifica el orden exacto con nueve candidatos, centro, tile lejano y entradas nulas.
+- Unity 2022.3.62f3 batch: Tundra build success (5.66 s), `CompileScripts` 10.19 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI. Suite Python completa: **1159/1159 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS.
+
+## 133. Extracción de posiciones aleatorias de preview de zombis (26-12-2026)
+
+- `MapZombiePreviewPositionPolicy` genera las coordenadas de preview y su orden descendente por Y; `MapBase.GetShowZombiePos` mantiene el método virtual y suministra el origen del mapa.
+- Se preservan los rangos X `[9.5, 13]`, Y `[-5, 3.2]`, la cantidad/orden de draws aleatorios, la suma del transform y el ordenamiento.
+- `MapZombiePreviewPositionPolicyMigration` compara 16 posiciones y el siguiente valor RNG con el algoritmo legacy seeded; verifica que count negativo no consume RNG.
+- Unity 2022.3.62f3 batch: Tundra build success (8.21 s), `CompileScripts` 14.26 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI. Suite Python completa: **1162/1162 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS.
+
+## 134. Limpieza de coroutine obsoleta y guard de WorldLighting alineado al Presenter (26-12-2026)
+
+- Se eliminó `MapManager.MoveUp`, coroutine privada sin referencias/callsites en `Assets`, y el `using System.Collections` que solo la soportaba. No se cambiaron APIs públicas ni comportamiento de gameplay activo.
+- Se corrigió `WorldLightingSceneMigration`: `MapBase` debe resolver `GlobalLightContextRegistry.Current` y delegar `MapLights` + capability a `MapLightPresenter`; la lectura de `Intensity` pertenece al presenter, no a MapBase. Los tests Python reflejan el ownership actual.
+- Unity 2022.3.62f3 batch: Tundra build success (4.99 s; 1199 evaluados), `CompileScripts` 5.98 s, `WorldLightingSceneMigration` PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- `SCRIPT_MAP.csv`: 889 scripts, 0 GUID `.meta` faltantes, 0 filas de catálogo faltantes/obsoletas; colisión conocida `SwampStone.cs` en dos rutas. Suite Python completa pendiente de repetición tras sincronizar los guards.
+
+## 135. Extracción de política de clima de SkyManager (26-12-2026)
+
+- `SkyWeatherPolicy` contiene la contribución de temperatura por lluvia/nieve/granizo, el límite horario día/noche y el número de sombras. `SkyManager` conserva estado, coroutines, ciclo de clima y APIs públicas.
+- Se preservan prioridad lluvia→nieve→granizo, nieve `-scale-10`, división entera de granizo, día con límites estrictos `(360, 1110)`, lluvia intensa `>6` y acumulación de sombras nocturnas/grid sombreado.
+- `SkyWeatherPolicyMigration` verifica fixtures de prioridad, aritmética, límites y sombras. Unity 2022.3.62f3 batch: Tundra build success (7.41 s), `CompileScripts` 12.36 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Suite Python: **1169/1169 PASS** (`-W error`), `compileall Tools`, `test_generate_script_map.py` 14/14 y diff check focalizado PASS. `SCRIPT_MAP.csv`: 891 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisión conocida `SwampStone.cs` en dos rutas.
+
+## 136. Separación física del ciclo de vida de soles de SkyManager (26-12-2026)
+
+- Los siete métodos de ciclo de vida/colección/spawn de soles se agruparon en `SkyManager.Suns.cs` como partial del mismo `SkyManager`; no se creó otro componente ni se movieron los campos/estado/serialización.
+- Comparación previa contra `HEAD`: bloque de los siete métodos idéntico byte por byte, SHA-256 `9f1956207349219d95097c4cf49fb3b6435596398349dde4736943faba59a1c5`.
+- `SkyManagerSunPartialMigration` verifica firmas públicas por reflexión y ownership del estado; el guard de `GameplayManagersInspectorMigration` busca el parentado de soles en el nuevo archivo partial.
+- Unity 2022.3.62f3 batch: Tundra build success (4.17 s), `CompileScripts` 5.19 s, ambas migraciones PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- `SCRIPT_MAP.csv`: 893 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas. Suite Python completa **1172/1172 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS.
+
+## 137. Extracción de consultas espaciales de zombies (26-12-2026)
+
+- `ZombieSpatialQueryService` concentra consultas por línea/dirección, distancia, mapa, collider, HP y zombies hipnotizados. `ZombieManager` mantiene ownership de las listas y compatibilidad de las APIs públicas.
+- El servicio es stateless y recibe listas/mapa como argumentos; no resuelve singletons. Se preservan orden de iteración, filtros, distancias, límites y comparadores originales.
+- `ZombieSpatialQueryServiceMigration` valida facades, reflexión, ownership, ausencia de singletons y casos vacíos. Unity 2022.3.62f3 batch: Tundra build success (6.41 s), `CompileScripts` 11.60 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Suite Python **1175/1175 PASS** (`-W error`), `compileall Tools`, `test_generate_script_map.py` 14/14 y diff check focalizado PASS. `SCRIPT_MAP.csv`: 895 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisión conocida `SwampStone.cs` en dos rutas.
+
+## 138. Extracción de reglas de comportamiento de plantas (26-12-2026)
+
+- `PlantBehaviorPolicy` concentra los gates puros de producción/ataque y los cálculos enteros de sorting/daño. `PlantBase` mantiene los métodos protegidos de compatibilidad y resuelve el estado runtime del nivel.
+- Se preservan seis gates de producción, cuatro gates de bloqueo de ataque, división entera/truncación C# y conversión del valor de ataque.
+- `PlantBehaviorPolicyMigration` prueba 64 combinaciones de producción, 16 de bloqueo de ataque y límites numéricos. Unity 2022.3.62f3 batch: Tundra build success (10.04 s), `CompileScripts` 13.14 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Suite Python **1178/1178 PASS** (`-W error`), `compileall Tools`, `test_generate_script_map.py` 14/14 y diff check focalizado PASS. `SCRIPT_MAP.csv`: 897 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisión conocida `SwampStone.cs` en dos rutas.
+
+## 139. Extracción del registro de zombies activos/hipnotizados (26-12-2026)
+
+- `ZombieRegistryService` centraliza altas, bajas y transiciones entre listas activas/hipnotizadas; `ZombieManager` retiene ambos campos serializados y conserva los callbacks de conteo/último zombie.
+- Se preservan null/duplicados, orden, rama `isHypno`, movimientos en ambos sentidos y no-op cuando la pertenencia no existe.
+- `ZombieRegistryServiceMigration` valida con componentes `Zombie` temporales la inserción, duplicados, orden, transiciones y eliminación. Unity 2022.3.62f3 batch: Tundra build success (4.27 s), `CompileScripts` 5.37 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Suite Python **1181/1181 PASS** (`-W error`), `compileall Tools`, `test_generate_script_map.py` 14/14 y diff check focalizado PASS. `SCRIPT_MAP.csv`: 899 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisión conocida `SwampStone.cs` en dos rutas.
+
+## 140. Extracción de la factoría de zombies pooled (26-12-2026)
+
+- `ZombieFactory` posee la construcción pooled y configuración de 80+ variantes, el preflight de prefab/componente, las restricciones de spawn por agua y la finalización del componente. `ZombieManager` conserva su fachada y pasa explícitamente los managers/contexto requeridos.
+- Los dos overloads `CreateOneZombie` también delegan la adquisición pooled y validación de `ZombieBase` a `ZombieFactory.CreateFromPrefab`; registro, parentado e inicialización siguen en el manager.
+- La factoría no resuelve singletons; consume los 86 mappings de `ZombieCatalog`. Las ramas de variante y sus asignaciones se conservaron al mover el método; el único cambio estructural fue la inyección de dependencias.
+- `ZombieCatalogMigration`, `ZombieFactoryMigration` y `GameplayManagersInspectorMigration` verifican mappings, preflight, firma, fail-closed y parentado 9+1. Unity 2022.3.62f3 batch: Tundra build success (3.24 s), `CompileScripts` 3.84 s, las tres migraciones PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Suite Python **1184/1184 PASS** (`-W error`), `compileall Tools`, `test_generate_script_map.py` 14/14 y diff check focalizado PASS. `SCRIPT_MAP.csv`: 901 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisión conocida `SwampStone.cs` en dos rutas.
+
+## 141. Extracción del adaptador de red para spawns de zombies (26-12-2026)
+
+- `ZombieNetworkAdapter` posee la serialización/envío de `ZombieSpawn`; `ZombieManager.ServerSendZombie` sigue siendo la fachada que resuelve y entrega el contexto.
+- Se preservan autoridad de servidor, fallback PvP sin selector, mirror X por equipo, reserva de IDs consecutivos por `OnlineIdNum`, `OnlineId` del zombie, campos de paquete, envío y `ServerInitInfo` posterior. El transporte y protocolo permanecen intactos.
+- `ZombieNetworkAdapterMigration` valida el contrato, PvP, IDs y dependencias. Unity 2022.3.62f3 batch: Tundra build success (6.61 s), `CompileScripts` 11.34 s, migración PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Suite Python **1187/1187 PASS** (`-W error`), `compileall Tools`, `test_generate_script_map.py` 14/14 y diff check focalizado PASS. `SCRIPT_MAP.csv`: 903 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisión conocida `SwampStone.cs` en dos rutas.
+
+## 142. Extracción de la factoría de plantas (26-12-2026)
+
+- `PlantFactory` centraliza prefab catalog, adquisición runtime pooled, validación `PlantBase`, configuración especial de WallNut/ExplodeNut/HugeNut y Repeater/RepeaterReverse, reset de `PlacePlayer`, parentado y `SetPlantType`.
+- `PlantManager.GetNewPlant` conserva la API y pasa explícitamente configuración/pool/root; listas y contextos siguen bajo el manager. `GetPlantByType` permanece para devolver objetos al pool.
+- `PlantFactoryMigration` y `GameplayManagersInspectorMigration` verifican variantes, null guards y ownership del parentado 0+1. Unity 2022.3.62f3 batch: Tundra build success (5.55 s), `CompileScripts` 7.28 s, ambas migraciones PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- Suite Python **1190/1190 PASS** (`-W error`), `compileall Tools`, `test_generate_script_map.py` 14/14 y diff check focalizado PASS. `SCRIPT_MAP.csv`: 907 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisión conocida `SwampStone.cs` en dos rutas.
+
 ## 124. Extracción de consultas de grillas para portales (26-12-2026)
 
 - `PortalGridQueryService` concentra el filtrado de grillas host y la resolución de posiciones remotas de cliente. `PortalController` conserva creación, inicialización, sincronización de red y ciclo de puertas.
@@ -3036,3 +3167,17 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `GridSpatialQueryServiceMigration` verifica la columna x=0 en varios mapas y el orden de salida.
 - Unity 2022.3.62f3 batch: Tundra build success (7.24 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - Inventario: 866 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1136/1136 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.
+
+## 142. Extracción de la factoría pooled de plantas (26-12-2026)
+
+- `PlantFactory` concentra la obtención pooled desde `PlantCatalog`, validación `PlantBase`, variantes especiales `WallNut`/`Repeater`, limpieza de componentes inválidos, reset de `PlacePlayer`, asignación de tipo y parentado. `PlantManager.GetNewPlant` mantiene su API y pasa config/pool/root.
+- `PlantFactoryMigration` comprueba fachada, frontera catálogo/pool, variantes, parentado y fail-closed. Unity 2022.3.62f3 batch: Tundra build success (5.55 s), `CompileScripts` 7.28 s, `PlantBehaviorPolicyMigration` y `PlantFactoryMigration` PASS y `ProjectAuditRunner` exit 0. No se abrió Unity GUI.
+- `test_runtime_pool_scene_ownership.py` refleja ambos límites manager→factory para plantas y zombis. Suite Python completa **1190/1190 PASS** (`-W error`), `compileall Tools` y `test_generate_script_map.py` 14/14 PASS. `SCRIPT_MAP.csv`: 905 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisión conocida `SwampStone.cs` en dos rutas.
+- El diff global incluye serialización de metadatos de audio por Unity/importer, fuera de este lote; se preserva localmente y no se stagea como parte de esta extracción.
+
+## 143. Extracción de la política de daño de zombis (26-12-2026)
+
+- `ZombieDamagePolicy` centraliza la aritmética pura de ataque, mareo, absorción de armadura y umbrales de martillo para cuerpo/puerta. `ZombieBase` conserva efectos y hooks de subclases. Se preservaron casts, orden, fallback 500 y comportamiento de armadura con entradas negativas.
+- `ZombieDamagePolicyMigration` cubre truncamiento, negativos, absorción parcial/total y umbrales. Unity 2022.3.62f3 batch exit 0; `ZombieMovementPolicyMigration` y `ZombieDamagePolicyMigration` PASS; no se abrió Unity GUI.
+- Suite Python **1196/1196 PASS** (`-W error`), `compileall Tools` y mapa 14/14 PASS. `SCRIPT_MAP.csv`: 909 filas. `git diff --check` focalizado PASS.
+- Los cambios de `saves/` y metadatos `.ogg.meta` generados por Unity se mantienen locales y fuera del commit.

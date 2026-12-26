@@ -11,7 +11,9 @@ ASSETS = ROOT / "Assets"
 class LevelMethodCatalogMigrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.level = (ASSETS / "Scripts/01_Gameplay/World/LV.cs").read_text(encoding="utf-8")
+        world = ASSETS / "Scripts/01_Gameplay/World"
+        level_sources = [world / "LV.cs"] + sorted(world.glob("LVLevels_*.cs"))
+        cls.level = "\n".join(path.read_text(encoding="utf-8") for path in level_sources)
         cls.catalog = (ASSETS / "Scripts/01_Gameplay/World/LV.LevelMethodCatalog.cs").read_text(encoding="utf-8")
         cls.migration = (ASSETS / "Editor/LevelMethodCatalogMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")

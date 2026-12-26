@@ -1,11 +1,11 @@
 ﻿# PvZ full project audit
 
-Generated UTC: 2026-12-25T06:30:15.9380110Z
+Generated UTC: 2026-12-26T20:17:58.0659549Z
 Unity: 2022.3.62f3
 Read-only: yes. No project assets are modified.
 
 ## Inventory
-- MonoScripts: 808
+- MonoScripts: 909
 - AnimationClips: 416
 - AnimatorControllers: 155
 - Prefabs: 250
@@ -14,7 +14,7 @@ Read-only: yes. No project assets are modified.
 - Scenes: 13
 
 ## Script static index
-- C# files indexed: 808
+- C# files indexed: 909
 - Static index includes declarations, Unity lifecycle callbacks, reflection, dynamic dispatch and serialization attributes.
 
 - Animation clips inspected for AnimationEvents: 416
@@ -28,7 +28,7 @@ Read-only: yes. No project assets are modified.
 
 ## FrontendCatalog additive scene migration
 - Eight frontend roots moved to additive scene; no duplicates in level0: PASS.
-- Components inspected in moved roots: 959; Missing Scripts: 0.
+- Components inspected in moved roots: 960; Missing Scripts: 0.
 - FrontendCatalog is enabled in Build Settings: PASS.
 - 1,315 persistent fileIDs, 3 transient MeshFilters and 1,657 serialized references verified across disk reload: PASS.
 - Runtime additive loader and GameManager startup gate: PASS.
@@ -129,12 +129,11 @@ Read-only: yes. No project assets are modified.
 - persistent root ancestor junction is rejected before creating destination: PASS
 - Total service cases: 8; failures: 0; skips: 0.
 
-## Direct LAN and Relay transport security configuration
-- direct host fails closed without certificate and private key: PASS
-- direct host loads server cert/key and enables DTLS: PASS
-- direct client pins host certificate and enables DTLS: PASS
-- Relay enables UTP encryption for its DTLS RelayServerData: PASS
-- Total transport configuration cases: 4; failures: 0.
+## LAN and Relay legacy UDP transport configuration
+- LAN client uses direct UDP without certificate prerequisites: PASS
+- LAN host uses direct UDP without certificate prerequisites: PASS
+- Relay host/client select UDP: PASS
+- Total UDP transport configuration cases: 3; failures: 0.
 
 ## FTRuntime generated mesh lifetime test
 - DestroyImmediate(asset) released the generated frame mesh: PASS.
@@ -142,7 +141,7 @@ Read-only: yes. No project assets are modified.
 - DTO round-trip failures (strict gate): 0; serializable DTO failures: 0.
 - LoadLVBag validation failures: 0.
 - Windows storage migration service failures: 0; skipped environment-dependent cases: 0.
-- LAN transport security configuration failures: 0.
+- LAN/Relay UDP transport configuration failures: 0.
 - FrontendCatalog migration failures: 0.
 - FTRuntime generated-mesh cleanup failures: 0.
 - Renderer2D configuration failures: 0.

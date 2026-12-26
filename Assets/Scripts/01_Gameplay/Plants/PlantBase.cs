@@ -1727,12 +1727,12 @@ public abstract class PlantBase : MonoBehaviour
 
 	protected int GetBulletSortOrder(int line = 0)
 	{
-		return (animatorSorting.sortingOrder / 200 + line) * 200 + FixedInfo.BulletSort;
+			return PlantBehaviorPolicy.GetBulletSortOrder(animatorSorting.sortingOrder, line, FixedInfo.BulletSort);
 	}
 
 	protected int GetAttackValue()
 	{
-		return (int)((float)attackValue * customAttack);
+			return PlantBehaviorPolicy.GetAttackValue(attackValue, customAttack);
 	}
 
 	public PlantType GetPlantType()
@@ -1993,52 +1993,25 @@ public abstract class PlantBase : MonoBehaviour
 
 	protected bool NormalProduceCondition()
 	{
-		if (isSleeping)
-		{
-			return false;
-		}
-		if (isIcetrap)
-		{
-			return false;
-		}
-		if (LVManager.Instance == null || !LVManager.Instance.GameIsStart)
-		{
-			return false;
-		}
-		if (LV.Instance == null || LV.Instance.CurrLVType == LVType.IZombie)
-		{
-			return false;
-		}
-		if (LVManager.Instance.BootyIsAppeared)
-		{
-			return false;
-		}
-		if (LVManager.Instance.LastStandNoCd)
-		{
-			return false;
-		}
-		return true;
+			LVManager manager = LVManager.Instance;
+			LV level = LV.Instance;
+			return PlantBehaviorPolicy.CanProduce(
+				isSleeping,
+				isIcetrap,
+				manager != null && manager.GameIsStart,
+				level != null && level.CurrLVType == LVType.IZombie,
+				manager != null && manager.BootyIsAppeared,
+				manager != null && manager.LastStandNoCd);
 	}
 
 	protected bool NormalDontAttackCondition()
 	{
-		if (isSleeping)
-		{
-			return true;
-		}
-		if (isIcetrap)
-		{
-			return true;
-		}
-		if (currGrid == null)
-		{
-			return true;
-		}
-		if (LVManager.Instance == null || !LVManager.Instance.GameIsStart)
-		{
-			return true;
-		}
-		return false;
+			LVManager manager = LVManager.Instance;
+			return PlantBehaviorPolicy.ShouldBlockAttack(
+				isSleeping,
+				isIcetrap,
+				currGrid != null,
+				manager != null && manager.GameIsStart);
 	}
 
 	public void BurnEvent()

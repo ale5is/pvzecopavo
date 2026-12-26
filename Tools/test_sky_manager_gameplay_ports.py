@@ -21,6 +21,7 @@ class SkyManagerGameplayPortTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.sky = (ROOT / "Assets/Scripts/01_Gameplay/World/SkyManager.cs").read_text(encoding="utf-8")
+        cls.sky += "\n" + (ROOT / "Assets/Scripts/01_Gameplay/World/SkyManager.Suns.cs").read_text(encoding="utf-8")
         cls.adapter = (ROOT / "Assets/Scripts/05_UI/SkyManagerGameplayPortsAdapter.cs").read_text(encoding="utf-8")
         cls.effects = (ROOT / "Assets/Scripts/00_Core/GobalEffManager.cs").read_text(encoding="utf-8")
         cls.state_service = (ROOT / "Assets/Scripts/00_Core/GlobalEffectStateService.cs").read_text(encoding="utf-8")

@@ -10,7 +10,9 @@ class RuntimePoolSceneOwnershipTests(unittest.TestCase):
     def setUpClass(cls):
         cls.pool = (ROOT / "Assets/Scripts/01_Gameplay/World/PoolManager.cs").read_text(encoding="utf-8")
         cls.plants = (ROOT / "Assets/Scripts/00_Core/PlantManager.cs").read_text(encoding="utf-8")
+        cls.plant_factory = (ROOT / "Assets/Scripts/00_Core/PlantFactory.cs").read_text(encoding="utf-8")
         cls.zombies = (ROOT / "Assets/Scripts/00_Core/ZombieManager.cs").read_text(encoding="utf-8")
+        cls.zombie_factory = (ROOT / "Assets/Scripts/00_Core/ZombieFactory.cs").read_text(encoding="utf-8")
 
     def test_pooled_instance_moves_to_parent_scene_before_activation(self):
         self.assertIn("using UnityEngine.SceneManagement;", self.pool)
@@ -40,14 +42,17 @@ class RuntimePoolSceneOwnershipTests(unittest.TestCase):
         self.assertIn("ParentToScene(runtimeObject, LVManager.Instance.RuntimeObjectsRoot)", self.pool)
 
     def test_plant_and_zombie_pooled_creation_use_runtime_aware_getter(self):
-        self.assertIn("PoolManager.Instance.GetRuntimeObj(prefab)", self.plants)
-        self.assertIn("PoolManager.Instance.GetRuntimeObj(prefab)", self.zombies)
+        self.assertIn("PlantFactory.Create(config, PoolManager.Instance, RuntimeObjectsRoot, type)", self.plants)
+        self.assertIn("poolManager.GetRuntimeObj(prefab)", self.plant_factory)
+        self.assertEqual(self.zombies.count("ZombieFactory.CreateFromPrefab(PoolManager.Instance, prefab)"), 2)
+        self.assertNotIn("PoolManager.Instance.GetRuntimeObj(prefab)", self.zombies)
+        self.assertIn("poolManager.GetRuntimeObj(prefab)", self.zombie_factory)
         self.assertIn(
             "PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.ZombieOutGround)",
             self.zombies,
         )
         self.assertNotIn("PoolManager.Instance.GetObj(prefab)", self.zombies)
-        self.assertIn("PoolManager.Instance.GetRuntimeObj(prefab)", self.plants)
+        self.assertIn("poolManager.GetRuntimeObj(prefab)", self.plant_factory)
 
     def test_map_owned_bullets_and_hail_move_to_the_map_scene(self):
         pool = self.pool

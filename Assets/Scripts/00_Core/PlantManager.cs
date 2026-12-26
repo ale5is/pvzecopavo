@@ -233,56 +233,8 @@ public class PlantManager : MonoBehaviour, IPlantWeatherEffects
 
 	public PlantBase GetNewPlant(PlantType type)
 	{
-		if (type == PlantType.Nope || GameManager.Instance == null ||
-		    GameManager.Instance.GameConf == null || PoolManager.Instance == null)
-			return null;
-
-		GameObject prefab = GetPlantByType(type);
-		if (prefab == null)
-		{
-			Debug.LogError("[PlantManager] No prefab configured for plant type: " + type);
-			return null;
-		}
-
-		GameObject plantObject = PoolManager.Instance.GetRuntimeObj(prefab);
-		if (plantObject == null)
-			return null;
-
-		PlantBase component = plantObject.GetComponent<PlantBase>();
-		if (component == null)
-		{
-			Debug.LogError("[PlantManager] Plant prefab has no PlantBase component: " + prefab.name);
-			UnityEngine.Object.Destroy(plantObject);
-			return null;
-		}
-
-		if (type == PlantType.ExplodeNut || type == PlantType.HugeNut || type == PlantType.WallNut)
-		{
-			WallNut wallNut = component.GetComponent<WallNut>();
-			if (wallNut == null)
-			{
-				Debug.LogError("[PlantManager] WallNut prefab is missing WallNut component: " + prefab.name);
-				UnityEngine.Object.Destroy(plantObject);
-				return null;
-			}
-			wallNut.SetType(type);
-		}
-		if (type == PlantType.Repeater || type == PlantType.RepeaterReverse)
-		{
-			Repeater repeater = component.GetComponent<Repeater>();
-			if (repeater == null)
-			{
-				Debug.LogError("[PlantManager] Repeater prefab is missing Repeater component: " + prefab.name);
-				UnityEngine.Object.Destroy(plantObject);
-				return null;
-			}
-			repeater.SetType(type);
-		}
-
-		component.PlacePlayer = null;
-		component.transform.SetParent(RuntimeObjectsRoot);
-		component.SetPlantType(type);
-		return component;
+		GameConf config = GameManager.Instance != null ? GameManager.Instance.GameConf : null;
+		return PlantFactory.Create(config, PoolManager.Instance, RuntimeObjectsRoot, type);
 	}
 
 	private GameObject GetPlantByType(PlantType type)

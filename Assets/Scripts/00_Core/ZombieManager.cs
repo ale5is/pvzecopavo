@@ -493,32 +493,16 @@ public class ZombieManager : MonoBehaviour
 
 	private void ServerSendZombie(ZombieBase zombie, ZombieType zombieType, Vector2 pos, int UpdateLine, int[] SPcode)
 	{
-		if (GameManager.Instance != null && GameManager.Instance.isServer &&
-		    OnlineNetworkServer.Instance != null && zombie != null && SPcode != null && LV.Instance != null)
-		{
-			if (LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance == null)
-			{
-				Debug.LogError("[ZombieManager] PvP selector is missing; zombie spawn cannot be synchronized safely.");
-				return;
-			}
-			ZombieSpawn zombieSpawn = new ZombieSpawn();
-			zombieSpawn.SpawnPos = pos;
-			zombieSpawn.SpCode = SPcode;
-			if (LV.Instance.CurrLVType == LVType.PvP && !PvPSelector.Instance.IsSameTeam(zombie.PlacePlayer))
-			{
-				zombieSpawn.SpawnPos = new Vector2(0f - zombieSpawn.SpawnPos.x, zombieSpawn.SpawnPos.y);
-			}
-			for (int i = 0; i < zombie.OnlineIdNum; i++)
-			{
-				zombieSpawn.OnlineId = OnlineNetworkServer.Instance.ItemId;
-			}
-			zombie.OnlineId = zombieSpawn.OnlineId;
-			zombieSpawn.PlacePlayer = zombie.PlacePlayer;
-			zombieSpawn.Type = zombieType;
-			zombieSpawn.UpdateLine = UpdateLine;
-			OnlineNetworkServer.Instance.SpawnZombie(zombieSpawn);
-			zombie.ServerInitInfo();
-		}
+		ZombieNetworkAdapter.SendSpawn(
+			GameManager.Instance,
+			LV.Instance,
+			PvPSelector.Instance,
+			OnlineNetworkServer.Instance,
+			zombie,
+			zombieType,
+			pos,
+			UpdateLine,
+			SPcode);
 	}
 
 	public bool UpdateBungiZombieOnRandomLine(ZombieType Type, Vector3 mapPos)
@@ -695,15 +679,8 @@ public class ZombieManager : MonoBehaviour
 
 	public GameObject CreateOneZombie(GameObject prefab)
 	{
-		if (prefab == null || PoolManager.Instance == null) return null;
-		GameObject zombieObject = PoolManager.Instance.GetRuntimeObj(prefab);
-		ZombieBase component = zombieObject != null ? zombieObject.GetComponent<ZombieBase>() : null;
-		if (component == null)
-		{
-			if (zombieObject != null) UnityEngine.Object.Destroy(zombieObject);
-			Debug.LogError("[ZombieManager] Zombie prefab is missing ZombieBase: " + prefab.name);
-			return null;
-		}
+			ZombieBase component = ZombieFactory.CreateFromPrefab(PoolManager.Instance, prefab);
+			if (component == null) return null;
 		_ = CurrOrderNum;
 		AddZombie(component);
 		component.transform.SetParent(RuntimeObjectsRoot);
@@ -712,22 +689,14 @@ public class ZombieManager : MonoBehaviour
 
 	public GameObject CreateOneZombie(GameObject prefab, int lineNum, Vector2 vector)
 	{
-		if (prefab == null || PoolManager.Instance == null)
-		{
-			return null;
-		}
+			if (prefab == null || PoolManager.Instance == null)
+				return null;
 		MapBase map = MapManager.Instance != null ? MapManager.Instance.GetCurrMap(vector) : null;
 		if (map == null || map.MapGridNum.y <= lineNum || lineNum < 0)
 			return null;
 
-		GameObject zombieObject = PoolManager.Instance.GetRuntimeObj(prefab);
-		ZombieBase component = zombieObject != null ? zombieObject.GetComponent<ZombieBase>() : null;
-		if (component == null)
-		{
-			if (zombieObject != null) UnityEngine.Object.Destroy(zombieObject);
-			Debug.LogError("[ZombieManager] Zombie prefab is missing ZombieBase: " + prefab.name);
-			return null;
-		}
+			ZombieBase component = ZombieFactory.CreateFromPrefab(PoolManager.Instance, prefab);
+			if (component == null) return null;
 		AddZombie(component);
 		component.transform.SetParent(RuntimeObjectsRoot);
 		component.Init(lineNum, CurrOrderNum, vector);
@@ -745,681 +714,21 @@ public class ZombieManager : MonoBehaviour
 		return GetSummonZombie(Type, mapPos, needSpawnLimit, ref updateLine);
 	}
 
-	private GameObject GetZombiePrefab(ZombieType type)
+		private ZombieBase GetSummonZombie(ZombieType Type, Vector2 mapPos, bool needSpawnLimit, ref int updateLine)
 	{
-		if (GameManager.Instance == null || GameManager.Instance.GameConf == null)
-			return null;
-		return ZombieCatalog.GetPrefab(GameManager.Instance.GameConf, type);
+		return ZombieFactory.Create(
+			GameManager.Instance,
+			LVManager.Instance,
+			MapManager.Instance,
+			PoolManager.Instance,
+			RuntimeObjectsRoot,
+			Type,
+			mapPos,
+			needSpawnLimit,
+			ref updateLine);
 	}
 
-	private System.Type GetZombieComponentType(ZombieType type)
-	{
-		return ZombieCatalog.GetComponentType(type);
-	}
-
-	private T GetPooledComponent<T>(GameObject prefab, ZombieType type) where T : Component
-	{
-		if (prefab == null || PoolManager.Instance == null)
-		{
-			Debug.LogError("[ZombieManager] Cannot spawn " + type + ": prefab or pool manager is missing.");
-			return null;
-		}
-
-		GameObject pooledObject = PoolManager.Instance.GetRuntimeObj(prefab);
-		if (pooledObject == null)
-		{
-			Debug.LogError("[ZombieManager] Pool failed to provide an instance for zombie type " + type + ".");
-			return null;
-		}
-
-		T component = pooledObject.GetComponent<T>();
-		if (component == null)
-		{
-			Debug.LogError("[ZombieManager] Pooled object '" + pooledObject.name +
-			               "' is missing component " + typeof(T).Name + " for zombie type " + type + ".");
-			UnityEngine.Object.Destroy(pooledObject);
-			return null;
-		}
-
-		return component;
-	}
-
-	private ZombieBase GetSummonZombie(ZombieType Type, Vector2 mapPos, bool needSpawnLimit, ref int updateLine)
-	{
-		if (GameManager.Instance == null || GameManager.Instance.GameConf == null ||
-		    MapManager.Instance == null || PoolManager.Instance == null)
-			return null;
-
-		GameObject requiredPrefab = GetZombiePrefab(Type);
-		System.Type requiredComponent = GetZombieComponentType(Type);
-		if (requiredPrefab == null || requiredComponent == null)
-		{
-			Debug.LogError("[ZombieManager] Missing prefab or component mapping for zombie type: " + Type);
-			return null;
-		}
-		if (requiredPrefab.GetComponent(requiredComponent) == null)
-		{
-			Debug.LogError("[ZombieManager] Prefab '" + requiredPrefab.name +
-			               "' does not contain " + requiredComponent.Name +
-			               " required by zombie type " + Type + ".");
-			return null;
-		}
-
-		ZombieBase zombieBase = null;
-		switch (Type)
-		{
-		case ZombieType.PvPTarget:
-			zombieBase = GetPooledComponent<ZombieBase>(GameManager.Instance.GameConf.PvPTarget, Type);
-			break;
-		case ZombieType.IZombieBrain:
-			zombieBase = GetPooledComponent<ZombieBase>(GameManager.Instance.GameConf.IZombieBrain, Type);
-			break;
-		case ZombieType.NormalZombie:
-		{
-			Zombie component35 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-			if (component35 != null) component35.Type = NormalZombieType.Normal;
-			zombieBase = component35;
-			break;
-		}
-		case ZombieType.FlagZombie:
-		{
-			Zombie component32 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-			if (component32 != null) component32.Type = NormalZombieType.Flag;
-			zombieBase = component32;
-			break;
-		}
-		        case ZombieType.FlagConeZombie:
-        {
-            Zombie componentFlagCone = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-            if (componentFlagCone != null) componentFlagCone.Type = NormalZombieType.FlagCone;
-            zombieBase = componentFlagCone;
-            break;
-        }
-case ZombieType.FlagBucketZombie:
-		{
-			Zombie component24 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-			if (component24 != null) component24.Type = NormalZombieType.FlagBucket;
-			zombieBase = component24;
-			break;
-		}
-		case ZombieType.TubeZombie:
-		{
-			Grid waterGrid8 = MapManager.Instance.GetWaterGrid(mapPos);
-			Zombie component34 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-			if (component34 != null) component34.Type = NormalZombieType.Tube;
-			zombieBase = component34;
-			if (waterGrid8 != null)
-			{
-				updateLine = waterGrid8.Point.y;
-			}
-			break;
-		}
-		case ZombieType.TubeConeZombie:
-		{
-			Grid waterGrid6 = MapManager.Instance.GetWaterGrid(mapPos);
-			Zombie component33 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-			if (component33 != null) component33.Type = NormalZombieType.TubeCone;
-			zombieBase = component33;
-			if (waterGrid6 != null)
-			{
-				updateLine = waterGrid6.Point.y;
-			}
-			break;
-		}
-		case ZombieType.TubeBucketZombie:
-		{
-			Grid waterGrid9 = MapManager.Instance.GetWaterGrid(mapPos);
-			Zombie component41 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-			if (component41 != null) component41.Type = NormalZombieType.TubeBucket;
-			zombieBase = component41;
-			if (waterGrid9 != null)
-			{
-				updateLine = waterGrid9.Point.y;
-			}
-			break;
-		}
-		case ZombieType.TubeDoorZombie:
-		{
-			Grid waterGrid4 = MapManager.Instance.GetWaterGrid(mapPos);
-			Zombie component27 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-			if (component27 != null) component27.Type = NormalZombieType.TubeDoor;
-			zombieBase = component27;
-			if (waterGrid4 != null)
-			{
-				updateLine = waterGrid4.Point.y;
-			}
-			break;
-		}
-		case ZombieType.TubeDoorConeZombie:
-		{
-			Grid waterGrid = MapManager.Instance.GetWaterGrid(mapPos);
-			Zombie component14 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-			if (component14 != null) component14.Type = NormalZombieType.TubeDoorCone;
-			zombieBase = component14;
-			if (waterGrid != null)
-			{
-				updateLine = waterGrid.Point.y;
-			}
-			break;
-		}
-		case ZombieType.TubeDoorBucketZombie:
-		{
-			Grid waterGrid3 = MapManager.Instance.GetWaterGrid(mapPos);
-			Zombie component26 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-			if (component26 != null) component26.Type = NormalZombieType.TubeDoorBucket;
-			zombieBase = component26;
-			if (waterGrid3 != null)
-			{
-				updateLine = waterGrid3.Point.y;
-			}
-			break;
-		}
-		case ZombieType.BobsledZombie:
-		{
-			BobsledZombie component43 = GetPooledComponent<BobsledZombie>(GameManager.Instance.GameConf.BobsledZombie, Type);
-			if (component43 != null) component43.Type = BobsledType.Normal;
-			zombieBase = component43;
-			break;
-		}
-		case ZombieType.BobsledZombieHelmet:
-		{
-			BobsledZombie component46 = GetPooledComponent<BobsledZombie>(GameManager.Instance.GameConf.BobsledZombie, Type);
-			if (component46 != null) component46.Type = BobsledType.Helmet;
-			zombieBase = component46;
-			break;
-		}
-		case ZombieType.BobsledZombieSled:
-			if (LVManager.Instance != null && LVManager.Instance.CurrLVState == LVState.Fighting)
-			{
-				Grid haveIceFirstGrid = MapManager.Instance.GetHaveIceFirstGrid(mapPos);
-				if (haveIceFirstGrid != null || !needSpawnLimit)
-				{
-					if (haveIceFirstGrid != null)
-					{
-						updateLine = haveIceFirstGrid.Point.y;
-					}
-					BobsledZombie component36 = GetPooledComponent<BobsledZombie>(GameManager.Instance.GameConf.BobsledZombie, Type);
-					if (component36 != null) component36.Type = BobsledType.Sled;
-					zombieBase = component36;
-				}
-			}
-			else
-			{
-				BobsledZombie component37 = GetPooledComponent<BobsledZombie>(GameManager.Instance.GameConf.BobsledZombie, Type);
-				if (component37 != null) component37.Type = BobsledType.Sled;
-				zombieBase = component37;
-			}
-			break;
-		case ZombieType.BobsledZombieHelmetSled:
-			if (LVManager.Instance != null && LVManager.Instance.CurrLVState == LVState.Fighting)
-			{
-				Grid haveIceFirstGrid2 = MapManager.Instance.GetHaveIceFirstGrid(mapPos);
-				if (haveIceFirstGrid2 != null || !needSpawnLimit)
-				{
-					if (haveIceFirstGrid2 != null)
-					{
-						updateLine = haveIceFirstGrid2.Point.y;
-					}
-					BobsledZombie component44 = GetPooledComponent<BobsledZombie>(GameManager.Instance.GameConf.BobsledZombie, Type);
-					if (component44 != null) component44.Type = BobsledType.HelmetAndSled;
-					zombieBase = component44;
-				}
-			}
-			else
-			{
-				BobsledZombie component45 = GetPooledComponent<BobsledZombie>(GameManager.Instance.GameConf.BobsledZombie, Type);
-				if (component45 != null) component45.Type = BobsledType.Helmet;
-				zombieBase = component45;
-			}
-			break;
-		case ZombieType.ImpZpmbie:
-			zombieBase = GetPooledComponent<ImpZombie>(GameManager.Instance.GameConf.ImpZombie, Type);
-			break;
-		case ZombieType.ConeZombie:
-		{
-			Zombie component42 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-			if (component42 != null) component42.Type = NormalZombieType.Cone;
-			zombieBase = component42;
-			break;
-		}
-		case ZombieType.Polevaulter:
-			zombieBase = GetPooledComponent<Polevaulter>(GameManager.Instance.GameConf.Polevaulter, Type);
-			break;
-		case ZombieType.PaperZombie:
-			zombieBase = GetPooledComponent<PaperZombie>(GameManager.Instance.GameConf.PaperZombie, Type);
-			break;
-		case ZombieType.DiggerZombie:
-		{
-			int noWaterGrid7 = MapManager.Instance.GetNoWaterGrid(mapPos, moveOnIce: false);
-			if (noWaterGrid7 != -1 || !needSpawnLimit)
-			{
-				DiggerZombie component40 = GetPooledComponent<DiggerZombie>(GameManager.Instance.GameConf.DiggerZombie, Type);
-				updateLine = noWaterGrid7;
-				zombieBase = component40;
-			}
-			break;
-		}
-		case ZombieType.BalloonZombie:
-			zombieBase = GetPooledComponent<BalloonZombie>(GameManager.Instance.GameConf.BalloonZombie, Type);
-			break;
-		case ZombieType.JacksonZombie:
-			zombieBase = GetPooledComponent<JacksonZombie>(GameManager.Instance.GameConf.JacksonZombie, Type);
-			break;
-		case ZombieType.DancerZombie:
-			zombieBase = GetPooledComponent<DancerZombie>(GameManager.Instance.GameConf.DancerZombie, Type);
-			break;
-		case ZombieType.SnorkleZombie:
-		{
-			Grid waterGrid7 = MapManager.Instance.GetWaterGrid(mapPos);
-			if (waterGrid7 != null || !needSpawnLimit)
-			{
-				zombieBase = GetPooledComponent<SnorkleZombie>(GameManager.Instance.GameConf.SnorkleZombie, Type);
-				if (waterGrid7 != null)
-				{
-					updateLine = waterGrid7.Point.y;
-				}
-			}
-			break;
-		}
-		case ZombieType.SnorkleZombieHelmet:
-		{
-			Grid waterGrid5 = MapManager.Instance.GetWaterGrid(mapPos);
-			if (waterGrid5 != null || !needSpawnLimit)
-			{
-				SnorkleZombie component29 = GetPooledComponent<SnorkleZombie>(GameManager.Instance.GameConf.SnorkleZombie, Type);
-				if (component29 != null) component29.Type = SnorkleType.Helmet;
-				zombieBase = component29;
-				if (waterGrid5 != null)
-				{
-					updateLine = waterGrid5.Point.y;
-				}
-			}
-			break;
-		}
-		case ZombieType.LadderZombie:
-			zombieBase = GetPooledComponent<LadderZombie>(GameManager.Instance.GameConf.LadderZombie, Type);
-			break;
-		case ZombieType.DolphinriderZombie:
-		{
-			Grid waterGrid2 = MapManager.Instance.GetWaterGrid(mapPos);
-			if (waterGrid2 != null || !needSpawnLimit)
-			{
-				zombieBase = GetPooledComponent<DolphinriderZombie>(GameManager.Instance.GameConf.DolphinriderZombie, Type);
-				if (waterGrid2 != null)
-				{
-					updateLine = waterGrid2.Point.y;
-				}
-			}
-			break;
-		}
-		case ZombieType.BucketZombie:
-		{
-			Zombie component21 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-			if (component21 != null) component21.Type = NormalZombieType.Bucket;
-			zombieBase = component21;
-			break;
-		}
-		case ZombieType.DoorZombie:
-		{
-			Zombie component22 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-			if (component22 != null) component22.Type = NormalZombieType.Door;
-			zombieBase = component22;
-			break;
-		}
-		case ZombieType.Yeti:
-			zombieBase = GetPooledComponent<Yeti>(GameManager.Instance.GameConf.Yeti, Type);
-			break;
-		case ZombieType.JackboxZombie:
-			zombieBase = GetPooledComponent<JackboxZombie>(GameManager.Instance.GameConf.JackboxZombie, Type);
-			break;
-		case ZombieType.PogoZombie:
-			zombieBase = GetPooledComponent<PogoZombie>(GameManager.Instance.GameConf.PogoZombie, Type);
-			break;
-		case ZombieType.DoorAndCone:
-		{
-			Zombie component16 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-			if (component16 != null) component16.Type = NormalZombieType.DoorAndCone;
-			zombieBase = component16;
-			break;
-		}
-		case ZombieType.FootballZombie:
-		{
-			FootballZombie component13 = GetPooledComponent<FootballZombie>(GameManager.Instance.GameConf.Zombie_Football, Type);
-			if (component13 != null) component13.Type = FootballZombieType.Normal;
-			zombieBase = component13;
-			break;
-		}
-		case ZombieType.Zomboni:
-		{
-			int noWaterGrid8 = MapManager.Instance.GetNoWaterGrid(mapPos, moveOnIce: true);
-			if (noWaterGrid8 != -1 || !needSpawnLimit)
-			{
-				zombieBase = GetPooledComponent<Zamboni>(GameManager.Instance.GameConf.ZamboniZombie, Type);
-				updateLine = noWaterGrid8;
-			}
-			break;
-		}
-		case ZombieType.BungiZombie:
-			if (needSpawnLimit)
-			{
-				Grid havePlantGrid2 = MapManager.Instance.GetHavePlantGrid(mapPos);
-				if (havePlantGrid2 != null && !havePlantGrid2.isZombieSigned && havePlantGrid2.CurrPlantBase != null && havePlantGrid2.CurrPlantBase.GetPlantType() != PlantType.CobCannon && havePlantGrid2.Cage == null && (!(havePlantGrid2.CurrPlantBase.CarryPlant != null) || havePlantGrid2.CurrPlantBase.CarryPlant.GetPlantType() != PlantType.CobCannon))
-				{
-					BungiZombie component38 = GetPooledComponent<BungiZombie>(GameManager.Instance.GameConf.BungiZombie, Type);
-					if (component38 != null) component38.SpawnGrid = havePlantGrid2;
-					if (component38 != null) component38.Type = BungiZombieType.Normal;
-					zombieBase = component38;
-				}
-			}
-			else
-			{
-				BungiZombie component39 = GetPooledComponent<BungiZombie>(GameManager.Instance.GameConf.BungiZombie, Type);
-				if (component39 != null) component39.Type = BungiZombieType.Normal;
-				updateLine = 0;
-				zombieBase = component39;
-			}
-			break;
-		case ZombieType.HeavyBungiZombie:
-			if (needSpawnLimit)
-			{
-				Grid havePlantGrid = MapManager.Instance.GetHavePlantGrid(mapPos);
-				if (havePlantGrid != null && !havePlantGrid.isZombieSigned && !havePlantGrid.isNoIceWater && havePlantGrid.CurrPlantBase != null && havePlantGrid.CurrPlantBase.GetPlantType() != PlantType.CobCannon && havePlantGrid.Cage == null && (!(havePlantGrid.CurrPlantBase.CarryPlant != null) || havePlantGrid.CurrPlantBase.CarryPlant.GetPlantType() != PlantType.CobCannon))
-				{
-					BungiZombie component30 = GetPooledComponent<BungiZombie>(GameManager.Instance.GameConf.BungiZombie, Type);
-					if (component30 != null) component30.Type = BungiZombieType.Heavy;
-					if (component30 != null) component30.SpawnGrid = havePlantGrid;
-					zombieBase = component30;
-				}
-			}
-			else
-			{
-				BungiZombie component31 = GetPooledComponent<BungiZombie>(GameManager.Instance.GameConf.BungiZombie, Type);
-				if (component31 != null) component31.Type = BungiZombieType.Heavy;
-				updateLine = 0;
-				zombieBase = component31;
-			}
-			break;
-		case ZombieType.GargantuarInjured:
-		{
-			int noWaterGrid6 = MapManager.Instance.GetNoWaterGrid(mapPos, moveOnIce: true);
-			if (noWaterGrid6 != -1 || !needSpawnLimit)
-			{
-				Gargantuar component28 = GetPooledComponent<Gargantuar>(GameManager.Instance.GameConf.Gargantuar, Type);
-				if (component28 != null) component28.Type = GargantuarType.Injured;
-				zombieBase = component28;
-				updateLine = noWaterGrid6;
-			}
-			break;
-		}
-		case ZombieType.CatapultZombie:
-		{
-			int noWaterGrid5 = MapManager.Instance.GetNoWaterGrid(mapPos, moveOnIce: true);
-			if (noWaterGrid5 != -1 || !needSpawnLimit)
-			{
-				CatapultZombie component25 = GetPooledComponent<CatapultZombie>(GameManager.Instance.GameConf.CatapultZombie, Type);
-				if (component25 != null) component25.Type = CatapultZombieType.Normal;
-				zombieBase = component25;
-				updateLine = noWaterGrid5;
-			}
-			break;
-		}
-		case ZombieType.RockCatapultZombie:
-		{
-			int noWaterGrid4 = MapManager.Instance.GetNoWaterGrid(mapPos, moveOnIce: true);
-			if (noWaterGrid4 != -1 || !needSpawnLimit)
-			{
-				CatapultZombie component23 = GetPooledComponent<CatapultZombie>(GameManager.Instance.GameConf.CatapultZombie, Type);
-				if (component23 != null) component23.Type = CatapultZombieType.Rockpult;
-				zombieBase = component23;
-				updateLine = noWaterGrid4;
-			}
-			break;
-		}
-		case ZombieType.RoadrollerZombie:
-			if (updateLine > 0 || !needSpawnLimit)
-			{
-				zombieBase = GetPooledComponent<RoadrollerZombie>(GameManager.Instance.GameConf.RoadrollerZombie, Type);
-			}
-			break;
-		case ZombieType.DoorAndBucket:
-		{
-			Zombie component20 = GetPooledComponent<Zombie>(GameManager.Instance.GameConf.Zombie, Type);
-			if (component20 != null) component20.Type = NormalZombieType.DoorAndBucket;
-			zombieBase = component20;
-			break;
-		}
-		case ZombieType.BlackFootball:
-		{
-			FootballZombie component19 = GetPooledComponent<FootballZombie>(GameManager.Instance.GameConf.Zombie_BlackFootball, Type);
-			if (component19 != null) component19.Type = FootballZombieType.Black;
-			zombieBase = component19;
-			break;
-		}
-		case ZombieType.Gargantuar:
-		{
-			Gargantuar component18 = GetPooledComponent<Gargantuar>(GameManager.Instance.GameConf.Gargantuar, Type);
-			if (component18 != null) component18.Type = GargantuarType.Normal;
-			zombieBase = component18;
-			break;
-		}
-		case ZombieType.GargantuarRedeye:
-		{
-			int noWaterGrid3 = MapManager.Instance.GetNoWaterGrid(mapPos, moveOnIce: true);
-			if (noWaterGrid3 != -1 || !needSpawnLimit)
-			{
-				Gargantuar component17 = GetPooledComponent<Gargantuar>(GameManager.Instance.GameConf.Gargantuar, Type);
-				if (component17 != null) component17.Type = GargantuarType.Redeye;
-				zombieBase = component17;
-				updateLine = noWaterGrid3;
-			}
-			break;
-		}
-		case ZombieType.GargantuarHelmet:
-		{
-			int noWaterGrid2 = MapManager.Instance.GetNoWaterGrid(mapPos, moveOnIce: true);
-			if (noWaterGrid2 != -1 || !needSpawnLimit)
-			{
-				Gargantuar component15 = GetPooledComponent<Gargantuar>(GameManager.Instance.GameConf.Gargantuar, Type);
-				if (component15 != null) component15.Type = GargantuarType.Helmet;
-				zombieBase = component15;
-				updateLine = noWaterGrid2;
-			}
-			break;
-		}
-		case ZombieType.GargantuarHelmetRedeye:
-		{
-			int noWaterGrid = MapManager.Instance.GetNoWaterGrid(mapPos, moveOnIce: true);
-			if (noWaterGrid != -1 || !needSpawnLimit)
-			{
-				Gargantuar component12 = GetPooledComponent<Gargantuar>(GameManager.Instance.GameConf.Gargantuar, Type);
-				if (component12 != null) component12.Type = GargantuarType.RedeyeAndHelmet;
-				zombieBase = component12;
-				updateLine = noWaterGrid;
-			}
-			break;
-		}
-		case ZombieType.SwampNormal:
-		{
-			SwampZombie component11 = GetPooledComponent<SwampZombie>(GameManager.Instance.GameConf.SwampZombie, Type);
-			if (component11 != null) component11.Type = SwampZombieType.Normal;
-			zombieBase = component11;
-			break;
-		}
-		case ZombieType.FlagSwampZombie:
-		{
-			SwampZombie component10 = GetPooledComponent<SwampZombie>(GameManager.Instance.GameConf.SwampZombie, Type);
-			if (component10 != null) component10.Type = SwampZombieType.Flag;
-			zombieBase = component10;
-			break;
-		}
-		        case ZombieType.FlagStoolZombie:
-        {
-            SwampZombie componentFlagStool = GetPooledComponent<SwampZombie>(GameManager.Instance.GameConf.SwampZombie, Type);
-            if (componentFlagStool != null) componentFlagStool.Type = SwampZombieType.FlagStool;
-            zombieBase = componentFlagStool;
-            break;
-        }
-        case ZombieType.FlagBucketSwampZombie:
-        {
-            SwampZombie componentFlagBucket = GetPooledComponent<SwampZombie>(GameManager.Instance.GameConf.SwampZombie, Type);
-            if (componentFlagBucket != null) componentFlagBucket.Type = SwampZombieType.FlagBucket;
-            zombieBase = componentFlagBucket;
-            break;
-        }
-case ZombieType.StoolZombie:
-		{
-			SwampZombie component9 = GetPooledComponent<SwampZombie>(GameManager.Instance.GameConf.SwampZombie, Type);
-			if (component9 != null) component9.Type = SwampZombieType.Stool;
-			zombieBase = component9;
-			break;
-		}
-		case ZombieType.SwampBucket:
-		{
-			SwampZombie component8 = GetPooledComponent<SwampZombie>(GameManager.Instance.GameConf.SwampZombie, Type);
-			if (component8 != null) component8.Type = SwampZombieType.Bucket;
-			zombieBase = component8;
-			break;
-		}
-		case ZombieType.SwampDoor:
-		{
-			SwampZombie component7 = GetPooledComponent<SwampZombie>(GameManager.Instance.GameConf.SwampZombie, Type);
-			if (component7 != null) component7.Type = SwampZombieType.Door;
-			zombieBase = component7;
-			break;
-		}
-		case ZombieType.SwampDoorAndStool:
-		{
-			SwampZombie component6 = GetPooledComponent<SwampZombie>(GameManager.Instance.GameConf.SwampZombie, Type);
-			if (component6 != null) component6.Type = SwampZombieType.DoorAndStool;
-			zombieBase = component6;
-			break;
-		}
-		case ZombieType.SwampDoorAndBucket:
-		{
-			SwampZombie component5 = GetPooledComponent<SwampZombie>(GameManager.Instance.GameConf.SwampZombie, Type);
-			if (component5 != null) component5.Type = SwampZombieType.DoorAndBucket;
-			zombieBase = component5;
-			break;
-		}
-		case ZombieType.Ghost:
-			zombieBase = GetPooledComponent<Ghost>(GameManager.Instance.GameConf.GhostZombie, Type);
-			break;
-		case ZombieType.Crocodile:
-			zombieBase = GetPooledComponent<Crocodile>(GameManager.Instance.GameConf.Crocodile, Type);
-			break;
-		case ZombieType.StarveZombie:
-			zombieBase = GetPooledComponent<StarveZombie>(GameManager.Instance.GameConf.StarveZombie, Type);
-			break;
-		case ZombieType.SlimeZombie:
-			zombieBase = GetPooledComponent<SlimeZombie>(GameManager.Instance.GameConf.SlimeZombie, Type);
-			break;
-		case ZombieType.SwampGargantuar:
-		{
-			SwampGargantuar component4 = GetPooledComponent<SwampGargantuar>(GameManager.Instance.GameConf.SwampGargantuar, Type);
-			if (component4 != null) component4.Type = SwampGargantuarType.Normal;
-			zombieBase = component4;
-			break;
-		}
-		case ZombieType.SwampGargantuarNoCro:
-		{
-			SwampGargantuar component3 = GetPooledComponent<SwampGargantuar>(GameManager.Instance.GameConf.SwampGargantuar, Type);
-			if (component3 != null) component3.Type = SwampGargantuarType.NoCrocodile;
-			zombieBase = component3;
-			break;
-		}
-		case ZombieType.SwampGargantuarBlueEye:
-		{
-			SwampGargantuar component2 = GetPooledComponent<SwampGargantuar>(GameManager.Instance.GameConf.SwampGargantuar, Type);
-			if (component2 != null) component2.Type = SwampGargantuarType.Blueeye;
-			zombieBase = component2;
-			break;
-		}
-		case ZombieType.SwampGargantuarBlueEyeNoCro:
-		{
-			SwampGargantuar component = GetPooledComponent<SwampGargantuar>(GameManager.Instance.GameConf.SwampGargantuar, Type);
-			if (component != null)
-				component.Type = SwampGargantuarType.BlueeyeNoCrocodile;
-			zombieBase = component;
-			break;
-		}
-		case ZombieType.PeaShooterZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.PeaShooterZombie, Type);
-			break;
-		case ZombieType.SnowpeaShooterZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.SnowpeaShooterZombie, Type);
-			break;
-		case ZombieType.TorchwoodZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.TorchwoodZombie, Type);
-			break;
-		case ZombieType.HyponShroomZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.HyponShroomZombie, Type);
-			break;
-		case ZombieType.WallNutZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.WallnutZombie, Type);
-			break;
-		case ZombieType.TallNutZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.TallnutZombie, Type);
-			break;
-		case ZombieType.RepeaterZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.RepeaterZombie, Type);
-			break;
-		case ZombieType.GatlingZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.GatlingZombie, Type);
-			break;
-		case ZombieType.JalapenoZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.JalapenoZombie, Type);
-			break;
-		case ZombieType.IceShroomZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.IceShroomZombie, Type);
-			break;
-		case ZombieType.DoomShroomZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.DoomShroomZombie, Type);
-			break;
-		case ZombieType.SnowRepeaterZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.SnowRepeaterZombie, Type);
-			break;
-		case ZombieType.FumeShroomZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.FumeShroomZombie, Type);
-			break;
-		case ZombieType.GloomShroomZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.GloomShroomZombie, Type);
-			break;
-		case ZombieType.StarfruitZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.StarfruitZombie, Type);
-			break;
-		case ZombieType.SunflowerZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.SunflowerZombie, Type);
-			break;
-		case ZombieType.SquashZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.SquashZombie, Type);
-			break;
-		case ZombieType.UmbrellaZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.UmbrallaZombie, Type);
-			break;
-		case ZombieType.MelonpultZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.WaterMelonZombie, Type);
-			break;
-		case ZombieType.WinterMelonZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.WinterMelonZombie, Type);
-			break;
-		case ZombieType.CabbagepultZombie:
-			zombieBase = GetPooledComponent<PlantZombie>(GameManager.Instance.GameConf.CabbagepultZombie, Type);
-			break;
-		default:
-			Debug.Log("无该类型僵尸:" + Type);
-			break;
-		}
-		if (zombieBase != null)
-		{
-			zombieBase.SummonInit();
-			zombieBase.PlacePlayer = null;
-			zombieBase.zombieType = Type;
-			zombieBase.transform.SetParent(RuntimeObjectsRoot);
-		}
-		return zombieBase;
-	}
-
-	public int GetZombieWeight(ZombieType type)
+public int GetZombieWeight(ZombieType type)
 	{
 		return ZombieCatalog.GetWeight(type);
 	}
@@ -1431,23 +740,15 @@ case ZombieType.StoolZombie:
 
 	private void AddZombie(ZombieBase zombie)
 	{
-		if (zombie == null) return;
-		if (!zombies.Contains(zombie))
-		{
-			zombies.Add(zombie);
-			if (LVManager.Instance != null)
+			if (ZombieRegistryService.Register(zombies, zombie) && LVManager.Instance != null)
 				LVManager.Instance.ZombieNumChange(zombies.Count);
-		}
 	}
 
 	public void RemoveZombie(ZombieBase zombie)
 	{
-		if (zombie == null) return;
-		if (zombie.isHypno)
-		{
-			hypnoZombies.Remove(zombie);
-		}
-		else if (zombies.Remove(zombie))
+			ZombieRegistryService.RemovalResult result =
+				ZombieRegistryService.Remove(zombies, hypnoZombies, zombie);
+			if (result == ZombieRegistryService.RemovalResult.RemovedActive)
 		{
 			CheckAllZombieDeadForLV(zombie);
 			if (LVManager.Instance != null)
@@ -1457,263 +758,58 @@ case ZombieType.StoolZombie:
 
 	public void ZombieHypno(ZombieBase zombie)
 	{
-		if (zombie == null) return;
-		if (zombies.Remove(zombie))
-		{
-			if (!hypnoZombies.Contains(zombie))
-			{
-				hypnoZombies.Add(zombie);
-			}
+			ZombieRegistryService.HypnoResult result =
+				ZombieRegistryService.ToggleHypno(zombies, hypnoZombies, zombie);
+			if (result == ZombieRegistryService.HypnoResult.MovedToHypno)
 			CheckAllZombieDeadForLV(zombie);
-		}
-		else if (hypnoZombies.Remove(zombie) && !zombies.Contains(zombie))
-		{
-			zombies.Add(zombie);
-		}
 	}
 
 	public ZombieBase GetLastZombieByLine(int lineNum, Vector3 pos, bool getRight = false, bool getHyp = false)
 	{
-		List<ZombieBase> list = ((!getHyp) ? zombies : hypnoZombies);
-		MapBase currMap = MapManager.Instance.GetCurrMap(pos);
-		ZombieBase result = null;
-		float maxSqrDistance = 0f;
-		for (int i = 0; i < list.Count; i++)
-		{
- 			if (list[i] == null) continue;
-			Vector3 zombieWorldPosition = list[i].transform.position;
-			MapBase currMap2 = list[i].GetCurrentMap();
-			if (currMap != currMap2)
-			{
-				continue;
-			}
-			float sqrDistance = ((Vector2)pos - (Vector2)zombieWorldPosition).sqrMagnitude;
-			if (getRight)
-			{
-				if (list[i].ContainLine(lineNum) && list[i].collider2d.enabled && list[i].transform.position.x >= pos.x && sqrDistance >= maxSqrDistance && list[i].Hp > 0)
-				{
-					maxSqrDistance = sqrDistance;
-					result = list[i];
-				}
-			}
-			else if (list[i].ContainLine(lineNum) && list[i].collider2d.enabled && list[i].transform.position.x <= pos.x && sqrDistance >= maxSqrDistance && list[i].Hp > 0)
-			{
-				maxSqrDistance = sqrDistance;
-				result = list[i];
-			}
-		}
-		return result;
+			return ZombieSpatialQueryService.GetLastZombieByLine(
+				zombies, hypnoZombies, lineNum, pos, MapManager.Instance.GetCurrMap(pos), getRight, getHyp);
 	}
 
 	public ZombieBase GetZombieByLineMinDistance(int lineNum, Vector3 pos, bool getLeft, bool getHyp, bool needCapsule = true)
 	{
-		List<ZombieBase> list = ((!getHyp) ? zombies : hypnoZombies);
-		MapBase currMap = MapManager.Instance.GetCurrMap(pos);
-		ZombieBase result = null;
-		float minSqrDistance = 10000f * 10000f;
-		for (int i = 0; i < list.Count; i++)
-		{
- 			if (list[i] == null) continue;
-			Vector3 zombieWorldPosition = list[i].transform.position;
-			MapBase currMap2 = list[i].GetCurrentMap();
-			if (currMap != currMap2 || (needCapsule && !list[i].collider2d.enabled))
-			{
-				continue;
-			}
-			float sqrDistance = ((Vector2)pos - (Vector2)zombieWorldPosition).sqrMagnitude;
-			if (getLeft)
-			{
-				if (list[i].transform.position.x > pos.x)
-				{
-					continue;
-				}
-			}
-			else if (list[i].transform.position.x < pos.x)
-			{
-				continue;
-			}
-			if (list[i].ContainLine(lineNum) && sqrDistance < minSqrDistance && list[i].Hp > 0)
-			{
-				minSqrDistance = sqrDistance;
-				result = list[i];
-			}
-		}
-		return result;
+			return ZombieSpatialQueryService.GetZombieByLineMinDistance(
+				zombies, hypnoZombies, lineNum, pos, MapManager.Instance.GetCurrMap(pos), getLeft, getHyp, needCapsule);
 	}
 
 	public ZombieBase GetZombieByLineMinDisCanNoCollGet(int lineNum, Vector3 pos, bool getLeft, bool getHyp)
 	{
-		List<ZombieBase> list = ((!getHyp) ? zombies : hypnoZombies);
-		MapBase currMap = MapManager.Instance.GetCurrMap(pos);
-		ZombieBase result = null;
-		float minSqrDistance = 10000f * 10000f;
-		for (int i = 0; i < list.Count; i++)
-		{
- 			if (list[i] == null) continue;
-			Vector3 zombieWorldPosition = list[i].transform.position;
-			MapBase currMap2 = list[i].GetCurrentMap();
-			if (currMap != currMap2 || (!list[i].CanNoCollGet && !list[i].collider2d.enabled))
-			{
-				continue;
-			}
-			float sqrDistance = ((Vector2)pos - (Vector2)zombieWorldPosition).sqrMagnitude;
-			if (getLeft)
-			{
-				if (list[i].transform.position.x > pos.x)
-				{
-					continue;
-				}
-			}
-			else if (list[i].transform.position.x < pos.x)
-			{
-				continue;
-			}
-			if (list[i].ContainLine(lineNum) && sqrDistance < minSqrDistance && list[i].Hp > 0)
-			{
-				minSqrDistance = sqrDistance;
-				result = list[i];
-			}
-		}
-		return result;
+			return ZombieSpatialQueryService.GetZombieByLineMinDisCanNoCollGet(
+				zombies, hypnoZombies, lineNum, pos, MapManager.Instance.GetCurrMap(pos), getLeft, getHyp);
 	}
 
 	public ZombieBase GetZombieByLineMinDisNoDir(int lineNum, Vector3 pos, bool getHyp, bool needCapsule = true)
 	{
-		List<ZombieBase> list = ((!getHyp) ? zombies : hypnoZombies);
-		MapBase currMap = MapManager.Instance.GetCurrMap(pos);
-		ZombieBase result = null;
-		float minSqrDistance = 10000f * 10000f;
-		for (int i = 0; i < list.Count; i++)
-		{
-			ZombieBase zombie = list[i];
-			if (zombie == null)
-				continue;
-
-			Vector3 zombieWorldPosition = zombie.transform.position;
-			MapBase currMap2 = list[i].GetCurrentMap();
-			if (currMap == currMap2 &&
-				(!needCapsule || zombie.collider2d.enabled) &&
-				zombie.ContainLine(lineNum) &&
-				zombie.Hp > 0)
-			{
-				float sqrDistance =
-					((Vector2)pos - (Vector2)zombieWorldPosition).sqrMagnitude;
-				if (sqrDistance < minSqrDistance)
-				{
-					minSqrDistance = sqrDistance;
-					result = zombie;
-				}
-			}
-		}
-		return result;
+			return ZombieSpatialQueryService.GetZombieByLineMinDisNoDir(
+				zombies, hypnoZombies, lineNum, pos, MapManager.Instance.GetCurrMap(pos), getHyp, needCapsule);
 	}
 
 	public List<ZombieBase> GetZombiesByLine(int lineNum, Vector3 pos, bool getLeft, bool getHyp, bool needCapsule = true)
 	{
-		List<ZombieBase> list = ((!getHyp) ? zombies : hypnoZombies);
-		MapBase currMap = MapManager.Instance.GetCurrMap(pos);
-		List<ZombieBase> list2 = new List<ZombieBase>();
-		for (int i = 0; i < list.Count; i++)
-		{
- 			if (list[i] == null) continue;
-			MapBase currMap2 = list[i].GetCurrentMap();
-			if (currMap != currMap2 || (needCapsule && !list[i].collider2d.enabled))
-			{
-				continue;
-			}
-			if (getLeft)
-			{
-				if (list[i].transform.position.x > pos.x)
-				{
-					continue;
-				}
-			}
-			else if (list[i].transform.position.x < pos.x)
-			{
-				continue;
-			}
-			if (list[i].ContainLine(lineNum) && list[i].Hp > 0)
-			{
-				list2.Add(list[i]);
-			}
-		}
-		return list2;
+			return ZombieSpatialQueryService.GetZombiesByLine(
+				zombies, hypnoZombies, lineNum, pos, MapManager.Instance.GetCurrMap(pos), getLeft, getHyp, needCapsule);
 	}
 
 	public List<ZombieBase> GetZombiesByLine(int lineNum, Vector2 targetPos, float dis, bool needCapsule)
 	{
-		MapBase currMap = MapManager.Instance.GetCurrMap(targetPos);
-		List<ZombieBase> list = new List<ZombieBase>();
-		for (int i = 0; i < zombies.Count; i++)
-		{
-			if (zombies[i] == null) continue;
-			if (!needCapsule || zombies[i].collider2d.enabled)
-			{
-				MapBase currMap2 = zombies[i].GetCurrentMap();
-				if (currMap == currMap2 && zombies[i].ContainLine(lineNum) && Mathf.Abs(targetPos.x - zombies[i].transform.position.x) < dis)
-				{
-					list.Add(zombies[i]);
-				}
-			}
-		}
-		for (int j = 0; j < hypnoZombies.Count; j++)
-		{
-			if (hypnoZombies[j] == null) continue;
-			if (!needCapsule || hypnoZombies[j].collider2d.enabled)
-			{
-				MapBase currMap3 = hypnoZombies[j].GetCurrentMap();
-				if (currMap == currMap3 && hypnoZombies[j].ContainLine(lineNum) && Mathf.Abs(targetPos.x - hypnoZombies[j].transform.position.x) < dis)
-				{
-					list.Add(hypnoZombies[j]);
-				}
-			}
-		}
-		return list;
+			return ZombieSpatialQueryService.GetZombiesByLine(
+				zombies, hypnoZombies, lineNum, targetPos, MapManager.Instance.GetCurrMap(targetPos), dis, needCapsule);
 	}
 
 	public List<ZombieBase> GetZombiesByLine(int lineNum, Vector2 targetPos, float dis, bool getHyp, bool needCapsule)
 	{
-		List<ZombieBase> list = ((!getHyp) ? zombies : hypnoZombies);
-		MapBase currMap = MapManager.Instance.GetCurrMap(targetPos);
-		List<ZombieBase> list2 = new List<ZombieBase>();
-		for (int i = 0; i < list.Count; i++)
-		{
- 			if (list[i] == null) continue;
-			if (!needCapsule || list[i].collider2d.enabled)
-			{
-				MapBase currMap2 = list[i].GetCurrentMap();
-				if (currMap == currMap2 && list[i].ContainLine(lineNum) && Mathf.Abs(targetPos.x - list[i].transform.position.x) < dis)
-				{
-					list2.Add(list[i]);
-				}
-			}
-		}
-		return list2;
+			return ZombieSpatialQueryService.GetZombiesByLine(
+				zombies, hypnoZombies, lineNum, targetPos, MapManager.Instance.GetCurrMap(targetPos), dis, getHyp, needCapsule);
 	}
 
 	public List<ZombieBase> GetZombies(Vector2 targetPos, float dis, bool getHyp, bool needCapsule)
 	{
-		List<ZombieBase> list = ((!getHyp) ? zombies : hypnoZombies);
-		MapBase currMap = MapManager.Instance.GetCurrMap(targetPos);
-		List<ZombieBase> list2 = new List<ZombieBase>();
-		if (dis <= 0f)
-			return list2;
-		float maxSqrDistance = dis * dis;
-		for (int i = 0; i < list.Count; i++)
-		{
- 			if (list[i] == null) continue;
-			if (!needCapsule || list[i].collider2d.enabled)
-			{
-				Vector3 zombieWorldPosition = list[i].transform.position;
-				MapBase currMap2 = list[i].GetCurrentMap();
-				float sqrDistance = ((Vector2)targetPos - (Vector2)zombieWorldPosition).sqrMagnitude;
-				if (currMap == currMap2 && sqrDistance < maxSqrDistance)
-				{
-					list2.Add(list[i]);
-				}
-			}
-		}
-		return list2;
+			return ZombieSpatialQueryService.GetZombies(
+				zombies, hypnoZombies, targetPos, MapManager.Instance.GetCurrMap(targetPos), dis, getHyp, needCapsule);
 	}
 
 	public List<ZombieBase> GetAllZombies()
@@ -1730,18 +826,8 @@ case ZombieType.StoolZombie:
 
 	public List<ZombieBase> GetAllZombies(Vector2 pos, bool getHyp, bool needCapsule = false)
 	{
-		List<ZombieBase> list = ((!getHyp) ? zombies : hypnoZombies);
-		List<ZombieBase> list2 = new List<ZombieBase>();
-		MapBase currMap = MapManager.Instance.GetCurrMap(pos);
-		for (int i = 0; i < list.Count; i++)
-		{
- 			if (list[i] == null) continue;
-			if ((!needCapsule || list[i].collider2d.enabled) && list[i].GetCurrentMap() == currMap && list[i].Hp > 0)
-			{
-				list2.Add(list[i]);
-			}
-		}
-		return list2;
+			return ZombieSpatialQueryService.GetAllZombies(
+				zombies, hypnoZombies, pos, MapManager.Instance.GetCurrMap(pos), getHyp, needCapsule);
 	}
 
 	public void ZombieStartIdel()

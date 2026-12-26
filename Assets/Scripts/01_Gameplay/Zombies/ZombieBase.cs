@@ -712,27 +712,11 @@ public abstract class ZombieBase : MonoBehaviour
 
 	public void ResetSpeedRate()
 	{
-		float num = (float)(-FrozenLevel) * 0.05f;
-		float num2 = 0f;
-		if (GlobalEffectStateRegistry.IsActive(GobalEffect.RainCool))
-		{
-			num2 = 0.1f;
-		}
-		float num3 = 1f + num + AddSpeed + num2;
-		if (num3 <= 0f)
-		{
-			num3 = 0.1f;
-		}
-		if (LV.Instance.LvSpStates.Contains(LVSpState.QuickZombie))
-		{
-			num3 *= 2f;
-		}
-		if (LV.Instance.LvSpStates.Contains(LVSpState.SmallZombie))
-		{
-			float num4 = -1f * BodyScale + 1f;
-			num3 *= 1f + num4;
-		}
-		speedRate = num3 * customSpeed;
+			bool rainCool = GlobalEffectStateRegistry.IsActive(GobalEffect.RainCool);
+			bool quickZombie = LV.Instance.LvSpStates.Contains(LVSpState.QuickZombie);
+			bool smallZombie = LV.Instance.LvSpStates.Contains(LVSpState.SmallZombie);
+			speedRate = ZombieMovementPolicy.CalculateSpeedRate(
+				FrozenLevel, AddSpeed, rainCool, quickZombie, smallZombie, BodyScale, customSpeed);
 		ResetAnimationSpeed();
 	}
 
@@ -1710,7 +1694,7 @@ public abstract class ZombieBase : MonoBehaviour
 
 	public int GetAttack()
 	{
-		return (int)(attackValue * customAttack);
+		return ZombieDamagePolicy.CalculateAttack(attackValue, customAttack);
 	}
 
 	protected void Attack(bool isFlat = false)
@@ -1759,7 +1743,7 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 		if (isDizzy)
 		{
-			attackValue = (int)(1.5f * (float)attackValue);
+			attackValue = ZombieDamagePolicy.ScaleDizzyDamage(attackValue);
 		}
 		attackValue = HandleHurt(attackValue, dirction);
 		if (attackValue < 0)
@@ -1789,14 +1773,9 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 		if (ArmorHp > 0)
 		{
-			int num = ArmorHpAbsorb;
-			attackValue -= ArmorHpAbsorb;
-			if (attackValue < 0)
-			{
-				num += attackValue;
-				attackValue = 0;
-			}
-			ArmorHp -= num;
+			attackValue = ZombieDamagePolicy.ApplyArmorAbsorption(
+				attackValue, ArmorHpAbsorb, out int armorDamage);
+			ArmorHp -= armorDamage;
 		}
 		if (attackValue > 0 || (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible))
 		{
@@ -1827,7 +1806,7 @@ public abstract class ZombieBase : MonoBehaviour
 		int num = Hp;
 		if (isDizzy)
 		{
-			attackValue = (int)(1.5f * (float)attackValue);
+			attackValue = ZombieDamagePolicy.ScaleDizzyDamage(attackValue);
 		}
 		attackValue = HandleBoomHurt(attackValue);
 		if (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible)
@@ -1889,18 +1868,7 @@ public abstract class ZombieBase : MonoBehaviour
 		}
 		if (DoorHp > 0 && ((dirction.x > 0f && IsFacingLeft) || (dirction.x < 0f && !IsFacingLeft)))
 		{
-			int num = 0;
-			for (int i = 0; i < HammerDoorHpState.Count; i++)
-			{
-				if (DoorHp <= HammerDoorHpState[i])
-				{
-					num = ((HammerDoorHpState.Count <= i + 1) ? HammerDoorHpState[i] : (HammerDoorHpState[i] - HammerDoorHpState[i + 1]));
-				}
-			}
-			if (num < 1)
-			{
-				num = 500;
-			}
+				int num = ZombieDamagePolicy.CalculateHammerDamage(DoorHp, HammerDoorHpState);
 			if (num > 0 || (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible))
 			{
 				if (DoorBrightCoroutine != null)
@@ -1916,28 +1884,12 @@ public abstract class ZombieBase : MonoBehaviour
 			}
 			return;
 		}
-		int num2 = 0;
-		for (int j = 0; j < HammerHpState.Count; j++)
-		{
-			if (Hp <= HammerHpState[j])
-			{
-				num2 = ((HammerHpState.Count <= j + 1) ? HammerHpState[j] : (HammerHpState[j] - HammerHpState[j + 1]));
-			}
-		}
-		if (num2 < 1)
-		{
-			num2 = 500;
-		}
+		int num2 = ZombieDamagePolicy.CalculateHammerDamage(Hp, HammerHpState);
 		if (ArmorHp > 0)
 		{
-			int num3 = ArmorHpAbsorb;
-			num2 -= ArmorHpAbsorb;
-			if (num2 < 0)
-			{
-				num3 += num2;
-				num2 = 0;
-			}
-			ArmorHp -= num3;
+			num2 = ZombieDamagePolicy.ApplyArmorAbsorption(
+				num2, ArmorHpAbsorb, out int armorDamage);
+			ArmorHp -= armorDamage;
 		}
 		if (num2 > 0 || (ZombieManager.Instance != null && ZombieManager.Instance.ZombieInvincible))
 		{

@@ -113,9 +113,9 @@ namespace Pavo.EditorAudit
             string mapBaseSource = File.ReadAllText(mapBasePath);
             if (!mapBaseSource.Contains("GlobalLightContextRegistry.Current") ||
                 !mapBaseSource.Contains("globalLightContext.HasLight") ||
-                !mapBaseSource.Contains("globalLightContext.Intensity"))
+                !mapBaseSource.Contains("MapLightPresenter.UpdateLights(MapLights, globalLightContext, GetIsDay())"))
             {
-                throw new InvalidOperationException("MapBase.LightOpenClose must consume the registered global-light capability.");
+                throw new InvalidOperationException("MapBase.LightOpenClose must pass the registered global-light capability to MapLightPresenter.");
             }
 
             string skyManagerPath = Path.Combine(projectRoot, SkyManagerPath.Replace('/', Path.DirectorySeparatorChar));

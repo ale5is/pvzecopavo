@@ -170,6 +170,7 @@
 "Assets/Scenes/CoreServices.unity",1,"NormalSprite",True,True,0,"Untagged","(0, 0, 0)","(0, 0, 0)","(1, 1, 1)","NormalSprite","Assets/Scripts/00_Core/NormalSprite.cs"
 "Assets/Scenes/FrontendCatalog.unity",0,"AcvmentScence",True,True,0,"Untagged","(0, -39, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.Transform",""
 "Assets/Scenes/FrontendCatalog.unity",0,"AcvmentScence",True,True,0,"Untagged","(0, -39, 0)","(0, 0, 0)","(1, 1, 1)","AcvmentManager","Assets/Scripts/05_UI/AcvmentManager.cs"
+"Assets/Scenes/FrontendCatalog.unity",0,"AcvmentScence",True,True,0,"Untagged","(0, -39, 0)","(0, 0, 0)","(1, 1, 1)","AcvmentManagerPresentationAdapter","Assets/Scripts/00_Core/AcvmentManagerPresentationAdapter.cs"
 "Assets/Scenes/FrontendCatalog.unity",0,"AcvmentScence/acvmentBack",True,True,0,"Untagged","(-6.051, 1.02099991, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.Transform",""
 "Assets/Scenes/FrontendCatalog.unity",0,"AcvmentScence/acvmentBack",True,True,0,"Untagged","(-6.051, 1.02099991, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.SpriteRenderer",""
 "Assets/Scenes/FrontendCatalog.unity",0,"AcvmentScence/acvmentBack",True,True,0,"Untagged","(-6.051, 1.02099991, 0)","(0, 0, 0)","(1, 1, 1)","UnityEngine.PolygonCollider2D",""
