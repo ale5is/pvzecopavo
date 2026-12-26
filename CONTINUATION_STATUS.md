@@ -2383,3 +2383,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 batch: Tundra build success (5.56 s; 1199 evaluados), migración `PlantFlashTargetServiceMigration` PASS y `ProjectAuditRunner` terminó con exit 0; Unity GUI no se abrió.
 - `SCRIPT_MAP.csv`: 858 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; permanece la colisión conocida `SwampStone.cs` en dos rutas.
 - Suite Python completa posterior: **1124/1124 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Play Mode visual sigue reservado para la fase final.
+
+## Continuación de refactorización: candidatos de aparición de zombis — 2026-12-26
+
+- Se añadió `MapZombieSpawnQueryService` para enumerar de forma diferida las grillas con lápidas y filtrar, por mapa, los candidatos de agua sin hielo con `Point.x > 3`. `MapManager` conserva la autoridad de spawn, el nivel, los tipos aleatorios y las llamadas `ZombieManager.OutGround`.
+- La enumeración de lápidas es lazy para preservar la intercalación original entre lectura de cada grilla, selección aleatoria del tipo y aparición del zombi; los candidatos de agua siguen siendo una instantánea por mapa antes de los intentos de spawn, como antes.
+- `MapZombieSpawnQueryServiceMigration` valida orden entre mapas/grillas, grillas nulas, estado de lápida y filtrado de agua congelada/columna x.
+- Unity 2022.3.62f3 batch: Tundra build success (6.08 s; 1199 evaluados), migración `MapZombieSpawnQueryServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- `SCRIPT_MAP.csv`: 860 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; se mantiene la colisión conocida `SwampStone.cs` en dos rutas.
+- Suite Python completa posterior: **1127/1127 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Play Mode queda para la fase final.

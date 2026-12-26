@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Guards map-level grave and water zombie spawn candidate extraction."""
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "Assets"
+
+
+class MapZombieSpawnQueryServiceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.service = (ASSETS / "Scripts/01_Gameplay/World/MapZombieSpawnQueryService.cs").read_text(encoding="utf-8")
+        cls.manager = (ASSETS / "Scripts/01_Gameplay/World/MapManager.cs").read_text(encoding="utf-8")
+        cls.migration = (ASSETS / "Editor/MapZombieSpawnQueryServiceMigration.cs").read_text(encoding="utf-8")
+        cls.runner = (ASSETS / "Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")
+
+    def test_manager_keeps_grave_and_water_spawn_owners(self):
+        self.assertIn("MapZombieSpawnQueryService.GetGraveStoneSpawnGrids(mapList)", self.manager)
+        self.assertIn("MapZombieSpawnQueryService.GetWaterSpawnCandidates(map)", self.manager)
+        self.assertIn("zombieManager.OutGround", self.manager)
+
+    def test_service_preserves_candidate_filters_and_order(self):
+        self.assertIn("grid.HaveGraveStone", self.service)
+        self.assertIn("grid.isNoIceWater && grid.Point.x > 3", self.service)
+        self.assertIn("for (int i = 0; i < maps.Count; i++)", self.service)
+        self.assertIn("for (int j = 0; j < map.GridList.Count; j++)", self.service)
+
+    def test_editor_migration_checks_grave_and_water_fixtures(self):
+        for marker in ("graveGridA", "graveGridB", "waterCandidate", "frozenWater", "GetWaterSpawnCandidates(null)"):
+            self.assertIn(marker, self.migration)
+        self.assertIn("MapZombieSpawnQueryServiceMigration.ValidateCurrentProject()", self.runner)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2972,3 +2972,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `PlantFlashTargetServiceMigration` prueba el orden, el caso de padre hipnotizado con planta transportada, el padre hipnotizado al detener y el tratamiento de mapas/grillas nulos.
 - Unity 2022.3.62f3 batch: Tundra build success (5.56 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - `SCRIPT_MAP.csv`: 858 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1124/1124 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.
+
+## 117. Extracción de consultas de candidatos de aparición de zombis (26-12-2026)
+
+- `MapZombieSpawnQueryService` enumera las grillas con lápidas y filtra los candidatos de agua sin hielo con `Point.x > 3`. `MapManager` conserva las decisiones de nivel, la selección aleatoria de tipos/grillas y las llamadas de spawn.
+- La consulta de lápidas usa `IEnumerable` lazy para preservar el intercalado original de lectura de grilla y `ZombieManager.OutGround`; la lista de candidatos de agua continúa construyéndose por mapa antes del bucle de spawn.
+- `MapZombieSpawnQueryServiceMigration` verifica orden de mapas/grillas, null handling, estado de lápida y exclusión de agua congelada/columnas no válidas.
+- Unity 2022.3.62f3 batch: Tundra build success (6.08 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- `SCRIPT_MAP.csv`: 860 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1127/1127 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.

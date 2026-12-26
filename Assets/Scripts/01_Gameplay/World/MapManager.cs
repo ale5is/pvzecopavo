@@ -892,29 +892,18 @@ public void CreatePortal(int num, int type)
 			zombieManager == null)
 			return;
 
-		for (int i = 0; i < mapList.Count; i++)
+		foreach (Grid grid in MapZombieSpawnQueryService.GetGraveStoneSpawnGrids(mapList))
 		{
-			MapBase map = mapList[i];
-			if (map == null || map.GridList == null)
-				continue;
+			ZombieType zombieType =
+				level.GraveZombie[Random.Range(0, level.GraveZombie.Count)];
 
-			for (int j = 0; j < map.GridList.Count; j++)
-			{
-				Grid grid = map.GridList[j];
-				if (grid == null || !grid.HaveGraveStone)
-					continue;
-
-				ZombieType zombieType =
-					level.GraveZombie[Random.Range(0, level.GraveZombie.Count)];
-
-				zombieManager.OutGround(
-					zombieType,
-					grid.Position,
-					null,
-					needArm: true,
-					isHyp: false,
-					purple: false);
-			}
+			zombieManager.OutGround(
+				zombieType,
+				grid.Position,
+				null,
+				needArm: true,
+				isHyp: false,
+				purple: false);
 		}
 	}
 
@@ -937,15 +926,7 @@ public void CreatePortal(int num, int type)
 			if (map == null || map.GridList == null)
 				continue;
 
-			List<Grid> candidates = new List<Grid>();
-			for (int j = 0; j < map.GridList.Count; j++)
-			{
-				Grid grid = map.GridList[j];
-				if (grid != null &&
-					grid.isNoIceWater &&
-					grid.Point.x > 3)
-					candidates.Add(grid);
-			}
+			List<Grid> candidates = MapZombieSpawnQueryService.GetWaterSpawnCandidates(map);
 
 			for (int k = 0; k < level.WaterZombieNum && candidates.Count > 0; k++)
 			{
