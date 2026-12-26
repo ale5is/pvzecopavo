@@ -7,7 +7,8 @@ public static class PlantDamagePolicyMigration
     public static void ValidateCurrentProject()
     {
         string plantsPath = Path.Combine(Application.dataPath, "Scripts/01_Gameplay/Plants");
-        string plantSource = File.ReadAllText(Path.Combine(plantsPath, "PlantBase.cs"));
+        string plantSource = File.ReadAllText(Path.Combine(plantsPath, "PlantBase.cs")) +
+            File.ReadAllText(Path.Combine(plantsPath, "PlantBase.Combat.cs"));
         string handleHurt = ExtractMethod(plantSource, "protected virtual float HandleHurt(float hurt, bool isFlat)");
         string hurt = ExtractMethod(plantSource, "public void Hurt(float hurtValue, Vector2 dirction, ZombieBase zombie, bool isFlat = false)");
 

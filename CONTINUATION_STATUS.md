@@ -2710,3 +2710,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Se actualiz? `prepare_frozen_replace_result_fix.py` para validar `InitForPlace`/`InitForAll` desde el nuevo partial, sin alterar el diff preparado del archivo principal.
 - Unity 2022.3.62f3 batch: Tundra build success (2.98 s), `CompileScripts` 3.62 s, `PlantBasePlacementPartialMigration` PASS y validadores de presentaci?n/estados PASS; exit 0. No se abri? Unity GUI.
 - Suite Python completa: **1225/1225 PASS** (`-W error`, 78.86 s); `compileall Tools` PASS. `SCRIPT_MAP.csv`: 934 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## Continuaci?n de refactorizaci?n: PlantBase combat/death partial ? 2026-12-26
+
+- Se separaron 11 m?todos de da?o/muerte a `PlantBase.Combat.cs`: Hurt/Dead, ClearGrid, muerte plana/coroutine, HandleHurt/HurtAudio y hooks virtuales de HP/muerte. `PlantBase` conserva la identidad del mismo `MonoBehaviour` abstracto; no se movieron campos ni referencias serializadas. `Frozen` y `MoveToGrid` siguen en la clase principal.
+- Se actualiz? `PlantDamagePolicyMigration` y su test para leer la clase parcial completa; siguen comprobando los multiplicadores ambientales, truncamiento por mareo y overrides de variantes.
+- Unity 2022.3.62f3 batch: Tundra build success (7.60 s), `CompileScripts` 8.32 s, `PlantDamagePolicyMigration` PASS y `PlantBaseCombatPartialMigration` PASS; exit 0. No se abri? Unity GUI.
+- Suite Python completa: **1227/1227 PASS** (`-W error`, 110.55 s); `compileall Tools` PASS. `SCRIPT_MAP.csv`: 936 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.

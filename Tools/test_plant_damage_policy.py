@@ -10,7 +10,10 @@ PLANTS = ROOT / "Assets/Scripts/01_Gameplay/Plants"
 class PlantDamagePolicyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.base = (PLANTS / "PlantBase.cs").read_text(encoding="utf-8")
+        cls.base = (
+            (PLANTS / "PlantBase.cs").read_text(encoding="utf-8")
+            + (PLANTS / "PlantBase.Combat.cs").read_text(encoding="utf-8")
+        )
         cls.policy = (PLANTS / "PlantDamagePolicy.cs").read_text(encoding="utf-8")
         cls.migration = (ROOT / "Assets/Editor/PlantDamagePolicyMigration.cs").read_text(encoding="utf-8")
         cls.runner = (ROOT / "Assets/Editor/ProjectAuditRunner.cs").read_text(encoding="utf-8")

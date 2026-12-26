@@ -182,6 +182,7 @@ public static class ProjectAuditRunner
             PlantBaseStatusEffectsPartialMigration.ValidateCurrentProject();
             PlantBasePresentationPartialMigration.ValidateCurrentProject();
             PlantBasePlacementPartialMigration.ValidateCurrentProject();
+            PlantBaseCombatPartialMigration.ValidateCurrentProject();
             ZombieBaseStatusEffectsPartialMigration.ValidateCurrentProject();
             LVManagerStartupPartialMigration.ValidateCurrentProject();
             ZombieBaseMovementPartialMigration.ValidateCurrentProject();

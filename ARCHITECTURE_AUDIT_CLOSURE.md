@@ -3277,3 +3277,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Se ajust? el helper de validaci?n FrozenEvolution para leer la parte parcial de placement cuando comprueba `InitForPlace` e `InitForAll`.
 - Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `PlantBasePlacementPartialMigration`, `PlantBasePresentationPartialMigration` y `PlantBaseStatusEffectsPartialMigration` PASS; `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Suite Python completa final: **1225/1225 PASS** (`-W error`); `compileall Tools` PASS.
+
+
+## 156. Extracci?n de da?o y muerte de PlantBase (26-12-2026)
+
+- Se trasladaron 11 m?todos de da?o/muerte a `PlantBase.Combat.cs`, manteniendo los m?todos p?blicos/protected/virtual en el mismo `MonoBehaviour` y sin mover campos serializados. `Frozen` y `MoveToGrid` permanecen en la clase principal.
+- `PlantDamagePolicyMigration` y su test ahora inspeccionan tambi?n el partial; los c?lculos de da?o ambiental, mareo y overrides siguen PASS.
+- Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `PlantDamagePolicyMigration` y `PlantBaseCombatPartialMigration` PASS; `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Suite Python completa final: **1227/1227 PASS** (`-W error`); `compileall Tools` PASS.
