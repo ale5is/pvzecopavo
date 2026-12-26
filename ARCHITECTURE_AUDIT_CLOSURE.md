@@ -3309,3 +3309,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `ZombieBaseNetworkPartialMigration` valida las siete declaraciones y ambas sobrecargas sobre el tipo compilado.
 - Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `ZombieDamagePolicyMigration` y `ZombieBaseNetworkPartialMigration` PASS; `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Suite Python completa final: **1233/1233 PASS** (`-W error`); `compileall Tools` PASS.
+
+
+## 160. Extracci?n de la fachada de contenido personalizado de GameManager (26-12-2026)
+
+- Se movieron 16 declaraciones de rutas y operaciones de contenido personalizado a `GameManager.CustomContent.cs`; `GameManager` mantiene su identidad, campos y firmas p?blicas. El almacenamiento y las transacciones de filesystem siguen delegados a `CustomContentStore`.
+- Se actualizaron los validadores/test de `CustomContentStore` y Windows storage para incluir el partial. Se conservan path containment, referencia cruzada, backup/recovery y creaci?n de valores por defecto.
+- Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `CustomContentStoreMigration` y `GameManagerCustomContentPartialMigration` PASS; `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Suite Python completa final: **1235/1235 PASS** (`-W error`); `compileall Tools` PASS.

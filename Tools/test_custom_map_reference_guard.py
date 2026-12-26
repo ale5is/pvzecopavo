@@ -3,7 +3,10 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+SOURCE = (
+    (ROOT / "Assets/Scripts/00_Core/GameManager.cs").read_text(encoding="utf-8")
+    + (ROOT / "Assets/Scripts/00_Core/GameManager.CustomContent.cs").read_text(encoding="utf-8")
+)
 PANEL = (ROOT / "Assets/Scripts/01_Gameplay/World/CustomMapPanel.cs").read_text(encoding="utf-8")
 STORE = (ROOT / "Assets/Scripts/00_Core/CustomContentStore.cs").read_text(encoding="utf-8")
 

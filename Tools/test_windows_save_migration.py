@@ -34,6 +34,7 @@ class WindowsSaveMigrationTests(unittest.TestCase):
         cls.game_manager = (
             GAME_MANAGER.read_text(encoding="utf-8")
             + (ROOT / "Assets/Scripts/00_Core/GameManager.Startup.cs").read_text(encoding="utf-8")
+            + (ROOT / "Assets/Scripts/00_Core/GameManager.CustomContent.cs").read_text(encoding="utf-8")
         )
         cls.profile_storage = PROFILE_STORAGE.read_text(encoding="utf-8")
         cls.migrator = MIGRATOR.read_text(encoding="utf-8")

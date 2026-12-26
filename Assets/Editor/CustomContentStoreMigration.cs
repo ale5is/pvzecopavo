@@ -32,7 +32,8 @@ public static class CustomContentStoreMigration
     private static void ValidateGameManagerFacades()
     {
         string sourcePath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts/00_Core/GameManager.cs"));
-        string source = File.ReadAllText(sourcePath);
+        string source = File.ReadAllText(sourcePath) + File.ReadAllText(
+            Path.Combine(Path.GetDirectoryName(sourcePath), "GameManager.CustomContent.cs"));
         Require(source.Contains("CustomContentStore.LoadMaps("), "GameManager no longer delegates custom-map loading.");
         Require(source.Contains("CustomContentStore.LoadLevels("), "GameManager no longer delegates custom-level loading.");
         Require(source.Contains("CustomContentStore.TryFindMapReference("), "GameManager no longer delegates custom-map reference scans.");

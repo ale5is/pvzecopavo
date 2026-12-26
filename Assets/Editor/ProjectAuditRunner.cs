@@ -179,6 +179,7 @@ public static class ProjectAuditRunner
             PlayerResourceLedgerMigration.ValidateCurrentProject();
             PlantDamagePolicyMigration.ValidateCurrentProject();
             GameManagerStartupPartialMigration.ValidateCurrentProject();
+            GameManagerCustomContentPartialMigration.ValidateCurrentProject();
             PlantBaseStatusEffectsPartialMigration.ValidateCurrentProject();
             PlantBasePresentationPartialMigration.ValidateCurrentProject();
             PlantBasePlacementPartialMigration.ValidateCurrentProject();

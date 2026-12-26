@@ -2742,3 +2742,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - `ZombieBaseNetworkPartialMigration` verifica las siete declaraciones y las dos sobrecargas en el tipo compilado.
 - Unity 2022.3.62f3 batch: Tundra build success (14.04 s), `CompileScripts` 17.62 s, `ZombieDamagePolicyMigration` y `ZombieBaseNetworkPartialMigration` PASS; exit 0. No se abri? Unity GUI.
 - Suite Python completa: **1233/1233 PASS** (`-W error`, 125.65 s); `compileall Tools` PASS. `SCRIPT_MAP.csv`: 942 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## Continuaci?n de refactorizaci?n: GameManager custom-content partial ? 2026-12-26
+
+- Se separaron 16 declaraciones de la fachada de contenido personalizado a `GameManager.CustomContent.cs`: rutas, save/load de mapas y niveles, creaci?n por defecto, referencias cruzadas y borrado administrado. `GameManager` conserva el mismo `MonoBehaviour`, sus campos y API p?blica; la l?gica de filesystem sigue perteneciendo a `CustomContentStore`.
+- Se actualizaron `CustomContentStoreMigration`, `test_custom_content_store`, `test_custom_map_reference_guard` y `test_windows_save_migration` para inspeccionar la clase parcial completa. Los guards de path containment, backup/recovery y referencias a mapas siguen PASS.
+- Unity 2022.3.62f3 batch: Tundra build success (16.51 s), `CompileScripts` 21.19 s, `CustomContentStoreMigration` PASS y `GameManagerCustomContentPartialMigration` PASS; exit 0. No se abri? Unity GUI.
+- Suite Python completa: **1235/1235 PASS** (`-W error`, 168.54 s); `compileall Tools` PASS. `SCRIPT_MAP.csv`: 944 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
