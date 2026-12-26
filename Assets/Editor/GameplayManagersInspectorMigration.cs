@@ -197,11 +197,11 @@ namespace Pavo.EditorAudit
             RequireOccurrences("Assets/Scripts/01_Gameplay/World/LVManager.cs", "ClearRuntimeObjects();", 1);
             RequireOccurrences("Assets/Scripts/01_Gameplay/CombatEffects/Melt.cs", "PoolManager.AttachToRuntimeRoot(base.gameObject)", 1);
             RequireOccurrences("Assets/Scripts/01_Gameplay/World/PoolManager.cs", "public GameObject GetRuntimeObj(GameObject prefab)", 1);
-            RequireOccurrences("Assets/Scripts/01_Gameplay/World/PoolManager.cs", "ParentToScene(instanceObject, activeParent)", 1);
+            RequireOccurrences("Assets/Scripts/01_Gameplay/World/PoolRegistry.cs", "PoolSceneParenting.ParentToScene(instanceObject, activeParent)", 1);
             RequireOccurrences("Assets/Scripts/01_Gameplay/World/PoolManager.cs", "ParentToScene(runtimeObject, LVManager.Instance.RuntimeObjectsRoot)", 1);
             RequireOccurrences("Assets/Scripts/01_Gameplay/World/PoolManager.cs", "ParentToScene(runtimeObject, map.transform)", 1);
-            RequireOccurrences("Assets/Scripts/01_Gameplay/World/PoolManager.cs", "SceneManager.MoveGameObjectToScene(instanceObject, destinationScene)", 1);
-            RequireOccurrences("Assets/Scripts/01_Gameplay/World/PoolManager.cs", "instanceObject.transform.SetParent(activeParent, true)", 1);
+            RequireOccurrences("Assets/Scripts/01_Gameplay/World/PoolSceneParenting.cs", "SceneManager.MoveGameObjectToScene(instanceObject, destinationScene)", 1);
+            RequireOccurrences("Assets/Scripts/01_Gameplay/World/PoolSceneParenting.cs", "instanceObject.transform.SetParent(activeParent, true)", 1);
             RequireOccurrences("Assets/Scripts/01_Gameplay/Zombies/ZombieBase.cs", "PoolManager.Instance.GetRuntimeObj(prefab)", 1);
             foreach (string path in new[]
             {

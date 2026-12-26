@@ -123,20 +123,22 @@ class GameplayManagersInspectorMigrationTests(unittest.TestCase):
 
     def test_unparented_pooled_transients_are_owned_by_runtime_or_map(self):
         pool_manager = (ROOT / "Assets/Scripts/01_Gameplay/World/PoolManager.cs").read_text(encoding="utf-8")
+        pool_registry = (ROOT / "Assets/Scripts/01_Gameplay/World/PoolRegistry.cs").read_text(encoding="utf-8")
+        pool_parenting = (ROOT / "Assets/Scripts/01_Gameplay/World/PoolSceneParenting.cs").read_text(encoding="utf-8")
         self.assertIn("public GameObject GetRuntimeObj(GameObject prefab)", pool_manager)
         self.assertIn("return GetObj(prefab, runtimeRoot)", pool_manager)
-        get_obj = method_body(pool_manager, "public GameObject GetObj(GameObject prefab, Transform activeParent)")
-        self.assertIn("ParentToScene(instanceObject, activeParent)", get_obj)
-        self.assertLess(get_obj.index("ParentToScene(instanceObject, activeParent)"),
+        get_obj = method_body(pool_registry, "public GameObject GetObj(GameObject prefab, Transform activeParent = null)")
+        self.assertIn("PoolSceneParenting.ParentToScene(instanceObject, activeParent)", get_obj)
+        self.assertLess(get_obj.index("PoolSceneParenting.ParentToScene(instanceObject, activeParent)"),
                         get_obj.index("instanceObject.SetActive(true)"))
-        parent_to_scene = method_body(pool_manager, "private static void ParentToScene(GameObject instanceObject, Transform activeParent)")
+        parent_to_scene = method_body(pool_parenting, "public static void ParentToScene(GameObject instanceObject, Transform activeParent)")
         self.assertIn("SceneManager.MoveGameObjectToScene(instanceObject, destinationScene)", parent_to_scene)
         self.assertIn("instanceObject.transform.SetParent(activeParent, true)", parent_to_scene)
-        self.assertIn("ParentToScene(runtimeObject, LVManager.Instance.RuntimeObjectsRoot)", pool_manager)
-        self.assertIn("ParentToScene(runtimeObject, map.transform)", pool_manager)
+        self.assertIn("PoolSceneParenting.ParentToScene(runtimeObject, LVManager.Instance.RuntimeObjectsRoot)", pool_manager)
+        self.assertIn("PoolSceneParenting.ParentToScene(runtimeObject, map.transform)", pool_manager)
         migration = (ASSETS / "Editor/GameplayManagersInspectorMigration.cs").read_text(encoding="utf-8")
         self.assertIn('"PoolManager.AttachToRuntimeRoot(base.gameObject)"', migration)
-        self.assertIn('"ParentToScene(instanceObject, activeParent)"', migration)
+        self.assertIn('"PoolSceneParenting.ParentToScene(instanceObject, activeParent)"', migration)
         self.assertIn('"ParentToScene(runtimeObject, map.transform)"', migration)
 
         runtime_effect_files = (

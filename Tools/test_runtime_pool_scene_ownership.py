@@ -9,24 +9,26 @@ class RuntimePoolSceneOwnershipTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.pool = (ROOT / "Assets/Scripts/01_Gameplay/World/PoolManager.cs").read_text(encoding="utf-8")
+        cls.registry = (ROOT / "Assets/Scripts/01_Gameplay/World/PoolRegistry.cs").read_text(encoding="utf-8")
+        cls.parenting = (ROOT / "Assets/Scripts/01_Gameplay/World/PoolSceneParenting.cs").read_text(encoding="utf-8")
         cls.plants = (ROOT / "Assets/Scripts/00_Core/PlantManager.cs").read_text(encoding="utf-8")
         cls.plant_factory = (ROOT / "Assets/Scripts/00_Core/PlantFactory.cs").read_text(encoding="utf-8")
         cls.zombies = (ROOT / "Assets/Scripts/00_Core/ZombieManager.cs").read_text(encoding="utf-8")
         cls.zombie_factory = (ROOT / "Assets/Scripts/00_Core/ZombieFactory.cs").read_text(encoding="utf-8")
 
     def test_pooled_instance_moves_to_parent_scene_before_activation(self):
-        self.assertIn("using UnityEngine.SceneManagement;", self.pool)
+        self.assertIn("using UnityEngine.SceneManagement;", self.parenting)
         get_obj = re.search(
-            r"public GameObject GetObj\(GameObject prefab, Transform activeParent\)\s*\{([\s\S]*?)\n\t\}",
-            self.pool,
+            r"public GameObject GetObj\(GameObject prefab, Transform activeParent = null\)\s*\{([\s\S]*?)\n    \}",
+            self.registry,
         )
         self.assertIsNotNone(get_obj)
         body = get_obj.group(1)
-        self.assertLess(body.index("ParentToScene(instanceObject, activeParent)"), body.index("instanceObject.SetActive(true)"))
+        self.assertLess(body.index("PoolSceneParenting.ParentToScene(instanceObject, activeParent)"), body.index("instanceObject.SetActive(true)"))
 
         parent_to_scene = re.search(
-            r"private static void ParentToScene\(GameObject instanceObject, Transform activeParent\)\s*\{([\s\S]*?)\n\t\}",
-            self.pool,
+            r"public static void ParentToScene\(GameObject instanceObject, Transform activeParent\)\s*\{([\s\S]*?)\n    \}",
+            self.parenting,
         )
         self.assertIsNotNone(parent_to_scene)
         body = parent_to_scene.group(1)

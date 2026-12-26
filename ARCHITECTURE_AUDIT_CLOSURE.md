@@ -3189,3 +3189,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Se compararon los cuerpos de los 20 m?todos contra el commit anterior: **20/20 id?nticos**. Se ajustaron los validadores de WaveTiming, WaveWeight, WaveDuration y BattleEntry para inspeccionar el tipo parcial completo.
 - Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts` 5.16 s, validadores de wave y BattleEntry PASS, `LVManagerWavesPartialMigration` PASS y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Suite Python **1198/1198 PASS** (`-W error`), `compileall Tools`, mapa 14/14 y diff check focalizado PASS. Inventario: 911 scripts, 0 GUID `.meta` faltantes y 0 filas sem?nticas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## 145. Extracci?n de PoolRegistry y PoolSceneParenting (26-12-2026)
+
+- `PoolRegistry` posee buckets por referencia de prefab, deduplicaci?n, guard de reentrada, LIFO, adquisici?n, retorno y clear. `PoolSceneParenting` contiene el detach ? MoveGameObjectToScene ? parent. `PoolManager` conserva el singleton, la API p?blica y el campo `poolDataDic` como referencia al diccionario vivo del registry.
+- Se mantiene el orden parentado ? activaci?n ? `PerformanceMode.ApplyTo`, y el comportamiento de prefab destruido/duplicado. `ClearPool` conserva Destroy en runtime y usa DestroyImmediate en Edit Mode para los fixtures del Editor.
+- `PoolRegistryMigration` PASS con fixtures de identidad, LIFO, duplicados, destroyed entries, parentado, compatibilidad de la fachada y clear. Unity 2022.3.62f3 batch exit 0; `CompileScripts` 4.90 s y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Pruebas focalizadas pool/ownership/performance/Inspector y mapa: 31/31 PASS. Inventario: 914 scripts, 0 GUID `.meta` ausentes, 0 filas sem?nticas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.

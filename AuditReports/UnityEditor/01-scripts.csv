@@ -41,7 +41,7 @@
 "Assets/Editor/GameManagerChooseSavePresentationMigration.cs",9356,2,5,0,0,0,0
 "Assets/Editor/GameManagerMapSeriesSelectionMigration.cs",8607,2,8,0,0,0,0
 "Assets/Editor/GameManagerSeedBankPersistenceContextMigration.cs",7703,2,4,0,6,6,0
-"Assets/Editor/GameplayManagersInspectorMigration.cs",22813,2,14,0,1,1,0
+"Assets/Editor/GameplayManagersInspectorMigration.cs",22847,2,14,0,1,1,0
 "Assets/Editor/GameplayPlacementCombatSmokeTest.cs",191694,1,20,8,76,18,0
 "Assets/Editor/GameplayUISceneMigration.cs",12075,1,10,0,1,0,0
 "Assets/Editor/GameplayWorldSceneMigration.cs",11784,1,8,0,0,0,0
@@ -121,9 +121,10 @@
 "Assets/Editor/PlantUnlockServiceMigration.cs",3714,1,1,0,0,0,0
 "Assets/Editor/PlayerManagerSeedBankPresentationMigration.cs",7454,1,3,0,6,6,0
 "Assets/Editor/PlayerShowPresentationMigration.cs",14405,2,10,0,10,0,3
+"Assets/Editor/PoolRegistryMigration.cs",6313,1,3,0,0,0,0
 "Assets/Editor/PortalGridQueryServiceMigration.cs",4686,1,2,0,0,0,0
 "Assets/Editor/ProfileStorageServiceMigration.cs",8446,1,4,0,0,0,0
-"Assets/Editor/ProjectAuditRunner.cs",115906,1,45,4,16,0,0
+"Assets/Editor/ProjectAuditRunner.cs",115967,1,45,4,16,0,0
 "Assets/Editor/PvPSelectorPresentationMigration.cs",10538,1,5,0,8,0,0
 "Assets/Editor/ReConnectPresentationMigration.cs",12801,1,7,2,8,0,0
 "Assets/Editor/RelaySmokeBuildVariant.cs",1967,1,1,0,0,0,0
@@ -500,8 +501,8 @@
 "Assets/Scripts/01_Gameplay/World/LVLevels_11.cs",96083,1,35,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/LVLevels_12.cs",17775,1,10,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/LVLevels_20.cs",44156,1,25,0,0,0,0
-"Assets/Scripts/01_Gameplay/World/LVManager.cs",56112,1,41,2,0,7,3
-"Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs",27764,1,20,0,0,11,0
+"Assets/Scripts/01_Gameplay/World/LVManager.cs",56028,1,41,2,0,7,3
+"Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs",27763,1,20,0,0,11,0
 "Assets/Scripts/01_Gameplay/World/MapBase.cs",9450,1,27,0,0,1,4
 "Assets/Scripts/01_Gameplay/World/MapCatalog.cs",1762,1,3,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/MapCloud.cs",2893,1,6,1,0,0,0
@@ -523,7 +524,9 @@
 "Assets/Scripts/01_Gameplay/World/PlantFlashTargetService.cs",1684,1,1,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/PlantSpatialQueryService.cs",5269,1,7,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/PoolCleaner.cs",966,1,4,0,0,0,0
-"Assets/Scripts/01_Gameplay/World/PoolManager.cs",5529,1,8,0,0,0,0
+"Assets/Scripts/01_Gameplay/World/PoolManager.cs",1688,1,7,0,0,0,0
+"Assets/Scripts/01_Gameplay/World/PoolRegistry.cs",4911,1,3,0,0,0,0
+"Assets/Scripts/01_Gameplay/World/PoolSceneParenting.cs",1129,1,1,0,0,0,0
 "Assets/Scripts/01_Gameplay/World/Portal.cs",3657,1,6,1,0,0,0
 "Assets/Scripts/01_Gameplay/World/PortalController.cs",6941,1,7,0,0,1,0
 "Assets/Scripts/01_Gameplay/World/PortalGridQueryService.cs",1609,1,2,0,0,0,0

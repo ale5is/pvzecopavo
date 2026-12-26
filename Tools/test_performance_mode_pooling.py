@@ -26,6 +26,8 @@ class PerformanceModePoolingTests(unittest.TestCase):
     def setUpClass(cls):
         cls.performance = (ROOT / "Assets/Scripts/00_Core/PerformanceMode.cs").read_text(encoding="utf-8")
         cls.pool = (ROOT / "Assets/Scripts/01_Gameplay/World/PoolManager.cs").read_text(encoding="utf-8")
+        cls.registry = (ROOT / "Assets/Scripts/01_Gameplay/World/PoolRegistry.cs").read_text(encoding="utf-8")
+        cls.parenting = (ROOT / "Assets/Scripts/01_Gameplay/World/PoolSceneParenting.cs").read_text(encoding="utf-8")
 
     def test_pooled_effects_are_reduced_when_reactivated_during_maximum_performance(self):
         apply_to = method_body(self.performance, "public static void ApplyTo(GameObject root)")
@@ -44,11 +46,11 @@ class PerformanceModePoolingTests(unittest.TestCase):
         public_get_obj = method_body(self.pool, "public GameObject GetObj(GameObject prefab)")
         self.assertIn("return GetObj(prefab, null)", public_get_obj)
 
-        get_obj = method_body(self.pool, "public GameObject GetObj(GameObject prefab, Transform activeParent)")
-        self.assertLess(get_obj.index("ParentToScene(instanceObject, activeParent)"), get_obj.index("instanceObject.SetActive(true)"))
+        get_obj = method_body(self.registry, "public GameObject GetObj(GameObject prefab, Transform activeParent = null)")
+        self.assertLess(get_obj.index("PoolSceneParenting.ParentToScene(instanceObject, activeParent)"), get_obj.index("instanceObject.SetActive(true)"))
         self.assertLess(get_obj.index("instanceObject.SetActive(true)"), get_obj.index("PerformanceMode.ApplyTo(instanceObject)"))
 
-        parent_to_scene = method_body(self.pool, "private static void ParentToScene(GameObject instanceObject, Transform activeParent)")
+        parent_to_scene = method_body(self.parenting, "public static void ParentToScene(GameObject instanceObject, Transform activeParent)")
         self.assertLess(parent_to_scene.index("instanceObject.transform.SetParent(null, true)"),
                         parent_to_scene.index("SceneManager.MoveGameObjectToScene(instanceObject, destinationScene)"))
         self.assertIn("instanceObject.transform.SetParent(activeParent, true)", parent_to_scene)

@@ -416,6 +416,9 @@ class ScriptMapTests(unittest.TestCase):
             "Assets/Editor/ZombieDamagePolicyMigration.cs": "Editor/zombie damage policy validation",
             "Assets/Scripts/01_Gameplay/World/LVManager.Waves.cs": "GameplayWorld/LVManager wave lifecycle partial",
             "Assets/Editor/LVManagerWavesPartialMigration.cs": "Editor/LVManager wave partial validation",
+            "Assets/Scripts/01_Gameplay/World/PoolRegistry.cs": "GameplayWorld/prefab pool registry",
+            "Assets/Scripts/01_Gameplay/World/PoolSceneParenting.cs": "GameplayWorld/runtime scene parenting",
+            "Assets/Editor/PoolRegistryMigration.cs": "Editor/pool registry validation",
         }
         for script, area in expected.items():
             with self.subTest(script=script):
