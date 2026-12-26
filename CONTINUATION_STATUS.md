@@ -2401,3 +2401,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 batch: Tundra build success (5.18 s; 1199 evaluados), migración `ObstacleRegistryServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - `SCRIPT_MAP.csv`: 862 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; permanece la colisión conocida `SwampStone.cs` en dos rutas.
 - Suite Python completa posterior: **1130/1130 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Play Mode sigue reservado para la fase final.
+
+## Continuación de refactorización: configuración inicial de IZombie — 2026-12-26
+
+- Se añadió `IZombieMapSetupService` para calcular el límite de la franja inicial a partir de `StartPlants` y aplicar `Grid.CanPlaceZombie`. `MapManager.LoadIZombieMap` conserva la validación de LV/datos, el aviso por datos incompletos y la llamada específica `map.SetStripe(num)`.
+- Se preserva `num = StartPlants[i][0].Count - 1` cuando existe primera fila, el valor predeterminado 0 para listas vacías/nulas y la regla estricta `Point.x > num`.
+- `IZombieMapSetupServiceMigration` verifica las flags a ambos lados del límite y los casos null/vacíos con una grilla temporal.
+- Unity 2022.3.62f3 batch: Tundra build success (6.06 s; 1199 evaluados), migración `IZombieMapSetupServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- `SCRIPT_MAP.csv`: 864 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; permanece la colisión conocida `SwampStone.cs` en dos rutas.
+- Suite Python completa posterior: **1133/1133 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Play Mode se mantiene para la fase final.

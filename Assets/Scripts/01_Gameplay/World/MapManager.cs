@@ -295,27 +295,8 @@ public class MapManager : MonoBehaviour
 			{
 				continue;
 			}
-			int num = 0;
-			List<Grid> gridList = map.GridList;
-			if (list.Count > 0 && list[0] != null)
-			{
-				num = list[0].Count - 1;
-			}
-			for (int j = 0; j < gridList.Count; j++)
-			{
-				if (gridList[j] == null)
-				{
-					continue;
-				}
-				if (gridList[j].Point.x <= num)
-				{
-					gridList[j].CanPlaceZombie = false;
-				}
-				else
-				{
-					gridList[j].CanPlaceZombie = true;
-				}
-			}
+			int num = IZombieMapSetupService.GetStartPlantStripe(list);
+			IZombieMapSetupService.ApplyZombiePlacementBoundary(map, num);
 			map.SetStripe(num);
 		}
 	}

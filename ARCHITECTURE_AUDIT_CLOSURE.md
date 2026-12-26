@@ -2988,3 +2988,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `ObstacleRegistryServiceMigration` verifica esos contratos con componentes temporales provistos de `Collider2D`.
 - Unity 2022.3.62f3 batch: Tundra build success (5.18 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - `SCRIPT_MAP.csv`: 862 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1130/1130 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.
+
+## 119. Extracción de reglas de configuración inicial IZombie (26-12-2026)
+
+- `IZombieMapSetupService` calcula la franja inicial desde `StartPlants` y aplica las flags `CanPlaceZombie`. `MapManager.LoadIZombieMap` conserva la validación de LV, advertencia por datos insuficientes y `MapBase.SetStripe`.
+- Se preservan el índice `Count - 1`, el valor por defecto 0 para datos ausentes/vacíos y el límite estricto `grid.Point.x > stripe`.
+- `IZombieMapSetupServiceMigration` valida las flags a ambos lados del límite y los casos nulos/vacíos con una grilla temporal.
+- Unity 2022.3.62f3 batch: Tundra build success (6.06 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- `SCRIPT_MAP.csv`: 864 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1133/1133 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.

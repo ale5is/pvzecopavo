@@ -152,6 +152,7 @@ public static class ProjectAuditRunner
             PlantFlashTargetServiceMigration.ValidateCurrentProject();
             MapZombieSpawnQueryServiceMigration.ValidateCurrentProject();
             ObstacleRegistryServiceMigration.ValidateCurrentProject();
+            IZombieMapSetupServiceMigration.ValidateCurrentProject();
             Pavo.EditorAudit.AudioClipCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.StoreGoodsCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SkyManagerPlantWeatherEffectsPortMigration.ValidateCurrentProject();
