@@ -2980,3 +2980,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `MapZombieSpawnQueryServiceMigration` verifica orden de mapas/grillas, null handling, estado de lápida y exclusión de agua congelada/columnas no válidas.
 - Unity 2022.3.62f3 batch: Tundra build success (6.08 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - `SCRIPT_MAP.csv`: 860 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1127/1127 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.
+
+## 118. Extracción del registro de obstáculos (26-12-2026)
+
+- `ObstacleRegistryService` centraliza el alta y la baja de la lista privada de obstáculos. `MapManager` conserva la propiedad del registro y sus APIs públicas; `ObstacleQueryService` sigue siendo responsable de filtrar consultas.
+- Se preservan los casos nulos, la creación perezosa de la lista al registrar el primer obstáculo válido, la prevención de duplicados, el orden de inserción y la semántica de `List.Remove`.
+- `ObstacleRegistryServiceMigration` verifica esos contratos con componentes temporales provistos de `Collider2D`.
+- Unity 2022.3.62f3 batch: Tundra build success (5.18 s; 1199 evaluados), migración PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- `SCRIPT_MAP.csv`: 862 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas. Suite Python completa posterior: **1130/1130 PASS** (`-W error`), `compileall Tools` y diff check focalizado PASS. Play Mode se reserva para la fase final.

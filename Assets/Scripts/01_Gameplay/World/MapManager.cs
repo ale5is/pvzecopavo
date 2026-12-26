@@ -493,20 +493,12 @@ public void CreatePortal(int num, int type)
 
 	public void AddObstacle(Obstacle obstacle)
 	{
-		if (obstacle == null)
-			return;
-		if (obstacles == null)
-			obstacles = new List<Obstacle>();
-		if (!obstacles.Contains(obstacle))
-		{
-			obstacles.Add(obstacle);
-		}
+		obstacles = ObstacleRegistryService.Register(obstacles, obstacle);
 	}
 
 	public void RemoveObstacle(Obstacle obstacle)
 	{
-		if (obstacles != null && obstacle != null)
-			obstacles.Remove(obstacle);
+		ObstacleRegistryService.Unregister(obstacles, obstacle);
 }
 
 	public List<Obstacle> GetAllObstacle(MapBase map)

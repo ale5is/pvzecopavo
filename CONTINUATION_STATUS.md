@@ -2392,3 +2392,12 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Unity 2022.3.62f3 batch: Tundra build success (6.08 s; 1199 evaluados), migración `MapZombieSpawnQueryServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
 - `SCRIPT_MAP.csv`: 860 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; se mantiene la colisión conocida `SwampStone.cs` en dos rutas.
 - Suite Python completa posterior: **1127/1127 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Play Mode queda para la fase final.
+
+## Continuación de refactorización: registro de obstáculos — 2026-12-26
+
+- Se añadió `ObstacleRegistryService` para centralizar el alta/baja del registro privado de obstáculos. `MapManager` conserva la propiedad de la lista y sus APIs públicas `AddObstacle`/`RemoveObstacle`; `ObstacleQueryService` sigue realizando las consultas de lectura.
+- Se preservan no crear la lista al registrar un obstáculo nulo, creación diferida al registrar el primero válido, rechazo de duplicados con `Contains`, orden de inserción y eliminación simple con `Remove`.
+- `ObstacleRegistryServiceMigration` prueba lista nula, registro nulo, dos obstáculos, duplicado, orden y eliminación; usa objetos temporales con `Collider2D` y los destruye al finalizar.
+- Unity 2022.3.62f3 batch: Tundra build success (5.18 s; 1199 evaluados), migración `ObstacleRegistryServiceMigration` PASS y `ProjectAuditRunner` exit 0; Unity GUI no se abrió.
+- `SCRIPT_MAP.csv`: 862 scripts, 0 GUID `.meta` faltantes, 0 filas semánticas faltantes/obsoletas; permanece la colisión conocida `SwampStone.cs` en dos rutas.
+- Suite Python completa posterior: **1130/1130 PASS** (`-W error`); `compileall Tools` y `git diff --check` focalizado PASS. Play Mode sigue reservado para la fase final.
