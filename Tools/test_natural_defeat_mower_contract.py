@@ -26,7 +26,10 @@ def method_body(source, signature):
 class NaturalDefeatMowerContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.zombie = read("Assets/Scripts/01_Gameplay/Zombies/ZombieBase.cs")
+        cls.zombie = (
+            read("Assets/Scripts/01_Gameplay/Zombies/ZombieBase.cs")
+            + read("Assets/Scripts/01_Gameplay/Zombies/ZombieBase.Movement.cs")
+        )
         cls.mower = read("Assets/Scripts/01_Gameplay/World/LawnMower.cs")
         cls.back_yard = read("Assets/Scripts/01_Gameplay/World/BackYard.cs")
         cls.level = read("Assets/Scripts/01_Gameplay/World/LVManager.cs")

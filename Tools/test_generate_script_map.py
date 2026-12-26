@@ -431,6 +431,8 @@ class ScriptMapTests(unittest.TestCase):
             "Assets/Editor/ZombieBaseStatusEffectsPartialMigration.cs": "Editor/ZombieBase status effects partial validation",
             "Assets/Scripts/01_Gameplay/World/LVManager.Startup.cs": "GameplayWorld/LVManager startup partial",
             "Assets/Editor/LVManagerStartupPartialMigration.cs": "Editor/LVManager startup partial validation",
+            "Assets/Scripts/01_Gameplay/Zombies/ZombieBase.Movement.cs": "Gameplay/zombies/movement partial",
+            "Assets/Editor/ZombieBaseMovementPartialMigration.cs": "Editor/ZombieBase movement partial validation",
         }
         for script, area in expected.items():
             with self.subTest(script=script):

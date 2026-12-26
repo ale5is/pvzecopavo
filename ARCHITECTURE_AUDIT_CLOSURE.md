@@ -3245,3 +3245,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - Se ajustaron los validadores Editor de `CardDistributionService` y `BattleEntryPresentation` para incluir el nuevo archivo parcial.
 - Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `LVManagerStartupPartialMigration`, `CardDistributionServiceMigration` y `BattleEntryPresentationMigration` PASS; exit 0. No se abri? Unity GUI.
 - Pruebas focalizadas de inicio, UI de batalla, LoadLVBag, SeedBank, distribuci?n de cartas, waves y mapa: todas PASS.
+
+
+## 152. Extracci?n del movimiento de ZombieBase (26-12-2026)
+
+- Se movieron 13 m?todos de movimiento a `ZombieBase.Movement.cs` (cambio de carril, Move, mordida, agua, escalera y teletransporte), manteniendo la misma clase abstracta `MonoBehaviour`, campos, callbacks y API heredada.
+- Se actualiz? el test de derrota natural para inspeccionar la clase parcial completa. No se cambi? el contenido de los cuerpos de los m?todos ni el comportamiento de las variantes.
+- Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `ZombieBaseMovementPartialMigration` PASS y `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Pruebas focalizadas de movimiento, derrota natural, da?o, consultas, pooling, red, placement, estados y Cornpult PASS.

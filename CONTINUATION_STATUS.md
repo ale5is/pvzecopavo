@@ -2678,3 +2678,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - Se actualizaron los validadores de `CardDistributionService` y `BattleEntryPresentation` para leer la clase parcial completa. Los contratos de inicio, PvP/normal card distribution, battle UI, SeedBank, mapa, wave timing y presentaci?n pasaron sus pruebas.
 - Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `LVManagerStartupPartialMigration` PASS, `CardDistributionServiceMigration` PASS, `BattleEntryPresentationMigration` PASS y exit 0. No se abri? Unity GUI.
 - Inventario est?tico: 926 scripts C#, 0 GUID `.meta` faltantes, 0 filas de cat?logo faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## Continuaci?n de refactorizaci?n: ZombieBase movement partial ? 2026-12-26
+
+- Se separaron 13 m?todos de movimiento a `ZombieBase.Movement.cs`: movimiento por carril, comprobaci?n de entrada/salida de mordida, transiciones de agua, escalera, cambio de l?nea y teletransporte. `ZombieBase` conserva la identidad del mismo `MonoBehaviour` abstracto; no se movieron campos ni referencias serializadas.
+- Se actualiz? el contrato de derrota natural para leer la parte parcial que contiene `Move`; las condiciones de l?mite izquierdo, mower/cleaner, PvP y estado hipnotizado siguen cubiertas.
+- Unity 2022.3.62f3 batch: Tundra build success (7.80 s), `CompileScripts` 8.54 s, `ZombieBaseMovementPartialMigration` PASS, `ZombieBaseStatusEffectsPartialMigration` PASS, `LVManagerStartupPartialMigration` PASS y exit 0. No se abri? Unity GUI.
+- Pruebas focalizadas de movimiento, derrota natural, pol?ticas de movimiento/da?o, consultas, registry, factory, network, placement, estados y Cornpult: todas PASS. `SCRIPT_MAP.csv`: 928 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
