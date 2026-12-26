@@ -3301,3 +3301,11 @@ Se eliminaron los dos últimos accesos funcionales directos de estos consumidore
 - `ZombieMovementPolicyMigration` y su test inspeccionan la parte parcial para asegurar que el reset de velocidad de animaci?n sigue ocurriendo tras el c?lculo de velocidad.
 - Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `ZombieMovementPolicyMigration` y `ZombieBasePresentationPartialMigration` PASS; `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
 - Suite Python completa final: **1231/1231 PASS** (`-W error`); `compileall Tools` PASS.
+
+
+## 159. Extracci?n de sincronizaci?n de red de ZombieBase (26-12-2026)
+
+- Se movieron siete declaraciones de sincronizaci?n a `ZombieBase.Network.cs`: los dos overloads `ServerSendSyn`, `OnlineSyn`, `OnlineSynZombie` y los setters sincronizados de HP/velocidad/ataque. No se modificaron DTO, c?digos/?ndices, autoridad ni serializaci?n.
+- `ZombieBaseNetworkPartialMigration` valida las siete declaraciones y ambas sobrecargas sobre el tipo compilado.
+- Unity 2022.3.62f3 batch: Tundra build success, `CompileScripts`, `ZombieDamagePolicyMigration` y `ZombieBaseNetworkPartialMigration` PASS; `ProjectAuditRunner` exit 0. No se abri? Unity GUI.
+- Suite Python completa final: **1233/1233 PASS** (`-W error`); `compileall Tools` PASS.

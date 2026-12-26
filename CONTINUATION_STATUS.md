@@ -2734,3 +2734,11 @@ En la misma auditoría pasaron TMP Settings/font/sprite/shaders, Renderer2D, Fro
 - `ZombieMovementPolicyMigration` y su test ahora inspeccionan tambi?n el partial, preservando la sincronizaci?n `ResetAnimationSpeed()` tras calcular la velocidad.
 - Unity 2022.3.62f3 batch: Tundra build success (16.69 s), `CompileScripts` 21.41 s, `ZombieMovementPolicyMigration` PASS y `ZombieBasePresentationPartialMigration` PASS; exit 0. No se abri? Unity GUI.
 - Suite Python completa: **1231/1231 PASS** (`-W error`, 126.60 s); `compileall Tools` PASS. `SCRIPT_MAP.csv`: 940 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.
+
+
+## Continuaci?n de refactorizaci?n: ZombieBase network synchronization partial ? 2026-12-26
+
+- Se separaron siete declaraciones de red/estado personalizado a `ZombieBase.Network.cs`: dos overloads `ServerSendSyn`, `OnlineSyn`, `OnlineSynZombie`, `CustomHp`, `CustomSpeed` y `CustomAttack`. `ZombieBase` conserva la identidad del mismo `MonoBehaviour` abstracto; no se movieron campos, DTO, ?ndices/c?digos `SynCode`, arrays ni referencias serializadas.
+- `ZombieBaseNetworkPartialMigration` verifica las siete declaraciones y las dos sobrecargas en el tipo compilado.
+- Unity 2022.3.62f3 batch: Tundra build success (14.04 s), `CompileScripts` 17.62 s, `ZombieDamagePolicyMigration` y `ZombieBaseNetworkPartialMigration` PASS; exit 0. No se abri? Unity GUI.
+- Suite Python completa: **1233/1233 PASS** (`-W error`, 125.65 s); `compileall Tools` PASS. `SCRIPT_MAP.csv`: 942 scripts, 0 GUID `.meta` faltantes, 0 filas faltantes/obsoletas; colisi?n conocida `SwampStone.cs`.

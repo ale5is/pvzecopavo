@@ -189,6 +189,7 @@ public static class ProjectAuditRunner
             ZombieBaseMovementPartialMigration.ValidateCurrentProject();
             ZombieBaseCombatPartialMigration.ValidateCurrentProject();
             ZombieBasePresentationPartialMigration.ValidateCurrentProject();
+            ZombieBaseNetworkPartialMigration.ValidateCurrentProject();
             Pavo.EditorAudit.AudioClipCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.StoreGoodsCatalogMigration.ValidateCurrentProject();
             Pavo.EditorAudit.SkyManagerPlantWeatherEffectsPortMigration.ValidateCurrentProject();
