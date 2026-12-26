@@ -46,9 +46,7 @@ public class FallHail : MonoBehaviour
 			return;
 		}
 
-		GameObject particle = PoolManager.Instance.GetObj(
-			GameManager.Instance.GameConf.BigHailParticle
-		);
+		GameObject particle = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.BigHailParticle, base.transform.parent);
 		if (particle != null)
 		{
 			particle.transform.SetParent(base.transform.parent);
@@ -197,7 +195,7 @@ public class FallHail : MonoBehaviour
 		CheckUmbrella = false;
 		isHitUmbrella = false;
 		base.transform.localScale = new Vector3(0.2f, 0.2f) * Scale;
-		base.transform.SetParent(nearestMap.transform);
+		PoolManager.AttachToMapRoot(base.gameObject, nearestMap);
 		base.transform.position = new Vector3(
 			grid.Position.x,
 			nearestMap.transform.position.y + nearestMap.MapHalfLengthWidth.y

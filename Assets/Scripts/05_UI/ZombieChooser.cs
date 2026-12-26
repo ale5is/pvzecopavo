@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class ZombieChooser : MonoBehaviour
@@ -8,21 +10,56 @@ public class ZombieChooser : MonoBehaviour
 
     public StartButton startButton;
 
-    public List<Transform> Pages = new List<Transform>();
-
     private int currPage;
 
-    public UIPlantCardNC ForGetSizeNc;
+    private IChooserPanelView view;
+    private bool viewResolved;
 
-    public Transform ChangeChooserBtn;
+    private IChooserPanelView View
+    {
+        get
+        {
+            if (!viewResolved)
+                ResolveView();
+            return view;
+        }
+    }
 
-    public Transform CallBtn;
+    public List<Transform> Pages
+    {
+        get => View != null ? View.Pages : null;
+        set { if (View != null) View.Pages = value; }
+    }
 
-    public Transform LookGroundBtn;
+    public UIPlantCardNC ForGetSizeNc
+    {
+        get => View != null ? View.ForGetSizeNc : null;
+        set { if (View != null) View.ForGetSizeNc = value; }
+    }
+
+    public Transform ChangeChooserBtn
+    {
+        get => View != null ? View.ChangeChooserButton : null;
+        set { if (View != null) View.ChangeChooserButton = value; }
+    }
+
+    public Transform CallBtn
+    {
+        get => View != null ? View.CallButton : null;
+        set { if (View != null) View.CallButton = value; }
+    }
+
+    public Transform LookGroundBtn
+    {
+        get => View != null ? View.LookGroundButton : null;
+        set { if (View != null) View.LookGroundButton = value; }
+    }
 
     public bool isPrepare;
 
     private RectTransform rectTransform;
+
+    [System.NonSerialized] private ISeedBankCardChooserContext seedBankContext;
 
     public int CurrPage
     {
@@ -32,7 +69,8 @@ public class ZombieChooser : MonoBehaviour
         }
         set
         {
-            if (Pages == null || Pages.Count == 0)
+            IChooserPanelView view = View;
+            if (view == null || view.PageCount == 0)
             {
                 currPage = 0;
                 return;
@@ -40,87 +78,132 @@ public class ZombieChooser : MonoBehaviour
 
             int index = currPage;
 
-            if (value > Pages.Count - 1)
+            if (value > view.PageCount - 1)
             {
                 currPage = 0;
             }
             else if (value < 0)
             {
-                currPage = Pages.Count - 1;
+                currPage = view.PageCount - 1;
             }
             else
             {
                 currPage = value;
             }
 
-            if (index >= 0 && index < Pages.Count && Pages[index] != null)
-            {
-                Pages[index].gameObject.SetActive(false);
-            }
+            if (index >= 0 && index < view.PageCount)
+                view.SetPageActive(index, false);
 
-            if (currPage >= 0 &&
-                currPage < Pages.Count &&
-                Pages[currPage] != null)
-            {
-                Pages[currPage].gameObject.SetActive(true);
-            }
+            if (currPage >= 0 && currPage < view.PageCount)
+                view.SetPageActive(currPage, true);
         }
     }
 
     private void Awake()
     {
         Instance = this;
+        ResolveView();
 
         rectTransform = GetComponent<RectTransform>();
+
+        BindSeedBankContext(SeedBankCardChooserContextRegistry.Current);
+    }
+
+    private void ResolveView()
+    {
+        if (viewResolved)
+            return;
+
+        viewResolved = true;
+        IChooserPanelView[] views = GetComponents<MonoBehaviour>()
+            .OfType<IChooserPanelView>().ToArray();
+        if (views.Length != 1)
+        {
+            Debug.LogError("[ZombieChooser] Expected exactly one same-object chooser panel view provider.", this);
+            return;
+        }
+
+        view = views[0];
+    }
+
+    private void OnDestroy()
+    {
+        if (seedBankContext != null)
+            UnbindSeedBankContext(seedBankContext);
+        if (ReferenceEquals(Instance, this))
+            Instance = null;
+    }
+
+    public void BindSeedBankContext(ISeedBankCardChooserContext context)
+    {
+        seedBankContext = context;
+        IChooserPanelView view = View;
+        if (context == null || view == null)
+            return;
+
+        for (int i = 0; i < view.PageCount; i++)
+        {
+            UIPlantCardNC[] cards = view.GetPageCards(i);
+            for (int j = 0; j < cards.Length; j++)
+            {
+                if (cards[j] != null)
+                    cards[j].BindSeedBankContext(context);
+            }
+        }
+    }
+
+    public void UnbindSeedBankContext(ISeedBankCardChooserContext context)
+    {
+        if (!ReferenceEquals(seedBankContext, context))
+            return;
+
+        seedBankContext = null;
+        IChooserPanelView view = View;
+        if (view == null)
+            return;
+
+        for (int i = 0; i < view.PageCount; i++)
+        {
+            UIPlantCardNC[] cards = view.GetPageCards(i);
+            for (int j = 0; j < cards.Length; j++)
+            {
+                if (cards[j] != null)
+                    cards[j].UnbindSeedBankContext(context);
+            }
+        }
     }
 
     private void Start()
     {
-        if (Pages == null || Pages.Count == 0)
+        IChooserPanelView view = View;
+        if (view == null || view.PageCount == 0)
         {
             return;
         }
 
-        for (int i = 0; i < Pages.Count; i++)
-        {
-            if (Pages[i] != null)
-            {
-                Pages[i].gameObject.SetActive(false);
-            }
-        }
+        for (int i = 0; i < view.PageCount; i++)
+            view.SetPageActive(i, false);
 
         CurrPage = 0;
     }
 
     public UIPlantCardNC[] GetCardInfos(int pageIndex)
     {
-        if (Pages == null ||
-            pageIndex < 0 ||
-            pageIndex >= Pages.Count ||
-            Pages[pageIndex] == null)
-        {
-            return new UIPlantCardNC[0];
-        }
-
-        return Pages[pageIndex].GetComponentsInChildren<UIPlantCardNC>(true);
+        IChooserPanelView view = View;
+        return view != null ? view.GetPageCards(pageIndex) : Array.Empty<UIPlantCardNC>();
     }
 
     public UIPlantCardNC GetCardInfo(PlantType plantType)
     {
-        if (Pages == null || plantType == PlantType.Nope)
+        IChooserPanelView view = View;
+        if (view == null || plantType == PlantType.Nope)
         {
             return null;
         }
 
-        for (int i = 0; i < Pages.Count; i++)
+        for (int i = 0; i < view.PageCount; i++)
         {
-            if (Pages[i] == null)
-            {
-                continue;
-            }
-
-            UIPlantCardNC[] componentsInChildren =
-                Pages[i].GetComponentsInChildren<UIPlantCardNC>(true);
+            UIPlantCardNC[] componentsInChildren = view.GetPageCards(i);
 
             for (int j = 0; j < componentsInChildren.Length; j++)
             {
@@ -136,20 +219,15 @@ public class ZombieChooser : MonoBehaviour
 
     public UIPlantCardNC GetCardInfo(ZombieType zombieType)
     {
-        if (Pages == null || zombieType == ZombieType.Nope)
+        IChooserPanelView view = View;
+        if (view == null || zombieType == ZombieType.Nope)
         {
             return null;
         }
 
-        for (int i = 0; i < Pages.Count; i++)
+        for (int i = 0; i < view.PageCount; i++)
         {
-            if (Pages[i] == null)
-            {
-                continue;
-            }
-
-            UIPlantCardNC[] componentsInChildren =
-                Pages[i].GetComponentsInChildren<UIPlantCardNC>(true);
+            UIPlantCardNC[] componentsInChildren = view.GetPageCards(i);
 
             for (int j = 0; j < componentsInChildren.Length; j++)
             {
@@ -165,20 +243,15 @@ public class ZombieChooser : MonoBehaviour
 
     public UIPlantCardNC GetCardInfo(int cardId)
     {
-        if (Pages == null || cardId <= 0)
+        IChooserPanelView view = View;
+        if (view == null || cardId <= 0)
             return null;
 
         int num = 0;
 
-        for (int i = 0; i < Pages.Count; i++)
+        for (int i = 0; i < view.PageCount; i++)
         {
-            if (Pages[i] == null)
-            {
-                continue;
-            }
-
-            UIPlantCardNC[] componentsInChildren =
-                Pages[i].GetComponentsInChildren<UIPlantCardNC>(true);
+            UIPlantCardNC[] componentsInChildren = view.GetPageCards(i);
 
             for (int j = 0; j < componentsInChildren.Length; j++)
             {
@@ -196,20 +269,15 @@ public class ZombieChooser : MonoBehaviour
 
     public PlantType GetCardType(int cardId)
     {
-        if (Pages == null || cardId <= 0)
+        IChooserPanelView view = View;
+        if (view == null || cardId <= 0)
             return PlantType.Nope;
 
         int num = 0;
 
-        for (int i = 0; i < Pages.Count; i++)
+        for (int i = 0; i < view.PageCount; i++)
         {
-            if (Pages[i] == null)
-            {
-                continue;
-            }
-
-            UIPlantCardNC[] componentsInChildren =
-                Pages[i].GetComponentsInChildren<UIPlantCardNC>(true);
+            UIPlantCardNC[] componentsInChildren = view.GetPageCards(i);
 
             for (int j = 0; j < componentsInChildren.Length; j++)
             {
@@ -227,18 +295,13 @@ public class ZombieChooser : MonoBehaviour
 
     public void ClearAllChoose()
     {
-        if (Pages == null)
+        IChooserPanelView view = View;
+        if (view == null)
             return;
 
-        for (int i = 0; i < Pages.Count; i++)
+        for (int i = 0; i < view.PageCount; i++)
         {
-            if (Pages[i] == null)
-            {
-                continue;
-            }
-
-            UIPlantCardNC[] componentsInChildren =
-                Pages[i].GetComponentsInChildren<UIPlantCardNC>(true);
+            UIPlantCardNC[] componentsInChildren = view.GetPageCards(i);
 
             for (int j = 0; j < componentsInChildren.Length; j++)
             {
@@ -250,8 +313,9 @@ public class ZombieChooser : MonoBehaviour
     public void ResetThis()
     {
         StopAllCoroutines();
+        IChooserPanelView view = View;
 
-        if (Pages != null && Pages.Count > 0)
+        if (view != null && view.PageCount > 0)
         {
             CurrPage = 0;
         }
@@ -261,14 +325,10 @@ public class ZombieChooser : MonoBehaviour
             startButton.gameObject.SetActive(true);
         }
 
-        if (CallBtn != null)
+        if (view != null)
         {
-            CallBtn.gameObject.SetActive(true);
-        }
-
-        if (LookGroundBtn != null)
-        {
-            LookGroundBtn.gameObject.SetActive(true);
+            view.SetControlActive(ChooserPanelControl.Call, true);
+            view.SetControlActive(ChooserPanelControl.LookGround, true);
         }
 
         if (rectTransform != null)
@@ -277,15 +337,12 @@ public class ZombieChooser : MonoBehaviour
                 new Vector3(-600f, -45f, 0f);
         }
 
-        for (int i = 0; i < Pages.Count; i++)
-        {
-            if (Pages[i] == null)
-            {
-                continue;
-            }
+        if (view == null)
+            return;
 
-            UIPlantCardNC[] componentsInChildren =
-                Pages[i].GetComponentsInChildren<UIPlantCardNC>(true);
+        for (int i = 0; i < view.PageCount; i++)
+        {
+            UIPlantCardNC[] componentsInChildren = view.GetPageCards(i);
 
             for (int j = 0; j < componentsInChildren.Length; j++)
             {
@@ -360,7 +417,7 @@ public class ZombieChooser : MonoBehaviour
         }
 
         if (Camera.main == null ||
-            SeedBank.Instance == null)
+            seedBankContext == null)
         {
             return;
         }
@@ -369,7 +426,7 @@ public class ZombieChooser : MonoBehaviour
             DoMove(
                 (
                     (Vector2)Camera.main.WorldToScreenPoint(
-                        SeedBank.Instance.transform.position +
+                        seedBankContext.WorldPosition +
                         new Vector3(5f, 0f)
                     )
                 ).x,
@@ -464,7 +521,8 @@ public class ZombieChooser : MonoBehaviour
 
     public void OpenForCreate()
     {
-        if (LVManager.Instance == null || !LVManager.Instance.GameIsStart || Pages == null)
+        IChooserPanelView view = View;
+        if (LVManager.Instance == null || !LVManager.Instance.GameIsStart || view == null)
         {
             return;
         }
@@ -476,15 +534,8 @@ public class ZombieChooser : MonoBehaviour
             startButton.gameObject.SetActive(false);
         }
 
-        if (CallBtn != null)
-        {
-            CallBtn.gameObject.SetActive(false);
-        }
-
-        if (LookGroundBtn != null)
-        {
-            LookGroundBtn.gameObject.SetActive(false);
-        }
+        view.SetControlActive(ChooserPanelControl.Call, false);
+        view.SetControlActive(ChooserPanelControl.LookGround, false);
 
         if (Camera.main != null &&
             CameraControl.Instance != null &&
@@ -498,20 +549,11 @@ public class ZombieChooser : MonoBehaviour
             rectTransform.position = vector;
         }
 
-        if (ChangeChooserBtn != null)
-        {
-            ChangeChooserBtn.gameObject.SetActive(false);
-        }
+        view.SetControlActive(ChooserPanelControl.ChangeChooser, false);
 
-        for (int i = 0; i < Pages.Count; i++)
+        for (int i = 0; i < view.PageCount; i++)
         {
-            if (Pages[i] == null)
-            {
-                continue;
-            }
-
-            UIPlantCardNC[] componentsInChildren =
-                Pages[i].GetComponentsInChildren<UIPlantCardNC>(true);
+            UIPlantCardNC[] componentsInChildren = view.GetPageCards(i);
 
             for (int j = 0; j < componentsInChildren.Length; j++)
             {

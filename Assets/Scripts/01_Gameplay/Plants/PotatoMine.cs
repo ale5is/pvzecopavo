@@ -98,7 +98,7 @@ public class PotatoMine : PlantBase
 
 	private void Boom()
 	{
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.PotatoParticle).transform.position = base.transform.position;
+		PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.PotatoParticle).transform.position = base.transform.position;
 		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.PotatoMineboom, base.transform.position);
 		List<ZombieBase> zombies = ZombieManager.Instance.GetZombies(base.transform.position, 1.2f, isHypno, needCapsule: false);
 		for (int i = 0; i < zombies.Count; i++)

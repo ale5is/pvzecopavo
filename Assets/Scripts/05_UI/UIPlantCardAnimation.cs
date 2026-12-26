@@ -17,6 +17,8 @@ public class UIPlantCardAnimation : MonoBehaviour
 
 	private bool isPooled;
 
+	[System.NonSerialized] private ISeedBankCardAnimationRegistry animationRegistry;
+
 	private void Awake()
 	{
 		Transform sunText = transform.Find("CardSunNumText");
@@ -24,11 +26,15 @@ public class UIPlantCardAnimation : MonoBehaviour
 		image = GetComponent<Image>();
 	}
 
-	public void CreateInit(Vector2 initPos, UIPlantCardNC nC, PlantCard pC)
+	public void CreateInit(
+		Vector2 initPos,
+		UIPlantCardNC nC,
+		PlantCard pC,
+		ISeedBankCardAnimationRegistry registry)
 	{
 		isPooled = false;
-		if (nC == null || pC == null ||
-			SeedBank.Instance == null ||
+		if (nC == null ||
+			registry == null ||
 			SeedChooser.Instance == null ||
 			SeedChooser.Instance.ForGetSizeNc == null ||
 			image == null)
@@ -38,9 +44,8 @@ public class UIPlantCardAnimation : MonoBehaviour
 			return;
 		}
 
-		if (SeedBank.Instance.uICardAnims == null)
-			SeedBank.Instance.uICardAnims = new System.Collections.Generic.List<UIPlantCardAnimation>();
-		SeedBank.Instance.uICardAnims.Add(this);
+		animationRegistry = registry;
+		animationRegistry.RegisterCardAnimation(this);
 		transform.position = initPos;
 		transform.localScale = SeedChooser.Instance.ForGetSizeNc.transform.localScale;
 		image.sprite = nC.OwnerSprite;
@@ -103,8 +108,9 @@ public class UIPlantCardAnimation : MonoBehaviour
 
 		isPooled = true;
 		StopAllCoroutines();
-		if (SeedBank.Instance != null && SeedBank.Instance.uICardAnims != null)
-			SeedBank.Instance.uICardAnims.Remove(this);
+			if (animationRegistry != null)
+				animationRegistry.UnregisterCardAnimation(this);
+			animationRegistry = null;
 
 		uIPlantCardNC = null;
 		PlantCard = null;
@@ -121,7 +127,10 @@ public class UIPlantCardAnimation : MonoBehaviour
 		}
 		else
 		{
-			Object.Destroy(base.gameObject);
+				if (Application.isPlaying)
+					Object.Destroy(base.gameObject);
+				else
+					Object.DestroyImmediate(base.gameObject);
 		}
 	}
 

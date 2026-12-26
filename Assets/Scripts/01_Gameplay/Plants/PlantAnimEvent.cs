@@ -8,14 +8,23 @@ public class PlantAnimEvent : MonoBehaviour
 
 	private void Start()
 	{
-		plant = base.transform.parent.GetComponent<PlantBase>();
+        ResolvePlant();
+    }
+
+    private PlantBase ResolvePlant()
+    {
+        if (plant == null)
+            plant = GetComponentInParent<PlantBase>();
+        return plant;
 	}
 
 	public void WaitAnim()
 	{
 		if (!EventDisable)
 		{
-			plant.WaitAnim();
+            PlantBase target = ResolvePlant();
+            if (target != null)
+                target.WaitAnim();
 		}
 	}
 
@@ -23,7 +32,9 @@ public class PlantAnimEvent : MonoBehaviour
 	{
 		if (!EventDisable)
 		{
-			plant.SpecialAnimEvent1();
+            PlantBase target = ResolvePlant();
+            if (target != null)
+                target.SpecialAnimEvent1();
 		}
 	}
 
@@ -31,7 +42,9 @@ public class PlantAnimEvent : MonoBehaviour
 	{
 		if (!EventDisable)
 		{
-			plant.SpecialAnimEvent2();
+            PlantBase target = ResolvePlant();
+            if (target != null)
+                target.SpecialAnimEvent2();
 		}
 	}
 
@@ -39,7 +52,9 @@ public class PlantAnimEvent : MonoBehaviour
 	{
 		if (!EventDisable)
 		{
-			plant.SpecialAnimEvent3();
+            PlantBase target = ResolvePlant();
+            if (target != null)
+                target.SpecialAnimEvent3();
 		}
 	}
 }

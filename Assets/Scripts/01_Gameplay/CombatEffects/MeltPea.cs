@@ -188,7 +188,7 @@ public class MeltPea : BulletBase
 	private void HitEff()
 	{
 		isHit = true;
-		GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.MeltPeaParticle);
+		GameObject obj = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.MeltPeaParticle);
 		obj.transform.position = base.transform.position;
 		obj.transform.GetComponent<SortingGroup>().sortingOrder = Pea.sortingOrder;
 	}

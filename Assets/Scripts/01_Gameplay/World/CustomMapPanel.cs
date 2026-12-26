@@ -1,24 +1,23 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using SaveClass;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class CustomMapPanel : MonoBehaviour
 {
-	public Transform ListContent;
+	private ICustomMapPanelView view;
 
-	public Text MapNameText;
+	private ICustomMapPanelView View => view != null ? view : ResolveView();
 
-	public Text ThemeText;
-
-	public Text HorizontalText;
-
-	public Text VerticalText;
-
-	public Text NotesText;
-
-	public GameObject OptionPrefab;
+	private Transform ListContent => View?.ListContent;
+	private Text MapNameText => View?.MapNameText;
+	private Text ThemeText => View?.ThemeText;
+	private Text HorizontalText => View?.HorizontalText;
+	private Text VerticalText => View?.VerticalText;
+	private Text NotesText => View?.NotesText;
+	private GameObject OptionPrefab => View?.OptionPrefab;
 
 	private int HorizontalNum;
 
@@ -27,6 +26,22 @@ public class CustomMapPanel : MonoBehaviour
 	public CustomMapSave CurrMapSave;
 
 	private List<CustomSaveOption> mapSaveOptions = new List<CustomSaveOption>();
+
+	private void Awake()
+	{
+		ResolveView();
+	}
+
+	private ICustomMapPanelView ResolveView()
+	{
+		ICustomMapPanelView[] providers = GetComponents<MonoBehaviour>()
+			.OfType<ICustomMapPanelView>().ToArray();
+		if (providers.Length == 1)
+			view = providers[0];
+		else
+			Debug.LogError("[CustomMapPanel] Expected exactly one same-object view provider.", this);
+		return view;
+	}
 
 	public void OpenInit()
 	{
@@ -209,10 +224,10 @@ public class CustomMapPanel : MonoBehaviour
         BtnSound();
         CustomMapSave target = CurrMapSave;
         if (target == null || UIManager.Instance == null ||
-            UIManager.Instance.ConfirmPanel == null)
+            UIManager.Instance.ConfirmPanelPresentation == null)
             return;
 
-        UIManager.Instance.ConfirmPanel.InitEvent(() =>
+        UIManager.Instance.ConfirmPanelPresentation.InitEvent(() =>
         {
             if (AudioManager.Instance != null && GameManager.Instance != null &&
                 GameManager.Instance.AudioConf != null)
@@ -236,34 +251,22 @@ public class CustomMapPanel : MonoBehaviour
         if (target == null || GameManager.Instance == null)
             return;
 
-        string referencingLevel =
-            GameManager.Instance.GetCustomMapReference(target);
-        if (!string.IsNullOrEmpty(referencingLevel))
+        if (!GameManager.Instance.DeleteCustomMapFile(target, out string reason))
         {
-            if (UIManager.Instance != null &&
-                UIManager.Instance.ConfirmPanel != null)
+            if (UIManager.Instance != null && UIManager.Instance.ConfirmPanelPresentation != null)
             {
-                UIManager.Instance.ConfirmPanel.InitEvent(
-                    () => { },
-                    "No se puede eliminar este mapa",
-                    "El nivel personalizado '" + referencingLevel +
-                    "' todavía utiliza este mapa. Cambia ese nivel antes de eliminarlo.",
-                    ""
-                );
+                string message;
+                if (reason == "custom-level references could not be verified")
+                    message = "No se pudieron comprobar los niveles personalizados. El mapa se conservó para evitar perder contenido.";
+                else if (reason == "custom map file could not be deleted from the managed folder")
+                    message = "No se pudo eliminar el archivo del mapa de la carpeta de contenido personalizado.";
+                else
+                    message = "El nivel personalizado '" + reason +
+                        "' todavía utiliza este mapa. Cambia ese nivel antes de eliminarlo.";
+                UIManager.Instance.ConfirmPanelPresentation.InitEvent(
+                    () => { }, "No se puede eliminar este mapa", message, "");
             }
-            else
-            {
-                Debug.LogWarning(
-                    "[CustomMapPanel] The selected custom map is referenced by '" +
-                    referencingLevel + "'."
-                );
-            }
-            return;
-        }
-
-        if (!GameManager.Instance.DeleteCustomMapFile(target))
-        {
-            Debug.LogWarning("[CustomMapPanel] The custom map could not be deleted from the managed content folder.");
+            Debug.LogWarning("[CustomMapPanel] The custom map could not be deleted: " + reason);
             return;
         }
 

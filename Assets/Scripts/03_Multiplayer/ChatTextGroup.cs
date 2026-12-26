@@ -1,12 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
-public class ChatTextGroup : MonoBehaviour
+public class ChatTextGroup : MonoBehaviour, IChatTextHistoryPresentation
 {
-    public static ChatTextGroup Instance;
+    private IChatTextGroupView view;
 
-    public RectTransform rectTransform;
-    public GameObject ChatTextPrefab;
+    public RectTransform RectTransform => view != null ? view.RectTransform : transform as RectTransform;
 
     private readonly List<ChatText> chatTexts =
         new List<ChatText>();
@@ -20,10 +20,12 @@ public class ChatTextGroup : MonoBehaviour
 
     private void Awake()
     {
-        Instance = this;
-
-        if (rectTransform == null)
-            rectTransform = transform as RectTransform;
+        IChatTextGroupView[] providers = GetComponents<MonoBehaviour>()
+            .OfType<IChatTextGroupView>().ToArray();
+        if (providers.Length == 1)
+            view = providers[0];
+        else
+            Debug.LogError("[ChatTextGroup] Expected exactly one same-object view provider.", this);
     }
 
     private void Update()
@@ -56,11 +58,11 @@ public class ChatTextGroup : MonoBehaviour
         string content,
         Color color)
     {
-        if (ChatTextPrefab == null)
+        if (view == null || view.ChatTextPrefab == null)
             return;
 
         ChatText component =
-            Instantiate(ChatTextPrefab)
+            Instantiate(view.ChatTextPrefab)
                 .GetComponent<ChatText>();
 
         if (component == null)
@@ -100,7 +102,7 @@ public class ChatTextGroup : MonoBehaviour
 
     private void UpdateLayout()
     {
-        if (rectTransform == null)
+        if (RectTransform == null)
             return;
 
         Canvas.ForceUpdateCanvases();
@@ -124,8 +126,8 @@ public class ChatTextGroup : MonoBehaviour
                 );
         }
 
-        rectTransform.SetSizeWithCurrentAnchors(
-            RectTransform.Axis.Vertical,
+        RectTransform.SetSizeWithCurrentAnchors(
+            UnityEngine.RectTransform.Axis.Vertical,
             Mathf.Max(
                 BaseHeight,
                 totalHeight
@@ -160,17 +162,17 @@ public class ChatTextGroup : MonoBehaviour
 
     private void ApplyScrollPosition()
     {
-        if (rectTransform == null)
+        if (RectTransform == null)
             return;
 
         Vector3 position =
-            rectTransform.localPosition;
+        RectTransform.localPosition;
 
         position.y =
             -225f -
             LineHeight * scrollNum;
 
-        rectTransform.localPosition = position;
+        RectTransform.localPosition = position;
     }
 
     public void Clear()
@@ -186,19 +188,19 @@ public class ChatTextGroup : MonoBehaviour
         scroll = 0;
         scrollNum = 0;
 
-        if (rectTransform != null)
+        if (RectTransform != null)
         {
-            rectTransform.SetSizeWithCurrentAnchors(
-                RectTransform.Axis.Vertical,
+            RectTransform.SetSizeWithCurrentAnchors(
+                UnityEngine.RectTransform.Axis.Vertical,
                 BaseHeight
             );
 
             Vector3 position =
-                rectTransform.localPosition;
+                RectTransform.localPosition;
 
             position.y = -225f;
 
-            rectTransform.localPosition =
+            RectTransform.localPosition =
                 position;
         }
     }

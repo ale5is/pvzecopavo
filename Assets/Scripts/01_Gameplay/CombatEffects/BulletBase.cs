@@ -285,6 +285,7 @@ public abstract class BulletBase : MonoBehaviour
 		isPultTrack = false;
 		RealSpeed = MoveSpeed;
 		CurrMap = MapManager.Instance.GetNearestMap(base.transform.position);
+		PoolManager.AttachToMapRoot(base.gameObject, CurrMap);
 		base.transform.rotation = Quaternion.FromToRotation(Vector3.right, new Vector2(Dirction.normalized.x, 0f));
 		Transform transform = base.transform.Find("Shadow");
 		if (transform != null && Shadow == null)

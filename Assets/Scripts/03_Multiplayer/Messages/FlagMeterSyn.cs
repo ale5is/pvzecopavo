@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 namespace SocketSave
 {
+	[System.Serializable]
 	public class FlagMeterSyn
 	{
 		public int Type;

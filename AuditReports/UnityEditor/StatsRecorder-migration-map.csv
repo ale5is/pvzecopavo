@@ -1,0 +1,3 @@
+source_component,source_global_object_id,removed_property,previous_target_global_object_id,new_owner,new_api
+"SkyManager","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5456-0","statsManager","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5721-0","StatsRecorder static service","StatsRecorder.AddStatsNum(StatsEnum.GameTime)"
+"GameManager","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-1776070181-0","StatsManager","GlobalObjectId_V1-2-4226d3f2a33e51747b4863cec4472533-5721-0","StatsRecorder static service","StatsRecorder.AddStatsNum / EnsureStatsCapacity"

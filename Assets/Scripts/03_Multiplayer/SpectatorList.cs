@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SpectatorList : MonoBehaviour
+public class SpectatorList : MonoBehaviour, ISkySpectatorState
 {
     public static SpectatorList Instance;
 
@@ -31,6 +31,12 @@ public class SpectatorList : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void Start()

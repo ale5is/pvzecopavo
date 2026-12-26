@@ -52,7 +52,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a3a1adcbb063b784a830353124750255, type: 2}
+  - {fileID: 2100000, guid: 9dbb8bdf2d444838ac52cc76e580b795, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -136,7 +136,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a3a1adcbb063b784a830353124750255, type: 2}
+  - {fileID: 2100000, guid: 9dbb8bdf2d444838ac52cc76e580b795, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -307,7 +307,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a3a1adcbb063b784a830353124750255, type: 2}
+  - {fileID: 2100000, guid: 9dbb8bdf2d444838ac52cc76e580b795, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -352,6 +352,7 @@ GameObject:
   - component: {fileID: 95044625135789424}
   - component: {fileID: 210589667821646929}
   - component: {fileID: 114372920208702427}
+  - component: {fileID: 4625382640085270219}
   m_Layer: 0
   m_Name: Animation
   m_TagString: Untagged
@@ -439,6 +440,18 @@ MonoBehaviour:
   - {fileID: 212985305603660343}
   - {fileID: 212977153420339851}
   - {fileID: 212256069497284392}
+--- !u!114 &4625382640085270219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1730242686860875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbf4b3c6a8314244ca42fd69083204df, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &1884547391421755
 GameObject:
   m_ObjectHideFlags: 0

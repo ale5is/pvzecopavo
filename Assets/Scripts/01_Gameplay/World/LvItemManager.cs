@@ -16,6 +16,37 @@ public class LvItemManager : MonoBehaviour
 
 	private bool vaseAlwaysLight;
 
+	[System.NonSerialized] private ISeedBankVaseContext seedBankVaseContext;
+
+	public void BindSeedBankVaseContext(ISeedBankVaseContext context)
+	{
+		seedBankVaseContext = context;
+		if (AllVase == null)
+			return;
+
+		for (int i = 0; i < AllVase.Count; i++)
+		{
+			if (AllVase[i] != null)
+				AllVase[i].BindSeedBankContext(context);
+		}
+	}
+
+	public void UnbindSeedBankVaseContext(ISeedBankVaseContext context)
+	{
+		if (ReferenceEquals(seedBankVaseContext, context))
+		{
+			seedBankVaseContext = null;
+			if (AllVase == null)
+				return;
+
+			for (int i = 0; i < AllVase.Count; i++)
+			{
+				if (AllVase[i] != null)
+					AllVase[i].UnbindSeedBankContext(context);
+			}
+		}
+	}
+
 	public bool VaseAlwaysLight
 	{
 		get
@@ -43,6 +74,14 @@ public class LvItemManager : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+		BindSeedBankVaseContext(SeedBankVaseContextRegistry.Current);
+	}
+
+	private void OnDestroy()
+	{
+		UnbindSeedBankVaseContext(seedBankVaseContext);
+		if (Instance == this)
+			Instance = null;
 	}
 
 	private float GetMeltZ()
@@ -119,7 +158,7 @@ public class LvItemManager : MonoBehaviour
 		    PoolManager.Instance == null)
 			return null;
 
-		GameObject vaseObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Vase);
+		GameObject vaseObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Vase, transform);
 		Vase component = vaseObject != null ? vaseObject.GetComponent<Vase>() : null;
 		if (component == null)
 		{
@@ -128,7 +167,7 @@ public class LvItemManager : MonoBehaviour
 			return null;
 		}
 
-		component.CreateInit(grid, type);
+		component.CreateInit(grid, type, seedBankVaseContext);
 		component.transform.SetParent(transform);
 		if (AllVase == null) AllVase = new List<Vase>();
 		AllVase.Add(component);
@@ -189,7 +228,7 @@ public class LvItemManager : MonoBehaviour
 		{
 			int type = Random.Range(1, 3);
 			Vector3 vector = pos + new Vector3(Random.Range(-0.5f, 0.5f), 0f, GetMeltZ());
-			GameObject meltObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Melt);
+			GameObject meltObject = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.Melt);
 			Melt melt = meltObject != null ? meltObject.GetComponent<Melt>() : null;
 			if (melt != null)
 				melt.CreateInit(type, line, vector);
@@ -215,7 +254,7 @@ public class LvItemManager : MonoBehaviour
 	{
 		if (spawn == null || GameManager.Instance == null || GameManager.Instance.GameConf == null ||
 		    GameManager.Instance.GameConf.Melt == null || PoolManager.Instance == null) return;
-		GameObject meltObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.Melt);
+		GameObject meltObject = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.Melt);
 		Melt melt = meltObject != null ? meltObject.GetComponent<Melt>() : null;
 		if (melt != null) melt.CreateInit(spawn.Type, spawn.line, new Vector3(spawn.Pos.x, spawn.Pos.y, GetMeltZ()));
 		else if (meltObject != null) Object.Destroy(meltObject);
@@ -228,7 +267,9 @@ public class LvItemManager : MonoBehaviour
 		    !GameManager.Instance.isClient)
 		{
 			int type = Random.Range(0, 3);
-			GameObject hailObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.FallHail);
+			MapBase map = MapManager.Instance != null ? MapManager.Instance.GetNearestMap(grid.Position) : null;
+			if (map == null) return;
+			GameObject hailObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.FallHail, map.transform);
 			FallHail hail = hailObject != null ? hailObject.GetComponent<FallHail>() : null;
 			if (hail != null)
 				hail.CreateInit(grid, scale, type);
@@ -258,7 +299,10 @@ public class LvItemManager : MonoBehaviour
 		Grid gridByWorldPos = MapManager.Instance.GetGridByWorldPos(spawn.pos);
 		if (gridByWorldPos != null)
 		{
-			GameObject hailObject = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.FallHail);
+			MapBase map = MapManager.Instance.GetNearestMap(spawn.pos);
+			GameObject hailObject = map != null
+				? PoolManager.Instance.GetObj(GameManager.Instance.GameConf.FallHail, map.transform)
+				: null;
 			FallHail hail = hailObject != null ? hailObject.GetComponent<FallHail>() : null;
 			if (hail != null) hail.CreateInit(gridByWorldPos, spawn.scale, spawn.type);
 			else if (hailObject != null) Object.Destroy(hailObject);
@@ -321,7 +365,7 @@ public class LvItemManager : MonoBehaviour
 	private void InstantiateItem(GameObject prefab, Vector2 pos)
 	{
 		if (prefab == null || PoolManager.Instance == null) return;
-		GameObject itemObject = PoolManager.Instance.GetObj(prefab);
+		GameObject itemObject = PoolManager.Instance.GetRuntimeObj(prefab);
 		Allcoin component = itemObject != null ? itemObject.GetComponent<Allcoin>() : null;
 		if (component == null)
 		{
@@ -329,7 +373,6 @@ public class LvItemManager : MonoBehaviour
 			Debug.LogError("[LvItemManager] Coin prefab is missing the Allcoin component.");
 			return;
 		}
-		component.transform.SetParent(null);
 		component.InitForItem(pos);
 	}
 }

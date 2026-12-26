@@ -11,7 +11,25 @@ public class OnlineSeedBank : MonoBehaviour
     public bool isFull;
     public bool isCanClick;
 
-    public Transform group;
+    private IOnlineSeedBankView view;
+    private bool viewResolved;
+
+    private IOnlineSeedBankView View
+    {
+        get
+        {
+            if (!viewResolved)
+                ResolveView();
+            return view;
+        }
+    }
+
+    public Transform group
+    {
+        get => View != null ? View.Group : null;
+        set { if (View != null) View.Group = value; }
+    }
+
     public PlayerShow OwnerShow;
 
     private RectTransform seedBank;
@@ -23,6 +41,33 @@ public class OnlineSeedBank : MonoBehaviour
         new Dictionary<int, UIPlantCard>();
 
     private bool isInitialized;
+
+    private void ResolveView()
+    {
+        if (viewResolved)
+            return;
+
+        viewResolved = true;
+        MonoBehaviour[] components = GetComponents<MonoBehaviour>();
+        for (int i = 0; i < components.Length; i++)
+        {
+            IOnlineSeedBankView candidate = components[i] as IOnlineSeedBankView;
+            if (candidate == null)
+                continue;
+
+            if (view != null)
+            {
+                view = null;
+                Debug.LogError("[OnlineSeedBank] Expected exactly one same-object view provider.", this);
+                return;
+            }
+
+            view = candidate;
+        }
+
+        if (view == null)
+            Debug.LogError("[OnlineSeedBank] Expected exactly one same-object view provider.", this);
+    }
 
     public int ChoosedNum
     {
@@ -301,9 +346,10 @@ public class OnlineSeedBank : MonoBehaviour
                     LVManager.Instance != null &&
                     LVManager.Instance.GameIsStart)
                 {
-                    if (SeedBank.Instance != null)
+                    if (PlayerManager.Instance != null &&
+                        PlayerManager.Instance.SeedBankCardInventoryContext != null)
                     {
-                        SeedBank.Instance.AddCard(
+                        PlayerManager.Instance.SeedBankCardInventoryContext.AddCard(
                             card.CardPlantType,
                             card.CardZombieType,
                             card.currTimeForCd,
@@ -455,7 +501,8 @@ public class OnlineSeedBank : MonoBehaviour
                     component.CreateInit(
                         nC.transform.position,
                         nC,
-                        null
+                        null,
+                        nC.CardAnimationRegistry
                     );
 
                     component.PlayChooseAnimation(
@@ -584,7 +631,8 @@ public class OnlineSeedBank : MonoBehaviour
         component.CreateInit(
             uIPlantCard.transform.position,
             sourceCard,
-            null
+            null,
+            sourceCard.CardAnimationRegistry
         );
 
         component.PlayChooseAnimation(

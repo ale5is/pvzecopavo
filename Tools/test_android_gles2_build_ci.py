@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Guard the isolated Unity 2022.3 Android GLES2 validation build entry point."""
+
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "Assets/Editor/BuildCI.cs"
+
+
+class AndroidGLES2BuildCITests(unittest.TestCase):
+    def test_gles2_build_overrides_only_android_api_and_uses_gamma(self):
+        source = SOURCE.read_text(encoding="utf-8")
+        self.assertIn("public static void BuildAndroidGLES2()", source)
+        self.assertIn("const BuildTarget target = BuildTarget.Android", source)
+        self.assertIn("PlayerSettings.SetGraphicsAPIs(target, new[] { GraphicsDeviceType.OpenGLES2 })", source)
+        self.assertIn("PlayerSettings.colorSpace = ColorSpace.Gamma", source)
+        self.assertIn("BuildOptions.StrictMode", source)
+        self.assertNotIn("BuildOptions.Development", source)
+        self.assertIn("PAVOPVZ-GLES2-validation.apk", source)
+
+    def test_gles2_build_restores_every_temporary_player_setting(self):
+        source = SOURCE.read_text(encoding="utf-8")
+        self.assertIn("GetUseDefaultGraphicsAPIs(target)", source)
+        self.assertIn("GetGraphicsAPIs(target)", source)
+        self.assertIn("ColorSpace originalColorSpace = PlayerSettings.colorSpace", source)
+        self.assertIn("originalExportAsGoogleAndroidProject", source)
+        self.assertIn("finally", source)
+        self.assertIn("SetGraphicsAPIs(target, originalGraphicsApis)", source)
+        self.assertIn("SetUseDefaultGraphicsAPIs(target, originalUseDefaultGraphicsApis)", source)
+        self.assertIn("PlayerSettings.colorSpace = originalColorSpace", source)
+        self.assertIn("EditorUserBuildSettings.exportAsGoogleAndroidProject = originalExportAsGoogleAndroidProject", source)
+
+    def test_existing_desktop_and_default_android_build_entries_remain(self):
+        source = SOURCE.read_text(encoding="utf-8")
+        self.assertIn('Build(BuildTarget.StandaloneWindows64, "Builds/Windows/PAVOPVZ.exe")', source)
+        self.assertIn('Build(BuildTarget.Android, "Builds/Android/PAVOPVZ.apk")', source)
+
+
+if __name__ == "__main__":
+    unittest.main()

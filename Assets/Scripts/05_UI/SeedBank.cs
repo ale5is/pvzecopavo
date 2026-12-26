@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SeedBank : MonoBehaviour
+public class SeedBank : MonoBehaviour, IPlantCardSeedBankContext, ILevelSeedBankContext, ISeedBankSettingsContext, ISeedBankNetworkContext, ISeedBankCommandContext, ISeedBankPersistenceContext, ISeedBankCardInventoryContext, IPlayerManagerSeedBankContext, IGloveSeedBankContext, IGuestPlayerSeedBankContext, ISeedBankCardChooserContext, IPlantManagerSeedBankContext, ISeedBankCardAnimationRegistry, ISeedBankVaseContext, ISeedBankResourceAnchorContext, IDropCardSpawnReceiver
 {
     public int CardNum = 4;
 
@@ -26,21 +26,143 @@ public class SeedBank : MonoBehaviour
 
     private SpriteRenderer seedBank;
 
-    public TextMesh sunNumText;
-    public TextMesh moonNumText;
-
     private List<PlantCard> slotList = new List<PlantCard>();
-    private List<PlantCard> DropCards = new List<PlantCard>();
+    private readonly DropCardRegistryService dropCards = new DropCardRegistryService();
+    private readonly DropCardSpawnService dropCardSpawns = new DropCardSpawnService();
     public IReadOnlyList<PlantCard> SlotCards => slotList;
 
     public Sprite NoCardSprite;
 
     public static SeedBank Instance;
 
+    [SerializeField] private MonoBehaviour auxiliaryPresentationComponent;
+    private ISeedBankAuxiliaryPresentation AuxiliaryPresentation => auxiliaryPresentationComponent as ISeedBankAuxiliaryPresentation;
+    private ISeedBankResourcePresentation ResourcePresentation => auxiliaryPresentationComponent as ISeedBankResourcePresentation;
+    private ISeedBankCardSelectionPresentation CardSelectionPresentation => auxiliaryPresentationComponent as ISeedBankCardSelectionPresentation;
+    public ISeedBankResourcePresentation ResourceCounterPresentation => ResourcePresentation;
+    ISeedBankResourcePresentation IPlayerManagerSeedBankContext.ResourcePresentation => ResourcePresentation;
+
     private int currOrderNum = 14;
 
     public bool IsCdDown;
-    public bool CardSelector = true;
+    // The hold-to-select behavior is an opt-in accessibility/control preference.
+    // Keep direct tap-to-place as the default on fresh profiles and installs.
+    public bool CardSelector = false;
+
+    bool IPlantCardSeedBankContext.CardSelector => CardSelector;
+    bool IPlantCardSeedBankContext.IsNoCooldown => isNoCD;
+    bool IPlantCardSeedBankContext.IsCooldownDown => IsCdDown;
+    bool IPlantCardSeedBankContext.IsCardClickEnabled => isCanClick;
+    bool ISeedBankSettingsContext.CardSelector
+    {
+        get => CardSelector;
+        set => CardSelector = value;
+    }
+    bool ISeedBankSettingsContext.IsCooldownDown
+    {
+        get => IsCdDown;
+        set => IsCdDown = value;
+    }
+    bool ISeedBankNetworkContext.IsNoCooldown
+    {
+        get => isNoCD;
+        set => isNoCD = value;
+    }
+
+    void IPlantCardSeedBankContext.SetDropCardCollidersEnabled(bool enabled) => AllDropBox(enabled);
+    void IPlantCardSeedBankContext.RemoveDropCard(PlantCard card) => RemoveDropCard(card);
+    void IPlantCardSeedBankContext.CancelCardSelection() => CancelSelect();
+    void IPlantCardSeedBankContext.PlaceLikeColumn(Grid grid, PlantType plantType,
+        ZombieType zombieType, int spCode, string playerName, bool isRat) =>
+        LikeColumnPlace(grid, plantType, zombieType, spCode, playerName, isRat);
+    void IPlantCardSeedBankContext.CancelAllCardPlacement(bool cancelSelection) =>
+        AllCancelPlace(cancelSelection);
+    void IPlantCardSeedBankContext.SelectCard(PlantCard card) => ClickSelect(card);
+    PlantCard IPlantCardSeedBankContext.GetPreviousCard(PlantCard card) => GetPreCard(card);
+    UIPlantCardNC IPlantCardSeedBankContext.GetPlantCardInfo(PlantType type) => GetPlantNc(type);
+    void IPlantCardSeedBankContext.ClearCardChoice(UIPlantCardNC cardInfo, PlantCard card) =>
+        ClearChoose(cardInfo, card);
+
+    int ILevelSeedBankContext.CardNum
+    {
+        get => CardNum;
+        set => CardNum = value;
+    }
+
+    List<CardType> ILevelSeedBankContext.LastSelectCard => LastSelectCard;
+    bool ILevelSeedBankContext.IsCardClickEnabled
+    {
+        get => isCanClick;
+        set => isCanClick = value;
+    }
+
+    void ILevelSeedBankContext.SpawnCardSlot() => SpawnCardSlot();
+    void ILevelSeedBankContext.ClearCardSlot() => ClearCardSlot();
+    void ILevelSeedBankContext.StartMoveBack(bool fade) => StartMoveBack(fade);
+    void ILevelSeedBankContext.CancelAllCardPlacement(bool cancelSelection) => AllCancelPlace(cancelSelection);
+    void ILevelSeedBankContext.StartMove(SeedBankType type) => StartMove(type);
+    void ILevelSeedBankContext.AddCards(List<CardType> cardTypes, bool canAddSlot) => AddCards(cardTypes, canAddSlot);
+    void ILevelSeedBankContext.StartAllCooldowns() => StartAllCD();
+    void ILevelSeedBankContext.ClearAllCooldowns() => ClearAllCD();
+
+    bool ISeedBankNetworkContext.CheckPlant(PlantBase plant, Grid grid, int needSun, string playerName) =>
+        CheckPlant(plant, grid, needSun, playerName);
+    bool ISeedBankNetworkContext.PlantConfirm(PlantBase plant, Grid grid, int needSun,
+        int spCode, string playerName) =>
+        PlantConfirm(plant, grid, needSun, spCode, playerName);
+    void ISeedBankNetworkContext.PlaceLikeColumn(Grid grid, PlantType plantType,
+        ZombieType zombieType, int spCode, string playerName, bool isRat) =>
+        LikeColumnPlace(grid, plantType, zombieType, spCode, playerName, isRat);
+    bool ISeedBankNetworkContext.CheckZombie(ZombieType type, Grid grid, int needMoon, string playerName) =>
+        CheckZombie(type, grid, needMoon, playerName);
+    bool ISeedBankNetworkContext.ZombieConfirm(ZombieType type, ZombieBase zombie, Grid grid,
+        int needMoon, string playerName, bool isRat) =>
+        ZombieConfirm(type, zombie, grid, needMoon, playerName, isRat);
+    void ISeedBankNetworkContext.AddCards(List<CardType> cardTypes, bool canAddSlot) =>
+        AddCards(cardTypes, canAddSlot);
+    void ISeedBankNetworkContext.PlantFailClearCD(int cardId) => PlantFailClearCD(cardId);
+    void ISeedBankNetworkContext.ClientSpawnCard(CardSpawn cardSpawn) => ClientSpawnCard(cardSpawn);
+
+    bool ISeedBankCommandContext.IsNoCooldown
+    {
+        get => isNoCD;
+        set => isNoCD = value;
+    }
+    void ISeedBankCommandContext.ClearAllCooldowns() => ClearAllCD();
+    bool ISeedBankCommandContext.CheckPlant(PlantBase plant, Grid grid, int needSun, string playerName) =>
+        CheckPlant(plant, grid, needSun, playerName);
+    bool ISeedBankCommandContext.PlantConfirm(PlantBase plant, Grid grid, int needSun,
+        int spCode, string playerName) =>
+        PlantConfirm(plant, grid, needSun, spCode, playerName);
+    void ISeedBankCommandContext.ChangeCard(int plantId, int cardId) => ChangeCard(plantId, cardId);
+    void ISeedBankCardPlacementCancellationContext.CancelAllCardPlacement(bool cancelSelection) =>
+        AllCancelPlace(cancelSelection);
+    bool ISeedBankCardInventoryContext.AllNoSunPlace() => AllNoSunPlace();
+    Sprite ISeedBankCardChooserContext.NoCardSprite => NoCardSprite;
+    Vector3 ISeedBankCardChooserContext.WorldPosition => transform.position;
+    bool ISeedBankCardChooserContext.IsFull => isFull;
+    bool ISeedBankCardChooserContext.ChooseCard(UIPlantCardNC card) => ChooseCard(card);
+    int ISeedBankCardChooserContext.LastChosenCardId => LastChosenCardId;
+    UIPlantCardNC ISeedBankCardChooserContext.GetPlantCardInfo(PlantType plantType) => GetPlantNc(plantType);
+    Transform ISeedBankResourceAnchorContext.SunAnchor => SunPos != null ? SunPos.transform : null;
+    Transform ISeedBankResourceAnchorContext.MoonAnchor => MoonPos != null ? MoonPos.transform : null;
+    bool ISeedBankCooldownContext.ClearCooldown(PlantType plantType) => ClearCD(plantType);
+    UIPlantCardNC ISeedBankVaseContext.GetPlantCardInfo(PlantType plantType) => GetPlantNc(plantType);
+    void ISeedBankVaseContext.SpawnDropCard(PlantType plantType, ZombieType zombieType, Vector2 position) =>
+        SpawnDropCard(plantType, zombieType, position);
+
+    List<CardType> ISeedBankPersistenceContext.LastSelectCard
+    {
+        get => LastSelectCard;
+        set => LastSelectCard = value;
+    }
+    bool ISeedBankPersistenceContext.IsCooldownDown
+    {
+        get => IsCdDown;
+        set => IsCdDown = value;
+    }
+    bool ISeedBankPersistenceContext.CardSelector => CardSelector;
+    void ISeedBankPersistenceContext.LoadLastCard() => LoadLastCard();
 
     [SerializeField]
     private int currSelectedId;
@@ -51,51 +173,70 @@ public class SeedBank : MonoBehaviour
     public List<CardType> LastSelectCard =
         new List<CardType>();
 
+    public void RegisterCardAnimation(UIPlantCardAnimation animation)
+    {
+        if (animation == null)
+            return;
+
+        if (uICardAnims == null)
+            uICardAnims = new List<UIPlantCardAnimation>();
+
+        if (CardSelectionPresentation != null)
+        {
+            CardSelectionPresentation.RegisterAnimation(uICardAnims, animation);
+            if (CardSelectionPresentation is ISeedBankCardAnimationRegistry registry)
+                registry.RegisterCardAnimation(animation);
+        }
+        else if (!uICardAnims.Contains(animation))
+            uICardAnims.Add(animation);
+    }
+
+    public void UnregisterCardAnimation(UIPlantCardAnimation animation)
+    {
+        if (uICardAnims == null || animation == null)
+            return;
+
+        if (CardSelectionPresentation != null)
+        {
+            CardSelectionPresentation.UnregisterAnimation(uICardAnims, animation);
+            if (CardSelectionPresentation is ISeedBankCardAnimationRegistry registry)
+                registry.UnregisterCardAnimation(animation);
+        }
+        else
+            uICardAnims.Remove(animation);
+    }
+
+    public void ClearCardAnimations()
+    {
+        if (uICardAnims == null)
+            uICardAnims = new List<UIPlantCardAnimation>();
+
+        if (CardSelectionPresentation != null)
+        {
+            CardSelectionPresentation.ClearAnimations(uICardAnims);
+            return;
+        }
+
+        for (int i = uICardAnims.Count - 1; i >= 0; i--)
+        {
+            if (uICardAnims[i] != null)
+                uICardAnims[i].DestroyThis();
+        }
+
+        uICardAnims.Clear();
+    }
+
     public bool NeedSummonSun
     {
-        get
-        {
-            if (LV.Instance == null) return false;
-
-            if (LV.Instance.CurrBankType == BankType.Normal ||
-                LV.Instance.CurrBankType == BankType.SlotMachine)
-            {
-                if (LV.Instance.CurrSeedBankType != SeedBankType.SunBank)
-                {
-                    return LV.Instance.CurrSeedBankType ==
-                           SeedBankType.SunAndMoonBank;
-                }
-
-                return true;
-            }
-
-            return false;
-        }
+        get => SeedBankResourceRules.NeedsSun(LV.Instance);
     }
 
     public bool NeedSummonMoon
     {
-        get
-        {
-            if (LV.Instance == null) return false;
-
-            if (LV.Instance.CurrBankType == BankType.Normal ||
-                LV.Instance.CurrBankType == BankType.SlotMachine)
-            {
-                if (LV.Instance.CurrSeedBankType != SeedBankType.MoonBank)
-                {
-                    return LV.Instance.CurrSeedBankType ==
-                           SeedBankType.SunAndMoonBank;
-                }
-
-                return true;
-            }
-
-            return false;
-        }
+        get => SeedBankResourceRules.NeedsMoon(LV.Instance);
     }
 
-    public int noBasePlantExtra => 50;
+    public int noBasePlantExtra => PlantPlacementService.NoBasePlantExtra;
 
     public int ChoosedNum
     {
@@ -131,26 +272,13 @@ public class SeedBank : MonoBehaviour
 
         set
         {
-            if (!CardSelector ||
-                Time.timeScale == 0f ||
-                slotList.Count == 0)
-            {
+            int resolvedIndex;
+            if (!SeedBankCardSelectionService.TryResolveNavigationIndex(
+                slotList, currSelectedId, value, CardSelector,
+                Time.timeScale == 0f, out resolvedIndex))
                 return;
-            }
 
-            if (HaveSelect())
-            {
-                currSelectedId = value;
-
-                if (currSelectedId > slotList.Count - 1)
-                    currSelectedId = 0;
-
-                if (currSelectedId < 0)
-                    currSelectedId = slotList.Count - 1;
-
-                if (currSelectedId < 0)
-                    currSelectedId = 0;
-            }
+            currSelectedId = resolvedIndex;
 
             if (Selector != null)
                 Selector.transform.localScale = Vector3.one;
@@ -178,35 +306,141 @@ public class SeedBank : MonoBehaviour
         }
     }
 
-    private bool HaveSelect()
+    private void BindCardChooserContexts(ISeedBankCardChooserContext context)
     {
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null &&
-                slotList[i].SelectorSelected)
-            {
-                return true;
-            }
-        }
+        if (SeedChooser.Instance != null)
+            SeedChooser.Instance.BindSeedBankContext(context);
 
-        return false;
+        if (ZombieChooser.Instance != null)
+            ZombieChooser.Instance.BindSeedBankContext(context);
+    }
+
+    private void UnbindCardChooserContexts(ISeedBankCardChooserContext context)
+    {
+        if (SeedChooser.Instance != null)
+            SeedChooser.Instance.UnbindSeedBankContext(context);
+
+        if (ZombieChooser.Instance != null)
+            ZombieChooser.Instance.UnbindSeedBankContext(context);
     }
 
     private void Awake()
     {
         Instance = this;
+        SeedBankCardPlacementCancellationRegistry.Register(this);
+        SeedBankResourceAnchorRegistry.Register(this);
+        GloveSeedBankContextRegistry.Register(this);
+        PlantManagerSeedBankContextRegistry.Register(this);
+        SeedBankCommandContextRegistry.Register(this);
+        SeedBankCardChooserContextRegistry.Register(this);
+        SeedBankPersistenceContextRegistry.Register(this);
+        SeedBankSettingsContextRegistry.Register(this);
+        PlayerManagerSeedBankContextRegistry.Register(this);
+        LevelSeedBankContextRegistry.Register(this);
+        SeedBankVaseContextRegistry.Register(this);
+        GuestPlayerSeedBankContextRegistry.Register(this);
+        SeedBankNetworkContextRegistry.Register(this);
+        BindCardChooserContexts(this);
+        if (GuestPlayerManager.Instance != null)
+            GuestPlayerManager.Instance.BindSeedBankContext(this);
+        if (Glove.Instance != null)
+            Glove.Instance.BindSeedBankContext(this);
+        if (Shovel.Instance != null)
+            Shovel.Instance.BindSeedBankContext(this);
+        if (ReConnect.Instance != null)
+            ReConnect.Instance.BindSeedBankContext(this);
+        if (PlantManager.Instance != null)
+        {
+            PlantManager.Instance.BindSeedBankPlantTransformationContext(this);
+            PlantManager.Instance.BindSeedBankCooldownContext(this);
+        }
+        if (LvItemManager.Instance != null)
+            LvItemManager.Instance.BindSeedBankVaseContext(this);
+        if (LVManager.Instance != null)
+        {
+            LVManager.Instance.BindSeedBankContext(this);
+            LVManager.Instance.BindSeedBankCardChooserContext(this);
+        }
+        if (PlayerManager.Instance != null)
+        {
+            PlayerManager.Instance.BindSeedBankResourcePresentation(ResourceCounterPresentation);
+            PlayerManager.Instance.BindSeedBankCardInventoryContext(this);
+        }
+        if (UIManager.Instance != null && UIManager.Instance.SetPanel != null)
+            UIManager.Instance.SetPanel.BindSeedBankSettingsContext(this);
+        if (OnlineNetworkServer.Instance != null)
+            OnlineNetworkServer.Instance.BindSeedBankNetworkContext(this);
+        if (OnlineNetworkClient.Instance != null)
+            OnlineNetworkClient.Instance.BindSeedBankNetworkContext(this);
+        if (ChatInput.Instance != null)
+            ChatInput.Instance.BindSeedBankCommandContext(this);
+        if (CreatePanel.Instance != null)
+            CreatePanel.Instance.BindSeedBankCommandContext(this);
+        if (GameManager.Instance != null)
+            GameManager.Instance.BindSeedBankPersistenceContext(this);
+    }
+
+    private void OnDestroy()
+    {
+        SeedBankCardPlacementCancellationRegistry.Unregister(this);
+        SeedBankResourceAnchorRegistry.Unregister(this);
+        GloveSeedBankContextRegistry.Unregister(this);
+        PlantManagerSeedBankContextRegistry.Unregister(this);
+        SeedBankCommandContextRegistry.Unregister(this);
+        SeedBankCardChooserContextRegistry.Unregister(this);
+        SeedBankPersistenceContextRegistry.Unregister(this);
+        SeedBankSettingsContextRegistry.Unregister(this);
+        PlayerManagerSeedBankContextRegistry.Unregister(this);
+        LevelSeedBankContextRegistry.Unregister(this);
+        SeedBankVaseContextRegistry.Unregister(this);
+        GuestPlayerSeedBankContextRegistry.Unregister(this);
+        SeedBankNetworkContextRegistry.Unregister(this);
+        UnbindCardChooserContexts(this);
+        if (GuestPlayerManager.Instance != null)
+            GuestPlayerManager.Instance.UnbindSeedBankContext(this);
+        if (Glove.Instance != null)
+            Glove.Instance.UnbindSeedBankContext(this);
+        if (Shovel.Instance != null)
+            Shovel.Instance.UnbindSeedBankContext(this);
+        if (ReConnect.Instance != null)
+            ReConnect.Instance.UnbindSeedBankContext(this);
+        if (PlantManager.Instance != null)
+        {
+            PlantManager.Instance.UnbindSeedBankPlantTransformationContext(this);
+            PlantManager.Instance.UnbindSeedBankCooldownContext(this);
+        }
+        if (LvItemManager.Instance != null)
+            LvItemManager.Instance.UnbindSeedBankVaseContext(this);
+        if (LVManager.Instance != null)
+        {
+            LVManager.Instance.UnbindSeedBankContext(this);
+            LVManager.Instance.UnbindSeedBankCardChooserContext(this);
+        }
+        if (PlayerManager.Instance != null)
+        {
+            PlayerManager.Instance.UnbindSeedBankResourcePresentation(ResourceCounterPresentation);
+            PlayerManager.Instance.UnbindSeedBankCardInventoryContext(this);
+        }
+        if (UIManager.Instance != null && UIManager.Instance.SetPanel != null)
+            UIManager.Instance.SetPanel.UnbindSeedBankSettingsContext(this);
+        if (OnlineNetworkServer.Instance != null)
+            OnlineNetworkServer.Instance.UnbindSeedBankNetworkContext(this);
+        if (OnlineNetworkClient.Instance != null)
+            OnlineNetworkClient.Instance.UnbindSeedBankNetworkContext(this);
+        if (ChatInput.Instance != null)
+            ChatInput.Instance.UnbindSeedBankCommandContext(this);
+        if (CreatePanel.Instance != null)
+            CreatePanel.Instance.UnbindSeedBankCommandContext(this);
+        if (GameManager.Instance != null)
+            GameManager.Instance.UnbindSeedBankPersistenceContext(this);
+        if (Instance == this)
+            Instance = null;
     }
 
     private void Start()
     {
         seedBank =
             transform.GetComponent<SpriteRenderer>();
-
-        Transform sunText =
-            transform.Find("SunNumText");
-
-        if (sunText != null)
-            sunNumText = sunText.GetComponent<TextMesh>();
 
         isFull = false;
         isCanClick = true;
@@ -307,29 +541,17 @@ public class SeedBank : MonoBehaviour
 
     public void AllDropBox(bool enable)
     {
-        if (DropCards == null)
-            return;
-
-        for (int i = 0; i < DropCards.Count; i++)
-        {
-            if (DropCards[i] != null &&
-                DropCards[i].boxCollider != null)
-            {
-                DropCards[i].boxCollider.enabled = enable;
-            }
-        }
+        dropCards.SetCollidersEnabled(enable);
     }
 
     public void UpdateSunNum(string sunNum)
     {
-        if (sunNumText != null)
-            sunNumText.text = sunNum;
+        ResourcePresentation?.SetSunAmount(sunNum);
     }
 
     public void UpdateMoonNum(string moonNum)
     {
-        if (moonNumText != null)
-            moonNumText.text = moonNum;
+        ResourcePresentation?.SetMoonAmount(moonNum);
     }
 
     public UIPlantCardNC GetPlantNc(PlantType type)
@@ -352,18 +574,7 @@ public class SeedBank : MonoBehaviour
 
     public void SynDropCard(SynItem syn)
     {
-        if (syn == null || DropCards == null)
-            return;
-
-        for (int i = 0; i < DropCards.Count; i++)
-        {
-            if (DropCards[i] != null &&
-                DropCards[i].OnlineId == syn.OnlineId)
-            {
-                DropCards[i].OnlineSyn(syn);
-                break;
-            }
-        }
+        dropCards.Synchronize(syn);
     }
 
     private IEnumerator RainCardSpawner()
@@ -423,35 +634,33 @@ public class SeedBank : MonoBehaviour
 
     public void ClientSpawnCard(CardSpawn cardSpawn)
     {
-        if (cardSpawn == null || cardSpawn.cardType == null) return;
+        dropCardSpawns.Receive(cardSpawn, this);
+    }
 
-        PlantCard card = null;
-        if (cardSpawn.spawnType == SpawnCardType.Drop)
-        {
-            card = SpawnDropCard(cardSpawn.cardType.plantType, cardSpawn.cardType.zombieType,
-                cardSpawn.SpaPos, cardSpawn.TwoFloat.x == 0f, cardSpawn.TwoFloat.y);
-        }
-        else if (cardSpawn.spawnType == SpawnCardType.FromSky)
-        {
-            card = SpawnSkyCard(cardSpawn.cardType.plantType, cardSpawn.cardType.zombieType,
-                cardSpawn.SpaPos);
-        }
-        else if (cardSpawn.spawnType == SpawnCardType.ConveyerBelt)
-        {
-            card = SpawnBeltCard(cardSpawn.cardType.plantType, cardSpawn.cardType.zombieType, true);
-        }
+    IDropCardSpawnedCard IDropCardSpawnReceiver.SpawnReplicatedDrop(
+        PlantType plantType, ZombieType zombieType, Vector2 position,
+        bool isLeft, float jumpOffset)
+    {
+        return SpawnDropCard(plantType, zombieType, position, isLeft, jumpOffset);
+    }
 
-        if (card != null)
-            card.OnlineId = cardSpawn.OnlineId;
+    IDropCardSpawnedCard IDropCardSpawnReceiver.SpawnReplicatedSky(
+        PlantType plantType, ZombieType zombieType, Vector2 position)
+    {
+        return SpawnSkyCard(plantType, zombieType, position);
+    }
+
+    IDropCardSpawnedCard IDropCardSpawnReceiver.SpawnReplicatedConveyor(
+        PlantType plantType, ZombieType zombieType)
+    {
+        return SpawnBeltCard(plantType, zombieType, true);
     }
 
     public void RemoveDropCard(PlantCard card)
     {
         if (card == null) return;
-        if (ConveyorBelt.Instance != null)
-            ConveyorBelt.Instance.RemoveCard(card);
-        if (DropCards != null)
-            DropCards.Remove(card);
+        AuxiliaryPresentation?.RemoveConveyorCard(card);
+        dropCards.Remove(card);
         card.DestroyCardSlot();
     }
 
@@ -473,14 +682,9 @@ public class SeedBank : MonoBehaviour
         if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
         {
             card.OnlineId = OnlineNetworkServer.Instance.ItemId;
-            OnlineNetworkServer.Instance.SpawnDropCard(new CardSpawn
-            {
-                OnlineId = card.OnlineId,
-                spawnType = SpawnCardType.Drop,
-                cardType = new CardType(type, zombieType),
-                SpaPos = pos,
-                TwoFloat = new Vector2(isLeft ? 0f : 1f, x)
-            });
+            OnlineNetworkServer.Instance.SpawnDropCard(
+                dropCardSpawns.CreateDropSpawn(card.OnlineId,
+                    new CardType(type, zombieType), pos, isLeft, x));
         }
     }
 
@@ -504,6 +708,8 @@ public class SeedBank : MonoBehaviour
             return null;
         }
 
+        card.BindSeedBankContext(this);
+
         UIPlantCardNC cardInfo = type != PlantType.Nope
             ? GetPlantNc(type)
             : GetZombieNc(zombieType);
@@ -517,8 +723,7 @@ public class SeedBank : MonoBehaviour
         card.InitForDrop(pos, isLeft, x);
         card.AddChoose(cardInfo);
         card.transform.position = new Vector3(pos.x, pos.y, -1f);
-        if (DropCards == null) DropCards = new List<PlantCard>();
-        DropCards.Add(card);
+        dropCards.Register(card);
         return card;
     }
 
@@ -545,13 +750,9 @@ public class SeedBank : MonoBehaviour
         if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
         {
             card.OnlineId = OnlineNetworkServer.Instance.ItemId;
-            OnlineNetworkServer.Instance.SpawnDropCard(new CardSpawn
-            {
-                OnlineId = card.OnlineId,
-                spawnType = SpawnCardType.FromSky,
-                cardType = new CardType(type, zombieType),
-                SpaPos = position
-            });
+            OnlineNetworkServer.Instance.SpawnDropCard(
+                dropCardSpawns.CreateSkySpawn(card.OnlineId,
+                    new CardType(type, zombieType), position));
         }
     }
 
@@ -573,6 +774,8 @@ public class SeedBank : MonoBehaviour
             return null;
         }
 
+        card.BindSeedBankContext(this);
+
         UIPlantCardNC cardInfo = type != PlantType.Nope
             ? GetPlantNc(type)
             : GetZombieNc(zombieType);
@@ -586,8 +789,7 @@ public class SeedBank : MonoBehaviour
         card.InitForSky(gridPos.y,
             new Vector3(gridPos.x, MapManager.Instance.GetMapYHighest(gridPos)));
         card.AddChoose(cardInfo);
-        if (DropCards == null) DropCards = new List<PlantCard>();
-        DropCards.Add(card);
+        dropCards.Register(card);
         return card;
     }
 
@@ -596,11 +798,12 @@ public class SeedBank : MonoBehaviour
         ZombieType zombieType,
         bool synClient = false)
     {
+        ISeedBankAuxiliaryPresentation presentation = AuxiliaryPresentation;
         if (GameManager.Instance == null ||
             (GameManager.Instance.isClient && !synClient) ||
             GameManager.Instance.GameConf == null ||
             GameManager.Instance.GameConf.CardSlot == null ||
-            ConveyorBelt.Instance == null)
+            presentation == null || !presentation.HasConveyorBelt)
             return null;
 
         GameObject cardObject = Object.Instantiate(GameManager.Instance.GameConf.CardSlot);
@@ -611,6 +814,8 @@ public class SeedBank : MonoBehaviour
             Debug.LogError("[SeedBank] CardSlot prefab is missing PlantCard.");
             return null;
         }
+
+        card.BindSeedBankContext(this);
 
         UIPlantCardNC cardInfo = type != PlantType.Nope
             ? GetPlantNc(type)
@@ -624,19 +829,15 @@ public class SeedBank : MonoBehaviour
 
         card.InitForBelt();
         card.AddChoose(cardInfo);
-        if (DropCards == null) DropCards = new List<PlantCard>();
-        DropCards.Add(card);
-        ConveyorBelt.Instance.AddCard(card);
+        dropCards.Register(card);
+        presentation.AddConveyorCard(card);
 
         if (GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
         {
             card.OnlineId = OnlineNetworkServer.Instance.ItemId;
-            OnlineNetworkServer.Instance.SpawnDropCard(new CardSpawn
-            {
-                OnlineId = card.OnlineId,
-                spawnType = SpawnCardType.ConveyerBelt,
-                cardType = new CardType(type, zombieType)
-            });
+            OnlineNetworkServer.Instance.SpawnDropCard(
+                dropCardSpawns.CreateConveyorSpawn(card.OnlineId,
+                    new CardType(type, zombieType)));
         }
 
         return card;
@@ -703,6 +904,7 @@ public class SeedBank : MonoBehaviour
                 continue;
             }
 
+            component.BindSeedBankContext(this);
             component.CardSlotInit();
             component.transform.SetParent(transform);
 
@@ -749,40 +951,9 @@ public class SeedBank : MonoBehaviour
 
     public void SaveSelectedCard()
     {
-        LastSelectCard.Clear();
+        SeedBankSelectionPersistenceService.Capture(slotList, LastSelectCard);
         if (GameManager.Instance == null)
             return;
-
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            PlantCard card = slotList[i];
-
-            if (card == null)
-                continue;
-
-            if (card.CardPlantType != PlantType.Nope ||
-                card.CardZombieType != ZombieType.Nope)
-            {
-                if (card.isImitater)
-                {
-                    LastSelectCard.Add(
-                        new CardType(
-                            PlantType.Imitater,
-                            card.CardZombieType
-                        )
-                    );
-                }
-                else
-                {
-                    LastSelectCard.Add(
-                        new CardType(
-                            card.CardPlantType,
-                            card.CardZombieType
-                        )
-                    );
-                }
-            }
-        }
 
         GameManager.Instance.SaveUserInfo();
     }
@@ -792,52 +963,11 @@ public class SeedBank : MonoBehaviour
         if (LV.Instance == null || LastSelectCard == null)
             return;
 
-        for (int i = 0; i < LastSelectCard.Count; i++)
-        {
-            CardType card = LastSelectCard[i];
-
-            if (card.plantType != PlantType.Nope)
-            {
-                if (LV.Instance.CurrSeedBankType ==
-                    SeedBankType.SunBank)
-                {
-                    UIPlantCardNC cardInfo = GetPlantNc(card.plantType);
-
-                    if (cardInfo != null)
-                        cardInfo.ClickThis(false);
-                }
-                else if (
-                    LV.Instance.CurrSeedBankType ==
-                    SeedBankType.SunAndMoonBank)
-                {
-                    GetPlantNc(
-                        card.plantType
-                    )?.ClickThis(false);
-                }
-            }
-            else
-            {
-                if (card.zombieType == ZombieType.Nope)
-                    continue;
-
-                if (LV.Instance.CurrSeedBankType ==
-                    SeedBankType.MoonBank)
-                {
-                    UIPlantCardNC cardInfo = GetZombieNc(card.zombieType);
-
-                    if (cardInfo != null)
-                        cardInfo.ClickThis(false);
-                }
-                else if (
-                    LV.Instance.CurrSeedBankType ==
-                    SeedBankType.SunAndMoonBank)
-                {
-                    GetZombieNc(
-                        card.zombieType
-                    )?.ClickThis(false);
-                }
-            }
-        }
+        SeedBankSelectionPersistenceService.Restore(
+            LastSelectCard,
+            LV.Instance.CurrSeedBankType,
+            plantType => GetPlantNc(plantType)?.ClickThis(false),
+            zombieType => GetZombieNc(zombieType)?.ClickThis(false));
     }
 
     public void ClickSelect(PlantCard card)
@@ -874,14 +1004,7 @@ public class SeedBank : MonoBehaviour
 
     public void PlantFailClearCD(int cardID)
     {
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null && slotList[i].CardId == cardID)
-            {
-                slotList[i].currTimeForCd = 0f;
-                break;
-            }
-        }
+        SeedBankCooldownService.ClearFailedCooldown(slotList, cardID);
     }
 
     public void ChangeCard(
@@ -941,20 +1064,8 @@ public class SeedBank : MonoBehaviour
         PlantType plantType,
         ZombieType zombieType)
     {
-        for (int i = slotList.Count - 1; i >= 0; i--)
-        {
-            PlantCard card = slotList[i];
-            if (card != null &&
-                card.isChoosed &&
-                card.MyPlantCard != null &&
-                card.MyPlantCard.CardPlantType == plantType &&
-                card.MyPlantCard.CardZombieType == zombieType)
-            {
-                return card.CardId;
-            }
-        }
-
-        return -1;
+        return SeedBankCardSelectionService.FindSelectedCardId(
+            slotList, plantType, zombieType);
     }
 
     private void SendSelect(
@@ -967,14 +1078,8 @@ public class SeedBank : MonoBehaviour
             OnlineNetworkClient.Instance != null)
         {
             OnlineNetworkClient.Instance.SelectCard(
-                new SelectCard
-                {
-                    plantType = CardPlantType,
-                    zombieType = CardZombieType,
-                    isBack = false,
-                    noAnim = true,
-                    cardId = cardId
-                }
+                SeedBankSelectionMessageFactory.CreateClientMessage(
+                    CardPlantType, CardZombieType, false, true, cardId)
             );
         }
 
@@ -984,18 +1089,9 @@ public class SeedBank : MonoBehaviour
             GameManager.Instance.LocalPlayerSave != null)
         {
             OnlineNetworkServer.Instance.SelectCard(
-                new SelectCard
-                {
-                    PlayerName =
-                        GameManager.Instance
-                            .LocalPlayerSave
-                            .playerName,
-
-                    plantType = CardPlantType,
-                    zombieType = CardZombieType,
-                    isBack = false,
-                    noAnim = true
-                }
+                SeedBankSelectionMessageFactory.CreateHostMessage(
+                    GameManager.Instance.LocalPlayerSave.playerName,
+                    CardPlantType, CardZombieType, false, true, 0)
             );
         }
     }
@@ -1023,23 +1119,19 @@ public class SeedBank : MonoBehaviour
         if (isNoCD)
             CurrCd = 0f;
 
-        for (int i = 0; i < slotList.Count; i++)
+        int emptySlot = SeedBankCardSlotAllocationService.FindFirstEmptySlot(slotList);
+        if (emptySlot >= 0)
         {
-            if (slotList[i] != null &&
-                slotList[i].CardPlantType == PlantType.Nope &&
-                slotList[i].CardZombieType == ZombieType.Nope)
-            {
-                slotList[i].AddChoose(card);
-                slotList[i].CDTo(CurrCd);
-                slotList[i].CanUnChoose = CanUnChoose;
-                card.IsChoosed = true;
-                ChoosedNum++;
-                return;
-            }
+            PlantCard slot = slotList[emptySlot];
+            slot.AddChoose(card);
+            slot.CDTo(CurrCd);
+            slot.CanUnChoose = CanUnChoose;
+            card.IsChoosed = true;
+            ChoosedNum++;
+            return;
         }
 
-        if (canAddSlot &&
-            slotList.Count < 15)
+        if (SeedBankCardSlotAllocationService.CanCreateSlot(canAddSlot, slotList.Count, 15))
         {
             if (seedBank != null)
             {
@@ -1068,6 +1160,7 @@ public class SeedBank : MonoBehaviour
                 return;
             }
 
+            component.BindSeedBankContext(this);
             component.CardSlotInit();
             component.transform.SetParent(transform);
 
@@ -1098,7 +1191,6 @@ public class SeedBank : MonoBehaviour
     public void ClearCardSlot()
     {
         if (slotList == null) slotList = new List<PlantCard>();
-        if (DropCards == null) DropCards = new List<PlantCard>();
         if (uICardAnims == null) uICardAnims = new List<UIPlantCardAnimation>();
 
         for (int i = 0; i < slotList.Count; i++)
@@ -1117,26 +1209,15 @@ public class SeedBank : MonoBehaviour
             }
         }
 
-        for (int i = DropCards.Count - 1; i >= 0; i--)
-        {
-            if (DropCards[i] != null)
-                DropCards[i].DestroyCardSlot();
-        }
+        dropCards.DestroyAll();
 
-        for (int i = uICardAnims.Count - 1; i >= 0; i--)
-        {
-            if (uICardAnims[i] != null)
-                uICardAnims[i].DestroyThis();
-        }
+        ClearCardAnimations();
 
-        if (ConveyorBelt.Instance != null)
-            ConveyorBelt.Instance.BeltCards.Clear();
+        AuxiliaryPresentation?.ClearConveyorCards();
 
         ChoosedNum = 0;
 
-        uICardAnims.Clear();
         slotList.Clear();
-        DropCards.Clear();
 
         isFull = false;
         currSelectedId = 0;
@@ -1153,11 +1234,7 @@ public class SeedBank : MonoBehaviour
                 slotList[i].CancelPlace();
         }
 
-        for (int i = 0; DropCards != null && i < DropCards.Count; i++)
-        {
-            if (DropCards[i] != null)
-                DropCards[i].CancelPlace();
-        }
+        dropCards.CancelAllPlacement();
 
         if (NoSelect)
             CancelSelect();
@@ -1180,17 +1257,7 @@ public class SeedBank : MonoBehaviour
             return false;
         }
 
-        int freeSlot = -1;
-
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null &&
-                !slotList[i].isChoosed)
-            {
-                freeSlot = i;
-                break;
-            }
-        }
+        int freeSlot = SeedBankCardSelectionService.FindFirstAvailableIndex(slotList);
 
         if (freeSlot < 0)
             return false;
@@ -1208,52 +1275,7 @@ public class SeedBank : MonoBehaviour
 
         ChoosedNum++;
 
-        if (!needAnimation ||
-            Camera.main == null ||
-            PoolManager.Instance == null ||
-            GameManager.Instance == null ||
-            GameManager.Instance.GameConf == null ||
-            UIManager.Instance == null)
-        {
-            return true;
-        }
-
-        Vector2 vector =
-            Camera.main.WorldToScreenPoint(
-                target.transform.position
-            );
-
-        if (GameManager.Instance.GameConf.CardSlotAnimation == null)
-            return true;
-
-        GameObject animationObject = PoolManager.Instance.GetObj(
-            GameManager.Instance.GameConf.CardSlotAnimation
-        );
-        UIPlantCardAnimation animation = animationObject != null
-            ? animationObject.GetComponent<UIPlantCardAnimation>()
-            : null;
-
-        if (animation == null)
-        {
-            if (animationObject != null)
-                Object.Destroy(animationObject);
-            return true;
-        }
-
-        animation.transform.SetParent(
-            UIManager.Instance.transform
-        );
-
-        animation.CreateInit(
-            nC.transform.position,
-            nC,
-            target
-        );
-
-        animation.PlayChooseAnimation(
-            vector,
-            false
-        );
+        CardSelectionPresentation?.PlayChooseAnimation(nC, target, needAnimation);
 
         return true;
     }
@@ -1286,10 +1308,7 @@ public class SeedBank : MonoBehaviour
         if (pC.isChoosed)
             pC.ClearChoose(true);
 
-        PlayClearChooseAnimation(
-            nC,
-            pC
-        );
+        CardSelectionPresentation?.PlayClearChooseAnimation(nC, pC);
     }
 
     /*
@@ -1304,20 +1323,11 @@ public class SeedBank : MonoBehaviour
         int cardId,
         bool needAnimation)
     {
-        PlantCard card = null;
-
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null &&
-                slotList[i].CardId == cardId)
-            {
-                card = slotList[i];
-                break;
-            }
-        }
-
-        if (card == null)
+        int cardIndex = SeedBankCardSelectionService.FindIndexByCardId(slotList, cardId);
+        if (cardIndex < 0)
             return;
+
+        PlantCard card = slotList[cardIndex];
 
         PlantType plantType =
             card.CardPlantType;
@@ -1343,127 +1353,38 @@ public class SeedBank : MonoBehaviour
                 ChoosedNum--;
         }
 
-        PlayClearChooseAnimation(
-            nC,
-            card,
-            needAnimation
-        );
-    }
-
-    private void PlayClearChooseAnimation(
-        UIPlantCardNC nC,
-        PlantCard pC,
-        bool needAnimation = true)
-    {
-        if (!needAnimation ||
-            nC == null ||
-            pC == null ||
-            Camera.main == null ||
-            PoolManager.Instance == null ||
-            GameManager.Instance == null ||
-            GameManager.Instance.GameConf == null ||
-            UIManager.Instance == null)
-        {
-            return;
-        }
-
-        if (GameManager.Instance.GameConf.CardSlotAnimation == null)
-            return;
-
-        GameObject animationObject = PoolManager.Instance.GetObj(
-            GameManager.Instance.GameConf.CardSlotAnimation
-        );
-        UIPlantCardAnimation animation = animationObject != null
-            ? animationObject.GetComponent<UIPlantCardAnimation>()
-            : null;
-        if (animation == null)
-        {
-            if (animationObject != null)
-                Object.Destroy(animationObject);
-            return;
-        }
-
-        if (UIManager.Instance == null)
-        {
-            animation.DestroyThis();
-            return;
-        }
-
-        animation.transform.SetParent(
-            UIManager.Instance.transform
-        );
-
-        Vector2 initPos =
-            Camera.main.WorldToScreenPoint(
-                pC.transform.position
-            );
-
-        animation.CreateInit(
-            initPos,
-            nC,
-            pC
-        );
-
-        animation.PlayChooseAnimation(
-            nC.transform.position,
-            true
-        );
+        CardSelectionPresentation?.PlayClearChooseAnimation(nC, card, needAnimation);
     }
 
     public bool ClearCD(PlantType type)
     {
-        if (GameManager.Instance == null)
+        GameManager manager = GameManager.Instance;
+        if (manager == null)
             return false;
 
         // A client cannot authoritatively clear a multiplayer cooldown. The
         // old type-8 packet carried only a card ID and a client-chosen bool,
         // so a modified client could instantly ready any selected card.
-        if (GameManager.Instance != null &&
-            GameManager.Instance.isClient)
-        {
-            return false;
-        }
-
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null &&
-                slotList[i].CardPlantType == type &&
-                slotList[i].currTimeForCd > 0f)
-            {
-                slotList[i].currTimeForCd = 0f;
-
-                if (GameManager.Instance.isServer &&
-                    OnlineNetworkServer.Instance != null)
-                {
-                    OnlineNetworkServer.Instance.SendHostCD(
-                        slotList[i].CardId,
-                        true
-                    );
-                }
-
-                return true;
-            }
-        }
-
-        return false;
+        OnlineNetworkServer server = manager.isServer
+            ? OnlineNetworkServer.Instance
+            : null;
+        return SeedBankCooldownService.ClearCooldown(
+            slotList,
+            type,
+            manager.isClient,
+            server != null
+                ? (System.Action<int>)(cardId => server.SendHostCD(cardId, true))
+                : null);
     }
 
     public void StartAllCD()
     {
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null)
-                slotList[i].CanPlace = false;
-        }
+        SeedBankCooldownService.StartAllCooldowns(slotList);
     }
 
     public void ClearAllCD()
     {
-        for (int i = 0; i < slotList.Count; i++)
-        {
-            if (slotList[i] != null)
-                slotList[i].currTimeForCd = 0f;
-        }
+        SeedBankCooldownService.ClearAllCooldowns(slotList);
     }
 
     public void LikeColumnPlace(
@@ -1514,13 +1435,16 @@ public class SeedBank : MonoBehaviour
                         -1,
                         Name))
                 {
-                    PlantConfirm(
+                    if (!PlantConfirm(
                         newPlant,
                         candidateGrid,
                         -1,
                         SPCode,
                         Name
-                    );
+                    ))
+                    {
+                        Object.Destroy(newPlant.gameObject);
+                    }
                 }
                 else
                 {
@@ -1575,454 +1499,41 @@ public class SeedBank : MonoBehaviour
         int NeedSun,
         string PlacePlayer)
     {
-        if (plant == null || grid == null || LV.Instance == null ||
-            PlayerManager.Instance == null)
-            return false;
-
-        if (NeedSun == -1)
-        {
-            UIPlantCardNC plantNc =
-                GetPlantNc(
-                    plant.GetPlantType()
-                );
-
-            if (plantNc == null)
-                return false;
-
-            NeedSun = plantNc.NeedNum;
-        }
-
-        if (LV.Instance.LvSpStates != null &&
-            LV.Instance.LvSpStates.Contains(LVSpState.FreeDay))
-        {
-            NeedSun = 0;
-        }
-
-        if (plant.IsZombiePlant)
-        {
-            if (PlayerManager.Instance.GetSunNum(
-                    false,
-                    PlacePlayer
-                ) < NeedSun)
-            {
-                return false;
-            }
-        }
-        else if (
-            PlayerManager.Instance.GetSunNum(
-                true,
-                PlacePlayer
-            ) < NeedSun)
-        {
-            return false;
-        }
-
-        if (plant != null)
-        {
-            if (LV.Instance.CurrLVType == LVType.PvP)
-            {
-                if (PvPSelector.Instance == null) return false;
-                if (grid.CurrGridType != TeamType.Normal)
-                {
-                    bool flag =
-                        PvPSelector.Instance.RedTeamNames.Contains(
-                            PlacePlayer
-                        );
-
-                    if (flag &&
-                        grid.CurrGridType == TeamType.BlueTeam)
-                    {
-                        return false;
-                    }
-
-                    if (!flag &&
-                        grid.CurrGridType == TeamType.RedTeam)
-                    {
-                        return false;
-                    }
-                }
-
-                if (grid.CurrPlantBase != null &&
-                    !PvPSelector.Instance.IsSameTeam(
-                        PlacePlayer,
-                        grid.CurrPlantBase.PlacePlayer))
-                {
-                    return false;
-                }
-            }
-
-            if (grid.IceRoadNum > 0 ||
-                (grid.Vases != null && grid.Vases.Count > 0) ||
-                grid.HaveCrater ||
-                grid.isOccupied ||
-                grid.isEmpty)
-            {
-                return false;
-            }
-
-            if (plant.GetPlantType() ==
-                PlantType.Gravebuster)
-            {
-                return grid.HaveGraveStone &&
-                       grid.CurrPlantBase == null;
-            }
-
-            if (grid.HaveGraveStone)
-                return false;
-
-            if (!plant.isHaveSpecialCheck)
-            {
-                if (plant.BasePlant == PlantType.Nope)
-                    return NormalCheck(
-                        plant,
-                        grid,
-                        PlacePlayer
-                    );
-
-                if (grid.CurrPlantBase != null)
-                {
-                    if (grid.CurrPlantBase.GetPlantType() ==
-                            plant.BasePlant &&
-                        grid.CurrPlantBase.CarryPlant == null)
-                    {
-                        return true;
-                    }
-
-                    if (grid.CurrPlantBase.CarryPlant != null &&
-                        grid.CurrPlantBase.CarryPlant.GetPlantType() ==
-                            plant.BasePlant)
-                    {
-                        return true;
-                    }
-                }
-
-                if (plant.BasePlantSunNum < 0 ||
-                    NeedSun == -2)
-                {
-                    return NormalCheck(
-                        plant,
-                        grid,
-                        PlacePlayer
-                    );
-                }
-
-                int num =
-                    NeedSun +
-                    plant.BasePlantSunNum +
-                    noBasePlantExtra;
-
-                if (PlayerManager.Instance.GetSunNum(
-                        true,
-                        PlacePlayer) >= num)
-                {
-                    return NormalCheck(
-                        plant,
-                        grid,
-                        PlacePlayer
-                    );
-                }
-            }
-            else if (
-                plant.SpecialPlantCheck(
-                    grid,
-                    NeedSun,
-                    PlacePlayer))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return PlantPlacementService.CanPlacePlant(
+            plant,
+            grid,
+            NeedSun,
+            PlacePlayer,
+            this);
     }
 
-    private bool NormalCheck(
-        PlantBase plant,
-        Grid grid,
-        string PlacePlayer)
-    {
-        if (grid.CurrPlantBase != null)
-        {
-            if (grid.CurrPlantBase.isHypno)
-                return false;
-
-            if (CanUseFirstAidNut(
-                    plant.GetPlantType()) &&
-                (
-                    GameManager.Instance
-                        .LocalPlayerSave
-                        .SpItems
-                        .Contains(SpItem.FirstAidNut) ||
-                    PlacePlayer !=
-                    GameManager.Instance
-                        .LocalPlayerSave
-                        .playerName
-                ))
-            {
-                if (grid.CurrPlantBase.GetPlantType() ==
-                    plant.GetPlantType() &&
-                    grid.CurrPlantBase.Hp <=
-                    grid.CurrPlantBase.MaxHp / 3f * 2f)
-                {
-                    return true;
-                }
-
-                if (grid.CurrPlantBase.CarryPlant != null &&
-                    grid.CurrPlantBase.CarryPlant.GetPlantType() ==
-                    plant.GetPlantType() &&
-                    grid.CurrPlantBase.CarryPlant.Hp <=
-                    grid.CurrPlantBase.CarryPlant.MaxHp / 3f * 2f)
-                {
-                    return true;
-                }
-
-                if (grid.CurrPlantBase.ProtectPlant != null &&
-                    grid.CurrPlantBase.ProtectPlant.GetPlantType() ==
-                    plant.GetPlantType() &&
-                    grid.CurrPlantBase.ProtectPlant.Hp <=
-                    grid.CurrPlantBase.ProtectPlant.MaxHp / 3f * 2f)
-                {
-                    return true;
-                }
-            }
-
-            if (!plant.CanCarryed &&
-                !plant.isProtectPlant)
-            {
-                return false;
-            }
-
-            if (grid.CurrPlantBase.CanPlaceOnWater &&
-                grid.CurrPlantBase.CanCarryOtherPlant &&
-                !plant.CanPlaceOnWaterCarry)
-            {
-                return false;
-            }
-
-            if (grid.CurrPlantBase.CanCarryOtherPlant &&
-                !plant.CanCarryOtherPlant &&
-                grid.CurrPlantBase.CarryPlant == null &&
-                !plant.isProtectPlant)
-            {
-                return true;
-            }
-
-            if (plant.isProtectPlant &&
-                grid.CurrPlantBase.CanProtect &&
-                grid.CurrPlantBase.ProtectPlant == null &&
-                (
-                    grid.CurrPlantBase.CarryPlant == null ||
-                    grid.CurrPlantBase.CarryPlant.CanProtect
-                ))
-            {
-                return true;
-            }
-
-            if (grid.CurrPlantBase.isProtectPlant &&
-                plant.CanProtect &&
-                plant.CanPlaceOnGrass)
-            {
-                return true;
-            }
-
-            if (!grid.CurrPlantBase.CanCarryOtherPlant &&
-                plant.CanCarryOtherPlant &&
-                grid.CurrPlantBase.CanCarryed &&
-                grid.CurrPlantBase.GetPlantType() !=
-                    PlantType.CobCannon)
-            {
-                if (plant.CanPlaceOnWater &&
-                    (grid.isHavePuddle ||
-                     grid.isWaterGrid) &&
-                    !grid.CurrPlantBase.CanPlaceOnWater &&
-                    grid.CurrPlantBase.GetPlantType() !=
-                        PlantType.PotatoMine)
-                {
-                    return true;
-                }
-
-                if (plant.CanPlaceOnGrass &&
-                    !grid.isWaterGrid)
-                {
-                    return true;
-                }
-            }
-        }
-        else
-        {
-            if (!grid.isWaterGrid &&
-                !grid.isHavePuddle &&
-                !grid.isHardGrid &&
-                plant.CanPlaceOnGrass)
-            {
-                return true;
-            }
-
-            if (grid.isWaterGrid &&
-                !grid.IsIce &&
-                plant.CanPlaceOnWater)
-            {
-                return true;
-            }
-
-            if ((grid.isHardGrid ||
-                 (grid.isWaterGrid && grid.IsIce)) &&
-                plant.CanPlaceOnHardGround)
-            {
-                return true;
-            }
-
-            if (grid.isHavePuddle &&
-                plant.CanPlaceOnPuddle)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    public bool PlantConfirm(
+        public bool PlantConfirm(
         PlantBase plant,
         Grid grid,
         int NeedSun,
         int SPcode,
         string PlacePlayer)
     {
-        if (plant == null || grid == null || PlantManager.Instance == null ||
-            PlayerManager.Instance == null || LV.Instance == null ||
-            GameManager.Instance == null || MapManager.Instance == null)
-            return false;
-
-        plant.PlacePlayer = PlacePlayer;
-
-        bool sendOnlineSpawn =
-            GameManager.Instance.isServer &&
-            OnlineNetworkServer.Instance != null;
-        int onlineId = sendOnlineSpawn
-            ? OnlineNetworkServer.Instance.ItemId
-            : 0;
-        PlantType spawnedPlantType = plant.GetPlantType();
-
-        if (SPcode == 2)
-        {
-            PlantBase imitaterBase = PlantManager.Instance.GetNewPlant(PlantType.Imitater);
-            Imitater component = imitaterBase != null ? imitaterBase.GetComponent<Imitater>() : null;
-            if (component == null)
-            {
-                if (imitaterBase != null) Object.Destroy(imitaterBase.gameObject);
-                Object.Destroy(plant.gameObject);
-                return false;
-            }
-
-            component.CopyPlantInfo(plant);
-            component.PlacePlayer = PlacePlayer;
-            // Preserve the network identity when the temporary selected plant
-            // is replaced by the Imitater instance on host and remote clients.
-            component.OnlineId = plant.OnlineId;
-
-            plant.Dead(
-                false,
-                0f,
-                true,
-                false
-            );
-
-            plant = component;
-        }
-
-        // Publish only after any Imitater replacement has been created
-        // successfully; otherwise clients would receive a plant that the
-        // authoritative host rejected and destroyed.
-        if (sendOnlineSpawn)
-        {
-            plant.OnlineId = onlineId;
-            PlantSpawn plantSpawn = new PlantSpawn
-            {
-                OnlineId = onlineId,
-                plantType = spawnedPlantType,
-                PlacePlayer = PlacePlayer,
-                GridPos = grid.Position,
-                SPcode = SPcode
-            };
-
-            if (LV.Instance.CurrLVType == LVType.PvP &&
-                !PvPSelector.Instance.IsSameTeam(PlacePlayer))
-            {
-                plantSpawn.GridPos = new Vector2(
-                    -grid.Position.x,
-                    grid.Position.y);
-            }
-
-            OnlineNetworkServer.Instance.SpawnPlant(plantSpawn);
-        }
-
-        if (PlantManager.Instance.plants == null)
-            PlantManager.Instance.plants = new List<PlantBase>();
-        if (!PlantManager.Instance.plants.Contains(plant))
-            PlantManager.Instance.plants.Add(plant);
-
-        if (NeedSun == -1)
-        {
-            UIPlantCardNC card =
-                GetPlantNc(
-                    plant.GetPlantType()
-                );
-
-            if (card != null)
-                NeedSun = card.NeedNum;
-        }
-
-        if (LV.Instance.LvSpStates != null &&
-            LV.Instance.LvSpStates.Contains(LVSpState.FreeDay))
-            NeedSun = 0;
-
-        plant.InitForPlace(
-            grid,
-            CurrOrderNum,
-            SPcode != 3
-        );
-
-        SetGridInfo(
+        return PlantPlacementService.TryPlacePlant(
             plant,
             grid,
             NeedSun,
-            PlacePlayer
-        );
+            SPcode,
+            PlacePlayer,
+            this);
+    }
 
+    int IPlantPlacementContext.CurrentOrderNum => CurrOrderNum;
+
+    int? IPlantPlacementContext.ResolvePlantCost(PlantType plantType)
+    {
+        UIPlantCardNC card = GetPlantNc(plantType);
+        return card != null ? (int?)card.NeedNum : null;
+    }
+
+    void IPlantPlacementContext.AdvanceOrder()
+    {
         CurrOrderNum++;
-
-        if (NeedSun == -2)
-            NeedSun = 0;
-
-        if (plant.IsZombiePlant)
-        {
-            PlayerManager.Instance.AddSunNum(
-                -NeedSun,
-                false,
-                PlacePlayer
-            );
-        }
-        else
-        {
-            PlayerManager.Instance.AddSunNum(
-                -NeedSun,
-                true,
-                PlacePlayer
-            );
-        }
-
-        if (SPcode == 1)
-            plant.OpenBlackAndWhite(true);
-
-        if (LV.Instance.CurrLVType == LVType.PvP &&
-            PvPSelector.Instance != null &&
-            !PvPSelector.Instance.IsSameTeam(PlacePlayer))
-        {
-            plant.RatThis(true);
-        }
-
-        plant.PlaceOverEvent();
-        return true;
     }
 
     public void SetGridInfo(
@@ -2031,247 +1542,17 @@ public class SeedBank : MonoBehaviour
         int NeedSun,
         string PlacePlayer)
     {
-        if (plant == null || grid == null || MapManager.Instance == null) return;
+        GameManager gameManager = GameManager.Instance;
+        var localSave = gameManager != null ? gameManager.LocalPlayerSave : null;
+        bool isLocalPlayer = localSave != null &&
+            PlacePlayer == localSave.playerName;
 
-        if (plant.isHaveSpecialCheck)
-        {
-            plant.SpCheckInitPlace();
-        }
-        else if (plant.BasePlant != PlantType.Nope)
-        {
-            bool flag = true;
-
-            MapManager.Instance.PlantnoFlash(
-                plant.BasePlant
-            );
-
-            if (grid.CurrPlantBase != null &&
-                grid.CurrPlantBase.CanCarryOtherPlant &&
-                grid.CurrPlantBase.GetPlantType() !=
-                    plant.BasePlant)
-            {
-                if (grid.CurrPlantBase.CarryPlant != null)
-                {
-                    grid.CurrPlantBase.CarryPlant.Dead();
-                    flag = false;
-                }
-
-                plant.transform.SetParent(
-                    grid.CurrPlantBase.transform
-                );
-
-                grid.CurrPlantBase.CarryPlant = plant;
-            }
-            else if (grid.CurrPlantBase != null)
-            {
-                if (grid.CurrPlantBase.GetPlantType() !=
-                        plant.BasePlant &&
-                    grid.CurrPlantBase.isProtectPlant)
-                {
-                    plant.ProtectPlant =
-                        grid.CurrPlantBase;
-
-                    plant.ProtectPlant.transform.SetParent(
-                        plant.transform
-                    );
-                }
-                else if (
-                    grid.CurrPlantBase.ProtectPlant != null)
-                {
-                    plant.ProtectPlant =
-                        grid.CurrPlantBase.ProtectPlant;
-
-                    grid.CurrPlantBase.ProtectPlant = null;
-
-                    plant.ProtectPlant.transform.SetParent(
-                        plant.transform
-                    );
-
-                    grid.CurrPlantBase.Dead();
-                    flag = false;
-                }
-                else
-                {
-                    grid.CurrPlantBase.Dead();
-                    flag = false;
-                }
-
-                grid.CurrPlantBase = plant;
-            }
-            else
-            {
-                grid.CurrPlantBase = plant;
-            }
-
-            if (flag &&
-                plant.BasePlantSunNum >= 0 &&
-                NeedSun != -2)
-            {
-                PlayerManager.Instance.AddSunNum(
-                    -(plant.BasePlantSunNum +
-                      noBasePlantExtra),
-                    true,
-                    PlacePlayer
-                );
-            }
-        }
-        else if (grid.CurrPlantBase != null)
-        {
-            if (CanUseFirstAidNut(
-                    plant.GetPlantType()) &&
-                grid.CurrPlantBase.GetPlantType() ==
-                    plant.GetPlantType())
-            {
-                plant.ProtectPlant =
-                    grid.CurrPlantBase.ProtectPlant;
-
-                grid.CurrPlantBase.Dead();
-                grid.CurrPlantBase = plant;
-
-                if (plant.ProtectPlant != null)
-                {
-                    plant.ProtectPlant.transform.SetParent(
-                        plant.transform
-                    );
-                }
-
-                if (PlacePlayer ==
-                    GameManager.Instance
-                        .LocalPlayerSave
-                        .playerName)
-                {
-                    StatsManager.Instance.AddStatsNum(
-                        StatsEnum.NutFirstAidNum
-                    );
-                }
-            }
-            else if (
-                CanUseFirstAidNut(
-                    plant.GetPlantType()) &&
-                grid.CurrPlantBase.CarryPlant != null &&
-                grid.CurrPlantBase.CarryPlant.GetPlantType() ==
-                    plant.GetPlantType())
-            {
-                grid.CurrPlantBase.CarryPlant.Dead();
-
-                plant.transform.SetParent(
-                    grid.CurrPlantBase.transform
-                );
-
-                grid.CurrPlantBase.CarryPlant = plant;
-
-                if (PlacePlayer ==
-                    GameManager.Instance
-                        .LocalPlayerSave
-                        .playerName)
-                {
-                    StatsManager.Instance.AddStatsNum(
-                        StatsEnum.NutFirstAidNum
-                    );
-                }
-            }
-            else if (
-                plant.isProtectPlant &&
-                CanUseFirstAidNut(
-                    plant.GetPlantType()) &&
-                grid.CurrPlantBase.ProtectPlant != null &&
-                grid.CurrPlantBase.ProtectPlant.GetPlantType() ==
-                    plant.GetPlantType())
-            {
-                grid.CurrPlantBase.ProtectPlant.Dead();
-
-                plant.transform.SetParent(
-                    grid.CurrPlantBase.transform
-                );
-
-                grid.CurrPlantBase.ProtectPlant = plant;
-
-                if (PlacePlayer ==
-                    GameManager.Instance
-                        .LocalPlayerSave
-                        .playerName)
-                {
-                    StatsManager.Instance.AddStatsNum(
-                        StatsEnum.NutFirstAidNum
-                    );
-                }
-            }
-            else if (
-                grid.CurrPlantBase.CanCarryOtherPlant &&
-                !plant.isProtectPlant)
-            {
-                plant.transform.SetParent(
-                    grid.CurrPlantBase.transform
-                );
-
-                grid.CurrPlantBase.CarryPlant = plant;
-            }
-            else if (plant.isProtectPlant)
-            {
-                grid.CurrPlantBase.ProtectPlant = plant;
-
-                plant.transform.SetParent(
-                    grid.CurrPlantBase.transform
-                );
-            }
-            else if (
-                grid.CurrPlantBase.isProtectPlant &&
-                !plant.CanCarryOtherPlant)
-            {
-                grid.CurrPlantBase.transform.SetParent(
-                    plant.transform
-                );
-
-                plant.ProtectPlant =
-                    grid.CurrPlantBase;
-
-                grid.CurrPlantBase = plant;
-            }
-            else if (
-                !grid.CurrPlantBase.CanCarryOtherPlant &&
-                plant.CanCarryOtherPlant)
-            {
-                grid.CurrPlantBase.transform.SetParent(
-                    plant.transform
-                );
-
-                if (grid.CurrPlantBase.isProtectPlant)
-                {
-                    plant.ProtectPlant =
-                        grid.CurrPlantBase;
-                }
-                else
-                {
-                    plant.CarryPlant =
-                        grid.CurrPlantBase;
-                }
-
-                grid.CurrPlantBase.transform.position +=
-                    new Vector3(
-                        plant.CarryOffset.x,
-                        plant.CarryOffset.y
-                    );
-
-                if (grid.CurrPlantBase.ProtectPlant != null)
-                {
-                    plant.ProtectPlant =
-                        grid.CurrPlantBase.ProtectPlant;
-
-                    plant.ProtectPlant.transform.SetParent(
-                        plant.transform
-                    );
-
-                    grid.CurrPlantBase.ProtectPlant =
-                        null;
-                }
-
-                grid.CurrPlantBase = plant;
-            }
-        }
-        else
-        {
-            grid.CurrPlantBase = plant;
-        }
+        PlantPlacementService.ApplyGridInfo(
+            plant,
+            grid,
+            NeedSun,
+            PlacePlayer,
+            isLocalPlayer);
     }
 
     public bool CheckZombie(
@@ -2280,74 +1561,12 @@ public class SeedBank : MonoBehaviour
         int NeedMoon,
         string PlacePlayer)
     {
-        if (grid == null || PlayerManager.Instance == null || LV.Instance == null)
-            return false;
-
-        if (NeedMoon == -1)
-        {
-            UIPlantCardNC card =
-                GetZombieNc(type2);
-
-            if (card == null)
-                return false;
-
-            NeedMoon = card.NeedNum;
-        }
-
-        if (PlayerManager.Instance.GetSunNum(
-                false,
-                PlacePlayer) < NeedMoon)
-        {
-            return false;
-        }
-
-        if (!grid.CanPlaceZombie &&
-            type2 != ZombieType.BungiZombie)
-        {
-            return false;
-        }
-
-        if (LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance == null)
-            return false;
-
-        if (LV.Instance.CurrLVType == LVType.PvP &&
-            grid.CurrGridType != TeamType.Normal &&
-            PlacePlayer != null)
-        {
-            bool flag =
-                PvPSelector.Instance.RedTeamNames.Contains(
-                    PlacePlayer
-                );
-
-            if (type2 == ZombieType.BungiZombie)
-            {
-                if (!flag &&
-                    grid.CurrGridType == TeamType.BlueTeam)
-                    return false;
-
-                if (flag &&
-                    grid.CurrGridType == TeamType.RedTeam)
-                    return false;
-
-                if (grid.CurrGridType == TeamType.AllTeam)
-                    return false;
-            }
-            else
-            {
-                if (flag &&
-                    grid.CurrGridType == TeamType.BlueTeam)
-                    return false;
-
-                if (!flag &&
-                    grid.CurrGridType == TeamType.RedTeam)
-                    return false;
-
-                if (grid.CurrGridType == TeamType.AllTeam)
-                    return false;
-            }
-        }
-
-        return true;
+        return ZombiePlacementService.CanPlaceZombie(
+            type2,
+            grid,
+            NeedMoon,
+            PlacePlayer,
+            this);
     }
 
     public bool ZombieConfirm(
@@ -2358,102 +1577,52 @@ public class SeedBank : MonoBehaviour
         string PlacePlayer,
         bool ratZombie)
     {
-        if (zombie == null || grid == null || ZombieManager.Instance == null ||
-            PlayerManager.Instance == null || LV.Instance == null ||
-            (LV.Instance.CurrLVType == LVType.PvP && PvPSelector.Instance == null))
-            return false;
+        return ZombiePlacementService.TryPlaceZombie(
+            type,
+            zombie,
+            grid,
+            NeedMoon,
+            PlacePlayer,
+            ratZombie,
+            this);
+    }
 
-        if (NeedMoon == -1)
-        {
-            UIPlantCardNC card =
-                GetZombieNc(type);
+    int? IZombiePlacementContext.ResolveZombieCost(ZombieType zombieType)
+    {
+        UIPlantCardNC card = GetZombieNc(zombieType);
+        return card != null ? (int?)card.NeedNum : null;
+    }
 
-            if (card == null)
-                return false;
-
-            NeedMoon = card.NeedNum;
-        }
-
-        zombie.PlacePlayer = PlacePlayer;
-
-        if (!ZombieManager.Instance.UpdateZombie(
-                type,
-                zombie,
-                grid.Position,
-                grid.Point.y))
-        {
-            Object.Destroy(zombie.gameObject);
-            return false;
-        }
-
-        if (LV.Instance.CurrLVType == LVType.PvP)
-        {
-            if (PvPSelector.Instance == null) return false;
-            if (PvPSelector.Instance.IsSameTeam(
-                    PlacePlayer))
-            {
-                zombie.RatThis(true);
-            }
-        }
-        else if (ratZombie)
-        {
-            zombie.RatThis();
-        }
-
-        PlayerManager.Instance.AddSunNum(
-            -NeedMoon,
-            false,
-            PlacePlayer
-        );
-        return true;
+    public enum PlantReplaceResult
+    {
+        NotStarted,
+        Replaced,
+        OldPlantRemoved
     }
 
     public void ReplacePlant(
         PlantBase plant,
         PlantType type)
     {
-        if (plant == null ||
-            plant.currGrid == null ||
-            PlantManager.Instance == null ||
-            PlayerManager.Instance == null ||
-            LV.Instance == null ||
-            GameManager.Instance == null ||
-            MapManager.Instance == null)
-        {
-            return;
-        }
-
-        PlantBase newPlant =
-            PlantManager.Instance.GetNewPlant(type);
-
-        if (newPlant == null) return;
-        newPlant.PlacePlayer =
-            plant.PlacePlayer;
-
-        Grid currGrid =
-            plant.currGrid;
-
-        plant.Dead();
-
-        if (!PlantConfirm(
-            newPlant,
-            currGrid,
-            -2,
-            3,
-            newPlant.PlacePlayer
-        ))
-        {
-            if (newPlant != null)
-                Object.Destroy(newPlant.gameObject);
-        }
+        TryReplacePlant(plant, type);
     }
 
-    private bool CanUseFirstAidNut(PlantType type)
+    public PlantReplaceResult TryReplacePlant(
+        PlantBase plant,
+        PlantType type)
     {
-        return type == PlantType.WallNut ||
-               type == PlantType.Tallnut ||
-               type == PlantType.Pumpkin ||
-               type == PlantType.Garlic;
+        PlantPlacementService.PlantReplaceResult result =
+            PlantPlacementService.TryReplacePlant(plant, type, this);
+
+        switch (result)
+        {
+            case PlantPlacementService.PlantReplaceResult.Replaced:
+                return PlantReplaceResult.Replaced;
+            case PlantPlacementService.PlantReplaceResult.OldPlantRemoved:
+                return PlantReplaceResult.OldPlantRemoved;
+            default:
+                return PlantReplaceResult.NotStarted;
+        }
     }
 
     public void StartMove(SeedBankType type)
@@ -2471,8 +1640,8 @@ public class SeedBank : MonoBehaviour
 
         if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
         {
-            if (ConveyorBelt.Instance != null)
-                ConveyorBelt.Instance.StartMove();
+            if (AuxiliaryPresentation != null && AuxiliaryPresentation.HasConveyorBelt)
+                AuxiliaryPresentation.StartConveyorMove();
         }
         else
         {
@@ -2482,8 +1651,8 @@ public class SeedBank : MonoBehaviour
         }
 
         if (LV.Instance.CurrBankType == BankType.SlotMachine &&
-            SlotMachine.Instance != null)
-            SlotMachine.Instance.StartMove();
+            AuxiliaryPresentation != null && AuxiliaryPresentation.HasSlotMachine)
+            AuxiliaryPresentation.StartSlotMachineMove();
     }
 
     public void StartMoveBack(bool fade)
@@ -2493,8 +1662,8 @@ public class SeedBank : MonoBehaviour
 
         if (LV.Instance.CurrBankType == BankType.ConveryorBelt)
         {
-            if (ConveyorBelt.Instance != null)
-                ConveyorBelt.Instance.StartMoveBack(fade);
+            if (AuxiliaryPresentation != null && AuxiliaryPresentation.HasConveyorBelt)
+                AuxiliaryPresentation.StartConveyorMoveBack(fade);
         }
         else
         {
@@ -2512,8 +1681,8 @@ public class SeedBank : MonoBehaviour
         }
 
         if (LV.Instance.CurrBankType == BankType.SlotMachine &&
-            SlotMachine.Instance != null)
-            SlotMachine.Instance.StartMoveBack(fade);
+            AuxiliaryPresentation != null && AuxiliaryPresentation.HasSlotMachine)
+            AuxiliaryPresentation.StartSlotMachineMoveBack(fade);
     }
 
     private IEnumerator DoMove(float targetPosY)

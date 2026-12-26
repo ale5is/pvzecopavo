@@ -1,4 +1,4 @@
-﻿using SocketSave;
+using SocketSave;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -16,16 +16,27 @@ public class OnlineNetworkClient : MonoBehaviour
 {
     public static OnlineNetworkClient Instance;
 
+    [NonSerialized] private ISeedBankNetworkContext seedBankNetworkContext;
+
+    public event Action ConnectionEstablished;
+    public event Action<string, bool> ConnectionMessageRequested;
+    public event Action ConnectionConfirmRequested;
+
     private const string MessageName = "PVZ_ONLINE_MESSAGE";
     private const int MaxPacket = 1048576;
     private const string RelayConnectionType = "udp";
+    private const float TransportConnectionTimeoutSeconds = 60f;
+    private const float ConnectionResponseTimeoutSeconds = 15f;
 
     private bool needLog;
+    public string LastLocalError { get; private set; }
+    public string LastRelayError { get; private set; }
     private bool needLog2;
     private bool onlineCheck;
     private bool isHandOver;
 
     private int reconnectCode;
+    private string reconnectToken = "";
 
     private bool connectOverCalled;
     private bool connectionResponseReceived;
@@ -40,11 +51,40 @@ public class OnlineNetworkClient : MonoBehaviour
     private bool pendingBattlePlayerListDone;
 
     private bool relayConnecting;
+    private int relayJoinGeneration;
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogWarning("[OnlineNetworkClient] Duplicate client singleton detected; keeping the persistent owner.");
+            Destroy(gameObject);
+            return;
+        }
+
         Instance = this;
+        if (Application.isPlaying)
+        {
+            if (transform.parent != null)
+                transform.SetParent(null, true);
+            DontDestroyOnLoad(gameObject);
+        }
+        if (LanNetworkSmokeOptions.Current != null)
+            Debug.Log("[PAVO_LAN_SMOKE] ONLINE_CLIENT_OWNER id=" + GetInstanceID() +
+                " scene=" + gameObject.scene.name + " parent=" + (transform.parent != null ? transform.parent.name : "root"));
+        BindSeedBankNetworkContext(SeedBankNetworkContextRegistry.Current);
         Application.runInBackground = true;
+    }
+
+    public void BindSeedBankNetworkContext(ISeedBankNetworkContext context)
+    {
+        seedBankNetworkContext = context;
+    }
+
+    public void UnbindSeedBankNetworkContext(ISeedBankNetworkContext context)
+    {
+        if (ReferenceEquals(seedBankNetworkContext, context))
+            seedBankNetworkContext = null;
     }
 
     private void Update()
@@ -54,8 +94,40 @@ public class OnlineNetworkClient : MonoBehaviour
 
     private void OnDestroy()
     {
+        // A duplicate scene instance is destroyed during NGO scene
+        // synchronization. It must never shut down the active session or
+        // unregister the persistent owner's callbacks.
+        if (!ReferenceEquals(Instance, this))
+            return;
+
+        if (LanNetworkSmokeOptions.Current != null)
+            Debug.LogWarning("[PAVO_LAN_SMOKE] ONLINE_CLIENT_OWNER_DESTROYED id=" + GetInstanceID());
+
+        NetworkManager manager = NetworkManager.Singleton;
+        bool clientOnlySession = manager != null && manager.IsClient && !manager.IsServer;
+        bool relayClientPending = clientOnlySession &&
+                                  (GameManager.Instance == null || !GameManager.Instance.isOnline);
+        if (relayConnecting || relayClientPending)
+            CancelPendingClientJoin();
+        else if (clientOnlySession)
+            CloseClient();
+        else
+        {
+            relayJoinGeneration++;
+            relayConnecting = false;
+            StopWaitConnect();
+        }
+
         UnregisterNetworkCallbacks();
         UnregisterMessageHandler();
+
+        // A scene service may reconcile its cached client reference on the
+        // next operation. Release subscribers immediately so a destroyed
+        // client cannot retain the service through its managed event lists.
+        ConnectionEstablished = null;
+        ConnectionMessageRequested = null;
+        ConnectionConfirmRequested = null;
+        seedBankNetworkContext = null;
 
         if (Instance == this)
             Instance = null;
@@ -111,11 +183,24 @@ public class OnlineNetworkClient : MonoBehaviour
 
         manager.OnClientConnectedCallback += OnClientConnected;
         manager.OnClientDisconnectCallback += OnClientDisconnect;
+
+        if (LanNetworkSmokeOptions.Current != null)
+            Debug.Log("[PAVO_LAN_SMOKE] ONLINE_CLIENT_CALLBACK_REGISTERED owner=" + GetInstanceID() +
+                " singleton=" + (Instance != null ? Instance.GetInstanceID().ToString() : "missing") +
+                " manager=" + manager.GetInstanceID() + " active=" + isActiveAndEnabled +
+                " isServer=" + manager.IsServer + " isClient=" + manager.IsClient +
+                " localId=" + manager.LocalClientId);
     }
 
     private void UnregisterNetworkCallbacks()
     {
         var manager = NetworkManager.Singleton;
+
+        if (LanNetworkSmokeOptions.Current != null)
+            Debug.Log("[PAVO_LAN_SMOKE] ONLINE_CLIENT_CALLBACK_UNREGISTER owner=" + GetInstanceID() +
+                " singleton=" + (Instance != null ? Instance.GetInstanceID().ToString() : "missing") +
+                " manager=" + (manager != null ? manager.GetInstanceID().ToString() : "missing") +
+                " stack=" + System.Environment.StackTrace);
 
         if (manager == null)
             return;
@@ -128,16 +213,21 @@ public class OnlineNetworkClient : MonoBehaviour
         IPAddress ip,
         int port)
     {
+        LastLocalError = string.Empty;
         var manager = NetworkManager.Singleton;
 
         if (manager == null)
+        {
+            LastLocalError = "NetworkManager no encontrado.";
             return false;
+        }
 
         var transport =
             manager.GetComponent<UnityTransport>();
 
         if (transport == null)
         {
+            LastLocalError = "UnityTransport no encontrado.";
             Debug.LogError(
                 "[OnlineNetworkClient] No se encontró UnityTransport.");
 
@@ -146,6 +236,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
         if (ip == null)
         {
+            LastLocalError = "IP del servidor inválida.";
             Debug.LogError(
                 "[OnlineNetworkClient] IP del servidor inválida.");
 
@@ -155,25 +246,25 @@ public class OnlineNetworkClient : MonoBehaviour
         if (port < 1 ||
             port > ushort.MaxValue)
         {
+            LastLocalError = "Puerto inválido: " + port;
             Debug.LogError(
                 $"[OnlineNetworkClient] Puerto inválido: {port}");
 
             return false;
         }
-
         transport.SetConnectionData(
             ip.ToString(),
             (ushort)port,
             "0.0.0.0");
-
         return true;
     }
 
-    public void JoinGame(
+    public bool JoinGame(
         IPAddress ip,
         int port,
         string passWord)
     {
+        LastLocalError = string.Empty;
         var gm = GameManager.Instance;
 
         if (gm == null ||
@@ -181,31 +272,35 @@ public class OnlineNetworkClient : MonoBehaviour
             waitConnect != null ||
             relayConnecting)
         {
-            return;
+            LastLocalError = gm == null ? "GameManager no encontrado." :
+                gm.isOnline ? "Ya estás conectado." : "Ya hay una conexión en curso.";
+            return false;
         }
 
         var manager = NetworkManager.Singleton;
 
         if (manager == null)
         {
+            LastLocalError = "NetworkManager no encontrado.";
             Debug.LogError(
                 "[OnlineNetworkClient] No existe NetworkManager.");
 
-            return;
+            return false;
         }
 
         if (gm.LocalPlayerSave == null)
-            return;
+        {
+            LastLocalError = "No se encontró el perfil local del jugador.";
+            return false;
+        }
+
+        if (!ConfigureTransport(ip, port))
+        {
+            return false;
+        }
 
         if (manager.IsListening)
             manager.Shutdown();
-
-        if (!ConfigureTransport(
-                ip,
-                port))
-        {
-            return;
-        }
 
         pendingPassword =
             (passWord ?? "").Trim();
@@ -214,24 +309,38 @@ public class OnlineNetworkClient : MonoBehaviour
 
         RegisterNetworkCallbacks();
 
-        waitConnect =
-            StartCoroutine(
-                WaitLog());
-
-        if (!manager.StartClient())
+        bool clientStarted;
+        try
         {
-            waitConnect = null;
+            clientStarted = manager.StartClient();
+        }
+        catch (Exception exception)
+        {
+            LastLocalError = exception.Message;
+            CleanupFailedClientStart(manager);
+            Debug.LogError(
+                "[OnlineNetworkClient] No se pudo iniciar el cliente LAN: " +
+                exception.Message);
+            return false;
+        }
+
+        if (!clientStarted)
+        {
+            LastLocalError = "NetworkManager.StartClient devolvió false para LAN.";
+            CleanupFailedClientStart(manager);
 
             Debug.LogError(
                 "[OnlineNetworkClient] No se pudo iniciar el cliente NGO.");
 
-            return;
+            return false;
         }
-
         RegisterMessageHandler();
+
+        waitConnect = StartCoroutine(WaitLog());
 
         Debug.Log(
             $"[OnlineNetworkClient] Conectando a {ip}:{port}");
+        return true;
     }
 
     public void JoinRelay(
@@ -247,6 +356,7 @@ public class OnlineNetworkClient : MonoBehaviour
         string joinCode,
         string passWord)
     {
+        LastRelayError = string.Empty;
         var gm = GameManager.Instance;
 
         if (gm == null ||
@@ -254,6 +364,8 @@ public class OnlineNetworkClient : MonoBehaviour
             waitConnect != null ||
             relayConnecting)
         {
+            LastRelayError = gm == null ? "GameManager no encontrado." :
+                gm.isOnline ? "Ya estás conectado." : "Ya hay una conexión en curso.";
             return false;
         }
 
@@ -261,6 +373,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
         if (manager == null)
         {
+            LastRelayError = "NetworkManager no encontrado.";
             Debug.LogError(
                 "[OnlineNetworkClient] No existe NetworkManager.");
 
@@ -268,7 +381,10 @@ public class OnlineNetworkClient : MonoBehaviour
         }
 
         if (gm.LocalPlayerSave == null)
+        {
+            LastRelayError = "No se encontró el perfil local del jugador.";
             return false;
+        }
 
         joinCode =
             (joinCode ?? "")
@@ -277,6 +393,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
         if (string.IsNullOrEmpty(joinCode))
         {
+            LastRelayError = "El código Relay está vacío.";
             Debug.LogError(
                 "[OnlineNetworkClient] Join Code vacío.");
 
@@ -288,6 +405,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
         if (services == null)
         {
+            LastRelayError = "UnityServicesInitializer no encontrado en la escena Multiplayer.";
             Debug.LogError(
                 "[OnlineNetworkClient] No existe UnityServicesInitializer.");
 
@@ -295,6 +413,7 @@ public class OnlineNetworkClient : MonoBehaviour
         }
 
         relayConnecting = true;
+        int generation = ++relayJoinGeneration;
 
         try
         {
@@ -303,9 +422,18 @@ public class OnlineNetworkClient : MonoBehaviour
 
             if (!await services.InitializeServices())
             {
+                LastRelayError = string.IsNullOrWhiteSpace(services.LastInitializationError)
+                    ? "Unity Services no pudo inicializarse. Verifica Project ID, Authentication y conexión a Internet."
+                    : services.LastInitializationError;
                 Debug.LogError(
                     "[OnlineNetworkClient] No se pudieron inicializar Unity Services.");
 
+                return false;
+            }
+
+            if (!IsRelayJoinCurrent(generation, gm, manager))
+            {
+                LastRelayError = "La solicitud Relay fue cancelada durante la inicialización.";
                 return false;
             }
 
@@ -314,16 +442,24 @@ public class OnlineNetworkClient : MonoBehaviour
                     .JoinAllocationAsync(
                         joinCode);
 
+            if (!IsRelayJoinCurrent(generation, gm, manager))
+            {
+                LastRelayError = "La solicitud Relay fue cancelada al obtener la asignación.";
+                return false;
+            }
+
             var transport =
                 manager.GetComponent<UnityTransport>();
 
             if (transport == null)
             {
+                LastRelayError = "UnityTransport no encontrado.";
                 Debug.LogError(
                     "[OnlineNetworkClient] No se encontró UnityTransport.");
 
                 return false;
             }
+
 
             transport.SetRelayServerData(
                 new RelayServerData(
@@ -337,21 +473,19 @@ public class OnlineNetworkClient : MonoBehaviour
 
             RegisterNetworkCallbacks();
 
-            waitConnect =
-                StartCoroutine(
-                    WaitLog());
-
             if (!manager.StartClient())
             {
-                waitConnect = null;
+                LastRelayError = "NetworkManager.StartClient devolvió false para Relay.";
+                CleanupFailedClientStart(manager);
 
                 Debug.LogError(
                     "[OnlineNetworkClient] No se pudo iniciar el cliente Relay.");
 
                 return false;
             }
-
             RegisterMessageHandler();
+
+            waitConnect = StartCoroutine(WaitLog());
 
             Debug.Log(
                 $"[OnlineNetworkClient] Conectando mediante Relay. JoinCode={joinCode}");
@@ -360,19 +494,34 @@ public class OnlineNetworkClient : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogError(
-                "[OnlineNetworkClient] Error uniéndose a Relay: " +
-                ex);
+            LastRelayError = ex.Message;
+            if (generation == relayJoinGeneration)
+                Debug.LogError(
+                    "[OnlineNetworkClient] Error uniéndose a Relay: " +
+                    ex);
 
-            if (manager.IsListening)
-                manager.Shutdown();
+            if (generation == relayJoinGeneration)
+                CleanupFailedClientStart(manager);
 
             return false;
         }
         finally
         {
-            relayConnecting = false;
+            if (generation == relayJoinGeneration)
+                relayConnecting = false;
         }
+    }
+
+    private bool IsRelayJoinCurrent(int generation, GameManager gameManager, NetworkManager manager)
+    {
+        return this != null &&
+               generation == relayJoinGeneration &&
+               relayConnecting &&
+               gameManager != null &&
+               manager != null &&
+               GameManager.Instance == gameManager &&
+               !gameManager.isOnline &&
+               NetworkManager.Singleton == manager;
     }
 
     private void PrepareConnection()
@@ -392,6 +541,22 @@ public class OnlineNetworkClient : MonoBehaviour
         ulong clientId)
     {
         var manager = NetworkManager.Singleton;
+
+        if (LanNetworkSmokeOptions.WasRequested)
+            Debug.Log("[PAVO_LAN_SMOKE] ONLINE_CLIENT_CALLBACK_ENTRY owner=" + GetInstanceID() +
+                " singleton=" + (Instance != null ? Instance.GetInstanceID().ToString() : "missing") +
+                " manager=" + (manager != null ? manager.GetInstanceID().ToString() : "missing") +
+                " isServer=" + (manager != null && manager.IsServer) +
+                " isClient=" + (manager != null && manager.IsClient) +
+                " clientId=" + clientId + " localId=" + (manager != null ? manager.LocalClientId.ToString() : "missing"));
+
+        if (LanNetworkSmokeOptions.Current != null)
+            Debug.Log("[PAVO_LAN_SMOKE] ONLINE_CLIENT_CALLBACK_INVOKED owner=" + GetInstanceID() +
+                " singleton=" + (Instance != null ? Instance.GetInstanceID().ToString() : "missing") +
+                " manager=" + (manager != null ? manager.GetInstanceID().ToString() : "missing") +
+                " isServer=" + (manager != null && manager.IsServer) +
+                " isClient=" + (manager != null && manager.IsClient) +
+                " clientId=" + clientId + " localId=" + (manager != null ? manager.LocalClientId.ToString() : "missing"));
 
         if (manager == null ||
             manager.IsServer ||
@@ -425,7 +590,9 @@ public class OnlineNetworkClient : MonoBehaviour
             VersionCode = gm.VersionCode,
             CmdEnable = gm.LocalPlayerSave.CmdEnable,
             ReCntCode = reconnectCode,
-            Password = pendingPassword
+            Password = pendingPassword,
+            AuthProtocolVersion = OnlineAuthProtocol.CurrentVersion,
+            ReconnectToken = reconnectToken
         };
 
         SendMsg(
@@ -646,31 +813,10 @@ public class OnlineNetworkClient : MonoBehaviour
             if (info == null)
                 return;
 
-            var logPanel =
-                UIManager.Instance?.LogPanel;
-
-            if (logPanel == null)
-            {
-                CloseClient();
-                return;
-            }
-
-            if (LVManager.Instance?.InGame == true)
-            {
-                logPanel.DisplayLog(
-                    "Por favor, inténtelo de nuevo.",
-                    null);
-            }
-            else
-            {
-                logPanel.DisplayLog(
-                    info.msg ?? "",
-                    () =>
-                    {
-                        if (GameManager.Instance?.isOnline == false)
-                            MultiplayerUI.Instance?.OpenJoinCanvas();
-                    });
-            }
+            bool inGame = LVManager.Instance?.InGame == true;
+            ConnectionMessageRequested?.Invoke(
+                inGame ? "Por favor, inténtelo de nuevo." : info.msg ?? "",
+                !inGame);
 
             CloseClient();
             return;
@@ -687,6 +833,9 @@ public class OnlineNetworkClient : MonoBehaviour
             {
                 return;
             }
+
+            if (!string.IsNullOrEmpty(info.ReconnectToken))
+                reconnectToken = info.ReconnectToken;
 
             ConnectSuccess();
 
@@ -793,11 +942,20 @@ public class OnlineNetworkClient : MonoBehaviour
                 LVManager.Instance == null)
                 return;
 
-            reconnectCode =
-                load.ReCntCode;
-
             if (load.LoadType == 0)
             {
+                if (!LoadLVBagValidator.TryValidate(load, out string validationError))
+                {
+                    Debug.LogError(
+                        "[OnlineNetworkClient] Rejected invalid level payload before changing reconnect credentials: " +
+                        validationError);
+                    return;
+                }
+
+                reconnectCode = load.ReCntCode;
+                if (!string.IsNullOrEmpty(load.ReconnectToken))
+                    reconnectToken = load.ReconnectToken;
+
                 LVManager.Instance.StartGame(
                     load,
                     -1);
@@ -987,7 +1145,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
             if (add != null)
             {
-                SeedBank.Instance?.AddCards(
+                seedBankNetworkContext?.AddCards(
                     add.CardTypes,
                     true);
             }
@@ -1024,13 +1182,13 @@ public class OnlineNetworkClient : MonoBehaviour
 
             if (plant == null ||
                 plant.OnlineId <= 0 ||
-                (plant.SPcode != 0 && plant.SPcode != 2) ||
+                (plant.SPcode != 0 && plant.SPcode != 2 && plant.SPcode != 3) ||
                 float.IsNaN(plant.GridPos.x) ||
                 float.IsInfinity(plant.GridPos.x) ||
                 float.IsNaN(plant.GridPos.y) ||
                 float.IsInfinity(plant.GridPos.y) ||
                 PlantManager.Instance == null ||
-                SeedBank.Instance == null ||
+                seedBankNetworkContext == null ||
                 MapManager.Instance == null)
                 return;
 
@@ -1066,10 +1224,11 @@ public class OnlineNetworkClient : MonoBehaviour
                 return;
             }
 
-            if (!SeedBank.Instance.PlantConfirm(
+            int needSun = plant.SPcode == 3 ? -2 : -1;
+            if (!seedBankNetworkContext.PlantConfirm(
                     obj,
                     grid,
-                    -1,
+                    needSun,
                     plant.SPcode,
                     plant.PlacePlayer) &&
                 obj != null)
@@ -1124,7 +1283,7 @@ public class OnlineNetworkClient : MonoBehaviour
             {
                 if (cd.OK)
                 {
-                    SeedBank.Instance?.PlantFailClearCD(
+                    seedBankNetworkContext?.PlantFailClearCD(
                         cd.CardId);
                 }
             }
@@ -1319,7 +1478,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
         if (type == 10)
         {
-            SeedBank.Instance?.ClientSpawnCard(
+            seedBankNetworkContext?.ClientSpawnCard(
                 JsonUtility.FromJson<CardSpawn>(
                     content));
 
@@ -1512,8 +1671,8 @@ public class OnlineNetworkClient : MonoBehaviour
                 PlayerManager.Instance.SunInfinite =
                     cmd.SnInf;
 
-            if (SeedBank.Instance != null)
-                SeedBank.Instance.isNoCD =
+            if (seedBankNetworkContext != null)
+                seedBankNetworkContext.IsNoCooldown =
                     cmd.CdCle;
 
             if (LvItemManager.Instance != null)
@@ -1689,7 +1848,7 @@ public class OnlineNetworkClient : MonoBehaviour
         if (syn.Type == SynItemType.AllItem ||
             syn.Type == SynItemType.Card)
         {
-            SeedBank.Instance?.SynDropCard(syn);
+            seedBankNetworkContext?.SynDropCard(syn);
         }
     }
 
@@ -1741,17 +1900,30 @@ public class OnlineNetworkClient : MonoBehaviour
         }
     }
 
-    private IEnumerator WaitLog()
+    private IEnumerator WaitLog(float timeoutSeconds = -1f)
     {
-        float timer =
-            Time.realtimeSinceStartup;
+        float effectiveTimeout = timeoutSeconds >= 0f ? timeoutSeconds : TransportConnectionTimeoutSeconds;
+        float deadline = Time.realtimeSinceStartup + effectiveTimeout;
+        bool ngoConnected = false;
 
+        // StartCoroutine runs the iterator's first MoveNext before assigning
+        // its returned Coroutine to waitConnect. Do not gate this loop on the
+        // handle; StopWaitConnect is responsible for explicit cancellation.
         while (
-            Time.realtimeSinceStartup - timer <= 15f &&
+            Time.realtimeSinceStartup <= deadline &&
             GameManager.Instance?.isOnline == false &&
-            waitConnect != null &&
             !connectionResponseReceived)
         {
+            NetworkManager manager = NetworkManager.Singleton;
+            if (!ngoConnected && manager != null && manager.IsConnectedClient)
+            {
+                // NGO raises its connected callback only after transport and
+                // scene synchronization. Do not spend the application-auth
+                // response budget while the host is still syncing scenes.
+                ngoConnected = true;
+                deadline = Time.realtimeSinceStartup + ConnectionResponseTimeoutSeconds;
+            }
+
             yield return null;
         }
 
@@ -1766,7 +1938,7 @@ public class OnlineNetworkClient : MonoBehaviour
 
         CloseClient();
 
-        UIManager.Instance?.LogPanel?.Confirm();
+        ConnectionConfirmRequested?.Invoke();
     }
 
     private void ConnectSuccess()
@@ -1793,14 +1965,20 @@ public class OnlineNetworkClient : MonoBehaviour
         gm.isOnline = true;
         onlineCheck = true;
 
-        StartCoroutine(CheckConnect());
-        StartCoroutine(SendHeartbeat());
+        if (Application.isPlaying)
+        {
+            StartCoroutine(CheckConnect());
+            StartCoroutine(SendHeartbeat());
+        }
 
-        MultiplayerUI.Instance?.ConnectSuccess();
+        ConnectionEstablished?.Invoke();
     }
 
     public void CloseClient()
     {
+        relayJoinGeneration++;
+        relayConnecting = false;
+
         var manager =
             NetworkManager.Singleton;
 
@@ -1813,15 +1991,48 @@ public class OnlineNetworkClient : MonoBehaviour
                 2);
 
             isHandOver = true;
-
-            manager.Shutdown();
         }
+
+        StopWaitConnect();
+        UnregisterNetworkCallbacks();
+        UnregisterMessageHandler();
+
+        if (manager != null && manager.IsListening)
+            manager.Shutdown();
 
         needLog = false;
         needLog2 = false;
 
         ConnectOver();
     }
+
+    public void CancelPendingClientJoin()
+    {
+        var manager = NetworkManager.Singleton;
+        bool clientStartPending = manager != null && manager.IsClient &&
+                                  (GameManager.Instance == null || !GameManager.Instance.isOnline);
+        if (!relayConnecting && !clientStartPending)
+            return;
+
+        relayJoinGeneration++;
+        relayConnecting = false;
+
+        StopWaitConnect();
+        UnregisterNetworkCallbacks();
+        UnregisterMessageHandler();
+
+        if (manager != null && manager.IsListening)
+            manager.Shutdown();
+
+        needLog = false;
+        needLog2 = false;
+        isHandOver = false;
+        ConnectOver();
+    }
+
+    // Retain the old entrypoint for any external callers while the session
+    // boundary uses the accurate generic pending-client name.
+    public void CancelRelayJoin() => CancelPendingClientJoin();
 
     public void ReConnectGiveUp()
     {
@@ -1891,9 +2102,25 @@ public class OnlineNetworkClient : MonoBehaviour
         waitConnect = null;
     }
 
+    private void CleanupFailedClientStart(NetworkManager manager)
+    {
+        UnregisterNetworkCallbacks();
+        UnregisterMessageHandler();
+        StopWaitConnect();
+        if (manager != null && manager.IsListening)
+            manager.Shutdown();
+        needLog = false;
+        needLog2 = false;
+        isHandOver = false;
+        onlineCheck = false;
+        connectionResponseReceived = false;
+        ClearPendingPlayerInfo();
+    }
+
     private void ConnectOverDone()
     {
         reconnectCode = 0;
+        reconnectToken = "";
         connectionResponseReceived = false;
 
         ClearPendingPlayerInfo();
@@ -1913,21 +2140,13 @@ public class OnlineNetworkClient : MonoBehaviour
 
         StopAllCoroutines();
 
-        if (UIManager.Instance?.LogPanel == null)
-            return;
-
         if (needLog && needLog2)
         {
-            UIManager.Instance.LogPanel.DisplayLog(
-                "Desconectado del servidor",
-                null);
+            ConnectionMessageRequested?.Invoke("Desconectado del servidor", false);
         }
         else if (needLog)
         {
-            UIManager.Instance.LogPanel.DisplayLog(
-                "La conexión ha caducado.",
-                () =>
-                    MultiplayerUI.Instance?.OpenJoinCanvas());
+            ConnectionMessageRequested?.Invoke("La conexión ha caducado.", true);
         }
     }
 
@@ -1986,21 +2205,6 @@ public class OnlineNetworkClient : MonoBehaviour
             JsonUtility.ToJson(apply),
             1,
             1);
-    }
-
-    public void UpdateCD(
-        int cardID,
-        bool Ok)
-    {
-        SendMsg(
-            JsonUtility.ToJson(
-                new UpdateCardCD
-                {
-                    CardId = cardID,
-                    OK = Ok
-                }),
-            1,
-            8);
     }
 
     public void ClickedSun(
@@ -2084,12 +2288,4 @@ public class OnlineNetworkClient : MonoBehaviour
             6);
     }
 
-    public void SendSlotMBag(
-        SlotMchBag bag)
-    {
-        SendMsg(
-            JsonUtility.ToJson(bag),
-            1,
-            14);
-    }
 }

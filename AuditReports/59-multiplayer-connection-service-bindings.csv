@@ -1,0 +1,6 @@
+﻿owner_component,owner_file_id,property_path,target_component,target_file_id,configuration_value,contract
+MultiplayerUI,196579827,sessionServiceComponent,MultiplayerSessionService,196579833,,IMultiplayerSessionService
+MultiplayerUI,196579827,connectionFeedbackComponent,MultiplayerConnectionFeedbackAdapter,196579835,,IMultiplayerConnectionFeedback
+MultiplayerUI,196579827,codePresentationProvider,UIManager cached Canvas provider,196579832,resolved during UIManager.Awake,IMultiplayerCodePresentation
+UIManager,5764,logPanelPresentationOwner,UIManager cached Canvas provider,,"resolved during UIManager.Awake, including inactive descendants",ILogPanelPresentation
+MultiplayerSessionService,196579833,relayMaxConnections,serialized Relay capacity,,3,int range 1..100 (scene override or component default)

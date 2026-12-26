@@ -1,132 +1,80 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class GobalEffManager : MonoBehaviour
+public class GobalEffManager : MonoBehaviour, IGlobalEffectPresentation
 {
 	public static GobalEffManager Instance;
 
-	public List<Image> EffImages = new List<Image>();
-
-	[SerializeField]
-	private List<GobalEffect> CurrEffects = new List<GobalEffect>();
-
-	private bool RefreshGet;
+	private IGlobalEffectView view;
+	private IReadOnlyList<Image> EffImages => view != null ? view.EffImages : null;
 
 	private void Awake()
 	{
 		Instance = this;
+		IGlobalEffectView[] views = GetComponents<MonoBehaviour>()
+			.OfType<IGlobalEffectView>().ToArray();
+		if (views.Length != 1)
+		{
+			Debug.LogError("[GobalEffManager] Expected exactly one same-object global-effect view provider.", this);
+		}
+		else
+		{
+			view = views[0];
+		}
+		ClearIcons();
 	}
 
-	private void Start()
+	private void OnEnable()
 	{
-		if (EffImages == null)
-			return;
+		GlobalEffectStateRegistry.StateChanged += RefreshPresentation;
+		RefreshPresentation();
+	}
 
-		for (int i = 0; i < EffImages.Count; i++)
-		{
-			if (EffImages[i] != null)
-				EffImages[i].color = new Color(1f, 1f, 1f, 0f);
-		}
+	private void OnDisable()
+	{
+		GlobalEffectStateRegistry.StateChanged -= RefreshPresentation;
+		ClearIcons();
+	}
+
+	private void OnDestroy()
+	{
+		GlobalEffectStateRegistry.StateChanged -= RefreshPresentation;
+		if (Instance == this)
+			Instance = null;
 	}
 
 	public bool IsHaveThisEff(GobalEffect effect)
 	{
-		return CurrEffects.Contains(effect);
+		return GlobalEffectStateRegistry.IsActive(effect);
 	}
 
-	private void AddEff(GobalEffect effect)
+	public void RefreshEffect(IWeatherStateProvider weatherState)
 	{
-		if (!IsHaveThisEff(effect))
-		{
-			RefreshGet = true;
-			CurrEffects.Add(effect);
-			ResetSpeedRate(effect);
-		}
+		GlobalEffectStateRegistry.RefreshFromWeather(weatherState);
 	}
 
-	private void RemoveEff(GobalEffect effect)
+	public void RefreshPresentation()
 	{
-		if (IsHaveThisEff(effect))
-		{
-			RefreshGet = true;
-			CurrEffects.Remove(effect);
-			ResetSpeedRate(effect);
-		}
-	}
-
-	private void ResetSpeedRate(GobalEffect effect)
-	{
-		if (effect == GobalEffect.RainCool &&
-			PlantManager.Instance != null)
-		{
-			PlantManager.Instance.ResetAllSpeedRate();
-		}
-		if (effect == GobalEffect.ZombieHotRestless &&
-			ZombieManager.Instance != null)
-		{
-			ZombieManager.Instance.ResetAllSpeedRate();
-		}
-	}
-
-	public void RefreshEffect()
-	{
-		if (SkyManager.Instance == null ||
-			CameraControl.Instance == null ||
-			MapManager.Instance == null)
-		{
+		ClearIcons();
+		IGlobalEffectState state = GlobalEffectStateRegistry.Current;
+		if (EffImages == null || state == null || state.ActiveEffects == null)
 			return;
-		}
 
-		RefreshGet = false;
-		int rainScale = SkyManager.Instance.RainScale;
-		int snowScale = SkyManager.Instance.SnowScale;
-		int time = SkyManager.Instance.Time;
-		MapBase currMap = CameraControl.Instance.CurrMap;
-		if (currMap == null)
+		IReadOnlyList<GobalEffect> activeEffects = state.ActiveEffects;
+		for (int i = 0; i < activeEffects.Count && i < EffImages.Count; i++)
 		{
-			currMap = MapManager.Instance.GetCurrMap(Vector3.zero);
+			if (EffImages[i] == null)
+				continue;
+
+			EffImages[i].sprite = GetEffIcon(activeEffects[i]);
+			EffImages[i].color = Color.white;
 		}
-		if (currMap == null)
-		{
-			return;
-		}
-		if (rainScale > 0 && currMap.CurrTempt > 10f && currMap.CurrTempt < 20f)
-		{
-			AddEff(GobalEffect.RainCool);
-		}
-		else
-		{
-			RemoveEff(GobalEffect.RainCool);
-		}
-		if (rainScale < 4 && snowScale < 4 && time > 660 && time < 840)
-		{
-			AddEff(GobalEffect.SunTypeIncrease);
-		}
-		else
-		{
-			RemoveEff(GobalEffect.SunTypeIncrease);
-		}
-		if (rainScale < 4 && snowScale < 4 && (time > 1380 || time < 120))
-		{
-			AddEff(GobalEffect.MoonTypeIncrease);
-		}
-		else
-		{
-			RemoveEff(GobalEffect.MoonTypeIncrease);
-		}
-		if (currMap.CurrTempt > 30f)
-		{
-			AddEff(GobalEffect.ZombieHotRestless);
-		}
-		else
-		{
-			RemoveEff(GobalEffect.ZombieHotRestless);
-		}
-		if (!RefreshGet)
-		{
-			return;
-		}
+	}
+
+	private void ClearIcons()
+	{
 		if (EffImages == null)
 			return;
 
@@ -134,14 +82,6 @@ public class GobalEffManager : MonoBehaviour
 		{
 			if (EffImages[i] != null)
 				EffImages[i].color = new Color(1f, 1f, 1f, 0f);
-		}
-		for (int j = 0; j < CurrEffects.Count && j < EffImages.Count; j++)
-		{
-			if (EffImages[j] != null)
-			{
-				EffImages[j].sprite = GetEffIcon(CurrEffects[j]);
-				EffImages[j].color = Color.white;
-			}
 		}
 	}
 

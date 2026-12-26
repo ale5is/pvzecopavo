@@ -155,7 +155,7 @@ public class Pea : BulletBase
 	private void HitEff(bool offset = true)
 	{
 		isHit = true;
-		GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.PeaParticle);
+		GameObject obj = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.PeaParticle);
 		if (offset)
 		{
 			obj.transform.position = base.transform.position + new Vector3(Dirction.normalized.x * Random.Range(0.1f, 0.2f), Dirction.normalized.y * Random.Range(0.1f, 0.2f));

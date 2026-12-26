@@ -1,64 +1,35 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using SaveClass;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class SetPanel : MonoBehaviour
 {
-    [Header("Audio")]
-    public Slider MusicSlider;
-    public Slider SoundSlider;
+    [System.NonSerialized] private ISeedBankSettingsContext seedBankSettingsContext;
+    private IMoreOptionPresentation moreOptionPresentation;
+    private ISetPanelView view;
 
-    [Header("Textos")]
-    public Text ContinueText;
-    public Text ContinueText2;
-    public Text FrameText;
-    public Text ResolutionText;
+    private Slider MusicSlider => view != null ? view.MusicSlider : null;
+    private Slider SoundSlider => view != null ? view.SoundSlider : null;
+    private Text ContinueText => view != null ? view.ContinueText : null;
+    private Text ContinueText2 => view != null ? view.ContinueText2 : null;
+    private GameObject BackMenu => view != null ? view.BackMenu : null;
+    private GameObject Restart => view != null ? view.Restart : null;
+    private GameObject ClientQuit => view != null ? view.ClientQuit : null;
+    private GameObject MoreOption => view != null ? view.MoreOption : null;
+    private Image FullScreen => view != null ? view.FullScreen : null;
+    private Image X2Speed => view != null ? view.X2Speed : null;
 
-    [Header("Opciones de batalla")]
-    public GameObject BackMenu;
-    public GameObject Restart;
-    public GameObject ClientQuit;
-    public GameObject MoreOption;
-
-    [Header("Más opciones")]
-    public GameObject AllMoreOptionPage;
-    public GameObject MOMainPage;
-    public GameObject MOHardPage;
-    public GameObject MOGraphicsPage;
-    public GameObject MOQuickChatPage;
-    public GameObject MOStatisticsPage;
-
-    [Header("Gráficos")]
-    public GameObject GrapNoAndroid;
-    public GameObject FrameDisObj;
-
-    [Header("Indicadores")]
-    public Image RainFogBt;
-    public Image VsyncBt;
     private Image MaximumPerformanceBt;
     private Text MaximumPerformanceText;
-    public Image SunUpBt;
-    public Image NormalSunBt;
-    public Image CdDownBt;
-    public Image LightningBt;
-    public Image SlowSunBt;
-    public Image CardSlectorBt;
-    public Image FrameDisplayBt;
-    public Image OpenQChatBt;
-    public Image FullScreen;
-    public Image X2Speed;
-
-    [Header("Chat rápido")]
-    public InputField QuickChat1;
-    public InputField QuickChat2;
-    public InputField QuickChat3;
 
     [Header("Estado")]
     public bool isOpen;
-    public int FrameType;
-    public bool is1080P;
+    // FrameType 0 is the default 60 FPS profile.
+    public int FrameType = 0;
+    public bool is1080P = true;
     public bool is2xSpeed;
     public bool isVsync;
     public bool isOpenMapFade;
@@ -66,6 +37,12 @@ public class SetPanel : MonoBehaviour
     public bool OpenQuickChat;
 
     private bool isFullScreen;
+    private int resolutionWidth = 1920;
+    private int resolutionHeight = 1080;
+    private readonly List<Vector2Int> availableResolutions = new List<Vector2Int>();
+    private bool resolutionsInitialized;
+    private bool resolutionOptionsForFullscreen;
+    private bool resolutionOptionsForMobile;
     private bool isMaxPerformance;
     private int normalQualityLevel = -1;
     private bool QuickChatLimit;
@@ -80,19 +57,134 @@ public class SetPanel : MonoBehaviour
     private void Awake()
     {
         normalQualityLevel = QualitySettings.GetQualityLevel();
+        MonoBehaviour[] descendants = transform.root.GetComponentsInChildren<MonoBehaviour>(true);
+        for (int i = 0; i < descendants.Length; i++)
+        {
+            IMoreOptionPresentation candidate = descendants[i] as IMoreOptionPresentation;
+            if (candidate == null)
+                continue;
+
+            moreOptionPresentation = candidate;
+            break;
+        }
+
+        ISetPanelView[] views = GetComponents<MonoBehaviour>()
+            .OfType<ISetPanelView>().ToArray();
+        if (views.Length != 1)
+        {
+            Debug.LogError("[SetPanel] Expected exactly one same-object SetPanel view provider.", this);
+        }
+        else
+        {
+            view = views[0];
+        }
+
         CreateMaximumPerformanceControl();
+    }
+
+    private GameObject AllMoreOptionPage => moreOptionPresentation != null ? moreOptionPresentation.AllMoreOptionPage : null;
+    private GameObject MOMainPage => moreOptionPresentation != null ? moreOptionPresentation.MOMainPage : null;
+    private GameObject MOHardPage => moreOptionPresentation != null ? moreOptionPresentation.MOHardPage : null;
+    private GameObject MOGraphicsPage => moreOptionPresentation != null ? moreOptionPresentation.MOGraphicsPage : null;
+    private GameObject MOQuickChatPage => moreOptionPresentation != null ? moreOptionPresentation.MOQuickChatPage : null;
+    private GameObject MOStatisticsPage => moreOptionPresentation != null ? moreOptionPresentation.MOStatisticsPage : null;
+    private GameObject GrapNoAndroid => moreOptionPresentation != null ? moreOptionPresentation.GrapNoAndroid : null;
+    private Text FrameText => moreOptionPresentation != null ? moreOptionPresentation.FrameText : null;
+    private Text ResolutionText => moreOptionPresentation != null ? moreOptionPresentation.ResolutionText : null;
+    private Image RainFogBt => moreOptionPresentation != null ? moreOptionPresentation.RainFogBt : null;
+    private Image VsyncBt => moreOptionPresentation != null ? moreOptionPresentation.VsyncBt : null;
+    private Image SunUpBt => moreOptionPresentation != null ? moreOptionPresentation.SunUpBt : null;
+    private Image NormalSunBt => moreOptionPresentation != null ? moreOptionPresentation.NormalSunBt : null;
+    private Image CdDownBt => moreOptionPresentation != null ? moreOptionPresentation.CdDownBt : null;
+    private Image LightningBt => moreOptionPresentation != null ? moreOptionPresentation.LightningBt : null;
+    private Image SlowSunBt => moreOptionPresentation != null ? moreOptionPresentation.SlowSunBt : null;
+    private Image CardSlectorBt => moreOptionPresentation != null ? moreOptionPresentation.CardSlectorBt : null;
+    private Image FrameDisplayBt => moreOptionPresentation != null ? moreOptionPresentation.FrameDisplayBt : null;
+    private Image OpenQChatBt => moreOptionPresentation != null ? moreOptionPresentation.OpenQChatBt : null;
+    private InputField QuickChat1 => moreOptionPresentation != null ? moreOptionPresentation.QuickChat1 : null;
+    private InputField QuickChat2 => moreOptionPresentation != null ? moreOptionPresentation.QuickChat2 : null;
+    private InputField QuickChat3 => moreOptionPresentation != null ? moreOptionPresentation.QuickChat3 : null;
+
+    public void SetQuickChatGroupActive(bool active)
+    {
+        GameObject quickChatPage = MOQuickChatPage;
+        if (quickChatPage != null)
+            quickChatPage.SetActive(active);
+    }
+
+    public bool TryGetQuickChatText(int slot, out string text)
+    {
+        switch (slot)
+        {
+            case 1:
+                if (QuickChat1 != null)
+                {
+                    text = QuickChat1.text;
+                    return true;
+                }
+                break;
+            case 2:
+                if (QuickChat2 != null)
+                {
+                    text = QuickChat2.text;
+                    return true;
+                }
+                break;
+            case 3:
+                if (QuickChat3 != null)
+                {
+                    text = QuickChat3.text;
+                    return true;
+                }
+                break;
+        }
+
+        text = null;
+        return false;
+    }
+
+    public void BindSeedBankSettingsContext(ISeedBankSettingsContext context)
+    {
+        seedBankSettingsContext = context;
+    }
+
+    public void UnbindSeedBankSettingsContext(ISeedBankSettingsContext context)
+    {
+        if (ReferenceEquals(seedBankSettingsContext, context))
+            seedBankSettingsContext = null;
     }
 
     private void Start()
     {
-        if (GameManager.Instance != null &&
-            GameManager.Instance.isAndroid &&
-            GrapNoAndroid != null)
+        if (IsMobileResolutionPlatform())
         {
-            GrapNoAndroid.SetActive(false);
+            if (FullScreen != null)
+                FullScreen.gameObject.SetActive(false);
         }
 
+        ApplyStartupResolution();
+
+        // Apply the default (or already loaded) frame-rate preference even
+        // when the user has never created a settings file.
+        QualitySettings.vSyncCount = isVsync ? 1 : 0;
+        Application.targetFrameRate = SetFrameType(FrameType);
+
         RefreshMaximumPerformanceUI();
+    }
+
+    public void SyncFullScreenState()
+    {
+        // Unity handles Alt+Enter in the standalone player. Keep the settings
+        // state and its toggle synchronized with that native mode change.
+        if (IsMobileResolutionPlatform())
+            return;
+
+        bool actualFullScreen = Screen.fullScreen;
+        if (isFullScreen == actualFullScreen)
+            return;
+
+        isFullScreen = actualFullScreen;
+        SetCheck(FullScreen, isFullScreen);
     }
 
     private void CreateMaximumPerformanceControl()
@@ -404,6 +496,8 @@ public class SetPanel : MonoBehaviour
 
         isFullScreen = save.isFullScreen;
         is1080P = save.isF1080P;
+        resolutionWidth = save.resolutionWidth > 0 ? save.resolutionWidth : (is1080P ? 1920 : 1280);
+        resolutionHeight = save.resolutionHeight > 0 ? save.resolutionHeight : (is1080P ? 1080 : 720);
         isVsync = save.isVsync;
         FrameType = save.FrameType;
         isDisFrame = save.isDisFrame;
@@ -433,71 +527,34 @@ public class SetPanel : MonoBehaviour
 
         if (SkyManager.Instance != null)
             SkyManager.Instance.isRainFog = save.isRainFog;
-        if (SeedBank.Instance != null)
-            SeedBank.Instance.CardSelector = save.isCardSelector;
+        if (seedBankSettingsContext != null)
+            seedBankSettingsContext.CardSelector = save.isCardSelector;
 
         SetCheck(FullScreen, isFullScreen);
         SetCheck(VsyncBt, isVsync);
         RefreshMaximumPerformanceUI();
         SetCheck(RainFogBt, SkyManager.Instance != null && SkyManager.Instance.isRainFog);
         SetCheck(FrameDisplayBt, isDisFrame);
-        SetCheck(CardSlectorBt, SeedBank.Instance != null && SeedBank.Instance.CardSelector);
+        SetCheck(CardSlectorBt, seedBankSettingsContext != null && seedBankSettingsContext.CardSelector);
 
         QualitySettings.vSyncCount = isVsync ? 1 : 0;
         Application.targetFrameRate = SetFrameType(FrameType);
 
-        if (GameManager.Instance != null && !GameManager.Instance.isAndroid)
+        if (IsMobileResolutionPlatform() || (GameManager.Instance != null && !GameManager.Instance.isAndroid))
             ApplyResolution();
 
-        if (FrameDisObj != null)
-            FrameDisObj.SetActive(isDisFrame);
+        if (UIManager.Instance != null)
+            UIManager.Instance.SetFrameDisplayVisible(isDisFrame);
     }
 
     private int SetFrameType(int frameType)
     {
-        int fps;
-
-        switch (frameType)
-        {
-            case 0:
-                fps = 60;
-                break;
-
-            case 1:
-                fps = 120;
-                break;
-
-            case 2:
-                fps = 160;
-                break;
-
-            case 3:
-                fps = 320;
-                break;
-
-            case 4:
-                fps = -1;
-                break;
-
-            case 5:
-                fps = 30;
-                break;
-
-            default:
-                FrameType = 0;
-                fps = 60;
-                break;
-        }
-
+        FrameRateOption option = FrameRateCatalog.Resolve(frameType);
+        FrameType = option.FrameType;
         if (FrameText != null)
-        {
-            FrameText.text =
-                fps == -1
-                    ? "Sin límite"
-                    : fps.ToString();
-        }
+            FrameText.text = option.Label;
 
-        return fps;
+        return option.TargetFrameRate;
     }
 
     public void RestartScene()
@@ -505,11 +562,11 @@ public class SetPanel : MonoBehaviour
         if (GameManager.Instance == null ||
             GameManager.Instance.isClient ||
             UIManager.Instance == null ||
-            UIManager.Instance.ConfirmPanel == null ||
+            UIManager.Instance.ConfirmPanelPresentation == null ||
             LVManager.Instance == null)
             return;
 
-        UIManager.Instance.ConfirmPanel.InitEvent(
+        UIManager.Instance.ConfirmPanelPresentation.InitEvent(
             () =>
             {
                 Time.timeScale = 1f;
@@ -532,7 +589,7 @@ public class SetPanel : MonoBehaviour
         if (GameManager.Instance == null ||
             GameManager.Instance.isClient ||
             UIManager.Instance == null ||
-            UIManager.Instance.ConfirmPanel == null ||
+            UIManager.Instance.ConfirmPanelPresentation == null ||
             LVManager.Instance == null)
             return;
 
@@ -541,7 +598,7 @@ public class SetPanel : MonoBehaviour
         if (LVManager.Instance.GameIsStart)
             warn = "*Esta versión no puede guardar el progreso actual*";
 
-        UIManager.Instance.ConfirmPanel.InitEvent(
+        UIManager.Instance.ConfirmPanelPresentation.InitEvent(
             () =>
             {
                 Time.timeScale = 1f;
@@ -700,11 +757,12 @@ public class SetPanel : MonoBehaviour
         if (bools == null) bools = new List<bool>();
         if (chats == null) chats = new List<string>();
 
-        if (bools.Count > 0 && GobalLight.Instance != null)
-            GobalLight.Instance.LightingNotDark = bools[0];
+        IGlobalLightContext globalLightContext = GlobalLightContextRegistry.Current;
+        if (bools.Count > 0 && globalLightContext != null)
+            globalLightContext.LightingNotDark = bools[0];
 
-        if (bools.Count > 1 && SeedBank.Instance != null)
-            SeedBank.Instance.IsCdDown = bools[1];
+        if (bools.Count > 1 && seedBankSettingsContext != null)
+            seedBankSettingsContext.IsCooldownDown = bools[1];
 
         if (bools.Count > 2 && PlayerManager.Instance != null)
             PlayerManager.Instance.NormalSunUp = bools[2];
@@ -715,8 +773,8 @@ public class SetPanel : MonoBehaviour
         if (bools.Count > 4 && SkyManager.Instance != null)
             SkyManager.Instance.SlowSunAutoCollect = bools[4];
 
-        SetCheck(CdDownBt, SeedBank.Instance != null && SeedBank.Instance.IsCdDown);
-        SetCheck(LightningBt, GobalLight.Instance != null && GobalLight.Instance.LightingNotDark);
+        SetCheck(CdDownBt, seedBankSettingsContext != null && seedBankSettingsContext.IsCooldownDown);
+        SetCheck(LightningBt, globalLightContext != null && globalLightContext.LightingNotDark);
         SetCheck(NormalSunBt, PlayerManager.Instance != null && PlayerManager.Instance.NormalSunUp);
         SetCheck(SunUpBt, PlayerManager.Instance != null && PlayerManager.Instance.GetSunUp);
         SetCheck(SlowSunBt, SkyManager.Instance != null && SkyManager.Instance.SlowSunAutoCollect);
@@ -734,21 +792,22 @@ public class SetPanel : MonoBehaviour
 
     public void CDDownBtn()
     {
-        if (SeedBank.Instance == null)
+        if (seedBankSettingsContext == null)
             return;
 
-        SeedBank.Instance.IsCdDown = !SeedBank.Instance.IsCdDown;
-        SetCheck(CdDownBt, SeedBank.Instance.IsCdDown);
+        seedBankSettingsContext.IsCooldownDown = !seedBankSettingsContext.IsCooldownDown;
+        SetCheck(CdDownBt, seedBankSettingsContext.IsCooldownDown);
         PlayButtonSound();
     }
 
     public void LightningBtn()
     {
-        if (GobalLight.Instance == null)
+        IGlobalLightContext globalLightContext = GlobalLightContextRegistry.Current;
+        if (globalLightContext == null)
             return;
 
-        GobalLight.Instance.LightingNotDark = !GobalLight.Instance.LightingNotDark;
-        SetCheck(LightningBt, GobalLight.Instance.LightingNotDark);
+        globalLightContext.LightingNotDark = !globalLightContext.LightingNotDark;
+        SetCheck(LightningBt, globalLightContext.LightingNotDark);
         PlayButtonSound();
     }
 
@@ -832,58 +891,132 @@ public class SetPanel : MonoBehaviour
 
     public void ResolutionUpBtn()
     {
-        ChangeResolution();
+        ChangeResolution(1);
     }
 
     public void ResolutionDownBtn()
     {
-        ChangeResolution();
+        ChangeResolution(-1);
     }
 
-    private void ChangeResolution()
+    private void ChangeResolution(int direction)
     {
-        is1080P = !is1080P;
+        EnsureResolutionOptions();
+        if (availableResolutions.Count == 0)
+            return;
 
-        if (GameManager.Instance != null && !GameManager.Instance.isAndroid)
+        if (!DisplayResolutionOptionsCatalog.TryCycle(
+            availableResolutions,
+            resolutionWidth,
+            resolutionHeight,
+            direction,
+            out Vector2Int selected))
+            return;
+        resolutionWidth = selected.x;
+        resolutionHeight = selected.y;
+        is1080P = resolutionWidth == 1920 && resolutionHeight == 1080;
+
+        if (IsMobileResolutionPlatform() || (GameManager.Instance != null && !GameManager.Instance.isAndroid))
             ApplyResolution();
+
+        if (GameManager.Instance != null)
+            GameManager.Instance.SaveSetting();
 
         PlayButtonSound();
     }
 
+    private void EnsureResolutionOptions()
+    {
+        bool mobile = IsMobileResolutionPlatform();
+        if (resolutionsInitialized &&
+            resolutionOptionsForFullscreen == isFullScreen &&
+            resolutionOptionsForMobile == mobile)
+            return;
+
+        resolutionsInitialized = true;
+        resolutionOptionsForFullscreen = isFullScreen;
+        resolutionOptionsForMobile = mobile;
+        DisplayResolutionOptionsCatalog.Build(
+            availableResolutions,
+            mobile,
+            isFullScreen,
+            Screen.resolutions,
+            new Vector2Int(Screen.currentResolution.width, Screen.currentResolution.height),
+            Screen.currentResolution.width,
+            Screen.currentResolution.height);
+    }
+
     private void ApplyResolution()
     {
-        int width = is1080P ? 1920 : 1280;
-        int height = is1080P ? 1080 : 720;
+        EnsureResolutionOptions();
+
+        if (IsMobileResolutionPlatform() && (resolutionWidth <= 0 || resolutionHeight <= 0))
+        {
+            resolutionWidth = MobileDisplayResolution.ReferenceWidth;
+            resolutionHeight = MobileDisplayResolution.ReferenceHeight;
+        }
+
+        if (availableResolutions.Count > 0 &&
+            DisplayResolutionOptionsCatalog.FindIndex(availableResolutions, resolutionWidth, resolutionHeight) < 0)
+        {
+            int closestIndex = DisplayResolutionOptionsCatalog.FindClosestIndex(
+                availableResolutions, resolutionWidth, resolutionHeight);
+            Vector2Int fallback = availableResolutions[closestIndex];
+            resolutionWidth = fallback.x;
+            resolutionHeight = fallback.y;
+        }
+
+        int width = resolutionWidth > 0 ? resolutionWidth : 1920;
+        int height = resolutionHeight > 0 ? resolutionHeight : 1080;
+        is1080P = width == 1920 && height == 1080;
+
+        if (IsMobileResolutionPlatform())
+        {
+            if (!MobileDisplayResolution.TryApply(width, height, out string error))
+                Debug.LogError("[SetPanel] " + error, this);
+
+            if (ResolutionText != null)
+                ResolutionText.text = MobileDisplayResolution.FormatLabel(
+                    MobileDisplayResolution.GetRenderScale(width, height));
+            return;
+        }
 
         Screen.SetResolution(
             width,
             height,
-            isFullScreen
+            isFullScreen ? FullScreenMode.ExclusiveFullScreen : FullScreenMode.Windowed
         );
 
         if (ResolutionText != null)
         {
-            ResolutionText.text =
-                width + "*" + height;
+            ResolutionText.text = width + " × " + height;
         }
+    }
+
+    public int ResolutionWidth => resolutionWidth;
+    public int ResolutionHeight => resolutionHeight;
+
+    public void ApplyStartupResolution()
+    {
+        ApplyResolution();
     }
 
     public void FrameDisplayBtn()
     {
         isDisFrame = !isDisFrame;
-        if (FrameDisObj != null)
-            FrameDisObj.SetActive(isDisFrame);
+        if (UIManager.Instance != null)
+            UIManager.Instance.SetFrameDisplayVisible(isDisFrame);
         SetCheck(FrameDisplayBt, isDisFrame);
         PlayButtonSound();
     }
 
     public void CardSlectorBtn()
     {
-        if (SeedBank.Instance == null)
+        if (seedBankSettingsContext == null)
             return;
 
-        SeedBank.Instance.CardSelector = !SeedBank.Instance.CardSelector;
-        SetCheck(CardSlectorBt, SeedBank.Instance.CardSelector);
+        seedBankSettingsContext.CardSelector = !seedBankSettingsContext.CardSelector;
+        SetCheck(CardSlectorBt, seedBankSettingsContext.CardSelector);
         PlayButtonSound();
     }
 
@@ -906,29 +1039,25 @@ public class SetPanel : MonoBehaviour
 
     public void FullScreenButton()
     {
-        isFullScreen = !isFullScreen;
+        if (IsMobileResolutionPlatform())
+            return;
+
+        isFullScreen = !Screen.fullScreen;
 
         SetCheck(
             FullScreen,
             isFullScreen
         );
 
-        if (isFullScreen)
-        {
-            Screen.SetResolution(
-                1920,
-                1080,
-                true
-            );
-        }
-        else
-        {
-            ApplyResolution();
-        }
-
-        Screen.fullScreen = isFullScreen;
+        ApplyResolution();
 
         PlayButtonSound();
+    }
+
+    private static bool IsMobileResolutionPlatform()
+    {
+        return Application.isMobilePlatform ||
+               (GameManager.Instance != null && GameManager.Instance.isAndroid);
     }
 
     public void XSpeedButton()

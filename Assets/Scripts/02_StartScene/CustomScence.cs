@@ -8,14 +8,24 @@ public class CustomScence : MonoBehaviour
 
 	public Transform Selector;
 
-	public CustomMapPanel mapPanel;
+    public CustomMapPanel mapPanel => CustomContentPanelRegistry.Current != null
+        ? CustomContentPanelRegistry.Current.MapPanel
+        : null;
 
-	public CustomLevelPanel levelPanel;
+    public CustomLevelPanel levelPanel => CustomContentPanelRegistry.Current != null
+        ? CustomContentPanelRegistry.Current.LevelPanel
+        : null;
 
 	private void Awake()
 	{
 		Instance = this;
 	}
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
 
 	private void Start()
 	{

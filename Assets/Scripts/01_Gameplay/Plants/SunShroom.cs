@@ -97,7 +97,7 @@ public class SunShroom : PlantBase
 	private void InstantiateSun()
 	{
 		float num = 0f;
-		if (GobalEffManager.Instance.IsHaveThisEff(GobalEffect.MoonTypeIncrease))
+		if (GlobalEffectStateRegistry.IsActive(GobalEffect.MoonTypeIncrease))
 		{
 			num = 5f;
 		}

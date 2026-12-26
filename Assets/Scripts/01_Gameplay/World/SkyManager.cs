@@ -3,11 +3,16 @@ using System.Collections.Generic;
 using SocketSave;
 using UnityEngine;
 
-public class SkyManager : MonoBehaviour
+public partial class SkyManager : MonoBehaviour, IWeatherStateProvider, IMapFocusWorldState
 {
     private int onlineSunId;
 
     public static SkyManager Instance;
+
+    [Header("Runtime hierarchy")]
+    [Tooltip("Shared parent for sky suns and other transient world objects spawned during a level.")]
+    [SerializeField] private Transform runtimeObjectsRoot;
+    public Transform RuntimeObjectsRoot => runtimeObjectsRoot != null ? runtimeObjectsRoot : transform;
 
     private readonly List<Sun> sunList = new List<Sun>();
 
@@ -18,33 +23,31 @@ public class SkyManager : MonoBehaviour
     private Coroutine SnowChangeCoroutine;
     private Coroutine HailChangeCoroutine;
 
-    [Header("Managers")]
-    [SerializeField] private GameManager gameManager;
-    [SerializeField] private StatsManager statsManager;
-    [SerializeField] private LVManager lvManager;
-    [SerializeField] private LV lv;
-    [SerializeField] private AudioManager audioManager;
-    public Timetable timetable;
-    [SerializeField] private GobalEffManager gobalEffManager;
-    [SerializeField] private MapManager mapManager;
-    [SerializeField] private GobalLight gobalLight;
-    [SerializeField] private LvItemManager lvItemManager;
-    [SerializeField] private OnlineNetworkServer socketServer;
-    [SerializeField] private PlantManager plantManager;
+    private GameManager gameManager => GameManager.Instance;
+    private LVManager lvManager => LVManager.Instance;
+    private LV lv => LV.Instance;
+    private ISkyWeatherAudioCommands WeatherAudio => AudioManager.Instance;
+    private IWeatherPresentation WeatherPresentation => WeatherPresentationRegistry.Current;
 
-    [SerializeField] private SpectatorList spectatorList;
-    [SerializeField] private PvPSelector pvpSelector;
-    public Lightning lightning;
+    private MapManager mapManager => MapManager.Instance;
+    private LvItemManager lvItemManager => LvItemManager.Instance;
+    private ISkyManagerNetworkCommands NetworkCommands => OnlineNetworkServer.Instance;
+    private IPlantWeatherEffects PlantWeatherEffects => PlantWeatherEffectsRegistry.Current;
 
-    public GameObject NormalLightning;
+    private ISkySpectatorState SpectatorState => SpectatorList.Instance;
+    private IPvpTeamResolver PvpTeams => SkyManagerGameplayPortsRegistry.Current;
 
-    public SpriteRenderer ScrollFog;
+    public Lightning lightning => WorldLightingPresentationRegistry.Current?.Lightning;
 
-    public ParticleSystem RainParticle;
+    private GameObject NormalLightning => WeatherWorldPresentationRegistry.Current?.NormalLightning;
 
-    public ParticleSystem SnowParticle;
+    private SpriteRenderer ScrollFog => WeatherWorldPresentationRegistry.Current?.ScrollFog;
 
-    public ParticleSystem HailParticle;
+    private ParticleSystem RainParticle => WeatherWorldPresentationRegistry.Current?.RainParticle;
+
+    private ParticleSystem SnowParticle => WeatherWorldPresentationRegistry.Current?.SnowParticle;
+
+    private ParticleSystem HailParticle => WeatherWorldPresentationRegistry.Current?.HailParticle;
 
     public bool DayLightCycle;
 
@@ -89,18 +92,17 @@ public class SkyManager : MonoBehaviour
                 num = time;
             }
 
-            if (statsManager != null)
-                statsManager.AddStatsNum(StatsEnum.GameTime);
+            StatsRecorder.AddStatsNum(StatsEnum.GameTime);
 
             if (lvManager != null && lvManager.GameIsStart && lv != null)
             {
                 if (GetIsDay(time) && !GetIsDay(num))
                 {
-                    if (audioManager != null) audioManager.FadeBgAndPlayNew(lv.NightBgm);
+                    WeatherAudio?.FadeBgAndPlayNew(lv.NightBgm);
                 }
                 else if (!GetIsDay(time) && GetIsDay(num))
                 {
-                    if (audioManager != null) audioManager.FadeBgAndPlayNew(lv.DayBgm);
+                    WeatherAudio?.FadeBgAndPlayNew(lv.DayBgm);
                 }
             }
 
@@ -111,11 +113,9 @@ public class SkyManager : MonoBehaviour
                 time = 0;
             }
 
-            if (timetable != null)
-                timetable.UpdateTime(Time);
+            WeatherPresentation?.UpdateTime(Time);
 
-            if (gobalEffManager != null)
-                gobalEffManager.RefreshEffect();
+            RefreshGlobalEffects();
 
             if (!isClient && lv != null && lvManager != null)
             {
@@ -133,8 +133,7 @@ public class SkyManager : MonoBehaviour
                     {
                         PlayWeather(lv.LoadWeathers[0]);
                         MyTool.MoveFirstToLast(lv.LoadWeathers);
-                        if (timetable != null)
-                            timetable.UpdateWeatherReport();
+                        WeatherPresentation?.UpdateWeatherReport();
                     }
                 }
 
@@ -157,21 +156,21 @@ public class SkyManager : MonoBehaviour
                 }
             }
 
-            if (gobalLight != null)
-                gobalLight.TimeChange();
+            GlobalLightContextRegistry.Current?.TimeChange();
 
             UpdateWind();
 
+            Lightning lightningPresentation = lightning;
             if (IsThunder && !isClient &&
                 mapManager != null && mapManager.mapList != null &&
-                mapManager.mapList.Count > 0 && lvItemManager != null && lightning != null)
+                mapManager.mapList.Count > 0 && lvItemManager != null && lightningPresentation != null)
             {
                 if (canLightning &&
                     (Random.Range(0, 15) > 13 || LightningTime > 5))
                 {
                     LightningTime = 0;
 
-                    lightning.gameObject.SetActive(true);
+                    lightningPresentation.gameObject.SetActive(true);
 
                     Grid grid = mapManager.GetRandomGrid();
 
@@ -268,7 +267,7 @@ public class SkyManager : MonoBehaviour
                         }
                     }
 
-                    lightning.LightGrid(grid, plantBase);
+                    lightningPresentation.LightGrid(grid, plantBase);
 
                     StartCoroutine(WaitLightning());
 
@@ -279,7 +278,7 @@ public class SkyManager : MonoBehaviour
 
                         lightingSpawn.Pos = grid.Position;
 
-                        socketServer.SpawnLightning(
+                        NetworkCommands?.SpawnLightning(
                             lightingSpawn
                         );
                     }
@@ -309,6 +308,22 @@ public class SkyManager : MonoBehaviour
         }
     }
 
+    public bool TryGetCurrentTemperature(out float temperature)
+    {
+        MapBase currentMap = MapFocusRegistry.FocusedMap;
+        if (currentMap == null && mapManager != null)
+            currentMap = mapManager.GetCurrMap(Vector3.zero);
+
+        if (currentMap == null)
+        {
+            temperature = 0f;
+            return false;
+        }
+
+        temperature = currentMap.CurrTempt;
+        return true;
+    }
+
     public int OnlineSunId
     {
         get
@@ -332,8 +347,7 @@ public class SkyManager : MonoBehaviour
         {
             rainScale = value;
 
-            if (timetable != null)
-                timetable.UpdateWeather();
+            WeatherPresentation?.UpdateWeather();
 
             if (mapManager != null && mapManager.mapList != null)
             {
@@ -360,13 +374,11 @@ public class SkyManager : MonoBehaviour
 
                 canLightning = true;
 
-                if (gobalLight != null)
-                    gobalLight.ThunderChange();
+                GlobalLightContextRegistry.Current?.ThunderChange();
 
-                if (timetable != null)
-                    timetable.UpdateWeather();
+                WeatherPresentation?.UpdateWeather();
 
-                if (gameManager != null && gameManager.isServer && socketServer != null)
+                if (gameManager != null && gameManager.isServer && NetworkCommands != null)
                 {
                     WeatherChange weatherChange =
                         new WeatherChange();
@@ -380,7 +392,7 @@ public class SkyManager : MonoBehaviour
                     weatherChange.isTud =
                         IsThunder;
 
-                    socketServer.SendWeatherCmd(
+                    NetworkCommands.SendWeatherCmd(
                         weatherChange
                     );
                 }
@@ -398,8 +410,7 @@ public class SkyManager : MonoBehaviour
         {
             snowScale = value;
 
-            if (timetable != null)
-                timetable.UpdateWeather();
+            WeatherPresentation?.UpdateWeather();
 
             if (mapManager != null && mapManager.mapList != null)
             {
@@ -436,7 +447,7 @@ public class SkyManager : MonoBehaviour
 
                 if (gameManager != null &&
                     gameManager.isServer &&
-                    socketServer != null)
+                    NetworkCommands != null)
                 {
                     WeatherChange weatherChange =
                         new WeatherChange();
@@ -450,7 +461,7 @@ public class SkyManager : MonoBehaviour
                     weatherChange.isTud =
                         WindTowardRight;
 
-                    socketServer.SendWeatherCmd(
+                    NetworkCommands.SendWeatherCmd(
                         weatherChange
                     );
                 }
@@ -480,8 +491,7 @@ public class SkyManager : MonoBehaviour
         {
             hailScale = value;
 
-            if (timetable != null)
-                timetable.UpdateWeather();
+            WeatherPresentation?.UpdateWeather();
 
             if (mapManager != null && mapManager.mapList != null)
             {
@@ -499,11 +509,67 @@ public class SkyManager : MonoBehaviour
         Instance = this;
     }
 
+    private void OnEnable()
+    {
+        Instance = this;
+        WeatherStateRegistry.Register(this);
+        MapFocusRegistry.RegisterWorldState(this);
+        WeatherWorldPresentationRegistry.Changed += HandleWeatherWorldPresentationChanged;
+        BindWeatherParticleModules();
+    }
+
+    private void OnDisable()
+    {
+        WeatherWorldPresentationRegistry.Changed -= HandleWeatherWorldPresentationChanged;
+        WeatherStateRegistry.Unregister(this);
+        MapFocusRegistry.UnregisterWorldState(this);
+        if (Instance == this)
+            Instance = null;
+    }
+
+    private void HandleWeatherWorldPresentationChanged()
+    {
+        BindWeatherParticleModules();
+        if (WeatherWorldPresentationRegistry.Current != null &&
+            WeatherWorldPresentationRegistry.Current.IsReady)
+        {
+            RefreshPerformanceWeatherParticles();
+        }
+    }
+
+    private void BindWeatherParticleModules()
+    {
+        if (RainParticle != null)
+            RainEmissionModule = RainParticle.emission;
+        if (SnowParticle != null)
+            SnowEmissionModule = SnowParticle.emission;
+        if (HailParticle != null)
+            HailEmissionModule = HailParticle.emission;
+    }
+
+    public void UpdateWeatherReport()
+    {
+        WeatherPresentation?.UpdateWeatherReport();
+    }
+
+    public void RefreshGlobalEffects()
+    {
+        GlobalEffectStateRegistry.RefreshFromWeather(this);
+    }
+
+    public void OnFocusedMapChanged()
+    {
+        RefreshGlobalEffects();
+        clickedSunNum = 0;
+    }
+
     private void Start()
     {
         DayLightCycle = true;
         canLightning = true;
         SunAutoCollect = false;
+
+        BindWeatherParticleModules();
 
         if (RainParticle != null)
         {
@@ -526,20 +592,17 @@ public class SkyManager : MonoBehaviour
                 new ParticleSystem.MinMaxCurve(0f);
         }
 
-        if (audioManager != null &&
-            audioManager.weatherAudio != null)
-        {
-            audioManager.weatherAudio.enabled = false;
-        }
+        WeatherAudio?.DisableWeatherAudio();
 
         PerformanceMode.RefreshScene();
     }
 
     public void RefreshPerformanceWeatherParticles()
     {
+        BindWeatherParticleModules();
+
         if (RainParticle != null)
         {
-            RainEmissionModule = RainParticle.emission;
             int rainRate = HailScale > 0
                 ? HailScale * 20
                 : RainScale * 30;
@@ -549,7 +612,6 @@ public class SkyManager : MonoBehaviour
 
         if (SnowParticle != null)
         {
-            SnowEmissionModule = SnowParticle.emission;
             SnowEmissionModule.rateOverTime =
                 new ParticleSystem.MinMaxCurve(
                     Mathf.Max(0, (SnowScale - 1) * 30)
@@ -558,7 +620,6 @@ public class SkyManager : MonoBehaviour
 
         if (HailParticle != null)
         {
-            HailEmissionModule = HailParticle.emission;
             int hailRate = HailScale > 0
                 ? HailScale * 30 + 100
                 : 0;
@@ -605,11 +666,11 @@ public class SkyManager : MonoBehaviour
                 if (!gameManager.isClient)
                     Time++;
 
-                if (gameManager.isServer && socketServer != null)
+                if (gameManager.isServer && NetworkCommands != null)
                 {
                     TimeCmd timeCmd = new TimeCmd();
                     timeCmd.time = Time;
-                    socketServer.SendTimeCmd(timeCmd);
+                    NetworkCommands.SendTimeCmd(timeCmd);
                 }
             }
 
@@ -678,7 +739,7 @@ public class SkyManager : MonoBehaviour
                 }
             }
 
-            if (gameManager.isServer && socketServer != null)
+            if (gameManager.isServer && NetworkCommands != null)
             {
                 WeatherChange weatherChange =
                     new WeatherChange();
@@ -692,7 +753,7 @@ public class SkyManager : MonoBehaviour
                 weatherChange.isTud =
                     WindTowardRight;
 
-                socketServer.SendWeatherCmd(
+                NetworkCommands.SendWeatherCmd(
                     weatherChange
                 );
             }
@@ -701,8 +762,7 @@ public class SkyManager : MonoBehaviour
 
     private void WindScaleReSet()
     {
-        if (timetable != null)
-            timetable.UpdateWeather();
+        WeatherPresentation?.UpdateWeather();
 
         if (mapManager != null && mapManager.mapList != null)
         {
@@ -713,13 +773,11 @@ public class SkyManager : MonoBehaviour
             }
         }
 
-        if (audioManager != null)
-        {
-            audioManager.SetWindVolume(
-                WindScale > 0,
-                needFade: true
-            );
-        }
+        WeatherAudio?.SetWindVolume(
+            WindScale > 0,
+            true,
+            WindScale
+        );
     }
 
     public void AffectWind(
@@ -816,7 +874,7 @@ public class SkyManager : MonoBehaviour
 
                 if (Random.Range(0, 2) == 0)
                 {
-                    audioManager.PlayEFAudio(
+                    WeatherAudio?.PlayEFAudio(
                         gameManager.AudioConf.Thunder3,
                         transform.position,
                         isAll: true
@@ -824,7 +882,7 @@ public class SkyManager : MonoBehaviour
                 }
                 else
                 {
-                    audioManager.PlayEFAudio(
+                    WeatherAudio?.PlayEFAudio(
                         gameManager.AudioConf.Thunder4,
                         transform.position,
                         isAll: true
@@ -842,39 +900,30 @@ public class SkyManager : MonoBehaviour
 
     private IEnumerator NormalLightningLight()
     {
-        NormalLightning.SetActive(true);
+        GameObject lightning = NormalLightning;
+        if (lightning == null)
+            yield break;
+
+        lightning.SetActive(true);
 
         yield return new WaitForSeconds(0.8f);
 
-        NormalLightning.SetActive(false);
+        if (lightning == null) yield break;
+        lightning.SetActive(false);
 
         yield return new WaitForSeconds(0.6f);
 
-        NormalLightning.SetActive(true);
+        if (lightning == null) yield break;
+        lightning.SetActive(true);
 
         yield return new WaitForSeconds(0.6f);
 
-        NormalLightning.SetActive(false);
+        if (lightning != null) lightning.SetActive(false);
     }
 
     public int GetWeatherTempt()
     {
-        if (RainScale > 0)
-        {
-            return -RainScale;
-        }
-
-        if (SnowScale > 0)
-        {
-            return -SnowScale - 10;
-        }
-
-        if (HailScale > 0)
-        {
-            return -HailScale / 2;
-        }
-
-        return 0;
+        return SkyWeatherPolicy.GetTemperatureContribution(RainScale, SnowScale, HailScale);
     }
 
     public void SetRainScale(
@@ -887,11 +936,13 @@ public class SkyManager : MonoBehaviour
         if (gameManager == null || lvManager == null)
             return;
 
-        if (RainParticle == null || audioManager == null)
+        if (RainParticle == null || WeatherAudio == null)
         {
             Debug.LogWarning("[SkyManager] Rain cannot be changed because its particle or audio reference is missing.");
             return;
         }
+
+        BindWeatherParticleModules();
 
         if (scale == RainScale ||
             (!synClient &&
@@ -934,9 +985,10 @@ public class SkyManager : MonoBehaviour
                 .SetActive(true);
         }
 
-        audioManager.SetRainVolume(
+        WeatherAudio.SetRainVolume(
             scale > 0,
-            !isDirect
+            !isDirect,
+            RainScale
         );
 
         if (isDirect)
@@ -984,10 +1036,9 @@ public class SkyManager : MonoBehaviour
 
         WindScaleReSet();
 
-        if (gobalLight != null)
-            gobalLight.RainScaleChange(!isDirect);
+        GlobalLightContextRegistry.Current?.RainScaleChange(!isDirect);
 
-        if (gameManager.isServer && socketServer != null)
+        if (gameManager.isServer && NetworkCommands != null)
         {
             WeatherChange weatherChange =
                 new WeatherChange();
@@ -1004,7 +1055,7 @@ public class SkyManager : MonoBehaviour
             weatherChange.isNoFade =
                 isDirect;
 
-            socketServer.SendWeatherCmd(
+            NetworkCommands.SendWeatherCmd(
                 weatherChange
             );
         }
@@ -1025,22 +1076,18 @@ public class SkyManager : MonoBehaviour
             direction = -1;
         }
 
-        if (scale > 6 &&
-            !isRainFog)
+        if (ScrollFog != null && ScrollFog.material != null)
         {
-            if (!ScrollFog.enabled)
+            if (scale > 6 && !isRainFog)
             {
-                ScrollFog.material.SetFloat(
-                    "_FogIntensity",
-                    -0.2f
-                );
+                if (!ScrollFog.enabled)
+                    ScrollFog.material.SetFloat("_FogIntensity", -0.2f);
+                ScrollFog.enabled = true;
             }
-
-            ScrollFog.enabled = true;
-        }
-        else
-        {
-            ScrollFog.enabled = false;
+            else
+            {
+                ScrollFog.enabled = false;
+            }
         }
 
         WaitForSeconds wait =
@@ -1079,12 +1126,9 @@ public class SkyManager : MonoBehaviour
                 );
         }
 
-        if (!isRainFog)
+        if (!isRainFog && ScrollFog != null && ScrollFog.material != null)
         {
-            float fog =
-                ScrollFog.material.GetFloat(
-                    "_FogIntensity"
-                );
+            float fog = ScrollFog.material.GetFloat("_FogIntensity");
 
             float goal =
                 (scale - 6) *
@@ -1134,6 +1178,8 @@ public class SkyManager : MonoBehaviour
             return;
         }
 
+        BindWeatherParticleModules();
+
         SnowScale = scale;
 
         if (SnowScale > 0)
@@ -1155,8 +1201,7 @@ public class SkyManager : MonoBehaviour
             }
         }
 
-        if (gobalLight != null)
-            gobalLight.SnowScaleChange(!isDirect);
+        GlobalLightContextRegistry.Current?.SnowScaleChange(!isDirect);
 
         if (SnowScale == 0 &&
             isDirect)
@@ -1203,7 +1248,7 @@ public class SkyManager : MonoBehaviour
                 );
         }
 
-        if (gameManager.isServer && socketServer != null)
+        if (gameManager.isServer && NetworkCommands != null)
         {
             WeatherChange weatherChange =
                 new WeatherChange();
@@ -1220,7 +1265,7 @@ public class SkyManager : MonoBehaviour
             weatherChange.isNoFade =
                 isDirect;
 
-            socketServer.SendWeatherCmd(
+            NetworkCommands.SendWeatherCmd(
                 weatherChange
             );
         }
@@ -1292,11 +1337,13 @@ public class SkyManager : MonoBehaviour
             return;
         }
 
-        if (HailParticle == null || RainParticle == null || audioManager == null)
+        if (HailParticle == null || RainParticle == null || WeatherAudio == null)
         {
             Debug.LogWarning("[SkyManager] Hail cannot be changed because its particle or audio references are missing.");
             return;
         }
+
+        BindWeatherParticleModules();
 
         HailScale = scale;
 
@@ -1339,9 +1386,10 @@ public class SkyManager : MonoBehaviour
                 .SetActive(true);
         }
 
-        audioManager.SetHailVolume(
+        WeatherAudio.SetHailVolume(
             scale > 0,
-            !isDirect
+            !isDirect,
+            HailScale
         );
 
         ParticleSystem.MainModule main =
@@ -1360,8 +1408,7 @@ public class SkyManager : MonoBehaviour
                 scale * 20
             );
 
-        if (plantManager != null)
-            plantManager.AllCheckWeather();
+        PlantWeatherEffects?.AllCheckWeather();
 
         if (isDirect)
         {
@@ -1394,10 +1441,9 @@ public class SkyManager : MonoBehaviour
                 );
         }
 
-        if (gobalLight != null)
-            gobalLight.HailScaleChange(!isDirect);
+        GlobalLightContextRegistry.Current?.HailScaleChange(!isDirect);
 
-        if (gameManager.isServer && socketServer != null)
+        if (gameManager.isServer && NetworkCommands != null)
         {
             WeatherChange weatherChange =
                 new WeatherChange();
@@ -1411,7 +1457,7 @@ public class SkyManager : MonoBehaviour
             weatherChange.isNoFade =
                 isDirect;
 
-            socketServer.SendWeatherCmd(
+            NetworkCommands.SendWeatherCmd(
                 weatherChange
             );
         }
@@ -1509,13 +1555,12 @@ public class SkyManager : MonoBehaviour
                 }
             }
 
-            if (gobalLight != null)
-                gobalLight.InitIntensity();
+            GlobalLightContextRegistry.Current?.InitIntensity();
 
             DayLightCycle =
                 dayLightCycle;
 
-            if (gameManager.isServer && socketServer != null)
+            if (gameManager.isServer && NetworkCommands != null)
             {
                 TimeCmd timeCmd =
                     new TimeCmd();
@@ -1523,7 +1568,7 @@ public class SkyManager : MonoBehaviour
                 timeCmd.time =
                     10000 + num;
 
-                socketServer.SendTimeCmd(
+                NetworkCommands.SendTimeCmd(
                     timeCmd
                 );
             }
@@ -1533,10 +1578,14 @@ public class SkyManager : MonoBehaviour
     public void ClientLightningThis(
         Grid grid)
     {
-        lightning.gameObject
+        Lightning lightningPresentation = lightning;
+        if (lightningPresentation == null)
+            return;
+
+        lightningPresentation.gameObject
             .SetActive(true);
 
-        lightning.LightGrid(
+        lightningPresentation.LightGrid(
             grid,
             null
         );
@@ -1680,25 +1729,7 @@ public class SkyManager : MonoBehaviour
         {
             return 0;
         }
-
-        int num = 1;
-
-        if (!GetIsDay())
-        {
-            num += 2;
-        }
-
-        if (RainScale > 6)
-        {
-            num++;
-        }
-
-        if (grid.isShadow)
-        {
-            num += 2;
-        }
-
-        return num;
+        return SkyWeatherPolicy.GetShadowCount(GetIsDay(), RainScale, grid.isShadow);
     }
 
     public void ResetAll()
@@ -1730,469 +1761,7 @@ public class SkyManager : MonoBehaviour
         SnowChangeCoroutine = null;
         HailChangeCoroutine = null;
 
-        if (gobalLight != null)
-            gobalLight.ResetAll();
-    }
-
-    public void RemoveSun(Sun sun)
-    {
-        if (sunList != null && sun != null)
-            sunList.Remove(sun);
-    }
-
-    public Sun GetARandomSun(
-        MapBase map)
-    {
-        Sun result = null;
-
-        int validCount = 0;
-
-        for (int i = 0;
-            i < sunList.Count;
-            i++)
-        {
-            Sun sun = sunList[i];
-            if (sun == null)
-                continue;
-
-            if (!sun.CanGet)
-            {
-                continue;
-            }
-
-            if (mapManager == null || mapManager.GetCurrMap(
-                    sun.transform.position) != map)
-            {
-                continue;
-            }
-
-            validCount++;
-
-            if (Random.Range(
-                    0,
-                    validCount) == 0)
-            {
-                result = sun;
-            }
-        }
-
-        return result;
-    }
-
-    public void CollectAllSun()
-    {
-        if (gameManager == null || gameManager.isClient || sunList == null)
-            return;
-
-        List<Sun> activeSuns = new List<Sun>(sunList);
-        for (int i = 0; i < activeSuns.Count; i++)
-        {
-            if (activeSuns[i] != null)
-                activeSuns[i].CollectSun();
-        }
-    }
-
-    public void OnlineCollectSun(
-        ClickedSun sun,
-        string requestingPlayerName = null)
-    {
-        if (sun == null || sunList == null)
-            return;
-
-        for (int i = 0;
-            i < sunList.Count;
-            i++)
-        {
-            Sun target = sunList[i];
-            if (target != null &&
-                target.OnlineSunId == sun.OnlineSunId)
-            {
-                // The server must not let an opposing team consume a plant
-                // sun. The client-side guard is only presentation; this is
-                // the authoritative check for untrusted collection requests.
-                if (gameManager != null &&
-                    gameManager.isServer &&
-                    lv != null &&
-                    lv.CurrLVType == LVType.PvP &&
-                    (string.IsNullOrWhiteSpace(requestingPlayerName) ||
-                     string.IsNullOrWhiteSpace(target.OwnerPlayer) ||
-                     pvpSelector == null ||
-                     !pvpSelector.IsSameTeam(
-                         target.OwnerPlayer,
-                         requestingPlayerName)))
-                {
-                    return;
-                }
-
-                // A client can replay the same collection packet. Only the
-                // first request may consume a sun; later packets must not
-                // re-run CollectSun(synClient: true) and award resources again.
-                if (target.CanGet)
-                    target.OnlineSyn(sun);
-
-                break;
-            }
-        }
-    }
-
-    public void ClientSpawnSun(
-        SunSpawn spawn)
-    {
-        if (spawn == null)
-            return;
-
-        if (!spawn.isSkySun &&
-            (spectatorList == null || lv == null || pvpSelector == null))
-        {
-            Debug.LogError("[SkyManager] Cannot spawn a plant sun without player and level services.");
-            return;
-        }
-
-        if (PoolManager.Instance == null)
-        {
-            Debug.LogError(
-                "SkyManager: PoolManager no est asignado."
-            );
-            return;
-        }
-
-        if (gameManager == null)
-        {
-            Debug.LogError(
-                "SkyManager: GameManager no est asignado."
-            );
-            return;
-        }
-
-        if (gameManager.GameConf == null)
-        {
-            Debug.LogError(
-                "SkyManager: GameConf es NULL."
-            );
-            return;
-        }
-
-        if (gameManager.GameConf.Sun == null)
-        {
-            Debug.LogError(
-                "SkyManager: GameConf.Sun es NULL."
-            );
-            return;
-        }
-
-        GameObject sunObject =
-            PoolManager.Instance.GetObj(
-                gameManager.GameConf.Sun
-            );
-
-        if (sunObject == null)
-        {
-            Debug.LogError(
-                "SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."
-            );
-            return;
-        }
-
-        Sun component =
-            sunObject.GetComponent<Sun>();
-
-        if (component == null)
-        {
-            Debug.LogError(
-                "SkyManager: el prefab GameConf.Sun no tiene componente Sun."
-            );
-            Object.Destroy(sunObject);
-            return;
-        }
-
-        component.transform.SetParent(
-            transform
-        );
-
-        if (spawn.isSkySun)
-        {
-            component.InitForSky(
-                spawn.Afloat,
-                spawn.Pos,
-                spawn.type
-            );
-        }
-        else
-        {
-            if (!spectatorList.LocalIsSpectator &&
-                lv.CurrLVType == LVType.PvP &&
-                !pvpSelector.IsSameTeam(
-                    gameManager.HostName
-                ))
-            {
-                spawn.Pos =
-                    new Vector2(
-                        -spawn.Pos.x,
-                        spawn.Pos.y
-                    );
-            }
-
-            component.InitForPlant(
-                spawn.Pos,
-                spawn.Afloat,
-                spawn.type,
-                spawn.Player
-            );
-        }
-
-        component.OnlineSunId =
-            spawn.OnlineId;
-        sunList.Add(component);
-    }
-
-    public void CreateSkySun(
-        Vector2 SpawnPos,
-        float DownY,
-        SunType type)
-    {
-        if (gameManager == null)
-        {
-            Debug.LogError(
-                "SkyManager: GameManager no est asignado."
-            );
-            return;
-        }
-
-        if (gameManager.isClient)
-        {
-            return;
-        }
-
-        if (lv == null)
-        {
-            Debug.LogError(
-                "SkyManager: LV no est asignado."
-            );
-            return;
-        }
-
-        if (lv.CurrLVType != LVType.Normal)
-        {
-            return;
-        }
-
-        if (PoolManager.Instance == null)
-        {
-            Debug.LogError(
-                "SkyManager: PoolManager no est asignado."
-            );
-            return;
-        }
-
-        if (gameManager.GameConf == null)
-        {
-            Debug.LogError(
-                "SkyManager: GameConf es NULL."
-            );
-            return;
-        }
-
-        if (gameManager.GameConf.Sun == null)
-        {
-            Debug.LogError(
-                "SkyManager: GameConf.Sun es NULL."
-            );
-            return;
-        }
-
-        GameObject sunObject =
-            PoolManager.Instance.GetObj(
-                gameManager.GameConf.Sun
-            );
-
-        if (sunObject == null)
-        {
-            Debug.LogError(
-                "SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."
-            );
-            return;
-        }
-
-        Sun component =
-            sunObject.GetComponent<Sun>();
-
-        if (component == null)
-        {
-            Debug.LogError(
-                "SkyManager: el prefab GameConf.Sun no tiene componente Sun."
-            );
-            Object.Destroy(sunObject);
-            return;
-        }
-
-        component.transform.SetParent(
-            transform
-        );
-
-        component.InitForSky(
-            DownY,
-            SpawnPos,
-            type
-        );
-        sunList.Add(component);
-
-        if (gameManager.isServer)
-        {
-            if (socketServer == null)
-            {
-                Debug.LogError(
-                    "SkyManager: OnlineNetworkServer no est asignado."
-                );
-                return;
-            }
-
-            SunSpawn sunSpawn =
-                new SunSpawn();
-
-            sunSpawn.OnlineId =
-                OnlineSunId;
-
-            sunSpawn.Player = null;
-
-            component.OnlineSunId =
-                sunSpawn.OnlineId;
-
-            sunSpawn.Pos =
-                SpawnPos;
-
-            sunSpawn.type =
-                type;
-
-            sunSpawn.isSkySun =
-                true;
-
-            sunSpawn.Afloat =
-                DownY;
-
-            socketServer.SpawnSun(
-                sunSpawn
-            );
-        }
-    }
-
-    public void CreatePlantSun(
-        Vector2 pos,
-        float SunNum,
-        SunType type,
-        string Player)
-    {
-        if (gameManager == null)
-        {
-            Debug.LogError(
-                "SkyManager: GameManager no est asignado."
-            );
-            return;
-        }
-
-        if (gameManager.isClient)
-        {
-            return;
-        }
-
-        if (PoolManager.Instance == null)
-        {
-            Debug.LogError(
-                "SkyManager: PoolManager no est asignado."
-            );
-            return;
-        }
-
-        if (gameManager.GameConf == null)
-        {
-            Debug.LogError(
-                "SkyManager: GameConf es NULL."
-            );
-            return;
-        }
-
-        if (gameManager.GameConf.Sun == null)
-        {
-            Debug.LogError(
-                "SkyManager: GameConf.Sun es NULL."
-            );
-            return;
-        }
-
-        GameObject sunObject =
-            PoolManager.Instance.GetObj(
-                gameManager.GameConf.Sun
-            );
-
-        if (sunObject == null)
-        {
-            Debug.LogError(
-                "SkyManager: PoolManager.GetObj() devolvi NULL para GameConf.Sun."
-            );
-            return;
-        }
-
-        Sun component =
-            sunObject.GetComponent<Sun>();
-
-        if (component == null)
-        {
-            Debug.LogError(
-                "SkyManager: el prefab GameConf.Sun no tiene componente Sun."
-            );
-            Object.Destroy(sunObject);
-            return;
-        }
-
-        component.transform.SetParent(
-            transform
-        );
-
-        component.InitForPlant(
-            pos,
-            SunNum,
-            type,
-            Player
-        );
-        sunList.Add(component);
-
-        if (gameManager.isServer)
-        {
-            if (socketServer == null)
-            {
-                Debug.LogError(
-                    "SkyManager: OnlineNetworkServer no est asignado."
-                );
-                return;
-            }
-
-            SunSpawn sunSpawn =
-                new SunSpawn();
-
-            sunSpawn.OnlineId =
-                OnlineSunId;
-
-            sunSpawn.Player =
-                Player;
-
-            component.OnlineSunId =
-                sunSpawn.OnlineId;
-
-            sunSpawn.Pos =
-                pos;
-
-            sunSpawn.type =
-                type;
-
-            sunSpawn.isSkySun =
-                false;
-
-            sunSpawn.Afloat =
-                SunNum;
-
-            socketServer.SpawnSun(
-                sunSpawn
-            );
-        }
+        GlobalLightContextRegistry.Current?.ResetAll();
     }
 
     public bool GetIsDay()
@@ -2202,7 +1771,6 @@ public class SkyManager : MonoBehaviour
 
     public bool GetIsDay(int time)
     {
-        return time < 1110 &&
-            time > 360;
+        return SkyWeatherPolicy.IsDay(time);
     }
 }

@@ -55,6 +55,7 @@ public class ArmDropEF : MonoBehaviour
 
 	public void CreateInit(int sort, Grid grid, SpriteRenderer midArmRE, SpriteRenderer lowArmRE, Vector3 scale, bool FacingLeft)
 	{
+		PoolManager.AttachToRuntimeRoot(base.gameObject);
 		timer = 0f;
 		GoalGrid = grid;
 		Rotation.rotation = new Quaternion(0f, 0f, 0f, 0f);

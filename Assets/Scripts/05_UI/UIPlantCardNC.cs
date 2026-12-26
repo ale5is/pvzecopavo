@@ -1,18 +1,51 @@
 using SocketSave;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHandler
 {
-    [Header("UI")]
-    [SerializeField] private Image cardImage;
-    [SerializeField] private Text needText;
+    [System.NonSerialized] private IUIPlantCardNCView view;
+
+    private IUIPlantCardNCView View
+    {
+        get
+        {
+            if (view != null)
+                return view;
+
+            view = ResolveViewProvider(GetComponents<MonoBehaviour>());
+            return view;
+        }
+    }
+
+    internal static IUIPlantCardNCView ResolveViewProvider(MonoBehaviour[] components)
+    {
+        IUIPlantCardNCView resolved = null;
+        for (int i = 0; i < components.Length; i++)
+        {
+            if (components[i] is IUIPlantCardNCView candidate)
+            {
+                if (resolved != null)
+                    throw new MissingComponentException("UIPlantCardNC has more than one IUIPlantCardNCView provider.");
+                resolved = candidate;
+            }
+        }
+
+        if (resolved == null)
+            throw new MissingComponentException("UIPlantCardNC requires one same-object IUIPlantCardNCView provider.");
+
+        return resolved;
+    }
 
     public Sprite OwnerSprite;
 
     private bool isChoosed;
     private bool isUnLock = true;
+
+    [System.NonSerialized] private ISeedBankCardChooserContext seedBankContext;
+
+    public ISeedBankCardAnimationRegistry CardAnimationRegistry =>
+        seedBankContext as ISeedBankCardAnimationRegistry;
 
     public bool isNeedSun;
     public int NeedNum;
@@ -31,12 +64,9 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
         {
             isChoosed = isUnLock && value;
 
-            if (cardImage != null)
-            {
-                cardImage.color = isChoosed
-                    ? new Color(0.3f, 0.3f, 0.3f)
-                    : Color.white;
-            }
+            IUIPlantCardNCView currentView = View;
+            if (currentView.HasCardImage)
+                currentView.SetCardColor(isChoosed ? new Color(0.3f, 0.3f, 0.3f) : Color.white);
         }
     }
 
@@ -48,52 +78,74 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
         {
             isUnLock = value;
 
-            if (cardImage == null)
+            IUIPlantCardNCView currentView = View;
+            if (!currentView.HasCardImage)
                 return;
 
             if (value)
             {
-                cardImage.sprite = OwnerSprite;
-                cardImage.color = isChoosed
-                    ? new Color(0.3f, 0.3f, 0.3f)
-                    : Color.white;
+                Sprite ownerSprite = EnsureOwnerSprite();
+                if (ownerSprite != null)
+                    currentView.SetCardSprite(ownerSprite);
+                currentView.SetCardColor(isChoosed ? new Color(0.3f, 0.3f, 0.3f) : Color.white);
 
-                if (needText != null)
+                if (currentView.HasNeedText)
                 {
-                    needText.text = NeedNum.ToString();
+                    currentView.SetNeedText(NeedNum.ToString());
 
                     if (LV.Instance != null &&
                         LV.Instance.LvSpStates != null &&
                         LV.Instance.LvSpStates.Contains(LVSpState.FreeDay))
                     {
-                        needText.text = "0";
+                        currentView.SetNeedText("0");
                     }
                 }
             }
             else
             {
                 isChoosed = false;
-                cardImage.color = Color.white;
+                currentView.SetCardColor(Color.white);
 
-                if (SeedBank.Instance != null)
-                    cardImage.sprite = SeedBank.Instance.NoCardSprite;
+                if (seedBankContext != null)
+                    currentView.SetCardSprite(seedBankContext.NoCardSprite);
 
-                if (needText != null)
-                    needText.text = "";
+                if (currentView.HasNeedText)
+                    currentView.SetNeedText("");
             }
         }
     }
 
     private void Awake()
     {
-        if (cardImage == null)
-            cardImage = GetComponent<Image>();
+        EnsureOwnerSprite();
+        BindSeedBankContext(SeedBankCardChooserContextRegistry.Current);
+    }
 
-        if (needText == null)
-            needText = GetComponentInChildren<Text>(true);
+    public Sprite EnsureOwnerSprite()
+    {
+        if (OwnerSprite != null)
+            return OwnerSprite;
 
-        if (cardImage != null)
-            OwnerSprite = cardImage.sprite;
+        IUIPlantCardNCView currentView = View;
+        if (currentView == null)
+            return null;
+
+        currentView.ResolveTargets();
+        if (currentView.HasCardImage)
+            OwnerSprite = currentView.CaptureOwnerSprite();
+
+        return OwnerSprite;
+    }
+
+    public void BindSeedBankContext(ISeedBankCardChooserContext context)
+    {
+        seedBankContext = context;
+    }
+
+    public void UnbindSeedBankContext(ISeedBankCardChooserContext context)
+    {
+        if (ReferenceEquals(seedBankContext, context))
+            seedBankContext = null;
     }
 
     private void Start()
@@ -147,12 +199,12 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
         if (!IsChoosed &&
             (CardPlantType != PlantType.Nope ||
              CardZombieType != ZombieType.Nope) &&
-            SeedBank.Instance != null &&
-            !SeedBank.Instance.isFull &&
+            seedBankContext != null &&
+            !seedBankContext.IsFull &&
             SeedChooser.Instance != null &&
             !SeedChooser.Instance.isPrepare)
         {
-            if (!SeedBank.Instance.ChooseCard(this))
+            if (!seedBankContext.ChooseCard(this))
                 return;
 
             IsChoosed = true;
@@ -187,7 +239,7 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
                 return;
 
             int localCardId =
-                SeedBank.Instance.LastChosenCardId;
+                seedBankContext.LastChosenCardId;
 
             if (BattlePlayerList.Instance != null)
             {
@@ -203,16 +255,9 @@ public class UIPlantCardNC : MonoBehaviour, IPointerDownHandler, IEventSystemHan
             if (GameManager.Instance.isClient &&
                 OnlineNetworkClient.Instance != null)
             {
-                SelectCard selectCard = new SelectCard
-                {
-                    plantType = CardPlantType,
-                    zombieType = CardZombieType,
-                    isBack = false,
-                    cardId = localCardId
-                };
-
                 OnlineNetworkClient.Instance.SelectCard(
-                    selectCard
+                    SeedBankSelectionMessageFactory.CreateClientMessage(
+                        CardPlantType, CardZombieType, false, false, localCardId)
                 );
             }
 

@@ -49,6 +49,7 @@ public class EquipDropEF : MonoBehaviour
 
 	public void CreateInit(int sort, Grid grid, SpriteRenderer equipRE, Vector3 scale, bool FacingLeft)
 	{
+		PoolManager.AttachToRuntimeRoot(base.gameObject);
 		timer = 0f;
 		GoalGrid = grid;
 		DirctDisappear = GoalGrid.isNoIceWater;

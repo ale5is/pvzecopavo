@@ -6,9 +6,22 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 {
 	public static Shovel Instance;
 
-	private Transform shovelImg;
+	private IShovelView view;
+	private bool viewResolved;
+
+	private IShovelView View
+	{
+		get
+		{
+			if (!viewResolved)
+				ResolveView();
+			return view;
+		}
+	}
 
 	private bool isShovel;
+
+	[System.NonSerialized] private ISeedBankCardPlacementCancellationContext seedBankPlacementContext;
 
 	private Grid CurrGrid;
 
@@ -22,19 +35,24 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 		{
 			if (LV.Instance.CurrLVType != LVType.IZombie && GameManager.Instance.LocalPlayerSave.ShovelUnLock && LVManager.Instance.GameIsStart && !SpectatorList.Instance.LocalIsSpectator)
 			{
-				SeedBank.Instance.AllCancelPlace(NoSelect: true);
+					seedBankPlacementContext = SeedBankCardPlacementCancellationRegistry.Current;
+					if (seedBankPlacementContext == null)
+				{
+					Debug.LogWarning("Shovel: SeedBank placement cancellation context is unavailable.");
+					return;
+				}
+				seedBankPlacementContext.CancelAllCardPlacement(cancelSelection: true);
 				CobCannonTarget.Instance.StopAim();
 				isShovel = value;
 				if (IsShovel)
 				{
 					AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Shovel, base.transform.position, isAll: true);
-					shovelImg.localRotation = Quaternion.Euler(0f, 0f, -10f);
+					View?.SetCursorRotation(Quaternion.Euler(0f, 0f, -10f));
 				}
 				else
 				{
 					UpdateOnlinePreview(default, isShow: false);
-					shovelImg.localRotation = Quaternion.Euler(0f, 0f, 0f);
-					shovelImg.localPosition = Vector3.zero;
+					View?.ResetCursorPose();
 				}
 			}
 		}
@@ -43,14 +61,60 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 	private void Awake()
 	{
 		Instance = this;
+		if (SeedBankCardPlacementCancellationRegistry.Current != null)
+			BindSeedBankContext(SeedBankCardPlacementCancellationRegistry.Current);
+	}
+
+	private void OnDestroy()
+	{
+		if (ReferenceEquals(Instance, this))
+			Instance = null;
+		seedBankPlacementContext = null;
+	}
+
+	private void ResolveView()
+	{
+		if (viewResolved)
+			return;
+
+		viewResolved = true;
+		MonoBehaviour[] components = GetComponents<MonoBehaviour>();
+		for (int i = 0; i < components.Length; i++)
+		{
+			IShovelView candidate = components[i] as IShovelView;
+			if (candidate == null)
+				continue;
+
+			if (view != null)
+			{
+				view = null;
+				Debug.LogError("[Shovel] Expected exactly one same-object shovel view provider.", this);
+				return;
+			}
+
+			view = candidate;
+		}
+
+		if (view == null)
+			Debug.LogError("[Shovel] Expected exactly one same-object shovel view provider.", this);
+	}
+
+	public void BindSeedBankContext(ISeedBankCardPlacementCancellationContext context)
+	{
+		seedBankPlacementContext = context;
+	}
+
+	public void UnbindSeedBankContext(ISeedBankCardPlacementCancellationContext context)
+	{
+		if (ReferenceEquals(seedBankPlacementContext, context))
+			seedBankPlacementContext = null;
 	}
 
 	public void CancelShovel()
 	{
 		isShovel = false;
 		UpdateOnlinePreview(default, isShow: false);
-		shovelImg.localRotation = Quaternion.Euler(0f, 0f, 0f);
-		shovelImg.localPosition = Vector3.zero;
+		View?.ResetCursorPose();
 	}
 
 	public void OnPointerClick(PointerEventData eventData)
@@ -60,17 +124,12 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 
 	public void OnPointerEnter(PointerEventData eventData)
 	{
-		shovelImg.transform.localScale = new Vector2(1.2f, 1.2f);
+		View?.SetCursorScale(new Vector2(1.2f, 1.2f));
 	}
 
 	public void OnPointerExit(PointerEventData eventData)
 	{
-		shovelImg.transform.localScale = new Vector2(1f, 1f);
-	}
-
-	private void Start()
-	{
-		shovelImg = base.transform.Find("shovel");
+		View?.SetCursorScale(new Vector2(1f, 1f));
 	}
 
 	private void Update()
@@ -87,7 +146,7 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 		{
 			return;
 		}
-		shovelImg.position = InputCompat.mousePosition;
+		View?.SetCursorPosition(InputCompat.mousePosition);
 		Grid gridPointByMouse = MapManager.Instance.GetGridPointByMouse();
 		if (gridPointByMouse == null)
 		{
@@ -121,7 +180,7 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 				}
 				else if (ClearPlant(gridPointByMouse, vector, GameManager.Instance.LocalPlayerSave.playerName))
 				{
-					BattlePlayerList.Instance.PlayShovelAnimation(gridPointByMouse.Position, 2, GameManager.Instance.LocalPlayerSave.playerName);
+						UIManager.Instance?.BattlePlayerRosterPresentation?.PlayShovelAnimation(gridPointByMouse.Position, 2, GameManager.Instance.LocalPlayerSave.playerName);
 				}
 				if (GameManager.Instance.isServer)
 				{
@@ -131,7 +190,7 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 					toolApply2.Sound = 2;
 					OnlineNetworkServer.Instance.SendShovelAnim(toolApply2);
 				}
-				StatsManager.Instance.AddStatsNum(StatsEnum.ShovelOffNum);
+                StatsRecorder.AddStatsNum(StatsEnum.ShovelOffNum);
 				IsShovel = false;
 			}
 			else if (gridPointByMouse.CurrPlantBase != null && !gridPointByMouse.CurrPlantBase.isHypno && Vector2.Distance(vector, gridPointByMouse.Position) < 1f)
@@ -146,7 +205,7 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 				}
 				else if (ClearPlant(gridPointByMouse, vector, GameManager.Instance.LocalPlayerSave.playerName))
 				{
-                    UIManager.Instance.BattlePlayerList.PlayShovelAnimation(gridPointByMouse.Position, 1, GameManager.Instance.LocalPlayerSave.playerName);
+						UIManager.Instance?.BattlePlayerRosterPresentation?.PlayShovelAnimation(gridPointByMouse.Position, 1, GameManager.Instance.LocalPlayerSave.playerName);
 				}
 				if (GameManager.Instance.isServer)
 				{
@@ -156,7 +215,7 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 					toolApply4.Sound = 1;
 					OnlineNetworkServer.Instance.SendShovelAnim(toolApply4);
 				}
-                GameManager.Instance.StatsManager.AddStatsNum(StatsEnum.ShovelOffNum);
+                StatsRecorder.AddStatsNum(StatsEnum.ShovelOffNum);
 				IsShovel = false;
 			}
 			else if (Vector2.Distance(vector, gridPointByMouse.Position) > 1.6f)
@@ -247,11 +306,11 @@ public class Shovel : MonoBehaviour, IPointerClickHandler, IEventSystemHandler, 
 	{
 		if (GameManager.Instance.LocalPlayerSave.ShovelUnLock && LV.Instance.CurrLVType != LVType.IZombie && LV.Instance.EnableShovel)
 		{
-			base.transform.localScale = Vector3.one;
+			View?.SetToolVisible(true);
 		}
 		else
 		{
-			base.transform.localScale = Vector3.zero;
+			View?.SetToolVisible(false);
 		}
 	}
 }

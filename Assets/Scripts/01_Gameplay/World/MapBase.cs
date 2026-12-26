@@ -47,22 +47,7 @@ public abstract class MapBase : MonoBehaviour
     [SerializeField]
     private float entityTempt;
 
-    private int mapTemptDiff = 15;
-
     protected List<CustomTile> tiles = new List<CustomTile>();
-
-    // =========================================================
-    // REFERENCIAS ASIGNADAS DESDE EL INSPECTOR
-    // =========================================================
-
-    [Header("Managers")]
-    [SerializeField] private Timetable timetable;
-    [SerializeField] private SkyManager skyManager;
-    [SerializeField] private LV lv;
-    [SerializeField] private GobalLight gobalLight;
-    [SerializeField] private SeedBank seedBank;
-    [SerializeField] private PlayerManager playerManager;
-    [SerializeField] private GameManager gameManager;
 
     [Header("Prefabs")]
     [SerializeField] private GridSelector gridSelectorPrefab;
@@ -103,10 +88,7 @@ public abstract class MapBase : MonoBehaviour
         {
             currTempt = Mathf.Clamp(value, -50f, 50f);
 
-            if (timetable != null)
-            {
-                timetable.UpdateTempt(this);
-            }
+            MapFocusRegistry.NotifyTemperatureChanged(this);
         }
     }
 
@@ -194,22 +176,7 @@ public abstract class MapBase : MonoBehaviour
 
     public virtual List<Vector2> GetShowZombiePos(int PosNum)
     {
-        PosNum = Mathf.Max(0, PosNum);
-        List<Vector2> list = new List<Vector2>(PosNum);
-
-        for (int i = 0; i < PosNum; i++)
-        {
-            list.Add(
-                new Vector3(
-                    Random.Range(9.5f, 13f),
-                    Random.Range(-5f, 3.2f)
-                ) + transform.position
-            );
-        }
-
-        list.Sort((x, y) => -x.y.CompareTo(y.y));
-
-        return list;
+        return MapZombiePreviewPositionPolicy.GetPositions(transform.position, PosNum);
     }
 
     // =========================================================
@@ -218,54 +185,19 @@ public abstract class MapBase : MonoBehaviour
 
     public void LightOpenClose()
     {
-        if (MapLights == null || MapLights.Count == 0 || gobalLight == null || gobalLight.gobalLight == null)
+        IGlobalLightContext globalLightContext = GlobalLightContextRegistry.Current;
+        if (MapLights == null || MapLights.Count == 0 || globalLightContext == null || !globalLightContext.HasLight)
         {
             return;
         }
-
-        bool shouldOpen =
-            !GetIsDay() ||
-            gobalLight.gobalLight.intensity < 0.5f;
-
-        GameObject firstValidLight = null;
-        for (int i = 0; i < MapLights.Count; i++)
-        {
-            if (MapLights[i] != null)
-            {
-                firstValidLight = MapLights[i];
-                break;
-            }
-        }
-
-        if (firstValidLight == null)
-        {
-            return;
-        }
-
-        bool isOpen = firstValidLight.activeSelf;
-
-        if (shouldOpen != isOpen)
-        {
-            for (int i = 0; i < MapLights.Count; i++)
-            {
-                if (MapLights[i] != null)
-                {
-                    MapLights[i].SetActive(shouldOpen);
-                }
-            }
-        }
+        MapLightPresenter.UpdateLights(MapLights, globalLightContext, GetIsDay());
     }
 
     public bool GetIsDay()
     {
-        if (skyManager == null)
-        {
-            return false;
-        }
-
-        return
-            skyManager.Time < 1140 &&
-            skyManager.Time > 360;
+        // The removed serialized SkyManager reference was null on every map prefab.
+        // Preserve the resulting legacy behavior; this does not restore day/night.
+        return false;
     }
 
     // =========================================================
@@ -331,41 +263,11 @@ public abstract class MapBase : MonoBehaviour
 
     public int GetRandomLine(int spCode)
     {
-        if (MapGridNum.y <= 0)
-            return -1;
-
-        int attempts = 0;
-        while (attempts < MapGridNum.y)
-        {
-            if (SpawnZombieLine == null)
-                SpawnZombieLine = new List<int>();
-
-            if (SpawnZombieLine.Count == 0)
-            {
-                for (int i = 0; i < MapGridNum.y; i++)
-                    SpawnZombieLine.Add(i);
-
-                SpawnZombieLine.Shuffle();
-            }
-
-            if (SpawnZombieLine.Count == 0)
-                return -1;
-
-            int candidate = SpawnZombieLine[0];
-            SpawnZombieLine.RemoveAt(0);
-
-            if (spCode != 1 ||
-                SpawnLimitLine == null ||
-                !SpawnLimitLine.Contains(candidate))
-            {
-                return candidate;
-            }
-
-            attempts++;
-        }
-
-        // Every line is excluded by the active spawn rule.
-        return -1;
+        return MapSpawnLinePolicy.GetRandomLine(
+            MapGridNum.y,
+            spCode,
+            ref SpawnZombieLine,
+            SpawnLimitLine);
     }
 
     public virtual void SetStripe(int lineX)
@@ -384,215 +286,29 @@ public abstract class MapBase : MonoBehaviour
         {
             yield return wait;
 
-            float difference = targetTempt - CurrTempt;
-
-            if (difference != 0f)
-            {
-                if (Mathf.Abs(difference) < 0.2f)
-                {
-                    CurrTempt = targetTempt;
-                }
-                else
-                {
-                    if (difference > 0f && difference < 2f)
-                    {
-                        difference = 2f;
-                    }
-                    else if (difference < 0f && difference > -2f)
-                    {
-                        difference = -2f;
-                    }
-
-                    CurrTempt += difference / 20f;
-                }
-            }
+            float nextTemperature = MapTemperaturePolicy.MoveTowardsTarget(CurrTempt, targetTempt);
+            if (nextTemperature != CurrTempt)
+                CurrTempt = nextTemperature;
 
             if (FadeTempt != 0f)
-            {
-                float fadeAmount;
-
-                if (FadeTempt > 0f)
-                {
-                    fadeAmount =
-                        2f -
-                        (CurrTempt + 50f) / 50f;
-                }
-                else
-                {
-                    fadeAmount =
-                        (CurrTempt + 50f) / 50f;
-                }
-
-                fadeAmount = Mathf.Clamp(
-                    fadeAmount,
-                    0.2f,
-                    1.8f
-                );
-
-                if (FadeTempt > 0f)
-                {
-                    fadeAmount *= -1f;
-                }
-
-                FadeTempt += fadeAmount;
-            }
+                FadeTempt = MapTemperaturePolicy.AdvanceFade(CurrTempt, FadeTempt);
         }
-    }
-
-    private float GetTimeTempt()
-    {
-        if (skyManager == null)
-        {
-            return 0f;
-        }
-
-        float time = skyManager.Time;
-        float value = 0f;
-
-        if (time >= 0f && time < 360f)
-        {
-            value =
-                0.1f -
-                time / 360f * 0.1f;
-        }
-        else if (time >= 360f && time < 600f)
-        {
-            value =
-                (time - 360f) /
-                240f *
-                0.7f;
-        }
-        else if (time >= 600f && time < 840f)
-        {
-            value =
-                (time - 600f) /
-                240f *
-                0.3f +
-                0.7f;
-        }
-        else if (time >= 840f && time < 1200f)
-        {
-            value =
-                1f -
-                (time - 840f) /
-                360f *
-                0.6f;
-        }
-        else if (time >= 1200f && time < 1440f)
-        {
-            value =
-                0.4f -
-                (time - 1200f) /
-                240f *
-                0.3f;
-        }
-
-        return mapTemptDiff * value;
     }
 
     public void RefreshManmadeTemperature()
     {
-        float fadeTemperature = CalculateTemperature(FadeTempt, true);
-        float entityTemperature = CalculateTemperature(EntityTempt, false);
-
-        manmadeTempt =
-            fadeTemperature +
-            entityTemperature;
-
-        targetTempt =
-            manmadeTempt +
-            natureTempt;
-
-        if (targetTempt > 30f)
-        {
-            float difference = natureTempt - 30f;
-
-            if (difference < 0f)
-            {
-                float adjustedManmade =
-                    manmadeTempt +
-                    difference;
-
-                targetTempt =
-                    adjustedManmade * 0.6f +
-                    natureTempt;
-            }
-        }
-        else if (targetTempt < -30f)
-        {
-            float difference =
-                natureTempt + 30f;
-
-            if (difference > 0f)
-            {
-                float adjustedManmade =
-                    manmadeTempt +
-                    difference;
-
-                targetTempt =
-                    adjustedManmade * 0.6f +
-                    natureTempt;
-            }
-        }
-    }
-
-    private float CalculateTemperature(
-        float temperature,
-        bool fade)
-    {
-        float abs = Mathf.Abs(temperature);
-        float tens = abs / 10f;
-        float remainder = abs % 10f;
-
-        float value;
-
-        if (tens >= 3f)
-        {
-            value = 17f;
-        }
-        else if (tens >= 2f)
-        {
-            value =
-                15f +
-                remainder / 5f;
-        }
-        else if (tens >= 1f)
-        {
-            value =
-                10f +
-                (fade
-                    ? remainder / 2f
-                    : remainder);
-        }
-        else
-        {
-            value =
-                fade
-                    ? remainder
-                    : remainder / 2f;
-        }
-
-        return temperature < 0f
-            ? -value
-            : value;
+        MapTemperaturePolicy.Targets targets = MapTemperaturePolicy.CalculateTargets(
+            FadeTempt,
+            EntityTempt,
+            natureTempt);
+        manmadeTempt = targets.Manmade;
+        targetTempt = targets.Target;
     }
 
     public void RefreshNatureTemperature()
     {
-        if (skyManager == null || lv == null)
-        {
-            return;
-        }
-
-        natureTempt =
-            skyManager.GetWeatherTempt() +
-            GetTimeTempt() +
-            mapTempt +
-            lv.LvTemperature;
-
-        targetTempt =
-            manmadeTempt +
-            natureTempt;
+        // The removed serialized SkyManager/LV references were null on every map
+        // prefab, so the former implementation always returned before any writes.
     }
 
     // =========================================================
@@ -601,25 +317,9 @@ public abstract class MapBase : MonoBehaviour
 
     protected bool SkySunCondition()
     {
-        if (
-            seedBank != null &&
-            playerManager != null &&
-            seedBank.isNoCD &&
-            playerManager.SunInfinite
-        )
-        {
-            return false;
-        }
-
-        if (
-            lv != null &&
-            lv.LvSpStates != null &&
-            lv.LvSpStates.Contains(LVSpState.LastStand)
-        )
-        {
-            return false;
-        }
-
+        // All four removed serialized manager references were null on every map
+        // prefab; preserve the former branch result (true) without activating
+        // infinite-sun or LastStand suppression.
         return true;
     }
 
@@ -629,96 +329,21 @@ public abstract class MapBase : MonoBehaviour
 
     public void DisplayGridSelector()
     {
-        if (gridSelectors == null)
-            gridSelectors = new List<GridSelector>();
-
-        List<Grid> grids = GridList;
-        int expectedCount = 0;
-        if (grids != null)
-        {
-            for (int i = 0; i < grids.Count; i++)
-            {
-                if (grids[i] != null)
-                    expectedCount++;
-            }
-        }
-
-        gridSelectors.RemoveAll(selector => selector == null);
-
-        bool rebuild = gridSelectors.Count != expectedCount;
-        if (!rebuild)
-        {
-            for (int i = 0; i < gridSelectors.Count; i++)
-            {
-                if (gridSelectors[i] == null ||
-                    gridSelectors[i].grid == null ||
-                    grids == null ||
-                    !grids.Contains(gridSelectors[i].grid))
-                {
-                    rebuild = true;
-                    break;
-                }
-            }
-        }
-
-        if (rebuild)
-        {
-            for (int i = 0; i < gridSelectors.Count; i++)
-            {
-                if (gridSelectors[i] != null)
-                    Destroy(gridSelectors[i].gameObject);
-            }
-
-            gridSelectors.Clear();
-
-            if (gridSelectorPrefab == null || grids == null)
-                return;
-
-            for (int i = 0; i < grids.Count; i++)
-            {
-                if (grids[i] == null)
-                    continue;
-
-                GridSelector selector = Instantiate(gridSelectorPrefab);
-                if (selector == null)
-                    continue;
-
-                selector.transform.position = grids[i].Position;
-                selector.transform.SetParent(transform, true);
-                selector.grid = grids[i];
-                gridSelectors.Add(selector);
-            }
-        }
-
-        for (int i = 0; i < gridSelectors.Count; i++)
-        {
-            if (gridSelectors[i] != null)
-            {
-                if (gridSelectors[i].grid != null)
-                    gridSelectors[i].transform.position = gridSelectors[i].grid.Position;
-
-                gridSelectors[i].gameObject.SetActive(true);
-            }
-        }
+        gridSelectors = MapGridSelectorPresenter.Display(
+            transform,
+            gridSelectorPrefab,
+            GridList,
+            gridSelectors);
     }
 
     public void HideGridSelector()
     {
-        if (gridSelectors == null)
-            return;
-
-        for (int i = 0; i < gridSelectors.Count; i++)
-        {
-            if (gridSelectors[i] != null)
-                gridSelectors[i].gameObject.SetActive(false);
-        }
+        MapGridSelectorPresenter.Hide(gridSelectors);
     }
 
     public List<GridSelector> GetGridSelector()
     {
-        if (gridSelectors == null)
-            gridSelectors = new List<GridSelector>();
-        gridSelectors.RemoveAll(selector => selector == null);
+        gridSelectors = MapGridSelectorPresenter.GetValidSelectors(gridSelectors);
         return gridSelectors;
     }
 
@@ -735,42 +360,7 @@ public abstract class MapBase : MonoBehaviour
 
     public List<CustomTile> GetAroundTile(Vector2Int point)
     {
-        List<CustomTile> result =
-            new List<CustomTile>(8);
-
-        if (tiles == null)
-        {
-            return result;
-        }
-
-        for (int i = 0; i < tiles.Count; i++)
-        {
-            if (tiles[i] == null || tiles[i].CurrGrid == null)
-            {
-                continue;
-            }
-
-            Vector2Int tilePoint =
-                tiles[i].CurrGrid.Point;
-
-            int x =
-                Mathf.Abs(tilePoint.x - point.x);
-
-            int y =
-                Mathf.Abs(tilePoint.y - point.y);
-
-            if (x <= 1 && y <= 1 && (x != 0 || y != 0))
-            {
-                result.Add(tiles[i]);
-
-                if (result.Count >= 8)
-                {
-                    break;
-                }
-            }
-        }
-
-        return result;
+        return CustomMapTileQueryService.GetAroundTile(tiles, point);
     }
 
     public virtual int ChangeDecoration(int decorType)

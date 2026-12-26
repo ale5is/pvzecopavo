@@ -1,0 +1,823 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="40" result="Passed" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-25 00:57:25Z" end-time="2026-12-25 00:57:34Z" duration="9.3077932">
+  <test-suite type="TestSuite" id="1000" name="CanvasReadiness" fullname="CanvasReadiness" runstate="Runnable" testcasecount="40" result="Passed" start-time="2026-12-25 00:57:25Z" end-time="2026-12-25 00:57:34Z" duration="9.307793" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties />
+    <test-suite type="Assembly" id="1057" name="Assembly-CSharp-Editor.dll" fullname="C:/Users/Administrator/Downloads/trabajo/pvzecopavo-runtime-sandbox-20261224-booty/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="40" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:34Z" duration="4.038502" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="9076" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="ChatTextHistoryPresentationPlayModeSmokeTest" fullname="ChatTextHistoryPresentationPlayModeSmokeTest" classname="ChatTextHistoryPresentationPlayModeSmokeTest" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.011943" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1002" name="HistoryQueuedWhileChatBoxInactiveSurvivesReopenAndRetainsLayoutAndClear" fullname="ChatTextHistoryPresentationPlayModeSmokeTest.HistoryQueuedWhileChatBoxInactiveSurvivesReopenAndRetainsLayoutAndClear" methodname="HistoryQueuedWhileChatBoxInactiveSurvivesReopenAndRetainsLayoutAndClear" classname="ChatTextHistoryPresentationPlayModeSmokeTest" runstate="Runnable" seed="1950232528" result="Passed" start-time="2026-12-25 00:56:39Z" end-time="2026-12-25 00:56:42Z" duration="3.213009" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[GfxDevice renderer is null. Unity cannot update the Ambient Probe and Reflection Probes that the SkyManager generates. Run the Editor without the -nographics argument or generate lighting for your scene.
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1003" name="GameplayPlacementCombatSmokeTest" fullname="GameplayPlacementCombatSmokeTest" classname="GameplayPlacementCombatSmokeTest" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.001818" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1004" name="PultWindRateResetsWhenReusedProjectileIsInitializedInCalmWeather" fullname="GameplayPlacementCombatSmokeTest.PultWindRateResetsWhenReusedProjectileIsInitializedInCalmWeather" methodname="PultWindRateResetsWhenReusedProjectileIsInitializedInCalmWeather" classname="GameplayPlacementCombatSmokeTest" runstate="Runnable" seed="1261427810" result="Passed" start-time="2026-12-25 00:56:42Z" end-time="2026-12-25 00:56:42Z" duration="0.002810" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1007" name="RealLevelCanPlacePeashooterFirePeaDamageZombieAndReturnProjectileToPool" fullname="GameplayPlacementCombatSmokeTest.RealLevelCanPlacePeashooterFirePeaDamageZombieAndReturnProjectileToPool" methodname="RealLevelCanPlacePeashooterFirePeaDamageZombieAndReturnProjectileToPool" classname="GameplayPlacementCombatSmokeTest" runstate="Runnable" seed="1795276344" result="Passed" start-time="2026-12-25 00:56:42Z" end-time="2026-12-25 00:56:55Z" duration="12.787308" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+[UnityServicesInitializer] Unity Services inicializados correctamente.
+[UnityServicesInitializer] PlayerId: 0kRlx4K0qyKDOnERJyAmiuEmwkmI
+[GameplayPlacementCombatSmokeTest] Cabbagepult/BulletPult exact-instance pool reuse PASS; projectileId=-9026; targetHp=9960->9920; moved=True; returned=True; reacquiredSame=True
+[GameplayPlacementCombatSmokeTest] Repeater/SnowPea/SnowRepeater PASS; repeaterDamage=40; snowShooterDamage=20; snowFreeze=1; snowRepeaterShots=FrozenLvl(1,2)/AoeLvl(0,1); aoeFreeze=1; aoeTarget=distinct-different-lane; allExactInstancesReturnedAndReacquired=True
+[GameplayPlacementCombatSmokeTest] Melonpult/Wintermelonpult PASS; melonDirect=80; melonSplash=40; wintermelonDirect=80; wintermelonSplash=40; freezeLevels=(5,3); exactPoolReuse=True
+[GameplayPlacementCombatSmokeTest] GatlingPea six-shot PASS; shots=6; totalDamage=120; shootNumReset=True; exactPoolReuse=True
+[GameplayPlacementCombatSmokeTest] SplitPea two-loop back-shot PASS; clipEvent=SpecialEvent2; shootNum=0->1->0; directions=left,left; damage=20+20; noFreeze=True; noAoe=True; bothExactPeasReturnedAndReacquired=True
+[GameplayPlacementCombatSmokeTest] Returned fixture plants to their prefab pools; count=6; restoredEventAnimators=True
+[GameplayPlacementCombatSmokeTest] ThreePeater placement; map=FrontYard(Clone); placementFound=True; plantableCenterGridCount=9; occupiedPlants=; rows=y0 cells=9 free=9 occupied=0 plants=0;y1 cells=9 free=9 occupied=0 plants=0;y2 cells=9 free=9 occupied=0 plants=0;y3 cells=9 free=9 occupied=0 plants=0;y4 cells=9 free=9 occupied=0 plants=0
+[GameplayPlacementCombatSmokeTest] ThreePeater three-lane volley PASS; event=SpecialEvent1; lanes=0,1,2; damage=20,20,20; exactPoolReuse=True
+[GameplayPlacementCombatSmokeTest] Cornpult Butter/Kernal PASS; butterDamage=40; kernalDamage=20; butterStatusAppliedAndReset=True; exactPoolReuse=True; projectileStepper=direct-Update; physicsTriggerSimulation=False
+[GameplayPlacementCombatSmokeTest] Pea event entry/Physics2D/pool reuse PASS; line=3; peaDamage=10000->9980->9960; projectileMoved=True; firstHitPhysicsFallback=True; secondHitPhysicsFallback=True; projectileReused=True; projectileReturned=True
+[GameplayPlacementCombatSmokeTest] Placement/combat/defeat PASS; grid=(7, 3); plant=Peashooter; target=Zombie; peaDamage=10000->9980->9960; projectileReused=True; projectileReturned=True; zombieReturned=True; zombieReused=True; defeatPanelShown=True; restartDialogConfirmed=True; victoryAwardContinue=True
+[GameManager] Refusing to load level progress outside the managed profile directory.
+GfxDevice renderer is null. Unity cannot update the Ambient Probe and Reflection Probes that the SkyManager generates. Run the Editor without the -nographics argument or generate lighting for your scene.
+]]></output>
+        </test-case>
+        <test-case id="1005" name="RealLevelCompletesConsecutiveWavesAndTriggersConfiguredBigWave" fullname="GameplayPlacementCombatSmokeTest.RealLevelCompletesConsecutiveWavesAndTriggersConfiguredBigWave" methodname="RealLevelCompletesConsecutiveWavesAndTriggersConfiguredBigWave" classname="GameplayPlacementCombatSmokeTest" runstate="Runnable" seed="1019659269" result="Passed" start-time="2026-12-25 00:56:55Z" end-time="2026-12-25 00:57:07Z" duration="12.212915" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+[UnityServicesInitializer] Unity Services inicializados correctamente.
+[UnityServicesInitializer] PlayerId: 0kRlx4K0qyKDOnERJyAmiuEmwkmI
+GfxDevice renderer is null. Unity cannot update the Ambient Probe and Reflection Probes that the SkyManager generates. Run the Editor without the -nographics argument or generate lighting for your scene.
+]]></output>
+        </test-case>
+        <test-case id="1006" name="RealMowerKillsZombieThenSecondZombieTriggersDefeatAndRestart" fullname="GameplayPlacementCombatSmokeTest.RealMowerKillsZombieThenSecondZombieTriggersDefeatAndRestart" methodname="RealMowerKillsZombieThenSecondZombieTriggersDefeatAndRestart" classname="GameplayPlacementCombatSmokeTest" runstate="Runnable" seed="1790220659" result="Passed" start-time="2026-12-25 00:57:07Z" end-time="2026-12-25 00:57:17Z" duration="9.704718" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+[UnityServicesInitializer] Unity Services inicializados correctamente.
+[UnityServicesInitializer] PlayerId: 0kRlx4K0qyKDOnERJyAmiuEmwkmI
+GfxDevice renderer is null. Unity cannot update the Ambient Probe and Reflection Probes that the SkyManager generates. Run the Editor without the -nographics argument or generate lighting for your scene.
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1008" name="LanNetworkSmokeOptionsTests" fullname="LanNetworkSmokeOptionsTests" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.001697" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1010" name="IgnoresNormalPlayerArgumentsWhenSmokeFlagIsAbsent" fullname="LanNetworkSmokeOptionsTests.IgnoresNormalPlayerArgumentsWhenSmokeFlagIsAbsent" methodname="IgnoresNormalPlayerArgumentsWhenSmokeFlagIsAbsent" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" seed="1942296047" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.001809" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1009" name="ParsesHostAndClientRolesWithIsolatedDirectoriesAndUniqueNames" fullname="LanNetworkSmokeOptionsTests.ParsesHostAndClientRolesWithIsolatedDirectoriesAndUniqueNames" methodname="ParsesHostAndClientRolesWithIsolatedDirectoriesAndUniqueNames" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" seed="704802077" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.005467" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1022" name="RejectsFilesystemRootsAndExistingFilesAsDirectories" fullname="LanNetworkSmokeOptionsTests.RejectsFilesystemRootsAndExistingFilesAsDirectories" methodname="RejectsFilesystemRootsAndExistingFilesAsDirectories" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" seed="524009008" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.005045" asserts="0">
+          <properties />
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1019" name="RejectsInvalidRolePortTimeoutAndNonce" fullname="LanNetworkSmokeOptionsTests.RejectsInvalidRolePortTimeoutAndNonce" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.000664" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1012" name="RejectsInvalidRolePortTimeoutAndNonce(&quot;spectator&quot;,&quot;7777&quot;,&quot;45&quot;,&quot;0123456789ab&quot;,&quot;LAN smoke role&quot;)" fullname="LanNetworkSmokeOptionsTests.RejectsInvalidRolePortTimeoutAndNonce(&quot;spectator&quot;,&quot;7777&quot;,&quot;45&quot;,&quot;0123456789ab&quot;,&quot;LAN smoke role&quot;)" methodname="RejectsInvalidRolePortTimeoutAndNonce" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" seed="476057175" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000281" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1013" name="RejectsInvalidRolePortTimeoutAndNonce(&quot;host&quot;,&quot;0&quot;,&quot;45&quot;,&quot;0123456789ab&quot;,&quot;port&quot;)" fullname="LanNetworkSmokeOptionsTests.RejectsInvalidRolePortTimeoutAndNonce(&quot;host&quot;,&quot;0&quot;,&quot;45&quot;,&quot;0123456789ab&quot;,&quot;port&quot;)" methodname="RejectsInvalidRolePortTimeoutAndNonce" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" seed="2144711608" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000107" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1014" name="RejectsInvalidRolePortTimeoutAndNonce(&quot;host&quot;,&quot;65536&quot;,&quot;45&quot;,&quot;0123456789ab&quot;,&quot;port&quot;)" fullname="LanNetworkSmokeOptionsTests.RejectsInvalidRolePortTimeoutAndNonce(&quot;host&quot;,&quot;65536&quot;,&quot;45&quot;,&quot;0123456789ab&quot;,&quot;port&quot;)" methodname="RejectsInvalidRolePortTimeoutAndNonce" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" seed="240513720" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000088" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1015" name="RejectsInvalidRolePortTimeoutAndNonce(&quot;host&quot;,&quot;7777&quot;,&quot;34&quot;,&quot;0123456789ab&quot;,&quot;timeout&quot;)" fullname="LanNetworkSmokeOptionsTests.RejectsInvalidRolePortTimeoutAndNonce(&quot;host&quot;,&quot;7777&quot;,&quot;34&quot;,&quot;0123456789ab&quot;,&quot;timeout&quot;)" methodname="RejectsInvalidRolePortTimeoutAndNonce" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" seed="1589499801" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000081" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1016" name="RejectsInvalidRolePortTimeoutAndNonce(&quot;host&quot;,&quot;7777&quot;,&quot;301&quot;,&quot;0123456789ab&quot;,&quot;timeout&quot;)" fullname="LanNetworkSmokeOptionsTests.RejectsInvalidRolePortTimeoutAndNonce(&quot;host&quot;,&quot;7777&quot;,&quot;301&quot;,&quot;0123456789ab&quot;,&quot;timeout&quot;)" methodname="RejectsInvalidRolePortTimeoutAndNonce" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" seed="1857609230" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000081" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1017" name="RejectsInvalidRolePortTimeoutAndNonce(&quot;host&quot;,&quot;7777&quot;,&quot;45&quot;,&quot;short&quot;,&quot;nonce&quot;)" fullname="LanNetworkSmokeOptionsTests.RejectsInvalidRolePortTimeoutAndNonce(&quot;host&quot;,&quot;7777&quot;,&quot;45&quot;,&quot;short&quot;,&quot;nonce&quot;)" methodname="RejectsInvalidRolePortTimeoutAndNonce" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" seed="106767904" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000083" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1018" name="RejectsInvalidRolePortTimeoutAndNonce(&quot;host&quot;,&quot;7777&quot;,&quot;45&quot;,&quot;bad nonce!&quot;,&quot;nonce&quot;)" fullname="LanNetworkSmokeOptionsTests.RejectsInvalidRolePortTimeoutAndNonce(&quot;host&quot;,&quot;7777&quot;,&quot;45&quot;,&quot;bad nonce!&quot;,&quot;nonce&quot;)" methodname="RejectsInvalidRolePortTimeoutAndNonce" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" seed="386211239" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000078" asserts="0">
+            <properties />
+          </test-case>
+        </test-suite>
+        <test-case id="1020" name="RejectsMissingDuplicateUnknownAndOverlappingDirectoryOptions" fullname="LanNetworkSmokeOptionsTests.RejectsMissingDuplicateUnknownAndOverlappingDirectoryOptions" methodname="RejectsMissingDuplicateUnknownAndOverlappingDirectoryOptions" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" seed="308833389" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.001611" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1021" name="RejectsRelativePathsAndNonLoopbackClientAddress" fullname="LanNetworkSmokeOptionsTests.RejectsRelativePathsAndNonLoopbackClientAddress" methodname="RejectsRelativePathsAndNonLoopbackClientAddress" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" seed="284540934" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000813" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1011" name="RuntimeBootstrapParsesWithoutPublishingUntilDirectoriesAreValidatedAndFailsClosed" fullname="LanNetworkSmokeOptionsTests.RuntimeBootstrapParsesWithoutPublishingUntilDirectoriesAreValidatedAndFailsClosed" methodname="RuntimeBootstrapParsesWithoutPublishingUntilDirectoriesAreValidatedAndFailsClosed" classname="LanNetworkSmokeOptionsTests" runstate="Runnable" seed="720622286" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.002562" asserts="0">
+          <properties />
+          <output><![CDATA[[PAVO_LAN_SMOKE] OPTIONS_INVALID Required LAN smoke option is missing: --port
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1023" name="OnlineNetworkReconnectCredentialStoreTests" fullname="OnlineNetworkReconnectCredentialStoreTests" classname="OnlineNetworkReconnectCredentialStoreTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.000834" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1032" name="DisconnectExpiryRemovesCredentialWhenClockIsNonFinite" fullname="OnlineNetworkReconnectCredentialStoreTests.DisconnectExpiryRemovesCredentialWhenClockIsNonFinite" methodname="DisconnectExpiryRemovesCredentialWhenClockIsNonFinite" classname="OnlineNetworkReconnectCredentialStoreTests" runstate="Runnable" seed="1792371883" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.004313" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1026" name="ExpiryIsExclusiveAtTheExactBoundaryAndRemovesTheCredential" fullname="OnlineNetworkReconnectCredentialStoreTests.ExpiryIsExclusiveAtTheExactBoundaryAndRemovesTheCredential" methodname="ExpiryIsExclusiveAtTheExactBoundaryAndRemovesTheCredential" classname="OnlineNetworkReconnectCredentialStoreTests" runstate="Runnable" seed="645283205" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000511" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1028" name="FailedReplacementGenerationPreservesThePreviousCredential" fullname="OnlineNetworkReconnectCredentialStoreTests.FailedReplacementGenerationPreservesThePreviousCredential" methodname="FailedReplacementGenerationPreservesThePreviousCredential" classname="OnlineNetworkReconnectCredentialStoreTests" runstate="Runnable" seed="1768114643" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000485" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1024" name="IssueStoresOnlyTheSha256DigestAndReturnsUrlSafeToken" fullname="OnlineNetworkReconnectCredentialStoreTests.IssueStoresOnlyTheSha256DigestAndReturnsUrlSafeToken" methodname="IssueStoresOnlyTheSha256DigestAndReturnsUrlSafeToken" classname="OnlineNetworkReconnectCredentialStoreTests" runstate="Runnable" seed="682670885" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000753" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1033" name="MissingCredentialCannotEnterReconnectWindow" fullname="OnlineNetworkReconnectCredentialStoreTests.MissingCredentialCannotEnterReconnectWindow" methodname="MissingCredentialCannotEnterReconnectWindow" classname="OnlineNetworkReconnectCredentialStoreTests" runstate="Runnable" seed="1136655223" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000251" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1031" name="NonFiniteClockFailsClosedBeforeIssuingCredentials" fullname="OnlineNetworkReconnectCredentialStoreTests.NonFiniteClockFailsClosedBeforeIssuingCredentials" methodname="NonFiniteClockFailsClosedBeforeIssuingCredentials" classname="OnlineNetworkReconnectCredentialStoreTests" runstate="Runnable" seed="1555745157" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000247" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1025" name="RotationInvalidatesThePresentedTokenAndRejectsReplay" fullname="OnlineNetworkReconnectCredentialStoreTests.RotationInvalidatesThePresentedTokenAndRejectsReplay" methodname="RotationInvalidatesThePresentedTokenAndRejectsReplay" classname="OnlineNetworkReconnectCredentialStoreTests" runstate="Runnable" seed="1636487104" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000284" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1030" name="ServerResetClearsAllReconnectCredentials" fullname="OnlineNetworkReconnectCredentialStoreTests.ServerResetClearsAllReconnectCredentials" methodname="ServerResetClearsAllReconnectCredentials" classname="OnlineNetworkReconnectCredentialStoreTests" runstate="Runnable" seed="218966309" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000245" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1027" name="TryConsumeUsesOneClockSnapshotAcrossValidationAndRotation" fullname="OnlineNetworkReconnectCredentialStoreTests.TryConsumeUsesOneClockSnapshotAcrossValidationAndRotation" methodname="TryConsumeUsesOneClockSnapshotAcrossValidationAndRotation" classname="OnlineNetworkReconnectCredentialStoreTests" runstate="Runnable" seed="2102953179" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000280" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1029" name="WrongProtocolAndEmptyTokensAreRejectedWithoutRotation" fullname="OnlineNetworkReconnectCredentialStoreTests.WrongProtocolAndEmptyTokensAreRejectedWithoutRotation" methodname="WrongProtocolAndEmptyTokensAreRejectedWithoutRotation" classname="OnlineNetworkReconnectCredentialStoreTests" runstate="Runnable" seed="1027266323" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:17Z" duration="0.000249" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1034" name="OutChatMessagePresentationPlayModeSmokeTest" fullname="OutChatMessagePresentationPlayModeSmokeTest" classname="OutChatMessagePresentationPlayModeSmokeTest" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.000212" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1035" name="MessagesQueuedUnderInactiveParentBecomeVisibleWhenParentReopens" fullname="OutChatMessagePresentationPlayModeSmokeTest.MessagesQueuedUnderInactiveParentBecomeVisibleWhenParentReopens" methodname="MessagesQueuedUnderInactiveParentBecomeVisibleWhenParentReopens" classname="OutChatMessagePresentationPlayModeSmokeTest" runstate="Runnable" seed="1357410345" result="Passed" start-time="2026-12-25 00:57:17Z" end-time="2026-12-25 00:57:20Z" duration="3.552964" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[GfxDevice renderer is null. Unity cannot update the Ambient Probe and Reflection Probes that the SkyManager generates. Run the Editor without the -nographics argument or generate lighting for your scene.
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestSuite" id="1058" name="Pavo" fullname="Pavo" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.003224" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1059" name="EditorAudit" fullname="Pavo.EditorAudit" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.003065" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1060" name="Tests" fullname="Pavo.EditorAudit.Tests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.002772" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1041" name="BattleEntryPresentationMigrationTests" fullname="Pavo.EditorAudit.Tests.BattleEntryPresentationMigrationTests" classname="Pavo.EditorAudit.Tests.BattleEntryPresentationMigrationTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.000162" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1042" name="UIManagerExposesBattleVisibilityCommandsWithoutGameObjectReferences" fullname="Pavo.EditorAudit.Tests.BattleEntryPresentationMigrationTests.UIManagerExposesBattleVisibilityCommandsWithoutGameObjectReferences" methodname="UIManagerExposesBattleVisibilityCommandsWithoutGameObjectReferences" classname="Pavo.EditorAudit.Tests.BattleEntryPresentationMigrationTests" runstate="Runnable" seed="207641530" result="Passed" start-time="2026-12-25 00:57:20Z" end-time="2026-12-25 00:57:21Z" duration="0.661914" asserts="0">
+                <properties />
+                <output><![CDATA[[BattleEntryPresentationMigration] PASS: inactive Battle provider exposes command-only visibility, retains exact Shovel/Glove/CreatePanel/LastStand bindings and disk scene identities.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1043" name="CameraPresentationSceneMigrationTests" fullname="Pavo.EditorAudit.Tests.CameraPresentationSceneMigrationTests" classname="Pavo.EditorAudit.Tests.CameraPresentationSceneMigrationTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.000146" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1044" name="CameraVolumeHasAnIndependentProviderAndTimetableUsesItsRuntimeProfile" fullname="Pavo.EditorAudit.Tests.CameraPresentationSceneMigrationTests.CameraVolumeHasAnIndependentProviderAndTimetableUsesItsRuntimeProfile" methodname="CameraVolumeHasAnIndependentProviderAndTimetableUsesItsRuntimeProfile" classname="Pavo.EditorAudit.Tests.CameraPresentationSceneMigrationTests" runstate="Runnable" seed="878499957" result="Passed" start-time="2026-12-25 00:57:21Z" end-time="2026-12-25 00:57:21Z" duration="0.211539" asserts="0">
+                <properties />
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1045" name="LanNetworkSmokeArchitectureMigrationTests" fullname="Pavo.EditorAudit.Tests.LanNetworkSmokeArchitectureMigrationTests" classname="Pavo.EditorAudit.Tests.LanNetworkSmokeArchitectureMigrationTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.000156" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1046" name="TwoProcessLanSmokePreservesPersistenceAndDtlsBoundaries" fullname="Pavo.EditorAudit.Tests.LanNetworkSmokeArchitectureMigrationTests.TwoProcessLanSmokePreservesPersistenceAndDtlsBoundaries" methodname="TwoProcessLanSmokePreservesPersistenceAndDtlsBoundaries" classname="Pavo.EditorAudit.Tests.LanNetworkSmokeArchitectureMigrationTests" runstate="Runnable" seed="677301488" result="Passed" start-time="2026-12-25 00:57:21Z" end-time="2026-12-25 00:57:21Z" duration="0.008180" asserts="0">
+                <properties />
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1047" name="MultiplayerConnectionFormsPresenterTests" fullname="Pavo.EditorAudit.Tests.MultiplayerConnectionFormsPresenterTests" classname="Pavo.EditorAudit.Tests.MultiplayerConnectionFormsPresenterTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.000254" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1048" name="FourCanvasPresentersPreserveSerializedBindingsAndFormLifecycleContract" fullname="Pavo.EditorAudit.Tests.MultiplayerConnectionFormsPresenterTests.FourCanvasPresentersPreserveSerializedBindingsAndFormLifecycleContract" methodname="FourCanvasPresentersPreserveSerializedBindingsAndFormLifecycleContract" classname="Pavo.EditorAudit.Tests.MultiplayerConnectionFormsPresenterTests" runstate="Runnable" seed="1403710767" result="Passed" start-time="2026-12-25 00:57:21Z" end-time="2026-12-25 00:57:21Z" duration="0.425525" asserts="0">
+                <properties />
+                <output><![CDATA[Connection form adapter missing-presenter fallback: PASS (no-throw navigation/reset, empty reads, false status/port results).
+Connection form presenter EditMode contract: PASS (Canvas ownership, unique bindings, lifecycle passivity, resets and navigation).
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1049" name="NetworkManagerSingletonGuardMigrationTests" fullname="Pavo.EditorAudit.Tests.NetworkManagerSingletonGuardMigrationTests" classname="Pavo.EditorAudit.Tests.NetworkManagerSingletonGuardMigrationTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.000249" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <output><![CDATA[GfxDevice renderer is null. Unity cannot update the Ambient Probe and Reflection Probes that the SkyManager generates. Run the Editor without the -nographics argument or generate lighting for your scene.
+]]></output>
+              <test-case id="1050" name="MultiplayerNetworkRootRejectsDuplicateManagersBeforeNgoAwake" fullname="Pavo.EditorAudit.Tests.NetworkManagerSingletonGuardMigrationTests.MultiplayerNetworkRootRejectsDuplicateManagersBeforeNgoAwake" methodname="MultiplayerNetworkRootRejectsDuplicateManagersBeforeNgoAwake" classname="Pavo.EditorAudit.Tests.NetworkManagerSingletonGuardMigrationTests" runstate="Runnable" seed="1068223528" result="Passed" start-time="2026-12-25 00:57:22Z" end-time="2026-12-25 00:57:22Z" duration="0.041242" asserts="0">
+                <properties />
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1051" name="OnlineNetworkClientDuplicateDestroyTests" fullname="Pavo.EditorAudit.Tests.OnlineNetworkClientDuplicateDestroyTests" classname="Pavo.EditorAudit.Tests.OnlineNetworkClientDuplicateDestroyTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.000293" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1052" name="DestroyingDuplicateClientPreservesPersistentOwnerAndCallbacks" fullname="Pavo.EditorAudit.Tests.OnlineNetworkClientDuplicateDestroyTests.DestroyingDuplicateClientPreservesPersistentOwnerAndCallbacks" methodname="DestroyingDuplicateClientPreservesPersistentOwnerAndCallbacks" classname="Pavo.EditorAudit.Tests.OnlineNetworkClientDuplicateDestroyTests" runstate="Runnable" seed="1119515197" result="Passed" start-time="2026-12-25 00:57:22Z" end-time="2026-12-25 00:57:22Z" duration="0.001871" asserts="0">
+                <properties />
+                <output><![CDATA[OnlineNetworkClient duplicate-destroy preview: PASS (persistent owner and ConnectionEstablished subscription retained).
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1053" name="OnlineNetworkServerDuplicateDestroyTests" fullname="Pavo.EditorAudit.Tests.OnlineNetworkServerDuplicateDestroyTests" classname="Pavo.EditorAudit.Tests.OnlineNetworkServerDuplicateDestroyTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.000273" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1054" name="DuplicateServerRootIsDisabledBeforeReplacingAuthoritativeOwner" fullname="Pavo.EditorAudit.Tests.OnlineNetworkServerDuplicateDestroyTests.DuplicateServerRootIsDisabledBeforeReplacingAuthoritativeOwner" methodname="DuplicateServerRootIsDisabledBeforeReplacingAuthoritativeOwner" classname="Pavo.EditorAudit.Tests.OnlineNetworkServerDuplicateDestroyTests" runstate="Runnable" seed="1959124221" result="Passed" start-time="2026-12-25 00:57:22Z" end-time="2026-12-25 00:57:22Z" duration="0.002022" asserts="0">
+                <properties />
+                <output><![CDATA[[OnlineNetworkServerSingletonGuard] Duplicate authoritative server scene root rejected; keeping the persistent owner.
+OnlineNetworkServer duplicate-root preview: PASS (authoritative singleton retained; duplicate disabled before NGO initialization).
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1055" name="StartSceneManagerPresentationMigrationTests" fullname="Pavo.EditorAudit.Tests.StartSceneManagerPresentationMigrationTests" classname="Pavo.EditorAudit.Tests.StartSceneManagerPresentationMigrationTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.000257" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1056" name="FrontendCatalogPreservesStartSceneBindingsAndCompatibility" fullname="Pavo.EditorAudit.Tests.StartSceneManagerPresentationMigrationTests.FrontendCatalogPreservesStartSceneBindingsAndCompatibility" methodname="FrontendCatalogPreservesStartSceneBindingsAndCompatibility" classname="Pavo.EditorAudit.Tests.StartSceneManagerPresentationMigrationTests" runstate="Runnable" seed="951539582" result="Passed" start-time="2026-12-25 00:57:22Z" end-time="2026-12-25 00:57:22Z" duration="0.250515" asserts="0">
+                <properties />
+                <output><![CDATA[[StartSceneManagerPresentationMigration] PASS: six visual bindings moved to the same-object adapter; ChangeUser compatibility and scene reopen preserved.
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1036" name="PlantManagerRollingNutRegistryTests" fullname="PlantManagerRollingNutRegistryTests" classname="PlantManagerRollingNutRegistryTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:30Z" duration="0.000335" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1038" name="GameplayWorldMigrationRetainsTheSerializedRollingNutFieldAndEncapsulatedConsumers" fullname="PlantManagerRollingNutRegistryTests.GameplayWorldMigrationRetainsTheSerializedRollingNutFieldAndEncapsulatedConsumers" methodname="GameplayWorldMigrationRetainsTheSerializedRollingNutFieldAndEncapsulatedConsumers" classname="PlantManagerRollingNutRegistryTests" runstate="Runnable" seed="58670212" result="Passed" start-time="2026-12-25 00:57:22Z" end-time="2026-12-25 00:57:22Z" duration="0.241907" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1037" name="RegistryEncapsulatesSerializedListAndPreservesAddRemoveOrderAndResetSemantics" fullname="PlantManagerRollingNutRegistryTests.RegistryEncapsulatesSerializedListAndPreservesAddRemoveOrderAndResetSemantics" methodname="RegistryEncapsulatesSerializedListAndPreservesAddRemoveOrderAndResetSemantics" classname="PlantManagerRollingNutRegistryTests" runstate="Runnable" seed="1635322287" result="Passed" start-time="2026-12-25 00:57:22Z" end-time="2026-12-25 00:57:22Z" duration="0.005606" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1039" name="SceneRuntimeReadinessSmokeTest" fullname="SceneRuntimeReadinessSmokeTest" classname="SceneRuntimeReadinessSmokeTest" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-25 00:57:30Z" end-time="2026-12-25 00:57:34Z" duration="4.005510" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1040" name="BootAndGameplayWorldLoadRequiredScenesAndBothCanvasesHaveUsableGeometry" fullname="SceneRuntimeReadinessSmokeTest.BootAndGameplayWorldLoadRequiredScenesAndBothCanvasesHaveUsableGeometry" methodname="BootAndGameplayWorldLoadRequiredScenesAndBothCanvasesHaveUsableGeometry" classname="SceneRuntimeReadinessSmokeTest" runstate="Runnable" seed="1990337253" result="Passed" start-time="2026-12-25 00:57:22Z" end-time="2026-12-25 00:57:34Z" duration="11.865649" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[[SceneRuntimeReadinessSmokeTest] After EnterPlayMode: isPlaying=True GameManagerObjects=1 BootLoaderObjects=1 CoreServicesBuildIndex=5 WorldRuntimeBuildIndex=6 GameplayWorldBuildIndex=7 GameplayEffectsBuildIndex=8 CameraPresentationBuildIndex=9 GameplayUIBuildIndex=10 FrontendCatalogBuildIndex=2 MultiplayerBuildIndex=3 WorldLightingBuildIndex=4 BuildSceneCount=11
+[SceneRuntimeReadinessSmokeTest] Boot; pixelRect=(x:0.00, y:0.00, width:640.00, height:480.00); scaleFactor=0.3333333; localScale=(0.33, 0.33, 0.33); lossyScale=(0.33, 0.33, 0.33)
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+[SceneRuntimeReadinessSmokeTest] Startup wait completed; ready=True; gameManagerReady=True; loadError=; loadedScenes=level0, CoreServices, WorldRuntime, GameplayWorld, GameplayEffects, CameraPresentation, GameplayUI, FrontendCatalog, Multiplayer, WorldLighting
+[SceneRuntimeReadinessSmokeTest] Sandbox storage; SavePath=C:\Users\Administrator\Downloads\trabajo\pvzecopavo-runtime-sandbox-20261224-booty\saves; lastSavePath=; persistentDataPath=C:/Users/Administrator/AppData/LocalLow/PavoAuditSandbox/CanvasReadiness
+[SceneRuntimeReadinessSmokeTest] GameplayWorld roots=BlockSprite, Managers, GlobalEffectStateService, PlayerManager
+[SceneRuntimeReadinessSmokeTest] CameraPresentation root components=UnityEngine.Transform,UnityEngine.Camera,CameraControl,UnityEngine.AudioListener,UnityEngine.Rendering.Universal.UniversalAdditionalCameraData,UnityEngine.Rendering.Volume,WeatherWorldPresentationAdapter,CameraVolumePresentationAdapter; WeatherWorldPresentationRegistry current=WeatherWorldPresentationAdapter; CameraVolumePresentationRegistry current=CameraVolumePresentationAdapter; provider=enabled=True, active=True, ready=True, scene=Assets/Scenes/CameraPresentation.unity, normalLightning=NormalLightning, scrollFog=ScrollFog, rainParticle=Rain, snowParticle=Snow, hailParticle=Hail; cameraVolumeProvider=enabled=True, active=True, ready=True, volume=Main Camera
+[SceneRuntimeReadinessSmokeTest] GameplayUI HUD; pixelRect=(x:0.00, y:0.00, width:640.00, height:480.00); scaleFactor=0.3333333; localScale=(0.33, 0.33, 0.33); lossyScale=(0.33, 0.33, 0.33)
+[SceneRuntimeReadinessSmokeTest] GameplayUI HUD; graphic=InputField; bounds=626.4667x17.471
+[UnityServicesInitializer] Unity Services inicializados correctamente.
+[UnityServicesInitializer] PlayerId: 0kRlx4K0qyKDOnERJyAmiuEmwkmI
+GfxDevice renderer is null. Unity cannot update the Ambient Probe and Reflection Probes that the SkyManager generates. Run the Editor without the -nographics argument or generate lighting for your scene.
+Executing cleanup for: Unity.PerformanceTesting.Editor.TestRunBuilder
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

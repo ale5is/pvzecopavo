@@ -193,7 +193,11 @@ public abstract class PlantBase : MonoBehaviour
 				BrightCoroutine = StartCoroutine(BrightnessEffect(1.5f, null));
 			}
 			hp = value;
-			CreatePanel.Instance.ChangeHp(this, null);
+			// CreatePanel is an optional editor/presentation surface. Gameplay HP
+			// initialization and damage must remain valid when that panel is not
+			// loaded (for example, in the additive gameplay-only scene set).
+			if (CreatePanel.Instance != null)
+				CreatePanel.Instance.ChangeHp(this, null);
 		}
 	}
 
@@ -448,14 +452,31 @@ public abstract class PlantBase : MonoBehaviour
 		OnInitForCreate();
 	}
 
-	public void InitForPlace(Grid grid, int orderNum, bool PlaceEff)
+		private static bool TryResolveMapForGrid(Grid grid, out MapBase map)
+		{
+			map = null;
+			if (grid == null || MapManager.Instance == null)
+				return false;
+
+			map = MapManager.Instance.GetCurrMap(grid.Position);
+			return map != null && map.GridList != null && map.GridList.Contains(grid);
+		}
+
+		public bool InitForPlace(Grid grid, int orderNum, bool PlaceEff)
 	{
+			if (!TryResolveMapForGrid(grid, out MapBase targetMap))
+			{
+				Debug.LogError("[PlantBase] Refusing to initialize a plant on a grid that does not belong to the resolved map.", this);
+				return false;
+			}
+
 		InitForAll();
 		Hp = MaxHp;
 		SetAlpha(1f);
 		ResetColor();
 		CDTimeScale = SpeedRate;
-		PlaceOn(grid, orderNum, PlaceEff);
+			if (!PlaceOn(grid, targetMap, orderNum, PlaceEff))
+				return false;
 		if (GameManager.Instance != null && GameManager.Instance.isClient)
 		{
 			OnInitForCreate();
@@ -494,24 +515,24 @@ public abstract class PlantBase : MonoBehaviour
 			StartCoroutine(CloseEyes());
 		}
 		WeatherChangeEvent();
+			return true;
 	}
 
 	public virtual void SpCheckInitPlace()
 	{
 	}
 
-	private void PlaceOn(Grid grid, int orderNum, bool PlaceEff)
+		private bool PlaceOn(Grid grid, MapBase targetMap, int orderNum, bool PlaceEff)
 	{
+			if (grid == null || targetMap == null || targetMap.GridList == null || !targetMap.GridList.Contains(grid))
+			{
+				Debug.LogError("[PlantBase] PlaceOn rejected a grid outside the target map.", this);
+				return false;
+			}
+
 		currGrid = grid;
-		CurrMap = MapManager.Instance != null ? MapManager.Instance.GetCurrMap(grid.Position) : null;
-		if (CurrMap != null)
-		{
+			CurrMap = targetMap;
 			CurrMap.EntityTempt += Temperature;
-		}
-		else
-		{
-			Debug.LogError("[PlantBase] Cannot resolve the map for the grid where the plant is being placed.", this);
-		}
 		if (grid.CurrPlantBase != null)
 		{
 			base.transform.position = grid.Position + offSet + grid.CurrPlantBase.CarryOffset;
@@ -571,6 +592,7 @@ public abstract class PlantBase : MonoBehaviour
 		}
 		}
 		Icetrap.sortingOrder = animatorSorting.sortingOrder + 1;
+			return true;
 	}
 
 	protected void ResetColor()
@@ -599,7 +621,6 @@ public abstract class PlantBase : MonoBehaviour
 		float num = 0f;
 		float num2 = 0f;
 		float num3 = (float)(-FrozenLevel) * 0.05f;
-		GobalEffManager.Instance.IsHaveThisEff(GobalEffect.RainCool);
 		if (CurrMap != null)
 		{
 			if (CurrMap.CurrTempt > FavoriteTempt + 10f)
@@ -1023,7 +1044,7 @@ public abstract class PlantBase : MonoBehaviour
 			hurtValue = ((PlantManager.Instance == null || !PlantManager.Instance.PlantInvincible) ? HandleHurt(hurtValue, isFlat) : 0f);
 			if (isDizzy)
 			{
-				hurtValue = (int)(1.5f * hurtValue);
+					hurtValue = PlantDamagePolicy.ScaleDizzyDamage(hurtValue);
 			}
 			Hp -= hurtValue;
 			if (zombie != null)
@@ -1177,10 +1198,22 @@ public abstract class PlantBase : MonoBehaviour
 				GameObject frozenEffect = GetPooledPlantEffect(frozenPrefab, "plant frozen-evolution particle");
 				if (frozenEffect != null)
 					frozenEffect.transform.position = base.transform.position + new Vector3(0f, 0.1f);
-				if (SeedBank.Instance != null)
-					SeedBank.Instance.ReplacePlant(this, FrozenEvolution);
+				if (PlantManager.Instance != null &&
+					PlantManager.Instance.SeedBankPlantTransformationContext != null)
+				{
+					PlantPlacementService.PlantReplaceResult result =
+						PlantPlacementService.TryReplacePlant(
+							this,
+							FrozenEvolution,
+							PlantManager.Instance.SeedBankPlantTransformationContext);
+
+					if (result != PlantPlacementService.PlantReplaceResult.NotStarted)
+						return;
+				}
 				else
-					Debug.LogWarning("[PlantBase] Cannot replace frozen plant because SeedBank is unavailable.", this);
+				{
+					Debug.LogWarning("[PlantBase] Cannot replace frozen plant because the placement context is unavailable.", this);
+				}
 			}
 			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
@@ -1296,11 +1329,26 @@ public abstract class PlantBase : MonoBehaviour
 
 	public void MoveToGrid(Grid grid, bool synClient = false)
 	{
-		if (grid != null && (synClient || GameManager.Instance == null || !GameManager.Instance.isClient) && ((GameManager.Instance != null && GameManager.Instance.isClient) || (SeedBank.Instance != null && SeedBank.Instance.CheckPlant(this, grid, -2, PlacePlayer))))
+			if (grid != null &&
+				TryResolveMapForGrid(grid, out MapBase targetMap) &&
+				(synClient || GameManager.Instance == null || !GameManager.Instance.isClient) &&
+				((GameManager.Instance != null && GameManager.Instance.isClient) ||
+				 (PlantManager.Instance != null &&
+				  PlantManager.Instance.SeedBankPlantTransformationContext != null &&
+				  PlantPlacementService.CanPlacePlant(
+					  this,
+					  grid,
+					  -2,
+					  PlacePlayer,
+					  PlantManager.Instance.SeedBankPlantTransformationContext))))
 		{
 			ClearGrid(isFlat: false);
-			PlaceOn(grid, SortingOrder % 200, PlaceEff: true);
-			if (SeedBank.Instance != null) SeedBank.Instance.SetGridInfo(this, grid, -2, PlacePlayer);
+				if (!PlaceOn(grid, targetMap, SortingOrder % 200, PlaceEff: true))
+					return;
+				GameManager gameManager = GameManager.Instance;
+				var localSave = gameManager != null ? gameManager.LocalPlayerSave : null;
+				bool isLocalPlayer = localSave != null && PlacePlayer == localSave.playerName;
+				PlantPlacementService.ApplyGridInfo(this, grid, -2, PlacePlayer, isLocalPlayer);
 			if (GameManager.Instance != null && GameManager.Instance.isServer && OnlineNetworkServer.Instance != null)
 			{
 				SynItem synItem = new SynItem();
@@ -1679,12 +1727,12 @@ public abstract class PlantBase : MonoBehaviour
 
 	protected int GetBulletSortOrder(int line = 0)
 	{
-		return (animatorSorting.sortingOrder / 200 + line) * 200 + FixedInfo.BulletSort;
+			return PlantBehaviorPolicy.GetBulletSortOrder(animatorSorting.sortingOrder, line, FixedInfo.BulletSort);
 	}
 
 	protected int GetAttackValue()
 	{
-		return (int)((float)attackValue * customAttack);
+			return PlantBehaviorPolicy.GetAttackValue(attackValue, customAttack);
 	}
 
 	public PlantType GetPlantType()
@@ -1818,7 +1866,7 @@ public abstract class PlantBase : MonoBehaviour
 			Debug.LogWarning("[PlantBase] Cannot spawn " + effectName + ": PoolManager is unavailable.");
 			return null;
 		}
-		GameObject effect = PoolManager.Instance.GetObj(prefab);
+		GameObject effect = PoolManager.Instance.GetRuntimeObj(prefab);
 		if (effect == null)
 			Debug.LogWarning("[PlantBase] Pool could not provide " + effectName + ".");
 		return effect;
@@ -1904,20 +1952,15 @@ public abstract class PlantBase : MonoBehaviour
 
 	protected virtual float HandleHurt(float hurt, bool isFlat)
 	{
-		float num = 1f;
-		if (isSleeping)
-		{
-			num++;
-		}
-		if (isIcetrap)
-		{
-			num++;
-		}
+		bool hasUncoveredGrid = false;
+		int hailScale = 0;
 		if (currGrid != null && currGrid.CoverNum <= 0 && SkyManager.Instance != null)
 		{
-			num += 0.2f * (float)SkyManager.Instance.HailScale;
+			hasUncoveredGrid = true;
+			hailScale = SkyManager.Instance.HailScale;
 		}
-		return hurt * num;
+		return PlantDamagePolicy.ApplyEnvironmentalModifiers(
+			hurt, isSleeping, isIcetrap, hasUncoveredGrid, hailScale);
 	}
 
 	protected virtual void HurtAudio()
@@ -1945,52 +1988,25 @@ public abstract class PlantBase : MonoBehaviour
 
 	protected bool NormalProduceCondition()
 	{
-		if (isSleeping)
-		{
-			return false;
-		}
-		if (isIcetrap)
-		{
-			return false;
-		}
-		if (LVManager.Instance == null || !LVManager.Instance.GameIsStart)
-		{
-			return false;
-		}
-		if (LV.Instance == null || LV.Instance.CurrLVType == LVType.IZombie)
-		{
-			return false;
-		}
-		if (LVManager.Instance.BootyIsAppeared)
-		{
-			return false;
-		}
-		if (LVManager.Instance.LastStandNoCd)
-		{
-			return false;
-		}
-		return true;
+			LVManager manager = LVManager.Instance;
+			LV level = LV.Instance;
+			return PlantBehaviorPolicy.CanProduce(
+				isSleeping,
+				isIcetrap,
+				manager != null && manager.GameIsStart,
+				level != null && level.CurrLVType == LVType.IZombie,
+				manager != null && manager.BootyIsAppeared,
+				manager != null && manager.LastStandNoCd);
 	}
 
 	protected bool NormalDontAttackCondition()
 	{
-		if (isSleeping)
-		{
-			return true;
-		}
-		if (isIcetrap)
-		{
-			return true;
-		}
-		if (currGrid == null)
-		{
-			return true;
-		}
-		if (LVManager.Instance == null || !LVManager.Instance.GameIsStart)
-		{
-			return true;
-		}
-		return false;
+			LVManager manager = LVManager.Instance;
+			return PlantBehaviorPolicy.ShouldBlockAttack(
+				isSleeping,
+				isIcetrap,
+				currGrid != null,
+				manager != null && manager.GameIsStart);
 	}
 
 	public void BurnEvent()

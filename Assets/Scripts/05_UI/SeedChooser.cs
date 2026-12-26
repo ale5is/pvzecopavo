@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using SocketSave;
 using UnityEngine;
 
@@ -6,28 +8,64 @@ public class SeedChooser : MonoBehaviour
 {
     public static SeedChooser Instance;
 
-    [Header("Managers")]
-    [SerializeField] private GameManager gameManager;
-    [SerializeField] private LV lv;
-    [SerializeField] private LVManager lvManager;
-    [SerializeField] private OnlineNetworkClient socketClient;
+    private GameManager gameManager => GameManager.Instance;
+    private LV lv => LV.Instance;
+    private LVManager lvManager => LVManager.Instance;
+    private OnlineNetworkClient socketClient => OnlineNetworkClient.Instance;
     [SerializeField] private BattlePlayerList battlePlayerList;
-    [SerializeField] private SpectatorList spectatorList;
-    [SerializeField] private SeedBank seedBank;
-    [SerializeField] private CameraControl cameraControl;
+    private SpectatorList spectatorList => SpectatorList.Instance;
+    private CameraControl cameraControl => CameraControl.Instance;
 
-    [Header("UI")]
     public StartButton startButton;
-    public List<Transform> Pages = new List<Transform>();
-    public UIPlantCardNC ForGetSizeNc;
-    public Transform ChangeChooserBtn;
-    public Transform CallBtn;
-    public Transform LookGroundBtn;
+
+    private IChooserPanelView view;
+    private bool viewResolved;
+
+    private IChooserPanelView View
+    {
+        get
+        {
+            if (!viewResolved)
+                ResolveView();
+            return view;
+        }
+    }
+
+    public List<Transform> Pages
+    {
+        get => View != null ? View.Pages : null;
+        set { if (View != null) View.Pages = value; }
+    }
+
+    public UIPlantCardNC ForGetSizeNc
+    {
+        get => View != null ? View.ForGetSizeNc : null;
+        set { if (View != null) View.ForGetSizeNc = value; }
+    }
+
+    public Transform ChangeChooserBtn
+    {
+        get => View != null ? View.ChangeChooserButton : null;
+        set { if (View != null) View.ChangeChooserButton = value; }
+    }
+
+    public Transform CallBtn
+    {
+        get => View != null ? View.CallButton : null;
+        set { if (View != null) View.CallButton = value; }
+    }
+
+    public Transform LookGroundBtn
+    {
+        get => View != null ? View.LookGroundButton : null;
+        set { if (View != null) View.LookGroundButton = value; }
+    }
 
     public bool isPrepare;
 
     private RectTransform rectTransform;
     private UIPlantCardNC[][] cards;
+    [System.NonSerialized] private ISeedBankCardChooserContext seedBankContext;
     private int currPage;
 
     private bool isMoving;
@@ -48,121 +86,153 @@ public class SeedChooser : MonoBehaviour
 
         set
         {
-            if (Pages == null || Pages.Count == 0)
+            IChooserPanelView view = View;
+            if (view == null || view.PageCount == 0)
                 return;
 
             int oldPage = currPage;
 
-            if (value >= Pages.Count)
+            if (value >= view.PageCount)
                 currPage = 0;
             else if (value < 0)
-                currPage = Pages.Count - 1;
+                currPage = view.PageCount - 1;
             else
                 currPage = value;
 
             if (oldPage >= 0 &&
-                oldPage < Pages.Count &&
+                oldPage < view.PageCount &&
                 oldPage != currPage &&
-                Pages[oldPage] != null)
+                view.Pages[oldPage] != null)
             {
-                Pages[oldPage].gameObject.SetActive(false);
+                view.SetPageActive(oldPage, false);
             }
 
-            if (Pages[currPage] != null)
-            {
-                Pages[currPage].gameObject.SetActive(true);
-            }
+            view.SetPageActive(currPage, true);
         }
     }
 
     private void Awake()
     {
         Instance = this;
+        ResolveView();
 
         rectTransform = GetComponent<RectTransform>();
         ResolveDependencies();
-
         InitializeCards();
+        BindSeedBankContext(SeedBankCardChooserContextRegistry.Current);
         InitializePages();
+    }
+
+    private void ResolveView()
+    {
+        if (viewResolved)
+            return;
+
+        viewResolved = true;
+        IChooserPanelView[] views = GetComponents<MonoBehaviour>()
+            .OfType<IChooserPanelView>().ToArray();
+        if (views.Length != 1)
+        {
+            Debug.LogError("[SeedChooser] Expected exactly one same-object chooser panel view provider.", this);
+            return;
+        }
+
+        view = views[0];
+    }
+
+    public void BindSeedBankContext(ISeedBankCardChooserContext context)
+    {
+        seedBankContext = context;
+        if (context == null || cards == null)
+            return;
+
+        for (int i = 0; i < cards.Length; i++)
+        {
+            UIPlantCardNC[] pageCards = cards[i];
+            if (pageCards == null)
+                continue;
+
+            for (int j = 0; j < pageCards.Length; j++)
+            {
+                if (pageCards[j] != null)
+                    pageCards[j].BindSeedBankContext(context);
+            }
+        }
+    }
+
+    public void UnbindSeedBankContext(ISeedBankCardChooserContext context)
+    {
+        if (!ReferenceEquals(seedBankContext, context))
+            return;
+
+        seedBankContext = null;
+        if (cards == null)
+            return;
+
+        for (int i = 0; i < cards.Length; i++)
+        {
+            UIPlantCardNC[] pageCards = cards[i];
+            if (pageCards == null)
+                continue;
+
+            for (int j = 0; j < pageCards.Length; j++)
+            {
+                if (pageCards[j] != null)
+                    pageCards[j].UnbindSeedBankContext(context);
+            }
+        }
     }
 
     private void ResolveDependencies()
     {
-        if (gameManager == null)
-            gameManager = GameManager.Instance;
-
-        if (lv == null)
-            lv = LV.Instance;
-
-        if (lvManager == null)
-            lvManager = LVManager.Instance;
-
-        if (socketClient == null)
-            socketClient = OnlineNetworkClient.Instance;
-
         if (battlePlayerList == null)
             battlePlayerList = BattlePlayerList.Instance;
 
-        if (spectatorList == null)
-            spectatorList = SpectatorList.Instance;
-
-        if (seedBank == null)
-            seedBank = SeedBank.Instance;
-
-        if (cameraControl == null)
-            cameraControl = CameraControl.Instance;
     }
 
     private void InitializeCards()
     {
-        if (Pages == null)
+        IChooserPanelView view = View;
+        if (view == null)
         {
             cards = new UIPlantCardNC[0][];
             return;
         }
 
-        cards = new UIPlantCardNC[Pages.Count][];
+        cards = new UIPlantCardNC[view.PageCount][];
 
-        for (int i = 0; i < Pages.Count; i++)
+        for (int i = 0; i < view.PageCount; i++)
         {
-            if (Pages[i] == null)
-                continue;
-
-            cards[i] =
-                Pages[i].GetComponentsInChildren<UIPlantCardNC>(true);
+            cards[i] = view.GetPageCards(i);
         }
     }
 
     private void InitializePages()
     {
-        if (Pages == null || Pages.Count == 0)
+        IChooserPanelView view = View;
+        if (view == null || view.PageCount == 0)
             return;
 
         currPage = 0;
 
         // Desactivar todas las páginas inicialmente.
-        for (int i = 0; i < Pages.Count; i++)
-        {
-            if (Pages[i] != null)
-                Pages[i].gameObject.SetActive(false);
-        }
+        for (int i = 0; i < view.PageCount; i++)
+            view.SetPageActive(i, false);
 
         // Activar Page 0.
-        if (Pages[0] != null)
-            Pages[0].gameObject.SetActive(true);
+        view.SetPageActive(0, true);
 
         // Activar Page 1 para inicializarla y después cerrarla.
-        if (Pages.Count > 1 && Pages[1] != null)
+        if (view.PageCount > 1)
         {
-            Pages[1].gameObject.SetActive(true);
-            Pages[1].gameObject.SetActive(false);
+            view.SetPageActive(1, true);
+            view.SetPageActive(1, false);
         }
 
         // Garantizar que Page 0 sea la página seleccionada.
         currPage = 0;
 
-        if (Pages[0] != null)
-            Pages[0].gameObject.SetActive(true);
+        view.SetPageActive(0, true);
     }
 
     private void OnEnable()
@@ -173,6 +243,14 @@ public class SeedChooser : MonoBehaviour
     private void OnDisable()
     {
         isMoving = false;
+    }
+
+    private void OnDestroy()
+    {
+        if (seedBankContext != null)
+            UnbindSeedBankContext(seedBankContext);
+        if (ReferenceEquals(Instance, this))
+            Instance = null;
     }
 
     private void Update()
@@ -247,6 +325,7 @@ public class SeedChooser : MonoBehaviour
                 if (pageCards[j] != null &&
                     pageCards[j].CardPlantType == plantType)
                 {
+                    pageCards[j].EnsureOwnerSprite();
                     return pageCards[j];
                 }
             }
@@ -329,7 +408,8 @@ public class SeedChooser : MonoBehaviour
     {
         ResolveDependencies();
 
-        if (Pages == null || Pages.Count == 0)
+        IChooserPanelView view = View;
+        if (view == null || view.PageCount == 0)
             return;
 
         InitializePages();
@@ -340,11 +420,8 @@ public class SeedChooser : MonoBehaviour
         if (startButton != null)
             startButton.gameObject.SetActive(true);
 
-        if (CallBtn != null)
-            CallBtn.gameObject.SetActive(true);
-
-        if (LookGroundBtn != null)
-            LookGroundBtn.gameObject.SetActive(true);
+        view.SetControlActive(ChooserPanelControl.Call, true);
+        view.SetControlActive(ChooserPanelControl.LookGround, true);
 
         if (rectTransform != null)
         {
@@ -404,7 +481,7 @@ public class SeedChooser : MonoBehaviour
         if (gameManager == null ||
             startButton == null ||
             startButton.StartText == null ||
-            seedBank == null)
+            seedBankContext == null)
         {
             Debug.LogError(
                 "[SeedChooser] StartMove blocked: required game/UI references are missing."
@@ -448,7 +525,7 @@ public class SeedChooser : MonoBehaviour
 
         float targetX =
             Camera.main.WorldToScreenPoint(
-                seedBank.transform.position +
+                seedBankContext.WorldPosition +
                 new Vector3(5f, 0f)
             ).x;
 
@@ -511,7 +588,8 @@ public class SeedChooser : MonoBehaviour
     {
         ResolveDependencies();
 
-        if (lvManager == null || !lvManager.GameIsStart || Pages == null)
+        IChooserPanelView view = View;
+        if (lvManager == null || !lvManager.GameIsStart || view == null)
             return;
 
         gameObject.SetActive(true);
@@ -519,11 +597,8 @@ public class SeedChooser : MonoBehaviour
         if (startButton != null)
             startButton.gameObject.SetActive(false);
 
-        if (CallBtn != null)
-            CallBtn.gameObject.SetActive(false);
-
-        if (LookGroundBtn != null)
-            LookGroundBtn.gameObject.SetActive(false);
+        view.SetControlActive(ChooserPanelControl.Call, false);
+        view.SetControlActive(ChooserPanelControl.LookGround, false);
 
         if (Camera.main != null &&
             cameraControl != null &&
@@ -535,8 +610,7 @@ public class SeedChooser : MonoBehaviour
                 );
         }
 
-        if (ChangeChooserBtn != null)
-            ChangeChooserBtn.gameObject.SetActive(false);
+        view.SetControlActive(ChooserPanelControl.ChangeChooser, false);
 
         if (cards == null)
             return;

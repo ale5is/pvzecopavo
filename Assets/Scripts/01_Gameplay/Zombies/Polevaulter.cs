@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Polevaulter : ZombieBase
@@ -30,9 +31,14 @@ public class Polevaulter : ZombieBase
 			aniSpeed = 5f;
 			base.State = ZombieState.Attack;
 		}
-		for (int i = 0; i < PlantManager.Instance.RollNuts.Count; i++)
+		IReadOnlyList<WallNut> rollingNuts = PlantManager.Instance.RollingNuts;
+		for (int i = 0; i < rollingNuts.Count; i++)
 		{
-			if ((PlantManager.Instance.RollNuts[i].BowlingLine == base.CurrLine && Mathf.Abs(base.transform.position.x - PlantManager.Instance.RollNuts[i].transform.position.x) < 3.5f && base.IsFacingLeft && base.transform.position.x > PlantManager.Instance.RollNuts[i].transform.position.x) || (!base.IsFacingLeft && base.transform.position.x < PlantManager.Instance.RollNuts[i].transform.position.x))
+			WallNut rollingNut = rollingNuts[i];
+			if (rollingNut == null)
+				continue;
+
+			if ((rollingNut.BowlingLine == base.CurrLine && Mathf.Abs(base.transform.position.x - rollingNut.transform.position.x) < 3.5f && base.IsFacingLeft && base.transform.position.x > rollingNut.transform.position.x) || (!base.IsFacingLeft && base.transform.position.x < rollingNut.transform.position.x))
 			{
 				aniSpeed = 5f;
 				base.State = ZombieState.Attack;

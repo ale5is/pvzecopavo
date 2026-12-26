@@ -11,7 +11,7 @@ public class Cabbage : BulletPult
 
 	protected override void HitEvent(PlantBase plant, ZombieBase zombie, int sortOrder)
 	{
-		GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.PeaParticle);
+		GameObject obj = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.PeaParticle);
 		obj.transform.position = base.transform.position + new Vector3(Random.Range(0.1f, 0.2f), Random.Range(0.1f, 0.2f));
 		obj.transform.GetComponent<SortingGroup>().sortingOrder = sortOrder;
 	}

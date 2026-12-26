@@ -6,7 +6,16 @@ public class CameraControl : MonoBehaviour
 {
 	public static CameraControl Instance;
 
-	public MapBase CurrMap;
+	private MapBase currMap;
+	public MapBase CurrMap
+	{
+		get => currMap;
+		private set
+		{
+			currMap = value;
+			MapFocusRegistry.SetFocusedMap(value);
+		}
+	}
 
 	private Coroutine ShakeCoroutine;
 
@@ -35,6 +44,18 @@ public class CameraControl : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+	}
+
+	private void OnDestroy()
+	{
+		if (Instance == this)
+			Instance = null;
+	}
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetInstance()
+	{
+		Instance = null;
 	}
 
 	public void MoveToAcvment()
@@ -121,6 +142,12 @@ public class CameraControl : MonoBehaviour
 			: null;
 	}
 
+	internal void ClearMapFocus()
+	{
+		StopCameraMotion();
+		CurrMap = null;
+	}
+
 	public void MoveForLVStart(UnityAction action)
 	{
 		Vector3 position = new Vector3(-3.5f, 0f, -10f);
@@ -185,12 +212,7 @@ public class CameraControl : MonoBehaviour
 		);
 		CurrMap = MapManager.Instance.GetCurrMap(base.transform.position);
 
-		if (Timetable.Instance != null)
-			Timetable.Instance.UpdateTempt(CurrMap);
-		if (GobalEffManager.Instance != null)
-			GobalEffManager.Instance.RefreshEffect();
-		if (SkyManager.Instance != null)
-			SkyManager.Instance.clickedSunNum = 0;
+			MapFocusRegistry.NotifyMapFocused(CurrMap);
 
 		if (ShakeCoroutine != null)
 		{

@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace SocketSave
 {
+	[System.Serializable]
 	public class SynBooty
 	{
 		public bool isSpawn;

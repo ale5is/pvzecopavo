@@ -38,7 +38,7 @@ public class IceShroom : PlantBase
 			return;
 		}
 		base.CurrMap.FadeTempt -= 6f;
-		PoolManager.Instance.GetObj(GameManager.Instance.GameConf.IceParticle).transform.position = base.transform.position;
+			PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.IceParticle).transform.position = base.transform.position;
 		EffectPanel.Instance.Spark(new Color(0.02f, 1f, 0.96f, 0.3f), 0.05f, base.transform.position);
 		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Frozen, base.transform.position);
 		List<ZombieBase> allZombies = ZombieManager.Instance.GetAllZombies(base.transform.position, isHypno);

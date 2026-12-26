@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,7 +10,11 @@ public class ChatInput : MonoBehaviour
 {
 	public static ChatInput Instance;
 
-	public InputField InputField;
+    [NonSerialized] private ISeedBankCommandContext seedBankCommandContext;
+
+	private IChatInputPresentation presentation;
+	private InputField InputField => presentation != null ? presentation.InputField : null;
+	private CanvasGroup inputCanvasGroup;
 
 	private List<string> oldChat = new List<string>();
 
@@ -17,7 +22,8 @@ public class ChatInput : MonoBehaviour
 
 	private bool OpenCmdFirst;
 
-	private bool get;
+	private volatile bool testCpuLoopRunning;
+	private Thread testCpuLoopThread;
 
 	private int OldChatIndex
 	{
@@ -37,10 +43,79 @@ public class ChatInput : MonoBehaviour
 	private void Awake()
 	{
 		Instance = this;
+		IChatInputPresentation[] providers = GetComponents<MonoBehaviour>()
+			.OfType<IChatInputPresentation>().ToArray();
+		if (providers.Length > 1)
+			Debug.LogError("[ChatInput] Expected exactly one ChatInput presentation provider on this GameObject.", this);
+		else if (providers.Length == 1)
+			presentation = providers[0];
+		ResolveInputVisibility();
+		SetInputVisible(UIManager.Instance != null && UIManager.Instance.IsChatBoxOpen);
+		BindSeedBankCommandContext(SeedBankCommandContextRegistry.Current);
 	}
-private void Update()
+
+	private void ResolveInputVisibility()
 	{
-		if (!UIManager.Instance.IsChatBoxOpen)
+		if (InputField == null)
+			return;
+
+		inputCanvasGroup = InputField.GetComponent<CanvasGroup>();
+		if (inputCanvasGroup == null)
+			inputCanvasGroup = InputField.gameObject.AddComponent<CanvasGroup>();
+	}
+
+	private void SetInputVisible(bool visible)
+	{
+		if (inputCanvasGroup == null)
+			ResolveInputVisibility();
+		if (inputCanvasGroup == null)
+			return;
+
+		inputCanvasGroup.alpha = visible ? 1f : 0f;
+		inputCanvasGroup.interactable = visible;
+		inputCanvasGroup.blocksRaycasts = visible;
+	}
+
+	private void OnDestroy()
+	{
+		testCpuLoopRunning = false;
+		seedBankCommandContext = null;
+		presentation = null;
+		if (ReferenceEquals(Instance, this))
+			Instance = null;
+	}
+
+    public void BindSeedBankCommandContext(ISeedBankCommandContext context)
+    {
+        seedBankCommandContext = context;
+    }
+
+    public void UnbindSeedBankCommandContext(ISeedBankCommandContext context)
+    {
+        if (ReferenceEquals(seedBankCommandContext, context))
+            seedBankCommandContext = null;
+    }
+
+	public void FocusInputField()
+	{
+		if (InputField == null)
+			return;
+
+		SetInputVisible(true);
+		InputField.ActivateInputField();
+		InputField.MoveTextEnd(false);
+	}
+
+	public void HideInputField()
+	{
+		if (InputField != null)
+			InputField.DeactivateInputField();
+		SetInputVisible(false);
+	}
+
+	private void Update()
+	{
+		if (UIManager.Instance == null || !UIManager.Instance.IsChatBoxOpen || InputField == null)
 		{
 			return;
 		}
@@ -72,7 +147,8 @@ private void Update()
 	{
 		PlayerManager.Instance.SunInfinite = false;
 		PlayerManager.Instance.EnableCreate = false;
-		SeedBank.Instance.isNoCD = false;
+		if (seedBankCommandContext != null)
+			seedBankCommandContext.IsNoCooldown = false;
 		PlantManager.Instance.PlantInvincible = false;
 		ZombieManager.Instance.ZombieInvincible = false;
 		PlantManager.Instance.PlantDontSleep = false;
@@ -82,7 +158,8 @@ private void Update()
 		if (PlayerManager.Instance.IsDebug)
 		{
 			PlayerManager.Instance.SunInfinite = true;
-			SeedBank.Instance.isNoCD = true;
+				if (seedBankCommandContext != null)
+					seedBankCommandContext.IsNoCooldown = true;
 			LVManager.Instance.LvDontFail = true;
 			PlantManager.Instance.PlantDontSleep = true;
 		}
@@ -90,6 +167,13 @@ private void Update()
 
 	public void SendContent()
 	{
+		if (InputField == null)
+		{
+			if (UIManager.Instance != null)
+				UIManager.Instance.IsChatBoxOpen = false;
+			return;
+		}
+
 		if (InputField.text != "")
 		{
 			if (InputField.text.IndexOf("/") == 0)
@@ -130,7 +214,8 @@ private void Update()
 
 	public void ClearInput()
 	{
-		InputField.text = "";
+		if (InputField != null)
+			InputField.text = "";
 		oldChatIndex = oldChat.Count;
 	}
 
@@ -154,73 +239,73 @@ private void Update()
 
 	public void AddMessage(string content)
 	{
-		ChatTextGroup.Instance.InputContent(content);
-		OutChatTextGroup.Instance.InputContent(content);
+		UIManager.Instance.ChatTextHistoryPresentation.InputContent(content);
+		UIManager.Instance.OutChatMessagePresentation.InputContent(content);
 	}
 
 	public void AddMessage(string content, Color32 color)
 	{
-		ChatTextGroup.Instance.InputContent(content, color);
-		OutChatTextGroup.Instance.InputContent(content, color);
+		UIManager.Instance.ChatTextHistoryPresentation.InputContent(content, color);
+		UIManager.Instance.OutChatMessagePresentation.InputContent(content, color);
 	}
 
 	private void Command(string InputText)
 	{
-		InputText = InputText.Remove(0, 1);
-		string[] array = InputText.Split(" ");
 		try
 		{
-			switch (array[0].ToLower())
+			ParsedChatCommand parsed = ChatCommandParser.Parse(InputText);
+			string[] array = parsed.Arguments;
+			switch (parsed.Kind)
 			{
-			case "test":
+			case ChatCommandKind.Test:
 				TestCommand(array);
 				break;
-			case "sun":
+			case ChatCommandKind.Sun:
 				SunCommand(array);
 				break;
-			case "summon":
+			case ChatCommandKind.Summon:
 				CommandError("Summon暂不可用");
 				break;
-			case "time":
+			case ChatCommandKind.Time:
 				TimeCommand(array);
 				break;
-			case "cd":
+			case ChatCommandKind.Cooldown:
 				CDCommand(array);
 				break;
-			case "weather":
+			case ChatCommandKind.Weather:
 				WeatherCommand(array);
 				break;
-			case "fill":
+			case ChatCommandKind.Fill:
 				FillCommand(array);
 				break;
-			case "msg":
+			case ChatCommandKind.Message:
 				MsgCommand(array);
 				break;
-			case "kick":
+			case ChatCommandKind.Kick:
 				KickCommand(array);
 				break;
-			case "kill":
+			case ChatCommandKind.Kill:
 				KillCommand(array);
 				break;
-			case "gamerule":
+			case ChatCommandKind.GameRule:
 				GameruleCommand(array);
 				break;
-			case "win":
+			case ChatCommandKind.Win:
 				WinCommand(array);
 				break;
-			case "card":
+			case ChatCommandKind.Card:
 				CardCommand(array);
 				break;
-			case "open":
+			case ChatCommandKind.Open:
 				OpenCommand(array);
 				break;
-			case "money":
+			case ChatCommandKind.Money:
 				MoneyCommand(array);
 				break;
-			case "unlock":
+			case ChatCommandKind.Unlock:
 				UnLockCmd(array);
 				break;
-			case "create":
+			case ChatCommandKind.Create:
 				CreateCmd(array);
 				break;
 			default:
@@ -246,20 +331,26 @@ private void Update()
 			{
 				MapManager.Instance.mapList[i].DisplayGridSelector();
 			}
-			get = false;
+				testCpuLoopRunning = false;
 		}
 		else if (str[1].ToLower() == "b")
 		{
-			get = true;
-			new Thread(() =>
+				if (testCpuLoopThread != null && testCpuLoopThread.IsAlive)
+					return;
+				testCpuLoopRunning = true;
+				testCpuLoopThread = new Thread(() =>
 			{
-				while (get)
+					while (testCpuLoopRunning)
 				{
-					_ = 198;
-					_ = 33;
+						Thread.SpinWait(1);
 				}
 				Debug.Log("Over");
-			}).Start();
+				})
+				{
+					IsBackground = true,
+					Name = "ChatInput.DebugCpuLoop"
+				};
+				testCpuLoopThread.Start();
 		}
 		else
 		{
@@ -533,21 +624,31 @@ private void Update()
 		}
 		else if (str[1].ToLower() == "clear")
 		{
-			SeedBank.Instance.ClearAllCD();
+			if (seedBankCommandContext == null)
+			{
+				CommandError();
+				return;
+			}
+			seedBankCommandContext.ClearAllCooldowns();
 			AddMessage("已清除自己的CD", new Color32(123, 123, 123, byte.MaxValue));
 		}
 		else if (str[1].ToLower() == "infinite")
 		{
-			SeedBank.Instance.isNoCD = !SeedBank.Instance.isNoCD;
+			if (seedBankCommandContext == null)
+			{
+				CommandError();
+				return;
+			}
+			seedBankCommandContext.IsNoCooldown = !seedBankCommandContext.IsNoCooldown;
 			CreatePanel.Instance.RefreshNormalPage();
 			if (GameManager.Instance.isServer)
 			{
 				OnlineNetworkServer.Instance.SendCommandBag();
 			}
-			if (SeedBank.Instance.isNoCD)
+			if (seedBankCommandContext.IsNoCooldown)
 			{
 				AddMessage("无CD已开启", new Color32(123, 123, 123, byte.MaxValue));
-				SeedBank.Instance.ClearAllCD();
+				seedBankCommandContext.ClearAllCooldowns();
 			}
 			else
 			{
@@ -617,44 +718,51 @@ private void Update()
 		}
 		else if (int.TryParse(str[1], out result))
 		{
-			PlantType cardType = SeedChooser.Instance.GetCardType(result);
-			if (cardType != PlantType.Nope && CameraControl.Instance.CurrMap != null)
-			{
-				if (int.TryParse(str[2], out var result2) && int.TryParse(str[3], out var result3) && int.TryParse(str[4], out var result4) && int.TryParse(str[5], out var result5))
+				if (seedBankCommandContext == null)
 				{
-					int num = 0;
-					List<Grid> gridList = CameraControl.Instance.CurrMap.GridList;
-					int num2 = ((result2 < result4) ? result2 : result4);
-					int num3 = ((result2 > result4) ? result2 : result4);
-					int num4 = ((result3 < result5) ? result3 : result5);
-					int num5 = ((result3 > result5) ? result3 : result5);
-					for (int i = 0; i < gridList.Count; i++)
+					CommandError();
+					return;
+				}
+				PlantType cardType = SeedChooser.Instance.GetCardType(result);
+				if (cardType != PlantType.Nope && CameraControl.Instance.CurrMap != null)
+				{
+					if (int.TryParse(str[2], out var result2) && int.TryParse(str[3], out var result3) && int.TryParse(str[4], out var result4) && int.TryParse(str[5], out var result5))
 					{
-						if (gridList[i].Point.x >= num2 - 1 && gridList[i].Point.x < num3 && gridList[i].Point.y >= num4 - 1 && gridList[i].Point.y < num5)
+						int num = 0;
+						List<Grid> gridList = CameraControl.Instance.CurrMap.GridList;
+						int num2 = ((result2 < result4) ? result2 : result4);
+						int num3 = ((result2 > result4) ? result2 : result4);
+						int num4 = ((result3 < result5) ? result3 : result5);
+						int num5 = ((result3 > result5) ? result3 : result5);
+						for (int i = 0; i < gridList.Count; i++)
 						{
-							PlantBase newPlant = PlantManager.Instance.GetNewPlant(cardType);
-							if (SeedBank.Instance.CheckPlant(newPlant, gridList[i], -2, null))
+							if (gridList[i].Point.x >= num2 - 1 && gridList[i].Point.x < num3 && gridList[i].Point.y >= num4 - 1 && gridList[i].Point.y < num5)
 							{
-								num++;
-								SeedBank.Instance.PlantConfirm(newPlant, gridList[i], -2, 0, null);
-							}
-							else
-							{
-								UnityEngine.Object.Destroy(newPlant.gameObject);
+								PlantBase newPlant = PlantManager.Instance.GetNewPlant(cardType);
+								if (seedBankCommandContext.CheckPlant(newPlant, gridList[i], -2, null))
+								{
+									if (seedBankCommandContext.PlantConfirm(newPlant, gridList[i], -2, 0, null))
+										num++;
+									else if (newPlant != null)
+										UnityEngine.Object.Destroy(newPlant.gameObject);
+								}
+								else
+								{
+									UnityEngine.Object.Destroy(newPlant.gameObject);
+								}
 							}
 						}
+						AddMessage("已种植" + num + "个植物", new Color32(123, 123, 123, byte.MaxValue));
 					}
-					AddMessage("已种植" + num + "个植物", new Color32(123, 123, 123, byte.MaxValue));
+					else
+					{
+						CommandError();
+					}
 				}
 				else
 				{
 					CommandError();
 				}
-			}
-			else
-			{
-				CommandError();
-			}
 		}
 		else
 		{
@@ -737,7 +845,12 @@ private void Update()
 		}
 		else if (int.TryParse(str[1], out result) && int.TryParse(str[2], out result2))
 		{
-			SeedBank.Instance.ChangeCard(result2, result);
+			if (seedBankCommandContext == null)
+			{
+				CommandError();
+				return;
+			}
+			seedBankCommandContext.ChangeCard(result2, result);
 		}
 		else
 		{

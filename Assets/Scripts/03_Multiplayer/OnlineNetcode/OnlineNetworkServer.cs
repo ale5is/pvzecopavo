@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using Unity.Collections;
@@ -14,10 +15,13 @@ using Unity.Networking.Transport.Relay;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-public class OnlineNetworkServer : NetworkBehaviour
+public class OnlineNetworkServer : NetworkBehaviour, ISkyManagerNetworkCommands
 {
     public static OnlineNetworkServer Instance;
+
+    [NonSerialized] private ISeedBankNetworkContext seedBankNetworkContext;
 
     private const string MessageName = "PVZ_ONLINE_MESSAGE";
     private const int MaxPacket = 1048576;
@@ -33,6 +37,8 @@ public class OnlineNetworkServer : NetworkBehaviour
     [SerializeField] private PlayerList playerList;
 
     public bool isServerOpen;
+    public string LastLocalError { get; private set; }
+    public string LastRelayError { get; private set; }
 
     private readonly List<PlayerInfo> players = new();
     private readonly Dictionary<ulong, PlayerInfo> clientPlayers = new();
@@ -50,10 +56,24 @@ public class OnlineNetworkServer : NetworkBehaviour
     private string discoveryHostName = "Host";
     private string discoveryVersion = "";
     private bool discoveryPasswordRequired;
+    private bool relayServerStarting;
+    private int relayServerStartGeneration;
 
-    // Reconnection credentials are unique per player. A shared match code
-    // would let any connected client impersonate another disconnected player.
-    private readonly Dictionary<string, int> reconnectCodes = new();
+    private ReconnectCredentialStore reconnectCredentialStore;
+    private ReconnectCredentialStore ReconnectCredentials
+    {
+        get
+        {
+            if (reconnectCredentialStore == null)
+            {
+                reconnectCredentialStore = new ReconnectCredentialStore(
+                    () => Time.realtimeSinceStartup,
+                    OnlineAuthProtocol.CurrentVersion);
+            }
+
+            return reconnectCredentialStore;
+        }
+    }
 
     private sealed class MessageRateWindow
     {
@@ -74,10 +94,36 @@ public class OnlineNetworkServer : NetworkBehaviour
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogWarning("[OnlineNetworkServer] Duplicate authoritative server singleton rejected; keeping the persistent owner.");
+            enabled = false;
+            Destroy(gameObject);
+            return;
+        }
+
         Instance = this;
+        if (Application.isPlaying)
+        {
+            if (transform.parent != null)
+                transform.SetParent(null, true);
+            DontDestroyOnLoad(gameObject);
+        }
+        BindSeedBankNetworkContext(SeedBankNetworkContextRegistry.Current);
 
         battlePlayerList ??= BattlePlayerList.Instance;
         playerList ??= PlayerList.Instance;
+    }
+
+    public void BindSeedBankNetworkContext(ISeedBankNetworkContext context)
+    {
+        seedBankNetworkContext = context;
+    }
+
+    public void UnbindSeedBankNetworkContext(ISeedBankNetworkContext context)
+    {
+        if (ReferenceEquals(seedBankNetworkContext, context))
+            seedBankNetworkContext = null;
     }
 
     public override void OnNetworkSpawn()
@@ -223,8 +269,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         hostPlayer = new PlayerInfo
         {
             Name = name,
-            VersionCode = gm.VersionCode,
-            Password = hostPassword
+            VersionCode = gm.VersionCode
         };
 
         gm.HostName = name;
@@ -263,7 +308,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         discoveryVersion = "";
         discoveryPasswordRequired = false;
 
-        reconnectCodes.Clear();
+        reconnectCredentialStore?.Clear();
         connectionMessageRates.Clear();
         gameMessageRates.Clear();
         chatMessageRates.Clear();
@@ -275,22 +320,65 @@ public class OnlineNetworkServer : NetworkBehaviour
             ClearPlayerUI();
     }
 
-    public void StartServer(
+    private static bool ConfigureClientSceneSynchronization(NetworkManager manager)
+    {
+        if (manager == null || manager.SceneManager == null)
+        {
+            Debug.LogError("[OnlineNetworkServer] NetworkSceneManager is required for additive client synchronization.");
+            return false;
+        }
+
+        try
+        {
+            manager.SceneManager.SetClientSynchronizationMode(LoadSceneMode.Additive);
+            if (manager.SceneManager.ClientSynchronizationMode != LoadSceneMode.Additive)
+            {
+                Debug.LogError("[OnlineNetworkServer] NGO did not retain additive initial client scene synchronization.");
+                return false;
+            }
+
+            if (LanNetworkSmokeOptions.Current != null)
+                Debug.Log("[PAVO_LAN_SMOKE] SERVER_SCENE_SYNC_MODE=Additive");
+            return true;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[OnlineNetworkServer] Could not configure additive client scene synchronization: " + exception);
+            return false;
+        }
+    }
+    public System.Threading.Tasks.Task<bool> StartServer(
         IPAddress ip,
         int port,
         string password = "")
     {
-        _ = StartLocalServer(
-            ip,
-            port,
-            password);
+        return StartServer(ip, port, password, enableDiscovery: true);
     }
 
-    public async System.Threading.Tasks.Task<bool> StartLocalServer(
+    public System.Threading.Tasks.Task<bool> StartServer(
+        IPAddress ip,
+        int port,
+        string password,
+        bool enableDiscovery)
+    {
+        return StartLocalServer(ip, port, password, enableDiscovery);
+    }
+
+    public System.Threading.Tasks.Task<bool> StartLocalServer(
         IPAddress ip,
         int port,
         string password = "")
     {
+        return StartLocalServer(ip, port, password, enableDiscovery: true);
+    }
+
+    public System.Threading.Tasks.Task<bool> StartLocalServer(
+        IPAddress ip,
+        int port,
+        string password,
+        bool enableDiscovery)
+    {
+        LastLocalError = string.Empty;
         var gm = GameManager.Instance;
 
         if (gm == null ||
@@ -298,20 +386,27 @@ public class OnlineNetworkServer : NetworkBehaviour
             port < 1 ||
             port > ushort.MaxValue)
         {
-            return false;
+            LastLocalError = gm == null ? "GameManager no encontrado." :
+                gm.isOnline ? "Ya estás conectado." : "Puerto inválido.";
+            return System.Threading.Tasks.Task.FromResult(false);
         }
 
         var manager = NetworkManager.Singleton;
 
         if (manager == null)
-            return false;
+        {
+            LastLocalError = "NetworkManager no encontrado.";
+            return System.Threading.Tasks.Task.FromResult(false);
+        }
 
         var transport =
             manager.GetComponent<UnityTransport>();
 
         if (transport == null)
-            return false;
-
+        {
+            LastLocalError = "UnityTransport no encontrado.";
+            return System.Threading.Tasks.Task.FromResult(false);
+        }
         StopAllCoroutines();
         StopDiscovery();
         ClearServerState(true);
@@ -341,31 +436,64 @@ public class OnlineNetworkServer : NetworkBehaviour
             address,
             (ushort)port,
             "0.0.0.0");
-
-        if (!manager.StartHost())
+        bool hostStarted;
+        try
         {
+            hostStarted = manager.StartHost();
+        }
+        catch (System.Exception exception)
+        {
+            LastLocalError = exception.Message;
             ClearServerState(true);
-            return false;
+            Debug.LogError(
+                "[OnlineNetworkServer] No se pudo iniciar el host LAN: " +
+                exception.Message);
+            return System.Threading.Tasks.Task.FromResult(false);
+        }
+
+        if (!hostStarted)
+        {
+            LastLocalError = "NetworkManager.StartHost devolvió false.";
+            ClearServerState(true);
+            return System.Threading.Tasks.Task.FromResult(false);
+        }
+        if (!ConfigureClientSceneSynchronization(manager))
+        {
+            LastLocalError = "No se pudo configurar la sincronización de escenas del host LAN.";
+            if (manager.IsListening)
+                manager.Shutdown();
+            ClearServerState(true);
+            return System.Threading.Tasks.Task.FromResult(false);
         }
 
         isServerOpen = true;
 
         InitializeHostPlayer();
-        StartDiscovery();
+        if (enableDiscovery)
+            StartDiscovery();
         UpdatePlayerLists();
 
-        return true;
+        return System.Threading.Tasks.Task.FromResult(true);
     }
 
     public async System.Threading.Tasks.Task<string> StartRelayServer(
         int maxConnections,
         string password = "")
     {
+        if (relayServerStarting)
+        {
+            LastRelayError = "Ya hay una creación de partida Relay en curso.";
+            return "";
+        }
+
+        LastRelayError = string.Empty;
+
         var gm = GameManager.Instance;
 
         if (gm == null ||
             gm.isOnline)
         {
+            LastRelayError = gm == null ? "GameManager no encontrado." : "Ya estás conectado.";
             return "";
         }
 
@@ -373,24 +501,47 @@ public class OnlineNetworkServer : NetworkBehaviour
             NetworkManager.Singleton;
 
         if (manager == null)
+        {
+            LastRelayError = "NetworkManager no encontrado.";
             return "";
+        }
 
         var transport =
             manager.GetComponent<UnityTransport>();
 
         if (transport == null)
+        {
+            LastRelayError = "UnityTransport no encontrado.";
             return "";
+        }
 
         var services =
             UnityServicesInitializer.Instance;
 
         if (services == null)
+        {
+            LastRelayError = "UnityServicesInitializer no encontrado en la escena Multiplayer.";
             return "";
+        }
+
+        relayServerStarting = true;
+        int generation = ++relayServerStartGeneration;
 
         try
         {
             if (!await services.InitializeServices())
+            {
+                LastRelayError = string.IsNullOrWhiteSpace(services.LastInitializationError)
+                    ? "Unity Services no pudo inicializarse. Verifica Project ID, Authentication y conexión a Internet."
+                    : services.LastInitializationError;
                 return "";
+            }
+
+            if (!IsRelayStartCurrent(generation, gm, manager))
+            {
+                LastRelayError = "La solicitud Relay fue cancelada durante la inicialización.";
+                return "";
+            }
 
             if (manager.IsListening)
                 manager.Shutdown();
@@ -410,6 +561,12 @@ public class OnlineNetworkServer : NetworkBehaviour
                             1,
                             100));
 
+            if (!IsRelayStartCurrent(generation, gm, manager))
+            {
+                LastRelayError = "La solicitud Relay fue cancelada al crear la asignación.";
+                return "";
+            }
+
             transport.SetRelayServerData(
                 new RelayServerData(
                     allocation,
@@ -420,8 +577,23 @@ public class OnlineNetworkServer : NetworkBehaviour
                     .GetJoinCodeAsync(
                         allocation.AllocationId);
 
+            if (!IsRelayStartCurrent(generation, gm, manager))
+            {
+                LastRelayError = "La solicitud Relay fue cancelada al obtener el código de unión.";
+                return "";
+            }
+
             if (!manager.StartHost())
             {
+                LastRelayError = "NetworkManager.StartHost devolvió false para Relay.";
+                ClearServerState(true);
+                return "";
+            }
+            if (!ConfigureClientSceneSynchronization(manager))
+            {
+                LastRelayError = "No se pudo configurar la sincronización de escenas del host Relay.";
+                if (manager.IsListening)
+                    manager.Shutdown();
                 ClearServerState(true);
                 return "";
             }
@@ -440,17 +612,38 @@ public class OnlineNetworkServer : NetworkBehaviour
         }
         catch (Exception ex)
         {
+            LastRelayError = ex.Message;
             Debug.LogError(
                 "[OnlineNetworkServer] Error creando Relay: " +
                 ex);
 
-            if (manager.IsListening)
-                manager.Shutdown();
+            if (IsRelayStartCurrent(generation, gm, manager))
+            {
+                if (manager.IsListening)
+                    manager.Shutdown();
 
-            ClearServerState(true);
+                ClearServerState(true);
+            }
 
             return "";
         }
+        finally
+        {
+            if (generation == relayServerStartGeneration)
+                relayServerStarting = false;
+        }
+    }
+
+    private bool IsRelayStartCurrent(
+        int generation,
+        GameManager gameManager,
+        NetworkManager networkManager)
+    {
+        return this != null &&
+               isActiveAndEnabled &&
+               generation == relayServerStartGeneration &&
+               GameManager.Instance == gameManager &&
+               NetworkManager.Singleton == networkManager;
     }
 
     private void StartDiscovery()
@@ -586,6 +779,8 @@ public class OnlineNetworkServer : NetworkBehaviour
 
     public void CloseServer()
     {
+        relayServerStartGeneration++;
+        relayServerStarting = false;
         StopDiscovery();
         StopAllCoroutines();
 
@@ -601,6 +796,12 @@ public class OnlineNetworkServer : NetworkBehaviour
         ClearServerState(true);
     }
 
+    public void CancelRelayStart()
+    {
+        if (relayServerStarting)
+            CloseServer();
+    }
+
     private void OnApplicationQuit()
     {
         try
@@ -614,23 +815,31 @@ public class OnlineNetworkServer : NetworkBehaviour
         }
     }
 
-    private void OnDestroy()
+    public override void OnDestroy()
     {
-        if (Instance != this)
-            return;
-
+        relayServerStartGeneration++;
+        relayServerStarting = false;
         try
         {
-            UnregisterNetworkCallbacks();
-            StopAllCoroutines();
-            StopDiscovery();
-            ClearServerState(false);
+            if (Instance == this)
+            {
+                UnregisterNetworkCallbacks();
+                StopAllCoroutines();
+                StopDiscovery();
+                ClearServerState(false);
+            }
         }
         catch
         {
         }
+        finally
+        {
+            seedBankNetworkContext = null;
+            if (Instance == this)
+                Instance = null;
 
-        Instance = null;
+            base.OnDestroy();
+        }
     }
 
     [ServerRpc(RequireOwnership = false)]
@@ -718,9 +927,17 @@ public class OnlineNetworkServer : NetworkBehaviour
             return;
         }
 
-        if (!clientPlayers.TryGetValue(
-                clientId,
-                out var player))
+        PlayerInfo player;
+
+        if (clientId == NetworkManager.ServerClientId)
+        {
+            player = hostPlayer;
+            if (player == null)
+                return;
+        }
+        else if (!clientPlayers.TryGetValue(
+            clientId,
+            out player))
         {
             return;
         }
@@ -911,6 +1128,15 @@ public class OnlineNetworkServer : NetworkBehaviour
             return false;
         }
 
+        if (info.AuthProtocolVersion < OnlineAuthProtocol.LegacyVersion ||
+            info.AuthProtocolVersion > OnlineAuthProtocol.CurrentVersion)
+        {
+            SendFailConnectMsg(
+                "Protocolo de autenticación no compatible con este servidor.",
+                clientId);
+            return false;
+        }
+
         // Player names are used as identity keys by reconnect, PvP teams,
         // card ownership and private messaging. Validate them before either
         // the new-connection or reconnect path can accept the identity.
@@ -941,13 +1167,10 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (CanReConnect(info))
         {
-            if (!reconnectCodes.TryGetValue(
-                    info.Name,
-                    out int expectedCode) ||
-                info.ReCntCode != expectedCode)
+            if (!HasValidReconnectToken(info))
             {
                 SendFailConnectMsg(
-                    "Código de reconexión incorrecto.",
+                    "Token de reconexión inválido o vencido. Vuelve a unirte a la partida.",
                     clientId);
 
                 return false;
@@ -1047,6 +1270,16 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (CanReConnect(player))
         {
+            if (!TryConsumeReconnectToken(player, out string rotatedToken))
+            {
+                clientPlayers.Remove(clientId);
+                SendFailConnectMsg(
+                    "El token de reconexión ya fue utilizado o venció.",
+                    clientId);
+                DisconnectClient(clientId);
+                return;
+            }
+
             players.Add(player);
 
             reConnectPlayer.RemoveAll(
@@ -1058,11 +1291,7 @@ public class OnlineNetworkServer : NetworkBehaviour
                 clientId,
                 0,
                 2,
-                new OnlinePlayerInfo
-                {
-                    HostPlayer = hostPlayer,
-                    players = players
-                });
+                CreatePublicOnlinePlayerInfo(rotatedToken));
 
             return;
         }
@@ -1249,7 +1478,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             var preview =
                 JsonUtility.FromJson<PlantPreview>(msg);
 
-            if (preview != null)
+            if (preview != null && IsFinitePosition(preview.GridPos))
             {
                 // The display name is connection-bound; never trust a client-supplied name.
                 preview.PlayerName = player.Name;
@@ -1275,7 +1504,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             var preview =
                 JsonUtility.FromJson<ShovelPreview>(msg);
 
-            if (preview != null)
+            if (preview != null && IsFinitePosition(preview.GridPos))
             {
                 // Prevent one client from drawing or clearing another player's preview.
                 preview.PlayerName = player.Name;
@@ -1308,7 +1537,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             var preview =
                 JsonUtility.FromJson<ZombiePreview>(msg);
 
-            if (preview != null)
+            if (preview != null && IsFinitePosition(preview.GridPos))
             {
                 // Bind the preview to the authenticated connection identity.
                 preview.PlayerName = player.Name;
@@ -1377,7 +1606,7 @@ public class OnlineNetworkServer : NetworkBehaviour
 
         if (type == 14)
         {
-            // SlotMchBag contains client-selected outcomes and positions.
+            // The legacy slot-machine packet contains client-selected outcomes and positions.
             // The legacy server path used a shared pending-spin counter and
             // the host's resource identity, allowing clients to claim prizes
             // without an authoritative per-player spin transaction.
@@ -1385,6 +1614,43 @@ public class OnlineNetworkServer : NetworkBehaviour
                 "[OnlineNetworkServer] Rejected client-controlled slot machine result; multiplayer slot machine is disabled pending server-authoritative redesign.");
             return;
         }
+    }
+
+    private static bool TryResolveServerPlacementGrid(
+        Vector2 requestedPosition,
+        out Grid grid)
+    {
+        grid = null;
+
+        if (!IsFinitePosition(requestedPosition) ||
+            MapManager.Instance == null)
+        {
+            return false;
+        }
+
+        MapBase map =
+            MapManager.Instance.GetCurrMap(requestedPosition);
+
+        if (map == null ||
+            map.GridList == null ||
+            map.GridList.Count == 0)
+        {
+            return false;
+        }
+
+        Grid resolved =
+            MapManager.Instance.GetGridByWorldPos(
+                map,
+                requestedPosition);
+
+        if (resolved == null ||
+            !map.GridList.Contains(resolved))
+        {
+            return false;
+        }
+
+        grid = resolved;
+        return true;
     }
 
     private void PlacePlant(
@@ -1396,7 +1662,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             player == null ||
             PlantManager.Instance == null ||
             MapManager.Instance == null ||
-            SeedBank.Instance == null ||
+            seedBankNetworkContext == null ||
             !IsFinitePosition(spawn.GridPos))
         {
             return;
@@ -1427,24 +1693,23 @@ public class OnlineNetworkServer : NetworkBehaviour
             ref spawn.GridPos,
             player.Name);
 
+        if (!TryResolveServerPlacementGrid(
+            spawn.GridPos,
+            out Grid grid))
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected placement outside a map.");
+            return;
+        }
+
         var plant =
             PlantManager.Instance.GetNewPlant(
                 spawn.plantType);
 
-        var grid =
-            MapManager.Instance.GetGridByWorldPos(
-                spawn.GridPos);
-
         if (plant == null)
             return;
 
-        if (grid == null)
-        {
-            Destroy(plant.gameObject);
-            return;
-        }
-
-        if (SeedBank.Instance.CheckPlant(
+        if (seedBankNetworkContext.CheckPlant(
                 plant,
                 grid,
                 -1,
@@ -1460,16 +1725,16 @@ public class OnlineNetworkServer : NetworkBehaviour
                     null,
                     false);
 
-                var plantCard = SeedBank.Instance.GetPlantNc(plant.GetPlantType());
-                if (plantCard == null)
+                int? plantCost = seedBankNetworkContext.ResolvePlantCost(plant.GetPlantType());
+                if (!plantCost.HasValue)
                 {
                     Destroy(plant.gameObject);
                     return;
                 }
-                needSun = plantCard.NeedNum;
+                needSun = plantCost.Value;
             }
 
-            if (!SeedBank.Instance.PlantConfirm(
+            if (!seedBankNetworkContext.PlantConfirm(
                     plant,
                     grid,
                     needSun,
@@ -1496,7 +1761,7 @@ public class OnlineNetworkServer : NetworkBehaviour
                     cd.CardId,
                     cd.OK);
 
-            SeedBank.Instance.LikeColumnPlace(
+            seedBankNetworkContext.PlaceLikeColumn(
                 grid,
                 spawn.plantType,
                 ZombieType.Nope,
@@ -1527,7 +1792,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             player == null ||
             ZombieManager.Instance == null ||
             MapManager.Instance == null ||
-            SeedBank.Instance == null ||
+            seedBankNetworkContext == null ||
             !IsFinitePosition(spawn.GridPos))
         {
             return;
@@ -1555,24 +1820,23 @@ public class OnlineNetworkServer : NetworkBehaviour
             ref spawn.GridPos,
             player.Name);
 
+        if (!TryResolveServerPlacementGrid(
+            spawn.GridPos,
+            out Grid grid))
+        {
+            Debug.LogWarning(
+                "[OnlineNetworkServer] Rejected placement outside a map.");
+            return;
+        }
+
         var zombie =
             ZombieManager.Instance.GetNewZombie(
                 spawn.Type);
 
-        var grid =
-            MapManager.Instance.GetGridByWorldPos(
-                spawn.GridPos);
-
         if (zombie == null)
             return;
 
-        if (grid == null)
-        {
-            Destroy(zombie.gameObject);
-            return;
-        }
-
-        if (SeedBank.Instance.CheckZombie(
+        if (seedBankNetworkContext.CheckZombie(
                 spawn.Type,
                 grid,
                 -1,
@@ -1580,7 +1844,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         {
             cd.OK = false;
 
-            if (!SeedBank.Instance.ZombieConfirm(
+            if (!seedBankNetworkContext.ZombieConfirm(
                     spawn.Type,
                     zombie,
                     grid,
@@ -1608,7 +1872,7 @@ public class OnlineNetworkServer : NetworkBehaviour
                     cd.CardId,
                     cd.OK);
 
-            SeedBank.Instance.LikeColumnPlace(
+            seedBankNetworkContext.PlaceLikeColumn(
                 grid,
                 PlantType.Nope,
                 spawn.Type,
@@ -1760,7 +2024,8 @@ public class OnlineNetworkServer : NetworkBehaviour
         PlayerInfo player)
     {
         if (map == null ||
-            player == null)
+            player == null ||
+            !IsFinitePosition(map.Pos))
             return;
 
         map.PlayerName = player.Name;
@@ -1837,30 +2102,6 @@ public class OnlineNetworkServer : NetworkBehaviour
             .UpdateState(
                 prepare.PlayerName,
                 prepare.isPrepare);
-    }
-
-    private void UpdateCD(
-        UpdateCardCD cd,
-        PlayerInfo player,
-        ulong clientId)
-    {
-        if (cd == null ||
-            player == null)
-            return;
-
-        cd.name = player.Name;
-
-        BattlePlayerList.Instance?
-            .UpdateCardCD(
-                cd.name,
-                cd.CardId,
-                cd.OK);
-
-        SendJsonExcept(
-            clientId,
-            2,
-            4,
-            cd);
     }
 
     private void HandleChatMessage(
@@ -2028,6 +2269,15 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (!IsServer)
             return;
 
+        if (clientId == NetworkManager.ServerClientId)
+        {
+            OnlineNetworkClient.Instance?.ReceiveMessage(
+                type1,
+                type2,
+                content ?? "");
+            return;
+        }
+
         var manager =
             NetworkManager.Singleton;
 
@@ -2171,6 +2421,14 @@ public class OnlineNetworkServer : NetworkBehaviour
                 return;
             }
 
+            if (!StartReconnectTokenExpiry(player.Name))
+            {
+                // Without a usable expiry deadline, do not advertise a player
+                // as reconnectable after their credential has been removed.
+                RemoveDone(player);
+                return;
+            }
+
             if (!reConnectPlayer.Any(
                     p => p?.Name == player.Name))
             {
@@ -2290,7 +2548,7 @@ public class OnlineNetworkServer : NetworkBehaviour
         if (syn.Type == SynItemType.AllItem ||
             syn.Type == SynItemType.Card)
         {
-            SeedBank.Instance?.SynDropCard(syn);
+            seedBankNetworkContext?.SynDropCard(syn);
         }
     }
 
@@ -2356,7 +2614,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             player.Name +
             " Te has unido a la partida";
 
-        reconnectCodes.Remove(player.Name);
+        reconnectCredentialStore?.Remove(player.Name);
 
         ChatInput.Instance?.AddMessage(
             content,
@@ -2375,11 +2633,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             clientId,
             0,
             2,
-            new OnlinePlayerInfo
-            {
-                HostPlayer = hostPlayer,
-                players = players
-            });
+            CreatePublicOnlinePlayerInfo());
     }
 
     private void RemoveDone(
@@ -2387,6 +2641,8 @@ public class OnlineNetworkServer : NetworkBehaviour
     {
         if (player == null)
             return;
+
+        reconnectCredentialStore?.Remove(player.Name);
 
         string content =
             player.Name +
@@ -2416,14 +2672,139 @@ public class OnlineNetworkServer : NetworkBehaviour
         SendJson(
             0,
             2,
-            new OnlinePlayerInfo
-            {
-                HostPlayer = hostPlayer,
-                players =
-                    players
-                        .Where(p => p != null)
-                        .ToList()
-            });
+            CreatePublicOnlinePlayerInfo());
+    }
+
+    private static PlayerInfo CreatePublicPlayerInfo(PlayerInfo source)
+    {
+        if (source == null)
+            return null;
+
+        // Password and reconnect credentials are authentication secrets, not
+        // player-list data. Never serialize the server's internal PlayerInfo.
+        return new PlayerInfo
+        {
+            VersionCode = source.VersionCode,
+            Name = source.Name,
+            CmdEnable = source.CmdEnable,
+            Heartbeat = source.Heartbeat,
+            ReCntCode = 0,
+            Password = string.Empty,
+            ReconnectToken = string.Empty
+        };
+    }
+
+    private OnlinePlayerInfo CreatePublicOnlinePlayerInfo(string reconnectToken = null)
+    {
+        return new OnlinePlayerInfo
+        {
+            HostPlayer = CreatePublicPlayerInfo(hostPlayer),
+            players = players
+                .Where(player => player != null)
+                .Select(CreatePublicPlayerInfo)
+                .ToList(),
+            ReconnectToken = reconnectToken ?? string.Empty
+        };
+    }
+
+    private string IssueReconnectToken(string playerName)
+    {
+        try
+        {
+            return ReconnectCredentials.IssueConnected(playerName);
+        }
+        catch (InvalidOperationException exception)
+        {
+            ReconnectCredentials.Remove(playerName);
+            Debug.LogError("[OnlineNetworkServer] Reconnect token issuance failed: " + exception.GetType().Name);
+            return string.Empty;
+        }
+        catch (CryptographicException exception)
+        {
+            ReconnectCredentials.Remove(playerName);
+            Debug.LogError("[OnlineNetworkServer] Reconnect token issuance failed: " + exception.GetType().Name);
+            return string.Empty;
+        }
+        catch (PlatformNotSupportedException exception)
+        {
+            ReconnectCredentials.Remove(playerName);
+            Debug.LogError("[OnlineNetworkServer] Reconnect token issuance failed: " + exception.GetType().Name);
+            return string.Empty;
+        }
+    }
+
+    private bool StartReconnectTokenExpiry(string playerName)
+    {
+        try
+        {
+            return ReconnectCredentials.StartExpiry(playerName);
+        }
+        catch (InvalidOperationException exception)
+        {
+            ReconnectCredentials.Remove(playerName);
+            Debug.LogError("[OnlineNetworkServer] Reconnect token expiry failed: " + exception.GetType().Name);
+            return false;
+        }
+    }
+
+    private bool HasValidReconnectToken(PlayerInfo info)
+    {
+        if (info == null)
+            return false;
+
+        try
+        {
+            return ReconnectCredentials.HasValidToken(
+                info.Name,
+                info.AuthProtocolVersion,
+                info.ReconnectToken);
+        }
+        catch (InvalidOperationException exception)
+        {
+            Debug.LogError("[OnlineNetworkServer] Reconnect token validation failed: " + exception.GetType().Name);
+            return false;
+        }
+        catch (CryptographicException exception)
+        {
+            Debug.LogError("[OnlineNetworkServer] Reconnect token validation failed: " + exception.GetType().Name);
+            return false;
+        }
+        catch (PlatformNotSupportedException exception)
+        {
+            Debug.LogError("[OnlineNetworkServer] Reconnect token validation failed: " + exception.GetType().Name);
+            return false;
+        }
+    }
+
+    private bool TryConsumeReconnectToken(PlayerInfo info, out string rotatedToken)
+    {
+        rotatedToken = null;
+        if (info == null)
+            return false;
+
+        try
+        {
+            return ReconnectCredentials.TryConsume(
+                info.Name,
+                info.AuthProtocolVersion,
+                info.ReconnectToken,
+                out rotatedToken);
+        }
+        catch (CryptographicException exception)
+        {
+            Debug.LogError("[OnlineNetworkServer] Reconnect token rotation failed: " + exception.GetType().Name);
+            return false;
+        }
+        catch (PlatformNotSupportedException exception)
+        {
+            Debug.LogError("[OnlineNetworkServer] Reconnect token rotation failed: " + exception.GetType().Name);
+            return false;
+        }
+        catch (InvalidOperationException exception)
+        {
+            Debug.LogError("[OnlineNetworkServer] Reconnect token rotation failed: " + exception.GetType().Name);
+            return false;
+        }
     }
 
     public void SendFailConnectMsg(
@@ -2528,30 +2909,28 @@ public class OnlineNetworkServer : NetworkBehaviour
             loadLV == null)
             return;
 
-        // Send a different credential to each connected player. Keep
-        // credentials for already-disconnected players so a host restart
-        // cannot invalidate their outstanding reconnect window.
+        // Issue a distinct high-entropy token to each player and send it only
+        // through that player's private NGO message. Legacy integer fields are
+        // left at zero; new servers never accept them for reconnect auth.
         foreach (var pair in clientPlayers.ToList())
         {
             string playerName = pair.Value?.Name;
             if (string.IsNullOrEmpty(playerName))
                 continue;
 
-            int token;
-            do
-            {
-                token = UnityEngine.Random.Range(100000, 1000000);
-            }
-            while (reconnectCodes.Values.Contains(token));
+            LoadLVBag playerLoad = JsonUtility.FromJson<LoadLVBag>(
+                JsonUtility.ToJson(loadLV));
+            if (playerLoad == null)
+                continue;
 
-            reconnectCodes[playerName] = token;
-            loadLV.ReCntCode = token;
+            playerLoad.ReCntCode = 0;
+            playerLoad.ReconnectToken = IssueReconnectToken(playerName);
 
             SendJsonToClient(
                 pair.Key,
                 1,
                 0,
-                loadLV);
+                playerLoad);
         }
     }
 
@@ -2840,7 +3219,7 @@ public class OnlineNetworkServer : NetworkBehaviour
             ZombieManager.Instance == null ||
             SkyManager.Instance == null ||
             PlayerManager.Instance == null ||
-            SeedBank.Instance == null ||
+            seedBankNetworkContext == null ||
             LvItemManager.Instance == null)
             return;
 
@@ -2851,7 +3230,7 @@ public class OnlineNetworkServer : NetworkBehaviour
                 Zinv = ZombieManager.Instance.ZombieInvincible,
                 DLiCy = SkyManager.Instance.DayLightCycle,
                 SnInf = PlayerManager.Instance.SunInfinite,
-                CdCle = SeedBank.Instance.isNoCD,
+                CdCle = seedBankNetworkContext.IsNoCooldown,
                 ZomStop = ZombieManager.Instance.ZombieDontMove,
                 VaseXray = LvItemManager.Instance.VaseAlwaysLight
             };

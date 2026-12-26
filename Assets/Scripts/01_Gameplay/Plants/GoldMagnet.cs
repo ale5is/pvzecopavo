@@ -120,6 +120,7 @@ public class GoldMagnet : PlantBase
 			{
 				SpriteRenderer equipSprite = allZombies[i].GetEquipSprite(needClearEquip: false);
 				SpriteRenderer component = Object.Instantiate(NormalSprite.Instance.SpriteDisplay).GetComponent<SpriteRenderer>();
+					component.transform.SetParent(base.transform, true);
 				component.sprite = equipSprite.sprite;
 				component.transform.localScale = equipSprite.transform.localScale;
 				component.transform.rotation = equipSprite.transform.rotation;
@@ -137,7 +138,7 @@ public class GoldMagnet : PlantBase
 			DoFly();
 			if (PlacePlayer == GameManager.Instance.LocalPlayerSave.playerName)
 			{
-				StatsManager.Instance.AddStatsNum(StatsEnum.AbsorbEquipNum, Equips.Count);
+                StatsRecorder.AddStatsNum(StatsEnum.AbsorbEquipNum, Equips.Count);
 			}
 		}
 	}

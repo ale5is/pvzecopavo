@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using SaveClass;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,49 +8,38 @@ public class CreatePanel : MonoBehaviour
 {
 	public static CreatePanel Instance;
 
-	public Transform OpenBtn;
+	[System.NonSerialized] private ISeedBankCommandContext seedBankCommandContext;
 
-	public Transform BtnPage;
+	private ICreatePanelView view;
 
-	public Transform NormalPage;
+	private ICreatePanelView View => view != null ? view : ResolveView();
 
-	public Transform TimePage;
-
-	public Transform MapPage;
-
-	public Transform EntityPage;
-
-	public Transform CustomBtnPage;
-
-	public Transform InfoPage;
-
-	public Transform TilePage;
-
-	public Transform DecorationPage;
+	public Transform OpenBtn => View?.OpenBtn;
+	public Transform BtnPage => View?.BtnPage;
+	public Transform NormalPage => View?.NormalPage;
+	public Transform TimePage => View?.TimePage;
+	public Transform MapPage => View?.MapPage;
+	public Transform EntityPage => View?.EntityPage;
+	public Transform CustomBtnPage => View?.CustomBtnPage;
+	public Transform InfoPage => View?.InfoPage;
+	public Transform TilePage => View?.TilePage;
+	public Transform DecorationPage => View?.DecorationPage;
 
 	private bool isOpen;
 
-	public List<Image> NormalPageBoxList = new List<Image>();
+	public List<Image> NormalPageBoxList => View?.NormalPageBoxList;
 
 	private WeatherType SelectedWeather;
 
-	public Image StopTimeBox;
-
-	public Slider WeatherSlider;
-
-	public Slider WindSlider;
-
-	public Text WeatherScaleText;
-
-	public Text WindScaleText;
-
-	public List<Image> WeatherBoxList = new List<Image>();
-
-	public Text SelectedGridText;
-
-	public Text SelectedPlantText;
-
-	public Text SelectedZombieText;
+	public Image StopTimeBox => View?.StopTimeBox;
+	public Slider WeatherSlider => View?.WeatherSlider;
+	public Slider WindSlider => View?.WindSlider;
+	public Text WeatherScaleText => View?.WeatherScaleText;
+	public Text WindScaleText => View?.WindScaleText;
+	public List<Image> WeatherBoxList => View?.WeatherBoxList;
+	public Text SelectedGridText => View?.SelectedGridText;
+	public Text SelectedPlantText => View?.SelectedPlantText;
+	public Text SelectedZombieText => View?.SelectedZombieText;
 
 	private PlantType SelectedPlantType = PlantType.PeaShooter;
 
@@ -61,19 +51,13 @@ public class CreatePanel : MonoBehaviour
 
 	private List<GridSelector> gridSelectors = new List<GridSelector>();
 
-	public Text EntityNameText;
-
-	public Text EntityHpText;
-
-	public InputField EntityHpInput;
-
-	public Text EntitySpeedText;
-
-	public Slider SpeedSlider;
-
-	public Text EntityAttackText;
-
-	public Slider AttackSlider;
+	public Text EntityNameText => View?.EntityNameText;
+	public Text EntityHpText => View?.EntityHpText;
+	public InputField EntityHpInput => View?.EntityHpInput;
+	public Text EntitySpeedText => View?.EntitySpeedText;
+	public Slider SpeedSlider => View?.SpeedSlider;
+	public Text EntityAttackText => View?.EntityAttackText;
+	public Slider AttackSlider => View?.AttackSlider;
 
 	private bool isPlantPage;
 
@@ -83,23 +67,49 @@ public class CreatePanel : MonoBehaviour
 
 	private ZombieBase SelectedZombie;
 
-	public InputField MapNameInput;
-
-	public InputField MapBriefInput;
-
-	public Text SelectedGridText2;
-
-	public Text HouseTypeText;
-
-	public Text FenceTypeText;
-
-	public Text FenceBackTypeText;
+	public InputField MapNameInput => View?.MapNameInput;
+	public InputField MapBriefInput => View?.MapBriefInput;
+	public Text SelectedGridText2 => View?.SelectedGridText2;
+	public Text HouseTypeText => View?.HouseTypeText;
+	public Text FenceTypeText => View?.FenceTypeText;
+	public Text FenceBackTypeText => View?.FenceBackTypeText;
 
 	public bool IsCustomMode { get; private set; }
 
 	private void Awake()
 	{
 		Instance = this;
+		BindSeedBankCommandContext(SeedBankCommandContextRegistry.Current);
+		ResolveView();
+	}
+
+	private ICreatePanelView ResolveView()
+	{
+		ICreatePanelView[] providers = GetComponents<MonoBehaviour>()
+			.OfType<ICreatePanelView>().ToArray();
+		if (providers.Length == 1)
+			view = providers[0];
+		else
+			Debug.LogError("[CreatePanel] Expected exactly one same-object view provider.", this);
+		return view;
+	}
+
+	private void OnDestroy()
+	{
+		seedBankCommandContext = null;
+		if (ReferenceEquals(Instance, this))
+			Instance = null;
+	}
+
+	public void BindSeedBankCommandContext(ISeedBankCommandContext context)
+	{
+		seedBankCommandContext = context;
+	}
+
+	public void UnbindSeedBankCommandContext(ISeedBankCommandContext context)
+	{
+		if (ReferenceEquals(seedBankCommandContext, context))
+			seedBankCommandContext = null;
 	}
 
 	private void PruneGridSelections()
@@ -156,20 +166,32 @@ public class CreatePanel : MonoBehaviour
 
 
 
+	private bool hasInitializedSelectionNames;
+
 	private void Start()
 	{
 		isOpen = false;
 		IsCustomMode = false;
 		base.transform.localScale = Vector3.zero;
+		InitializeSelectionNamesWhenReady();
+	}
 
-		if (SelectedPlantText != null && PlantManager.Instance != null)
+	private void InitializeSelectionNamesWhenReady()
+	{
+		if (hasInitializedSelectionNames || PlantManager.Instance == null || ZombieManager.Instance == null)
+			return;
+
+		if (SelectedPlantText != null)
 			SelectedPlantText.text = PlantManager.Instance.GetPlantName(SelectedPlantType);
-		if (SelectedZombieText != null && ZombieManager.Instance != null)
+		if (SelectedZombieText != null)
 			SelectedZombieText.text = ZombieManager.Instance.GetZombieName(SelectedZombieType);
+		hasInitializedSelectionNames = true;
 	}
 
 	private void Update()
 	{
+		InitializeSelectionNamesWhenReady();
+
 		if (!InputCompat.GetMouseButtonDown(0) ||
 			MapManager.Instance == null ||
 			Camera.main == null)
@@ -400,7 +422,7 @@ public class CreatePanel : MonoBehaviour
 			NormalPageBoxList == null ||
 			NormalPageBoxList.Count < 8 ||
 			PlayerManager.Instance == null ||
-			SeedBank.Instance == null ||
+			seedBankCommandContext == null ||
 			PlantManager.Instance == null ||
 			ZombieManager.Instance == null ||
 			LVManager.Instance == null ||
@@ -424,7 +446,7 @@ public class CreatePanel : MonoBehaviour
 		{
 			NormalPageBoxList[0].sprite = NormalSprite.Instance.CheckBox2;
 		}
-		if (SeedBank.Instance.isNoCD)
+		if (seedBankCommandContext.IsNoCooldown)
 		{
 			NormalPageBoxList[1].sprite = NormalSprite.Instance.CheckBoxYes2;
 		}
@@ -494,10 +516,12 @@ public class CreatePanel : MonoBehaviour
 	public void CDInfiniteBtnEvent()
 	{
 		BtnSound();
-		if (SeedBank.Instance == null) return;
-				SeedBank.Instance.isNoCD = !SeedBank.Instance.isNoCD;
-				SendEditorCommandIfServer();
-				SetNormalCheckbox(1, SeedBank.Instance.isNoCD);
+		if (seedBankCommandContext == null)
+			return;
+
+		seedBankCommandContext.IsNoCooldown = !seedBankCommandContext.IsNoCooldown;
+		SendEditorCommandIfServer();
+		SetNormalCheckbox(1, seedBankCommandContext.IsNoCooldown);
 	}
 
 	public void PlantDontSleepBtnEvent()
@@ -941,7 +965,7 @@ public class CreatePanel : MonoBehaviour
 
 	private void PlacePlant(PlantType type)
 	{
-		if (PlantManager.Instance == null || SeedBank.Instance == null)
+		if (PlantManager.Instance == null || seedBankCommandContext == null)
 			return;
 
 		for (int i = 0; i < gridSelectors.Count; i++)
@@ -956,8 +980,8 @@ public class CreatePanel : MonoBehaviour
 			if (newPlant != null)
 			{
 				bool placed =
-					SeedBank.Instance.CheckPlant(newPlant, grid, -2, null) &&
-					SeedBank.Instance.PlantConfirm(newPlant, grid, -2, 3, null);
+					seedBankCommandContext.CheckPlant(newPlant, grid, -2, null) &&
+					seedBankCommandContext.PlantConfirm(newPlant, grid, -2, 3, null);
 
 				if (!placed && newPlant != null)
 					Object.Destroy(newPlant.gameObject);

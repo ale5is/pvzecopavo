@@ -1,18 +1,16 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using SaveClass;
 using UnityEngine;
 
-public class ChooseSave : MonoBehaviour
+public class ChooseSave : MonoBehaviour, IProfileSelectionPresentation
 {
     public static ChooseSave Instance;
 
-    public GameObject SaveOption;
-    public GameObject Content;
-    public AddUser AddUser;
-    public EditUser EditUser;
     public SaveOption SelectedSaveOption;
-    public GameObject ShowCanvas;
+
+    private IChooseSavePresentation presentation;
 
     private readonly List<SaveOption> saveOptions =
         new List<SaveOption>();
@@ -20,6 +18,30 @@ public class ChooseSave : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+
+        IChooseSavePresentation[] providers = GetComponents<MonoBehaviour>()
+            .OfType<IChooseSavePresentation>().ToArray();
+        if (providers.Length > 1)
+            Debug.LogError("[ChooseSave] Expected exactly one ChooseSave presentation provider on this GameObject.", this);
+        else if (providers.Length == 1)
+            presentation = providers[0];
+
+        ProfileSelectionPresentationRegistry.Register(this);
+
+        if (GameManager.Instance != null)
+            GameManager.Instance.BindProfileSelectionPresentation(this);
+    }
+
+    private void OnDestroy()
+    {
+        presentation = null;
+        ProfileSelectionPresentationRegistry.Unregister(this);
+
+        if (GameManager.Instance != null)
+            GameManager.Instance.UnbindProfileSelectionPresentation(this);
+
+        if (Instance == this)
+            Instance = null;
     }
 
     private void Start()
@@ -29,14 +51,14 @@ public class ChooseSave : MonoBehaviour
 
     private void HideUI()
     {
-        if (ShowCanvas != null)
-            ShowCanvas.SetActive(false);
+        if (presentation != null)
+            presentation.HideAll();
+    }
 
-        if (AddUser != null)
-            AddUser.gameObject.SetActive(false);
-
-        if (EditUser != null)
-            EditUser.gameObject.SetActive(false);
+    public void ShowPanel()
+    {
+        if (presentation != null)
+            presentation.ShowPanel();
     }
 
     public bool CheckNameRepeat(string Name)
@@ -58,54 +80,29 @@ public class ChooseSave : MonoBehaviour
 
     public void ShowEditUser()
     {
-        if (SelectedSaveOption == null ||
-            EditUser == null)
+        if (SelectedSaveOption == null || presentation == null)
         {
             return;
         }
-
-        if (ShowCanvas != null)
-            ShowCanvas.SetActive(true);
-
-        if (AddUser != null)
-            AddUser.gameObject.SetActive(false);
-
-        EditUser.gameObject.SetActive(true);
-
-        if (EditUser.inputField != null &&
-            SelectedSaveOption.userSave != null)
-        {
-            EditUser.inputField.text =
-                SelectedSaveOption.userSave.playerName;
-        }
+        bool hasPlayerName = SelectedSaveOption.userSave != null;
+        presentation.ShowEditUser(
+            hasPlayerName,
+            hasPlayerName ? SelectedSaveOption.userSave.playerName : null);
     }
 
     public void ShowAddUser()
     {
-        if (AddUser == null)
+        if (presentation == null)
             return;
-
-        if (ShowCanvas != null)
-            ShowCanvas.SetActive(true);
-
-        if (EditUser != null)
-            EditUser.gameObject.SetActive(false);
-
-        AddUser.Display(true);
+        presentation.ShowAddUser(true);
     }
 
     public void ShowFirstAddUser()
     {
         ClearOptions();
 
-        if (ShowCanvas != null)
-            ShowCanvas.SetActive(true);
-
-        if (EditUser != null)
-            EditUser.gameObject.SetActive(false);
-
-        if (AddUser != null)
-            AddUser.Display(false);
+        if (presentation != null)
+            presentation.ShowFirstAddUser();
     }
 
     public void LoadSave(UserSave saveUser, string path)
@@ -151,35 +148,33 @@ public class ChooseSave : MonoBehaviour
         for (int i = 0; i < saveOptions.Count; i++)
         {
             if (saveOptions[i] != null)
-                Destroy(saveOptions[i].gameObject);
+            {
+                if (presentation != null)
+                    presentation.DestroySaveOption(saveOptions[i]);
+                else
+                    Destroy(saveOptions[i].gameObject);
+            }
         }
 
         saveOptions.Clear();
         SelectedSaveOption = null;
 
-        if (Content != null)
-        {
-            RectTransform rect =
-                Content.GetComponent<RectTransform>();
-
-            if (rect != null)
-                rect.sizeDelta =
-                    new Vector2(0f, 20f);
-        }
+        if (presentation != null)
+            presentation.SetContentHeight(20f);
     }
 
     public void LoadSavegroup()
     {
-        if (ShowCanvas != null)
-            ShowCanvas.SetActive(true);
-
-        if (AddUser != null)
-            AddUser.gameObject.SetActive(false);
-
-        if (EditUser != null)
-            EditUser.gameObject.SetActive(false);
+        if (presentation == null)
+            return;
+        presentation.ShowPanel();
+        presentation.HideAddUser();
+        presentation.HideEditUser();
 
         ClearOptions();
+
+        if (!presentation.CanLoadSaveOptions)
+            return;
 
         if (GameManager.Instance == null)
         {
@@ -211,12 +206,6 @@ public class ChooseSave : MonoBehaviour
             return;
         }
 
-        if (SaveOption == null ||
-            Content == null)
-        {
-            return;
-        }
-
         DirectoryInfo[] directories;
         try
         {
@@ -240,32 +229,25 @@ public class ChooseSave : MonoBehaviour
                 continue;
             }
 
-            GameObject optionObject = null;
+            SaveOption component = null;
             try
             {
-                optionObject = Instantiate(SaveOption);
-                SaveOption component = optionObject != null
-                    ? optionObject.GetComponent<SaveOption>()
-                    : null;
+                component = presentation.CreateSaveOption();
 
                 if (component == null)
                 {
-                    if (optionObject != null)
-                        Destroy(optionObject);
-
                     Debug.LogError("[ChooseSave] Save option prefab is missing its SaveOption component.");
                     continue;
                 }
 
                 component.GetSaveinfo(saveUser, directory);
-                component.transform.SetParent(Content.transform, false);
-                component.gameObject.SetActive(true);
+                presentation.AttachSaveOption(component);
                 saveOptions.Add(component);
             }
             catch (System.Exception exception)
             {
-                if (optionObject != null)
-                    Destroy(optionObject);
+                if (component != null)
+                    presentation.DestroySaveOption(component);
 
                 Debug.LogWarning(
                     "[ChooseSave] Skipping unreadable profile '" +
@@ -275,20 +257,7 @@ public class ChooseSave : MonoBehaviour
             }
         }
 
-        if (Content != null)
-        {
-            RectTransform rect =
-                Content.GetComponent<RectTransform>();
-
-            if (rect != null)
-            {
-                rect.sizeDelta =
-                    new Vector2(
-                        0f,
-                        45f * saveOptions.Count
-                    );
-            }
-        }
+        presentation.SetContentHeight(45f * saveOptions.Count);
 
         if (saveOptions.Count == 0)
         {

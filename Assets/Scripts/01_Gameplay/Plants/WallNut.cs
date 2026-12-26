@@ -65,7 +65,7 @@ public class WallNut : PlantBase
 	{
 		if (base.Hp < lastHp)
 		{
-			PoolManager.Instance.GetObj(GameManager.Instance.GameConf.NutParticle).transform.position = base.transform.position;
+			PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.NutParticle).transform.position = base.transform.position;
 		}
 		if (base.Hp <= (float)state1 && base.Hp >= (float)state2)
 		{
@@ -180,7 +180,7 @@ public class WallNut : PlantBase
 		StartCoroutine(BowlingMove());
 		if (Type != 2)
 		{
-			PlantManager.Instance.RollNuts.Add(this);
+				PlantManager.Instance.RegisterRollingNut(this);
 		}
 		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.bowling, base.transform.position);
 		NutBody.bounds = new Bounds(base.transform.position, Vector3.one * 10f);
@@ -213,7 +213,7 @@ public class WallNut : PlantBase
 			}
 			if (base.transform.position.x > 7.9f)
 			{
-				PlantManager.Instance.RollNuts.Remove(this);
+					PlantManager.Instance.UnregisterRollingNut(this);
 				Dead(isFlat: false, 0f, synClient: false, deadRattle: false);
 			}
 			base.transform.Translate(new Vector3(3.5f, updown) * Time.deltaTime);
@@ -229,7 +229,7 @@ public class WallNut : PlantBase
 		ZombieBase component = collision.GetComponent<ZombieBase>();
 		if (Type == 1)
 		{
-			PlantManager.Instance.RollNuts.Remove(this);
+				PlantManager.Instance.UnregisterRollingNut(this);
 			Dead();
 		}
 		else if (Type == 2 && component.CurrLine == base.currGrid.Point.y)
@@ -362,7 +362,7 @@ public class WallNut : PlantBase
 	private void Boom()
 	{
 		base.CurrMap.FadeTempt += 5f;
-		GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.CherryParticle);
+		GameObject obj = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.CherryParticle);
 		obj.transform.position = base.transform.position;
 		obj.GetComponent<SortingGroup>().sortingOrder = GetBulletSortOrder(1);
 		AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.CherryBoom, base.transform.position);

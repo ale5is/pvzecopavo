@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
-public class AudioManager : MonoBehaviour
+public class AudioManager : MonoBehaviour, ISkyWeatherAudioCommands
 {
     public static AudioManager Instance;
 
@@ -74,77 +74,22 @@ public class AudioManager : MonoBehaviour
             audioSource.pitch = 1f;
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetInstance()
+    {
+        Instance = null;
+    }
+
     private AudioClip GetMusic(BgmType type)
     {
-        if (GameManager.Instance == null || GameManager.Instance.AudioConf == null)
-            return null;
-
-        AudioClip result = null;
-
-        switch (type)
-        {
-            case BgmType.Nor:
-                result = GameManager.Instance.AudioConf.Nor;
-                break;
-
-            case BgmType.GrassWalk:
-                result = GameManager.Instance.AudioConf.GrassWalk;
-                break;
-
-            case BgmType.MoonGrains:
-                result = GameManager.Instance.AudioConf.MoonGrains;
-                break;
-
-            case BgmType.WateryGraves:
-                result = GameManager.Instance.AudioConf.WateryGraves;
-                break;
-
-            case BgmType.RigorMormist:
-                result = GameManager.Instance.AudioConf.RigorMormist;
-                break;
-
-            case BgmType.GrazeTheRoof:
-                result = GameManager.Instance.AudioConf.GrazeTheRoof;
-                break;
-
-            case BgmType.SwampDay:
-                result = GameManager.Instance.AudioConf.SwampDay;
-                break;
-
-            case BgmType.SwampNight:
-                result = GameManager.Instance.AudioConf.SwampNight;
-                break;
-
-            case BgmType.BrainiacManiac:
-                result = GameManager.Instance.AudioConf.BrainiacManiac;
-                break;
-
-            case BgmType.Loonboon:
-                result = GameManager.Instance.AudioConf.Loonboon;
-                break;
-
-            case BgmType.UltimateBattle:
-                result = GameManager.Instance.AudioConf.UltimateBattle;
-                break;
-
-            case BgmType.ZenGarden:
-                result = GameManager.Instance.AudioConf.ZenGarden;
-                break;
-
-            case BgmType.Cerebrawl:
-                result = GameManager.Instance.AudioConf.Cerebrawl;
-                break;
-
-            case BgmType.ChooseYourSeeds:
-                result = GameManager.Instance.AudioConf.ChooseYourSeeds;
-                break;
-
-            case BgmType.NightChooseSeeds:
-                result = GameManager.Instance.AudioConf.NightChooseSeeds;
-                break;
-        }
-
-        return result;
+        AudioConf config = GameManager.Instance != null ? GameManager.Instance.AudioConf : null;
+        return AudioClipCatalog.GetMusic(config, type);
     }
 
     public void SetVolume(float sound, float bgm)
@@ -171,18 +116,13 @@ public class AudioManager : MonoBehaviour
             Mathf.Clamp(speed, 0.1f, 3f);
     }
 
-    public void SetRainVolume(bool isStart, bool needFade)
+    public void SetRainVolume(bool isStart, bool needFade, int rainScale)
     {
-        if (SkyManager.Instance == null || GameManager.Instance == null ||
+        if (GameManager.Instance == null ||
             GameManager.Instance.AudioConf == null)
             return;
 
-        AudioClip newClip =
-            SkyManager.Instance.RainScale <= 4
-                ? GameManager.Instance.AudioConf.Rain1
-                : SkyManager.Instance.RainScale > 7
-                    ? GameManager.Instance.AudioConf.Rain3
-                    : GameManager.Instance.AudioConf.Rain2;
+        AudioClip newClip = AudioClipCatalog.GetRain(GameManager.Instance.AudioConf, rainScale);
 
         SetWeatherVolume(
             isStart,
@@ -191,16 +131,13 @@ public class AudioManager : MonoBehaviour
         );
     }
 
-    public void SetHailVolume(bool isStart, bool needFade)
+    public void SetHailVolume(bool isStart, bool needFade, int hailScale)
     {
-        if (SkyManager.Instance == null || GameManager.Instance == null ||
+        if (GameManager.Instance == null ||
             GameManager.Instance.AudioConf == null)
             return;
 
-        AudioClip newClip =
-            SkyManager.Instance.HailScale > 6
-                ? GameManager.Instance.AudioConf.BigHail
-                : GameManager.Instance.AudioConf.SmallHail;
+        AudioClip newClip = AudioClipCatalog.GetHail(GameManager.Instance.AudioConf, hailScale);
 
         SetWeatherVolume(
             isStart,
@@ -321,12 +258,13 @@ public class AudioManager : MonoBehaviour
 
     public void SetWindVolume(
         bool isStart,
-        bool needFade)
+        bool needFade,
+        int windScale)
     {
         if (currWindAudio == null)
             currWindAudio = windAudio;
-        if (currWindAudio == null || SkyManager.Instance == null ||
-            GameManager.Instance == null || GameManager.Instance.AudioConf == null)
+        if (currWindAudio == null || GameManager.Instance == null ||
+            GameManager.Instance.AudioConf == null)
             return;
 
         if (WindCoroutine != null)
@@ -353,10 +291,7 @@ public class AudioManager : MonoBehaviour
             secondaryWindAudio.enabled = false;
         }
 
-        AudioClip audioClip =
-            SkyManager.Instance.WindScale >= 3
-                ? GameManager.Instance.AudioConf.BigWind
-                : GameManager.Instance.AudioConf.SmallWind;
+        AudioClip audioClip = AudioClipCatalog.GetWind(GameManager.Instance.AudioConf, windScale);
         if (isStart && audioClip == null)
             return;
 
@@ -685,6 +620,12 @@ public class AudioManager : MonoBehaviour
         }
 
         return eFAudio;
+    }
+
+    public void DisableWeatherAudio()
+    {
+        if (weatherAudio != null)
+            weatherAudio.enabled = false;
     }
 
     public void RemoveEFAudio(

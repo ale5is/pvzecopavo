@@ -72,6 +72,33 @@ public static class PerformanceMode
                 return;
         }
 
+        // Match ApplyToScene for cosmetic effects that return themselves to
+        // their pools. Pooled objects are re-enabled after the scene-wide pass,
+        // so they must be checked again on every GetObj activation.
+        foreach (ArmDropEF armDrop in root.GetComponentsInChildren<ArmDropEF>(true))
+        {
+            if (armDrop != null)
+                armDrop.SetMaximumPerformance(true);
+        }
+
+        foreach (EquipDropEF equipDrop in root.GetComponentsInChildren<EquipDropEF>(true))
+        {
+            if (equipDrop != null)
+                equipDrop.SetMaximumPerformance(true);
+        }
+
+        foreach (HeadDropEF headDrop in root.GetComponentsInChildren<HeadDropEF>(true))
+        {
+            if (headDrop != null)
+                headDrop.SetMaximumPerformance(true);
+        }
+
+        foreach (ZombieHeadParticle zombieHead in root.GetComponentsInChildren<ZombieHeadParticle>(true))
+        {
+            if (zombieHead != null)
+                zombieHead.SetMaximumPerformance(true);
+        }
+
         if (isApplyingToObject)
         {
             // Defensive fallback for an unexpected nested pool request.

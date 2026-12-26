@@ -14,7 +14,13 @@ namespace SaveClass
 
 		public bool isF1080P;
 
-		public int FrameType;
+		public int resolutionWidth = 1920;
+
+		public int resolutionHeight = 1080;
+
+		public int resolutionPreferenceVersion = 1;
+
+		public int FrameType = 0;
 
 		public bool isDisFrame;
 
@@ -22,7 +28,7 @@ namespace SaveClass
 
 		public bool isRainFog;
 
-		public bool isCardSelector;
+		public bool isCardSelector = false;
 
 		public bool isMaxPerformance;
 

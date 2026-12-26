@@ -56,7 +56,7 @@ public class FumeShroom : PlantBase
 		if (base.currGrid != null)
 		{
 			AudioManager.Instance.PlayEFAudio(GameManager.Instance.AudioConf.Fume, base.transform.position);
-			GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.ShroomFumeParticle);
+			GameObject obj = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.ShroomFumeParticle);
 			obj.transform.localScale = new Vector3(Mathf.Abs(obj.transform.localScale.x), obj.transform.localScale.y);
 			obj.GetComponent<SortingGroup>().sortingOrder = GetBulletSortOrder();
 			if (base.IsFacingLeft)

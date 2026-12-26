@@ -133,7 +133,7 @@ public class SnowPea : BulletBase
 	private void HitEff()
 	{
 		isHit = true;
-		GameObject obj = PoolManager.Instance.GetObj(GameManager.Instance.GameConf.SnowpeaParticle);
+		GameObject obj = PoolManager.Instance.GetRuntimeObj(GameManager.Instance.GameConf.SnowpeaParticle);
 		obj.transform.position = base.transform.position + new Vector3(Dirction.normalized.x * Random.Range(0.1f, 0.2f), Dirction.normalized.y * Random.Range(0.1f, 0.2f));
 		obj.transform.GetComponent<SortingGroup>().sortingOrder = GetComponent<SpriteRenderer>().sortingOrder;
 		DestoryBullet();
